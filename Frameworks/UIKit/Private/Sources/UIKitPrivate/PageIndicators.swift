@@ -91,4 +91,46 @@ public struct PageIndicators: Equatable, Sendable {
 
     /// Whether a page number names one of the pages.
     public func contains(page: Int) -> Bool { page >= 0 && page < pages }
+
+    /// The length of the current page's indicator while it shows a progress.
+    public static let progressLength: CGFloat = 20
+
+    /// The capsule the current page's indicator becomes while it shows a progress, longer along the row.
+    public func progressIndicatorRect(ofPage page: Int, in bounds: CGRect) -> CGRect {
+        let center = center(ofPage: page, in: bounds)
+        let long = Self.progressLength, short = Self.dotDiameter
+        return direction.isVertical
+            ? CGRect(x: center.x - short / 2, y: center.y - long / 2, width: short, height: long)
+            : CGRect(x: center.x - long / 2, y: center.y - short / 2, width: long, height: short)
+    }
+
+    /// The part of a progress capsule that is filled for a progress from 0 to 1, from the end the
+    /// row starts at.
+    public func filledPart(of capsule: CGRect, progress: Float) -> CGRect {
+        let fraction = CGFloat(min(max(progress.isNaN ? 0 : progress, 0), 1))
+        if direction.isVertical {
+            let height = capsule.height * fraction
+            let y = direction.isReversed ? capsule.maxY - height : capsule.minY
+            return CGRect(x: capsule.minX, y: y, width: capsule.width, height: height)
+        }
+        let width = capsule.width * fraction
+        let x = direction.isReversed ? capsule.maxX - width : capsule.minX
+        return CGRect(x: x, y: capsule.minY, width: width, height: capsule.height)
+    }
+
+    /// The capsule drawn behind the dots, the row's size centered in `bounds`.
+    public func backgroundRect(in bounds: CGRect) -> CGRect {
+        let size = size
+        return CGRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2, width: size.width, height: size.height)
+    }
+
+    /// Whether a background is drawn behind the dots, for the raw value of a background style
+    /// (automatic, prominent, minimal) and whether the user is touching the control.
+    public static func showsBackground(style: Int, interacting: Bool) -> Bool {
+        switch style {
+        case 1: return true
+        case 0: return interacting
+        default: return false
+        }
+    }
 }

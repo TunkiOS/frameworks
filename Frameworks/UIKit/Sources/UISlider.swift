@@ -6,9 +6,16 @@ import CoreGraphics
 extension UISlider {
     @nonobjc final let sliderRecord = SliderRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the Slider's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UISlider initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeSlider(from: coder)
+    }
+
+    /// Writes the Slider's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeSlider(to: coder)
     }
 
     /// Makes a slider 100 points wide and as high as a slider is.
@@ -33,7 +40,22 @@ extension UISlider {
     /// Sets the value without an action.
     @objc(setValue:animated:) func setValue(_ value: Float, animated: Bool) {
         sliderRecord.range.setValue(value)
+        if let track = sliderRecord.track {
+            sliderRecord.range.setValue(sliderRecord.range.value(atFraction: track.fitted(sliderRecord.range.fraction)))
+        }
         setNeedsDisplay()
+    }
+
+    /// The ticks and limits of the track; setting one fits the value to it.
+    @available(iOS 26.0, macCatalyst 26.0, *)
+    @objc(trackConfiguration) var __trackConfiguration: __UISliderTrackConfiguration? {
+        get { sliderRecord.trackConfiguration as? __UISliderTrackConfiguration }
+        set {
+            let copy = newValue?.copy() as? __UISliderTrackConfiguration
+            sliderRecord.trackConfiguration = copy
+            sliderRecord.track = copy?.track
+            setValue(value, animated: false)
+        }
     }
 
     /// The lowest value.
@@ -212,12 +234,49 @@ extension UISlider {
         let split = sliderRecord.style == SliderRecord.thumbless ? track.minX + track.width * CGFloat(sliderRecord.range.fraction) : thumb.midX
         let before = CGRect(x: track.minX, y: track.minY, width: max(split - track.minX, 0), height: track.height)
         ControlDrawing.fill(track, radius: track.height / 2, color: maximumTrackTintColor ?? ControlDrawing.track, in: ctx)
-        ControlDrawing.fill(before, radius: track.height / 2, color: ControlDrawing.dimmed(minimumTrackTintColor ?? tintColor, enabled: isEnabled), in: ctx)
+        let fill = ControlDrawing.dimmed(minimumTrackTintColor ?? tintColor, enabled: isEnabled)
+        if let configuration = sliderRecord.track {
+            let neutral = track.minX + track.width * CGFloat(min(max(configuration.neutralValue, 0), 1))
+            let filled = CGRect(x: min(neutral, split), y: track.minY, width: abs(split - neutral), height: track.height)
+            ControlDrawing.fill(filled, radius: track.height / 2, color: fill, in: ctx)
+            drawTicks(of: configuration, on: track, in: ctx)
+        } else {
+            ControlDrawing.fill(before, radius: track.height / 2, color: fill, in: ctx)
+        }
         guard sliderRecord.style != SliderRecord.thumbless else { return }
         if let image = currentThumbImage {
             image.draw(in: thumb)
         } else {
             ControlDrawing.fill(thumb, radius: thumb.height / 2, color: thumbTintColor ?? ControlDrawing.knob, in: ctx)
+        }
+    }
+}
+
+@objc(UIBehavioralStyle) @implementation
+extension UISlider {
+    /// The style the slider behaves in.
+    /// QUIRK: the iPad style, whatever is preferred; observed on Mac Catalyst 27.0 in the iPad idiom,
+    /// pinned by runSliderTrackTests.
+    @objc var behavioralStyle: UIBehavioralStyle { .pad }
+
+    /// The style asked for.
+    @objc var preferredBehavioralStyle: UIBehavioralStyle {
+        get { sliderRecord.preferredBehavioralStyle }
+        set { sliderRecord.preferredBehavioralStyle = newValue }
+    }
+}
+
+extension UISlider {
+    /// The diameter of a tick's mark.
+    @nonobjc static let tickDiameter: CGFloat = 4
+
+    /// Draws a round mark for each tick, centered on the track at its position.
+    @nonobjc func drawTicks(of configuration: SliderTrack, on track: CGRect, in ctx: CGContext) {
+        let side = UISlider.tickDiameter
+        for position in configuration.tickPositions where (0...1).contains(position) {
+            let x = track.minX + track.width * CGFloat(position)
+            let mark = CGRect(x: x - side / 2, y: track.midY - side / 2, width: side, height: side)
+            ControlDrawing.fillCircle(mark, color: ControlDrawing.dimmed(ControlDrawing.secondary, enabled: isEnabled), in: ctx)
         }
     }
 }
@@ -240,6 +299,10 @@ final class SliderRecord {
     var thumbImages = StateValueTable<UIImage>(fallback: .normal)
     var minimumTrackImages = StateValueTable<UIImage>(fallback: .normal)
     var maximumTrackImages = StateValueTable<UIImage>(fallback: .normal)
+    /// The track configuration, kept untyped as its class is newer than the oldest system supported.
+    var trackConfiguration: AnyObject?
+    var track: SliderTrack?
+    var preferredBehavioralStyle = UIBehavioralStyle.automatic
     var grabOffset: CGFloat = 0
     var changedDuringDrag = false
 }

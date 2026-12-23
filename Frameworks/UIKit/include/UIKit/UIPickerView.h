@@ -13,7 +13,7 @@ NS_SWIFT_UI_ACTOR
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
-/// Reading a picker view from an archive is not written yet.
+/// Reads a picker view from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// Gives the numbers of columns and rows.
@@ -36,6 +36,8 @@ NS_SWIFT_UI_ACTOR
 - (void)selectRow:(NSInteger)row inComponent:(NSInteger)component animated:(BOOL)animated;
 /// The selected row of a column.
 - (NSInteger)selectedRowInComponent:(NSInteger)component;
+/// Whether a bar marks the selected rows; kept, as the selection is always drawn the same way.
+@property (nonatomic) BOOL showsSelectionIndicator;
 
 @end
 

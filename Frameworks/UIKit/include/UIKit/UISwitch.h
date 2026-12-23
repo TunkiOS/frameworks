@@ -38,7 +38,7 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(tvos, watchos)
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a switch at the frame's origin; its size is always the switch's own.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
-/// Reading a switch from an archive is not written yet.
+/// Reads a switch from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// Turns the switch on or off without sending an action.

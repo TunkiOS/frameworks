@@ -1,4 +1,5 @@
 #import <UIKit/UIControl.h>
+#import <UIKit/UIBarCommon.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -30,7 +31,7 @@ NS_SWIFT_UI_ACTOR
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
-/// Reading a segmented control from an archive is not written yet.
+/// Reads a segmented control from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// Makes a control with a segment for each string or image, sized to fit them.
 - (instancetype)initWithItems:(nullable NSArray *)items NS_DESIGNATED_INITIALIZER;
@@ -86,6 +87,16 @@ NS_SWIFT_UI_ACTOR
 /// The text attributes of the titles in a state; a state without its own uses the normal state's.
 - (void)setTitleTextAttributes:(nullable NSDictionary<NSAttributedStringKey, id> *)attributes forState:(UIControlState)state API_AVAILABLE(ios(5.0));
 - (nullable NSDictionary<NSAttributedStringKey, id> *)titleTextAttributesForState:(UIControlState)state API_AVAILABLE(ios(5.0));
+
+/// The background image of a state at a bar metrics; kept, as segments are drawn by the control itself.
+- (void)setBackgroundImage:(nullable UIImage *)backgroundImage forState:(UIControlState)state barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
+- (nullable UIImage *)backgroundImageForState:(UIControlState)state barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
+/// The divider image between segments in two states at a bar metrics; kept.
+- (void)setDividerImage:(nullable UIImage *)dividerImage forLeftSegmentState:(UIControlState)leftState rightSegmentState:(UIControlState)rightState barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
+- (nullable UIImage *)dividerImageForLeftSegmentState:(UIControlState)leftState rightSegmentState:(UIControlState)rightState barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
+/// How far the content of a kind of segment moves at a bar metrics; kept.
+- (void)setContentPositionAdjustment:(UIOffset)adjustment forSegmentType:(UISegmentedControlSegment)leftCenterRightOrAlone barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
+- (UIOffset)contentPositionAdjustmentForSegmentType:(UISegmentedControlSegment)leftCenterRightOrAlone barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
 
 @end
 

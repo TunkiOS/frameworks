@@ -2,70 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIColorPickerViewController : UIViewController
-@property (nonatomic, weak) id<UIColorPickerViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic) double maximumLinearExposure;
-@property (nonatomic, strong) UIColor *selectedColor;
-@property (nonatomic) BOOL supportsAlpha;
-@property (nonatomic) BOOL supportsEyedropper;
-@end
-
-@interface UIColorWell : UIControl
-@property (nonatomic) double maximumLinearExposure;
-@property (nonatomic, strong) UIColor *selectedColor;
-@property (nonatomic) BOOL supportsAlpha;
-@property (nonatomic) BOOL supportsEyedropper;
-@property (copy, nonatomic) NSString *title;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIContentUnavailableButtonProperties : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, getter=isEnabled) BOOL enabled;
-@property (copy, nonatomic) UIMenu *menu;
-@property (copy, nonatomic) UIAction *primaryAction;
-@property (nonatomic) NSInteger role;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIContentUnavailableConfiguration : NSObject <NSSecureCoding, UIContentConfiguration>
-@property (nonatomic) NSInteger alignment;
-@property (copy, nonatomic) NSAttributedString *attributedText;
-@property (nonatomic) NSUInteger axesPreservingSuperviewLayoutMargins;
-@property (nonatomic, strong) UIBackgroundConfiguration *background;
-@property (nonatomic, strong) UIButtonConfiguration *button;
-@property (nonatomic, readonly) UIContentUnavailableButtonProperties *buttonProperties;
-@property (nonatomic) double buttonToSecondaryButtonPadding;
-@property (nonatomic) NSDirectionalEdgeInsets directionalLayoutMargins;
-@property (nonatomic, strong) UIImage *image;
-@property (nonatomic, readonly) UIContentUnavailableImageProperties *imageProperties;
-@property (nonatomic) double imageToTextPadding;
-@property (copy, nonatomic) NSAttributedString *secondaryAttributedText;
-@property (nonatomic, strong) UIButtonConfiguration *secondaryButton;
-@property (nonatomic, readonly) UIContentUnavailableButtonProperties *secondaryButtonProperties;
-@property (copy, nonatomic) NSString *secondaryText;
-@property (nonatomic, readonly) UIContentUnavailableTextProperties *secondaryTextProperties;
-@property (copy, nonatomic) NSString *text;
-@property (nonatomic, readonly) UIContentUnavailableTextProperties *textProperties;
-@property (nonatomic) double textToButtonPadding;
-@property (nonatomic) double textToSecondaryTextPadding;
-+ (id)emptyConfiguration;
-+ (id)loadingConfiguration;
-+ (id)searchConfiguration;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIContentUnavailableConfigurationState : NSObject <UIConfigurationState>
-@property (nonatomic, strong) NSString *searchText;
-@property (nonatomic, strong) UITraitCollection *traitCollection;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithTraitCollection:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIContentUnavailableImageProperties : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic) BOOL accessibilityIgnoresInvertColors;
-@property (nonatomic) double cornerRadius;
-@property (nonatomic) CGSize maximumSize;
-@property (copy, nonatomic) UIImageSymbolConfiguration *preferredSymbolConfiguration;
-@property (nonatomic, strong) UIColor *tintColor;
-@end
-
 NS_REFINED_FOR_SWIFT @interface UIContentUnavailableTextProperties : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic) BOOL adjustsFontSizeToFitWidth;
 @property (nonatomic) BOOL allowsDefaultTighteningForTruncation;
@@ -594,4 +530,39 @@ NS_SWIFT_NAME(UIFontPickerViewController.Configuration) @interface UIFontPickerV
 
 @interface UIGlassContainerEffect : UIVisualEffect
 @property (nonatomic) double spacing;
+@end
+
+@interface UIGlassEffect : UIVisualEffect
+@property (nonatomic, getter=isInteractive) BOOL interactive;
+@property (copy, nonatomic) UIColor *tintColor;
++ (id)effectWithStyle:(NSInteger)a0 NS_SWIFT_NAME(init(style:));
+@end
+
+@interface UIGraphicsImageRenderer (UIKitDeclared)
+- (id)JPEGDataWithCompressionQuality:(double)a0 actions:(void (^)(void))a1;
+- (id)PNGDataWithActions:(void (^)(void))a0;
+@end
+
+@interface UIGraphicsImageRendererFormat (UIKitDeclared)
+@property (nonatomic) BOOL prefersExtendedRange;
+@property (assign, nonatomic, readonly) BOOL supportsHighDynamicRange;
++ (id)formatForTraitCollection:(id)a0 NS_SWIFT_NAME(init(for:));
+@end
+
+@interface UIGraphicsPDFRenderer : UIGraphicsRenderer
+- (id)PDFDataWithActions:(void (^)(void))a0;
+- (BOOL)writePDFToURL:(id)a0 withActions:(void (^)(void))a1 error:(id *)a2;
+@end
+
+@interface UIGraphicsPDFRendererContext : UIGraphicsRendererContext
+@property (nonatomic, readonly) CGRect pdfContextBounds;
+- (void)addDestinationWithName:(id)a0 atPoint:(CGPoint)a1;
+- (void)beginPage;
+- (void)beginPageWithBounds:(CGRect)a0 pageInfo:(id)a1;
+- (void)setDestinationWithName:(id)a0 forRect:(CGRect)a1;
+- (void)setURL:(id)a0 forRect:(CGRect)a1;
+@end
+
+@interface UIGraphicsPDFRendererFormat : UIGraphicsRendererFormat
+@property (copy, nonatomic) NSDictionary *documentInfo;
 @end

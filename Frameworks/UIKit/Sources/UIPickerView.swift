@@ -6,9 +6,16 @@ import CoreGraphics
 extension UIPickerView {
     @nonobjc final let pickerRecord = PickerRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the PickerView's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIPickerView initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodePickerView(from: coder)
+    }
+
+    /// Writes the PickerView's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodePickerView(to: coder)
     }
 
     /// Makes a picker of the standard size.
@@ -57,6 +64,12 @@ extension UIPickerView {
 
     /// Rows are drawn, not views.
     @objc(viewForRow:forComponent:) func view(forRow row: Int, forComponent component: Int) -> UIView? { nil }
+
+    /// Whether a bar marks the selected rows; kept.
+    @objc var showsSelectionIndicator: Bool {
+        get { pickerRecord.showsSelectionIndicator }
+        set { pickerRecord.showsSelectionIndicator = newValue }
+    }
 
     /// Asks the data source again for everything.
     @objc func reloadAllComponents() {
@@ -152,6 +165,7 @@ final class PickerRecord {
     /// The rows of each column, as last asked.
     var cached: [Int]?
     var selected: [Int: Int] = [:]
+    var showsSelectionIndicator = false
 
     /// Forgets the counts.
     func invalidate() { cached = nil }

@@ -6,9 +6,16 @@ import CoreGraphics
 extension UISegmentedControl {
     @nonobjc final let segmentRecord = SegmentRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the SegmentedControl's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UISegmentedControl initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeSegmentedControl(from: coder)
+    }
+
+    /// Writes the SegmentedControl's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeSegmentedControl(to: coder)
     }
 
     /// Makes a control with no segments, as high as a segmented control is.
@@ -197,6 +204,36 @@ extension UISegmentedControl {
         set { segmentRecord.selectedTint = newValue; setNeedsDisplay() }
     }
 
+    /// Sets the background image of a state at a bar metrics; kept.
+    @objc(setBackgroundImage:forState:barMetrics:) func setBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State, barMetrics: UIBarMetrics) {
+        segmentRecord.appearanceImages["\(state.rawValue).\(barMetrics.rawValue)"] = backgroundImage
+    }
+
+    /// The background image of a state at a bar metrics.
+    @objc(backgroundImageForState:barMetrics:) func backgroundImage(for state: UIControl.State, barMetrics: UIBarMetrics) -> UIImage? {
+        segmentRecord.appearanceImages["\(state.rawValue).\(barMetrics.rawValue)"]
+    }
+
+    /// Sets the divider image between segments in two states at a bar metrics; kept.
+    @objc(setDividerImage:forLeftSegmentState:rightSegmentState:barMetrics:) func setDividerImage(_ dividerImage: UIImage?, forLeftSegmentState leftState: UIControl.State, rightSegmentState rightState: UIControl.State, barMetrics: UIBarMetrics) {
+        segmentRecord.appearanceImages["\(leftState.rawValue)|\(rightState.rawValue).\(barMetrics.rawValue)"] = dividerImage
+    }
+
+    /// The divider image between segments in two states at a bar metrics.
+    @objc(dividerImageForLeftSegmentState:rightSegmentState:barMetrics:) func dividerImage(forLeftSegmentState leftState: UIControl.State, rightSegmentState rightState: UIControl.State, barMetrics: UIBarMetrics) -> UIImage? {
+        segmentRecord.appearanceImages["\(leftState.rawValue)|\(rightState.rawValue).\(barMetrics.rawValue)"]
+    }
+
+    /// Sets how far the content of a kind of segment moves at a bar metrics; kept.
+    @objc(setContentPositionAdjustment:forSegmentType:barMetrics:) func setContentPositionAdjustment(_ adjustment: UIOffset, forSegmentType leftCenterRightOrAlone: UISegmentedControl.Segment, barMetrics: UIBarMetrics) {
+        segmentRecord.positionAdjustments["\(leftCenterRightOrAlone.rawValue).\(barMetrics.rawValue)"] = adjustment
+    }
+
+    /// How far the content of a kind of segment moves at a bar metrics; none unless set.
+    @objc(contentPositionAdjustmentForSegmentType:barMetrics:) func contentPositionAdjustment(forSegmentType leftCenterRightOrAlone: UISegmentedControl.Segment, barMetrics: UIBarMetrics) -> UIOffset {
+        segmentRecord.positionAdjustments["\(leftCenterRightOrAlone.rawValue).\(barMetrics.rawValue)"] ?? .zero
+    }
+
     /// Sets the title attributes of a state.
     @objc(setTitleTextAttributes:forState:) func setTitleTextAttributes(_ attributes: [NSAttributedString.Key: Any]?, for state: UIControl.State) {
         segmentRecord.attributes.set(attributes.map { $0 as NSDictionary }, for: state.rawValue)
@@ -354,6 +391,8 @@ final class SegmentRecord {
     static var font: UIFont { UIFont.systemFont(ofSize: 13) }
 
     var segments: [SegmentItem] = []
+    var appearanceImages: [String: UIImage] = [:]
+    var positionAdjustments: [String: UIOffset] = [:]
     var selected = -1
     var touched: Int?
     var momentary = false

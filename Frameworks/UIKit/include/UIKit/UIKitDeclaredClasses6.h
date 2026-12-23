@@ -2,72 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIResponder (UIKitDeclared) <UIActivityItemsConfigurationProviding, UIPasteConfigurationSupporting, UIResponderStandardEditActions, UIUserActivityRestoring>
-@property (nonatomic, strong) id<UIActivityItemsConfigurationReading> activityItemsConfiguration NS_SWIFT_NAME(activityItemsConfiguration);
-@property (nonatomic, readonly) NSInteger editingInteractionConfiguration;
-@property (nonatomic, readonly, strong) UIView *inputAccessoryView;
-@property (nonatomic, readonly, strong) UIInputViewController *inputAccessoryViewController;
-@property (nonatomic, readonly, strong) UITextInputAssistantItem *inputAssistantItem;
-@property (nonatomic, readonly, strong) UIView *inputView;
-@property (nonatomic, readonly, strong) UIInputViewController *inputViewController;
-@property (copy, nonatomic) UIPasteConfiguration *pasteConfiguration;
-@property (nonatomic, readonly, strong) NSString *textInputContextIdentifier;
-@property (nonatomic, readonly, strong) UITextInputMode *textInputMode;
-@property (nonatomic, readwrite, strong) NSTouchBar *touchBar;
-@property (nonatomic, strong) NSUserActivity *userActivity;
-+ (void)clearTextInputContextIdentifier:(id)a0;
-- (void)captureTextFromCamera:(id)a0;
-- (id)makeTouchBar;
-- (void)pressesBegan:(id)a0 withEvent:(id)a1;
-- (void)pressesCancelled:(id)a0 withEvent:(id)a1;
-- (void)pressesChanged:(id)a0 withEvent:(id)a1;
-- (void)pressesEnded:(id)a0 withEvent:(id)a1;
-- (id)providerForDeferredMenuElement:(id)a0 NS_SWIFT_NAME(provider(for:));
-- (void)remoteControlReceivedWithEvent:(id)a0;
-- (void)restoreUserActivityState:(id)a0;
-- (void)updateUserActivityState:(id)a0;
-@end
-
-@interface UIScene (UIKitDeclared)
-@property (copy, nonatomic) NSSet *destructionConditions NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) UIPointerLockState *pointerLockState;
-@property (nonatomic, readonly) UISceneSystemProtectionManager *systemProtectionManager;
-- (void)completeStateRestoration;
-- (void)extendStateRestoration;
-@end
-
-@interface UISceneAccessory : NSObject
-+ (id)cameraCaptureSceneAccessoryWithConfiguration:(id)a0 NS_SWIFT_NAME(cameraCapture(sceneConfiguration:));
-+ (id)cameraCaptureSceneAccessoryWithConfiguration:(id)a0 userInfo:(id)a1 NS_SWIFT_NAME(cameraCapture(sceneConfiguration:userInfo:));
-+ (id)externalNonInteractiveSceneAccessoryWithConfiguration:(id)a0 NS_SWIFT_NAME(externalNonInteractive(sceneConfiguration:));
-+ (id)externalNonInteractiveSceneAccessoryWithConfiguration:(id)a0 userInfo:(id)a1 NS_SWIFT_NAME(externalNonInteractive(sceneConfiguration:userInfo:));
-@end
-
-@interface UISceneAccessoryRegistration : NSObject
-@property (nonatomic, readonly, getter=isAvailable) BOOL available;
-@property (nonatomic, readwrite, getter=isEnabled) BOOL enabled;
-@end
-
-@interface UISceneActivationConditions (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-@interface UISceneActivationRequestOptions (UIKitDeclared)
-@property (nonatomic, readwrite) NSInteger collectionJoinBehavior;
-@end
-
-@interface UISceneClosureConfirmation : NSObject <NSCopying, NSSecureCoding>
-+ (id)confirmationWithTitle:(id)a0 message:(id)a1 actions:(id)a2;
-@end
-
-@interface UISceneConfiguration (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
 @interface UISceneConnectionOptions (UIKitDeclared)
 @property (nonatomic, readonly) CKShareMetadata *cloudKitShareMetadata;
 @property (nonatomic, readonly, strong) id sceneAccessoryUserInfo;
@@ -250,12 +184,6 @@ NS_SWIFT_NAME(UIScrollEdgeEffect.Style) @interface UIScrollEdgeEffectStyle : NSO
 @interface UISegmentedControl (UIKitDeclared) <NSCoding, UISpringLoadedInteractionSupporting>
 @property (nonatomic) NSInteger segmentedControlStyle;
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-- (id)backgroundImageForState:(NSUInteger)a0 barMetrics:(NSInteger)a1;
-- (UIOffset)contentPositionAdjustmentForSegmentType:(NSInteger)a0 barMetrics:(NSInteger)a1;
-- (id)dividerImageForLeftSegmentState:(NSUInteger)a0 rightSegmentState:(NSUInteger)a1 barMetrics:(NSInteger)a2;
-- (void)setBackgroundImage:(id)a0 forState:(NSUInteger)a1 barMetrics:(NSInteger)a2;
-- (void)setContentPositionAdjustment:(UIOffset)a0 forSegmentType:(NSInteger)a1 barMetrics:(NSInteger)a2;
-- (void)setDividerImage:(id)a0 forLeftSegmentState:(NSUInteger)a1 rightSegmentState:(NSUInteger)a2 barMetrics:(NSInteger)a3;
 @end
 
 @interface UISelectionFeedbackGenerator : UIFeedbackGenerator
@@ -328,26 +256,6 @@ NS_SWIFT_NAME(UISheetPresentationController.Detent) @interface UISheetPresentati
 @end
 
 @interface UISlider (UIKitDeclared) <NSCoding>
-@property (nonatomic, readonly) NSUInteger behavioralStyle;
-@property (nonatomic) NSUInteger preferredBehavioralStyle;
-@property (copy, nonatomic) UISliderTrackConfiguration *trackConfiguration NS_REFINED_FOR_SWIFT;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UISliderTick : NSObject <NSCoding, NSCopying>
-@property (copy, nonatomic, readwrite) UIImage *image;
-@property (nonatomic, readonly) float position;
-@property (copy, nonatomic, readwrite) NSString *title;
-+ (id)tickWithPosition:(float)a0 title:(id)a1 image:(id)a2 NS_SWIFT_NAME(tick(position:title:image:));
-@end
-
-NS_REFINED_FOR_SWIFT @interface UISliderTrackConfiguration : NSObject <NSCoding, NSCopying>
-@property (nonatomic, readwrite) BOOL allowsTickValuesOnly;
-@property (nonatomic, readwrite) float maximumEnabledValue;
-@property (nonatomic, readwrite) float minimumEnabledValue;
-@property (nonatomic, readwrite) float neutralValue;
-@property (copy, nonatomic, readonly) NSArray *ticks;
-+ (id)configurationWithNumberOfTicks:(NSInteger)a0 NS_SWIFT_NAME(configuration(numberOfTicks:));
-+ (id)configurationWithTicks:(id)a0 NS_SWIFT_NAME(configuration(ticks:));
 @end
 
 @interface UISmartReplySuggestion : UIInputSuggestion
@@ -444,4 +352,115 @@ NS_REFINED_FOR_SWIFT @interface UISymbolEffectCompletionContext : NSObject
 
 @interface UITabBar (UIKitDeclared) <UISpringLoadedInteractionSupporting>
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+@end
+
+@interface UITabBarController (UIKitDeclared) <NSCoding>
+@property (nonatomic, strong) UITabAccessory *bottomAccessory;
+@property (nonatomic, readonly, strong) UILayoutGuide *contentLayoutGuide;
+@property (copy, nonatomic) NSString *customizationIdentifier;
+@property (copy, nonatomic) NSString *prominentTabIdentifier;
+@property (nonatomic, readonly, strong) UITabBarControllerSidebar *sidebar;
+@property (assign, nonatomic) NSInteger tabBarMinimizeBehavior;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (void)performBatchUpdates:(void (^)(void))a0;
+- (void)setBottomAccessory:(id)a0 animated:(BOOL)a1;
+- (void)setProminentTabIdentifier:(id)a0 animated:(BOOL)a1;
+@end
+
+NS_SWIFT_NAME(UITabBarController.Sidebar) @interface UITabBarControllerSidebar : NSObject
+@property (nonatomic, strong) UIView *bottomBarView;
+@property (nonatomic, weak) id<UITabBarControllerSidebarDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (copy, nonatomic) id<UIContentConfiguration> footerContentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(footerContentConfiguration);
+@property (copy, nonatomic) id<UIContentConfiguration> headerContentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(headerContentConfiguration);
+@property (assign, nonatomic, getter=isHidden) BOOL hidden;
+@property (assign, nonatomic, readonly) BOOL isAvailable;
+@property (nonatomic, strong) UIDeferredMenuElement *navigationOverflowItems;
+@property (assign, nonatomic) NSInteger preferredLayout;
+@property (assign, nonatomic) NSInteger preferredPlacement;
+- (void)reconfigureItemForTab:(id)a0;
+- (void)scrollToTarget:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
+@end
+
+@interface UITabBarItem (UIKitDeclared) <UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+- (id)finishedSelectedImage;
+- (id)finishedUnselectedImage;
+- (CGRect)frameInView:(id)a0;
+- (void)setFinishedSelectedImage:(id)a0 withFinishedUnselectedImage:(id)a1;
+@end
+
+@interface UITabBarItemAppearance (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
+@end
+
+@interface UITabSidebarItem : NSObject <NSCopying>
+@property (copy, nonatomic) NSArray *accessories NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) UIAction *action NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
+@property (nonatomic, readonly, strong) UITab *tab NS_REFINED_FOR_SWIFT;
++ (id)itemFromRequest:(id)a0 NS_SWIFT_NAME(init(request:));
+- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
+- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
+@end
+
+NS_SWIFT_NAME(UITabSidebarItem.Request) @interface UITabSidebarItemRequest : NSObject
+@property (nonatomic, readonly) UIAction *action NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) UITab *tab NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
++ (id)targetForFooter;
++ (id)targetForHeader;
++ (id)targetForTab:(id)a0;
+@end
+
+@interface UITableView (UIKitDeclared) <NSCoding, UIDataSourceTranslating, UISpringLoadedInteractionSupporting>
+@property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
+@property (nonatomic, weak) id<UITableViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
+@property (nonatomic, weak) id<UITableViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
+@property (copy, nonatomic) UIVisualEffect *separatorEffect;
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+- (id)dataSourceIndexPathForPresentationIndexPath:(id)a0;
+- (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0;
+- (void)performUsingPresentationValues:(void (^)(void))a0;
+- (id)presentationIndexPathForDataSourceIndexPath:(id)a0;
+- (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0;
+- (void)registerNib:(id)a0 forCellReuseIdentifier:(id)a1;
+- (void)registerNib:(id)a0 forHeaderFooterViewReuseIdentifier:(id)a1;
+@end
+
+@interface UITableViewCell (UIKitDeclared) <NSCoding, UIGestureRecognizerDelegate>
+@property (nonatomic) SEL accessoryAction;
+@property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
+@property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
+@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) void (^configurationUpdateHandler)(void) NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
+@property (nonatomic, readonly, strong) UILabel *detailTextLabel;
+@property (nonatomic) SEL editAction;
+@property (nonatomic, strong) UIFont *font;
+@property (nonatomic) BOOL hidesAccessoryWhenEditing;
+@property (nonatomic, strong) UIImage *image;
+@property (nonatomic, readonly, strong) UIImageView *imageView;
+@property (nonatomic) NSInteger lineBreakMode;
+@property (nonatomic, strong) UIImage *selectedImage;
+@property (nonatomic, strong) UIColor *selectedTextColor;
+@property (assign, nonatomic) id target;
+@property (copy, nonatomic) NSString *text;
+@property (nonatomic) NSInteger textAlignment;
+@property (nonatomic, strong) UIColor *textColor;
+@property (nonatomic, readonly, strong) UILabel *textLabel;
+- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
+- (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
+- (id)initWithFrame:(CGRect)a0 reuseIdentifier:(id)a1;
+- (void)setNeedsUpdateConfiguration;
+- (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
+@end
+
+@interface UITableViewController (UIKitDeclared)
+- (id)initWithCoder:(NSCoder *)a0;
 @end

@@ -29,6 +29,7 @@ final class LabelValues {
     var lineBreakStrategy: NSParagraphStyle.LineBreakStrategy = []
     var preferredMaxLayoutWidth: CGFloat = 0
     var showsExpansionText = false
+    var adjustsForContentSizeCategory = false
     var vibrancy = UILabelVibrancy.none
 
     /// The label color, black where the system colors have no value.
@@ -48,9 +49,22 @@ extension UILabel {
         setUpLabel()
     }
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the Label's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UILabel initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeLabel(from: coder)
+    }
+
+    /// Writes the Label's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeLabel(to: coder)
+    }
+
+    /// Whether the font follows the content size category; kept.
+    @objc var adjustsFontForContentSizeCategory: Bool {
+        get { label.adjustsForContentSizeCategory }
+        set { label.adjustsForContentSizeCategory = newValue }
     }
 
     /// Makes an empty label with no size.

@@ -46,7 +46,7 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
-/// Reading a button from an archive is not written yet.
+/// Reads a button from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// Shows an action's title and image as the normal state's.
@@ -106,6 +106,28 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 /// The tint, inherited from the superviews unless set; a system button's titles and configuration colors take it.
 @property (null_resettable, nonatomic, strong) UIColor *tintColor API_AVAILABLE(ios(5.0));
 
+@end
+
+@class UILabel, UIImageView, UIImageSymbolConfiguration;
+
+@interface UIButton (UIButtonContent)
+/// Whether the pointer is over the button; always NO, as pointers are not followed.
+@property (nonatomic, assign, readonly, getter=isHovered) BOOL hovered API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
+/// Whether a touch is holding the button down.
+@property (nonatomic, assign, readonly, getter=isHeld) BOOL held API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
+/// Sets the symbol configuration an image symbol is drawn with in a state; nil takes it away.
+- (void)setPreferredSymbolConfiguration:(nullable UIImageSymbolConfiguration *)configuration forImageInState:(UIControlState)state API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos);
+/// The symbol configuration of a state, the normal state's when it has none, or an unspecified one.
+- (nullable UIImageSymbolConfiguration *)preferredSymbolConfigurationForImageInState:(UIControlState)state API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos);
+/// The symbol configuration of the current state.
+@property (nullable, nonatomic, readonly, strong) UIImageSymbolConfiguration *currentPreferredSymbolConfiguration API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos);
+/// The label that shows the title, made when first asked for; its font, lines, line breaks and
+/// alignment are the title's, and the button keeps its text, colors and frame up to date.
+@property (nullable, nonatomic, readonly, strong) UILabel *titleLabel API_AVAILABLE(ios(3.0));
+/// The image view that shows the image, made when first asked for; the button keeps its image and frame.
+@property (nullable, nonatomic, readonly, strong) UIImageView *imageView API_AVAILABLE(ios(3.0));
+/// The label that shows a configuration's subtitle; nil for a button without a configuration.
+@property (nonatomic, readonly, strong, nullable) UILabel *subtitleLabel API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
 @end
 
 @interface UIButton (UIButtonFactories)

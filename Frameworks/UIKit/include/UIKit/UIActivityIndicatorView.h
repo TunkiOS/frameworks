@@ -24,7 +24,7 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 /// Makes an indicator of a style, sized for it.
 - (instancetype)initWithActivityIndicatorStyle:(UIActivityIndicatorViewStyle)style NS_DESIGNATED_INITIALIZER NS_SWIFT_NAME(init(style:));
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
-/// Reading an indicator from an archive is not written yet.
+/// Reads an indicator from an archive.
 - (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The indicator's size.

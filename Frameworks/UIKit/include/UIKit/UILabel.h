@@ -31,7 +31,7 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @interface UILabel : UIView
 /// Makes an empty label at a frame.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
-/// Reads a label from an archive; not written yet.
+/// Reads a label from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// The text, nil for none. Setting it replaces the attributed text.
 @property (nullable, nonatomic, copy) NSString *text;
@@ -78,6 +78,8 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @property (nonatomic) CGFloat preferredMaxLayoutWidth API_AVAILABLE(ios(6.0));
 /// Whether the whole of a truncated text shows when the pointer rests on it.
 @property (nonatomic) BOOL showsExpansionTextWhenTruncated API_AVAILABLE(macCatalyst(15.0)) API_UNAVAILABLE(watchos);
+/// Whether the font is meant to follow the content size category; kept, as the category does not change.
+@property (nonatomic) BOOL adjustsFontForContentSizeCategory API_AVAILABLE(ios(10.0));
 @end
 
 /// Sizing properties from before iOS 7, implemented in Objective-C.

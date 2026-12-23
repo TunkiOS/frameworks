@@ -6,9 +6,16 @@ import CoreGraphics
 extension UISwitch {
     @nonobjc final let switchRecord = SwitchRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the Switch's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UISwitch initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeSwitch(from: coder)
+    }
+
+    /// Writes the Switch's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeSwitch(to: coder)
     }
 
     /// Makes an off switch at the origin.

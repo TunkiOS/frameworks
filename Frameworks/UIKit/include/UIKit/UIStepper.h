@@ -12,7 +12,7 @@ API_AVAILABLE(ios(5.0)) API_UNAVAILABLE(tvos, watchos)
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a stepper at the frame's origin; its size is always the stepper's own.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
-/// Reading a stepper from an archive is not written yet.
+/// Reads a stepper from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// Whether value changed goes out at each step (YES) or when the touch lifts.

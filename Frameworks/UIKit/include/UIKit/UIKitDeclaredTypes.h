@@ -37,8 +37,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class NSData;
 @class NSDataAsset;
 @class NSDate;
-@class NSDateComponents;
-@class NSDateInterval;
 @class NSDictionary;
 @class NSDiffableDataSourceSectionSnapshot;
 @class NSDiffableDataSourceSectionTransaction;
@@ -49,7 +47,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class NSIndexPath;
 @class NSItemProvider;
 @class NSLayoutManager;
-@class NSLocale;
 @class NSManagedObjectContext;
 @class NSManagedObjectModel;
 @class NSMutableAttributedString;
@@ -118,12 +115,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIBlurEffect;
 @class UIButton;
 @class UIButtonConfiguration;
-@class UICalendarSelection;
-@class UICalendarSelectionMultiDate;
-@class UICalendarSelectionSingleDate;
-@class UICalendarSelectionWeekOfYear;
-@class UICalendarView;
-@class UICalendarViewDecoration;
 @class UICanvasFeedbackGenerator;
 @class UICellAccessory;
 @class UICellAccessoryCheckmark;
@@ -302,8 +293,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UINotificationFeedbackGenerator;
 @class UIOverlayArrangement;
 @class UIOverlayArrangementViewProperties;
-@class UIPageControlProgress;
-@class UIPageControlTimerProgress;
 @class UIPageViewController;
 @class UIPanGestureRecognizer;
 @class UIPasteConfiguration;
@@ -395,8 +384,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UISheetPresentationControllerDetent;
 @class UISimpleTextPrintFormatter;
 @class UISlider;
-@class UISliderTick;
-@class UISliderTrackConfiguration;
 @class UISmartReplySuggestion;
 @class UISnapBehavior;
 @class UISplitArrangement;
@@ -548,10 +535,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIAlertViewDelegate;
 @protocol UIAppearance;
 @protocol UIAppearanceContainer;
-@protocol UICalendarSelectionMultiDateDelegate;
-@protocol UICalendarSelectionSingleDateDelegate;
-@protocol UICalendarSelectionWeekOfYearDelegate;
-@protocol UICalendarViewDelegate;
 @protocol UICloudSharingControllerDelegate;
 @protocol UICollectionViewDataSource;
 @protocol UICollectionViewDelegate;
@@ -611,8 +594,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UINSIntegerTraitDefinition;
 @protocol UINavigationItemRenameDelegate;
 @protocol UIObjectRestoration;
-@protocol UIPageControlProgressDelegate;
-@protocol UIPageControlTimerProgressDelegate;
 @protocol UIPageViewControllerDataSource;
 @protocol UIPageViewControllerDelegate;
 @protocol UIPasteConfigurationSupporting;
@@ -1317,10 +1298,8 @@ typedef NS_ENUM(NSInteger, UIBarButtonItemAxisBehavior) { UIBarButtonItemAxisBeh
 typedef NS_ENUM(NSInteger, UIBarMinimizationBehavior) { UIBarMinimizationBehaviorAutomatic = 0, UIBarMinimizationBehaviorNever API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIBarMinimizationBehaviorOnScrollDown API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIBarMinimizationBehaviorOnScrollUp API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIBarMinimizationSafeAreaAdjustment) { UIBarMinimizationSafeAreaAdjustmentAutomatic = 0, UIBarMinimizationSafeAreaAdjustmentEnabled API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIBarMinimizationSafeAreaAdjustmentDisabled API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIBarMinimizationRestorationBehavior) { UIBarMinimizationRestorationBehaviorAutomatic = 0, UIBarMinimizationRestorationBehaviorAtScrollEdge API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSUInteger, UIBehavioralStyle) { UIBehavioralStyleAutomatic = 0, UIBehavioralStylePad, UIBehavioralStyleMac, } API_UNAVAILABLE(watchos) API_AVAILABLE(ios(15.0), macCatalyst(15.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_ENUM(NSInteger, UIBlurEffectStyle) { UIBlurEffectStyleExtraLight, UIBlurEffectStyleLight, UIBlurEffectStyleDark, UIBlurEffectStyleExtraDark API_AVAILABLE(tvos(10.0)) API_UNAVAILABLE(ios) API_UNAVAILABLE(watchos), UIBlurEffectStyleRegular API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos), UIBlurEffectStyleProminent API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos), UIBlurEffectStyleSystemUltraThinMaterial API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemThinMaterial API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemMaterial API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemThickMaterial API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemChromeMaterial API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemUltraThinMaterialLight API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemThinMaterialLight API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemMaterialLight API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemThickMaterialLight API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemChromeMaterialLight API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemUltraThinMaterialDark API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemThinMaterialDark API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemMaterialDark API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemThickMaterialDark API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos), UIBlurEffectStyleSystemChromeMaterialDark API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos) } API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIBlurEffect.Style);
 typedef UIPointerStyle *_Nullable(^UIButtonPointerStyleProvider)(UIButton *button, UIPointerEffect *proposedEffect, UIPointerShape *proposedShape) API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(watchos, tvos);
-typedef NS_ENUM(NSInteger, UICalendarViewDecorationSize) { UICalendarViewDecorationSizeSmall = 0, UICalendarViewDecorationSizeMedium = 1, UICalendarViewDecorationSizeLarge = 2, } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UICalendarView.DecorationSize);
 typedef NS_ENUM(NSInteger, UICellAccessoryDisplayedState) { UICellAccessoryDisplayedAlways, UICellAccessoryDisplayedWhenEditing, UICellAccessoryDisplayedWhenNotEditing } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UICellAccessoryOutlineDisclosureStyle) { UICellAccessoryOutlineDisclosureStyleAutomatic, UICellAccessoryOutlineDisclosureStyleHeader, UICellAccessoryOutlineDisclosureStyleCell } API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UICellAccessoryPlacement) { UICellAccessoryPlacementLeading, UICellAccessoryPlacementTrailing } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
@@ -1710,32 +1689,6 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @protocol UIAppearanceContainer <NSObject>
 @end
 
-@protocol UICalendarSelectionMultiDateDelegate <NSObject>
-- (void)multiDateSelection:(id)a0 didDeselectDate:(id)a1;
-- (void)multiDateSelection:(id)a0 didSelectDate:(id)a1;
-@optional
-- (BOOL)multiDateSelection:(id)a0 canDeselectDate:(id)a1;
-- (BOOL)multiDateSelection:(id)a0 canSelectDate:(id)a1;
-@end
-
-@protocol UICalendarSelectionSingleDateDelegate <NSObject>
-- (void)dateSelection:(id)a0 didSelectDate:(id)a1;
-@optional
-- (BOOL)dateSelection:(id)a0 canSelectDate:(id)a1;
-@end
-
-@protocol UICalendarSelectionWeekOfYearDelegate <NSObject>
-- (void)weekOfYearSelection:(id)a0 didSelectWeekOfYear:(id)a1;
-@optional
-- (BOOL)weekOfYearSelection:(id)a0 canSelectWeekOfYear:(id)a1;
-@end
-
-@protocol UICalendarViewDelegate <NSObject>
-@optional
-- (id)calendarView:(id)a0 decorationForDateComponents:(id)a1;
-- (void)calendarView:(id)a0 didChangeVisibleDateComponentsFrom:(id)a1;
-@end
-
 @protocol UICloudSharingControllerDelegate <NSObject>
 - (id)itemTitleForCloudSharingController:(id)a0;
 - (void)cloudSharingController:(id)a0 failedToSaveShareWithError:(id)a1;
@@ -2095,18 +2048,6 @@ NS_REFINED_FOR_SWIFT @protocol UIIndirectScribbleInteractionDelegate <NSObject>
 
 @protocol UIObjectRestoration
 + (id)objectWithRestorationIdentifierPath:(id)a0 coder:(id)a1;
-@end
-
-@protocol UIPageControlProgressDelegate <NSObject>
-@optional
-- (float)pageControlProgress:(id)a0 initialProgressForPage:(NSInteger)a1;
-- (void)pageControlProgressVisibilityDidChange:(id)a0;
-@end
-
-@protocol UIPageControlTimerProgressDelegate <UIPageControlProgressDelegate>
-@optional
-- (BOOL)pageControlTimerProgress:(id)a0 shouldAdvanceToPage:(NSInteger)a1;
-- (void)pageControlTimerProgressDidChange:(id)a0;
 @end
 
 @protocol UIPageViewControllerDataSource <NSObject>

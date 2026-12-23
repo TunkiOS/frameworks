@@ -28,9 +28,16 @@ final class ImageViewRecord {
 extension UIImageView {
     @nonobjc final let imageRecord = ImageViewRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the ImageView's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIImageView initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeImageView(from: coder)
+    }
+
+    /// Writes the ImageView's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeImageView(to: coder)
     }
 
     /// An empty image view with no size.

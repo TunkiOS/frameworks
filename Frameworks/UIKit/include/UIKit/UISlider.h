@@ -1,4 +1,5 @@
 #import <UIKit/UIControl.h>
+#import <UIKit/UISliderTrackConfiguration.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -20,7 +21,7 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(tvos, watchos)
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a slider; its height is always the slider's own.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
-/// Reading a slider from an archive is not written yet.
+/// Reads a slider from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The value, kept between the minimum and the maximum; 0 to start with.
@@ -43,6 +44,8 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(tvos, watchos)
 @property (nullable, nonatomic, strong) UIColor *maximumTrackTintColor API_AVAILABLE(ios(5.0));
 /// The thumb's color.
 @property (nullable, nonatomic, strong) UIColor *thumbTintColor API_AVAILABLE(ios(5.0));
+/// The ticks and limits of the track; nil for a plain track. Setting one moves the value to fit it.
+@property (nonatomic, copy, nullable) UISliderTrackConfiguration *trackConfiguration API_AVAILABLE(ios(26.0), visionos(26.0)) API_UNAVAILABLE(tvos, watchos) NS_REFINED_FOR_SWIFT;
 
 /// Sets the value without sending an action.
 - (void)setValue:(float)value animated:(BOOL)animated;
