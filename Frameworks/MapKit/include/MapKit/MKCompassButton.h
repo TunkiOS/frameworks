@@ -2,7 +2,6 @@
 #include <os/availability.h>
 #import <MapKit/MKFoundation.h>
 #import <MapKit/MKTypes.h>
-#import <AppKit/AppKit.h>
 
 @class MKMapView;
 
@@ -12,7 +11,7 @@ extern "C" {
 
 /// Shows where north is.
 API_AVAILABLE(ios(11), macos(11.0), macCatalyst(13.0)) API_UNAVAILABLE(watchos, tvos)
-@interface MKCompassButton : NSView
+@interface MKCompassButton : _MKView
 /// Makes one for a map.
 + (nonnull instancetype)compassButtonWithMapView:(nullable MKMapView *)mapView;
 /// The map.
