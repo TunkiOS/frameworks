@@ -105,5 +105,8 @@ runDateFieldEditingTests()
 runColorTransformerTests()
 // Last, because it loads the system's UIKit.
 runDocumentMetadataTests()
+runCollectionArchivingTests()
+runPopUpMenuAccessoryTests()
+runIndexPathFocusUpdateContextTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
