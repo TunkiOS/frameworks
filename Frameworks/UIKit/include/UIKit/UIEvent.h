@@ -15,13 +15,13 @@ typedef NS_ENUM(NSInteger, UIEventType) {
     /// A media command from headphones or another accessory.
     UIEventTypeRemoteControl,
     /// Physical buttons or keys going down and up.
-    UIEventTypePresses,
+    UIEventTypePresses API_AVAILABLE(ios(9.0), macCatalyst(13.1)),
     /// Scrolling from a trackpad or mouse wheel.
-    UIEventTypeScroll = 10,
+    UIEventTypeScroll API_AVAILABLE(ios(13.4), macCatalyst(13.4)) = 10,
     /// A pointer moving over a view without pressing.
-    UIEventTypeHover = 11,
+    UIEventTypeHover API_AVAILABLE(ios(13.4), macCatalyst(13.4)) = 11,
     /// A trackpad pinch or rotation.
-    UIEventTypeTransform = 14,
+    UIEventTypeTransform API_AVAILABLE(ios(13.4), macCatalyst(13.4)) = 14,
 } NS_SWIFT_NAME(UIEvent.EventType);
 
 /// The finer kind of a motion or remote-control event.
@@ -67,28 +67,29 @@ FOUNDATION_EXPORT UIEventButtonMask UIEventButtonMaskForButtonNumber(NSInteger b
 
 /// An input event delivered to the app: what kind it is and when it happened.
 NS_SWIFT_UI_ACTOR
+API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 @interface UIEvent : NSObject
 
 /// Makes an empty touch event at time zero.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// The kind of event; always touches here for now.
-@property (nonatomic, readonly) UIEventType type;
+@property (nonatomic, readonly) UIEventType type API_AVAILABLE(ios(3.0), macCatalyst(13.1));
 /// The finer kind; always none here for now.
-@property (nonatomic, readonly) UIEventSubtype subtype;
+@property (nonatomic, readonly) UIEventSubtype subtype API_AVAILABLE(ios(3.0), macCatalyst(13.1));
 /// Seconds since the system started, as `NSProcessInfo.systemUptime` counts.
-@property (nonatomic, readonly) NSTimeInterval timestamp;
+@property (nonatomic, readonly) NSTimeInterval timestamp API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 
 /// Every touch that takes part in the event; nil for events that carry none.
-@property (nonatomic, readonly, nullable) NSSet<UITouch *> *allTouches;
+@property (nonatomic, readonly, nullable) NSSet<UITouch *> *allTouches API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// The touches whose window is the given one.
-- (nullable NSSet<UITouch *> *)touchesForWindow:(UIWindow *)window;
+- (nullable NSSet<UITouch *> *)touchesForWindow:(UIWindow *)window API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// The touches whose hit view is the given one.
-- (nullable NSSet<UITouch *> *)touchesForView:(UIView *)view;
+- (nullable NSSet<UITouch *> *)touchesForView:(UIView *)view API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// The finer-grained samples between two reports of a touch; the touch alone.
-- (nullable NSArray<UITouch *> *)coalescedTouchesForTouch:(UITouch *)touch;
+- (nullable NSArray<UITouch *> *)coalescedTouchesForTouch:(UITouch *)touch API_AVAILABLE(ios(9.0), macCatalyst(13.1));
 /// The touches expected to follow a touch; none are predicted.
-- (nullable NSArray<UITouch *> *)predictedTouchesForTouch:(UITouch *)touch;
+- (nullable NSArray<UITouch *> *)predictedTouchesForTouch:(UITouch *)touch API_AVAILABLE(ios(9.0), macCatalyst(13.1));
 
 /// The modifier keys held when the event happened; none, as no keyboard
 /// state reaches events here.
