@@ -4,7 +4,8 @@
 # or qemu-ppc), with the target's C library from its cross package.
 # With --swift it runs it against the library with the Swift targets in it,
 # from Scripts/build-hitoolbox-32-swift.sh, over the Swift SDK's sysroot: its
-# C library, Swift runtime and Core Foundation.
+# C library, Swift runtime and Core Foundation, compiled and linked with the
+# Clang of SWIFT_TOOLCHAIN (a toolchain's usr directory) when it is set.
 # Usage: Scripts/test-hitoolbox-32.sh i386|ppc [--swift] [build directory]
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -29,7 +30,7 @@ if [ -n "$swift" ]; then
     swift_triple=$(echo "$triple" | sed 's/-linux-gnu$/-unknown-linux-gnu/')
     libraries=$sysroot/usr/lib/swift/linux
     # shellcheck disable=SC2086
-    clang -target "$swift_triple" --sysroot="$sysroot" -fuse-ld=lld -std=gnu11 -fblocks $flags -DHITOOLBOX_SWIFT \
+    "${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}clang" -target "$swift_triple" --sysroot="$sysroot" -fuse-ld=lld -std=gnu11 -fblocks $flags -DHITOOLBOX_SWIFT \
         -Wno-nullability-completeness -I "$root/Frameworks/HIToolbox/include" \
         -I "$root/Frameworks/CoreGraphics/include" -I "$sysroot/usr/lib/swift" \
         "$root/Frameworks/HIToolbox/Tests/Load32.c" -o "$out/Load32" \
