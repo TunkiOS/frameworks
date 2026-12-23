@@ -159,6 +159,7 @@ func runSceneTests() {
     check(scene.windows.contains(window), "the scene lists its window")
     window.makeKeyAndVisible()
     check(scene.keyWindow === window, "the scene's key window")
+    runWindowSceneMemberTests(scene)
 
     var requestError: Error?
     app.requestSceneSessionActivation(nil, userActivity: nil, options: nil) { requestError = $0 }
