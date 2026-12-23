@@ -15,6 +15,7 @@ static const CGFloat AnchorSystemSpacing = 8;
     __weak id _item;
     NSArray *_pair;
     NSInteger _attributeNumber;
+    NSString *_name;
 }
 
 - (instancetype)initWithItem:(id)item attribute:(NSInteger)attribute {
@@ -32,7 +33,17 @@ static const CGFloat AnchorSystemSpacing = 8;
 
 - (NSInteger)attributeNumber { return _attributeNumber; }
 - (id)item { return _pair ?: _item; }
-- (NSString *)name { return @""; }
+- (NSString *)name { return _name ?: @""; }
+
+// QUIRK: an anchor can be made for an item under a name of the caller's, which
+// no header declares. Observed on macOS 27.0.1, pinned by PrivateMemberTests.
++ (instancetype)anchorNamed:(NSString *)name inItem:(id)item { return [self anchorNamed:name inItem:item symbolicAttribute:0]; }
++ (instancetype)anchorNamed:(NSString *)name inItem:(id)item symbolicAttribute:(NSInteger)attribute {
+    if (!name || !item) return nil;
+    NSLayoutAnchor *anchor = [[self alloc] initWithItem:item attribute:attribute];
+    anchor->_name = [name copy];
+    return anchor;
+}
 - (BOOL)hasAmbiguousLayout { return NO; }
 
 - (NSArray<NSLayoutConstraint *> *)constraintsAffectingLayout {
@@ -92,6 +103,11 @@ static const CGFloat AnchorSystemSpacing = 8;
 @end
 
 @implementation NSLayoutDimension
+// QUIRK: the difference of two dimensions is a dimension too, which no header
+// declares. Observed on macOS 27.0.1, pinned by PrivateMemberTests.
+- (NSLayoutDimension *)anchorBySubtractingDimension:(NSLayoutDimension *)other {
+    return other ? [[NSLayoutDimension alloc] initWithItem:@[self, other] attribute:AnchorDifference] : nil;
+}
 - (NSLayoutConstraint *)constraintEqualToConstant:(CGFloat)c { return [self constraintWithRelation:0 anchor:nil multiplier:1 constant:c]; }
 - (NSLayoutConstraint *)constraintGreaterThanOrEqualToConstant:(CGFloat)c { return [self constraintWithRelation:1 anchor:nil multiplier:1 constant:c]; }
 - (NSLayoutConstraint *)constraintLessThanOrEqualToConstant:(CGFloat)c { return [self constraintWithRelation:-1 anchor:nil multiplier:1 constant:c]; }
