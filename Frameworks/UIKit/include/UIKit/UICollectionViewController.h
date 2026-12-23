@@ -18,7 +18,7 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// Whether the selection is cleared each time the view is about to appear; YES by default.
 @property (nonatomic) BOOL clearsSelectionOnViewWillAppear;
 /// Whether pushing this controller onto another collection view controller changes that one's layout.
-@property (nonatomic) BOOL useLayoutToLayoutNavigationTransitions API_AVAILABLE(ios(7.0));
+@property (nonatomic, assign) BOOL useLayoutToLayoutNavigationTransitions API_AVAILABLE(ios(7.0));
 /// The layout of the collection view, or the one it will be made with.
 @property (nonatomic, readonly) UICollectionViewLayout *collectionViewLayout API_AVAILABLE(ios(7.0));
 /// Whether a long press moves items in the collection view; kept.
