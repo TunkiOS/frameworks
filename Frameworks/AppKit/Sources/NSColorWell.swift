@@ -22,7 +22,10 @@ extension NSColorWell {
     private var wellExposure: CGFloat = 0
 
     /// Makes a color well from an archive.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedWellState(coder)
+    }
 
     /// Makes a white, bordered well.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
@@ -152,6 +155,12 @@ extension NSColorWell {
             NSGraphicsContext.restoreGraphicsState()
         }
         drawWell(inside: bounds.insetBy(dx: inset, dy: inset))
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeColorWellState(coder)
     }
 }
 #endif
