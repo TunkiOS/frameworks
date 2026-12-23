@@ -1,5 +1,6 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
+#import <objc/message.h>
 
 // The members of a controller that answer protocols it adopts (UIContentContainer, NSCoding and UIStateRestoring),
 // written in Objective-C, where they are matched to the protocols more simply, beside the rest in
@@ -182,7 +183,17 @@ static char UIKitActionIdentifierKey;
     return [[UIContentUnavailableConfigurationState alloc] initWithTraitCollection:self.traitCollection];
 }
 
+// The update runs at once. The Swift overlay's state and update method are
+// asked first, so that a Swift subclass's override is called; its default
+// calls the Objective-C method.
 - (void)setNeedsUpdateContentUnavailableConfiguration {
+    SEL bridgedState = NSSelectorFromString(@"_bridgedContentUnavailableConfigurationState");
+    SEL bridgedUpdate = NSSelectorFromString(@"_bridgedUpdateContentUnavailableConfigurationUsingState:");
+    if ([self respondsToSelector:bridgedState] && [self respondsToSelector:bridgedUpdate]) {
+        id state = ((id (*)(id, SEL))objc_msgSend)(self, bridgedState);
+        ((void (*)(id, SEL, id))objc_msgSend)(self, bridgedUpdate, state);
+        return;
+    }
     [self updateContentUnavailableConfigurationUsingState:self.contentUnavailableConfigurationState];
 }
 
