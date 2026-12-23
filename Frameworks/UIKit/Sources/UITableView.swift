@@ -6,9 +6,18 @@ import CoreGraphics
 extension UITableView {
     @nonobjc final let table = TableRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads a table from an archive: its style first, then its values on top of the scroll view's.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UITableView initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        setUpTable(style: UITableView.archivedStyle(in: coder))
+        alwaysBounceVertical = coder.decodeBool(forKey: "UIAlwaysBounceVertical")
+        decodeTable(from: coder)
+    }
+
+    /// Writes the table's values after the scroll view's.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeTable(to: coder)
     }
 
     /// Makes a table of a style at a frame.
@@ -601,6 +610,9 @@ extension UITableView {
 extension UITableView {
     @nonobjc fileprivate func setUpTable(style: UITableView.Style) {
         table.style = style
+        // QUIRK: a table bounces vertically however short its content; observed by archiving a new table on
+        // Mac Catalyst 27.0, pinned by runCollectionArchivingTests.
+        alwaysBounceVertical = true
         let handler = TableSelectionHandler(table: self)
         table.selectionHandler = handler
         let tap = TableSelectionGestureRecognizer(handler: handler)
