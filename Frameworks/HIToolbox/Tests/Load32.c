@@ -42,6 +42,38 @@ int main(void) {
     if (identifier != NULL) {
         CFRelease(identifier);
     }
+    // A menu in the menu bar: its item is found by command and by key, and
+    // it leaves the bar when it is deleted.
+    const MenuCommand openCommand = 0x6F70656E;
+    MenuRef menu = NULL;
+    if (CreateNewMenu(128, 0, &menu) != noError || menu == NULL) {
+        printf("CreateNewMenu: no menu\n");
+        failures++;
+    } else {
+        CFStringRef text = CFStringCreateWithCString(NULL, "Open", kCFStringEncodingUTF8);
+        MenuItemIndex item = 0, index = 0;
+        MenuRef found = NULL;
+        if (AppendMenuItemTextWithCFString(menu, text, 0, openCommand, &item) != noError || item != 1
+            || CountMenuItems(menu) != 1) {
+            printf("AppendMenuItemTextWithCFString: item %d\n", (int)item);
+            failures++;
+        }
+        InsertMenu(menu, 0);
+        SetItemCmd(menu, 1, 'O');
+        if (GetMenuHandle(128) != menu
+            || GetIndMenuItemWithCommandID(NULL, openCommand, 1, &found, &index) != noError
+            || found != menu || index != 1 || MenuKey('o') != (128 << 16 | 1)) {
+            printf("the menu bar does not find the item\n");
+            failures++;
+        }
+        DeleteMenu(128);
+        if (GetMenuHandle(128) != NULL) {
+            printf("DeleteMenu: the menu is still in the bar\n");
+            failures++;
+        }
+        ReleaseMenu(menu);
+        CFRelease(text);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

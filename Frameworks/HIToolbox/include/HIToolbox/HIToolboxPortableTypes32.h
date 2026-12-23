@@ -27,7 +27,6 @@ struct ProcessSerialNumber {
 #pragma pack(pop)
 typedef struct ProcessSerialNumber ProcessSerialNumber;
 typedef short CharParameter;
-typedef short StyleParameter;
 typedef SInt64 LongDateTime;
 struct FSRef {
     UInt8 hidden[80];

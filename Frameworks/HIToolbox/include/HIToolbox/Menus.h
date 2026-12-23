@@ -855,6 +855,480 @@ typedef MenuHookProcPtr MenuHookUPP;
 /// A universal procedure pointer to a m bar hook callback.
 typedef MBarHookProcPtr MBarHookUPP;
 
+#if !__LP64__
+
+// The Menu Manager of the 32-bit Toolbox.
+
+/// Answers the root menu, retained for the caller, or NULL while the menu bar is the root.
+extern MenuRef AcquireRootMenu(void);
+
+/// Adds items described in the classic item syntax (items split by semicolons or returns, with metacharacters) to the end of a menu.
+extern void AppendMenu(MenuRef menu, ConstStr255Param data);
+
+/// Adds one item with the given text to the end of a menu, taking no metacharacters from it.
+extern OSStatus AppendMenuItemText(MenuRef menu, ConstStr255Param inString);
+
+/// Adds one item with a Unicode text, attributes and command to the end of a menu, and answers its number.
+extern OSStatus AppendMenuItemTextWithCFString(MenuRef inMenu, CFStringRef inString, MenuItemAttributes inAttributes, MenuCommand inCommandID, MenuItemIndex *outNewItem);
+
+/// Adds the names of the resources of a type to a menu.
+extern void AppendResMenu(MenuRef theMenu, ResType theType);
+
+/// Measures a menu again from its items, setting its width and height.
+extern void CalcMenuSize(MenuRef theMenu);
+
+/// Ends the menu tracking that a root menu is in.
+extern OSStatus CancelMenuTracking(MenuRef inRootMenu, Boolean inImmediate, UInt32 inDismissalReason);
+
+/// Sets some attributes of a menu and clears others.
+extern OSStatus ChangeMenuAttributes(MenuRef menu, MenuAttributes setTheseAttributes, MenuAttributes clearTheseAttributes);
+
+/// Sets some attributes of an item and clears others.
+extern OSStatus ChangeMenuItemAttributes(MenuRef menu, MenuItemIndex item, MenuItemAttributes setTheseAttributes, MenuItemAttributes clearTheseAttributes);
+
+/// Sets some attributes of an item property and clears others.
+extern OSStatus ChangeMenuItemPropertyAttributes(MenuRef menu, MenuItemIndex item, OSType propertyCreator, OSType propertyTag, OptionBits attributesToSet, OptionBits attributesToClear);
+
+/// Gives an item a check mark, or takes its mark away.
+extern void CheckMenuItem(MenuRef theMenu, MenuItemIndex item, Boolean checked);
+
+/// Takes every menu out of the menu list.
+extern void ClearMenuBar(void);
+
+/// Shows a contextual menu at a point and answers what the user chose.
+extern OSStatus ContextualMenuSelect(MenuRef inMenu, Point inGlobalLocation, Boolean inReserved, UInt32 inHelpType, ConstStr255Param inHelpItemString, const AEDesc *inSelection, UInt32 *outUserSelectionType, MenuID *outMenuID, MenuItemIndex *outMenuItem);
+
+/// Answers a new string holding an item's text.
+extern OSStatus CopyMenuItemTextAsCFString(MenuRef inMenu, MenuItemIndex inItem, CFStringRef *outString);
+
+/// Copies a run of items from one menu into another after an item.
+extern OSStatus CopyMenuItems(MenuRef inSourceMenu, MenuItemIndex inFirstItem, ItemCount inNumItems, MenuRef inDestMenu, MenuItemIndex inInsertAfter);
+
+/// Answers a new string holding a menu's title.
+extern OSStatus CopyMenuTitleAsCFString(MenuRef inMenu, CFStringRef *outString);
+
+/// Answers the number of items in a menu.
+extern UInt16 CountMenuItems(MenuRef theMenu);
+
+/// Answers how many items have a command, in a menu and its submenus, or from the root menu when the menu is NULL.
+extern ItemCount CountMenuItemsWithCommandID(MenuRef inMenu, MenuCommand inCommandID);
+
+/// Makes an empty menu drawn by the given menu definition.
+extern OSStatus CreateCustomMenu(const MenuDefSpec *inDefSpec, MenuID inMenuID, MenuAttributes inMenuAttributes, MenuRef *outMenuRef);
+
+/// Makes an empty menu with an ID and attributes.
+extern OSStatus CreateNewMenu(MenuID inMenuID, MenuAttributes inMenuAttributes, MenuRef *outMenuRef);
+
+/// Writes a description of a menu and its items to the standard error.
+extern void DebugPrintMenu(MenuRef inMenu);
+
+/// Writes a description of one item to the standard error.
+extern void DebugPrintMenuItem(MenuRef inMenu, MenuItemIndex inItem);
+
+/// Writes a description of every menu in the menu list to the standard error.
+extern void DebugPrintMenuList(void);
+
+/// Takes the menu with an ID out of the menu list.
+extern void DeleteMenu(MenuID menuID);
+
+/// Removes one item from a menu.
+extern void DeleteMenuItem(MenuRef theMenu, MenuItemIndex item);
+
+/// Removes a run of items from a menu.
+extern OSStatus DeleteMenuItems(MenuRef inMenu, MenuItemIndex inFirstItem, ItemCount inNumItems);
+
+/// Disables every item of a menu, leaving the menu itself enabled.
+extern void DisableAllMenuItems(MenuRef theMenu);
+
+/// Disables the first item with a command.
+extern void DisableMenuCommand(MenuRef inMenu, MenuCommand inCommandID);
+
+/// Disables an item, or the whole menu for item 0.
+extern void DisableMenuItem(MenuRef theMenu, MenuItemIndex item);
+
+/// Draws an item's icon as disabled.
+extern void DisableMenuItemIcon(MenuRef theMenu, MenuItemIndex item);
+
+/// Gives up the caller's reference to a menu.
+extern void DisposeMenu(MenuRef theMenu);
+
+/// Frees a menu bar handle and the references it holds.
+extern OSStatus DisposeMenuBar(MenuBarHandle inMbar);
+
+/// Draws the menu bar again from the menu list.
+extern void DrawMenuBar(void);
+
+/// Makes a new menu with the title, items and definition of another.
+extern OSStatus DuplicateMenu(MenuRef inSourceMenu, MenuRef *outMenu);
+
+/// Makes a copy of a menu bar handle.
+extern OSStatus DuplicateMenuBar(MenuBarHandle inMbar, MenuBarHandle *outMbar);
+
+/// Enables every item of a menu, and the menu itself.
+extern void EnableAllMenuItems(MenuRef theMenu);
+
+/// Enables the first item with a command.
+extern void EnableMenuCommand(MenuRef inMenu, MenuCommand inCommandID);
+
+/// Enables an item, or the whole menu for item 0.
+extern void EnableMenuItem(MenuRef theMenu, MenuItemIndex item);
+
+/// Draws an item's icon as enabled.
+extern void EnableMenuItemIcon(MenuRef theMenu, MenuItemIndex item);
+
+/// Flashes a menu's title in the menu bar, or the whole bar for 0.
+extern void FlashMenuBar(MenuID menuID);
+
+/// Finds the given occurrence of an item with a command, in a menu and its submenus or from the root menu.
+extern OSStatus GetIndMenuItemWithCommandID(MenuRef inMenu, MenuCommand inCommandID, UInt32 inItemIndex, MenuRef *outMenu, MenuItemIndex *outIndex);
+
+/// Answers an item's command key, or hMenuCmd when it has a submenu.
+extern void GetItemCmd(MenuRef theMenu, MenuItemIndex item, CharParameter *cmdChar);
+
+/// Answers an item's icon number.
+extern void GetItemIcon(MenuRef theMenu, MenuItemIndex item, short *iconIndex);
+
+/// Answers an item's mark character.
+extern void GetItemMark(MenuRef theMenu, MenuItemIndex item, CharParameter *markChar);
+
+/// Answers an item's text style.
+extern void GetItemStyle(MenuRef theMenu, MenuItemIndex item, Style *chStyle);
+
+/// Answers the menu bar's height, 0 while it is hidden.
+extern short GetMBarHeight(void);
+
+/// Answers a menu's or item's menu color table entry.
+extern MCEntryPtr GetMCEntry(MenuID menuID, short menuItem);
+
+/// Reads a menu from a 'MENU' resource.
+extern MenuRef GetMenu(short resourceID);
+
+/// Answers a menu's attributes.
+extern OSStatus GetMenuAttributes(MenuRef menu, MenuAttributes *outAttributes);
+
+/// Answers a new handle naming the menus now in the menu list.
+extern MenuBarHandle GetMenuBar(void);
+
+/// Answers the mark of the first item with a command.
+extern OSStatus GetMenuCommandMark(MenuRef inMenu, MenuCommand inCommandID, UniChar *outMark);
+
+/// Copies a property of the first item with a command.
+extern OSStatus GetMenuCommandProperty(MenuRef inMenu, MenuCommand inCommandID, OSType inPropertyCreator, OSType inPropertyTag, ByteCount inBufferSize, ByteCount *outActualSize, void *inPropertyBuffer);
+
+/// Answers the size of a property of the first item with a command.
+extern OSStatus GetMenuCommandPropertySize(MenuRef inMenu, MenuCommand inCommandID, OSType inPropertyCreator, OSType inPropertyTag, ByteCount *outSize);
+
+/// Answers the menu definition that draws a menu.
+extern OSStatus GetMenuDefinition(MenuRef menu, MenuDefSpecPtr outDefSpec);
+
+/// Answers the event target of a menu.
+extern EventTargetRef GetMenuEventTarget(MenuRef inMenu);
+
+/// Answers whether a menu leaves out the column for marks.
+extern Boolean GetMenuExcludesMarkColumn(MenuRef menu);
+
+/// Answers a menu's font and size.
+extern OSStatus GetMenuFont(MenuRef menu, SInt16 *outFontID, UInt16 *outFontSize);
+
+/// Answers the menu with an ID in the menu list.
+extern MenuRef GetMenuHandle(MenuID menuID);
+
+/// Answers a menu's height.
+extern SInt16 GetMenuHeight(MenuRef menu);
+
+/// Answers a menu's ID.
+extern MenuID GetMenuID(MenuRef menu);
+
+/// Answers an item's attributes.
+extern OSStatus GetMenuItemAttributes(MenuRef menu, MenuItemIndex item, MenuItemAttributes *outAttributes);
+
+/// Answers an item's command.
+extern OSErr GetMenuItemCommandID(MenuRef inMenu, MenuItemIndex inItem, MenuCommand *outCommandID);
+
+/// Answers an item's command key as a character or as a virtual key code.
+extern OSStatus GetMenuItemCommandKey(MenuRef inMenu, MenuItemIndex inItem, Boolean inGetVirtualKey, UInt16 *outKey);
+
+/// Answers the font an item's text is drawn in.
+extern OSErr GetMenuItemFontID(MenuRef inMenu, MenuItemIndex inItem, SInt16 *outFontID);
+
+/// Answers the ID of an item's submenu.
+extern OSErr GetMenuItemHierarchicalID(MenuRef inMenu, MenuItemIndex inItem, MenuID *outHierID);
+
+/// Answers an item's submenu.
+extern OSStatus GetMenuItemHierarchicalMenu(MenuRef inMenu, MenuItemIndex inItem, MenuRef *outHierMenu);
+
+/// Answers the kind and handle of an item's icon.
+extern OSErr GetMenuItemIconHandle(MenuRef inMenu, MenuItemIndex inItem, UInt8 *outIconType, Handle *outIconHandle);
+
+/// Answers how many levels an item is indented.
+extern OSStatus GetMenuItemIndent(MenuRef inMenu, MenuItemIndex inItem, UInt32 *outIndent);
+
+/// Answers the glyph drawn for an item's command key.
+extern OSErr GetMenuItemKeyGlyph(MenuRef inMenu, MenuItemIndex inItem, SInt16 *outGlyph);
+
+/// Answers the modifier keys an item's command key takes.
+extern OSErr GetMenuItemModifiers(MenuRef inMenu, MenuItemIndex inItem, UInt8 *outModifiers);
+
+/// Copies a property of an item.
+extern OSStatus GetMenuItemProperty(MenuRef menu, MenuItemIndex item, OSType propertyCreator, OSType propertyTag, ByteCount bufferSize, ByteCount *actualSize, void *propertyBuffer);
+
+/// Answers the attributes of an item property.
+extern OSStatus GetMenuItemPropertyAttributes(MenuRef menu, MenuItemIndex item, OSType propertyCreator, OSType propertyTag, OptionBits *attributes);
+
+/// Answers the size of an item property.
+extern OSStatus GetMenuItemPropertySize(MenuRef menu, MenuItemIndex item, OSType propertyCreator, OSType propertyTag, ByteCount *size);
+
+/// Answers an item's reference value.
+extern OSErr GetMenuItemRefCon(MenuRef inMenu, MenuItemIndex inItem, URefCon *outRefCon);
+
+/// Copies an item's text into a Pascal string.
+extern void GetMenuItemText(MenuRef theMenu, MenuItemIndex item, Str255 itemString);
+
+/// Answers the text encoding of an item's text.
+extern OSErr GetMenuItemTextEncoding(MenuRef inMenu, MenuItemIndex inItem, TextEncoding *outScriptID);
+
+/// Answers a menu's retain count.
+extern ItemCount GetMenuRetainCount(MenuRef inMenu);
+
+/// Copies a menu's title into a Pascal string, and answers it.
+extern StringPtr GetMenuTitle(MenuRef menu, Str255 title);
+
+/// Answers the kind and icon drawn as a menu's title.
+extern OSStatus GetMenuTitleIcon(MenuRef inMenu, UInt32 *outType, void **outIcon);
+
+/// Answers whether a menu is a pull-down, hierarchical or pop-up menu.
+extern OSStatus GetMenuType(MenuRef theMenu, UInt16 *outType);
+
+/// Answers a menu's width.
+extern SInt16 GetMenuWidth(MenuRef menu);
+
+/// Reads a menu bar from an 'MBAR' resource.
+extern MenuBarHandle GetNewMBar(short menuBarID);
+
+/// Answers the menu bar's height in the current theme.
+extern OSStatus GetThemeMenuBarHeight(SInt16 *outHeight);
+
+/// Hides the menu bar.
+extern void HideMenuBar(void);
+
+/// Highlights a menu's title in the menu bar, or none for 0.
+extern void HiliteMenu(MenuID menuID);
+
+/// Gets the application ready for contextual menus.
+extern OSStatus InitContextualMenus(void);
+
+/// Adds the names of the installed fonts to a menu after an item.
+extern void InsertFontResMenu(MenuRef theMenu, MenuItemIndex afterItem, short scriptFilter);
+
+/// Adds the names of the resources of a type, for a script, to a menu after an item.
+extern void InsertIntlResMenu(MenuRef theMenu, ResType theType, MenuItemIndex afterItem, short scriptFilter);
+
+/// Puts a menu in the menu list before the menu with an ID, at the end, or among the submenus for hierMenu.
+extern void InsertMenu(MenuRef theMenu, MenuID beforeID);
+
+/// Adds items described in the classic item syntax to a menu after an item.
+extern void InsertMenuItem(MenuRef theMenu, ConstStr255Param itemString, MenuItemIndex afterItem);
+
+/// Adds one item with the given text to a menu after an item, taking no metacharacters from it.
+extern OSStatus InsertMenuItemText(MenuRef menu, ConstStr255Param inString, MenuItemIndex afterItem);
+
+/// Adds one item with a Unicode text, attributes and command to a menu after an item.
+extern OSStatus InsertMenuItemTextWithCFString(MenuRef inMenu, CFStringRef inString, MenuItemIndex inAfterItem, MenuItemAttributes inAttributes, MenuCommand inCommandID);
+
+/// Adds the names of the resources of a type to a menu after an item.
+extern void InsertResMenu(MenuRef theMenu, ResType theType, MenuItemIndex afterItem);
+
+/// Marks the menu bar as needing to be drawn again.
+extern void InvalMenuBar(void);
+
+/// Asks for the enabling of a menu's items to be worked out again.
+extern OSStatus InvalidateMenuEnabling(MenuRef inMenu);
+
+/// Marks a run of items as needing to be drawn again.
+extern OSStatus InvalidateMenuItems(MenuRef inMenu, MenuItemIndex inFirstItem, ItemCount inNumItems);
+
+/// Marks a menu as needing to be measured again.
+extern OSStatus InvalidateMenuSize(MenuRef inMenu);
+
+/// Answers whether the menu bar needs to be drawn again.
+extern Boolean IsMenuBarInvalid(MenuRef rootMenu);
+
+/// Answers whether the menu bar is shown.
+extern Boolean IsMenuBarVisible(void);
+
+/// Answers whether the first item with a command is enabled.
+extern Boolean IsMenuCommandEnabled(MenuRef inMenu, MenuCommand inCommandID);
+
+/// Answers whether an item, or the menu for item 0, is enabled.
+extern Boolean IsMenuItemEnabled(MenuRef menu, MenuItemIndex item);
+
+/// Answers whether an item's icon is drawn as enabled.
+extern Boolean IsMenuItemIconEnabled(MenuRef menu, MenuItemIndex item);
+
+/// Answers whether an item needs to be drawn again.
+extern Boolean IsMenuItemInvalid(MenuRef inMenu, MenuItemIndex inItem);
+
+/// Answers whether a keyboard event is the command key of an item, and which.
+extern Boolean IsMenuKeyEvent(MenuRef inStartMenu, EventRef inEvent, MenuEventOptions inOptions, MenuRef *outMenu, MenuItemIndex *outMenuItem);
+
+/// Answers whether a menu needs to be measured again.
+extern Boolean IsMenuSizeInvalid(MenuRef inMenu);
+
+/// Answers whether a classic mouse-down event asks for a contextual menu.
+extern Boolean IsShowContextualMenuClick(const EventRecord *inEvent);
+
+/// Answers whether a mouse event asks for a contextual menu.
+extern Boolean IsShowContextualMenuEvent(EventRef inEvent);
+
+/// Answers whether a reference is a menu.
+extern Boolean IsValidMenu(MenuRef inMenu);
+
+/// Answers the ID of the highlighted menu.
+extern MenuID LMGetTheMenu(void);
+
+/// Answers the menu and item last chosen, packed as MenuSelect packs them.
+extern SInt32 MenuChoice(void);
+
+/// Answers the item whose command key a classic key-down event is, packed as menu ID and item.
+extern UInt32 MenuEvent(const EventRecord *inEvent);
+
+/// Answers whether any item of a menu is enabled.
+extern Boolean MenuHasEnabledItems(MenuRef theMenu);
+
+/// Answers the item whose command key a character is, packed as menu ID and item, and highlights its menu.
+extern SInt32 MenuKey(CharParameter ch);
+
+/// Tracks the mouse in the menu bar and answers the item chosen, packed as menu ID and item.
+extern SInt32 MenuSelect(Point startPt);
+
+/// Makes an empty menu with an ID and a title.
+extern MenuRef NewMenu(MenuID menuID, ConstStr255Param menuTitle);
+
+/// Shows a pop-up menu at a point and answers the item chosen, packed as menu ID and item.
+extern SInt32 PopUpMenuSelect(MenuRef menu, short top, short left, MenuItemIndex popUpItem);
+
+/// Answers whether a process uses contextual menus.
+extern Boolean ProcessIsContextualMenuClient(ProcessSerialNumber *inPSN);
+
+/// Names the menu definition used for menus read with an MDEF resource ID.
+extern OSStatus RegisterMenuDefinition(SInt16 inResID, MenuDefSpecPtr inDefSpec);
+
+/// Releases a menu: it goes when its last reference does.
+extern OSStatus ReleaseMenu(MenuRef inMenu);
+
+/// Removes a property of the first item with a command.
+extern OSStatus RemoveMenuCommandProperty(MenuRef inMenu, MenuCommand inCommandID, OSType inPropertyCreator, OSType inPropertyTag);
+
+/// Removes a property of an item.
+extern OSStatus RemoveMenuItemProperty(MenuRef menu, MenuItemIndex item, OSType propertyCreator, OSType propertyTag);
+
+/// Adds a reference to a menu.
+extern OSStatus RetainMenu(MenuRef inMenu);
+
+/// Sets an item's command key; hMenuCmd makes the item's mark the ID of its submenu.
+extern void SetItemCmd(MenuRef theMenu, MenuItemIndex item, CharParameter cmdChar);
+
+/// Sets an item's icon number.
+extern void SetItemIcon(MenuRef theMenu, MenuItemIndex item, short iconIndex);
+
+/// Sets an item's mark character.
+extern void SetItemMark(MenuRef theMenu, MenuItemIndex item, CharParameter markChar);
+
+/// Sets an item's text style.
+extern void SetItemStyle(MenuRef theMenu, MenuItemIndex item, StyleParameter chStyle);
+
+/// Makes the menu list the one a menu bar handle names.
+extern void SetMenuBar(MenuBarHandle mbar);
+
+/// Sets the mark of the first item with a command.
+extern OSStatus SetMenuCommandMark(MenuRef inMenu, MenuCommand inCommandID, UniChar inMark);
+
+/// Sets a property of the first item with a command.
+extern OSStatus SetMenuCommandProperty(MenuRef inMenu, MenuCommand inCommandID, OSType inPropertyCreator, OSType inPropertyTag, ByteCount inPropertySize, const void *inPropertyData);
+
+/// Sets the menu definition that draws a menu.
+extern OSStatus SetMenuDefinition(MenuRef menu, const MenuDefSpec *defSpec);
+
+/// Sets whether a menu leaves out the column for marks.
+extern OSStatus SetMenuExcludesMarkColumn(MenuRef menu, Boolean excludesMark);
+
+/// Sets how many times a chosen item flashes.
+extern void SetMenuFlashCount(short count);
+
+/// Sets a menu's font and size.
+extern OSStatus SetMenuFont(MenuRef menu, SInt16 inFontID, UInt16 inFontSize);
+
+/// Sets a menu's height.
+extern void SetMenuHeight(MenuRef menu, SInt16 height);
+
+/// Sets a menu's ID.
+extern void SetMenuID(MenuRef menu, MenuID menuID);
+
+/// Sets an item's command.
+extern OSErr SetMenuItemCommandID(MenuRef inMenu, MenuItemIndex inItem, MenuCommand inCommandID);
+
+/// Sets an item's command key as a character or as a virtual key code.
+extern OSStatus SetMenuItemCommandKey(MenuRef inMenu, MenuItemIndex inItem, Boolean inSetVirtualKey, UInt16 inKey);
+
+/// Sets the font an item's text is drawn in.
+extern OSErr SetMenuItemFontID(MenuRef inMenu, MenuItemIndex inItem, SInt16 inFontID);
+
+/// Gives an item the submenu with an ID, or none for 0.
+extern OSErr SetMenuItemHierarchicalID(MenuRef inMenu, MenuItemIndex inItem, MenuID inHierID);
+
+/// Gives an item a submenu, which it retains, or none for NULL.
+extern OSStatus SetMenuItemHierarchicalMenu(MenuRef inMenu, MenuItemIndex inItem, MenuRef inHierMenu);
+
+/// Sets the kind and handle of an item's icon.
+extern OSErr SetMenuItemIconHandle(MenuRef inMenu, MenuItemIndex inItem, UInt8 inIconType, Handle inIconHandle);
+
+/// Sets how many levels an item is indented.
+extern OSStatus SetMenuItemIndent(MenuRef inMenu, MenuItemIndex inItem, UInt32 inIndent);
+
+/// Sets the glyph drawn for an item's command key.
+extern OSErr SetMenuItemKeyGlyph(MenuRef inMenu, MenuItemIndex inItem, SInt16 inGlyph);
+
+/// Sets the modifier keys an item's command key takes.
+extern OSErr SetMenuItemModifiers(MenuRef inMenu, MenuItemIndex inItem, UInt8 inModifiers);
+
+/// Sets a property of an item.
+extern OSStatus SetMenuItemProperty(MenuRef menu, MenuItemIndex item, OSType propertyCreator, OSType propertyTag, ByteCount propertySize, const void *propertyData);
+
+/// Sets an item's reference value.
+extern OSErr SetMenuItemRefCon(MenuRef inMenu, MenuItemIndex inItem, URefCon inRefCon);
+
+/// Sets an item's text from a Pascal string.
+extern void SetMenuItemText(MenuRef theMenu, MenuItemIndex item, ConstStr255Param itemString);
+
+/// Sets the text encoding of an item's text.
+extern OSErr SetMenuItemTextEncoding(MenuRef inMenu, MenuItemIndex inItem, TextEncoding inScriptID);
+
+/// Sets an item's text from a string.
+extern OSStatus SetMenuItemTextWithCFString(MenuRef inMenu, MenuItemIndex inItem, CFStringRef inString);
+
+/// Sets a menu's title from a Pascal string.
+extern OSStatus SetMenuTitle(MenuRef menu, ConstStr255Param title);
+
+/// Sets an icon to draw as a menu's title, retaining it when it is a Core Foundation object.
+extern OSStatus SetMenuTitleIcon(MenuRef inMenu, UInt32 inType, void *inIcon);
+
+/// Sets a menu's title from a string.
+extern OSStatus SetMenuTitleWithCFString(MenuRef inMenu, CFStringRef inString);
+
+/// Sets a menu's width.
+extern void SetMenuWidth(MenuRef menu, SInt16 width);
+
+/// Makes a menu, retained, the root of the menu bar, or the menu list again for NULL.
+extern OSStatus SetRootMenu(MenuRef inMenu);
+
+/// Shows the menu bar.
+extern void ShowMenuBar(void);
+
+/// Draws again the items marked as needing it.
+extern OSStatus UpdateInvalidMenuItems(MenuRef inMenu);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

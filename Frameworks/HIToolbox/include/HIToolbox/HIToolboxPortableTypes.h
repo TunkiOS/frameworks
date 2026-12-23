@@ -103,6 +103,9 @@ typedef unsigned char Style;
 /// The style field type.
 typedef Style StyleField;
 
+/// A style passed as an argument: a Style widened to a short.
+typedef short StyleParameter;
+
 struct OpaqueGrafPtr;
 
 /// An opaque reference to a graf ptr.
