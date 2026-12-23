@@ -1,8 +1,9 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <sys/types.h>
 #include <Security/SecAsn1Types.h>
-#include <TargetConditionals.h>
 #include <Security/SecBase.h>
 
 #ifdef __cplusplus
@@ -24,4 +25,5 @@ bool SecAsn1OidCompare(const SecAsn1Oid * _Nonnull oid1, const SecAsn1Oid * _Non
 
 #ifdef __cplusplus
 }
+#endif
 #endif
