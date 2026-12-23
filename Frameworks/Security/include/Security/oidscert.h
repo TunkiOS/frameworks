@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/cssmconfig.h>
 #include <Security/cssmtype.h>
@@ -152,4 +154,5 @@ extern const SecAsn1Oid CSSMOID_MicrosoftSGC API_DEPRECATED("No longer supported
 
 #ifdef __cplusplus
 }
+#endif
 #endif
