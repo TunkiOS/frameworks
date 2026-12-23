@@ -95,10 +95,11 @@ API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) UILayoutGuide *separatorLayoutGuide API_UNAVAILABLE(tvos);
 @end
 
-/// Background configurations made for a state.
+/// Background configurations made for a state, by the Swift overlay where it is built in.
 @interface UIBackgroundConfiguration (UIBackgroundConfigurationStateUpdating)
 /// The configuration as a cell in a state shows it, for the list styles; others are returned as they are.
-- (instancetype)updatedConfigurationForState:(id<UIConfigurationState>)state API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos);
+/// -updatedConfigurationForState: calls it when it is there.
+- (instancetype)_compatUpdatedConfigurationForState:(id<UIConfigurationState>)state API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos);
 @end
 
 NS_ASSUME_NONNULL_END
