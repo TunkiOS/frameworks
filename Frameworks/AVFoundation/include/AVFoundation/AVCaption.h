@@ -83,6 +83,7 @@ API_AVAILABLE(macos(12.0), ios(18.0), macCatalyst(15.0)) API_UNAVAILABLE(tvos, w
 
 API_AVAILABLE(macos(12.0), ios(18.0), macCatalyst(15.0)) API_UNAVAILABLE(tvos, watchos, visionos)
 @interface AVMutableCaptionRegion : AVCaptionRegion
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init;
 - (nonnull instancetype)initWithIdentifier:(nonnull NSString *)identifier;
 @property (assign, nonatomic) AVCaptionPoint origin;
@@ -102,16 +103,20 @@ enum API_AVAILABLE(macos(12.0), ios(18.0), macCatalyst(15.0)) API_UNAVAILABLE(tv
 
 API_AVAILABLE(macos(12.0), ios(18.0), macCatalyst(15.0)) API_UNAVAILABLE(tvos, watchos, visionos)
 @interface AVCaption : NSObject <NSCopying, NSMutableCopying, NSSecureCoding>
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 - (nonnull instancetype)initWithText:(nonnull NSString *)text timeRange:(CMTimeRange)timeRange __attribute__((objc_designated_initializer));
 @property (readonly, nonatomic) NSString * _Nonnull text;
+/// The part of the time that it is about.
 @property (readonly, nonatomic) CMTimeRange timeRange;
 @end
 
 API_AVAILABLE(macos(12.0), ios(18.0), macCatalyst(15.0)) API_UNAVAILABLE(tvos, watchos, visionos)
 @interface AVMutableCaption : AVCaption
 @property (copy, nonatomic) NSString * _Nonnull text;
+/// The part of the time that it is about.
 @property (assign, nonatomic) CMTimeRange timeRange;
 @end
 
@@ -226,7 +231,9 @@ enum API_AVAILABLE(macos(12.0), ios(18.0), macCatalyst(15.0)) API_UNAVAILABLE(tv
 
 API_AVAILABLE(macos(12.0), ios(18.0), macCatalyst(15.0)) API_UNAVAILABLE(tvos, watchos, visionos)
 @interface AVCaptionRuby : NSObject <NSCopying, NSSecureCoding>
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 - (nonnull instancetype)initWithText:(nonnull NSString *)text __attribute__((objc_designated_initializer));
 - (nonnull instancetype)initWithText:(nonnull NSString *)text position:(AVCaptionRubyPosition)position alignment:(AVCaptionRubyAlignment)alignment;
