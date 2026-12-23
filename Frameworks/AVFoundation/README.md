@@ -30,8 +30,9 @@ These are different:
 ## Not implemented
 
 - Everything in `Placeholders.m`: video compositions, `AVMovie`, captions, content keys, coordinated playback, metrics, sample
-  cursors, downloads, variants of streams, metadata objects, depth data, output settings assistants, and the adaptors for metadata
+  cursors, variants of streams, metadata objects, depth data, output settings assistants, and the adaptors for metadata
   and captions.
+- Downloads of media to play later: `AVAssetDownloadURLSession` can be made, and gives no tasks.
 - Cameras, microphones and recordings of the screen. There are no devices, so a session runs empty and nothing connects.
 - Protected media, and the variants of HTTP live streams.
 - Subtitles aren't drawn, and outputs for text and metadata get nothing.
