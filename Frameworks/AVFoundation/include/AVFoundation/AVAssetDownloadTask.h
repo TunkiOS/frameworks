@@ -16,29 +16,39 @@
 extern "C" {
 #endif
 
+/// What a download should have: minimum required media bitrate.
 extern NSString *const _Nonnull AVAssetDownloadTaskMinimumRequiredMediaBitrateKey API_DEPRECATED("No longer supported.", macos(10.15, 27.0), ios(9.0, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
+/// What a download should have: minimum required presentation size.
 extern NSString *const _Nonnull AVAssetDownloadTaskMinimumRequiredPresentationSizeKey API_DEPRECATED("No longer supported.", macos(11.0, 27.0), ios(14.0, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
+/// What a download should have: media selection.
 extern NSString *const _Nonnull AVAssetDownloadTaskMediaSelectionKey API_DEPRECATED("No longer supported.", macos(10.15, 27.0), ios(9.0, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
+/// What a download should have: media selection prefers multichannel.
 extern NSString *const _Nonnull AVAssetDownloadTaskMediaSelectionPrefersMultichannelKey API_DEPRECATED("No longer supported.", macos(10.15, 27.0), ios(13.0, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
+/// What a download should have: prefers lossless audio.
 extern NSString *const _Nonnull AVAssetDownloadTaskPrefersLosslessAudioKey API_DEPRECATED("No longer supported.", macos(11.3, 27.0), ios(14.5, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
+/// What a download should have: prefers HDR.
 extern NSString *const _Nonnull AVAssetDownloadTaskPrefersHDRKey API_DEPRECATED("No longer supported.", macos(11.0, 27.0), ios(14.0, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
 
 API_AVAILABLE(macos(10.15), ios(9.0), watchos(10.0), visionos(1.0)) API_UNAVAILABLE(tvos)
 @interface AVAssetDownloadTask : NSURLSessionTask
 @property (readonly, nonatomic) AVURLAsset * _Nonnull URLAsset;
-@property (readonly, nonatomic) NSURL *destinationURL API_DEPRECATED("No longer supported.", ios(9.0, 10.0)) API_UNAVAILABLE(macos, tvos, watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSURL *destinationURL API_DEPRECATED("No longer supported.", ios(9.0, 10.0)) API_UNAVAILABLE(macos, tvos, watchos, visionos);
 @property (readonly, nonatomic, nullable) NSDictionary<NSString *,id> *options API_DEPRECATED("No longer supported.", ios(9.0, 27.0), macos(10.15, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
 @property (readonly, nonatomic) NSArray<NSValue *> * _Nonnull loadedTimeRanges API_DEPRECATED("No longer supported.", ios(9.0, 27.0), macos(10.15, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
-@property (readonly, copy) NSURLRequest *originalRequest __attribute__((unavailable)) API_AVAILABLE(ios(9.0), macos(10.15), watchos(10.0), visionos(1.0)) API_UNAVAILABLE(tvos);
-@property (readonly, copy) NSURLRequest *currentRequest __attribute__((unavailable)) API_AVAILABLE(ios(9.0), macos(10.15), watchos(10.0), visionos(1.0)) API_UNAVAILABLE(tvos);
-@property (readonly, copy) NSURLResponse *response __attribute__((unavailable)) API_AVAILABLE(ios(9.0), macos(10.15), watchos(10.0), visionos(1.0)) API_UNAVAILABLE(tvos);
+@property (readonly, copy, nonnull) NSURLRequest *originalRequest __attribute__((unavailable)) API_AVAILABLE(ios(9.0), macos(10.15), watchos(10.0), visionos(1.0)) API_UNAVAILABLE(tvos);
+@property (readonly, copy, nonnull) NSURLRequest *currentRequest __attribute__((unavailable)) API_AVAILABLE(ios(9.0), macos(10.15), watchos(10.0), visionos(1.0)) API_UNAVAILABLE(tvos);
+@property (readonly, copy, nonnull) NSURLResponse *response __attribute__((unavailable)) API_AVAILABLE(ios(9.0), macos(10.15), watchos(10.0), visionos(1.0)) API_UNAVAILABLE(tvos);
 @end
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(10.0), visionos(1.0))
 @interface AVAssetDownloadConfiguration : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 + (nonnull instancetype)downloadConfigurationWithAsset:(nonnull AVURLAsset *)asset title:(nonnull NSString *)title;
 @property (copy, nonatomic, nullable) NSData *artworkData;
@@ -58,11 +68,13 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(10.0), visionos(1.0))
 API_DEPRECATED("No longer supported.", macos(10.15, 27.0), ios(11.0, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos)
 @interface AVAggregateAssetDownloadTask : NSURLSessionTask
 @property (readonly, nonatomic) AVURLAsset * _Nonnull URLAsset;
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
-@property (readonly, copy) NSURLRequest *originalRequest __attribute__((unavailable)) API_DEPRECATED("No longer supported.", ios(11.0, 27.0), macos(10.15, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
-@property (readonly, copy) NSURLRequest *currentRequest __attribute__((unavailable)) API_DEPRECATED("No longer supported.", ios(11.0, 27.0), macos(10.15, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
-@property (readonly, copy) NSURLResponse *response __attribute__((unavailable)) API_DEPRECATED("No longer supported.", ios(11.0, 27.0), macos(10.15, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
+@property (readonly, copy, nonnull) NSURLRequest *originalRequest __attribute__((unavailable)) API_DEPRECATED("No longer supported.", ios(11.0, 27.0), macos(10.15, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
+@property (readonly, copy, nonnull) NSURLRequest *currentRequest __attribute__((unavailable)) API_DEPRECATED("No longer supported.", ios(11.0, 27.0), macos(10.15, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
+@property (readonly, copy, nonnull) NSURLResponse *response __attribute__((unavailable)) API_DEPRECATED("No longer supported.", ios(11.0, 27.0), macos(10.15, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
 @end
 
 API_AVAILABLE(ios(9.0), macos(10.15), watchos(10.0), visionos(1.0)) API_UNAVAILABLE(tvos)
@@ -86,7 +98,9 @@ API_AVAILABLE(macos(10.15), ios(9.0), watchos(10.0), visionos(1.0)) API_UNAVAILA
 - (nullable AVAssetDownloadTask *)assetDownloadTaskWithURLAsset:(nonnull AVURLAsset *)URLAsset assetTitle:(nonnull NSString *)title assetArtworkData:(nullable NSData *)artworkData options:(nullable NSDictionary<NSString *,id> *)options API_DEPRECATED("No longer supported.", macos(10.15, 27.0), ios(10.0, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
 - (nullable AVAggregateAssetDownloadTask *)aggregateAssetDownloadTaskWithURLAsset:(nonnull AVURLAsset *)URLAsset mediaSelections:(nonnull NSArray<AVMediaSelection *> *)mediaSelections assetTitle:(nonnull NSString *)title assetArtworkData:(nullable NSData *)artworkData options:(nullable NSDictionary<NSString *,id> *)options API_DEPRECATED("No longer supported.", macos(10.15, 27.0), ios(11.0, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
 - (nonnull AVAssetDownloadTask *)assetDownloadTaskWithConfiguration:(nonnull AVAssetDownloadConfiguration *)downloadConfiguration API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0));
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 + (nonnull NSURLSession *)sharedSession __attribute__((unavailable));
 + (nonnull NSURLSession *)sessionWithConfiguration:(nonnull NSURLSessionConfiguration *)configuration __attribute__((unavailable));
