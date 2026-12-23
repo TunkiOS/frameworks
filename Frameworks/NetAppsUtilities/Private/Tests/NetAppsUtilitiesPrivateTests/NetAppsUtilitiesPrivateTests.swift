@@ -122,7 +122,17 @@ private func text(_ value: Int?, _ failure: String?) -> String { "\(value.map(St
             await withCheckedContinuation { continuation in place.run { continuation.resume() } }
             await withCheckedContinuation { continuation in place.run(after: 0.01) { continuation.resume() } }
         }
-        let isMain = await withCheckedContinuation { continuation in WorkPlace.main.run { continuation.resume(returning: Thread.isMainThread) } }
-        #expect(isMain)
+        let mark = DispatchSpecificKey<Bool>()
+        DispatchQueue.main.setSpecific(key: mark, value: true)
+        let (isMainQueue, isMainThread) = await withCheckedContinuation { continuation in
+            WorkPlace.main.run { continuation.resume(returning: (DispatchQueue.getSpecific(key: mark) == true, Thread.isMainThread)) }
+        }
+        #expect(isMainQueue)
+        // On Linux, another thread than the first serves the main queue of an async program.
+        #if canImport(Darwin)
+        #expect(isMainThread)
+        #else
+        _ = isMainThread
+        #endif
     }
 }
