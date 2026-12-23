@@ -73,6 +73,28 @@ func testConditions() {
     precondition(circle.copy() as! NSObject == circle)
 }
 
+/// Stands for the region around a map item of GeoServices.
+final class MapItemRegion: NSObject {
+    @objc let hasNorthLat: Bool, hasSouthLat = true, hasEastLng = true, hasWestLng = true
+    @objc let northLat: Double, southLat: Double, eastLng: Double, westLng: Double
+    init(_ north: Double, _ south: Double, _ east: Double, _ west: Double, whole: Bool = true) {
+        (northLat, southLat, eastLng, westLng, hasNorthLat) = (north, south, east, west, whole)
+    }
+}
+
+/// Stands for a map item of GeoServices.
+final class MapItem: NSObject {
+    @objc let isValid: Bool
+    @objc let coordinate: CLLocationCoordinate2D
+    @objc let addressDictionary: NSDictionary? = ["City": "Lima", "CountryCode": "PE", "Name": "Mine"]
+    @objc let areasOfInterest: [String]? = ["A", "B"]
+    @objc let timezone = NSTimeZone(name: "Asia/Tokyo")
+    @objc let geoFenceMapRegion: MapItemRegion?
+    init(_ latitude: Double, valid: Bool = true, region: MapItemRegion? = nil) {
+        (coordinate, isValid, geoFenceMapRegion) = (CLLocationCoordinate2D(latitude: latitude, longitude: 139), valid, region)
+    }
+}
+
 /// What a visit, heading and placemark are when made with nothing.
 func testValues() {
     let visit = (CLVisit.self as NSObject.Type).init() as! CLVisit
@@ -89,6 +111,24 @@ func testValues() {
     precondition(placemark.locality == "Lima" && placemark.isoCountryCode == "PE" && placemark.country == "Perú" && placemark.thoroughfare == nil)
     precondition(placemark.location == place && placemark.areasOfInterest == ["Plaza"])
     precondition(CLPlacemark(placemark: placemark).locality == "Lima")
+    func mappedPlacemark(of item: MapItem?) -> CLPlacemark? {
+        (CLPlacemark.self as AnyObject).perform(NSSelectorFromString("placemarkWithGEOMapItem:"), with: item)?.takeUnretainedValue() as? CLPlacemark
+    }
+    precondition(mappedPlacemark(of: nil) == nil && mappedPlacemark(of: MapItem(35, valid: false)) == nil && mappedPlacemark(of: MapItem(100)) == nil)
+    let mapped = mappedPlacemark(of: MapItem(35))!
+    precondition(mapped.location?.coordinate.latitude == 35 && mapped.location?.coordinate.longitude == 139 && mapped.location?.horizontalAccuracy == 100)
+    precondition(mapped.location?.verticalAccuracy == -1 && mapped.name == "Mine" && mapped.locality == "Lima" && mapped.isoCountryCode == "PE")
+    precondition(mapped.areasOfInterest == ["A", "B"] && mapped.timeZone?.identifier == "Asia/Tokyo" && mapped.region == nil)
+    precondition(mappedPlacemark(of: MapItem(35, region: MapItemRegion(36, 34, 140, 138, whole: false)))?.region == nil)
+    // The regions the system gives for the same edges.
+    for (edges, latitude, longitude, radius) in [((35.0, 35.0, 139.0, 139.0), 35.0, 139.0, 0.0), ((36, 34, 140, 138), 35, 139, 144015.1679),
+                                                 ((36, 35, 139, 139), 35.5, 139, 55472.5798), ((35, 35, 140, 139), 35, 139.5, 45644.0848),
+                                                 ((40, 30, -170, 170), 35, 180, 1090283.3378)] {
+        let circle = mappedPlacemark(of: MapItem(35, region: MapItemRegion(edges.0, edges.1, edges.2, edges.3)))?.region as! CLCircularRegion
+        precondition(circle.center.latitude == latitude && circle.center.longitude == longitude, "\(circle)")
+        precondition(abs(circle.radius - radius) < 0.01, "\(circle.radius) is not \(radius)")
+        precondition(circle.identifier == String(format: "<%+.8f,%+.8f> radius %.2f", latitude, longitude, radius), circle.identifier)
+    }
     precondition(archived(placemark).0.country == "Perú")
 }
 
