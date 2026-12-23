@@ -181,8 +181,9 @@ extension UICollectionViewLayout {
 
     /// Marks the layout for preparing again before the collection view next lays out.
     @objc func invalidateLayout() {
-        layoutState.prepared = false
-        layoutState.collectionView?.setNeedsLayout()
+        let context = makeInvalidationContext()
+        context._compatSet(everything: true, dataSourceCounts: false)
+        invalidateLayout(with: context)
     }
 
     /// Registers the class decoration views of a kind are made of; nil takes it away.
@@ -237,4 +238,5 @@ final class LayoutRecord {
     /// Whether `prepareLayout` has run since the layout was last invalidated.
     var prepared = false
     var decorationClasses: [String: AnyClass] = [:]
+    var decorationNibs: [String: UINib] = [:]
 }
