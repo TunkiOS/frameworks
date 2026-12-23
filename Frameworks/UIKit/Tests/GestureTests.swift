@@ -156,7 +156,7 @@ func runStateMachineTests() {
     check(recognizer.name == "mine", "the name reads back")
     view.addGestureRecognizer(recognizer)
     let probe = Finger(window, 5, 5, at: 5)
-    check(probe.touch.gestureRecognizers.count == 1 && probe.touch.gestureRecognizers[0] === recognizer, "a touch knows its recognizers")
+    check(probe.touch.gestureRecognizers?.count == 1 && probe.touch.gestureRecognizers?[0] === recognizer, "a touch knows its recognizers")
     // Disabling cancels a gesture that began.
     recognizer.state = .began
     sink.log = []
@@ -410,7 +410,7 @@ func runCoordinationTests() {
     view.log = []
     finger = Finger(window, 10, 10, at: 2)
     finger.up(at: 2.1)
-    check(sink.log.isEmpty && finger.touch.gestureRecognizers.isEmpty, "shouldReceiveTouch can refuse the touch")
+    check(sink.log.isEmpty && finger.touch.gestureRecognizers?.isEmpty == true, "shouldReceiveTouch can refuse the touch")
     delegate.receive = true
     finger = Finger(window, 10, 10, at: 3)
     finger.up(at: 3.1)
@@ -425,7 +425,7 @@ func runCoordinationTests() {
     outer.addGestureRecognizer(outerTap)
     sink.log = []
     finger = Finger(outerWindow, 60, 60, at: 5)
-    check(finger.touch.view === child && finger.touch.gestureRecognizers.count == 1, "a touch in a subview goes to the superview's recognizer")
+    check(finger.touch.view === child && finger.touch.gestureRecognizers?.count == 1, "a touch in a subview goes to the superview's recognizer")
     finger.up(at: 5.1)
     check(sink.log == ["ended"] && child.log == ["began", "cancelled"], "the subview's touch is cancelled")
 
