@@ -1,0 +1,2228 @@
+---
+Name: Metal
+Classes:
+- Name: MTLCaptureManager
+  Methods:
+  - Selector: 'newCaptureScopeWithDevice:'
+    MethodKind: Instance
+    SwiftName: 'makeCaptureScope(device:)'
+  - Selector: 'newCaptureScopeWithCommandQueue:'
+    MethodKind: Instance
+    SwiftName: 'makeCaptureScope(commandQueue:)'
+  - Selector: 'newCaptureScopeWithMTL4CommandQueue:'
+    MethodKind: Instance
+    SwiftName: 'makeCaptureScope(commandQueue:)'
+  - Selector: 'startCaptureWithDevice:'
+    MethodKind: Instance
+    SwiftName: 'startCapture(device:)'
+  - Selector: 'startCaptureWithCommandQueue:'
+    MethodKind: Instance
+    SwiftName: 'startCapture(commandQueue:)'
+  - Selector: 'startCaptureWithScope:'
+    MethodKind: Instance
+    SwiftName: 'startCapture(scope:)'
+- Name: MTLDynamicLibrary
+  Methods:
+  - Selector: 'serializeToURL:error:'
+    MethodKind: Instance
+    SwiftName: 'serialize(url:)'
+- Name: MTLFunctionConstantValues
+  Methods:
+  - Selector: 'setConstantValue:type:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setConstantValue(_:type:index:)'
+  - Selector: 'setConstantValues:type:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTLStructType
+  Methods:
+  - Selector: 'memberByName:'
+    MethodKind: Instance
+    SwiftName: 'memberByName(_:)'
+- Name: MTLTextureDescriptor
+  Methods:
+  - Selector: 'texture2DDescriptorWithPixelFormat:width:height:mipmapped:'
+    MethodKind: Class
+    SwiftName: 'texture2DDescriptor(pixelFormat:width:height:mipmapped:)'
+  - Selector: 'textureCubeDescriptorWithPixelFormat:size:mipmapped:'
+    MethodKind: Class
+    SwiftName: 'textureCubeDescriptor(pixelFormat:size:mipmapped:)'
+- Name: MTLRenderPassDescriptor
+  Methods:
+  - Selector: 'setSamplePositions:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'getSamplePositions:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTLRasterizationRateMapDescriptor
+  Methods:
+  - Selector: 'rasterizationRateMapDescriptorWithScreenSize:layerCount:layers:'
+    MethodKind: Class
+    SwiftPrivate: true
+  - Selector: 'rasterizationRateMapDescriptorWithScreenSize:layer:'
+    MethodKind: Class
+    SwiftPrivate: true
+  - Selector: 'rasterizationRateMapDescriptorWithScreenSize:'
+    MethodKind: Class
+    SwiftPrivate: true
+- Name: MTLRasterizationRateLayerDescriptor
+  Methods:
+  - Selector: 'initWithSampleCount:horizontal:vertical:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  Properties:
+  - Name: horizontalSampleStorage
+    PropertyKind: Instance
+    SwiftPrivate: true
+  - Name: verticalSampleStorage
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: MTLRasterizationRateSampleArray
+  Methods:
+  - Selector: 'objectAtIndexedSubscript:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setObject:atIndexedSubscript:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: NSProcessInfo
+  Methods:
+  - Selector: 'isDeviceCertifiedFor:'
+    MethodKind: Instance
+    SwiftName: 'isDeviceCertified(for:)'
+- Name: MTL4RenderPassDescriptor
+  Methods:
+  - Selector: 'setSamplePositions:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'getSamplePositions:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTLLogicalToPhysicalColorAttachmentMap
+  Methods:
+  - Selector: 'setPhysicalIndex:forLogicalIndex:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'getPhysicalIndexForLogicalIndex:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTLTensorExtents
+  Methods:
+  - Selector: 'initWithRank:values:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'extentAtDimensionIndex:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTL4MachineLearningPipelineDescriptor
+  Methods:
+  - Selector: 'setInputDimensions:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setInputDimensions(_:bufferIndex:)'
+  - Selector: 'setInputDimensions:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'inputDimensionsAtBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'inputDimensions(bufferIndex:)'
+- Name: MTLTextureViewDescriptor
+  Properties:
+  - Name: levelRange
+    PropertyKind: Instance
+    SwiftPrivate: true
+  - Name: sliceRange
+    PropertyKind: Instance
+    SwiftPrivate: true
+Protocols:
+- Name: MTLIOScratchBufferAllocator
+  Methods:
+  - Selector: 'newScratchBufferWithMinimumSize:'
+    MethodKind: Instance
+    SwiftName: 'makeScratchBuffer(minimumSize:)'
+- Name: MTLIOCommandBuffer
+  Methods:
+  - Selector: 'waitForEvent:value:'
+    MethodKind: Instance
+    SwiftName: 'waitForEvent(_:value:)'
+  - Selector: 'signalEvent:value:'
+    MethodKind: Instance
+    SwiftName: 'signalEvent(_:value:)'
+  - Selector: 'copyStatusToBuffer:offset:'
+    MethodKind: Instance
+    SwiftName: 'copyStatus(buffer:offset:)'
+- Name: MTLResourceStateCommandEncoder
+  Methods:
+  - Selector: 'moveTextureMappingsFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:'
+    MethodKind: Instance
+    SwiftName: 'moveTextureMappings(sourceTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:destinationTexture:destinationSlice:destinationLevel:destinationOrigin:)'
+- Name: MTLBlitCommandEncoder
+  Methods:
+  - Selector: 'synchronizeResource:'
+    MethodKind: Instance
+    SwiftName: 'synchronize(resource:)'
+  - Selector: 'synchronizeTexture:slice:level:'
+    MethodKind: Instance
+    SwiftName: 'synchronize(texture:slice:level:)'
+  - Selector: 'fillBuffer:range:value:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'updateFence:'
+    MethodKind: Instance
+    SwiftName: 'updateFence(_:)'
+  - Selector: 'waitForFence:'
+    MethodKind: Instance
+    SwiftName: 'waitForFence(_:)'
+  - Selector: 'optimizeContentsForGPUAccess:'
+    MethodKind: Instance
+    SwiftName: 'optimizeContentsForGPUAccess(texture:)'
+  - Selector: 'optimizeContentsForGPUAccess:slice:level:'
+    MethodKind: Instance
+    SwiftName: 'optimizeContentsForGPUAccess(texture:slice:level:)'
+  - Selector: 'optimizeContentsForCPUAccess:'
+    MethodKind: Instance
+    SwiftName: 'optimizeContentsForCPUAccess(texture:)'
+  - Selector: 'optimizeContentsForCPUAccess:slice:level:'
+    MethodKind: Instance
+    SwiftName: 'optimizeContentsForCPUAccess(texture:slice:level:)'
+  - Selector: 'resetCommandsInBuffer:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'copyIndirectCommandBuffer:sourceRange:destination:destinationIndex:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'optimizeIndirectCommandBuffer:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'resolveCounters:inRange:destinationBuffer:destinationOffset:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'sampleCountersInBuffer:atSampleIndex:withBarrier:'
+    MethodKind: Instance
+    SwiftName: 'sampleCounters(sampleBuffer:sampleIndex:barrier:)'
+- Name: MTLBuffer
+  Methods:
+  - Selector: 'newTextureWithDescriptor:offset:bytesPerRow:'
+    MethodKind: Instance
+    SwiftName: 'makeTexture(descriptor:offset:bytesPerRow:)'
+  - Selector: 'didModifyRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'addDebugMarker:range:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newRemoteBufferViewForDevice:'
+    MethodKind: Instance
+    SwiftName: 'makeRemoteBufferView(_:)'
+  - Selector: 'newTensorWithDescriptor:offset:error:'
+    MethodKind: Instance
+    SwiftName: 'makeTensor(descriptor:offset:)'
+  - Selector: 'tensorSizeAndAlignWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'tensorSizeAndAlign(descriptor:)'
+  Properties:
+  - Name: remoteStorageBuffer
+    PropertyKind: Instance
+    SwiftName: remoteStorageBuffer
+- Name: MTLCommandBuffer
+  Methods:
+  - Selector: 'blitCommandEncoder'
+    MethodKind: Instance
+    SwiftName: 'makeBlitCommandEncoder()'
+  - Selector: 'renderCommandEncoderWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeRenderCommandEncoder(descriptor:)'
+  - Selector: 'computeCommandEncoder'
+    MethodKind: Instance
+    SwiftName: 'makeComputeCommandEncoder()'
+  - Selector: 'computeCommandEncoderWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeComputeCommandEncoder(descriptor:)'
+  - Selector: 'blitCommandEncoderWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeBlitCommandEncoder(descriptor:)'
+  - Selector: 'computeCommandEncoderWithDispatchType:'
+    MethodKind: Instance
+    SwiftName: 'makeComputeCommandEncoder(dispatchType:)'
+  - Selector: 'resourceStateCommandEncoder'
+    MethodKind: Instance
+    SwiftName: 'makeResourceStateCommandEncoder()'
+  - Selector: 'resourceStateCommandEncoderWithDescriptor'
+    MethodKind: Instance
+    SwiftName: 'makeResourceStateCommandEncoder(descriptor:)'
+  - Selector: 'parallelRenderCommandEncoderWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeParallelRenderCommandEncoder(descriptor:)'
+  - Selector: 'accelerationStructureCommandEncoder'
+    MethodKind: Instance
+    SwiftName: 'makeAccelerationStructureCommandEncoder()'
+  - Selector: 'accelerationStructureCommandEncoderWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeAccelerationStructureCommandEncoder(descriptor:)'
+  - Selector: 'encodeWaitForEvent:value:'
+    MethodKind: Instance
+    SwiftName: 'encodeWaitForEvent(_:value:)'
+  - Selector: 'encodeSignalEvent:value:'
+    MethodKind: Instance
+    SwiftName: 'encodeSignalEvent(_:value:)'
+  - Selector: 'useResidencySet:'
+    MethodKind: Instance
+    SwiftName: 'useResidencySet(_:)'
+  - Selector: 'useResidencySets:count:'
+    MethodKind: Instance
+    SwiftName: '__useResidencySets(_:count:)'
+    SwiftPrivate: true
+  Properties:
+  - Name: logs
+    PropertyKind: Instance
+    SwiftName: __logs
+- Name: MTLLogContainer
+  SwiftName: __MTLLogContainer
+- Name: MTLCommandQueue
+  Methods:
+  - Selector: 'commandBuffer'
+    MethodKind: Instance
+    SwiftName: 'makeCommandBuffer()'
+  - Selector: 'commandBufferWithUnretainedReferences'
+    MethodKind: Instance
+    SwiftName: 'makeCommandBufferWithUnretainedReferences()'
+  - Selector: 'commandBufferWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeCommandBuffer(descriptor:)'
+  - Selector: 'addResidencySet:'
+    MethodKind: Instance
+    SwiftName: 'addResidencySet(_:)'
+  - Selector: 'addResidencySets:count:'
+    MethodKind: Instance
+    SwiftName: '__addResidencySets(_:count:)'
+    SwiftPrivate: true
+  - Selector: 'removeResidencySet:'
+    MethodKind: Instance
+    SwiftName: 'removeResidencySet(_:)'
+  - Selector: 'removeResidencySets:count:'
+    MethodKind: Instance
+    SwiftName: '__removeResidencySets(_:count:)'
+    SwiftPrivate: true
+- Name: MTLIOCommandQueue
+  Methods:
+  - Selector: 'commandBuffer'
+    MethodKind: Instance
+    SwiftName: 'makeCommandBuffer()'
+  - Selector: 'commandBufferWithUnretainedReferences'
+    MethodKind: Instance
+    SwiftName: 'makeCommandBufferWithUnretainedReferences()'
+- Name: MTLComputeCommandEncoder
+  Methods:
+  - Selector: 'setBytes:length:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setBytes(_:length:index:)'
+  - Selector: 'setBuffer:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setBuffer(_:offset:index:)'
+  - Selector: 'setBuffers:offsets:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setBufferOffset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setBufferOffset(_:index:)'
+  - Selector: 'setBuffer:offset:attributeStride:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setBuffer(_:offset:attributeStride:index:)'
+  - Selector: 'setBuffers:offsets:attributeStrides:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setBufferOffset:attributeStride:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setBufferOffset(offset:attributeStride:index:)'
+  - Selector: 'setBytes:length:attributeStride:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setBytes(_:length:attributeStride:index:)'
+  - Selector: 'setTexture:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTexture(_:index:)'
+  - Selector: 'setTextures:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setSamplerState:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setSamplerState(_:index:)'
+  - Selector: 'setSamplerStates:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setSamplerState:lodMinClamp:lodMaxClamp:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setSamplerState(_:lodMinClamp:lodMaxClamp:index:)'
+  - Selector: 'setSamplerStates:lodMinClamps:lodMaxClamps:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setThreadgroupMemoryLength:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setThreadgroupMemoryLength(_:index:)'
+  - Selector: 'setStageInRegion:'
+    MethodKind: Instance
+    SwiftName: 'setStageInRegion(_:)'
+  - Selector: 'dispatchThreadgroupsWithIndirectBuffer:indirectBufferOffset:threadsPerThreadgroup:'
+    MethodKind: Instance
+    SwiftName: 'dispatchThreadgroups(indirectBuffer:indirectBufferOffset:threadsPerThreadgroup:)'
+  - Selector: 'updateFence:'
+    MethodKind: Instance
+    SwiftName: 'updateFence(_:)'
+  - Selector: 'waitForFence:'
+    MethodKind: Instance
+    SwiftName: 'waitForFence(_:)'
+  - Selector: 'useResource:usage:'
+    MethodKind: Instance
+    SwiftName: 'useResource(_:usage:)'
+  - Selector: 'useResources:count:usage:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'useHeap:'
+    MethodKind: Instance
+    SwiftName: 'useHeap(_:)'
+  - Selector: 'useHeaps:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'memoryBarrierWithScope:'
+    MethodKind: Instance
+    SwiftName: 'memoryBarrier(scope:)'
+  - Selector: 'memoryBarrierWithResources:count:'
+    MethodKind: Instance
+    SwiftName: '__memoryBarrier(resources:count:)'
+    SwiftPrivate: true
+  - Selector: 'sampleCountersInBuffer:atSampleIndex:withBarrier:'
+    MethodKind: Instance
+    SwiftName: 'sampleCounters(sampleBuffer:sampleIndex:barrier:)'
+  - Selector: 'setVisibleFunctionTable:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVisibleFunctionTable(_:bufferIndex:)'
+  - Selector: 'setVisibleFunctionTables:withBufferRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setIntersectionFunctionTable:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setIntersectionFunctionTable(_:bufferIndex:)'
+  - Selector: 'setIntersectionFunctionTables:withBufferRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setAccelerationStructure:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setAccelerationStructure(_:bufferIndex:)'
+  - Selector: 'executeCommandsInBuffer:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'executeCommandsInBuffer:indirectBuffer:indirectBufferOffset:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTLComputePipelineState
+  Methods:
+  - Selector: 'functionHandleWithFunction:'
+    MethodKind: Instance
+    SwiftName: 'functionHandle(function:)'
+  - Selector: 'newComputePipelineStateWithAdditionalBinaryFunctions:error:'
+    MethodKind: Instance
+    SwiftName: 'makeComputePipelineStateWithAdditionalBinaryFunctions(functions:)'
+  - Selector: 'newVisibleFunctionTableWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeVisibleFunctionTable(descriptor:)'
+  - Selector: 'newIntersectionFunctionTableWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeIntersectionFunctionTable(descriptor:)'
+  - Selector: 'functionHandleWithBinaryFunction:'
+    MethodKind: Instance
+    SwiftName: 'functionHandle(function:)'
+  - Selector: 'newComputePipelineStateWithBinaryFunctions:error:'
+    MethodKind: Instance
+    SwiftName: 'makeComputePipelineState(additionalBinaryFunctions:)'
+- Name: MTLRenderPipelineState
+  Methods:
+  - Selector: 'functionHandleWithFunction:stage:'
+    MethodKind: Instance
+    SwiftName: 'functionHandle(function:stage:)'
+  - Selector: 'newRenderPipelineStateWithAdditionalBinaryFunctions:error:'
+    MethodKind: Instance
+    SwiftName: 'makeRenderPipelineState(additionalBinaryFunctions:)'
+  - Selector: 'newVisibleFunctionTableWithDescriptor:stage:'
+    MethodKind: Instance
+    SwiftName: 'makeVisibleFunctionTable(descriptor:stage:)'
+  - Selector: 'newIntersectionFunctionTableWithDescriptor:stage:'
+    MethodKind: Instance
+    SwiftName: 'makeIntersectionFunctionTable(descriptor:stage:)'
+  - Selector: 'functionHandleWithBinaryFunction:stage:'
+    MethodKind: Instance
+    SwiftName: 'functionHandle(function:stage:)'
+  - Selector: 'newRenderPipelineStateWithBinaryFunctions:error:'
+    MethodKind: Instance
+    SwiftName: 'makeRenderPipelineState(additionalBinaryFunctions:)'
+  - Selector: 'newRenderPipelineDescriptorForSpecialization'
+    MethodKind: Instance
+    SwiftName: 'makeRenderPipelineDescriptorForSpecialization()'
+- Name: MTLDevice
+  Methods:
+  - Selector: 'getDefaultSamplePositions:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newDefaultLibraryWithBundle:error:'
+    MethodKind: Instance
+    SwiftName: 'makeDefaultLibrary(bundle:)'
+  - Selector: 'newDefaultLibrary'
+    MethodKind: Instance
+    SwiftName: 'makeDefaultLibrary()'
+  - Selector: 'newLibraryWithFile:error:'
+    MethodKind: Instance
+    SwiftName: 'makeLibrary(filepath:)'
+  - Selector: 'newLibraryWithURL:error:'
+    MethodKind: Instance
+    SwiftName: 'makeLibrary(URL:)'
+  - Selector: 'newLibraryWithData:error:'
+    MethodKind: Instance
+    SwiftName: 'makeLibrary(data:)'
+  - Selector: 'newLibraryWithSource:options:error:'
+    MethodKind: Instance
+    SwiftName: 'makeLibrary(source:options:)'
+  - Selector: 'newLibraryWithSource:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeLibrary(source:options:completionHandler:)'
+  - Selector: 'newLibraryWithStitchedDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeLibrary(stitchedDescriptor:)'
+  - Selector: 'newLibraryWithStitchedDescriptor:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeLibrary(stitchedDescriptor:completionHandler:)'
+  - Selector: 'newRenderPipelineStateWithDescriptor:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeRenderPipelineState(descriptor:completionHandler:)'
+  - Selector: 'newRenderPipelineStateWithDescriptor:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeRenderPipelineState(descriptor:options:completionHandler:)'
+  - Selector: 'newRenderPipelineStateWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeRenderPipelineState(descriptor:)'
+  - Selector: 'newRenderPipelineStateWithDescriptor:options:reflection:error:'
+    MethodKind: Instance
+    SwiftName: 'makeRenderPipelineState(descriptor:options:reflection:)'
+  - Selector: 'newRenderPipelineStateWithTileDescriptor:options:reflection:error:'
+    MethodKind: Instance
+    SwiftName: 'makeRenderPipelineState(tileDescriptor:options:reflection:)'
+  - Selector: 'newRenderPipelineStateWithTileDescriptor:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeRenderPipelineState(tileDescriptor:options:completionHandler:)'
+  - Selector: 'newRenderPipelineStateWithMeshDescriptor:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeRenderPipelineState(descriptor:options:completionHandler:)'
+  - Selector: 'newRenderPipelineStateWithMeshDescriptor:options:reflection:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newComputePipelineStateWithFunction:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeComputePipelineState(function:completionHandler:)'
+  - Selector: 'newComputePipelineStateWithFunction:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeComputePipelineState(function:options:completionHandler:)'
+  - Selector: 'newComputePipelineStateWithFunction:error:'
+    MethodKind: Instance
+    SwiftName: 'makeComputePipelineState(function:)'
+  - Selector: 'newComputePipelineStateWithFunction:options:reflection:error:'
+    MethodKind: Instance
+    SwiftName: 'makeComputePipelineState(function:options:reflection:)'
+  - Selector: 'newComputePipelineStateWithDescriptor:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeComputePipelineState(descriptor:options:completionHandler:)'
+  - Selector: 'newComputePipelineStateWithDescriptor:options:reflection:error:'
+    MethodKind: Instance
+    SwiftName: 'makeComputePipelineState(descriptor:options:reflection:)'
+  - Selector: 'newCommandQueue'
+    MethodKind: Instance
+    SwiftName: 'makeCommandQueue()'
+  - Selector: 'newCommandQueueWithMaxCommandBufferCount:'
+    MethodKind: Instance
+    SwiftName: 'makeCommandQueue(maxCommandBufferCount:)'
+  - Selector: 'newCommandQueueWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeCommandQueue(descriptor:)'
+  - Selector: 'newBufferWithLength:options:'
+    MethodKind: Instance
+    SwiftName: 'makeBuffer(length:options:)'
+  - Selector: 'newBufferWithBytes:length:options:'
+    MethodKind: Instance
+    SwiftName: 'makeBuffer(bytes:length:options:)'
+  - Selector: 'newBufferWithBytesNoCopy:length:options:deallocator:'
+    MethodKind: Instance
+    SwiftName: 'makeBuffer(bytesNoCopy:length:options:deallocator:)'
+  - Selector: 'newDepthStencilStateWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeDepthStencilState(descriptor:)'
+  - Selector: 'newLogStateWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeLogState(descriptor:)'
+  - Selector: 'newTextureWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeTexture(descriptor:)'
+  - Selector: 'newTextureWithDescriptor:iosurface:plane:'
+    MethodKind: Instance
+    SwiftName: 'makeTexture(descriptor:iosurface:plane:)'
+  - Selector: 'newHeapWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeHeap(descriptor:)'
+  - Selector: 'heapBufferSizeAndAlignWithLength:options:'
+    MethodKind: Instance
+    SwiftName: 'heapBufferSizeAndAlign(length:options:)'
+  - Selector: 'heapTextureSizeAndAlignWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'heapTextureSizeAndAlign(descriptor:)'
+  - Selector: 'newFence'
+    MethodKind: Instance
+    SwiftName: 'makeFence()'
+  - Selector: 'newSamplerStateWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeSamplerState(descriptor:)'
+  - Selector: 'newArgumentEncoderWithArguments:'
+    MethodKind: Instance
+    SwiftName: 'makeArgumentEncoder(arguments:)'
+  - Selector: 'newArgumentEncoderWithBufferBinding:'
+    MethodKind: Instance
+    SwiftName: 'makeArgumentEncoder(bufferBinding:)'
+  - Selector: 'newEvent'
+    MethodKind: Instance
+    SwiftName: 'makeEvent()'
+  - Selector: 'newSharedEvent'
+    MethodKind: Instance
+    SwiftName: 'makeSharedEvent()'
+  - Selector: 'newSharedEventWithHandle:'
+    MethodKind: Instance
+    SwiftName: 'makeSharedEvent(handle:)'
+  - Selector: 'newSharedTextureWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeSharedTexture(descriptor:)'
+  - Selector: 'newSharedTextureWithHandle:'
+    MethodKind: Instance
+    SwiftName: 'makeSharedTexture(handle:)'
+  - Selector: 'newIndirectCommandBufferWithDescriptor:maxCommandCount:options:'
+    MethodKind: Instance
+    SwiftName: 'makeIndirectCommandBuffer(descriptor:maxCommandCount:options:)'
+  - Selector: 'newRasterizationRateMapWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeRasterizationRateMap(descriptor:)'
+  - Selector: 'supportsRasterizationRateMapWithLayerCount:'
+    MethodKind: Instance
+    SwiftName: 'supportsRasterizationRateMap(layerCount:)'
+  - Selector: 'newCounterSampleBufferWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeCounterSampleBuffer(descriptor:)'
+  - Selector: 'sampleTimestamps:gpuTimestamp:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newDynamicLibrary:error:'
+    MethodKind: Instance
+    SwiftName: 'makeDynamicLibrary(library:)'
+  - Selector: 'newDynamicLibraryWithURL:error:'
+    MethodKind: Instance
+    SwiftName: 'makeDynamicLibrary(url:)'
+  - Selector: 'newBinaryArchiveWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeBinaryArchive(descriptor:)'
+  - Selector: 'accelerationStructureSizesWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'accelerationStructureSizes(descriptor:)'
+  - Selector: 'newAccelerationStructureWithSize:'
+    MethodKind: Instance
+    SwiftName: 'makeAccelerationStructure(size:)'
+  - Selector: 'newAccelerationStructureWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeAccelerationStructure(descriptor:)'
+  - Selector: 'heapAccelerationStructureSizeAndAlignWithSize:'
+    MethodKind: Instance
+    SwiftName: 'heapAccelerationStructureSizeAndAlign(size:)'
+  - Selector: 'heapAccelerationStructureSizeAndAlignWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'heapAccelerationStructureSizeAndAlign(descriptor:)'
+  - Selector: 'newIOFileHandleWithURL:error:'
+    MethodKind: Instance
+    SwiftName: 'makeIOFileHandle(url:)'
+  - Selector: 'newIOFileHandleWithURL:compressionMethod:error:'
+    MethodKind: Instance
+    SwiftName: 'makeIOFileHandle(url:compressionMethod:)'
+  - Selector: 'newIOHandleWithURL:error:'
+    MethodKind: Instance
+    SwiftName: 'makeIOHandle(url:)'
+  - Selector: 'newIOHandleWithURL:compressionMethod:error:'
+    MethodKind: Instance
+    SwiftName: 'makeIOHandle(url:compressionMethod:)'
+  - Selector: 'newIOCommandQueueWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeIOCommandQueue(descriptor:)'
+  - Selector: 'sparseTileSizeInBytesForSparsePageSize:'
+    MethodKind: Instance
+    SwiftName: 'sparseTileSizeInBytes(sparsePageSize:)'
+  - Selector: 'sparseTileSizeWithTextureType:pixelFormat:sampleCount:sparsePageSize:'
+    MethodKind: Instance
+    SwiftName: 'sparseTileSize(textureType:pixelFormat:sampleCount:sparsePageSize:)'
+  - Selector: 'newResidencySetWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeResidencySet(descriptor:)'
+  - Selector: 'newTextureViewPoolWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeTextureViewPool(descriptor:)'
+  - Selector: 'newArgumentTableWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeArgumentTable(descriptor:)'
+  - Selector: 'newCompilerWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeCompiler(descriptor:)'
+  - Selector: 'newArchiveWithURL:error:'
+    MethodKind: Instance
+    SwiftName: 'makeArchive(url:)'
+  - Selector: 'newPipelineDataSetSerializerWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makePipelineDataSetSerializer(descriptor:)'
+  - Selector: 'newCommandAllocator'
+    MethodKind: Instance
+    SwiftName: 'makeCommandAllocator()'
+  - Selector: 'newCommandAllocatorWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeCommandAllocator(descriptor:)'
+  - Selector: 'newCommandBuffer'
+    MethodKind: Instance
+    SwiftName: 'makeCommandBuffer()'
+  - Selector: 'newMTL4CommandQueue'
+    MethodKind: Instance
+    SwiftName: 'makeMTL4CommandQueue()'
+  - Selector: 'newMTL4CommandQueueWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeMTL4CommandQueue(descriptor:)'
+  - Selector: 'newBufferWithLength:options:placementSparsePageSize:'
+    MethodKind: Instance
+    SwiftName: 'makeBuffer(length:options:placementSparsePageSize:)'
+  - Selector: 'newCounterHeapWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeCounterHeap(descriptor:)'
+  - Selector: 'newTensorWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeTensor(descriptor:)'
+  - Selector: 'tensorSizeAndAlignWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'tensorSizeAndAlign(descriptor:)'
+  - Selector: 'newTensorWithDescriptor:attachments:error:'
+    MethodKind: Instance
+    SwiftName: 'makeTensor(descriptor:attachments:)'
+  - Selector: 'functionHandleWithFunction:'
+    MethodKind: Instance
+    SwiftName: 'functionHandle(function:)'
+  - Selector: 'functionHandleWithBinaryFunction:'
+    MethodKind: Instance
+    SwiftName: 'functionHandle(function:)'
+- Name: MTLDrawable
+  Methods:
+  - Selector: 'presentAtTime:'
+    MethodKind: Instance
+    SwiftName: 'present(at:)'
+- Name: MTLHeap
+  Methods:
+  - Selector: 'maxAvailableSizeWithAlignment:'
+    MethodKind: Instance
+    SwiftName: 'maxAvailableSize(alignment:)'
+  - Selector: 'newBufferWithLength:options:'
+    MethodKind: Instance
+    SwiftName: 'makeBuffer(length:options:)'
+  - Selector: 'newTextureWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeTexture(descriptor:)'
+  - Selector: 'newBufferWithLength:options:offset:'
+    MethodKind: Instance
+    SwiftName: 'makeBuffer(length:options:offset:)'
+  - Selector: 'newTextureWithDescriptor:offset:'
+    MethodKind: Instance
+    SwiftName: 'makeTexture(descriptor:offset:)'
+  - Selector: 'newAccelerationStructureWithSize:'
+    MethodKind: Instance
+    SwiftName: 'makeAccelerationStructure(size:)'
+  - Selector: 'newAccelerationStructureWithDescriptor:'
+    MethodKind: Instance
+    SwiftName: 'makeAccelerationStructure(descriptor:)'
+  - Selector: 'newAccelerationStructureWithSize:offset:'
+    MethodKind: Instance
+    SwiftName: 'makeAccelerationStructure(size:offset:)'
+  - Selector: 'newAccelerationStructureWithDescriptor:offset:'
+    MethodKind: Instance
+    SwiftName: 'makeAccelerationStructure(descriptor:offset:)'
+- Name: MTLArgumentEncoder
+  Methods:
+  - Selector: 'newArgumentEncoderForBufferAtIndex:'
+    MethodKind: Instance
+    SwiftName: 'makeArgumentEncoderForBuffer(atIndex:)'
+  - Selector: 'setBuffer:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setBuffer(_:offset:index:)'
+  - Selector: 'setBuffers:offsets:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setTexture:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTexture(_:index:)'
+  - Selector: 'setTextures:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setSamplerState:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setSamplerState(_:index:)'
+  - Selector: 'setSamplerStates:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setRenderPipelineState:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setRenderPipelineState(_:index:)'
+  - Selector: 'setRenderPipelineStates:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setIndirectCommandBuffer:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setIndirectCommandBuffer(_:index:)'
+  - Selector: 'setIndirectCommandBuffers:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setComputePipelineState:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setComputePipelineState(_:index:)'
+  - Selector: 'setComputePipelineStates:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setAccelerationStructure:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setAccelerationStructure(_:index:)'
+  - Selector: 'setVisibleFunctionTable:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVisibleFunctionTable(_:index:)'
+  - Selector: 'setVisibleFunctionTables:withRange:'
+    MethodKind: Instance
+    SwiftName: '__setVisibleFunctionTables(_:withBufferRange:)'
+    SwiftPrivate: true
+  - Selector: 'setIntersectionFunctionTable:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setIntersectionFunctionTable(_:index:)'
+  - Selector: 'setIntersectionFunctionTables:withRange:'
+    MethodKind: Instance
+    SwiftName: '__setIntersectionFunctionTables(_:withBufferRange:)'
+    SwiftPrivate: true
+  - Selector: 'setDepthStencilState:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setDepthStencilState(_:index:)'
+  - Selector: 'setDepthStencilStates:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTLLibrary
+  Methods:
+  - Selector: 'newFunctionWithName:'
+    MethodKind: Instance
+    SwiftName: 'makeFunction(name:)'
+  - Selector: 'newFunctionWithName:constantValues:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeFunction(name:constantValues:completionHandler:)'
+  - Selector: 'newFunctionWithName:constantValues:error:'
+    MethodKind: Instance
+    SwiftName: 'makeFunction(name:constantValues:)'
+  - Selector: 'newFunctionWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeFunction(descriptor:)'
+  - Selector: 'newFunctionWithDescriptor:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeFunction(descriptor:completionHandler:)'
+  - Selector: 'newIntersectionFunctionWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeIntersectionFunction(descriptor:)'
+  - Selector: 'newIntersectionFunctionWithDescriptor:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'makeIntersectionFunction(descriptor:completionHandler:)'
+  - Selector: 'reflectionForFunctionWithName:'
+    MethodKind: Instance
+    SwiftName: 'reflection(functionName:)'
+- Name: MTLFunction
+  Methods:
+  - Selector: 'newArgumentEncoderWithBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'makeArgumentEncoder(bufferIndex:)'
+  - Selector: 'newArgumentEncoderWithBufferIndex:reflection:'
+    MethodKind: Instance
+    SwiftName: 'makeArgumentEncoder(bufferIndex:reflection:)'
+- Name: MTLParallelRenderCommandEncoder
+  Methods:
+  - Selector: 'renderCommandEncoder'
+    MethodKind: Instance
+    SwiftName: 'makeRenderCommandEncoder()'
+  - Selector: 'setColorStoreAction:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setColorStoreAction(_:index:)'
+  - Selector: 'setColorStoreActionOptions:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setColorStoreActionOptions(_:index:)'
+- Name: MTLRasterizationRateMap
+  Methods:
+  - Selector: 'copyParameterDataToBuffer:offset:'
+    MethodKind: Instance
+    SwiftName: 'copyParameterData(buffer:offset:)'
+  - Selector: 'physicalSizeForLayer:'
+    MethodKind: Instance
+    SwiftName: 'physicalSize(layer:)'
+  - Selector: 'mapScreenToPhysicalCoordinates:forLayer:'
+    MethodKind: Instance
+    SwiftName: 'physicalCoordinates(screenCoordinates:layer:)'
+  - Selector: 'mapPhysicalToScreenCoordinates:forLayer:'
+    MethodKind: Instance
+    SwiftName: 'screenCoordinates(physicalCoordinates:layer:)'
+  Properties:
+  - Name: parameterBufferSizeAndAlign
+    PropertyKind: Instance
+    SwiftName: parameterDataSizeAndAlign
+- Name: MTLCommandEncoder
+  Methods:
+  - Selector: 'barrierAfterQueueStages:beforeStages:'
+    MethodKind: Instance
+    SwiftName: 'barrier(afterQueueStages:beforeStages:)'
+- Name: MTLRenderCommandEncoder
+  Methods:
+  - Selector: 'setViewports:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setScissorRects:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setDepthTestMinBound:maxBound:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setVertexBytes:length:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexBytes(_:length:index:)'
+  - Selector: 'setVertexBuffer:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexBuffer(_:offset:index:)'
+  - Selector: 'setVertexBuffers:offsets:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setVertexBufferOffset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexBufferOffset(_:index:)'
+  - Selector: 'setVertexBuffer:offset:attributeStride:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexBuffer(_:offset:attributeStride:index:)'
+  - Selector: 'setVertexBuffers:offsets:attributeStrides:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setVertexBufferOffset:attributeStride:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexBufferOffset(offset:attributeStride:index:)'
+  - Selector: 'setVertexBytes:length:attributeStride:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexBytes(_:length:attributeStride:index:)'
+  - Selector: 'setVertexTexture:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexTexture(_:index:)'
+  - Selector: 'setVertexTextures:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setVertexSamplerState:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexSamplerState(_:index:)'
+  - Selector: 'setVertexSamplerStates:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setVertexSamplerState:lodMinClamp:lodMaxClamp:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexSamplerState(_:lodMinClamp:lodMaxClamp:index:)'
+  - Selector: 'setVertexSamplerStates:lodMinClamps:lodMaxClamps:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setFragmentBytes:length:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFragmentBytes(_:length:index:)'
+  - Selector: 'setFragmentBuffer:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFragmentBuffer(_:offset:index:)'
+  - Selector: 'setFragmentBuffers:offsets:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setFragmentBufferOffset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFragmentBufferOffset(_:index:)'
+  - Selector: 'setFragmentTexture:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFragmentTexture(_:index:)'
+  - Selector: 'setFragmentTextures:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setFragmentSamplerState:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFragmentSamplerState(_:index:)'
+  - Selector: 'setFragmentSamplerStates:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setFragmentSamplerState:lodMinClamp:lodMaxClamp:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFragmentSamplerState(_:lodMinClamp:lodMaxClamp:index:)'
+  - Selector: 'setFragmentSamplerStates:lodMinClamps:lodMaxClamps:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setColorStoreAction:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setColorStoreAction(_:index:)'
+  - Selector: 'setColorStoreActionOptions:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setColorStoreActionOptions(_:index:)'
+  - Selector: 'setTileBytes:length:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTileBytes(_:length:index:)'
+  - Selector: 'setTileBuffer:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTileBuffer(_:offset:index:)'
+  - Selector: 'setTileBufferOffset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTileBufferOffset(_:index:)'
+  - Selector: 'setTileTexture:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTileTexture(_:index:)'
+  - Selector: 'setTileSamplerState:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTileSamplerState(_:index:)'
+  - Selector: 'setTileSamplerState:lodMinClamp:lodMaxClamp:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTileSamplerState(_:lodMinClamp:lodMaxClamp:index:)'
+  - Selector: 'setThreadgroupMemoryLength:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setThreadgroupMemoryLength(_:offset:index:)'
+  - Selector: 'setTileBuffers:offsets:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setTileTextures:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setTileSamplerStates:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setTileSamplerStates:lodMinClamps:lodMaxClamps:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setObjectBytes:length:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setObjectBytes(_:length:index:)'
+  - Selector: 'setObjectBuffer:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setObjectBuffer(_:offset:index:)'
+  - Selector: 'setObjectBuffers:offsets:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setObjectBufferOffset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setObjectBufferOffset(_:index:)'
+  - Selector: 'setObjectTexture:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setObjectTexture(_:index:)'
+  - Selector: 'setObjectTextures:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setObjectSamplerState:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setObjectSamplerState(_:index:)'
+  - Selector: 'setObjectSamplerStates:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setObjectSamplerState:lodMinClamp:lodMaxClamp:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setObjectSamplerState(_:lodMinClamp:lodMaxClamp:index:)'
+  - Selector: 'setObjectSamplerStates:lodMinClamps:lodMaxClamps:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setMeshBytes:length:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setMeshBytes(_:length:index:)'
+  - Selector: 'setMeshBuffer:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setMeshBuffer(_:offset:index:)'
+  - Selector: 'setMeshBuffers:offsets:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setMeshBufferOffset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setMeshBufferOffset(_:index:)'
+  - Selector: 'setMeshTexture:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setMeshTexture(_:index:)'
+  - Selector: 'setMeshTextures:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setMeshSamplerState:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setMeshSamplerState(_:index:)'
+  - Selector: 'setMeshSamplerStates:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setMeshSamplerState:lodMinClamp:lodMaxClamp:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setMeshSamplerState(_:lodMinClamp:lodMaxClamp:index:)'
+  - Selector: 'setMeshSamplerStates:lodMinClamps:lodMaxClamps:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setObjectThreadgroupMemoryLength:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setObjectThreadgroupMemoryLength(_:index:)'
+  - Selector: 'drawMeshThreadgroupsWithIndirectBuffer:indirectBufferOffset:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:'
+    MethodKind: Instance
+    SwiftName: 'drawMeshThreadgroups(indirectBuffer:indirectBufferOffset:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:)'
+  - Selector: 'setBlendColorRed:green:blue:alpha:'
+    MethodKind: Instance
+    SwiftName: 'setBlendColor(red:green:blue:alpha:)'
+  - Selector: 'setStencilFrontReferenceValue:backReferenceValue:'
+    MethodKind: Instance
+    SwiftName: 'setStencilReferenceValues(front:back:)'
+  - Selector: 'drawPatches:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:instanceCount:baseInstance:'
+    MethodKind: Instance
+    SwiftName: 'drawPatches(numberOfPatchControlPoints:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:instanceCount:baseInstance:)'
+  - Selector: 'drawPatches:patchIndexBuffer:patchIndexBufferOffset:indirectBuffer:indirectBufferOffset:'
+    MethodKind: Instance
+    SwiftName: 'drawPatches(numberOfPatchControlPoints:patchIndexBuffer:patchIndexBufferOffset:indirectBuffer:indirectBufferOffset:)'
+  - Selector: 'drawIndexedPatches:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:instanceCount:baseInstance:'
+    MethodKind: Instance
+    SwiftName: 'drawIndexedPatches(numberOfPatchControlPoints:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:instanceCount:baseInstance:)'
+  - Selector: 'drawIndexedPatches:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:indirectBuffer:indirectBufferOffset:'
+    MethodKind: Instance
+    SwiftName: 'drawIndexedPatches(numberOfPatchControlPoints:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:indirectBuffer:indirectBufferOffset:)'
+  - Selector: 'drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:'
+    MethodKind: Instance
+    SwiftName: 'drawPrimitives(type:vertexStart:vertexCount:instanceCount:baseInstance:)'
+  - Selector: 'drawPrimitives:vertexStart:vertexCount:instanceCount:'
+    MethodKind: Instance
+    SwiftName: 'drawPrimitives(type:vertexStart:vertexCount:instanceCount:)'
+  - Selector: 'drawPrimitives:vertexStart:vertexCount:'
+    MethodKind: Instance
+    SwiftName: 'drawPrimitives(type:vertexStart:vertexCount:)'
+  - Selector: 'drawPrimitives:indirectBuffer:indirectBufferOffset:'
+    MethodKind: Instance
+    SwiftName: 'drawPrimitives(type:indirectBuffer:indirectBufferOffset:)'
+  - Selector: 'drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:instanceCount:baseVertex:baseInstance:'
+    MethodKind: Instance
+    SwiftName: 'drawIndexedPrimitives(type:indexCount:indexType:indexBuffer:indexBufferOffset:instanceCount:baseVertex:baseInstance:)'
+  - Selector: 'drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:instanceCount:'
+    MethodKind: Instance
+    SwiftName: 'drawIndexedPrimitives(type:indexCount:indexType:indexBuffer:indexBufferOffset:instanceCount:)'
+  - Selector: 'drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:'
+    MethodKind: Instance
+    SwiftName: 'drawIndexedPrimitives(type:indexCount:indexType:indexBuffer:indexBufferOffset:)'
+  - Selector: 'drawIndexedPrimitives:indexType:indexBuffer:indexBufferOffset:indirectBuffer:indirectBufferOffset:'
+    MethodKind: Instance
+    SwiftName: 'drawIndexedPrimitives(type:indexType:indexBuffer:indexBufferOffset:indirectBuffer:indirectBufferOffset:)'
+  - Selector: 'updateFence:afterStages:'
+    MethodKind: Instance
+    SwiftName: 'updateFence(_:after:)'
+  - Selector: 'waitForFence:beforeStages:'
+    MethodKind: Instance
+    SwiftName: 'waitForFence(_:before:)'
+  - Selector: 'useResource:usage:'
+    MethodKind: Instance
+    SwiftName: 'useResource(_:usage:)'
+  - Selector: 'useResources:count:usage:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'useHeap:'
+    MethodKind: Instance
+    SwiftName: 'useHeap(_:)'
+  - Selector: 'useHeaps:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'useResource:usage:stages:'
+    MethodKind: Instance
+    SwiftName: 'useResource(_:usage:stages:)'
+  - Selector: 'useResources:count:usage:stages:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'useHeap:stages:'
+    MethodKind: Instance
+    SwiftName: 'useHeap(_:stages:)'
+  - Selector: 'useHeaps:count:stages:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'memoryBarrierWithScope:afterStages:beforeStages:'
+    MethodKind: Instance
+    SwiftName: 'memoryBarrier(scope:after:before:)'
+  - Selector: 'memoryBarrierWithResources:count:afterStages:beforeStages:'
+    MethodKind: Instance
+    SwiftName: '__memoryBarrier(resources:count:after:before:)'
+    SwiftPrivate: true
+  - Selector: 'executeCommandsInBuffer:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'executeCommandsInBuffer:indirectBuffer:indirectBufferOffset:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'sampleCountersInBuffer:atSampleIndex:withBarrier:'
+    MethodKind: Instance
+    SwiftName: 'sampleCounters(sampleBuffer:sampleIndex:barrier:)'
+  - Selector: 'setVertexVisibleFunctionTable:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexVisibleFunctionTable(_:bufferIndex:)'
+  - Selector: 'setVertexVisibleFunctionTables:withBufferRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setFragmentVisibleFunctionTable:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFragmentVisibleFunctionTable(_:bufferIndex:)'
+  - Selector: 'setFragmentVisibleFunctionTables:withBufferRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setTileVisibleFunctionTable:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTileVisibleFunctionTable(_:bufferIndex:)'
+  - Selector: 'setTileVisibleFunctionTables:withBufferRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setVertexIntersectionFunctionTable:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexIntersectionFunctionTable(_:bufferIndex:)'
+  - Selector: 'setVertexIntersectionFunctionTables:withBufferRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setFragmentIntersectionFunctionTable:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFragmentIntersectionFunctionTable(_:bufferIndex:)'
+  - Selector: 'setFragmentIntersectionFunctionTables:withBufferRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setTileIntersectionFunctionTable:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTileIntersectionFunctionTable(_:bufferIndex:)'
+  - Selector: 'setTileIntersectionFunctionTables:withBufferRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setVertexAccelerationStructure:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexAccelerationStructure(_:bufferIndex:)'
+  - Selector: 'setFragmentAccelerationStructure:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFragmentAccelerationStructure(_:bufferIndex:)'
+  - Selector: 'setTileAccelerationStructure:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTileAccelerationStructure(_:bufferIndex:)'
+- Name: MTLResource
+  Methods:
+  - Selector: 'setOwnerWithIdentity:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTLResidencySet
+  Methods:
+  - Selector: 'addAllocations:count:'
+    MethodKind: Instance
+    SwiftName: '__addAllocations(_:count:)'
+    SwiftPrivate: true
+  - Selector: 'removeAllocations:count:'
+    MethodKind: Instance
+    SwiftName: '__removeAllocations(_:count:)'
+    SwiftPrivate: true
+  - Selector: 'addAllocation:'
+    MethodKind: Instance
+    SwiftName: 'addAllocation(_:)'
+  - Selector: 'removeAllocation:'
+    MethodKind: Instance
+    SwiftName: 'removeAllocation(_:)'
+  - Selector: 'containsAllocation:'
+    MethodKind: Instance
+    SwiftName: 'containsAllocation(_:)'
+- Name: MTLSharedEvent
+  Methods:
+  - Selector: 'newSharedEventHandle'
+    MethodKind: Instance
+    SwiftName: 'makeSharedEventHandle()'
+- Name: MTLTexture
+  Methods:
+  - Selector: 'newTextureViewWithPixelFormat:'
+    MethodKind: Instance
+    SwiftName: 'makeTextureView(pixelFormat:)'
+  - Selector: 'newTextureViewWithPixelFormat:textureType:levels:slices:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newTextureViewWithPixelFormat:textureType:levels:slices:swizzle:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'replaceRegion:mipmapLevel:withBytes:bytesPerRow:'
+    MethodKind: Instance
+    SwiftName: 'replace(region:mipmapLevel:withBytes:bytesPerRow:)'
+  - Selector: 'replaceRegion:mipmapLevel:slice:withBytes:bytesPerRow:bytesPerImage:'
+    MethodKind: Instance
+    SwiftName: 'replace(region:mipmapLevel:slice:withBytes:bytesPerRow:bytesPerImage:)'
+  - Selector: 'newSharedTextureHandle'
+    MethodKind: Instance
+    SwiftName: 'makeSharedTextureHandle()'
+  - Selector: 'newRemoteTextureViewForDevice:'
+    MethodKind: Instance
+    SwiftName: 'makeRemoteTextureView(_:)'
+  Properties:
+  - Name: remoteStorageTexture
+    PropertyKind: Instance
+    SwiftName: remoteStorageTexture
+- Name: MTLIndirectCommandBuffer
+  Methods:
+  - Selector: 'indirectRenderCommandAtIndex:'
+    MethodKind: Instance
+    SwiftName: 'indirectRenderCommandAt(_:)'
+  - Selector: 'resetWithRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'indirectComputeCommandAtIndex:'
+    MethodKind: Instance
+    SwiftName: 'indirectComputeCommandAt(_:)'
+- Name: MTLIndirectRenderCommand
+  Methods:
+  - Selector: 'setVertexBuffer:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexBuffer(_:offset:at:)'
+  - Selector: 'setVertexBuffer:offset:attributeStride:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVertexBuffer(_:offset:attributeStride:at:)'
+  - Selector: 'setFragmentBuffer:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFragmentBuffer(_:offset:at:)'
+  - Selector: 'setObjectThreadgroupMemoryLength:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setObjectThreadgroupMemoryLength(_:index:)'
+- Name: MTLIndirectComputeCommand
+  Methods:
+  - Selector: 'setKernelBuffer:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setKernelBuffer(_:offset:at:)'
+  - Selector: 'setKernelBuffer:offset:attributeStride:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setKernelBuffer(_:offset:attributeStride:at:)'
+  - Selector: 'setThreadgroupMemoryLength:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setThreadgroupMemoryLength(_:index:)'
+  - Selector: 'setStageInRegion:'
+    MethodKind: Instance
+    SwiftName: 'setStageInRegion(_:)'
+- Name: MTLCounterSampleBuffer
+  Methods:
+  - Selector: 'resolveCounterRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTLVisibleFunctionTable
+  Methods:
+  - Selector: 'setFunction:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFunction(_:index:)'
+  - Selector: 'setFunctions:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTLIntersectionFunctionTable
+  Methods:
+  - Selector: 'setFunction:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setFunction(_:index:)'
+  - Selector: 'setFunctions:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setBuffer:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setBuffer(_:offset:index:)'
+  - Selector: 'setBuffers:offsets:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setVisibleFunctionTable:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setVisibleFunctionTable(_:bufferIndex:)'
+  - Selector: 'setVisibleFunctionTables:withBufferRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setOpaqueTriangleIntersectionFunctionWithSignature:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setOpaqueTriangleIntersectionFunction(signature:index:)'
+  - Selector: 'setOpaqueTriangleIntersectionFunctionWithSignature:withRange:'
+    MethodKind: Instance
+    SwiftName: 'setOpaqueTriangleIntersectionFunction(signature:range:)'
+  - Selector: 'setOpaqueCurveIntersectionFunctionWithSignature:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setOpaqueCurveIntersectionFunction(signature:index:)'
+  - Selector: 'setOpaqueCurveIntersectionFunctionWithSignature:withRange:'
+    MethodKind: Instance
+    SwiftName: 'setOpaqueCurveIntersectionFunction(signature:range:)'
+- Name: MTLAccelerationStructureCommandEncoder
+  Methods:
+  - Selector: 'buildAccelerationStructure:descriptor:scratchBuffer:scratchBufferOffset:'
+    MethodKind: Instance
+    SwiftName: 'build(accelerationStructure:descriptor:scratchBuffer:scratchBufferOffset:)'
+  - Selector: 'refitAccelerationStructure:descriptor:destination:scratchBuffer:scratchBufferOffset:'
+    MethodKind: Instance
+    SwiftName: 'refit(sourceAccelerationStructure:descriptor:destinationAccelerationStructure:scratchBuffer:scratchBufferOffset:)'
+  - Selector: 'copyAccelerationStructure:toAccelerationStructure:'
+    MethodKind: Instance
+    SwiftName: 'copy(sourceAccelerationStructure:destinationAccelerationStructure:)'
+  - Selector: 'writeCompactedAccelerationStructureSize:toBuffer:offset:'
+    MethodKind: Instance
+    SwiftName: 'writeCompactedSize(accelerationStructure:buffer:offset:)'
+  - Selector: 'writeCompactedAccelerationStructureSize:toBuffer:offset:sizeDataType:'
+    MethodKind: Instance
+    SwiftName: 'writeCompactedSize(accelerationStructure:buffer:offset:sizeDataType:)'
+  - Selector: 'copyAndCompactAccelerationStructure:toAccelerationStructure:'
+    MethodKind: Instance
+    SwiftName: 'copyAndCompact(sourceAccelerationStructure:destinationAccelerationStructure:)'
+  - Selector: 'updateFence:'
+    MethodKind: Instance
+    SwiftName: 'updateFence(_:)'
+  - Selector: 'waitForFence:'
+    MethodKind: Instance
+    SwiftName: 'waitForFence(_:)'
+  - Selector: 'useResource:usage:'
+    MethodKind: Instance
+    SwiftName: 'useResource(_:usage:)'
+  - Selector: 'useResources:count:usage:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'useHeap:'
+    MethodKind: Instance
+    SwiftName: 'useHeap(_:)'
+  - Selector: 'useHeaps:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'sampleCountersInBuffer:atSampleIndex:withBarrier:'
+    MethodKind: Instance
+    SwiftName: 'sampleCounters(sampleBuffer:sampleIndex:barrier:)'
+  - Selector: 'refitAccelerationStructure:descriptor:destination:scratchBuffer:scratchBufferOffset:options:'
+    MethodKind: Instance
+    SwiftName: 'refit(sourceAccelerationStructure:descriptor:destinationAccelerationStructure:scratchBuffer:scratchBufferOffset:options:)'
+- Name: MTLBinaryArchive
+  Methods:
+  - Selector: 'addComputePipelineFunctionsWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'addComputePipelineFunctions(descriptor:)'
+  - Selector: 'addRenderPipelineFunctionsWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'addRenderPipelineFunctions(descriptor:)'
+  - Selector: 'addTileRenderPipelineFunctionsWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'addTileRenderPipelineFunctions(descriptor:)'
+  - Selector: 'addMeshRenderPipelineFunctionsWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'addMeshRenderPipelineFunctions(descriptor:)'
+  - Selector: 'addFunctionWithDescriptor:library:error:'
+    MethodKind: Instance
+    SwiftName: 'addFunction(descriptor:library:)'
+  - Selector: 'addLibraryWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'addLibrary(descriptor:)'
+- Name: MTLTensor
+  Methods:
+  - Selector: 'replaceSliceOrigin:sliceDimensions:withBytes:strides:'
+    MethodKind: Instance
+    SwiftName: 'replace(sliceOrigin:sliceDimensions:withBytes:strides:)'
+  - Selector: 'getBytes:strides:fromSliceOrigin:sliceDimensions:'
+    MethodKind: Instance
+    SwiftName: 'getBytes(_:strides:sliceOrigin:sliceDimensions:)'
+  - Selector: 'replaceSliceOrigin:sliceDimensions:plane:withBytes:strides:'
+    MethodKind: Instance
+    SwiftName: 'replace(sliceOrigin:sliceDimensions:plane:withBytes:strides:)'
+  - Selector: 'getBytes:strides:fromSliceOrigin:sliceDimensions:plane:'
+    MethodKind: Instance
+    SwiftName: 'getBytes(_:strides:sliceOrigin:sliceDimensions:plane:)'
+- Name: MTLTextureViewPool
+  Methods:
+  - Selector: 'setTextureView:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTextureView(texture:index:)'
+  - Selector: 'setTextureView:descriptor:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTextureView(texture:descriptor:index:)'
+  - Selector: 'setTextureViewFromBuffer:descriptor:offset:bytesPerRow:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTextureView(buffer:descriptor:offset:bytesPerRow:index:)'
+- Name: MTL4ArgumentTable
+  Methods:
+  - Selector: 'setAddress:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setAddress(_:index:)'
+  - Selector: 'setAddress:attributeStride:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setAddress(_:attributeStride:index:)'
+  - Selector: 'setResource:atBufferIndex:'
+    MethodKind: Instance
+    SwiftName: 'setResource(_:bufferIndex:)'
+  - Selector: 'setTexture:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setTexture(_:index:)'
+  - Selector: 'setSamplerState:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setSamplerState(_:index:)'
+- Name: MTL4CommandEncoder
+  Methods:
+  - Selector: 'barrierAfterQueueStages:beforeStages:visibilityOptions:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'barrierAfterStages:beforeQueueStages:visibilityOptions:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'updateFence:afterEncoderStages:'
+    MethodKind: Instance
+    SwiftName: 'updateFence(_:afterEncoderStages:)'
+  - Selector: 'waitForFence:beforeEncoderStages:'
+    MethodKind: Instance
+    SwiftName: 'waitForFence(_:beforeEncoderStages:)'
+- Name: MTL4ComputeCommandEncoder
+  Methods:
+  - Selector: 'executeCommandsInBuffer:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'resetCommandsInBuffer:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'copyIndirectCommandBuffer:sourceRange:destination:destinationIndex:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'optimizeIndirectCommandBuffer:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'fillBuffer:range:value:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'copyFromTexture:toTexture:'
+    MethodKind: Instance
+    SwiftName: 'copy(sourceTexture:destinationTexture:)'
+  - Selector: 'copyFromTexture:sourceSlice:sourceLevel:toTexture:destinationSlice:destinationLevel:sliceCount:levelCount:'
+    MethodKind: Instance
+    SwiftName: 'copy(sourceTexture:sourceSlice:sourceLevel:destinationTexture:destinationSlice:destinationLevel:sliceCount:levelCount:)'
+  - Selector: 'copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:'
+    MethodKind: Instance
+    SwiftName: 'copy(sourceTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:destinationTexture:destinationSlice:destinationLevel:destinationOrigin:)'
+  - Selector: 'copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:options:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:'
+    MethodKind: Instance
+    SwiftName: 'copy(sourceBuffer:sourceOffset:destinationBuffer:destinationOffset:size:)'
+  - Selector: 'copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:'
+    MethodKind: Instance
+    SwiftName: 'copy(sourceTensor:sourceOrigin:sourceDimensions:destinationTensor:destinationOrigin:destinationDimensions:)'
+  - Selector: 'copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:'
+    MethodKind: Instance
+    SwiftName: 'copy(sourceTensor:sourceOrigin:sourceDimensions:sourcePlane:destinationTensor:destinationOrigin:destinationDimensions:destinationPlane:)'
+  - Selector: 'copyAccelerationStructure:toAccelerationStructure:'
+    MethodKind: Instance
+    SwiftName: 'copy(sourceAccelerationStructure:destinationAccelerationStructure:)'
+  - Selector: 'copyAndCompactAccelerationStructure:toAccelerationStructure:'
+    MethodKind: Instance
+    SwiftName: 'copyAndCompact(sourceAccelerationStructure:destinationAccelerationStructure:)'
+  - Selector: 'refitAccelerationStructure:descriptor:destination:scratchBuffer:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'refitAccelerationStructure:descriptor:destination:scratchBuffer:options:'
+    MethodKind: Instance
+    SwiftName: 'refit(sourceAccelerationStructure:descriptor:destinationAccelerationStructure:scratchBuffer:options:)'
+  - Selector: 'buildAccelerationStructure:descriptor:scratchBuffer:'
+    MethodKind: Instance
+    SwiftName: 'build(destinationAccelerationStructure:descriptor:scratchBuffer:)'
+  - Selector: 'writeCompactedAccelerationStructureSize:toBuffer:'
+    MethodKind: Instance
+    SwiftName: 'writeCompactedSize(sourceAccelerationStructure:destinationBuffer:)'
+  - Selector: 'setThreadgroupMemoryLength:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setThreadgroupMemoryLength(_:index:)'
+  - Selector: 'setImageblockWidth:height:'
+    MethodKind: Instance
+    SwiftName: 'setImageblockSize(width:height:)'
+  - Selector: 'dispatchThreads:threadsPerThreadgroup:'
+    MethodKind: Instance
+    SwiftName: 'dispatchThreads(threadsPerGrid:threadsPerThreadgroup:)'
+  - Selector: 'dispatchThreadgroups:threadsPerThreadgroup:'
+    MethodKind: Instance
+    SwiftName: 'dispatchThreadgroups(threadgroupsPerGrid:threadsPerThreadgroup:)'
+  - Selector: 'dispatchThreadgroupsWithIndirectBuffer:threadsPerThreadgroup:'
+    MethodKind: Instance
+    SwiftName: 'dispatchThreadgroups(indirectBuffer:threadsPerThreadgroup:)'
+  - Selector: 'dispatchThreadsWithIndirectBuffer:'
+    MethodKind: Instance
+    SwiftName: 'dispatchThreads(indirectBuffer:)'
+  - Selector: 'executeCommandsInBuffer:indirectBuffer:'
+    MethodKind: Instance
+    SwiftName: 'executeCommands(buffer:indirectBuffer:)'
+  - Selector: 'generateMipmapsForTexture:'
+    MethodKind: Instance
+    SwiftName: 'generateMipmaps(texture:)'
+  - Selector: 'writeTimestampWithGranularity:intoHeap:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'writeTimestamp(granularity:counterHeap:index:)'
+- Name: MTL4RenderCommandEncoder
+  Methods:
+  - Selector: 'setArgumentTable:atStages:'
+    MethodKind: Instance
+    SwiftName: 'setArgumentTable(_:stages:)'
+  - Selector: 'setViewports:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setScissorRects:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setVertexAmplificationCount:viewMappings:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'executeCommandsInBuffer:withRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'executeCommandsInBuffer:indirectBuffer:'
+    MethodKind: Instance
+    SwiftName: 'executeCommands(buffer:indirectBuffer:)'
+  - Selector: 'setBlendColorRed:green:blue:alpha:'
+    MethodKind: Instance
+    SwiftName: 'setBlendColor(red:green:blue:alpha:)'
+  - Selector: 'setStencilFrontReferenceValue:backReferenceValue:'
+    MethodKind: Instance
+    SwiftName: 'setStencilReferenceValue(front:back:)'
+  - Selector: 'setColorStoreAction:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setColorStoreAction(_:index:)'
+  - Selector: 'setObjectThreadgroupMemoryLength:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setObjectThreadgroupMemoryLength(_:index:)'
+  - Selector: 'setThreadgroupMemoryLength:offset:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'setThreadgroupMemoryLength(_:offset:index:)'
+  - Selector: 'drawPrimitives:vertexStart:vertexCount:'
+    MethodKind: Instance
+    SwiftName: 'drawPrimitives(primitiveType:vertexStart:vertexCount:)'
+  - Selector: 'drawPrimitives:vertexStart:vertexCount:instanceCount:'
+    MethodKind: Instance
+    SwiftName: 'drawPrimitives(primitiveType:vertexStart:vertexCount:instanceCount:)'
+  - Selector: 'drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:'
+    MethodKind: Instance
+    SwiftName: 'drawPrimitives(primitiveType:vertexStart:vertexCount:instanceCount:baseInstance:)'
+  - Selector: 'drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:'
+    MethodKind: Instance
+    SwiftName: 'drawIndexedPrimitives(primitiveType:indexCount:indexType:indexBuffer:indexBufferLength:)'
+  - Selector: 'drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:'
+    MethodKind: Instance
+    SwiftName: 'drawIndexedPrimitives(primitiveType:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:)'
+  - Selector: 'drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:baseVertex:baseInstance:'
+    MethodKind: Instance
+    SwiftName: 'drawIndexedPrimitives(primitiveType:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:baseVertex:baseInstance:)'
+  - Selector: 'drawPrimitives:indirectBuffer:'
+    MethodKind: Instance
+    SwiftName: 'drawPrimitives(primitiveType:indirectBuffer:)'
+  - Selector: 'drawIndexedPrimitives:indexType:indexBuffer:indexBufferLength:indirectBuffer:'
+    MethodKind: Instance
+    SwiftName: 'drawIndexedPrimitives(primitiveType:indexType:indexBuffer:indexBufferLength:indirectBuffer:)'
+  - Selector: 'drawMeshThreadgroups:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:'
+    MethodKind: Instance
+    SwiftName: 'drawMeshThreadgroups(threadgroupsPerGrid:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:)'
+  - Selector: 'drawMeshThreads:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:'
+    MethodKind: Instance
+    SwiftName: 'drawMeshThreads(threadsPerGrid:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:)'
+  - Selector: 'drawMeshThreadgroupsWithIndirectBuffer:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:'
+    MethodKind: Instance
+    SwiftName: 'drawMeshThreadgroups(indirectBuffer:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:)'
+  - Selector: 'writeTimestampWithGranularity:afterStage:intoHeap:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'writeTimestamp(granularity:after:counterHeap:index:)'
+  - Selector: 'setDepthTestMinBound:maxBound:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTL4MachineLearningCommandEncoder
+  Methods:
+  - Selector: 'dispatchNetworkWithIntermediatesHeap:'
+    MethodKind: Instance
+    SwiftName: 'dispatchNetwork(intermediatesHeap:)'
+- Name: MTL4CounterHeap
+  Methods:
+  - Selector: 'resolveCounterRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'invalidateCounterRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTL4CommandBuffer
+  Methods:
+  - Selector: 'beginCommandBufferWithAllocator:'
+    MethodKind: Instance
+    SwiftName: 'beginCommandBuffer(allocator:)'
+  - Selector: 'beginCommandBufferWithAllocator:options:'
+    MethodKind: Instance
+    SwiftName: 'beginCommandBuffer(allocator:options:)'
+  - Selector: 'endCommandBuffer'
+    MethodKind: Instance
+    SwiftName: 'endCommandBuffer()'
+  - Selector: 'renderCommandEncoderWithDescriptor:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'renderCommandEncoderWithDescriptor:options:'
+    MethodKind: Instance
+    SwiftName: 'makeRenderCommandEncoder(descriptor:options:)'
+  - Selector: 'computeCommandEncoder'
+    MethodKind: Instance
+    SwiftName: 'makeComputeCommandEncoder()'
+  - Selector: 'machineLearningCommandEncoder'
+    MethodKind: Instance
+    SwiftName: 'makeMachineLearningCommandEncoder()'
+  - Selector: 'useResidencySet:'
+    MethodKind: Instance
+    SwiftName: 'useResidencySet(_:)'
+  - Selector: 'useResidencySets:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'writeTimestampIntoHeap:atIndex:'
+    MethodKind: Instance
+    SwiftName: 'writeTimestamp(counterHeap:index:)'
+  - Selector: 'resolveCounterHeap:withRange:intoBuffer:waitFence:updateFence:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTL4CommandQueue
+  Methods:
+  - Selector: 'commit:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'commit:count:options:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'addResidencySets:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'removeResidencySets:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'addResidencySet:'
+    MethodKind: Instance
+    SwiftName: 'addResidencySet(_:)'
+  - Selector: 'removeResidencySet:'
+    MethodKind: Instance
+    SwiftName: 'removeResidencySet(_:)'
+  - Selector: 'signalEvent:value:'
+    MethodKind: Instance
+    SwiftName: 'signalEvent(_:value:)'
+  - Selector: 'waitForEvent:value:'
+    MethodKind: Instance
+    SwiftName: 'waitForEvent(_:value:)'
+  - Selector: 'signalDrawable:'
+    MethodKind: Instance
+    SwiftName: 'signalDrawable(_:)'
+  - Selector: 'waitForDrawable:'
+    MethodKind: Instance
+    SwiftName: 'waitForDrawable(_:)'
+  - Selector: 'updateTextureMappings:heap:operations:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'updateBufferMappings:heap:operations:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'copyTextureMappingsFromTexture:toTexture:operations:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'copyBufferMappingsFromBuffer:toBuffer:operations:count:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTL4Compiler
+  Methods:
+  - Selector: 'newLibraryWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeLibrary(descriptor:)'
+  - Selector: 'newDynamicLibrary:error:'
+    MethodKind: Instance
+    SwiftName: 'makeDynamicLibrary(library:)'
+  - Selector: 'newDynamicLibraryWithURL:error:'
+    MethodKind: Instance
+    SwiftName: 'makeDynamicLibrary(url:)'
+  - Selector: 'newComputePipelineStateWithDescriptor:compilerTaskOptions:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newRenderPipelineStateWithDescriptor:compilerTaskOptions:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newRenderPipelineStateBySpecializationWithDescriptor:pipeline:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newBinaryFunctionWithDescriptor:compilerTaskOptions:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newLibraryWithDescriptor:completionHandler:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newDynamicLibrary:completionHandler:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newDynamicLibraryWithURL:completionHandler:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newComputePipelineStateWithDescriptor:compilerTaskOptions:completionHandler:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newRenderPipelineStateWithDescriptor:compilerTaskOptions:completionHandler:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newRenderPipelineStateBySpecializationWithDescriptor:pipeline:completionHandler:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newBinaryFunctionWithDescriptor:compilerTaskOptions:completionHandler:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newMachineLearningPipelineStateWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newMachineLearningPipelineStateWithDescriptor:completionHandler:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: MTL4Archive
+  Methods:
+  - Selector: 'newComputePipelineStateWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newRenderPipelineStateWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:error:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'newBinaryFunctionWithDescriptor:error:'
+    MethodKind: Instance
+    SwiftName: 'makeBinaryFunction(descriptor:)'
+- Name: MTL4PipelineDataSetSerializer
+  Methods:
+  - Selector: 'serializeAsArchiveAndFlushToURL:error:'
+    MethodKind: Instance
+    SwiftName: 'serializeAsArchiveAndFlush(url:)'
+  - Selector: 'serializeAsPipelinesScriptWithError:'
+    MethodKind: Instance
+    SwiftName: 'serializeAsPipelinesScript()'
+- Name: MTLResourceViewPool
+  Methods:
+  - Selector: 'copyResourceViewsFromPool:sourceRange:destinationIndex:'
+    MethodKind: Instance
+    SwiftPrivate: true
+Tags:
+- Name: MTLCommandBufferError
+  NSErrorDomain: MTLCommandBufferErrorDomain
+- Name: MTLLibraryError
+  NSErrorDomain: MTLLibraryErrorDomain
+- Name: MTLCounterSampleBufferError
+  NSErrorDomain: MTLCounterErrorDomain
+- Name: MTLDynamicLibraryError
+  NSErrorDomain: MTLDynamicLibraryDomain
+- Name: MTLBinaryArchiveError
+  NSErrorDomain: MTLBinaryArchiveDomain
+- Name: MTL4CommandQueueError
+  NSErrorDomain: MTL4CommandQueueErrorDomain
+- Name: MTLTensorError
+  NSErrorDomain: MTLTensorDomain
+- Name: MTLDeviceError
+  NSErrorDomain: MTLDeviceErrorDomain
+Globals:
+- Name: MTLDeviceWasAddedNotification
+  SwiftName: wasAdded
+- Name: MTLDeviceRemovalRequestedNotification
+  SwiftName: removalRequested
+- Name: MTLDeviceWasRemovedNotification
+  SwiftName: wasRemoved
+- Name: NSDeviceCertificationiPhonePerformanceGaming
+  SwiftName: iPhonePerformanceGaming
+Functions:
+- Name: MTLCopyAllDevicesWithObserver
+  SwiftPrivate: true
+- Name: MTLIOCreateCompressionContext
+  SwiftPrivate: true
+- Name: MTLPackedFloatQuaternionMake
+  Availability: nonswift
+Enumerators:
+- Name: MTLArgumentAccessReadOnly
+  SwiftPrivate: true
+- Name: MTLArgumentAccessReadWrite
+  SwiftPrivate: true
+- Name: MTLArgumentAccessWriteOnly
+  SwiftPrivate: true
+- Name: MTLBindingAccessReadOnly
+  SwiftName: readOnly
+- Name: MTLBindingAccessReadWrite
+  SwiftName: readWrite
+- Name: MTLBindingAccessWriteOnly
+  SwiftName: writeOnly
+- Name: MTLResourceStorageModeShared
+  SwiftName: storageModeShared
+- Name: MTLStorageModeShared
+  SwiftName: shared
+- Name: MTLTextureUsageUnknown
+  SwiftName: unknown
+- Name: MTLDataTypeBFloat
+  SwiftName: bfloat
+- Name: MTLDataTypeBFloat2
+  SwiftName: bfloat2
+- Name: MTLDataTypeBFloat3
+  SwiftName: bfloat3
+- Name: MTLDataTypeBFloat4
+  SwiftName: bfloat4
+- Name: MTLDataTypeUInt
+  SwiftName: uint
+- Name: MTLDataTypeUInt2
+  SwiftName: uint2
+- Name: MTLDataTypeUInt3
+  SwiftName: uint3
+- Name: MTLDataTypeUInt4
+  SwiftName: uint4
+- Name: MTLDataTypeUShort
+  SwiftName: ushort
+- Name: MTLDataTypeUShort2
+  SwiftName: ushort2
+- Name: MTLDataTypeUShort3
+  SwiftName: ushort3
+- Name: MTLDataTypeUShort4
+  SwiftName: ushort4
+- Name: MTLDataTypeUChar
+  SwiftName: uchar
+- Name: MTLDataTypeUChar2
+  SwiftName: uchar2
+- Name: MTLDataTypeUChar3
+  SwiftName: uchar3
+- Name: MTLDataTypeUChar4
+  SwiftName: uchar4
+- Name: MTLDataTypeULong
+  SwiftName: ulong
+- Name: MTLDataTypeULong2
+  SwiftName: ulong2
+- Name: MTLDataTypeULong3
+  SwiftName: ulong3
+- Name: MTLDataTypeULong4
+  SwiftName: ulong4
+- Name: MTLDataTypeRGBA8Unorm_sRGB
+  SwiftName: rgba8Unorm_srgb
+- Name: MTLDataTypeRGB10A2Unorm
+  SwiftName: rgb10a2Unorm
+- Name: MTLDataTypeRG11B10Float
+  SwiftName: rg11b10Float
+- Name: MTLDataTypeRGB9E5Float
+  SwiftName: rgb9e5Float
+- Name: MTLPixelFormatRGBA8Unorm_sRGB
+  SwiftName: rgba8Unorm_srgb
+- Name: MTLPixelFormatBGRA8Unorm_sRGB
+  SwiftName: bgra8Unorm_srgb
+- Name: MTLPixelFormatRGB10A2Unorm
+  SwiftName: rgb10a2Unorm
+- Name: MTLPixelFormatRGB10A2Uint
+  SwiftName: rgb10a2Uint
+- Name: MTLPixelFormatRG11B10Float
+  SwiftName: rg11b10Float
+- Name: MTLPixelFormatRGB9E5Float
+  SwiftName: rgb9e5Float
+- Name: MTLPixelFormatBGR10A2Unorm
+  SwiftName: bgr10a2Unorm
+- Name: MTLPixelFormatBC1_RGBA
+  SwiftName: bc1_rgba
+- Name: MTLPixelFormatBC1_RGBA_sRGB
+  SwiftName: bc1_rgba_srgb
+- Name: MTLPixelFormatBC2_RGBA
+  SwiftName: bc2_rgba
+- Name: MTLPixelFormatBC2_RGBA_sRGB
+  SwiftName: bc2_rgba_srgb
+- Name: MTLPixelFormatBC3_RGBA
+  SwiftName: bc3_rgba
+- Name: MTLPixelFormatBC3_RGBA_sRGB
+  SwiftName: bc3_rgba_srgb
+- Name: MTLPixelFormatBC4_RUnorm
+  SwiftName: bc4_rUnorm
+- Name: MTLPixelFormatBC4_RSnorm
+  SwiftName: bc4_rSnorm
+- Name: MTLPixelFormatBC5_RGUnorm
+  SwiftName: bc5_rgUnorm
+- Name: MTLPixelFormatBC5_RGSnorm
+  SwiftName: bc5_rgSnorm
+- Name: MTLPixelFormatBC6H_RGBFloat
+  SwiftName: bc6H_rgbFloat
+- Name: MTLPixelFormatBC6H_RGBUfloat
+  SwiftName: bc6H_rgbuFloat
+- Name: MTLPixelFormatBC7_RGBAUnorm
+  SwiftName: bc7_rgbaUnorm
+- Name: MTLPixelFormatBC7_RGBAUnorm_sRGB
+  SwiftName: bc7_rgbaUnorm_srgb
+- Name: MTLPixelFormatGBGR422
+  SwiftName: gbgr422
+- Name: MTLPixelFormatBGRG422
+  SwiftName: bgrg422
+- Name: MTLPixelFormatDepth24Unorm_Stencil8
+  SwiftName: depth24Unorm_stencil8
+- Name: MTLPixelFormatDepth32Float_Stencil8
+  SwiftName: depth32Float_stencil8
+- Name: MTLPixelFormatX32_Stencil8
+  SwiftName: x32_stencil8
+- Name: MTLPixelFormatX24_Stencil8
+  SwiftName: x24_stencil8
+- Name: MTLPixelFormatR8Unorm_sRGB
+  SwiftName: r8Unorm_srgb
+- Name: MTLPixelFormatRG8Unorm_sRGB
+  SwiftName: rg8Unorm_srgb
+- Name: MTLPixelFormatB5G6R5Unorm
+  SwiftName: b5g6r5Unorm
+- Name: MTLPixelFormatA1BGR5Unorm
+  SwiftName: a1bgr5Unorm
+- Name: MTLPixelFormatBGR10_XR
+  SwiftName: bgr10_xr
+- Name: MTLPixelFormatBGR10_XR_sRGB
+  SwiftName: bgr10_xr_srgb
+- Name: MTLPixelFormatBGRA10_XR
+  SwiftName: bgra10_xr
+- Name: MTLPixelFormatBGRA10_XR_sRGB
+  SwiftName: bgra10_xr_srgb
+- Name: MTLPixelFormatPVRTC_RGB_2BPP
+  SwiftName: pvrtc_rgb_2bpp
+- Name: MTLPixelFormatPVRTC_RGB_2BPP_sRGB
+  SwiftName: pvrtc_rgb_2bpp_srgb
+- Name: MTLPixelFormatPVRTC_RGB_4BPP
+  SwiftName: pvrtc_rgb_4bpp
+- Name: MTLPixelFormatPVRTC_RGB_4BPP_sRGB
+  SwiftName: pvrtc_rgb_4bpp_srgb
+- Name: MTLPixelFormatPVRTC_RGBA_2BPP
+  SwiftName: pvrtc_rgba_2bpp
+- Name: MTLPixelFormatPVRTC_RGBA_2BPP_sRGB
+  SwiftName: pvrtc_rgba_2bpp_srgb
+- Name: MTLPixelFormatPVRTC_RGBA_4BPP
+  SwiftName: pvrtc_rgba_4bpp
+- Name: MTLPixelFormatPVRTC_RGBA_4BPP_sRGB
+  SwiftName: pvrtc_rgba_4bpp_srgb
+- Name: MTLPixelFormatEAC_R11Unorm
+  SwiftName: eac_r11Unorm
+- Name: MTLPixelFormatEAC_R11Snorm
+  SwiftName: eac_r11Snorm
+- Name: MTLPixelFormatEAC_RG11Unorm
+  SwiftName: eac_rg11Unorm
+- Name: MTLPixelFormatEAC_RG11Snorm
+  SwiftName: eac_rg11Snorm
+- Name: MTLPixelFormatEAC_RGBA8
+  SwiftName: eac_rgba8
+- Name: MTLPixelFormatEAC_RGBA8_sRGB
+  SwiftName: eac_rgba8_srgb
+- Name: MTLPixelFormatETC2_RGB8
+  SwiftName: etc2_rgb8
+- Name: MTLPixelFormatETC2_RGB8_sRGB
+  SwiftName: etc2_rgb8_srgb
+- Name: MTLPixelFormatETC2_RGB8A1
+  SwiftName: etc2_rgb8a1
+- Name: MTLPixelFormatETC2_RGB8A1_sRGB
+  SwiftName: etc2_rgb8a1_srgb
+- Name: MTLPixelFormatASTC_4x4_sRGB
+  SwiftName: astc_4x4_srgb
+- Name: MTLPixelFormatASTC_5x4_sRGB
+  SwiftName: astc_5x4_srgb
+- Name: MTLPixelFormatASTC_5x5_sRGB
+  SwiftName: astc_5x5_srgb
+- Name: MTLPixelFormatASTC_6x5_sRGB
+  SwiftName: astc_6x5_srgb
+- Name: MTLPixelFormatASTC_6x6_sRGB
+  SwiftName: astc_6x6_srgb
+- Name: MTLPixelFormatASTC_8x5_sRGB
+  SwiftName: astc_8x5_srgb
+- Name: MTLPixelFormatASTC_8x6_sRGB
+  SwiftName: astc_8x6_srgb
+- Name: MTLPixelFormatASTC_8x8_sRGB
+  SwiftName: astc_8x8_srgb
+- Name: MTLPixelFormatASTC_10x5_sRGB
+  SwiftName: astc_10x5_srgb
+- Name: MTLPixelFormatASTC_10x6_sRGB
+  SwiftName: astc_10x6_srgb
+- Name: MTLPixelFormatASTC_10x8_sRGB
+  SwiftName: astc_10x8_srgb
+- Name: MTLPixelFormatASTC_10x10_sRGB
+  SwiftName: astc_10x10_srgb
+- Name: MTLPixelFormatASTC_12x10_sRGB
+  SwiftName: astc_12x10_srgb
+- Name: MTLPixelFormatASTC_12x12_sRGB
+  SwiftName: astc_12x12_srgb
+- Name: MTLPixelFormatASTC_4x4_LDR
+  SwiftName: astc_4x4_ldr
+- Name: MTLPixelFormatASTC_5x4_LDR
+  SwiftName: astc_5x4_ldr
+- Name: MTLPixelFormatASTC_5x5_LDR
+  SwiftName: astc_5x5_ldr
+- Name: MTLPixelFormatASTC_6x5_LDR
+  SwiftName: astc_6x5_ldr
+- Name: MTLPixelFormatASTC_6x6_LDR
+  SwiftName: astc_6x6_ldr
+- Name: MTLPixelFormatASTC_8x5_LDR
+  SwiftName: astc_8x5_ldr
+- Name: MTLPixelFormatASTC_8x6_LDR
+  SwiftName: astc_8x6_ldr
+- Name: MTLPixelFormatASTC_8x8_LDR
+  SwiftName: astc_8x8_ldr
+- Name: MTLPixelFormatASTC_10x5_LDR
+  SwiftName: astc_10x5_ldr
+- Name: MTLPixelFormatASTC_10x6_LDR
+  SwiftName: astc_10x6_ldr
+- Name: MTLPixelFormatASTC_10x8_LDR
+  SwiftName: astc_10x8_ldr
+- Name: MTLPixelFormatASTC_10x10_LDR
+  SwiftName: astc_10x10_ldr
+- Name: MTLPixelFormatASTC_12x10_LDR
+  SwiftName: astc_12x10_ldr
+- Name: MTLPixelFormatASTC_12x12_LDR
+  SwiftName: astc_12x12_ldr
+- Name: MTLPixelFormatASTC_4x4_HDR
+  SwiftName: astc_4x4_hdr
+- Name: MTLPixelFormatASTC_5x4_HDR
+  SwiftName: astc_5x4_hdr
+- Name: MTLPixelFormatASTC_5x5_HDR
+  SwiftName: astc_5x5_hdr
+- Name: MTLPixelFormatASTC_6x5_HDR
+  SwiftName: astc_6x5_hdr
+- Name: MTLPixelFormatASTC_6x6_HDR
+  SwiftName: astc_6x6_hdr
+- Name: MTLPixelFormatASTC_8x5_HDR
+  SwiftName: astc_8x5_hdr
+- Name: MTLPixelFormatASTC_8x6_HDR
+  SwiftName: astc_8x6_hdr
+- Name: MTLPixelFormatASTC_8x8_HDR
+  SwiftName: astc_8x8_hdr
+- Name: MTLPixelFormatASTC_10x5_HDR
+  SwiftName: astc_10x5_hdr
+- Name: MTLPixelFormatASTC_10x6_HDR
+  SwiftName: astc_10x6_hdr
+- Name: MTLPixelFormatASTC_10x8_HDR
+  SwiftName: astc_10x8_hdr
+- Name: MTLPixelFormatASTC_10x10_HDR
+  SwiftName: astc_10x10_hdr
+- Name: MTLPixelFormatASTC_12x10_HDR
+  SwiftName: astc_12x10_hdr
+- Name: MTLPixelFormatASTC_12x12_HDR
+  SwiftName: astc_12x12_hdr
+- Name: MTLTessellationControlPointIndexTypeUInt16
+  SwiftName: uint16
+- Name: MTLTessellationControlPointIndexTypeUInt32
+  SwiftName: uint32
+- Name: MTLAttributeFormatUChar2
+  SwiftName: uchar2
+- Name: MTLAttributeFormatUChar3
+  SwiftName: uchar3
+- Name: MTLAttributeFormatUChar4
+  SwiftName: uchar4
+- Name: MTLAttributeFormatUChar2Normalized
+  SwiftName: uchar2Normalized
+- Name: MTLAttributeFormatUChar3Normalized
+  SwiftName: uchar3Normalized
+- Name: MTLAttributeFormatUChar4Normalized
+  SwiftName: uchar4Normalized
+- Name: MTLAttributeFormatUShort2
+  SwiftName: ushort2
+- Name: MTLAttributeFormatUShort3
+  SwiftName: ushort3
+- Name: MTLAttributeFormatUShort4
+  SwiftName: ushort4
+- Name: MTLAttributeFormatUShort2Normalized
+  SwiftName: ushort2Normalized
+- Name: MTLAttributeFormatUShort3Normalized
+  SwiftName: ushort3Normalized
+- Name: MTLAttributeFormatUShort4Normalized
+  SwiftName: ushort4Normalized
+- Name: MTLAttributeFormatUInt
+  SwiftName: uint
+- Name: MTLAttributeFormatUInt2
+  SwiftName: uint2
+- Name: MTLAttributeFormatUInt3
+  SwiftName: uint3
+- Name: MTLAttributeFormatUInt4
+  SwiftName: uint4
+- Name: MTLAttributeFormatUInt1010102Normalized
+  SwiftName: uint1010102Normalized
+- Name: MTLAttributeFormatUChar4Normalized_BGRA
+  SwiftName: uchar4Normalized_bgra
+- Name: MTLAttributeFormatUChar
+  SwiftName: uchar
+- Name: MTLAttributeFormatUCharNormalized
+  SwiftName: ucharNormalized
+- Name: MTLAttributeFormatUShort
+  SwiftName: ushort
+- Name: MTLAttributeFormatUShortNormalized
+  SwiftName: ushortNormalized
+- Name: MTLIndexTypeUInt16
+  SwiftName: uint16
+- Name: MTLIndexTypeUInt32
+  SwiftName: uint32
+- Name: MTLVertexFormatUChar2
+  SwiftName: uchar2
+- Name: MTLVertexFormatUChar3
+  SwiftName: uchar3
+- Name: MTLVertexFormatUChar4
+  SwiftName: uchar4
+- Name: MTLVertexFormatUChar2Normalized
+  SwiftName: uchar2Normalized
+- Name: MTLVertexFormatUChar3Normalized
+  SwiftName: uchar3Normalized
+- Name: MTLVertexFormatUChar4Normalized
+  SwiftName: uchar4Normalized
+- Name: MTLVertexFormatUShort2
+  SwiftName: ushort2
+- Name: MTLVertexFormatUShort3
+  SwiftName: ushort3
+- Name: MTLVertexFormatUShort4
+  SwiftName: ushort4
+- Name: MTLVertexFormatUShort2Normalized
+  SwiftName: ushort2Normalized
+- Name: MTLVertexFormatUShort3Normalized
+  SwiftName: ushort3Normalized
+- Name: MTLVertexFormatUShort4Normalized
+  SwiftName: ushort4Normalized
+- Name: MTLVertexFormatUInt
+  SwiftName: uint
+- Name: MTLVertexFormatUInt2
+  SwiftName: uint2
+- Name: MTLVertexFormatUInt3
+  SwiftName: uint3
+- Name: MTLVertexFormatUInt4
+  SwiftName: uint4
+- Name: MTLVertexFormatUInt1010102Normalized
+  SwiftName: uint1010102Normalized
+- Name: MTLVertexFormatUChar4Normalized_BGRA
+  SwiftName: uchar4Normalized_bgra
+- Name: MTLVertexFormatUChar
+  SwiftName: uchar
+- Name: MTLVertexFormatUCharNormalized
+  SwiftName: ucharNormalized
+- Name: MTLVertexFormatUShort
+  SwiftName: ushort
+- Name: MTLVertexFormatUShortNormalized
+  SwiftName: ushortNormalized
+- Name: MTLIOCompressionMethodZlib
+  SwiftName: zlib
+- Name: MTLIOCompressionMethodLZFSE
+  SwiftName: lzfse
+- Name: MTLIOCompressionMethodLZ4
+  SwiftName: lz4
+- Name: MTLIOCompressionMethodLZMA
+  SwiftName: lzma
+- Name: MTLIOCompressionMethodLZBitmap
+  SwiftName: lzBitmap
+- Name: MTLTensorDataTypeBFloat16
+  SwiftName: bfloat16
+- Name: MTLTensorDataTypeUInt8
+  SwiftName: uint8
+- Name: MTLTensorDataTypeUInt16
+  SwiftName: uint16
+- Name: MTLTensorDataTypeUInt32
+  SwiftName: uint32
+- Name: MTLTensorDataTypeUInt4
+  SwiftName: uint4
+- Name: MTLTensorDataTypeUInt2
+  SwiftName: uint2
+- Name: MTLTensorDataTypeMetalFloat8UE8M0
+  SwiftName: metalFloat8ue8m0
+- Name: MTLTensorDataTypeMetalFloat8E5M2
+  SwiftName: metalFloat8e5m2
+- Name: MTLTensorDataTypeMetalFloat8E4M3
+  SwiftName: metalFloat8e4m3
+- Name: MTLTensorDataTypeMetalFloat4E2M1
+  SwiftName: metalFloat4e2m1
