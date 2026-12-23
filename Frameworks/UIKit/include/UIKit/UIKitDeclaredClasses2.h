@@ -2,23 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UITextField (UIKitDeclared) <UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting, UITextDraggable, UITextDroppable, UITextPasteConfigurationSupporting>
-@end
-
-@interface UITextFormattingCoordinator (UIKitDeclared) <UIFontPickerViewControllerDelegate>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerChangeValue : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly) NSString *changeType;
-@property (copy, nonatomic, readonly) UIColor *color;
-@property (copy, nonatomic, readonly) UIFont *font;
-@property (copy, nonatomic, readonly) NSString *formattingStyleKey;
-@property (copy, nonatomic, readonly) NSString *highlight;
-@property (copy, nonatomic, readonly) NSNumber *numberValue;
-@property (nonatomic, readonly) NSInteger textAlignment;
-@property (copy, nonatomic, readonly) NSString *textList;
-@end
-
 @interface UITextItem : NSObject
 @property (assign, nonatomic, readonly) NSInteger contentType NS_REFINED_FOR_SWIFT;
 @property (nonatomic, readonly, strong) NSURL *link NS_REFINED_FOR_SWIFT;
@@ -41,10 +24,6 @@ NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerChangeValue : NSOb
 @end
 
 @interface UIViewController (UIKitDeclared) <NSCoding, NSExtensionRequestHandling, UIContentContainer, UIStateRestoring>
-@end
-
-@interface UIWebView (UIKitDeclared)
-@property (nonatomic) NSUInteger dataDetectorTypes;
 @end
 
 @interface UIWindow (UIKitDeclared)
