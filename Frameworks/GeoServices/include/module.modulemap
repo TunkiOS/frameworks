@@ -1,0 +1,4 @@
+module GeoServices {
+    umbrella header "GeoServices/GeoServices.h"
+    export *
+}
