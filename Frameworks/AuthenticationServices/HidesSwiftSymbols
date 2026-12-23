@@ -1,0 +1,1 @@
+The Swift symbols of the implementation aren't ones that Apple's AuthenticationServices has, so they stay inside.
