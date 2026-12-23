@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <CoreFoundation/CoreFoundation.h>
 #include <Security/SecBase.h>
@@ -36,4 +38,5 @@ OSStatus SecureDownloadCopyTicketLocation(CFURLRef url, CFURLRef *ticketLocation
 
 #ifdef __cplusplus
 }
+#endif
 #endif
