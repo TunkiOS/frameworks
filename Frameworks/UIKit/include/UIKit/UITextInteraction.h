@@ -214,6 +214,9 @@ typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorTextAnimation) {
     UIWritingToolsCoordinatorTextAnimationIndicateGrammar = 10,
 } API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.TextAnimation);
 
+/// A short English name of a text animation, for logs.
+FOUNDATION_EXPORT NSString *UIWritingToolsCoordinatorTextAnimationDebugDescription(UIWritingToolsCoordinatorTextAnimation animationType) API_AVAILABLE(ios(18.2), visionos(2.4)) API_UNAVAILABLE(tvos, watchos);
+
 /// A piece of a text view's text handed to Writing Tools, with the range of it to work on.
 API_UNAVAILABLE(tvos, watchos) NS_SWIFT_SENDABLE NS_SWIFT_NAME(UIWritingToolsCoordinator.Context)
 @interface UIWritingToolsCoordinatorContext : NSObject
