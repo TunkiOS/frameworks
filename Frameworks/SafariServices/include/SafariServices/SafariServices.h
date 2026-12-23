@@ -1,9 +1,11 @@
 #pragma once
 #include <os/availability.h>
+#include <TargetConditionals.h>
 #import <SafariServices/SFContentBlockerManager.h>
 #import <SafariServices/SFContentBlockerState.h>
 #import <SafariServices/SFError.h>
 #import <SafariServices/SFFoundation.h>
+#if TARGET_OS_OSX
 #import <SafariServices/SFSafariApplication.h>
 #import <SafariServices/SFSafariExtension.h>
 #import <SafariServices/SFSafariExtensionHandler.h>
@@ -18,3 +20,13 @@
 #import <SafariServices/SFSafariWindow.h>
 #import <SafariServices/SFUniversalLink.h>
 #import <SafariServices/SFSafariSettings.h>
+#import <SafariServices/SFSwiftOverlaySupport.h>
+#else
+#import <SafariServices/SFAuthenticationSession.h>
+#import <SafariServices/SFSafariViewController.h>
+#import <SafariServices/SFSafariViewControllerActivityButton.h>
+#import <SafariServices/SFSafariViewControllerConfiguration.h>
+#import <SafariServices/SFSafariViewControllerDataStore.h>
+#import <SafariServices/SFSafariViewControllerPrewarmingToken.h>
+#import <SafariServices/SSReadingList.h>
+#endif
