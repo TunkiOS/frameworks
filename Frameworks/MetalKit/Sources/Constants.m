@@ -1,5 +1,4 @@
 // The constants MetalKit exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <MetalKit/MetalKit.h>
 
 // The frameworks the headers build on.

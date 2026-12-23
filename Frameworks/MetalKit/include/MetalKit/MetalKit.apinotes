@@ -1,0 +1,64 @@
+# The Swift names of what loads textures, and the functions and the method that the Swift overlay has in another form.
+---
+Name: MetalKit
+Functions:
+- Name: MTKMetalVertexDescriptorFromModelIOWithError
+  SwiftPrivate: true
+- Name: MTKModelIOVertexDescriptorFromMetalWithError
+  SwiftPrivate: true
+Classes:
+- Name: MTKMesh
+  Methods:
+  - Selector: 'newMeshesFromAsset:device:sourceMeshes:error:'
+    MethodKind: Class
+    SwiftPrivate: true
+- Name: MTKTextureLoader
+  Methods:
+  - Selector: 'newTextureWithContentsOfURL:options:error:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(URL:options:)'
+  - Selector: 'newTextureWithContentsOfURL:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(URL:options:completionHandler:)'
+  - Selector: 'newTextureWithName:scaleFactor:bundle:options:error:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(name:scaleFactor:bundle:options:)'
+  - Selector: 'newTextureWithName:scaleFactor:bundle:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(name:scaleFactor:bundle:options:completionHandler:)'
+  - Selector: 'newTextureWithName:scaleFactor:displayGamut:bundle:options:error:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(name:scaleFactor:displayGamut:bundle:options:)'
+  - Selector: 'newTextureWithName:scaleFactor:displayGamut:bundle:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(name:scaleFactor:displayGamut:bundle:options:completionHandler:)'
+  - Selector: 'newTextureWithData:options:error:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(data:options:)'
+  - Selector: 'newTextureWithData:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(data:options:completionHandler:)'
+  - Selector: 'newTextureWithCGImage:options:error:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(cgImage:options:)'
+  - Selector: 'newTextureWithCGImage:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(cgImage:options:completionHandler:)'
+  - Selector: 'newTextureWithMDLTexture:options:error:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(texture:options:)'
+  - Selector: 'newTextureWithMDLTexture:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'newTexture(texture:options:completionHandler:)'
+  - Selector: 'newTexturesWithContentsOfURLs:options:error:'
+    MethodKind: Instance
+    SwiftName: 'newTextures(URLs:options:error:)'
+  - Selector: 'newTexturesWithContentsOfURLs:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'newTextures(URLs:options:completionHandler:)'
+  - Selector: 'newTexturesWithNames:scaleFactor:bundle:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'newTextures(names:scaleFactor:bundle:options:completionHandler:)'
+  - Selector: 'newTexturesWithNames:scaleFactor:displayGamut:bundle:options:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'newTextures(names:scaleFactor:displayGamut:bundle:options:completionHandler:)'
