@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,479 functions declared in the current SDK: those returning `OSStatus`
+- 1,465 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 549 functions the Swift
+It reports 0 missing and 0 extra on both; the 563 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -517,9 +517,20 @@ resize limits are kept for the host and for `GrowWindow`.
   have nothing to do since Graphite keeps the visible regions itself; and
   `DrawGrowIcon`, since the frame draws the grow box.
 
-Not yet written: proxies, toolbars, custom window definitions, resource
-windows (`GetNewCWindow`), `DragGrayRgn`, and the other calls with Core
-Graphics arguments.
+`Sources/WindowProxy.swift` exports 14 more:
+- window proxies, kept as the program gives them: an alias, an FSSpec,
+  an FSRef, or a creator and type for a file not yet saved, each
+  replacing the others, and the proxy's icon;
+- `TrackWindowProxyDrag`, which answers `errUserWantsToDragWindow` for a
+  window with a proxy, since no Drag Manager carries the file, and
+  `IsWindowPathSelectClick`;
+- `DragGrayRgn` and `DragTheRgn`, over GraphiteWindows' region drag,
+  which follow the mouse and answer the distance without drawing an
+  outline.
+
+Not yet written: proxy drags that need the Drag Manager, path menus,
+toolbars, custom window definitions, resource windows (`GetNewCWindow`),
+and the other calls with Core Graphics arguments.
 
 ### Groups
 
@@ -530,7 +541,7 @@ and regenerates.
 
 | Group | Headers | Placeholders |
 |---|---|---|
-| Windows | MacWindows, HIWindowViews, HIToolbar | about 108 (see [Window Manager](#window-manager)) |
+| Windows | MacWindows, HIWindowViews, HIToolbar | about 94 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 330 |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
