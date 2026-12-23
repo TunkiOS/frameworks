@@ -1,5 +1,5 @@
 // The constants AVFoundation exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
+// Generated from the headers; the values were read from the installed library.
 #import <AVFoundation/AVFoundation.h>
 
 // The frameworks the headers build on.
