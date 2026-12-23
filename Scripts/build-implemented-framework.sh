@@ -199,10 +199,8 @@ if [ -d "$out/.package-modules" ]; then
 fi
 # Umbrella frameworks preserve the SDK dylib reexport relationships.
 if [ -f "$src/Reexports" ]; then
-    if [ "$name" = Carbon ]; then
-        nested="$sdk/System/Library/Frameworks/Carbon.framework/Frameworks"
-        flags+=(-F "$nested")
-    fi
+    nested="$sdk/System/Library/Frameworks/$name.framework/Frameworks"
+    [ ! -d "$nested" ] || flags+=(-F "$nested")
     while IFS= read -r dependency; do
         [ -n "$dependency" ] || continue
         flags+=(-Xlinker -reexport_framework -Xlinker "$dependency")
