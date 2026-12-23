@@ -5,9 +5,16 @@ import CoreGraphics
 extension UIActivityIndicatorView {
     @nonobjc final let indicatorRecord = ActivityIndicatorRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the ActivityIndicatorView's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init(coder: NSCoder) {
-        fatalError("UIKit: UIActivityIndicatorView initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)!
+        decodeActivityIndicator(from: coder)
+    }
+
+    /// Writes the ActivityIndicatorView's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeActivityIndicator(to: coder)
     }
 
     /// Makes a stopped, hidden indicator of a style, sized for it.
