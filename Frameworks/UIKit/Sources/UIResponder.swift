@@ -109,4 +109,12 @@ extension UIResponder {
     @objc(motionCancelled:withEvent:) func motionCancelled(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
         next?.motionCancelled(motion, with: event)
     }
+
+    /// Remote-control commands go on to the next responder in the same way.
+    @objc(remoteControlReceivedWithEvent:) func remoteControlReceived(with event: UIEvent?) {
+        next?.remoteControlReceived(with: event)
+    }
+
+    /// Every responder takes part as the system decides.
+    @objc var editingInteractionConfiguration: UIEditingInteractionConfiguration { .default }
 }
