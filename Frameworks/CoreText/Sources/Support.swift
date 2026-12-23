@@ -30,8 +30,8 @@ func object<Object: AnyObject>(_ reference: OpaquePointer?, as type: Object.Type
     reference.flatMap { Unmanaged<AnyObject>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() as? Object }
 }
 
-/// A reference for the caller to release.
-func retained(_ object: AnyObject?) -> OpaquePointer? { object.map { OpaquePointer(Unmanaged.passRetained($0).toOpaque()) } }
+/// A reference for the caller to release, to the object of a framework above where one stands for it.
+func retained(_ object: AnyObject?) -> OpaquePointer? { object.map { OpaquePointer(Unmanaged.passRetained(bridged($0)).toOpaque()) } }
 
 /// The string a reference is to.
 func string(_ reference: OpaquePointer?) -> String? { object(reference, as: NSString.self).map { $0 as String } }
