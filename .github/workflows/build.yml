@@ -542,14 +542,16 @@ jobs:
             llvm-nm --arch=arm64 -gU libswiftCore.dylib | grep -c " T " '
 
   # The base overlays for arm64 macOS, built on Linux against the standard
-  # library the job above built: Darwin, ObjectiveC, CoreFoundation, Combine
-  # and Dispatch, whose queues are Combine schedulers. Each one's module joins
-  # the standard library's, for the next to import.
+  # library the job above built: Darwin, ObjectiveC, CoreFoundation, Combine,
+  # Dispatch, whose queues are Combine schedulers, and os. Each one's module
+  # joins the standard library's, for the next to import. Then Foundation
+  # over them all, for macOS 26 as swift-foundation requires, with ICU and
+  # swift-collections compiled directly (Scripts/foundation-linux.sh).
   overlays-linux:
     name: Base overlays macosx-arm64 on Linux
     needs: swift-stdlib-linux
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -587,7 +589,7 @@ jobs:
             darwin-cross bash -c '
               set -e
               swift=$DARWIN_SYSROOT/usr/lib/swift
-              for module in Darwin ObjectiveC CoreFoundation Combine Dispatch; do
+              for module in Darwin ObjectiveC CoreFoundation Combine Dispatch os; do
                 echo "::group::$module"
                 Scripts/build-overlay.sh "$module" "$swift"
                 mkdir -p "$swift/$module.swiftmodule"; cp ".build/overlays/$module/$module.swiftmodule" "$swift/$module.swiftmodule/arm64-apple-macos.swiftmodule"
@@ -606,10 +608,41 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src darwin-cross sh -c '
             set -e
             cd .build/darwin-sysroot/MacOSX.sdk/usr/lib/swift
-            for module in Darwin ObjectiveC CoreFoundation Combine Dispatch; do
+            for module in Darwin ObjectiveC CoreFoundation Combine Dispatch os; do
               /opt/cctools/bin/otool -l "libswift$module.dylib" | grep -A4 LC_BUILD_VERSION | grep -q "platform 1"
               /opt/cctools/bin/otool -L "libswift$module.dylib"
             done '
+      # Most of the time goes to ICU: its data, 210 MB in one source, and
+      # 475 other sources. The script has no #! line, so bash is named.
+      - name: Build Foundation
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
+            -e OVERLAY_PLATFORM=macosx -e OVERLAY_TARGET=arm64-apple-macos26.0 \
+            darwin-cross bash Scripts/build-foundation.sh .build/foundation-linux
+      - name: Check Foundation
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src darwin-cross sh -c '
+            set -e
+            library=.build/foundation-linux/libswiftFoundation.dylib
+            /opt/cctools/bin/otool -l "$library" | grep -A4 LC_BUILD_VERSION > /tmp/version
+            cat /tmp/version
+            grep -q "platform 1" /tmp/version
+            grep -q "minos 26" /tmp/version
+            /opt/cctools/bin/otool -L "$library" | tee /tmp/libraries
+            if grep -q /nix/store /tmp/libraries; then echo "links a library by its Nix store path"; exit 1; fi
+            other=$(llvm-nm --arch=arm64 -u "$library" | grep -c "__ZNSt3__[^1]" || true)
+            echo "$other references to a libc++ ABI namespace other than std::__1"
+            [ "$other" -eq 0 ]
+            count=$(llvm-nm --arch=arm64 -gU "$library" | grep -c " _\$s10Foundation" || true)
+            echo "$count exported Swift symbols of Foundation"
+            [ "$count" -gt 0 ] '
+      - name: Upload Foundation
+        uses: actions/upload-artifact@v4
+        with:
+          name: foundation-linux-macos-arm64
+          path: .build/foundation-linux/libswiftFoundation.dylib
+          retention-days: 7
 
   # HIToolbox as 32-bit Linux libraries for i386 and ppc: first its C
   # interface alone (the 32-bit declarations, placeholders and layout checks),
