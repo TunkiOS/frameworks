@@ -1071,8 +1071,8 @@ for _d in list(classes.values()) + list(protocols.values()):
 # A class that says it conforms must answer the protocol's required methods,
 # so each one that nothing in the class or its superclasses declares gets a
 # stub that stops with a message naming it. The two protocols below belong to
-# CoreLocation and CoreMotion, and UICoordinateSpace has no definition in the
-# scan; they are left out.
+# CoreLocation and CoreMotion, whose headers UIView.h imports to adopt them, and
+# UICoordinateSpace has no definition in the scan; they are left out.
 ADOPTING_FOUNDATION_CLASSES = {"NSAttributedString", "NSUserActivity"}
 NOT_ADOPTED = {"CLBodyIdentifiable", "CMBodyIdentifiable", "UICoordinateSpace", "NSObject"}
 
