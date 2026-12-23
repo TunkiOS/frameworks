@@ -859,7 +859,7 @@ final class ContactLog: NSObject, SKPhysicsContactDelegate {
 
     // Reach constraints keep their limits, and changes reach the node holding them.
     do {
-        let limits = SKReachConstraints(lowerAngleLimit: 1, upperAngleLimit: 2)!
+        let limits = SKReachConstraints(lowerAngleLimit: 1, upperAngleLimit: 2)
         precondition(limits.lowerAngleLimit == 1 && limits.upperAngleLimit == 2)
         let joint = SKNode()
         joint.reachConstraints = limits
@@ -2536,3 +2536,6 @@ do {
     let warped = snapshot(sprite)
     precondition(texel(warped, 6, 4)[3] < 50 && texel(warped, 1, 4)[0] > 200, "warped \(texel(warped, 6, 4)) \(texel(warped, 1, 4))")
 }
+
+// What nodes, actions and the rest keep in archives.
+MainActor.assumeIsolated { runArchiveTests() }
