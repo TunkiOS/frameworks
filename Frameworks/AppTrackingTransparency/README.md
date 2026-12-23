@@ -1,22 +1,21 @@
 # AppTrackingTransparency
 
-The public C and Objective-C interface of AppTrackingTransparency for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+[AppTrackingTransparency](https://developer.apple.com/documentation/apptrackingtransparency): whether a program may track the person who uses it.
 
-## What is here
+## Behavior
 
-- 2 headers, with the declarations the SDK fixes.
-- Placeholders for 1 class and 0 functions (`Sources/Placeholders.m`).
-- 2 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+Nobody is asked. The status is denied from the start, and a request is answered with the same on another queue.
 
-## What is not
+## Not implemented
 
-- Constants whose value could not be read here: `AppTrackingTransparencyVersionString`.
+- A way for the person to allow tracking.
+- iOS 27.2's request that prefers the expanded interface.
 - Exports that no public header declares, and any Swift interface.
 
 ## Checking
 
 ```sh
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh AppTrackingTransparency
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh AppTrackingTransparency .build/scaffolds/AppTrackingTransparency
 Scripts/check-scaffold.py AppTrackingTransparency
 ```
