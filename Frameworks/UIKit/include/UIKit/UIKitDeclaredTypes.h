@@ -921,14 +921,14 @@ API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @protocol UILetterformAwareAdjusting
 @protocol UIPopoverControllerDelegate <NSObject>
 @optional
 - (BOOL)popoverControllerShouldDismissPopover:(UIPopoverController * _Nonnull)popoverController API_DEPRECATED("", ios(3.2, 9.0), macCatalyst(13.1, 13.1));
-- (void)popoverController:(UIPopoverController * _Nonnull)popoverController willRepositionPopoverToRect:(CGRect * _Nonnull)rect inView:(UIView * _Nonnull * _Nonnull)view API_DEPRECATED("", ios(7.0, 9.0), macCatalyst(13.1, 13.1));
+- (void)popoverController:(UIPopoverController * _Nonnull)popoverController willRepositionPopoverToRect:(inout CGRect * _Nonnull)rect inView:(inout UIView * _Nonnull * _Nonnull)view API_DEPRECATED("", ios(7.0, 9.0), macCatalyst(13.1, 13.1));
 - (void)popoverControllerDidDismissPopover:(UIPopoverController * _Nonnull)popoverController API_DEPRECATED("", ios(3.2, 9.0), macCatalyst(13.1, 13.1));
 @end
 
 @protocol UIPopoverPresentationControllerDelegate <UIAdaptivePresentationControllerDelegate>
 @optional
 - (BOOL)popoverPresentationControllerShouldDismissPopover:(UIPopoverPresentationController * _Nonnull)popoverPresentationController API_DEPRECATED("", ios(8.0, 13.0), macCatalyst(13.1, 13.1));
-- (void)popoverPresentationController:(UIPopoverPresentationController * _Nonnull)popoverPresentationController willRepositionPopoverToRect:(CGRect * _Nonnull)rect inView:(UIView * _Nonnull * _Nonnull)view;
+- (void)popoverPresentationController:(UIPopoverPresentationController * _Nonnull)popoverPresentationController willRepositionPopoverToRect:(inout CGRect * _Nonnull)rect inView:(inout UIView * _Nonnull * _Nonnull)view;
 - (void)popoverPresentationControllerDidDismissPopover:(UIPopoverPresentationController * _Nonnull)popoverPresentationController API_DEPRECATED("", ios(8.0, 13.0), macCatalyst(13.1, 13.1));
 - (void)prepareForPopoverPresentation:(UIPopoverPresentationController * _Nonnull)popoverPresentationController NS_SWIFT_NAME(prepareForPopoverPresentation(_:));
 @end
