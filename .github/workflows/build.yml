@@ -573,8 +573,11 @@ jobs:
       - name: Describe the ppc host toolchain
         if: matrix.arch == 'ppc'
         run: |
+          # Its tools link the libraries of the system it was built on.
+          apt-get install -y --no-install-recommends libxml2
           du -sh /opt/host-swift
           ls /opt/host-swift/usr/bin
+          ! ldd /opt/host-swift/usr/bin/ld.lld /opt/host-swift/usr/bin/swift-frontend /opt/host-swift/usr/bin/clang | grep 'not found'
           /opt/host-swift/usr/bin/swiftc --version
           echo "SWIFT_TOOLCHAIN=/opt/host-swift/usr" >> "$GITHUB_ENV"
 
