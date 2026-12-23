@@ -77,7 +77,7 @@ public struct UIListContentConfiguration : UIKit.UIContentConfiguration, Swift.H
     }
     /// The size to give `reservedLayoutSize` to reserve the system's standard
     /// space for an image in that dimension.
-    public static var standardDimension: CoreFoundation.CGFloat { -.greatestFiniteMagnitude }
+    public static let standardDimension: CoreFoundation.CGFloat = -.greatestFiniteMagnitude
     /// Equal when every property is; transformers count as equal when both
     /// are set or both are not.
     public static func == (a: UIKit.UIListContentConfiguration.ImageProperties, b: UIKit.UIListContentConfiguration.ImageProperties) -> Swift.Bool {
