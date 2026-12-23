@@ -36,6 +36,19 @@ static CGRect Bounds(SKNode *node) {
     return frame;
 }
 
+// AppKit and UIKit have different names for points in values and archives.
+#if TARGET_OS_OSX
+static NSValue *PointValue(CGPoint point) { return [NSValue valueWithPoint:point]; }
+static CGPoint PointOf(NSValue *value) { return value.pointValue; }
+static CGPoint DecodedPoint(NSCoder *coder, NSString *key) { return [coder decodePointForKey:key]; }
+static CGSize DecodedSize(NSCoder *coder, NSString *key) { return [coder decodeSizeForKey:key]; }
+#else
+static NSValue *PointValue(CGPoint point) { return [NSValue valueWithCGPoint:point]; }
+static CGPoint PointOf(NSValue *value) { return value.CGPointValue; }
+static CGPoint DecodedPoint(NSCoder *coder, NSString *key) { return [coder decodeCGPointForKey:key]; }
+static CGSize DecodedSize(NSCoder *coder, NSString *key) { return [coder decodeCGSizeForKey:key]; }
+#endif
+
 /// Reads the outline of a physics body from its archive. No public property has it, but SpriteKit's files need it, under these
 /// keys.
 HIDDEN @interface GKShapeReader : NSObject <NSCoding>
@@ -47,21 +60,21 @@ HIDDEN @interface GKShapeReader : NSObject <NSCoding>
 - (instancetype)initWithCoder:(NSCoder *)coder {
     if (!(self = [super init])) return nil;
     NSMutableArray *corners = [NSMutableArray new];
-    NSPoint center = [coder decodePointForKey:@"_p0"];
+    CGPoint center = DecodedPoint(coder, @"_p0");
     switch ([coder decodeIntForKey:@"_shapeType"]) {
         case 1: {
             // QUIRK: a circle is eight points, from the right. Seen on macOS 27.0; pinned by `nodeObstacles` in the tests.
             CGFloat radius = [coder decodeFloatForKey:@"_radius"];
             for (int step = 0; step < 8; step++)
-                [corners addObject:[NSValue valueWithPoint:NSMakePoint(center.x + radius * cos(step * M_PI_4), center.y + radius * sin(step * M_PI_4))]];
+                [corners addObject:PointValue(CGPointMake(center.x + radius * cos(step * M_PI_4), center.y + radius * sin(step * M_PI_4)))];
             break;
         }
         case 2: {
-            NSSize half = [coder decodeSizeForKey:@"_size"];
-            half = NSMakeSize(half.width / 2, half.height / 2);
-            NSPoint signs[4] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+            CGSize half = DecodedSize(coder, @"_size");
+            half = CGSizeMake(half.width / 2, half.height / 2);
+            CGPoint signs[4] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
             for (int corner = 0; corner < 4; corner++)
-                [corners addObject:[NSValue valueWithPoint:NSMakePoint(center.x + signs[corner].x * half.width, center.y + signs[corner].y * half.height)]];
+                [corners addObject:PointValue(CGPointMake(center.x + signs[corner].x * half.width, center.y + signs[corner].y * half.height))];
             break;
         }
         case 3:
@@ -120,7 +133,7 @@ static NSMutableData *Pixels(CGImageRef image, size_t width, size_t height) {
         NSArray<NSValue *> *corners = Shape(node.physicsBody);
         if (corners.count < 3) continue;
         CGPoint *points = calloc(corners.count, sizeof(CGPoint));
-        for (NSUInteger index = 0; index < corners.count; index++) points[index] = corners[index].pointValue;
+        for (NSUInteger index = 0; index < corners.count; index++) points[index] = PointOf(corners[index]);
         [obstacles addObject:Obstacle(node, points, corners.count)];
         free(points);
     }
@@ -161,10 +174,15 @@ static NSMutableData *Pixels(CGImageRef image, size_t width, size_t height) {
 @implementation SKTexture (GameplayKit)
 
 + (instancetype)textureWithNoiseMap:(GKNoiseMap *)map {
-    NSDictionary<NSNumber *, NSColor *> *colors = [map _colors];
+    NSDictionary<NSNumber *, SKColor *> *colors = [map _colors];
     NSArray<NSNumber *> *stops = [colors.allKeys sortedArrayUsingSelector:@selector(compare:)];
-    NSMutableArray<NSColor *> *converted = [NSMutableArray new];
-    for (NSNumber *stop in stops) [converted addObject:[colors[stop] colorUsingColorSpace:NSColorSpace.sRGBColorSpace] ?: NSColor.clearColor];
+    NSMutableArray<SKColor *> *converted = [NSMutableArray new];
+#if TARGET_OS_OSX
+    for (NSNumber *stop in stops) [converted addObject:[colors[stop] colorUsingColorSpace:NSColorSpace.sRGBColorSpace] ?: SKColor.clearColor];
+#else
+    // UIKit's colors give their components in sRGB by themselves.
+    for (NSNumber *stop in stops) [converted addObject:colors[stop]];
+#endif
     size_t width = MAX(1, map.sampleCount.x), height = MAX(1, map.sampleCount.y);
     NSMutableData *pixels = [NSMutableData dataWithLength:width * height * 4];
     uint8_t *pixel = pixels.mutableBytes;
@@ -175,7 +193,7 @@ static NSMutableData *Pixels(CGImageRef image, size_t width, size_t height) {
             NSUInteger next = 0;
             while (next < stops.count && stops[next].floatValue < value) next++;
             if (!stops.count) continue;
-            NSColor *low = converted[next ? next - 1 : 0], *high = converted[MIN(next, stops.count - 1)];
+            SKColor *low = converted[next ? next - 1 : 0], *high = converted[MIN(next, stops.count - 1)];
             float start = stops[next ? next - 1 : 0].floatValue, end = stops[MIN(next, stops.count - 1)].floatValue;
             CGFloat part = end > start ? (value - start) / (end - start) : 0, from[4], to[4], mixed[4];
             [low getRed:&from[0] green:&from[1] blue:&from[2] alpha:&from[3]];
