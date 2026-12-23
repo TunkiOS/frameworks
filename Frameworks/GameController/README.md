@@ -20,8 +20,12 @@ Gamepads, as the platform library reports them, and the controllers that a progr
 - Controllers made with `controllerWithExtendedGamepad` and `controllerWithMicroGamepad`, captures and archived gamepads keep
   the values that a program sets.
 
+- `GCVirtualController` works for a configuration that is hidden: the program moves it with `setValue:forButtonElement:` and
+  `setPosition:forDirectionPadElement:`, and it is a controller as any other.
+
 ## Not implemented
 
+- The controls that a `GCVirtualController` draws on the screen. Connecting one that isn't hidden fails.
 - Battery, light, motors, motion, touchpads and paddles of a gamepad, which the platform doesn't report.
 - Keyboards, mice and racing wheels: none is ever connected.
 - `shouldMonitorBackgroundEvents` is kept, but whether a program in the background gets reports is up to the platform.
@@ -33,6 +37,7 @@ Gamepads, as the platform library reports them, and the controllers that a progr
 
 ```sh
 TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh GameController
+Scripts/test-implemented-framework.sh GameController
 swift test --filter GameControllerPrivateTests
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh GameController .build/scaffolds/GameController
 Scripts/check-scaffold.py GameController
