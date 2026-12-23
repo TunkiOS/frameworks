@@ -104,7 +104,7 @@ extension UIApplication {
     @objc var _compatOpenedURLs: [URL] { record.opened }
 
     /// Hands the delegate a URL from outside; false if there is no delegate or it does not take URLs.
-    @objc(_compatReceiveURL:options:) func _compatReceive(_ url: URL, options: [UIApplication.OpenExternalURLOptionsKey: Any]?) -> Bool {
+    @objc(_compatReceiveURL:options:) func _compatReceive(_ url: URL, options: [UIApplication.OpenURLOptionsKey: Any]?) -> Bool {
         delegate?.application?(self, open: url, options: options ?? [:]) ?? false
     }
 
