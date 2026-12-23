@@ -2,7 +2,11 @@
 #import <MapKit/MapKit.h>
 
 // The frameworks the headers build on.
+#if TARGET_OS_OSX
 __asm__(".linker_option \"-framework\", \"AppKit\"");
+#else
+__asm__(".linker_option \"-framework\", \"UIKit\"");
+#endif
 __asm__(".linker_option \"-framework\", \"CoreGraphics\"");
 __asm__(".linker_option \"-framework\", \"Contacts\"");
 __asm__(".linker_option \"-framework\", \"CoreLocation\"");
