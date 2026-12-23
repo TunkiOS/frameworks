@@ -167,7 +167,7 @@ API_AVAILABLE(ios(14.5)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(4.2)) API_UNAVAILABLE(tvos, watchos)
 @interface UIPrintFormatter : NSObject <NSCopying>
 /// The page renderer the formatter was added to.
-@property (nullable, nonatomic, readonly) UIPrintPageRenderer *printPageRenderer API_UNAVAILABLE(tvos);
+@property (nullable, nonatomic, weak, readonly) UIPrintPageRenderer *printPageRenderer API_UNAVAILABLE(tvos);
 /// Takes the formatter out of its page renderer.
 - (void)removeFromPrintPageRenderer API_UNAVAILABLE(tvos);
 /// The most height content takes on a page.
