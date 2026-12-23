@@ -1,10 +1,11 @@
 #!/bin/sh
 # Builds HIToolbox with its Swift targets as a 32-bit Linux library, for i386
 # or ppc, with a prebuilt Swift SDK for the target: SwiftPM builds
-# HIToolboxPrivate (with Graphite under it) as libHIToolboxPrivate.so and the
-# HIToolbox targets (the C sources and the Swift sources that export the C
-# functions), whose objects are then linked into
-# .build/hitoolbox-32-swift/<arch>/libHIToolbox.so.
+# Graphite's Toolbox as libGraphiteToolbox.so, HIToolboxPrivate over it as
+# libHIToolboxPrivate.so, and the HIToolbox targets (the C sources and the
+# Swift sources that export the C functions), whose objects are then linked
+# into .build/hitoolbox-32-swift/<arch>/libHIToolbox.so. Scripts/build-qd-32.sh
+# builds the 32-bit QD over the same libGraphiteToolbox.so.
 #
 # Usage: Scripts/build-hitoolbox-32-swift.sh i386|ppc [output directory]
 #
@@ -40,6 +41,8 @@ fi
 # Swift packages the 32-bit HIToolbox does not use, and that would need the
 # target's media, text or device libraries, are left out of the package.
 export FRAMEWORKS_WITHOUT_CORETEXT=1 FRAMEWORKS_WITHOUT_QTKIT=1 FRAMEWORKS_WITHOUT_MOBILEDEVICE=1
+# Graphite as one shared library, which the 32-bit QD shares.
+export FRAMEWORKS_SHARED_GRAPHITE=1
 mkdir -p "$out"
 # SwiftPM's own build system, whose layout of objects the link below reads.
 set -- --package-path "$root" --scratch-path "$out/package" --build-system native --swift-sdk "$triple"
@@ -70,12 +73,13 @@ swift build "$@" --target HIToolbox
 products=$(swift build "$@" --show-bin-path)
 
 # The HIToolbox targets' objects, C and Swift, make the library; Graphite
-# and HIToolboxPrivate come from libHIToolboxPrivate.so, which exports them.
+# comes from libGraphiteToolbox.so and HIToolboxPrivate from
+# libHIToolboxPrivate.so.
 objects=$(find "$products/HIToolboxHeaders.build" "$products/HIToolbox.build" -name '*.o' | sort)
-cp "$products/libHIToolboxPrivate.so" "$out/"
+cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \
-    -L "$out" -lHIToolboxPrivate -lFoundation -latomic \
+    -L "$out" -lHIToolboxPrivate -lGraphiteToolbox -lFoundation -latomic \
     -Xlinker -soname -Xlinker libHIToolbox.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libHIToolbox.so"

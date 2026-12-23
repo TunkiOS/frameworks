@@ -619,6 +619,10 @@ jobs:
 
       - run: Scripts/build-hitoolbox-32-swift.sh ${{ matrix.arch }}
       - run: Scripts/test-hitoolbox-32.sh ${{ matrix.arch }} --swift
+      # QD over the same Graphite library: Graphite's QuickDraw and the
+      # placeholders for the rest.
+      - run: Scripts/build-qd-32.sh ${{ matrix.arch }}
+      - run: Scripts/test-qd-32.sh ${{ matrix.arch }}
 
   # SwiftUI.framework, with SwiftUICore, AttributeGraph and RenderBox
   # linked in (Scripts/build-swiftui.sh), with Xcode's toolchain, and the
