@@ -146,7 +146,7 @@ private final class TokenStorage {
     }
 }
 
-extension WorkGroup: Repeatable {
+extension WorkGroup: @retroactive Repeatable {
     /// Starts an interval of work at `timestamp`, due by `deadline`,
     /// both in Mach absolute time.
     public func start(at timestamp: UInt64, deadline: UInt64) {
