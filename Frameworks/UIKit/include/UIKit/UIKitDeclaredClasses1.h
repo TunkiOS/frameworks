@@ -297,14 +297,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 - (void)loadView;
 @end
 
-@interface NSUserActivity (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting>
-@property (copy, nonatomic) NSString *targetContentIdentifier;
-+ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2;
-+ (id)readableTypeIdentifiersForItemProvider;
-- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1;
-- (id)writableTypeIdentifiersForItemProvider;
-@end
-
 @interface NSValue (UIKitDeclared)
 @property (nonatomic, readonly) CGAffineTransform CGAffineTransformValue;
 @property (nonatomic, readonly) CGPoint CGPointValue;
@@ -345,27 +337,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @end
 
 @interface UIAlertController (UIKitDeclared) <UISpringLoadedInteractionSupporting>
-@end
-
-@interface UIApplication (UIKitDeclared)
-- (NSInteger)defaultStatusForCategory:(NSInteger)a0 error:(id *)a1 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UIApplicationShortcutIcon : NSObject <NSCopying>
-+ (id)iconWithSystemImageName:(id)a0;
-+ (id)iconWithTemplateImageName:(id)a0;
-+ (id)iconWithType:(NSInteger)a0;
-@end
-
-@interface UIApplicationShortcutItem : NSObject <NSCopying, NSMutableCopying>
-@property (copy, nonatomic, readonly) UIApplicationShortcutIcon *icon;
-@property (copy, nonatomic, readonly) NSString *localizedSubtitle;
-@property (copy, nonatomic, readonly) NSString *localizedTitle;
-@property (copy, nonatomic, readonly) id targetContentIdentifier;
-@property (copy, nonatomic, readonly) NSString *type;
-@property (copy, nonatomic, readonly) NSDictionary *userInfo;
-- (id)initWithType:(id)a0 localizedTitle:(id)a1;
-- (id)initWithType:(id)a0 localizedTitle:(id)a1 localizedSubtitle:(id)a2 icon:(id)a3 userInfo:(id)a4;
 @end
 
 @interface UIBackgroundConfiguration (UIKitDeclared)
@@ -513,4 +484,24 @@ NS_REFINED_FOR_SWIFT @interface UICellAccessoryLabel : UICellAccessory
 @property (copy, nonatomic, readonly) NSString *text;
 - (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithText:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryMultiselect : UICellAccessory
+@property (nonatomic, strong) UIColor *backgroundColor;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryOutlineDisclosure : UICellAccessory
+@property (copy, nonatomic) void (^actionHandler)(void);
+@property (nonatomic) NSInteger style;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryPopUpMenu : UICellAccessory
+@property (copy, nonatomic, readonly) UIMenu *menu;
+@property (copy, nonatomic) void (^selectedElementDidChangeHandler)(void);
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithMenu:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryReorder : UICellAccessory
+@property (nonatomic) BOOL showsVerticalSeparator;
 @end
