@@ -1,6 +1,7 @@
 // Traits as Swift types: their definitions, the system's traits with their
 // names and defaults, and overrides as a value of traits set.
 import Foundation
+import UIKitPrivate
 
 @available(iOS 17.0, tvOS 17.0, *)
 @available(watchOS, unavailable)
@@ -958,6 +959,7 @@ protocol _UITraitStorage {
   func _cgFloat(_ trait: any __UICGFloatTraitDefinition.Type) -> CoreFoundation.CGFloat
   func _integer(_ trait: any __UINSIntegerTraitDefinition.Type) -> Swift.Int
   func _object(_ trait: any __UIObjectTraitDefinition.Type) -> Any?
+  func _swift(_ key: Swift.String) -> TraitValue?
 }
 
 /// Where trait values are written to.
@@ -965,12 +967,14 @@ protocol _UIMutableTraitStorage: _UITraitStorage {
   func _setCGFloat(_ value: CoreFoundation.CGFloat, _ trait: any __UICGFloatTraitDefinition.Type)
   func _setInteger(_ value: Swift.Int, _ trait: any __UINSIntegerTraitDefinition.Type)
   func _setObject(_ value: Any?, _ trait: any __UIObjectTraitDefinition.Type)
+  func _setSwift(_ value: TraitValue?, _ key: Swift.String)
 }
 
 extension UITraitCollection: _UITraitStorage {
   func _cgFloat(_ trait: any __UICGFloatTraitDefinition.Type) -> CoreFoundation.CGFloat { __value(forCGFloatTrait: trait) }
   func _integer(_ trait: any __UINSIntegerTraitDefinition.Type) -> Swift.Int { __value(forNSIntegerTrait: trait) }
   func _object(_ trait: any __UIObjectTraitDefinition.Type) -> Any? { __object(forTrait: trait) }
+  func _swift(_ key: Swift.String) -> TraitValue? { record.values[key] }
 }
 
 /// The Objective-C editable traits a block is given, seen as Swift's.
@@ -982,6 +986,8 @@ struct _UIObjCMutableTraits: _UIMutableTraitStorage {
   func _setCGFloat(_ value: CoreFoundation.CGFloat, _ trait: any __UICGFloatTraitDefinition.Type) { traits.setCGFloatValue(value, forTrait: trait) }
   func _setInteger(_ value: Swift.Int, _ trait: any __UINSIntegerTraitDefinition.Type) { traits.setNSIntegerValue(value, forTrait: trait) }
   func _setObject(_ value: Any?, _ trait: any __UIObjectTraitDefinition.Type) { traits.setObject(value as? NSObject, forTrait: trait) }
+  func _swift(_ key: Swift.String) -> TraitValue? { (traits as? TraitEditor)?.values[key] }
+  func _setSwift(_ value: TraitValue?, _ key: Swift.String) { (traits as? TraitEditor)?.setSwiftTrait(value, key) }
 }
 
 /// The kinds of Objective-C trait class.
@@ -989,9 +995,11 @@ enum _UITraitClass {
   case cgFloat(any __UICGFloatTraitDefinition.Type)
   case integer(any __UINSIntegerTraitDefinition.Type)
   case object(any __UIObjectTraitDefinition.Type)
+  /// A trait the program defines in Swift, which has no class: its key.
+  case swift(Swift.String)
 
-  /// The class standing for a trait. Only the system's traits have one so
-  /// far; a trait the program defines stops here.
+  /// The class standing for a trait; a trait the program defines in Swift
+  /// is kept by its type instead.
   init<T: UITraitDefinition>(_ trait: T.Type) {
     let found: AnyClass? = NSClassFromString(T.identifier)
     if let found = found as? any __UICGFloatTraitDefinition.Type {
@@ -1001,7 +1009,7 @@ enum _UITraitClass {
     } else if let found = found as? any __UIObjectTraitDefinition.Type {
       self = .object(found)
     } else {
-      fatalError("Traits defined by the program are not supported yet: \(T.identifier)")
+      self = .swift(SwiftTraits.key(for: T.self, name: T.name))
     }
   }
 
@@ -1011,6 +1019,13 @@ enum _UITraitClass {
     case .cgFloat(let trait): return Swift.Double(storage._cgFloat(trait))
     case .integer(let trait): return Swift.Double(storage._integer(trait))
     case .object(let trait): return (storage._object(trait) as? NSNumber)?.doubleValue
+    case .swift(let key):
+      switch storage._swift(key) {
+      case .float(let value)?: return value
+      case .integer(let value)?: return Swift.Double(value)
+      case .object(let box)?: return ((box?.base as? SwiftTraitBox)?.value as? NSNumber)?.doubleValue
+      case nil: return nil
+      }
     }
   }
 
@@ -1018,6 +1033,9 @@ enum _UITraitClass {
   func object(in storage: some _UITraitStorage) -> Any? {
     switch self {
     case .object(let trait): return storage._object(trait)
+    case .swift(let key):
+      if case .object(let box)? = storage._swift(key) { return (box?.base as? SwiftTraitBox)?.value }
+      return number(in: storage).map { NSNumber(value: $0) }
     default: return number(in: storage).map { NSNumber(value: $0) }
     }
   }
@@ -1028,6 +1046,7 @@ enum _UITraitClass {
     case .cgFloat(let trait): storage._setCGFloat(CoreFoundation.CGFloat(value), trait)
     case .integer(let trait): storage._setInteger(Swift.Int(value), trait)
     case .object(let trait): storage._setObject(NSNumber(value: value), trait)
+    case .swift(let key): storage._setSwift(.float(value), key)
     }
   }
 
@@ -1035,6 +1054,12 @@ enum _UITraitClass {
   func setObject(_ value: Any?, in storage: some _UIMutableTraitStorage) {
     switch self {
     case .object(let trait): storage._setObject(value, trait)
+    case .swift(let key):
+      if let number = value as? NSNumber {
+        storage._setSwift(.float(number.doubleValue), key)
+      } else {
+        storage._setSwift(.object(SwiftTraitBox(value: value as Any)), key)
+      }
     default: setNumber((value as? NSNumber)?.doubleValue ?? 0, in: storage)
     }
   }
@@ -1050,10 +1075,23 @@ enum _UITraitAccess {
   }
   static func raw<T: UITraitDefinition>(_ trait: T.Type, in storage: some _UITraitStorage) -> T.Value where T.Value: Swift.RawRepresentable {
     let storedClass = _UITraitClass(trait)
-    if case .object = storedClass {
+    switch storedClass {
+    case .object, .swift:
       return (storedClass.object(in: storage) as? T.Value.RawValue).flatMap(T.Value.init(rawValue:)) ?? T.defaultValue
+    default:
+      return T.defaultValue
     }
-    return T.defaultValue
+  }
+  /// Takes out the value of a Swift trait being set to its default, as the
+  /// system does, so that the collection does not list it. Answers whether it did.
+  ///
+  /// QUIRK: a Swift trait set to its default is not kept: the collection's
+  /// description leaves it out and no change is reported against an empty
+  /// collection; observed on Mac Catalyst 27.0, pinned by runTraitCollectionOverlayTests.
+  static func clearsDefault<T: UITraitDefinition>(_ trait: T.Type, _ value: T.Value, in storage: some _UIMutableTraitStorage) -> Swift.Bool {
+    guard case .swift(let key) = _UITraitClass(trait), SwiftTraitBox.equal(value, T.defaultValue) == true else { return false }
+    storage._setSwift(nil, key)
+    return true
   }
   static func custom<T: _UICustomRawRepresentableTraitDefinition>(_ trait: T.Type, in storage: some _UITraitStorage) -> T.Value {
     guard let raw = _UITraitClass(trait).object(in: storage) as? T._CustomRawValue else { return T.defaultValue }
@@ -1073,67 +1111,67 @@ struct _UIMutableTraitsBridge: UIKit.UIMutableTraits {
 
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition {
     get { _UITraitAccess.value(trait, in: storage) }
-    set { _UITraitAccess.set(trait, object: newValue, in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, object: newValue, in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat {
     get { _UITraitAccess.number(trait, in: storage).map { CoreFoundation.CGFloat($0) } ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, number: Swift.Double(newValue), in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, number: Swift.Double(newValue), in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat? {
     get { _UITraitAccess.number(trait, in: storage).map { CoreFoundation.CGFloat($0) } ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, object: newValue.map { NSNumber(value: Swift.Double($0)) }, in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, object: newValue.map { NSNumber(value: Swift.Double($0)) }, in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Double {
     get { _UITraitAccess.number(trait, in: storage) ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, number: newValue, in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, number: newValue, in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Double? {
     get { _UITraitAccess.number(trait, in: storage) ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, object: newValue.map { NSNumber(value: $0) }, in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, object: newValue.map { NSNumber(value: $0) }, in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Int {
     get { _UITraitAccess.number(trait, in: storage).map { Swift.Int($0) } ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, number: Swift.Double(newValue), in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, number: Swift.Double(newValue), in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Int? {
     get { _UITraitAccess.number(trait, in: storage).map { Swift.Int($0) } ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, object: newValue.map { NSNumber(value: $0) }, in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, object: newValue.map { NSNumber(value: $0) }, in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Bool {
     get { _UITraitAccess.number(trait, in: storage).map { $0 != 0 } ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, number: newValue ? 1 : 0, in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, number: newValue ? 1 : 0, in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition {
     get { _UITraitAccess.custom(trait, in: storage) }
-    set { _UITraitAccess.set(trait, object: T._customRawValue(for: newValue), in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, object: T._customRawValue(for: newValue), in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == CoreFoundation.CGFloat {
     get { _UITraitAccess.number(trait, in: storage).flatMap { T._value(from: CoreFoundation.CGFloat($0)) } ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, number: Swift.Double(T._customRawValue(for: newValue)), in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, number: Swift.Double(T._customRawValue(for: newValue)), in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Double {
     get { _UITraitAccess.number(trait, in: storage).flatMap { T._value(from: $0) } ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, number: T._customRawValue(for: newValue), in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, number: T._customRawValue(for: newValue), in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Int {
     get { _UITraitAccess.number(trait, in: storage).flatMap { T._value(from: Swift.Int($0)) } ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, number: Swift.Double(T._customRawValue(for: newValue)), in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, number: Swift.Double(T._customRawValue(for: newValue)), in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable {
     get { _UITraitAccess.raw(trait, in: storage) }
-    set { _UITraitAccess.set(trait, object: newValue.rawValue, in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, object: newValue.rawValue, in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == CoreFoundation.CGFloat {
     get { _UITraitAccess.number(trait, in: storage).flatMap { T.Value(rawValue: CoreFoundation.CGFloat($0)) } ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, number: Swift.Double(newValue.rawValue), in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, number: Swift.Double(newValue.rawValue), in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Double {
     get { _UITraitAccess.number(trait, in: storage).flatMap { T.Value(rawValue: $0) } ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, number: newValue.rawValue, in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, number: newValue.rawValue, in: storage) }
   }
   subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Int {
     get { _UITraitAccess.number(trait, in: storage).flatMap { T.Value(rawValue: Swift.Int($0)) } ?? T.defaultValue }
-    set { _UITraitAccess.set(trait, number: Swift.Double(newValue.rawValue), in: storage) }
+    set { if _UITraitAccess.clearsDefault(trait, newValue, in: storage) { return }; _UITraitAccess.set(trait, number: Swift.Double(newValue.rawValue), in: storage) }
   }
 }
 
@@ -1174,5 +1212,15 @@ enum _UISystemTraits {
   @available(iOS 17.0, tvOS 17.0, *)
   static func types(of classes: some Swift.Sequence<Any>) -> [UITrait] {
     classes.compactMap { item in (item as? AnyClass).flatMap { all[NSStringFromClass($0)] } }
+  }
+}
+
+/// The Swift traits whose values differ between collections.
+enum _UISwiftTraits {
+  @available(iOS 17.0, tvOS 17.0, *)
+  static func changed(in collection: UITraitCollection, from other: UITraitCollection?) -> [UITrait] {
+    collection.record.values.changed(from: other?.record.values ?? TraitValues())
+      .filter { $0.hasPrefix(SwiftTraits.prefix) }.sorted()
+      .compactMap { SwiftTraits.type($0) as? UITrait }
   }
 }
