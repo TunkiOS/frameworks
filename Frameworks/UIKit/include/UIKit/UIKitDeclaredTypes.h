@@ -37,7 +37,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class NSDiffableDataSourceTransaction;
 @class NSFileWrapper;
 @class NSIndexPath;
-@class NSItemProvider;
 @class NSLayoutManager;
 @class NSMutableAttributedString;
 @class NSNumber;
@@ -64,7 +63,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIAlertAction;
 @class UIAlertController;
 @class UIBackgroundConfiguration;
-@class UIBandSelectionInteraction;
 @class UIBarAppearance;
 @class UIBarButtonItem;
 @class UIBarButtonItemAppearance;
@@ -132,10 +130,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIDictationPhrase;
 @class UIDocument;
 @class UIDragInteraction;
-@class UIDragItem;
-@class UIDragPreview;
-@class UIDragPreviewParameters;
-@class UIDragPreviewTarget;
 @class UIDropInteraction;
 @class UIDropProposal;
 @class UIEditMenuConfiguration;
@@ -143,37 +137,19 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIEvent;
 @class UIFindInteraction;
 @class UIFindSession;
-@class UIFocusAnimationCoordinator;
-@class UIFocusDebugger;
-@class UIFocusEffect;
-@class UIFocusGuide;
-@class UIFocusHaloEffect;
-@class UIFocusMovementHint;
-@class UIFocusSystem;
 @class UIFocusUpdateContext;
 @class UIFont;
 @class UIFontPickerViewControllerConfiguration;
 @class UIGestureRecognizer;
-@class UIHinge;
-@class UIHingeInteraction;
-@class UIHingeInteractionUpdate;
-@class UIHoverAutomaticEffect;
-@class UIHoverGestureRecognizer;
-@class UIHoverHighlightEffect;
-@class UIHoverLiftEffect;
-@class UIHoverStyle;
 @class UIImage;
 @class UIImagePickerController;
 @class UIImageSymbolConfiguration;
 @class UIImageView;
-@class UIIndirectScribbleInteraction;
 @class UIInputSuggestion;
 @class UIInputView;
 @class UIInputViewController;
-@class UIKey;
 @class UIKeyboardLayoutGuide;
 @class UILabel;
-@class UILargeContentViewerInteraction;
 @class UILayoutGuide;
 @class UILexicon;
 @class UILexiconEntry;
@@ -200,45 +176,18 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UINavigationItem;
 @class UINib;
 @class UIPanGestureRecognizer;
-@class UIPasteConfiguration;
-@class UIPasteControl;
-@class UIPasteControlConfiguration;
-@class UIPasteboard;
-@class UIPencilHoverPose;
-@class UIPencilInteraction;
-@class UIPencilInteractionSqueeze;
-@class UIPencilInteractionTap;
 @class UIPhotoSearchSuggestion;
 @class UIPickerView;
-@class UIPointerAccessory;
-@class UIPointerEffect;
-@class UIPointerHighlightEffect;
-@class UIPointerHoverEffect;
-@class UIPointerInteraction;
-@class UIPointerLiftEffect;
-@class UIPointerLockState;
-@class UIPointerRegion;
-@class UIPointerRegionRequest;
-@class UIPointerShape;
-@class UIPointerStyle;
 @class UIPopoverController;
 @class UIPresentationController;
-@class UIPress;
-@class UIPressesEvent;
 @class UIPreviewAction;
 @class UIPreviewActionGroup;
 @class UIPreviewInteraction;
-@class UIPreviewParameters;
-@class UIPreviewTarget;
 @class UIProgressView;
-@class UIResolvedShape;
 @class UIResponder;
-@class UIScene;
 @class UISceneConnectionOptions;
-@class UIScribbleInteraction;
 @class UIScrollEdgeEffect;
 @class UIScrollEdgeEffectStyle;
-@class UIScrollEdgeElementContainerInteraction;
 @class UIScrollView;
 @class UISearchBar;
 @class UISearchController;
@@ -248,12 +197,9 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UISearchToken;
 @class UISegmentedControl;
 @class UIShadowProperties;
-@class UIShape;
-@class UIShapeResolutionContext;
 @class UISheetPresentationControllerDetent;
 @class UISlider;
 @class UISmartReplySuggestion;
-@class UISpringLoadedInteraction;
 @class UIStandardTextCursorView;
 @class UISwipeActionsConfiguration;
 @class UISwitch;
@@ -278,8 +224,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UITableViewPlaceholder;
 @class UITableViewRowAction;
 @class UITapGestureRecognizer;
-@class UITargetedDragPreview;
-@class UITargetedPreview;
 @class UITextCursorDropPositionAnimator;
 @class UITextDragPreviewRenderer;
 @class UITextDropProposal;
@@ -307,7 +251,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UITextSearchingFindSession;
 @class UITextSelectionDisplayInteraction;
 @class UITextView;
-@class UIToolTipConfiguration;
 @class UIToolTipInteraction;
 @class UITouch;
 @class UITrackingLayoutGuide;
@@ -326,7 +269,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIWebView;
 @class UIWindow;
 @class UIWindowScene;
-@class UIWindowSceneDragInteraction;
 @class UIWindowSceneGeometry;
 @class UIWritingToolsCoordinator;
 @class UIWritingToolsCoordinatorAnimationParameters;
@@ -342,7 +284,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol NSExtensionRequestHandling;
 @protocol NSItemProviderReading;
 @protocol NSItemProviderWriting;
-@protocol NSObject;
 @protocol NSSecureCoding;
 @protocol NSTextAttachmentContainer;
 @protocol NSTextAttachmentLayout;
@@ -373,37 +314,22 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIContentSizeCategoryAdjusting;
 @protocol UIContentView;
 @protocol UIContextMenuInteractionDelegate;
-@protocol UICoordinateSpace;
 @protocol UIDataSourceModelAssociation;
 @protocol UIDataSourceTranslating;
-@protocol UIDragAnimating;
-@protocol UIDragDropSession;
-@protocol UIDragInteractionDelegate;
-@protocol UIDragSession;
-@protocol UIDropInteractionDelegate;
-@protocol UIDropSession;
 @protocol UIDynamicItem;
 @protocol UIEditMenuInteractionAnimating;
 @protocol UIEditMenuInteractionDelegate;
 @protocol UIFindInteractionDelegate;
-@protocol UIFocusAnimationContext;
-@protocol UIFocusDebuggerOutput;
 @protocol UIFocusEnvironment;
-@protocol UIFocusItem;
-@protocol UIFocusItemContainer;
 @protocol UIFocusItemScrollableContainer;
 @protocol UIFontPickerViewControllerDelegate;
 @protocol UIGestureRecognizerDelegate;
 @protocol UIGuidedAccessRestrictionDelegate;
-@protocol UIHoverEffect;
 @protocol UIImagePickerControllerDelegate;
-@protocol UIIndirectScribbleInteractionDelegate;
 @protocol UIInteraction;
 @protocol UIItemProviderPresentationSizeProviding;
 @protocol UIItemProviderReadingAugmentationDesignating;
 @protocol UIItemProviderReadingAugmentationProviding;
-@protocol UILargeContentViewerInteractionDelegate;
-@protocol UILargeContentViewerItem;
 @protocol UILayoutGuideAspectFitting;
 @protocol UILayoutSupport;
 @protocol UILetterformAwareAdjusting;
@@ -411,11 +337,7 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UINSIntegerTraitDefinition;
 @protocol UINavigationItemRenameDelegate;
 @protocol UIObjectRestoration;
-@protocol UIPasteConfigurationSupporting;
-@protocol UIPencilInteractionDelegate;
 @protocol UIPickerViewAccessibilityDelegate;
-@protocol UIPointerInteractionAnimating;
-@protocol UIPointerInteractionDelegate;
 @protocol UIPopoverControllerDelegate;
 @protocol UIPopoverPresentationControllerDelegate;
 @protocol UIPopoverPresentationControllerSourceItem;
@@ -424,17 +346,12 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIPrintInteractionControllerDelegate;
 @protocol UIPrinterPickerControllerDelegate;
 @protocol UIResponderStandardEditActions;
-@protocol UIScribbleInteractionDelegate;
 @protocol UIScrollViewAccessibilityDelegate;
 @protocol UISearchSuggestion;
 @protocol UISearchTextFieldDelegate;
 @protocol UISearchTextFieldPasteItem;
-@protocol UIShapeProvider;
 @protocol UISheetPresentationControllerDelegate;
 @protocol UISheetPresentationControllerDetentResolutionContext;
-@protocol UISpringLoadedInteractionBehavior;
-@protocol UISpringLoadedInteractionContext;
-@protocol UISpringLoadedInteractionEffect;
 @protocol UISpringLoadedInteractionSupporting;
 @protocol UIStateRestoring;
 @protocol UITabBarControllerSidebarAnimating;
@@ -466,7 +383,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UITextSelectionDisplayInteractionDelegate;
 @protocol UITextSelectionHandleView;
 @protocol UITextSelectionHighlightView;
-@protocol UIToolTipInteractionDelegate;
 @protocol UITraitChangeObservable;
 @protocol UITraitEnvironment;
 @protocol UITraitOverrides;
@@ -796,17 +712,6 @@ extern NSString *const UIPageViewControllerOptionSpineLocationKey NS_SWIFT_NAME(
 extern NSNotificationName const UIPasteboardChangedNotification NS_SWIFT_NAME(UIPasteboard.changedNotification);
 extern NSString *const UIPasteboardChangedTypesAddedKey NS_SWIFT_NAME(UIPasteboard.changedTypesAddedUserInfoKey);
 extern NSString *const UIPasteboardChangedTypesRemovedKey NS_SWIFT_NAME(UIPasteboard.changedTypesRemovedUserInfoKey);
-extern NSString *const UIPasteboardDetectionPatternCalendarEvent NS_REFINED_FOR_SWIFT;
-extern NSString *const UIPasteboardDetectionPatternEmailAddress NS_REFINED_FOR_SWIFT;
-extern NSString *const UIPasteboardDetectionPatternFlightNumber NS_REFINED_FOR_SWIFT;
-extern NSString *const UIPasteboardDetectionPatternLink NS_REFINED_FOR_SWIFT;
-extern NSString *const UIPasteboardDetectionPatternMoneyAmount NS_REFINED_FOR_SWIFT;
-extern NSString *const UIPasteboardDetectionPatternNumber;
-extern NSString *const UIPasteboardDetectionPatternPhoneNumber NS_REFINED_FOR_SWIFT;
-extern NSString *const UIPasteboardDetectionPatternPostalAddress NS_REFINED_FOR_SWIFT;
-extern NSString *const UIPasteboardDetectionPatternProbableWebSearch;
-extern NSString *const UIPasteboardDetectionPatternProbableWebURL;
-extern NSString *const UIPasteboardDetectionPatternShipmentTrackingNumber NS_REFINED_FOR_SWIFT;
 extern NSString *const UIPasteboardNameFind;
 extern NSString *const UIPasteboardNameGeneral;
 extern NSString *const UIPasteboardOptionExpirationDate NS_SWIFT_NAME(UIPasteboardOption.expirationDate);
@@ -985,14 +890,12 @@ typedef NS_ENUM(NSInteger, NSTextScalingType) { NSTextScalingStandard = 0, NSTex
 typedef NSString * NSAttributedStringDocumentAttributeKey NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(macos(10.0), ios(7.0), tvos(9.0), watchos(2.0), visionos(1.0)) NS_SWIFT_NAME(NSAttributedString.DocumentAttributeKey);
 typedef NSString * NSAttributedStringDocumentReadingOptionKey NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(macos(10.0), ios(6.0), tvos(9.0), watchos(2.0), visionos(1.0)) NS_SWIFT_NAME(NSAttributedString.DocumentReadingOptionKey);
 typedef NS_ENUM(NSInteger, NSTextWritingDirection) { NSTextWritingDirectionEmbedding = (0 << 1), NSTextWritingDirectionOverride = (1 << 1) } API_DEPRECATED_WITH_REPLACEMENT("NSWritingDirectionFormatType", ios(7.0, 9.0), watchos(2.0, 2.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(tvos);
-typedef NS_ENUM(NSInteger, UIPreferredPresentationStyle) { UIPreferredPresentationStyleUnspecified = 0, UIPreferredPresentationStyleInline, UIPreferredPresentationStyleAttachment, } API_AVAILABLE(watchos(4.0)) NS_SWIFT_NAME(NSItemProvider.PreferredPresentationStyle);
 typedef NS_ENUM(NSInteger, UIAccessibilityNavigationStyle) { UIAccessibilityNavigationStyleAutomatic = 0, UIAccessibilityNavigationStyleSeparate = 1, UIAccessibilityNavigationStyleCombined = 2, } API_AVAILABLE(ios(8.0), watchos(2.0));
 typedef NS_ENUM(NSInteger, UIAccessibilityContainerType) { UIAccessibilityContainerTypeNone = 0, UIAccessibilityContainerTypeDataTable, UIAccessibilityContainerTypeList, UIAccessibilityContainerTypeLandmark, UIAccessibilityContainerTypeSemanticGroup API_AVAILABLE(ios(13.0), tvos(13.0), watchos(6.0)) } API_AVAILABLE(ios(11.0), watchos(4.0));
 typedef NS_OPTIONS(NSUInteger, UIAccessibilityDirectTouchOptions) { UIAccessibilityDirectTouchOptionNone = 0, UIAccessibilityDirectTouchOptionSilentOnTouch = 1 << 0, UIAccessibilityDirectTouchOptionRequiresActivation = 1 << 1, } NS_SWIFT_NAME(UIAccessibility.DirectTouchOptions) API_AVAILABLE(ios(17.0), watchos(10.0));
 typedef NSString * UIAccessibilityTextualContext NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(13.0), watchos(6.0));
 typedef NSString * UIAccessibilityPriority NS_TYPED_ENUM API_AVAILABLE(ios(17.0), watchos(10.0));
 typedef NS_ENUM(NSInteger, UIAccessibilityExpandedStatus) { UIAccessibilityExpandedStatusUnsupported = 0, UIAccessibilityExpandedStatusExpanded, UIAccessibilityExpandedStatusCollapsed } NS_SWIFT_NAME(UIAccessibility.ExpandedStatus) API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0), watchos(11.0));
-typedef NS_ENUM(NSInteger, UIBandSelectionInteractionState) { UIBandSelectionInteractionStatePossible = 0, UIBandSelectionInteractionStateBegan, UIBandSelectionInteractionStateSelecting, UIBandSelectionInteractionStateEnded, } API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UIBandSelectionInteraction.State);
 typedef NSInteger UIBarButtonItemVisibilityPriority NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIBarButtonItemAxisBehavior) { UIBarButtonItemAxisBehaviorAutomatic = 0, UIBarButtonItemAxisBehaviorHorizontalOnly API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 1, UIBarButtonItemAxisBehaviorVerticalPreferred API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 2, } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIBarButtonItem.AxisBehavior);
 typedef NS_ENUM(NSInteger, UIBarMinimizationBehavior) { UIBarMinimizationBehaviorAutomatic = 0, UIBarMinimizationBehaviorNever API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIBarMinimizationBehaviorOnScrollDown API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIBarMinimizationBehaviorOnScrollUp API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
@@ -1030,26 +933,15 @@ typedef void (^UIContextualActionHandler)(UIContextualAction *action, __kindof U
 typedef NS_ENUM(NSInteger, UIContextualActionStyle) { UIContextualActionStyleNormal, UIContextualActionStyleDestructive } NS_SWIFT_NAME(UIContextualAction.Style) API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
 typedef NS_OPTIONS(NSUInteger, UIDataDetectorTypes) { UIDataDetectorTypePhoneNumber = 1 << 0, UIDataDetectorTypeLink = 1 << 1, UIDataDetectorTypeAddress API_AVAILABLE(ios(4.0)) = 1 << 2, UIDataDetectorTypeCalendarEvent API_AVAILABLE(ios(4.0)) = 1 << 3, UIDataDetectorTypeShipmentTrackingNumber API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 4, UIDataDetectorTypeFlightNumber API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 5, UIDataDetectorTypeLookupSuggestion API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 6, UIDataDetectorTypeMoney API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 1 << 7, UIDataDetectorTypePhysicalValue API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 1 << 8, UIDataDetectorTypeNone = 0, UIDataDetectorTypeAll = NSUIntegerMax } API_UNAVAILABLE(tvos, watchos);
 typedef NSString *UIDeferredMenuElementIdentifier NS_SWIFT_NAME(UIDeferredMenuElement.Identifier) NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSUInteger, UIDragLiftBehavior) { UIDragLiftBehaviorDefault = 0, UIDragLiftBehaviorExtended = 1, } API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UIDragInteraction.LiftBehavior);
-typedef NS_ENUM(NSUInteger, UIDropSessionProgressIndicatorStyle) { UIDropSessionProgressIndicatorStyleNone, UIDropSessionProgressIndicatorStyleDefault, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
-typedef NS_ENUM(NSUInteger, UIDropOperation) { UIDropOperationCancel = 0, UIDropOperationForbidden = 1, UIDropOperationCopy = 2, UIDropOperationMove = 3, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_ENUM(NSInteger, UIEditMenuArrowDirection) { UIEditMenuArrowDirectionAutomatic = 0, UIEditMenuArrowDirectionUp = 1, UIEditMenuArrowDirectionDown = 2, UIEditMenuArrowDirectionLeft = 3, UIEditMenuArrowDirectionRight = 4, } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos);
 typedef NS_OPTIONS(NSInteger, UIEventButtonMask) { UIEventButtonMaskPrimary = 1 << 0, UIEventButtonMaskSecondary = 1 << 1 } NS_SWIFT_NAME(UIEvent.ButtonMask) API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
 typedef NS_ENUM(NSInteger, UIFindSessionSearchResultDisplayStyle) { UIFindSessionSearchResultDisplayStyleCurrentAndTotal, UIFindSessionSearchResultDisplayStyleTotal, UIFindSessionSearchResultDisplayStyleNone, } NS_SWIFT_NAME(UIFindSession.SearchResultDisplayStyle) API_UNAVAILABLE(watchos) API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_ENUM(NSInteger, UITextSearchMatchMethod) { UITextSearchMatchMethodContains, UITextSearchMatchMethodStartsWith, UITextSearchMatchMethodFullWord, } NS_SWIFT_NAME(UITextSearchOptions.WordMatchMethod) API_UNAVAILABLE(watchos) API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos);
-typedef NS_OPTIONS(NSUInteger, UIFocusHeading) { UIFocusHeadingNone = 0, UIFocusHeadingUp = 1 << 0, UIFocusHeadingDown = 1 << 1, UIFocusHeadingLeft = 1 << 2, UIFocusHeadingRight = 1 << 3, UIFocusHeadingNext = 1 << 4, UIFocusHeadingPrevious = 1 << 5, UIFocusHeadingFirst API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) = 1 << 8, UIFocusHeadingLast API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) = 1 << 9, } API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UIFocusItemDeferralMode) { UIFocusItemDeferralModeAutomatic, UIFocusItemDeferralModeAlways, UIFocusItemDeferralModeNever, } API_AVAILABLE(ios(18.0), tvos(18.0)) API_UNAVAILABLE(watchos);
-typedef NSString * UIFocusSoundIdentifier NS_TYPED_EXTENSIBLE_ENUM API_UNAVAILABLE(watchos);
-typedef NSInteger UIFocusGroupPriority NS_TYPED_EXTENSIBLE_ENUM API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UIFocusHaloEffectPosition) { UIFocusHaloEffectPositionAutomatic = 0, UIFocusHaloEffectPositionOutside, UIFocusHaloEffectPositionInside, } API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UIFocusHaloEffect.Position);
 typedef NS_OPTIONS(NSUInteger, UIDirectionalRectEdge) { UIDirectionalRectEdgeNone = 0, UIDirectionalRectEdgeTop = 1 << 0, UIDirectionalRectEdgeLeading = 1 << 1, UIDirectionalRectEdgeBottom = 1 << 2, UIDirectionalRectEdgeTrailing = 1 << 3, UIDirectionalRectEdgeAll = UIDirectionalRectEdgeTop | UIDirectionalRectEdgeLeading | UIDirectionalRectEdgeBottom | UIDirectionalRectEdgeTrailing } API_DEPRECATED_WITH_REPLACEMENT("NSDirectionalRectEdge", ios(13.0, 13.0), watchos(6.0,6.0), tvos(13.0,13.0)) API_UNAVAILABLE(visionos);
 typedef NS_ENUM(NSInteger, NSRectAlignment) { NSRectAlignmentNone = 0, NSRectAlignmentTop, NSRectAlignmentTopLeading, NSRectAlignmentLeading, NSRectAlignmentBottomLeading, NSRectAlignmentBottom, NSRectAlignmentBottomTrailing, NSRectAlignmentTrailing, NSRectAlignmentTopTrailing, } API_AVAILABLE(ios(13.0), watchos(6.0));
 typedef NS_ERROR_ENUM(UIGuidedAccessErrorDomain, UIGuidedAccessErrorCode) { UIGuidedAccessErrorPermissionDenied, UIGuidedAccessErrorFailed = NSIntegerMax } API_AVAILABLE(ios(12.2)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UIAccessibility.GuidedAccessError);
-typedef NS_ENUM(NSInteger, UIHingeStatus) { UIHingeStatusUnknown = 0, UIHingeStatusClosed = 1, UIHingeStatusPartiallyOpen = 2, UIHingeStatusFullyOpen = 3, } NS_SWIFT_NAME(UIHinge.Status) API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos);
 typedef NSString * UIImagePickerControllerInfoKey NS_TYPED_ENUM API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIImagePickerController.InfoKey);
-typedef id<NSCopying, NSObject> UIScribbleElementIdentifier NS_REFINED_FOR_SWIFT API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIInputViewStyle) { UIInputViewStyleDefault, UIInputViewStyleKeyboard, } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIInputView.Style);
-typedef NS_ENUM(CFIndex, UIKeyboardHIDUsage) { UIKeyboardHIDUsageKeyboardErrorRollOver = 0x01, UIKeyboardHIDUsageKeyboardPOSTFail = 0x02, UIKeyboardHIDUsageKeyboardErrorUndefined = 0x03, UIKeyboardHIDUsageKeyboardA = 0x04, UIKeyboardHIDUsageKeyboardB = 0x05, UIKeyboardHIDUsageKeyboardC = 0x06, UIKeyboardHIDUsageKeyboardD = 0x07, UIKeyboardHIDUsageKeyboardE = 0x08, UIKeyboardHIDUsageKeyboardF = 0x09, UIKeyboardHIDUsageKeyboardG = 0x0A, UIKeyboardHIDUsageKeyboardH = 0x0B, UIKeyboardHIDUsageKeyboardI = 0x0C, UIKeyboardHIDUsageKeyboardJ = 0x0D, UIKeyboardHIDUsageKeyboardK = 0x0E, UIKeyboardHIDUsageKeyboardL = 0x0F, UIKeyboardHIDUsageKeyboardM = 0x10, UIKeyboardHIDUsageKeyboardN = 0x11, UIKeyboardHIDUsageKeyboardO = 0x12, UIKeyboardHIDUsageKeyboardP = 0x13, UIKeyboardHIDUsageKeyboardQ = 0x14, UIKeyboardHIDUsageKeyboardR = 0x15, UIKeyboardHIDUsageKeyboardS = 0x16, UIKeyboardHIDUsageKeyboardT = 0x17, UIKeyboardHIDUsageKeyboardU = 0x18, UIKeyboardHIDUsageKeyboardV = 0x19, UIKeyboardHIDUsageKeyboardW = 0x1A, UIKeyboardHIDUsageKeyboardX = 0x1B, UIKeyboardHIDUsageKeyboardY = 0x1C, UIKeyboardHIDUsageKeyboardZ = 0x1D, UIKeyboardHIDUsageKeyboard1 = 0x1E, UIKeyboardHIDUsageKeyboard2 = 0x1F, UIKeyboardHIDUsageKeyboard3 = 0x20, UIKeyboardHIDUsageKeyboard4 = 0x21, UIKeyboardHIDUsageKeyboard5 = 0x22, UIKeyboardHIDUsageKeyboard6 = 0x23, UIKeyboardHIDUsageKeyboard7 = 0x24, UIKeyboardHIDUsageKeyboard8 = 0x25, UIKeyboardHIDUsageKeyboard9 = 0x26, UIKeyboardHIDUsageKeyboard0 = 0x27, UIKeyboardHIDUsageKeyboardReturnOrEnter = 0x28, UIKeyboardHIDUsageKeyboardEscape = 0x29, UIKeyboardHIDUsageKeyboardDeleteOrBackspace = 0x2A, UIKeyboardHIDUsageKeyboardTab = 0x2B, UIKeyboardHIDUsageKeyboardSpacebar = 0x2C, UIKeyboardHIDUsageKeyboardHyphen = 0x2D, UIKeyboardHIDUsageKeyboardEqualSign = 0x2E, UIKeyboardHIDUsageKeyboardOpenBracket = 0x2F, UIKeyboardHIDUsageKeyboardCloseBracket = 0x30, UIKeyboardHIDUsageKeyboardBackslash = 0x31, UIKeyboardHIDUsageKeyboardNonUSPound = 0x32, UIKeyboardHIDUsageKeyboardSemicolon = 0x33, UIKeyboardHIDUsageKeyboardQuote = 0x34, UIKeyboardHIDUsageKeyboardGraveAccentAndTilde = 0x35, UIKeyboardHIDUsageKeyboardComma = 0x36, UIKeyboardHIDUsageKeyboardPeriod = 0x37, UIKeyboardHIDUsageKeyboardSlash = 0x38, UIKeyboardHIDUsageKeyboardCapsLock = 0x39, UIKeyboardHIDUsageKeyboardF1 = 0x3A, UIKeyboardHIDUsageKeyboardF2 = 0x3B, UIKeyboardHIDUsageKeyboardF3 = 0x3C, UIKeyboardHIDUsageKeyboardF4 = 0x3D, UIKeyboardHIDUsageKeyboardF5 = 0x3E, UIKeyboardHIDUsageKeyboardF6 = 0x3F, UIKeyboardHIDUsageKeyboardF7 = 0x40, UIKeyboardHIDUsageKeyboardF8 = 0x41, UIKeyboardHIDUsageKeyboardF9 = 0x42, UIKeyboardHIDUsageKeyboardF10 = 0x43, UIKeyboardHIDUsageKeyboardF11 = 0x44, UIKeyboardHIDUsageKeyboardF12 = 0x45, UIKeyboardHIDUsageKeyboardPrintScreen = 0x46, UIKeyboardHIDUsageKeyboardScrollLock = 0x47, UIKeyboardHIDUsageKeyboardPause = 0x48, UIKeyboardHIDUsageKeyboardInsert = 0x49, UIKeyboardHIDUsageKeyboardHome = 0x4A, UIKeyboardHIDUsageKeyboardPageUp = 0x4B, UIKeyboardHIDUsageKeyboardDeleteForward = 0x4C, UIKeyboardHIDUsageKeyboardEnd = 0x4D, UIKeyboardHIDUsageKeyboardPageDown = 0x4E, UIKeyboardHIDUsageKeyboardRightArrow = 0x4F, UIKeyboardHIDUsageKeyboardLeftArrow = 0x50, UIKeyboardHIDUsageKeyboardDownArrow = 0x51, UIKeyboardHIDUsageKeyboardUpArrow = 0x52, UIKeyboardHIDUsageKeypadNumLock = 0x53, UIKeyboardHIDUsageKeypadSlash = 0x54, UIKeyboardHIDUsageKeypadAsterisk = 0x55, UIKeyboardHIDUsageKeypadHyphen = 0x56, UIKeyboardHIDUsageKeypadPlus = 0x57, UIKeyboardHIDUsageKeypadEnter = 0x58, UIKeyboardHIDUsageKeypad1 = 0x59, UIKeyboardHIDUsageKeypad2 = 0x5A, UIKeyboardHIDUsageKeypad3 = 0x5B, UIKeyboardHIDUsageKeypad4 = 0x5C, UIKeyboardHIDUsageKeypad5 = 0x5D, UIKeyboardHIDUsageKeypad6 = 0x5E, UIKeyboardHIDUsageKeypad7 = 0x5F, UIKeyboardHIDUsageKeypad8 = 0x60, UIKeyboardHIDUsageKeypad9 = 0x61, UIKeyboardHIDUsageKeypad0 = 0x62, UIKeyboardHIDUsageKeypadPeriod = 0x63, UIKeyboardHIDUsageKeyboardNonUSBackslash = 0x64, UIKeyboardHIDUsageKeyboardApplication = 0x65, UIKeyboardHIDUsageKeyboardPower = 0x66, UIKeyboardHIDUsageKeypadEqualSign = 0x67, UIKeyboardHIDUsageKeyboardF13 = 0x68, UIKeyboardHIDUsageKeyboardF14 = 0x69, UIKeyboardHIDUsageKeyboardF15 = 0x6A, UIKeyboardHIDUsageKeyboardF16 = 0x6B, UIKeyboardHIDUsageKeyboardF17 = 0x6C, UIKeyboardHIDUsageKeyboardF18 = 0x6D, UIKeyboardHIDUsageKeyboardF19 = 0x6E, UIKeyboardHIDUsageKeyboardF20 = 0x6F, UIKeyboardHIDUsageKeyboardF21 = 0x70, UIKeyboardHIDUsageKeyboardF22 = 0x71, UIKeyboardHIDUsageKeyboardF23 = 0x72, UIKeyboardHIDUsageKeyboardF24 = 0x73, UIKeyboardHIDUsageKeyboardExecute = 0x74, UIKeyboardHIDUsageKeyboardHelp = 0x75, UIKeyboardHIDUsageKeyboardMenu = 0x76, UIKeyboardHIDUsageKeyboardSelect = 0x77, UIKeyboardHIDUsageKeyboardStop = 0x78, UIKeyboardHIDUsageKeyboardAgain = 0x79, UIKeyboardHIDUsageKeyboardUndo = 0x7A, UIKeyboardHIDUsageKeyboardCut = 0x7B, UIKeyboardHIDUsageKeyboardCopy = 0x7C, UIKeyboardHIDUsageKeyboardPaste = 0x7D, UIKeyboardHIDUsageKeyboardFind = 0x7E, UIKeyboardHIDUsageKeyboardMute = 0x7F, UIKeyboardHIDUsageKeyboardVolumeUp = 0x80, UIKeyboardHIDUsageKeyboardVolumeDown = 0x81, UIKeyboardHIDUsageKeyboardLockingCapsLock = 0x82, UIKeyboardHIDUsageKeyboardLockingNumLock = 0x83, UIKeyboardHIDUsageKeyboardLockingScrollLock = 0x84, UIKeyboardHIDUsageKeypadComma = 0x85, UIKeyboardHIDUsageKeypadEqualSignAS400 = 0x86, UIKeyboardHIDUsageKeyboardInternational1 = 0x87, UIKeyboardHIDUsageKeyboardInternational2 = 0x88, UIKeyboardHIDUsageKeyboardInternational3 = 0x89, UIKeyboardHIDUsageKeyboardInternational4 = 0x8A, UIKeyboardHIDUsageKeyboardInternational5 = 0x8B, UIKeyboardHIDUsageKeyboardInternational6 = 0x8C, UIKeyboardHIDUsageKeyboardInternational7 = 0x8D, UIKeyboardHIDUsageKeyboardInternational8 = 0x8E, UIKeyboardHIDUsageKeyboardInternational9 = 0x8F, UIKeyboardHIDUsageKeyboardLANG1 = 0x90, UIKeyboardHIDUsageKeyboardLANG2 = 0x91, UIKeyboardHIDUsageKeyboardLANG3 = 0x92, UIKeyboardHIDUsageKeyboardLANG4 = 0x93, UIKeyboardHIDUsageKeyboardLANG5 = 0x94, UIKeyboardHIDUsageKeyboardLANG6 = 0x95, UIKeyboardHIDUsageKeyboardLANG7 = 0x96, UIKeyboardHIDUsageKeyboardLANG8 = 0x97, UIKeyboardHIDUsageKeyboardLANG9 = 0x98, UIKeyboardHIDUsageKeyboardAlternateErase = 0x99, UIKeyboardHIDUsageKeyboardSysReqOrAttention = 0x9A, UIKeyboardHIDUsageKeyboardCancel = 0x9B, UIKeyboardHIDUsageKeyboardClear = 0x9C, UIKeyboardHIDUsageKeyboardPrior = 0x9D, UIKeyboardHIDUsageKeyboardReturn = 0x9E, UIKeyboardHIDUsageKeyboardSeparator = 0x9F, UIKeyboardHIDUsageKeyboardOut = 0xA0, UIKeyboardHIDUsageKeyboardOper = 0xA1, UIKeyboardHIDUsageKeyboardClearOrAgain = 0xA2, UIKeyboardHIDUsageKeyboardCrSelOrProps = 0xA3, UIKeyboardHIDUsageKeyboardExSel = 0xA4, UIKeyboardHIDUsageKeyboardLeftControl = 0xE0, UIKeyboardHIDUsageKeyboardLeftShift = 0xE1, UIKeyboardHIDUsageKeyboardLeftAlt = 0xE2, UIKeyboardHIDUsageKeyboardLeftGUI = 0xE3, UIKeyboardHIDUsageKeyboardRightControl = 0xE4, UIKeyboardHIDUsageKeyboardRightShift = 0xE5, UIKeyboardHIDUsageKeyboardRightAlt = 0xE6, UIKeyboardHIDUsageKeyboardRightGUI = 0xE7, UIKeyboardHIDUsageKeyboard_Reserved = 0xFFFF, UIKeyboardHIDUsageKeyboardHangul = UIKeyboardHIDUsageKeyboardLANG1, UIKeyboardHIDUsageKeyboardHanja = UIKeyboardHIDUsageKeyboardLANG2, UIKeyboardHIDUsageKeyboardKanaSwitch = UIKeyboardHIDUsageKeyboardLANG1, UIKeyboardHIDUsageKeyboardAlphanumericSwitch = UIKeyboardHIDUsageKeyboardLANG2, UIKeyboardHIDUsageKeyboardKatakana = UIKeyboardHIDUsageKeyboardLANG3, UIKeyboardHIDUsageKeyboardHiragana = UIKeyboardHIDUsageKeyboardLANG4, UIKeyboardHIDUsageKeyboardZenkakuHankakuKanji = UIKeyboardHIDUsageKeyboardLANG5, } API_UNAVAILABLE(watchos) API_AVAILABLE(ios(13.4), tvos(13.4)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UILetterformAwareSizingRule) { UILetterformAwareSizingRuleTypographic, UILetterformAwareSizingRuleOversize, } API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIListContentTextAlignment) { UIListContentTextAlignmentNatural, UIListContentTextAlignmentCenter, UIListContentTextAlignmentJustified } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UIListContentTextTransform) { UIListContentTextTransformNone, UIListContentTextTransformUppercase, UIListContentTextTransformLowercase, UIListContentTextTransformCapitalized } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
@@ -1064,19 +956,10 @@ typedef NS_ENUM(NSInteger, UIBarContainerBehavior) { UIBarContainerBehaviorAutom
 typedef NS_ENUM(NSInteger, UIVerticalBarCompressionBehavior) { UIVerticalBarCompressionBehaviorAutomatic = 0, UIVerticalBarCompressionBehaviorPrefersBarItems API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 1, UIVerticalBarCompressionBehaviorPrefersTabBar API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 2, } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSUInteger, UIScrollType) { UIScrollTypeDiscrete, UIScrollTypeContinuous, } API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
 typedef NS_OPTIONS(NSInteger, UIScrollTypeMask) { UIScrollTypeMaskDiscrete = 1 << UIScrollTypeDiscrete, UIScrollTypeMaskContinuous = 1 << UIScrollTypeContinuous, UIScrollTypeMaskAll = UIScrollTypeMaskDiscrete | UIScrollTypeMaskContinuous, } API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
-typedef NS_ENUM(NSUInteger, UIPasteControlDisplayMode) { UIPasteControlDisplayModeIconAndLabel, UIPasteControlDisplayModeIconOnly, UIPasteControlDisplayModeLabelOnly, UIPasteControlDisplayModeArrowAndLabel } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIPasteControl.DisplayMode);
-typedef NSString * UIPasteboardDetectionPattern NS_TYPED_ENUM API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIPasteboard.DetectionPattern);
-typedef NS_ENUM(NSInteger, UIPencilPreferredAction) { UIPencilPreferredActionIgnore = 0, UIPencilPreferredActionSwitchEraser, UIPencilPreferredActionSwitchPrevious, UIPencilPreferredActionShowColorPalette, UIPencilPreferredActionShowInkAttributes API_AVAILABLE(ios(16.0), visionos(26.2)), UIPencilPreferredActionShowContextualPalette API_AVAILABLE(ios(17.5), visionos(26.2)), UIPencilPreferredActionRunSystemShortcut API_AVAILABLE(ios(17.5), visionos(26.2)), } API_AVAILABLE(ios(12.1), visionos(26.2)) API_UNAVAILABLE(watchos, tvos);
-typedef NS_ENUM(NSUInteger, UIPencilInteractionPhase) { UIPencilInteractionPhaseBegan, UIPencilInteractionPhaseChanged, UIPencilInteractionPhaseEnded, UIPencilInteractionPhaseCancelled, } API_AVAILABLE(ios(17.5), visionos(26.2)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UIPencilInteraction.Phase);
-typedef NS_ENUM(NSInteger, UIPointerEffectTintMode) { UIPointerEffectTintModeNone = 0, UIPointerEffectTintModeOverlay, UIPointerEffectTintModeUnderlay, } API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(watchos, tvos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UIPressPhase) { UIPressPhaseBegan, UIPressPhaseChanged, UIPressPhaseStationary, UIPressPhaseEnded, UIPressPhaseCancelled, } API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIPress.Phase);
-typedef NS_ENUM(NSInteger, UIPressType) { UIPressTypeUpArrow, UIPressTypeDownArrow, UIPressTypeLeftArrow, UIPressTypeRightArrow, UIPressTypeSelect, UIPressTypeMenu, UIPressTypePlayPause, UIPressTypePageUp API_AVAILABLE(tvos(14.3)) API_UNAVAILABLE(ios, watchos) = 30, UIPressTypePageDown API_AVAILABLE(tvos(14.3)) API_UNAVAILABLE(ios, watchos) = 31, UIPressTypeTVRemoteOneTwoThree API_AVAILABLE(tvos(18.1)) API_UNAVAILABLE(ios, watchos, visionos) = 32, UIPressTypeTVRemoteFourColors API_AVAILABLE(tvos(18.1)) API_UNAVAILABLE(ios, watchos, visionos) = 33, } API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIPress.PressType);
 typedef NSDictionary<NSAttributedStringKey, id> * _Nonnull(^UITextAttributesConversionHandler)(NSDictionary<NSAttributedStringKey, id> * _Nonnull) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIEditingInteractionConfiguration) { UIEditingInteractionConfigurationNone = 0, UIEditingInteractionConfigurationDefault = 1, } API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
 typedef NS_ERROR_ENUM(UISceneErrorDomain, UISceneErrorCode) { UISceneErrorCodeMultipleScenesNotSupported, UISceneErrorCodeRequestDenied, UISceneErrorCodeGeometryRequestUnsupported API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 100, UISceneErrorCodeGeometryRequestDenied API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) } API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UISegmentedControlStyle) { UISegmentedControlStylePlain, UISegmentedControlStyleBordered, UISegmentedControlStyleBar, UISegmentedControlStyleBezeled, } API_DEPRECATED("The segmentedControlStyle property no longer has any effect", ios(2.0, 7.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
-typedef NS_ENUM(NSInteger, UICornerCurve) { UICornerCurveAutomatic, UICornerCurveCircular, UICornerCurveContinuous, } API_UNAVAILABLE(watchos) API_AVAILABLE(ios(17.0), visionos(1.0)) API_UNAVAILABLE(tvos, watchos);
-typedef NS_ENUM(NSInteger, UISpringLoadedInteractionEffectState) { UISpringLoadedInteractionEffectStateInactive, UISpringLoadedInteractionEffectStatePossible, UISpringLoadedInteractionEffectStateActivating, UISpringLoadedInteractionEffectStateActivated, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_ENUM(NSInteger, UILineBreakMode) { UILineBreakModeWordWrap = 0, UILineBreakModeCharacterWrap, UILineBreakModeClip, UILineBreakModeHeadTruncation, UILineBreakModeTailTruncation, UILineBreakModeMiddleTruncation, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UITextAlignment) { UITextAlignmentLeft = 0, UITextAlignmentCenter, UITextAlignmentRight, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef void(^UISymbolEffectCompletion)(UISymbolEffectCompletionContext *context) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
@@ -1286,11 +1169,6 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @property (nonatomic, readonly) UIDragItem *dragItem;
 @end
 
-@protocol UIDragAnimating <NSObject>
-- (void)addAnimations:(void (^)(void))a0;
-- (void)addCompletion:(void (^)(void))a0;
-@end
-
 @protocol UICollectionViewDropPlaceholderContext <UIDragAnimating>
 - (BOOL)commitInsertionWithDataSourceUpdates:(void (^)(void))a0;
 - (BOOL)deletePlaceholder;
@@ -1335,58 +1213,6 @@ NS_REFINED_FOR_SWIFT @protocol UIContentView <NSObject>
 - (void)performUsingPresentationValues:(void (^)(void))a0 NS_SWIFT_NAME(performUsingPresentationValues(_:));
 @end
 
-@protocol UIDragDropSession <NSObject>
-- (BOOL)canLoadObjectsOfClass:(Class)a0;
-- (BOOL)hasItemsConformingToTypeIdentifiers:(id)a0;
-- (CGPoint)locationInView:(id)a0;
-@property (nonatomic, readonly) BOOL allowsMoveOperation;
-@property (nonatomic, readonly) NSArray *items;
-@property (nonatomic, readonly, getter=isRestrictedToDraggingApplication) BOOL restrictedToDraggingApplication;
-@end
-
-@protocol UIDragInteractionDelegate <NSObject>
-- (id)dragInteraction:(id)a0 itemsForBeginningSession:(id)a1;
-@optional
-- (BOOL)dragInteraction:(id)a0 prefersFullSizePreviewsForSession:(id)a1;
-- (BOOL)dragInteraction:(id)a0 sessionAllowsMoveOperation:(id)a1;
-- (BOOL)dragInteraction:(id)a0 sessionIsRestrictedToDraggingApplication:(id)a1;
-- (id)dragInteraction:(id)a0 itemsForAddingToSession:(id)a1 withTouchAtPoint:(CGPoint)a2;
-- (id)dragInteraction:(id)a0 previewForCancellingItem:(id)a1 withDefault:(id)a2;
-- (id)dragInteraction:(id)a0 previewForLiftingItem:(id)a1 session:(id)a2 NS_SWIFT_NAME(dragInteraction(_:previewForLifting:session:));
-- (id)dragInteraction:(id)a0 sessionForAddingItems:(id)a1 withTouchAtPoint:(CGPoint)a2;
-- (void)dragInteraction:(id)a0 item:(id)a1 willAnimateCancelWithAnimator:(id)a2 NS_SWIFT_NAME(dragInteraction(_:item:willAnimateCancelWith:));
-- (void)dragInteraction:(id)a0 session:(id)a1 didEndWithOperation:(NSUInteger)a2;
-- (void)dragInteraction:(id)a0 session:(id)a1 willAddItems:(id)a2 forInteraction:(id)a3;
-- (void)dragInteraction:(id)a0 session:(id)a1 willEndWithOperation:(NSUInteger)a2;
-- (void)dragInteraction:(id)a0 sessionDidMove:(id)a1;
-- (void)dragInteraction:(id)a0 sessionDidTransferItems:(id)a1;
-- (void)dragInteraction:(id)a0 sessionWillBegin:(id)a1;
-- (void)dragInteraction:(id)a0 willAnimateLiftWithAnimator:(id)a1 session:(id)a2 NS_SWIFT_NAME(dragInteraction(_:willAnimateLiftWith:session:));
-@end
-
-@protocol UIDragSession <UIDragDropSession>
-@property (nonatomic, strong) id localContext;
-@end
-
-@protocol UIDropInteractionDelegate <NSObject>
-@optional
-- (BOOL)dropInteraction:(id)a0 canHandleSession:(id)a1;
-- (id)dropInteraction:(id)a0 previewForDroppingItem:(id)a1 withDefault:(id)a2;
-- (id)dropInteraction:(id)a0 sessionDidUpdate:(id)a1;
-- (void)dropInteraction:(id)a0 concludeDrop:(id)a1;
-- (void)dropInteraction:(id)a0 item:(id)a1 willAnimateDropWithAnimator:(id)a2 NS_SWIFT_NAME(dropInteraction(_:item:willAnimateDropWith:));
-- (void)dropInteraction:(id)a0 performDrop:(id)a1;
-- (void)dropInteraction:(id)a0 sessionDidEnd:(id)a1;
-- (void)dropInteraction:(id)a0 sessionDidEnter:(id)a1;
-- (void)dropInteraction:(id)a0 sessionDidExit:(id)a1;
-@end
-
-@protocol UIDropSession <NSProgressReporting, UIDragDropSession>
-- (id)loadObjectsOfClass:(Class)a0 completion:(void (^)(void))a1;
-@property (nonatomic) NSUInteger progressIndicatorStyle;
-@property (nonatomic, readonly) id<UIDragSession> localDragSession NS_SWIFT_NAME(localDragSession);
-@end
-
 @protocol UIEditMenuInteractionAnimating <NSObject>
 - (void)addAnimations:(void (^)(void))a0;
 - (void)addCompletion:(void (^)(void))a0;
@@ -1407,48 +1233,6 @@ NS_REFINED_FOR_SWIFT @protocol UIContentView <NSObject>
 - (void)findInteraction:(id)a0 didEndFindSession:(id)a1;
 @end
 
-@protocol UIFocusAnimationContext <NSObject>
-@property (nonatomic, readonly) double duration;
-@end
-
-@protocol UIFocusDebuggerOutput <NSObject>
-@end
-
-@protocol UIFocusEnvironment <NSObject>
-- (BOOL)shouldUpdateFocusInContext:(id)a0;
-- (void)didUpdateFocusInContext:(id)a0 withAnimationCoordinator:(id)a1;
-- (void)setNeedsFocusUpdate;
-- (void)updateFocusIfNeeded;
-@property (copy, nonatomic, readonly) NSArray *preferredFocusEnvironments;
-@property (nonatomic, readonly, strong) id<UIFocusItemContainer> focusItemContainer NS_SWIFT_NAME(focusItemContainer);
-@property (nonatomic, readonly, weak) id<UIFocusEnvironment> parentFocusEnvironment NS_SWIFT_NAME(parentFocusEnvironment);
-@optional
-@property (copy, nonatomic, readonly) NSString *focusGroupIdentifier;
-@property (nonatomic, readonly, weak) UIView *preferredFocusedView;
-@end
-
-@protocol UIFocusItem <UIFocusEnvironment>
-@property (nonatomic, readonly) BOOL canBecomeFocused;
-@property (nonatomic, readonly) CGRect frame;
-@optional
-- (void)didHintFocusMovement:(id)a0;
-@property (copy, nonatomic, readonly) UIFocusEffect *focusEffect;
-@property (nonatomic, readonly) BOOL isTransparentFocusItem;
-@property (nonatomic, readonly) NSInteger focusGroupPriority;
-@property (nonatomic, readonly) NSInteger focusItemDeferralMode;
-@end
-
-@protocol UIFocusItemContainer <NSObject>
-- (id)focusItemsInRect:(CGRect)a0;
-@property (nonatomic, readonly, strong) id<UICoordinateSpace> coordinateSpace NS_SWIFT_NAME(coordinateSpace);
-@end
-
-@protocol UIFocusItemScrollableContainer <UIFocusItemContainer>
-@property (nonatomic, readonly) CGSize contentSize;
-@property (nonatomic, readonly) CGSize visibleSize;
-@property (nonatomic, readwrite) CGPoint contentOffset;
-@end
-
 @protocol UIGuidedAccessRestrictionDelegate <NSObject>
 - (id)textForGuidedAccessRestrictionWithIdentifier:(id)a0;
 - (void)guidedAccessRestrictionWithIdentifier:(id)a0 didChangeState:(NSInteger)a1;
@@ -1457,29 +1241,11 @@ NS_REFINED_FOR_SWIFT @protocol UIContentView <NSObject>
 - (id)detailTextForGuidedAccessRestrictionWithIdentifier:(id)a0;
 @end
 
-NS_REFINED_FOR_SWIFT @protocol UIHoverEffect <NSCopying, NSObject>
-@end
-
 @protocol UIImagePickerControllerDelegate <NSObject>
 @optional
 - (void)imagePickerController:(id)a0 didFinishPickingImage:(id)a1 editingInfo:(id)a2;
 - (void)imagePickerController:(id)a0 didFinishPickingMediaWithInfo:(id)a1;
 - (void)imagePickerControllerDidCancel:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @protocol UIIndirectScribbleInteractionDelegate <NSObject>
-- (BOOL)indirectScribbleInteraction:(id)a0 isElementFocused:(id)a1;
-- (CGRect)indirectScribbleInteraction:(id)a0 frameForElement:(id)a1;
-- (void)indirectScribbleInteraction:(id)a0 focusElementIfNeeded:(id)a1 referencePoint:(CGPoint)a2 completion:(void (^)(void))a3;
-- (void)indirectScribbleInteraction:(id)a0 requestElementsInRect:(CGRect)a1 completion:(void (^)(void))a2;
-@optional
-- (BOOL)indirectScribbleInteraction:(id)a0 shouldDelayFocusForElement:(id)a1;
-- (void)indirectScribbleInteraction:(id)a0 didFinishWritingInElement:(id)a1;
-- (void)indirectScribbleInteraction:(id)a0 willBeginWritingInElement:(id)a1;
-@end
-
-@protocol UIItemProviderPresentationSizeProviding <NSObject>
-@property (nonatomic, readonly) CGSize preferredPresentationSizeForItemProvider;
 @end
 
 @protocol UIItemProviderReadingAugmentationDesignating <NSItemProviderReading>
@@ -1490,21 +1256,6 @@ NS_REFINED_FOR_SWIFT @protocol UIIndirectScribbleInteractionDelegate <NSObject>
 + (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 requestedClass:(Class)a2 error:(id *)a3;
 @property (class, copy, nonatomic, readonly) NSArray *additionalLeadingReadableTypeIdentifiersForItemProvider;
 @property (class, copy, nonatomic, readonly) NSArray *additionalTrailingReadableTypeIdentifiersForItemProvider;
-@end
-
-@protocol UILargeContentViewerInteractionDelegate <NSObject>
-@optional
-- (id)largeContentViewerInteraction:(id)a0 itemAtPoint:(CGPoint)a1;
-- (id)viewControllerForLargeContentViewerInteraction:(id)a0;
-- (void)largeContentViewerInteraction:(id)a0 didEndOnItem:(id)a1 atPoint:(CGPoint)a2;
-@end
-
-@protocol UILargeContentViewerItem <NSObject>
-@property (assign, nonatomic, readonly) BOOL scalesLargeContentImage;
-@property (assign, nonatomic, readonly) BOOL showsLargeContentViewer;
-@property (assign, nonatomic, readonly) UIEdgeInsets largeContentImageInsets;
-@property (copy, nonatomic, readonly) NSString *largeContentTitle;
-@property (nonatomic, readonly, strong) UIImage *largeContentImage;
 @end
 
 @protocol UILayoutGuideAspectFitting <NSObject>
@@ -1530,20 +1281,6 @@ NS_REFINED_FOR_SWIFT @protocol UIIndirectScribbleInteractionDelegate <NSObject>
 + (id)objectWithRestorationIdentifierPath:(id)a0 coder:(id)a1;
 @end
 
-@protocol UIPasteConfigurationSupporting <NSObject>
-@property (copy, nonatomic) UIPasteConfiguration *pasteConfiguration;
-@optional
-- (BOOL)canPasteItemProviders:(id)a0;
-- (void)pasteItemProviders:(id)a0 NS_SWIFT_NAME(paste(itemProviders:));
-@end
-
-@protocol UIPencilInteractionDelegate <NSObject>
-@optional
-- (void)pencilInteraction:(id)a0 didReceiveSqueeze:(id)a1 NS_SWIFT_NAME(pencilInteraction(_:didReceiveSqueeze:));
-- (void)pencilInteraction:(id)a0 didReceiveTap:(id)a1 NS_SWIFT_NAME(pencilInteraction(_:didReceiveTap:));
-- (void)pencilInteractionDidTap:(id)a0;
-@end
-
 @protocol UIPickerViewAccessibilityDelegate <UIPickerViewDelegate>
 @optional
 - (id)pickerView:(id)a0 accessibilityAttributedHintForComponent:(NSInteger)a1;
@@ -1552,19 +1289,6 @@ NS_REFINED_FOR_SWIFT @protocol UIIndirectScribbleInteractionDelegate <NSObject>
 - (id)pickerView:(id)a0 accessibilityHintForComponent:(NSInteger)a1;
 - (id)pickerView:(id)a0 accessibilityLabelForComponent:(NSInteger)a1;
 - (id)pickerView:(id)a0 accessibilityUserInputLabelsForComponent:(NSInteger)a1;
-@end
-
-@protocol UIPointerInteractionAnimating <NSObject>
-- (void)addAnimations:(void (^)(void))a0;
-- (void)addCompletion:(void (^)(void))a0;
-@end
-
-@protocol UIPointerInteractionDelegate <NSObject>
-@optional
-- (id)pointerInteraction:(id)a0 regionForRequest:(id)a1 defaultRegion:(id)a2;
-- (id)pointerInteraction:(id)a0 styleForRegion:(id)a1;
-- (void)pointerInteraction:(id)a0 willEnterRegion:(id)a1 animator:(id)a2;
-- (void)pointerInteraction:(id)a0 willExitRegion:(id)a1 animator:(id)a2 NS_SWIFT_NAME(pointerInteraction(_:willExit:animator:));
 @end
 
 @protocol UIPopoverControllerDelegate <NSObject>
@@ -1663,14 +1387,6 @@ NS_REFINED_FOR_SWIFT @protocol UIIndirectScribbleInteractionDelegate <NSObject>
 - (void)useSelectionForFind:(id)a0;
 @end
 
-@protocol UIScribbleInteractionDelegate <NSObject>
-@optional
-- (BOOL)scribbleInteraction:(id)a0 shouldBeginAtLocation:(CGPoint)a1 NS_SWIFT_NAME(scribbleInteraction(_:shouldBeginAt:));
-- (BOOL)scribbleInteractionShouldDelayFocus:(id)a0;
-- (void)scribbleInteractionDidFinishWriting:(id)a0;
-- (void)scribbleInteractionWillBeginWriting:(id)a0;
-@end
-
 @protocol UIScrollViewAccessibilityDelegate <UIScrollViewDelegate>
 @optional
 - (id)accessibilityAttributedScrollStatusForScrollView:(id)a0;
@@ -1707,10 +1423,6 @@ NS_REFINED_FOR_SWIFT @protocol UIIndirectScribbleInteractionDelegate <NSObject>
 - (void)setSearchTokenResult:(id)a0;
 @end
 
-NS_REFINED_FOR_SWIFT @protocol UIShapeProvider <NSObject>
-- (id)resolvedShapeInContext:(id)a0;
-@end
-
 @protocol UISheetPresentationControllerDelegate <UIAdaptivePresentationControllerDelegate>
 @optional
 - (void)sheetPresentationControllerDidChangeSelectedDetentIdentifier:(id)a0;
@@ -1719,27 +1431,6 @@ NS_REFINED_FOR_SWIFT @protocol UIShapeProvider <NSObject>
 @protocol UISheetPresentationControllerDetentResolutionContext <NSObject>
 @property (nonatomic, readonly) UITraitCollection *containerTraitCollection;
 @property (nonatomic, readonly) double maximumDetentValue;
-@end
-
-@protocol UISpringLoadedInteractionBehavior <NSObject>
-- (BOOL)shouldAllowInteraction:(id)a0 withContext:(id)a1;
-@optional
-- (void)interactionDidFinish:(id)a0;
-@end
-
-@protocol UISpringLoadedInteractionContext <NSObject>
-- (CGPoint)locationInView:(id)a0;
-@property (nonatomic, readonly) NSInteger state;
-@property (nonatomic, strong) UIView *targetView;
-@property (nonatomic, strong) id targetItem;
-@end
-
-@protocol UISpringLoadedInteractionEffect <NSObject>
-- (void)interaction:(id)a0 didChangeWithContext:(id)a1;
-@end
-
-@protocol UISpringLoadedInteractionSupporting <NSObject>
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @protocol UIStateRestoring <NSObject>
@@ -1953,11 +1644,6 @@ NS_REFINED_FOR_SWIFT @protocol UITextSearching <NSObject>
 
 @protocol UITextSelectionHighlightView <UICoordinateSpace>
 @property (nonatomic, strong) NSArray *selectionRects;
-@end
-
-@protocol UIToolTipInteractionDelegate <NSObject>
-@optional
-- (id)toolTipInteraction:(id)a0 configurationAtPoint:(CGPoint)a1;
 @end
 
 @protocol UIVideoEditorControllerDelegate <NSObject>
