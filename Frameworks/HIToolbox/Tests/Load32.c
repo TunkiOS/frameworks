@@ -227,6 +227,15 @@ int main(void) {
         DisposeWindow(sheet);
         DisposeWindow(parent);
     }
+    // With the button up, a region drag ends where it began.
+    {
+        Rect limit = { 0, 0, 100, 100 }, slop = { 0, 0, 120, 120 };
+        long moved = DragGrayRgn(NULL, (Point){ 10, 10 }, &limit, &slop, 0, NULL);
+        if (moved != 0) {
+            printf("DragGrayRgn: moved %ld with no mouse\n", moved);
+            failures++;
+        }
+    }
     // A window's class and attributes, its number, and the settings the
     // window server keeps.
     if (!(GetAvailableWindowAttributes(kDocumentWindowClass) & kWindowToolbarButtonAttribute)
@@ -261,6 +270,15 @@ int main(void) {
             || HIWindowSetContentBorderThickness(changing, &border) != noError
             || HIWindowGetContentBorderThickness(changing).bottom != 32) {
             printf("HIWindowGetCGWindowID: the number or the settings are wrong\n");
+            failures++;
+        }
+        // A proxy: none at first, then a file not yet saved, then removed.
+        AliasHandle alias = NULL;
+        if (GetWindowProxyAlias(changing, &alias) != -5602 || TrackWindowProxyDrag(changing, (Point){ 0, 0 }) != -5602
+            || SetWindowProxyCreatorAndType(changing, 'ttxt', 'TEXT', 0) != noError
+            || TrackWindowProxyDrag(changing, (Point){ 0, 0 }) != -5607 || RemoveWindowProxy(changing) != noError
+            || TrackWindowProxyDrag(changing, (Point){ 0, 0 }) != -5602) {
+            printf("SetWindowProxyCreatorAndType: the proxy did not come and go\n");
             failures++;
         }
         DisposeWindow(changing);

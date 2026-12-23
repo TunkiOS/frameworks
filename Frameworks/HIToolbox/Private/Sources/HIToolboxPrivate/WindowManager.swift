@@ -99,6 +99,8 @@ public final class WindowModel {
     /// The settings the window server keeps: number, sharing, backing,
     /// content border, changed features, availability, picture.
     public var settings = WindowSettings()
+    /// The file the title bar stands for.
+    public var proxy = WindowProxy()
     /// SetWindowAlpha's opacity, from 0 to 1, for the host that shows it.
     public var alpha = 1.0
     /// SetWindowResizeLimits' smallest and largest content sizes; GrowWindow

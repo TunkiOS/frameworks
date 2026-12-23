@@ -459,6 +459,28 @@ typedef UInt32 ATSFontRef;
 #include <HIToolbox/HIToolboxPortableTypes32.h>
 /// The number the window server knows a window by.
 typedef uint32_t CGWindowID;
+/// A file system reference: the File Manager's record, opaque here.
+struct FSRef {
+    /// Hidden.
+    UInt8 hidden[80];
+};
+/// The FS reference record.
+typedef struct FSRef FSRef;
+/// An alias record's header, which the Alias Manager follows with more.
+struct AliasRecord {
+    /// Hidden.
+    UInt8 hidden[6];
+};
+/// The alias record.
+typedef struct AliasRecord AliasRecord;
+/// A pointer to an alias record.
+typedef AliasRecord *AliasPtr;
+/// A handle to an alias record.
+typedef AliasPtr *AliasHandle;
+/// The procedure DragGrayRgn calls while the mouse moves.
+typedef void (*DragGrayRgnProcPtr)(void);
+/// DragGrayRgnProcPtr's universal procedure pointer, the pointer itself.
+typedef DragGrayRgnProcPtr DragGrayRgnUPP;
 #endif
 
 /// QD's functions that the 32-bit Window Manager calls, which the 32-bit QD
@@ -501,6 +523,8 @@ typedef RegionToRectsProcPtr RegionToRectsUPP;
 extern OSStatus QDRegionToRects(RgnHandle rgn, SInt32 dir, RegionToRectsUPP proc, void *userData);
 /// The main screen's device.
 extern GDHandle GetMainDevice(void);
+/// Converts a point from the current port's coordinates to global ones.
+extern void LocalToGlobal(Point *pt);
 #ifdef __cplusplus
 }
 #endif

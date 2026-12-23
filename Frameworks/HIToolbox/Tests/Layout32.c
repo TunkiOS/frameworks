@@ -64,14 +64,6 @@ _Static_assert(sizeof(struct ProcessSerialNumber) == 8, "struct ProcessSerialNum
 _Static_assert(_Alignof(struct ProcessSerialNumber) == 2, "struct ProcessSerialNumber");
 _Static_assert(sizeof(ProcessSerialNumber) == 8, "ProcessSerialNumber");
 _Static_assert(_Alignof(ProcessSerialNumber) == 2, "ProcessSerialNumber");
-_Static_assert(sizeof(struct FSRef) == 80, "struct FSRef");
-_Static_assert(_Alignof(struct FSRef) == 1, "struct FSRef");
-_Static_assert(sizeof(FSRef) == 80, "FSRef");
-_Static_assert(_Alignof(FSRef) == 1, "FSRef");
-_Static_assert(sizeof(struct AliasRecord) == 6, "struct AliasRecord");
-_Static_assert(_Alignof(struct AliasRecord) == 1, "struct AliasRecord");
-_Static_assert(sizeof(AliasRecord) == 6, "AliasRecord");
-_Static_assert(_Alignof(AliasRecord) == 1, "AliasRecord");
 _Static_assert(sizeof(struct Pattern) == 8, "struct Pattern");
 _Static_assert(_Alignof(struct Pattern) == 1, "struct Pattern");
 _Static_assert(sizeof(Pattern) == 8, "Pattern");

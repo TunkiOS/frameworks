@@ -28,16 +28,6 @@ struct ProcessSerialNumber {
 typedef struct ProcessSerialNumber ProcessSerialNumber;
 typedef short CharParameter;
 typedef SInt64 LongDateTime;
-struct FSRef {
-    UInt8 hidden[80];
-};
-typedef struct FSRef FSRef;
-struct AliasRecord {
-    UInt8 hidden[6];
-};
-typedef struct AliasRecord AliasRecord;
-typedef AliasRecord *AliasPtr;
-typedef AliasPtr *AliasHandle;
 typedef SInt16 FMFontFamily;
 typedef SInt16 FMFontStyle;
 typedef uint32_t CGDirectDisplayID;
@@ -67,8 +57,6 @@ typedef struct Picture Picture;
 typedef Picture *PicPtr;
 typedef PicPtr *PicHandle;
 typedef short TruncCode;
-typedef void (*DragGrayRgnProcPtr)(void);
-typedef DragGrayRgnProcPtr DragGrayRgnUPP;
 typedef SInt16 IconTransformType;
 struct OpaquePasteboardRef;
 typedef struct OpaquePasteboardRef *PasteboardRef;
