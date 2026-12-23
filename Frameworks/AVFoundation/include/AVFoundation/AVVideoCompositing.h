@@ -40,6 +40,7 @@ API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(w
 @property (readonly, nonatomic) AVPixelAspectRatio pixelAspectRatio;
 @property (readonly, nonatomic) AVEdgeWidths edgeWidths;
 @property (readonly, nonatomic) BOOL highQualityRendering;
+/// How several tracks of pictures become one. Not offered here.
 @property (readonly, nonatomic) AVVideoComposition * _Nonnull videoComposition;
 - (nullable CVPixelBufferRef)newPixelBuffer __attribute__((cf_returns_retained));
 @end
@@ -81,7 +82,7 @@ API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(w
 @property (readonly, nonatomic) AVVideoCompositionRenderContext * _Nonnull renderContext;
 @property (readonly, nonatomic) CMTime compositionTime;
 @property (readonly, nonatomic) NSArray<NSNumber *> * _Nonnull sourceTrackIDs;
-@property (readonly, nonatomic) NSArray<NSNumber *> *sourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+@property (readonly, nonatomic, nonnull) NSArray<NSNumber *> *sourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 @property (readonly, nonatomic) id<AVVideoCompositionInstruction> _Nonnull videoCompositionInstruction;
 - (nullable CVPixelBufferRef)sourceFrameByTrackID:(CMPersistentTrackID)trackID __attribute__((cf_returns_not_retained));
 - (nullable CMSampleBufferRef)sourceSampleBufferByTrackID:(CMPersistentTrackID)trackID __attribute__((cf_returns_not_retained));
@@ -112,13 +113,14 @@ API_AVAILABLE(macos(10.11), ios(9.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(
 
 API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @protocol AVVideoCompositionInstruction <NSObject>
+/// The part of the time that it is about.
 @property (readonly, nonatomic) CMTimeRange timeRange;
 @property (readonly, nonatomic) BOOL enablePostProcessing;
 @property (readonly, nonatomic) BOOL containsTweening;
 @property (readonly, nonatomic, nullable) NSArray<NSValue *> *requiredSourceTrackIDs;
 @property (readonly, nonatomic) CMPersistentTrackID passthroughTrackID;
 @optional
-@property (readonly, nonatomic) NSArray<NSNumber *> *requiredSourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+@property (readonly, nonatomic, nonnull) NSArray<NSNumber *> *requiredSourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 @end
 
 #ifdef __cplusplus
