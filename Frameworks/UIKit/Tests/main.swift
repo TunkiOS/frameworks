@@ -73,5 +73,14 @@ runSystemPickerTests()
 runDocumentControllerTests()
 runControllerServiceTests()
 runArrangementTests()
+if #available(iOS 26.1, macCatalyst 26.1, *) {
+    runVisualEffectTests()
+}
+if #available(iOS 26.0, macCatalyst 26.0, *) {
+    runColorExtrasTests()
+}
+runRendererExtrasTests()
+runImageExtrasTests()
+runCompositingTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
