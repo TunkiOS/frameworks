@@ -8,9 +8,12 @@
 extern "C" {
 #endif
 
+/// An image in a note.
 API_DEPRECATED("No longer supported.", ios(11.0, 27.0), watchos(4.0, 27.0)) API_UNAVAILABLE(macos, tvos)
 @interface INImageNoteContent : INNoteContent <NSSecureCoding, NSCopying>
+/// Makes one with its image.
 - (nonnull instancetype)initWithImage:(nonnull INImage *)image;
+/// The image.
 @property (readonly, copy, atomic, nullable) INImage *image;
 @end
 

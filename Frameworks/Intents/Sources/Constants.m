@@ -1,5 +1,4 @@
 // The constants Intents exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <Intents/Intents.h>
 
 // The frameworks the headers build on.

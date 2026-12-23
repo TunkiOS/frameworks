@@ -10,15 +10,25 @@ extern "C" {
 enum __attribute__((enum_extensibility(open))) INMediaSortOrder : NSInteger;
 typedef enum INMediaSortOrder INMediaSortOrder;
 
+/// Which things to play first.
 enum API_AVAILABLE(ios(13.0), watchos(6.0), tvos(14.0)) API_UNAVAILABLE(macos) INMediaSortOrder : NSInteger {
+    /// It isn't known.
     INMediaSortOrderUnknown = 0,
+    /// Newest.
     INMediaSortOrderNewest,
+    /// Oldest.
     INMediaSortOrderOldest,
+    /// Best.
     INMediaSortOrderBest,
+    /// Worst.
     INMediaSortOrderWorst,
+    /// Popular.
     INMediaSortOrderPopular,
+    /// Unpopular.
     INMediaSortOrderUnpopular,
+    /// Trending.
     INMediaSortOrderTrending,
+    /// Recommended.
     INMediaSortOrderRecommended
 };
 

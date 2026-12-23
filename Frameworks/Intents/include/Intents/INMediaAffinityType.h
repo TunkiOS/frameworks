@@ -10,9 +10,13 @@ extern "C" {
 enum __attribute__((enum_extensibility(open))) INMediaAffinityType : NSInteger;
 typedef enum INMediaAffinityType INMediaAffinityType;
 
+/// Whether the user likes something.
 enum API_AVAILABLE(ios(13.0), watchos(6.0), tvos(14.0)) API_UNAVAILABLE(macos) INMediaAffinityType : NSInteger {
+    /// It isn't known.
     INMediaAffinityTypeUnknown = 0,
+    /// Like.
     INMediaAffinityTypeLike,
+    /// Dislike.
     INMediaAffinityTypeDislike
 };
 

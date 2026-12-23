@@ -10,10 +10,15 @@ extern "C" {
 enum __attribute__((enum_extensibility(open))) INPlaybackQueueLocation : NSInteger;
 typedef enum INPlaybackQueueLocation INPlaybackQueueLocation;
 
+/// When to play something.
 enum API_AVAILABLE(ios(13.0), watchos(6.0), tvos(14.0)) API_UNAVAILABLE(macos) INPlaybackQueueLocation : NSInteger {
+    /// It isn't known.
     INPlaybackQueueLocationUnknown = 0,
+    /// Now.
     INPlaybackQueueLocationNow,
+    /// Next.
     INPlaybackQueueLocationNext,
+    /// Later.
     INPlaybackQueueLocationLater
 };
 
