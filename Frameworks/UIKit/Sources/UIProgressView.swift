@@ -6,9 +6,16 @@ import CoreGraphics
 extension UIProgressView {
     @nonobjc final let progressRecord = ProgressRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the ProgressView's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIProgressView initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeProgressView(from: coder)
+    }
+
+    /// Writes the ProgressView's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeProgressView(to: coder)
     }
 
     /// Makes an empty bar with no width.
