@@ -2,49 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UICollectionViewCompositionalLayoutConfiguration : NSObject <NSCopying>
-@property (copy, nonatomic) NSArray *boundarySupplementaryItems;
-@property (nonatomic) NSInteger contentInsetsReference;
-@property (nonatomic) double interSectionSpacing;
-@property (nonatomic) NSInteger scrollDirection;
-@end
-
-@interface UICollectionViewController : UIViewController <UICollectionViewDataSource, UICollectionViewDelegate>
-@property (nonatomic) BOOL clearsSelectionOnViewWillAppear;
-@property (nonatomic, strong) UICollectionView *collectionView;
-@property (nonatomic, readonly) UICollectionViewLayout *collectionViewLayout;
-@property (nonatomic) BOOL installsStandardGestureForInteractiveMovement;
-@property (assign, nonatomic) BOOL useLayoutToLayoutNavigationTransitions;
-- (id)initWithCollectionViewLayout:(id)a0;
-@end
-
-@interface UICollectionViewDiffableDataSource (UIKitDeclared)
-@property (copy, nonatomic) UICollectionViewDiffableDataSourceReorderingHandlers *reorderingHandlers;
-@property (copy, nonatomic) UICollectionViewDiffableDataSourceSectionSnapshotHandlers *sectionSnapshotHandlers;
-- (void)applySnapshot:(id)a0 toSection:(id)a1 animatingDifferences:(BOOL)a2;
-- (void)applySnapshot:(id)a0 toSection:(id)a1 animatingDifferences:(BOOL)a2 completion:(void (^)(void))a3;
-- (id)snapshotForSection:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICollectionViewDiffableDataSourceReorderingHandlers : NSObject <NSCopying>
-@property (copy, nonatomic) void (^canReorderItemHandler)(void);
-@property (copy, nonatomic) void (^didReorderHandler)(void);
-@property (copy, nonatomic) void (^willReorderHandler)(void);
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICollectionViewDiffableDataSourceSectionSnapshotHandlers : NSObject <NSCopying>
-@property (copy, nonatomic) void (^shouldCollapseItemHandler)(void);
-@property (copy, nonatomic) void (^shouldExpandItemHandler)(void);
-@property (copy, nonatomic) void (^snapshotForExpandingParentItemHandler)(void);
-@property (copy, nonatomic) void (^willCollapseItemHandler)(void);
-@property (copy, nonatomic) void (^willExpandItemHandler)(void);
-@end
-
-@interface UICollectionViewPlaceholder : NSObject
-@property (copy, nonatomic) void (^cellUpdateHandler)(void);
-- (id)initWithInsertionIndexPath:(id)a0 reuseIdentifier:(id)a1;
-@end
-
 @interface UICollectionViewDropPlaceholder : UICollectionViewPlaceholder
 @property (copy, nonatomic) void (^previewParametersProvider)(void);
 @end
@@ -232,15 +189,8 @@ NS_REFINED_FOR_SWIFT @interface UIContentUnavailableTextProperties : NSObject <N
 + (id)contextualActionWithStyle:(NSInteger)a0 title:(id)a1 handler:(void (^)(void))a2;
 @end
 
-@interface UIControl (UIKitDeclared) <UIContextMenuInteractionDelegate>
-@property (nonatomic, readonly, strong) UIContextMenuInteraction *contextMenuInteraction;
+@interface UIControl (UIKitDeclared)
 @property (nonatomic, readonly, strong) UIToolTipInteraction *toolTipInteraction;
-- (id)contextMenuInteraction:(id)a0 configurationForMenuAtLocation:(CGPoint)a1;
-- (id)contextMenuInteraction:(id)a0 previewForDismissingMenuWithConfiguration:(id)a1;
-- (id)contextMenuInteraction:(id)a0 previewForHighlightingMenuWithConfiguration:(id)a1;
-- (void)contextMenuInteraction:(id)a0 willDisplayMenuForConfiguration:(id)a1 animator:(id)a2;
-- (void)contextMenuInteraction:(id)a0 willEndForConfiguration:(id)a1 animator:(id)a2;
-- (CGPoint)menuAttachmentPointForConfiguration:(id)a0;
 @end
 
 @interface UIConversationContext : NSObject
@@ -281,17 +231,6 @@ NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
 @end
 
 @interface UIDatePicker (UIKitDeclared) <NSCoding>
-@end
-
-@interface UIDeferredMenuElement : UIMenuElement
-@property (copy, nonatomic, readonly) NSString *identifier;
-+ (id)elementUsingFocusWithIdentifier:(id)a0 shouldCacheItems:(BOOL)a1 NS_SWIFT_NAME(usingFocus(identifier:shouldCacheItems:));
-+ (id)elementWithProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
-+ (id)elementWithUncachedProvider:(void (^)(void))a0 NS_SWIFT_NAME(uncached(_:));
-@end
-
-NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementProvider : NSObject
-+ (id)providerWithElementProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
 @end
 
 @interface UIDictationPhrase : NSObject {
@@ -513,4 +452,58 @@ NS_REFINED_FOR_SWIFT @interface UIListSeparatorConfiguration : NSObject <NSCopyi
 NS_SWIFT_NAME(UIMailConversationContext.MailEntry) @interface UIMailConversationEntry : UIConversationEntry
 @property (assign, nonatomic, readwrite) NSInteger kind;
 @property (copy, nonatomic, readwrite) NSSet *responseSecondaryRecipientIdentifiers;
+@end
+
+NS_SWIFT_NAME(UIMainMenuSystem.Configuration) @interface UIMainMenuSystemConfiguration : NSObject <NSCopying>
+@property (assign, nonatomic) NSInteger documentPreference;
+@property (nonatomic, readonly, strong) UIMenuSystemFindElementGroupConfiguration *findingConfiguration;
+@property (assign, nonatomic) NSInteger findingPreference;
+@property (assign, nonatomic) NSInteger inspectorPreference;
+@property (assign, nonatomic) NSInteger newScenePreference;
+@property (assign, nonatomic) NSInteger printingPreference;
+@property (assign, nonatomic) NSInteger sidebarPreference;
+@property (assign, nonatomic) NSInteger textFormattingPreference;
+@property (assign, nonatomic) NSInteger toolbarPreference;
+@end
+
+@interface UIMenuController : NSObject
+@property (class, nonatomic, readonly) UIMenuController *sharedMenuController;
+@property (nonatomic) NSInteger arrowDirection;
+@property (nonatomic, readonly) CGRect menuFrame;
+@property (copy, nonatomic) NSArray *menuItems;
+@property (nonatomic, getter=isMenuVisible) BOOL menuVisible;
+- (void)hideMenu;
+- (void)hideMenuFromView:(id)a0;
+- (void)setMenuVisible:(BOOL)a0 animated:(BOOL)a1;
+- (void)setTargetRect:(CGRect)a0 inView:(id)a1;
+- (void)showMenuFromView:(id)a0 rect:(CGRect)a1;
+- (void)update;
+@end
+
+@interface UIMenuElement (UIKitDeclared) <UIAccessibilityIdentification>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@end
+
+@interface UIMenuItem : NSObject
+@property (nonatomic) SEL action;
+@property (copy, nonatomic) NSString *title;
+- (id)initWithTitle:(id)a0 action:(SEL)a1;
+@end
+
+NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
+@property (assign, nonatomic) NSInteger style;
+@end
+
+@interface UIMessageConversationContext : UIConversationContext
+@property (assign, nonatomic, readwrite) BOOL isJunk;
+@end
+
+NS_SWIFT_NAME(UIMessageConversationContext.MessageEntry) @interface UIMessageConversationEntry : UIConversationEntry
+@property (assign, nonatomic, readwrite) NSInteger dataKind;
+@property (assign, nonatomic, readwrite) BOOL wasSentBySelf;
+@end
+
+@interface UINavigationBar (UIKitDeclared) <NSCoding>
+@property (assign, nonatomic, readonly) NSUInteger behavioralStyle;
+@property (assign, nonatomic, readwrite) NSUInteger preferredBehavioralStyle;
 @end
