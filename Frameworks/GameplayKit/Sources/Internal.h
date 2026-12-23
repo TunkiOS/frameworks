@@ -176,7 +176,7 @@ extern HIDDEN float GKNoiseGridInterpolated(id grid, vector_float2 place);
 
 @interface GKNoiseMap ()
 /// The colors of the noise the map was made of.
-- (NSDictionary<NSNumber *, NSColor *> *)_colors;
+- (NSDictionary<NSNumber *, SKColor *> *)_colors;
 @end
 
 #pragma mark Images
