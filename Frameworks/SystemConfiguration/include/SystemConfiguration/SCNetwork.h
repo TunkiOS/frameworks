@@ -20,7 +20,9 @@ enum {
     kSCNetworkFlagsIsDirect = 1 << 17
 };
 typedef uint32_t SCNetworkConnectionFlags;
+/// How an address could be reached now.
 Boolean SCNetworkCheckReachabilityByAddress(const struct sockaddr * _Nonnull address, socklen_t addrlen, SCNetworkConnectionFlags * _Nonnull flags) API_DEPRECATED("No longer supported.", macos(10.1, 10.6)) API_UNAVAILABLE(ios, tvos, watchos);
+/// How a host could be reached now, by its name.
 Boolean SCNetworkCheckReachabilityByName(const char * _Nonnull nodename, SCNetworkConnectionFlags * _Nonnull flags) API_DEPRECATED("No longer supported.", macos(10.1, 10.6)) API_UNAVAILABLE(ios, tvos, watchos);
 Boolean SCNetworkInterfaceRefreshConfiguration(CFStringRef _Nonnull ifName) API_DEPRECATED("No longer supported.", macos(10.1, 10.5)) API_UNAVAILABLE(ios, tvos, watchos);
 
