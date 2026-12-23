@@ -1074,3 +1074,68 @@ Missing:
   with y going up.
 - `UIImageView`'s symbol effects and `UISymbolContentTransition` wait on the
   Symbols framework.
+
+## Bars, menus and traits
+
+Written since the lists above, which they replace where the two differ:
+
+- Trait environments: views, view controllers, presentation controllers and
+  window scenes have trait collections built from their container's, their
+  `traitOverrides` and `overrideUserInterfaceStyle`, update them with
+  `updateTraitsIfNeeded` (and before layout in a window), and call trait
+  change registrations (block, target and action, own action) before
+  `traitCollectionDidChange:`. `setOverrideTraitCollection:forChildViewController:`
+  applies to children. The Swift `registerForTraitChanges` methods and
+  `UITraitOverrides` writing through to the Objective-C overrides are in
+  `Overlay/Traits.swift`. Change matching is `TraitChangeMatching` in UIKitPrivate.
+- Trait collections: `tabAccessoryEnvironment`,
+  `splitViewControllerLayoutEnvironment`, `navigationTitleAlignment`,
+  `verticalBarEdge` (always unspecified: no vertical bar is shown),
+  `systemTraitsAffectingVerticalBarEdge`, the four trait classes of those
+  traits, `traitCollectionWithTabAccessoryEnvironment:`, and secure coding in
+  the system's keys (`TraitArchive` in UIKitPrivate).
+- Menus of controls: `contextMenuInteraction` and its delegate methods, a
+  button's menu turning the interaction on, and `showsMenuAsPrimaryAction`
+  showing the menu on a touch up inside in place of the primary action.
+  The menu is kept by the interaction, not drawn; there are no previews.
+- `UIDeferredMenuElement` (cached and uncached, focus-based),
+  `UIPreviewInteraction`, `UIPreviewAction` and `UIPreviewActionGroup`,
+  `UISearchTab`, `UITabAccessory` and bar minimization.
+- The Swift initializers of `UIMenu`, `UIAction` and `UICommand` and the
+  `UIBarMinimization` value (`Overlay/Menus.swift`).
+- Archiving bar items, tab bar items, item groups, badges, navigation items,
+  bar appearances and item appearances, in the system's keys and with the
+  system's rule of writing only changed values (`BarItemArchive` and
+  `ItemAppearanceArchive` in UIKitPrivate). Badges are not written by their
+  items, as on the system; a badge's count is written as the count, since the
+  system's own value for it changes from one process to the next. Images are
+  not written, as on the system.
+- The tab bar controller's sidebar object and its scroll targets (kept, not
+  drawn: `isAvailable` is always false), `performBatchUpdates:`, the animated
+  setters of the bottom accessory and prominent tab, `frameInView:` of items
+  (zero, as for an item off screen), and the finished images of tab bar items.
+- `UIMainMenuSystem`: the shared system is the main menu system, and a build
+  handler set with a configuration builds the menu bar in place of the
+  responders' `buildMenuWithBuilder:`. The configuration's preferences do not
+  yet take standard groups out of the menu bar.
+- The "Scan Text" action of `captureTextFromCamera(responder:identifier:)`.
+  Its standard symbol image is asked for by name and is nil here.
+- A bar button item's symbol effects, which are not played; a symbol image
+  set with a content transition is set at once.
+
+Still missing here: drawing menus and context menu previews and animators,
+key presses reaching key commands, large titles, search bars in navigation
+bars, scroll edge tracking of bar appearances, the tab bar controller's
+sidebar's drawing, tab transitions and More list, the inspector column,
+split view gestures and display mode button actions, archiving tab bar
+controllers (it goes through `UIViewController`'s coding, not written yet),
+the appearance proxies of bar items (no class has `UIAppearance` proxies
+yet), `UITabSidebarItem` (its default configurations are list content and
+background configurations, not written yet) and `UICellAccessoryPopUpMenu`
+(its superclass `UICellAccessory` is not written yet), and the
+`tabAccessoryEnvironment` and
+`splitViewControllerLayoutEnvironment` setters of the Objective-C
+`UIMutableTraits` protocol (Swift has them through the trait subscript).
+Window-based trait behaviour (traits of views in a window, scene changes)
+follows the documentation; it could not be observed outside an app on Mac
+Catalyst.
