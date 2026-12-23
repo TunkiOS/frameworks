@@ -6,6 +6,7 @@
 extern "C" {
 #endif
 
+/// An older class that marked notifications as read. It does nothing.
 __attribute__((unavailable))
 @interface CKMarkNotificationsReadOperation : CKOperation
 @end

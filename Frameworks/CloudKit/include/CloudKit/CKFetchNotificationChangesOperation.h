@@ -6,6 +6,7 @@
 extern "C" {
 #endif
 
+/// An older class that fetched notifications. It does nothing.
 __attribute__((unavailable))
 @interface CKFetchNotificationChangesOperation : CKOperation
 @end

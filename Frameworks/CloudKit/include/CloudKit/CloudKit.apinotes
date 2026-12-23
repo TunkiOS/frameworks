@@ -1,0 +1,68 @@
+# The names that Swift programs know these by. The codes of errors are cases of a Swift error, CKError.
+Name: CloudKit
+Classes:
+- Name: CKFetchRecordZoneChangesConfiguration
+  SwiftName: CKFetchRecordZoneChangesOperation.ZoneConfiguration
+- Name: CKFetchRecordZoneChangesOptions
+  SwiftName: CKFetchRecordZoneChangesOperation.ZoneOptions
+- Name: CKNotificationID
+  SwiftName: CKNotification.ID
+- Name: CKNotificationInfo
+  SwiftName: CKSubscription.NotificationInfo
+- Name: CKOperationConfiguration
+  SwiftName: CKOperation.Configuration
+- Name: CKQueryCursor
+  SwiftName: CKQueryOperation.Cursor
+- Name: CKRecordID
+  SwiftName: CKRecord.ID
+- Name: CKRecordZoneID
+  SwiftName: CKRecordZone.ID
+- Name: CKReference
+  SwiftName: CKRecord.Reference
+- Name: CKShareMetadata
+  SwiftName: CKShare.Metadata
+- Name: CKShareParticipant
+  SwiftName: CKShare.Participant
+- Name: CKUserIdentityLookupInfo
+  SwiftName: CKUserIdentity.LookupInfo
+Globals:
+- Name: CKQueryOperationMaximumResults
+  SwiftName: CKQueryOperation.maximumResults
+Tags:
+- Name: CKErrorCode
+  NSErrorDomain: CKErrorDomain
+- Name: CKApplicationPermissions
+  SwiftName: CKContainer.ApplicationPermissions
+- Name: CKApplicationPermissionStatus
+  SwiftName: CKContainer.ApplicationPermissionStatus
+- Name: CKDatabaseScope
+  SwiftName: CKDatabase.Scope
+- Name: CKNotificationType
+  SwiftName: CKNotification.NotificationType
+- Name: CKOperationGroupTransferSize
+  SwiftName: CKOperationGroup.TransferSize
+- Name: CKQueryNotificationReason
+  SwiftName: CKQueryNotification.Reason
+- Name: CKQuerySubscriptionOptions
+  SwiftName: CKQuerySubscription.Options
+- Name: CKRecordSavePolicy
+  SwiftName: CKModifyRecordsOperation.RecordSavePolicy
+- Name: CKRecordZoneCapabilities
+  SwiftName: CKRecordZone.Capabilities
+- Name: CKRecordZoneEncryptionScope
+  SwiftName: CKRecordZone.EncryptionScope
+- Name: CKReferenceAction
+  SwiftName: CKRecord.ReferenceAction
+- Name: CKShareParticipantAcceptanceStatus
+  SwiftName: CKShare.ParticipantAcceptanceStatus
+- Name: CKShareParticipantPermission
+  SwiftName: CKShare.ParticipantPermission
+- Name: CKShareParticipantRole
+  SwiftName: CKShare.ParticipantRole
+- Name: CKShareParticipantType
+  SwiftName: CKShare.ParticipantType
+- Name: CKSubscriptionType
+  SwiftName: CKSubscription.SubscriptionType
+Typedefs:
+- Name: CKApplicationPermissionBlock
+  SwiftName: CKContainer.ApplicationPermissionBlock
