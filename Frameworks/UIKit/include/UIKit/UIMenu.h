@@ -73,13 +73,13 @@ API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 + (UIMenu *)menuWithChildren:(NSArray<UIMenuElement *> *)children API_AVAILABLE(ios(14.0)) NS_SWIFT_UNAVAILABLE("Use init(title:image:identifier:options:children:) instead") API_UNAVAILABLE(watchos);
 /// A menu with a title, no image, a generated identifier and no options.
 + (UIMenu *)menuWithTitle:(NSString *)title
-                 children:(NSArray<UIMenuElement *> *)children NS_SWIFT_UNAVAILABLE("Use init(title:image:identifier:options:children:) instead");
+                 children:(NSArray<UIMenuElement *> *)children NS_SWIFT_UNAVAILABLE("Use init(title:image:identifier:options:children:) instead") API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// A menu with every value given; a nil identifier is generated.
 + (UIMenu *)menuWithTitle:(NSString *)title
                     image:(nullable UIImage *)image
                identifier:(nullable UIMenuIdentifier)identifier
                   options:(UIMenuOptions)options
-                 children:(NSArray<UIMenuElement *> *)children NS_SWIFT_UNAVAILABLE("Use init(title:image:identifier:options:children:) instead");
+                 children:(NSArray<UIMenuElement *> *)children NS_SWIFT_UNAVAILABLE("Use init(title:image:identifier:options:children:) instead") API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 
 @end
 
