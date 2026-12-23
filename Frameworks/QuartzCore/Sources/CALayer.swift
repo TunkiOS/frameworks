@@ -20,6 +20,9 @@ final class LayerState {
     var autoresizingMask: CAAutoresizingMask = []
 
     var dynamicRange = LayerDynamicRange()
+    /// How much of the headroom is used for contents of standard and of extended range.
+    var contentsCDRStrength: CGFloat = 0
+    var contentsEDRStrength: CGFloat = 1
     var contents: Any?
     var contentsRect = CGRect(x: 0, y: 0, width: 1, height: 1)
     var contentsCenter = CGRect(x: 0, y: 0, width: 1, height: 1)
@@ -103,6 +106,7 @@ final class LayerState {
         contentsGravity = other.contentsGravity; contentsScale = other.contentsScale
         contentsFormat = other.contentsFormat
         dynamicRange = other.dynamicRange
+        contentsCDRStrength = other.contentsCDRStrength; contentsEDRStrength = other.contentsEDRStrength
         minificationFilter = other.minificationFilter; magnificationFilter = other.magnificationFilter
         minificationFilterBias = other.minificationFilterBias
         opaque = other.opaque; needsDisplayOnBoundsChange = other.needsDisplayOnBoundsChange
@@ -170,7 +174,7 @@ extension CALayer {
     /// The keys a layer of this class archives: the layer's own, then those of the subclass.
     @nonobjc private final var archivedKeys: [String] {
         var keys = ["bounds", "position", "zPosition", "anchorPoint", "anchorPointZ", "transform", "sublayerTransform",
-                    "geometryFlipped", "doubleSided", "hidden", "contentsRect", "contentsCenter", "contentsGravity", "contentsScale",
+                    "geometryFlipped", "doubleSided", "hidden", "contentsRect", "contentsCenter", "contentsGravity", "contentsScale", "contentsCDRStrength", "contentsEDRStrength",
                     "contentsFormat", "minificationFilter", "magnificationFilter", "minificationFilterBias", "opaque",
                     "needsDisplayOnBoundsChange", "drawsAsynchronously", "shouldRasterize", "rasterizationScale",
                     "edgeAntialiasingMask", "allowsEdgeAntialiasing", "allowsGroupOpacity", "backgroundColor", "cornerRadius",
@@ -313,7 +317,8 @@ extension CALayer {
         case "doubleSided": return NSNumber(value: true)
         case "shadowRadius": return NSNumber(value: Double(3))
         case "shadowOffset": return boxedValue(CGSize(width: 0, height: -3))
-        case "contentsScale", "rasterizationScale": return NSNumber(value: Double(1))
+        case "contentsScale", "rasterizationScale", "contentsEDRStrength": return NSNumber(value: Double(1))
+        case "contentsCDRStrength": return NSNumber(value: Double(0))
         case "contentsRect": return boxedValue(CGRect(x: 0, y: 0, width: 1, height: 1))
         case "speed": return NSNumber(value: Float(1))
         case "duration": return NSNumber(value: Double.infinity)
@@ -562,6 +567,17 @@ extension CALayer {
     @objc var contentsHeadroom: CGFloat {
         get { CGFloat(state.dynamicRange.headroom) }
         set { state.dynamicRange.headroom = Double(newValue) }
+    }
+
+    // QUIRK: no header declares these two. They are 0 and 1 at first, and any number is kept. Observed on macOS 27.0; LayerTests
+    // pins it. Nothing is drawn above the standard range here.
+    @objc private var contentsCDRStrength: CGFloat {
+        get { state.contentsCDRStrength }
+        set { state.contentsCDRStrength = newValue }
+    }
+    @objc private var contentsEDRStrength: CGFloat {
+        get { state.contentsEDRStrength }
+        set { state.contentsEDRStrength = newValue }
     }
 
     /// The format used for the layer contents.

@@ -21,10 +21,14 @@ extension CAContext {
     }
 
     /// Makes a context with an id of its own.
+    @objc(initRemoteWithOptions:) init(remoteOptions options: [AnyHashable: Any]?) {
+        super.init()
+        register(options)
+    }
+
+    /// Makes a context with an id of its own.
     @objc(remoteContextWithOptions:) class func remoteContext(options: [AnyHashable: Any]?) -> CAContext {
-        let context = CAContext()
-        context.register(options)
-        return context
+        CAContext(remoteOptions: options)
     }
 
     /// Makes a context over a connection to the display server.

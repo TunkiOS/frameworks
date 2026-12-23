@@ -63,6 +63,7 @@ check(CATransaction.animationDuration() == 0.25, "settings are gone after commit
 CATransaction.commit()
 
 runAnimationTests()
+runTransactionHandlerTests()
 
 let finished = DispatchSemaphore(value: 0)
 DispatchQueue.main.async {

@@ -11,6 +11,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (instancetype)init NS_UNAVAILABLE;
 /// Makes a context with an id of its own.
+- (instancetype)initRemoteWithOptions:(nullable NSDictionary *)options NS_SWIFT_NAME(init(remoteOptions:));
+/// Makes a context with an id of its own.
 + (CAContext *)remoteContextWithOptions:(nullable NSDictionary *)options;
 /// Makes a context over a connection to the display server.
 + (CAContext *)contextWithCGSConnection:(uint32_t)connection options:(nullable NSDictionary *)options NS_SWIFT_NAME(context(cgsConnection:options:));

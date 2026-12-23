@@ -14,6 +14,7 @@ extension CATransaction {
 
     /// Handles the animation events that are due now, which are otherwise handled on the main queue's next turn.
     @objc class func flush() {
+        if Transactions.depth == 0 { Transactions.callHandlers() }
         AnimationClock.tick()
         LayerCommits.commit()
     }
@@ -47,3 +48,18 @@ extension CATransaction {
     /// Stores a value in the current transaction.
     @objc(setValue:forKey:) public override class func setValue(_ value: Any?, forKey key: String) { Transactions.setValue(value, forKey: key) }
 }
+
+// What CATransactionPrivate.m calls.
+
+@_cdecl("CATransactionAddHandler")
+func addTransactionHandler(_ phase: Int32, _ handler: @escaping @convention(block) () -> Void) -> Bool {
+    guard let phase = CommitPhase(rawValue: Int(phase)) else { return false }
+    Transactions.addHandler(phase, handler)
+    return true
+}
+
+@_cdecl("CATransactionHold")
+func holdTransaction() -> Int { Transactions.hold() }
+
+@_cdecl("CATransactionRelease")
+func releaseTransaction(_ transaction: Int) { Transactions.release(transaction) }

@@ -123,6 +123,9 @@ public API, and `Tests/LayerTests.swift` pins them.
   system): a modifier on a layer shows its value in the presentation layer in
   place of the layer's or added to it; in a group the values show when the
   group is flushed. The model keeps its own values.
+- `+[CATransaction addCommitHandler:forPhase:]` and `CATransactionCompletionItem` (private in the system): blocks that are
+  called when the outermost transaction is committed, and holds on a completion block. Handlers added outside a
+  transaction are called at the next flush, or on the main queue's next turn.
 - `CAContext`, `CALayerHost` and `CAPackage` (private in the system): contexts
   are found by id in the process, hosts keep their context id and settings,
   and a package loads with an empty root layer (the archive formats are not
