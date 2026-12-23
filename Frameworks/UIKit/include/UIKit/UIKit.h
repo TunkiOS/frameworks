@@ -289,4 +289,6 @@
 #import <UIKit/UITextDragPreviewRenderer.h>
 #import <UIKit/UITextFormattingViewController.h>
 #import <UIKit/UIConfigurationColorTransformer.h>
+#import <UIKit/UITabSidebarItem.h>
+#import <UIKit/UIBarButtonItemVisibility.h>
 #import <UIKit/UIKitDeclared.h>
