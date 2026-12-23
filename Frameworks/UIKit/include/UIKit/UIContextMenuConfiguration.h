@@ -51,7 +51,7 @@ API_AVAILABLE(ios(13.0), tvos(17.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// that make its preview and menu.
 + (instancetype)configurationWithIdentifier:(nullable id<NSCopying>)identifier
                             previewProvider:(nullable UIContextMenuContentPreviewProvider)previewProvider
-                             actionProvider:(nullable UIContextMenuActionProvider)actionProvider NS_REFINED_FOR_SWIFT;
+                             actionProvider:(nullable UIContextMenuActionProvider)actionProvider NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 
 @end
 
