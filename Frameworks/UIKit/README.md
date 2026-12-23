@@ -618,10 +618,9 @@ What the library must keep to:
   laid side by side by a split arrangement from their dimension ranges, or
   stacked by an overlay arrangement. They follow the declarations and
   documentation only, as the reference system (27.0) does not have them.
-- Not written in this area: `UIPhotoSearchSuggestion` (its superclass,
-  `UIInputSuggestion`, is not written), `UIWindowScene.screenshotService`,
-  sheet and presentation background effects (stored only; Mac Catalyst does
-  not offer them), and a content-unavailable view shown over the controller.
+- Not written in this area: sheet and presentation background effects
+  (stored only; Mac Catalyst does not offer them), and a content-unavailable
+  view shown over the controller.
 
 - Dynamics: `UIDynamicAnimator` (for a reference view or a collection view
   layout, stepping sixty times a second on the main run loop, pausing once
@@ -772,7 +771,7 @@ What the library must keep to:
   suggestions, text views install no drag or drop
   interaction, `dataDetectorTypes` detects nothing, searches run at once on
   the main thread, the assistant item has none of the system's shortcut
-  groups, `captureTextFromCamera:` is not offered, and turning on secure
+  groups, and turning on secure
   entry does not select the text, `UITextFormattingViewController` shows an
   empty view, `NSAdaptiveImageGlyph` accepts no content (its format is not
   published), and RTF, RTFD, HTML and web archive documents end in an
@@ -831,7 +830,7 @@ name); the image initializer ignores the image's orientation and scale.
 
 Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
 
-- Swift API: 188 declarations missing or declared differently on Mac Catalyst
+- Swift API: 203 declarations missing or declared differently on Mac Catalyst
   (see "Swift API" below), against 2,443 before the overlay.
 - Missing data: `UIPasteboardOptionConcealed` and
   `UIWindowSceneSessionRoleCameraCaptureAccessory`. The SDK introduces both in
@@ -865,106 +864,56 @@ Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
 
 ## Missing
 
-Everything else: a second scene (requests for one are refused unless the
-manifest allows several, and the platform layer has no way to ask), scene
-storyboards, state restoration (the calls are accepted and do nothing),
-snapshots of a part of a view,
-Everything else: `UIWindowLevel` constants, a second scene (requests for one
-are refused unless the manifest allows several, and the platform layer has no
-way to ask), scene storyboards, state restoration, remote and local
-notifications (registering for remote ones fails with a Cocoa error; old local
-notifications are kept, never shown), alternate icons, battery and proximity
-(unknown and off), geometry requests of a window scene (refused), `UIScreen`'s
-modes and coordinate space,
-compositing of layer borders, shadows, masks, 3D transforms and sublayers that
-are not views, `initWithCoder:`; presses (`UIPress`, `UIPressesEvent`) and the press
-methods of `UIResponder`; typing into a search bar (its search text field is
-not one of its subviews), search suggestions,
-`UISearchTab`, the sidebar of a tab bar controller, the inspector column,
-split view gestures and display mode button actions, the More controller's
-list and customizing sheet, large titles,
-search bars in navigation bars, scroll edge tracking for bar appearances,
-tab transitions, transition coordinators (presentations end at once, so
-there is never one), device rotation; gesture
-recognizers other than tap, long press, pan, pinch, rotation, swipe and
-screen edge pan (hover, for one), presses and scrolling reaching recognizers,
-pencil touches (azimuth, precise and estimated values), tracking guides
-moving and switching their constraint sets, and scroll views handing
-scrolling to a parent, aligning content or drawing edge effects; bar
-layout regions and reserved regions checked against the system (they are
-iOS 27.1 and 27.2 API, and this Mac runs Mac Catalyst 27.0); a label's
-text color from an appearance proxy, which the system did not apply on
-entering a window and ours does; trait change registration and trait overrides of views and controllers;
-colors and images from compiled asset catalogs; `UIFont`'s font descriptors, text styles and Dynamic Type,
-and the `UIFont.Weight` constants as symbols (they are
-header constants); symbol images drawn by the system, animated images (`animatedImageWithImages:duration:`);
-the system pasteboard, the drawing of alerts, alert views and action sheets;
-PDF renderers; wide color in renderers (the range is kept);
-callbacks, and tap counts of a long press; `UIColor`'s dynamic and
-unwind segues; PDF renderers; wide color in renderers (the range is kept);
-`UIColor`'s dynamic and
-trait-dependent colors, pattern and named colors,
-`resolvedColorWithTraitCollection:`, and the label, background, fill and
-separator colors (a label's text is black); the content size category of a
-trait collection when a font is scaled, and the `UIFont.Weight` constants as symbols (they are
-header constants); image decoding and encoding (`imageWithData:`,
-`imageWithContentsOfFile:`, `UIImagePNGRepresentation`), asset catalogs, symbol
-and animated images; PDF renderers; wide color in renderers (the range is kept);
-the template color of a context whose fill color was set through Core Graphics
-and not `UIColor`; text attributes other than those listed, shrinking text to
-fit; key presses reaching key commands, drawing menus, previews and
-animators of context menus, deferred menu elements, user activities; table swipe actions, row actions, section index,
-separators, drag and drop, prefetching and self-sizing cells; the collection
-view parts listed above and the compositional layout; and every other class and
-function of UIKit.
+What is not written, and what each waits on:
 
-Of the controls: `UIColorWell` and `UIColorPickerViewController`; date
-picker wheels and editors, picker views' row views and spinning,
-segmented controls' bar-metrics appearance; menus shown by a control
-or button, tooltip interactions, pointer effects; a
-button's `titleLabel`, `imageView` and `subtitleLabel`, title shadows,
-symbol configurations, a configuration's subtitle, activity indicator and
-menu mark when drawn, and its fonts beyond one size; the slider's track
-configuration and ticks; a switch's title and images when drawn; reading any
-control from an archive.
-and not `UIColor`; text attributes other than those listed (a label's shadow
-is kept, not drawn); in `UITextField` and `UITextView`, touch and pointer
-editing gestures, drawing the edit menu and the find bar, drag and drop,
-data detection, and reading either from an archive (see "Text input and
-editing" below for what stands in); in TextKit, typesetters (`NSTypesetter` is not in UIKit's
-interface; the layout manager breaks lines itself), attachments' views,
-vertical layout, hyphenation, and drawing text blocks' backgrounds and
-borders;
-reading a label from an archive; key commands and menu building,
-user activities, and every other class and function of UIKit.
-
-Of the interactions: drags to and from other apps (a drag runs only in the
-process, driven by a platform layer), drag lift and drop animations and
-previews drawn on screen; drawing the pointer, its shapes, effects and
-accessories, and hover effects; focus movement (nothing is ever focused, so
-requests are recorded and dropped, and focus animations run only when a
-platform layer calls `_compatRunAnimationsWithDuration:`); pencil hardware,
-handwriting recognition, hinge sensors, the large content viewer's display
-and its system setting, the system's paste prompt and paste control drawing,
-tool tip windows, and moving scene windows. The spring-loading delay is our
-own value, and `UIDragInteraction.isEnabledByDefault` follows the device
-idiom. In our headers the class factories of these classes (`+effect`,
-`+effectWithRect:`, `+regionWithRect:identifier:`, `+styleWithShape:`,
-`+shapeWithPath:`, `+configurationWithToolTip:`, `+previewForURL:` and the
-like) are Swift class methods rather than initializers, as `@implementation`
-registers an initializer's name as an instance method; the selectors are the
-SDK's, and the Swift overlay's initializers call them. A window's parent focus environment is nil, where the system gives its
-focus system.
-Of collections and tables: drawing cell accessories, and list sections'
-separators, swipe actions and section backgrounds; a content-unavailable
-configuration's buttons, which wait on `UIButton.Configuration` bridging, and
-its magnifying glass, which waits on symbol images; archiving accessories'
-colors and custom views, which wait on `UIColor` and `UIView` archives. The
-focus update contexts of tables and collections wait on
-`UIFocusUpdateContext`, also still declared. Reading tables, collection views
-and their cells from archives waits on `UIScrollView` reading archives. In
-tables, swipe actions shown on rows, the section index, separator drawing,
-prefetching calls and self-sizing cells are not written.
+- **No platform layer for it yet.** A second scene, scene storyboards, state
+  restoration (accepted, does nothing), remote and local notifications
+  (registering for remote ones fails; old local ones are kept, never shown),
+  alternate icons, battery and proximity (unknown and off), window scene
+  geometry requests (refused), `UIScreen`'s modes, device rotation, drags to
+  and from other apps, the system pasteboard, pencil hardware, handwriting
+  recognition, hinge sensors, moving scene windows.
+- **No event delivery yet.** Presses and key presses (`UIPress`,
+  `UIPressesEvent`, key commands, arrow keys in compact date fields), hover and
+  scroll gesture recognizers, pencil touch values, focus movement (requests
+  are recorded and dropped).
+- **Not drawn.** Blur and vibrancy (effect views show their tint), perspective
+  of 3D transforms, menus, context menu previews and animators, the pointer
+  and hover effects, tool tips, the large content viewer, the paste prompt,
+  cell accessories, list separators, swipe actions and section backgrounds,
+  a table's separators and section index, large titles, search bars in
+  navigation bars, the tab sidebar, tab transitions and the More list, the
+  inspector column, a switch's on and off images (documented to have no
+  effect), and the find bar and edit menu of text views.
+- **Resources.** The system's symbols and compiled asset catalogs are not
+  included; symbol images, named colors and data assets come from what a
+  program registers.
+- **Tables and collections.** Prefetching calls, self-sizing cells, cell,
+  header and footer prototypes and collection nibs, spring loading, a header
+  or footer view's alignment, floating and title width as a table sets them,
+  a cell's editing style and content configurations in archives, and
+  diffable reordering handlers called with transactions.
+- **Archives.** `UIViewController`'s coding, so tab bar controllers are not
+  archived either; image configurations do not archive their traits.
+- **Not yet written.** Appearance proxies of bar items (no class has
+  `UIAppearance` proxies yet), and the `tabAccessoryEnvironment` and
+  `splitViewControllerLayoutEnvironment` setters of the Objective-C
+  `UIMutableTraits` protocol (Swift has them through the trait subscript).
+- **Text.** Touch and pointer editing gestures, drag and drop and data
+  detection in text fields and views, typing into a search bar, TextKit
+  typesetters, attachment views, vertical layout, hyphenation and text block
+  borders. `UITextDropProposal` and `UITextItem` are stored values only: text
+  views make them from interactions that are not here.
+- **Other frameworks.** `UIImageView` symbol effects and
+  `UISymbolContentTransition` wait on the Symbols framework. Foundation finds
+  UIKit's attribute scope by itself only in UIKitCore's image, so name it with
+  `including: \.uiKit`.
+- **Swift.** The 68 symbols that need SwiftUI, which is built on UIKit (see
+  "Swift API"); `DeveloperToolsSupport.Preview`'s four UIKit initializers,
+  because the SDK's `Preview` has no public initializer to build one with;
+  `UITextView`'s conformance to `UITextSearching`.
+- **Not in any installed runtime.** `UIPasteboardOptionConcealed` and
+  `UIWindowSceneSessionRoleCameraCaptureAccessory` (iOS 27.3).
 
 ## Known differences in drawing
 
@@ -1067,13 +1016,16 @@ Left out of the interface:
   refined for Swift in `UINavigationItem.h`, as the SDK hides them from Swift.
   The Swift property is kept in the Objective-C one.
 
-Still stubs: content configurations (button, cell accessory, content
-unavailable), `UIListContentConfiguration.makeContentView()`, attribute
-scopes, view shapes, symbol effects, trait change registration, and the rest of `UIKit.swift`.
-Still stubs: content configurations (button), attribute
-scopes, layout regions and view shapes, symbol effects, trait change registration, and the rest of `UIKit.swift`.
-Initializing entry points of convenience initializers (62 symbols) are not
-exported yet.
+`UIKit.swift` keeps only what no area file has taken; the four `Preview`
+initializers are its last stubs.
+
+The SDK's `.tbd` lists an initializing entry point (`fc`) beside the
+allocating one (`fC`) of each Swift convenience initializer in an extension
+of an Objective-C class. The compiler emits only `fC` for those, so no
+program can refer to `fc`, and the system's UIKit does not export them
+either (checked with `dlsym` on Mac Catalyst 27.0).
+`Scripts/check-framework-abi.sh` lists them apart, under
+`unemittedInitializingEntryPoints`.
 
 It also holds the text logic: Dynamic Type sizes and content size categories
 (`DynamicType.swift`), line heights (`LineMetrics.swift`), label sizes and
@@ -1130,11 +1082,7 @@ have an extra designated initializer (`initWithCompat…`) that their factories
 call. `-[UIPageControlTimerProgress setDuration:forPage:]` changes a page's
 duration as documented; the system's appears to keep the preferred duration.
 
-Still missing among the controls: date picker wheels and editors, picker
-views' row views and spinning, a switch's title and images when drawn, a
-configuration's text attribute transformers when drawn (they stay with the
-Swift value), and a timer progress that runs without a window. A control's
-context menu interaction is left to the menus.
+A timer progress does not run without a window.
 
 ## Graphics: colors, images, renderers and effects
 
@@ -1175,20 +1123,6 @@ Present:
   rounded on only some sides, and continuous corners. A transform with depth
   is drawn as the flat map nearest to it. `resizableSnapshotViewFromRect:`
   snapshots part of a view.
-
-Missing:
-
-- Blur and vibrancy are not computed. Effect views show only the tint.
-- The system's symbols are not included, so symbol images come from what a
-  program registers.
-- Compiled asset catalogs are not read.
-- Image and data assets come from registration.
-- Configurations do not archive their traits.
-- A transform with depth has no perspective taper.
-- Text layers draw their text the way Core Animation does, for a context
-  with y going up.
-- `UIImageView`'s symbol effects and `UISymbolContentTransition` wait on the
-  Symbols framework.
 
 ## Bars, menus and traits
 
@@ -1238,22 +1172,10 @@ Written since the lists above, which they replace where the two differ:
 - A bar button item's symbol effects, which are not played; a symbol image
   set with a content transition is set at once.
 
-Still missing here: drawing menus and context menu previews and animators,
-key presses reaching key commands, large titles, search bars in navigation
-bars, scroll edge tracking of bar appearances, the tab bar controller's
-sidebar's drawing, tab transitions and More list, the inspector column,
-split view gestures and display mode button actions, archiving tab bar
-controllers (it goes through `UIViewController`'s coding, not written yet),
-the appearance proxies of bar items (no class has `UIAppearance` proxies
-yet), `UITabSidebarItem` (its default configurations are list content and
-background configurations, not written yet) and `UICellAccessoryPopUpMenu`
-(its superclass `UICellAccessory` is not written yet), and the
-`tabAccessoryEnvironment` and
-`splitViewControllerLayoutEnvironment` setters of the Objective-C
-`UIMutableTraits` protocol (Swift has them through the trait subscript).
 Window-based trait behaviour (traits of views in a window, scene changes)
 follows the documentation; it could not be observed outside an app on Mac
 Catalyst.
+
 ## Controls: wheels, fields and transformers
 
 These items from the list above are now present:
@@ -1288,18 +1210,8 @@ These items from the list above are now present:
   transformers behave as observed on the system, both as Objective-C blocks
   and as Swift values. `UIBackgroundConfiguration` has its `hashValue`.
 
-Still missing:
-
-- A switch's on and off images are kept and not drawn. The documentation says
-  they have no effect on current systems.
-- The wheels do not go round in a loop: a repeating column ends after its
-  10,000 rows.
-- The compact fields cannot be stepped with the arrow keys, because key
-  presses are not delivered yet.
-- Foundation's conversions that find UIKit's scope by themselves, such as
-  `NSAttributedString(_:)` without `including:`, do not see ours: Foundation
-  looks the scope up only in the image loaded from UIKitCore's install path.
-  Name the scope with `including: \.uiKit`.
+The wheels do not go round in a loop: a repeating column ends after its
+10,000 rows.
 
 ## Collections and tables: what changed since the lists above
 
@@ -1322,12 +1234,8 @@ Still missing:
 - `UICellAccessoryPopUpMenu`'s menu and change handler are written (the Bars
   list above predates them), with tests of copying and secure archiving.
 
-Still missing here: the table's cell and header and footer prototypes from
-nibs, its spring loading, and a header or footer view's alignment, floating
-and title width as a table sets them; a table cell's editing style and
-content configurations in archives; a collection view's cell and
-supplementary view nibs. A table cell's `separatorInset` is returned as set;
-on Mac Catalyst 27.0 the system returns it with 8 points added to its left and right.
+A table cell's `separatorInset` reads as set, past the cell's layout
+margins, as on the system.
 
 ## Swift overlay: scenes, arrangements and bars
 
@@ -1372,11 +1280,6 @@ Written, and no longer stubs in `Sources/Overlay/UIKit.swift`:
   transactions, whose differences are worked out from their snapshots, and
   the older names of the repeating layout groups.
 
-Still missing here: `UINavigationItem`'s attributed titles go through
-Foundation's attributes only, until UIKit's attribute scope is written;
-diffable data sources do not yet call their reordering handlers with
-transactions; and `DeveloperToolsSupport.Preview`'s UIKit initializers and
-macros, as there is no DeveloperToolsSupport module in this repository.
 ## Views, images and corners in Swift: what changed since the lists above
 
 The overlay's view, view controller, trait, image and presentation members are
