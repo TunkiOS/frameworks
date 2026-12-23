@@ -65,7 +65,9 @@ public final class GraphTap {
         if held.isEmpty { (held, start) = (silence(samples.count, 0), time) }
         for channel in held.indices { held[channel] += samples[channel] }
         while held[0].count >= frames {
-            let (block, at, handler) = (held.map { Array($0.prefix(frames)) }, start, handler)
+            let (block, at) = (held.map { Array($0.prefix(frames)) }, start)
+            // Only the queue calls it, one block after the other.
+            nonisolated(unsafe) let handler = handler
             for channel in held.indices { held[channel].removeFirst(frames) }
             start += Int64(frames)
             queue.async { handler(block, at) }
