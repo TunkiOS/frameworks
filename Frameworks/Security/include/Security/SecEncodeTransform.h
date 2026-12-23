@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/SecTransform.h>
 
@@ -18,4 +20,5 @@ SecTransformRef _Nullable SecEncodeTransformCreate(CFTypeRef _Nonnull encodeType
 
 #ifdef __cplusplus
 }
+#endif
 #endif
