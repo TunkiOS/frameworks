@@ -136,10 +136,12 @@ public func releaseMenu(_ menu: OpaquePointer?) -> Int32 {
     return noError
 }
 
+// Core Foundation's objects off Apple platforms are Swift objects, whose
+// count the Swift runtime keeps; its 32-bit library has no CFGetRetainCount.
 @c(GetMenuRetainCount)
 public func getMenuRetainCount(_ menu: OpaquePointer?) -> UInt {
     guard let found = model(menu), let reference = UnsafeRawPointer(bitPattern: found.address) else { return 0 }
-    return UInt(CFGetRetainCount(Unmanaged<CFTypeRef>.fromOpaque(reference).takeUnretainedValue()))
+    return UInt(_getRetainCount(Unmanaged<AnyObject>.fromOpaque(reference).takeUnretainedValue()))
 }
 
 @c(IsValidMenu)
