@@ -802,6 +802,21 @@ Only names, types and layouts come from the scans. What the hand-written
 headers declare is left out, so writing behavior by hand and running the
 generator again shrinks the output.
 
+The declarations' parameter names, types, typedef names, nullability and
+lightweight generics are read from the compiler's parse of the SDK's headers,
+and their availability from the reference scans of
+`Scripts/check-framework-abi.sh` for iOS and Mac Catalyst
+(`.build/abi-coverage/<target>/reference/UIKit.json`). Where a type is not
+declared here, the declaration falls back to its type encoding; the generator
+counts those and lists them in `.build/uikit-declared-unsupported.txt` (two
+are left: AppKit's `NSToolbarItemIdentifier` constants). What the SDK makes
+unavailable on Mac Catalyst is built for it here, so that unavailability is
+left out.
+
+`Scripts/sync-header-availability.py` does the same for the hand-written
+headers: it rewrites their iOS and Mac Catalyst availability from a coverage
+report and lists what it cannot place.
+
 The stub policy:
 
 - A method or function with no behavior yet stops the program with a message
@@ -1335,3 +1350,95 @@ Differences: a collection made with `UITraitCollection(traitsFrom:)` keeps
 every collection's Swift traits, where the system keeps only the first's. A
 `UISymbolContentTransition` made in Objective-C, or copied, reads in Swift as
 the replace transition with default options.
+
+## Header fidelity: what still differs from the SDK
+
+`Scripts/check-framework-abi.sh UIKit arm64-apple-ios18.0-macabi …` compares
+the headers and Swift interface with the SDK's. What it still reports, and
+why:
+
+- **Availability the SDK leaves to a category.** The SDK gives `UIView` and
+  `UIGestureRecognizer` availability but declares their members in
+  categories that have none. Here the members are in the class's own
+  interface, which they would inherit availability from, so the classes are
+  left without it. For the same reason `UICollectionViewLayout`'s layout
+  methods and `UIColor`'s `darkTextColor` and `lightTextColor` carry their
+  class's. Splitting them into categories means splitting their Swift
+  `@implementation`s the same way.
+- **Weak and assigned properties.** `UIBarButtonItem.buttonGroup`,
+  `UIPrintFormatter.printPageRenderer`, `UIViewController.parentViewController`
+  and `UITabBarController.selectedViewController` are computed here; a Swift
+  `@implementation` cannot give a computed property `weak` or `assign`.
+- **Types from frameworks that are not here.** The symbol effect methods of
+  `UIImageView` take `id` where the SDK has the Symbols framework's
+  `NSSymbolEffect`, `NSSymbolEffectOptions` and `NSSymbolContentTransition`;
+  the two `NSToolbar…SidebarTrackingSeparatorItemIdentifier` constants are
+  `NSString *` where the SDK has AppKit's `NSToolbarItemIdentifier`;
+  `UIResponder` does not adopt AppKit's `NSTouchBarProvider`.
+- **Nullability and types whose Swift implementation would change.**
+  `UIAccessibilityCustomRotorSearchPredicate.currentItem`,
+  `UICollectionViewController.collectionView` (`null_resettable`),
+  `UIDictationPhrase.text`, `UILexiconEntry`'s strings, `UIKeyCommand.action`,
+  `UITextInteraction`'s `delegate` and `textInput`,
+  `UITextView.writingToolsCoordinator`, `UITouch.gestureRecognizers`,
+  `UIApplication`'s three status bar properties (settable here, read-only in
+  the SDK), the protocol-typed parameters of `UIActivityItemsConfiguration`,
+  `UIActivityViewController(activityItemsConfiguration:)` and
+  `UIBackgroundConfiguration.updated(for:)`,
+  `UIGraphicsImageRenderer(bounds:format:)`'s format class and
+  `UIPopoverPresentationController.popoverBackgroundViewClass`. Each needs its
+  Swift implementation and tests changed with it; not done yet.
+- **`UIScreen`** adopts `UICoordinateSpace`, which the SDK's header does not
+  say; `UITableViewCell`'s old `initWithFrame:reuseIdentifier:` returns
+  `instancetype`, not `id`.
+- **`NSDiffableDataSourceSectionSnapshot`'s `insertSnapshot:afterItem:`**
+  returns an item in the SDK and nothing here: what it returns has not been
+  observed.
+- **Block parameter names in generated declarations.** The compiler's type of
+  a block keeps no parameter names, so
+  `UIWritingToolsCoordinatorAnimationParameters.progressHandler` is written
+  without the SDK's `progress`.
+
+Declarations reported missing:
+
+- **The scan's view of static inline functions and constants.** The
+  `UIEdgeInsets`, `UIOffset`, `UIDirectionalEdgeInsets`, orientation and
+  pointer accessory functions and the `UILayoutPriority…`,
+  `UIFocusGroupPriority…`, `UIStackViewSpacing…`, `NSUnderline…` and
+  `UITextWritingDirection…` constants are declared, but the scan gives a
+  static declaration in a header that is not a system header a file-qualified
+  identifier (`c:UIEdgeInsets.h@F@UIEdgeInsetsMake`), which matches none of
+  the SDK's.
+- **Members a subclass declares again.** `initWithCoder:`,
+  `initWithNibName:bundle:`, `delegate`, `tintColor`,
+  `userInteractionEnabled` and `inputAssistantItem` on the table, collection,
+  picker, label and search bar classes are inherited from the hand-written
+  superclass instead (see "Declared, not written").
+- **AppKit's toolbar and sharing classes** (`NSToolbarItem`,
+  `NSMenuToolbarItem`, `NSSharingServicePicker…`, `NSUIViewToolbarItem`),
+  `UIPasteboardOptionConcealed` and
+  `UIWindowSceneSessionRoleCameraCaptureAccessory` (see "Missing"), the
+  `UIMutableTraits` setters listed there, the
+  `NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection`
+  case of the SDK's anonymous enum, and the `UI_USER_INTERFACE_IDIOM` macro.
+
+Swift declarations reported missing or changed (203), all scan artefacts or
+differences in how the same entry points are written:
+
+- 116 stored properties of the SDK's resilient structs (cell accessories,
+  list and content configurations, `UIImageReader.Configuration`) and
+  `let` constants are computed here. They are reached through the same
+  accessors either way.
+- 34 `hashValue`, `hash(into:)` and `==` members the compiler synthesizes:
+  the SDK's interface prints them, ours does not, but the symbols are
+  exported (`UICellAccessory.DisplayedState.hashValue` is in the binary).
+- 43 members of the diffable data sources print `@preconcurrency` on each
+  member in the SDK; here it is on the class.
+- `UIColor` and `UIImage` are `NS_SWIFT_UI_ACTOR` here and
+  `NS_SWIFT_SENDABLE` in the SDK, so six of their Swift members read as
+  `@MainActor`; `UIFont`, `UIFontDescriptor`, `UIFontMetrics`, `UIBezierPath`
+  and the graphics renderers differ the same way. Changing it changes the
+  isolation of their whole implementations.
+- `UIBackgroundTaskIdentifier.init(rawValue:)` and the
+  `UITraitBridgedEnvironmentKey` protocol, which needs SwiftUI's
+  `EnvironmentKey`, are not written.
