@@ -94,7 +94,7 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 // MARK: Containment
 
 /// The controller this one is a child of; not retained.
-@property (nullable, nonatomic, readonly) UIViewController *parentViewController NS_SWIFT_NAME(parent) API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+@property (nullable, nonatomic, weak, readonly) UIViewController *parentViewController NS_SWIFT_NAME(parent) API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// The children of this controller, in the order they were added.
 @property (nonatomic, readonly) NSArray<__kindof UIViewController *> *childViewControllers NS_SWIFT_NAME(children) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
 /// Makes a controller a child (taking it from its old parent) and tells it

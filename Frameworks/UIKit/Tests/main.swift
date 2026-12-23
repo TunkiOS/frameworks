@@ -120,5 +120,6 @@ MainActor.assumeIsolated { runSwiftOverlayGapTests() }
 runRedeclaredMemberTests()
 MainActor.assumeIsolated { runSymbolImageTests() }
 runSendableValueTests()
+MainActor.assumeIsolated { runDeclarationAttributeTests() }
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)

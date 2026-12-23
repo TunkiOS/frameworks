@@ -122,7 +122,7 @@ extension UIViewController {
     // MARK: Containment
 
     /// The parent controller, not retained.
-    @objc(parentViewController) var parent: UIViewController? { state.parent }
+    @objc(parentViewController) weak var parent: UIViewController? { state.parent }
     /// A copy of the children, in the order they were added.
     @objc(childViewControllers) var children: [UIViewController] { state.children }
 

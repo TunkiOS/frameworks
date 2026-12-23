@@ -301,7 +301,7 @@ extension UIBarButtonItem {
 @objc(UIBarButtonItemGroup) @implementation
 extension UIBarButtonItem {
     /// The group the item is in. Not retained.
-    @objc var buttonGroup: UIBarButtonItemGroup? { group }
+    @objc weak var buttonGroup: UIBarButtonItemGroup? { group }
 }
 
 @objc(Badging) @implementation

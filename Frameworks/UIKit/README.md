@@ -1391,10 +1391,15 @@ why:
   methods and `UIColor`'s `darkTextColor` and `lightTextColor` carry their
   class's. Splitting them into categories means splitting their Swift
   `@implementation`s the same way.
-- **Weak and assigned properties.** `UIBarButtonItem.buttonGroup`,
-  `UIPrintFormatter.printPageRenderer`, `UIViewController.parentViewController`
-  and `UITabBarController.selectedViewController` are computed here; a Swift
-  `@implementation` cannot give a computed property `weak` or `assign`.
+- **Property attributes at run time.** The headers declare
+  `UIBarButtonItem.buttonGroup`, `UIPrintFormatter.printPageRenderer` and
+  `UIViewController.parentViewController` `weak`,
+  `UITabBarController.selectedViewController` `assign`, and `UIApplication`'s
+  three status bar properties read-only with a settable redeclaration in a
+  category, as the SDK does. What
+  `property_getAttributes` reports is written by the Swift compiler, though:
+  it leaves out `W`, `R` and custom getter names (`TB,N` where the system
+  has `TB,R,N,GisStatusBarHidden`). The selectors and their types match.
 - **Types from frameworks that are not here.** The symbol effect methods of
   `UIImageView` take `id` where the SDK has the Symbols framework's
   `NSSymbolEffect`, `NSSymbolEffectOptions` and `NSSymbolContentTransition`;

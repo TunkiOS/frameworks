@@ -317,7 +317,7 @@ extension UIPrintFormatter {
 
     @nonobjc final weak var renderer: UIPrintPageRenderer?
 
-    @objc var printPageRenderer: UIPrintPageRenderer? { renderer }
+    @objc weak var printPageRenderer: UIPrintPageRenderer? { renderer }
 
     /// Takes the formatter out of its renderer; it keeps its start page.
     @objc func removeFromPrintPageRenderer() {
