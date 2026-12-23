@@ -21,6 +21,8 @@ extension SKShader {
     @nonobjc final var engineShader: SpriteGraph.Shader = MainActor.assumeIsolated { SpriteGraph.Shader(source: "") }
     @nonobjc final fileprivate var uniformList: [SKUniform] = []
     @nonobjc final fileprivate var attributeList: [SKAttribute] = []
+    /// The file the source was read from, if any.
+    @nonobjc final fileprivate var fileName: String? = nil
     /// Whether the source file named could not be found, so that `source` reads as nothing.
     @nonobjc final fileprivate var sourceIsMissing: Bool = false
     @objc(initWithSource:) init(source: String) {
@@ -70,12 +72,23 @@ extension SKShader {
         }
     }
     @objc(init) public required override init() { super.init() }
+    /// Reads the source, the uniforms and the attributes.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        setSource((coder.decodeObject(of: NSString.self, forKey: "source") as String?) ?? "")
+        source = coder.string("_source")
+        uniforms = coder.objects(of: SKUniform.self, forKey: "_uniforms")
+        attributes = coder.objects(of: SKAttribute.self, forKey: "_attributes")
+        fileName = coder.string("_fileName")
     }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { coder.encode(currentSource, forKey: "source") }
+    /// Writes the source, the uniforms and the attributes.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(source, forKey: "_source")
+        coder.encode(uniformList as NSArray, forKey: "_uniforms")
+        coder.encode(attributeList as NSArray, forKey: "_attributes")
+        coder.encode(fileName, forKey: "_fileName")
+        coder.encode(false, forKey: "_isCapture")
+    }
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
         let result = SKShader(source: currentSource, uniforms: uniformList.map { $0.copy() as! SKUniform })
         result.attributes = attributeList
@@ -86,6 +99,7 @@ extension SKShader {
 extension SKShader {
     /// Reads the source from a fragment shader file in the main bundle.
     @objc(sk_configureWithFileNamed:) final func configure(fileNamed name: String) {
+        fileName = name
         let base = (name as NSString).deletingPathExtension
         let kind = (name as NSString).pathExtension
         let path = Bundle.main.path(forResource: base, ofType: kind.isEmpty ? "fsh" : kind)

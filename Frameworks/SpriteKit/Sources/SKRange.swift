@@ -54,6 +54,12 @@ extension SKRange {
         self.init(lowerLimit: CGFloat(limits.lower), upperLimit: CGFloat(limits.upper))
     }
 
+    /// The range an engine's constraint has.
+    @nonobjc convenience init(engine range: ConstraintRange) {
+        self.init(lowerLimit: range.lowerLimit == -.infinity ? -.greatestFiniteMagnitude : CGFloat(range.lowerLimit),
+                  upperLimit: range.upperLimit == .infinity ? .greatestFiniteMagnitude : CGFloat(range.upperLimit))
+    }
+
     /// The range as the engine's constraints take it.
     @nonobjc final var engineRange: ConstraintRange {
         RangeLimits(lower: Double(lowerBound), upper: Double(upperBound)).engine

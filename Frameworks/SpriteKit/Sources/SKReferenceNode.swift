@@ -15,7 +15,11 @@ import UIKit
 @objc @implementation
 extension SKReferenceNode {
     @nonobjc final fileprivate var referenceURL: NSURL?
+    /// The name the file was given by, if any.
+    @nonobjc final fileprivate var referenceName: String?
     @nonobjc final fileprivate var isResolved = false
+    /// The node that holds what the file gave.
+    @nonobjc final fileprivate var content: SKNode?
     /// Makes a node holding the content of the scene file at the URL.
     @objc(initWithURL:) init(url: URL?) {
         super.init()
@@ -25,6 +29,7 @@ extension SKReferenceNode {
     /// Makes a node holding the content of a scene file from the app's resources.
     @objc(initWithFileNamed:) init(fileNamed fileName: String?) {
         super.init()
+        referenceName = fileName
         referenceURL = fileName.flatMap { SKSceneArchiveLoader.url(forFileNamed: $0) } as NSURL?
         resolve()
     }
@@ -50,8 +55,30 @@ extension SKReferenceNode {
         } else {
             content = loaded
         }
+        self.content = content
         addChild(content)
         didLoad(content)
     }
     @objc(init) public required override init() { super.init() }
+}
+
+extension SKReferenceNode {
+    /// QUIRK: an archive keeps the file's place and not the nodes that came from it, and reading the archive loads the
+    /// file again. Observed on macOS 27.0 with a reference that has a child of its own; pinned by the node archive
+    /// checks in Tests/ArchiveTests.swift.
+    @objc(sk_archivedChildren) override var archivedChildren: [SKNode] { children.filter { $0 !== content } }
+
+    @objc(sk_writeArchive:) override func writeArchive(_ coder: NSCoder) {
+        super.writeArchive(coder)
+        coder.encode(referenceName == nil ? referenceURL : nil, forKey: "_referenceURL")
+        coder.encode(referenceName, forKey: "_referenceFileName")
+    }
+
+    @objc(sk_readArchive:) override func readArchive(_ coder: NSCoder) {
+        super.readArchive(coder)
+        referenceName = coder.string("_referenceFileName")
+        referenceURL = coder.decodeObject(of: NSURL.self, forKey: "_referenceURL")
+            ?? referenceName.flatMap { SKSceneArchiveLoader.url(forFileNamed: $0) } as NSURL?
+        resolve()
+    }
 }

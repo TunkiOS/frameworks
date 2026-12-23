@@ -275,10 +275,25 @@ public API (150 points to the meter; see `PhysicsUnits`). Known gaps:
   that way, so it keeps the parts before the first polygon (the system's own reading loses
   parts too). Edge chains and loops inside a body of several are written by kind only and are
   not read back. Paths are written as the engine holds them, so a curve's points differ from
-  the system's. `SKPhysicsWorld` and the joints still archive nothing.
+  the system's.
 - `SKPhysicsBody(polygonFrom:)`, `edgeChainFrom:` and `edgeLoopFrom:` take the path's first
   subpath, and `SKPhysicsBody(bodies:)` takes the first body's density, friction and
   restitution, as observed.
+
+## Archives
+
+Nodes, actions, constraints, regions, joints, the physics world, textures, atlases, tile sets,
+shaders, uniforms and scenes write the class names, keys and values the system writes, so each
+framework reads the other's archives. `SK*Archive.swift` holds the code, and
+`Tests/ArchiveTests.swift` the checks, which also pass on the system's framework. Differences:
+
+- A joint reads back as an `SKPhysicsJoint`; the system's reads back as a PhysicsKit class.
+- `SKPhysicsJointLimit`, a part of a texture made from data, a region of a path and a uniform
+  of four floats keep their values here; the system loses them.
+- A node from an archive runs its actions from the start. Actions made
+  of a block, and `reachTo`, keep their duration alone.
+- `SKAction(named:)` finds the actions of an `.sks` file: the dictionary under `actions` in its
+  root. A name is looked for in the files already read, then in the main bundle.
 
 ## Not done
 
@@ -290,8 +305,6 @@ public API (150 points to the meter; see `PhysicsUnits`). Known gaps:
   sound's length but plays nothing. `SKNode.action(forKey:)` returns an action
   whose speed includes any retiming of the one that was run.
 - The undocumented exports named above.
-- `NSCoding` for textures, atlases and the tile classes: `initWithCoder:` and
-  `encodeWithCoder:` keep nothing yet (archives are read through the engine's reader).
 - A scene whose tile set cannot be found fails to load, where the system loads the map
   with an empty tile set.
 - Perry's provider still carries its own engine; moving it onto

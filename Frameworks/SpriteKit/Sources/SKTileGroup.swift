@@ -30,9 +30,14 @@ extension SKTileGroup {
     var rules: [SKTileGroupRule] = []
     var name: String? = nil
     @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// Reads the group's name and rules.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        readArchive(coder)
+    }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the group's name and rules.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { writeArchive(coder) }
     /// Returns a group with the same rules.
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
         let copy = SKTileGroup(rules: rules)

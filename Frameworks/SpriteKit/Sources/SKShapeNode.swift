@@ -112,10 +112,7 @@ extension SKShapeNode {
         super.init()
         install()
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        install()
-    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
 
 extension SKShapeNode {
@@ -166,4 +163,8 @@ extension SKShapeNode {
         let origin = ShapeGeometry.centeredOrigin(width: size.width, height: size.height)
         return CGRect(x: origin.x, y: origin.y, width: size.width, height: size.height)
     }
+}
+
+extension SKShapeNode {
+    @objc(sk_installEngineNode) override func installEngineNode() { install() }
 }

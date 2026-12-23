@@ -18,8 +18,16 @@ import UIKit
 extension SKNode {
     /// The engine node that holds this node's state.
     @nonobjc final var engineNode: SpriteGraph.Node = SpriteGraph.Node()
+    /// The actions the node was told to run, for its archive: the engine keeps only their engine forms.
+    @nonobjc final fileprivate var actionRecords: [SKActionRecord] = []
     @objc(init) public required override init() { super.init(); engineNode.retainedOwner = self }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(); engineNode.retainedOwner = self }
+    /// Reads the node from an archive: its place and look, children, body, limits, user data and running actions.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        engineNode.retainedOwner = self
+        installEngineNode()
+        readArchive(coder)
+    }
     @objc(nodeWithFileNamed:) convenience init?(fileNamed filename: String) { self.init() }
     @objc(nodeWithFileNamed:securelyWithClasses:andError:) convenience init(fileNamed filename: String, securelyWithClasses classes: Set<AnyHashable>) throws { self.init() }
     var frame: CGRect { CGRect(engineNode.frame) }
@@ -82,16 +90,29 @@ extension SKNode {
     }
     subscript(name: String) -> [SKNode] { engineNode.nodes(matching: name).compactMap { $0.owner as? SKNode } }
     @objc(inParentHierarchy:) func inParentHierarchy(_ parent: SKNode) -> Bool { self === parent || engineNode.isDescendant(of: parent.engineNode) }
-    @objc(runAction:) func run(_ action: SKAction) { engineNode.run(action.engineAction) }
+    @objc(runAction:) func run(_ action: SKAction) {
+        let record = record(action, key: nil)
+        engineNode.run(action.engineAction, completion: { record.isFinished = true })
+    }
     @objc(runAction:completion:) func run(_ action: SKAction, completion block: @escaping () -> Void) {
         nonisolated(unsafe) let done = block
-        engineNode.run(action.engineAction, completion: { done() })
+        let record = record(action, key: nil)
+        engineNode.run(action.engineAction, completion: { record.isFinished = true; done() })
     }
-    @objc(runAction:withKey:) func run(_ action: SKAction, withKey key: String) { engineNode.run(action.engineAction, withKey: key) }
+    @objc(runAction:withKey:) func run(_ action: SKAction, withKey key: String) {
+        let record = record(action, key: key)
+        engineNode.run(action.engineAction, withKey: key, completion: { record.isFinished = true })
+    }
     @objc(hasActions) func hasActions() -> Bool { engineNode.hasActions }
-    @objc(actionForKey:) func action(forKey key: String) -> SKAction? { engineNode.action(forKey: key).map { SKAction.wrap($0) } }
-    @objc(removeActionForKey:) func removeAction(forKey key: String) { engineNode.removeAction(forKey: key) }
-    @objc(removeAllActions) func removeAllActions() { engineNode.removeAllActions() }
+    @objc(actionForKey:) func action(forKey key: String) -> SKAction? { engineNode.action(forKey: key).map { SKAction.wrap(.plain, $0) } }
+    @objc(removeActionForKey:) func removeAction(forKey key: String) {
+        actionRecords.removeAll { $0.key == key }
+        engineNode.removeAction(forKey: key)
+    }
+    @objc(removeAllActions) func removeAllActions() {
+        actionRecords = []
+        engineNode.removeAllActions()
+    }
     @objc(containsPoint:) func contains(_ p: CGPoint) -> Bool { engineNode.contains(p.vector) }
     @objc(nodeAtPoint:) func atPoint(_ p: CGPoint) -> SKNode { engineNode.atPoint(p.vector).owner as? SKNode ?? self }
     @objc(nodesAtPoint:) func nodes(at p: CGPoint) -> [SKNode] { engineNode.nodes(at: p.vector).compactMap { $0.owner as? SKNode } }
@@ -102,11 +123,16 @@ extension SKNode {
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { self }
 #if os(macOS) && !targetEnvironment(macCatalyst)
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) { super.encode(with: coder) }
+    /// Writes the node and all below it.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeArchive(coder)
+    }
 #endif
 #if (os(iOS) && !targetEnvironment(macCatalyst)) || (targetEnvironment(macCatalyst))
     var focusBehavior: SKNodeFocusBehavior = SKNodeFocusBehavior(rawValue: 0)!
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the node and all below it.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { writeArchive(coder) }
     var canBecomeFocused: Bool { false }
     var preferredFocusEnvironments: [any UIFocusEnvironment] { [] }
     weak var parentFocusEnvironment: (any UIFocusEnvironment)? = nil
@@ -123,4 +149,31 @@ extension SKNode {
     @objc(convertRect:toCoordinateSpace:) func convert(_ rect: CGRect, to coordinateSpace: any UICoordinateSpace) -> CGRect { rect }
     @objc(convertRect:fromCoordinateSpace:) func convert(_ rect: CGRect, from coordinateSpace: any UICoordinateSpace) -> CGRect { rect }
 #endif
+}
+
+/// An action a node was told to run.
+final class SKActionRecord: @unchecked Sendable {
+    let action: SKAction
+    let key: String?
+    var isFinished = false
+
+    init(_ action: SKAction, key: String?) {
+        self.action = action
+        self.key = key
+    }
+}
+
+extension SKNode {
+    /// The actions still running, in the order they were started, with their keys.
+    @nonobjc final var runningActions: [(action: SKAction, key: String?)] {
+        actionRecords.filter { !$0.isFinished }.map { ($0.action, $0.key) }
+    }
+
+    /// Remembers an action about to run. One with a key takes the place of the last with that key.
+    @nonobjc final fileprivate func record(_ action: SKAction, key: String?) -> SKActionRecord {
+        actionRecords.removeAll { $0.isFinished || (key != nil && $0.key == key) }
+        let record = SKActionRecord(action, key: key)
+        actionRecords.append(record)
+        return record
+    }
 }

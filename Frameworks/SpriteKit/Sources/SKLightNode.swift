@@ -34,10 +34,7 @@ extension SKLightNode {
         super.init()
         install()
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        install()
-    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
 
 extension SKLightNode {
@@ -47,4 +44,8 @@ extension SKLightNode {
         node.retainedOwner = self
         engineNode = node
     }
+}
+
+extension SKLightNode {
+    @objc(sk_installEngineNode) override func installEngineNode() { install() }
 }

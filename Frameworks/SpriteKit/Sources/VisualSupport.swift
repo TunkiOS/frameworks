@@ -26,3 +26,20 @@ extension CGPath {
         return result
     }
 }
+
+extension Path {
+    /// The path as a Core Graphics path.
+    var cgPath: CGPath {
+        let result = CGMutablePath()
+        for element in elements {
+            switch element {
+            case let .move(point): result.move(to: CGPoint(point))
+            case let .line(point): result.addLine(to: CGPoint(point))
+            case let .quadCurve(point, control): result.addQuadCurve(to: CGPoint(point), control: CGPoint(control))
+            case let .curve(point, control1, control2): result.addCurve(to: CGPoint(point), control1: CGPoint(control1), control2: CGPoint(control2))
+            case .close: result.closeSubpath()
+            }
+        }
+        return result
+    }
+}

@@ -21,11 +21,27 @@ extension SKWarpGeometryGrid {
     @nonobjc private let destinations: [vector_float2]
 
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        columnCount = 0
-        rowCount = 0
-        sources = []
-        destinations = []
+        let layout = WarpGridLayout(columns: coder.decodeInteger(forKey: "_numberOfColumns"), rows: coder.decodeInteger(forKey: "_numberOfRows"))
+        func positions(_ key: String) -> [vector_float2] {
+            let pairs = (coder.decodeObject(of: [NSArray.self, NSNumber.self], forKey: key) as? NSArray ?? []).compactMap { $0 as? [NSNumber] }
+            guard pairs.count == layout.vertexCount, pairs.allSatisfy({ $0.count == 2 }) else { return layout.regularPositions }
+            return pairs.map { vector_float2($0[0].floatValue, $0[1].floatValue) }
+        }
+        columnCount = layout.columns
+        rowCount = layout.rows
+        sources = positions("_sourcePositions")
+        destinations = positions("_destPositions")
         super.init(coder: coder)
+    }
+    /// Writes the grid's size and the positions of its vertices, each as a pair of numbers.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        func values(_ positions: [vector_float2]) -> NSMutableArray { NSMutableArray(array: positions.map { [NSNumber(value: $0.x), NSNumber(value: $0.y)] as NSArray }) }
+        coder.encode(1, forKey: "_SKWarpGeometryGridVersion")
+        coder.encode(columnCount, forKey: "_numberOfColumns")
+        coder.encode(rowCount, forKey: "_numberOfRows")
+        coder.encode(values(sources), forKey: "_sourcePositions")
+        coder.encode(values(destinations), forKey: "_destPositions")
     }
     @objc(gridWithColumns:rows:) convenience init(columns cols: Int, rows: Int) {
         self.init(__columns: cols, rows: rows, sourcePositions: nil, destPositions: nil)

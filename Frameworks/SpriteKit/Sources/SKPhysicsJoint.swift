@@ -18,6 +18,8 @@ import UIKit
 extension SKPhysicsJoint {
     /// The engine joint behind this one; none when the bodies could not be joined.
     @nonobjc final var engineJoint: PhysicsJoint? = nil
+    /// Where the joint holds its bodies; unknown for a joint that a scene file made.
+    @nonobjc final var places: JointPlaces? = nil
     var bodyA: SKPhysicsBody = SKPhysicsBody()
     var bodyB: SKPhysicsBody = SKPhysicsBody()
     var reactionForce: CGVector {
@@ -27,19 +29,24 @@ extension SKPhysicsJoint {
     }
     var reactionTorque: CGFloat { CGFloat(PhysicsUnits.reactionTorque(fromEngine: engineJoint?.reactionTorque ?? 0)) }
     @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// Reads the bodies, the points they are held at and the limits, and joins the bodies.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        readArchive(coder)
+    }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the bodies, the points they are held at now and the limits.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { writeArchive(coder) }
 }
 
 extension SKPhysicsJoint {
     /// Joins two bodies, which must differ, with the engine joint `make` builds.
-    @nonobjc static func joining(_ bodyA: SKPhysicsBody, _ bodyB: SKPhysicsBody, _ make: (PhysicsBody, PhysicsBody) -> PhysicsJoint) -> Self {
-        let joint = Self()
-        joint.bodyA = bodyA
-        joint.bodyB = bodyB
-        if bodyA.engineBody !== bodyB.engineBody { joint.engineJoint = make(bodyA.engineBody, bodyB.engineBody) }
-        return joint
+    @nonobjc final func hold(_ bodyA: SKPhysicsBody, _ bodyB: SKPhysicsBody, at first: CGPoint, _ second: CGPoint, axis: CGVector = .zero,
+                             _ make: @escaping (PhysicsBody, PhysicsBody) -> PhysicsJoint) {
+        self.bodyA = bodyA
+        self.bodyB = bodyB
+        places = JointPlaces(first, second, axis: axis, bodyA, bodyB, make: make)
+        if bodyA.engineBody !== bodyB.engineBody { engineJoint = make(bodyA.engineBody, bodyB.engineBody) }
     }
 
     /// A joint of the class that stands for an engine joint made elsewhere, such as by a scene file,

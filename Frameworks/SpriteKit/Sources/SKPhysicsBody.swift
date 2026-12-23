@@ -264,7 +264,7 @@ extension SKPhysicsBody {
 
     @objc(sk_configureWithPolygonFromPath:) func configure(polygonFrom path: CGPath) {
         // QUIRK: only the first subpath with an area becomes the polygon, as SpriteKit's area and archive
-        // of a two-rectangle path show (macOS 27.0.1; pinned by the physics archive checks in Tests/main.swift).
+        // of a two-rectangle path show (macOS 27.0.1; pinned by the physics archive checks in Tests/ArchiveTests.swift).
         become(.polygon(SKPhysicsLinks.subpaths(of: path).first { $0.count > 2 } ?? []))
     }
 

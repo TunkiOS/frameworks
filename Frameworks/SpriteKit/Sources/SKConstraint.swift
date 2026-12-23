@@ -34,11 +34,16 @@ extension SKConstraint {
     @objc(orientToPoint:offset:) class func orient(to point: CGPoint, offset radians: SKRange) -> Self { made(.orient(to: point.vector, offset: radians.engineRange)) }
     @objc(orientToPoint:inNode:offset:) class func orient(to point: CGPoint, in node: SKNode, offset radians: SKRange) -> Self { made(.orient(to: point.vector, in: node.engineNode, offset: radians.engineRange)) }
     @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// Reads the constraint of the archive's class: its ranges, and the node or point it measures from.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        readArchive(coder)
+    }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the constraint's ranges, the node and point it measures from, and its reference node.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { writeArchive(coder) }
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
-        let copy = SKConstraint()
+        let copy = type(of: self).init()
         copy.engineConstraint = Constraint(engineConstraint.kind)
         copy.engineConstraint.isEnabled = engineConstraint.isEnabled
         copy.engineConstraint.referenceNode = engineConstraint.referenceNode
@@ -47,10 +52,16 @@ extension SKConstraint {
 }
 
 @MainActor extension SKConstraint {
-    /// A constraint of the engine's `constraint`.
+    /// A constraint of the engine's `constraint`, of the class for its kind.
     @nonobjc fileprivate static func made(_ constraint: Constraint) -> Self {
-        let result = Self()
+        let kind: SKConstraint.Type = switch constraint.kind {
+        case .position: SKPositionConstraint.self
+        case .rotation: SKRotationConstraint.self
+        case .distance: SKDistanceConstraint.self
+        case .orientation: SKOrientationConstraint.self
+        }
+        let result = Self.self == SKConstraint.self ? kind.init() : Self()
         result.engineConstraint = constraint
-        return result
+        return unsafeDowncast(result, to: Self.self)
     }
 }

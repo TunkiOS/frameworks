@@ -22,7 +22,7 @@ extension SKSpriteNode {
     @nonobjc final private var shaderReference: SKShader?
     @nonobjc final private var warpReference: SKWarpGeometry?
     @nonobjc final private var blendModeValue: Int = 0
-    @nonobjc final private func install(_ sprite: SpriteGraph.Sprite) {
+    @nonobjc final fileprivate func install(_ sprite: SpriteGraph.Sprite) {
         sprite.retainedOwner = self
         engineNode = sprite
     }
@@ -48,10 +48,7 @@ extension SKSpriteNode {
         self.init(texture: nil, color: color, size: size)
         sprite.colorBlendFactor = 1
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        install(SpriteGraph.Sprite(texture: nil, color: .white, size: .zero))
-    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
     var texture: SKTexture? {
         get { textureReference }
         set {
@@ -109,4 +106,8 @@ extension SKSpriteNode {
         set { warpReference = newValue; sprite.warpGeometry = (newValue as? SKWarpGeometryGrid)?.engineGrid }
     }
     var subdivisionLevels: Int { get { sprite.subdivisionLevels } set { sprite.subdivisionLevels = newValue } }
+}
+
+extension SKSpriteNode {
+    @objc(sk_installEngineNode) override func installEngineNode() { install(SpriteGraph.Sprite(texture: nil, color: .white, size: .zero)) }
 }

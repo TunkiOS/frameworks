@@ -21,6 +21,9 @@
 - (void)sk_install3DWithSize:(CGSize)size frameHandler:(void (^)(NSTimeInterval time))handler;
 - (void)sk_set3DSize:(CGSize)size;
 - (void)sk_set3DImage:(nullable CGImageRef)image;
+- (void)sk_installEngineNode;
+- (void)sk_writeArchive:(NSCoder *)coder;
+- (void)sk_readArchive:(NSCoder *)coder;
 @end
 
 #if TARGET_OS_IPHONE || TARGET_OS_WATCH
@@ -75,9 +78,32 @@ static CGFloat SK3DScale(void) {
 }
 - (instancetype)init { return [self initWithViewportSize:CGSizeMake(1, 1)]; }
 - (nullable instancetype)initWithCoder:(NSCoder *)decoder {
-    self = [super initWithCoder:decoder];
-    if (self) [self sk_setUpWithViewportSize:CGSizeMake(1, 1)];
-    return self;
+    return [super initWithCoder:decoder];
+}
+- (void)sk_installEngineNode { [self sk_setUpWithViewportSize:CGSizeMake(1, 1)]; }
+
+// QUIRK: an archive holds the viewport's size and the scene, and no other setting. Observed on macOS 27.0 by
+// archiving a node with a size and a time; pinned by the node archive checks in Tests/ArchiveTests.swift.
+- (void)sk_writeArchive:(NSCoder *)coder {
+    [super sk_writeArchive:coder];
+    [coder encodeObject:_scnScene forKey:@"_scene"];
+#if TARGET_OS_IPHONE
+    [coder encodeCGSize:_viewportSize forKey:@"viewportSize"];
+#else
+    [coder encodeSize:_viewportSize forKey:@"viewportSize"];
+#endif
+}
+- (void)sk_readArchive:(NSCoder *)coder {
+    [super sk_readArchive:coder];
+#if TARGET_OS_IPHONE
+    CGSize size = [coder decodeCGSizeForKey:@"viewportSize"];
+#else
+    CGSize size = [coder decodeSizeForKey:@"viewportSize"];
+#endif
+    if (size.width > 0 && size.height > 0) self.viewportSize = size;
+    // The scene's class is there only when the program loaded SceneKit.
+    Class sceneClass = NSClassFromString(@"SCNScene");
+    if (sceneClass) self.scnScene = [coder decodeObjectOfClass:sceneClass forKey:@"_scene"];
 }
 + (instancetype)nodeWithViewportSize:(CGSize)viewportSize { return [[self alloc] initWithViewportSize:viewportSize]; }
 
@@ -266,21 +292,30 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wobjc-protocol-method-implementation"
+// The actions of scene files (SKActionLibrary.swift).
+@interface SKAction (SKLibrary)
++ (nullable SKAction *)sk_libraryActionNamed:(NSString *)name url:(nullable NSURL *)url;
+@end
+
 // Class factories and event helpers declared in the headers. Swift imports a factory such as
 // +uniformWithName: as an initializer, so the Swift implementation cannot define it as a class method;
 // these forward to the matching initializer, or make a default object.
 @implementation SKAction (SKImplementation)
 + (nullable SKAction *) actionNamed:(NSString *)name {
-    return [[self alloc] init];
+    return [self sk_libraryActionNamed:name url:nil];
 }
 + (nullable SKAction *) actionNamed:(NSString *)name duration:(NSTimeInterval)duration {
-    return [[self alloc] init];
+    SKAction *action = [self sk_libraryActionNamed:name url:nil];
+    action.duration = duration;
+    return action;
 }
 + (nullable SKAction *) actionNamed:(NSString *)name fromURL:(NSURL *)url {
-    return [[self alloc] init];
+    return [self sk_libraryActionNamed:name url:url];
 }
 + (nullable SKAction *) actionNamed:(NSString *)name fromURL:(NSURL *)url duration:(NSTimeInterval)duration {
-    return [[self alloc] init];
+    SKAction *action = [self sk_libraryActionNamed:name url:url];
+    action.duration = duration;
+    return action;
 }
 @end
 @implementation SKAttribute (SKImplementation)
@@ -813,7 +848,7 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
 #pragma clang diagnostic pop
 
 // QUIRK: SpriteKit's archives name a physics body's class PKPhysicsBody (observed on macOS 27.0.1 by
-// archiving bodies with NSKeyedArchiver; pinned by the physics archive checks in Tests/main.swift). Bodies are
+// archiving bodies with NSKeyedArchiver; pinned by the physics archive checks in Tests/ArchiveTests.swift). Bodies are
 // written under that name and the name is read back as SKPhysicsBody, so archives pass both ways.
 @implementation SKPhysicsBody (SKArchiveName)
 + (void)load {
@@ -821,3 +856,55 @@ static void store(id owner, void const *key, id value, objc_AssociationPolicy po
     [NSKeyedUnarchiver setClass:[SKPhysicsBody class] forClassName:@"PKPhysicsBody"];
 }
 @end
+
+// QUIRK: joints, worlds and regions go by these names in SpriteKit's archives (observed on macOS 27.0 by
+// archiving a world with its joints and a field's region; pinned by the physics archive checks in Tests/ArchiveTests.swift).
+@interface SKRegionShape : NSObject
+@end
+@implementation SKPhysicsWorld (SKArchiveNames)
++ (void)load {
+    NSDictionary<NSString *, Class> *names = @{
+        @"PKPhysicsWorld" : [SKPhysicsWorld class],
+        @"PKPhysicsJointRevolute" : [SKPhysicsJointPin class],
+        @"PKPhysicsJointWeld" : [SKPhysicsJointFixed class],
+        @"PKPhysicsJointPrismatic" : [SKPhysicsJointSliding class],
+        @"PKPhysicsJointDistance" : [SKPhysicsJointSpring class],
+        @"PKRegion" : [SKRegionShape class],
+    };
+    for (NSString *name in names) {
+        [NSKeyedArchiver setClassName:name forClass:names[name]];
+        [NSKeyedUnarchiver setClass:names[name] forClassName:name];
+    }
+}
+@end
+
+// A keyed archiver asks for `supportsSecureCoding` of every class with an initWithCoder: of its own, and refuses a
+// secure archive of one that only inherits the answer. These classes have one; the answer is given here for all.
+#define SK_SECURE(name) \
+    @implementation name (SKSecureCoding) \
+    + (BOOL)supportsSecureCoding { return YES; } \
+    @end
+SK_SECURE(SK3DNode)
+SK_SECURE(SKAudioNode)
+SK_SECURE(SKCameraNode)
+SK_SECURE(SKCropNode)
+SK_SECURE(SKEffectNode)
+SK_SECURE(SKEmitterNode)
+SK_SECURE(SKFieldNode)
+SK_SECURE(SKLabelNode)
+SK_SECURE(SKLightNode)
+SK_SECURE(SKMutableTexture)
+SK_SECURE(SKPhysicsJointFixed)
+SK_SECURE(SKPhysicsJointLimit)
+SK_SECURE(SKPhysicsJointPin)
+SK_SECURE(SKPhysicsJointSliding)
+SK_SECURE(SKPhysicsJointSpring)
+SK_SECURE(SKReferenceNode)
+SK_SECURE(SKScene)
+SK_SECURE(SKShapeNode)
+SK_SECURE(SKSpriteNode)
+SK_SECURE(SKTileMapNode)
+SK_SECURE(SKTransformNode)
+SK_SECURE(SKVideoNode)
+SK_SECURE(SKWarpGeometryGrid)
+#undef SK_SECURE

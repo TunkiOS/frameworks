@@ -59,9 +59,14 @@ extension SKTileDefinition {
     var flipVertically: Bool = false
     var flipHorizontally: Bool = false
     @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// Reads the definition's textures, size, turn and other settings.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        readArchive(coder)
+    }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the definition's textures, size, turn and other settings.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { writeArchive(coder) }
     /// Returns a definition with the same textures and settings.
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
         let copy = SKTileDefinition(textures: textures, normalTextures: normalTextures, size: size, timePerFrame: timePerFrame)

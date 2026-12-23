@@ -168,10 +168,7 @@ extension SKTileMapNode {
         super.init()
         setUp(tileSet: SKTileSet(), columns: 0, rows: 0, tileSize: .zero)
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        setUp(tileSet: SKTileSet(), columns: 0, rows: 0, tileSize: .zero)
-    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
 
 extension SKTileMapNode {
@@ -388,5 +385,81 @@ extension SKTileMapNode {
         tileSetValue.type = SKTileSetType(rawValue: UInt(kind))!
         map.retainedOwner = self
         engineNode = map
+    }
+}
+
+extension SKTileMapNode {
+    @objc(sk_installEngineNode) override func installEngineNode() { setUp(tileSet: SKTileSet(), columns: 0, rows: 0, tileSize: .zero) }
+}
+
+extension SKTileMapNode {
+    /// What an archive holds for an empty cell.
+    @nonobjc private static let emptyCell: UInt32 = 0x7FFF_FFFF
+
+    @objc(sk_writeArchive:) override func writeArchive(_ coder: NSCoder) {
+        super.writeArchive(coder)
+        coder.encode(tileSetValue, forKey: "_tileSet")
+        // The set itself is in the archive, so there is none to find by name.
+        coder.encode(nil as Any?, forKey: "_tileSetName")
+        coder.encode(columnCount, forKey: "_currentColumns")
+        coder.encode(rowCount, forKey: "_currentRows")
+        coder.encode(Double(tileSizeValue.width), forKey: "_tileWidth")
+        coder.encode(Double(tileSizeValue.height), forKey: "_tileHeight")
+        // One little-endian number a cell, from the bottom row: the group in the high half, the definition in the low.
+        var cells = Data(capacity: cellGroups.count * 4)
+        var numbers: [ObjectIdentifier: Int] = [:]
+        for (index, definition) in tileSetValue.numberedDefinitions.enumerated() { numbers[ObjectIdentifier(definition)] = index }
+        for (group, definition) in zip(cellGroups, cellDefinitions) {
+            var cell = Self.emptyCell
+            if let group, let place = tileSetValue.tileGroups.firstIndex(where: { $0 === group }), let number = definition.flatMap({ numbers[ObjectIdentifier($0)] }),
+               place < 0x7FFF, number < 0xFFFF {
+                cell = UInt32(place) << 16 | UInt32(number)
+            }
+            withUnsafeBytes(of: cell.littleEndian) { cells.append(contentsOf: $0) }
+        }
+        cells.withUnsafeBytes { bytes in
+            coder.encodeBytes(bytes.bindMemory(to: UInt8.self).baseAddress, length: bytes.count, forKey: "_rawTiles")
+        }
+        coder.encode(enableAutomapping, forKey: "_enableAutomapping")
+        coder.archiveValue(anchorPoint, forKey: "_anchorPoint")
+        coder.archive(color, prefix: "_baseColor", boxed: true)
+        coder.archive(boxed: Double(colorBlendFactor), forKey: "_colorMix")
+        coder.archive(boxed: blendMode.rawValue, forKey: "_blendMode")
+        coder.archive(mask: lightingBitMask, forKey: "_lightingBitMask")
+        coder.encode(shader, forKey: "_shader")
+    }
+
+    @objc(sk_readArchive:) override func readArchive(_ coder: NSCoder) {
+        super.readArchive(coder)
+        if let archived = coder.decodeObject(of: SKTileSet.self, forKey: "_tileSet") {
+            tileSetValue = archived
+        } else if let named = coder.string("_tileSetName").flatMap({ SKTileSet(named: $0) }) {
+            tileSetValue = named
+        }
+        tileSizeValue = CGSize(width: coder.number("_tileWidth"), height: coder.number("_tileHeight"))
+        resize(columns: max(coder.integer("_currentColumns"), 0), rows: max(coder.integer("_currentRows"), 0))
+        automappingEnabled = coder.flag("_enableAutomapping")
+        let definitions = tileSetValue.numberedDefinitions, groups = tileSetValue.tileGroups
+        for definition in definitions { _ = id(of: definition) }
+        if let cells = coder.bytes("_rawTiles") {
+            cells.withUnsafeBytes { bytes in
+                for index in 0..<min(cellGroups.count, bytes.count / 4) {
+                    let cell = UInt32(littleEndian: bytes.loadUnaligned(fromByteOffset: index * 4, as: UInt32.self))
+                    let group = Int(cell >> 16), definition = Int(cell & 0xFFFF)
+                    guard groups.indices.contains(group), definitions.indices.contains(definition) else { continue }
+                    cellGroups[index] = groups[group]
+                    cellDefinitions[index] = definitions[definition]
+                    // The archive's choices stay when neighbours change.
+                    explicitCells.insert(index)
+                }
+            }
+        }
+        rebuild()
+        anchorPoint = coder.pointValue("_anchorPoint", CGPoint(x: 0.5, y: 0.5))
+        if let archived = coder.color(prefix: "_baseColor") { color = archived }
+        colorBlendFactor = coder.number("_colorMix")
+        blendMode = SKBlendMode(rawValue: coder.integer("_blendMode")) ?? .alpha
+        lightingBitMask = coder.mask("_lightingBitMask")
+        if let archived = coder.decodeObject(of: SKShader.self, forKey: "_shader") { shader = archived }
     }
 }
