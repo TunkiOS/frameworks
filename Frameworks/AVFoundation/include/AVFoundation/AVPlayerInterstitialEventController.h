@@ -17,9 +17,13 @@ enum __attribute__((swift_name("AVPlayerInterstitialEvent.Restrictions"))) API_A
     AVPlayerInterstitialEventRestrictionRequiresPlaybackAtPreferredRateForAdvancement = (1UL << 2),
     AVPlayerInterstitialEventRestrictionDefaultPolicy = AVPlayerInterstitialEventRestrictionNone
 };
+/// Where something is played in between.
 typedef NSString *AVPlayerInterstitialEventCue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("AVPlayerInterstitialEvent.Cue"))) API_AVAILABLE(macos(13.0), ios(16.0), tvos(16.0), watchos(9.0), visionos(1.0));
+/// At a time of its own.
 extern const AVPlayerInterstitialEventCue _Nonnull AVPlayerInterstitialEventNoCue API_AVAILABLE(macos(13.0), ios(16.0), tvos(16.0), watchos(9.0), visionos(1.0));
+/// Before the start.
 extern const AVPlayerInterstitialEventCue _Nonnull AVPlayerInterstitialEventJoinCue API_AVAILABLE(macos(13.0), ios(16.0), tvos(16.0), watchos(9.0), visionos(1.0));
+/// After the end.
 extern const AVPlayerInterstitialEventCue _Nonnull AVPlayerInterstitialEventLeaveCue API_AVAILABLE(macos(13.0), ios(16.0), tvos(16.0), watchos(9.0), visionos(1.0));
 enum __attribute__((enum_extensibility(open))) AVPlayerInterstitialEventTimelineOccupancy : NSInteger;
 typedef enum AVPlayerInterstitialEventTimelineOccupancy AVPlayerInterstitialEventTimelineOccupancy;
@@ -49,7 +53,9 @@ enum __attribute__((swift_name("AVPlayerInterstitialEvent.SkippableEventState"))
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0))
 @interface AVPlayerInterstitialEvent : NSObject <NSCopying>
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 + (nonnull instancetype)interstitialEventWithPrimaryItem:(nonnull AVPlayerItem *)primaryItem identifier:(nullable NSString *)identifier time:(CMTime)time templateItems:(nonnull NSArray<AVPlayerItem *> *)templateItems restrictions:(AVPlayerInterstitialEventRestrictions)restrictions resumptionOffset:(CMTime)resumptionOffset playoutLimit:(CMTime)playoutLimit userDefinedAttributes:(nullable NSDictionary *)userDefinedAttributes __attribute__((swift_private)) API_DEPRECATED("No longer supported.", macos(12.0, 15.0), ios(15.0, 18.0), tvos(15.0, 18.0), watchos(8.0, 11.0)) API_UNAVAILABLE(visionos);
 + (nonnull instancetype)interstitialEventWithPrimaryItem:(nonnull AVPlayerItem *)primaryItem identifier:(nullable NSString *)identifier date:(nonnull NSDate *)date templateItems:(nonnull NSArray<AVPlayerItem *> *)templateItems restrictions:(AVPlayerInterstitialEventRestrictions)restrictions resumptionOffset:(CMTime)resumptionOffset playoutLimit:(CMTime)playoutLimit userDefinedAttributes:(nullable NSDictionary *)userDefinedAttributes __attribute__((swift_private)) API_DEPRECATED("No longer supported.", macos(12.0, 15.0), ios(15.0, 18.0), tvos(15.0, 18.0), watchos(8.0, 11.0)) API_UNAVAILABLE(visionos);
@@ -111,28 +117,51 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0))
 @property (readonly, nullable) NSString *currentEventSkipControlLabel API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
 @end
 
+/// Sent by a monitor of what is played in between, for this: events did change.
 extern const NSNotificationName _Nonnull AVPlayerInterstitialEventMonitorEventsDidChangeNotification API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0));
+/// Sent by a monitor of what is played in between, for this: current event did change.
 extern const NSNotificationName _Nonnull AVPlayerInterstitialEventMonitorCurrentEventDidChangeNotification API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0));
+/// Sent by a monitor of what is played in between, for this: asset list response status did change.
 extern const NSNotificationName _Nonnull AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeNotification API_AVAILABLE(macos(13.3), ios(16.4), tvos(16.4), watchos(9.4), visionos(1.0));
+/// What a notification of such a monitor has with it: asset list response status did change event.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeEventKey API_AVAILABLE(macos(13.3), ios(16.4), tvos(16.4), watchos(9.4), visionos(1.0));
+/// What a notification of such a monitor has with it: asset list response status did change status.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeStatusKey API_AVAILABLE(macos(13.3), ios(16.4), tvos(16.4), watchos(9.4), visionos(1.0));
+/// What a notification of such a monitor has with it: asset list response status did change error.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeErrorKey API_AVAILABLE(macos(13.3), ios(16.4), tvos(16.4), watchos(9.4), visionos(1.0));
+/// Sent by a monitor of what is played in between, for this: current event skippable state did change.
 extern const NSNotificationName _Nonnull AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeNotification API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// What a notification of such a monitor has with it: current event skippable state did change event.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeEventKey API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// What a notification of such a monitor has with it: current event skippable state did change state.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeStateKey API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// What a notification of such a monitor has with it: current event skippable state did change skip control label.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeSkipControlLabelKey API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// Sent by a monitor of what is played in between, for this: current event skipped.
 extern const NSNotificationName _Nonnull AVPlayerInterstitialEventMonitorCurrentEventSkippedNotification API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// What a notification of such a monitor has with it: current event skipped event.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorCurrentEventSkippedEventKey API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// Sent by a monitor of what is played in between, for this: interstitial event was unscheduled.
 extern const NSNotificationName _Nonnull AVPlayerInterstitialEventMonitorInterstitialEventWasUnscheduledNotification API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// What a notification of such a monitor has with it: interstitial event was unscheduled event.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorInterstitialEventWasUnscheduledEventKey API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// What a notification of such a monitor has with it: interstitial event was unscheduled error.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorInterstitialEventWasUnscheduledErrorKey API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// Sent by a monitor of what is played in between, for this: interstitial event did finish.
 extern const NSNotificationName _Nonnull AVPlayerInterstitialEventMonitorInterstitialEventDidFinishNotification API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// What a notification of such a monitor has with it: interstitial event did finish event.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorInterstitialEventDidFinishEventKey API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// What a notification of such a monitor has with it: interstitial event did finish playout time.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorInterstitialEventDidFinishPlayoutTimeKey API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// What a notification of such a monitor has with it: interstitial event did finish did play entire event.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorInterstitialEventDidFinishDidPlayEntireEventKey API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
+/// Sent by a monitor of what is played in between, for this: schedule request completed.
 extern const NSNotificationName _Nonnull AVPlayerInterstitialEventMonitorScheduleRequestCompletedNotification API_AVAILABLE(macos(26.4), ios(26.4), tvos(26.4), watchos(26.4), visionos(26.4));
+/// What a notification of such a monitor has with it: schedule request identifier.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorScheduleRequestIdentifierKey API_AVAILABLE(macos(26.4), ios(26.4), tvos(26.4), watchos(26.4), visionos(26.4));
+/// What a notification of such a monitor has with it: schedule request response.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorScheduleRequestResponseKey API_AVAILABLE(macos(26.4), ios(26.4), tvos(26.4), watchos(26.4), visionos(26.4));
+/// What a notification of such a monitor has with it: schedule request error.
 extern NSString *const _Nonnull AVPlayerInterstitialEventMonitorScheduleRequestErrorKey API_AVAILABLE(macos(26.4), ios(26.4), tvos(26.4), watchos(26.4), visionos(26.4));
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0))
@@ -146,6 +175,7 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0))
 @property (copy, nullable) NSString *localizedStringsTableName API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
 @end
 
+/// Something is played in between.
 extern const AVPlayerWaitingReason _Nonnull AVPlayerWaitingDuringInterstitialEventReason API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0));
 
 @interface AVPlayer(AVPlayerInterstitialSupport)
