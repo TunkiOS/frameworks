@@ -268,11 +268,12 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 
 /// The status bar, as values: its style, whether it is hidden, the
 /// interface's orientation, and its rectangle (empty while hidden).
-@property (nonatomic) UIStatusBarStyle statusBarStyle API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+/// The three are set through the category below.
+@property (nonatomic, readonly) UIStatusBarStyle statusBarStyle API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
 /// Whether the status bar is hidden.
-@property (nonatomic, getter=isStatusBarHidden) BOOL statusBarHidden API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+@property (nonatomic, readonly, getter=isStatusBarHidden) BOOL statusBarHidden API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
 /// The orientation the status bar is drawn in.
-@property (nonatomic) UIInterfaceOrientation statusBarOrientation API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+@property (nonatomic, readonly) UIInterfaceOrientation statusBarOrientation API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
 /// How long the status bar takes to turn.
 @property (nonatomic, readonly) NSTimeInterval statusBarOrientationAnimationDuration API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
 /// The status bar's frame, across the top of the screen.
@@ -462,6 +463,17 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 - (void)setStatusBarHidden:(BOOL)hidden animated:(BOOL)animated API_DEPRECATED("", ios(2.0, 3.2), macCatalyst(13.1, 13.1));
 /// Proximity sensing of the oldest interface; there is no sensor.
 @property (nonatomic, getter=isProximitySensingEnabled) BOOL proximitySensingEnabled API_DEPRECATED("", ios(2.0, 3.0), macCatalyst(13.1, 13.1));
+@end
+
+/// The status bar values, settable as they were before the window scene's
+/// status bar manager took them over. The main interface reads them.
+@interface UIApplication (UIApplicationStatusBarSetters)
+/// The orientation the status bar is drawn in.
+@property (readwrite, nonatomic) UIInterfaceOrientation statusBarOrientation API_DEPRECATED("", ios(2.0, 9.0), macCatalyst(13.1, 13.1));
+/// The status bar style.
+@property (readwrite, nonatomic) UIStatusBarStyle statusBarStyle API_DEPRECATED("", ios(2.0, 9.0), macCatalyst(13.1, 13.1));
+/// Whether the status bar is hidden.
+@property (readwrite, nonatomic, getter=isStatusBarHidden) BOOL statusBarHidden API_DEPRECATED("", ios(2.0, 9.0), macCatalyst(13.1, 13.1));
 @end
 
 /// Makes the application object (of the principal class, or of the class
