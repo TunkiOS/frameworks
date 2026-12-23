@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/cssmtype.h>
 #include <Security/emmtype.h>
@@ -38,4 +40,5 @@ enum {
 
 #ifdef __cplusplus
 }
+#endif
 #endif
