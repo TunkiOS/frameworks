@@ -477,6 +477,10 @@ typedef struct AliasRecord AliasRecord;
 typedef AliasRecord *AliasPtr;
 /// A handle to an alias record.
 typedef AliasPtr *AliasHandle;
+/// The procedure DragGrayRgn calls while the mouse moves.
+typedef void (*DragGrayRgnProcPtr)(void);
+/// DragGrayRgnProcPtr's universal procedure pointer, the pointer itself.
+typedef DragGrayRgnProcPtr DragGrayRgnUPP;
 #endif
 
 /// QD's functions that the 32-bit Window Manager calls, which the 32-bit QD
