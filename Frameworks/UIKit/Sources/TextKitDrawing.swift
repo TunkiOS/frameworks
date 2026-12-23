@@ -112,7 +112,10 @@ func render(_ text: TextLayout, top: CGFloat, context cg: CGContext) {
             cg.setFillColor(color)
             cg.textMatrix = .identity
             cg.textPosition = CGPoint(x: line.x, y: baseline + raise)
+            let shadow = value(TextShadows.key) as? NSShadow
+            if let shadow { cg.saveGState(); shadow.apply(to: cg) }
             CTRunDraw(run, cg, CFRange(location: 0, length: 0))
+            if shadow != nil { cg.restoreGState() }
             guard let font = attributes[kCTFontAttributeName as String] else { continue }
             let face = font as! CTFont
             let thickness = max(CTFontGetUnderlineThickness(face), 0.5)
