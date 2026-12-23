@@ -29,6 +29,7 @@ static const TKPDesktopInterface *Desktop(void) {
     if ((self = [super init])) _allowURLOverrides = YES;
     return self;
 }
+/// QUIRK: a copy is without the click, the token and the endpoint. Observed for the first two on macOS 27.0; the test pins it.
 - (id)copyWithZone:(NSZone *)zone {
     _LSOpenConfiguration *copy = [[self.class allocWithZone:zone] init];
     copy->_frontBoardOptions = [_frontBoardOptions copy];
