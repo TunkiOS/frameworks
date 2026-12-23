@@ -3,6 +3,8 @@
 #import <UIKit/UIView.h>
 #import <UIKit/UIEdgeInsets.h>
 #import <UIKit/NSParagraphStyle.h>
+#import <UIKit/UIPrintInteractionController.h>
+#import <UIKit/UIPrinterPickerController.h>
 
 @class UIPrintPageRenderer, UIPrintInteractionController, UIPrinterPickerController, UIFont, UIColor;
 @class UIBarButtonItem, UIViewController;
@@ -275,9 +277,6 @@ API_AVAILABLE(ios(4.2)) API_UNAVAILABLE(tvos, watchos)
 - (void)drawFooterForPageAtIndex:(NSInteger)pageIndex inRect:(CGRect)footerRect;
 @end
 
-/// The block called when a print dialog ends: whether a job was sent, and the error if it failed.
-typedef void (^UIPrintInteractionCompletionHandler)(UIPrintInteractionController *printInteractionController, BOOL completed, NSError * __nullable error) API_UNAVAILABLE(tvos, watchos) API_AVAILABLE(ios(4.2)) NS_SWIFT_NAME(UIPrintInteractionController.CompletionHandler);
-
 /// What a roll printer's cutter does.
 typedef NS_ENUM(NSInteger, UIPrinterCutterBehavior) {
     /// Never cuts.
@@ -339,9 +338,6 @@ API_AVAILABLE(ios(4.2)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 /// Takes the dialog away; there is none here.
 - (void)dismissAnimated:(BOOL)animated;
 @end
-
-/// The block called when a printer picker ends: whether a printer was chosen, and the error if it failed.
-typedef void (^UIPrinterPickerCompletionHandler)(UIPrinterPickerController *printerPickerController, BOOL userDidSelect, NSError * __nullable error) API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIPrinterPickerController.CompletionHandler);
 
 /// The object that lets the user pick a printer. There are no printers to pick here.
 API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
