@@ -123,7 +123,9 @@ extension UIImage {
         ImageFiles.encode(self, type: .jpeg, quality: compressionQuality)
     }
 
-    @objc(systemImageNamed:) class func image(systemName name: String) -> UIImage? { UIImage(systemName: name) }
+    @objc(systemImageNamed:) class func image(systemName name: String) -> UIImage? {
+        ImageFiles.symbol(name) ?? SymbolImages.image(named: name, configuration: nil)
+    }
 
     @objc(_compatRegisterSystemImage:named:) class func _compatRegisterSystemImage(_ image: UIImage?, named name: String) {
         ImageFiles.setSymbol(image, for: name)
@@ -138,9 +140,24 @@ extension UIImage {
         record.take(from: found.record)
     }
 
-    /// The Swift initializer for the class method `+systemImageNamed`.
+    /// The Swift initializer for the class method `+systemImageNamed`: an
+    /// image registered for the name, or else the symbol's drawing.
     public convenience init?(systemName name: String) {
-        guard let found = ImageFiles.symbol(name) else { return nil }
+        guard let found = UIImage.image(systemName: name) else { return nil }
+        self.init()
+        record.take(from: found.record)
+    }
+
+    /// The Swift initializer for the class method `+systemImageNamed:withConfiguration:`.
+    public convenience init?(systemName name: String, withConfiguration configuration: UIImage.Configuration?) {
+        guard let found = UIImage.image(systemName: name, withConfiguration: configuration) else { return nil }
+        self.init()
+        record.take(from: found.record)
+    }
+
+    /// The Swift initializer for the class method `+systemImageNamed:compatibleWithTraitCollection:`.
+    public convenience init?(systemName name: String, compatibleWith traitCollection: UITraitCollection?) {
+        guard let found = UIImage.image(systemName: name, compatibleWith: traitCollection) else { return nil }
         self.init()
         record.take(from: found.record)
     }
