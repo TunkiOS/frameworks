@@ -25,6 +25,27 @@ extern HIDDEN void CLLocationManagerSetPurpose(CLLocationManager *manager, NSStr
 
 @end
 
+// Not in the headers; the names and types are those the Objective-C runtime lists on macOS 27.0.
+@implementation CLLocationManager (Hidden)
+
+// Location is allowed or not for the running program only, so another one's name changes nothing, and messages come to the
+// thread the manager is made on.
+- (instancetype)initWithEffectiveBundleIdentifier:(NSString *)identifier delegate:(id<CLLocationManagerDelegate>)delegate onQueue:(dispatch_queue_t)queue {
+    if ((self = [self init])) self.delegate = delegate;
+    return self;
+}
+
+// QUIRK: programs that aren't known haven't been asked about, and neither has nil. Observed on macOS 27.0; the public test
+// pins it.
++ (CLAuthorizationStatus)authorizationStatusForBundleIdentifier:(NSString *)identifier {
+    BOOL isThis = identifier && [NSBundle.mainBundle.bundleIdentifier isEqual:identifier];
+    return isThis ? [CLLocationManager authorizationStatus] : kCLAuthorizationStatusNotDetermined;
+}
+
+- (BOOL)_limitsPrecision { return self.accuracyAuthorization != CLAccuracyAuthorizationFullAccuracy; }
+
+@end
+
 @implementation CLLocationManager (Later)
 
 - (id<CLBodyIdentifiable>)headingBody { return objc_getAssociatedObject(self, @selector(headingBody)); }
