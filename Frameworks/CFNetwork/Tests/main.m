@@ -299,6 +299,46 @@ static id Copy(id object) {
     [reader setClass:[object class] forClassName:NSStringFromClass([object class])];
     return [reader decodeObjectOfClass:[object class] forKey:NSKeyedArchiveRootObjectKey];
 }
+// Members that no header declares, observed on macOS 27.0.
+@interface NSURLRequest (Hidden)
+@property (class) NSTimeInterval defaultTimeoutInterval;
+@end
+@interface NSURLProtocol (Hidden)
++ (Class)_protocolClassForRequest:(NSURLRequest *)request;
+@end
+@interface FooProtocol : NSURLProtocol
+@end
+@implementation FooProtocol
++ (BOOL)canInitWithRequest:(NSURLRequest *)request { return [request.URL.scheme isEqual:@"foo"] || [request.URL.host isEqual:@"mine"]; }
+@end
+static void TestHidden(void) {
+    NSURL *url = [NSURL URLWithString:@"http://mine/"];
+    CHECK(NSURLRequest.defaultTimeoutInterval == 60);
+    NSURLRequest.defaultTimeoutInterval = 5;
+    CHECK([NSURLRequest requestWithURL:url].timeoutInterval == 5 && [NSURLRequest new].timeoutInterval == 5);
+    CHECK(NSURLSessionConfiguration.defaultSessionConfiguration.timeoutIntervalForRequest == 60);
+    NSURLRequest.defaultTimeoutInterval = -1;
+    CHECK(NSURLRequest.defaultTimeoutInterval == 0);
+    NSURLRequest.defaultTimeoutInterval = 60;
+
+    NSURLRequest *request = [NSURLRequest requestWithURL:url], *foo = [NSURLRequest requestWithURL:[NSURL URLWithString:@"foo://a"]];
+    CHECK([NSURLProtocol _protocolClassForRequest:request] && ![NSURLProtocol _protocolClassForRequest:foo]);
+    [NSURLProtocol registerClass:FooProtocol.class];
+    CHECK([NSURLProtocol _protocolClassForRequest:request] == FooProtocol.class && [NSURLProtocol _protocolClassForRequest:foo] == FooProtocol.class);
+    [NSURLProtocol unregisterClass:FooProtocol.class];
+    CHECK([NSURLProtocol _protocolClassForRequest:request] != FooProtocol.class);
+
+    NSURLSessionConfiguration *configuration = NSURLSessionConfiguration.defaultSessionConfiguration;
+    SAME([configuration valueForKey:@"_sourceApplicationBundleIdentifier"], nil);
+    [configuration setValue:@"a.b" forKey:@"_sourceApplicationBundleIdentifier"];
+    [configuration setValue:@2 forKey:@"multipathServiceType"];
+    SAME([configuration valueForKey:@"multipathServiceType"], @2);
+    NSURLSessionConfiguration *copy = [configuration copy];
+    SAME([copy valueForKey:@"_sourceApplicationBundleIdentifier"], @"a.b");
+    // QUIRK: a copy has no multipath type.
+    SAME([copy valueForKey:@"multipathServiceType"], @0);
+}
+
 static void TestRequests(void) {
     NSURL *url = [NSURL URLWithString:@"http://a.com/b"];
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
@@ -1040,7 +1080,7 @@ int main(void) {
     @autoreleasepool {
         StartServer();
 #define RUN(test) do { @autoreleasepool { int before = failures; test(); printf("%s %s\n", #test, failures == before ? "passed" : "failed"); } } while (0)
-        RUN(TestRequests); RUN(TestResponses); RUN(TestCookies); RUN(TestCredentials); RUN(TestCache); RUN(TestConfiguration);
+        RUN(TestHidden); RUN(TestRequests); RUN(TestResponses); RUN(TestCookies); RUN(TestCredentials); RUN(TestCache); RUN(TestConfiguration);
         RUN(TestLoads); RUN(TestRedirects); RUN(TestDispositions); RUN(TestErrors); RUN(TestProtocols); RUN(TestStorages); RUN(TestPasswords);
         RUN(TestHandlers); RUN(TestDownloads); RUN(TestWebSockets); RUN(TestStreams); RUN(TestConnections);
 #if TARGET_OS_OSX

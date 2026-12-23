@@ -3,6 +3,9 @@
 // The header marks other initializers than the ones that do the work here.
 #pragma clang diagnostic ignored "-Wobjc-designated-initializers"
 
+/// The timeout of requests that are made without one, for the whole program.
+static _Atomic(NSTimeInterval) DefaultTimeout = 60;
+
 /// What a request holds. Copies of a request don't share it.
 HIDDEN @interface NSURLRequestInternal : NSObject <NSCopying>
 @property (copy) NSURL *url;
@@ -25,7 +28,7 @@ HIDDEN @interface NSURLRequestInternal : NSObject <NSCopying>
 @implementation NSURLRequestInternal
 - (instancetype)init {
     if ((self = [super init])) {
-        _timeout = 60;
+        _timeout = DefaultTimeout;
         _cellular = _expensive = _constrained = _cookies = YES;
         _method = @"GET";
         _properties = [NSMutableDictionary dictionary];
@@ -62,7 +65,7 @@ HIDDEN @interface NSURLRequestInternal : NSObject <NSCopying>
     if ((self = [super init])) _internal = [NSURLRequestInternal new];
     return self;
 }
-- (instancetype)initWithURL:(NSURL *)URL { return [self initWithURL:URL cachePolicy:NSURLRequestUseProtocolCachePolicy timeoutInterval:60]; }
+- (instancetype)initWithURL:(NSURL *)URL { return [self initWithURL:URL cachePolicy:NSURLRequestUseProtocolCachePolicy timeoutInterval:DefaultTimeout]; }
 - (instancetype)initWithURL:(NSURL *)URL cachePolicy:(NSURLRequestCachePolicy)cachePolicy timeoutInterval:(NSTimeInterval)timeoutInterval {
     if ((self = [self init])) {
         _internal.url = URL;
@@ -75,6 +78,11 @@ HIDDEN @interface NSURLRequestInternal : NSObject <NSCopying>
 + (instancetype)requestWithURL:(NSURL *)URL cachePolicy:(NSURLRequestCachePolicy)cachePolicy timeoutInterval:(NSTimeInterval)timeoutInterval {
     return [[self alloc] initWithURL:URL cachePolicy:cachePolicy timeoutInterval:timeoutInterval];
 }
+
+/// QUIRK: no header declares these two. The timeout they set is that of requests made later, not of session configurations, and a negative
+/// one is 0. Observed on macOS 27.0; the public test pins it.
++ (NSTimeInterval)defaultTimeoutInterval { return DefaultTimeout; }
++ (void)setDefaultTimeoutInterval:(NSTimeInterval)interval { DefaultTimeout = MAX(interval, 0); }
 
 - (NSURLRequestInternal *)cfn_state { return _internal; }
 - (instancetype)cfn_initWithState:(NSURLRequestInternal *)state INITIALIZER {
