@@ -297,6 +297,7 @@ extension UITextFormattingCoordinator {
     @objc(toggleFontPanel:) class func toggleFontPanel(_ sender: Any) {}
 }
 
+@available(iOS 18.2, macCatalyst 18.2, *)
 @objc @implementation
 extension UIWritingToolsCoordinator {
     @nonobjc final weak var hostView: UIView?
@@ -365,6 +366,7 @@ extension UIWritingToolsCoordinator {
     @objc(didMoveToView:) func didMove(to view: UIView?) { hostView = view }
 }
 
+@available(iOS 18.2, macCatalyst 18.2, *)
 @objc @implementation extension UIWritingToolsCoordinator.Context {
     @nonobjc final let text: NSAttributedString
     @nonobjc final let span: NSRange
