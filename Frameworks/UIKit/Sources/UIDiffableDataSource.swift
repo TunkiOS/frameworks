@@ -286,10 +286,13 @@ extension NSDiffableDataSourceSectionSnapshotReference {
         change { model throws(SnapshotError) in try model.insert(other, next: identifierKey(item), after: false) }
     }
 
-    /// Puts another snapshot's items just after an item.
-    @objc(insertSnapshot:afterItem:) func insert(_ snapshot: NSDiffableDataSourceSectionSnapshotReference, afterItem item: Any) {
-        let other = snapshot.model
-        change { model throws(SnapshotError) in try model.insert(other, next: identifierKey(item), after: true) }
+    /// Puts another snapshot's items just after an item, answering the item the model works out, for the
+    /// category that declares it.
+    @objc(insertSnapshot:afterItem:) final func insertAnswering(_ snapshot: NSDiffableDataSourceSectionSnapshotReference, afterItem item: Any) -> Any? {
+        let other = snapshot.model, anchor = identifierKey(item)
+        let answer = model.itemAnswered(insertingAfter: anchor, from: other)
+        change { model throws(SnapshotError) in try model.insert(other, next: anchor, after: true) }
+        return answer?.object
     }
 
     /// Whether an item is expanded.
