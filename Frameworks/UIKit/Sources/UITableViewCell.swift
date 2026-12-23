@@ -42,6 +42,7 @@ extension UITableViewCell {
         set {
             cell.backgroundView?.removeFromSuperview()
             cell.backgroundView = newValue
+            if newValue != nil { setBackground(nil) }
             setNeedsLayout()
         }
     }
@@ -105,13 +106,13 @@ extension UITableViewCell {
     /// Selects or deselects the cell, showing the selected background unless the style is none.
     @objc(setSelected:animated:) func setSelected(_ selected: Bool, animated: Bool) {
         cell.selected = selected
-        setNeedsLayout()
+        setNeedsUpdate()
     }
 
     /// Highlights the cell or takes the highlight away.
     @objc(setHighlighted:animated:) func setHighlighted(_ highlighted: Bool, animated: Bool) {
         cell.highlighted = highlighted
-        setNeedsLayout()
+        setNeedsUpdate()
     }
 
     // MARK: Editing
@@ -147,7 +148,7 @@ extension UITableViewCell {
         if editing { state.insert(.showingEditControl) }
         willTransition(to: state)
         cell.editing = editing
-        setNeedsLayout()
+        setNeedsUpdate()
         didTransition(to: state)
     }
 
@@ -238,10 +239,12 @@ extension UITableViewCell {
     /// Puts the backgrounds behind the content view, which fills the cell less the accessory.
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
+        updateConfigurationIfWaiting()
         let accessory = cell.editing ? cell.editingAccessoryView : cell.accessoryView
         let type = cell.editing ? cell.editingAccessoryType : cell.accessoryType
         let frames = CellLayout.frames(in: bounds, accessoryType: type.rawValue, accessoryViewSize: accessory?.frame.size)
         cell.contentView.frame = frames.content
+        layOutLabels()
         for view in [cell.accessoryView, cell.editingAccessoryView] where view !== accessory {
             if view?.superview === self { view?.removeFromSuperview() }
         }
@@ -264,6 +267,7 @@ extension UITableViewCell {
             background.frame = bounds
             insertSubview(background, belowSubview: below)
         }
+        layOutBackground()
     }
 }
 
@@ -272,6 +276,15 @@ extension UITableViewCell {
         let content = UIView(frame: bounds)
         cell.contentView = content
         addSubview(content)
+        setUpLabels()
+    }
+}
+
+extension UITableViewCell {
+    /// Takes away the background view, for a background configuration that takes its place.
+    @nonobjc func _dropBackgroundView() {
+        cell.backgroundView?.removeFromSuperview()
+        cell.backgroundView = nil
     }
 }
 
@@ -281,6 +294,7 @@ final class CellRecord {
     var reuseIdentifier: String?
     var contentView: UIView!
     var backgroundView: UIView?
+    let configuration = ConfigurationRecord()
     var selectedBackgroundView: UIView?
     var multipleSelectionBackgroundView: UIView?
     var selectionStyle = UITableViewCell.SelectionStyle.default
@@ -299,4 +313,7 @@ final class CellRecord {
     var separatorInset = UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 8)
     var focusStyle = UITableViewCell.FocusStyle.default
     var userInteractionEnabledWhileDragging = false
+    var textLabel: UILabel?
+    var detailTextLabel: UILabel?
+    var imageView: UIImageView?
 }
