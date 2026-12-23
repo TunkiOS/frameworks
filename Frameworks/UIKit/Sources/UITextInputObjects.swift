@@ -12,7 +12,7 @@ extension UIDictationPhrase {
 
     /// QUIRK: a phrase made with init has no text and no alternatives; observed on Mac Catalyst 27.0, pinned by
     /// TextInputTests.
-    @objc var text: String! { phraseText }
+    @objc(text) final var likeliestText: String? { phraseText }
     @objc var alternativeInterpretations: [String]? { alternatives }
 }
 
