@@ -46,8 +46,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIContextMenuInteraction;
 @class UIContextMenuSystem;
 @class UIControl;
-@class UICornerConfiguration;
-@class UICornerRadius;
 @class UIDatePicker;
 @class UIDocument;
 @class UIDropProposal;
@@ -676,7 +674,6 @@ typedef NSString * UIAccessibilityTextualContext NS_TYPED_EXTENSIBLE_ENUM API_AV
 typedef NSString * UIAccessibilityPriority NS_TYPED_ENUM API_AVAILABLE(ios(17.0), watchos(10.0));
 typedef NS_ENUM(NSInteger, UIAccessibilityExpandedStatus) { UIAccessibilityExpandedStatusUnsupported = 0, UIAccessibilityExpandedStatusExpanded, UIAccessibilityExpandedStatusCollapsed } NS_SWIFT_NAME(UIAccessibility.ExpandedStatus) API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0), watchos(11.0));
 typedef NS_ENUM(NSInteger, UIBarButtonItemAxisBehavior) { UIBarButtonItemAxisBehaviorAutomatic = 0, UIBarButtonItemAxisBehaviorHorizontalOnly API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 1, UIBarButtonItemAxisBehaviorVerticalPreferred API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 2, } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIBarButtonItem.AxisBehavior);
-typedef UIPointerStyle *_Nullable(^UIButtonPointerStyleProvider)(UIButton *button, UIPointerEffect *proposedEffect, UIPointerShape *proposedShape) API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_OPTIONS(NSUInteger, UIDirectionalRectEdge) { UIDirectionalRectEdgeNone = 0, UIDirectionalRectEdgeTop = 1 << 0, UIDirectionalRectEdgeLeading = 1 << 1, UIDirectionalRectEdgeBottom = 1 << 2, UIDirectionalRectEdgeTrailing = 1 << 3, UIDirectionalRectEdgeAll = UIDirectionalRectEdgeTop | UIDirectionalRectEdgeLeading | UIDirectionalRectEdgeBottom | UIDirectionalRectEdgeTrailing } API_DEPRECATED_WITH_REPLACEMENT("NSDirectionalRectEdge", ios(13.0, 13.0), watchos(6.0,6.0), tvos(13.0,13.0)) API_UNAVAILABLE(visionos);
 typedef NS_ERROR_ENUM(UIGuidedAccessErrorDomain, UIGuidedAccessErrorCode) { UIGuidedAccessErrorPermissionDenied, UIGuidedAccessErrorFailed = NSIntegerMax } API_AVAILABLE(ios(12.2)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UIAccessibility.GuidedAccessError);
 typedef NSString * UIImagePickerControllerInfoKey NS_TYPED_ENUM API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIImagePickerController.InfoKey);
@@ -717,10 +714,7 @@ NS_ASSUME_NONNULL_END
 
 extern NSInteger NSTextAlignmentFromCTTextAlignment(unsigned char a0) NS_SWIFT_NAME(NSTextAlignment.init(_:));
 extern unsigned char NSTextAlignmentToCTTextAlignment(NSInteger a0) NS_SWIFT_NAME(CTTextAlignment.init(_:));
-extern void UISaveVideoAtPathToSavedPhotosAlbum(id a0, id a1, SEL a2, void *a3);
-extern BOOL UIVideoAtPathIsCompatibleWithSavedPhotosAlbum(id a0);
 extern id UIWritingToolsCoordinatorTextAnimationDebugDescription(NSInteger a0);
-extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 
 @protocol NSCollectionLayoutVisibleItem <NSObject, UIDynamicItem>
 @property (nonatomic) CATransform3D transform3D;

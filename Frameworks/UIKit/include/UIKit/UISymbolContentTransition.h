@@ -16,6 +16,9 @@ API_AVAILABLE(ios(26.0), macCatalyst(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_SE
 + (instancetype)transitionWithContentTransition:(NSSymbolContentTransition *)contentTransition NS_REFINED_FOR_SWIFT;
 /// A transition with options.
 + (instancetype)transitionWithContentTransition:(NSSymbolContentTransition *)contentTransition options:(NSSymbolEffectOptions *)options NS_REFINED_FOR_SWIFT;
+/// A transition holding copies of the ones given; the Swift overlay makes its
+/// transitions with this and keeps their Swift values beside them.
+- (instancetype)initWithCompatTransition:(nullable NSSymbolContentTransition *)transition options:(nullable NSSymbolEffectOptions *)options NS_SWIFT_NAME(init(_compatTransition:options:));
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;
 /// A transition read from an archive.

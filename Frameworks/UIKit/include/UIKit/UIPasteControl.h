@@ -25,7 +25,7 @@ API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIPasteCon
 @interface UIPasteControlConfiguration : NSObject <NSSecureCoding>
 /// What the control shows; the icon and label at first.
 @property (nonatomic, assign) UIPasteControlDisplayMode displayMode;
-/// How the corners are rounded; dynamic at first.
+/// How the corners are rounded; the medium style at first.
 @property (nonatomic, assign) UIButtonConfigurationCornerStyle cornerStyle NS_REFINED_FOR_SWIFT;
 /// The corner radius, used with the fixed corner style.
 @property (nonatomic, assign) CGFloat cornerRadius;

@@ -291,4 +291,6 @@
 #import <UIKit/UIConfigurationColorTransformer.h>
 #import <UIKit/UITabSidebarItem.h>
 #import <UIKit/UIBarButtonItemVisibility.h>
+#import <UIKit/UICornerRadius.h>
+#import <UIKit/UICornerConfiguration.h>
 #import <UIKit/UIKitDeclared.h>

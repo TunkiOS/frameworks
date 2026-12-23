@@ -130,7 +130,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 
 @interface UIButton (UIKitDeclared) <NSCoding, UIAccessibilityContentSizeCategoryImageAdjusting, UISpringLoadedInteractionSupporting>
 @property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
-@property (copy, nonatomic, readwrite) void (^pointerStyleProvider)(void) NS_REFINED_FOR_SWIFT;
 @property (nonatomic) NSInteger preferredMenuElementOrder;
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
@@ -155,26 +154,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 
 @interface UIControl (UIKitDeclared)
 @property (nonatomic, readonly, strong) UIToolTipInteraction *toolTipInteraction;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICornerConfiguration : NSObject <NSCopying>
-+ (id)capsuleConfiguration NS_SWIFT_NAME(capsule());
-+ (id)capsuleConfigurationWithMaximumRadius:(double)a0 NS_SWIFT_NAME(capsule(maximumRadius:));
-+ (id)configurationWithRadius:(id)a0 NS_SWIFT_NAME(corners(radius:));
-+ (id)configurationWithTopLeftRadius:(id)a0 topRightRadius:(id)a1 bottomLeftRadius:(id)a2 bottomRightRadius:(id)a3 NS_SWIFT_NAME(corners(topLeftRadius:topRightRadius:bottomLeftRadius:bottomRightRadius:));
-+ (id)configurationWithUniformBottomRadius:(id)a0 topLeftRadius:(id)a1 topRightRadius:(id)a2 NS_SWIFT_NAME(uniformBottomRadius(_:topLeftRadius:topRightRadius:));
-+ (id)configurationWithUniformLeftRadius:(id)a0 topRightRadius:(id)a1 bottomRightRadius:(id)a2 NS_SWIFT_NAME(uniformLeftRadius(_:topRightRadius:bottomRightRadius:));
-+ (id)configurationWithUniformLeftRadius:(id)a0 uniformRightRadius:(id)a1 NS_SWIFT_NAME(uniformEdges(leftRadius:rightRadius:));
-+ (id)configurationWithUniformRadius:(id)a0 NS_SWIFT_NAME(uniformCorners(radius:));
-+ (id)configurationWithUniformRightRadius:(id)a0 topLeftRadius:(id)a1 bottomLeftRadius:(id)a2 NS_SWIFT_NAME(uniformRightRadius(_:topLeftRadius:bottomLeftRadius:));
-+ (id)configurationWithUniformTopRadius:(id)a0 bottomLeftRadius:(id)a1 bottomRightRadius:(id)a2 NS_SWIFT_NAME(uniformTopRadius(_:bottomLeftRadius:bottomRightRadius:));
-+ (id)configurationWithUniformTopRadius:(id)a0 uniformBottomRadius:(id)a1 NS_SWIFT_NAME(uniformEdges(topRadius:bottomRadius:));
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
-+ (id)containerConcentricRadius;
-+ (id)containerConcentricRadiusWithMinimum:(double)a0;
-+ (id)fixedRadius:(double)a0;
 @end
 
 @interface UIDatePicker (UIKitDeclared) <NSCoding>
@@ -343,4 +322,14 @@ NS_REFINED_FOR_SWIFT @interface UISymbolEffectCompletionContext : NSObject
 @property (nonatomic, weak) id<UITableViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
 @property (copy, nonatomic) UIVisualEffect *separatorEffect;
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+@end
+
+@interface UITableViewCell (UIKitDeclared) <NSCoding, UIGestureRecognizerDelegate>
+@end
+
+@interface UITextDropProposal : UIDropProposal <NSCopying>
+@property (nonatomic) NSUInteger dropAction;
+@property (nonatomic) NSUInteger dropPerformer;
+@property (nonatomic) NSUInteger dropProgressMode;
+@property (nonatomic) BOOL useFastSameViewOperations;
 @end

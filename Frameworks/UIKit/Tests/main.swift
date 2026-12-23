@@ -103,6 +103,12 @@ runDateWheelTests()
 runDateFieldTests()
 runDateFieldEditingTests()
 runColorTransformerTests()
+MainActor.assumeIsolated {
+    runTraitCollectionOverlayTests()
+    runViewOverlayTests()
+    runViewControllerOverlayTests()
+    runImageAndControlOverlayTests()
+}
 // Last, because it loads the system's UIKit.
 runDocumentMetadataTests()
 runCollectionArchivingTests()
