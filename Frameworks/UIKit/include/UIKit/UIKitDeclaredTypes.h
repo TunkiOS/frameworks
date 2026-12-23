@@ -15,7 +15,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class NSAdaptiveImageGlyph;
 @class NSArray;
 @class NSAttributedString;
-@class NSCoder;
 @class NSCollectionLayoutAnchor;
 @class NSCollectionLayoutBoundarySupplementaryItem;
 @class NSCollectionLayoutDecorationItem;
@@ -61,11 +60,7 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIAlertAction;
 @class UIAlertController;
 @class UIBackgroundConfiguration;
-@class UIBarAppearance;
 @class UIBarButtonItem;
-@class UIBarButtonItemAppearance;
-@class UIBarButtonItemBadge;
-@class UIBarButtonItemGroup;
 @class UIBarItem;
 @class UIBarMinimization;
 @class UIBezierPath;
@@ -123,8 +118,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UICornerConfiguration;
 @class UICornerRadius;
 @class UIDatePicker;
-@class UIDeferredMenuElement;
-@class UIDeferredMenuElementProvider;
 @class UIDictationPhrase;
 @class UIDocument;
 @class UIDragInteraction;
@@ -157,7 +150,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UILocalizedIndexedCollation;
 @class UIMailConversationContext;
 @class UIMailConversationEntry;
-@class UIMainMenuSystem;
 @class UIMainMenuSystemConfiguration;
 @class UIMenu;
 @class UIMenuController;
@@ -175,9 +167,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIPickerView;
 @class UIPopoverController;
 @class UIPresentationController;
-@class UIPreviewAction;
-@class UIPreviewActionGroup;
-@class UIPreviewInteraction;
 @class UIProgressView;
 @class UIResponder;
 @class UISceneConnectionOptions;
@@ -185,7 +174,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UISearchBar;
 @class UISearchController;
 @class UISearchSuggestionItem;
-@class UISearchTab;
 @class UISearchTextField;
 @class UISearchToken;
 @class UISegmentedControl;
@@ -202,12 +190,9 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UITabAccessory;
 @class UITabBar;
 @class UITabBarController;
-@class UITabBarControllerSidebar;
 @class UITabBarItem;
-@class UITabBarItemAppearance;
 @class UITabSidebarItem;
 @class UITabSidebarItemRequest;
-@class UITabSidebarScrollTarget;
 @class UITableView;
 @class UITableViewCell;
 @class UITableViewDropPlaceholder;
@@ -246,16 +231,12 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIToolTipInteraction;
 @class UITrackingLayoutGuide;
 @class UITraitCollection;
-@class UITraitListEnvironment;
-@class UITraitNavigationTitleAlignment;
-@class UITraitTabAccessoryEnvironment;
 @class UIView;
 @class UIViewConfigurationState;
 @class UIViewController;
 @class UIVisualEffect;
 @class UIWebView;
 @class UIWindow;
-@class UIWindowScene;
 @class UIWindowSceneGeometry;
 @class UIWritingToolsCoordinator;
 @class UIWritingToolsCoordinatorAnimationParameters;
@@ -299,7 +280,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIContentContainer;
 @protocol UIContentSizeCategoryAdjusting;
 @protocol UIContentView;
-@protocol UIContextMenuInteractionDelegate;
 @protocol UIDataSourceModelAssociation;
 @protocol UIDataSourceTranslating;
 @protocol UIDynamicItem;
@@ -320,15 +300,12 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UILayoutSupport;
 @protocol UILetterformAwareAdjusting;
 @protocol UILookToDictateCapable;
-@protocol UINSIntegerTraitDefinition;
 @protocol UINavigationItemRenameDelegate;
 @protocol UIObjectRestoration;
 @protocol UIPickerViewAccessibilityDelegate;
 @protocol UIPopoverControllerDelegate;
 @protocol UIPopoverPresentationControllerDelegate;
 @protocol UIPopoverPresentationControllerSourceItem;
-@protocol UIPreviewActionItem;
-@protocol UIPreviewInteractionDelegate;
 @protocol UIPrintInteractionControllerDelegate;
 @protocol UIPrinterPickerControllerDelegate;
 @protocol UIResponderStandardEditActions;
@@ -369,9 +346,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UITextSelectionDisplayInteractionDelegate;
 @protocol UITextSelectionHandleView;
 @protocol UITextSelectionHighlightView;
-@protocol UITraitChangeObservable;
-@protocol UITraitEnvironment;
-@protocol UITraitOverrides;
 @protocol UIUserActivityRestoring;
 @protocol UIVideoEditorControllerDelegate;
 @protocol UIViewControllerAnimatedTransitioning;
@@ -879,9 +853,6 @@ typedef NSString * UIAccessibilityPriority NS_TYPED_ENUM API_AVAILABLE(ios(17.0)
 typedef NS_ENUM(NSInteger, UIAccessibilityExpandedStatus) { UIAccessibilityExpandedStatusUnsupported = 0, UIAccessibilityExpandedStatusExpanded, UIAccessibilityExpandedStatusCollapsed } NS_SWIFT_NAME(UIAccessibility.ExpandedStatus) API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0), watchos(11.0));
 typedef NSInteger UIBarButtonItemVisibilityPriority NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIBarButtonItemAxisBehavior) { UIBarButtonItemAxisBehaviorAutomatic = 0, UIBarButtonItemAxisBehaviorHorizontalOnly API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 1, UIBarButtonItemAxisBehaviorVerticalPreferred API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 2, } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIBarButtonItem.AxisBehavior);
-typedef NS_ENUM(NSInteger, UIBarMinimizationBehavior) { UIBarMinimizationBehaviorAutomatic = 0, UIBarMinimizationBehaviorNever API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIBarMinimizationBehaviorOnScrollDown API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIBarMinimizationBehaviorOnScrollUp API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UIBarMinimizationSafeAreaAdjustment) { UIBarMinimizationSafeAreaAdjustmentAutomatic = 0, UIBarMinimizationSafeAreaAdjustmentEnabled API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIBarMinimizationSafeAreaAdjustmentDisabled API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UIBarMinimizationRestorationBehavior) { UIBarMinimizationRestorationBehaviorAutomatic = 0, UIBarMinimizationRestorationBehaviorAtScrollEdge API_AVAILABLE(ios(27.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
 typedef UIPointerStyle *_Nullable(^UIButtonPointerStyleProvider)(UIButton *button, UIPointerEffect *proposedEffect, UIPointerShape *proposedShape) API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_ENUM(NSInteger, UICellAccessoryDisplayedState) { UICellAccessoryDisplayedAlways, UICellAccessoryDisplayedWhenEditing, UICellAccessoryDisplayedWhenNotEditing } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UICellAccessoryOutlineDisclosureStyle) { UICellAccessoryOutlineDisclosureStyleAutomatic, UICellAccessoryOutlineDisclosureStyleHeader, UICellAccessoryOutlineDisclosureStyleCell } API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos) NS_REFINED_FOR_SWIFT;
@@ -913,7 +884,6 @@ typedef NS_ENUM(NSInteger, UIContentUnavailableAlignment) { UIContentUnavailable
 typedef void (^UIContextualActionHandler)(UIContextualAction *action, __kindof UIView *sourceView, void(^completionHandler)(BOOL actionPerformed)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR NS_SWIFT_NAME(UIContextualAction.Handler);
 typedef NS_ENUM(NSInteger, UIContextualActionStyle) { UIContextualActionStyleNormal, UIContextualActionStyleDestructive } NS_SWIFT_NAME(UIContextualAction.Style) API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
 typedef NS_OPTIONS(NSUInteger, UIDataDetectorTypes) { UIDataDetectorTypePhoneNumber = 1 << 0, UIDataDetectorTypeLink = 1 << 1, UIDataDetectorTypeAddress API_AVAILABLE(ios(4.0)) = 1 << 2, UIDataDetectorTypeCalendarEvent API_AVAILABLE(ios(4.0)) = 1 << 3, UIDataDetectorTypeShipmentTrackingNumber API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 4, UIDataDetectorTypeFlightNumber API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 5, UIDataDetectorTypeLookupSuggestion API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 6, UIDataDetectorTypeMoney API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 1 << 7, UIDataDetectorTypePhysicalValue API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 1 << 8, UIDataDetectorTypeNone = 0, UIDataDetectorTypeAll = NSUIntegerMax } API_UNAVAILABLE(tvos, watchos);
-typedef NSString *UIDeferredMenuElementIdentifier NS_SWIFT_NAME(UIDeferredMenuElement.Identifier) NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIEditMenuArrowDirection) { UIEditMenuArrowDirectionAutomatic = 0, UIEditMenuArrowDirectionUp = 1, UIEditMenuArrowDirectionDown = 2, UIEditMenuArrowDirectionLeft = 3, UIEditMenuArrowDirectionRight = 4, } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIFindSessionSearchResultDisplayStyle) { UIFindSessionSearchResultDisplayStyleCurrentAndTotal, UIFindSessionSearchResultDisplayStyleTotal, UIFindSessionSearchResultDisplayStyleNone, } NS_SWIFT_NAME(UIFindSession.SearchResultDisplayStyle) API_UNAVAILABLE(watchos) API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_ENUM(NSInteger, UITextSearchMatchMethod) { UITextSearchMatchMethodContains, UITextSearchMatchMethodStartsWith, UITextSearchMatchMethodFullWord, } NS_SWIFT_NAME(UITextSearchOptions.WordMatchMethod) API_UNAVAILABLE(watchos) API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos);
@@ -940,10 +910,7 @@ typedef NS_ENUM(NSInteger, UISegmentedControlStyle) { UISegmentedControlStylePla
 typedef NS_ENUM(NSInteger, UILineBreakMode) { UILineBreakModeWordWrap = 0, UILineBreakModeCharacterWrap, UILineBreakModeClip, UILineBreakModeHeadTruncation, UILineBreakModeTailTruncation, UILineBreakModeMiddleTruncation, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UITextAlignment) { UITextAlignmentLeft = 0, UITextAlignmentCenter, UITextAlignmentRight, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef void(^UISymbolEffectCompletion)(UISymbolEffectCompletionContext *context) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UITabAccessoryEnvironment) { UITabAccessoryEnvironmentUnspecified, UITabAccessoryEnvironmentNone, UITabAccessoryEnvironmentRegular, UITabAccessoryEnvironmentInline, } API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(visionos, tvos, watchos) NS_SWIFT_NAME(UITabAccessory.Environment);
 typedef NS_ENUM(NSInteger, UITabBarMinimizeBehavior) { UITabBarMinimizeBehaviorAutomatic = 0, UITabBarMinimizeBehaviorNever API_UNAVAILABLE(tvos, visionos), UITabBarMinimizeBehaviorOnScrollDown API_UNAVAILABLE(tvos, visionos), UITabBarMinimizeBehaviorOnScrollUp API_UNAVAILABLE(tvos, visionos), } NS_SWIFT_NAME(UITabBarController.MinimizeBehavior) API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UITabBarControllerSidebarLayout) { UITabBarControllerSidebarLayoutAutomatic = 0, UITabBarControllerSidebarLayoutOverlap API_UNAVAILABLE(visionos) = 1, UITabBarControllerSidebarLayoutTile = 2, } NS_SWIFT_NAME(UITabBarControllerSidebar.Layout) API_AVAILABLE(ios(18.0), visionos(2.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UITabBarControllerSidebarPlacement) { UITabBarControllerSidebarPlacementAutomatic = 0, UITabBarControllerSidebarPlacementSidebar = 1, UITabBarControllerSidebarPlacementTabBar = 2, } NS_SWIFT_NAME(UITabBarControllerSidebar.Placement) API_AVAILABLE(ios(27.0), visionos(27.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UITableViewRowActionStyle) { UITableViewRowActionStyleDefault = 0, UITableViewRowActionStyleDestructive = UITableViewRowActionStyleDefault, UITableViewRowActionStyleNormal } API_DEPRECATED("Use UIContextualAction and related APIs instead.", ios(8.0, 13.0), visionos(1.0, 1.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UITableViewRowAction.Style);
 typedef NS_ENUM(NSInteger, UITableViewDropIntent) { UITableViewDropIntentUnspecified, UITableViewDropIntentInsertAtDestinationIndexPath, UITableViewDropIntentInsertIntoDestinationIndexPath, UITableViewDropIntentAutomatic } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UITableViewDropProposal.Intent);
 typedef void (^UITableViewCellConfigurationUpdateHandler)(__kindof UITableViewCell *cell, UICellConfigurationState *state) API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
@@ -965,9 +932,7 @@ typedef NS_ENUM(NSInteger, UITextItemContentType) { UITextItemContentTypeLink = 
 typedef id<NSObject, NSCopying> UITextSearchDocumentIdentifier API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UITextSearchFoundTextStyle) { UITextSearchFoundTextStyleNormal, UITextSearchFoundTextStyleFound, UITextSearchFoundTextStyleHighlighted, } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_OPTIONS(NSUInteger, UITextAttachmentViewProviderReusePolicy) { UITextAttachmentViewProviderReusePolicyOnScrollingOutOfViewport = 1 << 0, UITextAttachmentViewProviderReusePolicyOnEditingInlineParagraphs = 1 << 1, };
-typedef NS_ENUM(NSInteger, UIVerticalBarEdge) { UIVerticalBarEdgeUnspecified = 0, UIVerticalBarEdgeLeading API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), UIVerticalBarEdgeTrailing API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIContainerBackgroundStyle) { UIContainerBackgroundStyleAutomatic, UIContainerBackgroundStyleGlass, UIContainerBackgroundStyleHidden } API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, watchos, tvos);
-typedef NS_ENUM(NSInteger,UIPreviewActionStyle) { UIPreviewActionStyleDefault=0, UIPreviewActionStyleSelected, UIPreviewActionStyleDestructive, } API_DEPRECATED("Please use UIContextMenuInteraction.", ios(9.0, 17.1)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIPreviewAction.Style);
 typedef NS_ENUM(NSInteger, UIWindowSceneResizingRestrictions) { UIWindowSceneResizingRestrictionsUnspecified = 0, UIWindowSceneResizingRestrictionsNone, UIWindowSceneResizingRestrictionsUniform, UIWindowSceneResizingRestrictionsFreeform } API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, tvos, macos, watchos);
 typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorTextUpdateReason) { UIWritingToolsCoordinatorTextUpdateReasonTyping, UIWritingToolsCoordinatorTextUpdateReasonUndoRedo, } API_AVAILABLE(ios(18.2), visionos(2.4)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.TextUpdateReason);
 typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorState) { UIWritingToolsCoordinatorStateInactive, UIWritingToolsCoordinatorStateNoninteractive, UIWritingToolsCoordinatorStateInteractiveResting, UIWritingToolsCoordinatorStateInteractiveStreaming, } API_AVAILABLE(ios(18.2), visionos(2.4)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.State);
@@ -1269,18 +1234,6 @@ NS_REFINED_FOR_SWIFT @protocol UIContentView <NSObject>
 
 @protocol UIPopoverPresentationControllerSourceItem <NSObject>
 - (CGRect)frameInView:(id)a0 NS_REFINED_FOR_SWIFT;
-@end
-
-@protocol UIPreviewActionItem <NSObject>
-@property (copy, nonatomic, readonly) NSString *title;
-@end
-
-@protocol UIPreviewInteractionDelegate <NSObject>
-- (void)previewInteraction:(id)a0 didUpdatePreviewTransition:(double)a1 ended:(BOOL)a2;
-- (void)previewInteractionDidCancel:(id)a0;
-@optional
-- (BOOL)previewInteractionShouldBegin:(id)a0;
-- (void)previewInteraction:(id)a0 didUpdateCommitTransition:(double)a1 ended:(BOOL)a2;
 @end
 
 @protocol UIPrintInteractionControllerDelegate <NSObject>
