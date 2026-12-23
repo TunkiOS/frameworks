@@ -17,15 +17,8 @@ private let languagesKey = NSFontDescriptor.AttributeName(rawValue: "NSCTFontDes
 /// The collections shown, newest last.
 nonisolated(unsafe) private var shownCollections: [(name: String, visibility: UInt, collection: NSFontCollection)] = []
 
-/// CoreText's descriptor for one of ours: the attribute names are the same.
-private func coreTextDescriptor(_ descriptor: NSFontDescriptor) -> CTFontDescriptor {
-    var attributes: [String: Any] = [:]
-    for (key, value) in descriptor.fontAttributes {
-        if key == languagesKey, let language = value as? String { attributes[key.rawValue] = [language]; continue }
-        attributes[key.rawValue] = value
-    }
-    return CTFontDescriptorCreateWithAttributes(attributes as CFDictionary)
-}
+/// CoreText's descriptor for one of ours.
+private func coreTextDescriptor(_ descriptor: NSFontDescriptor) -> CTFontDescriptor { CoreTextBridge.descriptor(descriptor._coreTextFontDescriptor) }
 
 /// Our descriptor for a font CoreText found: its PostScript name.
 private func fontDescriptor(_ descriptor: CTFontDescriptor) -> NSFontDescriptor? {
@@ -56,6 +49,8 @@ private func makeMutableCollection(_ queries: [NSFontDescriptor]?, excluding exc
 extension NSFontCollection {
     @nonobjc final var queries: [NSFontDescriptor]?
     @nonobjc final var exclusions: [NSFontDescriptor]?
+    /// What Core Text was told about finding the fonts, for a collection it made.
+    @nonobjc final var coreTextOptions: NSDictionary?
 
     /// An empty collection for the factories.
     @objc override init() { super.init() }
@@ -152,7 +147,7 @@ extension NSFontCollection {
 
     @nonobjc private final func matches(family wanted: String?, options: [NSFontCollection.MatchingOptionKey: NSNumber]?) -> [NSFontDescriptor]? {
         guard let queries, !queries.isEmpty else { return nil }
-        var ctOptions: [String: Any] = [:]
+        var ctOptions = coreTextOptions as? [String: Any] ?? [:]
         for (key, value) in options ?? [:] { ctOptions[key.rawValue] = value }
         let collection = CTFontCollectionCreateWithFontDescriptors(queries.map(coreTextDescriptor) as CFArray, ctOptions as CFDictionary)
         var found = CTFontCollectionCreateMatchingFontDescriptors(collection) as? [CTFontDescriptor] ?? []
@@ -170,11 +165,18 @@ extension NSFontCollection {
 
     /// A collection is immutable: a copy is the collection itself, unless it is mutable.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
-        type(of: self) == NSFontCollection.self ? self : makeCollection(queries, excluding: exclusions)
+        if type(of: self) == NSFontCollection.self { return self }
+        let copy = makeCollection(queries, excluding: exclusions)
+        copy.coreTextOptions = coreTextOptions
+        return copy
     }
 
     /// A mutable collection with the same queries and exclusions.
-    @objc(mutableCopyWithZone:) func mutableCopy(with zone: NSZone?) -> Any { makeMutableCollection(queries, excluding: exclusions) }
+    @objc(mutableCopyWithZone:) func mutableCopy(with zone: NSZone?) -> Any {
+        let copy = makeMutableCollection(queries, excluding: exclusions)
+        copy.coreTextOptions = coreTextOptions
+        return copy
+    }
 
     /// Writes the queries and exclusions.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
@@ -267,6 +269,27 @@ extension NSFontAssetRequest {
             if !completionHandler(error) { return }
         }
         _ = completionHandler(nil)
+    }
+}
+
+extension NSFontCollection {
+    // MARK: Bridging with Core Text
+
+    /// A collection that says what one of Core Text's does; Core Text's can be changed, and so can this.
+    @nonobjc class func _fontCollection(coreTextState state: NSDictionary) -> NSMutableFontCollection {
+        // Each is cast by itself: a cast of the array finds the class by its name, which the system's may have too.
+        func descriptors(_ key: String) -> [NSFontDescriptor]? { (state[key] as? NSArray)?.compactMap { $0 as? NSFontDescriptor } }
+        let collection = makeMutableCollection(descriptors("queries"), excluding: descriptors("exclusions"))
+        collection.coreTextOptions = state["options"] as? NSDictionary
+        return collection
+    }
+
+    /// What the collection says, for Core Text.
+    @objc(_coreTextState) var _coreTextState: NSDictionary {
+        var state: [String: Any] = ["queries": queries ?? []]
+        if let exclusions { state["exclusions"] = exclusions }
+        if let coreTextOptions { state["options"] = coreTextOptions }
+        return state as NSDictionary
     }
 }
 #endif
