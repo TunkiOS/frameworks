@@ -531,13 +531,31 @@ public protocol UIContentConfiguration {
 @available(watchOS, unavailable)
 @available(macCatalyst, unavailable)
 extension UITextFormattingViewController {
+  /// A named set of attributes the formatting panel offers.
   public struct FormattingStyle : Swift.Equatable {
-    public var styleKey: Swift.String { fatalError("not implemented") }
-    public var title: Foundation.LocalizedStringResource { fatalError("not implemented") }
-    public var attributes: Foundation.AttributeContainer { fatalError("not implemented") }
-    public init(styleKey: Swift.String, title: Foundation.LocalizedStringResource, attributes: Foundation.AttributeContainer) { fatalError("not implemented") }
-    public init(styleKey: Swift.String, title: Foundation.LocalizedStringResource, attributes: [Foundation.NSAttributedString.Key : Any]) { fatalError("not implemented") }
-    public static func == (a: UITextFormattingViewController.FormattingStyle, b: UITextFormattingViewController.FormattingStyle) -> Swift.Bool { fatalError("not implemented") }
+    private let key: Swift.String
+    private let name: Foundation.LocalizedStringResource
+    private let container: Foundation.AttributeContainer
+    /// The key the style is known by.
+    public var styleKey: Swift.String { key }
+    /// The name shown for the style.
+    public var title: Foundation.LocalizedStringResource { name }
+    /// The attributes the style applies.
+    public var attributes: Foundation.AttributeContainer { container }
+    /// A style of a key, a name and attributes.
+    public init(styleKey: Swift.String, title: Foundation.LocalizedStringResource, attributes: Foundation.AttributeContainer) {
+      key = styleKey
+      name = title
+      container = attributes
+    }
+    /// A style of a key, a name and attributed string attributes.
+    public init(styleKey: Swift.String, title: Foundation.LocalizedStringResource, attributes: [Foundation.NSAttributedString.Key : Any]) {
+      self.init(styleKey: styleKey, title: title, attributes: _TextFormattingBridge.container(of: attributes))
+    }
+    /// Styles are equal when their keys, names and attributes are.
+    public static func == (a: UITextFormattingViewController.FormattingStyle, b: UITextFormattingViewController.FormattingStyle) -> Swift.Bool {
+      a.key == b.key && a.name.key == b.name.key && a.container == b.container
+    }
   }
 }
 @available(iOS 18.0, visionOS 26.0, *)
@@ -545,9 +563,10 @@ extension UITextFormattingViewController {
 @available(watchOS, unavailable)
 @available(macCatalyst, unavailable)
 extension UITextFormattingViewController.Configuration {
+  /// The styles offered, if any.
   public var formattingStyles: [UITextFormattingViewController.FormattingStyle]? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { __formattingStyles?.map(_TextFormattingBridge.style(of:)) }
+    set { __formattingStyles = newValue?.map(_TextFormattingBridge.object(of:)) }
   }
 }
 @available(tvOS, unavailable)
@@ -619,10 +638,12 @@ extension UIWindowScene.ActivationRequestOptions {
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 extension UIEditMenuConfiguration {
+  /// The configuration's identifier, as a hashable Swift value.
   @_Concurrency.MainActor @preconcurrency public var identifier: Swift.AnyHashable {
-    get { fatalError("not implemented") }
+    get { _UITextSearchBridge.hashable(__identifier) }
   }
-  @_Concurrency.MainActor @preconcurrency convenience public init(identifier: Swift.AnyHashable?, sourcePoint: CoreFoundation.CGPoint) { fatalError("not implemented") }
+  /// A configuration for a menu shown at a point; a nil identifier gets a new one.
+  @_Concurrency.MainActor @preconcurrency convenience public init(identifier: Swift.AnyHashable?, sourcePoint: CoreFoundation.CGPoint) { self.init(_compatIdentifier: _UITextSearchBridge.object(identifier as Any), sourcePoint: sourcePoint) }
 }
 @available(iOS 14.0, *)
 @_Concurrency.MainActor @preconcurrency open class UIIndirectScribbleInteraction<Delegate> : ObjectiveC.NSObject, UIInteraction where Delegate : UIKit.UIIndirectScribbleInteractionDelegate {
@@ -1636,13 +1657,21 @@ public struct UICornerConfiguration : Swift.Equatable, Swift.Hashable, Swift.Cus
 }
 @available(iOS 16.0, *)
 public struct UITextSearchAggregator<DocumentIdentifier> where DocumentIdentifier : Swift.Hashable {
+  /// The Objective-C aggregator the results go to.
+  internal let base: any __UITextSearchAggregator
+  internal init(base: any __UITextSearchAggregator) { self.base = base }
+  /// Every range reported so far.
   public var allFoundRanges: [UITextRange] {
-    get { fatalError("not implemented") }
+    get { base.allFoundRanges.array as? [UITextRange] ?? [] }
   }
-  public func foundRange(_ range: UITextRange, searchString: Swift.String, document: DocumentIdentifier) { fatalError("not implemented") }
-  public func invalidateFoundRange(_ range: UITextRange, document: DocumentIdentifier) { fatalError("not implemented") }
-  public func invalidate() { fatalError("not implemented") }
-  public func finishedSearching() { fatalError("not implemented") }
+  /// Reports a match in a document.
+  public func foundRange(_ range: UITextRange, searchString: Swift.String, document: DocumentIdentifier) { base.foundRange(range, forSearchString: searchString, inDocument: _UITextSearchBridge.object(document)) }
+  /// Withdraws a match reported earlier.
+  public func invalidateFoundRange(_ range: UITextRange, document: DocumentIdentifier) { base.invalidateFoundRange(range, inDocument: _UITextSearchBridge.object(document)) }
+  /// Withdraws every match reported so far.
+  public func invalidate() { base.invalidate() }
+  /// Says the search is over.
+  public func finishedSearching() { base.finishedSearching() }
 }
 @available(iOS 16.0, *)
 public protocol UITextSearching : ObjectiveC.NSObjectProtocol {
@@ -1663,33 +1692,58 @@ public protocol UITextSearching : ObjectiveC.NSObjectProtocol {
 }
 @available(iOS 16.0, *)
 extension UIKit.UITextSearching {
+  /// By default the text cannot be replaced.
   public var supportsTextReplacement: Swift.Bool {
-    get { fatalError("not implemented") }
+    get { false }
   }
-  public func shouldReplace(foundTextRange: UITextRange, document: Self.DocumentIdentifier?, withText: Swift.String) -> Swift.Bool { fatalError("not implemented") }
-  public func replace(foundTextRange: UITextRange, document: Self.DocumentIdentifier?, withText: Swift.String) { fatalError("not implemented") }
-  public func replaceAll(queryString: Swift.String, options: UITextSearchOptions, withText: Swift.String) { fatalError("not implemented") }
-  public func willHighlight(foundTextRange: UITextRange, document: Self.DocumentIdentifier?) { fatalError("not implemented") }
-  public func scrollRangeToVisible(_ range: UITextRange, inDocument: Self.DocumentIdentifier?) { fatalError("not implemented") }
+  /// By default every match may be replaced.
+  public func shouldReplace(foundTextRange: UITextRange, document: Self.DocumentIdentifier?, withText: Swift.String) -> Swift.Bool { true }
+  /// By default nothing is replaced.
+  public func replace(foundTextRange: UITextRange, document: Self.DocumentIdentifier?, withText: Swift.String) {}
+  /// By default nothing is replaced.
+  public func replaceAll(queryString: Swift.String, options: UITextSearchOptions, withText: Swift.String) {}
+  /// By default nothing happens before a match is highlighted.
+  public func willHighlight(foundTextRange: UITextRange, document: Self.DocumentIdentifier?) {}
+  /// By default nothing scrolls.
+  public func scrollRangeToVisible(_ range: UITextRange, inDocument: Self.DocumentIdentifier?) {}
+  /// By default there is no selected document.
   public var selectedTextSearchDocument: Self.DocumentIdentifier? {
-    get { fatalError("not implemented") }
+    get { nil }
   }
-  public func compare(document: Self.DocumentIdentifier, toDocument: Self.DocumentIdentifier) -> Foundation.ComparisonResult { fatalError("not implemented") }
+  /// By default documents are in no order.
+  public func compare(document: Self.DocumentIdentifier, toDocument: Self.DocumentIdentifier) -> Foundation.ComparisonResult { .orderedSame }
 }
 @available(iOS 16.0, *)
 extension UITextSearchingFindSession {
-  @_Concurrency.MainActor @preconcurrency convenience public init<SearchableObject>(searchableObject: SearchableObject) where SearchableObject : UIKit.UITextSearching { fatalError("not implemented") }
+  /// A session over an object that adopts the Swift searching protocol.
+  @_Concurrency.MainActor @preconcurrency convenience public init<SearchableObject>(searchableObject: SearchableObject) where SearchableObject : UIKit.UITextSearching {
+    let adapter = _UITextSearchingAdapter(searchableObject)
+    self.init(searchableObject: adapter)
+    _UITextSearchingAdapter.keep(adapter, for: self)
+  }
 }
 @available(iOS 16.0, *)
-extension UITextView {
-  @_Concurrency.MainActor @preconcurrency public func compare(_ foundRange: UITextRange, toRange: UITextRange, document: Swift.AnyHashable??) -> Foundation.ComparisonResult { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func performTextSearch(queryString: Swift.String, options: UITextSearchOptions, resultAggregator: UIKit.UITextSearchAggregator<Swift.AnyHashable?>) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func decorate(foundTextRange: UITextRange, document: Swift.AnyHashable??, usingStyle: UITextSearchFoundTextStyle) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func shouldReplace(foundTextRange: UITextRange, document: Swift.AnyHashable??, withText text: Swift.String) -> Swift.Bool { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func replace(foundTextRange: UITextRange, document: Swift.AnyHashable??, withText text: Swift.String) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func replaceAll(queryString: Swift.String, options: UITextSearchOptions, withText text: Swift.String) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func willHighlight(foundTextRange: UITextRange, document: Swift.AnyHashable??) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func scrollRangeToVisible(_ range: UITextRange, inDocument: Swift.AnyHashable??) { fatalError("not implemented") }
+extension UITextView : UIKit.UITextSearching {
+  /// Orders two matches by where they start, then by where they end.
+  @_Concurrency.MainActor @preconcurrency public func compare(_ foundRange: UITextRange, toRange: UITextRange, document: Swift.AnyHashable??) -> Foundation.ComparisonResult { __compareFoundRange(foundRange, toRange: toRange, inDocument: _UITextSearchBridge.object(document as Any)) }
+  /// Reports every match of a query in the text.
+  @_Concurrency.MainActor @preconcurrency public func performTextSearch(queryString: Swift.String, options: UITextSearchOptions, resultAggregator: UIKit.UITextSearchAggregator<Swift.AnyHashable?>) { __performTextSearch(queryString: queryString, usingOptions: options, resultAggregator: resultAggregator.base) }
+  /// Marks a match with a style.
+  @_Concurrency.MainActor @preconcurrency public func decorate(foundTextRange: UITextRange, document: Swift.AnyHashable??, usingStyle: UITextSearchFoundTextStyle) { __decorateFoundTextRange(foundTextRange, inDocument: _UITextSearchBridge.object(document as Any), usingStyle: usingStyle) }
+  /// Whether a match may be replaced: when the text view is editable.
+  @_Concurrency.MainActor @preconcurrency public func shouldReplace(foundTextRange: UITextRange, document: Swift.AnyHashable??, withText text: Swift.String) -> Swift.Bool { isEditable }
+  /// Replaces a match.
+  @_Concurrency.MainActor @preconcurrency public func replace(foundTextRange: UITextRange, document: Swift.AnyHashable??, withText text: Swift.String) { __replaceFoundText(in: foundTextRange, inDocument: _UITextSearchBridge.object(document as Any), withText: text) }
+  /// Replaces every match of a query, from the last to the first.
+  @_Concurrency.MainActor @preconcurrency public func replaceAll(queryString: Swift.String, options: UITextSearchOptions, withText text: Swift.String) {
+    let collector = _UITextSearchCollector()
+    __performTextSearch(queryString: queryString, usingOptions: options, resultAggregator: collector)
+    for range in collector.ranges.reversed() { __replaceFoundText(in: range, inDocument: nil, withText: text) }
+  }
+  /// Nothing to do before a match is highlighted.
+  @_Concurrency.MainActor @preconcurrency public func willHighlight(foundTextRange: UITextRange, document: Swift.AnyHashable??) {}
+  /// Scrolls a match into view.
+  @_Concurrency.MainActor @preconcurrency public func scrollRangeToVisible(_ range: UITextRange, inDocument: Swift.AnyHashable??) { __scrollRangeToVisible(range, inDocument: _UITextSearchBridge.object(inDocument as Any)) }
   @available(iOS 16.0, *)
   public typealias DocumentIdentifier = Swift.AnyHashable?
 }
@@ -2059,9 +2113,10 @@ extension UIView {
 @available(watchOS, unavailable)
 @available(macCatalyst, unavailable)
 extension UITextFormattingViewController {
+  /// The formatting the panel shows as current.
   @_Concurrency.MainActor @preconcurrency public var formattingDescriptor: UITextFormattingViewController.FormattingDescriptor? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { __formattingDescriptor.map { UITextFormattingViewController.FormattingDescriptor(_object: $0) } }
+    set { __formattingDescriptor = newValue?._object }
   }
 }
 @available(iOS 18.0, visionOS 26.0, *)
@@ -2069,48 +2124,75 @@ extension UITextFormattingViewController {
 @available(watchOS, unavailable)
 @available(macCatalyst, unavailable)
 extension UITextFormattingViewController {
+  /// The formatting of the selected text, which the panel shows as current.
   public struct FormattingDescriptor {
+    private var storage: __UITextFormattingViewControllerFormattingDescriptor
+    internal init(_object: __UITextFormattingViewControllerFormattingDescriptor) { storage = _object.copy() as! __UITextFormattingViewControllerFormattingDescriptor }
+    internal var _object: __UITextFormattingViewControllerFormattingDescriptor { storage.copy() as! __UITextFormattingViewControllerFormattingDescriptor }
+    private mutating func change(_ body: (__UITextFormattingViewControllerFormattingDescriptor) -> Void) {
+      if !Swift.isKnownUniquelyReferenced(&storage) { storage = _object }
+      body(storage)
+    }
+    /// The fonts in the text.
     public var fonts: [UIFont] {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { storage.fonts ?? [] }
+    set { change { $0.fonts = newValue } }
   }
+    /// The colors of the text.
     public var textColors: [UIColor] {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { storage.textColors ?? [] }
+    set { change { $0.textColors = newValue } }
   }
+    /// The height of a line, nil for the font's own.
     public var lineHeight: Swift.Double? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { storage.lineHeight > 0 ? Swift.Double(storage.lineHeight) : nil }
+    set { change { $0.lineHeight = CoreGraphics.CGFloat(newValue ?? 0) } }
   }
+    /// Whether any of the text is underlined.
     public var underlinePresent: Swift.Bool {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { storage.underlinePresent }
+    set { change { $0.underlinePresent = newValue } }
   }
+    /// Whether any of the text is struck through.
     public var strikethroughPresent: Swift.Bool {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { storage.strikethroughPresent }
+    set { change { $0.strikethroughPresent = newValue } }
   }
+    /// The alignments of the text's paragraphs.
     public var textAlignments: Swift.Set<UITextFormattingViewController.TextAlignment> {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { Swift.Set(storage.textAlignments.map { UITextFormattingViewController.TextAlignment(rawValue: $0 as Swift.String) }) }
+    set { change { $0.textAlignments = Swift.Set(newValue.map(\.rawValue)) } }
   }
+    /// The kinds of list the text is in.
     public var textLists: Swift.Set<UITextFormattingViewController.TextList> {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { Swift.Set(storage.textLists.map { UITextFormattingViewController.TextList(rawValue: $0 as Swift.String) }) }
+    set { change { $0.textLists = Swift.Set(newValue.map(\.rawValue)) } }
   }
+    /// The highlights of the text.
     public var highlights: Swift.Set<UITextFormattingViewController.Highlight> {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { Swift.Set(storage.highlights.map { UITextFormattingViewController.Highlight(rawValue: $0 as Swift.String) }) }
+    set { change { $0.highlights = Swift.Set(newValue.map(\.rawValue)) } }
   }
+    /// The key of the style the text has, if any.
     public var formattingStyleKey: Swift.String? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { storage.formattingStyleKey }
+    set { change { $0.formattingStyleKey = newValue } }
   }
-    public init() { fatalError("not implemented") }
-    public init(string: Foundation.NSAttributedString, range: Foundation.NSRange) { fatalError("not implemented") }
-    public init(attributes: [Foundation.NSAttributedString.Key : Any]) { fatalError("not implemented") }
-    public init(string: some AttributedStringProtocol) { fatalError("not implemented") }
-    public init(attributes: Foundation.AttributeContainer) { fatalError("not implemented") }
+    /// Formatting with nothing set.
+    public init() { storage = __UITextFormattingViewControllerFormattingDescriptor() }
+    /// The formatting of a range of an attributed string.
+    public init(string: Foundation.NSAttributedString, range: Foundation.NSRange) { storage = __UITextFormattingViewControllerFormattingDescriptor(string: string, range: range) }
+    /// The formatting of a set of attributes.
+    public init(attributes: [Foundation.NSAttributedString.Key : Any]) { storage = __UITextFormattingViewControllerFormattingDescriptor(attributes: attributes) }
+    /// The formatting of a whole attributed string.
+    public init(string: some AttributedStringProtocol) {
+      var whole = Foundation.AttributedString()
+      whole.append(string)
+      let converted = Foundation.NSAttributedString(whole)
+      self.init(string: converted, range: Foundation.NSRange(location: 0, length: converted.length))
+    }
+    /// The formatting of an attribute container.
+    public init(attributes: Foundation.AttributeContainer) { self.init(attributes: _TextFormattingBridge.dictionary(of: attributes)) }
   }
 }
 @available(iOS 18.0, visionOS 26.0, *)
@@ -2118,9 +2200,29 @@ extension UITextFormattingViewController {
 @available(watchOS, unavailable)
 @available(macCatalyst, unavailable)
 extension UITextFormattingViewController.TextAlignment {
-  public init(nsTextAlignment: NSTextAlignment) { fatalError("not implemented") }
+  /// The key of a paragraph alignment.
+  public init(nsTextAlignment: NSTextAlignment) {
+    let key: Swift.String
+    switch nsTextAlignment {
+    case .left: key = UITextFormattingViewControllerTextAlignmentLeft
+    case .center: key = UITextFormattingViewControllerTextAlignmentCenter
+    case .right: key = UITextFormattingViewControllerTextAlignmentRight
+    case .justified: key = UITextFormattingViewControllerTextAlignmentJustified
+    default: key = UITextFormattingViewControllerTextAlignmentNatural
+    }
+    self.init(rawValue: key)
+  }
+  /// The paragraph alignment of the key, natural for a key it does not know.
   public var nsTextAlignment: NSTextAlignment {
-    get { fatalError("not implemented") }
+    get {
+      switch rawValue {
+      case UITextFormattingViewControllerTextAlignmentLeft: return .left
+      case UITextFormattingViewControllerTextAlignmentCenter: return .center
+      case UITextFormattingViewControllerTextAlignmentRight: return .right
+      case UITextFormattingViewControllerTextAlignmentJustified: return .justified
+      default: return .natural
+      }
+    }
   }
 }
 @available(iOS 17.0, tvOS 17.0, *)
@@ -2167,14 +2269,20 @@ extension UIScene {
 @available(watchOS, unavailable)
 @available(macCatalyst, unavailable)
 extension UITextFormattingViewController.Component {
-  public static func component(_ componentKey: UITextFormattingViewController.ComponentKey, _ preferredSize: UITextFormattingViewController.ComponentSize) -> UITextFormattingViewController.Component { fatalError("not implemented") }
+  /// A component of a key at a size.
+  public static func component(_ componentKey: UITextFormattingViewController.ComponentKey, _ preferredSize: UITextFormattingViewController.ComponentSize) -> UITextFormattingViewController.Component {
+    UITextFormattingViewController.Component(componentKey: componentKey.rawValue, preferredSize: preferredSize.rawValue)
+  }
 }
 @available(iOS 18.0, visionOS 26.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 @available(macCatalyst, unavailable)
 extension UITextFormattingViewController.ComponentGroup {
-  public static func group(_ components: [UITextFormattingViewController.Component]) -> UITextFormattingViewController.ComponentGroup { fatalError("not implemented") }
+  /// A group of components.
+  public static func group(_ components: [UITextFormattingViewController.Component]) -> UITextFormattingViewController.ComponentGroup {
+    UITextFormattingViewController.ComponentGroup(components: components)
+  }
 }
 @available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, *)
 @available(watchOS, unavailable)
