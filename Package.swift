@@ -261,6 +261,13 @@ if hasSecurity {
                     path: "Frameworks/Security/Private/Tests/SecurityPrivateTests"),
     ]
 }
+// Image I/O's logic, over the JPEG codec. It is a dynamic library, which the framework links.
+products.append(.library(name: "ImageIOPrivate", type: .dynamic, targets: ["ImageIOPrivate"]))
+targets += [
+    .target(name: "ImageIOPrivate", dependencies: [.product(name: "JPEG", package: "swift-jpeg")],
+            path: "Frameworks/ImageIO/Private/Sources/ImageIOPrivate"),
+    .testTarget(name: "ImageIOPrivateTests", dependencies: ["ImageIOPrivate"], path: "Frameworks/ImageIO/Private/Tests/ImageIOPrivateTests"),
+]
 // Model I/O's logic, over the 3D engine. It is a dynamic library, which the framework links.
 products.append(.library(name: "ModelIOPrivate", type: .dynamic, targets: ["ModelIOPrivate"]))
 targets += [
