@@ -204,6 +204,15 @@ def collect_typedefs():
     return marks
 
 
+def without_catalyst_unavailability(text):
+    """The text with Mac Catalyst taken out of its API_UNAVAILABLE lists: the
+    library builds for Mac Catalyst what the SDK leaves out there."""
+    def drop(m):
+        rest = [p.strip() for p in m.group(1).split(",") if p.strip() != "macCatalyst"]
+        return f"API_UNAVAILABLE({', '.join(rest)})" if rest else ""
+    return re.sub(r"\s*API_UNAVAILABLE\(([^()]*)\)", lambda m: (" " + drop(m)) if drop(m) else "", text)
+
+
 def typedef_statements():
     marks = collect_typedefs()
     prefix_attributes = {}
@@ -264,7 +273,7 @@ def typedef_statements():
             body = flat[start:end]
             if not names or not body.lstrip().startswith("typedef"):
                 continue
-            text = re.sub(r"\s+", " ", body).strip()
+            text = without_catalyst_unavailability(re.sub(r"\s+", " ", body).strip())
             if (file, start) in prefix_attributes:
                 text = re.sub(r"\s*;$", " " + prefix_attributes[(file, start)] + ";", text)
             result.append({
@@ -478,6 +487,276 @@ def merged_swift_names():
 
 
 api_notes = merged_swift_names()
+
+
+# ----------------------------------------------------------------------
+# The SDK's declarations as the compiler parsed them: parameter names, and
+# types as written (typedef names kept), with the nullability the headers
+# give them, marked or assumed. A declaration is written in this form when
+# every name its types use is declared where it goes; otherwise it falls back
+# to the form built from its type encoding.
+
+
+def read_sdk_declarations():
+    """{"members": {(owner, sign, name): record}, "globals": {name: record},
+    "classes": set, "protocols": set}. A method's record has "returns" and
+    "params" [(name, type)]; a property's has "type"; a function's has
+    "returns" and "params"; a variable's has "type"."""
+    import subprocess
+    arguments = sdk.TARGETS["arm64-ios"].clang_arguments()
+    with tempfile.TemporaryDirectory(prefix="uikit-sdk-declarations-") as directory:
+        path = pathlib.Path(directory) / "declarations.m"
+        path.write_text("#import <UIKit/UIKit.h>\n")
+        dump = subprocess.run(["xcrun", "clang", "-x", "objective-c", "-fsyntax-only", "-w", *arguments,
+                               "-Xclang", "-ast-dump", "-fno-color-diagnostics", str(path)],
+                              capture_output=True, text=True).stdout
+    found = {"members": {}, "globals": {}, "classes": set(), "protocols": set(), "type_params": {}}
+    stack = []   # (depth, owner, record)
+    for line in dump.splitlines():
+        m = re.match(r"^([| `]*)[|`]-(\w+) ", line)
+        if not m:
+            continue
+        depth = len(m.group(1)) // 2
+        kind = m.group(2)
+        while stack and stack[-1][0] >= depth:
+            stack.pop()
+        parent = stack[-1] if stack else (0, None, None)
+        # what follows the node's source range
+        rest = re.sub(r"^0x[0-9a-f]+ (?:prev 0x[0-9a-f]+ )?(?:parent 0x[0-9a-f]+ )?<(?:[^<>]|<[^<>]*>)*> ", "",
+                      line[m.end():])
+        rest = re.sub(r"^(?:col|line):[\d:]+ |^\S+\.h:\d+:\d+ ", "", rest)
+        owner, record = None, None
+        if kind == "ObjCInterfaceDecl":
+            name = re.match(r"(?:implicit )?(\w+)\s*$", rest)
+            if name:
+                owner = name.group(1)
+                found["classes"].add(owner)
+                # A class is declared many times, each with its parameters:
+                # they are read from the first that has them.
+                record = {"kind": "interface"} if owner not in found["type_params"] else None
+        elif kind == "ObjCProtocolDecl":
+            name = re.match(r"(?:implicit )?(\w+)\s*$", rest)
+            if name:
+                owner = f"<{name.group(1)}>"
+                found["protocols"].add(name.group(1))
+        elif kind == "ObjCCategoryDecl":
+            owner = "?"
+        elif kind == "ObjCTypeParamDecl" and parent[2] is not None and parent[2].get("kind") == "interface":
+            mm = re.match(r"(?:(?:referenced|used) )*(\w+) ", rest)
+            if mm and depth == parent[0] + 1:
+                found["type_params"].setdefault(parent[1], []).append(mm.group(1))
+            continue
+        elif kind == "ObjCInterface" and parent[1] == "?":
+            name = re.search(r"'(\w+)'\s*$", line)
+            stack[-1] = (parent[0], name.group(1) if name else None, None)
+            continue
+        elif kind == "ObjCMethodDecl" and parent[1] not in (None, "?"):
+            mm = re.match(r"([-+]) (\S+) '([^']*)'(?::'[^']*')?(.*)$", rest)
+            if mm and " implicit " not in " " + rest:
+                record = {"kind": "method", "returns": mm.group(3), "params": [], "variadic": "variadic" in mm.group(4)}
+                found["members"].setdefault((parent[1], mm.group(1), mm.group(2)), record)
+        elif kind == "ObjCPropertyDecl" and parent[1] not in (None, "?"):
+            mm = re.match(r"(\w+) '([^']*)'(?::'[^']*')?(.*)$", rest)
+            if mm:
+                sign = "+" if re.search(r"\bclass\b", mm.group(3)) else "-"
+                found["members"].setdefault((parent[1], sign, mm.group(1)), {"kind": "property", "type": mm.group(2)})
+        elif kind == "FunctionDecl" and depth <= 1:
+            mm = re.match(r"(?:used )?(\w+) '([^']*)'(?::'[^']*')?(.*)$", rest)
+            if mm:
+                record = {"kind": "function", "type": mm.group(2), "params": [],
+                          "variadic": "..." in mm.group(2)}
+                found["globals"].setdefault(mm.group(1), record)
+        elif kind == "VarDecl" and depth <= 1:
+            mm = re.match(r"(?:used )?(\w+) '([^']*)'", rest)
+            if mm:
+                found["globals"].setdefault(mm.group(1), {"kind": "var", "type": mm.group(2)})
+        elif kind == "ParmVarDecl" and parent[2] is not None:
+            mm = re.match(r"((?:\w+ )*)'([^']*)'", rest)
+            if mm:
+                words = mm.group(1).split()
+                words = [w for w in words if w not in ("used", "referenced", "invalid")]
+                parent[2]["params"].append((words[-1] if words else None, mm.group(2)))
+            continue
+        stack.append((depth, owner, record))
+    return found
+
+
+sdk_parsed = read_sdk_declarations()
+
+# Words of a type that are not names to look up.
+TYPE_WORDS = {"const", "volatile", "unsigned", "signed", "long", "short", "int", "char", "float", "double",
+              "void", "struct", "enum", "union", "id", "SEL", "Class", "instancetype", "_Nonnull", "_Nullable",
+              "_Null_unspecified", "_Nullable_result", "__kindof", "restrict", "__restrict", "_Bool",
+              "__unsafe_unretained", "__autoreleasing", "__strong", "__weak", "__covariant", "_Atomic"}
+
+
+def clean_type(t):
+    """A type from the compiler's dump as it can be written: the names of
+    attribute macros the dump keeps are dropped."""
+    t = re.sub(r"\b(?:API|NS|UIKIT|CF|AX)_[A-Z0-9_]+\b", "", t)
+    t = re.sub(r"\b__(?:strong|weak|autoreleasing|unsafe_unretained)\b", "", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"\( ", "(", t)
+    t = re.sub(r" \)", ")", t)
+    return t
+
+
+def type_names(t):
+    return set(re.findall(r"\b[A-Za-z_]\w*\b", t)) - TYPE_WORDS
+
+
+# The type parameters of the class whose members are being written.
+type_parameter_scope = set()
+
+
+def type_parameters(name):
+    """The class's lightweight generic parameters in the SDK, written as they
+    follow its name: `<A, B>`, or nothing."""
+    names = sdk_parsed["type_params"].get(name)
+    return f"<{', '.join(names)}>" if names else ""
+
+
+def resolvable(t, known):
+    """Whether every name the type uses is declared where the generated
+    headers use it; the classes and protocols it names are forward-declared."""
+    for name in type_names(t):
+        if name in type_parameter_scope:
+            continue
+        if name in known and name not in sdk_parsed["classes"] and name not in sdk_parsed["protocols"]:
+            continue
+        if name in sdk_parsed["classes"] and re.search(r"\b%s\b\s*(?:<[^>]*>\s*)?\*" % re.escape(name), t):
+            referenced_classes.add(name)
+            continue
+        if name in sdk_parsed["protocols"] and re.search(r"<[^<>]*\b%s\b[^<>]*>" % re.escape(name), t):
+            referenced_protocols.add(name)
+            continue
+        if name in known:
+            continue
+        return False
+    return True
+
+
+def declarator(t, name):
+    """The type written around a name: `T name`, or for a block or function
+    pointer `R (^name)(A)`."""
+    m = re.search(r"\((\^|\*)([^()]*)\)", t)
+    if m and "(" in t[m.end():]:
+        return t[:m.end() - 1] + (" " if m.group(2).strip() else "") + name + t[m.end() - 1:]
+    if t.endswith("*"):
+        return t + name
+    return f"{t} {name}"
+
+
+def strip_top_nullability(t):
+    """The type without the nullability of its outermost pointer, which a
+    property states among its attributes."""
+    m = re.search(r"\((\^|\*)\s*(_Nonnull|_Nullable|_Null_unspecified)\s*\)", t)
+    if m:
+        return t[:m.start() + 2] + t[m.end() - 1:]
+    return re.sub(r"\s*\b(_Nonnull|_Nullable|_Null_unspecified)\s*$", "", t)
+
+
+# The SDK's availability for iOS and Mac Catalyst, from the reference scans
+# Scripts/check-framework-abi.sh writes (or sdk-scan scan, for the reference
+# alone). Without them the declarations carry none.
+REFERENCE_SCANS = {
+    "ios": root / ".build/abi-coverage/arm64-apple-ios18.0/reference/UIKit.json",
+    "maccatalyst": root / ".build/abi-coverage/arm64-apple-ios18.0-macabi/reference/UIKit.json",
+}
+for _platform in ("ios", "maccatalyst"):
+    if f"--reference-{_platform}" in sys.argv:
+        REFERENCE_SCANS[_platform] = pathlib.Path(sys.argv[sys.argv.index(f"--reference-{_platform}") + 1])
+
+
+def load_references():
+    out = {"ios": {}, "maccatalyst": {}}
+    records = {}
+    for platform, path in REFERENCE_SCANS.items():
+        if not path.exists():
+            print(f"no reference scan at {path}: declarations get no {platform} availability", file=sys.stderr)
+            continue
+        for d in json.load(open(path))["declarations"]:
+            records.setdefault(d["usr"], d)
+            entry = None
+            for a in d.get("availability") or []:
+                if a["domain"].lower() == platform:
+                    entry = a
+            out[platform][d["usr"]] = entry
+    return out, records
+
+
+reference_availability, reference_records = load_references()
+reference_cases = {d["name"]: u for u, d in reference_records.items() if d["kind"] == "enum.case"}
+
+
+def usr_of(kind, owner, sign, name):
+    if kind in ("method", "property"):
+        container = f"(pl){owner[1:-1]}" if owner.startswith("<") else f"(cs){owner}"
+        if kind == "method":
+            part = "(cm)" if sign == "+" else "(im)"
+        else:
+            part = "(cpy)" if sign == "+" else "(py)"
+        return f"c:objc{container}{part}{name}"
+    if kind == "class":
+        return f"c:objc(cs){name}"
+    if kind == "protocol":
+        return f"c:objc(pl){name}"
+    if kind == "function":
+        return f"c:@F@{name}"
+    if kind == "data":
+        return f"c:@{name}"
+    if kind == "enumerator":
+        return reference_cases.get(name)
+    return None
+
+
+def availability_version(v):
+    return "API_TO_BE_DEPRECATED" if v.split(".")[0] == "100000" else v
+
+
+def availability_text(usr):
+    """API_AVAILABLE, API_DEPRECATED and API_UNAVAILABLE for the SDK's iOS and
+    Mac Catalyst availability of a declaration, or "" for none."""
+    if not usr:
+        return ""
+    available, deprecated, unavailable = [], [], []
+    for platform, spelling in (("ios", "ios"), ("maccatalyst", "macCatalyst")):
+        a = reference_availability[platform].get(usr)
+        if not a:
+            continue
+        if a.get("unavailable"):
+            # The library builds for Mac Catalyst what the SDK makes
+            # unavailable there, so that unavailability is left out.
+            if platform == "ios":
+                unavailable.append(spelling)
+        elif a.get("deprecated") and a.get("introduced"):
+            deprecated.append(f"{spelling}({availability_version(a['introduced'])}, "
+                              f"{availability_version(a['deprecated'])})")
+        elif a.get("introduced"):
+            available.append(f"{spelling}({availability_version(a['introduced'])})")
+    out = []
+    if available:
+        out.append(f"API_AVAILABLE({', '.join(available)})")
+    if deprecated:
+        out.append(f'API_DEPRECATED("", {", ".join(deprecated)})')
+    if unavailable:
+        out.append(f"API_UNAVAILABLE({', '.join(unavailable)})")
+    return " ".join(out)
+
+
+def has_availability(usr):
+    return bool(usr) and any(reference_availability[p].get(usr) for p in reference_availability)
+
+
+typed_fallbacks = []   # declarations written from their type encoding, for the count
+
+# The names a generated declaration may use: those the hand-written headers
+# and the frameworks they import declare, and the generated typedefs.
+known_names = set(_visible) | {n for t in typedefs for n in t["names"]}
+for _t in typedefs:
+    _tag = re.match(r"typedef\s+(?:NS_ENUM|NS_OPTIONS|NS_CLOSED_ENUM|NS_ERROR_ENUM)\s*\(\s*\w+\s*,\s*(\w+)\s*\)", _t["text"])
+    if _tag:
+        known_names.add(_tag.group(1))
 
 
 def swift_attributes(keys, existing=""):
@@ -846,6 +1125,60 @@ for key, sdk_entry in sorted(sdk_all.items()):
 # emit helpers
 
 
+# Protocols that declare each selector, for a class that adopts one.
+protocol_members = collections.defaultdict(list)
+for (_owner, _sign, _name), _record in sdk_parsed["members"].items():
+    if _owner.startswith("<"):
+        protocol_members[(_sign, _name)].append(_owner)
+
+
+def sdk_type(owner, sign, name, kind):
+    """The SDK's type of a property, cleaned, or None when it cannot be
+    written here."""
+    record = sdk_parsed["members"].get((owner, sign, name))
+    if record is None and not owner.startswith("<"):
+        for p in protocol_members.get((sign, name), []):
+            record = sdk_parsed["members"][(p, sign, name)]
+            break
+    if not record or record["kind"] != kind:
+        return None
+    t = clean_type(record["type"])
+    return t if resolvable(t, known_names) else None
+
+
+def sdk_method_decl(owner, sign, sel):
+    """A method declared with the SDK's types and parameter names, or None."""
+    record = sdk_parsed["members"].get((owner, sign, sel))
+    if record is None and not owner.startswith("<"):
+        for p in protocol_members.get((sign, sel), []):
+            record = sdk_parsed["members"][(p, sign, sel)]
+            break
+    if not record or record["kind"] != "method" or record.get("variadic"):
+        return None
+    pieces = sel.split(":")[:-1]
+    if len(pieces) != len(record["params"]):
+        return None
+    ret = clean_type(record["returns"])
+    types = [clean_type(t) for _, t in record["params"]]
+    if not all(resolvable(t, known_names) for t in [ret] + types):
+        return None
+    if ":" not in sel:
+        return f"{sign} ({ret}){sel}"
+    names = [n or f"a{i}" for i, (n, _) in enumerate(record["params"])]
+    return f"{sign} ({ret})" + " ".join(f"{piece}:({t}){n}" for piece, t, n in zip(pieces, types, names))
+
+
+def member_method(owner, sign, sel, entry):
+    """The declaration of a method, without attributes, and its USR."""
+    usr = usr_of("method", owner, sign, sel)
+    decl = sdk_method_decl(owner, sign, sel)
+    if decl is None:
+        ret, args = method_parts(sign, sel, entry)
+        decl = selector_decl(sign, sel, ret, args)
+        typed_fallbacks.append(f"method {sign}[{owner} {sel}]")
+    return decl, usr
+
+
 def selector_decl(sign, sel, ret, args):
     """Objective-C method declaration text, or raises Unsupported."""
     pieces = sel.split(":")
@@ -907,23 +1240,41 @@ def emit_property(owner, name, entry, is_proto, is_category):
     default_setter = "set" + name[0].upper() + name[1:] + ":"
     if setter and (setter != default_setter or f",S{setter}" in entry["encoding"]):
         attrs.append(f"setter={setter}")
-    decl = f"@property ({', '.join(attrs)}) {named(t, name)}" if attrs else f"@property {named(t, name)}"
-    keys = api_notes["members"].get((f"<{owner}>" if is_proto else owner, sign, name))
+    key_owner = f"<{owner}>" if is_proto else owner
+    usr = usr_of("property", key_owner, sign, name)
+    reference = reference_records.get(usr)
+    if reference and reference.get("attributes") is not None:
+        attrs = list(reference["attributes"])
+    written = sdk_type(key_owner, sign, name, "property")
+    signature_type = bare(t)
+    if written is not None:
+        if {"nullable", "nonnull", "null_resettable", "null_unspecified"} & set(attrs):
+            written = strip_top_nullability(written)
+        text = declarator(written, name)
+        signature_type = written
+    else:
+        text = named(t, name)
+        typed_fallbacks.append(f"property {sign}[{key_owner} {name}]")
+    decl = f"@property ({', '.join(attrs)}) {text}" if attrs else f"@property {text}"
+    keys = api_notes["members"].get((key_owner, sign, name))
     decl += swift_attributes(keys)
-    if t.startswith("id<") and "NS_SWIFT_NAME" not in decl:
+    if written is None and t.startswith("id<") and "NS_SWIFT_NAME" not in decl:
         # keeps Swift from dropping the type's name from the end of the property's
         decl += f" NS_SWIFT_NAME({name})"
-    decl += ";"
-    return decl, sign, t, flags, getter, setter
+    available = availability_text(usr)
+    decl += (" " + available if available else "") + ";"
+    return decl, sign, t, flags, getter, setter, signature_type, has_availability(usr)
 
 
-def getter_setter_impl(owner, sign, name, t, flags, getter, setter):
-    """Associated-object storage for a property on a category."""
-    ct = bare(t)
+def getter_setter_impl(owner, sign, name, t, flags, getter, setter, signature_type=None):
+    """Associated-object storage for a property on a category. The storage
+    follows the type encoding; the methods are written with the declared type."""
+    ct = signature_type or bare(t)
+    storage = bare(t)
     key = f"UIKitDeclaredKey_{owner}_{sign == '+' and 'c' or 'i'}_{name}"
     target = "self" if sign == "-" else "self"
     out = [f"static const char {key};"]
-    is_obj = "*" in ct and "(" not in ct and "struct" not in ct or ct.startswith("id") or ct in ("Class",)
+    is_obj = "*" in storage and "(" not in storage and "struct" not in storage or storage.startswith("id") or storage in ("Class",)
     is_block = "(^" in t
     if flags["weak"]:
         pol = "weak"
@@ -972,6 +1323,7 @@ def build_class(name, entry):
     covered = set()
     existing = entry["existing"]
     category = existing or entry.get("superclass") is None
+    undated = 0
     for (sign, pname), p in sorted(ms["props"].items()):
         if f"method {sign}[{name} {p['getter']}]" in have:
             skipped.append(f"property {sign}[{name} {pname}] (the hand-written header has the method)")
@@ -985,19 +1337,20 @@ def build_class(name, entry):
                 covered.add((sign, setter))
             continue
         try:
-            decl, sign2, t, flags, getter, setter = emit_property(name, pname, p, False, category)
+            decl, sign2, t, flags, getter, setter, signature_type, dated = emit_property(name, pname, p, False, category)
         except Unsupported as exc:
             unsupported.append(f"property {sign}[{name} {pname}] {exc}")
             continue
+        undated += not dated
         iface.append(decl)
         covered.add((sign, getter))
         if setter:
             covered.add((sign, setter))
         if category or sign == "+" or flags["readonly"] and False:
             if flags["readonly"]:
-                impl.append(f"{sign} ({bare(t)}){getter} {{ {bare(t)} v; memset(&v, 0, sizeof v); return v; }}")
+                impl.append(f"{sign} ({signature_type}){getter} {{ {bare(t)} v; memset(&v, 0, sizeof v); return v; }}")
             else:
-                impl.extend(l for l in getter_setter_impl(name, sign, pname, t, flags, getter, setter))
+                impl.extend(l for l in getter_setter_impl(name, sign, pname, t, flags, getter, setter, signature_type))
         # a new class's properties synthesize their own storage
     for (sign, sel), m in sorted(ms["methods"].items()):
         if (sign, sel) in covered:
@@ -1006,13 +1359,16 @@ def build_class(name, entry):
             skipped.append(f"method {sign}[{name} {sel}] (a hand-written superclass has it)")
             continue
         try:
-            ret, args = method_parts(sign, sel, m)
-            decl = selector_decl(sign, sel, ret, args)
+            decl, usr = member_method(name, sign, sel, m)
         except Unsupported as exc:
             unsupported.append(f"method {sign}[{name} {sel}] {exc}")
             continue
-        iface.append(decl + swift_attributes(api_notes["members"].get((name, sign, sel))) + ";")
+        undated += not has_availability(usr)
+        available = availability_text(usr)
+        iface.append(decl + swift_attributes(api_notes["members"].get((name, sign, sel)))
+                     + (" " + available if available else "") + ";")
         impl.append(decl + f" {{ {STUB}(self, _cmd); }}")
+    entry["undated"] = undated
     return iface, impl
 
 
@@ -1060,9 +1416,11 @@ def build_protocol(name, entry):
     covered = set()
     optional_state = False
     items = []
+    undated = 0
     for (sign, pname), p in ms["props"].items():
         try:
-            decl, sign2, t, flags, getter, setter = emit_property(name, pname, p, True, False)
+            decl, sign2, t, flags, getter, setter, signature_type, dated = emit_property(name, pname, p, True, False)
+            undated += not dated
         except Unsupported as exc:
             unsupported.append(f"property {sign}[<{name}> {pname}] {exc}")
             continue
@@ -1074,8 +1432,11 @@ def build_protocol(name, entry):
         if (sign, sel) in covered:
             continue
         try:
-            ret, args = method_parts(sign, sel, m)
-            decl = selector_decl(sign, sel, ret, args) + swift_attributes(api_notes["members"].get((f"<{name}>", sign, sel))) + ";"
+            decl, usr = member_method(f"<{name}>", sign, sel, m)
+            available = availability_text(usr)
+            undated += not has_availability(usr)
+            decl += (swift_attributes(api_notes["members"].get((f"<{name}>", sign, sel)))
+                     + (" " + available if available else "") + ";")
         except Unsupported as exc:
             unsupported.append(f"method {sign}[<{name}> {sel}] {exc}")
             continue
@@ -1088,6 +1449,7 @@ def build_protocol(name, entry):
             out.append("@optional")
             state = True
         out.append(decl)
+    entry["undated"] = undated
     return out
 
 
@@ -1124,7 +1486,9 @@ for owner in members:
 class_blocks = []
 for n in order:
     entry = classes[n]
+    type_parameter_scope = set() if entry["existing"] else set(sdk_parsed["type_params"].get(n, []))
     iface, impl = build_class(n, entry)
+    type_parameter_scope = set()
     if entry["existing"] or entry.get("superclass") is None:
         if not iface and not entry.get("protocols") and not entry.get("adopted"):
             continue
@@ -1141,7 +1505,10 @@ for n in order:
         conf = entry.get("protocols", [])
         referenced_protocols.update(conf)
         pl = f" <{', '.join(sorted(conf))}>" if conf else ""
-        head = f"{swift_attributes(api_notes['types'].get(n)).strip()} @interface {n} : {sup}{pl}".lstrip()
+        usr = usr_of("class", None, None, n)
+        dated = availability_text(usr) if not entry.get("undated") else ""
+        head = f"{swift_attributes(api_notes['types'].get(n)).strip()} {dated} @interface {n}{type_parameters(n)} : {sup}{pl}".lstrip()
+        head = re.sub(r"\s+@interface", " @interface", head).lstrip()
         ivars = []
         for ikey, ivalue in sorted(sdk_all.items()):
             if ikey.startswith(f"ivar {n}."):
@@ -1194,9 +1561,27 @@ ARRAYS = {
     "UIPasteboardTypeListString": ["public.utf8-plain-text", "public.text"],
     "UIPasteboardTypeListURL": ["public.url"],
 }
+
+
+def data_type(n):
+    """The type a constant is declared with in the SDK, as the reference
+    scan writes its declaration, or None when it cannot be written here."""
+    record = reference_records.get(usr_of("data", None, None, n))
+    m = re.match(r"^extern\s+(.*?)\s*\b%s\s*;$" % re.escape(n), record["declaration"]) if record else None
+    if not m or not resolvable(m.group(1), known_names):
+        return None
+    return m.group(1)
+
+
+def typed(t):
+    """A type and the separator before the name that follows it."""
+    return t + ("" if t.endswith("*") else " ")
+
+
 for n, e in sorted(data.items()):
     enc = e["encoding"]
     v = values.get(n)
+    written = data_type(n)
     if n in SPECIAL:
         t, init = SPECIAL[n]
         data_decl.append(f"extern const {t} {n};")
@@ -1210,15 +1595,23 @@ for n, e in sorted(data.items()):
     elif enc == "@?":
         data_decl.append(f"extern UIColor *(^const {n})(UIColor *);")
         data_impl.append(f"UIColor *(^const {n})(UIColor *) = ^UIColor *(UIColor *c) {{ {STUB}(nil, @selector({n})); }};")
+    elif enc == "@" and v and v[0] == "S" and written:
+        data_decl.append(f"extern {typed(written)}{n};")
+        data_impl.append(f"{typed(written)}{n} = {c_str(v[1])};")
     elif enc == "@" and v and v[0] == "S":
+        typed_fallbacks.append(f"data {n}")
         st = "NSAttributedStringKey" if n.endswith("AttributeName") else (
             "NSNotificationName" if n.endswith("Notification") else "NSString *")
         sp = "" if st.endswith("*") else " "
         data_decl.append(f"extern {st}{sp}const {n};")
         data_impl.append(f"{st}{sp}const {n} = {c_str(v[1])};")
     elif enc == "d" and v:
-        dt = "UIFontWeight" if n.startswith("UIFontWeight") else "CGFloat"
-        data_decl.append(f"extern const {dt} {n};")
+        dt = "const " + ("UIFontWeight" if n.startswith("UIFontWeight") else "CGFloat")
+        if written:
+            dt = written
+        else:
+            typed_fallbacks.append(f"data {n}")
+        data_decl.append(f"extern {typed(dt)}{n};")
         val = v[1]
         if val.startswith("1.797"):
             val = "CGFLOAT_MAX"
@@ -1229,11 +1622,13 @@ for n, e in sorted(data.items()):
         else:
             val = repr(float(val))
         data_decl.append("")
-        data_impl.append(f"const {dt} {n} = {val};")
+        data_impl.append(f"{typed(dt)}{n} = {val};")
     elif enc in ("q", "Q", "I") and v:
-        t = {"q": "NSInteger", "Q": "NSUInteger", "I": "unsigned int"}[enc]
-        data_decl.append(f"extern const {t} {n};")
-        data_impl.append(f"const {t} {n} = {v[1]};")
+        t = written or "const " + {"q": "NSInteger", "Q": "NSUInteger", "I": "unsigned int"}[enc]
+        if not written:
+            typed_fallbacks.append(f"data {n}")
+        data_decl.append(f"extern {typed(t)}{n};")
+        data_impl.append(f"{typed(t)}{n} = {v[1]};")
     else:
         skipped.append(f"data {n} {enc}")
 
@@ -1249,7 +1644,12 @@ def global_swift_attributes(name):
     return swift_attributes(keys)
 
 
-data_decl = [re.sub(r"\b(\w+);$", lambda m: m.group(1) + global_swift_attributes(m.group(1)) + ";", l)
+def data_attributes(name):
+    available = availability_text(usr_of("data", None, None, name))
+    return global_swift_attributes(name) + (" " + available if available else "")
+
+
+data_decl = [re.sub(r"\b(\w+);$", lambda m: m.group(1) + data_attributes(m.group(1)) + ";", l)
              for l in data_decl]
 
 # ----------------------------------------------------------------------
@@ -1257,16 +1657,48 @@ data_decl = [re.sub(r"\b(\w+);$", lambda m: m.group(1) + global_swift_attributes
 
 func_decl = []
 func_impl = []
+
+
+def sdk_function(n):
+    """A function's signature with the SDK's types and parameter names, or None."""
+    record = sdk_parsed["globals"].get(n)
+    if not record or record["kind"] != "function" or record.get("variadic"):
+        return None
+    t = record["type"]
+    if not t.endswith(")"):
+        return None
+    depth = 0
+    for i in range(len(t) - 1, -1, -1):
+        depth += {")": 1, "(": -1}.get(t[i], 0)
+        if depth == 0:
+            break
+    ret = clean_type(t[:i])
+    if "(" in ret or not resolvable(ret, known_names):
+        return None
+    params = []
+    for k, (pname, ptype) in enumerate(record["params"]):
+        ptype = clean_type(ptype)
+        if not resolvable(ptype, known_names):
+            return None
+        params.append(declarator(ptype, pname or f"a{k}"))
+    return f"{typed(ret)}{n}({', '.join(params) or 'void'})"
+
+
 for n, e in sorted(functions.items()):
-    try:
-        ret, args = parse_signature(e["encoding"])
-    except Unsupported as exc:
-        unsupported.append(f"function {n} {exc}")
-        continue
-    params = ", ".join(named(a, f"a{i}") for i, a in enumerate(args)) or "void"
-    rt = "UIKitDeclaredBlock" if "(^" in ret else bare(ret)
-    sig = f"{rt} {n}({params})"
-    func_decl.append(f"extern {sig}{swift_attributes(api_notes['globals'].get(n))};")
+    sig = sdk_function(n)
+    if sig is None:
+        try:
+            ret, args = parse_signature(e["encoding"])
+        except Unsupported as exc:
+            unsupported.append(f"function {n} {exc}")
+            continue
+        typed_fallbacks.append(f"function {n}")
+        params = ", ".join(named(a, f"a{i}") for i, a in enumerate(args)) or "void"
+        rt = "UIKitDeclaredBlock" if "(^" in ret else bare(ret)
+        sig = f"{rt} {n}({params})"
+    available = availability_text(usr_of("function", None, None, n))
+    func_decl.append(f"extern {sig}{swift_attributes(api_notes['globals'].get(n))}"
+                     f"{' ' + available if available else ''};")
     func_impl.append(f"{sig} {{ {STUB}(nil, @selector({n})); }}")
 
 # ----------------------------------------------------------------------
@@ -1293,7 +1725,8 @@ for size, items in sorted(groups.items()):
     for k in range(0, len(items), 50):
         chunk = items[k:k + 50]
         t = enum_type(size, [v for _, v in chunk])
-        body = ",\n".join(f"    {n} = {v}{'ULL' if v > 2**63 - 1 else ''}" if size != 4 or True else "" for n, v in chunk)
+        body = ",\n".join(f"    {n}{(' ' + availability_text(usr_of('enumerator', None, None, n))).rstrip()}"
+                           f" = {v}{'ULL' if v > 2**63 - 1 else ''}" for n, v in chunk)
         # a 4-byte enum with a value beyond 32 bits cannot be expressed; those stay out
         enum_blocks.append(f"{t} {{\n{body}\n}};")
 
@@ -1302,7 +1735,10 @@ for size, items in sorted(groups.items()):
 
 PREAMBLE = "// Generated by Scripts/generate-uikit-declarations.py; do not edit.\n"
 tag_lines = "\n".join(f"struct {t};" for t in sorted(referenced_tags))
-cls_fwd = "\n".join(f"@class {c};" for c in sorted(referenced_classes))
+# The protocols' bodies are built first, so that the classes and protocols
+# their types name are forward-declared.
+protocol_bodies = {n: build_protocol(n, protocols[n]) for n in protocol_order}
+cls_fwd = "\n".join(f"@class {c}{type_parameters(c)};" for c in sorted(referenced_classes))
 proto_fwd = "\n".join(f"@protocol {p};" for p in sorted(referenced_protocols | set(protocols)))
 
 # 1: types
@@ -1316,7 +1752,10 @@ h = [PREAMBLE, "#import <Foundation/Foundation.h>", "typedef void (^UIKitDeclare
      "#pragma clang diagnostic push",
      '#pragma clang diagnostic ignored "-Wnullability-completeness"',
      "NS_ASSUME_NONNULL_BEGIN", ""]
-h.extend(l for l in data_decl if l)
+# Constants come before the typedefs, which name error domains, unless their
+# type is one of those typedefs.
+generated_typedef_names = {n for t in typedefs for n in t["names"]}
+h.extend(l for l in data_decl if l and not type_names(l) & generated_typedef_names)
 h.append("")
 h.extend(enum_blocks)
 h.append("")
@@ -1327,6 +1766,8 @@ for t in typedefs:
         continue
     seen_text.add(t["text"])
     h.append(swift_named_typedef(t))
+h.append("")
+h.extend(l for l in data_decl if l and type_names(l) & generated_typedef_names)
 # Swift sees accessibility's constants and functions as members of a
 # UIAccessibility type, which only Swift may see.
 if "UIAccessibility" not in _visible:
@@ -1340,8 +1781,11 @@ for n in protocol_order:
     entry = protocols[n]
     parents = [p for p in entry.get("protocols", [])]
     pl = f" <{', '.join(sorted(parents))}>" if parents else ""
-    h.append(f"{swift_attributes(api_notes['types'].get(n)).strip()} @protocol {n}{pl}".lstrip())
-    h.extend(build_protocol(n, entry))
+    body = protocol_bodies[n]
+    dated = availability_text(usr_of("protocol", None, None, n)) if not entry.get("undated") else ""
+    head = f"{swift_attributes(api_notes['types'].get(n)).strip()} {dated} @protocol {n}{pl}"
+    h.append(re.sub(r"\s+@protocol", " @protocol", head).strip())
+    h.extend(body)
     h.append("@end\n")
 h.append("#pragma clang diagnostic pop")
 (headers_dir / f"{GENERATED}Types.h").write_text("\n".join(h) + "\n")
@@ -1351,11 +1795,15 @@ chunks = [class_blocks[i:i + CHUNK] for i in range(0, len(class_blocks), CHUNK)]
 umbrella = [PREAMBLE, f"#import <UIKit/{GENERATED}Types.h>"]
 for ci, chunk in enumerate(chunks, 1):
     name = f"{GENERATED}Classes{ci}"
-    lines = [PREAMBLE, "#import <UIKit/UIKit.h>", ""]
+    # The SDK's types carry nullability where its headers give it, and none
+    # where they do not, as in the types header.
+    lines = [PREAMBLE, "#import <UIKit/UIKit.h>", "", "#pragma clang diagnostic push",
+             '#pragma clang diagnostic ignored "-Wnullability-completeness"', ""]
     for n, head, iface, tail_impl, impl in chunk:
         lines.append(head)
         lines.extend(iface)
         lines.append("@end\n")
+    lines.append("#pragma clang diagnostic pop")
     (headers_dir / f"{name}.h").write_text("\n".join(lines))
     umbrella.append(f"#import <UIKit/{name}.h>")
 (headers_dir / f"{GENERATED}.h").write_text("\n".join(umbrella) + "\n")
@@ -1392,6 +1840,7 @@ if line not in uk:
 
 print(f"classes {len(class_blocks)} protocols {len(protocol_order)} enum blocks {len(enum_blocks)}"
       f" data {len(data_decl)} functions {len(func_decl)}")
-print(f"unsupported {len(unsupported)}, skipped {len(skipped)}")
+print(f"unsupported {len(unsupported)}, skipped {len(skipped)}, "
+      f"written from type encodings {len(typed_fallbacks)}")
 with open(root / ".build/uikit-declared-unsupported.txt", "w") as f:
-    f.write("\n".join(unsupported + skipped))
+    f.write("\n".join(unsupported + skipped + ["from the type encoding: " + d for d in typed_fallbacks]))
