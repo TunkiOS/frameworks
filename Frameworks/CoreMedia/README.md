@@ -1,24 +1,41 @@
 # CoreMedia
 
-The public C and Objective-C interface of CoreMedia for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+An implementation of [Core Media](https://developer.apple.com/documentation/coremedia): the times, buffers, descriptions and clocks that
+pass between what reads, decodes and plays media. It exports the public C interface of the system's library for 64-bit macOS, and builds for
+Mac Catalyst and iOS too.
 
-## What is here
+## What works
 
-- 21 headers, with the declarations the SDK fixes.
-- Placeholders for 0 classes and 368 functions (`Sources/Placeholders.m`).
-- 380 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+- **Times**, ranges and mappings, with their arithmetic, rounding, descriptions and dictionaries.
+- **Block buffers** over memory of the program, of an allocator, or of other buffers, and **memory pools**.
+- **Sample buffers** with timing, sizes, attachments, output trimming and speed, data that becomes ready later, and audio buffer lists.
+- **Format descriptions** of video, audio, text, time codes, metadata and layered video, and H.264 and HEVC parameter sets to and from them.
+- **Queues**: simple ones, and buffer queues with order, triggers and validation.
+- **Metadata** identifiers, and the registry of data types.
+- **Tags**, their collections, and tagged buffer groups.
+- **Clocks and timebases**, with conversion between them, timers and dispatch sources.
 
-## What is not
+The rules are in the module `CoreMediaPrivate`, which needs no Apple framework. The sources here give them the C interface.
 
-- Inline functions, which compile into the program: `CMTagCategoryEqualToTagCategory`, `CMTagCategoryValueEqualToValue`, `CMTagGetCategory`, `CMTagGetValue`, `CMTagHasCategory`, `CMTagIsValid`, `CMTimebaseCopyMaster`, `CMTimebaseCopyMasterClock`, `CMTimebaseCopyMasterTimebase`, `CMTimebaseCopyUltimateMasterClock`, `CMTimebaseCreateWithMasterClock`, `CMTimebaseCreateWithMasterTimebase` and 2 more.
-- Function-like macros: `CMClosedCaptionFormatDescriptionGetFormatType`, `CMMuxedFormatDescriptionGetStreamType`, `CMSimpleQueueGetFullness`, `CMSubtitleFormatDescriptionGetFormatType`, `CMTAG_IS_INVALID`, `CMTAG_IS_VALID`, `CMTIMEMAPPING_IS_EMPTY`, `CMTIMEMAPPING_IS_INVALID`, `CMTIMEMAPPING_IS_VALID`, `CMTIMERANGE_IS_EMPTY`, `CMTIMERANGE_IS_INDEFINITE`, `CMTIMERANGE_IS_INVALID` and 14 more.
-- Constants whose value could not be read here: `kCMSampleAttachmentKey_SMPTE_ST_2094_50Data`.
-- Exports that no public header declares, and any Swift interface.
+## What is different
 
-## Checking
+- These stop the program: the functions that read and write the big-endian sample descriptions of QuickTime and ISO files, those that swap
+  their bytes, the clocks of audio devices, and `CMAudioFormatDescriptionCreateSummary`.
+- Tag collections can't be made from the description of layered video: that always fails with `kCMFormatDescriptionError_InvalidParameter`.
+- When one change sets off several triggers of a buffer queue, their order can differ.
+- Merging a metadata description with one of video fails, where the system's library returns no error.
+- `CFCopyDescription` tells less of an object.
+- The value of `kCMSampleAttachmentKey_SMPTE_ST_2094_50Data`, which macOS 27.3 adds, wasn't observed: it is the constant's own name.
+
+## Tests
+
+`Private/Tests` tests the rules, and `Tests/main.m` the public interface. The latter holds for the system's framework too:
 
 ```sh
-FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh CoreMedia .build/scaffolds/CoreMedia
+swift test --filter CoreMediaPrivateTests
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh CoreMedia
+clang -fobjc-arc Frameworks/CoreMedia/Tests/main.m -framework CoreMedia -framework Foundation -o .build/core-media-tests
 Scripts/check-scaffold.py CoreMedia
 ```
+
+The numbers were observed on macOS 27.0, through the public interface.
