@@ -2019,6 +2019,18 @@ extern OSStatus TrackWindowProxyDrag(WindowRef window, Point startPt);
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Windows made from resources, of the 32-bit Toolbox.
+
+/// Makes a color window from the 'WIND' resource of an ID.
+extern WindowRef GetNewCWindow(short windowID, void *wStorage, WindowRef behind);
+
+/// Makes a window from the 'WIND' resource of an ID, as GetNewCWindow does.
+extern WindowRef GetNewWindow(short windowID, void *wStorage, WindowRef behind);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
