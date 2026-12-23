@@ -1,5 +1,4 @@
 // The constants PDFKit exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <PDFKit/PDFKit.h>
 
 // The frameworks the headers build on.

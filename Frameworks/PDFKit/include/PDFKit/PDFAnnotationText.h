@@ -8,9 +8,12 @@
 extern "C" {
 #endif
 
+/// A note, shown as an icon.
 __attribute__((visibility("default"))) API_DEPRECATED("No longer supported.", macos(10.4, 10.12))
 @interface PDFAnnotationText : PDFAnnotation <NSCopying, NSCoding>
+/// The icon.
 - (PDFTextAnnotationIconType)iconType;
+/// Changes the icon.
 - (void)setIconType:(PDFTextAnnotationIconType)type;
 @end
 
