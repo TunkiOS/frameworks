@@ -2,6 +2,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/NSIndexPath+UIKitAdditions.h>
 #import <UIKit/UIScrollView.h>
+#import <UIKit/UIFocus.h>
 #import <UIKit/UIColor.h>
 #import <UIKit/UITableViewCell.h>
 #import <UIKit/UITableViewHeaderFooterView.h>
@@ -82,6 +83,15 @@ extern NSString *const UITableViewIndexSearch NS_SWIFT_NAME(UITableView.indexSea
 extern const CGFloat UITableViewAutomaticDimension NS_SWIFT_NAME(UITableView.automaticDimension) API_AVAILABLE(ios(5.0)) API_UNAVAILABLE(watchos);
 /// Posted when a table's selection changes.
 extern NSNotificationName const UITableViewSelectionDidChangeNotification NS_SWIFT_NAME(UITableView.selectionDidChangeNotification) API_UNAVAILABLE(watchos);
+
+/// Where focus is moving from and to among a table's rows.
+API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
+@interface UITableViewFocusUpdateContext : UIFocusUpdateContext
+/// The index path of the row that held focus; nil when focus was elsewhere.
+@property (nonatomic, strong, readonly, nullable) NSIndexPath *previouslyFocusedIndexPath;
+/// The index path of the row that is to hold focus; nil when focus moves elsewhere.
+@property (nonatomic, strong, readonly, nullable) NSIndexPath *nextFocusedIndexPath;
+@end
 
 @class UITableView, UISwipeActionsConfiguration, UITableViewFocusUpdateContext, UIFocusAnimationCoordinator;
 @class UIContextMenuConfiguration, UITargetedPreview, UITableViewRowAction;
