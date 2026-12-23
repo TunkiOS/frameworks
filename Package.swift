@@ -407,6 +407,8 @@ let package = Package(
     dependencies: packageDependencies + [
         // The 2D engine SpriteKitPrivate builds on.
         .package(url: "https://github.com/PureSwift/swift-sprite.git", branch: "master"),
+        // The 3D engine that ModelIOPrivate and SceneKitPrivate build on, without its SDL parts.
+        .package(url: "https://github.com/PureSwift/swift-scene.git", branch: "master", traits: []),
         .package(url: "https://github.com/PureSwift/Bluetooth.git", from: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
         .package(url: "https://github.com/PureSwift/Silica.git", from: "3.2.1"),
         .package(url: "https://github.com/PureSwift/swift-jpeg.git", from: "0.1.1"),
