@@ -196,6 +196,8 @@ extension NSFont {
         let all = font.fontDescriptor.symbolicTraits.union(NSFontDescriptor.SymbolicTraits(rawValue: traits))
         return self.font(descriptor: font.fontDescriptor.withSymbolicTraits(all), size: font.pointSize) ?? font
     }
+    /// The number Core Text has for the font.
+    @objc(_atsFontID) func privateATSFontID() -> UInt32 { UInt32(CTFontGetPlatformFont(CoreTextBridge.font(_coreTextFont), nil)) }
     /// A font never pretends to have a fixed pitch.
     @objc(_isFakeFixedPitch) func privateIsFakeFixedPitch() -> Bool { false }
     /// Whether the font has a glyph of this number.
