@@ -46,15 +46,15 @@ API_AVAILABLE(macos(10.0), ios(7.0), tvos(9.0), watchos(2.0), visionos(1.0))
 /// The attachment's file.
 @property (nullable, strong, nonatomic) NSFileWrapper *fileWrapper;
 /// The room left on each side of the attachment on its line.
-@property CGFloat lineLayoutPadding;
+@property CGFloat lineLayoutPadding API_AVAILABLE(ios(15.0), macCatalyst(15.0));
 /// The provider class registered for a file type.
-+ (nullable Class)textAttachmentViewProviderClassForFileType:(NSString *)fileType API_UNAVAILABLE(watchos);
++ (nullable Class)textAttachmentViewProviderClassForFileType:(NSString *)fileType API_UNAVAILABLE(watchos) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
 /// Registers the provider class whose views show attachments of a file type.
-+ (void)registerTextAttachmentViewProviderClass:(Class)textAttachmentViewProviderClass forFileType:(NSString *)fileType API_UNAVAILABLE(watchos);
++ (void)registerTextAttachmentViewProviderClass:(Class)textAttachmentViewProviderClass forFileType:(NSString *)fileType API_UNAVAILABLE(watchos) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
 /// Whether the attachment may be shown by a view; YES at first.
-@property BOOL allowsTextAttachmentView API_UNAVAILABLE(watchos);
+@property BOOL allowsTextAttachmentView API_UNAVAILABLE(watchos) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
 /// Whether the attachment is shown by a view.
-@property (readonly) BOOL usesTextAttachmentView API_UNAVAILABLE(watchos);
+@property (readonly) BOOL usesTextAttachmentView API_UNAVAILABLE(watchos) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
 @end
 
 /// The factory of picture attachments.
@@ -66,7 +66,7 @@ API_AVAILABLE(macos(10.0), ios(7.0), tvos(9.0), watchos(2.0), visionos(1.0))
 /// Attributed strings of one attachment.
 @interface NSAttributedString (NSAttributedStringAttachmentConveniences)
 /// A string of the attachment character, carrying the attachment.
-+ (NSAttributedString *)attributedStringWithAttachment:(NSTextAttachment *)attachment;
++ (NSAttributedString *)attributedStringWithAttachment:(NSTextAttachment *)attachment API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// A string of the attachment character, carrying the attachment and other attributes.
 + (instancetype)attributedStringWithAttachment:(NSTextAttachment *)attachment attributes:(NSDictionary<NSAttributedStringKey, id> *)attributes API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0), visionos(2.0));
 @end
@@ -74,7 +74,7 @@ API_AVAILABLE(macos(10.0), ios(7.0), tvos(9.0), watchos(2.0), visionos(1.0))
 /// Whether attributed text holds attachments.
 @interface NSAttributedString (NSAttributedStringAttachmentQueries)
 /// Whether any character of a range carries an attachment.
-- (BOOL)containsAttachmentsInRange:(NSRange)range;
+- (BOOL)containsAttachmentsInRange:(NSRange)range API_AVAILABLE(ios(9.0), macCatalyst(13.1));
 @end
 
 /// The maker of the view that shows an attachment.
@@ -104,7 +104,7 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE
 @interface NSMutableAttributedString (NSAttributedStringAttributeFixing)
 /// Gives every character in a range without a font the default font, and takes the attachment attribute off
 /// characters other than the attachment character.
-- (void)fixAttributesInRange:(NSRange)range;
+- (void)fixAttributesInRange:(NSRange)range API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 @end
 
 NS_ASSUME_NONNULL_END
