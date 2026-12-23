@@ -23,7 +23,9 @@ enum API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0), visionos(1.0)) API_UNAVAI
 
 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVAssetSegmentReport : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) AVAssetSegmentType segmentType;
 @property (readonly, nonatomic) NSArray<AVAssetSegmentTrackReport *> * _Nonnull trackReports;
@@ -31,8 +33,11 @@ API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0), visionos(1.0)) API_UNAVAILABLE
 
 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVAssetSegmentTrackReport : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
+/// The number of the track, which no other one of the asset has.
 @property (readonly, nonatomic) CMPersistentTrackID trackID;
 @property (readonly, nonatomic) AVMediaType _Nonnull mediaType;
 @property (readonly, nonatomic) CMTime earliestPresentationTimeStamp;
@@ -42,7 +47,9 @@ API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0), visionos(1.0)) API_UNAVAILABLE
 
 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVAssetSegmentReportSampleInformation : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) CMTime presentationTimeStamp;
 @property (readonly, nonatomic) NSInteger offset;
