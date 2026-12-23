@@ -10,6 +10,15 @@ final class NativeFontCollection: NSObject {
     var exclusions: [NativeFontDescriptor]?
     private(set) var removesDuplicates = false, includesDisabled = false
 
+    /// Its options, as they are given.
+    var options: NSDictionary {
+        var options: [CFString: Any] = [kCTFontCollectionRemoveDuplicatesOption: removesDuplicates]
+        #if os(macOS)
+        options[kCTFontCollectionIncludeDisabledFontsOption] = includesDisabled
+        #endif
+        return options as NSDictionary
+    }
+
     init(_ queries: [NativeFontDescriptor]?, options: NSDictionary? = nil) {
         self.queries = queries
         super.init()
@@ -19,7 +28,7 @@ final class NativeFontCollection: NSObject {
     @objc(_cfTypeID) func cfTypeID() -> UInt { NativeTextTypeID.fontCollection }
 
     override func isEqual(_ object: Any?) -> Bool {
-        guard let other = object as? NativeFontCollection else { return false }
+        guard let other = (object as AnyObject?).flatMap(NativeFontCollection.of) else { return false }
         return queries == other.queries && exclusions == other.exclusions && removesDuplicates == other.removesDuplicates && includesDisabled == other.includesDisabled
     }
     override var hash: Int { queries?.count ?? -1 }
@@ -63,14 +72,14 @@ private extension NativeFontDescriptor {
     }
 }
 
-private func collection(_ reference: OpaquePointer?) -> NativeFontCollection? { object(reference) }
+private func collection(_ reference: OpaquePointer?) -> NativeFontCollection? { object(reference, as: NSObject.self).flatMap(NativeFontCollection.of) }
 
 private func descriptors(_ array: OpaquePointer?) -> [NativeFontDescriptor]? { object(array, as: NSArray.self).map { $0.compactMap(NativeFontDescriptor.of) } }
 
 /// Descriptors for the caller to release; none if there are none of them.
 private func retained(_ descriptors: [NativeFontDescriptor]?) -> OpaquePointer? {
     guard let descriptors, !descriptors.isEmpty else { return nil }
-    return retained(descriptors as NSArray)
+    return retained(bridged(descriptors))
 }
 
 /// The type of font collections.
@@ -111,7 +120,9 @@ public func collectionMatches(_ reference: OpaquePointer?, sortedBy compare: (@c
                               _ context: UnsafeMutableRawPointer?) -> OpaquePointer? {
     guard let found = collection(reference)?.descriptors else { return nil }
     guard let compare else { return retained(found) }
-    return withExtendedLifetime(found) { retained(found.sorted { compare(unretained($0), unretained($1), context) < 0 }) }
+    guard !found.isEmpty else { return nil }
+    let given = found.map { bridged($0) }
+    return retained(given.sorted { compare(unretained($0), unretained($1), context) < 0 } as NSArray)
 }
 
 // MARK: Attributes
@@ -159,7 +170,9 @@ public func collectionQueries(_ reference: OpaquePointer?) -> OpaquePointer? {
 
 /// Changes the descriptors whose fonts a collection has.
 @c(CTFontCollectionSetQueryDescriptors)
-public func setCollectionQueries(_ reference: OpaquePointer?, _ queries: OpaquePointer?) { collection(reference)?.queries = descriptors(queries) }
+public func setCollectionQueries(_ reference: OpaquePointer?, _ queries: OpaquePointer?) {
+    NativeFontCollection.change(reference, \.queries, named: "queryDescriptors", to: descriptors(queries))
+}
 
 /// The descriptors whose fonts a collection leaves out.
 @c(CTFontCollectionCopyExclusionDescriptors)
@@ -167,7 +180,9 @@ public func collectionExclusions(_ reference: OpaquePointer?) -> OpaquePointer? 
 
 /// Changes the descriptors whose fonts a collection leaves out.
 @c(CTFontCollectionSetExclusionDescriptors)
-public func setCollectionExclusions(_ reference: OpaquePointer?, _ exclusions: OpaquePointer?) { collection(reference)?.exclusions = descriptors(exclusions) }
+public func setCollectionExclusions(_ reference: OpaquePointer?, _ exclusions: OpaquePointer?) {
+    NativeFontCollection.change(reference, \.exclusions, named: "exclusionDescriptors", to: descriptors(exclusions))
+}
 
 /// The descriptors of a collection's fonts of one family; none if it has none.
 @c(CTFontCollectionCreateMatchingFontDescriptorsForFamily)
