@@ -38,5 +38,5 @@ extension NSURL {
 }
 
 private extension UTTypeReference {
-    var isDirectory: Bool { UTTypeReference(identifier: "public.directory").map { conforms(to: $0) } ?? false }
+    var isDirectory: Bool { UTTypeReference("public.directory").map { conforms(to: $0) } ?? false }
 }
