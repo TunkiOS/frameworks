@@ -4,6 +4,10 @@
 #import <UIKit/UIResponder.h>
 #import <UIKit/UIEvent.h>
 #import <UIKit/UIColor.h>
+#import <CoreLocation/CLBody.h>
+#if __has_include(<CoreMotion/CMBody.h>)
+#import <CoreMotion/CMBody.h>
+#endif
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -199,5 +203,13 @@ NS_SWIFT_UI_ACTOR
 - (void)_compatSetOwningResponder:(nullable UIResponder *)responder;
 
 @end
+
+// A view can stand for a body whose heading Core Location reports, and whose motion
+// Core Motion reports.
+@interface UIView () <CLBodyIdentifiable> @end
+
+#if __has_include(<CoreMotion/CMBody.h>)
+@interface UIView () <CMBodyIdentifiable> @end
+#endif
 
 NS_ASSUME_NONNULL_END
