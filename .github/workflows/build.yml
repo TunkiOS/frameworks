@@ -247,9 +247,11 @@ jobs:
           done
           rm -rf .build/framework-tests
 
-      # Those with a BuildsForCatalyst file, which macOS doesn't have.
+      # Those with a BuildsForCatalyst file: macOS doesn't have them, or they have more there.
       - name: Build and test the frameworks of Mac Catalyst
         if: matrix.artifact == 'macos-arm64'
+        env:
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
         run: |
           for marker in Frameworks/*/BuildsForCatalyst; do
             Scripts/test-implemented-framework.sh "$(basename "$(dirname "$marker")")"

@@ -72,8 +72,10 @@ API_AVAILABLE(macos(10.10), ios(9.0), tvos(9.0)) API_UNAVAILABLE(watchos)
 @property (readonly, nonatomic) AudioComponentDescription audioComponentDescription;
 /// Where its icon is.
 @property (readonly, nonatomic, nullable) NSURL *iconURL API_AVAILABLE(macos(10.10)) API_UNAVAILABLE(ios, tvos, watchos);
+#if TARGET_OS_OSX
 /// Its icon.
 @property (readonly, nonatomic, nullable) NSImage *icon API_AVAILABLE(macos(10.11)) API_UNAVAILABLE(ios, tvos, watchos);
+#endif
 /// Whether it passes the system's test.
 @property (readonly, nonatomic) BOOL passesAUVal API_AVAILABLE(ios(16.0), macos(10.10)) API_UNAVAILABLE(tvos, watchos);
 /// Whether it has a view of its own.

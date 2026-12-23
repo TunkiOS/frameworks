@@ -1,5 +1,10 @@
 #import "Internal.h"
+#if TARGET_OS_OSX
 #import <AppKit/NSImage.h>
+#else
+// iOS's headers leave out the kind of the reverb, whose code the original has there too.
+enum { kAudioUnitSubType_MatrixReverb = 'mrev' };
+#endif
 
 /// A unit that is built in.
 typedef struct {
@@ -300,10 +305,12 @@ NUMBER(float, globalTuning, setGlobalTuning, NodeTuning)
     AudioComponentDescription description = self.audioComponentDescription;
     return AudioComponentFindNext(NULL, &description);
 }
-- (NSArray<NSString *> *)allTagNames { return [[@(_unit->tags) componentsSeparatedByString:@","] arrayByAddingObjectsFromArray:self.userTagNames]; }
+- (NSArray<NSString *> *)allTagNames { return [[@(_unit->tags) componentsSeparatedByString:@","] arrayByAddingObjectsFromArray:_userTags ?: @[]]; }
 - (AudioComponentDescription)audioComponentDescription { return Describe(_unit->type, _unit->subtype); }
 - (NSURL *)iconURL { return nil; }
+#if TARGET_OS_OSX
 - (NSImage *)icon { return nil; }
+#endif
 - (BOOL)passesAUVal { return YES; }
 - (BOOL)hasCustomView { return NO; }
 - (NSDictionary<NSString *, id> *)configurationDictionary { return @{}; }

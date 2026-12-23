@@ -12,7 +12,9 @@ nodes, mixers and effects, music from MIDI files, players, recorders, and the in
 - `Sources`: the classes, which are thin, and Swift files between them and the private module.
 - Devices are those of the platform layer's audio extension. Without a platform library there are none: an engine then renders
   on demand only, and players and recorders don't start.
-- `AVAudioSession` and its relatives exist only on iOS. Their headers are here, and nothing is behind them.
+- `AVAudioSession` and its relatives exist only on iOS and Mac Catalyst. A program has its devices for itself here: the session keeps
+  its settings, activating it always works, nothing interrupts it, and its route is the platform's loudspeaker and, for the categories
+  that record, its microphone.
 
 ## Behavior
 
@@ -30,6 +32,8 @@ These are different:
 ## Not implemented
 
 - Sound banks, presets, `AUAudioUnit` and `AudioUnit` access, and audio units of other makers.
+- Coded files and packets (AAC, Apple Lossless, MP3) on iOS and Mac Catalyst, where FFmpeg's libraries aren't linked.
+- An audio session's notifications, other than the one for muting. Its preferences for sample rate, buffers and channels are only kept.
 - Voice processing, and the choice of a device or of its channels.
 - What is kept without an effect: dither, the quality of sample rate conversion, how content is described to an encoder, head
   tracking and spatial experiences.
@@ -40,6 +44,7 @@ These are different:
 
 ```sh
 TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh AVFAudio
+Scripts/test-implemented-framework.sh AVFAudio
 swift test --filter AVFAudioPrivateTests
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh AVFAudio .build/scaffolds/AVFAudio
 Scripts/check-scaffold.py AVFAudio
