@@ -37,22 +37,34 @@ if [ ! -d "$sysroot/usr/lib/swift/linux" ]; then
     exit 1
 fi
 
-# SwiftPM's own build system, whose layout of objects the link below reads.
 # Swift packages the 32-bit HIToolbox does not use, and that would need the
 # target's media, text or device libraries, are left out of the package.
 export FRAMEWORKS_WITHOUT_CORETEXT=1 FRAMEWORKS_WITHOUT_QTKIT=1 FRAMEWORKS_WITHOUT_MOBILEDEVICE=1
 mkdir -p "$out"
+# SwiftPM's own build system, whose layout of objects the link below reads.
 set -- --package-path "$root" --scratch-path "$out/package" --build-system native --swift-sdk "$triple"
+# The flags go in a toolset, which applies to the target only: tools the
+# package builds for the host (plugins) keep the host's flags.
 swiftc=swiftc
+root_path=
 if [ -n "${SWIFT_TOOLCHAIN:-}" ]; then
     swiftc=$SWIFT_TOOLCHAIN/bin/swiftc
-    printf '{ "schemaVersion": "1.0", "rootPath": "%s/bin" }\n' "$SWIFT_TOOLCHAIN" > "$out/toolset.json"
-    set -- "$@" --toolset "$out/toolset.json"
+    root_path="\"rootPath\": \"$SWIFT_TOOLCHAIN/bin\","
 fi
-[ -n "${SWIFT_SDKS_PATH:-}" ] && set -- "$@" --swift-sdks-path "$SWIFT_SDKS_PATH"
+c_options= swift_options=
 for flag in $flags; do
-    set -- "$@" -Xcc "$flag"
+    c_options="$c_options${c_options:+, }\"$flag\""
+    swift_options="$swift_options${swift_options:+, }\"-Xcc\", \"$flag\""
 done
+cat > "$out/toolset.json" <<TOOLSET
+{
+  "schemaVersion": "1.0", $root_path
+  "cCompiler": { "extraCLIOptions": [$c_options] },
+  "swiftCompiler": { "extraCLIOptions": [$swift_options] }
+}
+TOOLSET
+set -- "$@" --toolset "$out/toolset.json"
+[ -n "${SWIFT_SDKS_PATH:-}" ] && set -- "$@" --swift-sdks-path "$SWIFT_SDKS_PATH"
 swift build "$@" --product HIToolboxPrivate
 swift build "$@" --target HIToolbox
 products=$(swift build "$@" --show-bin-path)
