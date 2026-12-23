@@ -30,7 +30,23 @@ extension NSPopover {
     @objc override init() { super.init() }
 
     /// Makes a popover from an archive.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        popoverBehavior = coder.archivedInteger("NSBehavior").flatMap(NSPopover.Behavior.init(rawValue:)) ?? .applicationDefined
+        popoverAnimates = coder.decodeBool(forKey: "NSAnimates")
+        popoverContentSize = NSSize(width: coder.decodeDouble(forKey: "NSContentWidth"), height: coder.decodeDouble(forKey: "NSContentHeight"))
+        fullSizeContent = coder.decodeBool(forKey: "NSHasFullSizeContent")
+    }
+
+    /// Writes when it closes, whether it animates, and the content's size.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encode(popoverBehavior.rawValue, forKey: "NSBehavior")
+        coder.encode(popoverAnimates, forKey: "NSAnimates")
+        coder.encode(Double(popoverContentSize.width), forKey: "NSContentWidth")
+        coder.encode(Double(popoverContentSize.height), forKey: "NSContentHeight")
+        coder.encode(fullSizeContent, forKey: "NSHasFullSizeContent")
+    }
 
     // MARK: Values
 
@@ -96,11 +112,11 @@ extension NSPopover {
             popoverContentSize = view.frame.size
             if popoverContentSize.width <= 0 || popoverContentSize.height <= 0 { popoverContentSize = fallbackContentSize }
         }
-        let window = NSWindow(contentRect: .zero, styleMask: [], backing: .buffered, defer: false)
+        let window = PopoverSupport.makeWindow(for: self)
         window.isReleasedWhenClosed = false
         window.isOpaque = false
         window.appearance = popoverAppearance
-        let root = NSView(frame: .zero)
+        let root = PopoverSupport.makeFrame()
         window.contentView = root
         root.addSubview(view)
         view.nextResponder = controller
@@ -121,6 +137,7 @@ extension NSPopover {
                                                anchor: PlacementRect(anchor), preferredEdge: edge, flipped: view.isFlipped,
                                                screen: PlacementRect(screen))
         arrow = (placement.arrowEdge, placement.tip)
+        PopoverSupport.point(window.contentView, edge: placement.arrowEdge, tip: CGFloat(placement.tip))
         let frame = NSRect(placement.frame)
         window.setFrame(frame, display: false)
         let margin = CGFloat(PopoverPlacement.margin)
