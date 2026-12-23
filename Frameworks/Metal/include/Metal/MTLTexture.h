@@ -5,7 +5,7 @@
 #import <Metal/MTLResource.h>
 #import <Metal/MTLBuffer.h>
 #import <Metal/MTLTypes.h>
-#import <IOSurface/IOSurface.h>
+#import <IOSurface/IOSurfaceRef.h>
 
 #ifdef __cplusplus
 extern "C" {
