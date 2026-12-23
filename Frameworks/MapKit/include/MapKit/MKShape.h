@@ -7,9 +7,12 @@
 extern "C" {
 #endif
 
+/// A shape with a title. The subclasses are the kinds.
 API_AVAILABLE(macos(10.9), ios(4.0), tvos(9.2), watchos(1.0))
 @interface MKShape : NSObject <MKAnnotation>
+/// The title.
 @property (copy, nonatomic, nullable) NSString *title;
+/// A second title.
 @property (copy, nonatomic, nullable) NSString *subtitle;
 @end
 

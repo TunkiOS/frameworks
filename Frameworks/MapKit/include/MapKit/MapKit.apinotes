@@ -1,0 +1,200 @@
+# The Swift names of declarations that differ from what the compiler makes of the Objective-C ones.
+---
+Name: MapKit
+Classes:
+- Name: MKDirectionsRequest
+  SwiftName: MKDirections.Request
+- Name: MKDirectionsResponse
+  SwiftName: MKDirections.Response
+- Name: MKETAResponse
+  SwiftName: MKDirections.ETAResponse
+- Name: MKLocalSearch
+  Methods:
+  - Selector: "initWithPointsOfInterestRequest:"
+    MethodKind: Instance
+    SwiftName: "init(request:)"
+- Name: MKLocalSearchRequest
+  SwiftName: MKLocalSearch.Request
+- Name: MKLocalSearchResponse
+  SwiftName: MKLocalSearch.Response
+- Name: MKLookAroundSnapshot
+  SwiftName: MKLookAroundSnapshotter.Snapshot
+- Name: MKLookAroundSnapshotOptions
+  SwiftName: MKLookAroundSnapshotter.Options
+- Name: MKMapCameraBoundary
+  SwiftName: MKMapView.CameraBoundary
+- Name: MKMapCameraZoomRange
+  SwiftName: MKMapView.CameraZoomRange
+- Name: MKMapSnapshot
+  SwiftName: MKMapSnapshotter.Snapshot
+- Name: MKMapSnapshotOptions
+  SwiftName: MKMapSnapshotter.Options
+- Name: MKMapView
+  Methods:
+  - Selector: "addOverlay:"
+    MethodKind: Instance
+    SwiftName: "addOverlay(_:)"
+  - Selector: "addOverlay:level:"
+    MethodKind: Instance
+    SwiftName: "addOverlay(_:level:)"
+  - Selector: "convertRegion:toRectToView:"
+    MethodKind: Instance
+    SwiftName: "convert(_:toRectTo:)"
+  - Selector: "insertOverlay:aboveOverlay:"
+    MethodKind: Instance
+    SwiftName: "insertOverlay(_:above:)"
+  - Selector: "insertOverlay:atIndex:"
+    MethodKind: Instance
+    SwiftName: "insertOverlay(_:at:)"
+  - Selector: "insertOverlay:atIndex:level:"
+    MethodKind: Instance
+    SwiftName: "insertOverlay(_:at:level:)"
+  - Selector: "insertOverlay:belowOverlay:"
+    MethodKind: Instance
+    SwiftName: "insertOverlay(_:below:)"
+  - Selector: "removeOverlay:"
+    MethodKind: Instance
+    SwiftName: "removeOverlay(_:)"
+- Name: MKMultiPolygon
+  Methods:
+  - Selector: "initWithPolygons:"
+    MethodKind: Instance
+    SwiftName: "init(_:)"
+- Name: MKMultiPolyline
+  Methods:
+  - Selector: "initWithPolylines:"
+    MethodKind: Instance
+    SwiftName: "init(_:)"
+- Name: MKOverlayRenderer
+  Methods:
+  - Selector: "setNeedsDisplayInMapRect:"
+    MethodKind: Instance
+    SwiftName: "setNeedsDisplay(_:)"
+  - Selector: "setNeedsDisplayInMapRect:zoomScale:"
+    MethodKind: Instance
+    SwiftName: "setNeedsDisplay(_:zoomScale:)"
+- Name: MKPointOfInterestFilter
+  Methods:
+  - Selector: "excludesCategory:"
+    MethodKind: Instance
+    SwiftName: "excludes(_:)"
+  - Selector: "includesCategory:"
+    MethodKind: Instance
+    SwiftName: "includes(_:)"
+  - Selector: "initExcludingCategories:"
+    MethodKind: Instance
+    SwiftName: "init(excluding:)"
+  - Selector: "initIncludingCategories:"
+    MethodKind: Instance
+    SwiftName: "init(including:)"
+  Properties:
+  - Name: filterExcludingAllCategories
+    PropertyKind: Class
+    SwiftName: excludingAll
+  - Name: filterIncludingAllCategories
+    PropertyKind: Class
+    SwiftName: includingAll
+- Name: MKRouteStep
+  SwiftName: MKRoute.Step
+Functions:
+- Name: MKCoordinateForMapPoint
+  SwiftName: "getter:MKMapPoint.coordinate(self:)"
+- Name: MKCoordinateRegionForMapRect
+  SwiftName: "MKCoordinateRegion.init(_:)"
+- Name: MKCoordinateRegionMake
+  Availability: nonswift
+- Name: MKCoordinateRegionMakeWithDistance
+  SwiftName: "MKCoordinateRegion.init(center:latitudinalMeters:longitudinalMeters:)"
+- Name: MKCoordinateSpanMake
+  Availability: nonswift
+- Name: MKMapPointForCoordinate
+  SwiftName: "MKMapPoint.init(_:)"
+- Name: MKMapPointMake
+  Availability: nonswift
+- Name: MKMapRectContainsPoint
+  SwiftName: "MKMapRect.contains(self:_:)"
+- Name: MKMapRectContainsRect
+  SwiftName: "MKMapRect.contains(self:_:)"
+- Name: MKMapRectGetHeight
+  SwiftName: "getter:MKMapRect.height(self:)"
+- Name: MKMapRectGetMaxX
+  SwiftName: "getter:MKMapRect.maxX(self:)"
+- Name: MKMapRectGetMaxY
+  SwiftName: "getter:MKMapRect.maxY(self:)"
+- Name: MKMapRectGetMidX
+  SwiftName: "getter:MKMapRect.midX(self:)"
+- Name: MKMapRectGetMidY
+  SwiftName: "getter:MKMapRect.midY(self:)"
+- Name: MKMapRectGetMinX
+  SwiftName: "getter:MKMapRect.minX(self:)"
+- Name: MKMapRectGetMinY
+  SwiftName: "getter:MKMapRect.minY(self:)"
+- Name: MKMapRectGetWidth
+  SwiftName: "getter:MKMapRect.width(self:)"
+- Name: MKMapRectInset
+  SwiftName: "MKMapRect.insetBy(self:dx:dy:)"
+- Name: MKMapRectIntersection
+  SwiftName: "MKMapRect.intersection(self:_:)"
+- Name: MKMapRectIntersectsRect
+  SwiftName: "MKMapRect.intersects(self:_:)"
+- Name: MKMapRectIsEmpty
+  SwiftName: "getter:MKMapRect.isEmpty(self:)"
+- Name: MKMapRectIsNull
+  SwiftName: "getter:MKMapRect.isNull(self:)"
+- Name: MKMapRectMake
+  SwiftName: "MKMapRect.init(x:y:width:height:)"
+- Name: MKMapRectOffset
+  SwiftName: "MKMapRect.offsetBy(self:dx:dy:)"
+- Name: MKMapRectRemainder
+  SwiftName: "getter:MKMapRect.remainder(self:)"
+- Name: MKMapRectSpans180thMeridian
+  SwiftName: "getter:MKMapRect.spans180thMeridian(self:)"
+- Name: MKMapRectUnion
+  SwiftName: "MKMapRect.union(self:_:)"
+- Name: MKMapSizeMake
+  Availability: nonswift
+- Name: MKMetersBetweenMapPoints
+  SwiftName: "MKMapPoint.distance(self:to:)"
+Globals:
+- Name: MKMapRectNull
+  SwiftName: MKMapRect.null
+- Name: MKMapRectWorld
+  SwiftName: MKMapRect.world
+- Name: MKMapSizeWorld
+  SwiftName: MKMapSize.world
+- Name: MKPointsOfInterestRequestMaxRadius
+  SwiftName: MKLocalPointsOfInterestRequest.maxRadius
+Tags:
+- Name: MKErrorCode
+  NSErrorDomain: MKErrorDomain
+- Name: MKAnnotationViewCollisionMode
+  SwiftName: MKAnnotationView.CollisionMode
+- Name: MKAnnotationViewDragState
+  SwiftName: MKAnnotationView.DragState
+- Name: MKDirectionsRoutePreference
+  SwiftName: MKDirections.RoutePreference
+- Name: MKDistanceFormatterUnitStyle
+  SwiftName: MKDistanceFormatter.DistanceUnitStyle
+- Name: MKDistanceFormatterUnits
+  SwiftName: MKDistanceFormatter.Units
+- Name: MKLocalSearchCompleterResultType
+  SwiftName: MKLocalSearchCompleter.ResultType
+- Name: MKLocalSearchResultType
+  SwiftName: MKLocalSearch.ResultType
+- Name: MKLookAroundBadgePosition
+  SwiftName: MKLookAroundViewController.BadgePosition
+- Name: MKMapElevationStyle
+  SwiftName: MKMapConfiguration.ElevationStyle
+- Name: MKSearchCompletionFilterType
+  SwiftName: MKLocalSearchCompleter.FilterType
+- Name: MKStandardMapEmphasisStyle
+  SwiftName: MKStandardMapConfiguration.EmphasisStyle
+Typedefs:
+- Name: MKDirectionsHandler
+  SwiftName: MKDirections.DirectionsHandler
+- Name: MKETAHandler
+  SwiftName: MKDirections.ETAHandler
+- Name: MKLocalSearchCompletionHandler
+  SwiftName: MKLocalSearch.CompletionHandler
+- Name: MKMapSnapshotCompletionHandler
+  SwiftName: MKMapSnapshotter.CompletionHandler
