@@ -214,6 +214,7 @@ static BOOL FailSystem(NSError **error, OSStatus status) {
 }
 @end
 
+#if TARGET_OS_OSX
 @implementation AVAudioRoutingArbiter
 - (instancetype)initShared { return [super init]; }
 + (AVAudioRoutingArbiter *)sharedRoutingArbiter {
@@ -228,6 +229,7 @@ static BOOL FailSystem(NSError **error, OSStatus status) {
 }
 - (void)leaveArbitration {}
 @end
+#endif
 
 @implementation AVAudioSessionCapability
 - (BOOL)isSupported { return NO; }
