@@ -2,7 +2,8 @@ import Foundation
 import ObjectiveC
 
 // The Swift initializers of menus, actions and commands, over the
-// Objective-C designated initializers, and the bar minimization value.
+// Objective-C designated initializers, the context menu configuration's
+// initializer, and the bar minimization value.
 
 @available(iOS 13.0, *)
 @available(watchOS, unavailable)
@@ -252,5 +253,14 @@ extension UIBarButtonItemGroup {
   @available(watchOS, unavailable)
   @_Concurrency.MainActor @preconcurrency public class func optionalGroup(customizationIdentifier: Swift.String, isInDefaultCustomization: Swift.Bool = true, representativeItem: UIBarButtonItem? = nil, items: [UIBarButtonItem]) -> UIBarButtonItemGroup {
     optionalGroup(withCustomizationIdentifier: customizationIdentifier, inDefaultCustomization: isInDefaultCustomization, representativeItem: representativeItem, items: items)
+  }
+}
+
+@available(iOS 13.0, tvOS 17.0, *)
+extension UIContextMenuConfiguration {
+  /// A configuration with the identifier (a new UUID string when nil) and
+  /// the blocks that make its preview and its menu when it is shown.
+  @_alwaysEmitIntoClient @_Concurrency.MainActor @preconcurrency convenience public init(identifier: (any Foundation.NSCopying)? = nil, previewProvider: UIContextMenuContentPreviewProvider? = nil, actionProvider: UIContextMenuActionProvider? = nil) {
+    self.init(_compatIdentifier: identifier, previewProvider: previewProvider, actionProvider: actionProvider)
   }
 }
