@@ -25,7 +25,7 @@ API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(visionos, watchos)
 
 @interface UIGlassEffect (UIGlassEffectFactories)
 /// Glass of the style.
-+ (UIGlassEffect *)effectWithStyle:(UIGlassEffectStyle)style NS_SWIFT_NAME(init(style:));
++ (UIGlassEffect *)effectWithStyle:(UIGlassEffectStyle)style NS_SWIFT_NAME(init(style:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @end
 
 /// An effect that joins the glass of the effect views inside it.
