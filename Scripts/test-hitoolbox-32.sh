@@ -4,7 +4,8 @@
 # or qemu-ppc), with the target's C library from its cross package.
 # With --swift it runs it against the library with the Swift targets in it,
 # from Scripts/build-hitoolbox-32-swift.sh, over the Swift SDK's sysroot: its
-# C library, Swift runtime and Core Foundation, compiled and linked with the
+# C library, Swift runtime and Core Foundation, and Graphite's library for the
+# QD calls the test makes itself, compiled and linked with the
 # Clang of SWIFT_TOOLCHAIN (a toolchain's usr directory) when it is set.
 # Usage: Scripts/test-hitoolbox-32.sh i386|ppc [--swift] [build directory]
 set -eu
@@ -34,7 +35,7 @@ if [ -n "$swift" ]; then
         -Wno-nullability-completeness -I "$root/Frameworks/HIToolbox/include" \
         -I "$root/Frameworks/CoreGraphics/include" -I "$sysroot/usr/lib/swift" \
         "$root/Frameworks/HIToolbox/Tests/Load32.c" -o "$out/Load32" \
-        -L "$out" -lHIToolbox -L "$libraries" -lFoundation -lswiftCore \
+        -L "$out" -lHIToolbox -lGraphiteToolbox -L "$libraries" -lFoundation -lswiftCore \
         -Wl,-rpath,'$ORIGIN' -Wl,-rpath,/usr/lib/swift/linux -Wl,-rpath-link,"$libraries"
     # The SDK's ppc libraries are built for the G4 (-mcpu=7400), with
     # AltiVec, which qemu-ppc's default processor lacks.

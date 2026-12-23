@@ -477,6 +477,12 @@ extern RgnHandle NewRgn(void);
 extern void RectRgn(RgnHandle rgn, const Rect *r);
 /// Frees a region.
 extern void DisposeRgn(RgnHandle rgn);
+/// Copies a region's bounding rectangle, and answers the pointer given.
+extern Rect *GetRegionBounds(RgnHandle region, Rect *bounds);
+/// Makes a region empty.
+extern void SetEmptyRgn(RgnHandle rgn);
+/// Sets a region to the union of two others; any of the three may be the same.
+extern void UnionRgn(RgnHandle srcRgnA, RgnHandle srcRgnB, RgnHandle dstRgn);
 /// Sets a port's visible region to a copy of a region.
 extern void SetPortVisibleRegion(CGrafPtr port, RgnHandle visRgn);
 #ifdef __cplusplus

@@ -17,6 +17,7 @@ public enum WindowStatus {
     public static let propertyInvalid: Int32 = -5603
     public static let propertyNotFound: Int32 = -5604
     public static let windowNotFound: Int32 = -5610
+    public static let groupInvalid: Int32 = -5616
     public static let regionCodeInvalid: Int32 = -30593
 }
 
@@ -93,6 +94,12 @@ public final class WindowModel {
     /// SetWindowDefaultButton's and SetWindowCancelButton's controls.
     public var defaultButton: UInt = 0
     public var cancelButton: UInt = 0
+    /// SetWindowAlpha's opacity, from 0 to 1, for the host that shows it.
+    public var alpha = 1.0
+    /// SetWindowResizeLimits' smallest and largest content sizes; GrowWindow
+    /// and ResizeWindow use them when the program gives no limits.
+    public var minimumSize: (width: Double, height: Double) = (1, 1)
+    public var maximumSize: (width: Double, height: Double) = (32767, 32767)
 
     public init(address: UInt, window: Window, procID: Int16? = nil) {
         self.address = address

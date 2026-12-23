@@ -1592,6 +1592,136 @@ extern void ZoomWindow(WindowRef window, WindowPartCode partCode, Boolean front)
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Window groups, tracking the mouse in a window's frame, and window
+// regions, of the 32-bit Toolbox.
+
+/// Gives a window group some attributes and takes others away.
+extern OSStatus ChangeWindowGroupAttributes(WindowGroupRef inGroup, WindowGroupAttributes setTheseAttributes, WindowGroupAttributes clearTheseAttributes);
+
+/// Answers the name of a window group, retained for the caller, or NULL when it has none.
+extern OSStatus CopyWindowGroupName(WindowGroupRef inGroup, CFStringRef *outName);
+
+/// Answers how many windows, or groups, a window group holds.
+extern ItemCount CountWindowGroupContents(WindowGroupRef inGroup, WindowGroupContentOptions inOptions);
+
+/// Makes a window group in the root group, in front of the others, at the normal level.
+extern OSStatus CreateWindowGroup(WindowGroupAttributes inAttributes, WindowGroupRef *outGroup);
+
+/// Moves a window as far as the mouse moves until its button comes up within the bounds, and selects it unless Command is held.
+extern void DragWindow(WindowRef window, Point startPt, const Rect *boundsRect);
+
+/// Answers the desktop region: the screens without the menu bar, in global coordinates. The Window Manager owns it.
+extern RgnHandle GetGrayRgn(void);
+
+/// Answers the window at an index, counted from 1, of a window group's windows, or of all of them for NULL.
+extern OSStatus GetIndexedWindow(WindowGroupRef inGroup, ItemCount inIndex, WindowGroupContentOptions inOptions, WindowRef *outWindow);
+
+/// Answers the opacity of a window, from 0 to 1.
+extern OSStatus GetWindowAlpha(WindowRef inWindow, CGFloat *outAlpha);
+
+/// Answers the window group a window is in.
+extern WindowGroupRef GetWindowGroup(WindowRef inWindow);
+
+/// Answers the attributes of a window group.
+extern OSStatus GetWindowGroupAttributes(WindowGroupRef inGroup, WindowGroupAttributes *outAttributes);
+
+/// Copies the windows, or groups, a window group holds, up to a count, and answers how many were copied.
+extern OSStatus GetWindowGroupContents(WindowGroupRef inGroup, WindowGroupContentOptions inOptions, ItemCount inAllowedItems, ItemCount *outNumItems, void **outItems);
+
+/// Answers the window level of a window group.
+extern OSStatus GetWindowGroupLevel(WindowGroupRef inGroup, SInt32 *outLevel);
+
+/// Answers the window level a window group has while the application is active, inactive or promoted.
+extern OSStatus GetWindowGroupLevelOfType(WindowGroupRef inGroup, UInt32 inLevelType, CGWindowLevel *outLevel);
+
+/// Answers the window group of a window class's windows, or the root group for all classes.
+extern WindowGroupRef GetWindowGroupOfClass(WindowClass windowClass);
+
+/// Answers the window that owns a window group, or NULL.
+extern WindowRef GetWindowGroupOwner(WindowGroupRef inGroup);
+
+/// Answers the window group a group is in, or NULL for the root.
+extern WindowGroupRef GetWindowGroupParent(WindowGroupRef inGroup);
+
+/// Answers the number of references to a window group.
+extern ItemCount GetWindowGroupRetainCount(WindowGroupRef inGroup);
+
+/// Answers the window group behind, or in front of, another in their parent.
+extern WindowGroupRef GetWindowGroupSibling(WindowGroupRef inGroup, Boolean inNextGroup);
+
+/// Answers the index, counted from 1, of a window among a window group's windows.
+extern OSStatus GetWindowIndex(WindowRef inWindow, WindowGroupRef inStartGroup, WindowGroupContentOptions inOptions, ItemCount *outIndex);
+
+/// Copies a region of a window, in global coordinates, into the caller's region.
+extern OSStatus GetWindowRegion(WindowRef window, WindowRegionCode inRegionCode, RgnHandle ioWinRgn);
+
+/// Answers the smallest and largest content sizes the user may give a window.
+extern OSStatus GetWindowResizeLimits(WindowRef inWindow, HISize *outMinLimits, HISize *outMaxLimits);
+
+/// Follows the mouse dragging a window's grow box, and answers the size it ends at, the height in the high word and the width in the low, or 0 for no change.
+extern long GrowWindow(WindowRef window, Point startPt, const Rect *bBox);
+
+/// Answers the bounds of a region of a window in a coordinate space.
+extern OSStatus HIWindowGetBounds(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, HIRect *outBounds);
+
+/// Answers whether a window is zoomed out, and copies the bounds it zooms out to.
+extern Boolean HIWindowIsInStandardState(WindowRef inWindow, const HISize *inIdealSize, HICoordinateSpace inSpace, HIRect *outIdealStandardState);
+
+/// Sets the bounds of a window's structure or content in a coordinate space.
+extern OSStatus HIWindowSetBounds(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, const HIRect *inBounds);
+
+/// Answers whether a window is in a window group or in a group within it.
+extern Boolean IsWindowContainedInGroup(WindowRef inWindow, WindowGroupRef inGroup);
+
+/// Answers a point moved into a rectangle, its right and bottom edges left out, the vertical in the high word.
+extern long PinRect(const Rect *theRect, Point thePt);
+
+/// Gives up a reference to a window group; when the last one goes, its windows return to their classes' groups.
+extern OSStatus ReleaseWindowGroup(WindowGroupRef inGroup);
+
+/// Resizes a window as the mouse drags its grow box, and answers whether its size changed, with its new content bounds.
+extern Boolean ResizeWindow(WindowRef inWindow, Point inStartPoint, const Rect *inSizeConstraints, Rect *outNewContentRect);
+
+/// Takes a reference to a window group.
+extern OSStatus RetainWindowGroup(WindowGroupRef inGroup);
+
+/// Moves a window group behind another of the same parent, or behind all of them for NULL.
+extern OSStatus SendWindowGroupBehind(WindowGroupRef inGroup, WindowGroupRef behindGroup);
+
+/// Sets the opacity of a window, from 0 to 1.
+extern OSStatus SetWindowAlpha(WindowRef inWindow, CGFloat inAlpha);
+
+/// Puts a window in a window group.
+extern OSStatus SetWindowGroup(WindowRef inWindow, WindowGroupRef inNewGroup);
+
+/// Sets the window level of a window group.
+extern OSStatus SetWindowGroupLevel(WindowGroupRef inGroup, SInt32 inLevel);
+
+/// Sets the window level a window group has while the application is active, inactive or promoted.
+extern OSStatus SetWindowGroupLevelOfType(WindowGroupRef inGroup, UInt32 inLevelType, CGWindowLevel inLevel);
+
+/// Sets the name of a window group, retaining it.
+extern OSStatus SetWindowGroupName(WindowGroupRef inGroup, CFStringRef inName);
+
+/// Sets the window that owns a window group.
+extern OSStatus SetWindowGroupOwner(WindowGroupRef inGroup, WindowRef inWindow);
+
+/// Moves a window group into another, in front of that group's groups.
+extern OSStatus SetWindowGroupParent(WindowGroupRef inGroup, WindowGroupRef inNewGroup);
+
+/// Sets the smallest and largest content sizes the user may give a window; NULL leaves one as it is.
+extern OSStatus SetWindowResizeLimits(WindowRef inWindow, const HISize *inMinLimits, const HISize *inMaxLimits);
+
+/// Follows the mouse after a press in a window's zoom, close, collapse or toolbar box, and answers whether it was let go there.
+extern Boolean TrackBox(WindowRef window, Point thePt, WindowPartCode partCode);
+
+/// Follows the mouse after a press in a window's close box, and answers whether it was let go there.
+extern Boolean TrackGoAway(WindowRef window, Point thePt);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

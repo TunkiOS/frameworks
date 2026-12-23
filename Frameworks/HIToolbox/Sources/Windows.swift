@@ -24,6 +24,7 @@ private enum Windows {
     /// The windows' object finalizer, installed with the first window.
     static let setUp: Void = addToolboxObjectFinalizer { address in
         guard let model = WindowList.shared.forget(address) else { return }
+        WindowGroupList.shared.forgetWindow(address)
         for reference in [model.alternateTitle] where reference != 0 { release(reference) }
     }
 
@@ -52,6 +53,9 @@ private enum Windows {
 private func model(_ window: OpaquePointer?) -> WindowModel? {
     window.flatMap { WindowList.shared.model(at: UInt(bitPattern: UnsafeRawPointer($0))) }
 }
+
+/// The window a WindowRef names, for the other Window Manager files.
+func windowModel(_ window: OpaquePointer?) -> WindowModel? { model(window) }
 
 private func pointer(_ model: WindowModel?) -> OpaquePointer? {
     model.flatMap { OpaquePointer(bitPattern: $0.address) }

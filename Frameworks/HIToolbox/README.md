@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,598 functions declared in the current SDK: those returning `OSStatus`
+- 1,557 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 430 functions the Swift
+It reports 0 missing and 0 extra on both; the 471 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -462,12 +462,28 @@ lives as long as the window, so drawing into it is harmless but unseen.
 Between `BeginUpdate` and `EndUpdate` the port's visible region is the
 bounding box of what needs drawing.
 
-Not yet written: window groups, drawers, sheets, proxies, toolbars,
-transitions, custom window definitions, the dragging and tracking calls
-(`DragWindow`, `GrowWindow`, `TrackBox`, `TrackGoAway`), the shape and
-region calls (`GetWindowRegion`, `GetGrayRgn`), resource windows
-(`GetNewCWindow`), and the calls with Core Graphics or HIGeometry arguments
-(`HIWindowGetBounds`, `SetWindowAlpha`, `SetWindowResizeLimits`).
+`Sources/WindowGroups.swift` exports the 26 window group calls over
+`HIToolboxPrivate`'s `WindowGroups.swift`: groups the program makes, in a
+tree under one root, and the one each window class has, made when first
+asked for at the Core Graphics level Mac OS X gives that class. A window is
+in its class's group until `SetWindowGroup` moves it; releasing a group's
+last reference returns its windows to their classes' groups and its groups
+to its parent. The levels are kept and answered; the order of the windows
+is still GraphiteWindows', by class.
+
+`Sources/WindowTracking.swift` exports the tracking calls, the region calls
+and the calls with HIGeometry arguments, 15 in all. `DragWindow`,
+`GrowWindow`, `ResizeWindow`, `TrackBox` and `TrackGoAway` take the main
+event queue's mouse events until the button comes up, and give each
+position to GraphiteWindows' `WindowDrag`, `WindowGrow` and box tracking;
+with no host reporting input the button is up, so they end where they
+began. `GetWindowRegion` and `GetGrayRgn` build QD regions of
+GraphiteWindows' regions, one rectangle at a time. `SetWindowAlpha` and the
+resize limits are kept for the host and for `GrowWindow`.
+
+Not yet written: drawers, sheets, proxies, toolbars, transitions, custom
+window definitions, resource windows (`GetNewCWindow`), and the other calls
+with Core Graphics arguments.
 
 ### Groups
 
@@ -478,7 +494,7 @@ and regenerates.
 
 | Group | Headers | Placeholders |
 |---|---|---|
-| Windows | MacWindows, HIWindowViews, HIToolbar | about 227 (see [Window Manager](#window-manager)) |
+| Windows | MacWindows, HIWindowViews, HIToolbar | about 186 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 330 |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
