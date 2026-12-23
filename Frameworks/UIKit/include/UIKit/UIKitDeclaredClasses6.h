@@ -168,7 +168,6 @@ NS_SWIFT_NAME(UIScrollEdgeEffect.Style) @interface UIScrollEdgeEffectStyle : NSO
 @property (nonatomic) BOOL transfersHorizontalScrollingToParent;
 @property (nonatomic) BOOL transfersVerticalScrollingToParent;
 @property (nonatomic, readonly) CGSize visibleSize;
-- (void)encodeWithCoder:(NSCoder *)a0;
 - (id)focusItemsInRect:(CGRect)a0;
 @end
 
@@ -254,7 +253,6 @@ NS_SWIFT_NAME(UIScrollEdgeEffect.Style) @interface UIScrollEdgeEffectStyle : NSO
 - (id)backgroundImageForState:(NSUInteger)a0 barMetrics:(NSInteger)a1;
 - (UIOffset)contentPositionAdjustmentForSegmentType:(NSInteger)a0 barMetrics:(NSInteger)a1;
 - (id)dividerImageForLeftSegmentState:(NSUInteger)a0 rightSegmentState:(NSUInteger)a1 barMetrics:(NSInteger)a2;
-- (void)encodeWithCoder:(NSCoder *)a0;
 - (void)setBackgroundImage:(id)a0 forState:(NSUInteger)a1 barMetrics:(NSInteger)a2;
 - (void)setContentPositionAdjustment:(UIOffset)a0 forSegmentType:(NSInteger)a1 barMetrics:(NSInteger)a2;
 - (void)setDividerImage:(id)a0 forLeftSegmentState:(NSUInteger)a1 rightSegmentState:(NSUInteger)a2 barMetrics:(NSInteger)a3;
@@ -333,7 +331,6 @@ NS_SWIFT_NAME(UISheetPresentationController.Detent) @interface UISheetPresentati
 @property (nonatomic, readonly) NSUInteger behavioralStyle;
 @property (nonatomic) NSUInteger preferredBehavioralStyle;
 @property (copy, nonatomic) UISliderTrackConfiguration *trackConfiguration NS_REFINED_FOR_SWIFT;
-- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 NS_REFINED_FOR_SWIFT @interface UISliderTick : NSObject <NSCoding, NSCopying>
@@ -418,7 +415,6 @@ NS_REFINED_FOR_SWIFT @interface UISplitArrangementViewProperties : NSObject <NSC
 @end
 
 @interface UISwitch (UIKitDeclared) <NSCoding>
-- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UISymbolContentTransition : NSObject <NSCopying, NSSecureCoding>
