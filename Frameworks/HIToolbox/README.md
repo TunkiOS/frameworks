@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,557 functions declared in the current SDK: those returning `OSStatus`
+- 1,507 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 471 functions the Swift
+It reports 0 missing and 0 extra on both; the 521 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -481,8 +481,27 @@ began. `GetWindowRegion` and `GetGrayRgn` build QD regions of
 GraphiteWindows' regions, one rectangle at a time. `SetWindowAlpha` and the
 resize limits are kept for the host and for `GrowWindow`.
 
-Not yet written: drawers, sheets, proxies, toolbars, transitions, custom
-window definitions, resource windows (`GetNewCWindow`), and the other calls
+`Sources/WindowRelations.swift` exports 50 more over `HIToolboxPrivate`'s
+`WindowRelations.swift` and GraphiteWindows' placement:
+- sheets (`ShowSheetWindow` hangs one from its parent's content, window
+  modal to it), modality and `HIWindowIsDocumentModalTarget`;
+- drawers, which open beside their parent's edge (the one asked for, the
+  preferred one, or the left if there is room, else the right) and close at
+  once, never passing through opening or closing;
+- the user focus, activation scopes, and floating windows hidden and shown
+  as a set;
+- `ConstrainWindowToScreen`, `HIWindowConstrain` and the positioning bounds,
+  for the one screen below the menu bar;
+- `FindWindowOfClass`, `HIWindowFindAtLocation` and the structure widths;
+- `ZoomWindowIdeal` and the ideal user state;
+- `InvalWindowRgn` and `ValidWindowRgn`, which take a QD region's
+  rectangles through `QDRegionToRects`, and `ScrollWindowRect`, which QD's
+  `ScrollRect` does in the window's port;
+- the content color, the screen update count, and the transitions, which
+  end at once without animating.
+
+Not yet written: proxies, toolbars, custom window definitions, resource
+windows (`GetNewCWindow`), changing a window's class, and the other calls
 with Core Graphics arguments.
 
 ### Groups
@@ -494,7 +513,7 @@ and regenerates.
 
 | Group | Headers | Placeholders |
 |---|---|---|
-| Windows | MacWindows, HIWindowViews, HIToolbar | about 186 (see [Window Manager](#window-manager)) |
+| Windows | MacWindows, HIWindowViews, HIToolbar | about 136 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 330 |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |

@@ -485,6 +485,18 @@ extern void SetEmptyRgn(RgnHandle rgn);
 extern void UnionRgn(RgnHandle srcRgnA, RgnHandle srcRgnB, RgnHandle dstRgn);
 /// Sets a port's visible region to a copy of a region.
 extern void SetPortVisibleRegion(CGrafPtr port, RgnHandle visRgn);
+/// Copies the current port.
+extern void GetPort(GrafPtr *port);
+/// Moves the current port's pixels within a rectangle, and answers the part uncovered.
+extern void ScrollRect(const Rect *r, short dh, short dv, RgnHandle updateRgn);
+/// Makes one region a copy of another.
+extern void CopyRgn(RgnHandle srcRgn, RgnHandle dstRgn);
+/// The function QDRegionToRects calls with each of a region's rectangles.
+typedef OSStatus (*RegionToRectsProcPtr)(UInt16 message, RgnHandle rgn, const Rect *rect, void *refCon);
+/// RegionToRectsProcPtr's universal procedure pointer, the pointer itself.
+typedef RegionToRectsProcPtr RegionToRectsUPP;
+/// Calls a function with each of a region's rectangles, in an order.
+extern OSStatus QDRegionToRects(RgnHandle rgn, SInt32 dir, RegionToRectsUPP proc, void *userData);
 #ifdef __cplusplus
 }
 #endif

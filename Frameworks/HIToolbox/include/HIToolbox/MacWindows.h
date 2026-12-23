@@ -1722,6 +1722,163 @@ extern Boolean TrackGoAway(WindowRef window, Point thePt);
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Modality, sheets, drawers, focus, floating windows, placement, the
+// ideal zoom and transitions, of the 32-bit Toolbox.
+
+/// Answers whether the floating windows are shown, or hidden by HideFloatingWindows.
+extern Boolean AreFloatingWindowsVisible(void);
+
+/// Closes a drawer, hiding it; it closes at once.
+extern OSStatus CloseDrawer(WindowRef inDrawerWindow, Boolean inAsync);
+
+/// Moves a window, and shrinks it if the options allow, so that a region of it is within a screen rectangle, and answers its new structure bounds.
+extern OSStatus ConstrainWindowToScreen(WindowRef inWindowRef, WindowRegionCode inRegionCode, WindowConstrainOptions inOptions, const Rect *inScreenRect, Rect *outStructure);
+
+/// Leaves a sheet shown but no longer attached to its parent.
+extern OSStatus DetachSheetWindow(WindowRef inSheet);
+
+/// Starts a stretch in which window changes are meant to show together; calls nest.
+extern OSStatus DisableScreenUpdates(void);
+
+/// Ends a stretch DisableScreenUpdates began.
+extern OSStatus EnableScreenUpdates(void);
+
+/// Answers the frontmost shown window of a class with a part at a global point, and the part.
+extern OSStatus FindWindowOfClass(const Point *where, WindowClass inWindowClass, WindowRef *outWindow, WindowPartCode *outWindowPart);
+
+/// Answers the rectangle of a screen where windows may be placed: the screen below the menu bar.
+extern OSStatus GetAvailableWindowPositioningBounds(GDHandle inDevice, Rect *outAvailableRect);
+
+/// Copies the region of a screen where windows may be placed into the caller's region.
+extern OSStatus GetAvailableWindowPositioningRegion(GDHandle inDevice, RgnHandle ioRgn);
+
+/// Answers the edge of its parent a drawer is open on, or none when it is closed.
+extern OptionBits GetDrawerCurrentEdge(WindowRef inDrawerWindow);
+
+/// Answers how far a drawer stops short of each end of its parent's edge.
+extern OSStatus GetDrawerOffsets(WindowRef inDrawerWindow, CGFloat *outLeadingOffset, CGFloat *outTrailingOffset);
+
+/// Answers the window a drawer opens from.
+extern WindowRef GetDrawerParent(WindowRef inDrawerWindow);
+
+/// Answers the edge of its parent a drawer opens on when no edge is asked for.
+extern OptionBits GetDrawerPreferredEdge(WindowRef inDrawerWindow);
+
+/// Answers whether a drawer is open, closed, opening or closing.
+extern WindowDrawerState GetDrawerState(WindowRef inDrawerWindow);
+
+/// Answers the window a sheet is shown over, or NULL.
+extern OSStatus GetSheetWindowParent(WindowRef inSheet, WindowRef *outParentWindow);
+
+/// Answers the window keyboard input goes to.
+extern WindowRef GetUserFocusWindow(void);
+
+/// Answers the color a window's content is erased with.
+extern OSStatus GetWindowContentColor(WindowRef window, RGBColor *color);
+
+/// Answers the bounds ZoomWindowIdeal returns a window to when it zooms in.
+extern OSStatus GetWindowIdealUserState(WindowRef inWindow, Rect *outUserState);
+
+/// Answers a window's modality and, for a window-modal one, the window it makes unavailable.
+extern OSStatus GetWindowModality(WindowRef inWindow, WindowModality *outModalKind, WindowRef *outUnavailableWindow);
+
+/// Answers the number of references to a window, as GetWindowRetainCount does.
+extern OSStatus GetWindowOwnerCount(WindowRef window, ItemCount *outCount);
+
+/// Answers how far a window's structure reaches beyond its content on each side.
+extern OSStatus GetWindowStructureWidths(WindowRef inWindow, Rect *outRect);
+
+/// Moves a window, and shrinks it if the options allow, so that a region of it is within a screen rectangle, in a coordinate space.
+extern OSStatus HIWindowConstrain(WindowRef inWindow, WindowRegionCode inRegionCode, WindowConstrainOptions inOptions, HICoordinateSpace inSpace, const HIRect *inScreenBounds, const HISize *inMinimumSize, HIRect *ioBounds);
+
+/// Answers a new array of the drawers attached to a window.
+extern OSStatus HIWindowCopyDrawers(WindowRef inWindow, CFArrayRef *outDrawers);
+
+/// Answers the frontmost shown window from a start with a part at a location, the part, and the location in the window.
+extern OSStatus HIWindowFindAtLocation(const HIPoint *inLocation, HICoordinateSpace inSpace, WindowRef inStartWindow, OptionBits inOptions, WindowRef *outWindow, WindowPartCode *outWindowPart, HIPoint *outWindowLocation);
+
+/// Answers the rectangle of a display where windows may be placed, in a coordinate space.
+extern OSStatus HIWindowGetAvailablePositioningBounds(CGDirectDisplayID inDisplay, HICoordinateSpace inSpace, HIRect *outAvailableRect);
+
+/// Answers the bounds ZoomWindowIdeal returns a window to, in a coordinate space.
+extern OSStatus HIWindowGetIdealUserState(WindowRef inWindow, HICoordinateSpace inSpace, HIRect *outUserState);
+
+/// Answers whether a sheet or a window-modal window stands over a window, and which.
+extern Boolean HIWindowIsDocumentModalTarget(WindowRef inWindow, WindowRef *outOwner);
+
+/// Sets the bounds ZoomWindowIdeal returns a window to, in a coordinate space.
+extern OSStatus HIWindowSetIdealUserState(WindowRef inWindow, HICoordinateSpace inSpace, const HIRect *inUserState);
+
+/// Answers whether a window is shown and has the keyboard focus.
+extern Boolean HIWindowShowsFocus(WindowRef inWindow);
+
+/// Hides every shown floating window, to be shown again together.
+extern OSStatus HideFloatingWindows(void);
+
+/// Hides a sheet and detaches it from its parent.
+extern OSStatus HideSheetWindow(WindowRef inSheet);
+
+/// Adds a region of a window's port to what it needs drawn.
+extern OSStatus InvalWindowRgn(WindowRef window, RgnHandle region);
+
+/// Opens a drawer beside its parent, on an edge or the one it prefers; it opens at once.
+extern OSStatus OpenDrawer(WindowRef inDrawerWindow, OptionBits inEdge, Boolean inAsync);
+
+/// Moves the pixels within a rectangle of a window's port, and adds the part uncovered to what needs drawing if asked.
+extern OSStatus ScrollWindowRect(WindowRef inWindow, const Rect *inScrollRect, SInt16 inHPixels, SInt16 inVPixels, ScrollWindowOptions inOptions, RgnHandle outExposedRgn);
+
+/// Sets how far a drawer stops short of each end of its parent's edge.
+extern OSStatus SetDrawerOffsets(WindowRef inDrawerWindow, CGFloat inLeadingOffset, CGFloat inTrailingOffset);
+
+/// Sets the window a drawer opens from.
+extern OSStatus SetDrawerParent(WindowRef inDrawerWindow, WindowRef inParent);
+
+/// Sets the edge of its parent a drawer opens on when no edge is asked for.
+extern OSStatus SetDrawerPreferredEdge(WindowRef inDrawerWindow, OptionBits inEdge);
+
+/// Sends keyboard input to a window, or back to the active one for kUserFocusAuto.
+extern OSStatus SetUserFocusWindow(WindowRef inWindow);
+
+/// Sets which windows a window's activation competes with.
+extern OSStatus SetWindowActivationScope(WindowRef inWindow, WindowActivationScope inScope);
+
+/// Sets the color a window's content is erased with.
+extern OSStatus SetWindowContentColor(WindowRef window, const RGBColor *color);
+
+/// Sets the bounds ZoomWindowIdeal returns a window to when it zooms in.
+extern OSStatus SetWindowIdealUserState(WindowRef inWindow, const Rect *inUserState);
+
+/// Sets a window's modality and, for a window-modal one, the window it makes unavailable.
+extern OSStatus SetWindowModality(WindowRef inWindow, WindowModality inModalKind, WindowRef inUnavailableWindow);
+
+/// Shows again the floating windows HideFloatingWindows hid.
+extern OSStatus ShowFloatingWindows(void);
+
+/// Shows a sheet over a parent window, hanging from the top of its content.
+extern OSStatus ShowSheetWindow(WindowRef inSheet, WindowRef inParentWindow);
+
+/// Opens a drawer that is closed, or closes one that is open.
+extern OSStatus ToggleDrawer(WindowRef inDrawerWindow);
+
+/// Shows, hides, moves or resizes a window; the effect is not animated.
+extern OSStatus TransitionWindow(WindowRef inWindow, WindowTransitionEffect inEffect, WindowTransitionAction inAction, const Rect *inRect);
+
+/// Shows, hides, moves or resizes a window along with its parent; the effect is not animated.
+extern OSStatus TransitionWindowAndParent(WindowRef inWindow, WindowRef inParentWindow, WindowTransitionEffect inEffect, WindowTransitionAction inAction, const Rect *inRect);
+
+/// Shows, hides, moves or resizes a window with options; the effect is not animated.
+extern OSStatus TransitionWindowWithOptions(WindowRef inWindow, WindowTransitionEffect inEffect, WindowTransitionAction inAction, const HIRect *inBounds, Boolean inAsync, const TransitionWindowOptions *inOptions);
+
+/// Takes a region of a window's port out of what it needs drawn.
+extern OSStatus ValidWindowRgn(WindowRef window, RgnHandle region);
+
+/// Zooms a window out to an ideal content size the screen allows, or back in to where it was.
+extern OSStatus ZoomWindowIdeal(WindowRef inWindow, WindowPartCode inPartCode, Point *ioIdealSize);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

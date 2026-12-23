@@ -94,6 +94,8 @@ public final class WindowModel {
     /// SetWindowDefaultButton's and SetWindowCancelButton's controls.
     public var defaultButton: UInt = 0
     public var cancelButton: UInt = 0
+    /// Modality, sheets, drawers, the ideal zoom and the content color.
+    public var relations = WindowRelations()
     /// SetWindowAlpha's opacity, from 0 to 1, for the host that shows it.
     public var alpha = 1.0
     /// SetWindowResizeLimits' smallest and largest content sizes; GrowWindow
@@ -171,6 +173,12 @@ public final class WindowList {
     public let quickDraw: QuickDraw
     public let manager: WindowManager
     private var models: [UInt: WindowModel] = [:]
+    /// SetUserFocusWindow's window, by address; 0 for the automatic focus.
+    public var userFocus: UInt = 0
+    /// Whether HideFloatingWindows hid them.
+    public internal(set) var floatingWindowsHidden = false
+    /// DisableScreenUpdates' count, less EnableScreenUpdates'.
+    public var screenUpdatesDisabled = 0
 
     /// The screen is QuickDraw's main screen, 640 by 480, with a 32-bit
     /// buffer for windows as Mac OS X gives them.
