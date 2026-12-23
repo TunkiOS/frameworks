@@ -9,7 +9,9 @@ extern "C" {
 
 #ifndef __OBJC__
 
+/// Retains an object for TLS, and gives it back.
 __attribute__((visibility("default"))) void *sec_retain(void *obj);
+/// Releases an object for TLS.
 __attribute__((visibility("default"))) void sec_release(void *obj);
 #else
 
