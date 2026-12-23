@@ -132,9 +132,9 @@ API_AVAILABLE(ios(7.0), watchos(2.0))
 /// The largest title, above the others.
 extern UIFontTextStyle const UIFontTextStyleLargeTitle API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 /// An extra large title.
-extern UIFontTextStyle const UIFontTextStyleExtraLargeTitle API_AVAILABLE(ios(17.0), macCatalyst(13.1));
+extern UIFontTextStyle const UIFontTextStyleExtraLargeTitle API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// A second extra large title, smaller than the first.
-extern UIFontTextStyle const UIFontTextStyleExtraLargeTitle2 API_AVAILABLE(ios(17.0), macCatalyst(13.1));
+extern UIFontTextStyle const UIFontTextStyleExtraLargeTitle2 API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// The first level of title.
 extern UIFontTextStyle const UIFontTextStyleTitle1 API_AVAILABLE(ios(9.0), macCatalyst(13.1));
 /// The second level of title.
