@@ -1,0 +1,4 @@
+module ToneKit {
+    umbrella header "ToneKit/ToneKit.h"
+    export *
+}
