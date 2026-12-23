@@ -1,11 +1,16 @@
 // The constants GameController exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <GameController/GameController.h>
 
 // The frameworks the headers build on.
+#if TARGET_OS_OSX
 __asm__(".linker_option \"-framework\", \"AppKit\"");
+#else
+__asm__(".linker_option \"-framework\", \"UIKit\"");
+#endif
 __asm__(".linker_option \"-framework\", \"Foundation\"");
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 __asm__(".linker_option \"-framework\", \"IOKit\"");
+#endif
 
 NSString *const _Nonnull GCControllerDidBecomeCurrentNotification = @"GCControllerDidBecomeCurrentNotification";
 NSString *const _Nonnull GCControllerDidConnectNotification = @"GCControllerDidConnectNotification";
