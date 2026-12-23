@@ -66,9 +66,14 @@ and EventTimerSchedule and requires Cacao 0.8.2.
   headers for yet (MacTypes beyond Core Foundation, QuickDraw, Apple events,
   Carbon Core, ATS and a few others). Each belongs in its own framework's
   headers once those exist.
-- `Sources` holds the implementation: Swift exported with `@c`, plus C files.
-  `TextInputSources.c` holds the input source type and the text input
-  constants.
+- `Sources` holds the implementation: every function is Swift exported with
+  `@c`. The C files hold only exported data, which Swift cannot define:
+  `PlaceholderData.c` and `PlaceholderData32.c` (generated) and
+  `TextInputSources.c`, the text input constants. `RuntimeClasses.swift`
+  registers the Core Foundation classes of `HIObjectRef` and
+  `TISInputSourceRef`, calling Core Foundation's class registration, which no
+  header declares, through `@_extern(c)` (the compiler's experimental
+  `Extern` feature, which `SwiftFeatures` turns on for both builds).
 - `Tests` holds the C fixtures `Scripts/test-hitoolbox-events.sh` runs
   against the SDK's library and ours on macOS, and `Tests/HIToolboxTests`,
   the package tests of the same C interface on Linux.
@@ -79,10 +84,13 @@ and EventTimerSchedule and requires Cacao 0.8.2.
 list through `Scripts/abi-inventory` and writes a body for every documented
 export the sources do not define yet:
 
-- `Sources/Placeholders.c`: a function that returns `OSStatus` or `OSErr`
-  returns `unimpErr`; any other stops the program with a message.
-  Functions written only for Apple platforms get a placeholder elsewhere,
-  under `#if !defined(__APPLE__)`.
+- `Sources/Placeholders.swift`: a Swift function exported with `@c` under the
+  export's name. One that returns `OSStatus` or `OSErr` returns `unimpErr`;
+  any other stops the program with a message. Functions written only for
+  Apple platforms get a placeholder elsewhere, under `#if !canImport(Darwin)`.
+  A placeholder takes no parameters, since it reads none: with C's calling
+  convention the caller passes and removes the arguments, so callers using
+  the header's declaration are unaffected.
 - `Sources/PlaceholderData.c`: every exported constant, with the value the
   installed library holds, read through `dlsym`. Off Apple platforms the
   Core Foundation strings are made when the library loads.
@@ -102,7 +110,7 @@ headers target. `swift build --product HIToolbox` and
 
 ## Still placeholders
 
-On macOS every documented function has a body; `Sources/Placeholders.c` has
+On macOS every documented function has a body; `Sources/Placeholders.swift` has
 none left there. On Linux, the nine HITheme functions that answer a shape or
 measure text return `unimpErr`, until HIShape and Core Text are available
 there (see [HITheme metrics and shapes](#hitheme-metrics-and-shapes)).
@@ -122,7 +130,7 @@ handler returned; the initialize event sent through those handlers; and
 delegates installed before or after an object, which see the events sent to
 its target in that order. `Sources/Objects.swift` exports the C interface:
 each `HIObjectRef` is a Core Foundation instance of its own registered type
-(`Sources/ObjectRuntime.c`), so `CFRetain` and `CFRelease` manage it, and its
+(`Sources/RuntimeClasses.swift`), so `CFRetain` and `CFRelease` manage it, and its
 last release sends the destruct event. The application, dispatcher and
 monitor targets belong to objects made on first use. The 32-bit Toolbox
 objects (windows, menus, views) are to be built on the same model.
@@ -305,10 +313,11 @@ Mach-O build.
   `AliasRecord`, `ProcessSerialNumber`, and a few Core Graphics types our
   Core Graphics headers lack). `HIToolboxPortableTypes.h` includes it in
   32-bit builds.
-- `Sources/Placeholders32.c` and `Sources/PlaceholderData32.c` (generated):
-  a body for every 32-bit export that the 64-bit list does not cover and the
-  sources do not define. They compile only when `__LP64__` is not defined and
-  the platform is not Apple's, so 64-bit builds are unchanged.
+- `Sources/Placeholders32.swift` and `Sources/PlaceholderData32.c`
+  (generated): a body for every 32-bit export that the 64-bit list does not
+  cover and the sources do not define, as for 64-bit. They compile only in
+  32-bit builds off Apple's platforms (`_pointerBitWidth(_32)`, and `__LP64__`
+  not defined), so 64-bit builds are unchanged.
 - `Tests/Layout32.c` (generated): the size and alignment the 32-bit SDK gives
   each generated record, checked when the library is built.
 - `Tests/Load32.c`: a program that loads the library and calls into it.
