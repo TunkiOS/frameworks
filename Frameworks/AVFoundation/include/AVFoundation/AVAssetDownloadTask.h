@@ -91,12 +91,18 @@ API_AVAILABLE(ios(9.0), macos(10.15), watchos(10.0), visionos(1.0)) API_UNAVAILA
 - (void)URLSession:(nonnull NSURLSession *)session assetDownloadTask:(nonnull AVAssetDownloadTask *)assetDownloadTask didReceiveMetricEvent:(nonnull AVMetricEvent *)metricEvent API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0), visionos(26.0));
 @end
 
+/// Downloads media to play later, without a network. Nothing does that here: the session can be made, and gives no tasks.
 API_AVAILABLE(macos(10.15), ios(9.0), watchos(10.0), visionos(1.0)) API_UNAVAILABLE(tvos)
 @interface AVAssetDownloadURLSession : NSURLSession
+/// A session with a delegate that hears of its downloads on a queue.
 + (nonnull AVAssetDownloadURLSession *)sessionWithConfiguration:(nonnull NSURLSessionConfiguration *)configuration assetDownloadDelegate:(nullable id<AVAssetDownloadDelegate>)delegate delegateQueue:(nullable NSOperationQueue *)delegateQueue;
+/// A download to a place on this device. There is none here.
 - (nullable AVAssetDownloadTask *)assetDownloadTaskWithURLAsset:(nonnull AVURLAsset *)URLAsset destinationURL:(nonnull NSURL *)destinationURL options:(nullable NSDictionary<NSString *,id> *)options API_DEPRECATED("No longer supported.", ios(9.0, 10.0)) API_UNAVAILABLE(tvos, watchos, visionos, macos);
+/// A download with a title and a picture for the system to show. There is none here.
 - (nullable AVAssetDownloadTask *)assetDownloadTaskWithURLAsset:(nonnull AVURLAsset *)URLAsset assetTitle:(nonnull NSString *)title assetArtworkData:(nullable NSData *)artworkData options:(nullable NSDictionary<NSString *,id> *)options API_DEPRECATED("No longer supported.", macos(10.15, 27.0), ios(10.0, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
+/// A download of some of the languages. There is none here.
 - (nullable AVAggregateAssetDownloadTask *)aggregateAssetDownloadTaskWithURLAsset:(nonnull AVURLAsset *)URLAsset mediaSelections:(nonnull NSArray<AVMediaSelection *> *)mediaSelections assetTitle:(nonnull NSString *)title assetArtworkData:(nullable NSData *)artworkData options:(nullable NSDictionary<NSString *,id> *)options API_DEPRECATED("No longer supported.", macos(10.15, 27.0), ios(11.0, 27.0), visionos(1.0, 27.0)) API_UNAVAILABLE(tvos, watchos);
+/// A download as a configuration says. There is none here, though the declaration says otherwise.
 - (nonnull AVAssetDownloadTask *)assetDownloadTaskWithConfiguration:(nonnull AVAssetDownloadConfiguration *)downloadConfiguration API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0));
 /// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
