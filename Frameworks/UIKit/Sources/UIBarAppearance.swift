@@ -59,6 +59,8 @@ final class BarAppearanceExtras {
 @objc @implementation
 extension UIBarAppearance {
     @nonobjc final var extras = BarAppearanceExtras()
+    /// The background last chosen by a `configureWith…` method: 0 default, 1 opaque, 2 transparent.
+    @nonobjc final var backgroundKind = 0
 
     /// An appearance for the pad idiom, the one observed for a fresh appearance on Mac Catalyst 27.0.
     @objc convenience override init() { self.init(idiom: 1) }
@@ -80,12 +82,15 @@ extension UIBarAppearance {
         shadowImage = barAppearance.shadowImage
         overrideUserInterfaceStyle = barAppearance.overrideUserInterfaceStyle
         extras = BarAppearanceExtras(copying: barAppearance.extras)
+        backgroundKind = barAppearance.backgroundKind
         super.init()
     }
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// An appearance read from an archive.
     @objc(initWithCoder:) public required init(coder: NSCoder) {
-        fatalError("UIKit: UIBarAppearance initWithCoder: is declared but has no implementation yet")
+        idiom = coder.containsValue(forKey: BarItemArchive.idiom) ? coder.decodeInteger(forKey: BarItemArchive.idiom) : 1
+        super.init()
+        readAppearanceArchive(coder)
     }
 
     /// The idiom it was made for.
@@ -130,8 +135,13 @@ extension UIBarAppearance {
         return made as! Appearance
     }
 
-    @nonobjc fileprivate func apply(_ background: BarBackground) {
+    @nonobjc final func apply(_ background: BarBackground) {
         let plan = background.plan
+        switch background {
+        case .default: backgroundKind = 0
+        case .opaque: backgroundKind = 1
+        case .transparent: backgroundKind = 2
+        }
         backgroundEffect = nil
         backgroundColor = plan.systemBackgroundColor ? .white : nil
         if plan.clearsBackgroundImage { backgroundImage = nil }
@@ -166,14 +176,16 @@ extension UIBarButtonItemAppearance {
         configureWithDefault(for: style)
     }
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the style and the values changed from it.
     @objc(initWithCoder:) public required init(coder: NSCoder) {
-        fatalError("UIKit: UIBarButtonItemAppearance initWithCoder: is declared but has no implementation yet")
+        super.init()
+        readArchive(coder)
     }
 
     /// A copy with copies of the state looks.
     @nonobjc final func copied() -> UIBarButtonItemAppearance {
         let other = UIBarButtonItemAppearance(style: .plain)
+        other.itemStyle = itemStyle
         for (mine, theirs) in [(normal, other.normal), (highlighted, other.highlighted), (disabled, other.disabled), (focused, other.focused)] {
             theirs.titleTextAttributes = mine.titleTextAttributes
             theirs.titlePositionAdjustment = mine.titlePositionAdjustment
@@ -188,6 +200,7 @@ extension UIBarButtonItemAppearance {
 
     /// Puts back the system's look for the style in every state.
     @objc(configureWithDefaultForStyle:) func configureWithDefault(for style: UIBarButtonItem.Style) {
+        itemStyle = style.rawValue
         let weight: UIFont.Weight = style.rawValue <= 1 ? .medium : .semibold
         for state in [normal, highlighted, disabled, focused] {
             state.titleTextAttributes = [.font: UIFont.systemFont(ofSize: 17, weight: weight)]
@@ -196,6 +209,9 @@ extension UIBarButtonItemAppearance {
             state.backgroundImagePositionAdjustment = UIOffset()
         }
     }
+
+    /// The style last configured, which an archive records.
+    @nonobjc final var itemStyle = 0
 
     /// The look when enabled.
     @objc let normal = UIBarButtonItemStateAppearance()
@@ -323,14 +339,16 @@ extension UITabBarItemAppearance {
         configureWithDefault(for: style)
     }
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the style and the values changed from it.
     @objc(initWithCoder:) public required init(coder: NSCoder) {
-        fatalError("UIKit: UITabBarItemAppearance initWithCoder: is declared but has no implementation yet")
+        super.init()
+        readArchive(coder)
     }
 
     /// A copy with copies of the state looks.
     @nonobjc final func copied() -> UITabBarItemAppearance {
         let other = UITabBarItemAppearance(style: .stacked)
+        other.itemStyle = itemStyle
         for (mine, theirs) in [(normal, other.normal), (selected, other.selected), (disabled, other.disabled), (focused, other.focused)] {
             theirs.titleTextAttributes = mine.titleTextAttributes
             theirs.titlePositionAdjustment = mine.titlePositionAdjustment
@@ -348,6 +366,7 @@ extension UITabBarItemAppearance {
 
     /// Puts back the system's look in every state.
     @objc(configureWithDefaultForStyle:) func configureWithDefault(for style: UITabBarItemAppearance.Style) {
+        itemStyle = style.rawValue
         for state in [normal, selected, disabled, focused] {
             state.titleTextAttributes = [.font: UIFont.systemFont(ofSize: 10, weight: .medium)]
             state.titlePositionAdjustment = UIOffset()
@@ -358,6 +377,9 @@ extension UITabBarItemAppearance {
             state.badgeTitlePositionAdjustment = UIOffset()
         }
     }
+
+    /// The style last configured, which an archive records.
+    @nonobjc final var itemStyle = 0
 
     /// The look of an unselected item.
     @objc let normal = UITabBarItemStateAppearance()

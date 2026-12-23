@@ -2,125 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UITextFormattingViewController : UIViewController
-@property (copy, nonatomic, readonly) UITextFormattingViewControllerConfiguration *configuration;
-@property (nonatomic, weak) id<UITextFormattingViewControllerDelegate> delegate NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) UITextFormattingViewControllerFormattingDescriptor *formattingDescriptor NS_REFINED_FOR_SWIFT;
-- (id)initWithConfiguration:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerChangeValue : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly) NSString *changeType;
-@property (copy, nonatomic, readonly) UIColor *color;
-@property (copy, nonatomic, readonly) UIFont *font;
-@property (copy, nonatomic, readonly) NSString *formattingStyleKey;
-@property (copy, nonatomic, readonly) NSString *highlight;
-@property (copy, nonatomic, readonly) NSNumber *numberValue;
-@property (nonatomic, readonly) NSInteger textAlignment;
-@property (copy, nonatomic, readonly) NSString *textList;
-@end
-
-NS_SWIFT_NAME(UITextFormattingViewController.Component) @interface UITextFormattingViewControllerComponent : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly) NSString *componentKey;
-@property (nonatomic, readonly) NSInteger preferredSize;
-- (id)initWithComponentKey:(id)a0 preferredSize:(NSInteger)a1;
-@end
-
-NS_SWIFT_NAME(UITextFormattingViewController.ComponentGroup) @interface UITextFormattingViewControllerComponentGroup : NSObject <NSCopying, NSSecureCoding>
-@property (copy, nonatomic, readonly) NSArray *components;
-- (id)initWithComponents:(id)a0;
-@end
-
-NS_SWIFT_NAME(UITextFormattingViewController.Configuration) @interface UITextFormattingViewControllerConfiguration : NSObject <NSCopying, NSSecureCoding>
-@property (copy, nonatomic) UIFontPickerViewControllerConfiguration *fontPickerConfiguration;
-@property (copy, nonatomic) NSArray *formattingStyles NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic, readonly) NSArray *groups;
-- (id)init;
-- (id)initWithGroups:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerFormattingDescriptor : NSObject <NSCopying, NSSecureCoding>
-@property (copy, nonatomic) NSArray *fonts;
-@property (copy, nonatomic) NSString *formattingStyleKey;
-@property (copy, nonatomic) NSSet *highlights;
-@property (nonatomic) double lineHeight;
-@property (nonatomic) BOOL strikethroughPresent;
-@property (copy, nonatomic) NSSet *textAlignments;
-@property (copy, nonatomic) NSArray *textColors;
-@property (copy, nonatomic) NSSet *textLists;
-@property (nonatomic) BOOL underlinePresent;
-- (id)init;
-- (id)initWithAttributes:(id)a0;
-- (id)initWithString:(id)a0 range:(NSRange)a1;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerFormattingStyle : NSObject <NSCopying, NSSecureCoding>
-@property (copy, nonatomic, readonly) NSDictionary *attributes;
-@property (copy, nonatomic, readonly) NSString *styleKey;
-@property (copy, nonatomic, readonly) NSString *title;
-- (id)initWithStyleKey:(id)a0 title:(id)a1 attributes:(id)a2;
-@end
-
-@interface UITextInputAssistantItem : NSObject
-@property (assign, nonatomic, readwrite) BOOL allowsHidingShortcuts;
-@property (copy, nonatomic, readwrite) NSArray *leadingBarButtonGroups;
-@property (copy, nonatomic, readwrite) NSArray *trailingBarButtonGroups;
-@end
-
-@interface UITextInputContext : NSObject
-@property (nonatomic, readwrite, getter=isDictationInputExpected) BOOL dictationInputExpected;
-@property (nonatomic, readwrite, getter=isHardwareKeyboardInputExpected) BOOL hardwareKeyboardInputExpected;
-@property (nonatomic, readwrite, getter=isPencilInputExpected) BOOL pencilInputExpected;
-+ (id)current;
-@end
-
-@interface UITextInputMode : NSObject <NSSecureCoding>
-@property (class, nonatomic, readonly) NSArray *activeInputModes;
-@property (nonatomic, readonly, strong) NSString *primaryLanguage;
-+ (id)currentInputMode;
-@end
-
-@interface UITextInputPasswordRules : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly) NSString *passwordRulesDescriptor;
-+ (id)passwordRulesWithDescriptor:(id)a0;
-@end
-
-@interface UITextInteraction : NSObject <UIInteraction>
-@property (nonatomic, weak) id<UITextInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly) NSArray *gesturesForFailureRequirements;
-@property (nonatomic, weak) UIResponder<UITextInput> *textInput;
-@property (nonatomic, readonly) NSInteger textInteractionMode;
-+ (id)textInteractionForMode:(NSInteger)a0;
-@end
-
-@interface UITextItem : NSObject
-@property (assign, nonatomic, readonly) NSInteger contentType NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) NSURL *link NS_REFINED_FOR_SWIFT;
-@property (assign, nonatomic, readonly) NSRange range;
-@property (nonatomic, readonly, strong) NSString *tagIdentifier NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly, strong) NSTextAttachment *textAttachment NS_REFINED_FOR_SWIFT;
-@end
-
-NS_SWIFT_NAME(UITextItem.MenuConfiguration) @interface UITextItemMenuConfiguration : NSObject
-+ (id)configurationWithMenu:(id)a0 NS_REFINED_FOR_SWIFT;
-+ (id)configurationWithPreview:(id)a0 menu:(id)a1 NS_REFINED_FOR_SWIFT;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITextItemMenuPreview : NSObject
-+ (id)defaultPreview;
-- (id)initWithView:(id)a0;
-@end
-
-@interface UITextLoupeSession : NSObject
-+ (id)beginLoupeSessionAtPoint:(CGPoint)a0 fromSelectionWidgetView:(id)a1 inView:(id)a2;
-- (void)invalidate;
-- (void)moveToPoint:(CGPoint)a0 withCaretRect:(CGRect)a1 trackingCaret:(BOOL)a2;
-@end
-
-@interface UITextPlaceholder : NSObject
-@property (nonatomic, readonly) NSArray *rects;
-@end
-
 @interface UITextSearchOptions : NSObject
 @property (nonatomic, readonly) NSUInteger stringCompareOptions;
 @property (nonatomic, readonly) NSInteger wordMatchMethod;
@@ -179,28 +60,7 @@ NS_REFINED_FOR_SWIFT @interface UITextItemMenuPreview : NSObject
 - (CGRect)viewportBoundsForTextViewportLayoutController:(id)a0;
 @end
 
-@interface UITraitCollection (UIKitDeclared) <NSSecureCoding>
-@property (class, nonatomic, readonly) NSArray *systemTraitsAffectingVerticalBarEdge NS_REFINED_FOR_SWIFT;
-@property (assign, nonatomic, readonly) NSInteger navigationTitleAlignment;
-@property (nonatomic, readonly) NSInteger splitViewControllerLayoutEnvironment;
-@property (nonatomic, readonly) NSInteger tabAccessoryEnvironment;
-@property (nonatomic, readonly) NSInteger verticalBarEdge;
-+ (BOOL)supportsSecureCoding;
-+ (id)traitCollectionWithTabAccessoryEnvironment:(NSInteger)a0;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitListEnvironment : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitNavigationTitleAlignment : NSObject <UINSIntegerTraitDefinition>
-@end
-
-NS_REFINED_FOR_SWIFT @interface UITraitTabAccessoryEnvironment : NSObject <UINSIntegerTraitDefinition>
-@end
-
-@interface UIView (UIKitDeclared) <UIAccessibilityIdentification, UIDynamicItem, UIPopoverPresentationControllerSourceItem, UITraitChangeObservable, UITraitEnvironment>
+@interface UIView (UIKitDeclared) <UIAccessibilityIdentification, UIDynamicItem, UIPopoverPresentationControllerSourceItem>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
 @property (nonatomic) BOOL accessibilityIgnoresInvertColors;
 @property (copy, nonatomic, readonly) NSString *appliedContentSizeCategoryLimitsDescription;
@@ -209,30 +69,10 @@ NS_REFINED_FOR_SWIFT @interface UITraitTabAccessoryEnvironment : NSObject <UINSI
 @property (nonatomic, strong) UIView *maskView;
 @property (copy, nonatomic) NSString *maximumContentSizeCategory;
 @property (copy, nonatomic) NSString *minimumContentSizeCategory;
-@property (nonatomic) NSInteger overrideUserInterfaceStyle;
-@property (nonatomic, readonly) UITraitCollection *traitCollection;
-@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
 @property (nonatomic) CATransform3D transform3D;
-- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
-- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
-- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2;
-- (void)traitCollectionDidChange:(id)a0;
-- (void)unregisterForTraitChanges:(id)a0;
-- (void)updateTraitsIfNeeded;
 @end
 
-@interface UIViewController (UIKitDeclared) <NSCoding, NSExtensionRequestHandling, UIContentContainer, UIStateRestoring, UITraitChangeObservable, UITraitEnvironment>
-@property (nonatomic) NSInteger overrideUserInterfaceStyle;
-@property (nonatomic, readonly) UITraitCollection *traitCollection;
-@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
-- (id)overrideTraitCollectionForChildViewController:(id)a0 NS_SWIFT_NAME(overrideTraitCollection(forChild:));
-- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
-- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
-- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2;
-- (void)setOverrideTraitCollection:(id)a0 forChildViewController:(id)a1 NS_SWIFT_NAME(setOverrideTraitCollection(_:forChild:));
-- (void)traitCollectionDidChange:(id)a0;
-- (void)unregisterForTraitChanges:(id)a0;
-- (void)updateTraitsIfNeeded;
+@interface UIViewController (UIKitDeclared) <NSCoding, NSExtensionRequestHandling, UIContentContainer, UIStateRestoring>
 @end
 
 @interface UIWebView (UIKitDeclared)
@@ -241,14 +81,6 @@ NS_REFINED_FOR_SWIFT @interface UITraitTabAccessoryEnvironment : NSObject <UINSI
 
 @interface UIWindow (UIKitDeclared)
 @property (nonatomic, readonly, strong) UILayoutGuide<UILayoutGuideAspectFitting> *safeAreaAspectFitLayoutGuide;
-@end
-
-@interface UIWindowScene (UIKitDeclared) <UITraitChangeObservable>
-@property (nonatomic, readonly) id<UITraitOverrides> traitOverrides NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(traitOverrides);
-- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1;
-- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1;
-- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2;
-- (void)unregisterForTraitChanges:(id)a0;
 @end
 
 @interface UIWindowSceneGeometry (UIKitDeclared)

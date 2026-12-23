@@ -837,10 +837,6 @@ static const char UIKitDeclaredKey_UIAccessibilityElement_i_accessibilityIdentif
 - (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIAccessibilityElement_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 @end
 
-@implementation UIAction (UIKitDeclared)
-+ (id)captureTextFromCameraActionForResponder:(id)a0 identifier:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UIActivityIndicatorView (UIKitDeclared)
 @end
 
@@ -866,11 +862,6 @@ static const char UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode;
 - (UIShadowProperties *)shadowProperties { UIShadowProperties * v; memset(&v, 0, sizeof v); return v; }
 @end
 
-@implementation UIBarAppearance (UIKitDeclared)
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UIBarButtonItem (UIKitDeclared)
 static const char UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior;
 - (NSInteger)axisBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
@@ -884,44 +875,12 @@ static const char UIKitDeclaredKey_UIBarButtonItem_i_springLoaded;
 static const char UIKitDeclaredKey_UIBarButtonItem_i_visibilityPriority;
 - (NSInteger)visibilityPriority { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_visibilityPriority); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setVisibilityPriority:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_visibilityPriority, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (void)addSymbolEffect:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)addSymbolEffect:(id)a0 options:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)frameInView:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeAllSymbolEffects { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeAllSymbolEffectsWithOptions:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeSymbolEffectOfType:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIBarButtonItemAppearance (UIKitDeclared)
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIBarButtonItemBadge (UIKitDeclared)
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIBarButtonItemGroup (UIKitDeclared)
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIBarItem (UIKitDeclared)
 static const char UIKitDeclaredKey_UIBarItem_i_accessibilityIdentifier;
 - (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarItem_i_accessibilityIdentifier); }
 - (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarItem_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIBarMinimization
 @end
 
 @implementation UIButton (UIKitDeclared)
@@ -1206,14 +1165,7 @@ static const char UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionS
 @end
 
 @implementation UIControl (UIKitDeclared)
-- (UIContextMenuInteraction *)contextMenuInteraction { UIContextMenuInteraction * v; memset(&v, 0, sizeof v); return v; }
 - (UIToolTipInteraction *)toolTipInteraction { UIToolTipInteraction * v; memset(&v, 0, sizeof v); return v; }
-- (id)contextMenuInteraction:(id)a0 configurationForMenuAtLocation:(CGPoint)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)contextMenuInteraction:(id)a0 previewForDismissingMenuWithConfiguration:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)contextMenuInteraction:(id)a0 previewForHighlightingMenuWithConfiguration:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)contextMenuInteraction:(id)a0 willDisplayMenuForConfiguration:(id)a1 animator:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)contextMenuInteraction:(id)a0 willEndForConfiguration:(id)a1 animator:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGPoint)menuAttachmentPointForConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIConversationContext
@@ -1243,16 +1195,6 @@ static const char UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionS
 @end
 
 @implementation UIDatePicker (UIKitDeclared)
-@end
-
-@implementation UIDeferredMenuElement
-+ (id)elementUsingFocusWithIdentifier:(id)a0 shouldCacheItems:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)elementWithProvider:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)elementWithUncachedProvider:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIDeferredMenuElementProvider
-+ (id)providerWithElementProvider:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIDictationPhrase
@@ -1392,11 +1334,6 @@ static const char UIKitDeclaredKey_UILabel_i_sizingRule;
 @implementation UIMailConversationEntry
 @end
 
-@implementation UIMainMenuSystem
-+ (UIMainMenuSystem *)sharedSystem { UIMainMenuSystem * v; memset(&v, 0, sizeof v); return v; }
-- (void)setBuildConfiguration:(id)a0 buildHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UIMainMenuSystemConfiguration
 @end
 
@@ -1450,7 +1387,6 @@ static const char UIKitDeclaredKey_UINavigationItem_i_navigationBarMinimization;
 static const char UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior;
 - (NSInteger)verticalBarCompressionBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setVerticalBarCompressionBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIPhotoSearchSuggestion
@@ -1466,27 +1402,6 @@ static const char UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBeha
 static const char UIKitDeclaredKey_UIPresentationController_i_backgroundEffect;
 - (UIVisualEffect *)backgroundEffect { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIPresentationController_i_backgroundEffect); }
 - (void)setBackgroundEffect:(UIVisualEffect *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIPresentationController_i_backgroundEffect, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (UITraitCollection *)traitCollection { UITraitCollection * v; memset(&v, 0, sizeof v); return v; }
-- (id<UITraitOverrides>)traitOverrides { id<UITraitOverrides> v; memset(&v, 0, sizeof v); return v; }
-- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)traitCollectionDidChange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)unregisterForTraitChanges:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIPreviewAction
-+ (id)actionWithTitle:(id)a0 style:(NSInteger)a1 handler:(void (^)(void))a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIPreviewActionGroup
-+ (id)actionGroupWithTitle:(id)a0 style:(NSInteger)a1 actions:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIPreviewInteraction
-- (void)cancelInteraction { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithView:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGPoint)locationInCoordinateSpace:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIProgressView (UIKitDeclared)
@@ -1505,7 +1420,6 @@ static const char UIKitDeclaredKey_UIResponder_i_activityItemsConfiguration;
 - (UITextInputMode *)textInputMode { UITextInputMode * v; memset(&v, 0, sizeof v); return v; }
 + (void)clearTextInputContextIdentifier:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)captureTextFromCamera:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)providerForDeferredMenuElement:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UISceneConnectionOptions (UIKitDeclared)
@@ -1527,11 +1441,6 @@ static const char UIKitDeclaredKey_UISearchBar_i_lookToDictateEnabled;
 @end
 
 @implementation UISearchSuggestionItem (UIKitDeclared)
-@end
-
-@implementation UISearchTab
-+ (NSString *)identifier { NSString * v; memset(&v, 0, sizeof v); return v; }
-- (id)initWithViewControllerProvider:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UISearchTextField
@@ -1590,11 +1499,6 @@ static const char UIKitDeclaredKey_UITab_i_accessibilityIdentifier;
 static const char UIKitDeclaredKey_UITab_i_springLoaded;
 - (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITab_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITab_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (CGRect)frameInView:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UITabAccessory
-- (id)initWithContentView:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UITabBar (UIKitDeclared)
@@ -1614,33 +1518,15 @@ static const char UIKitDeclaredKey_UITabBarController_i_customizationIdentifier;
 static const char UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier;
 - (NSString *)prominentTabIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier); }
 - (void)setProminentTabIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-- (UITabBarControllerSidebar *)sidebar { UITabBarControllerSidebar * v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior;
 - (NSInteger)tabBarMinimizeBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setTabBarMinimizeBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (void)performBatchUpdates:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setBottomAccessory:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setProminentTabIdentifier:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UITabBarControllerSidebar
-- (void)reconfigureItemForTab:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)scrollToTarget:(id)a0 animated:(BOOL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UITabBarItem (UIKitDeclared)
 static const char UIKitDeclaredKey_UITabBarItem_i_springLoaded;
 - (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarItem_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarItem_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (id)finishedSelectedImage { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)finishedUnselectedImage { UIKitDeclaredUnimplemented(self, _cmd); }
-- (CGRect)frameInView:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setFinishedSelectedImage:(id)a0 withFinishedUnselectedImage:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UITabBarItemAppearance (UIKitDeclared)
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UITabSidebarItem
@@ -1650,12 +1536,6 @@ static const char UIKitDeclaredKey_UITabBarItem_i_springLoaded;
 @end
 
 @implementation UITabSidebarItemRequest
-@end
-
-@implementation UITabSidebarScrollTarget
-+ (id)targetForFooter { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)targetForHeader { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)targetForTab:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UITableView (UIKitDeclared)
@@ -1986,27 +1866,6 @@ static const char UIKitDeclaredKey_UITextView_i_writingToolsBehavior;
 - (CGRect)viewportBoundsForTextViewportLayoutController:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UITraitCollection (UIKitDeclared)
-+ (NSArray *)systemTraitsAffectingVerticalBarEdge { NSArray * v; memset(&v, 0, sizeof v); return v; }
-- (NSInteger)navigationTitleAlignment { NSInteger v; memset(&v, 0, sizeof v); return v; }
-- (NSInteger)splitViewControllerLayoutEnvironment { NSInteger v; memset(&v, 0, sizeof v); return v; }
-- (NSInteger)tabAccessoryEnvironment { NSInteger v; memset(&v, 0, sizeof v); return v; }
-- (NSInteger)verticalBarEdge { NSInteger v; memset(&v, 0, sizeof v); return v; }
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)traitCollectionWithTabAccessoryEnvironment:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UITraitListEnvironment
-@end
-
-@implementation UITraitNavigationTitleAlignment
-@end
-
-@implementation UITraitTabAccessoryEnvironment
-@end
-
 @implementation UIView (UIKitDeclared)
 static const char UIKitDeclaredKey_UIView_i_accessibilityIdentifier;
 - (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_accessibilityIdentifier); }
@@ -2028,36 +1887,12 @@ static const char UIKitDeclaredKey_UIView_i_maximumContentSizeCategory;
 static const char UIKitDeclaredKey_UIView_i_minimumContentSizeCategory;
 - (NSString *)minimumContentSizeCategory { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_minimumContentSizeCategory); }
 - (void)setMinimumContentSizeCategory:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_minimumContentSizeCategory, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UIView_i_overrideUserInterfaceStyle;
-- (NSInteger)overrideUserInterfaceStyle { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_overrideUserInterfaceStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setOverrideUserInterfaceStyle:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_overrideUserInterfaceStyle, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (UITraitCollection *)traitCollection { UITraitCollection * v; memset(&v, 0, sizeof v); return v; }
-- (id<UITraitOverrides>)traitOverrides { id<UITraitOverrides> v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UIView_i_transform3D;
 - (CATransform3D)transform3D { CATransform3D v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_transform3D); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setTransform3D:(CATransform3D)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_transform3D, [NSValue valueWithBytes:&v objCType:@encode(CATransform3D)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)traitCollectionDidChange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)unregisterForTraitChanges:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)updateTraitsIfNeeded { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIViewController (UIKitDeclared)
-static const char UIKitDeclaredKey_UIViewController_i_overrideUserInterfaceStyle;
-- (NSInteger)overrideUserInterfaceStyle { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_overrideUserInterfaceStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setOverrideUserInterfaceStyle:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIViewController_i_overrideUserInterfaceStyle, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (UITraitCollection *)traitCollection { UITraitCollection * v; memset(&v, 0, sizeof v); return v; }
-- (id<UITraitOverrides>)traitOverrides { id<UITraitOverrides> v; memset(&v, 0, sizeof v); return v; }
-- (id)overrideTraitCollectionForChildViewController:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setOverrideTraitCollection:(id)a0 forChildViewController:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)traitCollectionDidChange:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)unregisterForTraitChanges:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)updateTraitsIfNeeded { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIWebView (UIKitDeclared)
@@ -2068,14 +1903,6 @@ static const char UIKitDeclaredKey_UIWebView_i_dataDetectorTypes;
 
 @implementation UIWindow (UIKitDeclared)
 - (UILayoutGuide<UILayoutGuideAspectFitting> *)safeAreaAspectFitLayoutGuide { UILayoutGuide<UILayoutGuideAspectFitting> * v; memset(&v, 0, sizeof v); return v; }
-@end
-
-@implementation UIWindowScene (UIKitDeclared)
-- (id<UITraitOverrides>)traitOverrides { id<UITraitOverrides> v; memset(&v, 0, sizeof v); return v; }
-- (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)unregisterForTraitChanges:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIWindowSceneGeometry (UIKitDeclared)

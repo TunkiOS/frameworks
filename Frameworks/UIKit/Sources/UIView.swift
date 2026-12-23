@@ -342,6 +342,9 @@ extension UIView {
     /// laid out again from inside.
     @objc func layoutIfNeeded() {
         guard !record.laying else { return }
+        let outermost = window != nil && !TraitEnvironments.layingOut
+        if outermost { TraitEnvironments.layingOut = true; updateTraitsIfNeeded() }
+        defer { if outermost { TraitEnvironments.layingOut = false } }
         updateOwnPropertiesIfNeeded()
         if record.needsLayout {
             record.needsLayout = false
@@ -572,6 +575,7 @@ extension UIView {
         placeLayer(of: view)
         if oldWindow !== newWindow { moveSubtreeDidMove(view) }
         view.tintMoved(from: tintSources)
+        view.traitsMovedToWindow()
         view.didMoveToSuperview()
         didAddSubview(view)
         setNeedsLayout()

@@ -54,7 +54,7 @@ extension UIPresentationController {
 
     @objc var overrideTraitCollection: UITraitCollection? {
         get { traitOverride }
-        set { traitOverride = newValue }
+        set { traitOverride = newValue; TraitEnvironments.invalidate(self) }
     }
 }
 

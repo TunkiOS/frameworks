@@ -1,0 +1,87 @@
+import Foundation
+import ObjectiveC
+
+private nonisolated(unsafe) var viewTraitKey: UInt8 = 0
+
+@objc(UITraitEnvironment) @implementation
+extension UIView {
+    /// The traits as last brought up to date.
+    @objc var traitCollection: UITraitCollection { TraitEnvironments.collection(of: self) }
+
+    /// The values the view sets for itself and its subviews.
+    @objc(traitOverrides) var __traitOverrides: any __UITraitOverrides { traitState.overrides }
+
+    /// The interface style the view sets.
+    @objc var overrideUserInterfaceStyle: UIUserInterfaceStyle {
+        get { TraitEnvironments.overriddenStyle(of: self) }
+        set { TraitEnvironments.setOverriddenStyle(newValue, of: self) }
+    }
+
+    /// Brings waiting trait changes of the view and its subviews up to date.
+    @objc func updateTraitsIfNeeded() { TraitEnvironments.updateIfNeeded(self) }
+
+    /// A plain view does nothing.
+    @objc(traitCollectionDidChange:) func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {}
+
+    @objc(registerForTraitChanges:withHandler:)
+    func __registerForTraitChanges(_ traits: [any __UITraitDefinition.Type], withHandler handler: @escaping UITraitChangeHandler) -> any UITraitChangeRegistration {
+        TraitEnvironments.register(traits, on: self, callback: .handler(handler))
+    }
+
+    @objc(registerForTraitChanges:withTarget:action:)
+    func __registerForTraitChanges(_ traits: [any __UITraitDefinition.Type], withTarget target: Any, action: Selector) -> any UITraitChangeRegistration {
+        TraitEnvironments.register(traits, on: self, callback: .target(target as AnyObject, action))
+    }
+
+    @objc(registerForTraitChanges:withAction:)
+    func __registerForTraitChanges(_ traits: [any __UITraitDefinition.Type], withAction action: Selector) -> any UITraitChangeRegistration {
+        TraitEnvironments.register(traits, on: self, callback: .selfAction(action))
+    }
+
+    @objc(unregisterForTraitChanges:)
+    func __unregisterForTraitChanges(_ registration: any UITraitChangeRegistration) {
+        TraitEnvironments.unregister(registration, on: self)
+    }
+}
+
+extension UIView: TraitNode {
+    @nonobjc var traitState: TraitState {
+        TraitEnvironments.state(of: self, key: &viewTraitKey) { [weak self] in self }
+    }
+
+    /// The owning controller's traits, else the superview's, else (for a
+    /// window) its scene's or screen's, else the main screen's.
+    @nonobjc var containerTraits: UITraitCollection {
+        if let controller = record.owner as? UIViewController { return controller.traitCollection }
+        if let superview { return superview.traitCollection }
+        if let window = self as? UIWindow { return window.windowScene?.traitCollection ?? window.screen.traitCollection }
+        return UIScreen.main.traitCollection
+    }
+
+    /// The main screen's traits, for a view no controller owns.
+    @nonobjc var startingTraits: UITraitCollection? {
+        record.owner is UIViewController ? nil : UIScreen.main.traitCollection
+    }
+
+    /// The subviews, or the controllers that own them.
+    @nonobjc var traitChildren: [any TraitNode] {
+        subviews.map { subview in (subview.record.owner as? UIViewController).map { $0 as any TraitNode } ?? subview }
+    }
+
+    /// Tells the view, and redraws it when colors could look different.
+    @nonobjc func traitsChanged(from previous: UITraitCollection) {
+        traitCollectionDidChange(previous)
+        if traitCollection.hasDifferentColorAppearance(comparedTo: previous) { setNeedsDisplay() }
+    }
+
+    /// A view in a window is updated in its next layout pass.
+    @nonobjc func traitsNeedUpdate() {
+        if window != nil { setNeedsLayout() }
+    }
+
+    /// Brings the traits up to date after the view moved into a window.
+    @nonobjc func traitsMovedToWindow() {
+        guard window != nil else { return }
+        TraitEnvironments.refresh(self)
+    }
+}

@@ -13,9 +13,10 @@ extension UITabBarItem {
     /// An item with nothing in it.
     @objc override init() { super.init() }
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// An item read from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UITabBarItem initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        readTabArchive(coder)
     }
 
     /// An item with a title, an image and a tag.

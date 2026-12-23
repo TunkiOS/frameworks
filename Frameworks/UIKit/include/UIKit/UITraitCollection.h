@@ -345,11 +345,11 @@ NS_REFINED_FOR_SWIFT
 @protocol UITraitChangeObservable
 /// Calls a block, a target's action, or the object's own action, after any
 /// of the traits changes.
-- (id<UITraitChangeRegistration>)registerForTraitChanges:(NSArray<UITrait> *)traits withHandler:(UITraitChangeHandler)handler API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-- (id<UITraitChangeRegistration>)registerForTraitChanges:(NSArray<UITrait> *)traits withTarget:(id)target action:(SEL)action API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-- (id<UITraitChangeRegistration>)registerForTraitChanges:(NSArray<UITrait> *)traits withAction:(SEL)action API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (id<UITraitChangeRegistration>)registerForTraitChanges:(NSArray<UITrait> *)traits withHandler:(UITraitChangeHandler)handler NS_SWIFT_NAME(__registerForTraitChanges(_:withHandler:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (id<UITraitChangeRegistration>)registerForTraitChanges:(NSArray<UITrait> *)traits withTarget:(id)target action:(SEL)action NS_SWIFT_NAME(__registerForTraitChanges(_:withTarget:action:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (id<UITraitChangeRegistration>)registerForTraitChanges:(NSArray<UITrait> *)traits withAction:(SEL)action NS_SWIFT_NAME(__registerForTraitChanges(_:withAction:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// Ends a registration.
-- (void)unregisterForTraitChanges:(id<UITraitChangeRegistration>)registration API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+- (void)unregisterForTraitChanges:(id<UITraitChangeRegistration>)registration NS_SWIFT_NAME(__unregisterForTraitChanges(_:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @end
 
 NS_ASSUME_NONNULL_END

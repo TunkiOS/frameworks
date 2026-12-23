@@ -4,7 +4,7 @@
 // apart, and anything that is not a string reads as the type's zero.
 
 static NSString *_Nullable UIKitGeometryString(NSCoder *coder, NSString *key) {
-    id value = [coder decodeObjectForKey:key];
+    id value = [coder decodeObjectOfClass:[NSString class] forKey:key];
     return [value isKindOfClass:[NSString class]] ? value : nil;
 }
 

@@ -11,9 +11,10 @@ extension UIBarItem {
     /// An enabled item with nothing in it.
     @objc override init() { super.init() }
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// An item read from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIBarItem initWithCoder: is declared but has no implementation yet")
+        super.init()
+        readBarItemArchive(coder)
     }
 
     /// Whether the item can be used.
