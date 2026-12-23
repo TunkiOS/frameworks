@@ -278,7 +278,7 @@ __attribute__((objc_subclassing_restricted))
 @property (nonatomic, readonly) UIScrollEdgeEffect *rightEdgeEffect API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
 /// The recognizer of arrow presses that scroll; none, as presses do not
 /// reach recognizers here.
-@property (nonatomic, readonly) UIGestureRecognizer *directionalPressGestureRecognizer API_DEPRECATED("", tvos(9.0, 11.0)) API_UNAVAILABLE(watchos);
+@property (nonatomic, readonly) UIGestureRecognizer *directionalPressGestureRecognizer API_DEPRECATED("", tvos(9.0, 11.0)) API_UNAVAILABLE(watchos) API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 @end
 
 NS_ASSUME_NONNULL_END
