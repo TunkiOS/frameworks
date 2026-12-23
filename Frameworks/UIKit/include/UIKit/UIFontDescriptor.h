@@ -129,4 +129,31 @@ API_AVAILABLE(ios(7.0), watchos(2.0))
 + (UIFontDescriptor *)fontDescriptorWithName:(NSString *)fontName matrix:(CGAffineTransform)matrix;
 @end
 
+/// The largest title, above the others.
+extern UIFontTextStyle const UIFontTextStyleLargeTitle API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+/// An extra large title.
+extern UIFontTextStyle const UIFontTextStyleExtraLargeTitle API_AVAILABLE(ios(17.0), macCatalyst(13.1));
+/// A second extra large title, smaller than the first.
+extern UIFontTextStyle const UIFontTextStyleExtraLargeTitle2 API_AVAILABLE(ios(17.0), macCatalyst(13.1));
+/// The first level of title.
+extern UIFontTextStyle const UIFontTextStyleTitle1 API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+/// The second level of title.
+extern UIFontTextStyle const UIFontTextStyleTitle2 API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+/// The third level of title.
+extern UIFontTextStyle const UIFontTextStyleTitle3 API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+/// Headings.
+extern UIFontTextStyle const UIFontTextStyleHeadline API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+/// Text under headings.
+extern UIFontTextStyle const UIFontTextStyleSubheadline API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+/// Body text.
+extern UIFontTextStyle const UIFontTextStyleBody API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+/// Callouts.
+extern UIFontTextStyle const UIFontTextStyleCallout API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+/// Footnotes.
+extern UIFontTextStyle const UIFontTextStyleFootnote API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+/// Captions.
+extern UIFontTextStyle const UIFontTextStyleCaption1 API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+/// Secondary captions.
+extern UIFontTextStyle const UIFontTextStyleCaption2 API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+
 NS_ASSUME_NONNULL_END
