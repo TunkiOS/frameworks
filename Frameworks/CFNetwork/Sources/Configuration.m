@@ -5,6 +5,11 @@
 
 @interface NSURLSessionConfiguration ()
 @property (nullable, readwrite, copy) NSString *identifier;
+// Not in the headers for macOS. Nothing here reads them.
+/// The program that the loads are made for.
+@property (nullable, copy) NSString *_sourceApplicationBundleIdentifier;
+/// Where the other services that servers offer are remembered.
+@property (nullable, strong) id _alternativeServicesStorage;
 @end
 
 /// The properties hold what they are given; the loads read them.
@@ -94,6 +99,9 @@
     copy.protocolClasses = self.protocolClasses;
     copy->_usesClassicLoadingMode = _usesClassicLoadingMode;
     copy->_enablesEarlyData = _enablesEarlyData;
+    // QUIRK: a copy has no multipath type. Observed on macOS 27.0; the public test pins it.
+    copy._sourceApplicationBundleIdentifier = self._sourceApplicationBundleIdentifier;
+    copy._alternativeServicesStorage = self._alternativeServicesStorage;
     return copy;
 }
 
