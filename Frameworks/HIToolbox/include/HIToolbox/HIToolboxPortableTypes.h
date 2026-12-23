@@ -459,6 +459,31 @@ typedef UInt32 ATSFontRef;
 #include <HIToolbox/HIToolboxPortableTypes32.h>
 #endif
 
+/// QD's functions that the 32-bit Window Manager calls, which the 32-bit QD
+/// library exports: a window's port is a graphics world over the window's
+/// buffer, whose visible region an update limits.
+#if !defined(__LP64__)
+#ifdef __cplusplus
+extern "C" {
+#endif
+/// Makes a graphics world over memory the caller keeps.
+extern short NewGWorldFromPtr(GWorldPtr *offscreenGWorld, UInt32 pixelFormat, const Rect *boundsRect,
+                              CTabHandle cTable, GDHandle aGDevice, UInt32 flags, Ptr newBuffer, SInt32 rowBytes);
+/// Makes a port the current port.
+extern void SetPort(GrafPtr port);
+/// Makes an empty region.
+extern RgnHandle NewRgn(void);
+/// Makes a region the rectangle given.
+extern void RectRgn(RgnHandle rgn, const Rect *r);
+/// Frees a region.
+extern void DisposeRgn(RgnHandle rgn);
+/// Sets a port's visible region to a copy of a region.
+extern void SetPortVisibleRegion(CGrafPtr port, RgnHandle visRgn);
+#ifdef __cplusplus
+}
+#endif
+#endif
+
 #endif /* !defined(__APPLE__) */
 
 #endif /* __HITOOLBOXPORTABLETYPES__ */
