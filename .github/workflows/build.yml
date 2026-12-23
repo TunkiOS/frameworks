@@ -415,6 +415,53 @@ jobs:
       - run: Scripts/build-hitoolbox-32.sh ${{ matrix.arch }}
       - run: Scripts/test-hitoolbox-32.sh ${{ matrix.arch }}
 
+  # SwiftUI.framework, with SwiftUICore, AttributeGraph and RenderBox
+  # linked in (Scripts/build-swiftui.sh), with Xcode's toolchain, and the
+  # number of SwiftUI's Swift symbols it exports.
+  swiftui:
+    name: SwiftUI ${{ matrix.name }}
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS arm64
+            target: arm64-apple-macos15.0
+            artifact: macos-arm64
+          - name: macOS x86_64
+            target: x86_64-apple-macos15.0
+            artifact: macos-x86_64
+          - name: iOS arm64
+            target: arm64-apple-ios18.0
+            artifact: ios-arm64
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build SwiftUI
+        env:
+          OVERLAY_TARGET: ${{ matrix.target }}
+          CONFIGURATION: release
+        run: Scripts/build-swiftui.sh .build/swift-runtime/${{ matrix.artifact }}
+
+      - name: Count the exported symbols
+        run: |
+          nm -gU .build/swift-runtime/${{ matrix.artifact }}/SwiftUI.framework/SwiftUI | awk '{print $3}' \
+            | grep -c '^_$s7SwiftUI'
+
+      - name: Pack the framework
+        run: tar -czf swiftui-${{ matrix.artifact }}.tar.gz -C .build/swift-runtime/${{ matrix.artifact }} SwiftUI.framework
+
+      - name: Upload the framework
+        uses: actions/upload-artifact@v4
+        with:
+          name: swiftui-${{ matrix.artifact }}
+          path: swiftui-${{ matrix.artifact }}.tar.gz
+          retention-days: 7
+
   # Swift's runtime and standard library from swift.org's sources
   # (Scripts/build-swift-runtime.sh) for iOS arm64 and for macOS on both
   # architectures. The first build takes about an hour; the cache keeps the
