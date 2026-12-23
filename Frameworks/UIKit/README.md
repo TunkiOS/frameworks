@@ -173,8 +173,9 @@ What the library must keep to:
   set by Core Text; `NSStringDrawingContext`. Swift's factories of paths that
   have initializers are spelled `_compatPath` for Objective-C's sake.
 - `UIFont`: the system font (regular, bold, italic, by weight, monospaced),
-  named fonts from a small table, families, and metrics from the Core Text
-  font. Swift's `UIFont(name:size:)` is spelled
+  named fonts from a small table or else installed, families, and metrics from
+  the Core Text font. It and `UIFontDescriptor` are toll-free bridged with this
+  repository's Core Text (`Tests/FontBridgingTests.swift`). Swift's `UIFont(name:size:)` is spelled
   `UIFont.font(withName:size:)` here.
 - Auto Layout: `NSLayoutConstraint` (activation, priorities, the item and
   anchor forms, the visual format language), `NSLayoutAnchor` and its axis and
