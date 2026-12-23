@@ -16,7 +16,9 @@ API_AVAILABLE(macos(10.13), ios(11.0), macCatalyst(14.0), tvos(11.0), visionos(1
 @private
     AVCameraCalibrationDataInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) matrix_float3x3 intrinsicMatrix;
 @property (readonly, nonatomic) CGSize intrinsicMatrixReferenceDimensions;
