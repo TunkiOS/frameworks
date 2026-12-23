@@ -77,7 +77,7 @@ extension UTTypeReference {
     var referenceURL: URL? { record.referenceURL.flatMap { URL(string: $0) } }
     @objc(dynamic) var isDynamic: Bool { @objc(isDynamic) get { record.isDynamic } }
     @objc(declared) var isDeclared: Bool { @objc(isDeclared) get { record.isDeclared } }
-    @objc(publicType) var isPublicType: Bool { @objc(isPublicType) get { record.isPublic } }
+    @objc(publicType) var isPublic: Bool { @objc(isPublicType) get { record.isPublic } }
 
     // MARK: NSObject
 
@@ -135,7 +135,7 @@ extension UTTypeReference {
 @objc(UTTagSpecification) @implementation
 extension UTTypeReference {
     @objc(typesWithTag:tagClass:conformingToType:)
-    class func types(withTag tag: String, tagClass: String, conformingTo supertype: UTTypeReference?) -> [UTTypeReference] {
+    class func types(tag: String, tagClass: String, conformingTo supertype: UTTypeReference?) -> [UTTypeReference] {
         database.types(tag: tag, tagClass: tagClass, conformingTo: supertype?.identifier).map(TypeObjects.shared.object)
     }
 
