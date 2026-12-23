@@ -3,6 +3,7 @@
 
 // The frameworks the headers build on.
 __asm__(".linker_option \"-framework\", \"CoreFoundation\"");
+__asm__(".linker_option \"-framework\", \"CoreFoundation\"");
 __asm__(".linker_option \"-framework\", \"CoreGraphics\"");
 __asm__(".linker_option \"-framework\", \"CoreServices\"");
 __asm__(".linker_option \"-framework\", \"Foundation\"");

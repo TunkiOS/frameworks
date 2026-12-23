@@ -1,4 +1,4 @@
-#import "Internal.h"
+#import "Bonjour.h"
 #import <arpa/inet.h>
 #import <dns_sd.h>
 #import <sys/socket.h>
@@ -12,102 +12,17 @@ static NSDictionary<NSString *, NSNumber *> *Failure(NSInteger code, int domain)
 static NSDictionary<NSString *, NSNumber *> *ServiceFailure(NSInteger code) { return Failure(code, (int)kCFStreamErrorDomainNetServices); }
 static NSString *Text(const char *text) { return text ? @(text) ?: @"" : @""; }
 
-/// The queue on which the daemon answers. Nothing of the program's runs on it.
-static dispatch_queue_t ServiceQueue(void) {
+dispatch_queue_t CFNServiceQueue(void) {
     static dispatch_queue_t queue;
     static dispatch_once_t once;
-    dispatch_once(&once, ^{ queue = dispatch_queue_create("Bonjour", DISPATCH_QUEUE_SERIAL); });
+    dispatch_once(&once, ^{
+        queue = dispatch_queue_create("Bonjour", DISPATCH_QUEUE_SERIAL);
+        dispatch_queue_set_specific(queue, CFNServiceQueue, &queue, NULL);
+    });
     return queue;
 }
 
-// MARK: - Run loops
-
-/// Runs blocks in the run loops that a service or a browser is scheduled in, which are those of the thread that first uses it if the
-/// program chose none.
-HIDDEN @interface CFNMailbox : NSObject
-- (void)addTo:(NSRunLoop *)loop mode:(NSRunLoopMode)mode;
-- (void)removeFrom:(NSRunLoop *)loop mode:(NSRunLoopMode)mode;
-- (void)scheduleIfNeeded;
-- (void)post:(dispatch_block_t)block;
-- (void)close;
-@end
-
-@implementation CFNMailbox {
-    NSMutableArray<dispatch_block_t> *_blocks;
-    /// Pairs of a run loop and a mode.
-    NSMutableArray<NSArray *> *_places;
-    CFRunLoopSourceRef _source;
-}
-static void Deliver(void *info) {
-    CFNMailbox *mailbox = (__bridge CFNMailbox *)info;
-    NSArray<dispatch_block_t> *blocks;
-    @synchronized (mailbox) {
-        blocks = mailbox->_blocks;
-        mailbox->_blocks = [NSMutableArray array];
-    }
-    for (dispatch_block_t block in blocks) block();
-}
-- (instancetype)init {
-    if ((self = [super init])) {
-        _blocks = [NSMutableArray array];
-        _places = [NSMutableArray array];
-        CFRunLoopSourceContext context = {.info = (__bridge void *)self, .retain = CFRetain, .release = CFRelease, .perform = Deliver};
-        _source = CFRunLoopSourceCreate(NULL, 0, &context);
-    }
-    return self;
-}
-- (void)dealloc { CFRelease(_source); }
-/// The source keeps the mailbox until this.
-- (void)close { CFRunLoopSourceInvalidate(_source); }
-- (void)addTo:(NSRunLoop *)loop mode:(NSRunLoopMode)mode {
-    @synchronized (self) { if (![_places containsObject:@[loop, mode]]) [_places addObject:@[loop, mode]]; }
-    CFRunLoopAddSource(loop.getCFRunLoop, _source, (__bridge CFRunLoopMode)mode);
-    CFRunLoopWakeUp(loop.getCFRunLoop);
-}
-- (void)removeFrom:(NSRunLoop *)loop mode:(NSRunLoopMode)mode {
-    @synchronized (self) { [_places removeObject:@[loop, mode]]; }
-    CFRunLoopRemoveSource(loop.getCFRunLoop, _source, (__bridge CFRunLoopMode)mode);
-}
-- (void)scheduleIfNeeded {
-    @synchronized (self) { if (_places.count) return; }
-    [self addTo:NSRunLoop.currentRunLoop mode:NSDefaultRunLoopMode];
-}
-- (void)post:(dispatch_block_t)block {
-    NSArray<NSArray *> *places;
-    @synchronized (self) {
-        [_blocks addObject:block];
-        places = [_places copy];
-    }
-    CFRunLoopSourceSignal(_source);
-    for (NSArray *place in places) CFRunLoopWakeUp([place[0] getCFRunLoop]);
-}
-@end
-
 // MARK: - Requests
-
-/// What was asked of the daemon, with its answers. The handlers run on ServiceQueue(), and never after `cancel`.
-HIDDEN @interface CFNServiceRequest : NSObject {
-@public
-    void (^registered)(DNSServiceErrorType error, NSString *name, NSString *domain);
-    void (^resolved)(DNSServiceErrorType error, NSString *host, NSInteger port, NSData *text, uint32_t interface);
-    void (^addressed)(BOOL isAdded, NSData *address, BOOL hasMore);
-    void (^texted)(NSData *text);
-    /// A service, or a domain with an empty name and type.
-    void (^found)(DNSServiceErrorType error, BOOL isAdded, BOOL hasMore, uint32_t interface, NSArray<NSString *> *item);
-    /// Of a resolution, on ServiceQueue().
-    NSString *host;
-    NSInteger port;
-    NSData *text;
-    NSMutableArray<NSData *> *addresses;
-    BOOL wasTold;
-}
-/// Asks something. The block fills in the reference, with this object as the context of the callback.
-- (DNSServiceErrorType)start:(DNSServiceErrorType (^)(DNSServiceRef *reference, void *context))ask;
-- (DNSServiceErrorType)updateText:(NSData *)text;
-/// Listens on a port, or any if it is 0, and returns the port, or 0 with the error in errno.
-- (int)listenOn:(int)wanted accepted:(void (^)(int connection))accepted;
-- (void)cancel;
-@end
 
 @implementation CFNServiceRequest {
     NSMutableArray<NSValue *> *_references;
@@ -128,7 +43,7 @@ HIDDEN @interface CFNServiceRequest : NSObject {
     void *context = (__bridge_retained void *)self;
     DNSServiceErrorType error = ask(&reference, context);
     if (error == kDNSServiceErr_NoError) {
-        error = DNSServiceSetDispatchQueue(reference, ServiceQueue());
+        error = DNSServiceSetDispatchQueue(reference, CFNServiceQueue());
         if (error != kDNSServiceErr_NoError) DNSServiceRefDeallocate(reference);
     }
     // Each reference has the request once.
@@ -163,7 +78,7 @@ HIDDEN @interface CFNServiceRequest : NSObject {
         }
         chosen = ntohs(isSix ? six.sin6_port : four.sin_port);
         fcntl(listener, F_SETFL, O_NONBLOCK);
-        dispatch_source_t source = dispatch_source_create(DISPATCH_SOURCE_TYPE_READ, (uintptr_t)listener, 0, ServiceQueue());
+        dispatch_source_t source = dispatch_source_create(DISPATCH_SOURCE_TYPE_READ, (uintptr_t)listener, 0, CFNServiceQueue());
         dispatch_source_set_event_handler(source, ^{
             int connection = accept(listener, NULL, NULL);
             if (connection < 0) return;
@@ -216,7 +131,29 @@ static void DNSSD_API Browsed(DNSServiceRef reference, DNSServiceFlags flags, ui
 }
 static void DNSSD_API Enumerated(DNSServiceRef reference, DNSServiceFlags flags, uint32_t interface, DNSServiceErrorType error, const char *domain, void *context) {
     CFNServiceRequest *request = (__bridge CFNServiceRequest *)context;
+    if (flags & kDNSServiceFlagsDefault) request->defaultDomain = Text(domain);
     if (request->found) request->found(error, flags & kDNSServiceFlagsAdd, flags & kDNSServiceFlagsMoreComing, interface, @[@"", @"", Text(domain)]);
+}
+
+- (DNSServiceErrorType)registerName:(NSString *)name type:(NSString *)type domain:(NSString *)domain port:(NSInteger)number text:(NSData *)record flags:(DNSServiceFlags)flags {
+    return [self start:^(DNSServiceRef *reference, void *context) {
+        return DNSServiceRegister(reference, flags, kDNSServiceInterfaceIndexAny, name.UTF8String, type.UTF8String, domain.UTF8String, NULL, htons((uint16_t)number),
+                                  (uint16_t)record.length, record.length ? record.bytes : NULL, Registered, context);
+    }];
+}
+- (DNSServiceErrorType)watchTextOf:(NSString *)name type:(NSString *)type domain:(NSString *)domain {
+    char whole[kDNSServiceMaxDomainName];
+    if (DNSServiceConstructFullName(whole, name.UTF8String, type.UTF8String, domain.length ? domain.UTF8String : "local.") != 0) return kDNSServiceErr_BadParam;
+    const char *address = whole;
+    return [self start:^(DNSServiceRef *reference, void *context) {
+        return DNSServiceQueryRecord(reference, kDNSServiceFlagsLongLivedQuery, kDNSServiceInterfaceIndexAny, address, kDNSServiceType_TXT, kDNSServiceClass_IN, Texted, context);
+    }];
+}
+- (DNSServiceErrorType)searchForDomains:(DNSServiceFlags)flags {
+    return [self start:^(DNSServiceRef *reference, void *context) { return DNSServiceEnumerateDomains(reference, flags, kDNSServiceInterfaceIndexAny, Enumerated, context); }];
+}
+- (DNSServiceErrorType)searchForType:(NSString *)type domain:(NSString *)domain flags:(DNSServiceFlags)flags {
+    return [self start:^(DNSServiceRef *reference, void *context) { return DNSServiceBrowse(reference, flags, kDNSServiceInterfaceIndexAny, type.UTF8String, domain.UTF8String, Browsed, context); }];
 }
 @end
 
@@ -245,7 +182,7 @@ HIDDEN @interface CFNAcceptedConnection : NSObject {
 @end
 typedef void (^CFNServiceTeller)(void (^block)(NSNetService *service));
 /// What runs blocks in the run loops of a service, as long as it still has the request by then. It doesn't hold the service, which may
-/// go away at any time but not on ServiceQueue().
+/// go away at any time but not on CFNServiceQueue().
 static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNServiceRequest *request) {
     __weak NSNetService *weakService = service;
     __weak CFNServiceRequest *weakRequest = request;
@@ -288,12 +225,12 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
 - (instancetype)init { return [self initWithDomain:(NSString *_Nonnull)nil type:@"" name:@""]; }
 - (void)dealloc {
     CFNServiceRequest *request = _request, *monitor = _monitor;
-    dispatch_sync(ServiceQueue(), ^{ [request cancel]; [monitor cancel]; });
+    dispatch_sync(CFNServiceQueue(), ^{ [request cancel]; [monitor cancel]; });
     [_mailbox close];
 }
 
-- (void)scheduleInRunLoop:(NSRunLoop *)loop forMode:(NSRunLoopMode)mode { [_mailbox addTo:loop mode:mode]; }
-- (void)removeFromRunLoop:(NSRunLoop *)loop forMode:(NSRunLoopMode)mode { [_mailbox removeFrom:loop mode:mode]; }
+- (void)scheduleInRunLoop:(NSRunLoop *)loop forMode:(NSRunLoopMode)mode { [_mailbox addTo:loop.getCFRunLoop mode:(__bridge CFRunLoopMode)mode]; }
+- (void)removeFromRunLoop:(NSRunLoop *)loop forMode:(NSRunLoopMode)mode { [_mailbox removeFrom:loop.getCFRunLoop mode:(__bridge CFRunLoopMode)mode]; }
 
 - (id<NSNetServiceDelegate>)delegate { return _receiver; }
 - (void)setDelegate:(id<NSNetServiceDelegate>)delegate { _receiver = delegate; }
@@ -325,7 +262,7 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
     CFNServiceRequest *request = _request;
     _request = nil;
     _isPublishing = NO;
-    if (request) dispatch_sync(ServiceQueue(), ^{ [request cancel]; });
+    if (request) dispatch_sync(CFNServiceQueue(), ^{ [request cancel]; });
 }
 - (void)stop {
     [self endRequest];
@@ -355,7 +292,7 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
     __block int port = (int)_number, cause = 0;
     __block DNSServiceErrorType error = kDNSServiceErr_NoError;
     DNSServiceFlags flags = self.peerFlags | (options & NSNetServiceNoAutoRename ? kDNSServiceFlagsNoAutoRename : 0);
-    dispatch_sync(ServiceQueue(), ^{
+    dispatch_sync(CFNServiceQueue(), ^{
         if (options & NSNetServiceListenForConnections) {
             port = [request listenOn:port accepted:^(int connection) {
                 CFNAcceptedConnection *accepted = [CFNAcceptedConnection new];
@@ -364,10 +301,7 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
             }];
             if (port == 0) { cause = errno; return; }
         }
-        error = [request start:^(DNSServiceRef *reference, void *context) {
-            return DNSServiceRegister(reference, flags, kDNSServiceInterfaceIndexAny, self->_serviceName.UTF8String, self->_serviceType.UTF8String, self->_serviceDomain.UTF8String, NULL,
-                                      htons((uint16_t)port), (uint16_t)self->_text.length, self->_text.length ? self->_text.bytes : NULL, Registered, context);
-        }];
+        error = [request registerName:self->_serviceName type:self->_serviceType domain:self->_serviceDomain port:port text:self->_text flags:flags];
         if (error != kDNSServiceErr_NoError) [request cancel];
     });
     if (cause || error != kDNSServiceErr_NoError) {
@@ -422,9 +356,8 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
     if (error != kDNSServiceErr_NoError) { [self failToResolve:ServiceFailure(CFNServiceErrorCode(error))]; return; }
     _request = request;
     if ([_receiver respondsToSelector:@selector(netServiceWillResolve:)]) [_receiver netServiceWillResolve:self];
-    if (timeout > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(timeout * NSEC_PER_SEC)), ServiceQueue(), ^{ tell(^(NSNetService *service) { [service endResolving]; }); });
+    if (timeout > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(timeout * NSEC_PER_SEC)), CFNServiceQueue(), ^{ tell(^(NSNetService *service) { [service endResolving]; }); });
 }
-/// Asks for the host of a service, and then for the host's addresses. The answers come on ServiceQueue().
 + (DNSServiceErrorType)resolve:(NSString *)name type:(NSString *)type domain:(NSString *)domain flags:(DNSServiceFlags)flags request:(CFNServiceRequest *)request
                         answer:(void (^)(DNSServiceErrorType error, NSString *host, NSInteger port, NSData *text, NSArray<NSData *> *addresses))answer {
     __unsafe_unretained CFNServiceRequest *asked = request;
@@ -446,7 +379,7 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
         answer(kDNSServiceErr_NoError, asked->host, asked->port, asked->text, [asked->addresses copy]);
     };
     __block DNSServiceErrorType error;
-    dispatch_sync(ServiceQueue(), ^{
+    dispatch_sync(CFNServiceQueue(), ^{
         error = [request start:^(DNSServiceRef *reference, void *context) {
             return DNSServiceResolve(reference, flags, kDNSServiceInterfaceIndexAny, name.UTF8String, type.UTF8String, domain.UTF8String, Resolved, context);
         }];
@@ -465,7 +398,7 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
 - (void)endResolving {
     __block BOOL wasFound;
     CFNServiceRequest *request = _request;
-    dispatch_sync(ServiceQueue(), ^{ wasFound = request->wasTold || request->addresses.count; });
+    dispatch_sync(CFNServiceQueue(), ^{ wasFound = request->wasTold || request->addresses.count; });
     if (wasFound) [self stop]; else [self endRequestWithFailure:ServiceFailure(NSNetServicesTimeoutError)];
 }
 
@@ -485,17 +418,17 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
         CFNMakeLateStreams(&input, &output, ^(void (^found)(NSString *, NSInteger)) {
             CFNServiceRequest *request = [CFNServiceRequest new];
             __block BOOL isDone = NO;
-            // The block keeps the request until it is done, on ServiceQueue().
+            // The block keeps the request until it is done, on CFNServiceQueue().
             void (^finish)(NSString *, NSInteger) = ^(NSString *host, NSInteger port) {
                 if (isDone) return;
                 isDone = YES;
-                dispatch_async(ServiceQueue(), ^{ [request cancel]; });
+                dispatch_async(CFNServiceQueue(), ^{ [request cancel]; });
                 found(host, port);
             };
             DNSServiceErrorType error = [NSNetService resolve:name type:type domain:domain flags:flags request:request answer:^(DNSServiceErrorType error, NSString *host, NSInteger port, NSData *text, NSArray<NSData *> *addresses) {
                 finish(error == kDNSServiceErr_NoError ? host : nil, port);
             }];
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, error != kDNSServiceErr_NoError ? 0 : 30 * (int64_t)NSEC_PER_SEC), ServiceQueue(), ^{ finish(nil, 0); });
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, error != kDNSServiceErr_NoError ? 0 : 30 * (int64_t)NSEC_PER_SEC), CFNServiceQueue(), ^{ finish(nil, 0); });
         });
     }
     if (inputStream) *inputStream = input;
@@ -519,7 +452,7 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
     NSData *text = data ? [data copy] : [NSData data];
     CFNServiceRequest *request = _isPublishing ? _request : nil;
     __block DNSServiceErrorType error = kDNSServiceErr_NoError;
-    if (request) dispatch_sync(ServiceQueue(), ^{ error = [request updateText:text]; });
+    if (request) dispatch_sync(CFNServiceQueue(), ^{ error = [request updateText:text]; });
     if (error != kDNSServiceErr_NoError) return NO;
     _text = text;
     return YES;
@@ -527,19 +460,12 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
 
 - (void)startMonitoring {
     if (_monitor) return;
-    char name[kDNSServiceMaxDomainName];
-    if (DNSServiceConstructFullName(name, _serviceName.UTF8String, _serviceType.UTF8String, _serviceDomain.length ? _serviceDomain.UTF8String : "local.") != 0) return;
     [_mailbox scheduleIfNeeded];
     CFNServiceRequest *request = [CFNServiceRequest new];
     CFNServiceTeller tell = Teller(self, _mailbox, request);
     request->texted = ^(NSData *text) { tell(^(NSNetService *service) { [service changedText:text]; }); };
-    const char *whole = name;
     __block DNSServiceErrorType error;
-    dispatch_sync(ServiceQueue(), ^{
-        error = [request start:^(DNSServiceRef *reference, void *context) {
-            return DNSServiceQueryRecord(reference, kDNSServiceFlagsLongLivedQuery, kDNSServiceInterfaceIndexAny, whole, kDNSServiceType_TXT, kDNSServiceClass_IN, Texted, context);
-        }];
-    });
+    dispatch_sync(CFNServiceQueue(), ^{ error = [request watchTextOf:self->_serviceName type:self->_serviceType domain:self->_serviceDomain]; });
     if (error == kDNSServiceErr_NoError) _monitor = request;
 }
 - (void)changedText:(NSData *)text {
@@ -549,7 +475,7 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
 - (void)stopMonitoring {
     CFNServiceRequest *monitor = _monitor;
     _monitor = nil;
-    if (monitor) dispatch_sync(ServiceQueue(), ^{ [monitor cancel]; });
+    if (monitor) dispatch_sync(CFNServiceQueue(), ^{ [monitor cancel]; });
 }
 @end
 
@@ -573,20 +499,20 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
 - (void)setDelegate:(id<NSNetServiceBrowserDelegate>)delegate { _receiver = delegate; }
 - (BOOL)includesPeerToPeer { return _hasPeers; }
 - (void)setIncludesPeerToPeer:(BOOL)value { _hasPeers = value; }
-- (void)scheduleInRunLoop:(NSRunLoop *)loop forMode:(NSRunLoopMode)mode { [_mailbox addTo:loop mode:mode]; }
-- (void)removeFromRunLoop:(NSRunLoop *)loop forMode:(NSRunLoopMode)mode { [_mailbox removeFrom:loop mode:mode]; }
+- (void)scheduleInRunLoop:(NSRunLoop *)loop forMode:(NSRunLoopMode)mode { [_mailbox addTo:loop.getCFRunLoop mode:(__bridge CFRunLoopMode)mode]; }
+- (void)removeFromRunLoop:(NSRunLoop *)loop forMode:(NSRunLoopMode)mode { [_mailbox removeFrom:loop.getCFRunLoop mode:(__bridge CFRunLoopMode)mode]; }
 
 - (void)searchForBrowsableDomains { [self searchForDomains:kDNSServiceFlagsBrowseDomains]; }
 - (void)searchForRegistrationDomains { [self searchForDomains:kDNSServiceFlagsRegistrationDomains]; }
 - (void)searchForDomains:(DNSServiceFlags)flags {
-    [self search:^(DNSServiceRef *reference, void *context) { return DNSServiceEnumerateDomains(reference, flags, kDNSServiceInterfaceIndexAny, Enumerated, context); }];
+    [self search:^(CFNServiceRequest *request) { return [request searchForDomains:flags]; }];
 }
 - (void)searchForServicesOfType:(NSString *)type inDomain:(NSString *)domain {
     DNSServiceFlags flags = _hasPeers ? kDNSServiceFlagsIncludeAWDL : 0;
-    [self search:^(DNSServiceRef *reference, void *context) { return DNSServiceBrowse(reference, flags, kDNSServiceInterfaceIndexAny, type.UTF8String, domain.UTF8String, Browsed, context); }];
+    [self search:^(CFNServiceRequest *request) { return [request searchForType:type domain:domain flags:flags]; }];
 }
 
-- (void)search:(DNSServiceErrorType (^)(DNSServiceRef *reference, void *context))ask {
+- (void)search:(DNSServiceErrorType (^)(CFNServiceRequest *request))ask {
     if (_request) { [self fail:NSNetServicesActivityInProgress]; return; }
     [_mailbox scheduleIfNeeded];
     CFNServiceRequest *request = [CFNServiceRequest new];
@@ -613,7 +539,7 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
             tell(^(NSNetServiceBrowser *browser) { [browser tellOf:change[0] isFound:[change[1] boolValue] hasMore:[change[2] boolValue]]; });
     };
     __block DNSServiceErrorType error;
-    dispatch_sync(ServiceQueue(), ^{ error = [request start:ask]; });
+    dispatch_sync(CFNServiceQueue(), ^{ error = ask(request); });
     if (error != kDNSServiceErr_NoError) { [self fail:CFNServiceErrorCode(error)]; return; }
     _request = request;
     if ([_receiver respondsToSelector:@selector(netServiceBrowserWillSearch:)]) [_receiver netServiceBrowserWillSearch:self];
@@ -634,7 +560,7 @@ static CFNServiceTeller Teller(NSNetService *service, CFNMailbox *mailbox, CFNSe
 - (void)endRequest {
     CFNServiceRequest *request = _request;
     _request = nil;
-    if (request) dispatch_sync(ServiceQueue(), ^{ [request cancel]; });
+    if (request) dispatch_sync(CFNServiceQueue(), ^{ [request cancel]; });
 }
 - (void)stop {
     if (!_request) return;

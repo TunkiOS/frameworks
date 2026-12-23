@@ -143,7 +143,7 @@ func readerHasStarted(_ reader: AnyObject) -> Bool { (reader as! Reader).reader.
 @_cdecl("CFNReaderRead")
 func readerRead(_ reader: AnyObject, _ data: NSData?, _ code: UnsafeMutablePointer<Int>) -> NSArray? {
     func object(_ head: HTTPResponseReader.Head) -> NSDictionary {
-        ["status": head.status, "version": head.version, "headers": head.headers.dictionary, "size": head.size, "keepsAlive": head.keepsAlive]
+        ["status": head.status, "reason": head.reason, "version": head.version, "headers": head.headers.dictionary, "size": head.size, "keepsAlive": head.keepsAlive]
     }
     do {
         let reader = reader as! Reader
