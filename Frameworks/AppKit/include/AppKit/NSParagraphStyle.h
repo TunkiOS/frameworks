@@ -24,7 +24,11 @@ typedef NS_ENUM(NSUInteger, NSLineBreakMode) {
 };
 
 /// A tab stop: where a tab moves the text to, and how the text after it lines up there.
-@interface NSTextTab : NSObject <NSCopying>
+@interface NSTextTab : NSObject <NSCopying, NSSecureCoding>
+/// Reads a tab stop from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+/// Writes the stop's place, alignment and options to an archive.
+- (void)encodeWithCoder:(NSCoder *)coder;
 /// The characters that end a column at a decimal tab: the locale's decimal separator, or the current locale's.
 + (NSCharacterSet *)columnTerminatorsForLocale:(nullable NSLocale *)aLocale;
 /// A tab stop at the location, lining text up by the alignment.
@@ -48,8 +52,10 @@ typedef NS_ENUM(NSUInteger, NSLineBreakMode) {
 /// one is a value; NSMutableParagraphStyle can be changed. The distances
 /// are in points.
 NS_SWIFT_UI_ACTOR
-@interface NSParagraphStyle : NSObject <NSCopying, NSMutableCopying>
+@interface NSParagraphStyle : NSObject <NSCopying, NSMutableCopying, NSSecureCoding>
 
+/// Reads a style from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 /// The style with everything at its default: natural alignment, word wrapping, no indents and no extra spacing. A shared object.
 @property (class, readonly, copy) NSParagraphStyle *defaultParagraphStyle NS_SWIFT_NAME(default);
 /// The direction text in the language is written in, or the user's language's for nil. CoreText asks the class this.
