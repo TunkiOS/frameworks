@@ -70,12 +70,14 @@ extension SKUniform {
     @objc(initWithName:matrixFloat3x3:) init(name: String, matrixFloat3x3 value: matrix_float3x3) { super.init(); configure(name: name, type: 6); put(Self.flat(value), type: 6) }
     @objc(initWithName:matrixFloat4x4:) init(name: String, matrixFloat4x4 value: matrix_float4x4) { super.init(); configure(name: name, type: 7); put(Self.flat(value), type: 7) }
     @objc(init) public required override init() { super.init(); configure(name: "", type: 0) }
+    /// Reads the name, the type and the value.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        configure(name: (coder.decodeObject(of: NSString.self, forKey: "name") as String?) ?? "", type: 0)
+        readArchive(coder)
     }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { coder.encode(uniformName, forKey: "name") }
+    /// Writes the name, the type and the value.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { writeArchive(coder) }
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
         let result = SKUniform(name: uniformName)
         result.typeCode = typeCode
@@ -184,5 +186,35 @@ extension SKUniform {
         case 8: return .texture(textureReference?.engineTexture ?? .none)
         default: return .float(components[0])
         }
+    }
+}
+
+extension SKUniform {
+    /// The keys of the types whose values are lists of numbers, with how many each has.
+    @nonobjc private static let lists: [Int: (key: String, count: Int)] = [
+        2: ("_floatVector2Value", 2), 3: ("_floatVector3Value", 3), 4: ("_floatVector4Value", 4),
+        5: ("_floatMatrix2Value", 4), 6: ("_floatMatrix3Value", 9), 7: ("_floatMatrix4Value", 16),
+    ]
+
+    @nonobjc final func writeArchive(_ coder: NSCoder) {
+        coder.encode(uniformName, forKey: "_name")
+        coder.encode(typeCode, forKey: "_type")
+        if typeCode == 1 { coder.encode(components[0], forKey: "_floatValue") }
+        if typeCode == 8 { coder.encode(textureReference, forKey: "_textureValue") }
+        if let list = Self.lists[typeCode] {
+            coder.encode(components.prefix(list.count).map { NSNumber(value: $0) } as NSArray, forKey: list.key)
+        }
+    }
+
+    @nonobjc final func readArchive(_ coder: NSCoder) {
+        let type = coder.decodeInteger(forKey: "_type")
+        configure(name: coder.string("_name") ?? "", type: (0...8).contains(type) ? type : 0)
+        if typeCode == 1 { components[0] = coder.decodeFloat(forKey: "_floatValue") }
+        if typeCode == 8 { textureReference = coder.decodeObject(of: SKTexture.self, forKey: "_textureValue") }
+        if let list = Self.lists[typeCode] {
+            let values = coder.objects(of: NSNumber.self, forKey: list.key)
+            for (index, value) in values.prefix(list.count).enumerated() { components[index] = value.floatValue }
+        }
+        if typeCode != 0 { publish() }
     }
 }
