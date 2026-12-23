@@ -13,7 +13,7 @@ enum __attribute__((enum_extensibility(open))) MKDistanceFormatterUnits : NSUInt
 typedef enum MKDistanceFormatterUnits MKDistanceFormatterUnits;
 
 /// What distances are given in.
-enum API_AVAILABLE(macos(10.9), tvos(9.2)) MKDistanceFormatterUnits : NSUInteger {
+enum API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.2)) MKDistanceFormatterUnits : NSUInteger {
     /// What the locale uses.
     MKDistanceFormatterUnitsDefault,
     /// Meters and kilometers.
@@ -27,7 +27,7 @@ enum __attribute__((enum_extensibility(open))) MKDistanceFormatterUnitStyle : NS
 typedef enum MKDistanceFormatterUnitStyle MKDistanceFormatterUnitStyle;
 
 /// How units are written.
-enum API_AVAILABLE(macos(10.9), tvos(9.2)) MKDistanceFormatterUnitStyle : NSUInteger {
+enum API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.2)) MKDistanceFormatterUnitStyle : NSUInteger {
     /// As there is room.
     MKDistanceFormatterUnitStyleDefault = 0,
     /// Short.
@@ -37,7 +37,7 @@ enum API_AVAILABLE(macos(10.9), tvos(9.2)) MKDistanceFormatterUnitStyle : NSUInt
 };
 
 /// Turns distances into text.
-__attribute__((visibility("default"))) API_AVAILABLE(macos(10.9), tvos(9.2))
+__attribute__((visibility("default"))) API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.2))
 @interface MKDistanceFormatter : NSFormatter
 /// A distance in meters as text.
 - (nonnull NSString *)stringFromDistance:(CLLocationDistance)distance;
