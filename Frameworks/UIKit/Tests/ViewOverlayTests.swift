@@ -188,10 +188,7 @@ private func traitText(_ traits: UITraitCollection) -> String {
     check(plain.baselineOffsetFromBottom == nil, "an image has no baseline at first")
     check(plain.withBaselineOffset(fromBottom: 3).baselineOffsetFromBottom == 3, "a baseline reads back")
     check(plain.withBaselineOffset(fromBottom: 0).baselineOffsetFromBottom == 0, "a zero baseline is kept")
-    // Checked only where system symbol images resolve; ours has none yet.
-    if UIImage(systemName: "speaker.wave.3") != nil {
-        check(UIImage(systemName: "speaker.wave.3", variableValue: 0.5) != nil, "a variable symbol")
-    }
+    check(UIImage(systemName: "speaker.wave.3", variableValue: 0.5) != nil, "a variable symbol")
     check(UIImage(systemName: "no.such.symbol.here", variableValue: 0.5) == nil && UIImage(named: "no-such-image", variableValue: 0.5) == nil, "missing images are nil")
 
     // Symbol effects are not drawn off a window.
@@ -211,12 +208,10 @@ private func traitText(_ traits: UITraitCollection) -> String {
     RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
     check(log == ["pulse2 false", "variable false"], "removing every effect ends them in order: \(log)")
     log = []
-    // Checked only where system symbol images resolve; ours has none yet.
-    if let next = UIImage(systemName: "star.fill") {
-        imageView.setSymbolImage(next, contentTransition: .replace) { _ in log.append("set") }
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
-        check(imageView.image == next && log.isEmpty, "a symbol transition shows the new image and runs no completion: \(log)")
-    }
+    let next = UIImage(systemName: "star.fill")!
+    imageView.setSymbolImage(next, contentTransition: .replace) { _ in log.append("set") }
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+    check(imageView.image == next && log.isEmpty, "a symbol transition shows the new image and runs no completion: \(log)")
 
     if #available(iOS 26.0, *) {
         let replace = UISymbolContentTransition(.replace)

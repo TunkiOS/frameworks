@@ -291,9 +291,17 @@ What the library must keep to:
   file's `@2x` name gives), PNG and JPEG encoding, `imageNamed:` that falls
   back to the main bundle's files (the best `@Nx` and `~iphone`/`~ipad`
   variant for the screen), and `UIImageConfiguration` and
-  `UIImageSymbolConfiguration` as values. System symbols are not built in:
-  `systemImageNamed:` gives an image the program registered
-  (`_compatRegisterSystemImage:named:`), else nil.
+  `UIImageSymbolConfiguration` as values. `systemImageNamed:` gives an image
+  the program registered (`_compatRegisterSystemImage:named:`), else the
+  symbol drawn from the Cacao package's `CacaoSymbols`: about 600 names and
+  their `.fill` variants, from Phosphor Icons, so they look like Phosphor's,
+  not Apple's. The image is drawn black at the main screen's scale, sized for
+  the configuration's point size or text style (17 points by default), scale
+  and weight, with a baseline; an image view tints it. A configuration
+  applied to it draws it again. Each image is square, where the system's
+  follow each symbol's shape. Unknown names are nil. One color only: no
+  hierarchical, palette or multicolor layers, and variable values are
+  ignored.
 - `UIImageView`: the image, or the highlighted image while highlighted, in
   the layer's contents at the image's scale, with the content mode turned
   into the layer's gravity (which view drawing now follows); the image's
@@ -949,9 +957,11 @@ page control's dots (`PageIndicators.swift`). It is
 a dynamic library built with SwiftPM (`Private/PackageBuild`) because it
 depends on a package:
 
-- [Cacao](https://github.com/PureSwift/Cacao) (MIT), from 0.8.2: its
+- [Cacao](https://github.com/PureSwift/Cacao) (MIT), from 0.8.3: its
   `CacaoScrollPhysics` product, for scrolling velocity, deceleration, rubber
-  banding and spring-back.
+  banding and spring-back, and its `CacaoSymbols` product, for the drawings
+  of system symbols. Those drawings come from Phosphor Icons (MIT), whose
+  notice Cacao's `ThirdPartyLicenses.md` carries.
 
 It also holds the constraint solver (`LayoutSolver`), the model a view tree
 is turned into (`ConstraintLayout`), the visual format parser, the stack
@@ -1169,7 +1179,8 @@ Written since the lists above, which they replace where the two differ:
   responders' `buildMenuWithBuilder:`. The configuration's preferences do not
   yet take standard groups out of the menu bar.
 - The "Scan Text" action of `captureTextFromCamera(responder:identifier:)`.
-  Its standard symbol image is asked for by name and is nil here.
+  Its standard symbol image, `text.viewfinder`, has no drawing here, so it
+  is nil.
 - A bar button item's symbol effects, which are not played; a symbol image
   set with a content transition is set at once.
 
@@ -1322,6 +1333,5 @@ written, in their own files under `Sources/Overlay/`, with tests in
 
 Differences: a collection made with `UITraitCollection(traitsFrom:)` keeps
 every collection's Swift traits, where the system keeps only the first's. A
-symbol image has no baseline here; the system's have one. A
 `UISymbolContentTransition` made in Objective-C, or copied, reads in Swift as
 the replace transition with default options.

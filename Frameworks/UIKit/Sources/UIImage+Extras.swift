@@ -70,7 +70,18 @@ extension UIImage {
 
     @objc(imageWithConfiguration:) func withConfiguration(_ configuration: UIImage.Configuration) -> UIImage {
         let base: UIImage.Configuration = record.configuration ?? (isSymbolImage ? UIImage.SymbolConfiguration() : UIImage.Configuration())
-        return variant { $0.configuration = base.applying(configuration) }
+        let merged = base.applying(configuration)
+        // A drawn symbol is drawn again for the new size, scale and weight,
+        // keeping how this image is rendered.
+        if let name = record.symbolName, let drawn = SymbolImages.image(named: name, configuration: merged) {
+            return drawn.variant { made in
+                made.renderingMode = record.renderingMode
+                made.tintColor = record.tintColor
+                made.flipsForRightToLeft = record.flipsForRightToLeft
+                made.configuration = merged
+            }
+        }
+        return variant { $0.configuration = merged }
     }
 
     @objc var symbolConfiguration: UIImage.SymbolConfiguration? {
@@ -144,8 +155,10 @@ extension UIImage {
     }
 
     @objc(systemImageNamed:withConfiguration:) class func image(systemName name: String, withConfiguration configuration: UIImage.Configuration?) -> UIImage? {
-        guard let found = UIImage(systemName: name) else { return nil }
-        return configuration.map { found.withConfiguration($0) } ?? found
+        if let registered = ImageFiles.symbol(name) {
+            return configuration.map { registered.withConfiguration($0) } ?? registered
+        }
+        return SymbolImages.image(named: name, configuration: configuration)
     }
 
     @objc(systemImageNamed:compatibleWithTraitCollection:) class func image(systemName name: String, compatibleWith traitCollection: UITraitCollection?) -> UIImage? {
@@ -230,13 +243,13 @@ private enum SimpleSymbol {
 
 @objc(PreconfiguredSystemImages) @implementation
 extension UIImage {
-    @objc(actionsImage) class var actions: UIImage { UIImage(systemName: SimpleSymbol.actions.name) ?? SimpleSymbol.actions.image }
+    @objc(actionsImage) class var actions: UIImage { ImageFiles.symbol(SimpleSymbol.actions.name) ?? SimpleSymbol.actions.image }
 
-    @objc(addImage) class var add: UIImage { UIImage(systemName: SimpleSymbol.add.name) ?? SimpleSymbol.add.image }
+    @objc(addImage) class var add: UIImage { ImageFiles.symbol(SimpleSymbol.add.name) ?? SimpleSymbol.add.image }
 
-    @objc(removeImage) class var remove: UIImage { UIImage(systemName: SimpleSymbol.remove.name) ?? SimpleSymbol.remove.image }
+    @objc(removeImage) class var remove: UIImage { ImageFiles.symbol(SimpleSymbol.remove.name) ?? SimpleSymbol.remove.image }
 
-    @objc(checkmarkImage) class var checkmark: UIImage { UIImage(systemName: SimpleSymbol.checkmark.name) ?? SimpleSymbol.checkmark.image }
+    @objc(checkmarkImage) class var checkmark: UIImage { ImageFiles.symbol(SimpleSymbol.checkmark.name) ?? SimpleSymbol.checkmark.image }
 
     @objc(strokedCheckmarkImage) class var strokedCheckmark: UIImage { SimpleSymbol.strokedCheckmark.image }
 }

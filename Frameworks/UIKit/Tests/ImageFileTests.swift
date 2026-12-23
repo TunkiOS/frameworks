@@ -46,8 +46,11 @@ func runImageFileTests() {
         check(UIImage(named: "missing", in: bundle, compatibleWith: nil) == nil, "an unknown name gives nil")
     }
 
-    check(UIImage(systemName: "star") == nil, "system symbols are not built in")
+    let drawn = UIImage(systemName: "star")
+    check(drawn?.isSymbolImage == true, "system symbols are drawn")
     UIImage._compatRegisterSystemImage(red, named: "star")
-    check(UIImage(systemName: "star")?.size == red.size, "a registered stand-in is used")
+    check(UIImage(systemName: "star")?.size == red.size, "a registered stand-in is used before the drawing")
     UIImage._compatRegisterSystemImage(nil, named: "star")
+    check(UIImage(systemName: "star")?.size == drawn?.size && UIImage(systemName: "star")?.isSymbolImage == true,
+          "forgetting the stand-in brings the drawing back")
 }
