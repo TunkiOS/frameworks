@@ -171,9 +171,6 @@ NSString *const UIActivityTypePrint = @"com.apple.UIKit.activity.Print";
 NSString *const UIActivityTypeSaveToCameraRoll = @"com.apple.UIKit.activity.SaveToCameraRoll";
 NSString *const UIActivityTypeSharePlay = @"com.apple.UIKit.activity.SharePlay";
 NSNotificationName const UIApplicationBackgroundRefreshStatusDidChangeNotification = @"UIApplicationBackgroundRefreshStatusDidChangeNotification";
-NSString *const UIApplicationCategoryDefaultErrorDomain = @"UIApplicationCategoryDefaultErrorDomain";
-NSString *const UIApplicationCategoryDefaultRetryAvailabilityDateErrorKey = @"UIApplicationCategoryDefaultRetryAvailabilityDateErrorKey";
-NSString *const UIApplicationCategoryDefaultStatusLastProvidedDateErrorKey = @"UIApplicationCategoryDefaultStatusLastProvidedDateErrorKey";
 NSNotificationName const UIApplicationDidChangeStatusBarFrameNotification = @"UIApplicationDidChangeStatusBarFrameNotification";
 NSNotificationName const UIApplicationDidChangeStatusBarOrientationNotification = @"UIApplicationDidChangeStatusBarOrientationNotification";
 NSString *const UIApplicationInvalidInterfaceOrientationException = @"UIApplicationInvalidInterfaceOrientation";
@@ -331,7 +328,6 @@ NSNotificationName const UIKeyboardWillShowNotification = @"UIKeyboardWillShowNo
 NSNotificationName const UILargeContentViewerInteractionEnabledStatusDidChangeNotification = @"UILargeContentViewerInteractionEnabledStatusDidChangeNotification";
 const CGFloat UIListContentImageStandardDimension = -CGFLOAT_MAX;
 const NSDirectionalEdgeInsets UIListSeparatorAutomaticInsets = {0, CGFLOAT_MAX, 0, CGFLOAT_MAX};
-NSString *const UILocalNotificationDefaultSoundName = @"UILocalNotificationDefaultSoundName";
 NSNotificationName const UIMenuControllerDidHideMenuNotification = @"UIMenuControllerDidHideMenuNotification";
 NSNotificationName const UIMenuControllerDidShowMenuNotification = @"UIMenuControllerDidShowMenuNotification";
 NSNotificationName const UIMenuControllerMenuFrameDidChangeNotification = @"UIMenuControllerMenuFrameDidChangeNotification";
@@ -377,7 +373,6 @@ const UIPointerAccessoryPosition UIPointerAccessoryPositionTopRight = {14, M_PI_
 NSNotificationName const UIPointerLockStateDidChangeNotification = @"UIPointerLockStateDidChangeNotification";
 NSString *const UIPointerLockStateSceneUserInfoKey = @"scene";
 NSString *const UISceneErrorDomain = @"UISceneErrorDomain";
-NSNotificationName const UISceneSystemProtectionDidChangeNotification = @"UISceneSystemProtectionDidChangeNotification";
 NSNotificationName const UIScreenBrightnessDidChangeNotification = @"UIScreenBrightnessDidChangeNotification";
 NSNotificationName const UIScreenCapturedDidChangeNotification = @"UIScreenCapturedDidChangeNotification";
 NSNotificationName const UIScreenDidConnectNotification = @"UIScreenDidConnectNotification";
@@ -500,8 +495,6 @@ NSNotificationName const UITextViewTextDidBeginEditingNotification = @"UITextVie
 NSNotificationName const UITextViewTextDidChangeNotification = @"UITextViewTextDidChangeNotification";
 NSNotificationName const UITextViewTextDidEndEditingNotification = @"UITextViewTextDidEndEditingNotification";
 NSString *const UITrackingRunLoopMode = @"UITrackingRunLoopMode";
-NSString *const UIUserNotificationActionResponseTypedTextKey = @"UIUserNotificationActionResponseTypedTextKey";
-NSString *const UIUserNotificationTextInputActionButtonTitleKey = @"UIUserNotificationTextInputActionButtonTitleKey";
 NSString *const UIViewControllerHierarchyInconsistencyException = @"UIViewControllerHierarchyInconsistency";
 NSNotificationName const UIViewControllerShowDetailTargetDidChangeNotification = @"UIViewControllerShowDetailTargetDidChangeNotification";
 NSNotificationName const UIWindowDidBecomeHiddenNotification = @"UIWindowDidBecomeHiddenNotification";
@@ -893,16 +886,6 @@ static const char UIKitDeclaredKey_NSStringDrawingContext_i_minimumTrackingAdjus
 - (void)loadView { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation NSUserActivity (UIKitDeclared)
-static const char UIKitDeclaredKey_NSUserActivity_i_targetContentIdentifier;
-- (NSString *)targetContentIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSUserActivity_i_targetContentIdentifier); }
-- (void)setTargetContentIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSUserActivity_i_targetContentIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-+ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)readableTypeIdentifiersForItemProvider { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)writableTypeIdentifiersForItemProvider { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation NSValue (UIKitDeclared)
 - (CGAffineTransform)CGAffineTransformValue { CGAffineTransform v; memset(&v, 0, sizeof v); return v; }
 - (CGPoint)CGPointValue { CGPoint v; memset(&v, 0, sizeof v); return v; }
@@ -945,21 +928,6 @@ static const char UIKitDeclaredKey_UIAccessibilityElement_i_accessibilityIdentif
 @end
 
 @implementation UIAlertController (UIKitDeclared)
-@end
-
-@implementation UIApplication (UIKitDeclared)
-- (NSInteger)defaultStatusForCategory:(NSInteger)a0 error:(id *)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIApplicationShortcutIcon
-+ (id)iconWithSystemImageName:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)iconWithTemplateImageName:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)iconWithType:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIApplicationShortcutItem
-- (id)initWithType:(id)a0 localizedTitle:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithType:(id)a0 localizedTitle:(id)a1 localizedSubtitle:(id)a2 icon:(id)a3 userInfo:(id)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIBackgroundConfiguration (UIKitDeclared)
@@ -1836,11 +1804,6 @@ static const char UIKitDeclaredKey_UILabel_i_sizingRule;
 - (id)initWithListAppearance:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UILocalNotification
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UILocalizedIndexedCollation
 + (id)currentCollation { UIKitDeclaredUnimplemented(self, _cmd); }
 - (NSInteger)sectionForObject:(id)a0 collationStringSelector:(SEL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -1889,27 +1852,6 @@ static const char UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier;
 @end
 
 @implementation UIMessageConversationEntry
-@end
-
-@implementation UIMutableApplicationShortcutItem
-@end
-
-@implementation UIUserNotificationAction
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIMutableUserNotificationAction
-@end
-
-@implementation UIUserNotificationCategory
-- (id)actionsForContext:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIMutableUserNotificationCategory
-- (void)setActions:(id)a0 forContext:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UINavigationBar (UIKitDeclared)
@@ -2106,9 +2048,6 @@ static const char UIKitDeclaredKey_UIResponder_i_pasteConfiguration;
 static const char UIKitDeclaredKey_UIResponder_i_touchBar;
 - (NSTouchBar *)touchBar { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIResponder_i_touchBar); }
 - (void)setTouchBar:(NSTouchBar *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIResponder_i_touchBar, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UIResponder_i_userActivity;
-- (NSUserActivity *)userActivity { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIResponder_i_userActivity); }
-- (void)setUserActivity:(NSUserActivity *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIResponder_i_userActivity, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 + (void)clearTextInputContextIdentifier:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)captureTextFromCamera:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)makeTouchBar { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -2118,99 +2057,14 @@ static const char UIKitDeclaredKey_UIResponder_i_userActivity;
 - (void)pressesEnded:(id)a0 withEvent:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)providerForDeferredMenuElement:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)remoteControlReceivedWithEvent:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)restoreUserActivityState:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)updateUserActivityState:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIScene (UIKitDeclared)
-static const char UIKitDeclaredKey_UIScene_i_destructionConditions;
-- (NSSet *)destructionConditions { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIScene_i_destructionConditions); }
-- (void)setDestructionConditions:(NSSet *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIScene_i_destructionConditions, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 - (UIPointerLockState *)pointerLockState { UIPointerLockState * v; memset(&v, 0, sizeof v); return v; }
-- (UISceneSystemProtectionManager *)systemProtectionManager { UISceneSystemProtectionManager * v; memset(&v, 0, sizeof v); return v; }
-- (void)completeStateRestoration { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)extendStateRestoration { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UISceneAccessory
-+ (id)cameraCaptureSceneAccessoryWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)cameraCaptureSceneAccessoryWithConfiguration:(id)a0 userInfo:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)externalNonInteractiveSceneAccessoryWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)externalNonInteractiveSceneAccessoryWithConfiguration:(id)a0 userInfo:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UISceneAccessoryRegistration
-@end
-
-@implementation UISceneActivationConditions (UIKitDeclared)
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UISceneActivationRequestOptions (UIKitDeclared)
-static const char UIKitDeclaredKey_UISceneActivationRequestOptions_i_collectionJoinBehavior;
-- (NSInteger)collectionJoinBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UISceneActivationRequestOptions_i_collectionJoinBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setCollectionJoinBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISceneActivationRequestOptions_i_collectionJoinBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-@end
-
-@implementation UISceneClosureConfirmation
-+ (id)confirmationWithTitle:(id)a0 message:(id)a1 actions:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UISceneConfiguration (UIKitDeclared)
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UISceneConnectionOptions (UIKitDeclared)
 - (CKShareMetadata *)cloudKitShareMetadata { CKShareMetadata * v; memset(&v, 0, sizeof v); return v; }
-- (id)sceneAccessoryUserInfo { id v; memset(&v, 0, sizeof v); return v; }
-@end
-
-@implementation UISceneDestructionCondition
-@end
-
-@implementation UISceneSession (UIKitDeclared)
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UISceneSessionActivationRequest
-+ (id)request { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)requestWithRole:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)requestWithSession:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UISceneSizeRestrictions
-@end
-
-@implementation UISceneSystemProtectionManager
-@end
-
-@implementation UISceneWindowingBehaviors
-@end
-
-@implementation UISceneWindowingControlStyle
-+ (UISceneWindowingControlStyle *)automaticStyle { UISceneWindowingControlStyle * v; memset(&v, 0, sizeof v); return v; }
-+ (UISceneWindowingControlStyle *)minimalStyle { UISceneWindowingControlStyle * v; memset(&v, 0, sizeof v); return v; }
-+ (UISceneWindowingControlStyle *)unifiedStyle { UISceneWindowingControlStyle * v; memset(&v, 0, sizeof v); return v; }
-@end
-
-@implementation UIScreen (UIKitDeclared)
-- (NSArray *)availableModes { NSArray * v; memset(&v, 0, sizeof v); return v; }
-- (id<UICoordinateSpace>)coordinateSpace { id<UICoordinateSpace> v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UIScreen_i_currentMode;
-- (UIScreenMode *)currentMode { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIScreen_i_currentMode); }
-- (void)setCurrentMode:(UIScreenMode *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIScreen_i_currentMode, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (id<UICoordinateSpace>)fixedCoordinateSpace { id<UICoordinateSpace> v; memset(&v, 0, sizeof v); return v; }
-- (id<UIFocusItem>)focusedItem { id<UIFocusItem> v; memset(&v, 0, sizeof v); return v; }
-- (UIScreenMode *)preferredMode { UIScreenMode * v; memset(&v, 0, sizeof v); return v; }
-@end
-
-@implementation UIScreenMode
 @end
 
 @implementation UIScribbleInteraction
@@ -2333,9 +2187,6 @@ static const char UIKitDeclaredKey_UISheetPresentationControllerDetent_i_backgro
 @end
 
 @implementation UIStandardTextCursorView
-@end
-
-@implementation UIStatusBarManager
 @end
 
 @implementation UISwipeActionsConfiguration
@@ -2781,9 +2632,6 @@ static const char UIKitDeclaredKey_UITextView_i_writingToolsBehavior;
 - (CGRect)viewportBoundsForTextViewportLayoutController:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UITitlebar
-@end
-
 @implementation UIToolTipConfiguration
 + (id)configurationWithToolTip:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 + (id)configurationWithToolTip:(id)a0 inRect:(CGRect)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -2821,10 +2669,6 @@ static const char UIKitDeclaredKey_UITextView_i_writingToolsBehavior;
 @end
 
 @implementation UITraitTabAccessoryEnvironment
-@end
-
-@implementation UIUserNotificationSettings
-+ (id)settingsForTypes:(NSUInteger)a0 categories:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIVibrancyEffect
@@ -2990,93 +2834,30 @@ static const char UIKitDeclaredKey_UIViewController_i_overrideUserInterfaceStyle
 - (id)initWithEffect:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIWebView
-- (void)goBack { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)goForward { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)loadData:(id)a0 MIMEType:(id)a1 textEncodingName:(id)a2 baseURL:(id)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)loadHTMLString:(id)a0 baseURL:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)loadRequest:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)reload { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)stopLoading { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)stringByEvaluatingJavaScriptFromString:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UIWebView (UIKitDeclared)
+static const char UIKitDeclaredKey_UIWebView_i_dataDetectorTypes;
+- (NSUInteger)dataDetectorTypes { NSUInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIWebView_i_dataDetectorTypes); if (b) [b getValue:&v size:sizeof v]; return v; }
+- (void)setDataDetectorTypes:(NSUInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIWebView_i_dataDetectorTypes, [NSValue valueWithBytes:&v objCType:@encode(NSUInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UIWindow (UIKitDeclared)
-- (BOOL)canBecomeKeyWindow { BOOL v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UIWindow_i_canResizeToFitContent;
-- (BOOL)canResizeToFitContent { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIWindow_i_canResizeToFitContent); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setCanResizeToFitContent:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIWindow_i_canResizeToFitContent, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 - (UILayoutGuide<UILayoutGuideAspectFitting> *)safeAreaAspectFitLayoutGuide { UILayoutGuide<UILayoutGuideAspectFitting> * v; memset(&v, 0, sizeof v); return v; }
 @end
 
 @implementation UIWindowScene (UIKitDeclared)
-static const char UIKitDeclaredKey_UIWindowScene_i_activityItemsConfigurationSource;
-- (id<UIActivityItemsConfigurationProviding>)activityItemsConfigurationSource { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UIWindowScene_i_activityItemsConfigurationSource)).object; }
-- (void)setActivityItemsConfigurationSource:(id<UIActivityItemsConfigurationProviding>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIWindowScene_i_activityItemsConfigurationSource, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UIWindowScene_i_closureConfirmation;
-- (UISceneClosureConfirmation *)closureConfirmation { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIWindowScene_i_closureConfirmation); }
-- (void)setClosureConfirmation:(UISceneClosureConfirmation *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIWindowScene_i_closureConfirmation, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-- (id<UICoordinateSpace>)coordinateSpace { id<UICoordinateSpace> v; memset(&v, 0, sizeof v); return v; }
-- (UIWindowSceneGeometry *)effectiveGeometry { UIWindowSceneGeometry * v; memset(&v, 0, sizeof v); return v; }
 - (UIFocusSystem *)focusSystem { UIFocusSystem * v; memset(&v, 0, sizeof v); return v; }
-- (UIScreenshotService *)screenshotService { UIScreenshotService * v; memset(&v, 0, sizeof v); return v; }
-- (UIStatusBarManager *)statusBarManager { UIStatusBarManager * v; memset(&v, 0, sizeof v); return v; }
-- (UITitlebar *)titlebar { UITitlebar * v; memset(&v, 0, sizeof v); return v; }
 - (id<UITraitOverrides>)traitOverrides { id<UITraitOverrides> v; memset(&v, 0, sizeof v); return v; }
-- (UISceneWindowingBehaviors *)windowingBehaviors { UISceneWindowingBehaviors * v; memset(&v, 0, sizeof v); return v; }
-- (id)displayLinkWithTarget:(id)a0 selector:(SEL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)registerForTraitChanges:(id)a0 withAction:(SEL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)registerForTraitChanges:(id)a0 withHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)unregisterForTraitChanges:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIWindowSceneActivationAction
-+ (id)actionWithIdentifier:(id)a0 alternateAction:(id)a1 configurationProvider:(void (^)(void))a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIWindowSceneActivationConfiguration
-- (id)initWithUserActivity:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIWindowSceneActivationInteraction
-- (id)initWithConfigurationProvider:(void (^)(void))a0 errorHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIWindowSceneActivationRequestOptions
-@end
-
-@implementation UIWindowSceneDestructionRequestOptions
-@end
-
 @implementation UIWindowSceneDragInteraction
 @end
 
-@implementation UIWindowSceneGeometry
-@end
-
-@implementation UIWindowSceneGeometryPreferences
-@end
-
-@implementation UIWindowSceneGeometryPreferencesIOS
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithInterfaceOrientations:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIWindowSceneGeometryPreferencesMac
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithSystemFrame:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIWindowScenePlacement
-@end
-
-@implementation UIWindowSceneProminentPlacement
-+ (id)prominentPlacement { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIWindowSceneStandardPlacement
-+ (id)standardPlacement { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UIWindowSceneGeometry (UIKitDeclared)
+- (CGRect)systemFrame { CGRect v; memset(&v, 0, sizeof v); return v; }
 @end
 
 @implementation UIWritingToolsCoordinator
