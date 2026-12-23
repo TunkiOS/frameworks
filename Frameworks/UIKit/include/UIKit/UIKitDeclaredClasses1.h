@@ -287,10 +287,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
 @end
 
-@interface UIAction (UIKitDeclared)
-+ (id)captureTextFromCameraActionForResponder:(id)a0 identifier:(id)a1 NS_SWIFT_NAME(captureTextFromCamera(responder:identifier:));
-@end
-
 @interface UIActivityIndicatorView (UIKitDeclared) <NSCoding>
 @end
 
@@ -312,55 +308,15 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (nonatomic, readonly) UIShadowProperties *shadowProperties;
 @end
 
-@interface UIBarAppearance (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
 @interface UIBarButtonItem (UIKitDeclared) <NSCoding, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
 @property (assign, nonatomic, readwrite) NSInteger axisBehavior;
 @property (nonatomic, readwrite, getter=isPaddingRemoved, setter=setPaddingRemoved:) BOOL paddingRemoved;
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @property (assign, nonatomic, readwrite) NSInteger visibilityPriority;
-- (void)addSymbolEffect:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)addSymbolEffect:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (CGRect)frameInView:(id)a0;
-- (void)removeAllSymbolEffects NS_REFINED_FOR_SWIFT;
-- (void)removeAllSymbolEffectsWithOptions:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)removeAllSymbolEffectsWithOptions:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)removeSymbolEffectOfType:(id)a0 options:(id)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)setSymbolImage:(id)a0 withContentTransition:(id)a1 options:(id)a2 NS_REFINED_FOR_SWIFT;
 @end
 
-@interface UIBarButtonItemAppearance (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIBarButtonItemBadge (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIBarButtonItemGroup (UIKitDeclared) <NSCoding>
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIBarItem (UIKitDeclared) <NSCoding, UIAccessibilityIdentification>
+@interface UIBarItem (UIKitDeclared) <UIAccessibilityIdentification>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIBarMinimization : NSObject <NSCopying, NSSecureCoding>
-@property (assign, nonatomic) NSInteger minimizationBehavior;
-@property (assign, nonatomic) NSInteger restorationBehavior;
-@property (assign, nonatomic) NSInteger safeAreaAdjustment;
 @end
 
 @interface UIButton (UIKitDeclared) <NSCoding, UIAccessibilityContentSizeCategoryImageAdjusting, UISpringLoadedInteractionSupporting>
@@ -530,4 +486,47 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewCellRegistration : NSObject
 - (id)initWithSection:(id)a0 configuration:(id)a1;
 - (id)initWithSectionProvider:(void (^)(void))a0;
 - (id)initWithSectionProvider:(void (^)(void))a0 configuration:(id)a1;
+@end
+
+@interface UICollectionViewCompositionalLayoutConfiguration : NSObject <NSCopying>
+@property (copy, nonatomic) NSArray *boundarySupplementaryItems;
+@property (nonatomic) NSInteger contentInsetsReference;
+@property (nonatomic) double interSectionSpacing;
+@property (nonatomic) NSInteger scrollDirection;
+@end
+
+@interface UICollectionViewController : UIViewController <UICollectionViewDataSource, UICollectionViewDelegate>
+@property (nonatomic) BOOL clearsSelectionOnViewWillAppear;
+@property (nonatomic, strong) UICollectionView *collectionView;
+@property (nonatomic, readonly) UICollectionViewLayout *collectionViewLayout;
+@property (nonatomic) BOOL installsStandardGestureForInteractiveMovement;
+@property (assign, nonatomic) BOOL useLayoutToLayoutNavigationTransitions;
+- (id)initWithCollectionViewLayout:(id)a0;
+@end
+
+@interface UICollectionViewDiffableDataSource (UIKitDeclared)
+@property (copy, nonatomic) UICollectionViewDiffableDataSourceReorderingHandlers *reorderingHandlers;
+@property (copy, nonatomic) UICollectionViewDiffableDataSourceSectionSnapshotHandlers *sectionSnapshotHandlers;
+- (void)applySnapshot:(id)a0 toSection:(id)a1 animatingDifferences:(BOOL)a2;
+- (void)applySnapshot:(id)a0 toSection:(id)a1 animatingDifferences:(BOOL)a2 completion:(void (^)(void))a3;
+- (id)snapshotForSection:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICollectionViewDiffableDataSourceReorderingHandlers : NSObject <NSCopying>
+@property (copy, nonatomic) void (^canReorderItemHandler)(void);
+@property (copy, nonatomic) void (^didReorderHandler)(void);
+@property (copy, nonatomic) void (^willReorderHandler)(void);
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICollectionViewDiffableDataSourceSectionSnapshotHandlers : NSObject <NSCopying>
+@property (copy, nonatomic) void (^shouldCollapseItemHandler)(void);
+@property (copy, nonatomic) void (^shouldExpandItemHandler)(void);
+@property (copy, nonatomic) void (^snapshotForExpandingParentItemHandler)(void);
+@property (copy, nonatomic) void (^willCollapseItemHandler)(void);
+@property (copy, nonatomic) void (^willExpandItemHandler)(void);
+@end
+
+@interface UICollectionViewPlaceholder : NSObject
+@property (copy, nonatomic) void (^cellUpdateHandler)(void);
+- (id)initWithInsertionIndexPath:(id)a0 reuseIdentifier:(id)a1;
 @end
