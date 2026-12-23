@@ -93,6 +93,8 @@ extension NSTextStorage {
 
     /// Starts gathering changes: nested calls are counted.
     @objc public override func beginEditing() { editDepth += 1 }
+    /// Whether an editing was begun and not ended.
+    @nonobjc final var isInEditing: Bool { editDepth > 0 }
 
     /// Ends the innermost gathering; at the outermost, pending changes are processed.
     @objc public override func endEditing() {
