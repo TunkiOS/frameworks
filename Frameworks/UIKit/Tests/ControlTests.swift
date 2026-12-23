@@ -54,6 +54,23 @@ func runControlStateTests() {
     control.contentHorizontalAlignment = .trailing
     check(control.effectiveContentHorizontalAlignment == .right, "trailing is right")
     check(!control.showsMenuAsPrimaryAction && !control.isContextMenuInteractionEnabled && control.toolTip == nil && !control.isSymbolAnimationEnabled, "menu and pointer defaults")
+    check(control.toolTipInteraction == nil, "no tool tip interaction at first")
+    control.toolTip = "hi"
+    let tipInteraction = control.toolTipInteraction
+    check(tipInteraction?.defaultToolTip == "hi" && tipInteraction?.view === control && control.interactions.count == 1, "a tool tip adds an interaction holding it")
+    control.toolTip = ""
+    check(control.toolTipInteraction === tipInteraction && control.toolTip == "" && control.interactions.count == 1, "the same interaction holds the next tip")
+    tipInteraction?.defaultToolTip = "changed"
+    check(control.toolTip == "changed", "the tip is read from the interaction")
+    control.toolTip = nil
+    check(control.toolTipInteraction == nil && control.interactions.isEmpty, "no tip removes the interaction")
+    control.toolTip = "x"
+    check(control.toolTipInteraction != nil && control.toolTipInteraction !== tipInteraction, "and the next tip makes a new one")
+    control.removeInteraction(control.toolTipInteraction!)
+    check(control.toolTipInteraction == nil && control.toolTip == nil, "removing the interaction takes the tip")
+    let added = UIControl()
+    added.addInteraction(UIToolTipInteraction(defaultToolTip: "mine"))
+    check(added.toolTipInteraction == nil && added.toolTip == nil, "an interaction added by the program is not the control's")
     check(UIControl.Event.allEvents.rawValue == 0xFFFF_FFFF && UIControl.Event.allTouchEvents.rawValue == 0xFFF, "event masks")
 
     // Observed: a disabled control, and its subviews, are passed over by hit testing.
