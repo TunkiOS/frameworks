@@ -1,0 +1,60 @@
+#!/bin/sh
+# Builds HIToolbox with its Swift targets as a 32-bit Linux library, for i386
+# or ppc, with a prebuilt Swift SDK for the target: SwiftPM builds
+# HIToolboxPrivate (with Graphite under it) as libHIToolboxPrivate.so and the
+# HIToolbox targets (the C sources and the Swift sources that export the C
+# functions), whose objects are then linked into
+# .build/hitoolbox-32-swift/<arch>/libHIToolbox.so.
+#
+# Usage: Scripts/build-hitoolbox-32-swift.sh i386|ppc [output directory]
+#
+# The Swift SDK is an artifact bundle with the triple i686-unknown-linux-gnu
+# or powerpc-unknown-linux-gnu, in SWIFT_SDKS_PATH (a directory of bundles,
+# passed to SwiftPM as --swift-sdks-path) or installed with `swift sdk
+# install`. Its sysroot is SWIFT_SDK_SYSROOT, by default the bundle's
+# sysroot-<arch> directory. The host's Swift must be the version the SDK was
+# built with.
+#
+# The C flags are those of Scripts/build-hitoolbox-32.sh, given to the C
+# targets and to the Swift compiler's Clang alike, so that Swift's C
+# functions use the same convention as the C ones: on i386 structures of up
+# to 8 bytes come back in registers, on ppc char is signed.
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+arch=${1:?usage: build-hitoolbox-32-swift.sh i386|ppc [output directory]}
+case $arch in
+    i386) triple=i686-unknown-linux-gnu flags="-march=i686 -msse2 -mfpmath=sse -freg-struct-return" ;;
+    ppc) triple=powerpc-unknown-linux-gnu flags="-fsigned-char" ;;
+    *) echo "unknown architecture $arch: i386 or ppc" >&2; exit 1 ;;
+esac
+out=${2:-$root/.build/hitoolbox-32-swift/$arch}
+sdks=${SWIFT_SDKS_PATH:-$HOME/.swiftpm/swift-sdks}
+sysroot=${SWIFT_SDK_SYSROOT:-$(find "$sdks" -maxdepth 3 -type d -name "sysroot-$arch" | head -1)}
+if [ ! -d "$sysroot/usr/lib/swift/linux" ]; then
+    echo "no Swift SDK sysroot for $arch: set SWIFT_SDKS_PATH or SWIFT_SDK_SYSROOT" >&2
+    exit 1
+fi
+
+# Swift packages the 32-bit HIToolbox does not use, and that would need the
+# target's media, text or device libraries, are left out of the package.
+export FRAMEWORKS_WITHOUT_CORETEXT=1 FRAMEWORKS_WITHOUT_QTKIT=1 FRAMEWORKS_WITHOUT_MOBILEDEVICE=1
+set -- --package-path "$root" --scratch-path "$out/package" --swift-sdk "$triple"
+[ -n "${SWIFT_SDKS_PATH:-}" ] && set -- "$@" --swift-sdks-path "$SWIFT_SDKS_PATH"
+for flag in $flags; do
+    set -- "$@" -Xcc "$flag"
+done
+swift build "$@" --product HIToolboxPrivate
+swift build "$@" --target HIToolbox
+products=$(swift build "$@" --show-bin-path)
+
+# The HIToolbox targets' objects, C and Swift, make the library; Graphite
+# and HIToolboxPrivate come from libHIToolboxPrivate.so, which exports them.
+objects=$(find "$products/HIToolboxHeaders.build" "$products/HIToolbox.build" -name '*.o' | sort)
+mkdir -p "$out"
+cp "$products/libHIToolboxPrivate.so" "$out/"
+# shellcheck disable=SC2086
+swiftc -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
+    -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \
+    -L "$out" -lHIToolboxPrivate -lFoundation -latomic \
+    -Xlinker -soname -Xlinker libHIToolbox.so -Xlinker -rpath -Xlinker '$ORIGIN'
+echo "$out/libHIToolbox.so"
