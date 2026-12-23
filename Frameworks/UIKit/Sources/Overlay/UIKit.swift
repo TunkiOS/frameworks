@@ -231,18 +231,6 @@ internal final class _UIShapeProviderBox<Provider: UIShapeProvider>: ObjectiveC.
     return other.provider == provider
   }
 }
-extension UIFont.Weight {
-  @available(iOS, unavailable)
-  @available(tvOS, unavailable)
-  @available(macCatalyst, unavailable)
-  @available(watchOS, unavailable)
-  @available(visionOS, unavailable)
-  public func symbolWeight() -> UIImage.SymbolWeight { fatalError("not implemented") }
-}
-extension UIControl {
-  @available(iOS 14.0, tvOS 14.0, *)
-  @_Concurrency.MainActor @preconcurrency public func enumerateEventHandlers(_ iterator: (UIAction?, (Any?, ObjectiveC.Selector)?, UIControl.Event, inout Swift.Bool) -> Swift.Void) { fatalError("not implemented") }
-}
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
 @_Concurrency.MainActor public protocol UIContentView : ObjectiveC.NSObjectProtocol {
@@ -297,14 +285,6 @@ extension UITextFormattingViewController.Configuration {
   public var formattingStyles: [UITextFormattingViewController.FormattingStyle]? {
     get { __formattingStyles?.map(_TextFormattingBridge.style(of:)) }
     set { __formattingStyles = newValue?.map(_TextFormattingBridge.object(of:)) }
-  }
-}
-extension Foundation.URLResourceValues {
-  @available(iOS, introduced: 8.0, deprecated: 15.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
-  @available(watchOS, introduced: 2.0, deprecated: 8.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
-  @available(visionOS, introduced: 1.0, deprecated: 1.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
-  public var thumbnailDictionary: [Foundation.URLThumbnailDictionaryItem : UIImage]? {
-    get { fatalError("not implemented") }
   }
 }
 @available(iOS 17.0, tvOS 17.0, *)
@@ -1266,27 +1246,11 @@ extension UITextFormattingViewController.ComponentGroup {
     UITextFormattingViewController.ComponentGroup(components: components)
   }
 }
-@available(iOS 27.0, tvOS 27.0, visionOS 27.0, *)
-@available(watchOS, unavailable)
-extension UIWindowScene {
-  @_Concurrency.MainActor @preconcurrency public func displayLink(action: @escaping @Sendable (QuartzCore.CADisplayLink) -> Swift.Void) -> QuartzCore.CADisplayLink? { fatalError("not implemented") }
-}
 @available(iOS 15.0, tvOS 15.0, *)
 @available(watchOS, unavailable)
 extension UIFocusSystem {
   /// The focus system of the environment's window scene.
   @_Concurrency.MainActor @preconcurrency public class func focusSystem(for environment: any UIFocusEnvironment) -> UIFocusSystem? { __focusSystem(for: environment) }
-}
-@available(swift, deprecated: 4.2, message: "Use the overload of UIApplicationMain where the type of the second parameter is UnsafeMutablePointer<UnsafeMutablePointer<Int8>?>, which is the same as the type of CommandLine.unsafeArgv.")
-@available(watchOS, deprecated: 2.0, message: "Use the overload of UIApplicationMain where the type of the second parameter is UnsafeMutablePointer<UnsafeMutablePointer<Int8>?>, which is the same as the type of CommandLine.unsafeArgv.")
-@available(watchOS, unavailable)
-public func UIApplicationMain(_ argc: Swift.Int32, _ argv: Swift.UnsafeMutablePointer<Swift.UnsafeMutablePointer<Swift.Int8>>!, _ principalClassName: Swift.String?, _ delegateClassName: Swift.String?) -> Swift.Int32 { fatalError("not implemented") }
-@available(iOS 2.0, *)
-@available(watchOS, unavailable)
-extension UIApplicationDelegate {
-  @available(iOS 2.0, *)
-  @available(watchOS, unavailable)
-  @_alwaysEmitIntoClient @_Concurrency.MainActor @preconcurrency public static func main() { fatalError("not implemented") }
 }
 @available(iOS 17.0, tvOS 17.0, *)
 @available(watchOS, unavailable)
@@ -1323,11 +1287,6 @@ extension UITraitCollection {
   convenience public init(systemPrefersReducedResourceUsage: Swift.Bool) {
     self.init(traitsFrom: [UITraitCollection.__traitCollection(systemPrefersReducedResourceUsage: systemPrefersReducedResourceUsage)])
   }
-}
-@available(iOS 17.0, *)
-@available(tvOS, unavailable)
-extension UIPopoverPresentationControllerSourceItem {
-  public func frame(in referenceView: UIView) -> CoreFoundation.CGRect? { fatalError("not implemented") }
 }
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
@@ -1375,46 +1334,6 @@ public func UIInterfaceOrientationIsPortrait(_ orientation: UIInterfaceOrientati
 /// Whether the orientation is landscape.
 @available(swift, obsoleted: 4.2, renamed: "getter:UIInterfaceOrientation.isLandscape(self:)")
 public func UIInterfaceOrientationIsLandscape(_ orientation: UIInterfaceOrientation) -> Swift.Bool { orientation == .landscapeLeft || orientation == .landscapeRight }
-@available(iOS, introduced: 2.0, deprecated: 8.3, message: "UIActionSheet is deprecated. Use UIAlertController with a preferredStyle of UIAlertControllerStyleActionSheet instead")
-@available(visionOS, unavailable)
-extension UIActionSheet {
-  @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String?, delegate: (any UIActionSheetDelegate)?, cancelButtonTitle: Swift.String?, destructiveButtonTitle: Swift.String?, otherButtonTitles firstButtonTitle: Swift.String, _ moreButtonTitles: Swift.String...) { fatalError("not implemented") }
-}
-@available(iOS, introduced: 2.0, deprecated: 9.0, message: "UIAlertView is deprecated. Use UIAlertController with a preferredStyle of UIAlertControllerStyleAlert instead")
-@available(visionOS, unavailable)
-extension UIAlertView {
-  @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String, message: Swift.String, delegate: (any UIAlertViewDelegate)?, cancelButtonTitle: Swift.String?, otherButtonTitles firstButtonTitle: Swift.String, _ moreButtonTitles: Swift.String...) { fatalError("not implemented") }
-}
-@available(iOS 7.0, *)
-extension UIColor : Swift._ExpressibleByColorLiteral {
-  @nonobjc required convenience public init(_colorLiteralRed red: Swift.Float, green: Swift.Float, blue: Swift.Float, alpha: Swift.Float) { fatalError("not implemented") }
-}
-public typealias _ColorLiteralType = UIColor
-@available(iOS 17.0, tvOS 17.0, *)
-extension UIColor {
-  convenience public init(resource: DeveloperToolsSupport.ColorResource) { fatalError("not implemented") }
-}
-@available(iOS 2.0, *)
-extension UIImage : Swift._ExpressibleByImageLiteral {
-  required convenience public init(imageLiteralResourceName name: Swift.String) { fatalError("not implemented") }
-}
-public typealias _ImageLiteralType = UIImage
-extension UIFont.TextStyle {
-  @available(iOS 11.0, watchOS 4.0, tvOS 11.0, *)
-  public var metrics: UIFontMetrics {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 11.0, *)
-extension UIDragDropSession {
-  @available(iOS 11.0, *)
-  @_Concurrency.MainActor @preconcurrency public func canLoadObjects<T>(ofClass: T.Type) -> Swift.Bool where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : Foundation.NSItemProviderReading { fatalError("not implemented") }
-}
-@available(iOS 11.0, *)
-extension UIDropSession {
-  @available(iOS 11.0, *)
-  @_Concurrency.MainActor @preconcurrency public func loadObjects<T>(ofClass: T.Type, completion: @escaping ([T]) -> Swift.Void) -> Foundation.Progress where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : Foundation.NSItemProviderReading { fatalError("not implemented") }
-}
 extension UIPasteboard {
   @available(iOS 11.0, *)
   /// Replaces the items with the values, one item each.
@@ -1434,37 +1353,12 @@ extension UIAccessibilityTraits : Swift.OptionSet {
   @available(iOS 7.0, *)
   public typealias Element = UIAccessibilityTraits
 }
-@available(iOS 13.0, tvOS 17.0, *)
-extension UIContextMenuConfiguration {
-  @_alwaysEmitIntoClient @_Concurrency.MainActor @preconcurrency convenience public init(identifier: (any Foundation.NSCopying)? = nil, previewProvider: UIContextMenuContentPreviewProvider? = nil, actionProvider: UIContextMenuActionProvider? = nil) { fatalError("not implemented") }
-}
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
 public protocol UIConfigurationState {
   init(traitCollection: UITraitCollection)
   var traitCollection: UITraitCollection { get set }
   subscript(key: UIConfigurationStateCustomKey) -> Swift.AnyHashable? { get set }
-}
-@available(iOS 17.0, *)
-@available(tvOS, unavailable)
-extension UITextItem {
-  public enum Content {
-    case link(Foundation.URL)
-    case textAttachment(NSTextAttachment)
-    case tag(Swift.String)
-  }
-  @_Concurrency.MainActor @preconcurrency public var content: UITextItem.Content {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 17.0, *)
-@available(tvOS, unavailable)
-extension UITextItem.MenuConfiguration {
-  public enum Preview {
-    case `default`
-    case view(UIView)
-  }
-  @_Concurrency.MainActor @preconcurrency convenience public init(preview: UITextItem.MenuConfiguration.Preview? = .default, menu: UIMenu) { fatalError("not implemented") }
 }
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
