@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/cssmtype.h>
 
@@ -126,3 +128,4 @@
 #define MDS_CDSADIR_SCHEMA_RELATONS_NUM_ATTRIBUTES (2)
 #define MDS_CDSADIR_SCHEMA_ATTRIBUTES_NUM_ATTRIBUTES (6)
 #define MDS_CDSADIR_SCHEMA_INDEXES_NUM_ATTRIBUTES (5)
+#endif
