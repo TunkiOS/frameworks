@@ -18,6 +18,7 @@ QuickLook is re-exported, as the system's does.
 - The panel looks for its controller among the responders of the key window, the window, its delegate and its controller, and the
   app and its delegate. It shows the controller's items, moves among them with the arrow keys, and forgets the controller when it
   is closed, which the space bar and Escape do.
+- Members of the panel that programs call and no header declares are there; a forced content type is only kept.
 - The panel opens in the middle of the screen, out of the place that the delegate says.
 
 ## Not implemented
