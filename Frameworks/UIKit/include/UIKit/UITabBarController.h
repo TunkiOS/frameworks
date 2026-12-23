@@ -88,7 +88,7 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 /// range is ignored. Setting it does not ask the delegate.
 @property (nonatomic) NSUInteger selectedIndex;
 /// The selected controller. Setting one that is not a tab raises an exception.
-@property (nullable, nonatomic, strong) __kindof UIViewController *selectedViewController;
+@property (nullable, nonatomic, assign) __kindof UIViewController *selectedViewController;
 
 /// Code that stands in for the user choosing a tab: asks the delegate, may
 /// select, and tells the delegate afterwards. Returns whether it selected.
