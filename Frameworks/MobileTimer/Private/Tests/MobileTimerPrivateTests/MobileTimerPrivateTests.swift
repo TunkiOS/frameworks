@@ -215,3 +215,17 @@ private func day(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: I
         #expect(TimeText(pattern: "h:mm B", locale: Locale(identifier: "en_US")).usesPartsOfTheDay)
     }
 }
+
+@Suite struct LengthTextTests {
+    // Recorded from the system's framework on macOS 27.0.
+    @Test func lengths() {
+        let expected = [(0, "00:00", "00:00.00"), (59.999, "00:59", "00:59.99"), (3599.99, "59:59", "59:59.98"), (3600, "1:00:00", "1:00:00.00"),
+                        (36000, "10:00:00", "10:00:00.00"), (-1.5, "00:00", "00:00.00")]
+        for (seconds, short, long) in expected {
+            let length = LengthText(seconds)
+            #expect(length.text(showsHundredths: false) == short && length.text(showsHundredths: true) == long)
+            #expect(length.hasHours == (seconds >= 3600))
+        }
+        #expect(LengthText(.nan).text(showsHundredths: true) == "00:00.00" && LengthText(.infinity).text(showsHundredths: false) == "00:00")
+    }
+}
