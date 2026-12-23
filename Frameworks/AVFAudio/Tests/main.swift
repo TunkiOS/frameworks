@@ -16,6 +16,12 @@ func items<T: AnyObject>(_ array: [T]) -> [T] { (array as NSArray).map { unsafeB
 /// The program is loaded with a platform of its own when it runs against this framework.
 let mock = ProcessInfo.processInfo.environment["TKP_PLATFORM_LIBRARY"].flatMap { dlopen($0, RTLD_NOW) }
 let folder = FileManager.default.temporaryDirectory.appendingPathComponent("avfaudio-\(getpid())")
+#if os(macOS)
+let hasCodecs = true
+#else
+/// Apple's has them everywhere.
+let hasCodecs = Bundle(for: AVAudioFile.self).bundlePath.hasPrefix("/System/")
+#endif
 try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 defer { try? FileManager.default.removeItem(at: folder) }
 
@@ -121,7 +127,7 @@ func codeOf(_ body: () throws -> Void) -> Int {
     do { try body() } catch { return (error as NSError).code }
     return 0
 }
-do {
+files: do {
     let settings: [String: Any] = [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 44100, AVNumberOfChannelsKey: 2, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false]
     for name in ["a.wav", "a.caf", "a.aif"] {
         let url = folder.appendingPathComponent(name)
@@ -149,6 +155,8 @@ do {
     try! Data("not a sound at all, but long enough".utf8).write(to: junk)
     check(codeOf { _ = try AVAudioFile(forReading: junk) } == 1954115647, "no sound")
 
+    // Coded files need FFmpeg's libraries, which this framework has on macOS only.
+    guard hasCodecs else { break files }
     let coded = folder.appendingPathComponent("a.m4a")
     autoreleasepool {
         let file = try! AVAudioFile(forWriting: coded, settings: [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 44100, AVNumberOfChannelsKey: 1])
@@ -162,7 +170,7 @@ do {
 
 // MARK: Converting
 
-do {
+converting: do {
     let converter = AVAudioConverter(from: standard(), to: standard(44100, 1))!, mono = AVAudioPCMBuffer(pcmFormat: standard(44100, 1), frameCapacity: 10)!
     check(converter.channelMap == [0] && !converter.downmix && converter.sampleRateConverterAlgorithm == nil, "a new converter")
     try! converter.convert(to: mono, from: ramp(10, standard(), [1, 3]))
@@ -188,6 +196,7 @@ do {
     }
     check(states == [.haveData, .haveData, .endOfStream] && lengths == [300, 200, 0], "a block that gives the input")
 
+    guard hasCodecs else { break converting }
     let aac = AVAudioFormat(settings: [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 44100, AVNumberOfChannelsKey: 2])!
     let encoder = AVAudioConverter(from: standard(), to: aac)!
     check(encoder.bitRate == 128_000 && encoder.maximumOutputPacketSize == 1536 && encoder.applicableEncodeSampleRates?.isEmpty == false, "an encoder")
@@ -382,7 +391,10 @@ do {
 
     let manager = AVAudioUnitComponentManager.shared(), delays = items(manager.components(matching: delay.audioComponentDescription))
     check(delays.count == 1 && delays[0].name == "AUDelay" && delays[0].typeName == AVAudioUnitTypeEffect && delays[0].hasMIDIInput == false, "a component")
-    check(delays[0].allTagNames.contains("Delay") && delays[0].supportsNumberInputChannels(2, outputChannels: 2), "what it can do")
+    check(delays[0].allTagNames.contains("Delay"), "its words")
+    #if os(macOS)
+    check(delays[0].supportsNumberInputChannels(2, outputChannels: 2), "what it can do")
+    #endif
     check(items(manager.components(passingTest: { component, _ in component.typeName == AVAudioUnitTypeMusicDevice })).contains { $0.name == "AUSampler" }, "components that pass a test")
 }
 do {
@@ -581,6 +593,66 @@ do {
 
 do {
     let application = AVAudioApplication.shared
-    check(application === AVAudioApplication.shared && !application.isInputMuted && AVAudioRoutingArbiter.shared === AVAudioRoutingArbiter.shared, "shared objects")
+    check(application === AVAudioApplication.shared && !application.isInputMuted, "shared objects")
+    #if os(macOS)
+    check(AVAudioRoutingArbiter.shared === AVAudioRoutingArbiter.shared, "one arbiter")
+    #endif
 }
+
+// MARK: The session
+
+#if !os(macOS)
+/// Settings are only kept here: nothing is activated, and nobody is asked for the microphone.
+func session() throws {
+    let session = AVAudioSession.sharedInstance()
+    check(session === AVAudioSession.sharedInstance(), "one session")
+    check(session.category == .soloAmbient && session.mode == .default && session.categoryOptions.isEmpty && session.routeSharingPolicy == .default, "a new session")
+    check(session.availableCategories.contains(.playback) && session.availableModes.first == .default, "what there is")
+    check(session.preferredSampleRate == 0 && session.preferredIOBufferDuration == 0 && session.preferredInput == nil && session.prefersInterruptionOnRouteDisconnect, "no preferences")
+    check(!session.isInputGainSettable, "a new session's microphone")
+
+    func fails(_ code: Int, _ domain: String, _ body: () throws -> Void) -> Bool {
+        do { try body() } catch let error as NSError { return error.code == code && error.domain == domain }
+        return false
+    }
+    try session.setCategory(.playback)
+    check(session.category == .playback, "a category")
+    check(fails(-50, "AVAudioSessionErrorDomain") { try session.setCategory(AVAudioSession.Category(rawValue: "None")) } && session.category == .playback, "no category")
+    check(fails(-50, "AVAudioSessionErrorDomain") { try session.setMode(AVAudioSession.Mode(rawValue: "None")) } && session.mode == .default, "no mode")
+    try session.setMode(.moviePlayback)
+    try session.setCategory(.ambient)
+    check(session.mode == .moviePlayback, "a mode stays with another category")
+    try session.setCategory(.playback, options: .mixWithOthers)
+    try session.setCategory(.ambient)
+    check(session.categoryOptions == .mixWithOthers, "and so do the options")
+    try session.setCategory(.playback, mode: .default, policy: .longFormAudio, options: [])
+    check(session.routeSharingPolicy == .longFormAudio && session.categoryOptions.isEmpty && session.mode == .default, "a policy")
+    check(fails(-50, NSOSStatusErrorDomain) { try session.setCategory(.ambient, mode: .default, policy: .longFormAudio) } && session.category == .playback, "a policy that it can't have")
+
+    try session.setPreferredSampleRate(48000)
+    try session.setPreferredIOBufferDuration(0.01)
+    try session.setPreferredOutputNumberOfChannels(1)
+    check(session.preferredSampleRate == 48000 && session.preferredIOBufferDuration == 0.01 && session.preferredOutputNumberOfChannels == 1, "preferences")
+    check(fails(-4, NSOSStatusErrorDomain) { try session.setInputGain(0.5) } && session.inputGain == 1, "no gain")
+    try session.setSupportsMultichannelContent(true)
+    try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+    check(session.supportsMultichannelContent && session.allowHapticsAndSystemSoundsDuringRecording, "more preferences")
+
+    guard mock != nil else { return }
+    check(!session.isOtherAudioPlaying && !session.secondaryAudioShouldBeSilencedHint, "nothing else plays")
+    let output = items(session.currentRoute.outputs)[0], channels = items(output.channels!)
+    check(items(session.currentRoute.inputs).isEmpty && session.availableInputs == nil && output.portType == .builtInSpeaker, "playing goes to the loudspeaker")
+    check(channels.map(\.channelNumber) == [1, 2] && channels[1].channelLabel == kAudioChannelLabel_Right && channels[0].owningPortUID == output.uid, "its channels")
+    check(session.sampleRate == 48000 && session.outputNumberOfChannels == 2 && session.inputNumberOfChannels == 0 && session.isInputAvailable, "the devices")
+    try session.setCategory(.playAndRecord)
+    let input = items(session.availableInputs!)[0]
+    check(input.portType == .builtInMic && items(session.currentRoute.inputs) == [input] && session.inputNumberOfChannels == 1 && session.recordPermission == .granted, "recording")
+    try session.setPreferredInput(input)
+    check(session.preferredInput == input && fails(-50, "AVAudioSessionErrorDomain") { try session.setPreferredInput(output) }, "a microphone")
+    try session.setActive(true)
+    try session.setActive(false, options: .notifyOthersOnDeactivation)
+}
+try session()
+#endif
+
 print("AVFAudio tests passed")
