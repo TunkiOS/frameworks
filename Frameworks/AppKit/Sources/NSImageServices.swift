@@ -16,6 +16,7 @@ final class ImageExtras {
     var capInsets = NSEdgeInsets()
     var resizingMode = NSImage.ResizingMode.stretch
     var symbolConfiguration: NSImage.SymbolConfiguration?
+    var isSymbol = false
 
     /// Another set of the same values.
     func copy() -> ImageExtras {
@@ -29,6 +30,7 @@ final class ImageExtras {
         copy.capInsets = capInsets
         copy.resizingMode = resizingMode
         copy.symbolConfiguration = symbolConfiguration
+        copy.isSymbol = isSymbol
         return copy
     }
 }
@@ -125,6 +127,7 @@ extension NSImage {
               let picture = SymbolImages.provider.catalogSymbol(named: name, resources: resources, variableValue: variableValue) else { return nil }
         let image = NSImage(cgImage: picture.image, size: picture.size)
         image.isTemplate = true
+        image.extras.isSymbol = true
         return image
     }
 
