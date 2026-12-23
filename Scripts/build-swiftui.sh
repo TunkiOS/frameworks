@@ -1,0 +1,249 @@
+#!/bin/bash
+# Builds SwiftUI.framework on a Mac with Xcode, from Frameworks/SwiftUI and
+# the frameworks under it (SwiftUICore, AttributeGraph, RenderBox): one
+# Swift package, built for the target with library evolution, whose objects
+# are linked into SwiftUI.framework/SwiftUI in the directory given, with
+# SwiftUI's install name, so programs built against the SDK bind to it by
+# the same Swift symbols.
+#
+# Usage: [OVERLAY_TARGET=<triple>] Scripts/build-swiftui.sh [output directory]
+#   default output: .build/swift-runtime
+#   default target: arm64-apple-ios18.0. Others: arm64-apple-macos15.0 and
+#   x86_64-apple-macos15.0 for macOS, x86_64-apple-ios18.0-macabi and
+#   arm64-apple-ios18.0-macabi for Mac Catalyst.
+#   CONFIGURATION=release builds optimized (default debug).
+set -eu
+cd "$(dirname "$0")/.."
+. Scripts/darwin-toolchain.sh
+[ "$(uname)" = Darwin ] || { echo "needs macOS with Xcode" >&2; exit 1; }
+
+root=$PWD
+out=${1:-.build/swift-runtime}
+case $out in /*) ;; *) out=$root/$out ;; esac
+target=${OVERLAY_TARGET:-arm64-apple-ios18.0}
+case $target in *-macos* | *-macabi) platform=macosx ;; *-simulator) platform=iphonesimulator ;; *) platform=iphoneos ;; esac
+platform=${OVERLAY_PLATFORM:-$platform}
+sdk=$(darwin_sdk "$platform")
+configuration=${CONFIGURATION:-debug}
+work=$root/.build/swiftui/$target
+package=$root/Frameworks/SwiftUI
+# The SDK's interfaces are arm64e's for arm64, and named without versions.
+interface=$(echo "$target" | sed -E 's/(ios|macos)[0-9.]+/\1/')
+sdk_interface=$(echo "$interface" | sed 's/^arm64-/arm64e-/')
+frameworks=$sdk/System/Library/Frameworks
+spm_system=(--build-system native) spm_target=(--triple "$target" --sdk "$sdk")
+catalyst=() install= ui_framework=UIKit swiftui_path=SwiftUI cpu_cc= cpu_swift=
+case $target in arm64-*)
+    # Dependencies with older deployment targets can pull in Xcode's Swift
+    # 5.6 compatibility library, which uses Armv8.1 atomics; the current
+    # Swift runtime is supplied on all of these targets.
+    cpu_cc=', "-mcpu=apple-a7"'
+    cpu_swift=', "-target-cpu", "apple-a7", "-disable-autolinking-runtime-compatibility"'
+    spm_target+=(-Xswiftc -target-cpu -Xswiftc apple-a7 -Xswiftc -disable-autolinking-runtime-compatibility
+                -Xcc -mcpu=apple-a7 -Xcxx -mcpu=apple-a7) ;;
+esac
+mkdir -p "$work" "$out/SwiftUI.framework"
+case $target in
+*-macos*)
+    ui_framework=AppKit
+    swiftui_path=Versions/A/SwiftUI ;;
+*-macabi)
+    support=$sdk/System/iOSSupport
+    install=/System/iOSSupport
+    swiftui_path=Versions/A/SwiftUI
+    frameworks=$support/System/Library/Frameworks
+    # SwiftPM's default build system builds swift-syntax for the target
+    # alone here, and the macro plugin, a host tool, then lacks it; the
+    # native one builds every target for the host too. System/iOSSupport's
+    # search paths go in a destination file, which covers the target's
+    # compiles alone: given as -Xcc they would reach the host tools' builds
+    # too, where its UIKit meets the Mac's AppKit.
+    cat > "$work/destination.json" <<JSON
+{
+  "version": 1,
+  "sdk": "$sdk",
+  "toolchain-bin-dir": "$(dirname "$(xcrun -f swiftc)")",
+  "target": "$target",
+  "extra-cc-flags": ["-iframework", "$frameworks", "-isystem", "$support/usr/include"$cpu_cc],
+  "extra-cpp-flags": ["-iframework", "$frameworks", "-isystem", "$support/usr/include"$cpu_cc],
+  "extra-swiftc-flags": ["-Fsystem", "$frameworks", "-I", "$support/usr/lib/swift"$cpu_swift]
+}
+JSON
+    spm_target=(--destination "$work/destination.json")
+    # The Mac's libAccessibility lacks iOS's hover text setting, which the
+    # loader binds where the library is loaded. AppKit's view classes, which
+    # NSHostingView and NSViewRepresentable name, and NSImage, which
+    # Image(nsImage:) takes, are bound in a Mac app the same way: AppKit
+    # can't be linked here.
+    appkit_classes=()
+    for class in NSResponder NSView NSViewController NSImage; do
+        appkit_classes+=(-Xlinker -U -Xlinker "_OBJC_CLASS_\$_$class" -Xlinker -U -Xlinker "_OBJC_METACLASS_\$_$class")
+    done
+    catalyst=(-Fsystem "$frameworks" -I "$support/usr/lib/swift" -L "$support/usr/lib/swift" -L "$support/usr/lib"
+              -Xlinker -U -Xlinker __AXSHoverTextEnabled "${appkit_classes[@]}") ;;
+esac
+
+# What the packages use under other licenses (Apache 2.0) is fetched from
+# the commits the vendored sources were taken from, into paths .gitignore
+# lists, and given the vendored sources' names.
+fetch() { # directory url commit
+    [ -e "$1/.commit" ] && [ "$(cat "$1/.commit")" = "$3" ] && return
+    rm -rf "$1"; mkdir -p "$1"
+    git -C "$1" init -q
+    git -C "$1" fetch -q --depth 1 "$2" "$3"
+    git -C "$1" checkout -q FETCH_HEAD
+    echo "$3" > "$1/.commit"
+}
+renamed() { # file: with the vendored sources' names
+    perl -pe 's/\b(_*)IAG(?=[A-Z_])/$1AG/g; s/\b(_*)ORB(?=[A-Z_])/$1RB/g;
+        s/OpenRenderBox/RenderBox/g; s/OPENRENDERBOX_/RENDERBOX_/g; s/ComputeCxx/AttributeGraphCxx/g' "$1"
+}
+originals=$root/.build/swiftui/originals
+fetch "$root/Frameworks/AttributeGraph/Submodules/swift-runtime-headers" \
+    https://github.com/jcmosc/swift-runtime-headers.git 626688ce65f43a83d5822532e1c9e85f92e21106
+fetch "$originals/Compute" https://github.com/OpenSwiftUIProject/Compute.git 41ecaef85f8bd3f73c3ee42a253cc603fd8df0fe
+fetch "$originals/OpenRenderBox" https://github.com/OpenSwiftUIProject/OpenRenderBox.git 905042eddc7c86d8f0a4c7a1a14c53e8e9e495f2
+ag=$root/Frameworks/AttributeGraph/Sources
+mkdir -p "$ag/AttributeGraphCxx/internalInclude/CoreFoundationPrivate"
+renamed "$originals/Compute/Sources/Utilities/include/Utilities/SwiftBridging.h" > "$ag/Utilities/include/Utilities/SwiftBridging.h"
+renamed "$originals/Compute/Sources/ComputeCxx/internalInclude/CoreFoundationPrivate/CFRuntime.h" \
+    > "$ag/AttributeGraphCxx/internalInclude/CoreFoundationPrivate/CFRuntime.h"
+renamed "$originals/Compute/Sources/ComputeCxx/include/ComputeCxx/IAGTargetConditionals.h" \
+    > "$ag/AttributeGraphCxx/include/AttributeGraphCxx/AGTargetConditionals.h"
+renamed "$originals/OpenRenderBox/Sources/OpenRenderBoxCxx/Base/ORBTargetConditionals.h" \
+    > "$root/Frameworks/RenderBox/Sources/RenderBoxCxx/Base/RBTargetConditionals.h"
+
+interfaces=$work/sdk
+mkdir -p "$interfaces"
+# The SDK's UIKit interface imports SwiftUICore, which would bring in the
+# SDK's SwiftUI types beside these; this copy leaves it out, with the one
+# protocol that needs it.
+if [ "$ui_framework" = UIKit ]; then
+uikit=$interfaces/UIKit.swiftmodule
+mkdir -p "$uikit"
+python3 -I - "$frameworks/UIKit.framework/Modules/UIKit.swiftmodule/$sdk_interface.swiftinterface" \
+    "$uikit/$interface.swiftinterface" <<'PY'
+import re, sys
+s = open(sys.argv[1]).read()
+s = s.replace("\nimport SwiftUICore\n", "\n", 1)
+s = re.sub(r'@available\(iOS 17\.0, tvOS 17\.0, \*\)\n(@_originallyDefinedIn[^\n]*\n)+(@available[^\n]*\n)*'
+           r'public protocol UITraitBridgedEnvironmentKey[^}]*\}\n', '', s)
+assert "SwiftUICore" not in s
+s = s.replace("-target arm64e-apple-ios", "-target arm64-apple-ios")
+open(sys.argv[2], "w").write(s)
+PY
+fi
+# Mac Catalyst's UIKit brings in AppKit's Swift module, which imports
+# SwiftUICore too and uses nothing of it.
+case $target in *-macabi|*-macos*)
+    mkdir -p "$interfaces/AppKit.swiftmodule"
+    grep -v '^import SwiftUICore$' "$sdk/System/Library/Frameworks/AppKit.framework/Modules/AppKit.swiftmodule/$sdk_interface.swiftinterface" \
+        | sed 's/-target arm64e-apple-/-target arm64-apple-/' \
+        > "$interfaces/AppKit.swiftmodule/$interface.swiftinterface" ;;
+esac
+
+# This repository's DeveloperToolsSupport, in place of the SDK's: SwiftUI
+# reads its resources' names and bundles through its SPI. It is built first
+# unless it is there and newer than its sources.
+dts_work=.build/overlays/DeveloperToolsSupport
+dts=$out/libswiftDeveloperToolsSupport.dylib
+if [ ! -f "$dts" ] || [ ! -e "$dts_work/DeveloperToolsSupport.swiftmodule" ] ||
+   [ -n "$(find Overlays/DeveloperToolsSupport -newer "$dts" -print -quit)" ]; then
+    OVERLAY_TARGET=$target Scripts/build-overlay.sh DeveloperToolsSupport "$out" >/dev/null
+fi
+rm -rf "$interfaces/DeveloperToolsSupport.swiftmodule"
+cp -R "$dts_work/DeveloperToolsSupport.swiftmodule" "$interfaces/DeveloperToolsSupport.swiftmodule"
+
+# The SDK's Observation interface leaves out the SPI SwiftUI tracks views'
+# reads with, which libswiftObservation exports; this copy declares it.
+observation=$interfaces/Observation.swiftmodule
+mkdir -p "$observation"
+python3 -I - "$sdk/usr/lib/swift/Observation.swiftmodule/$sdk_interface.swiftinterface" \
+    "$observation/$interface.swiftinterface" <<'PY'
+import sys
+s = open(sys.argv[1]).read()
+anchor = "public struct ObservationTracking : Swift::Sendable {\n"
+assert s.count(anchor) == 1
+s = s.replace(anchor, anchor + """  @_spi(SwiftUI) public struct _AccessList : Swift::Sendable {
+  }
+  @_spi(SwiftUI) public static func _installTracking(_ tracking: Observation::ObservationTracking, willSet: (@Sendable (Observation::ObservationTracking) -> Swift::Void)? = nil, didSet: (@Sendable (Observation::ObservationTracking) -> Swift::Void)? = nil)
+  @_spi(SwiftUI) public static func _installTracking(_ list: Observation::ObservationTracking._AccessList, onChange: @escaping @Sendable () -> Swift::Void)
+  @_spi(SwiftUI) public init(_ list: Observation::ObservationTracking._AccessList?)
+  @_spi(SwiftUI) public func cancel()
+  @_spi(SwiftUI) public var changed: Swift::AnyKeyPath? {
+    get
+  }
+""", 1)
+s = s.replace("-target arm64e-apple-", "-target arm64-apple-")
+open(sys.argv[2], "w").write(s)
+PY
+
+# Each target's object file, linked below, is written anew by the build;
+# those of targets no longer built are cleared first.
+spm() { (cd "$package" && swift build "${spm_system[@]}" -c "$configuration" --scratch-path "$work/spm" "${spm_target[@]}" "$@"); }
+products=$(spm --show-bin-path)
+find "$products" -name '*.o' -path '*.build/*' -delete 2>/dev/null || true
+spm -Xswiftc -I -Xswiftc "$interfaces" --product SwiftUI
+# The native build system leaves out the C++ targets that nothing imports
+# as a module; they are built by name.
+for each in Platform Utilities; do spm -Xswiftc -I -Xswiftc "$interfaces" --target "$each"; done
+
+# The objects of the framework's own targets in one image; swift-syntax's
+# and the macros' are the host's. libswiftDemangle, which the iOS SDK does
+# not ship, links through a stub of the exports AttributeGraph uses.
+modules='SwiftUI|CSwiftUI|ScrollPhysics|SwiftUICore|SwiftUI_SPI|AttributeGraph|AttributeGraphCxx|AttributeGraphCxxSwiftSupport|Platform|Utilities|RenderBox|RenderBoxCxx'
+find "$products" -name '*.o' | grep -E "/($modules)\.build/" | sed 's/.*/"&"/' > "$work/objects.txt"
+link() { # extra linker arguments...
+    xcrun --sdk "$platform" swiftc -target "$target" -sdk "$sdk" ${catalyst[@]+"${catalyst[@]}"} -emit-library "@$work/objects.txt" \
+        -framework "$ui_framework" -framework CoreServices -framework QuartzCore -framework CoreText \
+        -lAccessibility -lc++ -L "$root/Frameworks/AttributeGraph/Stubs" -lswiftDemangle "$dts" \
+        -Xlinker -install_name -Xlinker "$install/System/Library/Frameworks/SwiftUI.framework/$swiftui_path" \
+        -Xlinker -not_for_dyld_shared_cache -Xlinker -ObjC "$@" \
+        -o "$out/SwiftUI.framework/SwiftUI"
+}
+link
+
+# SwiftUI's extensions on SwiftUICore's types (EnvironmentValues, Text...)
+# are another module's to the compiler, so their members mangle as
+# extension members ("…ValuesVAAE10scenePhase…"). In the SDK, SwiftUICore's
+# types are originally SwiftUI's, so SwiftUI's own extensions mangle as the
+# type's members ("…ValuesV10scenePhase…"), and apps bind those names. Each
+# such member gets that name too, where it demangles to the same
+# declaration.
+aliases=$work/aliases.txt
+nm -gU "$out/SwiftUI.framework/SwiftUI" | awk '{print $3}' | python3 -I -c '
+import re, subprocess, sys
+pairs = []
+symbols = sys.stdin.read().split()
+# A name the image already defines (the core module declares the member
+# too) is not aliased: it would be defined twice.
+defined = set(symbols)
+for symbol in symbols:
+    match = re.match(r"^(_\$s7SwiftUI\d+[A-Za-z_0-9]*?[VCO])AAE(.+)$", symbol)
+    if match and match.group(1) + match.group(2) not in defined:
+        pairs.append((symbol, match.group(1) + match.group(2)))
+def demangled(names):
+    output = subprocess.run(["xcrun", "swift-demangle", "--compact"], input="\n".join(names),
+                            capture_output=True, text=True).stdout
+    return output.split("\n")[:len(names)]
+original = demangled([a for a, _ in pairs])
+alias = demangled([b for _, b in pairs])
+for (a, b), x, y in zip(pairs, original, alias):
+    if x.replace("(extension in SwiftUI):", "") == y:
+        print(a, b)
+# Members that take or return NSImage, declared with CompatNSImage (its
+# runtime name is NSImage, but Swift mangles it by its own): each gets the
+# name Mac apps bind, where it demangles to the same declaration.
+appkit_names = ["_$s7SwiftUI5ImageV02nsC0ACSo7NSImageC_tcfC", "_$s7SwiftUI13ImageRendererC02nsC0So7NSImageCSgvg"]
+compat = [s for s in symbols if "CompatNSImage" in s]
+wanted = dict(zip(demangled(appkit_names), appkit_names))
+for symbol, name in zip(compat, demangled(compat)):
+    key = name.replace("(extension in SwiftUI):", "").replace("CompatNSImage", "NSImage")
+    if key in wanted and wanted[key] not in defined:
+        print(symbol, wanted[key])
+' > "$aliases"
+link -Xlinker -alias_list -Xlinker "$aliases"
+# The versioned macOS path, for loaders that don't fall back to the framework's.
+mkdir -p "$out/SwiftUI.framework/Versions/A"
+ln -sfn ../../SwiftUI "$out/SwiftUI.framework/Versions/A/SwiftUI"
+echo "$out/SwiftUI.framework/SwiftUI ($(wc -l < "$aliases" | tr -d ' ') same-module aliases)"
