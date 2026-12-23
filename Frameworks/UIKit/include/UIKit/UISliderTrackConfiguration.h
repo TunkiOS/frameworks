@@ -53,14 +53,14 @@ API_AVAILABLE(ios(26.0), visionos(26.0)) API_UNAVAILABLE(tvos, watchos) NS_REFIN
 
 @interface UISliderTick (UISliderTickFactories)
 /// Makes a tick at a position.
-+ (instancetype)tickWithPosition:(float)position title:(nullable NSString *)title image:(nullable UIImage *)image NS_SWIFT_NAME(tick(position:title:image:));
++ (instancetype)tickWithPosition:(float)position title:(nullable NSString *)title image:(nullable UIImage *)image NS_SWIFT_NAME(tick(position:title:image:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @end
 
 @interface UISliderTrackConfiguration (UISliderTrackConfigurationFactories)
 /// A configuration with these ticks.
-+ (instancetype)configurationWithTicks:(NSArray<UISliderTick *> *)ticks NS_SWIFT_NAME(configuration(ticks:));
++ (instancetype)configurationWithTicks:(NSArray<UISliderTick *> *)ticks NS_SWIFT_NAME(configuration(ticks:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 /// A configuration with a number of ticks spread evenly from one end to the other; one tick is in the middle.
-+ (instancetype)configurationWithNumberOfTicks:(NSInteger)ticks NS_SWIFT_NAME(configuration(numberOfTicks:));
++ (instancetype)configurationWithNumberOfTicks:(NSInteger)ticks NS_SWIFT_NAME(configuration(numberOfTicks:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @end
 
 NS_ASSUME_NONNULL_END
