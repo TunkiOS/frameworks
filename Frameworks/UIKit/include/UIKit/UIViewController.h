@@ -42,6 +42,8 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a controller; the nib name and bundle are kept but no nib is read.
 - (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_DESIGNATED_INITIALIZER;
+/// A controller read from an archive or a storyboard: its title, styles, restoration identifier and nib name.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The nib name given at creation.
 @property (nullable, nonatomic, readonly, copy) NSString *nibName;
