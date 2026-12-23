@@ -106,7 +106,7 @@ API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 /// The view shown above the keyboard; nil by default.
 @property (nullable, nonatomic, readonly, strong) __kindof UIView *inputAccessoryView API_AVAILABLE(ios(3.2));
 /// The shortcuts of the keyboard's bar for the responder.
-@property (nonatomic, readonly, strong) UITextInputAssistantItem *inputAssistantItem API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(tvos, watchos);
+@property (nonatomic, readonly, strong, nonnull) UITextInputAssistantItem *inputAssistantItem API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(tvos, watchos);
 /// The controller of the input view; nil by default.
 @property (nullable, nonatomic, readonly, strong) UIInputViewController *inputViewController API_AVAILABLE(ios(8.0));
 /// The controller of the input accessory view; nil by default.
