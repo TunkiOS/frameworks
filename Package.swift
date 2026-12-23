@@ -44,6 +44,9 @@ let mediaProducts: [Target.Dependency] = ["MediaCore", "MediaLog", "PixelBuffers
 let videoEngine: [Target.Dependency] = Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] != nil ? [] :
     ["MediaCore", "PixelBuffers", "VideoCodec"].map { .product(name: $0, package: "Media", condition: .when(platforms: [.macOS, .linux])) }
 
+// Where Scripts/fetch-swift-crypto.sh put swift-crypto, for a build or a test of SecurityPrivate on Apple platforms.
+let patchedCrypto = Context.environment["FRAMEWORKS_SWIFT_CRYPTO"]
+
 #if canImport(Darwin)
 let frameworks = [
     Framework(name: "QuartzCore", hasPrivate: true, hasConstants: true),
@@ -230,6 +233,25 @@ for name in (try? FileManager.default.contentsOfDirectory(atPath: frameworksDire
         .target(name: "\(name)Private", path: "\(directory)/Sources/\(name)Private"),
         .testTarget(name: "\(name)PrivateTests", dependencies: [.target(name: "\(name)Private")],
                     path: "\(directory)/Tests/\(name)PrivateTests"),
+    ]
+}
+// Security's logic, over the cryptography of swift-crypto. It is a dynamic library, which the framework links.
+// On Apple platforms swift-crypto as it is published gives its work to CryptoKit, which is over Security, so it is
+// only here with the patched copy.
+#if canImport(Darwin)
+let hasSecurity = patchedCrypto != nil
+#else
+let hasSecurity = true
+#endif
+if hasSecurity {
+    products.append(.library(name: "SecurityPrivate", type: .dynamic, targets: ["SecurityPrivate"]))
+    targets += [
+        .target(name: "SecurityPrivate", dependencies: [
+            .product(name: "Crypto", package: "swift-crypto"),
+            .product(name: "CryptoExtras", package: "swift-crypto"),
+        ], path: "Frameworks/Security/Private/Sources/SecurityPrivate"),
+        .testTarget(name: "SecurityPrivateTests", dependencies: ["SecurityPrivate"],
+                    path: "Frameworks/Security/Private/Tests/SecurityPrivateTests"),
     ]
 }
 // Model I/O's logic, over the 3D engine. It is a dynamic library, which the framework links.
@@ -450,6 +472,8 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/Bluetooth.git", from: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
         .package(url: "https://github.com/PureSwift/Silica.git", from: "3.2.1"),
         .package(url: "https://github.com/PureSwift/swift-jpeg.git", from: "0.1.1"),
+        // The cryptography under SecurityPrivate. The framework is built with a patched copy: see Scripts/fetch-swift-crypto.sh.
+        patchedCrypto.map { .package(name: "swift-crypto", path: $0) } ?? .package(url: "https://github.com/apple/swift-crypto.git", exact: "4.5.2"),
         // The object graph and SQLite store CoreDataPrivate builds on.
         .package(url: "https://github.com/PureSwift/CoreModel.git", from: "2.11.0"),
         .package(url: "https://github.com/PureSwift/CoreModel-SQLite.git", from: "0.3.3"),
