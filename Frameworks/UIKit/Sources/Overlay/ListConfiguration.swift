@@ -237,24 +237,9 @@ public struct UICollectionLayoutListConfiguration {
   public init(appearance: UIKit.UICollectionLayoutListConfiguration.Appearance) {
     _object = __UICollectionLayoutListConfiguration(appearance: appearance._raw)
   }
-  /// The look of the list.
+  /// The look of the list, fixed when the configuration is made.
   public var appearance: UIKit.UICollectionLayoutListConfiguration.Appearance {
-    get { Appearance(_raw: _object.listAppearance) }
-    set {
-      let old = _object
-      let made = __UICollectionLayoutListConfiguration(appearance: newValue._raw)
-      made.separators = old.separators
-      made.separatorStore = old.separatorStore
-      made.separatorHandler = old.separatorHandler
-      made.background = old.background
-      made.leadingProvider = old.leadingProvider
-      made.trailingProvider = old.trailingProvider
-      made.headers = old.headers
-      made.footers = old.footers
-      made.topPadding = old.topPadding
-      made.hugging = old.hugging
-      _object = made
-    }
+    Appearance(_raw: _object.listAppearance)
   }
   /// Whether rows have separators.
   @available(tvOS, unavailable)
