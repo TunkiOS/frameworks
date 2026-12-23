@@ -25,8 +25,10 @@ API_UNAVAILABLE(macCatalyst)
 /// and how it sizes and collapses. Its factories set the values for a
 /// sidebar, a content list or an inspector.
 NS_SWIFT_UI_ACTOR
-@interface NSSplitViewItem : NSObject
+@interface NSSplitViewItem : NSObject <NSCoding>
 
+/// Reads a pane from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 /// What kind of pane this is.
 @property (readonly) NSSplitViewItemBehavior behavior;
 /// The controller whose view fills the pane.
