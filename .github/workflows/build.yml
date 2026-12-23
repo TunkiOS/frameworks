@@ -211,12 +211,16 @@ jobs:
           Scripts/test-coregraphics-images.sh
           Scripts/test-coregraphics-text.sh
 
-      # Core Text's engine is over Homebrew's font libraries, which are for macOS.
+      # Core Text's engine is over Homebrew's font libraries, which are for macOS. It is over
+      # the SDK's CoreGraphics too, whose fonts this repository's doesn't have, so it is built
+      # in a directory without this repository's.
       - name: Build CoreText
         if: startsWith(matrix.artifact, 'macos-')
         env:
           FRAMEWORK_TARGET: ${{ matrix.target }}
-        run: Scripts/build-implemented-framework.sh CoreText .build/swift-runtime/${{ matrix.artifact }}
+        run: |
+          Scripts/build-implemented-framework.sh CoreText .build/coretext/${{ matrix.artifact }}
+          cp -R .build/coretext/${{ matrix.artifact }}/*.framework .build/swift-runtime/${{ matrix.artifact }}/
 
       - name: Test CoreText
         if: matrix.artifact == 'macos-arm64'
@@ -260,11 +264,14 @@ jobs:
         if: matrix.artifact == 'macos-arm64'
         run: swift test --filter HIToolboxPrivateTests
 
+      # HIToolbox is over the SDK's CoreGraphics, as Core Text is.
       - name: Build HIToolbox
         if: startsWith(matrix.artifact, 'macos-')
         env:
           FRAMEWORK_TARGET: ${{ matrix.target }}
-        run: Scripts/build-implemented-framework.sh HIToolbox .build/swift-runtime/${{ matrix.artifact }}
+        run: |
+          Scripts/build-implemented-framework.sh HIToolbox .build/hitoolbox/${{ matrix.artifact }}
+          cp -R .build/hitoolbox/${{ matrix.artifact }}/*.framework .build/swift-runtime/${{ matrix.artifact }}/
 
       - name: Test HIToolbox event ABI
         if: matrix.artifact == 'macos-arm64'
@@ -310,8 +317,8 @@ jobs:
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-swift-package.sh
 
-      # MobileDevice's and Core Text's libraries are the machine's, for macOS, and QTKit is a
-      # macOS framework (see Package.swift).
+      # MobileDevice's and Core Text's libraries are the machine's, for macOS, and QTKit and
+      # HIToolbox are macOS frameworks (see Package.swift).
       - name: Build Swift package for iOS
         if: startsWith(matrix.artifact, 'ios-')
         env:
@@ -319,13 +326,16 @@ jobs:
           FRAMEWORKS_WITHOUT_MOBILEDEVICE: 1
           FRAMEWORKS_WITHOUT_QTKIT: 1
           FRAMEWORKS_WITHOUT_CORETEXT: 1
+          FRAMEWORKS_WITHOUT_HITOOLBOX: 1
         run: |
           sdk=iphoneos
           case "$PACKAGE_TARGET" in *-simulator) sdk=iphonesimulator ;; esac
+          FRAMEWORKS_SDK=$(xcrun --sdk "$sdk" --show-sdk-path)
+          export FRAMEWORKS_SDK
           # SpriteKit goes first: in a clean whole-package build its Swift compile is
           # scanned before the Objective-C header modules it imports exist.
-          swift build --triple "$PACKAGE_TARGET" --sdk "$(xcrun --sdk "$sdk" --show-sdk-path)" --product SpriteKit
-          swift build --triple "$PACKAGE_TARGET" --sdk "$(xcrun --sdk "$sdk" --show-sdk-path)"
+          swift build --triple "$PACKAGE_TARGET" --sdk "$FRAMEWORKS_SDK" --product SpriteKit
+          swift build --triple "$PACKAGE_TARGET" --sdk "$FRAMEWORKS_SDK"
 
       - name: Build System
         env:

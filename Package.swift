@@ -66,7 +66,7 @@ let frameworks = [
     // CryptoKit, PassKit and CryptoTokenKit import it.
     Framework(name: "LocalAuthentication", hasPrivate: true, hasConstants: true, importedBySDKModules: true),
     Framework(name: "CoreData", hasPrivate: true, privateDependencies: [.product(name: "CoreModel", package: "CoreModel"), .product(name: "CoreModelSQLite", package: "CoreModel-SQLite")], privateIsDynamic: true, hasConstants: true),
-    Framework(name: "VideoToolbox", hasPrivate: true, privateDependencies: videoEngine, privateIsDynamic: true, hasConstants: true),
+    Framework(name: "VideoToolbox", hasPrivate: true, privateDependencies: videoEngine, privateIsDynamic: true, hasConstants: true, importedBySDKModules: true),
     Framework(name: "SpriteKit", hasPrivate: true, privateDependencies: [.product(name: "SpriteCore", package: "swift-sprite"), .product(name: "SpriteGraph", package: "swift-sprite"), .product(name: "SpritePhysics", package: "swift-sprite"), .product(name: "SpriteScene", package: "swift-sprite"), .product(name: "SpriteFormats", package: "swift-sprite")], privateIsDynamic: true, hasConstants: true),
 ]
 let packageDependencies: [Package.Dependency] = [
@@ -120,9 +120,10 @@ func sdkModuleFlags(frameworks sdkFrameworks: [String] = ["AppKit", "CoreData"])
 /// target's search path. These flags search the SDK's Swift module first for each framework
 /// marked `importedBySDKModules` that the target does not depend on. Only that framework's own
 /// module directory is added: the SDK's `usr/lib/swift` also holds the Swift modules of
-/// frameworks the target does depend on.
+/// frameworks the target does depend on. `SDKROOT` is the Mac's SDK whatever the build is for, so
+/// a build for another platform names its SDK in `FRAMEWORKS_SDK`.
 func sdkFrameworkModuleFlags(for framework: Framework) -> [SwiftSetting] {
-    guard let sdk = Context.environment["SDKROOT"] else { return [] }
+    guard let sdk = Context.environment["FRAMEWORKS_SDK"] ?? Context.environment["SDKROOT"] else { return [] }
     let directories = frameworks
         .filter { $0.importedBySDKModules && $0.name != framework.name && !framework.dependencies.contains($0.name) }
         .map { "\(sdk)/System/Library/Frameworks/\($0.name).framework/Modules" }
