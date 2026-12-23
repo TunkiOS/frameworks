@@ -2,7 +2,8 @@
 # Builds a framework (Mac Catalyst, or macOS for AppKit, on the Mac this runs on) and runs its
 # tests: Frameworks/<Name>/Tests/*.swift is one program compiled against the
 # built framework's headers and Swift module, and run with the framework
-# loaded from the build directory.
+# loaded from the build directory. A Tests/main.m is a program of its own in
+# their place, for the classes Swift would take from Foundation.
 #
 # Usage: [TEST_ON_MACOS=1] Scripts/test-implemented-framework.sh <Name>
 #   A framework with a Tests/MockPlatform.c is run over that platform library, which is built with the
@@ -48,6 +49,13 @@ nested=$sdk/System/Library/Frameworks/$name.framework/Frameworks
 for inside in "$sdk"/System/Library/Frameworks/*.framework/Frameworks/"$name.framework"; do
     [ ! -d "$inside" ] || flags+=(-F "${inside%/*}")
 done
+if [ -f "Frameworks/$name/Tests/main.m" ]; then
+    # The framework comes first, so that a class both it and Foundation offer is its own.
+    darwin_clang macosx -target "$target" -isysroot "$sdk" -fobjc-arc -F "$out" "Frameworks/$name/Tests/main.m" \
+        -framework "$name" -framework Foundation -Wl,-rpath,"$PWD/$out" -o "$out/${name}Tests"
+    "$out/${name}Tests"
+    exit
+fi
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" \
     ${flags[@]+"${flags[@]}"} \
     Frameworks/"$name"/Tests/*.swift -framework "$name" -Xlinker -rpath -Xlinker "$PWD/$out" \
