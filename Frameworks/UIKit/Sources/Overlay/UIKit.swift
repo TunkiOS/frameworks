@@ -515,43 +515,83 @@ extension UIMenu {
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 public struct UIShape : UIKit.UIShapeProvider, ~Swift.Sendable {
+  /// The Objective-C shape this one stands for.
+  internal let _object: __UIShape
+  internal init(_object: __UIShape) { self._object = _object }
+  /// A rectangle filling the bounds.
   public static var rect: UIKit.UIShape {
-    get { fatalError("not implemented") }
+    get { UIShape(_object: __UIShape.rect) }
   }
+  /// A capsule filling the bounds.
   public static var capsule: UIKit.UIShape {
-    get { fatalError("not implemented") }
+    get { UIShape(_object: __UIShape.capsule) }
   }
+  /// The largest circle in the bounds.
   public static var circle: UIKit.UIShape {
-    get { fatalError("not implemented") }
+    get { UIShape(_object: __UIShape.circle) }
   }
-  public static func rect(cornerRadius: CoreFoundation.CGFloat, cornerCurve: UICornerCurve = .automatic, maskedCorners: UIRectCorner = .allCorners) -> UIKit.UIShape { fatalError("not implemented") }
-  public static func fixedRect(_ rect: CoreFoundation.CGRect, cornerRadius: CoreFoundation.CGFloat = 0, cornerCurve: UICornerCurve = .automatic, maskedCorners: UIRectCorner = .allCorners) -> UIKit.UIShape { fatalError("not implemented") }
-  public static func path(_ path: UIBezierPath) -> UIKit.UIShape { fatalError("not implemented") }
-  public func inset(by insets: UIEdgeInsets) -> UIKit.UIShape { fatalError("not implemented") }
-  public func inset(by amount: CoreFoundation.CGFloat) -> UIKit.UIShape { fatalError("not implemented") }
-  public init(_ provider: some UIShapeProvider) { fatalError("not implemented") }
-  public static func == (a: UIKit.UIShape, b: UIKit.UIShape) -> Swift.Bool { fatalError("not implemented") }
+  /// A rounded rectangle filling the bounds.
+  public static func rect(cornerRadius: CoreFoundation.CGFloat, cornerCurve: UICornerCurve = .automatic, maskedCorners: UIRectCorner = .allCorners) -> UIKit.UIShape {
+    UIShape(_object: __UIShape.rectShape(withCornerRadius: cornerRadius, cornerCurve: cornerCurve, maskedCorners: maskedCorners))
+  }
+  /// A rectangle that does not follow the bounds.
+  public static func fixedRect(_ rect: CoreFoundation.CGRect, cornerRadius: CoreFoundation.CGFloat = 0, cornerCurve: UICornerCurve = .automatic, maskedCorners: UIRectCorner = .allCorners) -> UIKit.UIShape {
+    UIShape(_object: __UIShape.fixedRectShape(with: rect, cornerRadius: cornerRadius, cornerCurve: cornerCurve, maskedCorners: maskedCorners))
+  }
+  /// The path, whatever the bounds.
+  public static func path(_ path: UIBezierPath) -> UIKit.UIShape { UIShape(_object: __UIShape._compatShape(bezierPath: path)) }
+  /// The shape with its edges moved in.
+  public func inset(by insets: UIEdgeInsets) -> UIKit.UIShape { UIShape(_object: _object.applying(insets)) }
+  /// The shape with every edge moved in by the amount.
+  public func inset(by amount: CoreFoundation.CGFloat) -> UIKit.UIShape { UIShape(_object: _object.applyingInset(amount)) }
+  /// The shape a provider gives.
+  public init(_ provider: some UIShapeProvider) {
+    if let shape = provider as? UIShape { self = shape; return }
+    _object = __UIShape._compatShape(provider: _UIShapeProviderBox(provider))
+  }
+  /// Shapes are equal when made the same way.
+  public static func == (a: UIKit.UIShape, b: UIKit.UIShape) -> Swift.Bool { a._object.isEqual(b._object) }
 }
 #else
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 public struct UIShape : UIKit.UIShapeProvider {
+  /// The Objective-C shape this one stands for.
+  internal let _object: __UIShape
+  internal init(_object: __UIShape) { self._object = _object }
+  /// A rectangle filling the bounds.
   public static var rect: UIKit.UIShape {
-    get { fatalError("not implemented") }
+    get { UIShape(_object: __UIShape.rect) }
   }
+  /// A capsule filling the bounds.
   public static var capsule: UIKit.UIShape {
-    get { fatalError("not implemented") }
+    get { UIShape(_object: __UIShape.capsule) }
   }
+  /// The largest circle in the bounds.
   public static var circle: UIKit.UIShape {
-    get { fatalError("not implemented") }
+    get { UIShape(_object: __UIShape.circle) }
   }
-  public static func rect(cornerRadius: CoreFoundation.CGFloat, cornerCurve: UICornerCurve = .automatic, maskedCorners: UIRectCorner = .allCorners) -> UIKit.UIShape { fatalError("not implemented") }
-  public static func fixedRect(_ rect: CoreFoundation.CGRect, cornerRadius: CoreFoundation.CGFloat = 0, cornerCurve: UICornerCurve = .automatic, maskedCorners: UIRectCorner = .allCorners) -> UIKit.UIShape { fatalError("not implemented") }
-  public static func path(_ path: UIBezierPath) -> UIKit.UIShape { fatalError("not implemented") }
-  public func inset(by insets: UIEdgeInsets) -> UIKit.UIShape { fatalError("not implemented") }
-  public func inset(by amount: CoreFoundation.CGFloat) -> UIKit.UIShape { fatalError("not implemented") }
-  public init(_ provider: some UIShapeProvider) { fatalError("not implemented") }
-  public static func == (a: UIKit.UIShape, b: UIKit.UIShape) -> Swift.Bool { fatalError("not implemented") }
+  /// A rounded rectangle filling the bounds.
+  public static func rect(cornerRadius: CoreFoundation.CGFloat, cornerCurve: UICornerCurve = .automatic, maskedCorners: UIRectCorner = .allCorners) -> UIKit.UIShape {
+    UIShape(_object: __UIShape.rectShape(withCornerRadius: cornerRadius, cornerCurve: cornerCurve, maskedCorners: maskedCorners))
+  }
+  /// A rectangle that does not follow the bounds.
+  public static func fixedRect(_ rect: CoreFoundation.CGRect, cornerRadius: CoreFoundation.CGFloat = 0, cornerCurve: UICornerCurve = .automatic, maskedCorners: UIRectCorner = .allCorners) -> UIKit.UIShape {
+    UIShape(_object: __UIShape.fixedRectShape(with: rect, cornerRadius: cornerRadius, cornerCurve: cornerCurve, maskedCorners: maskedCorners))
+  }
+  /// The path, whatever the bounds.
+  public static func path(_ path: UIBezierPath) -> UIKit.UIShape { UIShape(_object: __UIShape._compatShape(bezierPath: path)) }
+  /// The shape with its edges moved in.
+  public func inset(by insets: UIEdgeInsets) -> UIKit.UIShape { UIShape(_object: _object.applying(insets)) }
+  /// The shape with every edge moved in by the amount.
+  public func inset(by amount: CoreFoundation.CGFloat) -> UIKit.UIShape { UIShape(_object: _object.applyingInset(amount)) }
+  /// The shape a provider gives.
+  public init(_ provider: some UIShapeProvider) {
+    if let shape = provider as? UIShape { self = shape; return }
+    _object = __UIShape._compatShape(provider: _UIShapeProviderBox(provider))
+  }
+  /// Shapes are equal when made the same way.
+  public static func == (a: UIKit.UIShape, b: UIKit.UIShape) -> Swift.Bool { a._object.isEqual(b._object) }
 }
 #endif
 @available(iOS 17.0, visionOS 1.0, *)
@@ -559,45 +599,73 @@ public struct UIShape : UIKit.UIShapeProvider {
 extension UIKit.UIShape {
   #if compiler(>=5.3) && $TildeSendable
   public struct ResolutionContext : ~Swift.Sendable {
-    public var contentShape: UIKit.UIShape.Resolved {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
+    /// The shape of the content the shape is resolved for.
+    public var contentShape: UIKit.UIShape.Resolved
+    internal init(_object: __UIShapeResolutionContext) { contentShape = UIShape.Resolved(_object: _object.contentShape) }
   }
   #else
   public struct ResolutionContext {
-    public var contentShape: UIKit.UIShape.Resolved {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
+    /// The shape of the content the shape is resolved for.
+    public var contentShape: UIKit.UIShape.Resolved
+    internal init(_object: __UIShapeResolutionContext) { contentShape = UIShape.Resolved(_object: _object.contentShape) }
   }
   #endif
-  public func resolve(in context: UIKit.UIShape.ResolutionContext) -> UIKit.UIShape.Resolved { fatalError("not implemented") }
+  /// What the shape comes to for the context's content.
+  public func resolve(in context: UIKit.UIShape.ResolutionContext) -> UIKit.UIShape.Resolved {
+    let objectContext = __UIShapeResolutionContext(compatContentBounds: context.contentShape.boundingRect)
+    return Resolved(_object: _object.resolvedShape(in: objectContext))
+  }
   #if compiler(>=5.3) && $TildeSendable
   public struct Resolved : Swift.Equatable, ~Swift.Sendable {
-    public var shape: UIKit.UIShape { fatalError("not implemented") }
+    internal let _object: __UIResolvedShape
+    internal init(_object: __UIResolvedShape) {
+      self._object = _object
+      shape = UIShape(_object: _object.shape)
+    }
+    /// The shape this was resolved from.
+    public let shape: UIKit.UIShape
+    /// The rectangle that holds the path.
     public var boundingRect: CoreFoundation.CGRect {
-    get { fatalError("not implemented") }
+    get { _object.boundingRect }
   }
+    /// The outline.
     public var path: UIBezierPath {
-    get { fatalError("not implemented") }
+    get { _object.path }
   }
-    public func inset(by insets: UIEdgeInsets) -> UIKit.UIShape.Resolved { fatalError("not implemented") }
-    public func inset(by amount: CoreFoundation.CGFloat) -> UIKit.UIShape.Resolved { fatalError("not implemented") }
-    public static func == (lhs: UIKit.UIShape.Resolved, rhs: UIKit.UIShape.Resolved) -> Swift.Bool { fatalError("not implemented") }
+    /// The same shape with its edges moved in.
+    public func inset(by insets: UIEdgeInsets) -> UIKit.UIShape.Resolved { Resolved(_object: _object.applying(insets)) }
+    /// The same shape with every edge moved in by the amount.
+    public func inset(by amount: CoreFoundation.CGFloat) -> UIKit.UIShape.Resolved { Resolved(_object: _object.applyingInset(amount)) }
+    /// Resolved shapes are equal when their outlines are.
+    public static func == (lhs: UIKit.UIShape.Resolved, rhs: UIKit.UIShape.Resolved) -> Swift.Bool {
+      lhs._object === rhs._object || (lhs.boundingRect == rhs.boundingRect && lhs.path.isEqual(rhs.path))
+    }
   }
   #else
   public struct Resolved : Swift.Equatable {
-    public var shape: UIKit.UIShape { fatalError("not implemented") }
+    internal let _object: __UIResolvedShape
+    internal init(_object: __UIResolvedShape) {
+      self._object = _object
+      shape = UIShape(_object: _object.shape)
+    }
+    /// The shape this was resolved from.
+    public let shape: UIKit.UIShape
+    /// The rectangle that holds the path.
     public var boundingRect: CoreFoundation.CGRect {
-    get { fatalError("not implemented") }
+    get { _object.boundingRect }
   }
+    /// The outline.
     public var path: UIBezierPath {
-    get { fatalError("not implemented") }
+    get { _object.path }
   }
-    public func inset(by insets: UIEdgeInsets) -> UIKit.UIShape.Resolved { fatalError("not implemented") }
-    public func inset(by amount: CoreFoundation.CGFloat) -> UIKit.UIShape.Resolved { fatalError("not implemented") }
-    public static func == (lhs: UIKit.UIShape.Resolved, rhs: UIKit.UIShape.Resolved) -> Swift.Bool { fatalError("not implemented") }
+    /// The same shape with its edges moved in.
+    public func inset(by insets: UIEdgeInsets) -> UIKit.UIShape.Resolved { Resolved(_object: _object.applying(insets)) }
+    /// The same shape with every edge moved in by the amount.
+    public func inset(by amount: CoreFoundation.CGFloat) -> UIKit.UIShape.Resolved { Resolved(_object: _object.applyingInset(amount)) }
+    /// Resolved shapes are equal when their outlines are.
+    public static func == (lhs: UIKit.UIShape.Resolved, rhs: UIKit.UIShape.Resolved) -> Swift.Bool {
+      lhs._object === rhs._object || (lhs.boundingRect == rhs.boundingRect && lhs.path.isEqual(rhs.path))
+    }
   }
   #endif
 }
@@ -611,31 +679,56 @@ public protocol UIShapeProvider : Swift.Equatable {
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 extension UICornerCurve : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible {
+  /// The curve's name.
   public var description: Swift.String {
-    get { fatalError("not implemented") }
+    get {
+      switch self {
+      case .circular: return "circular"
+      case .continuous: return "continuous"
+      default: return "automatic"
+      }
+    }
   }
+  /// The curve's name, as in `description`.
   public var debugDescription: Swift.String {
-    get { fatalError("not implemented") }
+    get { "UICornerCurve.\(description)" }
   }
 }
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 extension UIKit.UIShape : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible {
+  /// What the shape is.
   public var description: Swift.String {
-    get { fatalError("not implemented") }
+    get { "UIShape(\(_object.description))" }
   }
+  /// What the shape is, as in `description`.
   public var debugDescription: Swift.String {
-    get { fatalError("not implemented") }
+    get { description }
   }
 }
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 extension UIKit.UIShape.Resolved : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible {
+  /// The bounding rectangle of the resolved shape.
   public var description: Swift.String {
-    get { fatalError("not implemented") }
+    get { "UIShape.Resolved(boundingRect: \(boundingRect))" }
   }
+  /// As `description`.
   public var debugDescription: Swift.String {
-    get { fatalError("not implemented") }
+    get { description }
+  }
+}
+
+/// Lets a Swift shape provider stand behind an Objective-C shape.
+internal final class _UIShapeProviderBox<Provider: UIShapeProvider>: ObjectiveC.NSObject, __UIShapeProvider {
+  let provider: Provider
+  init(_ provider: Provider) { self.provider = provider }
+  func resolvedShape(in context: __UIShapeResolutionContext) -> __UIResolvedShape {
+    provider.resolve(in: UIShape.ResolutionContext(_object: context))._object
+  }
+  override func isEqual(_ object: Any?) -> Bool {
+    guard let other = object as? _UIShapeProviderBox<Provider> else { return false }
+    return other.provider == provider
   }
 }
 extension UIFont.Weight {
@@ -898,8 +991,9 @@ public typealias UISymbolEffectCompletion = (UIKit.UISymbolEffectCompletionConte
 @available(iOS 11.0, tvOS 11.0, visionOS 1.0, *)
 @available(watchOS, unavailable)
 extension UIFocusItem {
+  /// Whether the item is the one its focus system has focused.
   @_Concurrency.MainActor @preconcurrency public var isFocused: Swift.Bool {
-    get { fatalError("not implemented") }
+    get { UIFocusSystem.__focusSystem(for: self)?.focusedItem === self }
   }
 }
 @available(iOS 17.0, tvOS 17.0, *)
@@ -1024,75 +1118,172 @@ extension UIApplication {
   @_Concurrency.MainActor @preconcurrency public func activateSceneSession(for request: UIKit.UISceneSessionActivationRequest, errorHandler: ((any Swift.Error) -> Swift.Void)? = nil) { fatalError("not implemented") }
 }
 extension UIPasteboard {
+  /// What pattern detection found in an item.
   @available(iOS 15.0, *)
   public struct DetectedValues {
+    internal var _patterns: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>> = []
+    internal var _values: [UIPasteboard.DetectionPattern: Any] = [:]
+    /// The key paths of the patterns that were found.
     public var patterns: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>> {
-    get { fatalError("not implemented") }
+    get { _patterns }
   }
+    /// The text, when it is likely a web address; empty otherwise.
     public var probableWebURL: Swift.String {
-    get { fatalError("not implemented") }
+    get { _values[.probableWebURL] as? String ?? "" }
   }
+    /// The text, when it is likely words to search for; empty otherwise.
     public var probableWebSearch: Swift.String {
-    get { fatalError("not implemented") }
+    get { _values[.probableWebSearch] as? String ?? "" }
   }
+    /// The number the text is, if it is one.
     public var number: Swift.Double? {
-    get { fatalError("not implemented") }
+    get { (_values[.number] as? Foundation.NSNumber)?.doubleValue }
   }
+    /// Links; their match objects cannot be made here, so always empty.
     public var links: [DataDetection.DDMatchLink] {
-    get { fatalError("not implemented") }
+    get { [] }
   }
+    /// Phone numbers; always empty here.
     public var phoneNumbers: [DataDetection.DDMatchPhoneNumber] {
-    get { fatalError("not implemented") }
+    get { [] }
   }
+    /// Mail addresses; always empty here.
     public var emailAddresses: [DataDetection.DDMatchEmailAddress] {
-    get { fatalError("not implemented") }
+    get { [] }
   }
+    /// Postal addresses; always empty here.
     public var postalAddresses: [DataDetection.DDMatchPostalAddress] {
-    get { fatalError("not implemented") }
+    get { [] }
   }
+    /// Calendar events; always empty here.
     public var calendarEvents: [DataDetection.DDMatchCalendarEvent] {
-    get { fatalError("not implemented") }
+    get { [] }
   }
+    /// Shipment tracking numbers; always empty here.
     public var shipmentTrackingNumbers: [DataDetection.DDMatchShipmentTrackingNumber] {
-    get { fatalError("not implemented") }
+    get { [] }
   }
+    /// Flight numbers; always empty here.
     public var flightNumbers: [DataDetection.DDMatchFlightNumber] {
-    get { fatalError("not implemented") }
+    get { [] }
   }
+    /// Money amounts; always empty here.
     public var moneyAmounts: [DataDetection.DDMatchMoneyAmount] {
-    get { fatalError("not implemented") }
+    get { [] }
   }
   }
 }
+@available(iOS 15.0, *)
 extension UIPasteboard {
+  /// The pattern each value key path stands for.
+  internal static let _detectionKeyPaths: [(Swift.PartialKeyPath<UIPasteboard.DetectedValues>, UIPasteboard.DetectionPattern)] = [
+    (\UIPasteboard.DetectedValues.probableWebURL, .probableWebURL),
+    (\UIPasteboard.DetectedValues.probableWebSearch, .probableWebSearch),
+    (\UIPasteboard.DetectedValues.number, .number),
+    (\UIPasteboard.DetectedValues.links, .init(rawValue: "com.apple.uikit.pasteboard-detection-pattern.dd.link")),
+    (\UIPasteboard.DetectedValues.phoneNumbers, .init(rawValue: "com.apple.uikit.pasteboard-detection-pattern.dd.phone")),
+    (\UIPasteboard.DetectedValues.emailAddresses, .init(rawValue: "com.apple.uikit.pasteboard-detection-pattern.dd.email")),
+    (\UIPasteboard.DetectedValues.postalAddresses, .init(rawValue: "com.apple.uikit.pasteboard-detection-pattern.dd.address")),
+    (\UIPasteboard.DetectedValues.calendarEvents, .init(rawValue: "com.apple.uikit.pasteboard-detection-pattern.dd.event")),
+    (\UIPasteboard.DetectedValues.shipmentTrackingNumbers, .init(rawValue: "com.apple.uikit.pasteboard-detection-pattern.dd.shipment")),
+    (\UIPasteboard.DetectedValues.flightNumbers, .init(rawValue: "com.apple.uikit.pasteboard-detection-pattern.dd.flight")),
+    (\UIPasteboard.DetectedValues.moneyAmounts, .init(rawValue: "com.apple.uikit.pasteboard-detection-pattern.dd.money")),
+  ]
+  internal static func _patterns(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>) -> Swift.Set<UIPasteboard.DetectionPattern> {
+    Swift.Set(_detectionKeyPaths.filter { keyPaths.contains($0.0) }.map(\.1))
+  }
+  internal static func _keyPaths(for patterns: Swift.Set<UIPasteboard.DetectionPattern>) -> Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>> {
+    Swift.Set(_detectionKeyPaths.filter { patterns.contains($0.1) }.map(\.0))
+  }
+  internal static func _detected(_ values: [UIPasteboard.DetectionPattern: Any]?, found: Swift.Set<UIPasteboard.DetectionPattern>) -> UIPasteboard.DetectedValues {
+    var detected = DetectedValues()
+    detected._values = values ?? [:]
+    detected._patterns = _keyPaths(for: found)
+    return detected
+  }
+}
+extension UIPasteboard {
+  /// Which patterns the first item matches.
   @available(iOS, introduced: 14.0, deprecated: 15.0)
   @available(visionOS, introduced: 1.0, deprecated: 1.0)
-  public func detectPatterns(for patterns: Swift.Set<UIPasteboard.DetectionPattern>, completionHandler: @escaping (Swift.Result<Swift.Set<UIPasteboard.DetectionPattern>, any Swift.Error>) -> ()) { fatalError("not implemented") }
+  public func detectPatterns(for patterns: Swift.Set<UIPasteboard.DetectionPattern>, completionHandler: @escaping (Swift.Result<Swift.Set<UIPasteboard.DetectionPattern>, any Swift.Error>) -> ()) {
+    __detectPatterns(forPatterns: patterns) { found, error in completionHandler(found.map { .success($0) } ?? .failure(error ?? CocoaError(.featureUnsupported))) }
+  }
+  /// Which of the key paths' patterns the first item matches.
   @available(iOS 15.0, *)
-  public func detectPatterns(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, completionHandler: @escaping (Swift.Result<Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, any Swift.Error>) -> ()) { fatalError("not implemented") }
+  public func detectPatterns(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, completionHandler: @escaping (Swift.Result<Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, any Swift.Error>) -> ()) {
+    __detectPatterns(forPatterns: UIPasteboard._patterns(for: keyPaths)) { found, error in
+      completionHandler(found.map { .success(UIPasteboard._keyPaths(for: $0)) } ?? .failure(error ?? CocoaError(.featureUnsupported)))
+    }
+  }
+  /// Which of the key paths' patterns the first item matches.
   @available(iOS 15.0, *)
-  public func detectedPatterns(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>) async throws -> Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>> { fatalError("not implemented") }
+  public func detectedPatterns(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>) async throws -> Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>> {
+    try await withCheckedThrowingContinuation { continuation in detectPatterns(for: keyPaths) { continuation.resume(with: $0) } }
+  }
+  /// Which patterns each chosen item matches.
   @available(iOS, introduced: 14.0, deprecated: 15.0)
   @available(visionOS, introduced: 1.0, deprecated: 1.0)
-  public func detectPatterns(for patterns: Swift.Set<UIPasteboard.DetectionPattern>, inItemSet itemSet: Foundation.IndexSet?, completionHandler: @escaping (Swift.Result<[Swift.Set<UIPasteboard.DetectionPattern>], any Swift.Error>) -> ()) { fatalError("not implemented") }
+  public func detectPatterns(for patterns: Swift.Set<UIPasteboard.DetectionPattern>, inItemSet itemSet: Foundation.IndexSet?, completionHandler: @escaping (Swift.Result<[Swift.Set<UIPasteboard.DetectionPattern>], any Swift.Error>) -> ()) {
+    __detectPatterns(forPatterns: patterns, inItemSet: itemSet) { found, error in completionHandler(found.map { .success($0) } ?? .failure(error ?? CocoaError(.featureUnsupported))) }
+  }
+  /// Which of the key paths' patterns each chosen item matches.
   @available(iOS 15.0, *)
-  public func detectPatterns(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, inItemSet itemSet: Foundation.IndexSet?, completionHandler: @escaping (Swift.Result<[Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>], any Swift.Error>) -> ()) { fatalError("not implemented") }
+  public func detectPatterns(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, inItemSet itemSet: Foundation.IndexSet?, completionHandler: @escaping (Swift.Result<[Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>], any Swift.Error>) -> ()) {
+    __detectPatterns(forPatterns: UIPasteboard._patterns(for: keyPaths), inItemSet: itemSet) { found, error in
+      completionHandler(found.map { .success($0.map(UIPasteboard._keyPaths(for:))) } ?? .failure(error ?? CocoaError(.featureUnsupported)))
+    }
+  }
+  /// Which of the key paths' patterns each chosen item matches.
   @available(iOS 15.0, *)
-  public func detectedPatterns(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, inItemSet itemSet: Foundation.IndexSet?) async throws -> [Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>] { fatalError("not implemented") }
+  public func detectedPatterns(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, inItemSet itemSet: Foundation.IndexSet?) async throws -> [Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>] {
+    try await withCheckedThrowingContinuation { continuation in detectPatterns(for: keyPaths, inItemSet: itemSet) { continuation.resume(with: $0) } }
+  }
+  /// The values the first item gives for the patterns.
   @available(iOS, introduced: 14.0, deprecated: 15.0)
   @available(visionOS, introduced: 1.0, deprecated: 1.0)
-  public func detectValues(for patterns: Swift.Set<UIPasteboard.DetectionPattern>, completionHandler: @escaping (Swift.Result<[UIPasteboard.DetectionPattern : Any], any Swift.Error>) -> ()) { fatalError("not implemented") }
+  public func detectValues(for patterns: Swift.Set<UIPasteboard.DetectionPattern>, completionHandler: @escaping (Swift.Result<[UIPasteboard.DetectionPattern : Any], any Swift.Error>) -> ()) {
+    __detectValues(forPatterns: patterns) { found, error in completionHandler(found.map { .success($0) } ?? .failure(error ?? CocoaError(.featureUnsupported))) }
+  }
+  /// The values the first item gives for the key paths' patterns.
   @available(iOS 15.0, *)
-  public func detectValues(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, completionHandler: @escaping (Swift.Result<UIPasteboard.DetectedValues, any Swift.Error>) -> ()) { fatalError("not implemented") }
+  public func detectValues(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, completionHandler: @escaping (Swift.Result<UIPasteboard.DetectedValues, any Swift.Error>) -> ()) {
+    let patterns = UIPasteboard._patterns(for: keyPaths)
+    __detectPatterns(forPatterns: patterns) { [self] found, error in
+      guard let found else { return completionHandler(.failure(error ?? CocoaError(.featureUnsupported))) }
+      __detectValues(forPatterns: patterns) { values, error in
+        completionHandler(values.map { .success(UIPasteboard._detected($0, found: found)) } ?? .failure(error ?? CocoaError(.featureUnsupported)))
+      }
+    }
+  }
+  /// The values the first item gives for the key paths' patterns.
   @available(iOS 15.0, *)
-  public func detectedValues(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>) async throws -> UIPasteboard.DetectedValues { fatalError("not implemented") }
+  public func detectedValues(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>) async throws -> UIPasteboard.DetectedValues {
+    try await withCheckedThrowingContinuation { continuation in detectValues(for: keyPaths) { continuation.resume(with: $0) } }
+  }
+  /// The values each chosen item gives for the patterns.
   @available(iOS, introduced: 14.0, deprecated: 15.0)
   @available(visionOS, introduced: 1.0, deprecated: 1.0)
-  public func detectValues(for patterns: Swift.Set<UIPasteboard.DetectionPattern>, inItemSet itemSet: Foundation.IndexSet?, completionHandler: @escaping (Swift.Result<[[UIPasteboard.DetectionPattern : Any]], any Swift.Error>) -> ()) { fatalError("not implemented") }
+  public func detectValues(for patterns: Swift.Set<UIPasteboard.DetectionPattern>, inItemSet itemSet: Foundation.IndexSet?, completionHandler: @escaping (Swift.Result<[[UIPasteboard.DetectionPattern : Any]], any Swift.Error>) -> ()) {
+    __detectValues(forPatterns: patterns, inItemSet: itemSet) { found, error in completionHandler(found.map { .success($0) } ?? .failure(error ?? CocoaError(.featureUnsupported))) }
+  }
+  /// The values each chosen item gives for the key paths' patterns.
   @available(iOS 15.0, *)
-  public func detectValues(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, inItemSet itemSet: Foundation.IndexSet?, completionHandler: @escaping (Swift.Result<[UIPasteboard.DetectedValues], any Swift.Error>) -> ()) { fatalError("not implemented") }
+  public func detectValues(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, inItemSet itemSet: Foundation.IndexSet?, completionHandler: @escaping (Swift.Result<[UIPasteboard.DetectedValues], any Swift.Error>) -> ()) {
+    let patterns = UIPasteboard._patterns(for: keyPaths)
+    __detectPatterns(forPatterns: patterns, inItemSet: itemSet) { [self] found, error in
+      guard let found else { return completionHandler(.failure(error ?? CocoaError(.featureUnsupported))) }
+      __detectValues(forPatterns: patterns, inItemSet: itemSet) { values, error in
+        guard let values else { return completionHandler(.failure(error ?? CocoaError(.featureUnsupported))) }
+        completionHandler(.success(zip(values, found).map { UIPasteboard._detected($0.0, found: $0.1) }))
+      }
+    }
+  }
+  /// The values each chosen item gives for the key paths' patterns.
   @available(iOS 15.0, *)
-  public func detectedValues(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, inItemSet itemSet: Foundation.IndexSet?) async throws -> [UIPasteboard.DetectedValues] { fatalError("not implemented") }
+  public func detectedValues(for keyPaths: Swift.Set<Swift.PartialKeyPath<UIPasteboard.DetectedValues>>, inItemSet itemSet: Foundation.IndexSet?) async throws -> [UIPasteboard.DetectedValues] {
+    try await withCheckedThrowingContinuation { continuation in detectValues(for: keyPaths, inItemSet: itemSet) { continuation.resume(with: $0) } }
+  }
 }
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
@@ -1617,7 +1808,11 @@ public enum UIPointerShape : ~Swift.Sendable {
   case roundedRect(_: CoreFoundation.CGRect, radius: CoreFoundation.CGFloat = UIPointerShape.defaultCornerRadius)
   case verticalBeam(length: CoreFoundation.CGFloat)
   case horizontalBeam(length: CoreFoundation.CGFloat)
-  public static var defaultCornerRadius: CoreFoundation.CGFloat { fatalError("not implemented") }
+  /// QUIRK: the default radius is the smallest positive number, which asks
+  /// for the system's radius; observed through
+  /// UIPointerShape.defaultCornerRadius on Mac Catalyst 27.0, pinned by
+  /// runInteractionTests.
+  public static let defaultCornerRadius: CoreFoundation.CGFloat = .leastNormalMagnitude
 }
 #else
 @available(iOS 13.4, *)
@@ -1626,82 +1821,149 @@ public enum UIPointerShape {
   case roundedRect(_: CoreFoundation.CGRect, radius: CoreFoundation.CGFloat = UIPointerShape.defaultCornerRadius)
   case verticalBeam(length: CoreFoundation.CGFloat)
   case horizontalBeam(length: CoreFoundation.CGFloat)
-  public static var defaultCornerRadius: CoreFoundation.CGFloat { fatalError("not implemented") }
+  /// QUIRK: the default radius is the smallest positive number, which asks
+  /// for the system's radius; observed through
+  /// UIPointerShape.defaultCornerRadius on Mac Catalyst 27.0, pinned by
+  /// runInteractionTests.
+  public static let defaultCornerRadius: CoreFoundation.CGFloat = .leastNormalMagnitude
 }
 #endif
 @available(iOS 13.4, *)
 public enum UIPointerEffect : Swift.Sendable, Swift.Equatable {
   public enum TintMode : Swift.Sendable, Swift.Equatable {
     case none, overlay, underlay
-    public static func == (a: UIKit.UIPointerEffect.TintMode, b: UIKit.UIPointerEffect.TintMode) -> Swift.Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
+    internal var _rawValue: Int {
+      switch self {
+      case .none: return 0
+      case .overlay: return 1
+      case .underlay: return 2
+      }
+    }
+    /// Tint modes are equal when they are the same case.
+    public static func == (a: UIKit.UIPointerEffect.TintMode, b: UIKit.UIPointerEffect.TintMode) -> Swift.Bool { a._rawValue == b._rawValue }
+    /// Hashes the case.
+    public func hash(into hasher: inout Swift.Hasher) { hasher.combine(_rawValue) }
+    /// The hash of the case.
     public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
+    get { _rawValue.hashValue }
   }
   }
   case automatic(_: UITargetedPreview)
   case highlight(_: UITargetedPreview)
   case lift(_: UITargetedPreview)
   case hover(_: UITargetedPreview, preferredTintMode: UIKit.UIPointerEffect.TintMode = .overlay, prefersShadow: Swift.Bool = false, prefersScaledContent: Swift.Bool = true)
+  /// The view the effect applies to.
   public var preview: UITargetedPreview {
-    get { fatalError("not implemented") }
+    get {
+      switch self {
+      case let .automatic(preview), let .highlight(preview), let .lift(preview): return preview
+      case let .hover(preview, _, _, _): return preview
+      }
+    }
   }
-  public static func == (a: UIKit.UIPointerEffect, b: UIKit.UIPointerEffect) -> Swift.Bool { fatalError("not implemented") }
+  /// Effects are equal when they are the same case of the same preview and values.
+  public static func == (a: UIKit.UIPointerEffect, b: UIKit.UIPointerEffect) -> Swift.Bool {
+    switch (a, b) {
+    case let (.automatic(x), .automatic(y)), let (.highlight(x), .highlight(y)), let (.lift(x), .lift(y)): return x === y
+    case let (.hover(x, t1, s1, c1), .hover(y, t2, s2, c2)): return x === y && t1 == t2 && s1 == s2 && c1 == c2
+    default: return false
+    }
+  }
 }
 @available(iOS 15.0, *)
 extension UIPointerAccessory {
   public struct Position : Swift.Sendable {
-    public static var defaultOffset: CoreFoundation.CGFloat { fatalError("not implemented") }
-    public var offset: CoreFoundation.CGFloat {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var angle: CoreFoundation.CGFloat {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(offset: CoreFoundation.CGFloat = Position.defaultOffset, angle: CoreFoundation.CGFloat = 0) { fatalError("not implemented") }
+    /// QUIRK: the default offset is 16 points while the named positions sit
+    /// at 14; observed through UIPointerAccessory.Position on Mac Catalyst
+    /// 27.0, pinned by runInteractionTests.
+    public static let defaultOffset: CoreFoundation.CGFloat = 16
+    /// Points from the pointer's centre.
+    public var offset: CoreFoundation.CGFloat
+    /// Radians clockwise from the top.
+    public var angle: CoreFoundation.CGFloat
+    /// A position of the offset and angle.
+    public init(offset: CoreFoundation.CGFloat = Position.defaultOffset, angle: CoreFoundation.CGFloat = 0) {
+      self.offset = offset
+      self.angle = angle
+    }
+    /// The position as the Objective-C structure.
+    internal var _value: UIPointerAccessoryPosition { UIPointerAccessoryPosition(offset: offset, angle: angle) }
+    /// The position 0 eighths of a turn clockwise from the top.
     public static var top: UIPointerAccessory.Position {
-    get { fatalError("not implemented") }
+    get { Position(offset: 14, angle: CoreFoundation.CGFloat.pi / 4 * 0) }
   }
+    /// The position 1 eighths of a turn clockwise from the top.
     public static var topRight: UIPointerAccessory.Position {
-    get { fatalError("not implemented") }
+    get { Position(offset: 14, angle: CoreFoundation.CGFloat.pi / 4 * 1) }
   }
+    /// The position 2 eighths of a turn clockwise from the top.
     public static var right: UIPointerAccessory.Position {
-    get { fatalError("not implemented") }
+    get { Position(offset: 14, angle: CoreFoundation.CGFloat.pi / 4 * 2) }
   }
+    /// The position 3 eighths of a turn clockwise from the top.
     public static var bottomRight: UIPointerAccessory.Position {
-    get { fatalError("not implemented") }
+    get { Position(offset: 14, angle: CoreFoundation.CGFloat.pi / 4 * 3) }
   }
+    /// The position 4 eighths of a turn clockwise from the top.
     public static var bottom: UIPointerAccessory.Position {
-    get { fatalError("not implemented") }
+    get { Position(offset: 14, angle: CoreFoundation.CGFloat.pi / 4 * 4) }
   }
+    /// The position 5 eighths of a turn clockwise from the top.
     public static var bottomLeft: UIPointerAccessory.Position {
-    get { fatalError("not implemented") }
+    get { Position(offset: 14, angle: CoreFoundation.CGFloat.pi / 4 * 5) }
   }
+    /// The position 6 eighths of a turn clockwise from the top.
     public static var left: UIPointerAccessory.Position {
-    get { fatalError("not implemented") }
+    get { Position(offset: 14, angle: CoreFoundation.CGFloat.pi / 4 * 6) }
   }
+    /// The position 7 eighths of a turn clockwise from the top.
     public static var topLeft: UIPointerAccessory.Position {
-    get { fatalError("not implemented") }
+    get { Position(offset: 14, angle: CoreFoundation.CGFloat.pi / 4 * 7) }
   }
   }
-  @_Concurrency.MainActor @preconcurrency convenience public init(_ shape: UIKit.UIPointerShape, position: UIPointerAccessory.Position) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public class func arrow(_ position: UIPointerAccessory.Position) -> Self { fatalError("not implemented") }
+  /// An accessory of the shape at the position.
+  @_Concurrency.MainActor @preconcurrency convenience public init(_ shape: UIKit.UIPointerShape, position: UIPointerAccessory.Position) {
+    self.init(_compatTag: 0)
+    accessoryShape = shape._bridgeToObjectiveC()
+    accessoryPosition = position._value
+  }
+  /// An arrow at the position.
+  @_Concurrency.MainActor @preconcurrency public class func arrow(_ position: UIPointerAccessory.Position) -> Self {
+    __arrowAccessory(with: position._value)
+  }
+  /// The accessory's outline.
   @_Concurrency.MainActor @preconcurrency public var shape: UIKit.UIPointerShape {
-    get { fatalError("not implemented") }
+    get { UIPointerShape._unconditionallyBridgeFromObjectiveC(__shape) }
   }
 }
 @available(iOS 13.4, *)
 extension UIPointerStyle {
-  @_Concurrency.MainActor @preconcurrency convenience public init(effect: UIKit.UIPointerEffect, shape: UIKit.UIPointerShape? = nil) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency convenience public init(shape: UIKit.UIPointerShape, constrainedAxes: UIKit.UIAxis = []) { fatalError("not implemented") }
+  /// A style that applies the effect, with the pointer in the shape.
+  @_Concurrency.MainActor @preconcurrency convenience public init(effect: UIKit.UIPointerEffect, shape: UIKit.UIPointerShape? = nil) {
+    self.init(_compatTag: 0)
+    let pointerEffect = effect._bridgeToObjectiveC()
+    styleRecord.effect = pointerEffect
+    styleRecord.pointerEffect = pointerEffect
+    styleRecord.pointerShape = shape?._bridgeToObjectiveC()
+  }
+  /// A style that gives the pointer the shape, held to the axes.
+  @_Concurrency.MainActor @preconcurrency convenience public init(shape: UIKit.UIPointerShape, constrainedAxes: UIKit.UIAxis = []) {
+    self.init(_compatTag: 0)
+    styleRecord.pointerShape = shape._bridgeToObjectiveC()
+    styleRecord.constrainedAxes = constrainedAxes
+  }
 }
 @available(iOS 13.4, *)
 extension UIPointerRegion {
-  @_Concurrency.MainActor @preconcurrency convenience public init(rect: CoreFoundation.CGRect, identifier: Swift.AnyHashable? = nil) { fatalError("not implemented") }
+  /// A region of the rectangle with the identifier.
+  @_Concurrency.MainActor @preconcurrency convenience public init(rect: CoreFoundation.CGRect, identifier: Swift.AnyHashable? = nil) {
+    self.init(_compatTag: 0)
+    regionRecord.rect = rect
+    regionRecord.identifier = identifier.map { $0 as AnyObject as! NSObject }
+  }
+  /// What tells the region apart.
   @_Concurrency.MainActor @preconcurrency public var identifier: Swift.AnyHashable? {
-    get { fatalError("not implemented") }
+    get { (__identifier as? NSObject).map { $0 as AnyHashable } }
   }
 }
 @available(iOS 13.4, *)
@@ -1714,33 +1976,90 @@ extension UIButton {
 }
 @available(iOS 13.4, *)
 extension UIKit.UIPointerEffect : Swift._ObjectiveCBridgeable {
-  @_semantics("convertToObjectiveC") public func _bridgeToObjectiveC() -> __UIPointerEffect { fatalError("not implemented") }
-  public static func _forceBridgeFromObjectiveC(_ input: __UIPointerEffect, result: inout UIKit.UIPointerEffect?) { fatalError("not implemented") }
-  public static func _conditionallyBridgeFromObjectiveC(_ input: __UIPointerEffect, result: inout UIKit.UIPointerEffect?) -> Swift.Bool { fatalError("not implemented") }
-  @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ internalEffect: __UIPointerEffect?) -> UIKit.UIPointerEffect { fatalError("not implemented") }
+  /// The Objective-C effect of the case.
+  @_semantics("convertToObjectiveC") public func _bridgeToObjectiveC() -> __UIPointerEffect {
+    switch self {
+    case let .automatic(preview): return __UIPointerEffect._compatEffect(preview: preview)
+    case let .highlight(preview): return __UIPointerHighlightEffect._compatEffect(preview: preview)
+    case let .lift(preview): return __UIPointerLiftEffect._compatEffect(preview: preview)
+    case let .hover(preview, tint, shadow, scaled):
+      let effect = __UIPointerHoverEffect._compatEffect(preview: preview)
+      effect.preferredTintMode = __UIPointerEffectTintMode(rawValue: tint._rawValue) ?? .overlay
+      effect.prefersShadow = shadow
+      effect.prefersScaledContent = scaled
+      return effect
+    }
+  }
+  /// The case of the Objective-C effect.
+  public static func _forceBridgeFromObjectiveC(_ input: __UIPointerEffect, result: inout UIKit.UIPointerEffect?) {
+    result = _unconditionallyBridgeFromObjectiveC(input)
+  }
+  /// The case of the Objective-C effect; always succeeds.
+  public static func _conditionallyBridgeFromObjectiveC(_ input: __UIPointerEffect, result: inout UIKit.UIPointerEffect?) -> Swift.Bool {
+    result = _unconditionallyBridgeFromObjectiveC(input)
+    return true
+  }
+  /// The case of the Objective-C effect, by its class.
+  @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ internalEffect: __UIPointerEffect?) -> UIKit.UIPointerEffect {
+    guard let effect = internalEffect else { preconditionFailure("a pointer effect is required") }
+    switch effect {
+    case let hover as __UIPointerHoverEffect:
+      let tint: TintMode = hover.preferredTintMode == .none ? .none : hover.preferredTintMode == .underlay ? .underlay : .overlay
+      return .hover(hover.preview, preferredTintMode: tint, prefersShadow: hover.prefersShadow, prefersScaledContent: hover.prefersScaledContent)
+    case is __UIPointerHighlightEffect: return .highlight(effect.preview)
+    case is __UIPointerLiftEffect: return .lift(effect.preview)
+    default: return .automatic(effect.preview)
+    }
+  }
   @available(iOS 13.4, *)
   public typealias _ObjectiveCType = __UIPointerEffect
 }
 @available(iOS 13.4, *)
 extension UIKit.UIPointerShape : Swift._ObjectiveCBridgeable {
-  @_semantics("convertToObjectiveC") public func _bridgeToObjectiveC() -> __UIPointerShape { fatalError("not implemented") }
-  public static func _forceBridgeFromObjectiveC(_ input: __UIPointerShape, result: inout UIKit.UIPointerShape?) { fatalError("not implemented") }
-  public static func _conditionallyBridgeFromObjectiveC(_ input: __UIPointerShape, result: inout UIKit.UIPointerShape?) -> Swift.Bool { fatalError("not implemented") }
-  @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ _effect: __UIPointerShape?) -> UIKit.UIPointerShape { fatalError("not implemented") }
+  /// The Objective-C shape of the case.
+  @_semantics("convertToObjectiveC") public func _bridgeToObjectiveC() -> __UIPointerShape {
+    switch self {
+    case let .path(path): return __UIPointerShape._compatShape(path: path)
+    case let .roundedRect(rect, radius):
+      return radius == UIPointerShape.defaultCornerRadius ? __UIPointerShape._compatShape(roundedRect: rect) : __UIPointerShape._compatShape(roundedRect: rect, cornerRadius: radius)
+    case let .verticalBeam(length): return __UIPointerShape.beam(withPreferredLength: length, axis: .vertical)
+    case let .horizontalBeam(length): return __UIPointerShape.beam(withPreferredLength: length, axis: .horizontal)
+    }
+  }
+  /// The case of the Objective-C shape.
+  public static func _forceBridgeFromObjectiveC(_ input: __UIPointerShape, result: inout UIKit.UIPointerShape?) {
+    result = _unconditionallyBridgeFromObjectiveC(input)
+  }
+  /// The case of the Objective-C shape; always succeeds.
+  public static func _conditionallyBridgeFromObjectiveC(_ input: __UIPointerShape, result: inout UIKit.UIPointerShape?) -> Swift.Bool {
+    result = _unconditionallyBridgeFromObjectiveC(input)
+    return true
+  }
+  /// The case of the Objective-C shape, by its kind.
+  @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ _effect: __UIPointerShape?) -> UIKit.UIPointerShape {
+    guard let shape = _effect else { preconditionFailure("a pointer shape is required") }
+    switch shape._compatKind {
+    case 0: return .path(shape._compatPath ?? UIBezierPath())
+    case 2: return shape._compatBeamAxis == .horizontal ? .horizontalBeam(length: shape._compatBeamLength) : .verticalBeam(length: shape._compatBeamLength)
+    default: return .roundedRect(shape._compatRect, radius: shape._compatCornerRadius)
+    }
+  }
   @available(iOS 13.4, *)
   public typealias _ObjectiveCType = __UIPointerShape
 }
 @available(iOS 15.0, *)
 extension UIBandSelectionInteraction {
+  /// The band; nil when there is none.
   @_Concurrency.MainActor @preconcurrency public var selectionRect: CoreFoundation.CGRect? {
-    get { fatalError("not implemented") }
+    get { __selectionRect.isNull ? nil : __selectionRect }
   }
 }
 @available(iOS 15.0, *)
 @available(tvOS, unavailable)
 extension UIToolTipConfiguration {
+  /// The area of the tip; nil for the whole view.
   @_Concurrency.MainActor @preconcurrency public var sourceRect: CoreFoundation.CGRect? {
-    get { fatalError("not implemented") }
+    get { __sourceRect.isNull ? nil : __sourceRect }
   }
 }
 @available(iOS 18.0, visionOS 26.0, *)
@@ -2066,7 +2385,8 @@ extension UITextView {
 @available(iOS 11.0, tvOS 11.0, visionOS 1.0, *)
 @available(watchOS, unavailable)
 extension UIFocusEnvironment {
-  @_Concurrency.MainActor @preconcurrency public func contains(_ environment: any UIFocusEnvironment) -> Swift.Bool { fatalError("not implemented") }
+  /// Whether the environment is this one or inside it.
+  @_Concurrency.MainActor @preconcurrency public func contains(_ environment: any UIFocusEnvironment) -> Swift.Bool { UIFocusSystem.__environment(self, contains: environment) }
 }
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
@@ -2084,34 +2404,58 @@ public struct _UIHoverEffectResolutionContext {
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 public struct _UIResolvedHoverEffect : UIKit.UIHoverEffect {
-  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { fatalError("not implemented") }
-  public func _makeBridgedEffect() -> any __UIHoverEffect { fatalError("not implemented") }
+  internal let _bridged: any __UIHoverEffect
+  internal init(_bridged: any __UIHoverEffect) { self._bridged = _bridged }
+  /// A resolved effect is already resolved.
+  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { self }
+  /// The Objective-C effect it stands for.
+  public func _makeBridgedEffect() -> any __UIHoverEffect { _bridged }
+}
+
+/// Turns Objective-C hover effects back into Swift values.
+internal enum _UIHoverEffectBridge {
+  @_Concurrency.MainActor static func effect(from object: any __UIHoverEffect) -> any UIKit.UIHoverEffect {
+    switch object {
+    case is __UIHoverHighlightEffect: return UIHoverHighlightEffect()
+    case is __UIHoverLiftEffect: return UIHoverLiftEffect()
+    case is __UIHoverAutomaticEffect: return UIHoverAutomaticEffect()
+    case let pointer as __UIPointerEffect: return UIPointerEffect._unconditionallyBridgeFromObjectiveC(pointer)
+    default: return _UIResolvedHoverEffect(_bridged: object)
+    }
+  }
 }
 #if compiler(>=5.3) && $TildeSendable
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 public struct UIHoverHighlightEffect : UIKit.UIHoverEffect, ~Swift.Sendable {
-  public init() { fatalError("not implemented") }
-  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { fatalError("not implemented") }
-  public func _makeBridgedEffect() -> any __UIHoverEffect { fatalError("not implemented") }
+  /// The effect.
+  public init() {}
+  /// The effect as its Objective-C object.
+  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { _UIResolvedHoverEffect(_bridged: _makeBridgedEffect()) }
+  /// A new Objective-C effect of this kind.
+  public func _makeBridgedEffect() -> any __UIHoverEffect { __UIHoverHighlightEffect.effect() }
 }
 #else
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 public struct UIHoverHighlightEffect : UIKit.UIHoverEffect {
-  public init() { fatalError("not implemented") }
-  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { fatalError("not implemented") }
-  public func _makeBridgedEffect() -> any __UIHoverEffect { fatalError("not implemented") }
+  /// The effect.
+  public init() {}
+  /// The effect as its Objective-C object.
+  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { _UIResolvedHoverEffect(_bridged: _makeBridgedEffect()) }
+  /// A new Objective-C effect of this kind.
+  public func _makeBridgedEffect() -> any __UIHoverEffect { __UIHoverHighlightEffect.effect() }
 }
 #endif
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 extension UIKit.UIHoverEffect where Self == UIKit.UIHoverHighlightEffect {
+  /// The highlight effect.
   public static var highlight: UIKit.UIHoverHighlightEffect {
-    get { fatalError("not implemented") }
+    get { UIHoverHighlightEffect() }
   }
 }
 #if compiler(>=5.3) && $TildeSendable
@@ -2119,26 +2463,33 @@ extension UIKit.UIHoverEffect where Self == UIKit.UIHoverHighlightEffect {
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 public struct UIHoverLiftEffect : UIKit.UIHoverEffect, ~Swift.Sendable {
-  public init() { fatalError("not implemented") }
-  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { fatalError("not implemented") }
-  public func _makeBridgedEffect() -> any __UIHoverEffect { fatalError("not implemented") }
+  /// The effect.
+  public init() {}
+  /// The effect as its Objective-C object.
+  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { _UIResolvedHoverEffect(_bridged: _makeBridgedEffect()) }
+  /// A new Objective-C effect of this kind.
+  public func _makeBridgedEffect() -> any __UIHoverEffect { __UIHoverLiftEffect.effect() }
 }
 #else
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 public struct UIHoverLiftEffect : UIKit.UIHoverEffect {
-  public init() { fatalError("not implemented") }
-  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { fatalError("not implemented") }
-  public func _makeBridgedEffect() -> any __UIHoverEffect { fatalError("not implemented") }
+  /// The effect.
+  public init() {}
+  /// The effect as its Objective-C object.
+  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { _UIResolvedHoverEffect(_bridged: _makeBridgedEffect()) }
+  /// A new Objective-C effect of this kind.
+  public func _makeBridgedEffect() -> any __UIHoverEffect { __UIHoverLiftEffect.effect() }
 }
 #endif
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 extension UIKit.UIHoverEffect where Self == UIKit.UIHoverLiftEffect {
+  /// The lift effect.
   public static var lift: UIKit.UIHoverLiftEffect {
-    get { fatalError("not implemented") }
+    get { UIHoverLiftEffect() }
   }
 }
 #if compiler(>=5.3) && $TildeSendable
@@ -2146,34 +2497,43 @@ extension UIKit.UIHoverEffect where Self == UIKit.UIHoverLiftEffect {
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 public struct UIHoverAutomaticEffect : UIKit.UIHoverEffect, ~Swift.Sendable {
-  public init() { fatalError("not implemented") }
-  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { fatalError("not implemented") }
-  public func _makeBridgedEffect() -> any __UIHoverEffect { fatalError("not implemented") }
+  /// The effect.
+  public init() {}
+  /// The effect as its Objective-C object.
+  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { _UIResolvedHoverEffect(_bridged: _makeBridgedEffect()) }
+  /// A new Objective-C effect of this kind.
+  public func _makeBridgedEffect() -> any __UIHoverEffect { __UIHoverAutomaticEffect.effect() }
 }
 #else
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 public struct UIHoverAutomaticEffect : UIKit.UIHoverEffect {
-  public init() { fatalError("not implemented") }
-  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { fatalError("not implemented") }
-  public func _makeBridgedEffect() -> any __UIHoverEffect { fatalError("not implemented") }
+  /// The effect.
+  public init() {}
+  /// The effect as its Objective-C object.
+  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { _UIResolvedHoverEffect(_bridged: _makeBridgedEffect()) }
+  /// A new Objective-C effect of this kind.
+  public func _makeBridgedEffect() -> any __UIHoverEffect { __UIHoverAutomaticEffect.effect() }
 }
 #endif
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 extension UIKit.UIHoverEffect where Self == UIKit.UIHoverAutomaticEffect {
+  /// The automatic effect.
   public static var automatic: UIKit.UIHoverAutomaticEffect {
-    get { fatalError("not implemented") }
+    get { UIHoverAutomaticEffect() }
   }
 }
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 extension UIKit.UIPointerEffect : UIKit.UIHoverEffect {
-  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { fatalError("not implemented") }
-  public func _makeBridgedEffect() -> any __UIHoverEffect { fatalError("not implemented") }
+  /// The effect as its Objective-C object.
+  public func _resolve(in context: UIKit._UIHoverEffectResolutionContext) -> UIKit._UIResolvedHoverEffect { _UIResolvedHoverEffect(_bridged: _bridgeToObjectiveC()) }
+  /// The Objective-C pointer effect.
+  public func _makeBridgedEffect() -> any __UIHoverEffect { _bridgeToObjectiveC() }
 }
 @available(iOS 26.0, *)
 @available(watchOS, unavailable)
@@ -3043,7 +3403,8 @@ extension NSCollectionLayoutSection {
 @available(iOS 15.0, tvOS 15.0, *)
 @available(watchOS, unavailable)
 extension UIFocusSystem {
-  @_Concurrency.MainActor @preconcurrency public class func focusSystem(for environment: any UIFocusEnvironment) -> UIFocusSystem? { fatalError("not implemented") }
+  /// The focus system of the environment's window scene.
+  @_Concurrency.MainActor @preconcurrency public class func focusSystem(for environment: any UIFocusEnvironment) -> UIFocusSystem? { __focusSystem(for: environment) }
 }
 @available(watchOS, unavailable)
 extension NSCollectionLayoutGroup {
@@ -3513,16 +3874,26 @@ extension UIKit.UIWindowScenePlacement where Self == UIKit.UIWindowSceneStandard
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 extension UIHoverStyle {
+  /// The effect, as a Swift value.
   @_Concurrency.MainActor @preconcurrency public var effect: any UIKit.UIHoverEffect {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { _UIHoverEffectBridge.effect(from: __effect) }
+    set { __effect = newValue._makeBridgedEffect() }
   }
+  /// The shape the effect is drawn in.
   @_Concurrency.MainActor @preconcurrency public var shape: UIKit.UIShape? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
+    get { __shape.map { UIShape(_object: $0) } }
+    set { __shape = newValue?._object }
   }
-  @_Concurrency.MainActor @preconcurrency convenience public init(effect: some UIHoverEffect, shape: UIKit.UIShape? = nil) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency convenience public init(shape: UIKit.UIShape? = nil) { fatalError("not implemented") }
+  /// A style of the effect and shape.
+  @_Concurrency.MainActor @preconcurrency convenience public init(effect: some UIHoverEffect, shape: UIKit.UIShape? = nil) {
+    self.init(_compatTag: 0)
+    styleRecord.fill(effect: effect._makeBridgedEffect(), shape: shape?._object)
+  }
+  /// A style of the automatic effect and the shape.
+  @_Concurrency.MainActor @preconcurrency convenience public init(shape: UIKit.UIShape? = nil) {
+    self.init(_compatTag: 0)
+    styleRecord.fill(effect: __UIHoverAutomaticEffect.effect(), shape: shape?._object)
+  }
 }
 @available(*, unavailable)
 extension UIHoverStyle : Swift.Sendable {
@@ -3672,9 +4043,15 @@ extension UIPasteConfiguration {
 }
 extension UIPasteboard {
   @available(iOS 11.0, *)
-  public func setObjects<T>(_ objects: [T]) where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : Foundation.NSItemProviderWriting { fatalError("not implemented") }
+  /// Replaces the items with the values, one item each.
+  public func setObjects<T>(_ objects: [T]) where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : Foundation.NSItemProviderWriting {
+    setObjects(objects.map { $0._bridgeToObjectiveC() as any Foundation.NSItemProviderWriting })
+  }
   @available(iOS 11.0, *)
-  public func setObjects<T>(_ objects: [T], localOnly: Swift.Bool, expirationDate: Foundation.Date?) where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : Foundation.NSItemProviderWriting { fatalError("not implemented") }
+  /// Replaces the items with the values, until the date.
+  public func setObjects<T>(_ objects: [T], localOnly: Swift.Bool, expirationDate: Foundation.Date?) where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : Foundation.NSItemProviderWriting {
+    setObjects(objects.map { $0._bridgeToObjectiveC() as any Foundation.NSItemProviderWriting }, localOnly: localOnly, expirationDate: expirationDate)
+  }
 }
 @available(swift, obsoleted: 4.2, renamed: "UIPrintError.Code.notAvailable.rawValue")
 public var UIPrintingNotAvailableError: Swift.Int { fatalError("not implemented") }
