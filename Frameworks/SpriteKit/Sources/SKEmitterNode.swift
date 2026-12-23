@@ -138,10 +138,7 @@ extension SKEmitterNode {
         super.init()
         install()
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        install()
-    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
 
 extension SKEmitterNode {
@@ -155,4 +152,8 @@ extension SKEmitterNode {
 
     /// The number of particles alive, for tests.
     @objc(sk_particleCount) final func particleCount() -> Int { emitter.particleCount }
+}
+
+extension SKEmitterNode {
+    @objc(sk_installEngineNode) override func installEngineNode() { install() }
 }
