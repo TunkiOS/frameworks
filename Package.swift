@@ -135,6 +135,14 @@ func sdkModuleFlags(frameworks: [String] = []) -> [SwiftSetting] { [] }
 func sdkFrameworkModuleFlags(for framework: Framework) -> [SwiftSetting] { [] }
 #endif
 
+/// The Swift features behind a compiler flag that a framework's sources use, one name a line of
+/// its SwiftFeatures file, which Scripts/build-implemented-framework.sh reads too.
+func swiftFeatures(in directory: String) -> [String] {
+    let path = Context.packageDirectory + "/" + directory + "/SwiftFeatures"
+    guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return [] }
+    return text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+}
+
 /// The C and Objective-C files directly inside a framework's source directory. Off
 /// Apple platforms, where there is no Objective-C runtime, the C files only.
 func objectiveCSources(in directory: String) -> [String] {
@@ -381,6 +389,7 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
         path: "\(directory)/Sources",
         exclude: clangFiles(in: "\(directory)/Sources") + packageOnlyExclusions(in: "\(directory)/Sources"),
         swiftSettings: [.swiftLanguageMode(.v5)] + (["SpriteKit", "QTKit"].contains(name) ? sdkModuleFlags() : []) + sdkFrameworkModuleFlags(for: framework)
+            + swiftFeatures(in: directory).map { .enableExperimentalFeature($0) }
     ))
     if framework.hasPortableNativeInterface {
         targets.append(.testTarget(
