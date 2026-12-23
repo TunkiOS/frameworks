@@ -31,9 +31,16 @@ API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.2), watchos(1.0))
 /// Whether buildings are shown.
 @property (nonatomic) BOOL showsBuildings API_DEPRECATED("No longer supported.", ios(7.0, 100000.0), macos(10.9, 100000.0), tvos(9.2, 100000.0)) API_UNAVAILABLE(watchos);
 /// How large the image is.
-@property (assign, nonatomic) NSSize size;
+@property (assign, nonatomic) CGSize size;
+#if TARGET_OS_OSX
 /// Whether it is light or dark.
 @property (nonatomic, strong, nullable) NSAppearance *appearance API_AVAILABLE(macos(10.14)) API_UNAVAILABLE(ios, tvos, watchos);
+#else
+/// How many pixels a point of the picture has: at first, as many as the screen has.
+@property (assign, nonatomic) CGFloat scale API_DEPRECATED("No longer supported.", ios(7.0, 100000.0), tvos(9.2, 100000.0));
+/// The traits to make the picture with.
+@property (copy, nonatomic) UITraitCollection *traitCollection API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(macos, watchos);
+#endif
 @end
 
 #ifdef __cplusplus
