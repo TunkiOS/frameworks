@@ -22,7 +22,7 @@ symbol were also drawn with both and compared by eye. These are different:
 
 ## Not implemented
 
-The other classes: the views of alarms, the table cells, and the pages to select from. Of the clock's class methods, those that give sizes,
+The other classes: the views of alarms, the row with a switch, and the pages to select from. Of the clock's class methods, those that give sizes,
 colors and pictures of its parts.
 
 ## Checking
