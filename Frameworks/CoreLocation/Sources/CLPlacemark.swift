@@ -75,10 +75,12 @@ extension CLPlacemark {
 // What CLPlacemarkAdditions.m calls.
 
 @_cdecl("CLPlacemarkFill")
-func fill(_ placemark: CLPlacemark, _ location: CLLocation?, _ address: NSDictionary?, _ region: CLRegion?, _ areas: NSArray?) {
+func fill(_ placemark: CLPlacemark, _ location: CLLocation?, _ address: NSDictionary?, _ region: CLRegion?, _ areas: NSArray?,
+          _ timeZone: NSTimeZone?) {
     let contents = PlacemarkContents()
     (contents.location, contents.addressDictionary, contents.region) = (location, address, region)
     contents.areasOfInterest = areas as? [String]
+    contents.timeZone = timeZone
     placemark.contents = contents
 }
 
