@@ -43,17 +43,17 @@ API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR 
 /// Registrations as the class factories make them.
 @interface UICollectionViewCellRegistration (UICollectionViewItemRegistrationFactories)
 /// A registration of a cell class.
-+ (instancetype)registrationWithCellClass:(Class)cellClass configurationHandler:(UICollectionViewCellRegistrationConfigurationHandler)configurationHandler;
++ (instancetype)registrationWithCellClass:(Class)cellClass configurationHandler:(UICollectionViewCellRegistrationConfigurationHandler)configurationHandler API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 /// A registration of a nib holding a cell.
-+ (instancetype)registrationWithCellNib:(UINib *)cellNib configurationHandler:(UICollectionViewCellRegistrationConfigurationHandler)configurationHandler;
++ (instancetype)registrationWithCellNib:(UINib *)cellNib configurationHandler:(UICollectionViewCellRegistrationConfigurationHandler)configurationHandler API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @end
 
 /// Registrations as the class factories make them.
 @interface UICollectionViewSupplementaryRegistration (UICollectionViewItemRegistrationFactories)
 /// A registration of a supplementary view class.
-+ (instancetype)registrationWithSupplementaryClass:(Class)supplementaryClass elementKind:(NSString *)elementKind configurationHandler:(UICollectionViewSupplementaryRegistrationConfigurationHandler)configurationHandler;
++ (instancetype)registrationWithSupplementaryClass:(Class)supplementaryClass elementKind:(NSString *)elementKind configurationHandler:(UICollectionViewSupplementaryRegistrationConfigurationHandler)configurationHandler API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 /// A registration of a nib holding a supplementary view.
-+ (instancetype)registrationWithSupplementaryNib:(UINib *)supplementaryNib elementKind:(NSString *)elementKind configurationHandler:(UICollectionViewSupplementaryRegistrationConfigurationHandler)configurationHandler;
++ (instancetype)registrationWithSupplementaryNib:(UINib *)supplementaryNib elementKind:(NSString *)elementKind configurationHandler:(UICollectionViewSupplementaryRegistrationConfigurationHandler)configurationHandler API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @end
 
 /// Dequeuing views by registration.
