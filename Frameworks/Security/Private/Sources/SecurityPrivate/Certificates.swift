@@ -315,7 +315,7 @@ struct NameConstraints: Sendable {
             guard let host = name.split(separator: "@", omittingEmptySubsequences: false).last else { return nil }
             return tree.hasPrefix(".") ? host.lowercased().hasSuffix(tree.lowercased()) : host.lowercased() == tree.lowercased()
         case (.uri(let tree), .uri(let name)):
-            guard let start = name.range(of: "://") else { return nil }
+            guard let start = name.firstRange(of: "://") else { return nil }
             var host = name[start.upperBound...].prefix { !"/?#".contains($0) }
             if let user = host.lastIndex(of: "@") { host = host[host.index(after: user)...] }
             guard !host.hasPrefix("[") else { return nil }
@@ -453,7 +453,7 @@ enum IPAddress {
             }
             return result
         }
-        guard let gap = text.range(of: "::") else { return groups(text).flatMap { $0.count == 16 ? Data($0) : nil } }
+        guard let gap = text.firstRange(of: "::") else { return groups(text).flatMap { $0.count == 16 ? Data($0) : nil } }
         guard let head = groups(text[..<gap.lowerBound]), let tail = groups(text[gap.upperBound...]), head.count + tail.count <= 14 else { return nil }
         return Data(head + [UInt8](repeating: 0, count: 16 - head.count - tail.count) + tail)
     }
