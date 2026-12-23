@@ -45,7 +45,7 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a page control with a frame, which the number of pages does not change.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
-/// Reading a page control from an archive is not written yet.
+/// Reads a page control from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// How many pages there are; never negative.
