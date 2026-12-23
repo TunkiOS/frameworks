@@ -409,6 +409,21 @@ public struct SectionSnapshotModel<Item: Hashable> {
         for root in other.roots { copySubtree(of: root, from: other) }
     }
 
+    /// The item that inserting a snapshot after an item answers, worked out before the insertion.
+    /// QUIRK: nothing when the snapshot is empty or nothing follows the anchor and its descendants;
+    /// otherwise the anchor itself when it has no children, and the item that follows its descendants
+    /// when it has. Observed with -[NSDiffableDataSourceSectionSnapshot insertSnapshot:afterItem:] on
+    /// Mac Catalyst 27.0, pinned by SectionSnapshotModelTests.insertionAnswer and runDiffableTests.
+    public func itemAnswered(insertingAfter anchor: Item, from other: SectionSnapshotModel) -> Item? {
+        guard !other.roots.isEmpty, isMember(anchor) else { return nil }
+        let all = items
+        let start = all.firstIndex(of: anchor)!
+        let descendants = flatten(children[anchor] ?? [], visibleOnly: false).count
+        let next = start + descendants + 1
+        guard next < all.count else { return nil }
+        return descendants == 0 ? all[start] : all[next]
+    }
+
     /// Replaces a parent's children with another snapshot's items.
     public mutating func replace(childrenOf parent: Item, using other: SectionSnapshotModel) throws(SnapshotError) {
         guard isMember(parent) else { throw .missingItem }
