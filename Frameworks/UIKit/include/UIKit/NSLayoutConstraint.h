@@ -190,4 +190,12 @@ API_AVAILABLE(macos(10.7), ios(6.0), tvos(9.0)) API_UNAVAILABLE(watchos)
 + (instancetype)constraintWithItem:(id)view1 attribute:(NSLayoutAttribute)attr1 relatedBy:(NSLayoutRelation)relation toItem:(nullable id)view2 attribute:(NSLayoutAttribute)attr2 multiplier:(CGFloat)multiplier constant:(CGFloat)c API_AVAILABLE(macos(10.7), ios(6.0), tvos(9.0));
 @end
 
+/// A dictionary of the values by the names in a comma-separated list, for the
+/// visual format's views. NSDictionaryOfVariableBindings passes the names of
+/// its arguments as the list and ends the values with nil.
+extern NSDictionary<NSString *, id> *_NSDictionaryOfVariableBindings(NSString *commaSeparatedKeysString, id _Nullable firstValue, ...) API_AVAILABLE(ios(6.0));
+
+/// A dictionary of the variables named, by their names.
+#define NSDictionaryOfVariableBindings(...) _NSDictionaryOfVariableBindings(@"" # __VA_ARGS__, __VA_ARGS__, nil)
+
 NS_ASSUME_NONNULL_END
