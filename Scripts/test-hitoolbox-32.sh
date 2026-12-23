@@ -35,7 +35,7 @@ if [ -n "$swift" ]; then
         -Wno-nullability-completeness -I "$root/Frameworks/HIToolbox/include" \
         -I "$root/Frameworks/CoreGraphics/include" -I "$sysroot/usr/lib/swift" \
         "$root/Frameworks/HIToolbox/Tests/Load32.c" -o "$out/Load32" \
-        -L "$out" -lHIToolbox -lGraphiteToolbox -L "$libraries" -lFoundation -lswiftCore \
+        -L "$out" -lHIToolbox -lCarbonCore -lGraphiteToolbox -L "$libraries" -lFoundation -lswiftCore \
         -Wl,-rpath,'$ORIGIN' -Wl,-rpath,/usr/lib/swift/linux -Wl,-rpath-link,"$libraries"
     # The SDK's ppc libraries are built for the G4 (-mcpu=7400), with
     # AltiVec, which qemu-ppc's default processor lacks.

@@ -10,8 +10,9 @@
 #
 # The build directory is build-hitoolbox-32-swift.sh's
 # (.build/hitoolbox-32-swift/<arch>), whose package build and toolset this
-# reuses; the Swift SDK is found as it finds it, and SWIFT_TOOLCHAIN names
-# the same toolchain.
+# reuses, and that script runs this one before it links HIToolbox; the
+# Swift SDK is found as it finds it, and SWIFT_TOOLCHAIN names the same
+# toolchain.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 arch=${1:?usage: build-carboncore-32.sh i386|ppc [build directory]}

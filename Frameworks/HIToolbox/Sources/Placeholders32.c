@@ -455,10 +455,8 @@ OSStatus (GetModalDialogEventMask)(DialogRef inDialog, EventMask *outMask) { ret
 void (GetMouse)(Point *mouseLoc) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetMouseTrackingRegionID)(MouseTrackingRef inMouseRef, MouseTrackingRegionID *outID) { return unimplemented; }
 OSStatus (GetMouseTrackingRegionRefCon)(MouseTrackingRef inMouseRef, void **outRefCon) { return unimplemented; }
-WindowRef (GetNewCWindow)(short windowID, void *wStorage, WindowRef behind) { HIToolboxPlaceholder(__func__); }
 ControlRef (GetNewControl)(SInt16 resourceID, WindowRef owningWindow) { HIToolboxPlaceholder(__func__); }
 DialogRef (GetNewDialog)(SInt16 dialogID, void *dStorage, WindowRef behind) { HIToolboxPlaceholder(__func__); }
-WindowRef (GetNewWindow)(short windowID, void *wStorage, WindowRef behind) { HIToolboxPlaceholder(__func__); }
 Boolean (GetNextEvent)(EventMask eventMask, EventRecord *theEvent) { HIToolboxPlaceholder(__func__); }
 void (GetParamText)(StringPtr param0, StringPtr param1, StringPtr param2, StringPtr param3) { HIToolboxPlaceholder(__func__); }
 OSErr (GetPathFromTranslationDialog)(const FSSpec *theDocument, const FSSpec *theApplication, TypesBlockPtr typeList, DocOpenMethod *howToOpen, FileTranslationSpec *howToTranslate) { return unimplemented; }

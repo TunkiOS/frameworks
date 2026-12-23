@@ -530,6 +530,24 @@ extern void LocalToGlobal(Point *pt);
 #endif
 #endif
 
+/// CarbonCore's Resource Manager functions that the 32-bit Window Manager
+/// calls, which the 32-bit CarbonCore library exports: windows made from
+/// resources read them there.
+#if !defined(__LP64__)
+#ifdef __cplusplus
+extern "C" {
+#endif
+/// A resource of a type and ID, from the files open; NULL when none has it.
+extern Handle GetResource(ResType theType, short theID);
+/// The last Resource Manager call's result.
+extern short ResError(void);
+/// A handle's size in bytes.
+extern long GetHandleSize(Handle h);
+#ifdef __cplusplus
+}
+#endif
+#endif
+
 #endif /* !defined(__APPLE__) */
 
 #endif /* __HITOOLBOXPORTABLETYPES__ */
