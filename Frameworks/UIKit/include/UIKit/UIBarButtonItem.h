@@ -243,7 +243,7 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos)
 /// The group an item is in.
 @interface UIBarButtonItem (UIBarButtonItemGroup)
 /// The group holding the item, not retained.
-@property (nonatomic, readonly, nullable) UIBarButtonItemGroup *buttonGroup API_AVAILABLE(ios(9.0));
+@property (nonatomic, weak, readonly, nullable) UIBarButtonItemGroup *buttonGroup API_AVAILABLE(ios(9.0));
 @end
 
 /// A count, a short text or a dot shown on a bar button item.
