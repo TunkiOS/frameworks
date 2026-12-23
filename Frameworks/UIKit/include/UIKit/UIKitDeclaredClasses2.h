@@ -2,68 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIBarButtonItemBadge (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIBarButtonItemGroup (UIKitDeclared) <NSCoding>
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIBarItem (UIKitDeclared) <NSCoding, UIAccessibilityIdentification, UIAppearance>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
-+ (id)appearance;
-+ (id)appearanceForTraitCollection:(id)a0;
-+ (id)appearanceForTraitCollection:(id)a0 whenContainedIn:(Class)a1;
-+ (id)appearanceForTraitCollection:(id)a0 whenContainedInInstancesOfClasses:(id)a1;
-+ (id)appearanceWhenContainedIn:(Class)a0;
-+ (id)appearanceWhenContainedInInstancesOfClasses:(id)a0;
-- (void)encodeWithCoder:(NSCoder *)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIBarMinimization : NSObject <NSCopying, NSSecureCoding>
-@property (assign, nonatomic) NSInteger minimizationBehavior;
-@property (assign, nonatomic) NSInteger restorationBehavior;
-@property (assign, nonatomic) NSInteger safeAreaAdjustment;
-@end
-
-@interface UIBezierPath (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIVisualEffect : NSObject <NSCopying, NSSecureCoding>
-@end
-
-@interface UIBlurEffect : UIVisualEffect
-+ (id)effectWithStyle:(NSInteger)a0;
-@end
-
-@interface UIButton (UIKitDeclared) <NSCoding, UIAccessibilityContentSizeCategoryImageAdjusting, UISpringLoadedInteractionSupporting>
-@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
-@property (copy, nonatomic, readwrite) void (^pointerStyleProvider)(void) NS_REFINED_FOR_SWIFT;
-@property (nonatomic) NSInteger preferredMenuElementOrder;
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@end
-
-@interface UIButtonConfiguration (UIKitDeclared)
-@property (nonatomic, readwrite, strong) UISymbolContentTransition *symbolContentTransition;
-@end
-
-@interface UIFeedbackGenerator : NSObject <UIInteraction>
-+ (id)feedbackGeneratorForView:(id)a0 NS_SWIFT_NAME(init(view:));
-- (id)init;
-- (void)prepare;
-@end
-
-@interface UICanvasFeedbackGenerator : UIFeedbackGenerator
-- (void)alignmentOccurredAtLocation:(CGPoint)a0 NS_SWIFT_NAME(alignmentOccurred(at:));
-- (void)pathCompletedAtLocation:(CGPoint)a0 NS_SWIFT_NAME(pathCompleted(at:));
-@end
-
 NS_REFINED_FOR_SWIFT @interface UICellAccessory : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic) NSInteger displayedState;
 @property (nonatomic, getter=isHidden) BOOL hidden;
@@ -393,23 +331,6 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewSupplementaryRegistration : NSOb
 @property (nonatomic, readonly) NSInteger updateAction;
 @end
 
-@interface UICollisionBehavior : UIDynamicBehavior
-@property (copy, nonatomic, readonly) NSArray *boundaryIdentifiers;
-@property (nonatomic, readwrite, weak) id<UICollisionBehaviorDelegate> collisionDelegate NS_SWIFT_NAME(collisionDelegate);
-@property (nonatomic, readwrite) NSUInteger collisionMode;
-@property (copy, nonatomic, readonly) NSArray *items;
-@property (nonatomic, readwrite) BOOL translatesReferenceBoundsIntoBoundary;
-- (void)addBoundaryWithIdentifier:(id)a0 forPath:(id)a1;
-- (void)addBoundaryWithIdentifier:(id)a0 fromPoint:(CGPoint)a1 toPoint:(CGPoint)a2;
-- (void)addItem:(id)a0;
-- (id)boundaryWithIdentifier:(id)a0;
-- (id)initWithItems:(id)a0;
-- (void)removeAllBoundaries;
-- (void)removeBoundaryWithIdentifier:(id)a0;
-- (void)removeItem:(id)a0;
-- (void)setTranslatesReferenceBoundsIntoBoundaryWithInsets:(UIEdgeInsets)a0 NS_SWIFT_NAME(setTranslatesReferenceBoundsIntoBoundary(with:));
-@end
-
 @interface UIColor (UIKitDeclared) <NSItemProviderReading, NSItemProviderWriting, NSSecureCoding>
 @property (class, nonatomic, readonly) UIColor *scrollViewTexturedBackgroundColor;
 @property (class, nonatomic, readonly) UIColor *underPageBackgroundColor;
@@ -503,4 +424,95 @@ NS_REFINED_FOR_SWIFT @interface UIContentUnavailableImageProperties : NSObject <
 @property (nonatomic) CGSize maximumSize;
 @property (copy, nonatomic) UIImageSymbolConfiguration *preferredSymbolConfiguration;
 @property (nonatomic, strong) UIColor *tintColor;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIContentUnavailableTextProperties : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic) BOOL adjustsFontSizeToFitWidth;
+@property (nonatomic) BOOL allowsDefaultTighteningForTruncation;
+@property (nonatomic, strong) UIColor *color;
+@property (nonatomic, strong) UIFont *font;
+@property (nonatomic) NSInteger lineBreakMode;
+@property (nonatomic) double minimumScaleFactor;
+@property (nonatomic) NSInteger numberOfLines;
+@end
+
+@interface UIContentUnavailableView : UIView <UIContentView>
+@property (copy, nonatomic) UIContentUnavailableConfiguration *configuration NS_REFINED_FOR_SWIFT;
+@property (nonatomic, getter=isScrollEnabled) BOOL scrollEnabled;
+- (id)initWithConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
+@end
+
+@interface UIContextMenuSystem : UIMenuSystem
+@property (class, nonatomic, readonly) UIContextMenuSystem *sharedSystem;
+@end
+
+@interface UIContextualAction : NSObject
+@property (copy, nonatomic) UIColor *backgroundColor;
+@property (copy, nonatomic, readonly) void (^handler)(void);
+@property (copy, nonatomic) UIImage *image;
+@property (nonatomic, readonly) NSInteger style;
+@property (copy, nonatomic) NSString *title;
++ (id)contextualActionWithStyle:(NSInteger)a0 title:(id)a1 handler:(void (^)(void))a2;
+@end
+
+@interface UIControl (UIKitDeclared) <UIContextMenuInteractionDelegate>
+@property (nonatomic, readonly, strong) UIContextMenuInteraction *contextMenuInteraction;
+@property (nonatomic, readonly, strong) UIToolTipInteraction *toolTipInteraction;
+- (id)contextMenuInteraction:(id)a0 configurationForMenuAtLocation:(CGPoint)a1;
+- (id)contextMenuInteraction:(id)a0 previewForDismissingMenuWithConfiguration:(id)a1;
+- (id)contextMenuInteraction:(id)a0 previewForHighlightingMenuWithConfiguration:(id)a1;
+- (void)contextMenuInteraction:(id)a0 willDisplayMenuForConfiguration:(id)a1 animator:(id)a2;
+- (void)contextMenuInteraction:(id)a0 willEndForConfiguration:(id)a1 animator:(id)a2;
+- (CGPoint)menuAttachmentPointForConfiguration:(id)a0;
+@end
+
+@interface UIConversationContext : NSObject
+@property (copy, nonatomic, readwrite) NSArray *entries;
+@property (copy, nonatomic, readwrite) NSDictionary *participantNameByIdentifier;
+@property (copy, nonatomic, readwrite) NSSet *responsePrimaryRecipientIdentifiers;
+@property (copy, nonatomic, readwrite) NSSet *selfIdentifiers;
+@property (copy, nonatomic, readwrite) NSString *threadIdentifier;
+@end
+
+NS_SWIFT_NAME(UIConversationContext.Entry) @interface UIConversationEntry : NSObject
+@property (copy, nonatomic, readwrite) NSString *entryIdentifier;
+@property (copy, nonatomic, readwrite) NSSet *primaryRecipientIdentifiers;
+@property (copy, nonatomic, readwrite) NSString *replyThreadIdentifier;
+@property (copy, nonatomic, readwrite) NSString *senderIdentifier;
+@property (copy, nonatomic, readwrite) NSDate *sentDate;
+@property (copy, nonatomic, readwrite) NSString *text;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICornerConfiguration : NSObject <NSCopying>
++ (id)capsuleConfiguration NS_SWIFT_NAME(capsule());
++ (id)capsuleConfigurationWithMaximumRadius:(double)a0 NS_SWIFT_NAME(capsule(maximumRadius:));
++ (id)configurationWithRadius:(id)a0 NS_SWIFT_NAME(corners(radius:));
++ (id)configurationWithTopLeftRadius:(id)a0 topRightRadius:(id)a1 bottomLeftRadius:(id)a2 bottomRightRadius:(id)a3 NS_SWIFT_NAME(corners(topLeftRadius:topRightRadius:bottomLeftRadius:bottomRightRadius:));
++ (id)configurationWithUniformBottomRadius:(id)a0 topLeftRadius:(id)a1 topRightRadius:(id)a2 NS_SWIFT_NAME(uniformBottomRadius(_:topLeftRadius:topRightRadius:));
++ (id)configurationWithUniformLeftRadius:(id)a0 topRightRadius:(id)a1 bottomRightRadius:(id)a2 NS_SWIFT_NAME(uniformLeftRadius(_:topRightRadius:bottomRightRadius:));
++ (id)configurationWithUniformLeftRadius:(id)a0 uniformRightRadius:(id)a1 NS_SWIFT_NAME(uniformEdges(leftRadius:rightRadius:));
++ (id)configurationWithUniformRadius:(id)a0 NS_SWIFT_NAME(uniformCorners(radius:));
++ (id)configurationWithUniformRightRadius:(id)a0 topLeftRadius:(id)a1 bottomLeftRadius:(id)a2 NS_SWIFT_NAME(uniformRightRadius(_:topLeftRadius:bottomLeftRadius:));
++ (id)configurationWithUniformTopRadius:(id)a0 bottomLeftRadius:(id)a1 bottomRightRadius:(id)a2 NS_SWIFT_NAME(uniformTopRadius(_:bottomLeftRadius:bottomRightRadius:));
++ (id)configurationWithUniformTopRadius:(id)a0 uniformBottomRadius:(id)a1 NS_SWIFT_NAME(uniformEdges(topRadius:bottomRadius:));
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
++ (id)containerConcentricRadius;
++ (id)containerConcentricRadiusWithMinimum:(double)a0;
++ (id)fixedRadius:(double)a0;
+@end
+
+@interface UIDatePicker (UIKitDeclared) <NSCoding>
+@end
+
+@interface UIDeferredMenuElement : UIMenuElement
+@property (copy, nonatomic, readonly) NSString *identifier;
++ (id)elementUsingFocusWithIdentifier:(id)a0 shouldCacheItems:(BOOL)a1 NS_SWIFT_NAME(usingFocus(identifier:shouldCacheItems:));
++ (id)elementWithProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
++ (id)elementWithUncachedProvider:(void (^)(void))a0 NS_SWIFT_NAME(uncached(_:));
+@end
+
+NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementProvider : NSObject
++ (id)providerWithElementProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
 @end
