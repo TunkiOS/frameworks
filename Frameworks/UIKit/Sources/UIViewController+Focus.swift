@@ -1,0 +1,67 @@
+import Foundation
+import ObjectiveC
+
+@objc(UIFocus) @implementation
+extension UIViewController {
+    /// Whether focus goes back to where it was when the controller comes back.
+    @objc var restoresFocusAfterTransition: Bool {
+        get { focusValues.restoresFocus }
+        set { focusValues.restoresFocus = newValue }
+    }
+
+    /// The name of the controller's focus group.
+    @objc var focusGroupIdentifier: String? {
+        get { focusValues.groupIdentifier }
+        set { focusValues.groupIdentifier = newValue }
+    }
+
+    /// The controller's view once it is loaded, and nothing before; asking does not load it.
+    ///
+    /// QUIRK: a controller whose view is not loaded prefers nothing and its view stays unloaded; observed on
+    /// Mac Catalyst 27.0, pinned by runControllerServiceTests.
+    @objc var preferredFocusEnvironments: [any UIFocusEnvironment] { viewIfLoaded.map { [$0] } ?? [] }
+
+    /// The superview of the controller's view, else the parent controller.
+    @objc weak var parentFocusEnvironment: (any UIFocusEnvironment)? {
+        viewIfLoaded?.superview ?? parent
+    }
+
+    /// The superview of the controller's view.
+    @objc var focusItemContainer: (any UIFocusItemContainer)? { viewIfLoaded?.superview }
+
+    /// Asks the focus system for an update from the controller.
+    @objc func setNeedsFocusUpdate() {
+        UIFocusSystem.__focusSystem(for: self)?.requestFocusUpdate(to: self)
+    }
+
+    /// Carries out the update the focus system was asked for.
+    @objc func updateFocusIfNeeded() {
+        UIFocusSystem.__focusSystem(for: self)?.updateFocusIfNeeded()
+    }
+
+    /// A view controller lets focus move.
+    @objc(shouldUpdateFocusInContext:) func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool { true }
+
+    /// A view controller does nothing when focus moves.
+    @objc(didUpdateFocusInContext:withAnimationCoordinator:) func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {}
+}
+
+extension UIViewController {
+    /// The controller's focus values, made the first time they are asked for.
+    @nonobjc var focusValues: ControllerFocusValues {
+        if let values = objc_getAssociatedObject(self, &controllerFocusKey) as? ControllerFocusValues { return values }
+        let values = ControllerFocusValues()
+        objc_setAssociatedObject(self, &controllerFocusKey, values, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return values
+    }
+}
+
+/// The focus values a view controller keeps.
+final class ControllerFocusValues {
+    // QUIRK: a new controller does not restore focus after transitions until told to; observed on Mac
+    // Catalyst 27.0, pinned by runControllerServiceTests.
+    var restoresFocus = false
+    var groupIdentifier: String?
+}
+
+private nonisolated(unsafe) var controllerFocusKey: UInt8 = 0
