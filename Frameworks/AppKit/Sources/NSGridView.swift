@@ -27,7 +27,10 @@ extension NSGridView {
     @nonobjc final let gridState = GridState()
 
     /// Makes a grid view from an archive.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedGrid(coder)
+    }
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
     @objc override init() { super.init() }
@@ -234,6 +237,12 @@ extension NSGridView {
         }
         super.layout()
     }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeGridViewState(coder)
+    }
 }
 
 @objc @implementation
@@ -241,6 +250,15 @@ extension NSGridCell {
     @nonobjc final let cellState = GridCellState()
 
     @objc override init() { super.init() }
+
+    /// Reads a cell from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        read(coder)
+    }
+
+    /// Writes a cell to an archive.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { write(coder) }
 
     @objc class var emptyContentView: NSView { emptyCellView }
 
@@ -336,6 +354,8 @@ final class GridTrackState {
     var before: CGFloat = 0
     var after: CGFloat = 0
     var hidden = false
+    /// The cells an archived row holds, until its grid takes them.
+    var archivedCells: [NSGridCell] = []
 }
 
 @objc @implementation
@@ -343,6 +363,15 @@ extension NSGridRow {
     @nonobjc final let trackState = GridTrackState()
 
     @objc override init() { super.init() }
+
+    /// Reads a row from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        read(coder)
+    }
+
+    /// Writes a row to an archive.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { write(coder) }
 
     @nonobjc private final var index: Int? { trackState.grid?.gridState.rows.firstIndex { $0 === self } }
 
@@ -391,6 +420,15 @@ extension NSGridColumn {
     @nonobjc final let trackState = GridTrackState()
 
     @objc override init() { super.init() }
+
+    /// Reads a column from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        read(coder)
+    }
+
+    /// Writes a column to an archive.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { write(coder) }
 
     @nonobjc private final var index: Int? { trackState.grid?.gridState.columns.firstIndex { $0 === self } }
 
