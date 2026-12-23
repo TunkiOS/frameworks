@@ -309,8 +309,15 @@ What the library must keep to:
 - `UIPasteboard`, kept in the process: the general pasteboard, named and
   unique ones, items of typed values, the change count and change
   notifications, and strings, URLs, images and colors as items of UIKit's
-  types. Nothing reaches the system's pasteboard, so other apps do not see
-  what is copied; item providers and pattern detection are not written.
+  types, item providers and objects (read when they are set, and taken away
+  at their expiration date), and pattern detection: whether text is a
+  number, a probable web address or search, and, through the data detector,
+  whether it holds a link, phone number, mail address, postal address, date
+  or flight. Nothing reaches the system's pasteboard, so other apps do not
+  see what is copied; local-only and concealed items are kept like any
+  other; shipment tracking numbers and money amounts are never detected,
+  and the patterns found inside text give no values, as their DataDetection
+  match objects cannot be made.
 - Nibs and storyboards: `UINib`, `-[NSBundle loadNibNamed:owner:options:]`
   and `UIStoryboard` read compiled nibs and storyboards (NIBArchive, and the
   keyed archives of older apps), make their objects through
@@ -614,6 +621,39 @@ What the library must keep to:
   of the main queue, as the system does), and Zoom calls do nothing. Screen
   conversion uses the view's window; a view in no window keeps its
   coordinates.
+- Interactions: drag and drop within the process. `UIDragInteraction`,
+  `UIDropInteraction`, `UIDragItem` and the session protocols run a drag a
+  platform layer drives (`_compatBeginDragAtLocation:`,
+  `_compatMoveDragToLocation:`, `_compatDropDrag`): the source's items, the
+  drop targets found by hit-testing with their enter, update, exit, perform,
+  conclude and end calls, the operation a proposal resolves to, and object
+  loading from the dropped items. `UISpringLoadedInteraction` activates a
+  target held under a drag; the previews (`UIPreviewParameters`,
+  `UIPreviewTarget`, `UITargetedPreview`, `UIDragPreview` and their drag
+  forms, URL previews and text line outlines) keep their values as the
+  system's do. `NSItemProvider`'s UIKit additions. `UIShape`,
+  `UIResolvedShape` and `UIShapeResolutionContext` resolve shapes against
+  content bounds. `UIHoverStyle` and its effects, a view's `hoverStyle`,
+  `UIHoverGestureRecognizer` (hover reported through `_compatHoverAtLocation:`).
+  `UIPointerInteraction` asks its delegate for regions and styles as a
+  platform layer moves the pointer, and `UIPointerStyle`, `UIPointerRegion`,
+  `UIPointerShape`, the pointer effects and accessories keep the system's
+  values, equality and descriptions; a scene's `pointerLockState` is never
+  locked. The focus environment of views and controllers (parents,
+  preferences, containers, items in a rectangle, effects and groups),
+  `UIFocusSystem` per window scene, `UIFocusGuide`, `UIFocusUpdateContext`,
+  `UIFocusAnimationCoordinator`, `UIFocusEffect` and `UIFocusHaloEffect`,
+  `UIFocusMovementHint` and `UIFocusDebugger`, whose commands give text.
+  `UIKey`, `UIPress`, `UIPressesEvent` and the press methods of
+  `UIResponder`, which pass presses on to the next responder.
+  `UIPasteConfiguration` (the types a class reads, secure coding), a
+  responder's `pasteConfiguration`, `UIPasteControl` and its configuration.
+  `UIToolTipInteraction`, `UIBandSelectionInteraction`,
+  `UILargeContentViewerInteraction` and a view's large content values,
+  `UIPencilInteraction` with its taps, squeezes and hover poses,
+  `UIScribbleInteraction`, `UIIndirectScribbleInteraction`, `UIHinge` and
+  `UIHingeInteraction`, `UIScrollEdgeElementContainerInteraction` and
+  `UIWindowSceneDragInteraction`.
 
 ## Declared, not written
 
@@ -705,8 +745,7 @@ manifest allows several, and the platform layer has no way to ask), scene
 storyboards, state restoration (the calls are accepted and do nothing),
 snapshots of a part of a view,
 compositing of layer borders, shadows, masks, 3D transforms and sublayers that
-are not views, `initWithCoder:`; presses (`UIPress`, `UIPressesEvent`) and the press
-methods of `UIResponder`; `UISearchBar.searchTextField` (it needs
+are not views, `initWithCoder:`; `UISearchBar.searchTextField` (it needs
 `UISearchTextField`), editing in a search bar, search suggestions,
 `UISearchTab`, the sidebar of a tab bar controller, the inspector column,
 split view gestures and display mode button actions, the More controller's
@@ -758,6 +797,24 @@ vertical layout, hyphenation, and drawing text blocks' backgrounds and
 borders;
 reading a label from an archive; key commands and menu building, input views,
 user activities, and every other class and function of UIKit.
+
+Of the interactions: drags to and from other apps (a drag runs only in the
+process, driven by a platform layer), drag lift and drop animations and
+previews drawn on screen; drawing the pointer, its shapes, effects and
+accessories, and hover effects; focus movement (nothing is ever focused, so
+requests are recorded and dropped, and focus animations run only when a
+platform layer calls `_compatRunAnimationsWithDuration:`); pencil hardware,
+handwriting recognition, hinge sensors, the large content viewer's display
+and its system setting, the system's paste prompt and paste control drawing,
+tool tip windows, and moving scene windows. The spring-loading delay is our
+own value, and `UIDragInteraction.isEnabledByDefault` follows the device
+idiom. In our headers the class factories of these classes (`+effect`,
+`+effectWithRect:`, `+regionWithRect:identifier:`, `+styleWithShape:`,
+`+shapeWithPath:`, `+configurationWithToolTip:`, `+previewForURL:` and the
+like) are Swift class methods rather than initializers, as `@implementation`
+registers an initializer's name as an instance method; the selectors are the
+SDK's, and the Swift overlay's initializers call them. A window's parent focus environment is nil, where the system gives its
+focus system.
 
 ## Known differences in drawing
 
