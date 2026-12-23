@@ -37,7 +37,7 @@ typedef struct NSDirectionalEdgeInsets {
 } NSDirectionalEdgeInsets;
 
 /// Directional insets of no distance on any side.
-extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero NS_SWIFT_NAME(NSDirectionalEdgeInsets.zero);
+extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero NS_SWIFT_NAME(NSDirectionalEdgeInsets.zero) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 
 /// Makes directional insets from the four distances.
 static inline NSDirectionalEdgeInsets NSDirectionalEdgeInsetsMake(CGFloat top, CGFloat leading, CGFloat bottom, CGFloat trailing) {
@@ -70,10 +70,10 @@ typedef struct {
 } UIFloatRange;
 
 /// The range from zero to zero.
-extern const UIFloatRange UIFloatRangeZero NS_SWIFT_NAME(UIFloatRange.zero);
+extern const UIFloatRange UIFloatRangeZero NS_SWIFT_NAME(UIFloatRange.zero) API_AVAILABLE(ios(9.0), macCatalyst(13.1));
 
 /// The range from negative to positive infinity.
-extern const UIFloatRange UIFloatRangeInfinite NS_SWIFT_NAME(UIFloatRange.infinite);
+extern const UIFloatRange UIFloatRangeInfinite NS_SWIFT_NAME(UIFloatRange.infinite) API_AVAILABLE(ios(9.0), macCatalyst(13.1));
 
 /// Makes a range from its ends.
 static inline UIFloatRange UIFloatRangeMake(CGFloat minimum, CGFloat maximum) {
@@ -87,7 +87,7 @@ static inline BOOL UIFloatRangeIsEqualToRange(UIFloatRange a, UIFloatRange b) {
 }
 
 /// Whether the range reaches from negative to positive infinity.
-extern BOOL UIFloatRangeIsInfinite(UIFloatRange range);
+extern BOOL UIFloatRangeIsInfinite(UIFloatRange range) API_AVAILABLE(ios(9.0), macCatalyst(13.1));
 
 /// A spot around a pointer, given by a distance from it and an angle in radians clockwise from the top.
 typedef struct {
@@ -108,7 +108,7 @@ extern NSString *NSStringFromCGAffineTransform(CGAffineTransform transform);
 /// Insets as `{top, left, bottom, right}`.
 extern NSString *NSStringFromUIEdgeInsets(UIEdgeInsets insets);
 /// Directional insets as `{top, leading, bottom, trailing}`.
-extern NSString *NSStringFromDirectionalEdgeInsets(NSDirectionalEdgeInsets insets);
+extern NSString *NSStringFromDirectionalEdgeInsets(NSDirectionalEdgeInsets insets) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 /// An offset as `{horizontal, vertical}`.
 extern NSString *NSStringFromUIOffset(UIOffset offset);
 
@@ -126,7 +126,7 @@ extern CGAffineTransform CGAffineTransformFromString(NSString *string);
 /// Insets from `{top, left, bottom, right}`; zero if it does not parse.
 extern UIEdgeInsets UIEdgeInsetsFromString(NSString *string);
 /// Directional insets from `{top, leading, bottom, trailing}`; zero if it does not parse.
-extern NSDirectionalEdgeInsets NSDirectionalEdgeInsetsFromString(NSString *string);
+extern NSDirectionalEdgeInsets NSDirectionalEdgeInsetsFromString(NSString *string) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 /// An offset from `{horizontal, vertical}`; zero if it does not parse.
 extern UIOffset UIOffsetFromString(NSString *string);
 
