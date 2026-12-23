@@ -69,8 +69,9 @@ final class NativeRun: NSObject {
         usesContextColor ? nil : color(kCTForegroundColorAttributeName, "NSColor" as CFString) ?? CGColor(colorSpace: CGColorSpaceCreateDeviceRGB(), components: [0, 0, 0, 1])
     }
 
-    /// Draws some of its glyphs at places from a context's text position, in its colors, which the context keeps.
-    func draw(_ part: Range<Int>, in context: CGContext) {
+    /// Draws some of its glyphs at places from a context's text position, which its text matrix may move, in its colors, which the
+    /// context keeps.
+    func draw(_ part: Range<Int>, in context: CGContext, movesPlaces: Bool) {
         let color = textColor
         if let color { context.setFillColor(color) }
         var mode = CGPathDrawingMode.fill
@@ -80,7 +81,7 @@ final class NativeRun: NSObject {
             if let color = self.color(kCTStrokeColorAttributeName) ?? color { context.setStrokeColor(color) }
             mode = width > 0 ? .stroke : .fillStroke
         }
-        string.font(of: run).draw(part.map { (glyphs[$0], positions[$0]) }, in: context, mode)
+        string.font(of: run).draw(part.map { (glyphs[$0], positions[$0]) }, in: context, mode, movesPlaces: movesPlaces)
     }
 
     /// Fills what is behind it, if it has a color for that.
@@ -89,13 +90,30 @@ final class NativeRun: NSObject {
         fill(CGRect(x: first.position.x - first.offset.x, y: -run.metrics.descent, width: run.width(run.glyphs.indices), height: run.metrics.ascent + run.metrics.descent), color, in: context)
     }
 
+    /// Fills a rectangle at a place from the text position.
     private func fill(_ rect: CGRect, _ color: CGColor?, in context: CGContext) {
         if let color { context.setFillColor(color) }
+        let place = context.textPlace
+        context.beginPath()
+        context.addRect(rect.offsetBy(dx: place.x, dy: place.y))
+        context.drawPath(using: .fill)
+    }
+
+    // QUIRK: a text matrix turns the ends of lines under and through text, but they are as thick as before from top to bottom, so
+    // there is none where text goes up. Observed on macOS 27.0.1 with seven matrices; checkTextMatrix pins it.
+    /// Draws a line whose middle goes from one place to another of the text's, with some thickness.
+    private func stroke(from start: CGPoint, length: Double, thickness: Double, _ color: CGColor?, in context: CGContext) {
+        if let color { context.setFillColor(color) }
+        let matrix = context.textMatrix, start = start.applying(matrix), end = CGPoint(x: start.x + length * matrix.a, y: start.y + length * matrix.b)
         let path = CGMutablePath()
-        path.addRect(rect, transform: OptionalGraphics.textMatrix(context))
+        path.__moveTo(transform: nil, x: start.x, y: start.y - thickness / 2)
+        path.__addLineTo(transform: nil, x: end.x, y: end.y - thickness / 2)
+        path.__addLineTo(transform: nil, x: end.x, y: end.y + thickness / 2)
+        path.__addLineTo(transform: nil, x: start.x, y: start.y + thickness / 2)
+        path.closeSubpath()
         context.beginPath()
         context.addPath(path)
-        context.fillPath()
+        context.drawPath(using: .fill)
     }
 
     /// Draws the lines under it and through it; false if it has none.
@@ -110,9 +128,9 @@ final class NativeRun: NSObject {
         func draw(_ style: Int, at middle: Double, _ color: CGColor?) {
             let thickness = font.underlineThickness * (style & 0xF == 2 ? 2 : 1), isDouble = style & 0xF == 9
             for line in 0 ..< (isDouble ? 2 : 1) {
-                let bottom = baseline + middle - thickness / 2 - Double(line) * thickness * 2
+                let height = baseline + middle - Double(line) * thickness * 2
                 for (start, length) in Self.dashes(style >> 8 & 7, thickness: thickness, length: right - left) {
-                    fill(CGRect(x: left + start, y: bottom, width: length, height: thickness), color, in: context)
+                    stroke(from: CGPoint(x: left + start, y: height), length: length, thickness: thickness, color, in: context)
                 }
             }
         }
@@ -236,5 +254,5 @@ public func runMatrix(_ reference: OpaquePointer?) -> CGAffineTransform { run(re
 @c(CTRunDraw)
 public func drawRun(_ run: OpaquePointer?, _ context: OpaquePointer?, _ range: CFRange) {
     guard let run: NativeRun = object(run), let context = graphicsContext(context) else { return }
-    run.draw(run.run.part(range.location, range.length), in: context)
+    run.draw(run.run.part(range.location, range.length), in: context, movesPlaces: true)
 }

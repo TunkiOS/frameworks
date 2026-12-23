@@ -2,12 +2,16 @@ import CoreGraphicsPrivate
 import Foundation
 import Silica
 
-private final class NativeBitmapContext: NSObject {
+final class NativeBitmapContext: NSObject {
     let storage: BitmapStorage
     let colorSpace: NativeColorSpace
     var fillSpace = NativeColorSpace(.device(model: 0)!)
     var strokeSpace = NativeColorSpace(.device(model: 0)!)
-    var colorSpaceStack: [(fill: NativeColorSpace, stroke: NativeColorSpace)] = []
+    /// How text is drawn, which is saved with the colors.
+    var text = TextState()
+    /// Where text goes and how it is turned. Saving the drawing state doesn't save it.
+    var textMatrix = CGAffineTransformIdentity
+    var savedStates: [(fill: NativeColorSpace, stroke: NativeColorSpace, text: TextState)] = []
     @objc(_cfTypeID) func cfTypeID() -> UInt { NativeGraphicsTypeID.context }
 
     init(storage: BitmapStorage, colorSpace: NativeColorSpace) {
@@ -16,7 +20,7 @@ private final class NativeBitmapContext: NSObject {
     }
 }
 
-private func bitmap(_ value: OpaquePointer?) -> NativeBitmapContext? {
+func bitmap(_ value: OpaquePointer?) -> NativeBitmapContext? {
     value.map { Unmanaged<NativeBitmapContext>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
 }
 
@@ -112,16 +116,17 @@ func drawBitmapContext(_ value: OpaquePointer?, _ operation: (GraphicsContext) -
 @c(CGContextSaveGState)
 public func contextSave(_ value: OpaquePointer?) {
     guard let bitmap = bitmap(value) else { return }
-    bitmap.colorSpaceStack.append((bitmap.fillSpace, bitmap.strokeSpace))
+    bitmap.savedStates.append((bitmap.fillSpace, bitmap.strokeSpace, bitmap.text))
     bitmap.storage.bitmap.graphics.saveGState()
 }
 
 /// Restores drawing state.
 @c(CGContextRestoreGState)
 public func contextRestore(_ value: OpaquePointer?) {
-    guard let bitmap = bitmap(value), let spaces = bitmap.colorSpaceStack.popLast() else { return }
-    bitmap.fillSpace = spaces.fill
-    bitmap.strokeSpace = spaces.stroke
+    guard let bitmap = bitmap(value), let saved = bitmap.savedStates.popLast() else { return }
+    bitmap.fillSpace = saved.fill
+    bitmap.strokeSpace = saved.stroke
+    bitmap.text = saved.text
     bitmap.storage.bitmap.graphics.restoreGState()
 }
 

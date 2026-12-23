@@ -8,6 +8,7 @@
 #include <CoreGraphics/CGGradient.h>
 #include <CoreGraphics/CGFunction.h>
 #include <CoreGraphics/CGShading.h>
+#include <CoreGraphics/CGFont.h>
 #include <CoreGraphics/CGContext.h>
 #include <CoreGraphics/CGBitmapContext.h>
 #include <CoreGraphics/CGPath.h>

@@ -190,6 +190,7 @@ var targets: [Target] = [
     .target(name: "CoreGraphicsPrivate", dependencies: [
         .product(name: "Silica", package: "Silica"),
         .product(name: "SilicaOnyx2D", package: "Silica"),
+        .product(name: "SwiftTextFont", package: "swift-text"),
         .product(name: "JPEG", package: "swift-jpeg"),
     ], path: "Frameworks/CoreGraphics/Private/Sources/CoreGraphicsPrivate"),
     .testTarget(name: "CoreGraphicsPrivateTests", dependencies: ["CoreGraphicsPrivate"],
@@ -398,9 +399,10 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/CoreModel-SQLite.git", from: "0.3.3"),
         // Scrolling physics (velocity, deceleration, rubber band, spring-back) under UIKitPrivate.
         .package(url: "https://github.com/PureSwift/Cacao.git", from: "0.8.2"),
+        // Reads font files under CoreGraphicsPrivate; and shapes text, breaks it into lines and sets it in frames under
+        // CoreTextPrivate, for which it needs the libraries that its default traits stand for.
+        .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.2", traits: withoutCoreText ? [] : [.defaults]),
     ] + (withoutCoreText ? [] : [
-        // Shapes text, breaks it into lines and sets it in frames, under CoreTextPrivate.
-        .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.2"),
         // Finds glyphs and measures them, and lists the machine's fonts, for the same.
         .package(url: "https://github.com/PureSwift/swift-harfbuzz.git", from: "0.1.2"),
         .package(url: "https://github.com/PureSwift/FontConfig.git", from: "2.1.0"),

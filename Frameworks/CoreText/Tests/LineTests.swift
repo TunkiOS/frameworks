@@ -149,6 +149,47 @@ func checkDrawing() {
     check(part.box().map { $0.x.lowerBound >= 14 } ?? false)
 }
 
+func checkTextMatrix() {
+    func isBox(_ box: (x: ClosedRange<Int>, y: ClosedRange<Int>)?, _ x: ClosedRange<Int>, _ y: ClosedRange<Int>) -> Bool {
+        guard let box else { return false }
+        return zip([box.x.lowerBound, box.x.upperBound, box.y.lowerBound, box.y.upperBound], [x.lowerBound, x.upperBound, y.lowerBound, y.upperBound]).allSatisfy { abs($0 - $1) <= 1 }
+    }
+    func drawing(_ matrix: CGAffineTransform, _ draw: (CGContext) -> Void) -> Bitmap {
+        let bitmap = Bitmap()
+        bitmap.context.textMatrix = matrix
+        bitmap.context.textPosition = CGPoint(x: 40, y: 25)
+        draw(bitmap.context)
+        return bitmap
+    }
+    let red = CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1), font = CTFontCreateWithName("Helvetica" as CFString, 20, nil)
+    let twice = CGAffineTransform(scaleX: 2, y: 2), turned = CGAffineTransform(rotationAngle: .pi / 2)
+    // The letters are turned where they are, and the text position moves as if they weren't.
+    let letters = line("HH", [kCTFontAttributeName: font])
+    let large = drawing(twice) { CTLineDraw(letters, $0) }
+    check(isBox(large.box(), 43 ... 79, 25 ... 53) && isNear(large.context.textPosition.x, 68.887) && large.context.textPosition.y == 25, "\(String(describing: large.box()))")
+    let sideways = drawing(turned) { CTLineDraw(letters, $0) }
+    check(isBox(sideways.box(), 25 ... 53, 26 ... 37) && isNear(sideways.context.textPosition.x, 68.887), "\(String(describing: sideways.box()))")
+    // Those of a run by itself are moved too.
+    let second = drawing(turned) { CTRunDraw(runs(letters)[0], $0, CFRange(location: 1, length: 1)) }
+    check(isBox(second.box(), 25 ... 39, 40 ... 51), "\(String(describing: second.box()))")
+    // Their bounds aren't, nor is what is behind them.
+    let bounds = CTLineGetImageBounds(letters, large.context)
+    check(isNear(bounds.minX, 70.459) && bounds.minY == 25 && isNear(bounds.width, 25.83) && isNear(bounds.height, 14.346), "\(bounds)")
+    let marked = line("  ", [kCTFontAttributeName: font, kCTBackgroundColorAttributeName: red])
+    check(isBox(drawing(twice) { CTLineDraw(marked, $0) }.box(), 40 ... 50, 20 ... 40))
+    // A font moves the places of its glyphs as well.
+    var glyphs = [CGGlyph](repeating: 0, count: 2)
+    CTFontGetGlyphsForCharacters(font, Array("HH".utf16), &glyphs, 2)
+    let own = drawing(turned) { CTFontDrawGlyphs(font, glyphs, [.zero, CGPoint(x: 15, y: 5)], 2, $0) }
+    check(isBox(own.box(), 20 ... 39, 26 ... 52), "\(String(describing: own.box()))")
+    // The ends of a line under text are turned, but not how thick it is.
+    let under = line("HH", [kCTFontAttributeName: font, kCTUnderlineStyleAttributeName: 2, kCTUnderlineColorAttributeName: red])
+    func isRed(_ red: UInt8, _ green: UInt8, _ blue: UInt8) -> Bool { red > 100 }
+    let plain = drawing(.identity) { CTLineDraw(under, $0) }.box(where: isRed), long = drawing(twice) { CTLineDraw(under, $0) }.box(where: isRed)
+    check(isBox(plain, 40 ... 68, 22 ... 23) && isBox(long, 40 ... 97, 20 ... 21), "\(String(describing: plain)) \(String(describing: long))")
+    check(drawing(turned) { CTLineDraw(under, $0) }.box(where: isRed) == nil)
+}
+
 func checkGlyphInfoAndDelegates() {
     let helvetica = font("Helvetica", 20)
     guard let info = CTGlyphInfoCreateWithGlyph(36, helvetica, "x" as CFString) else { return check(false) }
