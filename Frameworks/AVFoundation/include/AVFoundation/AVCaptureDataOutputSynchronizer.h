@@ -16,12 +16,17 @@ API_AVAILABLE(ios(11.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, v
 @private
     AVCaptureDataOutputSynchronizerInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 - (nonnull instancetype)initWithDataOutputs:(nonnull NSArray<AVCaptureOutput *> *)dataOutputs;
 @property (readonly, retain) NSArray<AVCaptureOutput *> * _Nonnull dataOutputs;
+/// Sets who is asked and told, and the queue for it.
 - (void)setDelegate:(nullable id<AVCaptureDataOutputSynchronizerDelegate>)delegate queue:(nullable dispatch_queue_t)delegateCallbackQueue;
+/// Who is asked and told. Not kept alive.
 @property (readonly, nonatomic, nullable) id<AVCaptureDataOutputSynchronizerDelegate> delegate;
+/// The queue the delegate is called on.
 @property (readonly, nonatomic, nullable) dispatch_queue_t delegateCallbackQueue;
 @end
 
@@ -38,7 +43,9 @@ API_AVAILABLE(ios(11.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, v
 @private
     AVCaptureSynchronizedDataCollectionInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 - (nullable AVCaptureSynchronizedData *)synchronizedDataForCaptureOutput:(nonnull AVCaptureOutput *)captureOutput;
 - (nullable AVCaptureSynchronizedData *)objectForKeyedSubscript:(nonnull AVCaptureOutput *)key;
@@ -52,7 +59,9 @@ API_AVAILABLE(ios(11.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, v
 @private
     AVCaptureSynchronizedDataInternal *_synchronizedDataInternal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly) CMTime timestamp;
 @end

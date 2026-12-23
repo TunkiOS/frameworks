@@ -47,13 +47,17 @@ API_AVAILABLE(macos(10.11), ios(13.0), watchos(6.0), visionos(1.0)) API_UNAVAILA
 
 API_AVAILABLE(ios(13.0), macos(10.11), watchos(6.0), visionos(1.0)) API_UNAVAILABLE(tvos)
 @interface AVMutableMovieTrack(AVMutableMovieTrackLanguageProperties)
+/// Its language in three letters, as ISO 639-2 has them.
 @property (copy, nonatomic, nullable) NSString *languageCode;
+/// Its language as a BCP 47 tag. Nil if none was set.
 @property (copy, nonatomic, nullable) NSString *extendedLanguageTag;
 @end
 
 API_AVAILABLE(ios(13.0), macos(10.11), watchos(6.0), visionos(1.0)) API_UNAVAILABLE(tvos)
 @interface AVMutableMovieTrack(AVMutableMovieTrackVisualProperties)
+/// The size of its pictures.
 @property (nonatomic) CGSize naturalSize;
+/// How its pictures have to be turned to be upright.
 @property (nonatomic) CGAffineTransform preferredTransform;
 @property (nonatomic) NSInteger layer;
 @property (nonatomic) CGSize cleanApertureDimensions;
@@ -63,6 +67,7 @@ API_AVAILABLE(ios(13.0), macos(10.11), watchos(6.0), visionos(1.0)) API_UNAVAILA
 
 API_AVAILABLE(ios(13.0), macos(10.11), watchos(6.0), visionos(1.0)) API_UNAVAILABLE(tvos)
 @interface AVMutableMovieTrack(AVMutableMovieTrackAudibleProperties)
+/// How loud it should be played, where 1 is as it is.
 @property (nonatomic) float preferredVolume;
 @end
 
@@ -83,6 +88,7 @@ API_AVAILABLE(ios(13.0), macos(10.11), watchos(6.0), visionos(1.0)) API_UNAVAILA
 
 API_AVAILABLE(ios(13.0), macos(10.11), watchos(6.0), visionos(1.0)) API_UNAVAILABLE(tvos)
 @interface AVMutableMovieTrack(AVMutableMovieTrackMetadataEditing)
+/// What is known about it: its title, who made it and so on.
 @property (copy, nonatomic) NSArray<AVMetadataItem *> * _Nonnull metadata;
 @end
 
@@ -103,9 +109,12 @@ API_AVAILABLE(ios(13.0), macos(10.11), watchos(6.0), visionos(1.0)) API_UNAVAILA
 - (BOOL)insertMediaTimeRange:(CMTimeRange)mediaTimeRange intoTimeRange:(CMTimeRange)trackTimeRange API_AVAILABLE(macos(10.12), ios(13.0), watchos(6.0), visionos(1.0)) API_UNAVAILABLE(tvos);
 @end
 
-extern NSString *const AVFragmentedMovieTrackTimeRangeDidChangeNotification API_AVAILABLE(macos(10.10), ios(13.0), watchos(6.0), visionos(1.0)) API_UNAVAILABLE(tvos);
-extern NSString *const AVFragmentedMovieTrackSegmentsDidChangeNotification API_AVAILABLE(macos(10.10), ios(13.0), watchos(6.0), visionos(1.0)) API_UNAVAILABLE(tvos);
-extern NSString *const AVFragmentedMovieTrackTotalSampleDataLengthDidChangeNotification API_DEPRECATED("No longer supported.", macos(10.10, 10.11)) API_UNAVAILABLE(ios, tvos, watchos, visionos);
+/// Sent when this has changed in a movie that is looked after: time range.
+extern NSString *const _Nonnull AVFragmentedMovieTrackTimeRangeDidChangeNotification API_AVAILABLE(macos(10.10), ios(13.0), watchos(6.0), visionos(1.0)) API_UNAVAILABLE(tvos);
+/// Sent when this has changed in a movie that is looked after: segments.
+extern NSString *const _Nonnull AVFragmentedMovieTrackSegmentsDidChangeNotification API_AVAILABLE(macos(10.10), ios(13.0), watchos(6.0), visionos(1.0)) API_UNAVAILABLE(tvos);
+/// Sent when this has changed in a movie that is looked after: total sample data length.
+extern NSString *const _Nonnull AVFragmentedMovieTrackTotalSampleDataLengthDidChangeNotification API_DEPRECATED("No longer supported.", macos(10.10, 10.11)) API_UNAVAILABLE(ios, tvos, watchos, visionos);
 @class AVFragmentedMovieTrackInternal;
 
 API_AVAILABLE(macos(10.10), ios(13.0), watchos(6.0), visionos(1.0)) API_UNAVAILABLE(tvos)
@@ -117,9 +126,11 @@ API_AVAILABLE(macos(10.10), ios(13.0), watchos(6.0), visionos(1.0)) API_UNAVAILA
 
 API_AVAILABLE(ios(13.0), macos(10.11), watchos(6.0), visionos(1.0)) API_UNAVAILABLE(tvos)
 @interface AVMutableMovieTrack(SynchronousTrackInterface)
+/// Whether it has a characteristic.
 - (BOOL)hasMediaCharacteristic:(nonnull AVMediaCharacteristic)mediaCharacteristic;
 - (nullable AVAssetTrackSegment *)segmentForTrackTime:(CMTime)trackTime;
 - (CMTime)samplePresentationTimeForTrackTime:(CMTime)trackTime;
+/// The metadata of one format.
 - (nonnull NSArray<AVMetadataItem *> *)metadataForFormat:(nonnull AVMetadataFormat)format;
 - (nonnull NSArray<AVAssetTrack *> *)associatedTracksOfType:(nonnull AVTrackAssociationType)trackAssociationType API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.0), watchos(1.0), visionos(1.0));
 @end

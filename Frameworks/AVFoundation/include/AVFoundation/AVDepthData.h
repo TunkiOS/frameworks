@@ -31,16 +31,18 @@ API_AVAILABLE(macos(10.13), ios(11.0), macCatalyst(14.0), tvos(11.0), visionos(1
 @private
     AVDepthDataInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 + (nullable instancetype)depthDataFromDictionaryRepresentation:(nonnull NSDictionary *)imageSourceAuxDataInfoDictionary error:(NSError * _Nullable * _Nullable)outError;
 - (nonnull instancetype)depthDataByConvertingToDepthDataType:(OSType)depthDataType;
 - (nonnull instancetype)depthDataByApplyingExifOrientation:(CGImagePropertyOrientation)exifOrientation;
 - (nullable instancetype)depthDataByReplacingDepthDataMapWithPixelBuffer:(nonnull CVPixelBufferRef)pixelBuffer error:(NSError * _Nullable * _Nullable)outError;
-@property (readonly) NSArray<NSNumber *> *availableDepthDataTypes __attribute__((swift_private));
+@property (readonly, nonnull) NSArray<NSNumber *> *availableDepthDataTypes __attribute__((swift_private));
 - (nullable NSDictionary *)dictionaryRepresentationForAuxiliaryDataType:(NSString * _Nullable * _Nullable)outAuxDataType;
 @property (readonly) OSType depthDataType;
-@property (readonly) CVPixelBufferRef depthDataMap __attribute__((objc_returns_inner_pointer));
+@property (readonly, nonnull) CVPixelBufferRef depthDataMap __attribute__((objc_returns_inner_pointer));
 @property (readonly) AVDepthDataQuality depthDataQuality;
 @property (readonly, getter=isDepthDataFiltered) BOOL depthDataFiltered;
 @property (readonly) AVDepthDataAccuracy depthDataAccuracy;

@@ -21,7 +21,9 @@ API_AVAILABLE(macos(10.10), ios(16.0), tvos(16.0), watchos(9.0), visionos(1.0))
 @private
     AVSampleBufferGeneratorInternal *_generator;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 - (nonnull instancetype)initWithAsset:(nonnull AVAsset *)asset timebase:(nullable CMTimebaseRef)timebase __attribute__((objc_designated_initializer));
 - (nullable CMSampleBufferRef)createSampleBufferForRequest:(nonnull AVSampleBufferRequest *)request error:(NSError * _Nullable * _Nullable)outError __attribute__((cf_returns_retained)) API_AVAILABLE(macos(13.0), ios(16.0), tvos(16.0), watchos(9.0), visionos(1.0)) __attribute__((swift_name("makeSampleBuffer(for:)")));
@@ -54,7 +56,9 @@ API_AVAILABLE(macos(10.10), ios(16.0), tvos(16.0), watchos(9.0), visionos(1.0))
 @private
     AVSampleBufferRequestInternal *_request;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 - (nonnull instancetype)initWithStartCursor:(nonnull AVSampleCursor *)startCursor __attribute__((objc_designated_initializer));
 @property (readonly, retain, nonatomic) AVSampleCursor * _Nonnull startCursor;
@@ -68,7 +72,9 @@ API_AVAILABLE(macos(10.10), ios(16.0), tvos(16.0), watchos(9.0), visionos(1.0))
 
 API_AVAILABLE(macos(13.0), ios(16.0), tvos(16.0), watchos(9.0), visionos(1.0))
 @interface AVSampleBufferGeneratorBatch : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 - (void)makeDataReadyWithCompletionHandler:(nonnull void (^)(NSError * _Nullable))completionHandler;
 - (void)cancel;

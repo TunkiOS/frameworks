@@ -15,28 +15,48 @@
 extern "C" {
 #endif
 
-extern const NSNotificationName AVCaptureDeviceWasConnectedNotification __attribute__((swift_name("AVCaptureDevice.wasConnectedNotification"))) API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos);
-extern const NSNotificationName AVCaptureDeviceWasDisconnectedNotification __attribute__((swift_name("AVCaptureDevice.wasDisconnectedNotification"))) API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos);
-extern const NSNotificationName AVCaptureDeviceSubjectAreaDidChangeNotification __attribute__((swift_name("AVCaptureDevice.subjectAreaDidChangeNotification"))) API_AVAILABLE(ios(5.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Sent when there is another device.
+extern const NSNotificationName _Nonnull AVCaptureDeviceWasConnectedNotification __attribute__((swift_name("AVCaptureDevice.wasConnectedNotification"))) API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos);
+/// Sent when a device is gone.
+extern const NSNotificationName _Nonnull AVCaptureDeviceWasDisconnectedNotification __attribute__((swift_name("AVCaptureDevice.wasDisconnectedNotification"))) API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos);
+/// Sent when a camera sees something else.
+extern const NSNotificationName _Nonnull AVCaptureDeviceSubjectAreaDidChangeNotification __attribute__((swift_name("AVCaptureDevice.subjectAreaDidChangeNotification"))) API_AVAILABLE(ios(5.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Stands for the current value of this: lens aperture.
 extern const float AVCaptureLensApertureCurrent __attribute__((swift_name("AVCaptureDevice.currentLensAperture"))) API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Stands for the current value of the exposure's duration.
 extern const CMTime AVCaptureExposureDurationCurrent API_AVAILABLE(ios(8.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Stands for the current value of this: ISO.
 extern const float AVCaptureISOCurrent API_AVAILABLE(ios(8.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Stands for the auto value of this: lens aperture.
 extern const float AVCaptureLensApertureAuto __attribute__((swift_name("AVCaptureDevice.autoLensAperture"))) API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Stands for the auto value of the exposure's duration.
 extern const CMTime AVCaptureExposureDurationAuto __attribute__((swift_name("AVCaptureDevice.autoExposureDuration"))) API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Stands for the auto value of this: ISO.
 extern const float AVCaptureISOAuto __attribute__((swift_name("AVCaptureDevice.autoISO"))) API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// What a camera takes into account for the exposure.
 typedef NSString *AVCaptureDeviceExposureSignal __attribute__((swift_wrapper(enum))) API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceExposureSignal AVCaptureDeviceExposureSignalSubjectMotion API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceExposureSignal AVCaptureDeviceExposureSignalGroupPhoto API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceExposureSignal AVCaptureDeviceExposureSignalDocument API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceExposureSignal AVCaptureDeviceExposureSignalStarburst API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceExposureSignal AVCaptureDeviceExposureSignalFlicker API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Takes this into account: subject motion.
+extern const AVCaptureDeviceExposureSignal _Nonnull AVCaptureDeviceExposureSignalSubjectMotion API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Takes this into account: group photo.
+extern const AVCaptureDeviceExposureSignal _Nonnull AVCaptureDeviceExposureSignalGroupPhoto API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Takes this into account: document.
+extern const AVCaptureDeviceExposureSignal _Nonnull AVCaptureDeviceExposureSignalDocument API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Takes this into account: starburst.
+extern const AVCaptureDeviceExposureSignal _Nonnull AVCaptureDeviceExposureSignalStarburst API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Takes this into account: flicker.
+extern const AVCaptureDeviceExposureSignal _Nonnull AVCaptureDeviceExposureSignalFlicker API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos, watchos);
 enum __attribute__((enum_extensibility(open))) AVCaptureVideoOrientation : NSInteger;
 typedef enum AVCaptureVideoOrientation AVCaptureVideoOrientation;
 
+/// Which way is up.
 enum API_AVAILABLE(ios(4.0)) API_DEPRECATED("No longer supported.", macos(10.7, 14.0), macCatalyst(14.0, 17.0)) API_UNAVAILABLE(tvos, visionos, watchos) AVCaptureVideoOrientation : NSInteger {
+    /// Upright, with the button below.
     AVCaptureVideoOrientationPortrait = 1,
+    /// Upright, with the button above.
     AVCaptureVideoOrientationPortraitUpsideDown = 2,
+    /// On its side, with the button on the right.
     AVCaptureVideoOrientationLandscapeRight = 3,
+    /// On its side, with the button on the left.
     AVCaptureVideoOrientationLandscapeLeft = 4
 };
 @class AVCaptureDeviceFormat;
@@ -45,21 +65,28 @@ enum API_AVAILABLE(ios(4.0)) API_DEPRECATED("No longer supported.", macos(10.7, 
 @class AVCaptureDeviceInternal;
 @class AVZoomRange;
 
+/// A camera or a microphone. There are none here, so only what the class itself answers does something.
 API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVCaptureDevice : NSObject {
 @private
     AVCaptureDeviceInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
+/// All devices. Empty here.
 + (nonnull NSArray<AVCaptureDevice *> *)devices API_DEPRECATED("No longer supported.", ios(4.0, 10.0), macos(10.7, 10.15)) API_UNAVAILABLE(visionos, tvos);
+/// The devices for a type of media. Empty here.
 + (nonnull NSArray<AVCaptureDevice *> *)devicesWithMediaType:(nonnull AVMediaType)mediaType API_DEPRECATED("No longer supported.", ios(4.0, 10.0), macos(10.7, 10.15)) API_UNAVAILABLE(visionos, tvos);
+/// The usual device for a type of media. Nil here.
 + (nullable AVCaptureDevice *)defaultDeviceWithMediaType:(nonnull AVMediaType)mediaType API_AVAILABLE(visionos(2.1));
+/// The device with an identifier. Nil here.
 + (nullable AVCaptureDevice *)deviceWithUniqueID:(nonnull NSString *)deviceUniqueID API_AVAILABLE(visionos(2.1));
 @property (readonly, nonatomic) NSString * _Nonnull uniqueID;
-@property (readonly, nonatomic) NSString *modelID API_AVAILABLE(visionos(2.1));
+@property (readonly, nonatomic, nonnull) NSString *modelID API_AVAILABLE(visionos(2.1));
 @property (readonly, nonatomic) NSString * _Nonnull localizedName;
-@property (readonly, nonatomic) NSString *manufacturer API_AVAILABLE(ios(14.0), macCatalyst(14.0), macos(10.9), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos);
+@property (readonly, nonatomic, nonnull) NSString *manufacturer API_AVAILABLE(ios(14.0), macCatalyst(14.0), macos(10.9), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos);
 @property (readonly, nonatomic) int32_t transportType API_UNAVAILABLE(ios, macCatalyst, tvos, watchos, visionos);
 - (BOOL)hasMediaType:(nonnull AVMediaType)mediaType;
 - (BOOL)lockForConfiguration:(NSError * _Nullable * _Nullable)outError;
@@ -97,44 +124,67 @@ API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0), visionos(1.0
 @property (readonly, nonatomic) AVCaptureDevicePosition position;
 @end
 
+/// A kind of device.
 typedef NSString *AVCaptureDeviceType __attribute__((swift_wrapper(enum))) API_AVAILABLE(macos(10.15), ios(10.0), macCatalyst(14.0), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeExternal API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeMicrophone API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInWideAngleCamera API_AVAILABLE(macos(10.15), ios(10.0), macCatalyst(14.0), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInTelephotoCamera API_AVAILABLE(ios(10.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInUltraWideCamera API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInOuterUltraWideCamera API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInInnerUltraWideCamera API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInDualCamera API_AVAILABLE(ios(10.2), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInDualWideCamera API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInTripleCamera API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInTrueDepthCamera API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInLiDARDepthCamera API_AVAILABLE(ios(15.4), macCatalyst(15.4), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeContinuityCamera API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeDeskViewCamera API_AVAILABLE(macos(13.0)) API_UNAVAILABLE(ios, macCatalyst, tvos, visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeExternalUnknown API_DEPRECATED("No longer supported.", macos(10.15, 14.0)) API_UNAVAILABLE(ios, macCatalyst, tvos, visionos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInDuoCamera API_DEPRECATED("No longer supported.", ios(10.0, 10.2)) API_UNAVAILABLE(macos, visionos, tvos, watchos);
-extern const AVCaptureDeviceType AVCaptureDeviceTypeBuiltInMicrophone API_DEPRECATED("No longer supported.", macos(10.15, 14.0), ios(10.0, 17.0), macCatalyst(14.0, 17.0)) API_UNAVAILABLE(tvos, visionos, watchos);
+/// A device of this kind: external.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeExternal API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos);
+/// A device of this kind: microphone.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeMicrophone API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos);
+/// A device of this kind: built in wide angle camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInWideAngleCamera API_AVAILABLE(macos(10.15), ios(10.0), macCatalyst(14.0), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos);
+/// A device of this kind: built in telephoto camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInTelephotoCamera API_AVAILABLE(ios(10.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// A device of this kind: built in ultra wide camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInUltraWideCamera API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// A device of this kind: built in outer ultra wide camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInOuterUltraWideCamera API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
+/// A device of this kind: built in inner ultra wide camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInInnerUltraWideCamera API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
+/// A device of this kind: built in dual camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInDualCamera API_AVAILABLE(ios(10.2), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// A device of this kind: built in dual wide camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInDualWideCamera API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// A device of this kind: built in triple camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInTripleCamera API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// A device of this kind: built in true depth camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInTrueDepthCamera API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// A device of this kind: built in li DAR depth camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInLiDARDepthCamera API_AVAILABLE(ios(15.4), macCatalyst(15.4), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// A device of this kind: continuity camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeContinuityCamera API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos);
+/// A device of this kind: desk view camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeDeskViewCamera API_AVAILABLE(macos(13.0)) API_UNAVAILABLE(ios, macCatalyst, tvos, visionos, watchos);
+/// A device of this kind: external unknown.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeExternalUnknown API_DEPRECATED("No longer supported.", macos(10.15, 14.0)) API_UNAVAILABLE(ios, macCatalyst, tvos, visionos, watchos);
+/// A device of this kind: built in duo camera.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInDuoCamera API_DEPRECATED("No longer supported.", ios(10.0, 10.2)) API_UNAVAILABLE(macos, visionos, tvos, watchos);
+/// A device of this kind: built in microphone.
+extern const AVCaptureDeviceType _Nonnull AVCaptureDeviceTypeBuiltInMicrophone API_DEPRECATED("No longer supported.", macos(10.15, 14.0), ios(10.0, 17.0), macCatalyst(14.0, 17.0)) API_UNAVAILABLE(tvos, visionos, watchos);
 
 API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureDeviceType)
 @property (readonly, nonatomic) AVCaptureDeviceType _Nonnull deviceType API_AVAILABLE(ios(10.0), macCatalyst(14.0), macos(10.15), tvos(17.0), visionos(2.1));
 @end
 
+/// Finding the usual device.
 API_AVAILABLE(ios(10.0), macCatalyst(14.0), macos(10.15), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos)
 @interface AVCaptureDevice(AVCaptureDefaultDevice)
+/// The usual device of a type. Nil here.
 + (nullable AVCaptureDevice *)defaultDeviceWithDeviceType:(nonnull AVCaptureDeviceType)deviceType mediaType:(nullable AVMediaType)mediaType position:(AVCaptureDevicePosition)position API_AVAILABLE(macos(10.15), ios(10.0), macCatalyst(14.0), tvos(17.0), visionos(2.1));
 @end
 
+/// The camera that people like best.
 API_AVAILABLE(ios(17.0), macCatalyst(16.0), macos(13.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureDevicePreferredCamera)
+/// The one a person chose. Nil here.
 @property (readwrite, class, nullable) AVCaptureDevice *userPreferredCamera API_AVAILABLE(ios(17.0), macCatalyst(16.0), macos(13.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
+/// The one the system suggests. Nil here.
 @property (readonly, class, nullable) AVCaptureDevice *systemPreferredCamera API_AVAILABLE(ios(17.0), macCatalyst(16.0), macos(13.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 @end
 
 API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureDeviceSystemPressure)
-@property (readonly, nonatomic) AVCaptureSystemPressureState *systemPressureState API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, watchos, visionos);
+@property (readonly, nonatomic, nonnull) AVCaptureSystemPressureState *systemPressureState API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, watchos, visionos);
 @end
 
 enum __attribute__((enum_extensibility(open))) AVCapturePrimaryConstituentDeviceSwitchingBehavior : NSInteger;
@@ -159,8 +209,8 @@ enum __attribute__((swift_name("AVCaptureDevice.PrimaryConstituentDeviceRestrict
 API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureDeviceVirtual)
 @property (readonly, getter=isVirtualDevice, nonatomic) BOOL virtualDevice API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, watchos, visionos);
-@property (readonly, nonatomic) NSArray<AVCaptureDevice *> *constituentDevices API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, watchos, visionos);
-@property (readonly, nonatomic) NSArray<NSNumber *> *virtualDeviceSwitchOverVideoZoomFactors API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSArray<AVCaptureDevice *> *constituentDevices API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSArray<NSNumber *> *virtualDeviceSwitchOverVideoZoomFactors API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, watchos, visionos);
 @property (readonly, getter=isPrimaryConstituentDeviceSwitchingBehaviorLockedWithDeviceSupported, nonatomic) BOOL primaryConstituentDeviceSwitchingBehaviorLockedWithDeviceSupported API_AVAILABLE(ios(27.0), macCatalyst(27.0), macos(27.0), tvos(27.0)) API_UNAVAILABLE(watchos, visionos);
 - (void)setPrimaryConstituentDeviceSwitchingBehaviorLockedWithDevice:(nonnull AVCaptureDevice *)device API_AVAILABLE(macos(27.0), ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(visionos, watchos);
 - (void)setPrimaryConstituentDeviceSwitchingBehavior:(AVCapturePrimaryConstituentDeviceSwitchingBehavior)switchingBehavior restrictedSwitchingBehaviorConditions:(AVCapturePrimaryConstituentDeviceRestrictedSwitchingBehaviorConditions)restrictedSwitchingBehaviorConditions API_AVAILABLE(macos(12.0), ios(15.0), macCatalyst(15.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos);
@@ -169,8 +219,8 @@ API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0)) API_UNAVAILA
 @property (readonly, nonatomic) AVCapturePrimaryConstituentDeviceSwitchingBehavior activePrimaryConstituentDeviceSwitchingBehavior API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, nonatomic) AVCapturePrimaryConstituentDeviceRestrictedSwitchingBehaviorConditions activePrimaryConstituentDeviceRestrictedSwitchingBehaviorConditions API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, nonatomic, nullable) AVCaptureDevice *activePrimaryConstituentDevice API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
-@property (readonly, nonatomic) NSArray<AVCaptureDevice *> *supportedFallbackPrimaryConstituentDevices API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
-@property (nonatomic) NSArray<AVCaptureDevice *> *fallbackPrimaryConstituentDevices API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSArray<AVCaptureDevice *> *supportedFallbackPrimaryConstituentDevices API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
+@property (nonatomic, nonnull) NSArray<AVCaptureDevice *> *fallbackPrimaryConstituentDevices API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @end
 
 enum __attribute__((enum_extensibility(open))) AVCaptureFlashMode : NSInteger;
@@ -199,6 +249,7 @@ enum API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0)) API_UNA
     AVCaptureTorchModeOn = 1,
     AVCaptureTorchModeAuto = 2
 };
+/// Stands for the brightest light that is possible now.
 extern const float AVCaptureMaxAvailableTorchLevel API_AVAILABLE(macos(10.15), ios(6.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos);
 
 API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
@@ -228,6 +279,7 @@ enum API_AVAILABLE(ios(7.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(maco
     AVCaptureAutoFocusRangeRestrictionNear = 1,
     AVCaptureAutoFocusRangeRestrictionFar = 2
 };
+/// Stands for the current value of this: lens position.
 extern const float AVCaptureLensPositionCurrent API_AVAILABLE(ios(8.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
 enum __attribute__((enum_extensibility(open))) AVCaptureCinematicVideoFocusMode : NSInteger;
 typedef enum AVCaptureCinematicVideoFocusMode AVCaptureCinematicVideoFocusMode;
@@ -273,6 +325,7 @@ enum API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0)) API_UNA
     AVCaptureExposureModeContinuousAutoExposure = 2,
     AVCaptureExposureModeCustom API_AVAILABLE(macos(10.15), ios(8.0), macCatalyst(14.0)) API_UNAVAILABLE(visionos) = 3
 };
+/// Stands for the current value of the exposure's target bias.
 extern const float AVCaptureExposureTargetBiasCurrent API_AVAILABLE(ios(8.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
 
 API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
@@ -338,11 +391,17 @@ typedef struct {
     float temperature;
     float tint;
 } AVCaptureWhiteBalanceTemperatureAndTintValues API_AVAILABLE(ios(8.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// The colour of this light: tungsten.
 extern const AVCaptureWhiteBalanceTemperatureAndTintValues AVCaptureWhiteBalanceTemperatureAndTintValuesTungsten __attribute__((swift_name("AVCaptureWhiteBalanceTemperatureAndTintValues.tungsten"))) API_AVAILABLE(ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// The colour of this light: fluorescent.
 extern const AVCaptureWhiteBalanceTemperatureAndTintValues AVCaptureWhiteBalanceTemperatureAndTintValuesFluorescent __attribute__((swift_name("AVCaptureWhiteBalanceTemperatureAndTintValues.fluorescent"))) API_AVAILABLE(ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// The colour of this light: daylight.
 extern const AVCaptureWhiteBalanceTemperatureAndTintValues AVCaptureWhiteBalanceTemperatureAndTintValuesDaylight __attribute__((swift_name("AVCaptureWhiteBalanceTemperatureAndTintValues.daylight"))) API_AVAILABLE(ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// The colour of this light: cloudy.
 extern const AVCaptureWhiteBalanceTemperatureAndTintValues AVCaptureWhiteBalanceTemperatureAndTintValuesCloudy __attribute__((swift_name("AVCaptureWhiteBalanceTemperatureAndTintValues.cloudy"))) API_AVAILABLE(ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// The colour of this light: shadow.
 extern const AVCaptureWhiteBalanceTemperatureAndTintValues AVCaptureWhiteBalanceTemperatureAndTintValuesShadow __attribute__((swift_name("AVCaptureWhiteBalanceTemperatureAndTintValues.shadow"))) API_AVAILABLE(ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAILABLE(macos, visionos, watchos);
+/// Stands for the current value of this: white balance gains.
 extern const AVCaptureWhiteBalanceGains AVCaptureWhiteBalanceGainsCurrent API_AVAILABLE(ios(8.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos, watchos);
 
 API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
@@ -387,19 +446,28 @@ API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0)) API_UNAVAILA
 enum __attribute__((enum_extensibility(open))) AVAuthorizationStatus : NSInteger;
 typedef enum AVAuthorizationStatus AVAuthorizationStatus;
 
+/// Whether the program may use devices.
 enum API_AVAILABLE(macos(10.14), ios(7.0), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(watchos) AVAuthorizationStatus : NSInteger {
+    /// Nobody was asked yet.
     AVAuthorizationStatusNotDetermined = 0,
+    /// It may not, and the person can't change that.
     AVAuthorizationStatusRestricted = 1,
+    /// A person refused.
     AVAuthorizationStatusDenied = 2,
+    /// It may.
     AVAuthorizationStatusAuthorized = 3
 };
 
+/// Whether the program may record.
 API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVCaptureDevice(AVCaptureDeviceAuthorization)
+/// Whether it may use devices for sound or pictures. Always here. Other types throw.
 + (AVAuthorizationStatus)authorizationStatusForMediaType:(nonnull AVMediaType)mediaType API_AVAILABLE(macos(10.14), ios(7.0), macCatalyst(14.0), tvos(17.0), visionos(1.0));
+/// Asks a person, and calls back with the answer.
 + (void)requestAccessForMediaType:(nonnull AVMediaType)mediaType completionHandler:(nonnull void (^)(BOOL))handler API_AVAILABLE(macos(10.14), ios(7.0), macCatalyst(14.0), tvos(17.0), visionos(1.0));
 @end
 
+/// How fast a tape runs, where 1 is as it was recorded.
 typedef float AVCaptureDeviceTransportControlsSpeed API_AVAILABLE(macos(10.7)) API_UNAVAILABLE(ios, macCatalyst, watchos, tvos, visionos);
 enum __attribute__((enum_extensibility(open))) AVCaptureDeviceTransportControlsPlaybackMode : NSInteger;
 typedef enum AVCaptureDeviceTransportControlsPlaybackMode AVCaptureDeviceTransportControlsPlaybackMode;
@@ -461,39 +529,53 @@ API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0)) API_UNAVAILA
 enum __attribute__((enum_extensibility(open))) AVCaptureCenterStageControlMode : NSInteger;
 typedef enum AVCaptureCenterStageControlMode AVCaptureCenterStageControlMode;
 
+/// Who decides whether people are kept in the middle.
 enum API_AVAILABLE(macos(12.3), ios(14.5), macCatalyst(14.5), tvos(17.0)) API_UNAVAILABLE(visionos, watchos) AVCaptureCenterStageControlMode : NSInteger {
+    /// The person.
     AVCaptureCenterStageControlModeUser = 0,
+    /// The program.
     AVCaptureCenterStageControlModeApp = 1,
+    /// Both.
     AVCaptureCenterStageControlModeCooperative = 2
 };
 
+/// Keeping people in the middle of the picture.
 API_AVAILABLE(ios(4.0), macCatalyst(14.0), macos(10.7), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureDeviceCenterStage)
+/// Who decides about it.
 @property (class) AVCaptureCenterStageControlMode centerStageControlMode API_AVAILABLE(ios(14.5), macCatalyst(14.5), macos(12.3), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
+/// Whether it is on. Never here.
 @property (getter=isCenterStageEnabled, class) BOOL centerStageEnabled API_AVAILABLE(ios(14.5), macCatalyst(14.5), macos(12.3), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, getter=isCenterStageActive, nonatomic) BOOL centerStageActive API_AVAILABLE(ios(14.5), macCatalyst(14.5), macos(12.3), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, getter=isCenterStageRectOfInterestSupported, nonatomic) BOOL centerStageRectOfInterestSupported API_UNAVAILABLE(ios, macCatalyst, macos, tvos, watchos);
 @property (nonatomic) CGRect centerStageRectOfInterest API_AVAILABLE(ios(16.4), macCatalyst(16.4), macos(13.3)) API_UNAVAILABLE(tvos, watchos);
 @end
 
+/// A blurred background.
 API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureDevicePortraitEffect)
+/// Whether it is on. Never here.
 @property (readonly, getter=isPortraitEffectEnabled, class) BOOL portraitEffectEnabled API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, getter=isPortraitEffectActive, nonatomic) BOOL portraitEffectActive API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @end
 
+/// Pictures of balloons and the like.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureDeviceReactionEffects)
+/// Whether they are on. Never here.
 @property (readonly, class) BOOL reactionEffectsEnabled API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
+/// Whether gestures start them. Never here.
 @property (readonly, class) BOOL reactionEffectGesturesEnabled API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, nonatomic) BOOL canPerformReactionEffects API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
-@property (readonly, nonatomic) NSSet<AVCaptureReactionType> *availableReactionTypes API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSSet<AVCaptureReactionType> *availableReactionTypes API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 - (void)performEffectForReaction:(nonnull AVCaptureReactionType)reactionType __attribute__((swift_name("performEffect(for:)"))) API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos);
-@property (readonly, nonatomic) NSArray<AVCaptureReactionEffectState *> *reactionEffectsInProgress API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSArray<AVCaptureReactionEffectState *> *reactionEffectsInProgress API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @end
 
+/// Another background.
 API_AVAILABLE(ios(18.0), macCatalyst(18.0), macos(15.0), tvos(18.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureDeviceBackgroundReplacement)
+/// Whether it is on. Never here.
 @property (readonly, getter=isBackgroundReplacementEnabled, class) BOOL backgroundReplacementEnabled API_AVAILABLE(ios(18.0), macCatalyst(18.0), macos(15.0), tvos(18.0)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, getter=isBackgroundReplacementActive, nonatomic) BOOL backgroundReplacementActive API_AVAILABLE(ios(18.0), macCatalyst(18.0), macos(15.0), tvos(18.0)) API_UNAVAILABLE(watchos, visionos);
 @end
@@ -511,15 +593,22 @@ API_AVAILABLE(ios(16.0), macCatalyst(16.0), macos(13.0), tvos(17.0)) API_UNAVAIL
 enum __attribute__((enum_extensibility(open))) AVCaptureMicrophoneMode : NSInteger;
 typedef enum AVCaptureMicrophoneMode AVCaptureMicrophoneMode;
 
+/// What a microphone hears.
 enum __attribute__((swift_name("AVCaptureDevice.MicrophoneMode"))) API_AVAILABLE(macos(12.0), ios(15.0), macCatalyst(15.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos) AVCaptureMicrophoneMode : NSInteger {
+    /// Voices, a little cleaned.
     AVCaptureMicrophoneModeStandard = 0,
+    /// Everything.
     AVCaptureMicrophoneModeWideSpectrum = 1,
+    /// Only the voice.
     AVCaptureMicrophoneModeVoiceIsolation = 2
 };
 
+/// What the microphone hears.
 API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureMicrophoneMode)
+/// What a person chose.
 @property (readonly, class) AVCaptureMicrophoneMode preferredMicrophoneMode API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
+/// What holds now.
 @property (readonly, class) AVCaptureMicrophoneMode activeMicrophoneMode API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @end
 
@@ -531,33 +620,46 @@ enum __attribute__((swift_name("AVCaptureDevice.SystemUserInterface"))) API_AVAI
     AVCaptureSystemUserInterfaceMicrophoneModes = 2
 };
 
+/// The system's own controls.
 API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureSystemUserInterface)
+/// Shows them. There are none here.
 + (void)showSystemUserInterface:(AVCaptureSystemUserInterface)systemUserInterface __attribute__((swift_name("showSystemUserInterface(_:)"))) API_AVAILABLE(macos(12.0), ios(15.0), macCatalyst(15.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos);
 @end
 
+/// Why pictures for two eyes would be unpleasant.
 typedef NSString *AVSpatialCaptureDiscomfortReason __attribute__((swift_wrapper(enum))) API_AVAILABLE(macos(15.0), ios(18.0), macCatalyst(18.0), tvos(18.0)) API_UNAVAILABLE(visionos, watchos);
-extern const AVSpatialCaptureDiscomfortReason AVSpatialCaptureDiscomfortReasonNotEnoughLight API_AVAILABLE(macos(15.0), ios(18.0), macCatalyst(18.0), tvos(18.0)) API_UNAVAILABLE(visionos, watchos);
-extern const AVSpatialCaptureDiscomfortReason AVSpatialCaptureDiscomfortReasonSubjectTooClose API_AVAILABLE(macos(15.0), ios(18.0), macCatalyst(18.0), tvos(18.0)) API_UNAVAILABLE(visionos, watchos);
+/// Unpleasant for this reason: not enough light.
+extern const AVSpatialCaptureDiscomfortReason _Nonnull AVSpatialCaptureDiscomfortReasonNotEnoughLight API_AVAILABLE(macos(15.0), ios(18.0), macCatalyst(18.0), tvos(18.0)) API_UNAVAILABLE(visionos, watchos);
+/// Unpleasant for this reason: subject too close.
+extern const AVSpatialCaptureDiscomfortReason _Nonnull AVSpatialCaptureDiscomfortReasonSubjectTooClose API_AVAILABLE(macos(15.0), ios(18.0), macCatalyst(18.0), tvos(18.0)) API_UNAVAILABLE(visionos, watchos);
 
 @interface AVCaptureDevice(AVCaptureDeviceSpatialCapture)
-@property (readonly, nonatomic) NSSet<AVSpatialCaptureDiscomfortReason> *spatialCaptureDiscomfortReasons API_AVAILABLE(ios(18.0), macCatalyst(18.0), macos(15.0), tvos(18.0)) API_UNAVAILABLE(watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSSet<AVSpatialCaptureDiscomfortReason> *spatialCaptureDiscomfortReasons API_AVAILABLE(ios(18.0), macCatalyst(18.0), macos(15.0), tvos(18.0)) API_UNAVAILABLE(watchos, visionos);
 @end
 
+/// What is wrong with a scene.
 typedef NSString *AVCaptureSceneMonitoringStatus __attribute__((swift_wrapper(enum))) API_AVAILABLE(macos(26.0), ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAILABLE(visionos, watchos);
-extern const AVCaptureSceneMonitoringStatus AVCaptureSceneMonitoringStatusNotEnoughLight API_AVAILABLE(macos(26.0), ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAILABLE(visionos, watchos);
+/// Wrong for this reason: not enough light.
+extern const AVCaptureSceneMonitoringStatus _Nonnull AVCaptureSceneMonitoringStatusNotEnoughLight API_AVAILABLE(macos(26.0), ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAILABLE(visionos, watchos);
 
 API_AVAILABLE(ios(26.0), macCatalyst(26.0), macos(26.0), tvos(26.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureDeviceCinematicVideoCapture)
 @property (readonly, nonatomic) NSSet<AVCaptureSceneMonitoringStatus> * _Nonnull cinematicVideoCaptureSceneMonitoringStatuses;
 @end
 
+/// A shape of pictures.
 typedef NSString *AVCaptureAspectRatio __attribute__((swift_wrapper(enum))) __attribute__((swift_name("AVCaptureDevice.AspectRatio"))) API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
-extern const AVCaptureAspectRatio AVCaptureAspectRatio1x1 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
-extern const AVCaptureAspectRatio AVCaptureAspectRatio16x9 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
-extern const AVCaptureAspectRatio AVCaptureAspectRatio9x16 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
-extern const AVCaptureAspectRatio AVCaptureAspectRatio4x3 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
-extern const AVCaptureAspectRatio AVCaptureAspectRatio3x4 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
+/// 1 to 1.
+extern const AVCaptureAspectRatio _Nonnull AVCaptureAspectRatio1x1 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
+/// 16 to 9.
+extern const AVCaptureAspectRatio _Nonnull AVCaptureAspectRatio16x9 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
+/// 9 to 16.
+extern const AVCaptureAspectRatio _Nonnull AVCaptureAspectRatio9x16 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
+/// 4 to 3.
+extern const AVCaptureAspectRatio _Nonnull AVCaptureAspectRatio4x3 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
+/// 3 to 4.
+extern const AVCaptureAspectRatio _Nonnull AVCaptureAspectRatio3x4 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos);
 
 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macCatalyst, macos, tvos, watchos, visionos)
 @interface AVCaptureDevice(DynamicAspectRatio)
@@ -577,7 +679,9 @@ API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macCatalyst, macos, tvos, watchos, visi
 
 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos)
 @interface AVCaptureSmartFramingMonitor : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) NSArray<AVCaptureFraming *> * _Nonnull supportedFramings;
 @property (copy, nonatomic) NSArray<AVCaptureFraming *> * _Nonnull enabledFramings;
@@ -589,7 +693,9 @@ API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, wat
 
 API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(macos, macCatalyst, tvos, visionos, watchos)
 @interface AVCaptureFraming : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, atomic) AVCaptureAspectRatio _Nonnull aspectRatio;
 @property (readonly, atomic) float zoomFactor;
@@ -606,18 +712,25 @@ API_AVAILABLE(ios(27.0), macCatalyst(27.0), macos(27.0), tvos(27.0)) API_UNAVAIL
 @property (readonly, getter=isContinuousAutoFocusTrackingSubjectAcquired, nonatomic) BOOL continuousAutoFocusTrackingSubjectAcquired API_AVAILABLE(ios(27.0), macCatalyst(27.0), macos(27.0), tvos(27.0)) API_UNAVAILABLE(watchos, visionos);
 @end
 
+/// Looks for devices.
 API_AVAILABLE(macos(10.15), ios(10.0), macCatalyst(14.0), tvos(17.0), visionos(2.1)) API_UNAVAILABLE(watchos)
 @interface AVCaptureDeviceDiscoverySession : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
+/// One for some kinds of devices.
 + (nonnull instancetype)discoverySessionWithDeviceTypes:(nonnull NSArray<AVCaptureDeviceType> *)deviceTypes mediaType:(nullable AVMediaType)mediaType position:(AVCaptureDevicePosition)position;
+/// The devices it found. Empty here.
 @property (readonly, nonatomic) NSArray<AVCaptureDevice *> * _Nonnull devices;
-@property (readonly, nonatomic) NSArray<NSSet<AVCaptureDevice *> *> *supportedMultiCamDeviceSets API_AVAILABLE(ios(13.0), visionos(2.1)) API_UNAVAILABLE(macos);
+@property (readonly, nonatomic, nonnull) NSArray<NSSet<AVCaptureDevice *> *> *supportedMultiCamDeviceSets API_AVAILABLE(ios(13.0), visionos(2.1)) API_UNAVAILABLE(macos);
 @end
 
 API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos) __attribute__((swift_name("AVCaptureDevice.RotationCoordinator")))
 @interface AVCaptureDeviceRotationCoordinator : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 - (nonnull instancetype)initWithDevice:(nonnull AVCaptureDevice *)device previewLayer:(nullable CALayer *)previewLayer;
 @property (readonly, nonatomic, weak, nullable) AVCaptureDevice *device;
@@ -629,7 +742,9 @@ API_AVAILABLE(macos(14.0), ios(17.0), macCatalyst(17.0), tvos(17.0)) API_UNAVAIL
 
 API_AVAILABLE(macos(15.0), ios(18.0), macCatalyst(18.0), tvos(18.0)) API_UNAVAILABLE(visionos, watchos) __attribute__((swift_private))
 @interface AVExposureBiasRange : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) float minExposureBias;
 @property (readonly, nonatomic) float maxExposureBias;
@@ -643,7 +758,9 @@ API_AVAILABLE(macos(10.7), ios(7.0), macCatalyst(14.0), tvos(17.0), visionos(1.0
 @private
     AVFrameRateRangeInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly) Float64 minFrameRate;
 @property (readonly) Float64 maxFrameRate;
@@ -653,7 +770,9 @@ API_AVAILABLE(macos(10.7), ios(7.0), macCatalyst(14.0), tvos(17.0), visionos(1.0
 
 API_AVAILABLE(macos(14.2), ios(17.2), macCatalyst(17.2), tvos(17.2)) API_UNAVAILABLE(visionos, watchos) __attribute__((swift_private))
 @interface AVZoomRange : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) CGFloat minZoomFactor;
 @property (readonly, nonatomic) CGFloat maxZoomFactor;
@@ -689,7 +808,9 @@ API_AVAILABLE(macos(10.7), ios(7.0), macCatalyst(14.0), tvos(17.0), visionos(1.0
 @private
     AVCaptureDeviceFormatInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) AVMediaType _Nonnull mediaType;
 @property (readonly, nonatomic) CMFormatDescriptionRef _Nonnull formatDescription;
@@ -702,7 +823,7 @@ API_AVAILABLE(macos(10.7), ios(7.0), macCatalyst(14.0), tvos(17.0), visionos(1.0
 @property (readonly, nonatomic) CGFloat videoZoomFactorUpscaleThreshold API_UNAVAILABLE(macos, visionos);
 @property (readonly, nonatomic, nullable) AVZoomRange *systemRecommendedVideoZoomRange __attribute__((swift_private)) API_AVAILABLE(ios(18.0), macCatalyst(18.0), macos(15.0), tvos(18.0)) API_UNAVAILABLE(visionos);
 - (BOOL)supportsExposureModeCustomWithLensAperture:(float)lensAperture duration:(CMTime)duration ISO:(float)ISO __attribute__((swift_name("supportsExposureModeCustom(lensAperture:duration:iso:)"))) API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, visionos);
-@property (readonly, nonatomic) NSArray<NSNumber *> *recommendedLensApertureStops __attribute__((swift_private)) API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSArray<NSNumber *> *recommendedLensApertureStops __attribute__((swift_private)) API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, watchos, visionos);
 @property (readonly, nonatomic) float minLensAperture API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, watchos, visionos);
 @property (readonly, nonatomic) float maxLensAperture API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, watchos, visionos);
 @property (readonly, nonatomic) float defaultLensAperture API_AVAILABLE(ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(macos, watchos, visionos);
@@ -717,16 +838,16 @@ API_AVAILABLE(macos(10.7), ios(7.0), macCatalyst(14.0), tvos(17.0), visionos(1.0
 @property (readonly, getter=isHighPhotoQualitySupported, nonatomic) BOOL highPhotoQualitySupported API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, getter=isHighestPhotoQualitySupported, nonatomic) BOOL highestPhotoQualitySupported API_AVAILABLE(ios(13.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, watchos, visionos);
 @property (readonly, nonatomic) AVCaptureAutoFocusSystem autoFocusSystem API_AVAILABLE(ios(8.0), macCatalyst(14.0), macos(10.15), tvos(17.0)) API_UNAVAILABLE(visionos);
-@property (readonly, nonatomic) NSArray<NSNumber *> *supportedColorSpaces API_AVAILABLE(ios(10.0), macCatalyst(14.0), macos(10.15), tvos(17.0)) API_UNAVAILABLE(visionos);
+@property (readonly, nonatomic, nonnull) NSArray<NSNumber *> *supportedColorSpaces API_AVAILABLE(ios(10.0), macCatalyst(14.0), macos(10.15), tvos(17.0)) API_UNAVAILABLE(visionos);
 @property (readonly, nonatomic) CGFloat videoMinZoomFactorForDepthDataDelivery API_DEPRECATED("No longer supported.", ios(11.0, 16.0), macCatalyst(14.0, 16.0)) API_UNAVAILABLE(macos, tvos, visionos);
 @property (readonly, nonatomic) CGFloat videoMaxZoomFactorForDepthDataDelivery API_DEPRECATED("No longer supported.", ios(11.0, 16.0), macCatalyst(14.0, 16.0)) API_UNAVAILABLE(macos, tvos, visionos);
-@property (readonly, nonatomic) NSArray<NSNumber *> *supportedVideoZoomFactorsForDepthDataDelivery __attribute__((swift_private)) API_DEPRECATED("No longer supported.", ios(16.0, 17.2), macCatalyst(16.0, 17.2), tvos(17.0, 17.2)) API_UNAVAILABLE(macos, watchos, visionos);
-@property (readonly, nonatomic) NSArray<AVZoomRange *> *supportedVideoZoomRangesForDepthDataDelivery __attribute__((swift_private)) API_AVAILABLE(ios(17.2), macCatalyst(17.2), macos(14.2), tvos(17.2)) API_UNAVAILABLE(watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSArray<NSNumber *> *supportedVideoZoomFactorsForDepthDataDelivery __attribute__((swift_private)) API_DEPRECATED("No longer supported.", ios(16.0, 17.2), macCatalyst(16.0, 17.2), tvos(17.0, 17.2)) API_UNAVAILABLE(macos, watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSArray<AVZoomRange *> *supportedVideoZoomRangesForDepthDataDelivery __attribute__((swift_private)) API_AVAILABLE(ios(17.2), macCatalyst(17.2), macos(14.2), tvos(17.2)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, nonatomic) BOOL zoomFactorsOutsideOfVideoZoomRangesForDepthDeliverySupported API_AVAILABLE(ios(17.2), macCatalyst(17.2), macos(14.2), tvos(17.2)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, nonatomic) NSArray<AVCaptureDeviceFormat *> * _Nonnull supportedDepthDataFormats API_AVAILABLE(ios(11.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos);
 @property (readonly, nonatomic) NSArray<Class> * _Nonnull unsupportedCaptureOutputClasses API_AVAILABLE(ios(11.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, visionos);
-@property (readonly, nonatomic) NSArray<NSValue *> *supportedMaxPhotoDimensions __attribute__((swift_private)) API_AVAILABLE(ios(16.0), macCatalyst(16.0), macos(13.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
-@property (readonly, nonatomic) NSArray<NSNumber *> *secondaryNativeResolutionZoomFactors __attribute__((swift_private)) API_AVAILABLE(ios(16.0), macCatalyst(16.0), macos(13.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSArray<NSValue *> *supportedMaxPhotoDimensions __attribute__((swift_private)) API_AVAILABLE(ios(16.0), macCatalyst(16.0), macos(13.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
+@property (readonly, nonatomic, nonnull) NSArray<NSNumber *> *secondaryNativeResolutionZoomFactors __attribute__((swift_private)) API_AVAILABLE(ios(16.0), macCatalyst(16.0), macos(13.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, getter=isAutoVideoFrameRateSupported, nonatomic) BOOL autoVideoFrameRateSupported API_AVAILABLE(ios(18.0), macCatalyst(18.0), macos(15.0), tvos(18.0)) API_UNAVAILABLE(watchos, visionos);
 @end
 
@@ -764,8 +885,10 @@ API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAIL
 @property (readonly, nonatomic, nullable) AVFrameRateRange *videoFrameRateRangeForPortraitEffect API_AVAILABLE(ios(15.0), macCatalyst(15.0), macos(12.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @end
 
+/// A better light on faces.
 API_AVAILABLE(ios(16.0), macCatalyst(16.0), macos(13.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureDeviceStudioLight)
+/// Whether it is on. Never here.
 @property (readonly, getter=isStudioLightEnabled, class) BOOL studioLightEnabled API_AVAILABLE(ios(16.0), macCatalyst(16.0), macos(13.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @property (readonly, getter=isStudioLightActive, nonatomic) BOOL studioLightActive API_AVAILABLE(ios(16.0), macCatalyst(16.0), macos(13.0), tvos(17.0)) API_UNAVAILABLE(watchos, visionos);
 @end
@@ -788,9 +911,12 @@ API_AVAILABLE(ios(18.0), macCatalyst(18.0), macos(15.0), tvos(18.0)) API_UNAVAIL
 @property (readonly, nonatomic, nullable) AVFrameRateRange *videoFrameRateRangeForBackgroundReplacement API_AVAILABLE(ios(18.0), macCatalyst(18.0), macos(15.0), tvos(18.0)) API_UNAVAILABLE(watchos, visionos);
 @end
 
+/// Light from the edges of the display.
 API_AVAILABLE(ios(26.2), macCatalyst(26.2), macos(26.2), tvos(26.2)) API_UNAVAILABLE(watchos, visionos)
 @interface AVCaptureDevice(AVCaptureDeviceEdgeLight)
+/// Whether it is on. Never here.
 @property (readonly, getter=isEdgeLightEnabled, class) BOOL edgeLightEnabled API_AVAILABLE(ios(26.2), macCatalyst(26.2), macos(26.2), tvos(26.2)) API_UNAVAILABLE(watchos, visionos);
+/// Whether it is used now. Never here.
 @property (readonly, getter=isEdgeLightActive, class) BOOL edgeLightActive API_AVAILABLE(ios(26.2), macCatalyst(26.2), macos(26.2), tvos(26.2)) API_UNAVAILABLE(watchos, visionos);
 @end
 
@@ -862,7 +988,9 @@ API_AVAILABLE(macos(10.7)) API_UNAVAILABLE(ios, macCatalyst, watchos, tvos, visi
 @private
     AVCaptureDeviceInputSourceInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) NSString * _Nonnull inputSourceID;
 @property (readonly, nonatomic) NSString * _Nonnull localizedName;

@@ -13,7 +13,7 @@ API_AVAILABLE(macos(15.0), ios(18.0), macCatalyst(18.0), tvos(18.0)) API_UNAVAIL
 - (nonnull instancetype)initWithLocalizedTitle:(nonnull NSString *)localizedTitle symbolName:(nonnull NSString *)symbolName values:(nonnull NSArray<NSNumber *> *)values __attribute__((swift_private));
 @property (assign, nonatomic) float value;
 @property (copy, nonatomic, nullable) NSString *localizedValueFormat;
-@property (copy, nonatomic) NSArray<NSNumber *> *prominentValues __attribute__((swift_private));
+@property (copy, nonatomic, nonnull) NSArray<NSNumber *> *prominentValues __attribute__((swift_private));
 @property (readonly, copy, nonatomic) NSString * _Nonnull localizedTitle;
 @property (readonly, copy, nonatomic) NSString * _Nonnull symbolName;
 @property (copy, nonatomic, nullable) NSString *accessibilityIdentifier;

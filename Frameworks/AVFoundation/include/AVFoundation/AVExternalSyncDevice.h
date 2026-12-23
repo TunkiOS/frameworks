@@ -21,8 +21,11 @@ enum API_AVAILABLE(macos(26.0), ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UN
 
 API_AVAILABLE(macos(26.0), ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAILABLE(visionos, watchos)
 @interface AVExternalSyncDevice : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
+/// How far it is.
 @property (readonly, nonatomic) AVExternalSyncDeviceStatus status;
 @property (readonly, nonatomic, nullable) CMClockRef clock;
 @property (readonly, getter=isSignalCompensationDelaySupported, nonatomic) BOOL signalCompensationDelaySupported API_AVAILABLE(ios(27.0), macCatalyst(27.0), macos(27.0), tvos(27.0)) API_UNAVAILABLE(watchos, visionos);
@@ -34,7 +37,9 @@ API_AVAILABLE(macos(26.0), ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAIL
 
 API_AVAILABLE(macos(26.0), ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAILABLE(visionos, watchos) __attribute__((swift_name("AVExternalSyncDevice.DiscoverySession")))
 @interface AVExternalSyncDeviceDiscoverySession : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, class, nullable) AVExternalSyncDeviceDiscoverySession *sharedSession;
 @property (readonly, getter=isSupported, class) BOOL supported;

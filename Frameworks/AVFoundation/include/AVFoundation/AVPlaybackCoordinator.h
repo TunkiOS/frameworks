@@ -7,22 +7,31 @@
 
 @class AVPlaybackCoordinator;
 @class AVCoordinatedPlaybackParticipant;
+/// Why somebody who watches with others has to wait.
 typedef NSString *AVCoordinatedPlaybackSuspensionReason API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos) __attribute__((swift_wrapper(struct)));
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-extern const AVCoordinatedPlaybackSuspensionReason AVCoordinatedPlaybackSuspensionReasonAudioSessionInterrupted API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
-extern const AVCoordinatedPlaybackSuspensionReason AVCoordinatedPlaybackSuspensionReasonStallRecovery API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
-extern const AVCoordinatedPlaybackSuspensionReason AVCoordinatedPlaybackSuspensionReasonPlayingInterstitial API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
-extern const AVCoordinatedPlaybackSuspensionReason AVCoordinatedPlaybackSuspensionReasonCoordinatedPlaybackNotPossible API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
-extern const AVCoordinatedPlaybackSuspensionReason AVCoordinatedPlaybackSuspensionReasonUserActionRequired API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
-extern const AVCoordinatedPlaybackSuspensionReason AVCoordinatedPlaybackSuspensionReasonUserIsChangingCurrentTime API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+/// Waits for this reason: audio session interrupted.
+extern const AVCoordinatedPlaybackSuspensionReason _Nonnull AVCoordinatedPlaybackSuspensionReasonAudioSessionInterrupted API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+/// Waits for this reason: stall recovery.
+extern const AVCoordinatedPlaybackSuspensionReason _Nonnull AVCoordinatedPlaybackSuspensionReasonStallRecovery API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+/// Waits for this reason: playing interstitial.
+extern const AVCoordinatedPlaybackSuspensionReason _Nonnull AVCoordinatedPlaybackSuspensionReasonPlayingInterstitial API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+/// Waits for this reason: coordinated playback not possible.
+extern const AVCoordinatedPlaybackSuspensionReason _Nonnull AVCoordinatedPlaybackSuspensionReasonCoordinatedPlaybackNotPossible API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+/// Waits for this reason: user action required.
+extern const AVCoordinatedPlaybackSuspensionReason _Nonnull AVCoordinatedPlaybackSuspensionReasonUserActionRequired API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+/// Waits for this reason: user is changing current time.
+extern const AVCoordinatedPlaybackSuspensionReason _Nonnull AVCoordinatedPlaybackSuspensionReasonUserIsChangingCurrentTime API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVCoordinatedPlaybackSuspension : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) AVCoordinatedPlaybackSuspensionReason _Nonnull reason;
 @property (readonly, nonatomic) NSDate * _Nonnull beginDate;
@@ -30,12 +39,16 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE
 - (void)endProposingNewTime:(CMTime)time;
 @end
 
-extern const NSNotificationName AVPlaybackCoordinatorOtherParticipantsDidChangeNotification API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
-extern const NSNotificationName AVPlaybackCoordinatorSuspensionReasonsDidChangeNotification API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+/// Sent when this has changed for people who watch together: other participants.
+extern const NSNotificationName _Nonnull AVPlaybackCoordinatorOtherParticipantsDidChangeNotification API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+/// Sent when this has changed for people who watch together: suspension reasons.
+extern const NSNotificationName _Nonnull AVPlaybackCoordinatorSuspensionReasonsDidChangeNotification API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVPlaybackCoordinator : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) NSArray<AVCoordinatedPlaybackParticipant *> * _Nonnull otherParticipants;
 @property (readonly, nonatomic) NSArray<AVCoordinatedPlaybackSuspensionReason> * _Nonnull suspensionReasons;
@@ -62,9 +75,12 @@ API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVPlayerPlaybackCoordinator : AVPlaybackCoordinator
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic, weak) AVPlayer * _Nullable player;
+/// Who is asked and told. Not kept alive.
 @property (weak) id<AVPlayerPlaybackCoordinatorDelegate> _Nullable delegate;
 @end
 
@@ -121,7 +137,9 @@ API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVDelegatingPlaybackCoordinatorPlaybackControlCommand : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic, nullable) AVCoordinatedPlaybackParticipant *originator;
 @property (readonly, nonatomic) NSString * _Nonnull expectedCurrentItemIdentifier;
@@ -129,7 +147,9 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVDelegatingPlaybackCoordinatorPlayCommand : AVDelegatingPlaybackCoordinatorPlaybackControlCommand
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) float rate;
 @property (readonly, nonatomic) CMTime itemTime;
@@ -138,7 +158,9 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVDelegatingPlaybackCoordinatorBufferingCommand : AVDelegatingPlaybackCoordinatorPlaybackControlCommand
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) float anticipatedPlaybackRate;
 @property (readonly, nonatomic, nullable) NSDate *completionDueDate;
@@ -146,7 +168,9 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVDelegatingPlaybackCoordinatorPauseCommand : AVDelegatingPlaybackCoordinatorPlaybackControlCommand
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) BOOL shouldBufferInAnticipationOfPlayback;
 @property (readonly, nonatomic) float anticipatedPlaybackRate;
@@ -154,7 +178,9 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVDelegatingPlaybackCoordinatorSeekCommand : AVDelegatingPlaybackCoordinatorPlaybackControlCommand
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) CMTime itemTime;
 @property (readonly, nonatomic) BOOL shouldBufferInAnticipationOfPlayback;

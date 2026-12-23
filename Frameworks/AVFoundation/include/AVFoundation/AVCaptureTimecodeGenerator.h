@@ -102,8 +102,11 @@ API_AVAILABLE(macos(26.0), ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAIL
 @interface AVCaptureTimecodeGenerator : NSObject
 @property (readonly, copy, atomic) NSArray<AVCaptureTimecodeSource *> * _Nonnull availableSources;
 @property (readonly, nonatomic) AVCaptureTimecodeSource * _Nonnull currentSource;
+/// Who is asked and told. Not kept alive.
 @property (readonly, nonatomic, nullable) id<AVCaptureTimecodeGeneratorDelegate> delegate;
+/// The queue the delegate is called on.
 @property (readonly, nonatomic, nullable) dispatch_queue_t delegateCallbackQueue;
+/// Sets who is asked and told, and the queue for it.
 - (void)setDelegate:(nullable id<AVCaptureTimecodeGeneratorDelegate>)delegate queue:(nullable dispatch_queue_t)callbackQueue;
 @property (nonatomic) NSTimeInterval synchronizationTimeout;
 @property (nonatomic) NSTimeInterval timecodeAlignmentOffset;
@@ -114,8 +117,6 @@ API_AVAILABLE(macos(26.0), ios(26.0), macCatalyst(26.0), tvos(26.0)) API_UNAVAIL
 @property (readonly, nonatomic, class) AVCaptureTimecodeSource * _Nonnull realTimeClockSource;
 @end
 
-#else
-API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(14.0), watchos(7.0), tvos(14.0)) int (AVCaptureTimecode);
 #endif
 
 #ifdef __cplusplus

@@ -26,8 +26,11 @@ API_AVAILABLE(macos(10.11.3), ios(9.3), tvos(9.2), watchos(2.3), visionos(1.0))
     AVPlayerItemMetadataCollectorInternal *_metadataCollectorInternal;
 }
 - (nonnull instancetype)initWithIdentifiers:(nullable NSArray<NSString *> *)identifiers classifyingLabels:(nullable NSArray<NSString *> *)classifyingLabels;
+/// Sets who is asked and told, and the queue for it.
 - (void)setDelegate:(nullable id<AVPlayerItemMetadataCollectorPushDelegate>)delegate queue:(nullable dispatch_queue_t)delegateQueue;
+/// Who is asked and told. Not kept alive.
 @property (readonly, nonatomic, weak, nullable) id<AVPlayerItemMetadataCollectorPushDelegate> delegate;
+/// The queue the delegate is called on.
 @property (readonly, nonatomic, nullable) dispatch_queue_t delegateQueue;
 @end
 

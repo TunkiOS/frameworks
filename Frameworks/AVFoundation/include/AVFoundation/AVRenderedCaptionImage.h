@@ -10,7 +10,9 @@ extern "C" {
 
 API_AVAILABLE(macos(15.0), ios(18.0)) API_UNAVAILABLE(tvos, watchos, visionos)
 @interface AVRenderedCaptionImage : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) CVPixelBufferRef _Nonnull pixelBuffer API_AVAILABLE(ios(18.0), macos(15.0)) API_UNAVAILABLE(tvos, watchos, visionos);
 @property (readonly, nonatomic) CGPoint position;

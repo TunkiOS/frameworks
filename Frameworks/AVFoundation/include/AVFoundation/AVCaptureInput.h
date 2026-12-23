@@ -17,17 +17,22 @@
 extern "C" {
 #endif
 
+/// Where a session gets media from.
 API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVCaptureInput : NSObject {
 @private
     AVCaptureInputInternal *_inputInternal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
-@property (readonly, nonatomic) NSArray<AVCaptureInputPort *> *ports API_UNAVAILABLE(visionos);
+/// One port for each kind of media. Empty here.
+@property (readonly, nonatomic, nonnull) NSArray<AVCaptureInputPort *> *ports API_UNAVAILABLE(visionos);
 @end
 
-extern const NSNotificationName AVCaptureInputPortFormatDescriptionDidChangeNotification __attribute__((swift_name("AVCaptureInputPort.formatDescriptionDidChangeNotification"))) API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos);
+/// Sent when a port gives another format.
+extern const NSNotificationName _Nonnull AVCaptureInputPortFormatDescriptionDidChangeNotification __attribute__((swift_name("AVCaptureInputPort.formatDescriptionDidChangeNotification"))) API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos);
 @class AVCaptureInputPortInternal;
 
 API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(visionos, watchos)
@@ -35,7 +40,9 @@ API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILA
 @private
     AVCaptureInputPortInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) AVCaptureInput * _Nonnull input;
 @property (readonly, nonatomic) AVMediaType _Nonnull mediaType;
@@ -58,12 +65,15 @@ enum API_AVAILABLE(macos(15.0), ios(18.0), macCatalyst(18.0), tvos(18.0)) API_UN
     AVCaptureMultichannelAudioModeFirstOrderAmbisonics = 2
 };
 
+/// Media from a device. As there are none, it can't be made.
 API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(watchos)
 @interface AVCaptureDeviceInput : AVCaptureInput {
 @private
     AVCaptureDeviceInputInternal *_internal;
 }
+/// One for a device. Nil with an error here.
 + (nullable instancetype)deviceInputWithDevice:(nonnull AVCaptureDevice *)device error:(NSError * _Nullable * _Nullable)outError API_UNAVAILABLE(visionos);
+/// Makes one for a device. Nil with an error here.
 - (nullable instancetype)initWithDevice:(nonnull AVCaptureDevice *)device error:(NSError * _Nullable * _Nullable)outError;
 @property (readonly, nonatomic) AVCaptureDevice * _Nonnull device;
 @property (nonatomic) BOOL unifiedAutoExposureDefaultsEnabled API_AVAILABLE(ios(12.0), macCatalyst(14.0), tvos(17.0)) API_UNAVAILABLE(macos, watchos, visionos);
@@ -89,19 +99,29 @@ API_AVAILABLE(macos(10.7), ios(4.0), macCatalyst(14.0), tvos(17.0), visionos(1.0
 
 @class AVCaptureScreenInputInternal;
 
+/// Pictures of a display. Nothing is recorded here.
 API_AVAILABLE(macos(10.7)) API_UNAVAILABLE(ios, macCatalyst, watchos, tvos, visionos)
 @interface AVCaptureScreenInput : AVCaptureInput {
 @private
     AVCaptureScreenInputInternal *_internal;
 }
+/// Makes one for the main display.
 - (nonnull instancetype)init;
+/// One for the main display.
 + (nonnull instancetype)new;
+/// Makes one for a display. Nil here.
 - (nullable instancetype)initWithDisplayID:(CGDirectDisplayID)displayID;
+/// How long a picture lasts at least.
 @property (nonatomic) CMTime minFrameDuration;
+/// The part of the display that is recorded.
 @property (nonatomic) CGRect cropRect;
+/// How much larger the pictures are than the display.
 @property (nonatomic) CGFloat scaleFactor;
+/// Whether clicks are marked.
 @property (nonatomic) BOOL capturesMouseClicks;
+/// Whether the pointer is seen.
 @property (nonatomic) BOOL capturesCursor API_AVAILABLE(macos(10.8));
+/// Whether pictures without a change are left out.
 @property (nonatomic) BOOL removesDuplicateFrames API_DEPRECATED("No longer supported.", macos(10.8, 10.10));
 @end
 

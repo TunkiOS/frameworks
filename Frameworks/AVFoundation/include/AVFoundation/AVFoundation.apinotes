@@ -1,0 +1,1337 @@
+---
+Name: AVFoundation
+Classes:
+- Name: AVAsset
+  Methods:
+  - Selector: 'loadChapterMetadataGroupsWithTitleLocale:containingItemsWithCommonKeys:completionHandler:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'loadMetadataForFormat:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'loadMetadata(for:completionHandler:)'
+  - Selector: 'loadMediaSelectionGroupForMediaCharacteristic:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'loadMediaSelectionGroup(for:completionHandler:)'
+- Name: AVAssetDownloadURLSession
+  Methods:
+  - Selector: 'assetDownloadTaskWithURLAsset:destinationURL:options:'
+    MethodKind: Instance
+    SwiftName: 'makeAssetDownloadTask(asset:destinationURL:options:)'
+  - Selector: 'assetDownloadTaskWithURLAsset:assetTitle:assetArtworkData:options:'
+    MethodKind: Instance
+    SwiftName: 'makeAssetDownloadTask(asset:assetTitle:assetArtworkData:options:)'
+  - Selector: 'assetDownloadTaskWithConfiguration:'
+    MethodKind: Instance
+    SwiftName: 'makeAssetDownloadTask(downloadConfiguration:)'
+- Name: AVAssetVariant
+  Properties:
+  - Name: peakBitRate
+    PropertyKind: Instance
+    SwiftPrivate: true
+  - Name: averageBitRate
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVAssetVariantVideoAttributes
+  SwiftName: AVAssetVariant.VideoAttributes
+  Properties:
+  - Name: nominalFrameRate
+    PropertyKind: Instance
+    SwiftPrivate: true
+  - Name: codecTypes
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVAssetVariantVideoLayoutAttributes
+  SwiftName: AVAssetVariantVideoAttributes.LayoutAttributes
+- Name: AVAssetVariantAudioAttributes
+  SwiftName: AVAssetVariant.AudioAttributes
+  Methods:
+  - Selector: 'renditionSpecificAttributesForMediaOption:'
+    MethodKind: Instance
+    SwiftName: 'renditionSpecificAttributes(for:)'
+  Properties:
+  - Name: formatIDs
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVAssetVariantAudioRenditionSpecificAttributes
+  SwiftName: AVAssetVariantAudioAttributes.RenditionSpecificAttributes
+  Properties:
+  - Name: channelCount
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVAssetWriterInput
+  Methods:
+  - Selector: 'appendSampleBuffer:'
+    MethodKind: Instance
+    SwiftName: 'append(_:)'
+- Name: AVAssetWriterInputPixelBufferAdaptor
+  Methods:
+  - Selector: 'appendPixelBuffer:withPresentationTime:'
+    MethodKind: Instance
+    SwiftName: 'append(_:withPresentationTime:)'
+- Name: AVAssetWriterInputMetadataAdaptor
+  Methods:
+  - Selector: 'appendTimedMetadataGroup:'
+    MethodKind: Instance
+    SwiftName: 'append(_:)'
+- Name: AVCaptureAudioDataOutput
+  Methods:
+  - Selector: 'new'
+    MethodKind: Class
+    Availability: nonswift
+  - Selector: 'recommendedAudioSettingsForAssetWriterWithOutputFileType:'
+    MethodKind: Instance
+    SwiftName: 'recommendedAudioSettingsForAssetWriter(writingTo:)'
+- Name: AVCaptureAudioFileOutput
+  Methods:
+  - Selector: 'new'
+    MethodKind: Class
+    Availability: nonswift
+  - Selector: 'startRecordingToOutputFileURL:outputFileType:recordingDelegate:'
+    MethodKind: Instance
+    SwiftName: 'startRecording(to:outputFileType:recordingDelegate:)'
+- Name: AVCaptureAudioPreviewOutput
+  Methods:
+  - Selector: 'new'
+    MethodKind: Class
+    Availability: nonswift
+- Name: AVCaptureAutoExposureBracketedStillImageSettings
+  Methods:
+  - Selector: 'autoExposureSettingsWithExposureTargetBias:'
+    MethodKind: Class
+    SwiftName: 'autoExposureSettings(exposureTargetBias:)'
+- Name: AVCaptureDepthDataOutput
+  Methods:
+  - Selector: 'new'
+    MethodKind: Class
+    Availability: nonswift
+- Name: AVCaption
+  Methods:
+  - Selector: 'initWithText:timeRange:'
+    MethodKind: Instance
+    SwiftName: 'init(_:timeRange:)'
+  - Selector: 'textColorAtIndex:range:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'backgroundColorAtIndex:range:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'fontWeightAtIndex:range:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'fontStyleAtIndex:range:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'decorationAtIndex:range:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'textCombineAtIndex:range:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'rubyAtIndex:range:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: AVMutableCaption
+  Methods:
+  - Selector: 'setTextColor:inRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setBackgroundColor:inRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setFontWeight:inRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setFontStyle:inRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setDecoration:inRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setTextCombine:inRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'setRuby:inRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'removeTextColorInRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'removeBackgroundColorInRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'removeFontWeightInRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'removeFontStyleInRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'removeDecorationInRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'removeTextCombineInRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'removeRubyInRange:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: AVCaptionGrouper
+  Methods:
+  - Selector: 'flushAddedCaptionsIntoGroupsUpToTime:'
+    MethodKind: Instance
+    SwiftName: 'flushAddedCaptions(upTo:)'
+- Name: AVCaptionRuby
+  SwiftName: AVCaption.Ruby
+- Name: AVCaptionRendererScene
+  SwiftName: AVCaptionRenderer.Scene
+- Name: AVCaptureDevice
+  Methods:
+  - Selector: 'authorizationStatusForMediaType:'
+    MethodKind: Class
+    SwiftName: 'authorizationStatus(for:)'
+  - Selector: 'chromaticityValuesForDeviceWhiteBalanceGains:'
+    MethodKind: Instance
+    SwiftName: 'chromaticityValues(for:)'
+  - Selector: 'defaultDeviceWithDeviceType:mediaType:position:'
+    MethodKind: Class
+    SwiftName: 'default(_:for:position:)'
+  - Selector: 'defaultDeviceWithMediaType:'
+    MethodKind: Class
+    SwiftName: 'default(for:)'
+  - Selector: 'devicesWithMediaType:'
+    MethodKind: Class
+    SwiftName: 'devices(for:)'
+  - Selector: 'requestAccessForMediaType:completionHandler:'
+    MethodKind: Class
+    SwiftName: 'requestAccess(for:completionHandler:)'
+  - Selector: 'setExposureModeCustomWithDuration:ISO:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'setExposureModeCustom(duration:iso:completionHandler:)'
+  - Selector: 'setFocusModeLockedWithLensPosition:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'setFocusModeLocked(lensPosition:completionHandler:)'
+  - Selector: 'setTorchModeOnWithLevel:error:'
+    MethodKind: Instance
+    SwiftName: 'setTorchModeOn(level:)'
+  - Selector: 'setWhiteBalanceModeLockedWithDeviceWhiteBalanceGains:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'setWhiteBalanceModeLocked(with:completionHandler:)'
+  - Selector: 'supportsAVCaptureSessionPreset:'
+    MethodKind: Instance
+    SwiftName: 'supportsSessionPreset(_:)'
+  - Selector: 'temperatureAndTintValuesForDeviceWhiteBalanceGains:'
+    MethodKind: Instance
+    SwiftName: 'temperatureAndTintValues(for:)'
+- Name: AVCaptureDeviceDiscoverySession
+  SwiftName: AVCaptureDevice.DiscoverySession
+- Name: AVCaptureDeviceFormat
+  SwiftName: AVCaptureDevice.Format
+  Properties:
+  - Name: supportedColorSpaces
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVCaptureDeviceInput
+  Methods:
+  - Selector: 'portsWithMediaType:sourceDeviceType:sourceDevicePosition:'
+    MethodKind: Instance
+    SwiftName: 'ports(for:sourceDeviceType:sourceDevicePosition:)'
+- Name: AVCaptureDeviceInputSource
+  SwiftName: AVCaptureDevice.InputSource
+- Name: AVCaptureFileOutput
+  Methods:
+  - Selector: 'startRecordingToOutputFileURL:recordingDelegate:'
+    MethodKind: Instance
+    SwiftName: 'startRecording(to:recordingDelegate:)'
+- Name: AVCaptureInputPort
+  SwiftName: AVCaptureInput.Port
+- Name: AVCaptureManualExposureBracketedStillImageSettings
+  Methods:
+  - Selector: 'manualExposureSettingsWithExposureDuration:ISO:'
+    MethodKind: Class
+    SwiftName: 'manualExposureSettings(exposureDuration:iso:)'
+- Name: AVCaptureMetadataOutput
+  Methods:
+  - Selector: 'new'
+    MethodKind: Class
+    Availability: nonswift
+- Name: AVCaptureMovieFileOutput
+  Methods:
+  - Selector: 'new'
+    MethodKind: Class
+    Availability: nonswift
+  - Selector: 'setRecordsVideoOrientationAndMirroringChanges:asMetadataTrackForConnection:'
+    MethodKind: Instance
+    SwiftName: 'setRecordsVideoOrientationAndMirroringChangesAsMetadataTrack(_:for:)'
+- Name: AVCaptureOutput
+  Methods:
+  - Selector: 'connectionWithMediaType:'
+    MethodKind: Instance
+    SwiftName: 'connection(with:)'
+  - Selector: 'metadataOutputRectOfInterestForRect:'
+    MethodKind: Instance
+    SwiftName: 'metadataOutputRectConverted(fromOutputRect:)'
+  - Selector: 'rectForMetadataOutputRectOfInterest:'
+    MethodKind: Instance
+    SwiftName: 'outputRectConverted(fromMetadataOutputRect:)'
+- Name: AVCapturePhoto
+  Methods:
+  - Selector: 'semanticSegmentationMatteForType:'
+    MethodKind: Instance
+    SwiftName: 'semanticSegmentationMatte(for:)'
+- Name: AVCapturePhotoOutput
+  Methods:
+  - Selector: 'new'
+    MethodKind: Class
+    Availability: nonswift
+  - Selector: 'supportedPhotoCodecTypesForFileType:'
+    MethodKind: Instance
+    SwiftName: 'supportedPhotoCodecTypes(for:)'
+  - Selector: 'supportedPhotoPixelFormatTypesForFileType:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'supportedRawPhotoPixelFormatTypesForFileType:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  Properties:
+  - Name: availablePhotoPixelFormatTypes
+    PropertyKind: Instance
+    SwiftPrivate: true
+  - Name: availableRawPhotoPixelFormatTypes
+    PropertyKind: Instance
+    SwiftPrivate: true
+  - Name: supportedFlashModes
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVCapturePhotoSettings
+  Properties:
+  - Name: availablePreviewPhotoPixelFormatTypes
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVCaptureScreenInput
+  Methods:
+  - Selector: 'new'
+    MethodKind: Class
+    Availability: nonswift
+- Name: AVCaptureSession
+  Methods:
+  - Selector: 'canAddConnection:'
+    MethodKind: Instance
+    SwiftName: 'canAddConnection(_:)'
+  - Selector: 'addConnection:'
+    MethodKind: Instance
+    SwiftName: 'addConnection(_:)'
+  - Selector: 'removeConnection:'
+    MethodKind: Instance
+    SwiftName: 'removeConnection(_:)'
+- Name: AVCaptureStillImageOutput
+  Methods:
+  - Selector: 'new'
+    MethodKind: Class
+    Availability: nonswift
+- Name: AVCaptureSystemPressureState
+  SwiftName: AVCaptureDevice.SystemPressureState
+- Name: AVCaptureVideoDataOutput
+  Methods:
+  - Selector: 'availableVideoCodecTypesForAssetWriterWithOutputFileType:'
+    MethodKind: Instance
+    SwiftName: 'availableVideoCodecTypesForAssetWriter(writingTo:)'
+  - Selector: 'new'
+    MethodKind: Class
+    Availability: nonswift
+  - Selector: 'recommendedVideoSettingsForAssetWriterWithOutputFileType:'
+    MethodKind: Instance
+    SwiftName: 'recommendedVideoSettingsForAssetWriter(writingTo:)'
+  Properties:
+  - Name: availableVideoCVPixelFormatTypes
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVCaptureVideoPreviewLayer
+  Methods:
+  - Selector: 'captureDevicePointOfInterestForPoint:'
+    MethodKind: Instance
+    SwiftName: 'captureDevicePointConverted(fromLayerPoint:)'
+  - Selector: 'metadataOutputRectOfInterestForRect:'
+    MethodKind: Instance
+    SwiftName: 'metadataOutputRectConverted(fromLayerRect:)'
+  - Selector: 'pointForCaptureDevicePointOfInterest:'
+    MethodKind: Instance
+    SwiftName: 'layerPointConverted(fromCaptureDevicePoint:)'
+  - Selector: 'rectForMetadataOutputRectOfInterest:'
+    MethodKind: Instance
+    SwiftName: 'layerRectConverted(fromMetadataOutputRect:)'
+- Name: AVMutableComposition
+  Methods:
+  - Selector: 'insertTimeRange:ofAsset:atTime:error:'
+    MethodKind: Instance
+    SwiftName: 'insertTimeRange(_:of:at:)'
+  - Selector: 'insertTimeRange:ofAsset:atTime:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'insertTimeRange(_:of:at:completionHandler:)'
+  - Selector: 'insertEmptyTimeRange:'
+    MethodKind: Instance
+    SwiftName: 'insertEmptyTimeRange(_:)'
+  - Selector: 'removeTimeRange:'
+    MethodKind: Instance
+    SwiftName: 'removeTimeRange(_:)'
+  - Selector: 'scaleTimeRange:toDuration:'
+    MethodKind: Instance
+    SwiftName: 'scaleTimeRange(_:toDuration:)'
+  - Selector: 'compositionWithURLAssetInitializationOptions:'
+    MethodKind: Class
+    SwiftName: 'init(urlAssetInitializationOptions:)'
+- Name: AVCompositionTrackSegment
+  Methods:
+  - Selector: 'compositionTrackSegmentWithURL:trackID:sourceTimeRange:targetTimeRange:'
+    MethodKind: Class
+    SwiftName: 'init(url:trackID:sourceTimeRange:targetTimeRange:)'
+- Name: AVMetadataMachineReadableCodeObject
+  Properties:
+  - Name: corners
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVMutableMovie
+  Methods:
+  - Selector: 'insertTimeRange:ofAsset:atTime:copySampleData:error:'
+    MethodKind: Instance
+    SwiftName: 'insertTimeRange(_:of:at:copySampleData:)'
+  - Selector: 'insertEmptyTimeRange:'
+    MethodKind: Instance
+    SwiftName: 'insertEmptyTimeRange(_:)'
+  - Selector: 'removeTimeRange:'
+    MethodKind: Instance
+    SwiftName: 'removeTimeRange(_:)'
+- Name: AVPlayer
+  Properties:
+  - Name: outputObscuredDueToInsufficientExternalProtection
+    PropertyKind: Instance
+    SwiftName: isOutputObscuredDueToInsufficientExternalProtection
+- Name: AVPlayerVideoOutputConfiguration
+  SwiftName: AVPlayerVideoOutput.Configuration
+- Name: AVSampleBufferDisplayLayer
+  Properties:
+  - Name: outputObscuredDueToInsufficientExternalProtection
+    PropertyKind: Instance
+    SwiftName: isOutputObscuredDueToInsufficientExternalProtection
+- Name: AVSampleBufferVideoRenderer
+  Methods:
+  - Selector: 'flushWithRemovalOfDisplayedImage:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'flush(removingDisplayedImage:completionHandler:)'
+  - Selector: 'copyDisplayedPixelBuffer'
+    MethodKind: Instance
+    SwiftName: 'displayedPixelBuffer()'
+- Name: AVPlayerItem
+  Methods:
+  - Selector: 'selectMediaOption:inMediaSelectionGroup:'
+    MethodKind: Instance
+    SwiftName: 'select(_:in:)'
+  - Selector: 'addOutput:'
+    MethodKind: Instance
+    SwiftName: 'add(_:)'
+  - Selector: 'removeOutput:'
+    MethodKind: Instance
+    SwiftName: 'remove(_:)'
+  - Selector: 'addMediaDataCollector:'
+    MethodKind: Instance
+    SwiftName: 'add(_:)'
+  - Selector: 'removeMediaDataCollector:'
+    MethodKind: Instance
+    SwiftName: 'remove(_:)'
+- Name: AVPlayerLayer
+  Methods:
+  - Selector: 'copyDisplayedPixelBuffer'
+    MethodKind: Instance
+    SwiftName: 'displayedPixelBuffer()'
+- Name: AVPlaybackCoordinator
+  Methods:
+  - Selector: 'beginSuspensionForReason:'
+    MethodKind: Instance
+    SwiftName: 'beginSuspension(for:)'
+- Name: AVCoordinatedPlaybackSuspension
+  Methods:
+  - Selector: 'endProposingNewTime:'
+    MethodKind: Instance
+    SwiftName: 'end(proposingNewTime:)'
+- Name: AVSampleCursor
+  Methods:
+  - Selector: 'stepByDecodeTime:wasPinned:'
+    MethodKind: Instance
+    SwiftName: 'step(byDecodeTime:wasPinned:)'
+  - Selector: 'samplesWithEarlierDecodeTimeStampsMayHaveLaterPresentationTimeStampsThanCursor:'
+    MethodKind: Instance
+    SwiftName: 'maySamplesWithEarlierDecodeTimeStampsHavePresentationTimeStamps(laterThan:)'
+  - Selector: 'samplesWithLaterDecodeTimeStampsMayHaveEarlierPresentationTimeStampsThanCursor:'
+    MethodKind: Instance
+    SwiftName: 'maySamplesWithLaterDecodeTimeStampsHavePresentationTimeStamps(earlierThan:)'
+- Name: AVVideoComposition
+  Methods:
+  - Selector: 'videoCompositionWithPropertiesOfAsset:'
+    MethodKind: Instance
+    SwiftName: 'init(propertiesOf:)'
+  - Selector: 'videoCompositionWithAsset:applyingCIFiltersWithHandler:'
+    MethodKind: Instance
+    SwiftName: 'init(asset:filterApplier:)'
+  Properties:
+  - Name: sourceSampleDataTrackIDs
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVMutableVideoComposition
+  Properties:
+  - Name: sourceSampleDataTrackIDs
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVMutableVideoCompositionLayerInstruction
+  Methods:
+  - Selector: 'setTransformRampFromStartTransform:toEndTransform:timeRange:'
+    MethodKind: Instance
+    SwiftName: 'setTransformRamp(fromStart:toEnd:timeRange:)'
+  - Selector: 'setOpacityRampFromStartOpacity:toEndOpacity:timeRange:'
+    MethodKind: Instance
+    SwiftName: 'setOpacityRamp(fromStartOpacity:toEndOpacity:timeRange:)'
+  - Selector: 'setCropRectangleRampFromStartCropRectangle:toEndCropRectangle:timeRange:'
+    MethodKind: Instance
+    SwiftName: 'setCropRectangleRamp(fromStartCropRectangle:toEndCropRectangle:timeRange:)'
+- Name: AVAssetReader
+  Methods:
+  - Selector: 'canAddOutput:'
+    MethodKind: Instance
+    SwiftName: 'canAdd(_:)'
+  - Selector: 'addOutput:'
+    MethodKind: Instance
+    SwiftName: 'add(_:)'
+- Name: AVAssetResourceLoadingRequest
+  Methods:
+  - Selector: 'finishLoadingWithError:'
+    MethodKind: Instance
+    SwiftName: 'finishLoading(with:)'
+- Name: AVAssetTrack
+  Methods:
+  - Selector: 'makeSampleCursorWithPresentationTimeStamp:'
+    MethodKind: Instance
+    SwiftName: 'makeSampleCursor(presentationTimeStamp:)'
+  - Selector: 'loadMetadataForFormat:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'loadMetadata(for:completionHandler:)'
+- Name: AVAssetWriter
+  Methods:
+  - Selector: 'initWithURL:fileType:error:'
+    MethodKind: Instance
+    SwiftName: 'init(outputURL:fileType:)'
+  - Selector: 'canApplyOutputSettings:forMediaType:'
+    MethodKind: Instance
+    SwiftName: 'canApply(outputSettings:forMediaType:)'
+  - Selector: 'canAddInput:'
+    MethodKind: Instance
+    SwiftName: 'canAdd(_:)'
+  - Selector: 'addInput:'
+    MethodKind: Instance
+    SwiftName: 'add(_:)'
+  - Selector: 'canAddInputGroup:'
+    MethodKind: Instance
+    SwiftName: 'canAdd(_:)'
+  - Selector: 'addInputGroup:'
+    MethodKind: Instance
+    SwiftName: 'add(_:)'
+- Name: AVMetadataItemValueRequest
+  Methods:
+  - Selector: 'respondWithError:'
+    MethodKind: Instance
+    SwiftName: 'respond(error:)'
+  - Selector: 'respondWithValue:'
+    MethodKind: Instance
+    SwiftName: 'respond(value:)'
+- Name: AVMutableAudioMixInputParameters
+  Methods:
+  - Selector: 'setVolumeRampFromStartVolume:toEndVolume:timeRange:'
+    MethodKind: Instance
+    SwiftName: 'setVolumeRamp(fromStartVolume:toEndVolume:timeRange:)'
+- Name: AVMutableMediaSelection
+  Methods:
+  - Selector: 'selectMediaOption:inMediaSelectionGroup:'
+    MethodKind: Instance
+    SwiftName: 'select(_:in:)'
+- Name: AVMovie
+  Methods:
+  - Selector: 'movieHeaderWithFileType:error:'
+    MethodKind: Instance
+    SwiftName: 'makeMovieHeader(fileType:)'
+  - Selector: 'movieWithURL:options:'
+    MethodKind: Class
+    SwiftName: 'init(url:options:)'
+- Name: AVMutableMovieTrack
+  Methods:
+  - Selector: 'appendSampleBuffer:decodeTime:presentationTime:error:'
+    MethodKind: Instance
+    SwiftName: 'append(_:decodeTime:presentationTime:)'
+- Name: AVQueuePlayer
+  Methods:
+  - Selector: 'canInsertItem:afterItem:'
+    MethodKind: Instance
+    SwiftName: 'canInsert(_:after:)'
+  - Selector: 'insertItem:afterItem:'
+    MethodKind: Instance
+    SwiftName: 'insert(_:after:)'
+  - Selector: 'removeItem:'
+    MethodKind: Instance
+    SwiftName: 'remove(_:)'
+- Name: NSValue
+  Methods:
+  - Selector: 'valueWithCMTime:'
+    MethodKind: Class
+    SwiftName: 'init(time:)'
+  - Selector: 'valueWithCMTimeRange:'
+    MethodKind: Class
+    SwiftName: 'init(timeRange:)'
+  - Selector: 'valueWithCMTimeMapping:'
+    MethodKind: Class
+    SwiftName: 'init(timeMapping:)'
+  - Selector: 'valueWithCMVideoDimensions:'
+    MethodKind: Class
+    SwiftName: 'init(videoDimensions:)'
+  Properties:
+  - Name: CMTimeValue
+    PropertyKind: Instance
+    SwiftName: timeValue
+  - Name: CMTimeRangeValue
+    PropertyKind: Instance
+    SwiftName: timeRangeValue
+  - Name: CMTimeMappingValue
+    PropertyKind: Instance
+    SwiftName: timeMappingValue
+  - Name: CMVideoDimensionsValue
+    PropertyKind: Instance
+    SwiftName: videoDimensionsValue
+- Name: NSCoder
+  Methods:
+  - Selector: 'decodeCMTimeForKey:'
+    MethodKind: Instance
+    SwiftName: 'decodeTime(forKey:)'
+  - Selector: 'decodeCMTimeRangeForKey:'
+    MethodKind: Instance
+    SwiftName: 'decodeTimeRange(forKey:)'
+  - Selector: 'decodeCMTimeMappingForKey:'
+    MethodKind: Instance
+    SwiftName: 'decodeTimeMapping(forKey:)'
+- Name: AVAsynchronousVideoCompositionRequest
+  Methods:
+  - Selector: 'finishWithError:'
+    MethodKind: Instance
+    SwiftName: 'finish(with:)'
+  Properties:
+  - Name: sourceSampleDataTrackIDs
+    PropertyKind: Instance
+    SwiftPrivate: true
+- Name: AVAsynchronousCIImageFilteringRequest
+  Methods:
+  - Selector: 'finishWithError:'
+    MethodKind: Instance
+    SwiftName: 'finish(with:)'
+- Name: AVDelegatingPlaybackCoordinator
+  Methods:
+  - Selector: 'coordinateRateChangeToRate:options:'
+    MethodKind: Instance
+    SwiftName: 'coordinateRateChange(to:options:)'
+Protocols:
+- Name: AVCaptureAudioDataOutputSampleBufferDelegate
+  Methods:
+  - Selector: 'captureOutput:didOutputSampleBuffer:fromConnection:'
+    MethodKind: Instance
+    SwiftName: 'captureOutput(_:didOutput:from:)'
+- Name: AVCaptureDataOutputSynchronizerDelegate
+  Methods:
+  - Selector: 'dataOutputSynchronizer:didOutputSynchronizedDataCollection:'
+    MethodKind: Instance
+    SwiftName: 'dataOutputSynchronizer(_:didOutput:)'
+- Name: AVCaptureDepthDataOutputDelegate
+  Methods:
+  - Selector: 'depthDataOutput:didOutputDepthData:timestamp:connection:'
+    MethodKind: Instance
+    SwiftName: 'depthDataOutput(_:didOutput:timestamp:connection:)'
+- Name: AVCaptureFileOutputDelegate
+  Methods:
+  - Selector: 'captureOutput:didOutputSampleBuffer:fromConnection:'
+    MethodKind: Instance
+    SwiftName: 'fileOutput(_:didOutputSampleBuffer:from:)'
+  - Selector: 'captureOutputShouldProvideSampleAccurateRecordingStart:'
+    MethodKind: Instance
+    SwiftName: 'fileOutputShouldProvideSampleAccurateRecordingStart(_:)'
+- Name: AVCaptureFileOutputRecordingDelegate
+  Methods:
+  - Selector: 'captureOutput:didFinishRecordingToOutputFileAtURL:fromConnections:error:'
+    MethodKind: Instance
+    SwiftName: 'fileOutput(_:didFinishRecordingTo:from:error:)'
+  - Selector: 'captureOutput:didPauseRecordingToOutputFileAtURL:fromConnections:'
+    MethodKind: Instance
+    SwiftName: 'fileOutput(_:didPauseRecordingTo:from:)'
+  - Selector: 'captureOutput:didResumeRecordingToOutputFileAtURL:fromConnections:'
+    MethodKind: Instance
+    SwiftName: 'fileOutput(_:didResumeRecordingTo:from:)'
+  - Selector: 'captureOutput:didStartRecordingToOutputFileAtURL:fromConnections:'
+    MethodKind: Instance
+    SwiftName: 'fileOutput(_:didStartRecordingTo:from:)'
+  - Selector: 'captureOutput:willFinishRecordingToOutputFileAtURL:fromConnections:error:'
+    MethodKind: Instance
+    SwiftName: 'fileOutput(_:willFinishRecordingTo:from:error:)'
+- Name: AVCaptureMetadataOutputObjectsDelegate
+  Methods:
+  - Selector: 'captureOutput:didOutputMetadataObjects:fromConnection:'
+    MethodKind: Instance
+    SwiftName: 'metadataOutput(_:didOutput:from:)'
+- Name: AVCapturePhotoCaptureDelegate
+  Methods:
+  - Selector: 'captureOutput:didFinishProcessingPhoto:error:'
+    MethodKind: Instance
+    SwiftName: 'photoOutput(_:didFinishProcessingPhoto:error:)'
+  - Selector: 'captureOutput:willBeginCaptureForResolvedSettings:'
+    MethodKind: Instance
+    SwiftName: 'photoOutput(_:willBeginCaptureFor:)'
+  - Selector: 'captureOutput:willCapturePhotoForResolvedSettings:'
+    MethodKind: Instance
+    SwiftName: 'photoOutput(_:willCapturePhotoFor:)'
+  - Selector: 'captureOutput:didCapturePhotoForResolvedSettings:'
+    MethodKind: Instance
+    SwiftName: 'photoOutput(_:didCapturePhotoFor:)'
+  - Selector: 'captureOutput:didFinishCaptureForResolvedSettings:error:'
+    MethodKind: Instance
+    SwiftName: 'photoOutput(_:didFinishCaptureFor:error:)'
+  - Selector: 'captureOutput:didFinishProcessingLivePhotoToMovieFileAtURL:duration:photoDisplayTime:resolvedSettings:error:'
+    MethodKind: Instance
+    SwiftName: 'photoOutput(_:didFinishProcessingLivePhotoToMovieFileAt:duration:photoDisplayTime:resolvedSettings:error:)'
+  - Selector: 'captureOutput:didFinishProcessingPhotoSampleBuffer:previewPhotoSampleBuffer:resolvedSettings:bracketSettings:error:'
+    MethodKind: Instance
+    SwiftName: 'photoOutput(_:didFinishProcessingPhoto:previewPhoto:resolvedSettings:bracketSettings:error:)'
+  - Selector: 'captureOutput:didFinishProcessingRawPhotoSampleBuffer:previewPhotoSampleBuffer:resolvedSettings:bracketSettings:error:'
+    MethodKind: Instance
+    SwiftName: 'photoOutput(_:didFinishProcessingRawPhoto:previewPhoto:resolvedSettings:bracketSettings:error:)'
+  - Selector: 'captureOutput:didFinishRecordingLivePhotoMovieForEventualFileAtURL:resolvedSettings:'
+    MethodKind: Instance
+    SwiftName: 'photoOutput(_:didFinishRecordingLivePhotoMovieForEventualFileAt:resolvedSettings:)'
+- Name: AVCaptureVideoDataOutputSampleBufferDelegate
+  Methods:
+  - Selector: 'captureOutput:didOutputSampleBuffer:fromConnection:'
+    MethodKind: Instance
+    SwiftName: 'captureOutput(_:didOutput:from:)'
+  - Selector: 'captureOutput:didDropSampleBuffer:fromConnection:'
+    MethodKind: Instance
+    SwiftName: 'captureOutput(_:didDrop:from:)'
+- Name: AVVideoCompositing
+  Methods:
+  - Selector: 'startVideoCompositionRequest:'
+    MethodKind: Instance
+    SwiftName: 'startRequest(_:)'
+- Name: AVVideoCompositionValidationHandling
+  Methods:
+  - Selector: 'videoComposition:shouldContinueValidatingAfterFindingEmptyTimeRange:'
+    MethodKind: Instance
+    SwiftName: 'videoComposition(_:shouldContinueValidatingAfterFindingEmptyTimeRange:)'
+- Name: AVPlaybackCoordinatorPlaybackControlDelegate
+  Methods:
+  - Selector: 'playbackCoordinator:didIssuePauseCommand:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'playbackCoordinator(_:didIssue:completionHandler:)'
+  - Selector: 'playbackCoordinator:didIssueSeekCommand:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'playbackCoordinator(_:didIssue:completionHandler:)'
+  - Selector: 'playbackCoordinator:didIssuePlayCommand:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'playbackCoordinator(_:didIssue:completionHandler:)'
+  - Selector: 'playbackCoordinator:didIssueBufferingCommand:completionHandler:'
+    MethodKind: Instance
+    SwiftName: 'playbackCoordinator(_:didIssue:completionHandler:)'
+Tags:
+- Name: AVCaptionFontWeight
+  SwiftName: AVCaption.FontWeight
+- Name: AVCaptionFontStyle
+  SwiftName: AVCaption.FontStyle
+- Name: AVCaptionDecoration
+  SwiftName: AVCaption.Decoration
+- Name: AVCaptionTextCombine
+  SwiftName: AVCaption.TextCombine
+- Name: AVCaptionTextAlignment
+  SwiftName: AVCaption.TextAlignment
+- Name: AVCaptionRegionDisplayAlignment
+  SwiftName: AVCaptionRegion.DisplayAlignment
+- Name: AVCaptionRegionWritingMode
+  SwiftName: AVCaptionRegion.WritingMode
+- Name: AVCaptionRegionScroll
+  SwiftName: AVCaptionRegion.Scroll
+- Name: AVCaptionAnimation
+  SwiftName: AVCaption.Animation
+- Name: AVCaptionRubyPosition
+  SwiftName: AVCaption.Ruby.Position
+- Name: AVCaptionRubyAlignment
+  SwiftName: AVCaption.Ruby.Alignment
+- Name: AVCaptionConversionValidatorStatus
+  SwiftName: AVCaptionConversionValidator.Status
+- Name: AVAssetExportSessionStatus
+  SwiftName: AVAssetExportSession.Status
+- Name: AVAssetImageGeneratorResult
+  SwiftName: AVAssetImageGenerator.Result
+- Name: AVAssetReaderStatus
+  SwiftName: AVAssetReader.Status
+- Name: AVAssetWriterStatus
+  SwiftName: AVAssetWriter.Status
+- Name: AVCaptureAutoFocusRangeRestriction
+  SwiftName: AVCaptureDevice.AutoFocusRangeRestriction
+- Name: AVCaptureAutoFocusSystem
+  SwiftName: AVCaptureDeviceFormat.AutoFocusSystem
+- Name: AVCaptureCenterStageControlMode
+  SwiftName: AVCaptureDevice.CenterStageControlMode
+- Name: AVCaptureDevicePosition
+  SwiftName: AVCaptureDevice.Position
+- Name: AVCaptureDeviceTransportControlsPlaybackMode
+  SwiftName: AVCaptureDevice.TransportControlsPlaybackMode
+- Name: AVCaptureExposureMode
+  SwiftName: AVCaptureDevice.ExposureMode
+- Name: AVCaptureFlashMode
+  SwiftName: AVCaptureDevice.FlashMode
+- Name: AVCaptureFocusMode
+  SwiftName: AVCaptureDevice.FocusMode
+- Name: AVCaptureLensStabilizationStatus
+  SwiftName: AVCaptureDevice.LensStabilizationStatus
+- Name: AVCaptureOutputDataDroppedReason
+  SwiftName: AVCaptureOutput.DataDroppedReason
+- Name: AVCapturePhotoQualityPrioritization
+  SwiftName: AVCapturePhotoOutput.QualityPrioritization
+- Name: AVCaptureSessionInterruptionReason
+  SwiftName: AVCaptureSession.InterruptionReason
+- Name: AVCaptureSystemPressureFactors
+  SwiftName: AVCaptureSystemPressureState.Factors
+- Name: AVCaptureTorchMode
+  SwiftName: AVCaptureDevice.TorchMode
+- Name: AVCaptureWhiteBalanceMode
+  SwiftName: AVCaptureDevice.WhiteBalanceMode
+- Name: AVContentKeyRequestStatus
+  SwiftName: AVContentKeyRequest.Status
+- Name: AVDepthDataAccuracy
+  SwiftName: AVDepthData.Accuracy
+- Name: AVDepthDataQuality
+  SwiftName: AVDepthData.Quality
+- Name: AVError
+  NSErrorDomain: AVFoundationErrorDomain
+- Name: AVPlayerActionAtItemEnd
+  SwiftName: AVPlayer.ActionAtItemEnd
+- Name: AVPlayerHDRMode
+  SwiftName: AVPlayer.HDRMode
+- Name: AVPlayerItemStatus
+  SwiftName: AVPlayerItem.Status
+- Name: AVPlayerLooperStatus
+  SwiftName: AVPlayerLooper.Status
+- Name: AVPlayerStatus
+  SwiftName: AVPlayer.Status
+- Name: AVPlayerTimeControlStatus
+  SwiftName: AVPlayer.TimeControlStatus
+- Name: AVSampleBufferRequestDirection
+  SwiftName: AVSampleBufferRequest.Direction
+- Name: AVSampleBufferRequestMode
+  SwiftName: AVSampleBufferRequest.Mode
+Globals:
+- Name: AVCaptureExposureDurationCurrent
+  SwiftName: AVCaptureDevice.currentExposureDuration
+- Name: AVCaptureExposureTargetBiasCurrent
+  SwiftName: AVCaptureDevice.currentExposureTargetBias
+- Name: AVCaptureISOCurrent
+  SwiftName: AVCaptureDevice.currentISO
+- Name: AVCaptureLensPositionCurrent
+  SwiftName: AVCaptureDevice.currentLensPosition
+- Name: AVCaptureMaxAvailableTorchLevel
+  SwiftName: AVCaptureDevice.maxAvailableTorchLevel
+- Name: AVCaptureWhiteBalanceGainsCurrent
+  SwiftName: AVCaptureDevice.currentWhiteBalanceGains
+- Name: AVCaptureSessionPreset320x240
+  SwiftName: qvga320x240
+- Name: AVCaptureSessionPreset352x288
+  SwiftName: cif352x288
+- Name: AVCaptureSessionPreset640x480
+  SwiftName: vga640x480
+- Name: AVCaptureSessionPreset960x540
+  SwiftName: qHD960x540
+- Name: AVCaptureSessionPreset1280x720
+  SwiftName: hd1280x720
+- Name: AVCaptureSessionPreset1920x1080
+  SwiftName: hd1920x1080
+- Name: AVCaptureSessionPreset3840x2160
+  SwiftName: hd4K3840x2160
+- Name: AVCaptureSessionPresetiFrame960x540
+  SwiftName: iFrame960x540
+- Name: AVCaptureSessionPresetiFrame1280x720
+  SwiftName: iFrame1280x720
+- Name: AVCaptionMediaTypeKey
+  SwiftName: mediaType
+- Name: AVCaptionMediaSubTypeKey
+  SwiftName: mediaSubType
+- Name: AVCaptionTimeCodeFrameDurationKey
+  SwiftName: timeCodeFrameDuration
+- Name: AVCaptionUseDropFrameTimeCodeKey
+  SwiftName: useDropFrameTimeCode
+- Name: AVFileType3GPP
+  SwiftName: mobile3GPP
+- Name: AVFileType3GPP2
+  SwiftName: mobile3GPP2
+- Name: AVFileTypeAC3
+  SwiftName: ac3
+- Name: AVFileTypeAIFC
+  SwiftName: aifc
+- Name: AVFileTypeAIFF
+  SwiftName: aiff
+- Name: AVFileTypeAMR
+  SwiftName: amr
+- Name: AVFileTypeAVCI
+  SwiftName: avci
+- Name: AVFileTypeAppleM4A
+  SwiftName: m4a
+- Name: AVFileTypeAppleM4V
+  SwiftName: m4v
+- Name: AVFileTypeCoreAudioFormat
+  SwiftName: caf
+- Name: AVFileTypeDNG
+  SwiftName: dng
+- Name: AVFileTypeEnhancedAC3
+  SwiftName: eac3
+- Name: AVFileTypeHEIC
+  SwiftName: heic
+- Name: AVFileTypeHEIF
+  SwiftName: heif
+- Name: AVFileTypeJPEG
+  SwiftName: jpg
+- Name: AVFileTypeMPEG4
+  SwiftName: mp4
+- Name: AVFileTypeMPEGLayer3
+  SwiftName: mp3
+- Name: AVFileTypeQuickTimeAudio
+  SwiftName: qta
+- Name: AVFileTypeQuickTimeMovie
+  SwiftName: mov
+- Name: AVFileTypeSunAU
+  SwiftName: au
+- Name: AVFileTypeTIFF
+  SwiftName: tif
+- Name: AVFileTypeWAVE
+  SwiftName: wav
+- Name: AVFileTypeDICOM
+  SwiftName: dcm
+- Name: AVMetadataExtraAttributeValueURIKey
+  SwiftName: valueURI
+- Name: AVMetadataExtraAttributeBaseURIKey
+  SwiftName: baseURI
+- Name: AVMetadataExtraAttributeInfoKey
+  SwiftName: info
+- Name: AVMetadataFormatiTunesMetadata
+  SwiftName: iTunesMetadata
+- Name: AVMetadataIdentifieriTunesMetadataAlbum
+  SwiftName: iTunesMetadataAlbum
+- Name: AVMetadataIdentifieriTunesMetadataArtist
+  SwiftName: iTunesMetadataArtist
+- Name: AVMetadataIdentifieriTunesMetadataUserComment
+  SwiftName: iTunesMetadataUserComment
+- Name: AVMetadataIdentifieriTunesMetadataCoverArt
+  SwiftName: iTunesMetadataCoverArt
+- Name: AVMetadataIdentifieriTunesMetadataCopyright
+  SwiftName: iTunesMetadataCopyright
+- Name: AVMetadataIdentifieriTunesMetadataReleaseDate
+  SwiftName: iTunesMetadataReleaseDate
+- Name: AVMetadataIdentifieriTunesMetadataEncodedBy
+  SwiftName: iTunesMetadataEncodedBy
+- Name: AVMetadataIdentifieriTunesMetadataPredefinedGenre
+  SwiftName: iTunesMetadataPredefinedGenre
+- Name: AVMetadataIdentifieriTunesMetadataUserGenre
+  SwiftName: iTunesMetadataUserGenre
+- Name: AVMetadataIdentifieriTunesMetadataSongName
+  SwiftName: iTunesMetadataSongName
+- Name: AVMetadataIdentifieriTunesMetadataTrackSubTitle
+  SwiftName: iTunesMetadataTrackSubTitle
+- Name: AVMetadataIdentifieriTunesMetadataEncodingTool
+  SwiftName: iTunesMetadataEncodingTool
+- Name: AVMetadataIdentifieriTunesMetadataComposer
+  SwiftName: iTunesMetadataComposer
+- Name: AVMetadataIdentifieriTunesMetadataAlbumArtist
+  SwiftName: iTunesMetadataAlbumArtist
+- Name: AVMetadataIdentifieriTunesMetadataAccountKind
+  SwiftName: iTunesMetadataAccountKind
+- Name: AVMetadataIdentifieriTunesMetadataAppleID
+  SwiftName: iTunesMetadataAppleID
+- Name: AVMetadataIdentifieriTunesMetadataArtistID
+  SwiftName: iTunesMetadataArtistID
+- Name: AVMetadataIdentifieriTunesMetadataSongID
+  SwiftName: iTunesMetadataSongID
+- Name: AVMetadataIdentifieriTunesMetadataDiscCompilation
+  SwiftName: iTunesMetadataDiscCompilation
+- Name: AVMetadataIdentifieriTunesMetadataDiscNumber
+  SwiftName: iTunesMetadataDiscNumber
+- Name: AVMetadataIdentifieriTunesMetadataGenreID
+  SwiftName: iTunesMetadataGenreID
+- Name: AVMetadataIdentifieriTunesMetadataGrouping
+  SwiftName: iTunesMetadataGrouping
+- Name: AVMetadataIdentifieriTunesMetadataPlaylistID
+  SwiftName: iTunesMetadataPlaylistID
+- Name: AVMetadataIdentifieriTunesMetadataContentRating
+  SwiftName: iTunesMetadataContentRating
+- Name: AVMetadataIdentifieriTunesMetadataBeatsPerMin
+  SwiftName: iTunesMetadataBeatsPerMin
+- Name: AVMetadataIdentifieriTunesMetadataTrackNumber
+  SwiftName: iTunesMetadataTrackNumber
+- Name: AVMetadataIdentifieriTunesMetadataArtDirector
+  SwiftName: iTunesMetadataArtDirector
+- Name: AVMetadataIdentifieriTunesMetadataArranger
+  SwiftName: iTunesMetadataArranger
+- Name: AVMetadataIdentifieriTunesMetadataAuthor
+  SwiftName: iTunesMetadataAuthor
+- Name: AVMetadataIdentifieriTunesMetadataLyrics
+  SwiftName: iTunesMetadataLyrics
+- Name: AVMetadataIdentifieriTunesMetadataAcknowledgement
+  SwiftName: iTunesMetadataAcknowledgement
+- Name: AVMetadataIdentifieriTunesMetadataConductor
+  SwiftName: iTunesMetadataConductor
+- Name: AVMetadataIdentifieriTunesMetadataDescription
+  SwiftName: iTunesMetadataDescription
+- Name: AVMetadataIdentifieriTunesMetadataDirector
+  SwiftName: iTunesMetadataDirector
+- Name: AVMetadataIdentifieriTunesMetadataEQ
+  SwiftName: iTunesMetadataEQ
+- Name: AVMetadataIdentifieriTunesMetadataLinerNotes
+  SwiftName: iTunesMetadataLinerNotes
+- Name: AVMetadataIdentifieriTunesMetadataRecordCompany
+  SwiftName: iTunesMetadataRecordCompany
+- Name: AVMetadataIdentifieriTunesMetadataOriginalArtist
+  SwiftName: iTunesMetadataOriginalArtist
+- Name: AVMetadataIdentifieriTunesMetadataPhonogramRights
+  SwiftName: iTunesMetadataPhonogramRights
+- Name: AVMetadataIdentifieriTunesMetadataProducer
+  SwiftName: iTunesMetadataProducer
+- Name: AVMetadataIdentifieriTunesMetadataPerformer
+  SwiftName: iTunesMetadataPerformer
+- Name: AVMetadataIdentifieriTunesMetadataPublisher
+  SwiftName: iTunesMetadataPublisher
+- Name: AVMetadataIdentifieriTunesMetadataSoundEngineer
+  SwiftName: iTunesMetadataSoundEngineer
+- Name: AVMetadataIdentifieriTunesMetadataSoloist
+  SwiftName: iTunesMetadataSoloist
+- Name: AVMetadataIdentifieriTunesMetadataCredits
+  SwiftName: iTunesMetadataCredits
+- Name: AVMetadataIdentifieriTunesMetadataThanks
+  SwiftName: iTunesMetadataThanks
+- Name: AVMetadataIdentifieriTunesMetadataOnlineExtras
+  SwiftName: iTunesMetadataOnlineExtras
+- Name: AVMetadataIdentifieriTunesMetadataExecProducer
+  SwiftName: iTunesMetadataExecProducer
+- Name: AVMetadataKeySpaceiTunes
+  SwiftName: iTunes
+- Name: AVMetadataKeySpaceID3
+  SwiftName: id3
+- Name: AVMetadataObjectTypeUPCECode
+  SwiftName: upce
+- Name: AVMetadataObjectTypeCode39Code
+  SwiftName: code39
+- Name: AVMetadataObjectTypeCode39Mod43Code
+  SwiftName: code39Mod43
+- Name: AVMetadataObjectTypeEAN13Code
+  SwiftName: ean13
+- Name: AVMetadataObjectTypeEAN8Code
+  SwiftName: ean8
+- Name: AVMetadataObjectTypeCode93Code
+  SwiftName: code93
+- Name: AVMetadataObjectTypeCode128Code
+  SwiftName: code128
+- Name: AVMetadataObjectTypePDF417Code
+  SwiftName: pdf417
+- Name: AVMetadataObjectTypeQRCode
+  SwiftName: qr
+- Name: AVMetadataObjectTypeAztecCode
+  SwiftName: aztec
+- Name: AVMetadataObjectTypeInterleaved2of5Code
+  SwiftName: interleaved2of5
+- Name: AVMetadataObjectTypeITF14Code
+  SwiftName: itf14
+- Name: AVMetadataObjectTypeDataMatrixCode
+  SwiftName: dataMatrix
+- Name: AVMetadataiTunesMetadataKeyAlbum
+  SwiftName: iTunesMetadataKeyAlbum
+- Name: AVMetadataiTunesMetadataKeyArtist
+  SwiftName: iTunesMetadataKeyArtist
+- Name: AVMetadataiTunesMetadataKeyUserComment
+  SwiftName: iTunesMetadataKeyUserComment
+- Name: AVMetadataiTunesMetadataKeyCoverArt
+  SwiftName: iTunesMetadataKeyCoverArt
+- Name: AVMetadataiTunesMetadataKeyCopyright
+  SwiftName: iTunesMetadataKeyCopyright
+- Name: AVMetadataiTunesMetadataKeyReleaseDate
+  SwiftName: iTunesMetadataKeyReleaseDate
+- Name: AVMetadataiTunesMetadataKeyEncodedBy
+  SwiftName: iTunesMetadataKeyEncodedBy
+- Name: AVMetadataiTunesMetadataKeyPredefinedGenre
+  SwiftName: iTunesMetadataKeyPredefinedGenre
+- Name: AVMetadataiTunesMetadataKeyUserGenre
+  SwiftName: iTunesMetadataKeyUserGenre
+- Name: AVMetadataiTunesMetadataKeySongName
+  SwiftName: iTunesMetadataKeySongName
+- Name: AVMetadataiTunesMetadataKeyTrackSubTitle
+  SwiftName: iTunesMetadataKeyTrackSubTitle
+- Name: AVMetadataiTunesMetadataKeyEncodingTool
+  SwiftName: iTunesMetadataKeyEncodingTool
+- Name: AVMetadataiTunesMetadataKeyComposer
+  SwiftName: iTunesMetadataKeyComposer
+- Name: AVMetadataiTunesMetadataKeyAlbumArtist
+  SwiftName: iTunesMetadataKeyAlbumArtist
+- Name: AVMetadataiTunesMetadataKeyAccountKind
+  SwiftName: iTunesMetadataKeyAccountKind
+- Name: AVMetadataiTunesMetadataKeyAppleID
+  SwiftName: iTunesMetadataKeyAppleID
+- Name: AVMetadataiTunesMetadataKeyArtistID
+  SwiftName: iTunesMetadataKeyArtistID
+- Name: AVMetadataiTunesMetadataKeySongID
+  SwiftName: iTunesMetadataKeySongID
+- Name: AVMetadataiTunesMetadataKeyDiscCompilation
+  SwiftName: iTunesMetadataKeyDiscCompilation
+- Name: AVMetadataiTunesMetadataKeyDiscNumber
+  SwiftName: iTunesMetadataKeyDiscNumber
+- Name: AVMetadataiTunesMetadataKeyGenreID
+  SwiftName: iTunesMetadataKeyGenreID
+- Name: AVMetadataiTunesMetadataKeyGrouping
+  SwiftName: iTunesMetadataKeyGrouping
+- Name: AVMetadataiTunesMetadataKeyPlaylistID
+  SwiftName: iTunesMetadataKeyPlaylistID
+- Name: AVMetadataiTunesMetadataKeyContentRating
+  SwiftName: iTunesMetadataKeyContentRating
+- Name: AVMetadataiTunesMetadataKeyBeatsPerMin
+  SwiftName: iTunesMetadataKeyBeatsPerMin
+- Name: AVMetadataiTunesMetadataKeyTrackNumber
+  SwiftName: iTunesMetadataKeyTrackNumber
+- Name: AVMetadataiTunesMetadataKeyArtDirector
+  SwiftName: iTunesMetadataKeyArtDirector
+- Name: AVMetadataiTunesMetadataKeyArranger
+  SwiftName: iTunesMetadataKeyArranger
+- Name: AVMetadataiTunesMetadataKeyAuthor
+  SwiftName: iTunesMetadataKeyAuthor
+- Name: AVMetadataiTunesMetadataKeyLyrics
+  SwiftName: iTunesMetadataKeyLyrics
+- Name: AVMetadataiTunesMetadataKeyAcknowledgement
+  SwiftName: iTunesMetadataKeyAcknowledgement
+- Name: AVMetadataiTunesMetadataKeyConductor
+  SwiftName: iTunesMetadataKeyConductor
+- Name: AVMetadataiTunesMetadataKeyDescription
+  SwiftName: iTunesMetadataKeyDescription
+- Name: AVMetadataiTunesMetadataKeyDirector
+  SwiftName: iTunesMetadataKeyDirector
+- Name: AVMetadataiTunesMetadataKeyEQ
+  SwiftName: iTunesMetadataKeyEQ
+- Name: AVMetadataiTunesMetadataKeyLinerNotes
+  SwiftName: iTunesMetadataKeyLinerNotes
+- Name: AVMetadataiTunesMetadataKeyRecordCompany
+  SwiftName: iTunesMetadataKeyRecordCompany
+- Name: AVMetadataiTunesMetadataKeyOriginalArtist
+  SwiftName: iTunesMetadataKeyOriginalArtist
+- Name: AVMetadataiTunesMetadataKeyPhonogramRights
+  SwiftName: iTunesMetadataKeyPhonogramRights
+- Name: AVMetadataiTunesMetadataKeyProducer
+  SwiftName: iTunesMetadataKeyProducer
+- Name: AVMetadataiTunesMetadataKeyPerformer
+  SwiftName: iTunesMetadataKeyPerformer
+- Name: AVMetadataiTunesMetadataKeyPublisher
+  SwiftName: iTunesMetadataKeyPublisher
+- Name: AVMetadataiTunesMetadataKeySoundEngineer
+  SwiftName: iTunesMetadataKeySoundEngineer
+- Name: AVMetadataiTunesMetadataKeySoloist
+  SwiftName: iTunesMetadataKeySoloist
+- Name: AVMetadataiTunesMetadataKeyCredits
+  SwiftName: iTunesMetadataKeyCredits
+- Name: AVMetadataiTunesMetadataKeyThanks
+  SwiftName: iTunesMetadataKeyThanks
+- Name: AVMetadataiTunesMetadataKeyOnlineExtras
+  SwiftName: iTunesMetadataKeyOnlineExtras
+- Name: AVMetadataiTunesMetadataKeyExecProducer
+  SwiftName: iTunesMetadataKeyExecProducer
+- Name: AVPlayerWaitingToMinimizeStallsReason
+  SwiftName: toMinimizeStalls
+- Name: AVPlayerWaitingWhileEvaluatingBufferingRateReason
+  SwiftName: evaluatingBufferingRate
+- Name: AVPlayerWaitingWithNoItemToPlayReason
+  SwiftName: noItemToPlay
+- Name: AVPlayerWaitingForCoordinatedPlaybackReason
+  SwiftName: waitingForCoordinatedPlayback
+- Name: AVPlayerWaitingDuringInterstitialEventReason
+  SwiftName: interstitialEvent
+- Name: AVVideoCodecTypeHEVC
+  SwiftName: hevc
+- Name: AVVideoCodecTypeH264
+  SwiftName: h264
+- Name: AVVideoCodecTypeJPEG
+  SwiftName: jpeg
+- Name: AVVideoCodecTypeAppleProRes4444
+  SwiftName: proRes4444
+- Name: AVVideoCodecTypeAppleProRes422
+  SwiftName: proRes422
+- Name: AVVideoCodecTypeAppleProRes422HQ
+  SwiftName: proRes422HQ
+- Name: AVVideoCodecTypeAppleProRes422LT
+  SwiftName: proRes422LT
+- Name: AVVideoCodecTypeAppleProRes422Proxy
+  SwiftName: proRes422Proxy
+- Name: AVVideoRangeSDR
+  SwiftName: sdr
+- Name: AVVideoRangeHLG
+  SwiftName: hlg
+- Name: AVVideoRangePQ
+  SwiftName: pq
+- Name: AVSampleBufferRenderSynchronizerRateDidChangeNotification
+  SwiftName: AVSampleBufferRenderSynchronizer.rateDidChangeNotification
+- Name: AVSampleBufferVideoRendererDidFailToDecodeNotification
+  SwiftName: AVSampleBufferVideoRenderer.didFailToDecodeNotification
+- Name: AVSampleBufferVideoRendererDidFailToDecodeNotificationErrorKey
+  SwiftName: AVSampleBufferVideoRenderer.didFailToDecodeNotificationErrorKey
+- Name: AVSampleBufferVideoRendererRequiresFlushToResumeDecodingDidChangeNotification
+  SwiftName: AVSampleBufferVideoRenderer.requiresFlushToResumeDecodingDidChangeNotification
+- Name: AVPlayerEligibleForHDRPlaybackDidChangeNotification
+  SwiftName: AVPlayer.eligibleForHDRPlaybackDidChangeNotification
+- Name: AVPlayerRateDidChangeNotification
+  SwiftName: AVPlayer.rateDidChangeNotification
+- Name: AVPlayerRateDidChangeReasonKey
+  SwiftName: AVPlayer.rateDidChangeReasonKey
+- Name: AVPlayerRateDidChangeOriginatingParticipantKey
+  SwiftName: AVPlayer.rateDidChangeOriginatingParticipantKey
+- Name: AVPlayerItemRecommendedTimeOffsetFromLiveDidChangeNotification
+  SwiftName: AVPlayerItem.recommendedTimeOffsetFromLiveDidChangeNotification
+- Name: AVPlayerItemMediaSelectionDidChangeNotification
+  SwiftName: AVPlayerItem.mediaSelectionDidChangeNotification
+- Name: AVPlayerItemTimeJumpedNotification
+  SwiftName: AVPlayerItem.timeJumpedNotification
+- Name: AVPlayerItemTimeJumpedOriginatingParticipantKey
+  SwiftName: AVPlayerItem.timeJumpedOriginatingParticipantKey
+- Name: AVPlayerItemPlaybackStalledNotification
+  SwiftName: AVPlayerItem.playbackStalledNotification
+- Name: AVPlayerItemNewErrorLogEntryNotification
+  SwiftName: AVPlayerItem.newErrorLogEntryNotification
+- Name: AVPlayerItemNewAccessLogEntryNotification
+  SwiftName: AVPlayerItem.newAccessLogEntryNotification
+- Name: AVPlayerItemDidPlayToEndTimeNotification
+  SwiftName: AVPlayerItem.didPlayToEndTimeNotification
+- Name: AVPlayerItemFailedToPlayToEndTimeNotification
+  SwiftName: AVPlayerItem.failedToPlayToEndTimeNotification
+- Name: AVPlayerInterstitialEventMonitorEventsDidChangeNotification
+  SwiftName: AVPlayerInterstitialEventMonitor.eventsDidChangeNotification
+- Name: AVPlayerInterstitialEventMonitorCurrentEventDidChangeNotification
+  SwiftName: AVPlayerInterstitialEventMonitor.currentEventDidChangeNotification
+- Name: AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeNotification
+  SwiftName: AVPlayerInterstitialEventMonitor.assetListResponseStatusDidChangeNotification
+- Name: AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeEventKey
+  SwiftName: AVPlayerInterstitialEventMonitor.assetListResponseStatusDidChangeEventKey
+- Name: AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeStatusKey
+  SwiftName: AVPlayerInterstitialEventMonitor.assetListResponseStatusDidChangeStatusKey
+- Name: AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeErrorKey
+  SwiftName: AVPlayerInterstitialEventMonitor.assetListResponseStatusDidChangeErrorKey
+- Name: AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeNotification
+  SwiftName: AVPlayerInterstitialEventMonitor.currentEventSkippableStateDidChangeNotification
+- Name: AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeEventKey
+  SwiftName: AVPlayerInterstitialEventMonitor.currentEventSkippableStateDidChangeEventKey
+- Name: AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeStateKey
+  SwiftName: AVPlayerInterstitialEventMonitor.currentEventSkippableStateDidChangeStateKey
+- Name: AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeSkipControlLabelKey
+  SwiftName: AVPlayerInterstitialEventMonitor.currentEventSkippableStateDidChangeSkipControlLabelKey
+- Name: AVPlayerInterstitialEventMonitorCurrentEventSkippedNotification
+  SwiftName: AVPlayerInterstitialEventMonitor.currentEventSkippedNotification
+- Name: AVPlayerInterstitialEventMonitorCurrentEventSkippedEventKey
+  SwiftName: AVPlayerInterstitialEventMonitor.currentEventSkippedEventKey
+- Name: AVPlayerInterstitialEventMonitorInterstitialEventWasUnscheduledNotification
+  SwiftName: AVPlayerInterstitialEventMonitor.interstitialEventWasUnscheduledNotification
+- Name: AVPlayerInterstitialEventMonitorInterstitialEventWasUnscheduledEventKey
+  SwiftName: AVPlayerInterstitialEventMonitor.interstitialEventWasUnscheduledEventKey
+- Name: AVPlayerInterstitialEventMonitorInterstitialEventWasUnscheduledErrorKey
+  SwiftName: AVPlayerInterstitialEventMonitor.interstitialEventWasUnscheduledErrorKey
+- Name: AVPlayerInterstitialEventMonitorInterstitialEventDidFinishNotification
+  SwiftName: AVPlayerInterstitialEventMonitor.interstitialEventDidFinishNotification
+- Name: AVPlayerInterstitialEventMonitorInterstitialEventDidFinishEventKey
+  SwiftName: AVPlayerInterstitialEventMonitor.interstitialEventDidFinishEventKey
+- Name: AVPlayerInterstitialEventMonitorInterstitialEventDidFinishPlayoutTimeKey
+  SwiftName: AVPlayerInterstitialEventMonitor.interstitialEventDidFinishPlayoutTimeKey
+- Name: AVPlayerInterstitialEventMonitorInterstitialEventDidFinishDidPlayEntireEventKey
+  SwiftName: AVPlayerInterstitialEventMonitor.interstitialEventDidFinishDidPlayEntireEventKey
+- Name: AVPlayerIntegratedTimelineSnapshotsOutOfSyncNotification
+  SwiftName: AVPlayerItemIntegratedTimeline.snapshotsOutOfSyncNotification
+- Name: AVPlayerIntegratedTimelineSnapshotsOutOfSyncReasonKey
+  SwiftName: AVPlayerItemIntegratedTimeline.snapshotsOutOfSyncReasonKey
+- Name: AVPlaybackCoordinatorOtherParticipantsDidChangeNotification
+  SwiftName: AVPlaybackCoordinator.otherParticipantsDidChangeNotification
+- Name: AVPlaybackCoordinatorSuspensionReasonsDidChangeNotification
+  SwiftName: AVPlaybackCoordinator.suspensionReasonsDidChangeNotification
+- Name: AVDelegatingPlaybackCoordinatorPlaybackControlCommand
+  SwiftName: AVDelegatingPlaybackCoordinator.PlaybackControlCommand
+- Name: AVDelegatingPlaybackCoordinatorPauseCommand
+  SwiftName: AVDelegatingPlaybackCoordinator.PauseCommand
+- Name: AVDelegatingPlaybackCoordinatorPlayCommand
+  SwiftName: AVDelegatingPlaybackCoordinator.PlayCommand
+- Name: AVDelegatingPlaybackCoordinatorBufferingCommand
+  SwiftName: AVDelegatingPlaybackCoordinator.BufferingCommand
+- Name: AVDelegatingPlaybackCoordinatorSeekCommand
+  SwiftName: AVDelegatingPlaybackCoordinator.SeekCommand
+- Name: AVPlayerRateDidChangeReasonPlayheadReachedLiveEdge
+  SwiftName: playheadReachedLiveEdge
+- Name: AVPlayerRateDidChangeReasonReversePlaybackReachedStartOfSeekableRange
+  SwiftName: reversePlaybackReachedStartOfSeekableRange
+Functions:
+- Name: AVMakeRectWithAspectRatioInsideRect
+  SwiftName: 'AVMakeRect(aspectRatio:insideRect:)'
+- Name: AVCaptionDimensionMake
+  SwiftName: 'AVCaptionDimension.init(value:units:)'
+  Availability: nonswift
+- Name: AVCaptionPointMake
+  SwiftName: 'AVCaptionPoint.init(x:y:)'
+  Availability: nonswift
+- Name: AVCaptionSizeMake
+  SwiftName: 'AVCaptionSize.init(width:heigh:)'
+  Availability: nonswift
+Enumerators:
+- Name: AVCaptureColorSpace_sRGB
+  SwiftName: sRGB
+- Name: AVCaptureColorSpace_P3_D65
+  SwiftName: P3_D65
+- Name: AVCaptureDeviceTransportControlsNotPlayingMode
+  SwiftName: notPlaying
+- Name: AVCaptureDeviceTransportControlsPlayingMode
+  SwiftName: playing
+- Name: AVMovieWritingAddMovieHeaderToDestination
+  SwiftName: addMovieHeaderToDestination
+- Name: AVPlayerHDRModeHDR10
+  SwiftName: hdr10
+- Name: AVPlayerHDRModeHLG
+  SwiftName: hlg
+Typedefs:
+- Name: AVAssetImageGeneratorApertureMode
+  SwiftName: AVAssetImageGenerator.ApertureMode
+- Name: AVAssetImageGeneratorDynamicRangePolicy
+  SwiftName: AVAssetImageGenerator.DynamicRangePolicy
+- Name: AVAssetWriterInputMediaDataLocation
+  SwiftName: AVAssetWriterInput.MediaDataLocation
+- Name: AVCaptureDeviceTransportControlsSpeed
+  SwiftName: AVCaptureDevice.TransportControlsSpeed
+- Name: AVCaptureDeviceType
+  SwiftName: AVCaptureDevice.DeviceType
+- Name: AVCaptureSessionPreset
+  SwiftName: AVCaptureSession.Preset
+- Name: AVCaptureSystemPressureLevel
+  SwiftName: AVCaptureSystemPressureState.Level
+- Name: AVCaptureWhiteBalanceChromaticityValues
+  SwiftName: AVCaptureDevice.WhiteBalanceChromaticityValues
+- Name: AVCaptureWhiteBalanceGains
+  SwiftName: AVCaptureDevice.WhiteBalanceGains
+- Name: AVCaptureWhiteBalanceTemperatureAndTintValues
+  SwiftName: AVCaptureDevice.WhiteBalanceTemperatureAndTintValues
+- Name: AVContentKeyRequestRetryReason
+  SwiftName: AVContentKeyRequest.RetryReason
+- Name: AVMetadataObjectType
+  SwiftName: AVMetadataObject.ObjectType
+- Name: AVPlayerItemLegibleOutputTextStylingResolution
+  SwiftName: AVPlayerItemLegibleOutput.TextStylingResolution
+- Name: AVPlayerWaitingReason
+  SwiftName: AVPlayer.WaitingReason
+- Name: AVSemanticSegmentationMatteType
+  SwiftName: AVSemanticSegmentationMatte.MatteType
+- Name: AVTrackAssociationType
+  SwiftName: AVAssetTrack.AssociationType
+- Name: AVCoordinatedPlaybackSuspensionReason
+  SwiftName: AVCoordinatedPlaybackSuspension.Reason
+- Name: AVPlayerRateDidChangeReason
+  SwiftName: AVPlayer.RateDidChangeReason
+- Name: AVCaptionConversionAdjustmentType
+  SwiftName: AVCaptionConversionAdjustment.AdjustmentType
+- Name: AVCaptionConversionWarningType
+  SwiftName: AVCaptionConversionWarning.WarningType
+- Name: AVVideoCompositionPerFrameHDRDisplayMetadataPolicy
+  SwiftName: AVVideoComposition.PerFrameHDRDisplayMetadataPolicy

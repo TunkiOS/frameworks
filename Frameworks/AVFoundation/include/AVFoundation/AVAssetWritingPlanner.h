@@ -32,7 +32,9 @@ API_AVAILABLE(macos(27.0), ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABL
 - (void)planTrack:(nonnull AVAssetTrackPlan *)trackPlan withSegmentsGeneratedBy:(nonnull void (^)(AVPlannedSegmentWritingRequest * _Nonnull))writingSegmentCallbackBlock __attribute__((swift_private));
 - (void)executePlanWithCompletionHandler:(nonnull void (^)(AVComposition * _Nullable __strong, NSError * _Nullable))completionHandler __attribute__((swift_private));
 - (void)executePlanOnQueue:(nonnull dispatch_queue_t)executionQueue withCompletionHandler:(nonnull void (^)(AVComposition * _Nullable __strong, NSError * _Nullable))completionHandler NS_SWIFT_UNAVAILABLE("Not available in Swift.");
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @end
 
@@ -46,7 +48,9 @@ API_AVAILABLE(macos(27.0), ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABL
 @interface AVPlannedSegmentConfiguration : NSObject
 - (nonnull instancetype)initWithDuration:(CMTime)duration __attribute__((objc_designated_initializer));
 @property (readonly) CMTime duration;
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @end
 
@@ -54,7 +58,9 @@ API_AVAILABLE(macos(27.0), ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABL
 @interface AVPlannedVideoSegmentConfiguration : AVPlannedSegmentConfiguration
 - (nonnull instancetype)initWithNumberOfFrames:(NSInteger)frameCount duration:(CMTime)duration __attribute__((objc_designated_initializer));
 @property (readonly) NSInteger frameCount;
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @end
 
@@ -64,7 +70,9 @@ API_AVAILABLE(macos(27.0), ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABL
 @property (readonly) AVMediaType _Nonnull mediaType;
 @property (readonly, copy) NSArray<AVPlannedSegmentConfiguration *> * _Nonnull segmentConfigurations;
 - (nonnull instancetype)initWithMediaType:(nonnull AVMediaType)mediaType segmentConfigurations:(nonnull NSArray<AVPlannedSegmentConfiguration *> *)segmentConfigurations assemblyTrackID:(CMPersistentTrackID)trackID __attribute__((objc_designated_initializer));
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @end
 
@@ -72,13 +80,16 @@ API_AVAILABLE(macos(27.0), ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABL
 @interface AVAssetVideoTrackPlan : AVAssetTrackPlan
 @property (readonly) AVVideoCodecType _Nonnull videoCodecType;
 - (nonnull instancetype)initWithVideoCodecType:(nonnull AVVideoCodecType)videoCodecType encoderSpecification:(nullable NSDictionary *)encoderSpecification mediaType:(nonnull AVMediaType)mediaType segmentConfigurations:(nonnull NSArray<AVPlannedSegmentConfiguration *> *)segmentConfigurations assemblyTrackID:(CMPersistentTrackID)trackID __attribute__((swift_private)) __attribute__((objc_designated_initializer));
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @end
 
 API_AVAILABLE(macos(27.0), ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos)
 @interface AVPlannedSegmentWritingRequest : NSObject
 @property (readonly) NSURL * _Nonnull segmentFileOutputURL;
+/// The part of the time that it is about.
 @property (readonly) CMTimeRange timeRange;
 @property (readonly) CMPersistentTrackID assemblyTrackID;
 @property (readonly, nullable) NSData *clientStateToRestore;
@@ -87,7 +98,9 @@ API_AVAILABLE(macos(27.0), ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABL
 - (void)finishWithClientState:(nullable NSData *)segmentEndingClientState __attribute__((swift_private));
 - (void)finishWithError:(nullable NSError *)error __attribute__((swift_private));
 - (void)cancel __attribute__((swift_private));
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @end
 

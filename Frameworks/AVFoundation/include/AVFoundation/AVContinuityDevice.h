@@ -11,7 +11,9 @@ extern "C" {
 
 API_AVAILABLE(tvos(17.0)) API_UNAVAILABLE(macos, macCatalyst, ios, watchos)
 @interface AVContinuityDevice : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) NSUUID * _Nonnull connectionID;
 @property (readonly, getter=isConnected, nonatomic) BOOL connected;

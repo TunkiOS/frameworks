@@ -18,6 +18,7 @@ API_AVAILABLE(macos(12.0), ios(18.0), tvos(26.4), visionos(26.4), macCatalyst(15
 @private
     AVCaptionRendererInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init API_AVAILABLE(macos(12.0), ios(18.0), macCatalyst(15.0)) API_UNAVAILABLE(tvos, watchos, visionos);
 @property (copy, nonatomic) NSArray<AVCaption *> * _Nonnull captions API_AVAILABLE(ios(18.0), macCatalyst(15.0), macos(12.0)) API_UNAVAILABLE(tvos, watchos, visionos);
 @property (nonatomic) CGRect bounds API_AVAILABLE(ios(18.0), macCatalyst(15.0), macos(12.0)) API_UNAVAILABLE(tvos, watchos, visionos);
@@ -37,8 +38,11 @@ API_AVAILABLE(macos(12.0), ios(18.0), macCatalyst(15.0)) API_UNAVAILABLE(tvos, w
 @private
     AVCaptionRendererSceneInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
+/// The part of the time that it is about.
 @property (readonly, nonatomic) CMTimeRange timeRange;
 @property (readonly, nonatomic) BOOL hasActiveCaptions;
 @property (readonly, nonatomic) BOOL needsPeriodicRefresh;

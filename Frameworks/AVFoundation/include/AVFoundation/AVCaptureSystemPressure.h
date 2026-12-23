@@ -3,17 +3,23 @@
 #import <AVFoundation/AVBase.h>
 #import <Foundation/Foundation.h>
 
+/// How much a machine is under strain.
 typedef NSString *AVCaptureSystemPressureLevel __attribute__((swift_wrapper(enum))) API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(macos, watchos);
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-extern const AVCaptureSystemPressureLevel AVCaptureSystemPressureLevelNominal API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(macos, watchos);
-extern const AVCaptureSystemPressureLevel AVCaptureSystemPressureLevelFair API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(macos, watchos);
-extern const AVCaptureSystemPressureLevel AVCaptureSystemPressureLevelSerious API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(macos, watchos);
-extern const AVCaptureSystemPressureLevel AVCaptureSystemPressureLevelCritical API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(macos, watchos);
-extern const AVCaptureSystemPressureLevel AVCaptureSystemPressureLevelShutdown API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(macos, watchos);
+/// The level of this name: nominal.
+extern const AVCaptureSystemPressureLevel _Nonnull AVCaptureSystemPressureLevelNominal API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(macos, watchos);
+/// The level of this name: fair.
+extern const AVCaptureSystemPressureLevel _Nonnull AVCaptureSystemPressureLevelFair API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(macos, watchos);
+/// The level of this name: serious.
+extern const AVCaptureSystemPressureLevel _Nonnull AVCaptureSystemPressureLevelSerious API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(macos, watchos);
+/// The level of this name: critical.
+extern const AVCaptureSystemPressureLevel _Nonnull AVCaptureSystemPressureLevelCritical API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(macos, watchos);
+/// The level of this name: shutdown.
+extern const AVCaptureSystemPressureLevel _Nonnull AVCaptureSystemPressureLevelShutdown API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVAILABLE(macos, watchos);
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) AVCaptureSystemPressureFactors : NSUInteger;
 typedef enum AVCaptureSystemPressureFactors AVCaptureSystemPressureFactors;
 
@@ -32,7 +38,9 @@ API_AVAILABLE(ios(11.1), macCatalyst(14.0), tvos(17.0), visionos(1.0)) API_UNAVA
 @private
     AVCaptureSystemPressureStateInternal *_internal;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, atomic) AVCaptureSystemPressureLevel _Nonnull level;
 @property (readonly, atomic) AVCaptureSystemPressureFactors factors;

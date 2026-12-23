@@ -16,7 +16,9 @@ API_AVAILABLE(macos(10.10), ios(16.0), tvos(16.0), watchos(9.0), visionos(1.0))
 @private
     AVSampleCursorInternal *_sampleCursor;
 }
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 - (int64_t)stepInDecodeOrderByCount:(int64_t)stepCount;
 - (int64_t)stepInPresentationOrderByCount:(int64_t)stepCount;
