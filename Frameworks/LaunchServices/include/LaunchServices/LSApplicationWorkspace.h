@@ -26,6 +26,12 @@ __attribute__((visibility("default")))
 @property BOOL shouldSetHandlerOnDocumentOpen;
 /// Whether a document is opened with a single tap.
 @property BOOL useOneTapOpenBehavior;
+/// What tells an advertiser of the click. A copy has none.
+@property (strong, nullable) id clickAttribution;
+/// What lets the program that opens the link read the pasteboard. A copy has none.
+@property (strong, nullable) id pasteSharingToken;
+/// Where the program is reached that is to open the link. A copy has none.
+@property (strong, nullable) id targetConnectionEndpoint;
 
 @end
 
