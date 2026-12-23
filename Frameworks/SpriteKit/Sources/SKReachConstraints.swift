@@ -20,15 +20,24 @@ extension SKReachConstraints {
     @nonobjc final fileprivate var watchers: [SKWeakReference<SKNode>] = []
     var lowerAngleLimit: CGFloat { get { lowerLimit } set { lowerLimit = newValue; publish() } }
     var upperAngleLimit: CGFloat { get { upperLimit } set { upperLimit = newValue; publish() } }
-    @objc(initWithLowerAngleLimit:upperAngleLimit:) init!(lowerAngleLimit: CGFloat, upperAngleLimit: CGFloat) {
+    @objc(initWithLowerAngleLimit:upperAngleLimit:) init(lowerAngleLimit: CGFloat, upperAngleLimit: CGFloat) {
         super.init()
         lowerLimit = lowerAngleLimit
         upperLimit = upperAngleLimit
     }
     @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// Reads the limits from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        lowerLimit = CGFloat(coder.decodeDouble(forKey: "_lowerAngleLimit"))
+        upperLimit = CGFloat(coder.decodeDouble(forKey: "_upperAngleLimit"))
+    }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the limits.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(Double(lowerLimit), forKey: "_lowerAngleLimit")
+        coder.encode(Double(upperLimit), forKey: "_upperAngleLimit")
+    }
 }
 
 @MainActor extension SKReachConstraints {
