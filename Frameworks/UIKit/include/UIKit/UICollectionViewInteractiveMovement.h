@@ -30,9 +30,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface UICollectionView (UICollectionViewNibs)
 /// Registers the nib cells are loaded from for an identifier; nil takes it away.
-- (void)registerNib:(nullable UINib *)nib forCellWithReuseIdentifier:(NSString *)identifier;
+- (void)registerNib:(nullable UINib *)nib forCellWithReuseIdentifier:(NSString *)identifier API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 /// Registers the nib supplementary views of a kind are loaded from for an identifier; nil takes it away.
-- (void)registerNib:(nullable UINib *)nib forSupplementaryViewOfKind:(NSString *)kind withReuseIdentifier:(NSString *)identifier;
+- (void)registerNib:(nullable UINib *)nib forSupplementaryViewOfKind:(NSString *)kind withReuseIdentifier:(NSString *)identifier API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 @end
 
 /// The presentation values of a collection view are the data source's: no change is ever waiting.
