@@ -186,4 +186,15 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 
 @end
 
+@class UIPointerStyle, UIPointerEffect, UIPointerShape;
+
+/// A block that gives the pointer style for a button from the effect and shape the system proposes.
+typedef UIPointerStyle *_Nullable (^UIButtonPointerStyleProvider)(UIButton *button, UIPointerEffect *proposedEffect, UIPointerShape *proposedShape) API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(watchos, tvos);
+
+@interface UIButton (UIButtonPointerStyle)
+/// The block giving the pointer style over the button; nil by default. There
+/// is no pointer drawn here, so only a pointer interaction asking for a style calls it.
+@property (nonatomic, copy, nullable) UIButtonPointerStyleProvider pointerStyleProvider API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(watchos, tvos) NS_REFINED_FOR_SWIFT;
+@end
+
 NS_ASSUME_NONNULL_END
