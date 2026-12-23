@@ -1203,24 +1203,22 @@ extension UITextFormattingViewController {
 extension UITextFormattingViewController.TextAlignment {
   /// The key of a paragraph alignment.
   public init(nsTextAlignment: NSTextAlignment) {
-    let key: Swift.String
     switch nsTextAlignment {
-    case .left: key = UITextFormattingViewControllerTextAlignmentLeft
-    case .center: key = UITextFormattingViewControllerTextAlignmentCenter
-    case .right: key = UITextFormattingViewControllerTextAlignmentRight
-    case .justified: key = UITextFormattingViewControllerTextAlignmentJustified
-    default: key = UITextFormattingViewControllerTextAlignmentNatural
+    case .left: self = .left
+    case .center: self = .center
+    case .right: self = .right
+    case .justified: self = .justified
+    default: self = .natural
     }
-    self.init(rawValue: key)
   }
   /// The paragraph alignment of the key, natural for a key it does not know.
   public var nsTextAlignment: NSTextAlignment {
     get {
-      switch rawValue {
-      case UITextFormattingViewControllerTextAlignmentLeft: return .left
-      case UITextFormattingViewControllerTextAlignmentCenter: return .center
-      case UITextFormattingViewControllerTextAlignmentRight: return .right
-      case UITextFormattingViewControllerTextAlignmentJustified: return .justified
+      switch self {
+      case .left: return .left
+      case .center: return .center
+      case .right: return .right
+      case .justified: return .justified
       default: return .natural
       }
     }
