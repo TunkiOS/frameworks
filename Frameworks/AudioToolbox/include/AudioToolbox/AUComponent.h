@@ -13,11 +13,16 @@ extern "C" {
 #ifdef __OBJC__
 
 enum __attribute__((enum_extensibility(open))) : UInt32 {
+    /// A unit at the end of a chain, which plays, records, or is rendered by the program.
     kAudioUnitType_Output = 'auou',
+    /// An instrument that makes sound from notes.
     kAudioUnitType_MusicDevice = 'aumu',
+    /// An effect that also understands notes and controllers.
     kAudioUnitType_MusicEffect = 'aumf',
+    /// A unit that changes how sound is written down, not how it sounds.
     kAudioUnitType_FormatConverter = 'aufc',
     kAudioUnitType_Effect = 'aufx',
+    /// A unit that puts several sounds together.
     kAudioUnitType_Mixer = 'aumx',
     kAudioUnitType_Panner = 'aupn',
     kAudioUnitType_Generator = 'augn',
@@ -29,11 +34,16 @@ enum __attribute__((enum_extensibility(open))) : UInt32 {
 #else
 
 enum {
+    /// A unit at the end of a chain, which plays, records, or is rendered by the program.
     kAudioUnitType_Output = 'auou',
+    /// An instrument that makes sound from notes.
     kAudioUnitType_MusicDevice = 'aumu',
+    /// An effect that also understands notes and controllers.
     kAudioUnitType_MusicEffect = 'aumf',
+    /// A unit that changes how sound is written down, not how it sounds.
     kAudioUnitType_FormatConverter = 'aufc',
     kAudioUnitType_Effect = 'aufx',
+    /// A unit that puts several sounds together.
     kAudioUnitType_Mixer = 'aumx',
     kAudioUnitType_Panner = 'aupn',
     kAudioUnitType_Generator = 'augn',
@@ -63,45 +73,58 @@ enum {
 #ifdef __OBJC__
 
 enum __attribute__((enum_extensibility(open))) : UInt32 {
+    /// The maker of the units that are always there.
     kAudioUnitManufacturer_Apple = 'appl'
 };
 #else
 
 enum {
+    /// The maker of the units that are always there.
     kAudioUnitManufacturer_Apple = 'appl'
 };
 #endif
 #ifdef __OBJC__
 
 enum __attribute__((enum_extensibility(open))) : UInt32 {
+    /// An output without a device: it makes sound when the program renders it.
     kAudioUnitSubType_GenericOutput = 'genr',
+    /// An output and input meant for speech. Here it does nothing to the voice.
     kAudioUnitSubType_VoiceProcessingIO = 'vpio'
 };
 #else
 
 enum {
+    /// An output without a device: it makes sound when the program renders it.
     kAudioUnitSubType_GenericOutput = 'genr',
+    /// An output and input meant for speech. Here it does nothing to the voice.
     kAudioUnitSubType_VoiceProcessingIO = 'vpio'
 };
 #endif
 #ifdef __OBJC__
 
 enum __attribute__((enum_extensibility(open))) : UInt32 {
+    /// An output and input over a device that the program chooses.
     kAudioUnitSubType_HALOutput = 'ahal',
+    /// An output over the device that sound usually goes to.
     kAudioUnitSubType_DefaultOutput = 'def ',
+    /// An output over the device for alerts.
     kAudioUnitSubType_SystemOutput = 'sys '
 };
 #else
 
 enum {
+    /// An output and input over a device that the program chooses.
     kAudioUnitSubType_HALOutput = 'ahal',
+    /// An output over the device that sound usually goes to.
     kAudioUnitSubType_DefaultOutput = 'def ',
+    /// An output over the device for alerts.
     kAudioUnitSubType_SystemOutput = 'sys '
 };
 #endif
 #ifdef __OBJC__
 
 enum __attribute__((enum_extensibility(open))) : UInt32 {
+    /// The instrument for sound banks. Here every note is a plain tone.
     kAudioUnitSubType_DLSSynth = 'dls ',
     kAudioUnitSubType_Sampler = 'samp',
     kAudioUnitSubType_MIDISynth = 'msyn'
@@ -109,6 +132,7 @@ enum __attribute__((enum_extensibility(open))) : UInt32 {
 #else
 
 enum {
+    /// The instrument for sound banks. Here every note is a plain tone.
     kAudioUnitSubType_DLSSynth = 'dls ',
     kAudioUnitSubType_Sampler = 'samp',
     kAudioUnitSubType_MIDISynth = 'msyn'
@@ -117,7 +141,9 @@ enum {
 #ifdef __OBJC__
 
 enum __attribute__((enum_extensibility(open))) : UInt32 {
+    /// Changes the format and the sample rate.
     kAudioUnitSubType_AUConverter = 'conv',
+    /// Plays faster or slower, which makes the sound higher or lower too.
     kAudioUnitSubType_Varispeed = 'vari',
     kAudioUnitSubType_DeferredRenderer = 'defr',
     kAudioUnitSubType_Splitter = 'splt',
@@ -131,7 +157,9 @@ enum __attribute__((enum_extensibility(open))) : UInt32 {
 #else
 
 enum {
+    /// Changes the format and the sample rate.
     kAudioUnitSubType_AUConverter = 'conv',
+    /// Plays faster or slower, which makes the sound higher or lower too.
     kAudioUnitSubType_Varispeed = 'vari',
     kAudioUnitSubType_DeferredRenderer = 'defr',
     kAudioUnitSubType_Splitter = 'splt',
@@ -217,27 +245,35 @@ enum {
 #ifdef __OBJC__
 
 enum __attribute__((enum_extensibility(open))) : UInt32 {
+    /// A mixer with a volume and a side for each input.
     kAudioUnitSubType_MultiChannelMixer = 'mcmx',
+    /// A mixer with a volume for each way from a channel that comes in to one that goes out.
     kAudioUnitSubType_MatrixMixer = 'mxmx',
+    /// A mixer that puts each input at a place around the listener.
     kAudioUnitSubType_SpatialMixer = '3dem'
 };
 #else
 
 enum {
+    /// A mixer with a volume and a side for each input.
     kAudioUnitSubType_MultiChannelMixer = 'mcmx',
+    /// A mixer with a volume for each way from a channel that comes in to one that goes out.
     kAudioUnitSubType_MatrixMixer = 'mxmx',
+    /// A mixer that puts each input at a place around the listener.
     kAudioUnitSubType_SpatialMixer = '3dem'
 };
 #endif
 #ifdef __OBJC__
 
 enum __attribute__((enum_extensibility(open))) : UInt32 {
+    /// A mixer of many inputs into two channels.
     kAudioUnitSubType_StereoMixer = 'smxr',
     kAudioUnitSubType_3DMixer API_DEPRECATED("No longer supported.", macos(10.3, 10.10)) API_UNAVAILABLE(ios, watchos, tvos) = '3dmx'
 };
 #else
 
 enum {
+    /// A mixer of many inputs into two channels.
     kAudioUnitSubType_StereoMixer = 'smxr',
     kAudioUnitSubType_3DMixer API_DEPRECATED("No longer supported.", macos(10.3, 10.10)) API_UNAVAILABLE(ios, watchos, tvos) = '3dmx'
 };
@@ -412,6 +448,7 @@ enum {
 };
 #endif
 
+/// A change of a parameter at some frame of the next slice, at once or as a ramp.
 struct AudioUnitParameterEvent {
     AudioUnitScope scope;
     AudioUnitElement element;
@@ -432,6 +469,7 @@ struct AudioUnitParameterEvent {
 };
 typedef struct AudioUnitParameterEvent AudioUnitParameterEvent;
 
+/// Which parameter of which part of a unit.
 struct AudioUnitParameter {
     AudioUnit _Nonnull mAudioUnit;
     AudioUnitParameterID mParameterID;
@@ -440,6 +478,7 @@ struct AudioUnitParameter {
 };
 typedef struct AudioUnitParameter AudioUnitParameter;
 
+/// Which property of which part of a unit.
 struct AudioUnitProperty {
     AudioUnit _Nonnull mAudioUnit;
     AudioUnitPropertyID mPropertyID;
@@ -447,26 +486,44 @@ struct AudioUnitProperty {
     AudioUnitElement mElement;
 };
 typedef struct AudioUnitProperty AudioUnitProperty;
+/// Gives a unit the sound for one of its inputs, or is told before and after a unit renders.
 typedef OSStatus (*AURenderCallback)(void * _Nonnull, AudioUnitRenderActionFlags * _Nonnull, const AudioTimeStamp * _Nonnull, UInt32, UInt32, AudioBufferList * _Nullable) __attribute__((nonblocking));
+/// Is told that a property of a unit has changed.
 typedef void (*AudioUnitPropertyListenerProc)(void * _Nonnull, AudioUnit _Nonnull, AudioUnitPropertyID, AudioUnitScope, AudioUnitElement);
 typedef void (*AUInputSamplesInOutputCallback)(void * _Nonnull, const AudioTimeStamp * _Nonnull, Float64, Float64) __attribute__((nonblocking));
 extern const CFStringRef _Nonnull kAudioComponentRegistrationsChangedNotification API_AVAILABLE(macos(10.11), ios(7.0), watchos(2.0), tvos(9.0));
 extern const CFStringRef _Nonnull kAudioComponentInstanceInvalidationNotification API_AVAILABLE(macos(10.11), ios(9.0), watchos(2.0), tvos(9.0));
+/// Gets a unit ready to render with the formats it has now.
 extern OSStatus AudioUnitInitialize(AudioUnit _Nonnull inUnit) API_AVAILABLE(macos(10.0), ios(2.0), watchos(2.0), tvos(9.0));
+/// Undoes what initializing did, so that formats can change again.
 extern OSStatus AudioUnitUninitialize(AudioUnit _Nonnull inUnit) API_AVAILABLE(macos(10.0), ios(2.0), watchos(2.0), tvos(9.0));
+/// How many bytes a property takes, and whether it can be set.
 extern OSStatus AudioUnitGetPropertyInfo(AudioUnit _Nonnull inUnit, AudioUnitPropertyID inID, AudioUnitScope inScope, AudioUnitElement inElement, UInt32 * _Nullable outDataSize, Boolean * _Nullable outWritable) API_AVAILABLE(macos(10.0), ios(2.0), watchos(2.0), tvos(9.0));
+/// Copies the value of a property out.
 extern OSStatus AudioUnitGetProperty(AudioUnit _Nonnull inUnit, AudioUnitPropertyID inID, AudioUnitScope inScope, AudioUnitElement inElement, void * _Nonnull outData, UInt32 * _Nonnull ioDataSize) API_AVAILABLE(macos(10.0), ios(2.0), watchos(2.0), tvos(9.0));
+/// Gives a property a value.
 extern OSStatus AudioUnitSetProperty(AudioUnit _Nonnull inUnit, AudioUnitPropertyID inID, AudioUnitScope inScope, AudioUnitElement inElement, const void * _Nullable inData, UInt32 inDataSize) API_AVAILABLE(macos(10.0), ios(2.0), watchos(2.0), tvos(9.0));
+/// Has a function told whenever a property changes.
 extern OSStatus AudioUnitAddPropertyListener(AudioUnit _Nonnull inUnit, AudioUnitPropertyID inID, AudioUnitPropertyListenerProc _Nonnull inProc, void * _Nullable inProcUserData) API_AVAILABLE(macos(10.0), ios(2.0), watchos(2.0), tvos(9.0));
+/// Stops telling a function, for one context only.
 extern OSStatus AudioUnitRemovePropertyListenerWithUserData(AudioUnit _Nonnull inUnit, AudioUnitPropertyID inID, AudioUnitPropertyListenerProc _Nonnull inProc, void * _Nullable inProcUserData) API_AVAILABLE(macos(10.5), ios(2.0), watchos(2.0), tvos(9.0));
+/// Has a function called before and after each slice.
 extern OSStatus AudioUnitAddRenderNotify(AudioUnit _Nonnull inUnit, AURenderCallback _Nonnull inProc, void * _Nullable inProcUserData) API_AVAILABLE(macos(10.2), ios(2.0), watchos(2.0), tvos(9.0));
+/// Stops calling a function around the slices.
 extern OSStatus AudioUnitRemoveRenderNotify(AudioUnit _Nonnull inUnit, AURenderCallback _Nonnull inProc, void * _Nullable inProcUserData) API_AVAILABLE(macos(10.2), ios(2.0), watchos(2.0), tvos(9.0));
+/// What a parameter is set to.
 extern OSStatus AudioUnitGetParameter(AudioUnit _Nonnull inUnit, AudioUnitParameterID inID, AudioUnitScope inScope, AudioUnitElement inElement, AudioUnitParameterValue * _Nonnull outValue) API_AVAILABLE(macos(10.0), ios(2.0), watchos(2.0), tvos(9.0));
+/// Sets a parameter, from the next slice on.
 extern OSStatus AudioUnitSetParameter(AudioUnit _Nonnull inUnit, AudioUnitParameterID inID, AudioUnitScope inScope, AudioUnitElement inElement, AudioUnitParameterValue inValue, UInt32 inBufferOffsetInFrames) API_AVAILABLE(macos(10.0), ios(2.0), watchos(2.0), tvos(9.0));
+/// Changes parameters at certain frames of the next slice.
 extern OSStatus AudioUnitScheduleParameters(AudioUnit _Nonnull inUnit, const AudioUnitParameterEvent * _Nonnull inParameterEvent, UInt32 inNumParamEvents) API_AVAILABLE(macos(10.2), ios(2.0), watchos(2.0), tvos(9.0));
+/// Makes a slice of sound at one output, drawing on whatever the inputs are connected to.
 extern OSStatus AudioUnitRender(AudioUnit _Nonnull inUnit, AudioUnitRenderActionFlags * _Nullable ioActionFlags, const AudioTimeStamp * _Nonnull inTimeStamp, UInt32 inOutputBusNumber, UInt32 inNumberFrames, AudioBufferList * _Nonnull ioData) API_AVAILABLE(macos(10.2), ios(2.0), watchos(2.0), tvos(9.0));
+/// Runs sound through a unit in place, without its connections.
 extern OSStatus AudioUnitProcess(AudioUnit _Nonnull inUnit, AudioUnitRenderActionFlags * _Nullable ioActionFlags, const AudioTimeStamp * _Nonnull inTimeStamp, UInt32 inNumberFrames, AudioBufferList * _Nonnull ioData) API_AVAILABLE(macos(10.7), ios(6.0), watchos(2.0), tvos(9.0));
+/// Runs several sounds through a unit at once, without its connections.
 extern OSStatus AudioUnitProcessMultiple(AudioUnit _Nonnull inUnit, AudioUnitRenderActionFlags * _Nullable ioActionFlags, const AudioTimeStamp * _Nonnull inTimeStamp, UInt32 inNumberFrames, UInt32 inNumberInputBufferLists, const AudioBufferList * _Nonnull * _Nonnull inInputBufferLists, UInt32 inNumberOutputBufferLists, AudioBufferList * _Nonnull * _Nonnull ioOutputBufferLists) API_AVAILABLE(macos(10.7), ios(6.0), watchos(2.0), tvos(9.0));
+/// Forgets the sound that is still under way in a unit, but none of its settings.
 extern OSStatus AudioUnitReset(AudioUnit _Nonnull inUnit, AudioUnitScope inScope, AudioUnitElement inElement) API_AVAILABLE(macos(10.0), ios(2.0), watchos(2.0), tvos(9.0));
 extern OSStatus AudioOutputUnitPublish(const AudioComponentDescription * _Nonnull inDesc, CFStringRef _Nonnull inName, UInt32 inVersion, AudioUnit _Nonnull inOutputUnit) API_DEPRECATED("No longer supported.", ios(7.0, 13.0), watchos(2.0, 6.0), tvos(9.0, 13.0), macCatalyst(14.0, 14.0)) API_UNAVAILABLE(macos);
 extern CFAbsoluteTime AudioComponentGetLastActiveTime(AudioComponent _Nonnull comp) API_DEPRECATED("No longer supported.", ios(7.0, 13.0), watchos(2.0, 6.0), tvos(9.0, 13.0), macCatalyst(14.0, 14.0)) API_UNAVAILABLE(macos);

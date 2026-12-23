@@ -1,6 +1,7 @@
 #pragma once
 #include <os/availability.h>
 #include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <CoreServices/CoreServices.h>
 #include <Carbon/Carbon.h>
 #include <AudioToolbox/AUComponent.h>
@@ -39,4 +40,5 @@ enum {
 
 #ifdef __cplusplus
 }
+#endif
 #endif

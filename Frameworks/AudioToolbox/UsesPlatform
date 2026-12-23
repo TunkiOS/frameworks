@@ -1,0 +1,1 @@
+On iOS playing and recording go through the platform layer's audio extension; on macOS they go through Core Audio.
