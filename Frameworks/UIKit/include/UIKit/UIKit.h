@@ -229,4 +229,10 @@
 #import <UIKit/UIHingeInteraction.h>
 #import <UIKit/UIScrollEdgeElementContainerInteraction.h>
 #import <UIKit/UIWindowSceneDragInteraction.h>
+#import <UIKit/NSValue+UIGeometry.h>
+#import <UIKit/UITrackingLayoutGuide.h>
+#import <UIKit/UIViewAdditions.h>
+#import <UIKit/UIViewLayoutRegion.h>
+#import <UIKit/UIViewReservedRegion.h>
+#import <UIKit/UIAppearance.h>
 #import <UIKit/UIKitDeclared.h>
