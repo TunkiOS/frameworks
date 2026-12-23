@@ -1,0 +1,4 @@
+module PackageKit {
+    umbrella header "PackageKit/PackageKit.h"
+    export *
+}
