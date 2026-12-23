@@ -80,7 +80,7 @@ API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;
 /// How far along the change is, from 0 to 1; setting it lays the collection view out again.
-@property (nonatomic) CGFloat transitionProgress;
+@property (nonatomic, assign) CGFloat transitionProgress;
 /// The layout being left.
 @property (nonatomic, readonly) UICollectionViewLayout *currentLayout;
 /// The layout being moved to.
@@ -120,7 +120,7 @@ API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// The context for the end of a move.
 - (UICollectionViewLayoutInvalidationContext *)invalidationContextForEndingInteractiveMovementOfItemsToFinalIndexPaths:(NSArray<NSIndexPath *> *)indexPaths previousIndexPaths:(NSArray<NSIndexPath *> *)previousIndexPaths movementCancelled:(BOOL)movementCancelled API_AVAILABLE(ios(9.0));
 /// Registers the nib decoration views of a kind are loaded from; nil takes it away.
-- (void)registerNib:(nullable UINib *)nib forDecorationViewOfKind:(NSString *)elementKind;
+- (void)registerNib:(nullable UINib *)nib forDecorationViewOfKind:(NSString *)elementKind API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 @end
 
 @interface UICollectionViewLayout (UIUpdateSupportHooks)
