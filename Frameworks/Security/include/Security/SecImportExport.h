@@ -1,4 +1,5 @@
 #pragma once
+#include <TargetConditionals.h>
 #include <os/availability.h>
 #include <Security/SecBase.h>
 #include <CoreFoundation/CoreFoundation.h>
@@ -117,6 +118,7 @@ enum {
 
 #define SEC_KEY_IMPORT_EXPORT_PARAMS_VERSION 0
 
+#if TARGET_OS_OSX
 typedef struct API_UNAVAILABLE(ios, watchos, tvos, macCatalyst) {
     uint32_t version;
     SecKeyImportExportFlags flags;
@@ -127,6 +129,7 @@ typedef struct API_UNAVAILABLE(ios, watchos, tvos, macCatalyst) {
     CSSM_KEYUSE keyUsage;
     CSSM_KEYATTR_FLAGS keyAttributes;
 } SecKeyImportExportParameters API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+#endif
 
 typedef struct API_UNAVAILABLE(ios, watchos, tvos, macCatalyst) {
     uint32_t version;
@@ -138,9 +141,13 @@ typedef struct API_UNAVAILABLE(ios, watchos, tvos, macCatalyst) {
     CFArrayRef _Nullable keyUsage;
     CFArrayRef _Nullable keyAttributes;
 } SecItemImportExportKeyParameters API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+#if TARGET_OS_OSX
 OSStatus SecKeychainItemExport(CFTypeRef _Nonnull keychainItemOrArray, SecExternalFormat outputFormat, SecItemImportExportFlags flags, const SecKeyImportExportParameters * _Nullable keyParams, __attribute__((cf_returns_retained)) CFDataRef _Nullable *exportedData) API_DEPRECATED("No longer supported.", macos(10.0, 10.7)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+#endif
 OSStatus SecItemExport(CFTypeRef _Nonnull secItemOrArray, SecExternalFormat outputFormat, SecItemImportExportFlags flags, const SecItemImportExportKeyParameters * _Nullable keyParams, __attribute__((cf_returns_retained)) CFDataRef _Nullable *exportedData) API_AVAILABLE(macos(10.7)) API_UNAVAILABLE(ios);
+#if TARGET_OS_OSX
 OSStatus SecKeychainItemImport(CFDataRef _Nonnull importedData, CFStringRef _Nullable fileNameOrExtension, SecExternalFormat * _Nullable inputFormat, SecExternalItemType * _Nullable itemType, SecItemImportExportFlags flags, const SecKeyImportExportParameters * _Nullable keyParams, SecKeychainRef _Nullable importKeychain, __attribute__((cf_returns_retained)) CFArrayRef _Nullable *outItems) API_DEPRECATED("No longer supported.", macos(10.0, 10.7)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+#endif
 OSStatus SecItemImport(CFDataRef _Nonnull importedData, CFStringRef _Nullable fileNameOrExtension, SecExternalFormat * _Nullable inputFormat, SecExternalItemType * _Nullable itemType, SecItemImportExportFlags flags, const SecItemImportExportKeyParameters * _Nullable keyParams, SecKeychainRef _Nullable importKeychain, __attribute__((cf_returns_retained)) CFArrayRef _Nullable *outItems) API_AVAILABLE(macos(10.7)) API_UNAVAILABLE(ios);
 extern const CFStringRef _Nonnull kSecImportExportPassphrase API_AVAILABLE(macos(10.6), ios(2.0));
 extern const CFStringRef _Nonnull kSecImportExportKeychain API_AVAILABLE(macos(10.7)) API_UNAVAILABLE(ios);
@@ -151,6 +158,7 @@ extern const CFStringRef _Nonnull kSecImportItemKeyID API_AVAILABLE(macos(10.6),
 extern const CFStringRef _Nonnull kSecImportItemTrust API_AVAILABLE(macos(10.6), ios(2.0));
 extern const CFStringRef _Nonnull kSecImportItemCertChain API_AVAILABLE(macos(10.6), ios(2.0));
 extern const CFStringRef _Nonnull kSecImportItemIdentity API_AVAILABLE(macos(10.6), ios(2.0));
+/// Reads the identities in a PKCS #12 file.
 OSStatus SecPKCS12Import(CFDataRef _Nonnull pkcs12_data, CFDictionaryRef _Nonnull options, __attribute__((cf_returns_retained)) CFArrayRef _Nullable *items) API_AVAILABLE(macos(10.6), ios(2.0));
 
 #ifdef __cplusplus
