@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/SecBase.h>
 #include <Security/cssmapple.h>
@@ -221,8 +223,10 @@ struct API_UNAVAILABLE(ios, watchos, tvos, macCatalyst) SecKeychainCallbackInfo 
     pid_t pid;
 };
 typedef struct SecKeychainCallbackInfo SecKeychainCallbackInfo API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// The Core Foundation type of keychains.
 CFTypeID SecKeychainGetTypeID(void) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeychainGetVersion(UInt32 * _Nonnull returnVers) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Gives a keychain for a path. Nothing can be done with one other than the default.
 OSStatus SecKeychainOpen(const char * _Nonnull pathName, __attribute__((cf_returns_retained)) SecKeychainRef _Nullable *keychain) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeychainCreate(const char * _Nonnull pathName, UInt32 passwordLength, const void * _Nullable password, Boolean promptUser, SecAccessRef _Nullable initialAccess, __attribute__((cf_returns_retained)) SecKeychainRef _Nullable *keychain) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeychainDelete(SecKeychainRef _Nullable keychainOrArray) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
@@ -231,8 +235,11 @@ OSStatus SecKeychainCopySettings(SecKeychainRef _Nullable keychain, SecKeychainS
 OSStatus SecKeychainUnlock(SecKeychainRef _Nullable keychain, UInt32 passwordLength, const void * _Nullable password, Boolean usePassword) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeychainLock(SecKeychainRef _Nullable keychain) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeychainLockAll(void) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Gives the default keychain, which is the only one.
 OSStatus SecKeychainCopyDefault(__attribute__((cf_returns_retained)) SecKeychainRef _Nullable *keychain) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Accepts the default keychain, which can't be another.
 OSStatus SecKeychainSetDefault(SecKeychainRef _Nullable keychain) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Gives the keychains that are searched: the default one.
 OSStatus SecKeychainCopySearchList(__attribute__((cf_returns_retained)) CFArrayRef _Nullable *searchList) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeychainSetSearchList(CFArrayRef _Nonnull searchList) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 #ifdef __OBJC__
@@ -261,18 +268,28 @@ OSStatus SecKeychainCopyDomainSearchList(SecPreferencesDomain domain, __attribut
 OSStatus SecKeychainSetDomainSearchList(SecPreferencesDomain domain, CFArrayRef _Nonnull searchList) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeychainSetPreferenceDomain(SecPreferencesDomain domain) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeychainGetPreferenceDomain(SecPreferencesDomain * _Nonnull domain) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Gives what can be done with a keychain. The default one is always unlocked.
 OSStatus SecKeychainGetStatus(SecKeychainRef _Nullable keychain, SecKeychainStatus * _Nonnull keychainStatus) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Gives the path of a keychain's file.
 OSStatus SecKeychainGetPath(SecKeychainRef _Nullable keychain, UInt32 * _Nonnull ioPathLength, char * _Nonnull pathName) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeychainAttributeInfoForItemID(SecKeychainRef _Nullable keychain, UInt32 itemID, SecKeychainAttributeInfo * _Nullable * _Nonnull info) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeychainFreeAttributeInfo(SecKeychainAttributeInfo * _Nonnull info) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 typedef OSStatus (*SecKeychainCallback)(SecKeychainEvent, SecKeychainCallbackInfo * _Nonnull, void * _Nullable) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Takes a function for events, which are not reported here.
 OSStatus SecKeychainAddCallback(SecKeychainCallback _Nonnull callbackFunction, SecKeychainEventMask eventMask, void * _Nullable userContext) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Forgets a function that SecKeychainAddCallback took.
 OSStatus SecKeychainRemoveCallback(SecKeychainCallback _Nonnull callbackFunction) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Adds a password for a server and account.
 OSStatus SecKeychainAddInternetPassword(SecKeychainRef _Nullable keychain, UInt32 serverNameLength, const char * _Nullable serverName, UInt32 securityDomainLength, const char * _Nullable securityDomain, UInt32 accountNameLength, const char * _Nullable accountName, UInt32 pathLength, const char * _Nullable path, UInt16 port, SecProtocolType protocol, SecAuthenticationType authenticationType, UInt32 passwordLength, const void * _Nonnull passwordData, __attribute__((cf_returns_retained)) SecKeychainItemRef _Nullable *itemRef) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Finds a password by its server and account. The caller frees the data with SecKeychainItemFreeContent.
 OSStatus SecKeychainFindInternetPassword(CFTypeRef _Nullable keychainOrArray, UInt32 serverNameLength, const char * _Nullable serverName, UInt32 securityDomainLength, const char * _Nullable securityDomain, UInt32 accountNameLength, const char * _Nullable accountName, UInt32 pathLength, const char * _Nullable path, UInt16 port, SecProtocolType protocol, SecAuthenticationType authenticationType, UInt32 * _Nullable passwordLength, void * _Nullable * _Nullable passwordData, __attribute__((cf_returns_retained)) SecKeychainItemRef _Nullable *itemRef) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Adds a password for a service and account.
 OSStatus SecKeychainAddGenericPassword(SecKeychainRef _Nullable keychain, UInt32 serviceNameLength, const char * _Nullable serviceName, UInt32 accountNameLength, const char * _Nullable accountName, UInt32 passwordLength, const void * _Nonnull passwordData, __attribute__((cf_returns_retained)) SecKeychainItemRef _Nullable *itemRef) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Finds a password by its service and account. The caller frees the data with SecKeychainItemFreeContent.
 OSStatus SecKeychainFindGenericPassword(CFTypeRef _Nullable keychainOrArray, UInt32 serviceNameLength, const char * _Nullable serviceName, UInt32 accountNameLength, const char * _Nullable accountName, UInt32 * _Nullable passwordLength, void * _Nullable * _Nullable passwordData, __attribute__((cf_returns_retained)) SecKeychainItemRef _Nullable *itemRef) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Sets whether the user may be asked, which never happens here.
 OSStatus SecKeychainSetUserInteractionAllowed(Boolean state) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Tells whether the user may be asked.
 OSStatus SecKeychainGetUserInteractionAllowed(Boolean * _Nonnull state) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecKeychainGetCSPHandle(SecKeychainRef _Nullable keychain, CSSM_CSP_HANDLE * _Nonnull cspHandle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
 OSStatus SecKeychainGetDLDBHandle(SecKeychainRef _Nullable keychain, CSSM_DL_DB_HANDLE * _Nonnull dldbHandle) API_DEPRECATED("No longer supported.", macos(10.0, 10.7));
@@ -281,4 +298,5 @@ OSStatus SecKeychainSetAccess(SecKeychainRef _Nullable keychain, SecAccessRef _N
 
 #ifdef __cplusplus
 }
+#endif
 #endif
