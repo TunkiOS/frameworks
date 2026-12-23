@@ -182,7 +182,12 @@ private func runKeyCommandTests() {
     check(key.title == "" && key.input == "k" && key.modifierFlags == .command && key.propertyList == nil, "a key command's values")
     check(!key.wantsPriorityOverSystemBehavior && key.allowsAutomaticLocalization && key.allowsAutomaticMirroring, "and its defaults")
     let empty = UIKeyCommand()
-    check(empty.title == "" && empty.input == nil && NSStringFromSelector(empty.action) == "_nop", "a key command made with init")
+    check(empty.title == "" && empty.input == nil && empty.action.map(NSStringFromSelector) == "_nop", "a key command made with init")
+    // Observed: a key command made by keyCommandWithInput:modifierFlags:action: with a NULL action has none.
+    typealias KeyFactory = @convention(c) (AnyClass, Selector, NSString, Int, Selector?) -> UIKeyCommand
+    let keySelector = NSSelectorFromString("keyCommandWithInput:modifierFlags:action:")
+    let keyFactory = unsafeBitCast(method_getImplementation(class_getClassMethod(UIKeyCommand.self, keySelector)!), to: KeyFactory.self)
+    check(keyFactory(UIKeyCommand.self, keySelector, "n", 0, nil).action == nil, "a key command made without an action has none")
 
     // Observed: key commands are equal by key and modifiers, case and all.
     check(key == keyCommand("k", .command, #selector(NSObject.copy)), "actions do not matter")
