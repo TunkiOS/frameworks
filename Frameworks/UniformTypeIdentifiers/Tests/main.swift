@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 
 // Run against Apple's framework as well: every expectation here holds there on macOS 27.
 
-func type(_ identifier: String) -> UTTypeReference { UTTypeReference(identifier: identifier)! }
+func type(_ identifier: String) -> UTTypeReference { UTTypeReference(identifier)! }
 
 /// The structure that a class's object is bridged to, which Swift's declarations take in its place.
 func value(_ type: UTTypeReference) -> UTType { type as UTType }
@@ -18,8 +18,8 @@ func value(_ type: UTTypeReference) -> UTType { type as UTType }
 func identifiers(_ types: Any?) -> [String] { (types as! NSArray).value(forKey: "identifier") as! [String] }
 
 /// What `typesWithTag:tagClass:conformingToType:` returns, for any type.
-func types(withTag tag: String, tagClass: String) -> NSArray {
-    let selector = #selector(UTTypeReference.types(withTag:tagClass:conformingTo:))
+func types(tag: String, tagClass: String) -> NSArray {
+    let selector = #selector(UTTypeReference.types(tag:tagClass:conformingTo:))
     typealias Function = @convention(c) (AnyClass, Selector, NSString, NSString, AnyObject?) -> NSArray
     let function = unsafeBitCast(method_getImplementation(class_getClassMethod(UTTypeReference.self, selector)!), to: Function.self)
     return function(UTTypeReference.self, selector, tag as NSString, tagClass as NSString, nil)
@@ -52,21 +52,31 @@ precondition(__UTTypeText === type("public.text") && __UTTypePNG.identifier == "
 precondition(__UTTypePNG.preferredFilenameExtension == "png" && __UTTypePNG.preferredMIMEType == "image/png")
 precondition(__UTTypeVCard.referenceURL == URL(string: "https://tools.ietf.org/html/rfc6350") && __UTTypePNG.version == nil)
 precondition(__UTTypePlainText.localizedDescription == "text")
-precondition(__UTTypeText.isDeclared && __UTTypeText.isPublicType && !__UTTypeText.isDynamic)
+precondition(__UTTypeText.isDeclared && __UTTypeText.isPublic && !__UTTypeText.isDynamic)
 
 // Finding types.
-precondition(UTTypeReference(identifier: "com.example.nope") == nil && UTTypeReference(filenameExtension: "") == nil && UTTypeReference(mimeType: "garbage") == nil)
+precondition(UTTypeReference("com.example.nope") == nil && UTTypeReference(filenameExtension: "") == nil && UTTypeReference(mimeType: "garbage") == nil)
 precondition(UTTypeReference(filenameExtension: "PNG") === __UTTypePNG && UTTypeReference(mimeType: "image/png") === __UTTypePNG)
 let made = UTTypeReference(filenameExtension: "zzqq")!
 precondition(made.identifier == "dyn.ah62d4rv4ge81y8xvse" && made.isDynamic && !made.isDeclared)
 precondition(made.tags == ["public.filename-extension": ["zzqq"]])
 precondition(UTTypeReference(filenameExtension: "app", conformingTo: value(__UTTypeDirectory)) === __UTTypeApplicationBundle)
 precondition(UTTypeReference(tag: "mp4", tagClass: __UTTagClassFilenameExtension, conformingTo: nil) === __UTTypeMPEG4Movie)
-let movies = types(withTag: "mp4", tagClass: __UTTagClassFilenameExtension)
+let movies = types(tag: "mp4", tagClass: __UTTagClassFilenameExtension)
 precondition(movies[0] as AnyObject === __UTTypeMPEG4Movie && movies[1] as AnyObject === __UTTypeMPEG4Audio)
-let exported = UTTypeReference.exportedType(withIdentifier: "com.example.nope", conformingTo: value(__UTTypeImage)) as UTTypeReference
+let exported = UTTypeReference(exportedAs: "com.example.nope", conformingTo: value(__UTTypeImage))
 precondition((exported.value(forKey: "supertypes") as! NSSet).count == 0)
-precondition(UTTypeReference.importedType(withIdentifier: "public.text") as UTTypeReference === __UTTypeText)
+precondition(UTTypeReference(importedAs: "public.text") === __UTTypeText)
+precondition(UTTypeReference(exportedAs: "com.example.nope").identifier == "com.example.nope")
+precondition(UTTypeReference(importedAs: "com.example.nope", conformingTo: value(__UTTypeImage)).identifier == "com.example.nope")
+if #available(macOS 27.0, macCatalyst 27.0, *) {
+    precondition(UTTypeReference(identifier: "com.example.nope", allowUndeclared: false) == nil)
+    precondition(UTTypeReference(identifier: "com.example.nope", allowUndeclared: true)?.isDeclared == false)
+}
+
+// Types can be passed between threads.
+func passed<Value: Sendable>(_ value: Value) -> Value { value }
+precondition(passed(__UTTypeText!) === __UTTypeText)
 
 // Conformance and equality.
 precondition(__UTTypePNG.conforms(to: value(__UTTypeImage)) && __UTTypePNG.conforms(to: value(__UTTypePNG)))
