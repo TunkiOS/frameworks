@@ -457,3 +457,29 @@ extension UIKit.UIBackgroundConfiguration : Swift.CustomStringConvertible, Swift
     get { Swift.Mirror(self, children: [Swift.Mirror.Child]()) }
   }
 }
+
+@objc(UIBackgroundConfigurationStateUpdating) @implementation
+extension __UIBackgroundConfiguration {
+  /// The configuration updated as `updated(for:)` does, for a cell or view state; another
+  /// kind of state leaves it as it is.
+  @objc(updatedConfigurationForState:) func updatedConfiguration(for state: any __UIConfigurationState) -> Self {
+    // The style follows the preset the Objective-C factory started from.
+    let styles: [UIBackgroundConfiguration._Style] = [.custom, .listCell, .listHeader, .listFooter, .listAccompaniedSidebarCell,
+                                                      .listPlainCell, .listGroupedCell, .listSidebarCell, .listPlainHeaderFooter,
+                                                      .listGroupedHeaderFooter]
+    var value = backgroundValue(self)!
+    value._style = styles.first { $0.preset == backgroundRecord.preset } ?? .custom
+    // Values still at the style's start were not set by the program, so the state may change them.
+    value._programSetBackgroundColor = backgroundColor != value._style.startingColor
+    value._programSetCornerRadius = cornerRadius != value._style.startingCornerRadius
+    let updated: UIBackgroundConfiguration
+    if let cell = state as? __UICellConfigurationState {
+      updated = value.updated(for: UICellConfigurationState._unconditionallyBridgeFromObjectiveC(cell))
+    } else if let view = state as? __UIViewConfigurationState {
+      updated = value.updated(for: UIViewConfigurationState._unconditionallyBridgeFromObjectiveC(view))
+    } else {
+      updated = value
+    }
+    return backgroundObject(updated)! as! Self
+  }
+}
