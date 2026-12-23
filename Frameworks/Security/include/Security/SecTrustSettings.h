@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <CoreFoundation/CoreFoundation.h>
 #include <CoreFoundation/CFArray.h>
@@ -89,9 +91,11 @@ enum {
 
 #define kSecTrustSettingsDefaultRootCertSetting ((SecCertificateRef)-1)
 
+/// Gives the settings of a certificate in a domain.
 OSStatus SecTrustSettingsCopyTrustSettings(SecCertificateRef _Nonnull certRef, SecTrustSettingsDomain domain, __attribute__((cf_returns_retained)) CFArrayRef _Nullable *trustSettings);
 OSStatus SecTrustSettingsSetTrustSettings(SecCertificateRef _Nonnull certRef, SecTrustSettingsDomain domain, CFTypeRef _Nullable trustSettingsDictOrArray);
 OSStatus SecTrustSettingsRemoveTrustSettings(SecCertificateRef _Nonnull certRef, SecTrustSettingsDomain domain);
+/// Gives the certificates that have settings in a domain.
 OSStatus SecTrustSettingsCopyCertificates(SecTrustSettingsDomain domain, __attribute__((cf_returns_retained)) CFArrayRef _Nullable *certArray);
 OSStatus SecTrustSettingsCopyModificationDate(SecCertificateRef _Nonnull certRef, SecTrustSettingsDomain domain, __attribute__((cf_returns_retained)) CFDateRef _Nullable *modificationDate);
 OSStatus SecTrustSettingsCreateExternalRepresentation(SecTrustSettingsDomain domain, __attribute__((cf_returns_retained)) CFDataRef _Nullable *trustSettings);
@@ -99,4 +103,5 @@ OSStatus SecTrustSettingsImportExternalRepresentation(SecTrustSettingsDomain dom
 
 #ifdef __cplusplus
 }
+#endif
 #endif
