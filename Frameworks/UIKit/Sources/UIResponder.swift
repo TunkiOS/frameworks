@@ -1,10 +1,12 @@
 import Foundation
+import ObjectiveC
+import UIKitPrivate
 
 // A view's first responder is held by its window, one for each window; any
 // other responder's is held by the process. The object is not retained: a
 // responder that deallocates while first responder simply stops being it.
 @MainActor
-private enum FirstResponder {
+enum FirstResponder {
     static weak var global: UIResponder?
 
     /// The window a responder is held in: the one a view is in.
@@ -57,9 +59,14 @@ extension UIResponder {
     /// Whether this is the first responder.
     @objc var isFirstResponder: Bool { FirstResponder.current(in: FirstResponder.scope(of: self)) === self }
 
-    /// Whether the responder implements the action.
+    /// Whether the responder implements the action. The editing actions below count only when a subclass
+    /// implements them, as the system's UIResponder has none of its own.
     @objc(canPerformAction:withSender:) func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
-        responds(to: action)
+        guard responds(to: action) else { return false }
+        if TextEditAction(selectorName: NSStringFromSelector(action)) != nil {
+            return class_getMethodImplementation(object_getClass(self), action) != class_getMethodImplementation(UIResponder.self, action)
+        }
+        return true
     }
 
     /// The first responder up the chain, this one included, that can perform the action.
