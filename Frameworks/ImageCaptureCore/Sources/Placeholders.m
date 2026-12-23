@@ -3,7 +3,9 @@
 #import <ImageCaptureCore/ImageCaptureCore.h>
 
 // The frameworks the headers build on.
+#if TARGET_OS_OSX
 __asm__(".linker_option \"-framework\", \"Cocoa\"");
+#endif
 __asm__(".linker_option \"-framework\", \"CoreGraphics\"");
 __asm__(".linker_option \"-framework\", \"Foundation\"");
 
@@ -15,6 +17,9 @@ __attribute__((noreturn, unused)) static void Stop(const char *name) {
     abort();
 }
 
+
+// Only the Mac has scanners.
+#if TARGET_OS_OSX
 
 @implementation ICScannerBandData
 - (NSUInteger)fullImageWidth { Stop(__func__); }
@@ -167,3 +172,5 @@ __attribute__((noreturn, unused)) static void Stop(const char *name) {
 - (void)setDocumentType:(ICScannerDocumentType)value { Stop(__func__); }
 - (NSSize)documentSize { Stop(__func__); }
 @end
+
+#endif

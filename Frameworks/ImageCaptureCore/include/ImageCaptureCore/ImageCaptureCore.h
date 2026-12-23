@@ -7,6 +7,8 @@
 #import <ImageCaptureCore/ICCameraFolder.h>
 #import <ImageCaptureCore/ICCameraDevice.h>
 #import <ImageCaptureCore/ICDeviceBrowser.h>
+#if TARGET_OS_OSX
 #import <ImageCaptureCore/ICScannerDevice.h>
 #import <ImageCaptureCore/ICScannerFunctionalUnits.h>
 #import <ImageCaptureCore/ICScannerBandData.h>
+#endif
