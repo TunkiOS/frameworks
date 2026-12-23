@@ -53,10 +53,15 @@ QTKit out and need none of it.
 ## What does not
 
 - **Exports without a declaration**: 311 symbols and 30 classes that the system's library
-  exports but no header declares, in `Sources/Undeclared.m`. The constants have the values
-  observed in the system's library on macOS 27. Seven that it leaves without a value are
-  nil here too. The functions stop the program, and the classes have their superclass and
-  nothing more.
+  exports but no header declares. What each does was observed in the system's library on
+  macOS 27, by calling it, and that is what it does here.
+  - The constants have its values. Seven that it leaves without a value are nil here too.
+  - The controls for drawing over a movie work: a slider, a timeline, a row of views, a panel,
+    buttons and the indicator of a remote control (`Sources/HUD*.swift`). The methods of theirs
+    whose names start with an underscore are mostly left out.
+  - The rest does nothing, as there: 15 classes that nothing can be made of, a time formatter
+    whose texts are all empty, and functions that translate or find nothing
+    (`Sources/Undeclared.m`).
 
 Of movies, these are left out, or are not as they were in QuickTime:
 
@@ -169,6 +174,15 @@ Where nothing says what a function does, and the system's no longer answers:
   data reference, a pasteboard and data.
 - A movie layer made with a movie plays it from its start at once, as its documentation says.
   One that is given a movie with `setMovie:` leaves it as it is.
+
+Of the controls no header declares:
+
+- They have the sizes and places of the system's, and pictures of our own.
+- The indicator of a remote control shows its chapter's name, the time its formatter makes and
+  where that is in the movie. How it looks is all ours, as is a pop-up button.
+- `QTUIDraw`, `QTUIHitTest` and `QTUICopyMeasurements` draw, hit and measure nothing when their
+  options don't name a control. The system's stop the program.
+- A timeline can be archived. The system's fails to.
 
 Of capture:
 
