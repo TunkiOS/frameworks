@@ -7,6 +7,7 @@ HIDDEN @interface QLPreviewPanelReserved : NSObject
 @property (nonatomic, weak) id delegate;
 @property (nonatomic) id controller, selection;
 @property (nonatomic) id<QLPreviewItem> item;
+@property (nonatomic, copy) NSString *forcedContentType;
 @end
 @implementation QLPreviewPanelReserved
 @end
@@ -15,12 +16,16 @@ static QLPreviewPanel *sharedPanel;
 
 @implementation QLPreviewPanel
 + (QLPreviewPanel *)sharedPreviewPanel {
-    if (!sharedPanel) {
-        NSWindowStyleMask style = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
-        sharedPanel = [[self alloc] initWithContentRect:NSMakeRect(0, 0, 800, 500) styleMask:style backing:NSBackingStoreBuffered defer:YES];
-    }
+    if (!sharedPanel) sharedPanel = [self newPreviewPanel];
     return sharedPanel;
 }
+// QUIRK: a program can have panels besides the shared one, and the app controls the shared one once there is one. No header
+// declares these. Observed on macOS 27.0.1; the tests pin it.
++ (QLPreviewPanel *)newPreviewPanel {
+    NSWindowStyleMask style = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
+    return [[self alloc] initWithContentRect:NSMakeRect(0, 0, 800, 500) styleMask:style backing:NSBackingStoreBuffered defer:YES];
+}
++ (BOOL)sharedPreviewPanelIsControlledByApplication { return sharedPanel != nil; }
 + (BOOL)sharedPreviewPanelExists { return sharedPanel != nil; }
 
 - (instancetype)initWithContentRect:(NSRect)rect styleMask:(NSWindowStyleMask)style backing:(NSBackingStoreType)backing defer:(BOOL)flag {
@@ -94,6 +99,15 @@ static QLPreviewPanel *sharedPanel;
     QLSelectionReload(_reserved.selection, [self count]);
     [self loadItem];
 }
+/// Asks for the items again and shows the current one as it was shown before.
+- (void)reloadDataPreservingDisplayState:(BOOL)isPreserved {
+    id state = isPreserved ? self.displayState : nil;
+    [self reloadData];
+    if (state) self.displayState = state;
+}
+/// The type items would be taken for, whatever theirs is. It is only kept.
+- (NSString *)forcedContentTypeUTI { return _reserved.forcedContentType; }
+- (void)setForcedContentTypeUTI:(NSString *)type { _reserved.forcedContentType = type; }
 - (NSInteger)currentPreviewItemIndex { return QLSelectionGetIndex(_reserved.selection); }
 - (void)setCurrentPreviewItemIndex:(NSInteger)index {
     QLSelectionSetIndex(_reserved.selection, index, [self count]);
@@ -138,6 +152,8 @@ static QLPreviewPanel *sharedPanel;
     [super close];
     [self forget];
 }
+/// Another name of `close`, that no header declares.
+- (void)closePanel { [self close]; }
 - (void)orderOut:(id)sender {
     [super orderOut:sender];
     [self forget];

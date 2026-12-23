@@ -97,6 +97,23 @@ func check(_ condition: Bool, _ name: String, line: Int = #line) {
     panel.updateController()
     check(panel.currentController == nil, "control")
 
+    // What no header declares, as observed on macOS 27.0.1.
+    let messageSend = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "objc_msgSend")!
+    typealias Get = @convention(c) (AnyObject, Selector) -> Bool
+    typealias Set = @convention(c) (AnyObject, Selector, Bool) -> Void
+    typealias Do = @convention(c) (AnyObject, Selector) -> Void
+    check(unsafeBitCast(messageSend, to: Get.self)(QLPreviewPanel.self, Selector(("sharedPreviewPanelIsControlledByApplication"))), "who controls the panel")
+    let another = (QLPreviewPanel.self as AnyObject).perform(Selector(("newPreviewPanel")))!.takeRetainedValue() as! QLPreviewPanel
+    check(another !== panel && QLPreviewPanel.shared() === panel, "another panel")
+    check(another.value(forKey: "forcedContentTypeUTI") == nil, "a forced type")
+    another.setValue("public.plain-text", forKey: "forcedContentTypeUTI")
+    check(another.value(forKey: "forcedContentTypeUTI") as? String == "public.plain-text", "a forced type")
+    another.dataSource = source
+    unsafeBitCast(messageSend, to: Set.self)(another, Selector(("reloadDataPreservingDisplayState:")), true)
+    check(another.currentPreviewItem?.previewItemURL == text, "reloading")
+    unsafeBitCast(messageSend, to: Do.self)(another, Selector(("closePanel")))
+    check(another.currentPreviewItem == nil && !another.isVisible, "closing another panel")
+
     // Replies.
     let reply = QLPreviewReply(fileURL: text)
     check(reply.__stringEncoding == String.Encoding.utf8.rawValue && reply.attachments.isEmpty && reply.title == "", "replies")
