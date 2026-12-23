@@ -291,6 +291,9 @@ extension NSColor {
     @objc(underPageBackgroundColor) class var underPageBackgroundColor: NSColor { catalog("underPageBackgroundColor") }
     /// The background of content areas such as scroll views and tables.
     @objc(controlBackgroundColor) class var controlBackgroundColor: NSColor { catalog("controlBackgroundColor") }
+    /// The background of content such as documents, a color of its own in the catalog.
+    /// QUIRK: no header declares it. It has the components of the control background color but is not equal to it; observed on macOS 27.0.1, pinned by PrivateMemberTests.
+    @objc(contentBackgroundColor) private class var contentBackground: NSColor { catalog("contentBackgroundColor") }
     /// The face of a control such as a button.
     @objc(controlColor) class var controlColor: NSColor { catalog("controlColor") }
     /// The text on a control.
