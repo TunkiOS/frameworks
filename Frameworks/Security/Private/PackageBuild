@@ -1,0 +1,1 @@
+The SecurityPrivate dynamic library is built with SwiftPM for swift-crypto, which Scripts/fetch-swift-crypto.sh fetches and patches.
