@@ -72,14 +72,14 @@ extension NSFontManager {
         return NSFont.font(withName: name, size: size)
     }
 
-    /// The member's traits; none for a font the families do not hold.
+    /// The member's traits; Core Text's for a font the families do not hold.
     @objc(traitsOfFont:) func traits(of fontObj: NSFont) -> NSFontTraitMask {
-        NSFontTraitMask(rawValue: FontFamilies.member(named: fontObj.fontName)?.traits ?? 0)
+        NSFontTraitMask(rawValue: FontFamilies.member(named: fontObj.fontName)?.traits ?? CoreTextBridge.traits(of: fontObj))
     }
 
-    /// The member's weight; regular for a font the families do not hold.
+    /// The member's weight; for a font the families do not hold, the one its Core Text weight stands for.
     @objc(weightOfFont:) func weight(of fontObj: NSFont) -> Int {
-        FontFamilies.member(named: fontObj.fontName)?.weight ?? 5
+        FontFamilies.member(named: fontObj.fontName)?.weight ?? CoreTextBridge.weight(of: fontObj)
     }
 
     @objc(fontNamed:hasTraits:) func fontNamed(_ fName: String, hasTraits someTraits: NSFontTraitMask) -> Bool {
@@ -149,11 +149,13 @@ extension NSFontManager {
     }
 
     @objc(convertFont:toHaveTrait:) func convert(_ fontObj: NSFont, toHaveTrait trait: NSFontTraitMask) -> NSFont {
-        NSFont.font(withName: FontFamilies.adding(UInt(trait.rawValue), to: fontObj.fontName), size: fontObj.pointSize) ?? fontObj
+        if FontFamilies.member(named: fontObj.fontName) == nil { return CoreTextBridge.font(fontObj, setting: UInt(trait.rawValue), to: true) }
+        return NSFont.font(withName: FontFamilies.adding(UInt(trait.rawValue), to: fontObj.fontName), size: fontObj.pointSize) ?? fontObj
     }
 
     @objc(convertFont:toNotHaveTrait:) func convert(_ fontObj: NSFont, toNotHaveTrait trait: NSFontTraitMask) -> NSFont {
-        NSFont.font(withName: FontFamilies.removing(UInt(trait.rawValue), from: fontObj.fontName), size: fontObj.pointSize) ?? fontObj
+        if FontFamilies.member(named: fontObj.fontName) == nil { return CoreTextBridge.font(fontObj, setting: UInt(trait.rawValue), to: false) }
+        return NSFont.font(withName: FontFamilies.removing(UInt(trait.rawValue), from: fontObj.fontName), size: fontObj.pointSize) ?? fontObj
     }
 
     @objc(convertWeight:ofFont:) func convertWeight(_ upFlag: Bool, of fontObj: NSFont) -> NSFont {
