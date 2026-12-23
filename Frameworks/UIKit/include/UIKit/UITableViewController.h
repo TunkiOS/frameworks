@@ -11,6 +11,8 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 /// Makes a controller whose table has a style.
 - (instancetype)initWithStyle:(UITableViewStyle)style NS_DESIGNATED_INITIALIZER;
+/// Makes a controller with a plain table; nothing is read from the archive yet.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The table, which is the view; made on first use with the controller's style.
 @property (nonatomic, strong, null_resettable) UITableView *tableView;
