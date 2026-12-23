@@ -246,7 +246,6 @@ NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) @interface UIMenuSyste
 
 @interface UIResponder (UIKitDeclared) <UIActivityItemsConfigurationProviding, UIResponderStandardEditActions>
 @property (nonatomic, strong) id<UIActivityItemsConfigurationReading> activityItemsConfiguration NS_SWIFT_NAME(activityItemsConfiguration);
-- (void)captureTextFromCamera:(id)a0;
 @end
 
 @interface UISceneConnectionOptions (UIKitDeclared)

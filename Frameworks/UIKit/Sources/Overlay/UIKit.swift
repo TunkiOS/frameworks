@@ -328,47 +328,6 @@ extension UIEditMenuConfiguration {
   /// A configuration for a menu shown at a point; a nil identifier gets a new one.
   @_Concurrency.MainActor @preconcurrency convenience public init(identifier: Swift.AnyHashable?, sourcePoint: CoreFoundation.CGPoint) { self.init(_compatIdentifier: _UITextSearchBridge.object(identifier as Any), sourcePoint: sourcePoint) }
 }
-@available(iOS 14.0, *)
-@_Concurrency.MainActor @preconcurrency open class UIIndirectScribbleInteraction<Delegate> : ObjectiveC.NSObject, UIInteraction where Delegate : UIKit.UIIndirectScribbleInteractionDelegate {
-  @_Concurrency.MainActor @preconcurrency @objc weak public var view: UIView? {
-    get { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor @preconcurrency weak public var delegate: Delegate? {
-    get { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor @preconcurrency @objc public func willMove(to view: UIView?) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency @objc public func didMove(to view: UIView?) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public init(delegate: Delegate) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public var isHandlingWriting: Swift.Bool {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 14.0, *)
-public protocol UIIndirectScribbleInteractionDelegate : ObjectiveC.NSObjectProtocol {
-  associatedtype ElementIdentifier : Swift.Hashable = Swift.String
-  func indirectScribbleInteraction(_ interaction: any UIInteraction, requestElementsIn rect: CoreFoundation.CGRect, completion: @escaping ([Self.ElementIdentifier]) -> Swift.Void)
-  @available(iOS 15.0, *)
-  @_Concurrency.MainActor func indirectScribbleInteraction(_ interaction: any UIInteraction, requestElementsIn rect: CoreFoundation.CGRect) async -> [Self.ElementIdentifier]
-  func indirectScribbleInteraction(_ interaction: any UIInteraction, isElementFocused elementIdentifier: Self.ElementIdentifier) -> Swift.Bool
-  func indirectScribbleInteraction(_ interaction: any UIInteraction, frameForElement elementIdentifier: Self.ElementIdentifier) -> CoreFoundation.CGRect
-  func indirectScribbleInteraction(_ interaction: any UIInteraction, focusElementIfNeeded elementIdentifier: Self.ElementIdentifier, referencePoint focusReferencePoint: CoreFoundation.CGPoint, completion: @escaping ((any UIResponder & UITextInput)?) -> Swift.Void)
-  @available(iOS 15.0, *)
-  @_Concurrency.MainActor func indirectScribbleInteraction(_ interaction: any UIInteraction, focusElementIfNeeded elementIdentifier: Self.ElementIdentifier, referencePoint focusReferencePoint: CoreFoundation.CGPoint) async -> (any UIResponder & UITextInput)?
-  func indirectScribbleInteraction(_ interaction: any UIInteraction, shouldDelayFocusForElement elementIdentifier: Self.ElementIdentifier) -> Swift.Bool
-  func indirectScribbleInteraction(_ interaction: any UIInteraction, willBeginWritingInElement elementIdentifier: Self.ElementIdentifier)
-  func indirectScribbleInteraction(_ interaction: any UIInteraction, didFinishWritingInElement elementIdentifier: Self.ElementIdentifier)
-}
-@available(iOS 14.0, *)
-extension UIKit.UIIndirectScribbleInteractionDelegate {
-  public func indirectScribbleInteraction(_ interaction: any UIInteraction, willBeginWritingInElement elementIdentifier: Self.ElementIdentifier) { fatalError("not implemented") }
-  public func indirectScribbleInteraction(_ interaction: any UIInteraction, didFinishWritingInElement elementIdentifier: Self.ElementIdentifier) { fatalError("not implemented") }
-  public func indirectScribbleInteraction(_ interaction: any UIInteraction, shouldDelayFocusForElement elementIdentifier: Self.ElementIdentifier) -> Swift.Bool { fatalError("not implemented") }
-}
-@available(iOS 15.0, *)
-extension UIKit.UIIndirectScribbleInteractionDelegate {
-  @_Concurrency.MainActor public func indirectScribbleInteraction(_ interaction: any UIInteraction, requestElementsIn rect: CoreFoundation.CGRect) async -> [Self.ElementIdentifier] { fatalError("not implemented") }
-  @_Concurrency.MainActor public func indirectScribbleInteraction(_ interaction: any UIInteraction, focusElementIfNeeded elementIdentifier: Self.ElementIdentifier, referencePoint focusReferencePoint: CoreFoundation.CGPoint) async -> (any UIResponder & UITextInput)? { fatalError("not implemented") }
-}
 extension UIPasteboard {
   /// What pattern detection found in an item.
   @available(iOS 15.0, *)
@@ -983,9 +942,9 @@ extension UITextView : UIKit.UITextSearching {
   /// Marks a match with a style.
   @_Concurrency.MainActor @preconcurrency public func decorate(foundTextRange: UITextRange, document: Swift.AnyHashable??, usingStyle: UITextSearchFoundTextStyle) { __decorateFoundTextRange(foundTextRange, inDocument: _UITextSearchBridge.object(document as Any), usingStyle: usingStyle) }
   /// Whether a match may be replaced: when the text view is editable.
-  @_Concurrency.MainActor @preconcurrency public func shouldReplace(foundTextRange: UITextRange, document: Swift.AnyHashable??, withText text: Swift.String) -> Swift.Bool { isEditable }
+  @_Concurrency.MainActor @preconcurrency public func shouldReplace(foundTextRange: UITextRange, document: UITextView.DocumentIdentifier?, withText text: Swift.String) -> Swift.Bool { isEditable }
   /// Replaces a match.
-  @_Concurrency.MainActor @preconcurrency public func replace(foundTextRange: UITextRange, document: Swift.AnyHashable??, withText text: Swift.String) { __replaceFoundText(in: foundTextRange, inDocument: _UITextSearchBridge.object(document as Any), withText: text) }
+  @_Concurrency.MainActor @preconcurrency public func replace(foundTextRange: UITextRange, document: UITextView.DocumentIdentifier?, withText text: Swift.String) { __replaceFoundText(in: foundTextRange, inDocument: _UITextSearchBridge.object(document as Any), withText: text) }
   /// Replaces every match of a query, from the last to the first.
   @_Concurrency.MainActor @preconcurrency public func replaceAll(queryString: Swift.String, options: UITextSearchOptions, withText text: Swift.String) {
     let collector = _UITextSearchCollector()
@@ -1287,17 +1246,6 @@ extension UITextFormattingViewController.TextAlignment {
     }
   }
 }
-@available(iOS 13.0, *)
-@available(watchOS, unavailable)
-extension UIKeyCommand {
-  @available(iOS 13.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  @_disfavoredOverload @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", image: UIImage? = nil, action: ObjectiveC.Selector, input: Swift.String, modifierFlags: UIKeyModifierFlags = [], propertyList: Any? = nil, alternates: [UICommandAlternate] = [], discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off) { fatalError("not implemented") }
-  @available(iOS 27.0, tvOS 27.0, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", subtitle: Swift.String? = nil, image: UIImage? = nil, selectedImage: UIImage? = nil, preferredImageVisibility: UIMenuElement.ImageVisibility = .automatic, action: ObjectiveC.Selector, input: Swift.String, modifierFlags: UIKeyModifierFlags = [], propertyList: Any? = nil, alternates: [UICommandAlternate] = [], discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off) { fatalError("not implemented") }
-}
 @available(iOS 18.0, visionOS 26.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
@@ -1380,14 +1328,6 @@ extension UITraitCollection {
 @available(tvOS, unavailable)
 extension UIPopoverPresentationControllerSourceItem {
   public func frame(in referenceView: UIView) -> CoreFoundation.CGRect? { fatalError("not implemented") }
-}
-@available(iOS 26.0, macCatalyst 26.0, tvOS 26.0, visionOS 26.0, *)
-@available(watchOS, unavailable)
-extension UITextView {
-  @_Concurrency.MainActor @preconcurrency public var selectedRanges: [Foundation.NSRange] {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
 }
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
@@ -1487,25 +1427,12 @@ extension UIPasteboard {
     setObjects(objects.map { $0._bridgeToObjectiveC() as any Foundation.NSItemProviderWriting }, localOnly: localOnly, expirationDate: expirationDate)
   }
 }
-@available(swift, obsoleted: 4.2, renamed: "UIPrintError.Code.notAvailable.rawValue")
-public var UIPrintingNotAvailableError: Swift.Int { fatalError("not implemented") }
-@available(swift, obsoleted: 4.2, renamed: "UIPrintError.Code.noContent.rawValue")
-public var UIPrintNoContentError: Swift.Int { fatalError("not implemented") }
-@available(swift, obsoleted: 4.2, renamed: "UIPrintError.Code.unknownImageFormat.rawValue")
-public var UIPrintUnknownImageFormatError: Swift.Int { fatalError("not implemented") }
-@available(swift, obsoleted: 4.2, renamed: "UIPrintError.Code.jobFailed.rawValue")
-public var UIPrintJobFailedError: Swift.Int { fatalError("not implemented") }
 @available(iOS 7.0, *)
 extension UIAccessibilityTraits : Swift.OptionSet {
   @available(iOS 7.0, *)
   public typealias ArrayLiteralElement = UIAccessibilityTraits
   @available(iOS 7.0, *)
   public typealias Element = UIAccessibilityTraits
-}
-@available(iOS 7.0, *)
-extension UITextDirection {
-  public static func storage(_ direction: UITextStorageDirection) -> UITextDirection { fatalError("not implemented") }
-  public static func layout(_ direction: UITextLayoutDirection) -> UITextDirection { fatalError("not implemented") }
 }
 @available(iOS 13.0, tvOS 17.0, *)
 extension UIContextMenuConfiguration {
@@ -1517,40 +1444,6 @@ public protocol UIConfigurationState {
   init(traitCollection: UITraitCollection)
   var traitCollection: UITraitCollection { get set }
   subscript(key: UIConfigurationStateCustomKey) -> Swift.AnyHashable? { get set }
-}
-@available(iOS 18.0, visionOS 26.0, *)
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-@available(macCatalyst, unavailable)
-extension UITextFormattingViewController {
-  @_Concurrency.MainActor public protocol Delegate : AnyObject {
-    @_Concurrency.MainActor func textFormattingViewController(_ viewController: UITextFormattingViewController, didChangeValue changeValue: UITextFormattingViewController.ChangeValue)
-    @_Concurrency.MainActor func textFormattingViewController(_ viewController: UITextFormattingViewController, shouldPresentFontPicker fontPicker: UIFontPickerViewController) -> Swift.Bool
-    @_Concurrency.MainActor func textFormattingViewController(_ viewController: UITextFormattingViewController, shouldPresentColorPicker colorPicker: UIColorPickerViewController) -> Swift.Bool
-    @_Concurrency.MainActor func textFormattingDidFinish(_ viewController: UITextFormattingViewController)
-  }
-}
-@available(iOS 18.0, visionOS 26.0, *)
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-@available(macCatalyst, unavailable)
-extension UITextFormattingViewController.Delegate {
-  @_Concurrency.MainActor public func textFormattingViewController(_ viewController: UITextFormattingViewController, shouldPresentFontPicker fontPicker: UIFontPickerViewController) -> Swift.Bool { fatalError("not implemented") }
-  @_Concurrency.MainActor public func textFormattingViewController(_ viewController: UITextFormattingViewController, shouldPresentColorPicker colorPicker: UIColorPickerViewController) -> Swift.Bool { fatalError("not implemented") }
-  @_Concurrency.MainActor public func textFormattingDidFinish(_ viewController: UITextFormattingViewController) { fatalError("not implemented") }
-  @_Concurrency.MainActor public func _disabledComponentsForTextFormattingViewController(_ viewController: UITextFormattingViewController) -> Swift.Set<UITextFormattingViewController.ComponentKey> { fatalError("not implemented") }
-  @_Concurrency.MainActor public func _didFinishFontPickingForTextFormattingViewController(_ viewController: UITextFormattingViewController) { fatalError("not implemented") }
-  @_Concurrency.MainActor public func _didFinishColorPickingForTextFormattingViewController(_ viewController: UITextFormattingViewController) { fatalError("not implemented") }
-}
-@available(iOS 18.0, visionOS 26.0, *)
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-@available(macCatalyst, unavailable)
-extension UITextFormattingViewController {
-  @_Concurrency.MainActor @preconcurrency weak public var delegate: (any UITextFormattingViewController.Delegate)? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
 }
 @available(iOS 17.0, *)
 @available(tvOS, unavailable)

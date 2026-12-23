@@ -51,7 +51,6 @@ NSAttributedStringKey const NSStrokeWidthAttributeName = @"NSStrokeWidth";
 NSAttributedStringKey const NSTabColumnTerminatorsAttributeName = @"NSTabColumnTerminatorsAttributeName";
 NSString *const NSTargetTextScalingDocumentOption = @"TargetTextScaling";
 NSAttributedStringKey const NSTextEffectAttributeName = @"NSTextEffect";
-NSString *const NSTextEffectLetterpressStyle = @"_UIKitNewLetterpressStyle";
 NSAttributedStringKey const NSTextHighlightColorSchemeAttributeName = @"NSTextHighlightColorScheme";
 NSString *const NSTextHighlightColorSchemeBlue = @"NSTextHighlightColorSchemeBlue";
 NSString *const NSTextHighlightColorSchemeDefault = @"NSTextHighlightColorSchemeDefault";
@@ -475,9 +474,6 @@ __attribute__((constructor)) static void UIKitDeclaredMakeArrays(void) {
     UIPasteboardTypeListURL = @[@"public.url"];
 }
 
-NSInteger NSTextAlignmentFromCTTextAlignment(unsigned char a0) { UIKitDeclaredUnimplemented(nil, @selector(NSTextAlignmentFromCTTextAlignment)); }
-unsigned char NSTextAlignmentToCTTextAlignment(NSInteger a0) { UIKitDeclaredUnimplemented(nil, @selector(NSTextAlignmentToCTTextAlignment)); }
-id UIWritingToolsCoordinatorTextAnimationDebugDescription(NSInteger a0) { UIKitDeclaredUnimplemented(nil, @selector(UIWritingToolsCoordinatorTextAnimationDebugDescription)); }
 
 @implementation NSAttributedString (UIKitDeclared)
 @end
@@ -879,7 +875,6 @@ static const char UIKitDeclaredKey_UIPresentationController_i_backgroundEffect;
 static const char UIKitDeclaredKey_UIResponder_i_activityItemsConfiguration;
 - (id<UIActivityItemsConfigurationReading>)activityItemsConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIResponder_i_activityItemsConfiguration); }
 - (void)setActivityItemsConfiguration:(id<UIActivityItemsConfigurationReading>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIResponder_i_activityItemsConfiguration, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (void)captureTextFromCamera:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UISceneConnectionOptions (UIKitDeclared)

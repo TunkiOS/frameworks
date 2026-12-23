@@ -9,6 +9,11 @@ typedef NSString * NSAttributedStringDocumentAttributeKey NS_TYPED_EXTENSIBLE_EN
 /// The keys of the options of reading a document.
 typedef NSString * NSAttributedStringDocumentReadingOptionKey NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSAttributedString.DocumentReadingOptionKey);
 
+/// The kinds of effect text can be drawn with.
+typedef NSString * NSTextEffectStyle NS_TYPED_ENUM NS_SWIFT_NAME(NSAttributedString.TextEffectStyle) API_AVAILABLE(macos(10.10), ios(7.0), tvos(9.0), watchos(2.0), visionos(1.0));
+/// Text that looks pressed into the page.
+FOUNDATION_EXPORT NSTextEffectStyle const NSTextEffectLetterpressStyle API_AVAILABLE(macos(10.10), ios(7.0), tvos(9.0), watchos(2.0), visionos(1.0));
+
 /// Plain text.
 FOUNDATION_EXPORT NSAttributedStringDocumentType const NSPlainTextDocumentType NS_SWIFT_NAME(plain);
 /// The document's kind.

@@ -1297,8 +1297,9 @@ Still missing:
 - The compact fields cannot be stepped with the arrow keys, because key
   presses are not delivered yet.
 - Foundation's conversions that find UIKit's scope by themselves, such as
-  `NSAttributedString(_:)` without `including:`, do not see ours. Name the
-  scope with `including: \.uiKit`.
+  `NSAttributedString(_:)` without `including:`, do not see ours: Foundation
+  looks the scope up only in the image loaded from UIKitCore's install path.
+  Name the scope with `including: \.uiKit`.
 
 ## Collections and tables: what changed since the lists above
 
