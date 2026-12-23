@@ -13,7 +13,7 @@ extension UINavigationItem {
 
     /// An item with a title.
     @objc(initWithTitle:) init(title: String) {
-        self.title = title
+        plainTitle = title
         super.init()
     }
 
@@ -23,24 +23,53 @@ extension UINavigationItem {
         readNavigationArchive(coder)
     }
 
+    // QUIRK: each attributed title stands in for the plain one: setting it
+    // sets the plain text, setting the plain text drops its attributes, and
+    // it reads as the plain text when none was set; observed on Mac Catalyst
+    // 27.0, pinned by runBarOverlayTests.
+    @nonobjc final var plainTitle: String?
+    @nonobjc final var keptAttributedTitle: NSAttributedString?
+    @nonobjc final var plainSubtitle: String?
+    @nonobjc final var keptAttributedSubtitle: NSAttributedString?
+    @nonobjc final var plainLargeSubtitle: String?
+    @nonobjc final var keptLargeAttributedSubtitle: NSAttributedString?
+
     /// The title.
-    @objc var title: String?
-    /// The title with attributes.
-    @objc(attributedTitle) var __attributedTitle: NSAttributedString?
+    @objc var title: String? {
+        get { plainTitle }
+        set { plainTitle = newValue; keptAttributedTitle = nil }
+    }
+    /// The title with attributes; the plain title when none was set.
+    @objc(attributedTitle) var __attributedTitle: NSAttributedString? {
+        get { keptAttributedTitle ?? plainTitle.map { NSAttributedString(string: $0) } }
+        set { keptAttributedTitle = newValue?.copy() as? NSAttributedString; plainTitle = newValue?.string }
+    }
     /// A view in the title's place.
     @objc var titleView: UIView?
     /// A line below the title.
-    @objc var subtitle: String?
-    /// The subtitle with attributes.
-    @objc(attributedSubtitle) var __attributedSubtitle: NSAttributedString?
+    @objc var subtitle: String? {
+        get { plainSubtitle }
+        set { plainSubtitle = newValue; keptAttributedSubtitle = nil }
+    }
+    /// The subtitle with attributes; the plain subtitle when none was set.
+    @objc(attributedSubtitle) var __attributedSubtitle: NSAttributedString? {
+        get { keptAttributedSubtitle ?? plainSubtitle.map { NSAttributedString(string: $0) } }
+        set { keptAttributedSubtitle = newValue?.copy() as? NSAttributedString; plainSubtitle = newValue?.string }
+    }
     /// A view in the subtitle's place.
     @objc var subtitleView: UIView?
     /// The title when large.
     @objc var largeTitle: String?
     /// The subtitle under a large title.
-    @objc var largeSubtitle: String?
-    /// The large subtitle with attributes.
-    @objc(largeAttributedSubtitle) var __largeAttributedSubtitle: NSAttributedString?
+    @objc var largeSubtitle: String? {
+        get { plainLargeSubtitle }
+        set { plainLargeSubtitle = newValue; keptLargeAttributedSubtitle = nil }
+    }
+    /// The large subtitle with attributes; the plain one when none was set.
+    @objc(largeAttributedSubtitle) var __largeAttributedSubtitle: NSAttributedString? {
+        get { keptLargeAttributedSubtitle ?? plainLargeSubtitle.map { NSAttributedString(string: $0) } }
+        set { keptLargeAttributedSubtitle = newValue?.copy() as? NSAttributedString; plainLargeSubtitle = newValue?.string }
+    }
     /// A view in the large subtitle's place.
     @objc var largeSubtitleView: UIView?
     /// A line above the bar's row.
