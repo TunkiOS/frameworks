@@ -375,6 +375,15 @@ extension NSTextField {
     }
 
     /// Makes a field from an archive, with the text field cell it was archived with.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedTextFieldLayout(coder)
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeTextFieldState(coder)
+    }
 }
 #endif
