@@ -10,6 +10,34 @@
 
 #define HIDDEN __attribute__((visibility("hidden")))
 
+#pragma mark The platform
+
+#if TARGET_OS_OSX
+#define _MKFont NSFont
+#define _MKBezierPath NSBezierPath
+#define MKNoInsets NSEdgeInsetsZero
+#else
+#define _MKFont UIFont
+#define _MKBezierPath UIBezierPath
+#define MKNoInsets UIEdgeInsetsZero
+#endif
+/// Draws a view again, soon.
+extern HIDDEN void MKRedraw(_MKView *view);
+/// Changes a view's size. It keeps its origin on the Mac, and its center elsewhere.
+extern HIDDEN void MKSetSize(_MKView *view, CGSize size);
+extern HIDDEN void MKSetCenter(_MKView *view, CGPoint center);
+/// How many pixels a point of a view has.
+extern HIDDEN CGFloat MKScaleOfView(_MKView *view);
+/// Where a view draws now.
+extern HIDDEN CGContextRef MKCurrentContext(void);
+/// An image that a block draws, with y going down.
+extern HIDDEN _MKImage *MKImageDrawnBy(CGSize size, CGFloat scale, void (^draw)(CGRect rect));
+/// Draws the shape of an image in a color, in a view whose y goes down.
+extern HIDDEN void MKDrawTinted(_MKImage *image, _MKColor *color, CGRect rect);
+extern HIDDEN _MKFont *MKMediumFont(CGFloat size);
+/// The color behind the controls on the map.
+extern HIDDEN _MKColor *MKControlColor(void);
+
 #pragma mark Shapes
 
 /// Moves each point to the side of the world that is nearer to the one before it, and gives the points for coordinates.
@@ -54,8 +82,8 @@ extern HIDDEN id MKViewportCreate(CGSize size) NS_RETURNS_RETAINED;
 extern HIDDEN void MKViewportResize(id viewport, CGSize size);
 extern HIDDEN MKMapRect MKViewportGetRect(id viewport);
 extern HIDDEN MKCoordinateRegion MKViewportGetRegion(id viewport);
-extern HIDDEN MKMapRect MKViewportFit(id viewport, MKMapRect rect, NSEdgeInsets padding);
-extern HIDDEN void MKViewportShowRect(id viewport, MKMapRect rect, NSEdgeInsets padding);
+extern HIDDEN MKMapRect MKViewportFit(id viewport, MKMapRect rect, _MKEdgeInsets padding);
+extern HIDDEN void MKViewportShowRect(id viewport, MKMapRect rect, _MKEdgeInsets padding);
 extern HIDDEN void MKViewportShowRegion(id viewport, MKCoordinateRegion region);
 extern HIDDEN void MKViewportMove(id viewport, CLLocationCoordinate2D center);
 extern HIDDEN double MKViewportGetDistance(id viewport);
@@ -81,7 +109,7 @@ extern HIDDEN MKMapType MKMapTypeForConfiguration(MKMapConfiguration *configurat
 extern HIDDEN MKMapConfiguration *MKConfigurationForMapType(MKMapType type, MKMapConfiguration *old);
 
 /// The color of land where there is no map.
-extern HIDDEN NSColor *MKLandColor(void);
+extern HIDDEN _MKColor *MKLandColor(void);
 
 @interface MKUserLocation ()
 - (void)_setLocation:(CLLocation *)location updating:(BOOL)updating;
@@ -95,6 +123,8 @@ extern HIDDEN NSColor *MKLandColor(void);
 
 @interface MKAnnotationView ()
 - (void)_setReuseIdentifier:(NSString *)identifier;
+/// Goes to a state, which the map's delegate is told.
+- (void)_dragTo:(MKAnnotationViewDragState)state;
 /// The map that shows the view.
 @property (nonatomic, weak) MKMapView *_map;
 @end
@@ -105,7 +135,27 @@ extern HIDDEN NSColor *MKLandColor(void);
 - (void)_moveAnnotationView:(MKAnnotationView *)view by:(CGSize)offset;
 - (void)_annotationView:(MKAnnotationView *)view changedDragState:(MKAnnotationViewDragState)state from:(MKAnnotationViewDragState)old;
 - (void)_zoomBy:(double)factor;
+/// Draws a view again whenever the map shows something else or follows the person in another way.
+- (void)_redrawWithMap:(_MKView *)view;
 @end
+
+/// Draws a bar and the distance that it is long on a map, at the top or the bottom of a rectangle and one of its sides.
+extern HIDDEN void MKDrawScale(MKMapView *map, CGRect place, NSTextAlignment side);
 
 /// Draws overlays into a picture whose top left is a rectangle's, at a number of its points for each of the map's.
 extern HIDDEN void MKDrawRenderers(NSArray<MKOverlayRenderer *> *renderers, MKMapRect rect, double scale, CGRect dirty, CGContextRef context);
+
+#if !TARGET_OS_OSX
+@interface MKOverlayView ()
+/// Called with what to draw again, which is the null rectangle for everything.
+@property (nonatomic, copy) void (^_changeHandler)(MKMapRect rect);
+/// Puts the view where its overlay is, so that its points start at the corner of that.
+- (void)_attach;
+@end
+
+/// Draws with a view, for a map that knows only renderers.
+HIDDEN @interface MKOverlayViewRenderer : MKOverlayRenderer
+- (instancetype)initWithView:(MKOverlayView *)view;
+@property (nonatomic, readonly) MKOverlayView *view;
+@end
+#endif

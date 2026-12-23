@@ -10,7 +10,7 @@ enum __attribute__((enum_extensibility(open))) MKMapType : NSUInteger;
 typedef enum MKMapType MKMapType;
 
 /// What a map looks like, the older way.
-enum API_AVAILABLE(macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos) MKMapType : NSUInteger {
+enum API_AVAILABLE(ios(3.0), macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos) MKMapType : NSUInteger {
     /// Drawn.
     MKMapTypeStandard = 0,
     /// Photographs.
@@ -18,11 +18,11 @@ enum API_AVAILABLE(macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos) MKMapType : 
     /// Photographs with names.
     MKMapTypeHybrid,
     /// Photographs with hills.
-    MKMapTypeSatelliteFlyover API_AVAILABLE(macos(10.11)),
+    MKMapTypeSatelliteFlyover API_AVAILABLE(ios(9.0), macos(10.11)),
     /// Photographs with hills and names.
-    MKMapTypeHybridFlyover API_AVAILABLE(macos(10.11)),
+    MKMapTypeHybridFlyover API_AVAILABLE(ios(9.0), macos(10.11)),
     /// Drawn in weak colors.
-    MKMapTypeMutedStandard API_AVAILABLE(macos(10.13), tvos(11.0))
+    MKMapTypeMutedStandard API_AVAILABLE(ios(11.0), macos(10.13), tvos(11.0))
 };
 /// The domain of this framework's errors.
 __attribute__((visibility("default"))) extern NSString *MKErrorDomain API_AVAILABLE(tvos(9.2));
@@ -40,7 +40,7 @@ enum API_AVAILABLE(macos(10.9), ios(3.0), tvos(9.2), watchos(1.0)) MKErrorCode :
     /// There is no such place.
     MKErrorPlacemarkNotFound,
     /// There is no way.
-    MKErrorDirectionsNotFound API_AVAILABLE(macos(10.9)),
+    MKErrorDirectionsNotFound API_AVAILABLE(ios(7.0), macos(10.9)),
     /// The GeoJSON can't be read.
     MKErrorDecodingFailed API_AVAILABLE(ios(13.0), tvos(13.0), macos(10.15), watchos(6.0))
 };

@@ -75,3 +75,16 @@
 #import <MapKit/MKLookAroundViewController.h>
 #import <MapKit/MKMapItemDetailViewController.h>
 #import <MapKit/MKSelectionAccessory.h>
+#if !TARGET_OS_OSX
+#import <MapKit/MKCircleView.h>
+#import <MapKit/MKIconStyle.h>
+#import <MapKit/MKMapFeatureAnnotation.h>
+#import <MapKit/MKOverlayPathView.h>
+#import <MapKit/MKOverlayView.h>
+#import <MapKit/MKPolygonView.h>
+#import <MapKit/MKPolylineView.h>
+#import <MapKit/MKReverseGeocoder.h>
+#import <MapKit/MKScaleView.h>
+#import <MapKit/MKUserTrackingBarButtonItem.h>
+#import <MapKit/MKUserTrackingButton.h>
+#endif

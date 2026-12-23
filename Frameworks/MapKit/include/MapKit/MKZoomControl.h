@@ -1,7 +1,6 @@
 #pragma once
 #include <os/availability.h>
 #import <MapKit/MKFoundation.h>
-#import <AppKit/AppKit.h>
 
 @class MKMapView;
 
@@ -9,14 +8,16 @@
 extern "C" {
 #endif
 
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 /// Zooms a map.
 API_AVAILABLE(macos(11.0), macCatalyst(14.0)) API_UNAVAILABLE(ios, watchos, tvos)
-@interface MKZoomControl : NSView
+@interface MKZoomControl : _MKView
 /// Makes one for a map.
 + (nonnull instancetype)zoomControlWithMapView:(nullable MKMapView *)mapView;
 /// The map.
 @property (nonatomic, weak, nullable) MKMapView *mapView;
 @end
+#endif
 
 #ifdef __cplusplus
 }

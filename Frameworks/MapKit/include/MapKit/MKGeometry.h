@@ -59,43 +59,43 @@ typedef struct {
 /// How many points of the screen a point of the map takes.
 typedef CGFloat MKZoomScale;
 /// How large the world is.
-__attribute__((visibility("default"))) extern const MKMapSize MKMapSizeWorld API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern const MKMapSize MKMapSizeWorld API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// The whole world.
-__attribute__((visibility("default"))) extern const MKMapRect MKMapRectWorld API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern const MKMapRect MKMapRectWorld API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// Where a place is on the map.
-__attribute__((visibility("default"))) extern MKMapPoint MKMapPointForCoordinate(CLLocationCoordinate2D coordinate) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern MKMapPoint MKMapPointForCoordinate(CLLocationCoordinate2D coordinate) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// Which place is at a point of the map.
-__attribute__((visibility("default"))) extern CLLocationCoordinate2D MKCoordinateForMapPoint(MKMapPoint mapPoint) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern CLLocationCoordinate2D MKCoordinateForMapPoint(MKMapPoint mapPoint) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// How many meters a point of the map has at a latitude.
-__attribute__((visibility("default"))) extern CLLocationDistance MKMetersPerMapPointAtLatitude(CLLocationDegrees latitude) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern CLLocationDistance MKMetersPerMapPointAtLatitude(CLLocationDegrees latitude) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// How many points of the map a meter has at a latitude.
-__attribute__((visibility("default"))) extern double MKMapPointsPerMeterAtLatitude(CLLocationDegrees latitude) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern double MKMapPointsPerMeterAtLatitude(CLLocationDegrees latitude) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// How many meters it is from one point to another.
-__attribute__((visibility("default"))) extern CLLocationDistance MKMetersBetweenMapPoints(MKMapPoint a, MKMapPoint b) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern CLLocationDistance MKMetersBetweenMapPoints(MKMapPoint a, MKMapPoint b) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// No rectangle at all, such as when two have nothing in common.
-__attribute__((visibility("default"))) extern const MKMapRect MKMapRectNull API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern const MKMapRect MKMapRectNull API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// The smallest rectangle with both in it.
-__attribute__((visibility("default"))) extern MKMapRect MKMapRectUnion(MKMapRect rect1, MKMapRect rect2) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern MKMapRect MKMapRectUnion(MKMapRect rect1, MKMapRect rect2) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// What two rectangles have in common.
-__attribute__((visibility("default"))) extern MKMapRect MKMapRectIntersection(MKMapRect rect1, MKMapRect rect2) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern MKMapRect MKMapRectIntersection(MKMapRect rect1, MKMapRect rect2) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// A rectangle that is smaller on each side.
-__attribute__((visibility("default"))) extern MKMapRect MKMapRectInset(MKMapRect rect, double dx, double dy) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern MKMapRect MKMapRectInset(MKMapRect rect, double dx, double dy) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// A rectangle that was moved.
-__attribute__((visibility("default"))) extern MKMapRect MKMapRectOffset(MKMapRect rect, double dx, double dy) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern MKMapRect MKMapRectOffset(MKMapRect rect, double dx, double dy) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// Cuts a strip from an edge, and gives it and what is left.
-__attribute__((visibility("default"))) extern void MKMapRectDivide(MKMapRect rect, MKMapRect * _Nonnull slice, MKMapRect * _Nonnull remainder, double amount, CGRectEdge edge) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern void MKMapRectDivide(MKMapRect rect, MKMapRect * _Nonnull slice, MKMapRect * _Nonnull remainder, double amount, CGRectEdge edge) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// Whether a point is in a rectangle.
-__attribute__((visibility("default"))) extern BOOL MKMapRectContainsPoint(MKMapRect rect, MKMapPoint point) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern BOOL MKMapRectContainsPoint(MKMapRect rect, MKMapPoint point) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// Whether a rectangle is in another.
-__attribute__((visibility("default"))) extern BOOL MKMapRectContainsRect(MKMapRect rect1, MKMapRect rect2) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern BOOL MKMapRectContainsRect(MKMapRect rect1, MKMapRect rect2) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// Whether two rectangles have something in common.
-__attribute__((visibility("default"))) extern BOOL MKMapRectIntersectsRect(MKMapRect rect1, MKMapRect rect2) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern BOOL MKMapRectIntersectsRect(MKMapRect rect1, MKMapRect rect2) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// The region that a rectangle shows.
-__attribute__((visibility("default"))) extern MKCoordinateRegion MKCoordinateRegionForMapRect(MKMapRect rect) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern MKCoordinateRegion MKCoordinateRegionForMapRect(MKMapRect rect) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// Whether a rectangle goes over the edge of the world.
-__attribute__((visibility("default"))) extern BOOL MKMapRectSpans180thMeridian(MKMapRect rect) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern BOOL MKMapRectSpans180thMeridian(MKMapRect rect) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 /// What goes over the edge, moved to the other side.
-__attribute__((visibility("default"))) extern MKMapRect MKMapRectRemainder(MKMapRect rect) API_AVAILABLE(macos(10.9), tvos(9.2));
+__attribute__((visibility("default"))) extern MKMapRect MKMapRectRemainder(MKMapRect rect) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2));
 
 /// A point of the flat map.
 NS_INLINE MKMapPoint MKMapPointMake(double x, double y) { return (MKMapPoint){x, y}; }

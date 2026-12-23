@@ -1,6 +1,6 @@
 #pragma once
 #include <os/availability.h>
-#import <AppKit/NSViewController.h>
+#import <MapKit/MKFoundation.h>
 
 @class MKMapItemDetailSelectionAccessoryPresentationStyle;
 
@@ -40,13 +40,13 @@ API_AVAILABLE(ios(18.0), macos(15.0), visionos(2.0)) API_UNAVAILABLE(watchos, tv
 /// Not for programs.
 - (nonnull instancetype)init __attribute__((unavailable));
 /// Where it fits, over a view controller if need be.
-+ (nonnull MKMapItemDetailSelectionAccessoryPresentationStyle *)automaticWithPresentationViewController:(nullable NSViewController *)presentationViewController __attribute__((swift_private));
++ (nonnull MKMapItemDetailSelectionAccessoryPresentationStyle *)automaticWithPresentationViewController:(nullable _MKViewController *)presentationViewController __attribute__((swift_private));
 /// In a bubble.
 @property (readonly, nonatomic, strong, class) MKMapItemDetailSelectionAccessoryPresentationStyle * _Nonnull callout;
 /// In a bubble of a size.
 + (nonnull MKMapItemDetailSelectionAccessoryPresentationStyle *)calloutWithCalloutStyle:(MKMapItemDetailSelectionAccessoryCalloutStyle)style __attribute__((swift_private));
 /// In a sheet over a view controller.
-+ (nonnull MKMapItemDetailSelectionAccessoryPresentationStyle *)sheetPresentedFromViewController:(nonnull NSViewController *)viewController __attribute__((swift_name("sheet(presentedFrom:)")));
++ (nonnull MKMapItemDetailSelectionAccessoryPresentationStyle *)sheetPresentedFromViewController:(nonnull _MKViewController *)viewController __attribute__((swift_name("sheet(presentedFrom:)")));
 /// In Maps.
 @property (readonly, nonatomic, strong, class) MKMapItemDetailSelectionAccessoryPresentationStyle * _Nonnull openInMaps;
 @end

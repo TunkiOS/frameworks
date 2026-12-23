@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 /// Draws a polygon.
-__attribute__((visibility("default"))) API_AVAILABLE(macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos)
+__attribute__((visibility("default"))) API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos)
 @interface MKPolygonRenderer : MKOverlayPathRenderer
 /// Makes one for a polygon.
 - (nonnull instancetype)initWithPolygon:(nonnull MKPolygon *)polygon;

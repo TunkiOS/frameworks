@@ -16,15 +16,15 @@ API_AVAILABLE(ios(11.0), tvos(11.0), macos(11.0)) API_UNAVAILABLE(watchos)
 /// When the second title is shown.
 @property (nonatomic) MKFeatureVisibility subtitleVisibility;
 /// The color of the balloon.
-@property (copy, nonatomic, nullable) NSColor *markerTintColor;
+@property (copy, nonatomic, nullable) _MKColor *markerTintColor;
 /// The color of what is in it.
-@property (copy, nonatomic, nullable) NSColor *glyphTintColor;
+@property (copy, nonatomic, nullable) _MKColor *glyphTintColor;
 /// The text in it.
 @property (copy, nonatomic, nullable) NSString *glyphText;
 /// The image in it.
-@property (copy, nonatomic, nullable) NSImage *glyphImage;
+@property (copy, nonatomic, nullable) _MKImage *glyphImage;
 /// The image in it when it is selected.
-@property (copy, nonatomic, nullable) NSImage *selectedGlyphImage;
+@property (copy, nonatomic, nullable) _MKImage *selectedGlyphImage;
 /// Whether it moves when it comes.
 @property (nonatomic) BOOL animatesWhenAdded;
 @end

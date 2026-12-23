@@ -242,6 +242,16 @@ HIDDEN @interface MKPendingAnswer : NSObject
     _mapItemIdentifier = identifier;
     return self;
 }
+#if !TARGET_OS_OSX
+@synthesize mapFeatureAnnotation = _mapFeatureAnnotation;
+- (instancetype)initWithMapFeatureAnnotation:(MKMapFeatureAnnotation *)annotation {
+    if (!(self = [super init])) return nil;
+    _answer = [MKPendingAnswer new];
+    _mapFeatureAnnotation = annotation;
+    return self;
+}
+- (MKMapFeatureAnnotation *)featureAnnotation { return (MKMapFeatureAnnotation * _Nonnull)_mapFeatureAnnotation; }
+#endif
 - (BOOL)isLoading { return _answer.isLoading; }
 - (BOOL)isCancelled { return _answer.isCancelled; }
 - (void)getMapItemWithCompletionHandler:(void (^)(MKMapItem *, NSError *))handler { [_answer answer:^{ handler(nil, MKNoServiceError()); }]; }
@@ -280,8 +290,15 @@ HIDDEN @interface MKPendingAnswer : NSObject
 
 @implementation MKLookAroundSnapshotOptions
 @synthesize pointOfInterestFilter = _pointOfInterestFilter, size = _size;
+#if !TARGET_OS_OSX
+@synthesize traitCollection = _traitCollection;
+#endif
 - (instancetype)init {
-    if ((self = [super init])) _size = CGSizeMake(256, 256);
+    if (!(self = [super init])) return nil;
+    _size = CGSizeMake(256, 256);
+#if !TARGET_OS_OSX
+    _traitCollection = UIScreen.mainScreen.traitCollection;
+#endif
     return self;
 }
 @end
@@ -313,7 +330,7 @@ HIDDEN @interface MKPendingAnswer : NSObject
     if ((self = [super initWithCoder:coder])) _navigationEnabled = _showsRoadLabels = YES;
     return self;
 }
-- (void)loadView { self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 400, 300)]; }
+- (void)loadView { self.view = [[_MKView alloc] initWithFrame:CGRectMake(0, 0, 400, 300)]; }
 - (void)setScene:(MKLookAroundScene *)scene {
     if ([_delegate respondsToSelector:@selector(lookAroundViewControllerWillUpdateScene:)]) [_delegate lookAroundViewControllerWillUpdateScene:self];
     _scene = scene;
@@ -331,25 +348,41 @@ HIDDEN @interface MKPendingAnswer : NSObject
 @implementation MKMapSnapshotOptions {
     id _shown;
     double _pitch, _heading;
+#if !TARGET_OS_OSX
+    UITraitCollection *_traitCollection;
+#endif
 }
-@synthesize preferredConfiguration = _preferredConfiguration, showsBuildings = _showsBuildings, size = _size, appearance = _appearance;
+@synthesize preferredConfiguration = _preferredConfiguration, showsBuildings = _showsBuildings, size = _size;
+#if TARGET_OS_OSX
+@synthesize appearance = _appearance;
+#endif
 - (instancetype)init {
     if (!(self = [super init])) return nil;
-    _size = NSMakeSize(256, 256);
+    _size = CGSizeMake(256, 256);
     _showsBuildings = YES;
     _preferredConfiguration = [[MKStandardMapConfiguration alloc] init];
     _shown = MKViewportCreate(_size);
     return self;
 }
 - (id)_viewport { return _shown; }
-- (void)setSize:(NSSize)size {
+#if !TARGET_OS_OSX
+- (UITraitCollection *)traitCollection {
+    if (!_traitCollection) _traitCollection = UIScreen.mainScreen.traitCollection;
+    return _traitCollection;
+}
+- (void)setTraitCollection:(UITraitCollection *)traits { _traitCollection = [traits copy]; }
+// The scale is the one of the traits.
+- (CGFloat)scale { return self.traitCollection.displayScale; }
+- (void)setScale:(CGFloat)scale { _traitCollection = [UITraitCollection traitCollectionWithTraitsFromCollections:@[self.traitCollection, [UITraitCollection traitCollectionWithDisplayScale:scale]]]; }
+#endif
+- (void)setSize:(CGSize)size {
     MKMapRect rect = MKViewportGetRect(_shown);
     _size = size;
     MKViewportResize(_shown, size);
-    MKViewportShowRect(_shown, rect, NSEdgeInsetsZero);
+    MKViewportShowRect(_shown, rect, MKNoInsets);
 }
 - (MKMapRect)mapRect { return MKViewportGetRect(_shown); }
-- (void)setMapRect:(MKMapRect)rect { MKViewportShowRect(_shown, rect, NSEdgeInsetsZero); }
+- (void)setMapRect:(MKMapRect)rect { MKViewportShowRect(_shown, rect, MKNoInsets); }
 - (MKCoordinateRegion)region { return MKViewportGetRegion(_shown); }
 - (void)setRegion:(MKCoordinateRegion)region { MKViewportShowRegion(_shown, region); }
 - (MKMapCamera *)camera { return [MKMapCamera cameraLookingAtCenterCoordinate:self.region.center fromDistance:MKViewportGetDistance(_shown) pitch:_pitch heading:_heading]; }
@@ -374,7 +407,11 @@ HIDDEN @interface MKPendingAnswer : NSObject
     copy->_heading = _heading;
     copy->_preferredConfiguration = [_preferredConfiguration copy];
     copy->_showsBuildings = _showsBuildings;
+#if TARGET_OS_OSX
     copy->_appearance = _appearance;
+#else
+    copy->_traitCollection = _traitCollection;
+#endif
     return copy;
 }
 @end
@@ -387,19 +424,28 @@ HIDDEN @interface MKPendingAnswer : NSObject
     if (!(self = [super init])) return nil;
     _options = options;
     // There is no map to draw, only the color of its land.
-    _image = [NSImage imageWithSize:options.size flipped:NO drawingHandler:^BOOL(NSRect rect) {
+#if TARGET_OS_OSX
+    CGFloat scale = 1;
+#else
+    CGFloat scale = options.scale;
+#endif
+    _image = MKImageDrawnBy(options.size, scale, ^(CGRect rect) {
         [MKLandColor() setFill];
-        NSRectFill(rect);
-        return YES;
-    }];
+        CGContextFillRect(MKCurrentContext(), rect);
+    });
     return self;
 }
+#if TARGET_OS_OSX
 - (NSAppearance *)appearance { return _options.appearance ?: NSAppearance.currentDrawingAppearance; }
 /// The picture's points go up.
-- (NSPoint)pointForCoordinate:(CLLocationCoordinate2D)coordinate {
+- (CGPoint)pointForCoordinate:(CLLocationCoordinate2D)coordinate {
     CGPoint position = MKViewportGetPosition(_options._viewport, MKMapPointForCoordinate(coordinate));
-    return NSMakePoint(position.x, _options.size.height - position.y);
+    return CGPointMake(position.x, _options.size.height - position.y);
 }
+#else
+- (UITraitCollection *)traitCollection { return _options.traitCollection; }
+- (CGPoint)pointForCoordinate:(CLLocationCoordinate2D)coordinate { return MKViewportGetPosition(_options._viewport, MKMapPointForCoordinate(coordinate)); }
+#endif
 @end
 
 @implementation MKMapSnapshotter {

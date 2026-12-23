@@ -2,19 +2,18 @@
 #include <os/availability.h>
 #import <MapKit/MKFoundation.h>
 #import <MapKit/MKOverlayRenderer.h>
-#import <AppKit/AppKit.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /// Draws a shape that has an outline.
-__attribute__((visibility("default"))) API_AVAILABLE(macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos)
+__attribute__((visibility("default"))) API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos)
 @interface MKOverlayPathRenderer : MKOverlayRenderer
 /// The color of its inside.
-@property (strong, nullable) NSColor *fillColor;
+@property (strong, nullable) _MKColor *fillColor;
 /// The color of its line.
-@property (strong, nullable) NSColor *strokeColor;
+@property (strong, nullable) _MKColor *strokeColor;
 /// How wide the line is, or 0 for as wide as a road.
 @property CGFloat lineWidth;
 /// What corners look like.

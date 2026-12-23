@@ -9,7 +9,7 @@ extern "C" {
 #endif
 
 /// Draws a shape. The subclasses are the kinds.
-__attribute__((visibility("default"))) API_AVAILABLE(macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos)
+__attribute__((visibility("default"))) API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos)
 @interface MKOverlayRenderer : NSObject
 /// Makes one for a shape.
 - (nonnull instancetype)initWithOverlay:(nonnull id<MKOverlay>)overlay __attribute__((objc_designated_initializer));
@@ -42,7 +42,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.9), tvos(9.2)) API
 @end
 
 /// How wide a road is drawn at a scale.
-__attribute__((visibility("default"))) extern CGFloat MKRoadWidthAtZoomScale(MKZoomScale zoomScale) API_AVAILABLE(macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos);
+__attribute__((visibility("default"))) extern CGFloat MKRoadWidthAtZoomScale(MKZoomScale zoomScale) API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos);
 
 #ifdef __cplusplus
 }

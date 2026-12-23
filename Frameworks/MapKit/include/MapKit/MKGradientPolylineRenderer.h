@@ -13,9 +13,9 @@ API_AVAILABLE(ios(14.0), tvos(14.0), macos(11.0)) API_UNAVAILABLE(watchos)
 /// Where the colors are, from 0 to 1.
 @property (readonly, copy, nonatomic) NSArray<NSNumber *> *locations __attribute__((swift_private));
 /// The colors.
-@property (readonly, copy, nonatomic) NSArray<NSColor *> * _Nonnull colors;
+@property (readonly, copy, nonatomic) NSArray<_MKColor *> * _Nonnull colors;
 /// Sets the colors and where they are.
-- (void)setColors:(nonnull NSArray<NSColor *> *)colors atLocations:(nonnull NSArray<NSNumber *> *)locations __attribute__((swift_private));
+- (void)setColors:(nonnull NSArray<_MKColor *> *)colors atLocations:(nonnull NSArray<NSNumber *> *)locations __attribute__((swift_private));
 @end
 
 #ifdef __cplusplus

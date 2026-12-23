@@ -72,13 +72,13 @@ API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.2), watchos(1.0))
 /// How many seconds.
 @property (readonly, nonatomic) NSTimeInterval expectedTravelTime;
 /// How many meters it is.
-@property (readonly, nonatomic) CLLocationDistance distance API_AVAILABLE(macos(10.11));
+@property (readonly, nonatomic) CLLocationDistance distance API_AVAILABLE(ios(9.0), macos(10.11));
 /// When someone is there.
-@property (readonly, nonatomic) NSDate *expectedArrivalDate API_AVAILABLE(macos(10.11));
+@property (readonly, nonatomic) NSDate *expectedArrivalDate API_AVAILABLE(ios(9.0), macos(10.11));
 /// When they leave.
-@property (readonly, nonatomic) NSDate *expectedDepartureDate API_AVAILABLE(macos(10.11));
+@property (readonly, nonatomic) NSDate *expectedDepartureDate API_AVAILABLE(ios(9.0), macos(10.11));
 /// By what.
-@property (readonly, nonatomic) MKDirectionsTransportType transportType API_AVAILABLE(macos(10.11));
+@property (readonly, nonatomic) MKDirectionsTransportType transportType API_AVAILABLE(ios(9.0), macos(10.11));
 @end
 
 #ifdef __cplusplus

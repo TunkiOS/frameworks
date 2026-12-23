@@ -16,6 +16,10 @@ API_AVAILABLE(ios(16.0), macos(13.0)) API_UNAVAILABLE(watchos, tvos)
 @property (copy, nonatomic, nullable) MKPointOfInterestFilter *pointOfInterestFilter;
 /// How large it is.
 @property (assign, nonatomic) CGSize size;
+#if !TARGET_OS_OSX
+/// The traits to make the picture with.
+@property (copy, nonatomic) UITraitCollection * _Nonnull traitCollection;
+#endif
 @end
 
 #ifdef __cplusplus

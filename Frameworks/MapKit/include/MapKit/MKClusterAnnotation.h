@@ -7,7 +7,7 @@ extern "C" {
 #endif
 
 /// Several things in one place.
-__attribute__((visibility("default"))) API_AVAILABLE(macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos)
+__attribute__((visibility("default"))) API_AVAILABLE(ios(11.0), macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos)
 @interface MKClusterAnnotation : NSObject <MKAnnotation>
 /// The title.
 @property (copy, nonatomic, nullable) NSString *title;

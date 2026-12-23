@@ -29,7 +29,7 @@ API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.2), watchos(1.0))
 /// Makes a camera at a place that looks at another.
 + (nonnull instancetype)cameraLookingAtCenterCoordinate:(CLLocationCoordinate2D)centerCoordinate fromEyeCoordinate:(CLLocationCoordinate2D)eyeCoordinate eyeAltitude:(CLLocationDistance)eyeAltitude;
 /// Makes a camera that looks at a place.
-+ (nonnull instancetype)cameraLookingAtCenterCoordinate:(CLLocationCoordinate2D)centerCoordinate fromDistance:(CLLocationDistance)distance pitch:(CGFloat)pitch heading:(CLLocationDirection)heading API_AVAILABLE(macos(10.11));
++ (nonnull instancetype)cameraLookingAtCenterCoordinate:(CLLocationCoordinate2D)centerCoordinate fromDistance:(CLLocationDistance)distance pitch:(CGFloat)pitch heading:(CLLocationDirection)heading API_AVAILABLE(ios(9.0), macos(10.11));
 /// Makes a camera that shows something well.
 + (nonnull instancetype)cameraLookingAtMapItem:(nonnull MKMapItem *)mapItem forViewSize:(CGSize)viewSize allowPitch:(BOOL)allowPitch API_AVAILABLE(ios(16.0), macos(13.0), tvos(16.0), watchos(9.0));
 @end
