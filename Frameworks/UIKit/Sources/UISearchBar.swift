@@ -14,7 +14,9 @@ struct SearchIconKey: Hashable {
 
 @objc @implementation
 extension UISearchBar {
-    @nonobjc final var textValue = ""
+    /// The field the text is kept and edited in.
+    @nonobjc final let searchField = UISearchTextField(frame: .zero)
+    @nonobjc final var lookToDictate = false
     @nonobjc final var translucentValue = true
     @nonobjc final var enabledValue = true
     @nonobjc final var resultsSelectedValue = false
@@ -47,9 +49,9 @@ extension UISearchBar {
 
     /// The text; nil is kept as the empty string. Setting it does not tell the delegate.
     @objc var text: String? {
-        get { textValue }
+        get { searchField.text ?? "" }
         set {
-            textValue = newValue ?? ""
+            searchField.text = newValue ?? ""
             setNeedsDisplay()
             textObserver?()
         }
@@ -62,7 +64,11 @@ extension UISearchBar {
 
     /// What the empty field shows.
     @objc var placeholder: String? {
-        didSet { setNeedsDisplay() }
+        get { searchField.placeholder }
+        set {
+            searchField.placeholder = newValue
+            setNeedsDisplay()
+        }
     }
 
     /// Whether the bookmark button shows; false at first.
@@ -275,6 +281,7 @@ extension UISearchBar {
             ctx.addPath(CGPath(roundedRect: field, cornerWidth: 10, cornerHeight: 10, transform: nil))
             ctx.fillPath()
         }
+        let textValue = text ?? ""
         let shown = textValue.isEmpty ? (placeholder ?? "") : textValue
         let color = textValue.isEmpty || !enabledValue ? UIColor.gray : UIColor.black
         let textAttributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
