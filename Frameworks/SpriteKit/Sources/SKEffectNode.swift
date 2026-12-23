@@ -71,10 +71,7 @@ extension SKEffectNode {
         super.init()
         install()
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        install()
-    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
     var warpGeometry: SKWarpGeometry? {
         get { warpReference }
         set { warpReference = newValue; effect.warpGeometry = (newValue as? SKWarpGeometryGrid)?.engineGrid }
@@ -89,4 +86,8 @@ extension SKEffectNode {
         node.retainedOwner = self
         engineNode = node
     }
+}
+
+extension SKEffectNode {
+    @objc(sk_installEngineNode) override func installEngineNode() { install() }
 }
