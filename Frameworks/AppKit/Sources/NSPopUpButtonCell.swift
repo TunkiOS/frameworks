@@ -32,6 +32,7 @@ extension NSPopUpButtonCell {
     @objc(initWithCoder:) public required init(coder: NSCoder) {
         super.init(coder: coder)
         setUp(pullsDown: false)
+        applyArchivedPopUpState(coder)
     }
 
     /// Makes a pop-up cell with an empty menu.
@@ -397,6 +398,12 @@ extension NSPopUpButtonCell {
         let lineHeight = self.lineHeight
         let rect = NSRect(x: bezel.minX + 8, y: bezel.midY - lineHeight / 2, width: max(0, bezel.width - (popUpArrow == .noArrow ? 8 : 30)), height: lineHeight)
         NSAttributedString(string: text, attributes: textAttributes(color: nil)).draw(with: rect, options: [.truncatesLastVisibleLine])
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writePopUpButtonCellState(coder)
     }
 }
 
