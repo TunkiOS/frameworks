@@ -2,10 +2,11 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIEdgeInsets.h>
 #import <UIKit/UIColor.h>
+#import <CoreImage/CoreImage.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class UITraitCollection;
+@class UITraitCollection, UIImageAsset, UIImageConfiguration, UIImageSymbolConfiguration, UIGraphicsImageRendererFormat;
 
 /// How an image's pixels are turned before they are shown.
 typedef NS_ENUM(NSInteger, UIImageOrientation) {
@@ -50,10 +51,12 @@ typedef NS_ENUM(NSInteger, UIImageRenderingMode) {
 /// and an orientation. It is immutable: every change makes a new image.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(2.0), macCatalyst(13.1))
-@interface UIImage : NSObject
+@interface UIImage : NSObject <NSSecureCoding>
 
 /// An image with no pixels and no size.
 - (instancetype)init;
+/// An image read from an archive: its pixels, scale, orientation and rendering mode.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 /// An image of the pixels of a Core Graphics image, at scale 1 and upright.
 - (instancetype)initWithCGImage:(CGImageRef)cgImage API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// An image of a Core Graphics image with a scale and an orientation.
@@ -160,10 +163,139 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 
 @end
 
+/// Images from Core Image, animations, baselines, configurations, assets,
+/// right-to-left flipping, and images prepared for display.
+@interface UIImage (UIImageExtras)
+
+/// An image of a Core Image image at scale 1; it has no Core Graphics image.
++ (UIImage *)imageWithCIImage:(CIImage *)ciImage NS_SWIFT_NAME(image(ciImage:)) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+/// An image of a Core Image image at a scale and orientation.
++ (UIImage *)imageWithCIImage:(CIImage *)ciImage scale:(CGFloat)scale orientation:(UIImageOrientation)orientation NS_SWIFT_NAME(image(ciImage:scale:orientation:)) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+/// The same as `imageWithCIImage:`.
+- (instancetype)initWithCIImage:(CIImage *)ciImage API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+/// The same as `imageWithCIImage:scale:orientation:`.
+- (instancetype)initWithCIImage:(CIImage *)ciImage scale:(CGFloat)scale orientation:(UIImageOrientation)orientation API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+/// The Core Image image the image was made from, or nil.
+@property (nullable, nonatomic, readonly) CIImage *CIImage API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+
+/// An image that shows the images in turn over the duration; the first
+/// gives its size and pixels. Nil for no images.
++ (nullable UIImage *)animatedImageWithImages:(NSArray<UIImage *> *)images duration:(NSTimeInterval)duration API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+/// An animated image of the files of a name followed by 0, 1, 2 and so on
+/// (or starting at 1); nil when there are none.
++ (nullable UIImage *)animatedImageNamed:(NSString *)name duration:(NSTimeInterval)duration API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+/// The same, each image resizable with caps that tile.
++ (nullable UIImage *)animatedResizableImageNamed:(NSString *)name capInsets:(UIEdgeInsets)capInsets duration:(NSTimeInterval)duration API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+/// The same, with a resizing mode.
++ (nullable UIImage *)animatedResizableImageNamed:(NSString *)name capInsets:(UIEdgeInsets)capInsets resizingMode:(UIImageResizingMode)resizingMode duration:(NSTimeInterval)duration API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+/// The frames of an animated image; nil for others.
+@property (nullable, nonatomic, readonly) NSArray<UIImage *> *images API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+/// The time all the frames take; 0 for an image that does not animate.
+@property (nonatomic, readonly) NSTimeInterval duration API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+
+/// The distance of the baseline from the bottom; 0 when there is none.
+@property (nonatomic, readonly) CGFloat baselineOffsetFromBottom NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// Whether the image has a baseline.
+@property (nonatomic, readonly) BOOL hasBaseline NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// A copy with a baseline this far from the bottom.
+- (UIImage *)imageWithBaselineOffsetFromBottom:(CGFloat)baselineOffset API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// A copy with no baseline.
+- (UIImage *)imageWithoutBaseline API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+
+/// Whether the image is a symbol.
+@property (nonatomic, readonly, getter=isSymbolImage) BOOL symbolImage API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// The configuration the image was made for: a symbol's, or for other
+/// images one of their scale.
+@property (nullable, nonatomic, copy, readonly) __kindof UIImageConfiguration *configuration API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// A copy for a configuration laid over the image's own.
+- (UIImage *)imageWithConfiguration:(UIImageConfiguration *)configuration API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// The symbol configuration of a symbol image; nil for others.
+@property (nullable, nonatomic, copy, readonly) UIImageSymbolConfiguration *symbolConfiguration API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// A copy with a symbol configuration laid over the image's own.
+- (nullable UIImage *)imageByApplyingSymbolConfiguration:(UIImageSymbolConfiguration *)configuration API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+
+/// The traits the image is for: its display scale.
+@property (nonatomic, readonly, copy) UITraitCollection *traitCollection API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+/// The asset the image belongs to, made with it when it has none; nil for
+/// an image of no Core Graphics image.
+@property (nullable, nonatomic, readonly) UIImageAsset *imageAsset API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+/// A format for rendering images like this one: its scale.
+@property (nonatomic, readonly) UIGraphicsImageRendererFormat *imageRendererFormat API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+
+/// A copy that views mirror in right-to-left layouts.
+- (UIImage *)imageFlippedForRightToLeftLayoutDirection API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+/// Whether views mirror the image in right-to-left layouts.
+@property (nonatomic, readonly) BOOL flipsForRightToLeftLayoutDirection API_AVAILABLE(ios(9.0), macCatalyst(13.1));
+
+/// Whether the image holds brighter-than-white values; never here.
+@property (nonatomic, assign, readonly) BOOL isHighDynamicRange API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+/// The image without brighter-than-white values: itself here.
+- (UIImage *)imageRestrictedToStandardDynamicRange API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+
+/// A decoded copy, ready to draw.
+- (nullable UIImage *)imageByPreparingForDisplay API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+/// Makes a decoded copy off the calling thread and hands it to the block.
+- (void)prepareForDisplayWithCompletionHandler:(void (^)(UIImage *_Nullable))completionHandler NS_SWIFT_ASYNC_NAME(byPreparingForDisplay()) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+/// A copy scaled to fit inside a size, at the image's scale.
+- (nullable UIImage *)imageByPreparingThumbnailOfSize:(CGSize)size API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+/// Makes a thumbnail off the calling thread and hands it to the block.
+- (void)prepareThumbnailOfSize:(CGSize)size completionHandler:(void (^)(UIImage *_Nullable))completionHandler NS_SWIFT_ASYNC_NAME(byPreparingThumbnail(ofSize:)) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+
+/// An image of a bundle for a configuration's traits, configured by it.
++ (nullable UIImage *)imageNamed:(NSString *)name inBundle:(nullable NSBundle *)bundle withConfiguration:(nullable UIImageConfiguration *)configuration NS_SWIFT_NAME(image(named:in:with:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// The same; a variable value only matters to symbols, which are not drawn here.
++ (nullable UIImage *)imageNamed:(NSString *)name inBundle:(nullable NSBundle *)bundle variableValue:(double)value withConfiguration:(nullable UIImageConfiguration *)configuration NS_SWIFT_NAME(image(named:in:variableValue:configuration:)) API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+/// A system symbol configured by a configuration.
++ (nullable UIImage *)systemImageNamed:(NSString *)name withConfiguration:(nullable UIImageConfiguration *)configuration NS_SWIFT_NAME(image(systemName:withConfiguration:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// A system symbol for a trait collection.
++ (nullable UIImage *)systemImageNamed:(NSString *)name compatibleWithTraitCollection:(nullable UITraitCollection *)traitCollection NS_SWIFT_NAME(image(systemName:compatibleWith:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// A system symbol configured by a configuration, for a variable value.
++ (nullable UIImage *)systemImageNamed:(NSString *)name variableValue:(double)value withConfiguration:(nullable UIImageConfiguration *)configuration NS_SWIFT_NAME(image(systemName:variableValue:configuration:)) API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+
+@end
+
+/// Simple symbols the system offers as images of their own.
+@interface UIImage (PreconfiguredSystemImages)
+/// Three dots in a circle, for a menu of actions.
+@property (class, readonly, strong) UIImage *actionsImage NS_SWIFT_NAME(actions) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// A plus sign.
+@property (class, readonly, strong) UIImage *addImage NS_SWIFT_NAME(add) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// A minus sign.
+@property (class, readonly, strong) UIImage *removeImage NS_SWIFT_NAME(remove) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// A check mark.
+@property (class, readonly, strong) UIImage *checkmarkImage NS_SWIFT_NAME(checkmark) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// A heavier check mark.
+@property (class, readonly, strong) UIImage *strokedCheckmarkImage NS_SWIFT_NAME(strokedCheckmark) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@end
+
+/// Images passed between apps by item providers.
+@interface UIImage (NSItemProvider) <NSItemProviderReading, NSItemProviderWriting>
+/// The size the image should be shown at: its size in points.
+@property (nonatomic, readonly) CGSize preferredPresentationSizeForItemProvider;
+@end
+
+/// The old way of making an image stretch between caps.
+@interface UIImage (UIImageDeprecated)
+/// A copy that stretches between caps this wide and high; the far caps take
+/// all but one point of the rest.
+- (UIImage *)stretchableImageWithLeftCapWidth:(NSInteger)leftCapWidth topCapHeight:(NSInteger)topCapHeight;
+/// The left cap's width, from the cap insets.
+@property (nonatomic, readonly) NSInteger leftCapWidth;
+/// The top cap's height, from the cap insets.
+@property (nonatomic, readonly) NSInteger topCapHeight;
+@end
+
 /// The image encoded as PNG, with its orientation recorded; nil if it has no pixels.
 extern NSData *_Nullable UIImagePNGRepresentation(UIImage *image) NS_SWIFT_NAME(UIImage.pngData(self:));
 /// The image encoded as JPEG at a quality from 0 to 1, with its orientation
 /// recorded; nil if it has no pixels.
 extern NSData *_Nullable UIImageJPEGRepresentation(UIImage *image, CGFloat compressionQuality) NS_SWIFT_NAME(UIImage.jpegData(self:compressionQuality:));
+
+/// The image encoded as HEIC; nil if it has no pixels or the system cannot write HEIC.
+extern NSData *_Nullable UIImageHEICRepresentation(UIImage *image) NS_SWIFT_NAME(UIImage.heicData(self:)) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+/// Saves an image to the photo library, then calls the target's selector,
+/// shaped `image:didFinishSavingWithError:contextInfo:`. There is no photo
+/// library here, so the call reports an error.
+extern void UIImageWriteToSavedPhotosAlbum(UIImage *image, id _Nullable completionTarget, SEL _Nullable completionSelector, void *_Nullable contextInfo);
 
 NS_ASSUME_NONNULL_END
