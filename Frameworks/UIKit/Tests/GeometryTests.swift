@@ -57,5 +57,5 @@ func runGeometryTests() {
     check(UIResponder.keyboardAnimationDurationUserInfoKey == "UIKeyboardAnimationDurationUserInfoKey", "a notification key")
     check(UIScreen.didConnectNotification.rawValue == "UIScreenDidConnectNotification", "a notification name")
     check(UIPasteboard.typeListURL as? [String] == ["public.url"], "pasteboard type lists")
-    check(UIAccessibilityScreenChangedNotification == 1000 && UIAccessibilityAnnouncementNotification == 1008, "accessibility notification codes")
+    check(UIAccessibility.Notification.screenChanged.rawValue == 1000 && UIAccessibility.Notification.announcement.rawValue == 1008, "accessibility notification codes")
 }
