@@ -224,16 +224,17 @@ extension UIControl {
         controlRecord.handlers.actions(for: target as AnyObject?, events: controlEvent.rawValue)?.map { NSStringFromSelector($0) }
     }
 
-    /// Calls the block for each handler, targets first.
+    /// Calls the block for each handler, in the order they were last added.
     @objc(enumerateEventHandlers:) func __enumerateEventHandlers(_ iterator: (UIAction?, Any?, Selector?, UIControl.Event, UnsafeMutablePointer<ObjCBool>) -> Void) {
         var stop = ObjCBool(false)
-        for entry in controlRecord.handlers.targets {
-            if !entry.hasNoTarget && entry.target == nil { continue }
-            iterator(nil, entry.target, entry.action, UIControl.Event(rawValue: entry.events), &stop)
-            if stop.boolValue { return }
-        }
-        for entry in controlRecord.handlers.handlers {
-            iterator(entry.handler, nil, nil, UIControl.Event(rawValue: entry.events), &stop)
+        for entry in controlRecord.handlers.inOrder {
+            switch entry {
+            case .target(let pair):
+                if !pair.hasNoTarget && pair.target == nil { continue }
+                iterator(nil, pair.target, pair.action, UIControl.Event(rawValue: pair.events), &stop)
+            case .handler(let object):
+                iterator(object.handler, nil, nil, UIControl.Event(rawValue: object.events), &stop)
+            }
             if stop.boolValue { return }
         }
     }
@@ -280,10 +281,31 @@ extension UIControl {
         set { controlRecord.showsMenuAsPrimaryAction = newValue }
     }
 
-    /// The pointer's help text.
+    /// The pointer's help text: the default tip of the control's own tool tip
+    /// interaction. Setting text adds that interaction, or changes the one
+    /// there; setting nil removes it, and the next text makes a new one.
+    ///
+    /// QUIRK: the text lives in the interaction, so changing its default tip
+    /// changes the control's, and an interaction added by the program is not
+    /// the control's; observed on Mac Catalyst 27.0, pinned by runControlTests.
     @objc var toolTip: String? {
-        get { controlRecord.toolTip }
-        set { controlRecord.toolTip = newValue }
+        get { toolTipInteraction?.defaultToolTip }
+        set {
+            guard let newValue else {
+                if let own = toolTipInteraction { removeInteraction(own) }
+                return
+            }
+            let own = toolTipInteraction ?? UIToolTipInteraction()
+            controlRecord.toolTipInteraction = own
+            own.defaultToolTip = newValue
+            if own.view !== self { addInteraction(own) }
+        }
+    }
+
+    /// The tool tip interaction the control made, while it is on the control.
+    @objc var toolTipInteraction: UIToolTipInteraction? {
+        guard let own = controlRecord.toolTipInteraction, own.view === self else { return nil }
+        return own
     }
 
     /// Whether symbol images animate.
@@ -305,7 +327,7 @@ final class ControlRecord {
     weak var currentEvent: UIEvent?
     var contextMenuEnabled = false
     var showsMenuAsPrimaryAction = false
-    var toolTip: String?
+    var toolTipInteraction: UIToolTipInteraction?
     var symbolAnimation = false
     /// Called after enabled, selected or highlighted changes, for subclasses that follow the state.
     var stateDidChange: (() -> Void)?

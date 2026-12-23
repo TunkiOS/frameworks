@@ -268,4 +268,7 @@ API_AVAILABLE(ios(3.2)) API_UNAVAILABLE(watchos)
 - (instancetype)initWithTextInput:(UIResponder <UITextInput> *)textInput;
 @end
 
+/// The old name of a writing direction.
+typedef NSWritingDirection UITextWritingDirection API_DEPRECATED_WITH_REPLACEMENT("NSWritingDirection", ios(3.2, 13.0), tvos(9.0, 13.0)) API_UNAVAILABLE(visionos, watchos);
+
 NS_ASSUME_NONNULL_END

@@ -20,6 +20,7 @@ struct WebViewSettings {
     var gapBetweenPages: CGFloat = 0
     var allowsPictureInPictureMediaPlayback = true
     var allowsLinkPreview = false
+    var dataDetectorTypes = UIDataDetectorTypes.phoneNumber
 }
 
 @objc @implementation
@@ -125,6 +126,10 @@ extension UIWebView {
     @objc var allowsLinkPreview: Bool {
         get { settings.allowsLinkPreview }
         set { settings.allowsLinkPreview = newValue }
+    }
+    @objc var dataDetectorTypes: UIDataDetectorTypes {
+        get { settings.dataDetectorTypes }
+        set { settings.dataDetectorTypes = newValue }
     }
 }
 

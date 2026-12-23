@@ -48,6 +48,27 @@ json.dump(main, open(sys.argv[1], "w"), indent=2, sort_keys=True)
 PY
 done
 darwin_nm "$arch" -gU "$bundle/$framework" > "$output/candidate/$framework.symbols"
+status=0
 "$scanner" coverage "$output/reference/$framework.json" "$output/candidate/$framework.json" \
-    --symbols "$output/candidate/$framework.symbols" --out "$output/$framework.coverage.json"
+    --symbols "$output/candidate/$framework.symbols" --out "$output/$framework.coverage.json" || status=$?
+# A .tbd lists two entry points for a Swift convenience initializer in an extension of an
+# Objective-C class: the allocating one (fC) and the initializing one (fc). The compiler emits
+# only the allocating one unless the initializer is @objc, so no program can call the other, and
+# the system's own libraries lack it as well (observed with dlsym on Mac Catalyst 27.0 and macOS
+# 27.0.1). Where the candidate exports the allocating entry point, the initializing one is listed
+# apart, under unemittedInitializingEntryPoints, rather than as missing.
+python3 -I - "$output/$framework.coverage.json" "$output/candidate/$framework.symbols" <<'PY'
+import json, sys
+report = json.load(open(sys.argv[1]))
+exported = {line.split()[-1] for line in open(sys.argv[2]) if line.strip()}
+apart = [s for s in report["missingDocumentedExports"]
+         if s.startswith("_$sSo") and s.endswith("fc") and s[:-2] + "fC" in exported]
+if apart:
+    report["missingDocumentedExports"] = [s for s in report["missingDocumentedExports"] if s not in apart]
+    report["unemittedInitializingEntryPoints"] = apart
+    json.dump(report, open(sys.argv[1], "w"), indent=2, sort_keys=True)
+    print(f"{len(apart)} initializing entry points of convenience initializers listed apart; "
+          f"{len(report['missingDocumentedExports'])} documented exports missing", file=sys.stderr)
+PY
 echo "Coverage report: $output/$framework.coverage.json"
+exit $status

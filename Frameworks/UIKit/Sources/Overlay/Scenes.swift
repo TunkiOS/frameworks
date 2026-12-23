@@ -1,11 +1,12 @@
 import Foundation
 import CoreGraphics
 import ObjectiveC
+import QuartzCore
 
 // The Swift face of scenes: activation requests and placements as values
 // over the Objective-C objects, the optional geometry preferences, the
-// destruction conditions, and the Swift initializers of window scene
-// actions and configurations.
+// destruction conditions, the Swift initializers of window scene
+// actions and configurations, and display links that call a closure.
 
 @available(iOS 16.0, *)
 extension UIWindowScene.GeometryPreferences.iOS {
@@ -367,4 +368,22 @@ extension UIWindowScene.ActivationAction {
     self.discoverabilityTitle = discoverabilityTitle
     self.attributes.formUnion(attributes)
   }
+}
+
+@available(iOS 27.0, tvOS 27.0, visionOS 27.0, *)
+@available(watchOS, unavailable)
+extension UIWindowScene {
+  /// A display link for the scene's display that calls the action with
+  /// itself on each frame, or nil when the scene cannot make one. It is not
+  /// yet added to a run loop.
+  @_Concurrency.MainActor @preconcurrency public func displayLink(action: @escaping @Sendable (QuartzCore.CADisplayLink) -> Swift.Void) -> QuartzCore.CADisplayLink? {
+    displayLink(target: _UIDisplayLinkAction(action), selector: #selector(_UIDisplayLinkAction.step(_:)))
+  }
+}
+
+/// The target of a display link made with an action; the link keeps it.
+private final class _UIDisplayLinkAction: NSObject {
+  let action: @Sendable (QuartzCore.CADisplayLink) -> Void
+  init(_ action: @escaping @Sendable (QuartzCore.CADisplayLink) -> Void) { self.action = action }
+  @objc func step(_ link: QuartzCore.CADisplayLink) { action(link) }
 }

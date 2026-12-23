@@ -1,5 +1,6 @@
 // Small value types of UIKit's Swift API: index paths for tables and
-// collections, content size ordering, and numeric raw-value arithmetic.
+// collections, content size ordering, numeric raw-value arithmetic, and the
+// thumbnails of file resource values.
 import Foundation
 
 @available(iOS 7.0, watchOS 2.0, *)
@@ -99,4 +100,14 @@ extension UILayoutPriority : UIKit._UIKitNumericRawRepresentable {
 }
 @available(iOS 7.0, *)
 extension UIWindow.Level : UIKit._UIKitNumericRawRepresentable {
+}
+extension Foundation.URLResourceValues {
+  /// The file's thumbnails, by size, when they were asked for and the file
+  /// has them; nil otherwise.
+  @available(iOS, introduced: 8.0, deprecated: 15.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
+  @available(watchOS, introduced: 2.0, deprecated: 8.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
+  @available(visionOS, introduced: 1.0, deprecated: 1.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
+  public var thumbnailDictionary: [Foundation.URLThumbnailDictionaryItem : UIImage]? {
+    get { allValues[.thumbnailDictionaryKey] as? [Foundation.URLThumbnailDictionaryItem : UIImage] }
+  }
 }

@@ -2,6 +2,7 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIInterface.h>
+#import <UIKit/UITrait.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -23,9 +24,6 @@ NS_REFINED_FOR_SWIFT
 @property (nonatomic, class, readonly) BOOL affectsColorAppearance API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @end
 
-/// A trait class.
-typedef Class<UITraitDefinition> UITrait;
-
 /// A trait whose value is a number.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))
@@ -34,7 +32,6 @@ NS_REFINED_FOR_SWIFT
 /// The value of the trait where none is given.
 @property (nonatomic, class, readonly) CGFloat defaultValue API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @end
-typedef Class<UICGFloatTraitDefinition> UICGFloatTrait;
 
 /// A trait whose value is a whole number.
 NS_SWIFT_UI_ACTOR
@@ -44,7 +41,6 @@ NS_REFINED_FOR_SWIFT
 /// The value of the trait where none is given.
 @property (nonatomic, class, readonly) NSInteger defaultValue API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @end
-typedef Class<UINSIntegerTraitDefinition> UINSIntegerTrait;
 
 /// A trait whose value is an object.
 NS_SWIFT_UI_ACTOR
@@ -54,7 +50,6 @@ NS_REFINED_FOR_SWIFT
 /// The value of the trait where none is given.
 @property (nonatomic, class, readonly, nullable) __kindof id<NSObject> defaultValue API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @end
-typedef Class<UIObjectTraitDefinition> UIObjectTrait;
 
 /// The trait of the device's kind of interface.
 API_AVAILABLE(ios(17.0), macCatalyst(17.0))

@@ -155,4 +155,42 @@ extern void UIAccessibilityRequestGuidedAccessSession(BOOL enable, void (^NS_SWI
 /// The ears a hearing device is paired with: none here.
 extern UIAccessibilityHearingDeviceEar UIAccessibilityHearingDevicePairedEar(void) API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR NS_SWIFT_NAME(getter:UIAccessibility.hearingDevicePairedEar());
 
+@class UIAccessibilityCustomAction;
+@protocol UITextInput;
+
+/// A block that gives a Boolean when an accessibility value is asked for.
+typedef BOOL (^AXBoolReturnBlock)(void);
+/// A block that gives a string when an accessibility value is asked for.
+typedef NSString * _Nullable (^AXStringReturnBlock)(void);
+/// A block that gives strings when an accessibility value is asked for.
+typedef NSArray<NSString *> * _Nullable (^AXStringArrayReturnBlock)(void);
+/// A block that gives an attributed string when an accessibility value is asked for.
+typedef NSAttributedString * _Nullable (^AXAttributedStringReturnBlock)(void);
+/// A block that gives attributed strings when an accessibility value is asked for.
+typedef NSArray<NSAttributedString *> * _Nullable (^AXAttributedStringArrayReturnBlock)(void);
+/// A block that gives a rectangle when an accessibility value is asked for.
+typedef CGRect (^AXRectReturnBlock)(void);
+/// A block that gives a path when an accessibility value is asked for.
+typedef UIBezierPath * _Nullable (^AXPathReturnBlock)(void);
+/// A block that gives a point when an accessibility value is asked for.
+typedef CGPoint (^AXPointReturnBlock)(void);
+/// A block that gives an object when an accessibility value is asked for.
+typedef id _Nullable (^AXObjectReturnBlock)(void);
+/// A block that gives an array when an accessibility value is asked for.
+typedef NSArray * _Nullable (^AXArrayReturnBlock)(void);
+/// A block that performs an accessibility action, such as activating an element.
+typedef void (^AXVoidReturnBlock)(void);
+/// A block that gives traits when an accessibility value is asked for.
+typedef UIAccessibilityTraits (^AXTraitsReturnBlock)(void);
+/// A block that gives a navigation style when an accessibility value is asked for.
+typedef UIAccessibilityNavigationStyle (^AXNavigationStyleReturnBlock)(void);
+/// A block that gives a container type when an accessibility value is asked for.
+typedef UIAccessibilityContainerType (^AXContainerTypeReturnBlock)(void);
+/// A block that gives a textual context when an accessibility value is asked for.
+typedef UIAccessibilityTextualContext _Nullable (^AXTextualContextReturnBlock)(void);
+/// A block that gives custom actions when an accessibility value is asked for.
+typedef NSArray<UIAccessibilityCustomAction *> * _Nullable (^AXCustomActionsReturnBlock)(void);
+/// A block that gives a text input when an accessibility value is asked for.
+typedef id<UITextInput> _Nullable (^AXUITextInputReturnBlock)(void) API_AVAILABLE(ios(18.1));
+
 NS_ASSUME_NONNULL_END

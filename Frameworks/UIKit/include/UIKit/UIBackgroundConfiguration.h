@@ -1,12 +1,10 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIEdgeInsets.h>
+#import <UIKit/UIConfigurationColorTransformer.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class UIColor, UIImage, UIView, UIVisualEffect;
-
-/// A block that turns one color into another, such as a tint into a faded tint.
-typedef UIColor *_Nonnull (^UIConfigurationColorTransformer)(UIColor *color) NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos);
 
 /// How a background looks: a color, a stroke, rounded corners and insets,
 /// optionally an image or a view of the program's own.

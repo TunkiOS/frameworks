@@ -148,14 +148,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @interface UICollectionViewLayoutAttributes (UIKitDeclared) <UIDynamicItem>
 @end
 
-@interface UIContextMenuSystem : UIMenuSystem
-@property (class, nonatomic, readonly) UIContextMenuSystem *sharedSystem;
-@end
-
-@interface UIControl (UIKitDeclared)
-@property (nonatomic, readonly, strong) UIToolTipInteraction *toolTipInteraction;
-@end
-
 @interface UIDatePicker (UIKitDeclared) <NSCoding>
 @end
 
@@ -222,13 +214,6 @@ NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) @interface UIMenuSyste
 @property (copy, nonatomic, readwrite) UIBarMinimization *navigationBarMinimization NS_REFINED_FOR_SWIFT;
 @property (nonatomic, readonly, strong) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource NS_SWIFT_NAME(overflowPresentationSource);
 @property (assign, nonatomic, readwrite) NSInteger verticalBarCompressionBehavior;
-@end
-
-@interface UIPhotoSearchSuggestion : UIInputSuggestion
-@property (copy, nonatomic, readonly) NSArray *whatValues;
-@property (copy, nonatomic, readonly) NSArray *whenValues;
-@property (copy, nonatomic, readonly) NSArray *whereValues;
-@property (copy, nonatomic, readonly) NSArray *whoValues;
 @end
 
 @interface UIPickerView (UIKitDeclared) <NSCoding>
@@ -331,4 +316,21 @@ NS_REFINED_FOR_SWIFT @interface UISymbolEffectCompletionContext : NSObject
 @property (nonatomic) NSUInteger dropPerformer;
 @property (nonatomic) NSUInteger dropProgressMode;
 @property (nonatomic) BOOL useFastSameViewOperations;
+@end
+
+@interface UITextField (UIKitDeclared) <UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting, UITextDraggable, UITextDroppable, UITextPasteConfigurationSupporting>
+@end
+
+@interface UITextFormattingCoordinator (UIKitDeclared) <UIFontPickerViewControllerDelegate>
+@end
+
+NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerChangeValue : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic, readonly) NSString *changeType;
+@property (copy, nonatomic, readonly) UIColor *color;
+@property (copy, nonatomic, readonly) UIFont *font;
+@property (copy, nonatomic, readonly) NSString *formattingStyleKey;
+@property (copy, nonatomic, readonly) NSString *highlight;
+@property (copy, nonatomic, readonly) NSNumber *numberValue;
+@property (nonatomic, readonly) NSInteger textAlignment;
+@property (copy, nonatomic, readonly) NSString *textList;
 @end

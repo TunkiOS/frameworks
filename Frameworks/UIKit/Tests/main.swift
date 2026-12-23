@@ -116,5 +116,6 @@ runCollectionArchivingTests()
 runPopUpMenuAccessoryTests()
 runIndexPathFocusUpdateContextTests()
 MainActor.assumeIsolated { runSceneOverlayTests(); runBarOverlayTests() }
+MainActor.assumeIsolated { runSwiftOverlayGapTests() }
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)

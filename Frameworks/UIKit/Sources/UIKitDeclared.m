@@ -187,10 +187,6 @@ NSString *const UIApplicationOpenExternalURLOptionsEventAttributionKey = @"UIApp
 NSString *const UIApplicationOpenNotificationSettingsURLString = @"app-settings:notifications";
 NSString *const UIApplicationOpenSettingsURLString = @"app-settings:";
 NSString *const UIApplicationOpenURLOptionUniversalLinksOnly = @"UIApplicationOpenURLOptionUniversalLinksOnly";
-NSString *const UIApplicationOpenURLOptionsAnnotationKey = @"UIApplicationOpenURLOptionsAnnotationKey";
-NSString *const UIApplicationOpenURLOptionsEventAttributionKey = @"UIApplicationOpenURLOptionsEventAttributionKey";
-NSString *const UIApplicationOpenURLOptionsOpenInPlaceKey = @"UIApplicationOpenURLOptionsOpenInPlaceKey";
-NSString *const UIApplicationOpenURLOptionsSourceApplicationKey = @"UIApplicationOpenURLOptionsSourceApplicationKey";
 NSString *const UIApplicationProtectedDataDidBecomeAvailable = @"UIApplicationProtectedDataDidBecomeAvailable";
 NSString *const UIApplicationProtectedDataWillBecomeUnavailable = @"UIApplicationProtectedDataWillBecomeUnavailable";
 NSNotificationName const UIApplicationSignificantTimeChangeNotification = @"UIApplicationSignificantTimeChangeNotification";
@@ -769,14 +765,6 @@ static const char UIKitDeclaredKey_UICollectionView_i_springLoaded;
 @implementation UICollectionViewLayoutAttributes (UIKitDeclared)
 @end
 
-@implementation UIContextMenuSystem
-+ (UIContextMenuSystem *)sharedSystem { UIContextMenuSystem * v; memset(&v, 0, sizeof v); return v; }
-@end
-
-@implementation UIControl (UIKitDeclared)
-- (UIToolTipInteraction *)toolTipInteraction { UIToolTipInteraction * v; memset(&v, 0, sizeof v); return v; }
-@end
-
 @implementation UIDatePicker (UIKitDeclared)
 @end
 
@@ -851,9 +839,6 @@ static const char UIKitDeclaredKey_UINavigationItem_i_navigationBarMinimization;
 static const char UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior;
 - (NSInteger)verticalBarCompressionBehavior { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setVerticalBarCompressionBehavior:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-@end
-
-@implementation UIPhotoSearchSuggestion
 @end
 
 @implementation UIPickerView (UIKitDeclared)
@@ -1017,12 +1002,6 @@ static const char UIKitDeclaredKey_UIView_i_transform3D;
 @end
 
 @implementation UIViewController (UIKitDeclared)
-@end
-
-@implementation UIWebView (UIKitDeclared)
-static const char UIKitDeclaredKey_UIWebView_i_dataDetectorTypes;
-- (NSUInteger)dataDetectorTypes { NSUInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIWebView_i_dataDetectorTypes); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setDataDetectorTypes:(NSUInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIWebView_i_dataDetectorTypes, [NSValue valueWithBytes:&v objCType:@encode(NSUInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UIWindow (UIKitDeclared)

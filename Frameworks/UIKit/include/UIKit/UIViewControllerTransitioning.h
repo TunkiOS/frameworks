@@ -3,15 +3,11 @@
 #import <UIKit/UIView.h>
 #import <UIKit/UIViewController.h>
 #import <UIKit/UIViewPropertyAnimator.h>
+#import <UIKit/UIViewControllerTransitionCoordinator.h>
 
 @class UIPresentationController;
 
 NS_ASSUME_NONNULL_BEGIN
-
-/// A key that names one of the controllers in a transition.
-typedef NSString *UITransitionContextViewControllerKey NS_TYPED_ENUM;
-/// A key that names one of the views in a transition.
-typedef NSString *UITransitionContextViewKey NS_TYPED_ENUM;
 
 /// The controller a transition starts from.
 extern UITransitionContextViewControllerKey const UITransitionContextFromViewControllerKey NS_SWIFT_NAME(from) API_UNAVAILABLE(watchos) API_AVAILABLE(ios(7.0));

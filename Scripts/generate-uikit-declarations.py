@@ -1306,7 +1306,7 @@ cls_fwd = "\n".join(f"@class {c};" for c in sorted(referenced_classes))
 proto_fwd = "\n".join(f"@protocol {p};" for p in sorted(referenced_protocols | set(protocols)))
 
 # 1: types
-h = [PREAMBLE, "#import <Foundation/Foundation.h>", "typedef void (^UIKitDeclaredBlock)(void);", "#define UIKIT_AVAILABLE_TVOS_ONLY(...)", "#import <CoreGraphics/CoreGraphics.h>",
+h = [PREAMBLE, "#import <Foundation/Foundation.h>", "typedef void (^UIKitDeclaredBlock)(void);", "#import <UIKit/UIKitDefines.h>", "#import <CoreGraphics/CoreGraphics.h>",
      "#import <QuartzCore/QuartzCore.h>", "#import <CoreText/CoreText.h>", "#import <UIKit/UIGeometry.h>", "#import <UIKit/UIEdgeInsets.h>", "",
      tag_lines, "", cls_fwd, "", proto_fwd, "",
      # The constants and the typedefs copied from the SDK sit, there, where

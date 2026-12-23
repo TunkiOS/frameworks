@@ -1,12 +1,9 @@
 #import <Foundation/Foundation.h>
+#import <UIKit/UIContextualAction.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class UIContextualAction, UIColor, UIImage, UIView;
-
-/// The block a contextual action runs: the action, the view that showed it, and a block to call
-/// with whether the action was carried out.
-typedef void (^UIContextualActionHandler)(UIContextualAction *action, __kindof UIView *sourceView, void(^completionHandler)(BOOL actionPerformed)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR NS_SWIFT_NAME(UIContextualAction.Handler);
 
 /// How a contextual action looks.
 typedef NS_ENUM(NSInteger, UIContextualActionStyle) {

@@ -1,5 +1,6 @@
 #pragma once
 #import <Foundation/Foundation.h>
+#import <UIKit/UIContentSizeCategory.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -182,9 +183,6 @@ typedef NS_ENUM(NSInteger, UIHDRHeadroomUsageLimit) {
     /// No limit.
     UIHDRHeadroomUsageLimitInactive,
 };
-
-/// The size of text the user prefers, as a string.
-typedef NSString *UIContentSizeCategory NS_TYPED_ENUM;
 
 /// No preference given.
 extern UIContentSizeCategory const UIContentSizeCategoryUnspecified API_AVAILABLE(ios(10.0), macCatalyst(13.1));

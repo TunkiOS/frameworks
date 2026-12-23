@@ -70,4 +70,33 @@ extern const UIAccessibilityNotifications UIAccessibilityResumeAssistiveTechnolo
 /// Tells that most of the screen changed.
 extern const UIAccessibilityNotifications UIAccessibilityScreenChangedNotification NS_SWIFT_NAME(UIAccessibility.Notification.screenChanged);
 
+/// The kind of text an element holds, which changes how it is read aloud.
+typedef NSString * UIAccessibilityTextualContext NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(13.0), watchos(6.0));
+/// How urgent an announcement is.
+typedef NSString * UIAccessibilityPriority NS_TYPED_ENUM API_AVAILABLE(ios(17.0), watchos(10.0));
+
+/// How an assistive technology moves through a container's elements.
+typedef NS_ENUM(NSInteger, UIAccessibilityNavigationStyle) {
+    /// The technology decides.
+    UIAccessibilityNavigationStyleAutomatic = 0,
+    /// Each element is visited on its own.
+    UIAccessibilityNavigationStyleSeparate = 1,
+    /// The elements are visited as one.
+    UIAccessibilityNavigationStyleCombined = 2,
+} API_AVAILABLE(ios(8.0), watchos(2.0));
+
+/// What kind of container an element is, for assistive technologies.
+typedef NS_ENUM(NSInteger, UIAccessibilityContainerType) {
+    /// No particular kind.
+    UIAccessibilityContainerTypeNone = 0,
+    /// A table of data, which also adopts the data table protocol.
+    UIAccessibilityContainerTypeDataTable,
+    /// A list.
+    UIAccessibilityContainerTypeList,
+    /// A landmark of the page or screen.
+    UIAccessibilityContainerTypeLandmark,
+    /// A group of related elements, described by the container's own properties.
+    UIAccessibilityContainerTypeSemanticGroup API_AVAILABLE(ios(13.0), tvos(13.0), watchos(6.0))
+} API_AVAILABLE(ios(11.0), watchos(4.0));
+
 NS_ASSUME_NONNULL_END

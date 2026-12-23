@@ -102,4 +102,7 @@ API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nullable, nonatomic, retain) UITextRange *targetRange;
 @end
 
+/// A block that gives an element's custom rotors when they are asked for.
+typedef NSArray<UIAccessibilityCustomRotor *> * _Nullable (^AXCustomRotorsReturnBlock)(void) API_AVAILABLE(ios(17.0));
+
 NS_ASSUME_NONNULL_END

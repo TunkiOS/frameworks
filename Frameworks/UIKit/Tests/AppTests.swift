@@ -16,7 +16,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func applicationWillEnterForeground(_ application: UIApplication) { log.append("foreground") }
     func applicationWillTerminate(_ application: UIApplication) { log.append("terminate") }
     func applicationDidReceiveMemoryWarning(_ application: UIApplication) { log.append("memory") }
-    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenExternalURLOptionsKey: Any]) -> Bool {
+    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any]) -> Bool {
         log.append("open \(url.absoluteString)")
         return true
     }

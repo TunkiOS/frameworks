@@ -275,10 +275,28 @@ extension UIView {
         var converted = layer.convert(point, to: root.layer)
         guard let view else { return converted }
         let other = view.topmost
-        if other !== root, let from = root as? UIWindow, let to = other as? UIWindow {
-            converted = from.convert(converted, to: to as UIWindow?)
+        if other !== root {
+            if let from = root as? UIWindow, let to = other as? UIWindow {
+                converted = from.convert(converted, to: to as UIWindow?)
+            } else {
+                converted = converted.applying(Self.rootPlacement(root.layer)).applying(Self.rootPlacement(other.layer).inverted())
+            }
         }
         return view.layer.convert(converted, from: other.layer)
+    }
+
+    /// How a view with no superview sits in the space around it: its bounds
+    /// mapped to its frame by its center, anchor and transform. Views of
+    /// separate trees meet in that space.
+    ///
+    /// QUIRK: converting between views of separate trees goes through where
+    /// each tree's top view sits, as if the two shared a superview; observed
+    /// on Mac Catalyst 27.0, pinned by runViewTests.
+    @nonobjc static func rootPlacement(_ layer: CALayer) -> CGAffineTransform {
+        let bounds = layer.bounds, anchor = layer.anchorPoint
+        return CGAffineTransform(translationX: -(bounds.minX + anchor.x * bounds.width), y: -(bounds.minY + anchor.y * bounds.height))
+            .concatenating(layer.affineTransform())
+            .concatenating(CGAffineTransform(translationX: layer.position.x, y: layer.position.y))
     }
 
     /// A point from another view's coordinates.
@@ -293,8 +311,12 @@ extension UIView {
         var converted = layer.convert(rect, to: root.layer)
         guard let view else { return converted }
         let other = view.topmost
-        if other !== root, let from = root as? UIWindow, let to = other as? UIWindow {
-            converted = from.convert(converted, to: to as UIWindow?)
+        if other !== root {
+            if let from = root as? UIWindow, let to = other as? UIWindow {
+                converted = from.convert(converted, to: to as UIWindow?)
+            } else {
+                converted = converted.applying(Self.rootPlacement(root.layer)).applying(Self.rootPlacement(other.layer).inverted())
+            }
         }
         return view.layer.convert(converted, from: other.layer)
     }

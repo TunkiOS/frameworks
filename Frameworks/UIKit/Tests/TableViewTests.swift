@@ -75,7 +75,18 @@ func runTableViewCellTests() {
     check(cell.contentView.superview === cell && cell.contentView.frame == cell.bounds, "content view fills the cell")
     check(cell.reuseIdentifier == "x" && UITableViewCell().reuseIdentifier == nil, "reuse identifier")
     check(cell.selectionStyle == .default && cell.accessoryType == .none && cell.indentationWidth == 10, "cell defaults")
-    check(cell.separatorInset.left == 8 && cell.separatorInset.right == 8, "a lone cell's separator inset")
+    check(cell.separatorInset == UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 8), "a lone cell's separator inset is its margins")
+    let separated = UITableViewCell(frame: .zero)
+    separated.separatorInset = UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4)
+    check(separated.separatorInset == UIEdgeInsets(top: 0, left: 10, bottom: 0, right: 12), "a separator inset reads past the margins, without top or bottom")
+    separated.separatorInset = UIEdgeInsets(top: 0, left: -5, bottom: 0, right: 100)
+    check(separated.separatorInset == UIEdgeInsets(top: 0, left: 3, bottom: 0, right: 108), "a negative separator inset is added too")
+    separated.preservesSuperviewLayoutMargins = false
+    separated.layoutMargins = UIEdgeInsets(top: 0, left: 30, bottom: 0, right: 30)
+    check(separated.separatorInset == UIEdgeInsets(top: 0, left: 25, bottom: 0, right: 130), "the separator inset follows later margins")
+    separated.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 2)
+    separated.separatorInset = UIEdgeInsets(top: 0, left: 1, bottom: 0, right: 1)
+    check(separated.separatorInset == UIEdgeInsets(top: 0, left: 2, bottom: 0, right: 3), "and directional margins")
     check(!cell.shouldIndentWhileEditing && !cell.showsReorderControl && cell.editingStyle == .none, "editing defaults")
 
     cell.accessoryType = .disclosureIndicator

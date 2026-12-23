@@ -1,5 +1,5 @@
-// Images in Swift: images from resources and variable symbols, the image
-// reader, symbol effects on image views, and symbol content transitions.
+// Images in Swift: images from resources, literals and variable symbols, the
+// image reader, symbol effects on image views, and symbol content transitions.
 import Foundation
 import ObjectiveC
 import Symbols
@@ -11,7 +11,7 @@ extension UIImage {
   /// QUIRK: a resource naming no image stops the program; observed with a
   /// probe on Mac Catalyst 27.0.
   convenience public init(resource: DeveloperToolsSupport.ImageResource) {
-    let (name, bundle) = _UIImageResourceName.parts(of: resource)
+    let (name, bundle) = _UIResourceName.parts(of: resource)
     guard let found = UIImage(named: name, in: bundle, compatibleWith: nil) else {
       fatalError("No image named '\(name)' found in asset catalog for \(bundle.bundlePath)")
     }
@@ -20,11 +20,26 @@ extension UIImage {
   }
 }
 
-/// The name and bundle an image resource holds. They are not public, so they
-/// are read through the resource's reflection, which shows them as a named
-/// reference with a name and a bundle.
-enum _UIImageResourceName {
-  static func parts(of resource: DeveloperToolsSupport.ImageResource) -> (String, Bundle) {
+@available(iOS 2.0, *)
+extension UIImage : Swift._ExpressibleByImageLiteral {
+  /// The image an image literal names, as `init(named:)` finds it.
+  ///
+  /// QUIRK: a name with no image stops the program; observed with a probe on
+  /// Mac Catalyst 27.0, pinned by SwiftOverlayGapTests.
+  required convenience public init(imageLiteralResourceName name: Swift.String) {
+    guard let found = UIImage(named: name) else { fatalError("No image named '\(name)' found") }
+    self.init()
+    record.take(from: found.record)
+  }
+}
+/// The type an image literal makes.
+public typealias _ImageLiteralType = UIImage
+
+/// The name and bundle an image or color resource holds. They are not public,
+/// so they are read through the resource's reflection, which shows them as a
+/// named reference with a name and a bundle.
+enum _UIResourceName {
+  static func parts(of resource: Any) -> (String, Bundle) {
     var name = ""
     var bundle = Bundle.main
     func search(_ value: Any, depth: Int) {

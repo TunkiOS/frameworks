@@ -21,7 +21,12 @@ extension UIMenuSystem {
     /// The context menus' system, made when first asked for.
     @objc(contextSystem) class var context: UIMenuSystem {
         if let made = MenuSystems.context { return made }
-        let made = UIMenuSystem(_compatMain: false)
+        let made: UIMenuSystem
+        if #available(iOS 26.0, macCatalyst 26.0, *) {
+            made = UIContextMenuSystem(_compatMain: false)
+        } else {
+            made = UIMenuSystem(_compatMain: false)
+        }
         MenuSystems.context = made
         return made
     }

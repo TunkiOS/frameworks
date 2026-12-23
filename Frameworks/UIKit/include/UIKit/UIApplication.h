@@ -88,6 +88,16 @@ typedef NS_ENUM(NSInteger, UIApplicationState) {
 typedef NSString *UIApplicationLaunchOptionsKey NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(UIApplication.LaunchOptionsKey);
 /// The keys of the dictionary that comes with a URL to open.
 typedef NSString *UIApplicationOpenExternalURLOptionsKey NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(UIApplication.OpenExternalURLOptionsKey);
+/// The keys of the options an app is handed with a URL to open.
+typedef NSString *UIApplicationOpenURLOptionsKey NS_TYPED_ENUM NS_SWIFT_NAME(UIApplication.OpenURLOptionsKey) API_DEPRECATED("Use UIScene lifecycle and equivalent properties on UISceneOpenURLOptions from a UIOpenURLContext in UIScene.ConnectionOptions.URLContexts instead.", ios(9.0, 26.0), tvos(9.0, 26.0), visionos(1.0, 26.0)) API_UNAVAILABLE(watchos);
+/// The bundle identifier of the app that asked for the URL to be opened.
+extern UIApplicationOpenURLOptionsKey const UIApplicationOpenURLOptionsSourceApplicationKey NS_SWIFT_NAME(sourceApplication) API_DEPRECATED("", ios(9.0, 26.0), tvos(9.0, 26.0), visionos(1.0, 26.0)) API_UNAVAILABLE(watchos);
+/// The property list the asking app passed along with the URL.
+extern UIApplicationOpenURLOptionsKey const UIApplicationOpenURLOptionsAnnotationKey NS_SWIFT_NAME(annotation) API_DEPRECATED("", ios(9.0, 26.0), tvos(9.0, 26.0), visionos(1.0, 26.0)) API_UNAVAILABLE(watchos);
+/// Whether the document is to be opened in place rather than copied.
+extern UIApplicationOpenURLOptionsKey const UIApplicationOpenURLOptionsOpenInPlaceKey NS_SWIFT_NAME(openInPlace) API_DEPRECATED("", ios(9.0, 26.0), tvos(9.0, 26.0), visionos(1.0, 26.0)) API_UNAVAILABLE(watchos);
+/// The click or tap attribution of the URL, when there is one.
+extern UIApplicationOpenURLOptionsKey const UIApplicationOpenURLOptionsEventAttributionKey NS_SWIFT_NAME(eventAttribution) API_DEPRECATED("", ios(14.5, 26.0), visionos(1.0, 26.0)) API_UNAVAILABLE(watchos, tvos);
 
 /// The name of a kind of app extension the app can refuse.
 typedef NSString *UIApplicationExtensionPointIdentifier NS_TYPED_ENUM;
@@ -111,7 +121,7 @@ typedef NSString *UIApplicationExtensionPointIdentifier NS_TYPED_ENUM;
 /// The app is using more memory than it should.
 - (void)applicationDidReceiveMemoryWarning:(UIApplication *)application;
 /// A URL was handed to the app; the answer says whether it was opened.
-- (BOOL)application:(UIApplication *)app openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenExternalURLOptionsKey, id> *)options API_DEPRECATED("", ios(9.0, 26.0), macCatalyst(13.1, 26.0));
+- (BOOL)application:(UIApplication *)app openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey, id> *)options API_DEPRECATED("", ios(9.0, 26.0), macCatalyst(13.1, 26.0));
 /// The app is about to finish launching; the answer says whether it can handle what it was launched for.
 - (BOOL)application:(UIApplication *)application willFinishLaunchingWithOptions:(nullable NSDictionary<UIApplicationLaunchOptionsKey, id> *)launchOptions API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 /// The launch, as a delegate that takes no options hears it.
@@ -402,7 +412,7 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 /// The URLs `openURL:...` was asked for, in order.
 @property (nonatomic, readonly) NSArray<NSURL *> *_compatOpenedURLs;
 /// Hands the delegate a URL that came in from outside.
-- (BOOL)_compatReceiveURL:(NSURL *)url options:(nullable NSDictionary<UIApplicationOpenExternalURLOptionsKey, id> *)options;
+- (BOOL)_compatReceiveURL:(NSURL *)url options:(nullable NSDictionary<UIApplicationOpenURLOptionsKey, id> *)options;
 
 /// Lifecycle, called by the platform layer. Launch sets the delegate (if
 /// one is given), tells it the app finished launching while inactive, then

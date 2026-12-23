@@ -226,6 +226,17 @@ func runWebViewTests() {
     }
     check(view.value(forKey: "pageCount") as? Int == 0, "a web view has no pages")
     check(view.value(forKey: "scrollView") is UIScrollView, "a web view has a scroll view")
+
+    check(view.value(forKey: "dataDetectorTypes") as? UInt == UIDataDetectorTypes.phoneNumber.rawValue, "a web view detects phone numbers at first")
+    view.setValue(UIDataDetectorTypes.link.rawValue, forKey: "dataDetectorTypes")
+    check(view.value(forKey: "detectsPhoneNumbers") as? Bool == false, "phone numbers stop being detected with the types")
+    view.setValue(true, forKey: "detectsPhoneNumbers")
+    check(view.value(forKey: "dataDetectorTypes") as? UInt == UIDataDetectorTypes.phoneNumber.rawValue, "detecting phone numbers makes them the only type")
+    view.setValue(UIDataDetectorTypes([.link, .phoneNumber]).rawValue, forKey: "dataDetectorTypes")
+    view.setValue(false, forKey: "detectsPhoneNumbers")
+    check(view.value(forKey: "dataDetectorTypes") as? UInt == 0, "not detecting phone numbers clears every type")
+    view.setValue(UInt.max, forKey: "dataDetectorTypes")
+    check(view.value(forKey: "dataDetectorTypes") as? UInt == UInt.max, "the types are kept as they are given")
 }
 
 /// The members of a connected window scene, its status bar and its windows.

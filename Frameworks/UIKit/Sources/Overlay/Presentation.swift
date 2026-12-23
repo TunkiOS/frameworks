@@ -1,5 +1,6 @@
 // Sheets, buttons, paste controls, font pickers and configuration states in
-// Swift: the members whose Swift types differ from their Objective-C ones.
+// Swift: the members whose Swift types differ from their Objective-C ones,
+// and the frame of a popover's source item.
 import Foundation
 import ObjectiveC
 
@@ -174,5 +175,17 @@ extension UIKit.UICellConfigurationState : Swift.CustomStringConvertible, Swift.
   /// A mirror with no children.
   public var customMirror: Swift.Mirror {
     get { Mirror(self, children: [:]) }
+  }
+}
+
+@available(iOS 17.0, *)
+@available(tvOS, unavailable)
+extension UIPopoverPresentationControllerSourceItem {
+  /// The item's frame in the view's coordinates, or nil when the item gives
+  /// the null rectangle because it has no frame there. Every other rectangle,
+  /// empty or not, is returned as it is.
+  public func frame(in referenceView: UIView) -> CoreFoundation.CGRect? {
+    let frame = __frame(in: referenceView)
+    return frame.isNull ? nil : frame
   }
 }

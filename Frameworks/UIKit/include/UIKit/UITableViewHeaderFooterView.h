@@ -1,7 +1,12 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIView.h>
 
+@class UITableViewHeaderFooterView, UIViewConfigurationState;
+
 NS_ASSUME_NONNULL_BEGIN
+
+/// A block that configures a header or footer view for a state.
+typedef void (^UITableViewHeaderFooterViewConfigurationUpdateHandler)(__kindof UITableViewHeaderFooterView *headerFooterView, UIViewConfigurationState *state) API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 
 /// A reusable view for a table section's header or footer: its content goes in `contentView`.
 API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR

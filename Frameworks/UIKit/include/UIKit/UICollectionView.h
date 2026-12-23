@@ -8,6 +8,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// The block a collection view calls when an interactive change of layout ends.
+typedef void (^UICollectionViewLayoutInteractiveTransitionCompletion)(BOOL completed, BOOL finished) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UICollectionView.LayoutInteractiveTransitionCompletion);
+
 /// Where scrolling to an item puts it, across and along.
 typedef NS_OPTIONS(NSUInteger, UICollectionViewScrollPosition) {
     /// As little scrolling as shows it.

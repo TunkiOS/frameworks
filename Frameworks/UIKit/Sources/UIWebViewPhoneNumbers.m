@@ -3,20 +3,19 @@
 // it to implement it.
 
 #import <UIKit/UIKit.h>
-#import <objc/runtime.h>
-
-static char phoneNumbersKey;
 
 @implementation UIWebView (UIWebViewPhoneNumbers)
 
-// On until set.
+// QUIRK: the setting is a view of dataDetectorTypes: it reads whether phone
+// numbers are among them, and setting it makes phone numbers the only kind,
+// or none; observed through key-value coding on Mac Catalyst 27.0, pinned by
+// runWebViewTests.
 - (BOOL)detectsPhoneNumbers {
-    NSNumber *kept = objc_getAssociatedObject(self, &phoneNumbersKey);
-    return kept ? kept.boolValue : YES;
+    return (self.dataDetectorTypes & UIDataDetectorTypePhoneNumber) != 0;
 }
 
 - (void)setDetectsPhoneNumbers:(BOOL)detectsPhoneNumbers {
-    objc_setAssociatedObject(self, &phoneNumbersKey, @(detectsPhoneNumbers), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    self.dataDetectorTypes = detectsPhoneNumbers ? UIDataDetectorTypePhoneNumber : UIDataDetectorTypeNone;
 }
 
 @end

@@ -76,8 +76,6 @@ typedef NS_ENUM(NSUInteger, UIDocumentBrowserUserInterfaceStyle) {
     UIDocumentBrowserUserInterfaceStyleDark,
 } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) API_UNAVAILABLE(visionos) NS_SWIFT_NAME(UIDocumentBrowserViewController.BrowserUserInterfaceStyle);
 
-/// What a document is created for.
-typedef NSString *UIDocumentCreationIntent NS_EXTENSIBLE_STRING_ENUM NS_SWIFT_NAME(UIDocument.CreationIntent) API_AVAILABLE(ios(18.0)) API_UNAVAILABLE(tvos, watchos);
 /// A document created with no particular purpose.
 extern UIDocumentCreationIntent const UIDocumentCreationIntentDefault API_AVAILABLE(ios(18.0)) API_UNAVAILABLE(tvos, watchos);
 
