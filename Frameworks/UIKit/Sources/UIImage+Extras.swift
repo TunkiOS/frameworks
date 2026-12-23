@@ -100,10 +100,11 @@ extension UIImage {
     @objc var imageAsset: UIImageAsset? {
         if let asset = record.asset { return asset }
         guard cgImage != nil || ciImage != nil else { return nil }
-        let asset = UIImageAsset()
-        asset.register(variant { $0.asset = nil }, with: traitCollection)
-        record.asset = asset
-        return asset
+        return record.asset(orMake: {
+            let asset = UIImageAsset()
+            asset.register(variant { $0.asset = nil }, with: traitCollection)
+            return asset
+        })
     }
 
     @objc var imageRendererFormat: UIGraphicsImageRendererFormat {
@@ -128,8 +129,7 @@ extension UIImage {
     }
 
     @objc(prepareForDisplayWithCompletionHandler:) func prepareForDisplay(completionHandler: @escaping @Sendable (UIImage?) -> Void) {
-        nonisolated(unsafe) let image = self
-        DispatchQueue.global(qos: .userInitiated).async { completionHandler(image.preparingForDisplay()) }
+        DispatchQueue.global(qos: .userInitiated).async { completionHandler(self.preparingForDisplay()) }
     }
 
     @objc(imageByPreparingThumbnailOfSize:) func preparingThumbnail(of size: CGSize) -> UIImage? {
@@ -141,8 +141,7 @@ extension UIImage {
     }
 
     @objc(prepareThumbnailOfSize:completionHandler:) func prepareThumbnail(of size: CGSize, completionHandler: @escaping @Sendable (UIImage?) -> Void) {
-        nonisolated(unsafe) let image = self
-        DispatchQueue.global(qos: .userInitiated).async { completionHandler(image.preparingThumbnail(of: size)) }
+        DispatchQueue.global(qos: .userInitiated).async { completionHandler(self.preparingThumbnail(of: size)) }
     }
 
     @objc(imageNamed:inBundle:withConfiguration:) class func image(named name: String, in bundle: Bundle?, with configuration: UIImage.Configuration?) -> UIImage? {
