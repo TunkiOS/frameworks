@@ -6,9 +6,26 @@ import CoreGraphics
 extension UITableViewHeaderFooterView {
     @nonobjc final let headerFooter = HeaderFooterRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads a header or footer view from an archive: its identifier, the archived content view (a new one
+    /// when there is none), its labels and its background view, on top of the view's own values.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UITableViewHeaderFooterView initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        headerFooter.reuseIdentifier = coder.decoded("UIReuseIdentifier", as: String.self)
+        if let content = coder.decoded("UIContentView", as: UIView.self) {
+            // The archived subviews put the content view in place.
+            headerFooter.contentView = content
+        } else {
+            setUpHeaderFooter()
+        }
+        headerFooter.textLabel = coder.decoded("UILabel", as: UILabel.self)
+        headerFooter.detailTextLabel = coder.decoded("UIDetailLabel", as: UILabel.self)
+        if let view = coder.decoded("UIBackgroundView", as: UIView.self) { backgroundView = view }
+    }
+
+    /// Writes the view's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeHeaderFooter(to: coder)
     }
 
     /// Makes an empty view with a content view filling it, to be reused under an identifier.
