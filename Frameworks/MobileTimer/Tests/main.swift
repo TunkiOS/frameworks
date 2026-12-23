@@ -21,6 +21,22 @@ let silence = MTSound.toneSound(withIdentifier: "<none>", vibrationIdentifer: ni
 
 // MARK: Values. Those of Apple's framework on macOS 27.0, on which these tests pass too.
 
+// What Apple's functions answer on macOS 27.0.
+func testFunctions() {
+    for (seconds, short, long, hours) in [(0, "00:00", "00:00.00", false), (0.999, "00:00", "00:00.99", false), (61.5, "01:01", "01:01.50", false),
+                                          (3599.99, "59:59", "59:59.98", false), (3600, "1:00:00", "1:00:00.00", true),
+                                          (3661.25, "1:01:01", "1:01:01.25", true), (360000, "100:00:00", "100:00:00.00", true),
+                                          (-4000, "00:00", "00:00.00", false)] {
+        var hasHours = ObjCBool(!hours)
+        check(FormatTime(seconds, &hasHours, false) == short && hasHours.boolValue == hours, "\(seconds) seconds")
+        hasHours = ObjCBool(!hours)
+        check(FormatTime(seconds, &hasHours, true) == long && hasHours.boolValue == hours, "\(seconds) seconds with hundredths")
+        check(FormatTime(seconds, nil, false) == short, "\(seconds) seconds without an answer")
+    }
+    check(abs(MTCurrentDateProvider()().timeIntervalSinceNow) < 1, "the time now")
+    check(MTCurrentDateProvider() as AnyObject === MTCurrentDateProvider() as AnyObject, "one provider")
+}
+
 func testSounds() {
     let tone = MTSound.toneSound(withIdentifier: "system:Radar", vibrationIdentifer: "v", volume: 0.5)
     check(tone.soundType == .tone && tone.toneIdentifier == "system:Radar" && tone.vibrationIdentifier == "v" && tone.soundVolume == 0.5, "tone")
@@ -238,6 +254,7 @@ func testWorldClock() {
     manager.saveCities()
 }
 
+testFunctions()
 testSounds()
 testTimers()
 testAlarms()
