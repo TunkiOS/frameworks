@@ -7,9 +7,10 @@ has them is this one: `NSURLSession`, `NSURLConnection`, `NSURLRequest`, `NSURLC
 
 - `include/CFNetwork`: 12 headers with the C declarations the SDK fixes. The classes are declared by the SDK's Foundation.
 - `Private/Sources/CFNetworkPrivate`: dates, header fields, cookies, passwords and digests, reading and writing HTTP messages, what may be
-  cached, and WebSocket frames. It builds on Linux.
+  cached, WebSocket frames, and the TXT records and search results of Bonjour. It builds on Linux.
 - `Sources`: the classes. `Load.m` carries one request through redirects, passwords, the cache and the protocol classes; `HTTP.m` and
-  `Protocols.m` do the loading; `Transport.m` has the connections, which are Network's.
+  `Protocols.m` do the loading; `Transport.m` has the connections, which are Network's. `Bonjour.m` has the services and browsers, over
+  the system's `<dns_sd.h>`, and `Hosts.m` has `NSHost`.
 - `Sources/Placeholders.m`, `Sources/PlaceholderClasses.m`: what isn't written yet. It stops the program when it is called.
 
 ## Behavior
@@ -17,12 +18,13 @@ has them is this one: `NSURLSession`, `NSURLConnection`, `NSURLRequest`, `NSURLC
 - HTTP/1.1 with and without TLS, `file:`, `data:` and `about:` URLs, and the protocol classes of the program.
 - Data, upload, download, WebSocket and stream tasks, with metrics, progress, resumed downloads, and handlers or delegates.
 - Basic and digest passwords, and trust in servers, with challenges; cookies and a cache in memory or on disk.
+- Bonjour services that are published, found, resolved and monitored, that accept connections, and that give streams.
 - What isn't documented and is done the same way has a `QUIRK:` comment, with the test that pins it.
 
 ## Not implemented
 
 - The C API: its 97 functions are placeholders. Its 132 constants have their values.
-- `NSHost`, `NSNetService`, `NSNetServiceBrowser` and `NSURLDownload`, which are placeholders.
+- `NSURLDownload`, which is a placeholder.
 - HTTP/2 and HTTP/3, FTP, proxies, and compressed WebSocket messages.
 - Transfers that go on when the program ends: a background session is one like the others, in the process.
 - App Transport Security: plain HTTP is always allowed.
@@ -38,6 +40,11 @@ has them is this one: `NSURLSession`, `NSURLConnection`, `NSURLRequest`, `NSURLC
 - The program may get a body in more and smaller pieces, and a compressed body's length isn't known in advance.
 - A reply that ends early is given to the delegate up to there, before the error; the system's gives the error alone when it is short.
 
+- A service that can't be resolved always tells `netService:didNotResolve:`. When the daemon fails later on, the system's tells
+  `netService:didNotPublish:`.
+- The streams of a service that wasn't resolved look for it at once, not when they are opened, and end without an error if it isn't found.
+- `localizedName` of the current host is the first part of its name, not the name in System Settings.
+
 ## Checking
 
 ```sh
@@ -46,5 +53,7 @@ swift test --filter CFNetworkPrivateTests
 Scripts/check-scaffold.py CFNetwork
 ```
 
-`Tests/main.m` has a small server of its own and needs no network. It passes on the system's classes too: build it with
-`clang -fobjc-arc -framework Foundation`.
+`Tests/main.m` has a small server of its own and needs no network. `Tests/MockSystem.m` takes the place of the Bonjour daemon, so nothing
+is published, and nobody is asked. The program passes on the system's classes too: build `MockSystem.m` as a library, and link it and
+Foundation with `clang -fobjc-arc`. The streams of an unresolved service are tested on this framework only: the system's don't use
+`<dns_sd.h>`.
