@@ -70,20 +70,50 @@ extension NSTextTab {
         super.init()
     }
 
-    /// A stop of a type: a decimal stop is right aligned and ends its column at the current locale's decimal separator.
-    /// QUIRK: right stops align right, center stops center, and decimal stops align right with the column terminators as their option; observed on macOS 27.0.1, pinned by TextBlockTests.
+    /// A stop of a type: a decimal stop has the natural alignment and ends its column at the current locale's decimal separator.
+    /// QUIRK: right stops align right, center stops center, and decimal stops have the natural alignment, with the column terminators as their option; observed on macOS 27.0.1, pinned by TextBlockTests.
     @objc(initWithType:location:) convenience init(type: NSParagraphStyle.TextTabType, location loc: CGFloat) {
         switch type {
         case .rightTabStopType: self.init(textAlignment: .right, location: loc, options: [:])
         case .centerTabStopType: self.init(textAlignment: .center, location: loc, options: [:])
         case .decimalTabStopType:
-            self.init(textAlignment: .right, location: loc, options: [NSTextTab.OptionKey(rawValue: "NSTabColumnTerminatorsAttributeName"): NSTextTab.columnTerminators(for: nil)])
+            self.init(textAlignment: .natural, location: loc, options: [NSTextTab.OptionKey(rawValue: "NSTabColumnTerminatorsAttributeName"): NSTextTab.columnTerminators(for: nil)])
             tabDecimal = true
         default: self.init(textAlignment: .left, location: loc, options: [:])
         }
     }
 
     private var tabDecimal = false
+
+    /// Reads a stop from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        tabLocation = CGFloat(coder.decodeDouble(forKey: "NSLocation"))
+        switch coder.decodeInteger(forKey: "NSTextAlignment") {
+        case 1: tabAlignment = .right
+        case 2: tabAlignment = .center
+        case 3: tabAlignment = .justified
+        case 4: tabAlignment = .natural
+        default: tabAlignment = .left
+        }
+        if let options = coder.decodeObject(of: [NSDictionary.self, NSString.self, NSCharacterSet.self], forKey: "NSTabOptions") as? [NSTextTab.OptionKey: Any] {
+            tabOptions = options
+        }
+        tabDecimal = coder.decodeInteger(forKey: "NSType") == 3
+    }
+
+    /// Writes the stop to an archive.
+    /// QUIRK: the options are written even when there are none; observed on macOS 27.0.1, pinned by PrivateClassTests.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(Double(tabLocation), forKey: "NSLocation")
+        let alignment = [NSTextAlignment.left, .right, .center, .justified, .natural].firstIndex(of: tabAlignment) ?? 0
+        if alignment != 0 { coder.encode(alignment, forKey: "NSTextAlignment") }
+        coder.encode(tabOptions, forKey: "NSTabOptions")
+        if tabStopType != .leftTabStopType { coder.encode(Int(tabStopType.rawValue), forKey: "NSType") }
+    }
+
+    /// Stops archive securely.
+    @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
 
     @objc var alignment: NSTextAlignment { tabAlignment }
     @objc var location: CGFloat { tabLocation }
@@ -119,6 +149,18 @@ extension NSParagraphStyle {
 
     /// A style with the default values.
     @objc override init() { super.init() }
+
+    /// Reads a style from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        values = ParagraphValues(archive: coder)
+    }
+
+    /// Writes the style to an archive.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { values.write(coder, defaultTabStops: values.tabStops == defaultTabStops) }
+
+    /// Styles archive securely.
+    @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
 
     /// The writing direction of a language, as Foundation has it.
     @objc(defaultWritingDirectionForLanguage:) class func defaultWritingDirection(forLanguage languageName: String?) -> NSWritingDirection {
