@@ -56,7 +56,7 @@ NS_SWIFT_UI_ACTOR NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(27.2), tvos(27.2), visi
 /// A collection with only the tab accessory environment.
 + (UITraitCollection *)traitCollectionWithTabAccessoryEnvironment:(UITabAccessoryEnvironment)tabAccessoryEnvironment API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(visionos, tvos, watchos);
 /// Reads a collection from an archive.
-- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+- (nullable instancetype)initWithCoder:(NSCoder *)coder API_AVAILABLE(ios(8.0), macCatalyst(13.1));
 @end
 
 NS_ASSUME_NONNULL_END
