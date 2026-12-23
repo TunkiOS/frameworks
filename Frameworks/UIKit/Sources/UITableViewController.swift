@@ -6,9 +6,9 @@ import CoreGraphics
 extension UITableViewController {
     @nonobjc final let tableController = TableControllerRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Makes a controller with a plain table; nothing is read from the archive yet.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UITableViewController initWithCoder: is declared but has no implementation yet")
+        super.init(nibName: nil, bundle: nil)
     }
 
     /// Makes a controller whose table has a style.
