@@ -20,7 +20,10 @@ extension NSClipView {
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
     @objc override init() { super.init() }
     /// Makes a clip view from an archive.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedClipState(coder)
+    }
 
     /// A clip view's coordinates are its document's.
     @objc(flipped) public override var isFlipped: Bool { @objc(isFlipped) get { clipState.documentView?.isFlipped ?? false } }
@@ -103,6 +106,12 @@ extension NSClipView {
         guard clipState.drawsBackground else { return }
         clipState.backgroundColor.setFill()
         dirtyRect.intersection(bounds).fill()
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeClipViewState(coder)
     }
 }
 
