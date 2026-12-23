@@ -226,6 +226,7 @@
 #import <UIKit/UILargeContentViewer.h>
 #import <UIKit/UIPencilInteraction.h>
 #import <UIKit/UIScribbleInteraction.h>
+#import <UIKit/UIIndirectScribbleInteraction.h>
 #import <UIKit/UIHingeInteraction.h>
 #import <UIKit/UIScrollEdgeElementContainerInteraction.h>
 #import <UIKit/UIWindowSceneDragInteraction.h>
@@ -284,7 +285,7 @@
 #import <UIKit/NSTextAttachment.h>
 #import <UIKit/UITextInteraction.h>
 #import <UIKit/UIStringDrawingDeprecated.h>
-#import <UIKit/NSAttributedStringDocuments.h>
+#import <UIKit/NSAttributedString.h>
 #import <UIKit/NSAdaptiveImageGlyph.h>
 #import <UIKit/UITextDragPreviewRenderer.h>
 #import <UIKit/UITextFormattingViewController.h>
@@ -293,4 +294,5 @@
 #import <UIKit/UIBarButtonItemVisibility.h>
 #import <UIKit/UICornerRadius.h>
 #import <UIKit/UICornerConfiguration.h>
+#import <UIKit/NSText.h>
 #import <UIKit/UIKitDeclared.h>
