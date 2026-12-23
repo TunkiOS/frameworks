@@ -81,11 +81,12 @@ extension UITouch {
     /// Nothing is estimated, so there is nothing to match updates to.
     @objc var estimationUpdateIndex: NSNumber? { nil }
 
-    /// The recognizers the touch goes to.
-    @objc var gestureRecognizers: [UIGestureRecognizer] { state.gesture.recognizers }
+    /// The recognizers the touch goes to; nil until the window has found them.
+    @objc var gestureRecognizers: [UIGestureRecognizer]? { state.recognizersFound ? state.gesture.recognizers : nil }
     /// Sets the recognizers the touch goes to.
     @objc(_compatSetGestureRecognizers:) func _compatSetGestureRecognizers(_ recognizers: [UIGestureRecognizer]) {
         state.gesture.recognizers = recognizers
+        state.recognizersFound = true
     }
 
     /// The location in window coordinates.
@@ -104,6 +105,8 @@ final class TouchRecord {
     var window: UIWindow?
     var view: UIView?
     let gesture = GestureTouchState()
+    /// Whether the window has found the recognizers the touch goes to.
+    var recognizersFound = false
 }
 
 extension UITouch {
