@@ -16,13 +16,16 @@
 @class CIContext;
 @class CIImage;
 @class AVVideoComposition;
+/// What each bright picture says about itself.
 typedef NSString *AVVideoCompositionPerFrameHDRDisplayMetadataPolicy __attribute__((swift_wrapper(enum))) API_AVAILABLE(macos(14.0), ios(17.0), visionos(1.0)) API_UNAVAILABLE(tvos, watchos);
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+/// What the source said.
 extern const AVVideoCompositionPerFrameHDRDisplayMetadataPolicy _Nonnull AVVideoCompositionPerFrameHDRDisplayMetadataPolicyPropagate API_AVAILABLE(macos(14.0), ios(17.0), visionos(1.0)) API_UNAVAILABLE(tvos, watchos);
+/// Something new.
 extern const AVVideoCompositionPerFrameHDRDisplayMetadataPolicy _Nonnull AVVideoCompositionPerFrameHDRDisplayMetadataPolicyGenerate API_AVAILABLE(macos(14.0), ios(17.0), visionos(1.0)) API_UNAVAILABLE(tvos, watchos);
 
 API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos)
@@ -40,9 +43,9 @@ API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(w
 @property (readonly, nonatomic) float renderScale API_AVAILABLE(ios(4.0), macos(10.14), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 @property (readonly, copy, nonatomic) NSArray<id<AVVideoCompositionInstruction>> * _Nonnull instructions;
 @property (readonly, retain, nonatomic, nullable) AVVideoCompositionCoreAnimationTool *animationTool;
-@property (readonly, nonatomic) NSArray<NSNumber *> *sourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+@property (readonly, nonatomic, nonnull) NSArray<NSNumber *> *sourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 @property (readonly, copy, nonatomic, nullable) NSArray *outputBufferDescription __attribute__((swift_private)) API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
-@property (readonly, copy, nonatomic) NSArray<AVSpatialVideoConfiguration *> *spatialVideoConfigurations __attribute__((swift_private)) API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+@property (readonly, copy, nonatomic, nonnull) NSArray<AVSpatialVideoConfiguration *> *spatialVideoConfigurations __attribute__((swift_private)) API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
 @end
 
 API_AVAILABLE(ios(10.0), macos(10.12), tvos(10.0), visionos(1.0)) API_UNAVAILABLE(watchos)
@@ -77,7 +80,7 @@ API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(w
 @property (nonatomic) float renderScale API_AVAILABLE(ios(4.0), macos(10.14), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 @property (copy, nonatomic) NSArray<id<AVVideoCompositionInstruction>> * _Nonnull instructions;
 @property (retain, nonatomic, nullable) AVVideoCompositionCoreAnimationTool *animationTool;
-@property (copy, nonatomic) NSArray<NSNumber *> *sourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+@property (copy, nonatomic, nonnull) NSArray<NSNumber *> *sourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 @property (copy, nonatomic, nullable) NSArray *outputBufferDescription __attribute__((swift_private)) API_AVAILABLE(ios(26.0), macos(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
 @end
 
@@ -103,13 +106,14 @@ API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(w
     AVVideoCompositionInstructionInternal *_instruction;
 }
 + (nonnull AVVideoCompositionInstruction *)videoCompositionInstructionWithInstruction:(nonnull AVVideoCompositionInstruction *)instruction API_UNAVAILABLE(macos, ios, tvos, watchos, visionos);
+/// The part of the time that it is about.
 @property (readonly, nonatomic) CMTimeRange timeRange;
 @property (readonly, retain, nonatomic, nullable) __attribute__((NSObject)) CGColorRef backgroundColor;
 @property (readonly, copy, nonatomic) NSArray<AVVideoCompositionLayerInstruction *> * _Nonnull layerInstructions;
 @property (readonly, nonatomic) BOOL enablePostProcessing;
-@property (readonly, nonatomic) NSArray<NSValue *> *requiredSourceTrackIDs API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+@property (readonly, nonatomic, nonnull) NSArray<NSValue *> *requiredSourceTrackIDs API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 @property (readonly, nonatomic) CMPersistentTrackID passthroughTrackID API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos);
-@property (readonly, nonatomic) NSArray<NSNumber *> *requiredSourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+@property (readonly, nonatomic, nonnull) NSArray<NSNumber *> *requiredSourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 @end
 
 @class AVMutableVideoCompositionInstructionInternal;
@@ -120,11 +124,12 @@ API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(w
     AVMutableVideoCompositionInstructionInternal *_mutableInstruction;
 }
 + (nonnull instancetype)videoCompositionInstruction;
+/// The part of the time that it is about.
 @property (assign, nonatomic) CMTimeRange timeRange;
 @property (retain, nonatomic, nullable) __attribute__((NSObject)) CGColorRef backgroundColor;
 @property (copy, nonatomic) NSArray<AVVideoCompositionLayerInstruction *> * _Nonnull layerInstructions;
 @property (assign, nonatomic) BOOL enablePostProcessing;
-@property (copy, nonatomic) NSArray<NSNumber *> *requiredSourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
+@property (copy, nonatomic, nonnull) NSArray<NSNumber *> *requiredSourceSampleDataTrackIDs API_AVAILABLE(ios(15.0), macos(12.0), tvos(15.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 @end
 
 @class AVVideoCompositionLayerInstructionInternal;
@@ -135,6 +140,7 @@ API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(w
     AVVideoCompositionLayerInstructionInternal *_layerInstruction;
 }
 + (nonnull AVVideoCompositionLayerInstruction *)videoCompositionLayerInstructionWithLayerInstruction:(nonnull AVVideoCompositionLayerInstruction *)instruction API_UNAVAILABLE(macos, ios, tvos, watchos, visionos);
+/// The number of the track, which no other one of the asset has.
 @property (readonly, assign, nonatomic) CMPersistentTrackID trackID;
 - (BOOL)getTransformRampForTime:(CMTime)time startTransform:(nullable CGAffineTransform *)startTransform endTransform:(nullable CGAffineTransform *)endTransform timeRange:(nullable CMTimeRange *)timeRange;
 - (BOOL)getOpacityRampForTime:(CMTime)time startOpacity:(nullable float *)startOpacity endOpacity:(nullable float *)endOpacity timeRange:(nullable CMTimeRange *)timeRange;
@@ -150,6 +156,7 @@ API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(w
 }
 + (nonnull instancetype)videoCompositionLayerInstructionWithAssetTrack:(nonnull AVAssetTrack *)track;
 + (nonnull instancetype)videoCompositionLayerInstruction;
+/// The number of the track, which no other one of the asset has.
 @property (assign, nonatomic) CMPersistentTrackID trackID;
 - (void)setTransformRampFromStartTransform:(CGAffineTransform)startTransform toEndTransform:(CGAffineTransform)endTransform timeRange:(CMTimeRange)timeRange;
 - (void)setTransform:(CGAffineTransform)transform atTime:(CMTime)time;
@@ -172,8 +179,11 @@ API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(w
 + (nonnull instancetype)videoCompositionCoreAnimationToolWithPostProcessingAsVideoLayers:(nonnull NSArray<CALayer *> *)videoLayers inLayer:(nonnull CALayer *)animationLayer API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos);
 @end
 
+/// What a composition of pictures needs.
 @interface AVAsset(AVAssetVideoCompositionUtility)
+/// A number that no track has.
 - (CMPersistentTrackID)unusedTrackID API_DEPRECATED("No longer supported.", macos(10.7, 15.0), ios(4.0, 18.0), tvos(9.0, 18.0), watchos(1.0, 11.0)) API_UNAVAILABLE(visionos);
+/// Finds a number that no track has, without making anyone wait.
 - (void)findUnusedTrackIDWithCompletionHandler:(nonnull void (^)(CMPersistentTrackID, NSError * _Nullable))completionHandler API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0));
 @end
 
