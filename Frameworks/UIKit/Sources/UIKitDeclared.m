@@ -250,19 +250,6 @@ NSString *const UIFontFeatureSelectorIdentifierKey = @"CTFeatureSelectorIdentifi
 NSString *const UIFontFeatureTypeIdentifierKey = @"CTFeatureTypeIdentifier";
 NSString *const UIFontSlantTrait = @"NSCTFontSlantTrait";
 NSString *const UIFontSymbolicTrait = @"NSCTFontSymbolicTrait";
-NSString *const UIFontTextStyleBody = @"UICTFontTextStyleBody";
-NSString *const UIFontTextStyleCallout = @"UICTFontTextStyleCallout";
-NSString *const UIFontTextStyleCaption1 = @"UICTFontTextStyleCaption1";
-NSString *const UIFontTextStyleCaption2 = @"UICTFontTextStyleCaption2";
-NSString *const UIFontTextStyleExtraLargeTitle = @"UICTFontTextStyleExtraLargeTitle";
-NSString *const UIFontTextStyleExtraLargeTitle2 = @"UICTFontTextStyleExtraLargeTitle2";
-NSString *const UIFontTextStyleFootnote = @"UICTFontTextStyleFootnote";
-NSString *const UIFontTextStyleHeadline = @"UICTFontTextStyleHeadline";
-NSString *const UIFontTextStyleLargeTitle = @"UICTFontTextStyleTitle0";
-NSString *const UIFontTextStyleSubheadline = @"UICTFontTextStyleSubhead";
-NSString *const UIFontTextStyleTitle1 = @"UICTFontTextStyleTitle1";
-NSString *const UIFontTextStyleTitle2 = @"UICTFontTextStyleTitle2";
-NSString *const UIFontTextStyleTitle3 = @"UICTFontTextStyleTitle3";
 const UIFontWeight UIFontWeightBlack = 0.6200000047683716;
 const UIFontWeight UIFontWeightBold = 0.4000000059604645;
 const UIFontWeight UIFontWeightHeavy = 0.5600000023841858;
@@ -519,19 +506,6 @@ unsigned char NSTextAlignmentToCTTextAlignment(NSInteger a0) { UIKitDeclaredUnim
 UIKitDeclaredBlock UICellAccessoryPositionAfterAccessoryOfClass(Class a0) { UIKitDeclaredUnimplemented(nil, @selector(UICellAccessoryPositionAfterAccessoryOfClass)); }
 UIKitDeclaredBlock UICellAccessoryPositionBeforeAccessoryOfClass(Class a0) { UIKitDeclaredUnimplemented(nil, @selector(UICellAccessoryPositionBeforeAccessoryOfClass)); }
 NSInteger UIEventButtonMaskForButtonNumber(NSInteger a0) { UIKitDeclaredUnimplemented(nil, @selector(UIEventButtonMaskForButtonNumber)); }
-double UIFontWeightForImageSymbolWeight(NSInteger a0) { UIKitDeclaredUnimplemented(nil, @selector(UIFontWeightForImageSymbolWeight)); }
-void UIGraphicsAddPDFContextDestinationAtPoint(id a0, CGPoint a1) { UIKitDeclaredUnimplemented(nil, @selector(UIGraphicsAddPDFContextDestinationAtPoint)); }
-void UIGraphicsBeginPDFContextToData(id a0, CGRect a1, id a2) { UIKitDeclaredUnimplemented(nil, @selector(UIGraphicsBeginPDFContextToData)); }
-BOOL UIGraphicsBeginPDFContextToFile(id a0, CGRect a1, id a2) { UIKitDeclaredUnimplemented(nil, @selector(UIGraphicsBeginPDFContextToFile)); }
-void UIGraphicsBeginPDFPage(void) { UIKitDeclaredUnimplemented(nil, @selector(UIGraphicsBeginPDFPage)); }
-void UIGraphicsBeginPDFPageWithInfo(CGRect a0, id a1) { UIKitDeclaredUnimplemented(nil, @selector(UIGraphicsBeginPDFPageWithInfo)); }
-void UIGraphicsEndPDFContext(void) { UIKitDeclaredUnimplemented(nil, @selector(UIGraphicsEndPDFContext)); }
-CGRect UIGraphicsGetPDFContextBounds(void) { UIKitDeclaredUnimplemented(nil, @selector(UIGraphicsGetPDFContextBounds)); }
-void UIGraphicsSetPDFContextDestinationForRect(id a0, CGRect a1) { UIKitDeclaredUnimplemented(nil, @selector(UIGraphicsSetPDFContextDestinationForRect)); }
-void UIGraphicsSetPDFContextURLForRect(id a0, CGRect a1) { UIKitDeclaredUnimplemented(nil, @selector(UIGraphicsSetPDFContextURLForRect)); }
-id UIImageHEICRepresentation(id a0) { UIKitDeclaredUnimplemented(nil, @selector(UIImageHEICRepresentation)); }
-NSInteger UIImageSymbolWeightForFontWeight(double a0) { UIKitDeclaredUnimplemented(nil, @selector(UIImageSymbolWeightForFontWeight)); }
-void UIImageWriteToSavedPhotosAlbum(id a0, id a1, SEL a2, void *a3) { UIKitDeclaredUnimplemented(nil, @selector(UIImageWriteToSavedPhotosAlbum)); }
 void UISaveVideoAtPathToSavedPhotosAlbum(id a0, id a1, SEL a2, void *a3) { UIKitDeclaredUnimplemented(nil, @selector(UISaveVideoAtPathToSavedPhotosAlbum)); }
 BOOL UIVideoAtPathIsCompatibleWithSavedPhotosAlbum(id a0) { UIKitDeclaredUnimplemented(nil, @selector(UIVideoAtPathIsCompatibleWithSavedPhotosAlbum)); }
 id UIWritingToolsCoordinatorTextAnimationDebugDescription(NSInteger a0) { UIKitDeclaredUnimplemented(nil, @selector(UIWritingToolsCoordinatorTextAnimationDebugDescription)); }
@@ -816,11 +790,6 @@ static const char UIKitDeclaredKey_NSObject_i_shouldGroupAccessibilityChildren;
 + (id)flexibleSpacing:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation NSDataAsset
-- (id)initWithName:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithName:(id)a0 bundle:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation NSDiffableDataSourceSectionTransaction
 @end
 
@@ -940,9 +909,6 @@ static const char UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode;
 - (UIShadowProperties *)shadowProperties { UIShadowProperties * v; memset(&v, 0, sizeof v); return v; }
 @end
 
-@implementation UIBackgroundExtensionView
-@end
-
 @implementation UIBandSelectionInteraction
 - (id)initWithSelectionHandler:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
@@ -1009,19 +975,6 @@ static const char UIKitDeclaredKey_UIBarItem_i_accessibilityIdentifier;
 @end
 
 @implementation UIBarMinimization
-@end
-
-@implementation UIBezierPath (UIKitDeclared)
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIVisualEffect
-@end
-
-@implementation UIBlurEffect
-+ (id)effectWithStyle:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIButton (UIKitDeclared)
@@ -1276,37 +1229,6 @@ static const char UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionS
 @implementation UICollectionViewUpdateItem
 @end
 
-@implementation UIColor (UIKitDeclared)
-+ (UIColor *)scrollViewTexturedBackgroundColor { UIColor * v; memset(&v, 0, sizeof v); return v; }
-+ (UIColor *)underPageBackgroundColor { UIColor * v; memset(&v, 0, sizeof v); return v; }
-+ (UIColor *)viewFlipsideBackgroundColor { UIColor * v; memset(&v, 0, sizeof v); return v; }
-- (CIColor *)CIColor { CIColor * v; memset(&v, 0, sizeof v); return v; }
-- (NSString *)accessibilityName { NSString * v; memset(&v, 0, sizeof v); return v; }
-- (double)linearExposure { double v; memset(&v, 0, sizeof v); return v; }
-- (NSInteger)prominence { NSInteger v; memset(&v, 0, sizeof v); return v; }
-- (UIColor *)standardDynamicRangeColor { UIColor * v; memset(&v, 0, sizeof v); return v; }
-+ (id)colorWithCIColor:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)colorWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 exposure:(double)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)colorWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 linearExposure:(double)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)readableTypeIdentifiersForItemProvider { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)colorByApplyingContentHeadroom:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)colorWithProminence:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCIColor:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithDisplayP3Red:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 exposure:(double)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithRed:(double)a0 green:(double)a1 blue:(double)a2 alpha:(double)a3 linearExposure:(double)a4 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)writableTypeIdentifiersForItemProvider { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIColorEffect
-+ (id)effectWithColor:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UIContentUnavailableButtonProperties
 @end
 
@@ -1528,55 +1450,6 @@ static const char UIKitDeclaredKey_UIGestureRecognizer_i_requiresExclusiveTouchT
 - (void)touchesEstimatedPropertiesUpdated:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation UIGlassContainerEffect
-@end
-
-@implementation UIGlassEffect
-+ (id)effectWithStyle:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIGraphicsImageRenderer (UIKitDeclared)
-- (id)JPEGDataWithCompressionQuality:(double)a0 actions:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)PNGDataWithActions:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIGraphicsImageRendererFormat (UIKitDeclared)
-static const char UIKitDeclaredKey_UIGraphicsImageRendererFormat_i_prefersExtendedRange;
-- (BOOL)prefersExtendedRange { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIGraphicsImageRendererFormat_i_prefersExtendedRange); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setPrefersExtendedRange:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIGraphicsImageRendererFormat_i_prefersExtendedRange, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (BOOL)supportsHighDynamicRange { BOOL v; memset(&v, 0, sizeof v); return v; }
-+ (id)formatForTraitCollection:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIGraphicsPDFRenderer
-- (id)PDFDataWithActions:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)writePDFToURL:(id)a0 withActions:(void (^)(void))a1 error:(id *)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIGraphicsPDFRendererContext
-- (void)addDestinationWithName:(id)a0 atPoint:(CGPoint)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)beginPage { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)beginPageWithBounds:(CGRect)a0 pageInfo:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setDestinationWithName:(id)a0 forRect:(CGRect)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setURL:(id)a0 forRect:(CGRect)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIGraphicsPDFRendererFormat
-@end
-
-@implementation UIGraphicsRenderer (UIKitDeclared)
-- (BOOL)allowsImageOutput { BOOL v; memset(&v, 0, sizeof v); return v; }
-- (UIGraphicsRendererFormat *)format { UIGraphicsRendererFormat * v; memset(&v, 0, sizeof v); return v; }
-+ (CGContextRef)contextWithFormat:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (void)prepareCGContext:(CGContextRef)a0 withRendererContext:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (Class)rendererContextClass { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)runDrawingActions:(void (^)(void))a0 completionActions:(void (^)(void))a1 error:(id *)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIGraphicsRendererFormat (UIKitDeclared)
-+ (id)preferredFormat { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UIHinge
 @end
 
@@ -1611,102 +1484,12 @@ static const char UIKitDeclaredKey_UIGraphicsImageRendererFormat_i_prefersExtend
 @end
 
 @implementation UIImage (UIKitDeclared)
-+ (UIImage *)actionsImage { UIImage * v; memset(&v, 0, sizeof v); return v; }
-+ (UIImage *)addImage { UIImage * v; memset(&v, 0, sizeof v); return v; }
-+ (UIImage *)checkmarkImage { UIImage * v; memset(&v, 0, sizeof v); return v; }
-+ (UIImage *)removeImage { UIImage * v; memset(&v, 0, sizeof v); return v; }
-+ (UIImage *)strokedCheckmarkImage { UIImage * v; memset(&v, 0, sizeof v); return v; }
-- (CIImage *)CIImage { CIImage * v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UIImage_i_accessibilityIdentifier;
 - (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIImage_i_accessibilityIdentifier); }
 - (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIImage_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-- (double)baselineOffsetFromBottom { double v; memset(&v, 0, sizeof v); return v; }
-- (UIImageConfiguration *)configuration { UIImageConfiguration * v; memset(&v, 0, sizeof v); return v; }
-- (double)duration { double v; memset(&v, 0, sizeof v); return v; }
-- (BOOL)flipsForRightToLeftLayoutDirection { BOOL v; memset(&v, 0, sizeof v); return v; }
-- (BOOL)hasBaseline { BOOL v; memset(&v, 0, sizeof v); return v; }
-- (UIImageAsset *)imageAsset { UIImageAsset * v; memset(&v, 0, sizeof v); return v; }
-- (UIGraphicsImageRendererFormat *)imageRendererFormat { UIGraphicsImageRendererFormat * v; memset(&v, 0, sizeof v); return v; }
-- (NSArray *)images { NSArray * v; memset(&v, 0, sizeof v); return v; }
-- (BOOL)isHighDynamicRange { BOOL v; memset(&v, 0, sizeof v); return v; }
-- (NSInteger)leftCapWidth { NSInteger v; memset(&v, 0, sizeof v); return v; }
-- (CGSize)preferredPresentationSizeForItemProvider { CGSize v; memset(&v, 0, sizeof v); return v; }
-- (UIImageSymbolConfiguration *)symbolConfiguration { UIImageSymbolConfiguration * v; memset(&v, 0, sizeof v); return v; }
-- (BOOL)isSymbolImage { BOOL v; memset(&v, 0, sizeof v); return v; }
-- (NSInteger)topCapHeight { NSInteger v; memset(&v, 0, sizeof v); return v; }
-- (UITraitCollection *)traitCollection { UITraitCollection * v; memset(&v, 0, sizeof v); return v; }
-+ (id)animatedImageNamed:(id)a0 duration:(double)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)animatedImageWithImages:(id)a0 duration:(double)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 duration:(double)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)animatedResizableImageNamed:(id)a0 capInsets:(UIEdgeInsets)a1 resizingMode:(NSInteger)a2 duration:(double)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)imageNamed:(id)a0 inBundle:(id)a1 variableValue:(double)a2 withConfiguration:(id)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)imageNamed:(id)a0 inBundle:(id)a1 withConfiguration:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)imageWithCIImage:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)imageWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)objectWithItemProviderData:(id)a0 typeIdentifier:(id)a1 error:(id *)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)readableTypeIdentifiersForItemProvider { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)systemImageNamed:(id)a0 compatibleWithTraitCollection:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)systemImageNamed:(id)a0 variableValue:(double)a1 withConfiguration:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)systemImageNamed:(id)a0 withConfiguration:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageByApplyingSymbolConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageByPreparingForDisplay { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageByPreparingThumbnailOfSize:(CGSize)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageFlippedForRightToLeftLayoutDirection { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageRestrictedToStandardDynamicRange { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageWithBaselineOffsetFromBottom:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageWithoutBaseline { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCIImage:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCIImage:(id)a0 scale:(double)a1 orientation:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)loadDataWithTypeIdentifier:(id)a0 forItemProviderCompletionHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)prepareForDisplayWithCompletionHandler:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)prepareThumbnailOfSize:(CGSize)a0 completionHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)stretchableImageWithLeftCapWidth:(NSInteger)a0 topCapHeight:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)writableTypeIdentifiersForItemProvider { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIImageAsset
-- (id)imageWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageWithTraitCollection:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)registerImage:(id)a0 withConfiguration:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)registerImage:(id)a0 withTraitCollection:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)unregisterImageWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)unregisterImageWithTraitCollection:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIImageConfiguration (UIKitDeclared)
-+ (BOOL)supportsSecureCoding { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)encodeWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIImagePickerController (UIKitDeclared)
-@end
-
-@implementation UIImageReader
-+ (UIImageReader *)defaultReader { UIImageReader * v; memset(&v, 0, sizeof v); return v; }
-+ (id)readerWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageWithContentsOfFileURL:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)imageWithContentsOfFileURL:(id)a0 completion:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)imageWithData:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)imageWithData:(id)a0 completion:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIImageReaderConfiguration
-@end
-
-@implementation UIImageSymbolConfiguration (UIKitDeclared)
-+ (id)configurationWithColorRenderingMode:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithFont:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithFont:(id)a0 scale:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithTextStyle:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithTextStyle:(id)a0 scale:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)configurationWithVariableValueMode:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIImageView (UIKitDeclared)
@@ -2196,11 +1979,6 @@ static const char UIKitDeclaredKey_UISheetPresentationControllerDetent_i_backgro
 @implementation UISwitch (UIKitDeclared)
 @end
 
-@implementation UISymbolContentTransition
-+ (id)transitionWithContentTransition:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)transitionWithContentTransition:(id)a0 options:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UISymbolEffectCompletionContext
 @end
 
@@ -2671,11 +2449,6 @@ static const char UIKitDeclaredKey_UITextView_i_writingToolsBehavior;
 @implementation UITraitTabAccessoryEnvironment
 @end
 
-@implementation UIVibrancyEffect
-+ (id)effectForBlurEffect:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)effectForBlurEffect:(id)a0 style:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UIView (UIKitDeclared)
 static const char UIKitDeclaredKey_UIView_i_accessibilityIdentifier;
 - (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_accessibilityIdentifier); }
@@ -2769,7 +2542,6 @@ static const char UIKitDeclaredKey_UIView_i_transform3D;
 - (void)didUpdateFocusInContext:(id)a0 withAnimationCoordinator:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (NSDirectionalEdgeInsets)directionalEdgeInsetsForLayoutRegion:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (UIEdgeInsets)edgeInsetsForLayoutRegion:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)effectiveRadiusForCorner:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)encodeRestorableStateWithCoder:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (BOOL)endEditing:(BOOL)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)focusItemsInRect:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -2781,7 +2553,6 @@ static const char UIKitDeclaredKey_UIView_i_transform3D;
 - (id)registerForTraitChanges:(id)a0 withTarget:(id)a1 action:(SEL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)reservedRegionsOfKind:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (id)reservedRegionsOfKind:(id)a0 options:(NSUInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)resizableSnapshotViewFromRect:(CGRect)a0 afterScreenUpdates:(BOOL)a1 withCapInsets:(UIEdgeInsets)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setNeedsFocusUpdate { UIKitDeclaredUnimplemented(self, _cmd); }
 - (void)setNeedsUpdateProperties { UIKitDeclaredUnimplemented(self, _cmd); }
 - (BOOL)shouldUpdateFocusInContext:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
@@ -2828,10 +2599,6 @@ static const char UIKitDeclaredKey_UIViewController_i_overrideUserInterfaceStyle
 @implementation UIViewReservedRegionKind
 + (id)divisionRegionKind { UIKitDeclaredUnimplemented(self, _cmd); }
 + (id)occlusionRegionKind { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIVisualEffectView
-- (id)initWithEffect:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIWebView (UIKitDeclared)
