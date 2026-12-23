@@ -1,6 +1,11 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 
+/// Set once this header has been read.
+#define NSLAYOUTCONSTRAINT_H
+/// How the constraint headers declare data the framework exports.
+#define NSLAYOUTCONSTRAINT_EXTERN extern
+
 @class NSLayoutConstraint, NSLayoutDimension, NSLayoutXAxisAnchor, NSLayoutYAxisAnchor;
 @class NSLayoutAnchor<AnchorType>;
 
