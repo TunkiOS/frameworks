@@ -18,9 +18,11 @@ int main(void) {
         failures++;
     }
 #ifdef HITOOLBOX_SWIFT
+    // noErr and paramErr, which Carbon Core declares: Linux has no header for it.
+    const OSStatus noError = 0, parameterError = -50;
     SInt32 width = 0;
-    if (GetThemeMetric(kThemeMetricScrollBarWidth, NULL) != paramErr
-        || GetThemeMetric(kThemeMetricScrollBarWidth, &width) != noErr || width <= 0) {
+    if (GetThemeMetric(kThemeMetricScrollBarWidth, NULL) != parameterError
+        || GetThemeMetric(kThemeMetricScrollBarWidth, &width) != noError || width <= 0) {
         printf("GetThemeMetric: no scroll bar width\n");
         failures++;
     }
@@ -33,7 +35,7 @@ int main(void) {
         failures++;
     }
     CFStringRef identifier = NULL;
-    if (CopyThemeIdentifier(&identifier) != noErr || identifier == NULL || CFStringGetLength(identifier) == 0) {
+    if (CopyThemeIdentifier(&identifier) != noError || identifier == NULL || CFStringGetLength(identifier) == 0) {
         printf("CopyThemeIdentifier: no identifier\n");
         failures++;
     }
