@@ -79,6 +79,9 @@ extension UIBarButtonItem {
     @objc(initWithPrimaryAction:) convenience init(primaryAction: UIAction?) {
         self.init()
         self.primaryAction = primaryAction
+        // The property's observer does not run from an initializer of the class.
+        title = primaryAction?.title
+        image = primaryAction?.image
     }
 
     /// A system item showing a menu.
