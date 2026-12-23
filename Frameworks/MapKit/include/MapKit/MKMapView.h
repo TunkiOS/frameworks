@@ -1,5 +1,9 @@
 #pragma once
 #include <os/availability.h>
+#if !TARGET_OS_OSX
+#import <MapKit/MKMapFeatureAnnotation.h>
+#import <MapKit/MKOverlayView.h>
+#endif
 #import <MapKit/MKFoundation.h>
 #import <MapKit/MKAnnotationView.h>
 #import <MapKit/MKGeometry.h>
@@ -48,13 +52,32 @@ __attribute__((visibility("default"))) extern NSString *const MKMapViewDefaultAn
 /// The identifier of the views that a map makes by itself for several things in one place.
 __attribute__((visibility("default"))) extern NSString *const MKMapViewDefaultClusterAnnotationViewReuseIdentifier API_AVAILABLE(macos(10.13), ios(11.0), tvos(11.0)) API_UNAVAILABLE(watchos);
 
+#if !TARGET_OS_OSX
+enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) MKMapFeatureOptions : NSInteger;
+/// The kinds of things on the map that a person can select.
+typedef enum MKMapFeatureOptions MKMapFeatureOptions;
+
+enum API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(macos, tvos, watchos) MKMapFeatureOptions : NSInteger {
+    /// Shops, stations and other places.
+    MKMapFeatureOptionPointsOfInterest = 1 << MKMapFeatureTypePointOfInterest,
+    /// Cities, states and countries.
+    MKMapFeatureOptionTerritories = 1 << MKMapFeatureTypeTerritory,
+    /// Mountains, rivers and lakes.
+    MKMapFeatureOptionPhysicalFeatures = 1 << MKMapFeatureTypePhysicalFeature
+};
+#endif
+
 /// Shows a map with things on it.
-__attribute__((visibility("default"))) API_AVAILABLE(macos(10.9))
-@interface MKMapView : NSView <NSCoding>
+__attribute__((visibility("default"))) API_AVAILABLE(ios(3.0), macos(10.9))
+@interface MKMapView : _MKView <NSCoding>
 /// Follows the map.
 @property (nonatomic, weak, nullable) id<MKMapViewDelegate> delegate;
 /// What it looks like, the older way.
 @property (nonatomic) MKMapType mapType API_DEPRECATED("No longer supported.", ios(3.0, 100000.0), macos(10.9, 100000.0), tvos(9.2, 100000.0));
+#if !TARGET_OS_OSX
+/// Which things of the map itself a person can select. None at first.
+@property (nonatomic) MKMapFeatureOptions selectableMapFeatures API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(macos, tvos, watchos);
+#endif
 /// What it looks like.
 @property (copy, nonatomic) MKMapConfiguration *preferredConfiguration API_AVAILABLE(ios(16.0), macos(13.0), tvos(16.0)) API_UNAVAILABLE(watchos);
 /// The region it shows.
@@ -74,9 +97,9 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.9))
 /// The rectangle that would be shown to show all of another.
 - (MKMapRect)mapRectThatFits:(MKMapRect)mapRect;
 /// Shows another rectangle with room around it.
-- (void)setVisibleMapRect:(MKMapRect)mapRect edgePadding:(NSEdgeInsets)insets animated:(BOOL)animate;
+- (void)setVisibleMapRect:(MKMapRect)mapRect edgePadding:(_MKEdgeInsets)insets animated:(BOOL)animate;
 /// The rectangle that would be shown to show all of another with room around it.
-- (MKMapRect)mapRectThatFits:(MKMapRect)mapRect edgePadding:(NSEdgeInsets)insets;
+- (MKMapRect)mapRectThatFits:(MKMapRect)mapRect edgePadding:(_MKEdgeInsets)insets;
 /// Where it is looked at from.
 @property (copy, nonatomic) MKMapCamera *camera API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos);
 /// Looks from elsewhere.
@@ -90,13 +113,13 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.9))
 /// Sets where its middle has to stay.
 - (void)setCameraBoundary:(nullable MKMapCameraBoundary *)cameraBoundary animated:(BOOL)animated API_AVAILABLE(ios(13.0), macos(10.15), tvos(13.0)) API_UNAVAILABLE(watchos);
 /// Where a place is in a view.
-- (CGPoint)convertCoordinate:(CLLocationCoordinate2D)coordinate toPointToView:(nullable NSView *)view;
+- (CGPoint)convertCoordinate:(CLLocationCoordinate2D)coordinate toPointToView:(nullable _MKView *)view;
 /// Which place is at a point of a view.
-- (CLLocationCoordinate2D)convertPoint:(CGPoint)point toCoordinateFromView:(nullable NSView *)view;
+- (CLLocationCoordinate2D)convertPoint:(CGPoint)point toCoordinateFromView:(nullable _MKView *)view;
 /// Where a region is in a view.
-- (CGRect)convertRegion:(MKCoordinateRegion)region toRectToView:(nullable NSView *)view;
+- (CGRect)convertRegion:(MKCoordinateRegion)region toRectToView:(nullable _MKView *)view;
 /// Which region is in a rectangle of a view.
-- (MKCoordinateRegion)convertRect:(CGRect)rect toRegionFromView:(nullable NSView *)view;
+- (MKCoordinateRegion)convertRect:(CGRect)rect toRegionFromView:(nullable _MKView *)view;
 /// Whether the user can zoom.
 @property (getter=isZoomEnabled, nonatomic) BOOL zoomEnabled;
 /// Whether the user can move the map.
@@ -109,10 +132,12 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.9))
 @property (assign, nonatomic) BOOL showsUserTrackingButton API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0)) API_UNAVAILABLE(watchos);
 /// When there is a button to tilt the map.
 @property (assign, nonatomic) MKFeatureVisibility pitchButtonVisibility API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 /// Whether there is a control to tilt the map.
 @property (nonatomic) BOOL showsPitchControl API_AVAILABLE(macCatalyst(14.0), macos(11.0)) API_UNAVAILABLE(ios, tvos, watchos);
 /// Whether there are buttons to zoom.
 @property (nonatomic) BOOL showsZoomControls API_AVAILABLE(macCatalyst(13.0), macos(10.9)) API_UNAVAILABLE(ios, tvos, watchos);
+#endif
 /// Whether there is a compass.
 @property (nonatomic) BOOL showsCompass API_AVAILABLE(ios(9.0), macos(10.9)) API_UNAVAILABLE(tvos, watchos);
 /// Whether there is a scale.
@@ -189,6 +214,10 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.9))
 @property (readonly, nonatomic) NSArray<id<MKOverlay>> *overlays API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos);
 /// The shapes above roads or names.
 - (nonnull NSArray<id<MKOverlay>> *)overlaysInLevel:(MKOverlayLevel)level API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.2)) API_UNAVAILABLE(watchos);
+#if !TARGET_OS_OSX
+/// The view that draws an overlay, if the delegate gave one instead of a renderer.
+- (nonnull MKOverlayView *)viewForOverlay:(nonnull id<MKOverlay>)overlay API_DEPRECATED("No longer supported.", ios(4.0, 13.0)) API_UNAVAILABLE(macos, tvos, watchos);
+#endif
 /// What draws a shape, or nil.
 - (nullable MKOverlayRenderer *)rendererForOverlay:(nonnull id<MKOverlay>)overlay API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.2)) API_UNAVAILABLE(watchos);
 /// Adds a shape above names.
@@ -243,16 +272,26 @@ API_UNAVAILABLE(watchos)
 - (void)mapView:(nonnull MKMapView *)mapView didUpdateUserLocation:(nonnull MKUserLocation *)userLocation API_AVAILABLE(macos(10.9), ios(4.0), tvos(9.2)) API_UNAVAILABLE(watchos);
 /// It can't be found where the user is.
 - (void)mapView:(nonnull MKMapView *)mapView didFailToLocateUserWithError:(nonnull NSError *)error API_AVAILABLE(macos(10.9), ios(4.0), tvos(9.2)) API_UNAVAILABLE(watchos);
+#if !TARGET_OS_OSX
+/// Tells that a person tapped a control at the side of a callout.
+- (void)mapView:(nonnull MKMapView *)mapView annotationView:(nonnull MKAnnotationView *)view calloutAccessoryControlTapped:(nonnull UIControl *)control API_UNAVAILABLE(tvos, watchos);
+#endif
 /// The user drags a view.
 - (void)mapView:(nonnull MKMapView *)mapView annotationView:(nonnull MKAnnotationView *)view didChangeDragState:(MKAnnotationViewDragState)newState fromOldState:(MKAnnotationViewDragState)oldState API_AVAILABLE(macos(10.9), ios(4.0)) API_UNAVAILABLE(tvos, watchos);
 /// The map follows the user, or no longer.
 - (void)mapView:(nonnull MKMapView *)mapView didChangeUserTrackingMode:(MKUserTrackingMode)mode animated:(BOOL)animated API_AVAILABLE(ios(5.0), tvos(9.2), macos(11.0)) API_UNAVAILABLE(watchos);
+#if !TARGET_OS_OSX
+/// Asks for the view that draws an overlay. Only for programs that give no renderers.
+- (nonnull MKOverlayView *)mapView:(nonnull MKMapView *)mapView viewForOverlay:(nonnull id<MKOverlay>)overlay API_DEPRECATED("No longer supported.", ios(4.0, 13.0)) API_UNAVAILABLE(macos, tvos, watchos);
+/// Tells that the map has views for some overlays.
+- (void)mapView:(nonnull MKMapView *)mapView didAddOverlayViews:(nonnull NSArray *)overlayViews API_DEPRECATED("No longer supported.", ios(4.0, 13.0)) API_UNAVAILABLE(macos, tvos, watchos);
+#endif
 /// What draws a shape.
 - (nonnull MKOverlayRenderer *)mapView:(nonnull MKMapView *)mapView rendererForOverlay:(nonnull id<MKOverlay>)overlay API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.2)) API_UNAVAILABLE(watchos);
 /// There are new shapes.
 - (void)mapView:(nonnull MKMapView *)mapView didAddOverlayRenderers:(nonnull NSArray<MKOverlayRenderer *> *)renderers API_AVAILABLE(macos(10.9), ios(7.0), tvos(9.2)) API_UNAVAILABLE(watchos);
 /// What stands for several things in one place.
-- (nonnull MKClusterAnnotation *)mapView:(nonnull MKMapView *)mapView clusterAnnotationForMemberAnnotations:(nonnull NSArray<id<MKAnnotation>> *)memberAnnotations API_AVAILABLE(macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos);
+- (nonnull MKClusterAnnotation *)mapView:(nonnull MKMapView *)mapView clusterAnnotationForMemberAnnotations:(nonnull NSArray<id<MKAnnotation>> *)memberAnnotations API_AVAILABLE(ios(11.0), macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos);
 @end
 
 #ifdef __cplusplus
