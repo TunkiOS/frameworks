@@ -96,6 +96,9 @@ public final class WindowModel {
     public var cancelButton: UInt = 0
     /// Modality, sheets, drawers, the ideal zoom and the content color.
     public var relations = WindowRelations()
+    /// The settings the window server keeps: number, sharing, backing,
+    /// content border, changed features, availability, picture.
+    public var settings = WindowSettings()
     /// SetWindowAlpha's opacity, from 0 to 1, for the host that shows it.
     public var alpha = 1.0
     /// SetWindowResizeLimits' smallest and largest content sizes; GrowWindow
@@ -179,6 +182,8 @@ public final class WindowList {
     public internal(set) var floatingWindowsHidden = false
     /// DisableScreenUpdates' count, less EnableScreenUpdates'.
     public var screenUpdatesDisabled = 0
+    /// The last number given to a window.
+    public internal(set) var nextWindowNumber: UInt32 = 0
 
     /// The screen is QuickDraw's main screen, 640 by 480, with a 32-bit
     /// buffer for windows as Mac OS X gives them.
