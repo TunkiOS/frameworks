@@ -6,9 +6,16 @@ import CoreGraphics
 extension UIStepper {
     @nonobjc final let stepperRecord = StepperRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the Stepper's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIStepper initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeStepper(from: coder)
+    }
+
+    /// Writes the Stepper's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeStepper(to: coder)
     }
 
     /// Makes a stepper at the origin.
