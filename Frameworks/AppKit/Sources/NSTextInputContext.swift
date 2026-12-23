@@ -58,8 +58,9 @@ extension NSTextInputContext {
         let client = unsafeBitCast(target, to: (any NSTextInputClient).self)
         let modifiers = bindingModifiers(event.modifierFlags)
         let plain = event.charactersIgnoringModifiers ?? ""
-        if let command = KeyBindings.command(characters: plain, modifiers: modifiers) {
-            client.doCommand(by: NSSelectorFromString(command))
+        let commands = KeyBindings.commands(characters: plain, modifiers: modifiers)
+        if !commands.isEmpty {
+            for command in commands { client.doCommand(by: NSSelectorFromString(command)) }
         } else if let text = KeyBindings.text(characters: event.characters ?? "", modifiers: modifiers) {
             client.insertText(text, replacementRange: NSRange(location: NSNotFound, length: 0))
         } else {
