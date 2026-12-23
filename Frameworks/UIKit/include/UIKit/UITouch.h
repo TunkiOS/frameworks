@@ -42,13 +42,15 @@ typedef NS_ENUM(NSInteger, UITouchType) {
 /// A set of a touch's values, used to say which are estimates.
 typedef NS_OPTIONS(NSInteger, UITouchProperties) {
     /// The pressure.
-    UITouchPropertiesForce = (1UL << 0),
+    UITouchPropertyForce = (1UL << 0),
     /// The direction a pen points in, across the screen.
-    UITouchPropertiesAzimuth = (1UL << 1),
+    UITouchPropertyAzimuth = (1UL << 1),
     /// The angle of a pen to the screen.
-    UITouchPropertiesAltitude = (1UL << 2),
+    UITouchPropertyAltitude = (1UL << 2),
     /// The position.
-    UITouchPropertiesLocation = (1UL << 3),
+    UITouchPropertyLocation = (1UL << 3),
+    /// How far a pen is turned about its own axis.
+    UITouchPropertyRoll API_AVAILABLE(ios(17.5)) API_UNAVAILABLE(watchos, tvos) = (1UL << 4),
 } NS_SWIFT_NAME(UITouch.Properties);
 
 /// One finger, pen or pointer in contact with the screen, followed from the
@@ -94,6 +96,22 @@ NS_SWIFT_UI_ACTOR
 - (CGPoint)locationInView:(nullable UIView *)view;
 /// Where the touch was before its latest move, in a view's coordinates.
 - (CGPoint)previousLocationInView:(nullable UIView *)view;
+
+/// The touch's position to the precision the input gives, in a view's
+/// coordinates; the same as `locationInView:` here.
+- (CGPoint)preciseLocationInView:(nullable UIView *)view API_AVAILABLE(ios(9.1));
+/// The precise position before the latest move; the same as
+/// `previousLocationInView:` here.
+- (CGPoint)precisePreviousLocationInView:(nullable UIView *)view API_AVAILABLE(ios(9.1));
+/// The direction a pen points across the screen, in radians in a view's
+/// coordinates; 0 for a touch that is not a pen's, as every touch here.
+- (CGFloat)azimuthAngleInView:(nullable UIView *)view API_AVAILABLE(ios(9.1));
+/// The pen's direction as a unit vector; the zero vector for a touch that is
+/// not a pen's.
+- (CGVector)azimuthUnitVectorInView:(nullable UIView *)view API_AVAILABLE(ios(9.1));
+/// The number that matches later updates of estimated values to this
+/// touch; nil, as no values are estimated here.
+@property (nonatomic, readonly) NSNumber * _Nullable estimationUpdateIndex API_AVAILABLE(ios(9.1));
 
 /// The gesture recognizers the touch is being delivered to, set when it began.
 @property (nonatomic, readonly, copy) NSArray<UIGestureRecognizer *> *gestureRecognizers;
