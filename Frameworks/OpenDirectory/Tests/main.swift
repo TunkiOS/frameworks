@@ -36,8 +36,8 @@ func record(_ node: ODNode, _ type: String, _ name: String, _ attributes: Any? =
                                 (@convention(c) (AnyObject, Selector, NSString, NSString, AnyObject?, ErrorOut) -> ODRecord?).self)
     return noting { call(node, selector, type as NSString, name as NSString, attributes as AnyObject?, $0) }
 }
-func isMember(_ group: ODRecord, _ user: ODRecord) -> Bool {
-    let (call, name) = send(group, "isMemberRecord:error:", (@convention(c) (AnyObject, Selector, ODRecord, ErrorOut) -> Bool).self)
+func isMember(_ group: ODRecord, _ user: ODRecord, _ selector: String = "isMemberRecord:error:") -> Bool {
+    let (call, name) = send(group, selector, (@convention(c) (AnyObject, Selector, ODRecord, ErrorOut) -> Bool).self)
     return noting { call(group, name, user, $0) }
 }
 func failure(_ body: () throws -> Void) -> Int {
@@ -75,6 +75,8 @@ precondition(record(local, users, "no such user") == nil && code == nil && recor
 precondition(record(search, users, "root") != nil && record(try! ODNode(session: session, name: "/Contacts"), users, "root") == nil)
 let group = record(local, groups, "nobody")!
 precondition(isMember(group, nobody) && !isMember(nobody, group) && code == nil)
+// The one no header declares, which macOS 27.0 has.
+precondition(isMember(group, nobody, "isMemberRecordRefresh:error:") && !isMember(nobody, group, "isMemberRecordRefresh:error:"))
 
 // What is refused.
 precondition(failure { try nobody.setValue("x", forAttribute: prefix + "EMailAddress") } == 4001 && failure { try nobody.delete() } == 4001)
