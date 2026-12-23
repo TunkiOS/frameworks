@@ -24,13 +24,13 @@ enum API_DEPRECATED("No longer supported.", macos(10.9, 10.11)) API_UNAVAILABLE(
 API_DEPRECATED("No longer supported.", macos(10.9, 13.0), ios(3.0, 16.0), tvos(9.2, 16.0)) API_UNAVAILABLE(watchos)
 @interface MKPinAnnotationView : MKAnnotationView
 /// The red of pins.
-+ (nonnull NSColor *)redPinColor API_AVAILABLE(macos(10.11));
++ (nonnull _MKColor *)redPinColor API_AVAILABLE(ios(9.0), macos(10.11));
 /// The green of pins.
-+ (nonnull NSColor *)greenPinColor API_AVAILABLE(macos(10.11));
++ (nonnull _MKColor *)greenPinColor API_AVAILABLE(ios(9.0), macos(10.11));
 /// The purple of pins.
-+ (nonnull NSColor *)purplePinColor API_AVAILABLE(macos(10.11));
++ (nonnull _MKColor *)purplePinColor API_AVAILABLE(ios(9.0), macos(10.11));
 /// The color of the head.
-@property (atomic, strong, null_resettable) NSColor *pinTintColor API_AVAILABLE(macos(10.11));
+@property (atomic, strong, null_resettable) _MKColor *pinTintColor API_AVAILABLE(macos(10.11));
 /// Whether it falls onto the map when it comes.
 @property (nonatomic) BOOL animatesDrop;
 /// The color of the head, the older way.
