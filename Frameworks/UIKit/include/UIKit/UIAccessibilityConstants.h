@@ -17,15 +17,15 @@ typedef NSString *UIAccessibilityAssistiveTechnologyIdentifier NS_TYPED_ENUM API
 // The trait and notification constants, with the values the system uses.
 
 /// Can be turned up or down.
-extern const UIAccessibilityTraits UIAccessibilityTraitAdjustable NS_SWIFT_NAME(UIAccessibilityTraits.adjustable);
+extern const UIAccessibilityTraits UIAccessibilityTraitAdjustable NS_SWIFT_NAME(UIAccessibilityTraits.adjustable) API_AVAILABLE(ios(4.0), macCatalyst(13.1));
 /// Takes touches directly.
-extern const UIAccessibilityTraits UIAccessibilityTraitAllowsDirectInteraction NS_SWIFT_NAME(UIAccessibilityTraits.allowsDirectInteraction);
+extern const UIAccessibilityTraits UIAccessibilityTraitAllowsDirectInteraction NS_SWIFT_NAME(UIAccessibilityTraits.allowsDirectInteraction) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
 /// Acts as a button.
 extern const UIAccessibilityTraits UIAccessibilityTraitButton NS_SWIFT_NAME(UIAccessibilityTraits.button);
 /// Turns the page when reading reaches its end.
-extern const UIAccessibilityTraits UIAccessibilityTraitCausesPageTurn NS_SWIFT_NAME(UIAccessibilityTraits.causesPageTurn);
+extern const UIAccessibilityTraits UIAccessibilityTraitCausesPageTurn NS_SWIFT_NAME(UIAccessibilityTraits.causesPageTurn) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
 /// Heads a section of content.
-extern const UIAccessibilityTraits UIAccessibilityTraitHeader NS_SWIFT_NAME(UIAccessibilityTraits.header);
+extern const UIAccessibilityTraits UIAccessibilityTraitHeader NS_SWIFT_NAME(UIAccessibilityTraits.header) API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 /// Shows an image.
 extern const UIAccessibilityTraits UIAccessibilityTraitImage NS_SWIFT_NAME(UIAccessibilityTraits.image);
 /// Acts as a keyboard key.
@@ -43,30 +43,30 @@ extern const UIAccessibilityTraits UIAccessibilityTraitSearchField NS_SWIFT_NAME
 /// Is selected now.
 extern const UIAccessibilityTraits UIAccessibilityTraitSelected NS_SWIFT_NAME(UIAccessibilityTraits.selected);
 /// Starts media when activated, so speech should stop.
-extern const UIAccessibilityTraits UIAccessibilityTraitStartsMediaSession NS_SWIFT_NAME(UIAccessibilityTraits.startsMediaSession);
+extern const UIAccessibilityTraits UIAccessibilityTraitStartsMediaSession NS_SWIFT_NAME(UIAccessibilityTraits.startsMediaSession) API_AVAILABLE(ios(4.0), macCatalyst(13.1));
 /// Text that does not change.
 extern const UIAccessibilityTraits UIAccessibilityTraitStaticText NS_SWIFT_NAME(UIAccessibilityTraits.staticText);
 /// Sums up the state of the app when it starts.
 extern const UIAccessibilityTraits UIAccessibilityTraitSummaryElement NS_SWIFT_NAME(UIAccessibilityTraits.summaryElement);
 /// Can be zoomed.
-extern const UIAccessibilityTraits UIAccessibilityTraitSupportsZoom NS_SWIFT_NAME(UIAccessibilityTraits.supportsZoom);
+extern const UIAccessibilityTraits UIAccessibilityTraitSupportsZoom NS_SWIFT_NAME(UIAccessibilityTraits.supportsZoom) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// A tab bar.
-extern const UIAccessibilityTraits UIAccessibilityTraitTabBar NS_SWIFT_NAME(UIAccessibilityTraits.tabBar);
+extern const UIAccessibilityTraits UIAccessibilityTraitTabBar NS_SWIFT_NAME(UIAccessibilityTraits.tabBar) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 /// A button that switches on and off.
-extern const UIAccessibilityTraits UIAccessibilityTraitToggleButton NS_SWIFT_NAME(UIAccessibilityTraits.toggleButton);
+extern const UIAccessibilityTraits UIAccessibilityTraitToggleButton NS_SWIFT_NAME(UIAccessibilityTraits.toggleButton) API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 /// Changes its label or value often.
 extern const UIAccessibilityTraits UIAccessibilityTraitUpdatesFrequently NS_SWIFT_NAME(UIAccessibilityTraits.updatesFrequently);
 
 /// Asks for a string to be spoken.
-extern const UIAccessibilityNotifications UIAccessibilityAnnouncementNotification NS_SWIFT_NAME(UIAccessibility.Notification.announcement);
+extern const UIAccessibilityNotifications UIAccessibilityAnnouncementNotification NS_SWIFT_NAME(UIAccessibility.Notification.announcement) API_AVAILABLE(ios(4.0), macCatalyst(13.1));
 /// Tells that part of the screen changed.
 extern const UIAccessibilityNotifications UIAccessibilityLayoutChangedNotification NS_SWIFT_NAME(UIAccessibility.Notification.layoutChanged);
 /// Tells that content scrolled, with a description.
-extern const UIAccessibilityNotifications UIAccessibilityPageScrolledNotification NS_SWIFT_NAME(UIAccessibility.Notification.pageScrolled);
+extern const UIAccessibilityNotifications UIAccessibilityPageScrolledNotification NS_SWIFT_NAME(UIAccessibility.Notification.pageScrolled) API_AVAILABLE(ios(4.2), macCatalyst(13.1));
 /// Asks an assistive technology to pause.
-extern const UIAccessibilityNotifications UIAccessibilityPauseAssistiveTechnologyNotification NS_SWIFT_NAME(UIAccessibility.Notification.pauseAssistiveTechnology);
+extern const UIAccessibilityNotifications UIAccessibilityPauseAssistiveTechnologyNotification NS_SWIFT_NAME(UIAccessibility.Notification.pauseAssistiveTechnology) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
 /// Asks an assistive technology to resume.
-extern const UIAccessibilityNotifications UIAccessibilityResumeAssistiveTechnologyNotification NS_SWIFT_NAME(UIAccessibility.Notification.resumeAssistiveTechnology);
+extern const UIAccessibilityNotifications UIAccessibilityResumeAssistiveTechnologyNotification NS_SWIFT_NAME(UIAccessibility.Notification.resumeAssistiveTechnology) API_AVAILABLE(ios(8.0), macCatalyst(13.1));
 /// Tells that most of the screen changed.
 extern const UIAccessibilityNotifications UIAccessibilityScreenChangedNotification NS_SWIFT_NAME(UIAccessibility.Notification.screenChanged);
 
