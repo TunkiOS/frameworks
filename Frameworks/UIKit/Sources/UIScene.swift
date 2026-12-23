@@ -471,7 +471,8 @@ extension UIWindowScene {
 
     @objc var interfaceOrientation: UIInterfaceOrientation { UIApplication.shared.statusBarOrientation }
 
-    @objc var traitCollection: UITraitCollection { screen.traitCollection }
+    /// The screen's traits with the scene's overrides laid over them.
+    @objc var traitCollection: UITraitCollection { TraitEnvironments.collection(of: self) }
 
     @objc(traitCollectionDidChange:) func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {}
 
