@@ -2,6 +2,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/NSIndexPath+UIKitAdditions.h>
 #import <UIKit/UIScrollView.h>
+#import <UIKit/UIFocus.h>
 #import <UIKit/UICollectionViewLayout.h>
 #import <UIKit/UICollectionViewCell.h>
 
@@ -44,6 +45,15 @@ typedef NS_ENUM(NSInteger, UICollectionViewSelfSizingInvalidation) {
     /// When a cell asks, or its constraints change.
     UICollectionViewSelfSizingInvalidationEnabledIncludingConstraints,
 } NS_SWIFT_NAME(UICollectionView.SelfSizingInvalidation) API_AVAILABLE(ios(16.0), tvos(16.0)) API_UNAVAILABLE(watchos);
+
+/// Where focus is moving from and to among a collection view's items.
+API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
+@interface UICollectionViewFocusUpdateContext : UIFocusUpdateContext
+/// The index path of the item that held focus; nil when focus was elsewhere.
+@property (nonatomic, strong, readonly, nullable) NSIndexPath *previouslyFocusedIndexPath;
+/// The index path of the item that is to hold focus; nil when focus moves elsewhere.
+@property (nonatomic, strong, readonly, nullable) NSIndexPath *nextFocusedIndexPath;
+@end
 
 @class UICollectionView, UICollectionViewTransitionLayout, UICollectionViewFocusUpdateContext, UIFocusAnimationCoordinator;
 @class UIContextMenuConfiguration, UITargetedPreview, UIWindowSceneActivationConfiguration;

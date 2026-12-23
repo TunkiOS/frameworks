@@ -27,7 +27,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /// Archiving a badge.
-@interface UIBarButtonItemBadge (UIBarItemCoding) <NSSecureCoding>
+@interface UIBarButtonItemBadge (UIBarItemCoding)
 /// Badges can be read from secure archives.
 @property (class, readonly) BOOL supportsSecureCoding;
 /// Writes the count or text, the colors and the font.
@@ -36,8 +36,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)_compatReadFromCoder:(NSCoder *)coder NS_SWIFT_NAME(_compatRead(from:));
 @end
 
-/// Reading a badge from an archive.
-@interface UIBarButtonItemBadge (UIBarItemCodingInit)
+/// Reading a badge from an archive. The secure-coding conformance sits here,
+/// with the initializer it requires, which Objective-C implements.
+@interface UIBarButtonItemBadge (UIBarItemCodingInit) <NSSecureCoding>
 /// A badge read from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder;
 @end

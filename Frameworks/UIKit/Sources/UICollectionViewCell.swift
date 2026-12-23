@@ -6,9 +6,16 @@ import CoreGraphics
 extension UICollectionReusableView {
     @nonobjc final let reusable = ReusableRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the reuse identifier from an archive, on top of the view's own values.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UICollectionReusableView initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        reusable.reuseIdentifier = coder.decoded("UIReuseIdentifier", as: String.self)
+    }
+
+    /// Writes the reuse identifier, when there is one, after the view's own values.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encodeIfPresent(reuseIdentifier, forKey: "UIReuseIdentifier")
     }
 
     /// Makes a view at a frame, with no reuse identifier.
@@ -59,9 +66,24 @@ final class ReusableRecord {
 extension UICollectionViewCell {
     @nonobjc final let collectionCell = CollectionCellRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads a cell from an archive: the archived content view (a new one when there is none) and the
+    /// background views, on top of the reusable view's values.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UICollectionViewCell initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        if let content = coder.decoded("UIContentView", as: UIView.self) {
+            // The archived subviews put the content view in place.
+            collectionCell.contentView = content
+        } else {
+            collectionCell.contentView.frame = bounds
+            addSubview(collectionCell.contentView)
+        }
+        decodeCollectionCell(from: coder)
+    }
+
+    /// Writes the content and background views after the reusable view's values.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeCollectionCell(to: coder)
     }
 
     /// Makes a cell at a frame, with an empty content view filling it.

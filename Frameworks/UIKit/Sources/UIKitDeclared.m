@@ -782,9 +782,6 @@ static const char UIKitDeclaredKey_UICollectionView_i_springLoaded;
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
-@implementation UICollectionViewFocusUpdateContext
-@end
-
 @implementation UICollectionViewLayoutAttributes (UIKitDeclared)
 @end
 
@@ -1023,9 +1020,6 @@ static const char UIKitDeclaredKey_UITableView_i_springLoaded;
 @end
 
 @implementation UITableViewCell (UIKitDeclared)
-@end
-
-@implementation UITableViewFocusUpdateContext
 @end
 
 @implementation UITextDropProposal

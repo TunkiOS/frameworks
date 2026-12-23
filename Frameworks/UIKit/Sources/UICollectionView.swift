@@ -6,14 +6,28 @@ import CoreGraphics
 extension UICollectionView {
     @nonobjc final let collection = CollectionRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads a collection view from an archive: its layout (a flow layout when there is none), then its
+    /// values on top of the scroll view's.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UICollectionView initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        setUpCollection(layout: coder.decoded("UICollectionLayout", as: UICollectionViewLayout.self) ?? UICollectionViewFlowLayout())
+        decodeCollection(from: coder)
+    }
+
+    /// Writes the collection view's values after the scroll view's.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeCollection(to: coder)
     }
 
     /// Makes a collection view placed by a layout.
     @objc(initWithFrame:collectionViewLayout:) init(frame: CGRect, collectionViewLayout layout: UICollectionViewLayout) {
         super.init(frame: frame)
+        setUpCollection(layout: layout)
+    }
+
+    /// Takes on a layout and the recognizer that selects items.
+    @nonobjc final fileprivate func setUpCollection(layout: UICollectionViewLayout) {
         adopt(layout)
         let handler = CollectionSelectionHandler(collectionView: self)
         collection.selectionHandler = handler

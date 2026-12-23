@@ -6,9 +6,37 @@ import CoreGraphics
 extension UITableViewCell {
     @nonobjc final let cell = CellRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads a cell from an archive: its style and identifier, the archived content view and labels when
+    /// there are some (new ones otherwise), then its values on top of the view's.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UITableViewCell initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        cell.style = CellStyle(rawValue: coder.decodeInteger(forKey: "UITableViewCellStyle")) ?? .default
+        cell.reuseIdentifier = coder.decoded("UIReuseIdentifier", as: String.self)
+        let title = coder.decoded("UITextLabel", as: UILabel.self)
+        let detail = coder.decoded("UIDetailTextLabel", as: UILabel.self)
+        let image = coder.decoded("UIImageView", as: UIImageView.self)
+        if let content = coder.decoded("UIContentView", as: UIView.self) {
+            // The archived subviews put the content view in place.
+            cell.contentView = content
+        } else {
+            let content = UIView(frame: bounds)
+            cell.contentView = content
+            addSubview(content)
+        }
+        if let title {
+            cell.textLabel = title
+            cell.detailTextLabel = detail
+            cell.imageView = image
+        } else {
+            setUpLabels()
+        }
+        decodeCell(from: coder)
+    }
+
+    /// Writes the cell's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeCell(to: coder)
     }
 
     /// Makes a cell 320 by 44 points with an empty content view filling it.
