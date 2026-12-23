@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/CSCommon.h>
 
@@ -28,4 +30,5 @@ OSStatus SecHostSetHostingPort(mach_port_t hostingPort, SecCSFlags flags) API_DE
 
 #ifdef __cplusplus
 }
+#endif
 #endif
