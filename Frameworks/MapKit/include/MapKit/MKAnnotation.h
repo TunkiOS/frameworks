@@ -14,5 +14,5 @@
 /// A second title.
 @property (readonly, copy, nonatomic, nullable) NSString *subtitle;
 /// Moves it, if the user can drag it.
-- (void)setCoordinate:(CLLocationCoordinate2D)newCoordinate API_AVAILABLE(macos(10.9));
+- (void)setCoordinate:(CLLocationCoordinate2D)newCoordinate API_AVAILABLE(ios(4.0), macos(10.9));
 @end
