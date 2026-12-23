@@ -63,7 +63,9 @@ extension UIResponder {
     /// implements them, as the system's UIResponder has none of its own.
     @objc(canPerformAction:withSender:) func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         guard responds(to: action) else { return false }
-        if TextEditAction(selectorName: NSStringFromSelector(action)) != nil {
+        // QUIRK: camera text capture, like the editing actions, counts only where a subclass implements it;
+        // observed on Mac Catalyst 27.0, pinned by runTextOverlayTests.
+        if TextEditAction(selectorName: NSStringFromSelector(action)) != nil || action == Selector(("captureTextFromCamera:")) {
             return class_getMethodImplementation(object_getClass(self), action) != class_getMethodImplementation(UIResponder.self, action)
         }
         return true
