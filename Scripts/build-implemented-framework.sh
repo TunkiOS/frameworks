@@ -30,6 +30,9 @@
 #   include directory of a tunki-platform checkout beside this repository's.
 #   A framework that exports none of its Swift symbols says so with a
 #   HidesSwiftSymbols file beside its Sources.
+#   A private framework of the system, which has no stub in the SDK, has a
+#   PrivateFramework file beside its Sources: its default install name is in
+#   PrivateFrameworks, versioned as the system's are on macOS and Mac Catalyst.
 set -eu
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
@@ -98,6 +101,13 @@ case $target in
     # Catalyst's frameworks), searched after this build's directory.
     [ ! -f "$src/UsesSDKFrameworks" ] || flags+=(-F "$support/System/Library/Frameworks") ;;
 esac
+if [ -f "$src/PrivateFramework" ]; then
+    case $target in
+    *-macabi) fallback=/System/iOSSupport/System/Library/PrivateFrameworks/$name.framework/Versions/A/$name ;;
+    *-macos*) fallback=/System/Library/PrivateFrameworks/$name.framework/Versions/A/$name ;;
+    *) fallback=/System/Library/PrivateFrameworks/$name.framework/$name ;;
+    esac
+fi
 # A framework's install name can be versioned on macOS and can differ from
 # the directory used to find it in the Catalyst SDK. Use the SDK's declared
 # name for an existing system framework; project-only modules use the fallback.
