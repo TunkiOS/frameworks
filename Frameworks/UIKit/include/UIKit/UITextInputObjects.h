@@ -9,10 +9,16 @@ NS_ASSUME_NONNULL_BEGIN
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(5.1)) API_UNAVAILABLE(watchos)
 @interface UIDictationPhrase : NSObject
-/// The likeliest reading of the phrase; nil for a phrase made outside dictation.
-@property (nonatomic, readonly, null_unspecified) NSString *text;
 /// Other readings, likeliest first, or nil when there are none.
 @property (nullable, nonatomic, readonly) NSArray<NSString *> *alternativeInterpretations;
+@end
+
+/// The phrase's text. It is declared apart from the class so that its
+/// implementation can answer nil, as a phrase made outside dictation does.
+API_AVAILABLE(ios(5.1)) API_UNAVAILABLE(watchos)
+@interface UIDictationPhrase (UIDictationPhraseText)
+/// The likeliest reading of the phrase; nil for a phrase made outside dictation.
+@property (nonatomic, readonly) NSString *text;
 @end
 
 /// The groups of bar button items a responder shows in the keyboard's shortcuts bar.
