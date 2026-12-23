@@ -249,6 +249,7 @@ typedef NS_OPTIONS(NSUInteger, UIActivitySectionTypes) {
 } API_AVAILABLE(ios(18.0)) API_UNAVAILABLE(watchos, tvos);
 
 @class UIActivityItemsConfiguration;
+@protocol UIActivityItemsConfigurationReading;
 
 /// The system's share sheet for items and the app's own activities. There is no share sheet here: presented, it
 /// shows an empty view and offers no activity.
@@ -260,7 +261,7 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// A share sheet for items and the app's own activities.
 - (instancetype)initWithActivityItems:(NSArray *)activityItems applicationActivities:(nullable NSArray<__kindof UIActivity *> *)applicationActivities NS_DESIGNATED_INITIALIZER;
 /// A share sheet for the items a configuration gives.
-- (instancetype)initWithActivityItemsConfiguration:(id)activityItemsConfiguration API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos, tvos);
+- (instancetype)initWithActivityItemsConfiguration:(id<UIActivityItemsConfigurationReading>)activityItemsConfiguration API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos, tvos);
 /// The old block told when the activity ends.
 @property (nullable, nonatomic, copy) UIActivityViewControllerCompletionHandler completionHandler API_DEPRECATED_WITH_REPLACEMENT("completionWithItemsHandler", ios(6.0, 8.0)) API_UNAVAILABLE(visionos, watchos);
 /// The block told when the activity ends.
@@ -277,11 +278,11 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos) NS_SWIFT_UI_ACTOR
 @interface UIActivityItemsConfiguration : NSObject
 /// A configuration of objects that can be written to item providers.
-+ (instancetype)activityItemsConfigurationWithObjects:(NSArray *)objects;
++ (instancetype)activityItemsConfigurationWithObjects:(NSArray<id<NSItemProviderWriting>> *)objects;
 /// A configuration of item providers.
 + (instancetype)activityItemsConfigurationWithItemProviders:(NSArray<NSItemProvider *> *)itemProviders;
 /// A configuration of objects that can be written to item providers.
-- (instancetype)initWithObjects:(NSArray *)objects;
+- (instancetype)initWithObjects:(NSArray<id<NSItemProviderWriting>> *)objects;
 /// A configuration of item providers.
 - (instancetype)initWithItemProviders:(NSArray<NSItemProvider *> *)itemProviders;
 - (instancetype)init NS_UNAVAILABLE;
