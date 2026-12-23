@@ -3,10 +3,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// How readily a bar button item stays shown when its bar runs out of room:
-/// a higher number stays longer.
-typedef NSInteger UIBarButtonItemVisibilityPriority NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
-
 /// The priority items have unless given another; zero.
 extern const UIBarButtonItemVisibilityPriority UIBarButtonItemVisibilityPriorityStandard API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
 /// A priority below the standard one.
