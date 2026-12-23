@@ -23,7 +23,7 @@ final class NativeFont: NSObject {
     @objc(_cfTypeID) func cfTypeID() -> UInt { NativeTextTypeID.font }
 
     override func isEqual(_ object: Any?) -> Bool {
-        guard let other = object as? NativeFont else { return false }
+        guard let other = (object as AnyObject?).flatMap(NativeFont.held(by:)) else { return false }
         return font == other.font && cascade == other.cascade
     }
     override var hash: Int { font.hashValue }
@@ -43,7 +43,7 @@ final class NativeFont: NSObject {
             attributes[kCTFontVariationAttribute as String] = NativeFont.variationDictionary(variations)
         }
         if !font.features.isEmpty { attributes[kCTFontFeatureSettingsAttribute as String] = font.features.map(\.dictionary) }
-        if !cascade.isEmpty { attributes[kCTFontCascadeListAttribute as String] = cascade }
+        if !cascade.isEmpty { attributes[kCTFontCascadeListAttribute as String] = bridged(cascade) }
         if let advance = font.fixedAdvance { attributes[kCTFontFixedAdvanceAttribute as String] = advance }
         if font.isVertical { attributes[kCTFontOrientationAttribute as String] = CTFontOrientation.vertical.rawValue }
         return NativeFontDescriptor(attributes, location: font.typeface.location)
@@ -62,10 +62,13 @@ final class NativeFont: NSObject {
     // whose greatest weight, 3.199997, is given as 3.1999; checkVariations pins it.
     static func place(_ value: Double) -> Double { (value * 10000).rounded(.towardZero) / 10000 }
 
-    /// The font a reference is to. One of another framework, as a program may give for ours, is found by its name.
+    /// The font an object is, or holds if it is of a framework above.
+    static func held(by object: AnyObject) -> NativeFont? { object as? NativeFont ?? Bridge.font.unwrap(object) as? NativeFont }
+
+    /// The font a reference is to. One of a framework that holds none of ours is found by its name.
     static func of(_ reference: OpaquePointer?) -> NativeFont? {
         guard let object: NSObject = CoreText.object(reference) else { return nil }
-        if let font = object as? NativeFont { return font }
+        if let font = held(by: object) { return font }
         guard object.responds(to: NSSelectorFromString("fontName")), object.responds(to: NSSelectorFromString("pointSize")),
               let name = object.value(forKey: "fontName") as? String, let size = object.value(forKey: "pointSize") as? Double else { return nil }
         return SizedFont(named: name, size: size).map { NativeFont($0) }
@@ -226,10 +229,11 @@ public func createFont(_ font: OpaquePointer?, for text: OpaquePointer?, _ range
 /// The font to draw a part of a string in, if it is in a language.
 @c(CTFontCreateForStringWithLanguage)
 public func createFont(_ font: OpaquePointer?, for text: OpaquePointer?, _ range: CFRange, language: OpaquePointer?) -> OpaquePointer? {
-    guard let font = NativeFont.of(font) else { return nil }
-    guard let text = object(text, as: NSString.self), range.location >= 0, range.length > 0, range.location + range.length <= text.length else { return retained(font) }
+    guard let given: NSObject = object(font), let font = NativeFont.of(font) else { return nil }
+    // A font that will do is given back, not another like it.
+    guard let text = object(text, as: NSString.self), range.location >= 0, range.length > 0, range.location + range.length <= text.length else { return retained(given) }
     let part = text.substring(with: NSRange(location: range.location, length: range.length)), found = font.font.font(for: part, language: string(language))
-    return retained(found == font.font ? font : NativeFont(found))
+    return retained(found == font.font ? given : NativeFont(found))
 }
 
 /// Makes a font by its name in QuickDraw, with its style's bits: 1 for bold and 2 for italic.
