@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/SecBase.h>
 #include <Security/cssmtype.h>
@@ -42,7 +44,9 @@ extern const CFStringRef kSecACLAuthorizationChangeACL API_AVAILABLE(macos(10.13
 extern const CFStringRef kSecACLAuthorizationChangeOwner API_AVAILABLE(macos(10.13.4));
 extern const CFStringRef kSecACLAuthorizationPartitionID API_AVAILABLE(macos(10.11));
 extern const CFStringRef kSecACLAuthorizationIntegrity API_AVAILABLE(macos(10.11));
+/// The Core Foundation type of such lists.
 CFTypeID SecAccessGetTypeID(void) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
+/// Makes a list of programs that can use an item without the user being asked.
 OSStatus SecAccessCreate(CFStringRef _Nonnull descriptor, CFArrayRef _Nullable trustedlist, __attribute__((cf_returns_retained)) SecAccessRef _Nullable *accessRef) API_DEPRECATED("No longer supported.", macos(10.2, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 OSStatus SecAccessCreateFromOwnerAndACL(const CSSM_ACL_OWNER_PROTOTYPE * _Nonnull owner, uint32 aclCount, const CSSM_ACL_ENTRY_INFO * _Nonnull acls, __attribute__((cf_returns_retained)) SecAccessRef _Nullable *accessRef) API_DEPRECATED("No longer supported.", macos(10.0, 10.7)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
 SecAccessRef _Nullable SecAccessCreateWithOwnerAndACL(uid_t userId, gid_t groupId, SecAccessOwnerType ownerType, CFArrayRef _Nullable acls, CFErrorRef _Nullable * _Nullable error) API_DEPRECATED("No longer supported.", macos(10.7, 10.10)) API_UNAVAILABLE(ios, watchos, tvos, macCatalyst);
@@ -54,4 +58,5 @@ CFArrayRef _Nullable SecAccessCopyMatchingACLList(SecAccessRef _Nonnull accessRe
 
 #ifdef __cplusplus
 }
+#endif
 #endif
