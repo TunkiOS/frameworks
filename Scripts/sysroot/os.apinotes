@@ -1,0 +1,46 @@
+---
+Name: os
+Typedefs:
+- Name: os_log_type_t
+  SwiftName: OSLogType
+- Name: os_signpost_type_t
+  SwiftName: OSSignpostType
+- Name: os_log_t
+  Availability: nonswift
+Classes:
+- Name: OS_os_log
+  SwiftName: OSLog
+Enumerators:
+- Name: OS_LOG_TYPE_DEFAULT
+  SwiftPrivate: true
+- Name: OS_LOG_TYPE_INFO
+  SwiftPrivate: true
+- Name: OS_LOG_TYPE_DEBUG
+  SwiftPrivate: true
+- Name: OS_LOG_TYPE_ERROR
+  SwiftPrivate: true
+- Name: OS_LOG_TYPE_FAULT
+  SwiftPrivate: true
+- Name: OS_SIGNPOST_EVENT
+  SwiftPrivate: true
+- Name: OS_SIGNPOST_INTERVAL_BEGIN
+  SwiftPrivate: true
+- Name: OS_SIGNPOST_INTERVAL_END
+  SwiftPrivate: true
+Functions:
+- Name: _os_log_impl
+  SwiftPrivate: true
+- Name: os_log_create
+  SwiftName: 'OSLog.init(__subsystem:category:)'
+  SwiftPrivate: true
+  NullabilityOfRet: N
+- Name: os_log_type_enabled
+  SwiftName: 'OSLog.isEnabled(self:type:)'
+- Name: os_signpost_enabled
+  SwiftPrivate: true
+- Name: os_signpost_id_generate
+  SwiftPrivate: true
+- Name: os_signpost_id_make_with_pointer
+  SwiftPrivate: true
+- Name: _os_signpost_emit_with_name_impl
+  SwiftPrivate: true
