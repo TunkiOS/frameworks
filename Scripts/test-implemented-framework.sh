@@ -5,6 +5,8 @@
 # loaded from the build directory.
 #
 # Usage: [TEST_ON_MACOS=1] Scripts/test-implemented-framework.sh <Name>
+#   A framework with a Tests/MockPlatform.c is run over that platform library, which is built with the
+#   platform layer's headers (see build-implemented-framework.sh).
 #   TEST_ON_MACOS builds and runs for macOS instead of Mac Catalyst, to reach what exists on macOS only.
 set -eu
 cd "$(dirname "$0")/.."
@@ -22,9 +24,17 @@ else
     target=$arch-apple-ios18.0-macabi
     support=$sdk/System/iOSSupport
     flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include")
+    # As the build does: the framework's headers import the SDK's UIKit.
+    [ ! -f "Frameworks/$name/UsesSDKFrameworks" ] || flags+=(-Xcc -F -Xcc "$support/System/Library/Frameworks" -Fsystem "$support/System/Library/Frameworks")
 fi
 FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-implemented-framework.sh "$name" "$out" >/dev/null
 [ ! -d "$out/.package-modules" ] || flags+=(-I "$out/.package-modules")
+if [ -f "Frameworks/$name/Tests/MockPlatform.c" ]; then
+    tkp=${TKP_INCLUDE:-}
+    [ -n "$tkp" ] || tkp=$(ls -d ../tunki-platform/include ../../tunki-platform/include 2>/dev/null | head -1)
+    export TKP_PLATFORM_LIBRARY="$PWD/$out/lib${name}MockPlatform.dylib"
+    darwin_clang macosx -target "$target" -isysroot "$sdk" -dynamiclib -I "$tkp" "Frameworks/$name/Tests/MockPlatform.c" -o "$TKP_PLATFORM_LIBRARY"
+fi
 # An umbrella framework's headers include those of the frameworks inside it.
 nested=$sdk/System/Library/Frameworks/$name.framework/Frameworks
 [ ! -d "$nested" ] || flags+=(-F "$nested")
