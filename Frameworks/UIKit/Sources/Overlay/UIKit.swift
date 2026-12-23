@@ -11,182 +11,6 @@ import Symbols
 import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
-@available(iOS 17.0, tvOS 17.0, *)
-@available(watchOS, unavailable)
-extension UITraitCollection {
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition {
-    get { _UITraitAccess.value(trait, in: self) }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat {
-    get { _UITraitAccess.number(trait, in: self).map { CoreFoundation.CGFloat($0) } ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat? {
-    get { _UITraitAccess.number(trait, in: self).map { CoreFoundation.CGFloat($0) } ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Double {
-    get { _UITraitAccess.number(trait, in: self) ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Double? {
-    get { _UITraitAccess.number(trait, in: self) ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Int {
-    get { _UITraitAccess.number(trait, in: self).map { Swift.Int($0) } ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Int? {
-    get { _UITraitAccess.number(trait, in: self).map { Swift.Int($0) } ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Bool {
-    get { _UITraitAccess.number(trait, in: self).map { $0 != 0 } ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition {
-    get { _UITraitAccess.custom(trait, in: self) }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == CoreFoundation.CGFloat {
-    get { _UITraitAccess.number(trait, in: self).flatMap { T._value(from: CoreFoundation.CGFloat($0)) } ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Double {
-    get { _UITraitAccess.number(trait, in: self).flatMap { T._value(from: $0) } ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Int {
-    get { _UITraitAccess.number(trait, in: self).flatMap { T._value(from: Swift.Int($0)) } ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable {
-    get { _UITraitAccess.raw(trait, in: self) }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == CoreFoundation.CGFloat {
-    get { _UITraitAccess.number(trait, in: self).flatMap { T.Value(rawValue: CoreFoundation.CGFloat($0)) } ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Double {
-    get { _UITraitAccess.number(trait, in: self).flatMap { T.Value(rawValue: $0) } ?? T.defaultValue }
-  }
-  /// The value of a trait in this collection, or its default.
-  public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Int {
-    get { _UITraitAccess.number(trait, in: self).flatMap { T.Value(rawValue: Swift.Int($0)) } ?? T.defaultValue }
-  }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat? { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value == Swift.Double { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value == Swift.Double? { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value == Swift.Int { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value == Swift.Int? { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value == Swift.Bool { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit._UICustomRawRepresentableTraitDefinition { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == CoreFoundation.CGFloat { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Double { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Int { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == CoreFoundation.CGFloat { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Double { fatalError("not implemented") }
-  public func replacing<T>(_ trait: T.Type, value: T.Value) -> UITraitCollection where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Int { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat? { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value == Swift.Double { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value == Swift.Double? { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value == Swift.Int { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value == Swift.Int? { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value == Swift.Bool { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit._UICustomRawRepresentableTraitDefinition { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == CoreFoundation.CGFloat { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Double { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Int { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == CoreFoundation.CGFloat { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Double { fatalError("not implemented") }
-  convenience public init<T>(_ trait: T.Type, value: T.Value) where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Int { fatalError("not implemented") }
-  public typealias TraitMutations = (_ mutableTraits: inout any UIKit.UIMutableTraits) -> Swift.Void
-  /// A collection of the values a block sets.
-  convenience public init(mutations: UITraitCollection.TraitMutations) {
-    self.init(traitsFrom: [UITraitCollection.__traitCollection { traits in
-      var mutable: any UIKit.UIMutableTraits = _UIMutableTraitsBridge(storage: _UIObjCMutableTraits(traits: traits))
-      mutations(&mutable)
-    }])
-  }
-  /// A copy with the values a block sets laid over this collection's.
-  public func modifyingTraits(_ mutations: UITraitCollection.TraitMutations) -> UITraitCollection {
-    __modifyingTraits { traits in
-      var mutable: any UIKit.UIMutableTraits = _UIMutableTraitsBridge(storage: _UIObjCMutableTraits(traits: traits))
-      mutations(&mutable)
-    }
-  }
-  /// The system traits whose values differ from another collection's.
-  public func changedTraits(from traitCollection: UITraitCollection?) -> [UIKit.UITrait] {
-    _UISystemTraits.types(of: __changedTraits(from: traitCollection).map { $0.base })
-  }
-  /// The system traits whose changes can change how dynamic colors look.
-  public static var systemTraitsAffectingColorAppearance: [UIKit.UITrait] {
-    get { _UISystemTraits.types(of: __systemTraitsAffectingColorAppearance.map { $0 as Any }) }
-  }
-  /// The system traits whose changes can change which image an asset gives.
-  public static var systemTraitsAffectingImageLookup: [UIKit.UITrait] {
-    get { _UISystemTraits.types(of: __systemTraitsAffectingImageLookup.map { $0 as Any }) }
-  }
-}
-@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-@available(watchOS, unavailable)
-extension UIView {
-  @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public var cornerConfiguration: UIKit.UICornerConfiguration {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-}
-extension UIViewController {
-  @available(swift 5.1)
-  @available(iOS 16.4, tvOS 16.4, *)
-  @propertyWrapper public struct ViewLoading<Value> {
-    @available(*, unavailable, message: "@UIViewController.ViewLoading can only be used on subclasses of UIViewController")
-    public var wrappedValue: Value {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init() { fatalError("not implemented") }
-    public init(wrappedValue: Value) { fatalError("not implemented") }
-    public static subscript<EnclosingSelf>(_enclosingInstance observed: EnclosingSelf, wrapped wrappedKeyPath: Swift.ReferenceWritableKeyPath<EnclosingSelf, Value>, storage storageKeyPath: Swift.ReferenceWritableKeyPath<EnclosingSelf, UIViewController.ViewLoading<Value>>) -> Value where EnclosingSelf : UIViewController {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  }
-}
-@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-@available(watchOS, unavailable)
-public struct UICornerRadius : Swift.Equatable, Swift.Hashable, Swift.ExpressibleByFloatLiteral, Swift.ExpressibleByIntegerLiteral, Swift.CustomStringConvertible {
-  public static func fixed(_ radius: Swift.Double) -> UIKit.UICornerRadius { fatalError("not implemented") }
-  public static func containerConcentric(minimum: CoreFoundation.CGFloat? = nil) -> UIKit.UICornerRadius { fatalError("not implemented") }
-  public init(floatLiteral value: Swift.FloatLiteralType) { fatalError("not implemented") }
-  public init(integerLiteral value: Swift.IntegerLiteralType) { fatalError("not implemented") }
-  public var description: Swift.String {
-    get { fatalError("not implemented") }
-  }
-  public static func == (a: UIKit.UICornerRadius, b: UIKit.UICornerRadius) -> Swift.Bool { fatalError("not implemented") }
-  @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-  @available(watchOS, unavailable)
-  public typealias FloatLiteralType = Swift.FloatLiteralType
-  @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-  @available(watchOS, unavailable)
-  public typealias IntegerLiteralType = Swift.IntegerLiteralType
-  public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-  public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-}
 #if compiler(>=5.3) && $TildeSendable
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
@@ -475,23 +299,6 @@ extension UITextFormattingViewController.Configuration {
     set { __formattingStyles = newValue?.map(_TextFormattingBridge.object(of:)) }
   }
 }
-@available(tvOS, unavailable)
-@available(visionOS, unavailable)
-extension UISheetPresentationController.Detent {
-  @available(iOS 16.0, *)
-  @_Concurrency.MainActor @preconcurrency public static func custom(identifier: UISheetPresentationController.Detent.Identifier? = nil, resolver: @escaping (_ context: any UISheetPresentationControllerDetentResolutionContext) -> CoreFoundation.CGFloat?) -> UISheetPresentationController.Detent { fatalError("not implemented") }
-  @available(iOS 16.0, *)
-  @_Concurrency.MainActor @preconcurrency public func resolvedValue(in context: any UISheetPresentationControllerDetentResolutionContext) -> CoreFoundation.CGFloat? { fatalError("not implemented") }
-}
-@available(tvOS, unavailable)
-extension UISheetPresentationController {
-  @available(iOS 15.0, *)
-  @available(visionOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public var preferredCornerRadius: CoreFoundation.CGFloat? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-}
 extension Foundation.URLResourceValues {
   @available(iOS, introduced: 8.0, deprecated: 15.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
   @available(watchOS, introduced: 2.0, deprecated: 8.0, message: "Use the QuickLookThumbnailing framework and extension point instead")
@@ -501,30 +308,7 @@ extension Foundation.URLResourceValues {
   }
 }
 @available(iOS 17.0, tvOS 17.0, *)
-extension UIImageView {
-  @_Concurrency.MainActor @preconcurrency public func addSymbolEffect(_ effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true, completion: UIKit.UISymbolEffectCompletion? = nil) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func addSymbolEffect(_ effect: some Symbols.SymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true, completion: UIKit.UISymbolEffectCompletion? = nil) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func addSymbolEffect(_ effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true, completion: UIKit.UISymbolEffectCompletion? = nil) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true, completion: UIKit.UISymbolEffectCompletion? = nil) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true, completion: UIKit.UISymbolEffectCompletion? = nil) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true, completion: UIKit.UISymbolEffectCompletion? = nil) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func removeAllSymbolEffects(options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func setSymbolImage(_ image: UIImage, contentTransition: some Symbols.SymbolEffect & Symbols.ContentTransitionSymbolEffect, options: Symbols.SymbolEffectOptions = .default, completion: UIKit.UISymbolEffectCompletion? = nil) { fatalError("not implemented") }
-}
-@available(iOS 17.0, tvOS 17.0, *)
 public typealias UISymbolEffectCompletion = (UIKit.UISymbolEffectCompletionContext) -> Swift.Void
-@available(iOS 17.0, tvOS 17.0, *)
-@_Concurrency.MainActor public struct UISymbolEffectCompletionContext {
-  @_Concurrency.MainActor public var isFinished: Swift.Bool {
-    get { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor weak public var sender: Swift.AnyObject? {
-    get { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor public var effect: any Symbols.SymbolEffect {
-    get { fatalError("not implemented") }
-  }
-}
 @available(iOS 11.0, tvOS 11.0, visionOS 1.0, *)
 @available(watchOS, unavailable)
 extension UIFocusItem {
@@ -753,47 +537,6 @@ extension UIPasteboard {
     try await withCheckedThrowingContinuation { continuation in detectValues(for: keyPaths, inItemSet: itemSet) { continuation.resume(with: $0) } }
   }
 }
-@available(iOS 17.0, tvOS 17.0, watchOS 10.0, *)
-public struct UIImageReader {
-  public struct Configuration : Swift.Equatable {
-    public var prefersHighDynamicRange: Swift.Bool {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var preparesImagesForDisplay: Swift.Bool {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var preferredThumbnailSize: CoreFoundation.CGSize {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var pixelsPerInch: Swift.Double {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init() { fatalError("not implemented") }
-    public static func == (a: UIKit.UIImageReader.Configuration, b: UIKit.UIImageReader.Configuration) -> Swift.Bool { fatalError("not implemented") }
-  }
-  public static var `default`: UIKit.UIImageReader { fatalError("not implemented") }
-  public init(configuration: UIKit.UIImageReader.Configuration) { fatalError("not implemented") }
-  public var configuration: UIKit.UIImageReader.Configuration {
-    get { fatalError("not implemented") }
-  }
-  public func image(contentsOf fileURL: Foundation.URL) -> UIImage? { fatalError("not implemented") }
-  public func image(data: Foundation.Data) -> UIImage? { fatalError("not implemented") }
-  public func image(contentsOf fileURL: Foundation.URL) async -> UIImage? { fatalError("not implemented") }
-  public func image(data: Foundation.Data) async -> UIImage? { fatalError("not implemented") }
-}
-extension UIFontPickerViewController.Configuration {
-  @available(iOS 18.0, visionOS 2.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public var languageFilter: Foundation.Predicate<[Swift.String]>? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-}
 #if compiler(>=5.3) && $TildeSendable
 @available(iOS 13.4, *)
 public enum UIPointerShape : ~Swift.Sendable {
@@ -957,14 +700,6 @@ extension UIPointerRegion {
   /// What tells the region apart.
   @_Concurrency.MainActor @preconcurrency public var identifier: Swift.AnyHashable? {
     get { (__identifier as? NSObject).map { $0 as AnyHashable } }
-  }
-}
-@available(iOS 13.4, *)
-extension UIButton {
-  public typealias PointerStyleProvider = (_ button: UIButton, _ proposedEffect: UIKit.UIPointerEffect, _ proposedShape: UIKit.UIPointerShape) -> UIPointerStyle?
-  @_Concurrency.MainActor @preconcurrency public var pointerStyleProvider: UIButton.PointerStyleProvider? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
   }
 }
 @available(iOS 13.4, *)
@@ -1166,44 +901,11 @@ extension UIBarButtonItem {
     }
   }
 }
-@available(iOS 27.1, tvOS 27.1, *)
-@available(watchOS, unavailable)
-extension UITraitCollection {
-  public static var systemTraitsAffectingVerticalBarEdge: [UIKit.UITrait] {
-    get { fatalError("not implemented") }
-  }
-}
 @available(*, unavailable)
 extension UIKit.UICollectionViewDiffableDataSource.ReorderingHandlers : Swift.Sendable {
 }
-extension UIViewController {
-  @available(iOS 15.0, tvOS 15.0, *)
-  @_Concurrency.MainActor @preconcurrency public func setContentScrollView(_ scrollView: UIScrollView?) { fatalError("not implemented") }
-}
 @available(iOS 17.0, tvOS 17.0, *)
 extension UIContentSizeCategory : Swift.Comparable {
-}
-@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-@available(watchOS, unavailable)
-public struct UICornerConfiguration : Swift.Equatable, Swift.Hashable, Swift.CustomStringConvertible {
-  public static func corners(radius: UIKit.UICornerRadius) -> UIKit.UICornerConfiguration { fatalError("not implemented") }
-  public static func corners(topLeftRadius: UIKit.UICornerRadius?, topRightRadius: UIKit.UICornerRadius?, bottomLeftRadius: UIKit.UICornerRadius?, bottomRightRadius: UIKit.UICornerRadius?) -> UIKit.UICornerConfiguration { fatalError("not implemented") }
-  public static func capsule(maximumRadius: Swift.Double? = nil) -> UIKit.UICornerConfiguration { fatalError("not implemented") }
-  public static func uniformCorners(radius: UIKit.UICornerRadius) -> UIKit.UICornerConfiguration { fatalError("not implemented") }
-  public static func uniformEdges(topRadius: UIKit.UICornerRadius, bottomRadius: UIKit.UICornerRadius) -> UIKit.UICornerConfiguration { fatalError("not implemented") }
-  public static func uniformEdges(leftRadius: UIKit.UICornerRadius, rightRadius: UIKit.UICornerRadius) -> UIKit.UICornerConfiguration { fatalError("not implemented") }
-  public static func uniformTopRadius(_ topRadius: UIKit.UICornerRadius, bottomLeftRadius: UIKit.UICornerRadius? = nil, bottomRightRadius: UIKit.UICornerRadius? = nil) -> UIKit.UICornerConfiguration { fatalError("not implemented") }
-  public static func uniformBottomRadius(_ bottomRadius: UIKit.UICornerRadius, topLeftRadius: UIKit.UICornerRadius? = nil, topRightRadius: UIKit.UICornerRadius? = nil) -> UIKit.UICornerConfiguration { fatalError("not implemented") }
-  public static func uniformLeftRadius(_ leftRadius: UIKit.UICornerRadius, topRightRadius: UIKit.UICornerRadius? = nil, bottomRightRadius: UIKit.UICornerRadius? = nil) -> UIKit.UICornerConfiguration { fatalError("not implemented") }
-  public static func uniformRightRadius(_ rightRadius: UIKit.UICornerRadius, topLeftRadius: UIKit.UICornerRadius? = nil, bottomLeftRadius: UIKit.UICornerRadius? = nil) -> UIKit.UICornerConfiguration { fatalError("not implemented") }
-  public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-  public var description: Swift.String {
-    get { fatalError("not implemented") }
-  }
-  public static func == (a: UIKit.UICornerConfiguration, b: UIKit.UICornerConfiguration) -> Swift.Bool { fatalError("not implemented") }
-  public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
 }
 @available(iOS 16.0, *)
 public struct UITextSearchAggregator<DocumentIdentifier> where DocumentIdentifier : Swift.Hashable {
@@ -1468,196 +1170,6 @@ extension DeveloperToolsSupport.Preview {
 @freestanding(declaration) public macro Preview<T>(_ name: Swift.String? = nil, traits: DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>..., arguments: [T], @DeveloperToolsSupport.PreviewBodyBuilder<UIView> body: @escaping @_Concurrency.MainActor (T) -> UIView) = #externalMacro(module: "PreviewsMacros", type: "PreviewCommonGroup")
 @available(iOS 26.0, macOS 26.0, tvOS 26.0, *)
 @freestanding(declaration) public macro Preview<T>(_ name: Swift.String? = nil, traits: DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>..., arguments: [T], @DeveloperToolsSupport.PreviewBodyBuilder<UIViewController> body: @escaping @_Concurrency.MainActor (T) -> UIViewController) = #externalMacro(module: "PreviewsMacros", type: "PreviewCommonGroup")
-@available(swift 5.1)
-@available(iOS 15, tvOS 15, *)
-@available(watchOS, unavailable)
-public protocol UIViewInvalidating {
-  func invalidate(view: UIView)
-}
-@available(swift 5.1)
-@available(iOS 15, tvOS 15, *)
-@available(watchOS, unavailable)
-extension UIView {
-  #if compiler(>=5.3) && $TildeSendable
-  @available(swift 5.1)
-  @available(iOS 15, tvOS 15, *)
-  @available(watchOS, unavailable)
-  @propertyWrapper public struct Invalidating<Value, InvalidationType> : ~Swift.Sendable where Value : Swift.Equatable, InvalidationType : UIKit.UIViewInvalidating {
-    @available(*, unavailable, message: "@UIView.Invalidating can only be used on subclasses of UIView")
-    public var wrappedValue: Value {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(wrappedValue: Value, _ invalidation: InvalidationType) { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2) where InvalidationType == UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, InvalidationType3>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, InvalidationType5>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, UIView.Invalidations.Tuple<InvalidationType5, InvalidationType6>>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating, InvalidationType6 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType5, InvalidationType6>, InvalidationType7>>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating, InvalidationType6 : UIKit.UIViewInvalidating, InvalidationType7 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7, InvalidationType8>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7, _ invalidation8: InvalidationType8) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType5, InvalidationType6>, UIView.Invalidations.Tuple<InvalidationType7, InvalidationType8>>>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating, InvalidationType6 : UIKit.UIViewInvalidating, InvalidationType7 : UIKit.UIViewInvalidating, InvalidationType8 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7, InvalidationType8, InvalidationType9>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7, _ invalidation8: InvalidationType8, _ invalidation9: InvalidationType9) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType5, InvalidationType6>, UIView.Invalidations.Tuple<InvalidationType7, InvalidationType8>>>, InvalidationType9>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating, InvalidationType6 : UIKit.UIViewInvalidating, InvalidationType7 : UIKit.UIViewInvalidating, InvalidationType8 : UIKit.UIViewInvalidating, InvalidationType9 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7, InvalidationType8, InvalidationType9, InvalidationType10>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7, _ invalidation8: InvalidationType8, _ invalidation9: InvalidationType9, _ invalidation10: InvalidationType10) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType5, InvalidationType6>, UIView.Invalidations.Tuple<InvalidationType7, InvalidationType8>>>, UIView.Invalidations.Tuple<InvalidationType9, InvalidationType10>>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating, InvalidationType6 : UIKit.UIViewInvalidating, InvalidationType7 : UIKit.UIViewInvalidating, InvalidationType8 : UIKit.UIViewInvalidating, InvalidationType9 : UIKit.UIViewInvalidating, InvalidationType10 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public static subscript<EnclosingSelf>(_enclosingInstance observed: EnclosingSelf, wrapped wrappedKeyPath: Swift.ReferenceWritableKeyPath<EnclosingSelf, Value>, storage storageKeyPath: Swift.ReferenceWritableKeyPath<EnclosingSelf, UIView.Invalidating<Value, InvalidationType>>) -> Value where EnclosingSelf : UIView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  }
-  #else
-  @available(swift 5.1)
-  @available(iOS 15, tvOS 15, *)
-  @available(watchOS, unavailable)
-  @propertyWrapper public struct Invalidating<Value, InvalidationType> where Value : Swift.Equatable, InvalidationType : UIKit.UIViewInvalidating {
-    @available(*, unavailable, message: "@UIView.Invalidating can only be used on subclasses of UIView")
-    public var wrappedValue: Value {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init(wrappedValue: Value, _ invalidation: InvalidationType) { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2) where InvalidationType == UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, InvalidationType3>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, InvalidationType5>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, UIView.Invalidations.Tuple<InvalidationType5, InvalidationType6>>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating, InvalidationType6 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType5, InvalidationType6>, InvalidationType7>>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating, InvalidationType6 : UIKit.UIViewInvalidating, InvalidationType7 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7, InvalidationType8>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7, _ invalidation8: InvalidationType8) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType5, InvalidationType6>, UIView.Invalidations.Tuple<InvalidationType7, InvalidationType8>>>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating, InvalidationType6 : UIKit.UIViewInvalidating, InvalidationType7 : UIKit.UIViewInvalidating, InvalidationType8 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7, InvalidationType8, InvalidationType9>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7, _ invalidation8: InvalidationType8, _ invalidation9: InvalidationType9) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType5, InvalidationType6>, UIView.Invalidations.Tuple<InvalidationType7, InvalidationType8>>>, InvalidationType9>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating, InvalidationType6 : UIKit.UIViewInvalidating, InvalidationType7 : UIKit.UIViewInvalidating, InvalidationType8 : UIKit.UIViewInvalidating, InvalidationType9 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public init<InvalidationType1, InvalidationType2, InvalidationType3, InvalidationType4, InvalidationType5, InvalidationType6, InvalidationType7, InvalidationType8, InvalidationType9, InvalidationType10>(wrappedValue: Value, _ invalidation1: InvalidationType1, _ invalidation2: InvalidationType2, _ invalidation3: InvalidationType3, _ invalidation4: InvalidationType4, _ invalidation5: InvalidationType5, _ invalidation6: InvalidationType6, _ invalidation7: InvalidationType7, _ invalidation8: InvalidationType8, _ invalidation9: InvalidationType9, _ invalidation10: InvalidationType10) where InvalidationType == UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType1, InvalidationType2>, UIView.Invalidations.Tuple<InvalidationType3, InvalidationType4>>, UIView.Invalidations.Tuple<UIView.Invalidations.Tuple<InvalidationType5, InvalidationType6>, UIView.Invalidations.Tuple<InvalidationType7, InvalidationType8>>>, UIView.Invalidations.Tuple<InvalidationType9, InvalidationType10>>, InvalidationType1 : UIKit.UIViewInvalidating, InvalidationType2 : UIKit.UIViewInvalidating, InvalidationType3 : UIKit.UIViewInvalidating, InvalidationType4 : UIKit.UIViewInvalidating, InvalidationType5 : UIKit.UIViewInvalidating, InvalidationType6 : UIKit.UIViewInvalidating, InvalidationType7 : UIKit.UIViewInvalidating, InvalidationType8 : UIKit.UIViewInvalidating, InvalidationType9 : UIKit.UIViewInvalidating, InvalidationType10 : UIKit.UIViewInvalidating { fatalError("not implemented") }
-    public static subscript<EnclosingSelf>(_enclosingInstance observed: EnclosingSelf, wrapped wrappedKeyPath: Swift.ReferenceWritableKeyPath<EnclosingSelf, Value>, storage storageKeyPath: Swift.ReferenceWritableKeyPath<EnclosingSelf, UIView.Invalidating<Value, InvalidationType>>) -> Value where EnclosingSelf : UIView {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  }
-  #endif
-}
-@available(swift 5.1)
-@available(iOS 15, tvOS 15, *)
-@available(watchOS, unavailable)
-extension UIKit.UIViewInvalidating where Self == UIView.Invalidations.Display {
-  @_alwaysEmitIntoClient public static var display: UIView.Invalidations.Display {
-    get { fatalError("not implemented") }
-  }
-}
-@available(swift 5.1)
-@available(iOS 15, tvOS 15, *)
-@available(watchOS, unavailable)
-extension UIKit.UIViewInvalidating where Self == UIView.Invalidations.Layout {
-  @_alwaysEmitIntoClient public static var layout: UIView.Invalidations.Layout {
-    get { fatalError("not implemented") }
-  }
-}
-@available(swift 5.1)
-@available(iOS 15, tvOS 15, *)
-@available(watchOS, unavailable)
-extension UIKit.UIViewInvalidating where Self == UIView.Invalidations.Constraints {
-  @_alwaysEmitIntoClient public static var constraints: UIView.Invalidations.Constraints {
-    get { fatalError("not implemented") }
-  }
-}
-@available(swift 5.1)
-@available(iOS 15, tvOS 15, *)
-@available(watchOS, unavailable)
-extension UIKit.UIViewInvalidating where Self == UIView.Invalidations.IntrinsicContentSize {
-  @_alwaysEmitIntoClient public static var intrinsicContentSize: UIView.Invalidations.IntrinsicContentSize {
-    get { fatalError("not implemented") }
-  }
-}
-@available(swift 5.1)
-@available(iOS 15, tvOS 15, *)
-@available(watchOS, unavailable)
-extension UIKit.UIViewInvalidating where Self == UIView.Invalidations.Configuration {
-  @_alwaysEmitIntoClient public static var configuration: UIView.Invalidations.Configuration {
-    get { fatalError("not implemented") }
-  }
-}
-@available(swift 5.1)
-@available(iOS 26.0, tvOS 26.0, *)
-@available(watchOS, unavailable)
-extension UIKit.UIViewInvalidating where Self == UIView.Invalidations.Properties {
-  @_alwaysEmitIntoClient public static var properties: UIView.Invalidations.Properties {
-    get { fatalError("not implemented") }
-  }
-}
-@available(swift 5.1)
-@available(iOS 15, tvOS 15, *)
-@available(watchOS, unavailable)
-extension UIView {
-  #if compiler(>=5.3) && $TildeSendable
-  @available(swift 5.1)
-  @available(iOS 15, tvOS 15, *)
-  @available(watchOS, unavailable)
-  public enum Invalidations : ~Swift.Sendable {
-    public struct Display : UIKit.UIViewInvalidating, ~Swift.Sendable {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    public struct Layout : UIKit.UIViewInvalidating, ~Swift.Sendable {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    public struct Constraints : UIKit.UIViewInvalidating, ~Swift.Sendable {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    public struct IntrinsicContentSize : UIKit.UIViewInvalidating, ~Swift.Sendable {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    public struct Configuration : UIKit.UIViewInvalidating, ~Swift.Sendable {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    @available(swift 5.1)
-    @available(iOS 26.0, tvOS 26.0, *)
-    @available(watchOS, unavailable)
-    public struct Properties : UIKit.UIViewInvalidating, ~Swift.Sendable {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    public struct Tuple<Invalidation1, Invalidation2> : UIKit.UIViewInvalidating, ~Swift.Sendable where Invalidation1 : UIKit.UIViewInvalidating, Invalidation2 : UIKit.UIViewInvalidating {
-      public init(_ invalidation1: Invalidation1, _ invalidation2: Invalidation2) { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-  }
-  #else
-  @available(swift 5.1)
-  @available(iOS 15, tvOS 15, *)
-  @available(watchOS, unavailable)
-  public enum Invalidations {
-    public struct Display : UIKit.UIViewInvalidating {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    public struct Layout : UIKit.UIViewInvalidating {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    public struct Constraints : UIKit.UIViewInvalidating {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    public struct IntrinsicContentSize : UIKit.UIViewInvalidating {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    public struct Configuration : UIKit.UIViewInvalidating {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    @available(swift 5.1)
-    @available(iOS 26.0, tvOS 26.0, *)
-    @available(watchOS, unavailable)
-    public struct Properties : UIKit.UIViewInvalidating {
-      public init() { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-    public struct Tuple<Invalidation1, Invalidation2> : UIKit.UIViewInvalidating where Invalidation1 : UIKit.UIViewInvalidating, Invalidation2 : UIKit.UIViewInvalidating {
-      public init(_ invalidation1: Invalidation1, _ invalidation2: Invalidation2) { fatalError("not implemented") }
-      public func invalidate(view: UIView) { fatalError("not implemented") }
-    }
-  }
-  #endif
-}
 @available(iOS 18.0, visionOS 26.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
@@ -1775,24 +1287,6 @@ extension UITextFormattingViewController.TextAlignment {
     }
   }
 }
-@available(iOS 17.0, tvOS 17.0, *)
-@available(watchOS, unavailable)
-extension UIViewController {
-  @available(iOS 17.0, tvOS 17.0, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public var contentUnavailableConfiguration: (any UIKit.UIContentConfiguration)? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  @available(iOS 17.0, tvOS 17.0, *)
-  @available(watchOS, unavailable)
-  @objc(_bridgedContentUnavailableConfigurationState) @_Concurrency.MainActor @preconcurrency dynamic open var contentUnavailableConfigurationState: UIKit.UIContentUnavailableConfigurationState {
-    @objc get { fatalError("not implemented") }
-  }
-  @available(iOS 17.0, tvOS 17.0, *)
-  @available(watchOS, unavailable)
-  @objc(_bridgedUpdateContentUnavailableConfigurationUsingState:) @_Concurrency.MainActor @preconcurrency dynamic open func updateContentUnavailableConfiguration(using state: UIKit.UIContentUnavailableConfigurationState) { fatalError("not implemented") }
-}
 @available(iOS 13.0, *)
 @available(watchOS, unavailable)
 extension UIKeyCommand {
@@ -1824,30 +1318,6 @@ extension UITextFormattingViewController.ComponentGroup {
     UITextFormattingViewController.ComponentGroup(components: components)
   }
 }
-@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, *)
-@available(watchOS, unavailable)
-extension UIView {
-  @available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public class func animate(springDuration duration: Foundation.TimeInterval = 0.5, bounce: CoreFoundation.CGFloat = 0.0, initialSpringVelocity: CoreFoundation.CGFloat = 0.0, delay: Foundation.TimeInterval = 0.0, options: UIView.AnimationOptions = [], animations: () -> Swift.Void, completion: ((Swift.Bool) -> Swift.Void)? = nil) { fatalError("not implemented") }
-}
-@available(iOS, unavailable)
-@available(tvOS, unavailable)
-@available(visionOS, unavailable)
-@available(watchOS, unavailable)
-extension UIView {
-  @available(iOS, unavailable)
-  @available(tvOS, unavailable)
-  @available(visionOS, unavailable)
-  @available(watchOS, unavailable)
-  @available(iOS, deprecated: 27.0, message: "Use reservedRegions(kind:) with .division instead")
-  @available(tvOS, deprecated: 27.0, message: "Use reservedRegions(kind:) with .division instead")
-  @available(visionOS, deprecated: 27.0, message: "Use reservedRegions(kind:) with .division instead")
-  @available(watchOS, deprecated: 27.0, message: "Use reservedRegions(kind:) with .division instead")
-  @_Concurrency.MainActor @preconcurrency public var _boundaryLayoutRegions: [UIView.LayoutRegion] {
-    get { fatalError("not implemented") }
-  }
-}
 @available(iOS 27.0, tvOS 27.0, visionOS 27.0, *)
 @available(watchOS, unavailable)
 extension UIWindowScene {
@@ -1869,37 +1339,6 @@ extension UIApplicationDelegate {
   @available(iOS 2.0, *)
   @available(watchOS, unavailable)
   @_alwaysEmitIntoClient @_Concurrency.MainActor @preconcurrency public static func main() { fatalError("not implemented") }
-}
-@available(iOS 18.0, *)
-extension UIViewController.Transition {
-  @available(iOS 18.0, *)
-  public static func zoom(options: UIViewController.Transition.ZoomOptions? = nil, sourceViewProvider: @escaping (_ context: UIViewController.Transition.ZoomSourceViewProviderContext) -> UIView?) -> Self { fatalError("not implemented") }
-  @available(iOS 26.0, *)
-  public static func zoom(options: UIViewController.Transition.ZoomOptions? = nil, sourceBarButtonItemProvider: @escaping (_ context: UIViewController.Transition.ZoomSourceViewProviderContext) -> UIBarButtonItem?) -> Self { fatalError("not implemented") }
-  @available(iOS 18.0, *)
-  public static var coverVertical: Self {
-    get { fatalError("not implemented") }
-  }
-  @available(iOS 18.0, *)
-  public static var flipHorizontal: Self {
-    get { fatalError("not implemented") }
-  }
-  @available(iOS 18.0, *)
-  public static var crossDissolve: Self {
-    get { fatalError("not implemented") }
-  }
-  @available(iOS 18.0, *)
-  public static var partialCurl: Self {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 18.0, *)
-extension UIViewController.Transition.ZoomOptions {
-  @available(iOS 18.0, *)
-  public var alignmentRectProvider: ((_ context: UIViewController.Transition.ZoomOptions.AlignmentRectContext) -> CoreFoundation.CGRect?)? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
 }
 @available(iOS 17.0, tvOS 17.0, *)
 @available(watchOS, unavailable)
@@ -1981,13 +1420,6 @@ extension UIHoverStyle : Swift.Sendable {
 @available(iOS 17.0, tvOS 17.0, *)
 public protocol UIWindowScenePlacement : Swift.Hashable {
 }
-@available(iOS 16.0, *)
-extension UIPasteControl.Configuration {
-  @_Concurrency.MainActor @preconcurrency public var cornerStyle: UIButton.Configuration.CornerStyle {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-}
 /// Whether the orientation is landscape.
 @available(swift, obsoleted: 4.2, renamed: "getter:UIDeviceOrientation.isLandscape(self:)")
 public func UIDeviceOrientationIsLandscape(_ orientation: UIDeviceOrientation) -> Swift.Bool { orientation == .landscapeLeft || orientation == .landscapeRight }
@@ -2014,13 +1446,6 @@ extension UIAlertView {
   @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String, message: Swift.String, delegate: (any UIAlertViewDelegate)?, cancelButtonTitle: Swift.String?, otherButtonTitles firstButtonTitle: Swift.String, _ moreButtonTitles: Swift.String...) { fatalError("not implemented") }
 }
 @available(iOS 7.0, *)
-extension UIView : Swift.__DefaultCustomPlaygroundQuickLookable {
-  @available(*, deprecated, message: "UIView._defaultCustomPlaygroundQuickLook will be removed in a future Swift version")
-  @_Concurrency.MainActor @preconcurrency public var _defaultCustomPlaygroundQuickLook: Swift.PlaygroundQuickLook {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 7.0, *)
 extension UIColor : Swift._ExpressibleByColorLiteral {
   @nonobjc required convenience public init(_colorLiteralRed red: Swift.Float, green: Swift.Float, blue: Swift.Float, alpha: Swift.Float) { fatalError("not implemented") }
 }
@@ -2034,10 +1459,6 @@ extension UIImage : Swift._ExpressibleByImageLiteral {
   required convenience public init(imageLiteralResourceName name: Swift.String) { fatalError("not implemented") }
 }
 public typealias _ImageLiteralType = UIImage
-@available(iOS 17.0, tvOS 17.0, *)
-extension UIImage {
-  convenience public init(resource: DeveloperToolsSupport.ImageResource) { fatalError("not implemented") }
-}
 extension UIFont.TextStyle {
   @available(iOS 11.0, watchOS 4.0, tvOS 11.0, *)
   public var metrics: UIFontMetrics {
@@ -2053,13 +1474,6 @@ extension UIDragDropSession {
 extension UIDropSession {
   @available(iOS 11.0, *)
   @_Concurrency.MainActor @preconcurrency public func loadObjects<T>(ofClass: T.Type, completion: @escaping ([T]) -> Swift.Void) -> Foundation.Progress where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : Foundation.NSItemProviderReading { fatalError("not implemented") }
-}
-@available(iOS 11.0, *)
-extension UIPasteConfiguration {
-  @available(iOS 11.0, *)
-  @_Concurrency.MainActor @preconcurrency convenience public init<T>(forAccepting _: T.Type) where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : Foundation.NSItemProviderReading { fatalError("not implemented") }
-  @available(iOS 11.0, *)
-  @_Concurrency.MainActor @preconcurrency public func addTypeIdentifiers<T>(forAccepting aClass: T.Type) where T : Swift._ObjectiveCBridgeable, T._ObjectiveCType : Foundation.NSItemProviderReading { fatalError("not implemented") }
 }
 extension UIPasteboard {
   @available(iOS 11.0, *)
@@ -2093,17 +1507,6 @@ extension UITextDirection {
   public static func storage(_ direction: UITextStorageDirection) -> UITextDirection { fatalError("not implemented") }
   public static func layout(_ direction: UITextLayoutDirection) -> UITextDirection { fatalError("not implemented") }
 }
-@available(iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-extension UIImage {
-  public var baselineOffsetFromBottom: CoreFoundation.CGFloat? {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 16.0, macCatalyst 16.0, tvOS 16.0, watchOS 9.0, *)
-extension UIImage {
-  convenience public init?(systemName name: Swift.String, variableValue: Swift.Double, configuration: UIImage.Configuration? = nil) { fatalError("not implemented") }
-  convenience public init?(named name: Swift.String, in bundle: Foundation.Bundle? = nil, variableValue: Swift.Double, configuration: UIImage.Configuration? = nil) { fatalError("not implemented") }
-}
 @available(iOS 13.0, tvOS 17.0, *)
 extension UIContextMenuConfiguration {
   @_alwaysEmitIntoClient @_Concurrency.MainActor @preconcurrency convenience public init(identifier: (any Foundation.NSCopying)? = nil, previewProvider: UIContextMenuContentPreviewProvider? = nil, actionProvider: UIContextMenuActionProvider? = nil) { fatalError("not implemented") }
@@ -2114,43 +1517,6 @@ public protocol UIConfigurationState {
   init(traitCollection: UITraitCollection)
   var traitCollection: UITraitCollection { get set }
   subscript(key: UIConfigurationStateCustomKey) -> Swift.AnyHashable? { get set }
-}
-@available(iOS 14.0, tvOS 14.0, *)
-@available(watchOS, unavailable)
-extension UIKit.UIViewConfigurationState : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible, Swift.CustomReflectable {
-  public var description: Swift.String {
-    get { fatalError("not implemented") }
-  }
-  public var debugDescription: Swift.String {
-    get { fatalError("not implemented") }
-  }
-  public var customMirror: Swift.Mirror {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 14.0, tvOS 14.0, *)
-@available(watchOS, unavailable)
-extension UIKit.UICellConfigurationState : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible, Swift.CustomReflectable {
-  public var description: Swift.String {
-    get { fatalError("not implemented") }
-  }
-  public var debugDescription: Swift.String {
-    get { fatalError("not implemented") }
-  }
-  public var customMirror: Swift.Mirror {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-@available(watchOS, unavailable)
-extension UISymbolContentTransition {
-  public var contentTransition: any Symbols.ContentTransitionSymbolEffect & Symbols.SymbolEffect {
-    get { fatalError("not implemented") }
-  }
-  public var options: Symbols.SymbolEffectOptions {
-    get { fatalError("not implemented") }
-  }
-  convenience public init(_ contentTransition: any Symbols.ContentTransitionSymbolEffect & Symbols.SymbolEffect, options: Symbols.SymbolEffectOptions = .default) { fatalError("not implemented") }
 }
 @available(iOS 18.0, visionOS 26.0, *)
 @available(tvOS, unavailable)
