@@ -234,26 +234,8 @@ typedef NS_ENUM(NSInteger, UIVerticalBarBehavior) {
 @class UIContentUnavailableConfigurationState, NSExtensionContext;
 @protocol UIFocusEnvironment, UIFocusItemContainer, UIPreviewActionItem, UIViewControllerPreviewing, UIViewControllerPreviewingDelegate, UIContentConfiguration;
 
-/// A controller's focus, key commands, previews, content-unavailable view and property updates.
+/// A controller's key commands, previews, content-unavailable view and property updates.
 @interface UIViewController (UIKitControllerServices)
-/// The view first, once it is loaded; nothing before.
-@property (nonatomic, copy, readonly) NSArray<id<UIFocusEnvironment>> *preferredFocusEnvironments;
-/// The view's superview, once the view is loaded.
-@property (nonatomic, weak, readonly, nullable) id<UIFocusEnvironment> parentFocusEnvironment;
-/// The view's container of focus items, once the view is loaded.
-@property (nonatomic, readonly, nullable) id<UIFocusItemContainer> focusItemContainer;
-/// The group focus moves within; none until set.
-@property (nonatomic, readwrite, nullable, copy) NSString *focusGroupIdentifier API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
-/// Whether focus goes back where it was after a transition; no until set.
-@property (nonatomic) BOOL restoresFocusAfterTransition API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
-/// Asks for focus to be looked at again; with no focus engine here nothing moves.
-- (void)setNeedsFocusUpdate;
-/// Looks at focus now; with no focus engine here nothing moves.
-- (void)updateFocusIfNeeded;
-/// Whether focus may move as the context describes; yes by default.
-- (BOOL)shouldUpdateFocusInContext:(UIFocusUpdateContext *)context;
-/// Called after focus moved; does nothing by default.
-- (void)didUpdateFocusInContext:(UIFocusUpdateContext *)context withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator;
 
 /// Adds a key command to those the controller offers; the same command may be added more than once.
 - (void)addKeyCommand:(UIKeyCommand *)keyCommand API_AVAILABLE(ios(9.0));
