@@ -1,0 +1,543 @@
+import Foundation
+import CoreGraphics
+import ObjectiveC
+
+// The kinds of presentation: popovers, sheets and their detents, the
+// system's transitions, percent-driven interactive transitions, the old
+// popover controller and its segue, and a presentation controller's answers
+// as a content container. Presentations end at once here, so a popover or a
+// sheet is laid out like any presentation; what they are told is kept.
+
+@objc @implementation
+extension UIPopoverPresentationController {
+    @nonobjc final var permitted = UIPopoverArrowDirection.any
+    @nonobjc final var source: UIView?
+    @nonobjc final var rect = CGRect.null
+    @nonobjc final var overlaps = false
+    @nonobjc final var item: (any UIPopoverPresentationControllerSourceItem)?
+    @nonobjc final var barItem: UIBarButtonItem?
+    @nonobjc final var passthrough: [UIView]?
+    @nonobjc final var background: UIColor?
+    @nonobjc final var margins = UIEdgeInsets.zero
+    @nonobjc final var backgroundClass: AnyClass?
+    @nonobjc final var adaptiveSheet: UISheetPresentationController?
+
+    @objc(initWithPresentedViewController:presentingViewController:)
+    override init(presentedViewController: UIViewController, presenting presentingViewController: UIViewController?) {
+        super.init(presentedViewController: presentedViewController, presenting: presentingViewController)
+    }
+
+    @objc var permittedArrowDirections: UIPopoverArrowDirection {
+        get { permitted }
+        set { permitted = newValue }
+    }
+    @objc var sourceView: UIView? {
+        get { source }
+        set { source = newValue }
+    }
+    @objc var sourceRect: CGRect {
+        get { rect }
+        set { rect = newValue }
+    }
+    @objc var canOverlapSourceViewRect: Bool {
+        get { overlaps }
+        set { overlaps = newValue }
+    }
+    @objc var sourceItem: (any UIPopoverPresentationControllerSourceItem)? {
+        get { item }
+        set { item = newValue }
+    }
+    @objc var barButtonItem: UIBarButtonItem? {
+        get { barItem }
+        set { barItem = newValue }
+    }
+    /// Unknown: no popover is drawn here, so its arrow points nowhere.
+    @objc var arrowDirection: UIPopoverArrowDirection { .unknown }
+    @objc var passthroughViews: [UIView]? {
+        get { passthrough }
+        set { passthrough = newValue }
+    }
+    @objc var backgroundColor: UIColor? {
+        get { background }
+        set { background = newValue?.copy() as? UIColor }
+    }
+    @objc var popoverLayoutMargins: UIEdgeInsets {
+        get { margins }
+        set { margins = newValue }
+    }
+    @objc var popoverBackgroundViewClass: AnyClass? {
+        get { backgroundClass }
+        set { backgroundClass = newValue }
+    }
+
+    /// QUIRK: the sheet a popover adapts to is a form sheet, made the first time it is asked for; observed on
+    /// Mac Catalyst 27.0, pinned by testPresentationKinds.
+    @objc var adaptiveSheetPresentationController: UISheetPresentationController {
+        if let adaptiveSheet { return adaptiveSheet }
+        let sheet = UISheetPresentationController(presentedViewController: presentedViewController, presenting: nil)
+        adaptiveSheet = sheet
+        return sheet
+    }
+}
+
+extension UIPopoverPresentationController {
+    /// The style a popover adapts to when space is short: a form sheet.
+    @objc public override var adaptivePresentationStyle: UIModalPresentationStyle { .formSheet }
+}
+
+/// What a detent is: medium, large, or worked out by a block.
+enum DetentKind {
+    case medium
+    case large
+    case custom((any UISheetPresentationControllerDetentResolutionContext) -> CGFloat)
+}
+
+@objc @implementation
+extension UISheetPresentationController.Detent {
+    @nonobjc final var kind = DetentKind.large
+    @nonobjc final var name = UISheetPresentationController.Detent.Identifier.large
+
+    @objc(mediumDetent) class func medium() -> Self {
+        let detent = (self as NSObject.Type).init() as! Self
+        detent.kind = .medium
+        detent.name = .medium
+        return detent
+    }
+
+    @objc(largeDetent) class func large() -> Self {
+        let detent = (self as NSObject.Type).init() as! Self
+        detent.kind = .large
+        detent.name = .large
+        return detent
+    }
+
+    /// QUIRK: with no identifier, the detent is named `com.apple.UIKit.dynamic.` and a new UUID; observed on Mac
+    /// Catalyst 27.0, pinned by testPresentationKinds.
+    @objc(customDetentWithIdentifier:resolver:)
+    class func __customDetent(withIdentifier identifier: UISheetPresentationController.Detent.Identifier?,
+                        resolver: @escaping (any UISheetPresentationControllerDetentResolutionContext) -> CGFloat) -> Self {
+        let detent = (self as NSObject.Type).init() as! Self
+        detent.kind = .custom(resolver)
+        detent.name = identifier ?? .init(rawValue: "com.apple.UIKit.dynamic." + UUID().uuidString)
+        return detent
+    }
+
+    @objc var identifier: UISheetPresentationController.Detent.Identifier { name }
+
+    /// Medium is half the most a detent can be, large the most, and a custom detent what its block says.
+    @objc(resolvedValueInContext:)
+    func __resolvedValue(in context: any UISheetPresentationControllerDetentResolutionContext) -> CGFloat {
+        switch kind {
+        case .medium: return (context.maximumDetentValue / 2).rounded()
+        case .large: return context.maximumDetentValue
+        case .custom(let resolver): return resolver(context)
+        }
+    }
+
+    public override var description: String {
+        let type: String
+        switch kind {
+        case .medium: type = "medium"
+        case .large: type = "large"
+        case .custom: type = "custom"
+        }
+        return "<UISheetPresentationControllerDetent: \(Unmanaged.passUnretained(self).toOpaque()): _type=\(type), _identifier=\(name.rawValue)>"
+    }
+}
+
+@objc @implementation
+extension UISheetPresentationController {
+    @nonobjc final var source: UIView?
+    @nonobjc final var placement = 0
+    @nonobjc final var pageSizing = true
+    @nonobjc final var edgeAttached = false
+    @nonobjc final var widthFollows = false
+    @nonobjc final var grabber = false
+    @nonobjc final var cornerRadius = CGFloat.greatestFiniteMagnitude
+    @nonobjc final var detentList: [UISheetPresentationController.Detent] = [.large()]
+    @nonobjc final var selected: UISheetPresentationController.Detent.Identifier?
+    @nonobjc final var undimmed: UISheetPresentationController.Detent.Identifier?
+    @nonobjc final var scrollingExpands = true
+
+    @objc(initWithPresentedViewController:presentingViewController:)
+    override init(presentedViewController: UIViewController, presenting presentingViewController: UIViewController?) {
+        super.init(presentedViewController: presentedViewController, presenting: presentingViewController)
+    }
+
+    @objc var sourceView: UIView? {
+        get { source }
+        set { source = newValue }
+    }
+    @available(iOS 27.0, macCatalyst 27.0, tvOS 27.0, visionOS 27.0, *)
+    @objc var preferredPlacement: UISheetPresentationController.Placement {
+        get { UISheetPresentationController.Placement(rawValue: placement) ?? .automatic }
+        set { placement = newValue.rawValue }
+    }
+    @objc var prefersPageSizing: Bool {
+        get { pageSizing }
+        set { pageSizing = newValue }
+    }
+    @objc var prefersEdgeAttachedInCompactHeight: Bool {
+        get { edgeAttached }
+        set { edgeAttached = newValue }
+    }
+    @objc var widthFollowsPreferredContentSizeWhenEdgeAttached: Bool {
+        get { widthFollows }
+        set { widthFollows = newValue }
+    }
+    @objc var prefersGrabberVisible: Bool {
+        get { grabber }
+        set { grabber = newValue }
+    }
+    /// QUIRK: the system's radius is the largest double until one is set; observed on Mac Catalyst 27.0, pinned
+    /// by testPresentationKinds.
+    @objc(preferredCornerRadius) var __preferredCornerRadius: CGFloat {
+        get { cornerRadius }
+        set { cornerRadius = newValue }
+    }
+
+    /// An empty list is refused, as the system refuses it.
+    @objc var detents: [UISheetPresentationController.Detent] {
+        get { detentList }
+        set {
+            guard !newValue.isEmpty else {
+                NSException(name: .invalidArgumentException, reason: "The detents of a sheet presentation controller must not be empty", userInfo: nil).raise()
+                return
+            }
+            detentList = newValue
+        }
+    }
+
+    @objc func invalidateDetents() {}
+
+    @objc var selectedDetentIdentifier: UISheetPresentationController.Detent.Identifier? {
+        get { selected }
+        set { selected = newValue }
+    }
+    @objc var largestUndimmedDetentIdentifier: UISheetPresentationController.Detent.Identifier? {
+        get { undimmed }
+        set { undimmed = newValue }
+    }
+    @objc var prefersScrollingExpandsWhenScrolledToEdge: Bool {
+        get { scrollingExpands }
+        set { scrollingExpands = newValue }
+    }
+
+    @objc(animateChanges:) func animateChanges(_ changes: () -> Void) {
+        changes()
+    }
+}
+
+/// What a system transition is.
+enum SystemTransitionKind {
+    case style(UIModalTransitionStyle)
+    case zoom
+}
+
+@objc @implementation
+extension UIViewController.Transition {
+    @nonobjc final var kind = SystemTransitionKind.style(.coverVertical)
+    @nonobjc final var zoomOptions: UIViewController.Transition.ZoomOptions?
+
+    @nonobjc private final class func make(_ kind: SystemTransitionKind) -> Self {
+        let transition = (self as NSObject.Type).init() as! Self
+        transition.kind = kind
+        return transition
+    }
+
+    /// A zoom; the source view is not asked for, as transitions here are not animated.
+    @objc(zoomWithOptions:sourceViewProvider:)
+    class func __zoom(with options: UIViewController.Transition.ZoomOptions?,
+                      sourceViewProvider: @escaping (UIViewController.Transition.ZoomSourceViewProviderContext) -> UIView?) -> Self {
+        let transition = make(.zoom)
+        transition.zoomOptions = options
+        return transition
+    }
+
+    @objc(zoomWithOptions:sourceBarButtonItemProvider:)
+    class func __zoom(with options: UIViewController.Transition.ZoomOptions?,
+                      sourceBarButtonItemProvider: @escaping (UIViewController.Transition.ZoomSourceViewProviderContext) -> UIBarButtonItem?) -> Self {
+        let transition = make(.zoom)
+        transition.zoomOptions = options
+        return transition
+    }
+
+    @objc(coverVerticalTransition) class func __coverVertical() -> Self { make(.style(.coverVertical)) }
+    @objc(flipHorizontalTransition) class func __flipHorizontal() -> Self { make(.style(.flipHorizontal)) }
+    @objc(crossDissolveTransition) class func __crossDissolve() -> Self { make(.style(.crossDissolve)) }
+    @objc(partialCurlTransition) class func __partialCurl() -> Self { make(.style(.partialCurl)) }
+}
+
+@objc @implementation
+extension UIPercentDrivenInteractiveTransition {
+    @nonobjc final var context: (any UIViewControllerContextTransitioning)?
+    @nonobjc final var animatorDuration: CGFloat = 0
+    @nonobjc final var fraction: CGFloat = 0
+    @nonobjc final var speed: CGFloat = 1
+    @nonobjc final var curve = UIView.AnimationCurve(rawValue: 7) ?? .easeInOut
+    @nonobjc final var timing: (any UITimingCurveProvider)?
+    @nonobjc final var interactiveStart = true
+
+    @objc override init() { super.init() }
+
+    @objc var duration: CGFloat { animatorDuration }
+    @objc var percentComplete: CGFloat { fraction }
+
+    @objc var completionSpeed: CGFloat {
+        get { speed }
+        set { speed = newValue }
+    }
+
+    /// QUIRK: the curve starts at 7, a value no named curve has; observed on Mac Catalyst 27.0, pinned by
+    /// testPresentationKinds.
+    @objc var completionCurve: UIView.AnimationCurve {
+        get { curve }
+        set { curve = newValue }
+    }
+
+    @objc var timingCurve: (any UITimingCurveProvider)? {
+        get { timing }
+        set { timing = newValue }
+    }
+
+    @objc var wantsInteractiveStart: Bool {
+        get { interactiveStart }
+        set { interactiveStart = newValue }
+    }
+
+    /// Starts driving the transition: the animator runs its animations, which are then moved by percentage.
+    @objc(startInteractiveTransition:)
+    func startInteractiveTransition(_ transitionContext: any UIViewControllerContextTransitioning) {
+        context = transitionContext
+        fraction = 0
+        guard let animator = (transitionContext as? TransitionContext)?.animator else { return }
+        animatorDuration = CGFloat(animator.transitionDuration(using: transitionContext))
+        animator.animateTransition(using: transitionContext)
+    }
+
+    @objc(pauseInteractiveTransition) func pause() { context?.pauseInteractiveTransition() }
+
+    @objc(updateInteractiveTransition:) func update(_ percentComplete: CGFloat) {
+        guard let context else { return }
+        fraction = min(max(percentComplete, 0), 1)
+        context.updateInteractiveTransition(fraction)
+    }
+
+    @objc(cancelInteractiveTransition) func cancel() {
+        guard let context else { return }
+        fraction = 0
+        context.cancelInteractiveTransition()
+        self.context = nil
+    }
+
+    @objc(finishInteractiveTransition) func finish() {
+        guard let context else { return }
+        fraction = 1
+        context.finishInteractiveTransition()
+        self.context = nil
+    }
+}
+
+/// The exception a popover background view raises for a member its subclass must write.
+private func popoverBackgroundRequires(_ selector: String) {
+    NSException(name: .internalInconsistencyException,
+                reason: "-[UIPopoverBackgroundView \(selector)] must be implemented by subclassers.", userInfo: nil).raise()
+}
+
+/// QUIRK: every arrow member raises NSInternalInconsistencyException until a subclass overrides it; observed on
+/// Mac Catalyst 27.0, pinned by testPresentationKinds.
+@objc @implementation
+extension UIPopoverBackgroundView {
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+    }
+
+    /// Views are not read from archives here, so this makes an empty background view.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(frame: .zero)
+    }
+
+    @objc class func arrowBase() -> CGFloat {
+        popoverBackgroundRequires("arrowBase")
+        return 0
+    }
+
+    @objc class func contentViewInsets() -> UIEdgeInsets {
+        popoverBackgroundRequires("contentViewInsets")
+        return .zero
+    }
+
+    @objc class func arrowHeight() -> CGFloat {
+        popoverBackgroundRequires("arrowHeight")
+        return 0
+    }
+
+    @objc var arrowOffset: CGFloat {
+        get {
+            popoverBackgroundRequires("arrowOffset")
+            return 0
+        }
+        set { popoverBackgroundRequires("setArrowOffset:") }
+    }
+
+    @objc var arrowDirection: UIPopoverArrowDirection {
+        get {
+            popoverBackgroundRequires("arrowDirection")
+            return .unknown
+        }
+        set { popoverBackgroundRequires("setArrowDirection:") }
+    }
+
+    @objc class var wantsDefaultContentAppearance: Bool { true }
+}
+
+@objc @implementation
+extension UIPopoverController {
+    @nonobjc final var content: UIViewController
+    @nonobjc final var sizeOfContent = CGSize.zero
+    @nonobjc final var passthrough: [UIView]?
+    @nonobjc final var background: UIColor?
+    @nonobjc final var margins = UIEdgeInsets.zero
+    @nonobjc final var backgroundClass: AnyClass?
+
+    @objc(initWithContentViewController:) init(contentViewController viewController: UIViewController) {
+        content = viewController
+        super.init()
+    }
+
+    @objc weak var delegate: (any UIPopoverControllerDelegate)?
+
+    @objc var contentViewController: UIViewController {
+        get { content }
+        set { setContentView(newValue, animated: false) }
+    }
+
+    /// Changes the controller shown; one already up is presented in its place.
+    @objc(setContentViewController:animated:) func setContentView(_ viewController: UIViewController, animated: Bool) {
+        let presenter = content.presentingViewController
+        guard viewController !== content else { return }
+        if let presenter {
+            presenter.dismiss(animated: false, completion: nil)
+            content = viewController
+            showContent(from: presenter, animated: animated)
+        } else {
+            content = viewController
+        }
+    }
+
+    @objc(popoverContentSize) var contentSize: CGSize {
+        get { sizeOfContent }
+        set { setContentSize(newValue, animated: false) }
+    }
+
+    @objc(setPopoverContentSize:animated:) func setContentSize(_ size: CGSize, animated: Bool) {
+        sizeOfContent = size
+        content.preferredContentSize = size
+    }
+
+    @objc(popoverVisible) var isVisible: Bool {
+        @objc(isPopoverVisible) get { content.presentingViewController != nil }
+    }
+
+    @objc(popoverArrowDirection) var arrowDirection: UIPopoverArrowDirection { .unknown }
+
+    @objc var passthroughViews: [UIView]? {
+        get { passthrough }
+        set { passthrough = newValue }
+    }
+
+    @objc(presentPopoverFromRect:inView:permittedArrowDirections:animated:)
+    func present(from rect: CGRect, in view: UIView, permittedArrowDirections arrowDirections: UIPopoverArrowDirection, animated: Bool) {
+        guard let presenter = presenter(near: view) else { return }
+        let popover = configure()
+        popover?.sourceView = view
+        popover?.sourceRect = rect
+        popover?.permittedArrowDirections = arrowDirections
+        showContent(from: presenter, animated: animated)
+    }
+
+    @objc(presentPopoverFromBarButtonItem:permittedArrowDirections:animated:)
+    func present(from item: UIBarButtonItem, permittedArrowDirections arrowDirections: UIPopoverArrowDirection, animated: Bool) {
+        guard let presenter = UIApplication.shared.keyWindowForPresenting?.rootViewController else { return }
+        let popover = configure()
+        popover?.barButtonItem = item
+        popover?.permittedArrowDirections = arrowDirections
+        showContent(from: presenter, animated: animated)
+    }
+
+    @objc(dismissPopoverAnimated:) func dismiss(animated: Bool) {
+        guard let presenter = content.presentingViewController else { return }
+        presenter.dismiss(animated: animated, completion: nil)
+    }
+
+    @objc var backgroundColor: UIColor? {
+        get { background }
+        set { background = newValue?.copy() as? UIColor }
+    }
+
+    @objc(popoverLayoutMargins) var layoutMargins: UIEdgeInsets {
+        get { margins }
+        set { margins = newValue }
+    }
+
+    @objc(popoverBackgroundViewClass) var backgroundViewClass: AnyClass? {
+        get { backgroundClass }
+        set { backgroundClass = newValue }
+    }
+}
+
+extension UIPopoverController {
+    /// Makes the content a popover presentation, with this popover's look.
+    @nonobjc final func configure() -> UIPopoverPresentationController? {
+        content.modalPresentationStyle = .popover
+        if sizeOfContent != .zero { content.preferredContentSize = sizeOfContent }
+        let popover = content.popoverPresentationController
+        popover?.passthroughViews = passthrough
+        popover?.backgroundColor = background
+        popover?.popoverLayoutMargins = margins
+        popover?.popoverBackgroundViewClass = backgroundClass
+        return popover
+    }
+
+    @nonobjc final func showContent(from presenter: UIViewController, animated: Bool) {
+        var top = presenter
+        while let presented = top.presentedViewController { top = presented }
+        top.present(content, animated: animated, completion: nil)
+    }
+
+    /// The controller that presents the popover: the one whose view holds the view, else the window's root.
+    @nonobjc final func presenter(near view: UIView) -> UIViewController? {
+        var current: UIView? = view
+        while let each = current {
+            if let controller = each.next as? UIViewController, controller.viewIfLoaded === each { return controller }
+            current = each.superview
+        }
+        return view.window?.rootViewController
+    }
+}
+
+extension UIApplication {
+    /// The key window, or the first window, that a popover with no view of its own is presented from.
+    @nonobjc var keyWindowForPresenting: UIWindow? {
+        let windows = connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        return windows.first(where: \.isKeyWindow) ?? windows.first
+    }
+}
+
+@objc @implementation
+extension UIStoryboardPopoverSegue {
+    @nonobjc final var popover: UIPopoverController?
+
+    @objc(initWithIdentifier:source:destination:)
+    override init(identifier: String?, source: UIViewController, destination: UIViewController) {
+        super.init(identifier: identifier, source: source, destination: destination)
+    }
+
+    /// The popover the destination is shown in, made the first time it is asked for.
+    @objc var popoverController: UIPopoverController {
+        if let popover { return popover }
+        let made = UIPopoverController(contentViewController: destination)
+        popover = made
+        return made
+    }
+}
