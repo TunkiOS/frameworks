@@ -119,6 +119,14 @@ if [ -z "$install_name" ]; then
         [ -n "$install_name" ] || { echo "No install name in $stub" >&2; exit 1; }
     else
         install_name=$fallback
+        # A Linux sysroot has no stubs for most system frameworks. A macOS
+        # system framework is versioned, so that is the name programs bind to;
+        # a private module of this repository keeps the plain fallback, as on a Mac.
+        case $(uname):$target:$name in
+            Darwin:*) ;;
+            *:*-macos*:*Private) ;;
+            *:*-macos*:*) [ "$name" = HIToolbox ] || install_name=/System/Library/Frameworks/$name.framework/Versions/A/$name ;;
+        esac
         if [ -n "${FRAMEWORK_TARGET_VARIANT:-}" ]; then
             install_name=/System/Library/Frameworks/$name.framework/$name
         fi
@@ -185,8 +193,9 @@ if [ -f "$src/PackageBuild" ]; then
     swift build "${package_flags[@]}" >&2
     product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
     cp "$product_dir/lib$name.dylib" "$bundle/$name"
-    install_name_tool -id "$install_name" "$bundle/$name"
-    codesign --force --sign - "$bundle/$name" >&2
+    "$(darwin_find install_name_tool)" -id "$install_name" "$bundle/$name"
+    # On Linux, ld64 has already signed the image ad hoc.
+    [ "$(uname)" != Darwin ] || codesign --force --sign - "$bundle/$name" >&2
     cp "$product_dir/Modules/$name.swiftmodule" "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule"
     mkdir -p "$out/.package-modules"
     for module in "$product_dir/Modules/"*.swiftmodule; do
