@@ -4,11 +4,12 @@ import Foundation
 import CoreFoundation
 import HIToolboxPrivate
 
-@_silgen_name("HIToolboxInputSourceTypeID")
-private func registeredInputSourceTypeID() -> UInt
-
-@_silgen_name("HIToolboxCreateInputSourceReference")
-private func createInputSourceReference() -> UnsafeRawPointer?
+/// The Core Foundation class of input source references, registered on first
+/// use: it has no callbacks, so instances compare by identity.
+// QUIRK: the class's name is "TSMInputSource"; observed with
+// CFCopyTypeIDDescription(TISInputSourceGetTypeID()) on macOS 27.0, pinned by
+// Tests/TextInputSourcesABI.c.
+private let inputSourceClass = RuntimeClass(name: "TSMInputSource")
 
 private let paramErr: Int32 = -50
 private let noErr: Int32 = 0
@@ -30,7 +31,7 @@ private final class InputSourceObjects: @unchecked Sendable {
     func reference(_ source: InputSourceDescriptor) -> UnsafeRawPointer {
         lock.withLock {
             if let reference = references[source.identifier] { return reference }
-            guard let reference = createInputSourceReference() else { preconditionFailure("Could not allocate an input source") }
+            guard let reference = inputSourceClass.makeInstance() else { preconditionFailure("Could not allocate an input source") }
             references[source.identifier] = reference
             identifiers[reference] = source.identifier
             return reference
@@ -156,7 +157,7 @@ private func status(_ body: () throws(InputSourceError) -> Void) -> Int32 {
 
 /// The Core Foundation type of input source references.
 @c(TISInputSourceGetTypeID)
-public func inputSourceTypeID() -> UInt { registeredInputSourceTypeID() }
+public func inputSourceTypeID() -> UInt { inputSourceClass.typeID }
 
 /// A property of an input source, under the Get rule; NULL when the source
 /// lacks it or the key names no property.
