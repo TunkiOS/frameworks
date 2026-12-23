@@ -5,6 +5,11 @@
 // written in Objective-C, where they are matched to the protocols more simply, beside the rest in
 // UIViewController+Preferences.swift.
 
+// The registration's own initializer, in UISceneAccessory.m.
+@interface UISceneAccessoryRegistration (UIKitMaking)
+- (instancetype)initForAccessory;
+@end
+
 @implementation UIViewController (UIKitProtocolAnswers)
 
 - (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
@@ -232,7 +237,7 @@ static char UIKitActionIdentifierKey;
 - (void)setNeedsTouchBarUpdate {}
 
 - (UISceneAccessoryRegistration *)registerSceneAccessory:(UISceneAccessory *)accessory {
-    return [[UISceneAccessoryRegistration alloc] init];
+    return [[UISceneAccessoryRegistration alloc] initForAccessory];
 }
 
 - (void)unregisterSceneAccessory:(UISceneAccessoryRegistration *)registration {}
