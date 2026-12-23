@@ -27,6 +27,7 @@
 #import <QuartzCore/CAContext.h>
 #import <QuartzCore/CALayerHost.h>
 #import <QuartzCore/CAPackage.h>
+#import <QuartzCore/CAStateController.h>
 #import <QuartzCore/CAImageQueue.h>
 #import <QuartzCore/CAMetalDisplayLink.h>
 #import <QuartzCore/CAEDRMetadata.h>

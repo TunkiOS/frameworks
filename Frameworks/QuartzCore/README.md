@@ -128,6 +128,9 @@ public API, and `Tests/LayerTests.swift` pins them.
   and a package loads with an empty root layer (the archive formats are not
   read). The `CAImageQueue` functions take buffers of pixels and show the
   latest picture inserted.
+- `CAStateController`, `CAState` and its elements, and the states of a `CALayer` (private in the system): named sets of
+  changes that are made to layers and taken back. Transitions between states aren't animated, animations can't be added
+  by a state, and states aren't archived.
 - `LayerCompositor`: draws a layer tree into BGRA frames, once a tick (the
   caller's, or a `CADisplayLink` through `start`), when a frame was asked for
   or any layer has an animation, and hands each frame to a
