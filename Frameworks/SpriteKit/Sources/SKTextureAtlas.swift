@@ -21,7 +21,9 @@ private let namedAtlasLock = NSLock()
 @objc @implementation
 extension SKTextureAtlas {
     /// The atlas's textures by the names it lists, made when first asked for.
-    @nonobjc final fileprivate var textures: [String: SKTexture] = [:]
+    @nonobjc final var textures: [String: SKTexture] = [:]
+    /// The name the atlas was asked for by, if any.
+    @nonobjc final var atlasName: String? = nil
     /// The compiled atlas the textures come from, for an atlas loaded by name.
     @nonobjc final fileprivate var compiled: CompiledAtlas? = nil
     /// Loads the compiled atlas of this name from the app's resources; the same name gives the same atlas.
@@ -43,6 +45,7 @@ extension SKTextureAtlas {
                 let texture = SKTexture()
                 texture.deferredSource = SKContentResources.source(of: entry, in: compiled)
                 texture.pointScale = Float(entry.scale)
+                if let atlasName { texture.atlasPlace = (atlasName, match) }
                 textures[match] = texture
                 return texture
             }
@@ -74,9 +77,14 @@ extension SKTextureAtlas {
     /// The names the atlas lists, sorted; a compiled atlas's keep their extensions and scale suffixes.
     var textureNames: [String] { compiled?.textureNames ?? textures.keys.sorted() }
     @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// Reads the atlas's name, or its textures when it has none.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        readArchive(coder)
+    }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the atlas's name, or its textures when it has none.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { writeArchive(coder) }
 }
 
 extension SKTextureAtlas {
@@ -84,6 +92,7 @@ extension SKTextureAtlas {
     /// read for the name before. Returns whether one was found.
     @discardableResult
     @objc(sk_configureWithName:) final func configure(name: String) -> Bool {
+        atlasName = name
         let base = (name as NSString).pathExtension == "atlasc" ? (name as NSString).deletingPathExtension : name
         guard let folder = SKContentResources.finder.resource(named: base, extension: "atlasc"),
               let atlas = SKContentResources.compiledAtlas(at: folder) else { return false }
