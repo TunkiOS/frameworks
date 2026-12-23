@@ -1,5 +1,4 @@
 // The constants IOKit exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <IOKit/AppleConvergedIPCKeys.h>
 #import <IOKit/IOBSD.h>
 #import <IOKit/IOCFBundle.h>
