@@ -7,9 +7,17 @@ import QuartzCore
 extension UIScrollView {
     @nonobjc final let scroll = ScrollRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// Reads the scroll view's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIScrollView initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        setUpScrolling()
+        decodeScroll(from: coder)
+    }
+
+    /// Writes the scroll view's values after the view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeScroll(to: coder)
     }
 
     /// Makes a scroll view with an empty frame.
