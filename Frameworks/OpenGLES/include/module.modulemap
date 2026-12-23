@@ -1,0 +1,5 @@
+module OpenGLES {
+    umbrella "OpenGLES"
+    export *
+    module * { export * }
+}
