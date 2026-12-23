@@ -1,6 +1,6 @@
 # Intents
 
-The public C and Objective-C interface of Intents for 64-bit macOS. Programs can make intents, responses and shortcuts and read
+The public C and Objective-C interface of Intents for 64-bit macOS and Mac Catalyst. Programs can make intents, responses and shortcuts and read
 them back. There is no Siri and no Shortcuts app here, so nothing ever asks a program to handle one.
 
 ## What is here
@@ -13,10 +13,14 @@ them back. There is no Siri and no Shortcuts app here, so nothing ever asks a pr
 - `IntentsPrivate`, which builds without Objective-C: how dynamic properties are read, what codes mean, what people are called,
   and the formats of texts that are localized later.
 
+- What only iOS and Mac Catalyst have (`Sources/MobileIntents.m`): media items, searches and destinations, the intents to play and
+  find media, to start audio and video calls and to search the call history, and shortcuts that are relevant at a time or place.
+
 ## How it behaves
 
 - An app's intents keep every dynamic property. The system's keep the ones that the app's intent definition file describes.
 - A donated interaction, a suggested shortcut and a deletion succeed, and nothing is kept.
+- Relevant shortcuts and upcoming media are taken and not kept.
 - There are no voice shortcuts. Focus is restricted, so that no program can ask for it.
 
 ## What is not
@@ -33,6 +37,7 @@ them back. There is no Siri and no Shortcuts app here, so nothing ever asks a pr
 
 ```sh
 TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh Intents
+Scripts/test-implemented-framework.sh Intents
 swift test --filter IntentsPrivateTests
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh Intents .build/scaffolds/Intents
 Scripts/check-scaffold.py Intents
