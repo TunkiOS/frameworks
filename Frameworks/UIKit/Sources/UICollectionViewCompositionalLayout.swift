@@ -658,9 +658,9 @@ final class CompositionalVisibleItem: NSObject, NSCollectionLayoutVisibleItem {
         get { attributes.zIndex }
         set { attributes.zIndex = newValue }
     }
-    var alpha: Double {
-        get { Double(attributes.alpha) }
-        set { attributes.alpha = CGFloat(newValue) }
+    var alpha: CGFloat {
+        get { attributes.alpha }
+        set { attributes.alpha = newValue }
     }
     var isHidden: Bool {
         get { attributes.isHidden }
@@ -670,8 +670,8 @@ final class CompositionalVisibleItem: NSObject, NSCollectionLayoutVisibleItem {
     var frame: CGRect { attributes.frame }
     var indexPath: IndexPath { attributes.indexPath }
     var name: String { attributes.representedElementKind ?? "UICollectionElementCategoryCell" }
-    var representedElementKind: String { attributes.representedElementKind ?? "" }
-    var representedElementCategory: UInt { attributes.representedElementCategory.rawValue }
+    var representedElementKind: String? { attributes.representedElementKind }
+    var representedElementCategory: UICollectionView.ElementCategory { attributes.representedElementCategory }
 }
 
 /// What a compositional layout keeps between preparing and answering.
