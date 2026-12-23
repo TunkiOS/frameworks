@@ -102,4 +102,14 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos)
 
 @end
 
+@protocol UIViewControllerContextTransitioning;
+
+/// The search controller as the animator of its own presentation.
+@interface UISearchController (UIKitSearchTransition)
+/// How long its own transition takes: no time.
+- (NSTimeInterval)transitionDuration:(nullable id<UIViewControllerContextTransitioning>)transitionContext;
+/// Puts the destination's view in place at once and ends the transition.
+- (void)animateTransition:(id<UIViewControllerContextTransitioning>)transitionContext;
+@end
+
 NS_ASSUME_NONNULL_END
