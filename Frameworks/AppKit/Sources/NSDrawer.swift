@@ -33,6 +33,17 @@ extension NSDrawer {
     /// The borderless window the content shows in while the drawer is open.
     private var host: NSWindow?
 
+    /// Makes a drawer of no size.
+    @objc override init() { super.init() }
+
+    /// Makes a drawer from an archive: its sizes, edge, offsets and parent window.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedDrawerState(coder)
+        openEdge = preferred
+        DrawerRegistry.add(self)
+    }
+
     @objc(initWithContentSize:preferredEdge:) convenience init(contentSize: NSSize, preferredEdge edge: NSRectEdge) {
         self.init()
         size = contentSize
@@ -150,6 +161,12 @@ extension NSDrawer {
         if let drawerDelegate = drawerDelegate as? NSObject, drawerDelegate.responds(to: selector) {
             _ = drawerDelegate.perform(selector, with: notification)
         }
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeDrawerState(coder)
     }
 }
 
