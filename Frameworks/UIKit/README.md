@@ -713,3 +713,54 @@ dictionary (`SpellingDictionary.swift`), list markers
 (`TextListMarkers.swift`), moving by character, word and paragraph
 (`TextNavigation.swift`), and the line fragments of a container
 (`LineFragmentGeometry` in `LineMetrics.swift`).
+
+## Controls: what changed since the lists above
+
+Now present, and no longer missing as the lists above say:
+
+- Reading controls, labels and image views from an archive, and writing them:
+  `UIControl`, `UIButton` (its type, configuration, values per state, insets
+  and flags; a nib's `UIButtonContent` objects are read), `UISwitch`,
+  `UISlider`, `UIStepper`, `UISegmentedControl` (a nib's `UISegment` views are
+  read for their titles, images, widths and offsets and then dropped),
+  `UIPageControl`, `UIProgressView`, `UIActivityIndicatorView`,
+  `UIDatePicker`, `UIPickerView`, `UIRefreshControl`, `UILabel` and
+  `UIImageView`, with the keys the system writes. Colors and images in them
+  are only archived once `UIColor` and `UIImage` archive themselves.
+- A button's `titleLabel`, `imageView` and `subtitleLabel`, made when first
+  asked for and kept up to date at layout; title shadows; symbol
+  configurations per state; a configuration's subtitle, activity indicator
+  and pop-up mark, drawn, with the title and subtitle fonts of each size;
+  `isHeld` and `isHovered` (always NO).
+- The slider's track configuration (`UISliderTrackConfiguration`,
+  `UISliderTick`, `UISlider.TrackConfiguration`), its ticks drawn and its
+  value fitted to them; the behavioral style of buttons and sliders
+  (always the pad style).
+- `UIPageControlProgress` and `UIPageControlTimerProgress`, and a page
+  control's progress capsule and background.
+- `UICalendarView` with `UICalendarSelectionSingleDate`,
+  `UICalendarSelectionMultiDate` and `UICalendarSelectionWeekOfYear`, and
+  decorations (default, image and custom views).
+- `UILabel.adjustsFontForContentSizeCategory` and
+  `UIPickerView.showsSelectionIndicator`, kept.
+- A segmented control's background and divider images and content position
+  adjustments per bar metrics, kept (segments are drawn by the control
+  itself); `UIImageView`'s symbol effects, which finish at once, and content
+  transitions, which set the image at once; and
+  `-[UIBackgroundConfiguration updatedConfigurationForState:]`, which gives a
+  copy (the list styles' state changes are applied by the Swift
+  `updated(for:)`). The symbol effect methods take `id` where the SDK names
+  the Symbols framework's classes; the selectors are the same.
+
+Differences from the SDK's declarations: `UICalendarSelection`'s `init` is
+available rather than unavailable, as the subclasses' initializers call it;
+`UISliderTick`, `UISliderTrackConfiguration` and `UICalendarViewDecoration`
+have an extra designated initializer (`initWithCompat…`) that their factories
+call. `-[UIPageControlTimerProgress setDuration:forPage:]` changes a page's
+duration as documented; the system's appears to keep the preferred duration.
+
+Still missing among the controls: date picker wheels and editors, picker
+views' row views and spinning, a switch's title and images when drawn, a
+configuration's text attribute transformers when drawn (they stay with the
+Swift value), and a timer progress that runs without a window. A control's
+context menu interaction is left to the menus.
