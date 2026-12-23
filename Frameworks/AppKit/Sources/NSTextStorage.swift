@@ -49,9 +49,8 @@ extension NSTextStorage {
     /// Reads the contents an archive holds.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        if let stored = coder.decodeObject(of: NSAttributedString.self, forKey: "NSTextStorageContents") {
-            contents = NSMutableAttributedString(attributedString: stored)
-        }
+        if let text = ArchivedText.text(coder) { contents = NSMutableAttributedString(attributedString: text) }
+        delegateObject = coder.requiresSecureCoding ? nil : coder.decodeObject(forKey: "NSDelegate") as? any NSTextStorageDelegate
     }
 
     /// Makes a text from a string put on a pasteboard.
@@ -67,7 +66,8 @@ extension NSTextStorage {
 
     /// Writes the contents.
     @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
-        coder.encode(NSAttributedString(attributedString: contents), forKey: "NSTextStorageContents")
+        ArchivedText.write(contents, coder)
+        if let delegateObject { coder.encodeConditionalObject(delegateObject, forKey: "NSDelegate") }
     }
 
     /// The characters.

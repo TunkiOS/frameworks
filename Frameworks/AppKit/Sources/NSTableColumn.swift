@@ -39,7 +39,7 @@ extension NSTableColumn {
         if coder.containsValue(forKey: "NSMaxWidth") { columnMax = CGFloat(coder.decodeDouble(forKey: "NSMaxWidth")) }
         if let header = coder.decodeObject(forKey: "NSHeaderCell") as? NSTableHeaderCell { columnHeaderCell = header }
         if let data = coder.decodeObject(forKey: "NSDataCell") as? NSCell { columnDataCell = data }
-        if coder.containsValue(forKey: "NSResizingMask") { columnResizing = NSTableColumn.ResizingOptions(rawValue: UInt(coder.decodeInteger(forKey: "NSResizingMask"))) }
+        columnResizing = NSTableColumn.ResizingOptions(rawValue: UInt(coder.decodeInteger(forKey: "NSResizingMask")))
         columnHidden = coder.decodeBool(forKey: "NSHidden")
         columnEditable = coder.decodeBool(forKey: "NSIsEditable")
         columnSort = coder.decodeObject(forKey: "NSSortDescriptorPrototype") as? NSSortDescriptor

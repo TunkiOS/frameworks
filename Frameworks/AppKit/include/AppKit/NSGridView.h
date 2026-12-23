@@ -77,7 +77,9 @@ NS_SWIFT_UI_ACTOR
 
 /// A row of a grid view.
 NS_SWIFT_UI_ACTOR
-@interface NSGridRow : NSObject
+@interface NSGridRow : NSObject <NSCoding>
+/// Reads a row, with its cells, from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 /// The grid the row is in.
 @property (readonly, weak, nullable) NSGridView *gridView;
 /// How many cells the row has: one per column.
@@ -102,7 +104,9 @@ NS_SWIFT_UI_ACTOR
 
 /// A column of a grid view.
 NS_SWIFT_UI_ACTOR
-@interface NSGridColumn : NSObject
+@interface NSGridColumn : NSObject <NSCoding>
+/// Reads a column from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 /// The grid the column is in.
 @property (readonly, weak, nullable) NSGridView *gridView;
 /// How many cells the column has: one per row.
@@ -125,7 +129,9 @@ NS_SWIFT_UI_ACTOR
 
 /// A cell of a grid view: the view in it and how it is placed.
 NS_SWIFT_UI_ACTOR
-@interface NSGridCell : NSObject
+@interface NSGridCell : NSObject <NSCoding>
+/// Reads a cell from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 /// The cell's view; a merged cell's is its first cell's.
 @property (strong, nullable) __kindof NSView *contentView;
 /// A view that, given as a cell's view, leaves it empty.

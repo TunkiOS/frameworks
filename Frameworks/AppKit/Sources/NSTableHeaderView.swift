@@ -10,6 +10,16 @@ import Foundation
 extension NSTableHeaderView {
     @objc weak var tableView: NSTableView?
 
+    /// Makes a header view from an archive, with the table it is of.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        tableView = coder.decodeObject(forKey: "NSTableView") as? NSTableView
+    }
+    /// Makes a header view with the frame.
+    @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
+    /// Makes a header view with an empty frame.
+    @objc override init() { super.init() }
+
     /// No column is dragged.
     @objc var draggedColumn: Int { -1 }
     /// Nothing is dragged.
@@ -62,6 +72,12 @@ extension NSTableHeaderView {
         }
         queries.didClick(column)
         needsDisplay = true
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeTableHeaderViewState(coder)
     }
 }
 

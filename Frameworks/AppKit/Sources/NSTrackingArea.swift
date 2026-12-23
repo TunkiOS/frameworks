@@ -20,6 +20,28 @@ extension NSTrackingArea {
         super.init()
     }
 
+    /// Reads an area from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        areaRect = coder.decodeRect(forKey: "NSRect")
+        areaOptions = NSTrackingArea.Options(rawValue: UInt(coder.archivedFlags("NSOptions")))
+        owner = coder.decodeObject(forKey: "NSOwner") as AnyObject?
+        areaUserInfo = coder.decodeObject(forKey: "NSUserInfo") as? [AnyHashable: Any]
+        super.init()
+    }
+
+    /// Writes the area to an archive.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(areaRect, forKey: "NSRect")
+        coder.encode(Int(areaOptions.rawValue), forKey: "NSOptions")
+        coder.encode(owner, forKey: "NSOwner")
+        coder.encodePresent(areaUserInfo as NSDictionary?, forKey: "NSUserInfo")
+    }
+
+    /// Another area with the same parts.
+    @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
+        NSTrackingArea(rect: areaRect, options: areaOptions, owner: owner, userInfo: areaUserInfo)
+    }
+
     /// The rectangle, in the owner view's coordinates.
     @objc var rect: NSRect { areaRect }
     /// What the area reports and when it is active.

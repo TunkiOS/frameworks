@@ -24,6 +24,23 @@ final class NibBox<Value> {
     init(_ value: Value) { self.value = value }
 }
 
+/// The classes of this library.
+enum OwnClass {
+    /// This library's file, for looking up its own symbols.
+    nonisolated(unsafe) private static let library: UnsafeMutableRawPointer? = {
+        var info = Dl_info()
+        guard dladdr(#dsohandle, &info) != 0, let path = info.dli_fname else { return nil }
+        return dlopen(path, RTLD_NOLOAD | RTLD_LAZY | RTLD_FIRST)
+    }()
+
+    /// The class of the name this library defines, which comes before one
+    /// of the same name in another library of the process.
+    static func named(_ name: String) -> AnyClass? {
+        guard let library, let symbol = dlsym(library, "OBJC_CLASS_$_" + name) else { return nil }
+        return unsafeBitCast(symbol, to: AnyClass.self)
+    }
+}
+
 /// objc_msgSend, cast to each signature it is sent with.
 enum ObjCMessage {
     nonisolated(unsafe) static let send: UnsafeMutableRawPointer = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "objc_msgSend")!
@@ -221,7 +238,7 @@ final class NibInstantiation {
             return NibWindows.window(from: self, at: index)
         case "NSCustomView":
             return customView(at: index)
-        case "IBClassReference", "NSButtonImageSource":
+        case "IBClassReference":
             return nil
         default:
             if NibClasses.isSegueTemplate(entry.className) { return instantiate(StoryboardSegueTemplate.self, at: index) }
@@ -295,7 +312,7 @@ enum NibClasses {
     /// The class of the name, or of the name in the module.
     static func named(_ name: String, module: String? = nil) -> AnyClass? {
         if let module, !module.isEmpty, let cls = NSClassFromString("\(module).\(name)") { return cls }
-        if let cls = NSClassFromString(name) { return cls }
+        if let cls = OwnClass.named(name) ?? NSClassFromString(name) { return cls }
         // A Swift class of the main program, named without its module.
         if let executable = Bundle.main.executableURL?.lastPathComponent {
             let module = executable.map { $0.isLetter || $0.isNumber ? $0 : "_" }
@@ -329,9 +346,10 @@ enum NibLoader {
         let parents = list(data.parentsList, instantiation)
         let visible = list(data.visibleWindowsList, instantiation)
         instantiation.pop()
-        for index in data.connections {
-            if let connection = NibConnection(archive, at: index) { connect(connection, instantiation) }
-        }
+        // Bindings come last, once every outlet they may go through is set.
+        let connections = data.connections.compactMap { NibConnection(archive, at: $0) }
+        for connection in connections { connect(connection, instantiation) }
+        for connection in connections { bind(connection, instantiation) }
         let placeholders = ([owner] + external.values.map { $0 }).compactMap { $0 }
         func isPlaceholder(_ object: AnyObject) -> Bool { placeholders.contains { $0 === object } }
         var awoken: [ObjectIdentifier: Bool] = [:]
@@ -384,11 +402,18 @@ enum NibLoader {
             guard marker == "NSToolTipHelpKey", let destination = object(destination), destination.responds(to: message) else { return }
             ObjCMessage.send(destination, message, object: text as NSString)
         case .binding:
-            // Cocoa bindings are not made here.
             break
         @unknown default:
             break
         }
+    }
+
+    /// Makes a Cocoa binding.
+    private static func bind(_ connection: NibConnection, _ instantiation: NibInstantiation) {
+        guard case .binding(let source, let destination, let binding, let keyPath, let options) = connection,
+              let source = instantiation.object(at: source) as? NSObject, let destination = instantiation.object(at: destination) else { return }
+        let settings = options.flatMap { instantiation.object(at: $0) } as? [NSBindingOption: Any]
+        source.bind(NSBindingName(binding), to: destination, withKeyPath: keyPath, options: settings)
     }
 
     /// The nib of the name in a bundle's resources and their Base and

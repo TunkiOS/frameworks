@@ -13,7 +13,15 @@ extension NSImageView {
     private var imageViewPreferredRange = NSImage.DynamicRange.unspecified
 
     /// Makes an image view from an archive.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        isEditable = coder.decodeBool(forKey: "NSEditable")
+    }
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encode(isEditable, forKey: "NSEditable")
+    }
 
     /// Makes an image view with an image cell.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }

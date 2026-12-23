@@ -27,7 +27,10 @@ extension NSStackView {
     @objc weak var delegate: NSStackViewDelegate?
 
     /// Makes a stack view from an archive.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedStackState(coder)
+    }
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
     @objc override init() { super.init() }
@@ -183,6 +186,12 @@ extension NSStackView {
             if view.frame != rect { view.frame = rect }
         }
         super.layout()
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeStackViewState(coder)
     }
 }
 

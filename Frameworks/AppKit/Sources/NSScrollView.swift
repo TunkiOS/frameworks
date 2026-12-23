@@ -57,10 +57,10 @@ extension NSScrollView {
     /// Places the find bar again after its height changed.
     @objc func findBarViewDidChangeHeight() { placeFindBar() }
 
-    /// Makes a scroll view from an archive, with the clip view of a new one.
+    /// Makes a scroll view from an archive; one without a clip view gets a new one.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
-        setUpClip()
+        if !applyArchivedScrollState(coder) { setUpClip() }
     }
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
@@ -504,6 +504,12 @@ extension NSScrollView {
         guard scrollState.borderType != .noBorder else { return }
         NSColor(white: 0.75, alpha: 1).setFill()
         bounds.frame()
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeScrollViewState(coder)
     }
 }
 

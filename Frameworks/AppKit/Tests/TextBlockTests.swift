@@ -38,7 +38,7 @@ func runTextBlockTests() {
     check(right.alignment == .right && right.tabStopType == .rightTabStopType && right.options.isEmpty, "QUIRK: a right stop")
     check(NSTextTab(type: .centerTabStopType, location: 5).alignment == .center, "QUIRK: a center stop")
     let decimal = NSTextTab(type: .decimalTabStopType, location: 5)
-    check(decimal.alignment == .right && decimal.tabStopType == .decimalTabStopType && decimal.options.count == 1, "QUIRK: a decimal stop aligns right with terminators")
+    check(decimal.alignment == .natural && decimal.tabStopType == .decimalTabStopType && decimal.options.count == 1, "QUIRK: a decimal stop has the natural alignment and terminators")
     check(NSTextTab(textAlignment: .right, location: 5, options: [NSTextTab.OptionKey(rawValue: "NSTabColumnTerminatorsAttributeName"): NSTextTab.columnTerminators(for: nil)]).tabStopType == .rightTabStopType, "QUIRK: a right stop with terminators is still right")
     check(NSTextTab(type: .leftTabStopType, location: 5) == NSTextTab(textAlignment: .left, location: 5, options: [:]), "equal stops")
     check(NSTextTab.columnTerminators(for: Locale(identifier: "en_US")).contains(".") && NSTextTab.columnTerminators(for: Locale(identifier: "fr_FR")).contains(","), "QUIRK: the decimal separator ends a column")

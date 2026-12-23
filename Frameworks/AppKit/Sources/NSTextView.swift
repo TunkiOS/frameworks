@@ -103,10 +103,18 @@ extension NSTextView {
         heldStorage = container.layoutManager?.textStorage
     }
 
-    /// Reads a text view: the view's own settings, with a text system of its own.
+    /// Reads a text view from an archive: its container, with the layout
+    /// manager and text it leads to, or a text system of its own when the
+    /// archive has none, then its settings.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
-        setUpTextSystem()
+        if let container = coder.decodeObject(forKey: "NSTextContainer") as? NSTextContainer {
+            attach(container)
+            heldStorage = container.layoutManager?.textStorage
+        } else {
+            setUpTextSystem()
+        }
+        applyArchivedTextState(coder)
     }
 
     @nonobjc private final func setUpTextSystem() {
@@ -1134,6 +1142,12 @@ extension NSTextView {
         textView.autoresizingMask = [.width, .height]
         scrollView.documentView = textView
         return scrollView
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeTextViewState(coder)
     }
 }
 

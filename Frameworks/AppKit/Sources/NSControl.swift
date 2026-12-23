@@ -440,6 +440,12 @@ extension NSControl {
         applyArchivedControlState(coder)
         if cell == nil { makeOwnCell() }
     }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeControlState(coder)
+    }
 }
 /// A target and action added to a control for some of its events.
 struct ControlEventAction {

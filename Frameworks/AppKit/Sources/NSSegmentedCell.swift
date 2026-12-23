@@ -34,7 +34,10 @@ extension NSSegmentedCell {
     private var segmentKey = 0
 
     /// Makes a segmented cell from an archive.
-    @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedSegments(coder)
+    }
 
     /// Makes a cell with no segments.
     @objc override init() { super.init() }
@@ -212,5 +215,11 @@ extension NSSegmentedCell {
     /// Segment content is drawn on the plain background.
     /// QUIRK: every segment answers the normal style, selected or not; observed on macOS 27.0.1, pinned by ControlFillTests.
     @objc(interiorBackgroundStyleForSegment:) func interiorBackgroundStyle(forSegment segment: Int) -> NSView.BackgroundStyle { .normal }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeSegmentedCellState(coder)
+    }
 }
 #endif

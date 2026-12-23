@@ -11,7 +11,10 @@ extension NSVisualEffectView {
     private var effectMask: NSImage?
 
     /// Makes a visual effect view from an archive.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedEffectState(coder)
+    }
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
 
@@ -51,6 +54,12 @@ extension NSVisualEffectView {
         let dark = effectiveAppearance.bestMatchFromAppearances(withNames: [.aqua, .darkAqua]) == .darkAqua
         NSColor(white: CGFloat(VisualEffectFill.white(material: Int(effectMaterial.rawValue), dark: dark)), alpha: 1).setFill()
         bounds.fill()
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeVisualEffectViewState(coder)
     }
 }
 #endif

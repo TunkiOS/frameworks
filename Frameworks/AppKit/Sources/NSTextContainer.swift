@@ -36,15 +36,20 @@ extension NSTextContainer {
     /// Makes an unlimited container.
     @objc override convenience init() { self.init(size: CGSize(width: unlimited, height: unlimited)) }
 
-    /// Reads a container written by `encode(with:)`.
+    /// Reads a container from an archive: its size, unlimited where the
+    /// archive has none, padding and flags, then the layout manager it is in.
     @objc(initWithCoder:) public required init(coder: NSCoder) {
         super.init()
-        storedSize = coder.decodeSize(forKey: "NSSize")
-        padding = CGFloat(coder.decodeDouble(forKey: "NSLineFragmentPadding"))
+        storedSize = CGSize(width: coder.archivedNumber("NSWidth").map { CGFloat($0) } ?? unlimited,
+                            height: coder.archivedNumber("NSHeight").map { CGFloat($0) } ?? unlimited)
+        if let value = coder.archivedNumber("NSPadding") { padding = CGFloat(value) }
         lineLimit = UInt(max(coder.decodeInteger(forKey: "NSMaximumNumberOfLines"), 0))
-        tracksWidth = coder.decodeBool(forKey: "NSWidthTracksTextView")
-        tracksHeight = coder.decodeBool(forKey: "NSHeightTracksTextView")
+        let flags = coder.archivedFlags("NSTCFlags")
+        tracksWidth = flags & 1 != 0
+        tracksHeight = flags & 2 != 0
         breakMode = NSLineBreakMode(rawValue: UInt(max(coder.decodeInteger(forKey: "NSLineBreakMode"), 0))) ?? .byWordWrapping
+        // The manager holds the container; it is given to it here in case the archive starts at the container.
+        if let manager = coder.decodeObject(of: NSLayoutManager.self, forKey: "NSLayoutManager") { layoutManager = manager }
     }
 
     /// Containers archive securely.
@@ -52,11 +57,12 @@ extension NSTextContainer {
 
     /// Writes the size, padding and the flags.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(storedSize, forKey: "NSSize")
-        coder.encode(Double(padding), forKey: "NSLineFragmentPadding")
+        coder.encode(Double(storedSize.width), forKey: "NSWidth")
+        if storedSize.height != unlimited { coder.encode(Double(storedSize.height), forKey: "NSHeight") }
+        if padding != 5 { coder.encode(Double(padding), forKey: "NSPadding") }
         coder.encode(Int(lineLimit), forKey: "NSMaximumNumberOfLines")
-        coder.encode(tracksWidth, forKey: "NSWidthTracksTextView")
-        coder.encode(tracksHeight, forKey: "NSHeightTracksTextView")
+        coder.encodeFlags((tracksWidth ? 1 : 0) | (tracksHeight ? 2 : 0), forKey: "NSTCFlags")
+        coder.encodePresent(layoutManager, forKey: "NSLayoutManager")
         coder.encode(Int(breakMode.rawValue), forKey: "NSLineBreakMode")
     }
 

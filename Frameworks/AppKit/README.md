@@ -372,8 +372,12 @@ What the library must keep to:
   and shows the windows marked visible. `-initWithCoder:` reads the archived
   state of `NSView`, `NSControl`, `NSButton`, `NSTextField`, the cells,
   `NSMenu` (the main, services, help and windows menus become the
-  application's) and `NSMenuItem`; the other views and cells take their
-  view or cell state from it. A
+  application's) and `NSMenuItem`, the containers (stack, split, scroll,
+  tab, box and grid views), tables and outlines, text views with their
+  storage, layout managers and containers, matrices, combo boxes, date
+  pickers, sliders, toolbars, drawers, popovers, controllers, constraints,
+  guides, colors, color spaces and shadows, and `-encodeWithCoder:` writes
+  the same keys. A
   storyboard makes its controllers scene by scene, loads a view
   controller's view from its own nib when it is first asked for, and
   performs the segues of its triggers with `prepareForSegue:sender:`.
@@ -528,6 +532,19 @@ What the library must keep to:
 - Nibs: the older loading methods of `NSNib` and `NSBundle`, and the
   connector classes `NSNibConnector`, `NSNibOutletConnector` and
   `NSNibControlConnector`.
+- Classes without public declarations that programs find by name: the
+  objects of nib documents (`NSCustomObject`, `NSCustomView`,
+  `NSCustomResource`, `NSWindowTemplate`, `NSIBObjectData`,
+  `NSNibBindingConnector`, `NSButtonImageSource`, `NSSegmentItem`,
+  `NSStackViewContainer`, `NSTextViewSharedData`), `NSKeyBindingManager`
+  with bindings of several keys, `NSTableViewStyleData`,
+  `NSImageTextFieldCell`, the toolbar's spaces, `NSToolbarView`,
+  `NSPopoverFrame`, `NSGlassView`, `NSColorSpaceColor`, `NSPreferences` and
+  `NSPreferencesModule`, `_NSServiceEntry` and
+  `NSAccessibilityRemoteUIElement`. `NSToolbarView` lays out and draws a
+  toolbar's items, but windows do not show it. The service entries hold no
+  services, a remote element has only its token, and, as on the Mac now, no
+  preferences window can be made.
 - `NSDocument`: `presentedItemURL`, `locked` and
   `shouldCloseWindowController:delegate:shouldCloseSelector:contextInfo:`;
   `printDocument:` and `runPageLayout:` do nothing. Its activities and file
@@ -707,7 +724,7 @@ the members for these are in place and do nothing or give empty answers. In the 
 convenience constructors that size a field to its text do not (frames stay
 zero), attributed strings in the field editor,
 `setCellClass:`, `NSColorSpaceName` constants other than the RGB and white
-ones, encoding (decoding from nibs is done), accessibility, and the other
+ones, accessibility, and the other
 controls (`NSTokenField` and so on). Combo box lists are never shown or
 tracked; the color panel draws no pickers. In path controls:
 path items and drawing. `NSComboButton` and the members of the control
@@ -726,7 +743,7 @@ a class method. In scrolling: touch and trackpad gestures beyond the scroll whee
 drawing of scrollers and rulers. `NSSplitView` stores its autosave name
 without saving positions. Tabs are not drawn. `NSGridRow`, `NSGridColumn` and `NSGridCell` made directly
 rather than by their grid view are not refused as on the Mac.
-In nibs and storyboards: Cocoa bindings are read but not made; segues
+In nibs and storyboards: segues
 other than a custom one's handler show their destination in a window of its
 own rather than as a sheet, popover or modal; `NSWindowController` keeps no
 segues of its own; and there is no main storyboard. `NSNib(nibNamed:bundle:)`

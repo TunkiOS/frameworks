@@ -7,14 +7,36 @@ final class ViewLayoutInfo {
     var constraints: [NSLayoutConstraint] = []
     var guides: [NSLayoutGuide] = []
     var anchors: [Int: AnyObject] = [:]
-    var hugging: [Float] = [250, 250]
-    var compression: [Float] = [750, 750]
+    var hugging: [Float]
+    var compression: [Float]
     var horizontalActive = true
     var verticalActive = true
     var needsUpdateConstraints = true
     var additionalSafeAreaInsets = NSEdgeInsets()
     var safeAreaGuide: NSLayoutGuide?
     var marginsGuide: NSLayoutGuide?
+
+    init(hugging: NSSize, compression: NSSize) {
+        self.hugging = [Float(hugging.width), Float(hugging.height)]
+        self.compression = [Float(compression.width), Float(compression.height)]
+    }
+}
+
+extension NSView {
+    /// How strongly a new view of the class keeps to its content's size, across and up.
+    /// QUIRK: controls, tables and progress indicators hug their height at 750, steppers and switches their width too,
+    /// and a grid view hugs at 249 and resists compression at 1000; observed on macOS 27.0 by asking new views, pinned by
+    /// PrivateClassTests.
+    @nonobjc final var defaultPriorities: (hugging: NSSize, compression: NSSize) {
+        let resists = NSSize(width: 750, height: 750)
+        switch self {
+        case is NSStepper, is NSSwitch: return (NSSize(width: 750, height: 750), resists)
+        case is NSImageView, is NSColorWell: return (NSSize(width: 250, height: 250), resists)
+        case is NSControl, is NSProgressIndicator: return (NSSize(width: 250, height: 750), resists)
+        case is NSGridView: return (NSSize(width: 249, height: 249), NSSize(width: 1000, height: 1000))
+        default: return (NSSize(width: 250, height: 250), resists)
+        }
+    }
 }
 
 @objc(NSViewLayout) @implementation

@@ -177,6 +177,39 @@ extension NSSplitViewItem {
     /// The controller holding the item; not retained.
     @nonobjc weak var splitViewController: NSSplitViewController?
 
+    /// Makes a plain pane.
+    @objc override init() { super.init() }
+
+    /// Reads a pane from an archive: its behavior with that behavior's values, then those the archive changes.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        if let behavior = coder.archivedInteger("NSSplitViewItemBehavior").flatMap(NSSplitViewItem.Behavior.init(rawValue:)) {
+            itemBehavior = behavior
+            values.defaults = SplitItemDefaults.behavior(behavior.rawValue)
+        }
+        if let controller = coder.decodeObject(forKey: "NSSplitViewItemViewController") as? NSViewController { itemViewController = controller }
+        if let value = coder.archivedNumber("NSSplitViewItemHoldingPriority") { values.defaults.holdingPriority = Float(value) }
+        if let value = coder.archivedNumber("NSSplitViewItemMinimumThickness") { values.defaults.minimumThickness = value }
+        if let value = coder.archivedNumber("NSSplitViewItemMaximumThickness") { values.defaults.maximumThickness = value }
+        if let value = coder.archivedBool("NSSplitViewItemCanCollapseFromDrag") { values.defaults.canCollapse = value }
+        itemCollapsed = coder.decodeBool(forKey: "NSSplitViewItemHoldingCollapsed")
+    }
+
+    /// Writes what the pane changes of its behavior's values.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        let plain = SplitItemDefaults.behavior(itemBehavior.rawValue), own = values.defaults
+        coder.encode(itemViewController, forKey: "NSSplitViewItemViewController")
+        if itemBehavior != .default { coder.encode(itemBehavior.rawValue, forKey: "NSSplitViewItemBehavior") }
+        if own.holdingPriority != plain.holdingPriority { coder.encode(own.holdingPriority, forKey: "NSSplitViewItemHoldingPriority") }
+        if own.minimumThickness != plain.minimumThickness { coder.encode(own.minimumThickness, forKey: "NSSplitViewItemMinimumThickness") }
+        if own.maximumThickness != plain.maximumThickness { coder.encode(own.maximumThickness, forKey: "NSSplitViewItemMaximumThickness") }
+        if own.canCollapse != plain.canCollapse {
+            coder.encode(own.canCollapse, forKey: "NSSplitViewItemCanCollapseFromDrag")
+            coder.encode(own.canCollapse, forKey: "NSSplitViewItemCanCollapseFromDoubleClick")
+        }
+        if itemCollapsed { coder.encode(true, forKey: "NSSplitViewItemHoldingCollapsed") }
+    }
+
     /// Gives a new pane its behavior, that behavior's values, and its controller; the factories use it.
     @objc(_compatSetBehavior:viewController:) func _compatSetBehavior(_ behavior: NSSplitViewItem.Behavior, viewController: NSViewController) {
         itemBehavior = behavior

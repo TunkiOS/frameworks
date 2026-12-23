@@ -25,22 +25,18 @@ extension NSResponder {
 extension NSResponder {
     @objc(interpretKeyEvents:) func interpretKeyEvents(_ eventArray: [NSEvent]) {
         for event in eventArray where event.type == .keyDown {
-            var modifiers: KeyBindings.Modifiers = []
-            let flags = event.modifierFlags
-            if flags.contains(.shift) { modifiers.insert(.shift) }
-            if flags.contains(.control) { modifiers.insert(.control) }
-            if flags.contains(.option) { modifiers.insert(.option) }
-            if flags.contains(.command) { modifiers.insert(.command) }
-            if let command = KeyBindings.command(characters: event.charactersIgnoringModifiers ?? "", modifiers: modifiers) {
+            let modifiers = KeyBindings.Modifiers(event.modifierFlags)
+            let commands = KeyBindings.commands(characters: event.charactersIgnoringModifiers ?? "", modifiers: modifiers)
+            for command in commands {
                 let selector = NSSelectorFromString(command)
                 let doCommand = NSSelectorFromString("doCommandBySelector:")
                 if responds(to: doCommand) {
-                    typealias Call = @convention(c) (AnyObject, Selector, Selector) -> Void
-                    unsafeBitCast(method(for: doCommand), to: Call.self)(self, doCommand, selector)
+                    ObjCMessage.send(self, doCommand, selector: selector)
                 } else {
                     _ = tryToPerform(selector, with: nil)
                 }
-            } else if let text = KeyBindings.text(characters: event.characters ?? "", modifiers: modifiers) {
+            }
+            if commands.isEmpty, let text = KeyBindings.text(characters: event.characters ?? "", modifiers: modifiers) {
                 let insert = NSSelectorFromString("insertText:")
                 if responds(to: insert) { _ = perform(insert, with: text) }
             }

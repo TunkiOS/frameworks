@@ -27,7 +27,10 @@ extension NSProgressIndicator {
     private var progressObservation: NSKeyValueObservation?
 
     /// Makes a progress indicator from an archive.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedProgressState(coder)
+    }
 
     /// Makes an indeterminate bar with the range 0 to 100.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
@@ -127,6 +130,12 @@ extension NSProgressIndicator {
     @objc(bezeled) var isBezeled: Bool {
         @objc(isBezeled) get { progressBezeled }
         set { progressBezeled = newValue; needsDisplay = true }
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeProgressIndicatorState(coder)
     }
 }
 #endif

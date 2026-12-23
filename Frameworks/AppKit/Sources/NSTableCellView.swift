@@ -12,6 +12,17 @@ extension NSTableCellView {
     @objc unowned(unsafe) var textField: NSTextField?
     @objc unowned(unsafe) var imageView: NSImageView?
 
+    /// Makes a cell view from an archive, with the text field and image view it names.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        textField = coder.decodeObject(forKey: "NSTableCellViewTextField") as? NSTextField
+        imageView = coder.decodeObject(forKey: "NSTableCellViewImageView") as? NSImageView
+    }
+    /// Makes a cell view with the frame.
+    @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
+    /// Makes a cell view with an empty frame.
+    @objc override init() { super.init() }
+
     /// The value.
     @objc var objectValue: Any? {
         get { cellObject }
@@ -43,5 +54,11 @@ extension NSTableCellView {
 
     /// No drag image parts.
     @objc var draggingImageComponents: [NSDraggingImageComponent] { [] }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeTableCellViewState(coder)
+    }
 }
 #endif

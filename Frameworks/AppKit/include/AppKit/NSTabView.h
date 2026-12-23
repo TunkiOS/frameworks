@@ -13,8 +13,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// One page of a tab view: a label for its tab and the view shown when it is selected.
 NS_SWIFT_UI_ACTOR
-@interface NSTabViewItem : NSObject
+@interface NSTabViewItem : NSObject <NSCoding>
 
+/// Reads a page from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 /// Makes an item with the identifier and an empty label.
 - (instancetype)initWithIdentifier:(nullable id)identifier;
 /// An object that names the item.

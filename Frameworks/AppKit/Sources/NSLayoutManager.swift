@@ -60,8 +60,24 @@ extension NSLayoutManager {
     /// A layout manager with no text.
     @objc override init() { super.init() }
 
-    /// Reads nothing: the text system is rebuilt by its owner.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// Reads a layout manager from an archive: its text and containers, which it is given to, and "NSLMFlags".
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        if coder.containsValue(forKey: "NSLMFlags") {
+            let flags = coder.archivedFlags("NSLMFlags")
+            background = flags & 4 != 0
+            invisibles = flags & 8 != 0
+            controls = flags & 0x10 != 0
+            leading = flags & 0x40 != 0
+            nonContiguous = flags & 0x80 != 0
+        }
+        hyphenation = coder.decodeFloat(forKey: "NSHyphenationFactor")
+        hyphenates = coder.decodeBool(forKey: "NSUsesDefaultHyphenation")
+        containers = (coder.decodeObject(of: [NSArray.self, NSTextContainer.self], forKey: "NSTextContainers") as? NSArray)?
+            .compactMap { $0 as? NSTextContainer } ?? []
+        for container in containers { container.layoutManager = self }
+        if let storage = coder.decodeObject(of: NSTextStorage.self, forKey: "NSTextStorage") { storage.addLayoutManager(self) }
+    }
 
     // MARK: Settings kept for the program
 
@@ -106,8 +122,20 @@ extension NSLayoutManager {
 
     /// Layout managers archive securely.
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    /// Writes nothing.
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the text, the containers and the settings.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        var flags: UInt32 = 0x22
+        if background { flags |= 4 }
+        if invisibles { flags |= 8 }
+        if controls { flags |= 0x10 }
+        if leading { flags |= 0x40 }
+        if nonContiguous { flags |= 0x80 }
+        coder.encodeFlags(flags, forKey: "NSLMFlags")
+        if hyphenation != 0 { coder.encode(hyphenation, forKey: "NSHyphenationFactor") }
+        if hyphenates { coder.encode(true, forKey: "NSUsesDefaultHyphenation") }
+        coder.encode(containers, forKey: "NSTextContainers")
+        coder.encodePresent(storageRef, forKey: "NSTextStorage")
+    }
 
     // MARK: Text and containers
 

@@ -21,7 +21,10 @@ extension NSSplitView {
     @nonobjc final let splitState = SplitState()
 
     /// Makes a split view from an archive.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedSplitState(coder)
+    }
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
     @objc override init() { super.init() }
@@ -232,6 +235,12 @@ extension NSSplitView {
     }
 
     @objc(mouseUp:) public override func mouseUp(with event: NSEvent) { splitState.dragging = nil }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeSplitViewState(coder)
+    }
 }
 
 @objc(NSSplitViewArrangedSubviews) @implementation

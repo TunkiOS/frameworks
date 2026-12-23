@@ -69,6 +69,7 @@ extension NSViewController {
         super.init(coder: coder)
         controllerNibName = coder.decodeObject(forKey: "NSNibName") as? String
         controllerTitle = coder.decodeObject(forKey: "NSTitle") as? String
+        controllerIdentifier = (coder.decodeObject(forKey: "NSReuseIdentifierKey") as? String).map { NSUserInterfaceItemIdentifier($0) }
         if let decoder = coder as? NibDecoder {
             controllerNibDirectory = decoder.directory
             controllerNibBundle = decoder.bundle

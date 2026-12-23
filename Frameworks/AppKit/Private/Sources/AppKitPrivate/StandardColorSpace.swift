@@ -25,6 +25,33 @@ public enum StandardColorSpace: String, CaseIterable, Sendable {
     /// Device CMYK.
     case deviceCMYK = "kCGColorSpaceDeviceCMYK"
 
+    /// The number archives give the space, and whether it is one of the
+    /// newer ones, which are under a key of their own.
+    /// QUIRK: observed on macOS 27.0 by archiving the standard color spaces,
+    /// pinned by PrivateClassTests.
+    public var archiveNumber: (value: Int, isNewer: Bool) {
+        switch self {
+        case .genericRGB: (1, false)
+        case .genericGray: (2, false)
+        case .genericCMYK: (3, false)
+        case .deviceRGB: (4, false)
+        case .deviceGray: (5, false)
+        case .deviceCMYK: (6, false)
+        case .sRGB: (7, false)
+        case .adobeRGB1998: (8, false)
+        case .genericGamma22Gray: (9, false)
+        case .displayP3: (12, true)
+        case .extendedSRGB: (14, true)
+        case .extendedGenericGamma22Gray: (15, true)
+        }
+    }
+
+    /// The space of an archive's number.
+    public init?(archiveNumber: Int) {
+        guard let space = Self.allCases.first(where: { $0.archiveNumber.value == archiveNumber }) else { return nil }
+        self = space
+    }
+
     /// The color-space model's public integer value.
     public var model: Int {
         switch self {

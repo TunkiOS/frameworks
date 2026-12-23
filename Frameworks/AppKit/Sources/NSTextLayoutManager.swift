@@ -151,10 +151,10 @@ extension NSTextContentManager {
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
 
     /// Writes nothing.
-    @objc(encodeWithCoder:) private func encode(with coder: NSCoder) {}
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
 
     /// Content managers archive securely.
-    @objc(supportsSecureCoding) private class var supportsSecureCoding: Bool { true }
+    @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
 
     /// The layout managers.
     @objc var textLayoutManagers: [NSTextLayoutManager] { managers }
@@ -426,10 +426,10 @@ extension NSTextLayoutManager {
     }
 
     /// Writes nothing.
-    @objc(encodeWithCoder:) private func encode(with coder: NSCoder) {}
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
 
     /// Layout managers archive securely.
-    @objc(supportsSecureCoding) private class var supportsSecureCoding: Bool { true }
+    @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
 
     /// Drops the fragments whenever the layout manager inside drops its layout.
     @nonobjc private final func hookLayout() {

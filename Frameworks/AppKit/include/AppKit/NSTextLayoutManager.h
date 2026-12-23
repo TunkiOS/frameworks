@@ -51,6 +51,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly, strong) NSTextRange *documentRange;
 /// Reads a content manager; it has no layout managers.
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder NS_DESIGNATED_INITIALIZER API_UNAVAILABLE(macCatalyst);
+/// Writes nothing: whoever owns the object sets it up.
+- (void)encodeWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+/// Yes: these objects may be in secure archives.
+@property (class, readonly) BOOL supportsSecureCoding API_UNAVAILABLE(macCatalyst);
 /// The layout manager whose selection is the one edited; nil until set.
 @property(strong, nullable) NSTextLayoutManager *primaryTextLayoutManager API_UNAVAILABLE(macCatalyst);
 /// Brings the layout managers up to date with the content, then calls the handler with no error.
@@ -110,6 +114,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly, strong) NSTextRange *documentRange;
 /// Reads a layout manager; it has no container and no content.
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder NS_DESIGNATED_INITIALIZER API_UNAVAILABLE(macCatalyst);
+/// Writes nothing: whoever owns the object sets it up.
+- (void)encodeWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+/// Yes: these objects may be in secure archives.
+@property (class, readonly) BOOL supportsSecureCoding API_UNAVAILABLE(macCatalyst);
 /// The delegate, not retained.
 @property(weak, nullable) id<NSTextLayoutManagerDelegate> delegate API_UNAVAILABLE(macCatalyst);
 /// Whether the leading of fonts counts in line heights; yes to begin with.

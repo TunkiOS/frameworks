@@ -16,25 +16,15 @@ extension NSShadow {
         super.init()
         offsetValue = CGSize(width: coder.decodeDouble(forKey: "NSShadowHoriz"), height: coder.decodeDouble(forKey: "NSShadowVert"))
         blurValue = coder.decodeDouble(forKey: "NSShadowBlurRadius")
-        if let components = coder.decodeObject(of: [NSArray.self, NSNumber.self], forKey: "NSShadowColorComponents") as? [Double],
-           let space = coder.decodeObject(of: NSColorSpace.self, forKey: "NSShadowColorSpace") {
-            colorValue = NSColor.color(colorSpace: space, components: components.map { CGFloat($0) }, count: components.count)
-        } else {
-            colorValue = nil
-        }
+        colorValue = coder.decodeObject(of: NSColor.self, forKey: "NSShadowColor")
     }
 
     /// Writes the offset, blur and color to an archive.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(Double(offsetValue.width), forKey: "NSShadowHoriz")
-        coder.encode(Double(offsetValue.height), forKey: "NSShadowVert")
-        coder.encode(Double(blurValue), forKey: "NSShadowBlurRadius")
-        if let colorValue {
-            var components = [CGFloat](repeating: 0, count: colorValue.numberOfComponents)
-            colorValue.getComponents(&components)
-            coder.encode(components.map { Double($0) } as NSArray, forKey: "NSShadowColorComponents")
-            coder.encode(colorValue.colorSpace, forKey: "NSShadowColorSpace")
-        }
+        if offsetValue.width != 0 { coder.encode(Double(offsetValue.width), forKey: "NSShadowHoriz") }
+        if offsetValue.height != 0 { coder.encode(Double(offsetValue.height), forKey: "NSShadowVert") }
+        if blurValue != 0 { coder.encode(Double(blurValue), forKey: "NSShadowBlurRadius") }
+        coder.encodePresent(colorValue, forKey: "NSShadowColor")
     }
 
     /// Shadow archives accept only secure coding objects.

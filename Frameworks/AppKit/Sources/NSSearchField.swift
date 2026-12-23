@@ -94,9 +94,28 @@ extension NSSearchFieldCell {
     @objc(initWithCoder:) public required init(coder: NSCoder) {
         super.init(coder: coder)
         wholeString = coder.decodeBool(forKey: "NSSendsWholeSearchString")
-        if coder.containsValue(forKey: "NSMaximumRecents") { recentsLimit = coder.decodeInteger(forKey: "NSMaximumRecents") }
+        // 255 stands for no limit.
+        if let limit = coder.archivedInteger("NSMaximumRecents"), limit != 255 { recentsLimit = limit }
+        searchButton = coder.decodeObject(forKey: "NSSearchButtonCell") as? NSButtonCell
+        cancelButton = coder.decodeObject(forKey: "NSCancelButtonCell") as? NSButtonCell
+        autosaveName = coder.decodeObject(forKey: "NSRecentsAutosaveName") as? String
+        menuTemplate = coder.decodeObject(forKey: "NSSearchMenuTemplate") as? NSMenu
+        var length = 0
+        if let flags = coder.decodeBytes(forKey: "NSSearchFieldFlags", returnedLength: &length), length > 0 { immediately = flags[0] & 8 != 0 }
         isBezeled = true
         bezelStyle = .roundedBezel
+    }
+
+    /// Writes the buttons, the limit and name of the recent searches and when the action is sent.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encodePresent(searchButton, forKey: "NSSearchButtonCell")
+        coder.encodePresent(cancelButton, forKey: "NSCancelButtonCell")
+        coder.encodePresent(menuTemplate, forKey: "NSSearchMenuTemplate")
+        coder.encodePresent(autosaveName, forKey: "NSRecentsAutosaveName")
+        coder.encode(recentsLimit < 0 ? 255 : recentsLimit, forKey: "NSMaximumRecents")
+        if wholeString { coder.encode(true, forKey: "NSSendsWholeSearchString") }
+        coder.encodeBytes([immediately ? 0x0e : 0x06, 0, 0, 0], length: 4, forKey: "NSSearchFieldFlags")
     }
 
     /// The magnifying glass's cell, made the first time it is asked for.

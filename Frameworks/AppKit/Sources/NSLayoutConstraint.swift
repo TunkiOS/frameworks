@@ -211,8 +211,18 @@ extension NSLayoutGuide {
     private var guideIdentifier = NSUserInterfaceItemIdentifier("")
 
     @objc override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Reads the guide's identifier; its view adds it.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        if let name = coder.decodeObject(forKey: "NSLayoutGuideIdentifier") as? String { guideIdentifier = NSUserInterfaceItemIdentifier(name) }
+    }
+    /// Writes the guide's identifier.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(guideIdentifier.rawValue, forKey: "NSLayoutGuideIdentifier")
+        coder.encode(false, forKey: "NSLayoutGuideLockedToOwningView")
+        coder.encode(false, forKey: "NSLayoutGuideNegativeSize")
+        coder.encode(true, forKey: "NSShouldBeArchived")
+    }
 
     /// The rectangle the last layout gave the guide, in its owner's coordinates.
     @nonobjc final var solvedFrame = NSRect.zero

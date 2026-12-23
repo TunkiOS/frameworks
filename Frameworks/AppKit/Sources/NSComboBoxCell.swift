@@ -32,6 +32,7 @@ extension NSComboBoxCell {
     @objc(initWithCoder:) public required init(coder: NSCoder) {
         super.init(coder: coder)
         setUp()
+        applyArchivedComboState(coder)
     }
 
     /// Makes an empty combo box cell.
@@ -217,6 +218,12 @@ extension NSComboBoxCell {
         }
         NSGraphicsContext.restoreGraphicsState()
         ChoiceArrows.draw(in: button, color: comboButtonBordered ? .white : .secondaryLabelColor, double: false)
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeComboBoxCellState(coder)
     }
 }
 #endif

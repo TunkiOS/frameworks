@@ -25,11 +25,13 @@ extension NSView {
     func applyArchivedState(_ coder: NSCoder, keepingAutoresizesSubviews: Bool = false) {
         let flags = UInt32(truncatingIfNeeded: coder.decodeInteger(forKey: "NSvFlags"))
         autoresizingMask = NSView.AutoresizingMask(rawValue: UInt(flags & 0x3f))
-        if !keepingAutoresizesSubviews { autoresizesSubviews = flags & 0x100 != 0 || !coder.containsValue(forKey: "NSvFlags") }
+        // QUIRK: an archive with no flags gives a view that does not resize its subviews; observed on macOS 27.0, pinned by NibStateTests.
+        if !keepingAutoresizesSubviews { autoresizesSubviews = flags & 0x100 != 0 }
         isHidden = flags & 0x8000_0000 != 0
         if coder.decodeBool(forKey: "NSDoNotTranslateAutoresizingMask") { translatesAutoresizingMaskIntoConstraints = false }
         if coder.decodeBool(forKey: "NSViewWantsLayer") || coder.decodeBool(forKey: "NSViewIsLayerTreeHost") { wantsLayer = true }
         for case let view as NSView in coder.decodeObject(forKey: "NSSubviews") as? [Any] ?? [] { addSubview(view) }
+        applyArchivedLayoutState(coder)
     }
 }
 
@@ -45,6 +47,13 @@ extension NSControl {
             action = ((coder.decodeObject(forKey: "NSControlAction") ?? coder.decodeObject(forKey: "NSAction")) as? String)
                 .map { NSSelectorFromString($0) } ?? cellAction
         }
+        // What a control keeps of its cell's settings, for one without a cell.
+        if cell == nil {
+            if let size = coder.archivedUnsigned("NSControlSize").flatMap(NSControl.ControlSize.init(rawValue:)) { controlSize = size }
+            if let refuses = coder.archivedBool("NSControlRefusesFirstResponder") { refusesFirstResponder = refuses }
+        }
+        ignoresMultiClick = coder.decodeBool(forKey: "NSIgnoreMultiClick")
+        allowsExpansionToolTips = coder.decodeBool(forKey: "NSControlAllowsExpansionToolTips")
         if coder.containsValue(forKey: "NSEnabled") { isEnabled = coder.decodeBool(forKey: "NSEnabled") }
         tag = coder.containsValue(forKey: "NSTag") ? coder.decodeInteger(forKey: "NSTag") : (cell?.tag ?? 0)
     }
@@ -73,6 +82,9 @@ private func archivedAlignmentCode(_ alignment: NSTextAlignment) -> UInt32 {
     }
 }
 
+/// The largest control size, which newer systems have.
+private let extraLargeControlSize = NSControl.ControlSize(rawValue: 4)!
+
 extension NSCell {
     /// A cell's archive: "NSCellFlags" and "NSCellFlags2" packed as below,
     /// the contents (a value or an image), the font ("NSSupport"), the
@@ -93,6 +105,7 @@ extension NSCell {
             isSelectable = flags & 0x20_0000 != 0 || isEditable
             isScrollable = flags & 0x10_0000 != 0
             isContinuous = flags & 0x8_0000 != 0
+            wraps = flags & 0x40 == 0
         }
         if coder.containsValue(forKey: "NSCellFlags2") {
             sendsActionOnEndEditing = flags2 & 0x40_0000 != 0
@@ -100,8 +113,21 @@ extension NSCell {
             refusesFirstResponder = flags2 & 0x200_0000 != 0
             alignment = archivedAlignment(flags2 >> 26 & 7)
             lineBreakMode = NSLineBreakMode(rawValue: UInt(flags2 >> 9 & 7)) ?? .byWordWrapping
-            wraps = lineBreakMode.rawValue <= 1 && flags2 & 0x40 == 0
+            controlSize = flags2 & 0x2_0000 != 0 ? .small : flags2 & 0x4_0000 != 0 ? .mini : .regular
+            usesSingleLineMode = flags2 & 0x40 != 0
+            truncatesLastVisibleLine = flags2 & 0x100 != 0
+            allowsUndo = flags2 & 0x1000 == 0
+            baseWritingDirection = flags2 & 0x2000 != 0 ? .leftToRight : flags2 & 0x4000 != 0 ? .rightToLeft : .natural
+            userInterfaceLayoutDirection = flags2 & 0x80 != 0 ? .rightToLeft : .leftToRight
+            focusRingType = flags2 & 0x8000 != 0 ? .none : flags2 & 0x1_0000 != 0 ? .exterior : .default
+            controlTint = NSControlTint(rawValue: UInt(flags2 >> 19 & 7)) ?? .defaultControlTint
+            allowsEditingTextAttributes = flags2 & 0x4000_0000 != 0
+            importsGraphics = flags2 & 0x2000_0000 != 0
         }
+        if coder.archivedInteger("NSControlSize2") == 3 {
+            controlSize = coder.decodeBool(forKey: "NSControlSizeExtraLarge") ? extraLargeControlSize : .large
+        }
+        if let object = coder.decodeObject(forKey: "NSRepresentedObject") { representedObject = object }
         if let font = coder.decodeObject(forKey: "NSSupport") as? NSFont { self.font = font }
         if let formatter = coder.decodeObject(forKey: "NSFormatter") as? Formatter { self.formatter = formatter }
         tag = coder.decodeInteger(forKey: "NSTag")
@@ -109,12 +135,14 @@ extension NSCell {
         if let target = coder.decodeObject(forKey: "NSTarget") as AnyObject? { self.target = target }
         if let view = coder.decodeObject(forKey: "NSControlView") as? NSView { controlView = view }
         if hasFlags { applyArchivedState(flags) }
+        if flags2 & 0x180_0000 == 0x180_0000 { state = .mixed }
     }
 
     /// Writes the cell under the keys `applyArchivedCellState(_:)` reads, its flags packed the same way.
     func encodeArchivedCellState(_ coder: NSCoder) {
         var flags = UInt32(type.rawValue & 3) << 26
-        if state == .on { flags |= 0x8000_0000 }
+        if state != .off { flags |= 0x8000_0000 }
+        if !wraps || lineBreakMode.rawValue > 1 || isScrollable { flags |= 0x40 }
         if isHighlighted { flags |= 0x4000_0000 }
         if !isEnabled { flags |= 0x2000_0000 }
         if isEditable { flags |= 0x1000_0000 }
@@ -127,7 +155,27 @@ extension NSCell {
         if sendsActionOnEndEditing { flags2 |= 0x40_0000 }
         if allowsMixedState { flags2 |= 0x100_0000 }
         if refusesFirstResponder { flags2 |= 0x200_0000 }
-        if !wraps { flags2 |= 0x40 }
+        if state == .mixed { flags2 |= 0x80_0000 }
+        if usesSingleLineMode { flags2 |= 0x40 }
+        if truncatesLastVisibleLine { flags2 |= 0x100 }
+        if !allowsUndo { flags2 |= 0x1000 }
+        if baseWritingDirection == .leftToRight { flags2 |= 0x2000 }
+        if baseWritingDirection == .rightToLeft { flags2 |= 0x4000 }
+        if userInterfaceLayoutDirection == .rightToLeft { flags2 |= 0x80 }
+        if focusRingType == .none { flags2 |= 0x8000 }
+        if focusRingType == .exterior { flags2 |= 0x1_0000 }
+        flags2 |= UInt32(truncatingIfNeeded: controlTint.rawValue & 7) << 19
+        if allowsEditingTextAttributes { flags2 |= 0x4000_0000 }
+        if importsGraphics { flags2 |= 0x2000_0000 }
+        switch controlSize {
+        case .small: flags2 |= 0x2_0000
+        case .mini: flags2 |= 0x4_0000
+        case .large, extraLargeControlSize:
+            coder.encode(3, forKey: "NSControlSize2")
+            coder.encode(controlSize == extraLargeControlSize, forKey: "NSControlSizeExtraLarge")
+        default: break
+        }
+        coder.encodePresent(representedObject, forKey: "NSRepresentedObject")
         coder.encode(Int(Int32(bitPattern: flags)), forKey: "NSCellFlags")
         coder.encode(Int(Int32(bitPattern: flags2)), forKey: "NSCellFlags2")
         // QUIRK: a button cell's contents are its title, whatever its state or type; observed on macOS 27.0.1 by archiving button cells, pinned by CellTests.
@@ -190,7 +238,15 @@ extension NSButtonCell {
             : UInt(flags2 & 0x7 | (flags2 & 0x20) >> 2)
         if let style = NSButton.BezelStyle(rawValue: bezel) { bezelStyle = style }
         if let image = coder.decodeObject(forKey: "NSNormalImage") as? NSImage { self.image = image }
-        if let image = coder.decodeObject(forKey: "NSAlternateImage") as? NSImage { alternateImage = image }
+        switch coder.decodeObject(forKey: "NSAlternateImage") {
+        case let image as NSImage: alternateImage = image
+        case let source as NSObject:
+            // An NSButtonImageSource, which only has the name of the picture.
+            if let kind = NSClassFromString("NSButtonImageSource"), source.isKind(of: kind), let name = source.value(forKey: "name") as? String {
+                applyImageSource(name)
+            }
+        default: break
+        }
         if let color = coder.decodeObject(forKey: "NSBezelColor") as? NSColor { bezelColor = color }
         if coder.containsValue(forKey: "NSCellFlags") {
             applyArchivedState(UInt32(truncatingIfNeeded: coder.decodeInteger(forKey: "NSCellFlags")))
@@ -223,6 +279,14 @@ extension NSTextFieldCell {
     }
 }
 
+/// Making the Objective-C classes that archives name (PrivateNibClasses.m) from the values being decoded.
+enum NibTemplate {
+    static func make(_ name: String, _ coder: NSCoder) -> NSObject? {
+        guard let cls = NSClassFromString(name), let allocated = ObjCMessage.allocate(cls) else { return nil }
+        return ObjCMessage.initialize(allocated, coder: coder) as? NSObject
+    }
+}
+
 /// Windows from a nib's window templates.
 enum NibWindows {
     /// A window from the template being decoded: its class ("NSWindowClass"),
@@ -239,13 +303,15 @@ enum NibWindows {
                                                   backing: UInt(truncatingIfNeeded: coder.decodeInteger(forKey: "NSWindowBacking"))) as? NSWindow
         else { return nil }
         instantiation.publish(window, at: index)
-        if let title = coder.decodeObject(forKey: "NSWindowTitle") as? String { window.title = title }
+        if let template = NibTemplate.make("NSWindowTemplate", coder) {
+            ObjCMessage.send(template, NSSelectorFromString("applyToWindow:"), object: window)
+        }
         if let view = coder.decodeObject(forKey: "NSWindowView") as? NSView {
             if coder.decodeBool(forKey: NibArchive.legacyWindowViewKey) { view.autoresizesSubviews = true }
             window.contentView = view
         }
-        if coder.containsValue(forKey: "NSMinSize") { window.minSize = coder.decodeSize(forKey: "NSMinSize") }
-        if coder.containsValue(forKey: "NSMaxSize") { window.maxSize = coder.decodeSize(forKey: "NSMaxSize") }
+        // The toolbar has the key of a view's class.
+        if let toolbar = coder.decodeObject(forKey: "NSViewClass") as? NSToolbar { window.toolbar = toolbar }
         // A nib's window stays when it is closed, as nib windows are kept.
         window.isReleasedWhenClosed = false
         return window

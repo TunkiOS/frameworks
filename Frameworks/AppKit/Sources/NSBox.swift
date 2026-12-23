@@ -37,6 +37,7 @@ extension NSBox {
         if content.superview == nil { content.autoresizingMask = [.width, .height] }
         boxState.contentView = content
         if content.superview !== self { addSubview(content) }
+        applyArchivedBoxState(coder)
     }
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
@@ -239,6 +240,12 @@ extension NSBox {
             (boxState.titleCell.stringValue as NSString).draw(in: title.insetBy(dx: BoxLayout.titlePadding / 2, dy: 0),
                                                               withAttributes: [.font: titleFont, .foregroundColor: NSColor.labelColor])
         }
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeBoxState(coder)
     }
 }
 

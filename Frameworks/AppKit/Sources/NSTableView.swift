@@ -55,6 +55,7 @@ extension NSTableView {
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
         setUpTable()
+        applyArchivedTableState(coder)
     }
 
     /// The header and corner views of a new table.
@@ -885,6 +886,12 @@ extension NSTableView {
         guard tableColumns.indices.contains(column), let cell = preparedCell(atColumn: column, row: row) as? NSButtonCell else { return }
         cell.setNextState()
         _ = TableMessage.send(tableModel.dataSource, #selector(NSTableViewDataSource.tableView(_:setObjectValue:for:row:)), self, NSNumber(value: cell.state.rawValue), tableColumns[column], row: row)
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeTableViewState(coder)
     }
 }
 

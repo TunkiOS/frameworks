@@ -75,5 +75,11 @@ extension NSTextFieldCell {
         super.init(coder: coder)
         applyArchivedTextFieldState(coder)
     }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeTextFieldCellState(coder)
+    }
 }
 #endif

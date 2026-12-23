@@ -43,11 +43,11 @@ extension NSColorSpace {
     /// Reconstructs a color space from its archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        if let name = coder.decodeObject(of: NSString.self, forKey: "name") as String?,
-           let descriptor = StandardColorSpace(rawValue: name) {
+        if let number = coder.archivedInteger("NSSpaceID") ?? coder.archivedInteger("NSID"),
+           let descriptor = StandardColorSpace(archiveNumber: number) {
             storage.descriptor = descriptor
             storage.space = Self.makeCGSpace(descriptor)
-        } else if let data = (coder.decodeObject(of: NSData.self, forKey: "profile") ?? coder.decodeObject(of: NSData.self, forKey: "NSICC")) as Data? {
+        } else if let data = coder.decodeObject(of: NSData.self, forKey: "NSICC") as Data? {
             storage.space = CGColorSpace(iccData: data as CFData)
         }
         guard storage.space != nil else { return nil }
@@ -56,12 +56,23 @@ extension NSColorSpace {
     /// Encodes the built-in space or its ICC profile using secure objects.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
         if let descriptor = storage.descriptor {
-            coder.encode(descriptor.rawValue as NSString, forKey: "name")
+            let (number, isNewer) = descriptor.archiveNumber
+            coder.encode(number, forKey: isNewer ? "NSSpaceID" : "NSID")
         } else if let data = iccProfileData {
-            coder.encode(data as NSData, forKey: "profile")
             coder.encode(data as NSData, forKey: "NSICC")
         }
     }
+
+    /// Whether the other object is a color space of the same colors.
+    @objc(isEqual:) public override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? NSColorSpace else { return false }
+        if self === other { return true }
+        guard let space = storage.space, let otherSpace = other.storage.space else { return false }
+        return storage.descriptor == other.storage.descriptor && (storage.descriptor != nil || CFEqual(space, otherSpace))
+    }
+
+    /// Equal color spaces have equal hashes.
+    @objc public override var hash: Int { storage.descriptor?.hashValue ?? storage.space.map { Int(bitPattern: CFHash($0)) } ?? 0 }
 
     /// Color-space archives accept only secure coding objects.
     @objc class var supportsSecureCoding: Bool { true }

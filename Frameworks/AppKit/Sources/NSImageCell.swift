@@ -12,7 +12,10 @@ extension NSImageCell {
     private var imageCellFrameStyle = NSImageView.FrameStyle.none
 
     /// Makes an image cell from an archive.
-    @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedImageState(coder)
+    }
 
     /// Makes an image cell with no image.
     @objc override init() { super.init(imageCell: nil) }
@@ -115,6 +118,12 @@ extension NSImageCell {
             cell.imageCellFrameStyle = imageCellFrameStyle
         }
         return copy
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeImageCellState(coder)
     }
 }
 #endif

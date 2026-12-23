@@ -30,6 +30,15 @@ extension NSTabViewItem {
 
     @objc override convenience init() { self.init(identifier: nil) }
 
+    /// Makes a tab from an archive.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        itemState.read(coder)
+    }
+
+    /// Writes the tab to an archive.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { itemState.write(coder) }
+
     @objc var identifier: Any? {
         get { itemState.identifier }
         set { itemState.identifier = newValue }
@@ -139,7 +148,10 @@ extension NSTabView {
     @nonobjc final let tabState = TabState()
 
     /// Makes a tab view from an archive.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        applyArchivedTabState(coder)
+    }
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
     @objc override init() { super.init() }
@@ -388,6 +400,12 @@ extension NSTabView {
             item.drawLabel(tabState.allowsTruncatedLabels, in: NSRect(x: tab.minX + 6, y: tab.minY + ((tab.height - height) / 2).rounded(),
                                                                       width: tab.width - 12, height: height))
         }
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeTabViewState(coder)
     }
 }
 #endif

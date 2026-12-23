@@ -81,6 +81,30 @@ extension NSMatrix {
         matrixAutosizes = flags.autosizesCells
     }
 
+    /// Writes the cells, their sizes and colors, the packed settings and the selection.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        let flags = MatrixFlags(mode: MatrixSelectionMode(rawValue: matrixMode.rawValue) ?? .track, allowsEmptySelection: matrixEmptySelection,
+                                autoscroll: matrixAutoscroll, selectionByRect: matrixSelectionByRect, drawsCellBackground: matrixDrawsCellBackground,
+                                drawsBackground: matrixDrawsBackground, autosizesCells: matrixAutosizes, tabKeyTraversesCells: matrixTabTraverses)
+        coder.encodeFlags(flags.rawValue, forKey: "NSMatrixFlags")
+        coder.encode(numberOfRows, forKey: "NSNumRows")
+        coder.encode(numberOfColumns, forKey: "NSNumCols")
+        coder.encode(cells, forKey: "NSCells")
+        coder.encode(cellSize, forKey: "NSCellSize")
+        coder.encode(intercellSpacing, forKey: "NSIntercellSpacing")
+        coder.encodePresent(matrixPrototype, forKey: "NSProtoCell")
+        if matrixPrototype == nil { coder.encode(NSStringFromClass(matrixCellClass), forKey: "NSCellClass") }
+        coder.encode(matrixBackground, forKey: "NSBackgroundColor")
+        coder.encodePresent(matrixCellBackground, forKey: "NSCellBackgroundColor")
+        coder.encodePresent(matrixDoubleAction.map(NSStringFromSelector), forKey: "NSDoubleAction")
+        coder.encodePresent(selectedCell(), forKey: "NSSelectedCell")
+        if matrixMode != .radioModeMatrix {
+            coder.encode(selectedRow, forKey: "NSSelectedRow")
+            coder.encode(selectedColumn, forKey: "NSSelectedCol")
+        }
+    }
+
     /// A matrix's cells are its grid's: it keeps no cell of its own, and new cells are of its class's cell class.
     /// QUIRK: NSMatrix's class cell class is NSActionCell but a matrix's cell is nil; observed on macOS 27.0.1, pinned by MatrixTests.
     @nonobjc private final func setUp() {
