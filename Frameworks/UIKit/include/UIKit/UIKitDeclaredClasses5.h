@@ -2,53 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIMotionEffectGroup : UIMotionEffect
-@property (copy, nonatomic) NSArray *motionEffects;
-@end
-
-@interface UIMutableApplicationShortcutItem : UIApplicationShortcutItem
-@property (copy, nonatomic) UIApplicationShortcutIcon *icon;
-@property (copy, nonatomic) NSString *localizedSubtitle;
-@property (copy, nonatomic) NSString *localizedTitle;
-@property (copy, nonatomic) id targetContentIdentifier;
-@property (copy, nonatomic) NSString *type;
-@property (copy, nonatomic) NSDictionary *userInfo;
-@end
-
-@interface UIUserNotificationAction : NSObject <NSCopying, NSMutableCopying, NSSecureCoding>
-@property (assign, nonatomic, readonly) NSUInteger activationMode;
-@property (assign, nonatomic, readonly, getter=isAuthenticationRequired) BOOL authenticationRequired;
-@property (assign, nonatomic, readonly) NSUInteger behavior;
-@property (assign, nonatomic, readonly, getter=isDestructive) BOOL destructive;
-@property (copy, nonatomic, readonly) NSString *identifier;
-@property (copy, nonatomic, readonly) NSDictionary *parameters;
-@property (copy, nonatomic, readonly) NSString *title;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIMutableUserNotificationAction : UIUserNotificationAction
-@property (assign, nonatomic) NSUInteger activationMode;
-@property (assign, nonatomic, getter=isAuthenticationRequired) BOOL authenticationRequired;
-@property (assign, nonatomic) NSUInteger behavior;
-@property (assign, nonatomic, getter=isDestructive) BOOL destructive;
-@property (copy, nonatomic) NSString *identifier;
-@property (copy, nonatomic) NSDictionary *parameters;
-@property (copy, nonatomic) NSString *title;
-@end
-
-@interface UIUserNotificationCategory : NSObject <NSCopying, NSMutableCopying, NSSecureCoding>
-@property (copy, nonatomic, readonly) NSString *identifier;
-- (id)actionsForContext:(NSUInteger)a0;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIMutableUserNotificationCategory : UIUserNotificationCategory
-@property (copy, nonatomic) NSString *identifier;
-- (void)setActions:(id)a0 forContext:(NSUInteger)a1;
-@end
-
 @interface UINavigationBar (UIKitDeclared) <NSCoding>
 @property (assign, nonatomic, readonly) NSUInteger behavioralStyle;
 @property (assign, nonatomic, readwrite) NSUInteger preferredBehavioralStyle;
@@ -80,24 +33,6 @@ NS_REFINED_FOR_SWIFT @interface UIOverlayArrangement : UIArrangement
 NS_REFINED_FOR_SWIFT @interface UIOverlayArrangementViewProperties : NSObject <NSCopying>
 @property (nonatomic) NSUInteger edge;
 - (id)init;
-@end
-
-@interface UIPageControlProgress : NSObject
-@property (assign, nonatomic) float currentProgress;
-@property (nonatomic, weak) id<UIPageControlProgressDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (assign, nonatomic, readonly, getter=isProgressVisible) BOOL progressVisible;
-@end
-
-@interface UIPageControlTimerProgress : UIPageControlProgress
-@property (nonatomic, weak) id<UIPageControlTimerProgressDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (assign, nonatomic) double preferredDuration;
-@property (assign, nonatomic) BOOL resetsToInitialPageAfterEnd;
-@property (assign, nonatomic, readonly, getter=isRunning) BOOL running;
-- (double)durationForPage:(NSInteger)a0;
-- (id)initWithPreferredDuration:(double)a0;
-- (void)pauseTimer;
-- (void)resumeTimer;
-- (void)setDuration:(double)a0 forPage:(NSInteger)a1;
 @end
 
 @interface UIPageViewController : UIViewController
@@ -207,7 +142,6 @@ NS_SWIFT_NAME(UIPencilInteraction.Tap) @interface UIPencilInteractionTap : NSObj
 @end
 
 @interface UIPickerView (UIKitDeclared) <NSCoding>
-@property (nonatomic) BOOL showsSelectionIndicator;
 @end
 
 @interface UIPointerAccessory : NSObject <NSCopying>
@@ -504,4 +438,70 @@ NS_REFINED_FOR_SWIFT @interface UIResolvedShape : NSObject <NSCopying>
 @property (nonatomic, readonly) UIShape *shape;
 - (id)shapeByApplyingInset:(double)a0;
 - (id)shapeByApplyingInsets:(UIEdgeInsets)a0;
+@end
+
+@interface UIResponder (UIKitDeclared) <UIActivityItemsConfigurationProviding, UIPasteConfigurationSupporting, UIResponderStandardEditActions, UIUserActivityRestoring>
+@property (nonatomic, strong) id<UIActivityItemsConfigurationReading> activityItemsConfiguration NS_SWIFT_NAME(activityItemsConfiguration);
+@property (nonatomic, readonly) NSInteger editingInteractionConfiguration;
+@property (nonatomic, readonly, strong) UIView *inputAccessoryView;
+@property (nonatomic, readonly, strong) UIInputViewController *inputAccessoryViewController;
+@property (nonatomic, readonly, strong) UITextInputAssistantItem *inputAssistantItem;
+@property (nonatomic, readonly, strong) UIView *inputView;
+@property (nonatomic, readonly, strong) UIInputViewController *inputViewController;
+@property (copy, nonatomic) UIPasteConfiguration *pasteConfiguration;
+@property (nonatomic, readonly, strong) NSString *textInputContextIdentifier;
+@property (nonatomic, readonly, strong) UITextInputMode *textInputMode;
+@property (nonatomic, readwrite, strong) NSTouchBar *touchBar;
+@property (nonatomic, strong) NSUserActivity *userActivity;
++ (void)clearTextInputContextIdentifier:(id)a0;
+- (void)captureTextFromCamera:(id)a0;
+- (id)makeTouchBar;
+- (void)pressesBegan:(id)a0 withEvent:(id)a1;
+- (void)pressesCancelled:(id)a0 withEvent:(id)a1;
+- (void)pressesChanged:(id)a0 withEvent:(id)a1;
+- (void)pressesEnded:(id)a0 withEvent:(id)a1;
+- (id)providerForDeferredMenuElement:(id)a0 NS_SWIFT_NAME(provider(for:));
+- (void)remoteControlReceivedWithEvent:(id)a0;
+- (void)restoreUserActivityState:(id)a0;
+- (void)updateUserActivityState:(id)a0;
+@end
+
+@interface UIScene (UIKitDeclared)
+@property (copy, nonatomic) NSSet *destructionConditions NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) UIPointerLockState *pointerLockState;
+@property (nonatomic, readonly) UISceneSystemProtectionManager *systemProtectionManager;
+- (void)completeStateRestoration;
+- (void)extendStateRestoration;
+@end
+
+@interface UISceneAccessory : NSObject
++ (id)cameraCaptureSceneAccessoryWithConfiguration:(id)a0 NS_SWIFT_NAME(cameraCapture(sceneConfiguration:));
++ (id)cameraCaptureSceneAccessoryWithConfiguration:(id)a0 userInfo:(id)a1 NS_SWIFT_NAME(cameraCapture(sceneConfiguration:userInfo:));
++ (id)externalNonInteractiveSceneAccessoryWithConfiguration:(id)a0 NS_SWIFT_NAME(externalNonInteractive(sceneConfiguration:));
++ (id)externalNonInteractiveSceneAccessoryWithConfiguration:(id)a0 userInfo:(id)a1 NS_SWIFT_NAME(externalNonInteractive(sceneConfiguration:userInfo:));
+@end
+
+@interface UISceneAccessoryRegistration : NSObject
+@property (nonatomic, readonly, getter=isAvailable) BOOL available;
+@property (nonatomic, readwrite, getter=isEnabled) BOOL enabled;
+@end
+
+@interface UISceneActivationConditions (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
+@end
+
+@interface UISceneActivationRequestOptions (UIKitDeclared)
+@property (nonatomic, readwrite) NSInteger collectionJoinBehavior;
+@end
+
+@interface UISceneClosureConfirmation : NSObject <NSCopying, NSSecureCoding>
++ (id)confirmationWithTitle:(id)a0 message:(id)a1 actions:(id)a2;
+@end
+
+@interface UISceneConfiguration (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
 @end
