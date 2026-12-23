@@ -6,7 +6,9 @@
 extern "C" {
 #endif
 
+/// The Core Foundation type of code in files.
 CFTypeID SecStaticCodeGetTypeID(void);
+/// Gives the code in a file or bundle.
 OSStatus SecStaticCodeCreateWithPath(CFURLRef _Nonnull path, SecCSFlags flags, __attribute__((cf_returns_retained)) SecStaticCodeRef _Nullable *staticCode);
 extern const CFStringRef _Nonnull kSecCodeAttributeArchitecture;
 extern const CFStringRef _Nonnull kSecCodeAttributeSubarchitecture;
@@ -54,7 +56,9 @@ enum {
     kSecCSFastExecutableValidation API_AVAILABLE(macos(11.3)) = 1 << 17
 };
 #endif
+/// Fails with errSecCSUnimplemented: signatures of code aren't checked, and never said to be valid.
 OSStatus SecStaticCodeCheckValidity(SecStaticCodeRef _Nonnull staticCode, SecCSFlags flags, SecRequirementRef _Nullable requirement);
+/// Does what SecStaticCodeCheckValidity does, and gives the failure as an error too.
 OSStatus SecStaticCodeCheckValidityWithErrors(SecStaticCodeRef _Nonnull staticCode, SecCSFlags flags, SecRequirementRef _Nullable requirement, CFErrorRef _Nullable * _Nullable errors);
 
 #ifdef __cplusplus
