@@ -30,14 +30,11 @@
 @property (copy, nonatomic) void (^accessibilityElementsHiddenBlock)(void);
 @property (assign, nonatomic) NSInteger accessibilityExpandedStatus;
 @property (copy, nonatomic) void (^accessibilityExpandedStatusBlock)(void);
-@property (nonatomic) CGRect accessibilityFrame;
 @property (copy, nonatomic) void (^accessibilityFrameBlock)(void);
 @property (copy, nonatomic) void (^accessibilityHeaderElementsBlock)(void);
-@property (copy, nonatomic) NSString *accessibilityHint;
 @property (copy, nonatomic) void (^accessibilityHintBlock)(void);
 @property (copy, nonatomic) void (^accessibilityIdentifierBlock)(void);
 @property (copy, nonatomic) void (^accessibilityIncrementBlock)(void);
-@property (copy, nonatomic) NSString *accessibilityLabel;
 @property (copy, nonatomic) void (^accessibilityLabelBlock)(void);
 @property (nonatomic, strong) NSString *accessibilityLanguage;
 @property (copy, nonatomic) void (^accessibilityLanguageBlock)(void);
@@ -58,35 +55,16 @@
 @property (copy, nonatomic) void (^accessibilityTextInputResponderBlock)(void);
 @property (nonatomic, strong) NSString *accessibilityTextualContext;
 @property (copy, nonatomic) void (^accessibilityTextualContextBlock)(void);
-@property (nonatomic) NSUInteger accessibilityTraits;
 @property (copy, nonatomic) void (^accessibilityTraitsBlock)(void);
 @property (nonatomic, strong) NSArray *accessibilityUserInputLabels;
 @property (copy, nonatomic) void (^accessibilityUserInputLabelsBlock)(void);
-@property (copy, nonatomic) NSString *accessibilityValue;
 @property (copy, nonatomic) void (^accessibilityValueBlock)(void);
 @property (nonatomic) BOOL accessibilityViewIsModal;
 @property (copy, nonatomic) void (^accessibilityViewIsModalBlock)(void);
 @property (nonatomic, strong) NSArray *automationElements;
 @property (copy, nonatomic) void (^automationElementsBlock)(void);
-@property (nonatomic) BOOL isAccessibilityElement;
 @property (copy, nonatomic) void (^isAccessibilityElementBlock)(void);
 @property (nonatomic) BOOL shouldGroupAccessibilityChildren;
-- (BOOL)accessibilityActivate;
-- (id)accessibilityAssistiveTechnologyFocusedIdentifiers;
-- (void)accessibilityDecrement;
-- (id)accessibilityElementAtIndex:(NSInteger)a0;
-- (NSInteger)accessibilityElementCount;
-- (void)accessibilityElementDidBecomeFocused;
-- (void)accessibilityElementDidLoseFocus;
-- (BOOL)accessibilityElementIsFocused;
-- (id)accessibilityHitTest:(CGPoint)a0 withEvent:(id)a1 NS_SWIFT_NAME(accessibilityHitTest(_:event:));
-- (void)accessibilityIncrement;
-- (BOOL)accessibilityPerformEscape;
-- (BOOL)accessibilityPerformMagicTap;
-- (BOOL)accessibilityScroll:(NSInteger)a0;
-- (BOOL)accessibilityZoomInAtPoint:(CGPoint)a0;
-- (BOOL)accessibilityZoomOutAtPoint:(CGPoint)a0;
-- (NSInteger)indexOfAccessibilityElement:(id)a0;
 @end
 
 @interface NSAdaptiveImageGlyph : NSObject <CTAdaptiveImageProviding, NSCopying, NSSecureCoding>
@@ -346,78 +324,8 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 + (id)valueWithUIOffset:(UIOffset)a0;
 @end
 
-@interface UIAcceleration : NSObject
-@property (nonatomic, readonly) double timestamp;
-@property (nonatomic, readonly) double x;
-@property (nonatomic, readonly) double y;
-@property (nonatomic, readonly) double z;
-@end
-
-@interface UIAccelerometer : NSObject
-@property (nonatomic, weak) id<UIAccelerometerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic) double updateInterval;
-+ (id)sharedAccelerometer;
-@end
-
-@interface UIAccessibilityCustomAction : NSObject
-@property (copy, nonatomic) void (^actionHandler)(void);
-@property (copy, nonatomic) NSAttributedString *attributedName;
-@property (copy, nonatomic) NSString *category;
-@property (nonatomic, strong) UIImage *image;
-@property (copy, nonatomic) NSString *name;
-@property (assign, nonatomic) SEL selector;
-@property (nonatomic, weak) id target;
-- (id)initWithAttributedName:(id)a0 actionHandler:(void (^)(void))a1;
-- (id)initWithAttributedName:(id)a0 image:(id)a1 actionHandler:(void (^)(void))a2;
-- (id)initWithAttributedName:(id)a0 image:(id)a1 target:(id)a2 selector:(SEL)a3;
-- (id)initWithAttributedName:(id)a0 target:(id)a1 selector:(SEL)a2;
-- (id)initWithName:(id)a0 actionHandler:(void (^)(void))a1;
-- (id)initWithName:(id)a0 image:(id)a1 actionHandler:(void (^)(void))a2;
-- (id)initWithName:(id)a0 image:(id)a1 target:(id)a2 selector:(SEL)a3;
-- (id)initWithName:(id)a0 target:(id)a1 selector:(SEL)a2;
-@end
-
-@interface UIAccessibilityCustomRotor : NSObject
-@property (copy, nonatomic) NSAttributedString *attributedName;
-@property (copy, nonatomic) void (^itemSearchBlock)(void);
-@property (copy, nonatomic) NSString *name;
-@property (nonatomic, readonly) NSInteger systemRotorType;
-- (id)initWithAttributedName:(id)a0 itemSearchBlock:(void (^)(void))a1;
-- (id)initWithName:(id)a0 itemSearchBlock:(void (^)(void))a1;
-- (id)initWithSystemType:(NSInteger)a0 itemSearchBlock:(void (^)(void))a1;
-@end
-
-@interface UIAccessibilityCustomRotorItemResult : NSObject
-@property (nonatomic, weak) id<NSObject> targetElement NS_SWIFT_NAME(targetElement);
-@property (nonatomic, retain) UITextRange *targetRange;
-- (id)initWithTargetElement:(id)a0 targetRange:(id)a1;
-@end
-
-@interface UIAccessibilityCustomRotorSearchPredicate : NSObject
-@property (nonatomic, retain) UIAccessibilityCustomRotorItemResult *currentItem;
-@property (nonatomic) NSInteger searchDirection;
-@end
-
-@interface UIAccessibilityElement : UIResponder <UIAccessibilityIdentification>
-@property (nonatomic, weak) id accessibilityContainer;
-@property (assign, nonatomic) CGRect accessibilityFrame;
-@property (assign, nonatomic) CGRect accessibilityFrameInContainerSpace;
-@property (nonatomic, strong) NSString *accessibilityHint;
-@property (nonatomic, strong) NSString *accessibilityLabel;
-@property (assign, nonatomic) NSUInteger accessibilityTraits;
-@property (nonatomic, strong) NSString *accessibilityValue;
-@property (assign, nonatomic) BOOL isAccessibilityElement;
-- (id)initWithAccessibilityContainer:(id)a0;
-@end
-
-@interface UIAccessibilityLocationDescriptor : NSObject
-@property (nonatomic, readonly, strong) NSAttributedString *attributedName;
-@property (nonatomic, readonly, strong) NSString *name;
-@property (nonatomic, readonly) CGPoint point;
-@property (nonatomic, readonly, weak) UIView *view;
-- (id)initWithAttributedName:(id)a0 point:(CGPoint)a1 inView:(id)a2;
-- (id)initWithName:(id)a0 point:(CGPoint)a1 inView:(id)a2;
-- (id)initWithName:(id)a0 view:(id)a1;
+@interface UIAccessibilityElement (UIKitDeclared) <UIAccessibilityIdentification>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
 @end
 
 @interface UIAction (UIKitDeclared)
@@ -568,35 +476,6 @@ NS_REFINED_FOR_SWIFT @interface UIArrangementViewState : NSObject <NSCopying>
 @property (nonatomic, readonly) NSInteger zIndex;
 @end
 
-@interface UIDynamicBehavior : NSObject
-@property (copy, nonatomic) void (^action)(void);
-@property (copy, nonatomic, readonly) NSArray *childBehaviors;
-@property (nonatomic, readonly) UIDynamicAnimator *dynamicAnimator;
-- (void)addChildBehavior:(id)a0;
-- (void)removeChildBehavior:(id)a0;
-- (void)willMoveToAnimator:(id)a0;
-@end
-
-@interface UIAttachmentBehavior : UIDynamicBehavior
-@property (nonatomic, readwrite) CGPoint anchorPoint;
-@property (nonatomic, readonly) NSInteger attachedBehaviorType;
-@property (nonatomic, readwrite) UIFloatRange attachmentRange;
-@property (nonatomic, readwrite) double damping;
-@property (nonatomic, readwrite) double frequency;
-@property (nonatomic, readwrite) double frictionTorque;
-@property (copy, nonatomic, readonly) NSArray *items;
-@property (nonatomic, readwrite) double length;
-+ (id)fixedAttachmentWithItem:(id)a0 attachedToItem:(id)a1 attachmentAnchor:(CGPoint)a2;
-+ (id)limitAttachmentWithItem:(id)a0 offsetFromCenter:(UIOffset)a1 attachedToItem:(id)a2 offsetFromCenter:(UIOffset)a3;
-+ (id)pinAttachmentWithItem:(id)a0 attachedToItem:(id)a1 attachmentAnchor:(CGPoint)a2;
-+ (id)slidingAttachmentWithItem:(id)a0 attachedToItem:(id)a1 attachmentAnchor:(CGPoint)a2 axisOfTranslation:(CGVector)a3;
-+ (id)slidingAttachmentWithItem:(id)a0 attachmentAnchor:(CGPoint)a1 axisOfTranslation:(CGVector)a2;
-- (id)initWithItem:(id)a0 attachedToAnchor:(CGPoint)a1;
-- (id)initWithItem:(id)a0 attachedToItem:(id)a1;
-- (id)initWithItem:(id)a0 offsetFromCenter:(UIOffset)a1 attachedToAnchor:(CGPoint)a2;
-- (id)initWithItem:(id)a0 offsetFromCenter:(UIOffset)a1 attachedToItem:(id)a2 offsetFromCenter:(UIOffset)a3;
-@end
-
 @interface UIBackgroundConfiguration (UIKitDeclared)
 @property (nonatomic) NSUInteger edgesAddingLayoutMarginsToBackgroundInsets;
 @property (nonatomic) NSInteger imageContentMode;
@@ -645,4 +524,55 @@ NS_REFINED_FOR_SWIFT @interface UIArrangementViewState : NSObject <NSCopying>
 @interface UIBarButtonItemAppearance (UIKitDeclared) <NSSecureCoding>
 + (BOOL)supportsSecureCoding;
 - (void)encodeWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIBarButtonItemBadge (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIBarButtonItemGroup (UIKitDeclared) <NSCoding>
+- (void)encodeWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIBarItem (UIKitDeclared) <NSCoding, UIAccessibilityIdentification, UIAppearance>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
++ (id)appearance;
++ (id)appearanceForTraitCollection:(id)a0;
++ (id)appearanceForTraitCollection:(id)a0 whenContainedIn:(Class)a1;
++ (id)appearanceForTraitCollection:(id)a0 whenContainedInInstancesOfClasses:(id)a1;
++ (id)appearanceWhenContainedIn:(Class)a0;
++ (id)appearanceWhenContainedInInstancesOfClasses:(id)a0;
+- (void)encodeWithCoder:(NSCoder *)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIBarMinimization : NSObject <NSCopying, NSSecureCoding>
+@property (assign, nonatomic) NSInteger minimizationBehavior;
+@property (assign, nonatomic) NSInteger restorationBehavior;
+@property (assign, nonatomic) NSInteger safeAreaAdjustment;
+@end
+
+@interface UIBezierPath (UIKitDeclared) <NSSecureCoding>
++ (BOOL)supportsSecureCoding;
+- (void)encodeWithCoder:(NSCoder *)a0;
+- (id)initWithCoder:(NSCoder *)a0;
+@end
+
+@interface UIVisualEffect : NSObject <NSCopying, NSSecureCoding>
+@end
+
+@interface UIBlurEffect : UIVisualEffect
++ (id)effectWithStyle:(NSInteger)a0;
+@end
+
+@interface UIButton (UIKitDeclared) <NSCoding, UIAccessibilityContentSizeCategoryImageAdjusting, UISpringLoadedInteractionSupporting>
+@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
+@property (copy, nonatomic, readwrite) void (^pointerStyleProvider)(void) NS_REFINED_FOR_SWIFT;
+@property (nonatomic) NSInteger preferredMenuElementOrder;
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+@end
+
+@interface UIButtonConfiguration (UIKitDeclared)
+@property (nonatomic, readwrite, strong) UISymbolContentTransition *symbolContentTransition;
 @end
