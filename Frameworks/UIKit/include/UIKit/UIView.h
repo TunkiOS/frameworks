@@ -38,6 +38,9 @@ NS_SWIFT_UI_ACTOR
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a view with a frame in its (future) superview's coordinates.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
+/// Makes a view from an archive or nib: its geometry, appearance,
+/// subviews, constraints and layout values, under the keys nibs use.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The class of the layer that backs a view; subclasses override it.
 @property (class, nonatomic, readonly) Class layerClass;
