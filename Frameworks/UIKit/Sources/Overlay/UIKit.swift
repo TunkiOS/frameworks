@@ -415,103 +415,9 @@ extension UIFont.Weight {
   @available(visionOS, unavailable)
   public func symbolWeight() -> UIImage.SymbolWeight { fatalError("not implemented") }
 }
-@available(iOS 16.0, *)
-extension UIWindowScene.GeometryPreferences.iOS {
-  public var interfaceOrientations: UIInterfaceOrientationMask? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-}
-@available(iOS 16.0, macCatalyst 16.0, *)
-extension UIWindowScene.GeometryPreferences.Mac {
-  public var systemFrame: CoreFoundation.CGRect? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-}
 extension UIControl {
   @available(iOS 14.0, tvOS 14.0, *)
   @_Concurrency.MainActor @preconcurrency public func enumerateEventHandlers(_ iterator: (UIAction?, (Any?, ObjectiveC.Selector)?, UIControl.Event, inout Swift.Bool) -> Swift.Void) { fatalError("not implemented") }
-}
-@available(iOS 27.0, tvOS 27.0, visionOS 27.0, *)
-@available(watchOS, unavailable)
-extension UIBarButtonItemVisibilityPriority {
-  @available(iOS 27.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  @available(visionOS, unavailable)
-  public init(lowerThan other: UIBarButtonItemVisibilityPriority) { fatalError("not implemented") }
-  @available(iOS 27.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  @available(visionOS, unavailable)
-  public init(higherThan other: UIBarButtonItemVisibilityPriority) { fatalError("not implemented") }
-}
-@available(iOS 27.0, tvOS 27.0, macOS 27.0, visionOS 27.0, *)
-@available(watchOS, unavailable)
-extension UIBarButtonItemVisibilityPriority : Swift.Comparable {
-  public static func < (lhs: borrowing UIBarButtonItemVisibilityPriority, rhs: borrowing UIBarButtonItemVisibilityPriority) -> Swift.Bool { fatalError("not implemented") }
-}
-@available(iOS 18.0, *)
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-extension UIDocumentViewController.LaunchOptions {
-  @_Concurrency.MainActor @preconcurrency public var background: UIKit.UIBackgroundConfiguration {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-}
-@available(iOS 26.0, *)
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-@available(visionOS, unavailable)
-extension UINavigationItem {
-  @_Concurrency.MainActor @preconcurrency public var attributedTitle: Foundation.AttributedString? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor @preconcurrency public var attributedSubtitle: Foundation.AttributedString? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor @preconcurrency public var largeAttributedSubtitle: Foundation.AttributedString? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-}
-@available(iOS 16.0, *)
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-@preconcurrency @_Concurrency.MainActor public protocol UINavigationItemRenameDelegate : AnyObject {
-  @_Concurrency.MainActor @preconcurrency func navigationItem(_: UINavigationItem, didEndRenamingWith title: Swift.String)
-  @_Concurrency.MainActor @preconcurrency func navigationItemShouldBeginRenaming(_: UINavigationItem) -> Swift.Bool
-  @_Concurrency.MainActor @preconcurrency func navigationItem(_: UINavigationItem, willBeginRenamingWith suggestedTitle: Swift.String, selectedRange: Swift.Range<Swift.String.Index>) -> (Swift.String, Swift.Range<Swift.String.Index>)
-  @_Concurrency.MainActor @preconcurrency func navigationItem(_: UINavigationItem, shouldEndRenamingWith title: Swift.String) -> Swift.Bool
-}
-@available(iOS 16.0, *)
-extension UIKit.UINavigationItemRenameDelegate {
-  @_Concurrency.MainActor @preconcurrency public func navigationItemShouldBeginRenaming(_ navigationItem: UINavigationItem) -> Swift.Bool { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func navigationItem(_ navigationItem: UINavigationItem, willBeginRenamingWith suggestedTitle: Swift.String, selectedRange: Swift.Range<Swift.String.Index>) -> (Swift.String, Swift.Range<Swift.String.Index>) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func navigationItem(_ navigationItem: UINavigationItem, shouldEndRenamingWith title: Swift.String) -> Swift.Bool { fatalError("not implemented") }
-}
-extension UINavigationItem {
-  @available(iOS 16.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  /// The object that takes part in renaming from the title; not retained.
-  /// It is kept in the Objective-C property, which holds it weakly.
-  @_Concurrency.MainActor @preconcurrency weak public var renameDelegate: (any UIKit.UINavigationItemRenameDelegate)? {
-    get { value(forKey: "renameDelegate") as? any UIKit.UINavigationItemRenameDelegate }
-    set { setValue(newValue, forKey: "renameDelegate") }
-  }
-}
-@available(iOS 27.0, tvOS 27.0, visionOS 27.0, *)
-@available(watchOS, unavailable)
-extension UINavigationItem {
-  @_Concurrency.MainActor @preconcurrency public var navigationBarMinimization: UIKit.UIBarMinimization {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
 }
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
@@ -627,13 +533,6 @@ extension UIFocusItem {
     get { UIFocusSystem.__focusSystem(for: self)?.focusedItem === self }
   }
 }
-@available(iOS 17.0, tvOS 17.0, *)
-extension UIWindowScene.ActivationRequestOptions {
-  @_Concurrency.MainActor @preconcurrency public var placement: (any UIKit.UIWindowScenePlacement)? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-}
 @available(iOS 16.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
@@ -685,34 +584,6 @@ extension UIKit.UIIndirectScribbleInteractionDelegate {
 extension UIKit.UIIndirectScribbleInteractionDelegate {
   @_Concurrency.MainActor public func indirectScribbleInteraction(_ interaction: any UIInteraction, requestElementsIn rect: CoreFoundation.CGRect) async -> [Self.ElementIdentifier] { fatalError("not implemented") }
   @_Concurrency.MainActor public func indirectScribbleInteraction(_ interaction: any UIInteraction, focusElementIfNeeded elementIdentifier: Self.ElementIdentifier, referencePoint focusReferencePoint: CoreFoundation.CGPoint) async -> (any UIResponder & UITextInput)? { fatalError("not implemented") }
-}
-@available(iOS 17.0, tvOS 17.0, *)
-public struct UISceneSessionActivationRequest : Swift.Hashable {
-  public var role: UISceneSession.Role {
-    get { fatalError("not implemented") }
-  }
-  public var session: UISceneSession? {
-    get { fatalError("not implemented") }
-  }
-  public var userActivity: Foundation.NSUserActivity? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  public var options: UIScene.ActivationRequestOptions? {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  public init(role: UISceneSession.Role = .windowApplication, userActivity: Foundation.NSUserActivity? = nil, options: UIScene.ActivationRequestOptions? = nil) { fatalError("not implemented") }
-  public init(session: UISceneSession, userActivity: Foundation.NSUserActivity? = nil, options: UIScene.ActivationRequestOptions? = nil) { fatalError("not implemented") }
-  public static func == (a: UIKit.UISceneSessionActivationRequest, b: UIKit.UISceneSessionActivationRequest) -> Swift.Bool { fatalError("not implemented") }
-  public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-  public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 17.0, tvOS 17.0, *)
-extension UIApplication {
-  @_Concurrency.MainActor @preconcurrency public func activateSceneSession(for request: UIKit.UISceneSessionActivationRequest, errorHandler: ((any Swift.Error) -> Swift.Void)? = nil) { fatalError("not implemented") }
 }
 extension UIPasteboard {
   /// What pattern detection found in an item.
@@ -914,244 +785,6 @@ public struct UIImageReader {
   public func image(contentsOf fileURL: Foundation.URL) async -> UIImage? { fatalError("not implemented") }
   public func image(data: Foundation.Data) async -> UIImage? { fatalError("not implemented") }
 }
-@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-@available(watchOS, unavailable)
-extension UIScene {
-  @available(iOS 26.0, visionOS 26.0, tvOS 26.0, *)
-  @available(watchOS, unavailable)
-  public struct DestructionCondition : Swift.Hashable, Swift.Equatable, Swift.Sendable, Swift.CustomStringConvertible {
-    @available(visionOS 26.0, *)
-    @available(iOS, unavailable)
-    @available(watchOS, unavailable)
-    @available(tvOS, unavailable)
-    public static var userInitiatedDismissal: UIScene.DestructionCondition {
-    get { fatalError("not implemented") }
-  }
-    @available(visionOS 26.0, *)
-    @available(iOS, unavailable)
-    @available(watchOS, unavailable)
-    @available(tvOS, unavailable)
-    public static var systemDisconnection: UIScene.DestructionCondition {
-    get { fatalError("not implemented") }
-  }
-    public var description: Swift.String {
-    get { fatalError("not implemented") }
-  }
-    public static func == (a: UIScene.DestructionCondition, b: UIScene.DestructionCondition) -> Swift.Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-    public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-  }
-}
-extension UIBarButtonItem {
-  @available(iOS 14.0, tvOS 14.0, *)
-  @_Concurrency.MainActor @preconcurrency convenience public init(systemItem: UIBarButtonItem.SystemItem, primaryAction: UIAction? = nil, menu: UIMenu? = nil) { fatalError("not implemented") }
-  @available(iOS 14.0, tvOS 14.0, *)
-  @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String? = nil, image: UIImage? = nil, primaryAction: UIAction? = nil, menu: UIMenu? = nil) { fatalError("not implemented") }
-  @available(iOS 16.0, tvOS 16.0, *)
-  @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String?, image: UIImage?, target: Swift.AnyObject?, action: ObjectiveC.Selector?, menu: UIMenu? = nil) { fatalError("not implemented") }
-}
-extension UIBarButtonItem {
-  @available(iOS 16.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public func creatingOptionalGroup(customizationIdentifier: Swift.String, isInDefaultCustomization: Swift.Bool = true) -> UIBarButtonItemGroup { fatalError("not implemented") }
-}
-@available(iOS 17.0, tvOS 17.0, *)
-extension UIBarButtonItem {
-  @_Concurrency.MainActor @preconcurrency public func addSymbolEffect(_ effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func addSymbolEffect(_ effect: some Symbols.SymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func addSymbolEffect(_ effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func removeSymbolEffect(ofType effect: some Symbols.SymbolEffect & Symbols.DiscreteSymbolEffect & Symbols.IndefiniteSymbolEffect, options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func removeAllSymbolEffects(options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func setSymbolImage(_ image: UIImage, contentTransition: some Symbols.SymbolEffect & Symbols.ContentTransitionSymbolEffect, options: Symbols.SymbolEffectOptions = .default) { fatalError("not implemented") }
-}
-#if compiler(>=5.3) && $TildeSendable
-@available(anyAppleOS 27.1, *)
-@available(watchOS, unavailable)
-public struct UIOverlayArrangement : ~Swift.Sendable {
-  public struct ViewProperties : ~Swift.Sendable {
-    public var edge: NSDirectionalRectEdge {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  }
-  public init() { fatalError("not implemented") }
-  public var defaultViewProperties: UIKit.UIOverlayArrangement.ViewProperties {
-    get { fatalError("not implemented") }
-  }
-  public mutating func setViewProperties(_ properties: UIKit.UIOverlayArrangement.ViewProperties, for placement: UIArrangementViewController.ViewPlacement) { fatalError("not implemented") }
-  public func axes(_ axes: UIKit.UIAxis) -> UIKit.UIOverlayArrangement { fatalError("not implemented") }
-}
-#else
-@available(anyAppleOS 27.1, *)
-@available(watchOS, unavailable)
-public struct UIOverlayArrangement {
-  public struct ViewProperties {
-    public var edge: NSDirectionalRectEdge {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  }
-  public init() { fatalError("not implemented") }
-  public var defaultViewProperties: UIKit.UIOverlayArrangement.ViewProperties {
-    get { fatalError("not implemented") }
-  }
-  public mutating func setViewProperties(_ properties: UIKit.UIOverlayArrangement.ViewProperties, for placement: UIArrangementViewController.ViewPlacement) { fatalError("not implemented") }
-  public func axes(_ axes: UIKit.UIAxis) -> UIKit.UIOverlayArrangement { fatalError("not implemented") }
-}
-#endif
-@available(anyAppleOS 27.1, *)
-@available(watchOS, unavailable)
-extension UIArrangementViewController.Arrangement where Self == UIKit.UIOverlayArrangement {
-  @_alwaysEmitIntoClient public static var overlay: UIKit.UIOverlayArrangement {
-    get { fatalError("not implemented") }
-  }
-}
-#if compiler(>=5.3) && $TildeSendable
-@available(anyAppleOS 27.1, *)
-@available(watchOS, unavailable)
-public struct UISplitArrangement : ~Swift.Sendable {
-  public struct Dimension : Swift.Equatable, Swift.Hashable, Swift.Sendable {
-    public static var automatic: UIKit.UISplitArrangement.Dimension {
-    get { fatalError("not implemented") }
-  }
-    public static var intrinsic: UIKit.UISplitArrangement.Dimension {
-    get { fatalError("not implemented") }
-  }
-    public static func fractional(_ dimension: CoreFoundation.CGFloat) -> UIKit.UISplitArrangement.Dimension { fatalError("not implemented") }
-    public static func absolute(_ dimension: CoreFoundation.CGFloat) -> UIKit.UISplitArrangement.Dimension { fatalError("not implemented") }
-    public static func == (a: UIKit.UISplitArrangement.Dimension, b: UIKit.UISplitArrangement.Dimension) -> Swift.Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-    public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-  }
-  public struct DimensionRange : Swift.Equatable, Swift.Hashable, Swift.Sendable {
-    public var minimum: UIKit.UISplitArrangement.Dimension {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var preferred: UIKit.UISplitArrangement.Dimension {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var maximum: UIKit.UISplitArrangement.Dimension {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init() { fatalError("not implemented") }
-    public static func == (a: UIKit.UISplitArrangement.DimensionRange, b: UIKit.UISplitArrangement.DimensionRange) -> Swift.Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-    public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-  }
-  public struct ViewProperties : ~Swift.Sendable {
-    public var width: UIKit.UISplitArrangement.DimensionRange {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var height: UIKit.UISplitArrangement.DimensionRange {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var layoutPriority: CoreFoundation.CGFloat {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  }
-  public init() { fatalError("not implemented") }
-  public var defaultViewProperties: UIKit.UISplitArrangement.ViewProperties {
-    get { fatalError("not implemented") }
-  }
-  public mutating func setViewProperties(_ properties: UIKit.UISplitArrangement.ViewProperties, for placement: UIArrangementViewController.ViewPlacement) { fatalError("not implemented") }
-  public func axes(_ axes: UIKit.UIAxis) -> UIKit.UISplitArrangement { fatalError("not implemented") }
-}
-#else
-@available(anyAppleOS 27.1, *)
-@available(watchOS, unavailable)
-public struct UISplitArrangement {
-  public struct Dimension : Swift.Equatable, Swift.Hashable, Swift.Sendable {
-    public static var automatic: UIKit.UISplitArrangement.Dimension {
-    get { fatalError("not implemented") }
-  }
-    public static var intrinsic: UIKit.UISplitArrangement.Dimension {
-    get { fatalError("not implemented") }
-  }
-    public static func fractional(_ dimension: CoreFoundation.CGFloat) -> UIKit.UISplitArrangement.Dimension { fatalError("not implemented") }
-    public static func absolute(_ dimension: CoreFoundation.CGFloat) -> UIKit.UISplitArrangement.Dimension { fatalError("not implemented") }
-    public static func == (a: UIKit.UISplitArrangement.Dimension, b: UIKit.UISplitArrangement.Dimension) -> Swift.Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-    public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-  }
-  public struct DimensionRange : Swift.Equatable, Swift.Hashable, Swift.Sendable {
-    public var minimum: UIKit.UISplitArrangement.Dimension {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var preferred: UIKit.UISplitArrangement.Dimension {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var maximum: UIKit.UISplitArrangement.Dimension {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public init() { fatalError("not implemented") }
-    public static func == (a: UIKit.UISplitArrangement.DimensionRange, b: UIKit.UISplitArrangement.DimensionRange) -> Swift.Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-    public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-  }
-  public struct ViewProperties {
-    public var width: UIKit.UISplitArrangement.DimensionRange {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var height: UIKit.UISplitArrangement.DimensionRange {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-    public var layoutPriority: CoreFoundation.CGFloat {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  }
-  public init() { fatalError("not implemented") }
-  public var defaultViewProperties: UIKit.UISplitArrangement.ViewProperties {
-    get { fatalError("not implemented") }
-  }
-  public mutating func setViewProperties(_ properties: UIKit.UISplitArrangement.ViewProperties, for placement: UIArrangementViewController.ViewPlacement) { fatalError("not implemented") }
-  public func axes(_ axes: UIKit.UIAxis) -> UIKit.UISplitArrangement { fatalError("not implemented") }
-}
-#endif
-@available(anyAppleOS 27.1, *)
-@available(watchOS, unavailable)
-extension UIArrangementViewController.Arrangement where Self == UIKit.UISplitArrangement {
-  @_alwaysEmitIntoClient public static var split: UIKit.UISplitArrangement {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 17.0, *)
-public struct UIWindowSceneProminentPlacement : UIKit.UIWindowScenePlacement {
-  public init() { fatalError("not implemented") }
-  public static func == (a: UIKit.UIWindowSceneProminentPlacement, b: UIKit.UIWindowSceneProminentPlacement) -> Swift.Bool { fatalError("not implemented") }
-  public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-  public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 17.0, *)
-extension UIKit.UIWindowScenePlacement where Self == UIKit.UIWindowSceneProminentPlacement {
-  public static func prominent() -> Self { fatalError("not implemented") }
-}
 extension UIFontPickerViewController.Configuration {
   @available(iOS 18.0, visionOS 2.0, *)
   @available(tvOS, unavailable)
@@ -1160,19 +793,6 @@ extension UIFontPickerViewController.Configuration {
     get { fatalError("not implemented") }
     set { fatalError("not implemented") }
   }
-}
-@available(iOS 13.0, tvOS 14.0, *)
-@available(watchOS, unavailable)
-extension UIMenuBuilder {
-  @_Concurrency.MainActor @preconcurrency public func command(for action: ObjectiveC.Selector, propertyList: Any? = nil) -> UICommand? { fatalError("not implemented") }
-}
-@available(iOS 26.0, tvOS 26.0, *)
-@available(watchOS, unavailable)
-extension UIMenuBuilder {
-  @_Concurrency.MainActor @preconcurrency public func replace(command replacedAction: ObjectiveC.Selector, propertyList replacedPropertyList: Any? = nil, with replacementElements: [UIMenuElement]) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func remove(command removedAction: ObjectiveC.Selector, propertyList removedPropertyList: Any? = nil) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func insertElements(_ insertedElements: [UIMenuElement], beforeCommand siblingAction: ObjectiveC.Selector, propertyList siblingPropertyList: Any? = nil) { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func insertElements(_ insertedElements: [UIMenuElement], afterCommand siblingAction: ObjectiveC.Selector, propertyList siblingPropertyList: Any? = nil) { fatalError("not implemented") }
 }
 #if compiler(>=5.3) && $TildeSendable
 @available(iOS 13.4, *)
@@ -1460,25 +1080,6 @@ extension UITextFormattingViewController {
     case formattingStyle(Swift.String)
   }
 }
-@available(visionOS, introduced: 2.0, deprecated: 2.0, message: "UIWindowSceneReplacePlacement is deprecated. Use UIWindowScenePushPlacement instead.")
-@available(iOS, unavailable)
-@available(tvOS, unavailable)
-@available(macCatalyst, unavailable)
-public struct UIWindowSceneReplacePlacement : UIKit.UIWindowScenePlacement {
-  public init(replacing sceneSession: UISceneSession) { fatalError("not implemented") }
-  public static func == (a: UIKit.UIWindowSceneReplacePlacement, b: UIKit.UIWindowSceneReplacePlacement) -> Swift.Bool { fatalError("not implemented") }
-  public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-  public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-}
-@available(visionOS, introduced: 2.0, deprecated: 2.0, message: "UIWindowSceneReplacePlacement is deprecated. Use UIWindowScenePushPlacement instead.")
-@available(iOS, unavailable)
-@available(tvOS, unavailable)
-@available(macCatalyst, unavailable)
-extension UIKit.UIWindowScenePlacement where Self == UIKit.UIWindowSceneReplacePlacement {
-  public static func replacing(_ sceneSession: UISceneSession) -> Self { fatalError("not implemented") }
-}
 @available(iOS 17.0, tvOS 17.0, *)
 @available(watchOS, unavailable)
 @_Concurrency.MainActor public protocol UITraitChangeObservable {
@@ -1565,61 +1166,10 @@ extension UIBarButtonItem {
     }
   }
 }
-@available(visionOS 2.0, *)
-@available(iOS, unavailable)
-@available(tvOS, unavailable)
-@available(macCatalyst, unavailable)
-public struct UIWindowScenePushPlacement : UIKit.UIWindowScenePlacement {
-  public init(target sceneSession: UISceneSession) { fatalError("not implemented") }
-  public static func == (a: UIKit.UIWindowScenePushPlacement, b: UIKit.UIWindowScenePushPlacement) -> Swift.Bool { fatalError("not implemented") }
-  public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-  public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-}
-@available(visionOS 2.0, *)
-@available(iOS, unavailable)
-@available(tvOS, unavailable)
-@available(macCatalyst, unavailable)
-extension UIKit.UIWindowScenePlacement where Self == UIKit.UIWindowScenePushPlacement {
-  public static func push(onto sceneSession: UISceneSession) -> Self { fatalError("not implemented") }
-}
 @available(iOS 27.1, tvOS 27.1, *)
 @available(watchOS, unavailable)
 extension UITraitCollection {
   public static var systemTraitsAffectingVerticalBarEdge: [UIKit.UITrait] {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 14.0, tvOS 14.0, *)
-@available(watchOS, unavailable)
-@preconcurrency public struct NSDiffableDataSourceSectionTransaction<SectionIdentifierType, ItemIdentifierType> : @unchecked Swift.Sendable where SectionIdentifierType : Swift.Hashable, SectionIdentifierType : Swift.Sendable, ItemIdentifierType : Swift.Hashable, ItemIdentifierType : Swift.Sendable {
-  public var sectionIdentifier: SectionIdentifierType {
-    get { fatalError("not implemented") }
-  }
-  public var initialSnapshot: UIKit.NSDiffableDataSourceSectionSnapshot<ItemIdentifierType> {
-    get { fatalError("not implemented") }
-  }
-  public var finalSnapshot: UIKit.NSDiffableDataSourceSectionSnapshot<ItemIdentifierType> {
-    get { fatalError("not implemented") }
-  }
-  public var difference: Swift.CollectionDifference<ItemIdentifierType> {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 14.0, tvOS 14.0, *)
-@available(watchOS, unavailable)
-@preconcurrency public struct NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType> : @unchecked Swift.Sendable where SectionIdentifierType : Swift.Hashable, SectionIdentifierType : Swift.Sendable, ItemIdentifierType : Swift.Hashable, ItemIdentifierType : Swift.Sendable {
-  public var initialSnapshot: UIKit.NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> {
-    get { fatalError("not implemented") }
-  }
-  public var finalSnapshot: UIKit.NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> {
-    get { fatalError("not implemented") }
-  }
-  public var difference: Swift.CollectionDifference<ItemIdentifierType> {
-    get { fatalError("not implemented") }
-  }
-  public var sectionTransactions: [UIKit.NSDiffableDataSourceSectionTransaction<SectionIdentifierType, ItemIdentifierType>] {
     get { fatalError("not implemented") }
   }
 }
@@ -2254,16 +1804,6 @@ extension UIKeyCommand {
   @available(watchOS, unavailable)
   @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String = "", subtitle: Swift.String? = nil, image: UIImage? = nil, selectedImage: UIImage? = nil, preferredImageVisibility: UIMenuElement.ImageVisibility = .automatic, action: ObjectiveC.Selector, input: Swift.String, modifierFlags: UIKeyModifierFlags = [], propertyList: Any? = nil, alternates: [UICommandAlternate] = [], discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off) { fatalError("not implemented") }
 }
-@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-@available(watchOS, unavailable)
-extension UIScene {
-  @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public var destructionConditions: Swift.Set<UIScene.DestructionCondition> {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-}
 @available(iOS 18.0, visionOS 26.0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
@@ -2319,13 +1859,6 @@ extension UIFocusSystem {
   /// The focus system of the environment's window scene.
   @_Concurrency.MainActor @preconcurrency public class func focusSystem(for environment: any UIFocusEnvironment) -> UIFocusSystem? { __focusSystem(for: environment) }
 }
-@available(watchOS, unavailable)
-extension NSCollectionLayoutGroup {
-  @available(iOS, introduced: 16.0, deprecated: 16.0, renamed: "horizontal(layoutSize:repeatingSubitem:count:)")
-  @_Concurrency.MainActor @preconcurrency public class func horizontalGroup(with size: NSCollectionLayoutSize, repeatingSubitem subitem: NSCollectionLayoutItem, count: Swift.Int) -> NSCollectionLayoutGroup { fatalError("not implemented") }
-  @available(iOS, introduced: 16.0, deprecated: 16.0, renamed: "vertical(layoutSize:repeatingSubitem:count:)")
-  @_Concurrency.MainActor @preconcurrency public class func verticalGroup(with size: NSCollectionLayoutSize, repeatingSubitem subitem: NSCollectionLayoutItem, count: Swift.Int) -> NSCollectionLayoutGroup { fatalError("not implemented") }
-}
 @available(swift, deprecated: 4.2, message: "Use the overload of UIApplicationMain where the type of the second parameter is UnsafeMutablePointer<UnsafeMutablePointer<Int8>?>, which is the same as the type of CommandLine.unsafeArgv.")
 @available(watchOS, deprecated: 2.0, message: "Use the overload of UIApplicationMain where the type of the second parameter is UnsafeMutablePointer<UnsafeMutablePointer<Int8>?>, which is the same as the type of CommandLine.unsafeArgv.")
 @available(watchOS, unavailable)
@@ -2336,26 +1869,6 @@ extension UIApplicationDelegate {
   @available(iOS 2.0, *)
   @available(watchOS, unavailable)
   @_alwaysEmitIntoClient @_Concurrency.MainActor @preconcurrency public static func main() { fatalError("not implemented") }
-}
-@available(iOS 16.0, *)
-@available(watchOS, unavailable)
-extension UIApplication {
-  @available(iOS 16.0, *)
-  @available(watchOS, unavailable)
-  nonisolated public static var openNotificationSettingsURLString: Swift.String { fatalError("not implemented") }
-}
-@available(iOS 18.2, *)
-@available(visionOS, unavailable)
-@available(macCatalyst, unavailable)
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-extension UIApplication {
-  @available(iOS 18.2, *)
-  @available(visionOS, unavailable)
-  @available(macCatalyst, unavailable)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  nonisolated public func isDefault(_ category: UIApplication.Category) throws -> Swift.Bool { fatalError("not implemented") }
 }
 @available(iOS 18.0, *)
 extension UIViewController.Transition {
@@ -2424,46 +1937,6 @@ extension UITraitCollection {
     self.init(traitsFrom: [UITraitCollection.__traitCollection(systemPrefersReducedResourceUsage: systemPrefersReducedResourceUsage)])
   }
 }
-@available(iOS 18.0, visionOS 2.0, *)
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-extension UITabSidebarItem {
-  @available(iOS 18.0, visionOS 2.0, *)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  public enum Content {
-    case tab(UITab)
-    case action(UIAction)
-  }
-  @_Concurrency.MainActor @preconcurrency public var content: UITabSidebarItem.Content {
-    get { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor @preconcurrency public var configurationState: UIKit.UICellConfigurationState {
-    get { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor @preconcurrency public var contentConfiguration: any UIKit.UIContentConfiguration {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor @preconcurrency public var backgroundConfiguration: UIKit.UIBackgroundConfiguration {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor @preconcurrency public var accessories: [UIKit.UICellAccessory] {
-    get { fatalError("not implemented") }
-    set { fatalError("not implemented") }
-  }
-  @_Concurrency.MainActor @preconcurrency public func defaultContentConfiguration() -> UIKit.UIListContentConfiguration { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency public func defaultBackgroundConfiguration() -> UIKit.UIBackgroundConfiguration { fatalError("not implemented") }
-}
-@available(iOS 18.0, visionOS 2.0, *)
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-extension UITabSidebarItem.Request {
-  @_Concurrency.MainActor @preconcurrency public var content: UITabSidebarItem.Content {
-    get { fatalError("not implemented") }
-  }
-}
 @available(iOS 17.0, *)
 @available(tvOS, unavailable)
 extension UIPopoverPresentationControllerSourceItem {
@@ -2476,19 +1949,6 @@ extension UITextView {
     get { fatalError("not implemented") }
     set { fatalError("not implemented") }
   }
-}
-@available(iOS 17.0, tvOS 17.0, *)
-public struct UIWindowSceneStandardPlacement : UIKit.UIWindowScenePlacement {
-  public init() { fatalError("not implemented") }
-  public static func == (a: UIKit.UIWindowSceneStandardPlacement, b: UIKit.UIWindowSceneStandardPlacement) -> Swift.Bool { fatalError("not implemented") }
-  public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-  public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 17.0, tvOS 17.0, *)
-extension UIKit.UIWindowScenePlacement where Self == UIKit.UIWindowSceneStandardPlacement {
-  public static func standard() -> Self { fatalError("not implemented") }
 }
 @available(iOS 17.0, visionOS 1.0, *)
 @available(tvOS, unavailable)
@@ -2520,66 +1980,6 @@ extension UIHoverStyle : Swift.Sendable {
 }
 @available(iOS 17.0, tvOS 17.0, *)
 public protocol UIWindowScenePlacement : Swift.Hashable {
-}
-@available(anyAppleOS 27.1, *)
-@available(watchOS, unavailable)
-extension UIArrangementViewController {
-  @available(anyAppleOS 27.1, *)
-  @available(watchOS, unavailable)
-  public struct ViewPlacement : Swift.Equatable, Swift.Hashable, Swift.Sendable {
-    public static var primary: UIArrangementViewController.ViewPlacement {
-    get { fatalError("not implemented") }
-  }
-    public static var secondary: UIArrangementViewController.ViewPlacement {
-    get { fatalError("not implemented") }
-  }
-    public static func == (a: UIArrangementViewController.ViewPlacement, b: UIArrangementViewController.ViewPlacement) -> Swift.Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-    public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-  }
-  @available(anyAppleOS 27.1, *)
-  @available(watchOS, unavailable)
-  public protocol Arrangement {
-    associatedtype ViewProperties
-    var defaultViewProperties: Self.ViewProperties { get }
-    mutating func setViewProperties(_ properties: Self.ViewProperties, for placement: UIArrangementViewController.ViewPlacement)
-  }
-  #if compiler(>=5.3) && $TildeSendable
-  @available(anyAppleOS 27.1, *)
-  @available(watchOS, unavailable)
-  public struct ViewState : ~Swift.Sendable {
-    public var zIndex: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-    public var splitAxis: UIKit.UIAxis {
-    get { fatalError("not implemented") }
-  }
-    public var isHidden: Swift.Bool {
-    get { fatalError("not implemented") }
-  }
-  }
-  #else
-  @available(anyAppleOS 27.1, *)
-  @available(watchOS, unavailable)
-  public struct ViewState {
-    public var zIndex: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-    public var splitAxis: UIKit.UIAxis {
-    get { fatalError("not implemented") }
-  }
-    public var isHidden: Swift.Bool {
-    get { fatalError("not implemented") }
-  }
-  }
-  #endif
-  @_Concurrency.MainActor @preconcurrency final public func updateArrangement<A>(_ arrangement: A, animated: Swift.Bool = false) where A : UIArrangementViewController.Arrangement { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency final public func state(for placement: UIArrangementViewController.ViewPlacement) -> UIArrangementViewController.ViewState? { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency final public func viewController(for placement: UIArrangementViewController.ViewPlacement) -> UIViewController? { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency final public func placement(for viewController: UIViewController) -> UIArrangementViewController.ViewPlacement? { fatalError("not implemented") }
-  @_Concurrency.MainActor @preconcurrency final public func setViewController(_ viewController: UIViewController?, for placement: UIArrangementViewController.ViewPlacement, animated: Swift.Bool = false) { fatalError("not implemented") }
 }
 @available(iOS 16.0, *)
 extension UIPasteControl.Configuration {
@@ -2681,12 +2081,6 @@ public var UIPrintNoContentError: Swift.Int { fatalError("not implemented") }
 public var UIPrintUnknownImageFormatError: Swift.Int { fatalError("not implemented") }
 @available(swift, obsoleted: 4.2, renamed: "UIPrintError.Code.jobFailed.rawValue")
 public var UIPrintJobFailedError: Swift.Int { fatalError("not implemented") }
-extension UIStoryboard {
-  @available(iOS 13.0, tvOS 13.0, *)
-  @_Concurrency.MainActor @preconcurrency public func instantiateInitialViewController<ViewController>(creator: ((Foundation.NSCoder) -> ViewController?)? = nil) -> ViewController? where ViewController : UIViewController { fatalError("not implemented") }
-  @available(iOS 13.0, tvOS 13.0, *)
-  @_Concurrency.MainActor @preconcurrency public func instantiateViewController<ViewController>(identifier: Swift.String, creator: ((Foundation.NSCoder) -> ViewController?)? = nil) -> ViewController where ViewController : UIViewController { fatalError("not implemented") }
-}
 @available(iOS 7.0, *)
 extension UIAccessibilityTraits : Swift.OptionSet {
   @available(iOS 7.0, *)
@@ -2709,14 +2103,6 @@ extension UIImage {
 extension UIImage {
   convenience public init?(systemName name: Swift.String, variableValue: Swift.Double, configuration: UIImage.Configuration? = nil) { fatalError("not implemented") }
   convenience public init?(named name: Swift.String, in bundle: Foundation.Bundle? = nil, variableValue: Swift.Double, configuration: UIImage.Configuration? = nil) { fatalError("not implemented") }
-}
-@available(iOS 15.0, *)
-extension UIWindowScene.ActivationConfiguration {
-  convenience public init(userActivity: Foundation.NSUserActivity, options: UIWindowScene.ActivationRequestOptions? = nil, preview: UITargetedPreview? = nil) { fatalError("not implemented") }
-}
-@available(iOS 15.0, *)
-extension UIWindowScene.ActivationAction {
-  @_Concurrency.MainActor @preconcurrency convenience public init(title: Swift.String? = nil, subtitle: Swift.String? = nil, image: UIImage? = nil, identifier: UIAction.Identifier? = nil, discoverabilityTitle: Swift.String? = nil, attributes: UIMenuElement.Attributes = [], alternate: UIAction? = nil, _ configuration: @escaping UIWindowScene.ActivationAction.ConfigurationProvider) { fatalError("not implemented") }
 }
 @available(iOS 13.0, tvOS 17.0, *)
 extension UIContextMenuConfiguration {
@@ -2887,12 +2273,6 @@ extension UIKit.UIIndirectScribbleInteraction : Swift.Sendable {}
 @available(iOS 13.0, tvOS 13.0, *)
 @available(watchOS, unavailable)
 extension UIKit.UICollectionViewDiffableDataSource : Swift.Sendable {}
-@available(anyAppleOS 27.1, *)
-@available(watchOS, unavailable)
-extension UIKit.UIOverlayArrangement : UIArrangementViewController.Arrangement {}
-@available(anyAppleOS 27.1, *)
-@available(watchOS, unavailable)
-extension UIKit.UISplitArrangement : UIArrangementViewController.Arrangement {}
 @available(iOS 13.4, *)
 extension UIKit.UIPointerEffect.TintMode : Swift.Hashable {}
 @available(iOS 26.0, *)
@@ -2967,27 +2347,6 @@ extension Foundation.AttributeScopes.UIKitAttributes.AdaptiveImageGlyphAttribute
 @available(iOS 13.0, tvOS 13.0, *)
 @available(watchOS, unavailable)
 extension UIKit.UITableViewDiffableDataSource : Swift.Sendable {}
-#if !targetEnvironment(macCatalyst)
-@available(iOS 18.2, *)
-@available(visionOS, unavailable)
-@available(macCatalyst, unavailable)
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-extension UIApplication.CategoryDefaultError {
-  @available(iOS 18.2, *)
-  @available(visionOS, unavailable)
-  @available(macCatalyst, unavailable)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  nonisolated public static var statusLastProvidedDateErrorKey: Swift.String { fatalError("not implemented") }
-  @available(iOS 18.2, *)
-  @available(visionOS, unavailable)
-  @available(macCatalyst, unavailable)
-  @available(tvOS, unavailable)
-  @available(watchOS, unavailable)
-  nonisolated public static var retryAvailableDateErrorKey: Swift.String { fatalError("not implemented") }
-}
-#endif
 
 
 
