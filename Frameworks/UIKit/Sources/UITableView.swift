@@ -486,6 +486,11 @@ extension UITableView {
             cell.prepareForReuse()
             return cell
         }
+        if table.cellClasses[identifier] == nil, let nib = table.cellNibs[identifier] {
+            let made = nib.instantiate(withOwner: nil, options: nil).first(where: { $0 is UITableViewCell }) as? UITableViewCell
+            made?.cell.reuseIdentifier = identifier
+            return made
+        }
         guard let cellClass = table.cellClasses[identifier] else { return nil }
         let made = unsafeBitCast(cellClass, to: CellMaking.Type.self).init(style: 0, reuseIdentifier: identifier)
         return made as? UITableViewCell
@@ -515,6 +520,11 @@ extension UITableView {
             view.prepareForReuse()
             return view
         }
+        if table.headerFooterClasses[identifier] == nil, let nib = table.headerFooterNibs[identifier] {
+            let made = nib.instantiate(withOwner: nil, options: nil).first(where: { $0 is UITableViewHeaderFooterView }) as? UITableViewHeaderFooterView
+            made?.headerFooter.reuseIdentifier = identifier
+            return made
+        }
         guard let viewClass = table.headerFooterClasses[identifier] else { return nil }
         return unsafeBitCast(viewClass, to: HeaderFooterMaking.Type.self).init(reuseIdentifier: identifier) as? UITableViewHeaderFooterView
     }
@@ -522,12 +532,14 @@ extension UITableView {
     /// Registers the class cells are made of for an identifier; nil takes it away.
     @objc(registerClass:forCellReuseIdentifier:) func register(_ cellClass: AnyClass?, forCellReuseIdentifier identifier: String) {
         table.cellClasses[identifier] = cellClass
+        table.cellNibs[identifier] = nil
     }
 
     /// Registers the class header and footer views are made of for an identifier; nil takes it away.
     @objc(registerClass:forHeaderFooterViewReuseIdentifier:)
     func register(_ aClass: AnyClass?, forHeaderFooterViewReuseIdentifier identifier: String) {
         table.headerFooterClasses[identifier] = aClass
+        table.headerFooterNibs[identifier] = nil
     }
 
     // MARK: Focus and drag
@@ -948,6 +960,8 @@ final class TableRecord {
 
     var style = UITableView.Style.plain
     var prefetchingEnabled = true
+    var cellNibs: [String: UINib] = [:]
+    var headerFooterNibs: [String: UINib] = [:]
     var rowHeight = TableMetrics.automatic
     var sectionHeaderHeight = TableMetrics.automatic
     var sectionFooterHeight = TableMetrics.automatic
