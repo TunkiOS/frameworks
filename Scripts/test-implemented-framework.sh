@@ -38,6 +38,10 @@ fi
 # An umbrella framework's headers include those of the frameworks inside it.
 nested=$sdk/System/Library/Frameworks/$name.framework/Frameworks
 [ ! -d "$nested" ] || flags+=(-F "$nested")
+# A framework inside an umbrella framework includes the headers of the others there.
+for inside in "$sdk"/System/Library/Frameworks/*.framework/Frameworks/"$name.framework"; do
+    [ ! -d "$inside" ] || flags+=(-F "${inside%/*}")
+done
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" \
     ${flags[@]+"${flags[@]}"} \
     Frameworks/"$name"/Tests/*.swift -framework "$name" -Xlinker -rpath -Xlinker "$PWD/$out" \
