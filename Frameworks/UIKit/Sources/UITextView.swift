@@ -41,6 +41,7 @@ final class TextViewValues {
 extension UITextView {
     @nonobjc final let textView = TextViewValues()
     @nonobjc final let input = TextInputValues()
+    @nonobjc final let extras = TextEditingExtras()
 
     /// Reading from an archive is not written yet; this stops the program with a message.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
@@ -347,6 +348,65 @@ extension UITextView {
         }
         guard let target, !target.isEmpty, mayChange(target, to: "") else { return }
         if let change = input.editing.deleteBackward() { apply(change) }
+    }
+
+    // MARK: Editing actions
+
+    /// The state the standard editing actions are judged by.
+    @nonobjc final var editState: TextEditState {
+        TextEditState(selection: input.editing.selection, length: input.editing.length, editable: textView.editable, active: isFirstResponder,
+                      pasteboardHasText: UIPasteboard.general.hasStrings)
+    }
+
+    /// QUIRK: a text view that is not the first responder offers only copy, and that only with a selection;
+    /// observed on Mac Catalyst 27.0, pinned by TextInputTests.
+    @objc(canPerformAction:withSender:) public override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if let edit = TextEditAction(selectorName: NSStringFromSelector(action)) { return editState.allows(edit) }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    /// Puts the selected text, with its attributes, on the general pasteboard.
+    @objc(copy:) public override func copy(_ sender: Any?) {
+        guard editState.allows(.copy) else { return }
+        UIPasteboard.general.string = input.editing.text(in: input.editing.selection)
+    }
+
+    /// Copies the selection, then deletes it.
+    @objc(cut:) public override func cut(_ sender: Any?) {
+        guard editState.allows(.cut) else { return }
+        UIPasteboard.general.string = input.editing.text(in: input.editing.selection)
+        replaceSelection(with: "")
+    }
+
+    /// Puts the pasteboard's text in place of the selection.
+    @objc(paste:) public override func paste(_ sender: Any?) {
+        guard editState.allows(.paste), let text = UIPasteboard.general.string else { return }
+        replaceSelection(with: text)
+    }
+
+    /// Deletes the selection.
+    @objc(delete:) public override func delete(_ sender: Any?) {
+        guard editState.allows(.delete) else { return }
+        replaceSelection(with: "")
+    }
+
+    /// QUIRK: select picks the word at the insertion point, and select all the whole text, whether or not the view
+    /// is the first responder; observed on Mac Catalyst 27.0, pinned by TextInputTests.
+    @objc(select:) public override func select(_ sender: Any?) {
+        guard let span = TextBoundaries(units: input.editing.units).selectionSpan(at: input.editing.selection.location) else { return }
+        selectedRange = NSRange(location: span.location, length: span.length)
+    }
+
+    /// Selects the whole text.
+    @objc(selectAll:) public override func selectAll(_ sender: Any?) {
+        selectedRange = NSRange(location: 0, length: input.editing.length)
+    }
+
+    /// Replaces the selection, asking the delegate first.
+    @nonobjc final func replaceSelection(with text: String) {
+        let target = input.editing.selection
+        guard mayChange(target, to: text) else { return }
+        apply(input.editing.replace(target, with: text))
     }
 
     // MARK: UITextInput
