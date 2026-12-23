@@ -1,24 +1,38 @@
 # GLKit
 
-The public C and Objective-C interface of GLKit for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+[GLKit](https://developer.apple.com/documentation/glkit): vectors, matrices and quaternions for OpenGL, stacks of matrices, and
+textures from pictures.
 
-## What is here
+## Layout
 
-- 25 headers, with the declarations the SDK fixes.
-- Placeholders for 15 classes and 48 functions (`Sources/Placeholders.m`).
-- 13 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+- `include/GLKit`: the declarations the SDK fixes.
+- `Private/Sources/GLKitPrivate`: matrices, rotations, vertex formats, and the pixels of pictures. It builds on Linux.
+- `Sources`: the C functions and classes. OpenGL, Image I/O and AppKit are the system's.
 
-## What is not
+## Behavior
 
-- Inline functions, which compile into the program: `GLKMathDegreesToRadians`, `GLKMathRadiansToDegrees`, `GLKMatrix3Add`, `GLKMatrix3GetColumn`, `GLKMatrix3GetMatrix2`, `GLKMatrix3GetRow`, `GLKMatrix3Make`, `GLKMatrix3MakeAndTranspose`, `GLKMatrix3MakeRotation`, `GLKMatrix3MakeScale`, `GLKMatrix3MakeWithArray`, `GLKMatrix3MakeWithArrayAndTranspose` and 161 more.
-- Function-like macros: `OPENGLES_DEPRECATED`.
-- Constants whose value could not be read here: `GLKMatrix3Identity`, `GLKMatrix4Identity`, `GLKQuaternionIdentity`.
+The tests expect what Apple's GLKit does, and pass with it too. These are different on purpose:
+
+- What errors say. Their domains and codes are the same.
+- A matrix that has no inverse is told from one that has. Apple's often returns large numbers for it.
+- Every image can become a texture. Apple's takes only those with alpha or nothing in the first byte.
+- Colors of an image that are multiplied by alpha already aren't multiplied again.
+
+## Not implemented
+
+- The effects and their properties (`GLKBaseEffect` and the others), and meshes from Model I/O (`GLKMesh` and its buffers): each
+  method stops the program (`Sources/Placeholders.m`).
+- Inline functions, which compile into the program: programs that are built with these headers lack `GLKMatrix4Multiply`,
+  `GLKVector3Make` and the others.
+- Images of asset catalogs in other sizes, and compressed textures in PVR files.
+- iOS, with `GLKView` and `GLKViewController`, which need OpenGL ES.
 - Exports that no public header declares, and any Swift interface.
 
 ## Checking
 
 ```sh
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh GLKit
+swift test --filter GLKitPrivateTests
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh GLKit .build/scaffolds/GLKit
 Scripts/check-scaffold.py GLKit
 ```
