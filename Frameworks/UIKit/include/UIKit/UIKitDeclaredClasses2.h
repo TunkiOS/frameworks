@@ -2,16 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UITableViewCell (UIKitDeclared) <NSCoding, UIGestureRecognizerDelegate>
-@end
-
-@interface UITextDropProposal : UIDropProposal <NSCopying>
-@property (nonatomic) NSUInteger dropAction;
-@property (nonatomic) NSUInteger dropPerformer;
-@property (nonatomic) NSUInteger dropProgressMode;
-@property (nonatomic) BOOL useFastSameViewOperations;
-@end
-
 @interface UITextField (UIKitDeclared) <UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting, UITextDraggable, UITextDroppable, UITextPasteConfigurationSupporting>
 @end
 
@@ -44,7 +34,6 @@ NS_REFINED_FOR_SWIFT @interface UITextFormattingViewControllerChangeValue : NSOb
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
 @property (nonatomic) BOOL accessibilityIgnoresInvertColors;
 @property (copy, nonatomic, readonly) NSString *appliedContentSizeCategoryLimitsDescription;
-@property (copy, nonatomic) UICornerConfiguration *cornerConfiguration NS_REFINED_FOR_SWIFT;
 @property (nonatomic, strong) UIView *maskView;
 @property (copy, nonatomic) NSString *maximumContentSizeCategory;
 @property (copy, nonatomic) NSString *minimumContentSizeCategory;
