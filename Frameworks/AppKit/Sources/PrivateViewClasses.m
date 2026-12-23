@@ -2,6 +2,7 @@
 #if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
 #import <float.h>
+#import <objc/runtime.h>
 
 // Private views, cells, items and colors that programs look up by name or
 // subclass. They are Objective-C classes so that their symbols are exported;
@@ -278,6 +279,27 @@ static void CheckSpaceIdentifier(Class cls, NSString *identifier, NSString *own)
 }
 @end
 
+/// The measurements a table uses.
+@interface NSTableView (StyleData)
+@property (nullable, setter=_setStyleData:) NSTableViewStyleData *_styleData;
+@end
+
+static char StyleDataKey;
+
+@implementation NSTableView (StyleData)
+// QUIRK: a table has measurements before any are set, and none after nil is
+// set. Observed on macOS 27.0.1, pinned by PrivateMemberTests.
+- (NSTableViewStyleData *)_styleData {
+    id data = objc_getAssociatedObject(self, &StyleDataKey);
+    return data == NSNull.null ? nil : data ?: [NSTableViewStyleData defaultStyleData];
+}
+- (void)_setStyleData:(NSTableViewStyleData *)data {
+    objc_setAssociatedObject(self, &StyleDataKey, data ?: (id)NSNull.null, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    self.needsLayout = YES;
+    self.needsDisplay = YES;
+}
+@end
+
 /// A text field cell with an image before its text.
 @interface NSImageTextFieldCell : NSTextFieldCell
 @property (nonatomic, strong) NSImage *image;
@@ -337,5 +359,52 @@ static void CheckSpaceIdentifier(Class cls, NSString *identifier, NSString *own)
 - (void)selectWithFrame:(NSRect)frame inView:(NSView *)view editor:(NSText *)editor delegate:(id)delegate start:(NSInteger)start length:(NSInteger)length {
     [super selectWithFrame:[self titleRectForBounds:frame] inView:view editor:editor delegate:delegate start:start length:length];
 }
+@end
+// MARK: - Hosting a view laid out by constraints
+
+/// A view that holds another, for a program that lays out its own views by
+/// frame. The held view fills it and its alignment insets are the held view's.
+// QUIRK: it starts with the held view's size, the size that fits leaves the
+// insets out and sizeToFit adds them, and it has no intrinsic size. Observed on
+// macOS 27.0.1 by hosting a label, pinned by PrivateMemberTests.
+@interface _NSConstraintBasedLayoutHostingView : NSView
+@property (nonatomic, strong, nullable) NSView *hostedView;
+- (instancetype)initWithHostedView:(nullable NSView *)view;
+- (NSSize)sizeThatFits:(NSSize)size;
+- (void)_layoutMetricsInvalidatedForHostedView;
+@end
+
+@implementation _NSConstraintBasedLayoutHostingView
++ (BOOL)requiresConstraintBasedLayout { return YES; }
+- (instancetype)initWithHostedView:(NSView *)view {
+    if ((self = [super initWithFrame:(NSRect){NSZeroPoint, view.frame.size}])) self.hostedView = view;
+    return self;
+}
+- (void)setHostedView:(NSView *)view {
+    if (_hostedView == view) return;
+    NSView *old = _hostedView;
+    _hostedView = view;
+    [old removeFromSuperview];
+    if (view) [self addSubview:view];
+    [self _layoutMetricsInvalidatedForHostedView];
+}
+- (void)willRemoveSubview:(NSView *)subview {
+    [super willRemoveSubview:subview];
+    if (subview == _hostedView) _hostedView = nil;
+}
+- (void)layout {
+    [super layout];
+    if (_hostedView) _hostedView.frame = self.bounds;
+}
+- (NSSize)fittingSize { return _hostedView ? _hostedView.fittingSize : super.fittingSize; }
+- (NSEdgeInsets)alignmentRectInsets { return _hostedView ? _hostedView.alignmentRectInsets : super.alignmentRectInsets; }
+- (NSSize)sizeThatFits:(NSSize)size { return [self alignmentRectForFrame:(NSRect){NSZeroPoint, self.fittingSize}].size; }
+- (void)sizeToFit { [self setFrameSize:[self frameForAlignmentRect:(NSRect){NSZeroPoint, [self sizeThatFits:self.frame.size]}].size]; }
+- (void)_layoutMetricsInvalidatedForHostedView {
+    self.needsUpdateConstraints = YES;
+    self.needsLayout = YES;
+    [self invalidateIntrinsicContentSize];
+}
+- (void)_intrinsicContentSizeInvalidatedForChildView:(NSView *)view { [self _layoutMetricsInvalidatedForHostedView]; }
 @end
 #endif
