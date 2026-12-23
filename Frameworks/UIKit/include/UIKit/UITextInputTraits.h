@@ -194,6 +194,24 @@ typedef NS_OPTIONS(NSUInteger, UIWritingToolsResultOptions) {
     UIWritingToolsResultPresentationIntent API_AVAILABLE(ios(26.0), visionos(26.0)) = 1 << 4,
 } API_AVAILABLE(ios(18.0), visionos(2.4)) API_UNAVAILABLE(tvos, watchos);
 
+/// The rules a password must follow, in the password rules language, for the keyboard to suggest a password by.
+NS_SWIFT_UI_ACTOR
+API_AVAILABLE(ios(12.0)) API_UNAVAILABLE(watchos)
+@interface UITextInputPasswordRules : NSObject <NSSecureCoding, NSCopying>
+/// The rules, as given.
+@property (nonatomic, readonly) NSString *passwordRulesDescriptor;
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+/// Makes rules from a descriptor; the class factory calls it.
+- (instancetype)initWithCompatDescriptor:(NSString *)descriptor NS_DESIGNATED_INITIALIZER NS_SWIFT_NAME(init(_compatDescriptor:));
+@end
+
+/// The class factory, which Swift reaches as an initializer.
+@interface UITextInputPasswordRules (UITextInputPasswordRulesFactories)
+/// Rules from a descriptor such as "required: upper; minlength: 8;". The descriptor is kept as it is.
++ (instancetype)passwordRulesWithDescriptor:(NSString *)passwordRulesDescriptor;
+@end
+
 /// What a text field holds, such as a name or a one-time code, so the keyboard can offer it.
 typedef NSString * UITextContentType NS_TYPED_ENUM;
 

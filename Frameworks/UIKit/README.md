@@ -731,6 +731,55 @@ What the library must keep to:
   set, and reach bar items when their bar enters a window; a responder's
   Touch Bar, kept once `makeTouchBar` makes one.
 
+- Text input and editing: the standard editing actions of `UITextField` and
+  `UITextView` (`canPerformAction:withSender:` for cut, copy, paste, delete,
+  select and select all by first responder, editability, selection and
+  secure entry, and the actions themselves on `UIPasteboard`);
+  `UIEditMenuInteraction` and `UIEditMenuConfiguration` (the menu is built
+  from the delegate or the suggested actions, and nothing is shown outside a
+  window), `UIMenuController` and `UIMenuItem` over it; `UIFindInteraction`,
+  `UIFindSession`, `UITextSearchingFindSession` (searching, ordering,
+  highlighting, replacing one or all) and `UITextSearchOptions`, with
+  `UITextView` searchable through the Objective-C and Swift protocols and
+  `findInteractionEnabled`; `UITextInputMode` (the preferred language and
+  emoji), `UITextInputAssistantItem` (empty groups), `UITextInputContext`,
+  `UITextInputPasswordRules`, `UITextPlaceholder`, `UIDictationPhrase`,
+  `UILexicon`, `UIInputSuggestion` and the conversation context classes;
+  `UIInputView`, `UIInputViewController` (its proxy has no document,
+  the lexicon comes back empty), a responder's input views and assistant
+  item, the keyboard layout guide (the keyboard is always away; tracked
+  constraints are turned on only in a window); `UISearchTextField` and
+  `UISearchToken` (a token stands for one character before the text; tokens
+  are not drawn as chips), and a search bar's `searchTextField`, which holds
+  its text and placeholder; `NSShadow`, drawn under text by string drawing
+  and TextKit; `NSTextAttachment` (data, picture, bounds, view provider
+  classes by file type), `NSTextAttachmentViewProvider` and attachment
+  strings; `UITextInteraction` (no gestures), `UITextSelectionDisplayInteraction`
+  with `UIStandardTextCursorView`, `UITextCursorDropPositionAnimator`,
+  `UITextFormattingCoordinator` (no font panel), `UITextItem.MenuConfiguration`
+  and its preview, `UIWritingToolsCoordinator.Context`, the `NSString`
+  drawing and sizing methods that take a font (laid out through the
+  attribute ones; the font shrinks a point at a time), attribute fixing of
+  mutable attributed strings (fonts and stray attachments),
+  `UITextDragPreviewRenderer` (the picture and line rectangles of dragged
+  text), the `UITextFormattingViewController` configuration classes, and
+  attributed strings as plain text documents and item provider data (plain
+  text and archived strings); the interaction state,
+  paste configuration, sizing rule and drag options of text fields and views.
+  Standing in for what cannot be done here: `UITextLoupeSession` begins no
+  session, `UIWritingToolsCoordinator.isWritingToolsAvailable` is NO and the
+  coordinator stays inactive, starts no text effects and shows no grammar
+  suggestions, text views install no drag or drop
+  interaction, `dataDetectorTypes` detects nothing, searches run at once on
+  the main thread, the assistant item has none of the system's shortcut
+  groups, `captureTextFromCamera:` is not offered, and turning on secure
+  entry does not select the text, `UITextFormattingViewController` shows an
+  empty view, `NSAdaptiveImageGlyph` accepts no content (its format is not
+  published), and RTF, RTFD, HTML and web archive documents end in an
+  error. Not written: `UITextDropProposal` (it builds on the drag and drop
+  classes) and `UITextItem` itself (made only by text views, which have no
+  item interactions here).
+
 ## Declared, not written
 
 The rest of UIKit's public Objective-C interface is declared by generated
@@ -828,8 +877,9 @@ notifications are kept, never shown), alternate icons, battery and proximity
 (unknown and off), geometry requests of a window scene (refused), `UIScreen`'s
 modes and coordinate space,
 compositing of layer borders, shadows, masks, 3D transforms and sublayers that
-are not views, `initWithCoder:`; `UISearchBar.searchTextField` (it needs
-`UISearchTextField`), editing in a search bar, search suggestions,
+are not views, `initWithCoder:`; presses (`UIPress`, `UIPressesEvent`) and the press
+methods of `UIResponder`; typing into a search bar (its search text field is
+not one of its subviews), search suggestions,
 `UISearchTab`, the sidebar of a tab bar controller, the inspector column,
 split view gestures and display mode button actions, the More controller's
 list and customizing sheet, large titles,
@@ -863,8 +913,7 @@ and animated images; PDF renderers; wide color in renderers (the range is kept);
 the template color of a context whose fill color was set through Core Graphics
 and not `UIColor`; text attributes other than those listed, shrinking text to
 fit; key presses reaching key commands, drawing menus, previews and
-animators of context menus, deferred menu elements, input views and text
-input, user activities; table swipe actions, row actions, section index,
+animators of context menus, deferred menu elements, user activities; table swipe actions, row actions, section index,
 separators, drag and drop, prefetching and self-sizing cells; the collection
 view parts listed above and the compositional layout; and every other class and
 function of UIKit.
@@ -880,13 +929,13 @@ configuration and ticks; a switch's title and images when drawn; reading any
 control from an archive.
 and not `UIColor`; text attributes other than those listed (a label's shadow
 is kept, not drawn); in `UITextField` and `UITextView`, touch and pointer
-editing (selection handles, loupes, the edit menu), drag and drop, pasting,
-data detectors, find, writing tools, text shadows (`NSShadow` is not written)
-and reading either from an archive; in TextKit, typesetters (`NSTypesetter` is not in UIKit's
+editing gestures, drawing the edit menu and the find bar, drag and drop,
+data detection, and reading either from an archive (see "Text input and
+editing" below for what stands in); in TextKit, typesetters (`NSTypesetter` is not in UIKit's
 interface; the layout manager breaks lines itself), attachments' views,
 vertical layout, hyphenation, and drawing text blocks' backgrounds and
 borders;
-reading a label from an archive; key commands and menu building, input views,
+reading a label from an archive; key commands and menu building,
 user activities, and every other class and function of UIKit.
 
 Of the interactions: drags to and from other apps (a drag runs only in the

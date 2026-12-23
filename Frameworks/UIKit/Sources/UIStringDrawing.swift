@@ -83,6 +83,7 @@ private func prepared(_ source: NSAttributedString) -> NSAttributedString {
         if let kern = attributes[NSAttributedString.Key("NSKern")] as? NSNumber {
             converted[NSAttributedString.Key(kCTKernAttributeName as String)] = kern
         }
+        if let shadow = attributes[TextShadows.key] as? NSShadow { converted[TextShadows.carried] = shadow }
         made.addAttributes(converted, range: range)
     }
     return made
@@ -246,7 +247,7 @@ private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, 
         ctx.scaleBy(x: 1, y: -1)
         ctx.textMatrix = .identity
         ctx.textPosition = .zero
-        CTLineDraw(drawn, ctx)
+        TextShadows.draw(drawn, in: ctx)
         ctx.restoreGState()
         top += line.height
     }
@@ -315,5 +316,32 @@ extension NSAttributedString {
     /// The rectangle the text takes in a size.
     @objc(boundingRectWithSize:options:context:) func boundingRect(with size: CGSize, options: NSStringDrawingOptions, context: NSStringDrawingContext?) -> CGRect {
         measure(self, size: size, options: options, context: context)
+    }
+}
+
+/// The shadows of drawn text: a line whose runs have none is drawn whole, and one with shadows run by run, each with its own.
+enum TextShadows {
+    /// The attribute that holds a run's shadow.
+    static let key = NSAttributedString.Key("NSShadow")
+    /// The key the shadow travels under in text prepared for Core Text, which has no shadow attribute of its own.
+    static let carried = NSAttributedString.Key("UIKitCompatShadow")
+
+    /// Draws a line at the context's text position.
+    static func draw(_ line: CTLine, in context: CGContext) {
+        let runs = CTLineGetGlyphRuns(line) as! [CTRun]
+        guard runs.contains(where: { shadow(of: $0) != nil }) else {
+            CTLineDraw(line, context)
+            return
+        }
+        for run in runs {
+            context.saveGState()
+            shadow(of: run)?.apply(to: context)
+            CTRunDraw(run, context, CFRange(location: 0, length: 0))
+            context.restoreGState()
+        }
+    }
+
+    private static func shadow(of run: CTRun) -> NSShadow? {
+        (CTRunGetAttributes(run) as NSDictionary)[carried.rawValue] as? NSShadow
     }
 }

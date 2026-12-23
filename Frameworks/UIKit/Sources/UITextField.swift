@@ -61,6 +61,7 @@ final class TextFieldValues {
 extension UITextField {
     @nonobjc final let field = TextFieldValues()
     @nonobjc final let input = TextInputValues()
+    @nonobjc final let extras = TextEditingExtras()
 
     /// Reading from an archive is not written yet; this stops the program with a message.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
@@ -480,6 +481,75 @@ extension UITextField {
         }
         guard let target, !target.isEmpty, mayChange(target, to: "") else { return }
         if let change = input.editing.deleteBackward() { apply(change) }
+    }
+
+    // MARK: Editing actions
+
+    /// The state the standard editing actions are judged by.
+    @nonobjc final var editState: TextEditState {
+        TextEditState(selection: input.editing.selection, length: input.editing.length, editable: isEnabled, active: field.editing,
+                      secure: input.traits.secure, pasteboardHasText: UIPasteboard.general.hasStrings)
+    }
+
+    /// QUIRK: a field that is not being edited offers only copy, and that only with a selection and when the text is
+    /// not secure; observed on Mac Catalyst 27.0, pinned by TextInputTests. The standard actions follow the
+    /// selection; anything else goes to UIResponder.
+    @objc(canPerformAction:withSender:) public override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if let edit = TextEditAction(selectorName: NSStringFromSelector(action)) { return editState.allows(edit) }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    /// Puts the selected text on the general pasteboard.
+    @objc(copy:) public override func copy(_ sender: Any?) {
+        guard editState.allows(.copy) else { return }
+        UIPasteboard.general.string = input.editing.text(in: input.editing.selection)
+    }
+
+    /// Copies the selection, then deletes it.
+    @objc(cut:) public override func cut(_ sender: Any?) {
+        guard editState.allows(.cut) else { return }
+        UIPasteboard.general.string = input.editing.text(in: input.editing.selection)
+        replaceSelection(with: "")
+    }
+
+    /// Puts the pasteboard's text, on one line, in place of the selection.
+    @objc(paste:) public override func paste(_ sender: Any?) {
+        guard editState.allows(.paste), let text = UIPasteboard.general.string else { return }
+        replaceSelection(with: singleLinePaste(text))
+    }
+
+    /// Deletes the selection.
+    @objc(delete:) public override func delete(_ sender: Any?) {
+        guard editState.allows(.delete) else { return }
+        replaceSelection(with: "")
+    }
+
+    /// Selects the word at the insertion point, while the field is edited.
+    @objc(select:) public override func select(_ sender: Any?) {
+        guard field.editing, let span = TextBoundaries(units: input.editing.units).selectionSpan(at: input.editing.selection.location) else { return }
+        selectSpan(span)
+    }
+
+    /// Selects the whole text, while the field is edited.
+    /// QUIRK: a field that is not being edited keeps its selection; observed on Mac Catalyst 27.0, pinned by
+    /// TextInputTests.
+    @objc(selectAll:) public override func selectAll(_ sender: Any?) {
+        guard field.editing else { return }
+        selectSpan(TextSpan(location: 0, length: input.editing.length))
+    }
+
+    /// Replaces the selection, asking the delegate first.
+    @nonobjc final func replaceSelection(with text: String) {
+        let target = input.editing.selection
+        guard mayChange(target, to: text) else { return }
+        apply(input.editing.replace(target, with: text))
+    }
+
+    /// Selects a span and tells the delegate.
+    @nonobjc final func selectSpan(_ span: TextSpan) {
+        input.editing.select(span)
+        field.delegate?.textFieldDidChangeSelection?(self)
+        setNeedsDisplay()
     }
 
     // MARK: UITextInput
