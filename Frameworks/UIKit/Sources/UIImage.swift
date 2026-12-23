@@ -24,6 +24,9 @@ final class ImageRecord {
     /// The configuration of the image, and whether it is a symbol.
     var configuration: UIImage.Configuration?
     var isSymbol = false
+    /// The system symbol the image draws, so that a new configuration can
+    /// draw it again.
+    var symbolName: String?
     var flipsForRightToLeft = false
     /// The asset the image belongs to.
     var asset: UIImageAsset?
@@ -44,6 +47,7 @@ final class ImageRecord {
         baseline = other.baseline
         configuration = other.configuration
         isSymbol = other.isSymbol
+        symbolName = other.symbolName
         flipsForRightToLeft = other.flipsForRightToLeft
         asset = other.asset
         ciImage = other.ciImage
