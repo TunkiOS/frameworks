@@ -1,48 +1,10 @@
-// The Core Foundation type of input sources, and the text input constants.
+// The text input constants: exported data, which Swift cannot define. The
+// input source type is in TextInputSources.swift.
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
 #endif
 #if !defined(__APPLE__) || TARGET_OS_OSX
 #include <HIToolbox/HIToolbox.h>
-#include <pthread.h>
-
-// Core Foundation's class registration, which Apple's and the portable Core
-// Foundation both export. The SDK has no header for it, so it is named here
-// with a pointer to the class record rather than the record's type.
-#define HITOOLBOX_SYMBOL2(prefix, name) #prefix #name
-#define HITOOLBOX_SYMBOL1(prefix, name) HITOOLBOX_SYMBOL2(prefix, name)
-#define HITOOLBOX_SYMBOL(name) HITOOLBOX_SYMBOL1(__USER_LABEL_PREFIX__, name)
-extern CFTypeID HIToolboxRegisterClass(const void *runtimeClass) __asm__(HITOOLBOX_SYMBOL(_CFRuntimeRegisterClass));
-extern CFTypeRef HIToolboxCreateInstance(CFAllocatorRef allocator, CFTypeID type, CFIndex extraBytes,
-                                         unsigned char *category) __asm__(HITOOLBOX_SYMBOL(_CFRuntimeCreateInstance));
-
-// A class with no callbacks: instances compare by identity and hold no
-// bytes of their own. The Swift side keeps what each one describes.
-// QUIRK: the type's description is "TSMInputSource"; observed with
-// CFCopyTypeIDDescription(TISInputSourceGetTypeID()) on macOS 27.0, pinned by
-// Tests/TextInputSourcesABI.c.
-static const struct {
-    CFIndex version;
-    const char *name;
-    const void *callbacks[10];
-} inputSourceClass = { .version = 0, .name = "TSMInputSource" };
-static CFTypeID inputSourceType;
-static pthread_once_t inputSourceOnce = PTHREAD_ONCE_INIT;
-
-static void registerInputSourceClass(void) {
-    inputSourceType = HIToolboxRegisterClass(&inputSourceClass);
-}
-
-__attribute__((visibility("hidden")))
-CFTypeID HIToolboxInputSourceTypeID(void) {
-    pthread_once(&inputSourceOnce, registerInputSourceClass);
-    return inputSourceType;
-}
-
-__attribute__((visibility("hidden")))
-CFTypeRef HIToolboxCreateInputSourceReference(void) {
-    return HIToolboxCreateInstance(kCFAllocatorDefault, HIToolboxInputSourceTypeID(), 0, NULL);
-}
 
 // The constants hold the strings the system's do: several property keys are
 // spelled with the older "TSMInputSourceProperty" prefix.
