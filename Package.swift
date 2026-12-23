@@ -219,7 +219,9 @@ if !withoutCoreText {
 let frameworksDirectory = Context.packageDirectory + "/Frameworks"
 for name in (try? FileManager.default.contentsOfDirectory(atPath: frameworksDirectory))?.sorted() ?? [] {
     let folder = frameworksDirectory + "/" + name
+    // Some have no logic of their own, and so no private module.
     guard FileManager.default.fileExists(atPath: folder + "/BuildsAlone"),
+          FileManager.default.fileExists(atPath: folder + "/Private"),
           !FileManager.default.fileExists(atPath: folder + "/Private/PackageBuild") else { continue }
     let directory = "Frameworks/\(name)/Private"
     products.append(.library(name: "\(name)Private", targets: ["\(name)Private"]))
