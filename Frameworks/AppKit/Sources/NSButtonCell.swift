@@ -164,7 +164,40 @@ extension NSButtonCell {
             isBordered = false
             buttonImagePosition = .imageLeading
             alignment = .natural
+            showCheckImages()
         }
+    }
+
+    /// Makes an archived button whose pictures are named a check box, a
+    /// radio button, or a triangle that follows its state.
+    @nonobjc final func applyImageSource(_ name: String) {
+        switch name {
+        case "NSSwitch": buttonKind = .switch
+        case "NSRadioButton": buttonKind = .radio
+        default: return
+        }
+        buttonShowsStateBy = [.contentsCell]
+        buttonHighlightsBy = [.contentsCell]
+        showCheckImages()
+    }
+
+    /// A check box or radio button without an image of its own has pictures of it off and on.
+    /// QUIRK: its image is 18 points square and there is an alternate image; observed on macOS 27.0 with checkboxWithTitle:, pinned by NibStateTests.
+    @nonobjc private final func showCheckImages() {
+        guard image == nil else { return }
+        let kind = buttonKind
+        func picture(_ state: NSControl.StateValue) -> NSImage {
+            NSImage._appKitImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
+                let cell = NSButtonCell()
+                cell.setButtonType(kind)
+                cell.imagePosition = .imageOnly
+                cell.state = state
+                cell.drawCheck(rect)
+                return true
+            }
+        }
+        image = picture(.off)
+        buttonAlternateImage = picture(.on)
     }
 
     // MARK: The value is the state
