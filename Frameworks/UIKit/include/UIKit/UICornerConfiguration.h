@@ -51,7 +51,7 @@ __attribute__((objc_subclassing_restricted))
 @interface UIView (UICornerConfiguration)
 /// The view's corners; every corner unspecified until set. Setting one makes
 /// the layer's corners continuous.
-@property (nonatomic, copy) UICornerConfiguration *cornerConfiguration API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
+@property (nonatomic, copy, nonnull) UICornerConfiguration *cornerConfiguration API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 @end
 
 NS_ASSUME_NONNULL_END
