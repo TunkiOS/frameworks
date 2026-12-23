@@ -41,6 +41,7 @@ extension NSSliderCell {
     @objc(initWithCoder:) public required init(coder: NSCoder) {
         super.init(coder: coder)
         setUpSlider()
+        applyArchivedSliderState(coder)
     }
 
     /// Makes a slider cell.
@@ -286,6 +287,12 @@ extension NSSliderCell {
     @objc public override func continueTracking(last lastPoint: NSPoint, current currentPoint: NSPoint, in controlView: NSView) -> Bool {
         moveKnob(to: currentPoint)
         return true
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeSliderCellState(coder)
     }
 }
 #endif
