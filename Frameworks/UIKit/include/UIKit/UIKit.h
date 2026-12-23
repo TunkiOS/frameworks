@@ -288,4 +288,5 @@
 #import <UIKit/NSAdaptiveImageGlyph.h>
 #import <UIKit/UITextDragPreviewRenderer.h>
 #import <UIKit/UITextFormattingViewController.h>
+#import <UIKit/UIConfigurationColorTransformer.h>
 #import <UIKit/UIKitDeclared.h>

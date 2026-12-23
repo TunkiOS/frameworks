@@ -404,6 +404,12 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
     hasher.combine(_object.strokeOutset)
     hasher.combine(_shadow)
   }
+  /// The configuration's hash.
+  public var hashValue: Swift.Int {
+    var hasher = Swift.Hasher()
+    hash(into: &hasher)
+    return hasher.finalize()
+  }
 }
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)

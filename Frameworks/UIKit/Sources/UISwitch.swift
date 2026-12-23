@@ -20,26 +20,39 @@ extension UISwitch {
 
     /// Makes an off switch at the origin.
     @objc override init() {
-        super.init(frame: CGRect(origin: .zero, size: SwitchRecord.size))
+        super.init(frame: CGRect(origin: .zero, size: SwitchRecord.initialSize))
     }
 
-    /// Makes an off switch at the frame's origin, at the switch's own size.
+    /// Makes an off switch at the frame's origin, at the size of its style.
+    /// QUIRK: in the Mac idiom a new switch is a 16 point check box whatever frame it is given; observed on
+    /// Mac Catalyst 27.0, pinned by runSwitchTitleTests.
     @objc(initWithFrame:) override init(frame: CGRect) {
-        super.init(frame: CGRect(origin: frame.origin, size: SwitchRecord.size))
+        super.init(frame: CGRect(origin: frame.origin, size: SwitchRecord.initialSize))
     }
 
-    /// The frame; its size is always the switch's own.
-    /// QUIRK: a switch keeps its 63 by 28 point size whatever frame it is given, though its bounds can change; observed on Mac Catalyst 27.0, pinned by runValueControlTests.
+    /// The frame; a sliding switch keeps its own size, a check box takes the frame given.
+    /// QUIRK: a sliding switch keeps its 63 by 28 point size (68 by 30 in the Mac idiom) whatever frame it is
+    /// given, though its bounds can change, and a check box keeps any frame; observed on Mac Catalyst 27.0,
+    /// pinned by runValueControlTests and runSwitchTitleTests.
     @objc public override var frame: CGRect {
         get { super.frame }
-        set { super.frame = CGRect(origin: newValue.origin, size: SwitchRecord.size) }
+        set { super.frame = style == .checkbox ? newValue : CGRect(origin: newValue.origin, size: SwitchRecord.slidingSize) }
     }
 
-    /// The switch's own size.
-    @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize { SwitchRecord.size }
+    /// The switch's own size: the sliding size, or a check box and its title.
+    @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
+        style == .checkbox ? switchRecord.checkboxSize : SwitchRecord.slidingSize
+    }
 
-    /// QUIRK: the intrinsic size is two points narrower than the frame, 61 by 28; observed on Mac Catalyst 27.0, pinned by runValueControlTests.
-    @objc public override var intrinsicContentSize: CGSize { CGSize(width: SwitchRecord.size.width - 2, height: SwitchRecord.size.height) }
+    /// The size the switch wants.
+    /// QUIRK: outside the Mac idiom the intrinsic size is two points narrower than the frame, 61 by 28; in it a
+    /// sliding switch wants its 68 by 30 frame and a check box its box and title; observed on Mac Catalyst 27.0,
+    /// pinned by runValueControlTests and runSwitchTitleTests.
+    @objc public override var intrinsicContentSize: CGSize {
+        if style == .checkbox { return switchRecord.checkboxSize }
+        let size = SwitchRecord.slidingSize
+        return SwitchRecord.isMacIdiom ? size : CGSize(width: size.width - 2, height: size.height)
+    }
 
     /// Whether it is on.
     @objc(isOn) final func onGetter() -> Bool { switchRecord.on }
@@ -67,32 +80,54 @@ extension UISwitch {
         set { switchRecord.thumbTint = newValue; setNeedsDisplay() }
     }
 
-    /// Kept, not drawn.
+    /// An image for the on side; kept, and not drawn, as the documentation says of current systems.
     @objc var onImage: UIImage? {
         get { switchRecord.onImage }
         set { switchRecord.onImage = newValue }
     }
 
-    /// Kept, not drawn.
+    /// An image for the off side; kept, and not drawn, as the documentation says of current systems.
     @objc var offImage: UIImage? {
         get { switchRecord.offImage }
         set { switchRecord.offImage = newValue }
     }
 
-    /// The check box style's text.
+    /// The text beside a check box, in the Mac idiom only.
+    /// QUIRK: outside the Mac idiom setting a title raises _UICatalystUnsupportedMacIdiomBehavior; observed on
+    /// Mac Catalyst 27.0, pinned by runSwitchTitleTests.
     @objc var title: String? {
         get { switchRecord.title }
-        set { switchRecord.title = newValue }
+        set {
+            guard SwitchRecord.isMacIdiom else {
+                NSException(name: NSExceptionName("_UICatalystUnsupportedMacIdiomBehavior"),
+                            reason: "setTitle: on UISwitch is only supported when running Catalyst apps in the Mac Idiom.",
+                            userInfo: nil).raise()
+                return
+            }
+            switchRecord.title = newValue
+            invalidateIntrinsicContentSize()
+            setNeedsDisplay()
+        }
     }
 
-    /// The style drawn: sliding, unless a check box was asked for.
-    /// QUIRK: a switch whose preferred style is automatic is drawn sliding (style 2); observed on Mac Catalyst 27.0, pinned by runValueControlTests.
-    @objc var style: UISwitch.Style { switchRecord.preferredStyle == .checkbox ? .checkbox : .sliding }
+    /// The style drawn: a check box in the Mac idiom unless sliding was asked for, sliding elsewhere.
+    /// QUIRK: outside the Mac idiom every switch slides (style 2), a check box asked for included; in it the
+    /// automatic style is a check box; observed on Mac Catalyst 27.0 in both idioms, pinned by
+    /// runValueControlTests and runSwitchTitleTests.
+    @objc var style: UISwitch.Style {
+        guard SwitchRecord.isMacIdiom else { return .sliding }
+        return switchRecord.preferredStyle == .sliding ? .sliding : .checkbox
+    }
 
-    /// The style asked for.
+    /// The style asked for; a switch that becomes sliding takes the sliding size.
     @objc var preferredStyle: UISwitch.Style {
         get { switchRecord.preferredStyle }
-        set { switchRecord.preferredStyle = newValue; setNeedsDisplay() }
+        set {
+            switchRecord.preferredStyle = newValue
+            if style == .sliding, frame.size != SwitchRecord.slidingSize { frame = frame }
+            invalidateIntrinsicContentSize()
+            setNeedsDisplay()
+        }
     }
 
     /// A tap that lifts inside flips the switch and sends value changed, before the touch's own events.
@@ -103,10 +138,15 @@ extension UISwitch {
         sendActions(for: .valueChanged)
     }
 
-    /// A track with a round knob at the end the value is at.
+    /// A track with a round knob at the end the value is at, or a check box and its title.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
-        let box = CGRect(x: bounds.minX, y: bounds.midY - 14, width: min(bounds.width, SwitchRecord.size.width), height: 28)
+        if style == .checkbox {
+            drawCheckbox(in: ctx)
+            return
+        }
+        let size = SwitchRecord.slidingSize
+        let box = CGRect(x: bounds.minX, y: bounds.midY - size.height / 2, width: min(bounds.width, size.width), height: size.height)
         let trackColor = isOn ? (onTintColor ?? UIColor.systemGreen) : ControlDrawing.track
         ControlDrawing.fill(box, radius: box.height / 2, color: ControlDrawing.dimmed(trackColor, enabled: isEnabled), in: ctx)
         let knobSide = box.height - 4
@@ -115,10 +155,48 @@ extension UISwitch {
     }
 }
 
+extension UISwitch {
+    /// A rounded box at the left, filled with the tint and checked when on, and the title after it.
+    @nonobjc func drawCheckbox(in ctx: CGContext) {
+        let side = CGFloat(SwitchMetrics.checkboxSide)
+        let box = CGRect(x: bounds.minX, y: bounds.midY - side / 2, width: side, height: side)
+        if isOn {
+            ControlDrawing.fill(box, radius: 3.5, color: ControlDrawing.dimmed(onTintColor ?? tintColor ?? .systemBlue, enabled: isEnabled), in: ctx)
+            ctx.saveGState()
+            ctx.setStrokeColor(UIColor.white.cgColor)
+            ctx.setLineWidth(2)
+            ctx.setLineCap(.round)
+            ctx.setLineJoin(.round)
+            ctx.move(to: CGPoint(x: box.minX + 4, y: box.midY))
+            ctx.addLine(to: CGPoint(x: box.minX + 7, y: box.maxY - 4.5))
+            ctx.addLine(to: CGPoint(x: box.maxX - 4, y: box.minY + 4.5))
+            ctx.strokePath()
+            ctx.restoreGState()
+        } else {
+            ControlDrawing.fill(box, radius: 3.5, color: ControlDrawing.track, in: ctx)
+            ControlDrawing.fill(box.insetBy(dx: 1, dy: 1), radius: 2.5, color: ControlDrawing.knob, in: ctx)
+        }
+        guard let text = switchRecord.titleText(enabled: isEnabled) else { return }
+        let size = text.size()
+        text.draw(at: CGPoint(x: box.maxX + CGFloat(SwitchMetrics.titleGap), y: bounds.midY - size.height / 2))
+    }
+}
+
 /// A switch's values, in an object of their own.
 final class SwitchRecord {
-    /// QUIRK: a switch is 63 by 28 points; observed on Mac Catalyst 27.0, pinned by runValueControlTests.
-    static let size = CGSize(width: 63, height: 28)
+    /// Whether switches follow the Mac idiom: check boxes with titles, and a larger sliding size.
+    static var isMacIdiom: Bool { UIDevice.current.userInterfaceIdiom == .mac }
+
+    /// The size of a sliding switch in the current idiom.
+    static var slidingSize: CGSize {
+        let size = SwitchMetrics.slidingSize(macIdiom: isMacIdiom)
+        return CGSize(width: size.width, height: size.height)
+    }
+
+    /// The size a new switch has: a check box in the Mac idiom, sliding elsewhere.
+    static var initialSize: CGSize {
+        isMacIdiom ? CGSize(width: SwitchMetrics.checkboxSide, height: SwitchMetrics.checkboxSide) : slidingSize
+    }
 
     var on = false
     var onTint: UIColor?
@@ -127,4 +205,18 @@ final class SwitchRecord {
     var offImage: UIImage?
     var title: String?
     var preferredStyle: UISwitch.Style = .automatic
+
+    /// The title in the check box's font, or nil when there is none.
+    func titleText(enabled: Bool) -> NSAttributedString? {
+        guard let title, !title.isEmpty else { return nil }
+        return NSAttributedString(string: title, attributes: [
+            .font: UIFont.systemFont(ofSize: CGFloat(SwitchMetrics.titleFontSize)),
+            .foregroundColor: ControlDrawing.dimmed(UIColor.label, enabled: enabled)])
+    }
+
+    /// A check box's size with its title.
+    var checkboxSize: CGSize {
+        let width = titleText(enabled: true).map { Double($0.size().width) } ?? 0
+        return CGSize(width: SwitchMetrics.checkboxWidth(titleWidth: width), height: SwitchMetrics.checkboxSide)
+    }
 }

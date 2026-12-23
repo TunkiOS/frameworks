@@ -77,6 +77,11 @@ extension UIButton {
     @objc public override func layoutSubviews() {
         super.layoutSubviews()
         if buttonRecord.needsConfigurationUpdate { updateConfiguration() }
+        // A configured button shows its text in its labels, so laying it out makes them.
+        if buttonRecord.configuration != nil {
+            _ = titleLabel
+            _ = subtitleLabel
+        }
         updateContentViews()
     }
 
@@ -428,14 +433,30 @@ final class ButtonRecord {
             tint: button.tintColor)
     }
 
-    /// A configuration's subtitle in its font, or nil.
-    func subtitleText() -> NSAttributedString? {
+    /// A configuration's subtitle in its font and color, through the subtitle transformer, or nil.
+    func subtitleText(of button: UIButton) -> NSAttributedString? {
         guard let configuration, let subtitle = configuration.attributedSubtitle, subtitle.length > 0 else { return nil }
-        let styled = NSMutableAttributedString(attributedString: subtitle)
-        if styled.attribute(.font, at: 0, effectiveRange: nil) == nil {
-            styled.addAttribute(.font, value: ButtonContentRecord.subtitleFont(size: configuration.configurationRecord.buttonSize),
-                                range: NSRange(location: 0, length: styled.length))
-        }
+        return ButtonRecord.styled(subtitle, font: ButtonContentRecord.subtitleFont(size: configuration.configurationRecord.buttonSize),
+                                   color: configurationForegroundColor(of: button),
+                                   transformer: configuration.subtitleTextAttributesTransformer)
+    }
+
+    /// A configuration's text with the font and color it lacks at its start, then each run's attributes
+    /// passed through the transformer.
+    /// QUIRK: the transformer is given the attributes the text is drawn with, its own font in place of the
+    /// configuration's when it has one, and what it returns is what the label shows; observed with a title
+    /// font of 9 points and transformers setting font, color and kern on Mac Catalyst 27.0, pinned by
+    /// runTextTransformerTests.
+    static func styled(_ text: NSAttributedString, font: UIFont, color: UIColor,
+                       transformer: (([NSAttributedString.Key: Any]) -> [NSAttributedString.Key: Any])?) -> NSAttributedString {
+        let styled = NSMutableAttributedString(attributedString: text)
+        let whole = NSRange(location: 0, length: styled.length)
+        if styled.attribute(.font, at: 0, effectiveRange: nil) == nil { styled.addAttribute(.font, value: font, range: whole) }
+        if styled.attribute(.foregroundColor, at: 0, effectiveRange: nil) == nil { styled.addAttribute(.foregroundColor, value: color, range: whole) }
+        guard let transformer else { return styled }
+        var runs: [(NSRange, [NSAttributedString.Key: Any])] = []
+        styled.enumerateAttributes(in: whole) { attributes, range, _ in runs.append((range, attributes)) }
+        for (range, attributes) in runs { styled.setAttributes(transformer(attributes), range: range) }
         return styled
     }
 
@@ -452,7 +473,7 @@ final class ButtonRecord {
 
     /// The subtitle's size, rounded up.
     func subtitleSize(of button: UIButton) -> CGSize {
-        guard let text = subtitleText() else { return .zero }
+        guard let text = subtitleText(of: button) else { return .zero }
         let size = text.size()
         return CGSize(width: ceil(size.width * 2) / 2, height: ceil(size.height * 2) / 2)
     }
@@ -476,12 +497,9 @@ final class ButtonRecord {
     /// The text shown in a state.
     func text(of button: UIButton) -> NSAttributedString? {
         if let configuration, let title = configuration.attributedTitle, title.length > 0 {
-            let styled = NSMutableAttributedString(attributedString: title)
-            if styled.attribute(.font, at: 0, effectiveRange: nil) == nil {
-                styled.addAttribute(.font, value: ButtonContentRecord.titleFont(size: configuration.configurationRecord.buttonSize),
-                                    range: NSRange(location: 0, length: styled.length))
-            }
-            return styled
+            return ButtonRecord.styled(title, font: ButtonContentRecord.titleFont(size: configuration.configurationRecord.buttonSize),
+                                       color: configurationForegroundColor(of: button),
+                                       transformer: configuration.titleTextAttributesTransformer)
         }
         if configuration != nil { return nil }
         if let attributed = button.currentAttributedTitle { return attributed }
@@ -558,16 +576,8 @@ final class ButtonRecord {
         if configuration != nil {
             let color = configurationForegroundColor(of: button)
             let stacked = stackedRects(in: titleRect, of: button)
-            if self.content.titleLabel == nil, let text = text(of: button) {
-                let styled = NSMutableAttributedString(attributedString: text)
-                styled.addAttribute(.foregroundColor, value: color, range: NSRange(location: 0, length: styled.length))
-                styled.draw(in: stacked.title)
-            }
-            if self.content.subtitleLabel == nil, let text = subtitleText() {
-                let styled = NSMutableAttributedString(attributedString: text)
-                styled.addAttribute(.foregroundColor, value: color, range: NSRange(location: 0, length: styled.length))
-                styled.draw(in: stacked.subtitle)
-            }
+            if self.content.titleLabel == nil, let text = text(of: button) { text.draw(in: stacked.title) }
+            if self.content.subtitleLabel == nil, let text = subtitleText(of: button) { text.draw(in: stacked.subtitle) }
             if showsMenuIndicator {
                 drawMenuMark(at: CGPoint(x: min(titleRect.maxX + ButtonContentRecord.menuIndicatorWidth / 2, bounds.maxX - 8), y: titleRect.midY),
                              color: color, ctx: ctx)

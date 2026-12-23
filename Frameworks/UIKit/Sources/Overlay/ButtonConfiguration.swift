@@ -1,7 +1,8 @@
 // A button's configuration in Swift: a value type over the Objective-C
 // configuration, copied before a change when another value shares it. The
-// text attribute transformers and the image reservation have no Objective-C
-// counterpart to carry them, so they stay with the Swift value.
+// image reservation has no Objective-C counterpart to carry it, so it stays
+// with the Swift value. Text attribute transformers become the Objective-C
+// configuration's blocks, which take and give attribute dictionaries.
 import Foundation
 
 /// A function that changes the attributes of a configuration's title or subtitle.
@@ -9,12 +10,56 @@ import Foundation
 @available(watchOS, unavailable)
 public struct UIConfigurationTextAttributesTransformer {
   /// The function.
-  public var transform: (Foundation.AttributeContainer) -> Foundation.AttributeContainer { _transform }
-  private let _transform: (Foundation.AttributeContainer) -> Foundation.AttributeContainer
+  public let transform: (Foundation.AttributeContainer) -> Foundation.AttributeContainer
   /// A transformer that applies the function.
-  public init(_ transform: @escaping (Foundation.AttributeContainer) -> Foundation.AttributeContainer) { _transform = transform }
+  public init(_ transform: @escaping (Foundation.AttributeContainer) -> Foundation.AttributeContainer) { self.transform = transform }
   /// The attributes the function makes of the input.
-  public func callAsFunction(_ input: Foundation.AttributeContainer) -> Foundation.AttributeContainer { _transform(input) }
+  public func callAsFunction(_ input: Foundation.AttributeContainer) -> Foundation.AttributeContainer { transform(input) }
+
+  /// A transformer that runs an Objective-C configuration's block on the container's attributes.
+  init(_block block: @escaping ([NSAttributedString.Key: Any]) -> [NSAttributedString.Key: Any]) {
+    transform = { Foundation.AttributeContainer(_uiKit: block($0._uiKitAttributes)) }
+  }
+
+  /// The function as an Objective-C configuration's block.
+  var _block: ([NSAttributedString.Key: Any]) -> [NSAttributedString.Key: Any] {
+    let transform = self.transform
+    return { transform(Foundation.AttributeContainer(_uiKit: $0))._uiKitAttributes }
+  }
+}
+
+@available(iOS 15.0, tvOS 15.0, *)
+extension Foundation.AttributeContainer {
+  /// A container of the attributes in a dictionary that UIKit's scope knows.
+  init(_uiKit attributes: [NSAttributedString.Key: Any]) {
+    self = (try? Foundation.AttributeContainer(attributes, including: \.uiKit)) ?? Foundation.AttributeContainer()
+  }
+
+  /// The container's attributes as a dictionary keyed by attribute name.
+  var _uiKitAttributes: [NSAttributedString.Key: Any] {
+    let text = NSAttributedString(_uiKit: Foundation.AttributedString(" ", attributes: self))
+    return text.length > 0 ? text.attributes(at: 0, effectiveRange: nil) : [:]
+  }
+}
+
+@available(iOS 15.0, tvOS 15.0, *)
+extension Foundation.AttributedString {
+  /// The Swift string of an attributed string, keeping the attributes UIKit's scope knows.
+  init(_uiKit text: NSAttributedString) {
+    self = (try? Foundation.AttributedString(text, including: \.uiKit)) ?? Foundation.AttributedString(text.string)
+  }
+}
+
+@available(iOS 15.0, tvOS 15.0, *)
+extension NSAttributedString {
+  /// The Objective-C string of an attributed string, keeping the attributes UIKit's scope knows.
+  convenience init(_uiKit text: Foundation.AttributedString) {
+    if let converted = try? NSAttributedString(text, including: \.uiKit) {
+      self.init(attributedString: converted)
+    } else {
+      self.init(string: String(text.characters))
+    }
+  }
 }
 
 @available(iOS 15.0, tvOS 15.0, *)
@@ -213,8 +258,6 @@ extension UIButton {
     }
 
     var _object: __UIButtonConfiguration
-    var _titleTransformer: UIKit.UIConfigurationTextAttributesTransformer?
-    var _subtitleTransformer: UIKit.UIConfigurationTextAttributesTransformer?
     var _imageReservation: CoreFoundation.CGFloat = 0
 
     init(_object object: __UIButtonConfiguration) {
@@ -321,13 +364,13 @@ extension UIButton {
     }
     /// The title with attributes.
     public var attributedTitle: Foundation.AttributedString? {
-      get { _object.attributedTitle.map { Foundation.AttributedString($0) } }
-      set { _mutableObject.attributedTitle = newValue.map { NSAttributedString($0) } }
+      get { _object.attributedTitle.map(Foundation.AttributedString.init(_uiKit:)) }
+      set { _mutableObject.attributedTitle = newValue.map(NSAttributedString.init(_uiKit:)) }
     }
-    /// A change made to the title's attributes; kept with the Swift value.
+    /// A change made to the title's attributes before it is drawn.
     public var titleTextAttributesTransformer: UIKit.UIConfigurationTextAttributesTransformer? {
-      get { _titleTransformer }
-      set { _titleTransformer = newValue }
+      get { _object.titleTextAttributesTransformer.map(UIKit.UIConfigurationTextAttributesTransformer.init(_block:)) }
+      set { _mutableObject.titleTextAttributesTransformer = newValue?._block }
     }
     /// The subtitle.
     public var subtitle: Swift.String? {
@@ -336,13 +379,13 @@ extension UIButton {
     }
     /// The subtitle with attributes.
     public var attributedSubtitle: Foundation.AttributedString? {
-      get { _object.attributedSubtitle.map { Foundation.AttributedString($0) } }
-      set { _mutableObject.attributedSubtitle = newValue.map { NSAttributedString($0) } }
+      get { _object.attributedSubtitle.map(Foundation.AttributedString.init(_uiKit:)) }
+      set { _mutableObject.attributedSubtitle = newValue.map(NSAttributedString.init(_uiKit:)) }
     }
-    /// A change made to the subtitle's attributes; kept with the Swift value.
+    /// A change made to the subtitle's attributes before it is drawn.
     public var subtitleTextAttributesTransformer: UIKit.UIConfigurationTextAttributesTransformer? {
-      get { _subtitleTransformer }
-      set { _subtitleTransformer = newValue }
+      get { _object.subtitleTextAttributesTransformer.map(UIKit.UIConfigurationTextAttributesTransformer.init(_block:)) }
+      set { _mutableObject.subtitleTextAttributesTransformer = newValue?._block }
     }
     /// The mark a button with a menu shows.
     @available(iOS 16.0, tvOS 16.0, *)
@@ -399,8 +442,6 @@ extension UIButton {
     /// Configurations are equal when their Objective-C configurations and Swift-only values are.
     public static func == (a: UIButton.Configuration, b: UIButton.Configuration) -> Swift.Bool {
       a._object.isEqual(b._object) && a._imageReservation == b._imageReservation
-        && (a._titleTransformer == nil) == (b._titleTransformer == nil)
-        && (a._subtitleTransformer == nil) == (b._subtitleTransformer == nil)
     }
     /// Hashes the Objective-C configuration.
     public func hash(into hasher: inout Swift.Hasher) {

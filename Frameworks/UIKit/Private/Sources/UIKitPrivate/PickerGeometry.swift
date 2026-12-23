@@ -37,4 +37,39 @@ public enum PickerGeometry {
         let row = selected + Int(steps)
         return row >= 0 && row < count ? row : nil
     }
+
+    // MARK: Wheels
+
+    /// The space above the first row and below the last that lets either rest in the middle of a column
+    /// of a height.
+    public static func wheelInset(height: Double, rowHeight: Double) -> Double {
+        max((height - rowHeight) / 2, 0)
+    }
+
+    /// The offset of a column's content that puts a row in the middle.
+    public static func wheelOffset(row: Int, rowHeight: Double, inset: Double) -> Double {
+        Double(row) * rowHeight - inset
+    }
+
+    /// The row nearest the middle at an offset, kept among the rows there are.
+    public static func wheelRow(offset: Double, rowHeight: Double, inset: Double, count: Int) -> Int {
+        guard count > 0, rowHeight > 0 else { return 0 }
+        let row = Int(((offset + inset) / rowHeight).rounded())
+        return min(max(row, 0), count - 1)
+    }
+
+    /// The offset a spinning column comes to rest at: the one that centers the row nearest where it was headed.
+    public static func wheelRestingOffset(target: Double, rowHeight: Double, inset: Double, count: Int) -> Double {
+        wheelOffset(row: wheelRow(offset: target, rowHeight: rowHeight, inset: inset, count: count), rowHeight: rowHeight, inset: inset)
+    }
+
+    /// The rows any part of which shows in a column of a height at an offset.
+    /// QUIRK: with 40 point rows in a 216 point picker the delegate is asked for the selected row's view and
+    /// three on each side; observed on Mac Catalyst 27.0, pinned by wheelRows and runPickerRowViewTests.
+    public static func wheelRows(offset: Double, height: Double, rowHeight: Double, count: Int) -> Range<Int> {
+        guard count > 0, rowHeight > 0, height > 0 else { return 0..<0 }
+        let first = max(Int((offset / rowHeight).rounded(.down)), 0)
+        let last = min(Int(((offset + height) / rowHeight).rounded(.up)), count)
+        return first < last ? first..<last : 0..<0
+    }
 }

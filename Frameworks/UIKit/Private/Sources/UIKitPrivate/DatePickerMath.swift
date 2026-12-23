@@ -43,11 +43,14 @@ public enum DatePickerMath {
         return Double(minute % interval) * 60
     }
 
-    /// A count-down duration kept from 0 to 23:59, in whole steps of the minute interval.
+    /// A count-down duration in whole steps of the minute interval, at least one step; a length below zero
+    /// or of a day or more counts as none, so it too becomes one step.
+    /// QUIRK: 0, -5 and 59 seconds become one minute, 86,399 seconds 23:59, 86,400 and more one minute, and with
+    /// an interval of 15 anything under 15 minutes becomes 15; observed in the wheels style on Mac Catalyst
+    /// 27.0, pinned by datePickerMath and runDateWheelTests.
     public static func countDown(_ duration: Double, interval: Int) -> Double {
-        guard duration.isFinite, duration > 0 else { return 0 }
         let step = Double(max(interval, 1)) * 60
-        let clamped = min(duration, longestCountDown)
-        return (clamped / step).rounded(.down) * step
+        guard duration.isFinite, duration >= 0, duration < longestCountDown + 60 else { return step }
+        return max((duration / step).rounded(.down) * step, step)
     }
 }

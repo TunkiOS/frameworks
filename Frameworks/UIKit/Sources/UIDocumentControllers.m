@@ -562,19 +562,32 @@ static const char *const UIKitCoreDataPath = "/System/Library/Frameworks/CoreDat
 
 static const char *const UIKitLinkPresentationPath = "/System/Library/Frameworks/LinkPresentation.framework/LinkPresentation";
 
-@implementation UIDocumentProperties
+@implementation UIDocumentProperties {
+    // The file whose metadata is made when it is first asked for.
+    NSURL *_pendingURL;
+}
+
+@synthesize metadata = _metadata;
+
+// Link Presentation is loaded only when the metadata is first read, because loading it brings the system's
+// own UIKit into the process.
+- (instancetype)initWithURL:(NSURL *)url {
+    self = [super init];
+    if (self) _pendingURL = [url copy];
+    return self;
+}
 
 // QUIRK: properties made from a file have metadata whose original URL is the file; observed on Mac Catalyst
 // 27.0, pinned by testDocumentControllers.
-- (instancetype)initWithURL:(NSURL *)url {
-    self = [super init];
-    if (self) {
+- (LPLinkMetadata *)metadata {
+    if (!_metadata && _pendingURL) {
         id metadata = [UIKitLoadedClass(UIKitLinkPresentationPath, @"LPLinkMetadata") new];
-        [metadata setValue:url forKey:@"originalURL"];
-        [metadata setValue:url forKey:@"URL"];
+        [metadata setValue:_pendingURL forKey:@"originalURL"];
+        [metadata setValue:_pendingURL forKey:@"URL"];
         _metadata = metadata;
+        _pendingURL = nil;
     }
-    return self;
+    return _metadata;
 }
 
 - (instancetype)initWithMetadata:(LPLinkMetadata *)metadata {
@@ -583,6 +596,9 @@ static const char *const UIKitLinkPresentationPath = "/System/Library/Frameworks
     return self;
 }
 
-- (void)setMetadata:(LPLinkMetadata *)metadata { _metadata = [(id)metadata copy]; }
+- (void)setMetadata:(LPLinkMetadata *)metadata {
+    _pendingURL = nil;
+    _metadata = [(id)metadata copy];
+}
 
 @end
