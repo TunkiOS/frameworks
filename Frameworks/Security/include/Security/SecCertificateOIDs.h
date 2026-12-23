@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <CoreFoundation/CFBase.h>
 #include <Availability.h>
@@ -133,4 +135,5 @@ extern const CFStringRef kSecOIDSRVName API_AVAILABLE(macos(10.8));
 
 #ifdef __cplusplus
 }
+#endif
 #endif
