@@ -33,7 +33,8 @@ These are different on purpose:
 - Reading decision trees that Apple's tools saved: only those that this framework wrote can be read. Scenes from Xcode's editor
   are untried.
 - Nodes keep each other alive while they are connected.
-- Mac Catalyst and iOS: the headers are the ones of macOS.
+- iOS: it is only known to build.
+- Mac Catalyst: the headers are the ones of macOS.
 - Exports that no public header declares. The Swift overlay is apart, in `Overlays/GameplayKit`.
 
 ## Checking
@@ -43,4 +44,5 @@ TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh GameplayKit
 swift test --filter GameplayKitPrivateTests
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh GameplayKit .build/scaffolds/GameplayKit
 Scripts/check-scaffold.py GameplayKit
+FRAMEWORK_TARGET=arm64-apple-ios18.0 Scripts/build-implemented-framework.sh GameplayKit .build/ios
 ```
