@@ -246,3 +246,45 @@ extension ForEach: PrimitiveMapContent where Content: MapContent {
         data.flatMap { content($0).mapItems }
     }
 }
+
+// ForEach has no public initializer for content other than views, so these
+// build it through SwiftUI's package initializer, which takes how each
+// element's ID is made: this module is built in SwiftUI's package
+// (Scripts/build-swiftui-overlay.sh) for that.
+extension ForEach where Content: MapContent {
+    /// Map content made for each element of an identifiable collection, each identified by its `id`.
+    @MainActor
+    public init(_ data: Data, @MapContentBuilder content: @escaping (Data.Element) -> Content)
+    where ID == Data.Element.ID, Data.Element: Identifiable {
+        self.init(data, idGenerator: .keyPath(\.id), content: content)
+    }
+
+    /// Map content made for each element of a collection, each identified by the value at a key path.
+    @MainActor
+    public init(_ data: Data, id: KeyPath<Data.Element, ID>, @MapContentBuilder content: @escaping (Data.Element) -> Content) {
+        self.init(data, idGenerator: .keyPath(id), content: content)
+    }
+
+    /// Map content made for each integer of a range that doesn't change, each identified by its offset.
+    @_semantics("swiftui.requires_constant_range")
+    @MainActor
+    public init(_ data: Range<Int>, @MapContentBuilder content: @escaping (Int) -> Content)
+    where Data == Range<Int>, ID == Int {
+        self.init(data, idGenerator: .offset, content: content)
+    }
+}
+
+// MARK: - DynamicMapContent
+
+/// Map content made from a collection of data, one piece for each element.
+@preconcurrency
+@MainActor
+public protocol DynamicMapContent: MapContent {
+    /// The type of the collection the content is made from.
+    associatedtype Data: Collection
+
+    /// The collection the content is made from.
+    var data: Data { get }
+}
+
+extension ForEach: DynamicMapContent where Content: MapContent {}
