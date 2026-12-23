@@ -3,7 +3,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class UITouch, UIEvent;
+@class UITouch, UIEvent, UIToolTipInteraction;
 
 /// The events a control sends actions for.
 typedef NS_OPTIONS(NSUInteger, UIControlEvents) {
@@ -170,6 +170,8 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @property (nonatomic, readwrite, assign) BOOL showsMenuAsPrimaryAction API_AVAILABLE(ios(14.0), tvos(17.0)) API_UNAVAILABLE(watchos);
 /// Text shown when the pointer rests on the control.
 @property (nonatomic, copy, nullable) NSString *toolTip API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos, tvos);
+/// The tool tip interaction the control made for its tool tip; nil while it has none.
+@property (nonatomic, readonly, strong, nullable) UIToolTipInteraction *toolTipInteraction API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos, tvos);
 /// Whether symbol images in the control animate.
 @property (nonatomic, getter=isSymbolAnimationEnabled) BOOL symbolAnimationEnabled API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
 
