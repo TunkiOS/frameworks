@@ -6,8 +6,10 @@
 extern "C" {
 #endif
 
+/// Keeps a method registered.
 API_UNAVAILABLE(ios, watchos, tvos)
 @interface IOBluetoothUserNotification : NSObject
+/// Stops calling it.
 - (void)unregister;
 @end
 

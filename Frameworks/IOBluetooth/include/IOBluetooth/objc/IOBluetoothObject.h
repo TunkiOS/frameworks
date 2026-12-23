@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 
+/// What all these have in common.
 API_UNAVAILABLE(ios, watchos, tvos)
 @interface IOBluetoothObject : NSObject <NSCopying> {
 @protected
