@@ -81,10 +81,8 @@ extension UIButton {
         let titleRect = titleRect(forContentRect: contentRect)
         if let label = content.titleLabel {
             let configuration = buttonRecord.configuration
-            if let configuration {
-                label.attributedText = configuration.attributedTitle
-                label.font = ButtonContentRecord.titleFont(size: configuration.configurationRecord.buttonSize)
-                label.textColor = buttonRecord.configurationForegroundColor(of: self)
+            if configuration != nil {
+                show(buttonRecord.text(of: self), in: label)
             } else if let attributed = currentAttributedTitle {
                 label.attributedText = attributed
             } else {
@@ -96,10 +94,8 @@ extension UIButton {
             label.frame = buttonRecord.stackedRects(in: titleRect, of: self).title
             label.isHidden = (label.text ?? "").isEmpty
         }
-        if let label = content.subtitleLabel, let configuration = buttonRecord.configuration {
-            label.attributedText = configuration.attributedSubtitle
-            label.font = ButtonContentRecord.subtitleFont(size: configuration.configurationRecord.buttonSize)
-            label.textColor = buttonRecord.configurationForegroundColor(of: self)
+        if let label = content.subtitleLabel, buttonRecord.configuration != nil {
+            show(buttonRecord.subtitleText(of: self), in: label)
             label.frame = buttonRecord.stackedRects(in: titleRect, of: self).subtitle
             label.isHidden = buttonRecord.subtitleSize(of: self) == .zero
         }
@@ -110,6 +106,17 @@ extension UIButton {
             let dims = !isEnabled && buttonRecord.adjustsWhenDisabled || isHighlighted && buttonRecord.adjustsWhenHighlighted
             view.alpha = !isEnabled && buttonRecord.adjustsWhenDisabled ? 0.4 : (dims ? 0.7 : 1)
         }
+    }
+
+    /// Puts a configuration's styled text in a label, the label's font and color taken from its start.
+    @nonobjc private func show(_ text: NSAttributedString?, in label: UILabel) {
+        guard let text, text.length > 0 else {
+            label.attributedText = nil
+            return
+        }
+        if let font = text.attribute(.font, at: 0, effectiveRange: nil) as? UIFont { label.font = font }
+        if let color = text.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor { label.textColor = color }
+        label.attributedText = text
     }
 }
 
