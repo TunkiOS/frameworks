@@ -201,12 +201,13 @@ let serial = ServiceRecord(attributes: [0: number(0x10005), 1: list(uuid(0x1101)
     try? await Task.sleep(for: .milliseconds(300))
     #expect(read() > 0 && read() < total && log.all.last != .closed)
     var taken = 0
-    #expect(await eventually {
+    let isClosed = await eventually {
         let now = read()
         channel.take(now - taken)
         taken = now
         return log.all.last == .closed
-    } && read() == total)
+    }
+    #expect(isClosed && read() == total, "\(read()) of \(total) bytes were read")
 }
 
 @Test func channelsThatDoNotOpen() async {
