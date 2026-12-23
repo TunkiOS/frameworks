@@ -9,7 +9,7 @@ extern "C" {
 #endif
 
 /// Draws a line.
-__attribute__((visibility("default"))) API_AVAILABLE(macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos)
+__attribute__((visibility("default"))) API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos)
 @interface MKPolylineRenderer : MKOverlayPathRenderer
 /// Makes one for a line.
 - (nonnull instancetype)initWithPolyline:(nonnull MKPolyline *)polyline;
