@@ -36,7 +36,7 @@ API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos) NS_SWIFT
 @interface UIContextualAction (UIContextualActionFactories)
 
 /// An action with a style, a title and the block it runs.
-+ (instancetype)contextualActionWithStyle:(UIContextualActionStyle)style title:(nullable NSString *)title handler:(UIContextualActionHandler)handler;
++ (instancetype)contextualActionWithStyle:(UIContextualActionStyle)style title:(nullable NSString *)title handler:(UIContextualActionHandler)handler API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 
 @end
 
@@ -57,7 +57,7 @@ API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos) NS_SWIFT
 @interface UISwipeActionsConfiguration (UISwipeActionsConfigurationFactories)
 
 /// A configuration of actions, the first nearest the edge.
-+ (instancetype)configurationWithActions:(NSArray<UIContextualAction *> *)actions;
++ (instancetype)configurationWithActions:(NSArray<UIContextualAction *> *)actions API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 
 @end
 
