@@ -18,10 +18,8 @@ import UIKit
 extension SKScene {
     @objc(initWithSize:) init(size: CGSize) {
         super.init()
-        let scene = SKHostedScene(size: size.vector)
-        scene.retainedOwner = self
-        scene.scaleMode = SceneScaleModeCode.initial.engine
-        engineNode = scene
+        install(SKHostedScene(size: size.vector))
+        if !SKSceneArchiveLoader.isMakingScene { sceneDidLoad() }
     }
     @objc(sceneDidLoad) func sceneDidLoad() {}
     @nonobjc final private var engineScene: SpriteGraph.Scene { engineNode as! SpriteGraph.Scene }
@@ -85,10 +83,21 @@ extension SKScene {
     @objc(didChangeSize:) func didChangeSize(_ oldSize: CGSize) {}
     @objc(init) public required override init() {
         super.init()
-        let scene = SKHostedScene(size: .zero)
+        // QUIRK: a scene made without a size is one point wide and high, and every new scene is told that it loaded
+        // before its initializer returns. Observed on macOS 27.0 with a subclass; pinned by the node archive checks
+        // in Tests/ArchiveTests.swift.
+        install(SKHostedScene(size: Vector2(1, 1)))
+        if !SKSceneArchiveLoader.isMakingScene { sceneDidLoad() }
+    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+}
+
+extension SKScene {
+    @nonobjc final fileprivate func install(_ scene: SKHostedScene) {
         scene.retainedOwner = self
         scene.scaleMode = SceneScaleModeCode.initial.engine
         engineNode = scene
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    @objc(sk_installEngineNode) override func installEngineNode() { install(SKHostedScene(size: .zero)) }
 }
