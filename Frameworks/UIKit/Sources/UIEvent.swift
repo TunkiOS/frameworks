@@ -57,7 +57,7 @@ extension UIEvent {
 
     /// The touches of the event that are being delivered to the recognizer.
     @objc(touchesForGestureRecognizer:) func touches(for gesture: UIGestureRecognizer) -> Set<UITouch>? {
-        let delivered = touches.all.filter { touch in touch.gestureRecognizers.contains { $0 === gesture } }
+        let delivered = touches.all.filter { touch in touch.gestureState.recognizers.contains { $0 === gesture } }
         return delivered.isEmpty ? nil : delivered
     }
 }
