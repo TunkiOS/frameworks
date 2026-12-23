@@ -14,6 +14,25 @@ extension UIGestureRecognizer {
         if let target, let action { addTarget(target, action: action) }
     }
 
+    /// Makes a recognizer from an archive, under the keys the system writes
+    /// (recorded by archiving recognizers on Mac Catalyst 27.0): a recognizer
+    /// is enabled, cancels and delays as by default, and takes every kind of
+    /// touch, unless the archive says otherwise.
+    @objc(initWithCoder:) convenience init?(coder: NSCoder) {
+        self.init()
+        record.enabled = !coder.decodeBool(forKey: RecognizerArchiveKey.disabled)
+        if coder.containsValue(forKey: RecognizerArchiveKey.cancels) { record.cancelsTouches = coder.decodeBool(forKey: RecognizerArchiveKey.cancels) }
+        if coder.containsValue(forKey: RecognizerArchiveKey.delaysBegan) { record.delaysBegan = coder.decodeBool(forKey: RecognizerArchiveKey.delaysBegan) }
+        if coder.containsValue(forKey: RecognizerArchiveKey.delaysEnded) { record.delaysEnded = coder.decodeBool(forKey: RecognizerArchiveKey.delaysEnded) }
+        if coder.containsValue(forKey: RecognizerArchiveKey.touchTypes) {
+            record.touchTypes = TouchTypeMask.types(coder.decodeInteger(forKey: RecognizerArchiveKey.touchTypes))
+        }
+        if let presses = coder.decodeObject(forKey: RecognizerArchiveKey.pressTypes) as? [NSNumber] { record.pressTypes = presses }
+        if coder.containsValue(forKey: RecognizerArchiveKey.exclusiveType) {
+            record.exclusiveType = coder.decodeBool(forKey: RecognizerArchiveKey.exclusiveType)
+        }
+    }
+
     /// Adds a target and an action; the target is not retained. Adding the same pair twice does nothing.
     @objc(addTarget:action:) func addTarget(_ target: Any, action: Selector) {
         guard let object = target as? NSObject else { return }
@@ -30,8 +49,8 @@ extension UIGestureRecognizer {
     }
 
     /// The state; setting it is how a subclass moves the state machine, and a step the machine does not
-    /// have is ignored. Leaving possible asks the delegate's `gestureRecognizerShouldBegin:` and waits
-    /// for every recognizer this one must wait for to fail.
+    /// have is ignored. Leaving possible asks the view's, then the delegate's, `gestureRecognizerShouldBegin:`
+    /// and waits for every recognizer this one must wait for to fail.
     @objc var state: UIGestureRecognizer.State {
         get { record.state }
         set { transition(to: newValue) }
@@ -79,6 +98,30 @@ extension UIGestureRecognizer {
         set { record.delaysEnded = newValue }
     }
 
+    /// The kinds of touch taken.
+    @objc var allowedTouchTypes: [NSNumber] {
+        get { record.touchTypes }
+        set { record.touchTypes = newValue }
+    }
+
+    /// The kinds of press taken; kept only.
+    @objc var allowedPressTypes: [NSNumber] {
+        get { record.pressTypes }
+        set { record.pressTypes = newValue }
+    }
+
+    /// Whether only touches of the first touch's kind are taken.
+    @objc var requiresExclusiveTouchType: Bool {
+        get { record.exclusiveType }
+        set { record.exclusiveType = newValue }
+    }
+
+    /// The modifier keys of the last event seen.
+    @objc var modifierFlags: UIKeyModifierFlags { record.lastModifiers }
+
+    /// The pointer buttons of the last event seen.
+    @objc var buttonMask: UIEvent.ButtonMask { record.lastButtons }
+
     /// How many touches are being tracked.
     @objc var numberOfTouches: UInt { UInt(record.touches.count) }
 
@@ -115,6 +158,23 @@ extension UIGestureRecognizer {
     /// No requirement of its own.
     @objc(shouldBeRequiredToFailByGestureRecognizer:) func shouldBeRequiredToFail(by otherGestureRecognizer: UIGestureRecognizer) -> Bool { false }
 
+    /// Every event is welcome unless a subclass says otherwise.
+    @objc(shouldReceiveEvent:) func shouldReceive(_ event: UIEvent) -> Bool { true }
+
+    /// Stops following the press.
+    @objc(ignorePress:forEvent:) func ignore(_ button: UIPress, for event: UIPressesEvent) {
+        record.ignoredPresses.insert(ObjectIdentifier(button))
+    }
+
+    /// A plain recognizer follows no presses; subclasses override these.
+    @objc(pressesBegan:withEvent:) func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent) {}
+    @objc(pressesChanged:withEvent:) func pressesChanged(_ presses: Set<UIPress>, with event: UIPressesEvent) {}
+    @objc(pressesEnded:withEvent:) func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent) {}
+    @objc(pressesCancelled:withEvent:) func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent) {}
+
+    /// Nothing is estimated, so nothing is updated.
+    @objc(touchesEstimatedPropertiesUpdated:) func touchesEstimatedPropertiesUpdated(_ touches: Set<UITouch>) {}
+
     /// Stops following the touch: later messages for it do not reach this recognizer.
     @objc(ignoreTouch:forEvent:) func ignore(_ touch: UITouch, for event: UIEvent) {
         record.ignored.insert(ObjectIdentifier(touch))
@@ -137,7 +197,8 @@ extension UIGestureRecognizer {
         switch (record.state, new) {
         case (.possible, .began), (.possible, .ended):
             guard record.enabled else { return }
-            if !(delegate?.gestureRecognizerShouldBegin?(self) ?? true) {
+            let viewAllows = record.view?.gestureRecognizerShouldBegin(self) ?? true
+            if !viewAllows || !(delegate?.gestureRecognizerShouldBegin?(self) ?? true) {
                 record.pending = nil
                 commit(.failed)
                 return
@@ -229,4 +290,31 @@ final class RecognizerRecord {
     /// Whether the recognizer, with no touch down, is waiting for the next one (a second tap).
     var waiting = false
     var lastCentroid = CGPoint.zero
+    var touchTypes: [NSNumber] = TouchTypeMask.all
+    var pressTypes: [NSNumber] = []
+    var exclusiveType = true
+    var ignoredPresses: Set<ObjectIdentifier> = []
+    var lastModifiers: UIKeyModifierFlags = []
+    var lastButtons: UIEvent.ButtonMask = []
+}
+
+/// The keys of a recognizer's archive.
+enum RecognizerArchiveKey {
+    static let disabled = "UIGestureRecognizer.disabled"
+    static let cancels = "UIGestureRecognizer.cancelsTouchesInView"
+    static let delaysBegan = "UIGestureRecognizer.delaysTouchesBegan"
+    static let delaysEnded = "UIGestureRecognizer.delaysTouchesEnded"
+    static let touchTypes = "UIGestureRecognizer.allowedTouchTypes"
+    static let pressTypes = "UIGestureRecognizer.allowedPressTypes"
+    static let exclusiveType = "UIGestureRecognizer.requiresExclusiveTouchType"
+}
+
+/// Touch types as an archive keeps them: one bit for each type's number.
+enum TouchTypeMask {
+    /// Every kind of touch: direct, indirect, pen and pointer.
+    static let all: [NSNumber] = (0...3).map { NSNumber(value: $0) }
+
+    static func types(_ mask: Int) -> [NSNumber] {
+        (0..<Int.bitWidth - 1).filter { mask & (1 << $0) != 0 }.map { NSNumber(value: $0) }
+    }
 }
