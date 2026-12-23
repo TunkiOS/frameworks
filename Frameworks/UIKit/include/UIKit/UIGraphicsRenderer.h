@@ -1,6 +1,8 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIImage.h>
+#import <UIKit/UIGraphicsImageRenderer.h>
+#import <UIKit/UIGraphicsRendererSubclass.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -81,9 +83,6 @@ NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) UIImage *currentImage;
 @end
 
-/// The code that draws an image.
-typedef void (^UIGraphicsImageDrawingActions)(UIGraphicsImageRendererContext *rendererContext) API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIGraphicsImageRenderer.DrawingActions);
-
 /// The shared base of the renderers: what they draw into and in what format.
 NS_SWIFT_UI_ACTOR
 @interface UIGraphicsRenderer : NSObject
@@ -96,9 +95,6 @@ NS_SWIFT_UI_ACTOR
 /// Whether the renderer can make images; NO for the base and PDF renderers.
 @property (nonatomic, readonly) BOOL allowsImageOutput;
 @end
-
-/// The code a renderer runs with its context.
-typedef void (^UIGraphicsDrawingActions)(__kindof UIGraphicsRendererContext *rendererContext) API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
 
 /// What a kind of renderer provides to the shared drawing steps.
 @interface UIGraphicsRenderer (UIGraphicsRendererProtected)
