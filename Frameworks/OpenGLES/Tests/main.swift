@@ -5,8 +5,9 @@ import OpenGLES
 import OpenGLES.ES2
 import OpenGLES.ES3
 
-// The engine is the one that TKP_EGL_LIBRARY names, or else the one in MockPlatform.c. Apple's framework is on devices with iOS
-// only, so that nothing here was compared with it.
+// The engine is the one that TKP_EGL_LIBRARY names, or else the one in MockPlatform.c. macOS 27.0 has Apple's framework for Mac
+// Catalyst: testApples also passes there with this program linked to it, and the program ends after it then. The rest needs drawables
+// that Apple's doesn't take, and follows the documentation.
 
 func check(_ condition: Bool, _ what: String, line: Int = #line) {
     if !condition { fatalError("\(what) (line \(line))") }
@@ -35,6 +36,29 @@ var major: UInt32 = 0, minor: UInt32 = 0
 EAGLGetVersion(&major, &minor)
 check(major == 1 && minor == 0, "the version of EAGL")
 check(EAGLContext.current() == nil && glGetString(GLenum(GL_VERSION)) == nil && glGetError() == 0, "calls without a context do nothing")
+
+func testApples() {
+    check(kEAGLDrawablePropertyRetainedBacking == "EAGLDrawablePropertyRetained", "retained")
+    check(kEAGLDrawablePropertyColorFormat == "EAGLDrawablePropertyColorFormat", "color format")
+    check(kEAGLColorFormatRGBA8 == "EAGLColorFormat8888" && kEAGLColorFormatRGB565 == "EAGLColorFormat565", "formats")
+    check(kEAGLColorFormatSRGBA8 == "EAGLColorFormatS8888", "sRGB")
+    let context = EAGLContext(api: .openGLES2)!
+    check(!context.isMultiThreaded && context.debugLabel == nil && context.sharegroup.debugLabel == nil, "a new context")
+    check(EAGLContext(api: .openGLES2, sharegroup: context.sharegroup) != nil, "a group for one version")
+    check(EAGLContext(api: .openGLES3, sharegroup: context.sharegroup) == nil, "and not for another")
+    EAGLContext.setCurrent(context)
+    check(String(cString: glGetString(GLenum(GL_VERSION))).hasPrefix("OpenGL ES 2.0 "), "the version")
+    var renderbuffer: GLuint = 0
+    glGenRenderbuffers(1, &renderbuffer)
+    glBindRenderbuffer(GLenum(GL_RENDERBUFFER), renderbuffer)
+    check(context.renderbufferStorage(UInt(GL_RENDERBUFFER), from: nil), "nothing to let go of")
+    EAGLContext.setCurrent(nil)
+}
+testApples()
+if Bundle(for: EAGLContext.self).bundlePath.hasPrefix("/System/") {
+    print("OpenGLES: passed what Apple's has as well")
+    exit(0)
+}
 
 do {
     let context = EAGLContext(api: .openGLES2)!
