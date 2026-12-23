@@ -12,8 +12,35 @@ public struct TransactionState {
     public var holds = 0
 }
 
+/// When a transaction being committed calls a handler. The numbers are the system's; the order they come in is that of `order`.
+public enum CommitPhase: Int, CaseIterable {
+    case preLayout, postLayout, preCommit, postLayoutChanges, first, afterCommit
+
+    /// The phases that come while the transaction is committed, first to last.
+    public static let order: [CommitPhase] = [.first, .preLayout, .postLayoutChanges, .postLayout, .preCommit]
+}
+
 /// The stack of transactions and what is kept in the current one.
 public enum Transactions {
+    nonisolated(unsafe) private static var handlers: [CommitPhase: [() -> Void]] = [:]
+    private static let afterCommits = DispatchQueue(label: "QuartzCore.afterCommit")
+
+    /// Adds a handler that the outermost transaction calls once, when it is committed. One for a phase that has passed stays for the next commit.
+    public static func addHandler(_ phase: CommitPhase, _ handler: @escaping () -> Void) {
+        handlers[phase, default: []].append(handler)
+        if stack.isEmpty { endImplicitSoon() }
+    }
+
+    /// Calls the handlers. Those of the last phase are called on a queue of their own.
+    public static func callHandlers() {
+        for phase in CommitPhase.order {
+            for handler in handlers.removeValue(forKey: phase) ?? [] { handler() }
+        }
+        guard let last = handlers.removeValue(forKey: .afterCommit) else { return }
+        nonisolated(unsafe) let work = last
+        afterCommits.async { for handler in work { handler() } }
+    }
+
     nonisolated(unsafe) fileprivate static var stack: [TransactionState] = []
     nonisolated(unsafe) fileprivate static var implicit = TransactionState()
     nonisolated(unsafe) private static var implicitPending = false
@@ -43,6 +70,7 @@ public enum Transactions {
         implicitPending = true
         DispatchQueue.main.async {
             implicitPending = false
+            callHandlers()
             let done = implicit
             implicit = TransactionState()
             if done.holds > 0 {
@@ -69,6 +97,7 @@ public enum Transactions {
     /// Ends the innermost explicit transaction; its completion block runs on the main queue,
     /// once the animations added in it have finished.
     public static func commit() {
+        if stack.count == 1 { callHandlers() }
         guard let done = stack.popLast() else { return }
         finish(done)
     }
