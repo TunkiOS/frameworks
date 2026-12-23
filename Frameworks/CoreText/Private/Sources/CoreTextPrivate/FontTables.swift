@@ -21,6 +21,9 @@ public final class FontTables: Sendable {
     /// The names by their numbers.
     private let names: [Int: [Name]]
 
+    /// How much further apart letters go, in units, at each size the font says it for.
+    private let trackings: [(size: Double, value: Double)]
+
     /// A place on the axes that the font names.
     public struct Instance: Hashable, Sendable {
         /// What it is called.
@@ -62,6 +65,7 @@ public final class FontTables: Sendable {
         let axes = table("fvar").map { FontTables.axes($0, name: name) } ?? []
         instances = table("fvar").map { FontTables.instances($0, axes: axes, name: name) } ?? []
         (self.names, self.axes) = (names, axes)
+        trackings = table("trak").map(FontTables.trackings) ?? []
         location = axes.map { min(max(variations[$0.tag] ?? $0.defaultValue, $0.minimum), $0.maximum) }
 
         var metrics = Metrics()
@@ -82,7 +86,7 @@ public final class FontTables: Sendable {
 
     private init(_ other: FontTables, at place: [UInt32: Double]) {
         (file, face, unitsPerEm, glyphCount, axes) = (other.file, other.face, other.unitsPerEm, other.glyphCount, other.axes)
-        (metrics, instances, names) = (other.metrics, other.instances, other.names)
+        (metrics, instances, names, trackings) = (other.metrics, other.instances, other.names, other.trackings)
         location = axes.map { min(max(place[$0.tag] ?? $0.defaultValue, $0.minimum), $0.maximum) }
     }
 
@@ -99,6 +103,29 @@ public final class FontTables: Sendable {
     /// One of the face's tables.
     public func table(_ tag: UInt32) -> TableBytes? { file.table(tag, face: face) }
     func table(_ name: String) -> TableBytes? { table(FontFile.tag(name)) }
+
+    // MARK: Tracking
+
+    /// How much further apart letters go at a size, in units: between sizes the font says it for, as far between.
+    /// QUIRK: only whole units, with the rest cut off. Observed on macOS 27.0.1 in the advances of the system's font from 5.5 to 17 points;
+    /// checkTracking pins it.
+    func tracking(at size: Double) -> Double {
+        guard let next = trackings.firstIndex(where: { $0.size >= size }) else { return trackings.last?.value ?? 0 }
+        guard next > 0 else { return trackings[0].value }
+        let (low, high) = (trackings[next - 1], trackings[next])
+        return (low.value + (high.value - low.value) * (size - low.size) / (high.size - low.size)).rounded(.towardZero)
+    }
+
+    /// The sizes of a trak table and the values of its normal track, 0, for text that goes across.
+    private static func trackings(_ trak: TableBytes) -> [(size: Double, value: Double)] {
+        func fixed(_ offset: Int) -> Double? { trak.u32(offset).map { Double(Int32(bitPattern: $0)) / 65536 } }
+        guard let data = trak.u16(6), data > 0, let tracks = trak.u16(data), let count = trak.u16(data + 2), let sizes = trak.u32(data + 4),
+              let normal = (0 ..< tracks).map({ data + 8 + $0 * 8 }).first(where: { fixed($0) == 0 }), let values = trak.u16(normal + 6) else { return [] }
+        return (0 ..< count).compactMap { index in
+            guard let size = fixed(Int(sizes) + index * 4), let value = trak.i16(values + index * 2) else { return nil }
+            return (size, Double(value))
+        }
+    }
 
     // MARK: Names
 
