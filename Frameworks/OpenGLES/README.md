@@ -19,12 +19,16 @@ and 3.0 with Apple's extensions. It draws with an implementation of [EGL](https:
   second keeps it, and the other's calls are left out meanwhile. The main thread gives it up whenever it waits for events.
 - PVRTC textures are decoded to RGBA. The decoder gives the same pixels as an Apple M4 does through Metal, on macOS 27.0.
 - `glResolveMultisampleFramebufferAPPLE` and its companion are made of OpenGL ES 3's functions.
-- Shaders lose text after `#endif` and `#else`, and `#extension` goes to their top: stricter compilers refuse both.
+- Shaders lose text after `#endif` and `#else`, and `#extension` goes to their top: stricter compilers refuse both, and so
+  does Apple's on macOS 27.0.
 - A renderbuffer is shown as an image in its layer, which is read back from the engine for each frame.
 
 ## Not known, or different
 
-- No Mac has this framework, so that nothing was compared with Apple's. The values of the five string constants are a guess.
+- The SDK has no OpenGLES for Mac Catalyst, but macOS 27.0 has Apple's. The constants, contexts, sharegroups and the storage of drawables
+  were compared with it through the public API, and one part of the test passes when it is linked to it. The functions weren't compared
+  one by one, and nothing with a device.
+- `presentRenderbuffer:` returns false when there is nothing to show. Apple's returns true, and leaves an OpenGL error.
 - `texImageIOSurface:…` copies the surface. On iOS both share their memory.
 - `multiThreaded` and the retained backing have no effect.
 - Exports that no public header declares are missing.

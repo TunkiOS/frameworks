@@ -9,12 +9,12 @@
 
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 
-// Nobody could compare these with the system's: no public document has them, and there is no OpenGL ES on a Mac.
-NSString *const kEAGLDrawablePropertyRetainedBacking = @"EAGLDrawablePropertyRetainedBacking";
+// The values that Apple's library holds, read on macOS 27.0, whose Mac Catalyst has it; testApples pins them.
+NSString *const kEAGLDrawablePropertyRetainedBacking = @"EAGLDrawablePropertyRetained";
 NSString *const kEAGLDrawablePropertyColorFormat = @"EAGLDrawablePropertyColorFormat";
 NSString *const kEAGLColorFormatRGBA8 = @"EAGLColorFormat8888";
 NSString *const kEAGLColorFormatRGB565 = @"EAGLColorFormat565";
-NSString *const kEAGLColorFormatSRGBA8 = @"EAGLColorFormatSRGBA8";
+NSString *const kEAGLColorFormatSRGBA8 = @"EAGLColorFormatS8888";
 
 void EAGLGetVersion(unsigned int *major, unsigned int *minor) {
     if (major) *major = EAGL_MAJOR_VERSION;
@@ -56,10 +56,12 @@ struct _EAGLSharegroupPrivate {
     free(_private);
 }
 
+/// QUIRK: a group is for contexts of one version, that of the first, and others get none. Seen through the public initializers on
+/// macOS 27.0; testApples pins it.
 - (GLEngineContext *)gl_rootForAPI:(int)api {
     @synchronized (self) {
         if (!_private->root) _private->root = GLEngineContextCreate(api, NULL);
-        return _private->root;
+        return _private->root && _private->root->api == api ? _private->root : NULL;
     }
 }
 
