@@ -1,22 +1,37 @@
 # AuthenticationServices
 
-The public C and Objective-C interface of AuthenticationServices for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+[AuthenticationServices](https://developer.apple.com/documentation/authenticationservices): signing in to programs and websites, and
+giving credentials to those who ask.
 
-## What is here
+## Layout
 
-- 103 headers, with the declarations the SDK fixes.
-- Placeholders for 69 classes and 1 function (`Sources/Placeholders.m`).
-- 33 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+- `include/AuthenticationServices`: the declarations the SDK fixes.
+- `Private/Sources/AuthenticationServicesPrivate`: which addresses end a sign-in on the web. It builds on Linux.
+- `Sources`: the classes.
 
-## What is not
+## Behavior
 
-- Constants whose value could not be read here: `ASAuthorizationProviderExtensionEncryptionAlgorithmECDHE_A256GCM`, `ASAuthorizationProviderExtensionEncryptionAlgorithmHPKE_Curve25519_SHA256_ChachaPoly`, `ASAuthorizationProviderExtensionEncryptionAlgorithmHPKE_P256_SHA256_AES_GCM_256`, `ASAuthorizationProviderExtensionEncryptionAlgorithmHPKE_P384_SHA384_AES_GCM_256`, `ASAuthorizationProviderExtensionSigningAlgorithmES256`, `ASAuthorizationProviderExtensionSigningAlgorithmES384`, `ASAuthorizationProviderExtensionSigningAlgorithmEd25519`.
-- Exports that no public header declares, and any Swift interface.
+- Credentials, identities and requests (password, passkey and one-time code) keep what they are given. Their archives have Apple's keys.
+- `ASCredentialIdentityStore` is off: it is empty, and changes fail with `ASCredentialIdentityStoreErrorCodeStoreDisabled`.
+- `ASWebAuthenticationSessionCallback` matches the addresses Apple's does, except that a page must be asked for over HTTPS. Apple's
+  takes HTTP too.
+- `ASWebAuthenticationSession` never starts, because there is no web browser: `canStart` and `start` answer false.
+
+## Not implemented
+
+These stop the program (`Sources/Placeholders.m`):
+
+- `ASAuthorizationController` with its providers, requests and credentials, and Sign in with Apple and its button.
+- What a program that provides credentials runs in: its view controller and extension context.
+- The extensions of passkeys (`...ExtensionInput` and `...ExtensionOutput`).
+
+There is no Swift interface either.
 
 ## Checking
 
 ```sh
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh AuthenticationServices
+swift test --filter AuthenticationServicesPrivateTests
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh AuthenticationServices .build/scaffolds/AuthenticationServices
 Scripts/check-scaffold.py AuthenticationServices
 ```
