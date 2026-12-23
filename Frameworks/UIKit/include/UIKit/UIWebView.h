@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIView.h>
 #import <UIKit/UIScrollView.h>
+#import <UIKit/UITextEditingSupport.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -83,6 +84,8 @@ API_DEPRECATED("", ios(2.0, 12.0)) API_UNAVAILABLE(macCatalyst, tvos, visionos, 
 - (nullable NSString *)stringByEvaluatingJavaScriptFromString:(NSString *)script;
 /// Whether pages are scaled to fit the view; no at first.
 @property (nonatomic) BOOL scalesPageToFit;
+/// The kinds of data the view turns into links; phone numbers at first.
+@property (nonatomic) UIDataDetectorTypes dataDetectorTypes API_AVAILABLE(ios(3.0));
 /// Whether media plays in the page rather than full screen; yes at first.
 @property (nonatomic) BOOL allowsInlineMediaPlayback API_AVAILABLE(ios(4.0));
 /// Whether media waits for the user to start it; yes at first.
