@@ -5,8 +5,50 @@
 // calls functions the Swift sources export, over the real Core Foundation.
 #include <HIToolbox/HIToolbox.h>
 #include <stdio.h>
+#include <string.h>
 
-int main(void) {
+#ifdef HITOOLBOX_SWIFT
+static void put16(unsigned char *at, unsigned value) { at[0] = value >> 8; at[1] = value; }
+static void put32(unsigned char *at, unsigned long value) { put16(at, value >> 16); put16(at + 2, value & 0xFFFF); }
+
+// The program's own resource file, named for it and beside it, as a
+// bundle's is found: one 'WIND', 128, in the resource fork format.
+static int writeWindowResource(const char *program) {
+    static const unsigned char window[] = {
+        0, 50, 0, 40, 0, 250, 1, 84,   // bounds: 50, 40, 250, 340
+        0, 0,                          // procID: documentProc
+        0, 0, 1, 0,                    // invisible, with a close box
+        0, 0, 0, 7,                    // refCon
+        5, 'H', 'e', 'l', 'l', 'o',
+    };
+    unsigned char file[512];
+    memset(file, 0, sizeof file);
+    unsigned long dataLength = 4 + sizeof window, mapOffset = 256 + dataLength, mapLength = 28 + 10 + 12;
+    put32(file + 256, sizeof window);
+    memcpy(file + 260, window, sizeof window);
+    unsigned char *map = file + mapOffset;
+    put16(map + 24, 28);
+    put16(map + 26, mapLength);
+    put16(map + 28, 0);
+    memcpy(map + 30, "WIND", 4);
+    put16(map + 34, 0);
+    put16(map + 36, 10);
+    put16(map + 38, 128);
+    put16(map + 40, 0xFFFF);
+    put32(file, 256); put32(file + 4, mapOffset); put32(file + 8, dataLength); put32(file + 12, mapLength);
+    memcpy(map, file, 16);
+    char path[1024];
+    snprintf(path, sizeof path, "%s.rsrc", program);
+    FILE *out = fopen(path, "wb");
+    if (out == NULL) return 0;
+    size_t written = fwrite(file, 1, mapOffset + mapLength, out);
+    fclose(out);
+    return written == mapOffset + mapLength;
+}
+#endif
+
+int main(int argc, char **argv) {
+    (void)argc;
     int failures = 0;
     OSStatus status = RegisterAppearanceClient();
     if (status != -4) {
@@ -286,6 +328,31 @@ int main(void) {
             printf("HIWindowFromCGWindowID: a disposed window is still found\n");
             failures++;
         }
+    }
+    // A window from the program's 'WIND' resource, through CarbonCore.
+    if (!writeWindowResource(argv[0])) {
+        printf("GetNewCWindow: no resource file written\n");
+        failures++;
+    } else if (GetNewCWindow(999, NULL, (WindowRef)-1L) != NULL || ResError() != -192) {
+        printf("GetNewCWindow: a window from a missing resource\n");
+        failures++;
+    } else {
+        WindowRef fromResource = GetNewCWindow(128, NULL, (WindowRef)-1L);
+        Rect content = { 0, 0, 0, 0 };
+        Str255 title = { 0 };
+        if (fromResource == NULL || GetWindowBounds(fromResource, kWindowContentRgn, &content) != noError
+            || content.top != 50 || content.left != 40 || content.bottom != 250 || content.right != 340
+            || IsWindowVisible(fromResource) || GetWRefCon(fromResource) != 7) {
+            printf("GetNewCWindow: the window is not the resource's\n");
+            failures++;
+        } else {
+            GetWTitle(fromResource, title);
+            if (title[0] != 5 || memcmp(title + 1, "Hello", 5) != 0) {
+                printf("GetNewCWindow: the title is not the resource's\n");
+                failures++;
+            }
+        }
+        if (fromResource) DisposeWindow(fromResource);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
