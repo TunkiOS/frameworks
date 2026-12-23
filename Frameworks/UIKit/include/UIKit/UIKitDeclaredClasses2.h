@@ -2,52 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_REFINED_FOR_SWIFT @interface UICellAccessory : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic) NSInteger displayedState;
-@property (nonatomic, getter=isHidden) BOOL hidden;
-@property (nonatomic) double reservedLayoutWidth;
-@property (nonatomic, strong) UIColor *tintColor;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryCheckmark : UICellAccessory
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryCustomView : UICellAccessory
-@property (nonatomic, readonly, strong) UIView *customView;
-@property (nonatomic) BOOL maintainsFixedSize;
-@property (nonatomic, readonly) NSInteger placement;
-@property (copy, nonatomic) void (^position)(void);
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithCustomView:(id)a0 placement:(NSInteger)a1;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryDelete : UICellAccessory
-@property (copy, nonatomic) void (^actionHandler)(void);
-@property (nonatomic, strong) UIColor *backgroundColor;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryDetail : UICellAccessory
-@property (copy, nonatomic) void (^actionHandler)(void);
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryDisclosureIndicator : UICellAccessory
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryInsert : UICellAccessory
-@property (copy, nonatomic) void (^actionHandler)(void);
-@property (nonatomic, strong) UIColor *backgroundColor;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryLabel : UICellAccessory
-@property (nonatomic) BOOL adjustsFontForContentSizeCategory;
-@property (nonatomic, strong) UIFont *font;
-@property (copy, nonatomic, readonly) NSString *text;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithText:(id)a0;
-@end
-
 NS_REFINED_FOR_SWIFT @interface UICellAccessoryMultiselect : UICellAccessory
 @property (nonatomic, strong) UIColor *backgroundColor;
 @end
@@ -86,15 +40,6 @@ NS_REFINED_FOR_SWIFT @interface UICellConfigurationState : UIViewConfigurationSt
 @property (nonatomic, getter=isExpanded) BOOL expanded;
 @property (nonatomic, getter=isReordering) BOOL reordering;
 @property (nonatomic, getter=isSwiped) BOOL swiped;
-@end
-
-@interface UICloudSharingController : UIViewController
-@property (nonatomic) NSUInteger availablePermissions;
-@property (nonatomic, weak) id<UICloudSharingControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly, strong) CKShare *share;
-- (id)activityItemSource;
-- (id)initWithPreparationHandler:(void (^)(void))a0;
-- (id)initWithShare:(id)a0 container:(id)a1;
 @end
 
 NS_REFINED_FOR_SWIFT @interface UICollectionLayoutListConfiguration : NSObject <NSCopying>
@@ -182,7 +127,6 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewCellRegistration : NSObject
 @property (nonatomic, readonly) UICollectionViewLayout *collectionViewLayout;
 @property (nonatomic) BOOL installsStandardGestureForInteractiveMovement;
 @property (assign, nonatomic) BOOL useLayoutToLayoutNavigationTransitions;
-- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithCollectionViewLayout:(id)a0;
 @end
 
@@ -362,22 +306,6 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewSupplementaryRegistration : NSOb
 + (id)effectWithColor:(id)a0;
 @end
 
-@interface UIColorPickerViewController : UIViewController
-@property (nonatomic, weak) id<UIColorPickerViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic) double maximumLinearExposure;
-@property (nonatomic, strong) UIColor *selectedColor;
-@property (nonatomic) BOOL supportsAlpha;
-@property (nonatomic) BOOL supportsEyedropper;
-@end
-
-@interface UIColorWell : UIControl
-@property (nonatomic) double maximumLinearExposure;
-@property (nonatomic, strong) UIColor *selectedColor;
-@property (nonatomic) BOOL supportsAlpha;
-@property (nonatomic) BOOL supportsEyedropper;
-@property (copy, nonatomic) NSString *title;
-@end
-
 NS_REFINED_FOR_SWIFT @interface UIContentUnavailableButtonProperties : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 @property (copy, nonatomic) UIMenu *menu;
@@ -515,4 +443,77 @@ NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
 
 NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementProvider : NSObject
 + (id)providerWithElementProvider:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
+@end
+
+@interface UIDictationPhrase : NSObject {
+    id _alternativeInterpretations;
+    id _text;
+}
+@property (nonatomic, readonly) NSArray *alternativeInterpretations;
+@property (nonatomic, readonly) NSString *text;
+@end
+
+@interface UIDocument (UIKitDeclared) <UINavigationItemRenameDelegate, UIUserActivityRestoring>
+@end
+
+@interface UIDragInteraction : NSObject <UIInteraction>
+@property (class, nonatomic, readonly, getter=isEnabledByDefault) BOOL enabledByDefault;
+@property (assign, nonatomic) BOOL allowsPointerDragBeforeLiftDelay;
+@property (assign, nonatomic) BOOL allowsSimultaneousRecognitionDuringLift;
+@property (nonatomic, readonly, weak) id<UIDragInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+@property (assign, nonatomic) NSUInteger liftBehavior;
+- (id)initWithDelegate:(id)a0;
+@end
+
+@interface UIDragItem : NSObject
+@property (nonatomic, readonly) NSItemProvider *itemProvider;
+@property (nonatomic, strong) id localObject;
+@property (copy, nonatomic) void (^previewProvider)(void);
+- (id)initWithItemProvider:(id)a0;
+- (void)setNeedsDropPreviewUpdate;
+@end
+
+@interface UIDragPreview : NSObject <NSCopying>
+@property (copy, nonatomic, readonly) UIDragPreviewParameters *parameters;
+@property (nonatomic, readonly) UIView *view;
++ (id)previewForURL:(id)a0;
++ (id)previewForURL:(id)a0 title:(id)a1;
+- (id)initWithView:(id)a0;
+- (id)initWithView:(id)a0 parameters:(id)a1;
+@end
+
+@interface UIPreviewParameters : NSObject <NSCopying>
+@property (copy, nonatomic) UIColor *backgroundColor;
+@property (copy, nonatomic) UIBezierPath *shadowPath;
+@property (copy, nonatomic) UIBezierPath *visiblePath;
+- (id)init;
+- (id)initWithTextLineRects:(id)a0;
+@end
+
+@interface UIDragPreviewParameters : UIPreviewParameters
+@end
+
+@interface UIPreviewTarget : NSObject <NSCopying>
+@property (nonatomic, readonly) CGPoint center;
+@property (nonatomic, readonly) UIView *container;
+@property (nonatomic, readonly) CGAffineTransform transform;
+- (id)initWithContainer:(id)a0 center:(CGPoint)a1;
+- (id)initWithContainer:(id)a0 center:(CGPoint)a1 transform:(CGAffineTransform)a2;
+@end
+
+@interface UIDragPreviewTarget : UIPreviewTarget
+@end
+
+@interface UIDropInteraction : NSObject <UIInteraction>
+@property (assign, nonatomic) BOOL allowsSimultaneousDropSessions;
+@property (nonatomic, readonly, weak) id<UIDropInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+- (id)initWithDelegate:(id)a0;
+@end
+
+@interface UIEditMenuConfiguration : NSObject
+@property (copy, nonatomic, readonly) id<NSCopying> identifier NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(identifier);
+@property (assign, nonatomic) NSInteger preferredArrowDirection;
+@property (assign, nonatomic, readonly) CGPoint sourcePoint;
++ (id)configurationWithIdentifier:(id)a0 sourcePoint:(CGPoint)a1 NS_REFINED_FOR_SWIFT;
 @end

@@ -332,108 +332,19 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 + (id)captureTextFromCameraActionForResponder:(id)a0 identifier:(id)a1 NS_SWIFT_NAME(captureTextFromCamera(responder:identifier:));
 @end
 
-@interface UIActionSheet : UIView
-@property (nonatomic) NSInteger actionSheetStyle;
-@property (nonatomic) NSInteger cancelButtonIndex;
-@property (nonatomic, weak) id<UIActionSheetDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic) NSInteger destructiveButtonIndex;
-@property (nonatomic, readonly) NSInteger firstOtherButtonIndex;
-@property (nonatomic, readonly) NSInteger numberOfButtons;
-@property (copy, nonatomic) NSString *title;
-@property (nonatomic, readonly, getter=isVisible) BOOL visible;
-- (NSInteger)addButtonWithTitle:(id)a0;
-- (id)buttonTitleAtIndex:(NSInteger)a0;
-- (void)dismissWithClickedButtonIndex:(NSInteger)a0 animated:(BOOL)a1;
-- (id)initWithTitle:(id)a0 delegate:(id)a1 cancelButtonTitle:(id)a2 destructiveButtonTitle:(id)a3 otherButtonTitles:(id)a4;
-- (void)showFromBarButtonItem:(id)a0 animated:(BOOL)a1;
-- (void)showFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2;
-- (void)showFromTabBar:(id)a0;
-- (void)showFromToolbar:(id)a0;
-- (void)showInView:(id)a0;
-@end
-
-@interface UIActivity : NSObject
-@property (class, nonatomic, readonly) NSInteger activityCategory;
-@property (nonatomic, readonly) UIImage *activityImage;
-@property (nonatomic, readonly) NSString *activityTitle;
-@property (nonatomic, readonly) NSString *activityType;
-@property (nonatomic, readonly) UIViewController *activityViewController;
-- (void)activityDidFinish:(BOOL)a0;
-- (BOOL)canPerformWithActivityItems:(id)a0;
-- (void)performActivity;
-- (void)prepareWithActivityItems:(id)a0;
-@end
-
-NS_SWIFT_NAME(UIActivityViewController.CollaborationModeRestriction) @interface UIActivityCollaborationModeRestriction : NSObject <NSCopying, NSSecureCoding>
-@property (copy, nonatomic, readonly) NSString *alertDismissButtonTitle;
-@property (copy, nonatomic, readonly) NSString *alertMessage;
-@property (copy, nonatomic, readonly) NSURL *alertRecoverySuggestionButtonLaunchURL;
-@property (copy, nonatomic, readonly) NSString *alertRecoverySuggestionButtonTitle;
-@property (copy, nonatomic, readonly) NSString *alertTitle;
-@property (nonatomic, readonly) NSInteger disabledMode;
-- (id)description;
-- (id)initWithDisabledMode:(NSInteger)a0;
-- (id)initWithDisabledMode:(NSInteger)a0 alertTitle:(id)a1 alertMessage:(id)a2;
-- (id)initWithDisabledMode:(NSInteger)a0 alertTitle:(id)a1 alertMessage:(id)a2 alertDismissButtonTitle:(id)a3;
-- (id)initWithDisabledMode:(NSInteger)a0 alertTitle:(id)a1 alertMessage:(id)a2 alertDismissButtonTitle:(id)a3 alertRecoverySuggestionButtonTitle:(id)a4 alertRecoverySuggestionButtonLaunchURL:(id)a5;
-@end
-
 @interface UIActivityIndicatorView (UIKitDeclared) <NSCoding>
 @end
 
-@interface UIActivityItemProvider : NSOperation <UIActivityItemSource>
-@property (copy, nonatomic, readonly) NSString *activityType;
-@property (nonatomic, readonly) id item;
-@property (nonatomic, readonly, strong) id placeholderItem;
-- (id)initWithPlaceholderItem:(id)a0;
+@interface UIActivityItemProvider (UIKitDeclared) <UIActivityItemSource>
 @end
 
-@interface UIActivityItemsConfiguration : NSObject <UIActivityItemsConfigurationReading>
-@property (nonatomic, strong) void (^applicationActivitiesProvider)(void);
-@property (nonatomic, strong) id localObject;
-@property (nonatomic, strong) void (^metadataProvider)(void);
-@property (nonatomic, strong) void (^perItemMetadataProvider)(void);
-@property (nonatomic, strong) void (^previewProvider)(void);
-@property (copy, nonatomic) NSArray *supportedInteractions;
-+ (id)activityItemsConfigurationWithItemProviders:(id)a0;
-+ (id)activityItemsConfigurationWithObjects:(id)a0;
-- (id)initWithItemProviders:(id)a0;
-- (id)initWithObjects:(id)a0;
-@end
-
-@interface UIActivityViewController : UIViewController
-@property (nonatomic) BOOL allowsProminentActivity;
-@property (copy, nonatomic) void (^completionHandler)(void);
-@property (copy, nonatomic) void (^completionWithItemsHandler)(void);
-@property (nonatomic) NSUInteger excludedActivitySectionTypes;
-@property (copy, nonatomic) NSArray *excludedActivityTypes;
-- (id)initWithActivityItems:(id)a0 applicationActivities:(id)a1;
-- (id)initWithActivityItemsConfiguration:(id)a0;
+@interface UIActivityItemsConfiguration (UIKitDeclared) <UIActivityItemsConfigurationReading>
 @end
 
 @interface UIAlertAction (UIKitDeclared) <UIAccessibilityIdentification>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
 @end
 
 @interface UIAlertController (UIKitDeclared) <UISpringLoadedInteractionSupporting>
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@end
-
-@interface UIAlertView : UIView
-@property (assign, nonatomic) NSInteger alertViewStyle;
-@property (nonatomic) NSInteger cancelButtonIndex;
-@property (nonatomic, weak) id delegate;
-@property (nonatomic, readonly) NSInteger firstOtherButtonIndex;
-@property (copy, nonatomic) NSString *message;
-@property (nonatomic, readonly) NSInteger numberOfButtons;
-@property (copy, nonatomic) NSString *title;
-@property (nonatomic, readonly, getter=isVisible) BOOL visible;
-- (NSInteger)addButtonWithTitle:(id)a0;
-- (id)buttonTitleAtIndex:(NSInteger)a0;
-- (void)dismissWithClickedButtonIndex:(NSInteger)a0 animated:(BOOL)a1;
-- (id)initWithTitle:(id)a0 message:(id)a1 delegate:(id)a2 cancelButtonTitle:(id)a3 otherButtonTitles:(id)a4;
-- (void)show;
-- (id)textFieldAtIndex:(NSInteger)a0;
 @end
 
 @interface UIApplication (UIKitDeclared)
@@ -455,25 +366,6 @@ NS_SWIFT_NAME(UIActivityViewController.CollaborationModeRestriction) @interface 
 @property (copy, nonatomic, readonly) NSDictionary *userInfo;
 - (id)initWithType:(id)a0 localizedTitle:(id)a1;
 - (id)initWithType:(id)a0 localizedTitle:(id)a1 localizedSubtitle:(id)a2 icon:(id)a3 userInfo:(id)a4;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIArrangement : NSObject <NSCopying>
-@end
-
-@interface UIArrangementViewController : UIViewController
-- (NSInteger)placementForViewController:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)setViewController:(id)a0 forPlacement:(NSInteger)a1 NS_REFINED_FOR_SWIFT;
-- (void)setViewController:(id)a0 forPlacement:(NSInteger)a1 animated:(BOOL)a2 NS_REFINED_FOR_SWIFT;
-- (id)stateForPlacement:(NSInteger)a0 NS_REFINED_FOR_SWIFT;
-- (void)updateArrangement:(id)a0 NS_REFINED_FOR_SWIFT;
-- (void)updateArrangement:(id)a0 animated:(BOOL)a1 NS_REFINED_FOR_SWIFT;
-- (id)viewControllerForPlacement:(NSInteger)a0 NS_REFINED_FOR_SWIFT;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIArrangementViewState : NSObject <NSCopying>
-@property (nonatomic, readonly, getter=isHidden) BOOL hidden;
-@property (nonatomic, readonly) NSUInteger splitAxis;
-@property (nonatomic, readonly) NSInteger zIndex;
 @end
 
 @interface UIBackgroundConfiguration (UIKitDeclared)
@@ -575,4 +467,50 @@ NS_REFINED_FOR_SWIFT @interface UIBarMinimization : NSObject <NSCopying, NSSecur
 
 @interface UIButtonConfiguration (UIKitDeclared)
 @property (nonatomic, readwrite, strong) UISymbolContentTransition *symbolContentTransition;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessory : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic) NSInteger displayedState;
+@property (nonatomic, getter=isHidden) BOOL hidden;
+@property (nonatomic) double reservedLayoutWidth;
+@property (nonatomic, strong) UIColor *tintColor;
+- (id)init;
+- (id)initWithCoder:(NSCoder *)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryCheckmark : UICellAccessory
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryCustomView : UICellAccessory
+@property (nonatomic, readonly, strong) UIView *customView;
+@property (nonatomic) BOOL maintainsFixedSize;
+@property (nonatomic, readonly) NSInteger placement;
+@property (copy, nonatomic) void (^position)(void);
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithCustomView:(id)a0 placement:(NSInteger)a1;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryDelete : UICellAccessory
+@property (copy, nonatomic) void (^actionHandler)(void);
+@property (nonatomic, strong) UIColor *backgroundColor;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryDetail : UICellAccessory
+@property (copy, nonatomic) void (^actionHandler)(void);
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryDisclosureIndicator : UICellAccessory
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryInsert : UICellAccessory
+@property (copy, nonatomic) void (^actionHandler)(void);
+@property (nonatomic, strong) UIColor *backgroundColor;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellAccessoryLabel : UICellAccessory
+@property (nonatomic) BOOL adjustsFontForContentSizeCategory;
+@property (nonatomic, strong) UIFont *font;
+@property (copy, nonatomic, readonly) NSString *text;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithText:(id)a0;
 @end

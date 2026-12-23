@@ -460,6 +460,82 @@ What the library must keep to:
   restoration identifier and semantic content attribute under the keys nibs
   use, and `encodeWithCoder:` writes them, leaving out values at their
   defaults as the system does. Subclasses read only what `UIView` reads.
+- Printing: `UIPrintInfo` (defaults, its dictionary, copying and archiving),
+  `UIPrintPaper` (US Letter as the best paper for an empty list, else the
+  smallest that fits), `UIPrintFormatter` and its text, markup and view
+  subclasses (page counts and rectangles from the content's height),
+  `UIPrintPageRenderer` (formatters by page, header and footer heights,
+  the paper and printable rectangles it is given through key-value coding),
+  `UIPrinter`, `UIPrinterDestination` and `UIPrintServiceExtension`. There is
+  no print system: `UIPrintInteractionController.isPrintingAvailable` is NO,
+  nothing is printable, and presenting a print or printer picker panel fails
+  at once with `UIPrintErrorNotAvailable`.
+- More of `UIViewController`: rotation (every orientation supported,
+  portrait preferred; the old `shouldAutorotateToInterfaceOrientation:`
+  allows only portrait), the status bar, home indicator, pointer lock and
+  screen-edge preferences, editing and its Edit button, extended layout and
+  content scroll views, the old top and bottom layout guides, unwind segue
+  members, `transitionFromViewController:toViewController:...`, archiving
+  (`encodeWithCoder:` and `initWithCoder:` with the system's keys) and
+  loading the view from the controller's nib, its storyboard's nib or the nib
+  named after its class.
+- Kinds of presentation: `UIPopoverPresentationController` (made at once for
+  the popover style; it adapts to a form sheet), `UISheetPresentationController`
+  and its detents (medium, large and custom ones with generated names),
+  `UIViewControllerTransition`'s system transitions, and
+  `UIPercentDrivenInteractiveTransition`, which an interaction controller
+  given by a transitioning delegate uses to drive the animator's animations;
+  `UIPopoverBackgroundView` (its arrow members must be overridden),
+  `UIPopoverController` and `UIStoryboardPopoverSegue` through popover
+  presentations, and a presentation controller's content-container answers.
+- `UIAlertView` and `UIActionSheet`: their buttons, text fields and
+  delegate calls; shown through an alert controller over the key window.
+- System controllers with no service behind them, which report it: no image
+  picker source, camera or flash is available (choosing a source raises),
+  `UIVideoEditorController` can edit nothing, the dictionary defines no term,
+  and `UIActivityViewController` offers no activity; `UIActivity`,
+  `UIActivityItemProvider` (working out its item when asked),
+  `UIActivityItemsConfiguration` (item providers, metadata and preview
+  blocks), `UISearchSuggestionItem` and `UISearchContainerViewController`
+  keep what they are given.
+- `UIPageViewController`: one or two pages as children, laid out along the
+  spine, the page counts the style and spine need, and curling pages turned
+  by a pan or a tap through the data source and delegate (pages change at
+  once, without a curl or scroll).
+- `UIDocument`: reading and writing its file on the main queue (data, or a
+  file wrapper for a package), the file type from the extension, the
+  document's state and its notification, change counting from the app and
+  the undo manager, saving unsaved changes on close, reverting, and file
+  access one block at a time; activity state and renaming from the title.
+- `UIManagedDocument`: a main-queue context over a private-queue parent that
+  owns a SQLite store in the package's `StoreContent` folder, with Core Data
+  loaded at run time.
+- Document browsers, pickers and menus: their defaults and modes, revealing,
+  renaming and importing next to a file, the opening animator, browser
+  actions, document view controllers that open their document and offer
+  undo and redo, launch options and document properties. There is no Files
+  service, so nothing is listed or picked, and `UIDocumentInteractionController`
+  has no previews (presenting one answers no) or apps to open in.
+- System pickers with no service behind them, which show nothing and choose
+  only what the program sets: the color picker and well, the font picker
+  and its configuration, `UICloudSharingController` (no iCloud), and
+  `UIScreenshotService` (no screenshots). `UISearchDisplayController`
+  raises when made, as the system does for current SDKs.
+- Collaboration mode restrictions, zoom transition options (transitions run
+  without animation, so the providers are not asked), and the split view
+  layout environment trait class.
+- A controller's focus answers (there is no focus engine, so focus never
+  moves), key commands, inert 3D Touch previewing, property updates, and the
+  content-unavailable configuration and its updates; spring-loaded alerts and
+  action identifiers.
+- Arrangement view controllers (iOS 27.1): a primary and a secondary child,
+  laid side by side by a split arrangement from their dimension ranges, or
+  stacked by an overlay arrangement. They follow the declarations and
+  documentation only, as the reference system (27.0) does not have them.
+- Not written in this area: `UIPhotoSearchSuggestion` (its superclass,
+  `UIInputSuggestion`, is not written), `UIWindowScene.screenshotService`,
+  sheet and presentation background effects (stored only; Mac Catalyst does
+  not offer them), and a content-unavailable view shown over the controller.
 
 - Dynamics: `UIDynamicAnimator` (for a reference view or a collection view
   layout, stepping sixty times a second on the main run loop, pausing once
@@ -613,9 +689,8 @@ methods of `UIResponder`; `UISearchBar.searchTextField` (it needs
 split view gestures and display mode button actions, the More controller's
 list and customizing sheet, large titles,
 search bars in navigation bars, scroll edge tracking for bar appearances,
-tab transitions, interactive and percent-driven
-transitions, transition coordinators, adaptive presentation, loading a
-controller's view from its nib, rotation; gesture
+tab transitions, transition coordinators (presentations end at once, so
+there is never one), device rotation; gesture
 recognizers other than tap, long press, pan, pinch, rotation, swipe and
 screen edge pan (hover, for one), `allowedTouchTypes`, press and event delegate
 callbacks, and tap counts of a long press; trait change registration and trait overrides of views and controllers;
@@ -623,7 +698,7 @@ colors and images from compiled asset catalogs; `UIFont`'s font descriptors, tex
 and the `UIFont.Weight` constants as symbols (they are
 header constants); symbol images drawn by the system, animated images (`animatedImageWithImages:duration:`);
 the system pasteboard, the drawing of alerts, alert views and action sheets;
-unwind segues; PDF renderers; wide color in renderers (the range is kept);
+PDF renderers; wide color in renderers (the range is kept);
 callbacks, and tap counts of a long press; `UIColor`'s dynamic and
 trait-dependent colors, pattern and named colors,
 `resolvedColorWithTraitCollection:`, and the label, background, fill and

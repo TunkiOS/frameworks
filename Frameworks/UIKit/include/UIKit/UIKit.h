@@ -164,4 +164,14 @@
 #import <UIKit/UIUpdateActionPhase.h>
 #import <UIKit/UIUpdateInfo.h>
 #import <UIKit/UIUpdateLink.h>
+#import <UIKit/UIPrinting.h>
+#import <UIKit/UIViewControllerPreferences.h>
+#import <UIKit/UIPresentationKinds.h>
+#import <UIKit/UILegacyAlerts.h>
+#import <UIKit/UISystemControllers.h>
+#import <UIKit/UIPageViewController.h>
+#import <UIKit/UIDocument.h>
+#import <UIKit/UIDocumentControllers.h>
+#import <UIKit/UISystemPickers.h>
+#import <UIKit/UIArrangements.h>
 #import <UIKit/UIKitDeclared.h>

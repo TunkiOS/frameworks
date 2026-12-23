@@ -85,4 +85,16 @@ API_AVAILABLE(ios(8.0), macCatalyst(13.1))
 
 @end
 
+/// An alert as spring-loaded drags see it.
+@interface UIAlertController (UIKitSpringLoading)
+/// Whether hovering a drag over a button chooses it; no until set.
+@property (nonatomic, assign, getter=isSpringLoaded) BOOL springLoaded API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
+@end
+
+/// An action as accessibility sees it.
+@interface UIAlertAction (UIKitAccessibilityIdentification)
+/// The name tests use to find the action; none until set, and not carried by copies.
+@property (nullable, nonatomic, copy) NSString *accessibilityIdentifier API_AVAILABLE(ios(5.0));
+@end
+
 NS_ASSUME_NONNULL_END

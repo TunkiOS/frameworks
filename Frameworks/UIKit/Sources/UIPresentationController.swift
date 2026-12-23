@@ -123,8 +123,14 @@ extension UIViewController {
     /// The controller that presents or will present this one. A controller not yet presented gets one made for
     /// it, kept for its presentation.
     @objc var presentationController: UIPresentationController? {
-        if let made = presentationRecord.presentationController { return made }
-        let made = UIPresentationController(presentedViewController: self, presenting: state.presenting)
+        let kind = presentationControllerClass
+        if let made = presentationRecord.presentationController {
+            let ownKinds: [UIPresentationController.Type] = [UIPresentationController.self, UIPopoverPresentationController.self,
+                                                             UISheetPresentationController.self]
+            let custom = !ownKinds.contains { $0 == type(of: made) }
+            if presentationRecord.active || custom || type(of: made) == kind { return made }
+        }
+        let made = makePresentationController(presenting: state.presenting)
         presentationRecord.presentationController = made
         return made
     }
@@ -231,7 +237,7 @@ extension UIViewController {
            let custom = transitioningDelegate?.presentationController?(forPresented: self, presenting: presenter, source: presenter) {
             presentation = custom
         }
-        let chosen = presentation ?? UIPresentationController(presentedViewController: self, presenting: presenter)
+        let chosen = presentation ?? makePresentationController(presenting: presenter)
         presentationRecord.presentationController = chosen
         presentationRecord.active = true
         chosen.attach(presenting: presenter, container: window)
@@ -240,13 +246,40 @@ extension UIViewController {
     }
 
     /// Runs the transitioning delegate's animator for a presentation, if it gives one.
+    /// An interaction controller the delegate gives for the animator drives it instead, interactively.
     @nonobjc func runPresentationTransition(_ presentation: UIPresentationController, presenting presenter: UIViewController, animated: Bool) {
-        guard let animator = transitioningDelegate?.animationController?(forPresented: self, presenting: presenter, source: presenter),
+        guard let delegate = transitioningDelegate,
+              let animator = delegate.animationController?(forPresented: self, presenting: presenter, source: presenter),
               let container = presentation.containerView else { return }
+        let interaction = delegate.interactionControllerForPresentation?(using: animator)
         let context = TransitionContext(from: presenter, to: self, container: container, animated: animated,
                                         style: presentation.presentationStyle, presenting: true)
-        animator.animateTransition(using: context)
-        animator.animationEnded?(true)
+        context.animator = animator
+        if let interaction, interaction.wantsInteractiveStart ?? true {
+            context.drivenInteractively = true
+            interaction.startInteractiveTransition(context)
+        } else {
+            animator.animateTransition(using: context)
+        }
+        animator.animationEnded?(!context.transitionWasCancelled)
+    }
+
+    /// A presentation controller of the class the controller's style calls for.
+    @nonobjc func makePresentationController(presenting presenter: UIViewController?) -> UIPresentationController {
+        switch modalPresentationStyle {
+        case .popover: return UIPopoverPresentationController(presentedViewController: self, presenting: presenter)
+        case .formSheet, .pageSheet, .automatic: return UISheetPresentationController(presentedViewController: self, presenting: presenter)
+        default: return UIPresentationController(presentedViewController: self, presenting: presenter)
+        }
+    }
+
+    /// The class of presentation controller the controller's style calls for.
+    @nonobjc var presentationControllerClass: UIPresentationController.Type {
+        switch modalPresentationStyle {
+        case .popover: return UIPopoverPresentationController.self
+        case .formSheet, .pageSheet, .automatic: return UISheetPresentationController.self
+        default: return UIPresentationController.self
+        }
     }
 
     /// Ends a presentation as its controller is dismissed.
@@ -283,17 +316,23 @@ final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
     let presenting: Bool
     private(set) var transitionWasCancelled = false
     private(set) var completed = false
+    /// The animator whose animations run in this context, for an interaction controller to drive.
+    var animator: (any UIViewControllerAnimatedTransitioning)?
+    /// Whether an interaction controller drives the transition.
+    var drivenInteractively = false
+    /// How far an interactive transition has gone.
+    private(set) var percentComplete: CGFloat = 0
 
     init(from: UIViewController, to: UIViewController, container: UIView, animated: Bool, style: UIModalPresentationStyle, presenting: Bool) {
         (fromController, toController, containerView, isAnimated, presentationStyle, self.presenting) = (from, to, container, animated, style, presenting)
     }
 
-    var isInteractive: Bool { false }
+    var isInteractive: Bool { drivenInteractively }
     var targetTransform: CGAffineTransform { .identity }
-    func updateInteractiveTransition(_ percentComplete: CGFloat) {}
-    func finishInteractiveTransition() {}
-    func cancelInteractiveTransition() { transitionWasCancelled = true }
-    func pauseInteractiveTransition() {}
+    func updateInteractiveTransition(_ percentComplete: CGFloat) { self.percentComplete = percentComplete }
+    func finishInteractiveTransition() { drivenInteractively = false; percentComplete = 1 }
+    func cancelInteractiveTransition() { drivenInteractively = false; transitionWasCancelled = true }
+    func pauseInteractiveTransition() { drivenInteractively = true }
     func completeTransition(_ didComplete: Bool) { completed = true }
 
     func viewController(forKey key: UITransitionContextViewControllerKey) -> UIViewController? {

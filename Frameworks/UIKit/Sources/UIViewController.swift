@@ -15,6 +15,26 @@ extension UIViewController {
         state.nibBundle = nibBundleOrNil
     }
 
+    /// A controller read from an archive or a storyboard. The keys are the system's; what is missing keeps its
+    /// default.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        state.nibName = coder.decodeObject(forKey: "UINibName") as? String
+        state.title = coder.decodeObject(forKey: "UITitle") as? String
+        if coder.containsValue(forKey: "UIModalPresentationStyle"),
+           let style = UIModalPresentationStyle(rawValue: coder.decodeInteger(forKey: "UIModalPresentationStyle")) {
+            state.style = style
+        }
+        if coder.containsValue(forKey: "UIModalTransitionStyle"),
+           let style = UIModalTransitionStyle(rawValue: coder.decodeInteger(forKey: "UIModalTransitionStyle")) {
+            presentationRecord.transitionStyle = style
+        }
+        preferenceRecord.restorationIdentifier = coder.decodeObject(forKey: "UIRestorationIdentifier") as? String
+        if coder.containsValue(forKey: "UIKeyAutomaticallyAdjustsScrollViewInsets") {
+            preferenceRecord.adjustsScrollViewInsets = coder.decodeBool(forKey: "UIKeyAutomaticallyAdjustsScrollViewInsets")
+        }
+    }
+
     /// The nib's name, as given.
     @objc var nibName: String? { state.nibName }
     /// The nib's bundle, as given.
@@ -58,8 +78,12 @@ extension UIViewController {
         viewDidLoad()
     }
 
-    /// Makes a plain view the size of the screen.
-    @objc func loadView() { view = UIView(frame: UIScreen.main.bounds) }
+    /// Loads the view from the controller's nib, if it has one, else makes a plain view the size of the screen.
+    /// A nib that does not connect the view raises NSInternalInconsistencyException.
+    @objc func loadView() {
+        if loadViewFromNib() { return }
+        view = UIView(frame: UIScreen.main.bounds)
+    }
     /// Nothing to do: a subclass overrides it.
     @objc func viewDidLoad() {}
 
