@@ -311,7 +311,26 @@ static id Copy(id object) {
 @implementation FooProtocol
 + (BOOL)canInitWithRequest:(NSURLRequest *)request { return [request.URL.scheme isEqual:@"foo"] || [request.URL.host isEqual:@"mine"]; }
 @end
+@interface NSURLRequest (CFRequests)
+- (const void *)_CFURLRequest;
+- (instancetype)_initWithCFURLRequest:(const void *)request;
+@end
+
 static void TestHidden(void) {
+    NSMutableURLRequest *source = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:@"http://a.test/x"] cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:7];
+    source.HTTPMethod = @"PUT";
+    [source setValue:@"1" forHTTPHeaderField:@"X-A"];
+    const void *same = source._CFURLRequest;
+    CHECK(same == (__bridge const void *)source);
+    NSURLRequest *made = [[NSURLRequest alloc] _initWithCFURLRequest:same];
+    NSMutableURLRequest *mutable = [[NSMutableURLRequest alloc] _initWithCFURLRequest:same];
+    CHECK([made isEqual:source] && made.timeoutInterval == 7 && ![made isKindOfClass:NSMutableURLRequest.class] && [mutable isKindOfClass:NSMutableURLRequest.class]);
+    source.HTTPMethod = @"POST";
+    mutable.HTTPMethod = @"DELETE";
+    SAME(made.HTTPMethod, @"PUT");
+    SAME(source.HTTPMethod, @"POST");
+    CHECK([[NSURLRequest alloc] _initWithCFURLRequest:NULL] == nil);
+
     NSURL *url = [NSURL URLWithString:@"http://mine/"];
     CHECK(NSURLRequest.defaultTimeoutInterval == 60);
     NSURLRequest.defaultTimeoutInterval = 5;
