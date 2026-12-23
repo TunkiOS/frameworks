@@ -1,0 +1,168 @@
+import UIKitPrivate
+import Foundation
+import CoreGraphics
+
+@objc @implementation
+extension UIListContentView {
+    @nonobjc final let listContent = ListContentRecord()
+
+    /// Makes a view showing a configuration.
+    @objc(initWithConfiguration:) init(__configuration configuration: __UIListContentConfiguration) {
+        super.init(frame: .zero)
+        apply(configuration.swiftValue)
+    }
+
+    /// Makes a view showing a cell's empty content; nothing is read from the archive yet.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(frame: .zero)
+        apply(.cell())
+    }
+
+    /// A guide over the text while it is shown.
+    @objc var textLayoutGuide: UILayoutGuide? { listContent.textGuide }
+
+    /// A guide over the secondary text while it is shown.
+    @objc var secondaryTextLayoutGuide: UILayoutGuide? { listContent.secondaryGuide }
+
+    /// A guide over the image while it is shown.
+    @objc var imageLayoutGuide: UILayoutGuide? { listContent.imageGuide }
+
+    /// The margins and the larger of the image and the texts.
+    @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
+        let width = size.width > 0 ? size.width : CGFloat.greatestFiniteMagnitude
+        return placement(in: CGRect(x: 0, y: 0, width: width, height: 0)).fittingSize
+    }
+
+    /// The size the content needs on one unbounded line.
+    @objc public override var intrinsicContentSize: CGSize {
+        placement(in: CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude, height: 0)).fittingSize
+    }
+
+    /// Places the image and labels by the configuration.
+    @objc open override func layoutSubviews() {
+        super.layoutSubviews()
+        let frames = placement(in: bounds)
+        let record = listContent
+        record.imageView.frame = frames.image ?? .zero
+        record.textLabel.frame = frames.text ?? .zero
+        record.secondaryLabel.frame = frames.secondaryText ?? .zero
+        if let frame = frames.image { record.imageGuide?._compatSetLayoutFrame(frame) }
+        if let frame = frames.text { record.textGuide?._compatSetLayoutFrame(frame) }
+        if let frame = frames.secondaryText { record.secondaryGuide?._compatSetLayoutFrame(frame) }
+    }
+}
+
+extension UIListContentView {
+    /// The content shown, as an Objective-C configuration; one that is not list content is ignored.
+    @objc(configuration) var __configuration: any __UIContentConfiguration {
+        get { __UIListContentConfiguration.make(listContent.value) }
+        set {
+            if let list = newValue as? __UIListContentConfiguration { apply(list.swiftValue) }
+        }
+    }
+
+    /// Whether a configuration is list content, the only kind the view shows.
+    @objc(supportsConfiguration:) func __supportsConfiguration(_ configuration: any __UIContentConfiguration) -> Bool {
+        configuration is __UIListContentConfiguration
+    }
+
+    /// Shows a configuration: its texts and image in the labels and image view, each in the view only
+    /// while it has something to show, as observed on Mac Catalyst 27.0.
+    @nonobjc func apply(_ value: UIListContentConfiguration) {
+        let record = listContent
+        record.value = value
+        directionalLayoutMargins = value.directionalLayoutMargins
+        alpha = value._alpha
+        configure(record.textLabel, text: value.text, attributed: value.attributedText, properties: value.textProperties)
+        configure(record.secondaryLabel, text: value.secondaryText, attributed: value.secondaryAttributedText,
+                  properties: value.secondaryTextProperties)
+        record.imageView.image = value.image
+        record.imageView.tintColor = value.imageProperties.tintColor.map { value.imageProperties.resolvedTintColor(for: $0) }
+        record.imageView.layer.cornerRadius = value.imageProperties.cornerRadius
+        record.imageView.clipsToBounds = value.imageProperties.cornerRadius > 0
+        show(record.imageView, value.image != nil, guide: &record.imageGuide)
+        show(record.textLabel, record.textLabel.text?.isEmpty == false, guide: &record.textGuide)
+        show(record.secondaryLabel, record.secondaryLabel.text?.isEmpty == false, guide: &record.secondaryGuide)
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
+    }
+
+    @nonobjc private func configure(_ label: UILabel, text: String?, attributed: NSAttributedString?,
+                                    properties: UIListContentConfiguration.TextProperties) {
+        label.font = properties.font
+        label.textColor = properties.resolvedColor()
+        label.numberOfLines = properties.numberOfLines
+        label.lineBreakMode = properties.lineBreakMode
+        label.adjustsFontSizeToFitWidth = properties.adjustsFontSizeToFitWidth
+        label.minimumScaleFactor = properties.minimumScaleFactor
+        label.allowsDefaultTighteningForTruncation = properties.allowsDefaultTighteningForTruncation
+        switch properties.alignment {
+        case .natural: label.textAlignment = .natural
+        case .center: label.textAlignment = .center
+        case .justified: label.textAlignment = .justified
+        }
+        if let attributed {
+            label.attributedText = attributed
+        } else {
+            switch properties.transform {
+            case .none: label.text = text
+            case .uppercase: label.text = text?.uppercased()
+            case .lowercase: label.text = text?.lowercased()
+            case .capitalized: label.text = text?.capitalized
+            }
+        }
+    }
+
+    @nonobjc private func show(_ part: UIView, _ shown: Bool, guide: inout UILayoutGuide?) {
+        if shown {
+            if part.superview !== self { addSubview(part) }
+            if guide == nil {
+                let made = UILayoutGuide()
+                addLayoutGuide(made)
+                guide = made
+            }
+        } else {
+            part.removeFromSuperview()
+            if let made = guide { removeLayoutGuide(made) }
+            guide = nil
+        }
+    }
+
+    /// Where the shown parts go in a rectangle, by UIKitPrivate's list content rules.
+    @nonobjc func placement(in rect: CGRect) -> ListContentLayout.Frames {
+        let record = listContent
+        let value = record.value
+        var imageSize: CGSize?
+        if record.imageView.superview === self, let image = record.imageView.image {
+            var size = image.size
+            let limit = value.imageProperties.maximumSize
+            if limit.width > 0 && size.width > limit.width { size = CGSize(width: limit.width, height: size.height * limit.width / size.width) }
+            if limit.height > 0 && size.height > limit.height { size = CGSize(width: size.width * limit.height / size.height, height: limit.height) }
+            imageSize = size
+        }
+        let reserved = value.imageProperties.reservedLayoutSize
+        let content = ListContentLayout.Content(
+            margins: (value.directionalLayoutMargins.top, value.directionalLayoutMargins.leading,
+                      value.directionalLayoutMargins.bottom, value.directionalLayoutMargins.trailing),
+            imageSize: imageSize,
+            reservedImageSize: CGSize(width: max(0, reserved.width), height: max(0, reserved.height)),
+            imageToTextPadding: value.imageToTextPadding, horizontalPadding: value.textToSecondaryTextHorizontalPadding,
+            verticalPadding: value.textToSecondaryTextVerticalPadding, prefersSideBySide: value.prefersSideBySideTextAndSecondaryText)
+        return ListContentLayout.frames(content, in: rect) { secondary, width in
+            let label = secondary ? record.secondaryLabel : record.textLabel
+            guard label.superview === self else { return nil }
+            return label.sizeThatFits(CGSize(width: width, height: CGFloat.greatestFiniteMagnitude))
+        }
+    }
+}
+
+/// The state of a list content view.
+final class ListContentRecord {
+    var value = UIListContentConfiguration.cell()
+    let imageView = UIImageView(frame: .zero)
+    let textLabel = UILabel(frame: .zero)
+    let secondaryLabel = UILabel(frame: .zero)
+    var textGuide: UILayoutGuide?
+    var secondaryGuide: UILayoutGuide?
+    var imageGuide: UILayoutGuide?
+}
