@@ -241,9 +241,17 @@ extension UITableViewCell {
         set { cell.indentationWidth = newValue }
     }
 
-    /// Where the separator below the cell starts and ends.
+    /// Where the separator below the cell starts and ends: the left and right
+    /// of the inset that was set, each past the cell's layout margin on its side.
+    ///
+    /// QUIRK: the top and bottom read as zero, and the margins are added when
+    /// the inset is read, so it follows later changes to them; observed on Mac
+    /// Catalyst 27.0, pinned by runTableViewCellTests.
     @objc var separatorInset: UIEdgeInsets {
-        get { cell.separatorInset }
+        get {
+            let margins = layoutMargins
+            return UIEdgeInsets(top: 0, left: cell.separatorInset.left + margins.left, bottom: 0, right: cell.separatorInset.right + margins.right)
+        }
         set { cell.separatorInset = newValue }
     }
 
@@ -338,7 +346,7 @@ final class CellRecord {
     var editingAccessoryView: UIView?
     var indentationLevel = 0
     var indentationWidth: CGFloat = 10
-    var separatorInset = UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 8)
+    var separatorInset = UIEdgeInsets.zero
     var focusStyle = UITableViewCell.FocusStyle.default
     var userInteractionEnabledWhileDragging = false
     var textLabel: UILabel?
