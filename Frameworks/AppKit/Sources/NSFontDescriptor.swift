@@ -105,7 +105,9 @@ extension NSFontDescriptor {
     @objc var symbolicTraits: NSFontDescriptor.SymbolicTraits {
         if let font = resolved, let traits = CTFontDescriptorCopyAttribute(font, kCTFontTraitsAttribute) as? [String: Any],
            let bits = traits[kCTFontSymbolicTrait as String] as? NSNumber {
-            return NSFontDescriptor.SymbolicTraits(rawValue: bits.uint32Value)
+            // The bold system font is found by its use, which the match does not know as bold.
+            let bold = stored[NSFontDescriptor.AttributeName(rawValue: "NSCTFontUIUsageAttribute")] as? String == "CTFontBoldUsage" ? FontTraits.bold : 0
+            return NSFontDescriptor.SymbolicTraits(rawValue: bits.uint32Value | bold)
         }
         if let traits = stored[traitsKey] as? [String: Any], let bits = traits[symbolicKey.rawValue] as? NSNumber {
             return NSFontDescriptor.SymbolicTraits(rawValue: bits.uint32Value)

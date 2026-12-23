@@ -25,6 +25,7 @@ final class WindowSettings {
     var allowsToolTipsWhenInactive = false
     var viewsNeedDisplay = false
     var preservesContent = true
+    var inLiveResize = false
     var resizeIncrements = NSSize(width: 1, height: 1)
     var aspectRatio = NSSize.zero
     var contentResizeIncrements = NSSize(width: 1, height: 1)
@@ -135,7 +136,8 @@ extension NSWindow {
         get { settings.preservesContent }
         set { settings.preservesContent = newValue }
     }
-    @objc var inLiveResize: Bool { false }
+    /// Whether a live resize was begun and not ended.
+    @objc var inLiveResize: Bool { settings.inLiveResize }
 
     /// How much the title bar and borders add to a content size.
     @nonobjc private final var chrome: NSSize {

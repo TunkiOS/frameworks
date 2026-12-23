@@ -25,6 +25,7 @@ final class ViewExtras {
     var gestureRecognizers: [NSGestureRecognizer] = []
     var fullScreen: (window: NSWindow, frame: NSRect, superview: NSView?, windowFrame: NSRect)?
     var canDrawConcurrently = false
+    var inLiveResize = false
     var backgroundFilters: [CIFilter] = []
     var preparedContentRect = NSRect.zero
     var exclusiveGestureBehavior = NSView.ExclusiveGestureBehavior.inherit
@@ -248,8 +249,8 @@ extension NSView {
 
     @objc func viewWillStartLiveResize() {}
     @objc func viewDidEndLiveResize() {}
-    /// No live resize is driven here; no.
-    @objc var inLiveResize: Bool { false }
+    /// Whether a live resize was begun and not ended.
+    @objc var inLiveResize: Bool { extras.inLiveResize }
 
     /// What was set, else the superview's, else the application's.
     @objc var userInterfaceLayoutDirection: NSUserInterfaceLayoutDirection {

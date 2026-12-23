@@ -34,6 +34,7 @@ public enum SystemColorPalette {
         "windowBackgroundColor": .init(aqua: 0xFFFFFFFF, darkAqua: 0x1E1E1EFF, vibrantLight: 0xFFFFFFFF, vibrantDark: 0x1E1E1EFF),
         "underPageBackgroundColor": .init(aqua: 0xF6F6F6FF, darkAqua: 0x282828FF, vibrantLight: 0xF6F6F6FF, vibrantDark: 0x282828FF),
         "controlBackgroundColor": .init(aqua: 0xFFFFFFFF, darkAqua: 0x1E1E1EFF, vibrantLight: 0xFFFFFFFF, vibrantDark: 0x1E1E1EFF),
+        "contentBackgroundColor": .init(aqua: 0xFFFFFFFF, darkAqua: 0x1E1E1EFF, vibrantLight: 0xFFFFFFFF, vibrantDark: 0x1E1E1EFF),
         "controlColor": .init(aqua: 0xFFFFFFFF, darkAqua: 0xFFFFFF3F, vibrantLight: 0xFFFFFFFF, vibrantDark: 0x3C3C3CFF),
         "controlTextColor": .init(aqua: 0x000000D8, darkAqua: 0xFFFFFFD8, vibrantLight: 0x4C4C4CFF, vibrantDark: 0xE5E5E5FF),
         "disabledControlTextColor": .init(aqua: 0x0000003F, darkAqua: 0xFFFFFF3F, vibrantLight: 0xC6C6C6FF, vibrantDark: 0x414141FF),

@@ -540,11 +540,20 @@ What the library must keep to:
   with bindings of several keys, `NSTableViewStyleData`,
   `NSImageTextFieldCell`, the toolbar's spaces, `NSToolbarView`,
   `NSPopoverFrame`, `NSGlassView`, `NSColorSpaceColor`, `NSPreferences` and
-  `NSPreferencesModule`, `_NSServiceEntry` and
+  `NSPreferencesModule`, `_NSServiceEntry`,
+  `_NSConstraintBasedLayoutHostingView` and
   `NSAccessibilityRemoteUIElement`. `NSToolbarView` lays out and draws a
   toolbar's items, but windows do not show it. The service entries hold no
   services, a remote element has only its token, and, as on the Mac now, no
   preferences window can be made.
+- Methods without public declarations that programs call, in
+  `PrivateMembers.swift`: on cells and buttons, fonts, images, menus, views,
+  windows, scroll views, split view items, tables, toolbars, touch bars and
+  text. A window or view can be told that a live resize begins and ends. The
+  ones whose effect has no counterpart here do nothing: saving table columns
+  and split view positions, the edge fades of scroll views, icon services for
+  Dock tiles and activation of panels keep at most what was set. A view's
+  `_sharedData` is the text view itself.
 - `NSDocument`: `presentedItemURL`, `locked` and
   `shouldCloseWindowController:delegate:shouldCloseSelector:contextInfo:`;
   `printDocument:` and `runPageLayout:` do nothing. Its activities and file

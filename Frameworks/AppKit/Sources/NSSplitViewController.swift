@@ -33,6 +33,8 @@ extension NSScrollEdgeEffectStyle {
     @objc(softStyle) class var soft: NSScrollEdgeEffectStyle { scrollEdgeEffectStyles[1] }
     /// The hard style.
     @objc(hardStyle) class var hard: NSScrollEdgeEffectStyle { scrollEdgeEffectStyles[2] }
+    /// Whether this is the soft style.
+    @nonobjc final var isSoft: Bool { styleIndex == 1 }
 }
 
 /// The three shared styles, in order.

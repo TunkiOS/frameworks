@@ -273,6 +273,9 @@ static void SnapshotFail(NSString *reason) {
     NSArray<NSArray *> *_items;
 }
 
+/// Asked by a collection view, which no header declares; observed on macOS 27.0.1.
+- (BOOL)_isDiffableDataSource { return YES; }
+
 - (instancetype)initWithCollectionView:(NSCollectionView *)collectionView itemProvider:(NSCollectionViewDiffableDataSourceItemProvider)itemProvider {
     self = [super init];
     if (self) {

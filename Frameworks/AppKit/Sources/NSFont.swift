@@ -586,7 +586,7 @@ extension NSFont {
             bits = UInt(symbolic.uint32Value) & (FontFamilies.bold | FontFamilies.italic)
         }
         if let usage = attributes[NSFontDescriptor.AttributeName("NSCTFontUIUsageAttribute")] as? String {
-            let bold = usage == "CTFontBoldUsage" || bits & FontFamilies.bold != 0
+            let bold = usage == "CTFontBoldUsage" || bits & FontFamilies.bold != 0 || fontDescriptor.symbolicTraits.contains(.bold)
             return system(size, weight: bold ? 0.4 : 0)
         }
         if let name = attributes[NSFontDescriptor.AttributeName("NSFontNameAttribute")] as? String {

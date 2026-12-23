@@ -957,6 +957,15 @@ extension NSTableView {
     @nonobjc func selectionChanged(from before: [Int]) {
         guard before != tableModel.selection.rows else { return }
         refreshSelection()
+        guard tableModel.selectionPostingOff == 0 else {
+            tableModel.selectionPostPending = true
+            return
+        }
+        postSelectionChange()
+    }
+
+    /// The delegate and the default center hear that the selection changed.
+    @nonobjc func postSelectionChange() {
         let names = tableModel.queries.selectionDidChange
         let notification = Notification(name: Notification.Name(names.notification), object: self)
         TableMessage.send(tableModel.delegate, names.selector, notification as NSNotification)

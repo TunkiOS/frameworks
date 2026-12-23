@@ -170,6 +170,7 @@ extension NSImage {
         guard let picture else { return nil }
         let image = NSImage(cgImage: picture.image, size: picture.size)
         image.isTemplate = true
+        image.extras.isSymbol = true
         image.accessibilityDescription = accessibilityDescription
         return image
     }
