@@ -136,7 +136,7 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos)
 /// Whether the constraints leave the guide's place open; never, here.
 @property (nonatomic, readonly) BOOL hasAmbiguousLayout API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
 /// The active constraints on the guide along one axis.
-- (NSArray<NSLayoutConstraint *> *)constraintsAffectingLayoutForAxis:(UILayoutConstraintAxis)axis API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
+- (NSArray<__kindof NSLayoutConstraint *> *)constraintsAffectingLayoutForAxis:(UILayoutConstraintAxis)axis API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
 /// Sets the rectangle a layout found. For the framework's own use.
 - (void)_compatSetLayoutFrame:(CGRect)frame;
 /// The guide's layout frame in another view's coordinates; empty for a
