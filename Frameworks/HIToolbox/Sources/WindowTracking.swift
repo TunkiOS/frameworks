@@ -120,7 +120,7 @@ public func trackBox(_ window: OpaquePointer?, _ start: HIToolboxHeaders.Point, 
 // MARK: Regions
 
 /// A QD region of a Graphite region's rectangles.
-private func copy(_ region: Region, into output: RgnHandle) {
+func copyRegion(_ region: Region, into output: RgnHandle) {
     SetEmptyRgn(output)
     guard let piece = NewRgn() else { return }
     for var rectangle in region.rectangles.map(rect) {
@@ -137,7 +137,7 @@ public func getWindowRegion(_ window: OpaquePointer?, _ code: UInt16, _ output: 
     guard let model = windowModel(window) else { return WindowStatus.invalidWindow }
     guard let output else { return parameterError }
     guard let region = WindowRegion(rawValue: code) else { return WindowStatus.regionCodeInvalid }
-    copy(model.window.region(region), into: output)
+    copyRegion(model.window.region(region), into: output)
     return noError
 }
 
@@ -151,7 +151,7 @@ private enum Desktop {
 @c(GetGrayRgn)
 public func getGrayRgn() -> RgnHandle? {
     guard let region = Desktop.region else { return nil }
-    copy(WindowList.shared.manager.desktopRegion, into: region)
+    copyRegion(WindowList.shared.manager.desktopRegion, into: region)
     return region
 }
 
@@ -167,7 +167,7 @@ public func pinRect(_ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ where_: H
 /// The coordinate spaces: kHICoordSpace72DPIGlobal (1) and
 /// kHICoordSpaceScreenPixel (2) are global, the screen being at 72 dots an
 /// inch; kHICoordSpaceWindow (3) is from the structure's top left.
-private func origin(of model: WindowModel, space: UInt32) -> (h: Double, v: Double)? {
+func coordinateOrigin(of model: WindowModel, space: UInt32) -> (h: Double, v: Double)? {
     switch space {
     case 1, 2: return (0, 0)
     case 3:
@@ -177,12 +177,12 @@ private func origin(of model: WindowModel, space: UInt32) -> (h: Double, v: Doub
     }
 }
 
-private func hiRect(_ rect: GraphiteCore.Rect, from origin: (h: Double, v: Double)) -> HIRect {
+func hiRect(_ rect: GraphiteCore.Rect, from origin: (h: Double, v: Double)) -> HIRect {
     HIRect(origin: HIPoint(x: ThemeFloat(Double(rect.left) - origin.h), y: ThemeFloat(Double(rect.top) - origin.v)),
            size: HISize(width: ThemeFloat(rect.width), height: ThemeFloat(rect.height)))
 }
 
-private func quickDrawRect(_ rect: HIRect, from origin: (h: Double, v: Double)) -> GraphiteCore.Rect {
+func quickDrawRect(_ rect: HIRect, from origin: (h: Double, v: Double)) -> GraphiteCore.Rect {
     func coordinate(_ value: Double) -> Int16 { Int16(clamping: Int(value.rounded())) }
     let left = Double(rect.origin.x) + origin.h, top = Double(rect.origin.y) + origin.v
     return GraphiteCore.Rect(top: coordinate(top), left: coordinate(left),
@@ -192,7 +192,7 @@ private func quickDrawRect(_ rect: HIRect, from origin: (h: Double, v: Double)) 
 @c(HIWindowGetBounds)
 public func hiWindowGetBounds(_ window: OpaquePointer?, _ code: UInt16, _ space: UInt32, _ output: UnsafeMutablePointer<HIRect>?) -> Int32 {
     guard let model = windowModel(window) else { return WindowStatus.invalidWindow }
-    guard let output, let from = origin(of: model, space: space) else { return parameterError }
+    guard let output, let from = coordinateOrigin(of: model, space: space) else { return parameterError }
     do throws(ToolboxStatus) { output.pointee = hiRect(try model.bounds(of: code), from: from) } catch { return error.status }
     return noError
 }
@@ -200,7 +200,7 @@ public func hiWindowGetBounds(_ window: OpaquePointer?, _ code: UInt16, _ space:
 @c(HIWindowSetBounds)
 public func hiWindowSetBounds(_ window: OpaquePointer?, _ code: UInt16, _ space: UInt32, _ bounds: UnsafePointer<HIRect>?) -> Int32 {
     guard let model = windowModel(window) else { return WindowStatus.invalidWindow }
-    guard let bounds, let from = origin(of: model, space: space) else { return parameterError }
+    guard let bounds, let from = coordinateOrigin(of: model, space: space) else { return parameterError }
     do throws(ToolboxStatus) { try model.setBounds(quickDrawRect(bounds.pointee, from: from), of: code) } catch { return error.status }
     return noError
 }
@@ -209,7 +209,7 @@ public func hiWindowSetBounds(_ window: OpaquePointer?, _ code: UInt16, _ space:
 public func hiWindowIsInStandardState(_ window: OpaquePointer?, _ idealSize: UnsafePointer<HISize>?, _ space: UInt32,
                                       _ output: UnsafeMutablePointer<HIRect>?) -> UInt8 {
     guard let model = windowModel(window) else { return 0 }
-    if let from = origin(of: model, space: space) { output?.pointee = hiRect(model.window.standardState, from: from) }
+    if let from = coordinateOrigin(of: model, space: space) { output?.pointee = hiRect(model.window.standardState, from: from) }
     return model.window.isInStandardState ? 1 : 0
 }
 
