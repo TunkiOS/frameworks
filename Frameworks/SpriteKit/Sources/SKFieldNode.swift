@@ -113,6 +113,91 @@ extension SKFieldNode {
     }
     @objc(init) public required override init() {
         super.init()
+        installEngineNode()
+    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+}
+
+extension SKFieldNode {
+    /// A field node of the engine's `field`.
+    @nonobjc fileprivate static func made(_ field: FieldNode, direction: vector_float3 = vector_float3()) -> SKFieldNode {
+        let node = nodeClass(for: field.kind).init()
+        node.install(field)
+        node.directionValue = direction
+        return node
+    }
+}
+
+// SpriteKit gives each kind of field a class of its own, which an archive names.
+//
+// QUIRK: the names are those of the fields each factory makes, observed on macOS 27.0; pinned by the node archive
+// checks in Tests/ArchiveTests.swift.
+
+@objc(SKDragFieldNode) final class SKDragFieldNode: SKFieldNode {
+    override class var supportsSecureCoding: Bool { true }
+    override func installEngineNode() { install(.drag()) }
+}
+@objc(SKVortexFieldNode) final class SKVortexFieldNode: SKFieldNode {
+    override class var supportsSecureCoding: Bool { true }
+    override func installEngineNode() { install(.vortex()) }
+}
+@objc(SKRadialGravityFieldNode) final class SKRadialGravityFieldNode: SKFieldNode {
+    override class var supportsSecureCoding: Bool { true }
+    override func installEngineNode() { install(.radialGravity()) }
+}
+@objc(SKLinearGravityFieldNode) final class SKLinearGravityFieldNode: SKFieldNode {
+    override class var supportsSecureCoding: Bool { true }
+    override func installEngineNode() { install(.linearGravity(vector: .zero)) }
+}
+@objc(SKVelocityFieldNode) final class SKVelocityFieldNode: SKFieldNode {
+    override class var supportsSecureCoding: Bool { true }
+    override func installEngineNode() { install(.velocity(vector: .zero)) }
+}
+@objc(SKNoiseFieldNode) final class SKNoiseFieldNode: SKFieldNode {
+    override class var supportsSecureCoding: Bool { true }
+    override func installEngineNode() { install(.noise(smoothness: 0, animationSpeed: 0)) }
+}
+@objc(SKTurbulenceFieldNode) final class SKTurbulenceFieldNode: SKFieldNode {
+    override class var supportsSecureCoding: Bool { true }
+    override func installEngineNode() { install(.turbulence(smoothness: 0, animationSpeed: 0)) }
+}
+@objc(SKSpringFieldNode) final class SKSpringFieldNode: SKFieldNode {
+    override class var supportsSecureCoding: Bool { true }
+    override func installEngineNode() { install(.spring()) }
+}
+@objc(SKElectricFieldNode) final class SKElectricFieldNode: SKFieldNode {
+    override class var supportsSecureCoding: Bool { true }
+    override func installEngineNode() { install(.electric()) }
+}
+@objc(SKMagneticFieldNode) final class SKMagneticFieldNode: SKFieldNode {
+    override class var supportsSecureCoding: Bool { true }
+    override func installEngineNode() { install(.magnetic()) }
+}
+/// A field whose force a block gives. The block is not archived, so a field read back pushes nothing.
+@objc(SKCustomFieldNode) final class SKCustomFieldNode: SKFieldNode {
+    override class var supportsSecureCoding: Bool { true }
+    override func installEngineNode() { install(FieldNode.custom { _ in .zero }) }
+}
+
+extension SKFieldNode {
+    /// The class that stands for fields of the kind.
+    @nonobjc final class func nodeClass(for kind: PhysicsField.Kind) -> SKFieldNode.Type {
+        switch kind {
+        case .drag: SKDragFieldNode.self
+        case .vortex: SKVortexFieldNode.self
+        case .radialGravity: SKRadialGravityFieldNode.self
+        case .linearGravity: SKLinearGravityFieldNode.self
+        case .velocity, .velocityTexture: SKVelocityFieldNode.self
+        case .noise: SKNoiseFieldNode.self
+        case .turbulence: SKTurbulenceFieldNode.self
+        case .spring: SKSpringFieldNode.self
+        case .electric: SKElectricFieldNode.self
+        case .magnetic: SKMagneticFieldNode.self
+        case .custom: SKCustomFieldNode.self
+        }
+    }
+
+    @objc(sk_installEngineNode) override func installEngineNode() {
         // QUIRK: a plain `SKFieldNode()` has no strength or category, a minimum radius of 3.05e-5, and
         // starts disabled (observed on macOS 27.0.1; pinned by the plain field check in Tests/main.swift).
         let plain = FieldNode.custom { _ in .zero }
@@ -121,16 +206,5 @@ extension SKFieldNode {
         plain.categoryBitMask = []
         plain.minimumRadius = 3.0517578e-5
         install(plain)
-    }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
-}
-
-extension SKFieldNode {
-    /// A field node of the engine's `field`.
-    @nonobjc fileprivate static func made(_ field: FieldNode, direction: vector_float3 = vector_float3()) -> SKFieldNode {
-        let node = SKFieldNode()
-        node.install(field)
-        node.directionValue = direction
-        return node
     }
 }
