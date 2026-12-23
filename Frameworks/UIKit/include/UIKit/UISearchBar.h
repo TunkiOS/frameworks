@@ -5,7 +5,7 @@
 #import <UIKit/UIEdgeInsets.h>
 #import <UIKit/UIBarCommon.h>
 
-@class UIColor, UIImage, UISearchBar;
+@class UIColor, UIImage, UISearchBar, UITextInputAssistantItem;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -66,6 +66,11 @@ NS_SWIFT_UI_ACTOR API_UNAVAILABLE(watchos)
 /// it and a row of scope buttons below it.
 NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @interface UISearchBar : UIView <UIBarPositioning>
+
+/// The color of the bar's controls and of the field's text cursor; setting nil returns to the inherited tint.
+@property (null_resettable, nonatomic, strong) UIColor *tintColor;
+/// The search field's assistant item, which is the bar's too.
+@property (nonatomic, readonly, strong) UITextInputAssistantItem *inputAssistantItem API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(tvos, watchos);
 
 /// A search bar of the standard height.
 - (instancetype)init API_UNAVAILABLE(tvos);
