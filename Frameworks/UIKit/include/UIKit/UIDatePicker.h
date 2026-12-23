@@ -35,7 +35,7 @@ NS_SWIFT_UI_ACTOR
 
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
-/// Reading a date picker from an archive is not written yet.
+/// Reads a date picker from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// What the picker chooses.
