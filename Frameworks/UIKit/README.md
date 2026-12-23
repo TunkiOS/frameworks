@@ -461,6 +461,58 @@ What the library must keep to:
   use, and `encodeWithCoder:` writes them, leaving out values at their
   defaults as the system does. Subclasses read only what `UIView` reads.
 
+- Dynamics: `UIDynamicAnimator` (for a reference view or a collection view
+  layout, stepping sixty times a second on the main run loop, pausing once
+  every item has rested a quarter of a second and telling its delegate),
+  `UIDynamicBehavior` with children and actions, `UIGravityBehavior` (1000
+  points a second squared per unit), `UIPushBehavior` (continuous and
+  instantaneous, offset from centre), `UIAttachmentBehavior` (springs, rods,
+  ropes, slides, pins and welds), `UISnapBehavior`, `UICollisionBehavior`
+  (reference bounds, line and path boundaries, item contacts, delegate
+  reports), `UIDynamicItemBehavior`, `UIFieldBehavior` (every kind and
+  custom blocks, over a `UIRegion`) and `UIDynamicItemGroup`; the simulation
+  is `DynamicsWorld` in UIKitPrivate. Items collide as their unrotated bounds
+  rectangles, whatever their `collisionBoundsType`.
+- `UIRegion`: circles, rectangles, inverses, unions, differences and
+  intersections, copying and archiving. Mac Catalyst 27.0 gives odd answers
+  for some combinations (an intersection of a circle and a rectangle holding
+  points outside the circle, a union with an empty region holding nothing);
+  these follow plain set rules instead.
+- Motion effects: `UIMotionEffect`, `UIInterpolatingMotionEffect` (numbers
+  and geometry values interpolated along the tilt) and `UIMotionEffectGroup`
+  (values on one key path added), copying and archiving, and a view's
+  `motionEffects`. Mac Catalyst answers nil for every offset and for a copy;
+  these follow the documented iOS behaviour. There is no device motion, so
+  effects never move a view.
+- `UIAccelerometer` and `UIAcceleration`: with no accelerometer, the
+  delegate hears, at the update interval (held between a hundredth of a
+  second and a second), of a device held still and upright in the
+  interface's orientation. Mac Catalyst never calls it. Swift cannot use
+  these obsoleted classes, so they are written in Objective-C.
+- Feedback generators (`UIImpactFeedbackGenerator`,
+  `UINotificationFeedbackGenerator`, `UISelectionFeedbackGenerator`,
+  `UICanvasFeedbackGenerator`): kept as interactions of their view; there is
+  no haptic engine, so feedback does nothing.
+- `UIUpdateLink`, `UIUpdateInfo` and `UIUpdateActionPhase`: an enabled link's
+  own timer starts each update at its preferred rate, and actions run in
+  phase order while the link's view is in a window. The low-latency phases
+  are skipped and never confirmed. Mac Catalyst does not have these classes;
+  they follow the iOS documentation.
+- `UIEventAttribution` (the report endpoint from the main bundle's
+  `NSAdvertisingAttributionReportEndpoint`) and `UIEventAttributionView`
+  (takes no touches).
+- Accessibility: `UIAccessibilityElement`, `UIAccessibilityCustomAction`,
+  `UIAccessibilityCustomRotor` with its search predicate and item result,
+  `UIAccessibilityLocationDescriptor`, the description properties on
+  `NSObject` (kept), and the focus, action, hit-test and container methods,
+  which give the system's defaults. No assistive technology runs: posting a
+  notification does nothing, the focused element is nil, every "is running"
+  or "is enabled" query answers no except video autoplay and shake to undo,
+  which are on by default, Guided Access requests are refused (after a turn
+  of the main queue, as the system does), and Zoom calls do nothing. Screen
+  conversion uses the view's window; a view in no window keeps its
+  coordinates.
+
 ## Declared, not written
 
 The rest of UIKit's public Objective-C interface is declared by generated
@@ -533,10 +585,16 @@ Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
   some `NSTextAlignment` and `UIImageResizingMode` values differ.
   `UICommand` declares `init` (the SDK makes it unavailable) so that
   `UIKeyCommand` can override it in Swift; `UIKeyCommand.action` is not
-  nullable; `UIContextMenuInteraction` declares `view` again without `weak`;
+  nullable; `UIAccessibilityCustomRotorSearchPredicate.currentItem` is
+  nullable, as a new predicate has none; `UIContextMenuInteraction` and `UIFeedbackGenerator` declare `view` again without `weak`;
   `UIMenu`, `UICommand`, `UICommandAlternate`, `UIContextMenuConfiguration`
   and `UIMenuSystem` have an extra designated initializer, which their
   factories and Swift's initializers call.
+  The update link classes are declared without Mac Catalyst's
+  unavailability; the factories
+  of the feedback generators, the attachment behaviour and the update link
+  are declared in categories, so that Objective-C makes each an instance of
+  the class it is sent to.
 
 ## Missing
 
@@ -644,6 +702,11 @@ is turned into (`ConstraintLayout`), the visual format parser, the stack
 view's arrangement, spring and cubic timing curves, content mode placement
 and the inset arithmetic of margins and safe areas, tested in
 `Private/Tests` on macOS and Linux.
+
+The dynamics simulation (`DynamicsWorld.swift`: bodies, forces, impulses,
+ties, slides, snaps, fields and collisions), regions (`RegionShape.swift`),
+and the motion effect and accelerometer arithmetic (`MotionValues.swift`)
+are in UIKitPrivate too.
 
 ## Swift API
 
