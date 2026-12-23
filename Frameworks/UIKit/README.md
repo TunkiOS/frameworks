@@ -925,3 +925,57 @@ views' row views and spinning, a switch's title and images when drawn, a
 configuration's text attribute transformers when drawn (they stay with the
 Swift value), and a timer progress that runs without a window. A control's
 context menu interaction is left to the menus.
+
+## Graphics: colors, images, renderers and effects
+
+This section replaces what the lists above say is missing about colors,
+images, fonts, renderers, visual effects and drawing.
+
+Present:
+
+- `UIColor`: Display P3, Core Image, exposure and content headroom colors,
+  prominence, accessibility names, secure coding with the system's keys, the
+  item provider type, and the three old textured background colors. Dynamic,
+  trait, pattern, named and system colors, and `UIFont`'s descriptors, text
+  styles, Dynamic Type, `UIFontMetrics` and weights, were already written.
+- `UIImage`: images of Core Image images, animated images (from frames or
+  numbered files), baselines, configurations, symbol configurations,
+  `traitCollection`, `imageAsset`, renderer formats, right-to-left
+  flipping, images prepared for display and thumbnails, secure coding, item
+  providers, the old stretchable caps, the five preconfigured symbol images,
+  `UIImageHEICRepresentation`, and the conversions between symbol and font
+  weights. `UIImageWriteToSavedPhotosAlbum` reports an error, as there is no
+  photo library.
+- `UIImageAsset`, which picks an image by traits and the nearest scale, and
+  `NSDataAsset`, which finds the data a program registered for a bundle
+  (`+_compatRegisterData:typeIdentifier:named:bundle:`).
+- `UIImageSymbolConfiguration` from text styles and fonts, variable value
+  and color rendering modes, and secure coding of configurations.
+- `UIBezierPath` secure coding, in the system's format.
+- Renderers: the base `UIGraphicsRenderer` and its protected API, preferred
+  formats, formats for trait collections, the extended range (16-bit
+  extended sRGB), PNG and JPEG data, and the PDF renderer, context and
+  format, with the older `UIGraphicsBeginPDFContextTo…` functions.
+- Visual effects: `UIVisualEffect`, `UIBlurEffect`, `UIVibrancyEffect`,
+  `UIGlassEffect`, `UIGlassContainerEffect`, `UIColorEffect`,
+  `UIVisualEffectView` (a blur shows as its tint color, and a color effect
+  colors the content view), and `UIBackgroundExtensionView`.
+- Drawing a view hierarchy now walks layers. It draws sublayers that are not
+  views, borders, shadows (with or without a shadow path), masks, corners
+  rounded on only some sides, and continuous corners. A transform with depth
+  is drawn as the flat map nearest to it. `resizableSnapshotViewFromRect:`
+  snapshots part of a view.
+
+Missing:
+
+- Blur and vibrancy are not computed. Effect views show only the tint.
+- The system's symbols are not included, so symbol images come from what a
+  program registers.
+- Compiled asset catalogs are not read.
+- Image and data assets come from registration.
+- Configurations do not archive their traits.
+- A transform with depth has no perspective taper.
+- Text layers draw their text the way Core Animation does, for a context
+  with y going up.
+- `UIImageView`'s symbol effects and `UISymbolContentTransition` wait on the
+  Symbols framework.
