@@ -119,6 +119,7 @@ func center() {
     check(answer { done in center.requestAuthorization(options: .alert) { allowed, error in done(allowed && error == nil) } }, "allowed")
     let settings = answer(center.getNotificationSettings)
     check(settings.authorizationStatus == .authorized && settings.alertSetting == .enabled, "settings")
+    check(center.value(forKey: "notificationSettings") as? UNNotificationSettings == settings, "the settings at once")
 
     check(add("hidden") == 0, "a request")
     wait("the delegate") { delegate.log == ["present hidden"] }

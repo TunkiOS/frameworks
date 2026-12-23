@@ -76,6 +76,18 @@ static NSError *Failure(NSInteger code) { return code ? [NSError errorWithDomain
     });
 }
 
+/// The settings, once they are known. No header declares it, though macOS 27.0 has it. The service has a queue of its own, which never waits for the caller.
+- (UNNotificationSettings *)notificationSettings {
+    __block UNNotificationSettings *settings;
+    dispatch_semaphore_t known = dispatch_semaphore_create(0);
+    UNGetPermission(^(NSInteger permission) {
+        settings = [[UNNotificationSettings alloc] initWithStatus:permission];
+        dispatch_semaphore_signal(known);
+    });
+    dispatch_semaphore_wait(known, DISPATCH_TIME_FOREVER);
+    return settings;
+}
+
 - (void)setNotificationCategories:(NSSet<UNNotificationCategory *> *)categories { @synchronized(self) { _categories = [categories copy]; } }
 
 - (void)getNotificationCategoriesWithCompletionHandler:(void (^)(NSSet<UNNotificationCategory *> *))completionHandler {
