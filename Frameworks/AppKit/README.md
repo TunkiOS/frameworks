@@ -214,7 +214,12 @@ What the library must keep to:
   characters, glyph advances and bounds through CoreText (one at a time or in
   bulk, by `CGGlyph`, `NSGlyph` or packed glyphs), glyphs by name, fonts made
   with a matrix, the user's chosen fonts kept in the defaults, the screen and
-  printer fonts, `preferredFontForTextStyle:options:` and archiving.
+  printer fonts, `preferredFontForTextStyle:options:` and archiving. Any other
+  installed font is made by name and measured through CoreText.
+  `NSFontManager` tells its traits and weight and converts it to bold and
+  italic, but doesn't step its weight or list its family.
+- Toll-free bridging of `NSFont`, `NSFontDescriptor` and `NSFontCollection`
+  with this repository's CoreText (`Scripts/test-font-bridging.sh`).
 - `NSFontManager`: the selected font, trait, weight, size, family and face
   conversions over a table of families (in `AppKitPrivate`), available fonts
   and members, `changeFont:` actions and the standard collections.
@@ -618,8 +623,7 @@ constraint on resizing, showing tabs, and key equivalents. Tablet and touch
 events come only from programs, never from devices. In `NSResponder`: error
 presentation. Haptic feedback is felt only through a platform sink, and the
 glass effect container is a placeholder. In `NSImage`:
-the pictures of the standard named images. In `NSFont`: metrics
-other than the system face, Helvetica and Menlo. In the text system:
+the pictures of the standard named images. In the text system:
 grammar checking, the find, spacing, link, list and table panels, dragging
 the selection and its drag image, Quick Look items, speaking, Writing Tools,
 system font widths, vertical fonts, and text highlights drawn as backgrounds;
