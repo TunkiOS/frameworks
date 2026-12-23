@@ -60,22 +60,43 @@ final class NativeFontDescriptor: NSObject {
     // QUIRK: a font of the system has a use in place of a name. Observed on macOS 27.0.1 in the descriptors of the
     // fonts that CTFontCreateUIFontForLanguage makes; checkInterfaceFonts pins it.
     private static let usage = "NSCTFontUIUsageAttribute"
-    private static let usages: [(SizedFont.SystemRole, String)] = [(.regular, "CTFontRegularUsage"), (.emphasized, "CTFontEmphasizedUsage"),
-                                                                    (.italic, "CTFontObliqueUsage"), (.emphasizedItalic, "CTFontEmphasizedObliqueUsage")]
+    private static let usages: [(role: SystemRole, usage: String)] = {
+        var usages: [(SystemRole, String)] = [(.regular, "CTFontRegularUsage"), (.emphasized, "CTFontEmphasizedUsage"),
+                                              (.italic, "CTFontObliqueUsage"), (.emphasizedItalic, "CTFontEmphasizedObliqueUsage")]
+        for weight in SystemWeight.allCases {
+            let name = weight == .ultralight ? "UltraLight" : weight == .semibold ? "Demi" : weight.rawValue
+            for (isItalic, end) in [(false, ""), (true, "Italic")] {
+                if weight != .regular { usages.append((.weight(weight, isItalic: isItalic), "CTFont\(name)\(end)Usage")) }
+                usages.append((.monospaced(weight, isItalic: isItalic), "CTFontSystemUIMonospaced\(weight.rawValue)\(end)"))
+            }
+        }
+        return usages
+    }()
 
-    static func attributes(of role: SizedFont.SystemRole) -> [String: Any] {
-        var attributes: [String: Any] = [usage: usages.first { $0.0 == role }!.1]
+    static func attributes(of role: SystemRole) -> [String: Any] {
+        var attributes: [String: Any] = [usage: usages.first { $0.role == role }!.usage]
         if role == .italic || role == .emphasizedItalic {
             attributes[kCTFontTraitsAttribute as String] = [kCTFontSymbolicTrait as String: FontTraits.italic]
         }
         return attributes
     }
 
-    var systemRole: SizedFont.SystemRole? {
-        guard let usage = attributes[NativeFontDescriptor.usage] as? String else {
-            return (attributes[kCTFontNameAttribute as String] as? String).flatMap(SizedFont.systemRole(named:))
-        }
-        return NativeFontDescriptor.usages.first { $0.1 == usage }?.0 ?? .regular
+    var systemRole: SystemRole? {
+        if let usage = attributes[NativeFontDescriptor.usage] as? String { return NativeFontDescriptor.usages.first { $0.usage == usage }?.role }
+        if let name = attributes[kCTFontNameAttribute as String] as? String { return SystemRole(named: name) }
+        return (attributes[kCTFontFamilyNameAttribute as String] as? String).flatMap(SystemRole.init(family:))
+    }
+
+    /// The weight its traits have.
+    var weight: Double? { ((self[kCTFontTraitsAttribute] as? [String: Any])?[kCTFontWeightTrait as String] as? NSNumber)?.doubleValue }
+
+    /// The font of the system it is of; nil for any other.
+    /// QUIRK: a weight changes one that has a use or only a family, and not one that has a name. Observed on macOS 27.0.1 with
+    /// CTFontCreateWithFontDescriptor; checkSystemWeights pins it.
+    func systemFont(size: Double) -> SizedFont? {
+        guard let role = systemRole, let font = SizedFont(system: role, size: size) else { return nil }
+        guard attributes[NativeFontDescriptor.usage] != nil || attributes[kCTFontNameAttribute as String] == nil, let weight else { return font }
+        return font.weighing(weight) ?? font
     }
 
     // MARK: Fonts
@@ -104,9 +125,8 @@ final class NativeFontDescriptor: NSObject {
     /// The face it is best matched by, without what it asks to vary; nil where nothing it asks for is there.
     var typeface: Typeface? {
         if let location, let face = Typeface.open(location) { return face }
-        if let role = systemRole { return SizedFont(system: role, size: size ?? SizedFont.defaultSize)?.typeface }
+        if systemRole != nil { return systemFont(size: size ?? SizedFont.defaultSize)?.typeface }
         let request = request()
-        if let name = request.name, let font = SizedFont(systemNamed: name, size: size ?? SizedFont.defaultSize) { return font.typeface }
         if let file {
             let faces = Typeface.faces(file)
             if let face = faces.first(where: { face in request.name.map { face.name == $0 } ?? true }) { return face }
