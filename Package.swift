@@ -22,6 +22,9 @@ struct Framework {
     var importedBySDKModules = false
     /// True for a framework whose public interface is C only, which then builds on Linux too.
     var hasPortableNativeInterface = false
+    /// Off Apple platforms, a Swift target of C exports over the private module,
+    /// with no C headers of its own, in `Sources32`: the 32-bit library's code.
+    var hasPortableExports = false
 }
 
 // MobileDevicePrivate wraps libimobiledevice and libplist, C libraries of the
@@ -48,6 +51,12 @@ let toolbox: [Target.Dependency] = Context.environment["FRAMEWORKS_SHARED_GRAPHI
     ? [.product(name: "GraphiteToolbox", package: "Graphite")]
     : ["GraphiteCore", "GraphiteEvents", "GraphiteViews", "Graphite2D", "GraphiteAppearance", "GraphiteMenus", "GraphiteText", "GraphiteWindows"]
         .map { .product(name: $0, package: "Graphite") }
+// CarbonCore's Resource Manager is GraphiteResources'; off Apple platforms
+// FRAMEWORKS_SHARED_GRAPHITE takes it from Graphite's shared library, as for
+// HIToolbox.
+let carbonCore: [Target.Dependency] = Context.environment["FRAMEWORKS_SHARED_GRAPHITE"] != nil
+    ? [.product(name: "GraphiteToolbox", package: "Graphite")]
+    : ["GraphiteCore", "GraphiteFiles", "GraphiteResources"].map { .product(name: $0, package: "Graphite") }
 let videoEngine: [Target.Dependency] = Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] != nil ? [] :
     ["MediaCore", "PixelBuffers", "VideoCodec"].map { .product(name: $0, package: "Media", condition: .when(platforms: [.macOS, .linux])) }
 
@@ -58,6 +67,7 @@ let patchedCrypto = Context.environment["FRAMEWORKS_SWIFT_CRYPTO"]
 let frameworks = [
     Framework(name: "QuartzCore", hasPrivate: true, hasConstants: true),
     Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: toolbox, privateIsDynamic: true, objcPlatforms: [.macOS]),
+    Framework(name: "CarbonCore", hasPrivate: true, privateDependencies: carbonCore, privateIsDynamic: true, hasNativeInterface: false),
     Framework(name: "AppKit", dependencies: ["QuartzCore", "CoreMIDI", "CoreData"], hasPrivate: true, usesPlatform: true, objcPlatforms: [.macOS]),
     Framework(name: "UIKit", dependencies: ["QuartzCore"], hasPrivate: true, privateDependencies: [.product(name: "CacaoScrollPhysics", package: "Cacao"), .product(name: "CacaoSymbols", package: "Cacao")], privateIsDynamic: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
@@ -87,6 +97,7 @@ let packageDependencies: [Package.Dependency] = [
 let frameworks = [
     Framework(name: "CoreWLAN", hasPrivate: true),
     Framework(name: "HIToolbox", hasPrivate: true, privateDependencies: toolbox, privateIsDynamic: true, hasPortableNativeInterface: true),
+    Framework(name: "CarbonCore", hasPrivate: true, privateDependencies: carbonCore, privateIsDynamic: true, hasNativeInterface: false, hasPortableExports: true),
     Framework(name: "QTKit", hasPrivate: true, privateDependencies: mediaProducts, privateIsDynamic: true),
     Framework(name: "DeviceCheck", hasPrivate: true, hasConstants: true),
     Framework(name: "CoreTelephony", hasPrivate: true, hasConstants: true),
@@ -347,7 +358,7 @@ let withoutHIToolbox = Context.environment["FRAMEWORKS_WITHOUT_HITOOLBOX"] != ni
 // its engine with it.
 let withoutQTKit = Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] != nil
 
-for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToolbox") && !(withoutMobileDevice && framework.name == "MobileDevice") && !(withoutQTKit && framework.name == "QTKit") {
+for framework in frameworks where !(withoutHIToolbox && ["HIToolbox", "CarbonCore"].contains(framework.name)) && !(withoutMobileDevice && framework.name == "MobileDevice") && !(withoutQTKit && framework.name == "QTKit") {
     let name = framework.name
     let directory = "Frameworks/\(name)"
     var umbrellaDependencies: [Target.Dependency] = []
@@ -439,6 +450,18 @@ for framework in frameworks where !(withoutHIToolbox && framework.name == "HIToo
     umbrellaSettings.append(.define("NATIVE_INTERFACE"))
     #endif
     }
+
+    #if !canImport(Darwin)
+    if framework.hasPortableExports && !buildsNativeInterface {
+        targets.append(.target(
+            name: name,
+            dependencies: [.target(name: "\(name)Private")] + framework.privateDependencies,
+            path: "\(directory)/Sources32",
+            exclude: clangFiles(in: "\(directory)/Sources32"),
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ))
+    }
+    #endif
 
     targets.append(.target(
         name: "\(name)Kit",
