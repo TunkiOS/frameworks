@@ -211,3 +211,9 @@ private func isRight(_ output: PictureDecoder<Int>.Output, from decoder: Picture
 @Test func unknownCodecsHaveNoDecoder() {
     #expect(throws: Status.couldNotFindVideoDecoder) { try PictureDecoder<Int>(CodedVideoFormat(codec: code("abcd"), width: 64, height: 32)) }
 }
+
+@Test func uncompressedPicturesHaveNoDecoder() {
+    for codec in [code("BGRA"), code("ARGB"), code("2vuy"), code("yuvs"), code("yuv2"), code("v210"), code("v408"), code("raw "), code("420v")] {
+        #expect(throws: Status.couldNotFindVideoDecoder) { try PictureDecoder<Int>(CodedVideoFormat(codec: codec, width: 64, height: 32)) }
+    }
+}
