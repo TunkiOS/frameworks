@@ -19,7 +19,7 @@ typedef NS_ENUM(NSInteger, UIColorProminence) {
 } NS_SWIFT_NAME(UIColor.Prominence) API_AVAILABLE(visionos(2.0), ios(18.0), tvos(18.0)) API_UNAVAILABLE(watchos);
 
 /// An immutable color in the sRGB space, or a shade of gray, with an opacity.
-NS_SWIFT_UI_ACTOR
+NS_SWIFT_SENDABLE
 API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 @interface UIColor : NSObject <NSCopying, NSSecureCoding>
 

@@ -113,7 +113,7 @@ public struct UIImageReader {
   let _object: __UIImageReader
 
   /// The reader with the default configuration.
-  public static var `default`: UIKit.UIImageReader { UIImageReader(configuration: Configuration()) }
+  public static let `default`: UIKit.UIImageReader = UIImageReader(configuration: Configuration())
   /// A reader decoding as the configuration says.
   public init(configuration: UIKit.UIImageReader.Configuration) {
     _object = __UIImageReader(configuration: configuration._object)

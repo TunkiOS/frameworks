@@ -56,9 +56,13 @@ private func runTextInputObjectTests() {
     check(options.wordMatchMethod == .contains && options.stringCompareOptions.isEmpty, "QUIRK: bare search options match anywhere, with no compare options")
     check(UITextPlaceholder().rects.isEmpty, "a bare placeholder has no rectangles")
     check(UIDictationPhrase().alternativeInterpretations == nil, "a bare phrase has no alternatives")
+    // Observed on Mac Catalyst 27.0: the strings the SDK calls non-null are nil on bare objects; read
+    // through key-value coding, as Swift would trust the non-null type.
+    check(UIDictationPhrase().value(forKey: "text") == nil, "QUIRK: a bare phrase has no text")
     check(UILexicon().entries.isEmpty, "QUIRK: a bare lexicon has no entries")
     let entry = UILexiconEntry()
     check((entry.copy() as AnyObject) !== entry, "QUIRK: a copy of a lexicon entry is a new object")
+    check(entry.value(forKey: "documentText") == nil && entry.value(forKey: "userInput") == nil, "QUIRK: a bare entry has no strings")
 
     // The conversation classes are not available to Mac Catalyst code, so they are reached through the runtime.
     if let type = NSClassFromString("UIMailConversationContext") as? NSObject.Type {
@@ -394,6 +398,13 @@ private func runTextItemAndWritingToolsTests() {
         check(context.resolvedRange.location == NSNotFound && context.resolvedRange.length == 0, "nothing is resolved without Writing Tools")
         let other = UIWritingToolsCoordinator.Context(attributedString: string, range: NSRange(location: 0, length: 0))
         check(context.identifier != other.identifier, "each context has its own identifier")
+        let textView = UITextView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+        let coordinator = textView.writingToolsCoordinator
+        check(coordinator === textView.writingToolsCoordinator && coordinator.view === textView, "QUIRK: a text view keeps one coordinator, with itself as its view")
+        check(textView.interactions.contains { $0 === coordinator }, "QUIRK: the coordinator is one of the text view's interactions")
+        let plain = UITextView(frame: .zero)
+        plain.writingToolsBehavior = .none
+        check(plain.writingToolsCoordinator.view === plain, "QUIRK: a text view with no writing tools has a coordinator too")
     }
 
     // The menu is made by its factory method, which both UIKits have.

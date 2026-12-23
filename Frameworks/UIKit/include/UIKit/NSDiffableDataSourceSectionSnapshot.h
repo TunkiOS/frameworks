@@ -35,8 +35,6 @@ NS_SWIFT_NAME(NSDiffableDataSourceSectionSnapshotReference)
 - (void)replaceChildrenOfParentItem:(ItemIdentifierType)parentItem withSnapshot:(NSDiffableDataSourceSectionSnapshot<ItemIdentifierType> *)snapshot;
 /// Puts another snapshot's items just before an item.
 - (void)insertSnapshot:(NSDiffableDataSourceSectionSnapshot<ItemIdentifierType> *)snapshot beforeItem:(ItemIdentifierType)item;
-/// Puts another snapshot's items just after an item.
-- (void)insertSnapshot:(NSDiffableDataSourceSectionSnapshot<ItemIdentifierType> *)snapshot afterItem:(ItemIdentifierType)item;
 /// Whether an item is expanded.
 - (BOOL)isExpanded:(ItemIdentifierType)item;
 /// Whether an item shows: every parent above it is expanded.
@@ -64,6 +62,16 @@ NS_SWIFT_NAME(NSDiffableDataSourceSectionSnapshotReference)
 /// A text picture of the tree, an item a line, indented by level.
 - (NSString *)visualDescription;
 
+@end
+
+/// Putting a snapshot after an item, which answers an item. It is declared apart from the
+/// class so that its implementation can answer nil, as the system's does.
+API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos)
+@interface NSDiffableDataSourceSectionSnapshot<ItemIdentifierType> (NSDiffableDataSourceSectionSnapshotInsertion)
+/// Puts another snapshot's items just after an item, and its descendants, under the item's parent.
+/// The answer is nil when the snapshot is empty or nothing follows the item and its descendants;
+/// otherwise the item itself when it has no children, and what follows its descendants when it has.
+- (ItemIdentifierType)insertSnapshot:(NSDiffableDataSourceSectionSnapshot<ItemIdentifierType> *)snapshot afterItem:(ItemIdentifierType)item;
 @end
 
 NS_ASSUME_NONNULL_END

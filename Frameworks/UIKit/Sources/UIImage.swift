@@ -7,7 +7,11 @@ import CoreImage
 // rendering mode and a tint. Files and data are read in UIImage+Files.swift.
 
 /// An image's values, in an object of their own.
-final class ImageRecord {
+///
+/// Images may be shared between threads. The values are written only while the
+/// image that owns them is being made, before anyone else can see it; the one
+/// value filled in later, the asset, is kept under a lock.
+final class ImageRecord: @unchecked Sendable {
     var cgImage: CGImage?
     var scale: CGFloat = 1
     var orientation = UIImage.Orientation.up
@@ -28,8 +32,25 @@ final class ImageRecord {
     /// draw it again.
     var symbolName: String?
     var flipsForRightToLeft = false
+    /// Guards the assets of all images.
+    private static let assetLock = NSLock()
+    private var heldAsset: UIImageAsset?
     /// The asset the image belongs to.
-    var asset: UIImageAsset?
+    var asset: UIImageAsset? {
+        get { ImageRecord.assetLock.withLock { heldAsset } }
+        set { ImageRecord.assetLock.withLock { heldAsset = newValue } }
+    }
+
+    /// The asset the image belongs to, or the one `make` gives, kept, when it has none.
+    func asset(orMake make: () -> UIImageAsset) -> UIImageAsset {
+        if let known = asset { return known }
+        let made = make()
+        return ImageRecord.assetLock.withLock {
+            if let known = heldAsset { return known }
+            heldAsset = made
+            return made
+        }
+    }
     /// The Core Image image of an image made from one.
     var ciImage: CIImage?
 

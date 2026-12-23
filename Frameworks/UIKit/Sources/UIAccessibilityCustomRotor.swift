@@ -4,8 +4,8 @@ import Foundation
 extension UIAccessibilityCustomRotorSearchPredicate {
     @nonobjc final let predicateRecord = RotorPredicateRecord()
 
-    /// The item the search starts from.
-    @objc var currentItem: UIAccessibilityCustomRotorItemResult? {
+    /// The item the search starts from, for the category that declares it.
+    @objc(currentItem) final var startItem: UIAccessibilityCustomRotorItemResult? {
         get { predicateRecord.currentItem }
         set { predicateRecord.currentItem = newValue }
     }
@@ -18,7 +18,7 @@ extension UIAccessibilityCustomRotorSearchPredicate {
 }
 
 /// A predicate's values. QUIRK: a new predicate has no current item and
-/// searches back, although the header calls the item non-null; observed on
+/// searches back, although the SDK calls the item non-null; observed on
 /// Mac Catalyst 27.0, pinned by runAccessibilityTests.
 final class RotorPredicateRecord {
     var currentItem: UIAccessibilityCustomRotorItemResult?

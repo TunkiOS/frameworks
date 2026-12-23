@@ -41,7 +41,7 @@ NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) API_AVAILABLE(ios(1
 @property (nonatomic, copy, nullable) void (^completionHandler)(void) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @property (nonatomic, readonly) CGFloat delay API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @property (nonatomic, readonly) CGFloat duration API_AVAILABLE(ios(18.2), macCatalyst(18.2));
-@property (nonatomic, copy, nullable) void (^progressHandler)(float) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, copy, nullable) void (^progressHandler)(float progress) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @end
 
 #pragma clang diagnostic pop

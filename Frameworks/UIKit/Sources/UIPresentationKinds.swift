@@ -19,7 +19,7 @@ extension UIPopoverPresentationController {
     @nonobjc final var passthrough: [UIView]?
     @nonobjc final var background: UIColor?
     @nonobjc final var margins = UIEdgeInsets.zero
-    @nonobjc final var backgroundClass: AnyClass?
+    @nonobjc final var backgroundClass: (any UIPopoverBackgroundViewMethods.Type)?
     @nonobjc final var adaptiveSheet: UISheetPresentationController?
 
     @objc(initWithPresentedViewController:presentingViewController:)
@@ -65,7 +65,7 @@ extension UIPopoverPresentationController {
         get { margins }
         set { margins = newValue }
     }
-    @objc var popoverBackgroundViewClass: AnyClass? {
+    @objc var popoverBackgroundViewClass: (any UIPopoverBackgroundViewMethods.Type)? {
         get { backgroundClass }
         set { backgroundClass = newValue }
     }
@@ -495,7 +495,7 @@ extension UIPopoverController {
         popover?.passthroughViews = passthrough
         popover?.backgroundColor = background
         popover?.popoverLayoutMargins = margins
-        popover?.popoverBackgroundViewClass = backgroundClass
+        popover?.popoverBackgroundViewClass = backgroundClass as? any UIPopoverBackgroundViewMethods.Type
         return popover
     }
 

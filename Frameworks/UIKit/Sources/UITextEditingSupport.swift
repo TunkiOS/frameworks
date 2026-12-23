@@ -26,6 +26,8 @@ final class TextEditingExtras {
     var formattingConfiguration: UITextFormattingViewController.Configuration?
     var highlightAttributes: [NSAttributedString.Key: Any]?
     var reusePolicies: [ObjectIdentifier: UITextAttachmentViewProviderReusePolicy] = [:]
+    /// A text view's writing tools coordinator, made the first time it is asked for.
+    var writingToolsCoordinator: AnyObject?
 }
 
 /// The interaction state both kinds of text keep: the selection, and for a text view the scroll offset, as a
@@ -213,9 +215,19 @@ extension UITextView {
     @objc(isWritingToolsActive) final func writingToolsActiveGetter() -> Bool { false }
     @objc(writingToolsActive) var isWritingToolsActive: Bool { false }
 
-    /// The writing tools are not available, so there is no coordinator.
+    /// The view's coordinator, added to its interactions the first time it is asked for.
+    /// QUIRK: a text view answers the same coordinator each time, one of its interactions, with the view as
+    /// its view, whatever its writing tools behavior; observed on Mac Catalyst 27.0, pinned by
+    /// runTextItemAndWritingToolsTests. The system's has the text view as its delegate too; no text view here adopts the
+    /// delegate protocol, so this one has none.
     @available(iOS 18.2, macCatalyst 18.2, *)
-    @objc var writingToolsCoordinator: UIWritingToolsCoordinator? { nil }
+    @objc var writingToolsCoordinator: UIWritingToolsCoordinator {
+        if let made = extras.writingToolsCoordinator as? UIWritingToolsCoordinator { return made }
+        let made = UIWritingToolsCoordinator(delegate: nil)
+        addInteraction(made)
+        extras.writingToolsCoordinator = made
+        return made
+    }
 
     /// Fills the rectangles of the range with the highlight's background color, or its text color made faint.
     @objc(drawTextHighlightBackgroundForTextRange:origin:) func drawTextHighlightBackground(for textRange: NSTextRange, origin: CGPoint) {

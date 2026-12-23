@@ -55,7 +55,7 @@ public struct UIListSeparatorConfiguration : Swift.Hashable {
     set { _uniqueList(&_object).bottomVisibility = newValue._raw }
   }
   /// Insets whose leading and trailing the list decides.
-  public static var automaticInsets: NSDirectionalEdgeInsets { __UIListSeparatorAutomaticInsets }
+  public static let automaticInsets: NSDirectionalEdgeInsets = __UIListSeparatorAutomaticInsets
   /// The insets of the separator above a row.
   public var topSeparatorInsets: NSDirectionalEdgeInsets {
     get { _object.topInsets }
@@ -337,13 +337,12 @@ public struct UICollectionLayoutListConfiguration {
 extension UIKit.UICollectionLayoutListConfiguration {
   /// The parts of a list that size to their content across.
   public struct ContentHuggingElements : Swift.OptionSet {
-    let _raw: Swift.Int
     /// The bits of the set.
-    public var rawValue: Swift.Int { _raw }
+    public let rawValue: Swift.Int
     /// A set of the bits.
-    public init(rawValue: Swift.Int) { _raw = rawValue }
+    public init(rawValue: Swift.Int) { self.rawValue = rawValue }
     /// The section headers.
-    public static var supplementaryHeader: UIKit.UICollectionLayoutListConfiguration.ContentHuggingElements { .init(rawValue: 1) }
+    public static let supplementaryHeader: UIKit.UICollectionLayoutListConfiguration.ContentHuggingElements = .init(rawValue: 1)
     @available(iOS 18.0, tvOS 18.0, visionOS 2.0, *)
     @available(watchOS, unavailable)
     public typealias ArrayLiteralElement = UIKit.UICollectionLayoutListConfiguration.ContentHuggingElements

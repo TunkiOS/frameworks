@@ -63,6 +63,27 @@ func runSectionSnapshotValueTests() {
     check(section.items == ["a", "a2", "b"], "deleting takes children too")
     section.collapse(["a"])
     check(section.visibleItems == ["a", "b"], "collapsing")
+
+    // Observed on Mac Catalyst 27.0: insertSnapshot:afterItem: answers the item when it has no children,
+    // what follows its descendants when it has, and nil when nothing follows. Called through the runtime,
+    // as Swift would take the answer for non-null.
+    func insertAfter(_ roots: [String], _ children: [String: [String]], _ anchor: String, _ inserted: [String]) -> (Any?, [String]) {
+        let target = NSDiffableDataSourceSectionSnapshotReference()
+        target.appendItems(roots)
+        for (parent, list) in children { target.appendItems(list, intoParentItem: parent) }
+        let other = NSDiffableDataSourceSectionSnapshotReference()
+        other.appendItems(inserted)
+        let answer = target.perform(NSSelectorFromString("insertSnapshot:afterItem:"), with: other, with: anchor)?.takeUnretainedValue()
+        return (answer, target.items.map { $0 as! String })
+    }
+    let (plain, plainItems) = insertAfter(["a", "b", "c"], [:], "a", ["x", "y"])
+    check(plain as? String == "a" && plainItems == ["a", "x", "y", "b", "c"], "QUIRK: after a childless item, the item")
+    let (parent, parentItems) = insertAfter(["a", "b"], ["a": ["a1", "a2"]], "a", ["x"])
+    check(parent as? String == "b" && parentItems == ["a", "a1", "a2", "x", "b"], "QUIRK: after a parent, what follows its descendants")
+    let (last, _) = insertAfter(["a", "b", "c"], [:], "c", ["x"])
+    check(last == nil, "QUIRK: after the last item, nil")
+    let (empty, _) = insertAfter(["a", "b"], [:], "a", [])
+    check(empty == nil, "QUIRK: an empty snapshot, nil")
 }
 
 final class DiffableTableLog {

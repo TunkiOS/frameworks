@@ -209,7 +209,11 @@ extension UIFont {
 }
 
 /// A font's values, in an object of their own.
-final class FontRecord {
+///
+/// Fonts may be shared between threads. The values are written only while the
+/// font that owns them is being made, before anyone else can see it; the ones
+/// filled in later, the metrics and the Core Text font, are kept under locks.
+final class FontRecord: @unchecked Sendable {
     var name = ""
     var size: CGFloat = 0
     /// The width of a system font, 0 for standard.
@@ -224,11 +228,13 @@ final class FontRecord {
         var ascent: CGFloat, descent: CGFloat, leading: CGFloat, capHeight: CGFloat, xHeight: CGFloat
     }
 
+    /// Guards the metrics of all fonts.
+    private static let metricsLock = NSLock()
     private var made: Metrics?
 
     /// The metrics: the Core Text font's where there is Core Text, else shares of the size.
     var metrics: Metrics {
-        if let made { return made }
+        if let made = FontRecord.metricsLock.withLock({ made }) { return made }
         #if canImport(CoreText)
         let font = coreText
         let value = Metrics(ascent: CTFontGetAscent(font), descent: CTFontGetDescent(font), leading: CTFontGetLeading(font),
@@ -236,7 +242,7 @@ final class FontRecord {
         #else
         let value = Metrics(ascent: size * 0.952, descent: size * 0.238, leading: 0, capHeight: size * 0.705, xHeight: size * 0.5)
         #endif
-        made = value
+        FontRecord.metricsLock.withLock { made = value }
         return value
     }
 
@@ -258,7 +264,7 @@ final class FontRecord {
     private(set) var isCoreTexts = false
 
     /// Makes it a Core Text font's.
-    func hold(_ font: CTFont) { (madeFont, isCoreTexts) = (font, true) }
+    func hold(_ font: CTFont) { CoreTextBridge.lock.withLock { (madeFont, isCoreTexts) = (font, true) } }
     #endif
 }
 

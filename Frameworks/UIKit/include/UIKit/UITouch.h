@@ -114,8 +114,8 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 /// touch; nil, as no values are estimated here.
 @property (nonatomic, readonly) NSNumber * _Nullable estimationUpdateIndex API_AVAILABLE(ios(9.1));
 
-/// The gesture recognizers the touch is being delivered to, set when it began.
-@property (nonatomic, readonly, copy) NSArray<UIGestureRecognizer *> *gestureRecognizers API_AVAILABLE(ios(3.2), macCatalyst(13.1));
+/// The gesture recognizers the touch is being delivered to, set when it began; nil before.
+@property (nullable, nonatomic, readonly, copy) NSArray<UIGestureRecognizer *> *gestureRecognizers API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Sets the recognizers of the touch, for the code that delivers touches.
 - (void)_compatSetGestureRecognizers:(NSArray<UIGestureRecognizer *> *)recognizers;
 

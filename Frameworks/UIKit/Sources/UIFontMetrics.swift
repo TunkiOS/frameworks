@@ -7,7 +7,10 @@ import UIKitPrivate
 // FontScaling). With no trait collection, the text size is large.
 
 /// The metrics' style, in an object of their own.
-final class MetricsValues {
+///
+/// Metrics may be shared between threads. The style is written only while the
+/// metrics are being made, and never after.
+final class MetricsValues: @unchecked Sendable {
     var scaling = FontScaling()
 }
 

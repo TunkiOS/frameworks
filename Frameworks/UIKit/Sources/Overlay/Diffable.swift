@@ -242,7 +242,7 @@ where ItemIdentifierType: Hashable, ItemIdentifierType: Sendable {
 
     /// Puts another snapshot's items just after an item.
     public mutating func insert(_ snapshot: NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>, after item: ItemIdentifierType) {
-        unique().insert(snapshot.reference, afterItem: item as AnyObject)
+        _ = unique().insertAnswering(snapshot.reference, afterItem: item as AnyObject)
     }
 
     /// Whether an item is expanded.
@@ -320,6 +320,8 @@ extension NSDiffableDataSourceSectionSnapshot: _ObjectiveCBridgeable {
 }
 
 /// The data source of a table view that shows a snapshot of typed identifiers.
+@available(iOS 13.0, tvOS 13.0, *)
+@available(watchOS, unavailable)
 @preconcurrency @MainActor open class UITableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>: NSObject, UITableViewDataSource
 where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIdentifierType: Hashable, ItemIdentifierType: Sendable {
     /// Makes the cell for an item at an index path.
@@ -328,7 +330,7 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
     private let reference: UITableViewDiffableDataSourceReference
 
     /// Makes an empty data source and makes it the table view's data source.
-    public init(tableView: UITableView, cellProvider: @escaping CellProvider) {
+    @MainActor @preconcurrency public init(tableView: UITableView, cellProvider: @escaping CellProvider) {
         reference = UITableViewDiffableDataSourceReference(tableView: tableView) { tableView, indexPath, identifier in
             cellProvider(tableView, indexPath, identifier as! ItemIdentifierType)
         }
@@ -338,13 +340,15 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
 
     /// Shows the snapshot, updating the table view by the differences; the completion runs on the main
     /// queue's next turn.
-    open func apply(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
+    @MainActor @preconcurrency open func apply(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
                     animatingDifferences: Bool = true, completion: (() -> Void)? = nil) {
         reference.applySnapshot(snapshot.reference, animatingDifferences: animatingDifferences, completion: completion)
     }
 
     /// Shows the snapshot and waits for the completion.
-    open func apply(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
+    @MainActor @preconcurrency open func apply(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
                     animatingDifferences: Bool = true) async {
         await withCheckedContinuation { continuation in
             apply(snapshot, animatingDifferences: animatingDifferences) { continuation.resume() }
@@ -352,95 +356,105 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
     }
 
     /// Shows the snapshot by reloading the table view.
-    open func applySnapshotUsingReloadData(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
+    @MainActor @preconcurrency open func applySnapshotUsingReloadData(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
                                            completion: (() -> Void)? = nil) {
         reference.applySnapshot(usingReloadData: snapshot.reference, completion: completion)
     }
 
     /// Shows the snapshot by reloading the table view and waits for the completion.
-    open func applySnapshotUsingReloadData(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>) async {
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
+    @MainActor @preconcurrency open func applySnapshotUsingReloadData(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>) async {
         await withCheckedContinuation { continuation in
             applySnapshotUsingReloadData(snapshot) { continuation.resume() }
         }
     }
 
     /// A copy of the snapshot shown.
-    open func snapshot() -> NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> {
+    @MainActor @preconcurrency open func snapshot() -> NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> {
         ._unconditionallyBridgeFromObjectiveC(reference.snapshot())
     }
 
     /// The section at an index, or nil.
-    open func sectionIdentifier(for index: Int) -> SectionIdentifierType? {
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
+    @MainActor @preconcurrency open func sectionIdentifier(for index: Int) -> SectionIdentifierType? {
         reference.sectionIdentifier(for: index).map { $0 as! SectionIdentifierType }
     }
 
     /// The index of a section, or nil.
-    open func index(for sectionIdentifier: SectionIdentifierType) -> Int? {
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
+    @MainActor @preconcurrency open func index(for sectionIdentifier: SectionIdentifierType) -> Int? {
         let index = reference.index(forSectionIdentifier: sectionIdentifier as AnyObject)
         return index == NSNotFound ? nil : index
     }
 
     /// The item at an index path, or nil.
-    open func itemIdentifier(for indexPath: IndexPath) -> ItemIdentifierType? {
+    @MainActor @preconcurrency open func itemIdentifier(for indexPath: IndexPath) -> ItemIdentifierType? {
         reference.itemIdentifier(for: indexPath).map { $0 as! ItemIdentifierType }
     }
 
     /// The index path of an item, or nil.
-    open func indexPath(for itemIdentifier: ItemIdentifierType) -> IndexPath? {
+    @MainActor @preconcurrency open func indexPath(for itemIdentifier: ItemIdentifierType) -> IndexPath? {
         reference.indexPath(forItemIdentifier: itemIdentifier as AnyObject)
     }
 
     /// The animation updates use; kept, as updates are not animated.
-    public var defaultRowAnimation: UITableView.RowAnimation {
+    @MainActor @preconcurrency public var defaultRowAnimation: UITableView.RowAnimation {
         get { reference.defaultRowAnimation }
         set { reference.defaultRowAnimation = newValue }
     }
 
     /// The snapshot's number of sections.
-    @objc open func numberOfSections(in tableView: UITableView) -> Int { reference.numberOfSections(in: tableView) }
+    @MainActor @preconcurrency @objc open func numberOfSections(in tableView: UITableView) -> Int { reference.numberOfSections(in: tableView) }
 
     /// The number of items in the snapshot's section.
-    @objc open func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    @MainActor @preconcurrency @objc open func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         reference.tableView(tableView, numberOfRowsInSection: section)
     }
 
     /// The cell the cell provider makes for the item.
-    @objc open func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    @MainActor @preconcurrency @objc open func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         reference.tableView(tableView, cellForRowAt: indexPath)
     }
 
     /// No section header titles.
-    @objc open func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? { nil }
+    @MainActor @preconcurrency @objc open func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? { nil }
 
     /// No section footer titles.
-    @objc open func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? { nil }
+    @MainActor @preconcurrency @objc open func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? { nil }
 
     /// Rows cannot be edited unless a subclass says so.
-    @objc open func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool { false }
+    @MainActor @preconcurrency @objc open func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool { false }
 
     /// Rows cannot be moved unless a subclass says so.
-    @objc open func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool { false }
+    @MainActor @preconcurrency @objc open func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool { false }
 
     /// No section index.
-    @objc open func sectionIndexTitles(for tableView: UITableView) -> [String]? { nil }
+    @MainActor @preconcurrency @objc open func sectionIndexTitles(for tableView: UITableView) -> [String]? { nil }
 
     /// The section an index title goes to: the one at its index.
-    @objc open func tableView(_ tableView: UITableView, sectionForSectionIndexTitle title: String, at index: Int) -> Int { index }
+    @MainActor @preconcurrency @objc open func tableView(_ tableView: UITableView, sectionForSectionIndexTitle title: String, at index: Int) -> Int { index }
 
     /// Does nothing; subclasses commit edits here.
-    @objc open func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {}
+    @MainActor @preconcurrency @objc open func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {}
 
     /// Does nothing; subclasses apply moves here.
-    @objc open func tableView(_ tableView: UITableView, moveRowAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {}
+    @MainActor @preconcurrency @objc open func tableView(_ tableView: UITableView, moveRowAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {}
 
     /// A description of the data source and its snapshot's counts.
-    public func description() -> String {
+    @MainActor @preconcurrency public func description() -> String {
         let shown = reference.snapshot()
         return "<UITableViewDiffableDataSource: \(shown.numberOfSections) sections, \(shown.numberOfItems) items>"
     }
 }
 
 /// The data source of a collection view that shows a snapshot of typed identifiers.
+@available(iOS 13.0, tvOS 13.0, *)
+@available(watchOS, unavailable)
 @preconcurrency @MainActor open class UICollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>: NSObject, UICollectionViewDataSource
 where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIdentifierType: Hashable, ItemIdentifierType: Sendable {
     /// Makes the cell for an item at an index path.
@@ -454,7 +468,7 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
     fileprivate var handlerStorage: (reordering: Any?, sectionSnapshot: Any?) = (nil, nil)
 
     /// The block that makes supplementary views, such as headers.
-    public var supplementaryViewProvider: SupplementaryViewProvider? {
+    @MainActor @preconcurrency public var supplementaryViewProvider: SupplementaryViewProvider? {
         get { supplementaryProvider }
         set {
             supplementaryProvider = newValue
@@ -463,7 +477,7 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
     }
 
     /// Makes an empty data source and makes it the collection view's data source.
-    public init(collectionView: UICollectionView, cellProvider: @escaping CellProvider) {
+    @MainActor @preconcurrency public init(collectionView: UICollectionView, cellProvider: @escaping CellProvider) {
         reference = UICollectionViewDiffableDataSourceReference(collectionView: collectionView) { collectionView, indexPath, identifier in
             cellProvider(collectionView, indexPath, identifier as! ItemIdentifierType)
         }
@@ -473,13 +487,15 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
 
     /// Shows the snapshot, updating the collection view by the differences; the completion runs on the
     /// main queue's next turn.
-    open func apply(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
+    @MainActor @preconcurrency open func apply(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
                     animatingDifferences: Bool = true, completion: (() -> Void)? = nil) {
         reference.applySnapshot(snapshot.reference, animatingDifferences: animatingDifferences, completion: completion)
     }
 
     /// Shows the snapshot and waits for the completion.
-    open func apply(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
+    @MainActor @preconcurrency open func apply(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
                     animatingDifferences: Bool = true) async {
         await withCheckedContinuation { continuation in
             apply(snapshot, animatingDifferences: animatingDifferences) { continuation.resume() }
@@ -487,82 +503,90 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
     }
 
     /// Shows the snapshot by reloading the collection view.
-    open func applySnapshotUsingReloadData(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
+    @MainActor @preconcurrency open func applySnapshotUsingReloadData(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>,
                                            completion: (() -> Void)? = nil) {
         reference.applySnapshot(usingReloadData: snapshot.reference, completion: completion)
     }
 
     /// Shows the snapshot by reloading the collection view and waits for the completion.
-    open func applySnapshotUsingReloadData(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>) async {
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
+    @MainActor @preconcurrency open func applySnapshotUsingReloadData(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>) async {
         await withCheckedContinuation { continuation in
             applySnapshotUsingReloadData(snapshot) { continuation.resume() }
         }
     }
 
     /// A copy of the snapshot shown.
-    open func snapshot() -> NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> {
+    @MainActor @preconcurrency open func snapshot() -> NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType> {
         ._unconditionallyBridgeFromObjectiveC(reference.snapshot())
     }
 
     /// The section at an index, or nil.
-    open func sectionIdentifier(for index: Int) -> SectionIdentifierType? {
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
+    @MainActor @preconcurrency open func sectionIdentifier(for index: Int) -> SectionIdentifierType? {
         reference.sectionIdentifier(for: index).map { $0 as! SectionIdentifierType }
     }
 
     /// The index of a section, or nil.
-    open func index(for sectionIdentifier: SectionIdentifierType) -> Int? {
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
+    @MainActor @preconcurrency open func index(for sectionIdentifier: SectionIdentifierType) -> Int? {
         let index = reference.index(forSectionIdentifier: sectionIdentifier as AnyObject)
         return index == NSNotFound ? nil : index
     }
 
     /// The item at an index path, or nil.
-    open func itemIdentifier(for indexPath: IndexPath) -> ItemIdentifierType? {
+    @MainActor @preconcurrency open func itemIdentifier(for indexPath: IndexPath) -> ItemIdentifierType? {
         reference.itemIdentifier(for: indexPath).map { $0 as! ItemIdentifierType }
     }
 
     /// The index path of an item, or nil.
-    open func indexPath(for itemIdentifier: ItemIdentifierType) -> IndexPath? {
+    @MainActor @preconcurrency open func indexPath(for itemIdentifier: ItemIdentifierType) -> IndexPath? {
         reference.indexPath(forItemIdentifier: itemIdentifier as AnyObject)
     }
 
     /// The snapshot's number of sections.
-    @objc open func numberOfSections(in collectionView: UICollectionView) -> Int { reference.numberOfSections(in: collectionView) }
+    @MainActor @preconcurrency @objc open func numberOfSections(in collectionView: UICollectionView) -> Int { reference.numberOfSections(in: collectionView) }
 
     /// The number of items in the snapshot's section.
-    @objc open func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+    @MainActor @preconcurrency @objc open func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         reference.collectionView(collectionView, numberOfItemsInSection: section)
     }
 
     /// The cell the cell provider makes for the item.
-    @objc open func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    @MainActor @preconcurrency @objc open func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         reference.collectionView(collectionView, cellForItemAt: indexPath)
     }
 
     /// The view the supplementary view provider makes.
-    @objc open func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String,
+    @MainActor @preconcurrency @objc open func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String,
                                    at indexPath: IndexPath) -> UICollectionReusableView {
         reference.collectionView(collectionView, viewForSupplementaryElementOfKind: kind, at: indexPath)
     }
 
     /// Whether the reordering handlers allow the item to move; NO without them.
-    @objc open func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool {
+    @MainActor @preconcurrency @objc open func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool {
         guard let item = itemIdentifier(for: indexPath) else { return false }
         return reorderingHandlers.canReorderItem?(item) ?? false
     }
 
     /// Does nothing; subclasses apply moves here.
-    @objc open func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {}
+    @MainActor @preconcurrency @objc open func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {}
 
     /// No index.
-    @objc open func indexTitles(for collectionView: UICollectionView) -> [String]? { nil }
+    @MainActor @preconcurrency @objc open func indexTitles(for collectionView: UICollectionView) -> [String]? { nil }
 
     /// The first item of the section at an index title's index.
-    @objc open func collectionView(_ collectionView: UICollectionView, indexPathForIndexTitle title: String, at index: Int) -> IndexPath {
+    @MainActor @preconcurrency @objc open func collectionView(_ collectionView: UICollectionView, indexPathForIndexTitle title: String, at index: Int) -> IndexPath {
         IndexPath(indexes: [index, 0])
     }
 
     /// A description of the data source and its snapshot's counts.
-    public func description() -> String {
+    @MainActor @preconcurrency public func description() -> String {
         let shown = reference.snapshot()
         return "<UICollectionViewDiffableDataSource: \(shown.numberOfSections) sections, \(shown.numberOfItems) items>"
     }

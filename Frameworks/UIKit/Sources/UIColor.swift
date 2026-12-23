@@ -4,15 +4,35 @@ import CoreImage
 import UIKitPrivate
 
 /// A color's values, in an object of their own.
-final class ColorComponents {
+///
+/// Colors may be shared between threads. The values are written only while the
+/// color that owns them is being made, before anyone else can see it; the one
+/// value filled in later, the Core Graphics color, is kept under a lock.
+final class ColorComponents: @unchecked Sendable {
     var red: CGFloat = 0
     var green: CGFloat = 0
     var blue: CGFloat = 0
     var alpha: CGFloat = 0
     /// The gray level of a color made as a gray; nil for any other.
     var white: CGFloat?
+    /// Guards the Core Graphics colors of all colors.
+    private static let cacheLock = NSLock()
+    private var madeCGColor: CGColor?
     /// The Core Graphics color, made on first use.
-    var cgColor: CGColor?
+    var cgColor: CGColor? {
+        get { ColorComponents.cacheLock.withLock { madeCGColor } }
+        set { ColorComponents.cacheLock.withLock { madeCGColor = newValue } }
+    }
+
+    /// Keeps a Core Graphics color made for these values, unless another thread kept one first, and
+    /// answers the one kept.
+    func keep(_ made: CGColor) -> CGColor {
+        ColorComponents.cacheLock.withLock {
+            if let known = madeCGColor { return known }
+            madeCGColor = made
+            return made
+        }
+    }
     /// What gives a dynamic color its value for a trait collection.
     var provider: ((UITraitCollection) -> UIColor)?
     /// The palette name of a system color.
@@ -389,8 +409,7 @@ extension UIColor {
         } else {
             made = CGColor(srgbRed: parts.red, green: parts.green, blue: parts.blue, alpha: parts.alpha)
         }
-        parts.cgColor = made
-        return made
+        return parts.keep(made)
     }
 
     /// Colors are equal when made the same way with the same values; a

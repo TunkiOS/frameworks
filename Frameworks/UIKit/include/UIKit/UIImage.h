@@ -49,7 +49,7 @@ typedef NS_ENUM(NSInteger, UIImageRenderingMode) {
 
 /// A picture backed by a Core Graphics image, with a scale (pixels per point)
 /// and an orientation. It is immutable: every change makes a new image.
-NS_SWIFT_UI_ACTOR
+NS_SWIFT_SENDABLE
 API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 @interface UIImage : NSObject <NSSecureCoding>
 

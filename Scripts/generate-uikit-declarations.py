@@ -647,6 +647,40 @@ def declarator(t, name):
     return f"{t} {name}"
 
 
+def split_parameters(text):
+    """A parameter list split at its top-level commas."""
+    parts, depth, start = [], 0, 0
+    for i, c in enumerate(text):
+        if c in "(<[":
+            depth += 1
+        elif c in ")>]":
+            depth -= 1
+        elif c == "," and depth == 0:
+            parts.append(text[start:i].strip())
+            start = i + 1
+    parts.append(text[start:].strip())
+    return parts
+
+
+def name_block_parameters(text, name, reference):
+    """A block property's declarator with the parameter names the SDK gives,
+    which the compiler's type of the block does not keep. A parameter takes the
+    SDK's name only where the SDK's declaration spells the same type before it."""
+    ours = re.search(r"\(\^%s\)\((.*)\)$" % re.escape(name), text)
+    theirs = re.search(r"\(\^%s\)\((.*)\);?$" % re.escape(name), (reference or {}).get("declaration", ""))
+    if not ours or not theirs:
+        return text
+    mine, sdk = split_parameters(ours.group(1)), split_parameters(theirs.group(1))
+    if len(mine) != len(sdk):
+        return text
+    named_parameters = []
+    for typed, spelled in zip(mine, sdk):
+        after = spelled[len(typed):] if spelled.startswith(typed) else ""
+        rest = after.strip() if after[:1].isspace() or typed.endswith("*") else ""
+        named_parameters.append(f"{typed} {rest}" if re.fullmatch(r"[A-Za-z_]\w*", rest) else typed)
+    return text[:ours.start(1)] + ", ".join(named_parameters) + text[ours.end(1):]
+
+
 def strip_top_nullability(t):
     """The type without the nullability of its outermost pointer, which a
     property states among its attributes."""
@@ -1250,7 +1284,7 @@ def emit_property(owner, name, entry, is_proto, is_category):
     if written is not None:
         if {"nullable", "nonnull", "null_resettable", "null_unspecified"} & set(attrs):
             written = strip_top_nullability(written)
-        text = declarator(written, name)
+        text = name_block_parameters(declarator(written, name), name, reference)
         signature_type = written
     else:
         text = named(t, name)

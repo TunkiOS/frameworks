@@ -26,6 +26,8 @@ func runTouchTests() {
     check(UITouch.Phase.cancelled.rawValue == 4 && UITouch.Phase.regionExited.rawValue == 7, "phases keep the SDK's values")
     check(UITouch.TouchType.indirectPointer.rawValue == 3 && UITouch.TouchType.stylus == .pencil, "touch types keep the SDK's values")
     check(UITouch.Properties.location.rawValue == 8, "touch properties keep the SDK's values")
+    // Observed on Mac Catalyst 27.0: -[UITouch gestureRecognizers] of a new touch is nil.
+    check(UITouch().gestureRecognizers == nil, "a touch no window has delivered has no recognizer list")
 
     let event = UIEvent._compatEvent(withTouches: [touch], timestamp: 6)
     check(event.allTouches == [touch] && event.timestamp == 6, "an event carries its touches and time")

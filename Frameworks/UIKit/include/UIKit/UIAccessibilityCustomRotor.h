@@ -62,10 +62,16 @@ typedef UIAccessibilityCustomRotorItemResult *_Nullable (^UIAccessibilityCustomR
 /// What a rotor search starts from, and which way it goes.
 API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @interface UIAccessibilityCustomRotorSearchPredicate : NSObject
-/// The item the search starts from; nil before the first search.
-@property (nonatomic, retain, nullable) UIAccessibilityCustomRotorItemResult *currentItem;
 /// The way the search goes: previous at first.
 @property (nonatomic) UIAccessibilityCustomRotorDirection searchDirection;
+@end
+
+/// The item a search starts from. It is declared apart from the class so that
+/// its implementation can answer nil, as a new predicate's does.
+API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos)
+@interface UIAccessibilityCustomRotorSearchPredicate (UIAccessibilityCustomRotorSearchPredicateItem)
+/// The item the search starts from; nil before the first search.
+@property (nonatomic, retain) UIAccessibilityCustomRotorItemResult *currentItem;
 @end
 
 /// A list of like items, such as headings or links, that a user of an

@@ -127,7 +127,7 @@ extension UIApplication {
   /// The address that opens the app's notification settings.
   @available(iOS 16.0, *)
   @available(watchOS, unavailable)
-  nonisolated public static var openNotificationSettingsURLString: Swift.String { UIApplicationOpenNotificationSettingsURLString }
+  nonisolated public static let openNotificationSettingsURLString: Swift.String = UIApplicationOpenNotificationSettingsURLString
 }
 @available(iOS 18.2, *)
 @available(visionOS, unavailable)

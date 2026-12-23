@@ -139,7 +139,9 @@ func testScreenModes() {
     check(mode.pixelAspectRatio == 1, "pixels are square")
     check(mode.description.contains("size = "), "a mode's description gives its size")
     let point = CGPoint(x: 12, y: 34)
-    check(screen.convert(point, to: screen.fixedCoordinateSpace) == point, "nothing turns the screen")
+    check(screen.coordinateSpace.convert(point, to: screen.fixedCoordinateSpace) == point, "nothing turns the screen")
+    // Observed on Mac Catalyst 27.0: the class adopts the protocol at run time, though its header does not say so.
+    check(UIScreen.self.conforms(to: UICoordinateSpace.self), "QUIRK: a screen is a coordinate space")
     check(raisesInChild { _ = UIScreen.main.focusedItem }, "asking a screen for its focused item raises")
 }
 

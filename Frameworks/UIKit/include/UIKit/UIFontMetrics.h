@@ -6,7 +6,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// Scales fonts and lengths along a text style's curve, as the person's chosen text size grows or shrinks.
-NS_SWIFT_UI_ACTOR
+NS_SWIFT_SENDABLE
 API_AVAILABLE(ios(11.0),tvos(11.0),watchos(4.0))
 @interface UIFontMetrics : NSObject
 

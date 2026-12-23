@@ -28,7 +28,7 @@ extension UICollectionViewController {
     }
 
     /// The collection view, which is the view; setting nil makes a new one on next use.
-    @objc var collectionView: UICollectionView? {
+    @objc var collectionView: UICollectionView! {
         get { view as? UICollectionView }
         set { view = newValue }
     }

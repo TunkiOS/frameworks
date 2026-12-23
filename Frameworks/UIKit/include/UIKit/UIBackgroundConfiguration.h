@@ -5,6 +5,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @class UIColor, UIImage, UIView, UIVisualEffect;
+@protocol UIConfigurationState;
 
 /// How a background looks: a color, a stroke, rounded corners and insets,
 /// optionally an image or a view of the program's own.
@@ -46,7 +47,7 @@ API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos)
 /// How far the outline sits outside the background.
 @property (nonatomic) CGFloat strokeOutset;
 /// A copy of the background for a state; a background's own values do not depend on the state.
-- (instancetype)updatedConfigurationForState:(id)state;
+- (instancetype)updatedConfigurationForState:(id<UIConfigurationState>)state;
 
 @end
 

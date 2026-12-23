@@ -6,7 +6,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// A typeface at a size. Only the description is kept (name, family, size
 /// and metrics worked out from the size); nothing is rasterized from it.
-NS_SWIFT_UI_ACTOR
+NS_SWIFT_SENDABLE
 API_AVAILABLE(ios(2.0), watchos(2.0))
 @interface UIFont : NSObject <NSCopying, NSSecureCoding>
 

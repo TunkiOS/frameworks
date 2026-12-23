@@ -11,6 +11,7 @@
 @class UIColor, UITraitCollection, UIZoomTransitionOptions, UIZoomTransitionSourceViewProviderContext;
 @protocol UIPopoverPresentationControllerDelegate, UIPopoverPresentationControllerSourceItem, UISheetPresentationControllerDelegate;
 @protocol UISheetPresentationControllerDetentResolutionContext, UIPopoverControllerDelegate, UITimingCurveProvider;
+@protocol UIPopoverBackgroundViewMethods;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -72,7 +73,7 @@ API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 /// The margins kept between the popover and the edges of the screen.
 @property (nonatomic, readwrite) UIEdgeInsets popoverLayoutMargins API_UNAVAILABLE(visionos);
 /// The class of the popover's background view; nil for the default.
-@property (nullable, nonatomic, readwrite, strong) Class popoverBackgroundViewClass;
+@property (nullable, nonatomic, readwrite, strong) Class <UIPopoverBackgroundViewMethods> popoverBackgroundViewClass;
 /// The sheet presentation controller the popover becomes in a compact environment.
 @property (nonatomic, readonly, strong) UISheetPresentationController *adaptiveSheetPresentationController API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos, visionos);
 @end

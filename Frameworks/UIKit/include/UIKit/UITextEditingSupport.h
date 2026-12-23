@@ -133,8 +133,8 @@ typedef NS_OPTIONS(NSInteger, UITextDragOptions) {
 @property (nonatomic, copy, null_resettable) NSDictionary<NSAttributedStringKey, id> *textHighlightAttributes API_AVAILABLE(ios(18.0));
 /// Whether the writing tools are working on the text; never here.
 @property (nonatomic, readonly, getter=isWritingToolsActive) BOOL writingToolsActive API_AVAILABLE(ios(18.0));
-/// The writing tools coordinator; none, as the writing tools are not available here.
-@property (nonatomic, readonly, nullable) UIWritingToolsCoordinator *writingToolsCoordinator API_AVAILABLE(ios(18.2));
+/// The writing tools coordinator, one of the view's interactions.
+@property (nonatomic, readonly) UIWritingToolsCoordinator *writingToolsCoordinator API_AVAILABLE(ios(18.2));
 
 /// Fills the background of highlighted text in a range, at an origin, in the current context.
 - (void)drawTextHighlightBackgroundForTextRange:(NSTextRange *)textRange origin:(CGPoint)origin API_AVAILABLE(ios(18.0));

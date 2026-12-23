@@ -1401,29 +1401,23 @@ why:
   the two `NSToolbar…SidebarTrackingSeparatorItemIdentifier` constants are
   `NSString *` where the SDK has AppKit's `NSToolbarItemIdentifier`;
   `UIResponder` does not adopt AppKit's `NSTouchBarProvider`.
-- **Nullability and types whose Swift implementation would change.**
-  `UIAccessibilityCustomRotorSearchPredicate.currentItem`,
-  `UICollectionViewController.collectionView` (`null_resettable`),
-  `UIDictationPhrase.text`, `UILexiconEntry`'s strings, `UIKeyCommand.action`,
-  `UITextInteraction`'s `delegate` and `textInput`,
-  `UITextView.writingToolsCoordinator`, `UITouch.gestureRecognizers`,
-  `UIApplication`'s three status bar properties (settable here, read-only in
-  the SDK), the protocol-typed parameters of `UIActivityItemsConfiguration`,
-  `UIActivityViewController(activityItemsConfiguration:)` and
-  `UIBackgroundConfiguration.updated(for:)`,
-  `UIGraphicsImageRenderer(bounds:format:)`'s format class and
-  `UIPopoverPresentationController.popoverBackgroundViewClass`. Each needs its
-  Swift implementation and tests changed with it; not done yet.
-- **`UIScreen`** adopts `UICoordinateSpace`, which the SDK's header does not
-  say; `UITableViewCell`'s old `initWithFrame:reuseIdentifier:` returns
-  `instancetype`, not `id`.
-- **`NSDiffableDataSourceSectionSnapshot`'s `insertSnapshot:afterItem:`**
-  returns an item in the SDK and nothing here: what it returns has not been
-  observed.
-- **Block parameter names in generated declarations.** The compiler's type of
-  a block keeps no parameter names, so
-  `UIWritingToolsCoordinatorAnimationParameters.progressHandler` is written
-  without the SDK's `progress`.
+- **Block types the generator writes from the compiler's type.**
+  `NSObject.accessibilityExpandedStatusBlock` is generated, and the SDK has
+  `NS_SWIFT_UI_ACTOR` inside its block type, which the compiler's type does
+  not keep. The generator now takes a block property's parameter names from
+  the SDK's declaration, so `progressHandler` keeps its `progress`.
+
+Where the SDK declares a member non-null but the system answers nil, the
+member is declared in a category with the SDK's type, and the class's own
+`@implementation` answers nil, as observed on Mac Catalyst 27.0. This covers
+`UIAccessibilityCustomRotorSearchPredicate.currentItem`,
+`UIDictationPhrase.text`, `UILexiconEntry`'s strings and
+`insertSnapshot:afterItem:`. `UIGraphicsImageRenderer(bounds:format:)` is
+declared in a category too, because a subclass cannot narrow an inherited
+initializer's format class. `UIScreen` adopts `UICoordinateSpace` in a
+category kept out of the headers (`UIScreenCoordinateSpace.m`), as the system's
+does. A `UICollectionViewController` given a nil collection view after its
+view loads keeps that view here; the system's then answers nil.
 
 Declarations reported missing:
 
@@ -1448,23 +1442,36 @@ Declarations reported missing:
   `NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection`
   case of the SDK's anonymous enum, and the `UI_USER_INTERFACE_IDIOM` macro.
 
-Swift declarations reported missing or changed (203), all scan artefacts or
-differences in how the same entry points are written:
+Swift declarations reported missing or changed (147, from 203), all scan
+artefacts or differences in how the same entry points are written:
 
-- 116 stored properties of the SDK's resilient structs (cell accessories,
-  list and content configurations, `UIImageReader.Configuration`) and
-  `let` constants are computed here. They are reached through the same
-  accessors either way.
+- 106 stored properties of the SDK's resilient structs are computed here,
+  or computed properties of the SDK's are stored here (cell accessories,
+  list and content configurations, `UIImageReader.Configuration`). The same
+  accessors are reached either way. Three more of the SDK's `let`s,
+  `UICellAccessory.accessoryType` and `CustomViewConfiguration`'s
+  `customView` and `placement`, are read from the Objective-C object the
+  struct wraps. The constants that could be stored (`standardDimension`,
+  `automaticInsets`, `UIImageReader.default`,
+  `openNotificationSettingsURLString` and `ContentHuggingElements`) now
+  are, and their getters are still exported.
 - 34 `hashValue`, `hash(into:)` and `==` members the compiler synthesizes:
   the SDK's interface prints them, ours does not, but the symbols are
   exported (`UICellAccessory.DisplayedState.hashValue` is in the binary).
-- 43 members of the diffable data sources print `@preconcurrency` on each
-  member in the SDK; here it is on the class.
-- `UIColor` and `UIImage` are `NS_SWIFT_UI_ACTOR` here and
-  `NS_SWIFT_SENDABLE` in the SDK, so six of their Swift members read as
-  `@MainActor`; `UIFont`, `UIFontDescriptor`, `UIFontMetrics`, `UIBezierPath`
-  and the graphics renderers differ the same way. Changing it changes the
-  isolation of their whole implementations.
-- `UIBackgroundTaskIdentifier.init(rawValue:)` and the
-  `UITraitBridgedEnvironmentKey` protocol, which needs SwiftUI's
-  `EnvironmentKey`, are not written.
+- `UIBackgroundTaskIdentifier.init(rawValue:)` takes `UInt` here and `Int`
+  in the SDK. The SDK's module is a `[system]` module, which imports
+  `NSUInteger` as `Int`; ours is not, and making it one changes about 170
+  uses of `UInt` in the implementations.
+- The `UITraitBridgedEnvironmentKey` protocol needs SwiftUI's
+  `EnvironmentKey` and is not written.
+
+`UIColor`, `UIImage`, `UIFont`, `UIFontDescriptor` and `UIFontMetrics` are
+`NS_SWIFT_SENDABLE`, as in the SDK. Their values are written only while the
+object is being made. The values filled in on first use are kept under
+locks: a color's Core Graphics color, an image's own asset, a font's
+metrics and Core Text font. The drawn symbols and the named colors and
+images already were. `SendableValueTests.swift` asks for each from many
+threads at once. The diffable data sources print `@MainActor
+@preconcurrency` and the SDK's availability on each member.
+`UIBezierPath` and the graphics renderers are still `NS_SWIFT_UI_ACTOR`;
+the SDK gives them neither annotation.

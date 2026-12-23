@@ -69,7 +69,7 @@ typedef NS_OPTIONS(uint32_t, UIFontDescriptorSymbolicTraits) {
 } NS_SWIFT_NAME(UIFontDescriptor.SymbolicTraits) API_AVAILABLE(ios(7.0), watchos(2.0));
 
 /// A description of a font by its attributes (name, family, face, size, traits, text style), from which a font can be made.
-NS_SWIFT_UI_ACTOR
+NS_SWIFT_SENDABLE
 API_AVAILABLE(ios(7.0), watchos(2.0))
 @interface UIFontDescriptor : NSObject <NSCopying, NSSecureCoding>
 

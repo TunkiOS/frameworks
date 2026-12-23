@@ -142,4 +142,29 @@ import Testing
         model.deleteAll()
         #expect(model.items.isEmpty)
     }
+
+    /// The answers recorded from the system's section snapshots on Mac Catalyst 27.0.
+    @Test func insertionAnswer() throws {
+        func model(_ roots: [String], _ children: [String: [String]] = [:]) throws -> SectionSnapshotModel<String> {
+            var model = SectionSnapshotModel<String>()
+            try model.append(roots)
+            for parent in roots + children.keys.sorted() {
+                if let list = children[parent], !model.items.contains(list[0]) { try model.append(list, to: parent) }
+            }
+            return model
+        }
+        let one = try model(["x"])
+        #expect(try model(["a", "b", "c"]).itemAnswered(insertingAfter: "a", from: one) == "a")
+        #expect(try model(["a", "b", "c"]).itemAnswered(insertingAfter: "b", from: one) == "b")
+        #expect(try model(["a", "b", "c"]).itemAnswered(insertingAfter: "c", from: one) == nil)
+        #expect(try model(["a", "b", "c"], ["a": ["a1", "a2"]]).itemAnswered(insertingAfter: "a", from: one) == "b")
+        #expect(try model(["a", "b", "c"], ["c": ["c1"]]).itemAnswered(insertingAfter: "c", from: one) == nil)
+        #expect(try model(["a", "b"], ["a": ["a1", "a2"]]).itemAnswered(insertingAfter: "a1", from: one) == "a1")
+        #expect(try model(["a", "b"], ["a": ["a1", "a2"]]).itemAnswered(insertingAfter: "a2", from: one) == "a2")
+        #expect(try model(["a"], ["a": ["a1", "a2"]]).itemAnswered(insertingAfter: "a2", from: one) == nil)
+        #expect(try model(["a", "b"], ["a": ["a1", "a2"], "a1": ["a11"]]).itemAnswered(insertingAfter: "a1", from: one) == "a2")
+        #expect(try model(["a", "b"], ["a": ["a1"], "a1": ["a11"]]).itemAnswered(insertingAfter: "a11", from: one) == "a11")
+        #expect(try model(["a", "b"]).itemAnswered(insertingAfter: "a", from: SectionSnapshotModel()) == nil)
+        #expect(try model(["a"]).itemAnswered(insertingAfter: "a", from: one) == nil)
+    }
 }

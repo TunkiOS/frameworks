@@ -295,7 +295,7 @@
     return self;
 }
 
-- (instancetype)initWithActivityItemsConfiguration:(id)activityItemsConfiguration {
+- (instancetype)initWithActivityItemsConfiguration:(id<UIActivityItemsConfigurationReading>)activityItemsConfiguration {
     NSArray *providers = [activityItemsConfiguration respondsToSelector:@selector(itemProvidersForActivityItemsConfiguration)]
         ? [activityItemsConfiguration itemProvidersForActivityItemsConfiguration] : @[];
     NSArray *activities = [activityItemsConfiguration respondsToSelector:@selector(applicationActivitiesForActivityItemsConfiguration)]
@@ -315,7 +315,7 @@
     metadataProvider = _metadataProvider, perItemMetadataProvider = _perItemMetadataProvider,
     previewProvider = _previewProvider, applicationActivitiesProvider = _applicationActivitiesProvider;
 
-+ (instancetype)activityItemsConfigurationWithObjects:(NSArray *)objects {
++ (instancetype)activityItemsConfigurationWithObjects:(NSArray<id<NSItemProviderWriting>> *)objects {
     return [[self alloc] initWithObjects:objects];
 }
 
@@ -324,7 +324,7 @@
 }
 
 // Each object that can write itself to an item provider gets one.
-- (instancetype)initWithObjects:(NSArray *)objects {
+- (instancetype)initWithObjects:(NSArray<id<NSItemProviderWriting>> *)objects {
     NSMutableArray<NSItemProvider *> *providers = [NSMutableArray array];
     for (id object in objects) {
         if ([object conformsToProtocol:@protocol(NSItemProviderWriting)]) {

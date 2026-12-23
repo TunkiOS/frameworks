@@ -9,8 +9,8 @@ extension UILexiconEntry {
     @nonobjc final var document: String?
     @nonobjc final var input: String?
 
-    @objc var documentText: String! { document }
-    @objc var userInput: String! { input }
+    @objc(documentText) final var documentString: String? { document }
+    @objc(userInput) final var inputString: String? { input }
 
     /// QUIRK: a copy is a new entry; observed on Mac Catalyst 27.0, pinned by TextInputTests.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
