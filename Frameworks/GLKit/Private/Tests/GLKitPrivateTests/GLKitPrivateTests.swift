@@ -199,6 +199,19 @@ private let perspective = Matrix(size: 4, [1.5, 0, 0, 0, 0, 2, 0, 0, 0, 0, -1.2,
         #expect(picture.smallerLevels == count)
     }
 
+    @Test func formatsOfOpenGLES() {
+        func picture(_ channels: Int, _ size: Int = 1) -> TexturePicture {
+            TexturePicture(width: 1, height: 1, channels: channels, bytesPerChannel: size, hasAlpha: false, isPremultiplied: false,
+                           bytes: (0..<UInt8(channels * size)).map { $0 })
+        }
+        #expect((1...4).map { picture($0).embeddedFormat(grayscaleAsAlpha: false) } == [0x1909, 0x190A, 0x1907, 0x1908])
+        #expect(picture(1).embeddedFormat(grayscaleAsAlpha: true) == 0x1906 && picture(4).embeddedFormat(grayscaleAsAlpha: true) == 0x1908)
+        #expect(picture(4).embeddedInternalFormat(sRGB: false, grayscaleAsAlpha: false) == 0x1908)
+        #expect(picture(4).embeddedInternalFormat(sRGB: true, grayscaleAsAlpha: false) == 0x8C43)
+        #expect(picture(1).embeddedInternalFormat(sRGB: true, grayscaleAsAlpha: false) == nil)
+        #expect(picture(3, 2).withBytes.bytes == [1, 3, 5] && picture(3, 2).withBytes.bytesPerChannel == 1)
+    }
+
     @Test func formats() {
         func format(_ channels: Int, _ size: Int, _ sRGB: Bool) -> Int32? {
             TexturePicture(width: 1, height: 1, channels: channels, bytesPerChannel: size, hasAlpha: false, isPremultiplied: false, bytes: []).internalFormat(sRGB: sRGB)
@@ -206,5 +219,19 @@ private let perspective = Matrix(size: 4, [1.5, 0, 0, 0, 0, 2, 0, 0, 0, 0, -1.2,
         #expect(format(1, 1, false) == 0x8229 && format(2, 1, false) == 0x822B && format(3, 1, false) == 0x8051 && format(4, 1, false) == 0x8058)
         #expect(format(3, 2, false) == 0x8054 && format(4, 2, false) == 0x805B && format(3, 1, true) == 0x8C41 && format(4, 1, true) == 0x8C43)
         #expect(format(1, 1, true) == nil && format(4, 2, true) == nil)
+    }
+}
+
+@Suite struct FrameTimesTests {
+    @Test func times() {
+        var times = FrameTimes()
+        #expect(times.sinceFirstResume(at: 5) == 0 && times.sinceLastDraw(at: 5) == 0)
+        times.resume(at: 10)
+        times.update(at: 10.5)
+        times.draw(at: 10.5)
+        times.update(at: 11)
+        #expect(times.sinceLastUpdate == 0.5 && times.framesDisplayed == 1 && times.sinceLastDraw(at: 11) == 0.5)
+        times.resume(at: 20)
+        #expect(times.sinceLastUpdate == 0 && times.sinceFirstResume(at: 21) == 11 && times.sinceLastResume(at: 21) == 1)
     }
 }
