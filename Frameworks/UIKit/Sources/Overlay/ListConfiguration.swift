@@ -305,6 +305,32 @@ public struct UICollectionLayoutListConfiguration {
     get { _object.topPadding < 0 ? nil : _object.topPadding }
     set { _uniqueList(&_object).topPadding = newValue ?? -1 }
   }
+  /// The radius of the sections' corners; nil for the appearance's.
+  // QUIRK: setting a negative radius clears it, so it reads back nil; zero, infinity and NaN
+  // are kept. Observed on Mac Catalyst 27.0 by setting chosen values and reading them back;
+  // pinned by runOverlayListConfigurationPrivateTests.
+  public var _cornerRadius: CoreFoundation.CGFloat? {
+    get { _object.cornerRadius == .greatestFiniteMagnitude ? nil : _object.cornerRadius }
+    set {
+      let radius = newValue.flatMap { $0 < 0 ? nil : $0 }
+      _uniqueList(&_object).cornerRadius = radius ?? .greatestFiniteMagnitude
+    }
+  }
+  /// Whether sections are spaced closer together; false at first.
+  public var _hasCompactSectionSpacing: Swift.Bool {
+    get { _object.compactSectionSpacing }
+    set { _uniqueList(&_object).compactSectionSpacing = newValue }
+  }
+  /// A block called when a swipe on a row begins; nil at first.
+  public var _willBeginSwipingHandler: (() -> Swift.Void)? {
+    get { _object.willBeginSwiping }
+    set { _uniqueList(&_object).willBeginSwiping = newValue }
+  }
+  /// A block called when a swipe on a row ends; nil at first.
+  public var _didEndSwipingHandler: (() -> Swift.Void)? {
+    get { _object.didEndSwiping }
+    set { _uniqueList(&_object).didEndSwiping = newValue }
+  }
 }
 @available(iOS 18.0, tvOS 18.0, visionOS 2.0, *)
 @available(watchOS, unavailable)
