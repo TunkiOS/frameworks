@@ -43,6 +43,18 @@ behavior behind it.
 - Black-box observation of Apple's libraries through their public API on a
   machine you are entitled to use: call the API with chosen inputs and
   record the outputs, as a reproducible test.
+- Private API, **as a last resort**: what a library of Apple's contains or
+  exports and no public header or document describes. Only for that, the names
+  and type encodings of classes, methods, properties and protocols may be
+  listed through the Objective-C runtime, and private functions and methods
+  called with chosen inputs. Public API never needs this: it is written from
+  the public sources above (documentation, SDK headers and interfaces, `.tbd`
+  stubs, and observation through the public API). Private API is observed only
+  where compatibility needs it: a library exports it, or programs depend on
+  it. Reading its code stays forbidden, as below. Each behavior learned this
+  way is recorded in a test that names the OS version, and the pull request's
+  Provenance note says what was observed. What observation can't settle stays
+  a stub.
 - Published standards and formats (C, POSIX, RFCs, the Swift ABI and
   mangling documents).
 - Backtraces from a real Apple system that a person captured and supplied,
