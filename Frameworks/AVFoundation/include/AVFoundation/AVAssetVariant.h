@@ -20,7 +20,9 @@ extern "C" {
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0))
 @interface AVAssetVariant : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) double peakBitRate;
 @property (readonly, nonatomic) double averageBitRate;
@@ -31,7 +33,9 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0))
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0))
 @interface AVAssetVariantVideoAttributes : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) AVVideoRange _Nonnull videoRange;
 @property (readonly, nonatomic) NSArray<NSNumber *> * _Nonnull codecTypes;
@@ -42,7 +46,9 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0))
 
 API_AVAILABLE(macos(14.0), ios(17.0), tvos(17.0), watchos(10.0), visionos(1.0))
 @interface AVAssetVariantVideoLayoutAttributes : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) CMStereoViewComponents stereoViewComponents;
 @property (readonly, nonatomic) CMProjectionType projectionType;
@@ -50,7 +56,9 @@ API_AVAILABLE(macos(14.0), ios(17.0), tvos(17.0), watchos(10.0), visionos(1.0))
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0))
 @interface AVAssetVariantAudioAttributes : NSObject
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @property (readonly, nonatomic) NSArray<NSNumber *> * _Nonnull formatIDs;
 - (nullable AVAssetVariantAudioRenditionSpecificAttributes *)renditionSpecificAttributesForMediaOption:(nonnull AVMediaSelectionOption *)mediaSelectionOption;
@@ -66,7 +74,9 @@ API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0), visionos(1.0))
 
 API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(10.0), visionos(1.0))
 @interface AVAssetVariantQualifier : NSObject <NSCopying>
+/// Not for use: it needs more to start with.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 + (nonnull instancetype)assetVariantQualifierWithPredicate:(nonnull NSPredicate *)predicate;
 + (nonnull instancetype)assetVariantQualifierWithVariant:(nonnull AVAssetVariant *)variant;
