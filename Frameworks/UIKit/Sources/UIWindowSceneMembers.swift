@@ -27,7 +27,7 @@ extension UIWindowScene.Geometry {
     @objc var systemFrame: CGRect { frame }
     #endif
     @available(iOS 26.0, macCatalyst 26.0, *)
-    @objc var coordinateSpace: any UICoordinateSpace { space ?? UIScreen.main }
+    @objc var coordinateSpace: any UICoordinateSpace { space ?? UIScreen.main.coordinateSpace }
     @objc var interfaceOrientation: UIInterfaceOrientation { orientation }
     @available(iOS 26.0, macCatalyst 26.0, *)
     @objc(interfaceOrientationLocked) var isInterfaceOrientationLocked: Bool {
