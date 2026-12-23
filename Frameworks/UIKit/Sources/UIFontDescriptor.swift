@@ -130,11 +130,14 @@ enum FontDescriptions {
 /// A descriptor's attributes, in an object of their own.
 final class DescriptorValues {
     var attributes: [UIFontDescriptor.AttributeName: Any] = [:]
+    /// The Core Text descriptor it was made of, if it was.
+    var coreText: CTFontDescriptor?
 }
 
 @objc @implementation
 extension UIFontDescriptor {
-    @nonobjc private let descriptor = DescriptorValues()
+    @nonobjc final let values = DescriptorValues()
+    @nonobjc private final var descriptor: DescriptorValues { values }
 
     /// A descriptor with no attributes.
     @objc override init() { super.init() }
@@ -192,6 +195,7 @@ extension UIFontDescriptor {
     /// The name of the font the attributes resolve to.
     @objc var postscriptName: String {
         if let name = descriptor.attributes[.init(rawValue: Key.name)] as? String, !name.hasPrefix(".") { return name }
+        if let own = values.coreText, let name = CTFontDescriptorCopyAttribute(own, kCTFontNameAttribute) as? String { return name }
         return FontDescriptions.resolve(descriptor.attributes).name
     }
 
@@ -205,6 +209,7 @@ extension UIFontDescriptor {
 
     /// The traits of the resolved font: bold and italic for the system's, Core Text's for others.
     @objc var symbolicTraits: UIFontDescriptor.SymbolicTraits {
+        if let own = values.coreText { return UIFontDescriptor.SymbolicTraits(rawValue: CTFontGetSymbolicTraits(CTFontCreateWithFontDescriptor(own, 12, nil)).rawValue) }
         let name = FontDescriptions.resolve(descriptor.attributes).name
         if let parts = FontDescriptions.systemParts(of: name) {
             var bits: UInt32 = parts.italic ? 1 : 0
@@ -238,7 +243,12 @@ extension UIFontDescriptor {
     }
 
     @objc(fontDescriptorByAddingAttributes:) func addingAttributes(_ attributes: [UIFontDescriptor.AttributeName: Any]) -> UIFontDescriptor {
-        UIFontDescriptor(fontAttributes: descriptor.attributes.merging(attributes) { $1 })
+        // Core Text's descriptor knows where its font is, which a copy keeps while it names the same font.
+        if let own = values.coreText {
+            let more = CTFontDescriptorCopyAttributes(CoreTextBridge.descriptor(UIFontDescriptor(fontAttributes: attributes)._coreTextFontDescriptor))
+            return .bridged(CTFontDescriptorCreateCopyWithAttributes(own, more))
+        }
+        return UIFontDescriptor(fontAttributes: descriptor.attributes.merging(attributes) { $1 })
     }
 
     @objc(fontDescriptorWithSize:) func withSize(_ newPointSize: CGFloat) -> UIFontDescriptor {
@@ -337,7 +347,7 @@ extension UIFontDescriptor {
 }
 
 extension UIFontDescriptor {
-    @nonobjc fileprivate static func plain(_ attributes: [UIFontDescriptor.AttributeName: Any]) -> [String: Any] {
+    @nonobjc static func plain(_ attributes: [UIFontDescriptor.AttributeName: Any]) -> [String: Any] {
         Dictionary(uniqueKeysWithValues: attributes.map { ($0.key.rawValue, $0.value) })
     }
 

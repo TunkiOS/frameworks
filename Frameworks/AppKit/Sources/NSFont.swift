@@ -4,11 +4,12 @@ import CoreGraphics
 import CoreText
 import AppKitPrivate
 
-// Fonts here are values: a name, a size and the metrics of the face. There is
-// no font engine behind them, so the metrics are tables, taken from what the
+// Fonts here are values: a name, a size and the metrics of the face. For the
+// faces of interfaces the metrics are tables, taken from what the
 // system's own fonts report through NSFont's public properties at one size
 // and scaled linearly to others (the system's numbers are exactly linear in
-// the size). Only faces that have a table are known by name.
+// the size). Any other font is Core Text's, held and asked for its metrics,
+// and so is a font that was made by Core Text and is an NSFont by bridging.
 
 /// The metrics of one face, as numbers at a reference size.
 private struct Face {
@@ -176,6 +177,10 @@ extension NSFont {
     private var descriptorValue: NSFontDescriptor?
     /// The six numbers of a matrix the font was made with, other than a plain scale.
     private var matrixValue: NSMutableData?
+    /// The Core Text font behind this one: what it was made of, or what was found for it when first asked for.
+    private var coreTextValue: AnyObject?
+    /// Whether it was made of a Core Text font.
+    private var isCoreTexts = false
     /// The six numbers of the plain matrix, made when first asked for.
     private var plainMatrix: NSMutableData?
 
@@ -380,9 +385,11 @@ extension NSFont {
     /// Makes an empty font for the factories to fill in; not offered in the header.
     @objc override init() { super.init() }
 
-    /// The font with the name, if the name is one of the known faces: the system fonts by their names, Helvetica, Menlo-Regular and Menlo-Bold. A size of zero or less is twelve points.
+    /// The font with the name, if the name is one of the known faces: the system fonts by their names and those of Helvetica and Menlo, or else an installed font has it. A size of zero or less is twelve points.
     @objc(fontWithName:size:) class func font(withName fontName: String, size fontSize: CGFloat) -> NSFont? {
-        guard let spec = knownSpec(fontName, size: fontSize) else { return nil }
+        guard let spec = knownSpec(fontName, size: fontSize) else {
+            return CoreTextBridge.installed(fontName, size: fontSize > 0 ? fontSize : 12).map { bridged($0) }
+        }
         let font = NSFont()
         font.fontNameValue = spec.name
         font.familyNameValue = spec.family
@@ -412,6 +419,11 @@ extension NSFont {
     /// The same face at another size.
     @objc(fontWithSize:) func withSize(_ fontSize: CGFloat) -> NSFont {
         let size = fontSize > 0 ? fontSize : pointSizeValue
+        if let own = ownCoreTextFont {
+            // The matrix goes with the font, so what it adds to the size is taken off first.
+            let height = abs(CTFontGetMatrix(own).d)
+            return NSFont.bridged(CTFontCreateCopyWithAttributes(own, height > 0 ? size / height : size, nil, nil))
+        }
         let font = NSFont()
         font.fontNameValue = fontNameValue
         font.familyNameValue = familyNameValue
@@ -455,6 +467,9 @@ extension NSFont {
     // MARK: Archiving
 
     /// The font named in the archive, at its size; the system font for a name that is not known.
+    /// Fonts can be archived securely.
+    @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
+
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
         let name = coder.decodeObject(of: NSString.self, forKey: "NSName") as String? ?? ".AppleSystemUIFont"
@@ -465,6 +480,8 @@ extension NSFont {
         displayNameValue = found.displayNameValue
         pointSizeValue = found.pointSizeValue
         faceValue = found.faceValue
+        coreTextValue = found.coreTextValue
+        isCoreTexts = found.isCoreTexts
     }
 
     /// The name, the size, and the flags value 16 that the system writes.
@@ -535,6 +552,11 @@ extension NSFont {
     /// QUIRK: the regular and bold system fonts are described by the NSCTFontUIUsageAttribute values CTFontRegularUsage and CTFontBoldUsage, other fonts by NSFontNameAttribute; the same descriptor object comes back each time; observed on macOS 27.0.1, pinned by FontManagerTests.
     @objc var fontDescriptor: NSFontDescriptor {
         if let made = descriptorValue { return made }
+        if let own = ownCoreTextFont {
+            let made = NSFontDescriptor.bridged(CTFontCopyFontDescriptor(own))
+            descriptorValue = made
+            return made
+        }
         let size = NSNumber(value: Double(pointSizeValue))
         let usage: String? = switch fontNameValue {
         case ".AppleSystemUIFont": "CTFontRegularUsage"
@@ -555,6 +577,7 @@ extension NSFont {
     /// The font a descriptor picks out at a size: by use for a system font, by name, or by family with its face or bold and italic traits; Helvetica when it names none. A size of zero or less is the descriptor's, or twelve points. Nil when no known font fits.
     /// QUIRK: an empty descriptor gives Helvetica at twelve points, and an unknown name gives nil; observed on macOS 27.0.1 through NSFont(descriptor:size:), pinned by FontManagerTests.
     @objc(fontWithDescriptor:size:) class func font(descriptor fontDescriptor: NSFontDescriptor, size fontSize: CGFloat) -> NSFont? {
+        if let own = fontDescriptor.ownCoreTextDescriptor { return bridged(CTFontCreateWithFontDescriptor(own, fontSize, nil)) }
         let attributes = fontDescriptor.fontAttributes
         let size = fontSize > 0 ? fontSize : (fontDescriptor.pointSize > 0 ? fontDescriptor.pointSize : 12)
         var bits: UInt = 0
@@ -587,18 +610,63 @@ extension NSFont {
     /// Fonts are values: a copy is the font itself.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
 
-    /// Two fonts are equal when the name and the size are.
+    /// Two fonts are equal when the name and the size are; one of Core Text's equals a font whose Core Text font equals it.
     @objc(isEqual:) public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? NSFont else { return false }
-        return other === self || (other.fontNameValue == fontNameValue && other.pointSizeValue == pointSizeValue)
+        if other === self { return true }
+        if isCoreTexts || other.isCoreTexts { return CFEqual(CoreTextBridge.font(_coreTextFont), CoreTextBridge.font(other._coreTextFont)) }
+        return (other.fontNameValue == fontNameValue && other.pointSizeValue == pointSizeValue)
     }
 
-    /// A hash of the name and the size.
+    /// A hash of the size: equal fonts may have different names, as the system font has here and in Core Text.
     @objc public override var hash: Int {
         var hasher = Hasher()
-        hasher.combine(fontNameValue)
         hasher.combine(pointSizeValue)
         return hasher.finalize()
     }
+}
+
+extension NSFont {
+    // MARK: Bridging with Core Text
+
+    /// A font that is one of Core Text's.
+    /// QUIRK: the point size is Core Text's times the height the matrix gives, and the matrix is given without the size; observed on macOS 27.0.1 with a font of 10 points and a matrix of (1, 0, 0.3, 2), pinned by FontBridgingABI.m.
+    @nonobjc class func _font(coreText object: AnyObject) -> NSFont {
+        let held = CoreTextBridge.held(object, by: "_coreTextFont"), source = CoreTextBridge.font(held)
+        let matrix = CTFontGetMatrix(source), font = NSFont(), own = CTFontGetSize(source)
+        font.coreTextValue = held
+        font.isCoreTexts = true
+        font.fontNameValue = CTFontCopyPostScriptName(source) as String
+        font.familyNameValue = CTFontCopyFamilyName(source) as String
+        font.displayNameValue = CTFontCopyDisplayName(source) as String
+        font.pointSizeValue = own * abs(matrix.d)
+        if !matrix.isIdentity {
+            let numbers = [matrix.a, matrix.b, matrix.c, matrix.d, matrix.tx, matrix.ty]
+            font.matrixValue = numbers.withUnsafeBytes { NSMutableData(bytes: $0.baseAddress!, length: $0.count) }
+        }
+        font.faceValue = Face(reference: font.pointSizeValue, ascender: CTFontGetAscent(source), descender: -CTFontGetDescent(source), leading: CTFontGetLeading(source),
+                              capHeight: CTFontGetCapHeight(source), xHeight: CTFontGetXHeight(source), underlinePosition: CTFontGetUnderlinePosition(source),
+                              underlineThickness: CTFontGetUnderlineThickness(source), bounds: CTFontGetBoundingBox(source),
+                              advance: CoreTextBridge.widestAdvance(source) * matrix.a,
+                              fixedPitch: CTFontGetSymbolicTraits(source).contains(.traitMonoSpace), italicAngle: CTFontGetSlantAngle(source))
+        return font
+    }
+
+    /// The font as an object of Core Text's: the one it was made of, or one of its name and size.
+    @objc(_coreTextFont) var _coreTextFont: AnyObject {
+        if let known = CoreTextBridge.lock.withLock({ coreTextValue }) { return known }
+        let made = CoreTextBridge.held(namedCoreTextFont(self), by: "_coreTextFont")
+        return CoreTextBridge.lock.withLock {
+            if let known = coreTextValue { return known }
+            coreTextValue = made
+            return made
+        }
+    }
+
+    /// The Core Text font this one was made of, if it was.
+    @nonobjc var ownCoreTextFont: CTFont? { isCoreTexts ? CoreTextBridge.font(_coreTextFont) : nil }
+
+    /// The font of a Core Text font, which is one already where the two are bridged.
+    @nonobjc class func bridged(_ font: CTFont) -> NSFont { (font as AnyObject) as? NSFont ?? _font(coreText: font) }
 }
 #endif

@@ -42,7 +42,7 @@ final class ShapedString {
         let own = dictionaries[run.piece]
         if !run.isFallback, own[kCTFontAttributeName] != nil { return own }
         let copy = NSMutableDictionary(dictionary: own)
-        copy[kCTFontAttributeName] = font(of: run)
+        copy[kCTFontAttributeName] = bridged(font(of: run))
         return copy
     }
 }

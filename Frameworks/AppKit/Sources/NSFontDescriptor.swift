@@ -31,6 +31,8 @@ private func coreTextKey(_ key: NSFontDescriptor.AttributeName) -> String? {
 @objc @implementation
 extension NSFontDescriptor {
     @nonobjc private var stored: [NSFontDescriptor.AttributeName: Any] = [:]
+    /// The Core Text descriptor it was made of, if it was.
+    private var coreTextValue: AnyObject?
 
     /// A descriptor with no attributes.
     @objc override convenience init() { self.init(fontAttributes: nil) }
@@ -81,7 +83,7 @@ extension NSFontDescriptor {
     }
 
     /// The descriptor as CoreText reads it.
-    private var coreText: CTFontDescriptor { CTFontDescriptorCreateWithAttributes(coreTextAttributes(mandatory: nil) as CFDictionary) }
+    private var coreText: CTFontDescriptor { ownCoreTextDescriptor ?? CTFontDescriptorCreateWithAttributes(coreTextAttributes(mandatory: nil) as CFDictionary) }
 
     /// The installed font these attributes pick out, as CoreText sees it; with no attributes, the default font.
     private var resolved: CTFontDescriptor? { CTFontDescriptorCreateMatchingFontDescriptor(coreText, nil) }
@@ -139,7 +141,12 @@ extension NSFontDescriptor {
 
     /// The attributes with these laid over them.
     private func adding(_ more: [NSFontDescriptor.AttributeName: Any]) -> NSFontDescriptor {
-        NSFontDescriptor(fontAttributes: stored.merging(more) { _, new in new })
+        // Core Text's descriptor knows where its font is, which a copy keeps while it names the same font.
+        if let own = ownCoreTextDescriptor {
+            let attributes = CTFontDescriptorCopyAttributes(CoreTextBridge.descriptor(NSFontDescriptor(fontAttributes: more)._coreTextFontDescriptor))
+            return NSFontDescriptor.bridged(CTFontDescriptorCreateCopyWithAttributes(own, attributes))
+        }
+        return NSFontDescriptor(fontAttributes: stored.merging(more) { _, new in new })
     }
 
     /// A descriptor with these attributes added; the new values win.
@@ -242,5 +249,44 @@ extension NSFontDescriptor.SymbolicTraits {
     public static var tightLeading: NSFontDescriptor.SymbolicTraits { NSFontDescriptor.SymbolicTraits(rawValue: FontTraits.tightLeading) }
     /// Open line spacing.
     public static var looseLeading: NSFontDescriptor.SymbolicTraits { NSFontDescriptor.SymbolicTraits(rawValue: FontTraits.looseLeading) }
+}
+
+extension NSFontDescriptor {
+    // MARK: Bridging with Core Text
+
+    /// A descriptor that is one of Core Text's.
+    @nonobjc class func _fontDescriptor(coreText object: AnyObject) -> NSFontDescriptor {
+        let held = CoreTextBridge.held(object, by: "_coreTextFontDescriptor")
+        let attributes = CTFontDescriptorCopyAttributes(CoreTextBridge.descriptor(held)) as? [String: Any] ?? [:]
+        let descriptor = NSFontDescriptor(fontAttributes: Dictionary(uniqueKeysWithValues: attributes.map { (NSFontDescriptor.AttributeName(rawValue: $0.key), $0.value) }))
+        descriptor.coreTextValue = held
+        return descriptor
+    }
+
+    /// The descriptor as an object of Core Text's: the one it was made of, or one of its attributes.
+    @objc(_coreTextFontDescriptor) var _coreTextFontDescriptor: AnyObject {
+        if let coreTextValue { return coreTextValue }
+        var attributes: [String: Any] = [:]
+        for (key, value) in stored {
+            // Core Text has a matrix under another name, as its numbers.
+            if key == matrixKey, let matrix = value as? AffineTransform {
+                let numbers = CGAffineTransform(a: matrix.m11, b: matrix.m12, c: matrix.m21, d: matrix.m22, tx: matrix.tX, ty: matrix.tY)
+                attributes[kCTFontMatrixAttribute as String] = withUnsafeBytes(of: numbers) { Data($0) }
+            } else if key.rawValue == "NSCTFontDesignLanguagesAttribute", let language = value as? String {
+                attributes[key.rawValue] = [language]
+            } else {
+                attributes[key.rawValue] = value
+            }
+        }
+        return CoreTextBridge.held(CTFontDescriptorCreateWithAttributes(attributes as CFDictionary), by: "_coreTextFontDescriptor")
+    }
+
+    /// The Core Text descriptor this one was made of, if it was.
+    @nonobjc var ownCoreTextDescriptor: CTFontDescriptor? { coreTextValue.map(CoreTextBridge.descriptor) }
+
+    /// The descriptor of a Core Text descriptor, which is one already where the two are bridged.
+    @nonobjc class func bridged(_ descriptor: CTFontDescriptor) -> NSFontDescriptor {
+        (descriptor as AnyObject) as? NSFontDescriptor ?? _fontDescriptor(coreText: descriptor)
+    }
 }
 #endif

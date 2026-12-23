@@ -38,9 +38,12 @@ extension UIFont {
         make(name: FontTable.monospacedName(weight: weight.rawValue), size: fontSize)
     }
 
-    /// A known font by its exact name; nil for a name nobody knows.
+    /// A known font, or an installed one, by its exact name; nil for a name nobody knows.
     @objc(_compatFontWithName:size:) private class func compatFont(name fontName: String, size fontSize: CGFloat) -> UIFont? {
-        FontTable.knows(fontName) ? make(name: fontName, size: fontSize) : nil
+        if FontTable.knows(fontName) { return make(name: fontName, size: fontSize) }
+        guard !fontName.isEmpty, !fontName.hasPrefix(".") || fontName.hasPrefix(".SFNS-") else { return nil }
+        let font = CTFontCreateWithName(fontName as CFString, fontSize, nil)
+        return CTFontCopyPostScriptName(font) as String == fontName ? bridged(font) : nil
     }
 
 
@@ -77,6 +80,7 @@ extension UIFont {
     /// QUIRK: a descriptor with no size makes a 12-point font, and one naming no known font makes Helvetica; observed on
     /// Mac Catalyst 27.0, pinned by TextTests.
     @objc(_compatFontWithDescriptor:size:) private class func compatFont(descriptor: UIFontDescriptor, size pointSize: CGFloat) -> UIFont {
+        if let own = descriptor.values.coreText { return bridged(CTFontCreateWithFontDescriptor(own, pointSize, nil)) }
         let attributes = descriptor.fontAttributes
         let described = (attributes[UIFontDescriptor.AttributeName(rawValue: "NSFontSizeAttribute")] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 0
         let size = pointSize > 0 ? pointSize : described > 0 ? described : 12
@@ -88,7 +92,8 @@ extension UIFont {
 
     /// The descriptor of the font: its name or the system usage it stands for, and its size.
     @objc var fontDescriptor: UIFontDescriptor {
-        UIFontDescriptor(fontAttributes: FontDescriptions.attributes(name: record.name, size: record.size, textStyle: record.textStyle,
+        if record.isCoreTexts { return .bridged(CTFontCopyFontDescriptor(coreTextFont)) }
+        return UIFontDescriptor(fontAttributes: FontDescriptions.attributes(name: record.name, size: record.size, textStyle: record.textStyle,
                                                                      category: record.category))
     }
 
@@ -100,6 +105,9 @@ extension UIFont {
         let name = coder.decodeObject(of: NSString.self, forKey: "UIFontName") as String?
         if let name, FontTable.knows(name) {
             record.name = name
+        } else if let name, let font = UIFont(name: name, size: record.size) {
+            record.name = name
+            record.hold(font.coreTextFont)
         } else {
             let bold = coder.decodeInteger(forKey: "UIFontTraits") & 2 != 0 || name?.contains("Bold") == true
             record.name = FontTable.systemName(weight: bold ? 0.4 : 0)
@@ -120,6 +128,11 @@ extension UIFont {
 
     /// The same font at another size.
     @objc(fontWithSize:) func withSize(_ fontSize: CGFloat) -> UIFont {
+        if record.isCoreTexts {
+            // The matrix goes with the font, so what it adds to the size is taken off first.
+            let height = abs(CTFontGetMatrix(coreTextFont).d)
+            return .bridged(CTFontCreateCopyWithAttributes(coreTextFont, height > 0 ? fontSize / height : fontSize, nil, nil))
+        }
         let font = UIFont.make(name: record.name, size: fontSize)
         font.record.width = record.width
         return font
@@ -143,7 +156,7 @@ extension UIFont {
     /// The font's name.
     @objc var fontName: String { record.name }
     /// The family the name belongs to.
-    @objc var familyName: String { FontTable.family(of: record.name) }
+    @objc var familyName: String { record.isCoreTexts ? CTFontCopyFamilyName(coreTextFont) as String : FontTable.family(of: record.name) }
     /// The size in points.
     @objc var pointSize: CGFloat { record.size }
     /// How far the tallest letters rise above the baseline, from the typeface's own metrics.
@@ -159,16 +172,17 @@ extension UIFont {
     /// Baseline to baseline: the rise, the fall and the leading.
     @objc var lineHeight: CGFloat { ascender - descender + leading }
 
-    /// Fonts are the same when name and size are.
+    /// Fonts are the same when name and size are; one of Core Text's equals a font whose Core Text font equals it.
     @objc(isEqual:) public override func isEqual(_ other: Any?) -> Bool {
         guard let other = other as? UIFont else { return false }
-        return other === self || (other.record.name == record.name && other.record.size == record.size)
+        if other === self { return true }
+        if record.isCoreTexts || other.record.isCoreTexts { return CFEqual(coreTextFont, other.coreTextFont) }
+        return (other.record.name == record.name && other.record.size == record.size)
     }
 
-    /// Agrees with equality.
+    /// Agrees with equality: equal fonts may have different names, as the system font has here and in Core Text.
     @objc public override var hash: Int {
         var hasher = Hasher()
-        hasher.combine(record.name)
         hasher.combine(record.size)
         return hasher.finalize()
     }
@@ -231,11 +245,20 @@ final class FontRecord {
 
     /// The Core Text font of the name and size.
     var coreText: CTFont {
-        if let madeFont { return madeFont }
-        let font = FontTable.coreTextFont(name: name, size: size)
-        madeFont = font
-        return font
+        if let known = CoreTextBridge.lock.withLock({ madeFont }) { return known }
+        let made = CoreTextBridge.font(CoreTextBridge.held(FontTable.coreTextFont(name: name, size: size), by: "_coreTextFont"))
+        return CoreTextBridge.lock.withLock {
+            if let known = madeFont { return known }
+            madeFont = made
+            return made
+        }
     }
+
+    /// Whether the font was made of the Core Text font, and not found for its name.
+    private(set) var isCoreTexts = false
+
+    /// Makes it a Core Text font's.
+    func hold(_ font: CTFont) { (madeFont, isCoreTexts) = (font, true) }
     #endif
 }
 

@@ -4508,9 +4508,6 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @interface NSDrawer (AppKitProtocols) <NSAccessibility, NSAccessibilityElement>
 @end
 
-@interface NSFont (AppKitProtocols) <NSSecureCoding>
-@end
-
 @interface NSFontManager (AppKitProtocols) <NSMenuItemValidation>
 @end
 

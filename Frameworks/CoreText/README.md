@@ -53,6 +53,27 @@ and this one. Both draw with the system's Core Graphics there.
 over its Core Graphics, and compares that with the system's two. Core Text uses
 only C functions of Core Graphics, which is all that this repository's exports.
 
+## Bridging
+
+`CTFont`, `CTFontDescriptor` and `CTFontCollection` are toll-free bridged with
+`NSFont`/`UIFont`, `NSFontDescriptor`/`UIFontDescriptor` and
+`NSFontCollection`. When this repository's AppKit or UIKit is loaded, Core Text
+hands out objects of those classes, which hold its own, and takes its own back
+from any it is given (`Sources/Bridging.swift`). It finds the classes, and the
+methods that do this, at run time, so it depends on neither framework. Without
+them programs get Core Text's own objects.
+
+Paragraph styles, tab stops and glyph info aren't bridged; an
+`NSParagraphStyle` in a string is followed all the same.
+
+A font that was made before AppKit or UIKit was loaded stays Core Text's own.
+`CTFontGetSize` of an `NSFont` made with a matrix gives the point size, where
+the system's gives 1 and keeps the size in the matrix.
+
+`Scripts/test-font-bridging.sh` runs one program over the system's AppKit and
+Core Text and over this repository's. UIKit's side is tested by its own tests,
+over the system's Core Text, as this one is built for macOS only.
+
 ## What differs
 
 Layout:

@@ -31,13 +31,13 @@ extern const NSFontWeight NSFontWeightHeavy NS_SWIFT_NAME(heavy);
 /// The heaviest weight.
 extern const NSFontWeight NSFontWeightBlack NS_SWIFT_NAME(black);
 
-/// A typeface at a size. This holds the name, the size and the metrics of the
-/// font as plain values; it has no glyphs and measures no text. The system
-/// fonts and a few well-known ones (Helvetica, Menlo) are known, with the
-/// metrics the system reports for them; a name that is not known gives nil.
+/// A typeface at a size: its name, its size and its metrics. The system
+/// fonts, Helvetica and Menlo have the metrics the system reports for them;
+/// any other installed font is asked for from Core Text. A name no font has
+/// gives nil. It is toll-free bridged with `CTFontRef`.
 /// A font never changes after it is made.
 NS_SWIFT_UI_ACTOR
-@interface NSFont : NSObject <NSCopying>
+@interface NSFont : NSObject <NSCopying, NSSecureCoding>
 
 /// The system font at the size; a size of zero or less gives the standard size.
 + (NSFont *)systemFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(systemFont(ofSize:));
@@ -69,7 +69,7 @@ NS_SWIFT_UI_ACTOR
 + (nullable NSFont *)userFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(userFont(ofSize:));
 /// The user's chosen fixed-width font: Menlo, eleven points unless asked otherwise.
 + (nullable NSFont *)userFixedPitchFontOfSize:(CGFloat)fontSize NS_SWIFT_NAME(userFixedPitchFont(ofSize:));
-/// The known font with the PostScript name at the size, or nil. A size of zero or less gives twelve points.
+/// The installed font with the PostScript name at the size, or nil. A size of zero or less gives twelve points.
 + (nullable NSFont *)fontWithName:(NSString *)fontName size:(CGFloat)fontSize NS_SWIFT_NAME(font(withName:size:));
 
 /// The size of the system font in controls of regular size: 13.

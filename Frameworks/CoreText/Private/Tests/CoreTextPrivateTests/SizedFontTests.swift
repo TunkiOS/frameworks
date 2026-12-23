@@ -14,6 +14,21 @@ import CoreText
     }
 }
 
+@Suite struct SystemFontNameTests {
+    @Test func rolesOfNames() {
+        #expect(SizedFont.systemRole(named: ".AppleSystemUIFont") == .regular)
+        #expect(SizedFont.systemRole(named: ".AppleSystemUIFontBold") == .emphasized)
+        #expect(SizedFont.systemRole(named: ".AppleSystemUIFontEmphasized") == .emphasized)
+        #expect(SizedFont.systemRole(named: ".AppleSystemUIFontBoldItalic") == .emphasizedItalic)
+        #expect(SizedFont.systemRole(named: ".AppleSystemUIFontHeavy") == nil && SizedFont.systemRole(named: "Helvetica") == nil)
+    }
+
+    @Test func otherNamesAreNotTheSystems() {
+        #expect(SizedFont(systemNamed: ".AppleSystemUIFontSemibold", size: 13) == nil)
+        #expect(SizedFont(systemNamed: "Helvetica", size: 13) == nil)
+    }
+}
+
 @Suite struct FontCatalogTests {
     /// Something is found for any name, wherever there are fonts.
     @Test func aNameWithoutAFontHasAStandIn() throws {

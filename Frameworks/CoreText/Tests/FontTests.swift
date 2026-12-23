@@ -26,6 +26,7 @@ func checkFonts() {
     checkVariations()
     checkFeatures()
     checkInterfaceFonts()
+    checkSystemNames()
     checkFallback()
     checkGlyphDrawing()
     checkNoFont()
@@ -238,6 +239,30 @@ private func checkInterfaceFonts() {
     // The fonts can be made from their descriptors, which have no names.
     check(attributes(CTFontCopyFontDescriptor(bold))?[kCTFontNameAttribute] == nil && name(CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(bold), 20, nil)) == ".SFNS-Bold")
     check(name(CTFontCreateCopyWithSymbolicTraits(regular, 0, nil, .traitItalic, .traitItalic)) == ".SFNS-RegularItalic")
+}
+
+private func checkSystemNames() {
+    let ends = ["": "Regular", "Bold": "Bold", "Emphasized": "Bold", "Italic": "RegularItalic", "BoldItalic": "BoldItalic", "UltraLight": "Ultralight", "Thin": "Thin", "Light": "Light",
+                "Medium": "Medium", "Demi": "Semibold", "Heavy": "Heavy", "Black": "Black", "HeavyItalic": "HeavyItalic", "DemiItalic": "SemiboldItalic"]
+    for (end, face) in ends { check(name(font(".AppleSystemUIFont" + end, 13)) == ".SFNS-" + face, end) }
+    let weights: KeyValuePairs = ["": 0, "UltraLight": -0.8, "Thin": -0.6, "Light": -0.4, "Medium": 0.23, "Demi": 0.3, "Bold": 0.4, "Heavy": 0.56, "Black": 0.62]
+    for (end, weight) in weights {
+        let traits = CTFontCopyTraits(font(".AppleSystemUIFont" + end, 13)) as NSDictionary
+        check(isNear(traits[kCTFontWeightTrait] as? CGFloat ?? 9, weight, within: 0.001) && traits[kCTFontSymbolicTrait] as? Int == 1 << 14 | (weight >= 0.3 ? 2 : 0), end)
+    }
+    // Those that are slanted are drawn so.
+    for end in ["Italic", "BoldItalic", "HeavyItalic"] {
+        let slanted = font(".AppleSystemUIFont" + end, 13)
+        check(isNear(CTFontGetSlantAngle(slanted), 12.5) && CTFontGetSymbolicTraits(slanted).contains(.traitItalic), end)
+        check(isNear((CTFontCopyTraits(slanted) as NSDictionary)[kCTFontSlantTrait] as? CGFloat ?? 0, 12.5 / 180, within: 0.0001), end)
+        check((CTFontCopyAttribute(slanted, kCTFontURLAttribute) as? URL)?.lastPathComponent == "SFNSItalic.ttf", end)
+    }
+    // Other ends are of no font.
+    check(name(font(".AppleSystemUIFontRegular", 13)) == "Helvetica" && name(font(".AppleSystemUIFontSemibold", 13)) == "Helvetica")
+    let regular = CTFontCreateUIFontForLanguage(.system, 13, nil)!
+    check(attributes(CTFontCopyFontDescriptor(font(".AppleSystemUIFont", 13)))! == attributes(CTFontCopyFontDescriptor(regular))!)
+    let named = CTFontDescriptorCreateWithNameAndSize(".AppleSystemUIFont" as CFString, 13)
+    check(CFEqual(CTFontCreateWithFontDescriptor(named, 0, nil), regular))
 }
 
 private func checkFallback() {

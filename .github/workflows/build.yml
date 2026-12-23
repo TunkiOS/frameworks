@@ -277,6 +277,10 @@ jobs:
           Scripts/test-appkit-color-palette.sh
           Scripts/test-appkit-color-effects.sh
 
+      - name: Test that fonts cross between Core Text and AppKit
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-font-bridging.sh
+
       - name: Test HIToolboxPrivate
         if: matrix.artifact == 'macos-arm64'
         run: swift test --filter HIToolboxPrivateTests
