@@ -16,20 +16,39 @@
 # are Apache-2.0 (collections, ICU) and Apache-2.0 with the runtime
 # exception, so they are fetched at pinned commits, not copied here.
 #
+# On Linux (docs/BUILDING-ON-LINUX.md) it builds for macOS alone, against the
+# sysroot in DARWIN_SYSROOT, once the overlays Foundation imports are in its
+# usr/lib/swift. SwiftPM is not used there: Scripts/foundation-linux.sh
+# compiles the C shims, ICU and swift-collections directly, and @Observable
+# expands with the Linux toolchain's own plugin, so swift-syntax is not
+# fetched.
+#
 # Usage: [OVERLAY_PLATFORM=macosx] [OVERLAY_TARGET=<triple>] Scripts/build-foundation.sh [output directory]
-#   default target: arm64-apple-ios26.0; default output: .build/foundation/out
+#   default target: arm64-apple-ios26.0 (on Linux, none: name a macOS one,
+#   arm64-apple-macos26.0); default output: .build/foundation/out
 set -eu
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
-[ "$(uname)" = Darwin ] || { echo "needs macOS with Xcode" >&2; exit 1; }
+if [ "$(uname)" != Darwin ]; then
+    case ${OVERLAY_TARGET:-} in
+    *-apple-macos*) ;;
+    *) echo "on Linux, set OVERLAY_TARGET to a macOS target (arm64-apple-macos26.0)" >&2; exit 1 ;;
+    esac
+fi
 
 root=$PWD
 work=$root/.build/foundation
 out=${1:-$work/out}
 case $out in /*) ;; *) out=$root/$out ;; esac
+if [ "$(uname)" = Darwin ]; then
 platform=${OVERLAY_PLATFORM:-iphoneos}
 sdk=$(xcrun --sdk "$platform" --show-sdk-path)
 target=${OVERLAY_TARGET:-arm64-apple-ios26.0}
+else
+platform=macosx
+sdk=$(darwin_sdk macosx)
+target=$OVERLAY_TARGET
+fi
 mkdir -p "$work" "$out"
 
 # swift-foundation and its packages, side by side as its manifest expects
@@ -50,8 +69,10 @@ fetch "$packages/swift-collections" \
     https://github.com/apple/swift-collections.git c11818f3cae0780656baa430b49e7f163f08dffd
 fetch "$packages/swift-foundation-icu" \
     https://github.com/swiftlang/swift-foundation-icu.git f986d0728da0766cf81f371521b909d4a11681d2
+if [ "$(uname)" = Darwin ]; then
 fetch "$packages/swift-syntax" \
     https://github.com/swiftlang/swift-syntax.git 050f1a346fbbac0ca2cfb15a95274f7bd1cf0ccf
+fi
 foundation=$packages/swift-foundation
 patch=$root/Scripts/swift-foundation.patch
 if git -C "$foundation" apply --check "$patch" 2>/dev/null; then
@@ -61,6 +82,7 @@ elif ! git -C "$foundation" apply --reverse --check "$patch" 2>/dev/null; then
     exit 1
 fi
 
+if [ "$(uname)" = Darwin ]; then
 # The package build gives the C shims, ICU and swift-collections as objects
 # for the target, and the Foundation macros as a plugin for this Mac. The
 # native build system separates host and target products and keeps ARM
@@ -91,6 +113,9 @@ done
 macros=$host/FoundationMacros
 [ -x "$macros" ] || macros=$host/FoundationMacros-tool
 [ -x "$macros" ] || macros=$(dirname "$products")/Debug/FoundationMacros
+else
+. Scripts/foundation-linux.sh
+fi
 
 # One module: Internationalization's imports of Essentials go, and names
 # qualified by either module are qualified by Foundation.
@@ -136,6 +161,7 @@ sources=()
 while IFS= read -r file; do sources+=("$file"); done < <(find "$merged" "$root/Overlays/Foundation/Sources" -name '*.swift' | sort)
 shims=$foundation/Sources/_FoundationCShims/include
 icu=$packages/swift-foundation-icu/icuSources/include
+if [ "$(uname)" = Darwin ]; then
 xcrun --sdk "$platform" swiftc -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}"} \
     -module-name Foundation -package-name swift_foundation -parse-as-library \
     -enable-library-evolution -swift-version 5 -O -wmo -import-underlying-module -D FOUNDATION_OBJC_TYPES \
@@ -148,4 +174,20 @@ xcrun --sdk "$platform" swiftc -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}
     "${objects[@]}" -lc++ -framework Foundation \
     -Xlinker -install_name -Xlinker /usr/lib/swift/libswiftFoundation.dylib \
     -o "$out/libswiftFoundation.dylib"
+else
+# The same compile on Linux. The sysroot's module maps name no libraries to
+# link, so Foundation's own frameworks and libobjc are named here, as
+# Xcode's SDK links them for the Mac.
+darwin_swiftc macosx -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}"} \
+    -module-name Foundation -package-name swift_foundation -parse-as-library \
+    -enable-library-evolution -swift-version 5 -O -wmo -import-underlying-module -D FOUNDATION_OBJC_TYPES \
+    -emit-library -emit-module -emit-module-path "$out/Foundation.swiftmodule" \
+    -I "$modules" \
+    -Xcc -fmodule-map-file="$shims/module.modulemap" -Xcc -I"$shims" \
+    -Xcc -fmodule-map-file="$icu/_foundation_unicode/module.modulemap" -Xcc -I"$icu" \
+    "${settings[@]}" "${sources[@]}" \
+    "${objects[@]}" -lc++ -framework Foundation -framework CoreFoundation -lobjc \
+    -Xlinker -install_name -Xlinker /usr/lib/swift/libswiftFoundation.dylib \
+    -o "$out/libswiftFoundation.dylib"
+fi
 echo "$out/libswiftFoundation.dylib"
