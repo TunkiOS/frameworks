@@ -36,6 +36,9 @@ if [ -n "$swift" ]; then
         "$root/Frameworks/HIToolbox/Tests/Load32.c" -o "$out/Load32" \
         -L "$out" -lHIToolbox -L "$libraries" -lFoundation -lswiftCore \
         -Wl,-rpath,'$ORIGIN' -Wl,-rpath,/usr/lib/swift/linux -Wl,-rpath-link,"$libraries"
+    # The SDK's ppc libraries are built for the G4 (-mcpu=7400), with
+    # AltiVec, which qemu-ppc's default processor lacks.
+    [ "$arch" != ppc ] || export QEMU_CPU="${QEMU_CPU:-7400}"
     LD_BIND_NOW=1 "$qemu" -L "$sysroot" "$out/Load32"
     exit
 fi
