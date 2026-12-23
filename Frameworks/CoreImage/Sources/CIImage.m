@@ -62,6 +62,10 @@ static id Made(CIImage *image, CIFXNode *node, void (NS_NOESCAPE ^fill)(CIFXImag
 
 - (void)dealloc { if (_state) CFRelease(_state); }
 
+// QUIRK: no header declares these two, and the hint stays NO whatever is set. Observed on macOS 27.0; the public test pins it.
+- (BOOL)cacheHint { return NO; }
+- (void)setCacheHint:(BOOL)hint {}
+
 /// What the options ask for, done to an image that was just made. The properties go first, for the orientation in them.
 static id Finish(CIImage *image, NSDictionary *options) {
     if (!image) return nil;
