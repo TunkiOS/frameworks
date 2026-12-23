@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/cssmconfig.h>
 #include <Security/SecAsn1Types.h>
@@ -1979,4 +1981,5 @@ typedef struct cssm_db_schema_index_info *CSSM_DB_SCHEMA_INDEX_INFO_PTR API_DEPR
 
 #ifdef __cplusplus
 }
+#endif
 #endif
