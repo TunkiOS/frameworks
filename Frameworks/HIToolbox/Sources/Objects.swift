@@ -52,12 +52,12 @@ func createString(_ text: String) -> UnsafeMutableRawPointer? {
     return Unmanaged.passRetained(value).toOpaque()
 }
 
-private func retain(_ address: UInt) {
+func retain(_ address: UInt) {
     guard let pointer = UnsafeRawPointer(bitPattern: address) else { return }
     _ = Unmanaged<CFTypeRef>.fromOpaque(pointer).retain()
 }
 
-private func release(_ address: UInt) {
+func release(_ address: UInt) {
     guard let pointer = UnsafeRawPointer(bitPattern: address) else { return }
     Unmanaged<CFTypeRef>.fromOpaque(pointer).release()
 }
@@ -69,7 +69,11 @@ private enum Objects {
     static let setUp: Void = setObjectFinalizer { pointer in
         guard let pointer, let object = HIObjectInstance.at(UInt(bitPattern: pointer)) else { return }
         for delegate in object.destroy(makeEvent: { event(HIObjectEvent.destruct) }) { release(delegate.address) }
+        for finalize in finalizers { finalize(object.address) }
     }
+
+    /// What the Toolbox's own kinds of object do when one of theirs goes.
+    nonisolated(unsafe) static var finalizers: [(UInt) -> Void] = []
 
     /// A new Core Foundation instance with its model.
     static func make(_ type: HIObjectClassRecord?, classIdentifier: String? = nil,
@@ -106,6 +110,18 @@ private enum Objects {
     }
 }
 
+/// A new object of the Toolbox's own that belongs to no registered class,
+/// such as a menu, which the caller owns; `finalize` runs for every such
+/// object of any kind when it goes, and is installed once by each kind.
+func makeToolboxObject(classIdentifier: String) -> HIObjectInstance? {
+    Objects.make(nil, classIdentifier: classIdentifier)
+}
+
+/// Installs what a kind of the Toolbox's own objects does when one goes.
+func addToolboxObjectFinalizer(_ finalize: @escaping (UInt) -> Void) {
+    Objects.finalizers.append(finalize)
+}
+
 private func event(_ type: GraphiteEvents.EventType) -> EventReference {
     EventReference(CarbonEvent(type: type, time: currentEventTime()))
 }
@@ -114,11 +130,11 @@ private func object(_ pointer: OpaquePointer?) -> HIObjectInstance? {
     pointer.flatMap { HIObjectInstance.at(UInt(bitPattern: UnsafeRawPointer($0))) }
 }
 
-private func objectPointer(_ object: HIObjectInstance?) -> OpaquePointer? {
+func objectPointer(_ object: HIObjectInstance?) -> OpaquePointer? {
     object.flatMap { OpaquePointer(bitPattern: $0.address) }
 }
 
-private func targetPointer(_ target: EventDispatchTarget) -> OpaquePointer {
+func targetPointer(_ target: EventDispatchTarget) -> OpaquePointer {
     OpaquePointer(Unmanaged.passUnretained(target).toOpaque())
 }
 
