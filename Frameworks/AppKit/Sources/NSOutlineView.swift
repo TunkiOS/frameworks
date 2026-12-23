@@ -22,6 +22,7 @@ extension NSOutlineView {
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
         installQueries()
+        applyArchivedOutlineState(coder)
     }
 
     /// Makes an outline with no columns.
@@ -222,6 +223,12 @@ extension NSOutlineView {
     @objc(setDropItem:dropChildIndex:) func setDropItem(_ item: Any?, dropChildIndex index: Int) {}
     /// Items expanded during a drag collapse again.
     @objc(shouldCollapseAutoExpandedItemsForDeposited:) func shouldCollapseAutoExpandedItems(forDeposited deposited: Bool) -> Bool { true }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeOutlineViewState(coder)
+    }
 }
 
 extension NSOutlineView {
