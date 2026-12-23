@@ -1,5 +1,7 @@
 // The constants SafariServices exports, with the values the installed library holds.
 // Written by Scripts/scaffold-framework.py.
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <SafariServices/SafariServices.h>
 #import <SafariServices/SFContentBlockerManager.h>
 #import <SafariServices/SFContentBlockerState.h>
@@ -25,9 +27,9 @@
 __asm__(".linker_option \"-framework\", \"AppKit\"");
 __asm__(".linker_option \"-framework\", \"Foundation\"");
 
-NSString *const SFErrorDomain = @"SFErrorDomain";
 NSString *const SFExtensionMessageKey = @"message";
 NSString *const SFExtensionProfileKey = @"profile";
 NSString *const SFSafariSettingsErrorDomain = @"com.apple.SafariServices.SFSafariSettingsError";
 void *_SFSafariServicesAvailable;
 SFSafariServicesVersion _SFSafariServicesVersion = 6;
+#endif

@@ -1,5 +1,7 @@
 // Placeholder bodies for what SafariServices declares and this repository has not written yet.
 // Written by Scripts/scaffold-framework.py.
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <SafariServices/SafariServices.h>
 #import <SafariServices/SFContentBlockerManager.h>
 #import <SafariServices/SFContentBlockerState.h>
@@ -33,15 +35,6 @@ __attribute__((noreturn, unused)) static void Stop(const char *name) {
     abort();
 }
 
-
-@implementation SFContentBlockerManager
-+ (void)reloadContentBlockerWithIdentifier:(nonnull NSString *)identifier completionHandler:(void (^ _Nullable)(NSError * _Nullable))completionHandler { Stop(__func__); }
-+ (void)getStateOfContentBlockerWithIdentifier:(nonnull NSString *)identifier completionHandler:(nonnull void (^)(SFContentBlockerState * _Nullable __strong, NSError * _Nullable))completionHandler { Stop(__func__); }
-@end
-
-@implementation SFContentBlockerState
-- (BOOL)isEnabled { Stop(__func__); }
-@end
 
 @implementation SFSafariApplication
 + (void)getActiveWindowWithCompletionHandler:(nonnull void (^)(SFSafariWindow * _Nullable))completionHandler { Stop(__func__); }
@@ -141,3 +134,4 @@ __attribute__((noreturn, unused)) static void Stop(const char *name) {
 - (BOOL)isEnabled { Stop(__func__); }
 - (void)setEnabled:(BOOL)value { Stop(__func__); }
 @end
+#endif

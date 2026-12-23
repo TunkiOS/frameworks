@@ -1,5 +1,5 @@
 module SafariServices {
-    umbrella "SafariServices"
+    umbrella header "SafariServices/SafariServices.h"
     export *
     module * { export * }
 }

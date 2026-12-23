@@ -11,8 +11,10 @@ extern "C" {
 
 #ifdef __OBJC__
 
-__attribute__((visibility("default"))) API_AVAILABLE(macos(10.12))
+/// How the user has set a content blocker.
+__attribute__((visibility("default"))) API_AVAILABLE(macos(10.12), ios(10.0), macCatalyst(13.4))
 @interface SFContentBlockerState : NSObject
+/// Whether it is turned on.
 @property (readonly, getter=isEnabled, nonatomic) BOOL enabled;
 @end
 
