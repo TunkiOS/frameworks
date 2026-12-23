@@ -201,6 +201,48 @@ func gamepadTests() {
     check(found, "gamepads")
 }
 
+#if !os(macOS)
+/// A controller that the program moves. Apple's isn't connected: it would draw on the screen.
+func virtualTests() {
+    // The values of GCInputButtonA and GCInputLeftThumbstick, whose Swift types differ with the Swift interface.
+    let buttonA = "Button A", stick = "Left Thumbstick"
+    let configuration = GCVirtualController.Configuration()
+    check(!configuration.isHidden, "virtual")
+    let element = GCVirtualController.ElementConfiguration()
+    check(!element.isHidden && element.path == nil && !element.actsAsTouchpad, "virtual")
+    configuration.elements = [buttonA, stick]
+    check(GCVirtualController(configuration: configuration).controller == nil, "virtual")
+    guard ProcessInfo.processInfo.environment["TKP_PLATFORM_LIBRARY"] != nil else { return }
+
+    var failure: Error?, isDone = false
+    GCVirtualController(configuration: configuration).connect { failure = $0; isDone = true }
+    wait(until: { isDone }, 5)
+    check(failure != nil && GCController.controllers().isEmpty, "virtual")
+
+    configuration.isHidden = true
+    let virtual = GCVirtualController(configuration: configuration)
+    isDone = false
+    virtual.connect { failure = $0; isDone = true }
+    wait(until: { isDone }, 5)
+    check(failure == nil && GCController.controllers().count == 1 && GCController.current === virtual.controller, "virtual")
+    let pad = virtual.controller!.extendedGamepad!
+    var pressed = false
+    pad.buttonA.pressedChangedHandler = { _, _, isPressed in pressed = isPressed }
+    virtual.setValue(1, forButtonElement: buttonA)
+    virtual.setPosition(CGPoint(x: 0.5, y: -1), forDirectionPadElement: stick)
+    virtual.setValue(1, forButtonElement: "None")
+    wait(until: { pressed }, 5)
+    check(pressed && pad.buttonA.isPressed && pad.leftThumbstick.xAxis.value == 0.5 && pad.leftThumbstick.yAxis.value == -1, "virtual")
+    virtual.updateConfiguration(forElement: buttonA) { $0.isHidden = true; return $0 }
+    var wasHidden = false
+    virtual.updateConfiguration(forElement: buttonA) { wasHidden = $0.isHidden; return $0 }
+    check(wasHidden, "virtual")
+    virtual.disconnect()
+    wait(until: { virtual.controller == nil }, 5)
+    check(GCController.controllers().isEmpty && virtual.controller == nil, "virtual")
+}
+#endif
+
 defaultsTests()
 profilesTests()
 orderTests()
@@ -209,5 +251,8 @@ motionTests()
 try valuesTests()
 if #available(macOS 27.0, iOS 27.0, *) { homeButtonTests() }
 archiveTests()
+#if !os(macOS)
+virtualTests()
+#endif
 gamepadTests()
 print("GameController tests passed")
