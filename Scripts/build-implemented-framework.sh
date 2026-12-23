@@ -182,6 +182,8 @@ mkdir -p "$bundle/Modules/$name.swiftmodule"
 # SwiftPM to build their dependency graph, including host plugins.
 if [ -f "$src/PackageBuild" ]; then
     scratch=.build/native-private/$target
+    # Its packages are not the others': see below.
+    [ "$name" != SecurityPrivate ] || scratch=.build/native-private/$name-$target
     # The manifest lists each framework's C and Objective-C files from disk, and
     # a cached manifest would keep an old list, so it is evaluated every time.
     package_flags=(--build-system native --scratch-path "$scratch" --triple "$target" --sdk "$sdk" -c release --product "$name" --manifest-cache none)
@@ -200,6 +202,10 @@ if [ -f "$src/PackageBuild" ]; then
     esac
     # Only Core Text needs its engine, whose libraries are the machine's too.
     [ "$name" = CoreTextPrivate ] || export FRAMEWORKS_WITHOUT_CORETEXT=1
+    # Security is below CryptoKit, which swift-crypto would otherwise use.
+    if [ "$name" = SecurityPrivate ]; then
+        export FRAMEWORKS_SWIFT_CRYPTO=$(Scripts/fetch-swift-crypto.sh)
+    fi
     swift build "${package_flags[@]}" >&2
     product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
     cp "$product_dir/lib$name.dylib" "$bundle/$name"
