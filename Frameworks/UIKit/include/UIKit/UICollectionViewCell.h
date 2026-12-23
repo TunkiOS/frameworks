@@ -2,7 +2,12 @@
 #import <UIKit/UIView.h>
 #import <UIKit/UICollectionViewLayout.h>
 
+@class UICollectionViewCell, UICellConfigurationState;
+
 NS_ASSUME_NONNULL_BEGIN
+
+/// A block that configures a collection view cell for a state.
+typedef void (^UICollectionViewCellConfigurationUpdateHandler)(__kindof UICollectionViewCell *cell, UICellConfigurationState *state) API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 
 /// Where a cell is in a drag.
 typedef NS_ENUM(NSInteger, UICollectionViewCellDragState) {
