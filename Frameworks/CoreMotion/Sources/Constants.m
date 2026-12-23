@@ -1,5 +1,4 @@
 // The constants CoreMotion exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <CoreMotion/CoreMotion.h>
 
 // The frameworks the headers build on.
