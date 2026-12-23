@@ -1879,6 +1879,98 @@ extern OSStatus ZoomWindowIdeal(WindowRef inWindow, WindowPartCode inPartCode, P
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Window classes and their attributes, window numbers and the settings
+// the window server keeps, and the classic painting calls, of the 32-bit
+// Toolbox.
+
+/// Works out a window's visible region again.
+extern void CalcVis(WindowRef window);
+
+/// Works out the visible regions of a window and those behind it again.
+extern void CalcVisBehind(WindowRef startWindow, RgnHandle clobberedRgn);
+
+/// Sets the Window Manager port's clip region to the desktop less the windows in front of a window.
+extern void ClipAbove(WindowRef window);
+
+/// Draws a window's grow box.
+extern void DrawGrowIcon(WindowRef window);
+
+/// Answers the attributes a window of a class can have.
+extern WindowAttributes GetAvailableWindowAttributes(WindowClass inClass);
+
+/// Answers the screen device most of a window's region is on, and its bounds.
+extern OSStatus GetWindowGreatestAreaDevice(WindowRef inWindow, WindowRegionCode inRegion, GDHandle *outGreatestDevice, Rect *outGreatestDeviceRect);
+
+/// Answers the picture SetWindowPic gave a window.
+extern PicHandle GetWindowPic(WindowRef window);
+
+/// Answers which of a window's frame widgets is drawn pressed.
+extern OSStatus GetWindowWidgetHilite(WindowRef inWindow, WindowDefPartCode *outHilite);
+
+/// Sets and clears the bits saying where a window appears, such as in Expose and on every space.
+extern OSStatus HIWindowChangeAvailability(WindowRef inWindow, HIWindowAvailability inSetAvailability, HIWindowAvailability inClearAvailability);
+
+/// Changes a document, floating, utility or movable modal window to another of those classes, dropping the attributes the new class cannot have.
+extern OSStatus HIWindowChangeClass(WindowRef inWindow, WindowClass inWindowClass);
+
+/// Adds and removes features from those a window reports.
+extern OSStatus HIWindowChangeFeatures(WindowRef inWindow, UInt64 inSetThese, UInt64 inClearThese);
+
+/// Answers the window a number identifies, or NULL.
+extern WindowRef HIWindowFromCGWindowID(CGWindowID inWindowID);
+
+/// Answers the bits saying where a window appears.
+extern OSStatus HIWindowGetAvailability(WindowRef inWindow, HIWindowAvailability *outAvailability);
+
+/// Answers where a window's buffer is kept, and where the program asked for it.
+extern HIWindowBackingLocation HIWindowGetBackingLocation(WindowRef inWindow, HIWindowBackingLocation *outPreferredLocation);
+
+/// Answers the number that identifies a window.
+extern CGWindowID HIWindowGetCGWindowID(WindowRef inWindow);
+
+/// Answers how far the frame's gradient reaches into a window's content on each edge.
+extern HIContentBorderMetrics HIWindowGetContentBorderThickness(HIWindowRef inWindow);
+
+/// Answers how a window is scaled to the display, and by how much.
+extern OSStatus HIWindowGetScaleMode(WindowRef inWindow, HIWindowScaleMode *outMode, CGFloat *outScaleFactor);
+
+/// Answers whether other processes may read or change a window's buffer.
+extern HIWindowSharingType HIWindowGetSharingType(WindowRef inWindow);
+
+/// Has a window's shadow worked out again from its shape.
+extern OSStatus HIWindowInvalidateShadow(WindowRef inWindow);
+
+/// Answers whether a window of a class can have an attribute, given by its kHIWindowBit number.
+extern Boolean HIWindowIsAttributeAvailable(WindowClass inClass, int inAttr);
+
+/// Sets where a window's buffer is preferably kept.
+extern OSStatus HIWindowSetBackingLocation(WindowRef inWindow, HIWindowBackingLocation inLocation);
+
+/// Sets how far the frame's gradient reaches into a window's content on each edge.
+extern OSStatus HIWindowSetContentBorderThickness(HIWindowRef inWindow, const HIContentBorderMetrics *inBorderThickness);
+
+/// Sets whether other processes may read or change a window's buffer.
+extern OSStatus HIWindowSetSharingType(WindowRef inWindow, HIWindowSharingType inType);
+
+/// Draws or removes the highlight on a window's frame that shows it would take a drop.
+extern OSStatus HiliteWindowFrameForDrag(WindowRef window, Boolean hilited);
+
+/// Has a window and every window behind it draw the part of a region, in global coordinates, that each covers.
+extern void PaintBehind(WindowRef startWindow, RgnHandle clobberedRgn);
+
+/// Has a window draw the part of a region, in global coordinates, that it covers.
+extern void PaintOne(WindowRef window, RgnHandle clobberedRgn);
+
+/// Gives a window another class, moving it among the windows of that class; its look and attributes stay.
+extern OSStatus SetWindowClass(WindowRef inWindow, WindowClass inWindowClass);
+
+/// Gives a window a picture to draw as its content.
+extern void SetWindowPic(WindowRef window, PicHandle pic);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
