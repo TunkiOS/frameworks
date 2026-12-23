@@ -2,6 +2,9 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIViewController.h>
 #import <UIKit/UINavigationController.h>
+#import <UIKit/UIActivityItemsConfigurationReading.h>
+#import <UIKit/UIActivity.h>
+#import <UIKit/UIActivityViewController.h>
 
 @class UIImage, UIView, UISearchController, UIActivityViewController;
 
@@ -187,9 +190,6 @@ API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, strong, nullable) id representedObject;
 @end
 
-/// The name of a kind of activity.
-typedef NSString *UIActivityType NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIActivity.ActivityType);
-
 /// Whether an activity acts on the items or shares them.
 typedef NS_ENUM(NSInteger, UIActivityCategory) {
     /// Acts on the items.
@@ -240,11 +240,6 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (nullable id)activityViewController:(UIActivityViewController *)activityViewController itemForActivityType:(nullable UIActivityType)activityType;
 @end
 
-/// A block told when an activity view controller's activity ends.
-typedef void (^UIActivityViewControllerCompletionHandler)(UIActivityType __nullable activityType, BOOL completed) API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIActivityViewController.CompletionHandler);
-/// A block told when an activity view controller's activity ends, with the items it returned.
-typedef void (^UIActivityViewControllerCompletionWithItemsHandler)(UIActivityType __nullable activityType, BOOL completed, NSArray * __nullable returnedItems, NSError * __nullable activityError) API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIActivityViewController.CompletionWithItemsHandler);
-
 /// Sections of the share sheet that can be left out.
 typedef NS_OPTIONS(NSUInteger, UIActivitySectionTypes) {
     /// None.
@@ -277,13 +272,6 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// Sections not to show.
 @property (nonatomic) UIActivitySectionTypes excludedActivitySectionTypes API_AVAILABLE(ios(18.0)) API_UNAVAILABLE(watchos, tvos);
 @end
-
-/// The name of a piece of metadata about shared items.
-typedef NSString *UIActivityItemsConfigurationMetadataKey NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
-/// What a preview of a shared item is for.
-typedef NSString *UIActivityItemsConfigurationPreviewIntent NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
-/// A way shared items can be used.
-typedef NSString *UIActivityItemsConfigurationInteraction NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
 
 /// Items to share, as objects or item providers, with blocks that give their metadata and previews.
 API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos) NS_SWIFT_UI_ACTOR
