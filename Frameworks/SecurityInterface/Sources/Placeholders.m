@@ -55,68 +55,6 @@ __attribute__((noreturn, unused)) static void Stop(const char *name) {
 - (BOOL)deauthorize:(id)inSender { Stop(__func__); }
 @end
 
-@implementation SFCertificatePanel
-+ (SFCertificatePanel *)sharedCertificatePanel { Stop(__func__); }
-- (NSInteger)runModalForTrust:(SecTrustRef)trust showGroup:(BOOL)showGroup { Stop(__func__); }
-- (NSInteger)runModalForCertificates:(NSArray *)certificates showGroup:(BOOL)showGroup { Stop(__func__); }
-- (void)beginSheetForWindow:(NSWindow *)docWindow modalDelegate:(id)delegate didEndSelector:(SEL)didEndSelector contextInfo:(void *)contextInfo trust:(SecTrustRef)trust showGroup:(BOOL)showGroup { Stop(__func__); }
-- (void)beginSheetForWindow:(NSWindow *)docWindow modalDelegate:(id)delegate didEndSelector:(SEL)didEndSelector contextInfo:(void *)contextInfo certificates:(NSArray *)certificates showGroup:(BOOL)showGroup { Stop(__func__); }
-- (void)setPolicies:(id)policies { Stop(__func__); }
-- (NSArray *)policies { Stop(__func__); }
-- (void)setDefaultButtonTitle:(NSString *)title { Stop(__func__); }
-- (void)setAlternateButtonTitle:(NSString *)title { Stop(__func__); }
-- (void)setShowsHelp:(BOOL)showsHelp { Stop(__func__); }
-- (BOOL)showsHelp { Stop(__func__); }
-- (void)setHelpAnchor:(NSString *)anchor { Stop(__func__); }
-- (NSString *)helpAnchor { Stop(__func__); }
-- (SFCertificateView *)certificateView { Stop(__func__); }
-@end
-
-@implementation SFCertificateTrustPanel
-+ (SFCertificateTrustPanel *)sharedCertificateTrustPanel { Stop(__func__); }
-- (NSInteger)runModalForTrust:(SecTrustRef)trust message:(NSString *)message { Stop(__func__); }
-- (void)beginSheetForWindow:(NSWindow *)docWindow modalDelegate:(id)delegate didEndSelector:(SEL)didEndSelector contextInfo:(void *)contextInfo trust:(SecTrustRef)trust message:(NSString *)message { Stop(__func__); }
-- (void)setInformativeText:(NSString *)informativeText { Stop(__func__); }
-- (NSString *)informativeText { Stop(__func__); }
-@end
-
-@implementation SFCertificateView
-- (void)setCertificate:(SecCertificateRef)certificate { Stop(__func__); }
-- (SecCertificateRef)certificate { Stop(__func__); }
-- (void)setPolicies:(id)policies { Stop(__func__); }
-- (NSArray *)policies { Stop(__func__); }
-- (void)setEditableTrust:(BOOL)editable { Stop(__func__); }
-- (BOOL)isEditable { Stop(__func__); }
-- (void)setDisplayTrust:(BOOL)display { Stop(__func__); }
-- (BOOL)isTrustDisplayed { Stop(__func__); }
-- (void)saveTrustSettings { Stop(__func__); }
-- (void)setDisplayDetails:(BOOL)display { Stop(__func__); }
-- (BOOL)detailsDisplayed { Stop(__func__); }
-- (void)setDetailsDisclosed:(BOOL)disclosed { Stop(__func__); }
-- (BOOL)detailsDisclosed { Stop(__func__); }
-- (void)setPoliciesDisclosed:(BOOL)disclosed { Stop(__func__); }
-- (BOOL)policiesDisclosed { Stop(__func__); }
-@end
-
-@implementation SFChooseIdentityPanel
-+ (SFChooseIdentityPanel *)sharedChooseIdentityPanel { Stop(__func__); }
-- (NSInteger)runModalForIdentities:(NSArray *)identities message:(NSString *)message { Stop(__func__); }
-- (void)beginSheetForWindow:(NSWindow *)docWindow modalDelegate:(id)delegate didEndSelector:(SEL)didEndSelector contextInfo:(void *)contextInfo identities:(NSArray *)identities message:(NSString *)message { Stop(__func__); }
-- (SecIdentityRef)identity { Stop(__func__); }
-- (void)setPolicies:(id)policies { Stop(__func__); }
-- (NSArray *)policies { Stop(__func__); }
-- (void)setDefaultButtonTitle:(NSString *)title { Stop(__func__); }
-- (void)setAlternateButtonTitle:(NSString *)title { Stop(__func__); }
-- (void)setShowsHelp:(BOOL)showsHelp { Stop(__func__); }
-- (BOOL)showsHelp { Stop(__func__); }
-- (void)setHelpAnchor:(NSString *)anchor { Stop(__func__); }
-- (NSString *)helpAnchor { Stop(__func__); }
-- (void)setInformativeText:(NSString *)informativeText { Stop(__func__); }
-- (NSString *)informativeText { Stop(__func__); }
-- (void)setDomain:(NSString *)domainString { Stop(__func__); }
-- (NSString *)domain { Stop(__func__); }
-@end
-
 @implementation SFKeychainSavePanel
 + (SFKeychainSavePanel *)sharedKeychainSavePanel { Stop(__func__); }
 - (NSInteger)runModalForDirectory:(NSString *)path file:(NSString *)name { Stop(__func__); }
@@ -126,8 +64,3 @@ __attribute__((noreturn, unused)) static void Stop(const char *name) {
 - (void)beginSheetForDirectory:(NSString *)path file:(NSString *)name modalForWindow:(NSWindow *)docWindow modalDelegate:(id)delegate didEndSelector:(SEL)didEndSelector contextInfo:(void *)contextInfo { Stop(__func__); }
 @end
 
-@implementation SFKeychainSettingsPanel
-+ (SFKeychainSettingsPanel *)sharedKeychainSettingsPanel { Stop(__func__); }
-- (NSInteger)runModalForSettings:(SecKeychainSettings *)settings keychain:(SecKeychainRef)keychain { Stop(__func__); }
-- (void)beginSheetForWindow:(NSWindow *)docWindow modalDelegate:(id)delegate didEndSelector:(SEL)didEndSelector contextInfo:(void *)contextInfo settings:(SecKeychainSettings *)settings keychain:(SecKeychainRef)keychain { Stop(__func__); }
-@end
