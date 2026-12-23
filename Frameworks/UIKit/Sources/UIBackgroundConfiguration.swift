@@ -54,9 +54,11 @@ extension __UIBackgroundConfiguration {
 
     /// Gives the background the values a factory starts with, from the table
     /// in `BackgroundPreset`, which the Swift factories read too.
-    /// A copy for a state; a background's own values do not depend on it.
-    @objc(updatedConfigurationForState:) func updatedConfiguration(forState state: Any) -> Self {
-        copy() as! Self
+    /// The configuration for a state, as the Swift overlay works it out where it is built in; otherwise a
+    /// copy, as a background's own values do not depend on the state.
+    @objc(updatedConfigurationForState:) func updatedConfiguration(for state: any __UIConfigurationState) -> Self {
+        guard responds(to: #selector(_compatUpdatedConfiguration(for:))) else { return copy() as! Self }
+        return _compatUpdatedConfiguration(for: state)
     }
 
     @objc(_compatApplyPreset:) func _compatApplyPreset(_ preset: Int) {
