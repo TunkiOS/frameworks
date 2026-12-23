@@ -15,15 +15,6 @@ import HIToolboxHeaders
 // does the work; these functions convert arguments and call into a
 // program's handlers.
 
-@_silgen_name("HIToolboxSetObjectFinalizer")
-private func setObjectFinalizer(_ finalizer: @convention(c) (UnsafeRawPointer?) -> Void)
-
-@_silgen_name("HIToolboxObjectTypeID")
-private func objectTypeID() -> UInt
-
-@_silgen_name("HIToolboxCreateObjectInstance")
-private func createObjectInstance() -> UnsafeRawPointer?
-
 private typealias HandlerProcedure = @convention(c) (OpaquePointer?, OpaquePointer?, UnsafeMutableRawPointer?) -> Int32
 private let parameterError: Int32 = -50
 /// cfragNoSymbolErr: the bundle has no entry point to make an object with.
@@ -65,17 +56,29 @@ private func release(_ address: UInt) {
 // MARK: Objects
 
 private enum Objects {
-    /// Installs the finalizer once, before the first object is made.
-    static let setUp: Void = setObjectFinalizer { pointer in
+    /// The Core Foundation class of every HIObjectRef, registered on first
+    /// use. The last release of an instance destroys its model, and an
+    /// instance describes itself as "HIObjectRef" and its address.
+    static let runtimeClass = RuntimeClass(name: "HIObject", finalize: { pointer in
         guard let pointer, let object = HIObjectInstance.at(UInt(bitPattern: pointer)) else { return }
         for delegate in object.destroy(makeEvent: { event(HIObjectEvent.destruct) }) { release(delegate.address) }
+    }, describe: { pointer in
+        Objects.describe(pointer)
+    }, format: { pointer, _ in
+        Objects.describe(pointer)
+    })
+
+    /// "HIObjectRef 0x…", a new string the caller owns.
+    private static func describe(_ pointer: UnsafeRawPointer?) -> UnsafeRawPointer? {
+        let text = "HIObjectRef 0x" + String(UInt(bitPattern: pointer), radix: 16)
+        guard let string = CFStringCreateWithCString(nil, text, CFStringBuiltInEncodings.UTF8.rawValue) else { return nil }
+        return UnsafeRawPointer(Unmanaged.passRetained(string).toOpaque())
     }
 
     /// A new Core Foundation instance with its model.
     static func make(_ type: HIObjectClassRecord?, classIdentifier: String? = nil,
                      target: EventDispatchTarget = EventDispatchTarget()) -> HIObjectInstance? {
-        _ = setUp
-        guard let pointer = createObjectInstance() else { return nil }
+        guard let pointer = runtimeClass.makeInstance() else { return nil }
         return HIObjectInstance(address: UInt(bitPattern: pointer), objectClass: type, classIdentifier: classIdentifier, target: target)
     }
 
