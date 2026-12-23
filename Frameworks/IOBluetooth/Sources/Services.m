@@ -82,6 +82,20 @@
     return [[self alloc] initWithType:type sizeDescriptor:sizeDescriptor size:size value:value];
 }
 
++ (instancetype)elementWithModel:(id)model {
+    NSDictionary *parts = BTElementParts(model);
+    BluetoothSDPDataElementTypeDescriptor type = [parts[@"kind"] unsignedCharValue];
+    id value = parts[@"value"];
+    if (type == kBluetoothSDPDataElementTypeUUID) {
+        value = [IOBluetoothSDPUUID uuidWithData:value];
+    } else if ([value isKindOfClass:[NSArray class]]) {
+        NSMutableArray *elements = [NSMutableArray array];
+        for (id element in value) [elements addObject:[self elementWithModel:element]];
+        value = elements;
+    }
+    return [self withType:type sizeDescriptor:[parts[@"descriptor"] unsignedCharValue] size:[parts[@"size"] unsignedIntValue] value:value];
+}
+
 + (instancetype)withSDPDataElementRef:(IOBluetoothSDPDataElementRef)element { return (__bridge IOBluetoothSDPDataElement *)(void *)element; }
 - (IOBluetoothSDPDataElementRef)getSDPDataElementRef { return (IOBluetoothSDPDataElementRef)(__bridge void *)self; }
 
@@ -245,11 +259,48 @@
 
 @implementation IOBluetoothSDPServiceRecord {
     id _model;
+    id _publication;
 }
 
-// No service of this computer's can be announced.
-+ (instancetype)publishedServiceRecordWithDictionary:(NSDictionary *)serviceDict { return nil; }
-- (IOReturn)removeServiceRecord { return kIOReturnUnsupported; }
++ (instancetype)recordWithModel:(id)model device:(IOBluetoothDevice *)device {
+    NSMutableDictionary *elements = [NSMutableDictionary dictionary];
+    [BTRecordElements(model) enumerateKeysAndObjectsUsingBlock:^(NSNumber *key, id element, BOOL *stop) {
+        elements[key] = [IOBluetoothSDPDataElement elementWithModel:element];
+    }];
+    return [self withServiceDictionary:elements device:device];
+}
+
+// The keys are numbers, or text that begins with a number in hexadecimal; others, such as LocalAttributes, are not of the
+// record. A channel or port that is in use is replaced, and the record that this gives has the new one.
++ (instancetype)publishedServiceRecordWithDictionary:(NSDictionary *)serviceDict {
+    NSMutableDictionary *elements = [NSMutableDictionary dictionary];
+    for (id key in serviceDict) {
+        int32_t number = [key isKindOfClass:[NSString class]] ? BTAttributeNumber(key) : [key isKindOfClass:[NSNumber class]] ? [key intValue] : -1;
+        if (number < 0 || number > 0xFFFF) continue;
+        id value = serviceDict[key];
+        IOBluetoothSDPDataElement *element =
+            [value isKindOfClass:[IOBluetoothSDPDataElement class]] ? value : [IOBluetoothSDPDataElement withElementValue:value];
+        if (!element) return nil;
+        elements[@(number)] = element;
+    }
+    if (elements.count == 0) return nil;
+    IOBluetoothSDPServiceRecord *asked = [self withServiceDictionary:elements device:nil];
+    id publication = BTPublish(asked->_model);
+    if (!publication) return nil;
+    IOBluetoothSDPServiceRecord *record = [self recordWithModel:BTPublishedRecord(publication) device:nil];
+    record->_publication = publication;
+    return record;
+}
+
+// The service stays when this object goes: it ends with the program, or here.
+- (IOReturn)removeServiceRecord {
+    id publication;
+    @synchronized(self) {
+        publication = _publication;
+        _publication = nil;
+    }
+    return publication ? BTUnpublish(publication) : kIOReturnNotFound;
+}
 
 + (instancetype)withServiceDictionary:(NSDictionary *)serviceDict device:(IOBluetoothDevice *)device {
     return [[self alloc] initWithServiceDictionary:serviceDict device:device];

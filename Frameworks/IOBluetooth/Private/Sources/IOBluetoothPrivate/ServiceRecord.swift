@@ -31,6 +31,24 @@ public struct ServiceRecord: Sendable {
         return nil
     }
 
+    /// The same record with another channel or port for a protocol that has one.
+    public func replacingParameter(ofProtocol uuid: UInt16, with number: UInt16) -> ServiceRecord {
+        guard let list = attributes[Attribute.protocols], case .list(var protocols) = list.value else { return self }
+        for (index, element) in protocols.enumerated() {
+            guard case .list(var parts) = element.value, parts.count > 1, case .uuid(ServiceUUID(uuid)) = parts[0].value else { continue }
+            parts[1].value = .unsigned(UInt64(number))
+            if number > 0xFF, parts[1].sizeDescriptor == 0 { parts[1].sizeDescriptor = 1 }
+            protocols[index].value = .list(parts)
+            break
+        }
+        var record = self
+        record.attributes[Attribute.protocols]?.value = .list(protocols)
+        return record
+    }
+
+    /// Whether both describe one service of a device, which their handles say.
+    func isSame(as other: ServiceRecord) -> Bool { handle == nil ? attributes == other.attributes : handle == other.handle }
+
     /// Whether the identifier is anywhere in the record.
     public func contains(_ uuid: ServiceUUID) -> Bool { attributes.values.contains { $0.contains(uuid) } }
 

@@ -3,9 +3,32 @@ import IOBluetoothPrivate
 
 // The functions of Bridge.h: the private module's models, in Foundation's types.
 
-/// The controller. The platform layer has only Bluetooth Low Energy, so there is none yet: a part of it for classic
-/// Bluetooth would be used here.
-private let radio: any ClassicRadio = NoRadio()
+/// The controller: the platform layer's, if there is one that has classic Bluetooth.
+private let radio: any ClassicRadio = PlatformRadio { event in
+    desk.receive(event, radio: radio)
+    onMain { receive(event) }
+} ?? NoRadio()
+private let desk = PairingDesk()
+private let listeners = Listeners(radio: radio)
+private let publisher = Publisher(radio: radio, listeners: listeners)
+
+/// Does something on the main run loop, in the order this is called, also while that runs inside something else.
+private func onMain(_ body: @escaping @Sendable () -> Void) {
+    CFRunLoopPerformBlock(CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue, body)
+    CFRunLoopWakeUp(CFRunLoopGetMain())
+}
+
+@_cdecl("BTOnMain")
+func onMainRunLoop(_ body: @escaping @convention(block) () -> Void) {
+    let body = Carried(body)
+    onMain { body.value() }
+}
+
+/// A closure or an object of Objective-C, on its way to the main run loop.
+private struct Carried<Value>: @unchecked Sendable {
+    let value: Value
+    init(_ value: Value) { self.value = value }
+}
 
 /// Holds a model for the Objective-C classes.
 private final class Box<Model>: NSObject {
@@ -38,7 +61,9 @@ func addressBytes(_ text: NSString, _ bytes: UnsafeMutablePointer<UInt8>) -> Boo
 @_cdecl("BTController")
 func controller() -> NSDictionary? {
     radio.controller().map {
-        ["address": $0.address.text(), "name": $0.name, "class": $0.classOfDevice.rawValue, "powered": $0.isPowered] as NSDictionary
+        var values: [String: Any] = ["name": $0.name, "class": $0.classOfDevice.rawValue, "powered": $0.isPowered]
+        values["address"] = $0.address?.text()
+        return values as NSDictionary
     }
 }
 
@@ -66,6 +91,164 @@ func devices(_ favorites: Bool) -> NSArray {
 func setConnected(_ isConnected: Bool, _ address: NSString) -> Int32 {
     (DeviceAddress(address as String).map { radio.setConnected(isConnected, $0) } ?? .badArgument).rawValue
 }
+
+// MARK: What happens unasked
+
+/// Gives an event to `receive:object:` in Notifications.m.
+private func receive(_ event: RadioEvent) {
+    func tell(_ event: NSString, _ object: AnyObject?) {
+        _ = (IOBluetoothUserNotification.self as AnyObject).perform(Selector(("receive:object:")), with: event, with: object)
+    }
+    switch event {
+    case .power(let isOn): tell(isOn ? "on" : "off", nil)
+    case .connected(let address): tell("connected", address.text() as NSString)
+    case .disconnected(let address): tell("disconnected", address.text() as NSString)
+    case .channelOpened(let link): tell("channel", Box(link))
+    case .pairingRequested, .pairingEnded: break
+    }
+}
+
+@_cdecl("BTListen")
+func listen(_ isRFCOMM: Bool, _ number: UInt16) -> Bool { listeners.add(isRFCOMM ? .rfcomm : .l2cap, number).0 == .success }
+
+@_cdecl("BTStopListening")
+func stopListening(_ isRFCOMM: Bool, _ number: UInt16) { listeners.remove(isRFCOMM ? .rfcomm : .l2cap, number) }
+
+// MARK: Channels
+
+typealias ChannelTell = @convention(block) (NSString, NSData?, Int32) -> Void
+
+private func teller(_ tell: @escaping ChannelTell) -> @Sendable (Channel.Event) -> Void {
+    let tell = Carried(tell)
+    return { event in
+        onMain {
+            switch event {
+            case .opened(let result): tell.value("opened", nil, result.rawValue)
+            case .data(let bytes): tell.value("data", Data(bytes) as NSData, 0)
+            case .closed: tell.value("closed", nil, 0)
+            }
+        }
+    }
+}
+
+@_cdecl("BTChannelCreate")
+func channelCreate(_ address: NSString, _ isRFCOMM: Bool, _ number: UInt16, _ tell: @escaping ChannelTell) -> Unmanaged<AnyObject>? {
+    guard let address = DeviceAddress(address as String) else { return nil }
+    return retained(Box(Channel(radio: radio, address: address, proto: isRFCOMM ? .rfcomm : .l2cap, number: number, tell: teller(tell))))
+}
+
+@_cdecl("BTChannelCreateIncoming")
+func channelCreateIncoming(_ link: AnyObject, _ tell: @escaping ChannelTell) -> Unmanaged<AnyObject> {
+    retained(Box(Channel(link: model(link, ChannelLink.self), tell: teller(tell))))
+}
+
+@_cdecl("BTLinkDescription")
+func linkDescription(_ link: AnyObject) -> NSDictionary {
+    let link = model(link, ChannelLink.self)
+    return ["address": link.address.text(), "rfcomm": link.proto == .rfcomm, "number": link.number]
+}
+
+@_cdecl("BTChannelOpen")
+func channelOpen(_ box: AnyObject, _ waits: Bool) -> Int32 {
+    let channel = model(box, Channel.self)
+    guard radio.controller() != nil else { return (radio is NoRadio ? Result.unsupported : .noDevice).rawValue }
+    if waits { return waiting { channel.open($0) }.rawValue }
+    channel.open { _ in }
+    return Result.success.rawValue
+}
+
+@_cdecl("BTChannelAccept")
+func channelAccept(_ box: AnyObject) { model(box, Channel.self).accept() }
+
+/// Sends, and waits for it if there is no block to call.
+@_cdecl("BTChannelWrite")
+func channelWrite(_ box: AnyObject, _ bytes: UnsafeRawPointer?, _ count: Int, _ done: (@convention(block) (Int32) -> Void)?) -> Int32 {
+    let channel = model(box, Channel.self)
+    guard bytes != nil || count == 0 else { return Result.badArgument.rawValue }
+    let bytes = Array(UnsafeRawBufferPointer(start: bytes, count: count))
+    if let done {
+        let done = Carried(done)
+        return channel.write(bytes) { result in onMain { done.value(result.rawValue) } }.rawValue
+    }
+    let result: Result = waiting { done in
+        let began = channel.write(bytes, done)
+        if began != .success { done(began) }
+    }
+    return result.rawValue
+}
+
+@_cdecl("BTChannelTake")
+func channelTake(_ box: AnyObject, _ count: Int) { model(box, Channel.self).take(count) }
+
+@_cdecl("BTChannelClose")
+func channelClose(_ box: AnyObject) -> Int32 { model(box, Channel.self).close().rawValue }
+
+@_cdecl("BTChannelIsOpen")
+func channelIsOpen(_ box: AnyObject) -> Bool { model(box, Channel.self).isOpen }
+
+@_cdecl("BTChannelMTU")
+func channelMTU(_ box: AnyObject, _ isIncoming: Bool) -> UInt16 { isIncoming ? model(box, Channel.self).incomingMTU : model(box, Channel.self).outgoingMTU }
+
+// MARK: Pairing
+
+@_cdecl("BTPairingCreate")
+func pairingCreate(_ address: NSString, _ tell: @escaping @convention(block) (NSString, UInt32, Int32) -> Void) -> Unmanaged<AnyObject>? {
+    guard let address = DeviceAddress(address as String) else { return nil }
+    let tell = Carried(tell)
+    return retained(Box(Pairing(radio: radio, address: address) { event in
+        onMain {
+            switch event {
+            case .started: tell.value("started", 0, 0)
+            case .connecting: tell.value("connecting", 0, 0)
+            case .connected: tell.value("connected", 0, 0)
+            case .codeNeeded: tell.value("code", 0, 0)
+            case .confirmationNeeded(let number): tell.value("confirmation", number, 0)
+            case .typing(let number): tell.value("typing", number, 0)
+            case .finished(let result, let isSimple): tell.value("finished", isSimple ? 1 : 0, result.rawValue)
+            }
+        }
+    }))
+}
+
+@_cdecl("BTPairingStart")
+func pairingStart(_ box: AnyObject) -> Int32 { model(box, Pairing.self).start(at: desk).rawValue }
+
+@_cdecl("BTPairingStop")
+func pairingStop(_ box: AnyObject) { model(box, Pairing.self).stop() }
+
+@_cdecl("BTPairingReplyCode")
+func pairingReplyCode(_ box: AnyObject, _ bytes: UnsafePointer<UInt8>?, _ count: Int) {
+    model(box, Pairing.self).reply(code: Array(UnsafeBufferPointer(start: bytes, count: bytes == nil ? 0 : count)))
+}
+
+@_cdecl("BTPairingReplyIsSame")
+func pairingReplyIsSame(_ box: AnyObject, _ isSame: Bool) { model(box, Pairing.self).reply(isSame: isSame) }
+
+/// Pairs with a device that is connected and isn't paired, if it needs nothing of the user, and waits.
+@_cdecl("BTAuthenticate")
+func authenticate(_ address: NSString) -> Int32 {
+    guard radio.controller() != nil else { return (radio is NoRadio ? Result.unsupported : .noDevice).rawValue }
+    guard let address = DeviceAddress(address as String), let device = radio.device(address), device.isConnected else { return Result.notOpen.rawValue }
+    guard !device.isPaired else { return Result.success.rawValue }
+    let result: Result = waiting { done in
+        let current = Current()
+        let pairing = Pairing(radio: radio, address: address) { event in
+            switch event {
+            case .codeNeeded: current.pairing?.reply(code: [])
+            case .confirmationNeeded: current.pairing?.reply(isSame: false)
+            case .finished(let result, _):
+                current.pairing = nil
+                done(result)
+            case .started, .connecting, .connected, .typing: break
+            }
+        }
+        current.pairing = pairing
+        let began = pairing.start(at: desk)
+        if began != .success { done(began) }
+    }
+    return result.rawValue
+}
+private final class Current: @unchecked Sendable { var pairing: Pairing? }
 
 // MARK: Inquiries
 
@@ -132,11 +315,30 @@ func elementCreate(_ kind: UInt8, _ sizeDescriptor: UInt8, _ value: AnyObject?) 
     case let number as NSNumber where kind == .signed || number.compare(0) == .orderedAscending: .signed(number.int64Value)
     case let number as NSNumber: .unsigned(number.uint64Value)
     case let text as NSString: .text(text as String)
+    case let data as NSData where data.length == 16 && (kind == .unsigned || kind == .signed): .wide(Array(data as Data))
     case let data as NSData: uuid(data).map(DataElement.Value.uuid) ?? .nothing
     case let list as NSArray: .list(list.map { model($0 as AnyObject, DataElement.self) })
     default: .nothing
     }
     return retained(Box(DataElement(kind: kind, sizeDescriptor: sizeDescriptor, value: content)))
+}
+
+/// An element's kind, size descriptor, size and value. The value is as for BTElementCreate, or absent.
+@_cdecl("BTElementParts")
+func elementParts(_ box: AnyObject) -> NSDictionary {
+    let element = model(box, DataElement.self)
+    var parts: [String: Any] = ["kind": element.kind.rawValue, "descriptor": element.sizeDescriptor, "size": element.size]
+    parts["value"] = switch element.value {
+    case .nothing: nil
+    case .unsigned(let number): number as NSNumber
+    case .signed(let number): number as NSNumber
+    case .wide(let bytes): Data(bytes)
+    case .uuid(let uuid): Data(uuid.bytes)
+    case .text(let text): text
+    case .flag(let flag): flag as NSNumber
+    case .list(let elements): elements.map { Box($0) }
+    }
+    return parts as NSDictionary
 }
 
 @_cdecl("BTElementDescription")
@@ -192,6 +394,38 @@ func recordContainsAll(_ box: AnyObject, _ uuids: NSArray) -> Bool {
     let wanted = uuids.compactMap { ($0 as? NSData).flatMap(uuid) }
     return wanted.count == uuids.count && model(box, ServiceRecord.self).containsAll(wanted)
 }
+
+/// The elements' models by their numbers.
+@_cdecl("BTRecordElements")
+func recordElements(_ box: AnyObject) -> NSDictionary {
+    let record = model(box, ServiceRecord.self)
+    return Dictionary(uniqueKeysWithValues: record.attributes.map { ($0.key as NSNumber, Box($0.value)) }) as NSDictionary
+}
+
+@_cdecl("BTAttributeNumber")
+func attributeNumber(_ key: NSString) -> Int32 { ServiceRecord.attributeNumber(ofKey: key as String).map(Int32.init) ?? -1 }
+
+/// Asks a device for its records, and calls back on the main run loop.
+@_cdecl("BTFindRecords")
+func findRecords(_ address: NSString, _ uuids: NSArray?, _ done: @escaping @convention(block) (Int32, NSArray) -> Void) {
+    let done = Carried(done)
+    @Sendable func finish(_ result: Result, _ records: [ServiceRecord]) { onMain { done.value(result.rawValue, records.map { Box($0) } as NSArray) } }
+    guard let address = DeviceAddress(address as String) else { return finish(.badArgument, []) }
+    let services = uuids?.compactMap { ($0 as? NSData).flatMap(uuid) }
+    guard services?.count == uuids?.count else { return finish(.badArgument, []) }
+    radio.findRecords(address, services: services, finish)
+}
+
+/// Announces a record. The publication is nil if that failed.
+@_cdecl("BTPublish")
+func publish(_ box: AnyObject) -> Unmanaged<AnyObject>? { publisher.publish(model(box, ServiceRecord.self)).1.map { retained(Box($0)) } }
+
+/// The record of a publication, which may have other numbers.
+@_cdecl("BTPublishedRecord")
+func publishedRecord(_ box: AnyObject) -> AnyObject { Box(model(box, Publication.self).record) }
+
+@_cdecl("BTUnpublish")
+func unpublish(_ box: AnyObject) -> Int32 { publisher.remove(model(box, Publication.self)).rawValue }
 
 // MARK: Files
 

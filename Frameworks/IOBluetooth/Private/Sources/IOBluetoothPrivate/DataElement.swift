@@ -5,7 +5,7 @@ public struct DataElement: Sendable {
         case none, unsigned, signed, uuid, text, flag, sequence, alternatives, url
     }
 
-    public enum Value: Hashable, Sendable {
+    @frozen public enum Value: Hashable, Sendable {
         case nothing
         case unsigned(UInt64)
         case signed(Int64)
@@ -13,6 +13,8 @@ public struct DataElement: Sendable {
         case text(String)
         case flag(Bool)
         case list([DataElement])
+        /// A number that is too large for the others, as its 16 bytes.
+        case wide([UInt8])
     }
 
     public var kind: Kind
@@ -71,6 +73,7 @@ extension DataElement: CustomStringConvertible {
         case .uuid(let uuid): "uuid\(uuid.bytes.count * 8)(\(uuid.bytes.map(hexadecimal).joined(separator: " ")))"
         case .text(let text): "\(kind == .url ? "url" : "string")(\(text))"
         case .flag(let flag): "bool8(\(flag ? "TRUE" : "FALSE"))"
+        case .wide(let bytes): "\(kind == .signed ? "int" : "uint")128(\(bytes.map(hexadecimal).joined(separator: " ")))"
         case .list(let elements): "{ \(elements.map(\.description).joined(separator: ", ")) }"
         }
     }

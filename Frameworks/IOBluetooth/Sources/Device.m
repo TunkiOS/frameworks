@@ -3,12 +3,14 @@
 // Another device, by its address. Its properties are what the controller knows of it when they are asked for; a
 // device that was never seen has only the address.
 
+static void Call(id target, SEL selector, IOBluetoothDevice *device, IOReturn status) {
+    if (![target respondsToSelector:selector]) return;
+    ((void (*)(id, SEL, IOBluetoothDevice *, IOReturn))[target methodForSelector:selector])(target, selector, device, status);
+}
+
 /// Tells the target of the end of something it asked for, after the call that asked has returned.
 static void Tell(id target, SEL selector, IOBluetoothDevice *device, IOReturn status) {
-    if (![target respondsToSelector:selector]) return;
-    dispatch_async(dispatch_get_main_queue(), ^{
-        ((void (*)(id, SEL, IOBluetoothDevice *, IOReturn))[target methodForSelector:selector])(target, selector, device, status);
-    });
+    BTOnMain(^{ Call(target, selector, device, status); });
 }
 
 @implementation IOBluetoothDevice
@@ -94,7 +96,6 @@ static void Tell(id target, SEL selector, IOBluetoothDevice *device, IOReturn st
 - (NSDate *)lastNameUpdate { return nil; }
 - (NSDate *)getLastNameUpdate { return nil; }
 - (NSDate *)getLastInquiryUpdate { return nil; }
-- (NSDate *)getLastServicesUpdate { return nil; }
 - (BluetoothPageScanRepetitionMode)getPageScanRepetitionMode { return 0; }
 - (BluetoothPageScanPeriodMode)getPageScanPeriodMode { return 0; }
 - (BluetoothPageScanMode)getPageScanMode { return 0; }
@@ -130,17 +131,29 @@ static void Tell(id target, SEL selector, IOBluetoothDevice *device, IOReturn st
 
 - (IOReturn)remoteNameRequest:(id)target withPageTimeout:(BluetoothHCIPageTimeout)timeout { return [self remoteNameRequest:target]; }
 
-- (IOReturn)requestAuthentication { return kIOReturnUnsupported; }
+// The program can't be asked for a code or a number here, so a device that needs one isn't paired: IOBluetoothDevicePair does that.
+- (IOReturn)requestAuthentication { return BTAuthenticate(self.addressString); }
 - (IOReturn)setSupervisionTimeout:(UInt16)timeout { return kIOReturnUnsupported; }
 
-// Nothing watches for connections.
-+ (IOBluetoothUserNotification *)registerForConnectNotifications:(id)observer selector:(SEL)selector { return nil; }
-- (IOBluetoothUserNotification *)registerForDisconnectNotification:(id)observer selector:(SEL)selector { return nil; }
++ (IOBluetoothUserNotification *)registerForConnectNotifications:(id)observer selector:(SEL)selector {
+    return [IOBluetoothUserNotification notificationFor:BTOccasionConnect observer:observer selector:selector matching:nil];
+}
+
+- (IOBluetoothUserNotification *)registerForDisconnectNotification:(id)observer selector:(SEL)selector {
+    return [IOBluetoothUserNotification notificationFor:BTOccasionDisconnect
+                                               observer:observer
+                                               selector:selector
+                                               matching:^(id device) { return (BOOL)(device == self); }];
+}
 
 #pragma mark Services
 
-// The controller has the services' identifiers and no more, so a record has only that.
+// The records that the device was last asked for. Before that there are the identifiers that the controller has, and a record
+// has no more than that.
 - (NSArray *)services {
+    @synchronized(self) {
+        if (mServiceArray) return mServiceArray;
+    }
     NSArray *uuids = self.known[@"services"];
     if (uuids.count == 0) return nil;
     NSMutableArray *records = [NSMutableArray array];
@@ -161,13 +174,40 @@ static void Tell(id target, SEL selector, IOBluetoothDevice *device, IOReturn st
     return nil;
 }
 
-// The controller asked for the services when it connected.
-- (IOReturn)performSDPQuery:(id)target {
-    Tell(target, @selector(sdpQueryComplete:status:), self, self.known ? kIOReturnSuccess : kIOReturnNoDevice);
+- (NSDate *)getLastServicesUpdate {
+    @synchronized(self) {
+        return mLastServicesUpdate;
+    }
+}
+
+- (IOReturn)performSDPQuery:(id)target { return [self performSDPQuery:target uuids:nil]; }
+
+// The records of some services are put with those that are known.
+- (IOReturn)performSDPQuery:(id)target uuids:(NSArray *)uuidArray {
+    BTFindRecords(self.addressString, uuidArray, ^(IOReturn status, NSArray *models) {
+        if (status == kIOReturnSuccess) [self setRecords:models all:uuidArray == nil];
+        Call(target, @selector(sdpQueryComplete:status:), self, status);
+    });
     return kIOReturnSuccess;
 }
 
-- (IOReturn)performSDPQuery:(id)target uuids:(NSArray *)uuidArray { return [self performSDPQuery:target]; }
+- (void)setRecords:(NSArray *)models all:(BOOL)isAll {
+    NSMutableArray *records = [NSMutableArray array];
+    NSMutableSet *handles = [NSMutableSet set];
+    BluetoothSDPServiceRecordHandle handle;
+    for (id model in models) {
+        IOBluetoothSDPServiceRecord *record = [IOBluetoothSDPServiceRecord recordWithModel:model device:self];
+        [records addObject:record];
+        if ([record getServiceRecordHandle:&handle] == kIOReturnSuccess) [handles addObject:@(handle)];
+    }
+    @synchronized(self) {
+        for (IOBluetoothSDPServiceRecord *old in isAll ? nil : mServiceArray) {
+            if ([old getServiceRecordHandle:&handle] == kIOReturnSuccess && ![handles containsObject:@(handle)]) [records addObject:old];
+        }
+        mServiceArray = [records copy];
+        mLastServicesUpdate = [NSDate date];
+    }
+}
 
 - (IOBluetoothSDPServiceRecord *)handsFreeAudioGatewayServiceRecord {
     return [self getServiceRecordForUUID:[IOBluetoothSDPUUID uuid16:kBluetoothSDPUUID16ServiceClassHandsFreeAudioGateway]];
@@ -180,18 +220,31 @@ static void Tell(id target, SEL selector, IOBluetoothDevice *device, IOReturn st
 - (NSString *)handsFreeAudioGatewayDriverID { return nil; }
 - (NSString *)handsFreeDeviceDriverID { return nil; }
 
-#pragma mark Channels, which can't be opened
+#pragma mark Channels
+
+// The channel is retained for the program, which has to release it: Apple documents that for RFCOMM's, and the others are alike.
+#define OPEN_CHANNEL(Class, result, channelNumber, target, waits)                               \
+    do {                                                                                        \
+        Class *made = [Class channelToDevice:self number:channelNumber delegate:target];        \
+        if (result) *(result) = nil;                                                            \
+        IOReturn status = [made openAndWait:waits];                                             \
+        if (status == kIOReturnSuccess && result) *(result) = (__bridge id)CFBridgingRetain(made); \
+        return status;                                                                          \
+    } while (0)
 
 - (IOReturn)openL2CAPChannelSync:(IOBluetoothL2CAPChannel **)newChannel withPSM:(BluetoothL2CAPPSM)psm delegate:(id)channelDelegate {
-    if (newChannel) *newChannel = nil;
-    return kIOReturnUnsupported;
+    OPEN_CHANNEL(IOBluetoothL2CAPChannel, newChannel, psm, channelDelegate, YES);
 }
 - (IOReturn)openL2CAPChannelAsync:(IOBluetoothL2CAPChannel **)newChannel withPSM:(BluetoothL2CAPPSM)psm delegate:(id)channelDelegate {
-    return [self openL2CAPChannelSync:newChannel withPSM:psm delegate:channelDelegate];
+    OPEN_CHANNEL(IOBluetoothL2CAPChannel, newChannel, psm, channelDelegate, NO);
 }
 - (IOReturn)openL2CAPChannel:(BluetoothL2CAPPSM)psm findExisting:(BOOL)findExisting newChannel:(IOBluetoothL2CAPChannel **)newChannel {
-    return [self openL2CAPChannelSync:newChannel withPSM:psm delegate:nil];
+    IOBluetoothL2CAPChannel *channel = findExisting ? [IOBluetoothL2CAPChannel openChannelToDevice:self number:psm] : nil;
+    if (!channel) return [self openL2CAPChannelSync:newChannel withPSM:psm delegate:nil];
+    if (newChannel) *newChannel = (__bridge id)CFBridgingRetain(channel);
+    return kIOReturnSuccess;
 }
+// The platform sets the channel's sizes, so the settings are not used.
 - (IOReturn)openL2CAPChannelSync:(IOBluetoothL2CAPChannel **)newChannel
                          withPSM:(BluetoothL2CAPPSM)psm
                withConfiguration:(NSDictionary *)channelConfiguration
@@ -202,16 +255,22 @@ static void Tell(id target, SEL selector, IOBluetoothDevice *device, IOReturn st
                           withPSM:(BluetoothL2CAPPSM)psm
                 withConfiguration:(NSDictionary *)channelConfiguration
                          delegate:(id)channelDelegate {
-    return [self openL2CAPChannelSync:newChannel withPSM:psm delegate:channelDelegate];
+    return [self openL2CAPChannelAsync:newChannel withPSM:psm delegate:channelDelegate];
 }
 - (IOReturn)sendL2CAPEchoRequest:(void *)data length:(UInt16)length { return kIOReturnUnsupported; }
 
 - (IOReturn)openRFCOMMChannelSync:(IOBluetoothRFCOMMChannel **)channel withChannelID:(BluetoothRFCOMMChannelID)channelID delegate:(id)delegate {
-    if (channel) *channel = nil;
-    return kIOReturnUnsupported;
+    // There is one channel of a number to a device, and the call succeeds with it.
+    IOBluetoothRFCOMMChannel *existing = [IOBluetoothRFCOMMChannel openChannelToDevice:self number:channelID];
+    if (existing) {
+        if (delegate) [existing setDelegate:delegate];
+        if (channel) *channel = (__bridge id)CFBridgingRetain(existing);
+        return kIOReturnSuccess;
+    }
+    OPEN_CHANNEL(IOBluetoothRFCOMMChannel, channel, channelID, delegate, YES);
 }
 - (IOReturn)openRFCOMMChannelAsync:(IOBluetoothRFCOMMChannel **)channel withChannelID:(BluetoothRFCOMMChannelID)channelID delegate:(id)delegate {
-    return [self openRFCOMMChannelSync:channel withChannelID:channelID delegate:delegate];
+    OPEN_CHANNEL(IOBluetoothRFCOMMChannel, channel, channelID, delegate, NO);
 }
 - (IOReturn)openRFCOMMChannel:(BluetoothRFCOMMChannelID)channelID channel:(IOBluetoothRFCOMMChannel **)channel {
     return [self openRFCOMMChannelSync:channel withChannelID:channelID delegate:nil];

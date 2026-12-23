@@ -1,8 +1,24 @@
 import Foundation
 import IOBluetooth
 
-// No test asks the system's Bluetooth for anything: without a part of the platform for classic Bluetooth, the
-// framework is as on a computer with no controller. The values of elements and records are those of macOS 27.
+// No test asks the system's Bluetooth for anything: the platform library is MockPlatform.c. This program first runs again for
+// each platform without classic Bluetooth, over which the framework is as on a computer with no controller; then it tests one
+// that has it, in Classic.swift. The values of elements and records are those of macOS 27.
+
+let mode = ProcessInfo.processInfo.environment["MOCK_BLUETOOTH"]
+if mode == nil {
+    let runs = ["none", "old", "hidden"].map { mode in
+        let run = Process()
+        run.executableURL = Bundle.main.executableURL
+        run.environment = ProcessInfo.processInfo.environment.merging(["MOCK_BLUETOOTH": mode]) { $1 }
+        try! run.run()
+        return run
+    }
+    for run in runs {
+        run.waitUntilExit()
+        precondition(run.terminationStatus == 0)
+    }
+}
 
 func number(_ value: UInt32) -> IOReturn { IOReturn(bitPattern: value) }
 let noDevice = number(0xE000_02C0), badArgument = number(0xE000_02C2), unsupported = number(0xE000_02C7), notFound = number(0xE000_02F0)
@@ -75,35 +91,7 @@ precondition(copied(short) == short && copied(list) == list && copied(list).getS
 precondition(copied(attribute).getID() == 0x100 && copied(attribute).getDataElement() == attribute.getDataElement())
 precondition(copied(serial).description.contains("ServiceName: Serial"))
 
-// Devices, without a controller.
-precondition(IOBluetoothHostController.default() == nil && IOBluetoothDevice.pairedDevices().isEmpty && IOBluetoothDevice.favoriteDevices().isEmpty)
-let device = IOBluetoothDevice(addressString: "00:1B:AB:03:04:FF")!
-precondition(device.addressString == "00-1b-ab-03-04-ff" && device.getAddress().pointee.data.5 == 255 && device.nameOrAddress == "00-1b-ab-03-04-ff")
-precondition(device === IOBluetoothDevice(address: &address) && device === copied(device) && IOBluetoothDevice(addressString: "x") == nil)
-precondition(device.name == nil && !device.isPaired() && !device.isConnected() && device.rssi() == 127 && device.classOfDevice == 0 && device.services == nil)
-precondition(device.openConnection() == noDevice && device.closeConnection() == noDevice && !device.isHandsFreeDevice)
-var opened: IOBluetoothRFCOMMChannel?
-precondition(device.openRFCOMMChannelSync(&opened, withChannelID: 1, delegate: nil) == unsupported && opened == nil)
-
-final class Target: NSObject {
-    var log: [String] = []
-    @objc func connectionComplete(_ device: IOBluetoothDevice, status: IOReturn) { log.append("connection \(status == noDevice)") }
-    @objc func remoteNameRequestComplete(_ device: IOBluetoothDevice, status: IOReturn) { log.append("name \(status == noDevice)") }
-    @objc func sdpQueryComplete(_ device: IOBluetoothDevice, status: IOReturn) { log.append("services \(status == noDevice)") }
-}
-let target = Target()
-precondition(device.performSDPQuery(target) == 0 && device.remoteNameRequest(target) == 0 && target.log.isEmpty)
-settle()
-precondition(target.log == ["services true", "name true"])
-precondition(device.openConnection(target) == 0)
-settle()
-precondition(target.log.last == "connection true")
-
-let inquiry = IOBluetoothDeviceInquiry(delegate: target)!
-precondition(inquiry.inquiryLength == 10 && inquiry.updateNewDeviceNames && inquiry.delegate as AnyObject === target)
-precondition(inquiry.start() == noDevice && inquiry.stop() == 0 && inquiry.foundDevices().isEmpty)
-let pair = IOBluetoothDevicePair(device: device)!
-precondition(pair.device() === device && pair.start() == unsupported)
+if mode == nil { testClassic() } else { testNoController() }
 
 // Files.
 precondition(IOBluetoothIsFileAppleDesignatedPIMData("a.vcf") && !IOBluetoothIsFileAppleDesignatedPIMData("a.txt"))
@@ -113,4 +101,4 @@ try Data().write(to: folder.appendingPathComponent("a.txt"))
 precondition(IOBluetoothGetUniqueFileNameAndPath("a.txt", folder.path) == folder.path + "/a#1.txt")
 precondition(IOBluetoothGetUniqueFileNameAndPath("b.txt", folder.path) == folder.path + "/b.txt" && IOBluetoothGetUniqueFileNameAndPath(nil, folder.path) == nil)
 try FileManager.default.removeItem(at: folder)
-print("IOBluetooth tests passed")
+if mode == nil { print("IOBluetooth tests passed") }

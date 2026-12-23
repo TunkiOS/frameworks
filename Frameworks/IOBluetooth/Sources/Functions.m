@@ -37,9 +37,19 @@ IOReturn IOBluetoothRemoveSCOAudioDevice(IOBluetoothDeviceRef device) { return k
 IOBluetoothUserNotificationRef IOBluetoothL2CAPChannelRegisterForChannelCloseNotification(IOBluetoothL2CAPChannelRef channel,
                                                                                         IOBluetoothUserNotificationCallback callback,
                                                                                         void *context) {
-    return NULL;
+    if (!channel || !callback) return NULL;
+    id wanted = (__bridge id)(void *)channel;
+    IOBluetoothUserNotification *notification = [IOBluetoothUserNotification
+        notificationFor:BTOccasionChannelClose
+                calling:^(IOBluetoothUserNotification *notification, id object) {
+                    callback(context, (__bridge void *)notification, (__bridge void *)object);
+                }
+               matching:^(id object) { return (BOOL)(object == wanted); }];
+    return (__bridge void *)notification;
 }
-void IOBluetoothUserNotificationUnregister(IOBluetoothUserNotificationRef notification) {}
+void IOBluetoothUserNotificationUnregister(IOBluetoothUserNotificationRef notification) {
+    [(__bridge IOBluetoothUserNotification *)(void *)notification unregister];
+}
 
 #pragma mark Preferences
 

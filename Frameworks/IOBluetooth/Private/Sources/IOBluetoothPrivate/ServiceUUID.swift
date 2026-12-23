@@ -12,6 +12,19 @@ public struct ServiceUUID: Sendable {
 
     public init(_ short: UInt16) { bytes = [UInt8(short >> 8), UInt8(truncatingIfNeeded: short)] }
 
+    /// Reads an identifier of 4, 8 or 32 digits, the last with or without hyphens.
+    public init?(text: String) {
+        let digits = text.filter { $0 != "-" }.compactMap(\.hexDigitValue)
+        guard digits.count == text.filter({ $0 != "-" }).count, digits.count % 2 == 0 else { return nil }
+        self.init(bytes: stride(from: 0, to: digits.count, by: 2).map { UInt8(digits[$0] << 4 | digits[$0 + 1]) })
+    }
+
+    /// The digits of the form of 16 bytes, with hyphens.
+    public var text: String {
+        let digits = full.map(hexadecimal)
+        return [0..<4, 4..<6, 6..<8, 8..<10, 10..<16].map { digits[$0].joined() }.joined(separator: "-")
+    }
+
     /// The form of 16 bytes.
     public var full: [UInt8] {
         switch bytes.count {
