@@ -593,24 +593,6 @@ NSArray<ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransport> * _Non
 - (ASAuthorizationWebBrowserPublicKeyCredentialManagerAuthorizationState)authorizationStateForPlatformCredentials { Stop(__func__); }
 @end
 
-@implementation ASCredentialIdentityStore
-+ (ASCredentialIdentityStore *)sharedStore { Stop(__func__); }
-- (void)getCredentialIdentityStoreStateWithCompletion:(nonnull void (^)(ASCredentialIdentityStoreState * _Nonnull))completion { Stop(__func__); }
-- (void)getCredentialIdentitiesForService:(nullable ASCredentialServiceIdentifier *)serviceIdentifier credentialIdentityTypes:(ASCredentialIdentityTypes)credentialIdentityTypes completionHandler:(nonnull void (^)(NSArray<id<ASCredentialIdentity>> * _Nonnull))completionHandler { Stop(__func__); }
-- (void)saveCredentialIdentities:(nonnull NSArray<ASPasswordCredentialIdentity *> *)credentialIdentities completion:(void (^ _Nullable)(BOOL, NSError * _Nullable))completion { Stop(__func__); }
-- (void)saveCredentialIdentityEntries:(nonnull NSArray<id<ASCredentialIdentity>> *)credentialIdentities completion:(void (^ _Nullable)(BOOL, NSError * _Nullable))completion { Stop(__func__); }
-- (void)removeCredentialIdentities:(nonnull NSArray<ASPasswordCredentialIdentity *> *)credentialIdentities completion:(void (^ _Nullable)(BOOL, NSError * _Nullable))completion { Stop(__func__); }
-- (void)removeCredentialIdentityEntries:(nonnull NSArray<id<ASCredentialIdentity>> *)credentialIdentities completion:(void (^ _Nullable)(BOOL, NSError * _Nullable))completion { Stop(__func__); }
-- (void)removeAllCredentialIdentitiesWithCompletion:(void (^ _Nullable)(BOOL, NSError * _Nullable))completion { Stop(__func__); }
-- (void)replaceCredentialIdentitiesWithIdentities:(nonnull NSArray<ASPasswordCredentialIdentity *> *)newCredentialIdentities completion:(void (^ _Nullable)(BOOL, NSError * _Nullable))completion { Stop(__func__); }
-- (void)replaceCredentialIdentityEntries:(nonnull NSArray<id<ASCredentialIdentity>> *)newCredentialIdentities completion:(void (^ _Nullable)(BOOL, NSError * _Nullable))completion { Stop(__func__); }
-@end
-
-@implementation ASCredentialIdentityStoreState
-- (BOOL)isEnabled { Stop(__func__); }
-- (BOOL)supportsIncrementalUpdates { Stop(__func__); }
-@end
-
 @implementation ASCredentialProviderExtensionContext
 - (void)completeRequestWithSelectedCredential:(nonnull ASPasswordCredential *)credential completionHandler:(void (^ _Nullable)(BOOL))completionHandler { Stop(__func__); }
 - (void)completeAssertionRequestWithSelectedPasskeyCredential:(nonnull ASPasskeyAssertionCredential *)credential completionHandler:(void (^ _Nullable)(BOOL))completionHandler { Stop(__func__); }
@@ -638,70 +620,6 @@ NSArray<ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransport> * _Non
 - (void)reportUnusedPasswordCredentialForDomain:(nonnull NSString *)domain userName:(nonnull NSString *)userName { Stop(__func__); }
 @end
 
-@implementation ASCredentialServiceIdentifier
-- (nonnull instancetype)initWithIdentifier:(nonnull NSString *)identifier type:(ASCredentialServiceIdentifierType)type { Stop(__func__); }
-- (nonnull instancetype)initWithIdentifier:(nonnull NSString *)identifier type:(ASCredentialServiceIdentifierType)type displayName:(nonnull NSString *)displayName { Stop(__func__); }
-- (NSString *)displayName { Stop(__func__); }
-- (NSString *)identifier { Stop(__func__); }
-- (ASCredentialServiceIdentifierType)type { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-+ (BOOL)supportsSecureCoding { Stop(__func__); }
-@end
-
-@implementation ASOneTimeCodeCredential
-+ (nonnull instancetype)credentialWithCode:(nonnull NSString *)code { Stop(__func__); }
-- (nonnull instancetype)initWithCode:(nonnull NSString *)code { Stop(__func__); }
-- (NSString *)code { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-+ (BOOL)supportsSecureCoding { Stop(__func__); }
-@end
-
-@implementation ASOneTimeCodeCredentialIdentity
-- (nonnull instancetype)initWithServiceIdentifier:(nonnull ASCredentialServiceIdentifier *)serviceIdentifier label:(nonnull NSString *)label recordIdentifier:(nullable NSString *)recordIdentifier { Stop(__func__); }
-- (NSString *)label { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-+ (BOOL)supportsSecureCoding { Stop(__func__); }
-- (ASCredentialServiceIdentifier *)serviceIdentifier { Stop(__func__); }
-- (NSString *)user { Stop(__func__); }
-- (NSString *)recordIdentifier { Stop(__func__); }
-- (NSInteger)rank { Stop(__func__); }
-- (void)setRank:(NSInteger)value { Stop(__func__); }
-@end
-
-@implementation ASOneTimeCodeCredentialRequest
-- (nonnull instancetype)initWithCredentialIdentity:(nonnull ASOneTimeCodeCredentialIdentity *)credentialIdentity { Stop(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-+ (BOOL)supportsSecureCoding { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-- (ASCredentialRequestType)type { Stop(__func__); }
-- (id<ASCredentialIdentity>)credentialIdentity { Stop(__func__); }
-@end
-
-@implementation ASPasskeyAssertionCredential
-- (nonnull instancetype)initWithUserHandle:(nonnull NSData *)userHandle relyingParty:(nonnull NSString *)relyingParty signature:(nonnull NSData *)signature clientDataHash:(nonnull NSData *)clientDataHash authenticatorData:(nonnull NSData *)authenticatorData credentialID:(nonnull NSData *)credentialID { Stop(__func__); }
-- (nonnull instancetype)initWithUserHandle:(nonnull NSData *)userHandle relyingParty:(nonnull NSString *)relyingParty signature:(nonnull NSData *)signature clientDataHash:(nonnull NSData *)clientDataHash authenticatorData:(nonnull NSData *)authenticatorData credentialID:(nonnull NSData *)credentialID extensionOutput:(nullable ASPasskeyAssertionCredentialExtensionOutput *)extensionOutput { Stop(__func__); }
-+ (nonnull instancetype)credentialWithUserHandle:(nonnull NSData *)userHandle relyingParty:(nonnull NSString *)relyingParty signature:(nonnull NSData *)signature clientDataHash:(nonnull NSData *)clientDataHash authenticatorData:(nonnull NSData *)authenticatorData credentialID:(nonnull NSData *)credentialID { Stop(__func__); }
-- (NSData *)userHandle { Stop(__func__); }
-- (NSString *)relyingParty { Stop(__func__); }
-- (NSData *)signature { Stop(__func__); }
-- (NSData *)clientDataHash { Stop(__func__); }
-- (NSData *)authenticatorData { Stop(__func__); }
-- (NSData *)credentialID { Stop(__func__); }
-- (ASPasskeyAssertionCredentialExtensionOutput *)extensionOutput { Stop(__func__); }
-- (void)setExtensionOutput:(ASPasskeyAssertionCredentialExtensionOutput *)value { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-+ (BOOL)supportsSecureCoding { Stop(__func__); }
-@end
-
 @implementation ASPasskeyAssertionCredentialExtensionInput
 - (ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput *)largeBlob { Stop(__func__); }
 - (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
@@ -719,44 +637,6 @@ NSArray<ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransport> * _Non
 + (BOOL)supportsSecureCoding { Stop(__func__); }
 @end
 
-@implementation ASPasskeyCredentialIdentity
-- (nonnull instancetype)initWithRelyingPartyIdentifier:(nonnull NSString *)relyingPartyIdentifier userName:(nonnull NSString *)userName credentialID:(nonnull NSData *)credentialID userHandle:(nonnull NSData *)userHandle recordIdentifier:(nullable NSString *)recordIdentifier { Stop(__func__); }
-+ (nonnull instancetype)identityWithRelyingPartyIdentifier:(nonnull NSString *)relyingPartyIdentifier userName:(nonnull NSString *)userName credentialID:(nonnull NSData *)credentialID userHandle:(nonnull NSData *)userHandle recordIdentifier:(nullable NSString *)recordIdentifier { Stop(__func__); }
-- (NSString *)relyingPartyIdentifier { Stop(__func__); }
-- (NSString *)userName { Stop(__func__); }
-- (NSData *)credentialID { Stop(__func__); }
-- (NSData *)userHandle { Stop(__func__); }
-- (NSString *)recordIdentifier { Stop(__func__); }
-- (NSInteger)rank { Stop(__func__); }
-- (void)setRank:(NSInteger)value { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-+ (BOOL)supportsSecureCoding { Stop(__func__); }
-- (ASCredentialServiceIdentifier *)serviceIdentifier { Stop(__func__); }
-- (NSString *)user { Stop(__func__); }
-@end
-
-@implementation ASPasskeyCredentialRequest
-- (nonnull instancetype)initWithCredentialIdentity:(nonnull ASPasskeyCredentialIdentity *)credentialIdentity clientDataHash:(nonnull NSData *)clientDataHash userVerificationPreference:(nonnull ASAuthorizationPublicKeyCredentialUserVerificationPreference)userVerificationPreference supportedAlgorithms:(nonnull NSArray<NSNumber *> *)supportedAlgorithms { Stop(__func__); }
-- (nonnull instancetype)initWithCredentialIdentity:(nonnull ASPasskeyCredentialIdentity *)credentialIdentity clientDataHash:(nonnull NSData *)clientDataHash userVerificationPreference:(nonnull ASAuthorizationPublicKeyCredentialUserVerificationPreference)userVerificationPreference supportedAlgorithms:(nonnull NSArray<NSNumber *> *)supportedAlgorithms assertionExtensionInput:(nullable ASPasskeyAssertionCredentialExtensionInput *)assertionExtensionInput { Stop(__func__); }
-- (nonnull instancetype)initWithCredentialIdentity:(nonnull ASPasskeyCredentialIdentity *)credentialIdentity clientDataHash:(nonnull NSData *)clientDataHash userVerificationPreference:(nonnull ASAuthorizationPublicKeyCredentialUserVerificationPreference)userVerificationPreference supportedAlgorithms:(nonnull NSArray<NSNumber *> *)supportedAlgorithms registrationExtensionInput:(nullable ASPasskeyRegistrationCredentialExtensionInput *)registrationExtensionInput { Stop(__func__); }
-+ (nonnull instancetype)requestWithCredentialIdentity:(nonnull ASPasskeyCredentialIdentity *)credentialIdentity clientDataHash:(nonnull NSData *)clientDataHash userVerificationPreference:(nonnull ASAuthorizationPublicKeyCredentialUserVerificationPreference)userVerificationPreference supportedAlgorithms:(nonnull NSArray<NSNumber *> *)supportedAlgorithms { Stop(__func__); }
-- (NSData *)clientDataHash { Stop(__func__); }
-- (ASAuthorizationPublicKeyCredentialUserVerificationPreference)userVerificationPreference { Stop(__func__); }
-- (void)setUserVerificationPreference:(ASAuthorizationPublicKeyCredentialUserVerificationPreference)value { Stop(__func__); }
-- (NSArray<NSNumber *> *)supportedAlgorithms { Stop(__func__); }
-- (NSArray<ASAuthorizationPlatformPublicKeyCredentialDescriptor *> *)excludedCredentials { Stop(__func__); }
-- (ASPasskeyAssertionCredentialExtensionInput *)assertionExtensionInput { Stop(__func__); }
-- (ASPasskeyRegistrationCredentialExtensionInput *)registrationExtensionInput { Stop(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-+ (BOOL)supportsSecureCoding { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-- (ASCredentialRequestType)type { Stop(__func__); }
-- (id<ASCredentialIdentity>)credentialIdentity { Stop(__func__); }
-@end
-
 @implementation ASPasskeyCredentialRequestParameters
 - (NSString *)relyingPartyIdentifier { Stop(__func__); }
 - (NSData *)clientDataHash { Stop(__func__); }
@@ -767,22 +647,6 @@ NSArray<ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransport> * _Non
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
 + (BOOL)supportsSecureCoding { Stop(__func__); }
 - (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-@end
-
-@implementation ASPasskeyRegistrationCredential
-- (nonnull instancetype)initWithRelyingParty:(nonnull NSString *)relyingParty clientDataHash:(nonnull NSData *)clientDataHash credentialID:(nonnull NSData *)credentialID attestationObject:(nonnull NSData *)attestationObject { Stop(__func__); }
-- (nonnull instancetype)initWithRelyingParty:(nonnull NSString *)relyingParty clientDataHash:(nonnull NSData *)clientDataHash credentialID:(nonnull NSData *)credentialID attestationObject:(nonnull NSData *)attestationObject extensionOutput:(nullable ASPasskeyRegistrationCredentialExtensionOutput *)extensionOutput { Stop(__func__); }
-+ (nonnull instancetype)credentialWithRelyingParty:(nonnull NSString *)relyingParty clientDataHash:(nonnull NSData *)clientDataHash credentialID:(nonnull NSData *)credentialID attestationObject:(nonnull NSData *)attestationObject { Stop(__func__); }
-- (NSString *)relyingParty { Stop(__func__); }
-- (NSData *)clientDataHash { Stop(__func__); }
-- (NSData *)credentialID { Stop(__func__); }
-- (NSData *)attestationObject { Stop(__func__); }
-- (ASPasskeyRegistrationCredentialExtensionOutput *)extensionOutput { Stop(__func__); }
-- (void)setExtensionOutput:(ASPasskeyRegistrationCredentialExtensionOutput *)value { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-+ (BOOL)supportsSecureCoding { Stop(__func__); }
 @end
 
 @implementation ASPasskeyRegistrationCredentialExtensionInput
@@ -800,42 +664,6 @@ NSArray<ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransport> * _Non
 - (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
 - (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
 + (BOOL)supportsSecureCoding { Stop(__func__); }
-@end
-
-@implementation ASPasswordCredential
-- (nonnull instancetype)initWithUser:(nonnull NSString *)user password:(nonnull NSString *)password { Stop(__func__); }
-+ (nonnull instancetype)credentialWithUser:(nonnull NSString *)user password:(nonnull NSString *)password { Stop(__func__); }
-- (NSString *)user { Stop(__func__); }
-- (NSString *)password { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-+ (BOOL)supportsSecureCoding { Stop(__func__); }
-@end
-
-@implementation ASPasswordCredentialIdentity
-- (nonnull instancetype)initWithServiceIdentifier:(nonnull ASCredentialServiceIdentifier *)serviceIdentifier user:(nonnull NSString *)user recordIdentifier:(nullable NSString *)recordIdentifier { Stop(__func__); }
-+ (nonnull instancetype)identityWithServiceIdentifier:(nonnull ASCredentialServiceIdentifier *)serviceIdentifier user:(nonnull NSString *)user recordIdentifier:(nullable NSString *)recordIdentifier { Stop(__func__); }
-- (ASCredentialServiceIdentifier *)serviceIdentifier { Stop(__func__); }
-- (NSString *)user { Stop(__func__); }
-- (NSString *)recordIdentifier { Stop(__func__); }
-- (NSInteger)rank { Stop(__func__); }
-- (void)setRank:(NSInteger)value { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-+ (BOOL)supportsSecureCoding { Stop(__func__); }
-@end
-
-@implementation ASPasswordCredentialRequest
-- (nonnull instancetype)initWithCredentialIdentity:(nonnull ASPasswordCredentialIdentity *)credentialIdentity { Stop(__func__); }
-+ (nonnull instancetype)requestWithCredentialIdentity:(nonnull ASPasswordCredentialIdentity *)credentialIdentity { Stop(__func__); }
-- (void)encodeWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-- (nullable instancetype)initWithCoder:(nonnull NSCoder *)coder { Stop(__func__); }
-+ (BOOL)supportsSecureCoding { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-- (ASCredentialRequestType)type { Stop(__func__); }
-- (id<ASCredentialIdentity>)credentialIdentity { Stop(__func__); }
 @end
 
 @implementation ASPublicKeyCredentialClientData
@@ -856,26 +684,6 @@ NSArray<ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransport> * _Non
 + (void)requestToTurnOnCredentialProviderExtensionWithCompletionHandler:(nonnull void (^)(BOOL))completionHandler { Stop(__func__); }
 @end
 
-@implementation ASWebAuthenticationSession
-- (nonnull instancetype)initWithURL:(nonnull NSURL *)URL callbackURLScheme:(nullable NSString *)callbackURLScheme completionHandler:(nonnull ASWebAuthenticationSessionCompletionHandler)completionHandler { Stop(__func__); }
-- (nonnull instancetype)initWithURL:(nonnull NSURL *)URL callback:(nonnull ASWebAuthenticationSessionCallback *)callback completionHandler:(nonnull ASWebAuthenticationSessionCompletionHandler)completionHandler { Stop(__func__); }
-- (id<ASWebAuthenticationPresentationContextProviding>)presentationContextProvider { Stop(__func__); }
-- (void)setPresentationContextProvider:(id<ASWebAuthenticationPresentationContextProviding>)value { Stop(__func__); }
-- (BOOL)prefersEphemeralWebBrowserSession { Stop(__func__); }
-- (void)setPrefersEphemeralWebBrowserSession:(BOOL)value { Stop(__func__); }
-- (NSDictionary<NSString *,NSString *> *)additionalHeaderFields { Stop(__func__); }
-- (void)setAdditionalHeaderFields:(NSDictionary<NSString *,NSString *> *)value { Stop(__func__); }
-- (BOOL)canStart { Stop(__func__); }
-- (BOOL)start { Stop(__func__); }
-- (void)cancel { Stop(__func__); }
-@end
-
-@implementation ASWebAuthenticationSessionCallback
-+ (nonnull instancetype)callbackWithCustomScheme:(nonnull NSString *)customScheme { Stop(__func__); }
-+ (nonnull instancetype)callbackWithHTTPSHost:(nonnull NSString *)host path:(nonnull NSString *)path { Stop(__func__); }
-- (BOOL)matchesURL:(nonnull NSURL *)url { Stop(__func__); }
-@end
-
 @implementation ASWebAuthenticationSessionRequest
 - (NSUUID *)UUID { Stop(__func__); }
 - (NSURL *)URL { Stop(__func__); }
@@ -893,9 +701,3 @@ NSArray<ASAuthorizationSecurityKeyPublicKeyCredentialDescriptorTransport> * _Non
 - (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
 @end
 
-@implementation ASWebAuthenticationSessionWebBrowserSessionManager
-+ (ASWebAuthenticationSessionWebBrowserSessionManager *)sharedManager { Stop(__func__); }
-- (id<ASWebAuthenticationSessionWebBrowserSessionHandling>)sessionHandler { Stop(__func__); }
-- (void)setSessionHandler:(id<ASWebAuthenticationSessionWebBrowserSessionHandling>)value { Stop(__func__); }
-- (BOOL)wasLaunchedByAuthenticationServices { Stop(__func__); }
-@end
