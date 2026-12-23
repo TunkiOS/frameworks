@@ -14,6 +14,8 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 /// Makes an empty header or footer view, to be reused under an identifier.
 - (instancetype)initWithReuseIdentifier:(nullable NSString *)reuseIdentifier NS_DESIGNATED_INITIALIZER;
+/// Reads a header or footer view from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// The view the content goes in; it fills the view.
 @property (nonatomic, readonly, strong) UIView *contentView;
