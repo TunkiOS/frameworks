@@ -312,6 +312,14 @@ targets += [
     .target(name: "AVFAudioPrivate", dependencies: audioEngine, path: "Frameworks/AVFAudio/Private/Sources/AVFAudioPrivate"),
     .testTarget(name: "AVFAudioPrivateTests", dependencies: ["AVFAudioPrivate"], path: "Frameworks/AVFAudio/Private/Tests/AVFAudioPrivateTests"),
 ]
+// AudioToolbox's logic, over the codecs of the media engine. It is a dynamic library, which the framework links.
+let toolboxEngine: [Target.Dependency] = Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] != nil ? [] :
+    ["MediaCore", "MediaLog", "AudioCodec"].map { .product(name: $0, package: "Media", condition: .when(platforms: [.macOS, .linux])) }
+products.append(.library(name: "AudioToolboxPrivate", type: .dynamic, targets: ["AudioToolboxPrivate"]))
+targets += [
+    .target(name: "AudioToolboxPrivate", dependencies: toolboxEngine, path: "Frameworks/AudioToolbox/Private/Sources/AudioToolboxPrivate"),
+    .testTarget(name: "AudioToolboxPrivateTests", dependencies: ["AudioToolboxPrivate"], path: "Frameworks/AudioToolbox/Private/Tests/AudioToolboxPrivateTests"),
+]
 // AVFoundation's logic, over the media engine's codecs, files and playback. It is a dynamic library, which the framework links.
 // Nothing of it works without the engine, which iOS doesn't have here.
 if Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] == nil {
