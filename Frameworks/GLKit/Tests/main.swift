@@ -1,7 +1,12 @@
-import AppKit
 import GLKit
 import ImageIO
+#if os(macOS)
+import AppKit
 import OpenGL.GL3
+#else
+import OpenGLES.ES3
+import UIKit
+#endif
 import UniformTypeIdentifiers
 
 // The expected values were recorded from Apple's GLKit on macOS 27.0.
@@ -133,6 +138,9 @@ func png(_ image: CGImage) -> Data {
     check(CGImageDestinationFinalize(destination), "a PNG file")
     return data as Data
 }
+let color = png(picture(2, 2))
+
+#if os(macOS)
 /// The texels of a texture's level or face, as red, green, blue and alpha.
 func texels(_ texture: GLKTextureInfo, face: Int = 0) -> [UInt8] {
     let isCube = texture.target == GLenum(GL_TEXTURE_CUBE_MAP)
@@ -155,7 +163,6 @@ func parameter(_ texture: GLKTextureInfo, _ name: Int32) -> GLint {
     return value
 }
 
-let color = png(picture(2, 2))
 let counting: [UInt8] = [100, 103, 106, 109, 112, 115, 118, 121, 124, 127, 130, 133, 136, 139, 142, 145]
 
 func testTextures() throws {
@@ -251,8 +258,11 @@ func testWithoutWaiting(_ context: NSOpenGLContext, _ file: String) {
     check(texels(texture!) == counting, "shared with the context")
 }
 
+#endif
+
 testMath()
 testMatrixStack()
+#if os(macOS)
 let attributes = [NSOpenGLPFAOpenGLProfile, NSOpenGLProfileVersion3_2Core, NSOpenGLPFAColorSize, 24, 0].map { NSOpenGLPixelFormatAttribute($0) }
 if let pixelFormat = NSOpenGLPixelFormat(attributes: attributes), let context = NSOpenGLContext(format: pixelFormat, share: nil) {
     NSOpenGLContext.clearCurrentContext()
@@ -278,3 +288,7 @@ if let pixelFormat = NSOpenGLPixelFormat(attributes: attributes), let context = 
 } else {
     print("GLKit tests passed, without those that need OpenGL")
 }
+#else
+try testOpenGLES()
+print("GLKit tests passed")
+#endif
