@@ -833,8 +833,12 @@ The stub policy:
   definition of the last).
 - A member the SDK declares again on a subclass gets no stub when a
   hand-written superclass declares it, so the subclass inherits the behavior
-  (a `UISearchBar`'s `tintColor`, a `UILabel`'s `userInteractionEnabled`,
-  the initializers of `UIPasteControl` and the controllers).
+  (the initializers of `UIPasteControl`). The hand-written headers declare
+  the others again themselves: the archive initializers of collection and
+  table views, cells and header-footer views, the table view controller's
+  nib initializer, a `UILabel`'s `userInteractionEnabled`, a `UISearchBar`'s
+  `tintColor` and `inputAssistantItem` (the field's, as on Mac Catalyst
+  27.0), and the typed `delegate` of the image picker and video editor.
 - `NSCoding` is adopted that way too, so archives are not read: a Swift
   subclass of `UIView` or `UIViewController` that has its own initializers must
   provide `init(coder:)`, as with the system's UIKit.
@@ -920,9 +924,7 @@ What is not written, and what each waits on:
 - **Archives.** `UIViewController`'s coding, so tab bar controllers are not
   archived either; image configurations do not archive their traits.
 - **Not yet written.** Appearance proxies of bar items (no class has
-  `UIAppearance` proxies yet), and the `tabAccessoryEnvironment` and
-  `splitViewControllerLayoutEnvironment` setters of the Objective-C
-  `UIMutableTraits` protocol (Swift has them through the trait subscript).
+  `UIAppearance` proxies yet).
 - **Text.** Touch and pointer editing gestures, drag and drop and data
   detection in text fields and views, typing into a search bar, TextKit
   typesetters, attachment views, vertical layout, hyphenation and text block
