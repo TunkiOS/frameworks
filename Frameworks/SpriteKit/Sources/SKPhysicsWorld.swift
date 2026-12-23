@@ -21,6 +21,8 @@ extension SKPhysicsWorld {
     @nonobjc final fileprivate var sceneBox: SKWeakReference<SpriteGraph.Scene>? = nil
     /// The joints added to this world, which keeps them alive.
     @nonobjc final fileprivate var addedJoints: [SKPhysicsJoint] = []
+    /// The bodies an archive gave this world, kept alive for it.
+    @nonobjc final fileprivate var archivedBodies: [SKPhysicsBody] = []
     /// The engine world behind this one, made on first use for a world that is not a scene's.
     @nonobjc final var engineWorld: PhysicsWorld {
         if let world = storedWorld { return world }
@@ -97,9 +99,25 @@ extension SKPhysicsWorld {
         }
     }
     @objc(init) public required override init() { super.init() }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// Reads the gravity, the speed, the bodies and the joints.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        let pull = coder.archivedPoint(forKey: "gravity")
+        gravity = CGVector(dx: pull.x, dy: pull.y)
+        speed = coder.number("speedMultiplier", 1)
+        engineWorld.bodies = coder.objects(of: SKPhysicsBody.self, forKey: "_bodies").map(\.engineBody)
+        archivedBodies = coder.objects(of: SKPhysicsBody.self, forKey: "_bodies")
+        for joint in coder.objects(of: SKPhysicsJoint.self, forKey: "_joints") { add(joint) }
+    }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the gravity, the speed, the bodies and the joints.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        syncBodies()
+        coder.archive(CGPoint(x: gravity.dx, y: gravity.dy), forKey: "gravity")
+        coder.encode(Double(speed), forKey: "speedMultiplier")
+        coder.encode(engineWorld.bodies.map { SKPhysicsLinks.wrapper(for: $0) } as NSArray, forKey: "_bodies")
+        coder.encode(addedJoints as NSArray, forKey: "_joints")
+    }
 }
 
 @MainActor extension SKPhysicsWorld {
@@ -129,6 +147,22 @@ extension SKPhysicsWorld {
         wrapper.sceneBox = SKWeakReference(scene)
         hosted?.physicsWrapper = wrapper
         return wrapper
+    }
+
+    /// Takes the settings and joints of a world read from an archive. The bodies come with the scene's nodes.
+    @nonobjc final func take(_ source: SKPhysicsWorld) {
+        gravity = source.gravity
+        speed = source.speed
+        let joints = source.addedJoints
+        source.removeAllJoints()
+        source.engineWorld.bodies = []
+        source.archivedBodies = []
+        // The bodies are where their nodes are before the joints take hold of them.
+        syncBodies()
+        for joint in joints {
+            joint.refit()
+            add(joint)
+        }
     }
 
     /// Puts the bodies of the scene's nodes in the engine's world, where the scene would at its
