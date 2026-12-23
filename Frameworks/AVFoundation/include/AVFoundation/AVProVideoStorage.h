@@ -2,15 +2,19 @@
 #include <os/availability.h>
 #import <AVFoundation/AVFCapture.h>
 
+/// Why storage for recording can't be changed.
 typedef NSString *AVProVideoStorageBusyReason __attribute__((swift_wrapper(enum))) __attribute__((swift_name("AVProVideoStorage.BusyReason"))) API_AVAILABLE(macos(27.0), ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(visionos, watchos);
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-extern const AVProVideoStorageBusyReason AVProVideoStorageBusyReasonAdjustingCapacity API_AVAILABLE(macos(27.0), ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(visionos, watchos);
-extern const AVProVideoStorageBusyReason AVProVideoStorageBusyReasonReplenishing API_AVAILABLE(macos(27.0), ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(visionos, watchos);
-extern const AVProVideoStorageBusyReason AVProVideoStorageBusyReasonCapturing API_AVAILABLE(macos(27.0), ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(visionos, watchos);
+/// Busy with this: adjusting capacity.
+extern const AVProVideoStorageBusyReason _Nonnull AVProVideoStorageBusyReasonAdjustingCapacity API_AVAILABLE(macos(27.0), ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(visionos, watchos);
+/// Busy with this: replenishing.
+extern const AVProVideoStorageBusyReason _Nonnull AVProVideoStorageBusyReasonReplenishing API_AVAILABLE(macos(27.0), ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(visionos, watchos);
+/// Busy with this: capturing.
+extern const AVProVideoStorageBusyReason _Nonnull AVProVideoStorageBusyReasonCapturing API_AVAILABLE(macos(27.0), ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(visionos, watchos);
 
 API_AVAILABLE(macos(27.0), ios(27.0), macCatalyst(27.0), tvos(27.0)) API_UNAVAILABLE(visionos, watchos)
 @interface AVProVideoStorage : NSObject
