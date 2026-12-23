@@ -1,0 +1,260 @@
+---
+Name: GameplayKit
+Classes:
+- Name: GKComponent
+  Methods:
+  - Selector: 'updateWithDeltaTime:'
+    MethodKind: Instance
+    SwiftName: 'update(deltaTime:)'
+- Name: GKComponentSystem
+  Methods:
+  - Selector: 'addComponentWithEntity:'
+    MethodKind: Instance
+    SwiftName: 'addComponent(foundIn:)'
+  - Selector: 'removeComponentWithEntity:'
+    MethodKind: Instance
+    SwiftName: 'removeComponent(foundIn:)'
+  - Selector: 'updateWithDeltaTime:'
+    MethodKind: Instance
+    SwiftName: 'update(deltaTime:)'
+- Name: GKCompositeBehavior
+  Methods:
+  - Selector: 'behaviorWithBehaviors:andWeights:'
+    MethodKind: Instance
+    SwiftName: 'init(behaviors:weights:)'
+- Name: GKDecisionNode
+  Methods:
+  - Selector: 'createBranchWithValue:attribute:'
+    MethodKind: Instance
+    SwiftName: 'createBranch(value:attribute:)'
+  - Selector: 'createBranchWithPredicate:attribute:'
+    MethodKind: Instance
+    SwiftName: 'createBranch(predicate:attribute:)'
+  - Selector: 'createBranchWithWeight:attribute:'
+    MethodKind: Instance
+    SwiftName: 'createBranch(weight:attribute:)'
+- Name: GKEntity
+  Methods:
+  - Selector: 'updateWithDeltaTime:'
+    MethodKind: Instance
+    SwiftName: 'update(deltaTime:)'
+- Name: GKGameModel
+  Methods:
+  - Selector: 'unapplyGameModelUpdate:'
+    MethodKind: Instance
+    SwiftName: 'unapply(_:)'
+- Name: GKGoal
+  Methods:
+  - Selector: 'goalToSeekAgent:'
+    MethodKind: Instance
+    SwiftName: 'init(toSeek:)'
+  - Selector: 'goalToFleeAgent:'
+    MethodKind: Instance
+    SwiftName: 'init(toFlee:)'
+  - Selector: 'goalToInterceptAgent:maxPredictionTime:'
+    MethodKind: Instance
+    SwiftName: 'init(toIntercept:maxPredictionTime:)'
+- Name: GKGraph
+  Methods:
+  - Selector: 'initWithNodes:'
+    MethodKind: Instance
+    SwiftName: 'init(_:)'
+  - Selector: 'connectNodeToLowestCostNode:bidirectional:'
+    MethodKind: Instance
+    SwiftName: 'connectToLowestCostNode(node:bidirectional:)'
+  - Selector: 'removeNodes:'
+    MethodKind: Instance
+    SwiftName: 'remove(_:)'
+  - Selector: 'addNodes:'
+    MethodKind: Instance
+    SwiftName: 'add(_:)'
+- Name: GKGridGraph
+  Methods:
+  - Selector: 'nodeAtGridPosition:'
+    MethodKind: Instance
+    SwiftName: 'node(atGridPosition:)'
+  - Selector: 'connectNodeToAdjacentNodes:'
+    MethodKind: Instance
+    SwiftName: 'connectToAdjacentNodes(node:)'
+  - Selector: 'initWithNodes:'
+    MethodKind: Instance
+    SwiftName: 'init(_:)'
+- Name: GKMeshGraph
+  Methods:
+  - Selector: 'connectNodeUsingObstacles:'
+    MethodKind: Instance
+    SwiftName: 'connectUsingObstacles(node:)'
+  - Selector: 'initWithNodes:'
+    MethodKind: Instance
+    SwiftName: 'init(_:)'
+- Name: GKNoise
+  Methods:
+  - Selector: 'initWithNoiseSource:'
+    MethodKind: Instance
+    SwiftName: 'init(_:)'
+  - Selector: 'initWithNoiseSource:gradientColors:'
+    MethodKind: Instance
+    SwiftName: 'init(_:gradientColors:)'
+  - Selector: 'clampWithLowerBound:upperBound:'
+    MethodKind: Instance
+    SwiftName: 'clamp(lowerBound:upperBound:)'
+  - Selector: 'raiseToPower:'
+    MethodKind: Instance
+    SwiftName: 'raiseToPower(_:)'
+  - Selector: 'applyTurbulenceWithFrequency:power:roughness:seed:'
+    MethodKind: Instance
+    SwiftName: 'applyTurbulence(frequency:power:roughness:seed:)'
+  - Selector: 'remapValuesToCurveWithControlPoints:'
+    MethodKind: Instance
+    SwiftName: 'remapValues(toCurveWithControlPoints:)'
+  - Selector: 'remapValuesToTerracesWithPeaks:terracesInverted:'
+    MethodKind: Instance
+    SwiftName: 'remapValues(toTerracesWithPeaks:terracesInverted:)'
+  - Selector: 'addWithNoise:'
+    MethodKind: Instance
+    SwiftName: 'add(_:)'
+  - Selector: 'multiplyWithNoise:'
+    MethodKind: Instance
+    SwiftName: 'multiply(_:)'
+  - Selector: 'minimumWithNoise:'
+    MethodKind: Instance
+    SwiftName: 'minimum(_:)'
+  - Selector: 'maximumWithNoise:'
+    MethodKind: Instance
+    SwiftName: 'maximum(_:)'
+  - Selector: 'raiseToPowerWithNoise:'
+    MethodKind: Instance
+    SwiftName: 'raiseToPower(_:)'
+  - Selector: 'displaceXWithNoise:yWithNoise:zWithNoise:'
+    MethodKind: Instance
+    SwiftName: 'displaceWithNoises(x:y:z:)'
+- Name: GKNoiseMap
+  Methods:
+  - Selector: 'initWithNoise:'
+    MethodKind: Instance
+    SwiftName: 'init(_:)'
+  - Selector: 'initWithNoise:size:origin:sampleCount:seamless:'
+    MethodKind: Instance
+    SwiftName: 'init(_:size:origin:sampleCount:seamless:)'
+  - Selector: 'valueAtPosition:'
+    MethodKind: Instance
+    SwiftName: 'value(at:)'
+  - Selector: 'interpolatedValueAtPosition:'
+    MethodKind: Instance
+    SwiftName: 'interpolatedValue(at:)'
+  - Selector: 'setValue:atPosition:'
+    MethodKind: Instance
+    SwiftName: 'setValue(_:at:)'
+- Name: GKObstacleGraph
+  Methods:
+  - Selector: 'connectNodeUsingObstacles:'
+    MethodKind: Instance
+    SwiftName: 'connectUsingObstacles(node:)'
+  - Selector: 'connectNodeUsingObstacles:ignoringObstacles:'
+    MethodKind: Instance
+    SwiftName: 'connectUsingObstacles(node:ignoring:)'
+  - Selector: 'connectNodeUsingObstacles:ignoringBufferRadiusOfObstacles:'
+    MethodKind: Instance
+    SwiftName: 'connectUsingObstacles(node:ignoringBufferRadiusOf:)'
+  - Selector: 'initWithNodes:'
+    MethodKind: Instance
+    SwiftName: 'init(_:)'
+- Name: GKOctree
+  Methods:
+  - Selector: 'addElement:withPoint:'
+    MethodKind: Instance
+    SwiftName: 'add(_:at:)'
+  - Selector: 'addElement:withBox:'
+    MethodKind: Instance
+    SwiftName: 'add(_:in:)'
+  - Selector: 'elementsAtPoint:'
+    MethodKind: Instance
+    SwiftName: 'elements(at:)'
+  - Selector: 'removeElement:'
+    MethodKind: Instance
+    SwiftName: 'remove(_:)'
+  - Selector: 'removeElement:withNode:'
+    MethodKind: Instance
+    SwiftName: 'remove(_:using:)'
+- Name: GKQuadtree
+  Methods:
+  - Selector: 'addElement:withPoint:'
+    MethodKind: Instance
+    SwiftName: 'add(_:at:)'
+  - Selector: 'addElement:withQuad:'
+    MethodKind: Instance
+    SwiftName: 'add(_:in:)'
+  - Selector: 'elementsAtPoint:'
+    MethodKind: Instance
+    SwiftName: 'elements(at:)'
+  - Selector: 'removeElement:'
+    MethodKind: Instance
+    SwiftName: 'remove(_:)'
+  - Selector: 'removeElement:withNode:'
+    MethodKind: Instance
+    SwiftName: 'remove(_:using:)'
+- Name: NSArray
+  Methods:
+  - Selector: 'shuffledArrayWithRandomSource:'
+    MethodKind: Instance
+    SwiftName: 'shuffled(using:)'
+- Name: GKARC4RandomSource
+  Methods:
+  - Selector: 'dropValuesWithCount:'
+    MethodKind: Instance
+    SwiftName: 'dropValues(_:)'
+- Name: GKRuleSystem
+  Methods:
+  - Selector: 'addRule:'
+    MethodKind: Instance
+    SwiftName: 'add(_:)'
+  - Selector: 'addRulesFromArray:'
+    MethodKind: Instance
+    SwiftName: 'add(_:)'
+- Name: GKRule
+  Methods:
+  - Selector: 'evaluatePredicateWithSystem:'
+    MethodKind: Instance
+    SwiftName: 'evaluatePredicate(in:)'
+  - Selector: 'performActionWithSystem:'
+    MethodKind: Instance
+    SwiftName: 'performAction(in:)'
+  - Selector: 'ruleWithBlockPredicate:action:'
+    MethodKind: Instance
+    SwiftName: 'init(evaluator:action:)'
+- Name: GKState
+  Methods:
+  - Selector: 'didEnterWithPreviousState:'
+    MethodKind: Instance
+    SwiftName: 'didEnter(from:)'
+  - Selector: 'updateWithDeltaTime:'
+    MethodKind: Instance
+    SwiftName: 'update(deltaTime:)'
+  - Selector: 'willExitWithNextState:'
+    MethodKind: Instance
+    SwiftName: 'willExit(to:)'
+- Name: GKStateMachine
+  Methods:
+  - Selector: 'updateWithDeltaTime:'
+    MethodKind: Instance
+    SwiftName: 'update(deltaTime:)'
+  - Selector: 'canEnterState:'
+    MethodKind: Instance
+    SwiftName: 'canEnter(:_)'
+  - Selector: 'enterState:'
+    MethodKind: Instance
+    SwiftName: 'enter(_:)'
+  - Selector: 'stateForClass:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: SKTileMapNode
+  Methods:
+  - Selector: 'tileMapNodesWithTileSet:columns:rows:tileSize:fromNoiseMap:tileTypeNoiseMapThresholds:'
+    MethodKind: Class
+    SwiftName: 'tileMapNodes(tileSet:columns:rows:tileSize:from:tileTypeNoiseMapThresholds:)'
+Protocols:
+- Name: GKRandom
+  Methods:
+  - Selector: 'nextIntWithUpperBound:'
+    MethodKind: Instance
+    SwiftName: 'nextInt(upperBound:)'
