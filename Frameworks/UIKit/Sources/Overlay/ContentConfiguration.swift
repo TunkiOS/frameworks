@@ -2,6 +2,7 @@
 // cell, header or footer, with the styles the system starts them from. The
 // styles' values were recorded from the system's UIKit on Mac Catalyst 27.0.
 import Foundation
+import UIKitPrivate
 
 /// The colors list content starts from, as the system's label colors resolve
 /// on Mac Catalyst in the light appearance.
@@ -257,6 +258,24 @@ public struct UIListContentConfiguration : UIKit.UIContentConfiguration, Swift.H
       configuration.textProperties.color = _UIListContentColors.secondary
     }
     return configuration
+  }
+
+  /// The least height a row keeps for this content in an environment: set by the content's
+  /// style and the idiom, never by the text, image or margins.
+  public func _minimumHeight(for traitCollection: UITraitCollection) -> CoreFoundation.CGFloat {
+    let style: ListContentMinimumHeight.Style
+    switch _style {
+    case .cell: style = .cell
+    case .sidebar: style = .sidebar
+    case .section: style = .section
+    }
+    let idiom = ListContentMinimumHeight.Idiom(rawValue: traitCollection.userInterfaceIdiom.rawValue) ?? .phone
+    #if targetEnvironment(macCatalyst)
+    let padScale = ListContentMinimumHeight.catalystPadScale
+    #else
+    let padScale: CoreFoundation.CGFloat = 1
+    #endif
+    return ListContentMinimumHeight.height(style: style, idiom: idiom, padScale: padScale)
   }
 
   /// A view that shows this content.
