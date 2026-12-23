@@ -1,0 +1,1 @@
+CI builds and tests this framework by itself for Mac Catalyst too, and the package leaves it out.

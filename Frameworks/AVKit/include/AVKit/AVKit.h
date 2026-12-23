@@ -4,9 +4,15 @@
 #import <TargetConditionals.h>
 #import <AVKit/AVKitDefines.h>
 #import <AVKit/AVKitCore.h>
-#import <AVKit/AVCaptureView.h>
 #import <AVKit/AVPictureInPictureController.h>
 #import <AVKit/AVPictureInPictureController_AVSampleBufferDisplayLayerSupport.h>
-#import <AVKit/AVPlayerView.h>
 #import <AVKit/AVRoutePickerView.h>
+#if TARGET_OS_OSX
+#import <AVKit/AVCaptureView.h>
 #import <AVKit/AVLegibleMediaOptionsMenuController.h>
+#import <AVKit/AVPlayerView.h>
+#else
+#import <AVKit/AVError.h>
+#import <AVKit/AVPictureInPictureController_VideoCallSupport.h>
+#import <AVKit/AVPlayerViewController.h>
+#endif
