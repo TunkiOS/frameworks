@@ -84,13 +84,6 @@ OSStatus CMTagCollectionCreateWithVideoOutputPreset(CFAllocatorRef _Nullable all
 - (NSURLResponse *)response { Stop(__func__); }
 @end
 
-@implementation AVAssetDownloadURLSession
-+ (nonnull AVAssetDownloadURLSession *)sessionWithConfiguration:(nonnull NSURLSessionConfiguration *)configuration assetDownloadDelegate:(nullable id<AVAssetDownloadDelegate>)delegate delegateQueue:(nullable NSOperationQueue *)delegateQueue { Stop(__func__); }
-- (nullable AVAssetDownloadTask *)assetDownloadTaskWithURLAsset:(nonnull AVURLAsset *)URLAsset assetTitle:(nonnull NSString *)title assetArtworkData:(nullable NSData *)artworkData options:(nullable NSDictionary<NSString *,id> *)options { Stop(__func__); }
-- (nullable AVAggregateAssetDownloadTask *)aggregateAssetDownloadTaskWithURLAsset:(nonnull AVURLAsset *)URLAsset mediaSelections:(nonnull NSArray<AVMediaSelection *> *)mediaSelections assetTitle:(nonnull NSString *)title assetArtworkData:(nullable NSData *)artworkData options:(nullable NSDictionary<NSString *,id> *)options { Stop(__func__); }
-- (nonnull AVAssetDownloadTask *)assetDownloadTaskWithConfiguration:(nonnull AVAssetDownloadConfiguration *)downloadConfiguration { Stop(__func__); }
-@end
-
 @implementation AVAssetExportSessionResumptionState
 - (BOOL)isResumptionConfigured { Stop(__func__); }
 - (BOOL)isResumingFromPreviousState { Stop(__func__); }

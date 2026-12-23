@@ -576,4 +576,20 @@ do {
     check(!file.isRecording && file.movieFragmentInterval == seconds(10, 1) && file.outputFileURL == nil, "a file output records nothing")
 }
 
+do {
+    final class Listener: NSObject, AVAssetDownloadDelegate {
+        var isInvalid = false
+        func urlSession(_ session: URLSession, didBecomeInvalidWithError error: Error?) { isInvalid = true }
+    }
+    let listener = Listener()
+    let session = AVAssetDownloadURLSession(configuration: .ephemeral, assetDownloadDelegate: listener, delegateQueue: .main)
+    check(session.delegate === listener && session.delegateQueue === OperationQueue.main, "a session for downloads")
+    session.sessionDescription = "Downloads"
+    check(session.sessionDescription == "Downloads", "it has a description")
+    let asset = AVURLAsset(url: URL(string: "https://example.invalid/movie.m3u8")!)
+    check(session.makeAssetDownloadTask(asset: asset, assetTitle: "Movie", assetArtworkData: nil, options: nil) == nil, "nothing is downloaded")
+    session.finishTasksAndInvalidate()
+    wait("the session ends") { listener.isInvalid }
+}
+
 print("AVFoundation: passed")
