@@ -34,8 +34,8 @@ public struct MetadataIdentifier: Equatable, Sendable {
         self.space = space
         switch key {
         case .text(let text):
-            guard let data = text.data(using: form == .utf8 || form == .other ? .utf8 : .macOSRoman) else { throw Self.badKey }
-            bytes = Array(data)
+            guard let encoded = form == .utf8 || form == .other ? Array(text.utf8) : MacRoman.bytes(of: text) else { throw Self.badKey }
+            bytes = encoded
         case .number(let number): bytes = withUnsafeBytes(of: number.bigEndian, Array.init)
         case .bytes(let given): bytes = given
         }
@@ -65,7 +65,7 @@ public struct MetadataIdentifier: Equatable, Sendable {
         switch Self.form(of: space) {
         // QUIRK: a text ends before its first byte of 0. Observed on macOS 27.0; textWithZero pins it.
         case .utf8: .text(String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self))
-        case .macRoman, .id3: .text(String(data: Data(bytes), encoding: .macOSRoman) ?? "")
+        case .macRoman, .id3: .text(MacRoman.text(of: bytes))
         case .fourBytes: .number(bytes.reduce(0) { $0 << 8 | Int32(truncatingIfNeeded: $1) })
         case .other: .bytes(bytes)
         }
