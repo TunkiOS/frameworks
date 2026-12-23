@@ -25,6 +25,9 @@ func imageTests() {
     equal(picture.settingProperties(["a": 1]).properties["a"] as? Int, 1)
     expect(CIImage(data: Data([1, 2, 3])) == nil)
     expect(CIImage(contentsOf: URL(fileURLWithPath: "/nowhere.png")) == nil)
+    // QUIRK: the hint, which no header declares, isn't kept.
+    moved.setValue(true, forKey: "cacheHint")
+    equal(moved.value(forKey: "cacheHint") as? Bool, false)
     let copy = archived(moved)
     equal(copy?.extent, moved.extent)
     // The numbers were taken as light, and are stored as sRGB.
