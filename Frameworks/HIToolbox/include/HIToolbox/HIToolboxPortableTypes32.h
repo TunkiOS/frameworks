@@ -40,7 +40,6 @@ typedef AliasRecord *AliasPtr;
 typedef AliasPtr *AliasHandle;
 typedef SInt16 FMFontFamily;
 typedef SInt16 FMFontStyle;
-typedef uint32_t CGWindowID;
 typedef uint32_t CGDirectDisplayID;
 struct Pattern {
     UInt8 pat[8];

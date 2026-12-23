@@ -457,6 +457,8 @@ typedef UInt32 ATSFontRef;
 /// The 32-bit-only types, which 32-bit builds add.
 #if !defined(__LP64__)
 #include <HIToolbox/HIToolboxPortableTypes32.h>
+/// The number the window server knows a window by.
+typedef uint32_t CGWindowID;
 #endif
 
 /// QD's functions that the 32-bit Window Manager calls, which the 32-bit QD
@@ -497,6 +499,8 @@ typedef OSStatus (*RegionToRectsProcPtr)(UInt16 message, RgnHandle rgn, const Re
 typedef RegionToRectsProcPtr RegionToRectsUPP;
 /// Calls a function with each of a region's rectangles, in an order.
 extern OSStatus QDRegionToRects(RgnHandle rgn, SInt32 dir, RegionToRectsUPP proc, void *userData);
+/// The main screen's device.
+extern GDHandle GetMainDevice(void);
 #ifdef __cplusplus
 }
 #endif

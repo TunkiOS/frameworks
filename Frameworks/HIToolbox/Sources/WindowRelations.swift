@@ -35,7 +35,7 @@ private func rect(_ rect: GraphiteCore.Rect) -> HIToolboxHeaders.Rect {
 }
 
 /// A Graphite region of a QD region's rectangles.
-private func region(of handle: RgnHandle) -> Region {
+func region(of handle: RgnHandle) -> Region {
     final class Collected { var region = Region() }
     let collected = Collected()
     let parse: RegionToRectsUPP = { message, _, rectangle, data in

@@ -227,6 +227,48 @@ int main(void) {
         DisposeWindow(sheet);
         DisposeWindow(parent);
     }
+    // A window's class and attributes, its number, and the settings the
+    // window server keeps.
+    if (!(GetAvailableWindowAttributes(kDocumentWindowClass) & kWindowToolbarButtonAttribute)
+        || (GetAvailableWindowAttributes(kSheetWindowClass) & kWindowCloseBoxAttribute)
+        || !HIWindowIsAttributeAvailable(kUtilityWindowClass, kHIWindowBitSideTitlebar)
+        || HIWindowIsAttributeAvailable(kPlainWindowClass, kHIWindowBitCloseBox)) {
+        printf("GetAvailableWindowAttributes: the wrong attributes for a class\n");
+        failures++;
+    }
+    Rect classBounds = { 60, 60, 160, 260 };
+    WindowRef changing = NULL;
+    if (CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowToolbarButtonAttribute,
+                        &classBounds, &changing) != noError) {
+        printf("CreateNewWindow: no window to change\n");
+        failures++;
+    } else {
+        WindowClass now = 0;
+        WindowAttributes attributes = 0;
+        CGWindowID number = HIWindowGetCGWindowID(changing);
+        HIContentBorderMetrics border = { 0, 0, 32, 0 };
+        if (HIWindowChangeClass(changing, kMovableModalWindowClass) != noError || GetWindowClass(changing, &now) != noError
+            || now != kMovableModalWindowClass || GetWindowAttributes(changing, &attributes) != noError
+            || (attributes & (kWindowToolbarButtonAttribute | kWindowCollapseBoxAttribute))
+            || SetWindowClass(changing, 99) != -5605) {
+            printf("HIWindowChangeClass: the class or its attributes are wrong\n");
+            failures++;
+        }
+        if (number == 0 || HIWindowFromCGWindowID(number) != changing || HIWindowGetCGWindowID(changing) != number
+            || HIWindowGetSharingType(changing) != kHIWindowSharingReadOnly
+            || HIWindowSetSharingType(changing, kHIWindowSharingNone) != noError
+            || HIWindowGetSharingType(changing) != kHIWindowSharingNone
+            || HIWindowSetContentBorderThickness(changing, &border) != noError
+            || HIWindowGetContentBorderThickness(changing).bottom != 32) {
+            printf("HIWindowGetCGWindowID: the number or the settings are wrong\n");
+            failures++;
+        }
+        DisposeWindow(changing);
+        if (HIWindowFromCGWindowID(number) != NULL) {
+            printf("HIWindowFromCGWindowID: a disposed window is still found\n");
+            failures++;
+        }
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
