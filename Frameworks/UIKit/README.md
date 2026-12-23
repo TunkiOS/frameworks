@@ -856,10 +856,16 @@ Core Image's `CIColor` and `CIImage` initializers that take UIKit objects, and
 frameworks' public headers (`CIColor+UIKitAdditions.h` and the others of that
 name); the image initializer ignores the image's orientation and scale.
 
-Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
+Against the SDK's declarations (`Scripts/abi-inventory`, Mac Catalyst arm64),
+what is left is 23 missing declarations, 15 declared differently and 62
+missing symbols, all listed here:
 
-- Swift API: 203 declarations missing or declared differently on Mac Catalyst
-  (see "Swift API" below), against 2,443 before the overlay.
+- Missing symbols: the 58 initializing entry points no compiler emits (see
+  "Swift API"), the two constants below, and `NSUIViewToolbarItem`'s class
+  and metaclass.
+- `UIDictationPhrase`'s two instance variables, which the SDK's header
+  declares `@private` and the library does not export, so no program can
+  reach them.
 - Missing data: `UIPasteboardOptionConcealed` and
   `UIWindowSceneSessionRoleCameraCaptureAccessory`. The SDK introduces both in
   iOS 27.3, no installed runtime exports them, and their values cannot be
