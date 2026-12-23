@@ -2,19 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_SWIFT_NAME(UITabSidebarItem.Request) @interface UITabSidebarItemRequest : NSObject
-@property (nonatomic, readonly) UIAction *action NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) UITab *tab NS_REFINED_FOR_SWIFT;
-@end
-
-@interface UITableView (UIKitDeclared) <NSCoding, UISpringLoadedInteractionSupporting>
-@property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
-@property (nonatomic, weak) id<UITableViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
-@property (nonatomic, weak) id<UITableViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
-@property (copy, nonatomic) UIVisualEffect *separatorEffect;
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@end
-
 @interface UITableViewCell (UIKitDeclared) <NSCoding, UIGestureRecognizerDelegate>
 @end
 
