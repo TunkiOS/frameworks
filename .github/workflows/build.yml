@@ -270,6 +270,15 @@ jobs:
           Scripts/test-implemented-framework.sh QuartzCore
           TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh QuartzCore
 
+      # Private frameworks of Mac Catalyst, over the SDK's UIKit and SwiftUI.
+      - name: Test NewsKit and NewsFeed
+        if: matrix.artifact == 'macos-arm64'
+        run: |
+          rm -rf .build/framework-tests
+          Scripts/test-implemented-framework.sh NewsKit
+          Scripts/test-implemented-framework.sh NewsFeed
+          rm -rf .build/framework-tests
+
       - name: Test AppKit appearance ABI
         if: matrix.artifact == 'macos-arm64'
         run: |
