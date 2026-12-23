@@ -601,7 +601,6 @@ NS_REFINED_FOR_SWIFT @interface UIArrangementViewState : NSObject <NSCopying>
 @property (nonatomic) NSUInteger edgesAddingLayoutMarginsToBackgroundInsets;
 @property (nonatomic) NSInteger imageContentMode;
 @property (nonatomic, readonly) UIShadowProperties *shadowProperties;
-- (id)updatedConfigurationForState:(id)a0;
 @end
 
 @interface UIBackgroundExtensionView : UIView
