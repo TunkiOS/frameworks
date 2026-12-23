@@ -1,6 +1,10 @@
-# Sourced by the scripts that build for Apple's platforms on a Mac with
-# Xcode: finds an SDK and the tools that build against it via xcrun, for
-# the Xcode selected by xcode-select or DEVELOPER_DIR.
+# Sourced by the scripts that build for Apple's platforms. On a Mac with
+# Xcode it finds an SDK and the tools that build against it via xcrun, for
+# the Xcode selected by xcode-select or DEVELOPER_DIR. On Linux it uses the
+# swift.org toolchain on PATH, the ld64 and other Mach-O tools in
+# DARWIN_CCTOOLS (/opt/cctools in Docker/darwin-cross), and the sysroot in
+# DARWIN_SYSROOT (from Scripts/darwin-sysroot.sh) for every platform; see
+# docs/BUILDING-ON-LINUX.md.
 #
 #   darwin_sdk <platform>            the SDK's path (iphoneos, macosx, iphonesimulator)
 #   darwin_sdk_version <platform>    its version, 27.2 say
@@ -15,8 +19,15 @@
 # the compiler's default, so the libraries run on any 64-bit Arm CPU: one
 # without the newer extensions traps on their instructions.
 
-[ "$(uname)" = Darwin ] || { echo "needs macOS with Xcode" >&2; exit 1; }
-command -v xcrun >/dev/null || { echo "needs Xcode's command line tools (xcrun)" >&2; exit 1; }
+if [ "$(uname)" = Darwin ]; then
+    command -v xcrun >/dev/null || { echo "needs Xcode's command line tools (xcrun)" >&2; exit 1; }
+else
+    [ -n "${DARWIN_SYSROOT:-}" ] && [ -d "$DARWIN_SYSROOT/usr/include" ] || {
+        echo "set DARWIN_SYSROOT to a Darwin sysroot (Scripts/darwin-sysroot.sh)" >&2; exit 1; }
+    DARWIN_CCTOOLS=${DARWIN_CCTOOLS:-/opt/cctools}
+    [ -x "$DARWIN_CCTOOLS/bin/ld" ] || {
+        echo "set DARWIN_CCTOOLS to a cctools install with ld64 (Docker/darwin-cross)" >&2; exit 1; }
+fi
 
 # The flag that pins the CPU of an arm64 target among a compiler's
 # arguments, for swift or clang; nothing for another target.
@@ -33,6 +44,7 @@ darwin_cpu() {
     done
 }
 
+if [ "$(uname)" = Darwin ]; then
 darwin_sdk() { xcrun --sdk "$1" --show-sdk-path; }
 darwin_sdk_version() { xcrun --sdk "$1" --show-sdk-version; }
 darwin_platform_path() { xcrun --sdk "$1" --show-sdk-platform-path; }
@@ -42,3 +54,30 @@ darwin_clangxx() { local platform=$1; shift; xcrun --sdk "$platform" clang++ $(d
 darwin_find() { xcrun --find "$1"; }
 darwin_demangle() { xcrun swift-demangle "$@"; }
 darwin_nm() { local arch=$1; shift; xcrun nm -arch "$arch" "$@"; }
+else
+# One sysroot serves every platform; the target triple picks the platform.
+darwin_sdk() { echo "$DARWIN_SYSROOT"; }
+darwin_sdk_version() {
+    sed -n 's/.*"Version" *: *"\([0-9.]*\)".*/\1/p' "$DARWIN_SYSROOT/SDKSettings.json" | head -n 1
+}
+darwin_platform_path() { (cd "$DARWIN_SYSROOT/../../.." 2>/dev/null && pwd) || dirname "$DARWIN_SYSROOT"; }
+# Links go through ld64; compiles ignore the linker flag.
+darwin_swiftc() { local platform=$1; shift; swiftc -ld-path="$DARWIN_CCTOOLS/bin/ld" $(darwin_cpu swift "$@") "$@"; }
+darwin_clang() {
+    local platform=$1; shift
+    clang --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $(darwin_cpu clang "$@") "$@"
+}
+darwin_clangxx() {
+    local platform=$1; shift
+    clang++ --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $(darwin_cpu clang "$@") "$@"
+}
+darwin_find() {
+    case $1 in
+    ld | lipo | otool | install_name_tool | codesign_allocate | libtool | nm-classic) echo "$DARWIN_CCTOOLS/bin/$1" ;;
+    nm) command -v llvm-nm ;;
+    *) command -v "$1" ;;
+    esac
+}
+darwin_demangle() { swift-demangle "$@"; }
+darwin_nm() { local arch=$1; shift; llvm-nm --arch="$arch" "$@"; }
+fi
