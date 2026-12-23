@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 /// Square images that cover the map.
-__attribute__((visibility("default"))) API_AVAILABLE(macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos)
+__attribute__((visibility("default"))) API_AVAILABLE(ios(7.0), macos(10.9), tvos(9.2)) API_UNAVAILABLE(watchos)
 @interface MKTileOverlay : NSObject <MKOverlay>
 /// Makes one with a URL in which {x}, {y}, {z} and {scale} stand for the tile.
 - (nonnull instancetype)initWithURLTemplate:(nullable NSString *)URLTemplate __attribute__((objc_designated_initializer));
