@@ -1254,3 +1254,48 @@ background configurations, not written yet) and `UICellAccessoryPopUpMenu`
 Window-based trait behaviour (traits of views in a window, scene changes)
 follows the documentation; it could not be observed outside an app on Mac
 Catalyst.
+## Controls: wheels, fields and transformers
+
+These items from the list above are now present:
+
+- **Date picker wheels.** In the wheels style a picker view fills the date
+  picker. Its columns follow the mode and the locale's field order, and the
+  repeating columns have 10,000 rows. Spinning sets the date, kept inside the
+  limits, and sends value changed.
+- **Inline date picker.** The inline style shows a calendar view whose single
+  selected day is the picker's, limited to its dates. The date and time mode
+  adds a time row under it.
+- **Compact date picker.** The compact style shows one text field per part of
+  the locale's short numeric format. A field being edited takes digits, and
+  A or P for the half of the day.
+- **Sizes and count-downs.** A picker takes its style's size when the style
+  changes. A compact picker reads a count-down of 0. Count-downs keep at least
+  one step. These were observed on the system.
+- **Picker row views and spinning.** Each column is a scroll view of row
+  views, using the scroll view's own dragging and coasting, and comes to rest
+  on a row. The delegate is asked for the views of the rows in sight. Only
+  the selected row and its neighbours give theirs back through
+  `view(forRow:forComponent:)`.
+- **Switch title.** In the Mac idiom a switch is a check box with its title
+  beside it. Outside it, setting a title raises, as the system does. The
+  sliding size depends on the idiom.
+- **Text attribute transformers.** A button configuration's text attribute
+  transformers are carried in the Objective-C configuration's blocks and
+  applied when the button draws.
+- **UIKit's attribute scope.** `AttributeScopes.UIKitAttributes` has its keys
+  and stored members.
+- **Color transformers.** The grayscale, preferred tint and monochrome tint
+  transformers behave as observed on the system, both as Objective-C blocks
+  and as Swift values. `UIBackgroundConfiguration` has its `hashValue`.
+
+Still missing:
+
+- A switch's on and off images are kept and not drawn. The documentation says
+  they have no effect on current systems.
+- The wheels do not go round in a loop: a repeating column ends after its
+  10,000 rows.
+- The compact fields cannot be stepped with the arrow keys, because key
+  presses are not delivered yet.
+- Foundation's conversions that find UIKit's scope by themselves, such as
+  `NSAttributedString(_:)` without `including:`, do not see ours. Name the
+  scope with `including: \.uiKit`.
