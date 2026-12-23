@@ -3,16 +3,12 @@
 #import <ImageCaptureCore/ImageCaptureCore.h>
 
 // The frameworks the headers build on.
+#if TARGET_OS_OSX
 __asm__(".linker_option \"-framework\", \"Cocoa\"");
+#endif
 __asm__(".linker_option \"-framework\", \"CoreGraphics\"");
 __asm__(".linker_option \"-framework\", \"Foundation\"");
 
-NSString *const ICButtonTypeCopy = @"ICButtonTypeCopy";
-NSString *const ICButtonTypeMail = @"ICButtonTypeMail";
-NSString *const ICButtonTypePrint = @"ICButtonTypePrint";
-NSString *const ICButtonTypeScan = @"ICButtonTypeScan";
-NSString *const ICButtonTypeTransfer = @"ICButtonTypeTransfer";
-NSString *const ICButtonTypeWeb = @"ICButtonTypeWeb";
 const ICDeviceCapability _Nonnull ICCameraDeviceCanAcceptPTPCommands = @"ICCameraDeviceCanAcceptPTPCommands";
 const ICDeviceCapability _Nonnull ICCameraDeviceCanDeleteAllFiles = @"ICCameraDeviceCanDeleteAllFiles";
 const ICDeviceCapability _Nonnull ICCameraDeviceCanDeleteOneFile = @"ICCameraDeviceCanDeleteOneFile";
@@ -40,21 +36,37 @@ const ICSessionOptions _Nonnull ICEnumerationChronologicalOrder = @"ICEnumeratio
 const NSErrorDomain ICErrorDomain = @"com.apple.ImageCaptureCore";
 const ICCameraItemThumbnailOption _Nonnull ICImageSourceShouldCache = @"kCGImageSourceShouldCache";
 const ICCameraItemThumbnailOption _Nonnull ICImageSourceThumbnailMaxPixelSize = @"kCGImageSourceThumbnailMaxPixelSize";
-const ICDeviceStatus ICLocalizedStatusNotificationKey = @"ICLocalizedStatusNotificationKey";
 const ICDownloadOption _Nonnull ICOverwrite = @"ICOverwrite";
-NSString *const ICRunLoopMode = @"com.apple.ImageCaptureCore";
 const ICDownloadOption _Nonnull ICSaveAsFilename = @"ICSaveAsFilename";
 const ICDownloadOption _Nonnull ICSavedAncillaryFiles = @"ICSavedAncillaryFiles";
 const ICDownloadOption _Nonnull ICSavedFilename = @"ICSavedFilename";
-NSString *const ICScannerStatusRequestsOverviewScan = @"ICScannerStatusRequestsOverviewScan";
-NSString *const ICScannerStatusWarmUpDone = @"ICScannerStatusWarmUpDone";
-NSString *const ICScannerStatusWarmingUp = @"ICScannerStatusWarmingUp";
-const ICDeviceStatus ICStatusCodeKey = @"ICStatusCodeKey";
 const ICDeviceStatus _Nonnull ICStatusNotificationKey = @"ICStatusNotificationKey";
-const ICDeviceTransport ICTransportTypeBluetooth = @"ICTransportTypeBluetooth";
-const ICDeviceTransport ICTransportTypeFireWire = @"ICTransportTypeFireWire";
 const ICDeviceTransport _Nonnull ICTransportTypeMassStorage = @"ICTransportTypeMassStorage";
 const ICDeviceTransport _Nonnull ICTransportTypeProximity = @"ICTransportTypeProximity";
 const ICDeviceTransport _Nonnull ICTransportTypeTCPIP = @"ICTransportTypeTCPIP";
 const ICDeviceTransport _Nonnull ICTransportTypeUSB = @"ICTransportTypeUSB";
 const ICDownloadOption _Nonnull ICTruncateAfterSuccessfulDownload = @"ICTruncateAfterSuccessfulDownload";
+
+// Only iOS declares these. The Mac's library has these values for them on macOS 27.0.
+#if !TARGET_OS_OSX
+const ICAuthorizationStatus ICAuthorizationStatusAuthorized = @"ICAuthorizationStatusAuthorized";
+const ICAuthorizationStatus ICAuthorizationStatusDenied = @"ICAuthorizationStatusDenied";
+const ICAuthorizationStatus ICAuthorizationStatusNotDetermined = @"ICAuthorizationStatusNotDetermined";
+const ICAuthorizationStatus ICAuthorizationStatusRestricted = @"ICAuthorizationStatusRestricted";
+const ICDeviceTransport ICTransportTypeExFAT = @"ICTransportTypeExFAT";
+#else
+NSString *const ICButtonTypeCopy = @"ICButtonTypeCopy";
+NSString *const ICButtonTypeMail = @"ICButtonTypeMail";
+NSString *const ICButtonTypePrint = @"ICButtonTypePrint";
+NSString *const ICButtonTypeScan = @"ICButtonTypeScan";
+NSString *const ICButtonTypeTransfer = @"ICButtonTypeTransfer";
+NSString *const ICButtonTypeWeb = @"ICButtonTypeWeb";
+const ICDeviceStatus ICLocalizedStatusNotificationKey = @"ICLocalizedStatusNotificationKey";
+NSString *const ICRunLoopMode = @"com.apple.ImageCaptureCore";
+NSString *const ICScannerStatusRequestsOverviewScan = @"ICScannerStatusRequestsOverviewScan";
+NSString *const ICScannerStatusWarmUpDone = @"ICScannerStatusWarmUpDone";
+NSString *const ICScannerStatusWarmingUp = @"ICScannerStatusWarmingUp";
+const ICDeviceStatus ICStatusCodeKey = @"ICStatusCodeKey";
+const ICDeviceTransport ICTransportTypeBluetooth = @"ICTransportTypeBluetooth";
+const ICDeviceTransport ICTransportTypeFireWire = @"ICTransportTypeFireWire";
+#endif
