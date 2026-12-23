@@ -1,0 +1,4 @@
+module MediaRemote {
+    umbrella header "MediaRemote/MediaRemote.h"
+    export *
+}
