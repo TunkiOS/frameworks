@@ -48,9 +48,14 @@ private func utcDate(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 0, _ m
 
     let both = DateWheels(mode: .dateAndTime, calendar: utcCalendar(), locale: us, minuteInterval: 1, reference: today)
     let bothRows = both.rows(for: date)
-    #expect(bothRows[0] == 4_772, "the date column's middle row is today")
+    #expect(bothRows[0] == 4_772, "the date column's middle row is today, so a date 228 days earlier is 228 rows above it")
     #expect(both.title(of: .date, row: 4_773) == "Sun, May 10")
     #expect(both.title(of: .date, row: 5_000, today: today) == "Today")
+    #expect(both.title(of: .date, row: 5_001, today: today) == "Thu, Dec 24")
+    let later = DateWheels(mode: .dateAndTime, calendar: utcCalendar(), locale: Locale(identifier: "fr_FR"), minuteInterval: 1,
+                           reference: utcDate(2031, 3, 4, 23, 59))
+    #expect(later.title(of: .date, row: 5_000, today: utcDate(2031, 3, 4, 23, 59)) == "Aujourd’hui",
+            "today's row is named in the locale's words, whatever the system clock says")
     #expect(both.date(rows: [4_773, bothRows[1], bothRows[2], 0], keeping: date) == utcDate(2026, 5, 10, 2, 37))
 
     let timer = DateWheels(mode: .countDownTimer, calendar: utcCalendar(), locale: us, minuteInterval: 5, reference: today)

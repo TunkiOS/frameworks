@@ -134,12 +134,13 @@ public struct DateWheels: Sendable {
         case .date:
             let day = calendar.date(byAdding: .day, value: row - DateWheels.dateReach, to: referenceDay) ?? referenceDay
             if let today, calendar.isDate(day, inSameDayAs: today) {
-                let relative = DateFormatter()
-                relative.locale = locale
-                relative.timeZone = calendar.timeZone
-                relative.dateStyle = .medium
-                relative.doesRelativeDateFormatting = true
-                return relative.string(from: day)
+                // The locale's word for the current day, measured against the day given rather than the
+                // system clock, so the row reads the same on every platform and at any time.
+                var relative = Date.AnchoredRelativeFormatStyle(anchor: day, presentation: .named, unitsStyle: .wide,
+                                                                locale: locale, calendar: calendar,
+                                                                capitalizationContext: .beginningOfSentence)
+                relative.allowedFields = [.day]
+                return relative.format(day)
             }
             formatter.setLocalizedDateFormatFromTemplate("EEEMMMd")
             return formatter.string(from: day)
