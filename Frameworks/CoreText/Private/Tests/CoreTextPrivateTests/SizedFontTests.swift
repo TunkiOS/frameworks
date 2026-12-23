@@ -1,4 +1,4 @@
-import CoreTextPrivate
+@testable import CoreTextPrivate
 import Foundation
 import Testing
 #if canImport(CoreText)
@@ -16,16 +16,42 @@ import CoreText
 
 @Suite struct SystemFontNameTests {
     @Test func rolesOfNames() {
-        #expect(SizedFont.systemRole(named: ".AppleSystemUIFont") == .regular)
-        #expect(SizedFont.systemRole(named: ".AppleSystemUIFontBold") == .emphasized)
-        #expect(SizedFont.systemRole(named: ".AppleSystemUIFontEmphasized") == .emphasized)
-        #expect(SizedFont.systemRole(named: ".AppleSystemUIFontBoldItalic") == .emphasizedItalic)
-        #expect(SizedFont.systemRole(named: ".AppleSystemUIFontHeavy") == nil && SizedFont.systemRole(named: "Helvetica") == nil)
+        #expect(SystemRole(named: ".AppleSystemUIFont") == .regular)
+        #expect(SystemRole(named: ".AppleSystemUIFontBold") == .emphasized)
+        #expect(SystemRole(named: ".AppleSystemUIFontEmphasized") == .emphasized)
+        #expect(SystemRole(named: ".AppleSystemUIFontBoldItalic") == .emphasizedItalic)
+        #expect(SystemRole(named: ".AppleSystemUIFontHeavy") == .weight(.heavy, isItalic: false) && SystemRole(named: ".AppleSystemUIFontDemiItalic") == .weight(.semibold, isItalic: true))
+        #expect(SystemRole(named: ".AppleSystemUIFontMonospaced-BoldItalic") == .monospaced(.bold, isItalic: true))
+        #expect(SystemRole(named: ".AppleSystemUIFontMonospaced") == nil && SystemRole(named: ".AppleSystemUIFontMonospaced-Black") == nil && SystemRole(named: "Helvetica") == nil)
     }
 
     @Test func otherNamesAreNotTheSystems() {
-        #expect(SizedFont(systemNamed: ".AppleSystemUIFontSemibold", size: 13) == nil)
-        #expect(SizedFont(systemNamed: "Helvetica", size: 13) == nil)
+        #expect(SystemRole(named: ".AppleSystemUIFontSemibold") == nil)
+        #expect(SystemRole(named: "Helvetica.AppleSystemUIFont") == nil)
+    }
+}
+
+@Suite struct SystemRoleTests {
+    @Test func traitsOfRoles() {
+        let regular = SystemRole.regular, medium = SystemRole(.medium, isItalic: false)
+        #expect(regular.changing(traits: FontTraits.bold, mask: FontTraits.bold) == .emphasized)
+        #expect(SystemRole.emphasized.changing(traits: FontTraits.italic, mask: FontTraits.italic) == .emphasizedItalic)
+        #expect(medium.changing(traits: FontTraits.bold, mask: FontTraits.bold) == medium)
+        #expect(medium.changing(traits: FontTraits.italic, mask: FontTraits.italic) == .weight(.medium, isItalic: true))
+        #expect(SystemRole(.heavy, isItalic: false).changing(traits: 0, mask: FontTraits.bold) == .regular)
+        #expect(SystemRole.monospaced(.regular, isItalic: false).changing(traits: FontTraits.bold, mask: FontTraits.bold) == .monospaced(.semibold, isItalic: false))
+        #expect(regular.changing(traits: FontTraits.monoSpace, mask: FontTraits.monoSpace) == nil)
+    }
+
+    /// The table is one made for this: 20 units closer at 10 points, and 10 further apart at 20.
+    @Test func trackingIsBetweenThatOfSizes() throws {
+        guard let system = SizedFont(system: .regular, size: 13)?.typeface.tables else { return }
+        let tags = system.file.tags(face: system.face).filter { ["head", "maxp"].contains(FontFile.name($0)) }
+        var tables = tags.compactMap { tag in system.table(tag).map { table in (tag: tag, bytes: Data((0 ..< table.count).compactMap { table.u8($0).map(UInt8.init) })) } }
+        let trak: [UInt8] = [0, 1, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 28, 0, 0, 0, 0, 1, 0, 0, 36, 0, 10, 0, 0, 0, 20, 0, 0, 0xFF, 0xEC, 0, 10]
+        tables.append((FontFile.tag("trak"), Data(trak)))
+        let read = try #require(FontFile.data(tables).flatMap { FontFile(bytes: $0) }.flatMap { FontTables(file: $0) })
+        #expect(read.tracking(at: 5) == -20 && read.tracking(at: 10) == -20 && read.tracking(at: 15) == -5 && read.tracking(at: 20) == 10 && read.tracking(at: 90) == 10)
     }
 }
 
