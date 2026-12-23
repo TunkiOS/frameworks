@@ -13,17 +13,17 @@ extern "C" {
 __attribute__((visibility("default"))) API_AVAILABLE(macos(10.12))
 @interface GKNoise : NSObject
 /// Colors for values from -1 to 1. Those between are mixed.
-@property (copy, nonatomic) NSDictionary<NSNumber *,NSColor *> * _Nonnull gradientColors;
+@property (copy, nonatomic) NSDictionary<NSNumber *,SKColor *> * _Nonnull gradientColors;
 /// Makes noise that is 0 everywhere.
 - (nonnull instancetype)init;
 /// Makes noise from a source, with a gradient from black to white.
 + (nonnull instancetype)noiseWithNoiseSource:(nonnull GKNoiseSource *)noiseSource;
 /// Makes noise from a source, with colors.
-+ (nonnull instancetype)noiseWithNoiseSource:(nonnull GKNoiseSource *)noiseSource gradientColors:(nonnull NSDictionary<NSNumber *,NSColor *> *)gradientColors;
++ (nonnull instancetype)noiseWithNoiseSource:(nonnull GKNoiseSource *)noiseSource gradientColors:(nonnull NSDictionary<NSNumber *,SKColor *> *)gradientColors;
 /// Makes noise from a source, with a gradient from black to white.
 - (nonnull instancetype)initWithNoiseSource:(nonnull GKNoiseSource *)noiseSource;
 /// Makes noise from a source, with colors.
-- (nonnull instancetype)initWithNoiseSource:(nonnull GKNoiseSource *)noiseSource gradientColors:(nonnull NSDictionary<NSNumber *,NSColor *> *)gradientColors __attribute__((objc_designated_initializer));
+- (nonnull instancetype)initWithNoiseSource:(nonnull GKNoiseSource *)noiseSource gradientColors:(nonnull NSDictionary<NSNumber *,SKColor *> *)gradientColors __attribute__((objc_designated_initializer));
 /// Makes noise that takes its value from one of several, by the value of another. Each has as much of that range.
 + (nonnull instancetype)noiseWithComponentNoises:(nonnull NSArray<GKNoise *> *)noises selectionNoise:(nonnull GKNoise *)selectionNoise;
 /// Makes noise that takes its value from one of several, by which boundaries the value of another is between. Near a boundary
