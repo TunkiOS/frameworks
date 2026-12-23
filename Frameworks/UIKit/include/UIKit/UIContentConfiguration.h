@@ -1,12 +1,10 @@
 #import <Foundation/Foundation.h>
+#import <UIKit/UIConfigurationState.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class UIView, UITraitCollection;
 @protocol UIContentView;
-
-/// The name of a state an app adds to a configuration state.
-typedef NSString * UIConfigurationStateCustomKey NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos);
 
 /// The state of a view that configurations update themselves for, such as selected or disabled.
 API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR NS_REFINED_FOR_SWIFT
