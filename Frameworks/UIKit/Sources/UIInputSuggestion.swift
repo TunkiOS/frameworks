@@ -15,6 +15,7 @@ extension UISmartReplySuggestion {
 }
 
 @objc @implementation
+@available(iOS 27.0, *)
 @available(macCatalyst, unavailable)
 extension UIPhotoSearchSuggestion {
     @objc var whoValues: [String] { [] }

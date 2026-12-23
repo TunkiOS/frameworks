@@ -136,6 +136,12 @@ extension __UICollectionLayoutListConfiguration {
     @nonobjc final var footers = __UICollectionLayoutListFooterMode.none
     @nonobjc final var topPadding: CGFloat = -1
     @nonobjc final var hugging = __UICollectionLayoutListContentHuggingElements()
+    /// The radius of the sections' corners; the largest value when none is set, as the
+    /// system's configuration stores it on Mac Catalyst 27.0.
+    @nonobjc final var cornerRadius = CGFloat.greatestFiniteMagnitude
+    @nonobjc final var compactSectionSpacing = false
+    @nonobjc final var willBeginSwiping: (() -> Void)?
+    @nonobjc final var didEndSwiping: (() -> Void)?
 
     /// A configuration of an appearance: separators shown except in a sidebar, no headers or
     /// footers, and the appearance's background, as observed on Mac Catalyst 27.0.
@@ -159,6 +165,10 @@ extension __UICollectionLayoutListConfiguration {
         made.footers = footers
         made.topPadding = topPadding
         made.hugging = hugging
+        made.cornerRadius = cornerRadius
+        made.compactSectionSpacing = compactSectionSpacing
+        made.willBeginSwiping = willBeginSwiping
+        made.didEndSwiping = didEndSwiping
         return made
     }
 

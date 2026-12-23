@@ -933,9 +933,8 @@ What is not written, and what each waits on:
   UIKit's attribute scope by itself only in UIKitCore's image, so name it with
   `including: \.uiKit`.
 - **Swift.** The 68 symbols that need SwiftUI, which is built on UIKit (see
-  "Swift API"); `DeveloperToolsSupport.Preview`'s four UIKit initializers,
-  because the SDK's `Preview` has no public initializer to build one with;
-  `UITextView`'s conformance to `UITextSearching`.
+  "Swift API"); `DeveloperToolsSupport.Preview`'s four UIKit initializers
+  (see "Swift API").
 - **Not in any installed runtime.** `UIPasteboardOptionConcealed` and
   `UIWindowSceneSessionRoleCameraCaptureAccessory` (iOS 27.3).
 
@@ -1034,16 +1033,35 @@ Left out of the interface:
   `Transaction`, `Animation.uiViewAnimation`, `Color(_uiColor:)`,
   `EnvironmentValues` bridged keys and others). Our SwiftUI is built on UIKit,
   so UIKit importing it would make a cycle.
-- `UITextView`'s conformance to `UITextSearching`, which waits on the text
-  area's typed protocol header. The diffable data sources and snapshots are
-  in `Diffable.swift`, described above.
 - `UINavigationItemRenameDelegate` and `UINavigationItem.renameDelegate` are
   Swift declarations here, so the Objective-C protocol and property are
   refined for Swift in `UINavigationItem.h`, as the SDK hides them from Swift.
   The Swift property is kept in the Objective-C one.
 
-`UIKit.swift` keeps only what no area file has taken; the four `Preview`
-initializers are its last stubs.
+`UIKit.swift` keeps only what no area file has taken; the four
+`DeveloperToolsSupport.Preview` initializers are its last stubs, and stay
+stubs. The system's make a preview without calling the body (counted on Mac
+Catalyst 27.0), but there is no public way to make one: `Preview` declares no
+public initializer, the default `PreviewRegistry.preview` stops the program
+outside the preview canvas, and the initializers DeveloperToolsSupport
+exports take a `PreviewSource` or `RegistrySource`, protocols its interface
+does not declare. Writing them would mean guessing those protocols'
+requirements.
+
+Five members are exported, as the SDK's `.tbd` lists them, but left out of
+the interface. Their behaviour was observed on Mac Catalyst 27.0 by calling
+the system's with chosen values; the tests reach them by their symbols:
+
+- `UIListContentConfiguration._minimumHeight(for:)`: the least height of a
+  row, set only by the content's style and the trait collection's idiom
+  (`ListContentMinimumHeight` in UIKitPrivate). Under Mac Catalyst the iPad
+  idiom keeps 77% of the phone height.
+- `UICollectionLayoutListConfiguration._cornerRadius`,
+  `_hasCompactSectionSpacing`, `_willBeginSwipingHandler` and
+  `_didEndSwipingHandler`: values kept in the configuration, with copies
+  changing on their own. A negative corner radius reads back nil. A list
+  section made from the configuration showed no change from any of them, so
+  our list sections don't use them either.
 
 The SDK's `.tbd` lists an initializing entry point (`fc`) beside the
 allocating one (`fC`) of each Swift convenience initializer in an extension

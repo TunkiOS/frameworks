@@ -367,6 +367,101 @@ private final class OverlayRenameDelegate: UINavigationItemRenameDelegate {
     check(item.renameDelegate == nil, "and can be cleared")
 }
 
+// Members UIKit exports but its interface leaves out, reached by their symbols.
+extension UIListContentConfiguration {
+    @_silgen_name("$s5UIKit26UIListContentConfigurationV14_minimumHeight3for12CoreGraphics7CGFloatVSo17UITraitCollectionC_tF")
+    fileprivate func exportedMinimumHeight(for traitCollection: UITraitCollection) -> CGFloat
+}
+extension UICollectionLayoutListConfiguration {
+    fileprivate var exportedCornerRadius: CGFloat? {
+        @_silgen_name("$s5UIKit35UICollectionLayoutListConfigurationV13_cornerRadius12CoreGraphics7CGFloatVSgvg") get
+        @_silgen_name("$s5UIKit35UICollectionLayoutListConfigurationV13_cornerRadius12CoreGraphics7CGFloatVSgvs") set
+    }
+    fileprivate var exportedCompactSectionSpacing: Bool {
+        @_silgen_name("$s5UIKit35UICollectionLayoutListConfigurationV25_hasCompactSectionSpacingSbvg") get
+        @_silgen_name("$s5UIKit35UICollectionLayoutListConfigurationV25_hasCompactSectionSpacingSbvs") set
+    }
+    fileprivate var exportedWillBeginSwipingHandler: (() -> Void)? {
+        @_silgen_name("$s5UIKit35UICollectionLayoutListConfigurationV24_willBeginSwipingHandleryycSgvg") get
+        @_silgen_name("$s5UIKit35UICollectionLayoutListConfigurationV24_willBeginSwipingHandleryycSgvs") set
+    }
+    fileprivate var exportedDidEndSwipingHandler: (() -> Void)? {
+        @_silgen_name("$s5UIKit35UICollectionLayoutListConfigurationV21_didEndSwipingHandleryycSgvg") get
+        @_silgen_name("$s5UIKit35UICollectionLayoutListConfigurationV21_didEndSwipingHandleryycSgvs") set
+    }
+}
+
+// Recorded on Mac Catalyst 27.0 by calling the system's members with chosen values.
+@available(iOS 18.0, *)
+@MainActor private func runOverlayMinimumHeightTests() {
+    let idioms: [UIUserInterfaceIdiom] = [.phone, .mac, .tv, .carPlay, .pad, .unspecified]
+    func heights(_ configuration: UIListContentConfiguration) -> [CGFloat] {
+        idioms.map { configuration.exportedMinimumHeight(for: UITraitCollection(userInterfaceIdiom: $0)) }
+    }
+    #if targetEnvironment(macCatalyst)
+    let cell: [CGFloat] = [52, 24, 22, 44, 40.04, 40.04], sidebar: [CGFloat] = [44, 24, 22, 44, 33.88, 33.88]
+    #else
+    let cell: [CGFloat] = [52, 24, 22, 44, 52, 52], sidebar: [CGFloat] = [44, 24, 22, 44, 44, 44]
+    #endif
+    for (name, configuration) in [("cell", UIListContentConfiguration.cell()), ("subtitle cell", .subtitleCell()), ("value cell", .valueCell())] {
+        check(heights(configuration).elementsEqual(cell) { abs($0 - $1) < 0.001 }, "a \(name) keeps a row's height: \(heights(configuration))")
+    }
+    for (name, configuration) in [("sidebar cell", UIListContentConfiguration.sidebarCell()), ("sidebar subtitle cell", .sidebarSubtitleCell()),
+                                  ("accompanied sidebar cell", .accompaniedSidebarCell()), ("sidebar header", .sidebarHeader())] {
+        check(heights(configuration).elementsEqual(sidebar) { abs($0 - $1) < 0.001 }, "a \(name) keeps a sidebar row's height: \(heights(configuration))")
+    }
+    for (name, configuration) in [("header", UIListContentConfiguration.header()), ("footer", .footer()), ("plain header", .plainHeader()),
+                                  ("grouped footer", .groupedFooter()), ("prominent header", .prominentInsetGroupedHeader())] {
+        check(heights(configuration).allSatisfy { $0 == 0 }, "a \(name) keeps no height")
+    }
+    var full = UIListContentConfiguration.cell()
+    full.text = String(repeating: "Long text ", count: 40)
+    full.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 40, leading: 40, bottom: 40, trailing: 40)
+    let large = UITraitCollection(traitsFrom: [UITraitCollection(userInterfaceIdiom: .phone),
+                                               UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)])
+    check(full.exportedMinimumHeight(for: large) == 52, "neither content, margins nor text size change it")
+}
+
+@available(iOS 18.0, *)
+private func runOverlayListConfigurationPrivateTests() {
+    for appearance in [UICollectionLayoutListConfiguration.Appearance.plain, .grouped, .insetGrouped, .sidebar, .sidebarPlain] {
+        let fresh = UICollectionLayoutListConfiguration(appearance: appearance)
+        check(fresh.exportedCornerRadius == nil && !fresh.exportedCompactSectionSpacing
+              && fresh.exportedWillBeginSwipingHandler == nil && fresh.exportedDidEndSwipingHandler == nil,
+              "a list configuration starts with no corner radius, spacing or swipe handlers (\(appearance))")
+    }
+    var list = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
+    for value: CGFloat in [5, 0, .infinity] {
+        list.exportedCornerRadius = value
+        check(list.exportedCornerRadius == value, "a corner radius of \(value) is kept")
+    }
+    list.exportedCornerRadius = .nan
+    check(list.exportedCornerRadius?.isNaN == true, "so is a NaN corner radius")
+    list.exportedCornerRadius = -3
+    check(list.exportedCornerRadius == nil, "a negative corner radius clears it")
+    list.exportedCornerRadius = 4
+    list.exportedCornerRadius = nil
+    check(list.exportedCornerRadius == nil, "nil clears it")
+    list.exportedCompactSectionSpacing = true
+    check(list.exportedCompactSectionSpacing, "compact section spacing is kept")
+
+    var calls: [String] = []
+    list.exportedWillBeginSwipingHandler = { calls.append("begin") }
+    list.exportedDidEndSwipingHandler = { calls.append("end") }
+    list.exportedWillBeginSwipingHandler?()
+    list.exportedDidEndSwipingHandler?()
+    check(calls == ["begin", "end"], "the swipe handlers are kept and can be called")
+
+    list.exportedCornerRadius = 4
+    var copy = list
+    copy.exportedCornerRadius = 9
+    copy.exportedCompactSectionSpacing = false
+    copy.exportedWillBeginSwipingHandler = nil
+    check(list.exportedCornerRadius == 4 && list.exportedCompactSectionSpacing && list.exportedWillBeginSwipingHandler != nil
+          && copy.exportedCornerRadius == 9 && !copy.exportedCompactSectionSpacing && copy.exportedWillBeginSwipingHandler == nil,
+          "a copy changes on its own")
+}
+
 func runOverlayTests() {
     runOverlayGeometryTests()
     runOverlayValueTests()
@@ -375,6 +470,8 @@ func runOverlayTests() {
         runOverlayConfigurationStateTests()
         runOverlayBackgroundTests()
         MainActor.assumeIsolated { runOverlayRenameDelegateTests() }
+        MainActor.assumeIsolated { runOverlayMinimumHeightTests() }
+        runOverlayListConfigurationPrivateTests()
     }
     if #available(iOS 17.0, *) {
         runOverlayTraitTests()
