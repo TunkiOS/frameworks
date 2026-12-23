@@ -6,7 +6,9 @@
 extern "C" {
 #endif
 
+/// Has an output unit begin to play or record.
 extern OSStatus AudioOutputUnitStart(AudioUnit _Nonnull ci) API_AVAILABLE(macos(10.0), ios(2.0), watchos(2.0), tvos(9.0));
+/// Has an output unit stop.
 extern OSStatus AudioOutputUnitStop(AudioUnit _Nonnull ci) API_AVAILABLE(macos(10.0), ios(2.0), watchos(2.0), tvos(9.0));
 
 enum {
