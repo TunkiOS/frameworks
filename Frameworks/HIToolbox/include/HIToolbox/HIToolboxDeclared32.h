@@ -610,8 +610,6 @@ extern CGFloat (HIWindowGetBackingScaleFactor)(WindowRef inWindow);
 extern OSStatus (HIWindowToggleFullScreen)(WindowRef inWindow);
 extern Boolean (HIWindowIsFullScreen)(WindowRef inWindow);
 extern CGrafPtr (GetWindowStructurePort)(WindowRef inWindow);
-extern WindowRef (GetNewCWindow)(short windowID, void *wStorage, WindowRef behind);
-extern WindowRef (GetNewWindow)(short windowID, void *wStorage, WindowRef behind);
 extern OSStatus (CreateWindowFromResource)(SInt16 resID, WindowRef *outWindow);
 extern OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collection);
 extern OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow);
