@@ -66,12 +66,13 @@ jobs:
       # QTKitPrivate and VideoToolboxPrivate FFmpeg's libraries, and
       # CoreTextPrivate HarfBuzz, FreeType and FontConfig, from Homebrew,
       # which has them for arm64 only: the x86_64 frameworks link stubs of them
-      # (Scripts/library-stubs.sh). They are macOS libraries, so MobileDevice,
-      # QTKit and Core Text are built for macOS only.
+      # (Scripts/library-stubs.sh). They are macOS libraries, so MobileDevice
+      # and QTKit are built for macOS only. For Mac Catalyst Core Text's are
+      # built (Scripts/build-font-libraries.sh), which needs meson and ninja.
       - name: Install libimobiledevice, FFmpeg and the font libraries
         if: startsWith(matrix.artifact, 'macos-')
         run: |
-          brew install pkgconf libimobiledevice ffmpeg harfbuzz freetype fontconfig
+          brew install pkgconf libimobiledevice ffmpeg harfbuzz freetype fontconfig meson ninja
           target="${{ matrix.target }}"
           case "$target" in
             arm64-*) ;;
@@ -289,6 +290,19 @@ jobs:
       - name: Test that fonts cross between Core Text and AppKit
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-font-bridging.sh
+
+      - name: Restore the font libraries for Mac Catalyst
+        if: matrix.artifact == 'macos-arm64'
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build/font-libraries
+            .build/font-library-sources
+          key: font-libraries-${{ matrix.artifact }}-${{ hashFiles('Scripts/build-font-libraries.sh') }}
+
+      - name: Test UIKit over Core Text
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-uikit-coretext.sh
 
       - name: Test HIToolboxPrivate
         if: matrix.artifact == 'macos-arm64'
