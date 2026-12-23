@@ -3,6 +3,7 @@ if #available(macOS 26.0, *) {
     checkAttributeNames()
 }
 checkFonts()
+checkInitializers()
 checkLines()
 checkTypesetters()
 checkDrawing()
