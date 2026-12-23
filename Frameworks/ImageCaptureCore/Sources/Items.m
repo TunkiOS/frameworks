@@ -145,7 +145,11 @@
 }
 
 - (void)requestSecurityScopedURLWithCompletion:(void (^)(NSURL *, NSError *))completion {
+#if TARGET_OS_OSX
     NSString *path = self.fileSystemPath;
+#else
+    NSString *path = nil;
+#endif
     dispatch_async(dispatch_get_main_queue(), ^{
         completion(path ? [NSURL fileURLWithPath:path] : nil, path ? nil : ICErrorWithCode(ICReturnCodeObjectDoesNotExist));
     });
