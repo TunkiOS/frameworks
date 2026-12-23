@@ -267,7 +267,6 @@ NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInte
 @interface UIInputView : UIView
 @property (assign, nonatomic) BOOL allowsSelfSizing;
 @property (nonatomic, readonly) NSInteger inputViewStyle;
-- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0 inputViewStyle:(NSInteger)a1;
 @end
 
@@ -323,7 +322,6 @@ NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInte
 @interface UILabel (UIKitDeclared) <NSCoding, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting>
 @property (nonatomic) BOOL adjustsFontForContentSizeCategory;
 @property (nonatomic) NSInteger sizingRule;
-- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UILargeContentViewerInteraction : NSObject <UIInteraction>
@@ -416,7 +414,6 @@ NS_REFINED_FOR_SWIFT @interface UIListContentTextProperties : NSObject <NSCopyin
 @property (nonatomic, readonly, strong) UILayoutGuide *imageLayoutGuide;
 @property (nonatomic, readonly, strong) UILayoutGuide *secondaryTextLayoutGuide;
 @property (nonatomic, readonly, strong) UILayoutGuide *textLayoutGuide;
-- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
 @end
 

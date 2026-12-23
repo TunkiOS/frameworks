@@ -471,7 +471,6 @@ NS_SWIFT_NAME(UIActivityViewController.CollaborationModeRestriction) @interface 
 @end
 
 @interface UIActivityIndicatorView (UIKitDeclared) <NSCoding>
-- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIActivityItemProvider : NSOperation <UIActivityItemSource>
@@ -524,7 +523,6 @@ NS_SWIFT_NAME(UIActivityViewController.CollaborationModeRestriction) @interface 
 - (NSInteger)addButtonWithTitle:(id)a0;
 - (id)buttonTitleAtIndex:(NSInteger)a0;
 - (void)dismissWithClickedButtonIndex:(NSInteger)a0 animated:(BOOL)a1;
-- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithTitle:(id)a0 message:(id)a1 delegate:(id)a2 cancelButtonTitle:(id)a3 otherButtonTitles:(id)a4;
 - (void)show;
 - (id)textFieldAtIndex:(NSInteger)a0;

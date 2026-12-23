@@ -52,7 +52,6 @@
 @interface UINavigationBar (UIKitDeclared) <NSCoding>
 @property (assign, nonatomic, readonly) NSUInteger behavioralStyle;
 @property (assign, nonatomic, readwrite) NSUInteger preferredBehavioralStyle;
-- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UINavigationController (UIKitDeclared)
@@ -209,7 +208,6 @@ NS_SWIFT_NAME(UIPencilInteraction.Tap) @interface UIPencilInteractionTap : NSObj
 
 @interface UIPickerView (UIKitDeclared) <NSCoding>
 @property (nonatomic) BOOL showsSelectionIndicator;
-- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIPointerAccessory : NSObject <NSCopying>
@@ -466,7 +464,6 @@ NS_REFINED_FOR_SWIFT @interface UIPointerShape : NSObject <NSCopying>
 @end
 
 @interface UIProgressView (UIKitDeclared) <NSCoding>
-- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIPushBehavior : UIDynamicBehavior

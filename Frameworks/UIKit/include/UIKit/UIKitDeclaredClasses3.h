@@ -79,7 +79,6 @@ NS_REFINED_FOR_SWIFT @interface UIContentUnavailableTextProperties : NSObject <N
 @interface UIContentUnavailableView : UIView <UIContentView>
 @property (copy, nonatomic) UIContentUnavailableConfiguration *configuration NS_REFINED_FOR_SWIFT;
 @property (nonatomic, getter=isScrollEnabled) BOOL scrollEnabled;
-- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
 @end
 
@@ -145,7 +144,6 @@ NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
 @end
 
 @interface UIDatePicker (UIKitDeclared) <NSCoding>
-- (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
 @interface UIDeferredMenuElement : UIMenuElement

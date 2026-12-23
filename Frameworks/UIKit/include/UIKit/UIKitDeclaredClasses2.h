@@ -55,7 +55,6 @@ NS_REFINED_FOR_SWIFT @interface UIBarMinimization : NSObject <NSCopying, NSSecur
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @property (nonatomic, readonly, strong) UILabel *subtitleLabel;
 @property (nonatomic, readonly, strong) UILabel *titleLabel;
-- (void)encodeWithCoder:(NSCoder *)a0;
 - (id)preferredSymbolConfigurationForImageInState:(NSUInteger)a0;
 - (void)setPreferredSymbolConfiguration:(id)a0 forImageInState:(NSUInteger)a1;
 @end
@@ -253,7 +252,6 @@ NS_REFINED_FOR_SWIFT @interface UICollectionLayoutListConfiguration : NSObject <
 - (id)dequeueConfiguredReusableSupplementaryViewWithRegistration:(id)a0 forIndexPath:(id)a1 NS_REFINED_FOR_SWIFT;
 - (void)endInteractiveMovement;
 - (void)finishInteractiveTransition;
-- (id)initWithCoder:(NSCoder *)a0;
 - (void)performUsingPresentationValues:(void (^)(void))a0;
 - (id)presentationIndexPathForDataSourceIndexPath:(id)a0;
 - (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0;

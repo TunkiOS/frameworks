@@ -73,8 +73,6 @@ NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 - (id)dataSourceIndexPathForPresentationIndexPath:(id)a0;
 - (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
 - (void)performUsingPresentationValues:(void (^)(void))a0;
 - (id)presentationIndexPathForDataSourceIndexPath:(id)a0;
 - (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0;
@@ -106,8 +104,6 @@ NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
 @property (nonatomic, readonly, strong) UILabel *textLabel;
 - (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
 - (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
 - (id)initWithFrame:(CGRect)a0 reuseIdentifier:(id)a1;
 - (void)setNeedsUpdateConfiguration;
 - (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
@@ -147,7 +143,6 @@ NS_REFINED_FOR_SWIFT @interface UITabSidebarScrollTarget : NSObject
 @property (nonatomic, readonly, strong) UILabel *textLabel;
 - (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
 - (id)defaultContentConfiguration NS_REFINED_FOR_SWIFT;
-- (id)initWithCoder:(NSCoder *)a0;
 - (void)setNeedsUpdateConfiguration;
 - (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
 @end
