@@ -6,7 +6,9 @@
 #   macosx-arm64    arm64-apple-macos15.0, for macOS and Mac Catalyst apps
 #   macosx-x86_64   x86_64-apple-macos15.0, for macOS and Mac Catalyst apps
 #
-# on a Mac with Xcode. It is the release Xcode's compiler matches, with
+# on a Mac with Xcode, or the two macOS targets on Linux without it, with
+# the swift.org toolchain, ld64 and the sysroot of docs/BUILDING-ON-LINUX.md
+# (DARWIN_SYSROOT, DARWIN_CCTOOLS). It is the release the compiler matches, with
 # Scripts/swift-runtime-prespecialize.patch, which exports the
 # prespecializations Apple's own builds add (Dictionary, Set and Array of
 # String, Any and AnyHashable, in Prespecialize.swift) and _StringGuts'
@@ -75,6 +77,18 @@ case $(uname -m) in
     arm64 | aarch64) host_arch=arm64 ;;
     *) host_arch=x86_64 ;;
 esac
+linux=0
+if [ "$(uname)" != Darwin ]; then
+    linux=1
+    # The sysroot is macOS's alone.
+    [ "$os" = macosx ] || { echo "$target needs a Mac: the Linux sysroot has only macOS" >&2; exit 1; }
+    # Swift's build calls its host the platform it builds for, so here the
+    # host is the target's macOS.
+    host_arch=$arch
+    # The sysroot's libdispatch has no dispatch_async_swift_job, so jobs go
+    # through dispatch_async_f, as they do before macOS 12.
+    patches+=("$PWD/Scripts/swift-runtime-no-dispatch-swift-job.patch")
+fi
 
 # The standard library alone needs these four, side by side.
 for pair in swift:swift llvm-project:llvm-project swift-cmark:cmark \
@@ -97,14 +111,78 @@ mkdir -p "$build"
 # The compilers and Darwin's tools, as CMake and the standard library's
 # build find them.
 toolchain=$(dirname "$(darwin_find swiftc)")
-cc=$toolchain/clang cxx=$toolchain/clang++ swiftc=$toolchain/swiftc tools=$toolchain
-lipo=$toolchain/lipo host_cc=$cc host_cxx=$cxx
-# The toolchain's compilers, called by path rather than through xcrun,
-# find no SDK of their own: CMake gives them the host's, and checks
-# only its C compilers (the standard library's Swift is compiled by
-# the build's own rules, with each target's SDK).
-platform_cmake=(-DCMAKE_OSX_SYSROOT="$(darwin_sdk macosx)" -DCMAKE_OSX_ARCHITECTURES="$host_arch"
-       -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DCMAKE_Swift_COMPILER_WORKS=YES)
+cxx_interop=TRUE differentiation=TRUE runtime_module=TRUE
+if [ "$linux" = 1 ]; then
+    # The Linux compilers build LLVM's tools for the machine itself. For
+    # Darwin, Swift's build calls the compilers and tools by name in one
+    # directory: there clang and swiftc link with ld64, and the Mach-O tools
+    # are cctools', beside the rest of the toolchain.
+    host_cc=$toolchain/clang host_cxx=$toolchain/clang++
+    tools=$build/tools
+    rm -rf "$tools"
+    mkdir -p "$tools"
+    for tool in "$toolchain"/*; do ln -s "$tool" "$tools/"; done
+    for tool in clang clang++; do
+        rm "$tools/$tool"
+        printf '#!/bin/sh\nexec %s --ld-path=%s -Wno-unused-command-line-argument %s "$@"\n' \
+            "$toolchain/$tool" "$DARWIN_CCTOOLS/bin/ld" "$DARWIN_DEFINES" > "$tools/$tool"
+    done
+    rm "$tools/swiftc"
+    printf '#!/bin/sh\nexec %s -ld-path=%s -Xcc %s "$@"\n' "$toolchain/swiftc" "$DARWIN_CCTOOLS/bin/ld" \
+        "$DARWIN_DEFINES" > "$tools/swiftc"
+    for tool in ld lipo libtool otool install_name_tool codesign_allocate; do
+        rm -f "$tools/$tool"
+        ln -s "$DARWIN_CCTOOLS/bin/$tool" "$tools/$tool"
+    done
+    # Swift's build signs each library again after lipo. ld64 has already
+    # signed it ad hoc and lipo keeps the signature, so here codesign only
+    # checks that every file it is given has one; it signs nothing.
+    cat > "$tools/codesign" <<SH
+#!/bin/sh
+adhoc=0 files=
+while [ \$# -gt 0 ]; do
+    case \$1 in
+    -s) shift; [ "\$1" = - ] && adhoc=1 ;;
+    -f | --force) ;;
+    -*) ;;
+    *) files="\$files \$1" ;;
+    esac
+    shift
+done
+[ \$adhoc = 1 ] || { echo "codesign: only ad hoc signing (-s -) is supported on Linux" >&2; exit 1; }
+for file in \$files; do
+    "$DARWIN_CCTOOLS/bin/otool" -l "\$file" | grep -q LC_CODE_SIGNATURE || {
+        echo "codesign: \$file has no signature from the linker" >&2; exit 1; }
+done
+SH
+    chmod +x "$tools/clang" "$tools/clang++" "$tools/swiftc" "$tools/codesign"
+    export PATH="$tools:$PATH"
+    cc=$tools/clang cxx=$tools/clang++ swiftc=$tools/swiftc lipo=$tools/lipo
+    # A build for Darwin from another system, which CMake checks with the
+    # sysroot's libraries.
+    platform_cmake=(-DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_OSX_SYSROOT="$(darwin_sdk macosx)"
+           -DCMAKE_OSX_ARCHITECTURES="$arch" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
+           -DCMAKE_C_COMPILER_TARGET="$arch-apple-macosx13.0" -DCMAKE_CXX_COMPILER_TARGET="$arch-apple-macosx13.0"
+           -DCMAKE_AR="$(command -v llvm-ar || command -v ar)" -DCMAKE_RANLIB="$(command -v llvm-ranlib || command -v ranlib)"
+           -DCMAKE_INSTALL_NAME_TOOL="$tools/install_name_tool" -DCMAKE_Swift_COMPILER_WORKS=YES
+           -DSWIFT_SDK_OSX_PATH="$(darwin_sdk macosx)"
+           # The sysroot has no os/signpost.h, which the runtime's signposts need.
+           -DSWIFT_STDLIB_TRACING=FALSE)
+    # Nor a module map for libc++, which C++ interoperability's modules
+    # import. _Differentiation's derivatives of the math functions and the
+    # Runtime module's errno come from the Darwin overlay, which is built
+    # with this standard library.
+    cxx_interop=FALSE differentiation=FALSE runtime_module=FALSE
+else
+    cc=$toolchain/clang cxx=$toolchain/clang++ swiftc=$toolchain/swiftc tools=$toolchain
+    lipo=$toolchain/lipo host_cc=$cc host_cxx=$cxx
+    # The toolchain's compilers, called by path rather than through xcrun,
+    # find no SDK of their own: CMake gives them the host's, and checks
+    # only its C compilers (the standard library's Swift is compiled by
+    # the build's own rules, with each target's SDK).
+    platform_cmake=(-DCMAKE_OSX_SYSROOT="$(darwin_sdk macosx)" -DCMAKE_OSX_ARCHITECTURES="$host_arch"
+           -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DCMAKE_Swift_COMPILER_WORKS=YES)
+fi
 
 # LLVM, for the host.
 if [ ! -f "$build/llvm/build.ninja" ]; then
@@ -122,9 +200,10 @@ ninja -C "$build/llvm" -j "$jobs" llvm-tblgen clang-resource-headers intrinsics_
 # Scripts/darwin-toolchain.sh builds the overlays.
 # Configured each time, so that a changed flag reaches an existing build.
 c_flags=""
+[ "$linux" = 1 ] && c_flags="-DSWIFT_CONCURRENCY_NO_DISPATCH_SWIFT_JOB=1"
 swift_flags=""
 if [ "$host_patch" = 1 ]; then
-    c_flags="-DSWIFT_THREADING_NO_DIRECT_TSD=1"
+    c_flags="${c_flags:+$c_flags;}-DSWIFT_THREADING_NO_DIRECT_TSD=1"
     swift_flags="-Xcc;-DSWIFT_THREADING_NO_DIRECT_TSD=1"
     [ "$arch" = arm64 ] && c_flags="$c_flags;-DSWIFT_ISA_MASK_OVERRIDE=0x007ffffffffffff8ULL"
 fi
@@ -144,7 +223,7 @@ cmake -G Ninja -S "$work/swift" -B "$build/swift" ${platform_cmake[@]+"${platfor
     -DSWIFT_DARWIN_DEPLOYMENT_VERSION_OSX=13.0 -DSWIFT_DARWIN_DEPLOYMENT_VERSION_IOS=18.0 \
     -DSWIFT_DARWIN_DEPLOYMENT_VERSION_"$sdk_name"="$deployment" \
     -DSWIFT_NATIVE_LLVM_TOOLS_PATH="$tools" -DSWIFT_NATIVE_CLANG_TOOLS_PATH="$tools" \
-    -DSWIFT_NATIVE_SWIFT_TOOLS_PATH="$(dirname "$swiftc")" \
+    -DSWIFT_NATIVE_SWIFT_TOOLS_PATH="$tools" \
     -DSWIFT_LIPO="$lipo" -DSWIFT_DARWIN_XCRUN_TOOLCHAIN=default \
     -DSWIFT_INCLUDE_TOOLS=FALSE -DSWIFT_INCLUDE_TESTS=FALSE -DSWIFT_INCLUDE_DOCS=FALSE \
     -DSWIFT_INCLUDE_APINOTES=FALSE -DSWIFT_BUILD_EXAMPLES=FALSE -DSWIFT_BUILD_LIBEXEC=FALSE \
@@ -152,11 +231,11 @@ cmake -G Ninja -S "$work/swift" -B "$build/swift" ${platform_cmake[@]+"${platfor
     -DSWIFT_BUILD_DYNAMIC_STDLIB=TRUE -DSWIFT_BUILD_STATIC_STDLIB=FALSE \
     -DSWIFT_BUILD_DYNAMIC_SDK_OVERLAY=FALSE -DSWIFT_BUILD_STATIC_SDK_OVERLAY=FALSE \
     -DSWIFT_SHOULD_BUILD_EMBEDDED_STDLIB=FALSE -DSWIFT_SHOULD_BUILD_EMBEDDED_STDLIB_CROSS_COMPILING=FALSE \
-    -DSWIFT_ENABLE_EXPERIMENTAL_DIFFERENTIABLE_PROGRAMMING=TRUE -DSWIFT_ENABLE_EXPERIMENTAL_CONCURRENCY=TRUE \
-    -DSWIFT_ENABLE_EXPERIMENTAL_CXX_INTEROP=TRUE -DSWIFT_ENABLE_CXX_INTEROP_SWIFT_BRIDGING_HEADER=TRUE \
+    -DSWIFT_ENABLE_EXPERIMENTAL_DIFFERENTIABLE_PROGRAMMING="$differentiation" -DSWIFT_ENABLE_EXPERIMENTAL_CONCURRENCY=TRUE \
+    -DSWIFT_ENABLE_EXPERIMENTAL_CXX_INTEROP="$cxx_interop" -DSWIFT_ENABLE_CXX_INTEROP_SWIFT_BRIDGING_HEADER="$cxx_interop" \
     -DSWIFT_ENABLE_EXPERIMENTAL_DISTRIBUTED=TRUE -DSWIFT_ENABLE_BACKTRACING=TRUE \
     -DSWIFT_ENABLE_EXPERIMENTAL_OBSERVATION=TRUE -DSWIFT_ENABLE_SYNCHRONIZATION=TRUE \
-    -DSWIFT_ENABLE_VOLATILE=TRUE -DSWIFT_ENABLE_RUNTIME_MODULE=TRUE \
+    -DSWIFT_ENABLE_VOLATILE=TRUE -DSWIFT_ENABLE_RUNTIME_MODULE="$runtime_module" \
     -DSWIFT_ENABLE_EXPERIMENTAL_STRING_PROCESSING=TRUE -DSWIFT_ENABLE_NEW_RUNTIME_BUILD=FALSE \
     -DSWIFT_STDLIB_BUILD_TYPE=Release -DSWIFT_STDLIB_ASSERTIONS=FALSE \
     -DSWIFT_STDLIB_ENABLE_STDLIBCORE_EXCLUSIVITY_CHECKING=FALSE \
@@ -199,6 +278,15 @@ for library in "$build/swift/lib/swift/$os"/*.dylib; do
     [ -L "$library" ] && continue
     cp "$library" "$install/"
 done
+# On Linux, the libraries' Swift modules too, and the C headers of theirs
+# that they import (SwiftShims), in shims/: the sysroot has none, and the
+# overlays are compiled against these, in its usr/lib/swift.
+if [ "$linux" = 1 ]; then
+    for module in "$build/swift/lib/swift/$os"/*.swiftmodule; do
+        cp -R "$module" "$install/"
+    done
+    cp -R "$build/swift/lib/swift/shims" "$install/shims"
+fi
 if [ -n "$out" ]; then
     mkdir -p "$out"
     cp "$install"/*.dylib "$out/"

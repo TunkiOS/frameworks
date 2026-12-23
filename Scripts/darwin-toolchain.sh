@@ -4,7 +4,10 @@
 # swift.org toolchain on PATH, the ld64 and other Mach-O tools in
 # DARWIN_CCTOOLS (/opt/cctools in Docker/darwin-cross), and the sysroot in
 # DARWIN_SYSROOT (from Scripts/darwin-sysroot.sh) for every platform; see
-# docs/BUILDING-ON-LINUX.md.
+# docs/BUILDING-ON-LINUX.md. Swift code is compiled against the sysroot's
+# usr/lib/swift, as against an SDK's: the standard library's modules,
+# libraries and shims from Scripts/build-swift-runtime.sh, and the overlays
+# built so far, go there.
 #
 #   darwin_sdk <platform>            the SDK's path (iphoneos, macosx, iphonesimulator)
 #   darwin_sdk_version <platform>    its version, 27.2 say
@@ -56,20 +59,40 @@ darwin_demangle() { xcrun swift-demangle "$@"; }
 darwin_nm() { local arch=$1; shift; xcrun nm -arch "$arch" "$@"; }
 else
 # One sysroot serves every platform; the target triple picks the platform.
+# Its headers name macOS's symbols (stat, not the x86 stat$INODE64, on
+# arm64) only when told that they are compiled for macOS.
+DARWIN_DEFINES="-DXNU_PLATFORM_MacOSX=1"
 darwin_sdk() { echo "$DARWIN_SYSROOT"; }
 darwin_sdk_version() {
     sed -n 's/.*"Version" *: *"\([0-9.]*\)".*/\1/p' "$DARWIN_SYSROOT/SDKSettings.json" | head -n 1
 }
 darwin_platform_path() { (cd "$DARWIN_SYSROOT/../../.." 2>/dev/null && pwd) || dirname "$DARWIN_SYSROOT"; }
-# Links go through ld64; compiles ignore the linker flag.
-darwin_swiftc() { local platform=$1; shift; swiftc -ld-path="$DARWIN_CCTOOLS/bin/ld" $(darwin_cpu swift "$@") "$@"; }
+# Links go through ld64; compiles ignore the linker flag. Swift sees the C
+# library's reentrant functions (math.h's lgamma_r), which it offers in Swift.
+# Its resource directory holds clang's headers alone: the toolchain's own
+# has Linux's module maps (Dispatch, CoreFoundation), which would take the
+# place of the sysroot's.
+darwin_swift_resources() {
+    local dir
+    dir=$(dirname "$DARWIN_SYSROOT")/swift-resources
+    if [ ! -e "$dir/clang" ]; then
+        mkdir -p "$dir"
+        ln -sfn "$(dirname "$(dirname "$(command -v swiftc)")")/lib/swift/clang" "$dir/clang"
+    fi
+    echo "$dir"
+}
+darwin_swiftc() {
+    local platform=$1; shift
+    swiftc -resource-dir "$(darwin_swift_resources)" -ld-path="$DARWIN_CCTOOLS/bin/ld" \
+        -Xcc "$DARWIN_DEFINES" -Xcc -D_REENTRANT $(darwin_cpu swift "$@") "$@"
+}
 darwin_clang() {
     local platform=$1; shift
-    clang --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $(darwin_cpu clang "$@") "$@"
+    clang --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $DARWIN_DEFINES $(darwin_cpu clang "$@") "$@"
 }
 darwin_clangxx() {
     local platform=$1; shift
-    clang++ --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $(darwin_cpu clang "$@") "$@"
+    clang++ --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $DARWIN_DEFINES $(darwin_cpu clang "$@") "$@"
 }
 darwin_find() {
     case $1 in

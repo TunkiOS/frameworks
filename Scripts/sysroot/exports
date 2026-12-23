@@ -1,0 +1,8 @@
+# Symbols macOS's libraries export that the sysroot's (PureDarwin's) lack,
+# and that what is built against the sysroot links to. Darwin-sysroot.sh
+# links each library named here through a stub of its exports, with these
+# added, so they bind to that library as they do against Xcode's SDK. The
+# names are from the macOS SDK's .tbd stubs.
+#
+# install name                        kind        name
+/usr/lib/system/libdispatch.dylib     objc_class  OS_dispatch_queue_serial_executor

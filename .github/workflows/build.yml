@@ -457,7 +457,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .build/darwin-sysroot
-          key: darwin-sysroot-arm64-${{ hashFiles('Scripts/darwin-sysroot.sh') }}
+          key: darwin-sysroot-arm64-${{ hashFiles('Scripts/darwin-sysroot.sh', 'Scripts/sysroot/*') }}
       # A Nix build of the sysroot needs more disk than the runner leaves free.
       - name: Free disk space
         if: steps.sysroot.outputs.cache-hit != 'true'
@@ -490,6 +490,126 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src \
             -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
             darwin-cross Scripts/test-darwin-cross.sh
+
+  # Swift's runtime and standard library for arm64 macOS, built on Linux in
+  # the same image against the same sysroot, which the job above has saved.
+  swift-stdlib-linux:
+    name: Swift standard library macosx-arm64 on Linux
+    needs: darwin-cross-linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: .build/darwin-cross.tar
+          key: darwin-cross-image-${{ hashFiles('Docker/darwin-cross/Dockerfile') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .build/darwin-sysroot
+          key: darwin-sysroot-arm64-${{ hashFiles('Scripts/darwin-sysroot.sh', 'Scripts/sysroot/*') }}
+          fail-on-cache-miss: true
+      - name: Restore the libraries
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .build/swift-source/install/macosx-arm64
+          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot/*', 'Docker/darwin-cross/Dockerfile') }}
+      - name: Free disk space
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - run: docker load -i .build/darwin-cross.tar
+      - name: Build the libraries
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
+            darwin-cross sh -c 'swiftc --version && Scripts/build-swift-runtime.sh macosx-arm64'
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .build/swift-source/install/macosx-arm64
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - name: Check the libraries
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src darwin-cross sh -c '
+            set -e
+            cd .build/swift-source/install/macosx-arm64
+            ls
+            for library in *.dylib; do /opt/cctools/bin/otool -l "$library" | grep -A4 LC_BUILD_VERSION | grep -q "platform 1"; done
+            /opt/cctools/bin/otool -L libswiftCore.dylib
+            llvm-nm --arch=arm64 -gU libswiftCore.dylib | grep -c " T " '
+
+  # The base overlays for arm64 macOS, built on Linux against the standard
+  # library the job above built: Darwin, ObjectiveC, CoreFoundation, Combine
+  # and Dispatch, whose queues are Combine schedulers. Each one's module joins
+  # the standard library's, for the next to import.
+  overlays-linux:
+    name: Base overlays macosx-arm64 on Linux
+    needs: swift-stdlib-linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: .build/darwin-cross.tar
+          key: darwin-cross-image-${{ hashFiles('Docker/darwin-cross/Dockerfile') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .build/darwin-sysroot
+          key: darwin-sysroot-arm64-${{ hashFiles('Scripts/darwin-sysroot.sh', 'Scripts/sysroot/*') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .build/swift-source/install/macosx-arm64
+          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot/*', 'Docker/darwin-cross/Dockerfile') }}
+          fail-on-cache-miss: true
+      - run: docker load -i .build/darwin-cross.tar
+      # The standard library in the sysroot's usr/lib/swift, as in an SDK,
+      # where each overlay joins it as a folder holding a module per target:
+      # the only form Swift on Linux finds there. An overlay's own C modules
+      # (Combine's, in its include) go in usr/include, for those that import
+      # it. SwiftShims goes there too, where clang finds it by name: Swift
+      # on Linux adds no SDK's shims directory to clang's search, as Xcode's
+      # does.
+      - name: Build the overlays
+        run: |
+          swift=.build/darwin-sysroot/MacOSX.sdk/usr/lib/swift
+          mkdir -p $swift
+          cp -R .build/swift-source/install/macosx-arm64/. $swift/
+          mv $swift/shims .build/darwin-sysroot/MacOSX.sdk/usr/include/SwiftShims
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
+            -e OVERLAY_TARGET=arm64-apple-macos15.0 \
+            darwin-cross bash -c '
+              set -e
+              swift=$DARWIN_SYSROOT/usr/lib/swift
+              for module in Darwin ObjectiveC CoreFoundation Combine Dispatch; do
+                echo "::group::$module"
+                Scripts/build-overlay.sh "$module" "$swift"
+                mkdir -p "$swift/$module.swiftmodule"; cp ".build/overlays/$module/$module.swiftmodule" "$swift/$module.swiftmodule/arm64-apple-macos.swiftmodule"
+                include=Overlays/$module/include
+                if [ -f "$include/module.modulemap" ]; then
+                  mkdir -p "$DARWIN_SYSROOT/usr/include/$module"
+                  cp "$include"/* "$DARWIN_SYSROOT/usr/include/$module/"
+                  for name in $(sed -n "s/^module \([A-Za-z0-9_]*\).*/\1/p" "$include/module.modulemap"); do
+                    echo "extern module $name \"$module/module.modulemap\"" >> "$DARWIN_SYSROOT/usr/include/module.modulemap"
+                  done
+                fi
+                echo "::endgroup::"
+              done'
+      - name: Check the overlays
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src darwin-cross sh -c '
+            set -e
+            cd .build/darwin-sysroot/MacOSX.sdk/usr/lib/swift
+            for module in Darwin ObjectiveC CoreFoundation Combine Dispatch; do
+              /opt/cctools/bin/otool -l "libswift$module.dylib" | grep -A4 LC_BUILD_VERSION | grep -q "platform 1"
+              /opt/cctools/bin/otool -L "libswift$module.dylib"
+            done '
 
   # HIToolbox as 32-bit Linux libraries for i386 and ppc: first its C
   # interface alone (the 32-bit declarations, placeholders and layout checks),

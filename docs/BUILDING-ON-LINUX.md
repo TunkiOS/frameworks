@@ -30,6 +30,22 @@ runtime, the overlays and the frameworks come next.
   open-source releases under the APSL; `.build/darwin-sysroot/SOURCE`
   records the commit and the Nix store paths it came from.
 
+Swift needs more of the dispatch headers than PureDarwin's give, which
+are an older libdispatch release. From `Scripts/sysroot`, the script adds
+API notes that give their declarations the Swift names the macOS SDK gives
+them (made on a Mac from the SDK's declarations alone, by
+`Scripts/dispatch-apinotes.py`), and a header of ours with the typed queue
+initializers the Dispatch overlay builds on. It also changes one line of
+`dispatch/queue.h`, to declare the serial-executor class that serial
+queues descend from in the macOS SDK.
+
+Some symbols that macOS's libraries export are missing from PureDarwin's,
+such as that class in libdispatch. `Scripts/sysroot/exports` lists the ones
+this repository's code links to, with names from the macOS SDK's `.tbd`
+stubs. The script links each library it names through a stub of its
+exports, made by `llvm-readtapi`, with those symbols added, so that they
+bind to the same library as against Xcode's SDK.
+
 Only C and Objective-C headers, `.tbd` stubs and dylibs are taken from
 PureDarwin. The Swift side, the runtime and the Darwin, ObjectiveC,
 Dispatch, CoreFoundation and Foundation overlays, is this repository's own
