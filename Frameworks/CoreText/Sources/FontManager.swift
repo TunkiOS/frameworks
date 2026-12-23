@@ -92,7 +92,7 @@ private enum FontRegistry {
     static func set(_ descriptors: OpaquePointer?, isRegistered: Bool, scope: UInt32, isEnabled: Bool, _ handler: Handler?) {
         let descriptors = (object(descriptors, as: NSArray.self) ?? []).compactMap { NativeFontDescriptor.of($0) }, files = files(of: descriptors)
         var errors = files.missing.isEmpty ? [] : [NSError(domain: kCTFontManagerErrorDomain as String, code: CTFontManagerError.insufficientInfo.rawValue,
-                                                           userInfo: ["CTFontManagerErrorFontDescriptors": files.missing])]
+                                                           userInfo: ["CTFontManagerErrorFontDescriptors": bridged(files.missing)])]
         if !files.urls.isEmpty { errors += set(files.urls, isRegistered: isRegistered, scope: scope) }
         if !isEnabled { setEnabled(descriptors, false) }
         finish(handler, errors)
@@ -132,7 +132,7 @@ public func availableFamilies() -> OpaquePointer? {
 @c(CTFontManagerCreateFontDescriptorsFromURL)
 public func fontDescriptors(url: OpaquePointer?) -> OpaquePointer? {
     guard let path = file(url)?.path, case let faces = Typeface.faces(.file(path)), !faces.isEmpty else { return nil }
-    return retained(NativeFontDescriptor.of(faces) as NSArray)
+    return retained(bridged(NativeFontDescriptor.of(faces)))
 }
 
 /// The descriptor of the first font in some data.
@@ -144,7 +144,7 @@ public func fontDescriptor(data: OpaquePointer?) -> OpaquePointer? {
 /// The descriptors of the fonts in some data, which may be of none.
 @c(CTFontManagerCreateFontDescriptorsFromData)
 public func fontDescriptors(data: OpaquePointer?) -> OpaquePointer? {
-    retained(NativeFontDescriptor.of(object(data, as: NSData.self).map { Typeface.faces(data: $0 as Data) } ?? []) as NSArray)
+    retained(bridged(NativeFontDescriptor.of(object(data, as: NSData.self).map { Typeface.faces(data: $0 as Data) } ?? [])))
 }
 
 // MARK: Registering
@@ -303,8 +303,8 @@ public func activation(_ program: OpaquePointer?) -> UInt32 { Activation[program
 public func registeredFonts(_ scope: UInt32, _ isEnabled: Bool) -> OpaquePointer? {
     guard scope == CTFontManagerScope.process.rawValue else { return retained(NSArray()) }
     let paths = FontCatalog.shared.registeredPaths
-    return retained(FontCatalog.shared.entries.filter { entry in entry.location.path.map(paths.contains) ?? false && FontCatalog.shared.isEnabled(entry.name) == isEnabled }
-        .map { NativeFontDescriptor($0) } as NSArray)
+    return retained(bridged(FontCatalog.shared.entries.filter { entry in entry.location.path.map(paths.contains) ?? false && FontCatalog.shared.isEnabled(entry.name) == isEnabled }
+        .map { NativeFontDescriptor($0) }))
 }
 
 /// Asset catalogs have no fonts here: each name is of one that isn't found.
@@ -319,6 +319,6 @@ public func registerAssets(_ names: OpaquePointer?, _ bundle: OpaquePointer?, _ 
 @c(CTFontManagerRequestFonts)
 public func requestFonts(_ descriptors: OpaquePointer?, _ handler: (@convention(block) (OpaquePointer) -> Void)?) {
     guard let handler else { return }
-    let missing = (object(descriptors, as: NSArray.self) ?? []).compactMap { NativeFontDescriptor.of($0) }.filter { $0.registrable == nil && FontCatalog.shared.matches($0.request()).isEmpty } as NSArray
-    withExtendedLifetime(missing) { handler(unretained(missing)!) }
+    let missing = (object(descriptors, as: NSArray.self) ?? []).compactMap { NativeFontDescriptor.of($0) }.filter { $0.registrable == nil && FontCatalog.shared.matches($0.request()).isEmpty }
+    withExtendedLifetime(bridged(missing)) { handler(unretained($0)!) }
 }
