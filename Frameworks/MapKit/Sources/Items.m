@@ -184,6 +184,7 @@ static NSString *const streetKey = @"Street", *const cityKey = @"City", *const s
 - (MKAddressRepresentations *)addressRepresentations { return _placemark.addressDictionary.count ? [[MKAddressRepresentations alloc] _initWithPlacemark:_placemark] : nil; }
 - (NSString *)description { return [NSString stringWithFormat:@"<%@ %p %@ %f, %f>", self.class, self, self.name, _location.coordinate.latitude, _location.coordinate.longitude]; }
 
+#if TARGET_OS_OSX
 + (BOOL)openMapsWithItems:(NSArray<MKMapItem *> *)items launchOptions:(NSDictionary<NSString *, id> *)options {
     NSURL *link = MKCopyMapLink(items, options);
     return link && [NSWorkspace.sharedWorkspace openURL:link];
@@ -192,8 +193,28 @@ static NSString *const streetKey = @"Street", *const cityKey = @"City", *const s
     BOOL isOpen = [self openMapsWithItems:items launchOptions:options];
     if (completion) MKLater(^{ completion(isOpen); });
 }
-- (BOOL)openInMapsWithLaunchOptions:(NSDictionary<NSString *, id> *)options { return [MKMapItem openMapsWithItems:@[self] launchOptions:options]; }
 - (void)openInMapsWithLaunchOptions:(NSDictionary<NSString *, id> *)options completionHandler:(void (^)(BOOL))completion { [MKMapItem openMapsWithItems:@[self] launchOptions:options completionHandler:completion]; }
+#else
++ (BOOL)openMapsWithItems:(NSArray<MKMapItem *> *)items launchOptions:(NSDictionary<NSString *, id> *)options {
+    NSURL *link = MKCopyMapLink(items, options);
+    UIApplication *application = [UIApplication sharedApplication];
+    if (!link || ![application canOpenURL:link]) return NO;
+    [application openURL:link options:@{} completionHandler:nil];
+    return YES;
+}
++ (void)openMapsWithItems:(NSArray<MKMapItem *> *)items launchOptions:(NSDictionary<NSString *, id> *)options fromScene:(UIScene *)scene completionHandler:(void (^)(BOOL))completion {
+    NSURL *link = MKCopyMapLink(items, options);
+    if (!link) {
+        if (completion) MKLater(^{ completion(NO); });
+    } else if (scene) {
+        [scene openURL:link options:nil completionHandler:completion];
+    } else {
+        [UIApplication.sharedApplication openURL:link options:@{} completionHandler:completion];
+    }
+}
+- (void)openInMapsWithLaunchOptions:(NSDictionary<NSString *, id> *)options fromScene:(UIScene *)scene completionHandler:(void (^)(BOOL))completion { [MKMapItem openMapsWithItems:@[self] launchOptions:options fromScene:scene completionHandler:completion]; }
+#endif
+- (BOOL)openInMapsWithLaunchOptions:(NSDictionary<NSString *, id> *)options { return [MKMapItem openMapsWithItems:@[self] launchOptions:options]; }
 @end
 
 @implementation MKMapItem (MKMapItemSerialization)
@@ -226,6 +247,24 @@ static NSString *const streetKey = @"Street", *const cityKey = @"City", *const s
 }
 @end
 
+#if !TARGET_OS_OSX
+@implementation MKMapItem (MKMapItemDragAndDropSupport)
++ (NSArray<NSString *> *)writableTypeIdentifiersForItemProvider { return @[MKMapItemTypeIdentifier, @"public.url", @"public.utf8-plain-text"]; }
++ (NSArray<NSString *> *)readableTypeIdentifiersForItemProvider { return @[MKMapItemTypeIdentifier]; }
+- (NSProgress *)loadDataWithTypeIdentifier:(NSString *)type forItemProviderCompletionHandler:(void (^)(NSData *, NSError *))completion {
+    NSError *error = nil;
+    NSData *data = nil;
+    if ([type isEqualToString:MKMapItemTypeIdentifier]) data = [NSKeyedArchiver archivedDataWithRootObject:self requiringSecureCoding:YES error:&error];
+    else if ([type isEqualToString:@"public.url"]) data = MKCopyMapLink(@[self], nil).dataRepresentation;
+    else if ([type isEqualToString:@"public.utf8-plain-text"]) data = [[NSString stringWithFormat:@"%@\n%@", self.name, self.address.fullAddress ?: @""] dataUsingEncoding:NSUTF8StringEncoding];
+    if (!data && !error) error = [NSError errorWithDomain:NSItemProviderErrorDomain code:NSItemProviderItemUnavailableError userInfo:nil];
+    completion(data, error);
+    return nil;
+}
++ (instancetype)objectWithItemProviderData:(NSData *)data typeIdentifier:(NSString *)type error:(NSError **)error { return [NSKeyedUnarchiver unarchivedObjectOfClass:self fromData:data error:error]; }
+@end
+#endif
+
 @implementation MKMapItemAnnotation
 @synthesize mapItem = _mapItem;
 - (instancetype)initWithMapItem:(MKMapItem *)item {
@@ -239,10 +278,10 @@ static NSString *const streetKey = @"Street", *const cityKey = @"City", *const s
 #pragma mark Details
 
 @implementation MKMapItemDetailSelectionAccessoryPresentationStyle
-+ (MKMapItemDetailSelectionAccessoryPresentationStyle *)automaticWithPresentationViewController:(NSViewController *)controller { return [(id)[self alloc] init]; }
++ (MKMapItemDetailSelectionAccessoryPresentationStyle *)automaticWithPresentationViewController:(_MKViewController *)controller { return [(id)[self alloc] init]; }
 + (MKMapItemDetailSelectionAccessoryPresentationStyle *)callout { return [self calloutWithCalloutStyle:MKMapItemDetailSelectionAccessoryCalloutStyleAutomatic]; }
 + (MKMapItemDetailSelectionAccessoryPresentationStyle *)calloutWithCalloutStyle:(MKMapItemDetailSelectionAccessoryCalloutStyle)style { return [(id)[self alloc] init]; }
-+ (MKMapItemDetailSelectionAccessoryPresentationStyle *)sheetPresentedFromViewController:(NSViewController *)controller { return [(id)[self alloc] init]; }
++ (MKMapItemDetailSelectionAccessoryPresentationStyle *)sheetPresentedFromViewController:(_MKViewController *)controller { return [(id)[self alloc] init]; }
 + (MKMapItemDetailSelectionAccessoryPresentationStyle *)openInMaps { return [(id)[self alloc] init]; }
 @end
 
@@ -252,6 +291,9 @@ static NSString *const streetKey = @"Street", *const cityKey = @"City", *const s
 
 @implementation MKMapItemDetailViewController {
     BOOL _displaysMap;
+#if !TARGET_OS_OSX
+    UIStackView *_stack;
+#endif
 }
 @synthesize mapItem = _mapItem, delegate = _delegate;
 - (instancetype)initWithMapItem:(MKMapItem *)item { return [self initWithMapItem:item displaysMap:NO]; }
@@ -265,6 +307,7 @@ static NSString *const streetKey = @"Street", *const cityKey = @"City", *const s
     _mapItem = item;
     if (self.viewLoaded) [self _show];
 }
+#if TARGET_OS_OSX
 - (void)loadView {
     NSStackView *stack = [NSStackView stackViewWithViews:@[]];
     stack.orientation = NSUserInterfaceLayoutOrientationVertical;
@@ -293,6 +336,48 @@ static NSString *const streetKey = @"Street", *const cityKey = @"City", *const s
     [stack addArrangedSubview:map];
 }
 - (void)cancelOperation:(id)sender { [_delegate mapItemDetailViewControllerDidFinish:self]; }
+#else
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    _stack = [UIStackView new];
+    _stack.axis = UILayoutConstraintAxisVertical;
+    _stack.spacing = 8;
+    _stack.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:_stack];
+    UILayoutGuide *guide = self.view.layoutMarginsGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [_stack.topAnchor constraintEqualToAnchor:guide.topAnchor constant:12], [_stack.leadingAnchor constraintEqualToAnchor:guide.leadingAnchor], [_stack.trailingAnchor constraintEqualToAnchor:guide.trailingAnchor],
+    ]];
+    [self _show];
+}
+/// What the item knows: its name, address, telephone number and link, below a button that closes the view.
+- (void)_show {
+    for (UIView *view in _stack.arrangedSubviews.copy) [view removeFromSuperview];
+    UIButton *close = [UIButton buttonWithType:UIButtonTypeClose];
+    [close addTarget:self action:@selector(_finish) forControlEvents:UIControlEventTouchUpInside];
+    UILabel *title = [UILabel new];
+    title.text = _mapItem.name;
+    title.font = [UIFont preferredFontForTextStyle:UIFontTextStyleTitle2];
+    UIStackView *top = [[UIStackView alloc] initWithArrangedSubviews:@[title, close]];
+    [close setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [_stack addArrangedSubview:top];
+    for (NSString *line in @[_mapItem.address.fullAddress ?: @"", _mapItem.phoneNumber ?: @"", _mapItem.url.absoluteString ?: @""]) {
+        if (!line.length) continue;
+        UILabel *label = [UILabel new];
+        label.text = line;
+        label.numberOfLines = 0;
+        [_stack addArrangedSubview:label];
+    }
+    if (!_mapItem || !_displaysMap) return;
+    MKMapView *map = [[MKMapView alloc] initWithFrame:CGRectMake(0, 0, 296, 200)];
+    MKMapItemAnnotation *annotation = [[MKMapItemAnnotation alloc] initWithMapItem:_mapItem];
+    if (CLLocationCoordinate2DIsValid(annotation.coordinate)) [map showAnnotations:@[annotation] animated:NO];
+    [map.heightAnchor constraintEqualToConstant:200].active = YES;
+    [_stack addArrangedSubview:map];
+}
+- (void)_finish { [_delegate mapItemDetailViewControllerDidFinish:self]; }
+#endif
 @end
 
 #pragma mark User activities
