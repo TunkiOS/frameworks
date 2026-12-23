@@ -11,7 +11,7 @@
 #   docker run --rm -v "$PWD:/src" -w /src \
 #       -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk darwin-cross \
 #       Scripts/build-implemented-framework.sh BackgroundTasks
-ARG SWIFT_IMAGE=swift:6.4
+ARG SWIFT_IMAGE=swift:6.4.4
 FROM ${SWIFT_IMAGE}
 
 ARG LIBTAPI_TAG=1600.0.11.8
