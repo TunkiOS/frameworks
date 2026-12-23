@@ -20,7 +20,7 @@ API_AVAILABLE(ios(4.0), macos(10.9), tvos(9.2), watchos(1.0))
 /// Whether some of it is in a rectangle.
 - (BOOL)intersectsMapRect:(MKMapRect)mapRect;
 /// Whether nothing of the map below it can be seen.
-- (BOOL)canReplaceMapContent API_AVAILABLE(macos(10.9));
+- (BOOL)canReplaceMapContent API_AVAILABLE(ios(7.0), macos(10.9));
 @end
 
 #ifdef __cplusplus
