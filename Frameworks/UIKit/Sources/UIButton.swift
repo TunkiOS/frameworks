@@ -116,10 +116,17 @@ extension UIButton {
         set { buttonRecord.pointerInteraction = newValue }
     }
 
-    /// Kept; menus are not presented yet.
+    /// The menu, shown by a long press or, when it is the primary action, a tap.
+    ///
+    /// QUIRK: setting a menu turns the context menu interaction on and
+    /// clearing it turns it off; observed by reading the property on Mac
+    /// Catalyst 27.0, pinned by `testControlMenus`.
     @objc var menu: UIMenu? {
         get { buttonRecord.menu }
-        set { buttonRecord.menu = newValue }
+        set {
+            buttonRecord.menu = newValue
+            isContextMenuInteractionEnabled = newValue != nil
+        }
     }
 
     /// Whether a tap toggles the selection.
