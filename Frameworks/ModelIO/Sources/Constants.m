@@ -1,5 +1,4 @@
 // The constants ModelIO exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <ModelIO/ModelIO.h>
 
 // The frameworks the headers build on.
