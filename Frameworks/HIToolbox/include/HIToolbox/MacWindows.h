@@ -1971,6 +1971,54 @@ extern void SetWindowPic(WindowRef window, PicHandle pic);
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Window proxies and dragging a region, of the 32-bit Toolbox.
+
+/// Follows the mouse with an outline of a region until the button is released, and answers how far it moved.
+extern long DragGrayRgn(RgnHandle theRgn, Point startPt, const Rect *limitRect, const Rect *slopRect, short axis, DragGrayRgnUPP actionProc);
+
+/// Like DragGrayRgn, drawing the outline in the port's drag pattern.
+extern long DragTheRgn(RgnHandle theRgn, Point startPt, const Rect *limitRect, const Rect *slopRect, short axis, DragGrayRgnUPP actionProc);
+
+/// Answers the alias of the file a window stands for.
+extern OSStatus GetWindowProxyAlias(WindowRef window, AliasHandle *alias);
+
+/// Answers the FSSpec of the file a window stands for.
+extern OSStatus GetWindowProxyFSSpec(WindowRef window, FSSpec *outFile);
+
+/// Answers the icon a window's proxy is drawn with.
+extern OSStatus GetWindowProxyIcon(WindowRef window, IconRef *outIcon);
+
+/// Answers the FSRef of the file a window stands for.
+extern OSStatus HIWindowGetProxyFSRef(WindowRef window, FSRef *outRef);
+
+/// Makes a window stand for a file given by an FSRef.
+extern OSStatus HIWindowSetProxyFSRef(WindowRef window, const FSRef *inRef);
+
+/// Answers whether a mouse-down event is a Command-click on a window's title, which shows the path of its proxy.
+extern Boolean IsWindowPathSelectClick(WindowRef window, const EventRecord *event);
+
+/// Takes a window's proxy away, leaving the title bar standing for no file.
+extern OSStatus RemoveWindowProxy(WindowRef window);
+
+/// Makes a window stand for the file an alias leads to.
+extern OSStatus SetWindowProxyAlias(WindowRef inWindow, AliasHandle inAlias);
+
+/// Gives a window a proxy for a file not yet saved, by the creator and type it will have.
+extern OSStatus SetWindowProxyCreatorAndType(WindowRef window, OSType fileCreator, OSType fileType, SInt16 vRefNum);
+
+/// Makes a window stand for a file given by an FSSpec.
+extern OSStatus SetWindowProxyFSSpec(WindowRef window, const FSSpec *inFile);
+
+/// Sets the icon a window's proxy is drawn with.
+extern OSStatus SetWindowProxyIcon(WindowRef window, IconRef icon);
+
+/// Follows a press on a window's proxy, dragging the file it stands for, or answers that the window should be dragged instead.
+extern OSStatus TrackWindowProxyDrag(WindowRef window, Point startPt);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
