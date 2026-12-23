@@ -30,7 +30,7 @@ typedef NS_ENUM(NSInteger, UIPreviewActionStyle) {
 API_DEPRECATED("Please use UIContextMenuInteraction.", ios(9.0, 13.0)) API_UNAVAILABLE(visionos, watchos) NS_SWIFT_UI_ACTOR
 @interface UIPreviewAction : NSObject <NSCopying, UIPreviewActionItem>
 /// The block run when the action is chosen, with the action and the previewed controller.
-@property (nonatomic, copy, readonly) void (^handler)(id<UIPreviewActionItem> action, UIViewController *previewViewController);
+@property (nonatomic, copy, readonly) void (^handler)(id<UIPreviewActionItem>, UIViewController *);
 /// Gives the action its title, style and block; the factory calls it.
 - (void)_compatConfigureWithTitle:(NSString *)title style:(UIPreviewActionStyle)style handler:(void (^)(UIPreviewAction *action, UIViewController *previewViewController))handler;
 @end
@@ -38,7 +38,7 @@ API_DEPRECATED("Please use UIContextMenuInteraction.", ios(9.0, 13.0)) API_UNAVA
 /// How a preview action is made.
 @interface UIPreviewAction (UIPreviewActionFactories)
 /// An action with a title, a style and a block.
-+ (instancetype)actionWithTitle:(NSString *)title style:(UIPreviewActionStyle)style handler:(void (^)(UIPreviewAction *action, UIViewController *previewViewController))handler;
++ (instancetype)actionWithTitle:(NSString *)title style:(UIPreviewActionStyle)style handler:(void (^)(UIPreviewAction *action, UIViewController *previewViewController))handler API_DEPRECATED("", ios(9.0, 13.0), macCatalyst(13.1, 13.1));
 @end
 
 /// A titled group of preview actions, shown as one item that opens them.
@@ -55,7 +55,7 @@ API_DEPRECATED("Please use UIContextMenuInteraction.", ios(9.0, 13.0)) API_UNAVA
 /// How a preview action group is made.
 @interface UIPreviewActionGroup (UIPreviewActionGroupFactories)
 /// A group with a title, a style and its actions.
-+ (instancetype)actionGroupWithTitle:(NSString *)title style:(UIPreviewActionStyle)style actions:(NSArray<UIPreviewAction *> *)actions;
++ (instancetype)actionGroupWithTitle:(NSString *)title style:(UIPreviewActionStyle)style actions:(NSArray<UIPreviewAction *> *)actions API_DEPRECATED("", ios(9.0, 13.0), macCatalyst(13.1, 13.1));
 @end
 
 /// A press that previews and then commits, made from a view's touches by
