@@ -1,0 +1,6 @@
+# Fetched by Scripts/build-swiftui.sh from the commits the sources were
+# taken from: Apache 2.0, or Swift's runtime headers.
+/Submodules/
+/Sources/Utilities/include/Utilities/SwiftBridging.h
+/Sources/AttributeGraphCxx/internalInclude/CoreFoundationPrivate/CFRuntime.h
+/Sources/AttributeGraphCxx/include/AttributeGraphCxx/AGTargetConditionals.h
