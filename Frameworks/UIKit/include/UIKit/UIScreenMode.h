@@ -32,8 +32,4 @@ API_AVAILABLE(ios(3.2)) API_UNAVAILABLE(visionos, watchos) NS_SWIFT_SENDABLE
 @property (nonatomic, readonly, weak, nullable) id<UIFocusItem> focusedItem API_DEPRECATED("", ios(10.0, 15.0));
 @end
 
-/// A screen is a coordinate space: points of its bounds.
-@interface UIScreen (UICoordinateSpace) <UICoordinateSpace>
-@end
-
 NS_ASSUME_NONNULL_END
