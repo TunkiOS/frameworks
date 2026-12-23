@@ -25,6 +25,11 @@
 #   (relative to that file) holding the library's module map, then its
 #   pkg-config name. The module map and the headers go on the compiler's
 #   path and the library is linked; pkg-config must find every one.
+#   A framework that reaches the platform layer has a UsesPlatform file beside
+#   its Sources. The layer's C headers are found in $TKP_INCLUDE, by default the
+#   include directory of a tunki-platform checkout beside this repository's.
+#   A framework that exports none of its Swift symbols says so with a
+#   HidesSwiftSymbols file beside its Sources.
 set -eu
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
@@ -76,6 +81,8 @@ if [ "$platform" = macosx ] && [ ! -f "$stub" ]; then
     for nested_stub in "$sdk"/System/Library/Frameworks/*.framework/Frameworks/"$name.framework/$name.tbd"; do
         [ ! -f "$nested_stub" ] || { stub=$nested_stub; break; }
     done
+    private_stub=$sdk/System/Library/PrivateFrameworks/$name.framework/$name.tbd
+    [ -f "$stub" ] || [ ! -f "$private_stub" ] || stub=$private_stub
 fi
 case $target in
 *-macabi)
@@ -218,6 +225,16 @@ if [ -f "$src/SystemLibraries" ]; then
     done < "$src/SystemLibraries"
     flags+=(-Xlinker -not_for_dyld_shared_cache)
 fi
+if [ -f "$src/UsesPlatform" ]; then
+    tkp=${TKP_INCLUDE:-}
+    for candidate in ../tunki-platform/include ../../tunki-platform/include; do
+        [ -n "$tkp" ] || { [ ! -f "$candidate/TKP.h" ] || tkp=$candidate; }
+    done
+    [ -f "${tkp:-.}/TKP.h" ] || { echo "TKP_INCLUDE: no platform headers in $tkp" >&2; exit 1; }
+    flags+=(-I "$tkp")
+fi
+# Only the Objective-C and C interface is exported.
+[ ! -f "$src/HidesSwiftSymbols" ] || flags+=(-Xlinker -unexported_symbol -Xlinker '_$s*' -Xlinker -unexported_symbol -Xlinker '_symbolic _$s*')
 underlying=(-import-underlying-module)
 if [ -d "$src/include" ]; then
     mkdir -p "$bundle/Headers"
@@ -233,6 +250,7 @@ framework module $name {
     $umbrella
     export *
     module * { export * }
+$(sed -n -e "/^    explicit module /,/^    }/{" -e "s|\"$name/|\"|" -e p -e "}" "$src/include/module.modulemap" 2>/dev/null || true)
 }
 MAP
 else
@@ -246,6 +264,7 @@ while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -na
 # cannot write) are compiled to objects and linked in with the Swift.
 objects=()
 clang_flags=()
+[ ! -f "$src/UsesPlatform" ] || clang_flags+=(-I "$tkp")
 # An umbrella framework's headers include those of the frameworks inside it.
 [ ! -d "$sdk/System/Library/Frameworks/$name.framework/Frameworks" ] || clang_flags+=(-F "$sdk/System/Library/Frameworks/$name.framework/Frameworks")
 # A framework inside an umbrella includes its neighbours.
@@ -299,4 +318,6 @@ darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" \
     ${flags[@]+"${flags[@]}"} "${sources[@]}" ${objects[@]+"${objects[@]}"} \
     -Xlinker -install_name -Xlinker "$install_name" \
     -o "$bundle/$name"
+# Swift programs use its headers, as they use the original's.
+[ ! -f "$src/HidesSwiftSymbols" ] || rm -rf "$bundle/Modules/$name.swiftmodule"
 echo "$bundle"
