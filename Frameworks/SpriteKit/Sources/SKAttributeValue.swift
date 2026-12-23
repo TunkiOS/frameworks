@@ -41,9 +41,14 @@ extension SKAttributeValue {
         get { vector_float4(components[0], components[1], components[2], components[3]) }
         set { components = [newValue.x, newValue.y, newValue.z, newValue.w]; adopt(4) }
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
+    /// Reads the value's numbers and their kind.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        readArchive(coder)
+    }
     @objc(supportsSecureCoding) class var supportsSecureCoding: Bool { true }
-    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
+    /// Writes the value's numbers and their kind.
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) { writeArchive(coder) }
 }
 
 extension SKAttributeValue {
@@ -66,4 +71,20 @@ extension SKAttributeValue {
 extension Dictionary where Key == String, Value == SKAttributeValue {
     /// The values in the form shaders take, left out where none has been given.
     @nonobjc var engineValues: [String: ShaderValue] { compactMapValues { $0.engineValue } }
+}
+
+extension SKAttributeValue {
+    @nonobjc final func writeArchive(_ coder: NSCoder) {
+        for (index, component) in components.enumerated() { coder.encode(component, forKey: "_floatValues\(index)") }
+        coder.archive(boxed: 0, forKey: "_type")
+        // This framework's own key; SpriteKit passes over it.
+        coder.encode(kind, forKey: "_componentCount")
+    }
+
+    @nonobjc final func readArchive(_ coder: NSCoder) {
+        components = (0..<4).map { coder.decodeFloat(forKey: "_floatValues\($0)") }
+        // Without a count, the last number that is not zero ends the value.
+        let guess = (components.lastIndex { $0 != 0 } ?? 0) + 1
+        kind = min(max(coder.integer("_componentCount", guess), 0), 4)
+    }
 }
