@@ -15,18 +15,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class NSAdaptiveImageGlyph;
 @class NSArray;
 @class NSAttributedString;
-@class NSCollectionLayoutAnchor;
-@class NSCollectionLayoutBoundarySupplementaryItem;
-@class NSCollectionLayoutDecorationItem;
-@class NSCollectionLayoutDimension;
-@class NSCollectionLayoutEdgeSpacing;
-@class NSCollectionLayoutGroup;
-@class NSCollectionLayoutGroupCustomItem;
-@class NSCollectionLayoutItem;
-@class NSCollectionLayoutSection;
-@class NSCollectionLayoutSize;
-@class NSCollectionLayoutSpacing;
-@class NSCollectionLayoutSupplementaryItem;
 @class NSData;
 @class NSDate;
 @class NSDictionary;
@@ -66,52 +54,13 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIBezierPath;
 @class UIButton;
 @class UIButtonConfiguration;
-@class UICellAccessory;
-@class UICellAccessoryCheckmark;
-@class UICellAccessoryCustomView;
-@class UICellAccessoryDelete;
-@class UICellAccessoryDetail;
-@class UICellAccessoryDisclosureIndicator;
-@class UICellAccessoryInsert;
-@class UICellAccessoryLabel;
-@class UICellAccessoryMultiselect;
-@class UICellAccessoryOutlineDisclosure;
-@class UICellAccessoryPopUpMenu;
-@class UICellAccessoryReorder;
 @class UICellConfigurationState;
-@class UICollectionLayoutListConfiguration;
-@class UICollectionLayoutSectionOrthogonalScrollingProperties;
 @class UICollectionView;
-@class UICollectionViewCell;
-@class UICollectionViewCellRegistration;
-@class UICollectionViewCompositionalLayout;
-@class UICollectionViewCompositionalLayoutConfiguration;
-@class UICollectionViewController;
-@class UICollectionViewDiffableDataSource;
-@class UICollectionViewDiffableDataSourceReorderingHandlers;
-@class UICollectionViewDiffableDataSourceSectionSnapshotHandlers;
-@class UICollectionViewDropPlaceholder;
-@class UICollectionViewDropProposal;
-@class UICollectionViewFlowLayoutInvalidationContext;
 @class UICollectionViewFocusUpdateContext;
-@class UICollectionViewLayout;
 @class UICollectionViewLayoutAttributes;
-@class UICollectionViewLayoutInvalidationContext;
-@class UICollectionViewListCell;
-@class UICollectionViewPlaceholder;
-@class UICollectionViewSupplementaryRegistration;
-@class UICollectionViewTransitionLayout;
-@class UICollectionViewUpdateItem;
 @class UIColor;
-@class UIContentUnavailableButtonProperties;
-@class UIContentUnavailableConfiguration;
-@class UIContentUnavailableConfigurationState;
-@class UIContentUnavailableImageProperties;
-@class UIContentUnavailableTextProperties;
-@class UIContentUnavailableView;
 @class UIContextMenuInteraction;
 @class UIContextMenuSystem;
-@class UIContextualAction;
 @class UIControl;
 @class UIConversationContext;
 @class UIConversationEntry;
@@ -132,7 +81,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIFontPickerViewControllerConfiguration;
 @class UIImage;
 @class UIImagePickerController;
-@class UIImageSymbolConfiguration;
 @class UIImageView;
 @class UIInputSuggestion;
 @class UIInputView;
@@ -143,15 +91,10 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UILexicon;
 @class UILexiconEntry;
 @class UIListContentConfiguration;
-@class UIListContentImageProperties;
-@class UIListContentTextProperties;
 @class UIListContentView;
-@class UIListSeparatorConfiguration;
-@class UILocalizedIndexedCollation;
 @class UIMailConversationContext;
 @class UIMailConversationEntry;
 @class UIMainMenuSystemConfiguration;
-@class UIMenu;
 @class UIMenuController;
 @class UIMenuElement;
 @class UIMenuItem;
@@ -162,7 +105,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UINavigationBar;
 @class UINavigationController;
 @class UINavigationItem;
-@class UINib;
 @class UIPhotoSearchSuggestion;
 @class UIPickerView;
 @class UIPopoverController;
@@ -182,7 +124,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UISlider;
 @class UISmartReplySuggestion;
 @class UIStandardTextCursorView;
-@class UISwipeActionsConfiguration;
 @class UISwitch;
 @class UISymbolContentTransition;
 @class UISymbolEffectCompletionContext;
@@ -195,12 +136,7 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UITabSidebarItemRequest;
 @class UITableView;
 @class UITableViewCell;
-@class UITableViewDropPlaceholder;
-@class UITableViewDropProposal;
 @class UITableViewFocusUpdateContext;
-@class UITableViewHeaderFooterView;
-@class UITableViewPlaceholder;
-@class UITableViewRowAction;
 @class UITextCursorDropPositionAnimator;
 @class UITextDragPreviewRenderer;
 @class UITextDropProposal;
@@ -230,9 +166,7 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UITextView;
 @class UIToolTipInteraction;
 @class UITrackingLayoutGuide;
-@class UITraitCollection;
 @class UIView;
-@class UIViewConfigurationState;
 @class UIViewController;
 @class UIVisualEffect;
 @class UIWebView;
@@ -245,8 +179,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 
 @protocol CTAdaptiveImageProviding;
 @protocol NSCoding;
-@protocol NSCollectionLayoutContainer;
-@protocol NSCollectionLayoutEnvironment;
 @protocol NSCollectionLayoutVisibleItem;
 @protocol NSCopying;
 @protocol NSExtensionRequestHandling;
@@ -268,20 +200,15 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIActivityItemsConfigurationProviding;
 @protocol UIActivityItemsConfigurationReading;
 @protocol UIAppearanceContainer;
-@protocol UICollectionViewDataSource;
-@protocol UICollectionViewDelegate;
 @protocol UICollectionViewDragDelegate;
 @protocol UICollectionViewDropCoordinator;
 @protocol UICollectionViewDropDelegate;
 @protocol UICollectionViewDropItem;
 @protocol UICollectionViewDropPlaceholderContext;
-@protocol UIConfigurationState;
 @protocol UIContentConfiguration;
 @protocol UIContentContainer;
 @protocol UIContentSizeCategoryAdjusting;
-@protocol UIContentView;
 @protocol UIDataSourceModelAssociation;
-@protocol UIDataSourceTranslating;
 @protocol UIDynamicItem;
 @protocol UIEditMenuInteractionAnimating;
 @protocol UIEditMenuInteractionDelegate;
@@ -559,9 +486,6 @@ extern const NSInteger UIBarButtonItemVisibilityPriorityHigh;
 extern const NSInteger UIBarButtonItemVisibilityPriorityLow;
 extern const NSInteger UIBarButtonItemVisibilityPriorityStandard;
 extern const CGFloat UICellAccessoryStandardDimension NS_REFINED_FOR_SWIFT;
-extern const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateAutomatic;
-extern const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateFast;
-extern const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateNormal;
 extern UIColor *(^const UIConfigurationColorTransformerGrayscale)(UIColor *);
 extern UIColor *(^const UIConfigurationColorTransformerMonochromeTint)(UIColor *);
 extern UIColor *(^const UIConfigurationColorTransformerPreferredTint)(UIColor *);
@@ -854,48 +778,15 @@ typedef NS_ENUM(NSInteger, UIAccessibilityExpandedStatus) { UIAccessibilityExpan
 typedef NSInteger UIBarButtonItemVisibilityPriority NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIBarButtonItemAxisBehavior) { UIBarButtonItemAxisBehaviorAutomatic = 0, UIBarButtonItemAxisBehaviorHorizontalOnly API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 1, UIBarButtonItemAxisBehaviorVerticalPreferred API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 2, } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIBarButtonItem.AxisBehavior);
 typedef UIPointerStyle *_Nullable(^UIButtonPointerStyleProvider)(UIButton *button, UIPointerEffect *proposedEffect, UIPointerShape *proposedShape) API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(watchos, tvos);
-typedef NS_ENUM(NSInteger, UICellAccessoryDisplayedState) { UICellAccessoryDisplayedAlways, UICellAccessoryDisplayedWhenEditing, UICellAccessoryDisplayedWhenNotEditing } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UICellAccessoryOutlineDisclosureStyle) { UICellAccessoryOutlineDisclosureStyleAutomatic, UICellAccessoryOutlineDisclosureStyleHeader, UICellAccessoryOutlineDisclosureStyleCell } API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UICellAccessoryPlacement) { UICellAccessoryPlacementLeading, UICellAccessoryPlacementTrailing } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NSUInteger (^ UICellAccessoryPosition)(NSArray<__kindof UICellAccessory *> *accessories) API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UICellConfigurationDragState) { UICellConfigurationDragStateNone, UICellConfigurationDragStateLifting, UICellConfigurationDragStateDragging } API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UICellConfigurationDropState) { UICellConfigurationDropStateNone, UICellConfigurationDropStateNotTargeted, UICellConfigurationDropStateTargeted } API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UICollectionLayoutListAppearance) { UICollectionLayoutListAppearancePlain, UICollectionLayoutListAppearanceGrouped, UICollectionLayoutListAppearanceInsetGrouped API_UNAVAILABLE(tvos), UICollectionLayoutListAppearanceSidebar API_UNAVAILABLE(tvos), UICollectionLayoutListAppearanceSidebarPlain API_UNAVAILABLE(tvos), } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UICollectionLayoutListHeaderMode) { UICollectionLayoutListHeaderModeNone, UICollectionLayoutListHeaderModeSupplementary, UICollectionLayoutListHeaderModeFirstItemInSection, } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UICollectionLayoutListFooterMode) { UICollectionLayoutListFooterModeNone, UICollectionLayoutListFooterModeSupplementary, } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef UISwipeActionsConfiguration *_Nullable (^UICollectionLayoutListSwipeActionsConfigurationProvider)(NSIndexPath *indexPath) API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos) NS_REFINED_FOR_SWIFT;
-typedef UIListSeparatorConfiguration *_Nonnull (^UICollectionLayoutListItemSeparatorHandler)(NSIndexPath *_Nonnull indexPath, UIListSeparatorConfiguration *_Nonnull sectionSeparatorConfiguration) API_AVAILABLE(ios(14.5)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos) NS_REFINED_FOR_SWIFT;
-typedef NS_OPTIONS(NSUInteger, UICollectionLayoutListContentHuggingElements) { UICollectionLayoutListContentHuggingElementsNone = 0, UICollectionLayoutListContentHuggingElementsSupplementaryHeader = 1 << 0 } API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef void (^UICollectionViewLayoutInteractiveTransitionCompletion)(BOOL completed, BOOL finished) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UICollectionView.LayoutInteractiveTransitionCompletion);
-typedef NS_ENUM(NSInteger, UICollectionViewDropIntent) { UICollectionViewDropIntentUnspecified, UICollectionViewDropIntentInsertAtDestinationIndexPath, UICollectionViewDropIntentInsertIntoDestinationIndexPath, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UICollectionViewDropProposal.Intent);
-typedef void (^UICollectionViewCellConfigurationUpdateHandler)(__kindof UICollectionViewCell *cell, UICellConfigurationState *state) API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UIContentInsetsReference) { UIContentInsetsReferenceAutomatic, UIContentInsetsReferenceNone, UIContentInsetsReferenceSafeArea, UIContentInsetsReferenceLayoutMargins, UIContentInsetsReferenceReadableContent, } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos);
-typedef NSCollectionLayoutSection * _Nullable (^UICollectionViewCompositionalLayoutSectionProvider)(NSInteger sectionIndex, id<NSCollectionLayoutEnvironment> layoutEnvironment) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger,UICollectionLayoutSectionOrthogonalScrollingBehavior) { UICollectionLayoutSectionOrthogonalScrollingBehaviorNone, UICollectionLayoutSectionOrthogonalScrollingBehaviorContinuous, UICollectionLayoutSectionOrthogonalScrollingBehaviorContinuousGroupLeadingBoundary, UICollectionLayoutSectionOrthogonalScrollingBehaviorPaging, UICollectionLayoutSectionOrthogonalScrollingBehaviorGroupPaging, UICollectionLayoutSectionOrthogonalScrollingBehaviorGroupPagingCentered, } API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos);
-typedef void (^NSCollectionLayoutSectionVisibleItemsInvalidationHandler)(NSArray<id<NSCollectionLayoutVisibleItem>> *visibleItems, CGPoint contentOffset, id<NSCollectionLayoutEnvironment> layoutEnvironment) API_UNAVAILABLE(watchos);
-typedef CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRate NS_TYPED_ENUM API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UICollectionLayoutSectionOrthogonalScrollingProperties.DecelerationRate);
-typedef NS_ENUM(NSInteger, UICollectionLayoutSectionOrthogonalScrollingBounce) { UICollectionLayoutSectionOrthogonalScrollingBounceAutomatic, UICollectionLayoutSectionOrthogonalScrollingBounceAlways, UICollectionLayoutSectionOrthogonalScrollingBounceNever } API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UICollectionLayoutSectionOrthogonalScrollingProperties.Bounce);
-typedef NSArray<NSCollectionLayoutGroupCustomItem*> * _Nonnull(^NSCollectionLayoutGroupCustomItemProvider)(id<NSCollectionLayoutEnvironment> layoutEnvironment) API_UNAVAILABLE(watchos);
-typedef void(^UICollectionViewCellRegistrationConfigurationHandler)(__kindof UICollectionViewCell * _Nonnull cell, NSIndexPath * _Nonnull indexPath, id _Nonnull item) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef void(^UICollectionViewSupplementaryRegistrationConfigurationHandler)(__kindof UICollectionReusableView * _Nonnull supplementaryView, NSString * _Nonnull elementKind, NSIndexPath * _Nonnull indexPath) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UICollectionUpdateAction) { UICollectionUpdateActionInsert, UICollectionUpdateActionDelete, UICollectionUpdateActionReload, UICollectionUpdateActionMove, UICollectionUpdateActionNone } API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UICollectionViewUpdateItem.Action);
-typedef NSString * UIConfigurationStateCustomKey NS_TYPED_EXTENSIBLE_ENUM API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UIContentUnavailableAlignment) { UIContentUnavailableAlignmentCenter, UIContentUnavailableAlignmentNatural } API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef void (^UIContextualActionHandler)(UIContextualAction *action, __kindof UIView *sourceView, void(^completionHandler)(BOOL actionPerformed)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR NS_SWIFT_NAME(UIContextualAction.Handler);
-typedef NS_ENUM(NSInteger, UIContextualActionStyle) { UIContextualActionStyleNormal, UIContextualActionStyleDestructive } NS_SWIFT_NAME(UIContextualAction.Style) API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
 typedef NS_OPTIONS(NSUInteger, UIDataDetectorTypes) { UIDataDetectorTypePhoneNumber = 1 << 0, UIDataDetectorTypeLink = 1 << 1, UIDataDetectorTypeAddress API_AVAILABLE(ios(4.0)) = 1 << 2, UIDataDetectorTypeCalendarEvent API_AVAILABLE(ios(4.0)) = 1 << 3, UIDataDetectorTypeShipmentTrackingNumber API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 4, UIDataDetectorTypeFlightNumber API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 5, UIDataDetectorTypeLookupSuggestion API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos) = 1 << 6, UIDataDetectorTypeMoney API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 1 << 7, UIDataDetectorTypePhysicalValue API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 1 << 8, UIDataDetectorTypeNone = 0, UIDataDetectorTypeAll = NSUIntegerMax } API_UNAVAILABLE(tvos, watchos);
 typedef NS_ENUM(NSInteger, UIEditMenuArrowDirection) { UIEditMenuArrowDirectionAutomatic = 0, UIEditMenuArrowDirectionUp = 1, UIEditMenuArrowDirectionDown = 2, UIEditMenuArrowDirectionLeft = 3, UIEditMenuArrowDirectionRight = 4, } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIFindSessionSearchResultDisplayStyle) { UIFindSessionSearchResultDisplayStyleCurrentAndTotal, UIFindSessionSearchResultDisplayStyleTotal, UIFindSessionSearchResultDisplayStyleNone, } NS_SWIFT_NAME(UIFindSession.SearchResultDisplayStyle) API_UNAVAILABLE(watchos) API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_ENUM(NSInteger, UITextSearchMatchMethod) { UITextSearchMatchMethodContains, UITextSearchMatchMethodStartsWith, UITextSearchMatchMethodFullWord, } NS_SWIFT_NAME(UITextSearchOptions.WordMatchMethod) API_UNAVAILABLE(watchos) API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_OPTIONS(NSUInteger, UIDirectionalRectEdge) { UIDirectionalRectEdgeNone = 0, UIDirectionalRectEdgeTop = 1 << 0, UIDirectionalRectEdgeLeading = 1 << 1, UIDirectionalRectEdgeBottom = 1 << 2, UIDirectionalRectEdgeTrailing = 1 << 3, UIDirectionalRectEdgeAll = UIDirectionalRectEdgeTop | UIDirectionalRectEdgeLeading | UIDirectionalRectEdgeBottom | UIDirectionalRectEdgeTrailing } API_DEPRECATED_WITH_REPLACEMENT("NSDirectionalRectEdge", ios(13.0, 13.0), watchos(6.0,6.0), tvos(13.0,13.0)) API_UNAVAILABLE(visionos);
-typedef NS_ENUM(NSInteger, NSRectAlignment) { NSRectAlignmentNone = 0, NSRectAlignmentTop, NSRectAlignmentTopLeading, NSRectAlignmentLeading, NSRectAlignmentBottomLeading, NSRectAlignmentBottom, NSRectAlignmentBottomTrailing, NSRectAlignmentTrailing, NSRectAlignmentTopTrailing, } API_AVAILABLE(ios(13.0), watchos(6.0));
 typedef NS_ERROR_ENUM(UIGuidedAccessErrorDomain, UIGuidedAccessErrorCode) { UIGuidedAccessErrorPermissionDenied, UIGuidedAccessErrorFailed = NSIntegerMax } API_AVAILABLE(ios(12.2)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UIAccessibility.GuidedAccessError);
 typedef NSString * UIImagePickerControllerInfoKey NS_TYPED_ENUM API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIImagePickerController.InfoKey);
 typedef NS_ENUM(NSInteger, UIInputViewStyle) { UIInputViewStyleDefault, UIInputViewStyleKeyboard, } API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIInputView.Style);
 typedef NS_ENUM(NSInteger, UILetterformAwareSizingRule) { UILetterformAwareSizingRuleTypographic, UILetterformAwareSizingRuleOversize, } API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UIListContentTextAlignment) { UIListContentTextAlignmentNatural, UIListContentTextAlignmentCenter, UIListContentTextAlignmentJustified } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UIListContentTextTransform) { UIListContentTextTransformNone, UIListContentTextTransformUppercase, UIListContentTextTransformLowercase, UIListContentTextTransformCapitalized } API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef NS_ENUM(NSInteger, UIListSeparatorVisibility) { UIListSeparatorVisibilityAutomatic, UIListSeparatorVisibilityVisible, UIListSeparatorVisibilityHidden } API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UIMailConversationEntryKind) { UIMailConversationEntryKindNone = 0, UIMailConversationEntryKindPersonal = 1, UIMailConversationEntryKindPromotion = 2, UIMailConversationEntryKindSocial = 3, UIMailConversationEntryKindTransaction = 4, UIMailConversationEntryKindNews = 5, } API_AVAILABLE(ios(18.4)) API_UNAVAILABLE(tvos, watchos, visionos, macCatalyst) NS_SWIFT_NAME(UIMailConversationEntry.Kind);
 typedef NS_ENUM(NSInteger, UIMenuControllerArrowDirection) { UIMenuControllerArrowDefault, UIMenuControllerArrowUp API_AVAILABLE(ios(3.2)), UIMenuControllerArrowDown API_AVAILABLE(ios(3.2)), UIMenuControllerArrowLeft API_AVAILABLE(ios(3.2)), UIMenuControllerArrowRight API_AVAILABLE(ios(3.2)), } API_DEPRECATED("UIMenuController is deprecated. Use UIEditMenuInteraction instead.", ios(3.2, 16.0), visionos(1.0, 1.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuController.ArrowDirection);
 typedef NS_ENUM(NSInteger, UIMenuSystemElementGroupPreference) { UIMenuSystemElementGroupPreferenceAutomatic = 0, UIMenuSystemElementGroupPreferenceRemoved, UIMenuSystemElementGroupPreferenceIncluded, } API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuSystem.ElementGroupPreference) NS_SWIFT_SENDABLE;
@@ -911,10 +802,6 @@ typedef NS_ENUM(NSInteger, UILineBreakMode) { UILineBreakModeWordWrap = 0, UILin
 typedef NS_ENUM(NSInteger, UITextAlignment) { UITextAlignmentLeft = 0, UITextAlignmentCenter, UITextAlignmentRight, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef void(^UISymbolEffectCompletion)(UISymbolEffectCompletionContext *context) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UITabBarMinimizeBehavior) { UITabBarMinimizeBehaviorAutomatic = 0, UITabBarMinimizeBehaviorNever API_UNAVAILABLE(tvos, visionos), UITabBarMinimizeBehaviorOnScrollDown API_UNAVAILABLE(tvos, visionos), UITabBarMinimizeBehaviorOnScrollUp API_UNAVAILABLE(tvos, visionos), } NS_SWIFT_NAME(UITabBarController.MinimizeBehavior) API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UITableViewRowActionStyle) { UITableViewRowActionStyleDefault = 0, UITableViewRowActionStyleDestructive = UITableViewRowActionStyleDefault, UITableViewRowActionStyleNormal } API_DEPRECATED("Use UIContextualAction and related APIs instead.", ios(8.0, 13.0), visionos(1.0, 1.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UITableViewRowAction.Style);
-typedef NS_ENUM(NSInteger, UITableViewDropIntent) { UITableViewDropIntentUnspecified, UITableViewDropIntentInsertAtDestinationIndexPath, UITableViewDropIntentInsertIntoDestinationIndexPath, UITableViewDropIntentAutomatic } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UITableViewDropProposal.Intent);
-typedef void (^UITableViewCellConfigurationUpdateHandler)(__kindof UITableViewCell *cell, UICellConfigurationState *state) API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
-typedef void (^UITableViewHeaderFooterViewConfigurationUpdateHandler)(__kindof UITableViewHeaderFooterView *headerFooterView, UIViewConfigurationState *state) API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_OPTIONS(NSInteger, UITextDragOptions) { UITextDragOptionsNone = 0, UITextDragOptionStripTextColorFromPreviews = (1 << 0) } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_ENUM(NSUInteger, UITextDropAction) { UITextDropActionInsert = 0, UITextDropActionReplaceSelection, UITextDropActionReplaceAll, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextDropProposal.Action);
 typedef NS_ENUM(NSUInteger, UITextDropProgressMode) { UITextDropProgressModeSystem = 0, UITextDropProgressModeCustom } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextDropProposal.ProgressMode);
@@ -948,24 +835,10 @@ NS_ASSUME_NONNULL_END
 
 extern NSInteger NSTextAlignmentFromCTTextAlignment(unsigned char a0) NS_SWIFT_NAME(NSTextAlignment.init(_:));
 extern unsigned char NSTextAlignmentToCTTextAlignment(NSInteger a0) NS_SWIFT_NAME(CTTextAlignment.init(_:));
-extern UIKitDeclaredBlock UICellAccessoryPositionAfterAccessoryOfClass(Class a0) NS_REFINED_FOR_SWIFT;
-extern UIKitDeclaredBlock UICellAccessoryPositionBeforeAccessoryOfClass(Class a0) NS_REFINED_FOR_SWIFT;
 extern void UISaveVideoAtPathToSavedPhotosAlbum(id a0, id a1, SEL a2, void *a3);
 extern BOOL UIVideoAtPathIsCompatibleWithSavedPhotosAlbum(id a0);
 extern id UIWritingToolsCoordinatorTextAnimationDebugDescription(NSInteger a0);
 extern id _NSDictionaryOfVariableBindings(id a0, id a1);
-
-@protocol NSCollectionLayoutContainer <NSObject>
-@property (nonatomic, readonly) CGSize contentSize;
-@property (nonatomic, readonly) CGSize effectiveContentSize;
-@property (nonatomic, readonly) NSDirectionalEdgeInsets contentInsets;
-@property (nonatomic, readonly) NSDirectionalEdgeInsets effectiveContentInsets;
-@end
-
-@protocol NSCollectionLayoutEnvironment <NSObject>
-@property (nonatomic, readonly) UITraitCollection *traitCollection;
-@property (nonatomic, readonly) id<NSCollectionLayoutContainer> container NS_SWIFT_NAME(container);
-@end
 
 @protocol NSCollectionLayoutVisibleItem <NSObject, UIDynamicItem>
 @property (nonatomic) CATransform3D transform3D;
@@ -1102,41 +975,13 @@ extern id _NSDictionaryOfVariableBindings(id a0, id a1);
 @property (nonatomic, readonly) UIDragItem *dragItem;
 @end
 
-NS_REFINED_FOR_SWIFT @protocol UIConfigurationState <NSCopying, NSObject, NSSecureCoding>
-- (id)customStateForKey:(id)a0;
-- (id)initWithTraitCollection:(id)a0;
-- (id)objectForKeyedSubscript:(id)a0;
-- (void)setCustomState:(id)a0 forKey:(id)a1;
-- (void)setObject:(id)a0 forKeyedSubscript:(id)a1;
-@property (nonatomic, strong) UITraitCollection *traitCollection;
-@end
-
-NS_REFINED_FOR_SWIFT @protocol UIContentConfiguration <NSCopying, NSObject>
-- (id)makeContentView;
-- (id)updatedConfigurationForState:(id)a0;
-@end
-
 @protocol UIContentSizeCategoryAdjusting <NSObject>
 @property (nonatomic) BOOL adjustsFontForContentSizeCategory;
-@end
-
-NS_REFINED_FOR_SWIFT @protocol UIContentView <NSObject>
-@property (copy, nonatomic) id<UIContentConfiguration> configuration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(configuration);
-@optional
-- (BOOL)supportsConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
 @end
 
 @protocol UIDataSourceModelAssociation
 - (id)indexPathForElementWithModelIdentifier:(id)a0 inView:(id)a1;
 - (id)modelIdentifierForElementAtIndexPath:(id)a0 inView:(id)a1;
-@end
-
-@protocol UIDataSourceTranslating <NSObject>
-- (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0;
-- (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0;
-- (id)dataSourceIndexPathForPresentationIndexPath:(id)a0;
-- (id)presentationIndexPathForDataSourceIndexPath:(id)a0;
-- (void)performUsingPresentationValues:(void (^)(void))a0 NS_SWIFT_NAME(performUsingPresentationValues(_:));
 @end
 
 @protocol UIEditMenuInteractionAnimating <NSObject>
