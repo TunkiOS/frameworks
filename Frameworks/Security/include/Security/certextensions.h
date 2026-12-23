@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/SecBase.h>
 #include <Security/cssmtype.h>
@@ -292,4 +294,5 @@ typedef struct __CE_DataAndType CE_DataAndType API_DEPRECATED("No longer support
 
 #ifdef __cplusplus
 }
+#endif
 #endif
