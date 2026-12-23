@@ -1,6 +1,6 @@
 #pragma once
 #include <os/availability.h>
-#import <AppKit/AppKit.h>
+#import <MapKit/MKFoundation.h>
 
 @class MKLookAroundScene;
 @class MKPointOfInterestFilter;
@@ -25,7 +25,7 @@ enum API_AVAILABLE(ios(16.0), macos(13.0)) API_UNAVAILABLE(watchos, tvos) MKLook
 
 /// Shows photographs of a street to look around in.
 API_AVAILABLE(ios(16.0), macos(13.0)) API_UNAVAILABLE(watchos, tvos)
-@interface MKLookAroundViewController : NSViewController <NSSecureCoding, NSCoding>
+@interface MKLookAroundViewController : _MKViewController <NSSecureCoding, NSCoding>
 /// Makes one for photographs.
 - (nonnull instancetype)initWithScene:(nonnull MKLookAroundScene *)scene __attribute__((objc_designated_initializer));
 /// Makes one from a nib.
