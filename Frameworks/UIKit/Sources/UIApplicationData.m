@@ -85,3 +85,31 @@ int UIApplicationMain(int argc, char *_Nullable argv[_Nonnull], NSString *_Nulla
         }
     }
 }
+
+NSString *const UILocalNotificationDefaultSoundName = @"UILocalNotificationDefaultSoundName";
+NSString *const UIUserNotificationTextInputActionButtonTitleKey = @"UIUserNotificationTextInputActionButtonTitleKey";
+NSString *const UIUserNotificationActionResponseTypedTextKey = @"UIUserNotificationActionResponseTypedTextKey";
+
+#import <objc/runtime.h>
+
+static const char UILocalNotificationRegionKey;
+
+@implementation UILocalNotification (UILocalNotificationRegion)
+- (CLRegion *)region { return objc_getAssociatedObject(self, &UILocalNotificationRegionKey); }
+- (void)setRegion:(CLRegion *)region { objc_setAssociatedObject(self, &UILocalNotificationRegionKey, [(id)region copy], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+@end
+
+NSNotificationName const UISceneSystemProtectionDidChangeNotification = @"UISceneSystemProtectionDidChangeNotification";
+
+NSString *const UIApplicationCategoryDefaultErrorDomain = @"UIApplicationCategoryDefaultErrorDomain";
+NSString *const UIApplicationCategoryDefaultRetryAvailabilityDateErrorKey = @"UIApplicationCategoryDefaultRetryAvailabilityDateErrorKey";
+NSString *const UIApplicationCategoryDefaultStatusLastProvidedDateErrorKey = @"UIApplicationCategoryDefaultStatusLastProvidedDateErrorKey";
+
+// Observed on Mac Catalyst 27 through the runtime: the status is
+// unavailable and no error is given.
+@implementation UIApplication (UIApplicationCategoryDefault)
+- (UIApplicationCategoryDefaultStatus)defaultStatusForCategory:(UIApplicationCategory)category error:(NSError **)error {
+    if (error) *error = nil;
+    return UIApplicationCategoryDefaultStatusUnavailable;
+}
+@end

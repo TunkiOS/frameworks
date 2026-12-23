@@ -241,6 +241,32 @@ What the library must keep to:
   delegate and posting the scene notifications. A window can be made for a
   scene (`initWithWindowScene:`, `windowScene`). Destroying a session
   disconnects its scene.
+- Quick actions, old notifications and the rest of the scene API:
+  `UIApplicationShortcutItem`, its mutable variant and icons (equal by value;
+  the immutable ones copy to themselves); `UILocalNotification` and the
+  `UIUserNotificationSettings`, category and action classes with their mutable
+  variants, archived under the system's keys; `UIScreenMode` (one mode, the
+  screen's native size with square pixels) and the screen's coordinate
+  spaces; `UIResponder.userActivity` and `NSUserActivity` as an item provider;
+  activation requests, placements, destruction conditions, closure
+  confirmations (the system's Close and Cancel buttons follow the app's), the
+  window scene's geometry, windowing behaviours, status bar manager,
+  screenshot service, system protection manager and, on Mac Catalyst, title
+  bar; geometry requests that turn the interface to a supported orientation
+  (`UISceneErrorDomain` 101 when none is supported, 100 for a Mac frame);
+  the default-app category status (always unavailable); secure archives of
+  scene configurations (role and class names under the system's keys),
+  sessions and activation conditions; the new-window action (hidden, or
+  standing in for its alternate, while one scene is shown) and the
+  activation interaction (no gesture).
+- Honest stand-ins: there is no push service (registering for remote
+  notifications fails), old local notifications are kept but never shown,
+  alternate icons are unsupported, battery and proximity are unknown and off,
+  only one scene connects and scene accessories are never available.
+  `UIWebView` keeps its settings and tells its delegate that every load
+  failed (`NSFeatureUnsupportedError`); the system's still loads on Mac
+  Catalyst. An activity's item provider data is our own archive, not the
+  system's format.
 - `UIDevice` (one device, an iPhone running iOS of the host's version until
   `_compatConfigureWithModel:…` says otherwise; orientation as the platform
   layer reports it, with notifications while asked for) and `UIScreen`'s
@@ -674,13 +700,10 @@ Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
 
 ## Missing
 
-Everything else: `UIWindowLevel` constants, a second scene (requests for one
-are refused unless the manifest allows several, and the platform layer has no
-way to ask), scene storyboards, state restoration, remote and local
-notifications (registering for remote ones fails with a Cocoa error; old local
-notifications are kept, never shown), alternate icons, battery and proximity
-(unknown and off), geometry requests of a window scene (refused), `UIScreen`'s
-modes and coordinate space, snapshots of a part of a view,
+Everything else: a second scene (requests for one are refused unless the
+manifest allows several, and the platform layer has no way to ask), scene
+storyboards, state restoration (the calls are accepted and do nothing),
+snapshots of a part of a view,
 compositing of layer borders, shadows, masks, 3D transforms and sublayers that
 are not views, `initWithCoder:`; presses (`UIPress`, `UIPressesEvent`) and the press
 methods of `UIResponder`; `UISearchBar.searchTextField` (it needs
@@ -747,7 +770,7 @@ text is a few percent narrower; a truncated line ends at a different letter.
 
 ## Portable Swift module
 
-The new UIKitPrivate module contains the portable autoresizing arithmetic used by UIView, the application, scene and trait models: background tasks, the status bar, orientation masks, the scene manifest and lifecycle steps, trait values and their descriptions, the system color palette, image file lookup and symbol configuration values, alert rules, the in-process pasteboard store, and the nib archive reader with its root lists, connections and storyboard information; and the bars' arithmetic: bar heights, navigation bar layout and back-button title fitting, toolbar spacing, tab placement and the More tab, the choice of a bar's appearance, background configurations, navigation stack changes, split view columns and search bar layout. Other UIKit implementation areas still need extraction.
+The new UIKitPrivate module contains the portable autoresizing arithmetic used by UIView, the application, scene and trait models: background tasks, the status bar, orientation masks and orientation requests, the scene manifest and lifecycle steps, trait values and their descriptions, the system color palette, image file lookup and symbol configuration values, alert rules, the in-process pasteboard store, and the nib archive reader with its root lists, connections and storyboard information; and the bars' arithmetic: bar heights, navigation bar layout and back-button title fitting, toolbar spacing, tab placement and the More tab, the choice of a bar's appearance, background configurations, navigation stack changes, split view columns and search bar layout. Other UIKit implementation areas still need extraction.
 
 It also holds the controls' value logic: event masks and target tables,
 touch tracking, value ranges and stepping, per-state value tables, slider

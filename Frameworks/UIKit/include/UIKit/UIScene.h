@@ -12,13 +12,14 @@ NS_ASSUME_NONNULL_BEGIN
 @class UIEventAttribution, UISceneActivationConditions, UISceneDestructionCondition;
 @class UISceneSizeRestrictions, UISceneWindowingBehaviors, UIWindowSceneGeometry, UIWindowSceneGeometryPreferences;
 @class UIStatusBarManager, UIScreenshotService, UITitlebar, UISceneClosureConfirmation, UIFocusSystem, CADisplayLink;
+@class UITraitCollection, CKShareMetadata, UISceneWindowingControlStyle;
 @protocol UISceneDelegate, UICoordinateSpace, UIActivityItemsConfigurationProviding;
 
 /// The names of a scene's classes, and the storyboard of its first window,
 /// for scenes of one role.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(13.0), macCatalyst(13.1))
-@interface UISceneConfiguration : NSObject <NSCopying>
+@interface UISceneConfiguration : NSObject <NSCopying, NSSecureCoding>
 
 /// A configuration of a name for a role.
 + (instancetype)configurationWithName:(nullable NSString *)name sessionRole:(UISceneSessionRole)sessionRole NS_SWIFT_NAME(configuration(name:sessionRole:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
@@ -45,7 +46,7 @@ API_AVAILABLE(ios(13.0), macCatalyst(13.1))
 /// and identity.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(13.0), macCatalyst(13.1))
-@interface UISceneSession : NSObject
+@interface UISceneSession : NSObject <NSSecureCoding>
 
 + (instancetype)new NS_UNAVAILABLE;
 - (instancetype)init NS_UNAVAILABLE;
@@ -153,8 +154,10 @@ API_AVAILABLE(ios(13.0), macCatalyst(13.1))
 /// The rules a scene sets for which content it can take.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(13.0), macCatalyst(13.1))
-@interface UISceneActivationConditions : NSObject
+@interface UISceneActivationConditions : NSObject <NSSecureCoding>
 - (instancetype)init NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// Conditions read from an archive.
+- (nullable instancetype)initWithCoder:(NSCoder *)aDecoder NS_DESIGNATED_INITIALIZER;
 /// Content identifiers the scene can show; all, unless set.
 @property (nonatomic, copy) NSPredicate *canActivateForTargetContentIdentifierPredicate API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// Content identifiers the scene prefers; none, unless set.
@@ -254,6 +257,16 @@ API_AVAILABLE(ios(13.0), macCatalyst(13.1))
 @property (nullable, nonatomic, strong) UIWindow *window API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// A quick action was picked.
 - (void)windowScene:(UIWindowScene *)windowScene performActionForShortcutItem:(UIApplicationShortcutItem *)shortcutItem completionHandler:(void (^)(BOOL succeeded))completionHandler API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// The scene's space, orientation or traits changed from these.
+- (void)windowScene:(UIWindowScene *)windowScene didUpdateCoordinateSpace:(id<UICoordinateSpace>)previousCoordinateSpace interfaceOrientation:(UIInterfaceOrientation)previousInterfaceOrientation traitCollection:(UITraitCollection *)previousTraitCollection API_DEPRECATED("", ios(13.0, 26.0)) API_UNAVAILABLE(tvos);
+/// The scene's geometry changed from this one.
+- (void)windowScene:(UIWindowScene *)windowScene didUpdateEffectiveGeometry:(UIWindowSceneGeometry *)previousEffectiveGeometry API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+/// The orientations the scene's interface may take; the application's when not answered.
+- (UIInterfaceOrientationMask)supportedInterfaceOrientationsForWindowScene:(UIWindowScene *)windowScene API_AVAILABLE(ios(27.0), visionos(27.0)) API_UNAVAILABLE(tvos, watchos);
+/// The user accepted a CloudKit share.
+- (void)windowScene:(UIWindowScene *)windowScene userDidAcceptCloudKitShareWithMetadata:(CKShareMetadata *)cloudKitShareMetadata;
+/// The window controls the scene would like.
+- (UISceneWindowingControlStyle *)preferredWindowingControlStyleForScene:(UIWindowScene *)windowScene API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
 @end
 
 /// The scene a window is in.

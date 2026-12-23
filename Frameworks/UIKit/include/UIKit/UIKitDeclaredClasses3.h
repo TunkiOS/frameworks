@@ -2,51 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIEditMenuInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly, weak) id<UIEditMenuInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-- (void)dismissMenu;
-- (id)initWithDelegate:(id)a0;
-- (CGPoint)locationInView:(id)a0;
-- (void)presentEditMenuWithConfiguration:(id)a0;
-- (void)reloadVisibleMenu;
-- (void)updateVisibleMenuPositionAnimated:(BOOL)a0;
-@end
-
-@interface UIEvent (UIKitDeclared)
-@property (nonatomic, readonly) NSInteger buttonMask;
-@property (nonatomic, readonly) NSInteger modifierFlags;
-- (id)touchesForGestureRecognizer:(id)a0;
-@end
-
-@interface UIFindInteraction : NSObject <UIInteraction>
-@property (nonatomic, readonly) UIFindSession *activeFindSession;
-@property (nonatomic, readonly, weak) id<UIFindInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly, getter=isFindNavigatorVisible) BOOL findNavigatorVisible;
-@property (copy, nonatomic, readwrite) void (^optionsMenuProvider)(void);
-@property (copy, nonatomic) NSString *replacementText;
-@property (copy, nonatomic) NSString *searchText;
-- (void)dismissFindNavigator;
-- (void)findNext;
-- (void)findPrevious;
-- (id)initWithSessionDelegate:(id)a0;
-- (void)presentFindNavigatorShowingReplace:(BOOL)a0 NS_SWIFT_NAME(presentFindNavigator(showingReplace:));
-- (void)updateResultCount;
-@end
-
-@interface UIFindSession : NSObject
-@property (nonatomic, readonly) BOOL allowsReplacement;
-@property (nonatomic, readonly) BOOL allowsReplacementForCurrentlyHighlightedResult;
-@property (nonatomic, readonly) NSInteger highlightedResultIndex;
-@property (nonatomic, readonly) NSInteger resultCount;
-@property (nonatomic, readwrite) NSInteger searchResultDisplayStyle;
-@property (nonatomic, readonly) BOOL supportsReplacement;
-- (void)highlightNextResultInDirection:(NSInteger)a0;
-- (void)invalidateFoundResults;
-- (void)performSearchWithQuery:(id)a0 options:(id)a1 NS_SWIFT_NAME(performSearch(query:options:));
-- (void)performSingleReplacementWithSearchQuery:(id)a0 replacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(performSingleReplacement(query:replacementString:options:));
-- (void)replaceAllInstancesOfSearchQuery:(id)a0 withReplacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(replaceAll(searchQuery:replacementString:options:));
-@end
-
 @interface UIFocusAnimationCoordinator : NSObject
 - (void)addCoordinatedAnimations:(void (^)(void))a0 completion:(void (^)(void))a1;
 - (void)addCoordinatedFocusingAnimations:(void (^)(void))a0 completion:(void (^)(void))a1;
@@ -471,26 +426,6 @@ NS_REFINED_FOR_SWIFT @interface UIListSeparatorConfiguration : NSObject <NSCopyi
 - (id)initWithListAppearance:(NSInteger)a0;
 @end
 
-@interface UILocalNotification : NSObject <NSCoding, NSCopying>
-@property (copy, nonatomic) NSString *alertAction;
-@property (copy, nonatomic) NSString *alertBody;
-@property (copy, nonatomic) NSString *alertLaunchImage;
-@property (copy, nonatomic) NSString *alertTitle;
-@property (nonatomic) NSInteger applicationIconBadgeNumber;
-@property (copy, nonatomic) NSString *category;
-@property (copy, nonatomic) NSDate *fireDate;
-@property (nonatomic) BOOL hasAction;
-@property (copy, nonatomic) CLRegion *region;
-@property (assign, nonatomic) BOOL regionTriggersOnce;
-@property (copy, nonatomic) NSCalendar *repeatCalendar;
-@property (nonatomic) NSUInteger repeatInterval;
-@property (copy, nonatomic) NSString *soundName;
-@property (copy, nonatomic) NSTimeZone *timeZone;
-@property (copy, nonatomic) NSDictionary *userInfo;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
 @interface UILocalizedIndexedCollation : NSObject
 @property (nonatomic, readonly) NSArray *sectionIndexTitles;
 @property (nonatomic, readonly) NSArray *sectionTitles;
@@ -526,4 +461,36 @@ NS_SWIFT_NAME(UIMainMenuSystem.Configuration) @interface UIMainMenuSystemConfigu
 @property (assign, nonatomic) NSInteger sidebarPreference;
 @property (assign, nonatomic) NSInteger textFormattingPreference;
 @property (assign, nonatomic) NSInteger toolbarPreference;
+@end
+
+@interface UIMenuController : NSObject
+@property (class, nonatomic, readonly) UIMenuController *sharedMenuController;
+@property (nonatomic) NSInteger arrowDirection;
+@property (nonatomic, readonly) CGRect menuFrame;
+@property (copy, nonatomic) NSArray *menuItems;
+@property (nonatomic, getter=isMenuVisible) BOOL menuVisible;
+- (void)hideMenu;
+- (void)hideMenuFromView:(id)a0;
+- (void)setMenuVisible:(BOOL)a0 animated:(BOOL)a1;
+- (void)setTargetRect:(CGRect)a0 inView:(id)a1;
+- (void)showMenuFromView:(id)a0 rect:(CGRect)a1;
+- (void)update;
+@end
+
+@interface UIMenuElement (UIKitDeclared) <UIAccessibilityIdentification>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@end
+
+@interface UIMenuItem : NSObject
+@property (nonatomic) SEL action;
+@property (copy, nonatomic) NSString *title;
+- (id)initWithTitle:(id)a0 action:(SEL)a1;
+@end
+
+NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
+@property (assign, nonatomic) NSInteger style;
+@end
+
+@interface UIMessageConversationContext : UIConversationContext
+@property (assign, nonatomic, readwrite) BOOL isJunk;
 @end

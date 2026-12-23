@@ -154,11 +154,6 @@
 
 @end
 
-// MARK: Screenshots
-
-@implementation UIScreenshotService
-@end
-
 // MARK: The old search display controller
 
 @implementation UISearchDisplayController
