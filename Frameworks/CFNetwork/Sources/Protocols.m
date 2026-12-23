@@ -67,6 +67,13 @@ static void MustOverride(id object, SEL selector) {
         if (Registered && index != NSNotFound) [Registered removeObjectAtIndex:index];
     }
 }
+/// The class that would load a request, or nil.
+/// QUIRK: no header declares it. Registered classes come before the built-in ones. Observed on macOS 27.0; the public test pins it.
++ (Class)_protocolClassForRequest:(NSURLRequest *)request {
+    if (!request) return nil;
+    for (Class class in [CFNRegisteredClasses() arrayByAddingObjectsFromArray:CFNBuiltInClasses()]) if ([class canInitWithRequest:request]) return class;
+    return nil;
+}
 @end
 
 @implementation CFNProtocol
