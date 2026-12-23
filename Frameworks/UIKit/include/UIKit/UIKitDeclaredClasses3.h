@@ -2,236 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UIDictationPhrase : NSObject {
-    id _alternativeInterpretations;
-    id _text;
-}
-@property (nonatomic, readonly) NSArray *alternativeInterpretations;
-@property (nonatomic, readonly) NSString *text;
-@end
-
-@interface UIDocument : NSObject <NSFilePresenter, NSProgressReporting, UINavigationItemRenameDelegate, UIUserActivityRestoring>
-@property (readonly) NSUInteger documentState;
-@property (copy) NSDate *fileModificationDate;
-@property (copy, readonly) NSString *fileType;
-@property (readonly) NSURL *fileURL;
-@property (nonatomic, readonly) BOOL hasUnsavedChanges;
-@property (copy, readonly) NSString *localizedName;
-@property (readonly) NSProgress *progress;
-@property (nonatomic, readonly) NSString *savingFileType;
-@property (strong) NSUndoManager *undoManager;
-@property (nonatomic, strong) NSUserActivity *userActivity;
-- (void)autosaveWithCompletionHandler:(void (^)(void))a0;
-- (id)changeCountTokenForSaveOperation:(NSInteger)a0;
-- (void)closeWithCompletionHandler:(void (^)(void))a0;
-- (id)contentsForType:(id)a0 error:(id *)a1;
-- (void)disableEditing;
-- (void)enableEditing;
-- (id)fileAttributesToWriteToURL:(id)a0 forSaveOperation:(NSInteger)a1 error:(id *)a2;
-- (id)fileNameExtensionForType:(id)a0 saveOperation:(NSInteger)a1;
-- (void)finishedHandlingError:(id)a0 recovered:(BOOL)a1;
-- (void)handleError:(id)a0 userInteractionPermitted:(BOOL)a1;
-- (id)initWithFileURL:(id)a0;
-- (BOOL)loadFromContents:(id)a0 ofType:(id)a1 error:(id *)a2;
-- (void)openWithCompletionHandler:(void (^)(void))a0;
-- (void)performAsynchronousFileAccessUsingBlock:(void (^)(void))a0;
-- (BOOL)readFromURL:(id)a0 error:(id *)a1;
-- (void)restoreUserActivityState:(id)a0;
-- (void)revertToContentsOfURL:(id)a0 completionHandler:(void (^)(void))a1;
-- (void)saveToURL:(id)a0 forSaveOperation:(NSInteger)a1 completionHandler:(void (^)(void))a2;
-- (void)updateChangeCount:(NSInteger)a0;
-- (void)updateChangeCountWithToken:(id)a0 forSaveOperation:(NSInteger)a1;
-- (void)updateUserActivityState:(id)a0;
-- (void)userInteractionNoLongerPermittedForError:(id)a0;
-- (BOOL)writeContents:(id)a0 andAttributes:(id)a1 safelyToURL:(id)a2 forSaveOperation:(NSInteger)a3 error:(id *)a4;
-- (BOOL)writeContents:(id)a0 toURL:(id)a1 forSaveOperation:(NSInteger)a2 originalContentsURL:(id)a3 error:(id *)a4;
-@end
-
-@interface UIDocumentBrowserAction : NSObject
-@property (nonatomic, readonly) NSInteger availability;
-@property (nonatomic, readonly) NSString *identifier;
-@property (nonatomic, strong) UIImage *image;
-@property (nonatomic, readonly) NSString *localizedTitle;
-@property (copy, nonatomic) NSArray *supportedContentTypes;
-@property (assign, nonatomic) BOOL supportsMultipleItems;
-- (id)initWithIdentifier:(id)a0 localizedTitle:(id)a1 availability:(NSInteger)a2 handler:(void (^)(void))a3;
-@end
-
-@interface UIDocumentBrowserTransitionController : NSObject <UIViewControllerAnimatedTransitioning>
-@property (nonatomic, strong) NSProgress *loadingProgress;
-@property (nonatomic, weak) UIView *targetView;
-@end
-
-@interface UIDocumentBrowserViewController : UIViewController <NSCoding>
-@property (nonatomic, readonly) NSString *activeDocumentCreationIntent;
-@property (nonatomic, strong) NSArray *additionalLeadingNavigationBarButtonItems;
-@property (nonatomic, strong) NSArray *additionalTrailingNavigationBarButtonItems;
-@property (copy, nonatomic, readonly) NSArray *allowedContentTypes;
-@property (assign, nonatomic) BOOL allowsDocumentCreation;
-@property (assign, nonatomic) BOOL allowsPickingMultipleItems;
-@property (assign, nonatomic) NSUInteger browserUserInterfaceStyle;
-@property (copy, nonatomic, readonly) NSArray *contentTypesForRecentDocuments;
-@property (copy, nonatomic) NSArray *customActions;
-@property (assign, nonatomic) double defaultDocumentAspectRatio;
-@property (nonatomic, weak) id<UIDocumentBrowserViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSString *localizedCreateDocumentActionTitle;
-@property (copy, nonatomic, readonly) NSArray *recentDocumentsContentTypes;
-@property (assign, nonatomic) BOOL shouldShowFileExtensions;
-- (void)importDocumentAtURL:(id)a0 nextToDocumentAtURL:(id)a1 mode:(NSUInteger)a2 completionHandler:(void (^)(void))a3;
-- (id)initForOpeningContentTypes:(id)a0 NS_SWIFT_NAME(init(forOpening:));
-- (id)initForOpeningFilesWithContentTypes:(id)a0;
-- (void)renameDocumentAtURL:(id)a0 proposedName:(id)a1 completionHandler:(void (^)(void))a2;
-- (void)revealDocumentAtURL:(id)a0 importIfNeeded:(BOOL)a1 completion:(void (^)(void))a2;
-- (id)transitionControllerForDocumentAtURL:(id)a0 NS_SWIFT_NAME(transitionController(forDocumentAt:));
-- (id)transitionControllerForDocumentURL:(id)a0;
-@end
-
-@interface UIDocumentInteractionController : NSObject <UIActionSheetDelegate>
-@property (strong) NSURL *URL;
-@property (copy, nonatomic) NSString *UTI;
-@property (nonatomic, strong) id annotation;
-@property (nonatomic, weak) id<UIDocumentInteractionControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, readonly) NSArray *gestureRecognizers;
-@property (nonatomic, readonly) NSArray *icons;
-@property (copy) NSString *name;
-+ (id)interactionControllerWithURL:(id)a0;
-- (void)dismissMenuAnimated:(BOOL)a0;
-- (void)dismissPreviewAnimated:(BOOL)a0;
-- (BOOL)presentOpenInMenuFromBarButtonItem:(id)a0 animated:(BOOL)a1;
-- (BOOL)presentOpenInMenuFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2;
-- (BOOL)presentOptionsMenuFromBarButtonItem:(id)a0 animated:(BOOL)a1;
-- (BOOL)presentOptionsMenuFromRect:(CGRect)a0 inView:(id)a1 animated:(BOOL)a2;
-- (BOOL)presentPreviewAnimated:(BOOL)a0;
-@end
-
-@interface UIDocumentMenuViewController : UIViewController
-@property (nonatomic, weak) id<UIDocumentMenuDelegate> delegate NS_SWIFT_NAME(delegate);
-- (void)addOptionWithTitle:(id)a0 image:(id)a1 order:(NSUInteger)a2 handler:(void (^)(void))a3;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithDocumentTypes:(id)a0 inMode:(NSUInteger)a1;
-- (id)initWithURL:(id)a0 inMode:(NSUInteger)a1;
-@end
-
-@interface UIDocumentPickerExtensionViewController : UIViewController
-@property (assign, nonatomic, readonly) NSUInteger documentPickerMode;
-@property (copy, nonatomic, readonly) NSURL *documentStorageURL;
-@property (copy, nonatomic, readonly) NSURL *originalURL;
-@property (copy, nonatomic, readonly) NSString *providerIdentifier;
-@property (copy, nonatomic, readonly) NSArray *validTypes;
-- (void)dismissGrantingAccessToURL:(id)a0;
-- (void)prepareForPresentationInMode:(NSUInteger)a0;
-@end
-
-@interface UIDocumentPickerViewController : UIViewController
-@property (assign, nonatomic) BOOL allowsMultipleSelection;
-@property (nonatomic, weak) id<UIDocumentPickerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (copy, nonatomic) NSURL *directoryURL;
-@property (assign, nonatomic, readonly) NSUInteger documentPickerMode;
-@property (assign, nonatomic) BOOL shouldShowFileExtensions;
-- (id)initForExportingURLs:(id)a0;
-- (id)initForExportingURLs:(id)a0 asCopy:(BOOL)a1;
-- (id)initForOpeningContentTypes:(id)a0;
-- (id)initForOpeningContentTypes:(id)a0 asCopy:(BOOL)a1;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithDocumentTypes:(id)a0 inMode:(NSUInteger)a1;
-- (id)initWithURL:(id)a0 inMode:(NSUInteger)a1;
-- (id)initWithURLs:(id)a0 inMode:(NSUInteger)a1;
-@end
-
-@interface UIDocumentProperties : NSObject
-@property (copy, nonatomic, readwrite) void (^activityViewControllerProvider)(void);
-@property (copy, nonatomic, readwrite) void (^dragItemsProvider)(void);
-@property (copy, nonatomic, readwrite) LPLinkMetadata *metadata;
-@property (nonatomic) BOOL wantsIconRepresentation;
-- (id)initWithMetadata:(id)a0;
-- (id)initWithURL:(id)a0;
-@end
-
-@interface UIDocumentViewController : UIViewController
-@property (nonatomic, strong) UIDocument *document;
-@property (nonatomic, strong) UIDocumentViewControllerLaunchOptions *launchOptions;
-@property (nonatomic, readonly) UIBarButtonItemGroup *undoRedoItemGroup;
-- (void)documentDidOpen;
-- (id)initWithDocument:(id)a0;
-- (void)navigationItemDidUpdate;
-- (void)openDocumentWithCompletionHandler:(void (^)(void))a0;
-@end
-
-NS_SWIFT_NAME(UIDocumentViewController.LaunchOptions) @interface UIDocumentViewControllerLaunchOptions : NSObject
-@property (nonatomic, strong) UIBackgroundConfiguration *background NS_REFINED_FOR_SWIFT;
-@property (nonatomic, strong) UIView *backgroundAccessoryView;
-@property (nonatomic, strong) UIDocumentBrowserViewController *browserViewController;
-@property (nonatomic, strong) UIView *documentTargetView;
-@property (nonatomic, strong) UIView *foregroundAccessoryView;
-@property (copy, nonatomic) UIAction *primaryAction;
-@property (copy, nonatomic) UIAction *secondaryAction;
-@property (copy, nonatomic) NSString *subtitle;
-@property (copy, nonatomic) NSString *title;
-+ (id)createDocumentActionWithIntent:(id)a0;
-@end
-
-@interface UIDragInteraction : NSObject <UIInteraction>
-@property (class, nonatomic, readonly, getter=isEnabledByDefault) BOOL enabledByDefault;
-@property (assign, nonatomic) BOOL allowsPointerDragBeforeLiftDelay;
-@property (assign, nonatomic) BOOL allowsSimultaneousRecognitionDuringLift;
-@property (nonatomic, readonly, weak) id<UIDragInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, getter=isEnabled) BOOL enabled;
-@property (assign, nonatomic) NSUInteger liftBehavior;
-- (id)initWithDelegate:(id)a0;
-@end
-
-@interface UIDragItem : NSObject
-@property (nonatomic, readonly) NSItemProvider *itemProvider;
-@property (nonatomic, strong) id localObject;
-@property (copy, nonatomic) void (^previewProvider)(void);
-- (id)initWithItemProvider:(id)a0;
-- (void)setNeedsDropPreviewUpdate;
-@end
-
-@interface UIDragPreview : NSObject <NSCopying>
-@property (copy, nonatomic, readonly) UIDragPreviewParameters *parameters;
-@property (nonatomic, readonly) UIView *view;
-+ (id)previewForURL:(id)a0;
-+ (id)previewForURL:(id)a0 title:(id)a1;
-- (id)initWithView:(id)a0;
-- (id)initWithView:(id)a0 parameters:(id)a1;
-@end
-
-@interface UIPreviewParameters : NSObject <NSCopying>
-@property (copy, nonatomic) UIColor *backgroundColor;
-@property (copy, nonatomic) UIBezierPath *shadowPath;
-@property (copy, nonatomic) UIBezierPath *visiblePath;
-- (id)init;
-- (id)initWithTextLineRects:(id)a0;
-@end
-
-@interface UIDragPreviewParameters : UIPreviewParameters
-@end
-
-@interface UIPreviewTarget : NSObject <NSCopying>
-@property (nonatomic, readonly) CGPoint center;
-@property (nonatomic, readonly) UIView *container;
-@property (nonatomic, readonly) CGAffineTransform transform;
-- (id)initWithContainer:(id)a0 center:(CGPoint)a1;
-- (id)initWithContainer:(id)a0 center:(CGPoint)a1 transform:(CGAffineTransform)a2;
-@end
-
-@interface UIDragPreviewTarget : UIPreviewTarget
-@end
-
-@interface UIDropInteraction : NSObject <UIInteraction>
-@property (assign, nonatomic) BOOL allowsSimultaneousDropSessions;
-@property (nonatomic, readonly, weak) id<UIDropInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
-- (id)initWithDelegate:(id)a0;
-@end
-
-@interface UIEditMenuConfiguration : NSObject
-@property (copy, nonatomic, readonly) id<NSCopying> identifier NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(identifier);
-@property (assign, nonatomic) NSInteger preferredArrowDirection;
-@property (assign, nonatomic, readonly) CGPoint sourcePoint;
-+ (id)configurationWithIdentifier:(id)a0 sourcePoint:(CGPoint)a1 NS_REFINED_FOR_SWIFT;
-@end
-
 @interface UIEditMenuInteraction : NSObject <UIInteraction>
 @property (nonatomic, readonly, weak) id<UIEditMenuInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
 - (void)dismissMenu;
@@ -325,21 +95,6 @@ NS_SWIFT_NAME(UIDocumentViewController.LaunchOptions) @interface UIDocumentViewC
 + (id)focusSystemForEnvironment:(id)a0;
 - (void)requestFocusUpdateToEnvironment:(id)a0;
 - (void)updateFocusIfNeeded;
-@end
-
-@interface UIFontPickerViewController : UIViewController
-@property (copy, nonatomic, readonly) UIFontPickerViewControllerConfiguration *configuration;
-@property (nonatomic, weak) id<UIFontPickerViewControllerDelegate> delegate NS_SWIFT_NAME(delegate);
-@property (nonatomic, strong) UIFontDescriptor *selectedFontDescriptor;
-- (id)initWithConfiguration:(id)a0;
-@end
-
-NS_SWIFT_NAME(UIFontPickerViewController.Configuration) @interface UIFontPickerViewControllerConfiguration : NSObject <NSCopying>
-@property (nonatomic) BOOL displayUsingSystemFont;
-@property (copy, nonatomic) NSPredicate *filteredLanguagesPredicate;
-@property (nonatomic) unsigned int filteredTraits;
-@property (nonatomic) BOOL includeFaces;
-+ (id)filterPredicateForFilteredLanguages:(id)a0;
 @end
 
 @interface UIGestureRecognizer (UIKitDeclared)
@@ -526,29 +281,7 @@ NS_REFINED_FOR_SWIFT @interface UIHoverLiftEffect : NSObject <UIHoverEffect>
 - (id)initWithCoder:(NSCoder *)a0;
 @end
 
-@interface UIImagePickerController : UINavigationController <NSCoding>
-@property (nonatomic) BOOL allowsEditing;
-@property (nonatomic) BOOL allowsImageEditing;
-@property (nonatomic) NSInteger cameraCaptureMode;
-@property (nonatomic) NSInteger cameraDevice;
-@property (nonatomic) NSInteger cameraFlashMode;
-@property (nonatomic, strong) UIView *cameraOverlayView;
-@property (nonatomic) CGAffineTransform cameraViewTransform;
-@property (nonatomic) NSInteger imageExportPreset;
-@property (copy, nonatomic) NSArray *mediaTypes;
-@property (nonatomic) BOOL showsCameraControls;
-@property (nonatomic) NSInteger sourceType;
-@property (copy, nonatomic) NSString *videoExportPreset;
-@property (nonatomic) double videoMaximumDuration;
-@property (nonatomic) NSInteger videoQuality;
-+ (id)availableCaptureModesForCameraDevice:(NSInteger)a0;
-+ (id)availableMediaTypesForSourceType:(NSInteger)a0;
-+ (BOOL)isCameraDeviceAvailable:(NSInteger)a0;
-+ (BOOL)isFlashAvailableForCameraDevice:(NSInteger)a0;
-+ (BOOL)isSourceTypeAvailable:(NSInteger)a0;
-- (BOOL)startVideoCapture;
-- (void)stopVideoCapture;
-- (void)takePicture;
+@interface UIImagePickerController (UIKitDeclared) <NSCoding>
 @end
 
 NS_REFINED_FOR_SWIFT @interface UIImageReader : NSObject
@@ -579,4 +312,218 @@ NS_REFINED_FOR_SWIFT @interface UIImageReaderConfiguration : NSObject <NSCopying
 
 @interface UIImageView (UIKitDeclared) <UIAccessibilityContentSizeCategoryImageAdjusting>
 @property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIIndirectScribbleInteraction : NSObject <UIInteraction>
+@property (nonatomic, readonly, weak) id<UIIndirectScribbleInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, readonly, getter=isHandlingWriting) BOOL handlingWriting;
+- (id)initWithDelegate:(id)a0;
+@end
+
+@interface UIInputSuggestion : NSObject
+@end
+
+@interface UIInputView : UIView
+@property (assign, nonatomic) BOOL allowsSelfSizing;
+@property (nonatomic, readonly) NSInteger inputViewStyle;
+- (id)initWithFrame:(CGRect)a0 inputViewStyle:(NSInteger)a1;
+@end
+
+@interface UIInputViewController : UIViewController <UITextInputDelegate>
+@property (nonatomic) BOOL hasDictationKey;
+@property (nonatomic, readonly) BOOL hasFullAccess;
+@property (nonatomic, strong) UIInputView *inputView;
+@property (nonatomic, readonly) BOOL needsInputModeSwitchKey;
+@property (copy, nonatomic) NSString *primaryLanguage;
+@property (nonatomic, readonly) id<UITextDocumentProxy> textDocumentProxy NS_SWIFT_NAME(textDocumentProxy);
+- (void)advanceToNextInputMode;
+- (void)dismissKeyboard;
+- (void)handleInputModeListFromView:(id)a0 withEvent:(id)a1;
+- (void)requestSupplementaryLexiconWithCompletion:(void (^)(void))a0;
+@end
+
+@interface UIKey : NSObject <NSCoding, NSCopying>
+@property (nonatomic, readonly) NSString *characters;
+@property (nonatomic, readonly) NSString *charactersIgnoringModifiers;
+@property (nonatomic, readonly) NSInteger keyCode;
+@property (nonatomic, readonly) NSInteger modifierFlags;
+@end
+
+@interface UITrackingLayoutGuide : UILayoutGuide
+- (id)constraintsActiveWhenAwayFromEdge:(NSUInteger)a0 NS_SWIFT_NAME(constraints(activeWhenAwayFrom:));
+- (id)constraintsActiveWhenNearEdge:(NSUInteger)a0 NS_SWIFT_NAME(constraints(activeWhenNearEdge:));
+- (void)removeAllTrackedConstraints;
+- (void)setConstraints:(id)a0 activeWhenAwayFromEdge:(NSUInteger)a1 NS_SWIFT_NAME(setConstraints(_:activeWhenAwayFrom:));
+- (void)setConstraints:(id)a0 activeWhenNearEdge:(NSUInteger)a1 NS_SWIFT_NAME(setConstraints(_:activeWhenNearEdge:));
+@end
+
+@interface UIKeyboardLayoutGuide : UITrackingLayoutGuide
+@property (nonatomic, readwrite) BOOL followsUndockedKeyboard;
+@property (nonatomic, readwrite) double keyboardDismissPadding;
+@property (nonatomic, readwrite) BOOL usesBottomSafeArea;
+@end
+
+@interface UILabel (UIKitDeclared) <NSCoding, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting>
+@property (nonatomic) NSInteger sizingRule;
+@end
+
+@interface UILargeContentViewerInteraction : NSObject <UIInteraction>
+@property (class, nonatomic, readonly, getter=isEnabled) BOOL enabled;
+@property (nonatomic, readonly, weak) id<UILargeContentViewerInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, readonly, strong) UIGestureRecognizer *gestureRecognizerForExclusionRelationship;
+- (id)initWithDelegate:(id)a0;
+@end
+
+@interface UILayoutGuide (UIKitDeclared) <UIPopoverPresentationControllerSourceItem>
+- (CGRect)frameInView:(id)a0;
+@end
+
+@interface UILexicon : NSObject <NSCopying>
+@property (nonatomic, readonly) NSArray *entries;
+@end
+
+@interface UILexiconEntry : NSObject <NSCopying>
+@property (nonatomic, readonly) NSString *documentText;
+@property (nonatomic, readonly) NSString *userInput;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIListContentConfiguration : NSObject <NSSecureCoding, UIContentConfiguration>
+@property (nonatomic) double alpha;
+@property (copy, nonatomic) NSAttributedString *attributedText;
+@property (nonatomic) NSUInteger axesPreservingSuperviewLayoutMargins;
+@property (nonatomic) NSDirectionalEdgeInsets directionalLayoutMargins;
+@property (nonatomic, strong) UIImage *image;
+@property (nonatomic, readonly) UIListContentImageProperties *imageProperties;
+@property (nonatomic) double imageToTextPadding;
+@property (nonatomic) BOOL prefersSideBySideTextAndSecondaryText;
+@property (copy, nonatomic) NSAttributedString *secondaryAttributedText;
+@property (copy, nonatomic) NSString *secondaryText;
+@property (nonatomic, readonly) UIListContentTextProperties *secondaryTextProperties;
+@property (copy, nonatomic) NSString *text;
+@property (nonatomic, readonly) UIListContentTextProperties *textProperties;
+@property (nonatomic) double textToSecondaryTextHorizontalPadding;
+@property (nonatomic) double textToSecondaryTextVerticalPadding;
++ (id)accompaniedSidebarCellConfiguration;
++ (id)accompaniedSidebarSubtitleCellConfiguration;
++ (id)cellConfiguration;
++ (id)extraProminentInsetGroupedHeaderConfiguration;
++ (id)footerConfiguration;
++ (id)groupedFooterConfiguration;
++ (id)groupedHeaderConfiguration;
++ (id)headerConfiguration;
++ (id)plainFooterConfiguration;
++ (id)plainHeaderConfiguration;
++ (id)prominentInsetGroupedHeaderConfiguration;
++ (id)sidebarCellConfiguration;
++ (id)sidebarHeaderConfiguration;
++ (id)sidebarSubtitleCellConfiguration;
++ (id)subtitleCellConfiguration;
++ (id)valueCellConfiguration;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIListContentImageProperties : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic) BOOL accessibilityIgnoresInvertColors;
+@property (nonatomic) double cornerRadius;
+@property (nonatomic) CGSize maximumSize;
+@property (copy, nonatomic) UIImageSymbolConfiguration *preferredSymbolConfiguration;
+@property (nonatomic) CGSize reservedLayoutSize;
+@property (nonatomic, strong) UIColor *strokeColor;
+@property (copy, nonatomic) void (^strokeColorTransformer)(void);
+@property (nonatomic) double strokeWidth;
+@property (nonatomic, strong) UIColor *tintColor;
+@property (copy, nonatomic) void (^tintColorTransformer)(void);
+- (id)resolvedStrokeColorForTintColor:(id)a0;
+- (id)resolvedTintColorForTintColor:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIListContentTextProperties : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic) BOOL adjustsFontForContentSizeCategory;
+@property (nonatomic) BOOL adjustsFontSizeToFitWidth;
+@property (nonatomic) NSInteger alignment;
+@property (nonatomic) BOOL allowsDefaultTighteningForTruncation;
+@property (nonatomic, strong) UIColor *color;
+@property (copy, nonatomic) void (^colorTransformer)(void);
+@property (nonatomic, strong) UIFont *font;
+@property (nonatomic) NSInteger lineBreakMode;
+@property (nonatomic) double minimumScaleFactor;
+@property (nonatomic) NSInteger numberOfLines;
+@property (nonatomic) BOOL showsExpansionTextWhenTruncated;
+@property (nonatomic) NSInteger transform;
+- (id)resolvedColor;
+@end
+
+@interface UIListContentView : UIView <UIContentView>
+@property (copy, nonatomic) UIListContentConfiguration *configuration NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly, strong) UILayoutGuide *imageLayoutGuide;
+@property (nonatomic, readonly, strong) UILayoutGuide *secondaryTextLayoutGuide;
+@property (nonatomic, readonly, strong) UILayoutGuide *textLayoutGuide;
+- (id)initWithConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIListSeparatorConfiguration : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic) NSDirectionalEdgeInsets bottomSeparatorInsets;
+@property (nonatomic) NSInteger bottomSeparatorVisibility;
+@property (nonatomic, strong) UIColor *color;
+@property (nonatomic, strong) UIColor *multipleSelectionColor;
+@property (nonatomic) NSDirectionalEdgeInsets topSeparatorInsets;
+@property (nonatomic) NSInteger topSeparatorVisibility;
+@property (copy, nonatomic) UIVisualEffect *visualEffect;
+- (id)initWithListAppearance:(NSInteger)a0;
+@end
+
+@interface UILocalNotification : NSObject <NSCoding, NSCopying>
+@property (copy, nonatomic) NSString *alertAction;
+@property (copy, nonatomic) NSString *alertBody;
+@property (copy, nonatomic) NSString *alertLaunchImage;
+@property (copy, nonatomic) NSString *alertTitle;
+@property (nonatomic) NSInteger applicationIconBadgeNumber;
+@property (copy, nonatomic) NSString *category;
+@property (copy, nonatomic) NSDate *fireDate;
+@property (nonatomic) BOOL hasAction;
+@property (copy, nonatomic) CLRegion *region;
+@property (assign, nonatomic) BOOL regionTriggersOnce;
+@property (copy, nonatomic) NSCalendar *repeatCalendar;
+@property (nonatomic) NSUInteger repeatInterval;
+@property (copy, nonatomic) NSString *soundName;
+@property (copy, nonatomic) NSTimeZone *timeZone;
+@property (copy, nonatomic) NSDictionary *userInfo;
+- (id)init;
+- (id)initWithCoder:(NSCoder *)a0;
+@end
+
+@interface UILocalizedIndexedCollation : NSObject
+@property (nonatomic, readonly) NSArray *sectionIndexTitles;
+@property (nonatomic, readonly) NSArray *sectionTitles;
++ (id)currentCollation;
+- (NSInteger)sectionForObject:(id)a0 collationStringSelector:(SEL)a1;
+- (NSInteger)sectionForSectionIndexTitleAtIndex:(NSInteger)a0 NS_SWIFT_NAME(section(forSectionIndexTitle:));
+- (id)sortedArrayFromArray:(id)a0 collationStringSelector:(SEL)a1;
+@end
+
+@interface UIMailConversationContext : UIConversationContext
+@property (assign, nonatomic, readwrite) BOOL responseHasCustomSignature;
+@property (copy, nonatomic, readwrite) NSSet *responseSecondaryRecipientIdentifiers;
+@property (copy, nonatomic, readwrite) NSString *responseSubject;
+@end
+
+NS_SWIFT_NAME(UIMailConversationContext.MailEntry) @interface UIMailConversationEntry : UIConversationEntry
+@property (assign, nonatomic, readwrite) NSInteger kind;
+@property (copy, nonatomic, readwrite) NSSet *responseSecondaryRecipientIdentifiers;
+@end
+
+@interface UIMainMenuSystem : UIMenuSystem
+@property (class, nonatomic, readonly) UIMainMenuSystem *sharedSystem;
+- (void)setBuildConfiguration:(id)a0 buildHandler:(void (^)(void))a1 NS_REFINED_FOR_SWIFT;
+@end
+
+NS_SWIFT_NAME(UIMainMenuSystem.Configuration) @interface UIMainMenuSystemConfiguration : NSObject <NSCopying>
+@property (assign, nonatomic) NSInteger documentPreference;
+@property (nonatomic, readonly, strong) UIMenuSystemFindElementGroupConfiguration *findingConfiguration;
+@property (assign, nonatomic) NSInteger findingPreference;
+@property (assign, nonatomic) NSInteger inspectorPreference;
+@property (assign, nonatomic) NSInteger newScenePreference;
+@property (assign, nonatomic) NSInteger printingPreference;
+@property (assign, nonatomic) NSInteger sidebarPreference;
+@property (assign, nonatomic) NSInteger textFormattingPreference;
+@property (assign, nonatomic) NSInteger toolbarPreference;
 @end
