@@ -1,7 +1,8 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UITouch.h>
+#import <UIKit/UICommand.h>
 
-@class UIView, UIWindow;
+@class UIView, UIWindow, UIGestureRecognizer;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -51,6 +52,19 @@ typedef NS_ENUM(NSInteger, UIEventSubtype) {
     UIEventSubtypeRemoteControlEndSeekingForward = 109,
 } NS_SWIFT_NAME(UIEvent.EventSubtype);
 
+/// The buttons of a mouse or trackpad that are down.
+typedef NS_OPTIONS(NSInteger, UIEventButtonMask) {
+    /// The main button.
+    UIEventButtonMaskPrimary = 1 << 0,
+    /// The other button, as for a secondary click.
+    UIEventButtonMaskSecondary = 1 << 1,
+} NS_SWIFT_NAME(UIEvent.ButtonMask) API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
+
+/// The mask of a button by its number, counting the primary button as 1
+/// (and 0 as the primary button too); 0 for a negative number or one past
+/// 62.
+FOUNDATION_EXPORT UIEventButtonMask UIEventButtonMaskForButtonNumber(NSInteger buttonNumber) NS_SWIFT_NAME(UIEventButtonMask.button(_:)) API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
+
 /// An input event delivered to the app: what kind it is and when it happened.
 NS_SWIFT_UI_ACTOR
 @interface UIEvent : NSObject
@@ -75,6 +89,15 @@ NS_SWIFT_UI_ACTOR
 - (nullable NSArray<UITouch *> *)coalescedTouchesForTouch:(UITouch *)touch;
 /// The touches expected to follow a touch; none are predicted.
 - (nullable NSArray<UITouch *> *)predictedTouchesForTouch:(UITouch *)touch;
+
+/// The modifier keys held when the event happened; none, as no keyboard
+/// state reaches events here.
+@property (nonatomic, readonly) UIKeyModifierFlags modifierFlags API_AVAILABLE(ios(13.4), tvos(13.4)) API_UNAVAILABLE(watchos);
+/// The pointer buttons down during the event: the primary button while a
+/// pointer touch is down, none for touches of a finger or pen.
+@property (nonatomic, readonly) UIEventButtonMask buttonMask API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
+/// The touches being delivered to a recognizer; nil if none are.
+- (nullable NSSet<UITouch *> *)touchesForGestureRecognizer:(UIGestureRecognizer *)gesture API_AVAILABLE(ios(3.2));
 
 /// Makes a touch event of the given time carrying the given touches.
 + (UIEvent *)_compatEventWithTouches:(NSSet<UITouch *> *)touches timestamp:(NSTimeInterval)timestamp;
