@@ -47,14 +47,24 @@ extension NSTreeController {
         treeChildrenKeyPath = coder.decodeObject(forKey: "NSTreeContentChildrenKey") as? String
         treeCountKeyPath = coder.decodeObject(forKey: "NSTreeContentCountKey") as? String
         treeLeafKeyPath = coder.decodeObject(forKey: "NSTreeContentLeafKey") as? String
+        treeAvoidsEmptySelection = coder.decodeBool(forKey: "NSAvoidsEmptySelection")
+        treePreservesSelection = coder.decodeBool(forKey: "NSPreservesSelection")
+        treeSelectsInserted = coder.decodeBool(forKey: "NSSelectsInsertedObjects")
+        treeAlwaysMultiple = coder.decodeBool(forKey: "NSAlwaysUsesMultipleValuesMarker")
+        treeSortDescriptors = coder.decodeObject(forKey: "NSSortDescriptors") as? [NSSortDescriptor] ?? []
     }
 
     /// Archives the key paths.
     @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
         super.encode(with: coder)
-        coder.encode(treeChildrenKeyPath, forKey: "NSTreeContentChildrenKey")
-        coder.encode(treeCountKeyPath, forKey: "NSTreeContentCountKey")
-        coder.encode(treeLeafKeyPath, forKey: "NSTreeContentLeafKey")
+        coder.encodePresent(treeChildrenKeyPath, forKey: "NSTreeContentChildrenKey")
+        coder.encodePresent(treeCountKeyPath, forKey: "NSTreeContentCountKey")
+        coder.encodePresent(treeLeafKeyPath, forKey: "NSTreeContentLeafKey")
+        for (setting, key) in [(treeAvoidsEmptySelection, "NSAvoidsEmptySelection"), (treePreservesSelection, "NSPreservesSelection"),
+                               (treeSelectsInserted, "NSSelectsInsertedObjects"), (treeAlwaysMultiple, "NSAlwaysUsesMultipleValuesMarker")] where setting {
+            coder.encode(true, forKey: key)
+        }
+        if !treeSortDescriptors.isEmpty { coder.encode(treeSortDescriptors, forKey: "NSSortDescriptors") }
     }
 
     /// Observers of the nodes and the selection are told by the controller itself.
