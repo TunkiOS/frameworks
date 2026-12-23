@@ -1,0 +1,4 @@
+module IconServices {
+    umbrella header "IconServices/IconServices.h"
+    export *
+}
