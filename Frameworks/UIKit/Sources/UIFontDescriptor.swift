@@ -128,7 +128,10 @@ enum FontDescriptions {
 }
 
 /// A descriptor's attributes, in an object of their own.
-final class DescriptorValues {
+///
+/// Descriptors may be shared between threads. The values are written only while
+/// the descriptor that owns them is being made, and never after.
+final class DescriptorValues: @unchecked Sendable {
     var attributes: [UIFontDescriptor.AttributeName: Any] = [:]
     /// The Core Text descriptor it was made of, if it was.
     var coreText: CTFontDescriptor?
