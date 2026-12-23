@@ -60,9 +60,9 @@
 - (NSSet<NSString *> *)mappedPhysicalInputNamesForElementAlias:(NSString *)alias { return [NSSet setWithObject:alias]; }
 
 - (void (^)(id, GCControllerElement *))changeHandler { return nil; }
-- (NSArray<GCControllerElement *> *)read:(id)reading time:(NSTimeInterval)time {
+- (NSArray<GCControllerElement *> *)change:(NS_NOESCAPE void (^)(id, GCChange))body {
     NSMutableOrderedSet<GCControllerElement *> *changed = [NSMutableOrderedSet new];
-    GCModelRead(_model, reading, time, ^(NSInteger index, float x, float y, BOOL pressed, BOOL pressChanged) {
+    body(_model, ^(NSInteger index, float x, float y, BOOL pressed, BOOL pressChanged) {
         GCControllerElement *element = self->_list[(NSUInteger)index];
         [element reportX:x y:y pressed:pressed pressChanged:pressChanged];
         [changed addObject:element.collection ?: element];
