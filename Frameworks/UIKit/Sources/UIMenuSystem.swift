@@ -8,7 +8,12 @@ extension UIMenuSystem {
     /// The main menu bar's system, made when first asked for.
     @objc(mainSystem) class var main: UIMenuSystem {
         if let made = MenuSystems.main { return made }
-        let made = UIMenuSystem(_compatMain: true)
+        let made: UIMenuSystem
+        if #available(iOS 26.0, macCatalyst 26.0, *) {
+            made = UIMainMenuSystem(_compatMain: true)
+        } else {
+            made = UIMenuSystem(_compatMain: true)
+        }
         MenuSystems.main = made
         return made
     }
@@ -38,7 +43,8 @@ extension UIMenuSystem {
     }
 
     /// The menu bar, built from the standard menus by the application's and
-    /// its delegate's `buildMenuWithBuilder:`, then with every command
+    /// its delegate's `buildMenuWithBuilder:`, or by the build handler set on
+    /// the main menu system, then with every command
     /// handed to `validateCommand:` of the responder that would perform it.
     @objc var _compatRootMenu: UIMenu? {
         guard systemRecord.isMain else { return nil }
@@ -46,10 +52,14 @@ extension UIMenuSystem {
             systemRecord.needsRebuild = false
             systemRecord.needsRevalidate = true
             let builder = MenuTreeBuilder(system: self, root: StandardMenus.root())
-            let application = UIApplication.shared
-            application.buildMenu(with: builder)
-            if let delegate = application.delegate as? UIResponder, delegate !== application {
-                delegate.buildMenu(with: builder)
+            if let handler = systemRecord.buildHandler {
+                handler(builder)
+            } else {
+                let application = UIApplication.shared
+                application.buildMenu(with: builder)
+                if let delegate = application.delegate as? UIResponder, delegate !== application {
+                    delegate.buildMenu(with: builder)
+                }
             }
             systemRecord.root = builder.rootMenu
         }
@@ -67,6 +77,8 @@ final class MenuSystemRecord {
     var needsRebuild = true
     var needsRevalidate = true
     var root: UIMenu?
+    var configuration: AnyObject?
+    var buildHandler: ((any UIMenuBuilder) -> Void)?
 }
 
 @MainActor
