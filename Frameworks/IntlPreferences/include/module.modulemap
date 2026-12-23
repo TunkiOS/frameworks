@@ -1,0 +1,4 @@
+module IntlPreferences {
+    umbrella header "IntlPreferences/IntlPreferences.h"
+    export *
+}
