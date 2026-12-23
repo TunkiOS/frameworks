@@ -2,4 +2,14 @@ module LaunchServices {
     umbrella header "LaunchServices/LaunchServices.h"
     export *
     module * { export * }
+
+    // Private classes, which LaunchServices.h leaves out.
+    explicit module LSApplicationWorkspace {
+        header "LaunchServices/LSApplicationWorkspace.h"
+        export *
+    }
+    explicit module UTTypeRecord {
+        header "LaunchServices/UTTypeRecord.h"
+        export *
+    }
 }
