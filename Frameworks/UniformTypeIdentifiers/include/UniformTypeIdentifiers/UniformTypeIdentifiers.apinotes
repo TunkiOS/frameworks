@@ -1,0 +1,7 @@
+---
+Name: UniformTypeIdentifiers
+Classes:
+# Swift's UTType is a structure of the Swift interface, which this class is bridged to.
+- Name: UTType
+  SwiftName: UTTypeReference
+  SwiftBridge: UTType

@@ -12,13 +12,13 @@ private let database: TypeDatabase = {
 private final class TypeObjects: @unchecked Sendable {
     static let shared = TypeObjects()
     private let lock = NSLock()
-    private var objects: [String: UTType] = [:]
+    private var objects: [String: UTTypeReference] = [:]
 
-    func object(_ record: TypeRecord) -> UTType {
-        guard !record.isDynamic, database.type(record.identifier) != nil else { return UTType.make(record) }
+    func object(_ record: TypeRecord) -> UTTypeReference {
+        guard !record.isDynamic, database.type(record.identifier) != nil else { return UTTypeReference.make(record) }
         return lock.withLock {
             if let object = objects[record.identifier] { return object }
-            let object = UTType.make(record)
+            let object = UTTypeReference.make(record)
             objects[record.identifier] = object
             return object
         }
@@ -30,17 +30,17 @@ private final class TypeObjects: @unchecked Sendable {
 
 /// The type with an identifier.
 @_cdecl("UTTypeForIdentifier")
-func typeForIdentifier(_ identifier: NSString, _ allowUndeclared: Bool) -> UTType? {
+func typeForIdentifier(_ identifier: NSString, _ allowUndeclared: Bool) -> UTTypeReference? {
     database.type(identifier as String, allowUndeclared: allowUndeclared).map(TypeObjects.shared.object)
 }
 
 /// The type of one of the constants, the framework's or a program's.
 @_cdecl("UTTypeForConstant")
-func typeForConstant(_ identifier: NSString) -> UTType { TypeObjects.shared.object(database.constantType(identifier as String)) }
+func typeForConstant(_ identifier: NSString) -> UTTypeReference { TypeObjects.shared.object(database.constantType(identifier as String)) }
 
 /// The preferred type for a tag. The conforming type is the identifier of one.
 @_cdecl("UTTypeForTag")
-func typeForTag(_ tag: NSString, _ tagClass: NSString, _ supertype: NSString?) -> UTType? {
+func typeForTag(_ tag: NSString, _ tagClass: NSString, _ supertype: NSString?) -> UTTypeReference? {
     database.type(tag: tag as String, tagClass: tagClass as String, conformingTo: supertype as String?).map(TypeObjects.shared.object)
 }
 
@@ -51,7 +51,7 @@ private final class RecordStorage: Sendable {
 }
 
 @objc @implementation
-extension UTType {
+extension UTTypeReference {
     @nonobjc private final var storage = RecordStorage()
     @nonobjc fileprivate final var record: TypeRecord {
         get { storage.record }
@@ -61,8 +61,8 @@ extension UTType {
     override init() { super.init() }
 
     /// A new object. The interface marks `init` unavailable, so it is reached through NSObject.
-    @nonobjc fileprivate static func make(_ record: TypeRecord) -> UTType {
-        let object = unsafeDowncast((UTType.self as NSObject.Type).init(), to: UTType.self)
+    @nonobjc fileprivate static func make(_ record: TypeRecord) -> UTTypeReference {
+        let object = unsafeDowncast((UTTypeReference.self as NSObject.Type).init(), to: UTTypeReference.self)
         object.record = record
         return object
     }
@@ -82,13 +82,13 @@ extension UTType {
     // MARK: NSObject
 
     open override func isEqual(_ object: Any?) -> Bool {
-        guard let other = object as? UTType else { return false }
+        guard let other = object as? UTTypeReference else { return false }
         return self === other || identifier.lowercased() == other.identifier.lowercased()
     }
     open override var hash: Int { identifier.lowercased().hashValue }
     open override var description: String { identifier }
     open override var debugDescription: String {
-        "<\(NSStringFromClass(UTType.self)) \(Unmanaged.passUnretained(self).toOpaque())> \(record.debugSummary)"
+        "<\(NSStringFromClass(UTTypeReference.self)) \(Unmanaged.passUnretained(self).toOpaque())> \(record.debugSummary)"
     }
 
     // MARK: NSCopying and NSSecureCoding
@@ -119,30 +119,30 @@ extension UTType {
 }
 
 @objc(Conformance) @implementation
-extension UTType {
+extension UTTypeReference {
     @objc(conformsToType:)
-    func conforms(to type: UTType) -> Bool { database.conforms(record, to: type.identifier) }
+    func conforms(to type: UTTypeReference) -> Bool { database.conforms(record, to: type.identifier) }
 
     @objc(isSupertypeOfType:)
-    func isSupertype(of type: UTType) -> Bool { database.isSubtype(type.record, of: identifier) }
+    func isSupertype(of type: UTTypeReference) -> Bool { database.isSubtype(type.record, of: identifier) }
 
     @objc(isSubtypeOfType:)
-    func isSubtype(of type: UTType) -> Bool { database.isSubtype(record, of: type.identifier) }
+    func isSubtype(of type: UTTypeReference) -> Bool { database.isSubtype(record, of: type.identifier) }
 
-    var supertypes: Set<UTType> { Set(database.supertypes(of: record).map(TypeObjects.shared.object)) }
+    var supertypes: Set<UTTypeReference> { Set(database.supertypes(of: record).map(TypeObjects.shared.object)) }
 }
 
 @objc(UTTagSpecification) @implementation
-extension UTType {
+extension UTTypeReference {
     @objc(typesWithTag:tagClass:conformingToType:)
-    class func types(withTag tag: String, tagClass: String, conformingTo supertype: UTType?) -> [UTType] {
+    class func types(withTag tag: String, tagClass: String, conformingTo supertype: UTTypeReference?) -> [UTTypeReference] {
         database.types(tag: tag, tagClass: tagClass, conformingTo: supertype?.identifier).map(TypeObjects.shared.object)
     }
 
     var tags: [String: [String]] { record.tags }
 }
 
-extension UTType {
+extension UTTypeReference {
     /// The extension to add to a name for a file of this type.
     @nonobjc func extensionToAppend(to name: String) -> String? { database.extensionToAppend(to: name, for: record) }
 }
