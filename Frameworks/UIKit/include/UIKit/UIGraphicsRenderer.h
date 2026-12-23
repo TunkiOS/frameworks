@@ -124,8 +124,6 @@ API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 - (instancetype)initWithSize:(CGSize)size API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 /// A renderer of images of a size in a format.
 - (instancetype)initWithSize:(CGSize)size format:(UIGraphicsImageRendererFormat *)format API_AVAILABLE(ios(10.0), macCatalyst(13.1));
-/// A renderer whose drawing starts at the origin of the bounds.
-- (instancetype)initWithBounds:(CGRect)bounds format:(UIGraphicsRendererFormat *)format NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 /// The rectangle drawn in.
 @property (nonatomic, readonly) CGRect bounds;
 /// The format of the images.
@@ -136,6 +134,15 @@ API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 - (NSData *)PNGDataWithActions:(NS_NOESCAPE UIGraphicsImageDrawingActions)actions NS_SWIFT_NAME(pngData(actions:)) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 /// Runs the drawing code and returns the image as JPEG data of a quality from 0 to 1.
 - (NSData *)JPEGDataWithCompressionQuality:(CGFloat)compressionQuality actions:(NS_NOESCAPE UIGraphicsImageDrawingActions)actions NS_SWIFT_NAME(jpegData(withCompressionQuality:actions:)) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+@end
+
+/// The image renderer's initializer with bounds, which takes an image format. It is
+/// declared apart from the class: Swift implements it as the override of the renderer's
+/// initializer, which takes any format, and a format that is not an image format gives
+/// way to the default image format.
+@interface UIGraphicsImageRenderer (UIGraphicsImageRendererBounds)
+/// A renderer whose drawing starts at the origin of the bounds.
+- (instancetype)initWithBounds:(CGRect)bounds format:(UIGraphicsImageRendererFormat *)format API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 @end
 
 NS_ASSUME_NONNULL_END
