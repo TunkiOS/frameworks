@@ -56,6 +56,7 @@ struct _GLKVertexAttributeParameters {
     GLboolean normalized;
 };
 typedef struct _GLKVertexAttributeParameters GLKVertexAttributeParameters;
+/// What OpenGL is told of an attribute with a Model I/O format, or zeros for a format that OpenGL doesn't have.
 extern GLKVertexAttributeParameters GLKVertexAttributeParametersFromModelIO(MDLVertexFormat vertexFormat);
 
 #ifdef __cplusplus
