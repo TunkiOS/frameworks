@@ -5,4 +5,3 @@
 #import <UIKit/UIKitDeclaredClasses2.h>
 #import <UIKit/UIKitDeclaredClasses3.h>
 #import <UIKit/UIKitDeclaredClasses4.h>
-#import <UIKit/UIKitDeclaredClasses5.h>

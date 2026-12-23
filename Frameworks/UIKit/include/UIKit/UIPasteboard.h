@@ -10,6 +10,32 @@ typedef NSString *UIPasteboardName NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(UIPast
 /// A key of the options a pasteboard's items are written with.
 typedef NSString *UIPasteboardOption NS_TYPED_ENUM NS_SWIFT_NAME(UIPasteboard.OptionsKey) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 
+/// A kind of content a pasteboard can be asked about without its contents
+/// being read.
+typedef NSString *UIPasteboardDetectionPattern NS_TYPED_ENUM NS_SWIFT_NAME(UIPasteboard.DetectionPattern) API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos);
+/// Text that is likely a web address.
+extern UIPasteboardDetectionPattern const UIPasteboardDetectionPatternProbableWebURL API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos);
+/// Text that is likely words to search for.
+extern UIPasteboardDetectionPattern const UIPasteboardDetectionPatternProbableWebSearch API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos);
+/// Text that is a number.
+extern UIPasteboardDetectionPattern const UIPasteboardDetectionPatternNumber API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos);
+/// A link inside the text.
+extern UIPasteboardDetectionPattern const UIPasteboardDetectionPatternLink NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
+/// A phone number inside the text.
+extern UIPasteboardDetectionPattern const UIPasteboardDetectionPatternPhoneNumber NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
+/// A mail address inside the text.
+extern UIPasteboardDetectionPattern const UIPasteboardDetectionPatternEmailAddress NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
+/// A postal address inside the text.
+extern UIPasteboardDetectionPattern const UIPasteboardDetectionPatternPostalAddress NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
+/// A date or event inside the text.
+extern UIPasteboardDetectionPattern const UIPasteboardDetectionPatternCalendarEvent NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
+/// A shipment tracking number inside the text.
+extern UIPasteboardDetectionPattern const UIPasteboardDetectionPatternShipmentTrackingNumber NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
+/// A flight number inside the text.
+extern UIPasteboardDetectionPattern const UIPasteboardDetectionPatternFlightNumber NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
+/// An amount of money inside the text.
+extern UIPasteboardDetectionPattern const UIPasteboardDetectionPatternMoneyAmount NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
+
 /// A place to put data for the user to paste: items, each with values of
 /// one or more types. The pasteboards are kept in the process.
 NS_SWIFT_SENDABLE
@@ -90,6 +116,44 @@ API_AVAILABLE(ios(3.0), macCatalyst(13.1))
 @property (nonatomic, readonly) BOOL hasImages API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 /// Whether there are colors.
 @property (nonatomic, readonly) BOOL hasColors API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+
+@end
+
+@interface UIPasteboard (ItemProviders)
+
+/// Does nothing: whether a pasteboard persists is not the caller's to choose.
+- (void)setPersistent:(BOOL)persistent API_DEPRECATED("Do not set persistence on pasteboards. This property is set automatically.", ios(3.0, 10.0)) API_UNAVAILABLE(visionos);
+
+/// One item provider per item, offering each of the item's types; setting
+/// it replaces the items with what the providers give.
+@property (nonatomic, copy) NSArray<__kindof NSItemProvider *> *itemProviders API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
+/// Replaces the items with what the providers give, until the date if
+/// there is one.
+- (void)setItemProviders:(NSArray<NSItemProvider *> *)itemProviders localOnly:(BOOL)localOnly expirationDate:(NSDate * _Nullable)expirationDate API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
+/// The same, for content that should not be shown in a clipboard history.
+- (void)setItemProviders:(NSArray<NSItemProvider *> *)itemProviders localOnly:(BOOL)localOnly expirationDate:(NSDate * _Nullable)expirationDate concealed:(BOOL)concealed API_AVAILABLE(ios(27.3)) API_UNAVAILABLE(watchos, tvos);
+/// Replaces the items with the objects, one item each.
+- (void)setObjects:(NSArray<id<NSItemProviderWriting>> *)objects API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
+/// Replaces the items with the objects, until the date if there is one.
+- (void)setObjects:(NSArray<id<NSItemProviderWriting>> *)objects localOnly:(BOOL)localOnly expirationDate:(NSDate * _Nullable)expirationDate API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
+/// The same, for content that should not be shown in a clipboard history.
+- (void)setObjects:(NSArray<id<NSItemProviderWriting>> *)objects localOnly:(BOOL)localOnly expirationDate:(NSDate * _Nullable)expirationDate concealed:(BOOL)concealed API_AVAILABLE(ios(27.3)) API_UNAVAILABLE(watchos, tvos);
+
+/// Which of the patterns the first item's text matches, given later on the
+/// main queue.
+- (void)detectPatternsForPatterns:(NSSet<UIPasteboardDetectionPattern> *)patterns
+                completionHandler:(void (^)(NSSet<UIPasteboardDetectionPattern> * _Nullable, NSError * _Nullable))completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0));
+/// Which of the patterns each chosen item's text matches.
+- (void)detectPatternsForPatterns:(NSSet<UIPasteboardDetectionPattern> *)patterns
+                        inItemSet:(NSIndexSet * _Nullable)itemSet
+                completionHandler:(void (^)(NSArray<NSSet<UIPasteboardDetectionPattern> *> * _Nullable, NSError * _Nullable))completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0));
+/// The values the first item's text gives for the patterns it matches.
+- (void)detectValuesForPatterns:(NSSet<UIPasteboardDetectionPattern> *)patterns
+              completionHandler:(void (^)(NSDictionary<UIPasteboardDetectionPattern, id> * _Nullable, NSError * _Nullable))completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0));
+/// The values each chosen item's text gives for the patterns it matches.
+- (void)detectValuesForPatterns:(NSSet<UIPasteboardDetectionPattern> *)patterns
+                      inItemSet:(NSIndexSet * _Nullable)itemSet
+              completionHandler:(void (^)(NSArray<NSDictionary<UIPasteboardDetectionPattern, id> *> * _Nullable, NSError * _Nullable))completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0));
 
 @end
 

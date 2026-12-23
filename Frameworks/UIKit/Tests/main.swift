@@ -82,5 +82,6 @@ if #available(iOS 26.0, macCatalyst 26.0, *) {
 runRendererExtrasTests()
 runImageExtrasTests()
 runCompositingTests()
+runInteractionTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)

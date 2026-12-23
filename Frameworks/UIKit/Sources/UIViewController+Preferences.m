@@ -124,8 +124,6 @@ static char UIKitFullScreenLayoutKey;
 @end
 
 static char UIKitKeyCommandsKey;
-static char UIKitFocusGroupKey;
-static char UIKitRestoresFocusKey;
 static char UIKitTrackingNameKey;
 static char UIKitUnavailableConfigurationKey;
 static char UIKitPropertiesUpdatedKey;
@@ -134,33 +132,6 @@ static char UIKitAlertSpringLoadedKey;
 static char UIKitActionIdentifierKey;
 
 @implementation UIViewController (UIKitControllerServices)
-
-// QUIRK: a controller prefers its view for focus once the view is loaded, and nothing before; observed on Mac
-// Catalyst 27.0, pinned by testControllerServices.
-- (NSArray<id<UIFocusEnvironment>> *)preferredFocusEnvironments {
-    UIView *view = self.viewIfLoaded;
-    return view ? @[(id<UIFocusEnvironment>)view] : @[];
-}
-
-- (id<UIFocusEnvironment>)parentFocusEnvironment { return (id<UIFocusEnvironment>)self.viewIfLoaded.superview; }
-
-- (id<UIFocusItemContainer>)focusItemContainer {
-    UIView *view = self.viewIfLoaded;
-    return [view respondsToSelector:@selector(focusItemContainer)] ? [(id)view focusItemContainer] : nil;
-}
-
-- (NSString *)focusGroupIdentifier { return objc_getAssociatedObject(self, &UIKitFocusGroupKey); }
-- (void)setFocusGroupIdentifier:(NSString *)identifier { objc_setAssociatedObject(self, &UIKitFocusGroupKey, identifier, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-
-// QUIRK: a controller does not restore focus after transitions until told to; observed on Mac Catalyst 27.0,
-// pinned by testControllerServices.
-- (BOOL)restoresFocusAfterTransition { return [objc_getAssociatedObject(self, &UIKitRestoresFocusKey) boolValue]; }
-- (void)setRestoresFocusAfterTransition:(BOOL)restores { objc_setAssociatedObject(self, &UIKitRestoresFocusKey, @(restores), OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-
-- (void)setNeedsFocusUpdate {}
-- (void)updateFocusIfNeeded {}
-- (BOOL)shouldUpdateFocusInContext:(UIFocusUpdateContext *)context { return YES; }
-- (void)didUpdateFocusInContext:(UIFocusUpdateContext *)context withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {}
 
 // QUIRK: adding a command always appends it, even again, and removing takes away one equal command; there are
 // none until one is added. Observed on Mac Catalyst 27.0, pinned by testControllerServices.

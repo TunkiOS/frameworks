@@ -1,0 +1,491 @@
+import Foundation
+import CoreGraphics
+
+@objc @implementation
+extension UIPointerRegion {
+    @nonobjc final let regionRecord = PointerRegionRecord()
+
+    /// The part of the view.
+    @objc var rect: CGRect { regionRecord.rect }
+    /// What tells regions apart.
+    @objc(identifier) var __identifier: (any NSObjectProtocol)? { regionRecord.identifier }
+    /// The axes the pointer stays on once inside.
+    @objc var latchingAxes: UIAxis {
+        get { regionRecord.latchingAxes }
+        set { regionRecord.latchingAxes = newValue }
+    }
+
+    /// An empty region for the factory to fill in.
+    @objc(initWithCompatTag:) init(_compatTag tag: Int) {
+        super.init()
+    }
+
+    /// A region of the rectangle with the identifier.
+    @objc(regionWithRect:identifier:) class func _compatRegion(rect: CGRect, identifier: (any NSObjectProtocol)?) -> Self {
+        let region = retyped(UIPointerRegion(_compatTag: 0), as: self)
+        region.regionRecord.rect = rect
+        region.regionRecord.identifier = identifier
+        return region
+    }
+
+    /// A new region with the same values.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        let copy = UIPointerRegion._compatRegion(rect: rect, identifier: __identifier)
+        copy.latchingAxes = latchingAxes
+        return copy
+    }
+
+    /// Regions are equal when their rectangles and identifiers are.
+    @objc public override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? UIPointerRegion else { return false }
+        guard other.rect == rect else { return false }
+        switch (other.__identifier, __identifier) {
+        case (nil, nil): return true
+        case let (a?, b?): return a.isEqual(b)
+        default: return false
+        }
+    }
+
+    /// The same for equal regions.
+    @objc public override var hash: Int { __identifier?.hash ?? 0 }
+
+    /// The rectangle and identifier.
+    @objc public override var description: String {
+        let r = rect
+        let id = __identifier.map { "\($0)" } ?? "(null)"
+        return "<UIPointerRegion: \(Unmanaged.passUnretained(self).toOpaque()); rect = (\(r.origin.x.shortText) \(r.origin.y.shortText); \(r.size.width.shortText) \(r.size.height.shortText)); identifier = \(id)>"
+    }
+}
+
+/// A region's values.
+final class PointerRegionRecord {
+    var rect = CGRect.zero
+    var identifier: (any NSObjectProtocol)?
+    var latchingAxes = UIAxis()
+}
+
+extension CGFloat {
+    /// The number without a fraction when it has none, as `%g` writes it.
+    var shortText: String { String(format: "%g", Double(self)) }
+}
+
+@objc @implementation
+extension UIPointerRegionRequest {
+    @nonobjc final var requestLocation = CGPoint.zero
+    @nonobjc final var requestModifiers = UIKeyModifierFlags()
+
+    /// The pointer's location in the view.
+    @objc var location: CGPoint { requestLocation }
+    /// The modifier keys held.
+    @objc var modifiers: UIKeyModifierFlags { requestModifiers }
+}
+
+@objc @implementation
+extension UIPointerStyle {
+    /// The shapes drawn around the pointer.
+    @objc var accessories: [UIPointerAccessory] {
+        get { styleRecord.accessories }
+        set { styleRecord.accessories = newValue }
+    }
+
+    /// A style giving the pointer the shape, held to the axes.
+    @objc(styleWithShape:constrainedAxes:) class func _compatStyle(shape: __UIPointerShape, constrainedAxes axes: UIAxis) -> Self {
+        let style = make()
+        style.styleRecord.pointerShape = shape
+        style.styleRecord.constrainedAxes = axes
+        return style
+    }
+
+    /// A style that hides the pointer.
+    @objc(hiddenPointerStyle) class func hidden() -> Self {
+        let style = make()
+        style.styleRecord.pointerKind = .hidden
+        return style
+    }
+
+    /// The system's pointer.
+    @objc(systemPointerStyle) class func system() -> Self {
+        let style = make()
+        style.styleRecord.pointerKind = .system
+        return style
+    }
+
+    /// Whether the style hides the pointer or gives it a shape.
+    @objc public override var description: String {
+        "<UIPointerStyle: \(Unmanaged.passUnretained(self).toOpaque()); type = \(styleRecord.pointerKind == .hidden ? "hidden" : "shape")>"
+    }
+}
+
+@objc @implementation
+extension __UIPointerEffect {
+    @nonobjc final var effectPreview: UITargetedPreview?
+    /// The hover subclass's values, kept here so that every subclass has the
+    /// same storage.
+    @nonobjc final var tint = __UIPointerEffectTintMode.overlay
+    @nonobjc final var shadow = false
+    @nonobjc final var scaled = true
+
+    /// The view the effect applies to.
+    @objc var preview: UITargetedPreview { effectPreview! }
+
+    /// An empty effect for the factory to fill in.
+    @objc(initWithCompatTag:) init(_compatTag tag: Int) {
+        super.init()
+    }
+
+    /// The system's choice of effect for the preview.
+    @objc(effectWithPreview:) class func _compatEffect(preview: UITargetedPreview) -> Self {
+        let effect = retyped(__UIPointerEffect(_compatTag: 0), as: self)
+        effect.effectPreview = preview
+        return effect
+    }
+
+    /// A new effect of the same class with the same preview.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        let copy = Self.make(preview: preview)
+        (copy.tint, copy.shadow, copy.scaled) = (tint, shadow, scaled)
+        return copy
+    }
+
+    /// Effects are equal when they are of the same class with the same preview.
+    @objc public override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? __UIPointerEffect, type(of: other) == type(of: self) else { return false }
+        return other.effectPreview === effectPreview
+    }
+
+    /// The same for equal effects.
+    @objc public override var hash: Int { effectPreview.map { ObjectIdentifier($0).hashValue } ?? 0 }
+}
+
+extension __UIPointerEffect {
+    /// An effect of this class for the preview.
+    @nonobjc class func make(preview: UITargetedPreview) -> Self {
+        let effect = retyped(__UIPointerEffect(_compatTag: 0), as: self)
+        effect.effectPreview = preview
+        return effect
+    }
+}
+
+@objc @implementation
+extension __UIPointerHighlightEffect {}
+
+@objc @implementation
+extension __UIPointerLiftEffect {}
+
+@objc @implementation
+extension __UIPointerHoverEffect {
+    /// How the view is tinted.
+    @objc var preferredTintMode: __UIPointerEffectTintMode {
+        get { tint }
+        set { tint = newValue }
+    }
+
+    /// Whether the view casts a shadow.
+    @objc var prefersShadow: Bool {
+        get { shadow }
+        set { shadow = newValue }
+    }
+
+    /// Whether the view grows.
+    @objc var prefersScaledContent: Bool {
+        get { scaled }
+        set { scaled = newValue }
+    }
+}
+
+@objc @implementation
+extension __UIPointerShape {
+    @nonobjc final var shapeKind = PointerShapeKind.roundedRect(.zero, radius: nil)
+
+    /// An empty shape for the factories to fill in.
+    @objc(initWithCompatTag:) init(_compatTag tag: Int) {
+        super.init()
+    }
+
+    /// The path.
+    @objc(shapeWithPath:) class func _compatShape(path: UIBezierPath) -> Self {
+        retyped(__UIPointerShape(_compatKind: .path(path.copy() as! UIBezierPath)), as: self)
+    }
+
+    /// The rectangle with the system's corner radius.
+    @objc(shapeWithRoundedRect:) class func _compatShape(roundedRect rect: CGRect) -> Self {
+        retyped(__UIPointerShape(_compatKind: .roundedRect(rect, radius: nil)), as: self)
+    }
+
+    /// The rectangle with the corner radius.
+    @objc(shapeWithRoundedRect:cornerRadius:) class func _compatShape(roundedRect rect: CGRect, cornerRadius: CGFloat) -> Self {
+        retyped(__UIPointerShape(_compatKind: .roundedRect(rect, radius: cornerRadius)), as: self)
+    }
+
+    /// A text beam.
+    @objc(beamWithPreferredLength:axis:) class func beam(withPreferredLength length: CGFloat, axis: UIAxis) -> Self {
+        let shape = retyped(__UIPointerShape(_compatTag: 0), as: self)
+        shape.shapeKind = .beam(length, axis)
+        return shape
+    }
+
+    /// What the shape is.
+    @objc var _compatKind: Int {
+        switch shapeKind {
+        case .path: return 0
+        case .roundedRect: return 1
+        case .beam: return 2
+        }
+    }
+
+    /// The path of a path shape.
+    @objc var _compatPath: UIBezierPath? {
+        if case let .path(path) = shapeKind { return path }
+        return nil
+    }
+
+    /// The rectangle of a rounded rectangle.
+    @objc var _compatRect: CGRect {
+        if case let .roundedRect(rect, _) = shapeKind { return rect }
+        return .zero
+    }
+
+    /// The corner radius of a rounded rectangle.
+    @objc var _compatCornerRadius: CGFloat {
+        if case let .roundedRect(_, radius) = shapeKind { return radius ?? .leastNormalMagnitude }
+        return 0
+    }
+
+    /// The length of a beam.
+    @objc var _compatBeamLength: CGFloat {
+        if case let .beam(length, _) = shapeKind { return length }
+        return 0
+    }
+
+    /// The axis of a beam.
+    @objc var _compatBeamAxis: UIAxis {
+        if case let .beam(_, axis) = shapeKind { return axis }
+        return []
+    }
+
+    /// A new shape of the same kind.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        let copy = retyped(__UIPointerShape(_compatTag: 0), as: type(of: self))
+        copy.shapeKind = shapeKind
+        return copy
+    }
+
+    /// Shapes are equal when made the same way.
+    @objc public override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? __UIPointerShape else { return false }
+        return other.shapeKind == shapeKind
+    }
+
+    /// The same for equal shapes.
+    @objc public override var hash: Int { 0 }
+
+    /// What the shape is.
+    @objc public override var description: String {
+        let address = Unmanaged.passUnretained(self).toOpaque()
+        switch shapeKind {
+        case let .roundedRect(r, _):
+            return "<UIPointerShape: \(address); rect = (\(r.origin.x.shortText) \(r.origin.y.shortText); \(r.size.width.shortText) \(r.size.height.shortText))>"
+        case let .path(path):
+            return "<UIPointerShape: \(address); path = \(path)>"
+        case let .beam(length, axis):
+            return "<UIPointerShape: \(address); beam length = \(length.shortText); axis = \(axis.rawValue)>"
+        }
+    }
+}
+
+extension __UIPointerShape {
+    @nonobjc convenience init(_compatKind kind: PointerShapeKind) {
+        self.init(_compatTag: 0)
+        shapeKind = kind
+    }
+}
+
+/// What a pointer shape is.
+enum PointerShapeKind: Equatable {
+    case path(UIBezierPath)
+    case roundedRect(CGRect, radius: CGFloat?)
+    case beam(CGFloat, UIAxis)
+}
+
+@objc @implementation
+extension UIPointerAccessory {
+    @nonobjc final var accessoryShape: __UIPointerShape?
+    @nonobjc final var accessoryPosition = UIPointerAccessoryPosition(offset: 0, angle: 0)
+    @nonobjc final var orientation = false
+
+    /// The accessory's outline.
+    @objc(shape) var __shape: __UIPointerShape { accessoryShape! }
+    /// Where the accessory sits.
+    @objc(position) var __position: UIPointerAccessoryPosition { accessoryPosition }
+    /// Whether the accessory turns to its angle.
+    @objc var orientationMatchesAngle: Bool {
+        get { orientation }
+        set { orientation = newValue }
+    }
+
+    /// An empty accessory for the factories to fill in.
+    @objc(initWithCompatTag:) init(_compatTag tag: Int) {
+        super.init()
+    }
+
+    /// An accessory of a copy of the shape at the position; it does not turn.
+    @objc(accessoryWithShape:position:) class func _compatAccessory(shape: __UIPointerShape, position: UIPointerAccessoryPosition) -> Self {
+        let accessory = retyped(UIPointerAccessory(_compatTag: 0), as: self)
+        accessory.accessoryShape = shape.copy() as? __UIPointerShape
+        accessory.accessoryPosition = position
+        return accessory
+    }
+
+    /// An arrow pointing away from the pointer, turned to its angle.
+    @objc(arrowAccessoryWithPosition:) class func __arrowAccessory(with position: UIPointerAccessoryPosition) -> Self {
+        let arrow = UIBezierPath()
+        arrow.move(to: CGPoint(x: 0, y: -3))
+        arrow.addLine(to: CGPoint(x: 4, y: 3))
+        arrow.addLine(to: CGPoint(x: -4, y: 3))
+        arrow.close()
+        let accessory = retyped(UIPointerAccessory(_compatTag: 0), as: self)
+        accessory.accessoryShape = __UIPointerShape._compatShape(path: arrow)
+        accessory.accessoryPosition = position
+        accessory.orientation = true
+        return accessory
+    }
+
+    /// A new accessory with the same values.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        let copy = UIPointerAccessory._compatAccessory(shape: __shape, position: accessoryPosition)
+        copy.orientation = orientation
+        return copy
+    }
+
+    /// Accessories are equal when their shapes, positions and turning are.
+    @objc public override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? UIPointerAccessory else { return false }
+        return other.__shape.isEqual(__shape) && other.accessoryPosition.offset == accessoryPosition.offset
+            && other.accessoryPosition.angle == accessoryPosition.angle && other.orientation == orientation
+    }
+
+    /// The same for equal accessories.
+    @objc public override var hash: Int { Int(accessoryPosition.angle * 1000) }
+}
+
+@objc @implementation
+extension UIPointerInteraction {
+    @nonobjc final let interactionRecord = PointerInteractionRecord()
+
+    /// An interaction with the delegate, which is not retained.
+    @objc(initWithDelegate:) init(delegate: (any UIPointerInteractionDelegate)?) {
+        self.delegate = delegate
+        super.init()
+    }
+
+    /// The object that gives the regions and styles.
+    @objc private(set) weak var delegate: (any UIPointerInteractionDelegate)?
+
+    /// Whether the interaction applies; turning it off takes the pointer out of its region.
+    @objc(enabled) var isEnabled: Bool {
+        @objc(isEnabled) get { interactionRecord.enabled }
+        set {
+            interactionRecord.enabled = newValue
+            if !newValue { _compatPointerExited() }
+        }
+    }
+
+    /// The view the interaction is in.
+    @objc var view: UIView? { interactionRecord.view }
+
+    /// A view losing the interaction takes the pointer out of its region.
+    @objc(willMoveToView:) func willMove(to view: UIView?) {
+        _compatPointerExited()
+    }
+
+    /// Remembers the view.
+    @objc(didMoveToView:) func didMove(to view: UIView?) {
+        interactionRecord.view = view
+    }
+
+    /// Asks for the region under the pointer again.
+    @objc func invalidate() {
+        guard let location = interactionRecord.location else { return }
+        _compatPointerMoved(toLocation: location, modifiers: interactionRecord.modifiers)
+    }
+
+    /// Asks the delegate for the region at the location and, when it changes,
+    /// tells the delegate the pointer left the old region and entered the new.
+    @objc(_compatPointerMovedToLocation:modifiers:) func _compatPointerMoved(toLocation location: CGPoint, modifiers: UIKeyModifierFlags) {
+        guard interactionRecord.enabled, let view = interactionRecord.view else { return }
+        interactionRecord.location = location
+        interactionRecord.modifiers = modifiers
+        let defaultRegion = UIPointerRegion._compatRegion(rect: view.bounds, identifier: nil)
+        let request = UIPointerRegionRequest()
+        request.requestLocation = location
+        request.requestModifiers = modifiers
+        let region: UIPointerRegion?
+        if let delegate, delegate.responds(to: #selector(UIPointerInteractionDelegate.pointerInteraction(_:regionFor:defaultRegion:))) {
+            region = delegate.pointerInteraction?(self, regionFor: request, defaultRegion: defaultRegion)
+        } else {
+            region = view.bounds.contains(location) ? defaultRegion : nil
+        }
+        let old = interactionRecord.region
+        if let old, let region, old.isEqual(region) { return }
+        if old == nil && region == nil { return }
+        if let old {
+            interactionRecord.region = nil
+            interactionRecord.style = nil
+            delegate?.pointerInteraction?(self, willExit: old, animator: PointerAnimator())
+        }
+        if let region {
+            interactionRecord.region = region
+            interactionRecord.style = delegate?.pointerInteraction?(self, styleFor: region)
+            delegate?.pointerInteraction?(self, willEnter: region, animator: PointerAnimator())
+        }
+    }
+
+    /// Takes the pointer out of its region.
+    @objc func _compatPointerExited() {
+        interactionRecord.location = nil
+        guard let old = interactionRecord.region else { return }
+        interactionRecord.region = nil
+        interactionRecord.style = nil
+        delegate?.pointerInteraction?(self, willExit: old, animator: PointerAnimator())
+    }
+
+    /// The region the pointer is in.
+    @objc var _compatCurrentRegion: UIPointerRegion? { interactionRecord.region }
+    /// The style of that region.
+    @objc var _compatCurrentStyle: UIPointerStyle? { interactionRecord.style }
+}
+
+/// A pointer interaction's state.
+final class PointerInteractionRecord {
+    weak var view: UIView?
+    var enabled = true
+    var location: CGPoint?
+    var modifiers = UIKeyModifierFlags()
+    var region: UIPointerRegion?
+    var style: UIPointerStyle?
+}
+
+/// The animator a pointer delegate is given: nothing animates here, so
+/// animations run at once and completions are called as finished.
+final class PointerAnimator: NSObject, UIPointerInteractionAnimating {
+    func addAnimations(_ animations: @escaping () -> Void) { animations() }
+    func addCompletion(_ completion: @escaping (Bool) -> Void) { completion(true) }
+}
+
+@objc @implementation
+extension UIPointerLockState {
+    /// The pointer is never held here.
+    @objc(locked) var isLocked: Bool { @objc(isLocked) get { false } }
+}
+
+@objc(PointerLockState) @implementation
+extension UIScene {
+    /// The scene's lock state, which is never locked: there is no way to
+    /// hold the pointer here. Mac Catalyst 27.0 gives a state too, not nil.
+    @objc var pointerLockState: UIPointerLockState? { PointerLock.unlocked }
+}
+
+/// The one lock state, which never locks.
+@MainActor enum PointerLock {
+    static let unlocked = (UIPointerLockState.self as NSObject.Type).init() as! UIPointerLockState
+}

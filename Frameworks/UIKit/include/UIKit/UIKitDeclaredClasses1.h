@@ -222,12 +222,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (nonatomic, readonly) NSArray *sectionTransactions;
 @end
 
-@interface NSItemProvider (UIKitDeclared)
-@property (nonatomic) CGSize preferredPresentationSize;
-@property (nonatomic) NSInteger preferredPresentationStyle;
-@property (copy, nonatomic) NSData *teamData;
-@end
-
 @interface NSMutableAttributedString (UIKitDeclared)
 - (void)fixAttributesInRange:(NSRange)a0;
 - (BOOL)readFromData:(id)a0 options:(id)a1 documentAttributes:(id *)a2 error:(id *)a3;
@@ -335,15 +329,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (nonatomic) NSUInteger edgesAddingLayoutMarginsToBackgroundInsets;
 @property (nonatomic) NSInteger imageContentMode;
 @property (nonatomic, readonly) UIShadowProperties *shadowProperties;
-@end
-
-@interface UIBandSelectionInteraction : NSObject <UIInteraction>
-@property (nonatomic, getter=isEnabled) BOOL enabled;
-@property (nonatomic, readonly) NSInteger initialModifierFlags;
-@property (nonatomic, readonly) CGRect selectionRect NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) void (^shouldBeginHandler)(void);
-@property (nonatomic, readonly) NSInteger state;
-- (id)initWithSelectionHandler:(void (^)(void))a0 NS_SWIFT_NAME(init(_:));
 @end
 
 @interface UIBarAppearance (UIKitDeclared) <NSSecureCoding>
@@ -541,4 +526,24 @@ NS_REFINED_FOR_SWIFT @interface UICollectionLayoutListConfiguration : NSObject <
 - (void)registerNib:(id)a0 forSupplementaryViewOfKind:(id)a1 withReuseIdentifier:(id)a2;
 - (id)startInteractiveTransitionToCollectionViewLayout:(id)a0 completion:(void (^)(void))a1;
 - (void)updateInteractiveMovementTargetPosition:(CGPoint)a0;
+@end
+
+@interface UICollectionViewCell (UIKitDeclared)
+@property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
+@property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
+@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
+@property (nonatomic, readonly) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) void (^configurationUpdateHandler)(void) NS_REFINED_FOR_SWIFT;
+@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
+- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
+- (void)setNeedsUpdateConfiguration;
+- (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICollectionViewCellRegistration : NSObject
+@property (nonatomic, readonly) Class cellClass;
+@property (nonatomic, readonly) UINib *cellNib;
+@property (nonatomic, readonly) void (^configurationHandler)(void);
++ (id)registrationWithCellClass:(Class)a0 configurationHandler:(void (^)(void))a1;
++ (id)registrationWithCellNib:(id)a0 configurationHandler:(void (^)(void))a1;
 @end
