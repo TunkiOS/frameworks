@@ -2,6 +2,13 @@ import CoreGraphics
 import CoreLocation
 import Foundation
 import MapKitPrivate
+#if !os(macOS)
+import UIKit
+
+typealias EdgeInsets = UIEdgeInsets
+#else
+typealias EdgeInsets = NSEdgeInsets
+#endif
 
 private extension Coordinate {
     init(_ coordinate: CLLocationCoordinate2D) { self.init(coordinate.latitude, coordinate.longitude) }
@@ -174,15 +181,15 @@ private final class ViewportBox: NSObject {
 }
 private func box(_ object: AnyObject) -> ViewportBox { unsafeDowncast(object, to: ViewportBox.self) }
 private extension Padding {
-    init(_ insets: NSEdgeInsets) { self.init(top: insets.top, left: insets.left, bottom: insets.bottom, right: insets.right) }
+    init(_ insets: EdgeInsets) { self.init(top: insets.top, left: insets.left, bottom: insets.bottom, right: insets.right) }
 }
 
 @_cdecl("MKViewportCreate") func viewportCreate(_ size: CGSize) -> Unmanaged<AnyObject> { .passRetained(ViewportBox(Viewport(width: size.width, height: size.height))) }
 @_cdecl("MKViewportResize") func viewportResize(_ object: AnyObject, _ size: CGSize) { box(object).viewport.resize(size.width, size.height) }
 @_cdecl("MKViewportGetRect") func viewportRect(_ object: AnyObject) -> MKMapRect { box(object).viewport.visibleRect.value }
 @_cdecl("MKViewportGetRegion") func viewportRegion(_ object: AnyObject) -> MKCoordinateRegion { box(object).viewport.region.value }
-@_cdecl("MKViewportFit") func viewportFit(_ object: AnyObject, _ rect: MKMapRect, _ padding: NSEdgeInsets) -> MKMapRect { box(object).viewport.fitting(MapRect(rect), padding: Padding(padding)).value }
-@_cdecl("MKViewportShowRect") func viewportShow(_ object: AnyObject, _ rect: MKMapRect, _ padding: NSEdgeInsets) { box(object).viewport.show(MapRect(rect), padding: Padding(padding)) }
+@_cdecl("MKViewportFit") func viewportFit(_ object: AnyObject, _ rect: MKMapRect, _ padding: EdgeInsets) -> MKMapRect { box(object).viewport.fitting(MapRect(rect), padding: Padding(padding)).value }
+@_cdecl("MKViewportShowRect") func viewportShow(_ object: AnyObject, _ rect: MKMapRect, _ padding: EdgeInsets) { box(object).viewport.show(MapRect(rect), padding: Padding(padding)) }
 @_cdecl("MKViewportShowRegion") func viewportShow(_ object: AnyObject, _ region: MKCoordinateRegion) { box(object).viewport.show(Region(region)) }
 @_cdecl("MKViewportMove") func viewportMove(_ object: AnyObject, _ center: CLLocationCoordinate2D) { box(object).viewport.move(to: Coordinate(center)) }
 @_cdecl("MKViewportGetDistance") func viewportDistance(_ object: AnyObject) -> Double { box(object).viewport.cameraDistance }
