@@ -1,0 +1,92 @@
+---
+Name: AVFAudio
+Classes:
+- Name: AVAudioSession
+  Methods:
+  - Selector: 'setActive:error:'
+    MethodKind: Instance
+    Availability: nonswift
+  - Selector: 'setActive:withOptions:error:'
+    MethodKind: Instance
+    SwiftName: 'setActive(_:options:)'
+  - Selector: 'setCategory:error:'
+    MethodKind: Instance
+    SwiftName: 'setCategory(_:)'
+  - Selector: 'setCategory:withOptions:error:'
+    MethodKind: Instance
+    SwiftName: 'setCategory(_:options:)'
+  - Selector: 'setCategory:mode:options:error:'
+    MethodKind: Instance
+    SwiftName: 'setCategory(_:mode:options:)'
+  - Selector: 'setCategory:mode:routeSharingPolicy:options:error:'
+    MethodKind: Instance
+    SwiftName: 'setCategory(_:mode:policy:options:)'
+- Name: AVMusicTrack
+  Methods:
+  - Selector: 'addEvent:atBeat:'
+    MethodKind: Instance
+    SwiftName: 'addEvent(_:at:)'
+  - Selector: 'copyEventsInRange:fromTrack:insertAtBeat:'
+    MethodKind: Instance
+    SwiftName: 'copyEvents(in:from:insertAt:)'
+  - Selector: 'copyAndMergeEventsInRange:fromTrack:mergeAtBeat:'
+    MethodKind: Instance
+    SwiftName: 'copyAndMergeEvents(in:from:mergeAt:)'
+  - Selector: 'moveEventsInRange:byAmount:'
+    MethodKind: Instance
+    SwiftName: 'moveEvents(in:by:)'
+Tags:
+- Name: AVAudioSessionCategoryOptions
+  SwiftName: AVAudioSession.CategoryOptions
+- Name: AVAudioSessionInterruptionOptions
+  SwiftName: AVAudioSession.InterruptionOptions
+- Name: AVAudioSessionInterruptionType
+  SwiftName: AVAudioSession.InterruptionType
+- Name: AVAudioSessionIOType
+  SwiftName: AVAudioSession.IOType
+- Name: AVAudioSessionPortOverride
+  SwiftName: AVAudioSession.PortOverride
+- Name: AVAudioSessionRecordPermission
+  SwiftName: AVAudioSession.RecordPermission
+- Name: AVAudioSessionRouteChangeReason
+  SwiftName: AVAudioSession.RouteChangeReason
+- Name: AVAudioSessionRouteSharingPolicy
+  SwiftName: AVAudioSession.RouteSharingPolicy
+- Name: AVAudioSessionPromptStyle
+  SwiftName: AVAudioSession.PromptStyle
+- Name: AVAudioSessionSetActiveOptions
+  SwiftName: AVAudioSession.SetActiveOptions
+- Name: AVAudioSessionSilenceSecondaryAudioHintType
+  SwiftName: AVAudioSession.SilenceSecondaryAudioHintType
+- Name: AVMIDIControlChangeMessageType
+  SwiftName: AVMIDIControlChangeEvent.MessageType
+- Name: AVMIDIMetaEventType
+  SwiftName: AVMIDIMetaEvent.EventType
+Globals:
+- Name: AVAudioSessionInterruptionNotification
+  SwiftName: AVAudioSession.interruptionNotification
+- Name: AVAudioSessionMediaServicesWereLostNotification
+  SwiftName: AVAudioSession.mediaServicesWereLostNotification
+- Name: AVAudioSessionRouteChangeNotification
+  SwiftName: AVAudioSession.routeChangeNotification
+- Name: AVAudioSessionSilenceSecondaryAudioHintNotification
+  SwiftName: AVAudioSession.silenceSecondaryAudioHintNotification
+- Name: AVAudioSessionMediaServicesWereResetNotification
+  SwiftName: AVAudioSession.mediaServicesWereResetNotification
+- Name: AVExtendedNoteOnEventDefaultInstrument
+  SwiftName: AVExtendedNoteOnEvent.defaultInstrument
+Typedefs:
+- Name: AVAudioSequencerInfoDictionaryKey
+  SwiftName: AVAudioSequencer.InfoDictionaryKey
+- Name: AVAudioSessionCategory
+  SwiftName: AVAudioSession.Category
+- Name: AVAudioSessionLocation
+  SwiftName: AVAudioSession.Location
+- Name: AVAudioSessionMode
+  SwiftName: AVAudioSession.Mode
+- Name: AVAudioSessionOrientation
+  SwiftName: AVAudioSession.Orientation
+- Name: AVAudioSessionPolarPattern
+  SwiftName: AVAudioSession.PolarPattern
+- Name: AVAudioSessionPort
+  SwiftName: AVAudioSession.Port

@@ -23,7 +23,7 @@ API_AVAILABLE(ios(3.0), watchos(2.0), tvos(9.0)) API_UNAVAILABLE(macos)
     void *_impl;
 }
 + (nonnull AVAudioSession *)sharedInstance API_AVAILABLE(ios(3.0), watchos(2.0), tvos(9.0)) API_UNAVAILABLE(macos);
-@property (readonly, nonatomic) NSArray<AVAudioSessionCategory> *availableCategories API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0)) API_UNAVAILABLE(macos);
+@property (nonnull, readonly, nonatomic) NSArray<AVAudioSessionCategory> *availableCategories API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0)) API_UNAVAILABLE(macos);
 - (BOOL)setCategory:(nonnull AVAudioSessionCategory)category error:(NSError * _Nullable * _Nullable)outError API_AVAILABLE(ios(3.0), watchos(2.0), tvos(9.0)) API_UNAVAILABLE(macos);
 - (BOOL)setCategory:(nonnull AVAudioSessionCategory)category withOptions:(AVAudioSessionCategoryOptions)options error:(NSError * _Nullable * _Nullable)outError API_AVAILABLE(ios(6.0), watchos(2.0), tvos(9.0)) API_UNAVAILABLE(macos);
 - (BOOL)setCategory:(nonnull AVAudioSessionCategory)category mode:(nonnull AVAudioSessionMode)mode options:(AVAudioSessionCategoryOptions)options error:(NSError * _Nullable * _Nullable)outError API_AVAILABLE(ios(10.0), watchos(3.0), tvos(10.0)) API_UNAVAILABLE(macos);
@@ -31,7 +31,7 @@ API_AVAILABLE(ios(3.0), watchos(2.0), tvos(9.0)) API_UNAVAILABLE(macos)
 @property (readonly) AVAudioSessionCategory category API_AVAILABLE(ios(3.0), tvos(9.0), watchos(2.0)) API_UNAVAILABLE(macos);
 @property (readonly) AVAudioSessionCategoryOptions categoryOptions API_AVAILABLE(ios(6.0), tvos(9.0), watchos(2.0)) API_UNAVAILABLE(macos);
 @property (readonly) AVAudioSessionRouteSharingPolicy routeSharingPolicy API_AVAILABLE(ios(11.0), tvos(11.0), watchos(5.0)) API_UNAVAILABLE(macos);
-@property (readonly) NSArray<AVAudioSessionMode> *availableModes API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0)) API_UNAVAILABLE(macos);
+@property (nonnull, readonly) NSArray<AVAudioSessionMode> *availableModes API_AVAILABLE(ios(9.0), tvos(9.0), watchos(2.0)) API_UNAVAILABLE(macos);
 - (BOOL)setMode:(nonnull AVAudioSessionMode)mode error:(NSError * _Nullable * _Nullable)outError API_AVAILABLE(ios(5.0), watchos(2.0), tvos(9.0)) API_UNAVAILABLE(macos);
 @property (readonly) AVAudioSessionMode mode API_AVAILABLE(ios(5.0), tvos(9.0), watchos(2.0)) API_UNAVAILABLE(macos);
 - (BOOL)setAllowHapticsAndSystemSoundsDuringRecording:(BOOL)inValue error:(NSError * _Nullable * _Nullable)outError API_AVAILABLE(ios(13.0), watchos(6.0), tvos(13.0)) API_UNAVAILABLE(macos);
@@ -101,7 +101,7 @@ API_AVAILABLE(ios(3.0), watchos(2.0), tvos(9.0)) API_UNAVAILABLE(macos)
 
 @interface AVAudioSession(RoutingConfiguration)
 @property (readonly, nullable) NSArray<AVAudioSessionPortDescription *> *availableInputs API_AVAILABLE(ios(7.0), tvos(9.0), watchos(2.0)) API_UNAVAILABLE(macos);
-@property (readonly) AVAudioSessionRouteDescription *currentRoute API_AVAILABLE(ios(6.0), tvos(9.0), watchos(2.0)) API_UNAVAILABLE(macos);
+@property (nonnull, readonly) AVAudioSessionRouteDescription *currentRoute API_AVAILABLE(ios(6.0), tvos(9.0), watchos(2.0)) API_UNAVAILABLE(macos);
 - (BOOL)setAggregatedIOPreference:(AVAudioSessionIOType)inIOType error:(NSError * _Nullable * _Nullable)outError API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(tvos, watchos, macos);
 - (BOOL)setSupportsMultichannelContent:(BOOL)inValue error:(NSError * _Nullable * _Nullable)outError API_AVAILABLE(ios(15.0), watchos(8.0), tvos(15.0)) API_UNAVAILABLE(macos);
 @property (readonly) BOOL supportsMultichannelContent API_AVAILABLE(ios(15.0), tvos(15.0), watchos(8.0)) API_UNAVAILABLE(macos);
@@ -118,7 +118,9 @@ API_AVAILABLE(ios(3.0), watchos(2.0), tvos(9.0)) API_UNAVAILABLE(macos)
 API_AVAILABLE(ios(27.0), watchos(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(macos) __attribute__((swift_name("AVAudioSession.InterruptionContext")))
 @interface AVAudioSessionInterruptionContext : NSObject
 @property (readonly, nonatomic) AVAudioSessionInterruptionReason reason;
+/// Makes one with its defaults.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: there is one already, or it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @end
 
@@ -126,14 +128,18 @@ API_AVAILABLE(ios(27.0), watchos(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILA
 @interface AVAudioSessionDeactivationContext : NSObject
 @property (readonly, nonatomic) AVAudioSessionDeactivationSource source;
 @property (readonly, nonatomic, nullable) AVAudioSessionInterruptionContext *interruptionContext;
+/// Makes one with its defaults.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: there is one already, or it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @end
 
 API_AVAILABLE(ios(27.0), watchos(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(macos) __attribute__((swift_name("AVAudioSession.ResumptionContext")))
 @interface AVAudioSessionResumptionContext : NSObject
 @property (readonly, nonatomic) AVAudioSessionResumptionRecommendation recommendation;
+/// Makes one with its defaults.
 - (nonnull instancetype)init __attribute__((unavailable));
+/// Not for use: there is one already, or it needs more to start with.
 + (nonnull instancetype)new __attribute__((unavailable));
 @end
 
