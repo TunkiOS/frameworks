@@ -756,57 +756,49 @@ CT_EXPORT void CTFontDrawImageFromAdaptiveImageProviderAtPoint(CTFontRef font, C
 #endif
 
 #ifdef __swift__
-// Swift's shorter ways to make a font. They are compiled into the caller.
-
-/// A font by its PostScript name, at a size.
+/// A font by its PostScript name, at a size (0 means 12 points), with no matrix.
 static inline CTFontRef _CTFontCreateWithName(CFStringRef name, CGFloat size) CF_SWIFT_NAME(CTFont.init(_:size:));
 static inline CTFontRef _CTFontCreateWithName(CFStringRef name, CGFloat size) {
-    const CGAffineTransform *none = NULL;
-    return CTFontCreateWithName(name, size, none);
+    return CTFontCreateWithName(name, size, NULL);
 }
 
-/// A font by its PostScript name, sized by a matrix.
+/// A font by its PostScript name, one point in size, so that the matrix alone says how large it is.
 static inline CTFontRef _CTFontCreateWithNameAndMatrix(CFStringRef name, CGAffineTransform matrix) CF_SWIFT_NAME(CTFont.init(_:transform:));
 static inline CTFontRef _CTFontCreateWithNameAndMatrix(CFStringRef name, CGAffineTransform matrix) {
-    const CGFloat unscaled = 1;
-    return CTFontCreateWithName(name, unscaled, &matrix);
+    return CTFontCreateWithName(name, 1, &matrix);
 }
 
-/// The font that best matches a descriptor, at a size.
+/// The font that best matches a descriptor, at a size (0 takes the descriptor's, or 12 points), with the descriptor's matrix.
 static inline CTFontRef _CTFontCreateWithFontDescriptor(CTFontDescriptorRef descriptor, CGFloat size) CF_SWIFT_NAME(CTFont.init(_:size:));
 static inline CTFontRef _CTFontCreateWithFontDescriptor(CTFontDescriptorRef descriptor, CGFloat size) {
-    const CGAffineTransform *none = NULL;
-    return CTFontCreateWithFontDescriptor(descriptor, size, none);
+    return CTFontCreateWithFontDescriptor(descriptor, size, NULL);
 }
 
-/// The font that best matches a descriptor, sized by a matrix.
+/// The font that best matches a descriptor, one point in size, whatever the descriptor's, and with the matrix in place of the descriptor's.
 static inline CTFontRef _CTFontCreateWithFontDescriptorAndMatrix(CTFontDescriptorRef descriptor, CGAffineTransform matrix) CF_SWIFT_NAME(CTFont.init(_:transform:));
 static inline CTFontRef _CTFontCreateWithFontDescriptorAndMatrix(CTFontDescriptorRef descriptor, CGAffineTransform matrix) {
-    const CGFloat unscaled = 1;
-    return CTFontCreateWithFontDescriptor(descriptor, unscaled, &matrix);
+    return CTFontCreateWithFontDescriptor(descriptor, 1, &matrix);
 }
 
-/// The interface's font for a use, at a size.
+/// The interface's font for a use, in the system's language; a size of 0 takes the use's own. A use that isn't one gives no font, though Swift isn't told so.
 static inline CTFontRef _CTFontCreateUIFont(CTFontUIFontType uiType, CGFloat size) CF_SWIFT_NAME(CTFont.init(_:size:));
 static inline CTFontRef _CTFontCreateUIFont(CTFontUIFontType uiType, CGFloat size) {
-    CTFontRef font = CTFontCreateUIFontForLanguage(uiType, size, NULL);
-    return (CTFontRef _Nonnull)font;
+    return CTFontCreateUIFontForLanguage(uiType, size, NULL);
 }
 
-/// The interface's font for a use, suited to a language.
+/// The interface's font for a use, suited to a language, or to the system's without one. A use that isn't one gives no font, though Swift isn't told so.
 static inline CTFontRef _CTFontCreateUIFontForLanguage(CTFontUIFontType uiType, CGFloat size, CFStringRef _Nullable language) CF_SWIFT_NAME(CTFont.init(_:size:language:));
 static inline CTFontRef _CTFontCreateUIFontForLanguage(CTFontUIFontType uiType, CGFloat size, CFStringRef _Nullable language) {
-    CTFontRef font = CTFontCreateUIFontForLanguage(uiType, size, language);
-    return (CTFontRef _Nonnull)font;
+    return CTFontCreateUIFontForLanguage(uiType, size, language);
 }
 
-/// The font to draw a range of a string in.
+/// The font to draw a range of a string in: the font itself when it has the characters, a fallback of its size and matrix otherwise.
 static inline CTFontRef _CTFontCreateForString(CTFontRef currentFont, CFStringRef string, CFRange range) CF_SWIFT_NAME(CTFont.init(font:string:range:));
 static inline CTFontRef _CTFontCreateForString(CTFontRef currentFont, CFStringRef string, CFRange range) {
     return CTFontCreateForString(currentFont, string, range);
 }
 
-/// The font to draw a range of a string in, preferring fallbacks for a language.
+/// The font to draw a range of a string in, preferring fallbacks for a language, or for the system's without one.
 static inline CTFontRef _CTFontCreateForStringWithLanguage(CTFontRef currentFont, CFStringRef string, CFRange range, CFStringRef _Nullable language) CF_SWIFT_NAME(CTFont.init(font:string:range:language:));
 static inline CTFontRef _CTFontCreateForStringWithLanguage(CTFontRef currentFont, CFStringRef string, CFRange range, CFStringRef _Nullable language) {
     return CTFontCreateForStringWithLanguage(currentFont, string, range, language);
