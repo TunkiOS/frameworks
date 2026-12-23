@@ -13,7 +13,7 @@ final class NativeFontDescriptor: NSObject {
     @objc(_cfTypeID) func cfTypeID() -> UInt { NativeTextTypeID.fontDescriptor }
 
     override func isEqual(_ object: Any?) -> Bool {
-        guard let other = object as? NativeFontDescriptor else { return false }
+        guard let other = (object as AnyObject?).flatMap(NativeFontDescriptor.held(by:)) else { return false }
         // The place of a font that isn't registered is all that tells it from another of its name.
         return (attributes as NSDictionary).isEqual(to: other.attributes) && (location?.path != nil || other.location?.path != nil || location == other.location)
     }
@@ -22,11 +22,14 @@ final class NativeFontDescriptor: NSObject {
 
     subscript(key: CFString) -> Any? { attributes[key as String] }
 
-    /// The descriptor a reference is to. One of another framework is copied.
+    /// The descriptor an object is, or holds if it is of a framework above.
+    static func held(by object: AnyObject) -> NativeFontDescriptor? { object as? NativeFontDescriptor ?? Bridge.descriptor.unwrap(object) as? NativeFontDescriptor }
+
+    /// The descriptor a reference is to. One of a framework that holds none of ours is copied.
     static func of(_ reference: OpaquePointer?) -> NativeFontDescriptor? { object(reference, as: NSObject.self).flatMap(of) }
 
     static func of(_ object: Any) -> NativeFontDescriptor? {
-        if let descriptor = object as? NativeFontDescriptor { return descriptor }
+        if let descriptor = held(by: object as AnyObject) { return descriptor }
         guard let object = object as? NSObject, object.responds(to: NSSelectorFromString("fontAttributes")) else { return nil }
         return (object.value(forKey: "fontAttributes") as? [String: Any]).map { NativeFontDescriptor($0) }
     }
@@ -69,7 +72,9 @@ final class NativeFontDescriptor: NSObject {
     }
 
     var systemRole: SizedFont.SystemRole? {
-        guard let usage = attributes[NativeFontDescriptor.usage] as? String else { return nil }
+        guard let usage = attributes[NativeFontDescriptor.usage] as? String else {
+            return (attributes[kCTFontNameAttribute as String] as? String).flatMap(SizedFont.systemRole(named:))
+        }
         return NativeFontDescriptor.usages.first { $0.1 == usage }?.0 ?? .regular
     }
 
@@ -101,6 +106,7 @@ final class NativeFontDescriptor: NSObject {
         if let location, let face = Typeface.open(location) { return face }
         if let role = systemRole { return SizedFont(system: role, size: size ?? SizedFont.defaultSize)?.typeface }
         let request = request()
+        if let name = request.name, let font = SizedFont(systemNamed: name, size: size ?? SizedFont.defaultSize) { return font.typeface }
         if let file {
             let faces = Typeface.faces(file)
             if let face = faces.first(where: { face in request.name.map { face.name == $0 } ?? true }) { return face }
@@ -217,7 +223,7 @@ public func copyDescriptor(_ descriptor: OpaquePointer?, feature: OpaquePointer?
 @c(CTFontDescriptorCreateMatchingFontDescriptors)
 public func matchingDescriptors(_ descriptor: OpaquePointer?, _ mandatory: OpaquePointer?) -> OpaquePointer? {
     guard let found = NativeFontDescriptor.of(descriptor)?.matches(mandatory: strings(mandatory)), !found.isEmpty else { return nil }
-    return retained(found as NSArray)
+    return retained(bridged(found))
 }
 
 /// The descriptor of the font that matches a descriptor best; none where no font does.
@@ -236,12 +242,12 @@ public func matchDescriptors(_ descriptors: OpaquePointer?, _ mandatory: OpaqueP
         func tell(_ state: CTFontDescriptorMatchingState, _ values: [CFString: Any]) -> Bool {
             withExtendedLifetime(values as NSDictionary) { progress(state.rawValue, OpaquePointer(Unmanaged.passUnretained($0).toOpaque())) }
         }
-        guard tell(.didBegin, [kCTFontDescriptorMatchingDescriptors: wanted]) else { return }
+        guard tell(.didBegin, [kCTFontDescriptorMatchingDescriptors: bridged(wanted)]) else { return }
         let found = wanted.flatMap { $0.matches(mandatory: keys) }
         for descriptor in wanted {
-            guard tell(.didMatch, [kCTFontDescriptorMatchingSourceDescriptor: descriptor, kCTFontDescriptorMatchingResult: descriptor.matches(mandatory: keys)]) else { return }
+            guard tell(.didMatch, [kCTFontDescriptorMatchingSourceDescriptor: bridged(descriptor), kCTFontDescriptorMatchingResult: bridged(descriptor.matches(mandatory: keys))]) else { return }
         }
-        _ = tell(.didFinish, [kCTFontDescriptorMatchingDescriptors: wanted, kCTFontDescriptorMatchingResult: found])
+        _ = tell(.didFinish, [kCTFontDescriptorMatchingDescriptors: bridged(wanted), kCTFontDescriptorMatchingResult: bridged(found)])
     }
     return true
 }
