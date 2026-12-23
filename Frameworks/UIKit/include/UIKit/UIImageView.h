@@ -55,4 +55,24 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 
 @end
 
+/// Symbol effects and content transitions. Effects are not animated: adding or removing one only calls
+/// the completion handler, and a content transition sets the image at once.
+@interface UIImageView (UIImageViewSymbolEffects)
+- (void)addSymbolEffect:(id)symbolEffect NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)addSymbolEffect:(id)symbolEffect options:(id)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)addSymbolEffect:(id)symbolEffect options:(id)options animated:(BOOL)animated NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)addSymbolEffect:(id)symbolEffect options:(id)options animated:(BOOL)animated completion:(nullable void (^)(void))completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)removeSymbolEffectOfType:(id)symbolEffect NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)removeSymbolEffectOfType:(id)symbolEffect options:(id)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)removeSymbolEffectOfType:(id)symbolEffect options:(id)options animated:(BOOL)animated NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)removeSymbolEffectOfType:(id)symbolEffect options:(id)options animated:(BOOL)animated completion:(nullable void (^)(void))completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)removeAllSymbolEffects NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)removeAllSymbolEffectsWithOptions:(id)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)removeAllSymbolEffectsWithOptions:(id)options animated:(BOOL)animated NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)setSymbolImage:(UIImage *)symbolImage withContentTransition:(id)transition NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)setSymbolImage:(UIImage *)symbolImage withContentTransition:(id)transition options:(id)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+- (void)setSymbolImage:(UIImage *)symbolImage withContentTransition:(id)transition options:(id)options completion:(nullable void (^)(void))completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+@end
+
+
 NS_ASSUME_NONNULL_END
