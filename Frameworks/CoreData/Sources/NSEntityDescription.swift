@@ -86,6 +86,15 @@ extension NSEntityDescription {
         }
     }
 
+    // QUIRK: no header declares this. An entity that is there already isn't added twice. Observed on
+    // macOS 27.0; pinned by the "descriptions" block of Tests/main.swift.
+    /// Adds an entity that inherits from this one.
+    @objc(_addSubentity:)
+    private func addSubentity(_ entity: NSEntityDescription) {
+        guard entity.parentEntity !== self else { return }
+        subentities = storedSubentities + [entity]
+    }
+
     /// The entity this one inherits from; not retained.
     @objc(superentity)
     unowned(unsafe) var superentity: NSEntityDescription? { parentEntity }

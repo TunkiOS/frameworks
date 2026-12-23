@@ -112,6 +112,13 @@ do {
     precondition(entity.attributesByName.keys.sorted() == ["title"])
     precondition(entity.relationshipsByName["owner"] === relationship)
 
+    // QUIRK: no header declares this one, and an entity isn't added twice (macOS 27.0).
+    let base = NSEntityDescription(), derived = NSEntityDescription()
+    let addSubentity = NSSelectorFromString("_addSubentity:")
+    base.perform(addSubentity, with: derived)
+    base.perform(addSubentity, with: derived)
+    precondition(base.subentities == [derived] && derived.superentity === base)
+
     let model = NSManagedObjectModel()
     model.entities = [entity]
     precondition(model.entitiesByName["Note"] === entity)
