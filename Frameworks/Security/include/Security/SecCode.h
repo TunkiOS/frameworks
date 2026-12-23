@@ -8,7 +8,9 @@
 extern "C" {
 #endif
 
+/// The Core Foundation type of code that runs.
 CFTypeID SecCodeGetTypeID(void);
+/// Gives the code of the program itself.
 OSStatus SecCodeCopySelf(SecCSFlags flags, __attribute__((cf_returns_retained)) SecCodeRef _Nullable *self);
 #ifdef __OBJC__
 
@@ -21,6 +23,7 @@ enum {
     kSecCSUseAllArchitectures = 1 << 0
 };
 #endif
+/// Gives the files of code that runs.
 OSStatus SecCodeCopyStaticCode(SecCodeRef _Nonnull code, SecCSFlags flags, __attribute__((cf_returns_retained)) SecStaticCodeRef _Nullable *staticCode);
 OSStatus SecCodeCopyHost(SecCodeRef _Nonnull guest, SecCSFlags flags, __attribute__((cf_returns_retained)) SecCodeRef _Nullable *host);
 extern const CFStringRef _Nonnull kSecGuestAttributeCanonical;
@@ -32,12 +35,17 @@ extern const CFStringRef _Nonnull kSecGuestAttributeDynamicCode;
 extern const CFStringRef _Nonnull kSecGuestAttributeDynamicCodeInfoPlist;
 extern const CFStringRef _Nonnull kSecGuestAttributeArchitecture;
 extern const CFStringRef _Nonnull kSecGuestAttributeSubarchitecture;
+/// Fails, as other programs aren't looked for.
 OSStatus SecCodeCopyGuestWithAttributes(SecCodeRef _Nullable host, CFDictionaryRef _Nullable attributes, SecCSFlags flags, __attribute__((cf_returns_retained)) SecCodeRef _Nullable *guest);
 OSStatus SecCodeCreateWithXPCMessage(xpc_object_t _Nonnull message, SecCSFlags flags, __attribute__((cf_returns_retained)) SecCodeRef _Nullable *target);
+/// Fails with errSecCSUnimplemented: signatures of code aren't checked, and never said to be valid.
 OSStatus SecCodeCheckValidity(SecCodeRef _Nonnull code, SecCSFlags flags, SecRequirementRef _Nullable requirement);
+/// Does what SecCodeCheckValidity does, and gives the failure as an error too.
 OSStatus SecCodeCheckValidityWithErrors(SecCodeRef _Nonnull code, SecCSFlags flags, SecRequirementRef _Nullable requirement, CFErrorRef _Nullable * _Nullable errors);
 OSStatus SecCodeValidateFileResource(SecStaticCodeRef _Nonnull code, CFStringRef _Nonnull relativePath, CFDataRef _Nonnull fileData, SecCSFlags flags) API_AVAILABLE(macos(10.13)) API_UNAVAILABLE(ios, tvos, watchos, macCatalyst);
+/// Gives where code is: the bundle, or the file if there is none.
 OSStatus SecCodeCopyPath(SecStaticCodeRef _Nonnull staticCode, SecCSFlags flags, __attribute__((cf_returns_retained)) CFURLRef _Nullable *path);
+/// Fails, as signatures of code aren't read.
 OSStatus SecCodeCopyDesignatedRequirement(SecStaticCodeRef _Nonnull code, SecCSFlags flags, __attribute__((cf_returns_retained)) SecRequirementRef _Nullable *requirement);
 #ifdef __OBJC__
 
@@ -93,6 +101,7 @@ extern const CFStringRef _Nonnull kSecCodeInfoCdHashes;
 extern const CFStringRef _Nonnull kSecCodeInfoRuntimeVersion;
 extern const CFStringRef _Nonnull kSecCodeInfoStapledNotarizationTicket;
 extern const CFStringRef _Nonnull kSecCodeInfoSignerInfoSKID;
+/// Fails, as signatures of code aren't read.
 OSStatus SecCodeCopySigningInformation(SecStaticCodeRef _Nonnull code, SecCSFlags flags, __attribute__((cf_returns_retained)) CFDictionaryRef _Nullable *information);
 OSStatus SecCodeMapMemory(SecStaticCodeRef _Nonnull code, SecCSFlags flags);
 
