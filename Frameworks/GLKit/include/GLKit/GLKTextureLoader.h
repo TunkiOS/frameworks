@@ -3,7 +3,11 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <Foundation/Foundation.h>
 #import <GLKit/GLKitBase.h>
+#if TARGET_OS_IPHONE
+#import <OpenGLES/EAGL.h>
+#else
 #import <AppKit/AppKit.h>
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -15,7 +19,7 @@ extern NSString *const GLKTextureLoaderApplyPremultiplication API_AVAILABLE(maco
 extern NSString *const GLKTextureLoaderGenerateMipmaps API_AVAILABLE(macos(10.8));
 /// A Boolean: whether the last row of the picture comes first.
 extern NSString *const GLKTextureLoaderOriginBottomLeft API_AVAILABLE(macos(10.8));
-/// A Boolean, which has no effect.
+/// A Boolean: whether a gray picture becomes alpha. It has no effect on macOS.
 extern NSString *const _Nonnull GLKTextureLoaderGrayscaleAsAlpha;
 /// A Boolean: whether the colors are sRGB, which needs color with 8 bits.
 extern NSString *const GLKTextureLoaderSRGB API_DEPRECATED("No longer supported.", macos(10.9, 10.14));
@@ -140,8 +144,13 @@ API_DEPRECATED("No longer supported.", macos(10.8, 10.14))
 + (nullable GLKTextureInfo *)cubeMapWithContentsOfFile:(nonnull NSString *)path options:(nullable NSDictionary<NSString *,NSNumber *> *)options error:(NSError * _Nullable * _Nullable)outError;
 /// A cube from a file at a URL.
 + (nullable GLKTextureInfo *)cubeMapWithContentsOfURL:(nonnull NSURL *)url options:(nullable NSDictionary<NSString *,NSNumber *> *)options error:(NSError * _Nullable * _Nullable)outError;
+#if TARGET_OS_IPHONE
+/// A loader whose textures the contexts of the group can use.
+- (nonnull instancetype)initWithSharegroup:(nonnull EAGLSharegroup *)sharegroup;
+#else
 /// A loader whose textures the given context can use.
 - (nonnull instancetype)initWithShareContext:(nonnull NSOpenGLContext *)context;
+#endif
 /// Loads a picture file and calls the block on the queue, which is the main one without any.
 - (void)textureWithContentsOfFile:(nonnull NSString *)path options:(nullable NSDictionary<NSString *,NSNumber *> *)options queue:(nullable dispatch_queue_t)queue completionHandler:(nonnull GLKTextureLoaderCallback)block;
 /// Loads a picture file at a URL without waiting.
