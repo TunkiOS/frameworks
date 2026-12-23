@@ -20,9 +20,15 @@ extension SKCameraNode {
     @objc(containedNodeSet) func containedNodeSet() -> Set<SKNode> { Set((engineNode as? SpriteGraph.Camera)?.containedNodes().compactMap { $0.owner as? SKNode } ?? []) }
     @objc(init) public required override init() {
         super.init()
+        installEngineNode()
+    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
+}
+
+extension SKCameraNode {
+    @objc(sk_installEngineNode) override func installEngineNode() {
         let camera = SpriteGraph.Camera()
         camera.retainedOwner = self
         engineNode = camera
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
