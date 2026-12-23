@@ -113,7 +113,15 @@ extension NSView {
     @nonobjc var drawingDirtyRect = NSRect.null
     private var viewTrackingAreas: [NSTrackingArea] = []
     /// What Auto Layout keeps for the view.
-    @nonobjc final let layoutInfo = ViewLayoutInfo()
+    @nonobjc private final var layoutState: ViewLayoutInfo?
+    /// What Auto Layout keeps for the view, which starts with its class's priorities.
+    @nonobjc final var layoutInfo: ViewLayoutInfo {
+        if let layoutState { return layoutState }
+        let (hugging, compression) = defaultPriorities
+        let made = ViewLayoutInfo(hugging: hugging, compression: compression)
+        layoutState = made
+        return made
+    }
     /// What the view's other categories keep.
     @nonobjc final let extras = ViewExtras()
 
@@ -711,6 +719,12 @@ extension NSView {
         super.init(coder: coder)
         viewFrame = NibViews.frame(coder)
         applyArchivedState(coder)
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeViewState(coder)
     }
 }
 #endif
