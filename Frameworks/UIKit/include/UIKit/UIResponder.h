@@ -114,4 +114,7 @@ NS_SWIFT_UI_ACTOR
 - (void)captureTextFromCamera:(nullable id)sender API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos);
 @end
 
+/// Turns the typing attributes a text view is given into the ones it uses.
+typedef NSDictionary<NSAttributedStringKey, id> * _Nonnull (^UITextAttributesConversionHandler)(NSDictionary<NSAttributedStringKey, id> * _Nonnull attributes) API_UNAVAILABLE(watchos);
+
 NS_ASSUME_NONNULL_END
