@@ -1,0 +1,45 @@
+---
+Name: GameKit
+Classes:
+- Name: GKLocalPlayer
+  Properties:
+  - Name: localPlayer
+    PropertyKind: Class
+    SwiftName: local
+  - Name: local
+    PropertyKind: Class
+    SwiftPrivate: true
+Tags:
+- Name: GKErrorCode
+  NSErrorDomain: GKErrorDomain
+- Name: GKGameSessionErrorCode
+  NSErrorDomain: GKGameSessionErrorDomain
+- Name: GKSessionError
+  NSErrorDomain: GKSessionErrorDomain
+- Name: GKVoiceChatServiceError
+  NSErrorDomain: GKVoiceChatServiceErrorDomain
+- Name: GKLeaderboardTimeScope
+  SwiftName: GKLeaderboard.TimeScope
+- Name: GKLeaderboardPlayerScope
+  SwiftName: GKLeaderboard.PlayerScope
+- Name: GKLeaderboardType
+  SwiftName: GKLeaderboard.LeaderboardType
+- Name: GKMatchSendDataMode
+  SwiftName: GKMatch.SendDataMode
+- Name: GKPhotoSize
+  SwiftName: GKPlayer.PhotoSize
+- Name: GKTurnBasedMatchStatus
+  SwiftName: GKTurnBasedMatch.Status
+- Name: GKTurnBasedParticipantStatus
+  SwiftName: GKTurnBasedParticipant.Status
+- Name: GKTurnBasedMatchOutcome
+  SwiftName: GKTurnBasedMatch.Outcome
+- Name: GKVoiceChatPlayerState
+  SwiftName: GKVoiceChat.PlayerState
+Enumerators:
+- Name: GKPlayerStateUnknown
+  SwiftName: unknown
+- Name: GKPlayerStateConnected
+  SwiftName: connected
+- Name: GKPlayerStateDisconnected
+  SwiftName: disconnected
