@@ -17,9 +17,10 @@ extension UINavigationItem {
         super.init()
     }
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// An item read from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UINavigationItem initWithCoder: is declared but has no implementation yet")
+        super.init()
+        readNavigationArchive(coder)
     }
 
     /// The title.
