@@ -25,6 +25,7 @@ extension NSDatePickerCell {
     @objc(initWithCoder:) public required init(coder: NSCoder) {
         super.init(coder: coder)
         setUpDate()
+        applyArchivedDateState(coder)
     }
 
     /// Makes a cell holding the current time.
@@ -130,6 +131,12 @@ extension NSDatePickerCell {
     @objc var backgroundColor: NSColor {
         get { dateBackgroundColor }
         set { dateBackgroundColor = newValue.copy() as! NSColor }
+    }
+
+    /// Writes what `init(coder:)` reads.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        writeDatePickerCellState(coder)
     }
 }
 #endif
