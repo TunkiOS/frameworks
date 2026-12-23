@@ -24,3 +24,7 @@
 #import <CallKit/CXCallDirectoryManager.h>
 #import <CallKit/CXCallDirectoryProvider.h>
 #import <CallKit/CXCallDirectoryExtensionContext.h>
+// Only iOS has this one.
+#if TARGET_OS_IOS && !TARGET_OS_MACCATALYST
+#import <CallKit/CXSetTranslatingCallAction.h>
+#endif
