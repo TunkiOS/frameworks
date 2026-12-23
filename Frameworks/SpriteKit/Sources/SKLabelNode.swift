@@ -80,10 +80,7 @@ extension SKLabelNode {
         super.init()
         setUpLabel()
     }
-    @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        setUpLabel()
-    }
+    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 }
 
 extension SKLabelNode {
@@ -147,4 +144,8 @@ extension SKLabelNode {
         }
         return result
     }
+}
+
+extension SKLabelNode {
+    @objc(sk_installEngineNode) override func installEngineNode() { setUpLabel() }
 }
