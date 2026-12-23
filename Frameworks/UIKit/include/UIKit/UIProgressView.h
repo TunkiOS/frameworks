@@ -20,7 +20,7 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a progress view; its height is always the bar's own.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
-/// Reading a progress view from an archive is not written yet.
+/// Reads a progress view from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// Makes a progress view of a style.
 - (instancetype)initWithProgressViewStyle:(UIProgressViewStyle)style;
