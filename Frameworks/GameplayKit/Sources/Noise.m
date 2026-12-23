@@ -119,12 +119,21 @@ static const double *Doubles(NSArray<NSNumber *> *numbers) {
     return CFAutorelease(CFBridgingRetain(data)), data.bytes;
 }
 
+/// Black, white, or between.
+static SKColor *Gray(CGFloat white) {
+#if TARGET_OS_OSX
+    return [SKColor colorWithSRGBRed:white green:white blue:white alpha:1];
+#else
+    return [SKColor colorWithRed:white green:white blue:white alpha:1];
+#endif
+}
+
 @implementation GKNoise {
     id _value;
 }
 
 + (instancetype)noiseWithNoiseSource:(GKNoiseSource *)source { return [[self alloc] initWithNoiseSource:source]; }
-+ (instancetype)noiseWithNoiseSource:(GKNoiseSource *)source gradientColors:(NSDictionary<NSNumber *, NSColor *> *)colors {
++ (instancetype)noiseWithNoiseSource:(GKNoiseSource *)source gradientColors:(NSDictionary<NSNumber *, SKColor *> *)colors {
     return [[self alloc] initWithNoiseSource:source gradientColors:colors];
 }
 + (instancetype)noiseWithComponentNoises:(NSArray<GKNoise *> *)noises selectionNoise:(GKNoise *)selection {
@@ -146,9 +155,9 @@ static const double *Doubles(NSArray<NSNumber *> *numbers) {
 }
 - (instancetype)init { return [self initWithNoiseSource:[GKConstantNoiseSource new]]; }
 - (instancetype)initWithNoiseSource:(GKNoiseSource *)source {
-    return [self initWithNoiseSource:source gradientColors:@{@-1: [NSColor colorWithSRGBRed:0 green:0 blue:0 alpha:1], @1: [NSColor colorWithSRGBRed:1 green:1 blue:1 alpha:1]}];
+    return [self initWithNoiseSource:source gradientColors:@{@-1: Gray(0), @1: Gray(1)}];
 }
-- (instancetype)initWithNoiseSource:(GKNoiseSource *)source gradientColors:(NSDictionary<NSNumber *, NSColor *> *)colors {
+- (instancetype)initWithNoiseSource:(GKNoiseSource *)source gradientColors:(NSDictionary<NSNumber *, SKColor *> *)colors {
     if ((self = [super init])) {
         _value = [source _noise];
         _gradientColors = [colors copy];
@@ -190,7 +199,7 @@ static const double *Doubles(NSArray<NSNumber *> *numbers) {
 
 @implementation GKNoiseMap {
     id _grid;
-    NSDictionary<NSNumber *, NSColor *> *_gradient;
+    NSDictionary<NSNumber *, SKColor *> *_gradient;
 }
 
 + (instancetype)noiseMapWithNoise:(GKNoise *)noise { return [[self alloc] initWithNoise:noise]; }
@@ -216,6 +225,6 @@ static const double *Doubles(NSArray<NSNumber *> *numbers) {
 - (float)valueAtPosition:(vector_int2)position { return GKNoiseGridValue(_grid, position.x, position.y); }
 - (float)interpolatedValueAtPosition:(vector_float2)position { return GKNoiseGridInterpolated(_grid, position); }
 - (void)setValue:(float)value atPosition:(vector_int2)position { GKNoiseGridSetValue(_grid, position.x, position.y, value); }
-- (NSDictionary<NSNumber *, NSColor *> *)_colors { return _gradient; }
+- (NSDictionary<NSNumber *, SKColor *> *)_colors { return _gradient; }
 
 @end
