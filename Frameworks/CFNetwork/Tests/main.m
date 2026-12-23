@@ -1,9 +1,11 @@
 // Loads URLs from a small server in this process, and checks what the program is told. Every expectation was recorded with the system's
 // own classes on macOS 27.0, on which this program passes too.
 #import "MockSystem.h"
+#import <CFNetwork/CFNetwork.h>
 #import <CommonCrypto/CommonDigest.h>
 #import <arpa/inet.h>
 #import <dns_sd.h>
+#import <netdb.h>
 #import <objc/runtime.h>
 #import <sys/socket.h>
 
@@ -107,7 +109,7 @@ static void Serve(int client) {
         NSString *method = first[0], *path = first[1];
         @synchronized (visits) { [visits addObject:path]; }
         NSData *body = [NSData data];
-        if ([fields[@"transfer-encoding"] isEqual:@"chunked"]) {
+        if ([fields[@"transfer-encoding"].lowercaseString isEqual:@"chunked"]) {
             NSMutableData *all = [NSMutableData data];
             for (;;) {
                 NSMutableString *size = [NSMutableString string];
@@ -156,6 +158,12 @@ static void Serve(int client) {
                 usleep(range ? 1000 : 100000);
             }
         } else if ([path isEqual:@"/ws"]) { ServeSocket(client, buffer, fields[@"sec-websocket-key"]); return; }
+        else if ([path isEqual:@"/short"]) { Send(client, Bytes(@"HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nabc")); return; }
+        else if ([path isEqual:@"/garbage"]) { Send(client, Bytes(@"nonsense\r\n\r\n")); return; }
+        else if ([path isEqual:@"/digest"]) {
+            if ([fields[@"authorization"] hasPrefix:@"Digest username=\"u\""]) Answer(client, @"200 OK", @[plain], Bytes(@"in"));
+            else Answer(client, @"401 Unauthorized", @[plain, @"WWW-Authenticate: Digest realm=\"D\", nonce=\"abc\", qop=\"auth\", domain=\"/digest\""], Bytes(@"no"));
+        } else if ([path isEqual:@"/x.pac"]) Answer(client, @"200 OK", @[plain], Bytes(@"function FindProxyForURL(url, host) { return 'PROXY z:1'; }"));
         else if ([path isEqual:@"/hang"]) { sleep(20); return; }
         else return; // /empty: the connection ends with no answer.
     }
@@ -1085,6 +1093,466 @@ static void TestBrowsers(void) {
     [MockAnswers removeAllObjects];
 }
 
+// MARK: - The C interface
+
+/// An object that a function returned with a reference.
+#define TAKE(...) CFBridgingRelease(__VA_ARGS__)
+/// Fields come in no particular order, so that a message's lines are compared sorted.
+static NSString *Lines(CFHTTPMessageRef message) {
+    NSString *whole = Text(TAKE(CFHTTPMessageCopySerializedMessage(message)));
+    NSRange end = [whole rangeOfString:@"\r\n\r\n"];
+    if (!end.length) return whole;
+    NSArray<NSString *> *lines = [[whole substringToIndex:end.location] componentsSeparatedByString:@"\r\n"];
+    NSArray *fields = [[lines subarrayWithRange:NSMakeRange(1, lines.count - 1)] sortedArrayUsingSelector:@selector(compare:)];
+    return [[@[lines[0]] arrayByAddingObjectsFromArray:fields] componentsJoinedByString:@"|"];
+}
+static CFHTTPMessageRef MakeRequest(CFStringRef method, NSURL *url) { return (CFHTTPMessageRef)CFAutorelease(CFHTTPMessageCreateRequest(NULL, method, (__bridge CFURLRef)url, kCFHTTPVersion1_1)); }
+static CFHTTPMessageRef ReadMessage(BOOL isRequest, NSString *text) {
+    CFHTTPMessageRef message = CFHTTPMessageCreateEmpty(NULL, isRequest);
+    CHECK(CFHTTPMessageAppendBytes(message, Bytes(text).bytes, (CFIndex)text.length));
+    return (CFHTTPMessageRef)CFAutorelease(message);
+}
+#define SET(message, name, value) CFHTTPMessageSetHeaderFieldValue(message, CFSTR(name), CFSTR(value))
+
+static void TestMessages(void) {
+    CFHTTPMessageRef request = MakeRequest(CFSTR("GET"), [NSURL URLWithString:@"http://user:pw@example.com:81/a%20b/c?d=e#f"]);
+    CHECK(CFGetTypeID(request) == CFHTTPMessageGetTypeID() && CFHTTPMessageIsRequest(request));
+    SAME(TAKE(CFCopyTypeIDDescription(CFHTTPMessageGetTypeID())), @"CFHTTPMessage");
+    SET(request, "x-One", "1");
+    SET(request, "content-type", "a");
+    SET(request, "X-ONE", "2");
+    SAME(TAKE(CFHTTPMessageCopyHeaderFieldValue(request, CFSTR("x-one"))), @"2");
+    SAME(TAKE(CFHTTPMessageCopyHeaderFieldValue(request, CFSTR("none"))), nil);
+    SAME(TAKE(CFHTTPMessageCopyAllHeaderFields(request)), (@{@"X-ONE": @"2", @"Content-Type": @"a"}));
+    SAME(Lines(request), @"GET /a%20b/c?d=e HTTP/1.1|Content-Type: a|X-ONE: 2");
+    SAME(TAKE(CFHTTPMessageCopyBody(request)), nil);
+    CFHTTPMessageSetBody(request, (__bridge CFDataRef)Bytes(@"body"));
+    CFHTTPMessageRef copy = CFHTTPMessageCreateCopy(NULL, request);
+    CFHTTPMessageSetHeaderFieldValue(copy, CFSTR("X-One"), NULL);
+    SAME(TAKE(CFHTTPMessageCopyAllHeaderFields(copy)), @{@"Content-Type": @"a"});
+    SAME(TAKE(CFHTTPMessageCopyHeaderFieldValue(request, CFSTR("X-One"))), @"2");
+    SAME(TAKE(CFHTTPMessageCopyBody(copy)), Bytes(@"body"));
+    CHECK(!CFEqual(request, copy));
+    CFRelease(copy);
+    SAME(TAKE(CFHTTPMessageCopyRequestMethod(request)), @"GET");
+    SAME([TAKE(CFHTTPMessageCopyRequestURL(request)) absoluteString], @"http://user:pw@example.com:81/a%20b/c?d=e#f");
+    SAME(TAKE(CFHTTPMessageCopyVersion(request)), (__bridge id)kCFHTTPVersion1_1);
+    // A value can't begin another line.
+    request = MakeRequest(CFSTR("PUT"), [NSURL URLWithString:@"x?y" relativeToURL:[NSURL URLWithString:@"http://h:8/a/b"]]);
+    SET(request, "Z", "a\r\nB: c");
+    SAME(Lines(request), @"PUT /a/x?y HTTP/1.1");
+    SAME([TAKE(CFHTTPMessageCopyRequestURL(request)) absoluteString], @"http://h:8/a/x?y");
+
+    struct { CFIndex status; CFStringRef reason; NSString *line; } responses[] = {
+        {200, NULL, @"HTTP/1.1 200 OK"}, {404, NULL, @"HTTP/1.1 404 Not Found"}, {200, CFSTR("Fine"), @"HTTP/1.1 200 Fine"}, {99, NULL, @"HTTP/1.1 099 Continue"}, {1000, NULL, @"HTTP/1.1 000 Internal Server Error"}};
+    for (int i = 0; i < 5; i++) {
+        CFHTTPMessageRef response = CFHTTPMessageCreateResponse(NULL, responses[i].status, responses[i].reason, kCFHTTPVersion1_1);
+        CHECK(!CFHTTPMessageIsRequest(response) && CFHTTPMessageGetResponseStatusCode(response) == responses[i].status);
+        SAME(TAKE(CFHTTPMessageCopyResponseStatusLine(response)), responses[i].line);
+        CFRelease(response);
+    }
+
+    CFHTTPMessageRef read = ReadMessage(NO, @"HTTP/1.1 404 Not  Found\r\nX: a\r\n b\r\nSet-Cookie: a=b\r\nSet-Cookie: c=d\r\n\r\nbo");
+    CHECK(CFHTTPMessageIsHeaderComplete(read) && CFHTTPMessageGetResponseStatusCode(read) == 404);
+    CHECK(CFHTTPMessageAppendBytes(read, (const UInt8 *)"dy", 2));
+    SAME(TAKE(CFHTTPMessageCopyBody(read)), Bytes(@"body"));
+    SAME(TAKE(CFHTTPMessageCopyHeaderFieldValue(read, CFSTR("set-cookie"))), @"a=b, c=d");
+    CHECK(!CFHTTPMessageIsHeaderComplete(ReadMessage(NO, @"HTTP/1.1 200 O")));
+    read = ReadMessage(NO, @"garbage\r\n\r\n");
+    CHECK(CFHTTPMessageIsHeaderComplete(read));
+    SAME(TAKE(CFHTTPMessageCopyVersion(read)), nil);
+    SAME(TAKE(CFHTTPMessageCopyBody(read)), Bytes(@"garbage\r\n\r\n"));
+    CFHTTPMessageRef empty = CFHTTPMessageCreateEmpty(NULL, false);
+    SAME(TAKE(CFHTTPMessageCopySerializedMessage(empty)), Bytes(@"\r\n\r\n"));
+    CFRelease(empty);
+    read = ReadMessage(YES, @"GET /p?q HTTP/1.1\r\nHost: h.com:80\r\n\r\nxx");
+    SAME([TAKE(CFHTTPMessageCopyRequestURL(read)) absoluteString], @"http://h.com:80/p?q");
+    SAME(TAKE(CFHTTPMessageCopyBody(read)), Bytes(@"xx"));
+    SAME([TAKE(CFHTTPMessageCopyRequestURL(ReadMessage(YES, @"GET / HTTP/1.1\r\n\r\n"))) absoluteString], @"fake://host/");
+
+    request = MakeRequest(CFSTR("GET"), At(@"/"));
+    CHECK(CFHTTPMessageAddAuthentication(request, NULL, CFSTR("Aladdin"), CFSTR("open sesame"), kCFHTTPAuthenticationSchemeBasic, false));
+    SAME(TAKE(CFHTTPMessageCopyHeaderFieldValue(request, CFSTR("Authorization"))), @"Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ==");
+    CHECK(CFHTTPMessageAddAuthentication(request, NULL, CFSTR("a"), CFSTR("b"), kCFHTTPAuthenticationSchemeBasic, true));
+    SAME(TAKE(CFHTTPMessageCopyHeaderFieldValue(request, CFSTR("Proxy-Authorization"))), @"Basic YTpi");
+}
+
+static void TestListings(void) {
+    struct { const char *text; CFIndex length; NSDictionary *file; } lines[] = {
+        {"-rwxr-xr-x   1 ftp  staff    1234 Jan  5  2020 a file.txt\r\nnext", 59,
+            @{@"kCFFTPResourceName": @"a file.txt", @"kCFFTPResourceOwner": @"ftp", @"kCFFTPResourceGroup": @"staff", @"kCFFTPResourceLink": @"", @"kCFFTPResourceSize": @1234, @"kCFFTPResourceMode": @0755, @"kCFFTPResourceType": @8}},
+        {"lrwxrwxrwx 1 o g 5 Mar 10 2001 link -> to/x\r\n", 45,
+            @{@"kCFFTPResourceName": @"link", @"kCFFTPResourceOwner": @"o", @"kCFFTPResourceGroup": @"g", @"kCFFTPResourceLink": @"to/x", @"kCFFTPResourceSize": @5, @"kCFFTPResourceMode": @0777, @"kCFFTPResourceType": @10}},
+        {"hello world\r\n", 13, @{@"kCFFTPResourceName": @"hello world"}},
+        {"total 12\r\n", 10, nil}, {"no newline", 0, nil}};
+    for (int i = 0; i < 5; i++) {
+        CFDictionaryRef parsed = NULL;
+        CHECK(CFFTPCreateParsedResourceListing(NULL, (const UInt8 *)lines[i].text, (CFIndex)strlen(lines[i].text), &parsed) == lines[i].length);
+        NSMutableDictionary *file = [TAKE(parsed) mutableCopy];
+        CHECK((file[(__bridge id)kCFFTPResourceModDate] != nil) == (lines[i].file.count > 1));
+        [file removeObjectForKey:(__bridge id)kCFFTPResourceModDate];
+        SAME(file, lines[i].file);
+    }
+}
+
+typedef struct { int events[17]; CFStreamStatus status; CFStreamError error; NSString *domain; NSString *text; } Transfer;
+static int streamEvents[17];
+static void HeardStream(CFReadStreamRef stream, CFStreamEventType event, void *info) { streamEvents[event]++; }
+/// Reads a stream to its end.
+static Transfer ReadAll(CFReadStreamRef stream) {
+    Transfer transfer = {0};
+    NSMutableData *all = [NSMutableData data];
+    CHECK(CFReadStreamGetStatus(stream) == kCFStreamStatusNotOpen);
+    CHECK(CFReadStreamOpen(stream));
+    UInt8 bytes[1000];
+    for (CFIndex count; (count = CFReadStreamRead(stream, bytes, sizeof bytes)) > 0;) [all appendBytes:bytes length:(NSUInteger)count];
+    transfer.status = CFReadStreamGetStatus(stream);
+    transfer.error = CFReadStreamGetError(stream);
+    transfer.domain = (__bridge_transfer NSString *)({ CFErrorRef error = CFReadStreamCopyError(stream); CFStringRef domain = error ? CFRetain(CFErrorGetDomain(error)) : NULL; if (error) CFRelease(error); domain; });
+    transfer.text = Text(all);
+    return transfer;
+}
+static Transfer Fetch(NSString *path) {
+    CFReadStreamRef stream = CFReadStreamCreateForHTTPRequest(NULL, MakeRequest(CFSTR("GET"), At(path)));
+    Transfer transfer = ReadAll(stream);
+    CFReadStreamClose(stream);
+    CFRelease(stream);
+    return transfer;
+}
+static NSInteger Status(CFReadStreamRef stream) {
+    CFHTTPMessageRef response = (CFHTTPMessageRef)CFReadStreamCopyProperty(stream, kCFStreamPropertyHTTPResponseHeader);
+    NSInteger status = response ? CFHTTPMessageGetResponseStatusCode(response) : 0;
+    if (response) CFRelease(response);
+    return status;
+}
+
+static void TestHTTPStreams(void) {
+    CFReadStreamRef stream = CFReadStreamCreateForHTTPRequest(NULL, MakeRequest(CFSTR("GET"), At(@"/plain")));
+    CHECK(CFGetTypeID(stream) == CFReadStreamGetTypeID());
+    SAME(TAKE(CFReadStreamCopyProperty(stream, kCFStreamPropertyHTTPResponseHeader)), nil);
+    Transfer transfer = ReadAll(stream);
+    SAME(transfer.text, @"hello");
+    CHECK(transfer.status == kCFStreamStatusAtEnd);
+    CFHTTPMessageRef response = (CFHTTPMessageRef)CFReadStreamCopyProperty(stream, kCFStreamPropertyHTTPResponseHeader);
+    SAME(Lines(response), @"HTTP/1.1 200 OK|Content-Length: 5|Content-Type: text/plain");
+    SAME(TAKE(CFHTTPMessageCopyRequestURL(response)), At(@"/plain"));
+    CFRelease(response);
+    SAME(TAKE(CFReadStreamCopyProperty(stream, kCFStreamPropertyHTTPFinalURL)), At(@"/plain"));
+    CFHTTPMessageRef sent = (CFHTTPMessageRef)CFReadStreamCopyProperty(stream, kCFStreamPropertyHTTPFinalRequest);
+    SAME(TAKE(CFHTTPMessageCopyHeaderFieldValue(sent, CFSTR("Host"))), ([NSString stringWithFormat:@"127.0.0.1:%d", port]));
+    SAME(TAKE(CFHTTPMessageCopyHeaderFieldValue(sent, CFSTR("Connection"))), @"close");
+    CFRelease(sent);
+    CFReadStreamClose(stream);
+    CHECK(CFReadStreamGetStatus(stream) == kCFStreamStatusClosed);
+    CFRelease(stream);
+
+    // Bodies that are sent, whole and from a stream.
+    CFHTTPMessageRef request = MakeRequest(CFSTR("POST"), At(@"/echo"));
+    SET(request, "X-Q", "7");
+    CFHTTPMessageSetBody(request, (__bridge CFDataRef)Bytes(@"whole"));
+    stream = CFReadStreamCreateForHTTPRequest(NULL, request);
+    SAME(ReadAll(stream).text, @"POST whole q=7 a=(null) c=(null)");
+    SAME(TAKE(CFReadStreamCopyProperty(stream, kCFStreamPropertyHTTPRequestBytesWrittenCount)), @5);
+    CFRelease(stream);
+    CFReadStreamRef body = (__bridge CFReadStreamRef)[NSInputStream inputStreamWithData:Bytes(@"streamed")];
+    stream = CFReadStreamCreateForStreamedHTTPRequest(NULL, MakeRequest(CFSTR("POST"), At(@"/echo")), body);
+    SAME(ReadAll(stream).text, @"POST streamed q=(null) a=(null) c=(null)");
+    CFRelease(stream);
+    SAME(Fetch(@"/chunk").text, @"onetwo");
+
+    // Redirects, which are only followed when they are asked for.
+    stream = CFReadStreamCreateForHTTPRequest(NULL, MakeRequest(CFSTR("GET"), At(@"/301")));
+    SAME(TAKE(CFReadStreamCopyProperty(stream, kCFStreamPropertyHTTPShouldAutoredirect)), @NO);
+    SAME(ReadAll(stream).text, @"moved");
+    CHECK(Status(stream) == 301);
+    CFRelease(stream);
+    stream = CFReadStreamCreateForHTTPRequest(NULL, MakeRequest(CFSTR("GET"), At(@"/301")));
+    CHECK(CFReadStreamSetProperty(stream, kCFStreamPropertyHTTPShouldAutoredirect, kCFBooleanTrue));
+    CHECK([ReadAll(stream).text hasPrefix:@"GET "] && Status(stream) == 200);
+    SAME(TAKE(CFReadStreamCopyProperty(stream, kCFStreamPropertyHTTPFinalURL)), At(@"/echo"));
+    CFRelease(stream);
+
+    // Failures.
+    transfer = Fetch(@"/short");
+    SAME(transfer.text, @"abc");
+    CHECK(transfer.status == kCFStreamStatusAtEnd);
+    transfer = Fetch(@"/empty");
+    CHECK(transfer.status == kCFStreamStatusError && transfer.error.domain == kCFStreamErrorDomainHTTP && transfer.error.error == -4);
+    SAME(transfer.domain, (__bridge id)kCFErrorDomainCFNetwork);
+    int unused;
+    close(Listen(&unused));
+    stream = CFReadStreamCreateForHTTPRequest(NULL, MakeRequest(CFSTR("GET"), [NSURL URLWithString:[NSString stringWithFormat:@"http://127.0.0.1:%d/", unused]]));
+    transfer = ReadAll(stream);
+    CHECK(transfer.status == kCFStreamStatusError && transfer.error.domain == kCFStreamErrorDomainPOSIX && transfer.error.error == ECONNREFUSED);
+    SAME(transfer.domain, NSPOSIXErrorDomain);
+    CFRelease(stream);
+
+    // Events in a run loop.
+    stream = CFReadStreamCreateForHTTPRequest(NULL, MakeRequest(CFSTR("GET"), At(@"/plain")));
+    CFStreamClientContext context = {0};
+    CHECK(CFReadStreamSetClient(stream, kCFStreamEventOpenCompleted | kCFStreamEventHasBytesAvailable | kCFStreamEventErrorOccurred | kCFStreamEventEndEncountered, HeardStream, &context));
+    CFReadStreamScheduleWithRunLoop(stream, CFRunLoopGetMain(), kCFRunLoopDefaultMode);
+    CHECK(CFReadStreamOpen(stream));
+    WAIT(streamEvents[kCFStreamEventHasBytesAvailable] == 1);
+    CHECK(CFReadStreamHasBytesAvailable(stream) && streamEvents[kCFStreamEventOpenCompleted] == 1);
+    UInt8 bytes[10];
+    CHECK(CFReadStreamRead(stream, bytes, 10) == 5);
+    WAIT(streamEvents[kCFStreamEventEndEncountered] == 1);
+    CHECK(streamEvents[kCFStreamEventErrorOccurred] == 0);
+    CFReadStreamClose(stream);
+    CFRelease(stream);
+}
+
+static void TestGuards(void) {
+    CFReadStreamRef stream = CFReadStreamCreateForHTTPRequest(NULL, MakeRequest(CFSTR("GET"), At(@"/digest")));
+    ReadAll(stream);
+    CFHTTPMessageRef response = (CFHTTPMessageRef)CFReadStreamCopyProperty(stream, kCFStreamPropertyHTTPResponseHeader);
+    CFHTTPAuthenticationRef guard = CFHTTPAuthenticationCreateFromResponse(NULL, response);
+    CFRelease(response);
+    CFRelease(stream);
+    CFStreamError error = {0, 0};
+    CHECK(CFGetTypeID(guard) == CFHTTPAuthenticationGetTypeID() && CFHTTPAuthenticationIsValid(guard, &error));
+    SAME(TAKE(CFHTTPAuthenticationCopyRealm(guard)), @"D");
+    SAME(TAKE(CFHTTPAuthenticationCopyMethod(guard)), (__bridge id)kCFHTTPAuthenticationSchemeDigest);
+    SAME([TAKE(CFHTTPAuthenticationCopyDomains(guard)) valueForKey:@"absoluteString"], @[At(@"/digest").absoluteString]);
+    CHECK(CFHTTPAuthenticationRequiresUserNameAndPassword(guard) && !CFHTTPAuthenticationRequiresAccountDomain(guard) && CFHTTPAuthenticationRequiresOrderedRequests(guard));
+    CFHTTPMessageRef request = MakeRequest(CFSTR("GET"), At(@"/digest"));
+    CHECK(CFHTTPAuthenticationAppliesToRequest(guard, request));
+    CHECK(!CFHTTPAuthenticationAppliesToRequest(guard, MakeRequest(CFSTR("GET"), [NSURL URLWithString:@"http://other/digest"])));
+    CHECK(CFHTTPMessageApplyCredentials(request, guard, CFSTR("u"), CFSTR("p"), &error));
+    stream = CFReadStreamCreateForHTTPRequest(NULL, request);
+    SAME(ReadAll(stream).text, @"in");
+    CFRelease(stream);
+    request = MakeRequest(CFSTR("GET"), At(@"/digest"));
+    CHECK(CFHTTPMessageApplyCredentialDictionary(request, guard, (__bridge CFDictionaryRef)@{(__bridge id)kCFHTTPAuthenticationUsername: @"u", (__bridge id)kCFHTTPAuthenticationPassword: @"p"}, NULL));
+    CHECK([TAKE(CFHTTPMessageCopyHeaderFieldValue(request, CFSTR("Authorization"))) containsString:@"nc=00000002"]);
+    // Without a name nothing is added, and the object is spent.
+    CHECK(!CFHTTPMessageApplyCredentials(request, guard, NULL, CFSTR("p"), &error));
+    CHECK(!CFHTTPAuthenticationIsValid(guard, &error) && error.domain == kCFStreamErrorDomainHTTP);
+    CFRelease(guard);
+}
+
+static NSMutableArray *choices;
+static void HeardProxies(void *info, CFArrayRef proxies, CFErrorRef error) { [choices addObject:proxies ? (__bridge id)proxies : (__bridge id)error]; }
+static NSArray *Choose(CFRunLoopSourceRef source) {
+    choices = [NSMutableArray array];
+    CFRunLoopAddSource(CFRunLoopGetMain(), source, kCFRunLoopDefaultMode);
+    WAIT(choices.count == 1);
+    CFRunLoopRemoveSource(CFRunLoopGetMain(), source, kCFRunLoopDefaultMode);
+    CFRelease(source);
+    return choices.firstObject;
+}
+static NSDictionary *Proxy(CFStringRef type, NSString *host, int number) {
+    return @{(__bridge id)kCFProxyTypeKey: (__bridge id)type, (__bridge id)kCFProxyHostNameKey: host, (__bridge id)kCFProxyPortNumberKey: @(number)};
+}
+static void TestProxies(void) {
+    NSDictionary *none = @{(__bridge id)kCFProxyTypeKey: (__bridge id)kCFProxyTypeNone};
+    NSDictionary *settings = @{@"HTTPEnable": @1, @"HTTPProxy": @"p", @"HTTPPort": @81, @"SOCKSEnable": @1, @"SOCKSProxy": @"k", @"ExceptionsList": @[@"*.local", @"10.0.0.0/8"]};
+    NSArray *(^choose)(NSString *) = ^(NSString *url) { return (NSArray *)TAKE(CFNetworkCopyProxiesForURL((__bridge CFURLRef)[NSURL URLWithString:url], (__bridge CFDictionaryRef)settings)); };
+    SAME(choose(@"http://h/"), (@[Proxy(kCFProxyTypeHTTP, @"p", 81), Proxy(kCFProxyTypeSOCKS, @"k", 1080)]));
+    for (NSString *url in @[@"http://x.local/", @"http://10.2.3.4/", @"http://localhost/"]) SAME(choose(url), @[none]);
+    NSDictionary *system = TAKE(CFNetworkCopySystemProxySettings());
+    CHECK([system isKindOfClass:NSDictionary.class]);
+
+    CFURLRef url = (__bridge CFURLRef)[NSURL URLWithString:@"http://www.example.com/a"];
+    NSArray *(^run)(NSString *, CFErrorRef *) = ^(NSString *script, CFErrorRef *error) { return (NSArray *)TAKE(CFNetworkCopyProxiesForAutoConfigurationScript((__bridge CFStringRef)script, url, error)); };
+    NSString *(^script)(NSString *) = ^(NSString *value) { return [NSString stringWithFormat:@"function FindProxyForURL(url, host) { return %@; }", value]; };
+    SAME(run(script(@"'PROXY a; HTTPS c:2; DIRECT'"), NULL), (@[Proxy(kCFProxyTypeHTTP, @"a", 80), none]));
+    for (NSString *test in @[@"shExpMatch(host, '*.exa?ple.com')", @"!isPlainHostName(host)", @"isInNet('10.1.2.3', '10.0.0.0', '255.0.0.0')", @"dnsDomainLevels(host) == 2", @"dnsDomainIs(host, '.example.com')",
+                             @"weekdayRange('SUN', 'SAT')", @"dnsResolve('localhost') == '127.0.0.1'", @"localHostOrDomainIs('www', 'www.example.com')"])
+        SAME(run(script([test stringByAppendingString:@" ? 'PROXY y:1' : 'DIRECT'"]), NULL), @[Proxy(kCFProxyTypeHTTP, @"y", 1)]);
+    for (NSString *bad in @[@"", @"syntax error (", script(@"null"), script(@"nothing()")]) {
+        CFErrorRef error = NULL;
+        SAME(run(bad, &error), nil);
+        CHECK(error && CFErrorGetCode(error) == kCFErrorPACFileError);
+        SAME([(__bridge NSError *)error domain], (__bridge id)kCFErrorDomainCFNetwork);
+        if (error) CFRelease(error);
+    }
+    CFStreamClientContext context = {0};
+    SAME(Choose(CFNetworkExecuteProxyAutoConfigurationScript((__bridge CFStringRef)script(@"'DIRECT'"), url, HeardProxies, &context)), @[none]);
+    SAME(Choose(CFNetworkExecuteProxyAutoConfigurationURL((__bridge CFURLRef)At(@"/x.pac"), url, HeardProxies, &context)), @[Proxy(kCFProxyTypeHTTP, @"z", 1)]);
+    CHECK([(NSError *)Choose(CFNetworkExecuteProxyAutoConfigurationURL((__bridge CFURLRef)At(@"/plain"), url, HeardProxies, &context)) code] == kCFErrorPACFileError);
+}
+
+static NSMutableArray<NSString *> *answers;
+static void HeardHost(CFHostRef host, CFHostInfoType type, const CFStreamError *error, void *info) { [answers addObject:[NSString stringWithFormat:@"%d %ld %d", type, error->domain, error->error]]; }
+static void TestHostLookups(void) {
+    CFHostRef host = CFHostCreateWithName(NULL, CFSTR("localhost"));
+    Boolean isKnown = true;
+    CHECK(CFGetTypeID(host) == CFHostGetTypeID() && CFHostGetAddressing(host, &isKnown) == NULL && !isKnown);
+    SAME((__bridge id)CFHostGetNames(host, &isKnown), @[@"localhost"]);
+    CFStreamError error = {0, 0};
+    CHECK(isKnown && CFHostStartInfoResolution(host, kCFHostAddresses, &error));
+    CHECK(CFArrayGetCount(CFHostGetAddressing(host, &isKnown)) == 2 && isKnown);
+    CHECK(CFHostStartInfoResolution(host, kCFHostReachability, &error) && CFDataGetLength(CFHostGetReachability(host, NULL)) == 4);
+    CFHostRef copy = CFHostCreateCopy(NULL, host);
+    CHECK(CFArrayGetCount(CFHostGetAddressing(copy, NULL)) == 2 && !CFEqual(host, copy));
+    CFRelease(copy);
+    CFRelease(host);
+
+    struct sockaddr_in loopback = {.sin_len = sizeof loopback, .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
+    host = CFHostCreateWithAddress(NULL, (__bridge CFDataRef)[NSData dataWithBytes:&loopback length:sizeof loopback]);
+    CHECK(CFHostGetNames(host, &isKnown) == NULL && !isKnown && CFHostStartInfoResolution(host, kCFHostNames, &error));
+    SAME((__bridge id)CFHostGetNames(host, NULL), @[@"localhost"]);
+    CFRelease(host);
+
+    answers = [NSMutableArray array];
+    host = CFHostCreateWithName(NULL, CFSTR("localhost"));
+    CFHostClientContext context = {0};
+    CHECK(CFHostSetClient(host, HeardHost, &context));
+    CFHostScheduleWithRunLoop(host, CFRunLoopGetMain(), kCFRunLoopDefaultMode);
+    CHECK(CFHostStartInfoResolution(host, kCFHostAddresses, &error) && answers.count == 0);
+    WAIT(answers.count);
+    SAME(answers, @[@"0 0 0"]);
+    CFHostSetClient(host, NULL, NULL);
+    CFHostUnscheduleFromRunLoop(host, CFRunLoopGetMain(), kCFRunLoopDefaultMode);
+
+    CFReadStreamRef input;
+    CFWriteStreamRef output;
+    CFStreamCreatePairWithSocketToCFHost(NULL, host, port, &input, &output);
+    CHECK(CFWriteStreamOpen(output) && CFReadStreamOpen(input));
+    NSData *request = Bytes(@"GET /plain HTTP/1.1\r\n\r\n");
+    CHECK(CFWriteStreamWrite(output, request.bytes, (CFIndex)request.length) == (CFIndex)request.length);
+    UInt8 bytes[8];
+    CHECK(CFReadStreamRead(input, bytes, 8) == 8 && memcmp(bytes, "HTTP/1.1", 8) == 0);
+    CFReadStreamClose(input);
+    CFWriteStreamClose(output);
+    CFRelease(input);
+    CFRelease(output);
+    CFRelease(host);
+}
+
+#if TARGET_OS_OSX
+/// The interactive examination opens a program, so that it isn't called.
+static void TestDiagnostics(void) {
+    CFNetDiagnosticRef diagnostic = CFNetDiagnosticCreateWithURL(kCFAllocatorDefault, (__bridge CFURLRef)At(@"/"));
+    CHECK(CFGetTypeID(diagnostic) == CFDictionaryGetTypeID());
+    CFNetDiagnosticSetName(diagnostic, CFSTR("name"));
+    CFStringRef text = NULL;
+    CHECK(CFNetDiagnosticCopyNetworkStatusPassively(diagnostic, &text) == kCFNetDiagnosticConnectionUp);
+    if (text) CFRelease(text);
+    CFRelease(diagnostic);
+}
+#endif
+
+static NSString *Said(CFStreamError *error) { return [NSString stringWithFormat:@"%ld %d", error->domain, error->error]; }
+static void HeardService(CFNetServiceRef service, CFStreamError *error, void *info) { [answers addObject:[NSString stringWithFormat:@"%@ %@", (__bridge id)CFNetServiceGetName(service), Said(error)]]; }
+static void HeardBrowser(CFNetServiceBrowserRef browser, CFOptionFlags flags, CFTypeRef found, CFStreamError *error, void *info) {
+    BOOL isService = found && CFGetTypeID(found) == CFNetServiceGetTypeID();
+    [answers addObject:[NSString stringWithFormat:@"%lu %@ %@", flags, isService ? (__bridge id)CFNetServiceGetName((CFNetServiceRef)found) : (__bridge id)found, Said(error)]];
+}
+static void HeardMonitor(CFNetServiceMonitorRef monitor, CFNetServiceRef service, CFNetServiceMonitorType type, CFDataRef text, CFStreamError *error, void *info) {
+    [answers addObject:[NSString stringWithFormat:@"%d %@ %@", type, [Text((__bridge NSData *)text) substringFromIndex:1], Said(error)]];
+}
+/// Waits for what the callbacks are to be told, and forgets it.
+#define TOLD(...) do { NSArray *lines = (__VA_ARGS__); Wait(^BOOL{ return answers.count >= lines.count; }); Pause(0.05); SAME([answers copy], lines); [answers removeAllObjects]; } while (0)
+
+static void TestNetServices(void) {
+    answers = [NSMutableArray array];
+    CFRunLoopRef loop = CFRunLoopGetMain();
+    CFNetServiceClientContext context = {0};
+    CFStreamError error = {0, 0};
+    CFNetServiceRef service = CFNetServiceCreate(NULL, CFSTR("local."), CFSTR("_x._tcp"), CFSTR("n"), 80), copy = CFNetServiceCreateCopy(NULL, service);
+    CHECK(CFGetTypeID(service) == CFNetServiceGetTypeID() && CFEqual(service, copy) && CFNetServiceGetPortNumber(service) == 80);
+    CHECK(!CFNetServiceGetTargetHost(service) && !CFNetServiceGetAddressing(service) && !CFNetServiceGetTXTData(service));
+    CFRelease(copy);
+    CHECK(CFNetServiceSetClient(service, HeardService, &context));
+    CFNetServiceScheduleWithRunLoop(service, loop, kCFRunLoopDefaultMode);
+
+    // Publishing.
+    CHECK(CFNetServiceSetTXTData(service, (__bridge CFDataRef)Bytes(@"\3a=1")));
+    CHECK(CFNetServiceRegisterWithOptions(service, 0, &error));
+    TOLD(@[@"n 0 0"]);
+    CHECK([Asked(@"register") hasPrefix:@"register 0 n _x._tcp "]);
+    CHECK(CFNetServiceSetTXTData(service, (__bridge CFDataRef)Bytes(@"\3a=2")));
+    WAIT([Asked(@"update") isEqual:@"update \3a=2"]);
+    CHECK(!CFNetServiceResolveWithTimeout(service, 1, &error));
+    SAME(Said(&error), @"10 -72003");
+    CFNetServiceCancel(service);
+    CFNetServiceCancel(service);
+    TOLD(@[@"n 10 -72005"]);
+    MockAnswers[@"suffix"] = @" (2)";
+    CHECK(CFNetServiceRegisterWithOptions(service, kCFNetServiceFlagNoAutoRename, &error));
+    TOLD(@[@"n (2) 0 0"]);
+    CHECK([Asked(@"register") hasPrefix:@"register 8 "]);
+    CFNetServiceCancel(service);
+    TOLD(@[@"n (2) 10 -72005"]);
+    MockAnswers[@"suffix"] = nil;
+    MockAnswers[@"register"] = @-1;
+    CHECK(!CFNetServiceRegisterWithOptions(service, 0, &error));
+    SAME(Said(&error), @"10 -72004");
+    MockAnswers[@"register"] = nil;
+    CFNetServiceSetClient(service, NULL, NULL);
+    CFRelease(service);
+
+    // Resolving, with a client and without one.
+    service = CFNetServiceCreate(NULL, CFSTR("local."), CFSTR("_x._tcp"), CFSTR("n"), -1);
+    CFNetServiceSetClient(service, HeardService, &context);
+    CFNetServiceScheduleWithRunLoop(service, loop, kCFRunLoopDefaultMode);
+    CHECK(CFNetServiceResolveWithTimeout(service, 0.5, &error));
+    // QUIRK: the time is over even after the answer.
+    TOLD(@[@"n 0 0", @"n 10 -72007"]);
+    SAME((__bridge id)CFNetServiceGetTargetHost(service), @"host.local.");
+    CHECK(CFNetServiceGetPortNumber(service) == 8080 && CFArrayGetCount(CFNetServiceGetAddressing(service)) == 2);
+    SAME((__bridge id)CFNetServiceGetTXTData(service), Bytes(@"\3a=1"));
+    CFNetServiceSetClient(service, NULL, NULL);
+    CHECK(CFNetServiceResolveWithTimeout(service, 5, &error));
+    CFRelease(service);
+    service = CFNetServiceCreate(NULL, CFSTR("local."), CFSTR("_x._tcp"), CFSTR("n"), -1);
+    MockAnswers[@"resolve"] = @1;
+    CHECK(!CFNetServiceResolveWithTimeout(service, 0.2, &error) && !CFNetServiceGetTargetHost(service));
+    SAME(Said(&error), @"10 -72007");
+    MockAnswers[@"resolve"] = nil;
+
+    // A monitor.
+    MockAnswers[@"text"] = @[Bytes(@"\3a=1"), Bytes(@"\3a=2")];
+    CFNetServiceMonitorRef monitor = CFNetServiceMonitorCreate(NULL, service, HeardMonitor, &context);
+    CHECK(CFGetTypeID(monitor) == CFNetServiceMonitorGetTypeID());
+    CFNetServiceMonitorScheduleWithRunLoop(monitor, loop, kCFRunLoopDefaultMode);
+    CHECK(CFNetServiceMonitorStart(monitor, kCFNetServiceMonitorTXT, &error));
+    TOLD(@[@"1 a=1 0 0", @"1 a=2 0 0"]);
+    CHECK(!CFNetServiceMonitorStart(monitor, kCFNetServiceMonitorTXT, &error));
+    SAME(Said(&error), @"10 -72003");
+    error = (CFStreamError){9, 7};
+    CFNetServiceMonitorStop(monitor, &error);
+    TOLD(@[@"0 (null) 9 7"]);
+    CFNetServiceMonitorInvalidate(monitor);
+    CFRelease(monitor);
+    CFRelease(service);
+
+    // A browser.
+    MockAnswers[@"found"] = @[@[@(kDNSServiceFlagsAdd), @1, @"one"], @[@(kDNSServiceFlagsAdd), @2, @"one"], @[@(kDNSServiceFlagsAdd), @1, @"two"], @[@0, @1, @"one"], @[@0, @2, @"one"]];
+    CFNetServiceBrowserRef browser = CFNetServiceBrowserCreate(NULL, HeardBrowser, &context);
+    CHECK(CFGetTypeID(browser) == CFNetServiceBrowserGetTypeID());
+    CFNetServiceBrowserScheduleWithRunLoop(browser, loop, kCFRunLoopDefaultMode);
+    CHECK(CFNetServiceBrowserSearchForServices(browser, CFSTR("local."), CFSTR("_x._tcp"), &error));
+    TOLD(@[@"0 one 0 0", @"0 two 0 0", @"8 one 0 0"]);
+    CHECK(!CFNetServiceBrowserSearchForDomains(browser, false, &error));
+    SAME(Said(&error), @"10 -72003");
+    error = (CFStreamError){0, 7};
+    CFNetServiceBrowserStopSearch(browser, &error);
+    TOLD(@[@"0 (null) 0 7"]);
+    MockAnswers[@"domains"] = @[@[@(kDNSServiceFlagsAdd | kDNSServiceFlagsDefault), @"local."], @[@(kDNSServiceFlagsAdd), @"b."], @[@0, @"b."]];
+    error = (CFStreamError){0, 0};
+    CHECK(CFNetServiceBrowserSearchForDomains(browser, true, &error));
+    SAME(Asked(@"domains"), @"domains 80");
+    TOLD(@[@"6 local. 0 0", @"2 b. 0 0", @"10 b. 0 0"]);
+    CFNetServiceBrowserStopSearch(browser, &error);
+    TOLD(@[@"0 (null) 0 0"]);
+    MockAnswers[@"browse"] = @-1;
+    CHECK(!CFNetServiceBrowserSearchForServices(browser, CFSTR("local."), CFSTR("_x._tcp"), &error));
+    SAME(Said(&error), @"10 -72004");
+    MockAnswers[@"browse"] = nil;
+    CFNetServiceBrowserInvalidate(browser);
+    CHECK(!CFNetServiceBrowserSearchForServices(browser, CFSTR("local."), CFSTR("_x._tcp"), &error));
+    SAME(Said(&error), @"10 -72006");
+    CFRelease(browser);
+    [MockAnswers removeAllObjects];
+
+    SAME(TAKE(CFNetServiceCreateDictionaryWithTXTData(NULL, (__bridge CFDataRef)Bytes(@"\3a=1\1b\2c="))), (@{@"a": Bytes(@"1"), @"b": NSNull.null, @"c": NSData.data}));
+    SAME(TAKE(CFNetServiceCreateTXTDataWithDictionary(NULL, (__bridge CFDictionaryRef)@{@"a": @"s"})), Bytes(@"\3a=s"));
+}
+
 /// Whether MockSystem.m has the place of the daemon's functions, without which the tests of Bonjour would reach the network.
 static BOOL IsMocked(void) {
     DNSServiceRef reference = NULL;
@@ -1102,12 +1570,13 @@ int main(void) {
         RUN(TestHidden); RUN(TestRequests); RUN(TestResponses); RUN(TestCookies); RUN(TestCredentials); RUN(TestCache); RUN(TestConfiguration);
         RUN(TestLoads); RUN(TestRedirects); RUN(TestDispositions); RUN(TestErrors); RUN(TestProtocols); RUN(TestStorages); RUN(TestPasswords);
         RUN(TestHandlers); RUN(TestDownloads); RUN(TestWebSockets); RUN(TestStreams); RUN(TestConnections);
+        RUN(TestMessages); RUN(TestListings); RUN(TestHTTPStreams); RUN(TestGuards); RUN(TestProxies); RUN(TestHostLookups);
 #if TARGET_OS_OSX
-        RUN(TestHosts);
+        RUN(TestHosts); RUN(TestDiagnostics);
 #endif
         RUN(TestServiceTexts);
         CHECK(IsMocked());
-        if (IsMocked()) { RUN(TestServices); RUN(TestResolving); RUN(TestBrowsers); }
+        if (IsMocked()) { RUN(TestServices); RUN(TestResolving); RUN(TestBrowsers); RUN(TestNetServices); }
         [NSURLCache.sharedURLCache removeAllCachedResponses];
     }
     return failures != 0;
