@@ -108,14 +108,21 @@ typedef struct {
 } AuthorizationExternalForm;
 typedef AuthorizationItemSet AuthorizationRights;
 typedef AuthorizationItemSet AuthorizationEnvironment;
+/// Makes an authorization, and asks for rights if there are any.
 OSStatus AuthorizationCreate(const AuthorizationRights * _Nullable rights, const AuthorizationEnvironment * _Nullable environment, AuthorizationFlags flags, AuthorizationRef _Nullable * _Nullable authorization);
+/// Ends an authorization.
 OSStatus AuthorizationFree(AuthorizationRef _Nonnull authorization, AuthorizationFlags flags);
+/// Asks for rights. All are denied, as neither the user nor the system's rules can be asked.
 OSStatus AuthorizationCopyRights(AuthorizationRef _Nonnull authorization, const AuthorizationRights * _Nonnull rights, const AuthorizationEnvironment * _Nullable environment, AuthorizationFlags flags, AuthorizationRights * _Nullable * _Nullable authorizedRights);
 typedef void (^AuthorizationAsyncCallback)(OSStatus, AuthorizationRights * _Nullable);
 void AuthorizationCopyRightsAsync(AuthorizationRef _Nonnull authorization, const AuthorizationRights * _Nonnull rights, const AuthorizationEnvironment * _Nullable environment, AuthorizationFlags flags, AuthorizationAsyncCallback _Nonnull callbackBlock);
+/// Gives what an authorization knows, for the caller to release with AuthorizationFreeItemSet. Here it knows nothing.
 OSStatus AuthorizationCopyInfo(AuthorizationRef _Nonnull authorization, AuthorizationString _Nullable tag, AuthorizationItemSet * _Nullable * _Nonnull info);
+/// Writes an authorization as 32 bytes.
 OSStatus AuthorizationMakeExternalForm(AuthorizationRef _Nonnull authorization, AuthorizationExternalForm * _Nonnull extForm);
+/// Makes an authorization from the bytes of another, which has to be of this program.
 OSStatus AuthorizationCreateFromExternalForm(const AuthorizationExternalForm * _Nonnull extForm, AuthorizationRef _Nullable * _Nonnull authorization);
+/// Frees a set that another function gave.
 OSStatus AuthorizationFreeItemSet(AuthorizationItemSet * _Nonnull set);
 OSStatus AuthorizationExecuteWithPrivileges(AuthorizationRef _Nonnull authorization, const char * _Nonnull pathToTool, AuthorizationFlags options, char *const _Nonnull * _Nonnull arguments, FILE * _Nullable * _Nullable communicationsPipe) API_DEPRECATED("No longer supported.", macos(10.1, 10.7));
 OSStatus AuthorizationCopyPrivilegedReference(AuthorizationRef _Nullable * _Nonnull authorization, AuthorizationFlags flags) API_DEPRECATED("No longer supported.", macos(10.1, 10.7));
