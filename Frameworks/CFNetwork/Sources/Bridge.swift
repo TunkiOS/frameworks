@@ -275,3 +275,36 @@ func socketRead(_ reader: AnyObject, _ data: NSData, _ limit: Int, _ code: Unsaf
         return nil
     }
 }
+
+// MARK: - Bonjour
+
+@_cdecl("CFNServiceText")
+func serviceText(_ entries: NSDictionary) -> NSData? {
+    var values: [String: Data?] = [:]
+    for (key, value) in entries {
+        guard let key = key as? String else { return nil }
+        switch value {
+        case is NSNull: values.updateValue(nil, forKey: key)
+        case let value as Data: values.updateValue(value, forKey: key)
+        case let value as String: values.updateValue(Data(value.utf8), forKey: key)
+        default: return nil
+        }
+    }
+    return ServiceText.record(values) as NSData?
+}
+@_cdecl("CFNServiceEntries")
+func serviceEntries(_ record: NSData) -> NSDictionary? {
+    ServiceText.entries(record as Data).map { $0.mapValues { $0.map { $0 as NSData } ?? NSNull() as NSObject } as NSDictionary }
+}
+@_cdecl("CFNServiceErrorCode")
+func serviceErrorCode(_ error: Int) -> Int { ServiceError.code(daemon: error) }
+
+private final class Tally { var value = ServiceTally() }
+@_cdecl("CFNTallyMake")
+func tallyMake() -> AnyObject { Tally() }
+@_cdecl("CFNTallyNote")
+func tallyNote(_ tally: AnyObject, _ item: NSArray, _ isFound: Bool, _ interface: Int, _ hasMore: Bool) -> NSArray {
+    guard let tally = tally as? Tally, let item = item as? [String], item.count == 3 else { return [] }
+    return tally.value.note(.init(name: item[0], type: item[1], domain: item[2]), isFound: isFound, interface: interface, hasMore: hasMore)
+        .map { [[$0.item.name, $0.item.type, $0.item.domain], $0.isFound, $0.hasMore] as NSArray } as NSArray
+}
