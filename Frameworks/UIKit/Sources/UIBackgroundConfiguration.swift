@@ -54,6 +54,11 @@ extension __UIBackgroundConfiguration {
 
     /// Gives the background the values a factory starts with, from the table
     /// in `BackgroundPreset`, which the Swift factories read too.
+    /// A copy for a state; a background's own values do not depend on it.
+    @objc(updatedConfigurationForState:) func updatedConfiguration(forState state: Any) -> Self {
+        copy() as! Self
+    }
+
     @objc(_compatApplyPreset:) func _compatApplyPreset(_ preset: Int) {
         let values = BackgroundPreset(rawValue: preset) ?? .clear
         let record = backgroundRecord
