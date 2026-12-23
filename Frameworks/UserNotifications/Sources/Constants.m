@@ -1,5 +1,4 @@
 // The constants UserNotifications exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
 #import <UserNotifications/UserNotifications.h>
 
 // The frameworks the headers build on.
