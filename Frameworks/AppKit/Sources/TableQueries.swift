@@ -8,6 +8,10 @@ final class TableState: NSObject {
     var selection = TableSelection()
     var geometry = TableGeometry()
     var anchor = -1
+    /// How many times telling of the selection was turned off and not yet on again.
+    var selectionPostingOff = 0
+    /// Whether the selection changed while telling of it was off.
+    var selectionPostPending = false
     weak var dataSource: AnyObject?
     weak var delegate: AnyObject?
     /// What the table asks its data source and delegate; an outline replaces it.
