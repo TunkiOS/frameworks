@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,684 functions declared in the current SDK: those returning `OSStatus`
+- 1,598 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 344 functions the Swift
+It reports 0 missing and 0 extra on both; the 430 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -438,6 +438,37 @@ are open, so:
 keys; `IsShowContextualMenuClick` and `IsShowContextualMenuEvent` answer for
 a Control-click (or, for an event, the secondary button).
 
+### Window Manager
+
+`HIToolboxPrivate`'s `WindowManager.swift` keeps a window's Carbon state
+over a GraphiteWindows window, which has the geometry, the order of the
+windows, their regions, zooming, collapsing and updates: what Carbon adds
+is kept beside it (properties, the modified state, the highlight, the
+default and cancel buttons). Its window list is one GraphiteWindows window
+manager over a 640 by 480 screen, the size of QD's main screen, with
+Mac OS X's 22-point menu bar. `Sources/Windows.swift` exports 86 functions
+in 32-bit builds off Apple platforms: each `WindowRef` is an HIObject, so
+`RetainWindow`, `ReleaseWindow` and `CFRelease` manage it; `DisposeWindow`
+hides it and gives up the caller's reference, and the last release takes it
+out of the list. `NewWindow` and `NewCWindow` take the classic procIDs that
+GraphiteWindows' classic definitions know, and ignore the storage given.
+
+A window's port is a 32-bit QD graphics world over the window's own buffer,
+made by QD (`NewGWorldFromPtr`) when it is first asked for, so what QD draws
+through `GetWindowPort` is the content GraphiteWindows keeps. Resizing the
+content gives it a new buffer, and the port is made again over it the next
+time it is asked for; a port kept from before keeps its old buffer, which
+lives as long as the window, so drawing into it is harmless but unseen.
+Between `BeginUpdate` and `EndUpdate` the port's visible region is the
+bounding box of what needs drawing.
+
+Not yet written: window groups, drawers, sheets, proxies, toolbars,
+transitions, custom window definitions, the dragging and tracking calls
+(`DragWindow`, `GrowWindow`, `TrackBox`, `TrackGoAway`), the shape and
+region calls (`GetWindowRegion`, `GetGrayRgn`), resource windows
+(`GetNewCWindow`), and the calls with Core Graphics or HIGeometry arguments
+(`HIWindowGetBounds`, `SetWindowAlpha`, `SetWindowResizeLimits`).
+
 ### Groups
 
 The 32-bit placeholders by area, for the agents that write them. Each
@@ -447,7 +478,7 @@ and regenerates.
 
 | Group | Headers | Placeholders |
 |---|---|---|
-| Windows | MacWindows, HIWindowViews, HIToolbar | about 313 |
+| Windows | MacWindows, HIWindowViews, HIToolbar | about 227 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 330 |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
