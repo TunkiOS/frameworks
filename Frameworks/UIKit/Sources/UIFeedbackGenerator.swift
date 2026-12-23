@@ -1,0 +1,77 @@
+import Foundation
+
+// Haptic feedback. There is no haptic engine behind this UIKit, so the
+// generators play nothing, as on a device that has none; a generator made
+// for a view is still added to it as an interaction.
+
+@objc @implementation
+extension UIFeedbackGenerator {
+    /// Makes a generator tied to no view.
+    override init() {
+        super.init()
+    }
+
+    /// Nothing to get ready.
+    @objc func prepare() {}
+
+    @nonobjc final let feedbackRecord = FeedbackRecord()
+
+    /// The view the generator was added to.
+    @objc var view: UIView? { feedbackRecord.view }
+
+    /// Nothing happens before a move.
+    @objc(willMoveToView:) func willMove(to view: UIView?) {}
+
+    /// Remembers the view.
+    @objc(didMoveToView:) func didMove(to view: UIView?) {
+        feedbackRecord.view = view
+    }
+}
+
+@objc @implementation
+extension UIImpactFeedbackGenerator {
+    /// Makes a generator of a style; with no haptic engine, the style
+    /// changes nothing.
+    @objc(initWithStyle:) init(style: UIImpactFeedbackGenerator.FeedbackStyle) {
+        super.init()
+    }
+
+    /// Plays nothing: there is no haptic engine.
+    @objc func impactOccurred() {}
+    /// Plays nothing.
+    @objc(impactOccurredAtLocation:) func impactOccurred(at location: CGPoint) {}
+    /// Plays nothing.
+    @objc(impactOccurredWithIntensity:) func impactOccurred(intensity: CGFloat) {}
+    /// Plays nothing.
+    @objc(impactOccurredWithIntensity:atLocation:) func impactOccurred(intensity: CGFloat, at location: CGPoint) {}
+}
+
+@objc @implementation
+extension UINotificationFeedbackGenerator {
+    /// Plays nothing: there is no haptic engine.
+    @objc(notificationOccurred:) func notificationOccurred(_ notificationType: UINotificationFeedbackGenerator.FeedbackType) {}
+    /// Plays nothing.
+    @objc(notificationOccurred:atLocation:) func notificationOccurred(_ notificationType: UINotificationFeedbackGenerator.FeedbackType,
+                                                                       at location: CGPoint) {}
+}
+
+@objc @implementation
+extension UISelectionFeedbackGenerator {
+    /// Plays nothing: there is no haptic engine.
+    @objc func selectionChanged() {}
+    /// Plays nothing.
+    @objc(selectionChangedAtLocation:) func selectionChanged(at location: CGPoint) {}
+}
+
+@objc @implementation
+extension UICanvasFeedbackGenerator {
+    /// Plays nothing: there is no haptic engine.
+    @objc(alignmentOccurredAtLocation:) func alignmentOccurred(at location: CGPoint) {}
+    /// Plays nothing.
+    @objc(pathCompletedAtLocation:) func pathCompleted(at location: CGPoint) {}
+}
+
+/// A generator's view, held weakly.
+final class FeedbackRecord {
+    weak var view: UIView?
+}
