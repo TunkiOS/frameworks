@@ -49,6 +49,11 @@
 @implementation UISceneAccessoryRegistration
 @synthesize enabled = _enabled;
 
+// Made only by a view controller's registerSceneAccessory:, as the public init is unavailable.
+- (instancetype)initForAccessory {
+    return [super init];
+}
+
 // No accessory hardware is attached here.
 - (BOOL)isAvailable {
     return NO;
