@@ -40,6 +40,7 @@ These work, but not as fully as they could:
 - Of several viewports or scissor rectangles, the first is used. Vertices are never amplified, and depth is always clipped.
 - Handles of shared events and textures work only in the program that made them.
 - Exports that no public header declares are missing.
+- iOS: it is only known to build.
 
 ## Checking
 
@@ -50,4 +51,5 @@ swift test --filter MetalPrivateTests
 TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh Metal
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh Metal .build/scaffolds/Metal
 Scripts/check-scaffold.py Metal
+FRAMEWORK_TARGET=arm64-apple-ios18.0 Scripts/build-implemented-framework.sh Metal .build/ios
 ```

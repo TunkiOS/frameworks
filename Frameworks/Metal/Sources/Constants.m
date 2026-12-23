@@ -30,9 +30,11 @@ MTLCommonCounter _Nonnull MTLCommonCounterVertexCycles = @"VertexCycles";
 MTLCommonCounter _Nonnull MTLCommonCounterVertexInvocations = @"VertexInvocations";
 const NSErrorDomain _Nonnull MTLCounterErrorDomain = @"MTLCounterErrorDomain";
 const NSErrorDomain _Nonnull MTLDeviceErrorDomain = @"MTLDeviceErrorDomain";
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 const MTLDeviceNotificationName MTLDeviceRemovalRequestedNotification = @"MTLDeviceRemovalRequested";
 const MTLDeviceNotificationName MTLDeviceWasAddedNotification = @"MTLDeviceWasAdded";
 const MTLDeviceNotificationName MTLDeviceWasRemovedNotification = @"MTLDeviceWasRemoved";
+#endif
 const NSErrorDomain _Nonnull MTLDynamicLibraryDomain = @"MTLDynamicLibraryDomain";
 const NSErrorDomain _Nonnull MTLIOErrorDomain = @"MTLIOError";
 const NSErrorDomain _Nonnull MTLLibraryErrorDomain = @"MTLLibraryErrorDomain";

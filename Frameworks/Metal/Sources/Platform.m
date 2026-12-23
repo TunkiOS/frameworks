@@ -116,11 +116,13 @@ id<MTLDevice> MTLCreateSystemDefaultDevice(void) { return Devices().firstObject;
 NSArray<id<MTLDevice>> *MTLCopyAllDevices(void) { return Devices(); }
 
 // Devices don't come and go, so the handler is never called.
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 NSArray<id<MTLDevice>> *MTLCopyAllDevicesWithObserver(id<NSObject> *observer, MTLDeviceNotificationHandler handler) {
     if (observer) *observer = [NSObject new];
     return Devices();
 }
 void MTLRemoveDeviceObserver(id<NSObject> observer) {}
+#endif
 
 #pragma mark Compressed files
 
