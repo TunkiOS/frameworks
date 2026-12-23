@@ -1,0 +1,4 @@
+module ToneLibrary {
+    umbrella header "ToneLibrary/ToneLibrary.h"
+    export *
+}
