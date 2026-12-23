@@ -35,8 +35,19 @@ public struct UITraitOverrides : UIKit.UIMutableTraits {
   var _entries: [Swift.ObjectIdentifier: _Entry] = [:]
   /// The traits overridden, in the order they were first set.
   var _order: [Swift.ObjectIdentifier] = []
+  /// The Objective-C overrides of the object these belong to, which every
+  /// change is passed on to, so that it reaches the object's traits.
+  var _objc: (any __UITraitOverrides)?
   /// Overrides with no trait set.
   init() {}
+  /// Passes a change of a system trait on to the object's Objective-C
+  /// overrides; a trait the program defines has no Objective-C class yet and
+  /// stays in these overrides only.
+  func _writeThrough<T: UIKit.UITraitDefinition>(_ trait: T.Type, _ change: (inout _UIMutableTraitsBridge) -> Swift.Void) {
+    guard let _objc, NSClassFromString(T.identifier) is any __UITraitDefinition.Type else { return }
+    var bridge = _UIMutableTraitsBridge(storage: _UIObjCMutableTraits(traits: _objc))
+    change(&bridge)
+  }
   /// Whether the trait has a value set, unspecified included.
   public func contains(_ trait: UIKit.UITrait) -> Swift.Bool { _entries[Swift.ObjectIdentifier(trait)] != nil }
   /// Takes the trait's value out; a trait with none is left as it is.
@@ -44,6 +55,7 @@ public struct UITraitOverrides : UIKit.UIMutableTraits {
     let key = Swift.ObjectIdentifier(trait)
     guard _entries.removeValue(forKey: key) != nil else { return }
     _order.removeAll { $0 == key }
+    if let found = NSClassFromString(trait.identifier) as? any __UITraitDefinition.Type { _objc?.removeTrait(found) }
   }
   /// The value set for a trait.
   func _value<T: UIKit.UITraitDefinition>(_ trait: T.Type) -> T.Value {
@@ -64,82 +76,82 @@ public struct UITraitOverrides : UIKit.UIMutableTraits {
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == CoreFoundation.CGFloat? {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Double {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Double? {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Int {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Int? {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value == Swift.Bool {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == CoreFoundation.CGFloat {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Double {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit._UICustomRawRepresentableTraitDefinition, T._CustomRawValue == Swift.Int {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == CoreFoundation.CGFloat {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Double {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
   /// The value set for a trait; setting one adds it.
   public subscript<T>(trait: T.Type) -> T.Value where T : UIKit.UITraitDefinition, T.Value : Swift.RawRepresentable, T.Value.RawValue == Swift.Int {
     get { _value(trait) }
-    set { _set(trait, newValue) }
+    set { _set(trait, newValue); _writeThrough(trait) { $0[trait] = newValue } }
   }
 }
 /// The system trait TabAccessoryEnvironment; its values are recorded from the system's.
@@ -804,12 +816,18 @@ extension UIKit.UITraitOverrides : Swift.CustomStringConvertible, Swift.CustomDe
 extension UIView : UIKit.UITraitChangeObservable {
   /// The traits this object overrides for what it contains.
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges<Self>(_ traits: [UIKit.UITrait], handler: @escaping UIView.TraitChangeHandler<Self>) -> any UITraitChangeRegistration where Self : UITraitEnvironment { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges<Self>(_ traits: [UIKit.UITrait], handler: @escaping UIView.TraitChangeHandler<Self>) -> any UITraitChangeRegistration where Self : UITraitEnvironment {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits)) { environment, previous in handler(environment as! Self, previous) }
+  }
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], target: Any, action: ObjectiveC.Selector) -> any UITraitChangeRegistration { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], target: Any, action: ObjectiveC.Selector) -> any UITraitChangeRegistration {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits), withTarget: target, action: action)
+  }
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], action: ObjectiveC.Selector) -> any UITraitChangeRegistration { fatalError("not implemented") }
-  @_Concurrency.MainActor public func unregisterForTraitChanges(_ registration: any UITraitChangeRegistration) { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], action: ObjectiveC.Selector) -> any UITraitChangeRegistration {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits), withAction: action)
+  }
+  @_Concurrency.MainActor public func unregisterForTraitChanges(_ registration: any UITraitChangeRegistration) { __unregisterForTraitChanges(registration) }
   @_Concurrency.MainActor @preconcurrency public var traitOverrides: UIKit.UITraitOverrides {
     get { _UITraitOverridesStore.overrides(of: self) }
     set { _UITraitOverridesStore.setOverrides(newValue, of: self) }
@@ -820,12 +838,18 @@ extension UIView : UIKit.UITraitChangeObservable {
 extension UIViewController : UIKit.UITraitChangeObservable {
   /// The traits this object overrides for what it contains.
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges<Self>(_ traits: [UIKit.UITrait], handler: @escaping UIViewController.TraitChangeHandler<Self>) -> any UITraitChangeRegistration where Self : UITraitEnvironment { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges<Self>(_ traits: [UIKit.UITrait], handler: @escaping UIViewController.TraitChangeHandler<Self>) -> any UITraitChangeRegistration where Self : UITraitEnvironment {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits)) { environment, previous in handler(environment as! Self, previous) }
+  }
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], target: Any, action: ObjectiveC.Selector) -> any UITraitChangeRegistration { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], target: Any, action: ObjectiveC.Selector) -> any UITraitChangeRegistration {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits), withTarget: target, action: action)
+  }
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], action: ObjectiveC.Selector) -> any UITraitChangeRegistration { fatalError("not implemented") }
-  @_Concurrency.MainActor public func unregisterForTraitChanges(_ registration: any UITraitChangeRegistration) { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], action: ObjectiveC.Selector) -> any UITraitChangeRegistration {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits), withAction: action)
+  }
+  @_Concurrency.MainActor public func unregisterForTraitChanges(_ registration: any UITraitChangeRegistration) { __unregisterForTraitChanges(registration) }
   @_Concurrency.MainActor @preconcurrency public var traitOverrides: UIKit.UITraitOverrides {
     get { _UITraitOverridesStore.overrides(of: self) }
     set { _UITraitOverridesStore.setOverrides(newValue, of: self) }
@@ -836,12 +860,18 @@ extension UIViewController : UIKit.UITraitChangeObservable {
 extension UIPresentationController : UIKit.UITraitChangeObservable {
   /// The traits this object overrides for what it contains.
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges<Self>(_ traits: [UIKit.UITrait], handler: @escaping UIPresentationController.TraitChangeHandler<Self>) -> any UITraitChangeRegistration where Self : UITraitEnvironment { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges<Self>(_ traits: [UIKit.UITrait], handler: @escaping UIPresentationController.TraitChangeHandler<Self>) -> any UITraitChangeRegistration where Self : UITraitEnvironment {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits)) { environment, previous in handler(environment as! Self, previous) }
+  }
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], target: Any, action: ObjectiveC.Selector) -> any UITraitChangeRegistration { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], target: Any, action: ObjectiveC.Selector) -> any UITraitChangeRegistration {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits), withTarget: target, action: action)
+  }
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], action: ObjectiveC.Selector) -> any UITraitChangeRegistration { fatalError("not implemented") }
-  @_Concurrency.MainActor public func unregisterForTraitChanges(_ registration: any UITraitChangeRegistration) { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], action: ObjectiveC.Selector) -> any UITraitChangeRegistration {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits), withAction: action)
+  }
+  @_Concurrency.MainActor public func unregisterForTraitChanges(_ registration: any UITraitChangeRegistration) { __unregisterForTraitChanges(registration) }
   @_Concurrency.MainActor @preconcurrency public var traitOverrides: UIKit.UITraitOverrides {
     get { _UITraitOverridesStore.overrides(of: self) }
     set { _UITraitOverridesStore.setOverrides(newValue, of: self) }
@@ -852,12 +882,18 @@ extension UIPresentationController : UIKit.UITraitChangeObservable {
 extension UIWindowScene : UIKit.UITraitChangeObservable {
   /// The traits this object overrides for what it contains.
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges<Self>(_ traits: [UIKit.UITrait], handler: @escaping UIWindowScene.TraitChangeHandler<Self>) -> any UITraitChangeRegistration where Self : UITraitEnvironment { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges<Self>(_ traits: [UIKit.UITrait], handler: @escaping UIWindowScene.TraitChangeHandler<Self>) -> any UITraitChangeRegistration where Self : UITraitEnvironment {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits)) { environment, previous in handler(environment as! Self, previous) }
+  }
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], target: Any, action: ObjectiveC.Selector) -> any UITraitChangeRegistration { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], target: Any, action: ObjectiveC.Selector) -> any UITraitChangeRegistration {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits), withTarget: target, action: action)
+  }
   @discardableResult
-  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], action: ObjectiveC.Selector) -> any UITraitChangeRegistration { fatalError("not implemented") }
-  @_Concurrency.MainActor public func unregisterForTraitChanges(_ registration: any UITraitChangeRegistration) { fatalError("not implemented") }
+  @_Concurrency.MainActor public func registerForTraitChanges(_ traits: [UIKit.UITrait], action: ObjectiveC.Selector) -> any UITraitChangeRegistration {
+    __registerForTraitChanges(_UISystemTraits.classes(of: traits), withAction: action)
+  }
+  @_Concurrency.MainActor public func unregisterForTraitChanges(_ registration: any UITraitChangeRegistration) { __unregisterForTraitChanges(registration) }
   @_Concurrency.MainActor @preconcurrency public var traitOverrides: UIKit.UITraitOverrides {
     get { _UITraitOverridesStore.overrides(of: self) }
     set { _UITraitOverridesStore.setOverrides(newValue, of: self) }
@@ -877,7 +913,35 @@ private enum _UITraitOverridesStore {
   static let key = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
 
   static func overrides(of object: AnyObject) -> UITraitOverrides {
-    (objc_getAssociatedObject(object, key) as? Box)?.overrides ?? UITraitOverrides()
+    var found = (objc_getAssociatedObject(object, key) as? Box)?.overrides ?? UITraitOverrides()
+    found._objc = objcOverrides(of: object)
+    if let objc = found._objc { syncStyle(&found, from: objc) }
+    return found
+  }
+
+  /// Takes the interface style from the Objective-C overrides, which
+  /// `overrideUserInterfaceStyle` writes to without passing through here.
+  static func syncStyle(_ overrides: inout UITraitOverrides, from objc: any __UITraitOverrides) {
+    let style = UITraitUserInterfaceStyle.self
+    if objc.containsTrait(__UITraitUserInterfaceStyle.self) {
+      let value = _UIMutableTraitsBridge(storage: _UIObjCMutableTraits(traits: objc))[style]
+      overrides._set(style, value)
+    } else if overrides.contains(style) {
+      let key = Swift.ObjectIdentifier(style)
+      overrides._entries.removeValue(forKey: key)
+      overrides._order.removeAll { $0 == key }
+    }
+  }
+
+  /// The Objective-C overrides the object keeps.
+  static func objcOverrides(of object: AnyObject) -> (any __UITraitOverrides)? {
+    switch object {
+    case let view as UIView: return view.__traitOverrides
+    case let controller as UIViewController: return controller.__traitOverrides
+    case let presentation as UIPresentationController: return presentation.__traitOverrides
+    case let scene as UIWindowScene: return scene.__traitOverrides
+    default: return nil
+    }
   }
 
   static func setOverrides(_ overrides: UITraitOverrides, of object: AnyObject) {
@@ -1092,6 +1156,18 @@ enum _UISystemTraits {
     if #available(iOS 27.0, *) { traits.append(UITraitSystemPrefersReducedResourceUsage.self) }
     return Swift.Dictionary(uniqueKeysWithValues: traits.map { ($0.identifier, $0) })
   }()
+
+  /// The Objective-C trait classes of Swift trait types, by identifier. A
+  /// trait the program defines has none yet and stops here.
+  @available(iOS 17.0, tvOS 17.0, *)
+  static func classes(of traits: [UITrait]) -> [any __UITraitDefinition.Type] {
+    traits.map { trait in
+      guard let found = NSClassFromString(trait.identifier) as? any __UITraitDefinition.Type else {
+        fatalError("Traits defined by the program are not supported yet: \(trait.identifier)")
+      }
+      return found
+    }
+  }
 
   /// The Swift trait types of Objective-C trait classes, leaving out any
   /// without one.
