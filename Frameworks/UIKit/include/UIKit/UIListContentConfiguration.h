@@ -139,11 +139,11 @@ API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR 
 
 @interface UIListContentConfiguration (UIListContentConfigurationFactories)
 /// A cell's content.
-+ (instancetype)cellConfiguration;
++ (instancetype)cellConfiguration API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 /// A cell's content with the secondary text close below the text.
-+ (instancetype)subtitleCellConfiguration;
++ (instancetype)subtitleCellConfiguration API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 /// A cell's content with the secondary text at the trailing edge.
-+ (instancetype)valueCellConfiguration;
++ (instancetype)valueCellConfiguration API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 /// A section header's content.
 + (instancetype)headerConfiguration API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
 /// A section footer's content.
@@ -153,9 +153,9 @@ API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR 
 /// An extra prominent inset grouped header's content.
 + (instancetype)extraProminentInsetGroupedHeaderConfiguration API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
 /// An accompanied sidebar cell's content.
-+ (instancetype)accompaniedSidebarCellConfiguration API_UNAVAILABLE(tvos, watchos);
++ (instancetype)accompaniedSidebarCellConfiguration API_UNAVAILABLE(tvos, watchos) API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 /// An accompanied sidebar cell's content with a secondary text.
-+ (instancetype)accompaniedSidebarSubtitleCellConfiguration API_UNAVAILABLE(tvos, watchos);
++ (instancetype)accompaniedSidebarSubtitleCellConfiguration API_UNAVAILABLE(tvos, watchos) API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 /// A sidebar cell's content.
 + (instancetype)sidebarCellConfiguration API_DEPRECATED_WITH_REPLACEMENT("cellConfiguration", ios(14.0, 18.0)) API_UNAVAILABLE(tvos, watchos);
 /// A sidebar cell's content with a secondary text.
