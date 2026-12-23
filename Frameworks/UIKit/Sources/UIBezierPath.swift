@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import UIKitPrivate
 
 // UIBezierPath: a Core Graphics path with the attributes it is filled and
 // stroked with, drawn into the current context.
@@ -221,6 +222,60 @@ extension UIBezierPath {
         if let pattern { for (index, length) in record.dash.enumerated() { pattern[index] = length } }
         count?.pointee = record.dash.count
         phase?.pointee = record.dashPhase
+    }
+
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Writes the outline and the attributes under the keys the system uses.
+    @objc(encodeWithCoder:) public func encode(with coder: NSCoder) {
+        var elements: [PathArchive.Element] = []
+        record.path.applyWithBlock { element in
+            let kind = Int(element.pointee.type.rawValue)
+            let count = kind == 4 ? 0 : kind == 3 ? 3 : kind == 2 ? 2 : 1
+            let points = (0..<count).map { PathArchive.Point(x: Double(element.pointee.points[$0].x), y: Double(element.pointee.points[$0].y)) }
+            elements.append(PathArchive.Element(kind: kind, points: points))
+        }
+        coder.encode(NSMutableData(bytes: PathArchive.encode(elements), length: PathArchive.encode(elements).count), forKey: "UIBezierPathCGPathDataKey")
+        coder.encode(Double(record.lineWidth), forKey: "UIBezierPathLineWidthKey")
+        coder.encode(Int(record.lineCap.rawValue), forKey: "UIBezierPathLineCapStyleKey")
+        coder.encode(Int(record.lineJoin.rawValue), forKey: "UIBezierPathLineJoinStyleKey")
+        coder.encode(Double(record.miterLimit), forKey: "UIBezierPathMiterLimitKey")
+        coder.encode(Double(record.flatness), forKey: "UIBezierPathFlatnessKey")
+        coder.encode(record.evenOdd, forKey: "UIBezierPathUsesEvenOddFillRuleKey")
+        coder.encode(Double(record.dashPhase), forKey: "UIBezierPathLineDashPhaseKey")
+        coder.encode(record.dash.count, forKey: "UIBezierPathLineDashPatternCountKey")
+        if !record.dash.isEmpty {
+            let floats = record.dash.map { Float($0) }
+            coder.encode(floats.withUnsafeBytes { Data($0) }, forKey: "UIBezierPathLineDashPatternKey")
+        }
+    }
+
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        if let data = coder.decodeObject(of: NSData.self, forKey: "UIBezierPathCGPathDataKey") as Data? {
+            guard let elements = PathArchive.decode(Array(data)) else { return nil }
+            for element in elements {
+                let points = element.points.map { CGPoint(x: $0.x, y: $0.y) }
+                switch element.kind {
+                case 0: record.path.move(to: points[0])
+                case 1: record.path.addLine(to: points[0])
+                case 2: record.path.addQuadCurve(to: points[1], control: points[0])
+                case 3: record.path.addCurve(to: points[2], control1: points[0], control2: points[1])
+                default: record.path.closeSubpath()
+                }
+            }
+        }
+        if coder.containsValue(forKey: "UIBezierPathLineWidthKey") { record.lineWidth = CGFloat(coder.decodeDouble(forKey: "UIBezierPathLineWidthKey")) }
+        record.lineCap = CGLineCap(rawValue: Int32(coder.decodeInteger(forKey: "UIBezierPathLineCapStyleKey"))) ?? .butt
+        record.lineJoin = CGLineJoin(rawValue: Int32(coder.decodeInteger(forKey: "UIBezierPathLineJoinStyleKey"))) ?? .miter
+        if coder.containsValue(forKey: "UIBezierPathMiterLimitKey") { record.miterLimit = CGFloat(coder.decodeDouble(forKey: "UIBezierPathMiterLimitKey")) }
+        if coder.containsValue(forKey: "UIBezierPathFlatnessKey") { record.flatness = CGFloat(coder.decodeDouble(forKey: "UIBezierPathFlatnessKey")) }
+        record.evenOdd = coder.decodeBool(forKey: "UIBezierPathUsesEvenOddFillRuleKey")
+        record.dashPhase = CGFloat(coder.decodeDouble(forKey: "UIBezierPathLineDashPhaseKey"))
+        if let data = coder.decodeObject(of: NSData.self, forKey: "UIBezierPathLineDashPatternKey") as Data? {
+            let count = min(coder.decodeInteger(forKey: "UIBezierPathLineDashPatternCountKey"), data.count / 4)
+            record.dash = data.withUnsafeBytes { raw in (0..<count).map { CGFloat(raw.loadUnaligned(fromByteOffset: $0 * 4, as: Float.self)) } }
+        }
     }
 
     /// A copy has the path and the attributes.

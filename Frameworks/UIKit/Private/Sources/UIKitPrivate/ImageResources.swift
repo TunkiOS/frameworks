@@ -62,6 +62,10 @@ public struct SymbolConfigurationValues: Hashable {
     public var textStyle: String?
     /// How the symbol's layers are colored, if the configuration says.
     public var coloring: SymbolColoring?
+    /// How a variable value shows (0 automatic, 1 color, 2 draw).
+    public var variableValueMode = 0
+    /// How colors fill the symbol (0 automatic, 1 flat, 2 gradient).
+    public var colorRenderingMode = 0
     /// A configuration that sets nothing.
     public init() {}
 
@@ -80,6 +84,8 @@ public struct SymbolConfigurationValues: Hashable {
         if other.weight != 0 { made.weight = other.weight }
         if other.scale != 0 { made.scale = other.scale }
         if let coloring = other.coloring { made.coloring = coloring }
+        if other.variableValueMode != 0 { made.variableValueMode = other.variableValueMode }
+        if other.colorRenderingMode != 0 { made.colorRenderingMode = other.colorRenderingMode }
         return made
     }
 
@@ -90,6 +96,8 @@ public struct SymbolConfigurationValues: Hashable {
         if other.weight != 0 { made.weight = 0 }
         if other.scale != 0 { made.scale = 0 }
         if other.coloring != nil { made.coloring = nil }
+        if other.variableValueMode != 0 { made.variableValueMode = 0 }
+        if other.colorRenderingMode != 0 { made.colorRenderingMode = 0 }
         return made
     }
 

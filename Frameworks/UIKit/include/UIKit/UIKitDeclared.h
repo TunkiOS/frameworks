@@ -6,4 +6,3 @@
 #import <UIKit/UIKitDeclaredClasses3.h>
 #import <UIKit/UIKitDeclaredClasses4.h>
 #import <UIKit/UIKitDeclaredClasses5.h>
-#import <UIKit/UIKitDeclaredClasses6.h>

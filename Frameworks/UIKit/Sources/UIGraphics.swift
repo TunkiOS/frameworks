@@ -41,12 +41,23 @@ enum GraphicsContexts {
 
     /// A bitmap of a size in points at a scale, in sRGB, drawn into from its top left with y growing downward.
     /// An opaque bitmap starts black, a transparent one clear. Nil when the size has no pixels.
-    static func makeBitmapContext(size: CGSize, scale: CGFloat, opaque: Bool) -> CGContext? {
+    /// An extended bitmap holds 16-bit floating-point extended sRGB, for colors outside sRGB.
+    static func makeBitmapContext(size: CGSize, scale: CGFloat, opaque: Bool, extended: Bool = false) -> CGContext? {
         let width = Int((size.width * scale).rounded(.up)), height = Int((size.height * scale).rounded(.up))
-        guard width > 0, height > 0, width < 1 << 15, height < 1 << 15, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
-        let info = opaque ? CGImageAlphaInfo.noneSkipFirst : CGImageAlphaInfo.premultipliedFirst
-        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
-                                      bitmapInfo: info.rawValue) else { return nil }
+        guard width > 0, height > 0, width < 1 << 15, height < 1 << 15,
+              let space = CGColorSpace(name: extended ? CGColorSpace.extendedSRGB : CGColorSpace.sRGB) else { return nil }
+        let bits: Int
+        let info: UInt32
+        if extended {
+            bits = 16
+            info = (opaque ? CGImageAlphaInfo.noneSkipLast : CGImageAlphaInfo.premultipliedLast).rawValue
+                | CGBitmapInfo.floatComponents.rawValue | CGBitmapInfo.byteOrder16Little.rawValue
+        } else {
+            bits = 8
+            info = (opaque ? CGImageAlphaInfo.noneSkipFirst : CGImageAlphaInfo.premultipliedFirst).rawValue
+        }
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: bits, bytesPerRow: 0, space: space,
+                                      bitmapInfo: info) else { return nil }
         if opaque {
             context.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
             context.fill(CGRect(x: 0, y: 0, width: width, height: height))

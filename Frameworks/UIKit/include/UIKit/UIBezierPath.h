@@ -20,7 +20,10 @@ typedef NS_OPTIONS(NSUInteger, UIRectCorner) {
 /// A Core Graphics path together with how it is filled and stroked: line
 /// width, caps, joins, dashes and fill rule. Drawing goes to the current context.
 NS_SWIFT_UI_ACTOR
-@interface UIBezierPath : NSObject <NSCopying>
+@interface UIBezierPath : NSObject <NSCopying, NSSecureCoding>
+
+/// A path read from an archive: its outline and how it is filled and stroked.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 
 /// An empty path.
 + (instancetype)bezierPath NS_SWIFT_NAME(_compatPath());

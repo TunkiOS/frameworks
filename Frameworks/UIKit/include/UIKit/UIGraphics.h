@@ -34,6 +34,25 @@ CG_EXTERN void UIRectFrameUsingBlendMode(CGRect rect, CGBlendMode blendMode);
 /// Limits later drawing in the current context to a rectangle.
 CG_EXTERN void UIRectClip(CGRect rect);
 
+/// Starts a PDF context that writes into the data; empty bounds give US Letter pages.
+CG_EXTERN void UIGraphicsBeginPDFContextToData(NSMutableData *data, CGRect bounds, NSDictionary * _Nullable documentInfo);
+/// Starts a PDF context that writes a file; raises when the file cannot be made.
+CG_EXTERN BOOL UIGraphicsBeginPDFContextToFile(NSString *path, CGRect bounds, NSDictionary * _Nullable documentInfo);
+/// Ends the current page, if any, and begins one of the context's bounds.
+CG_EXTERN void UIGraphicsBeginPDFPage(void);
+/// Ends the current page, if any, and begins one of the bounds.
+CG_EXTERN void UIGraphicsBeginPDFPageWithInfo(CGRect bounds, NSDictionary * _Nullable pageInfo);
+/// Ends the page and the document and makes the context before it current.
+CG_EXTERN void UIGraphicsEndPDFContext(void);
+/// The bounds of the current PDF page, or zero with no PDF context.
+CG_EXTERN CGRect UIGraphicsGetPDFContextBounds(void);
+/// Makes a rectangle of the current page a link to a URL.
+CG_EXTERN void UIGraphicsSetPDFContextURLForRect(NSURL *url, CGRect rect);
+/// Names a point of the current page as a destination.
+CG_EXTERN void UIGraphicsAddPDFContextDestinationAtPoint(NSString *name, CGPoint point);
+/// Makes a rectangle of the current page a link to a named destination.
+CG_EXTERN void UIGraphicsSetPDFContextDestinationForRect(NSString *name, CGRect rect);
+
 CF_EXTERN_C_END
 
 NS_ASSUME_NONNULL_END

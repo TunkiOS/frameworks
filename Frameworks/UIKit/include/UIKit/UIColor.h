@@ -1,14 +1,27 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
+#import <CoreImage/CoreImage.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class UIImage, UITraitCollection;
 
+/// How strongly a color stands out, from the color itself to the faintest.
+typedef NS_ENUM(NSInteger, UIColorProminence) {
+    /// The color as it is.
+    UIColorProminencePrimary,
+    /// A fainter form, for secondary content.
+    UIColorProminenceSecondary,
+    /// A fainter form still.
+    UIColorProminenceTertiary,
+    /// The faintest form.
+    UIColorProminenceQuaternary,
+} NS_SWIFT_NAME(UIColor.Prominence) API_AVAILABLE(visionos(2.0), ios(18.0), tvos(18.0)) API_UNAVAILABLE(watchos);
+
 /// An immutable color in the sRGB space, or a shade of gray, with an opacity.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(2.0), macCatalyst(13.1))
-@interface UIColor : NSObject <NSCopying>
+@interface UIColor : NSObject <NSCopying, NSSecureCoding>
 
 /// A color from red, green, blue and opacity, each from 0 to 1.
 - (UIColor *)initWithRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(2.0), macCatalyst(13.1));
@@ -19,6 +32,9 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 /// A color with the components of a Core Graphics color.
 - (UIColor *)initWithCGColor:(CGColorRef)cgColor API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 
+/// A color read from an archive; a system color reads back as itself.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+
 /// The same as `initWithRed:green:blue:alpha:`.
 + (UIColor *)colorWithRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha NS_SWIFT_NAME(color(red:green:blue:alpha:)) API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// The same as `initWithWhite:alpha:`.
@@ -27,7 +43,7 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 + (UIColor *)colorWithHue:(CGFloat)hue saturation:(CGFloat)saturation brightness:(CGFloat)brightness alpha:(CGFloat)alpha NS_SWIFT_NAME(color(hue:saturation:brightness:alpha:)) API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// The same as `initWithCGColor:`.
 + (UIColor *)colorWithCGColor:(CGColorRef)cgColor NS_SWIFT_NAME(color(cgColor:)) API_AVAILABLE(ios(2.0), macCatalyst(13.1));
-/// A color of the Display P3 values, taken as the same numbers in sRGB.
+/// A color of Display P3 components, as `initWithDisplayP3Red:green:blue:alpha:` makes it.
 + (UIColor *)colorWithDisplayP3Red:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha NS_SWIFT_NAME(color(displayP3Red:green:blue:alpha:)) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 
 /// The basic colors.
@@ -186,6 +202,58 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 /// Makes this color both the fill and the stroke color of the current context.
 - (void)set API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 
+@end
+
+/// Colors in other spaces and ranges, archiving, and prominence.
+@interface UIColor (UIColorSpacesAndCoding)
+
+/// A color of Display P3 components, kept as the extended sRGB color that
+/// shows the same.
+- (UIColor *)initWithDisplayP3Red:(CGFloat)displayP3Red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+/// A color of a Core Image color's components.
++ (UIColor *)colorWithCIColor:(CIColor *)ciColor NS_SWIFT_NAME(color(ciColor:)) API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+/// A color of a Core Image color's components, which keeps that color.
+- (UIColor *)initWithCIColor:(CIColor *)ciColor API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+/// The Core Image color the color was made from; any other color raises
+/// an invalid argument exception.
+@property (nonatomic, readonly) CIColor *CIColor API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+
+/// A brighter-than-white color: the components in linear light times two to
+/// the power of the exposure.
+- (UIColor *)initWithRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha exposure:(CGFloat)exposure API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+/// The same as `initWithRed:green:blue:alpha:exposure:`.
++ (UIColor *)colorWithRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha exposure:(CGFloat)exposure NS_SWIFT_NAME(color(red:green:blue:alpha:exposure:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+/// A brighter-than-white color: the components in linear light times the
+/// linear exposure, which is at least 1.
+- (UIColor *)initWithRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha linearExposure:(CGFloat)linearExposure API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+/// The same as `initWithRed:green:blue:alpha:linearExposure:`.
++ (UIColor *)colorWithRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha linearExposure:(CGFloat)linearExposure NS_SWIFT_NAME(color(red:green:blue:alpha:linearExposure:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+/// The same components taken against another peak white.
+- (UIColor *)colorByApplyingContentHeadroom:(CGFloat)contentHeadroom API_AVAILABLE(ios(26.0), macCatalyst(26.0)) NS_SWIFT_NAME(applyingContentHeadroom(_:));
+/// The linear exposure the color was made with; 1 for an ordinary color.
+@property (nonatomic, readonly, assign) CGFloat linearExposure API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+/// The ordinary color an exposed color was made from; an ordinary color is itself.
+@property (nonatomic, readonly, copy) UIColor *standardDynamicRangeColor API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+
+/// The color in a fainter form; primary is the color itself.
+- (UIColor *)colorWithProminence:(UIColorProminence)prominence API_AVAILABLE(visionos(2.0), ios(18.0), tvos(18.0)) API_UNAVAILABLE(watchos);
+/// The prominence the color was made with.
+@property (nonatomic, readonly) UIColorProminence prominence API_AVAILABLE(visionos(2.0), ios(18.0), tvos(18.0)) API_UNAVAILABLE(watchos);
+
+/// A short spoken name of the color, such as "dark red".
+@property (nonatomic, readonly) NSString *accessibilityName API_AVAILABLE(ios(14.0), macCatalyst(14.0));
+
+/// The old scroll view texture, as a flat gray.
+@property (class, nonatomic, readonly) UIColor *scrollViewTexturedBackgroundColor API_UNAVAILABLE(tvos);
+/// The old page-curl background, as a flat gray.
+@property (class, nonatomic, readonly) UIColor *underPageBackgroundColor API_UNAVAILABLE(tvos);
+/// The old flipside background, as a flat dark gray.
+@property (class, nonatomic, readonly) UIColor *viewFlipsideBackgroundColor API_UNAVAILABLE(tvos);
+
+@end
+
+/// Colors passed between apps by item providers, as archives.
+@interface UIColor (UINSItemProvider) <NSItemProviderReading, NSItemProviderWriting>
 @end
 
 NS_ASSUME_NONNULL_END

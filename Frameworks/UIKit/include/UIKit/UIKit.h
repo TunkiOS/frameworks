@@ -184,4 +184,16 @@
 #import <UIKit/UIWindowSceneMembers.h>
 #import <UIKit/UIWebView.h>
 #import <UIKit/UIWindowSceneActivation.h>
+#import <UIKit/UIVisualEffect.h>
+#import <UIKit/UIBlurEffect.h>
+#import <UIKit/UIVibrancyEffect.h>
+#import <UIKit/UIGlassEffect.h>
+#import <UIKit/UIVisualEffectView.h>
+#import <UIKit/UIBackgroundExtensionView.h>
+#import <UIKit/UIGraphicsPDFRenderer.h>
+#import <UIKit/UIImageAsset.h>
+#import <UIKit/NSDataAsset.h>
+#import <UIKit/UIViewSnapshotting.h>
+#import <UIKit/UIImageReader.h>
+#import <UIKit/UISymbolContentTransition.h>
 #import <UIKit/UIKitDeclared.h>

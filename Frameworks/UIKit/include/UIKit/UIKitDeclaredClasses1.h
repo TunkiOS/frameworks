@@ -208,14 +208,6 @@
 + (id)flexibleSpacing:(double)a0 NS_SWIFT_NAME(flexible(_:));
 @end
 
-@interface NSDataAsset : NSObject <NSCopying>
-@property (copy, nonatomic, readonly) NSData *data;
-@property (copy, nonatomic, readonly) NSString *name;
-@property (copy, nonatomic, readonly) NSString *typeIdentifier;
-- (id)initWithName:(id)a0;
-- (id)initWithName:(id)a0 bundle:(id)a1;
-@end
-
 NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceSectionTransaction : NSObject
 @property (nonatomic, readonly) NSOrderedCollectionDifference *difference;
 @property (nonatomic, readonly) NSDiffableDataSourceSectionSnapshot *finalSnapshot;
@@ -345,11 +337,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (nonatomic, readonly) UIShadowProperties *shadowProperties;
 @end
 
-@interface UIBackgroundExtensionView : UIView
-@property (assign, nonatomic) BOOL automaticallyPlacesContentView;
-@property (nonatomic, strong) UIView *contentView;
-@end
-
 @interface UIBandSelectionInteraction : NSObject <UIInteraction>
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 @property (nonatomic, readonly) NSInteger initialModifierFlags;
@@ -414,19 +401,6 @@ NS_REFINED_FOR_SWIFT @interface UIBarMinimization : NSObject <NSCopying, NSSecur
 @property (assign, nonatomic) NSInteger minimizationBehavior;
 @property (assign, nonatomic) NSInteger restorationBehavior;
 @property (assign, nonatomic) NSInteger safeAreaAdjustment;
-@end
-
-@interface UIBezierPath (UIKitDeclared) <NSSecureCoding>
-+ (BOOL)supportsSecureCoding;
-- (void)encodeWithCoder:(NSCoder *)a0;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-@interface UIVisualEffect : NSObject <NSCopying, NSSecureCoding>
-@end
-
-@interface UIBlurEffect : UIVisualEffect
-+ (id)effectWithStyle:(NSInteger)a0;
 @end
 
 @interface UIButton (UIKitDeclared) <NSCoding, UIAccessibilityContentSizeCategoryImageAdjusting, UISpringLoadedInteractionSupporting>
@@ -504,4 +478,67 @@ NS_REFINED_FOR_SWIFT @interface UICellAccessoryPopUpMenu : UICellAccessory
 
 NS_REFINED_FOR_SWIFT @interface UICellAccessoryReorder : UICellAccessory
 @property (nonatomic) BOOL showsVerticalSeparator;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIViewConfigurationState : NSObject <UIConfigurationState>
+@property (nonatomic, getter=isDisabled) BOOL disabled;
+@property (nonatomic, getter=isFocused) BOOL focused;
+@property (nonatomic, getter=isHighlighted) BOOL highlighted;
+@property (nonatomic, getter=isPinned) BOOL pinned;
+@property (nonatomic, getter=isSelected) BOOL selected;
+@property (nonatomic, strong) UITraitCollection *traitCollection;
+- (id)initWithCoder:(NSCoder *)a0;
+- (id)initWithTraitCollection:(id)a0;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICellConfigurationState : UIViewConfigurationState
+@property (nonatomic) NSInteger cellDragState;
+@property (nonatomic) NSInteger cellDropState;
+@property (nonatomic, getter=isEditing) BOOL editing;
+@property (nonatomic, getter=isExpanded) BOOL expanded;
+@property (nonatomic, getter=isReordering) BOOL reordering;
+@property (nonatomic, getter=isSwiped) BOOL swiped;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UICollectionLayoutListConfiguration : NSObject <NSCopying>
+@property (nonatomic, readonly) NSInteger appearance;
+@property (nonatomic, strong) UIColor *backgroundColor;
+@property (nonatomic) NSUInteger contentHuggingElements;
+@property (nonatomic) NSInteger footerMode;
+@property (nonatomic) NSInteger headerMode;
+@property (nonatomic) double headerTopPadding;
+@property (copy, nonatomic) void (^itemSeparatorHandler)(void);
+@property (copy, nonatomic) void (^leadingSwipeActionsConfigurationProvider)(void);
+@property (copy, nonatomic) UIListSeparatorConfiguration *separatorConfiguration;
+@property (nonatomic) BOOL showsSeparators;
+@property (copy, nonatomic) void (^trailingSwipeActionsConfigurationProvider)(void);
+- (id)initWithAppearance:(NSInteger)a0;
+@end
+
+@interface UICollectionLayoutSectionOrthogonalScrollingProperties : NSObject <NSCopying>
+@property (nonatomic) NSInteger bounce;
+@property (nonatomic) double decelerationRate;
+@end
+
+@interface UICollectionView (UIKitDeclared) <UIDataSourceTranslating, UISpringLoadedInteractionSupporting>
+@property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
+@property (nonatomic, weak) id<UICollectionViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
+@property (nonatomic, weak) id<UICollectionViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
+@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
+- (BOOL)beginInteractiveMovementForItemAtIndexPath:(id)a0;
+- (void)cancelInteractiveMovement;
+- (void)cancelInteractiveTransition;
+- (id)dataSourceIndexPathForPresentationIndexPath:(id)a0;
+- (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0;
+- (id)dequeueConfiguredReusableCellWithRegistration:(id)a0 forIndexPath:(id)a1 item:(id)a2 NS_REFINED_FOR_SWIFT;
+- (id)dequeueConfiguredReusableSupplementaryViewWithRegistration:(id)a0 forIndexPath:(id)a1 NS_REFINED_FOR_SWIFT;
+- (void)endInteractiveMovement;
+- (void)finishInteractiveTransition;
+- (void)performUsingPresentationValues:(void (^)(void))a0;
+- (id)presentationIndexPathForDataSourceIndexPath:(id)a0;
+- (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0;
+- (void)registerNib:(id)a0 forCellWithReuseIdentifier:(id)a1;
+- (void)registerNib:(id)a0 forSupplementaryViewOfKind:(id)a1 withReuseIdentifier:(id)a2;
+- (id)startInteractiveTransitionToCollectionViewLayout:(id)a0 completion:(void (^)(void))a1;
+- (void)updateInteractiveMovementTargetPosition:(CGPoint)a0;
 @end

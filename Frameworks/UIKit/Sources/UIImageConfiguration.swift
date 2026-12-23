@@ -1,4 +1,5 @@
 import Foundation
+import CoreText
 import UIKitPrivate
 
 // Image configurations: the traits and locale an image is for, and for
@@ -68,6 +69,30 @@ extension UIImage.Configuration {
         }
     }
 
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Writes the symbol values under the keys the system uses; values left
+    /// unspecified are not written.
+    @objc(encodeWithCoder:) public func encode(with coder: NSCoder) {
+        let symbol = record.symbol
+        if symbol.pointSize != 0 { coder.encode(symbol.pointSize, forKey: "UIPointSize") }
+        if symbol.scale != 0 { coder.encode(symbol.scale, forKey: "UISymbolScale") }
+        if symbol.weight != 0 { coder.encode(symbol.weight, forKey: "UISymbolWeight") }
+        if let style = symbol.textStyle { coder.encode(style as NSString, forKey: "UITextStyle") }
+        if symbol.variableValueMode != 0 { coder.encode(symbol.variableValueMode, forKey: "UIVariableValueMode") }
+        if symbol.colorRenderingMode != 0 { coder.encode(symbol.colorRenderingMode, forKey: "UIColorRenderingMode") }
+    }
+
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        record.symbol.pointSize = coder.decodeDouble(forKey: "UIPointSize")
+        record.symbol.scale = coder.decodeInteger(forKey: "UISymbolScale")
+        record.symbol.weight = coder.decodeInteger(forKey: "UISymbolWeight")
+        record.symbol.textStyle = coder.decodeObject(of: NSString.self, forKey: "UITextStyle") as String?
+        record.symbol.variableValueMode = coder.decodeInteger(forKey: "UIVariableValueMode")
+        record.symbol.colorRenderingMode = coder.decodeInteger(forKey: "UIColorRenderingMode")
+    }
+
     /// Configurations are immutable: a copy is the configuration itself.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
 
@@ -97,6 +122,9 @@ extension UIImage.Configuration {
 
 @objc @implementation
 extension UIImage.SymbolConfiguration {
+    /// Secure coding is restated, as the class reads itself from an archive.
+    @objc public override class var supportsSecureCoding: Bool { true }
+
     @objc(unspecifiedConfiguration) class var unspecified: UIImage.SymbolConfiguration { UIImage.SymbolConfiguration() }
 
     @objc(configurationWithScale:) class func configuration(scale: UIImage.SymbolScale) -> Self {
@@ -140,6 +168,29 @@ extension UIImage.SymbolConfiguration {
         made.record.take(from: UIImage.SymbolConfiguration(paletteColors: paletteColors).record)
         return made
     }
+
+    @objc(configurationWithTextStyle:) class func configuration(textStyle: UIFont.TextStyle) -> Self {
+        ((self as NSObject.Type).init() as! Self).making { $0.symbol.textStyle = textStyle.rawValue }
+    }
+
+    @objc(configurationWithTextStyle:scale:) class func configuration(textStyle: UIFont.TextStyle, scale: UIImage.SymbolScale) -> Self {
+        ((self as NSObject.Type).init() as! Self).making { $0.symbol.textStyle = textStyle.rawValue; $0.symbol.scale = scale.rawValue }
+    }
+
+    /// QUIRK: a font gives its point size and the symbol weight of its
+    /// weight, the same as asking for them; observed on Mac Catalyst 27.0,
+    /// pinned by runImageExtrasTests.
+    @objc(configurationWithFont:) class func configuration(font: UIFont) -> Self {
+        ((self as NSObject.Type).init() as! Self).making { $0.symbol.take(font: font) }
+    }
+
+    @objc(configurationWithFont:scale:) class func configuration(font: UIFont, scale: UIImage.SymbolScale) -> Self {
+        ((self as NSObject.Type).init() as! Self).making { $0.symbol.take(font: font); $0.symbol.scale = scale.rawValue }
+    }
+
+    @objc(_compatSetVariableValueMode:) func _compatSetVariableValueMode(_ mode: Int) { record.symbol.variableValueMode = mode }
+
+    @objc(_compatSetColorRenderingMode:) func _compatSetColorRenderingMode(_ mode: Int) { record.symbol.colorRenderingMode = mode }
 
     @objc class func configurationPreferringMulticolor() -> Self { ((self as NSObject.Type).init() as! Self).making { $0.symbol.coloring = .multicolor } }
 
@@ -203,6 +254,30 @@ extension UIImage.SymbolConfiguration {
         record.symbol.scale = scale.rawValue
     }
 
+    /// The Swift initializer for the class method `+configurationWithTextStyle`.
+    public convenience init(textStyle: UIFont.TextStyle) {
+        self.init()
+        record.symbol.textStyle = textStyle.rawValue
+    }
+
+    /// The Swift initializer for the class method `+configurationWithTextStyle:scale:`.
+    public convenience init(textStyle: UIFont.TextStyle, scale: UIImage.SymbolScale) {
+        self.init(textStyle: textStyle)
+        record.symbol.scale = scale.rawValue
+    }
+
+    /// The Swift initializer for the class method `+configurationWithFont`.
+    public convenience init(font: UIFont) {
+        self.init()
+        record.symbol.take(font: font)
+    }
+
+    /// The Swift initializer for the class method `+configurationWithFont:scale:`.
+    public convenience init(font: UIFont, scale: UIImage.SymbolScale) {
+        self.init(font: font)
+        record.symbol.scale = scale.rawValue
+    }
+
     /// The Swift initializer for the class method `+configurationWithHierarchicalColor`.
     public convenience init(hierarchicalColor: UIColor) {
         self.init()
@@ -213,5 +288,24 @@ extension UIImage.SymbolConfiguration {
     public convenience init(paletteColors: [UIColor]) {
         self.init()
         record.symbol.coloring = .palette(paletteColors)
+    }
+}
+
+extension SymbolConfigurationValues {
+    /// The point size of a font and the symbol weight nearest its weight.
+    mutating func take(font: UIFont) {
+        textStyle = nil
+        pointSize = Double(font.pointSize)
+        let fontWeight: CGFloat
+        if let dash = font.fontName.lastIndex(of: "-"), font.fontName.hasPrefix(".SF") {
+            // The system's fonts carry their weight in their names here.
+            var word = String(font.fontName[font.fontName.index(after: dash)...])
+            if word.hasSuffix("Italic") { word.removeLast(6) }
+            fontWeight = FontTable.weight(of: word.isEmpty ? "Regular" : word)
+        } else {
+            let traits = CTFontCopyTraits(CTFontCreateWithName(font.fontName as CFString, font.pointSize, nil)) as NSDictionary
+            fontWeight = (traits[kCTFontWeightTrait as String] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 0
+        }
+        weight = UIFont.Weight(fontWeight).symbolWeight().rawValue
     }
 }

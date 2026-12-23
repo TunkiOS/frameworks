@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import CoreImage
 
 // UIImage: a Core Graphics image with a scale and an orientation, drawn
 // upright into UIKit's top-left contexts, with caps for stretching, a
@@ -15,6 +16,19 @@ final class ImageRecord {
     var resizingMode = UIImage.ResizingMode.tile
     var alignmentInsets = UIEdgeInsets()
     var tintColor: UIColor?
+    /// The frames and time of an animated image.
+    var images: [UIImage]?
+    var duration: TimeInterval = 0
+    /// The baseline's distance from the bottom, if the image has one.
+    var baseline: CGFloat?
+    /// The configuration of the image, and whether it is a symbol.
+    var configuration: UIImage.Configuration?
+    var isSymbol = false
+    var flipsForRightToLeft = false
+    /// The asset the image belongs to.
+    var asset: UIImageAsset?
+    /// The Core Image image of an image made from one.
+    var ciImage: CIImage?
 
     func take(from other: ImageRecord) {
         cgImage = other.cgImage
@@ -25,6 +39,14 @@ final class ImageRecord {
         resizingMode = other.resizingMode
         alignmentInsets = other.alignmentInsets
         tintColor = other.tintColor
+        images = other.images
+        duration = other.duration
+        baseline = other.baseline
+        configuration = other.configuration
+        isSymbol = other.isSymbol
+        flipsForRightToLeft = other.flipsForRightToLeft
+        asset = other.asset
+        ciImage = other.ciImage
     }
 }
 
@@ -74,6 +96,32 @@ extension UIImage {
 
     // MARK: Registry
 
+    @objc class var supportsSecureCoding: Bool { true }
+
+    /// Writes the pixels as PNG with the scale, orientation and rendering mode.
+    @objc(encodeWithCoder:) public func encode(with coder: NSCoder) {
+        if let pixels = drawableImage, let data = ImageFiles.encode(UIImage(cgImage: pixels), type: .png, quality: nil) {
+            coder.encode(data, forKey: "UIImageData")
+        }
+        coder.encode(Double(record.scale), forKey: "UIScale")
+        coder.encode(record.orientation.rawValue, forKey: "UIImageOrientation")
+        coder.encode(record.renderingMode.rawValue, forKey: "UIRenderingMode")
+        coder.encode(record.flipsForRightToLeft, forKey: "UIImageIsFlippedInRightToLeft")
+    }
+
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        if let data = coder.decodeObject(of: NSData.self, forKey: "UIImageData") as Data?,
+           let (pixels, _) = ImageFiles.decode(data) {
+            record.cgImage = pixels
+        }
+        let scale = coder.decodeDouble(forKey: "UIScale")
+        record.scale = scale > 0 ? CGFloat(scale) : 1
+        record.orientation = UIImage.Orientation(rawValue: coder.decodeInteger(forKey: "UIImageOrientation")) ?? .up
+        record.renderingMode = UIImage.RenderingMode(rawValue: coder.decodeInteger(forKey: "UIRenderingMode")) ?? .automatic
+        record.flipsForRightToLeft = coder.decodeBool(forKey: "UIImageIsFlippedInRightToLeft")
+    }
+
     /// The image registered under the name.
     @objc(imageNamed:) class func _compatImage(named name: String) -> UIImage? {
         ImageRegistry.find(name) ?? ImageFiles.named(name, in: .main, traits: nil)
@@ -89,8 +137,15 @@ extension UIImage {
 
     /// Pixel size over scale, with the sides swapped when the image lies on its side.
     @objc var size: CGSize {
-        guard let image = record.cgImage else { return .zero }
-        let width = CGFloat(image.width) / record.scale, height = CGFloat(image.height) / record.scale
+        let pixels: CGSize
+        if let image = record.cgImage {
+            pixels = CGSize(width: image.width, height: image.height)
+        } else if let ci = record.ciImage, !ci.extent.isInfinite {
+            pixels = ci.extent.size
+        } else {
+            return .zero
+        }
+        let width = pixels.width / record.scale, height = pixels.height / record.scale
         return record.orientation.isSideways ? CGSize(width: height, height: width) : CGSize(width: width, height: height)
     }
 
@@ -161,7 +216,7 @@ extension UIImage {
 
     /// Draws in a rectangle. A template image, or one with a tint, is a stencil for the tint color or, with none, the fill color.
     @objc(drawInRect:blendMode:alpha:) func draw(in rect: CGRect, blendMode: CGBlendMode, alpha: CGFloat) {
-        guard let context = GraphicsContexts.current, record.cgImage != nil, rect.width > 0, rect.height > 0 else { return }
+        guard let context = GraphicsContexts.current, drawableImage != nil, rect.width > 0, rect.height > 0 else { return }
         context.saveGState()
         context.setBlendMode(blendMode)
         context.setAlpha(alpha)
@@ -183,7 +238,7 @@ extension UIImage {
 
     /// Fills a rectangle with the image repeated at its own size; the tiles line up with the context's origin.
     @objc(drawAsPatternInRect:) func drawAsPattern(in rect: CGRect) {
-        guard GraphicsContexts.current != nil, record.cgImage != nil else { return }
+        guard GraphicsContexts.current != nil, drawableImage != nil else { return }
         let tile = size
         guard tile.width > 0, tile.height > 0 else { return }
         GraphicsContexts.current?.saveGState()
@@ -209,8 +264,15 @@ extension UIImage {
         record.take(from: found.record)
     }
 
+    /// The pixels to draw: the Core Graphics image, or a Core Image image rendered.
+    @nonobjc final var drawableImage: CGImage? {
+        if let image = record.cgImage { return image }
+        guard let ci = record.ciImage, !ci.extent.isInfinite else { return nil }
+        return CIContext().createCGImage(ci, from: ci.extent)
+    }
+
     /// A copy whose record `change` has altered.
-    @nonobjc fileprivate func variant(_ change: (ImageRecord) -> Void) -> UIImage {
+    @nonobjc final func variant(_ change: (ImageRecord) -> Void) -> UIImage {
         let other = UIImage()
         other.record.take(from: record)
         change(other.record)
@@ -267,7 +329,7 @@ extension UIImage {
 
     /// Draws a part of the upright image (points, top left origin) so that it fills a target.
     @nonobjc private func drawPart(_ source: CGRect, into target: CGRect, context: CGContext) {
-        guard let image = record.cgImage else { return }
+        guard let image = drawableImage else { return }
         let box = size
         context.saveGState()
         if source.width != box.width || source.height != box.height { context.clip(to: target) }

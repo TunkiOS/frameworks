@@ -2,15 +2,20 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIImage.h>
+#import <UIKit/UIFontDescriptor.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class UITraitCollection, UIColor;
+@class UITraitCollection, UIColor, UIFont;
 
 /// The traits and locale an image is to be shown with.
 NS_SWIFT_NAME(UIImage.Configuration)
 API_AVAILABLE(ios(13.0), macCatalyst(13.1))
-@interface UIImageConfiguration : NSObject <NSCopying>
+@interface UIImageConfiguration : NSObject <NSCopying, NSSecureCoding>
+
+/// A configuration read from an archive: its symbol values. Traits and
+/// locales are not archived here.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
 
 /// The traits, if any.
 @property (nonatomic, nullable, readonly) UITraitCollection *traitCollection API_AVAILABLE(ios(13.0), macCatalyst(13.1));
@@ -56,6 +61,26 @@ typedef NS_ENUM(NSInteger, UIImageSymbolWeight) {
     UIImageSymbolWeightBlack API_AVAILABLE(ios(13.0), macCatalyst(13.1))
 } NS_SWIFT_NAME(UIImage.SymbolWeight) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 
+/// How a symbol shows a variable value.
+typedef NS_ENUM(NSInteger, UIImageSymbolVariableValueMode) {
+    /// As the symbol prefers.
+    UIImageSymbolVariableValueModeAutomatic = 0,
+    /// By filling layers with color.
+    UIImageSymbolVariableValueModeColor,
+    /// By drawing part of a path.
+    UIImageSymbolVariableValueModeDraw,
+} NS_SWIFT_NAME(UIImage.SymbolVariableValueMode) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+
+/// How colors fill a symbol.
+typedef NS_ENUM(NSInteger, UIImageSymbolColorRenderingMode) {
+    /// As the symbol prefers.
+    UIImageSymbolColorRenderingModeAutomatic = 0,
+    /// With flat colors.
+    UIImageSymbolColorRenderingModeFlat,
+    /// With gradients.
+    UIImageSymbolColorRenderingModeGradient,
+} NS_SWIFT_NAME(UIImage.SymbolColorRenderingMode) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+
 /// How a symbol image is drawn: its size, weight, scale and colors. Values
 /// not given are left to the context; laying one configuration over another
 /// keeps what the upper one leaves out.
@@ -71,6 +96,18 @@ API_AVAILABLE(ios(13.0), macCatalyst(13.1))
 + (instancetype)configurationWithWeight:(UIImageSymbolWeight)weight NS_SWIFT_NAME(configuration(weight:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 + (instancetype)configurationWithPointSize:(CGFloat)pointSize weight:(UIImageSymbolWeight)weight NS_SWIFT_NAME(configuration(pointSize:weight:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 + (instancetype)configurationWithPointSize:(CGFloat)pointSize weight:(UIImageSymbolWeight)weight scale:(UIImageSymbolScale)scale NS_SWIFT_NAME(configuration(pointSize:weight:scale:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// The size and weight of a text style's font, which grows with Dynamic Type.
++ (instancetype)configurationWithTextStyle:(UIFontTextStyle)textStyle NS_SWIFT_NAME(configuration(textStyle:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// The same at a scale.
++ (instancetype)configurationWithTextStyle:(UIFontTextStyle)textStyle scale:(UIImageSymbolScale)scale NS_SWIFT_NAME(configuration(textStyle:scale:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// The point size and weight of a font.
++ (instancetype)configurationWithFont:(UIFont *)font NS_SWIFT_NAME(configuration(font:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// The same at a scale.
++ (instancetype)configurationWithFont:(UIFont *)font scale:(UIImageSymbolScale)scale NS_SWIFT_NAME(configuration(font:scale:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// Sets how a variable value shows; for the factory below.
+- (void)_compatSetVariableValueMode:(NSInteger)mode;
+/// Sets how colors fill the symbol; for the factory below.
+- (void)_compatSetColorRenderingMode:(NSInteger)mode;
 /// Layers tinted from one color.
 + (instancetype)configurationWithHierarchicalColor:(UIColor *)hierarchicalColor NS_SWIFT_NAME(configuration(hierarchicalColor:)) API_AVAILABLE(ios(15.0), macCatalyst(15.0));
 /// Layers in the colors given, in order.
@@ -90,5 +127,18 @@ API_AVAILABLE(ios(13.0), macCatalyst(13.1))
 - (BOOL)isEqualToConfiguration:(nullable UIImageSymbolConfiguration *)otherConfiguration API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 
 @end
+
+/// Factories that Swift sees as initializers.
+@interface UIImageSymbolConfiguration (UIImageSymbolConfigurationModes)
+/// A configuration of how a variable value shows.
++ (instancetype)configurationWithVariableValueMode:(UIImageSymbolVariableValueMode)variableValueMode NS_SWIFT_NAME(init(variableValueMode:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+/// A configuration of how colors fill the symbol.
++ (instancetype)configurationWithColorRenderingMode:(UIImageSymbolColorRenderingMode)mode NS_SWIFT_NAME(init(colorRenderingMode:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+@end
+
+/// The font weight a symbol weight matches; regular for unspecified.
+extern UIFontWeight UIFontWeightForImageSymbolWeight(UIImageSymbolWeight symbolWeight) NS_SWIFT_NAME(UIImage.SymbolWeight.fontWeight(self:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+/// The symbol weight nearest a font weight.
+extern UIImageSymbolWeight UIImageSymbolWeightForFontWeight(UIFontWeight fontWeight) NS_SWIFT_NAME(UIFont.Weight.symbolWeight(self:)) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 
 NS_ASSUME_NONNULL_END

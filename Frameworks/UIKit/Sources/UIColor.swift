@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import CoreImage
 import UIKitPrivate
 
 /// A color's values, in an object of their own.
@@ -22,6 +23,16 @@ final class ColorComponents {
     /// `colorWithAlphaComponent:`.
     var modifiedBase: UIColor?
     var modifiedAlpha: CGFloat = 1
+    /// The linear exposure of a brighter-than-white color; 1 for others.
+    var headroom: CGFloat = 1
+    /// The Display P3 components a P3 color was made from.
+    var displayP3: [CGFloat]?
+    /// The Core Image color a color was made from.
+    var ciColor: CIColor?
+    /// The prominence of a color made by `colorWithProminence:`, and the
+    /// color it was made from.
+    var prominence = 0
+    var prominenceBase: UIColor?
 
     func take(from other: ColorComponents) {
         red = other.red
@@ -35,6 +46,11 @@ final class ColorComponents {
         pattern = other.pattern
         modifiedBase = other.modifiedBase
         modifiedAlpha = other.modifiedAlpha
+        headroom = other.headroom
+        displayP3 = other.displayP3
+        ciColor = other.ciColor
+        prominence = other.prominence
+        prominenceBase = other.prominenceBase
     }
 }
 
@@ -114,10 +130,10 @@ private func steps(_ red: CGFloat, _ green: CGFloat, _ blue: CGFloat) -> UIColor
 
 @objc @implementation
 extension UIColor {
-    @nonobjc fileprivate let parts = ColorComponents()
+    @nonobjc final let parts = ColorComponents()
 
     /// The values this color has now: a dynamic color's for the current traits.
-    @nonobjc private final var effective: ColorComponents {
+    @nonobjc final var effective: ColorComponents {
         guard let provider = parts.provider else { return parts }
         return provider(UITraitCollection.current).effective
     }
@@ -169,7 +185,7 @@ extension UIColor {
     class func color(cgColor: CGColor) -> UIColor { UIColor(cgColor: cgColor) }
     @objc(colorWithDisplayP3Red:green:blue:alpha:)
     class func color(displayP3Red red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) -> UIColor {
-        UIColor(red: red, green: green, blue: blue, alpha: alpha)
+        UIColor(displayP3Red: red, green: green, blue: blue, alpha: alpha)
     }
 
     // Basic colors: the grays are gray colors, the rest RGB.
@@ -366,6 +382,10 @@ extension UIColor {
             made = UIColor.patternColor(image)
         } else if let white = parts.white {
             made = CGColor(gray: white, alpha: parts.alpha)
+        } else if [parts.red, parts.green, parts.blue].contains(where: { $0 < 0 || $0 > 1 }),
+                  let extended = CGColorSpace(name: CGColorSpace.extendedSRGB),
+                  let color = CGColor(colorSpace: extended, components: [parts.red, parts.green, parts.blue, parts.alpha]) {
+            made = color
         } else {
             made = CGColor(srgbRed: parts.red, green: parts.green, blue: parts.blue, alpha: parts.alpha)
         }
@@ -404,13 +424,31 @@ extension UIColor {
         return hasher.finalize()
     }
 
+    @objc class var supportsSecureCoding: Bool { true }
+
+    @objc(encodeWithCoder:) public func encode(with coder: NSCoder) { encodeColor(with: coder) }
+
+    @objc(initWithCoder:) public required convenience init?(coder: NSCoder) {
+        self.init(red: 0, green: 0, blue: 0, alpha: 0)
+        parts.take(from: UIColor.decodedParts(from: coder))
+    }
+
     /// Colors never change, so a copy is the color itself.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
 
     @objc public override var description: String {
         if let name = parts.systemName { return "<UIDynamicSystemColor: \(String(format: "%p", unsafeBitCast(self, to: Int.self))); name = \(name)Color>" }
+        if let base = parts.prominenceBase {
+            let names = ["primary", "secondary", "tertiary", "quaternary"]
+            return "<UIDynamicModifiedColor: \(String(format: "%p", unsafeBitCast(self, to: Int.self))); prominence = \(names[parts.prominence]), baseColor = \(base)>"
+        }
         if parts.provider != nil { return "<UIDynamicProviderColor: \(String(format: "%p", unsafeBitCast(self, to: Int.self)))>" }
         if parts.pattern != nil { return "UIPatternColor" }
+        if let ci = parts.ciColor { return "CIColor \(format(ci.red)) \(format(ci.green)) \(format(ci.blue)) \(format(ci.alpha))" }
+        if let p3 = parts.displayP3 { return "UIDisplayP3ColorSpace " + p3.map(format).joined(separator: " ") }
+        if parts.headroom > 1 {
+            return "kCGColorSpaceModelRGB \(format(parts.red)) \(format(parts.green)) \(format(parts.blue)) \(format(parts.alpha)) contentHeadroom=\(format(parts.headroom))"
+        }
         if let white = parts.white { return "UIExtendedGrayColorSpace \(format(white)) \(format(parts.alpha))" }
         return "UIExtendedSRGBColorSpace \(format(parts.red)) \(format(parts.green)) \(format(parts.blue)) \(format(parts.alpha))"
     }

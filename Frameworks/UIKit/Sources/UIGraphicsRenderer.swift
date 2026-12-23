@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import UniformTypeIdentifiers
 
 // The renderers that make images by running drawing code: their formats, the
 // context handed to the code, and the image renderer itself.
@@ -10,20 +11,24 @@ final class RendererFormatRecord {
     var scale: CGFloat = 1
     var opaque = false
     var range = UIGraphicsImageRendererFormat.Range.automatic
+    var documentInfo: [String: Any] = [:]
 }
 
 @objc @implementation
 extension UIGraphicsRendererFormat {
-    @nonobjc fileprivate let formatRecord = RendererFormatRecord()
+    @nonobjc final let formatRecord = RendererFormatRecord()
 
     @objc override init() { super.init() }
 
-    /// The default format: the screen's scale and transparency.
+    /// The default format: for an image format, the screen's scale and transparency.
     @objc(defaultFormat) class func `default`() -> Self {
-        let format = (self == UIGraphicsRendererFormat.self ? UIGraphicsImageRendererFormat.self : self as NSObject.Type).init() as! UIGraphicsRendererFormat
-        (format as? UIGraphicsImageRendererFormat)?.scale = UIScreen.main.scale
+        let format = (self as NSObject.Type).init() as! UIGraphicsRendererFormat
+        format.formatRecord.scale = UIScreen.main.scale
         return unsafeDowncast(format, to: self)
     }
+
+    /// The format that suits the main screen.
+    @objc(preferredFormat) class func preferred() -> Self { self.default() }
 
     /// The rectangle drawn in.
     @objc var bounds: CGRect { formatRecord.bounds }
@@ -35,18 +40,22 @@ extension UIGraphicsRendererFormat {
         copy.formatRecord.scale = formatRecord.scale
         copy.formatRecord.opaque = formatRecord.opaque
         copy.formatRecord.range = formatRecord.range
+        copy.formatRecord.documentInfo = formatRecord.documentInfo
         return copy
     }
 }
 
 @objc @implementation
 extension UIGraphicsImageRendererFormat {
-    /// The format of the main screen.
-    @objc(preferredFormat) class func preferred() -> Self {
-        let format = (self as NSObject.Type).init() as! UIGraphicsImageRendererFormat
-        format.scale = UIScreen.main.scale
-        return unsafeDowncast(format, to: self)
+    /// The format for a trait collection's display scale and gamut.
+    /// Whether the range is the extended one.
+    @objc var prefersExtendedRange: Bool {
+        get { formatRecord.range == .extended }
+        set { formatRecord.range = newValue ? .extended : .standard }
     }
+
+    /// Nothing here renders brighter than white.
+    @objc var supportsHighDynamicRange: Bool { false }
 
     /// Pixels per point.
     @objc var scale: CGFloat {
@@ -76,9 +85,15 @@ final class RendererContextRecord {
 
 @objc @implementation
 extension UIGraphicsRendererContext {
-    @nonobjc fileprivate let contextRecord = RendererContextRecord()
+    @nonobjc final let contextRecord = RendererContextRecord()
 
     @objc override init() { super.init() }
+
+    @objc(_compatSetCGContext:format:) func _compatSetCGContext(_ context: CGContext, format: UIGraphicsRendererFormat) {
+        contextRecord.context = context
+        contextRecord.format = format
+        contextRecord.bounds = format.bounds
+    }
 
     /// The bitmap context.
     @objc(CGContext) var cgContext: CGContext { contextRecord.context }
@@ -125,14 +140,64 @@ extension UIGraphicsImageRendererContext {
 
 /// A renderer's values, in an object of their own.
 final class RendererRecord {
-    var bounds = CGRect.zero
-    var format: UIGraphicsImageRendererFormat!
+    var format: UIGraphicsRendererFormat!
+}
+
+/// The error a renderer gives when it cannot make a context.
+private func noContextError() -> NSError {
+    NSError(domain: NSCocoaErrorDomain, code: NSFileWriteUnknownError,
+            userInfo: [NSLocalizedDescriptionKey: "The renderer could not make a graphics context."])
+}
+
+@objc @implementation
+extension UIGraphicsRenderer {
+    @nonobjc final let rendererRecord = RendererRecord()
+
+    /// A renderer of a rectangle in the default format.
+    @objc(initWithBounds:) convenience init(bounds: CGRect) {
+        self.init(bounds: bounds, format: UIGraphicsRendererFormat.default())
+    }
+
+    /// A renderer of a rectangle in a format, which is copied with the bounds.
+    @objc(initWithBounds:format:) init(bounds: CGRect, format: UIGraphicsRendererFormat) {
+        super.init()
+        let own = format.copy() as! UIGraphicsRendererFormat
+        own.formatRecord.bounds = bounds
+        rendererRecord.format = own
+    }
+
+    @objc var format: UIGraphicsRendererFormat { rendererRecord.format }
+
+    @objc var allowsImageOutput: Bool { false }
+}
+
+@objc(UIGraphicsRendererProtected) @implementation
+extension UIGraphicsRenderer {
+    @objc class func rendererContextClass() -> AnyClass { UIGraphicsRendererContext.self }
+
+    /// The base renderer has nothing to draw into.
+    @objc(contextWithFormat:) class func context(with format: UIGraphicsRendererFormat) -> CGContext? { nil }
+
+    @objc(prepareCGContext:withRendererContext:) class func prepare(_ context: CGContext, with rendererContext: UIGraphicsRendererContext) {}
+
+    @objc(runDrawingActions:completionActions:error:)
+    func runDrawingActions(_ drawingActions: (UIGraphicsRendererContext) -> Void,
+                           completionActions: ((UIGraphicsRendererContext) -> Void)?) throws {
+        let kind = type(of: self)
+        guard let context = kind.context(with: format) else { throw noContextError() }
+        let handed = (kind.rendererContextClass() as! NSObject.Type).init() as! UIGraphicsRendererContext
+        handed._compatSetCGContext(context, format: format)
+        kind.prepare(context, with: handed)
+        GraphicsContexts.drawing(in: context) {
+            drawingActions(handed)
+            completionActions?(handed)
+        }
+        GraphicsContexts.stack.scales[ObjectIdentifier(context)] = nil
+    }
 }
 
 @objc @implementation
 extension UIGraphicsImageRenderer {
-    @nonobjc private let record = RendererRecord()
-
     /// A renderer of a size at the default format.
     @objc(initWithSize:) convenience init(size: CGSize) {
         self.init(bounds: CGRect(origin: .zero, size: size), format: UIGraphicsImageRendererFormat.default())
@@ -143,34 +208,48 @@ extension UIGraphicsImageRenderer {
         self.init(bounds: CGRect(origin: .zero, size: size), format: format)
     }
 
-    /// A renderer of a rectangle and format; the format is copied.
+    /// A renderer of a rectangle and format; a format that is not an image
+    /// format gives way to the default image format.
     @objc(initWithBounds:format:) override init(bounds: CGRect, format: UIGraphicsRendererFormat) {
-        super.init(bounds: bounds, format: format)
-        let own = (format.copy() as? UIGraphicsImageRendererFormat) ?? UIGraphicsImageRendererFormat.default()
-        own.formatRecord.bounds = bounds
-        record.bounds = bounds
-        record.format = own
+        super.init(bounds: bounds, format: (format as? UIGraphicsImageRendererFormat) ?? UIGraphicsImageRendererFormat.default())
     }
 
     /// The rectangle drawn in.
-    @objc var bounds: CGRect { record.bounds }
+    @objc var bounds: CGRect { format.bounds }
     /// The format.
-    @objc public override var format: UIGraphicsImageRendererFormat { record.format }
+    @objc public override var format: UIGraphicsImageRendererFormat { rendererRecord.format as! UIGraphicsImageRendererFormat }
+
+    @objc public override var allowsImageOutput: Bool { true }
+
+    @objc public override class func rendererContextClass() -> AnyClass { UIGraphicsImageRendererContext.self }
+
+    /// A bitmap of the format's size and scale; extended range gives 16-bit
+    /// floating-point extended sRGB.
+    @objc(contextWithFormat:) public override class func context(with format: UIGraphicsRendererFormat) -> CGContext? {
+        let image = format as? UIGraphicsImageRendererFormat
+        let scale = (image?.scale ?? 0) > 0 ? image!.scale : UIScreen.main.scale
+        return GraphicsContexts.makeBitmapContext(size: format.bounds.size, scale: scale, opaque: image?.opaque ?? false,
+                                                  extended: image?.preferredRange == .extended)
+    }
+
+    /// Moves the origin to the top left of the bounds.
+    @objc(prepareCGContext:withRendererContext:) public override class func prepare(_ context: CGContext, with rendererContext: UIGraphicsRendererContext) {
+        context.translateBy(x: -rendererContext.format.bounds.minX, y: -rendererContext.format.bounds.minY)
+    }
 
     /// Draws in a new bitmap and makes an image of it. A bitmap without pixels gives an empty image.
     @objc(imageWithActions:) func image(actions: (UIGraphicsImageRendererContext) -> Void) -> UIImage {
-        let format = record.format!
-        let scale = format.scale > 0 ? format.scale : UIScreen.main.scale
-        guard let context = GraphicsContexts.makeBitmapContext(size: record.bounds.size, scale: scale, opaque: format.opaque) else {
-            return UIImage()
-        }
-        defer { GraphicsContexts.stack.scales[ObjectIdentifier(context)] = nil }
-        context.translateBy(x: -record.bounds.minX, y: -record.bounds.minY)
-        let handed = UIGraphicsImageRendererContext()
-        handed.contextRecord.context = context
-        handed.contextRecord.format = format
-        handed.contextRecord.bounds = record.bounds
-        GraphicsContexts.drawing(in: context) { actions(handed) }
-        return UIImage(cgImage: context.makeImage()!, scale: scale, orientation: .up)
+        var made: UIImage?
+        try? runDrawingActions({ actions($0 as! UIGraphicsImageRendererContext) },
+                               completionActions: { made = ($0 as! UIGraphicsImageRendererContext).currentImage })
+        return made ?? UIImage()
+    }
+
+    @objc(PNGDataWithActions:) func pngData(actions: (UIGraphicsImageRendererContext) -> Void) -> Data {
+        ImageFiles.encode(image(actions: actions), type: .png, quality: nil) ?? Data()
+    }
+
+    @objc(JPEGDataWithCompressionQuality:actions:) func jpegData(withCompressionQuality compressionQuality: CGFloat, actions: (UIGraphicsImageRendererContext) -> Void) -> Data {
+        ImageFiles.encode(image(actions: actions), type: .jpeg, quality: compressionQuality) ?? Data()
     }
 }
