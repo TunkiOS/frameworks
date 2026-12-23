@@ -81,7 +81,7 @@ import SpriteScene
         case is SpriteGraph.LightNode: wrapper = make(SKLightNode.self, root: root)
         case is SpriteGraph.CropNode: wrapper = make(SKCropNode.self, root: root)
         case is SpriteGraph.EffectNode: wrapper = make(SKEffectNode.self, root: root)
-        case is SpriteGraph.FieldNode: wrapper = make(SKFieldNode.self, root: root)
+        case let field as SpriteGraph.FieldNode: wrapper = make(SKFieldNode.nodeClass(for: field.kind), root: root)
         case is SpriteGraph.AudioNode: wrapper = make(SKAudioNode.self, root: root)
         case is SpriteGraph.TileMap: wrapper = make(SKTileMapNode.self, root: root)
         default: wrapper = make(SKNode.self, root: root)
@@ -102,10 +102,15 @@ import SpriteScene
         return wrapper
     }
 
+    /// Whether a scene is being made for a file, which tells it that it loaded once its nodes are in place.
+    static var isMakingScene = false
+
     /// Builds the SKScene for a scene the engine loaded: the engine's scene is replaced by the hosted one that calls back into SKScene.
     private static func wrapScene(_ loaded: SpriteGraph.Scene, root: AnyClass?) -> SKNode {
         let scene: SKScene
+        isMakingScene = true
         if let cls = root as? SKScene.Type { scene = cls.init() } else { scene = SKScene() }
+        isMakingScene = false
         let hosted = scene.engineNode as! SpriteGraph.Scene
         hosted.size = loaded.size
         hosted.scaleMode = loaded.scaleMode
