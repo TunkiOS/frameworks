@@ -1,7 +1,6 @@
 #pragma once
 #include <os/availability.h>
 #import <MapKit/MKFoundation.h>
-#import <AppKit/AppKit.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -26,13 +25,13 @@ enum API_AVAILABLE(macos(10.9), ios(4.0)) API_UNAVAILABLE(tvos, watchos) MKAnnot
     MKAnnotationViewDragStateEnding
 };
 /// What to leave out first if there is no room, from 0 to 1000.
-typedef float MKFeatureDisplayPriority __attribute__((swift_wrapper(struct))) API_AVAILABLE(macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos);
+typedef float MKFeatureDisplayPriority __attribute__((swift_wrapper(struct))) API_AVAILABLE(ios(11.0), macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos);
 /// Never left out.
-static const MKFeatureDisplayPriority MKFeatureDisplayPriorityRequired API_AVAILABLE(macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos) = 1000;
+static const MKFeatureDisplayPriority MKFeatureDisplayPriorityRequired API_AVAILABLE(ios(11.0), macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos) = 1000;
 /// Left out late.
-static const MKFeatureDisplayPriority MKFeatureDisplayPriorityDefaultHigh API_AVAILABLE(macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos) = 750;
+static const MKFeatureDisplayPriority MKFeatureDisplayPriorityDefaultHigh API_AVAILABLE(ios(11.0), macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos) = 750;
 /// Left out early.
-static const MKFeatureDisplayPriority MKFeatureDisplayPriorityDefaultLow API_AVAILABLE(macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos) = 250;
+static const MKFeatureDisplayPriority MKFeatureDisplayPriorityDefaultLow API_AVAILABLE(ios(11.0), macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos) = 250;
 /// What is in front, from 0 to 1000.
 typedef float MKAnnotationViewZPriority __attribute__((swift_wrapper(struct))) API_AVAILABLE(ios(14.0), macos(11.0), tvos(14.0)) API_UNAVAILABLE(watchos);
 /// In front of all.
@@ -58,8 +57,8 @@ enum API_AVAILABLE(ios(11.0), macos(10.13), tvos(11.0)) API_UNAVAILABLE(watchos)
 @protocol MKAnnotation;
 
 /// The view of something on the map.
-__attribute__((visibility("default"))) API_AVAILABLE(macos(10.9))
-@interface MKAnnotationView : NSView
+__attribute__((visibility("default"))) API_AVAILABLE(ios(3.0), macos(10.9))
+@interface MKAnnotationView : _MKView
 /// Makes a view.
 - (nonnull instancetype)initWithAnnotation:(nullable id<MKAnnotation>)annotation reuseIdentifier:(nullable NSString *)reuseIdentifier __attribute__((objc_designated_initializer));
 /// Reads one from an archive.
@@ -73,17 +72,19 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.9))
 /// What it shows.
 @property (nonatomic, strong, nullable) id<MKAnnotation> annotation;
 /// The image in it.
-@property (nonatomic, strong, nullable) NSImage *image;
+@property (nonatomic, strong, nullable) _MKImage *image;
 /// How far its middle is from the place, in points.
 @property (nonatomic) CGPoint centerOffset;
 /// How far the accessory is from where it would be.
 @property (assign, nonatomic) CGPoint accessoryOffset API_AVAILABLE(ios(18.0), macos(15.0), visionos(2.0)) API_UNAVAILABLE(tvos, watchos);
 /// How far the bubble is from where it would be.
 @property (nonatomic) CGPoint calloutOffset;
+#if TARGET_OS_OSX || TARGET_OS_MACCATALYST
 /// How far the bubble is from where it would be, if it is on the left.
 @property (nonatomic) CGPoint leftCalloutOffset API_AVAILABLE(macCatalyst(13.0), macos(10.9)) API_UNAVAILABLE(ios, tvos, watchos);
 /// How far the bubble is from where it would be, if it is on the right.
 @property (nonatomic) CGPoint rightCalloutOffset API_AVAILABLE(macCatalyst(13.0), macos(10.9)) API_UNAVAILABLE(ios, tvos, watchos);
+#endif
 /// Whether it can be selected.
 @property (getter=isEnabled, nonatomic) BOOL enabled;
 /// Whether it is being pressed.
@@ -95,11 +96,11 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.9))
 /// Whether a bubble comes when it is selected.
 @property (nonatomic) BOOL canShowCallout;
 /// What is at the left of the bubble.
-@property (nonatomic, strong, nullable) NSView *leftCalloutAccessoryView;
+@property (nonatomic, strong, nullable) _MKView *leftCalloutAccessoryView;
 /// What is at the right of the bubble.
-@property (nonatomic, strong, nullable) NSView *rightCalloutAccessoryView;
+@property (nonatomic, strong, nullable) _MKView *rightCalloutAccessoryView;
 /// What is in the bubble in place of the second title.
-@property (nonatomic, strong, nullable) NSView *detailCalloutAccessoryView API_AVAILABLE(macos(10.11));
+@property (nonatomic, strong, nullable) _MKView *detailCalloutAccessoryView API_AVAILABLE(ios(9.0), macos(10.11));
 /// Whether the user can drag it.
 @property (getter=isDraggable, nonatomic) BOOL draggable API_AVAILABLE(ios(4.0), macos(10.9)) API_UNAVAILABLE(tvos, watchos);
 /// Where they are in that.
