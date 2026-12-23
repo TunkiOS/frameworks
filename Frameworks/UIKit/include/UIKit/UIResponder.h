@@ -5,6 +5,16 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class NSTouchBar;
+
+/// Whether a responder takes part in the system's editing gestures.
+typedef NS_ENUM(NSInteger, UIEditingInteractionConfiguration) {
+    /// It takes no part.
+    UIEditingInteractionConfigurationNone = 0,
+    /// It takes part as the system decides.
+    UIEditingInteractionConfigurationDefault = 1,
+} API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
+
 /// The base of everything that can take part in event handling: it knows
 /// the next object up the responder chain, and whether it is the first
 /// responder, where keyboard and action messages arrive first.
@@ -80,6 +90,22 @@ NS_SWIFT_UI_ACTOR
 /// A motion was abandoned; passed up the chain unless overridden.
 - (void)motionCancelled:(UIEventSubtype)motion withEvent:(nullable UIEvent *)event;
 
+/// A media command from an accessory; passed up the chain unless overridden.
+- (void)remoteControlReceivedWithEvent:(nullable UIEvent *)event API_AVAILABLE(ios(4.0));
+
+/// Whether the responder takes part in the system's editing gestures; the
+/// default configuration here.
+@property (nonatomic, readonly) UIEditingInteractionConfiguration editingInteractionConfiguration API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
+
+@end
+
+/// The Touch Bar of a responder, a class of AppKit's, so written apart.
+@interface UIResponder (UIResponderTouchBarProvider)
+/// The responder's Touch Bar: the one set, or else the one `makeTouchBar`
+/// makes, which is kept once there is one.
+@property (nonatomic, strong, readwrite, nullable) NSTouchBar *touchBar API_AVAILABLE(macCatalyst(13.0));
+/// Makes the responder's Touch Bar; none here, for subclasses.
+- (nullable NSTouchBar *)makeTouchBar API_AVAILABLE(ios(13.0));
 @end
 
 NS_ASSUME_NONNULL_END

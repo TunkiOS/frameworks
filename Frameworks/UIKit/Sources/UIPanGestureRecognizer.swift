@@ -17,6 +17,12 @@ extension UIPanGestureRecognizer {
         set { pan.maximum = newValue }
     }
 
+    /// The scroll kinds that drive the pan; kept, as scroll events do not reach recognizers.
+    @objc var allowedScrollTypesMask: UIScrollTypeMask {
+        get { pan.scrollTypes }
+        set { pan.scrollTypes = newValue }
+    }
+
     /// The distance the fingers have gone since the pan began, in a view's coordinates, or the window's if nil.
     @objc(translationInView:) func translation(in view: UIView?) -> CGPoint {
         vector(windowTranslation, in: view)
@@ -109,6 +115,7 @@ extension UIPanGestureRecognizer {
 
 /// A pan recognizer's values, in an object of their own.
 final class PanRecord {
+    var scrollTypes: UIScrollTypeMask = []
     /// How far, in points, the fingers go before a pan begins.
     static let threshold: CGFloat = 10
 

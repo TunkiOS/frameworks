@@ -13,7 +13,8 @@ NS_SWIFT_UI_ACTOR
 @property (nonatomic) CGFloat allowableMovement;
 /// Fingers that must be down, one by default.
 @property (nonatomic) NSUInteger numberOfTouchesRequired;
-/// Taps before the hold, none by default.
+/// Taps that must come before the hold, none by default; the hold is the
+/// touch that follows them.
 @property (nonatomic) NSUInteger numberOfTapsRequired;
 
 @end

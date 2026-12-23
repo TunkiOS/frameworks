@@ -38,12 +38,18 @@ enum GestureEngine {
     // MARK: Touches in
 
     /// Finds the recognizers a new touch goes to: those of the hit view and each view above it that are
-    /// enabled and whose delegates accept the touch.
-    static func attach(_ touch: UITouch, hitView: UIView?) {
+    /// enabled, take the touch's type, and accept the event (asked of the recognizer, then its delegate)
+    /// and then the touch (asked of the delegate).
+    static func attach(_ touch: UITouch, hitView: UIView?, event: UIEvent? = nil) {
         var found: [UIGestureRecognizer] = []
         var current = hitView
         while let view = current {
             for recognizer in view.record.gestures where recognizer.record.enabled && !found.contains(where: { $0 === recognizer }) {
+                guard takesType(of: touch, recognizer) else { continue }
+                if let event {
+                    guard recognizer.shouldReceive(event),
+                          recognizer.delegate?.gestureRecognizer?(recognizer, shouldReceive: event) ?? true else { continue }
+                }
                 if recognizer.delegate?.gestureRecognizer?(recognizer, shouldReceive: touch) ?? true {
                     found.append(recognizer)
                 }
@@ -57,6 +63,15 @@ enum GestureEngine {
             recognizer.record.inPlay = true
             if !live.contains(where: { $0.value === recognizer }) { live.append(WeakRecognizer(recognizer)) }
         }
+    }
+
+    /// Whether the touch is of a type the recognizer takes, and, when it takes one type at a time, of the
+    /// type of the touches it already has.
+    static func takesType(of touch: UITouch, _ recognizer: UIGestureRecognizer) -> Bool {
+        let type = touch.type.rawValue
+        guard recognizer.record.touchTypes.contains(where: { $0.intValue == type }) else { return false }
+        guard recognizer.record.exclusiveType else { return true }
+        return recognizer.record.touches.allSatisfy { $0.type == touch.type }
     }
 
     /// Sends touches of one phase to the recognizers that follow them, each recognizer the touches it
@@ -73,6 +88,8 @@ enum GestureEngine {
             }
         }
         for recognizer in order {
+            recognizer.record.lastModifiers = event.modifierFlags
+            recognizer.record.lastButtons = event.buttonMask
             let own = share[ObjectIdentifier(recognizer)] ?? []
             if phase == .began { recognizer.record.touches.append(contentsOf: own.filter { touch in !recognizer.record.touches.contains { $0 === touch } }) }
             let set = Set(own)

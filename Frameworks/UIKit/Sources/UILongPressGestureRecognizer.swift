@@ -23,7 +23,8 @@ extension UILongPressGestureRecognizer {
         set { press.touchesRequired = max(Int(clamping: newValue), 1) }
     }
 
-    /// Taps before the hold; kept, but not counted: the hold alone is recognized.
+    /// Taps before the hold: each must lift before the hold is long enough, and the next touch must come
+    /// within a tap recognizer's interval.
     @objc var numberOfTapsRequired: UInt {
         get { UInt(press.tapsRequired) }
         set { press.tapsRequired = Int(clamping: newValue) }
@@ -34,6 +35,8 @@ extension UILongPressGestureRecognizer {
         let count = Int(numberOfTouches)
         if recognized { return }
         if count > press.touchesRequired { state = .failed; return }
+        press.waitingSince = nil
+        record.waiting = false
         if count == press.touchesRequired {
             press.start = touches.map(\.timestamp).max() ?? 0
             press.origin = location(in: nil)
@@ -55,7 +58,17 @@ extension UILongPressGestureRecognizer {
     /// Lifting ends a recognized press, and fails one that was not held long enough.
     @objc(touchesEnded:withEvent:) public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
         guard Int(numberOfTouches) == touches.count else { return }
-        reachDuration(at: touches.map(\.timestamp).max() ?? 0)
+        let now = touches.map(\.timestamp).max() ?? 0
+        if !recognized, press.tapsDone < press.tapsRequired, press.start.map({ now - $0 < press.duration }) ?? false {
+            // A tap of the series before the hold: wait for the next touch.
+            press.tapsDone += 1
+            press.start = nil
+            press.origin = nil
+            press.waitingSince = now
+            record.waiting = true
+            return
+        }
+        reachDuration(at: now)
         state = recognized ? .ended : .failed
     }
 
@@ -66,6 +79,12 @@ extension UILongPressGestureRecognizer {
 
     /// Time passing is what makes the hold long enough.
     @objc(_compatTimeAdvancedTo:) public override func _compatTimeAdvanced(to time: TimeInterval) {
+        if let since = press.waitingSince, time - since > TapRecord.repeatInterval {
+            press.waitingSince = nil
+            record.waiting = false
+            state = .failed
+            return
+        }
         reachDuration(at: time)
     }
 
@@ -79,7 +98,7 @@ extension UILongPressGestureRecognizer {
 
     /// Begins the gesture if the fingers have been down long enough by the time given.
     @nonobjc fileprivate func reachDuration(at time: TimeInterval) {
-        guard state == .possible, let start = press.start, time - start >= press.duration else { return }
+        guard state == .possible, press.tapsDone >= press.tapsRequired, let start = press.start, time - start >= press.duration else { return }
         state = .began
     }
 }
@@ -92,9 +111,14 @@ final class PressRecord {
     var tapsRequired = 0
     var start: TimeInterval?
     var origin: CGPoint?
+    /// The taps of the series counted so far, and when the last one lifted.
+    var tapsDone = 0
+    var waitingSince: TimeInterval?
 
     func clear() {
         start = nil
         origin = nil
+        tapsDone = 0
+        waitingSince = nil
     }
 }

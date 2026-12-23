@@ -1404,93 +1404,6 @@ extension UIScene {
   }
   }
 }
-@available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-@available(watchOS, unavailable)
-extension UIView {
-  @available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-  @available(watchOS, unavailable)
-  public struct ReservedRegion : Swift.Equatable, Swift.Hashable, Swift.Identifiable {
-    public var id: UIView.ReservedRegion.ID { fatalError("not implemented") }
-    public var kind: UIView.ReservedRegion.Kind { fatalError("not implemented") }
-    public var frame: CoreFoundation.CGRect { fatalError("not implemented") }
-    public var margins: UIEdgeInsets { fatalError("not implemented") }
-    public var isActive: Swift.Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-    public static func == (a: UIView.ReservedRegion, b: UIView.ReservedRegion) -> Swift.Bool { fatalError("not implemented") }
-    public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-  }
-  @available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public func reservedRegions(kind: UIView.ReservedRegion.Kind, options: UIView.ReservedRegion.QueryOptions = []) -> [UIView.ReservedRegion] { fatalError("not implemented") }
-}
-@available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-@available(watchOS, unavailable)
-extension UIView.ReservedRegion {
-  @available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-  @available(watchOS, unavailable)
-  public struct ID : Swift.Equatable, Swift.Hashable {
-    public static func == (a: UIView.ReservedRegion.ID, b: UIView.ReservedRegion.ID) -> Swift.Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-    public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-  }
-  @available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-  @available(watchOS, unavailable)
-  public struct Kind : Swift.Equatable, Swift.Hashable {
-    public static var occlusion: UIView.ReservedRegion.Kind { fatalError("not implemented") }
-    public static var division: UIView.ReservedRegion.Kind { fatalError("not implemented") }
-    public static func == (a: UIView.ReservedRegion.Kind, b: UIView.ReservedRegion.Kind) -> Swift.Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-    public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-  }
-  @available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-  @available(watchOS, unavailable)
-  public struct QueryOptions : Swift.OptionSet {
-    public static var includeInactive: UIView.ReservedRegion.QueryOptions { fatalError("not implemented") }
-    public init(rawValue: Swift.UInt) { fatalError("not implemented") }
-    public var rawValue: Swift.UInt { fatalError("not implemented") }
-    @available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-    @available(watchOS, unavailable)
-    public typealias ArrayLiteralElement = UIView.ReservedRegion.QueryOptions
-    @available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-    @available(watchOS, unavailable)
-    public typealias Element = UIView.ReservedRegion.QueryOptions
-    @available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-    @available(watchOS, unavailable)
-    public typealias RawValue = Swift.UInt
-  }
-}
-@available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-@available(watchOS, unavailable)
-extension UIView.ReservedRegion.ID : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible, Swift.CustomReflectable {
-  public var description: Swift.String {
-    get { fatalError("not implemented") }
-  }
-  public var debugDescription: Swift.String {
-    get { fatalError("not implemented") }
-  }
-  public var customMirror: Swift.Mirror {
-    get { fatalError("not implemented") }
-  }
-}
-@available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-@available(watchOS, unavailable)
-extension UIView.ReservedRegion.Kind : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible, Swift.CustomReflectable {
-  public var description: Swift.String {
-    get { fatalError("not implemented") }
-  }
-  public var debugDescription: Swift.String {
-    get { fatalError("not implemented") }
-  }
-  public var customMirror: Swift.Mirror {
-    get { fatalError("not implemented") }
-  }
-}
 extension UIBarButtonItem {
   @available(iOS 14.0, tvOS 14.0, *)
   @_Concurrency.MainActor @preconcurrency convenience public init(systemItem: UIBarButtonItem.SystemItem, primaryAction: UIAction? = nil, menu: UIMenu? = nil) { fatalError("not implemented") }
@@ -3195,65 +3108,6 @@ extension UIView {
   @available(watchOS, unavailable)
   @_Concurrency.MainActor @preconcurrency public class func animate(springDuration duration: Foundation.TimeInterval = 0.5, bounce: CoreFoundation.CGFloat = 0.0, initialSpringVelocity: CoreFoundation.CGFloat = 0.0, delay: Foundation.TimeInterval = 0.0, options: UIView.AnimationOptions = [], animations: () -> Swift.Void, completion: ((Swift.Bool) -> Swift.Void)? = nil) { fatalError("not implemented") }
 }
-@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-@available(watchOS, unavailable)
-extension UIView {
-  @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-  @available(watchOS, unavailable)
-  public struct LayoutRegion : Swift.Hashable, Swift.Equatable {
-    @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-    @available(watchOS, unavailable)
-    public enum AdaptivityAxis : Swift.Equatable {
-      case horizontal
-      case vertical
-      public static func == (a: UIView.LayoutRegion.AdaptivityAxis, b: UIView.LayoutRegion.AdaptivityAxis) -> Swift.Bool { fatalError("not implemented") }
-      public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-      public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-    }
-    @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-    @available(watchOS, unavailable)
-    public static func safeArea(cornerAdaptation: UIView.LayoutRegion.AdaptivityAxis? = nil) -> UIView.LayoutRegion { fatalError("not implemented") }
-    @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-    @available(watchOS, unavailable)
-    public static func margins(cornerAdaptation: UIView.LayoutRegion.AdaptivityAxis? = nil) -> UIView.LayoutRegion { fatalError("not implemented") }
-    @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-    @available(watchOS, unavailable)
-    public static func readableContent(cornerAdaptation: UIView.LayoutRegion.AdaptivityAxis? = nil) -> UIView.LayoutRegion { fatalError("not implemented") }
-    @available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-    @available(watchOS, unavailable)
-    public static func bar(onEdge edge: UIKit.UIRectEdge, extent: CoreFoundation.CGFloat) -> UIView.LayoutRegion { fatalError("not implemented") }
-    @available(iOS 27.1, tvOS 27.1, visionOS 27.1, *)
-    @available(watchOS, unavailable)
-    public static func bar(onEdge edge: NSDirectionalRectEdge, extent: CoreFoundation.CGFloat) -> UIView.LayoutRegion { fatalError("not implemented") }
-    @available(iOS 27.2, tvOS 27.2, visionOS 27.2, *)
-    @available(watchOS, unavailable)
-    public static func bar(onEdge edge: UIKit.UIRectEdge) -> UIView.LayoutRegion { fatalError("not implemented") }
-    @available(iOS 27.2, tvOS 27.2, visionOS 27.2, *)
-    @available(watchOS, unavailable)
-    public static func bar(onEdge edge: NSDirectionalRectEdge) -> UIView.LayoutRegion { fatalError("not implemented") }
-    public static func == (a: UIView.LayoutRegion, b: UIView.LayoutRegion) -> Swift.Bool { fatalError("not implemented") }
-    public func hash(into hasher: inout Swift.Hasher) { fatalError("not implemented") }
-    public var hashValue: Swift.Int {
-    get { fatalError("not implemented") }
-  }
-  }
-  @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public func layoutGuide(for region: UIView.LayoutRegion) -> UILayoutGuide { fatalError("not implemented") }
-  @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public func edgeInsets(for region: UIView.LayoutRegion) -> UIEdgeInsets { fatalError("not implemented") }
-  @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public func directionalEdgeInsets(for region: UIView.LayoutRegion) -> NSDirectionalEdgeInsets { fatalError("not implemented") }
-  @available(iOS, unavailable)
-  @available(tvOS, unavailable)
-  @available(visionOS, unavailable)
-  @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public func _rect(for region: UIView.LayoutRegion) -> CoreFoundation.CGRect { fatalError("not implemented") }
-}
 @available(iOS, unavailable)
 @available(tvOS, unavailable)
 @available(visionOS, unavailable)
@@ -4401,9 +4255,6 @@ extension UIKit.UIPointerEffect.TintMode : Swift.Hashable {}
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 extension UIBarButtonItem.Badge : Swift.Sendable {}
-@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
-@available(watchOS, unavailable)
-extension UIView.LayoutRegion.AdaptivityAxis : Swift.Hashable {}
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
 extension UIKit.UICollectionLayoutListConfiguration.Appearance : Swift.Equatable {}

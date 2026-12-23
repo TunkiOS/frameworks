@@ -2,6 +2,24 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// How a trackpad or mouse scrolls.
+typedef NS_ENUM(NSUInteger, UIScrollType) {
+    /// In steps, as a mouse wheel does.
+    UIScrollTypeDiscrete,
+    /// Smoothly, as a trackpad does.
+    UIScrollTypeContinuous,
+} API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
+
+/// A set of scroll types.
+typedef NS_OPTIONS(NSInteger, UIScrollTypeMask) {
+    /// Scrolling in steps.
+    UIScrollTypeMaskDiscrete = 1 << UIScrollTypeDiscrete,
+    /// Smooth scrolling.
+    UIScrollTypeMaskContinuous = 1 << UIScrollTypeContinuous,
+    /// Both kinds.
+    UIScrollTypeMaskAll = UIScrollTypeMaskDiscrete | UIScrollTypeMaskContinuous,
+} API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
+
 /// Recognizes fingers dragging across the screen; a continuous gesture that
 /// begins once the fingers have moved a few points, and reports how far
 /// and how fast.
@@ -12,6 +30,10 @@ NS_SWIFT_UI_ACTOR
 @property (nonatomic) NSUInteger minimumNumberOfTouches;
 /// The most fingers that count; no limit by default.
 @property (nonatomic) NSUInteger maximumNumberOfTouches;
+
+/// The kinds of scrolling that drive the pan as well as touches; none by
+/// default. Kept: scroll events do not reach recognizers here.
+@property (nonatomic) UIScrollTypeMask allowedScrollTypesMask API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
 
 /// How far the fingers have moved since the pan began, in a view's
 /// coordinates (the window's if nil).

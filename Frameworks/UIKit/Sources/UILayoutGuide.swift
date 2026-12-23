@@ -46,10 +46,16 @@ extension UILayoutGuide {
     }
 
     @objc(_compatSetLayoutFrame:) func _compatSetLayoutFrame(_ frame: CGRect) { solvedFrame = frame }
+
+    /// The layout frame converted from the owner's coordinates; a guide no view owns has no place.
+    @objc(frameInView:) func frame(in referenceView: UIView) -> CGRect {
+        guard let owner = owningView else { return .zero }
+        return owner.convert(solvedFrame, to: referenceView)
+    }
 }
 
 /// What a guide follows.
-enum LayoutGuideRole {
+enum LayoutGuideRole: Equatable {
     /// Constraints place it.
     case custom
     /// It is its owner's bounds inside the safe area insets.
@@ -58,6 +64,15 @@ enum LayoutGuideRole {
     case margins
     /// It is the readable part of the margins; the margins, here.
     case readable
+    /// It is its owner's bounds: a scroll view's frame guide.
+    case bounds
+    /// Constraints place it, from the origin of its owner's content: a scroll view's content guide.
+    case content
+    /// It is a strip of a depth inside its owner's safe area, along one edge: a bar region's guide.
+    case bar(edge: UIRectEdge, extent: CGFloat)
+
+    /// Whether constraints, rather than the owner, decide the guide's frame.
+    var isPlacedByConstraints: Bool { self == .custom || self == .content }
 }
 
 /// The active constraints, from a view up through its superviews, that name an item along one axis.

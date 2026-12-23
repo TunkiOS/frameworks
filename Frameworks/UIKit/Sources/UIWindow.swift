@@ -165,7 +165,7 @@ extension UIWindow {
         for touch in touches where touch.window == nil && touch.phase == .began {
             let hit = hitTest(touch.windowLocation, with: event)
             touch._compatAttach(to: self, view: hit)
-            GestureEngine.attach(touch, hitView: hit)
+            GestureEngine.attach(touch, hitView: hit, event: event)
         }
         for phase in [UITouch.Phase.began, .moved, .ended, .cancelled] {
             let ofPhase = Array(touches.filter { $0.window === self && $0.view != nil && $0.phase == phase })

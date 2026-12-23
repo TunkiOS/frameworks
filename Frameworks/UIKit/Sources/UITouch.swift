@@ -70,6 +70,16 @@ extension UITouch {
     @objc(locationInView:) func location(in view: UIView?) -> CGPoint { place(state.location, in: view) }
     /// The previous location in a view's coordinates.
     @objc(previousLocationInView:) func previousLocation(in view: UIView?) -> CGPoint { place(state.previous, in: view) }
+    /// No finer position than the location is known.
+    @objc(preciseLocationInView:) func preciseLocation(in view: UIView?) -> CGPoint { location(in: view) }
+    /// No finer position than the previous location is known.
+    @objc(precisePreviousLocationInView:) func precisePreviousLocation(in view: UIView?) -> CGPoint { previousLocation(in: view) }
+    /// Only a pen points somewhere, and no touch here is a pen's.
+    @objc(azimuthAngleInView:) func azimuthAngle(in view: UIView?) -> CGFloat { 0 }
+    /// The zero vector: no touch here is a pen's.
+    @objc(azimuthUnitVectorInView:) func azimuthUnitVector(in view: UIView?) -> CGVector { CGVector(dx: 0, dy: 0) }
+    /// Nothing is estimated, so there is nothing to match updates to.
+    @objc var estimationUpdateIndex: NSNumber? { nil }
 
     /// The recognizers the touch goes to.
     @objc var gestureRecognizers: [UIGestureRecognizer] { state.gesture.recognizers }

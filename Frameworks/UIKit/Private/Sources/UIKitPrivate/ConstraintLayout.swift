@@ -63,9 +63,13 @@ public struct ConstraintModel {
         /// For a guide that follows its owner (safe area, margins), its insets from the owner's bounds; nil for one
         /// that constraints place.
         public var insets: LayoutInsets?
-        public init(owner: Int, insets: LayoutInsets?) {
+        /// For a guide that constraints place, whether its origin is held at the origin of its owner's content (the
+        /// point the owner's bounds origin is measured from) rather than drawn weakly to the owner's corner.
+        public var atContentOrigin: Bool
+        public init(owner: Int, insets: LayoutInsets?, atContentOrigin: Bool = false) {
             self.owner = owner
             self.insets = insets
+            self.atContentOrigin = atContentOrigin
         }
     }
 
@@ -226,8 +230,14 @@ public enum ConstraintLayout {
                 // A guide constraints leave open is empty, at its owner's origin.
                 add(box.w, .greaterOrEqual, required)
                 add(box.h, .greaterOrEqual, required)
-                add(box.l - owner.l, .equal, 1)
-                add(box.t - owner.t, .equal, 1)
+                if guide.atContentOrigin {
+                    let inner = model.views[guide.owner].boundsOrigin
+                    add(box.l - owner.l + LayoutScalar(inner.x), .equal, required)
+                    add(box.t - owner.t + LayoutScalar(inner.y), .equal, required)
+                } else {
+                    add(box.l - owner.l, .equal, 1)
+                    add(box.t - owner.t, .equal, 1)
+                }
                 add(box.w, .equal, 1)
                 add(box.h, .equal, 1)
             }

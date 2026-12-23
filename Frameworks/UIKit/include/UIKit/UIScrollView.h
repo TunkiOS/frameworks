@@ -57,7 +57,7 @@ extern const UIScrollViewDecelerationRate UIScrollViewDecelerationRateNormal NS_
 /// A quicker deceleration rate, 0.99.
 extern const UIScrollViewDecelerationRate UIScrollViewDecelerationRateFast NS_SWIFT_NAME(UIScrollView.DecelerationRate.fast) API_AVAILABLE(ios(3.0)) API_UNAVAILABLE(watchos);
 
-@class UIPanGestureRecognizer, UIPinchGestureRecognizer, UIRefreshControl;
+@class UIPanGestureRecognizer, UIPinchGestureRecognizer, UIRefreshControl, UILayoutGuide, UIGestureRecognizer;
 @protocol UIScrollViewDelegate;
 
 /// A view whose bounds move over content larger than itself, following drags,
@@ -216,6 +216,69 @@ API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (void)scrollViewDidScrollToTop:(UIScrollView *)scrollView;
 /// The adjusted content inset changed.
 - (void)scrollViewDidChangeAdjustedContentInset:(UIScrollView *)scrollView API_AVAILABLE(ios(11.0), tvos(11.0)) API_UNAVAILABLE(watchos);
+@end
+
+/// How strongly a scroll view's edge effect marks the edge.
+NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIScrollEdgeEffect.Style)
+__attribute__((objc_subclassing_restricted))
+@interface UIScrollEdgeEffectStyle : NSObject
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+/// The style the system picks; the same object each time.
+@property (nonatomic, readonly, class) UIScrollEdgeEffectStyle *automaticStyle;
+/// A soft fade at the edge; the same object each time.
+@property (nonatomic, readonly, class) UIScrollEdgeEffectStyle *softStyle;
+/// A hard line at the edge; the same object each time.
+@property (nonatomic, readonly, class) UIScrollEdgeEffectStyle *hardStyle;
+@end
+
+/// The effect at one edge of a scroll view where content scrolls under
+/// what is above it. It keeps its style and whether it is hidden; nothing
+/// draws it here.
+NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos)
+__attribute__((objc_subclassing_restricted))
+@interface UIScrollEdgeEffect : NSObject
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+/// The style; automatic at first.
+@property (nonatomic, strong) UIScrollEdgeEffectStyle *style;
+/// Whether the effect is hidden; NO at first.
+@property (nonatomic, getter=isHidden) BOOL hidden;
+/// Makes the effect of one edge, in the automatic style; for the scroll
+/// view that owns it.
++ (instancetype)_compatMakeEdgeEffect;
+@end
+
+/// The layout guides of a scroll view, its visible size and its edges.
+@interface UIScrollView (UIScrollViewLayoutAdditions)
+/// A guide for the content: constraints between it and the subviews set
+/// the content size. Made when first asked for, at the content's origin.
+@property (nonatomic, readonly, strong) UILayoutGuide *contentLayoutGuide API_AVAILABLE(ios(11.0), tvos(11.0)) API_UNAVAILABLE(watchos);
+/// A guide that follows the scroll view's bounds, so what is constrained
+/// to it stays put as the content scrolls.
+@property (nonatomic, readonly, strong) UILayoutGuide *frameLayoutGuide API_AVAILABLE(ios(11.0), tvos(11.0)) API_UNAVAILABLE(watchos);
+/// The size of the bounds, the part of the content on screen.
+@property (nonatomic, readonly) CGSize visibleSize API_AVAILABLE(ios(12.0)) API_UNAVAILABLE(watchos);
+/// Where content smaller than the view sits in it, in unit coordinates;
+/// kept.
+@property (nonatomic) CGPoint contentAlignmentPoint API_AVAILABLE(ios(17.4)) API_UNAVAILABLE(watchos);
+/// Whether horizontal scrolling at an edge passes to an enclosing scroll
+/// view; YES by default, and kept.
+@property (nonatomic) BOOL transfersHorizontalScrollingToParent API_AVAILABLE(ios(17.4)) API_UNAVAILABLE(watchos);
+/// Whether vertical scrolling at an edge passes to an enclosing scroll
+/// view; YES by default, and kept.
+@property (nonatomic) BOOL transfersVerticalScrollingToParent API_AVAILABLE(ios(17.4)) API_UNAVAILABLE(watchos);
+/// The effect at the top edge; the same object each time.
+@property (nonatomic, readonly) UIScrollEdgeEffect *topEdgeEffect API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+/// The effect at the left edge.
+@property (nonatomic, readonly) UIScrollEdgeEffect *leftEdgeEffect API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+/// The effect at the bottom edge.
+@property (nonatomic, readonly) UIScrollEdgeEffect *bottomEdgeEffect API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+/// The effect at the right edge.
+@property (nonatomic, readonly) UIScrollEdgeEffect *rightEdgeEffect API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+/// The recognizer of arrow presses that scroll; none, as presses do not
+/// reach recognizers here.
+@property (nonatomic, readonly) UIGestureRecognizer *directionalPressGestureRecognizer API_DEPRECATED("", tvos(9.0, 11.0)) API_UNAVAILABLE(watchos);
 @end
 
 NS_ASSUME_NONNULL_END

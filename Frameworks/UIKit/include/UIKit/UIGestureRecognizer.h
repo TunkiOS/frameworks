@@ -2,9 +2,11 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIEvent.h>
 #import <UIKit/UITouch.h>
+#import <UIKit/UICommand.h>
 
 @class UIView;
 @class UIGestureRecognizer;
+@class UIPress, UIPressesEvent;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -44,11 +46,12 @@ typedef NS_ENUM(NSInteger, UIGestureRecognizerState) {
 /// Whether the recognizer is to see a touch at all.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch;
 @optional
-/// Whether the recognizer is to see an event; not asked yet.
-- (BOOL)gestureRecognizer:(id)a0 shouldReceiveEvent:(id)a1;
-/// Whether the recognizer is to see a key or button press; not asked yet,
-/// since presses are not delivered.
-- (BOOL)gestureRecognizer:(id)a0 shouldReceivePress:(id)a1;
+/// Whether the recognizer is to see an event's new touches at all; asked
+/// before `gestureRecognizer:shouldReceiveTouch:`.
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveEvent:(UIEvent *)event API_AVAILABLE(ios(13.4), tvos(13.4)) API_UNAVAILABLE(watchos);
+/// Whether the recognizer is to see a key or button press; not asked here,
+/// where presses do not reach recognizers.
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceivePress:(UIPress *)press;
 @end
 
 /// Watches the touches of a view and its subviews for a pattern, and sends
@@ -69,10 +72,14 @@ NS_SWIFT_UI_ACTOR
 /// nil action every action of the target.
 - (void)removeTarget:(nullable id)target action:(nullable SEL)action;
 
-/// The recognizer's state. Subclasses set it as they decide; an impossible
-/// step is ignored. A recognizer goes back to possible once its touches are
-/// over.
-@property (nonatomic) UIGestureRecognizerState state;
+/// Makes a recognizer from an archive: whether it is enabled, how it treats
+/// the view's touches, and the touch and press types it takes.
+- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+
+/// The recognizer's state; subclasses set it through the declaration in
+/// the `UIGestureRecognizerProtected` category. A recognizer goes back to
+/// possible once its touches are over.
+@property (nonatomic, readonly) UIGestureRecognizerState state;
 /// The object asked about the recognizer's decisions; not retained.
 @property (nullable, nonatomic, weak) id<UIGestureRecognizerDelegate> delegate;
 /// Whether the recognizer takes part; disabling one in progress cancels it,
@@ -91,6 +98,20 @@ NS_SWIFT_UI_ACTOR
 /// Whether the view is kept from seeing a touch's end while the recognizer
 /// may still recognize; YES by default.
 @property (nonatomic) BOOL delaysTouchesEnded;
+
+/// The kinds of touch the recognizer takes, as `UITouchType` numbers; all
+/// four by default. A touch of another kind does not reach it.
+@property (nonatomic, copy) NSArray<NSNumber *> *allowedTouchTypes API_AVAILABLE(ios(9.2));
+/// The kinds of press the recognizer takes, as `UIPressType` numbers; none
+/// by default. Kept: presses do not reach recognizers here.
+@property (nonatomic, copy) NSArray<NSNumber *> *allowedPressTypes API_AVAILABLE(ios(9.0));
+/// Whether, once it has a touch, the recognizer takes only touches of that
+/// kind; YES by default.
+@property (nonatomic) BOOL requiresExclusiveTouchType API_AVAILABLE(ios(13.0));
+/// The modifier keys of the event the recognizer last saw.
+@property (nonatomic, readonly) UIKeyModifierFlags modifierFlags API_AVAILABLE(ios(13.4));
+/// The pointer buttons of the event the recognizer last saw.
+@property (nonatomic, readonly) UIEventButtonMask buttonMask API_AVAILABLE(ios(13.4));
 
 /// The number of touches being tracked.
 @property (nonatomic, readonly) NSUInteger numberOfTouches;
@@ -122,6 +143,23 @@ NS_SWIFT_UI_ACTOR
 /// Whether another recognizer must wait for this one to fail, for a
 /// subclass to answer; NO by default.
 - (BOOL)shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer;
+/// Whether the recognizer is to see an event's new touches; YES by
+/// default. Asked before the delegate is.
+- (BOOL)shouldReceiveEvent:(UIEvent *)event API_AVAILABLE(ios(13.4), tvos(13.4)) API_UNAVAILABLE(watchos);
+/// Drops a press from this recognizer for good.
+- (void)ignorePress:(UIPress *)button forEvent:(UIPressesEvent *)event API_AVAILABLE(ios(9.0));
+/// The press messages; subclasses override them, and here they do nothing.
+/// Presses came down.
+- (void)pressesBegan:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event API_AVAILABLE(ios(9.0));
+/// Presses changed.
+- (void)pressesChanged:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event API_AVAILABLE(ios(9.0));
+/// Presses went up.
+- (void)pressesEnded:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event API_AVAILABLE(ios(9.0));
+/// Presses were taken away.
+- (void)pressesCancelled:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event API_AVAILABLE(ios(9.0));
+/// Later values of estimated touch properties arrived; nothing is
+/// estimated here, so it is not called.
+- (void)touchesEstimatedPropertiesUpdated:(NSSet<UITouch *> *)touches API_AVAILABLE(ios(9.1));
 /// Drops a touch from this recognizer for good.
 - (void)ignoreTouch:(UITouch *)touch forEvent:(UIEvent *)event NS_SWIFT_NAME(ignore(_:for:));
 /// The touch messages, as a window sends them; subclasses override them to
@@ -139,6 +177,13 @@ NS_SWIFT_UI_ACTOR
 /// Tells the recognizer that time reached a moment, for waits and holds.
 - (void)_compatTimeAdvancedTo:(NSTimeInterval)time;
 
+@end
+
+/// What subclasses of a recognizer may change.
+@interface UIGestureRecognizer (UIGestureRecognizerProtected)
+/// The state, which a subclass sets as it decides; an impossible step is
+/// ignored.
+@property (nonatomic, readwrite) UIGestureRecognizerState state;
 @end
 
 NS_ASSUME_NONNULL_END

@@ -725,6 +725,8 @@ enum ScrollPhase {
 
 /// A scroll view's values, in an object of their own.
 final class ScrollRecord {
+    /// The values of the `UIScrollViewLayoutAdditions` category.
+    lazy var additions = ScrollAdditionsRecord()
     var contentSize = CGSize.zero
     var contentInset = UIEdgeInsets.zero
     var adjustedInset = ContentInsets.zero

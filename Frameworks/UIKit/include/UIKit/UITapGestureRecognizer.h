@@ -11,6 +11,10 @@ NS_SWIFT_UI_ACTOR
 @property (nonatomic) NSUInteger numberOfTapsRequired;
 /// Fingers that must be down together for a tap, one by default.
 @property (nonatomic) NSUInteger numberOfTouchesRequired;
+/// The buttons that must be down for a pointer's click to count as a tap;
+/// the primary button by default. Touches of a finger or pen press none and
+/// are not held to it.
+@property (nonatomic) UIEventButtonMask buttonMaskRequired API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
 
 @end
 

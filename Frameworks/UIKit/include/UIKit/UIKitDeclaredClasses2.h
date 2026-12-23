@@ -2,15 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UICollectionViewCompositionalLayout : UICollectionViewLayout
-@property (copy, nonatomic) UICollectionViewCompositionalLayoutConfiguration *configuration;
-+ (id)layoutWithListConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
-- (id)initWithSection:(id)a0;
-- (id)initWithSection:(id)a0 configuration:(id)a1;
-- (id)initWithSectionProvider:(void (^)(void))a0;
-- (id)initWithSectionProvider:(void (^)(void))a0 configuration:(id)a1;
-@end
-
 @interface UICollectionViewCompositionalLayoutConfiguration : NSObject <NSCopying>
 @property (copy, nonatomic) NSArray *boundarySupplementaryItems;
 @property (nonatomic) NSInteger contentInsetsReference;
@@ -331,12 +322,6 @@ NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementPr
 - (void)updateVisibleMenuPositionAnimated:(BOOL)a0;
 @end
 
-@interface UIEvent (UIKitDeclared)
-@property (nonatomic, readonly) NSInteger buttonMask;
-@property (nonatomic, readonly) NSInteger modifierFlags;
-- (id)touchesForGestureRecognizer:(id)a0;
-@end
-
 @interface UIFindInteraction : NSObject <UIInteraction>
 @property (nonatomic, readonly) UIFindSession *activeFindSession;
 @property (nonatomic, readonly, weak) id<UIFindInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
@@ -369,22 +354,6 @@ NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementPr
 @interface UIFocusUpdateContext (UIKitDeclared)
 @property (nonatomic, readonly, weak) UIView *nextFocusedView;
 @property (nonatomic, readonly, weak) UIView *previouslyFocusedView;
-@end
-
-@interface UIGestureRecognizer (UIKitDeclared)
-@property (copy, nonatomic) NSArray *allowedPressTypes;
-@property (copy, nonatomic) NSArray *allowedTouchTypes;
-@property (nonatomic, readonly) NSInteger buttonMask;
-@property (nonatomic, readonly) NSInteger modifierFlags;
-@property (nonatomic) BOOL requiresExclusiveTouchType;
-- (void)ignorePress:(id)a0 forEvent:(id)a1;
-- (id)initWithCoder:(NSCoder *)a0;
-- (void)pressesBegan:(id)a0 withEvent:(id)a1;
-- (void)pressesCancelled:(id)a0 withEvent:(id)a1;
-- (void)pressesChanged:(id)a0 withEvent:(id)a1;
-- (void)pressesEnded:(id)a0 withEvent:(id)a1;
-- (BOOL)shouldReceiveEvent:(id)a0;
-- (void)touchesEstimatedPropertiesUpdated:(id)a0;
 @end
 
 @interface UIImage (UIKitDeclared) <UIAccessibilityIdentification, UIItemProviderPresentationSizeProviding>
@@ -420,14 +389,6 @@ NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementPr
 - (void)requestSupplementaryLexiconWithCompletion:(void (^)(void))a0;
 @end
 
-@interface UITrackingLayoutGuide : UILayoutGuide
-- (id)constraintsActiveWhenAwayFromEdge:(NSUInteger)a0 NS_SWIFT_NAME(constraints(activeWhenAwayFrom:));
-- (id)constraintsActiveWhenNearEdge:(NSUInteger)a0 NS_SWIFT_NAME(constraints(activeWhenNearEdge:));
-- (void)removeAllTrackedConstraints;
-- (void)setConstraints:(id)a0 activeWhenAwayFromEdge:(NSUInteger)a1 NS_SWIFT_NAME(setConstraints(_:activeWhenAwayFrom:));
-- (void)setConstraints:(id)a0 activeWhenNearEdge:(NSUInteger)a1 NS_SWIFT_NAME(setConstraints(_:activeWhenNearEdge:));
-@end
-
 @interface UIKeyboardLayoutGuide : UITrackingLayoutGuide
 @property (nonatomic, readwrite) BOOL followsUndockedKeyboard;
 @property (nonatomic, readwrite) double keyboardDismissPadding;
@@ -439,7 +400,6 @@ NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementPr
 @end
 
 @interface UILayoutGuide (UIKitDeclared) <UIPopoverPresentationControllerSourceItem>
-- (CGRect)frameInView:(id)a0;
 @end
 
 @interface UILexicon : NSObject <NSCopying>
@@ -522,4 +482,35 @@ NS_REFINED_FOR_SWIFT @interface UIListContentTextProperties : NSObject <NSCopyin
 @property (nonatomic, readonly, strong) UILayoutGuide *secondaryTextLayoutGuide;
 @property (nonatomic, readonly, strong) UILayoutGuide *textLayoutGuide;
 - (id)initWithConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
+@end
+
+NS_REFINED_FOR_SWIFT @interface UIListSeparatorConfiguration : NSObject <NSCopying, NSSecureCoding>
+@property (nonatomic) NSDirectionalEdgeInsets bottomSeparatorInsets;
+@property (nonatomic) NSInteger bottomSeparatorVisibility;
+@property (nonatomic, strong) UIColor *color;
+@property (nonatomic, strong) UIColor *multipleSelectionColor;
+@property (nonatomic) NSDirectionalEdgeInsets topSeparatorInsets;
+@property (nonatomic) NSInteger topSeparatorVisibility;
+@property (copy, nonatomic) UIVisualEffect *visualEffect;
+- (id)initWithListAppearance:(NSInteger)a0;
+@end
+
+@interface UILocalizedIndexedCollation : NSObject
+@property (nonatomic, readonly) NSArray *sectionIndexTitles;
+@property (nonatomic, readonly) NSArray *sectionTitles;
++ (id)currentCollation;
+- (NSInteger)sectionForObject:(id)a0 collationStringSelector:(SEL)a1;
+- (NSInteger)sectionForSectionIndexTitleAtIndex:(NSInteger)a0 NS_SWIFT_NAME(section(forSectionIndexTitle:));
+- (id)sortedArrayFromArray:(id)a0 collationStringSelector:(SEL)a1;
+@end
+
+@interface UIMailConversationContext : UIConversationContext
+@property (assign, nonatomic, readwrite) BOOL responseHasCustomSignature;
+@property (copy, nonatomic, readwrite) NSSet *responseSecondaryRecipientIdentifiers;
+@property (copy, nonatomic, readwrite) NSString *responseSubject;
+@end
+
+NS_SWIFT_NAME(UIMailConversationContext.MailEntry) @interface UIMailConversationEntry : UIConversationEntry
+@property (assign, nonatomic, readwrite) NSInteger kind;
+@property (copy, nonatomic, readwrite) NSSet *responseSecondaryRecipientIdentifiers;
 @end

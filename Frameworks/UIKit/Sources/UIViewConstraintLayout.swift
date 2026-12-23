@@ -165,7 +165,9 @@ extension UIView {
     @nonobjc func guideRect(_ role: LayoutGuideRole) -> CGRect {
         let insets: UIEdgeInsets
         switch role {
-        case .custom: return .zero
+        case .custom, .content: return .zero
+        case .bounds: insets = .zero
+        case .bar(let edge, let extent): insets = barInsets(edge, extent)
         case .safeArea: insets = safeAreaInsets
         case .margins, .readable: insets = effectiveMargins
         }
@@ -176,7 +178,9 @@ extension UIView {
     /// The insets a placed guide keeps from its owner's bounds.
     @nonobjc func guideInsets(_ role: LayoutGuideRole) -> UIEdgeInsets? {
         switch role {
-        case .custom: return nil
+        case .custom, .content: return nil
+        case .bounds: return .zero
+        case .bar(let edge, let extent): return barInsets(edge, extent)
         case .safeArea: return safeAreaInsets
         case .margins, .readable: return effectiveMargins
         }
@@ -444,7 +448,12 @@ enum ConstraintEngine {
         var guides: [UILayoutGuide] = []
         /// Whether any constraint, stack or view placed by constraints is in the tree.
         var usesConstraints = false
+        /// The content guides that a constraint gives a size: one that names more than their leading or top edge.
+        var sizedGuides: Set<Int> = []
     }
+
+    /// The left, top and leading attributes, which place a guide without sizing it.
+    static let originAttributes: Set<Int> = [1, 3, 5]
 
     nonisolated(unsafe) private static var solving = false
     /// Whether any constraint was ever installed or any stack arranged views; until then layout has nothing to solve.
@@ -481,7 +490,8 @@ enum ConstraintEngine {
                 for guide in view.layoutRecord.guides {
                     guideIndex[ObjectIdentifier(guide)] = built.model.guides.count
                     built.guides.append(guide)
-                    built.model.guides.append(ConstraintModel.Guide(owner: index, insets: view.guideInsets(guide.role).map(layoutInsets)))
+                    built.model.guides.append(ConstraintModel.Guide(owner: index, insets: view.guideInsets(guide.role).map(layoutInsets),
+                                                                    atContentOrigin: guide.role == .content))
                 }
             } else {
                 entry.margins = layoutInsets(view.effectiveMargins)
@@ -509,6 +519,12 @@ enum ConstraintEngine {
             return viewIndex[ObjectIdentifier(item)].map { .view($0, attribute) }
         }
         for constraint in constraints {
+            for (item, attribute) in [(constraint.firstItem, constraint.firstNumberValue), (constraint.secondItem, constraint.secondNumberValue)] {
+                if let guide = item as? UILayoutGuide, guide.role == .content, !originAttributes.contains(attribute),
+                   let index = guideIndex[ObjectIdentifier(guide)] {
+                    built.sizedGuides.insert(index)
+                }
+            }
             guard let first = anchor(constraint.firstItem, constraint.firstNumberValue) else { continue }
             var second: ConstraintModel.Anchor?
             if constraint.secondItem != nil {
@@ -531,7 +547,7 @@ enum ConstraintEngine {
     /// Lays out the subviews and guides of `view` by the constraints of the tree it is in.
     static func layoutSubviews(of view: UIView) {
         if view.hasLayoutRecord {
-            for guide in view.layoutRecord.guides where guide.role != .custom { guide.solvedFrame = view.guideRect(guide.role) }
+            for guide in view.layoutRecord.guides where !guide.role.isPlacedByConstraints { guide.solvedFrame = view.guideRect(guide.role) }
         }
         guard inUse, !solving else { return }
         let root = view.topmost
@@ -543,8 +559,15 @@ enum ConstraintEngine {
         let solution = built.usesConstraints ? ConstraintLayout.solve(built.model) : nil
         let scale = Double(UIScreen.main.scale)
         if let solution {
-            for (index, guide) in built.guides.enumerated() where guide.owningView === view && guide.role == .custom {
+            for (index, guide) in built.guides.enumerated() where guide.owningView === view && guide.role.isPlacedByConstraints {
                 guide.solvedFrame = ConstraintLayout.pixelAligned(solution.guideFrames[index], scale: scale)
+                // QUIRK: a scroll view's content size follows its content guide once a constraint sizes the guide, and
+                // not while constraints only place its leading and top edges; observed by constraining the guide's width
+                // alone and its edges alone on Mac Catalyst 27.0, pinned by Tests/ScrollViewAdditionsTests.swift.
+                if guide.role == .content, built.sizedGuides.contains(index), let scrollView = view as? UIScrollView,
+                   scrollView.contentSize != guide.solvedFrame.size {
+                    scrollView.contentSize = guide.solvedFrame.size
+                }
             }
         }
         guard let solution else { return }

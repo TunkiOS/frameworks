@@ -42,6 +42,24 @@ extension UIEvent {
 
     /// No prediction is made.
     @objc(predictedTouchesForTouch:) func predictedTouches(for touch: UITouch) -> [UITouch]? { [] }
+
+    /// No keyboard state reaches events here.
+    @objc var modifierFlags: UIKeyModifierFlags { [] }
+
+    /// The primary button while a pointer touch is down; a finger or pen presses no button.
+    @objc var buttonMask: UIEvent.ButtonMask {
+        let pressed = touches.all.contains { touch in
+            touch.type == .indirectPointer && touch.phase != .ended && touch.phase != .cancelled
+                && touch.phase != .regionEntered && touch.phase != .regionMoved && touch.phase != .regionExited
+        }
+        return pressed ? .primary : []
+    }
+
+    /// The touches of the event that are being delivered to the recognizer.
+    @objc(touchesForGestureRecognizer:) func touches(for gesture: UIGestureRecognizer) -> Set<UITouch>? {
+        let delivered = touches.all.filter { touch in touch.gestureRecognizers.contains { $0 === gesture } }
+        return delivered.isEmpty ? nil : delivered
+    }
 }
 
 /// A touch event's touches, in an object of their own.

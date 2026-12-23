@@ -17,6 +17,12 @@ extension UITapGestureRecognizer {
         set { tap.touchesRequired = newValue }
     }
 
+    /// The buttons a pointer's click needs.
+    @objc var buttonMaskRequired: UIEvent.ButtonMask {
+        get { tap.buttons }
+        set { tap.buttons = newValue }
+    }
+
     /// A finger landing: too many fingers, or a landing far from the earlier tap, fails the gesture.
     @objc(touchesBegan:withEvent:) public override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         let count = Int(numberOfTouches)
@@ -24,6 +30,7 @@ extension UITapGestureRecognizer {
         tap.waitingSince = nil
         record.waiting = false
         if count > max(Int(tap.touchesRequired), 1) { state = .failed; return }
+        if touches.contains(where: { $0.type == .indirectPointer }), event.buttonMask != tap.buttons { state = .failed; return }
         tap.mostDown = max(tap.mostDown, count)
         let landing = touches.first?.windowLocation ?? .zero
         if let first = tap.firstTap, hypot(landing.x - first.x, landing.y - first.y) > TapRecord.repeatDistance {
@@ -83,6 +90,7 @@ final class TapRecord {
     static let allowableMovement: CGFloat = 10
 
     var tapsRequired: UInt = 1
+    var buttons: UIEvent.ButtonMask = .primary
     var touchesRequired: UInt = 1
     var completed = 0
     var mostDown = 0

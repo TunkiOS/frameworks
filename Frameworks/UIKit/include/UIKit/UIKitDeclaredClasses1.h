@@ -283,25 +283,6 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 - (void)loadView;
 @end
 
-@interface NSValue (UIKitDeclared)
-@property (nonatomic, readonly) CGAffineTransform CGAffineTransformValue;
-@property (nonatomic, readonly) CGPoint CGPointValue;
-@property (nonatomic, readonly) CGRect CGRectValue;
-@property (nonatomic, readonly) CGSize CGSizeValue;
-@property (nonatomic, readonly) CGVector CGVectorValue;
-@property (nonatomic, readonly) UIEdgeInsets UIEdgeInsetsValue;
-@property (nonatomic, readonly) UIOffset UIOffsetValue;
-@property (nonatomic, readonly) NSDirectionalEdgeInsets directionalEdgeInsetsValue;
-+ (id)valueWithCGAffineTransform:(CGAffineTransform)a0;
-+ (id)valueWithCGPoint:(CGPoint)a0;
-+ (id)valueWithCGRect:(CGRect)a0;
-+ (id)valueWithCGSize:(CGSize)a0;
-+ (id)valueWithCGVector:(CGVector)a0;
-+ (id)valueWithDirectionalEdgeInsets:(NSDirectionalEdgeInsets)a0;
-+ (id)valueWithUIEdgeInsets:(UIEdgeInsets)a0;
-+ (id)valueWithUIOffset:(UIOffset)a0;
-@end
-
 @interface UIAccessibilityElement (UIKitDeclared) <UIAccessibilityIdentification>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
 @end
@@ -371,14 +352,8 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 - (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
-@interface UIBarItem (UIKitDeclared) <NSCoding, UIAccessibilityIdentification, UIAppearance>
+@interface UIBarItem (UIKitDeclared) <NSCoding, UIAccessibilityIdentification>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
-+ (id)appearance;
-+ (id)appearanceForTraitCollection:(id)a0;
-+ (id)appearanceForTraitCollection:(id)a0 whenContainedIn:(Class)a1;
-+ (id)appearanceForTraitCollection:(id)a0 whenContainedInInstancesOfClasses:(id)a1;
-+ (id)appearanceWhenContainedIn:(Class)a0;
-+ (id)appearanceWhenContainedInInstancesOfClasses:(id)a0;
 - (void)encodeWithCoder:(NSCoder *)a0;
 @end
 
@@ -546,4 +521,13 @@ NS_REFINED_FOR_SWIFT @interface UICollectionViewCellRegistration : NSObject
 @property (nonatomic, readonly) void (^configurationHandler)(void);
 + (id)registrationWithCellClass:(Class)a0 configurationHandler:(void (^)(void))a1;
 + (id)registrationWithCellNib:(id)a0 configurationHandler:(void (^)(void))a1;
+@end
+
+@interface UICollectionViewCompositionalLayout : UICollectionViewLayout
+@property (copy, nonatomic) UICollectionViewCompositionalLayoutConfiguration *configuration;
++ (id)layoutWithListConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
+- (id)initWithSection:(id)a0;
+- (id)initWithSection:(id)a0 configuration:(id)a1;
+- (id)initWithSectionProvider:(void (^)(void))a0;
+- (id)initWithSectionProvider:(void (^)(void))a0 configuration:(id)a1;
 @end
