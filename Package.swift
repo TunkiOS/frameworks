@@ -263,13 +263,16 @@ targets += [
     .testTarget(name: "AVFAudioPrivateTests", dependencies: ["AVFAudioPrivate"], path: "Frameworks/AVFAudio/Private/Tests/AVFAudioPrivateTests"),
 ]
 // AVFoundation's logic, over the media engine's codecs, files and playback. It is a dynamic library, which the framework links.
-let movieEngine: [Target.Dependency] = Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] != nil ? [] :
-    ["MediaCore", "MediaLog", "PixelBuffers", "VideoCodec", "AudioCodec", "MediaFiles", "MediaPlayback"].map { .product(name: $0, package: "Media", condition: .when(platforms: [.macOS, .linux])) }
-products.append(.library(name: "AVFoundationPrivate", type: .dynamic, targets: ["AVFoundationPrivate"]))
-targets += [
-    .target(name: "AVFoundationPrivate", dependencies: movieEngine, path: "Frameworks/AVFoundation/Private/Sources/AVFoundationPrivate"),
-    .testTarget(name: "AVFoundationPrivateTests", dependencies: ["AVFoundationPrivate"], path: "Frameworks/AVFoundation/Private/Tests/AVFoundationPrivateTests"),
-]
+// Nothing of it works without the engine, which iOS doesn't have here.
+if Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] == nil {
+    let movieEngine: [Target.Dependency] = ["MediaCore", "MediaLog", "PixelBuffers", "VideoCodec", "AudioCodec", "MediaFiles", "MediaPlayback"]
+        .map { .product(name: $0, package: "Media", condition: .when(platforms: [.macOS, .linux])) }
+    products.append(.library(name: "AVFoundationPrivate", type: .dynamic, targets: ["AVFoundationPrivate"]))
+    targets += [
+        .target(name: "AVFoundationPrivate", dependencies: movieEngine, path: "Frameworks/AVFoundation/Private/Sources/AVFoundationPrivate"),
+        .testTarget(name: "AVFoundationPrivateTests", dependencies: ["AVFoundationPrivate"], path: "Frameworks/AVFoundation/Private/Tests/AVFoundationPrivateTests"),
+    ]
+}
 
 // The standalone Foundation library is being developed in dependency order.
 // Its Private product can be consumed independently of the complete ABI.
