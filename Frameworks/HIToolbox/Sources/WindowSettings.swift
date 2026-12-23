@@ -102,10 +102,10 @@ public func hiWindowGetAvailability(_ window: OpaquePointer?, _ output: UnsafeMu
 /// One pixel to the point: every window here is unscaled.
 @c(HIWindowGetScaleMode)
 public func hiWindowGetScaleMode(_ window: OpaquePointer?, _ mode: UnsafeMutablePointer<UInt32>?,
-                                 _ factor: UnsafeMutablePointer<CGFloat>?) -> Int32 {
+                                 _ factor: UnsafeMutableRawPointer?) -> Int32 {
     with(window) { _ in
         mode?.pointee = 0
-        factor?.pointee = 1
+        factor?.storeBytes(of: CGFloat(1), as: CGFloat.self)
         return noError
     }
 }
