@@ -1,4 +1,6 @@
 #pragma once
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #include <os/availability.h>
 #include <Security/cssmtype.h>
 
@@ -35,4 +37,5 @@ CSSM_RETURN MDS_Uninstall(MDS_HANDLE MdsHandle) API_DEPRECATED("No longer suppor
 
 #ifdef __cplusplus
 }
+#endif
 #endif
