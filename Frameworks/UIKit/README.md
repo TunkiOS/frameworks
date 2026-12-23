@@ -654,6 +654,29 @@ What the library must keep to:
   `UIScribbleInteraction`, `UIIndirectScribbleInteraction`, `UIHinge` and
   `UIHingeInteraction`, `UIScrollEdgeElementContainerInteraction` and
   `UIWindowSceneDragInteraction`.
+- Views, events and layout: `NSValue`'s geometry boxes; a view's semantic
+  content attribute and layout direction, anchor point and content scale
+  (the layer's), `coordinateSpace`, `frameInView:`, `endEditing:`, resizable
+  snapshots, property updates (`setNeedsUpdateProperties`, run before
+  layout) and restoration identifier; an event's buttons and the touches it
+  gives a recognizer, `UIEventButtonMaskForButtonNumber`; a touch's precise
+  locations and azimuth (a finger's); remote-control commands passed up the
+  responder chain; recognizers' allowed touch types, one type at a time,
+  the event filter (the recognizer's, then the delegate's), the view's say in
+  beginning, archives, a tap's required buttons, a pan's scroll types (kept)
+  and the taps before a long press; a scroll view's content and frame
+  guides (a sized content guide sets the content size), visible size and
+  edge effects (kept); a layout guide's `frameInView:`; tracking guides'
+  constraint sets (kept); a view's layout regions (safe area, margins
+  and readable content, with corner adaptation, which Mac Catalyst windows
+  never need; their insets, directional insets and cached guides) and bar
+  regions, a strip inside the safe area written from the documentation; no
+  reserved regions, as a Mac has neither hinge nor occlusion; appearance
+  proxies, which record setters, answer what they recorded and apply it
+  when a view enters a window (most specific proxy last, containment by
+  views and controllers, traits) without overriding properties the program
+  set, and reach bar items when their bar enters a window; a responder's
+  Touch Bar, kept once `makeTouchBar` makes one.
 
 ## Declared, not written
 
@@ -717,8 +740,8 @@ Against the SDK's declarations (`Scripts/abi-inventory`), what is left:
   would be declared over AppKit's public headers, and `NSUIViewToolbarItem` is
   UIKit's own subclass of `NSToolbarItem`.
 - Differing declarations: `UIApplication`'s `statusBarHidden`,
-  `statusBarOrientation` and `statusBarStyle` and `UIGestureRecognizer`'s
-  `state` are declared read-only in one place and read-write in another;
+  `statusBarOrientation` and `statusBarStyle` are declared read-only in one
+  place and read-write in another;
   `UITabBarController.selectedViewController` and
   `UIViewController.parentViewController` are `assign` and `weak` in the SDK,
   and are computed here; `UIView` does not adopt the two
@@ -744,6 +767,13 @@ Everything else: a second scene (requests for one are refused unless the
 manifest allows several, and the platform layer has no way to ask), scene
 storyboards, state restoration (the calls are accepted and do nothing),
 snapshots of a part of a view,
+Everything else: `UIWindowLevel` constants, a second scene (requests for one
+are refused unless the manifest allows several, and the platform layer has no
+way to ask), scene storyboards, state restoration, remote and local
+notifications (registering for remote ones fails with a Cocoa error; old local
+notifications are kept, never shown), alternate icons, battery and proximity
+(unknown and off), geometry requests of a window scene (refused), `UIScreen`'s
+modes and coordinate space,
 compositing of layer borders, shadows, masks, 3D transforms and sublayers that
 are not views, `initWithCoder:`; `UISearchBar.searchTextField` (it needs
 `UISearchTextField`), editing in a search bar, search suggestions,
@@ -754,14 +784,22 @@ search bars in navigation bars, scroll edge tracking for bar appearances,
 tab transitions, transition coordinators (presentations end at once, so
 there is never one), device rotation; gesture
 recognizers other than tap, long press, pan, pinch, rotation, swipe and
-screen edge pan (hover, for one), `allowedTouchTypes`, press and event delegate
-callbacks, and tap counts of a long press; trait change registration and trait overrides of views and controllers;
+screen edge pan (hover, for one), presses and scrolling reaching recognizers,
+pencil touches (azimuth, precise and estimated values), tracking guides
+moving and switching their constraint sets, and scroll views handing
+scrolling to a parent, aligning content or drawing edge effects; bar
+layout regions and reserved regions checked against the system (they are
+iOS 27.1 and 27.2 API, and this Mac runs Mac Catalyst 27.0); a label's
+text color from an appearance proxy, which the system did not apply on
+entering a window and ours does; trait change registration and trait overrides of views and controllers;
 colors and images from compiled asset catalogs; `UIFont`'s font descriptors, text styles and Dynamic Type,
 and the `UIFont.Weight` constants as symbols (they are
 header constants); symbol images drawn by the system, animated images (`animatedImageWithImages:duration:`);
 the system pasteboard, the drawing of alerts, alert views and action sheets;
 PDF renderers; wide color in renderers (the range is kept);
 callbacks, and tap counts of a long press; `UIColor`'s dynamic and
+unwind segues; PDF renderers; wide color in renderers (the range is kept);
+`UIColor`'s dynamic and
 trait-dependent colors, pattern and named colors,
 `resolvedColorWithTraitCollection:`, and the label, background, fill and
 separator colors (a label's text is black); the content size category of a
@@ -918,7 +956,7 @@ Left out of the interface:
 
 Still stubs: content configurations (button, cell accessory, content
 unavailable), `UIListContentConfiguration.makeContentView()`, attribute
-scopes, layout regions and view shapes, symbol effects, trait change registration, and the rest of `UIKit.swift`.
+scopes, view shapes, symbol effects, trait change registration, and the rest of `UIKit.swift`.
 Initializing entry points of convenience initializers (62 symbols) are not
 exported yet.
 
