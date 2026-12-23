@@ -163,7 +163,9 @@ extension UIPasteControl.Configuration {
 /// A paste control's look.
 struct PasteControlLook {
     var displayMode: UInt = 0
-    var cornerStyle = 0
+    // QUIRK: a new configuration's corners are the medium style, not dynamic;
+    // observed with a probe on Mac Catalyst 27.0, pinned by runImageAndControlOverlayTests.
+    var cornerStyle = __UIButtonConfigurationCornerStyle.medium.rawValue
     var cornerRadius: CGFloat = 0
     var imagePlacement = NSDirectionalRectEdge.leading.rawValue
     var foreground: UIColor?
