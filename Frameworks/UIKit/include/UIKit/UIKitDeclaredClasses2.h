@@ -2,26 +2,6 @@
 
 #import <UIKit/UIKit.h>
 
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryMultiselect : UICellAccessory
-@property (nonatomic, strong) UIColor *backgroundColor;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryOutlineDisclosure : UICellAccessory
-@property (copy, nonatomic) void (^actionHandler)(void);
-@property (nonatomic) NSInteger style;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryPopUpMenu : UICellAccessory
-@property (copy, nonatomic, readonly) UIMenu *menu;
-@property (copy, nonatomic) void (^selectedElementDidChangeHandler)(void);
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithMenu:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryReorder : UICellAccessory
-@property (nonatomic) BOOL showsVerticalSeparator;
-@end
-
 NS_REFINED_FOR_SWIFT @interface UIViewConfigurationState : NSObject <UIConfigurationState>
 @property (nonatomic, getter=isDisabled) BOOL disabled;
 @property (nonatomic, getter=isFocused) BOOL focused;
@@ -516,4 +496,49 @@ NS_SWIFT_NAME(UIDeferredMenuElement.Provider) @interface UIDeferredMenuElementPr
 @property (assign, nonatomic) NSInteger preferredArrowDirection;
 @property (assign, nonatomic, readonly) CGPoint sourcePoint;
 + (id)configurationWithIdentifier:(id)a0 sourcePoint:(CGPoint)a1 NS_REFINED_FOR_SWIFT;
+@end
+
+@interface UIEditMenuInteraction : NSObject <UIInteraction>
+@property (nonatomic, readonly, weak) id<UIEditMenuInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+- (void)dismissMenu;
+- (id)initWithDelegate:(id)a0;
+- (CGPoint)locationInView:(id)a0;
+- (void)presentEditMenuWithConfiguration:(id)a0;
+- (void)reloadVisibleMenu;
+- (void)updateVisibleMenuPositionAnimated:(BOOL)a0;
+@end
+
+@interface UIEvent (UIKitDeclared)
+@property (nonatomic, readonly) NSInteger buttonMask;
+@property (nonatomic, readonly) NSInteger modifierFlags;
+- (id)touchesForGestureRecognizer:(id)a0;
+@end
+
+@interface UIFindInteraction : NSObject <UIInteraction>
+@property (nonatomic, readonly) UIFindSession *activeFindSession;
+@property (nonatomic, readonly, weak) id<UIFindInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, readonly, getter=isFindNavigatorVisible) BOOL findNavigatorVisible;
+@property (copy, nonatomic, readwrite) void (^optionsMenuProvider)(void);
+@property (copy, nonatomic) NSString *replacementText;
+@property (copy, nonatomic) NSString *searchText;
+- (void)dismissFindNavigator;
+- (void)findNext;
+- (void)findPrevious;
+- (id)initWithSessionDelegate:(id)a0;
+- (void)presentFindNavigatorShowingReplace:(BOOL)a0 NS_SWIFT_NAME(presentFindNavigator(showingReplace:));
+- (void)updateResultCount;
+@end
+
+@interface UIFindSession : NSObject
+@property (nonatomic, readonly) BOOL allowsReplacement;
+@property (nonatomic, readonly) BOOL allowsReplacementForCurrentlyHighlightedResult;
+@property (nonatomic, readonly) NSInteger highlightedResultIndex;
+@property (nonatomic, readonly) NSInteger resultCount;
+@property (nonatomic, readwrite) NSInteger searchResultDisplayStyle;
+@property (nonatomic, readonly) BOOL supportsReplacement;
+- (void)highlightNextResultInDirection:(NSInteger)a0;
+- (void)invalidateFoundResults;
+- (void)performSearchWithQuery:(id)a0 options:(id)a1 NS_SWIFT_NAME(performSearch(query:options:));
+- (void)performSingleReplacementWithSearchQuery:(id)a0 replacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(performSingleReplacement(query:replacementString:options:));
+- (void)replaceAllInstancesOfSearchQuery:(id)a0 withReplacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(replaceAll(searchQuery:replacementString:options:));
 @end
