@@ -50,6 +50,8 @@ final class NibDecoder: NSCoder {
 
     override func decodeBool(forKey key: String) -> Bool { (number(key)?.integer ?? 0) != 0 }
     override func decodeInteger(forKey key: String) -> Int { Int(truncatingIfNeeded: number(key)?.integer ?? 0) }
+    /// An int, stored as the other integers are.
+    override func decodeCInt(forKey key: String) -> Int32 { decodeInt32(forKey: key) }
     override func decodeInt32(forKey key: String) -> Int32 { Int32(truncatingIfNeeded: number(key)?.integer ?? 0) }
     override func decodeInt64(forKey key: String) -> Int64 { number(key)?.integer ?? 0 }
     override func decodeFloat(forKey key: String) -> Float { Float(number(key)?.real ?? 0) }
