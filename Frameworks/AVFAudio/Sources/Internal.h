@@ -10,6 +10,11 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wobjc-designated-initializers"
 
+#if TARGET_OS_IPHONE && !TARGET_OS_MACCATALYST
+/// The file manager's codes, which iOS's headers leave out.
+enum { eofErr = -39, fnfErr = -43, permErr = -54, invalidComponentID = -3000 };
+#endif
+
 #define HIDDEN __attribute__((visibility("hidden")))
 
 #pragma mark Errors
