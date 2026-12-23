@@ -1,5 +1,4 @@
-// The constants GLKit exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
+// The constants GLKit exports, with the values that Apple's library holds.
 #import <GLKit/GLKit.h>
 
 // The frameworks the headers build on.
@@ -10,9 +9,9 @@ __asm__(".linker_option \"-framework\", \"Foundation\"");
 __asm__(".linker_option \"-framework\", \"ModelIO\"");
 __asm__(".linker_option \"-framework\", \"OpenGL\"");
 
-const GLKMatrix3 GLKMatrix3Identity;
-const GLKMatrix4 GLKMatrix4Identity;
-const GLKQuaternion GLKQuaternionIdentity;
+const GLKMatrix3 GLKMatrix3Identity = {{1, 0, 0, 0, 1, 0, 0, 0, 1}};
+const GLKMatrix4 GLKMatrix4Identity = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
+const GLKQuaternion GLKQuaternionIdentity = {{0, 0, 0, 1}};
 NSString *const GLKTextureLoaderApplyPremultiplication = @"GLKTextureLoaderApplyPremultiplication";
 NSString *const GLKTextureLoaderErrorDomain = @"GLKTextureLoaderErrorDomain";
 NSString *const GLKTextureLoaderErrorKey = @"GLKTextureLoaderErrorKey";

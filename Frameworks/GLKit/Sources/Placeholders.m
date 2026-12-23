@@ -1,5 +1,4 @@
 // Placeholder bodies for what GLKit declares and this repository has not written yet.
-// Written by Scripts/scaffold-framework.py.
 #import <GLKit/GLKit.h>
 
 // The frameworks the headers build on.
@@ -17,55 +16,6 @@ __attribute__((noreturn, unused)) static void Stop(const char *name) {
     fprintf(stderr, "GLKit: %s is not implemented\n", name);
     abort();
 }
-
-GLKVector3 GLKMathProject(GLKVector3 object, GLKMatrix4 model, GLKMatrix4 projection, int * _Nonnull viewport) { Stop(__func__); }
-GLKVector3 GLKMathUnproject(GLKVector3 window, GLKMatrix4 model, GLKMatrix4 projection, int * _Nonnull viewport, bool * _Nullable success) { Stop(__func__); }
-GLKMatrix3 GLKMatrix3Invert(GLKMatrix3 matrix, bool *isInvertible) { Stop(__func__); }
-GLKMatrix3 GLKMatrix3InvertAndTranspose(GLKMatrix3 matrix, bool *isInvertible) { Stop(__func__); }
-GLKMatrix4 GLKMatrix4Invert(GLKMatrix4 matrix, bool * _Nullable isInvertible) { Stop(__func__); }
-GLKMatrix4 GLKMatrix4InvertAndTranspose(GLKMatrix4 matrix, bool * _Nullable isInvertible) { Stop(__func__); }
-GLKMatrixStackRef _Nullable GLKMatrixStackCreate(CFAllocatorRef _Nullable alloc) { Stop(__func__); }
-GLKMatrix2 GLKMatrixStackGetMatrix2(GLKMatrixStackRef _Nonnull stack) { Stop(__func__); }
-GLKMatrix3 GLKMatrixStackGetMatrix3(GLKMatrixStackRef _Nonnull stack) { Stop(__func__); }
-GLKMatrix3 GLKMatrixStackGetMatrix3Inverse(GLKMatrixStackRef _Nonnull stack) { Stop(__func__); }
-GLKMatrix3 GLKMatrixStackGetMatrix3InverseTranspose(GLKMatrixStackRef _Nonnull stack) { Stop(__func__); }
-GLKMatrix4 GLKMatrixStackGetMatrix4(GLKMatrixStackRef _Nonnull stack) { Stop(__func__); }
-GLKMatrix4 GLKMatrixStackGetMatrix4Inverse(GLKMatrixStackRef _Nonnull stack) { Stop(__func__); }
-GLKMatrix4 GLKMatrixStackGetMatrix4InverseTranspose(GLKMatrixStackRef _Nonnull stack) { Stop(__func__); }
-CFTypeID GLKMatrixStackGetTypeID(void) { Stop(__func__); }
-void GLKMatrixStackLoadMatrix4(GLKMatrixStackRef _Nonnull stack, GLKMatrix4 matrix) { Stop(__func__); }
-void GLKMatrixStackMultiplyMatrix4(GLKMatrixStackRef _Nonnull stack, GLKMatrix4 matrix) { Stop(__func__); }
-void GLKMatrixStackMultiplyMatrixStack(GLKMatrixStackRef _Nonnull stackLeft, GLKMatrixStackRef _Nonnull stackRight) { Stop(__func__); }
-void GLKMatrixStackPop(GLKMatrixStackRef _Nonnull stack) { Stop(__func__); }
-void GLKMatrixStackPush(GLKMatrixStackRef _Nonnull stack) { Stop(__func__); }
-void GLKMatrixStackRotate(GLKMatrixStackRef _Nonnull stack, float radians, float x, float y, float z) { Stop(__func__); }
-void GLKMatrixStackRotateWithVector3(GLKMatrixStackRef _Nonnull stack, float radians, GLKVector3 axisVector) { Stop(__func__); }
-void GLKMatrixStackRotateWithVector4(GLKMatrixStackRef _Nonnull stack, float radians, GLKVector4 axisVector) { Stop(__func__); }
-void GLKMatrixStackRotateX(GLKMatrixStackRef _Nonnull stack, float radians) { Stop(__func__); }
-void GLKMatrixStackRotateY(GLKMatrixStackRef _Nonnull stack, float radians) { Stop(__func__); }
-void GLKMatrixStackRotateZ(GLKMatrixStackRef _Nonnull stack, float radians) { Stop(__func__); }
-void GLKMatrixStackScale(GLKMatrixStackRef _Nonnull stack, float sx, float sy, float sz) { Stop(__func__); }
-void GLKMatrixStackScaleWithVector3(GLKMatrixStackRef _Nonnull stack, GLKVector3 scaleVector) { Stop(__func__); }
-void GLKMatrixStackScaleWithVector4(GLKMatrixStackRef _Nonnull stack, GLKVector4 scaleVector) { Stop(__func__); }
-int GLKMatrixStackSize(GLKMatrixStackRef _Nonnull stack) { Stop(__func__); }
-void GLKMatrixStackTranslate(GLKMatrixStackRef _Nonnull stack, float tx, float ty, float tz) { Stop(__func__); }
-void GLKMatrixStackTranslateWithVector3(GLKMatrixStackRef _Nonnull stack, GLKVector3 translationVector) { Stop(__func__); }
-void GLKMatrixStackTranslateWithVector4(GLKMatrixStackRef _Nonnull stack, GLKVector4 translationVector) { Stop(__func__); }
-float GLKQuaternionAngle(GLKQuaternion quaternion) { Stop(__func__); }
-GLKVector3 GLKQuaternionAxis(GLKQuaternion quaternion) { Stop(__func__); }
-GLKQuaternion GLKQuaternionMakeWithMatrix3(GLKMatrix3 matrix) { Stop(__func__); }
-GLKQuaternion GLKQuaternionMakeWithMatrix4(GLKMatrix4 matrix) { Stop(__func__); }
-void GLKQuaternionRotateVector3Array(GLKQuaternion quaternion, GLKVector3 * _Nonnull vectors, size_t vectorCount) { Stop(__func__); }
-void GLKQuaternionRotateVector4Array(GLKQuaternion quaternion, GLKVector4 * _Nonnull vectors, size_t vectorCount) { Stop(__func__); }
-GLKQuaternion GLKQuaternionSlerp(GLKQuaternion quaternionStart, GLKQuaternion quaternionEnd, float t) { Stop(__func__); }
-GLKVertexAttributeParameters GLKVertexAttributeParametersFromModelIO(MDLVertexFormat vertexFormat) { Stop(__func__); }
-NSString * _Nonnull NSStringFromGLKMatrix2(GLKMatrix2 matrix) { Stop(__func__); }
-NSString * _Nonnull NSStringFromGLKMatrix3(GLKMatrix3 matrix) { Stop(__func__); }
-NSString * _Nonnull NSStringFromGLKMatrix4(GLKMatrix4 matrix) { Stop(__func__); }
-NSString * _Nonnull NSStringFromGLKQuaternion(GLKQuaternion quaternion) { Stop(__func__); }
-NSString * _Nonnull NSStringFromGLKVector2(GLKVector2 vector) { Stop(__func__); }
-NSString * _Nonnull NSStringFromGLKVector3(GLKVector3 vector) { Stop(__func__); }
-NSString * _Nonnull NSStringFromGLKVector4(GLKVector4 vector) { Stop(__func__); }
 
 @implementation GLKBaseEffect
 - (void)prepareToDraw { Stop(__func__); }
@@ -234,38 +184,4 @@ NSString * _Nonnull NSStringFromGLKVector4(GLKVector4 vector) { Stop(__func__); 
 - (GLKMeshBuffer *)elementBuffer { Stop(__func__); }
 - (GLKMesh *)mesh { Stop(__func__); }
 - (NSString *)name { Stop(__func__); }
-@end
-
-@implementation GLKTextureInfo
-- (GLuint)name { Stop(__func__); }
-- (GLenum)target { Stop(__func__); }
-- (GLuint)width { Stop(__func__); }
-- (GLuint)height { Stop(__func__); }
-- (GLuint)depth { Stop(__func__); }
-- (GLKTextureInfoAlphaState)alphaState { Stop(__func__); }
-- (GLKTextureInfoOrigin)textureOrigin { Stop(__func__); }
-- (BOOL)containsMipmaps { Stop(__func__); }
-- (GLuint)mimapLevelCount { Stop(__func__); }
-- (GLuint)arrayLength { Stop(__func__); }
-- (nonnull id)copyWithZone:(nullable NSZone *)zone { Stop(__func__); }
-@end
-
-@implementation GLKTextureLoader
-+ (nullable GLKTextureInfo *)textureWithContentsOfFile:(nonnull NSString *)path options:(nullable NSDictionary<NSString *,NSNumber *> *)options error:(NSError * _Nullable * _Nullable)outError { Stop(__func__); }
-+ (nullable GLKTextureInfo *)textureWithContentsOfURL:(nonnull NSURL *)url options:(nullable NSDictionary<NSString *,NSNumber *> *)options error:(NSError * _Nullable * _Nullable)outError { Stop(__func__); }
-+ (nullable GLKTextureInfo *)textureWithName:(nonnull NSString *)name scaleFactor:(CGFloat)scaleFactor bundle:(nullable NSBundle *)bundle options:(nullable NSDictionary<NSString *,NSNumber *> *)options error:(NSError * _Nullable * _Nullable)outError { Stop(__func__); }
-+ (nullable GLKTextureInfo *)textureWithContentsOfData:(nonnull NSData *)data options:(nullable NSDictionary<NSString *,NSNumber *> *)options error:(NSError * _Nullable * _Nullable)outError { Stop(__func__); }
-+ (nullable GLKTextureInfo *)textureWithCGImage:(nonnull CGImageRef)cgImage options:(nullable NSDictionary<NSString *,NSNumber *> *)options error:(NSError * _Nullable * _Nullable)outError { Stop(__func__); }
-+ (nullable GLKTextureInfo *)cubeMapWithContentsOfFiles:(nonnull NSArray<id> *)paths options:(nullable NSDictionary<NSString *,NSNumber *> *)options error:(NSError * _Nullable * _Nullable)outError { Stop(__func__); }
-+ (nullable GLKTextureInfo *)cubeMapWithContentsOfFile:(nonnull NSString *)path options:(nullable NSDictionary<NSString *,NSNumber *> *)options error:(NSError * _Nullable * _Nullable)outError { Stop(__func__); }
-+ (nullable GLKTextureInfo *)cubeMapWithContentsOfURL:(nonnull NSURL *)url options:(nullable NSDictionary<NSString *,NSNumber *> *)options error:(NSError * _Nullable * _Nullable)outError { Stop(__func__); }
-- (nonnull instancetype)initWithShareContext:(nonnull NSOpenGLContext *)context { Stop(__func__); }
-- (void)textureWithContentsOfFile:(nonnull NSString *)path options:(nullable NSDictionary<NSString *,NSNumber *> *)options queue:(nullable dispatch_queue_t)queue completionHandler:(nonnull GLKTextureLoaderCallback)block { Stop(__func__); }
-- (void)textureWithContentsOfURL:(nonnull NSURL *)url options:(nullable NSDictionary<NSString *,NSNumber *> *)options queue:(nullable dispatch_queue_t)queue completionHandler:(nonnull GLKTextureLoaderCallback)block { Stop(__func__); }
-- (void)textureWithName:(nonnull NSString *)name scaleFactor:(CGFloat)scaleFactor bundle:(nullable NSBundle *)bundle options:(nullable NSDictionary<NSString *,NSNumber *> *)options queue:(nullable dispatch_queue_t)queue completionHandler:(nonnull GLKTextureLoaderCallback)block { Stop(__func__); }
-- (void)textureWithContentsOfData:(nonnull NSData *)data options:(nullable NSDictionary<NSString *,NSNumber *> *)options queue:(nullable dispatch_queue_t)queue completionHandler:(nonnull GLKTextureLoaderCallback)block { Stop(__func__); }
-- (void)textureWithCGImage:(nonnull CGImageRef)cgImage options:(nullable NSDictionary<NSString *,NSNumber *> *)options queue:(nullable dispatch_queue_t)queue completionHandler:(nonnull GLKTextureLoaderCallback)block { Stop(__func__); }
-- (void)cubeMapWithContentsOfFiles:(nonnull NSArray<id> *)paths options:(nullable NSDictionary<NSString *,NSNumber *> *)options queue:(nullable dispatch_queue_t)queue completionHandler:(nonnull GLKTextureLoaderCallback)block { Stop(__func__); }
-- (void)cubeMapWithContentsOfFile:(nonnull NSString *)path options:(nullable NSDictionary<NSString *,NSNumber *> *)options queue:(nullable dispatch_queue_t)queue completionHandler:(nonnull GLKTextureLoaderCallback)block { Stop(__func__); }
-- (void)cubeMapWithContentsOfURL:(nonnull NSURL *)url options:(nullable NSDictionary<NSString *,NSNumber *> *)options queue:(nullable dispatch_queue_t)queue completionHandler:(nonnull GLKTextureLoaderCallback)block { Stop(__func__); }
 @end
