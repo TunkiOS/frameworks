@@ -1,22 +1,41 @@
 # MediaPlayer
 
-The public C and Objective-C interface of MediaPlayer for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+What a program is playing, shown in the system's media controls, and the media keys and other remote commands that control it.
+On iOS, also the movie and music players.
 
-## What is here
+## Layout
 
-- 34 headers, with the declarations the SDK fixes.
-- Placeholders for 25 classes and 0 functions (`Sources/Placeholders.m`).
-- 84 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+- `include/MediaPlayer`: the declarations the SDK fixes.
+- `Private/Sources/MediaPlayerPrivate`: what the controls show, which command a media key means, the sizes that artwork is
+  asked for, and the course of a movie in a player. It builds on Linux.
+- `Sources`: the classes, in Objective-C. `Bridge.swift` connects them to the private module, and `Platform.swift` to the
+  platform library's desktop extension.
 
-## What is not
+## Behavior
 
-- Function-like macros: `MP_API`, `MP_DEPRECATED`, `MP_DEPRECATED_WITH_REPLACEMENT`, `MP_DEPRECATED_WITH_REPLACEMENT_BEGIN`, `MP_HAS`, `MP_HAS_HEADER`, `MP_UNAVAILABLE`, `MP_UNAVAILABLE_BEGIN`, `__MP_OVERRIDE_HAS`.
-- Exports that no public header declares, and any Swift interface.
+- `MPNowPlayingInfoCenter` shows the title, the artist, the duration and the position. Whether it plays is the
+  `playbackState`, or the rate if the program sets no state.
+- Media keys are heard on the main thread, from when a program adds the first target. The play key sends
+  `togglePlayPauseCommand` if that is enabled and has a target, and otherwise `playCommand` or `pauseCommand`, whichever
+  changes something. The keys for the next and the previous track, and for stopping, send those commands.
+- `MPMoviePlayerController` plays through AVFoundation, and says when a movie finished and why.
+
+## Not implemented
+
+- Artwork, language options, ratings and other information in the system's controls, and the commands that no media key means:
+  they can be set, but the platform has nothing to show or to send them.
+- `MPNowPlayingInfoLanguageOption` is never one of the automatic options.
+- On iOS: the music library with its queries, items and playlists, the queue descriptors, `MPNowPlayingSession`,
+  `MPPlayableContentManager`, `MPVolumeView`, `MPMediaPickerController`, and the additions to `AVPlayerItem` and
+  `NSUserActivity`. The music player has nothing to play. A movie player has no controls over the picture, no timed metadata,
+  no logs and no thumbnails in the background, and leaves its view where it is when it should fill the screen.
+- Exports that no public header declares, and the Swift interface.
 
 ## Checking
 
 ```sh
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh MediaPlayer
+swift test --filter MediaPlayerPrivateTests
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh MediaPlayer .build/scaffolds/MediaPlayer
 Scripts/check-scaffold.py MediaPlayer
 ```
