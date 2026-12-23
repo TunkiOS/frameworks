@@ -1,5 +1,5 @@
 // The constants IOSurface exports, with the values the installed library holds.
-// Written by Scripts/scaffold-framework.py.
+// Generated from the headers; the values were read from the installed library.
 #import <IOSurface/IOSurface.h>
 #import <IOSurface/IOSurfaceAPI.h>
 #import <IOSurface/IOSurfaceBase.h>
