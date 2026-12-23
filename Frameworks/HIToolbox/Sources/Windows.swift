@@ -57,6 +57,12 @@ private func model(_ window: OpaquePointer?) -> WindowModel? {
 /// The window a WindowRef names, for the other Window Manager files.
 func windowModel(_ window: OpaquePointer?) -> WindowModel? { model(window) }
 
+/// The WindowRef of a window, for the other Window Manager files.
+func windowPointer(_ model: WindowModel?) -> OpaquePointer? { pointer(model) }
+
+/// A window's port, made when first asked for, for the other Window Manager files.
+func windowPort(_ model: WindowModel) -> CGrafPtr? { port(of: model) }
+
 private func pointer(_ model: WindowModel?) -> OpaquePointer? {
     model.flatMap { OpaquePointer(bitPattern: $0.address) }
 }
@@ -301,11 +307,7 @@ public func isWindowHilited(_ window: OpaquePointer?) -> UInt8 { model(window)?.
 public func getWindowActivationScope(_ window: OpaquePointer?, _ output: UnsafeMutablePointer<UInt32>?) -> Int32 {
     with(window) { found in
         guard let output else { return parameterError }
-        switch found.window.windowClass.activationScope {
-        case .none: output.pointee = 0
-        case .independent: output.pointee = 1
-        case .all: output.pointee = 2
-        }
+        output.pointee = found.activationScope
         return noError
     }
 }
