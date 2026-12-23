@@ -36,6 +36,10 @@
 @interface WebView ()
 /// Tells of a change of the progress with a notification.
 - (void)setProgress:(double)progress notification:(NSString *)name;
+/// Calls the block now, or once callbacks are no longer deferred.
+- (void)whenCallbacksAreAllowed:(dispatch_block_t)callback;
+/// How the view calls itself, with the name of a program or without.
++ (NSString *)_standardUserAgentWithApplicationName:(NSString *)name;
 @end
 
 /// The picture for pages without one.
