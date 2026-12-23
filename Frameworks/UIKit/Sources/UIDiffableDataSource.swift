@@ -568,6 +568,9 @@ final class DiffableRecord {
     weak var view: UIScrollView?
     var model = SnapshotModel<IdentifierKey, IdentifierKey>()
     var rowAnimation = UITableView.RowAnimation.automatic.rawValue
+    var sectionSnapshots: [IdentifierKey: SectionSnapshotModel<IdentifierKey>] = [:]
+    var reorderingHandlers: __UICollectionViewDiffableDataSourceReorderingHandlers?
+    var sectionSnapshotHandlers: __UICollectionViewDiffableDataSourceSectionSnapshotHandlers?
 
     func snapshotReference() -> NSDiffableDataSourceSnapshotReference {
         let made = NSDiffableDataSourceSnapshotReference()

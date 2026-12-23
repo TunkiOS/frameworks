@@ -39,6 +39,7 @@ extension UITableViewHeaderFooterView {
         set {
             headerFooter.backgroundView?.removeFromSuperview()
             headerFooter.backgroundView = newValue
+            if newValue != nil { setBackground(nil) }
             setNeedsLayout()
         }
     }
@@ -52,11 +53,22 @@ extension UITableViewHeaderFooterView {
     /// Fills the view with the content view, the background behind it.
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
+        updateConfigurationIfWaiting()
         headerFooter.contentView.frame = bounds
+        layOutLabels()
         if let background = headerFooter.backgroundView {
             background.frame = bounds
             insertSubview(background, belowSubview: headerFooter.contentView)
         }
+        layOutBackground()
+    }
+}
+
+extension UITableViewHeaderFooterView {
+    /// Takes away the background view, for a background configuration that takes its place.
+    @nonobjc func _dropBackgroundView() {
+        headerFooter.backgroundView?.removeFromSuperview()
+        headerFooter.backgroundView = nil
     }
 }
 
@@ -73,4 +85,7 @@ final class HeaderFooterRecord {
     var reuseIdentifier: String?
     var contentView: UIView!
     var backgroundView: UIView?
+    let configuration = ConfigurationRecord()
+    var textLabel: UILabel?
+    var detailTextLabel: UILabel?
 }

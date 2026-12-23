@@ -260,7 +260,7 @@ public struct UIListContentConfiguration : UIKit.UIContentConfiguration, Swift.H
   }
 
   /// A view that shows this content.
-  @_Concurrency.MainActor public func makeContentView() -> any UIView & UIKit.UIContentView { fatalError("not implemented") }
+  @_Concurrency.MainActor public func makeContentView() -> any UIView & UIKit.UIContentView { UIListContentView(configuration: self) }
   /// The content as it shows in a state. Only a disabled state changes it: a
   /// cell dims the colors its style starts with (colors the program set stay),
   /// a header or footer dims its image, and a sidebar row fades to half.
@@ -553,4 +553,106 @@ public struct UICellConfigurationState : UIKit.UIConfigurationState, Swift.Hasha
     hasher.combine(isEditing)
     hasher.combine(cellDragState)
   }
+}
+
+/// Copies the flags shared by view and cell states into an Objective-C state.
+private func _fill(_ object: __UIViewConfigurationState, traits: UITraitCollection, disabled: Swift.Bool, highlighted: Swift.Bool,
+                   selected: Swift.Bool, focused: Swift.Bool, pinned: Swift.Bool, custom: [UIConfigurationStateCustomKey: Swift.AnyHashable]) {
+  object.flags.disabled = disabled
+  object.flags.highlighted = highlighted
+  object.flags.selected = selected
+  object.flags.focused = focused
+  object.flags.pinned = pinned
+  for (key, value) in custom { object.custom[key.rawValue] = value.base }
+}
+
+/// The custom states of an Objective-C state that Swift can hash.
+private func _customStates(_ object: __UIViewConfigurationState) -> [UIConfigurationStateCustomKey: Swift.AnyHashable] {
+  var result: [UIConfigurationStateCustomKey: Swift.AnyHashable] = [:]
+  for (key, value) in object.custom {
+    if let hashable = value as? Swift.AnyHashable { result[UIConfigurationStateCustomKey(rawValue: key)] = hashable }
+  }
+  return result
+}
+
+@available(iOS 14.0, tvOS 14.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIViewConfigurationState : Swift._ObjectiveCBridgeable {
+  /// The Objective-C state with the same traits, flags and custom states.
+  @_semantics("convertToObjectiveC") public func _bridgeToObjectiveC() -> __UIViewConfigurationState {
+    let object = __UIViewConfigurationState(traitCollection: traitCollection)
+    _fill(object, traits: traitCollection, disabled: isDisabled, highlighted: isHighlighted, selected: isSelected,
+          focused: isFocused, pinned: _isPinned, custom: _custom)
+    return object
+  }
+  /// The state an Objective-C state holds.
+  public static func _forceBridgeFromObjectiveC(_ input: __UIViewConfigurationState, result: inout UIKit.UIViewConfigurationState?) {
+    result = _unconditionallyBridgeFromObjectiveC(input)
+  }
+  /// The state an Objective-C state holds; it always bridges.
+  public static func _conditionallyBridgeFromObjectiveC(_ input: __UIViewConfigurationState, result: inout UIKit.UIViewConfigurationState?) -> Swift.Bool {
+    result = _unconditionallyBridgeFromObjectiveC(input)
+    return true
+  }
+  /// The state an Objective-C state holds, or one with the current traits for nil.
+  @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ _state: __UIViewConfigurationState?) -> UIKit.UIViewConfigurationState {
+    guard let object = _state else { return UIViewConfigurationState(traitCollection: UITraitCollection.current) }
+    var state = UIViewConfigurationState(traitCollection: object.stateTraits)
+    state.isDisabled = object.flags.disabled
+    state.isHighlighted = object.flags.highlighted
+    state.isSelected = object.flags.selected
+    state.isFocused = object.flags.focused
+    state._isPinned = object.flags.pinned
+    state._custom = _customStates(object)
+    return state
+  }
+  /// The Objective-C class a view state bridges to.
+  public typealias _ObjectiveCType = __UIViewConfigurationState
+}
+
+@available(iOS 14.0, tvOS 14.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UICellConfigurationState : Swift._ObjectiveCBridgeable {
+  /// The Objective-C state with the same traits, flags and custom states.
+  @_semantics("convertToObjectiveC") public func _bridgeToObjectiveC() -> __UICellConfigurationState {
+    let object = __UICellConfigurationState(traitCollection: traitCollection)
+    _fill(object, traits: traitCollection, disabled: isDisabled, highlighted: isHighlighted, selected: isSelected,
+          focused: isFocused, pinned: _isPinned, custom: _custom)
+    object.flags.editing = isEditing
+    object.flags.expanded = isExpanded
+    object.flags.swiped = isSwiped
+    object.flags.reordering = isReordering
+    object.flags.dragState = cellDragState == .none ? 0 : cellDragState == .lifting ? 1 : 2
+    object.flags.dropState = cellDropState == .none ? 0 : cellDropState == .notTargeted ? 1 : 2
+    return object
+  }
+  /// The state an Objective-C state holds.
+  public static func _forceBridgeFromObjectiveC(_ input: __UICellConfigurationState, result: inout UIKit.UICellConfigurationState?) {
+    result = _unconditionallyBridgeFromObjectiveC(input)
+  }
+  /// The state an Objective-C state holds; it always bridges.
+  public static func _conditionallyBridgeFromObjectiveC(_ input: __UICellConfigurationState, result: inout UIKit.UICellConfigurationState?) -> Swift.Bool {
+    result = _unconditionallyBridgeFromObjectiveC(input)
+    return true
+  }
+  /// The state an Objective-C state holds, or one with the current traits for nil.
+  @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ _state: __UICellConfigurationState?) -> UIKit.UICellConfigurationState {
+    guard let object = _state else { return UICellConfigurationState(traitCollection: UITraitCollection.current) }
+    var state = UICellConfigurationState(traitCollection: object.stateTraits)
+    state.isDisabled = object.flags.disabled
+    state.isHighlighted = object.flags.highlighted
+    state.isSelected = object.flags.selected
+    state.isFocused = object.flags.focused
+    state._isPinned = object.flags.pinned
+    state._custom = _customStates(object)
+    state.isEditing = object.flags.editing
+    state.isExpanded = object.flags.expanded
+    state.isSwiped = object.flags.swiped
+    state.isReordering = object.flags.reordering
+    state.cellDragState = [.none, .lifting, .dragging][min(max(object.flags.dragState, 0), 2)]
+    state.cellDropState = [.none, .notTargeted, .targeted][min(max(object.flags.dropState, 0), 2)]
+    return state
+  }
+  /// The Objective-C class a cell state bridges to.
+  public typealias _ObjectiveCType = __UICellConfigurationState
 }

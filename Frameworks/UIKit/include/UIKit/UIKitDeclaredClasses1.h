@@ -93,121 +93,6 @@
 - (id)writableTypeIdentifiersForItemProvider;
 @end
 
-@interface NSCollectionLayoutAnchor : NSObject <NSCopying>
-@property (nonatomic, readonly) NSUInteger edges;
-@property (nonatomic, readonly) BOOL isAbsoluteOffset;
-@property (nonatomic, readonly) BOOL isFractionalOffset;
-@property (nonatomic, readonly) CGPoint offset;
-+ (id)layoutAnchorWithEdges:(NSUInteger)a0;
-+ (id)layoutAnchorWithEdges:(NSUInteger)a0 absoluteOffset:(CGPoint)a1;
-+ (id)layoutAnchorWithEdges:(NSUInteger)a0 fractionalOffset:(CGPoint)a1;
-@end
-
-@interface NSCollectionLayoutItem : NSObject <NSCopying>
-@property (nonatomic) NSDirectionalEdgeInsets contentInsets;
-@property (copy, nonatomic) NSCollectionLayoutEdgeSpacing *edgeSpacing;
-@property (nonatomic, readonly) NSCollectionLayoutSize *layoutSize;
-@property (nonatomic, readonly) NSArray *supplementaryItems;
-+ (id)itemWithLayoutSize:(id)a0;
-+ (id)itemWithLayoutSize:(id)a0 supplementaryItems:(id)a1;
-@end
-
-@interface NSCollectionLayoutSupplementaryItem : NSCollectionLayoutItem <NSCopying>
-@property (nonatomic, readonly) NSCollectionLayoutAnchor *containerAnchor;
-@property (nonatomic, readonly) NSString *elementKind;
-@property (nonatomic, readonly) NSCollectionLayoutAnchor *itemAnchor;
-@property (nonatomic) NSInteger zIndex;
-+ (id)supplementaryItemWithLayoutSize:(id)a0 elementKind:(id)a1 containerAnchor:(id)a2;
-+ (id)supplementaryItemWithLayoutSize:(id)a0 elementKind:(id)a1 containerAnchor:(id)a2 itemAnchor:(id)a3;
-@end
-
-@interface NSCollectionLayoutBoundarySupplementaryItem : NSCollectionLayoutSupplementaryItem <NSCopying>
-@property (nonatomic, readonly) NSInteger alignment;
-@property (nonatomic) BOOL extendsBoundary;
-@property (nonatomic, readonly) CGPoint offset;
-@property (nonatomic) BOOL pinToVisibleBounds;
-+ (id)boundarySupplementaryItemWithLayoutSize:(id)a0 elementKind:(id)a1 alignment:(NSInteger)a2;
-+ (id)boundarySupplementaryItemWithLayoutSize:(id)a0 elementKind:(id)a1 alignment:(NSInteger)a2 absoluteOffset:(CGPoint)a3;
-@end
-
-@interface NSCollectionLayoutDecorationItem : NSCollectionLayoutItem <NSCopying>
-@property (nonatomic, readonly) NSString *elementKind;
-@property (nonatomic) NSInteger zIndex;
-+ (id)backgroundDecorationItemWithElementKind:(id)a0 NS_SWIFT_NAME(background(elementKind:));
-@end
-
-@interface NSCollectionLayoutDimension : NSObject <NSCopying>
-@property (nonatomic, readonly) double dimension;
-@property (nonatomic, readonly) BOOL isAbsolute;
-@property (nonatomic, readonly) BOOL isEstimated;
-@property (nonatomic, readonly) BOOL isFractionalHeight;
-@property (nonatomic, readonly) BOOL isFractionalWidth;
-@property (nonatomic, readonly) BOOL isUniformAcrossSiblings;
-+ (id)absoluteDimension:(double)a0 NS_SWIFT_NAME(absolute(_:));
-+ (id)estimatedDimension:(double)a0 NS_SWIFT_NAME(estimated(_:));
-+ (id)fractionalHeightDimension:(double)a0 NS_SWIFT_NAME(fractionalHeight(_:));
-+ (id)fractionalWidthDimension:(double)a0 NS_SWIFT_NAME(fractionalWidth(_:));
-+ (id)uniformAcrossSiblingsWithEstimate:(double)a0 NS_SWIFT_NAME(uniformAcrossSiblings(estimate:));
-@end
-
-@interface NSCollectionLayoutEdgeSpacing : NSObject <NSCopying>
-@property (nonatomic, readonly) NSCollectionLayoutSpacing *bottom;
-@property (nonatomic, readonly) NSCollectionLayoutSpacing *leading;
-@property (nonatomic, readonly) NSCollectionLayoutSpacing *top;
-@property (nonatomic, readonly) NSCollectionLayoutSpacing *trailing;
-+ (id)spacingForLeading:(id)a0 top:(id)a1 trailing:(id)a2 bottom:(id)a3 NS_SWIFT_NAME(init(leading:top:trailing:bottom:));
-@end
-
-@interface NSCollectionLayoutGroup : NSCollectionLayoutItem <NSCopying>
-@property (copy, nonatomic) NSCollectionLayoutSpacing *interItemSpacing;
-@property (nonatomic, readonly) NSArray *subitems;
-@property (copy, nonatomic) NSArray *supplementaryItems;
-+ (id)customGroupWithLayoutSize:(id)a0 itemProvider:(void (^)(void))a1 NS_SWIFT_NAME(custom(layoutSize:itemProvider:));
-+ (id)horizontalGroupWithLayoutSize:(id)a0 repeatingSubitem:(id)a1 count:(NSInteger)a2 NS_SWIFT_NAME(horizontal(layoutSize:repeatingSubitem:count:));
-+ (id)horizontalGroupWithLayoutSize:(id)a0 subitem:(id)a1 count:(NSInteger)a2 NS_SWIFT_NAME(horizontal(layoutSize:subitem:count:));
-+ (id)horizontalGroupWithLayoutSize:(id)a0 subitems:(id)a1 NS_SWIFT_NAME(horizontal(layoutSize:subitems:));
-+ (id)verticalGroupWithLayoutSize:(id)a0 repeatingSubitem:(id)a1 count:(NSInteger)a2 NS_SWIFT_NAME(vertical(layoutSize:repeatingSubitem:count:));
-+ (id)verticalGroupWithLayoutSize:(id)a0 subitem:(id)a1 count:(NSInteger)a2 NS_SWIFT_NAME(vertical(layoutSize:subitem:count:));
-+ (id)verticalGroupWithLayoutSize:(id)a0 subitems:(id)a1 NS_SWIFT_NAME(vertical(layoutSize:subitems:));
-- (id)visualDescription;
-@end
-
-@interface NSCollectionLayoutGroupCustomItem : NSObject <NSCopying>
-@property (nonatomic, readonly) CGRect frame;
-@property (nonatomic, readonly) NSInteger zIndex;
-+ (id)customItemWithFrame:(CGRect)a0;
-+ (id)customItemWithFrame:(CGRect)a0 zIndex:(NSInteger)a1;
-@end
-
-@interface NSCollectionLayoutSection : NSObject <NSCopying>
-@property (copy, nonatomic) NSArray *boundarySupplementaryItems;
-@property (nonatomic) NSDirectionalEdgeInsets contentInsets;
-@property (nonatomic) NSInteger contentInsetsReference;
-@property (copy, nonatomic) NSArray *decorationItems;
-@property (nonatomic) double interGroupSpacing;
-@property (nonatomic) NSInteger orthogonalScrollingBehavior;
-@property (nonatomic, readonly) UICollectionLayoutSectionOrthogonalScrollingProperties *orthogonalScrollingProperties;
-@property (nonatomic) BOOL supplementariesFollowContentInsets;
-@property (nonatomic) NSInteger supplementaryContentInsetsReference;
-@property (copy, nonatomic) void (^visibleItemsInvalidationHandler)(void);
-+ (id)sectionWithGroup:(id)a0 NS_SWIFT_NAME(init(group:));
-+ (id)sectionWithListConfiguration:(id)a0 layoutEnvironment:(id)a1 NS_REFINED_FOR_SWIFT;
-@end
-
-@interface NSCollectionLayoutSize : NSObject <NSCopying>
-@property (nonatomic, readonly) NSCollectionLayoutDimension *heightDimension;
-@property (nonatomic, readonly) NSCollectionLayoutDimension *widthDimension;
-+ (id)sizeWithWidthDimension:(id)a0 heightDimension:(id)a1;
-@end
-
-@interface NSCollectionLayoutSpacing : NSObject <NSCopying>
-@property (nonatomic, readonly) BOOL isFixedSpacing NS_SWIFT_NAME(isFixed);
-@property (nonatomic, readonly) BOOL isFlexibleSpacing NS_SWIFT_NAME(isFlexible);
-@property (nonatomic, readonly) double spacing;
-+ (id)fixedSpacing:(double)a0 NS_SWIFT_NAME(fixed(_:));
-+ (id)flexibleSpacing:(double)a0 NS_SWIFT_NAME(flexible(_:));
-@end
-
 NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceSectionTransaction : NSObject
 @property (nonatomic, readonly) NSOrderedCollectionDifference *difference;
 @property (nonatomic, readonly) NSDiffableDataSourceSectionSnapshot *finalSnapshot;
@@ -330,203 +215,246 @@ NS_REFINED_FOR_SWIFT @interface NSDiffableDataSourceTransaction : NSObject
 @property (nonatomic, readwrite, strong) UISymbolContentTransition *symbolContentTransition;
 @end
 
-NS_REFINED_FOR_SWIFT @interface UICellAccessory : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic) NSInteger displayedState;
-@property (nonatomic, getter=isHidden) BOOL hidden;
-@property (nonatomic) double reservedLayoutWidth;
-@property (nonatomic, strong) UIColor *tintColor;
-- (id)init;
-- (id)initWithCoder:(NSCoder *)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryCheckmark : UICellAccessory
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryCustomView : UICellAccessory
-@property (nonatomic, readonly, strong) UIView *customView;
-@property (nonatomic) BOOL maintainsFixedSize;
-@property (nonatomic, readonly) NSInteger placement;
-@property (copy, nonatomic) void (^position)(void);
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithCustomView:(id)a0 placement:(NSInteger)a1;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryDelete : UICellAccessory
-@property (copy, nonatomic) void (^actionHandler)(void);
-@property (nonatomic, strong) UIColor *backgroundColor;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryDetail : UICellAccessory
-@property (copy, nonatomic) void (^actionHandler)(void);
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryDisclosureIndicator : UICellAccessory
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryInsert : UICellAccessory
-@property (copy, nonatomic) void (^actionHandler)(void);
-@property (nonatomic, strong) UIColor *backgroundColor;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryLabel : UICellAccessory
-@property (nonatomic) BOOL adjustsFontForContentSizeCategory;
-@property (nonatomic, strong) UIFont *font;
-@property (copy, nonatomic, readonly) NSString *text;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithText:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryMultiselect : UICellAccessory
-@property (nonatomic, strong) UIColor *backgroundColor;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryOutlineDisclosure : UICellAccessory
-@property (copy, nonatomic) void (^actionHandler)(void);
-@property (nonatomic) NSInteger style;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryPopUpMenu : UICellAccessory
-@property (copy, nonatomic, readonly) UIMenu *menu;
-@property (copy, nonatomic) void (^selectedElementDidChangeHandler)(void);
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithMenu:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellAccessoryReorder : UICellAccessory
-@property (nonatomic) BOOL showsVerticalSeparator;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UIViewConfigurationState : NSObject <UIConfigurationState>
-@property (nonatomic, getter=isDisabled) BOOL disabled;
-@property (nonatomic, getter=isFocused) BOOL focused;
-@property (nonatomic, getter=isHighlighted) BOOL highlighted;
-@property (nonatomic, getter=isPinned) BOOL pinned;
-@property (nonatomic, getter=isSelected) BOOL selected;
-@property (nonatomic, strong) UITraitCollection *traitCollection;
-- (id)initWithCoder:(NSCoder *)a0;
-- (id)initWithTraitCollection:(id)a0;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICellConfigurationState : UIViewConfigurationState
-@property (nonatomic) NSInteger cellDragState;
-@property (nonatomic) NSInteger cellDropState;
-@property (nonatomic, getter=isEditing) BOOL editing;
-@property (nonatomic, getter=isExpanded) BOOL expanded;
-@property (nonatomic, getter=isReordering) BOOL reordering;
-@property (nonatomic, getter=isSwiped) BOOL swiped;
-@end
-
-NS_REFINED_FOR_SWIFT @interface UICollectionLayoutListConfiguration : NSObject <NSCopying>
-@property (nonatomic, readonly) NSInteger appearance;
-@property (nonatomic, strong) UIColor *backgroundColor;
-@property (nonatomic) NSUInteger contentHuggingElements;
-@property (nonatomic) NSInteger footerMode;
-@property (nonatomic) NSInteger headerMode;
-@property (nonatomic) double headerTopPadding;
-@property (copy, nonatomic) void (^itemSeparatorHandler)(void);
-@property (copy, nonatomic) void (^leadingSwipeActionsConfigurationProvider)(void);
-@property (copy, nonatomic) UIListSeparatorConfiguration *separatorConfiguration;
-@property (nonatomic) BOOL showsSeparators;
-@property (copy, nonatomic) void (^trailingSwipeActionsConfigurationProvider)(void);
-- (id)initWithAppearance:(NSInteger)a0;
-@end
-
-@interface UICollectionLayoutSectionOrthogonalScrollingProperties : NSObject <NSCopying>
-@property (nonatomic) NSInteger bounce;
-@property (nonatomic) double decelerationRate;
-@end
-
-@interface UICollectionView (UIKitDeclared) <UIDataSourceTranslating, UISpringLoadedInteractionSupporting>
+@interface UICollectionView (UIKitDeclared) <UISpringLoadedInteractionSupporting>
 @property (nonatomic, readonly) UIContextMenuInteraction *contextMenuInteraction;
 @property (nonatomic, weak) id<UICollectionViewDragDelegate> dragDelegate NS_SWIFT_NAME(dragDelegate);
 @property (nonatomic, weak) id<UICollectionViewDropDelegate> dropDelegate NS_SWIFT_NAME(dropDelegate);
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-- (BOOL)beginInteractiveMovementForItemAtIndexPath:(id)a0;
-- (void)cancelInteractiveMovement;
-- (void)cancelInteractiveTransition;
-- (id)dataSourceIndexPathForPresentationIndexPath:(id)a0;
-- (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0;
-- (id)dequeueConfiguredReusableCellWithRegistration:(id)a0 forIndexPath:(id)a1 item:(id)a2 NS_REFINED_FOR_SWIFT;
-- (id)dequeueConfiguredReusableSupplementaryViewWithRegistration:(id)a0 forIndexPath:(id)a1 NS_REFINED_FOR_SWIFT;
-- (void)endInteractiveMovement;
-- (void)finishInteractiveTransition;
-- (void)performUsingPresentationValues:(void (^)(void))a0;
-- (id)presentationIndexPathForDataSourceIndexPath:(id)a0;
-- (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0;
-- (void)registerNib:(id)a0 forCellWithReuseIdentifier:(id)a1;
-- (void)registerNib:(id)a0 forSupplementaryViewOfKind:(id)a1 withReuseIdentifier:(id)a2;
-- (id)startInteractiveTransitionToCollectionViewLayout:(id)a0 completion:(void (^)(void))a1;
-- (void)updateInteractiveMovementTargetPosition:(CGPoint)a0;
 @end
 
-@interface UICollectionViewCell (UIKitDeclared)
-@property (nonatomic) BOOL automaticallyUpdatesBackgroundConfiguration;
-@property (nonatomic) BOOL automaticallyUpdatesContentConfiguration;
-@property (copy, nonatomic) UIBackgroundConfiguration *backgroundConfiguration NS_REFINED_FOR_SWIFT;
-@property (nonatomic, readonly) UICellConfigurationState *configurationState NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) void (^configurationUpdateHandler)(void) NS_REFINED_FOR_SWIFT;
-@property (copy, nonatomic) id<UIContentConfiguration> contentConfiguration NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(contentConfiguration);
-- (id)defaultBackgroundConfiguration NS_REFINED_FOR_SWIFT;
-- (void)setNeedsUpdateConfiguration;
-- (void)updateConfigurationUsingState:(id)a0 NS_REFINED_FOR_SWIFT;
+@interface UICollectionViewFocusUpdateContext : UIFocusUpdateContext
+@property (nonatomic, readonly, strong) NSIndexPath *nextFocusedIndexPath;
+@property (nonatomic, readonly, strong) NSIndexPath *previouslyFocusedIndexPath;
 @end
 
-NS_REFINED_FOR_SWIFT @interface UICollectionViewCellRegistration : NSObject
-@property (nonatomic, readonly) Class cellClass;
-@property (nonatomic, readonly) UINib *cellNib;
-@property (nonatomic, readonly) void (^configurationHandler)(void);
-+ (id)registrationWithCellClass:(Class)a0 configurationHandler:(void (^)(void))a1;
-+ (id)registrationWithCellNib:(id)a0 configurationHandler:(void (^)(void))a1;
+@interface UICollectionViewLayoutAttributes (UIKitDeclared) <UIDynamicItem>
 @end
 
-@interface UICollectionViewCompositionalLayout : UICollectionViewLayout
-@property (copy, nonatomic) UICollectionViewCompositionalLayoutConfiguration *configuration;
-+ (id)layoutWithListConfiguration:(id)a0 NS_REFINED_FOR_SWIFT;
-- (id)initWithSection:(id)a0;
-- (id)initWithSection:(id)a0 configuration:(id)a1;
-- (id)initWithSectionProvider:(void (^)(void))a0;
-- (id)initWithSectionProvider:(void (^)(void))a0 configuration:(id)a1;
+@interface UIContextMenuSystem : UIMenuSystem
+@property (class, nonatomic, readonly) UIContextMenuSystem *sharedSystem;
 @end
 
-@interface UICollectionViewCompositionalLayoutConfiguration : NSObject <NSCopying>
-@property (copy, nonatomic) NSArray *boundarySupplementaryItems;
-@property (nonatomic) NSInteger contentInsetsReference;
-@property (nonatomic) double interSectionSpacing;
-@property (nonatomic) NSInteger scrollDirection;
+@interface UIControl (UIKitDeclared)
+@property (nonatomic, readonly, strong) UIToolTipInteraction *toolTipInteraction;
 @end
 
-@interface UICollectionViewController : UIViewController <UICollectionViewDataSource, UICollectionViewDelegate>
-@property (nonatomic) BOOL clearsSelectionOnViewWillAppear;
-@property (nonatomic, strong) UICollectionView *collectionView;
-@property (nonatomic, readonly) UICollectionViewLayout *collectionViewLayout;
-@property (nonatomic) BOOL installsStandardGestureForInteractiveMovement;
-@property (assign, nonatomic) BOOL useLayoutToLayoutNavigationTransitions;
-- (id)initWithCollectionViewLayout:(id)a0;
+@interface UIConversationContext : NSObject
+@property (copy, nonatomic, readwrite) NSArray *entries;
+@property (copy, nonatomic, readwrite) NSDictionary *participantNameByIdentifier;
+@property (copy, nonatomic, readwrite) NSSet *responsePrimaryRecipientIdentifiers;
+@property (copy, nonatomic, readwrite) NSSet *selfIdentifiers;
+@property (copy, nonatomic, readwrite) NSString *threadIdentifier;
 @end
 
-@interface UICollectionViewDiffableDataSource (UIKitDeclared)
-@property (copy, nonatomic) UICollectionViewDiffableDataSourceReorderingHandlers *reorderingHandlers;
-@property (copy, nonatomic) UICollectionViewDiffableDataSourceSectionSnapshotHandlers *sectionSnapshotHandlers;
-- (void)applySnapshot:(id)a0 toSection:(id)a1 animatingDifferences:(BOOL)a2;
-- (void)applySnapshot:(id)a0 toSection:(id)a1 animatingDifferences:(BOOL)a2 completion:(void (^)(void))a3;
-- (id)snapshotForSection:(id)a0;
+NS_SWIFT_NAME(UIConversationContext.Entry) @interface UIConversationEntry : NSObject
+@property (copy, nonatomic, readwrite) NSString *entryIdentifier;
+@property (copy, nonatomic, readwrite) NSSet *primaryRecipientIdentifiers;
+@property (copy, nonatomic, readwrite) NSString *replyThreadIdentifier;
+@property (copy, nonatomic, readwrite) NSString *senderIdentifier;
+@property (copy, nonatomic, readwrite) NSDate *sentDate;
+@property (copy, nonatomic, readwrite) NSString *text;
 @end
 
-NS_REFINED_FOR_SWIFT @interface UICollectionViewDiffableDataSourceReorderingHandlers : NSObject <NSCopying>
-@property (copy, nonatomic) void (^canReorderItemHandler)(void);
-@property (copy, nonatomic) void (^didReorderHandler)(void);
-@property (copy, nonatomic) void (^willReorderHandler)(void);
+NS_REFINED_FOR_SWIFT @interface UICornerConfiguration : NSObject <NSCopying>
++ (id)capsuleConfiguration NS_SWIFT_NAME(capsule());
++ (id)capsuleConfigurationWithMaximumRadius:(double)a0 NS_SWIFT_NAME(capsule(maximumRadius:));
++ (id)configurationWithRadius:(id)a0 NS_SWIFT_NAME(corners(radius:));
++ (id)configurationWithTopLeftRadius:(id)a0 topRightRadius:(id)a1 bottomLeftRadius:(id)a2 bottomRightRadius:(id)a3 NS_SWIFT_NAME(corners(topLeftRadius:topRightRadius:bottomLeftRadius:bottomRightRadius:));
++ (id)configurationWithUniformBottomRadius:(id)a0 topLeftRadius:(id)a1 topRightRadius:(id)a2 NS_SWIFT_NAME(uniformBottomRadius(_:topLeftRadius:topRightRadius:));
++ (id)configurationWithUniformLeftRadius:(id)a0 topRightRadius:(id)a1 bottomRightRadius:(id)a2 NS_SWIFT_NAME(uniformLeftRadius(_:topRightRadius:bottomRightRadius:));
++ (id)configurationWithUniformLeftRadius:(id)a0 uniformRightRadius:(id)a1 NS_SWIFT_NAME(uniformEdges(leftRadius:rightRadius:));
++ (id)configurationWithUniformRadius:(id)a0 NS_SWIFT_NAME(uniformCorners(radius:));
++ (id)configurationWithUniformRightRadius:(id)a0 topLeftRadius:(id)a1 bottomLeftRadius:(id)a2 NS_SWIFT_NAME(uniformRightRadius(_:topLeftRadius:bottomLeftRadius:));
++ (id)configurationWithUniformTopRadius:(id)a0 bottomLeftRadius:(id)a1 bottomRightRadius:(id)a2 NS_SWIFT_NAME(uniformTopRadius(_:bottomLeftRadius:bottomRightRadius:));
++ (id)configurationWithUniformTopRadius:(id)a0 uniformBottomRadius:(id)a1 NS_SWIFT_NAME(uniformEdges(topRadius:bottomRadius:));
 @end
 
-NS_REFINED_FOR_SWIFT @interface UICollectionViewDiffableDataSourceSectionSnapshotHandlers : NSObject <NSCopying>
-@property (copy, nonatomic) void (^shouldCollapseItemHandler)(void);
-@property (copy, nonatomic) void (^shouldExpandItemHandler)(void);
-@property (copy, nonatomic) void (^snapshotForExpandingParentItemHandler)(void);
-@property (copy, nonatomic) void (^willCollapseItemHandler)(void);
-@property (copy, nonatomic) void (^willExpandItemHandler)(void);
+NS_REFINED_FOR_SWIFT @interface UICornerRadius : NSObject <NSCopying>
++ (id)containerConcentricRadius;
++ (id)containerConcentricRadiusWithMinimum:(double)a0;
++ (id)fixedRadius:(double)a0;
 @end
 
-@interface UICollectionViewPlaceholder : NSObject
-@property (copy, nonatomic) void (^cellUpdateHandler)(void);
-- (id)initWithInsertionIndexPath:(id)a0 reuseIdentifier:(id)a1;
+@interface UIDatePicker (UIKitDeclared) <NSCoding>
+@end
+
+@interface UIDictationPhrase : NSObject {
+    id _alternativeInterpretations;
+    id _text;
+}
+@property (nonatomic, readonly) NSArray *alternativeInterpretations;
+@property (nonatomic, readonly) NSString *text;
+@end
+
+@interface UIDocument (UIKitDeclared) <UINavigationItemRenameDelegate, UIUserActivityRestoring>
+@end
+
+@interface UIEditMenuConfiguration : NSObject
+@property (copy, nonatomic, readonly) id<NSCopying> identifier NS_REFINED_FOR_SWIFT NS_SWIFT_NAME(identifier);
+@property (assign, nonatomic) NSInteger preferredArrowDirection;
+@property (assign, nonatomic, readonly) CGPoint sourcePoint;
++ (id)configurationWithIdentifier:(id)a0 sourcePoint:(CGPoint)a1 NS_REFINED_FOR_SWIFT;
+@end
+
+@interface UIEditMenuInteraction : NSObject <UIInteraction>
+@property (nonatomic, readonly, weak) id<UIEditMenuInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+- (void)dismissMenu;
+- (id)initWithDelegate:(id)a0;
+- (CGPoint)locationInView:(id)a0;
+- (void)presentEditMenuWithConfiguration:(id)a0;
+- (void)reloadVisibleMenu;
+- (void)updateVisibleMenuPositionAnimated:(BOOL)a0;
+@end
+
+@interface UIFindInteraction : NSObject <UIInteraction>
+@property (nonatomic, readonly) UIFindSession *activeFindSession;
+@property (nonatomic, readonly, weak) id<UIFindInteractionDelegate> delegate NS_SWIFT_NAME(delegate);
+@property (nonatomic, readonly, getter=isFindNavigatorVisible) BOOL findNavigatorVisible;
+@property (copy, nonatomic, readwrite) void (^optionsMenuProvider)(void);
+@property (copy, nonatomic) NSString *replacementText;
+@property (copy, nonatomic) NSString *searchText;
+- (void)dismissFindNavigator;
+- (void)findNext;
+- (void)findPrevious;
+- (id)initWithSessionDelegate:(id)a0;
+- (void)presentFindNavigatorShowingReplace:(BOOL)a0 NS_SWIFT_NAME(presentFindNavigator(showingReplace:));
+- (void)updateResultCount;
+@end
+
+@interface UIFindSession : NSObject
+@property (nonatomic, readonly) BOOL allowsReplacement;
+@property (nonatomic, readonly) BOOL allowsReplacementForCurrentlyHighlightedResult;
+@property (nonatomic, readonly) NSInteger highlightedResultIndex;
+@property (nonatomic, readonly) NSInteger resultCount;
+@property (nonatomic, readwrite) NSInteger searchResultDisplayStyle;
+@property (nonatomic, readonly) BOOL supportsReplacement;
+- (void)highlightNextResultInDirection:(NSInteger)a0;
+- (void)invalidateFoundResults;
+- (void)performSearchWithQuery:(id)a0 options:(id)a1 NS_SWIFT_NAME(performSearch(query:options:));
+- (void)performSingleReplacementWithSearchQuery:(id)a0 replacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(performSingleReplacement(query:replacementString:options:));
+- (void)replaceAllInstancesOfSearchQuery:(id)a0 withReplacementString:(id)a1 options:(id)a2 NS_SWIFT_NAME(replaceAll(searchQuery:replacementString:options:));
+@end
+
+@interface UIFocusUpdateContext (UIKitDeclared)
+@property (nonatomic, readonly, weak) UIView *nextFocusedView;
+@property (nonatomic, readonly, weak) UIView *previouslyFocusedView;
+@end
+
+@interface UIImage (UIKitDeclared) <UIAccessibilityIdentification, UIItemProviderPresentationSizeProviding>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@end
+
+@interface UIImagePickerController (UIKitDeclared) <NSCoding>
+@end
+
+@interface UIImageView (UIKitDeclared) <UIAccessibilityContentSizeCategoryImageAdjusting>
+@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
+@end
+
+@interface UIInputSuggestion : NSObject
+@end
+
+@interface UIInputView : UIView
+@property (assign, nonatomic) BOOL allowsSelfSizing;
+@property (nonatomic, readonly) NSInteger inputViewStyle;
+- (id)initWithFrame:(CGRect)a0 inputViewStyle:(NSInteger)a1;
+@end
+
+@interface UIInputViewController : UIViewController <UITextInputDelegate>
+@property (nonatomic) BOOL hasDictationKey;
+@property (nonatomic, readonly) BOOL hasFullAccess;
+@property (nonatomic, strong) UIInputView *inputView;
+@property (nonatomic, readonly) BOOL needsInputModeSwitchKey;
+@property (copy, nonatomic) NSString *primaryLanguage;
+@property (nonatomic, readonly) id<UITextDocumentProxy> textDocumentProxy NS_SWIFT_NAME(textDocumentProxy);
+- (void)advanceToNextInputMode;
+- (void)dismissKeyboard;
+- (void)handleInputModeListFromView:(id)a0 withEvent:(id)a1;
+- (void)requestSupplementaryLexiconWithCompletion:(void (^)(void))a0;
+@end
+
+@interface UIKeyboardLayoutGuide : UITrackingLayoutGuide
+@property (nonatomic, readwrite) BOOL followsUndockedKeyboard;
+@property (nonatomic, readwrite) double keyboardDismissPadding;
+@property (nonatomic, readwrite) BOOL usesBottomSafeArea;
+@end
+
+@interface UILabel (UIKitDeclared) <NSCoding, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting>
+@property (nonatomic) NSInteger sizingRule;
+@end
+
+@interface UILayoutGuide (UIKitDeclared) <UIPopoverPresentationControllerSourceItem>
+@end
+
+@interface UILexicon : NSObject <NSCopying>
+@property (nonatomic, readonly) NSArray *entries;
+@end
+
+@interface UILexiconEntry : NSObject <NSCopying>
+@property (nonatomic, readonly) NSString *documentText;
+@property (nonatomic, readonly) NSString *userInput;
+@end
+
+@interface UIListContentView (UIKitDeclared)
+@property (copy, nonatomic) UIListContentConfiguration *configuration NS_REFINED_FOR_SWIFT;
+@end
+
+@interface UIMailConversationContext : UIConversationContext
+@property (assign, nonatomic, readwrite) BOOL responseHasCustomSignature;
+@property (copy, nonatomic, readwrite) NSSet *responseSecondaryRecipientIdentifiers;
+@property (copy, nonatomic, readwrite) NSString *responseSubject;
+@end
+
+NS_SWIFT_NAME(UIMailConversationContext.MailEntry) @interface UIMailConversationEntry : UIConversationEntry
+@property (assign, nonatomic, readwrite) NSInteger kind;
+@property (copy, nonatomic, readwrite) NSSet *responseSecondaryRecipientIdentifiers;
+@end
+
+NS_SWIFT_NAME(UIMainMenuSystem.Configuration) @interface UIMainMenuSystemConfiguration : NSObject <NSCopying>
+@property (assign, nonatomic) NSInteger documentPreference;
+@property (nonatomic, readonly, strong) UIMenuSystemFindElementGroupConfiguration *findingConfiguration;
+@property (assign, nonatomic) NSInteger findingPreference;
+@property (assign, nonatomic) NSInteger inspectorPreference;
+@property (assign, nonatomic) NSInteger newScenePreference;
+@property (assign, nonatomic) NSInteger printingPreference;
+@property (assign, nonatomic) NSInteger sidebarPreference;
+@property (assign, nonatomic) NSInteger textFormattingPreference;
+@property (assign, nonatomic) NSInteger toolbarPreference;
+@end
+
+@interface UIMenuController : NSObject
+@property (class, nonatomic, readonly) UIMenuController *sharedMenuController;
+@property (nonatomic) NSInteger arrowDirection;
+@property (nonatomic, readonly) CGRect menuFrame;
+@property (copy, nonatomic) NSArray *menuItems;
+@property (nonatomic, getter=isMenuVisible) BOOL menuVisible;
+- (void)hideMenu;
+- (void)hideMenuFromView:(id)a0;
+- (void)setMenuVisible:(BOOL)a0 animated:(BOOL)a1;
+- (void)setTargetRect:(CGRect)a0 inView:(id)a1;
+- (void)showMenuFromView:(id)a0 rect:(CGRect)a1;
+- (void)update;
+@end
+
+@interface UIMenuElement (UIKitDeclared) <UIAccessibilityIdentification>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@end
+
+@interface UIMenuItem : NSObject
+@property (nonatomic) SEL action;
+@property (copy, nonatomic) NSString *title;
+- (id)initWithTitle:(id)a0 action:(SEL)a1;
+@end
+
+NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
+@property (assign, nonatomic) NSInteger style;
+@end
+
+@interface UIMessageConversationContext : UIConversationContext
+@property (assign, nonatomic, readwrite) BOOL isJunk;
+@end
+
+NS_SWIFT_NAME(UIMessageConversationContext.MessageEntry) @interface UIMessageConversationEntry : UIConversationEntry
+@property (assign, nonatomic, readwrite) NSInteger dataKind;
+@property (assign, nonatomic, readwrite) BOOL wasSentBySelf;
 @end

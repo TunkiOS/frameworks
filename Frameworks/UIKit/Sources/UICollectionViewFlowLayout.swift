@@ -167,6 +167,22 @@ extension UICollectionViewFlowLayout {
 
     /// The size of every section laid out.
     @objc open override var collectionViewContentSize: CGSize { flow.frames.contentSize }
+
+    /// UICollectionViewFlowLayoutInvalidationContext.
+    @objc open override class var invalidationContextClass: AnyClass { UICollectionViewFlowLayoutInvalidationContext.self }
+
+    /// The item's attributes, transparent, so that an inserted item fades in.
+    /// Observed on Mac Catalyst 27: the frame is the item's own and the alpha 0 (runCollectionLayoutHookTests).
+    @objc(initialLayoutAttributesForAppearingItemAtIndexPath:)
+    open override func initialLayoutAttributesForAppearingItem(at itemIndexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
+        faded(layoutAttributesForItem(at: itemIndexPath))
+    }
+
+    /// The item's attributes, transparent, so that a deleted item fades out.
+    @objc(finalLayoutAttributesForDisappearingItemAtIndexPath:)
+    open override func finalLayoutAttributesForDisappearingItem(at itemIndexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
+        faded(layoutAttributesForItem(at: itemIndexPath))
+    }
 }
 
 extension UICollectionViewFlowLayout {
@@ -189,6 +205,14 @@ extension UICollectionViewFlowLayout {
 }
 
 /// The settings and measured frames of a flow layout.
+extension UICollectionViewFlowLayout {
+    @nonobjc func faded(_ attributes: UICollectionViewLayoutAttributes?) -> UICollectionViewLayoutAttributes? {
+        guard let made = attributes?.copy() as? UICollectionViewLayoutAttributes else { return nil }
+        made.alpha = 0
+        return made
+    }
+}
+
 final class FlowLayoutRecord {
     var minimumLineSpacing: CGFloat = 10
     var minimumInteritemSpacing: CGFloat = 10
@@ -205,3 +229,4 @@ final class FlowLayoutRecord {
     var frames = FlowLayout()
     var breadth: CGFloat = -1
 }
+

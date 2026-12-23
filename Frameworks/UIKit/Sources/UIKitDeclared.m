@@ -215,9 +215,6 @@ const NSInteger UIBarButtonItemVisibilityPriorityHigh = 250;
 const NSInteger UIBarButtonItemVisibilityPriorityLow = -250;
 const NSInteger UIBarButtonItemVisibilityPriorityStandard = 0;
 const CGFloat UICellAccessoryStandardDimension = -CGFLOAT_MAX;
-const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateAutomatic = -1.0;
-const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateFast = 0.99;
-const CGFloat UICollectionLayoutSectionOrthogonalScrollingDecelerationRateNormal = 0.998;
 UIColor *(^const UIConfigurationColorTransformerGrayscale)(UIColor *) = ^UIColor *(UIColor *c) { UIKitDeclaredUnimplemented(nil, @selector(UIConfigurationColorTransformerGrayscale)); };
 UIColor *(^const UIConfigurationColorTransformerMonochromeTint)(UIColor *) = ^UIColor *(UIColor *c) { UIKitDeclaredUnimplemented(nil, @selector(UIConfigurationColorTransformerMonochromeTint)); };
 UIColor *(^const UIConfigurationColorTransformerPreferredTint)(UIColor *) = ^UIColor *(UIColor *c) { UIKitDeclaredUnimplemented(nil, @selector(UIConfigurationColorTransformerPreferredTint)); };
@@ -492,8 +489,6 @@ __attribute__((constructor)) static void UIKitDeclaredMakeArrays(void) {
 
 NSInteger NSTextAlignmentFromCTTextAlignment(unsigned char a0) { UIKitDeclaredUnimplemented(nil, @selector(NSTextAlignmentFromCTTextAlignment)); }
 unsigned char NSTextAlignmentToCTTextAlignment(NSInteger a0) { UIKitDeclaredUnimplemented(nil, @selector(NSTextAlignmentToCTTextAlignment)); }
-UIKitDeclaredBlock UICellAccessoryPositionAfterAccessoryOfClass(Class a0) { UIKitDeclaredUnimplemented(nil, @selector(UICellAccessoryPositionAfterAccessoryOfClass)); }
-UIKitDeclaredBlock UICellAccessoryPositionBeforeAccessoryOfClass(Class a0) { UIKitDeclaredUnimplemented(nil, @selector(UICellAccessoryPositionBeforeAccessoryOfClass)); }
 void UISaveVideoAtPathToSavedPhotosAlbum(id a0, id a1, SEL a2, void *a3) { UIKitDeclaredUnimplemented(nil, @selector(UISaveVideoAtPathToSavedPhotosAlbum)); }
 BOOL UIVideoAtPathIsCompatibleWithSavedPhotosAlbum(id a0) { UIKitDeclaredUnimplemented(nil, @selector(UIVideoAtPathIsCompatibleWithSavedPhotosAlbum)); }
 id UIWritingToolsCoordinatorTextAnimationDebugDescription(NSInteger a0) { UIKitDeclaredUnimplemented(nil, @selector(UIWritingToolsCoordinatorTextAnimationDebugDescription)); }
@@ -711,73 +706,6 @@ static const char UIKitDeclaredKey_NSObject_i_shouldGroupAccessibilityChildren;
 - (id)writableTypeIdentifiersForItemProvider { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
-@implementation NSCollectionLayoutAnchor
-+ (id)layoutAnchorWithEdges:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)layoutAnchorWithEdges:(NSUInteger)a0 absoluteOffset:(CGPoint)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)layoutAnchorWithEdges:(NSUInteger)a0 fractionalOffset:(CGPoint)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSCollectionLayoutItem
-+ (id)itemWithLayoutSize:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)itemWithLayoutSize:(id)a0 supplementaryItems:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSCollectionLayoutSupplementaryItem
-+ (id)supplementaryItemWithLayoutSize:(id)a0 elementKind:(id)a1 containerAnchor:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)supplementaryItemWithLayoutSize:(id)a0 elementKind:(id)a1 containerAnchor:(id)a2 itemAnchor:(id)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSCollectionLayoutBoundarySupplementaryItem
-+ (id)boundarySupplementaryItemWithLayoutSize:(id)a0 elementKind:(id)a1 alignment:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)boundarySupplementaryItemWithLayoutSize:(id)a0 elementKind:(id)a1 alignment:(NSInteger)a2 absoluteOffset:(CGPoint)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSCollectionLayoutDecorationItem
-+ (id)backgroundDecorationItemWithElementKind:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSCollectionLayoutDimension
-+ (id)absoluteDimension:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)estimatedDimension:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)fractionalHeightDimension:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)fractionalWidthDimension:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)uniformAcrossSiblingsWithEstimate:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSCollectionLayoutEdgeSpacing
-+ (id)spacingForLeading:(id)a0 top:(id)a1 trailing:(id)a2 bottom:(id)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSCollectionLayoutGroup
-+ (id)customGroupWithLayoutSize:(id)a0 itemProvider:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)horizontalGroupWithLayoutSize:(id)a0 repeatingSubitem:(id)a1 count:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)horizontalGroupWithLayoutSize:(id)a0 subitem:(id)a1 count:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)horizontalGroupWithLayoutSize:(id)a0 subitems:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)verticalGroupWithLayoutSize:(id)a0 repeatingSubitem:(id)a1 count:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)verticalGroupWithLayoutSize:(id)a0 subitem:(id)a1 count:(NSInteger)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)verticalGroupWithLayoutSize:(id)a0 subitems:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)visualDescription { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSCollectionLayoutGroupCustomItem
-+ (id)customItemWithFrame:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)customItemWithFrame:(CGRect)a0 zIndex:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSCollectionLayoutSection
-+ (id)sectionWithGroup:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)sectionWithListConfiguration:(id)a0 layoutEnvironment:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSCollectionLayoutSize
-+ (id)sizeWithWidthDimension:(id)a0 heightDimension:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation NSCollectionLayoutSpacing
-+ (id)fixedSpacing:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)flexibleSpacing:(double)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation NSDiffableDataSourceSectionTransaction
 @end
 
@@ -904,65 +832,6 @@ static const char UIKitDeclaredKey_UIButtonConfiguration_i_symbolContentTransiti
 - (void)setSymbolContentTransition:(UISymbolContentTransition *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButtonConfiguration_i_symbolContentTransition, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
-@implementation UICellAccessory
-- (id)init { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICellAccessoryCheckmark
-@end
-
-@implementation UICellAccessoryCustomView
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithCustomView:(id)a0 placement:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICellAccessoryDelete
-@end
-
-@implementation UICellAccessoryDetail
-@end
-
-@implementation UICellAccessoryDisclosureIndicator
-@end
-
-@implementation UICellAccessoryInsert
-@end
-
-@implementation UICellAccessoryLabel
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithText:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICellAccessoryMultiselect
-@end
-
-@implementation UICellAccessoryOutlineDisclosure
-@end
-
-@implementation UICellAccessoryPopUpMenu
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithMenu:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICellAccessoryReorder
-@end
-
-@implementation UIViewConfigurationState
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTraitCollection:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICellConfigurationState
-@end
-
-@implementation UICollectionLayoutListConfiguration
-- (id)initWithAppearance:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionLayoutSectionOrthogonalScrollingProperties
-@end
-
 @implementation UICollectionView (UIKitDeclared)
 - (UIContextMenuInteraction *)contextMenuInteraction { UIContextMenuInteraction * v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UICollectionView_i_dragDelegate;
@@ -974,194 +843,16 @@ static const char UIKitDeclaredKey_UICollectionView_i_dropDelegate;
 static const char UIKitDeclaredKey_UICollectionView_i_springLoaded;
 - (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (BOOL)beginInteractiveMovementForItemAtIndexPath:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)cancelInteractiveMovement { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)cancelInteractiveTransition { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)dataSourceIndexPathForPresentationIndexPath:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)dequeueConfiguredReusableCellWithRegistration:(id)a0 forIndexPath:(id)a1 item:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)dequeueConfiguredReusableSupplementaryViewWithRegistration:(id)a0 forIndexPath:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)endInteractiveMovement { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)finishInteractiveTransition { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)performUsingPresentationValues:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)presentationIndexPathForDataSourceIndexPath:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)registerNib:(id)a0 forCellWithReuseIdentifier:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)registerNib:(id)a0 forSupplementaryViewOfKind:(id)a1 withReuseIdentifier:(id)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)startInteractiveTransitionToCollectionViewLayout:(id)a0 completion:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)updateInteractiveMovementTargetPosition:(CGPoint)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewCell (UIKitDeclared)
-static const char UIKitDeclaredKey_UICollectionViewCell_i_automaticallyUpdatesBackgroundConfiguration;
-- (BOOL)automaticallyUpdatesBackgroundConfiguration { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewCell_i_automaticallyUpdatesBackgroundConfiguration); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAutomaticallyUpdatesBackgroundConfiguration:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewCell_i_automaticallyUpdatesBackgroundConfiguration, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UICollectionViewCell_i_automaticallyUpdatesContentConfiguration;
-- (BOOL)automaticallyUpdatesContentConfiguration { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewCell_i_automaticallyUpdatesContentConfiguration); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAutomaticallyUpdatesContentConfiguration:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewCell_i_automaticallyUpdatesContentConfiguration, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UICollectionViewCell_i_backgroundConfiguration;
-- (UIBackgroundConfiguration *)backgroundConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewCell_i_backgroundConfiguration); }
-- (void)setBackgroundConfiguration:(UIBackgroundConfiguration *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewCell_i_backgroundConfiguration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-- (UICellConfigurationState *)configurationState { UICellConfigurationState * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UICollectionViewCell_i_configurationUpdateHandler;
-- (void (^)(void))configurationUpdateHandler { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewCell_i_configurationUpdateHandler); }
-- (void)setConfigurationUpdateHandler:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewCell_i_configurationUpdateHandler, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UICollectionViewCell_i_contentConfiguration;
-- (id<UIContentConfiguration>)contentConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewCell_i_contentConfiguration); }
-- (void)setContentConfiguration:(id<UIContentConfiguration>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewCell_i_contentConfiguration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-- (id)defaultBackgroundConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setNeedsUpdateConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)updateConfigurationUsingState:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewCellRegistration
-+ (id)registrationWithCellClass:(Class)a0 configurationHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)registrationWithCellNib:(id)a0 configurationHandler:(void (^)(void))a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewCompositionalLayout
-+ (id)layoutWithListConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithSection:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithSection:(id)a0 configuration:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithSectionProvider:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithSectionProvider:(void (^)(void))a0 configuration:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewCompositionalLayoutConfiguration
-@end
-
-@implementation UICollectionViewController
-- (id)initWithCollectionViewLayout:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewDiffableDataSource (UIKitDeclared)
-static const char UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_reorderingHandlers;
-- (UICollectionViewDiffableDataSourceReorderingHandlers *)reorderingHandlers { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_reorderingHandlers); }
-- (void)setReorderingHandlers:(UICollectionViewDiffableDataSourceReorderingHandlers *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_reorderingHandlers, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionSnapshotHandlers;
-- (UICollectionViewDiffableDataSourceSectionSnapshotHandlers *)sectionSnapshotHandlers { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionSnapshotHandlers); }
-- (void)setSectionSnapshotHandlers:(UICollectionViewDiffableDataSourceSectionSnapshotHandlers *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionViewDiffableDataSource_i_sectionSnapshotHandlers, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-- (void)applySnapshot:(id)a0 toSection:(id)a1 animatingDifferences:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)applySnapshot:(id)a0 toSection:(id)a1 animatingDifferences:(BOOL)a2 completion:(void (^)(void))a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)snapshotForSection:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewDiffableDataSourceReorderingHandlers
-@end
-
-@implementation UICollectionViewDiffableDataSourceSectionSnapshotHandlers
-@end
-
-@implementation UICollectionViewPlaceholder
-- (id)initWithInsertionIndexPath:(id)a0 reuseIdentifier:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewDropPlaceholder
-@end
-
-@implementation UIDropProposal
-- (id)initWithDropOperation:(NSUInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewDropProposal
-- (id)initWithDropOperation:(NSUInteger)a0 intent:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewLayoutInvalidationContext
-- (void)invalidateDecorationElementsOfKind:(id)a0 atIndexPaths:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)invalidateItemsAtIndexPaths:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)invalidateSupplementaryElementsOfKind:(id)a0 atIndexPaths:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewFlowLayoutInvalidationContext
 @end
 
 @implementation UICollectionViewFocusUpdateContext
 @end
 
-@implementation UICollectionViewLayout (UIKitDeclared)
-+ (Class)invalidationContextClass { Class v; memset(&v, 0, sizeof v); return v; }
-- (NSInteger)developmentLayoutDirection { NSInteger v; memset(&v, 0, sizeof v); return v; }
-- (BOOL)flipsHorizontallyInOppositeLayoutDirection { BOOL v; memset(&v, 0, sizeof v); return v; }
-- (id)finalLayoutAttributesForDisappearingDecorationElementOfKind:(id)a0 atIndexPath:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)finalLayoutAttributesForDisappearingItemAtIndexPath:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)finalLayoutAttributesForDisappearingSupplementaryElementOfKind:(id)a0 atIndexPath:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)finalizeAnimatedBoundsChange { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)finalizeCollectionViewUpdates { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)finalizeLayoutTransition { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)indexPathsToDeleteForDecorationViewOfKind:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)indexPathsToDeleteForSupplementaryViewOfKind:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)indexPathsToInsertForDecorationViewOfKind:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)indexPathsToInsertForSupplementaryViewOfKind:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initialLayoutAttributesForAppearingDecorationElementOfKind:(id)a0 atIndexPath:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initialLayoutAttributesForAppearingItemAtIndexPath:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initialLayoutAttributesForAppearingSupplementaryElementOfKind:(id)a0 atIndexPath:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)invalidateLayoutWithContext:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)invalidationContextForBoundsChange:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)invalidationContextForEndingInteractiveMovementOfItemsToFinalIndexPaths:(id)a0 previousIndexPaths:(id)a1 movementCancelled:(BOOL)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)invalidationContextForInteractivelyMovingItems:(id)a0 withTargetPosition:(CGPoint)a1 previousIndexPaths:(id)a2 previousPosition:(CGPoint)a3 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)invalidationContextForPreferredLayoutAttributes:(id)a0 withOriginalAttributes:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)layoutAttributesForInteractivelyMovingItemAtIndexPath:(id)a0 withTargetPosition:(CGPoint)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)prepareForAnimatedBoundsChange:(CGRect)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)prepareForCollectionViewUpdates:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)prepareForTransitionFromLayout:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)prepareForTransitionToLayout:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)registerNib:(id)a0 forDecorationViewOfKind:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (BOOL)shouldInvalidateLayoutForPreferredLayoutAttributes:(id)a0 withOriginalAttributes:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)targetIndexPathForInteractivelyMovingItem:(id)a0 withPosition:(CGPoint)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UICollectionViewLayoutAttributes (UIKitDeclared)
-@end
-
-@implementation UICollectionViewListCell
-- (id)defaultContentConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewSupplementaryRegistration
-+ (id)registrationWithSupplementaryClass:(Class)a0 elementKind:(id)a1 configurationHandler:(void (^)(void))a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)registrationWithSupplementaryNib:(id)a0 elementKind:(id)a1 configurationHandler:(void (^)(void))a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewTransitionLayout
-- (id)initWithCurrentLayout:(id)a0 nextLayout:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)updateValue:(double)a0 forAnimatedKey:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (double)valueForAnimatedKey:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UICollectionViewUpdateItem
-@end
-
-@implementation UIContentUnavailableButtonProperties
-@end
-
-@implementation UIContentUnavailableConfiguration
-+ (id)emptyConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)loadingConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)searchConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIContentUnavailableConfigurationState
-- (id)initWithCoder:(NSCoder *)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithTraitCollection:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIContentUnavailableImageProperties
-@end
-
-@implementation UIContentUnavailableTextProperties
-@end
-
-@implementation UIContentUnavailableView
-- (id)initWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIContextMenuSystem
 + (UIContextMenuSystem *)sharedSystem { UIContextMenuSystem * v; memset(&v, 0, sizeof v); return v; }
-@end
-
-@implementation UIContextualAction
-+ (id)contextualActionWithStyle:(NSInteger)a0 title:(id)a1 handler:(void (^)(void))a2 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UIControl (UIKitDeclared)
@@ -1285,47 +976,10 @@ static const char UIKitDeclaredKey_UILabel_i_sizingRule;
 @implementation UILexiconEntry
 @end
 
-@implementation UIListContentConfiguration
-+ (id)accompaniedSidebarCellConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)accompaniedSidebarSubtitleCellConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)cellConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)extraProminentInsetGroupedHeaderConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)footerConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)groupedFooterConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)groupedHeaderConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)headerConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)plainFooterConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)plainHeaderConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)prominentInsetGroupedHeaderConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)sidebarCellConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)sidebarHeaderConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)sidebarSubtitleCellConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)subtitleCellConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-+ (id)valueCellConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIListContentImageProperties
-- (id)resolvedStrokeColorForTintColor:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)resolvedTintColorForTintColor:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIListContentTextProperties
-- (id)resolvedColor { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIListContentView
-- (id)initWithConfiguration:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UIListSeparatorConfiguration
-- (id)initWithListAppearance:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UILocalizedIndexedCollation
-+ (id)currentCollation { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)sectionForObject:(id)a0 collationStringSelector:(SEL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)sectionForSectionIndexTitleAtIndex:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)sortedArrayFromArray:(id)a0 collationStringSelector:(SEL)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
+@implementation UIListContentView (UIKitDeclared)
+static const char UIKitDeclaredKey_UIListContentView_i_configuration;
+- (UIListContentConfiguration *)configuration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIListContentView_i_configuration); }
+- (void)setConfiguration:(UIListContentConfiguration *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIListContentView_i_configuration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 @end
 
 @implementation UIMailConversationContext
@@ -1482,10 +1136,6 @@ static const char UIKitDeclaredKey_UISheetPresentationControllerDetent_i_backgro
 @implementation UIStandardTextCursorView
 @end
 
-@implementation UISwipeActionsConfiguration
-+ (id)configurationWithActions:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
 @implementation UISwitch (UIKitDeclared)
 @end
 
@@ -1552,119 +1202,12 @@ static const char UIKitDeclaredKey_UITableView_i_separatorEffect;
 static const char UIKitDeclaredKey_UITableView_i_springLoaded;
 - (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (id)dataSourceIndexPathForPresentationIndexPath:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)dataSourceSectionIndexForPresentationSectionIndex:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)performUsingPresentationValues:(void (^)(void))a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)presentationIndexPathForDataSourceIndexPath:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (NSInteger)presentationSectionIndexForDataSourceSectionIndex:(NSInteger)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)registerNib:(id)a0 forCellReuseIdentifier:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)registerNib:(id)a0 forHeaderFooterViewReuseIdentifier:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UITableViewCell (UIKitDeclared)
-static const char UIKitDeclaredKey_UITableViewCell_i_accessoryAction;
-- (SEL)accessoryAction { SEL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_accessoryAction); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAccessoryAction:(SEL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_accessoryAction, [NSValue valueWithBytes:&v objCType:@encode(SEL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_automaticallyUpdatesBackgroundConfiguration;
-- (BOOL)automaticallyUpdatesBackgroundConfiguration { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_automaticallyUpdatesBackgroundConfiguration); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAutomaticallyUpdatesBackgroundConfiguration:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_automaticallyUpdatesBackgroundConfiguration, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_automaticallyUpdatesContentConfiguration;
-- (BOOL)automaticallyUpdatesContentConfiguration { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_automaticallyUpdatesContentConfiguration); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAutomaticallyUpdatesContentConfiguration:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_automaticallyUpdatesContentConfiguration, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_backgroundConfiguration;
-- (UIBackgroundConfiguration *)backgroundConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_backgroundConfiguration); }
-- (void)setBackgroundConfiguration:(UIBackgroundConfiguration *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_backgroundConfiguration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-- (UICellConfigurationState *)configurationState { UICellConfigurationState * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UITableViewCell_i_configurationUpdateHandler;
-- (void (^)(void))configurationUpdateHandler { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_configurationUpdateHandler); }
-- (void)setConfigurationUpdateHandler:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_configurationUpdateHandler, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_contentConfiguration;
-- (id<UIContentConfiguration>)contentConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_contentConfiguration); }
-- (void)setContentConfiguration:(id<UIContentConfiguration>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_contentConfiguration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-- (UILabel *)detailTextLabel { UILabel * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UITableViewCell_i_editAction;
-- (SEL)editAction { SEL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_editAction); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setEditAction:(SEL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_editAction, [NSValue valueWithBytes:&v objCType:@encode(SEL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_font;
-- (UIFont *)font { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_font); }
-- (void)setFont:(UIFont *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_font, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_hidesAccessoryWhenEditing;
-- (BOOL)hidesAccessoryWhenEditing { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_hidesAccessoryWhenEditing); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setHidesAccessoryWhenEditing:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_hidesAccessoryWhenEditing, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_image;
-- (UIImage *)image { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_image); }
-- (void)setImage:(UIImage *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_image, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (UIImageView *)imageView { UIImageView * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UITableViewCell_i_lineBreakMode;
-- (NSInteger)lineBreakMode { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_lineBreakMode); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setLineBreakMode:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_lineBreakMode, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_selectedImage;
-- (UIImage *)selectedImage { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_selectedImage); }
-- (void)setSelectedImage:(UIImage *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_selectedImage, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_selectedTextColor;
-- (UIColor *)selectedTextColor { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_selectedTextColor); }
-- (void)setSelectedTextColor:(UIColor *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_selectedTextColor, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_target;
-- (id)target { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_target); }
-- (void)setTarget:(id)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_target, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_text;
-- (NSString *)text { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_text); }
-- (void)setText:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_text, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_textAlignment;
-- (NSInteger)textAlignment { NSInteger v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_textAlignment); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setTextAlignment:(NSInteger)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_textAlignment, [NSValue valueWithBytes:&v objCType:@encode(NSInteger)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewCell_i_textColor;
-- (UIColor *)textColor { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_textColor); }
-- (void)setTextColor:(UIColor *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewCell_i_textColor, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (UILabel *)textLabel { UILabel * v; memset(&v, 0, sizeof v); return v; }
-- (id)defaultBackgroundConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)defaultContentConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)initWithFrame:(CGRect)a0 reuseIdentifier:(id)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setNeedsUpdateConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)updateConfigurationUsingState:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UITableViewPlaceholder
-- (id)initWithInsertionIndexPath:(id)a0 reuseIdentifier:(id)a1 rowHeight:(double)a2 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UITableViewDropPlaceholder
-@end
-
-@implementation UITableViewDropProposal
-- (id)initWithDropOperation:(NSUInteger)a0 intent:(NSInteger)a1 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UITableViewFocusUpdateContext
-@end
-
-@implementation UITableViewHeaderFooterView (UIKitDeclared)
-static const char UIKitDeclaredKey_UITableViewHeaderFooterView_i_automaticallyUpdatesBackgroundConfiguration;
-- (BOOL)automaticallyUpdatesBackgroundConfiguration { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewHeaderFooterView_i_automaticallyUpdatesBackgroundConfiguration); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAutomaticallyUpdatesBackgroundConfiguration:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewHeaderFooterView_i_automaticallyUpdatesBackgroundConfiguration, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewHeaderFooterView_i_automaticallyUpdatesContentConfiguration;
-- (BOOL)automaticallyUpdatesContentConfiguration { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewHeaderFooterView_i_automaticallyUpdatesContentConfiguration); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAutomaticallyUpdatesContentConfiguration:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewHeaderFooterView_i_automaticallyUpdatesContentConfiguration, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewHeaderFooterView_i_backgroundConfiguration;
-- (UIBackgroundConfiguration *)backgroundConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewHeaderFooterView_i_backgroundConfiguration); }
-- (void)setBackgroundConfiguration:(UIBackgroundConfiguration *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewHeaderFooterView_i_backgroundConfiguration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-- (UIViewConfigurationState *)configurationState { UIViewConfigurationState * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UITableViewHeaderFooterView_i_configurationUpdateHandler;
-- (void (^)(void))configurationUpdateHandler { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewHeaderFooterView_i_configurationUpdateHandler); }
-- (void)setConfigurationUpdateHandler:(void (^)(void))v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewHeaderFooterView_i_configurationUpdateHandler, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableViewHeaderFooterView_i_contentConfiguration;
-- (id<UIContentConfiguration>)contentConfiguration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableViewHeaderFooterView_i_contentConfiguration); }
-- (void)setContentConfiguration:(id<UIContentConfiguration>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableViewHeaderFooterView_i_contentConfiguration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-- (UILabel *)detailTextLabel { UILabel * v; memset(&v, 0, sizeof v); return v; }
-- (UILabel *)textLabel { UILabel * v; memset(&v, 0, sizeof v); return v; }
-- (id)defaultBackgroundConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-- (id)defaultContentConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)setNeedsUpdateConfiguration { UIKitDeclaredUnimplemented(self, _cmd); }
-- (void)updateConfigurationUsingState:(id)a0 { UIKitDeclaredUnimplemented(self, _cmd); }
-@end
-
-@implementation UITableViewRowAction
-+ (id)rowActionWithStyle:(NSInteger)a0 title:(id)a1 handler:(void (^)(void))a2 { UIKitDeclaredUnimplemented(self, _cmd); }
 @end
 
 @implementation UITextCursorDropPositionAnimator

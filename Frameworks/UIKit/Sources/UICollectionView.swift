@@ -80,12 +80,14 @@ extension UICollectionView {
     /// Registers the class cells are made of for an identifier; nil takes it away.
     @objc(registerClass:forCellWithReuseIdentifier:) func register(_ cellClass: AnyClass?, forCellWithReuseIdentifier identifier: String) {
         collection.cellClasses[identifier] = cellClass
+        collection.cellNibs[identifier] = nil
     }
 
     /// Registers the class supplementary views of a kind are made of for an identifier; nil takes it away.
     @objc(registerClass:forSupplementaryViewOfKind:withReuseIdentifier:)
     func register(_ viewClass: AnyClass?, forSupplementaryViewOfKind elementKind: String, withReuseIdentifier identifier: String) {
         collection.supplementaryClasses[ReuseKey(kind: elementKind, identifier: identifier)] = viewClass
+        collection.supplementaryNibs[ReuseKey(kind: elementKind, identifier: identifier)] = nil
     }
 
     /// A cell for an item, reused or made from the registered class and placed where the layout puts the item.
@@ -98,6 +100,10 @@ extension UICollectionView {
             cell = waiting
         } else if let cellClass = collection.cellClasses[identifier],
                   let made = unsafeBitCast(cellClass, to: FrameMaking.Type.self).init(frame: .zero) as? UICollectionViewCell {
+            cell = made
+            cell.reusable.reuseIdentifier = identifier
+        } else if let nib = collection.cellNibs[identifier],
+                  let made = nib.instantiate(withOwner: nil, options: nil).first(where: { $0 is UICollectionViewCell }) as? UICollectionViewCell {
             cell = made
             cell.reusable.reuseIdentifier = identifier
         } else {
@@ -120,6 +126,11 @@ extension UICollectionView {
             view = waiting
         } else if let viewClass = collection.supplementaryClasses[key],
                   let made = unsafeBitCast(viewClass, to: FrameMaking.Type.self).init(frame: .zero) as? UICollectionReusableView {
+            view = made
+            view.reusable.reuseIdentifier = identifier
+            view.reusable.elementKind = elementKind
+        } else if let nib = collection.supplementaryNibs[key],
+                  let made = nib.instantiate(withOwner: nil, options: nil).first(where: { $0 is UICollectionReusableView }) as? UICollectionReusableView {
             view = made
             view.reusable.reuseIdentifier = identifier
             view.reusable.elementKind = elementKind
@@ -440,7 +451,7 @@ extension UICollectionView {
         super.layoutSubviews()
         let layout = collectionViewLayout
         if let last = collection.laidOutBounds, last != bounds, layout.shouldInvalidateLayout(forBoundsChange: bounds) {
-            layout.layoutState.prepared = false
+            layout.invalidateLayout(with: layout.invalidationContext(forBoundsChange: bounds))
         }
         collection.laidOutBounds = bounds
         layOutElements()
@@ -552,7 +563,12 @@ extension UICollectionView {
             collection.visibleCells[path] = nil
             retire(cell, at: path)
         }
-        for (path, attributes) in wanted.sorted(by: { $0.key < $1.key }) {
+        var preferred: [(UICollectionViewLayoutAttributes, UICollectionViewLayoutAttributes)] = []
+        for (path, laidOut) in wanted.sorted(by: { $0.key < $1.key }) {
+            var attributes = laidOut
+            if let movement = collection.movement, movement.current == path {
+                attributes = collectionViewLayout.layoutAttributesForInteractivelyMovingItem(at: IndexPath(path), withTargetPosition: movement.position)
+            }
             if let cell = collection.visibleCells[path] {
                 cell.apply(attributes)
                 if cell.superview !== self { addSubview(cell) }
@@ -562,11 +578,18 @@ extension UICollectionView {
             let indexPath = IndexPath(path)
             let cell = dataSource.collectionView(self, cellForItemAt: indexPath)
             cell.apply(attributes)
+            let fitting = cell.preferredLayoutAttributesFitting(attributes.copy() as! UICollectionViewLayoutAttributes)
+            if fitting !== attributes, !fitting.frame.equalTo(attributes.frame) { preferred.append((fitting, attributes)) }
             let selected = collection.selection.contains(path)
             if cell.isSelected != selected { cell.isSelected = selected }
             collection.visibleCells[path] = cell
             addSubview(cell)
             collectionDelegate?.collectionView?(self, willDisplay: cell, forItemAt: indexPath)
+        }
+        // Cells that size themselves tell the layout, which may lay out again with their sizes.
+        let layout = collectionViewLayout
+        for (fitting, original) in preferred where layout.shouldInvalidateLayout(forPreferredLayoutAttributes: fitting, withOriginalAttributes: original) {
+            layout.invalidateLayout(with: layout.invalidationContext(forPreferredLayoutAttributes: fitting, withOriginalAttributes: original))
         }
     }
 
@@ -601,10 +624,16 @@ extension UICollectionView {
             if let existing = collection.decorationViews[key] {
                 view = existing
             } else {
-                guard let viewClass = collectionViewLayout.layoutState.decorationClasses[key.kind],
-                      let made = unsafeBitCast(viewClass, to: FrameMaking.Type.self).init(frame: .zero) as? UICollectionReusableView
-                else { continue }
-                view = made
+                let layoutState = collectionViewLayout.layoutState
+                if let viewClass = layoutState.decorationClasses[key.kind],
+                   let made = unsafeBitCast(viewClass, to: FrameMaking.Type.self).init(frame: .zero) as? UICollectionReusableView {
+                    view = made
+                } else if let nib = layoutState.decorationNibs[key.kind],
+                          let made = nib.instantiate(withOwner: nil, options: nil).first(where: { $0 is UICollectionReusableView }) as? UICollectionReusableView {
+                    view = made
+                } else {
+                    continue
+                }
                 collection.decorationViews[key] = view
             }
             view.apply(attributes)
@@ -785,6 +814,12 @@ final class CollectionRecord {
     var laidOutBounds: CGRect?
     var cellClasses: [String: AnyClass] = [:]
     var supplementaryClasses: [ReuseKey: AnyClass] = [:]
+    var cellNibs: [String: UINib] = [:]
+    var supplementaryNibs: [ReuseKey: UINib] = [:]
+    /// The item being moved by the user, while it is.
+    var movement: CollectionMovement?
+    /// The change of layout under way, while it is.
+    var interactiveTransition: CollectionTransition?
     var reusableViews: [ReuseKey: [UICollectionReusableView]] = [:]
     var visibleCells: [RowPath: UICollectionViewCell] = [:]
     var visibleSupplementaryViews: [SupplementaryKey: UICollectionReusableView] = [:]

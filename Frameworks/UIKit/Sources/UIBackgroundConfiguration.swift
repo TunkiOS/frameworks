@@ -62,6 +62,7 @@ extension __UIBackgroundConfiguration {
     @objc(_compatApplyPreset:) func _compatApplyPreset(_ preset: Int) {
         let values = BackgroundPreset(rawValue: preset) ?? .clear
         let record = backgroundRecord
+        record.preset = values
         record.backgroundColor = UIColor(white: CGFloat(values.backgroundColor.white), alpha: CGFloat(values.backgroundColor.alpha))
         record.cornerRadius = CGFloat(values.cornerRadius)
         record.strokeColor = UIColor(white: CGFloat(values.strokeColor.white), alpha: CGFloat(values.strokeColor.alpha))
@@ -149,6 +150,8 @@ extension __UIBackgroundConfiguration {
 
 /// The values of a background configuration.
 final class BackgroundRecord {
+    /// The preset a factory started the background from, which a state update follows.
+    var preset = BackgroundPreset.clear
     var customView: UIView?
     var cornerRadius: CGFloat = 0
     var insets = NSDirectionalEdgeInsets()
@@ -163,6 +166,7 @@ final class BackgroundRecord {
 
     /// Takes every value of another record.
     func take(_ other: BackgroundRecord) {
+        preset = other.preset
         customView = other.customView
         cornerRadius = other.cornerRadius
         insets = other.insets

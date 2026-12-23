@@ -441,8 +441,60 @@ What the library must keep to:
   Updates are not animated; the completion of `performBatchUpdates:completion:`
   runs on the main queue's next turn, as observed. Not written: the flow
   layout's `estimatedItemSize` and pinned headers and footers, reuse of
-  decoration views, prefetching, drag and drop, interactive movement and
-  `UICollectionViewCompositionalLayout`.
+  decoration views, prefetching and drag and drop.
+- `UICollectionViewCompositionalLayout` and its description classes
+  (`NSCollectionLayoutSection`, `…Group`, `…Item`, `…Dimension`, `…Size`,
+  `…Spacing`, `…EdgeSpacing`, `…Anchor`, `…SupplementaryItem`,
+  `…BoundarySupplementaryItem`, `…DecorationItem`, `…GroupCustomItem`),
+  its configuration and `UICollectionLayoutSectionOrthogonalScrollingProperties`:
+  section providers, fractional, absolute and estimated sizes measured from
+  cells' preferred attributes, fixed and flexible spacing, nested and custom
+  groups, item supplementaries, section and layout headers and footers, pinned
+  headers, background decorations and either scrolling direction, with the
+  frames observed on Mac Catalyst (the arithmetic is UIKitPrivate's
+  `CompositionalLayout.swift`). Sections that scroll across are laid out in
+  one line but do not scroll on their own; `visualDescription` is our own text.
+- The layouts' subclassing hooks: invalidation contexts (also the flow
+  layout's), update items, `UICollectionViewTransitionLayout` (interpolating
+  the two layouts' frames), the update, transition and direction hooks with
+  their documented defaults, a flow layout's fading appearing and disappearing
+  items, interactive movement of items, interactive layout transitions, nib
+  registration and the presentation index translations (the identity, as
+  no change is ever waiting).
+- `UIContextualAction`, `UISwipeActionsConfiguration` and
+  `UITableViewRowAction` as values (tables do not show swipe actions yet);
+  `UIDropProposal`, `UICollectionViewDropProposal`, `UITableViewDropProposal`
+  and the collection and table placeholders as values.
+- `UILocalizedIndexedCollation` for English: sections A to Z and "#", a
+  string's section by its first letter with diacritics folded away and other
+  scripts read in Latin letters, and a localized sort (UIKitPrivate's
+  `IndexedCollation.swift`). Other languages' collations are not written.
+- `UICollectionViewController`, which makes its collection view with its
+  layout and serves as its data source and delegate.
+- Tables' and cells' smaller members: nib registration of cells and header
+  and footer views, the presentation index translations, `textLabel`,
+  `detailTextLabel` and `imageView` laid out for each cell style as measured
+  (UIKitPrivate's `CellLabelLayout.swift`), the pre-3.0 cell properties, a
+  header or footer's labels, and `UITableViewController`'s `initWithCoder:`,
+  which reads nothing from the archive yet.
+- Content configurations: `UIContentConfiguration`, `UIContentView` and the
+  configuration states (`UIViewConfigurationState`,
+  `UICellConfigurationState`); `UIListContentConfiguration` with its text and
+  image properties and every preset, shown by `UIListContentView` (UIKitPrivate's
+  `ListContentLayout.swift`); `UIContentUnavailableConfiguration` (empty,
+  loading and search), its state and `UIContentUnavailableView`
+  (`ContentUnavailableLayout.swift`); cells', header and footer views' content
+  and background configurations, configuration states and update handlers;
+  `UICollectionViewListCell`; the cell accessories as values; cell and
+  supplementary registrations with `dequeueConfigured…`; and list sections
+  (`UICollectionLayoutListConfiguration`, `UIListSeparatorConfiguration`) with
+  each appearance's insets, headers and footers as measured
+  (`ListSectionMetrics.swift`). Accessories are kept but not drawn, and list
+  sections draw no separators, swipe actions or section backgrounds.
+- The collection diffable data source's section snapshots
+  (`apply(_:to:animatingDifferences:)`, `snapshot(for:)`) and its reordering
+  and section snapshot handlers, kept as values; moving an item asks
+  `canReorderItem`. Expanding and collapsing by the user is not written.
 - Diffable data sources: `NSDiffableDataSourceSnapshot`,
   `NSDiffableDataSourceSectionSnapshot`, `UITableViewDiffableDataSource` and
   `UICollectionViewDiffableDataSource`, both as the Objective-C classes (the
@@ -854,6 +906,16 @@ like) are Swift class methods rather than initializers, as `@implementation`
 registers an initializer's name as an instance method; the selectors are the
 SDK's, and the Swift overlay's initializers call them. A window's parent focus environment is nil, where the system gives its
 focus system.
+Of collections and tables: drawing cell accessories, and list sections'
+separators, swipe actions and section backgrounds; a content-unavailable
+configuration's buttons, which wait on `UIButton.Configuration` bridging, and
+its magnifying glass, which waits on symbol images; archiving accessories'
+colors and custom views, which wait on `UIColor` and `UIView` archives. The
+focus update contexts of tables and collections wait on
+`UIFocusUpdateContext`, also still declared. Reading tables, collection views
+and their cells from archives waits on `UIScrollView` reading archives. In
+tables, swipe actions shown on rows, the section index, separator drawing,
+prefetching calls and self-sizing cells are not written.
 
 ## Known differences in drawing
 
@@ -881,7 +943,8 @@ descriptions give options and modifier keys, and single selection
 UIKitPrivate also holds the scroll view's geometry and motion
 (`ScrollGeometry.swift`, `ScrollMotion.swift`), the table's row and section
 geometry (`TableLayout.swift`), the flow layout's lines and sections
-(`FlowLayout.swift`), batch updates of sectioned lists
+(`FlowLayout.swift`), the compositional layout's sections, groups and
+supplementary items (`CompositionalLayout.swift`), batch updates of sectioned lists
 (`ListUpdate.swift`), the diffable snapshot models (`Snapshot.swift`) and a
 page control's dots (`PageIndicators.swift`). It is
 a dynamic library built with SwiftPM (`Private/PackageBuild`) because it
@@ -958,6 +1021,8 @@ Left out of the interface:
 Still stubs: content configurations (button, cell accessory, content
 unavailable), `UIListContentConfiguration.makeContentView()`, attribute
 scopes, view shapes, symbol effects, trait change registration, and the rest of `UIKit.swift`.
+Still stubs: content configurations (button), attribute
+scopes, layout regions and view shapes, symbol effects, trait change registration, and the rest of `UIKit.swift`.
 Initializing entry points of convenience initializers (62 symbols) are not
 exported yet.
 

@@ -450,6 +450,8 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
 
     private let reference: UICollectionViewDiffableDataSourceReference
     private var supplementaryProvider: SupplementaryViewProvider?
+    /// The handlers given to `reorderingHandlers` and `sectionSnapshotHandlers`.
+    fileprivate var handlerStorage: (reordering: Any?, sectionSnapshot: Any?) = (nil, nil)
 
     /// The block that makes supplementary views, such as headers.
     public var supplementaryViewProvider: SupplementaryViewProvider? {
@@ -542,8 +544,11 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
         reference.collectionView(collectionView, viewForSupplementaryElementOfKind: kind, at: indexPath)
     }
 
-    /// Items cannot be moved unless a subclass says so.
-    @objc open func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool { false }
+    /// Whether the reordering handlers allow the item to move; NO without them.
+    @objc open func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool {
+        guard let item = itemIdentifier(for: indexPath) else { return false }
+        return reorderingHandlers.canReorderItem?(item) ?? false
+    }
 
     /// Does nothing; subclasses apply moves here.
     @objc open func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {}
@@ -560,5 +565,92 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
     public func description() -> String {
         let shown = reference.snapshot()
         return "<UICollectionViewDiffableDataSource: \(shown.numberOfSections) sections, \(shown.numberOfItems) items>"
+    }
+}
+
+@available(iOS 14.0, tvOS 14.0, *)
+@available(watchOS, unavailable)
+extension UICollectionViewDiffableDataSource {
+    /// Shows a section snapshot's visible items as a section, adding the section at the end when it is
+    /// new; the completion runs on the main queue's next turn.
+    @MainActor @preconcurrency public func apply(_ snapshot: NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>, to section: SectionIdentifierType,
+                                                 animatingDifferences: Bool = true, completion: (() -> Void)? = nil) {
+        reference.applySnapshot(snapshot.reference, toSection: section as AnyObject, animatingDifferences: animatingDifferences, completion: completion)
+    }
+
+    /// Shows a section snapshot as a section and waits for the completion.
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
+    @MainActor @preconcurrency public func apply(_ snapshot: NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>, to section: SectionIdentifierType,
+                                                 animatingDifferences: Bool = true) async {
+        await withCheckedContinuation { continuation in
+            apply(snapshot, to: section, animatingDifferences: animatingDifferences) { continuation.resume() }
+        }
+    }
+
+    /// The section snapshot last applied to the section, or one holding the section's items as roots.
+    @MainActor @preconcurrency public func snapshot(for section: SectionIdentifierType) -> NSDiffableDataSourceSectionSnapshot<ItemIdentifierType> {
+        NSDiffableDataSourceSectionSnapshot(reference: reference.snapshot(forSection: section as AnyObject))
+    }
+}
+
+@available(iOS 14.0, tvOS 14.0, *)
+@available(watchOS, unavailable)
+extension UICollectionViewDiffableDataSource {
+    /// The blocks a collection view's data source asks while the user expands or collapses items.
+    #if compiler(>=5.3) && $TildeSendable
+    @preconcurrency public struct SectionSnapshotHandlers<ItemIdentifierType>: ~Sendable where ItemIdentifierType: Hashable, ItemIdentifierType: Sendable {
+        /// Whether an item may expand; nil by default.
+        public var shouldExpandItem: ((ItemIdentifierType) -> Bool)?
+        /// Called before an item expands; nil by default.
+        public var willExpandItem: ((ItemIdentifierType) -> Void)?
+        /// Whether an item may collapse; nil by default.
+        public var shouldCollapseItem: ((ItemIdentifierType) -> Bool)?
+        /// Called before an item collapses; nil by default.
+        public var willCollapseItem: ((ItemIdentifierType) -> Void)?
+        /// The children an item shows when it expands; nil by default.
+        public var snapshotForExpandingParent: ((ItemIdentifierType, NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>) -> NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>)?
+        /// Handlers that are all nil.
+        public init() {}
+    }
+    #else
+    @preconcurrency public struct SectionSnapshotHandlers<ItemIdentifierType> where ItemIdentifierType: Hashable, ItemIdentifierType: Sendable {
+        /// Whether an item may expand; nil by default.
+        public var shouldExpandItem: ((ItemIdentifierType) -> Bool)?
+        /// Called before an item expands; nil by default.
+        public var willExpandItem: ((ItemIdentifierType) -> Void)?
+        /// Whether an item may collapse; nil by default.
+        public var shouldCollapseItem: ((ItemIdentifierType) -> Bool)?
+        /// Called before an item collapses; nil by default.
+        public var willCollapseItem: ((ItemIdentifierType) -> Void)?
+        /// The children an item shows when it expands; nil by default.
+        public var snapshotForExpandingParent: ((ItemIdentifierType, NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>) -> NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>)?
+        /// Handlers that are all nil.
+        public init() {}
+    }
+    #endif
+
+    /// The blocks asked when the user expands or collapses items; all nil by default.
+    @MainActor @preconcurrency public var sectionSnapshotHandlers: SectionSnapshotHandlers<ItemIdentifierType> {
+        get { handlerStorage.sectionSnapshot as? SectionSnapshotHandlers<ItemIdentifierType> ?? SectionSnapshotHandlers() }
+        set { handlerStorage.sectionSnapshot = newValue }
+    }
+
+    /// The blocks a collection view's data source asks while the user reorders items.
+    public struct ReorderingHandlers {
+        /// Whether an item can be moved; nothing can when it is nil, the default.
+        public var canReorderItem: ((ItemIdentifierType) -> Bool)?
+        /// Called before a move changes the snapshot; nil by default.
+        public var willReorder: ((NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType>) -> Void)?
+        /// Called after a move changed the snapshot; nil by default.
+        public var didReorder: ((NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType>) -> Void)?
+        /// Handlers that are all nil.
+        public init() {}
+    }
+
+    /// The blocks asked while the user reorders items; all nil by default.
+    @MainActor @preconcurrency public var reorderingHandlers: ReorderingHandlers {
+        get { handlerStorage.reordering as? ReorderingHandlers ?? ReorderingHandlers() }
+        set { handlerStorage.reordering = newValue }
     }
 }
