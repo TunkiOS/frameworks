@@ -69,6 +69,22 @@ public enum BuiltInTraits {
         ("SystemPrefersReducedResourceUsage", .integer(0), false),
     ]
 
+    /// Traits the system defines like a program's own: they have classes,
+    /// names and defaults, but are not among `all`, so they are not listed
+    /// as affecting colors or written as built-in traits.
+    ///
+    /// QUIRK: each defaults to 0; only the list environment says it affects
+    /// colors, though the system does not list it among the traits that do.
+    /// Observed by asking each trait class on Mac Catalyst 27.0 (the title
+    /// alignment trait arrives in 27.2 and follows the others), pinned by
+    /// `laterTraitDefaults`.
+    private static let later: [(name: String, value: Default, color: Bool)] = [
+        ("ListEnvironment", .integer(0), true),
+        ("SplitViewControllerLayoutEnvironment", .integer(0), false),
+        ("TabAccessoryEnvironment", .integer(0), false),
+        ("NavigationTitleAlignment", .integer(0), false),
+    ]
+
     private static let prefix = "UITrait"
 
     private static func make(_ entry: (name: String, value: Default, color: Bool)) -> TraitDefinition {
@@ -83,7 +99,7 @@ public enum BuiltInTraits {
     public static func definition(_ identifier: String) -> TraitDefinition? {
         guard identifier.hasPrefix(prefix) else { return nil }
         let name = identifier.dropFirst(prefix.count)
-        return table.first { $0.name == name }.map(make)
+        return (table.first { $0.name == name } ?? later.first { $0.name == name }).map(make)
     }
 
     /// The built-in traits that can change which image an asset gives, by
