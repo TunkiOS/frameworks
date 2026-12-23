@@ -37,7 +37,7 @@ NS_SWIFT_UI_ACTOR
 /// The selected row of a column.
 - (NSInteger)selectedRowInComponent:(NSInteger)component;
 /// Whether a bar marks the selected rows; kept, as the selection is always drawn the same way.
-@property (nonatomic) BOOL showsSelectionIndicator;
+@property (nonatomic) BOOL showsSelectionIndicator API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
 
 @end
 
