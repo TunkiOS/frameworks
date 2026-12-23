@@ -109,8 +109,8 @@ there (see [HITheme metrics and shapes](#hitheme-metrics-and-shapes)).
 
 Windows, dialogs, menus, controls and the other parts of the 32-bit Toolbox
 are not in today's 64-bit HIToolbox, so the 64-bit library does not export
-them; the [32-bit Linux](#32-bit-linux-i386-and-ppc) libraries have
-placeholders for them.
+them; the [32-bit Linux](#32-bit-linux-i386-and-ppc) libraries have the
+[Menu Manager](#menu-manager) and placeholders for the rest.
 
 ## HIObject and geometry
 
@@ -125,7 +125,8 @@ each `HIObjectRef` is a Core Foundation instance of its own registered type
 (`Sources/ObjectRuntime.c`), so `CFRetain` and `CFRelease` manage it, and its
 last release sends the destruct event. The application, dispatcher and
 monitor targets belong to objects made on first use. The 32-bit Toolbox
-objects (windows, menus, views) are to be built on the same model.
+objects are built on the same model: a `MenuRef` is such an object, and the
+windows and views are to be.
 
 `CoordinateSpaces.swift` places HIGeometry's spaces relative to 72-dpi global
 points. The screen spaces are always known, at a scale factor of 1; window
@@ -327,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,840 functions declared in the current SDK: those returning `OSStatus`
+- 1,684 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -400,12 +401,42 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 188 functions the Swift
+It reports 0 missing and 0 extra on both; the 344 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
 The C-only library leaves Core Foundation unlinked; its `Load32` stands in
 for the one Foundation symbol its constant strings name.
+
+### Menu Manager
+
+`HIToolboxPrivate`'s `MenuManager.swift` keeps a menu's Carbon state over a
+GraphiteMenus menu: items numbered from 1 with item 0 standing for the menu
+itself, the classic item syntax, enabling, command keys (`hMenuCmd` for an
+item with a submenu), invalidation and size. Its menu list keeps the menu
+bar, the submenus inserted with `hierMenu`, the root menu, and the command
+and key searches, which go through submenus from the root menu or the bar.
+`Sources/Menus.swift` exports the 156 functions in 32-bit builds off Apple
+platforms: each `MenuRef` is an HIObject, so `RetainMenu`, `ReleaseMenu`
+and `CFRelease` manage it and its last release takes it out of the menu
+list. What an item holds by reference (its submenu, and a title icon that is
+a Core Foundation object) is retained while it holds it.
+
+Nothing draws menus or tracks the mouse in them yet, and no resource files
+are open, so:
+
+- `MenuSelect` and `PopUpMenuSelect` answer 0, no choice, and
+  `ContextualMenuSelect` answers `userCanceledErr`;
+- `GetMenu` and `GetNewMBar` answer NULL, the resource menus
+  (`AppendResMenu`, `InsertResMenu`, `InsertFontResMenu`,
+  `InsertIntlResMenu`) add nothing, and `GetMCEntry` answers NULL;
+- `FlashMenuBar` and `CancelMenuTracking` do nothing, and
+  `RegisterMenuDefinition` keeps nothing, since no menu is read with an
+  MDEF ID.
+
+`MenuKey`, `MenuEvent` and `IsMenuKeyEvent` find items by their command
+keys; `IsShowContextualMenuClick` and `IsShowContextualMenuEvent` answer for
+a Control-click (or, for an event, the secondary button).
 
 ### Groups
 
@@ -417,7 +448,7 @@ and regenerates.
 | Group | Headers | Placeholders |
 |---|---|---|
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 313 |
-| Menus | Menus, HIMenuView | about 179 |
+| Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 330 |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
