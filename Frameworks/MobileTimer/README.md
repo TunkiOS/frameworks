@@ -33,7 +33,8 @@ here. All managers of a program share its timers and alarms, which are saved in 
 ## Not implemented
 
 Alarms for sleep, the timer of Siri and Control Center ("the current timer"), archives (`NSCoding`), the blocks of
-`registerRefreshBlock:forObserver:` and its kind, whose arguments are unknown, `FormatTime` and the other C functions, and all other classes.
+`registerRefreshBlock:forObserver:` and its kind, whose arguments are unknown, the C functions other than `FormatTime` and
+`MTCurrentDateProvider`, and all other classes.
 
 ## Checking
 
