@@ -37,7 +37,7 @@ API_DEPRECATED("Use UIContextualAction and related APIs instead.", ios(8.0, 13.0
 @interface UITableViewRowAction (UITableViewRowActionFactories)
 
 /// An action with a style, a title and the block it runs with the row's index path.
-+ (instancetype)rowActionWithStyle:(UITableViewRowActionStyle)style title:(nullable NSString *)title handler:(void (^)(UITableViewRowAction *action, NSIndexPath *indexPath))handler;
++ (instancetype)rowActionWithStyle:(UITableViewRowActionStyle)style title:(nullable NSString *)title handler:(void (^)(UITableViewRowAction *action, NSIndexPath *indexPath))handler API_DEPRECATED("", ios(8.0, 13.0), macCatalyst(13.1, 13.1));
 
 @end
 
