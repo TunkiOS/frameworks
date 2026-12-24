@@ -28,6 +28,7 @@ func checkFonts() {
     checkInterfaceFonts()
     checkSystemNames()
     checkSystemWeights()
+    checkSystemWidths()
     checkMonospacedSystemFonts()
     checkTracking()
     checkFallback()
@@ -239,6 +240,9 @@ private func checkInterfaceFonts() {
     check((CTFontCopyTraits(regular) as NSDictionary)[kCTFontSymbolicTrait] as? Int == 1 << 14 && CTFontGetSymbolicTraits(regular) == [])
     check(CTFontGetUIFontType(regular).rawValue == 2 && CTFontGetUIFontType(bold).rawValue == 3 && CTFontGetUIFontType(interface(15)!).rawValue == 55)
     check(CTFontGetUIFontType(font("Helvetica")) == .none)
+    // One is always as large, and that of keys is of another file.
+    check(CTFontGetSize(interface(15, 17)!) == 13 && CTFontGetSize(interface(18, 17)!) == 17 && name(interface(18)) == ".SFNS-Bold")
+    check(name(interface(14)) == ".Keyboard" && CTFontGetSize(interface(14, 17)!) == 17 && CTFontGetUIFontType(interface(14)!) == .none)
     // The fonts can be made from their descriptors, which have no names.
     check(attributes(CTFontCopyFontDescriptor(bold))?[kCTFontNameAttribute] == nil && name(CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(bold), 20, nil)) == ".SFNS-Bold")
     check(name(CTFontCreateCopyWithSymbolicTraits(regular, 0, nil, .traitItalic, .traitItalic)) == ".SFNS-RegularItalic")
@@ -317,6 +321,49 @@ private func checkSystemWeights() {
     let both = CTFontCreateCopyWithSymbolicTraits(emphasized, 0, nil, .traitItalic, .traitItalic)!
     check(CTFontCopyFullName(slanted) as String == "System Font Regular Italic Regular Italic" && CTFontCopyDisplayName(slanted) as String == "System Font Italic")
     check(CTFontCopyDisplayName(emphasized) as String == "System Font Emphasized" && CTFontCopyDisplayName(both) as String == ".AppleSystemUIFontEmphasizedItalic" && type(both) == 52)
+}
+
+private func checkSystemWidths() {
+    let regular = CTFontCreateUIFontForLanguage(.system, 20, nil)!, usage = "NSCTFontUIUsageAttribute" as CFString
+    func with(_ font: CTFont, _ traits: [CFString: Any]) -> CTFont { CTFontCreateCopyWithAttributes(font, 0, nil, descriptor([kCTFontTraitsAttribute: traits])) }
+    func traits(_ font: CTFont) -> (symbolic: Int, width: CGFloat) {
+        let traits = CTFontCopyTraits(font) as NSDictionary
+        return (traits[kCTFontSymbolicTrait] as? Int ?? 0, traits[kCTFontWidthTrait] as? CGFloat ?? 9)
+    }
+    func advance(_ font: CTFont) -> CGFloat {
+        var character = UInt16(UInt8(ascii: "W")), glyph = CGGlyph(0)
+        CTFontGetGlyphsForCharacters(font, &character, &glyph, 1)
+        return CTFontGetAdvancesForGlyphs(font, .default, &glyph, nil, 1)
+    }
+    let widths: [(width: Double, name: String, advance: CGFloat)] = [
+        (-1, "Ultra Compressed ", 8.570), (-0.5, "Ultra Compressed ", 8.570), (-0.4, "Extra Compressed ", 9.954), (-0.3, "Compressed ", 11.509), (-0.21, "Condensed ", 13.912),
+        (-0.1, "Semi Condensed ", 16.319), (-0.04, "", 18.699), (0.1, "Semi Expanded ", 21.103), (0.2, "Expanded ", 23.480), (0.3, "Extra Expanded ", 26.153), (1, "Extra Expanded ", 26.153)]
+    for (width, name, wide) in widths {
+        let font = with(regular, [kCTFontWidthTrait: width]), bits = name.isEmpty ? 0 : width < 0 ? 0x40 : 0x20
+        check(fontName(font) == ".SFNS-" + name.filter { $0 != " " } + "Regular" && CTFontCopyFullName(font) as String == "System Font \(name)Regular", "\(width) \(fontName(font))")
+        check(CTFontCopyName(font, kCTFontStyleNameKey) as String? == "Regular" && CTFontCopyDisplayName(font) as String == "System Font Regular", name)
+        check(traits(font).symbolic == 0x4000 | bits && isNear(traits(font).width, width, within: 0.001) && CTFontGetUIFontType(font).rawValue == 2, name)
+        check(isNear(advance(font), wide), "\(name) \(advance(font))")
+        let again = CTFontCopyFontDescriptor(font)
+        check(attributes(again)?[usage] as? String == "CTFontRegularUsage" && CFEqual(CTFontCreateWithFontDescriptor(again, 0, nil), font), name)
+    }
+    // A width stays with another weight, size or slant, and goes with its symbolic trait.
+    let narrow = with(regular, [kCTFontWidthTrait: -0.2]), bold = CTFontCreateCopyWithSymbolicTraits(narrow, 0, nil, .traitBold, .traitBold)!
+    check(fontName(bold) == ".SFNS-CondensedBold" && isNear(advance(bold), 15.204) && traits(bold).symbolic == 0x4042)
+    check(fontName(with(narrow, [kCTFontWeightTrait: 0.4])) == ".SFNS-CondensedBold" && fontName(with(regular, [kCTFontWidthTrait: -0.2, kCTFontWeightTrait: 0.3])) == ".SFNS-CondensedSemibold")
+    check(isNear(advance(CTFontCreateCopyWithAttributes(narrow, 40, nil, nil)), 27.635) && fontName(with(narrow, [kCTFontWidthTrait: 0])) == ".SFNS-Regular")
+    check(CTFontCreateCopyWithSymbolicTraits(narrow, 0, nil, [], .traitCondensed).map(fontName) == ".SFNS-Regular")
+    let made = CTFontCreateCopyWithSymbolicTraits(regular, 0, nil, .traitCondensed, .traitCondensed).map(fontName)
+    check(made == ".SFNS-SemiCondensedRegular" && CTFontCreateCopyWithSymbolicTraits(regular, 0, nil, .traitExpanded, .traitExpanded).map(fontName) == ".SFNS-Regular")
+    let slanted = CTFontCreateCopyWithSymbolicTraits(narrow, 0, nil, .traitItalic, .traitItalic)!
+    check(fontName(slanted) == ".SFNS-CondensedRegular" && isNear(advance(slanted), 13.912) && CTFontCopyName(slanted, kCTFontStyleNameKey) as String? == "Regular Italic")
+    check(traits(slanted).symbolic == 0x4041 && CTFontCopyFullName(slanted) as String == "System Font Condensed Regular")
+    // A weight between two that have names is between those of its width.
+    let between = with(regular, [kCTFontWidthTrait: -0.2, kCTFontWeightTrait: 0.1])
+    check(fontName(between).hasPrefix(".SFNS-Regular_") && isNear((CTFontCopyTraits(between) as NSDictionary)[kCTFontWeightTrait] as? CGFloat ?? 9, 0.1, within: 0.001) && isNear(advance(between), 14.121))
+    // By name too, but other fonts have only the widths of their own.
+    let named = descriptor([kCTFontNameAttribute: ".AppleSystemUIFont", kCTFontTraitsAttribute: [kCTFontWidthTrait: 0.2]])
+    check(fontName(CTFontCreateWithFontDescriptor(named, 20, nil)) == ".SFNS-ExpandedRegular" && fontName(with(font("Menlo-Regular"), [kCTFontWidthTrait: -0.2])) == "Menlo-Regular")
 }
 
 private func checkMonospacedSystemFonts() {
