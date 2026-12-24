@@ -79,6 +79,9 @@ import Testing
     try TextServicesDocuments.delete(second)
     #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.delete(first) }
     #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.document(first) }
+    #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.activate(first) }
+    #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.deactivate(first) }
+    #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.useInputWindow(first, true) }
     #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.activate(0) }
     #expect(try TextServicesDocuments.document(0) === TextServicesDocuments.application)
 }
