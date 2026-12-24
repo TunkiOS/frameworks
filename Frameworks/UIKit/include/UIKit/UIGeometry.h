@@ -1,4 +1,6 @@
 #import <Foundation/Foundation.h>
+// The insets, offsets and their helpers, which programs reach through this header.
+#import <UIKit/UIEdgeInsets.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
