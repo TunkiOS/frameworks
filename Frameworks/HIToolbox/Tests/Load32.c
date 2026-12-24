@@ -1291,6 +1291,69 @@ int main(int argc, char **argv) {
             DisposeWindow(widgetWindow);
         }
     }
+    {
+        // A styled TextEdit record: runs, the style record, continuous
+        // styles, typing in the null style, and style scraps.
+        Rect styledContent = { 60, 60, 260, 300 }, styledRect = { 10, 10, 110, 200 };
+        WindowRef styledWindow = NULL;
+        TEHandle styled = NULL;
+        if (CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &styledContent, &styledWindow) == noError) {
+            SetPortWindowPort(styledWindow);
+            styled = TEStyleNew(&styledRect, &styledRect);
+        }
+        if (!styled || (**styled).txSize != -1 || TEGetStyleHandle(styled) == NULL) {
+            printf("TEStyleNew: no styled record\n");
+            failures++;
+        } else {
+            TESetText("plain bold", 10, styled);
+            TESetSelect(6, 10, styled);
+            TextStyle boldStyle = { 0, 1, 24, { 0, 0, 0 } };
+            TESetStyle(doFace | doSize, &boldStyle, false, styled);
+            TextStyle found;
+            short foundHeight = 0, foundAscent = 0, plainHeight = 0;
+            TEGetStyle(7, &found, &foundHeight, &foundAscent, styled);
+            TEGetStyle(1, NULL, &plainHeight, NULL, styled);
+            TEStyleHandle styleRecord = TEGetStyleHandle(styled);
+            if (TENumStyles(0, 10, styled) != 2 || found.tsFace != 1 || found.tsSize != 24 || foundHeight <= plainHeight
+                || (**styleRecord).nRuns != 2 || (**styleRecord).nStyles != 2 || (**styleRecord).runs[1].startChar != 6
+                || (**styleRecord).runs[2].startChar != 11 || (*(**styleRecord).lhTab)[0].lhHeight != foundHeight) {
+                printf("TESetStyle: the runs are wrong\n");
+                failures++;
+            }
+            short continuousMode = doAll;
+            TextStyle continuous;
+            TESetSelect(0, 10, styled);
+            Boolean allSame = TEContinuousStyle(&continuousMode, &continuous, styled);
+            if (allSame || (continuousMode & doSize) || !(continuousMode & doFont)) {
+                printf("TEContinuousStyle: the selection's styles are wrong\n");
+                failures++;
+            }
+            // Typing at an insertion point after setting a style uses it.
+            TESetSelect(0, 0, styled);
+            TextStyle italicStyle = { 0, 2, 0, { 0, 0, 0 } };
+            TESetStyle(doFace, &italicStyle, false, styled);
+            TEKey('x', styled);
+            TEGetStyle(0, &found, NULL, NULL, styled);
+            StScrpHandle styleScrap = NULL;
+            TESetSelect(0, 11, styled);
+            styleScrap = TEGetStyleScrapHandle(styled);
+            if (found.tsFace != 2 || TENumStyles(0, 11, styled) != 3 || !styleScrap || (**styleScrap).scrpNStyles != 3) {
+                printf("TEKey: the null style is wrong\n");
+                failures++;
+            }
+            // Styled text inserted at the end keeps its scrap's runs.
+            TESetSelect(11, 11, styled);
+            TEStyleInsert("xyz", 3, styleScrap, styled);
+            TEGetStyle(11, &found, NULL, NULL, styled);
+            if ((**styled).teLength != 14 || found.tsFace != 2) {
+                printf("TEStyleInsert: the inserted runs are wrong\n");
+                failures++;
+            }
+            DisposeHandle((Handle)styleScrap);
+            TEDispose(styled);
+        }
+        if (styledWindow) DisposeWindow(styledWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
