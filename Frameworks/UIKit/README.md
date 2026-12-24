@@ -861,6 +861,28 @@ geometry functions (`NSStringFromCGRect`, `UIEdgeInsetsFromString` and the
 others) are written by hand in `Sources/UIGeometry.m` and tested against the
 system's output in `Tests/GeometryTests.swift`.
 
+The header-only helpers are `static inline` functions and `static const`
+values, as in the SDK, and `UIKit.apinotes` gives them the SDK's Swift names:
+the make functions are the structures' initializers, the orientation tests
+and `UIFloatRange.isInfinite` are properties (`UIDeviceOrientation.isFlat`),
+the equality tests and `UIPointerAccessoryPositionMake` are private to Swift,
+and the deprecated `NSUnderlinePattern…`, `NSUnderlineByWord` and
+`UITextWritingDirection…` constants are Objective-C only. `CGRect.inset(by:)`
+and the text forms on `NSCoder` (`NSCoder.string(for:)`, `NSCoder.cgRect(for:)`,
+`NSCoder.uiEdgeInsets(for:)` and the others) are written in the overlay,
+emitted into the client, because the compiler maps a C function onto another
+module's type only from Apple's SDK; the overlay also keeps
+`UIEdgeInsetsInsetRect`, `NSStringFromCGRect`, `CGRectFromString` and the like
+as obsoleted names that point to them, as the SDK's renaming does. For the
+same reason `NSTextAlignmentToCTTextAlignment` still has its C name in Swift,
+where the SDK has `CTTextAlignment.init(_:)`; that one is not written yet.
+`UIGeometry.h` brings in the insets and
+offsets, `UIPointerAccessory.h` declares the pointer accessory, and
+`UI_USER_INTERFACE_IDIOM()` gives the device's idiom.
+`Tests/GeometryFunctionNameTests.swift` and `Scripts/test-uikit-headers.sh`
+(Objective-C programs and Swift `-verify` checks in `Tests/Headers`, run
+against the SDK's UIKit and this one) pin them.
+
 Core Image's `CIColor` and `CIImage` initializers that take UIKit objects, and
 `UNNotificationResponse.targetScene`, are written by hand over those
 frameworks' public headers (`CIColor+UIKitAdditions.h` and the others of that
@@ -894,7 +916,7 @@ missing symbols, all listed here:
   `UIPrintFormatter.printPageRenderer` are in categories too, with their
   accessors written in Objective-C so that the runtime reports their
   attributes as the system's does (see "Property attributes at run time");
-  the three text view protocols lack `UICoordinateSpace`; on Mac Catalyst
+  on Mac Catalyst
   some `NSTextAlignment` and `UIImageResizingMode` values differ.
   `UICommand` declares `init` (the SDK makes it unavailable) so that
   `UIKeyCommand` can override it in Swift; `UIKeyCommand.action` is not
@@ -1060,8 +1082,11 @@ Left out of the interface:
   symbols), which refines `SwiftUICore.EnvironmentKey`, and 61 extensions of
   SwiftUI's types (`ColorScheme`, `DynamicTypeSize`, `LayoutDirection`,
   `Transaction`, `Animation.uiViewAnimation`, `Color(_uiColor:)`,
-  `EnvironmentValues` bridged keys and others). Our SwiftUI is built on UIKit,
-  so UIKit importing it would make a cycle.
+  `EnvironmentValues` bridged keys and others). The protocol needs only
+  SwiftUICore's `EnvironmentKey`; it is left out because this repository
+  builds SwiftUICore into SwiftUI, which is built on UIKit, so UIKit importing
+  it would make a cycle. The cycle comes from that build, not from the
+  SDK's layering.
 - `UINavigationItemRenameDelegate` and `UINavigationItem.renameDelegate` are
   Swift declarations here, so the Objective-C protocol and property are
   refined for Swift in `UINavigationItem.h`, as the SDK hides them from Swift.
@@ -1479,14 +1504,15 @@ why:
   system also names a backing instance variable (`V_buttonGroup`), which a
   category does not have. Other properties implemented in Swift still have
   the attributes the Swift compiler writes.
-- **Types from frameworks that are not here.** The two
+- **Types of other frameworks not used yet.** AppKit is in this
+  repository, but UIKit's headers do not import it: the two
   `NSToolbar…SidebarTrackingSeparatorItemIdentifier` constants are
   `NSString *` where the SDK has AppKit's `NSToolbarItemIdentifier`;
   `UIResponder` does not adopt AppKit's `NSTouchBarProvider`.
 - **Block types the generator writes from the compiler's type.**
   `NSObject.accessibilityExpandedStatusBlock` is generated, and the SDK has
-  `NS_SWIFT_UI_ACTOR` inside its block type, which the compiler's type does
-  not keep. The generator now takes a block property's parameter names from
+  `NS_SWIFT_UI_ACTOR` inside its block type, which the generator does not
+  write yet. The generator now takes a block property's parameter names from
   the SDK's declaration, so `progressHandler` keeps its `progress`.
 
 Where the SDK declares a member non-null but the system answers nil, the
@@ -1504,24 +1530,17 @@ Declarations reported missing:
 
 - **The scan's view of static inline functions and constants.** The
   `UIEdgeInsets`, `UIOffset`, `UIDirectionalEdgeInsets`, orientation and
-  pointer accessory functions and the `UILayoutPriority…`,
-  `UIFocusGroupPriority…`, `UIStackViewSpacing…`, `NSUnderline…` and
-  `UITextWritingDirection…` constants are declared, but the scan gives a
-  static declaration in a header that is not a system header a file-qualified
-  identifier (`c:UIEdgeInsets.h@F@UIEdgeInsetsMake`), which matches none of
-  the SDK's.
-- **Members a subclass declares again.** `initWithCoder:`,
-  `initWithNibName:bundle:`, `delegate`, `tintColor`,
-  `userInteractionEnabled` and `inputAssistantItem` on the table, collection,
-  picker, label and search bar classes are inherited from the hand-written
-  superclass instead (see "Declared, not written").
+  pointer accessory functions, `UI_USER_INTERFACE_IDIOM`, and the
+  `UILayoutPriority…`, `UIFocusGroupPriority…`, `UIStackViewSpacing…`,
+  `NSUnderline…` and `UITextWritingDirection…` constants are declared, but
+  the scan gives a static declaration in a header that is not a system header
+  a file-qualified identifier (`c:UIEdgeInsets.h@F@UIEdgeInsetsMake`), which
+  matches none of the SDK's. No symbol is involved: clients compile the
+  bodies in.
 - **AppKit's toolbar and sharing classes** (`NSToolbarItem`,
   `NSMenuToolbarItem`, `NSSharingServicePicker…`, `NSUIViewToolbarItem`),
   `UIPasteboardOptionConcealed` and
-  `UIWindowSceneSessionRoleCameraCaptureAccessory` (see "Missing"), the
-  `UIMutableTraits` setters listed there, the
-  `NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection`
-  case of the SDK's anonymous enum, and the `UI_USER_INTERFACE_IDIOM` macro.
+  `UIWindowSceneSessionRoleCameraCaptureAccessory` (see "Missing").
 
 Swift declarations reported missing or changed (103, from 203), all scan
 artefacts or differences in how the same entry points are written:
@@ -1542,8 +1561,9 @@ artefacts or differences in how the same entry points are written:
   in the SDK. The SDK's module is a `[system]` module, which imports
   `NSUInteger` as `Int`; ours is not, and making it one changes about 170
   uses of `UInt` in the implementations.
-- The `UITraitBridgedEnvironmentKey` protocol needs SwiftUI's
-  `EnvironmentKey` and is not written.
+- The `UITraitBridgedEnvironmentKey` protocol needs SwiftUICore's
+  `EnvironmentKey`, which this repository builds into SwiftUI (see "Swift
+  API"), and is not written.
 
 `UIColor`, `UIImage`, `UIFont`, `UIFontDescriptor` and `UIFontMetrics` are
 `NS_SWIFT_SENDABLE`, as in the SDK. Their values are written only while the
