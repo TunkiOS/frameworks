@@ -5,14 +5,6 @@
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wnullability-completeness"
 
-API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UITextItem : NSObject
-@property (nonatomic, assign, readonly) UITextItemContentType contentType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, strong, readonly, nullable) NSURL *link NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, assign, readonly) NSRange range API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, strong, readonly, nullable) NSString *tagIdentifier NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, strong, readonly, nullable) NSTextAttachment *textAttachment NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@end
-
 @interface UITextView (UIKitDeclared) <NSTextViewportLayoutControllerDelegate, UIContentSizeCategoryAdjusting, UIFindInteractionDelegate, UILetterformAwareAdjusting, UITextDraggable, UITextDroppable, UITextPasteConfigurationSupporting, UITextSearching>
 @end
 

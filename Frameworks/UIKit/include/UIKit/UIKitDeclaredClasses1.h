@@ -275,13 +275,6 @@ NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0), macCatalyst(18.0)) @interface UISh
 @interface UISwitch (UIKitDeclared) <NSCoding>
 @end
 
-NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UISymbolEffectCompletionContext : NSObject
-@property (nonatomic, readonly, nullable) NSSymbolContentTransition *contentTransition API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, readonly, nullable) NSSymbolEffect *effect API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, readonly, getter=isFinished) BOOL finished API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, weak, readonly, nullable) id sender API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@end
-
 @interface UITab (UIKitDeclared) <UIAccessibilityIdentification, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
@@ -336,6 +329,14 @@ NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0)) @interface UITextFormattingViewCon
 @property (nonatomic, copy, readonly, nullable) NSNumber *numberValue API_AVAILABLE(ios(18.0));
 @property (nonatomic, readonly) NSTextAlignment textAlignment API_AVAILABLE(ios(18.0));
 @property (nonatomic, copy, readonly, nullable) UITextFormattingViewControllerTextList textList API_AVAILABLE(ios(18.0));
+@end
+
+API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UITextItem : NSObject
+@property (nonatomic, assign, readonly) UITextItemContentType contentType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, readonly, nullable) NSURL *link NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, assign, readonly) NSRange range API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, readonly, nullable) NSString *tagIdentifier NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, readonly, nullable) NSTextAttachment *textAttachment NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @end
 
 #pragma clang diagnostic pop

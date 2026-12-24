@@ -897,9 +897,6 @@ static const char UIKitDeclaredKey_UISheetPresentationControllerDetent_i_backgro
 @implementation UISwitch (UIKitDeclared)
 @end
 
-@implementation UISymbolEffectCompletionContext
-@end
-
 @implementation UITab (UIKitDeclared)
 static const char UIKitDeclaredKey_UITab_i_accessibilityIdentifier;
 - (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITab_i_accessibilityIdentifier); }

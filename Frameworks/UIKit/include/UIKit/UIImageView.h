@@ -1,10 +1,12 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIView.h>
 #import <UIKit/UIInterface.h>
+#import <UIKit/UISymbolEffectCompletion.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class UIImage, UIImageSymbolConfiguration, UIColor;
+@class NSSymbolEffect, NSSymbolEffectOptions, NSSymbolContentTransition;
 
 /// A view that shows an image, a highlighted image, or a sequence of images
 /// one after another.
@@ -55,23 +57,40 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 
 @end
 
-/// Symbol effects and content transitions. Effects are not animated: adding or removing one only calls
-/// the completion handler, and a content transition sets the image at once.
+/// Symbol effects and content transitions. Nothing is drawn here, so effects
+/// are only kept: one stays on the view until it is removed, and ends then,
+/// unfinished. A content transition sets the image at once.
 @interface UIImageView (UIImageViewSymbolEffects)
-- (void)addSymbolEffect:(id)symbolEffect NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)addSymbolEffect:(id)symbolEffect options:(id)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)addSymbolEffect:(id)symbolEffect options:(id)options animated:(BOOL)animated NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)addSymbolEffect:(id)symbolEffect options:(id)options animated:(BOOL)animated completion:(nullable void (^)(void))completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)removeSymbolEffectOfType:(id)symbolEffect NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)removeSymbolEffectOfType:(id)symbolEffect options:(id)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)removeSymbolEffectOfType:(id)symbolEffect options:(id)options animated:(BOOL)animated NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)removeSymbolEffectOfType:(id)symbolEffect options:(id)options animated:(BOOL)animated completion:(nullable void (^)(void))completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Adds the effect with the default options.
+- (void)addSymbolEffect:(NSSymbolEffect *)symbolEffect NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Adds the effect with the given options.
+- (void)addSymbolEffect:(NSSymbolEffect *)symbolEffect options:(NSSymbolEffectOptions *)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Adds the effect with the given options, animated or not.
+- (void)addSymbolEffect:(NSSymbolEffect *)symbolEffect options:(NSSymbolEffectOptions *)options animated:(BOOL)animated NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Adds the effect, calling the handler when it ends. An effect of the same
+/// class already on the view ends first.
+- (void)addSymbolEffect:(NSSymbolEffect *)symbolEffect options:(NSSymbolEffectOptions *)options animated:(BOOL)animated completion:(nullable UISymbolEffectCompletion)completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Removes the oldest effect of the same class as the one given.
+- (void)removeSymbolEffectOfType:(NSSymbolEffect *)symbolEffect NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Removes the oldest effect of the same class, with the given options.
+- (void)removeSymbolEffectOfType:(NSSymbolEffect *)symbolEffect options:(NSSymbolEffectOptions *)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Removes the oldest effect of the same class, animated or not.
+- (void)removeSymbolEffectOfType:(NSSymbolEffect *)symbolEffect options:(NSSymbolEffectOptions *)options animated:(BOOL)animated NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Removes the oldest effect of the same class, calling the handler for the
+/// removal whether or not such an effect was on the view.
+- (void)removeSymbolEffectOfType:(NSSymbolEffect *)symbolEffect options:(NSSymbolEffectOptions *)options animated:(BOOL)animated completion:(nullable UISymbolEffectCompletion)completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Removes every effect; each one ends unfinished.
 - (void)removeAllSymbolEffects NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)removeAllSymbolEffectsWithOptions:(id)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)removeAllSymbolEffectsWithOptions:(id)options animated:(BOOL)animated NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)setSymbolImage:(UIImage *)symbolImage withContentTransition:(id)transition NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)setSymbolImage:(UIImage *)symbolImage withContentTransition:(id)transition options:(id)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-- (void)setSymbolImage:(UIImage *)symbolImage withContentTransition:(id)transition options:(id)options completion:(nullable void (^)(void))completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Removes every effect, with the given options.
+- (void)removeAllSymbolEffectsWithOptions:(NSSymbolEffectOptions *)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Removes every effect, with the given options, animated or not.
+- (void)removeAllSymbolEffectsWithOptions:(NSSymbolEffectOptions *)options animated:(BOOL)animated NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Shows a new symbol image; the transition is not played.
+- (void)setSymbolImage:(UIImage *)symbolImage withContentTransition:(NSSymbolContentTransition *)transition NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Shows a new symbol image, with the given options; the transition is not played.
+- (void)setSymbolImage:(UIImage *)symbolImage withContentTransition:(NSSymbolContentTransition *)transition options:(NSSymbolEffectOptions *)options NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
+/// Shows a new symbol image. The handler is never called, as no transition runs.
+- (void)setSymbolImage:(UIImage *)symbolImage withContentTransition:(NSSymbolContentTransition *)transition options:(NSSymbolEffectOptions *)options completion:(nullable UISymbolEffectCompletion)completionHandler NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), tvos(17.0)) API_UNAVAILABLE(watchos);
 @end
 
 

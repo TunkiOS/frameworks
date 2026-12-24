@@ -144,9 +144,11 @@ public struct UIImageReader {
 // effect that plays once never finishes, so its completion never runs; one
 // that plays until removed ends, unfinished, when it is removed, when every
 // effect is removed, or when another of its type is added, and the removal's
-// own completion runs first; a content transition shows the new image and
-// runs no completion. Observed with a probe on Mac Catalyst 27.0, pinned by
-// runImageAndControlOverlayTests.
+// own completion runs first, told the effect it was called with; a content
+// transition shows the new image and runs no completion. The effects are kept
+// in the list the Objective-C methods use, so either language ends the
+// other's. Observed with a probe on Mac Catalyst 27.0, pinned by
+// runImageAndControlOverlayTests and runImageViewSymbolEffectTests.
 @available(iOS 17.0, tvOS 17.0, *)
 extension UIImageView {
   /// Adds an effect that plays once.
@@ -173,7 +175,7 @@ extension UIImageView {
   }
   /// Removes every effect, each ending unfinished.
   @_Concurrency.MainActor @preconcurrency public func removeAllSymbolEffects(options: Symbols.SymbolEffectOptions = .default, animated: Swift.Bool = true) {
-    _UISymbolEffects.removeAll(from: self)
+    __removeAllSymbolEffects()
   }
   /// Shows a new symbol image at once.
   @_Concurrency.MainActor @preconcurrency public func setSymbolImage(_ image: UIImage, contentTransition: some Symbols.SymbolEffect & Symbols.ContentTransitionSymbolEffect, options: Symbols.SymbolEffectOptions = .default, completion: UIKit.UISymbolEffectCompletion? = nil) {
@@ -181,54 +183,39 @@ extension UIImageView {
   }
 }
 
-/// The effects on a view that play until removed, with their completions.
-@MainActor final class _UISymbolEffects {
-  struct Entry {
-    let effect: any Symbols.SymbolEffect
-    let completion: UISymbolEffectCompletion?
-  }
-  var entries: [Entry] = []
-  nonisolated(unsafe) static var key: UInt8 = 0
+/// The methods of UIImageView's Objective-C implementation that keep the
+/// view's one list of effects.
+@objc protocol _UISymbolEffectStore {
+  @objc(_addSymbolEffectOfClass:ended:) func _addSymbolEffect(ofClass kind: AnyClass?, ended: (@Sendable () -> Void)?)
+  @objc(_removeSymbolEffectOfClass:removed:) func _removeSymbolEffect(ofClass kind: AnyClass?, removed: (@Sendable () -> Void)?)
+}
 
-  static func effects(of view: UIView) -> _UISymbolEffects {
-    if let effects = objc_getAssociatedObject(view, &key) as? _UISymbolEffects { return effects }
-    let effects = _UISymbolEffects()
-    objc_setAssociatedObject(view, &key, effects, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-    return effects
-  }
+/// Passes Swift effects to the list of effects a view keeps.
+@MainActor enum _UISymbolEffects {
+  static func store(of view: UIImageView) -> any _UISymbolEffectStore { unsafeBitCast(view, to: (any _UISymbolEffectStore).self) }
 
-  /// Runs a completion, unfinished, once the main queue next turns; an
-  /// ended effect's completion waits one turn more, after removals'.
-  static func end(_ entry: Entry, of view: UIView, late: Bool) {
-    guard let completion = entry.completion else { return }
-    nonisolated(unsafe) let call = { completion(UISymbolEffectCompletionContext(_finished: false, sender: view, effect: entry.effect)) }
-    DispatchQueue.main.async {
-      if late { DispatchQueue.main.async { MainActor.assumeIsolated { call() } } }
-      else { MainActor.assumeIsolated { call() } }
-    }
+  /// The Objective-C class of a Swift effect: NSSymbolPulseEffect for
+  /// PulseSymbolEffect, and so on by name.
+  static func objectiveCClass(of effect: any Symbols.SymbolEffect) -> AnyClass? {
+    let name = String(describing: type(of: effect))
+    guard name.hasSuffix("SymbolEffect") else { return nil }
+    return NSClassFromString("NSSymbol" + name.dropLast("SymbolEffect".count) + "Effect")
   }
 
-  static func add(_ effect: any Symbols.SymbolEffect, to view: UIView, completion: UISymbolEffectCompletion?) {
-    let effects = effects(of: view)
-    if let index = effects.entries.firstIndex(where: { type(of: $0.effect) == type(of: effect) }) {
-      end(effects.entries.remove(at: index), of: view, late: true)
-    }
-    effects.entries.append(Entry(effect: effect, completion: completion))
+  /// What the list runs, on the main queue, to tell a completion that the
+  /// effect ended unfinished.
+  static func unfinished(_ effect: any Symbols.SymbolEffect, of view: UIImageView, completion: UISymbolEffectCompletion?) -> (@Sendable () -> Void)? {
+    guard let completion else { return nil }
+    nonisolated(unsafe) let call = completion
+    return { [weak view] in MainActor.assumeIsolated { call(UISymbolEffectCompletionContext(_finished: false, sender: view, effect: effect)) } }
   }
 
-  static func remove(_ effect: any Symbols.SymbolEffect, from view: UIView, completion: UISymbolEffectCompletion?) {
-    end(Entry(effect: effect, completion: completion), of: view, late: false)
-    let effects = effects(of: view)
-    if let index = effects.entries.firstIndex(where: { type(of: $0.effect) == type(of: effect) }) {
-      end(effects.entries.remove(at: index), of: view, late: true)
-    }
+  static func add(_ effect: any Symbols.SymbolEffect, to view: UIImageView, completion: UISymbolEffectCompletion?) {
+    store(of: view)._addSymbolEffect(ofClass: objectiveCClass(of: effect), ended: unfinished(effect, of: view, completion: completion))
   }
 
-  static func removeAll(from view: UIView) {
-    let effects = effects(of: view)
-    let ended = effects.entries
-    effects.entries = []
-    for entry in ended { end(entry, of: view, late: true) }
+  static func remove(_ effect: any Symbols.SymbolEffect, from view: UIImageView, completion: UISymbolEffectCompletion?) {
+    store(of: view)._removeSymbolEffect(ofClass: objectiveCClass(of: effect), removed: unfinished(effect, of: view, completion: completion))
   }
 }
 
