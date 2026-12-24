@@ -37,9 +37,9 @@ API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos) NS_
 /// Making links.
 @interface UIUpdateLink (UIUpdateLinkFactories)
 /// Makes a disabled link for a window scene.
-+ (UIUpdateLink *)updateLinkForWindowScene:(UIWindowScene *)windowScene NS_SWIFT_NAME(init(windowScene:));
++ (UIUpdateLink *)updateLinkForWindowScene:(UIWindowScene *)windowScene NS_SWIFT_NAME(init(windowScene:)) API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
 /// Makes a disabled link for a view.
-+ (UIUpdateLink *)updateLinkForView:(UIView *)view NS_SWIFT_NAME(init(view:));
++ (UIUpdateLink *)updateLinkForView:(UIView *)view NS_SWIFT_NAME(init(view:)) API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
 @end
 
 /// Shorter ways to make a link and add actions, at the phase before the
