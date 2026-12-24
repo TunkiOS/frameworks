@@ -31,8 +31,8 @@ private final class ScribbleElements: NSObject, UIIndirectScribbleInteractionDel
 
 func runTextOverlayTests() {
     // On the iOS ABI Core Text numbers center and right the other way round; Intel Mac Catalyst uses Core
-    // Text's numbers. Other values pass through. The functions are called by their C names: Swift does not
-    // yet see the header's CTTextAlignment.init(_:) on ours.
+    // Text's numbers. Other values pass through. The functions are called by their C names to reach numbers
+    // no case has; Swift's own names for them are the two initializers below.
     #if arch(x86_64)
     check([0, 1, 2, 3, 4, 6].map { textAlignmentToCoreText($0) } == [0, 1, 2, 3, 4, 6], "each alignment has its Core Text alignment")
     check([0, 1, 2, 3, 4, 255].map { textAlignmentFromCoreText($0) } == [0, 1, 2, 3, 4, 255], "each Core Text alignment has its alignment")
@@ -42,6 +42,9 @@ func runTextOverlayTests() {
     #endif
     check(textAlignmentToCoreText(-1) == 255, "an alignment is cut to a byte")
     check(NSTextAlignment(CTTextAlignment.right) == .right && NSTextAlignment(CTTextAlignment.center) == .center, "Swift's initializer from Core Text")
+    let pairs: [(NSTextAlignment, CTTextAlignment)] = [(.left, .left), (.center, .center), (.right, .right), (.justified, .justified), (.natural, .natural)]
+    check(pairs.allSatisfy { CTTextAlignment($0.0) == $0.1 && NSTextAlignment($0.1) == $0.0 }, "Swift's initializer to Core Text keeps each name")
+    check(pairs.allSatisfy { CTTextAlignment($0.0).rawValue == textAlignmentToCoreText($0.0.rawValue) }, "and is the C function")
 
     let names = [0, 1, 2, 3, 10, -1].map { textAnimationDescription($0).takeUnretainedValue() as String }
     check(names == ["Awaiting-new-text animation", "Text removal animation", "Text insertion animation",
