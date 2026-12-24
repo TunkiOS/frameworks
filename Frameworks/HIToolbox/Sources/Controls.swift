@@ -44,7 +44,7 @@ private enum Controls {
 
 /// A control GraphiteDialogs made for a dialog's item, given an object
 /// and kept with its window's controls, for the Dialog Manager.
-func adoptControl(_ control: Control, in window: OpaquePointer?) -> UInt? {
+func adoptControl(_ control: GraphiteControls.Control, in window: OpaquePointer?) -> UInt? {
     _ = Controls.setUp
     guard let owner = windowModel(window),
           let object = makeToolboxObject(classIdentifier: "com.apple.HIView") else { return nil }

@@ -679,7 +679,7 @@ int main(int argc, char **argv) {
         // text, a user item drawn, and its controls gone with it.
         {
             const OSErr itemNotControl = -30596;
-            ParamText("\004Anna", "\000", "\000", "\000");
+            ParamText((ConstStr255Param)"\004Anna", (ConstStr255Param)"", (ConstStr255Param)"", (ConstStr255Param)"");
             DialogRef dialog = GetNewDialog(129, NULL, (WindowRef)-1L);
             DialogItemType type = 0;
             Handle handle = NULL;
@@ -694,10 +694,10 @@ int main(int argc, char **argv) {
                 failures++;
             } else {
                 GetDialogItem(dialog, 1, &type, &handle, &box);
-                if (type != 4 || box.right != 80 || GetDialogItemAsControl(dialog, 1, &button) != noErr
+                if (type != 4 || box.right != 80 || GetDialogItemAsControl(dialog, 1, &button) != noError
                     || (Handle)button != handle || GetControlKind(button, &buttonKind) != noError
                     || buttonKind.kind != 0x70757368
-                    || GetDialogItemAsControl(dialog, 5, &checkBox) != noErr || GetControlValue(checkBox) != 1
+                    || GetDialogItemAsControl(dialog, 5, &checkBox) != noError || GetControlValue(checkBox) != 1
                     || GetDialogItemAsControl(dialog, 2, &checkBox) != itemNotControl) {
                     printf("GetDialogItem: the controls are wrong\n");
                     failures++;
@@ -711,7 +711,7 @@ int main(int argc, char **argv) {
                 GetDialogItem(dialog, 3, &type, &handle, &box);
                 GetDialogItemText(handle, text);
                 int read = type == 16 && text[0] == 3 && memcmp(text + 1, "abc", 3) == 0;
-                SetDialogItemText(handle, "\002xy");
+                SetDialogItemText(handle, (ConstStr255Param)"\002xy");
                 GetDialogItemText(handle, text);
                 SelectDialogItemText(dialog, 3, 0, 32767);
                 if (!read || text[0] != 2 || memcmp(text + 1, "xy", 2) != 0 || GetDialogKeyboardFocusItem(dialog) != 3) {
@@ -736,8 +736,8 @@ int main(int argc, char **argv) {
                     printf("FindDialogItem: the items found are wrong\n");
                     failures++;
                 }
-                if (SetDialogDefaultItem(dialog, 1) != noErr || GetDialogDefaultItem(dialog) != 1
-                    || SetDialogCancelItem(dialog, 3) != noErr || GetDialogCancelItem(dialog) != 3
+                if (SetDialogDefaultItem(dialog, 1) != noError || GetDialogDefaultItem(dialog) != 1
+                    || SetDialogCancelItem(dialog, 3) != noError || GetDialogCancelItem(dialog) != 3
                     || GetDialogPort(dialog) == NULL) {
                     printf("SetDialogDefaultItem: the items are wrong\n");
                     failures++;
