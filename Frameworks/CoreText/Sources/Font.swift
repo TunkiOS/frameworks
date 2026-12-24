@@ -46,7 +46,7 @@ final class NativeFont: NSObject {
     var descriptor: NativeFontDescriptor {
         var attributes: [String: Any] = [kCTFontSizeAttribute as String: font.size]
         if let role = font.systemRole {
-            for (key, value) in NativeFontDescriptor.attributes(of: role) { attributes[key] = value }
+            for (key, value) in NativeFontDescriptor.attributes(of: role, width: font.systemWidth) { attributes[key] = value }
         } else {
             attributes[kCTFontNameAttribute as String] = font.name
         }
@@ -188,7 +188,10 @@ public func createInterfaceFont(_ type: UInt32, _ size: CGFloat, _ language: Opa
     default: 0
     }
     guard own > 0 else { return nil }
-    let size = size > 0 ? size : own
+    // QUIRK: this one has only its own size. Observed on macOS 27.0.1 with sizes of 13 and 17; checkInterfaceFonts pins it.
+    let size = size > 0 && type != 15 ? size : own
+    // QUIRK: the font of keys is a font by its name, and none of the system's. Observed on macOS 27.0.1; checkInterfaceFonts pins it.
+    if type == 14, let keys = FontCatalog.shared.typeface(named: ".Keyboard") { return retained(NativeFont(SizedFont(keys, size: size))) }
     switch type {
     case 0: return retained(FontCatalog.shared.defaultTypeface.map { NativeFont(SizedFont($0, size: size)) })
     case 1: return retained(FontCatalog.shared.monospacedTypeface.map { NativeFont(SizedFont($0, size: size)) })
@@ -208,13 +211,14 @@ public func fontInterfaceType(_ font: OpaquePointer?) -> UInt32 { NativeFont.of(
 public func copyFont(_ font: OpaquePointer?, _ size: CGFloat, _ matrix: UnsafePointer<CGAffineTransform>?, _ attributes: OpaquePointer?) -> OpaquePointer? {
     guard let font = NativeFont.of(font) else { return nil }
     guard let descriptor = NativeFontDescriptor.of(attributes) else { return retained(font.changed(size: size, matrix: matrix)) }
-    // QUIRK: only a font's name changes the face; a family, style or traits don't, but for a weight that one of the
-    // system's is given. Observed on macOS 27.0.1 with each alone; checkCopies and checkSystemWeights pin it.
+    // QUIRK: only a font's name changes the face; a family, style or traits don't, but for a weight or width that one
+    // of the system's is given. Observed on macOS 27.0.1 with each alone; checkCopies, checkSystemWeights and checkSystemWidths pin it.
     var changed = font.font
     if descriptor[kCTFontNameAttribute] != nil, let face = descriptor.typeface {
         changed = changed.with(face)
-    } else if let weight = descriptor.weight {
-        changed = changed.weighing(weight) ?? changed
+    } else {
+        if let width = descriptor.width { changed = changed.widening(width) ?? changed }
+        if let weight = descriptor.weight { changed = changed.weighing(weight) ?? changed }
     }
     changed = changed.resized(to: size > 0 ? size : descriptor.size ?? changed.size)
     changed.matrix = FontMatrix(matrix) ?? descriptor.matrix ?? changed.matrix
