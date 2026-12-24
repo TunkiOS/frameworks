@@ -3,6 +3,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// A list a paragraph belongs to: the format of its markers, such as
 /// "{decimal}." or "{disc}", and the number of its first item.
 @interface NSTextList : NSObject <NSSecureCoding, NSCopying>
@@ -25,5 +28,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Whether markers are part of the text of list items; they are not.
 @property (class, readonly) BOOL includesTextListMarkers;
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END
