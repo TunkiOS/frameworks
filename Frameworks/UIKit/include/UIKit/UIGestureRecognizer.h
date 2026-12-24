@@ -101,13 +101,13 @@ API_AVAILABLE(ios(3.2)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 /// The kinds of touch the recognizer takes, as `UITouchType` numbers; all
 /// four by default. A touch of another kind does not reach it.
-@property (nonatomic, copy) NSArray<NSNumber *> *allowedTouchTypes API_AVAILABLE(ios(9.2));
+@property (nonatomic, copy) NSArray<NSNumber *> *allowedTouchTypes API_AVAILABLE(ios(9.0));
 /// The kinds of press the recognizer takes, as `UIPressType` numbers; none
 /// by default. Kept: presses do not reach recognizers here.
 @property (nonatomic, copy) NSArray<NSNumber *> *allowedPressTypes API_AVAILABLE(ios(9.0));
 /// Whether, once it has a touch, the recognizer takes only touches of that
 /// kind; YES by default.
-@property (nonatomic) BOOL requiresExclusiveTouchType API_AVAILABLE(ios(13.0));
+@property (nonatomic) BOOL requiresExclusiveTouchType API_AVAILABLE(ios(9.2)) API_UNAVAILABLE(watchos);
 /// The modifier keys of the event the recognizer last saw.
 @property (nonatomic, readonly) UIKeyModifierFlags modifierFlags API_AVAILABLE(ios(13.4));
 /// The pointer buttons of the event the recognizer last saw.
