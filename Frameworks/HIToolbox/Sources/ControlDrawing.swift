@@ -23,10 +23,23 @@ private func window(of model: ControlModel) -> WindowModel? {
     windowModel(OpaquePointer(bitPattern: model.window))
 }
 
+private typealias PaneDrawProcedure = @convention(c) (OpaquePointer?, Int16) -> Void
+
 /// Draws a control in a port: GraphiteControls' look for the standard
-/// kinds.
+/// kinds, and a user pane's own drawing procedure, called with its
+/// window's QuickDraw port current.
 private func draw(_ model: ControlModel, in port: Graphite2D.Port) {
-    model.control.draw(in: port)
+    guard model.control.kind == .userPane else {
+        model.control.draw(in: port)
+        return
+    }
+    guard model.control.isVisibleInHierarchy, let address = model.pane.callback(for: 0x6472_6177), address != 0, // 'draw'
+          let owner = window(of: model), let quickDraw = windowPort(owner) else { return }
+    var previous: GrafPtr?
+    GetPort(&previous)
+    SetPort(quickDraw)
+    unsafeBitCast(UnsafeRawPointer(bitPattern: address)!, to: PaneDrawProcedure.self)(OpaquePointer(bitPattern: model.address), 0)
+    if let previous { SetPort(previous) }
 }
 
 /// Draws a control again in its window, if it is shown, as the calls that
