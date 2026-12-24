@@ -417,11 +417,14 @@ NS_SWIFT_UI_ACTOR API_UNAVAILABLE(macCatalyst)
 @property (readonly, copy) NSString *accessibilityName API_UNAVAILABLE(macCatalyst);
 @end
 
+// On Mac Catalyst the initializer of this name takes UIKit's color, from UIKit's headers: this one is for macOS only.
+#if !TARGET_OS_IPHONE
 /// Core Image colors of AppKit colors.
 @interface CIColor (NSAppKitAdditions)
 /// A Core Image color of the color's components in its color space; nil for a color with no components, such as a pattern.
-- (nullable instancetype)initWithColor:(NSColor *)color API_UNAVAILABLE(macCatalyst);
+- (nullable instancetype)initWithColor:(NSColor *)color;
 @end
+#endif
 
 /// Reading colors from NeXT-era archives.
 @interface NSCoder (NSAppKitColorExtensions)
