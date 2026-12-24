@@ -139,7 +139,7 @@ static DragAttributes dragDropAttributes;
 static OSErr dragReceiveResult;
 static OSErr NoteDragMessage(DragTrackingMessage message, WindowRef window, void *refCon, DragRef drag) {
     if (dragMessageCount < 16) dragMessages[dragMessageCount++] = message;
-    return noErr;
+    return noError;
 }
 static OSErr TakeDrop(WindowRef window, void *refCon, DragRef drag) {
     dragReceives++;
@@ -225,7 +225,7 @@ int main(int argc, char **argv) {
         failures++;
     }
 #ifdef HITOOLBOX_SWIFT
-    // noErr and paramErr, which Carbon Core declares: Linux has no header for it.
+    // noError and paramErr, which Carbon Core declares: Linux has no header for it.
     const OSStatus noError = 0, parameterError = -50;
     SInt32 width = 0;
     if (GetThemeMetric(kThemeMetricScrollBarWidth, NULL) != parameterError
@@ -1515,24 +1515,24 @@ int main(int argc, char **argv) {
         FlavorFlags dragFlags = 0;
         char dragData[8] = { 0 };
         Size dragSize = 2;
-        if (NewDrag(&drag) != noErr || !drag || AddDragItemFlavor(drag, (DragItemRef)5, 'TEXT', "hello", 5, 0) != noErr
-            || AddDragItemFlavor(drag, (DragItemRef)9, 'PICT', NULL, 0, flavorSenderOnly) != noErr
+        if (NewDrag(&drag) != noError || !drag || AddDragItemFlavor(drag, (DragItemRef)5, 'TEXT', "hello", 5, 0) != noError
+            || AddDragItemFlavor(drag, (DragItemRef)9, 'PICT', NULL, 0, flavorSenderOnly) != noError
             || AddDragItemFlavor(drag, (DragItemRef)5, 'TEXT', "again", 5, 0) != -1853
-            || CountDragItems(drag, &dragCount) != noErr || dragCount != 2
-            || GetDragItemReferenceNumber(drag, 2, &dragItem) != noErr || dragItem != (DragItemRef)9
+            || CountDragItems(drag, &dragCount) != noError || dragCount != 2
+            || GetDragItemReferenceNumber(drag, 2, &dragItem) != noError || dragItem != (DragItemRef)9
             || GetDragItemReferenceNumber(drag, 3, &dragItem) != -1851
-            || GetFlavorType(drag, (DragItemRef)5, 1, &dragType) != noErr || dragType != 'TEXT'
+            || GetFlavorType(drag, (DragItemRef)5, 1, &dragType) != noError || dragType != 'TEXT'
             || GetFlavorType(drag, (DragItemRef)5, 2, &dragType) != -1852
-            || GetFlavorFlags(drag, (DragItemRef)9, 'PICT', &dragFlags) != noErr || dragFlags != (flavorSenderOnly | flavorDataPromised)
-            || GetFlavorData(drag, (DragItemRef)5, 'TEXT', dragData, &dragSize, 3) != noErr || dragSize != 2 || memcmp(dragData, "lo", 2) != 0) {
+            || GetFlavorFlags(drag, (DragItemRef)9, 'PICT', &dragFlags) != noError || dragFlags != (flavorSenderOnly | flavorDataPromised)
+            || GetFlavorData(drag, (DragItemRef)5, 'TEXT', dragData, &dragSize, 3) != noError || dragSize != 2 || memcmp(dragData, "lo", 2) != 0) {
             printf("AddDragItemFlavor: the items and flavors are wrong\n");
             failures++;
         }
         dragSize = 0;
         OSErr dragUnsent = GetFlavorDataSize(drag, (DragItemRef)9, 'PICT', &dragSize);
         SetDragSendProc(drag, SendPromised, NULL);
-        if (dragUnsent != -1854 || GetFlavorDataSize(drag, (DragItemRef)9, 'PICT', &dragSize) != noErr || dragSize != 4 || dragSends != 1
-            || GetFlavorDataSize(drag, (DragItemRef)9, 'PICT', &dragSize) != noErr || dragSends != 1) {
+        if (dragUnsent != -1854 || GetFlavorDataSize(drag, (DragItemRef)9, 'PICT', &dragSize) != noError || dragSize != 4 || dragSends != 1
+            || GetFlavorDataSize(drag, (DragItemRef)9, 'PICT', &dragSize) != noError || dragSends != 1) {
             printf("SetDragSendProc: promised data is wrong\n");
             failures++;
         }
@@ -1552,9 +1552,9 @@ int main(int argc, char **argv) {
         DragActions dragAction = 0;
         SetDragItemBounds(drag, (DragItemRef)5, &dragBounds);
         OSErr dragUnhandled = TrackDrag(drag, &dragDown, NULL);
-        if (InstallTrackingHandler(NoteDragMessage, dragWindow, NULL) != noErr
+        if (InstallTrackingHandler(NoteDragMessage, dragWindow, NULL) != noError
             || InstallTrackingHandler(NoteDragMessage, dragWindow, NULL) != -1855
-            || InstallReceiveHandler(TakeDrop, NULL, NULL) != noErr
+            || InstallReceiveHandler(TakeDrop, NULL, NULL) != noError
             || RemoveReceiveHandler(TakeDrop, dragWindow) != -1856) {
             printf("InstallTrackingHandler: the handlers are wrong\n");
             failures++;
@@ -1565,7 +1565,7 @@ int main(int argc, char **argv) {
         GetDragModifiers(drag, NULL, &dragDownModifiers, NULL);
         GetDragDropAction(drag, &dragAction);
         GetDragItemBounds(drag, (DragItemRef)5, &dragNow);
-        if (dragUnhandled != -1857 || dragTaken != noErr || dragReceives != 1 || dragMessageCount < 5
+        if (dragUnhandled != -1857 || dragTaken != noError || dragReceives != 1 || dragMessageCount < 5
             || dragMessages[0] != kDragTrackingEnterHandler || dragMessages[1] != kDragTrackingEnterWindow
             || dragMessages[2] != kDragTrackingInWindow || dragMessages[dragMessageCount - 2] != kDragTrackingLeaveWindow
             || dragMessages[dragMessageCount - 1] != kDragTrackingLeaveHandler
@@ -1577,8 +1577,8 @@ int main(int argc, char **argv) {
             failures++;
         }
         dragReceiveResult = -1;
-        if (TrackDrag(drag, &dragDown, NULL) != -128 || RemoveTrackingHandler(NoteDragMessage, dragWindow) != noErr
-            || RemoveReceiveHandler(TakeDrop, NULL) != noErr || DisposeDrag(drag) != noErr || DisposeDrag(drag) != -1850
+        if (TrackDrag(drag, &dragDown, NULL) != -128 || RemoveTrackingHandler(NoteDragMessage, dragWindow) != noError
+            || RemoveReceiveHandler(TakeDrop, NULL) != noError || DisposeDrag(drag) != noError || DisposeDrag(drag) != -1850
             || CountDragItems(drag, &dragCount) != -1850) {
             printf("DisposeDrag: a refused drop or a disposed drag is wrong\n");
             failures++;
