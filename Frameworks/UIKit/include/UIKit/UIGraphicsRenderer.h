@@ -4,7 +4,7 @@
 #import <UIKit/UIGraphicsImageRenderer.h>
 #import <UIKit/UIGraphicsRendererSubclass.h>
 
-NS_ASSUME_NONNULL_BEGIN
+NS_HEADER_AUDIT_BEGIN(nullability, sendability)
 
 /// How wide a range of colors an image renderer keeps.
 typedef NS_ENUM(NSInteger, UIGraphicsImageRendererFormatRange) {
@@ -19,7 +19,6 @@ typedef NS_ENUM(NSInteger, UIGraphicsImageRendererFormatRange) {
 } NS_SWIFT_NAME(UIGraphicsImageRendererFormat.Range) API_AVAILABLE(ios(12.0), macCatalyst(13.1));
 
 /// What a renderer needs to know about the pixels it makes.
-NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @interface UIGraphicsRendererFormat : NSObject <NSCopying>
 /// The format a renderer uses unless told another: the screen's scale, with transparency.
@@ -31,7 +30,6 @@ API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @end
 
 /// The format of an image renderer: its scale, opacity and color range.
-NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @interface UIGraphicsImageRendererFormat : UIGraphicsRendererFormat
 /// The format of the main screen: its scale, with transparency.
@@ -58,7 +56,6 @@ API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @class UIGraphicsRendererContext, UIGraphicsImageRendererContext, UITraitCollection;
 
 /// What a renderer hands the code that draws: the Core Graphics context and some shortcuts.
-NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @interface UIGraphicsRendererContext : NSObject
 /// The context to draw into; its origin is the top left of the bounds.
@@ -80,7 +77,6 @@ API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @end
 
 /// The context of an image renderer, which can also say what has been drawn so far.
-NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @interface UIGraphicsImageRendererContext : UIGraphicsRendererContext
 /// An image of what has been drawn up to now.
@@ -88,7 +84,7 @@ API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @end
 
 /// The shared base of the renderers: what they draw into and in what format.
-NS_SWIFT_UI_ACTOR
+/// A renderer can be made and used on any thread.
 API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @interface UIGraphicsRenderer : NSObject
 /// A renderer of a rectangle in the default format.
@@ -115,7 +111,6 @@ API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @end
 
 /// Makes images by running drawing code in a bitmap of a size and format.
-NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @interface UIGraphicsImageRenderer : UIGraphicsRenderer
 /// Not available: a renderer needs a size or bounds.
@@ -128,7 +123,7 @@ API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 @property (nonatomic, readonly) CGRect bounds;
 /// The format of the images.
 @property (nonatomic, readonly) UIGraphicsImageRendererFormat *format;
-/// Runs the drawing code in a new bitmap, which is also the current context, and returns the image.
+/// Runs the drawing code in a new bitmap, which is the calling thread's current context meanwhile, and returns the image.
 - (UIImage *)imageWithActions:(NS_NOESCAPE UIGraphicsImageDrawingActions)actions NS_SWIFT_NAME(image(actions:)) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 /// Runs the drawing code and returns the image as PNG data.
 - (NSData *)PNGDataWithActions:(NS_NOESCAPE UIGraphicsImageDrawingActions)actions NS_SWIFT_NAME(pngData(actions:)) API_AVAILABLE(ios(10.0), macCatalyst(13.1));
@@ -145,4 +140,4 @@ API_AVAILABLE(ios(10.0), macCatalyst(13.1))
 - (instancetype)initWithBounds:(CGRect)bounds format:(UIGraphicsImageRendererFormat *)format API_AVAILABLE(ios(10.0), macCatalyst(13.1));
 @end
 
-NS_ASSUME_NONNULL_END
+NS_HEADER_AUDIT_END(nullability, sendability)
