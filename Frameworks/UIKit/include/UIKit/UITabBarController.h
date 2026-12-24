@@ -87,8 +87,6 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 /// The selected tab's position, NSNotFound with no tabs; an index out of
 /// range is ignored. Setting it does not ask the delegate.
 @property (nonatomic) NSUInteger selectedIndex;
-/// The selected controller. Setting one that is not a tab raises an exception.
-@property (nullable, nonatomic, assign) __kindof UIViewController *selectedViewController;
 
 /// Code that stands in for the user choosing a tab: asks the delegate, may
 /// select, and tells the delegate afterwards. Returns whether it selected.
@@ -125,6 +123,13 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 /// Hides or shows the tab bar.
 - (void)setTabBarHidden:(BOOL)hidden animated:(BOOL)animated API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
 
+@end
+
+/// The selection, which the runtime reports as assign. Its accessors are
+/// written in Objective-C (UnretainedReferences.m).
+@interface UITabBarController (UnretainedReferences)
+/// The selected controller. Setting one that is not a tab raises an exception.
+@property (nullable, nonatomic, assign) __kindof UIViewController *selectedViewController API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 @end
 
 /// What a controller shows in a tab bar controller's bar.
