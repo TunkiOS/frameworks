@@ -1197,10 +1197,10 @@ Left out of the interface:
   declare (`UIHostingViewBase`, `UICorePlatformViewHost` and the like) and
   have SwiftUI's types in their signatures; they are not written either. The
   protocol needs only
-  SwiftUICore's `EnvironmentKey`; it is left out because this repository
-  builds SwiftUICore into SwiftUI, which is built on UIKit, so UIKit importing
-  it would make a cycle. The cycle comes from that build, not from the
-  SDK's layering.
+  SwiftUICore's `EnvironmentKey`; it is left out because UIKit would then
+  depend on the image that defines `EnvironmentKey`, and here that image
+  depends on UIKit. The cycle comes from this repository's build, not from
+  the SDK's layering: see "`UITraitBridgedEnvironmentKey`" below.
 - `UINavigationItemRenameDelegate` and `UINavigationItem.renameDelegate` are
   Swift declarations here, so the Objective-C protocol and property are
   refined for Swift in `UINavigationItem.h`, as the SDK hides them from Swift.
@@ -1671,8 +1671,8 @@ compares, so their availability and types are checked like any other's.
 
 Swift declarations reported missing or changed: 3, from 203. They are the
 `UITraitBridgedEnvironmentKey` protocol and its two requirements, which need
-SwiftUICore's `EnvironmentKey`; this repository builds that into SwiftUI (see
-"Swift API"), so the protocol is not written.
+SwiftUICore's `EnvironmentKey`; this repository builds that into SwiftUI, so
+the protocol is not written: see "`UITraitBridgedEnvironmentKey`" below.
 
 `Scripts/check-framework-abi.sh` lists 80 more apart, each under a rule that
 `Scripts/abi-inventory` describes and tests (`abi/swiftdecls.py`). A rule reads
@@ -1730,3 +1730,82 @@ metrics and Core Text font. The drawn symbols and the named colors and
 images already were. `SendableValueTests.swift` asks for each from many
 threads at once. The diffable data sources print `@MainActor
 @preconcurrency` and the SDK's availability on each member.
+
+## `UITraitBridgedEnvironmentKey`
+
+The SDK's UIKit declares the protocol, refining `SwiftUICore.EnvironmentKey`
+and marked as originally SwiftUI's (iOS and tvOS 26.0). Its `UIKit.tbd`
+lists seven symbols for it under SwiftUI's name
+(`$s7SwiftUI28UITraitBridgedEnvironmentKey…`: the protocol descriptor, the
+base conformance descriptor, the requirements' base descriptor, and a method
+descriptor and a dispatch thunk for each requirement), each with a
+`$ld$previous` entry that sends programs built for a system before 26.0 to
+SwiftUI's install name instead. `SwiftUI.tbd` lists none of the seven:
+SwiftUI's interface has a type alias to UIKit's protocol, and SwiftUI
+re-exports UIKit and SwiftUICore.
+
+Here the protocol is declared by the vendored SwiftUI
+(`Frameworks/SwiftUI/Sources/SwiftUI/Data/Environment/Environment+UITraitKey.swift`),
+and `SwiftUI.framework` exports the same seven names. A program built for a
+system before 26.0 binds them there, as the SDK tells it to. One built for
+26.0 or later binds them to UIKit, which does not have them.
+
+UIKit's overlay cannot declare it without a dependency cycle. Measured at
+`a5f490dad` with Xcode's 27.3 SDKs, on Mac Catalyst 27.0:
+
+- A module named UIKit that declares the protocol with the SDK's attributes
+  exports exactly the SDK's seven names. It is left importing
+  `$s7SwiftUI14EnvironmentKeyMp`, the descriptor of `EnvironmentKey`, from
+  SwiftUICore's install name, with a load command for it. (The compiler
+  refuses `import SwiftUICore` outside an interface, as "an implementation
+  detail of SwiftUI"; it takes a copy of the SDK's interface without
+  `-public-module-name SwiftUI`. The linker accepts the stub: UIKit is one
+  of SwiftUICore's allowed clients.)
+- The image that defines that descriptor here is `SwiftUI.framework`:
+  `Scripts/build-swiftui.sh` links SwiftUICore's objects into it, and
+  `Frameworks/SwiftUICore` built as a framework has only C placeholders.
+  That image imports 258 symbols from UIKit on Mac Catalyst and 271 on iOS.
+- SwiftUICore as an image of its own would still link UIKit. Its objects
+  (SwiftUICore, `SwiftUI_SPI`, AttributeGraph and RenderBox) import ten
+  symbols from UIKit on iOS: the classes `NSParagraphStyle`,
+  `NSMutableParagraphStyle`, `NSTextAttachment` (and its metaclass),
+  `NSStringDrawingContext`, `NSAdaptiveImageGlyph`,
+  `NSTextGraphicsContextProvider` and `NSTextEncapsulation`, and the
+  constants `NSAdaptiveImageGlyphAttributeName` and
+  `NSTextEncapsulationAttributeName`. On Mac Catalyst the two for text
+  encapsulation come from UIKit and the other eight from AppKit. The SDK
+  keeps the eight in UIFoundation, a private framework under UIKit and
+  AppKit that both re-export, and the two in UIKitCore. This repository has
+  no UIFoundation: UIKit itself defines the classes and constants it has of
+  them (seven of the ten). Six of `SwiftUI_SPI`'s Objective-C sources also
+  include `UIKit/UIKit.h`.
+- The system has no such cycle: a process that loads SwiftUICore alone gets
+  UIFoundation and AttributeGraph with it, and neither UIKit nor SwiftUI. A
+  process that links only UIKit has SwiftUICore and SwiftUI loaded.
+
+So UIKit would depend on SwiftUICore's image, and that image, whether it is
+SwiftUI's or one of its own, on UIKit. Declaring the protocol in UIKit needs
+these first, each a change to how the frameworks are built that a maintainer
+must agree to:
+
+1. the text classes SwiftUICore links moved out of UIKit and AppKit into a
+   UIFoundation framework under both, re-exported by both, and SwiftUICore's
+   two references to text encapsulation resolved without linking UIKit;
+2. SwiftUICore linked as an image of its own, at its own install name, with
+   AttributeGraph and RenderBox, and re-exported by SwiftUI, as the SDK's
+   is;
+3. UIKit built after SwiftUICore, or against a copy of the SDK's SwiftUICore
+   interface as above. A debug build of the SwiftUI stack took 4 min 33 s
+   for Mac Catalyst and 3 min 56 s for iOS on the machine that built and
+   tested UIKit in 8 min 7 s; every program that loads UIKit would then
+   load SwiftUICore too, as on the system;
+4. the vendored declaration replaced by a type alias to UIKit's, and SwiftUI
+   compiled against a UIKit interface that keeps the protocol
+   (`Scripts/build-swiftui.sh` now removes it, with `import SwiftUICore`,
+   from its copy of the SDK's). SwiftUI is built for iOS 18 against the
+   SDK's UIKit stub, whose `$ld$previous` entries give SwiftUI's install
+   name, its own, for the seven symbols on a target before 26.0; that was
+   read from the stub, not tried.
+
+The SDK's UIKit also exports the conformances of six of SwiftUICore's keys
+to the protocol (twelve symbols), which need the same.
