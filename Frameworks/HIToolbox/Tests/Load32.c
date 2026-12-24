@@ -1215,7 +1215,7 @@ int main(int argc, char **argv) {
         Style themeFontStyle = 9;
         OSStatus fontStatus = GetThemeFont(kThemeSystemFont, -1, themeFontName, &themeFontSize, &themeFontStyle);
         if (fontStatus != noError || themeFontSize != 13 || themeFontStyle != 0 || themeFontName[0] == 0
-            || GetThemeFont(9999, -1, themeFontName, &themeFontSize, &themeFontStyle) != paramErr) {
+            || GetThemeFont(9999, -1, themeFontName, &themeFontSize, &themeFontStyle) != -50) {
             printf("GetThemeFont: the system font is wrong\n");
             failures++;
         }
