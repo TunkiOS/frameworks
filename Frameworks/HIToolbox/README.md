@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,115 functions declared in the current SDK: those returning `OSStatus`
+- 1,103 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 913 functions the Swift
+It reports 0 missing and 0 extra on both; the 925 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -780,8 +780,32 @@ arrows and clicks do.
 Text is drawn with QuickDraw in the record's port; an active record's
 selection is inverted, and its insertion point shows a caret.
 
-Not yet written: styled records (`TEStyleNew` and the style calls) and
-the hook UPP calls other than the click loop's.
+Styled records (`TEStyleNew`) keep their runs in GraphiteText's
+`TextEditStyleRuns`. The runs move with the text as it changes:
+
+- new text takes the null style if one was set, or else the style
+  before it;
+- each byte is measured in its run's font;
+- each line is as high as its highest run, unless the program gives
+  `lineHeight` a fixed value.
+
+After every change the runs are written out to the record's
+`TEStyleRec`: the run table with its closing entry at the length plus
+1, the style table with counts, heights and ascents, the line height
+table, and the null style's scrap. As documented, `txSize` is -1 and
+`txFont` and `txFace` hold the style record's handle.
+
+- styles: `TESetStyle` (an insertion point sets the null style;
+  `doToggle` takes off a face that the whole selection has; `addSize`
+  stays between 1 and 255), `TEReplaceStyle`, `TEGetStyle`,
+  `TEContinuousStyle`, `TENumStyles`;
+- style records and scraps: `TEGetStyleHandle`, `TESetStyleHandle`
+  (reads the given record's runs), `TEGetStyleScrapHandle`,
+  `TEUseStyleScrap`, `TEStyleInsert`, and `TEStylePaste`, which pastes
+  the private scrap in the styles it was cut or copied with.
+
+Not yet written: the hook UPP calls other than the click loop's, and
+styles on the clipboard (`'styl'`).
 
 ### Scrap Manager
 
@@ -818,7 +842,7 @@ and regenerates.
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 243 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
-| Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 261 (see [TextEdit](#textedit)) |
+| Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 249 (see [TextEdit](#textedit)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
 | Appearance | Appearance | about 29 (see [Appearance Manager](#appearance-manager)) |
 | Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 239 (see [Original Event Manager](#original-event-manager) and [Scrap Manager](#scrap-manager)) |
