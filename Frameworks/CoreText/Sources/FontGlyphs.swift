@@ -161,7 +161,14 @@ extension NativeFont {
     // the bounds of lines and runs, or how far a line moves the text position. Glyphs drawn by their font, or as a run by itself, are
     // moved by it too. Observed on macOS 27.0.1 with matrices that scale, turn, slant and flip; checkTextMatrix pins it.
     /// Fills glyphs' outlines, or draws them another way, turned by a context's text matrix, which may move their places too.
-    func draw(_ glyphs: [(glyph: UInt16, position: CGPoint)], in context: CGContext, _ mode: CGPathDrawingMode = .fill, movesPlaces: Bool = false) {
+    func draw(_ glyphs: [(glyph: UInt16, position: CGPoint)], in context: CGContext, _ mode: CGPathDrawingMode = .fill, movesPlaces: Bool = false, isVertical: Bool = false) {
+        guard font.hasColors else { return drawOutlines(glyphs, in: context, mode, movesPlaces: movesPlaces) }
+        drawOutlines(glyphs.filter { !drawsInColors($0.glyph) }, in: context, mode, movesPlaces: movesPlaces)
+        for (glyph, position) in glyphs { drawColors(glyph, at: position, in: context, movesPlaces: movesPlaces, isVertical: isVertical) }
+    }
+
+    private func drawOutlines(_ glyphs: [(glyph: UInt16, position: CGPoint)], in context: CGContext, _ mode: CGPathDrawingMode, movesPlaces: Bool) {
+        guard !glyphs.isEmpty, !show(glyphs, in: context, mode, movesPlaces: movesPlaces) else { return }
         let matrix = context.textMatrix, paths = glyphs.compactMap { glyph, position in
             var place = matrix
             if movesPlaces {
@@ -176,6 +183,28 @@ extension NativeFont {
         for path in paths { context.addPath(path) }
         context.drawPath(using: mode)
     }
+
+    /// Has Core Graphics draw glyphs, which it does as the context says text is drawn; false for a font it hasn't as it is here.
+    private func show(_ glyphs: [(glyph: UInt16, position: CGPoint)], in context: CGContext, _ mode: CGPathDrawingMode, movesPlaces: Bool) -> Bool {
+        let matrix = context.textMatrix, whole = font.matrix.transform.concatenating(matrix)
+        guard whole.a * whole.d - whole.b * whole.c != 0, let graphicsFont = font.typeface.drawingFont else { return false }
+        let inverse = whole.inverted(), places = glyphs.map { _, position in
+            let place = movesPlaces ? position.applying(matrix) : CGPoint(x: matrix.tx + position.x, y: matrix.ty + position.y)
+            return place.applying(inverse)
+        }
+        // Only what the text itself asks for is undone after it.
+        if mode != .fill {
+            context.saveGState()
+            context.setTextDrawingMode(mode == .stroke ? .stroke : .fillStroke)
+        }
+        context.setFont(graphicsFont)
+        context.setFontSize(font.size)
+        context.textMatrix = whole
+        context.__showGlyphs(glyphs.map { $0.glyph }, atPositions: places, count: glyphs.count)
+        context.textMatrix = matrix
+        if mode != .fill { context.restoreGState() }
+        return true
+    }
 }
 
 extension Typeface {
@@ -187,9 +216,37 @@ extension Typeface {
         return FontFile.data(tables).flatMap { Typeface.faces(data: $0).first }?.moved(to: (font.variations as? [String: Double]) ?? [:])
     }
 
+    /// The graphics fonts found so far, with none for a face there is no such font of.
+    private static let drawingFonts = Guarded<[Typeface: CGFont?]>([:])
+
+    /// The face as a graphics font whose glyphs are as they are here; nil if there is none.
+    var drawingFont: CGFont? {
+        if let known = Typeface.drawingFonts({ $0[self] }) { return known }
+        var font = graphicsFont
+        // This repository's Core Graphics has glyphs only as they are at the defaults of a font's axes.
+        if let found = font, tables.isVaried, !hasGlyphs(of: found) { font = nil }
+        Typeface.drawingFonts { $0[self] = .some(font) }
+        return font
+    }
+
+    /// Whether the boxes of some letters are the same in a graphics font, but for rounding.
+    private func hasGlyphs(of font: CGFont) -> Bool {
+        let own = SizedFont(self, size: Double(tables.unitsPerEm)), letters: [Unicode.Scalar] = ["H", "a", "8", "ب", "א", "ก", "क", "日", "あ", "Ա", "ა"]
+        let glyphs = letters.map(self.glyph).filter { $0 != 0 && own.bounds($0) != nil }
+        var boxes = [CGRect](repeating: .zero, count: glyphs.count)
+        guard font.getGlyphBBoxes(glyphs: glyphs, count: glyphs.count, bboxes: &boxes) else { return false }
+        return zip(glyphs, boxes).allSatisfy { glyph, box in
+            own.bounds(glyph).map { abs($0.left - box.minX) < 2.5 && abs($0.right - box.maxX) < 2.5 && abs($0.top - box.maxY) < 2.5 && abs($0.bottom - box.minY) < 2.5 } ?? true
+        }
+    }
+
     /// The face as a graphics font: the machine's of its name, else one with its tables.
     var graphicsFont: CGFont? {
-        if let font = CGFont(name as CFString), font.postScriptName as String? == name { return font }
+        if !tables.isVaried, let font = CGFont(name as CFString), font.postScriptName as String? == name { return font }
+        if tables.isVaried, let font = CGFont(name as CFString), let places = font.variationAxes as? [[CFString: Any]] {
+            let values = Dictionary(zip(tables.axes, tables.location).compactMap { axis, value in axis.name.map { ($0, value) } }) { first, _ in first }
+            if Set(places.compactMap { $0[CGFont.variationAxisName] as? String }) == Set(values.keys) { return font.copy(withVariations: values as CFDictionary) }
+        }
         guard let data = FontFile.data(tables.file.tags(face: tables.face).compactMap { tag in tables.table(tag).map { (tag, $0.bytes) } }),
               let provider = CGDataProvider(data: data as CFData), let font = CGFont(provider) else { return nil }
         guard tables.isVaried else { return font }
@@ -222,10 +279,11 @@ func graphicsContext(_ reference: OpaquePointer?) -> CGContext? {
     reference.map { Unmanaged<CGContext>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
 }
 
-/// A glyph's outline as a path, moved by a matrix; none for one that draws nothing.
+/// A glyph's outline as a path, moved by a matrix; none for one that draws nothing, or a picture.
 @c(CTFontCreatePathForGlyph)
 public func fontPath(_ font: OpaquePointer?, _ glyph: UInt16, _ matrix: UnsafePointer<CGAffineTransform>?) -> OpaquePointer? {
-    retained(NativeFont.of(font)?.path(glyph, matrix?.pointee ?? .identity))
+    guard let font = NativeFont.of(font), font.font.picture(glyph, pixelsPerEm: 0) == nil else { return nil }
+    return retained(font.path(glyph, matrix?.pointee ?? .identity))
 }
 
 /// Draws glyphs at places in a context's text space.
@@ -252,20 +310,11 @@ public func createFont(graphicsFont: OpaquePointer?, _ size: CGFloat, _ matrix: 
 
 // MARK: Images in text
 
-/// How large an image is in text of a size, and the room at each side of it.
-private func imageSize(_ size: Double) -> (side: Double, padding: Double) {
-    // QUIRK: both depend on the font's size alone, and are larger for small text. Observed on macOS 27.0.1 with
-    // every size from 1 to 30, 40 and 100, and with three fonts; checkAdaptiveImages pins it.
-    let side = size <= 16 ? size * 1.25 : size < 24 ? 12 + size / 2 : size
-    let room = side < 20 ? min(max((side - 5) / 10, 0), 1.25) : max(1.25 - (side - 20) * 0.15, 0)
-    return (side, ((side + room).rounded() - side) / 2)
-}
-
 /// The room an image takes in a font's text.
 @c(CTFontGetTypographicBoundsForAdaptiveImageProvider)
 public func fontBounds(_ font: OpaquePointer?, imageProvider: OpaquePointer?) -> CGRect {
     guard let size = NativeFont.of(font)?.font.size else { return .zero }
-    let (side, padding) = imageSize(size)
+    let (side, padding) = adaptiveImageSize(inTextOf: size)
     return CGRect(x: 0, y: -0.3125 * side, width: side + 2 * padding, height: 1.3125 * side)
 }
 
@@ -274,7 +323,7 @@ public func fontBounds(_ font: OpaquePointer?, imageProvider: OpaquePointer?) ->
 public func drawImage(_ font: OpaquePointer?, _ provider: OpaquePointer?, _ point: CGPoint, _ context: OpaquePointer?) {
     guard let size = NativeFont.of(font)?.font.size, let context = graphicsContext(context), let provider: AnyObject = object(provider),
           let images = provider as? any CTAdaptiveImageProviding else { return }
-    let (side, padding) = imageSize(size), scale = abs(context.ctm.a)
+    let (side, padding) = adaptiveImageSize(inTextOf: size), scale = abs(context.ctm.a)
     var offset = CGPoint.zero, drawn = CGSize(width: side, height: side)
     guard let image = images.image(forProposedSize: drawn, scaleFactor: scale > 0 ? scale : 1, imageOffset: &offset, imageSize: &drawn) else { return }
     context.__draw(in: CGRect(x: point.x + padding + offset.x, y: point.y - side / 8 - padding + offset.y, width: drawn.width, height: drawn.height), image: image)
