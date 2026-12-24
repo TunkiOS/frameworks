@@ -67,6 +67,18 @@ enum {
     kControlTriangleLastValueTag = 'last'
 };
 
+#if !__LP64__
+
+// The disclosure triangle for 32-bit programs.
+
+/// Makes a disclosure triangle.
+extern OSStatus CreateDisclosureTriangleControl(WindowRef inWindow, const Rect *inBoundsRect, ControlDisclosureTriangleOrientation inOrientation, CFStringRef inTitle, SInt32 inInitialValue, Boolean inDrawTitle, Boolean inAutoToggles, ControlRef *outControl);
+
+/// Sets the value a disclosure triangle animates from.
+extern OSErr SetDisclosureTriangleLastValue(HIViewRef inDisclosureTriangle, SInt16 inValue);
+
+#endif
+
 #ifdef __cplusplus
 }
 #endif
