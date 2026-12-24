@@ -25,7 +25,7 @@ private func window(of model: ControlModel) -> WindowModel? {
 
 /// Draws a control in a port: GraphiteControls' look for the standard
 /// kinds.
-private func draw(_ model: ControlModel, in port: Port) {
+private func draw(_ model: ControlModel, in port: Graphite2D.Port) {
     model.control.draw(in: port)
 }
 
