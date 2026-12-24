@@ -33,6 +33,13 @@
 #   A framework whose Swift doesn't use its own headers says so with a
 #   SwiftWithoutHeaders file beside its Sources: they aren't imported, which
 #   Swift can't do where an overlay of the SDK imports the framework again.
+#   A framework whose module the SDK marks [system] has a SystemModule file
+#   beside its Sources: the built framework's module map says [system] too, so
+#   that Swift imports NSUInteger as Int from its headers, as it does from the
+#   SDK's, and clients get no warnings from them. The framework's own Swift is
+#   compiled before the attribute is written: there NSUInteger is UInt, which
+#   is what gives its methods and properties the unsigned type encoding (Q)
+#   that the Objective-C runtime reports for the system's.
 #   A private framework of the system, which has no stub in the SDK, has a
 #   PrivateFramework file beside its Sources: its default install name is in
 #   PrivateFrameworks, versioned as the system's are on macOS and Mac Catalyst.
@@ -279,6 +286,10 @@ fi
 # Only the Objective-C and C interface is exported.
 [ ! -f "$src/HidesSwiftSymbols" ] || flags+=(-Xlinker -unexported_symbol -Xlinker '_$s*' -Xlinker -unexported_symbol -Xlinker '_symbolic _$s*')
 underlying=(-import-underlying-module)
+# The attribute a module of the system has, with the space that goes before it. A framework with
+# Swift gets it after the Swift is compiled, so that its own sources see NSUInteger as UInt.
+system_module=
+[ ! -f "$src/SystemModule" ] || system_module=' [system]'
 if [ -d "$src/include" ]; then
     mkdir -p "$bundle/Headers"
     # Headers may be in folders, which the names they are included by have.
@@ -334,7 +345,7 @@ done < <(find "$src/Sources" \( -name '*.m' -o -name '*.c' \) | sort)
 # A framework with no Swift yet (Scripts/scaffold-framework.py lays them out) is linked by
 # Clang, with the module map of its include directory.
 if [ ${#sources[@]} -eq 0 ]; then
-    sed "s/^module /framework module /; s|\"$name/|\"|; s|umbrella \"$name\"|umbrella \"Headers\"|" \
+    sed "s/^module /framework module /; s/^framework module $name {/framework module $name$system_module {/; s|\"$name/|\"|; s|umbrella \"$name\"|umbrella \"Headers\"|" \
         "$src/include/module.modulemap" > "$bundle/Modules/module.modulemap"
     rmdir "$bundle/Modules/$name.swiftmodule"
     link=()
@@ -363,6 +374,11 @@ darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" \
     ${flags[@]+"${flags[@]}"} "${sources[@]}" ${objects[@]+"${objects[@]}"} \
     -Xlinker -install_name -Xlinker "$install_name" \
     -o "$bundle/$name"
+# Clients import the headers as a module of the system.
+if [ -n "$system_module" ] && [ -f "$bundle/Modules/module.modulemap" ]; then
+    sed "s/^framework module $name {/framework module $name$system_module {/" "$bundle/Modules/module.modulemap" > "$bundle/Modules/module.modulemap.system"
+    mv "$bundle/Modules/module.modulemap.system" "$bundle/Modules/module.modulemap"
+fi
 # The linker leaves a library of two platforms unsigned, and an arm64 process loads none that is.
 [ -z "$variant" ] || [ "$(uname)" != Darwin ] || codesign --force --sign - "$bundle/$name" >&2
 # Swift programs use its headers, as they use the original's.
