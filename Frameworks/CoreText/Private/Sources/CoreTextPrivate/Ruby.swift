@@ -1,4 +1,5 @@
 import SwiftText
+import SwiftTextFont
 
 /// Small text that goes beside a part of another, to say how that is read.
 public final class Ruby: Sendable {
