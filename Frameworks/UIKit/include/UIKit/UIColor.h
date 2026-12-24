@@ -154,10 +154,6 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 @property (class, nonatomic, readonly) UIColor *tertiarySystemFillColor NS_SWIFT_NAME(tertiarySystemFill) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 /// The fill of large areas holding complex content.
 @property (class, nonatomic, readonly) UIColor *quaternarySystemFillColor NS_SWIFT_NAME(quaternarySystemFill) API_AVAILABLE(ios(13.0), macCatalyst(13.1));
-/// The color of text on dark backgrounds, the same in every style.
-@property (class, nonatomic, readonly) UIColor *lightTextColor NS_SWIFT_NAME(lightText);
-/// Black, for text on light backgrounds.
-@property (class, nonatomic, readonly) UIColor *darkTextColor NS_SWIFT_NAME(darkText);
 /// The old grouped table background: the grouped background color.
 @property (class, nonatomic, readonly) UIColor *groupTableViewBackgroundColor NS_SWIFT_NAME(groupTableViewBackground) API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
 
@@ -202,6 +198,14 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 /// Makes this color both the fill and the stroke color of the current context.
 - (void)set API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 
+@end
+
+/// The text colors that stay the same in light and dark appearances.
+@interface UIColor (UIColorSystemColors)
+/// The color of text on dark backgrounds, the same in every style.
+@property (class, nonatomic, readonly) UIColor *lightTextColor NS_SWIFT_NAME(lightText) API_UNAVAILABLE(tvos, watchos);
+/// Black, for text on light backgrounds.
+@property (class, nonatomic, readonly) UIColor *darkTextColor NS_SWIFT_NAME(darkText) API_UNAVAILABLE(tvos, watchos);
 @end
 
 /// Colors in other spaces and ranges, archiving, and prominence.
