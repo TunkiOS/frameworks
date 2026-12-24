@@ -12,7 +12,7 @@ static void put16(unsigned char *at, unsigned value) { at[0] = value >> 8; at[1]
 static void put32(unsigned char *at, unsigned long value) { put16(at, value >> 16); put16(at + 2, value & 0xFFFF); }
 
 // The program's own resource file, named for it and beside it, as a
-// bundle's is found: one 'WIND', 128, in the resource fork format.
+// bundle's is found: 'WIND' 128 and 'CNTL' 128, in the resource fork format.
 static int writeWindowResource(const char *program) {
     static const unsigned char window[] = {
         0, 50, 0, 40, 0, 250, 1, 84,   // bounds: 50, 40, 250, 340
@@ -21,20 +21,38 @@ static int writeWindowResource(const char *program) {
         0, 0, 0, 7,                    // refCon
         5, 'H', 'e', 'l', 'l', 'o',
     };
+    static const unsigned char control[] = {
+        0, 10, 0, 10, 0, 30, 0, 90,    // bounds: 10, 10, 30, 90
+        0, 1,                          // value: on
+        1, 0,                          // visible, the fill byte
+        0, 1, 0, 0,                    // maximum 1, minimum 0
+        0, 1,                          // checkBoxProc
+        0, 0, 0, 9,                    // refCon
+        5, 'C', 'h', 'e', 'c', 'k',
+    };
     unsigned char file[512];
     memset(file, 0, sizeof file);
-    unsigned long dataLength = 4 + sizeof window, mapOffset = 256 + dataLength, mapLength = 28 + 10 + 12;
+    unsigned long dataLength = 4 + sizeof window + 4 + sizeof control;
+    unsigned long mapOffset = 256 + dataLength, mapLength = 28 + 2 + 2 * 8 + 2 * 12;
     put32(file + 256, sizeof window);
     memcpy(file + 260, window, sizeof window);
+    put32(file + 260 + sizeof window, sizeof control);
+    memcpy(file + 264 + sizeof window, control, sizeof control);
     unsigned char *map = file + mapOffset;
     put16(map + 24, 28);
     put16(map + 26, mapLength);
-    put16(map + 28, 0);
+    put16(map + 28, 1);                // two types
     memcpy(map + 30, "WIND", 4);
     put16(map + 34, 0);
-    put16(map + 36, 10);
-    put16(map + 38, 128);
-    put16(map + 40, 0xFFFF);
+    put16(map + 36, 18);
+    memcpy(map + 38, "CNTL", 4);
+    put16(map + 42, 0);
+    put16(map + 44, 30);
+    put16(map + 46, 128);              // 'WIND' 128, its data first
+    put16(map + 48, 0xFFFF);
+    put16(map + 58, 128);              // 'CNTL' 128, after it
+    put16(map + 60, 0xFFFF);
+    put32(map + 62, 4 + sizeof window);
     put32(file, 256); put32(file + 4, mapOffset); put32(file + 8, dataLength); put32(file + 12, mapLength);
     memcpy(map, file, 16);
     char path[1024];
@@ -513,6 +531,42 @@ int main(int argc, char **argv) {
         ControlRef late = NewControl(window, &okBounds, (ConstStr255Param)"\002Go", true, 0, 0, 1, pushButProc, NULL);
         if (late == NULL || CreateRootControl(window, &again) != controlsAlreadyExist) {
             printf("CreateRootControl: made over controls already there\n");
+            failures++;
+        }
+        // A control from the program's 'CNTL' 128, its kind, a property, a
+        // scroll bar with a view size, and the focus none of them takes.
+        ControlRef fromResource = GetNewControl(128, window), missing = GetNewControl(999, window);
+        Str255 checkTitle;
+        if (fromResource) GetControlTitle(fromResource, checkTitle);
+        ControlKind kind = { 0, 0 };
+        if (fromResource == NULL || missing != NULL || GetControlValue(fromResource) != 1
+            || GetControlReference(fromResource) != (SRefCon)9 || checkTitle[0] != 5 || memcmp(checkTitle + 1, "Check", 5) != 0
+            || GetControlKind(fromResource, &kind) != noError || kind.signature != 0x6170706C || kind.kind != 0x63626F78) {
+            printf("GetNewControl: the checkbox is not the resource's\n");
+            failures++;
+        }
+        UInt32 stored = 0x12345678, readBack = 0;
+        ByteCount size = 0;
+        OptionBits attributes = 1;
+        const OSStatus propertyNotFound = -5604;
+        if (SetControlProperty(late, 0x74657374, 1, sizeof stored, &stored) != noError
+            || GetControlPropertySize(late, 0x74657374, 1, &size) != noError || size != sizeof stored
+            || GetControlProperty(late, 0x74657374, 1, sizeof readBack, &size, &readBack) != noError || readBack != stored
+            || ChangeControlPropertyAttributes(late, 0x74657374, 1, 4, 0) != noError
+            || GetControlPropertyAttributes(late, 0x74657374, 1, &attributes) != noError || attributes != 4
+            || RemoveControlProperty(late, 0x74657374, 1) != noError
+            || GetControlPropertySize(late, 0x74657374, 1, &size) != propertyNotFound) {
+            printf("SetControlProperty: the property did not round-trip\n");
+            failures++;
+        }
+        Rect scrollBounds = { 0, 0, 100, 16 };
+        ControlRef scroller = NULL, focus = late;
+        if (CreateScrollBarControl(window, &scrollBounds, 3, 0, 10, 4, true, NULL, &scroller) != noError
+            || GetControl32BitValue(scroller) != 3 || GetControlViewSize(scroller) != 4
+            || SetKeyboardFocus(window, scroller, kControlFocusNextPart) != -30582
+            || SetKeyboardFocus(window, scroller, kControlFocusNoPart) != noError
+            || GetKeyboardFocus(window, &focus) != noError || focus != NULL || ClearKeyboardFocus(window) != noError) {
+            printf("CreateScrollBarControl: the bar or the focus is wrong\n");
             failures++;
         }
         DisposeWindow(window);
