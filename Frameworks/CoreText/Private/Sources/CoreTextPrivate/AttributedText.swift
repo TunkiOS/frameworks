@@ -96,7 +96,6 @@ public final class AttributedText: Sendable {
         for (place, (end, attributes)) in pieces.enumerated() where end > start {
             var style = Self.style(attributes)
             style.tag = kept.count
-            Faces.keep(attributes.font.typeface)
             if !attributes.font.cascade.isEmpty { cascades[style.font.face] = attributes.font.cascade }
             if let glyph = attributes.glyph {
                 // One glyph, where its string starts; the rest takes no room.
@@ -315,23 +314,13 @@ extension SizedFont {
     }
 }
 
-/// The typefaces of the faces that texts were shaped in.
-enum Faces {
-    private static let known = Guarded<[FontFace: Typeface]>([:])
-
-    static func keep(_ typeface: Typeface) { known { $0[typeface.face] = typeface } }
-    static func typeface(of face: FontFace) -> Typeface? { known { $0[face] } }
-}
-
 /// Finds the fonts for characters that a text's own hasn't.
 private struct Fallback: FontFallback {
     /// What fonts' own lists say to try first.
     var cascades: [FontFace: [Typeface]] = [:]
 
     func face(for character: Character, insteadOf face: FontFace, language: String?) -> FontFace? {
-        let found = Faces.typeface(of: face).flatMap { typeface(for: character, insteadOf: $0, language: language) }
-        found.map(Faces.keep)
-        return found?.face
+        Typeface.of(face).flatMap { typeface(for: character, insteadOf: $0, language: language) }?.face
     }
 
     func typeface(for character: Character, insteadOf typeface: Typeface, language: String?) -> Typeface? {

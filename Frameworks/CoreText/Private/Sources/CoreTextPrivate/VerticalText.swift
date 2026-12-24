@@ -72,7 +72,7 @@ enum VerticalText {
         }
         var rooms: [Int: Double] = [:]
         for placed in Typesetter(StyledText(utf16: text, runs: runs), shaper: shaper).line(0 ..< text.count).runs {
-            let own = placed.run.font.face == placed.run.style.font.face ? font : Faces.typeface(of: placed.run.font.face).map { SizedFont($0, size: font.size, matrix: font.matrix) } ?? font
+            let own = placed.run.font.face == placed.run.style.font.face ? font : Typeface.of(placed.run.font.face).map { SizedFont($0, size: font.size, matrix: font.matrix) } ?? font
             for glyph in placed.run.glyphs {
                 // Marks have no room of their own.
                 let room = glyph.advance == 0 ? 0 : own.verticalForm(UInt16(truncatingIfNeeded: glyph.id)).advance - glyph.advance

@@ -171,14 +171,14 @@ public struct SizedFont: Hashable, Sendable {
 
     /// How far a glyph's horizontal origin is from its vertical one.
     public func verticalTranslation(_ glyph: UInt16) -> (x: Double, y: Double) {
-        let vertical = typeface.vertical(glyph), moved = matrix(vertical.x * glyphScale, vertical.y * glyphScale)
+        let vertical = typeface.vertical(glyph), moved = matrix(vertical.origin.x * glyphScale, vertical.origin.y * glyphScale)
         return (moved.x, moved.y)
     }
 
     /// The box around a glyph of vertical text, in a line turned to run along the x axis.
     public func verticalBounds(_ glyph: UInt16) -> GlyphBounds? {
         guard let box = typeface.bounds(glyph) else { return nil }
-        let vertical = typeface.vertical(glyph), placed = box.moved(x: vertical.x, y: vertical.y)
+        let vertical = typeface.vertical(glyph), placed = box.moved(x: vertical.origin.x, y: vertical.origin.y)
         return GlyphBounds(left: -placed.top, bottom: placed.left, right: -placed.bottom, top: placed.right).scaled(by: scale).applying(matrix)
     }
 

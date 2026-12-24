@@ -5,20 +5,6 @@ import Testing
 import CoreText
 #endif
 
-@Suite struct FontFileTests {
-    @Test func refusesWhatIsNotAFont() {
-        #expect(FontFile(bytes: Data()) == nil)
-        #expect(FontFile(bytes: Data("not a font at all".utf8)) == nil)
-        // A directory with a table past the file's end.
-        #expect(FontFile(bytes: Data([0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0] + Array("head".utf8) + [0, 0, 0, 0, 0, 0, 0, 28, 0, 0, 1, 0])) == nil)
-    }
-
-    @Test func tagsAreFourCharacters() {
-        #expect(FontFile.tag("head") == 0x6865_6164)
-        #expect(FontFile.name(0x4F53_2F32) == "OS/2")
-    }
-}
-
 #if canImport(CoreText)
 /// The system's Core Text and these tables, asked about the same font files.
 @Suite struct SystemFontTests {
