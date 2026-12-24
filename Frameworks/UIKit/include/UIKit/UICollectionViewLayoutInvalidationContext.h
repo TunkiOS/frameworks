@@ -137,11 +137,4 @@ API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (NSArray<NSIndexPath *> *)indexPathsToInsertForDecorationViewOfKind:(NSString *)elementKind API_AVAILABLE(ios(7.0));
 @end
 
-@interface UICollectionViewLayout (UIEditingSymmetry)
-/// The direction the layout was written for; left to right.
-@property (nonatomic, readonly) UIUserInterfaceLayoutDirection developmentLayoutDirection;
-/// Whether the layout is mirrored in the other direction; NO here.
-@property (nonatomic, readonly) BOOL flipsHorizontallyInOppositeLayoutDirection;
-@end
-
 NS_ASSUME_NONNULL_END
