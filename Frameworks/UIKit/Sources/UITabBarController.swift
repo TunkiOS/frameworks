@@ -4,9 +4,19 @@ import UIKitPrivate
 
 @objc @implementation
 extension UITabBarController {
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A tab bar controller read from an archive or a storyboard: its bar and tabs, on top of a
+    /// controller's own values. No tab is selected until the controller appears.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UITabBarController initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeTabs(from: coder)
+    }
+
+    /// Writes the bar and the tabs after a controller's own values.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encode(tabBar, forKey: "UITabBar")
+        if let customizable = record.customizable { coder.encode(customizable, forKey: "UICustomizableViewControllers") }
+        if record.tabList == nil, let list = record.list { coder.encode(list, forKey: "UIViewControllers") }
     }
 
     /// A tab bar controller with no record.
@@ -200,7 +210,38 @@ extension UITabBarController {
     /// As the controller is about to appear, the selected controller's view is put in place.
     @objc(viewWillAppear:) public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        // QUIRK: a controller read from an archive selects its first tab only as it appears; observed by
+        // showing a decoded tab bar controller on Mac Catalyst 27.0, pinned by runContainerArchivingTests.
+        if record.index == Int.max, let list = record.list, !list.isEmpty {
+            record.index = 0
+            syncTabBar(animated: false)
+        }
         install(selectedViewController)
+    }
+}
+
+// A tab bar controller in an archive. The keys, and which values are written and read, were recorded
+// from the system's UIKit on Mac Catalyst 27.0 by archiving and decoding tab bar controllers and by
+// reading storyboards compiled by ibtool; Tests/ContainerArchivingTests.swift pins them.
+extension UITabBarController {
+    /// Reads the bar, the tabs and the ones the user may rearrange; nothing is selected yet.
+    @nonobjc fileprivate func decodeTabs(from coder: NSCoder) {
+        if let bar = coder.decodeObject(forKey: "UITabBar") as? UITabBar {
+            bar.delegate = self
+            record.bar = bar
+        }
+        if let list = coder.decodeObject(forKey: "UIViewControllers") as? [UIViewController] {
+            var wanted: [UIViewController] = []
+            for controller in list where controller !== self && !wanted.contains(where: { $0 === controller }) { wanted.append(controller) }
+            for controller in wanted {
+                if children.contains(where: { $0 === controller }) { controller.state.parent = self } else { addChild(controller) }
+            }
+            record.list = wanted
+        }
+        // QUIRK: the tabs the user may rearrange are only those the archive lists, and the bar keeps the
+        // items of its own archive until the controller appears; observed by decoding tab bar controllers
+        // on Mac Catalyst 27.0, pinned by runContainerArchivingTests.
+        record.customizable = coder.decodeObject(forKey: "UICustomizableViewControllers") as? [UIViewController]
     }
 }
 
@@ -296,6 +337,8 @@ extension UITabBarController {
     /// width is compact and there are more than five, and selects the selected tab's item.
     @nonobjc fileprivate func syncTabBar(animated: Bool) {
         guard let bar = record.bar else { return }
+        // A controller read from an archive has tabs and no selection until it appears; its bar waits too.
+        if record.index == Int.max, record.tabList == nil, record.list?.isEmpty == false { return }
         let list = record.list ?? []
         let width = viewIfLoaded?.bounds.width ?? UIScreen.main.bounds.width
         let fit = TabBarLayout.overflow(count: list.count, limit: BarSizes.isCompactWidth(width) ? TabBarLayout.compactLimit : nil)
