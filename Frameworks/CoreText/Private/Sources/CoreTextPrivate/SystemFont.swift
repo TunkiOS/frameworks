@@ -248,6 +248,24 @@ extension SizedFont {
         return face.varied([axis.tag: min(max(size, axis.minimum), axis.maximum)])
     }
 
+    /// The font with its face made to be read at its size, if it has an axis for that and is where the axis starts.
+    /// QUIRK: only there, so that the font keeps any other size a program put it at. Observed on macOS 27.0.1 with New York and the system's
+    /// fonts, opened from their files; checkOpticalSizes pins it.
+    public func settingForSize() -> SizedFont {
+        guard systemRole == nil, let axis = typeface.tables.axes.first(where: { $0.tag == FontFile.tag("opsz") }) else { return self }
+        guard isSetForSize || typeface.tables.position("opsz") == axis.defaultValue else { return self }
+        var font = self
+        (font.typeface, font.isSetForSize) = (SizedFont.set(typeface, for: size), true)
+        return font
+    }
+
+    /// Where the font was put on its axes, without what goes with its size.
+    public var chosenLocation: Typeface.Location {
+        var location = typeface.location
+        if isSetForSize { location.variations[FontFile.tag("opsz")] = nil }
+        return location
+    }
+
     /// The font of user interfaces in another width, from -1 to 1; nil for any other font.
     public func widening(_ trait: Double, in catalog: FontCatalog = .shared) -> SizedFont? {
         guard let role = systemRole, !role.isMonospaced else { return nil }
@@ -266,13 +284,15 @@ extension SizedFont {
         guard let from = face.tables.location(named: namedWidth.part + low.rawValue + end), let to = face.tables.location(named: namedWidth.part + high.rawValue + end) else {
             return SizedFont(system: SystemRole(factor < 0.5 ? low : high, isItalic: role.isItalic), size: size, width: systemWidth, in: catalog).map(taking)
         }
-        let font = SizedFont(face.varied(from.merging(to) { $0 + ($1 - $0) * factor }), size: size)
-        return taking(font).resized(to: size, in: catalog)
+        var font = taking(SizedFont(face.varied(from.merging(to) { $0 + ($1 - $0) * factor }), size: size))
+        font.isSetForSize = true
+        return font.settingForSize()
     }
 
     /// The font at another size: one of the system's is drawn differently at each.
     public func resized(to size: Double, in catalog: FontCatalog = .shared) -> SizedFont {
-        guard systemRole != nil || isTracked else { return with(size: size) }
+        if isSetForSize { return with(size: size).settingForSize() }
+        guard systemRole != nil else { return with(size: size) }
         var font = with(size: size)
         font.typeface = SizedFont.set(typeface, for: size)
         return font
@@ -325,11 +345,11 @@ extension SizedFont {
     // MARK: Tracking
 
     /// Whether its letters are set closer or further apart by its size.
-    /// QUIRK: only the font of user interfaces is, and those that stand in for it, though others have the table for it. Observed on macOS 27.0.1,
+    /// QUIRK: only the fonts of user interfaces are, and those that stand in for them, though others have the table for it. Observed on macOS 27.0.1,
     /// where the advances of Hoefler Text, Apple Chancery and PingFang SC grow with their sizes; checkTracking and checkSystemFallback pin it.
     var isTracked: Bool {
         guard let name = typeface.tables.postScriptName, name.hasPrefix("."), !name.hasPrefix(".SFNSMono") else { return false }
-        return [".SF", ".PingFangUI", ".CJKSymbolsFallback"].contains(where: name.hasPrefix)
+        return [".SF", ".NewYork", ".PingFangUI", ".CJKSymbolsFallback"].contains(where: name.hasPrefix)
     }
 
     /// How much further every letter moves the pen at this size than its glyph says, in points.
