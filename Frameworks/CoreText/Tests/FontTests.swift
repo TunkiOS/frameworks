@@ -501,3 +501,99 @@ private func checkNoFont() {
     check(function("CTFontGetUnitsPerEm", Bits.self)(nil) == 1000 && function("CTFontGetStringEncoding", Bits.self)(nil) == 0x100)
     check(function("CTFontGetMatrix", Matrix.self)(nil) == .identity)
 }
+
+/// A descriptor whose place on an axis changes is of a font's file, and keeps the places on the others.
+func checkVariedDescriptors() {
+    let weight = 0x7767_6874, width = 0x7764_7468
+    func text(_ descriptor: CTFontDescriptor, _ key: CFString) -> String? { CTFontDescriptorCopyAttribute(descriptor, key) as? String }
+    func places(_ descriptor: CTFontDescriptor) -> [Int: Double]? { CTFontDescriptorCopyAttribute(descriptor, kCTFontVariationAttribute) as? [Int: Double] }
+    func moved(_ descriptor: CTFontDescriptor, _ axis: Int, _ value: CGFloat) -> CTFontDescriptor { CTFontDescriptorCreateCopyWithVariation(descriptor, axis as CFNumber, value) }
+    let regular = descriptor([kCTFontNameAttribute: "Skia-Regular"]), black = descriptor([kCTFontNameAttribute: "Skia-Regular_Black"])
+    guard text(regular, kCTFontFamilyNameAttribute) == "Skia" else { return }
+
+    let twice = moved(moved(regular, weight, 2), width, 0.8), attributes = CTFontDescriptorCopyAttributes(twice) as! [CFString: Any]
+    check(places(twice) == [weight: 2, width: 0.8] && attributes[kCTFontNameAttribute] == nil && attributes[kCTFontURLAttribute] != nil)
+    check(text(twice, kCTFontNameAttribute) == "Skia-Regular_wght20000_wdthCCCC" && text(twice, kCTFontStyleNameAttribute) == "Weight 2 Width 0.8")
+    // One of a named style starts from its places, as programs are told them.
+    let narrow = moved(black, width, 0.8)
+    check(places(narrow) == [weight: 3.1999, width: 0.8] && text(narrow, kCTFontNameAttribute) == "Skia-Regular_wght3332C_wdthCCCC", "\(places(narrow) ?? [:])")
+    // Going where the font is changes nothing.
+    check(CTFontDescriptorCopyAttributes(moved(regular, weight, 1)) == [kCTFontNameAttribute: "Skia-Regular"] as CFDictionary)
+
+    let match = CTFontDescriptorCreateMatchingFontDescriptor(moved(regular, weight, 2), nil)!
+    check(CTFontDescriptorCopyAttributes(match) == [kCTFontNameAttribute: "Skia-Regular_wght20000_wdth", kCTFontVariationAttribute: [weight: 2]] as CFDictionary)
+    let start = CTFontDescriptorCreateMatchingFontDescriptor(moved(black, weight, 1), nil)!
+    check(CTFontDescriptorCopyAttributes(start) == [kCTFontNameAttribute: "Skia-Regular"] as CFDictionary)
+    let same = CTFontDescriptorCreateCopyWithAttributes(black, [kCTFontVariationAttribute: [:]] as CFDictionary)
+    check(CTFontDescriptorCopyAttributes(CTFontDescriptorCreateMatchingFontDescriptor(same, nil)!) == [kCTFontNameAttribute: "Skia-Regular_Black"] as CFDictionary)
+    // The system's font keeps its name wherever it is.
+    let system = moved(CTFontCopyFontDescriptor(CTFontCreateUIFontForLanguage(.system, 13, nil)!), weight, 500), font = CTFontCreateWithFontDescriptor(system, 0, nil)
+    check(CTFontCopyPostScriptName(font) as String == ".SFNS-Regular" && (CTFontCopyVariation(font) as? [Int: Double])?[weight] == 500)
+}
+
+/// A font with an axis for the size it is read at goes with its size, unless a program puts it elsewhere.
+func checkOpticalSizes() {
+    let size = 0x6F70_737A, weight = 0x7767_6874
+    guard let data = NSData(contentsOfFile: "/System/Library/Fonts/NewYork.ttf"), let plain = CTFontManagerCreateFontDescriptorFromData(data) else { return }
+    func font(_ descriptor: CTFontDescriptor, _ size: CGFloat) -> CTFont { CTFontCreateWithFontDescriptor(descriptor, size, nil) }
+    func places(_ font: CTFont) -> [Int: Double] { CTFontCopyVariation(font) as? [Int: Double] ?? [:] }
+    func told(_ font: CTFont) -> [Int: Double]? { (CTFontDescriptorCopyAttributes(CTFontCopyFontDescriptor(font)) as! [CFString: Any])[kCTFontVariationAttribute] as? [Int: Double] }
+    // From 12 points on, and where the axis starts from 256.
+    check([6, 12, 24.5, 100, 256, 300].map { places(font(plain, $0))[size] } == [12, 12, 24.5, 100, nil, nil])
+    let small = font(plain, 20)
+    check(CTFontCopyPostScriptName(small) as String == ".NewYork-Regular" && told(small) == nil)
+    check(places(CTFontCreateCopyWithAttributes(small, 40, nil, nil)) == [size: 40] && places(font(CTFontCopyFontDescriptor(small), 40)) == [size: 40])
+
+    let heavier = font(CTFontDescriptorCreateCopyWithVariation(plain, weight as CFNumber, 555), 20)
+    check(places(heavier) == [size: 20, weight: 555] && told(heavier) == [weight: 555])
+    check(places(CTFontCreateCopyWithAttributes(heavier, 40, nil, nil)) == [size: 40, weight: 555])
+
+    let chosen = font(CTFontDescriptorCreateCopyWithVariation(plain, size as CFNumber, 24), 20)
+    check(places(chosen) == [size: 24] && told(chosen) == [size: 24] && places(CTFontCreateCopyWithAttributes(chosen, 40, nil, nil)) == [size: 24])
+}
+
+/// A font that says nothing of its underline has one that goes by its heights.
+func checkUnderlines() {
+    // Heights of 457, and of 223.1 and 2.7, in points.
+    for (size, whole) in [(2048, 457), (1000, 224), (12, 3)] as [(CGFloat, CGFloat)] {
+        let skia = CTFontCreateWithName("Skia-Regular" as CFString, size, nil)
+        guard CTFontCopyPostScriptName(skia) as String == "Skia-Regular" else { return }
+        check(abs(CTFontGetUnderlineThickness(skia) - whole * 0.2361515) < 0.001, "\(CTFontGetUnderlineThickness(skia))")
+        check(abs(CTFontGetUnderlinePosition(skia) + whole * 0.472303) < 0.001, "\(CTFontGetUnderlinePosition(skia))")
+    }
+    // A matrix's height counts before rounding: 5.4 points.
+    var matrix = CGAffineTransform(scaleX: 1, y: 2)
+    let tall = CTFontCreateWithName("Skia-Regular" as CFString, 12, &matrix)
+    check(abs(CTFontGetUnderlineThickness(tall) - 6 * 0.2361515) < 0.001, "\(CTFontGetUnderlineThickness(tall))")
+}
+
+/// A font a matrix turns upside down, as for a context whose heights go down, has the heights it had.
+func checkUpsideDown() {
+    var flip = CGAffineTransform(scaleX: 1, y: -1)
+    let plain = CTFontCreateWithName("Helvetica" as CFString, 100, nil), turned = CTFontCreateWithName("Helvetica" as CFString, 100, &flip)
+    check(CTFontGetAscent(plain) > 70 && CTFontGetAscent(turned) == CTFontGetAscent(plain) && CTFontGetDescent(turned) == CTFontGetDescent(plain))
+    check(CTFontGetLeading(turned) == 0 && CTFontGetCapHeight(turned) == CTFontGetCapHeight(plain) && CTFontGetXHeight(turned) == -CTFontGetXHeight(plain))
+    // Its underline goes by its descent, of 23 points.
+    check(abs(CTFontGetUnderlineThickness(turned) - 23 * 0.2361515) < 0.001 && abs(CTFontGetUnderlinePosition(turned) + 23 * 0.472303) < 0.001)
+    func bounds(_ font: CTFont) -> (ascent: CGFloat, descent: CGFloat) {
+        var ascent: CGFloat = 0, descent: CGFloat = 0
+        let text = CFAttributedStringCreate(nil, "Ag" as CFString, [kCTFontAttributeName: font] as CFDictionary)!
+        _ = CTLineGetTypographicBounds(CTLineCreateWithAttributedString(text), &ascent, &descent, nil)
+        return (ascent, descent)
+    }
+    check(bounds(turned) == bounds(plain) && bounds(turned).ascent > 70, "\(bounds(turned))")
+}
+
+/// Letters fill as much of their em as in any font where the file has their curves as `hvgl`, which counts in parts of a unit.
+func checkCurvesSize() {
+    let font = CTFontCreateWithName("PingFangSC-Regular" as CFString, 100, nil)
+    guard CTFontCopyPostScriptName(font) as String == "PingFangSC-Regular" else { return }
+    var letters = Array("日H".utf16), glyphs = [CGGlyph](repeating: 0, count: 2), boxes = [CGRect](repeating: .zero, count: 2)
+    check(CTFontGetGlyphsForCharacters(font, &letters, &glyphs, 2))
+    CTFontGetBoundingRectsForGlyphs(font, .horizontal, glyphs, &boxes, 2)
+    for (glyph, box) in zip(glyphs, boxes) {
+        let path = CTFontCreatePathForGlyph(font, glyph, nil)?.boundingBoxOfPath ?? .zero
+        check((65 ... 95).contains(path.height) && (50 ... 90).contains(path.width), "\(glyph): \(path)")
+        check(abs(box.height - path.height) < 2 && abs(box.width - path.width) < 2, "\(glyph): \(box), \(path)")
+    }
+}
