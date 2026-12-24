@@ -25,6 +25,7 @@ enum Windows {
     static let setUp: Void = addToolboxObjectFinalizer { address in
         guard let model = WindowList.shared.forget(address) else { return }
         cleanUpCustomDefinition(of: model)
+        forgetDialog(ofWindow: address)
         disposeControls(ofWindow: address)
         WindowGroupList.shared.forgetWindow(address)
         for reference in [model.alternateTitle] where reference != 0 { release(reference) }
@@ -148,7 +149,7 @@ public func createNewWindow(_ windowClass: UInt32, _ attributes: UInt32, _ bound
 
 /// NewCWindow and NewWindow: a window of a classic definition, its storage
 /// the Window Manager's whatever the program gave.
-private func newClassicWindow(_ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ title: UnsafePointer<UInt8>?,
+func newClassicWindow(_ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ title: UnsafePointer<UInt8>?,
                               _ visible: UInt8, _ procID: Int16, _ behind: OpaquePointer?,
                               _ goAway: UInt8, _ referenceConstant: UInt) -> OpaquePointer? {
     guard let bounds, let definition = ClassicWindowDefinition(procID: procID) else { return nil }

@@ -543,6 +543,12 @@ extern Handle GetResource(ResType theType, short theID);
 extern short ResError(void);
 /// A handle's size in bytes.
 extern long GetHandleSize(Handle h);
+/// A new relocatable block of a size, or NULL.
+extern Handle NewHandle(long byteCount);
+/// Gives a handle's block a new size.
+extern void SetHandleSize(Handle h, long newSize);
+/// Frees a handle and its block.
+extern void DisposeHandle(Handle h);
 #ifdef __cplusplus
 }
 #endif

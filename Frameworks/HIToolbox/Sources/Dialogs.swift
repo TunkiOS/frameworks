@@ -1,0 +1,401 @@
+// The Dialog Manager of the 32-bit HIToolbox, off Apple platforms. A
+// DialogRef is its window's WindowRef. GraphiteDialogs keeps the dialog,
+// its items and their text and draws them; HIToolboxPrivate's
+// DialogModel keeps what C was given for the items. These functions read
+// the 'DLOG' and 'DITL' resources through CarbonCore, give the dialog's
+// controls their ControlRefs, and keep the handles and procedures only C
+// has. The modal loop (ModalDialog, DialogSelect) waits for the classic
+// Event Manager.
+#if !canImport(Darwin) && !_pointerBitWidth(_64)
+import Foundation
+import GraphiteCore
+import GraphiteDialogs
+import HIToolboxPrivate
+import HIToolboxHeaders
+
+private let noError: Int16 = 0
+private let parameterError: Int16 = -50
+/// errItemNotControl.
+private let itemNotControl: Int16 = -30596
+
+private typealias UserItemProcedure = @convention(c) (OpaquePointer?, Int16) -> Void
+
+private func model(_ dialog: OpaquePointer?) -> DialogModel? {
+    dialog.flatMap { DialogRegistry.shared.model(ofWindow: UInt(bitPattern: UnsafeRawPointer($0))) }
+}
+
+private func rect(_ rect: HIToolboxHeaders.Rect) -> GraphiteCore.Rect {
+    GraphiteCore.Rect(top: rect.top, left: rect.left, bottom: rect.bottom, right: rect.right)
+}
+
+private func rect(_ rect: GraphiteCore.Rect) -> HIToolboxHeaders.Rect {
+    HIToolboxHeaders.Rect(top: rect.top, left: rect.left, bottom: rect.bottom, right: rect.right)
+}
+
+private func pascal(_ string: UnsafePointer<UInt8>?) -> PascalString {
+    guard let string else { return PascalString() }
+    return PascalString(bytes: UnsafeBufferPointer(start: string + 1, count: Int(string[0])))
+}
+
+private func write(_ text: PascalString, to output: UnsafeMutablePointer<UInt8>?) {
+    guard let output else { return }
+    let bytes = text.bytes.prefix(255)
+    output[0] = UInt8(bytes.count)
+    for (offset, byte) in bytes.enumerated() { output[offset + 1] = byte }
+}
+
+/// A handle's bytes, or none for NULL.
+private func bytes(of handle: Handle?) -> [UInt8] {
+    guard let handle, let block = handle.pointee else { return [] }
+    let size = max(Int(HIToolboxHeaders.GetHandleSize(handle)), 0)
+    return Array(UnsafeRawBufferPointer(start: UnsafeRawPointer(block), count: size))
+}
+
+private func setBytes(_ bytes: [UInt8], of handle: Handle) {
+    HIToolboxHeaders.SetHandleSize(handle, bytes.count)
+    guard let block = handle.pointee, !bytes.isEmpty else { return }
+    bytes.withUnsafeBytes { UnsafeMutableRawPointer(block).copyMemory(from: $0.baseAddress!, byteCount: bytes.count) }
+}
+
+private func handle(at address: UInt) -> Handle? {
+    Handle(bitPattern: address)
+}
+
+// MARK: Making and disposing
+
+/// Gives each control item a ControlRef, and drops those of items that
+/// are controls no more: after the dialog is attached, and after its item
+/// list changes.
+private func syncControls(_ found: DialogModel) {
+    let window = OpaquePointer(bitPattern: found.window)
+    var kept: [Int: UInt] = [:]
+    for (number, control) in found.dialog.controls {
+        if let address = found.controls[number], controlModel(at: address)?.control === control {
+            kept[number] = address
+        } else if let address = adoptControl(control, in: window) {
+            kept[number] = address
+        }
+    }
+    for (number, address) in found.controls where kept[number] != address { dropControl(at: address) }
+    found.controls = kept
+}
+
+/// A dialog in a new window, its items from a 'DITL''s bytes and its
+/// control items' 'CNTL' resources read through CarbonCore. NULL if the
+/// window can't be made, or the items can't be read.
+private func makeDialog(bounds: UnsafePointer<HIToolboxHeaders.Rect>?, title: UnsafePointer<UInt8>?, visible: Bool,
+                        procID: Int16, behind: OpaquePointer?, goAway: Bool, reference: UInt,
+                        items: [UInt8]) -> OpaquePointer? {
+    guard let bounds, let list = try? DialogItemList(bytes: items),
+          let window = newClassicWindow(bounds, title, 0, procID, behind, goAway ? 1 : 0, reference),
+          let owner = windowModel(window) else { return nil }
+    let dialog = Dialog(kind: dialogKind(procID: procID), bounds: rect(bounds.pointee), title: pascal(title),
+                        items: list.items, reference: Int32(truncatingIfNeeded: Int(bitPattern: reference)),
+                        hasCloseBox: goAway)
+    for item in list.items where item.kind == .control {
+        guard let resource = HIToolboxHeaders.GetResource(0x434E_544C, item.resourceID) else { continue }
+        try? dialog.setControlResource(bytes(of: resource), id: item.resourceID)
+    }
+    if !visible { dialog.hide() }
+    do {
+        try dialog.attach(to: owner.window)
+    } catch {
+        disposeWindow(window)
+        return nil
+    }
+    let found = DialogModel(window: owner.address, dialog: dialog)
+    DialogRegistry.shared.add(found)
+    syncControls(found)
+    if visible { drawDialog(window) }
+    return window
+}
+
+@c(NewDialog)
+public func newDialog(_ storage: UnsafeMutableRawPointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                      _ title: UnsafePointer<UInt8>?, _ visible: UInt8, _ procID: Int16, _ behind: OpaquePointer?,
+                      _ goAway: UInt8, _ reference: UInt, _ items: Handle?) -> OpaquePointer? {
+    makeDialog(bounds: bounds, title: title, visible: visible != 0, procID: procID, behind: behind, goAway: goAway != 0,
+               reference: reference, items: bytes(of: items))
+}
+
+@c(NewColorDialog)
+public func newColorDialog(_ storage: UnsafeMutableRawPointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                           _ title: UnsafePointer<UInt8>?, _ visible: UInt8, _ procID: Int16, _ behind: OpaquePointer?,
+                           _ goAway: UInt8, _ reference: UInt, _ items: Handle?) -> OpaquePointer? {
+    newDialog(storage, bounds, title, visible, procID, behind, goAway, reference, items)
+}
+
+/// GetNewDialog: a dialog from the 'DLOG' resource of an ID and the
+/// 'DITL' it names. NULL if either is missing or can't be read.
+@c(GetNewDialog)
+public func getNewDialog(_ id: Int16, _ storage: UnsafeMutableRawPointer?, _ behind: OpaquePointer?) -> OpaquePointer? {
+    guard let resource = HIToolboxHeaders.GetResource(0x444C_4F47, id),
+          let template = try? Dialog.make(bytes: bytes(of: resource)),
+          let items = HIToolboxHeaders.GetResource(0x4449_544C, template.itemListID) else { return nil }
+    let procID: Int16
+    switch template.kind {
+    case .modal: procID = 1
+    case .movableModal: procID = 5
+    case .modeless: procID = 4
+    }
+    var bounds = rect(template.bounds)
+    let title = [UInt8(template.title.count)] + template.title.bytes
+    return title.withUnsafeBufferPointer { title in
+        makeDialog(bounds: &bounds, title: title.baseAddress, visible: template.isVisible, procID: procID, behind: behind,
+                   goAway: template.hasCloseBox, reference: UInt(bitPattern: Int(template.reference)),
+                   items: bytes(of: items))
+    }
+}
+
+/// Lets go of a dialog's model and the text handles it gave out, as its
+/// window goes, for the Window Manager.
+func forgetDialog(ofWindow window: UInt) {
+    guard let found = DialogRegistry.shared.remove(window: window) else { return }
+    for address in found.textHandles.values { HIToolboxHeaders.DisposeHandle(handle(at: address)) }
+    found.textHandles = [:]
+    found.dialog.dispose()
+}
+
+/// DisposeDialog: the dialog's window goes, and with it its controls and
+/// the items' handles.
+@c(DisposeDialog)
+public func disposeDialog(_ dialog: OpaquePointer?) {
+    guard let found = model(dialog) else { return }
+    forgetDialog(ofWindow: found.window)
+    disposeWindow(dialog)
+}
+
+@c(GetDialogWindow)
+public func getDialogWindow(_ dialog: OpaquePointer?) -> OpaquePointer? {
+    model(dialog) == nil ? nil : dialog
+}
+
+/// GetDialogFromWindow: the dialog a window is, or NULL for a window that
+/// isn't one.
+@c(GetDialogFromWindow)
+public func getDialogFromWindow(_ window: OpaquePointer?) -> OpaquePointer? {
+    model(window) == nil ? nil : window
+}
+
+@c(GetDialogPort)
+public func getDialogPort(_ dialog: OpaquePointer?) -> CGrafPtr? {
+    guard model(dialog) != nil, let owner = windowModel(dialog) else { return nil }
+    return windowPort(owner)
+}
+
+@c(SetPortDialogPort)
+public func setPortDialogPort(_ dialog: OpaquePointer?) {
+    guard let port = getDialogPort(dialog) else { return }
+    SetPort(port)
+}
+
+// MARK: Items
+
+@c(CountDITL)
+public func countDITL(_ dialog: OpaquePointer?) -> Int16 {
+    Int16(clamping: model(dialog)?.dialog.count ?? 0)
+}
+
+/// GetDialogItem: an item's type, its handle and its rectangle. The
+/// handle is a control item's ControlRef, a text item's handle of its
+/// text, a user item's drawing procedure, and NULL for anything else.
+@c(GetDialogItem)
+public func getDialogItem(_ dialog: OpaquePointer?, _ number: Int16, _ type: UnsafeMutablePointer<Int16>?,
+                          _ output: UnsafeMutablePointer<Handle?>?, _ box: UnsafeMutablePointer<HIToolboxHeaders.Rect>?) {
+    guard let found = model(dialog), let item = found.dialog.item(Int(number)) else { return }
+    type?.pointee = Int16(item.typeByte)
+    box?.pointee = rect(item.bounds)
+    guard let output else { return }
+    let index = Int(number)
+    switch item.kind {
+    case _ where found.controls[index] != nil:
+        output.pointee = handle(at: found.controls[index]!)
+    case .staticText, .editText:
+        if found.textHandles[index] == nil, let made = HIToolboxHeaders.NewHandle(0) {
+            found.textHandles[index] = UInt(bitPattern: made)
+        }
+        let made = found.textHandles[index].flatMap(handle(at:))
+        if let made { setBytes(item.text.bytes, of: made) }
+        output.pointee = made
+    case .userItem:
+        output.pointee = found.userProcedures[index].flatMap(handle(at:))
+    default:
+        output.pointee = nil
+    }
+}
+
+/// SetDialogItem: an item's type and rectangle, and for a user item its
+/// drawing procedure. A control item keeps its control; a text item keeps
+/// its text.
+@c(SetDialogItem)
+public func setDialogItem(_ dialog: OpaquePointer?, _ number: Int16, _ type: Int16, _ itemHandle: Handle?,
+                          _ box: UnsafePointer<HIToolboxHeaders.Rect>?) {
+    guard let found = model(dialog), var item = found.dialog.item(Int(number)) else { return }
+    let (kind, isEnabled) = DialogItemKind.from(typeByte: UInt8(truncatingIfNeeded: type))
+    item.kind = kind
+    item.isEnabled = isEnabled
+    if let box { item.bounds = rect(box.pointee) }
+    found.dialog.setItem(Int(number), to: item)
+    if kind == .userItem {
+        found.userProcedures[Int(number)] = itemHandle.map { UInt(bitPattern: $0) }
+    } else {
+        found.userProcedures[Int(number)] = nil
+    }
+    syncControls(found)
+}
+
+@c(GetDialogItemAsControl)
+public func getDialogItemAsControl(_ dialog: OpaquePointer?, _ number: Int16,
+                                   _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int16 {
+    guard let found = model(dialog) else { return parameterError }
+    guard let address = found.controls[Int(number)] else { return itemNotControl }
+    output?.pointee = OpaquePointer(bitPattern: address)
+    return noError
+}
+
+@c(FindDialogItem)
+public func findDialogItem(_ dialog: OpaquePointer?, _ point: HIToolboxHeaders.Point) -> Int16 {
+    model(dialog)?.findItem(at: GraphiteCore.Point(v: point.v, h: point.h)) ?? -1
+}
+
+@c(HideDialogItem)
+public func hideDialogItem(_ dialog: OpaquePointer?, _ number: Int16) {
+    guard let found = model(dialog), let owner = windowModel(dialog),
+          let bounds = found.dialog.itemBounds(Int(number)) else { return }
+    found.dialog.hideItem(Int(number))
+    owner.window.port.perform(.erase, rect: bounds)
+    owner.window.invalidate(bounds)
+}
+
+@c(ShowDialogItem)
+public func showDialogItem(_ dialog: OpaquePointer?, _ number: Int16) {
+    guard let found = model(dialog) else { return }
+    found.dialog.showItem(Int(number))
+    drawItem(found, Int(number))
+}
+
+// MARK: Text
+
+/// GetDialogItemText: a text item's text, by the handle GetDialogItem gave
+/// for it; for any other handle, its bytes.
+@c(GetDialogItemText)
+public func getDialogItemText(_ item: Handle?, _ text: UnsafeMutablePointer<UInt8>?) {
+    guard let item else { return }
+    if let (found, number) = DialogRegistry.shared.owner(ofTextHandle: UInt(bitPattern: item)) {
+        write(found.dialog.text(of: number) ?? "", to: text)
+    } else {
+        write(PascalString(bytes: bytes(of: item).prefix(255)), to: text)
+    }
+}
+
+/// SetDialogItemText: a text item's text, drawn at once; any other handle
+/// just takes the bytes.
+@c(SetDialogItemText)
+public func setDialogItemText(_ item: Handle?, _ text: UnsafePointer<UInt8>?) {
+    guard let item else { return }
+    let value = pascal(text)
+    setBytes(value.bytes, of: item)
+    guard let (found, number) = DialogRegistry.shared.owner(ofTextHandle: UInt(bitPattern: item)) else { return }
+    found.dialog.setText(value, of: number)
+    drawItem(found, number)
+}
+
+@c(SelectDialogItemText)
+public func selectDialogItemText(_ dialog: OpaquePointer?, _ number: Int16, _ start: Int16, _ end: Int16) {
+    guard let found = model(dialog) else { return }
+    let lower = Int(max(start, 0))
+    found.dialog.selectText(of: Int(number), range: lower..<max(lower, Int(end)))
+}
+
+@c(GetDialogKeyboardFocusItem)
+public func getDialogKeyboardFocusItem(_ dialog: OpaquePointer?) -> Int16 {
+    model(dialog)?.keyboardFocusItem ?? -1
+}
+
+@c(ParamText)
+public func paramText(_ p0: UnsafePointer<UInt8>?, _ p1: UnsafePointer<UInt8>?, _ p2: UnsafePointer<UInt8>?,
+                      _ p3: UnsafePointer<UInt8>?) {
+    DialogRegistry.shared.setParamText([p0, p1, p2, p3].map(pascal))
+}
+
+@c(GetParamText)
+public func getParamText(_ p0: UnsafeMutablePointer<UInt8>?, _ p1: UnsafeMutablePointer<UInt8>?,
+                         _ p2: UnsafeMutablePointer<UInt8>?, _ p3: UnsafeMutablePointer<UInt8>?) {
+    for (string, output) in zip(DialogRegistry.shared.paramText, [p0, p1, p2, p3]) { write(string, to: output) }
+}
+
+// MARK: Default and cancel items
+
+@c(SetDialogDefaultItem)
+public func setDialogDefaultItem(_ dialog: OpaquePointer?, _ number: Int16) -> Int16 {
+    guard let found = model(dialog) else { return parameterError }
+    found.dialog.defaultItem = Int(number)
+    return noError
+}
+
+@c(GetDialogDefaultItem)
+public func getDialogDefaultItem(_ dialog: OpaquePointer?) -> Int16 {
+    Int16(clamping: model(dialog)?.dialog.defaultItem ?? 0)
+}
+
+@c(SetDialogCancelItem)
+public func setDialogCancelItem(_ dialog: OpaquePointer?, _ number: Int16) -> Int16 {
+    guard let found = model(dialog) else { return parameterError }
+    found.dialog.cancelItem = Int(number)
+    return noError
+}
+
+@c(GetDialogCancelItem)
+public func getDialogCancelItem(_ dialog: OpaquePointer?) -> Int16 {
+    Int16(clamping: model(dialog)?.dialog.cancelItem ?? 0)
+}
+
+@c(SetDialogTracksCursor)
+public func setDialogTracksCursor(_ dialog: OpaquePointer?, _ tracks: UInt8) -> Int16 {
+    guard let found = model(dialog) else { return parameterError }
+    found.tracksCursor = tracks != 0
+    return noError
+}
+
+// MARK: Drawing
+
+/// Calls a user item's drawing procedure with the dialog's port current.
+private func drawUserItem(_ found: DialogModel, _ number: Int) {
+    guard let address = found.userProcedures[number], address != 0,
+          !found.dialog.hiddenItems.contains(number),
+          let port = getDialogPort(OpaquePointer(bitPattern: found.window)) else { return }
+    var previous: GrafPtr?
+    GetPort(&previous)
+    SetPort(port)
+    unsafeBitCast(UnsafeRawPointer(bitPattern: address)!, to: UserItemProcedure.self)(
+        OpaquePointer(bitPattern: found.window), Int16(clamping: number))
+    if let previous { SetPort(previous) }
+}
+
+private func drawItem(_ found: DialogModel, _ number: Int) {
+    guard let owner = windowModel(OpaquePointer(bitPattern: found.window)) else { return }
+    found.dialog.drawItem(number, in: owner.window.port)
+    drawUserItem(found, number)
+}
+
+/// DrawDialog: every shown item, in its order, user items by their
+/// procedures.
+@c(DrawDialog)
+public func drawDialog(_ dialog: OpaquePointer?) {
+    guard let found = model(dialog) else { return }
+    for index in 0..<found.dialog.count { drawItem(found, index + 1) }
+}
+
+/// UpdateDialog: the items whose rectangles meet the region's bounds.
+@c(UpdateDialog)
+public func updateDialog(_ dialog: OpaquePointer?, _ region: RgnHandle?) {
+    guard let found = model(dialog) else { return }
+    guard let region else { return drawDialog(dialog) }
+    var bounds = HIToolboxHeaders.Rect()
+    GetRegionBounds(region, &bounds)
+    let area = rect(bounds)
+    for (index, item) in found.dialog.itemList.items.enumerated() where item.bounds.intersects(area) {
+        drawItem(found, index + 1)
+    }
+}
+#endif

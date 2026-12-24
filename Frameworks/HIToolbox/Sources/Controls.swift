@@ -42,6 +42,30 @@ private enum Controls {
     }
 }
 
+/// A control GraphiteDialogs made for a dialog's item, given an object
+/// and kept with its window's controls, for the Dialog Manager.
+func adoptControl(_ control: Control, in window: OpaquePointer?) -> UInt? {
+    _ = Controls.setUp
+    guard let owner = windowModel(window),
+          let object = makeToolboxObject(classIdentifier: "com.apple.HIView") else { return nil }
+    let model = ControlModel(address: object.address, window: owner.address, control: control,
+                             procID: control.kind?.definitionID)
+    ControlRegistry.shared.add(model)
+    return object.address
+}
+
+/// The control an object address is, for the Dialog Manager.
+func controlModel(at address: UInt) -> ControlModel? {
+    ControlRegistry.shared.model(at: address)
+}
+
+/// Takes a control out of its window and releases its object, for the
+/// Dialog Manager when an item stops being a control.
+func dropControl(at address: UInt) {
+    guard let found = ControlRegistry.shared.model(at: address) else { return }
+    Controls.free(ControlRegistry.shared.remove(found))
+}
+
 /// Disposes of a window's controls as the window goes, for the Window
 /// Manager.
 func disposeControls(ofWindow window: UInt) {
