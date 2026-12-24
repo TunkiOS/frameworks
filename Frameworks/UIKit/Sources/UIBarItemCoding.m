@@ -20,17 +20,3 @@
 }
 
 @end
-
-// Written here: overriding a method of a superclass's category is not
-// possible in Swift.
-@implementation UITabBarController (UITabBarControllerCoding)
-
-- (void)encodeWithCoder:(NSCoder *)coder {
-    [super encodeWithCoder:coder];
-    [coder encodeObject:self.viewControllers forKey:@"UIViewControllers"];
-    if (self.customizableViewControllers != nil) {
-        [coder encodeObject:self.customizableViewControllers forKey:@"UICustomizableViewControllers"];
-    }
-}
-
-@end
