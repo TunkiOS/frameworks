@@ -29,6 +29,20 @@ public enum ClassicTheme {
     /// ThemeButtonValue: kThemeButtonOn and kThemeButtonMixed both draw the
     /// button set.
     public static func isOn(buttonValue: UInt16) -> Bool { buttonValue == 1 || buttonValue == 2 }
+
+    /// ThemeTrackEnableState as a drawing state: kThemeTrackDisabled and
+    /// kThemeTrackNothingToScroll draw unavailable, kThemeTrackInactive
+    /// inactive.
+    public static func trackState(enable: UInt8) -> ThemeDrawState {
+        switch enable {
+        case 1, 2: return .unavailable
+        case 3: return .inactive
+        default: return .active
+        }
+    }
+
+    /// kThemeTrackNothingToScroll: a scroll bar whose arrows do nothing.
+    public static func hasNothingToScroll(enable: UInt8) -> Bool { enable == 2 }
 }
 
 /// What GetThemeDrawingState saves of a port, and SetThemeDrawingState
