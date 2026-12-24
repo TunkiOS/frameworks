@@ -230,7 +230,7 @@ public func activateTextService(_ instance: ComponentInstance?) -> Int32 { badCo
 public func deactivateTextService(_ instance: ComponentInstance?) -> Int32 { badComponentInstance }
 
 @c(GetTextServiceMenu)
-public func getTextServiceMenu(_ instance: ComponentInstance?, _ menu: UnsafeMutablePointer<MenuRef?>?) -> Int32 {
+public func getTextServiceMenu(_ instance: ComponentInstance?, _ menu: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
     badComponentInstance
 }
 
