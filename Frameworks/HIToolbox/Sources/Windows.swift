@@ -20,23 +20,25 @@ private let memoryFullError: Int32 = -108
 
 // MARK: Windows and their objects
 
-private enum Windows {
+enum Windows {
     /// The windows' object finalizer, installed with the first window.
     static let setUp: Void = addToolboxObjectFinalizer { address in
         guard let model = WindowList.shared.forget(address) else { return }
+        cleanUpCustomDefinition(of: model)
         WindowGroupList.shared.forgetWindow(address)
         for reference in [model.alternateTitle] where reference != 0 { release(reference) }
     }
 
     /// A new window with its object, in front of the others of its layer.
     static func make(windowClass: GraphiteWindows.WindowClass, attributes: GraphiteWindows.WindowAttributes, content: GraphiteCore.Rect,
-                     title: PascalString = PascalString(), procID: Int16? = nil) -> Result<WindowModel, ToolboxStatus> {
+                     title: PascalString = PascalString(), procID: Int16? = nil,
+                     definition: (any WindowDefinition)? = nil) -> Result<WindowModel, ToolboxStatus> {
         _ = setUp
         let window: Window
         do throws(MacError) {
             window = try WindowList.shared.manager.newWindow(
                 windowClass: windowClass, attributes: attributes, bounds: content, title: title,
-                definition: procID.flatMap(ClassicWindowDefinition.init(procID:)))
+                definition: definition ?? procID.flatMap(ClassicWindowDefinition.init(procID:)))
         } catch {
             return .failure(ToolboxStatus(error.code))
         }
