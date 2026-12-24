@@ -4,6 +4,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// A selection of TextKit 2: ranges, with the affinity and granularity they
 /// were made with, and the attributes typing there would use.
 API_UNAVAILABLE(macCatalyst) @interface NSTextSelection : NSObject <NSSecureCoding>
@@ -35,5 +38,7 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextSelection : NSObject <NSSecureCodi
 /// A selection of other ranges with this one's affinity and granularity.
 - (nonnull NSTextSelection *)textSelectionWithTextRanges:(nonnull NSArray<NSTextRange *> *)textRanges NS_SWIFT_NAME(textSelection(_:)) API_UNAVAILABLE(macCatalyst);
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END
