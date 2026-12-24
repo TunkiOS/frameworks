@@ -1464,19 +1464,18 @@ Declarations reported missing:
   `NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection`
   case of the SDK's anonymous enum, and the `UI_USER_INTERFACE_IDIOM` macro.
 
-Swift declarations reported missing or changed (147, from 203), all scan
+Swift declarations reported missing or changed (103, from 203), all scan
 artefacts or differences in how the same entry points are written:
 
-- 106 stored properties of the SDK's resilient structs are computed here,
-  or computed properties of the SDK's are stored here (cell accessories,
-  list and content configurations, `UIImageReader.Configuration`). The same
-  accessors are reached either way. Three more of the SDK's `let`s,
-  `UICellAccessory.accessoryType` and `CustomViewConfiguration`'s
-  `customView` and `placement`, are read from the Objective-C object the
-  struct wraps. The constants that could be stored (`standardDimension`,
-  `automaticInsets`, `UIImageReader.default`,
-  `openNotificationSettingsURLString` and `ContentHuggingElements`) now
-  are, and their getters are still exported.
+- 65 stored properties of the SDK's resilient structs are computed here,
+  or computed properties of the SDK's are stored here (list and content
+  configurations, `UICellConfigurationState`, `UIImageReader.Configuration`).
+  The same accessors are reached either way. The cell accessory values
+  store their fields as the SDK's do, in the same order and with the same
+  private fields, so reflection shows the same thing. The constants that
+  could be stored (`standardDimension`, `automaticInsets`,
+  `UIImageReader.default`, `openNotificationSettingsURLString` and
+  `ContentHuggingElements`) now are, and their getters are still exported.
 - 34 `hashValue`, `hash(into:)` and `==` members the compiler synthesizes:
   the SDK's interface prints them, ours does not, but the symbols are
   exported (`UICellAccessory.DisplayedState.hashValue` is in the binary).

@@ -125,5 +125,6 @@ runSendableValueTests()
 MainActor.assumeIsolated { runDeclarationAttributeTests() }
 runBodyIdentifiableTests()
 runCollectionControllerNilTests()
+MainActor.assumeIsolated { runCellAccessoryReflectionTests() }
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)

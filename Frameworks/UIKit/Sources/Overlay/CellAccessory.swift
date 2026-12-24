@@ -1,19 +1,22 @@
 // The Swift side of cell accessories: values over the Objective-C accessories that
-// `UICellAccessory.swift` implements. Each options value holds a new accessory of its kind, so it
-// starts from that kind's defaults; the factories copy it and set when it shows.
+// `UICellAccessory.swift` implements. Each options value stores its settings as plain fields,
+// starting from the defaults of a new accessory of its kind; the factories make a new accessory
+// from them and set when it shows.
+//
+// The stored fields, their order and the private ones are what reflection shows: `print`, `dump`
+// and `Mirror` list them, so they follow what those print for the system's values.
 import Foundation
 
-/// Copies an accessory before a change when another value shares it.
-private func _uniqueAccessory<T: __UICellAccessory>(_ object: inout T) -> T {
-  if !isKnownUniquelyReferenced(&object) { object = object.copy() as! T }
-  return object
-}
-
-/// An accessory of a factory: a copy of the options' object, shown in a state.
-private func _made(_ object: __UICellAccessory, _ displayed: UIKit.UICellAccessory.DisplayedState) -> UIKit.UICellAccessory {
-  let made = object.copy() as! __UICellAccessory
-  made.state = displayed._raw
-  return UIKit.UICellAccessory(_object: made)
+/// Sets the settings every kind shares on a new accessory and wraps it, shown in a state.
+private func _made(
+  _ object: __UICellAccessory, _ displayed: UIKit.UICellAccessory.DisplayedState,
+  isHidden: Swift.Bool, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension, tintColor: UIColor?
+) -> UIKit.UICellAccessory {
+  object.state = displayed._raw
+  object.hiddenFlag = isHidden
+  object.width = reservedLayoutWidth._width
+  object.tint = tintColor
+  return UIKit.UICellAccessory(_object: object)
 }
 
 @available(iOS 14.0, tvOS 14.0, *)
@@ -69,251 +72,220 @@ public struct UICellAccessory {
       if _width == 0 { self = .actual } else if _width == __UICellAccessoryStandardDimension { self = .standard } else { self = .custom(_width) }
     }
   }
-  var _object: __UICellAccessory
-  init(_object: __UICellAccessory) { self._object = _object }
+  /// How an accessory's symbol takes on the tint. Only the automatic treatment is reachable
+  /// through the public API, so it is the only case.
+  enum _MonochromaticTreatment {
+    /// The treatment the accessory picks itself.
+    case automatic
+  }
+  /// The accessory's kind.
+  public let accessoryType: UIKit.UICellAccessory.AccessoryType
+  // QUIRK: an accessory reflects two stored fields, `accessoryType` and then `_impl`, the
+  // Objective-C accessory; observed with Mirror(reflecting:), print and dump on
+  // `UICellAccessory.checkmark()` and others on Mac Catalyst 27.0, pinned by
+  // runCellAccessoryReflectionTests.
+  let _impl: __UICellAccessory
+  /// The Objective-C accessory.
+  var _object: __UICellAccessory { _impl }
+  init(_object: __UICellAccessory) {
+    accessoryType = Self._accessoryType(of: _object)
+    _impl = _object
+  }
   /// How a disclosure indicator looks.
   public struct DisclosureIndicatorOptions {
-    var _object: __UICellAccessoryDisclosureIndicator
     /// Whether the accessory is hidden while keeping its space.
-    public var isHidden: Swift.Bool {
-      get { _object.hiddenFlag }
-      set { _uniqueAccessory(&_object).hiddenFlag = newValue }
-    }
+    public var isHidden: Swift.Bool
     /// The width kept for the accessory.
-    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension {
-      get { LayoutDimension(_width: _object.width) }
-      set { _uniqueAccessory(&_object).width = newValue._width }
-    }
+    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension
     /// The accessory's tint; nil for the cell's.
-    public var tintColor: UIColor? {
-      get { _object.tint }
-      set { _uniqueAccessory(&_object).tint = newValue }
-    }
+    public var tintColor: UIColor?
+    // QUIRK: the options reflect a private `_monochromaticTreatment` field, `.automatic`, after the
+    // public ones; observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var _monochromaticTreatment = _MonochromaticTreatment.automatic
     /// Options with the accessory's defaults, except where given.
     public init(isHidden: Swift.Bool? = nil, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension? = nil, tintColor: UIColor? = nil) {
-      _object = __UICellAccessoryDisclosureIndicator()
-      if let isHidden { _object.hiddenFlag = isHidden }
-      if let reservedLayoutWidth { _object.width = reservedLayoutWidth._width }
-      _object.tint = tintColor
+      let fresh = __UICellAccessoryDisclosureIndicator()
+      self.isHidden = isHidden ?? fresh.hiddenFlag
+      self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: fresh.width)
+      self.tintColor = tintColor
     }
   }
   /// A chevron that shows the cell leads somewhere.
   public static func disclosureIndicator(displayed: UIKit.UICellAccessory.DisplayedState = .always, options: UIKit.UICellAccessory.DisclosureIndicatorOptions = DisclosureIndicatorOptions()) -> UIKit.UICellAccessory {
-    _made(options._object, displayed)
+    _made(__UICellAccessoryDisclosureIndicator(), displayed, isHidden: options.isHidden, reservedLayoutWidth: options.reservedLayoutWidth, tintColor: options.tintColor)
   }
   @available(iOS 15.4, tvOS 15.4, *)
   @available(watchOS, unavailable)
   /// How a detail button looks.
   public struct DetailOptions {
-    var _object: __UICellAccessoryDetail
     /// Whether the accessory is hidden while keeping its space.
-    public var isHidden: Swift.Bool {
-      get { _object.hiddenFlag }
-      set { _uniqueAccessory(&_object).hiddenFlag = newValue }
-    }
+    public var isHidden: Swift.Bool
     /// The width kept for the accessory.
-    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension {
-      get { LayoutDimension(_width: _object.width) }
-      set { _uniqueAccessory(&_object).width = newValue._width }
-    }
+    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension
     /// The accessory's tint; nil for the cell's.
-    public var tintColor: UIColor? {
-      get { _object.tint }
-      set { _uniqueAccessory(&_object).tint = newValue }
-    }
+    public var tintColor: UIColor?
+    // QUIRK: the options reflect a private `_monochromaticTreatment` field, `.automatic`, after the
+    // public ones; observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var _monochromaticTreatment = _MonochromaticTreatment.automatic
     /// Options with the accessory's defaults, except where given.
     public init(isHidden: Swift.Bool? = nil, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension? = nil, tintColor: UIColor? = nil) {
-      _object = __UICellAccessoryDetail()
-      if let isHidden { _object.hiddenFlag = isHidden }
-      if let reservedLayoutWidth { _object.width = reservedLayoutWidth._width }
-      _object.tint = tintColor
+      let fresh = __UICellAccessoryDetail()
+      self.isHidden = isHidden ?? fresh.hiddenFlag
+      self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: fresh.width)
+      self.tintColor = tintColor
     }
   }
   /// A button that shows details of the cell's item.
   @available(iOS 15.4, tvOS 15.4, *)
   @available(watchOS, unavailable)
   public static func detail(displayed: UIKit.UICellAccessory.DisplayedState = .always, options: UIKit.UICellAccessory.DetailOptions = DetailOptions(), actionHandler: UIKit.UICellAccessory.ActionHandler? = nil) -> UIKit.UICellAccessory {
-    let made = _made(options._object, displayed)
-    (made._object as! __UICellAccessoryDetail).handler = actionHandler
-    return made
+    let made = __UICellAccessoryDetail()
+    made.handler = actionHandler
+    return _made(made, displayed, isHidden: options.isHidden, reservedLayoutWidth: options.reservedLayoutWidth, tintColor: options.tintColor)
   }
   /// How a checkmark looks.
   public struct CheckmarkOptions {
-    var _object: __UICellAccessoryCheckmark
     /// Whether the accessory is hidden while keeping its space.
-    public var isHidden: Swift.Bool {
-      get { _object.hiddenFlag }
-      set { _uniqueAccessory(&_object).hiddenFlag = newValue }
-    }
+    public var isHidden: Swift.Bool
     /// The width kept for the accessory.
-    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension {
-      get { LayoutDimension(_width: _object.width) }
-      set { _uniqueAccessory(&_object).width = newValue._width }
-    }
+    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension
     /// The accessory's tint; nil for the cell's.
-    public var tintColor: UIColor? {
-      get { _object.tint }
-      set { _uniqueAccessory(&_object).tint = newValue }
-    }
+    public var tintColor: UIColor?
+    // QUIRK: the options reflect a private `_monochromaticTreatment` field, `.automatic`, after the
+    // public ones; observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var _monochromaticTreatment = _MonochromaticTreatment.automatic
     /// Options with the accessory's defaults, except where given.
     public init(isHidden: Swift.Bool? = nil, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension? = nil, tintColor: UIColor? = nil) {
-      _object = __UICellAccessoryCheckmark()
-      if let isHidden { _object.hiddenFlag = isHidden }
-      if let reservedLayoutWidth { _object.width = reservedLayoutWidth._width }
-      _object.tint = tintColor
+      let fresh = __UICellAccessoryCheckmark()
+      self.isHidden = isHidden ?? fresh.hiddenFlag
+      self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: fresh.width)
+      self.tintColor = tintColor
     }
   }
   /// A checkmark.
   public static func checkmark(displayed: UIKit.UICellAccessory.DisplayedState = .always, options: UIKit.UICellAccessory.CheckmarkOptions = CheckmarkOptions()) -> UIKit.UICellAccessory {
-    _made(options._object, displayed)
+    _made(__UICellAccessoryCheckmark(), displayed, isHidden: options.isHidden, reservedLayoutWidth: options.reservedLayoutWidth, tintColor: options.tintColor)
   }
   /// How a delete button looks.
   public struct DeleteOptions {
-    var _object: __UICellAccessoryDelete
     /// Whether the accessory is hidden while keeping its space.
-    public var isHidden: Swift.Bool {
-      get { _object.hiddenFlag }
-      set { _uniqueAccessory(&_object).hiddenFlag = newValue }
-    }
+    public var isHidden: Swift.Bool
     /// The width kept for the accessory.
-    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension {
-      get { LayoutDimension(_width: _object.width) }
-      set { _uniqueAccessory(&_object).width = newValue._width }
-    }
+    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension
     /// The accessory's tint; nil for the cell's.
-    public var tintColor: UIColor? {
-      get { _object.tint }
-      set { _uniqueAccessory(&_object).tint = newValue }
-    }
+    public var tintColor: UIColor?
     /// The accessory's background; nil for the standard one.
-    public var backgroundColor: UIColor? {
-      get { _object.background }
-      set { _uniqueAccessory(&_object).background = newValue }
-    }
+    public var backgroundColor: UIColor?
+    // QUIRK: the options reflect a private `_monochromaticTreatment` field, `.automatic`, after the
+    // public ones; observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var _monochromaticTreatment = _MonochromaticTreatment.automatic
     /// Options with the accessory's defaults, except where given.
     public init(isHidden: Swift.Bool? = nil, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension? = nil, tintColor: UIColor? = nil, backgroundColor: UIColor? = nil) {
-      _object = __UICellAccessoryDelete()
-      if let isHidden { _object.hiddenFlag = isHidden }
-      if let reservedLayoutWidth { _object.width = reservedLayoutWidth._width }
-      _object.tint = tintColor
-      _object.background = backgroundColor
+      let fresh = __UICellAccessoryDelete()
+      self.isHidden = isHidden ?? fresh.hiddenFlag
+      self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: fresh.width)
+      self.tintColor = tintColor
+      self.backgroundColor = backgroundColor
     }
   }
   /// A button that deletes the cell's item, shown while editing.
   public static func delete(displayed: UIKit.UICellAccessory.DisplayedState = .whenEditing, options: UIKit.UICellAccessory.DeleteOptions = DeleteOptions(), actionHandler: UIKit.UICellAccessory.ActionHandler? = nil) -> UIKit.UICellAccessory {
-    let made = _made(options._object, displayed)
-    (made._object as! __UICellAccessoryDelete).handler = actionHandler
-    return made
+    let made = __UICellAccessoryDelete()
+    made.background = options.backgroundColor
+    made.handler = actionHandler
+    return _made(made, displayed, isHidden: options.isHidden, reservedLayoutWidth: options.reservedLayoutWidth, tintColor: options.tintColor)
   }
   /// How an insert button looks.
   public struct InsertOptions {
-    var _object: __UICellAccessoryInsert
     /// Whether the accessory is hidden while keeping its space.
-    public var isHidden: Swift.Bool {
-      get { _object.hiddenFlag }
-      set { _uniqueAccessory(&_object).hiddenFlag = newValue }
-    }
+    public var isHidden: Swift.Bool
     /// The width kept for the accessory.
-    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension {
-      get { LayoutDimension(_width: _object.width) }
-      set { _uniqueAccessory(&_object).width = newValue._width }
-    }
+    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension
     /// The accessory's tint; nil for the cell's.
-    public var tintColor: UIColor? {
-      get { _object.tint }
-      set { _uniqueAccessory(&_object).tint = newValue }
-    }
+    public var tintColor: UIColor?
     /// The accessory's background; nil for the standard one.
-    public var backgroundColor: UIColor? {
-      get { _object.background }
-      set { _uniqueAccessory(&_object).background = newValue }
-    }
+    public var backgroundColor: UIColor?
+    // QUIRK: the options reflect a private `_monochromaticTreatment` field, `.automatic`, after the
+    // public ones; observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var _monochromaticTreatment = _MonochromaticTreatment.automatic
     /// Options with the accessory's defaults, except where given.
     public init(isHidden: Swift.Bool? = nil, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension? = nil, tintColor: UIColor? = nil, backgroundColor: UIColor? = nil) {
-      _object = __UICellAccessoryInsert()
-      if let isHidden { _object.hiddenFlag = isHidden }
-      if let reservedLayoutWidth { _object.width = reservedLayoutWidth._width }
-      _object.tint = tintColor
-      _object.background = backgroundColor
+      let fresh = __UICellAccessoryInsert()
+      self.isHidden = isHidden ?? fresh.hiddenFlag
+      self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: fresh.width)
+      self.tintColor = tintColor
+      self.backgroundColor = backgroundColor
     }
   }
   /// A button that inserts an item, shown while editing.
   public static func insert(displayed: UIKit.UICellAccessory.DisplayedState = .whenEditing, options: UIKit.UICellAccessory.InsertOptions = InsertOptions(), actionHandler: UIKit.UICellAccessory.ActionHandler? = nil) -> UIKit.UICellAccessory {
-    let made = _made(options._object, displayed)
-    (made._object as! __UICellAccessoryInsert).handler = actionHandler
-    return made
+    let made = __UICellAccessoryInsert()
+    made.background = options.backgroundColor
+    made.handler = actionHandler
+    return _made(made, displayed, isHidden: options.isHidden, reservedLayoutWidth: options.reservedLayoutWidth, tintColor: options.tintColor)
   }
   /// How a reorder handle looks.
   public struct ReorderOptions {
-    var _object: __UICellAccessoryReorder
     /// Whether the accessory is hidden while keeping its space.
-    public var isHidden: Swift.Bool {
-      get { _object.hiddenFlag }
-      set { _uniqueAccessory(&_object).hiddenFlag = newValue }
-    }
+    public var isHidden: Swift.Bool
     /// The width kept for the accessory.
-    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension {
-      get { LayoutDimension(_width: _object.width) }
-      set { _uniqueAccessory(&_object).width = newValue._width }
-    }
+    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension
     /// The accessory's tint; nil for the cell's.
-    public var tintColor: UIColor? {
-      get { _object.tint }
-      set { _uniqueAccessory(&_object).tint = newValue }
-    }
+    public var tintColor: UIColor?
     /// Whether a line separates the handle from the cell's content.
-    public var showsVerticalSeparator: Swift.Bool {
-      get { _object.separator }
-      set { _uniqueAccessory(&_object).separator = newValue }
-    }
+    public var showsVerticalSeparator: Swift.Bool
+    // QUIRK: the options reflect a private `_monochromaticTreatment` field, `.automatic`, after the
+    // public ones; observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var _monochromaticTreatment = _MonochromaticTreatment.automatic
     /// Options with the accessory's defaults, except where given.
     public init(isHidden: Swift.Bool? = nil, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension? = nil, tintColor: UIColor? = nil, showsVerticalSeparator: Swift.Bool? = nil) {
-      _object = __UICellAccessoryReorder()
-      if let isHidden { _object.hiddenFlag = isHidden }
-      if let reservedLayoutWidth { _object.width = reservedLayoutWidth._width }
-      _object.tint = tintColor
-      if let showsVerticalSeparator { _object.separator = showsVerticalSeparator }
+      let fresh = __UICellAccessoryReorder()
+      self.isHidden = isHidden ?? fresh.hiddenFlag
+      self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: fresh.width)
+      self.tintColor = tintColor
+      self.showsVerticalSeparator = showsVerticalSeparator ?? fresh.separator
     }
   }
   /// A handle that moves the cell, shown while editing.
   public static func reorder(displayed: UIKit.UICellAccessory.DisplayedState = .whenEditing, options: UIKit.UICellAccessory.ReorderOptions = ReorderOptions()) -> UIKit.UICellAccessory {
-    _made(options._object, displayed)
+    let made = __UICellAccessoryReorder()
+    made.separator = options.showsVerticalSeparator
+    return _made(made, displayed, isHidden: options.isHidden, reservedLayoutWidth: options.reservedLayoutWidth, tintColor: options.tintColor)
   }
   /// How a selection circle looks.
   public struct MultiselectOptions {
-    var _object: __UICellAccessoryMultiselect
     /// Whether the accessory is hidden while keeping its space.
-    public var isHidden: Swift.Bool {
-      get { _object.hiddenFlag }
-      set { _uniqueAccessory(&_object).hiddenFlag = newValue }
-    }
+    public var isHidden: Swift.Bool
     /// The width kept for the accessory.
-    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension {
-      get { LayoutDimension(_width: _object.width) }
-      set { _uniqueAccessory(&_object).width = newValue._width }
-    }
+    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension
     /// The accessory's tint; nil for the cell's.
-    public var tintColor: UIColor? {
-      get { _object.tint }
-      set { _uniqueAccessory(&_object).tint = newValue }
-    }
+    public var tintColor: UIColor?
     /// The accessory's background; nil for the standard one.
-    public var backgroundColor: UIColor? {
-      get { _object.background }
-      set { _uniqueAccessory(&_object).background = newValue }
-    }
+    public var backgroundColor: UIColor?
+    // QUIRK: the options reflect a private `_monochromaticTreatment` field, `.automatic`, after the
+    // public ones; observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var _monochromaticTreatment = _MonochromaticTreatment.automatic
     /// Options with the accessory's defaults, except where given.
     public init(isHidden: Swift.Bool? = nil, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension? = nil, tintColor: UIColor? = nil, backgroundColor: UIColor? = nil) {
-      _object = __UICellAccessoryMultiselect()
-      if let isHidden { _object.hiddenFlag = isHidden }
-      if let reservedLayoutWidth { _object.width = reservedLayoutWidth._width }
-      _object.tint = tintColor
-      _object.background = backgroundColor
+      let fresh = __UICellAccessoryMultiselect()
+      self.isHidden = isHidden ?? fresh.hiddenFlag
+      self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: fresh.width)
+      self.tintColor = tintColor
+      self.backgroundColor = backgroundColor
     }
   }
   /// A circle that shows whether the cell is selected, shown while editing.
   public static func multiselect(displayed: UIKit.UICellAccessory.DisplayedState = .whenEditing, options: UIKit.UICellAccessory.MultiselectOptions = MultiselectOptions()) -> UIKit.UICellAccessory {
-    _made(options._object, displayed)
+    let made = __UICellAccessoryMultiselect()
+    made.background = options.backgroundColor
+    return _made(made, displayed, isHidden: options.isHidden, reservedLayoutWidth: options.reservedLayoutWidth, tintColor: options.tintColor)
   }
   /// How an outline disclosure looks and acts.
   public struct OutlineDisclosureOptions {
@@ -347,129 +319,104 @@ public struct UICellAccessory {
       }
     }
     /// How the disclosure acts.
-    public var style: UIKit.UICellAccessory.OutlineDisclosureOptions.Style {
-      get { Style(_raw: _object.disclosureStyle) }
-      set { _uniqueAccessory(&_object).disclosureStyle = newValue._raw }
-    }
-    var _object: __UICellAccessoryOutlineDisclosure
+    public var style: UIKit.UICellAccessory.OutlineDisclosureOptions.Style
     /// Whether the accessory is hidden while keeping its space.
-    public var isHidden: Swift.Bool {
-      get { _object.hiddenFlag }
-      set { _uniqueAccessory(&_object).hiddenFlag = newValue }
-    }
+    public var isHidden: Swift.Bool
     /// The width kept for the accessory.
-    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension {
-      get { LayoutDimension(_width: _object.width) }
-      set { _uniqueAccessory(&_object).width = newValue._width }
-    }
+    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension
     /// The accessory's tint; nil for the cell's.
-    public var tintColor: UIColor? {
-      get { _object.tint }
-      set { _uniqueAccessory(&_object).tint = newValue }
-    }
+    public var tintColor: UIColor?
+    /// Options with the accessory's defaults, except where given.
+    // QUIRK: the options reflect a private `__customImage` field, nil, after `tintColor`; no public
+    // API sets it. Observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var __customImage: UIImage? = nil
+    // QUIRK: the options reflect a private `_monochromaticTreatment` field, `.automatic`, after the
+    // public ones; observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var _monochromaticTreatment = _MonochromaticTreatment.automatic
     /// Options with the accessory's defaults, except where given.
     public init(style: UIKit.UICellAccessory.OutlineDisclosureOptions.Style? = nil, isHidden: Swift.Bool? = nil, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension? = nil, tintColor: UIColor? = nil) {
-      _object = __UICellAccessoryOutlineDisclosure()
-      if let style { _object.disclosureStyle = style._raw }
-      if let isHidden { _object.hiddenFlag = isHidden }
-      if let reservedLayoutWidth { _object.width = reservedLayoutWidth._width }
-      _object.tint = tintColor
+      let fresh = __UICellAccessoryOutlineDisclosure()
+      self.style = style ?? Style(_raw: fresh.disclosureStyle)
+      self.isHidden = isHidden ?? fresh.hiddenFlag
+      self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: fresh.width)
+      self.tintColor = tintColor
     }
   }
   /// A chevron that expands or collapses the cell's children.
   public static func outlineDisclosure(displayed: UIKit.UICellAccessory.DisplayedState = .always, options: UIKit.UICellAccessory.OutlineDisclosureOptions = OutlineDisclosureOptions(), actionHandler: UIKit.UICellAccessory.ActionHandler? = nil) -> UIKit.UICellAccessory {
-    let made = _made(options._object, displayed)
-    (made._object as! __UICellAccessoryOutlineDisclosure).handler = actionHandler
-    return made
+    let made = __UICellAccessoryOutlineDisclosure()
+    made.disclosureStyle = options.style._raw
+    made.handler = actionHandler
+    return _made(made, displayed, isHidden: options.isHidden, reservedLayoutWidth: options.reservedLayoutWidth, tintColor: options.tintColor)
   }
   /// What runs when a pop-up menu's chosen element changes.
   public typealias MenuSelectedElementDidChangeHandler = (UIMenu) -> Swift.Void
   @available(iOS 16.0, *)
   /// How a pop-up menu looks.
   public struct PopUpMenuOptions {
-    var _object: __UICellAccessoryPopUpMenu
     /// Whether the accessory is hidden while keeping its space.
-    public var isHidden: Swift.Bool {
-      get { _object.hiddenFlag }
-      set { _uniqueAccessory(&_object).hiddenFlag = newValue }
-    }
+    public var isHidden: Swift.Bool
     /// The width kept for the accessory.
-    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension {
-      get { LayoutDimension(_width: _object.width) }
-      set { _uniqueAccessory(&_object).width = newValue._width }
-    }
+    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension
     /// The accessory's tint; nil for the cell's.
-    public var tintColor: UIColor? {
-      get { _object.tint }
-      set { _uniqueAccessory(&_object).tint = newValue }
-    }
+    public var tintColor: UIColor?
+    // QUIRK: the options reflect a private `_monochromaticTreatment` field, `.automatic`, after the
+    // public ones; observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var _monochromaticTreatment = _MonochromaticTreatment.automatic
     /// Options with the accessory's defaults, except where given.
     public init(isHidden: Swift.Bool? = nil, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension? = nil, tintColor: UIColor? = nil) {
-      _object = __UICellAccessoryPopUpMenu(menu: UIMenu(_compatTitle: "", image: nil, identifier: nil, options: [], children: []))
-      if let isHidden { _object.hiddenFlag = isHidden }
-      if let reservedLayoutWidth { _object.width = reservedLayoutWidth._width }
-      _object.tint = tintColor
+      self.isHidden = isHidden ?? false
+      self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: __UICellAccessoryPopUpMenu._defaultWidth)
+      self.tintColor = tintColor
     }
   }
   /// A pop-up menu of choices.
   @available(iOS 16.0, *)
   public static func popUpMenu(_ menu: UIMenu, displayed: UIKit.UICellAccessory.DisplayedState = .always, options: UIKit.UICellAccessory.PopUpMenuOptions = PopUpMenuOptions(), selectedElementDidChangeHandler: UIKit.UICellAccessory.MenuSelectedElementDidChangeHandler? = nil) -> UIKit.UICellAccessory {
     let made = __UICellAccessoryPopUpMenu(menu: menu)
-    made.state = displayed._raw
-    made.hiddenFlag = options._object.hiddenFlag
-    made.width = options._object.width
-    made.tint = options._object.tint
     made.changeHandler = selectedElementDidChangeHandler
-    return UIKit.UICellAccessory(_object: made)
+    return _made(made, displayed, isHidden: options.isHidden, reservedLayoutWidth: options.reservedLayoutWidth, tintColor: options.tintColor)
   }
   /// How a label looks.
   @available(iOS 16.0, *)
   public struct LabelOptions {
-    var _object: __UICellAccessoryLabel
     /// Whether the accessory is hidden while keeping its space.
-    public var isHidden: Swift.Bool {
-      get { _object.hiddenFlag }
-      set { _uniqueAccessory(&_object).hiddenFlag = newValue }
-    }
+    public var isHidden: Swift.Bool
     /// The width kept for the accessory.
-    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension {
-      get { LayoutDimension(_width: _object.width) }
-      set { _uniqueAccessory(&_object).width = newValue._width }
-    }
+    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension
     /// The accessory's tint; nil for the cell's.
-    public var tintColor: UIColor? {
-      get { _object.tint }
-      set { _uniqueAccessory(&_object).tint = newValue }
-    }
+    public var tintColor: UIColor?
+    // QUIRK: the options reflect a private `_backgroundColor` field, nil, between `tintColor` and
+    // `font`; no public API sets it. Observed with Mirror(reflecting:) and print on Mac Catalyst
+    // 27.0, pinned by runCellAccessoryReflectionTests.
+    var _backgroundColor: UIColor? = nil
     /// The text's font; the body style by default.
-    public var font: UIFont {
-      get { _object.textFont }
-      set { _uniqueAccessory(&_object).textFont = newValue }
-    }
+    public var font: UIFont
     /// Whether the font follows the content size category.
-    public var adjustsFontForContentSizeCategory: Swift.Bool {
-      get { _object.adjustsFont }
-      set { _uniqueAccessory(&_object).adjustsFont = newValue }
-    }
+    public var adjustsFontForContentSizeCategory: Swift.Bool
+    // QUIRK: the options reflect a private `_monochromaticTreatment` field, `.automatic`, after the
+    // public ones; observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var _monochromaticTreatment = _MonochromaticTreatment.automatic
     /// Options with the label's defaults, except where given.
     public init(isHidden: Swift.Bool? = nil, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension? = nil, tintColor: UIColor? = nil, font: UIFont? = nil, adjustsFontForContentSizeCategory: Swift.Bool? = nil) {
-      _object = __UICellAccessoryLabel(text: "")
-      if let isHidden { _object.hiddenFlag = isHidden }
-      if let reservedLayoutWidth { _object.width = reservedLayoutWidth._width }
-      _object.tint = tintColor
-      if let font { _object.textFont = font }
-      if let adjustsFontForContentSizeCategory { _object.adjustsFont = adjustsFontForContentSizeCategory }
+      let fresh = __UICellAccessoryLabel(text: "")
+      self.isHidden = isHidden ?? fresh.hiddenFlag
+      self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: fresh.width)
+      self.tintColor = tintColor
+      self.font = font ?? fresh.textFont
+      self.adjustsFontForContentSizeCategory = adjustsFontForContentSizeCategory ?? fresh.adjustsFont
     }
   }
   /// A line of text.
   public static func label(text: Swift.String, displayed: UIKit.UICellAccessory.DisplayedState = .always, options: UIKit.UICellAccessory.LabelOptions = LabelOptions()) -> UIKit.UICellAccessory {
     let made = __UICellAccessoryLabel(text: text)
-    made.state = displayed._raw
-    options._object._copyFields(to: made)
-    made.hiddenFlag = options._object.hiddenFlag
-    made.width = options._object.width
-    made.tint = options._object.tint
-    return UIKit.UICellAccessory(_object: made)
+    made.textFont = options.font
+    made.adjustsFont = options.adjustsFontForContentSizeCategory
+    return _made(made, displayed, isHidden: options.isHidden, reservedLayoutWidth: options.reservedLayoutWidth, tintColor: options.tintColor)
   }
   /// The edge a custom accessory goes at, when it shows, and where among the edge's accessories.
   public enum Placement {
@@ -492,57 +439,46 @@ public struct UICellAccessory {
   }
   /// A view of the caller's shown as an accessory.
   public struct CustomViewConfiguration {
-    var _object: __UICellAccessoryCustomView
     /// The view.
-    public var customView: UIView { _object.view }
+    public let customView: UIView
     /// The edge, displayed state and position of the view.
-    public var placement: UIKit.UICellAccessory.Placement {
-      let position = _object.position!
-      let at: UIKit.UICellAccessory.Placement.Position = { Int(position($0.map(\._object))) }
-      let displayed = DisplayedState(_raw: _object.state)
-      return _object.edge == .leading ? .leading(displayed: displayed, at: at) : .trailing(displayed: displayed, at: at)
-    }
+    public let placement: UIKit.UICellAccessory.Placement
     /// Whether the accessory is hidden while keeping its space.
-    public var isHidden: Swift.Bool {
-      get { _object.hiddenFlag }
-      set { _uniqueAccessory(&_object).hiddenFlag = newValue }
-    }
+    public var isHidden: Swift.Bool
     /// The width kept for the accessory.
-    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension {
-      get { LayoutDimension(_width: _object.width) }
-      set { _uniqueAccessory(&_object).width = newValue._width }
-    }
+    public var reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension
     /// The accessory's tint; nil for the cell's.
-    public var tintColor: UIColor? {
-      get { _object.tint }
-      set { _uniqueAccessory(&_object).tint = newValue }
-    }
+    public var tintColor: UIColor?
     /// Whether the view keeps its size instead of being sized by the cell.
-    public var maintainsFixedSize: Swift.Bool {
-      get { _object.fixedSize }
-      set { _uniqueAccessory(&_object).fixedSize = newValue }
-    }
+    public var maintainsFixedSize: Swift.Bool
+    // QUIRK: the options reflect a private `_monochromaticTreatment` field, `.automatic`, after the
+    // public ones; observed with Mirror(reflecting:) and print on Mac Catalyst 27.0, pinned by
+    // runCellAccessoryReflectionTests.
+    var _monochromaticTreatment = _MonochromaticTreatment.automatic
     /// A configuration showing a view at a placement.
     public init(customView: UIView, placement: UIKit.UICellAccessory.Placement, isHidden: Swift.Bool? = nil, reservedLayoutWidth: UIKit.UICellAccessory.LayoutDimension? = nil, tintColor: UIColor? = nil, maintainsFixedSize: Swift.Bool? = nil) {
-      let edge: __UICellAccessoryPlacement
-      let displayed: DisplayedState
-      let at: UIKit.UICellAccessory.Placement.Position
-      switch placement {
-      case .leading(let state, let position): (edge, displayed, at) = (.leading, state, position)
-      case .trailing(let state, let position): (edge, displayed, at) = (.trailing, state, position)
-      }
-      _object = __UICellAccessoryCustomView(customView: customView, placement: edge)
-      _object.state = displayed._raw
-      _object.chosenPosition = { UInt(max(0, at($0.map(UIKit.UICellAccessory.init(_object:))))) }
-      if let isHidden { _object.hiddenFlag = isHidden }
-      if let reservedLayoutWidth { _object.width = reservedLayoutWidth._width }
-      _object.tint = tintColor
-      if let maintainsFixedSize { _object.fixedSize = maintainsFixedSize }
+      let fresh = __UICellAccessoryCustomView(customView: customView, placement: .leading)
+      self.customView = customView
+      self.placement = placement
+      self.isHidden = isHidden ?? fresh.hiddenFlag
+      self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: fresh.width)
+      self.tintColor = tintColor
+      self.maintainsFixedSize = maintainsFixedSize ?? fresh.fixedSize
     }
   }
   /// A view of the caller's.
   public static func customView(configuration: UIKit.UICellAccessory.CustomViewConfiguration) -> UIKit.UICellAccessory {
-    UIKit.UICellAccessory(_object: configuration._object.copy() as! __UICellAccessory)
+    let edge: __UICellAccessoryPlacement
+    let displayed: DisplayedState
+    let at: UIKit.UICellAccessory.Placement.Position
+    switch configuration.placement {
+    case .leading(let state, let position): (edge, displayed, at) = (.leading, state, position)
+    case .trailing(let state, let position): (edge, displayed, at) = (.trailing, state, position)
+    }
+    let made = __UICellAccessoryCustomView(customView: configuration.customView, placement: edge)
+    made.chosenPosition = { UInt(max(0, at($0.map(UIKit.UICellAccessory.init(_object:))))) }
+    made.fixedSize = configuration.maintainsFixedSize
+    return _made(made, displayed, isHidden: configuration.isHidden, reservedLayoutWidth: configuration.reservedLayoutWidth, tintColor: configuration.tintColor)
   }
   /// The kinds of accessory.
   public enum AccessoryType : Swift.Hashable {
@@ -597,9 +533,9 @@ public struct UICellAccessory {
       if case .customView(let view) = self { hasher.combine(ObjectIdentifier(view)) }
     }
   }
-  /// The accessory's kind.
-  public var accessoryType: UIKit.UICellAccessory.AccessoryType {
-    switch _object {
+  /// The kind of an Objective-C accessory.
+  static func _accessoryType(of object: __UICellAccessory) -> UIKit.UICellAccessory.AccessoryType {
+    switch object {
     case let custom as __UICellAccessoryCustomView: return .customView(custom.view)
     case is __UICellAccessoryOutlineDisclosure: return .outlineDisclosure
     case is __UICellAccessoryCheckmark: return .checkmark
