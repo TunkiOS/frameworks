@@ -433,7 +433,8 @@ public func trackDrag(_ drag: DragRef?, _ event: UnsafePointer<EventRecord>?, _ 
 
     func send(_ step: DragTracker<UInt, Int>.Step) {
         guard let handler = trackingHandlers.first(where: { $0.identifier == step.handler }) else { return }
-        _ = handler.procedure(step.message.rawValue, WindowRef(bitPattern: step.window), handler.refCon, drag)
+        let procedure: DragTrackingHandlerUPP = handler.procedure
+        _ = procedure(step.message.rawValue, WindowRef(bitPattern: step.window), handler.refCon, drag)
     }
 
     found.model.begin(at: start, modifiers: Int16(truncatingIfNeeded: event.pointee.modifiers))
@@ -449,8 +450,9 @@ public func trackDrag(_ drag: DragRef?, _ event: UnsafePointer<EventRecord>?, _ 
         GetPort(&saved)
         setPortWindowPort(OpaquePointer(bitPattern: target))
         result = noError
-        for receiver in receivers where receiver.procedure(WindowRef(bitPattern: target), receiver.refCon, drag) != noError {
-            result = userCanceled
+        for receiver in receivers {
+            let procedure: DragReceiveHandlerUPP = receiver.procedure
+            if procedure(WindowRef(bitPattern: target), receiver.refCon, drag) != noError { result = userCanceled }
         }
         SetPort(saved)
     }
