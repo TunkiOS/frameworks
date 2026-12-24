@@ -3,25 +3,45 @@
 import Foundation
 import CoreFoundation
 import GraphiteCore
+import GraphiteEvents
 import HIToolboxPrivate
 
-/// The active Text Services Manager document. A 64-bit program has no
-/// documents of its own here, so there is none.
+/// The active Text Services Manager document: one a 32-bit program made
+/// and activated. A 64-bit program has no documents of its own, so there
+/// is none.
 @c(TSMGetActiveDocument)
-public func activeTextServicesDocument() -> OpaquePointer? { nil }
+public func activeTextServicesDocument() -> OpaquePointer? {
+    #if _pointerBitWidth(_64)
+    nil
+    #else
+    OpaquePointer(bitPattern: TextServicesDocuments.activeIdentifier)
+    #endif
+}
 
-/// Copies a property of the application's default document (a NULL
-/// document). Writes at most `bufferSize` bytes and reports the full size.
+/// The document a property call names: the application's default one for
+/// NULL, or one a 32-bit program made.
+private func named(_ document: OpaquePointer?) throws(TextServicesError) -> TSMDocument {
+    guard let document else { return TextServicesDocuments.application }
+    #if _pointerBitWidth(_64)
+    throw .parameter
+    #else
+    return try TextServicesDocuments.document(UInt(bitPattern: document))
+    #endif
+}
+
+/// Copies a property of a document: the application's default one for a
+/// NULL document. Writes at most `bufferSize` bytes and reports the full size.
 @c(TSMGetDocumentProperty)
 public func textServicesDocumentProperty(_ document: OpaquePointer?, _ tag: UInt32, _ bufferSize: UInt32,
                                          _ actualSize: UnsafeMutablePointer<UInt32>?, _ buffer: UnsafeMutableRawPointer?) -> Int32 {
-    guard document == nil, actualSize != nil || buffer != nil else { return TextServicesError.parameter.status }
+    guard actualSize != nil || buffer != nil else { return TextServicesError.parameter.status }
     do throws(TextServicesError) {
+        let target = try named(document)
         if FourCharCode(rawValue: tag) == TextServicesDocuments.inputModeTag {
             try TextServicesDocuments.checkInputModeRead(bufferSize: Int(bufferSize))
             return 0
         }
-        let bytes = try TextServicesDocuments.property(FourCharCode(rawValue: tag))
+        let bytes = try TextServicesDocuments.property(FourCharCode(rawValue: tag), of: target)
         actualSize?.pointee = UInt32(bytes.count)
         let count = min(Int(bufferSize), bytes.count)
         if let buffer, count > 0 {
@@ -33,26 +53,25 @@ public func textServicesDocumentProperty(_ document: OpaquePointer?, _ tag: UInt
     }
 }
 
-/// Stores a property on the application's default document (a NULL document).
+/// Stores a property on a document: the application's default one for NULL.
 @c(TSMSetDocumentProperty)
 public func setTextServicesDocumentProperty(_ document: OpaquePointer?, _ tag: UInt32, _ size: UInt32,
                                             _ data: UnsafeMutableRawPointer?) -> Int32 {
-    guard document == nil, let data else { return TextServicesError.parameter.status }
+    guard let data else { return TextServicesError.parameter.status }
     let bytes = [UInt8](UnsafeRawBufferPointer(start: data, count: Int(size)))
     do throws(TextServicesError) {
-        try TextServicesDocuments.setProperty(FourCharCode(rawValue: tag), bytes: bytes)
+        try TextServicesDocuments.setProperty(FourCharCode(rawValue: tag), bytes: bytes, of: try named(document))
         return 0
     } catch {
         return error.status
     }
 }
 
-/// Removes a property from the application's default document (a NULL document).
+/// Removes a property from a document: the application's default one for NULL.
 @c(TSMRemoveDocumentProperty)
 public func removeTextServicesDocumentProperty(_ document: OpaquePointer?, _ tag: UInt32) -> Int32 {
-    guard document == nil else { return TextServicesError.parameter.status }
     do throws(TextServicesError) {
-        try TextServicesDocuments.removeProperty(FourCharCode(rawValue: tag))
+        try TextServicesDocuments.removeProperty(FourCharCode(rawValue: tag), of: try named(document))
         return 0
     } catch {
         return error.status

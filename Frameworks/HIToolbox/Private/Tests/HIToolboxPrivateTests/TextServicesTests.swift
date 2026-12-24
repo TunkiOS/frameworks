@@ -51,3 +51,37 @@ import Testing
         #expect(ApplicationTextEncoding.encoding(forLanguage: language) == encoding, "\(language ?? "nil")")
     }
 }
+
+// Spec: NewTSMDocument makes a document and returns its identifier; at most
+// one document is active; a deleted or unknown identifier is
+// tsmInvalidDocIDErr (-2505). The reference constant reads back as the
+// 'refc' property. From the Text Services Manager reference.
+
+@Test func madeDocumentsAreKeptByIdentifier() throws {
+    let first = TextServicesDocuments.make(interfaces: ["udoc"], refCon: 42)
+    let second = TextServicesDocuments.make(interfaces: [], refCon: 0)
+    #expect(first != second && first != 0)
+    let refCon = try TextServicesDocuments.property("refc", of: TextServicesDocuments.document(first))
+    #expect(refCon == withUnsafeBytes(of: 42) { Array($0) })
+    #expect(try TextServicesDocuments.property("udoc", of: TextServicesDocuments.document(first)) == [0, 0, 0, 0])
+    #expect(throws: TextServicesError.propertyNotFound) {
+        try TextServicesDocuments.property("udoc", of: TextServicesDocuments.document(second))
+    }
+    try TextServicesDocuments.activate(first)
+    #expect(TextServicesDocuments.activeIdentifier == first)
+    try TextServicesDocuments.activate(second)
+    #expect(TextServicesDocuments.activeIdentifier == second)
+    try TextServicesDocuments.deactivate(second)
+    #expect(TextServicesDocuments.activeIdentifier == 0)
+    try TextServicesDocuments.useInputWindow(first, true)
+    #expect(try TextServicesDocuments.document(first).usesInputWindow)
+    try TextServicesDocuments.delete(first)
+    try TextServicesDocuments.delete(second)
+    #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.delete(first) }
+    #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.document(first) }
+    #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.activate(first) }
+    #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.deactivate(first) }
+    #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.useInputWindow(first, true) }
+    #expect(throws: TextServicesError.invalidDocument) { try TextServicesDocuments.activate(0) }
+    #expect(try TextServicesDocuments.document(0) === TextServicesDocuments.application)
+}

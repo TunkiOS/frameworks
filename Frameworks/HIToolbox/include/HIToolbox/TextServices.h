@@ -422,6 +422,111 @@ extern TSMDocumentID TSMGetActiveDocument(void) AVAILABLE_MAC_OS_X_VERSION_10_0_
 /// TS input mode palette item key equivalent modifiers key.
 #define kTSInputModePaletteItemKeyEquivalentModifiersKey CFSTR ("tsInputModePaletteItemKeyEquivalentModifiersKey")
 
+#if !__LP64__
+
+// Text Services Manager documents and text services.
+
+/// Makes a document with the interface types it supports.
+extern OSErr NewTSMDocument(SInt16 numOfInterface, InterfaceTypeList supportedInterfaceTypes, TSMDocumentID *idocID, SRefCon refcon);
+
+/// Deletes a document.
+extern OSErr DeleteTSMDocument(TSMDocumentID idocID);
+
+/// Makes a document the active one.
+extern OSErr ActivateTSMDocument(TSMDocumentID idocID);
+
+/// Makes a document inactive.
+extern OSErr DeactivateTSMDocument(TSMDocumentID idocID);
+
+/// Confirms the text being composed in a document.
+extern OSErr FixTSMDocument(TSMDocumentID idocID);
+
+/// Sets whether input goes through the floating input window.
+extern OSErr UseInputWindow(TSMDocumentID idocID, Boolean useWindow);
+
+/// Tells where a document has inline input.
+extern OSStatus TSMSetInlineInputRegion(TSMDocumentID inTSMDocument, WindowRef inWindow, RgnHandle inRegion);
+
+/// Lists the text service components for some interface types.
+extern OSErr GetServiceList(SInt16 numOfInterface, const OSType *supportedInterfaceTypes, TextServiceListHandle *serviceInfo, SInt32 *seedValue);
+
+/// Opens a text service component for a document.
+extern OSErr OpenTextService(TSMDocumentID idocID, Component aComponent, ComponentInstance *aComponentInstance);
+
+/// Closes a text service component for a document.
+extern OSErr CloseTextService(TSMDocumentID idocID, ComponentInstance aComponentInstance);
+
+/// The default input method for a script and language.
+extern OSErr GetDefaultInputMethod(Component *ts, ScriptLanguageRecord *slRecordPtr);
+
+/// Sets the default input method for a script and language.
+extern OSErr SetDefaultInputMethod(Component ts, ScriptLanguageRecord *slRecordPtr);
+
+/// The default input method of a class.
+extern OSStatus GetDefaultInputMethodOfClass(Component *aComp, ScriptLanguageRecord *slRecPtr, TextServiceClass tsClass);
+
+/// Sets the default input method of a class.
+extern OSStatus SetDefaultInputMethodOfClass(Component aComp, ScriptLanguageRecord *slRecPtr, TextServiceClass tsClass);
+
+/// The script and language text services work in.
+extern OSErr GetTextServiceLanguage(ScriptLanguageRecord *slRecordPtr);
+
+/// Sets the script and language text services work in.
+extern OSErr SetTextServiceLanguage(ScriptLanguageRecord *slRecordPtr);
+
+/// Selects a text service.
+extern OSStatus SelectTextService(Component aComp);
+
+/// Deselects a text service.
+extern OSStatus DeselectTextService(Component aComp);
+
+/// Whether a text service is selected.
+extern Boolean IsTextServiceSelected(Component aComp);
+
+/// The enabled input modes of an input method.
+extern Boolean TSMCopyInputMethodEnabledInputModes(Component inComponent, CFArrayRef *outInputModeArray);
+
+/// Selects an input mode of an input method.
+extern OSStatus TSMSelectInputMode(Component inComponent, CFStringRef inInputMode);
+
+/// Gives the input mode palette its buttons.
+extern void TSMInputModePaletteLoadButtons(CFArrayRef paletteButtonsArray);
+
+/// Updates the input mode palette buttons.
+extern void TSMInputModePaletteUpdateButtons(CFArrayRef paletteButtonsArray);
+
+/// Tells a text service to start.
+extern ComponentResult InitiateTextService(ComponentInstance ts);
+
+/// Tells a text service to stop.
+extern ComponentResult TerminateTextService(ComponentInstance ts);
+
+/// Tells a text service its document is active.
+extern ComponentResult ActivateTextService(ComponentInstance ts);
+
+/// Tells a text service its document is inactive.
+extern ComponentResult DeactivateTextService(ComponentInstance ts);
+
+/// The menu of a text service.
+extern ComponentResult GetTextServiceMenu(ComponentInstance ts, MenuRef *serviceMenu);
+
+/// Gives a text service an event.
+extern ComponentResult TextServiceEventRef(ComponentInstance ts, EventRef event);
+
+/// Tells a text service to hide its palettes.
+extern ComponentResult HidePaletteWindows(ComponentInstance ts);
+
+/// A property of a text service.
+extern ComponentResult GetTextServiceProperty(ComponentInstance ts, TextServicePropertyTag inPropertyTag, TextServicePropertyValue *outPropertyValue);
+
+/// Sets a property of a text service.
+extern ComponentResult SetTextServiceProperty(ComponentInstance ts, TextServicePropertyTag inPropertyTag, TextServicePropertyValue inPropertyValue);
+
+/// The input modes of a text service.
+extern ComponentResult CopyTextServiceInputModeList(ComponentInstance ts, CFDictionaryRef *outInputModes);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
