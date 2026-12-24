@@ -669,6 +669,8 @@ jobs:
             other=$(llvm-nm --arch=arm64 -u "$library" | grep -c "__ZNSt3__[^1]" || true)
             echo "$other references to a libc++ ABI namespace other than std::__1"
             [ "$other" -eq 0 ]
+            llvm-nm --arch=arm64 -m -u "$library" | grep "___cxa_atexit" | tee /tmp/atexit || true
+            if grep -q "from libobjc" /tmp/atexit; then echo "binds ___cxa_atexit to libobjc, which has none on macOS"; exit 1; fi
             count=$(llvm-nm --arch=arm64 -gU "$library" | grep -c " _\$s10Foundation" || true)
             echo "$count exported Swift symbols of Foundation"
             [ "$count" -gt 0 ] '
