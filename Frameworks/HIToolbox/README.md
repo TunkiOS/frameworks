@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,343 functions declared in the current SDK: those returning `OSStatus`
+- 1,329 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 685 functions the Swift
+It reports 0 missing and 0 extra on both; the 699 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -623,6 +623,31 @@ Not yet written: `ModalDialog`, `DialogSelect`, `IsDialogEvent` and the
 alerts, which wait for the classic Event Manager; appending and removing
 items; icons and pictures; editing text by keyboard.
 
+### Original Event Manager
+
+The original Event Manager's records are made from the main queue's
+Carbon events, as Mac OS X makes them (HIToolboxPrivate's
+`ClassicEventConversion`), after the events `PostEvent` posted, which wait
+in GraphiteEvents' classic queue. Written:
+
+- `WaitNextEvent`, `GetNextEvent`, `EventAvail`: posted events first,
+  then the main queue's in order, then an update event for the front-most
+  shown window that needs drawing, again until `BeginUpdate` and
+  `EndUpdate` clear it. Carbon events that make no record go to their
+  handlers as the calls take them. `WaitNextEvent` gives a mouse-moved
+  event when the mouse is outside the region it is given, and waits in
+  the main event loop, so its timers fire;
+- `PostEvent` and `SetEventMask`, whose mask starts without key-up events;
+  `CheckUpdate`;
+- `ConvertEventRefToEventRecord` and `IsEventInMask`: mouse buttons and
+  movement, keys, windows' updates and activation, and the application's
+  activation;
+- `GetGlobalMouse`, `GetMouse`, `StillDown`, `WaitMouseUp`; `GetDblTime`
+  and `GetCaretTime` answer half a second, with no setting to read.
+
+Not yet written: high-level events (`kHighLevelEvent`), `KeyTranslate`,
+and the activate events the Window Manager's own activation would post.
+
 ### Groups
 
 The 32-bit placeholders by area, for the agents that write them. Each
@@ -639,7 +664,7 @@ and regenerates.
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 107 (see [Dialog Manager](#dialog-manager)) |
 | Appearance | Appearance | about 103 |
-| Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 270 |
+| Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 256 (see [Original Event Manager](#original-event-manager)) |
 | Undeclared | no header of the current SDK | 720 |
 
 The undeclared exports are mostly undocumented; each goes to the group whose
