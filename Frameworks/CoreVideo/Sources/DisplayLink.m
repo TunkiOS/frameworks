@@ -42,11 +42,12 @@ static void *Run(void *argument) {
     CVXRun *run = CFBridgingRelease(argument);
     pthread_setname_np("CVDisplayLink");
     while (!run->_isStopped) @autoreleasepool {
-        uint64_t next = [run->_clock refreshAfter:mach_absolute_time()];
-        mach_wait_until(next);
+        mach_wait_until([run->_clock refreshAfter:mach_absolute_time()]);
         pthread_mutex_lock(&run->_calling);
         if (!run->_isStopped) {
-            CVTimeStamp now = Stamp(mach_absolute_time(), run->_clock.period), output = Stamp(next + run->_clock.period, run->_clock.period);
+            // The thread may wake late: the picture is for the refresh after now, not after the one it waited for.
+            uint64_t time = mach_absolute_time();
+            CVTimeStamp now = Stamp(time, run->_clock.period), output = Stamp([run->_clock refreshAfter:time], run->_clock.period);
             CVOptionFlags flags = 0;
             CVDisplayLinkRef link = (__bridge CVDisplayLinkRef)run->_link;
             if (run->_handler) run->_handler(link, &now, &output, 0, &flags);
