@@ -1,5 +1,6 @@
 import CoreGraphics
 @_exported import CoreText
+import CoreTextPrivate
 import Foundation
 
 /// What a CTRubyAnnotationRef is to: small text that goes beside other text, to say how that is read.
@@ -8,9 +9,29 @@ final class NativeRubyAnnotation: NSObject {
     let sizeFactor: Double
     /// The text for each place: before, after, between and in line.
     let texts: [NSString?]
+    /// What it is drawn with, besides what its text has.
+    let attributes: NSDictionary?
 
-    init(alignment: UInt8, overhang: UInt8, sizeFactor: Double, texts: [NSString?]) {
-        (self.alignment, self.overhang, self.sizeFactor, self.texts) = (alignment, overhang, sizeFactor, texts)
+    init(alignment: UInt8, overhang: UInt8, sizeFactor: Double, texts: [NSString?], attributes: NSDictionary? = nil) {
+        (self.alignment, self.overhang, self.sizeFactor, self.texts, self.attributes) = (alignment, overhang, sizeFactor, texts, attributes)
+    }
+
+    /// Its texts as they are drawn beside text of some font and attributes: with those, but smaller.
+    func lines(_ own: NSDictionary, font: NativeFont) -> [Ruby.Place: NativeLine] {
+        let all = NSMutableDictionary(dictionary: own)
+        for key in [kCTRubyAnnotationAttributeName, kCTGlyphInfoAttributeName, kCTRunDelegateAttributeName, kCTParagraphStyleAttributeName, kCTFontAttributeName] { all.removeObject(forKey: key) }
+        attributes.map { all.addEntries(from: $0 as! [AnyHashable: Any]) }
+        // QUIRK: a font of its own has its own size, and a factor of 0 makes the usual one. Observed on macOS 27.0.1; checkRubyLayout pins it.
+        if all[kCTFontAttributeName] == nil { all[kCTFontAttributeName] = bridged(NativeFont(font.font.resized(to: sizeFactor > 0 ? font.font.size * sizeFactor : SizedFont.defaultSize))) }
+        var lines: [Ruby.Place: NativeLine] = [:]
+        for place in Ruby.Place.allCases {
+            guard let text = texts[place.rawValue], text.length > 0 else { continue }
+            let drawn = NSMutableDictionary(dictionary: all)
+            if place == .column { drawn[kCTVerticalFormsAttributeName] = true }
+            guard let shaped = ShapedString(NSAttributedString(string: text as String, attributes: drawn as? [NSAttributedString.Key: Any])) else { continue }
+            lines[place] = NativeLine(shaped.text.line(), of: shaped)
+        }
+        return lines
     }
 
     @objc(_cfTypeID) func cfTypeID() -> UInt { NativeTextTypeID.rubyAnnotation }
@@ -36,13 +57,13 @@ public func createRubyAnnotation(_ alignment: UInt8, _ overhang: UInt8, _ positi
     texts[Int(position)] = object(text)
     // QUIRK: the text is half as large as what it is beside if nothing says otherwise. Observed on macOS 27.0.1; checkRubyAnnotations pins it.
     let factor = object(attributes, as: NSDictionary.self)?.number(kCTRubyAnnotationSizeFactorAttributeName) ?? 0.5
-    return retained(NativeRubyAnnotation(alignment: alignment, overhang: overhang, sizeFactor: factor, texts: texts))
+    return retained(NativeRubyAnnotation(alignment: alignment, overhang: overhang, sizeFactor: factor, texts: texts, attributes: object(attributes)))
 }
 
 /// Makes an annotation that is the same as another.
 @c(CTRubyAnnotationCreateCopy)
 public func copyRubyAnnotation(_ annotation: OpaquePointer?) -> OpaquePointer? {
-    object(annotation, as: NativeRubyAnnotation.self).flatMap { retained(NativeRubyAnnotation(alignment: $0.alignment, overhang: $0.overhang, sizeFactor: $0.sizeFactor, texts: $0.texts)) }
+    object(annotation, as: NativeRubyAnnotation.self).flatMap { retained(NativeRubyAnnotation(alignment: $0.alignment, overhang: $0.overhang, sizeFactor: $0.sizeFactor, texts: $0.texts, attributes: $0.attributes)) }
 }
 
 /// How an annotation and what it is beside are lined up.
