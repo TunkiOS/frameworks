@@ -35,7 +35,7 @@ typedef NS_OPTIONS(NSUInteger, UIViewAutoresizing) {
 /// A rectangle of the screen that holds content and takes touches. It keeps
 /// its geometry in a layer, its children in a tree, and is a responder whose
 /// next responder is its superview.
-NS_SWIFT_UI_ACTOR
+API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @interface UIView : UIResponder <CALayerDelegate>
 
 /// Makes a view with an empty frame.
@@ -50,8 +50,45 @@ NS_SWIFT_UI_ACTOR
 @property (class, nonatomic, readonly) Class layerClass API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// The layer that holds the view's geometry and appearance.
 @property (nonatomic, readonly, strong) CALayer *layer API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+/// Whether the view takes touches.
+@property (nonatomic, getter=isUserInteractionEnabled) BOOL userInteractionEnabled API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+/// A number of the app's choosing that finds the view again.
+@property (nonatomic) NSInteger tag API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 
-// MARK: Geometry
+/// Draws the view and its subviews, as they would show, scaled into a rectangle of the current context; false if there is nothing to draw into.
+- (BOOL)drawViewHierarchyInRect:(CGRect)rect afterScreenUpdates:(BOOL)afterUpdates API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+/// A view that shows an image of this one as it is now, or nil if it cannot be drawn.
+- (nullable UIView *)snapshotViewAfterScreenUpdates:(BOOL)afterUpdates API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+
+// MARK: Gesture recognizers
+
+/// The recognizers watching this view's touches, and the touches of its subviews.
+@property (nullable, nonatomic, copy) NSArray<__kindof UIGestureRecognizer *> *gestureRecognizers API_AVAILABLE(ios(3.2), macCatalyst(13.1));
+/// Attaches a recognizer, taking it from the view it was on.
+- (void)addGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer API_AVAILABLE(ios(3.2), macCatalyst(13.1));
+/// Detaches a recognizer; one that has begun is cancelled.
+- (void)removeGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer API_AVAILABLE(ios(3.2), macCatalyst(13.1));
+
+// MARK: Code that runs layout and display, and the tests
+
+/// Whether the view is marked for layout, for the code that runs layout.
+@property (nonatomic, readonly) BOOL _compatNeedsLayout;
+/// Whether the view is marked for drawing.
+@property (nonatomic, readonly) BOOL _compatNeedsDisplay;
+/// The part of the view marked for drawing; the null rectangle when none is.
+@property (nonatomic, readonly) CGRect _compatDirtyRect;
+/// Calls `drawRect:` for the marked part if there is one, and clears the mark.
+- (void)_compatDisplayIfNeeded;
+/// The responder, a view controller once there is one, that comes before
+/// the superview in the responder chain.
+- (nullable UIResponder *)_compatOwningResponder;
+/// Sets the owning responder, which is not retained.
+- (void)_compatSetOwningResponder:(nullable UIResponder *)responder;
+
+@end
+
+/// Where a view is and how big, and what is at a point of it.
+@interface UIView (UIViewGeometry)
 
 /// The view's rectangle in its superview's coordinates.
 @property (nonatomic) CGRect frame;
@@ -70,27 +107,30 @@ NS_SWIFT_UI_ACTOR
 /// Resizes the view to the size that fits its content.
 - (void)sizeToFit;
 
-// MARK: Appearance
+// MARK: Hit testing and coordinates
 
-/// Whether the view and its subviews are left out of drawing and hit
-/// testing.
-@property (nonatomic, getter=isHidden) BOOL hidden;
-/// How opaque the view is, from 0 to 1.
-@property (nonatomic) CGFloat alpha;
-/// Whether the view is promised to cover its whole rectangle.
-@property (nonatomic, getter=isOpaque) BOOL opaque;
-/// The color filled in behind the content; the layer gets its CGColor.
-@property (nonatomic, copy, nullable) UIColor *backgroundColor;
-/// Whether subviews are cut off at the view's bounds.
-@property (nonatomic) BOOL clipsToBounds;
-/// Whether the view takes touches.
-@property (nonatomic, getter=isUserInteractionEnabled) BOOL userInteractionEnabled API_AVAILABLE(ios(2.0), macCatalyst(13.1));
-/// A number of the app's choosing that finds the view again.
-@property (nonatomic) NSInteger tag API_AVAILABLE(ios(2.0), macCatalyst(13.1));
-/// The view, or one below it, with the tag; nil if none has it.
-- (nullable __kindof UIView *)viewWithTag:(NSInteger)tag NS_SWIFT_NAME(viewWithTag(_:));
+/// The deepest visible, interactive view at a point (in the view's own
+/// coordinates), or nil if the point is outside it.
+- (nullable UIView *)hitTest:(CGPoint)point withEvent:(nullable UIEvent *)event;
+/// Whether a point is within the view's bounds.
+- (BOOL)pointInside:(CGPoint)point withEvent:(nullable UIEvent *)event;
+/// Conversions between the view's coordinates and another view's; nil
+/// stands for the window, or for the topmost view if there is no window.
+/// Transforms count. This one takes a point of this view to the other.
+- (CGPoint)convertPoint:(CGPoint)point toView:(nullable UIView *)view;
+/// A point of the other view in this view's coordinates.
+- (CGPoint)convertPoint:(CGPoint)point fromView:(nullable UIView *)view;
+/// A rectangle of this view in the other's coordinates: the box around it
+/// once converted.
+- (CGRect)convertRect:(CGRect)rect toView:(nullable UIView *)view;
+/// A rectangle of the other view in this view's coordinates, as the box
+/// around it.
+- (CGRect)convertRect:(CGRect)rect fromView:(nullable UIView *)view;
 
-// MARK: Hierarchy
+@end
+
+/// A view's place in the tree of views, and the layout of its subviews.
+@interface UIView (UIViewHierarchy)
 
 /// The view this one is a subview of.
 @property (nonatomic, readonly, nullable) UIView *superview;
@@ -135,28 +175,10 @@ NS_SWIFT_UI_ACTOR
 - (void)willMoveToWindow:(nullable UIWindow *)newWindow NS_SWIFT_NAME(willMove(toWindow:));
 /// The view's window changed.
 - (void)didMoveToWindow;
+/// The view, or one below it, with the tag; nil if none has it.
+- (nullable __kindof UIView *)viewWithTag:(NSInteger)tag NS_SWIFT_NAME(viewWithTag(_:));
 
-// MARK: Hit testing and coordinates
-
-/// The deepest visible, interactive view at a point (in the view's own
-/// coordinates), or nil if the point is outside it.
-- (nullable UIView *)hitTest:(CGPoint)point withEvent:(nullable UIEvent *)event;
-/// Whether a point is within the view's bounds.
-- (BOOL)pointInside:(CGPoint)point withEvent:(nullable UIEvent *)event;
-/// Conversions between the view's coordinates and another view's; nil
-/// stands for the window, or for the topmost view if there is no window.
-/// Transforms count. This one takes a point of this view to the other.
-- (CGPoint)convertPoint:(CGPoint)point toView:(nullable UIView *)view;
-/// A point of the other view in this view's coordinates.
-- (CGPoint)convertPoint:(CGPoint)point fromView:(nullable UIView *)view;
-/// A rectangle of this view in the other's coordinates: the box around it
-/// once converted.
-- (CGRect)convertRect:(CGRect)rect toView:(nullable UIView *)view;
-/// A rectangle of the other view in this view's coordinates, as the box
-/// around it.
-- (CGRect)convertRect:(CGRect)rect fromView:(nullable UIView *)view;
-
-// MARK: Layout and display
+// MARK: Layout
 
 /// Marks the view as needing its subviews laid out.
 - (void)setNeedsLayout;
@@ -164,6 +186,26 @@ NS_SWIFT_UI_ACTOR
 - (void)layoutIfNeeded;
 /// Called to lay out the subviews; a subclass overrides it.
 - (void)layoutSubviews;
+
+@end
+
+/// How a view shows: what it draws and what covers it.
+@interface UIView (UIViewRendering)
+
+/// Whether the view and its subviews are left out of drawing and hit
+/// testing.
+@property (nonatomic, getter=isHidden) BOOL hidden;
+/// How opaque the view is, from 0 to 1.
+@property (nonatomic) CGFloat alpha;
+/// Whether the view is promised to cover its whole rectangle.
+@property (nonatomic, getter=isOpaque) BOOL opaque;
+/// The color filled in behind the content; the layer gets its CGColor.
+@property (nonatomic, copy, nullable) UIColor *backgroundColor;
+/// Whether subviews are cut off at the view's bounds.
+@property (nonatomic) BOOL clipsToBounds;
+
+// MARK: Drawing
+
 /// Marks the whole view as needing to be drawn again.
 - (void)setNeedsDisplay;
 /// Marks a part of the view as needing to be drawn again; marked parts are
@@ -171,36 +213,6 @@ NS_SWIFT_UI_ACTOR
 - (void)setNeedsDisplayInRect:(CGRect)rect NS_SWIFT_NAME(setNeedsDisplay(_:));
 /// Called to draw the view's content; a subclass overrides it.
 - (void)drawRect:(CGRect)rect;
-
-/// Draws the view and its subviews, as they would show, scaled into a rectangle of the current context; false if there is nothing to draw into.
-- (BOOL)drawViewHierarchyInRect:(CGRect)rect afterScreenUpdates:(BOOL)afterUpdates API_AVAILABLE(ios(7.0), macCatalyst(13.1));
-/// A view that shows an image of this one as it is now, or nil if it cannot be drawn.
-- (nullable UIView *)snapshotViewAfterScreenUpdates:(BOOL)afterUpdates API_AVAILABLE(ios(7.0), macCatalyst(13.1));
-
-// MARK: Gesture recognizers
-
-/// The recognizers watching this view's touches, and the touches of its subviews.
-@property (nullable, nonatomic, copy) NSArray<__kindof UIGestureRecognizer *> *gestureRecognizers API_AVAILABLE(ios(3.2), macCatalyst(13.1));
-/// Attaches a recognizer, taking it from the view it was on.
-- (void)addGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer API_AVAILABLE(ios(3.2), macCatalyst(13.1));
-/// Detaches a recognizer; one that has begun is cancelled.
-- (void)removeGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer API_AVAILABLE(ios(3.2), macCatalyst(13.1));
-
-// MARK: Code that runs layout and display, and the tests
-
-/// Whether the view is marked for layout, for the code that runs layout.
-@property (nonatomic, readonly) BOOL _compatNeedsLayout;
-/// Whether the view is marked for drawing.
-@property (nonatomic, readonly) BOOL _compatNeedsDisplay;
-/// The part of the view marked for drawing; the null rectangle when none is.
-@property (nonatomic, readonly) CGRect _compatDirtyRect;
-/// Calls `drawRect:` for the marked part if there is one, and clears the mark.
-- (void)_compatDisplayIfNeeded;
-/// The responder, a view controller once there is one, that comes before
-/// the superview in the responder chain.
-- (nullable UIResponder *)_compatOwningResponder;
-/// Sets the owning responder, which is not retained.
-- (void)_compatSetOwningResponder:(nullable UIResponder *)responder;
 
 @end
 
