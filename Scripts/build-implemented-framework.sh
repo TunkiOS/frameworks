@@ -180,8 +180,14 @@ esac
 # Frameworks/<Name>/Private). Each is built first,
 # into the same directory, which -F searches before the SDK's own: the
 # dependency the framework sees is ours, not the SDK's. Those in Dependencies.ios
-# are for iOS, its simulator and Mac Catalyst only.
+# are for iOS, its simulator and Mac Catalyst only, and those in
+# Dependencies.macabi for Mac Catalyst only: AppKit, which a Catalyst process
+# has beside UIKit. They are built first: AppKit is built for macOS with
+# Catalyst as its variant, and so is what it depends on, and a framework both
+# depend on must be left as the one built for Catalyst, whose Swift module the
+# framework's own Swift can read.
 dependencies=()
+case $target in *-macabi) [ ! -f "$src/Dependencies.macabi" ] || dependencies+=("$src/Dependencies.macabi") ;; esac
 [ ! -f "$src/Dependencies" ] || dependencies+=("$src/Dependencies")
 case $target in *-ios*) [ ! -f "$src/Dependencies.ios" ] || dependencies+=("$src/Dependencies.ios") ;; esac
 for list in ${dependencies[@]+"${dependencies[@]}"}; do
@@ -192,7 +198,7 @@ for list in ${dependencies[@]+"${dependencies[@]}"}; do
         FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=$dependency_install FRAMEWORK_TARGET_VARIANT=$variant \
             Scripts/build-implemented-framework.sh "$dependency" "$out" >/dev/null
         # Named here, it comes before what the SDK's modules link: OpenGL has functions of the same names as OpenGLES.
-        case $list in *.ios) flags+=(-framework "$dependency") ;; esac
+        case $list in *.ios | *.macabi) flags+=(-framework "$dependency") ;; esac
     done < "$list"
 done
 
@@ -306,7 +312,7 @@ if [ -f "$src/SystemLibraries" ]; then
 fi
 if [ -f "$src/UsesPlatform" ]; then
     tkp=${TKP_INCLUDE:-}
-    for candidate in ../tunki-platform/include ../../tunki-platform/include; do
+    for candidate in ../tunki-platform/include ../../tunki-platform/include .build/platform/include; do
         [ -n "$tkp" ] || { [ ! -f "$candidate/TKP.h" ] || tkp=$candidate; }
     done
     [ -f "${tkp:-.}/TKP.h" ] || { echo "TKP_INCLUDE: no platform headers in $tkp" >&2; exit 1; }
