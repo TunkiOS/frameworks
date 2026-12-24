@@ -1186,6 +1186,11 @@ Present:
   formats, formats for trait collections, the extended range (16-bit
   extended sRGB), PNG and JPEG data, and the PDF renderer, context and
   format, with the older `UIGraphicsBeginPDFContextTo…` functions.
+- Paths and renderers on any thread: `UIBezierPath` and the renderer classes
+  carry no main-actor isolation and are not Sendable, as in the SDK. Each
+  thread has its own context stack, the main screen is made under a lock, and
+  `GraphicsConcurrencyTests.swift` renders from many threads at once, with
+  `Tests/Swift6` typechecked in the Swift 6 language mode.
 - Visual effects: `UIVisualEffect`, `UIBlurEffect`, `UIVibrancyEffect`,
   `UIGlassEffect`, `UIGlassContainerEffect`, `UIColorEffect`,
   `UIVisualEffectView` (a blur shows as its tint color, and a color effect
@@ -1494,5 +1499,3 @@ metrics and Core Text font. The drawn symbols and the named colors and
 images already were. `SendableValueTests.swift` asks for each from many
 threads at once. The diffable data sources print `@MainActor
 @preconcurrency` and the SDK's availability on each member.
-`UIBezierPath` and the graphics renderers are still `NS_SWIFT_UI_ACTOR`;
-the SDK gives them neither annotation.
