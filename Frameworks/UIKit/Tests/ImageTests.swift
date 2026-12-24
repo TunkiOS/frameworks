@@ -53,7 +53,7 @@ func runImageTests() {
     check(source.resizableImage(withCapInsets: .zero).resizingMode == .tile, "tiling is the default")
     let insets = UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4)
     check(UIEdgeInsetsEqualToEdgeInsets(source.withAlignmentRectInsets(insets).alignmentRectInsets, insets), "alignment insets")
-    check(UIEdgeInsetsInsetRect(CGRect(x: 0, y: 0, width: 10, height: 10), insets) == CGRect(x: 2, y: 1, width: 4, height: 6), "inset rectangle")
+    check(CGRect(x: 0, y: 0, width: 10, height: 10).inset(by: insets) == CGRect(x: 2, y: 1, width: 4, height: 6), "inset rectangle")
 
     check(picture(rendered(7, 4) { _ in source.drawAsPattern(in: CGRect(x: 1, y: 0, width: 6, height: 4)) }) == ".GBRGBR/...W..W/.GBRGBR/...W..W/",
           "a pattern's tiles line up with the origin")
