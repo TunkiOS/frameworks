@@ -98,7 +98,7 @@ NS_SWIFT_UI_ACTOR
 /// The delay before a held button repeats its action and the time between repeats.
 - (void)getPeriodicDelay:(float *)delay interval:(float *)interval;
 /// The color a borderless button tints its template image and text with, or nil.
-@property (nullable, copy) NSColor *contentTintColor API_AVAILABLE(macos(10.14));
+@property (nullable, copy) NSColor *contentTintColor API_AVAILABLE(macos(10.14)) API_UNAVAILABLE(macCatalyst);
 /// How strongly the button shows its tint.
 @property NSTintProminence tintProminence API_AVAILABLE(macos(26.0));
 /// Whether the image stays next to the title rather than at the edge of a wider button.
