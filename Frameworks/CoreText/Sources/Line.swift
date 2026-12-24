@@ -145,18 +145,18 @@ public func lineIndex(_ reference: OpaquePointer?, _ position: CGPoint) -> Int {
 /// Where the caret before a character goes, and where it goes for text that runs the other way.
 @c(CTLineGetOffsetForStringIndex)
 public func lineOffset(_ reference: OpaquePointer?, _ index: Int, _ secondary: UnsafeMutablePointer<CGFloat>?) -> CGFloat {
-    let caret = line(reference)?.caret(at: index) ?? (primary: 0, secondary: 0)
-    secondary?.pointee = caret.secondary
-    return caret.primary
+    let caret = line(reference)?.caret(at: index)
+    secondary?.pointee = caret?.secondary ?? 0
+    return caret?.primary ?? 0
 }
 
 /// Calls a block with where each character starts and ends, from left to right, until it asks to stop.
 @c(CTLineEnumerateCaretOffsets)
 public func lineCarets(_ reference: OpaquePointer?, _ block: @convention(block) (Double, Int, Bool, UnsafeMutablePointer<Bool>) -> Void) {
-    line(reference)?.forEachCaret { x, index, isLeading in
+    for edge in line(reference)?.caretEdges ?? [] {
         var stops = false
-        block(x, index, isLeading, &stops)
-        return stops
+        block(edge.x, edge.index, edge.isLeading, &stops)
+        if stops { return }
     }
 }
 
