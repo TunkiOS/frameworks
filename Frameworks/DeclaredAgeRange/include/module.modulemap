@@ -1,4 +1,0 @@
-module DeclaredAgeRange {
-    header "DeclaredAgeRange.h"
-    export *
-}
