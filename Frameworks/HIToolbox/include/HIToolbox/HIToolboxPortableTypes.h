@@ -456,6 +456,14 @@ typedef UInt32 ATSFontRef;
 
 /// The 32-bit-only types, which 32-bit builds add.
 #if !defined(__LP64__)
+/// A process, as the Process Manager numbers it.
+#pragma pack(push, 2)
+struct ProcessSerialNumber {
+    UInt32 highLongOfPSN;
+    UInt32 lowLongOfPSN;
+};
+#pragma pack(pop)
+typedef struct ProcessSerialNumber ProcessSerialNumber;
 #include <HIToolbox/HIToolboxPortableTypes32.h>
 /// The number the window server knows a window by.
 typedef uint32_t CGWindowID;
@@ -525,6 +533,30 @@ typedef RegionToRectsProcPtr RegionToRectsUPP;
 extern OSStatus QDRegionToRects(RgnHandle rgn, SInt32 dir, RegionToRectsUPP proc, void *userData);
 /// The main screen's device.
 extern GDHandle GetMainDevice(void);
+/// The current port's foreground and background colors, read and set.
+extern void GetForeColor(RGBColor *color);
+extern void GetBackColor(RGBColor *color);
+extern void RGBForeColor(const RGBColor *color);
+extern void RGBBackColor(const RGBColor *color);
+/// Fills a rectangle with a pattern of the foreground and background.
+extern void FillRect(const Rect *r, const Pattern *pat);
+/// The current port's pen: back to normal, its pattern, size and mode.
+extern void PenNormal(void);
+extern void PenPat(const Pattern *pat);
+extern void BackPat(const Pattern *pat);
+extern void PenSize(short width, short height);
+extern void PenMode(short mode);
+extern Point *GetPortPenSize(CGrafPtr port, Point *penSize);
+extern SInt32 GetPortPenMode(CGrafPtr port);
+/// The current port's text settings, read from a port and set.
+extern short GetPortTextFont(CGrafPtr port);
+extern short GetPortTextFace(CGrafPtr port);
+extern short GetPortTextSize(CGrafPtr port);
+extern short GetPortTextMode(CGrafPtr port);
+extern void TextFont(short font);
+extern void TextFace(StyleParameter face);
+extern void TextSize(short size);
+extern void TextMode(short mode);
 /// Converts a point from the current port's coordinates to global ones.
 extern void LocalToGlobal(Point *pt);
 #ifdef __cplusplus

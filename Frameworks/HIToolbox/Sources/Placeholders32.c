@@ -208,7 +208,6 @@ void (DisposeTXNFindUPP)(TXNFindUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeTXNScrollInfoUPP)(TXNScrollInfoUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeTextWidthHookUPP)(TextWidthHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeThemeButtonDrawUPP)(ThemeButtonDrawUPP userUPP) { HIToolboxPlaceholder(__func__); }
-OSStatus (DisposeThemeDrawingState)(ThemeDrawingState inState) { return unimplemented; }
 void (DisposeThemeEraseUPP)(ThemeEraseUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeThemeIteratorUPP)(ThemeIteratorUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeThemeTabTitleDrawUPP)(ThemeTabTitleDrawUPP userUPP) { HIToolboxPlaceholder(__func__); }
@@ -219,38 +218,15 @@ void (DisposeWindowTitleDrawingUPP)(WindowTitleDrawingUPP userUPP) { HIToolboxPl
 void (DragControl)(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis) { HIToolboxPlaceholder(__func__); }
 OSErr (DragPostScroll)(DragRef theDrag) { return unimplemented; }
 OSErr (DragPreScroll)(DragRef theDrag, SInt16 dH, SInt16 dV) { return unimplemented; }
-OSStatus (DrawThemeButton)(const Rect *inBounds, ThemeButtonKind inKind, const ThemeButtonDrawInfo *inNewInfo, const ThemeButtonDrawInfo *inPrevInfo, ThemeEraseUPP inEraseProc, ThemeButtonDrawUPP inLabelProc, URefCon inUserData) { return unimplemented; }
-OSStatus (DrawThemeChasingArrows)(const Rect *bounds, UInt32 theIndex, ThemeDrawState state, ThemeEraseUPP eraseProc, URefCon eraseData) { return unimplemented; }
-OSStatus (DrawThemeEditTextFrame)(const Rect *inRect, ThemeDrawState inState) { return unimplemented; }
-OSStatus (DrawThemeFocusRect)(const Rect *inRect, Boolean inHasFocus) { return unimplemented; }
-OSStatus (DrawThemeFocusRegion)(RgnHandle inRegion, Boolean inHasFocus) { return unimplemented; }
-OSStatus (DrawThemeGenericWell)(const Rect *inRect, ThemeDrawState inState, Boolean inFillCenter) { return unimplemented; }
-OSStatus (DrawThemeListBoxFrame)(const Rect *inRect, ThemeDrawState inState) { return unimplemented; }
 OSStatus (DrawThemeMenuBackground)(const Rect *inMenuRect, ThemeMenuType inMenuType) { return unimplemented; }
-OSStatus (DrawThemeMenuBarBackground)(const Rect *inBounds, ThemeMenuBarState inState, UInt32 inAttributes) { return unimplemented; }
-OSStatus (DrawThemeMenuItem)(const Rect *inMenuRect, const Rect *inItemRect, SInt16 inVirtualMenuTop, SInt16 inVirtualMenuBottom, ThemeMenuState inState, ThemeMenuItemType inItemType, MenuItemDrawingUPP inDrawProc, URefCon inUserData) { return unimplemented; }
-OSStatus (DrawThemeMenuSeparator)(const Rect *inItemRect) { return unimplemented; }
-OSStatus (DrawThemeMenuTitle)(const Rect *inMenuBarRect, const Rect *inTitleRect, ThemeMenuState inState, UInt32 inAttributes, MenuTitleDrawingUPP inTitleProc, URefCon inTitleData) { return unimplemented; }
-OSStatus (DrawThemeModelessDialogFrame)(const Rect *inRect, ThemeDrawState inState) { return unimplemented; }
-OSStatus (DrawThemePlacard)(const Rect *inRect, ThemeDrawState inState) { return unimplemented; }
-OSStatus (DrawThemePopupArrow)(const Rect *bounds, ThemeArrowOrientation orientation, ThemePopupArrowSize size, ThemeDrawState state, ThemeEraseUPP eraseProc, URefCon eraseData) { return unimplemented; }
-OSStatus (DrawThemePrimaryGroup)(const Rect *inRect, ThemeDrawState inState) { return unimplemented; }
 OSStatus (DrawThemeScrollBarArrows)(const Rect *bounds, ThemeTrackEnableState enableState, ThemeTrackPressState pressState, Boolean isHoriz, Rect *trackBounds) { return unimplemented; }
 OSStatus (DrawThemeScrollBarDelimiters)(ThemeWindowType flavor, const Rect *inContRect, ThemeDrawState state, ThemeWindowAttributes attributes) { return unimplemented; }
-OSStatus (DrawThemeSecondaryGroup)(const Rect *inRect, ThemeDrawState inState) { return unimplemented; }
-OSStatus (DrawThemeSeparator)(const Rect *inRect, ThemeDrawState inState) { return unimplemented; }
-OSStatus (DrawThemeStandaloneGrowBox)(Point origin, ThemeGrowDirection growDirection, Boolean isSmall, ThemeDrawState state) { return unimplemented; }
 OSStatus (DrawThemeStandaloneNoGrowBox)(Point origin, ThemeGrowDirection growDirection, Boolean isSmall, ThemeDrawState state) { return unimplemented; }
-OSStatus (DrawThemeTab)(const Rect *inRect, ThemeTabStyle inStyle, ThemeTabDirection inDirection, ThemeTabTitleDrawUPP labelProc, URefCon userData) { return unimplemented; }
-OSStatus (DrawThemeTabPane)(const Rect *inRect, ThemeDrawState inState) { return unimplemented; }
 OSStatus (DrawThemeTextBox)(CFStringRef inString, ThemeFontID inFontID, ThemeDrawState inState, Boolean inWrapToWidth, const Rect *inBoundingBox, SInt16 inJust, CGContextRef inContext) { return unimplemented; }
-OSStatus (DrawThemeTickMark)(const Rect *bounds, ThemeDrawState state) { return unimplemented; }
 OSStatus (DrawThemeTitleBarWidget)(ThemeWindowType flavor, const Rect *contRect, ThemeDrawState state, const ThemeWindowMetrics *metrics, ThemeWindowAttributes attributes, ThemeTitleBarWidget widget) { return unimplemented; }
 OSStatus (DrawThemeTrack)(const ThemeTrackDrawInfo *drawInfo, RgnHandle rgnGhost, ThemeEraseUPP eraseProc, URefCon eraseData) { return unimplemented; }
 OSStatus (DrawThemeTrackTickMarks)(const ThemeTrackDrawInfo *drawInfo, ItemCount numTicks, ThemeEraseUPP eraseProc, URefCon eraseData) { return unimplemented; }
 OSStatus (DrawThemeWindowFrame)(ThemeWindowType flavor, const Rect *contRect, ThemeDrawState state, const ThemeWindowMetrics *metrics, ThemeWindowAttributes attributes, WindowTitleDrawingUPP titleProc, URefCon titleData) { return unimplemented; }
-OSStatus (DrawThemeWindowHeader)(const Rect *inRect, ThemeDrawState inState) { return unimplemented; }
-OSStatus (DrawThemeWindowListViewHeader)(const Rect *inRect, ThemeDrawState inState) { return unimplemented; }
 OSErr (DumpControlHierarchy)(WindowRef inWindow, const FSSpec *inDumpFile) { return unimplemented; }
 Boolean (EnableDataBrowserEditCommand)(ControlRef browser, DataBrowserEditCommand command) { HIToolboxPlaceholder(__func__); }
 OSStatus (EndAppModalStateForWindow)(WindowRef inWindow) { return unimplemented; }
@@ -401,20 +377,8 @@ ComponentResult (GetTextServiceMenu)(ComponentInstance ts, MenuRef *serviceMenu)
 ComponentResult (GetTextServiceProperty)(ComponentInstance ts, TextServicePropertyTag inPropertyTag, TextServicePropertyValue *outPropertyValue) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetTheme)(Collection ioCollection) { return unimplemented; }
 OSStatus (GetThemeAccentColors)(CTabHandle *outColors) { return unimplemented; }
-OSStatus (GetThemeBrushAsColor)(ThemeBrush inBrush, SInt16 inDepth, Boolean inColorDev, RGBColor *outColor) { return unimplemented; }
-OSStatus (GetThemeButtonBackgroundBounds)(const Rect *inBounds, ThemeButtonKind inKind, const ThemeButtonDrawInfo *inDrawInfo, Rect *outBounds) { return unimplemented; }
-OSStatus (GetThemeButtonContentBounds)(const Rect *inBounds, ThemeButtonKind inKind, const ThemeButtonDrawInfo *inDrawInfo, Rect *outBounds) { return unimplemented; }
-OSStatus (GetThemeButtonRegion)(const Rect *inBounds, ThemeButtonKind inKind, const ThemeButtonDrawInfo *inNewInfo, RgnHandle outRegion) { return unimplemented; }
-OSStatus (GetThemeCheckBoxStyle)(ThemeCheckBoxStyle *outStyle) { return unimplemented; }
-OSStatus (GetThemeDrawingState)(ThemeDrawingState *outState) { return unimplemented; }
 OSStatus (GetThemeFont)(ThemeFontID inFontID, ScriptCode inScript, Str255 outFontName, SInt16 *outFontSize, Style *outStyle) { return unimplemented; }
-OSStatus (GetThemeMenuBackgroundRegion)(const Rect *inMenuRect, ThemeMenuType menuType, RgnHandle region) { return unimplemented; }
-OSStatus (GetThemeScrollBarArrowStyle)(ThemeScrollBarArrowStyle *outStyle) { return unimplemented; }
-OSStatus (GetThemeScrollBarThumbStyle)(ThemeScrollBarThumbStyle *outStyle) { return unimplemented; }
 OSStatus (GetThemeScrollBarTrackRect)(const Rect *bounds, ThemeTrackEnableState enableState, ThemeTrackPressState pressState, Boolean isHoriz, Rect *trackBounds) { return unimplemented; }
-OSStatus (GetThemeStandaloneGrowBoxBounds)(Point origin, ThemeGrowDirection growDirection, Boolean isSmall, Rect *bounds) { return unimplemented; }
-OSStatus (GetThemeTabRegion)(const Rect *inRect, ThemeTabStyle inStyle, ThemeTabDirection inDirection, RgnHandle ioRgn) { return unimplemented; }
-OSStatus (GetThemeTextColor)(ThemeTextColor inColor, SInt16 inDepth, Boolean inColorDev, RGBColor *outColor) { return unimplemented; }
 OSStatus (GetThemeTextDimensions)(CFStringRef inString, ThemeFontID inFontID, ThemeDrawState inState, Boolean inWrapToWidth, Point *ioBounds, SInt16 *outBaseline) { return unimplemented; }
 OSStatus (GetThemeTextShadowOutset)(ThemeFontID inFontID, ThemeDrawState inState, Rect *outOutset) { return unimplemented; }
 OSStatus (GetThemeTrackBounds)(const ThemeTrackDrawInfo *drawInfo, Rect *bounds) { return unimplemented; }
@@ -820,7 +784,6 @@ void (InvokeUserItemUPP)(DialogRef theDialog, DialogItemIndex itemNo, UserItemUP
 unsigned short (InvokeWidthHookUPP)(unsigned short textLen, unsigned short textOffset, void *textBufferPtr, TEPtr pTE, TEHandle hTE, WidthHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
 OSStatus (InvokeWindowPaintUPP)(GDHandle device, GrafPtr qdContext, WindowRef window, RgnHandle inClientPaintRgn, RgnHandle outSystemPaintRgn, void *refCon, WindowPaintUPP userUPP) { return unimplemented; }
 void (InvokeWindowTitleDrawingUPP)(const Rect *bounds, SInt16 depth, Boolean colorDevice, URefCon userData, WindowTitleDrawingUPP userUPP) { HIToolboxPlaceholder(__func__); }
-Boolean (IsAppearanceClient)(const ProcessSerialNumber *process) { HIToolboxPlaceholder(__func__); }
 OSStatus (IsAutomaticControlDragTrackingEnabledForWindow)(WindowRef inWindow, Boolean *outTracks) { return unimplemented; }
 OSStatus (IsControlDragTrackingEnabled)(ControlRef inControl, Boolean *outTracks) { return unimplemented; }
 Boolean (IsDataBrowserItemSelected)(ControlRef browser, DataBrowserItemID item) { HIToolboxPlaceholder(__func__); }
@@ -971,7 +934,6 @@ UserItemUPP (NewUserItemUPP)(UserItemProcPtr userRoutine) { HIToolboxPlaceholder
 WidthHookUPP (NewWidthHookUPP)(WidthHookProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 WindowPaintUPP (NewWindowPaintUPP)(WindowPaintProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 WindowTitleDrawingUPP (NewWindowTitleDrawingUPP)(WindowTitleDrawingProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
-OSStatus (NormalizeThemeDrawingState)(void) { return unimplemented; }
 OSStatus (OpenDataBrowserContainer)(ControlRef browser, DataBrowserItemID container) { return unimplemented; }
 OSErr (OpenTextService)(TSMDocumentID idocID, Component aComponent, ComponentInstance *aComponentInstance) { return unimplemented; }
 OSStatus (OverlayApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
@@ -979,7 +941,6 @@ OSStatus (PlayThemeSound)(ThemeSoundKind kind) { return unimplemented; }
 OSStatus (PutScrapFlavor)(ScrapRef scrap, ScrapFlavorType flavorType, ScrapFlavorFlags flavorFlags, Size flavorSize, const void *flavorData) { return unimplemented; }
 OSStatus (QuitAppModalLoopForWindow)(WindowRef inWindow) { return unimplemented; }
 void (QuitApplicationEventLoop)(void) { HIToolboxPlaceholder(__func__); }
-OSStatus (RegisterAppearanceClient)(void) { return unimplemented; }
 OSStatus (RegisterControlDefinition)(SInt16 inCDEFResID, const ControlDefSpec *inControlDef, ControlCNTLToCollectionUPP inConversionProc) { return unimplemented; }
 OSStatus (RegisterListDefinition)(SInt16 inResID, ListDefSpecPtr inDefSpec) { return unimplemented; }
 OSStatus (RegisterToolboxObjectClass)(CFStringRef inClassID, ToolboxObjectClassRef inBaseClass, ItemCount inNumEvents, const EventTypeSpec *inEventList, EventHandlerUPP inEventHandler, void *inEventHandlerData, ToolboxObjectClassRef *outClassRef) { return unimplemented; }
@@ -1110,11 +1071,7 @@ OSErr (SetTabEnabled)(ControlRef inTabControl, SInt16 inTabToHilite, Boolean inE
 OSErr (SetTextServiceLanguage)(ScriptLanguageRecord *slRecordPtr) { return unimplemented; }
 ComponentResult (SetTextServiceProperty)(ComponentInstance ts, TextServicePropertyTag inPropertyTag, TextServicePropertyValue inPropertyValue) { HIToolboxPlaceholder(__func__); }
 OSStatus (SetTheme)(Collection ioCollection) { return unimplemented; }
-OSStatus (SetThemeBackground)(ThemeBrush inBrush, SInt16 inDepth, Boolean inIsColorDevice) { return unimplemented; }
 OSStatus (SetThemeCursor)(ThemeCursor inCursor) { return unimplemented; }
-OSStatus (SetThemeDrawingState)(ThemeDrawingState inState, Boolean inDisposeNow) { return unimplemented; }
-OSStatus (SetThemePen)(ThemeBrush inBrush, SInt16 inDepth, Boolean inIsColorDevice) { return unimplemented; }
-OSStatus (SetThemeTextColor)(ThemeTextColor inColor, SInt16 inDepth, Boolean inIsColorDevice) { return unimplemented; }
 OSStatus (SetThemeTextColorForWindow)(WindowRef inWindow, Boolean inActive, SInt16 inDepth, Boolean inColorDev) { return unimplemented; }
 OSStatus (SetThemeWindowBackground)(WindowRef inWindow, ThemeBrush inBrush, Boolean inUpdate) { return unimplemented; }
 OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement) { return unimplemented; }
@@ -1317,7 +1274,6 @@ short (TypeSelectCompare)(const TypeSelectRecord *tsr, ScriptCode testStringScri
 short (TypeSelectFindItem)(const TypeSelectRecord *tsr, short listSize, TSCode selectMode, IndexToStringUPP getStringProc, void *yourDataPtr) { HIToolboxPlaceholder(__func__); }
 Boolean (TypeSelectNewKey)(const EventRecord *theEvent, TypeSelectRecord *tsr) { HIToolboxPlaceholder(__func__); }
 OSStatus (UnloadScrap)(void) { return unimplemented; }
-OSStatus (UnregisterAppearanceClient)(void) { return unimplemented; }
 OSStatus (UnregisterToolboxObjectClass)(ToolboxObjectClassRef inClassRef) { return unimplemented; }
 OSStatus (UpdateCollapsedWindowDockTile)(WindowRef inWindow) { return unimplemented; }
 OSStatus (UpdateDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty, DataBrowserPropertyID propertyID) { return unimplemented; }

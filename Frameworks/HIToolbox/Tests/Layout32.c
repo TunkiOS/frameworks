@@ -60,10 +60,6 @@ _Static_assert(sizeof(struct TXNMacOSPreferredFontDescription) == 14, "struct TX
 _Static_assert(_Alignof(struct TXNMacOSPreferredFontDescription) == 2, "struct TXNMacOSPreferredFontDescription");
 _Static_assert(sizeof(TXNMacOSPreferredFontDescription) == 14, "TXNMacOSPreferredFontDescription");
 _Static_assert(_Alignof(TXNMacOSPreferredFontDescription) == 2, "TXNMacOSPreferredFontDescription");
-_Static_assert(sizeof(struct ProcessSerialNumber) == 8, "struct ProcessSerialNumber");
-_Static_assert(_Alignof(struct ProcessSerialNumber) == 2, "struct ProcessSerialNumber");
-_Static_assert(sizeof(ProcessSerialNumber) == 8, "ProcessSerialNumber");
-_Static_assert(_Alignof(ProcessSerialNumber) == 2, "ProcessSerialNumber");
 _Static_assert(sizeof(struct Pattern) == 8, "struct Pattern");
 _Static_assert(_Alignof(struct Pattern) == 1, "struct Pattern");
 _Static_assert(sizeof(Pattern) == 8, "Pattern");
