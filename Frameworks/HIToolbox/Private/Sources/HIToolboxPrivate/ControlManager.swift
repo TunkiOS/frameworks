@@ -71,6 +71,8 @@ public final class ControlModel {
         case .groupBox, .secondaryGroupBox: return 0x6772_7062 // 'grpb'
         case .staticText: return 0x7374_7874  // 'stxt'
         case .userPane, nil: return 0x7570_616E // 'upan'
+        // A kind this layer has no code for yet reads as a pane.
+        default: return 0x7570_616E
         }
     }
 
