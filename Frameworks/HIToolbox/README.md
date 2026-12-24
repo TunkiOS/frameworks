@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,398 functions declared in the current SDK: those returning `OSStatus`
+- 1,391 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 630 functions the Swift
+It reports 0 missing and 0 extra on both; the 637 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -566,11 +566,19 @@ HIObject. Written so far:
   and the calls that walk the hierarchy;
 - `FindControl` and `TestControl`, which pass over hidden and inactive
   controls;
-- control IDs and command IDs.
+- control IDs and command IDs;
+- `DrawControls`, `Draw1Control`, `UpdateControls` and
+  `DrawControlInCurrentPort`, which draw with GraphiteControls' look (the
+  theme's buttons and the Platinum scroll bar) in the window's port; the
+  calls that change a shown control draw it again, and hiding, moving or
+  disposing of one erases it and asks the window to draw the place again;
+- `TrackControl` and `HandleControlClick`, over HIToolboxPrivate's
+  `ControlTrack`: a part is pressed while the mouse is over it, a scroll
+  bar's arrows and pages call the action procedure while held, its thumb
+  follows the mouse, and checkboxes and radio buttons made to toggle do.
 
-Not yet written: drawing (`DrawControls`, `Draw1Control`, `UpdateControls`),
-`TrackControl` and `HandleControlClick`, control data and properties, the
-other kinds of control, keyboard focus, and `GetNewControl`'s `'CNTL'`
+Not yet written: control data and properties, the other kinds of control,
+pop-up menus' menus, keyboard focus, and `GetNewControl`'s `'CNTL'`
 resources.
 
 ### Groups
@@ -584,7 +592,7 @@ and regenerates.
 |---|---|---|
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
-| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 270 (see [Control Manager](#control-manager)) |
+| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 263 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 135 |
