@@ -1,18 +1,7 @@
 import Foundation
 
-// Suggestions are made by the system's keyboard, which is not here; a bare
-// suggestion holds nothing, and a photo search suggestion has no values.
-
-@objc @implementation
-extension UIInputSuggestion {
-}
-
-@objc @implementation
-extension UISmartReplySuggestion {
-    @nonobjc final var reply: String?
-
-    @objc var smartReply: String! { reply }
-}
+// A photo search suggestion is made by the system's keyboard, which is not
+// here, so it has no values. Its superclasses are in UIInputSuggestion.m.
 
 @objc @implementation
 @available(iOS 27.0, *)
