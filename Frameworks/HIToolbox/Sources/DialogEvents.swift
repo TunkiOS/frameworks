@@ -1,0 +1,281 @@
+// The Dialog Manager's event handling, for the 32-bit HIToolbox off Apple
+// platforms: ModalDialog's loop over the original Event Manager,
+// DialogSelect's handling of one event, and the alerts that run over
+// them. GraphiteDialogs edits the text items and keeps the standard
+// filter's rules (Return and Enter, Escape and Command-period);
+// HIToolboxPrivate counts the alert stages.
+#if !canImport(Darwin) && !_pointerBitWidth(_64)
+import Foundation
+import GraphiteCore
+import GraphiteDialogs
+import HIToolboxPrivate
+import HIToolboxHeaders
+
+private let noError: Int16 = 0
+private let parameterError: Int16 = -50
+/// FindWindow's part for a window's content.
+private let inContent: Int16 = 3
+/// kWindowAlertPositionOnMainScreen.
+private let alertPosition: UInt32 = 7
+/// dBoxProc, the modal dialog frame alerts have.
+private let alertProcID: Int16 = 1
+
+private func address(_ window: OpaquePointer?) -> UInt { UInt(bitPattern: window.map { UnsafeRawPointer($0) }) }
+
+private func key(of event: EventRecord) -> DialogEvent? {
+    guard event.what == ClassicEventKind.keyDown || event.what == ClassicEventKind.autoKey else { return nil }
+    return .key(characters: PascalString(bytes: [UInt8(truncatingIfNeeded: event.message)]),
+                modifiers: Int16(bitPattern: event.modifiers))
+}
+
+/// The window an event is for: the one its message names for an update or
+/// an activation, else the front one.
+private func window(of event: EventRecord) -> OpaquePointer? {
+    switch event.what {
+    case ClassicEventKind.update, ClassicEventKind.activate: return OpaquePointer(bitPattern: UInt(event.message))
+    default: return frontWindow()
+    }
+}
+
+/// Runs with a dialog's port current, putting the program's back after.
+private func inPort<T>(of found: DialogModel, _ body: () -> T) -> T {
+    var previous: GrafPtr?
+    GetPort(&previous)
+    setPortDialogPort(OpaquePointer(bitPattern: found.window))
+    defer { if let previous { SetPort(previous) } }
+    return body()
+}
+
+/// The standard filter: Return or Enter choose the default item, Escape
+/// or Command-period the cancel item, when that item is enabled.
+private func standardFilter(_ found: DialogModel, _ event: EventRecord, _ itemHit: inout Int16) -> Bool {
+    guard let key = key(of: event) else { return false }
+    var hit = 0
+    guard StandardDialogFilter().filter(found.dialog, key, &hit) else { return false }
+    itemHit = Int16(clamping: hit)
+    return true
+}
+
+/// DialogSelect's handling of an event for a dialog: true, with the item,
+/// for a click in an enabled item or a key typed into an enabled text
+/// item.
+private func select(_ found: DialogModel, _ event: EventRecord, _ itemHit: inout Int16) -> Bool {
+    let window = OpaquePointer(bitPattern: found.window)
+    let dialog = found.dialog
+    switch event.what {
+    case ClassicEventKind.update:
+        beginUpdate(window)
+        inPort(of: found) { drawDialog(window) }
+        endUpdate(window)
+        return false
+    case ClassicEventKind.activate:
+        _ = dialog.handle(.activate(event.modifiers & ClassicEventConversion.activeFlag != 0))
+        inPort(of: found) { drawDialog(window) }
+        return false
+    case ClassicEventKind.keyDown, ClassicEventKind.autoKey:
+        guard let key = key(of: event), let focus = dialog.keyboardFocus else { return false }
+        _ = dialog.handle(key)
+        // Tab may have moved the focus on.
+        inPort(of: found) {
+            drawItem(found, focus)
+            if let moved = dialog.keyboardFocus, moved != focus { drawItem(found, moved) }
+        }
+        guard dialog.item(focus)?.isEnabled == true else { return false }
+        itemHit = Int16(clamping: focus)
+        return true
+    case ClassicEventKind.mouseDown:
+        var part: OpaquePointer?
+        guard findWindow(event.`where`, &part) == inContent, address(part) == found.window,
+              let owner = windowModel(window) else { return false }
+        let origin = owner.window.uncollapsedContentBounds
+        let local = GraphiteCore.Point(v: event.`where`.v &- origin.top, h: event.`where`.h &- origin.left)
+        let index = found.findItem(at: local)
+        guard index >= 0, let item = dialog.item(Int(index) + 1) else { return false }
+        let number = Int(index) + 1
+        if let control = found.controls[number] {
+            // The control's own action procedure, if it has one.
+            let tracked = inPort(of: found) {
+                trackControl(OpaquePointer(bitPattern: control), HIToolboxHeaders.Point(v: local.v, h: local.h),
+                             UnsafeRawPointer(bitPattern: UInt.max))
+            }
+            guard tracked != 0, item.isEnabled else { return false }
+        } else if item.kind == .editText {
+            let previous = dialog.keyboardFocus
+            dialog.focusTextItem(number)
+            inPort(of: found) {
+                if let previous, previous != number { drawItem(found, previous) }
+                drawItem(found, number)
+            }
+        }
+        guard item.isEnabled else { return false }
+        itemHit = Int16(clamping: number)
+        return true
+    default:
+        return false
+    }
+}
+
+/// IsDialogEvent: whether an event, a null one too, is for a dialog: the
+/// one an update or activation names, else the front window.
+@c(IsDialogEvent)
+public func isDialogEvent(_ event: UnsafePointer<EventRecord>?) -> UInt8 {
+    guard let event else { return 0 }
+    return model(window(of: event.pointee)) == nil ? 0 : 1
+}
+
+/// DialogSelect: handles an event for the dialog it is for, which it
+/// gives back; true, with the item, as `select` answers.
+@c(DialogSelect)
+public func dialogSelect(_ event: UnsafePointer<EventRecord>?, _ dialog: UnsafeMutablePointer<OpaquePointer?>?,
+                         _ itemHit: UnsafeMutablePointer<Int16>?) -> UInt8 {
+    guard let event, let target = window(of: event.pointee), let found = model(target) else { return 0 }
+    dialog?.pointee = target
+    var hit: Int16 = 0
+    guard select(found, event.pointee, &hit) else { return 0 }
+    itemHit?.pointee = hit
+    return 1
+}
+
+// MARK: The modal loop
+
+/// The front-most dialog, which ModalDialog runs.
+private func frontDialog() -> DialogModel? {
+    WindowList.shared.ordered.lazy.compactMap { DialogRegistry.shared.model(ofWindow: $0.address) }.first
+}
+
+/// ModalDialog's loop for a dialog: the filter sees each event first, the
+/// standard one for none; then DialogSelect's handling, until one of them
+/// names an item. A click outside the dialog is ignored. 0 if the dialog
+/// goes while it runs.
+private func runModal(_ found: DialogModel, filter: ModalFilterUPP?) -> Int16 {
+    let dialogWindow = OpaquePointer(bitPattern: found.window)
+    if windowModel(dialogWindow)?.window.isVisible == false {
+        showWindow(dialogWindow)
+        selectWindow(dialogWindow)
+        inPort(of: found) { drawDialog(dialogWindow) }
+    }
+    var event = EventRecord()
+    while DialogRegistry.shared.model(ofWindow: found.window) === found {
+        _ = waitNextEvent(0xFFFF, &event, 6, nil)
+        var hit: Int16 = 0
+        if let filter {
+            if filter(dialogWindow, &event, &hit) { return hit }
+            guard DialogRegistry.shared.model(ofWindow: found.window) === found else { return 0 }
+        } else if standardFilter(found, event, &hit) {
+            return hit
+        }
+        if event.what == ClassicEventKind.mouseDown {
+            var part: OpaquePointer?
+            guard findWindow(event.`where`, &part) == inContent, address(part) == found.window else { continue }
+        }
+        // Updates for other windows are the filter's.
+        guard window(of: event) == dialogWindow || event.what != ClassicEventKind.update else { continue }
+        if select(found, event, &hit) { return hit }
+    }
+    return 0
+}
+
+@c(ModalDialog)
+public func modalDialog(_ filter: ModalFilterUPP?, _ itemHit: UnsafeMutablePointer<Int16>?) {
+    itemHit?.pointee = 0
+    guard let found = frontDialog() else { return }
+    itemHit?.pointee = runModal(found, filter: filter)
+}
+
+/// StdFilterProc: the standard filter, for a program's filter to call.
+@c(StdFilterProc)
+public func stdFilterProc(_ dialog: OpaquePointer?, _ event: UnsafeMutablePointer<EventRecord>?,
+                          _ itemHit: UnsafeMutablePointer<Int16>?) -> UInt8 {
+    guard let found = model(dialog), let event else { return 0 }
+    var hit: Int16 = 0
+    guard standardFilter(found, event.pointee, &hit) else { return 0 }
+    itemHit?.pointee = hit
+    return 1
+}
+
+/// GetStdFilterProc: StdFilterProc itself.
+@c(GetStdFilterProc)
+public func getStdFilterProc(_ output: UnsafeMutablePointer<ModalFilterUPP?>?) -> Int16 {
+    guard let output else { return parameterError }
+    let standard: @convention(c) (OpaquePointer?, UnsafeMutablePointer<EventRecord>?, UnsafeMutablePointer<Int16>?)
+        -> UInt8 = stdFilterProc
+    output.pointee = unsafeBitCast(standard, to: ModalFilterUPP.self)
+    return noError
+}
+
+// MARK: Alerts
+
+/// An alert's dialog, run modally and disposed of: placed as alerts are
+/// on the main screen, with its default and cancel items.
+private func runAlert(bounds: GraphiteCore.Rect, items: [DialogItem], defaultItem: Int, cancelItem: Int,
+                      filter: ModalFilterUPP?) -> Int16? {
+    var frame = HIToolboxHeaders.Rect(top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right)
+    guard let alert = makeDialog(bounds: &frame, title: nil, visible: true, procID: alertProcID,
+                                 behind: OpaquePointer(bitPattern: UInt.max), goAway: false, reference: 0, list: items,
+                                 prepare: { _ = repositionWindow($0, nil, alertPosition) }),
+          let found = model(alert) else { return nil }
+    defer { disposeDialog(alert) }
+    found.dialog.defaultItem = defaultItem
+    found.dialog.cancelItem = cancelItem
+    return runModal(found, filter: filter)
+}
+
+/// Alert and its kin: the 'ALRT' of an ID at its next stage, and the item
+/// chosen; -1 when the stage draws nothing or the resources are missing.
+/// No sound plays here, and the kinds draw no icon of their own.
+private func alert(_ id: Int16, _ filter: ModalFilterUPP?) -> Int16 {
+    guard let resource = HIToolboxHeaders.GetResource(0x414C_5254, id),
+          let template = try? AlertResource(bytes: bytes(of: resource)),
+          let list = HIToolboxHeaders.GetResource(0x4449_544C, template.itemListID),
+          let items = try? DialogItemList(bytes: bytes(of: list)) else { return -1 }
+    let stage = AlertStages.shared.advance(id: id, resource: template)
+    guard stage.isDrawn else { return -1 }
+    return runAlert(bounds: template.bounds, items: items.items, defaultItem: stage.defaultItem, cancelItem: 0,
+                    filter: filter) ?? -1
+}
+
+@c(Alert)
+public func alertWithID(_ id: Int16, _ filter: ModalFilterUPP?) -> Int16 { alert(id, filter) }
+
+@c(StopAlert)
+public func stopAlert(_ id: Int16, _ filter: ModalFilterUPP?) -> Int16 { alert(id, filter) }
+
+@c(NoteAlert)
+public func noteAlert(_ id: Int16, _ filter: ModalFilterUPP?) -> Int16 { alert(id, filter) }
+
+@c(CautionAlert)
+public func cautionAlert(_ id: Int16, _ filter: ModalFilterUPP?) -> Int16 { alert(id, filter) }
+
+@c(GetAlertStage)
+public func getAlertStage() -> Int16 { AlertStages.shared.stage }
+
+@c(ResetAlertStage)
+public func resetAlertStage() { AlertStages.shared.reset() }
+
+/// StandardAlert: an alert of a message and explanation, with the
+/// buttons the parameters name, OK alone without them; no stages.
+@c(StandardAlert)
+public func standardAlert(_ type: Int16, _ error: UnsafePointer<UInt8>?, _ explanation: UnsafePointer<UInt8>?,
+                          _ parameters: UnsafePointer<AlertStdAlertParamRec>?,
+                          _ itemHit: UnsafeMutablePointer<Int16>?) -> Int16 {
+    func text(_ pointer: UnsafePointer<UInt8>?, _ standard: PascalString) -> PascalString? {
+        StandardAlertButtons.text(Int(bitPattern: UInt(bitPattern: pointer.map { UnsafeRawPointer($0) })),
+                                  standard: standard) { pascal(UnsafePointer(bitPattern: $0)) }
+    }
+    let given = parameters?.pointee
+    let model = StandardAlert(kind: StandardAlertButtons.kind(type), message: pascal(error),
+                              explanation: pascal(explanation),
+                              defaultText: given.map { text($0.defaultText, StandardAlertButtons.okText) ?? "" }
+                                  ?? StandardAlertButtons.okText,
+                              cancelText: given.flatMap { text($0.cancelText, StandardAlertButtons.cancelText) },
+                              otherText: given.flatMap { text($0.otherText, StandardAlertButtons.otherText) },
+                              defaultItem: given.map { Int($0.defaultButton) } ?? 1,
+                              cancelItem: given.map { Int($0.cancelButton) } ?? 0)
+    let bounds = GraphiteCore.Rect(top: 0, left: 0, bottom: 130, right: 420)
+    let layout = model.dialog(bounds: bounds)
+    guard let hit = runAlert(bounds: bounds, items: layout.itemList.items, defaultItem: model.defaultItem,
+                             cancelItem: model.cancelItem, filter: given?.filterProc) else { return parameterError }
+    itemHit?.pointee = hit
+    return noError
+}
+#endif
