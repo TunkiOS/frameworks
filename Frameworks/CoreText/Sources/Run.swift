@@ -154,47 +154,145 @@ final class NativeRun: NSObject {
         context.drawPath(using: .fill)
     }
 
-    /// Draws the lines under it and through it; false if it has none.
-    func drawLines(in context: CGContext) -> Bool {
-        let under = Int(attributes.number(kCTUnderlineStyleAttributeName) ?? 0), through = Int(attributes.number("NSStrikethrough" as CFString) ?? 0)
-        guard under != 0 || through != 0 else { return false }
-        guard let first = run.glyphs.first else { return true }
-        // There is none under the spaces a line ends with.
-        let left = first.position.x - first.offset.x, right = min(left + run.width(run.glyphs.indices), end)
-        guard left < right else { return true }
-        let font = run.font, baseline = first.position.y - first.offset.y
-        func draw(_ style: Int, at middle: Double, _ color: CGColor?) {
-            let thickness = font.underlineThickness * (style & 0xF == 2 && !run.isVertical ? 2 : 1), isDouble = style & 0xF == 9
-            for line in 0 ..< (isDouble ? 2 : 1) {
-                // Two lines of vertical text are at both sides of where one is.
-                let height = baseline + middle - (Double(line) * 2 - (isDouble && run.isVertical ? 1 : 0)) * thickness
-                for (start, length) in Self.dashes(style >> 8 & 7, thickness: thickness, length: right - left) {
-                    stroke(from: CGPoint(x: left + start, y: height), length: length, thickness: thickness, color, in: context)
+    /// What is drawn under text: its style and color, and where each run would have it.
+    struct Underline {
+        fileprivate let style: Int, color: CGColor?, isVertical: Bool
+        fileprivate var ends: ClosedRange<Double>?, parts: [Part]
+
+        fileprivate struct Part {
+            let baseline: Double, middle: Double, thickness: Double, descent: Double
+
+            // QUIRK: text raised so far that its line would be above the baseline has it at the bottom of what the text needs, its middle no higher than the
+            // baseline. Observed on macOS 27.0.1 with two fonts raised by 1 point to 20; checkUnderlinePixels pins it.
+            /// Where the middle of that is, for lines so tall together; nil for text that isn't raised so far.
+            private func raisedMiddle(_ scale: Double, height: Double) -> Double? {
+                middle > 0 ? min((-max(descent - baseline, 0) * scale).rounded(.up) + height / 2, 0) : nil
+            }
+
+            // QUIRK: a line is of whole pixels, as many as it touches, and as far down as it is thick, or as one that isn't thick would be. One of a single pixel
+            // is half the font's descent down. Observed on macOS 27.0.1 with CTLineDraw in 141 bitmaps, of four fonts from 8 points to 40 at three scales;
+            // checkUnderlinePixels pins it.
+            /// Its middle and thickness in pixels, where a unit is so many of them.
+            func pixels(_ scale: Double, isThick: Bool, isDouble: Bool = false) -> (middle: Double, thickness: Double) {
+                let one = max((thickness * scale - 1e-6).rounded(.up), 1), pixels = isThick ? max((thickness * scale * 2 - 1e-6).rounded(.up), 1) : one
+                if !isDouble, let middle = raisedMiddle(scale, height: pixels) { return (middle, pixels) }
+                var bottom = (middle * scale - pixels / 2 + 0.5).rounded(.down)
+                if pixels == 1, !isDouble { bottom = min(bottom, -((descent - baseline) * scale / 2 - 1e-6).rounded(.up)) }
+                bottom = min(bottom, (baseline * scale + 1e-6).rounded(.down) - one - pixels)
+                return (bottom + pixels / 2, pixels)
+            }
+
+            // QUIRK: each of two lines is three quarters as thick as one, in whole pixels, and they are twice that apart in points, whatever the scale. They are
+            // around where one would be, or lower, so that lines twice that apart in pixels would be under where one can be. Where a pixel is a point, those of
+            // small text are a quarter of the descent thick, blurred. Observed on macOS 27.0.1 with three fonts from 8 points to 100 at three scales;
+            // checkUnderlinePixels pins it.
+            /// The middle of its two lines, and how thick each is, in pixels.
+            func twoLines(_ scale: Double) -> (middle: Double, thickness: Double) {
+                let whole = max((self.thickness * scale * 0.75).rounded(), 1)
+                if let middle = raisedMiddle(scale, height: whole * 3) { return (middle, whole) }
+                let one = pixels(scale, isThick: false, isDouble: true), top = (baseline * scale + 1e-6).rounded(.down) - one.thickness
+                if one.thickness == 1, scale == 1, descent < 4 {
+                    let thickness = max(descent, 2) / 4
+                    return (top - thickness * 1.5, thickness)
                 }
+                let bottom = (one.middle - whole * 2).rounded(.down)
+                return (min(bottom + whole * 1.5, top - whole * 1.5), whole)
             }
         }
-        // QUIRK: vertical text has them at the line's edge and its middle, thick ones no thicker. Observed on macOS 27.0.1 with four fonts at two sizes;
-        // checkVerticalDrawing pins it.
-        if under != 0 { draw(under, at: run.isVertical ? -run.metrics.descent : font.underlinePosition, color(kCTUnderlineColorAttributeName) ?? textColor) }
-        if through != 0 { draw(through, at: run.isVertical ? 0 : font.xHeight / 2, color("NSStrikethroughColor" as CFString) ?? textColor) }
+
+        /// Takes in the line under a run beside it, if that is of the same style and color.
+        mutating func join(_ other: Underline) -> Bool {
+            guard style == other.style, color == other.color, isVertical == other.isVertical else { return false }
+            parts += other.parts
+            if let more = other.ends { ends = ends.map { min($0.lowerBound, more.lowerBound) ... max($0.upperBound, more.upperBound) } ?? more }
+            return true
+        }
+    }
+
+    /// Where its glyphs start and end, without the spaces a line ends with, which have no lines under or through them.
+    private var ends: ClosedRange<Double>? {
+        guard let first = run.glyphs.first else { return nil }
+        let left = first.position.x - first.offset.x, right = min(left + run.width(run.glyphs.indices), end)
+        return left < right ? left ... right : nil
+    }
+
+    private var baseline: Double { run.glyphs.first.map { $0.position.y - $0.offset.y } ?? 0 }
+
+    /// The line under it; nil for none.
+    var underline: Underline? {
+        let style = Int(attributes.number(kCTUnderlineStyleAttributeName) ?? 0)
+        guard style != 0 else { return nil }
+        let descent = run.metrics.descent
+        // QUIRK: vertical text has it at the line's edge, a thick one no thicker. Observed on macOS 27.0.1 with four fonts at two sizes; checkVerticalDrawing pins it.
+        let middle = baseline + (run.isVertical ? -descent : run.font.underlinePosition)
+        return Underline(style: style, color: color(kCTUnderlineColorAttributeName) ?? textColor, isVertical: run.isVertical, ends: ends,
+                         parts: [.init(baseline: baseline, middle: middle, thickness: run.font.underlineThickness, descent: descent)])
+    }
+
+    /// Draws the line under it, or under it and those beside it.
+    func draw(_ line: Underline, in context: CGContext) {
+        guard let ends = line.ends else { return }
+        let isDouble = line.style & 0xF == 9, isThick = line.style & 0xF == 2 && !run.isVertical
+        // Those of vertical text are where the font says.
+        let scale = run.isVertical ? nil : context.pixelsUp
+        let places = line.parts.map { part -> (middle: Double, thickness: Double) in
+            guard let scale else { return (part.middle, part.thickness * (isThick ? 2 : 1)) }
+            let pixels = isDouble ? part.twoLines(scale) : part.pixels(scale, isThick: isThick)
+            return (pixels.middle / scale, pixels.thickness / scale)
+        }
+        guard let middle = places.map(\.middle).min(), let thickness = places.map(\.thickness).max() else { return }
+        let apart = isDouble ? thickness * (scale ?? 1) : 0
+        draw(line.style, from: ends, at: isDouble ? [middle + apart, middle - apart] : [middle], thickness: thickness, line.color, in: context, isWhole: scale != nil, isThick: isThick)
+    }
+
+    /// Draws the line through it; false if it has none.
+    func drawLineThrough(in context: CGContext) -> Bool {
+        let style = Int(attributes.number("NSStrikethrough" as CFString) ?? 0)
+        guard style != 0 else { return false }
+        guard let ends else { return true }
+        let color = self.color("NSStrikethroughColor" as CFString) ?? textColor, isDouble = style & 0xF == 9, isThick = style & 0xF == 2 && !run.isVertical
+        // QUIRK: vertical text has it at the line's middle, a thick one no thicker. Observed on macOS 27.0.1 with four fonts at two sizes; checkVerticalDrawing
+        // pins it. That of other text is of whole pixels too, observed there in 166 bitmaps; checkUnderlinePixels pins that.
+        var middle = baseline + (run.isVertical ? 0 : run.font.xHeight / 2), thickness = run.font.underlineThickness * (isThick ? 2 : 1), scale: Double?
+        if !run.isVertical { scale = context.pixelsUp }
+        if let scale {
+            // Two lines are as far apart as they are thick.
+            let pixels = max((thickness * scale - 1e-6).rounded(.up), 1), half = pixels * (isDouble ? 1.5 : 0.5)
+            (middle, thickness) = (((middle * scale - half + 0.5).rounded(.down) + half) / scale, pixels / scale)
+        }
+        draw(style, from: ends, at: isDouble ? [middle + thickness, middle - thickness] : [middle], thickness: thickness, color, in: context, isWhole: scale != nil, isThick: isThick)
         return true
     }
 
+    private func draw(_ style: Int, from ends: ClosedRange<Double>, at middles: [Double], thickness: Double, _ color: CGColor?, in context: CGContext, isWhole: Bool, isThick: Bool) {
+        // QUIRK: it is a whole number of points long, and dashes are counted from where the context's x is 0, wherever the text starts. A thick line's are half as
+        // long for its thickness. Observed on macOS 27.0.1 with 64 lines, of four sizes, places and scales; checkUnderlinePixels pins it.
+        let length = ends.upperBound - ends.lowerBound, matrix = context.textMatrix, skipped = isWhole && matrix.a == 1 ? ends.lowerBound + matrix.tx : 0
+        let dashes = Self.dashes(style >> 8 & 7, unit: isThick ? thickness / 2 : thickness, from: skipped, length: isWhole ? (length - 1e-6).rounded(.up) : length)
+        for middle in middles {
+            for (start, length) in dashes {
+                stroke(from: CGPoint(x: ends.lowerBound + start, y: middle), length: length, thickness: thickness, color, in: context)
+            }
+        }
+    }
+
     /// Where a line is drawn, for CTUnderlineStyleModifiers' patterns: 1 dots, 2 dashes, 3 a dash and a dot, 4 a dash and two dots.
-    private static func dashes(_ pattern: Int, thickness: Double, length: Double) -> [(start: Double, length: Double)] {
-        let marks: [Double] = switch pattern {
-        case 1: [3]
-        case 2: [10]
-        case 3: [10, 3]
-        case 4: [10, 3, 3]
+    private static func dashes(_ pattern: Int, unit: Double, from skipped: Double, length: Double) -> [(start: Double, length: Double)] {
+        // How long each mark is, and the space after it.
+        let marks: [(Double, Double)] = switch pattern {
+        case 1: [(3, 3)]
+        case 2: [(10, 5)]
+        case 3: [(10, 3), (3, 3)]
+        case 4: [(10, 3), (3, 3), (3, 3)]
         default: []
         }
-        guard !marks.isEmpty, thickness > 0 else { return [(0, length)] }
-        var dashes: [(Double, Double)] = [], x = 0.0, number = 0
+        guard !marks.isEmpty, unit > 0 else { return [(0, length)] }
+        let period = marks.reduce(0) { $0 + $1.0 + $1.1 } * unit
+        var dashes: [(Double, Double)] = [], x = (skipped / period).rounded(.down) * period - skipped, number = 0
         while x < length {
-            let mark = marks[number % marks.count] * thickness
-            dashes.append((x, min(mark, length - x)))
-            x += mark + 3 * thickness
+            let (mark, space) = marks[number % marks.count], start = max(x, 0), end = min(x + mark * unit, length)
+            if start < end { dashes.append((start, end - start)) }
+            x += (mark + space) * unit
             number += 1
         }
         return dashes
@@ -289,6 +387,15 @@ public func runBounds(_ reference: OpaquePointer?, _ range: CFRange, _ ascent: U
 @c(CTRunGetImageBounds)
 public func runImageBounds(_ reference: OpaquePointer?, _ context: OpaquePointer?, _ range: CFRange) -> CGRect {
     imageBounds(run(reference).flatMap { $0.bounds($0.part(range.location, range.length)) }, in: context)
+}
+
+private extension CGContext {
+    /// How many pixels a unit up is; nil where text isn't upright, or is made taller by the text matrix.
+    var pixelsUp: Double? {
+        let ctm = ctm, matrix = textMatrix
+        guard ctm.b == 0, ctm.c == 0, ctm.d != 0, matrix.b == 0, matrix.c == 0, abs(matrix.d) == 1, matrix.d * ctm.d > 0 else { return nil }
+        return abs(ctm.d)
+    }
 }
 
 extension CGAffineTransform {
