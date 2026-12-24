@@ -50,7 +50,7 @@ import CoreText
         var tables = tags.compactMap { tag in system.table(tag).map { table in (tag: tag, bytes: Data((0 ..< table.count).compactMap { table.u8($0).map(UInt8.init) })) } }
         let trak: [UInt8] = [0, 1, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 28, 0, 0, 0, 0, 1, 0, 0, 36, 0, 10, 0, 0, 0, 20, 0, 0, 0xFF, 0xEC, 0, 10]
         tables.append((FontFile.tag("trak"), Data(trak)))
-        let read = try #require(FontFile.data(tables).flatMap { FontFile(bytes: $0) }.flatMap { FontTables(file: $0) })
+        let read = try #require(FontFile.data(tables).flatMap { FontFile(data: $0) }.flatMap { FontTables(file: $0) })
         #expect(read.tracking(at: 5) == -20 && read.tracking(at: 10) == -20 && read.tracking(at: 15) == -5 && read.tracking(at: 20) == 10 && read.tracking(at: 90) == 10)
     }
 }
