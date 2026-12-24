@@ -1,6 +1,6 @@
 #import <UIKit/UIGraphicsRenderer.h>
 
-NS_ASSUME_NONNULL_BEGIN
+NS_HEADER_AUDIT_BEGIN(nullability, sendability)
 
 @class UIGraphicsPDFRendererContext;
 
@@ -43,4 +43,4 @@ API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos)
 - (NSData *)PDFDataWithActions:(NS_NOESCAPE UIGraphicsPDFDrawingActions)actions NS_SWIFT_NAME(pdfData(actions:));
 @end
 
-NS_ASSUME_NONNULL_END
+NS_HEADER_AUDIT_END(nullability, sendability)
