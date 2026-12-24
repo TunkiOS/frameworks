@@ -13,8 +13,12 @@ import UIKitPrivate
 /// A text field's values, in an object of their own.
 final class TextFieldValues {
     var content = NSMutableAttributedString()
+    /// Whether the text was last given with attributes, not as a plain string; an archive then keeps them.
+    var givenAttributed = false
     var font: UIFont = .systemFont(ofSize: 17)
     var textColor: UIColor? = LabelValues.defaultColor
+    /// Whether the program gave the text a color; a field read from an archive takes the archive's flag.
+    var keepsTextColor = false
     var alignment = NSTextAlignment.natural
     var borderStyle = UITextField.BorderStyle.none
     var placeholder: NSAttributedString?
@@ -63,9 +67,17 @@ extension UITextField {
     @nonobjc final let input = TextInputValues()
     @nonobjc final let extras = TextEditingExtras()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A field read from an archive: its text, look, border, side views and input traits, on top of a
+    /// control's own values (see TextArchiving.swift).
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UITextField initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeTextField(from: coder)
+    }
+
+    /// Writes the text, look, border, side views and input traits after a control's own values.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeTextField(to: coder)
     }
 
     /// Makes a field with an empty frame, through `initWithFrame:` so subclasses that override it are set up.
@@ -86,6 +98,7 @@ extension UITextField {
         get { field.content.string }
         set {
             replaceContent(NSAttributedString(string: newValue ?? "", attributes: plainAttributes()))
+            field.givenAttributed = false
         }
     }
 
@@ -99,6 +112,7 @@ extension UITextField {
                 for (key, value) in defaults where attributes[key] == nil { filled.addAttribute(key, value: value, range: range) }
             }
             replaceContent(filled)
+            field.givenAttributed = true
         }
     }
 
@@ -107,6 +121,7 @@ extension UITextField {
         get { field.textColor }
         set {
             field.textColor = newValue
+            field.keepsTextColor = newValue != nil
             applyToAll(.foregroundColor, newValue)
         }
     }
@@ -153,7 +168,12 @@ extension UITextField {
         }
         set {
             if let font = newValue[.font] as? UIFont { self.font = font }
-            if let color = newValue[.foregroundColor] as? UIColor { textColor = color }
+            if let color = newValue[.foregroundColor] as? UIColor {
+                // A color given this way does not count as one the program set (see keepsTextColor).
+                let kept = field.keepsTextColor
+                textColor = color
+                field.keepsTextColor = kept
+            }
             if let style = newValue[.paragraphStyle] as? NSParagraphStyle { textAlignment = style.alignment }
         }
     }
