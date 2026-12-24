@@ -2,6 +2,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <QuartzCore/QuartzCore.h>
 #import <UIKit/NSIndexPath+UIKitAdditions.h>
+#import <UIKit/UIInterface.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -88,8 +89,12 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nullable, nonatomic, readonly) UICollectionView *collectionView;
 /// Marks the layout for preparing again before the collection view next lays out.
 - (void)invalidateLayout;
+/// Marks the layout for preparing again, moving the content by the context's adjustments.
+- (void)invalidateLayoutWithContext:(UICollectionViewLayoutInvalidationContext *)context API_AVAILABLE(ios(7.0));
 /// Registers the class decoration views of a kind are made of.
 - (void)registerClass:(nullable Class)viewClass forDecorationViewOfKind:(NSString *)elementKind;
+/// Registers the nib decoration views of a kind are loaded from; nil takes it away.
+- (void)registerNib:(nullable UINib *)nib forDecorationViewOfKind:(NSString *)elementKind;
 
 @end
 
@@ -123,8 +128,14 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (UICollectionViewLayoutInvalidationContext *)invalidationContextForPreferredLayoutAttributes:(UICollectionViewLayoutAttributes *)preferredAttributes withOriginalAttributes:(UICollectionViewLayoutAttributes *)originalAttributes API_AVAILABLE(ios(8.0));
 /// The context for a new bounds; it marks nothing.
 - (UICollectionViewLayoutInvalidationContext *)invalidationContextForBoundsChange:(CGRect)newBounds API_AVAILABLE(ios(7.0));
-/// Marks the layout for preparing again, moving the content by the context's adjustments.
-- (void)invalidateLayoutWithContext:(UICollectionViewLayoutInvalidationContext *)context API_AVAILABLE(ios(7.0));
+/// The direction the layout was written for; left to right.
+@property (nonatomic, readonly) UIUserInterfaceLayoutDirection developmentLayoutDirection;
+/// Whether the layout is mirrored in the other direction; NO here.
+@property (nonatomic, readonly) BOOL flipsHorizontallyInOppositeLayoutDirection;
+@end
+
+/// What the collection view asks a layout while items are being moved by hand.
+@interface UICollectionViewLayout (UIReorderingSupportHooks)
 /// Where an item being moved to a point would go; the item's own place here.
 - (nullable NSIndexPath *)targetIndexPathForInteractivelyMovingItem:(NSIndexPath *)previousIndexPath withPosition:(CGPoint)position API_AVAILABLE(ios(9.0));
 /// The attributes of an item being moved, centered on a point and above the others.
@@ -133,8 +144,6 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (UICollectionViewLayoutInvalidationContext *)invalidationContextForInteractivelyMovingItems:(NSArray<NSIndexPath *> *)targetIndexPaths withTargetPosition:(CGPoint)targetPosition previousIndexPaths:(NSArray<NSIndexPath *> *)previousIndexPaths previousPosition:(CGPoint)previousPosition API_AVAILABLE(ios(9.0));
 /// The context for the end of a move.
 - (UICollectionViewLayoutInvalidationContext *)invalidationContextForEndingInteractiveMovementOfItemsToFinalIndexPaths:(NSArray<NSIndexPath *> *)indexPaths previousIndexPaths:(NSArray<NSIndexPath *> *)previousIndexPaths movementCancelled:(BOOL)movementCancelled API_AVAILABLE(ios(9.0));
-/// Registers the nib decoration views of a kind are loaded from; nil takes it away.
-- (void)registerNib:(nullable UINib *)nib forDecorationViewOfKind:(NSString *)elementKind API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 @end
 
 NS_ASSUME_NONNULL_END
