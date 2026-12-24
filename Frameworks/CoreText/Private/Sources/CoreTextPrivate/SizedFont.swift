@@ -20,6 +20,8 @@ public struct SizedFont: Hashable, Sendable {
     public var systemWidth = 0.0
     /// How far every glyph moves the pen, in a font made to be monospaced.
     public var fixedAdvance: Double?
+    /// Whether its face goes with its size on an axis for that, and not where a program put it.
+    public internal(set) var isSetForSize = false
     /// Whether it is for text set from top to bottom.
     public var isVertical = false
 
@@ -40,7 +42,7 @@ public struct SizedFont: Hashable, Sendable {
         }
         let face = catalog.typeface(named: name) ?? catalog.best(FontRequest(name: name)).flatMap { Typeface.open($0.location) } ?? catalog.defaultTypeface
         guard let face else { return nil }
-        self.init(face, size: size, matrix: matrix)
+        self = SizedFont(face, size: size, matrix: matrix).settingForSize()
     }
 
     /// The font with some symbolic traits set as they are in others; nil where its family has none like that.
@@ -66,8 +68,12 @@ public struct SizedFont: Hashable, Sendable {
     }
 
     /// The font in another face.
-    public func with(_ face: Typeface) -> SizedFont {
+    public func with(_ face: Typeface) -> SizedFont { with(face, isSetForSize: false).settingForSize() }
+
+    /// The font in another face, which goes with its size or doesn't.
+    public func with(_ face: Typeface, isSetForSize: Bool) -> SizedFont {
         var font = self
+        font.isSetForSize = isSetForSize
         (font.typeface, font.systemRole, font.systemWidth) = (face, nil, 0)
         font.features = FontFeatures.settings(features, in: face.tables)
         return font
@@ -96,14 +102,19 @@ public struct SizedFont: Hashable, Sendable {
         guard typeface.tables.postScriptName?.hasPrefix(prefix) == true, let instance = typeface.tables.instanceNameAtAnySize else { return nil }
         return prefix + instance.filter { $0 != " " }
     }
+    /// The tables where the font has a name but for the size it is set for, which names don't tell; nil where its place has none.
+    private var namedTables: FontTables? {
+        guard isSetForSize, case let tables = typeface.tables.at(chosenLocation.variations), !tables.isVaried || tables.instanceName != nil else { return nil }
+        return tables
+    }
     private var placeStyle: String { typeface.traits.symbolic & FontTraits.italic != 0 ? "Regular Italic" : "Regular" }
 
     /// Its family's name.
     public var family: String { systemRole?.family ?? (isAtUnnamedPlace ? ".SF NS" : typeface.family) }
     /// Its style's name.
-    public var style: String { systemRole?.style ?? (isAtUnnamedPlace ? placeStyle : typeface.style) }
+    public var style: String { systemRole?.style ?? (isAtUnnamedPlace ? placeStyle : namedTables?.style ?? typeface.style) }
     /// Its family's name with its style's.
-    public var fullName: String { systemFullName ?? (isAtUnnamedPlace ? ".SF NS " + placeStyle : typeface.fullName) }
+    public var fullName: String { systemFullName ?? (isAtUnnamedPlace ? ".SF NS " + placeStyle : namedTables?.fullName ?? typeface.fullName) }
     /// The name people are shown.
     public var displayName: String { systemRole?.displayName ?? typeface.displayName }
 
@@ -114,7 +125,9 @@ public struct SizedFont: Hashable, Sendable {
 
     /// Points in one of the face's units.
     public var scale: Double { size / Double(typeface.tables.unitsPerEm) }
-    private var heightScale: Double { lineScale * matrix.d }
+    /// QUIRK: a font a matrix turns upside down is as high as it was, but for its small letters, whose height is negative. Observed on macOS 27.0.1 with
+    /// CTFontGetAscent, CTFontGetDescent, CTFontGetCapHeight and CTFontGetXHeight; checkUpsideDown pins it.
+    private var heightScale: Double { lineScale * abs(matrix.d) }
     private var letterScale: Double { glyphScale * matrix.d }
 
     /// What lines need, in units.
@@ -137,10 +150,25 @@ public struct SizedFont: Hashable, Sendable {
     public var capHeight: Double { typeface.tables.metrics.capHeight * heightScale }
     /// How tall small letters are.
     public var xHeight: Double { typeface.tables.metrics.xHeight * letterScale }
+    /// What the font says of its underline.
+    /// QUIRK: that doesn't count for one that is upside down, whose underline goes by its heights. Observed on macOS 27.0.1; checkUpsideDown pins it.
+    private var ownUnderline: (position: Double, thickness: Double)? { matrix.d < 0 ? nil : typeface.tables.underline }
+
     /// Where a line under text goes.
-    public var underlinePosition: Double { typeface.tables.underline.map { $0.position * letterScale } ?? -size * matrix.d / 10 }
+    /// QUIRK: twice its thickness down where the font leaves both at 0, or half the descent where it has no table for them and no matrix. Observed on
+    /// macOS 27.0.1 with CTFontGetUnderlinePosition, for Skia and for edited fonts; checkUnderlines pins it.
+    public var underlinePosition: Double {
+        if let underline = ownUnderline { return underline.position * letterScale }
+        return typeface.tables.table("post") == nil && matrix == .identity ? -descent / 2 : -2 * underlineThickness
+    }
     /// How thick a line under text is.
-    public var underlineThickness: Double { typeface.tables.underline.map { $0.thickness * letterScale } ?? size * matrix.d / 20 }
+    /// QUIRK: where the font leaves it at 0, it is this part of the descent and the gap between lines, rounded up together to whole points. Observed on
+    /// macOS 27.0.1 with CTFontGetUnderlineThickness, for the same fonts at sizes from 0.5 to 2048; checkUnderlines pins it.
+    public var underlineThickness: Double {
+        if let underline = ownUnderline, underline.thickness != 0 { return underline.thickness * letterScale }
+        // Heights are kept to a millionth, so that one that is whole isn't rounded up.
+        return (descent + leading - 1e-6).rounded(.up) * 0.2361515
+    }
     /// The angle letters lean at, in degrees.
     /// QUIRK: the system's slanted fonts have an angle of 12.5, at every size and weight, where their file has -12. Observed on macOS 27.0.1; checkSystemNames pins it.
     public var slantAngle: Double { isSystemFont && traits.symbolic & FontTraits.italic != 0 ? SystemRole.slant * 180 : typeface.tables.italicAngle }
@@ -213,7 +241,16 @@ public struct SizedFont: Hashable, Sendable {
             character.unicodeScalars.contains { !$0.properties.isDefaultIgnorableCodePoint && $0.properties.generalCategory != .control }
         }), !typeface.face.covers(first) else { return self }
         guard let face = cascade.first(where: { $0.face.covers(first) }) ?? catalog.fallback(for: first, insteadOf: typeface, language: language) else { return self }
-        return SizedFont(face, size: size, matrix: matrix)
+        return standIn(face)
+    }
+
+    /// The font that draws what this one hasn't. One that was set for the size goes with it from then on.
+    func standIn(_ face: Typeface) -> SizedFont {
+        var font = SizedFont(face, size: size, matrix: matrix)
+        if let axis = face.tables.axes.first(where: { $0.tag == FontFile.tag("opsz") }) {
+            font.isSetForSize = face.tables.position("opsz") == min(max(size, axis.minimum), axis.maximum)
+        }
+        return font
     }
 
     // MARK: Encoding
