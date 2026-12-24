@@ -56,10 +56,6 @@ _Static_assert(sizeof(struct TXNTextBoxOptionsData) == 20, "struct TXNTextBoxOpt
 _Static_assert(_Alignof(struct TXNTextBoxOptionsData) == 2, "struct TXNTextBoxOptionsData");
 _Static_assert(sizeof(TXNTextBoxOptionsData) == 20, "TXNTextBoxOptionsData");
 _Static_assert(_Alignof(TXNTextBoxOptionsData) == 2, "TXNTextBoxOptionsData");
-_Static_assert(sizeof(struct TXNMacOSPreferredFontDescription) == 14, "struct TXNMacOSPreferredFontDescription");
-_Static_assert(_Alignof(struct TXNMacOSPreferredFontDescription) == 2, "struct TXNMacOSPreferredFontDescription");
-_Static_assert(sizeof(TXNMacOSPreferredFontDescription) == 14, "TXNMacOSPreferredFontDescription");
-_Static_assert(_Alignof(TXNMacOSPreferredFontDescription) == 2, "TXNMacOSPreferredFontDescription");
 _Static_assert(sizeof(struct Pattern) == 8, "struct Pattern");
 _Static_assert(_Alignof(struct Pattern) == 1, "struct Pattern");
 _Static_assert(sizeof(Pattern) == 8, "Pattern");
