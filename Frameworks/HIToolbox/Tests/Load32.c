@@ -139,7 +139,7 @@ static DragAttributes dragDropAttributes;
 static OSErr dragReceiveResult;
 static OSErr NoteDragMessage(DragTrackingMessage message, WindowRef window, void *refCon, DragRef drag) {
     if (dragMessageCount < 16) dragMessages[dragMessageCount++] = message;
-    return noError;
+    return 0;
 }
 static OSErr TakeDrop(WindowRef window, void *refCon, DragRef drag) {
     dragReceives++;
