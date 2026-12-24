@@ -29,7 +29,8 @@ program, and written again.
   documented.
 - Mip levels are only made for textures with four 8-bit channels. The levels of others are zero.
 - Mac Catalyst and iOS: the headers are the ones of macOS.
-- Exports that no public header declares. The Swift overlay is apart, in `Overlays/ModelIO`.
+- Exports that no public header declares, but `MDLMeshBufferAllocatorDefault`, an allocator like
+  `MDLMeshBufferDataAllocator` (`Sources/DefaultAllocator.swift`). The Swift overlay is apart, in `Overlays/ModelIO`.
 
 ## Checking
 
