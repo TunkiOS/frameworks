@@ -112,6 +112,27 @@ import GraphiteControls
         #expect(throws: ToolboxStatus(-5603)) { try made.properties.set([], creator: 0, tag: 1) }
     }
 
+    @Test func aUserPaneIsHitWhereItsProcedureSays() {
+        let registry = ControlRegistry()
+        let pane = model(1, Rect(top: 0, left: 0, bottom: 50, right: 50), kind: .userPane, in: registry)
+        #expect(pane.part(at: Point(v: 10, h: 10)) == 0)
+        pane.paneHitTest = { point in point.h < 25 ? 1 : 0 }
+        #expect(pane.part(at: Point(v: 10, h: 10)) == 1)
+        #expect(pane.part(at: Point(v: 10, h: 30)) == 0)
+        #expect(pane.part(at: Point(v: 60, h: 10)) == 0)
+        #expect(pane.kindCode == 0x7570_616E && pane.control.supportsEmbedding)
+        #expect(registry.find(at: Point(v: 10, h: 10), in: window)?.model === pane)
+        #expect(registry.find(at: Point(v: 10, h: 30), in: window) == nil)
+    }
+
+    @Test func dataTagsFollowTheKind() {
+        #expect(ControlDataTag.shape(of: ControlDataTag.text, for: .staticText) == .bytes)
+        #expect(ControlDataTag.shape(of: ControlDataTag.cfString, for: .staticText) == .pointer)
+        #expect(ControlDataTag.shape(of: 0x6472_6177, for: .userPane) == .pointer)
+        #expect(ControlDataTag.shape(of: ControlDataTag.text, for: .button) == .unsupported)
+        #expect(ControlDataTag.shape(of: 0x6472_6177, for: .staticText) == .unsupported)
+    }
+
     @Test func sixteenBitValuesArePinned() {
         #expect(ControlModel.short(70_000) == Int16.max)
         #expect(ControlModel.short(-70_000) == Int16.min)

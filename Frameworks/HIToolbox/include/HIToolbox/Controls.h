@@ -831,6 +831,30 @@ extern OSErr ClearKeyboardFocus(WindowRef inWindow);
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Panes, group boxes, static text and control data, of the 32-bit Toolbox.
+
+/// Makes a user pane, a control that holds others and whose drawing and hit testing are the program's.
+extern OSStatus CreateUserPaneControl(WindowRef window, const Rect *boundsRect, UInt32 features, ControlRef *outControl);
+
+/// Makes a titled primary or secondary group box that holds other controls.
+extern OSStatus CreateGroupBoxControl(WindowRef window, const Rect *boundsRect, CFStringRef title, Boolean primary, ControlRef *outControl);
+
+/// Makes a control that shows text that cannot be edited.
+extern OSStatus CreateStaticTextControl(WindowRef window, const Rect *boundsRect, CFStringRef text, const ControlFontStyleRec *style, ControlRef *outControl);
+
+/// Sets one of a control's tagged values, such as static text's text or a user pane's procedures.
+extern OSErr SetControlData(ControlRef inControl, ControlPartCode inPart, ResType inTagName, Size inSize, const void *inData);
+
+/// Copies one of a control's tagged values.
+extern OSErr GetControlData(ControlRef inControl, ControlPartCode inPart, ResType inTagName, Size inBufferSize, void *inBuffer, Size *outActualSize);
+
+/// The size of one of a control's tagged values.
+extern OSErr GetControlDataSize(ControlRef inControl, ControlPartCode inPart, ResType inTagName, Size *outMaxSize);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

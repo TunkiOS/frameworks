@@ -70,7 +70,6 @@ OSStatus (CreateDisclosureButtonControl)(WindowRef inWindow, const Rect *inBound
 OSStatus (CreateDisclosureTriangleControl)(WindowRef inWindow, const Rect *inBoundsRect, ControlDisclosureTriangleOrientation inOrientation, CFStringRef inTitle, SInt32 inInitialValue, Boolean inDrawTitle, Boolean inAutoToggles, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateEditTextControl)(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, Boolean useInlineInput, const ControlFontStyleRec *style, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateEditUnicodeTextControl)(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, const ControlFontStyleRec *style, ControlRef *outControl) { return unimplemented; }
-OSStatus (CreateGroupBoxControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, Boolean primary, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateIconControl)(WindowRef inWindow, const Rect *inBoundsRect, const ControlButtonContentInfo *inIconContent, Boolean inDontTrack, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateImageWellControl)(WindowRef window, const Rect *boundsRect, const ControlButtonContentInfo *info, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateListBoxControl)(WindowRef window, const Rect *boundsRect, Boolean autoSize, SInt16 numRows, SInt16 numColumns, Boolean horizScroll, Boolean vertScroll, SInt16 cellHeight, SInt16 cellWidth, Boolean hasGrowSpace, const ListDefSpec *listDef, ControlRef *outControl) { return unimplemented; }
@@ -98,10 +97,8 @@ OSStatus (CreateStandardAlert)(AlertType alertType, CFStringRef error, CFStringR
 OSStatus (CreateStandardFontMenu)(MenuRef menu, MenuItemIndex afterItem, MenuID firstHierMenuID, OptionBits options, ItemCount *outHierMenuCount) { return unimplemented; }
 OSStatus (CreateStandardSheet)(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, EventTargetRef notifyTarget, DialogRef *outSheet) { return unimplemented; }
 OSStatus (CreateStandardWindowMenu)(OptionBits inOptions, MenuRef *outMenu) { return unimplemented; }
-OSStatus (CreateStaticTextControl)(WindowRef window, const Rect *boundsRect, CFStringRef text, const ControlFontStyleRec *style, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateTabsControl)(WindowRef window, const Rect *boundsRect, ControlTabSize size, ControlTabDirection direction, UInt16 numTabs, const ControlTabEntry *tabArray, ControlRef *outControl) { return unimplemented; }
 CFStringRef (CreateTypeStringWithOSType)(OSType inType) { HIToolboxPlaceholder(__func__); }
-OSStatus (CreateUserPaneControl)(WindowRef window, const Rect *boundsRect, UInt32 features, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow) { return unimplemented; }
 OSStatus (CreateWindowFromNib)(IBNibRef inNibRef, CFStringRef inName, WindowRef *outWindow) { return unimplemented; }
 OSStatus (CreateWindowFromResource)(SInt16 resID, WindowRef *outWindow) { return unimplemented; }
@@ -287,9 +284,7 @@ OSErr (GetBevelButtonMenuHandle)(ControlRef inButton, MenuHandle *outHandle) { r
 OSErr (GetBevelButtonMenuValue)(ControlRef inButton, MenuItemIndex *outValue) { return unimplemented; }
 UInt32 (GetCaretTime)(void) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetControlClickActivation)(ControlRef inControl, Point inWhere, EventModifiers inModifiers, ClickActivationResult *outResult) { return unimplemented; }
-OSErr (GetControlData)(ControlRef inControl, ControlPartCode inPart, ResType inTagName, Size inBufferSize, void *inBuffer, Size *outActualSize) { return unimplemented; }
 Handle (GetControlDataHandle)(ControlRef control) { HIToolboxPlaceholder(__func__); }
-OSErr (GetControlDataSize)(ControlRef inControl, ControlPartCode inPart, ResType inTagName, Size *outMaxSize) { return unimplemented; }
 EventTargetRef (GetControlEventTarget)(ControlRef inControl) { HIToolboxPlaceholder(__func__); }
 OSErr (GetControlFeatures)(ControlRef inControl, UInt32 *outFeatures) { return unimplemented; }
 MenuRef (GetControlPopupMenuHandle)(ControlRef control) { HIToolboxPlaceholder(__func__); }
@@ -1061,7 +1056,6 @@ OSErr (SetBevelButtonTextAlignment)(ControlRef inButton, ControlButtonTextAlignm
 OSErr (SetBevelButtonTextPlacement)(ControlRef inButton, ControlButtonTextPlacement inWhere) { return unimplemented; }
 OSErr (SetBevelButtonTransform)(ControlRef inButton, IconTransformType transform) { return unimplemented; }
 OSStatus (SetControlColorProc)(ControlRef inControl, ControlColorUPP inProc) { return unimplemented; }
-OSErr (SetControlData)(ControlRef inControl, ControlPartCode inPart, ResType inTagName, Size inSize, const void *inData) { return unimplemented; }
 void (SetControlDataHandle)(ControlRef control, Handle dataHandle) { HIToolboxPlaceholder(__func__); }
 OSStatus (SetControlDragTrackingEnabled)(ControlRef inControl, Boolean inTracks) { return unimplemented; }
 OSErr (SetControlFontStyle)(ControlRef inControl, const ControlFontStyleRec *inStyle) { return unimplemented; }
