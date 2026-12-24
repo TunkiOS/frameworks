@@ -24,11 +24,26 @@ darwin_clang macosx "${catalyst[@]}" -F "$out" -w -fsyntax-only "$out/Umbrella.m
 darwin_clang macosx "${catalyst[@]}" -F "$out" -w -fmodules -fmodules-cache-path="$out/modules" -fsyntax-only "$out/Umbrella.m"
 echo "AppKit.h compiles for Mac Catalyst, as text and as a module"
 
+# The types the two frameworks share (the text system, Auto Layout, the collection layouts, the diffable
+# snapshot and the rest) have one declaration on Catalyst, UIKit's, as in the SDK: this repository's AppKit
+# headers declare them for macOS only. The two umbrella headers compile together in either order, as text
+# and as modules, which they do not when both declare a type.
+ours=(-isystem Frameworks/UIKit/include -iframework "$out")
+printf '#import <UIKit/UIKit.h>\n#import <AppKit/AppKit.h>\n' > "$out/UIKitFirst.m"
+printf '#import <AppKit/AppKit.h>\n#import <UIKit/UIKit.h>\n' > "$out/AppKitFirst.m"
+for both in UIKitFirst AppKitFirst; do
+    darwin_clang macosx "${ours[@]}" "${catalyst[@]}" -fsyntax-only "$out/$both.m"
+    rm -rf "$out/modules"
+    darwin_clang macosx "${ours[@]}" "${catalyst[@]}" -fmodules -fmodules-cache-path="$out/modules" -fsyntax-only "$out/$both.m"
+done
+echo "UIKit.h and AppKit.h compile together for Mac Catalyst, in either order, as text and as modules"
+
 # The adoptions a Catalyst program sees: a missing one is a warning in the test's own file, made an error here.
-# The SDK declares the text system in UIKit on Catalyst, so its compile has UIKit's header first; this
-# repository's headers are found as a system framework's, so that only the test's own diagnostics count.
+# On Catalyst the text system is declared in UIKit, by the SDK and by this repository, so each compile has
+# its UIKit's header first; this repository's headers are found as a system framework's, so that only the
+# test's own diagnostics count.
 darwin_clang macosx "${catalyst[@]}" -Werror -include UIKit/UIKit.h -fsyntax-only Frameworks/AppKit/Tests/CatalystAdoptions.m
-darwin_clang macosx "${catalyst[@]}" -Werror -iframework "$out" -fsyntax-only Frameworks/AppKit/Tests/CatalystAdoptions.m
+darwin_clang macosx "${ours[@]}" "${catalyst[@]}" -Werror -include UIKit/UIKit.h -fsyntax-only Frameworks/AppKit/Tests/CatalystAdoptions.m
 echo "CatalystAdoptions compiles against the system's headers and this repository's"
 
 darwin_clang macosx "${catalyst[@]}" Frameworks/AppKit/Tests/CatalystABI.m \
