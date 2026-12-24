@@ -936,10 +936,8 @@ What is not written, and what each waits on:
   typesetters, attachment views, vertical layout, hyphenation and text block
   borders. `UITextDropProposal` and `UITextItem` are stored values only: text
   views make them from interactions that are not here.
-- **Other frameworks.** `UIImageView` symbol effects and
-  `UISymbolContentTransition` wait on the Symbols framework. Foundation finds
-  UIKit's attribute scope by itself only in UIKitCore's image, so name it with
-  `including: \.uiKit`.
+- **Other frameworks.** Foundation finds UIKit's attribute scope by itself
+  only in UIKitCore's image, so name it with `including: \.uiKit`.
 - **Swift.** The 68 symbols that need SwiftUI, which is built on UIKit (see
   "Swift API"); `DeveloperToolsSupport.Preview`'s four UIKit initializers
   (see "Swift API").
@@ -1120,12 +1118,17 @@ Now present, and no longer missing as the lists above say:
   `UIPickerView.showsSelectionIndicator`, kept.
 - A segmented control's background and divider images and content position
   adjustments per bar metrics, kept (segments are drawn by the control
-  itself); `UIImageView`'s symbol effects, which finish at once, and content
-  transitions, which set the image at once; and
+  itself); `UIImageView`'s symbol effects from Objective-C, which are kept
+  until removed and then end unfinished, with a
+  `UISymbolEffectCompletionContext` for the handler (they share one list
+  with the effects added in Swift, so either language ends the other's; an
+  effect added in Swift is seen from Objective-C without its configuration,
+  and the scale, appear, disappear and draw effects end as the others do,
+  not in the system's own ways), and content
+  transitions, which set the image at once and call no handler; and
   `-[UIBackgroundConfiguration updatedConfigurationForState:]`, which gives a
   copy (the list styles' state changes are applied by the Swift
-  `updated(for:)`). The symbol effect methods take `id` where the SDK names
-  the Symbols framework's classes; the selectors are the same.
+  `updated(for:)`).
 
 Differences from the SDK's declarations: `UICalendarSelection`'s `init` is
 available rather than unavailable, as the subclasses' initializers call it;
@@ -1400,10 +1403,8 @@ why:
   `property_getAttributes` reports is written by the Swift compiler, though:
   it leaves out `W`, `R` and custom getter names (`TB,N` where the system
   has `TB,R,N,GisStatusBarHidden`). The selectors and their types match.
-- **Types from frameworks that are not here.** The symbol effect methods of
-  `UIImageView` take `id` where the SDK has the Symbols framework's
-  `NSSymbolEffect`, `NSSymbolEffectOptions` and `NSSymbolContentTransition`;
-  the two `NSToolbar…SidebarTrackingSeparatorItemIdentifier` constants are
+- **Types from frameworks that are not here.** The two
+  `NSToolbar…SidebarTrackingSeparatorItemIdentifier` constants are
   `NSString *` where the SDK has AppKit's `NSToolbarItemIdentifier`;
   `UIResponder` does not adopt AppKit's `NSTouchBarProvider`.
 - **Block types the generator writes from the compiler's type.**
