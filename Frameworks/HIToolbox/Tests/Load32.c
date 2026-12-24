@@ -695,7 +695,7 @@ int main(int argc, char **argv) {
             } else {
                 GetDialogItem(dialog, 1, &type, &handle, &box);
                 if (type != 4 || box.right != 80 || GetDialogItemAsControl(dialog, 1, &button) != noError
-                    || (Handle)button != handle || GetControlKind(button, &buttonKind) != noErroror
+                    || (Handle)button != handle || GetControlKind(button, &buttonKind) != noError
                     || buttonKind.kind != 0x70757368
                     || GetDialogItemAsControl(dialog, 5, &checkBox) != noError || GetControlValue(checkBox) != 1
                     || GetDialogItemAsControl(dialog, 2, &checkBox) != itemNotControl) {
