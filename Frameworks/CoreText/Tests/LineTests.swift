@@ -151,6 +151,76 @@ func checkDrawing() {
     check(part.box().map { $0.x.lowerBound >= 14 } ?? false)
 }
 
+/// Lines under text are of whole pixels, and one goes on under runs whose fonts or heights differ.
+func checkUnderlinePixels() {
+    let red = CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1), clear = CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 0)
+    func text(_ name: String, _ size: CGFloat, _ attributes: [CFString: Any] = [:]) -> NSAttributedString {
+        let font = CTFontCreateWithName(name as CFString, size, nil)
+        return string("H", [kCTFontAttributeName: font, kCTForegroundColorAttributeName: clear, kCTUnderlineColorAttributeName: red, kCTUnderlineStyleAttributeName: 1].merging(attributes) { $1 })
+    }
+    /// The rows from the baseline that are drawn in a column, all of whose pixels are covered.
+    func rows(_ texts: [NSAttributedString], column: Int = 2, scale: CGFloat = 1, isFlipped: Bool = false, x: CGFloat = 0) -> [Int] {
+        let whole = NSMutableAttributedString(), bitmap = Bitmap(), context = bitmap.context
+        texts.forEach(whole.append)
+        if isFlipped { context.translateBy(x: 0, y: 60) }
+        context.scaleBy(x: scale, y: isFlipped ? -scale : scale)
+        context.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
+        context.textPosition = CGPoint(x: x, y: 30 / scale)
+        CTLineDraw(CTLineCreateWithAttributedString(whole), context)
+        let bytes = context.data!.assumingMemoryBound(to: UInt8.self)
+        return (0 ..< 60).filter { bytes[(59 - $0) * 480 + column * 4 + 3] > 250 }.map { $0 - 30 }
+    }
+    // 14.4 points long, it covers all of the last pixel.
+    check(rows([text("Helvetica", 20)], column: 14) == [-3] && rows([text("Helvetica", 20)], column: 15).isEmpty)
+    // One pixel is half the descent down: 3.91 points of it at 17 points, and 4.14 at 18.
+    for (name, size, expected) in [("Helvetica", 10, [-2]), ("Helvetica", 17, [-2]), ("Helvetica", 18, [-3]), ("Georgia", 18, [-2]), ("Georgia", 19, [-3]), ("Menlo-Regular", 16, [-2]),
+                                   ("Menlo-Regular", 17, [-3]), ("Helvetica", 21, [-4, -3]), ("Helvetica", 40, [-4, -3]), ("Georgia", 40, [-5, -4])] as [(String, CGFloat, [Int])] {
+        for isFlipped in [false, true] {
+            let found = rows([text(name, size)], isFlipped: isFlipped)
+            check(found == expected, "\(name) \(size) \(isFlipped): \(found)")
+        }
+    }
+    check(rows([text("Helvetica", 20)], scale: 2) == [-4, -3] && rows([text("Helvetica", 40)], scale: 2) == [-8, -7, -6, -5])
+    let thick = [kCTUnderlineStyleAttributeName: 2]
+    check(rows([text("Helvetica", 20, thick)]) == [-3, -2] && rows([text("Helvetica", 40, thick)]) == [-6, -5, -4, -3])
+
+    let double = [kCTUnderlineStyleAttributeName: 9]
+    for (name, size, scale, expected) in [("Helvetica", 20, 1, [-4, -2]), ("Helvetica", 40, 1, [-5, -3]), ("Georgia", 40, 1, [-6, -4]), ("Helvetica", 48, 1, [-9, -8, -5, -4]),
+                                          ("Helvetica", 20, 2, [-6, -2]), ("Helvetica", 40, 2, [-16, -15, -14, -4, -3, -2])] as [(String, CGFloat, CGFloat, [Int])] {
+        let found = rows([text(name, size, double)], scale: scale)
+        check(found == expected, "\(name) \(size) \(scale): \(found)")
+    }
+    // The larger letters' line goes on under the smaller, but not if another color or none is between them.
+    let small = text("Helvetica", 20), large = text("Helvetica", 40), green = CGColor(srgbRed: 0, green: 1, blue: 0, alpha: 1)
+    check(rows([small, large]) == [-4, -3] && rows([small, large], column: 30) == [-4, -3])
+    check(rows([small, text("Helvetica", 40, [kCTUnderlineColorAttributeName: green])]) == [-3])
+    check(rows([small, text("Helvetica", 40, [kCTUnderlineStyleAttributeName: 0]), large]) == [-3])
+    // Dashes are where they would be if the text started at 0.
+    for (style, expected) in [(0x101, "..###...###...###"), (0x201, ".....##########.."), (0x301, "...###...########"), (0x102, "..###...###...###")] {
+        let text = text("Helvetica", 20, [kCTUnderlineStyleAttributeName: style, kCTKernAttributeName: 30])
+        let found = String((10 ..< 27).map { rows([text], column: $0, x: 10).isEmpty ? "." : "#" })
+        check(found == expected, "\(style): \(found)")
+    }
+    // Raised letters leave it where it is, and lowered ones take it with them.
+    for (offset, expected) in [(3, [-4, -3]), (10, [-4, -3]), (-3, [-7, -6]), (-10, [-14, -13])] as [(CGFloat, [Int])] {
+        let found = rows([large, text("Helvetica", 40, [kCTBaselineOffsetAttributeName: offset])])
+        check(found == expected, "\(offset): \(found)")
+    }
+    // The middle of a smaller font's line of one pixel is in that pixel's, so the thicker one drawn there covers half of a pixel at both sides.
+    let lowered = rows([large, text("Helvetica", 20, [kCTBaselineOffsetAttributeName: -3])])
+    check(lowered == [-5], "\(lowered)")
+    // Raised less, they have it where the letters go down to: 4.2 points of 9.2.
+    let lower = rows([text("Helvetica", 40, [kCTBaselineOffsetAttributeName: 5])]), two = rows([text("Helvetica", 40, [kCTBaselineOffsetAttributeName: 5, kCTUnderlineStyleAttributeName: 9])])
+    check(lower == [-4, -3] && two == [-4, -2], "\(lower) \(two)")
+    // Lines through text are of whole pixels too, but each run has its own.
+    let through: [CFString: Any] = [kCTUnderlineStyleAttributeName: 0, "NSStrikethrough" as CFString: 1, "NSStrikethroughColor" as CFString: red]
+    let both = [text("Helvetica", 20, through), text("Helvetica", 40, through)]
+    check(rows(both) == [5] && rows(both, column: 30) == [9, 10])
+    // Alone, they have it no higher than the baseline.
+    let raised = rows([text("Helvetica", 40, [kCTBaselineOffsetAttributeName: 10])])
+    check(raised == [-1, 0], "\(raised)")
+}
+
 func checkTextMatrix() {
     func isBox(_ box: (x: ClosedRange<Int>, y: ClosedRange<Int>)?, _ x: ClosedRange<Int>, _ y: ClosedRange<Int>) -> Bool {
         guard let box else { return false }
