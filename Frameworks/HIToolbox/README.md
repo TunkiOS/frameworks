@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,317 functions declared in the current SDK: those returning `OSStatus`
+- 1,273 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 711 functions the Swift
+It reports 0 missing and 0 extra on both; the 755 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -638,6 +638,34 @@ Not yet written: alert sounds (there is no `SysBeep`) and the alert kinds'
 icons; `SetDialogFont`; `CreateStandardAlert` and `RunStandardAlert`;
 appending and removing items; icons and pictures.
 
+### Appearance Manager
+
+The 32-bit Appearance Manager draws with QuickDraw in the current port.
+GraphiteAppearance gives each piece as areas of the theme's colors, which
+are filled there. Written:
+
+- the plain pieces: window headers, placards, edit text and list box
+  frames, group boxes, separators, modeless dialog frames, tab panes, tick
+  marks, wells, focus rings (`DrawThemeFocusRect`, `DrawThemeFocusRegion`);
+- buttons: `DrawThemeButton`, which calls the erase and label procedures,
+  `GetThemeButtonRegion`, `GetThemeButtonContentBounds`,
+  `GetThemeButtonBackgroundBounds`;
+- tabs: `DrawThemeTab`, with its title procedure, and `GetThemeTabRegion`;
+- menus: `DrawThemeMenuBarBackground`, `DrawThemeMenuTitle`,
+  `DrawThemeMenuItem` with their procedures, `DrawThemeMenuSeparator`,
+  `GetThemeMenuBackgroundRegion`;
+- pop-up arrows, chasing arrows, standalone size boxes and their bounds;
+- colors: `SetThemePen`, `SetThemeBackground`, `SetThemeTextColor`,
+  `GetThemeBrushAsColor`, `GetThemeTextColor`;
+- the scroll bar and check box styles, the appearance client calls (every
+  program draws with the theme), and the drawing state:
+  `GetThemeDrawingState`, `SetThemeDrawingState`,
+  `DisposeThemeDrawingState`, `NormalizeThemeDrawingState`.
+
+Not yet written: tracks and scroll bars, window frames and title bar
+widgets, `DrawThemeMenuBackground`, `ApplyThemeBackground`, theme text and
+fonts, cursors and sounds, and the theme collection calls.
+
 ### Original Event Manager
 
 The original Event Manager's records are made from the main queue's
@@ -678,7 +706,7 @@ and regenerates.
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
-| Appearance | Appearance | about 103 |
+| Appearance | Appearance | about 59 (see [Appearance Manager](#appearance-manager)) |
 | Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 256 (see [Original Event Manager](#original-event-manager)) |
 | Undeclared | no header of the current SDK | 720 |
 
