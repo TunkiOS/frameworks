@@ -1,7 +1,3 @@
 module COpenCombineHelpers {
   header "COpenCombineHelpers.h"
 }
-
-module Combine {
-  header "CombineUnderlying.h"
-}
