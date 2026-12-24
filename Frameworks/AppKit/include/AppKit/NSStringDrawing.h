@@ -4,6 +4,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// How text is laid out in a rectangle when it is drawn or measured.
 typedef NS_OPTIONS(NSInteger, NSStringDrawingOptions) {
     /// The rectangle's origin is the top left of the text and lines wrap to its width; without it the origin is the baseline start of a single line.
@@ -77,5 +80,9 @@ typedef NS_OPTIONS(NSInteger, NSStringDrawingOptions) {
 /// The rectangle the text takes, shrunk as the context allows.
 - (CGRect)boundingRectWithSize:(CGSize)size options:(NSStringDrawingOptions)options context:(nullable NSStringDrawingContext *)context API_AVAILABLE(macos(10.11));
 @end
+
+#else
+typedef NS_OPTIONS(NSInteger, NSStringDrawingOptions);
+#endif
 
 NS_ASSUME_NONNULL_END
