@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,273 functions declared in the current SDK: those returning `OSStatus`
+- 1,258 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 755 functions the Swift
+It reports 0 missing and 0 extra on both; the 770 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -662,8 +662,16 @@ are filled there. Written:
   `GetThemeDrawingState`, `SetThemeDrawingState`,
   `DisposeThemeDrawingState`, `NormalizeThemeDrawingState`.
 
-Not yet written: tracks and scroll bars, window frames and title bar
-widgets, `DrawThemeMenuBackground`, `ApplyThemeBackground`, theme text and
+- tracks: `DrawThemeTrack` and its tick marks, `HitTestThemeTrack`, the
+  track's bounds, drag rectangle and thumb region, the thumb's position
+  from an offset or a region, and the live value; a scroll bar's arrows
+  (`GetThemeScrollBarTrackRect`, `HitTestThemeScrollBarArrows`, and
+  `DrawThemeScrollBarArrows`, whose arrows `DrawThemeTrack` draws);
+- window frames: `DrawThemeWindowFrame` with its title procedure,
+  `GetThemeWindowRegion`, `GetThemeWindowRegionHit`.
+
+Not yet written: title bar widgets and scroll bar delimiters,
+`DrawThemeMenuBackground`, `ApplyThemeBackground`, theme text and
 fonts, cursors and sounds, and the theme collection calls.
 
 ### Original Event Manager
@@ -706,7 +714,7 @@ and regenerates.
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
-| Appearance | Appearance | about 59 (see [Appearance Manager](#appearance-manager)) |
+| Appearance | Appearance | about 44 (see [Appearance Manager](#appearance-manager)) |
 | Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 256 (see [Original Event Manager](#original-event-manager)) |
 | Undeclared | no header of the current SDK | 720 |
 
