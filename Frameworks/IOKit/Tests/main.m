@@ -48,7 +48,8 @@ static BOOL Wait(BOOL (^isSo)(void)) {
     return isSo();
 }
 
-static NSDictionary *const expert = @{@"IOProviderClass": @"IOPlatformExpertDevice"};
+/// What finds the machine itself. Set before the tests run.
+static NSDictionary *expert;
 
 static void testMatchingDictionaries(void) {
     CHECK([Dictionary(IOServiceMatching("IOMedia")) isEqual:@{@"IOProviderClass": @"IOMedia"}]);
@@ -634,6 +635,7 @@ static void testMockPower(void) {
 
 int main(void) {
     @autoreleasepool {
+        expert = @{@"IOProviderClass": @"IOPlatformExpertDevice"};
         testMatchingDictionaries();
         testMatching();
         testObjects();
