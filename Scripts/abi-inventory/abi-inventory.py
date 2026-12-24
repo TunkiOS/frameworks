@@ -219,6 +219,8 @@ def swift_declarations(args):
         print(f"{len(result[key])} Swift declarations under {key}", file=sys.stderr)
     print(f"{len(result['missingSwiftDeclarations'])} missing or changed Swift declarations "
           "left unexplained", file=sys.stderr)
+    print(f"{len(result['swiftAvailabilityDifferences'])} Swift declarations with another "
+          "availability on the target", file=sys.stderr)
     return 0
 
 
