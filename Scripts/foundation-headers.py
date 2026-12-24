@@ -17,6 +17,9 @@ them, so that the API notes it writes are for the headers as installed.
   subclass's read-write property over a read-only one of its superclass's
   as read-only when either is declared in a category, as the sysroot's
   additions would.
+- Foundation.h ends by including the sysroot's additions, where they are
+  installed: a source compiled without modules gets them, and the SDK's
+  macros among them, as one that imports the module does.
 
 Each change is made once: a header that has it already is left alone.
 
@@ -82,6 +85,12 @@ def patch(headers):
                  '@property BOOL requiresSecureCoding;\n',
                  '@property BOOL requiresSecureCoding;')
     parameterize_forward_declarations(headers)
+    umbrella = os.path.join(headers, 'Foundation.h')
+    additions = '#import <Foundation/_Foundation_sysroot_additions.h>\n'
+    if os.path.exists(os.path.join(headers, '_Foundation_sysroot_additions.h')):
+        text = open(umbrella).read()
+        if additions not in text:
+            write(umbrella, text.rstrip('\n') + '\n\n' + additions)
 
 
 if __name__ == '__main__':
