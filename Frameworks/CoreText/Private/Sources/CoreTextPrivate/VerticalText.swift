@@ -1,4 +1,5 @@
 import SwiftText
+import SwiftTextFont
 
 // Characters of vertical text are upright in a line that is turned a quarter clockwise when it is drawn. In the line, as it is measured and shown to programs,
 // they are turned the other way: a character's top is to the left, and it goes as far along the line as it does down.
