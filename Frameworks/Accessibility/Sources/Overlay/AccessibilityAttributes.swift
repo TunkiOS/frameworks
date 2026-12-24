@@ -280,10 +280,6 @@ extension AttributeScopes.AccessibilityAttributes {
 @_silgen_name("$sSo21AccessibilitySettingsV0A0E21animatedImagesEnabledSbvgZ")
 public func _accessibilitySettingsAnimatedImagesEnabled() -> Bool { true }
 
-/// Backs `AXAssistiveAccessEnabled()`: Assistive Access is off.
-@_cdecl("AXAssistiveAccessEnabled")
-public func AXAssistiveAccessEnabled() -> Bool { false }
-
 // MARK: - Notifications
 
 /// The notifications apps post for assistive technologies (an announcement
