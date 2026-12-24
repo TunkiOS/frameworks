@@ -23,7 +23,9 @@ final class NativeRun: NSObject {
         }
         (self.run, self.string, self.end) = (run, string, end)
         glyphs = buffer(\.id)
-        positions = buffer { CGPoint(x: $0.position.x, y: $0.position.y) }
+        // What the run's matrix makes where they are drawn.
+        let places = run.isVertical ? run.matrix.inverted() : .identity
+        positions = buffer { CGPoint(x: run.origin(of: $0).x, y: run.origin(of: $0).y).applying(places) }
         indices = buffer(\.stringIndex)
         advances = buffer { CGSize(width: $0.advance, height: 0) }
         // To where the next is drawn, and from the last to the run's end.
@@ -72,6 +74,7 @@ final class NativeRun: NSObject {
     /// Draws some of its glyphs at places from a context's text position, which its text matrix may move, in its colors, which the
     /// context keeps.
     func draw(_ part: Range<Int>, in context: CGContext, movesPlaces: Bool) {
+        if !part.isEmpty { drawRuby(in: context, movesPlaces: movesPlaces) }
         let color = textColor
         if let color { context.setFillColor(color) }
         var mode = CGPathDrawingMode.fill
@@ -81,13 +84,48 @@ final class NativeRun: NSObject {
             if let color = self.color(kCTStrokeColorAttributeName) ?? color { context.setStrokeColor(color) }
             mode = width > 0 ? .stroke : .fillStroke
         }
-        string.font(of: run).draw(part.map { (glyphs[$0], positions[$0]) }, in: context, mode, movesPlaces: movesPlaces)
+        let font = string.font(of: run)
+        guard run.isVertical else { return font.draw(part.map { (glyphs[$0], positions[$0]) }, in: context, mode, movesPlaces: movesPlaces) }
+        // QUIRK: a line turns its vertical text after a context's text matrix does, places and all. A run drawn by itself doesn't, so its glyphs are upright
+        // and one below the other. Observed on macOS 27.0.1 with matrices that scale, turn and flip; checkVerticalDrawing pins it.
+        let matrix = context.textMatrix, turn = CGAffineTransform.quarterTurn
+        if !movesPlaces {
+            var turned = matrix.concatenating(turn)
+            (turned.tx, turned.ty) = (matrix.tx, matrix.ty)
+            context.textMatrix = turned
+        }
+        font.draw(part.map { index in
+            let place = run.origin(of: run.glyphs[index])
+            return (glyphs[index], CGPoint(x: place.x, y: place.y).applying(turn.inverted()))
+        }, in: context, mode, movesPlaces: true, isVertical: true)
+        context.textMatrix = matrix
+    }
+
+    /// Draws the small text beside it, all of it for any part.
+    private func drawRuby(in context: CGContext, movesPlaces: Bool) {
+        for ruby in run.rubies {
+            guard let line = string.line(of: ruby, beside: run) else { continue }
+            let matrix = context.textMatrix, offset = CGPoint(x: ruby.x, y: ruby.y)
+            let place = movesPlaces ? offset.applying(matrix) : CGPoint(x: matrix.tx + offset.x, y: matrix.ty + offset.y)
+            if ruby.isColumn {
+                context.saveGState()
+                context.translateBy(x: place.x, y: place.y)
+                context.rotate(by: -.pi / 2)
+                context.textMatrix = .identity
+                line.draw(in: context)
+                context.restoreGState()
+            } else {
+                context.moveText(to: place)
+                line.draw(in: context)
+            }
+            context.textMatrix = matrix
+        }
     }
 
     /// Fills what is behind it, if it has a color for that.
     func drawBackground(in context: CGContext) {
         guard let color = color(kCTBackgroundColorAttributeName), let first = run.glyphs.first else { return }
-        fill(CGRect(x: first.position.x - first.offset.x, y: -run.metrics.descent, width: run.width(run.glyphs.indices), height: run.metrics.ascent + run.metrics.descent), color, in: context)
+        fill(CGRect(x: first.position.x - first.offset.x - run.leading, y: -run.metrics.descent, width: run.width(run.glyphs.indices), height: run.metrics.ascent + run.metrics.descent), color, in: context)
     }
 
     /// Fills a rectangle at a place from the text position.
@@ -126,16 +164,19 @@ final class NativeRun: NSObject {
         guard left < right else { return true }
         let font = run.font, baseline = first.position.y - first.offset.y
         func draw(_ style: Int, at middle: Double, _ color: CGColor?) {
-            let thickness = font.underlineThickness * (style & 0xF == 2 ? 2 : 1), isDouble = style & 0xF == 9
+            let thickness = font.underlineThickness * (style & 0xF == 2 && !run.isVertical ? 2 : 1), isDouble = style & 0xF == 9
             for line in 0 ..< (isDouble ? 2 : 1) {
-                let height = baseline + middle - Double(line) * thickness * 2
+                // Two lines of vertical text are at both sides of where one is.
+                let height = baseline + middle - (Double(line) * 2 - (isDouble && run.isVertical ? 1 : 0)) * thickness
                 for (start, length) in Self.dashes(style >> 8 & 7, thickness: thickness, length: right - left) {
                     stroke(from: CGPoint(x: left + start, y: height), length: length, thickness: thickness, color, in: context)
                 }
             }
         }
-        if under != 0 { draw(under, at: font.underlinePosition, color(kCTUnderlineColorAttributeName) ?? textColor) }
-        if through != 0 { draw(through, at: font.xHeight / 2, color("NSStrikethroughColor" as CFString) ?? textColor) }
+        // QUIRK: vertical text has them at the line's edge and its middle, thick ones no thicker. Observed on macOS 27.0.1 with four fonts at two sizes;
+        // checkVerticalDrawing pins it.
+        if under != 0 { draw(under, at: run.isVertical ? -run.metrics.descent : font.underlinePosition, color(kCTUnderlineColorAttributeName) ?? textColor) }
+        if through != 0 { draw(through, at: run.isVertical ? 0 : font.xHeight / 2, color("NSStrikethroughColor" as CFString) ?? textColor) }
         return true
     }
 
@@ -202,7 +243,11 @@ public func copyRunPositions(_ run: OpaquePointer?, _ range: CFRange, _ buffer: 
 
 /// How far each of a run's glyphs is from the next, as long as it lives.
 @c(CTRunGetAdvancesPtr)
-public func runAdvances(_ run: OpaquePointer?) -> UnsafePointer<CGSize>? { object(run, as: NativeRun.self).flatMap { UnsafePointer($0.advances.baseAddress) } }
+public func runAdvances(_ run: OpaquePointer?) -> UnsafePointer<CGSize>? {
+    // QUIRK: there are never any here, and programs copy them with CTRunGetAdvances. Observed on macOS 27.0.1 with runs of many fonts and scripts;
+    // checkRuns pins it.
+    nil
+}
 
 /// Copies how far some of a run's glyphs are from the next.
 @c(CTRunGetAdvances)
@@ -246,9 +291,19 @@ public func runImageBounds(_ reference: OpaquePointer?, _ context: OpaquePointer
     imageBounds(run(reference).flatMap { $0.bounds($0.part(range.location, range.length)) }, in: context)
 }
 
-/// The matrix a run is drawn with: its font's.
+extension CGAffineTransform {
+    /// What turns a glyph of vertical text in its line.
+    static let quarterTurn = CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: 0, ty: 0)
+}
+
+private extension TextRun {
+    /// What its glyphs are drawn with.
+    var matrix: CGAffineTransform { isVertical ? font.matrix.transform.concatenating(.quarterTurn) : font.matrix.transform }
+}
+
+/// The matrix a run is drawn with: its font's, turned for vertical text.
 @c(CTRunGetTextMatrix)
-public func runMatrix(_ reference: OpaquePointer?) -> CGAffineTransform { run(reference)?.font.matrix.transform ?? .identity }
+public func runMatrix(_ reference: OpaquePointer?) -> CGAffineTransform { run(reference)?.matrix ?? .identity }
 
 /// Draws some of a run's glyphs, without what is behind and under them, where they are when its line is drawn at a context's text position.
 @c(CTRunDraw)

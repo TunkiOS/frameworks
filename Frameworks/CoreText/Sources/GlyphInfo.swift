@@ -22,11 +22,16 @@ final class NativeGlyphInfo: NSObject {
 
     /// Which of a font's glyphs it is; nil if the font has none such.
     func glyph(in font: SizedFont) -> UInt16? {
+        if case .identifier(let identifier, let collection) = kind {
+            // QUIRK: a number counts, even 0, if it is the font's own or of the collection that the font's glyphs are numbered by; else the text has its
+            // usual glyph. Observed on macOS 27.0.1 with fonts of each collection; checkGlyphInfoAndDelegates pins it.
+            guard Int(identifier) < font.typeface.tables.glyphCount, collection == 0 || collection == font.typeface.collection else { return nil }
+            return identifier
+        }
         let glyph: UInt16 = switch kind {
         case .name(let name): font.typeface.glyph(named: name)
         case .glyph(let glyph): glyph
-        // Fonts of a collection are taken to be numbered as it is.
-        case .identifier(let identifier, _): font.typeface.isNumberedByCollection ? identifier : 0
+        case .identifier: 0
         }
         return glyph > 0 && Int(glyph) < font.typeface.tables.glyphCount ? glyph : nil
     }

@@ -73,11 +73,11 @@ final class NativeFontDescriptor: NSObject {
         return usages
     }()
 
-    static func attributes(of role: SystemRole) -> [String: Any] {
-        var attributes: [String: Any] = [usage: usages.first { $0.role == role }!.usage]
-        if role == .italic || role == .emphasizedItalic {
-            attributes[kCTFontTraitsAttribute as String] = [kCTFontSymbolicTrait as String: FontTraits.italic]
-        }
+    static func attributes(of role: SystemRole, width: Double) -> [String: Any] {
+        var attributes: [String: Any] = [usage: usages.first { $0.role == role }!.usage], traits: [String: Any] = [:]
+        if role == .italic || role == .emphasizedItalic { traits[kCTFontSymbolicTrait as String] = FontTraits.italic }
+        if width != 0 { traits[kCTFontWidthTrait as String] = width }
+        if !traits.isEmpty { attributes[kCTFontTraitsAttribute as String] = traits }
         return attributes
     }
 
@@ -88,13 +88,16 @@ final class NativeFontDescriptor: NSObject {
     }
 
     /// The weight its traits have.
-    var weight: Double? { ((self[kCTFontTraitsAttribute] as? [String: Any])?[kCTFontWeightTrait as String] as? NSNumber)?.doubleValue }
+    var weight: Double? { trait(kCTFontWeightTrait) }
+    /// The width its traits have.
+    var width: Double? { trait(kCTFontWidthTrait) }
+    private func trait(_ key: CFString) -> Double? { ((self[kCTFontTraitsAttribute] as? [String: Any])?[key as String] as? NSNumber)?.doubleValue }
 
     /// The font of the system it is of; nil for any other.
     /// QUIRK: a weight changes one that has a use or only a family, and not one that has a name. Observed on macOS 27.0.1 with
     /// CTFontCreateWithFontDescriptor; checkSystemWeights pins it.
     func systemFont(size: Double) -> SizedFont? {
-        guard let role = systemRole, let font = SizedFont(system: role, size: size) else { return nil }
+        guard let role = systemRole, let font = SizedFont(system: role, size: size, width: width ?? 0) else { return nil }
         guard attributes[NativeFontDescriptor.usage] != nil || attributes[kCTFontNameAttribute as String] == nil, let weight else { return font }
         return font.weighing(weight) ?? font
     }
@@ -219,7 +222,7 @@ public func copyDescriptor(_ descriptor: OpaquePointer?, family: OpaquePointer?)
 @c(CTFontDescriptorCreateCopyWithSymbolicTraits)
 public func copyDescriptor(_ descriptor: OpaquePointer?, traits value: UInt32, _ mask: UInt32) -> OpaquePointer? {
     guard let descriptor = NativeFontDescriptor.of(descriptor), let font = NativeFont(descriptor)?.font.changing(traits: value, mask: mask) else { return nil }
-    if let role = font.systemRole { return retained(descriptor.adding(NativeFontDescriptor.attributes(of: role))) }
+    if let role = font.systemRole { return retained(descriptor.adding(NativeFontDescriptor.attributes(of: role, width: font.systemWidth))) }
     return retained(NativeFontDescriptor(descriptor.attributes.merging([kCTFontNameAttribute as String: font.name]) { $1 }, location: font.typeface.location))
 }
 

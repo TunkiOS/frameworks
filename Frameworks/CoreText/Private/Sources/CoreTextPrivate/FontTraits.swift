@@ -17,7 +17,7 @@ public struct FontTraits: Hashable, Sendable {
     /// The bits of `symbolic`.
     public static let italic: UInt32 = 1 << 0, bold: UInt32 = 1 << 1, expanded: UInt32 = 1 << 5, condensed: UInt32 = 1 << 6
     /// More bits of `symbolic`.
-    public static let monoSpace: UInt32 = 1 << 10, composite: UInt32 = 1 << 14
+    public static let monoSpace: UInt32 = 1 << 10, colorGlyphs: UInt32 = 1 << 13, composite: UInt32 = 1 << 14
 
     /// The slant to look for when only the italic bit is asked for: 12 degrees.
     static let italicSlant = 12.0 / 180

@@ -94,6 +94,8 @@ private func checkRuns(_ hello: CTLine) {
     check(isNear(places.map(\.x), [56.689, 75.215, 86.338]) && isNear(advances.map(\.width), [18.525, 11.123, 6.66]), "\(places) \(advances)")
     check(isNear(CTRunGetTypographicBounds(run, CFRange(location: 7, length: 3), nil, nil, nil), 18.525 + 11.123 + 6.66))
     check(CTRunGetTextMatrix(run) == .identity)
+    // These may always be missing, and the system's are.
+    check(CTRunGetAdvancesPtr(run) == nil && CTRunGetGlyphsPtr(run) != nil && CTRunGetPositionsPtr(run) != nil && CTRunGetStringIndicesPtr(run) != nil)
     check((CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] != nil)
 
     // Letters another font has are a run of it, and a run that goes the other way says so.
@@ -197,6 +199,16 @@ func checkGlyphInfoAndDelegates() {
     var glyph = CGGlyph(0)
     CTRunGetGlyphs(runs(line("x", [kCTGlyphInfoAttributeName: info]))[0], CFRange(location: 0, length: 1), &glyph)
     check(glyph == 36, "\(glyph)")
+    // A number counts if it is the font's own, or of the collection its glyphs are numbered by: Japan1, GB1 and Korea1 here.
+    for (name, own, usual) in [("HiraMinProN-W3", 3, 34), ("HiraginoSansGB-W3", 2, 34), ("AppleSDGothicNeo-Regular", 5, 34), ("Helvetica", 0, 36)] as [(String, UInt16, CGGlyph)] {
+        for collection in 0 ... 5 as ClosedRange<UInt16> {
+            for number in [0, 100] as [CGGlyph] {
+                let info = CTGlyphInfoCreateWithCharacterIdentifier(number, CTCharacterCollection(rawValue: collection)!, "A" as CFString)
+                CTRunGetGlyphs(runs(line("A", [kCTFontAttributeName: font(name, 20), kCTGlyphInfoAttributeName: info]))[0], CFRange(location: 0, length: 1), &glyph)
+                check(glyph == (collection == 0 || collection == own ? number : usual), "\(name) \(collection) \(number) \(glyph)")
+            }
+        }
+    }
 
     // A delegate gives the room something else takes. What is laid out may be kept, so what it refers to is static.
     let place = UnsafeMutableRawPointer(bitPattern: 0x10)!

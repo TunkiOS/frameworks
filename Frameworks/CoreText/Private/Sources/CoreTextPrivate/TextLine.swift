@@ -35,6 +35,17 @@ public final class TextLine: Sendable {
             let start = runs[index].range.lowerBound
             runs[index].range = start ..< (runs.map(\.range.lowerBound).filter { $0 > start }.min() ?? range.upperBound)
         }
+        // Ruby is only beside the whole of its text, or in a line that was cut its start.
+        for piece in text.rubies.keys where range.lowerBound <= text.range(piece).lowerBound && text.range(piece).upperBound <= range.upperBound {
+            guard let ruby = text.pieces[piece].ruby, let room = text.rubies[piece]?.room else { continue }
+            let own = runs.indices.filter { runs[$0].piece == piece && !runs[$0].isToken }
+            guard let first = own.first, let last = own.last, own.contains(where: { runs[$0].range.lowerBound == text.range(piece).lowerBound }), let glyph = runs[first].glyphs.first else { continue }
+            let metrics = own.reduce(into: TextMetrics()) { $0.cover(runs[$1].metrics) }
+            let whole = own.reduce(0) { $0 + runs[$1].range.count } == text.range(piece).count
+            let width = whole ? own.reduce(0) { sum, run in sum + runs[run].width(runs[run].glyphs.indices) } : text.rubies[piece].map { $0.width + room.width(characters: $0.characters) } ?? 0
+            let placed = ruby.placed(from: glyph.position.x - glyph.offset.x, width: width, room, metrics, isVertical: runs[first].isVertical)
+            for index in own { runs[index].setRuby(placed, room, isFirst: index == first, isLast: index == last) }
+        }
         self.runs = runs
         func owner(_ run: TextRun) -> AttributedText { run.isToken ? token ?? text : text }
     }
@@ -91,7 +102,11 @@ public final class TextLine: Sendable {
     public func bounds(_ options: BoundsOptions = []) -> GlyphBounds? {
         if options.contains(.glyphs) { return glyphBounds }
         guard !runs.isEmpty else { return nil }
-        var metrics = metrics(isMoved: false, isSpaced: true), left = line.isRightToLeft ? -line.trailingWhitespaceWidth : 0, right = left + width
+        // QUIRK: these don't have the room of ruby below the text, nor then the added height of old fonts. Observed on macOS 27.0.1 with seven fonts; checkRubyLayout
+        // pins it.
+        let below = runs.map(\.rubyDescent).max() ?? 0
+        var metrics = metrics(isMoved: false, isSpaced: below == 0), left = line.isRightToLeft ? -line.trailingWhitespaceWidth : 0, right = left + width
+        metrics.descent -= below
         if options.contains(.withoutLeading) { metrics.leading = 0 }
         if options.contains(.optical) || options.contains(.hangingPunctuation) {
             if line.isRightToLeft { left += trailingWhitespaceWidth } else { right -= trailingWhitespaceWidth }
@@ -139,6 +154,14 @@ public final class TextLine: Sendable {
             for (previous, glyph) in zip(run.glyphs, run.glyphs.dropFirst()) where previous.kerning + glyph.kerning != 0 {
                 kerning[glyph.stringIndex] = (previous.kerning + glyph.kerning) / 2
             }
+        }
+        // The line has the room before text with ruby after it, and a caret is in the middle of that, too.
+        for (place, run) in runs.enumerated() where run.leading != 0 {
+            let piece = runs[place...].prefix { $0.piece == run.piece && !$0.isToken }
+            for glyph in piece.flatMap(\.glyphs).dropFirst() { kerning[glyph.stringIndex, default: 0] += run.leading }
+            if place > 0 { kerning[run.range.lowerBound, default: 0] += run.leading / 2 }
+            // At the line's end it is after all of it.
+            if let end = piece.last?.range.upperBound { kerning[end, default: 0] += place + piece.count < runs.count ? run.leading / 2 : run.leading }
         }
         // A font's own tracking isn't kerning, though the line was given it as that: carets are after all of it.
         let shown = runs.filter { !$0.isToken }.flatMap { run in

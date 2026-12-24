@@ -32,12 +32,16 @@ public final class FontCatalog: Sendable {
         var registered: [String] = []
         /// Fonts registered that are in no file.
         var added: [Entry] = []
-        /// Fallback fonts found so far.
-        var fallbacks: [Fallback: Typeface?] = [:]
+        /// The numbers of each family's fonts in the list.
+        var families: [String: [Int]] = [:]
     }
-    private struct Fallback: Hashable { var family: String?, characters: [Unicode.Scalar], language: String? }
 
     private let state = Guarded(State())
+    /// The fonts found so far that stand in for others.
+    let foundFallbacks = Guarded<[FallbackKey: Typeface?]>([:])
+
+    /// Fonts of the system that are in none of the folders FontConfig looks in.
+    private static let otherFiles = ["/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc"]
 
     // MARK: Listing
 
@@ -49,7 +53,8 @@ public final class FontCatalog: Sendable {
         let keys: [Pattern.Key] = [.family, .familyLanguage, .style, .styleLanguage, .fullName, .fullNameLanguage, .postScriptName, .file, .index, .weight, .slant, .width, .spacing]
         // Both a file's whole variable font and its named places are listed; the tables say where those are.
         var entries: [Entry] = [], byName: [String: Int] = [:]
-        for entry in FontConfiguration.current.fonts(keys: keys).compactMap(FontCatalog.entry).sorted(by: { $0.name < $1.name }) where byName[entry.name.lowercased()] == nil {
+        let found = FontConfiguration.current.fonts(keys: keys).compactMap(FontCatalog.entry) + FontCatalog.otherFiles.flatMap(FontCatalog.entries(inFile:))
+        for entry in found.sorted(by: { $0.name < $1.name }) where byName[entry.name.lowercased()] == nil {
             byName[entry.name.lowercased()] = entries.count
             entries.append(entry)
         }
@@ -61,8 +66,57 @@ public final class FontCatalog: Sendable {
         for (index, entry) in entries.enumerated() {
             for name in [entry.fullName, "\(entry.family) \(entry.style)"].map({ $0.lowercased() }) where byName[name] == nil { byName[name] = index }
         }
-        (state.listed, state.byName) = (entries, byName)
+        (state.listed, state.byName, state.families) = (entries, byName, Dictionary(grouping: entries.indices) { entries[$0].family })
         return entries
+    }
+
+    /// The fonts of a file, with a variable one's at each place it names.
+    private static func entries(inFile path: String) -> [Entry] {
+        guard let file = FontFile(path: path) else { return [] }
+        return (0 ..< file.faceCount).flatMap { index -> [Entry] in
+            guard let plain = FontTables(file: file, face: index, variations: [:]) else { return [] }
+            let places = plain.instances.isEmpty ? [plain] : plain.instances.map { plain.at($0.location) }
+            return places.compactMap { tables in
+                // The place of the file's own defaults is beside the weight it is nearest.
+                guard let name = tables.variedPostScriptName, !name.hasSuffix("-Default") else { return nil }
+                return Entry(name: name, family: tables.family ?? name, style: tables.style ?? "Regular", fullName: tables.fullName ?? name, traits: tables.traits(ofSystemFont: true),
+                             location: .init(.file(path), index: index, variations: tables.variations))
+            }
+        }
+    }
+
+    /// The font of a name, without its file being opened.
+    func entry(named name: String) -> Entry? {
+        state { state in
+            let entries = list(&state)
+            return state.byName[name.lowercased()].map { entries[$0] }
+        }
+    }
+
+    /// The fonts of a family, hidden or not.
+    func entries(ofFamily family: String) -> [Entry] {
+        state { state in
+            let entries = list(&state)
+            return state.families[family]?.map { entries[$0] } ?? []
+        }
+    }
+
+    /// The names of the fonts FontConfig knows to have some characters.
+    static func names(having characters: [Unicode.Scalar]) -> Set<String> {
+        let pattern = Pattern()
+        pattern.withUnsafePointer { pointer in
+            guard let set = FcCharSetCreate() else { return }
+            for scalar in characters { FcCharSetAddChar(set, scalar.value) }
+            FcPatternAddCharSet(pointer, FC_CHARSET, set)
+            FcCharSetDestroy(set)
+        }
+        return Set(FontConfiguration.current.fonts(matching: pattern, keys: [.postScriptName]).compactMap(\.postScriptName))
+    }
+
+    /// Forgets what was found among the fonts there were.
+    private func changed(_ state: inout State) {
+        state.listed = nil
+        foundFallbacks { $0 = [:] }
     }
 
     private static func entry(_ pattern: Pattern) -> Entry? {
@@ -95,6 +149,7 @@ public final class FontCatalog: Sendable {
             // Listed for its axes; its default is listed too.
             return nil
         }
+        if location.isOfSystem { traits = KnownFonts.traits(traits, ofFont: name, family: family) }
         return Entry(name: name, family: family, style: style, fullName: fullName, traits: traits, location: location)
     }
 
@@ -242,47 +297,6 @@ public final class FontCatalog: Sendable {
         return Typeface.open(.init(.file(path), index: Int(pattern.index ?? 0) & 0xFFFF, variations: place))
     }
 
-    /// The fonts tried first for what a font hasn't, where they are installed.
-    private static let cascade = ["LucidaGrande", ".AppleSymbolsFB", "PingFangSC-Regular", "HiraginoSans-W3", "HiraginoSansGB-W3", "AppleSDGothicNeo-Regular",
-                                  "GeezaPro", "ArialHebrew", "Thonburi", "KohinoorDevanagari-Regular", "AppleColorEmoji", "NotoSans-Regular",
-                                  "NotoSansCJKsc-Regular", "NotoColorEmoji", "DejaVuSans"]
-
-    /// The fonts that stand in for a font's missing characters, in the order they are tried.
-    public func fallbacks(for face: Typeface) -> [Typeface] { FontCatalog.cascade.compactMap(typeface(named:)).filter { $0 != face } }
-
-    /// The font to draw a character in that a font hasn't; nil if none has it.
-    public func fallback(for character: Character, insteadOf face: Typeface, language: String? = nil) -> Typeface? {
-        // Joiners and variation selectors need no glyph of their own.
-        let needed = Array(character.unicodeScalars).filter { !$0.properties.isDefaultIgnorableCodePoint && $0.value >= 0x20 }
-        let key = Fallback(family: face.family, characters: needed, language: language)
-        if let known = state({ $0.fallbacks[key] }) { return known }
-        func covers(_ face: Typeface) -> Bool { face.face.covers(character) }
-        // An emoji is drawn as a picture where there is a font of those.
-        let isPicture = needed.first?.properties.isEmojiPresentation == true || character.unicodeScalars.contains("\u{FE0F}")
-        let pictures = isPicture ? ["AppleColorEmoji", "NotoColorEmoji"].compactMap(typeface(named:)) : []
-        let letters = [typeface(named: "Helvetica")].compactMap { $0 }
-        let found = (pictures + letters + fallbacks(for: face)).first(where: covers) ?? FontCatalog.search(needed, family: face.family, language: language).flatMap { covers($0) ? $0 : nil }
-        state { $0.fallbacks[key] = .some(found) }
-        return found
-    }
-
-    /// The font FontConfig finds for some characters.
-    private static func search(_ characters: [Unicode.Scalar], family: String?, language: String?) -> Typeface? {
-        let pattern = Pattern()
-        if let family { pattern.family = family }
-        pattern.withUnsafePointer { pointer in
-            guard let set = FcCharSetCreate() else { return }
-            for scalar in characters { FcCharSetAddChar(set, scalar.value) }
-            FcPatternAddCharSet(pointer, FC_CHARSET, set)
-            FcCharSetDestroy(set)
-            guard let language, let languages = FcLangSetCreate() else { return }
-            FcLangSetAdd(languages, Array(language.utf8) + [0])
-            FcPatternAddLangSet(pointer, FC_LANG, languages)
-            FcLangSetDestroy(languages)
-        }
-        return match(pattern)
-    }
-
     // MARK: Registering
 
     /// The files the program has registered, in order.
@@ -297,7 +311,7 @@ public final class FontCatalog: Sendable {
         state { state in
             state.registered.append(path)
             FontConfiguration.current.addApplicationFont(file: path)
-            (state.listed, state.fallbacks) = (nil, [:])
+            changed(&state)
         }
     }
 
@@ -306,7 +320,7 @@ public final class FontCatalog: Sendable {
         let entry = FontCatalog.entry(face)
         state { state in
             if !state.added.contains(entry) { state.added.append(entry) }
-            (state.listed, state.fallbacks) = (nil, [:])
+            changed(&state)
         }
     }
 
@@ -315,7 +329,7 @@ public final class FontCatalog: Sendable {
         let wasThere = state { state -> Bool in
             guard let index = state.added.firstIndex(where: { $0.name == face.name }) else { return false }
             state.added.remove(at: index)
-            (state.listed, state.fallbacks) = (nil, [:])
+            changed(&state)
             return true
         }
         if !wasThere { throw .notRegistered }
@@ -329,7 +343,7 @@ public final class FontCatalog: Sendable {
             // FontConfig takes away all of a program's fonts or none.
             FontConfiguration.current.removeApplicationFonts()
             for path in state.registered { FontConfiguration.current.addApplicationFont(file: path) }
-            (state.listed, state.fallbacks) = (nil, [:])
+            changed(&state)
             return true
         }
         if !wasThere { throw .notRegistered }

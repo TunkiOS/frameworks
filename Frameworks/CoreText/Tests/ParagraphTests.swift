@@ -141,6 +141,14 @@ private func checkVerticalFrames() {
     let bitmap = Bitmap()
     CTFrameDraw(frame(string("HHH"), CGPath(rect: CGRect(x: 0, y: 0, width: 60, height: 60), transform: nil), CFRange(), [kCTFrameProgressionAttributeName: 1]), bitmap.context)
     check(bitmap.box().map { $0.y.upperBound - $0.y.lowerBound > 35 && $0.x.upperBound - $0.x.lowerBound < 20 } ?? false, "\(String(describing: bitmap.box()))")
+    // Text of vertical forms leaves the text position as it is in the turned line.
+    for (progression, x, end) in [(CTFrameProgression.rightToLeft, 90.0, 60.0), (.leftToRight, 10, 40)] {
+        let text = string("漢字漢字漢字漢字漢字", [kCTFontAttributeName: font("HiraginoSans-W3", 20), kCTVerticalFormsAttributeName: true]), after = Bitmap()
+        let vertical = frame(text, CGPath(rect: CGRect(x: 0, y: 0, width: 100, height: 125), transform: nil), CFRange(), [kCTFrameProgressionAttributeName: progression.rawValue])
+        check(isNear(origins(vertical)[0].x, x) && origins(vertical)[0].y == 125, "\(origins(vertical))")
+        CTFrameDraw(vertical, after.context)
+        check(isNear([after.context.textPosition.x, after.context.textPosition.y], [-125, end]), "\(progression.rawValue) \(after.context.textPosition)")
+    }
 }
 
 private func checkSuggestedSizes() {

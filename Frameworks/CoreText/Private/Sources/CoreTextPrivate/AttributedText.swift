@@ -52,13 +52,17 @@ public final class AttributedText: Sendable {
         private var boxMetrics = TextMetrics()
         /// How far above the line's baseline its own is.
         public var baselineOffset = 0.0
+        /// Whether its characters are set as those of vertical text.
+        public var isVertical = false
+        /// Small text beside all of it.
+        public var ruby: Ruby?
         /// The style of its paragraph.
         public var paragraph = Paragraph()
 
         /// Attributes of a font alone.
         public init(font: SizedFont) { self.font = font }
 
-        var metrics: TextMetrics { boxWidth == nil ? font.metrics : boxMetrics }
+        var metrics: TextMetrics { boxWidth == nil ? isVertical ? font.verticalMetrics : font.metrics : boxMetrics }
     }
 
     /// Each part's attributes; a run's `piece` is an index of these.
@@ -69,6 +73,10 @@ public final class AttributedText: Sendable {
     public let count: Int
 
     let typesetter: Typesetter
+    /// The way everything runs, if not each paragraph its own.
+    private let level: UInt8?
+    /// The room that the ruby of some of the parts has, and how wide and long those are without it.
+    let rubies: [Int: (room: RubyRoom, width: Double, characters: Int)]
 
     /// Shapes a text.
     ///
@@ -76,9 +84,15 @@ public final class AttributedText: Sendable {
     ///   - units: Its UTF-16 units.
     ///   - pieces: Its parts, from its start on, each by where it ends.
     ///   - level: If not nil, everything runs left to right (0) or right to left (1).
-    public init(_ units: [UInt16], pieces: [(end: Int, attributes: Attributes)], level: UInt8? = nil) {
+    public convenience init(_ units: [UInt16], pieces: [(end: Int, attributes: Attributes)], level: UInt8? = nil) { self.init(units, pieces: pieces, level: level, line: 0 ..< units.count) }
+
+    /// Shapes a text for one of its lines: ruby at its ends has other room there.
+    private init(_ units: [UInt16], pieces: [(end: Int, attributes: Attributes)], level: UInt8?, line: Range<Int>) {
+        self.level = level
+        var rubies: [Int: (room: RubyRoom, width: Double, characters: Int)] = [:]
+        let ruled = pieces.map(\.attributes).map(Self.hasRuby)
         var kept: [Attributes] = [], starts: [Int] = [], runs: [StyleRun] = [], cascades: [FontFace: [Typeface]] = [:], start = 0
-        for (end, attributes) in pieces where end > start {
+        for (place, (end, attributes)) in pieces.enumerated() where end > start {
             var style = Self.style(attributes)
             style.tag = kept.count
             Faces.keep(attributes.font.typeface)
@@ -91,13 +105,25 @@ public final class AttributedText: Sendable {
                 style.box?.width = 0
                 if first < end { runs.append(StyleRun(range: first ..< end, style: style)) }
             } else {
-                runs += Self.tracked(StyleRun(range: start ..< end, style: style), by: attributes.font.layoutTracking, units)
+                var own = Self.tracked(StyleRun(range: start ..< end, style: style), attributes, Fallback(cascades: cascades), units)
+                if let ruby = attributes.ruby, ruled[place] {
+                    let characters = Array(String(decoding: units[start ..< end], as: UTF16.self)), first = start
+                    let alone = StyledText(utf16: Array(units[start ..< end]), runs: own.map { StyleRun(range: $0.range.lowerBound - first ..< $0.range.upperBound - first, style: $0.style) })
+                    let width = Typesetter(alone, shaper: cascades.isEmpty ? Self.shaper : TextShaper(fallback: Fallback(cascades: cascades))).line(0 ..< end - start).width
+                    let room = RubyRoom(ruby, width: width, characters: characters.count, size: attributes.font.size, isVertical: attributes.isVertical,
+                                        hasPrevious: start > line.lowerBound && !(place > 0 && ruled[place - 1]), hasNext: end < line.upperBound && !(place + 1 < ruled.count && ruled[place + 1]))
+                    // A part of it alone has none.
+                    let isWhole = line.lowerBound <= start && end <= line.upperBound
+                    rubies[kept.count] = (isWhole ? room : RubyRoom(), width, characters.count)
+                    if isWhole { own = Self.adding(room, to: own, last: end - (characters.last?.utf16.count ?? 0)) }
+                }
+                runs += own
             }
             kept.append(attributes)
             starts.append(start)
             start = end
         }
-        (self.pieces, self.starts, count) = (kept, starts, units.count)
+        (self.pieces, self.starts, count, self.rubies) = (kept, starts, units.count, rubies)
         let forced = Set(kept.map(\.forcedDirection)), level = level ?? (forced.count == 1 ? forced.first?.flatMap { UInt8($0 & 1) } : nil)
         typesetter = Typesetter(StyledText(utf16: units, runs: runs), direction: kept.first?.paragraph.writingDirection ?? .natural, level: level,
                                 shaper: cascades.isEmpty ? Self.shaper : TextShaper(fallback: Fallback(cascades: cascades)), words: Words.starts)
@@ -127,32 +153,82 @@ public final class AttributedText: Sendable {
         return style
     }
 
-    /// A run with the tracking of its font added after each character the font itself draws, which is all of it if there is none.
-    private static func tracked(_ run: StyleRun, by tracking: Double, _ units: [UInt16]) -> [StyleRun] {
-        guard tracking != 0, run.style.box == nil else { return [run] }
-        var tracked = run.style
-        // Kerning of 0 stands for none of the font's own.
-        if tracked.kerning == 0 { tracked.features.append(FontFeature("kern", 0)) }
-        let sum = (tracked.kerning ?? 0) + tracking
-        tracked.kerning = sum == 0 ? nil : sum
-        var runs: [StyleRun] = [], start = run.range.lowerBound, end = start, isTracked = false
+    /// A run with the tracking of the font that each character is drawn in added after it, which is all of it if there is none.
+    private static func tracked(_ run: StyleRun, _ attributes: Attributes, _ fallback: Fallback, _ units: [UInt16]) -> [StyleRun] {
+        if attributes.isVertical, run.style.box == nil { return vertical(run, attributes.font, fallback, units) }
+        let font = attributes.font, own = font.layoutTracking
+        // What stands in for letters all as wide is tracked, though they aren't.
+        let isOfSystem = font.typeface.tables.postScriptName?.hasPrefix(".SFNS") == true
+        guard run.style.box == nil, own != 0 || isOfSystem || units[run.range].contains(where: mayBeEmoji) else { return [run] }
+        func tracking(_ character: Character) -> Double {
+            guard character.unicodeScalars.contains(where: shows) else { return 0 }
+            if run.style.font.face.covers(character) { return own }
+            guard isOfSystem || character.utf16.contains(where: mayBeEmoji), let other = fallback.typeface(for: character, insteadOf: font.typeface, language: attributes.language) else { return 0 }
+            return SizedFont(other, size: font.size, matrix: font.matrix).layoutTracking
+        }
+        var runs: [StyleRun] = [], start = run.range.lowerBound, end = start, last = 0.0
         for character in String(decoding: units[run.range], as: UTF16.self).flatMap(withoutJoiners) {
-            let isOwn = character.unicodeScalars.contains(where: shows) && run.style.font.face.covers(character)
-            if isOwn != isTracked, end > start {
-                runs.append(StyleRun(range: start ..< end, style: isTracked ? tracked : run.style))
+            let next = tracking(character)
+            if next != last, end > start {
+                runs.append(StyleRun(range: start ..< end, style: adding(last, to: run.style)))
                 start = end
             }
-            isTracked = isOwn
+            last = next
             end += character.utf16.count
         }
-        if end > start { runs.append(StyleRun(range: start ..< end, style: isTracked ? tracked : run.style)) }
+        if end > start { runs.append(StyleRun(range: start ..< end, style: adding(last, to: run.style))) }
         return runs
     }
+
+    /// A style with room after each character besides its kerning.
+    private static func adding(_ room: Double, to style: TextStyle) -> TextStyle {
+        var style = style
+        guard room != 0 else { return style }
+        // Kerning of 0 stands for none of the font's own.
+        if style.kerning == 0 { style.features.append(FontFeature("kern", 0)) }
+        let sum = (style.kerning ?? 0) + room
+        style.kerning = sum == 0 ? nil : sum
+        return style
+    }
+
+    /// Runs with the room for ruby: between their characters, and after the last also what is before the first.
+    private static func adding(_ room: RubyRoom, to runs: [StyleRun], last: Int) -> [StyleRun] {
+        runs.flatMap { run -> [StyleRun] in
+            let split = min(max(last, run.range.lowerBound), run.range.upperBound)
+            return [StyleRun(range: run.range.lowerBound ..< split, style: adding(room.gap, to: run.style)), StyleRun(range: split ..< run.range.upperBound, style: adding(room.last, to: run.style))].filter { !$0.range.isEmpty }
+        }
+    }
+
+    /// Whether a part has ruby; what only takes room has none.
+    private static func hasRuby(_ attributes: Attributes) -> Bool { attributes.ruby.map { !$0.texts.isEmpty } == true && attributes.box == nil && attributes.glyph == nil }
+
+    /// A run of vertical text, in which each character has the room that its glyphs take downwards.
+    private static func vertical(_ run: StyleRun, _ font: SizedFont, _ fallback: Fallback, _ units: [UInt16]) -> [StyleRun] {
+        let parts = VerticalText.parts(of: run, units, font)
+        let rooms = VerticalText.rooms(parts, of: units, font, fallback.cascades.isEmpty ? shaper : TextShaper(fallback: fallback))
+        return parts.flatMap { part in
+            var runs: [StyleRun] = [], start = part.range.lowerBound, last: Double?
+            for index in part.range {
+                // A ligature is of its first character.
+                guard let room = rooms[index], room != last else { continue }
+                if let last, index > start {
+                    runs.append(StyleRun(range: start ..< index, style: adding(last, to: part.style)))
+                    start = index
+                }
+                last = room
+            }
+            return runs + [StyleRun(range: start ..< part.range.upperBound, style: adding(last ?? 0, to: part.style))]
+        }
+    }
+
+    /// Whether a unit may be of a character that is drawn as a picture.
+    private static func mayBeEmoji(_ unit: UInt16) -> Bool { unit >= 0x2000 }
 
     /// A character, and what joins it to the next on its own, since that has no room to add to.
     private static func withoutJoiners(_ character: Character) -> [Character] {
         let scalars = character.unicodeScalars
-        guard scalars.count > 1, let last = scalars.last, !shows(last), let shown = scalars.lastIndex(where: shows) else { return [character] }
+        // One that chooses between a picture and an outline is part of what it is after.
+        guard scalars.count > 1, let last = scalars.last, !shows(last), !last.properties.isVariationSelector, let shown = scalars.lastIndex(where: shows) else { return [character] }
         return [Character(String(scalars[...shown])), Character(String(scalars[scalars.index(after: shown)...]))]
     }
 
@@ -179,13 +255,50 @@ public final class AttributedText: Sendable {
     public func lineBreak(from start: Int, width: Double, offset: Double = 0, anywhere: Bool = false) -> Int {
         let start = max(start, 0)
         guard start < count else { return 0 }
-        return (anywhere ? typesetter.clusterBreak(from: start, width: width, offset: offset) : typesetter.lineBreak(from: start, width: width, offset: offset)) - start
+        func end(_ width: Double) -> Int { anywhere ? typesetter.clusterBreak(from: start, width: width, offset: offset) : typesetter.lineBreak(from: start, width: width, offset: offset) }
+        guard !rubies.isEmpty else { return end(width) - start }
+        // The rest of a text with ruby has none, and not its room.
+        if let piece = starts.lastIndex(where: { $0 < start }), start < self.end(piece), let (room, _, characters) = rubies[piece], room.width(characters: characters) != 0 {
+            let rest = text(for: start ..< count)
+            if rest !== self { return rest.lineBreak(from: start, width: width, offset: offset, anywhere: anywhere) }
+        }
+        // Ruby has other room at the line's start, but its end isn't known yet.
+        var width = width
+        if let piece = starts.firstIndex(of: start), let (room, own, characters) = rubies[piece], let ruby = pieces[piece].ruby {
+            let first = RubyRoom(ruby, width: own, characters: characters, size: pieces[piece].font.size, isVertical: pieces[piece].isVertical, hasPrevious: false, hasNext: hasNext(piece))
+            width -= first.width(characters: characters) - room.width(characters: characters)
+        }
+        // QUIRK: text with ruby isn't broken unless it is wider than the line, and then after its first character. Observed on macOS 27.0.1 at 20 widths;
+        // checkRubyLayout pins it.
+        let end = end(width)
+        guard let piece = rubies.keys.first(where: { starts[$0] < end && end < self.end($0) }) else { return end - start }
+        return starts[piece] > start ? starts[piece] - start : typesetter.clusterBreak(from: start, width: 0, offset: offset) - start
+    }
+
+    /// Where a part ends.
+    func end(_ piece: Int) -> Int { piece + 1 < starts.count ? starts[piece + 1] : count }
+    /// The characters of a part.
+    func range(_ piece: Int) -> Range<Int> { starts[piece] ..< end(piece) }
+
+    private func hasNext(_ piece: Int) -> Bool { end(piece) < count && rubies[piece + 1] == nil }
+
+    /// The text as it is shaped for one of its lines.
+    private func text(for line: Range<Int>) -> AttributedText {
+        let isSame = rubies.allSatisfy { piece, own in
+            let range = range(piece)
+            guard range.overlaps(line), let ruby = pieces[piece].ruby else { return true }
+            guard line.lowerBound <= range.lowerBound, range.upperBound <= line.upperBound else { return own.room.width(characters: own.characters) == 0 }
+            return own.room == RubyRoom(ruby, width: own.width, characters: own.characters, size: pieces[piece].font.size, isVertical: pieces[piece].isVertical,
+                                        hasPrevious: range.lowerBound > line.lowerBound && rubies[piece - 1] == nil, hasNext: range.upperBound < line.upperBound && hasNext(piece))
+        }
+        return isSame ? self : AttributedText(typesetter.text.units, pieces: pieces.indices.map { (end($0), pieces[$0]) }, level: level, line: line)
     }
 
     /// A line of some of the text.
     public func line(_ range: Range<Int>? = nil, offset: Double = 0) -> TextLine {
         let range = range ?? 0 ..< count
-        return TextLine(text: self, range: range, offset: offset, line: typesetter.line(range, offset: offset))
+        let text = text(for: range)
+        return TextLine(text: text, range: range, offset: offset, line: text.typesetter.line(range, offset: offset))
     }
 }
 
@@ -193,7 +306,12 @@ extension SizedFont {
     /// The size it is shaped in: with how much wider its matrix makes it.
     var layoutSize: Double { matrix.a > 0 ? size * matrix.a : size }
     /// The tracking of letters laid out at that size.
-    var layoutTracking: Double { matrix.a > 0 ? tracking : with(matrix: .identity).tracking }
+    var layoutTracking: Double {
+        let own = matrix.a > 0 ? tracking : with(matrix: .identity).tracking
+        // The shaper, which isn't told the size, adds what a font has for 12 points, but not to those with Apple's own tables for shaping.
+        guard typeface.tables.table("morx") == nil else { return own }
+        return own - typeface.tables.tracking(at: 12) * layoutSize / Double(typeface.tables.unitsPerEm)
+    }
 }
 
 /// The typefaces of the faces that texts were shaped in.
@@ -210,9 +328,12 @@ private struct Fallback: FontFallback {
     var cascades: [FontFace: [Typeface]] = [:]
 
     func face(for character: Character, insteadOf face: FontFace, language: String?) -> FontFace? {
-        guard let typeface = Faces.typeface(of: face) else { return nil }
-        let found = cascades[face]?.first { $0.face.covers(character) } ?? FontCatalog.shared.fallback(for: character, insteadOf: typeface, language: language)
+        let found = Faces.typeface(of: face).flatMap { typeface(for: character, insteadOf: $0, language: language) }
         found.map(Faces.keep)
         return found?.face
+    }
+
+    func typeface(for character: Character, insteadOf typeface: Typeface, language: String?) -> Typeface? {
+        cascades[typeface.face]?.first { $0.face.covers(character) } ?? FontCatalog.shared.fallback(for: character, insteadOf: typeface, language: language)
     }
 }
