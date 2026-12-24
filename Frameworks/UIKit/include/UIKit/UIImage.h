@@ -30,10 +30,18 @@ typedef NS_ENUM(NSInteger, UIImageOrientation) {
 
 /// How the middle of a resizable image fills the space between its caps.
 typedef NS_ENUM(NSInteger, UIImageResizingMode) {
+#if TARGET_ABI_USES_IOS_VALUES
     /// Repeats the middle at its own size.
-    UIImageResizingModeTile,
+    UIImageResizingModeTile = 0,
     /// Scales the middle to fill the space.
-    UIImageResizingModeStretch,
+    UIImageResizingModeStretch = 1,
+#else
+    // Intel Mac Catalyst keeps the macOS numbers, where stretch comes first.
+    /// Scales the middle to fill the space.
+    UIImageResizingModeStretch = 0,
+    /// Repeats the middle at its own size.
+    UIImageResizingModeTile = 1,
+#endif
 } NS_SWIFT_NAME(UIImage.ResizingMode);
 
 /// Whether an image shows its own colors or is used as a stencil for the tint color.
