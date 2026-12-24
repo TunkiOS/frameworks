@@ -116,6 +116,27 @@ jobs:
           FRAMEWORK_TARGET: ${{ matrix.target }}
         run: Scripts/build-implemented-framework.sh Combine .build/swift-runtime/${{ matrix.artifact }}
 
+      # The frameworks with a BuildsForEachTarget file: those written in
+      # Swift alone, which the SDK has no headers for (CryptoKit,
+      # TabularData), and those with Swift API beside their Objective-C
+      # interface (WebKit, StoreKit). Each is built over the SDK's other
+      # frameworks, as the overlays are, as <Name>.framework with the install
+      # name the SDK's has.
+      - name: Build the frameworks with Swift API
+        env:
+          FRAMEWORK_TARGET: ${{ matrix.target }}
+        run: |
+          set -eu
+          base=
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            base=origin/${{ github.base_ref }}
+          fi
+          for name in $(Scripts/list-target-frameworks.sh ${{ matrix.artifact }} $base); do
+            echo "::group::$name"
+            Scripts/build-implemented-framework.sh "$name" .build/swift-runtime/${{ matrix.artifact }}
+            echo "::endgroup::"
+          done
+
       # CoreBluetooth is built over the platform layer's headers, which are
       # fetched from its repository.
       - name: Check out the platform layer

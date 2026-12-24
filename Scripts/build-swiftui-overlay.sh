@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds one of SwiftUI's cross-import overlays on a Mac with Xcode:
-# Overlays/<Module>, the framework a framework's SwiftUI API is in
+# Frameworks/<Module>, the framework a framework's SwiftUI API is in
 # (_MapKit_SwiftUI's Map, say), compiled as the module <Module> with library
 # evolution against this repository's SwiftUI, not the SDK's, and in
 # SwiftUI's package, so it can reach what SwiftUI keeps to its package (the
@@ -22,8 +22,8 @@ cd "$(dirname "$0")/.."
 [ $# -ge 1 ] || { echo "usage: $0 <Module> [output directory]" >&2; exit 1; }
 
 module=$1
-src=Overlays/$module
-[ -d "$src/Sources" ] || { echo "$src/Sources: no such overlay" >&2; exit 1; }
+src=Frameworks/$module
+[ -d "$src/Sources" ] || { echo "$src/Sources: no such framework" >&2; exit 1; }
 root=$PWD
 out=${2:-.build/swift-runtime}
 case $out in /*) ;; *) out=$root/$out ;; esac
@@ -61,8 +61,6 @@ esac
 for each in CSwiftUI SwiftUI_SPI AttributeGraphCxx/include Platform/include Utilities/include RenderBoxCxx/include; do
     flags+=(-Xcc "-fmodule-map-file=$package/Sources/$each/module.modulemap" -Xcc "-I$package/Sources/$each")
 done
-# The overlay's own empty module, to compile over.
-[ -d "$src/include" ] && flags+=(-import-underlying-module -I "$src/include")
 optimize=-Onone
 [ "$configuration" = release ] && optimize=-O
 

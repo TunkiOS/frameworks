@@ -21,5 +21,6 @@ Metal ios-x86_64
 Foundation *
 System *
 RealityFoundation ios-x86_64
-# Built in SwiftUI's package, after SwiftUI (Scripts/build-swiftui-overlay.sh).
-_MapKit_SwiftUI *
+# The framework's Objective-C interface is macOS's, over AppKit.
+WebKit ios-arm64
+WebKit ios-x86_64

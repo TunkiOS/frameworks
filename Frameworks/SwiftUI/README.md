@@ -57,7 +57,7 @@ under `.build`:
   apps built against the SDK.
 
 It compiles and links against this repository's DeveloperToolsSupport
-(`Overlays/DeveloperToolsSupport`), whose resources' names and bundles
+(`Frameworks/DeveloperToolsSupport`), whose resources' names and bundles
 SwiftUI reads through its `Resources` SPI, building it first when needed.
 
 SwiftUI's own extensions on SwiftUICore's types mangle as extension members,

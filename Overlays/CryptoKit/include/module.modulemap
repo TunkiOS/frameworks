@@ -1,4 +1,0 @@
-module CryptoKit {
-    header "CryptoKit.h"
-    export *
-}

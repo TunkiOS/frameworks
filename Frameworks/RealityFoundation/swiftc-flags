@@ -1,0 +1,5 @@
+-Xfrontend
+-library-level
+-Xfrontend
+api
+-no-verify-emitted-module-interface
