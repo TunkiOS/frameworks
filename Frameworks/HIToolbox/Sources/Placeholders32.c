@@ -35,12 +35,9 @@ CGContextRef (BeginCGContextForApplicationDockTile)(void) { HIToolboxPlaceholder
 CGrafPtr (BeginQDContextForApplicationDockTile)(void) { HIToolboxPlaceholder(__func__); }
 OSStatus (BeginThemeDragSound)(ThemeDragSoundKind kind) { return unimplemented; }
 OSStatus (BeginWindowProxyDrag)(WindowRef window, DragRef *outNewDrag, RgnHandle outDragOutlineRgn) { return unimplemented; }
-OSStatus (CallInScrapPromises)(void) { return unimplemented; }
 OSErr (CanDocBeOpened)(const FSSpec *targetDocument, short appVRefNumHint, OSType appSignature, const FileType *nativeTypes, Boolean onlyNative, DocOpenMethod *howToOpen, FileTranslationSpec *howToTranslate) { return unimplemented; }
 OSErr (ChangeDragBehaviors)(DragRef theDrag, DragBehaviors inBehaviorsToSet, DragBehaviors inBehaviorsToClear) { return unimplemented; }
 OSStatus (ChangeMouseTrackingRegion)(MouseTrackingRef inMouseRef, RgnHandle inRegion, RgnHandle inClip) { return unimplemented; }
-OSStatus (ClearCurrentScrap)(void) { return unimplemented; }
-OSStatus (ClearScrap)(ScrapRef *inOutScrap) { return unimplemented; }
 OSStatus (ClipMouseTrackingRegion)(MouseTrackingRef inMouseRef, RgnHandle inRegion) { return unimplemented; }
 OSStatus (ClipWindowMouseTrackingRegions)(WindowRef inWindow, OSType inSignature, RgnHandle inClip) { return unimplemented; }
 OSStatus (CloneWindow)(WindowRef window) { return unimplemented; }
@@ -190,7 +187,6 @@ void (DisposeModalFilterYDUPP)(ModalFilterYDUPP userUPP) { HIToolboxPlaceholder(
 void (DisposeNMUPP)(NMUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeNWidthHookUPP)(NWidthHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeNibReference)(IBNibRef inNibRef) { HIToolboxPlaceholder(__func__); }
-void (DisposeScrapPromiseKeeperUPP)(ScrapPromiseKeeperUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeTEDoTextUPP)(TEDoTextUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeTEFindWordUPP)(TEFindWordUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeTERecalcUPP)(TERecalcUPP userUPP) { HIToolboxPlaceholder(__func__); }
@@ -245,7 +241,6 @@ OSErr (GetControlFeatures)(ControlRef inControl, UInt32 *outFeatures) { return u
 MenuRef (GetControlPopupMenuHandle)(ControlRef control) { HIToolboxPlaceholder(__func__); }
 short (GetControlPopupMenuID)(ControlRef control) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetControlRegion)(ControlRef inControl, ControlPartCode inPart, RgnHandle outRegion) { return unimplemented; }
-OSStatus (GetCurrentScrap)(ScrapRef *scrap) { return unimplemented; }
 OSStatus (GetDataBrowserActiveItems)(ControlRef browser, Boolean *active) { return unimplemented; }
 OSStatus (GetDataBrowserCallbacks)(ControlRef browser, DataBrowserCallbacks *callbacks) { return unimplemented; }
 OSStatus (GetDataBrowserColumnViewDisplayType)(ControlRef browser, DataBrowserPropertyType *propertyType) { return unimplemented; }
@@ -330,12 +325,6 @@ OSStatus (GetModalDialogEventMask)(DialogRef inDialog, EventMask *outMask) { ret
 OSStatus (GetMouseTrackingRegionID)(MouseTrackingRef inMouseRef, MouseTrackingRegionID *outID) { return unimplemented; }
 OSStatus (GetMouseTrackingRegionRefCon)(MouseTrackingRef inMouseRef, void **outRefCon) { return unimplemented; }
 OSErr (GetPathFromTranslationDialog)(const FSSpec *theDocument, const FSSpec *theApplication, TypesBlockPtr typeList, DocOpenMethod *howToOpen, FileTranslationSpec *howToTranslate) { return unimplemented; }
-OSStatus (GetScrapByName)(CFStringRef name, OptionBits options, ScrapRef *scrap) { return unimplemented; }
-OSStatus (GetScrapFlavorCount)(ScrapRef scrap, UInt32 *infoCount) { return unimplemented; }
-OSStatus (GetScrapFlavorData)(ScrapRef scrap, ScrapFlavorType flavorType, Size *byteCount, void *destination) { return unimplemented; }
-OSStatus (GetScrapFlavorFlags)(ScrapRef scrap, ScrapFlavorType flavorType, ScrapFlavorFlags *flavorFlags) { return unimplemented; }
-OSStatus (GetScrapFlavorInfoList)(ScrapRef scrap, UInt32 *infoCount, ScrapFlavorInfo info[]) { return unimplemented; }
-OSStatus (GetScrapFlavorSize)(ScrapRef scrap, ScrapFlavorType flavorType, Size *byteCount) { return unimplemented; }
 ComponentResult (GetScriptLanguageSupport)(ComponentInstance ts, ScriptLanguageSupportHandle *scriptHdl) { HIToolboxPlaceholder(__func__); }
 OSErr (GetServiceList)(SInt16 numOfInterface, const OSType *supportedInterfaceTypes, TextServiceListHandle *serviceInfo, SInt32 *seedValue) { return unimplemented; }
 OSStatus (GetStandardAlertDefaultParams)(AlertStdCFStringAlertParamPtr param, UInt32 version) { return unimplemented; }
@@ -721,7 +710,6 @@ Boolean (InvokeModalFilterUPP)(DialogRef theDialog, EventRecord *theEvent, Dialo
 Boolean (InvokeModalFilterYDUPP)(DialogRef theDialog, EventRecord *theEvent, short *itemHit, void *yourDataPtr, ModalFilterYDUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (InvokeNMUPP)(NMRecPtr nmReqPtr, NMUPP userUPP) { HIToolboxPlaceholder(__func__); }
 unsigned short (InvokeNWidthHookUPP)(unsigned short styleRunLen, unsigned short styleRunOffset, short slop, short direction, void *textBufferPtr, short *lineStart, TEPtr pTE, TEHandle hTE, NWidthHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
-OSStatus (InvokeScrapPromiseKeeperUPP)(ScrapRef scrap, ScrapFlavorType flavorType, void *userData, ScrapPromiseKeeperUPP userUPP) { return unimplemented; }
 void (InvokeTEDoTextUPP)(TEPtr pTE, unsigned short firstChar, unsigned short lastChar, short selector, GrafPtr *currentGrafPort, short *charPosition, TEDoTextUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (InvokeTEFindWordUPP)(unsigned short currentPos, short caller, TEPtr pTE, TEHandle hTE, unsigned short *wordStart, unsigned short *wordEnd, TEFindWordUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (InvokeTERecalcUPP)(TEPtr pTE, unsigned short changeLength, unsigned short *lineStart, unsigned short *firstChar, unsigned short *lastChar, TERecalcUPP userUPP) { HIToolboxPlaceholder(__func__); }
@@ -767,7 +755,6 @@ void (LMSetKbdType)(UInt8 value) { HIToolboxPlaceholder(__func__); }
 void (LMSetKeyRepThresh)(SInt16 value) { HIToolboxPlaceholder(__func__); }
 void (LMSetKeyThresh)(SInt16 value) { HIToolboxPlaceholder(__func__); }
 void (LMSetWordRedraw)(UInt8 value) { HIToolboxPlaceholder(__func__); }
-OSStatus (LoadScrap)(void) { return unimplemented; }
 OSStatus (MoveDataBrowserSelectionAnchor)(ControlRef browser, DataBrowserSelectionAnchorDirection direction, Boolean extendSelection) { return unimplemented; }
 OSErr (MoveDialogItem)(DialogRef inDialog, DialogItemIndex inItemNo, SInt16 inHoriz, SInt16 inVert) { return unimplemented; }
 OSStatus (MoveMouseTrackingRegion)(MouseTrackingRef inMouseRef, SInt16 deltaH, SInt16 deltaV, RgnHandle inClip) { return unimplemented; }
@@ -840,7 +827,6 @@ ModalFilterUPP (NewModalFilterUPP)(ModalFilterProcPtr userRoutine) { HIToolboxPl
 ModalFilterYDUPP (NewModalFilterYDUPP)(ModalFilterYDProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 NMUPP (NewNMUPP)(NMProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 NWidthHookUPP (NewNWidthHookUPP)(NWidthHookProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
-ScrapPromiseKeeperUPP (NewScrapPromiseKeeperUPP)(ScrapPromiseKeeperProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 TEDoTextUPP (NewTEDoTextUPP)(TEDoTextProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 TEFindWordUPP (NewTEFindWordUPP)(TEFindWordProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 TERecalcUPP (NewTERecalcUPP)(TERecalcProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
@@ -865,7 +851,6 @@ OSStatus (OpenDataBrowserContainer)(ControlRef browser, DataBrowserItemID contai
 OSErr (OpenTextService)(TSMDocumentID idocID, Component aComponent, ComponentInstance *aComponentInstance) { return unimplemented; }
 OSStatus (OverlayApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
 OSStatus (PlayThemeSound)(ThemeSoundKind kind) { return unimplemented; }
-OSStatus (PutScrapFlavor)(ScrapRef scrap, ScrapFlavorType flavorType, ScrapFlavorFlags flavorFlags, Size flavorSize, const void *flavorData) { return unimplemented; }
 OSStatus (QuitAppModalLoopForWindow)(WindowRef inWindow) { return unimplemented; }
 void (QuitApplicationEventLoop)(void) { HIToolboxPlaceholder(__func__); }
 OSStatus (RegisterControlDefinition)(SInt16 inCDEFResID, const ControlDefSpec *inControlDef, ControlCNTLToCollectionUPP inConversionProc) { return unimplemented; }
@@ -980,7 +965,6 @@ OSStatus (SetMenuItemData)(MenuRef inMenu, MenuItemID inItem, Boolean inIsComman
 OSStatus (SetModalDialogEventMask)(DialogRef inDialog, EventMask inMask) { return unimplemented; }
 OSStatus (SetMouseCoalescingEnabled)(Boolean inNewState, Boolean *outOldState) { return unimplemented; }
 OSStatus (SetMouseTrackingRegionEnabled)(MouseTrackingRef inMouseRef, Boolean inEnabled) { return unimplemented; }
-OSStatus (SetScrapPromiseKeeper)(ScrapRef scrap, ScrapPromiseKeeperUPP upp, const void *userData) { return unimplemented; }
 OSStatus (SetStandardDropLocation)(DragRef theDrag, StandardDropLocation dropLocation) { return unimplemented; }
 void (SetTSMTEDialogDocumentID)(DialogRef dialog, TSMDocumentID documentID) { HIToolboxPlaceholder(__func__); }
 void (SetTSMTEDialogTSMTERecHandle)(DialogRef dialog, TSMTERecHandle tsmteRecHandle) { HIToolboxPlaceholder(__func__); }
@@ -1005,7 +989,6 @@ OSErr (SizeDialogItem)(DialogRef inDialog, DialogItemIndex inItemNo, SInt16 inWi
 OSStatus (SortDataBrowserContainer)(ControlRef browser, DataBrowserItemID container, Boolean sortChildren) { return unimplemented; }
 OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collection) { return unimplemented; }
 Boolean (TEContinuousStyle)(short *mode, TextStyle *aStyle, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-OSErr (TEFromScrap)(void) { return unimplemented; }
 void (TEGetStyle)(short offset, TextStyle *theStyle, short *lineHeight, short *fontAscent, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 TEStyleHandle (TEGetStyleHandle)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 StScrpHandle (TEGetStyleScrapHandle)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
@@ -1016,7 +999,6 @@ void (TESetStyleHandle)(TEStyleHandle theHandle, TEHandle hTE) { HIToolboxPlaceh
 void (TEStyleInsert)(const void *text, long length, StScrpHandle hST, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 TEHandle (TEStyleNew)(const Rect *destRect, const Rect *viewRect) { HIToolboxPlaceholder(__func__); }
 void (TEStylePaste)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-OSErr (TEToScrap)(void) { return unimplemented; }
 void (TEUseStyleScrap)(long rangeStart, long rangeEnd, StScrpHandle newStyles, Boolean fRedraw, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 Boolean (TSMCopyInputMethodEnabledInputModes)(Component inComponent, CFArrayRef *outInputModeArray) { HIToolboxPlaceholder(__func__); }
 void (TSMInputModePaletteLoadButtons)(CFArrayRef paletteButtonsArray) { HIToolboxPlaceholder(__func__); }
@@ -1149,7 +1131,6 @@ void (TypeSelectClear)(TypeSelectRecord *tsr) { HIToolboxPlaceholder(__func__); 
 short (TypeSelectCompare)(const TypeSelectRecord *tsr, ScriptCode testStringScript, StringPtr testStringPtr) { HIToolboxPlaceholder(__func__); }
 short (TypeSelectFindItem)(const TypeSelectRecord *tsr, short listSize, TSCode selectMode, IndexToStringUPP getStringProc, void *yourDataPtr) { HIToolboxPlaceholder(__func__); }
 Boolean (TypeSelectNewKey)(const EventRecord *theEvent, TypeSelectRecord *tsr) { HIToolboxPlaceholder(__func__); }
-OSStatus (UnloadScrap)(void) { return unimplemented; }
 OSStatus (UnregisterToolboxObjectClass)(ToolboxObjectClassRef inClassRef) { return unimplemented; }
 OSStatus (UpdateCollapsedWindowDockTile)(WindowRef inWindow) { return unimplemented; }
 OSStatus (UpdateDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty, DataBrowserPropertyID propertyID) { return unimplemented; }
