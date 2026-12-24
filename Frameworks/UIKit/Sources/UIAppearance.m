@@ -70,6 +70,9 @@ static BOOL UIKitAppearanceClassImplements(Class cls, SEL selector) {
     return found;
 }
 
+// QUIRK: any direct call of the setter counts, whatever the value: a view whose tint was set to nil before it
+// entered a window does not take its proxy's tint. Observed with a probe app on Mac Catalyst 27.0, pinned by
+// runAppearanceTintTests in Tests/AppearanceOrderTests.swift.
 static void UIKitAppearanceNoteExplicit(id object, NSInvocation *invocation) {
     NSMutableSet *explicit = objc_getAssociatedObject(object, UIKitAppearanceExplicitKey);
     if (!explicit) {
@@ -80,10 +83,11 @@ static void UIKitAppearanceNoteExplicit(id object, NSInvocation *invocation) {
 }
 
 // Routes `selector` through a forwarding hook at the highest class of `cls`'s ancestry that implements it, so
-// one hook sees the setter whichever subclass receives it, and an override calling super is seen too.
+// one hook sees the setter whichever subclass receives it, and an override calling super is seen too. The same
+// selector can belong to unrelated classes (a view's and a bar item's `setTintColor:`), so each owner is routed on
+// its own; an owner already routed keeps the original it saved, and adding it a second time fails.
 static void UIKitAppearanceTrack(Class cls, SEL selector) {
     NSString *name = NSStringFromSelector(selector);
-    if ([UIKitAppearanceTracked() containsObject:name]) return;
     Class owner = Nil;
     for (Class level = cls; level; level = class_getSuperclass(level)) {
         if (UIKitAppearanceClassImplements(level, selector)) owner = level;
@@ -303,6 +307,9 @@ static void UIKitAppearanceApply(id object, UIView *within, UITraitCollection *t
     if (UIKitAppearanceProxies().count == 0) return;
     UITraitCollection *traits = [self respondsToSelector:@selector(traitCollection)] ? [(id)self traitCollection] : nil;
     UIKitAppearanceApply(self, nil, traits);
+    // Styling a bar's items with the bar, into the items' own properties, is this implementation's choice. The
+    // documentation only marks their setters as appearance selectors, and the system's UIKit on Mac Catalyst 27.0
+    // leaves the items untouched; see runAppearanceBarItemDesignTests in Tests/AppearanceOrderTests.swift.
     if ([self isKindOfClass:[UIView class]]) {
         for (UIBarItem *item in UIKitAppearanceBarItems((UIView *)self)) UIKitAppearanceApply(item, (UIView *)self, traits);
     }
@@ -325,6 +332,13 @@ static void UIKitAppearanceApply(id object, UIView *within, UITraitCollection *t
         }
         // Sorted into the order they are applied, the most specific last: any containment beats none, a match
         // farther out beats a nearer one, then a longer chain, a nearer class and a trait condition break ties.
+        // QUIRK: the documentation gives only "the outermost container wins". That a superclass's contained
+        // proxy beats a subclass's plain one, and that a chain beats a single container found equally far out,
+        // was observed with a probe app on Mac Catalyst 27.0, pinned by runAppearanceContainmentOrderTests in
+        // Tests/AppearanceOrderTests.swift.
+        // QUIRK: a proxy with a matching trait collection beats the same class's plain proxy whichever was set
+        // first, and loses to a subclass's plain proxy and to a contained one. Observed with a probe app on Mac
+        // Catalyst 27.0, pinned by runAppearanceTraitOrderTests in Tests/AppearanceOrderTests.swift.
         [matches addObject:@[ @(proxy->_containers.count > 0), @(outer), @(proxy->_containers.count),
                               @(UIKitAppearanceClassDepth(proxy->_styledClass)), @(proxy->_trait != nil), proxy ]];
     }
