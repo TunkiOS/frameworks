@@ -9,7 +9,7 @@ import Testing
         var attributes = AttributedText.Attributes(font: SizedFont(face, size: size))
         change(&attributes)
         let units = Array(string.utf16)
-        return AttributedText(units, pieces: [(units.count, attributes)])
+        return AttributedText(units, pieces: [.init(end: units.count, attributes: attributes)])
     }
     private func line(_ text: AttributedText) -> TextLine { text.line(0 ..< text.count, offset: 0) }
     private func isNear(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 0.02 }
