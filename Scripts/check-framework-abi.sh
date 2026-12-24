@@ -47,6 +47,10 @@ main["swiftDeclarations"] += [item for item in extra["swiftDeclarations"] if ite
 json.dump(main, open(sys.argv[1], "w"), indent=2, sort_keys=True)
 PY
 done
+# clang names a static function or constant of a header found through -F after its file, where
+# the SDK's, a system header's, has the plain name. Put the candidate's in the SDK's form, so the
+# two are matched and their availability and types compared.
+python3 Scripts/abi-inventory/abi-inventory.py system-usrs "$output/candidate/$framework.json" >&2
 darwin_nm "$arch" -gU "$bundle/$framework" > "$output/candidate/$framework.symbols"
 status=0
 "$scanner" coverage "$output/reference/$framework.json" "$output/candidate/$framework.json" \
