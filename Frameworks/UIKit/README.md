@@ -17,6 +17,14 @@ or `x86_64-` for Intel) by default, which Mac Catalyst programs, Darwin
 loaders and Tunki OS share; `arm64-apple-macos15.0` and the iOS and
 simulator triples work too.
 
+The test script builds for the architecture it runs as. Intel Mac Catalyst
+numbers `NSTextAlignment` and `UIImageResizingMode` differently, and the tests
+of that numbering compile only there, so on an Apple silicon Mac run the
+tests once more under Rosetta before changing either enum or what archives
+them:
+
+    arch -x86_64 Scripts/test-implemented-framework.sh UIKit
+
 What the library must keep to:
 
 - The framework's headers, not the SDK's, define `UIKit` while it builds, and
@@ -915,9 +923,7 @@ missing symbols, all listed here:
   `UIViewController.parentViewController` and
   `UIPrintFormatter.printPageRenderer` are in categories too, with their
   accessors written in Objective-C so that the runtime reports their
-  attributes as the system's does (see "Property attributes at run time");
-  on Mac Catalyst
-  some `NSTextAlignment` and `UIImageResizingMode` values differ.
+  attributes as the system's does (see "Property attributes at run time").
   `UICommand` declares `init` (the SDK makes it unavailable) so that
   `UIKeyCommand` can override it in Swift; `UIKeyCommand.action` is not
   nullable; `UIAccessibilityCustomRotorSearchPredicate.currentItem` is
