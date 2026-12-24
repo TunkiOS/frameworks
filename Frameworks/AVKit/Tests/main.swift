@@ -5,6 +5,7 @@ import Foundation
 import AppKit
 #else
 import UIKit
+import UniformTypeIdentifiers
 #endif
 
 // AVKit's views and controllers, against a build of this framework. The values were recorded from Apple's AVKit on macOS 27.0. Nothing is
@@ -175,12 +176,91 @@ MainActor.assumeIsolated {
     check(view.activeTintColor == own, "its own color again")
 }
 
+/// An archive of an object, read again. UIKit loads Apple's AVKit too, whose classes the archive's names would find.
+@available(iOS 27.0, *)
+func archived<Object: NSObject & NSSecureCoding>(_ object: Object) throws -> Object? {
+    let data = try NSKeyedArchiver.archivedData(withRootObject: object, requiringSecureCoding: true)
+    let reader = try NSKeyedUnarchiver(forReadingFrom: data)
+    for type: AnyClass in [Object.self, AVPlaybackUserInterfaceContentURLArtwork.self, __AVPlaybackUserInterfaceContentVideoProperties.self] {
+        reader.setClass(type, forClassName: NSStringFromClass(type))
+    }
+    return reader.decodeObject(of: Object.self, forKey: NSKeyedArchiveRootObjectKey)
+}
+
+/// Checks that a value equals one made the same way and an archive of it, is its own copy, and doesn't equal others.
+@available(iOS 27.0, *)
+func values<Object: NSObject & NSSecureCoding>(_ what: String, _ value: Object, _ same: Object, others: [Object]) throws {
+    check(value.isEqual(same) && value.hash == same.hash, "\(what): the same")
+    check((value.copy() as AnyObject) === value, "\(what): its own copy")
+    let read = try archived(value)
+    check(read != nil && value.isEqual(read), "\(what): an archive")
+    for (index, other) in others.enumerated() { check(!value.isEqual(other), "\(what): other \(index)") }
+}
+
+func playbackValues() throws {
+    guard #available(iOS 27.0, *) else { return }
+    let half = CMTime(value: 1, timescale: 2), halfToo = CMTime(value: 2, timescale: 4), long = CMTime(value: 5, timescale: 1)
+    func segment(_ start: CMTime, _ type: AVPlaybackUserInterfaceTimelineSegmentType = .intro, marked: Bool = true, linear: Bool = false,
+                 name: String? = "a") -> AVPlaybackUserInterfaceTimelineSegment {
+        .init(timeRange: CMTimeRange(start: start, duration: long), segmentType: type, marked: marked, requiresLinearPlayback: linear, identifier: name)
+    }
+    check(segment(half).isEqual(segment(halfToo)), "a segment: the same time in another scale")
+    try values("a segment", segment(half), segment(half),
+               others: [segment(long), segment(half, .recap), segment(half, marked: false), segment(half, linear: true), segment(half, name: "b"), segment(half, name: nil)])
+    func position(_ time: CMTime, rate: Float = 1) -> AVPlaybackUserInterfacePlaybackPosition { .init(position: time, hostTime: long, rate: rate) }
+    check(position(half).isEqual(position(halfToo)), "a position: the same time in another scale")
+    try values("a position", position(half), position(half), others: [position(long), position(half, rate: 2)])
+    func option(_ name: String = "n", _ identifier: String = "i", _ language: String? = "en",
+                _ characteristics: [AVMediaCharacteristic] = [.audible]) -> AVPlaybackUserInterfaceMediaSelectionOption {
+        .init(__displayName: name, identifier: identifier, extendedLanguageTag: language, mediaCharacteristics: characteristics)
+    }
+    try values("an option", option(), option(), others: [option("m"), option("n", "j"), option("n", "i", nil), option("n", "i", "en", [])])
+    let url = URL(string: "https://example.com/a.png")!
+    func artwork(_ type: UTType = .png, height: CGFloat = 4) -> AVPlaybackUserInterfaceContentURLArtwork {
+        AVPlaybackUserInterfaceContentArtwork.artwork(url: url, contentType: type, size: CGSize(width: 3, height: height))
+    }
+    check(artwork().url == url && artwork().contentType == .png && artwork().size == CGSize(width: 3, height: 4), "artwork")
+    try values("artwork", artwork(), artwork(), others: [artwork(.jpeg), artwork(height: 5)])
+    func video(_ width: CGFloat) -> __AVPlaybackUserInterfaceContentVideoProperties { .init(presentationSize: CGSize(width: width, height: 1)) }
+    try values("video", video(1), video(1), others: [video(2)])
+    func metadata(_ width: CGFloat = 1, _ title: String? = "t", _ subtitle: String? = "s", height: CGFloat = 4) -> __AVPlaybackUserInterfaceContentMetadata {
+        .init(videoProperties: video(width), title: title, subtitle: subtitle, artworkRepresentations: [artwork(height: height)])
+    }
+    try values("metadata", metadata(), metadata(), others: [metadata(2), metadata(1, "u"), metadata(1, "t", nil), metadata(height: 5)])
+    let template = __AVPlaybackUserInterfaceContentMetadataTemplate()
+    check(template.videoProperties == nil && template.title == nil && template.subtitle == nil && template.artworkRepresentations.isEmpty, "a new template")
+    template.title = "t"
+    template.videoProperties = video(1)
+    template.artworkRepresentations = [artwork()]
+    let copy = template.copy() as! NSObject
+    let read = try archived(template)
+    check(copy !== template && copy.isEqual(template) && template.isEqual(read), "a copy of a template")
+    let made = __AVPlaybackUserInterfaceContentMetadata(template: template)
+    check(made.isEqual(metadata(1, "t", nil)), "metadata from a template")
+    template.title = "u"
+    check(!copy.isEqual(template) && made.title == "t", "a template that changed")
+    let empty = __AVPlaybackUserInterfaceContentMetadata(template: nil)
+    check(empty.title == nil && empty.videoProperties == nil && empty.artworkRepresentations.isEmpty, "metadata from no template")
+}
+
+@MainActor func subtitles() {
+    guard #available(iOS 26.4, *) else { return }
+    let controller = AVLegibleMediaOptionsMenuController(player: AVPlayer())
+    check(!controller.menuState.enabled.boolValue && controller.menuState.reason == .none && controller.delegate == nil, "nothing to choose")
+    let menu = controller.menu(contents: .legible)
+    check(menu != nil, "a menu")
+    guard !isApples else { return }
+    check(menu?.title == "Subtitles" && menu?.children.first?.title == "Off", "what is in it")
+}
+
 MainActor.assumeIsolated {
     speeds()
     pictureInPicture()
     playerController()
     routePicker()
+    subtitles()
 }
+try playbackValues()
 #endif
 
 print("AVKit tests passed")

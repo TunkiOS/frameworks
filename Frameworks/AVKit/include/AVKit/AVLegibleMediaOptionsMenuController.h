@@ -2,7 +2,12 @@
 #include <os/availability.h>
 #import <AVFoundation/AVFoundation.h>
 #import <Foundation/Foundation.h>
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
+#else
+#import <UIKit/UIKit.h>
+#endif
 #import <AVKit/AVKitDefines.h>
 
 #ifdef __cplusplus
@@ -41,7 +46,11 @@ API_AVAILABLE(ios(26.4), macos(26.4), visionos(26.4)) API_UNAVAILABLE(tvos, watc
 /// Makes one for a player.
 - (nonnull instancetype)initWithPlayer:(nullable AVPlayer *)player __attribute__((objc_designated_initializer));
 /// Makes a menu of the subtitles of what plays. There are no styles here: a menu of only those is nil.
+#if TARGET_OS_OSX
 - (nullable NSMenu *)menuWithContents:(AVLegibleMediaOptionsMenuContents)contents;
+#else
+- (nullable UIMenu *)menuWithContents:(AVLegibleMediaOptionsMenuContents)contents;
+#endif
 /// The player whose subtitles are chosen.
 @property (readwrite, nonatomic) AVPlayer * _Nonnull player;
 /// What hears when there is something to choose.
@@ -51,7 +60,7 @@ API_AVAILABLE(ios(26.4), macos(26.4), visionos(26.4)) API_UNAVAILABLE(tvos, watc
 @end
 
 /// What hears about subtitles.
-API_AVAILABLE(ios(26.4), macos(26.4), visionos(26.4)) API_UNAVAILABLE(tvos, watchos)
+API_AVAILABLE(ios(26.4), macos(26.4), visionos(26.4)) API_UNAVAILABLE(tvos, watchos) __attribute__((swift_name("AVLegibleMediaOptionsMenuController.Delegate")))
 @protocol AVLegibleMediaOptionsMenuControllerDelegate <NSObject>
 @optional
 /// There is or is no longer something to choose.

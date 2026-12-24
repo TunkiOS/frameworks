@@ -1,6 +1,4 @@
 #import <AVKit/AVKit.h>
-#if TARGET_OS_OSX
-#import <AppKit/AppKit.h>
 
 @implementation AVLegibleMediaOptionsMenuController {
     AVPlayerItem *_item;
@@ -41,10 +39,16 @@
         [delegate legibleMenuController:self didChangeMenuState:_menuState];
 }
 
+/// What is chosen of the subtitles that there are now.
+- (AVMediaSelectionOption *)selectedOption {
+    [self loadGroup];
+    return _group ? [_item.currentMediaSelection selectedMediaOptionInMediaSelectionGroup:_group] : nil;
+}
+
+#if TARGET_OS_OSX
 - (NSMenu *)menuWithContents:(AVLegibleMediaOptionsMenuContents)contents {
     if (!(contents & AVLegibleMediaOptionsMenuContentsLegible)) return nil;
-    [self loadGroup];
-    AVMediaSelectionOption *selected = _group ? [_item.currentMediaSelection selectedMediaOptionInMediaSelectionGroup:_group] : nil;
+    AVMediaSelectionOption *selected = [self selectedOption];
     NSMenu *menu = [[NSMenu alloc] initWithTitle:@"Subtitles"];
     menu.autoenablesItems = NO;
     NSMenuItem *off = [menu addItemWithTitle:@"Off" action:@selector(choose:) keyEquivalent:@""];
@@ -65,7 +69,29 @@
     if (_group) [_item selectMediaOption:entry.representedObject inMediaSelectionGroup:_group];
     for (NSMenuItem *other in entry.menu.itemArray) other.state = other == entry ? NSControlStateValueOn : NSControlStateValueOff;
 }
+#else
+- (UIMenu *)menuWithContents:(AVLegibleMediaOptionsMenuContents)contents {
+    if (!(contents & AVLegibleMediaOptionsMenuContentsLegible)) return nil;
+    AVMediaSelectionOption *selected = [self selectedOption];
+    UIAction *off = [self actionForOption:nil title:@"Off" chosen:!selected];
+    if (_group && !_group.allowsEmptySelection) off.attributes = UIMenuElementAttributesDisabled;
+    NSMutableArray<UIMenuElement *> *entries = [NSMutableArray array];
+    for (AVMediaSelectionOption *option in _group.options)
+        [entries addObject:[self actionForOption:option title:option.displayName chosen:[option isEqual:selected]]];
+    NSArray<UIMenuElement *> *children = @[off];
+    if (entries.count) children = @[off, [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:entries]];
+    return [UIMenu menuWithTitle:@"Subtitles" children:children];
+}
+
+- (UIAction *)actionForOption:(AVMediaSelectionOption *)option title:(NSString *)title chosen:(BOOL)chosen {
+    AVPlayerItem *item = _item;
+    AVMediaSelectionGroup *group = _group;
+    UIAction *action = [UIAction actionWithTitle:title image:nil identifier:nil handler:^(UIAction *sender) {
+        if (group) [item selectMediaOption:option inMediaSelectionGroup:group];
+    }];
+    action.state = chosen ? UIMenuElementStateOn : UIMenuElementStateOff;
+    return action;
+}
+#endif
 
 @end
-
-#endif

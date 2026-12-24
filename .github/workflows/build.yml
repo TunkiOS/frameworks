@@ -6,6 +6,9 @@ name: Build
 # arm64, and uploads each target's libraries. armv7 iOS is not built: Xcode
 # 27's SDK has no armv7 Swift standard library or libraries to link with.
 #
+# The Macs use Xcode 27.3, whose SDK the headers were written from: earlier ones
+# lack declarations that the frameworks implement.
+#
 # Scripts/list-overlays.sh picks the modules: every overlay on a push to
 # main, and on a pull request only the ones it changes. Pairs of module and
 # target that cannot build are listed in Scripts/overlay-skips.txt.
@@ -29,7 +32,7 @@ jobs:
     name: Frameworks ${{ matrix.name }}
     runs-on: xcode-27
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -793,7 +796,7 @@ jobs:
     name: SwiftUI ${{ matrix.name }}
     runs-on: xcode-27
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -853,7 +856,7 @@ jobs:
     name: Swift standard library ${{ matrix.target }}
     runs-on: xcode-27
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     timeout-minutes: 240
     strategy:
       fail-fast: false

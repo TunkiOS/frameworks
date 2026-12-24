@@ -10,6 +10,7 @@ __asm__(".linker_option \"-framework\", \"QuartzCore\"");
 __asm__(".linker_option \"-framework\", \"AppKit\"");
 #else
 __asm__(".linker_option \"-framework\", \"UIKit\"");
+__asm__(".linker_option \"-framework\", \"UniformTypeIdentifiers\"");
 #endif
 
 @implementation AVPlaybackSpeed

@@ -816,12 +816,27 @@ static void TestConnections(void) {
 // MARK: - Hosts
 
 #if TARGET_OS_OSX
+/// The addresses of a name in the order that the system's resolver gives them, which differs between machines.
+static NSArray<NSString *> *ResolvedAddresses(const char *name) {
+    NSMutableArray *addresses = [NSMutableArray array];
+    struct addrinfo wanted = {.ai_socktype = SOCK_STREAM}, *found = NULL;
+    if (getaddrinfo(name, NULL, &wanted, &found) != 0) return addresses;
+    for (struct addrinfo *next = found; next; next = next->ai_next) {
+        char text[NI_MAXHOST];
+        if (getnameinfo(next->ai_addr, next->ai_addrlen, text, sizeof text, NULL, 0, NI_NUMERICHOST) == 0) [addresses addObject:@(text)];
+    }
+    freeaddrinfo(found);
+    return addresses;
+}
+
 static void TestHosts(void) {
     NSHost *host = [NSHost hostWithName:@"localhost"], *address = [NSHost hostWithAddress:@"127.0.0.1"];
     SAME(host.name, @"localhost");
     SAME(host.names, @[@"localhost"]);
-    SAME(host.address, @"127.0.0.1");
-    SAME(host.addresses, @[@"127.0.0.1", @"::1"]);
+    // Both, in the resolver's order: Apple's gives them in that order too, on macOS 27.0.
+    SAME([NSSet setWithArray:host.addresses], ([NSSet setWithArray:@[@"127.0.0.1", @"::1"]]));
+    SAME(host.addresses, ResolvedAddresses("localhost"));
+    SAME(host.address, host.addresses.firstObject);
     SAME(host.localizedName, nil);
     SAME(address.name, @"localhost");
     SAME(address.addresses, @[@"127.0.0.1"]);

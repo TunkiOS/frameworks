@@ -12,6 +12,8 @@ AVFoundation's: these are views and controllers over its players and layers.
 - `AVPictureInPictureController`: `isPictureInPictureSupported` is NO, and starting it fails, which the delegate is told.
 - `AVCaptureView`: what a capture session sees.
 - `AVLegibleMediaOptionsMenuController`: a menu of the subtitles of what plays.
+- What controls for playing are told (`AVPlaybackUserInterfaceControllable` and its values; iOS, Mac Catalyst): segments of the timeline,
+  sound and subtitles to choose from, positions, artwork and metadata.
 
 ## What is not
 
