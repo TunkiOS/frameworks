@@ -482,7 +482,9 @@ What the library must keep to:
   scripts read in Latin letters, and a localized sort (UIKitPrivate's
   `IndexedCollation.swift`). Other languages' collations are not written.
 - `UICollectionViewController`, which makes its collection view with its
-  layout and serves as its data source and delegate.
+  layout and serves as its data source and delegate; a nil collection view set
+  after the view loads stays nil and leaves the view in place, as on Mac
+  Catalyst 27.0.
 - Tables' and cells' smaller members: nib registration of cells and header
   and footer views, the presentation index translations, `textLabel`,
   `detailTextLabel` and `imageView` laid out for each cell style as measured
@@ -855,7 +857,9 @@ system's output in `Tests/GeometryTests.swift`.
 Core Image's `CIColor` and `CIImage` initializers that take UIKit objects, and
 `UNNotificationResponse.targetScene`, are written by hand over those
 frameworks' public headers (`CIColor+UIKitAdditions.h` and the others of that
-name); the image initializer ignores the image's orientation and scale.
+name); the image initializer takes the bitmap as it is, without the image's
+orientation and scale, as the system's does on Mac Catalyst 27.0
+(`Tests/CoreImageTests.swift`).
 
 Against the SDK's declarations (`Scripts/abi-inventory`, Mac Catalyst arm64),
 what is left is 23 missing declarations, 15 declared differently and 62
@@ -1421,8 +1425,7 @@ member is declared in a category with the SDK's type, and the class's own
 declared in a category too, because a subclass cannot narrow an inherited
 initializer's format class. `UIScreen` adopts `UICoordinateSpace` in a
 category kept out of the headers (`UIScreenCoordinateSpace.m`), as the system's
-does. A `UICollectionViewController` given a nil collection view after its
-view loads keeps that view here; the system's then answers nil.
+does.
 
 Declarations reported missing:
 
