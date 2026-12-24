@@ -748,4 +748,118 @@ public func getKeyboardFocus(_ window: OpaquePointer?, _ output: UnsafeMutablePo
 public func clearKeyboardFocus(_ window: OpaquePointer?) -> Int16 {
     windowModel(window) == nil ? Int16(WindowStatus.invalidWindow) : Int16(noError)
 }
+// MARK: Panes, group boxes and static text
+
+private typealias PaneHitTestProcedure = @convention(c) (OpaquePointer?, HIToolboxHeaders.Point) -> Int16
+
+@c(CreateUserPaneControl)
+public func createUserPaneControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ features: UInt32,
+                                  _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, nil, .userPane, output) { made in
+        made.pane = UserPane(features: features)
+    }
+}
+
+@c(CreateGroupBoxControl)
+public func createGroupBoxControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                  _ title: UnsafeRawPointer?, _ primary: UInt8,
+                                  _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, title, primary != 0 ? .groupBox : .secondaryGroupBox, output)
+}
+
+/// CreateStaticTextControl. The style record isn't read: the text is
+/// drawn in the system font.
+@c(CreateStaticTextControl)
+public func createStaticTextControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                    _ text: UnsafeRawPointer?, _ style: UnsafeRawPointer?,
+                                    _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    var bytes: [UInt8] = []
+    if text != nil {
+        guard let value = string(text) else { return parameterError }
+        bytes = Array(value.map { MacRoman.encode(String($0)) ?? [UInt8(ascii: "?")] }.joined())
+    }
+    return create(window, bounds, nil, .staticText, output) { made in
+        made.control.text = bytes
+    }
+}
+
+@c(SetControlData)
+public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt32, _ size: Int,
+                           _ data: UnsafeRawPointer?) -> Int16 {
+    guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    switch ControlDataTag.shape(of: tag, for: found.control.kind) {
+    case .unsupported:
+        return Int16(ControlDataTag.notSupported)
+    case .bytes:
+        guard size >= 0, size == 0 || data != nil else { return Int16(parameterError) }
+        found.control.text = data.map { Array(UnsafeRawBufferPointer(start: $0, count: size)) } ?? []
+    case .pointer:
+        guard size == MemoryLayout<UInt>.size, let data else { return Int16(ControlDataTag.sizeMismatch) }
+        let value = data.loadUnaligned(as: UInt.self)
+        if tag == ControlDataTag.cfString {
+            guard let text = string(UnsafeRawPointer(bitPattern: value)) else { return Int16(parameterError) }
+            found.control.text = Array(text.map { MacRoman.encode(String($0)) ?? [UInt8(ascii: "?")] }.joined())
+        } else {
+            found.pane.setCallback(value, for: tag)
+            if tag == 0x6869_7474 { // 'hitt'
+                let address = found.address
+                found.paneHitTest = value == 0 ? nil : { point in
+                    let procedure = unsafeBitCast(UnsafeRawPointer(bitPattern: value)!, to: PaneHitTestProcedure.self)
+                    return procedure(OpaquePointer(bitPattern: address), HIToolboxHeaders.Point(v: point.v, h: point.h))
+                }
+            }
+        }
+    }
+    redrawControl(found)
+    return Int16(noError)
+}
+
+/// The bytes GetControlData answers for a tag, or its result code.
+private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], ToolboxStatus> {
+    switch ControlDataTag.shape(of: tag, for: found.control.kind) {
+    case .unsupported:
+        return .failure(ToolboxStatus(ControlDataTag.notSupported))
+    case .bytes:
+        return .success(found.control.text)
+    case .pointer:
+        var value: UInt
+        if tag == ControlDataTag.cfString {
+            // A new string the caller releases.
+            value = UInt(bitPattern: createString(MacRoman.decode(found.control.text)))
+        } else {
+            value = found.pane.callback(for: tag) ?? 0
+        }
+        return .success(withUnsafeBytes(of: &value) { Array($0) })
+    }
+}
+
+@c(GetControlData)
+public func getControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt32, _ size: Int,
+                           _ buffer: UnsafeMutableRawPointer?, _ actualSize: UnsafeMutablePointer<Int>?) -> Int16 {
+    guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    if ControlDataTag.shape(of: tag, for: found.control.kind) == .pointer, size != MemoryLayout<UInt>.size {
+        return Int16(ControlDataTag.sizeMismatch)
+    }
+    switch data(of: found, tag) {
+    case .failure(let error):
+        return Int16(error.status)
+    case .success(let bytes):
+        let count = min(bytes.count, max(size, 0))
+        if let buffer, count > 0 { bytes.withUnsafeBytes { buffer.copyMemory(from: $0.baseAddress!, byteCount: count) } }
+        actualSize?.pointee = bytes.count
+        return Int16(noError)
+    }
+}
+
+@c(GetControlDataSize)
+public func getControlDataSize(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt32,
+                               _ output: UnsafeMutablePointer<Int>?) -> Int16 {
+    guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    switch ControlDataTag.shape(of: tag, for: found.control.kind) {
+    case .unsupported: return Int16(ControlDataTag.notSupported)
+    case .bytes: output?.pointee = found.control.text.count
+    case .pointer: output?.pointee = MemoryLayout<UInt>.size
+    }
+    return Int16(noError)
+}
 #endif
