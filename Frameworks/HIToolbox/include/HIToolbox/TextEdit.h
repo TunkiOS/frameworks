@@ -737,6 +737,135 @@ enum {
     teFUseTextServices = 4
 };
 
+#if !__LP64__
+
+// TextEdit's monostyled records.
+
+/// Makes a monostyled record in the current port, in the port's font.
+extern TEHandle TENew(const Rect *destRect, const Rect *viewRect);
+
+/// Disposes of a record and its text.
+extern void TEDispose(TEHandle hTE);
+
+/// Gives a record a copy of some text, the insertion point at its end.
+extern void TESetText(const void *text, long length, TEHandle hTE);
+
+/// The handle holding a record's text.
+extern CharsHandle TEGetText(TEHandle hTE);
+
+/// Breaks a record's lines again.
+extern void TECalText(TEHandle hTE);
+
+/// Inserts text before the selection.
+extern void TEInsert(const void *text, long length, TEHandle hTE);
+
+/// Removes the selection.
+extern void TEDelete(TEHandle hTE);
+
+/// Sets the selection.
+extern void TESetSelect(long selStart, long selEnd, TEHandle hTE);
+
+/// Types a character, Backspace or an arrow.
+extern void TEKey(CharParameter key, TEHandle hTE);
+
+/// Copies the selection to the private scrap.
+extern void TECopy(TEHandle hTE);
+
+/// Moves the selection to the private scrap.
+extern void TECut(TEHandle hTE);
+
+/// Replaces the selection with the private scrap.
+extern void TEPaste(TEHandle hTE);
+
+/// The private scrap.
+extern Handle TEScrapHandle(void);
+
+/// The private scrap.
+extern Handle TEGetScrapHandle(void);
+
+/// Makes a handle the private scrap.
+extern void TESetScrapHandle(Handle value);
+
+/// The private scrap's length.
+extern long TEGetScrapLength(void);
+
+/// Changes the private scrap's length.
+extern void TESetScrapLength(long length);
+
+/// Follows a click in the text until the button comes up.
+extern void TEClick(Point pt, Boolean fExtend, TEHandle h);
+
+/// Shows the selection, or a caret at the insertion point.
+extern void TEActivate(TEHandle hTE);
+
+/// Hides the selection and the caret.
+extern void TEDeactivate(TEHandle hTE);
+
+/// Blinks the caret.
+extern void TEIdle(TEHandle hTE);
+
+/// Draws the text in a rectangle of the view.
+extern void TEUpdate(const Rect *rUpdate, TEHandle hTE);
+
+/// Draws text once in a rectangle, broken into lines and aligned.
+extern void TETextBox(const void *text, long length, const Rect *box, short just);
+
+/// Scrolls the text by a distance.
+extern void TEScroll(short dh, short dv, TEHandle hTE);
+
+/// Scrolls the text, not past its first or last line.
+extern void TEPinScroll(short dh, short dv, TEHandle hTE);
+
+/// Scrolls the selection's start into view.
+extern void TESelView(TEHandle hTE);
+
+/// Turns automatic scrolling on or off.
+extern void TEAutoView(Boolean fAuto, TEHandle hTE);
+
+/// Turns a feature on or off, or asks about it.
+extern short TEFeatureFlag(short feature, short action, TEHandle hTE);
+
+/// Changes how a record's lines are aligned.
+extern void TESetAlignment(short just, TEHandle hTE);
+
+/// The offset nearest a point.
+extern short TEGetOffset(Point pt, TEHandle hTE);
+
+/// Where an offset's character is, at the bottom of its line.
+extern Point TEGetPoint(short offset, TEHandle hTE);
+
+/// The height of a range of lines.
+extern long TEGetHeight(long endLine, long startLine, TEHandle hTE);
+
+/// The region the selection's highlighting covers.
+extern OSErr TEGetHiliteRgn(RgnHandle region, TEHandle hTE);
+
+/// Sets the procedure TEClick calls while the button is down.
+extern void TESetClickLoop(TEClickLoopUPP clikProc, TEHandle hTE);
+
+/// Swaps one of a record's hooks.
+extern void TECustomHook(TEIntHook which, UniversalProcPtr *addr, TEHandle hTE);
+
+/// The text-drawing hook.
+extern TEDoTextUPP TEGetDoTextHook(void);
+
+/// Sets the text-drawing hook.
+extern void TESetDoTextHook(TEDoTextUPP value);
+
+/// The word-finding hook.
+extern TEFindWordUPP TEGetFindWordHook(void);
+
+/// Sets the word-finding hook.
+extern void TESetFindWordHook(TEFindWordUPP value);
+
+/// The line-breaking hook.
+extern TERecalcUPP TEGetRecalcHook(void);
+
+/// Sets the line-breaking hook.
+extern void TESetRecalcHook(TERecalcUPP value);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

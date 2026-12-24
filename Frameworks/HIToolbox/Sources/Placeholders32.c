@@ -191,7 +191,6 @@ void (DisposeNMUPP)(NMUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeNWidthHookUPP)(NWidthHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeNibReference)(IBNibRef inNibRef) { HIToolboxPlaceholder(__func__); }
 void (DisposeScrapPromiseKeeperUPP)(ScrapPromiseKeeperUPP userUPP) { HIToolboxPlaceholder(__func__); }
-void (DisposeTEClickLoopUPP)(TEClickLoopUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeTEDoTextUPP)(TEDoTextUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeTEFindWordUPP)(TEFindWordUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeTERecalcUPP)(TERecalcUPP userUPP) { HIToolboxPlaceholder(__func__); }
@@ -723,7 +722,6 @@ Boolean (InvokeModalFilterYDUPP)(DialogRef theDialog, EventRecord *theEvent, sho
 void (InvokeNMUPP)(NMRecPtr nmReqPtr, NMUPP userUPP) { HIToolboxPlaceholder(__func__); }
 unsigned short (InvokeNWidthHookUPP)(unsigned short styleRunLen, unsigned short styleRunOffset, short slop, short direction, void *textBufferPtr, short *lineStart, TEPtr pTE, TEHandle hTE, NWidthHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
 OSStatus (InvokeScrapPromiseKeeperUPP)(ScrapRef scrap, ScrapFlavorType flavorType, void *userData, ScrapPromiseKeeperUPP userUPP) { return unimplemented; }
-Boolean (InvokeTEClickLoopUPP)(TEPtr pTE, TEClickLoopUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (InvokeTEDoTextUPP)(TEPtr pTE, unsigned short firstChar, unsigned short lastChar, short selector, GrafPtr *currentGrafPort, short *charPosition, TEDoTextUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (InvokeTEFindWordUPP)(unsigned short currentPos, short caller, TEPtr pTE, TEHandle hTE, unsigned short *wordStart, unsigned short *wordEnd, TEFindWordUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (InvokeTERecalcUPP)(TEPtr pTE, unsigned short changeLength, unsigned short *lineStart, unsigned short *firstChar, unsigned short *lastChar, TERecalcUPP userUPP) { HIToolboxPlaceholder(__func__); }
@@ -843,7 +841,6 @@ ModalFilterYDUPP (NewModalFilterYDUPP)(ModalFilterYDProcPtr userRoutine) { HIToo
 NMUPP (NewNMUPP)(NMProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 NWidthHookUPP (NewNWidthHookUPP)(NWidthHookProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 ScrapPromiseKeeperUPP (NewScrapPromiseKeeperUPP)(ScrapPromiseKeeperProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
-TEClickLoopUPP (NewTEClickLoopUPP)(TEClickLoopProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 TEDoTextUPP (NewTEDoTextUPP)(TEDoTextProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 TEFindWordUPP (NewTEFindWordUPP)(TEFindWordProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 TERecalcUPP (NewTERecalcUPP)(TERecalcProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
@@ -1007,60 +1004,19 @@ OSStatus (ShowHideWindowToolbar)(WindowRef inWindow, Boolean inShow, Boolean inA
 OSErr (SizeDialogItem)(DialogRef inDialog, DialogItemIndex inItemNo, SInt16 inWidth, SInt16 inHeight) { return unimplemented; }
 OSStatus (SortDataBrowserContainer)(ControlRef browser, DataBrowserItemID container, Boolean sortChildren) { return unimplemented; }
 OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collection) { return unimplemented; }
-void (TEActivate)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEAutoView)(Boolean fAuto, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TECalText)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEClick)(Point pt, Boolean fExtend, TEHandle h) { HIToolboxPlaceholder(__func__); }
 Boolean (TEContinuousStyle)(short *mode, TextStyle *aStyle, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TECopy)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TECustomHook)(TEIntHook which, UniversalProcPtr *addr, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TECut)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEDeactivate)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEDelete)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEDispose)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-short (TEFeatureFlag)(short feature, short action, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 OSErr (TEFromScrap)(void) { return unimplemented; }
-TEDoTextUPP (TEGetDoTextHook)(void) { HIToolboxPlaceholder(__func__); }
-TEFindWordUPP (TEGetFindWordHook)(void) { HIToolboxPlaceholder(__func__); }
-long (TEGetHeight)(long endLine, long startLine, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-OSErr (TEGetHiliteRgn)(RgnHandle region, TEHandle hTE) { return unimplemented; }
-short (TEGetOffset)(Point pt, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-Point (TEGetPoint)(short offset, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-TERecalcUPP (TEGetRecalcHook)(void) { HIToolboxPlaceholder(__func__); }
-Handle (TEGetScrapHandle)(void) { HIToolboxPlaceholder(__func__); }
-long (TEGetScrapLength)(void) { HIToolboxPlaceholder(__func__); }
 void (TEGetStyle)(short offset, TextStyle *theStyle, short *lineHeight, short *fontAscent, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 TEStyleHandle (TEGetStyleHandle)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 StScrpHandle (TEGetStyleScrapHandle)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-CharsHandle (TEGetText)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEIdle)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEInsert)(const void *text, long length, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEKey)(CharParameter key, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-TEHandle (TENew)(const Rect *destRect, const Rect *viewRect) { HIToolboxPlaceholder(__func__); }
 long (TENumStyles)(long rangeStart, long rangeEnd, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEPaste)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEPinScroll)(short dh, short dv, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 void (TEReplaceStyle)(short mode, const TextStyle *oldStyle, const TextStyle *newStyle, Boolean fRedraw, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-Handle (TEScrapHandle)(void) { HIToolboxPlaceholder(__func__); }
-void (TEScroll)(short dh, short dv, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TESelView)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TESetAlignment)(short just, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TESetClickLoop)(TEClickLoopUPP clikProc, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TESetDoTextHook)(TEDoTextUPP value) { HIToolboxPlaceholder(__func__); }
-void (TESetFindWordHook)(TEFindWordUPP value) { HIToolboxPlaceholder(__func__); }
-void (TESetRecalcHook)(TERecalcUPP value) { HIToolboxPlaceholder(__func__); }
-void (TESetScrapHandle)(Handle value) { HIToolboxPlaceholder(__func__); }
-void (TESetScrapLength)(long length) { HIToolboxPlaceholder(__func__); }
-void (TESetSelect)(long selStart, long selEnd, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 void (TESetStyle)(short mode, const TextStyle *newStyle, Boolean fRedraw, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 void (TESetStyleHandle)(TEStyleHandle theHandle, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TESetText)(const void *text, long length, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 void (TEStyleInsert)(const void *text, long length, StScrpHandle hST, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 TEHandle (TEStyleNew)(const Rect *destRect, const Rect *viewRect) { HIToolboxPlaceholder(__func__); }
 void (TEStylePaste)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TETextBox)(const void *text, long length, const Rect *box, short just) { HIToolboxPlaceholder(__func__); }
 OSErr (TEToScrap)(void) { return unimplemented; }
-void (TEUpdate)(const Rect *rUpdate, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 void (TEUseStyleScrap)(long rangeStart, long rangeEnd, StScrpHandle newStyles, Boolean fRedraw, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 Boolean (TSMCopyInputMethodEnabledInputModes)(Component inComponent, CFArrayRef *outInputModeArray) { HIToolboxPlaceholder(__func__); }
 void (TSMInputModePaletteLoadButtons)(CFArrayRef paletteButtonsArray) { HIToolboxPlaceholder(__func__); }

@@ -1088,6 +1088,64 @@ int main(int argc, char **argv) {
         }
         if (listWindow) DisposeWindow(listWindow);
     }
+    {
+        // A monostyled TextEdit record: text, typing, lines, places and the
+        // private scrap.
+        Rect editContent = { 60, 60, 260, 300 }, editRect = { 10, 10, 110, 110 };
+        WindowRef editWindow = NULL;
+        TEHandle edit = NULL;
+        if (CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &editContent, &editWindow) == noError) {
+            SetPortWindowPort(editWindow);
+            edit = TENew(&editRect, &editRect);
+        }
+        if (!edit || (**edit).lineHeight <= 0 || (**edit).teLength != 0) {
+            printf("TENew: no record, or no line height\n");
+            failures++;
+        } else {
+            TESetText("hello", 5, edit);
+            TEActivate(edit);
+            TEKey('!', edit);
+            TEKey(8, edit);
+            TEKey(0x1C, edit);
+            TEKey('X', edit);
+            CharsHandle text = TEGetText(edit);
+            if ((**edit).teLength != 6 || memcmp(*text, "hellXo", 6) != 0 || (**edit).selStart != 5 || (**edit).selEnd != 5) {
+                printf("TEKey: the record's text is wrong\n");
+                failures++;
+            }
+            // A return makes a second line; the offset at its start is past it.
+            TESetSelect(6, 6, edit);
+            TEKey('\r', edit);
+            TEInsert("ab", 2, edit);
+            short height = (**edit).lineHeight;
+            Point second = TEGetPoint(7, edit);
+            short under = TEGetOffset((Point){ (short)(10 + height + 1), 10 }, edit);
+            if ((**edit).nLines != 2 || (**edit).lineStarts[1] != 7 || second.v != 10 + 2 * height || second.h != 10
+                || under != 7 || TEGetHeight(2, 1, edit) != 2 * height) {
+                printf("TEGetPoint: the record's lines are wrong\n");
+                failures++;
+            }
+            // Cut the first word and paste it at the end.
+            TESetSelect(0, 4, edit);
+            RgnHandle hilite = NewRgn();
+            Rect hiliteBounds = { 0, 0, 0, 0 };
+            TEGetHiliteRgn(hilite, edit);
+            GetRegionBounds(hilite, &hiliteBounds);
+            TECut(edit);
+            long cut = TEGetScrapLength();
+            TESetSelect(32767, 32767, edit);
+            TEPaste(edit);
+            text = TEGetText(edit);
+            if (cut != 4 || (**edit).teLength != 9 || memcmp(*text + 5, "hell", 4) != 0 || hiliteBounds.top != 10
+                || hiliteBounds.right <= hiliteBounds.left) {
+                printf("TECut: the private scrap is wrong\n");
+                failures++;
+            }
+            DisposeRgn(hilite);
+            TEDispose(edit);
+        }
+        if (editWindow) DisposeWindow(editWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

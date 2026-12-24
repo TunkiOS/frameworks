@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,193 functions declared in the current SDK: those returning `OSStatus`
+- 1,149 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 835 functions the Swift
+It reports 0 missing and 0 extra on both; the 879 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -730,6 +730,40 @@ code can't run here: those lists draw as the standard one does.
 Not yet written: `CreateListBoxControl`, `RegisterListDefinition`, the
 standard icon definition, and the hilite message.
 
+### TextEdit
+
+A TEHandle is a Memory Manager handle to a `TERec`, its text in the
+`hText` handle; programs read and write both, so each call reads the text,
+length and selection from the record and writes them back, with the line
+starts, after. GraphiteText's `TextEditLayout` breaks the lines (at
+returns, and before a word that would pass the destination's width,
+unless `crOnly` is negative) and places and hit-tests the characters;
+`TextEditBuffer` and `TextEditClick` decide what typing, Backspace, the
+arrows and clicks do.
+
+- records: `TENew` (in the current port's font, face and size, the
+  font's height a line), `TEDispose`;
+- text: `TESetText`, `TEGetText`, `TECalText`, `TEInsert`, `TEDelete`,
+  `TESetSelect`, `TEKey`;
+- the private scrap: `TECut`, `TECopy`, `TEPaste`, `TEScrapHandle`,
+  `TEGetScrapHandle`, `TESetScrapHandle`, `TEGetScrapLength`,
+  `TESetScrapLength`;
+- clicks and activity: `TEClick` (a double click selects by words, Shift
+  extends), `TEActivate`, `TEDeactivate`, `TEIdle` (the caret blinks at the
+  caret time), `TEUpdate`, `TETextBox`;
+- scrolling: `TEScroll`, `TEPinScroll`, `TESelView`, `TEAutoView`,
+  `TEFeatureFlag`, `TESetAlignment`;
+- places: `TEGetOffset`, `TEGetPoint`, `TEGetHeight`, `TEGetHiliteRgn`;
+- hooks: `TESetClickLoop` (called during `TEClick`), `TECustomHook` and
+  the do-text, find-word and recalc hooks, which are kept but not called.
+
+Text is drawn with QuickDraw in the record's port; an active record's
+selection is inverted, and its insertion point shows a caret.
+
+Not yet written: styled records (`TEStyleNew` and the style calls),
+`TEFromScrap` and `TEToScrap`, which need the Scrap Manager, and the hook
+UPP calls other than the click loop's.
+
 ### Groups
 
 The 32-bit placeholders by area, for the agents that write them. Each
@@ -743,7 +777,7 @@ and regenerates.
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 243 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
-| Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
+| Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 263 (see [TextEdit](#textedit)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
 | Appearance | Appearance | about 44 (see [Appearance Manager](#appearance-manager)) |
 | Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 256 (see [Original Event Manager](#original-event-manager)) |
