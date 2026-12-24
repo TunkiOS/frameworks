@@ -12,21 +12,21 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// How firmly a constraint is held, from 1 to 1000; 1000 is required.
-typedef float UILayoutPriority NS_TYPED_EXTENSIBLE_ENUM;
+typedef float UILayoutPriority NS_TYPED_EXTENSIBLE_ENUM API_UNAVAILABLE(watchos);
 /// A constraint that must hold.
-static const UILayoutPriority UILayoutPriorityRequired = 1000;
+static const UILayoutPriority UILayoutPriorityRequired API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) = 1000;
 /// The priority a view resists being made smaller than its content with, by default.
-static const UILayoutPriority UILayoutPriorityDefaultHigh = 750;
+static const UILayoutPriority UILayoutPriorityDefaultHigh API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) = 750;
 /// The priority of a drag that may resize the window's scene.
-static const UILayoutPriority UILayoutPriorityDragThatCanResizeScene = 510;
+static const UILayoutPriority UILayoutPriorityDragThatCanResizeScene API_AVAILABLE(macCatalyst(13.0)) API_UNAVAILABLE(watchos) = 510;
 /// The priority the window's scene keeps its size with.
-static const UILayoutPriority UILayoutPrioritySceneSizeStayPut = 500;
+static const UILayoutPriority UILayoutPrioritySceneSizeStayPut API_AVAILABLE(macCatalyst(13.0)) API_UNAVAILABLE(watchos) = 500;
 /// The priority of a drag that cannot resize the window's scene.
-static const UILayoutPriority UILayoutPriorityDragThatCannotResizeScene = 490;
+static const UILayoutPriority UILayoutPriorityDragThatCannotResizeScene API_AVAILABLE(macCatalyst(13.0)) API_UNAVAILABLE(watchos) = 490;
 /// The priority a view hugs its content with, by default.
-static const UILayoutPriority UILayoutPriorityDefaultLow = 250;
+static const UILayoutPriority UILayoutPriorityDefaultLow API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) = 250;
 /// The priority a view is pulled towards the target size with when its fitting size is computed.
-static const UILayoutPriority UILayoutPriorityFittingSizeLevel = 50;
+static const UILayoutPriority UILayoutPriorityFittingSizeLevel API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) = 50;
 
 /// The direction a constraint, a size or a priority applies to.
 typedef NS_ENUM(NSInteger, UILayoutConstraintAxis) {
