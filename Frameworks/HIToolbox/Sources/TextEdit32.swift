@@ -848,7 +848,7 @@ private func textStyle(_ style: TextEditStyle) -> HIToolboxHeaders.TextStyle {
               tsColor: HIToolboxHeaders.RGBColor(red: style.red, green: style.green, blue: style.blue))
 }
 
-private func editStyle(_ style: TextStyle) -> TextEditStyle {
+private func editStyle(_ style: HIToolboxHeaders.TextStyle) -> TextEditStyle {
     TextEditStyle(font: style.tsFont, face: style.tsFace, size: style.tsSize,
                   red: style.tsColor.red, green: style.tsColor.green, blue: style.tsColor.blue)
 }
