@@ -43,19 +43,22 @@ extension TextServicesDocuments {
     /// ActivateTSMDocument: typing goes to this document and no other.
     public static func activate(_ identifier: UInt) throws(TextServicesError) {
         guard identifier != 0 else { throw .invalidDocument }
-        try? services.activate(try document(identifier))
+        let found = try document(identifier)
+        try? services.activate(found)
     }
 
     /// DeactivateTSMDocument.
     public static func deactivate(_ identifier: UInt) throws(TextServicesError) {
         guard identifier != 0 else { throw .invalidDocument }
-        try? services.deactivate(try document(identifier))
+        let found = try document(identifier)
+        try? services.deactivate(found)
     }
 
     /// UseInputWindow for one document.
     public static func useInputWindow(_ identifier: UInt, _ value: Bool) throws(TextServicesError) {
         guard identifier != 0 else { throw .invalidDocument }
-        try? services.useInputWindow(try document(identifier), value)
+        let found = try document(identifier)
+        try? services.useInputWindow(found, value)
     }
 
     /// The identifier of the active document a program made, or zero.
