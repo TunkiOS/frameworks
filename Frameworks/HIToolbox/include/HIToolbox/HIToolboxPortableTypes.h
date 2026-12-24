@@ -503,6 +503,8 @@ extern void RectRgn(RgnHandle rgn, const Rect *r);
 extern void DisposeRgn(RgnHandle rgn);
 /// Copies a region's bounding rectangle, and answers the pointer given.
 extern Rect *GetRegionBounds(RgnHandle region, Rect *bounds);
+/// Whether a point is in a region.
+extern Boolean PtInRgn(Point pt, RgnHandle rgn);
 /// Makes a region empty.
 extern void SetEmptyRgn(RgnHandle rgn);
 /// Sets a region to the union of two others; any of the three may be the same.

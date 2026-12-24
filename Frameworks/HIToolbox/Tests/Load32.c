@@ -675,6 +675,58 @@ int main(int argc, char **argv) {
             CFRelease(groupTitle);
             CFRelease(words);
         }
+        // The original Event Manager: posted keys, the system mask, a
+        // window's update events until it is drawn, and Carbon events'
+        // records.
+        {
+            EventRecord record;
+            memset(&record, 0, sizeof record);
+            Rect frontBounds = { 60, 60, 160, 260 };
+            WindowRef front = NewCWindow(NULL, &frontBounds, (ConstStr255Param)"\005Front", true, documentProc,
+                                         (WindowRef)-1L, false, 0);
+            InvalWindowRect(front, &frontBounds);
+            Boolean updated = GetNextEvent(updateMask, &record) && record.what == updateEvt
+                && record.message == (unsigned long)front;
+            SetPortWindowPort(front);
+            BeginUpdate(front);
+            EndUpdate(front);
+            Boolean drawn = !GetNextEvent(updateMask, &record) || record.message != (unsigned long)front;
+            if (!updated || !drawn) {
+                printf("GetNextEvent: the window's update events are wrong\n");
+                failures++;
+            }
+            OSErr keyDownPosted = PostEvent(keyDown, 0x0061), keyUpRefused = PostEvent(keyUp, 0x0061);
+            Boolean gotKey = GetNextEvent(keyDownMask, &record) && record.what == keyDown && record.message == 0x0061;
+            SetEventMask(everyEvent);
+            OSErr keyUpPosted = PostEvent(keyUp, 0x0062);
+            Boolean waiting = EventAvail(keyUpMask, &record) && record.what == keyUp;
+            Boolean taken = GetNextEvent(keyUpMask, &record) && record.message == 0x0062;
+            Boolean gone = !GetNextEvent(keyUpMask, &record) && record.what == nullEvent;
+            if (keyDownPosted != noError || keyUpRefused != 1 || keyUpPosted != noError || !gotKey || !waiting
+                || !taken || !gone) {
+                printf("PostEvent: the posted keys are wrong\n");
+                failures++;
+            }
+            EventRef click = NULL;
+            HIPoint location = { 30, 40 };
+            Boolean converted = false, inMask = false;
+            if (CreateEvent(NULL, kEventClassMouse, kEventMouseDown, 0, 0, &click) == noError) {
+                SetEventParameter(click, kEventParamMouseLocation, typeHIPoint, sizeof location, &location);
+                converted = ConvertEventRefToEventRecord(click, &record) && record.what == mouseDown
+                    && record.where.h == 30 && record.where.v == 40 && (record.modifiers & btnState) == 0;
+                inMask = IsEventInMask(click, mDownMask) && !IsEventInMask(click, keyDownMask);
+                ReleaseEvent(click);
+            }
+            if (!converted || !inMask) {
+                printf("ConvertEventRefToEventRecord: the click's record is wrong\n");
+                failures++;
+            }
+            if (WaitNextEvent(0, &record, 2, NULL) || record.what != nullEvent || GetDblTime() == 0) {
+                printf("WaitNextEvent: an empty mask gave an event\n");
+                failures++;
+            }
+            DisposeWindow(front);
+        }
         // The program's dialog, 'DLOG' 129: its items, their handles and
         // text, a user item drawn, and its controls gone with it.
         {

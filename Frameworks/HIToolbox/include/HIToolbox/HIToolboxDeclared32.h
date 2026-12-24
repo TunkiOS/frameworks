@@ -13,7 +13,6 @@ extern "C" {
 #endif
 
 extern CGFloat (HIGetScaleFactor)(void);
-extern void (GetGlobalMouse)(Point *globalMouse);
 extern OSStatus (InstallEventLoopIdleTimer)(EventLoopRef inEventLoop, EventTimerInterval inDelay, EventTimerInterval inInterval, EventLoopIdleTimerUPP inTimerProc, void *inTimerData, EventLoopTimerRef *outTimer);
 extern OSStatus (InstallStandardEventHandler)(EventTargetRef inTarget);
 extern OSStatus (RemoveStandardEventHandler)(EventTargetRef inTarget);
@@ -111,17 +110,7 @@ extern OSStatus (ApplyThemeBackground)(ThemeBackgroundKind inKind, const Rect *b
 extern Boolean (IsValidAppearanceFileType)(OSType fileType);
 extern OSStatus (GetThemeBrushAsColor)(ThemeBrush inBrush, SInt16 inDepth, Boolean inColorDev, RGBColor *outColor);
 extern OSStatus (GetThemeTextColor)(ThemeTextColor inColor, SInt16 inDepth, Boolean inColorDev, RGBColor *outColor);
-extern void (GetMouse)(Point *mouseLoc);
-extern Boolean (StillDown)(void);
-extern Boolean (WaitMouseUp)(void);
 extern UInt32 (KeyTranslate)(const void *transData, UInt16 keycode, UInt32 *state);
-extern UInt32 (GetCaretTime)(void);
-extern UInt32 (GetDblTime)(void);
-extern void (SetEventMask)(EventMask value);
-extern Boolean (GetNextEvent)(EventMask eventMask, EventRecord *theEvent);
-extern Boolean (WaitNextEvent)(EventMask eventMask, EventRecord *theEvent, UInt32 sleep, RgnHandle mouseRgn);
-extern Boolean (EventAvail)(EventMask eventMask, EventRecord *theEvent);
-extern OSErr (PostEvent)(EventKind eventNum, UInt32 eventMsg);
 extern void (KeyScript)(short code);
 extern void (LMSetKeyThresh)(SInt16 value);
 extern void (LMSetKeyRepThresh)(SInt16 value);
@@ -529,12 +518,9 @@ extern OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collect
 extern OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow);
 extern OSStatus (CloneWindow)(WindowRef window);
 extern OSStatus (InstallWindowContentPaintProc)(WindowRef window, WindowPaintUPP paintProc, WindowPaintProcOptions options, void *refCon);
-extern Boolean (CheckUpdate)(EventRecord *theEvent);
 extern OSStatus (TrackMouseLocation)(GrafPtr inPort, Point *outPt, MouseTrackingResult *outResult);
 extern OSStatus (TrackMouseLocationWithOptions)(GrafPtr inPort, OptionBits inOptions, EventTimeout inTimeout, Point *outPt, UInt32 *outModifiers, MouseTrackingResult *outResult);
 extern OSStatus (TrackMouseRegion)(GrafPtr inPort, RgnHandle inRegion, Boolean *ioWasInRgn, MouseTrackingResult *outResult);
-extern Boolean (ConvertEventRefToEventRecord)(EventRef inEvent, EventRecord *outEvent);
-extern Boolean (IsEventInMask)(EventRef inEvent, EventMask inMask);
 extern EventTime (GetLastUserEventTime)(void);
 extern Boolean (IsMouseCoalescingEnabled)(void);
 extern OSStatus (SetMouseCoalescingEnabled)(Boolean inNewState, Boolean *outOldState);

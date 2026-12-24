@@ -41,7 +41,6 @@ OSErr (CanDocBeOpened)(const FSSpec *targetDocument, short appVRefNumHint, OSTyp
 DialogItemIndex (CautionAlert)(SInt16 alertID, ModalFilterUPP modalFilter) { HIToolboxPlaceholder(__func__); }
 OSErr (ChangeDragBehaviors)(DragRef theDrag, DragBehaviors inBehaviorsToSet, DragBehaviors inBehaviorsToClear) { return unimplemented; }
 OSStatus (ChangeMouseTrackingRegion)(MouseTrackingRef inMouseRef, RgnHandle inRegion, RgnHandle inClip) { return unimplemented; }
-Boolean (CheckUpdate)(EventRecord *theEvent) { HIToolboxPlaceholder(__func__); }
 OSStatus (ClearCurrentScrap)(void) { return unimplemented; }
 OSStatus (ClearScrap)(ScrapRef *inOutScrap) { return unimplemented; }
 OSStatus (ClipMouseTrackingRegion)(MouseTrackingRef inMouseRef, RgnHandle inRegion) { return unimplemented; }
@@ -50,7 +49,6 @@ OSStatus (CloneWindow)(WindowRef window) { return unimplemented; }
 OSStatus (CloseDataBrowserContainer)(ControlRef browser, DataBrowserItemID container) { return unimplemented; }
 OSStatus (CloseStandardSheet)(DialogRef inSheet, UInt32 inResultCommand) { return unimplemented; }
 OSErr (CloseTextService)(TSMDocumentID idocID, ComponentInstance aComponentInstance) { return unimplemented; }
-Boolean (ConvertEventRefToEventRecord)(EventRef inEvent, EventRecord *outEvent) { HIToolboxPlaceholder(__func__); }
 OSStatus (CopyDataBrowserEditText)(ControlRef browser, CFStringRef *text) { return unimplemented; }
 OSStatus (CopyMenuItemData)(MenuRef inMenu, MenuItemID inItem, Boolean inIsCommandID, MenuItemDataPtr ioData) { return unimplemented; }
 OSStatus (CopyServicesMenuCommandKeys)(CFArrayRef *outCommandKeyArray) { return unimplemented; }
@@ -264,7 +262,6 @@ void (EndQDContextForApplicationDockTile)(CGrafPtr inContext) { HIToolboxPlaceho
 OSStatus (EndThemeDragSound)(void) { return unimplemented; }
 OSStatus (EndWindowProxyDrag)(WindowRef window, DragRef theDrag) { return unimplemented; }
 OSStatus (EraseMenuBackground)(MenuRef inMenu, const Rect *inEraseRect, CGContextRef inContext) { return unimplemented; }
-Boolean (EventAvail)(EventMask eventMask, EventRecord *theEvent) { HIToolboxPlaceholder(__func__); }
 OSStatus (ExecuteDataBrowserEditCommand)(ControlRef browser, DataBrowserEditCommand command) { return unimplemented; }
 OSErr (ExtendFileTypeList)(const FileType *originalTypeList, short numberOriginalTypes, FileType *extendedTypeList, short *numberExtendedTypes) { return unimplemented; }
 ControlRef (FindControlUnderMouse)(Point inWhere, WindowRef inWindow, ControlPartCode *outPart) { HIToolboxPlaceholder(__func__); }
@@ -278,7 +275,6 @@ OSErr (GetBestControlRect)(ControlRef inControl, Rect *outRect, SInt16 *outBaseL
 OSErr (GetBevelButtonContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr outContent) { return unimplemented; }
 OSErr (GetBevelButtonMenuHandle)(ControlRef inButton, MenuHandle *outHandle) { return unimplemented; }
 OSErr (GetBevelButtonMenuValue)(ControlRef inButton, MenuItemIndex *outValue) { return unimplemented; }
-UInt32 (GetCaretTime)(void) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetControlClickActivation)(ControlRef inControl, Point inWhere, EventModifiers inModifiers, ClickActivationResult *outResult) { return unimplemented; }
 Handle (GetControlDataHandle)(ControlRef control) { HIToolboxPlaceholder(__func__); }
 EventTargetRef (GetControlEventTarget)(ControlRef inControl) { HIToolboxPlaceholder(__func__); }
@@ -340,7 +336,6 @@ OSStatus (GetDataBrowserTableViewRowHeight)(ControlRef browser, UInt16 *height) 
 OSStatus (GetDataBrowserTarget)(ControlRef browser, DataBrowserItemID *target) { return unimplemented; }
 OSStatus (GetDataBrowserUserState)(ControlRef browser, CFDictionaryRef *stateInfo) { return unimplemented; }
 OSStatus (GetDataBrowserViewStyle)(ControlRef browser, DataBrowserViewStyle *style) { return unimplemented; }
-UInt32 (GetDblTime)(void) { HIToolboxPlaceholder(__func__); }
 OSErr (GetDefaultInputMethod)(Component *ts, ScriptLanguageRecord *slRecordPtr) { return unimplemented; }
 OSStatus (GetDefaultInputMethodOfClass)(Component *aComp, ScriptLanguageRecord *slRecPtr, TextServiceClass tsClass) { return unimplemented; }
 TEHandle (GetDialogTextEditHandle)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
@@ -364,7 +359,6 @@ OSErr (GetFlavorDataSize)(DragRef theDrag, DragItemRef theItemRef, FlavorType th
 OSErr (GetFlavorFlags)(DragRef theDrag, DragItemRef theItemRef, FlavorType theType, FlavorFlags *theFlags) { return unimplemented; }
 OSErr (GetFlavorType)(DragRef theDrag, DragItemRef theItemRef, UInt16 theIndex, FlavorType *theType) { return unimplemented; }
 OSStatus (GetFontFamilyFromMenuSelection)(MenuRef menu, MenuItemIndex item, FMFontFamily *outFontFamily, FMFontStyle *outStyle) { return unimplemented; }
-void (GetGlobalMouse)(Point *globalMouse) { HIToolboxPlaceholder(__func__); }
 OSErr (GetImageWellContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr outContent) { return unimplemented; }
 ComponentResult (GetInputModePaletteMenu)(ComponentInstance inInstance, UInt32 inItemID, CFArrayRef *outMenuItemsArray) { HIToolboxPlaceholder(__func__); }
 EventTime (GetLastUserEventTime)(void) { HIToolboxPlaceholder(__func__); }
@@ -389,10 +383,8 @@ Rect *(GetListViewBounds)(ListHandle list, Rect *view) { HIToolboxPlaceholder(__
 ListBounds *(GetListVisibleCells)(ListHandle list, ListBounds *visible) { HIToolboxPlaceholder(__func__); }
 MCTableHandle (GetMCInfo)(void) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetModalDialogEventMask)(DialogRef inDialog, EventMask *outMask) { return unimplemented; }
-void (GetMouse)(Point *mouseLoc) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetMouseTrackingRegionID)(MouseTrackingRef inMouseRef, MouseTrackingRegionID *outID) { return unimplemented; }
 OSStatus (GetMouseTrackingRegionRefCon)(MouseTrackingRef inMouseRef, void **outRefCon) { return unimplemented; }
-Boolean (GetNextEvent)(EventMask eventMask, EventRecord *theEvent) { HIToolboxPlaceholder(__func__); }
 OSErr (GetPathFromTranslationDialog)(const FSSpec *theDocument, const FSSpec *theApplication, TypesBlockPtr typeList, DocOpenMethod *howToOpen, FileTranslationSpec *howToTranslate) { return unimplemented; }
 OSStatus (GetScrapByName)(CFStringRef name, OptionBits options, ScrapRef *scrap) { return unimplemented; }
 OSStatus (GetScrapFlavorCount)(ScrapRef scrap, UInt32 *infoCount) { return unimplemented; }
@@ -838,7 +830,6 @@ OSStatus (IsAutomaticControlDragTrackingEnabledForWindow)(WindowRef inWindow, Bo
 OSStatus (IsControlDragTrackingEnabled)(ControlRef inControl, Boolean *outTracks) { return unimplemented; }
 Boolean (IsDataBrowserItemSelected)(ControlRef browser, DataBrowserItemID item) { HIToolboxPlaceholder(__func__); }
 Boolean (IsDialogEvent)(const EventRecord *theEvent) { HIToolboxPlaceholder(__func__); }
-Boolean (IsEventInMask)(EventRef inEvent, EventMask inMask) { HIToolboxPlaceholder(__func__); }
 Boolean (IsMouseCoalescingEnabled)(void) { HIToolboxPlaceholder(__func__); }
 Boolean (IsTSMTEDialog)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
 Boolean (IsTextServiceSelected)(Component aComp) { HIToolboxPlaceholder(__func__); }
@@ -993,7 +984,6 @@ OSStatus (OpenDataBrowserContainer)(ControlRef browser, DataBrowserItemID contai
 OSErr (OpenTextService)(TSMDocumentID idocID, Component aComponent, ComponentInstance *aComponentInstance) { return unimplemented; }
 OSStatus (OverlayApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
 OSStatus (PlayThemeSound)(ThemeSoundKind kind) { return unimplemented; }
-OSErr (PostEvent)(EventKind eventNum, UInt32 eventMsg) { return unimplemented; }
 OSStatus (PutScrapFlavor)(ScrapRef scrap, ScrapFlavorType flavorType, ScrapFlavorFlags flavorFlags, Size flavorSize, const void *flavorData) { return unimplemented; }
 OSStatus (QuitAppModalLoopForWindow)(WindowRef inWindow) { return unimplemented; }
 void (QuitApplicationEventLoop)(void) { HIToolboxPlaceholder(__func__); }
@@ -1102,7 +1092,6 @@ OSErr (SetDragItemFlavorData)(DragRef theDrag, DragItemRef theItemRef, FlavorTyp
 OSErr (SetDragMouse)(DragRef theDrag, Point globalPinnedMouse) { return unimplemented; }
 OSErr (SetDragSendProc)(DragRef theDrag, DragSendDataUPP sendProc, void *dragSendRefCon) { return unimplemented; }
 OSErr (SetDropLocation)(DragRef theDrag, const AEDesc *dropLocation) { return unimplemented; }
-void (SetEventMask)(EventMask value) { HIToolboxPlaceholder(__func__); }
 OSErr (SetImageWellContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr inContent) { return unimplemented; }
 OSErr (SetImageWellTransform)(ControlRef inButton, IconTransformType inTransform) { return unimplemented; }
 void (SetListCellIndent)(ListHandle list, Point *indent) { HIToolboxPlaceholder(__func__); }
@@ -1151,7 +1140,6 @@ OSErr (SizeDialogItem)(DialogRef inDialog, DialogItemIndex inItemNo, SInt16 inWi
 OSStatus (SortDataBrowserContainer)(ControlRef browser, DataBrowserItemID container, Boolean sortChildren) { return unimplemented; }
 OSErr (StandardAlert)(AlertType inAlertType, ConstStr255Param inError, ConstStr255Param inExplanation, const AlertStdAlertParamRec *inAlertParam, SInt16 *outItemHit) { return unimplemented; }
 Boolean (StdFilterProc)(DialogRef theDialog, EventRecord *event, DialogItemIndex *itemHit) { HIToolboxPlaceholder(__func__); }
-Boolean (StillDown)(void) { HIToolboxPlaceholder(__func__); }
 DialogItemIndex (StopAlert)(SInt16 alertID, ModalFilterUPP modalFilter) { HIToolboxPlaceholder(__func__); }
 OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collection) { return unimplemented; }
 void (TEActivate)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
@@ -1351,8 +1339,6 @@ OSErr (UpdateTranslationProgress)(TranslationRefNum refNum, short percentDone, B
 OSErr (UseInputWindow)(TSMDocumentID idocID, Boolean useWindow) { return unimplemented; }
 OSStatus (UseThemeFont)(ThemeFontID inFontID, ScriptCode inScript) { return unimplemented; }
 Boolean (WaitMouseMoved)(Point initialGlobalMouse) { HIToolboxPlaceholder(__func__); }
-Boolean (WaitMouseUp)(void) { HIToolboxPlaceholder(__func__); }
-Boolean (WaitNextEvent)(EventMask eventMask, EventRecord *theEvent, UInt32 sleep, RgnHandle mouseRgn) { HIToolboxPlaceholder(__func__); }
 OSStatus (WindowPathSelect)(WindowRef window, MenuRef menu, SInt32 *outMenuResult) { return unimplemented; }
 OSErr (ZoomRects)(const Rect *fromRect, const Rect *toRect, SInt16 zoomSteps, ZoomAcceleration acceleration) { return unimplemented; }
 OSErr (ZoomRegion)(RgnHandle region, Point zoomDistance, SInt16 zoomSteps, ZoomAcceleration acceleration) { return unimplemented; }
