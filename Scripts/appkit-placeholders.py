@@ -20,8 +20,9 @@ Scripts/appkit-placeholder-data.py.
 
 The headers serve Mac Catalyst as well, as the SDK's do: a placeholder the SDK
 does not declare for Catalyst is marked unavailable there, and one that names
-an image or a color names UIKit's on Catalyst. That needs the Catalyst scan of
-the SDK too (abi-inventory.py scan --framework AppKit --target arm64-maccatalyst).
+an image or a color names UIKit's on Catalyst. That needs the Catalyst scans of
+the SDK's AppKit and UIKit too (abi-inventory.py scan --framework AppKit --target arm64-maccatalyst,
+and the same for UIKit): on Catalyst the SDK declares the text system in UIKit.
 """
 import argparse
 import json
@@ -54,6 +55,8 @@ HEADER = INCLUDE / MARKER
 TYPES = INCLUDE / "AppKitPlaceholderTypes.h"
 # What the SDK's AppKit declares for Mac Catalyst (abi-inventory.py scan --target arm64-maccatalyst).
 CATALYST = ROOT / ".build/abi-inventory/sdk/arm64-maccatalyst/AppKit.json"
+# What the SDK's UIKit declares for Mac Catalyst (abi-inventory.py scan --framework UIKit --target arm64-maccatalyst).
+CATALYST_UIKIT = ROOT / ".build/abi-inventory/sdk/arm64-maccatalyst/UIKit.json"
 UNAVAILABLE_ON_CATALYST = "API_UNAVAILABLE(macCatalyst)"
 
 
@@ -72,10 +75,25 @@ def catalyst_view(catalyst, key, text):
     return f"{body};"
 
 
+# AppKit's own protocols on macOS, by name; filled in from the macOS scan.
+MAC_PROTOCOLS = set()
+# What the SDK's UIKit declares for Mac Catalyst; filled in from its scan. The text system's classes and
+# protocols are there on Catalyst, not in AppKit, and a Catalyst program has them all the same.
+CATALYST_UIKIT_DECLARATIONS = {}
+
+
 def catalyst_protocols(catalyst, name, adopted):
-    """The protocols of the list that the class adopts on Mac Catalyst too, and the others."""
-    if catalyst is None or f"class {name}" not in catalyst:
+    """The protocols of the list that the class adopts on Mac Catalyst too, and the others.
+    A class the SDK's AppKit does not declare for Catalyst keeps the protocols Catalyst has, in AppKit
+    or in UIKit; the others are AppKit's own that Catalyst lacks, and some are marked unavailable there."""
+    if catalyst is None:
         return adopted, []
+    if f"class {name}" not in catalyst:
+        shared = CATALYST_UIKIT_DECLARATIONS
+        there = set(shared.get(f"class {name}", {}).get("protocols", []))
+        gone = [p for p in adopted if p in MAC_PROTOCOLS and p not in there
+                and f"protocol {p}" not in catalyst and f"protocol {p}" not in shared]
+        return [p for p in adopted if p not in gone], gone
     there = set(catalyst[f"class {name}"].get("protocols", []))
     return [p for p in adopted if p in there], [p for p in adopted if p not in there]
 STUBS = ROOT / "Frameworks/AppKit/Sources/Placeholders.m"
@@ -759,6 +777,10 @@ def main():
     if not CATALYST.exists():
         sys.exit(f"{CATALYST} is missing: run Scripts/abi-inventory/abi-inventory.py scan --framework AppKit --target arm64-maccatalyst")
     out.catalyst = json.load(open(CATALYST))["declarations"]
+    if not CATALYST_UIKIT.exists():
+        sys.exit(f"{CATALYST_UIKIT} is missing: run Scripts/abi-inventory/abi-inventory.py scan --framework UIKit --target arm64-maccatalyst")
+    CATALYST_UIKIT_DECLARATIONS.update(json.load(open(CATALYST_UIKIT))["declarations"])
+    MAC_PROTOCOLS.update(k.split(" ", 1)[1] for k, v in manifest["declarations"].items() if v["kind"] == "protocol")
     out.notes = api_notes(target)
     out.class_protocols = {k.split(" ", 1)[1]: v.get("protocols", []) for k, v in manifest["declarations"].items()
                            if v["kind"] == "class"}
