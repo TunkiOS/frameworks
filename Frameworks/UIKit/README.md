@@ -984,23 +984,38 @@ missing symbols, all listed here:
   them, and their values cannot be observed.
 - Missing on Mac Catalyst only: `NSToolbarItem`, `NSMenuToolbarItem` and
   `NSSharingServicePicker…Item` members. They are AppKit's classes, so they
-  would be declared over AppKit's public headers, and `NSUIViewToolbarItem` is
+  are declared over AppKit's public headers, and `NSUIViewToolbarItem` is
   UIKit's own subclass of `NSToolbarItem`. This repository's AppKit builds
-  for Mac Catalyst and its headers compile there
-  (`Scripts/test-appkit-catalyst.sh`), but not beside UIKit's: both
-  frameworks declare the types the SDK's two share (the text system, Auto
-  Layout, diffable snapshots, `NSDirectionalEdgeInsets`: more than 80
-  declarations in all), with differing declarations, and both implement the classes, so
-  UIKit can neither import AppKit's headers nor load its binary without two
-  classes of each name. The additions wait for one home for those types under
-  both frameworks. What the system's do on Mac Catalyst 27.0 is recorded, for
-  when they can be written, in `Tests/CatalystToolbarAdditions.m`, which
+  for Mac Catalyst, and its headers now compile beside UIKit's there: the
+  types the SDK's two frameworks share (the text system, Auto Layout, the
+  collection layouts, the diffable snapshot, `NSDirectionalEdgeInsets`, the
+  attributed-string keys) have one declaration on Catalyst, UIKit's, as in
+  the SDK, and AppKit's headers declare them for macOS only
+  (`Scripts/test-appkit-catalyst.sh` compiles the two umbrella headers
+  together, in either order, as text and as modules). What is left is the
+  run time: both binaries implement those classes, and in a process with
+  both loaded a class name is AppKit's class, which is loaded first. Tried
+  with UIKit linked to this repository's AppKit, 18 of UIKit's own checks
+  fail for that reason alone (archives of shadows, paragraph styles and tab
+  stops read back as AppKit's objects, and so do the attributes Foundation
+  converts by class name). The additions wait for one implementation of
+  those classes under both frameworks. In the SDK's `.tbd` files neither
+  framework's own binary has them: the text system is UIFoundation's and the
+  collection layouts and the diffable snapshot CollectionViewCore's, two
+  libraries AppKit and UIKit both re-export, and the constraints and anchors
+  are listed under Foundation. What the system's additions do on
+  Mac Catalyst 27.0 is recorded, for when they can be linked, in
+  `Tests/CatalystToolbarAdditions.m`, which
   `Scripts/test-appkit-catalyst.sh` runs against the system's UIKit and
   AppKit (and not yet against this repository's): what an item made from a
-  bar button item takes from it, that a space raises, that
-  `itemMenuFormRepresentation` and `itemMenu` are nil until set and copy what
-  they are given, and that the sharing items keep their
-  `activityItemsConfiguration` as it is.
+  bar button item takes from it (its name as label and help text, a border
+  with an image or an action, the target only with an action, a system
+  item's own name and symbol, a menu toolbar item for a menu), that a space
+  raises, that `itemMenuFormRepresentation` and `itemMenu` are nil until set
+  and copy what they are given, that the sharing items keep their
+  `activityItemsConfiguration` as it is, that `NSUIViewToolbarItem` is a
+  toolbar item whose view is set with `setUIView:`, and that `UIResponder`
+  adopts `NSTouchBarProvider`.
 - Differing declarations: `UIApplication`'s `statusBarHidden`,
   `statusBarOrientation` and `statusBarStyle` are read-only in a category of
   their own instead of the class's interface, and
