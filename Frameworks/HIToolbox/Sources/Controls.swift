@@ -950,6 +950,9 @@ public func getControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
     if ControlDataTag.shape(of: tag, for: found.control.kind) == .pointer, size != MemoryLayout<UInt>.size {
         return Int16(ControlDataTag.sizeMismatch)
     }
+    if case .fixed(let fixed) = ControlDataTag.shape(of: tag, for: found.control.kind), size != fixed {
+        return Int16(ControlDataTag.sizeMismatch)
+    }
     switch data(of: found, tag) {
     case .failure(let error):
         return Int16(error.status)
