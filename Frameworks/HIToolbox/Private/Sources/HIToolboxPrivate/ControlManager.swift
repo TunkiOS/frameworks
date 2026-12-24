@@ -1,0 +1,195 @@
+// The Control Manager's bookkeeping: GraphiteControls keeps each window's
+// controls and their embedding; this keeps what the C interface hands
+// out for them (the ControlRef's address, its window, the reference
+// constant and action procedure, the classic definition ID) and the
+// Control Manager's rules for highlighting and hit testing.
+
+import GraphiteCore
+import GraphiteControls
+
+/// The Control Manager's result codes.
+public enum ControlStatus {
+    public static let parameter: Int32 = -50
+    /// errUnknownControl: what was passed is not a control.
+    public static let unknownControl: Int32 = -30584
+    /// errNoRootControl.
+    public static let noRootControl: Int32 = -30586
+}
+
+/// A control as the C interface knows it.
+public final class ControlModel {
+    /// The ControlRef's address.
+    public let address: UInt
+    /// The WindowRef's address of the window the control is in.
+    public let window: UInt
+    public let control: Control
+    /// The definition ID NewControl was given; nil for the controls the
+    /// Create… calls make, and for a root control.
+    public let procID: Int16?
+    /// SetControlReference's value, as wide as a pointer.
+    public var reference: UInt = 0
+    /// SetControlAction's procedure.
+    public var action: UInt = 0
+    /// A checkbox's or radio button's automatic toggling, as the Create…
+    /// calls asked for it.
+    public var togglesItself = false
+
+    public init(address: UInt, window: UInt, control: Control, procID: Int16? = nil) {
+        self.address = address
+        self.window = window
+        self.control = control
+        self.procID = procID
+    }
+
+    /// GetControlVariant: the variation code, the definition ID's low four
+    /// bits.
+    public var variant: Int16 { (procID ?? 0) & 0xF }
+
+    /// The highlight state for an inactive control, and for a disabled one.
+    public static let inactiveHilite: UInt16 = 255
+    public static let disabledHilite: UInt16 = 254
+
+    /// GetControlHilite: 255 while the control is inactive, itself or as
+    /// its container is; 254 while it is disabled; otherwise the part
+    /// drawn pressed, or 0.
+    public var hilite: UInt16 {
+        if !control.isActiveInHierarchy { return Self.inactiveHilite }
+        if !control.isEnabled { return Self.disabledHilite }
+        return UInt16(bitPattern: control.hilitedPart.rawValue)
+    }
+
+    /// HiliteControl. 255 makes the control inactive and 254 disabled, as
+    /// the reference describes; any other value is a part, which also
+    /// makes the control active and enabled again, as the classic's one
+    /// highlight field did.
+    public func setHilite(_ state: Int16) {
+        switch UInt16(bitPattern: state) & 0xFF {
+        case Self.inactiveHilite:
+            control.deactivate()
+        case Self.disabledHilite:
+            control.disable()
+        case let part:
+            control.activate()
+            control.enable()
+            control.hilite(ControlPart(Int16(part)))
+        }
+    }
+
+    /// TestControl: the part a point is in, or 0 when the control is
+    /// hidden or inactive, itself or as its container is.
+    public func part(at point: Point) -> Int16 {
+        guard control.isVisibleInHierarchy, control.isActiveInHierarchy else { return 0 }
+        return control.hitTest(point).rawValue
+    }
+
+    /// GetControlValue and the other 16-bit calls: the 32-bit setting
+    /// pinned to what 16 bits hold.
+    public static func short(_ value: Int32) -> Int16 {
+        Int16(clamping: value)
+    }
+}
+
+/// The program's controls, by ControlRef and by window.
+public final class ControlRegistry {
+    nonisolated(unsafe) public static let shared = ControlRegistry()
+
+    private var models: [UInt: ControlModel] = [:]
+    private var addresses: [ObjectIdentifier: UInt] = [:]
+    private var lists: [UInt: ControlList] = [:]
+
+    public init() {}
+
+    /// The list of a window's controls, made when first asked for.
+    public func list(of window: UInt) -> ControlList {
+        if let list = lists[window] { return list }
+        let list = ControlList()
+        lists[window] = list
+        return list
+    }
+
+    public func model(at address: UInt) -> ControlModel? { models[address] }
+
+    public func model(of control: Control) -> ControlModel? {
+        addresses[ObjectIdentifier(control)].flatMap { models[$0] }
+    }
+
+    /// A new control, at the front of its window's list and, in a window
+    /// with a root control, embedded in the root.
+    public func add(_ model: ControlModel) {
+        register(model)
+        list(of: model.window).add(model.control)
+    }
+
+    private func register(_ model: ControlModel) {
+        models[model.address] = model
+        addresses[ObjectIdentifier(model.control)] = model.address
+    }
+
+    /// CreateRootControl's work, for a control object already made at
+    /// `address`: errRootAlreadyExists, or errControlsAlreadyExist when the
+    /// window has controls.
+    public func makeRoot(window: UInt, address: UInt) throws(ToolboxStatus) -> ControlModel {
+        let root: Control
+        do { root = try list(of: window).createRoot() } catch { throw ToolboxStatus(error.code) }
+        let model = ControlModel(address: address, window: window, control: root)
+        register(model)
+        return model
+    }
+
+    /// GetRootControl's control.
+    public func root(of window: UInt) -> ControlModel? {
+        lists[window]?.root.flatMap(model(of:))
+    }
+
+    /// DisposeControl's work: the control and every control embedded in
+    /// it leave the window. The addresses of those gone, the embedded ones
+    /// before their containers, for the caller to free.
+    @discardableResult
+    public func remove(_ model: ControlModel) -> [UInt] {
+        var gone: [UInt] = []
+        func collect(_ control: Control) {
+            for child in control.subControls { collect(child) }
+            guard let address = addresses.removeValue(forKey: ObjectIdentifier(control)) else { return }
+            models[address] = nil
+            gone.append(address)
+        }
+        collect(model.control)
+        lists[model.window]?.remove(model.control)
+        return gone
+    }
+
+    /// KillControls' work, and the window's when it goes: every control of
+    /// the window, the root's among them, in the order they are freed.
+    @discardableResult
+    public func removeAll(ofWindow window: UInt) -> [UInt] {
+        guard let list = lists[window] else { return [] }
+        var gone: [UInt] = []
+        if let root = list.root.flatMap(model(of:)) { gone += remove(root) }
+        while let control = list.controls.first, let found = model(of: control) {
+            gone += remove(found)
+        }
+        return gone
+    }
+
+    /// The window is gone: its controls, and its list.
+    @discardableResult
+    public func forgetWindow(_ window: UInt) -> [UInt] {
+        let gone = removeAll(ofWindow: window)
+        lists[window] = nil
+        return gone
+    }
+
+    /// FindControl: the frontmost, deepest control under a point and the
+    /// part the point is in. A control found inactive gives no control and
+    /// part 0, as TestControl answers for it.
+    public func find(at point: Point, in window: UInt) -> (model: ControlModel, part: Int16)? {
+        guard let (control, _) = lists[window]?.findControl(at: point), let found = model(of: control) else { return nil }
+        let part = found.part(at: point)
+        return part == 0 ? nil : (found, part)
+    }
+
+    /// GetControlByID.
+    public func control(signature: UInt32, id: Int32, in window: UInt) -> ControlModel? {
+        lists[window]?.control(signature: GraphiteCore.FourCharCode(rawValue: signature), id: id).flatMap(model(of:))
+    }
+}

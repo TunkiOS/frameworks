@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,458 functions declared in the current SDK: those returning `OSStatus`
+- 1,398 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 570 functions the Swift
+It reports 0 missing and 0 extra on both; the 630 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -546,6 +546,33 @@ toolbars, drawing custom frames (kWindowMsgDraw), `CreateWindowFromResource` (wh
 `'wind'` resource is a flattened collection), and the other calls with Core
 Graphics arguments.
 
+### Control Manager
+
+The 32-bit Control Manager keeps each window's controls in GraphiteControls'
+`ControlList`, with Carbon's embedding hierarchy, and HIToolboxPrivate's
+`ControlRegistry` keeps what the C interface hands out. A `ControlRef` is an
+HIObject. Written so far:
+
+- `NewControl` for the standard definition IDs (push buttons, checkboxes,
+  radio buttons, scroll bars, pop-up menus), `CreatePushButtonControl`,
+  `CreateCheckBoxControl` and `CreateRadioButtonControl`;
+- `DisposeControl` and `KillControls`, which dispose of embedded controls
+  with their containers; a window's controls go with it;
+- the 16- and 32-bit settings, the reference value, the action procedure,
+  titles, bounds, moving and sizing;
+- visibility, activity (a control in an inactive container is latent),
+  enabling and `HiliteControl`'s states;
+- `CreateRootControl`, `GetRootControl`, `EmbedControl`, `AutoEmbedControl`
+  and the calls that walk the hierarchy;
+- `FindControl` and `TestControl`, which pass over hidden and inactive
+  controls;
+- control IDs and command IDs.
+
+Not yet written: drawing (`DrawControls`, `Draw1Control`, `UpdateControls`),
+`TrackControl` and `HandleControlClick`, control data and properties, the
+other kinds of control, keyboard focus, and `GetNewControl`'s `'CNTL'`
+resources.
+
 ### Groups
 
 The 32-bit placeholders by area, for the agents that write them. Each
@@ -557,7 +584,7 @@ and regenerates.
 |---|---|---|
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
-| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 330 |
+| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 270 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 135 |

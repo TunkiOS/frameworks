@@ -570,6 +570,192 @@ enum {
     kDragTrackingLeaveControl = 4
 };
 
+#if !__LP64__
+
+// The Control Manager of the 32-bit Toolbox.
+
+/// Makes a control of a classic definition ID in a window, with its title, settings and reference value.
+extern ControlRef NewControl(WindowRef owningWindow, const Rect *boundsRect, ConstStr255Param controlTitle, Boolean initiallyVisible, SInt16 initialValue, SInt16 minimumValue, SInt16 maximumValue, SInt16 procID, SRefCon controlReference);
+
+/// Makes a push button with a Core Foundation title.
+extern OSStatus CreatePushButtonControl(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlRef *outControl);
+
+/// Makes a checkbox, its value 0, 1 or 2 (mixed), optionally toggling itself.
+extern OSStatus CreateCheckBoxControl(WindowRef window, const Rect *boundsRect, CFStringRef title, SInt32 initialValue, Boolean autoToggle, ControlRef *outControl);
+
+/// Makes a radio button, its value 0, 1 or 2 (mixed), optionally toggling itself.
+extern OSStatus CreateRadioButtonControl(WindowRef window, const Rect *boundsRect, CFStringRef title, SInt32 initialValue, Boolean autoToggle, ControlRef *outControl);
+
+/// Disposes of a control and of every control embedded in it.
+extern void DisposeControl(ControlRef theControl);
+
+/// Disposes of every control of a window, keeping the window.
+extern void KillControls(WindowRef theWindow);
+
+/// Whether a reference names a control that exists.
+extern Boolean IsValidControlHandle(ControlRef theControl);
+
+/// The window a control is in.
+extern WindowRef GetControlOwner(ControlRef control);
+
+/// The variation code of the definition ID a control was made with.
+extern ControlVariant GetControlVariant(ControlRef theControl);
+
+/// A control's setting, pinned to 16 bits.
+extern SInt16 GetControlValue(ControlRef theControl);
+
+/// Sets a control's setting, pinned to its range.
+extern void SetControlValue(ControlRef theControl, SInt16 newValue);
+
+/// A control's least setting, pinned to 16 bits.
+extern SInt16 GetControlMinimum(ControlRef theControl);
+
+/// Sets a control's least setting.
+extern void SetControlMinimum(ControlRef theControl, SInt16 newMinimum);
+
+/// A control's greatest setting, pinned to 16 bits.
+extern SInt16 GetControlMaximum(ControlRef theControl);
+
+/// Sets a control's greatest setting.
+extern void SetControlMaximum(ControlRef theControl, SInt16 newMaximum);
+
+/// A control's setting.
+extern SInt32 GetControl32BitValue(ControlRef theControl);
+
+/// Sets a control's setting, pinned to its range.
+extern void SetControl32BitValue(ControlRef theControl, SInt32 newValue);
+
+/// A control's least setting.
+extern SInt32 GetControl32BitMinimum(ControlRef theControl);
+
+/// Sets a control's least setting.
+extern void SetControl32BitMinimum(ControlRef theControl, SInt32 newMinimum);
+
+/// A control's greatest setting.
+extern SInt32 GetControl32BitMaximum(ControlRef theControl);
+
+/// Sets a control's greatest setting.
+extern void SetControl32BitMaximum(ControlRef theControl, SInt32 newMaximum);
+
+/// The value a program keeps with a control.
+extern SRefCon GetControlReference(ControlRef theControl);
+
+/// Sets the value a program keeps with a control.
+extern void SetControlReference(ControlRef theControl, SRefCon data);
+
+/// The procedure called while the user holds a control.
+extern ControlActionUPP GetControlAction(ControlRef theControl);
+
+/// Sets the procedure called while the user holds a control.
+extern void SetControlAction(ControlRef theControl, ControlActionUPP actionProc);
+
+/// Copies a control's title, as a Pascal string.
+extern void GetControlTitle(ControlRef theControl, Str255 title);
+
+/// Sets a control's title from a Pascal string.
+extern void SetControlTitle(ControlRef theControl, ConstStr255Param title);
+
+/// Sets a control's title from a Core Foundation string.
+extern OSStatus SetControlTitleWithCFString(ControlRef inControl, CFStringRef inString);
+
+/// A control's title, as a Core Foundation string the caller owns.
+extern OSStatus CopyControlTitleAsCFString(ControlRef inControl, CFStringRef *outString);
+
+/// Copies a control's rectangle in its window, and answers the copy.
+extern Rect *GetControlBounds(ControlRef control, Rect *bounds);
+
+/// Moves and sizes a control to a rectangle in its window.
+extern void SetControlBounds(ControlRef control, const Rect *bounds);
+
+/// Moves a control's top left to a point of its window.
+extern void MoveControl(ControlRef theControl, SInt16 h, SInt16 v);
+
+/// Gives a control a new width and height.
+extern void SizeControl(ControlRef theControl, SInt16 w, SInt16 h);
+
+/// Shows a control.
+extern void ShowControl(ControlRef theControl);
+
+/// Hides a control.
+extern void HideControl(ControlRef theControl);
+
+/// Shows or hides a control.
+extern OSErr SetControlVisibility(ControlRef inControl, Boolean inIsVisible, Boolean inDoDraw);
+
+/// Whether a control and every control it is in are shown.
+extern Boolean IsControlVisible(ControlRef inControl);
+
+/// Makes a control active, and the latent controls in it with it.
+extern OSErr ActivateControl(ControlRef inControl);
+
+/// Makes a control inactive, and the controls in it latent.
+extern OSErr DeactivateControl(ControlRef inControl);
+
+/// Whether a control and every control it is in are active.
+extern Boolean IsControlActive(ControlRef inControl);
+
+/// Enables a control.
+extern OSStatus EnableControl(ControlRef inControl);
+
+/// Disables a control.
+extern OSStatus DisableControl(ControlRef inControl);
+
+/// Whether a control is enabled.
+extern Boolean IsControlEnabled(ControlRef inControl);
+
+/// Draws a part of a control pressed; 254 disables it, 255 makes it inactive.
+extern void HiliteControl(ControlRef theControl, ControlPartCode hiliteState);
+
+/// The part of a control drawn pressed, or 254 when disabled, 255 when inactive.
+extern UInt16 GetControlHilite(ControlRef control);
+
+/// Whether a part of a control is drawn pressed.
+extern Boolean IsControlHilited(ControlRef control);
+
+/// Makes the root control of a window that has no controls yet.
+extern OSErr CreateRootControl(WindowRef inWindow, ControlRef *outControl);
+
+/// The root control of a window.
+extern OSErr GetRootControl(WindowRef inWindow, ControlRef *outControl);
+
+/// Embeds a control in another that takes embedded controls.
+extern OSErr EmbedControl(ControlRef inControl, ControlRef inContainer);
+
+/// Embeds a control in the smallest container around it, or the root.
+extern OSErr AutoEmbedControl(ControlRef inControl, WindowRef inWindow);
+
+/// The control a control is embedded in.
+extern OSErr GetSuperControl(ControlRef inControl, ControlRef *outParent);
+
+/// How many controls are embedded in a control.
+extern OSErr CountSubControls(ControlRef inControl, UInt16 *outNumChildren);
+
+/// A control embedded in another, by its place from 1.
+extern OSErr GetIndexedSubControl(ControlRef inControl, UInt16 inIndex, ControlRef *outSubControl);
+
+/// The control under a point of a window and the part the point is in.
+extern ControlPartCode FindControl(Point testPoint, WindowRef theWindow, ControlRef *theControl);
+
+/// The part of a control a point is in, or 0.
+extern ControlPartCode TestControl(ControlRef theControl, Point testPoint);
+
+/// Sets the signature and number a control is found by.
+extern OSStatus SetControlID(ControlRef inControl, const ControlID *inID);
+
+/// The signature and number a control is found by.
+extern OSStatus GetControlID(ControlRef inControl, ControlID *outID);
+
+/// Finds a window's control by its signature and number.
+extern OSStatus GetControlByID(WindowRef inWindow, const ControlID *inID, ControlRef *outControl);
+
+/// Sets the command a control sends.
+extern OSStatus SetControlCommandID(ControlRef inControl, UInt32 inCommandID);
+
+/// The command a control sends.
+extern OSStatus GetControlCommandID(ControlRef inControl, UInt32 *outCommandID);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

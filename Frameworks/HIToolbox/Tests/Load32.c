@@ -404,6 +404,91 @@ int main(int argc, char **argv) {
         }
         DisposeWindowDefUPP(specification.u.defProc);
     }
+    {
+        // Controls: a window's root, a button and a scroll bar in it.
+        const OSStatus noRootControl = -30586, rootAlreadyExists = -30587, controlsAlreadyExist = -30589,
+            notEmbedder = -30590, cantEmbedRoot = -30595;
+        Rect content = { 60, 60, 260, 360 };
+        WindowRef window = NULL;
+        CreateNewWindow(kDocumentWindowClass, 0, &content, &window);
+        ControlRef root = NULL, again = NULL, button = NULL, bar = NULL, found = NULL, parent = NULL, sub = NULL;
+        Rect okBounds = { 10, 10, 30, 90 }, barBounds = { 0, 284, 200, 300 }, read = { 0, 0, 0, 0 };
+        CFStringRef title = CFStringCreateWithCString(NULL, "OK", kCFStringEncodingUTF8);
+        if (CreateRootControl(window, &root) != noError || root == NULL
+            || CreateRootControl(window, &again) != rootAlreadyExists
+            || GetRootControl(window, &again) != noError || again != root
+            || CreatePushButtonControl(window, &okBounds, title, &button) != noError || button == NULL
+            || GetSuperControl(button, &parent) != noError || parent != root) {
+            printf("CreatePushButtonControl: not in the root\n");
+            failures++;
+        }
+        bar = NewControl(window, &barBounds, (ConstStr255Param)"\003Bar", true, 5, 0, 100, scrollBarProc, (SRefCon)42);
+        UInt16 count = 0;
+        if (bar == NULL || GetControlValue(bar) != 5 || GetControl32BitMaximum(bar) != 100
+            || GetControlReference(bar) != (SRefCon)42 || GetControlOwner(bar) != window
+            || CountSubControls(root, &count) != noError || count != 2
+            || GetIndexedSubControl(root, 2, &sub) != noError || sub != bar
+            || GetIndexedSubControl(root, 3, &sub) != parameterError) {
+            printf("NewControl: the scroll bar is not as made\n");
+            failures++;
+        }
+        SetControl32BitValue(bar, 500);
+        Str255 name;
+        GetControlTitle(button, name);
+        if (GetControl32BitValue(bar) != 100 || name[0] != 2 || memcmp(name + 1, "OK", 2) != 0
+            || GetControlBounds(bar, &read) != &read || read.left != 284 || read.bottom != 200) {
+            printf("SetControl32BitValue: not pinned, or the title or bounds are wrong\n");
+            failures++;
+        }
+        Point inButton = { 20, 20 }, inBar = { 190, 290 }, outside = { 150, 150 };
+        if (FindControl(inButton, window, &found) != kControlButtonPart || found != button
+            || FindControl(inBar, window, &found) != kControlDownButtonPart || found != bar
+            || FindControl(outside, window, &found) != 0 || found != NULL) {
+            printf("FindControl: the parts are wrong\n");
+            failures++;
+        }
+        HiliteControl(button, 255);
+        if (GetControlHilite(button) != 255 || IsControlActive(button) || TestControl(button, inButton) != 0) {
+            printf("HiliteControl: 255 did not make the button inactive\n");
+            failures++;
+        }
+        DeactivateControl(root);
+        ActivateControl(button);
+        if (IsControlActive(button)) {
+            printf("DeactivateControl: the button in the root is not latent\n");
+            failures++;
+        }
+        ActivateControl(root);
+        ControlID identifier = { 0x61626364, 7 }, readID = { 0, 0 };
+        if (SetControlID(button, &identifier) != noError || GetControlID(button, &readID) != noError
+            || readID.signature != 0x61626364 || readID.id != 7
+            || GetControlByID(window, &identifier, &found) != noError || found != button
+            || EmbedControl(root, button) != cantEmbedRoot || EmbedControl(button, bar) != notEmbedder) {
+            printf("GetControlByID: the button was not found by its ID, or embedding broke the rules\n");
+            failures++;
+        }
+        DisposeControl(bar);
+        if (IsValidControlHandle(bar) || CountSubControls(root, &count) != noError || count != 1) {
+            printf("DisposeControl: the scroll bar is still there\n");
+            failures++;
+        }
+        KillControls(window);
+        if (IsValidControlHandle(button) || IsValidControlHandle(root) || GetRootControl(window, &again) != noRootControl) {
+            printf("KillControls: controls are left\n");
+            failures++;
+        }
+        ControlRef late = NewControl(window, &okBounds, (ConstStr255Param)"\002Go", true, 0, 0, 1, pushButProc, NULL);
+        if (late == NULL || CreateRootControl(window, &again) != controlsAlreadyExist) {
+            printf("CreateRootControl: made over controls already there\n");
+            failures++;
+        }
+        DisposeWindow(window);
+        if (IsValidControlHandle(late)) {
+            printf("DisposeWindow: its controls are left\n");
+            failures++;
+        }
+        CFRelease(title);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

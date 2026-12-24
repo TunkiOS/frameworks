@@ -25,6 +25,7 @@ enum Windows {
     static let setUp: Void = addToolboxObjectFinalizer { address in
         guard let model = WindowList.shared.forget(address) else { return }
         cleanUpCustomDefinition(of: model)
+        disposeControls(ofWindow: address)
         WindowGroupList.shared.forgetWindow(address)
         for reference in [model.alternateTitle] where reference != 0 { release(reference) }
     }

@@ -1,0 +1,545 @@
+// The Control Manager of the 32-bit HIToolbox, off Apple platforms. Each
+// ControlRef is an HIObject whose model, kept by its address, is
+// HIToolboxPrivate's ControlModel over GraphiteControls' control; a
+// window's controls and their embedding are GraphiteControls' list. These
+// functions convert arguments and keep what only C has: the objects, Pascal
+// and Core Foundation strings, the records programs pass.
+#if !canImport(Darwin) && !_pointerBitWidth(_64)
+import Foundation
+import GraphiteCore
+import GraphiteControls
+import HIToolboxPrivate
+import HIToolboxHeaders
+
+private let noError: Int32 = 0
+private let parameterError: Int32 = -50
+private let memoryFullError: Int32 = -108
+
+// MARK: Controls and their objects
+
+private enum Controls {
+    /// The controls' object finalizer, installed with the first control.
+    static let setUp: Void = addToolboxObjectFinalizer { address in
+        guard let found = ControlRegistry.shared.model(at: address) else { return }
+        free(ControlRegistry.shared.remove(found).filter { $0 != address })
+    }
+
+    /// A new control in a window, with its object.
+    static func make(in window: OpaquePointer?, bounds: GraphiteCore.Rect, kind: GraphiteControls.ControlKind, title: PascalString,
+                     procID: Int16? = nil) -> ControlModel? {
+        _ = setUp
+        guard let owner = windowModel(window),
+              let object = makeToolboxObject(classIdentifier: "com.apple.HIView") else { return nil }
+        let control = Control(kind: kind, bounds: bounds, title: title)
+        let model = ControlModel(address: object.address, window: owner.address, control: control, procID: procID)
+        ControlRegistry.shared.add(model)
+        return model
+    }
+
+    /// The objects of controls that have left their window.
+    static func free(_ addresses: [UInt]) {
+        for address in addresses { release(address) }
+    }
+}
+
+/// Disposes of a window's controls as the window goes, for the Window
+/// Manager.
+func disposeControls(ofWindow window: UInt) {
+    Controls.free(ControlRegistry.shared.forgetWindow(window))
+}
+
+private func model(_ control: OpaquePointer?) -> ControlModel? {
+    control.flatMap { ControlRegistry.shared.model(at: UInt(bitPattern: UnsafeRawPointer($0))) }
+}
+
+private func pointer(_ model: ControlModel?) -> OpaquePointer? {
+    model.flatMap { OpaquePointer(bitPattern: $0.address) }
+}
+
+/// Runs a call on a control, answering errUnknownControl for anything that
+/// isn't one.
+private func with(_ control: OpaquePointer?, _ body: (ControlModel) -> Int32) -> Int32 {
+    guard let found = model(control) else { return ControlStatus.unknownControl }
+    return body(found)
+}
+
+private func rect(_ rect: HIToolboxHeaders.Rect) -> GraphiteCore.Rect {
+    GraphiteCore.Rect(top: rect.top, left: rect.left, bottom: rect.bottom, right: rect.right)
+}
+
+private func rect(_ rect: GraphiteCore.Rect) -> HIToolboxHeaders.Rect {
+    HIToolboxHeaders.Rect(top: rect.top, left: rect.left, bottom: rect.bottom, right: rect.right)
+}
+
+private func pascal(_ string: UnsafePointer<UInt8>?) -> PascalString {
+    guard let string else { return PascalString() }
+    return PascalString(bytes: UnsafeBufferPointer(start: string + 1, count: Int(string[0])))
+}
+
+private func pascal(cfString: UnsafeRawPointer?) -> PascalString? {
+    guard let value = string(cfString) else { return nil }
+    let bytes = value.map { MacRoman.encode(String($0)) ?? [UInt8(ascii: "?")] }.joined()
+    return PascalString(bytes: bytes.prefix(PascalString.maximumLength))
+}
+
+// MARK: Making and disposing
+
+@c(NewControl)
+public func newControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ title: UnsafePointer<UInt8>?,
+                       _ visible: UInt8, _ value: Int16, _ minimum: Int16, _ maximum: Int16, _ procID: Int16,
+                       _ reference: UInt) -> OpaquePointer? {
+    // A definition ID of a control definition this Toolbox doesn't have
+    // makes no control.
+    guard let bounds, let kind = GraphiteControls.ControlKind(definitionID: procID),
+          let made = Controls.make(in: window, bounds: rect(bounds.pointee), kind: kind, title: pascal(title), procID: procID)
+    else { return nil }
+    made.control.minimum = Int32(minimum)
+    made.control.maximum = Int32(maximum)
+    made.control.value = Int32(value)
+    made.reference = reference
+    if visible == 0 { made.control.hide() }
+    return pointer(made)
+}
+
+/// The Create… calls' common work: a visible control with a Core
+/// Foundation title.
+private func create(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ title: UnsafeRawPointer?,
+                    _ kind: GraphiteControls.ControlKind, _ output: UnsafeMutablePointer<OpaquePointer?>?,
+                    _ configure: (ControlModel) -> Void = { _ in }) -> Int32 {
+    guard let bounds, let output else { return parameterError }
+    guard windowModel(window) != nil else { return WindowStatus.invalidWindow }
+    let name = title == nil ? PascalString() : pascal(cfString: title)
+    guard let name else { return parameterError }
+    guard let made = Controls.make(in: window, bounds: rect(bounds.pointee), kind: kind, title: name) else { return memoryFullError }
+    configure(made)
+    output.pointee = pointer(made)
+    return noError
+}
+
+@c(CreatePushButtonControl)
+public func createPushButtonControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                    _ title: UnsafeRawPointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, title, .button, output)
+}
+
+@c(CreateCheckBoxControl)
+public func createCheckBoxControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                  _ title: UnsafeRawPointer?, _ value: Int32, _ autoToggle: UInt8,
+                                  _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, title, .checkBox, output) { made in
+        // A checkbox's values are 0, 1 and 2, the mixed state.
+        made.control.maximum = 2
+        made.control.value = value
+        made.togglesItself = autoToggle != 0
+    }
+}
+
+@c(CreateRadioButtonControl)
+public func createRadioButtonControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                     _ title: UnsafeRawPointer?, _ value: Int32, _ autoToggle: UInt8,
+                                     _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, title, .radioButton, output) { made in
+        made.control.maximum = 2
+        made.control.value = value
+        made.togglesItself = autoToggle != 0
+    }
+}
+
+@c(DisposeControl)
+public func disposeControl(_ control: OpaquePointer?) {
+    guard let found = model(control) else { return }
+    Controls.free(ControlRegistry.shared.remove(found))
+}
+
+@c(KillControls)
+public func killControls(_ window: OpaquePointer?) {
+    guard let owner = windowModel(window) else { return }
+    Controls.free(ControlRegistry.shared.removeAll(ofWindow: owner.address))
+}
+
+@c(IsValidControlHandle)
+public func isValidControlHandle(_ control: OpaquePointer?) -> UInt8 {
+    model(control) == nil ? 0 : 1
+}
+
+@c(GetControlOwner)
+public func getControlOwner(_ control: OpaquePointer?) -> OpaquePointer? {
+    model(control).flatMap { OpaquePointer(bitPattern: $0.window) }
+}
+
+@c(GetControlVariant)
+public func getControlVariant(_ control: OpaquePointer?) -> Int16 {
+    model(control)?.variant ?? 0
+}
+
+// MARK: Values
+
+@c(GetControlValue)
+public func getControlValue(_ control: OpaquePointer?) -> Int16 {
+    model(control).map { ControlModel.short($0.control.value) } ?? 0
+}
+
+@c(SetControlValue)
+public func setControlValue(_ control: OpaquePointer?, _ value: Int16) {
+    model(control)?.control.value = Int32(value)
+}
+
+@c(GetControlMinimum)
+public func getControlMinimum(_ control: OpaquePointer?) -> Int16 {
+    model(control).map { ControlModel.short($0.control.minimum) } ?? 0
+}
+
+@c(SetControlMinimum)
+public func setControlMinimum(_ control: OpaquePointer?, _ minimum: Int16) {
+    model(control)?.control.minimum = Int32(minimum)
+}
+
+@c(GetControlMaximum)
+public func getControlMaximum(_ control: OpaquePointer?) -> Int16 {
+    model(control).map { ControlModel.short($0.control.maximum) } ?? 0
+}
+
+@c(SetControlMaximum)
+public func setControlMaximum(_ control: OpaquePointer?, _ maximum: Int16) {
+    model(control)?.control.maximum = Int32(maximum)
+}
+
+@c(GetControl32BitValue)
+public func getControl32BitValue(_ control: OpaquePointer?) -> Int32 {
+    model(control)?.control.value ?? 0
+}
+
+@c(SetControl32BitValue)
+public func setControl32BitValue(_ control: OpaquePointer?, _ value: Int32) {
+    model(control)?.control.value = value
+}
+
+@c(GetControl32BitMinimum)
+public func getControl32BitMinimum(_ control: OpaquePointer?) -> Int32 {
+    model(control)?.control.minimum ?? 0
+}
+
+@c(SetControl32BitMinimum)
+public func setControl32BitMinimum(_ control: OpaquePointer?, _ minimum: Int32) {
+    model(control)?.control.minimum = minimum
+}
+
+@c(GetControl32BitMaximum)
+public func getControl32BitMaximum(_ control: OpaquePointer?) -> Int32 {
+    model(control)?.control.maximum ?? 0
+}
+
+@c(SetControl32BitMaximum)
+public func setControl32BitMaximum(_ control: OpaquePointer?, _ maximum: Int32) {
+    model(control)?.control.maximum = maximum
+}
+
+@c(GetControlReference)
+public func getControlReference(_ control: OpaquePointer?) -> UInt {
+    model(control)?.reference ?? 0
+}
+
+@c(SetControlReference)
+public func setControlReference(_ control: OpaquePointer?, _ reference: UInt) {
+    model(control)?.reference = reference
+}
+
+@c(GetControlAction)
+public func getControlAction(_ control: OpaquePointer?) -> UnsafeRawPointer? {
+    model(control).flatMap { UnsafeRawPointer(bitPattern: $0.action) }
+}
+
+@c(SetControlAction)
+public func setControlAction(_ control: OpaquePointer?, _ action: UnsafeRawPointer?) {
+    model(control)?.action = UInt(bitPattern: action)
+}
+
+// MARK: Titles
+
+@c(GetControlTitle)
+public func getControlTitle(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<UInt8>?) {
+    guard let found = model(control), let output else { return }
+    let bytes = found.control.title.bytes
+    output[0] = UInt8(bytes.count)
+    for index in bytes.indices { output[index + 1] = bytes[index] }
+}
+
+@c(SetControlTitle)
+public func setControlTitle(_ control: OpaquePointer?, _ title: UnsafePointer<UInt8>?) {
+    model(control)?.control.title = pascal(title)
+}
+
+@c(SetControlTitleWithCFString)
+public func setControlTitleWithCFString(_ control: OpaquePointer?, _ title: UnsafeRawPointer?) -> Int32 {
+    with(control) { found in
+        guard let name = pascal(cfString: title) else { return parameterError }
+        found.control.title = name
+        return noError
+    }
+}
+
+@c(CopyControlTitleAsCFString)
+public func copyControlTitleAsCFString(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<UnsafeMutableRawPointer?>?) -> Int32 {
+    with(control) { found in
+        guard let output else { return parameterError }
+        output.pointee = createString(MacRoman.decode(found.control.title.bytes))
+        return noError
+    }
+}
+
+// MARK: Bounds
+
+@c(GetControlBounds)
+public func getControlBounds(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<HIToolboxHeaders.Rect>?)
+    -> UnsafeMutablePointer<HIToolboxHeaders.Rect>? {
+    guard let output else { return nil }
+    if let found = model(control) { output.pointee = rect(found.control.bounds) }
+    return output
+}
+
+@c(SetControlBounds)
+public func setControlBounds(_ control: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?) {
+    guard let found = model(control), let bounds else { return }
+    let new = rect(bounds.pointee)
+    found.control.move(h: new.left, v: new.top)
+    found.control.size(width: new.right &- new.left, height: new.bottom &- new.top)
+}
+
+@c(MoveControl)
+public func moveControl(_ control: OpaquePointer?, _ h: Int16, _ v: Int16) {
+    model(control)?.control.move(h: h, v: v)
+}
+
+@c(SizeControl)
+public func sizeControl(_ control: OpaquePointer?, _ width: Int16, _ height: Int16) {
+    model(control)?.control.size(width: width, height: height)
+}
+
+// MARK: Visibility, activity and highlighting
+
+@c(ShowControl)
+public func showControl(_ control: OpaquePointer?) {
+    model(control)?.control.show()
+}
+
+@c(HideControl)
+public func hideControl(_ control: OpaquePointer?) {
+    model(control)?.control.hide()
+}
+
+@c(SetControlVisibility)
+public func setControlVisibility(_ control: OpaquePointer?, _ visible: UInt8, _ draw: UInt8) -> Int16 {
+    Int16(with(control) { found in
+        if visible != 0 { found.control.show() } else { found.control.hide() }
+        return noError
+    })
+}
+
+@c(IsControlVisible)
+public func isControlVisible(_ control: OpaquePointer?) -> UInt8 {
+    model(control)?.control.isVisibleInHierarchy == true ? 1 : 0
+}
+
+@c(ActivateControl)
+public func activateControl(_ control: OpaquePointer?) -> Int16 {
+    Int16(with(control) { found in
+        found.control.activate()
+        return noError
+    })
+}
+
+@c(DeactivateControl)
+public func deactivateControl(_ control: OpaquePointer?) -> Int16 {
+    Int16(with(control) { found in
+        found.control.deactivate()
+        return noError
+    })
+}
+
+@c(IsControlActive)
+public func isControlActive(_ control: OpaquePointer?) -> UInt8 {
+    model(control)?.control.isActiveInHierarchy == true ? 1 : 0
+}
+
+@c(EnableControl)
+public func enableControl(_ control: OpaquePointer?) -> Int32 {
+    with(control) { found in
+        found.control.enable()
+        return noError
+    }
+}
+
+@c(DisableControl)
+public func disableControl(_ control: OpaquePointer?) -> Int32 {
+    with(control) { found in
+        found.control.disable()
+        return noError
+    }
+}
+
+@c(IsControlEnabled)
+public func isControlEnabled(_ control: OpaquePointer?) -> UInt8 {
+    model(control)?.control.isEnabled == true ? 1 : 0
+}
+
+@c(HiliteControl)
+public func hiliteControl(_ control: OpaquePointer?, _ state: Int16) {
+    model(control)?.setHilite(state)
+}
+
+@c(GetControlHilite)
+public func getControlHilite(_ control: OpaquePointer?) -> UInt16 {
+    model(control)?.hilite ?? 0
+}
+
+@c(IsControlHilited)
+public func isControlHilited(_ control: OpaquePointer?) -> UInt8 {
+    guard let hilite = model(control)?.hilite else { return 0 }
+    return hilite != 0 && hilite < ControlModel.disabledHilite ? 1 : 0
+}
+
+// MARK: Embedding
+
+@c(CreateRootControl)
+public func createRootControl(_ window: OpaquePointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int16 {
+    guard let owner = windowModel(window) else { return Int16(WindowStatus.invalidWindow) }
+    _ = Controls.setUp
+    guard let object = makeToolboxObject(classIdentifier: "com.apple.HIView") else { return Int16(memoryFullError) }
+    do throws(ToolboxStatus) {
+        let root = try ControlRegistry.shared.makeRoot(window: owner.address, address: object.address)
+        output?.pointee = pointer(root)
+        return Int16(noError)
+    } catch {
+        release(object.address)
+        return Int16(error.status)
+    }
+}
+
+@c(GetRootControl)
+public func getRootControl(_ window: OpaquePointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int16 {
+    guard let owner = windowModel(window) else { return Int16(WindowStatus.invalidWindow) }
+    guard let output else { return Int16(parameterError) }
+    output.pointee = pointer(ControlRegistry.shared.root(of: owner.address))
+    return Int16(output.pointee == nil ? ControlStatus.noRootControl : noError)
+}
+
+@c(EmbedControl)
+public func embedControl(_ control: OpaquePointer?, _ container: OpaquePointer?) -> Int16 {
+    guard let found = model(control), let inside = model(container), found.window == inside.window else {
+        return Int16(ControlStatus.unknownControl)
+    }
+    do throws(MacError) {
+        try ControlRegistry.shared.list(of: found.window).embed(found.control, in: inside.control)
+        return Int16(noError)
+    } catch {
+        return Int16(error.code)
+    }
+}
+
+@c(AutoEmbedControl)
+public func autoEmbedControl(_ control: OpaquePointer?, _ window: OpaquePointer?) -> Int16 {
+    guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    do throws(MacError) {
+        try ControlRegistry.shared.list(of: found.window).autoEmbed(found.control)
+        return Int16(noError)
+    } catch {
+        return Int16(error.code)
+    }
+}
+
+@c(GetSuperControl)
+public func getSuperControl(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int16 {
+    guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    guard let output else { return Int16(parameterError) }
+    output.pointee = pointer(found.control.superControl.flatMap(ControlRegistry.shared.model(of:)))
+    return Int16(noError)
+}
+
+@c(CountSubControls)
+public func countSubControls(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<UInt16>?) -> Int16 {
+    guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    guard let output else { return Int16(parameterError) }
+    output.pointee = UInt16(clamping: found.control.subControls.count)
+    return Int16(noError)
+}
+
+@c(GetIndexedSubControl)
+public func getIndexedSubControl(_ control: OpaquePointer?, _ index: UInt16,
+                                 _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int16 {
+    guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    let children = found.control.subControls
+    guard let output, index >= 1, Int(index) <= children.count else { return Int16(parameterError) }
+    output.pointee = pointer(ControlRegistry.shared.model(of: children[Int(index) - 1]))
+    return Int16(noError)
+}
+
+// MARK: Finding
+
+@c(FindControl)
+public func findControl(_ point: HIToolboxHeaders.Point, _ window: OpaquePointer?,
+                        _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int16 {
+    output?.pointee = nil
+    guard let owner = windowModel(window),
+          let (found, part) = ControlRegistry.shared.find(at: GraphiteCore.Point(v: point.v, h: point.h), in: owner.address)
+    else { return 0 }
+    output?.pointee = pointer(found)
+    return part
+}
+
+@c(TestControl)
+public func testControl(_ control: OpaquePointer?, _ point: HIToolboxHeaders.Point) -> Int16 {
+    model(control)?.part(at: GraphiteCore.Point(v: point.v, h: point.h)) ?? 0
+}
+
+// MARK: IDs and commands
+
+@c(SetControlID)
+public func setControlID(_ control: OpaquePointer?, _ identifier: UnsafeRawPointer?) -> Int32 {
+    with(control) { found in
+        guard let identifier else { return parameterError }
+        found.control.identifier = (GraphiteCore.FourCharCode(rawValue: identifier.loadUnaligned(as: UInt32.self)),
+                                    identifier.loadUnaligned(fromByteOffset: 4, as: Int32.self))
+        return noError
+    }
+}
+
+@c(GetControlID)
+public func getControlID(_ control: OpaquePointer?, _ output: UnsafeMutableRawPointer?) -> Int32 {
+    with(control) { found in
+        guard let output else { return parameterError }
+        let identifier = found.control.identifier
+        output.storeBytes(of: identifier?.signature.rawValue ?? 0, as: UInt32.self)
+        output.storeBytes(of: identifier?.id ?? 0, toByteOffset: 4, as: Int32.self)
+        return noError
+    }
+}
+
+@c(GetControlByID)
+public func getControlByID(_ window: OpaquePointer?, _ identifier: UnsafeRawPointer?,
+                           _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let owner = windowModel(window) else { return WindowStatus.invalidWindow }
+    guard let identifier, let output else { return parameterError }
+    let found = ControlRegistry.shared.control(signature: identifier.loadUnaligned(as: UInt32.self),
+                                               id: identifier.loadUnaligned(fromByteOffset: 4, as: Int32.self),
+                                               in: owner.address)
+    output.pointee = pointer(found)
+    return found == nil ? ControlStatus.unknownControl : noError
+}
+
+@c(SetControlCommandID)
+public func setControlCommandID(_ control: OpaquePointer?, _ command: UInt32) -> Int32 {
+    with(control) { found in
+        found.control.commandID = GraphiteCore.FourCharCode(rawValue: command)
+        return noError
+    }
+}
+
+@c(GetControlCommandID)
+public func getControlCommandID(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<UInt32>?) -> Int32 {
+    with(control) { found in
+        guard let output else { return parameterError }
+        output.pointee = found.control.commandID.rawValue
+        return noError
+    }
+}
+#endif
