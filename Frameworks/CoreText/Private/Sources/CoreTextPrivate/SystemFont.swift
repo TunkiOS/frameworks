@@ -284,7 +284,8 @@ extension SizedFont {
         return font
     }
 
-    func with(matrix: FontMatrix) -> SizedFont {
+    /// The font with another matrix.
+    public func with(matrix: FontMatrix) -> SizedFont {
         var font = self
         font.matrix = matrix
         return font

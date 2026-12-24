@@ -101,7 +101,7 @@ func render(_ text: TextLayout, top: CGFloat, context cg: CGContext) {
             var position = CGPoint.zero
             CTRunGetPositions(run, CFRange(location: 0, length: 1), &position)
             let width = CGFloat(CTRunGetTypographicBounds(run, CFRange(location: 0, length: 0), nil, nil, nil))
-            let x = line.x + position.x
+            let x = line.x + position.applying(CTRunGetTextMatrix(run)).x
             let raise = CGFloat((value(TextKeys.baselineOffset) as? NSNumber)?.doubleValue ?? 0)
             if let background = value(TextKeys.backgroundColor) as? UIColor {
                 cg.setFillColor(background.cgColor)
@@ -110,7 +110,7 @@ func render(_ text: TextLayout, top: CGFloat, context cg: CGContext) {
             }
             let color = (value(.foregroundColor) as? UIColor ?? UIColor.black).cgColor
             cg.setFillColor(color)
-            cg.textMatrix = .identity
+            cg.textMatrix = CTRunGetTextMatrix(run)
             cg.textPosition = CGPoint(x: line.x, y: baseline + raise)
             let shadow = value(TextShadows.key) as? NSShadow
             if let shadow { cg.saveGState(); shadow.apply(to: cg) }

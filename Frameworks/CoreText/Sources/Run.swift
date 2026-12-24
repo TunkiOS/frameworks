@@ -23,8 +23,8 @@ final class NativeRun: NSObject {
         }
         (self.run, self.string, self.end) = (run, string, end)
         glyphs = buffer(\.id)
-        // What the run's matrix makes where they are drawn.
-        let places = run.isVertical ? run.matrix.inverted() : .identity
+        // What the run's matrix makes where they are drawn, for programs that draw with it.
+        let places = run.matrix.inverted()
         positions = buffer { CGPoint(x: run.origin(of: $0).x, y: run.origin(of: $0).y).applying(places) }
         indices = buffer(\.stringIndex)
         advances = buffer { CGSize(width: $0.advance, height: 0) }
@@ -85,19 +85,21 @@ final class NativeRun: NSObject {
             mode = width > 0 ? .stroke : .fillStroke
         }
         let font = string.font(of: run)
-        guard run.isVertical else { return font.draw(part.map { (glyphs[$0], positions[$0]) }, in: context, mode, movesPlaces: movesPlaces) }
-        // QUIRK: a line turns its vertical text after a context's text matrix does, places and all. A run drawn by itself doesn't, so its glyphs are upright
-        // and one below the other. Observed on macOS 27.0.1 with matrices that scale, turn and flip; checkVerticalDrawing pins it.
-        let matrix = context.textMatrix, turn = CGAffineTransform.quarterTurn
-        if !movesPlaces {
-            var turned = matrix.concatenating(turn)
-            (turned.tx, turned.ty) = (matrix.tx, matrix.ty)
-            context.textMatrix = turned
+        // QUIRK: a run drawn by itself is drawn with the context's text matrix alone, which a program sets to the run's, so one in a font with a matrix is
+        // drawn as if it had none, and vertical text is upright and one below the other. Observed on macOS 27.0.1 with matrices that scale, turn, slant and
+        // flip; checkRunPlaces and checkVerticalDrawing pin it.
+        if movesPlaces {
+            let plain = font.font.matrix == .identity ? font : NativeFont(font.font.with(matrix: .identity))
+            return plain.draw(part.map { (glyphs[$0], positions[$0]) }, in: context, mode, movesPlaces: true, isVertical: run.isVertical)
         }
-        font.draw(part.map { index in
-            let place = run.origin(of: run.glyphs[index])
-            return (glyphs[index], CGPoint(x: place.x, y: place.y).applying(turn.inverted()))
-        }, in: context, mode, movesPlaces: true, isVertical: true)
+        let places = part.map { CGPoint(x: run.origin(of: run.glyphs[$0]).x, y: run.origin(of: run.glyphs[$0]).y) }
+        guard run.isVertical else { return font.draw(zip(part, places).map { (glyphs[$0], $1) }, in: context, mode) }
+        // QUIRK: a line turns its vertical text after a context's text matrix does, places and all. Observed as above; checkVerticalDrawing pins it.
+        let matrix = context.textMatrix, turn = CGAffineTransform.quarterTurn
+        var turned = matrix.concatenating(turn)
+        (turned.tx, turned.ty) = (matrix.tx, matrix.ty)
+        context.textMatrix = turned
+        font.draw(zip(part, places).map { (glyphs[$0], $1.applying(turn.inverted())) }, in: context, mode, movesPlaces: true, isVertical: true)
         context.textMatrix = matrix
     }
 
@@ -233,11 +235,11 @@ public func runGlyphs(_ run: OpaquePointer?) -> UnsafePointer<UInt16>? { object(
 @c(CTRunGetGlyphs)
 public func copyRunGlyphs(_ run: OpaquePointer?, _ range: CFRange, _ buffer: UnsafeMutablePointer<UInt16>?) { copy(run, range, to: buffer, \.glyphs) }
 
-/// Where a run's glyphs are drawn from the line's start, as long as it lives.
+/// Where a run's glyphs are drawn from the line's start once its text matrix has moved them, as long as it lives.
 @c(CTRunGetPositionsPtr)
 public func runPositions(_ run: OpaquePointer?) -> UnsafePointer<CGPoint>? { object(run, as: NativeRun.self).flatMap { UnsafePointer($0.positions.baseAddress) } }
 
-/// Copies where some of a run's glyphs are drawn.
+/// Copies where some of a run's glyphs are drawn once its text matrix has moved them.
 @c(CTRunGetPositions)
 public func copyRunPositions(_ run: OpaquePointer?, _ range: CFRange, _ buffer: UnsafeMutablePointer<CGPoint>?) { copy(run, range, to: buffer, \.positions) }
 
@@ -305,7 +307,8 @@ private extension TextRun {
 @c(CTRunGetTextMatrix)
 public func runMatrix(_ reference: OpaquePointer?) -> CGAffineTransform { run(reference)?.matrix ?? .identity }
 
-/// Draws some of a run's glyphs, without what is behind and under them, where they are when its line is drawn at a context's text position.
+/// Draws some of a run's glyphs with a context's text matrix, without what is behind and under them. If that is the run's matrix, they are where they are
+/// when its line is drawn at the context's text position.
 @c(CTRunDraw)
 public func drawRun(_ run: OpaquePointer?, _ context: OpaquePointer?, _ range: CFRange) {
     guard let run: NativeRun = object(run), let context = graphicsContext(context) else { return }

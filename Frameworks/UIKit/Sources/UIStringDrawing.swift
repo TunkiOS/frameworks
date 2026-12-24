@@ -356,9 +356,15 @@ enum TextShadows {
             CTLineDraw(line, context)
             return
         }
+        let matrix = context.textMatrix
+        defer { context.textMatrix = matrix }
         for run in runs {
             context.saveGState()
             shadow(of: run)?.apply(to: context)
+            // A run is drawn with the context's matrix alone, without its font's.
+            var whole = CTRunGetTextMatrix(run).concatenating(matrix)
+            (whole.tx, whole.ty) = (matrix.tx, matrix.ty)
+            context.textMatrix = whole
             CTRunDraw(run, context, CFRange(location: 0, length: 0))
             context.restoreGState()
         }

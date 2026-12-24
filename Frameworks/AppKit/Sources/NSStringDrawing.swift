@@ -236,7 +236,7 @@ func render(_ text: TextLayout, top: CGFloat, context: NSGraphicsContext) {
             var position = CGPoint.zero
             CTRunGetPositions(run, CFRange(location: 0, length: 1), &position)
             let width = CGFloat(CTRunGetTypographicBounds(run, CFRange(location: 0, length: 0), nil, nil, nil))
-            let x = line.x + position.x
+            let x = line.x + position.applying(CTRunGetTextMatrix(run)).x
             let raise = CGFloat((value(.baselineOffset) as? NSNumber)?.doubleValue ?? 0)
             if let background = value(.backgroundColor) as? NSColor {
                 cg.setFillColor(background.cgColor)
@@ -250,7 +250,7 @@ func render(_ text: TextLayout, top: CGFloat, context: NSGraphicsContext) {
             }
             let color = (value(.foregroundColor) as? NSColor ?? NSColor.black).cgColor
             cg.setFillColor(color)
-            cg.textMatrix = .identity
+            cg.textMatrix = CTRunGetTextMatrix(run)
             cg.textPosition = CGPoint(x: line.x, y: baseline + raise)
             CTRunDraw(run, cg, CFRange(location: 0, length: 0))
             guard let font = attributes[kCTFontAttributeName as String] else { continue }
