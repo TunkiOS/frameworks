@@ -4,9 +4,17 @@ import UIKitPrivate
 
 @objc @implementation
 extension UISplitViewController {
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A split view controller read from an archive or a storyboard: its style, columns and widths, on
+    /// top of a controller's own values; its children are its controllers.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UISplitViewController initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeSplit(from: coder)
+    }
+
+    /// Writes the style, the display mode wanted, the widths and the flags after a controller's own values.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeSplit(to: coder)
     }
 
     /// A classic-style split view controller.
@@ -384,4 +392,81 @@ final class SplitRecord {
     var collapsed = false
     var attached = false
     var displayed: [UIViewController] = []
+}
+
+// A split view controller in an archive. The keys, and which values are written and read, were recorded
+// from the system's UIKit on Mac Catalyst 27.0 by archiving and decoding split view controllers and by
+// reading storyboards compiled by ibtool; Tests/ContainerArchivingTests.swift pins them.
+private enum SplitArchiveKey {
+    static let displayMode = "UISplitViewControllerPreferredDisplayMode"
+    static let behavior = "UISplitViewControllerPreferredSplitBehavior"
+    static let primaryFraction = "UISplitViewControllerPreferredPrimaryColumnWidthFraction"
+    static let primaryWidth = "UISplitViewControllerPreferredPrimaryColumnWidth"
+    static let primaryMaximum = "UISplitViewControllerMaximumPrimaryColumnWidth"
+    static let primaryMinimum = "UISplitViewControllerMinimumPrimaryColumnWidth"
+    static let supplementaryFraction = "UISplitViewControllerPreferredSupplementaryColumnWidthFraction"
+    static let supplementaryWidth = "UISplitViewControllerPreferredSupplementaryColumnWidth"
+    static let supplementaryMaximum = "UISplitViewControllerMaximumSupplementaryColumnWidth"
+    static let supplementaryMinimum = "UISplitViewControllerMinimumSupplementaryColumnWidth"
+    static let edge = "UISplitViewControllerPrimaryEdge"
+    static let gesture = "UISplitViewControllerPresentsWithGesture"
+    static let secondaryOnlyButton = "UISplitViewControllerShowsSecondaryOnlyButton"
+    static let extraWide = "UISplitViewControllerUsesExtraWidePrimaryColumn"
+    static let style = "UISplitViewControllerStyle"
+    static let background = "UISplitViewControllerPrimaryBackgroundStyle"
+}
+
+extension UISplitViewController {
+    /// Reads the style first, then the controllers from the children, the widths and the flags.
+    @nonobjc fileprivate func decodeSplit(from coder: NSCoder) {
+        typealias Key = SplitArchiveKey
+        func width(_ key: String) -> CGFloat? { coder.containsValue(forKey: key) ? CGFloat(coder.decodeDouble(forKey: key)) : nil }
+        split.style = coder.decodeInteger(forKey: Key.style)
+        let listed = children
+        if !listed.isEmpty {
+            for child in listed { child.state.parent = self }
+            viewControllers = listed
+        }
+        if coder.containsValue(forKey: Key.displayMode) { preferredDisplayMode = DisplayMode(rawValue: coder.decodeInteger(forKey: Key.displayMode)) ?? .automatic }
+        if coder.containsValue(forKey: Key.behavior) { split.preferredBehavior = coder.decodeInteger(forKey: Key.behavior) }
+        if let value = width(Key.primaryFraction) { preferredPrimaryColumnWidthFraction = value }
+        if let value = width(Key.primaryWidth) { preferredPrimaryColumnWidth = value }
+        if let value = width(Key.primaryMaximum) { maximumPrimaryColumnWidth = value }
+        if let value = width(Key.primaryMinimum) { minimumPrimaryColumnWidth = value }
+        if let value = width(Key.supplementaryFraction) { preferredSupplementaryColumnWidthFraction = value }
+        if let value = width(Key.supplementaryWidth) { preferredSupplementaryColumnWidth = value }
+        if let value = width(Key.supplementaryMaximum) { maximumSupplementaryColumnWidth = value }
+        if let value = width(Key.supplementaryMinimum) { minimumSupplementaryColumnWidth = value }
+        if coder.containsValue(forKey: Key.edge) { primaryEdge = PrimaryEdge(rawValue: coder.decodeInteger(forKey: Key.edge)) ?? .leading }
+        if coder.containsValue(forKey: Key.gesture) { presentsWithGesture = coder.decodeBool(forKey: Key.gesture) }
+        if coder.containsValue(forKey: Key.secondaryOnlyButton) { showsSecondaryOnlyButton = coder.decodeBool(forKey: Key.secondaryOnlyButton) }
+        if coder.containsValue(forKey: Key.background) {
+            primaryBackgroundStyle = BackgroundStyle(rawValue: coder.decodeInteger(forKey: Key.background)) ?? .sidebar
+        }
+    }
+
+    /// Writes the values that differ from their defaults, then the edge, the flags and the style, which
+    /// are always written.
+    @nonobjc fileprivate func encodeSplit(to coder: NSCoder) {
+        typealias Key = SplitArchiveKey
+        func write(_ value: CGFloat, _ key: String) {
+            if value != SplitViewColumns.automaticDimension { coder.encode(Double(value), forKey: key) }
+        }
+        if split.preferredMode != 0 { coder.encode(split.preferredMode, forKey: Key.displayMode) }
+        if split.style != 0, split.preferredBehavior != 0 { coder.encode(split.preferredBehavior, forKey: Key.behavior) }
+        write(preferredPrimaryColumnWidthFraction, Key.primaryFraction)
+        write(preferredPrimaryColumnWidth, Key.primaryWidth)
+        write(maximumPrimaryColumnWidth, Key.primaryMaximum)
+        write(minimumPrimaryColumnWidth, Key.primaryMinimum)
+        write(preferredSupplementaryColumnWidthFraction, Key.supplementaryFraction)
+        write(preferredSupplementaryColumnWidth, Key.supplementaryWidth)
+        write(maximumSupplementaryColumnWidth, Key.supplementaryMaximum)
+        write(minimumSupplementaryColumnWidth, Key.supplementaryMinimum)
+        coder.encode(primaryEdge.rawValue, forKey: Key.edge)
+        coder.encode(presentsWithGesture, forKey: Key.gesture)
+        coder.encode(showsSecondaryOnlyButton, forKey: Key.secondaryOnlyButton)
+        coder.encode(false, forKey: Key.extraWide)
+        coder.encode(split.style, forKey: Key.style)
+        coder.encode(primaryBackgroundStyle.rawValue, forKey: Key.background)
+    }
 }
