@@ -80,6 +80,21 @@ static void CountingAction(ControlRef control, ControlPartCode part) {
     lastActionPart = part;
 }
 
+// A user pane's procedures: it is drawn once per call and hit in its left
+// half as part 1.
+static int paneDraws;
+
+static void PaneDraw(ControlRef control, ControlPartCode part) {
+    (void)control; (void)part;
+    paneDraws++;
+}
+
+static ControlPartCode PaneHitTest(ControlRef control, Point where) {
+    Rect bounds;
+    GetControlBounds(control, &bounds);
+    return where.h < (bounds.left + bounds.right) / 2 ? 1 : 0;
+}
+
 static long ThinFrameDefinition(short varCode, WindowRef window, short message, long param) {
     (void)varCode;
     if (message >= 0 && message < 16) definitionMessages[message]++;
@@ -568,6 +583,60 @@ int main(int argc, char **argv) {
             || GetKeyboardFocus(window, &focus) != noError || focus != NULL || ClearKeyboardFocus(window) != noError) {
             printf("CreateScrollBarControl: the bar or the focus is wrong\n");
             failures++;
+        }
+        // A user pane, a group box with a button in it, and static text.
+        {
+            const OSStatus dataNotSupported = -30581, dataSizeMismatch = -30591;
+            Rect paneBounds = { 120, 10, 160, 110 }, groupBounds = { 120, 150, 190, 290 }, inGroup = { 145, 160, 165, 240 };
+            Rect textBounds = { 60, 150, 100, 290 };
+            ControlRef pane = NULL, group = NULL, inside = NULL, label = NULL, hit = NULL;
+            ControlUserPaneDrawUPP drawProc = PaneDraw;
+            ControlUserPaneHitTestUPP hitProc = PaneHitTest;
+            CFStringRef groupTitle = CFStringCreateWithCString(NULL, "Group", kCFStringEncodingUTF8);
+            CFStringRef words = CFStringCreateWithCString(NULL, "Some words", kCFStringEncodingUTF8);
+            Point inPaneLeft = { 140, 20 }, inPaneRight = { 140, 100 };
+            ControlKind paneKind = { 0, 0 };
+            if (CreateUserPaneControl(window, &paneBounds, 0, &pane) != noError
+                || SetControlData(pane, 0, kControlUserPaneDrawProcTag, sizeof drawProc, &drawProc) != noError
+                || SetControlData(pane, 0, kControlUserPaneHitTestProcTag, sizeof hitProc, &hitProc) != noError
+                || SetControlData(pane, 0, kControlUserPaneDrawProcTag, 2, &drawProc) != dataSizeMismatch
+                || paneDraws < 1
+                || FindControl(inPaneLeft, window, &hit) != 1 || hit != pane
+                || FindControl(inPaneRight, window, &hit) != 0
+                || GetControlKind(pane, &paneKind) != noError || paneKind.kind != 0x7570616E) {
+                printf("CreateUserPaneControl: its procedures are not called\n");
+                failures++;
+            }
+            int drawsBefore = paneDraws;
+            DrawControls(window);
+            if (paneDraws != drawsBefore + 1) {
+                printf("DrawControls: the user pane was not drawn\n");
+                failures++;
+            }
+            if (CreateGroupBoxControl(window, &groupBounds, groupTitle, true, &group) != noError
+                || CreatePushButtonControl(window, &inGroup, groupTitle, &inside) != noError
+                || EmbedControl(inside, group) != noError || GetSuperControl(inside, &hit) != noError || hit != group) {
+                printf("CreateGroupBoxControl: the button is not in the group\n");
+                failures++;
+            }
+            char text[32] = { 0 };
+            Size actual = 0;
+            CFStringRef copied = NULL;
+            if (CreateStaticTextControl(window, &textBounds, words, NULL, &label) != noError
+                || GetControlDataSize(label, 0, kControlStaticTextTextTag, &actual) != noError || actual != 10
+                || GetControlData(label, 0, kControlStaticTextTextTag, sizeof text, text, &actual) != noError
+                || actual != 10 || memcmp(text, "Some words", 10) != 0
+                || SetControlData(label, 0, kControlStaticTextTextTag, 4, "Less") != noError
+                || GetControlData(label, 0, kControlStaticTextCFStringTag, sizeof copied, &copied, &actual) != noError
+                || copied == NULL || CFStringGetLength(copied) != 4
+                || SetControlData(inside, 0, kControlStaticTextTextTag, 4, "Less") != dataNotSupported) {
+                printf("CreateStaticTextControl: the text data is wrong\n");
+                failures++;
+            }
+            if (copied) CFRelease(copied);
+            DrawControls(window);
+            CFRelease(groupTitle);
+            CFRelease(words);
         }
         DisposeWindow(window);
         if (IsValidControlHandle(late)) {
