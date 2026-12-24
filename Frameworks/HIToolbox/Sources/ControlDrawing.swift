@@ -1,0 +1,139 @@
+// Drawing and tracking controls in the 32-bit HIToolbox, off Apple
+// platforms. GraphiteControls draws a control in its window's port, the
+// GraphiteWindows port over the same buffer as the window's QuickDraw port;
+// HIToolboxPrivate's ControlTrack does TrackControl's work as the window
+// tracking calls' mouse moves. These functions find the window, convert
+// points and call the program's action procedures.
+#if !canImport(Darwin) && !_pointerBitWidth(_64)
+import Foundation
+import GraphiteCore
+import Graphite2D
+import GraphiteControls
+import GraphiteWindows
+import HIToolboxPrivate
+import HIToolboxHeaders
+
+private typealias ActionProcedure = @convention(c) (OpaquePointer?, Int16) -> Void
+
+private func model(_ control: OpaquePointer?) -> ControlModel? {
+    control.flatMap { ControlRegistry.shared.model(at: UInt(bitPattern: UnsafeRawPointer($0))) }
+}
+
+private func window(of model: ControlModel) -> WindowModel? {
+    windowModel(OpaquePointer(bitPattern: model.window))
+}
+
+/// Draws a control in a port: GraphiteControls' look for the standard
+/// kinds.
+private func draw(_ model: ControlModel, in port: Port) {
+    model.control.draw(in: port)
+}
+
+/// Draws a control again in its window, if it is shown, as the calls that
+/// change one do.
+func redrawControl(_ model: ControlModel) {
+    guard model.control.isVisibleInHierarchy, let owner = window(of: model) else { return }
+    for each in ControlRegistry.shared.drawingOrder(from: model) { draw(each, in: owner.window.port) }
+}
+
+/// Erases a control that was hidden and asks its window to draw the place
+/// again.
+func eraseControl(_ model: ControlModel) {
+    guard let owner = window(of: model) else { return }
+    owner.window.port.perform(.erase, rect: model.control.bounds)
+    owner.window.invalidate(model.control.bounds)
+}
+
+@c(DrawControls)
+public func drawControls(_ window: OpaquePointer?) {
+    guard let owner = windowModel(window) else { return }
+    for each in ControlRegistry.shared.drawingOrder(of: owner.address) { draw(each, in: owner.window.port) }
+}
+
+@c(Draw1Control)
+public func draw1Control(_ control: OpaquePointer?) {
+    guard let found = model(control) else { return }
+    redrawControl(found)
+}
+
+/// UpdateControls: the controls that touch the region, or all of them for
+/// none.
+@c(UpdateControls)
+public func updateControls(_ window: OpaquePointer?, _ region: RgnHandle?) {
+    guard let owner = windowModel(window) else { return }
+    var limit: GraphiteCore.Rect?
+    if let region {
+        var bounds = HIToolboxHeaders.Rect()
+        _ = GetRegionBounds(region, &bounds)
+        limit = GraphiteCore.Rect(top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right)
+    }
+    for each in ControlRegistry.shared.drawingOrder(of: owner.address)
+    where limit.map({ each.control.bounds.intersects($0) }) ?? true {
+        draw(each, in: owner.window.port)
+    }
+}
+
+/// DrawControlInCurrentPort: in the current port when it is a window's,
+/// else in the control's own window.
+@c(DrawControlInCurrentPort)
+public func drawControlInCurrentPort(_ control: OpaquePointer?) {
+    guard let found = model(control) else { return }
+    var current: GrafPtr?
+    GetPort(&current)
+    let target = WindowList.shared.model(withPort: UInt(bitPattern: current.map { UnsafeRawPointer($0) })) ?? window(of: found)
+    guard let target, found.control.isVisibleInHierarchy else { return }
+    for each in ControlRegistry.shared.drawingOrder(from: found) { draw(each, in: target.window.port) }
+}
+
+/// IdleControls: the standard controls here have nothing to do while
+/// idle.
+@c(IdleControls)
+public func idleControls(_ window: OpaquePointer?) {}
+
+// MARK: Tracking
+
+/// The action procedure TrackControl calls: none for NULL, the control's
+/// own for -1, else the one given.
+private func actionProcedure(_ action: UnsafeRawPointer?, of model: ControlModel) -> ActionProcedure? {
+    let address = UInt(bitPattern: action)
+    let chosen = address == UInt.max ? model.action : address
+    return UnsafeRawPointer(bitPattern: chosen).map { unsafeBitCast($0, to: ActionProcedure.self) }
+}
+
+private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ action: UnsafeRawPointer?) -> Int16 {
+    guard let found = model(control), let owner = window(of: found) else { return 0 }
+    let origin = owner.window.uncollapsedContentBounds
+    func local(_ point: GraphiteCore.Point) -> GraphiteCore.Point {
+        GraphiteCore.Point(v: point.v &- origin.top, h: point.h &- origin.left)
+    }
+    let tracking = ControlTrack(model: found, start: GraphiteCore.Point(v: start.v, h: start.h))
+    guard tracking.part != 0 else { return 0 }
+    let procedure = actionProcedure(action, of: found)
+    func update(_ due: Int16?) {
+        if tracking.needsDrawing {
+            redrawControl(found)
+            tracking.drew()
+        }
+        if let due, let procedure { procedure(control, due) }
+    }
+    update(tracking.start())
+    let global = GraphiteCore.Point(v: start.v &+ origin.top, h: start.h &+ origin.left)
+    let end = followMouse(from: global) { point in update(tracking.move(to: local(point))) }
+    let part = tracking.end(at: local(end))
+    update(nil)
+    return part
+}
+
+@c(TrackControl)
+public func trackControl(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ action: UnsafeRawPointer?) -> Int16 {
+    track(control, start, action)
+}
+
+/// HandleControlClick: TrackControl's work; the standard controls take no
+/// modifiers.
+@c(HandleControlClick)
+public func handleControlClick(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ modifiers: UInt16,
+                               _ action: UnsafeRawPointer?) -> Int16 {
+    track(control, start, action)
+}
+#endif
