@@ -9,5 +9,3 @@ __attribute__((noreturn, unused)) static void Stop(const char *name) {
     abort();
 }
 
-enum BLAS_THREADING BLASGetThreading(void) { Stop(__func__); }
-int BLASSetThreading(const enum BLAS_THREADING threading) { Stop(__func__); }
