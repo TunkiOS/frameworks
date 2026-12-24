@@ -20,7 +20,7 @@ private let itemNotControl: Int16 = -30596
 
 private typealias UserItemProcedure = @convention(c) (OpaquePointer?, Int16) -> Void
 
-func model(_ dialog: OpaquePointer?) -> DialogModel? {
+private func model(_ dialog: OpaquePointer?) -> DialogModel? {
     dialog.flatMap { DialogRegistry.shared.model(ofWindow: UInt(bitPattern: UnsafeRawPointer($0))) }
 }
 
@@ -32,7 +32,7 @@ private func rect(_ rect: GraphiteCore.Rect) -> HIToolboxHeaders.Rect {
     HIToolboxHeaders.Rect(top: rect.top, left: rect.left, bottom: rect.bottom, right: rect.right)
 }
 
-func pascal(_ string: UnsafePointer<UInt8>?) -> PascalString {
+private func pascal(_ string: UnsafePointer<UInt8>?) -> PascalString {
     guard let string else { return PascalString() }
     return PascalString(bytes: UnsafeBufferPointer(start: string + 1, count: Int(string[0])))
 }
@@ -45,7 +45,7 @@ private func write(_ text: PascalString, to output: UnsafeMutablePointer<UInt8>?
 }
 
 /// A handle's bytes, or none for NULL.
-func bytes(of handle: Handle?) -> [UInt8] {
+private func bytes(of handle: Handle?) -> [UInt8] {
     guard let handle, let block = handle.pointee else { return [] }
     let size = max(Int(HIToolboxHeaders.GetHandleSize(handle)), 0)
     return Array(UnsafeRawBufferPointer(start: UnsafeRawPointer(block), count: size))
@@ -60,6 +60,12 @@ private func setBytes(_ bytes: [UInt8], of handle: Handle) {
 private func handle(at address: UInt) -> Handle? {
     Handle(bitPattern: address)
 }
+
+/// The helpers above, for DialogEvents.swift.
+func dialogModel(_ dialog: OpaquePointer?) -> DialogModel? { model(dialog) }
+func dialogString(_ string: UnsafePointer<UInt8>?) -> PascalString { pascal(string) }
+func handleBytes(_ handle: Handle?) -> [UInt8] { bytes(of: handle) }
+func drawDialogItem(_ found: DialogModel, _ number: Int) { drawItem(found, number) }
 
 // MARK: Making and disposing
 
@@ -381,7 +387,7 @@ private func drawUserItem(_ found: DialogModel, _ number: Int) {
     if let previous { SetPort(previous) }
 }
 
-func drawItem(_ found: DialogModel, _ number: Int) {
+private func drawItem(_ found: DialogModel, _ number: Int) {
     guard let owner = windowModel(OpaquePointer(bitPattern: found.window)) else { return }
     found.dialog.drawItem(number, in: owner.window.port)
     drawUserItem(found, number)
