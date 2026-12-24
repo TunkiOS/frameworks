@@ -25,6 +25,40 @@ them:
 
     arch -x86_64 Scripts/test-implemented-framework.sh UIKit
 
+`FRAMEWORK_TEST_TARGET` does the same without running the compiler under
+Rosetta, and reaches the other targets:
+
+    FRAMEWORK_TEST_TARGET=x86_64-apple-ios18.0-macabi Scripts/test-implemented-framework.sh UIKit
+    FRAMEWORK_TEST_TARGET=arm64-apple-ios18.0 Scripts/test-implemented-framework.sh UIKit
+    FRAMEWORK_TEST_TARGET=arm64-apple-ios18.0 Scripts/test-uikit-headers.sh
+    Scripts/test-uikit-abi.sh arm64-apple-ios18.0
+
+- **Intel Mac Catalyst** runs the whole test program and the header programs.
+  One expectation differs there and is written for both: Objective-C's `BOOL`
+  is a `signed char`, so a method's type encoding and a property's attributes
+  have `c` where arm64 has `B` (`Tests/UnsignedIntegerTests.swift`,
+  `Tests/PropertyAttributeTests.swift`), as the system's UIKit reports under
+  Rosetta.
+- **iOS and its simulator** are compiled and linked, not run: an iOS program
+  does not start on a Mac (the system stops it as it is launched), and a
+  simulator program needs a simulator runtime, which was not installed where
+  this was written (`xcrun simctl list runtimes` was empty, so there was no
+  `dyld_sim` to load it). The test program and the header programs are built
+  against the framework for those targets, the Swift header tests compare the
+  compiler's diagnostics with the ones the SDK's UIKit gives, and the Swift 6
+  files are type-checked. Where a simulator is booted,
+  `FRAMEWORK_TEST_SIMULATOR=booted` runs the programs in it with this
+  framework in place of the system's; that path has not been run yet, so the
+  tests' expectations are still those of Mac Catalyst 27.0 alone.
+- **`Scripts/test-uikit-abi.sh <target>`** compares the build with the SDK's
+  declarations and exports and fails on a difference that
+  `Tests/ABI/known-gaps-ios.txt` or `known-gaps-maccatalyst.txt` does not
+  list. The iOS comparison shows what the Mac Catalyst one cannot: what the
+  SDK makes unavailable on Mac Catalyst is absent from its reference there.
+  A header test can say what only one platform reports, with
+  `expected-ios-error` or `expected-catalyst-error`
+  (`Tests/Headers/ConversationAvailability.swift`).
+
 What the library must keep to:
 
 - The framework's headers, not the SDK's, define `UIKit` while it builds, and
@@ -1647,6 +1681,19 @@ Declarations reported missing:
   `NSMenuToolbarItem`, `NSSharingServicePicker…`, `NSUIViewToolbarItem`),
   `UIPasteboardOptionConcealed` and
   `UIWindowSceneSessionRoleCameraCaptureAccessory` (see "Missing").
+
+For iOS (`arm64-apple-ios18.0`, and the simulator the same) the comparison
+also reports what the SDK leaves out of Mac Catalyst:
+
+- `UITextFormattingViewControllerComponent`'s key and size are declared as
+  `NSString *` and `NSInteger`, where the SDK names
+  `UITextFormattingViewControllerComponentKey` and
+  `UITextFormattingViewControllerComponentSize`; the Swift overlay's
+  `component(_:_:)` passes raw values and changes with them.
+- 14 more Swift properties are computed here and stored in the SDK, with the
+  same accessors: those of `UITextFormattingViewController.FormattingStyle`
+  and `FormattingDescriptor`, and the two user-info keys of
+  `UIApplication.CategoryDefaultError`.
 
 The static inline functions and static constants of the headers are matched
 to the SDK's too: the scan names a static declaration of a header that is not
