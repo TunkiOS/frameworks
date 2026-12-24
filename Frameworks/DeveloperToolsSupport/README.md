@@ -1,7 +1,7 @@
 # DeveloperToolsSupport
 
-The Swift overlay of the `DeveloperToolsSupport` module: the framework
-Xcode's tools use within apps. It provides the design-time value functions
+The `DeveloperToolsSupport` framework, which Xcode's tools use within
+apps. It provides the design-time value functions
 (`__designTimeBoolean`, `__designTimeFloat`, `__designTimeInteger`,
 `__designTimeString`, `__designTimeApplyIncrementalValues`), which return
 their fallbacks; the library types (`LibraryItem`, `LibraryItem.Category`,
@@ -16,13 +16,13 @@ draw them. The declarations are the module's public API and binary
 interface; the bodies are this project's own, and are small, since the
 framework does nothing at run time beyond holding values.
 
-It is compiled as the module `DeveloperToolsSupport` over the SDK's
-framework, and has no support files:
+It is compiled as the module `DeveloperToolsSupport`, and has no support
+files:
 
-    OVERLAY_TARGET=x86_64-apple-macos15.0 Scripts/build-overlay.sh DeveloperToolsSupport <output directory>
+    FRAMEWORK_TARGET=x86_64-apple-macos15.0 Scripts/build-implemented-framework.sh DeveloperToolsSupport <output directory>
 
-which writes `libswiftDeveloperToolsSupport.dylib`, installed as
-`/usr/lib/swift/libswiftDeveloperToolsSupport.dylib`. It builds for macOS
+which writes `DeveloperToolsSupport.framework`, with the Swift module
+inside and the install name the SDK's stub has. It builds for macOS
 (x86_64 and arm64), iOS and the iOS simulator.
 
 `Scripts/check-overlay.sh` compares its symbols with the SDK's
