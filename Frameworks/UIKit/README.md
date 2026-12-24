@@ -560,6 +560,14 @@ What the library must keep to:
   restoration identifier and semantic content attribute under the keys nibs
   use, and `encodeWithCoder:` writes them, leaving out values at their
   defaults as the system does. Subclasses read only what `UIView` reads.
+- Appearance proxies: `+appearance` and its containment and trait forms on
+  `UIView` and `UIBarItem` record setters. A view takes them each time it
+  enters a window. The most specific proxy wins: any containment beats
+  none, then the container found farther out, then the longer chain, the
+  nearer class and a matching trait condition. A value the program set
+  itself, even nil, is never replaced. A bar's items take their proxies'
+  values into their own properties when the bar enters a window. That is
+  our own choice, not observed or documented iOS behaviour: see Missing.
 - Printing: `UIPrintInfo` (defaults, its dictionary, copying and archiving),
   `UIPrintPaper` (US Letter as the best paper for an empty list, else the
   smallest that fits), `UIPrintFormatter` and its text, markup and view
@@ -933,8 +941,13 @@ What is not written, and what each waits on:
   diffable reordering handlers called with transactions.
 - **Archives.** `UIViewController`'s coding, so tab bar controllers are not
   archived either; image configurations do not archive their traits.
-- **Not yet written.** Appearance proxies of bar items (no class has
-  `UIAppearance` proxies yet).
+- **Appearance proxies.** A bar item added to a bar that is already in a
+  window is styled only when the bar enters a window again. When and how
+  a proxy's value reaches a bar item is unconfirmed: the documentation only
+  marks the items' setters as appearance selectors, and on Mac Catalyst
+  27.0 the system leaves an item's own properties alone. What we do
+  instead (`runAppearanceBarItemDesignTests`) has not been compared with
+  iOS on a device or simulator.
 - **Text.** Touch and pointer editing gestures, drag and drop and data
   detection in text fields and views, typing into a search bar, TextKit
   typesetters, attachment views, vertical layout, hyphenation and text block
