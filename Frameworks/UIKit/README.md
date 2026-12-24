@@ -1523,14 +1523,6 @@ process with this framework alone such an object is left out.
 the headers and Swift interface with the SDK's. What it still reports, and
 why:
 
-- **Availability the SDK leaves to a category.** The SDK gives `UIView` and
-  `UIGestureRecognizer` availability but declares their members in
-  categories that have none. Here the members are in the class's own
-  interface, which they would inherit availability from, so the classes are
-  left without it. For the same reason `UICollectionViewLayout`'s layout
-  methods and `UIColor`'s `darkTextColor` and `lightTextColor` carry their
-  class's. Splitting them into categories means splitting their Swift
-  `@implementation`s the same way.
 - **Property attributes at run time.** `UIApplication`'s three status bar
   properties, `UIViewController.parentViewController`,
   `UITabBarController.selectedViewController`, `UIBarButtonItem.buttonGroup`,
@@ -1550,6 +1542,16 @@ why:
   `NSString *` where the SDK has AppKit's `NSToolbarItemIdentifier`;
   `UIResponder` does not adopt AppKit's `NSTouchBarProvider`. Importing it
   is not possible yet: see "Missing on Mac Catalyst only" above.
+
+Members the SDK declares in a category that has no availability are in the
+same category here, so that they do not take their class's: `UIView`'s
+`UIViewGeometry`, `UIViewHierarchy` and `UIViewRendering`,
+`UIGestureRecognizer`'s `UIGestureRecognizerProtected`,
+`UICollectionViewLayout`'s `UISubclassingHooks`, and `UIColorSystemColors`
+for `UIColor`'s `lightTextColor` and `darkTextColor`. Each has its own
+`@objc(Category) @implementation` extension in the class's source file; the
+selectors and the exported symbols are the same as with one interface
+(`CategoryPlacementTests.swift`).
 
 Where the SDK declares a member non-null but the system answers nil, the
 member is declared in a category with the SDK's type, and the class's own
