@@ -225,7 +225,7 @@ API_AVAILABLE(macCatalyst(13.0)) NS_SWIFT_UI_ACTOR
 /// Whether the window may become the key window; true unless a subclass says otherwise.
 @property (nonatomic, readonly) BOOL canBecomeKeyWindow NS_SWIFT_NAME(canBecomeKey) API_AVAILABLE(ios(15.0));
 /// Whether a Mac window may grow to fit its content; no at first.
-@property (nonatomic, setter=setCanResizeToFitContent:) BOOL canResizeToFitContent API_AVAILABLE(macCatalyst(13.1));
+@property (nonatomic, setter=setCanResizeToFitContent:) BOOL canResizeToFitContent API_AVAILABLE(ios(2.0), macCatalyst(13.1)) API_UNAVAILABLE(watchos);
 @end
 
 /// Posted when the user locks or hides the app with authentication.
