@@ -124,8 +124,10 @@ extension UITabBarController {
         }
     }
 
-    /// The selected controller. Setting a controller that is not a tab raises an exception.
-    @objc unowned(unsafe) var selectedViewController: UIViewController? {
+    /// The selected controller, read and set through selectedViewController
+    /// (UnretainedReferences.m). Setting a controller that is not a tab raises
+    /// an exception.
+    @objc(_compatSelectedViewController) private var compatSelectedViewController: UIViewController? {
         get {
             guard let list = record.list, list.indices.contains(record.index) else { return nil }
             return list[record.index]
