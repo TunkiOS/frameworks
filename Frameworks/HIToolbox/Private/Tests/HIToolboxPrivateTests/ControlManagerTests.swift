@@ -1,0 +1,98 @@
+import Testing
+import GraphiteCore
+import GraphiteControls
+@testable import HIToolboxPrivate
+
+// The Control Manager's rules over GraphiteControls, from the Control
+// Manager reference: highlighting, hit testing, the root control, and
+// disposing of controls with what is embedded in them.
+
+@Suite struct ControlManagerTests {
+
+    private let window: UInt = 0x1000
+    private let button = Rect(top: 10, left: 10, bottom: 30, right: 80)
+
+    private func model(_ address: UInt, _ rect: Rect, kind: ControlKind = .button,
+                       in registry: ControlRegistry) -> ControlModel {
+        let made = ControlModel(address: address, window: window, control: Control(kind: kind, bounds: rect), procID: kind.definitionID)
+        registry.add(made)
+        return made
+    }
+
+    @Test func highlightingFollowsTheReference() {
+        let registry = ControlRegistry()
+        let made = model(1, button, in: registry)
+        #expect(made.hilite == 0)
+        made.setHilite(10)
+        #expect(made.hilite == 10)
+        made.setHilite(255)
+        #expect(made.hilite == 255 && !made.control.isActive)
+        made.setHilite(0)
+        #expect(made.hilite == 0 && made.control.isActive)
+        made.setHilite(254)
+        #expect(made.hilite == 254 && !made.control.isEnabled)
+        made.control.enable()
+        made.control.deactivate()
+        #expect(made.hilite == 255)
+    }
+
+    @Test func hiddenOrInactiveControlsAreNotHit() {
+        let registry = ControlRegistry()
+        let made = model(1, button, in: registry)
+        let inside = Point(v: 20, h: 20)
+        #expect(made.part(at: inside) == 10)
+        #expect(registry.find(at: inside, in: window)?.model === made)
+        made.control.deactivate()
+        #expect(made.part(at: inside) == 0)
+        #expect(registry.find(at: inside, in: window) == nil)
+        made.control.activate()
+        made.control.hide()
+        #expect(made.part(at: inside) == 0)
+        #expect(made.part(at: Point(v: 50, h: 50)) == 0)
+    }
+
+    @Test func theRootIsMadeOnlyInAnEmptyWindow() throws {
+        let registry = ControlRegistry()
+        let root = try registry.makeRoot(window: window, address: 9)
+        #expect(registry.root(of: window) === root)
+        #expect(throws: ToolboxStatus(-30587)) { try registry.makeRoot(window: window, address: 10) }
+
+        let other = ControlRegistry()
+        _ = model(1, button, in: other)
+        #expect(throws: ToolboxStatus(-30589)) { try other.makeRoot(window: window, address: 9) }
+        #expect(other.root(of: window) == nil)
+    }
+
+    @Test func disposingAContainerFreesWhatIsInItFirst() throws {
+        let registry = ControlRegistry()
+        let root = try registry.makeRoot(window: window, address: 9)
+        let first = model(1, button, in: registry)
+        let second = model(2, Rect(top: 40, left: 10, bottom: 60, right: 80), kind: .checkBox, in: registry)
+        #expect(first.control.superControl === root.control && second.control.superControl === root.control)
+        #expect(registry.remove(root) == [1, 2, 9])
+        #expect(registry.model(at: 1) == nil && registry.root(of: window) == nil)
+        #expect(registry.list(of: window).count == 0)
+    }
+
+    @Test func killingAWindowsControlsFreesEveryOne() {
+        let registry = ControlRegistry()
+        _ = model(1, button, in: registry)
+        _ = model(2, Rect(top: 40, left: 10, bottom: 60, right: 80), in: registry)
+        #expect(Set(registry.removeAll(ofWindow: window)) == [1, 2])
+        #expect(registry.list(of: window).count == 0)
+    }
+
+    @Test func controlsAreFoundByTheirID() {
+        let registry = ControlRegistry()
+        let made = model(1, button, in: registry)
+        made.control.identifier = (FourCharCode(rawValue: 0x6162_6364), 7)
+        #expect(registry.control(signature: 0x6162_6364, id: 7, in: window) === made)
+        #expect(registry.control(signature: 0x6162_6364, id: 8, in: window) == nil)
+    }
+
+    @Test func sixteenBitValuesArePinned() {
+        #expect(ControlModel.short(70_000) == Int16.max)
+        #expect(ControlModel.short(-70_000) == Int16.min)
+        #expect(ControlModel.short(12) == 12)
+    }
+}
