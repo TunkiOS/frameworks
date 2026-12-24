@@ -284,7 +284,7 @@ NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0), macCatalyst(18.0)) @interface UISh
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
-@interface UITabBarController (UIKitDeclared)
+@interface UITabBarController (UIKitDeclared) <NSCoding>
 @property (nonatomic, strong, nullable) UITabAccessory *bottomAccessory API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @property (nonatomic, strong, readonly) UILayoutGuide *contentLayoutGuide API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @property (nonatomic, copy, nullable) NSString *customizationIdentifier API_AVAILABLE(ios(18.0), macCatalyst(18.0));
