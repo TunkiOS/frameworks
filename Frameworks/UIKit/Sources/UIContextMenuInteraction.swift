@@ -19,16 +19,18 @@ extension UIContextMenuInteraction {
     /// -[UIContextMenuInteraction menuAppearance], pinned by runMenuTests.
     @objc var menuAppearance: UIContextMenuInteraction.appearance { .rich }
 
-    /// The view the interaction was added to.
-    @objc var view: UIView? { interactionRecord.view }
+    /// The view the interaction was added to, held weakly; read through view
+    /// (UnretainedReferences.m).
+    @objc(_compatInteractionView) private var compatInteractionView: UIView? { interactionRecord.view }
 
-    /// A view losing the interaction puts its menu away.
-    @objc(willMoveToView:) func willMove(to view: UIView?) {
+    /// A view losing the interaction puts its menu away; called by
+    /// willMoveToView: (UnretainedReferences.m).
+    @objc(_compatWillMoveToView:) private func compatWillMove(to view: UIView?) {
         if view == nil { dismissMenu() }
     }
 
-    /// Remembers the view.
-    @objc(didMoveToView:) func didMove(to view: UIView?) {
+    /// Remembers the view; called by didMoveToView: (UnretainedReferences.m).
+    @objc(_compatDidMoveToView:) private func compatDidMove(to view: UIView?) {
         interactionRecord.view = view
     }
 
