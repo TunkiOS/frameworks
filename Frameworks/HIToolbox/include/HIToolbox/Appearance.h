@@ -2187,6 +2187,30 @@ extern Boolean GetThemeWindowRegionHit(ThemeWindowType flavor, const Rect *inCon
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Theme text and fonts.
+
+/// A theme font's family name, size and style.
+extern OSStatus GetThemeFont(ThemeFontID inFontID, ScriptCode inScript, Str255 outFontName, SInt16 *outFontSize, Style *outStyle);
+
+/// Sets the current port in a theme font.
+extern OSStatus UseThemeFont(ThemeFontID inFontID, ScriptCode inScript);
+
+/// How far the theme text's shadow reaches: nowhere.
+extern OSStatus GetThemeTextShadowOutset(ThemeFontID inFontID, ThemeDrawState inState, Rect *outOutset);
+
+/// How big text is in a theme font.
+extern OSStatus GetThemeTextDimensions(CFStringRef inString, ThemeFontID inFontID, ThemeDrawState inState, Boolean inWrapToWidth, Point *ioBounds, SInt16 *outBaseline);
+
+/// Draws text in a theme font in a rectangle of the current port.
+extern OSStatus DrawThemeTextBox(CFStringRef inString, ThemeFontID inFontID, ThemeDrawState inState, Boolean inWrapToWidth, const Rect *inBoundingBox, SInt16 inJust, CGContextRef inContext);
+
+/// Cuts a string to fit a width, with an ellipsis.
+extern OSStatus TruncateThemeText(CFMutableStringRef inString, ThemeFontID inFontID, ThemeDrawState inState, SInt16 inPixelWidthLimit, TruncCode inTruncWhere, Boolean *outTruncated);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

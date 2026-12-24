@@ -212,7 +212,6 @@ OSErr (DragPreScroll)(DragRef theDrag, SInt16 dH, SInt16 dV) { return unimplemen
 OSStatus (DrawThemeMenuBackground)(const Rect *inMenuRect, ThemeMenuType inMenuType) { return unimplemented; }
 OSStatus (DrawThemeScrollBarDelimiters)(ThemeWindowType flavor, const Rect *inContRect, ThemeDrawState state, ThemeWindowAttributes attributes) { return unimplemented; }
 OSStatus (DrawThemeStandaloneNoGrowBox)(Point origin, ThemeGrowDirection growDirection, Boolean isSmall, ThemeDrawState state) { return unimplemented; }
-OSStatus (DrawThemeTextBox)(CFStringRef inString, ThemeFontID inFontID, ThemeDrawState inState, Boolean inWrapToWidth, const Rect *inBoundingBox, SInt16 inJust, CGContextRef inContext) { return unimplemented; }
 OSStatus (DrawThemeTitleBarWidget)(ThemeWindowType flavor, const Rect *contRect, ThemeDrawState state, const ThemeWindowMetrics *metrics, ThemeWindowAttributes attributes, ThemeTitleBarWidget widget) { return unimplemented; }
 OSErr (DumpControlHierarchy)(WindowRef inWindow, const FSSpec *inDumpFile) { return unimplemented; }
 Boolean (EnableDataBrowserEditCommand)(ControlRef browser, DataBrowserEditCommand command) { HIToolboxPlaceholder(__func__); }
@@ -338,9 +337,6 @@ ComponentResult (GetTextServiceMenu)(ComponentInstance ts, MenuRef *serviceMenu)
 ComponentResult (GetTextServiceProperty)(ComponentInstance ts, TextServicePropertyTag inPropertyTag, TextServicePropertyValue *outPropertyValue) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetTheme)(Collection ioCollection) { return unimplemented; }
 OSStatus (GetThemeAccentColors)(CTabHandle *outColors) { return unimplemented; }
-OSStatus (GetThemeFont)(ThemeFontID inFontID, ScriptCode inScript, Str255 outFontName, SInt16 *outFontSize, Style *outStyle) { return unimplemented; }
-OSStatus (GetThemeTextDimensions)(CFStringRef inString, ThemeFontID inFontID, ThemeDrawState inState, Boolean inWrapToWidth, Point *ioBounds, SInt16 *outBaseline) { return unimplemented; }
-OSStatus (GetThemeTextShadowOutset)(ThemeFontID inFontID, ThemeDrawState inState, Rect *outOutset) { return unimplemented; }
 OSErr (GetTranslationExtensionName)(const FileTranslationSpec *translationMethod, Str31 extensionName) { return unimplemented; }
 EventTargetRef (GetUserFocusEventTarget)(void) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetWindowContentPattern)(WindowRef window, PixPatHandle outPixPat) { return unimplemented; }
@@ -1126,7 +1122,6 @@ OSStatus (TrackMouseRegion)(GrafPtr inPort, RgnHandle inRegion, Boolean *ioWasIn
 OSStatus (TrackWindowProxyFromExistingDrag)(WindowRef window, Point startPt, DragRef drag, RgnHandle inDragOutlineRgn) { return unimplemented; }
 OSErr (TranslateFile)(const FSSpec *sourceDocument, const FSSpec *destinationDocument, const FileTranslationSpec *howToTranslate) { return unimplemented; }
 OSErr (TranslateScrap)(GetScrapDataUPP sourceDataGetter, void *sourceDataGetterRefCon, ScrapType destinationFormat, Handle destinationData, short progressDialogID) { return unimplemented; }
-OSStatus (TruncateThemeText)(CFMutableStringRef inString, ThemeFontID inFontID, ThemeDrawState inState, SInt16 inPixelWidthLimit, TruncCode inTruncWhere, Boolean *outTruncated) { return unimplemented; }
 void (TypeSelectClear)(TypeSelectRecord *tsr) { HIToolboxPlaceholder(__func__); }
 short (TypeSelectCompare)(const TypeSelectRecord *tsr, ScriptCode testStringScript, StringPtr testStringPtr) { HIToolboxPlaceholder(__func__); }
 short (TypeSelectFindItem)(const TypeSelectRecord *tsr, short listSize, TSCode selectMode, IndexToStringUPP getStringProc, void *yourDataPtr) { HIToolboxPlaceholder(__func__); }
@@ -1138,7 +1133,6 @@ OSErr (UpdateDragHilite)(DragRef theDrag, RgnHandle updateRgn) { return unimplem
 OSStatus (UpdateStandardFontMenu)(MenuRef menu, ItemCount *outHierMenuCount) { return unimplemented; }
 OSErr (UpdateTranslationProgress)(TranslationRefNum refNum, short percentDone, Boolean *canceled) { return unimplemented; }
 OSErr (UseInputWindow)(TSMDocumentID idocID, Boolean useWindow) { return unimplemented; }
-OSStatus (UseThemeFont)(ThemeFontID inFontID, ScriptCode inScript) { return unimplemented; }
 Boolean (WaitMouseMoved)(Point initialGlobalMouse) { HIToolboxPlaceholder(__func__); }
 OSStatus (WindowPathSelect)(WindowRef window, MenuRef menu, SInt32 *outMenuResult) { return unimplemented; }
 OSErr (ZoomRects)(const Rect *fromRect, const Rect *toRect, SInt16 zoomSteps, ZoomAcceleration acceleration) { return unimplemented; }

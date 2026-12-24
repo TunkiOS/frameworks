@@ -1206,6 +1206,58 @@ int main(int argc, char **argv) {
             failures++;
         }
     }
+    {
+        // Theme text: fonts, measuring, wrapping, cutting and drawing.
+        Rect themeContent = { 60, 60, 260, 300 };
+        WindowRef themeWindow = NULL;
+        Str255 themeFontName;
+        SInt16 themeFontSize = 0;
+        Style themeFontStyle = 9;
+        OSStatus fontStatus = GetThemeFont(kThemeSystemFont, -1, themeFontName, &themeFontSize, &themeFontStyle);
+        if (fontStatus != noError || themeFontSize != 13 || themeFontStyle != 0 || themeFontName[0] == 0
+            || GetThemeFont(9999, -1, themeFontName, &themeFontSize, &themeFontStyle) != -50) {
+            printf("GetThemeFont: the system font is wrong\n");
+            failures++;
+        }
+        if (CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &themeContent, &themeWindow) == noError) {
+            SetPortWindowPort(themeWindow);
+            UseThemeFont(kThemeSmallSystemFont, -1);
+            GrafPtr themePort = NULL;
+            GetPort(&themePort);
+            CFStringRef words = CFStringCreateWithCString(NULL, "one two three four five six", kCFStringEncodingUTF8);
+            Point one = { 0, 0 }, wrapped = { 0, 60 };
+            SInt16 oneBaseline = 0, wrappedBaseline = 0;
+            GetThemeTextDimensions(words, kThemeSystemFont, kThemeStateActive, false, &one, &oneBaseline);
+            GetThemeTextDimensions(words, kThemeSystemFont, kThemeStateActive, true, &wrapped, &wrappedBaseline);
+            if (GetPortTextSize(themePort) != 11 || one.v <= 0 || one.h <= 60 || oneBaseline >= 0 || wrapped.h != 60
+                || wrapped.v < 2 * one.v || wrappedBaseline >= oneBaseline) {
+                printf("GetThemeTextDimensions: the sizes are wrong\n");
+                failures++;
+            }
+            CFMutableStringRef cut = CFStringCreateMutableCopy(NULL, 0, words);
+            Boolean wasCut = false, shortCut = true;
+            TruncateThemeText(cut, kThemeSystemFont, kThemeStateActive, 50, 0, &wasCut);
+            Point cutSize = { 0, 0 };
+            GetThemeTextDimensions(cut, kThemeSystemFont, kThemeStateActive, false, &cutSize, NULL);
+            CFMutableStringRef fits = CFStringCreateMutableCopy(NULL, 0, CFSTR("hi"));
+            TruncateThemeText(fits, kThemeSystemFont, kThemeStateActive, 200, 0, &shortCut);
+            if (!wasCut || cutSize.h > 50 || CFStringGetLength(cut) >= CFStringGetLength(words) || shortCut
+                || CFStringGetLength(fits) != 2) {
+                printf("TruncateThemeText: the cut is wrong\n");
+                failures++;
+            }
+            Rect themeBox = { 10, 10, 60, 70 };
+            if (DrawThemeTextBox(words, kThemeSystemFont, kThemeStateActive, true, &themeBox, teJustCenter, NULL) != noError
+                || GetPortTextSize(themePort) != 11) {
+                printf("DrawThemeTextBox: drawing changed the port's font\n");
+                failures++;
+            }
+            CFRelease(cut);
+            CFRelease(fits);
+            CFRelease(words);
+            DisposeWindow(themeWindow);
+        }
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

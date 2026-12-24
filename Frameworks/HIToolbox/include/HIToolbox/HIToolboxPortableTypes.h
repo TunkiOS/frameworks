@@ -470,6 +470,8 @@ typedef long (*ProcPtr)(void);
 typedef ProcPtr UniversalProcPtr;
 /// A character passed to a call, widened to a short.
 typedef short CharParameter;
+/// Where text is cut to fit: truncEnd or truncMiddle.
+typedef short TruncCode;
 #include <HIToolbox/HIToolboxPortableTypes32.h>
 /// The number the window server knows a window by.
 typedef uint32_t CGWindowID;
@@ -578,6 +580,10 @@ typedef struct FontInfo FontInfo;
 extern void GetFontInfo(FontInfo *info);
 /// A character's width in the current port's font.
 extern short CharWidth(short ch);
+/// How wide bytes of text are in the current port's font.
+extern short TextWidth(const void *textBuf, short firstByte, short byteCount);
+/// Makes a region the intersection of two.
+extern void SectRgn(RgnHandle srcRgnA, RgnHandle srcRgnB, RgnHandle dstRgn);
 /// Moves a rectangle by a distance.
 extern void OffsetRect(Rect *r, short dh, short dv);
 /// Fills a rectangle with the current port's background.
