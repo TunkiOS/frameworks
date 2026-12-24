@@ -123,9 +123,8 @@ Fonts:
   fonts, where the machine has them.
 - PingFang's underlines are at another height, and its glyphs' boxes differ a
   little.
-- Letters of a variable font move the pen by whole units of the font, so a word
-  in a weight of the system's font may be a few hundredths of a point from the
-  system's width.
+- Pairs that Skia kerns in its other weights are a little apart from the
+  system's.
 - The system's font has all its widths, but its symbolic trait for condensed
   makes a bold one semi-condensed too, where the system gives another family.
 - A number of a character collection counts only in fonts whose glyphs are
