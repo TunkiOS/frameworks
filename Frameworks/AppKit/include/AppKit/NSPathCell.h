@@ -26,7 +26,7 @@ API_AVAILABLE(macos(10.5)) NS_SWIFT_UI_ACTOR
 /// The message sent to the target on a double click.
 @property (nullable) SEL doubleAction;
 /// The color behind the path, or nil for none.
-@property (nullable, copy) NSColor *backgroundColor;
+@property (nullable, copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// The text shown with no path.
 @property (nullable, copy) NSString *placeholderString;
 /// The styled text shown with no path.
