@@ -50,7 +50,7 @@ CT_EXPORT void CTRunGetGlyphs(CTRunRef run, CFRange range, CGGlyph buffer[_Nonnu
 CT_EXPORT const CGPoint *_Nullable CTRunGetPositionsPtr(CTRunRef run)
     CT_AVAILABLE(macos(10.5), ios(3.2), watchos(2.0), tvos(9.0));
 
-/// Copies glyph positions, relative to the line's start.
+/// Copies glyph positions, relative to the line's start and before the run's text matrix, which a program draws them with.
 CT_EXPORT void CTRunGetPositions(CTRunRef run, CFRange range, CGPoint buffer[_Nonnull])
     CT_AVAILABLE(macos(10.5), ios(3.2), watchos(2.0), tvos(9.0));
 
