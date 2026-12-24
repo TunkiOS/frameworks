@@ -1,6 +1,6 @@
 # MusicKit
 
-The Swift overlay of the `MusicKit` module: `MusicAuthorization` and its
+The `MusicKit` framework, in part: `MusicAuthorization` and its
 `Status`, `MusicSubscription`, the music items `Album`, `Playlist` and
 `Station` with `MusicItemID`, `PlayParameters` and the `MusicItem` and
 `PlayableMusicItem` protocols, and the player: `MusicPlayer` with its
@@ -9,20 +9,23 @@ Its declarations are the module's public API and binary interface, which
 programs built against the SDK link to; the code behind them is this
 project's own.
 
-It is compiled as the module `MusicKit` over the SDK's framework:
+Build it with:
 
-    OVERLAY_TARGET=x86_64-apple-macos15.0 Scripts/build-overlay.sh MusicKit <output directory>
+    FRAMEWORK_TARGET=x86_64-apple-macos15.0 Scripts/build-implemented-framework.sh MusicKit <output directory>
 
-which writes `libswiftMusicKit.dylib`, installed as
-`/usr/lib/swift/libswiftMusicKit.dylib`. It builds for all four targets:
-`x86_64-apple-macos15.0`, `arm64-apple-macos15.0`, `arm64-apple-ios18.0`
-and `x86_64-apple-ios18.0-simulator`.
+which writes `MusicKit.framework`, with the Swift module inside. Its binary
+has the install name the SDK's stub has: on macOS and Mac Catalyst
+`/System/Library/Frameworks/MusicKit.framework/Versions/A/MusicKit`, on iOS
+and its simulator `/System/Library/Frameworks/MusicKit.framework/MusicKit`.
+It builds for all four targets: `x86_64-apple-macos15.0`,
+`arm64-apple-macos15.0`, `arm64-apple-ios18.0` and
+`x86_64-apple-ios18.0-simulator`.
 
 ## The provider
 
-There is no Apple Music service in the overlay itself. A library loaded in
-the process may answer for it by exporting the C functions below; the
-overlay looks each one up by name in every image of the process
+There is no Apple Music service in the framework itself. A library loaded
+in the process may answer for it by exporting the C functions below; the
+framework looks each one up by name in every image of the process
 (`dlsym(RTLD_DEFAULT, name)`) when it needs it. Each function that is
 missing answers as if Apple Music were not there: access is `denied` (and
 requesting it answers `denied` at once), the subscription can do nothing,
@@ -53,7 +56,7 @@ throws.
     void musickit_provider_skip_to_next(void);
     void musickit_provider_skip_to_previous(void);
 
-How the overlay uses it:
+How the framework uses it:
 
 - `MusicAuthorization.currentStatus` and `request()` ask the provider.
 - `MusicSubscription.current` can play the catalog when access is
@@ -80,7 +83,7 @@ How the overlay uses it:
 `Package.swift` and `Tests/` are a SwiftPM package for running the tests
 natively on macOS, with no provider and with a stand-in one:
 
-    swift test --package-path Overlays/MusicKit
+    swift test --package-path Frameworks/MusicKit
 
 ## What it still lacks
 
@@ -99,7 +102,3 @@ framework is large. Missing are:
   entry, `MusicPlayer.Transition`, `SystemMusicPlayer`,
   `MusicSubscription.subscriptionUpdates` and `MusicSubscription.Error`;
 - the library, recommendations, token providers and the SwiftUI views.
-
-`include/module.modulemap` declares an empty `MusicKit` Clang module,
-because the SDK's framework is Swift-only and the build script compiles
-every overlay over an underlying module of its name.
