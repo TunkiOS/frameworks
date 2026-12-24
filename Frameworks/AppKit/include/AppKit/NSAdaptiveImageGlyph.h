@@ -4,6 +4,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// An image that sits in text as one glyph, sized to the font around it.
 /// Its content is a HEIC image holding the picture at several sizes; data
 /// that is not such an image is not kept.
@@ -21,5 +24,7 @@ API_UNAVAILABLE(macCatalyst) @interface NSAdaptiveImageGlyph : NSObject <CTAdapt
 /// The type of the content: HEIC.
 @property(readonly, class) UTType * _Nonnull contentType API_UNAVAILABLE(macCatalyst);
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END
