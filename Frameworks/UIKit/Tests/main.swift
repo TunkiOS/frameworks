@@ -134,5 +134,6 @@ MainActor.assumeIsolated { runProgramTraitTests() }
 MainActor.assumeIsolated { runPropertyAttributeTests() }
 MainActor.assumeIsolated { runGeometryFunctionNameTests() }
 runAlignmentNumberingTests()
+runIsolationAttributeTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
