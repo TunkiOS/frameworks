@@ -146,11 +146,8 @@ public func fontTraits(_ font: OpaquePointer?) -> OpaquePointer? { retained(Nati
 @c(CTFontCopyDefaultCascadeListForLanguages)
 public func fontCascade(_ font: OpaquePointer?, _ languages: OpaquePointer?) -> OpaquePointer? {
     guard let font = NativeFont.of(font) else { return nil }
-    let codes = (object(languages, as: NSArray.self) as? [String] ?? []).map(languageCode)
-    let faces = FontCatalog.shared.fallbacks(for: font.font.typeface).map { face in (face, FontCatalog.shared.languages(of: face).map(languageCode)) }
-    func rank(_ face: (Typeface, [String])) -> Int { codes.firstIndex { code in code != "en" && face.1.contains(code) } ?? codes.count }
-    let sorted = faces.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }
-    return retained(bridged(sorted.map { NativeFontDescriptor(FontCatalog.entry($0.element.0)) }))
+    let faces = FontCatalog.shared.fallbacks(for: font.font.typeface, languages: object(languages, as: NSArray.self) as? [String])
+    return retained(bridged(faces.map { NativeFontDescriptor(FontCatalog.entry($0)) }))
 }
 
 // MARK: Names
