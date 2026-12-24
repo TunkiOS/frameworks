@@ -589,4 +589,163 @@ public func getControlCommandID(_ control: OpaquePointer?, _ output: UnsafeMutab
         return noError
     }
 }
+// MARK: Resources and other kinds
+
+/// GetNewControl: a control from the 'CNTL' resource of an ID, read through
+/// CarbonCore's Resource Manager and GraphiteControls' reading of its
+/// layout. NULL if no open file has it, it is too short, or its definition
+/// ID is not a standard kind's.
+@c(GetNewControl)
+public func getNewControl(_ id: Int16, _ window: OpaquePointer?) -> OpaquePointer? {
+    guard let owner = windowModel(window),
+          let handle = HIToolboxHeaders.GetResource(0x434E_544C, id), let block = handle.pointee else { return nil }
+    let size = Int(HIToolboxHeaders.GetHandleSize(handle))
+    let bytes = UnsafeRawBufferPointer(start: UnsafeRawPointer(block), count: max(size, 0))
+    guard let control = try? Control.make(bytes: bytes), let kind = control.kind,
+          let made = Controls.make(in: window, bounds: control.bounds, kind: kind, title: control.title,
+                                   procID: kind.definitionID) else { return nil }
+    _ = owner
+    made.control.maximum = control.maximum
+    made.control.minimum = control.minimum
+    made.control.value = control.value
+    made.reference = UInt(bitPattern: Int(control.reference))
+    if !control.isVisible { made.control.hide() }
+    redrawControl(made)
+    return pointer(made)
+}
+
+@c(CreateScrollBarControl)
+public func createScrollBarControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                   _ value: Int32, _ minimum: Int32, _ maximum: Int32, _ viewSize: Int32,
+                                   _ liveTracking: UInt8, _ action: UnsafeRawPointer?,
+                                   _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, nil, .scrollBar, output) { made in
+        made.control.minimum = minimum
+        made.control.maximum = maximum
+        made.control.value = value
+        made.viewSize = viewSize
+        made.action = UInt(bitPattern: action)
+    }
+}
+
+@c(GetControlViewSize)
+public func getControlViewSize(_ control: OpaquePointer?) -> Int32 {
+    model(control)?.viewSize ?? 0
+}
+
+@c(SetControlViewSize)
+public func setControlViewSize(_ control: OpaquePointer?, _ viewSize: Int32) {
+    guard let found = model(control) else { return }
+    found.viewSize = viewSize
+    redrawControl(found)
+}
+
+/// GetControlKind: Apple's signature and the kind's code, as a
+/// ControlKind record.
+@c(GetControlKind)
+public func getControlKind(_ control: OpaquePointer?, _ output: UnsafeMutableRawPointer?) -> Int32 {
+    with(control) { found in
+        guard let output else { return parameterError }
+        output.storeBytes(of: ControlModel.appleSignature, as: UInt32.self)
+        output.storeBytes(of: found.kindCode, toByteOffset: 4, as: UInt32.self)
+        return noError
+    }
+}
+
+// MARK: Properties
+
+private func status(_ body: () throws(ToolboxStatus) -> Void) -> Int32 {
+    do { try body() } catch { return error.status }
+    return noError
+}
+
+@c(SetControlProperty)
+public func setControlProperty(_ control: OpaquePointer?, _ creator: UInt32, _ tag: UInt32, _ size: UInt,
+                               _ buffer: UnsafeRawPointer?) -> Int32 {
+    with(control) { found in
+        guard size == 0 || buffer != nil else { return parameterError }
+        let bytes = buffer.map { Array(UnsafeRawBufferPointer(start: $0, count: Int(size))) } ?? []
+        return status { () throws(ToolboxStatus) in try found.properties.set(bytes, creator: creator, tag: tag) }
+    }
+}
+
+@c(GetControlProperty)
+public func getControlProperty(_ control: OpaquePointer?, _ creator: UInt32, _ tag: UInt32, _ size: UInt,
+                               _ actualSize: UnsafeMutablePointer<UInt>?, _ buffer: UnsafeMutableRawPointer?) -> Int32 {
+    with(control) { found in
+        status { () throws(ToolboxStatus) in
+            let bytes = try found.properties.value(creator: creator, tag: tag)
+            let count = min(bytes.count, Int(size))
+            if let buffer, count > 0 { bytes.withUnsafeBytes { buffer.copyMemory(from: $0.baseAddress!, byteCount: count) } }
+            actualSize?.pointee = UInt(count)
+        }
+    }
+}
+
+@c(GetControlPropertySize)
+public func getControlPropertySize(_ control: OpaquePointer?, _ creator: UInt32, _ tag: UInt32,
+                                   _ output: UnsafeMutablePointer<UInt>?) -> Int32 {
+    with(control) { found in
+        status { () throws(ToolboxStatus) in
+            output?.pointee = UInt(try found.properties.value(creator: creator, tag: tag).count)
+        }
+    }
+}
+
+@c(RemoveControlProperty)
+public func removeControlProperty(_ control: OpaquePointer?, _ creator: UInt32, _ tag: UInt32) -> Int32 {
+    with(control) { found in
+        status { () throws(ToolboxStatus) in try found.properties.remove(creator: creator, tag: tag) }
+    }
+}
+
+@c(GetControlPropertyAttributes)
+public func getControlPropertyAttributes(_ control: OpaquePointer?, _ creator: UInt32, _ tag: UInt32,
+                                         _ output: UnsafeMutablePointer<UInt32>?) -> Int32 {
+    with(control) { found in
+        status { () throws(ToolboxStatus) in
+            output?.pointee = try found.properties.attributes(creator: creator, tag: tag)
+        }
+    }
+}
+
+@c(ChangeControlPropertyAttributes)
+public func changeControlPropertyAttributes(_ control: OpaquePointer?, _ creator: UInt32, _ tag: UInt32,
+                                            _ set: UInt32, _ clear: UInt32) -> Int32 {
+    with(control) { found in
+        status { () throws(ToolboxStatus) in
+            try found.properties.changeAttributes(creator: creator, tag: tag, set: set, clear: clear)
+        }
+    }
+}
+
+// MARK: Keyboard focus
+
+/// errControlDoesntSupportFocus.
+private let doesntSupportFocus: Int16 = -30582
+
+/// SetKeyboardFocus: kControlFocusNoPart clears the focus; the standard
+/// kinds written here (buttons, checkboxes, radio buttons, scroll bars and
+/// pop-up menus) don't take it.
+@c(SetKeyboardFocus)
+public func setKeyboardFocus(_ window: OpaquePointer?, _ control: OpaquePointer?, _ part: Int16) -> Int16 {
+    guard windowModel(window) != nil else { return Int16(WindowStatus.invalidWindow) }
+    guard part != 0 else { return Int16(noError) }
+    guard model(control) != nil else { return Int16(ControlStatus.unknownControl) }
+    return doesntSupportFocus
+}
+
+/// GetKeyboardFocus: no control has the focus, since none here takes it.
+@c(GetKeyboardFocus)
+public func getKeyboardFocus(_ window: OpaquePointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int16 {
+    guard windowModel(window) != nil else { return Int16(WindowStatus.invalidWindow) }
+    guard let output else { return Int16(parameterError) }
+    output.pointee = nil
+    return Int16(noError)
+}
+
+@c(ClearKeyboardFocus)
+public func clearKeyboardFocus(_ window: OpaquePointer?) -> Int16 {
+    windowModel(window) == nil ? Int16(WindowStatus.invalidWindow) : Int16(noError)
+}
 #endif
