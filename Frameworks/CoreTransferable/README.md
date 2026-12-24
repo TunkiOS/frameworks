@@ -55,3 +55,7 @@ Swift symbols with the SDK's `CoreTransferable.tbd`. What the Swift API still la
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh CoreTransferable .build/scaffolds/CoreTransferable
 Scripts/check-scaffold.py CoreTransferable
 ```
+
+The check reports six Swift symbols that the SDK's stub does not list: the `body` of `DataRepresentation` and of
+`Never`, with their property descriptors, and the builder's `buildBlock` and `buildExpression`. The Swift API
+exports them with other signatures than the SDK's.
