@@ -17,17 +17,17 @@ extension UILongPressGestureRecognizer {
         set { press.movement = newValue }
     }
 
-    /// Fingers that must be down.
+    /// Fingers that must be down. The number is kept as given; a press needs one finger at least.
     @objc var numberOfTouchesRequired: UInt {
-        get { UInt(press.touchesRequired) }
-        set { press.touchesRequired = max(Int(clamping: newValue), 1) }
+        get { press.touchesGiven }
+        set { press.touchesGiven = newValue }
     }
 
     /// Taps before the hold: each must lift before the hold is long enough, and the next touch must come
     /// within a tap recognizer's interval.
     @objc var numberOfTapsRequired: UInt {
-        get { UInt(press.tapsRequired) }
-        set { press.tapsRequired = Int(clamping: newValue) }
+        get { press.tapsGiven }
+        set { press.tapsGiven = newValue }
     }
 
     /// The hold starts when the required number of fingers is down; more fingers fail it.
@@ -107,8 +107,12 @@ extension UILongPressGestureRecognizer {
 final class PressRecord {
     var duration: TimeInterval = 0.5
     var movement: CGFloat = 10
-    var touchesRequired = 1
-    var tapsRequired = 0
+    /// The counts as they were set, which is what the properties give back.
+    var touchesGiven: UInt = 1
+    var tapsGiven: UInt = 0
+    /// The counts the recognition goes by.
+    var touchesRequired: Int { max(Int(clamping: touchesGiven), 1) }
+    var tapsRequired: Int { Int(clamping: tapsGiven) }
     var start: TimeInterval?
     var origin: CGPoint?
     /// The taps of the series counted so far, and when the last one lifted.

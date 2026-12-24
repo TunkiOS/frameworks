@@ -1,4 +1,4 @@
-module UIKit {
+module UIKit [system] {
     umbrella header "UIKit/UIKit.h"
     export *
     module * { export * }

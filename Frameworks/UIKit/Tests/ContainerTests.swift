@@ -162,7 +162,7 @@ func runNavigationScreenTests() {
 func runTabStateTests() {
     let tabs = UITabBarController()
     check(tabs.viewControllers == nil && tabs.selectedViewController == nil, "no tabs (system)")
-    check(tabs.selectedIndex == UInt(Int.max), "no selection is the largest integer (system)")
+    check(tabs.selectedIndex == NSNotFound, "no selection is the largest integer (system)")
     let a = page("a"), b = page("b"), c = page("c")
     tabs.viewControllers = [a, b, c]
     check(tabs.viewControllers?.count == 3 && tabs.children.count == 3 && a.parent === tabs, "tabs are children")
@@ -190,7 +190,7 @@ func runTabStateTests() {
     tabs.viewControllers = [a, a, b]
     check(tabs.viewControllers?.count == 2, "a controller twice counts once")
     tabs.viewControllers = nil
-    check(tabs.viewControllers?.isEmpty == true && tabs.selectedIndex == UInt(Int.max) && tabs.children.isEmpty, "nil empties the tabs, and they read as an empty list (system)")
+    check(tabs.viewControllers?.isEmpty == true && tabs.selectedIndex == NSNotFound && tabs.children.isEmpty, "nil empties the tabs, and they read as an empty list (system)")
 
     // The delegate hears user selections only.
     let watcher = Watcher()

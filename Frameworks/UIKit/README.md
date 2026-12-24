@@ -931,6 +931,39 @@ constants carry the SDK's availability.
 (Objective-C programs and Swift `-verify` checks in `Tests/Headers`, run
 against the SDK's UIKit and this one) pin them.
 
+UIKit is a `[system]` module for whoever imports it, as the SDK's is:
+`include/module.modulemap` says so, and the `SystemModule` file makes
+`Scripts/build-implemented-framework.sh` write the attribute into the built
+framework's module map. Two things follow for a client. Swift takes an
+`NSUInteger` in the headers as `Int` (counts, indexes, and the raw value of a
+typed constant such as `UIBackgroundTaskIdentifier`), where it used to be
+`UInt`; only the raw values of `NS_ENUM` and `NS_OPTIONS` types stay `UInt`.
+Source written against the earlier module with `UInt` for those needs `Int`
+now, as it does against the SDK. And the compiler no longer reports warnings
+from UIKit's own headers in a client's build (nullability, deprecation and the
+like), whether the client is Swift or Objective-C with modules: a mistake in a
+header shows only where the headers are included as text, as UIKit's own
+Objective-C sources include them, or with `-Wsystem-headers`.
+
+UIKit's own Swift is compiled without the attribute: the build script writes
+it into the module map after the Swift is compiled, and the package's
+`PackageHeaders/module.modulemap` does not have it. There `NSUInteger` is
+`UInt`, and that is what the implementations take and give. It matters to the
+Objective-C runtime: Swift writes a member's type encoding from its Swift
+type, so an `Int` member would be signed (`q`) where the system's is unsigned
+(`Q`), and key-value coding would give -1 for the largest unsigned number.
+A client that sets -1 through the `Int` interface sets that largest number,
+which the recognizers and a text container keep as given, a tab bar
+controller ignores, and no glyph has as its index; other indexed members
+still stop the program on a number past the largest `Int`.
+`Tests/UnsignedIntegerTests.swift` pins those edges, the encodings of the `NSUInteger` members and the key-value coding
+against the system's, and `Tests/Headers/UnsignedIntegerTypes.swift` pins the
+Swift types against the SDK's UIKit and this one. Two differences are left: a
+client of the Swift package (not of the built framework) still sees `UInt`,
+and `+[UIBarButtonItemBadge badgeWithCount:]` takes a signed number (`q`) in
+the system's UIKit on Mac Catalyst 27.0 although its header says
+`NSUInteger`, where this one's is unsigned.
+
 Core Image's `CIColor` and `CIImage` initializers that take UIKit objects, and
 `UNNotificationResponse.targetScene`, are written by hand over those
 frameworks' public headers (`CIColor+UIKitAdditions.h` and the others of that
@@ -1639,10 +1672,6 @@ artefacts or differences in how the same entry points are written:
 - 34 `hashValue`, `hash(into:)` and `==` members the compiler synthesizes:
   the SDK's interface prints them, ours does not, but the symbols are
   exported (`UICellAccessory.DisplayedState.hashValue` is in the binary).
-- `UIBackgroundTaskIdentifier.init(rawValue:)` takes `UInt` here and `Int`
-  in the SDK. The SDK's module is a `[system]` module, which imports
-  `NSUInteger` as `Int`; ours is not, and making it one changes about 170
-  uses of `UInt` in the implementations.
 - The `UITraitBridgedEnvironmentKey` protocol needs SwiftUICore's
   `EnvironmentKey`, which this repository builds into SwiftUI (see "Swift
   API"), and is not written.
