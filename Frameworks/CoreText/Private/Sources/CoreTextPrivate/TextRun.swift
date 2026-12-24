@@ -1,4 +1,5 @@
 import SwiftText
+import SwiftTextFont
 
 /// The glyphs of a line that are beside one another, of one font and of one part of the text.
 public struct TextRun: Sendable {
