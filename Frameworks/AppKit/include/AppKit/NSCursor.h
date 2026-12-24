@@ -20,7 +20,7 @@ NS_SWIFT_UI_ACTOR
 /// Makes a cursor from an archive: a standard one reads back as the shared cursor of its shape.
 - (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// Makes a cursor with the image and hot spot; the colour hints are not used.
-- (instancetype)initWithImage:(NSImage *)newImage foregroundColorHint:(nullable NSColor *)fg backgroundColorHint:(nullable NSColor *)bg hotSpot:(NSPoint)hotSpot API_DEPRECATED("Color hints are ignored. Use -initWithImage:hotSpot: instead", macos(10.0,10.12));
+- (instancetype)initWithImage:(NSImage *)newImage foregroundColorHint:(nullable NSColor *)fg backgroundColorHint:(nullable NSColor *)bg hotSpot:(NSPoint)hotSpot API_DEPRECATED("Color hints are ignored. Use -initWithImage:hotSpot: instead", macos(10.0,10.12)) API_UNAVAILABLE(macCatalyst);
 /// The image the cursor shows; an empty one for the standard shapes.
 #if !TARGET_OS_IPHONE
 @property (readonly, strong) NSImage *image;
