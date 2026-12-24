@@ -8,7 +8,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// One phrase of dictated text, with the other readings the recognizer found for it.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(5.1)) API_UNAVAILABLE(watchos)
-@interface UIDictationPhrase : NSObject
+@interface UIDictationPhrase : NSObject {
+    @private
+        NSString *_text;
+        NSArray * __nullable _alternativeInterpretations;
+}
 /// Other readings, likeliest first, or nil when there are none.
 @property (nullable, nonatomic, readonly) NSArray<NSString *> *alternativeInterpretations;
 @end

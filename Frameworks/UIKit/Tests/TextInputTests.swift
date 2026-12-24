@@ -59,6 +59,11 @@ private func runTextInputObjectTests() {
     // Observed on Mac Catalyst 27.0: the strings the SDK calls non-null are nil on bare objects; read
     // through key-value coding, as Swift would trust the non-null type.
     check(UIDictationPhrase().value(forKey: "text") == nil, "QUIRK: a bare phrase has no text")
+    // The two instance variables the SDK's header declares, by the names and types the header gives them.
+    let phraseVariables = ["_text", "_alternativeInterpretations"].map { (name: String) -> String? in
+        class_getInstanceVariable(UIDictationPhrase.self, name).flatMap { ivar_getTypeEncoding($0) }.map { String(cString: $0) }
+    }
+    check(phraseVariables.allSatisfy { $0?.hasPrefix("@") == true }, "a phrase has the header's two instance variables: \(phraseVariables)")
     check(UILexicon().entries.isEmpty, "QUIRK: a bare lexicon has no entries")
     let entry = UILexiconEntry()
     check((entry.copy() as AnyObject) !== entry, "QUIRK: a copy of a lexicon entry is a new object")

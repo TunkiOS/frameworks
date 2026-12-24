@@ -14,8 +14,13 @@ struct SearchIconKey: Hashable {
 
 @objc @implementation
 extension UISearchBar {
-    /// The field the text is kept and edited in.
-    @nonobjc final let searchField = UISearchTextField(frame: .zero)
+    /// The field the text is kept and edited in. It starts with a search bar's input traits, which the
+    /// bar and the field share from then on.
+    @nonobjc final let searchField: UISearchTextField = {
+        let field = UISearchTextField(frame: .zero)
+        field.input.traits = InputTraitValues.searchBarDefaults
+        return field
+    }()
 
     /// The bar's tint. The field takes it too, as on Mac Catalyst 27.0, where the field is a subview;
     /// here the bar draws the field itself, so the tint is passed on.
@@ -55,6 +60,81 @@ extension UISearchBar {
     @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
         super.encode(with: coder)
         encodeSearchBar(to: coder)
+    }
+
+    // MARK: UITextInputTraits
+
+    // The bar's input traits are its field's: setting one on either shows on the other, as observed on
+    // Mac Catalyst 27.0 (runSearchArchivingTests).
+
+    /// How typed words are capitalized.
+    @objc private var autocapitalizationType: UITextAutocapitalizationType {
+        get { searchField.input.traits.autocapitalization }
+        set { searchField.input.traits.autocapitalization = newValue }
+    }
+
+    /// Whether typed words are corrected; not at first.
+    @objc private var autocorrectionType: UITextAutocorrectionType {
+        get { searchField.input.traits.autocorrection }
+        set { searchField.input.traits.autocorrection = newValue }
+    }
+
+    /// Whether spelling is checked.
+    @objc private var spellCheckingType: UITextSpellCheckingType {
+        get { searchField.input.traits.spellChecking }
+        set { searchField.input.traits.spellChecking = newValue }
+    }
+
+    /// Whether quotes are turned into typographic ones.
+    @objc private var smartQuotesType: UITextSmartQuotesType {
+        get { searchField.input.traits.smartQuotes }
+        set { searchField.input.traits.smartQuotes = newValue }
+    }
+
+    /// Whether double hyphens are turned into dashes.
+    @objc private var smartDashesType: UITextSmartDashesType {
+        get { searchField.input.traits.smartDashes }
+        set { searchField.input.traits.smartDashes = newValue }
+    }
+
+    /// Whether spaces are added and removed around pasted words.
+    @objc private var smartInsertDeleteType: UITextSmartInsertDeleteType {
+        get { searchField.input.traits.smartInsertDelete }
+        set { searchField.input.traits.smartInsertDelete = newValue }
+    }
+
+    /// The keyboard offered.
+    @objc private var keyboardType: UIKeyboardType {
+        get { searchField.input.traits.keyboard }
+        set { searchField.input.traits.keyboard = newValue }
+    }
+
+    /// The keyboard's look.
+    @objc private var keyboardAppearance: UIKeyboardAppearance {
+        get { searchField.input.traits.appearance }
+        set { searchField.input.traits.appearance = newValue }
+    }
+
+    /// The Return key's title; "search" at first.
+    @objc private var returnKeyType: UIReturnKeyType {
+        get { searchField.input.traits.returnKey }
+        set { searchField.input.traits.returnKey = newValue }
+    }
+
+    /// Whether the Return key is off while there is no text; it is at first.
+    @objc private var enablesReturnKeyAutomatically: Bool {
+        get { searchField.input.traits.enablesReturnKeyAutomatically }
+        set { searchField.input.traits.enablesReturnKeyAutomatically = newValue }
+    }
+
+    /// Whether the text is hidden as it is typed.
+    @objc(isSecureTextEntry) private func secureTextEntryGetter() -> Bool { searchField.input.traits.secure }
+    @objc(setSecureTextEntry:) private func setSecureTextEntry(_ secure: Bool) { searchField.isSecureTextEntry = secure }
+
+    /// The kind of content expected.
+    @objc private var textContentType: UITextContentType? {
+        get { searchField.input.traits.contentType }
+        set { searchField.input.traits.contentType = newValue }
     }
 
     /// A bar with no frame.

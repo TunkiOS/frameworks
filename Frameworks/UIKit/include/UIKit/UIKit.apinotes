@@ -78,6 +78,10 @@ Functions:
   SwiftPrivate: true
 - Name: UIFloatRangeIsInfinite
   SwiftName: "getter:UIFloatRange.isInfinite(self:)"
+# CTTextAlignment is Core Text's type, so the overlay gives it its initializer
+# from an NSTextAlignment, over the C function made private here.
+- Name: NSTextAlignmentToCTTextAlignment
+  SwiftPrivate: true
 - Name: NSStringFromCGPoint
   SwiftPrivate: true
 - Name: NSStringFromCGVector

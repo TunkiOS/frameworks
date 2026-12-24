@@ -28,8 +28,25 @@ extension UISearchTextField {
         leftViewMode = .always
     }
 
+    /// A field read from an archive: a text field's values, then whether tokens may be copied and
+    /// deleted and the color behind them. Tokens are not archived.
+    /// QUIRK: a flag the archive leaves out reads as false, though a new field allows both; a missing
+    /// color keeps the system gray. Observed by decoding search fields from coders with and without each
+    /// key on Mac Catalyst 27.0, pinned by runSearchArchivingTests.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(frame: .zero)
+        super.init(coder: coder)
+        copiesTokens = coder.containsValue(forKey: "UIAllowsCopyingTokens") && coder.decodeBool(forKey: "UIAllowsCopyingTokens")
+        deletesTokens = coder.containsValue(forKey: "UIAllowsDeletingTokens") && coder.decodeBool(forKey: "UIAllowsDeletingTokens")
+        if coder.containsValue(forKey: "UITokenBackgroundColor") { tokenColor = coder.decoded("UITokenBackgroundColor", as: UIColor.self) }
+    }
+
+    /// Writes a text field's values, with one object replacement character in the text for each token,
+    /// then the two token flags, and the color behind the tokens when the program set one.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encode(copiesTokens, forKey: "UIAllowsCopyingTokens")
+        coder.encode(deletesTokens, forKey: "UIAllowsDeletingTokens")
+        coder.encodeIfPresent(tokenColor, forKey: "UITokenBackgroundColor")
     }
 
     // MARK: Text without the tokens
@@ -37,13 +54,23 @@ extension UISearchTextField {
     /// The typed text, after the tokens.
     @objc public override var text: String? {
         get { textualContent.string }
-        set { setTextualContent(NSAttributedString(string: newValue ?? "", attributes: plainAttributes())) }
+        set { setTextualContent(NSAttributedString(string: Self.withoutTokenCharacters(newValue ?? ""), attributes: plainAttributes())) }
     }
 
     /// The typed text with its attributes, after the tokens.
     @objc public override var attributedText: NSAttributedString? {
         get { textualContent }
-        set { setTextualContent(newValue ?? NSAttributedString()) }
+        set {
+            let given = NSMutableAttributedString(attributedString: newValue ?? NSAttributedString())
+            var search = NSRange(location: 0, length: given.length)
+            while search.length > 0 {
+                let found = (given.string as NSString).range(of: "\u{FFFC}", options: .backwards, range: search)
+                guard found.location != NSNotFound else { break }
+                given.deleteCharacters(in: found)
+                search = NSRange(location: 0, length: found.location)
+            }
+            setTextualContent(given)
+        }
     }
 
     // MARK: Tokens
@@ -143,6 +170,14 @@ extension UISearchTextField {
         let content = NSMutableAttributedString(attributedString: text)
         content.insert(Self.tokenCharacters(tokenList), at: 0)
         replaceContent(content)
+    }
+
+    /// A text without object replacement characters.
+    /// QUIRK: the characters that stand for tokens are dropped from any text the field is given, so an
+    /// archived field, whose text has one for each token, comes back with its typed text and no tokens;
+    /// observed by setting and unarchiving such texts on Mac Catalyst 27.0, pinned by runSearchArchivingTests.
+    @nonobjc static func withoutTokenCharacters(_ text: String) -> String {
+        text.replacingOccurrences(of: "\u{FFFC}", with: "")
     }
 
     @nonobjc static func tokenCharacters(_ tokens: [UISearchToken]) -> NSAttributedString {

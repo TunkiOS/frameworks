@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import UIKitPrivate
 
 // Text fields, text views and their input traits in an archive, on top of a
 // control's or a scroll view's own values. The keys, which values are written
@@ -74,6 +75,42 @@ extension InputTraitValues {
     }
 }
 
+extension InputTraitValues {
+    /// What a search bar and its field have when the bar is made: no correction, a Return key that reads
+    /// "search" and is off while the field is empty.
+    /// QUIRK: observed by reading the traits of a new search bar and of its field on Mac Catalyst 27.0,
+    /// where a search field made by itself has a text field's values; pinned by runSearchArchivingTests.
+    static var searchBarDefaults: InputTraitValues {
+        var values = InputTraitValues()
+        values.autocorrection = .no
+        values.returnKey = .search
+        values.enablesReturnKeyAutomatically = true
+        return values
+    }
+
+    /// Writes the traits the way a search bar does.
+    /// QUIRK: a numbered trait is written when its number is not zero, whatever the bar's own default, so a
+    /// new bar writes its correction (1), capitalization (2) and Return key (6) and a bar with the default
+    /// Return key writes none; the two flags are always written; observed by archiving search bars with
+    /// each trait set on Mac Catalyst 27.0, pinned by runSearchArchivingTests.
+    func encodeForSearchBar(to coder: NSCoder) {
+        typealias Key = InputTraitKey
+        func write(_ value: Int, _ key: String) { if value != 0 { coder.encode(value, forKey: key) } }
+        write(keyboard.rawValue, Key.keyboard)
+        write(spellChecking.rawValue, Key.spellChecking)
+        write(autocorrection.rawValue, Key.autocorrection)
+        write(autocapitalization.rawValue, Key.autocapitalization)
+        write(appearance.rawValue, Key.appearance)
+        write(returnKey.rawValue, Key.returnKey)
+        coder.encode(enablesReturnKeyAutomatically, forKey: Key.enablesReturnKey)
+        coder.encode(secure, forKey: Key.secure)
+        if let contentType { coder.encode(contentType.rawValue, forKey: Key.contentType) }
+        write(smartInsertDelete.rawValue, Key.smartInsertDelete)
+        write(smartQuotes.rawValue, Key.smartQuotes)
+        write(smartDashes.rawValue, Key.smartDashes)
+    }
+}
+
 // MARK: UITextField
 
 extension UITextField {
@@ -82,9 +119,9 @@ extension UITextField {
     @nonobjc func decodeTextField(from coder: NSCoder) {
         if let font = coder.decoded("UIFont", as: UIFont.self) { self.font = font }
         if let color = coder.decoded("UITextColor", as: UIColor.self) { textColor = color }
-        if coder.containsValue(forKey: "UITextAlignment"),
-           let alignment = NSTextAlignment(rawValue: coder.decodeInteger(forKey: "UITextAlignment")) {
-            textAlignment = alignment
+        // The archive numbers alignments in iOS order on every ABI; see AlignmentArchive.
+        if coder.containsValue(forKey: "UITextAlignment") {
+            textAlignment = NSTextAlignment(archived: AlignmentArchive.editableViewAlignment(coder.decodeInteger(forKey: "UITextAlignment")))
         }
         allowsEditingTextAttributes = coder.decodeBool(forKey: "UIAllowsEditingTextAttributes")
         // The attributed text wins over the plain text when both are there, as on the system.
@@ -119,10 +156,15 @@ extension UITextField {
     @nonobjc func encodeTextField(to coder: NSCoder) {
         coder.encode(field.font, forKey: "UIFont")
         coder.encodeIfPresent(placeholder, forKey: "UIPlaceholder")
-        coder.encode(field.alignment.rawValue, forKey: "UITextAlignment")
+        coder.encode(field.alignment.viewArchiveNumber, forKey: "UITextAlignment")
         if field.content.length > 0 {
             coder.encode(field.content.string, forKey: "UIText")
-            if field.givenAttributed { coder.encode(NSAttributedString(attributedString: field.content), forKey: "UIAttributedText") }
+            if field.givenAttributed {
+                // A search field's tokens ride on a private attribute, which stays out of the archive.
+                let content = NSMutableAttributedString(attributedString: field.content)
+                content.removeAttribute(.compatSearchToken, range: NSRange(location: 0, length: content.length))
+                coder.encode(NSAttributedString(attributedString: content), forKey: "UIAttributedText")
+            }
         }
         coder.encode(field.textColor ?? LabelValues.defaultColor, forKey: "UITextColor")
         coder.encodeIfPresent(field.leftView, forKey: "UILeftView")
@@ -156,15 +198,18 @@ extension UITextView {
         allowsEditingTextAttributes = coder.decodeBool(forKey: "UIAllowsEditingTextAttributes")
         if let font = coder.decoded("UIFont", as: UIFont.self) { self.font = font }
         if let color = coder.decoded("UITextColor", as: UIColor.self) { textColor = color }
-        if coder.containsValue(forKey: "UITextAlignment"),
-           let alignment = NSTextAlignment(rawValue: coder.decodeInteger(forKey: "UITextAlignment")) {
-            textAlignment = alignment
+        // The archive numbers alignments in iOS order on every ABI; see AlignmentArchive.
+        if coder.containsValue(forKey: "UITextAlignment") {
+            textAlignment = NSTextAlignment(archived: AlignmentArchive.editableViewAlignment(coder.decodeInteger(forKey: "UITextAlignment")))
         }
         // The attributed text wins over the plain text when both are there, as on the system.
         if let text = coder.decoded("UIAttributedText", as: NSAttributedString.self) {
             attributedText = text
         } else if let text = coder.decoded("UIText", as: String.self) {
             self.text = text
+            // Plain text takes the alignment read, as a paragraph style over all of it; observed on Mac
+            // Catalyst 27.0, pinned by runAlignmentNumberingTests.
+            if coder.containsValue(forKey: "UITextAlignment") { textAlignment = textView.alignment }
         }
         dataDetectorTypes = UIDataDetectorTypes(rawValue: UInt(truncatingIfNeeded: coder.decodeInteger(forKey: "UIDataDetectorTypes")))
         input.traits.decode(from: coder, defaults: InputTraitValues())
@@ -180,7 +225,7 @@ extension UITextView {
         coder.encodeFlag(textView.allowsEditingTextAttributes, forKey: "UIAllowsEditingTextAttributes")
         coder.encodeIfPresent(textView.font, forKey: "UIFont")
         coder.encode(textView.textColor ?? LabelValues.defaultColor, forKey: "UITextColor")
-        coder.encode(textView.alignment.rawValue, forKey: "UITextAlignment")
+        coder.encode(textView.alignment.viewArchiveNumber, forKey: "UITextAlignment")
         if !textView.editable { coder.encode(false, forKey: "UIEditable") }
         if !dataDetectorTypes.isEmpty { coder.encode(Int(dataDetectorTypes.rawValue), forKey: "UIDataDetectorTypes") }
         if !textView.selectable { coder.encode(false, forKey: "UISelectable") }

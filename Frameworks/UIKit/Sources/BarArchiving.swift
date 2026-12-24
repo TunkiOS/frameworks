@@ -166,7 +166,9 @@ extension UIToolbar {
 // MARK: UISearchBar
 
 extension UISearchBar {
-    /// Reads the text, the buttons and scopes, the looks and the field's input traits.
+    /// Reads the text, the buttons and scopes, the looks and the field's input traits. A trait the archive
+    /// leaves out keeps a new bar's value (InputTraitValues.searchBarDefaults), as observed on Mac Catalyst
+    /// 27.0 and pinned by runSearchArchivingTests.
     /// QUIRK: the translucence written for an opaque bar is not read back; observed by decoding search bars on
     /// Mac Catalyst 27.0, pinned by runBarArchivingTests.
     @nonobjc func decodeSearchBar(from coder: NSCoder) {
@@ -202,7 +204,7 @@ extension UISearchBar {
         coder.encode(text ?? "", forKey: "UIText")
         coder.encodeIfPresent(placeholder, forKey: "UIPlaceholder")
         coder.encodeIfPresent(barTintColor, forKey: "UIBarTintColor")
-        searchField.input.traits.encode(to: coder, defaults: InputTraitValues.archiveDefaults)
+        searchField.input.traits.encodeForSearchBar(to: coder)
         coder.encodeIfPresent(backgroundImage, forKey: "UIBackgroundImage")
         coder.encodeIfPresent(scopeBarBackgroundImage, forKey: "UIScopeBarBackgroundImage")
         if searchBarStyle != .default { coder.encode(Int(searchBarStyle.rawValue), forKey: "UISearchBarStyle") }

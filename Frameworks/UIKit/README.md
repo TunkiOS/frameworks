@@ -181,7 +181,19 @@ What the library must keep to:
   stroke and clip with width, caps, joins, dashes and fill rule.
 - Text: `NSString` and `NSAttributedString` measuring and drawing with font,
   color, kern and paragraph style (alignment, line breaking, spacing, indents),
-  set by Core Text; `NSStringDrawingContext`. Swift's factories of paths that
+  set by Core Text; `NSStringDrawingContext`. With
+  `NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection` a
+  natural alignment, and a justified paragraph's last line, go to the right
+  when the paragraph runs right to left: by its style's base writing
+  direction, or else by its first strongly directional character
+  (UIKitPrivate's `ParagraphDirection`, over the table of the Unicode
+  Character Database's strong classes that
+  `Scripts/generate-uikit-strong-directions.py` writes into
+  `StrongDirectionTable.swift`); measuring is the same with and
+  without it, as on the system (`Tests/NaturalAlignmentDrawingTests.swift`).
+  Without the option a natural alignment is at the left: following the
+  user's language is not written, and a style's base writing direction does
+  not yet reorder the runs of a line. Swift's factories of paths that
   have initializers are spelled `_compatPath` for Objective-C's sake.
 - `UIFont`: the system font (regular, bold, italic, by weight, monospaced),
   named fonts from a small table or else installed, families, and metrics from
@@ -786,7 +798,7 @@ What the library must keep to:
   constraints are turned on only in a window); `UISearchTextField` and
   `UISearchToken` (a token stands for one character before the text; tokens
   are not drawn as chips), and a search bar's `searchTextField`, which holds
-  its text and placeholder; `NSShadow`, drawn under text by string drawing
+  its text and placeholder and shares its input traits with the bar; `NSShadow`, drawn under text by string drawing
   and TextKit; `NSTextAttachment` (data, picture, bounds, view provider
   classes by file type), `NSTextAttachmentViewProvider` and attachment
   strings; `UITextInteraction` (no gestures), `UITextSelectionDisplayInteraction`
@@ -906,8 +918,10 @@ emitted into the client, because the compiler maps a C function onto another
 module's type only from Apple's SDK; the overlay also keeps
 `UIEdgeInsetsInsetRect`, `NSStringFromCGRect`, `CGRectFromString` and the like
 as obsoleted names that point to them, as the SDK's renaming does. For the
-same reason `NSTextAlignmentToCTTextAlignment` still has its C name in Swift,
-where the SDK has `CTTextAlignment.init(_:)`; that one is not written yet.
+same reason the overlay declares `CTTextAlignment.init(_:)` over
+`NSTextAlignmentToCTTextAlignment` (`Sources/Overlay/TextAlignment.swift`,
+pinned by `Tests/Headers/TextAlignmentNames.swift`); `NSTextAlignment.init(_:)`
+is on UIKit's own type and comes from the header.
 `UIGeometry.h` brings in the insets and
 offsets, `UIPointerAccessory.h` declares the pointer accessory,
 `NSAttributedString.h` declares `NSUnderlineStyle` and its older names, and
@@ -925,19 +939,16 @@ orientation and scale, as the system's does on Mac Catalyst 27.0
 (`Tests/CoreImageTests.swift`).
 
 Against the SDK's declarations (`Scripts/abi-inventory`, Mac Catalyst arm64),
-what is left is 23 missing declarations, 15 declared differently and 62
+what is left is 21 missing declarations, 15 declared differently and 62
 missing symbols, all listed here:
 
 - Missing symbols: the 58 initializing entry points no compiler emits (see
   "Swift API"), the two constants below, and `NSUIViewToolbarItem`'s class
   and metaclass.
-- `UIDictationPhrase`'s two instance variables, which the SDK's header
-  declares `@private` and the library does not export, so no program can
-  reach them.
 - Missing data: `UIPasteboardOptionConcealed` and
-  `UIWindowSceneSessionRoleCameraCaptureAccessory`. The SDK introduces both in
-  iOS 27.3, no installed runtime exports them, and their values cannot be
-  observed.
+  `UIWindowSceneSessionRoleCameraCaptureAccessory`. The SDK introduces the
+  first in iOS 27.3 and the second in iOS 27.1, no installed runtime exports
+  them, and their values cannot be observed.
 - Missing on Mac Catalyst only: `NSToolbarItem`, `NSMenuToolbarItem` and
   `NSSharingServicePicker…Item` members. They are AppKit's classes, so they
   would be declared over AppKit's public headers, and `NSUIViewToolbarItem` is
@@ -1011,11 +1022,14 @@ What is not written, and what each waits on:
   diffable reordering handlers called with transactions.
 - **Archives.** Controllers, windows, bars, text fields, text views and
   search bars read and write the system's keys (see "Archives of controllers,
-  bars and text" below). Still missing: a search bar's text input traits as
-  properties of the bar (the field has them) and the system's defaults for
-  them when read from an archive (autocorrection on, return key "search");
-  `UISearchTextField`'s own keys; and system archives whose views are private
-  classes, such as a search bar's field, which stand in as plain views.
+  bars and text" below). Still missing: the other keys a search bar reads
+  (`UIAllowsInlineScopeBar`, `UIHidesBackground`, `UISearchBarDisabled`, its
+  position adjustments and the like); what secure text entry does to a
+  field's other traits (the system turns capitalization, spell checking and
+  the smart traits off); the object replacement characters a plain text
+  field drops from its text, as a search field does; and system archives
+  whose views are private classes, such as a search bar's field, which stand
+  in as plain views.
 - **Appearance proxies.** A bar item added to a bar that is already in a
   window is styled only when the bar enters a window again. When and how
   a proxy's value reaches a bar item is unconfirmed: the documentation only
@@ -1030,11 +1044,11 @@ What is not written, and what each waits on:
   views make them from interactions that are not here.
 - **Other frameworks.** Foundation finds UIKit's attribute scope by itself
   only in UIKitCore's image, so name it with `including: \.uiKit`.
-- **Swift.** The 68 symbols that need SwiftUI, which is built on UIKit (see
+- **Swift.** The 61 symbols that need SwiftUI, which is built on UIKit (see
   "Swift API"); `DeveloperToolsSupport.Preview`'s four UIKit initializers
   (see "Swift API").
-- **Not in any installed runtime.** `UIPasteboardOptionConcealed` and
-  `UIWindowSceneSessionRoleCameraCaptureAccessory` (iOS 27.3).
+- **Not in any installed runtime.** `UIPasteboardOptionConcealed` (iOS
+  27.3) and `UIWindowSceneSessionRoleCameraCaptureAccessory` (iOS 27.1).
 
 ## Known differences in drawing
 
@@ -1125,11 +1139,16 @@ UIKit on Mac Catalyst as well, and pass there.
 
 Left out of the interface:
 
-- The 68 symbols that need SwiftUI: `UITraitBridgedEnvironmentKey` (7
-  symbols), which refines `SwiftUICore.EnvironmentKey`, and 61 extensions of
+- The 61 symbols that need SwiftUI, which are the ones the SDK's UIKit
+  exports under SwiftUI's name: `UITraitBridgedEnvironmentKey` (7 symbols),
+  which refines `SwiftUICore.EnvironmentKey`, and 54 in extensions of
   SwiftUI's types (`ColorScheme`, `DynamicTypeSize`, `LayoutDirection`,
   `Transaction`, `Animation.uiViewAnimation`, `Color(_uiColor:)`,
-  `EnvironmentValues` bridged keys and others). The protocol needs only
+  `EnvironmentValues` bridged keys, six keys' conformances to the protocol
+  and others). A further 182 exports belong to types the interface does not
+  declare (`UIHostingViewBase`, `UICorePlatformViewHost` and the like) and
+  have SwiftUI's types in their signatures; they are not written either. The
+  protocol needs only
   SwiftUICore's `EnvironmentKey`; it is left out because this repository
   builds SwiftUICore into SwiftUI, which is built on UIKit, so UIKit importing
   it would make a cycle. The cycle comes from that build, not from the
@@ -1513,6 +1532,17 @@ under a view's key; a search controller keeps whether its scope bar shows by
 itself as its scope bar activation (anything but manual), in an archive too;
 a text field writes text given with attributes both plain and attributed,
 and a field read from an archive writes its text that way whatever it read; a text field read with no capitalization key capitalizes nothing;
+a text field and a text view write their alignment in iOS order on Intel Mac
+Catalyst too, and keep an archived number that names none, cut to four bits;
+a search bar has its field's input traits, starting with no correction and
+a Return key that reads "search" and is off while the field is empty, writes
+each numbered trait that is not zero and always the two flags, and keeps a
+new bar's value for a trait its archive leaves out, so a trait set to zero
+does not survive an archive; a search field writes whether its tokens may be
+copied and deleted, and the color behind them once the program set one, and
+reads a flag its archive leaves out as off; tokens are not archived, and
+the characters that stood for them are dropped from the text
+(`Tests/SearchArchivingTests.swift`, `Tests/AlignmentNumberingTests.swift`);
 a controller's cleared scroll view inset flag is not written and reads back
 as set; a decoded tab bar controller's rearrangeable tabs and bar items are
 only the archive's own until it appears; a text field's color flag follows

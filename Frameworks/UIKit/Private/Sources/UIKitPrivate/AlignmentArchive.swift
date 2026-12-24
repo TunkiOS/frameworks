@@ -6,7 +6,8 @@
 //
 // Two numberings are in use:
 // - views (UILabel, UITextField, UITextView) write `UITextAlignment` in
-//   iOS order: left 0, center 1, right 2, justified 3, natural 4;
+//   iOS order: left 0, center 1, right 2, justified 3, natural 4; a label
+//   and an editable view differ only in how they read a number outside it;
 // - paragraph styles (`NSAlignment`) and tab stops (`NSTextAlignment`)
 //   write the Core Text order: left 0, right 1, center 2, justified 3,
 //   natural 4. A tab stop also writes the old tab type `NSType`: right 1,
@@ -71,6 +72,17 @@ public enum AlignmentArchive {
     public static func viewAlignment(_ number: Int) -> TextAlignmentName {
         let coreText = number == 1 ? 2 : number == 2 ? 1 : number
         return TextAlignmentName(coreTextNumber: coreText & 0xF) ?? .natural
+    }
+
+    /// A text field's or text view's `UITextAlignment`: the name, or for an unknown number the number the
+    /// view keeps.
+    /// QUIRK: as for a label the number is taken into Core Text order and cut to its low four bits, so 17
+    /// reads as right and 18 as center, but a number with no name is kept rather than read as natural (5
+    /// and 21 read back as 5, -1 and 255 as 15); observed by unarchiving text fields and text views on Mac
+    /// Catalyst 27.0 (arm64 and x86_64), pinned by alignmentArchiveEditableViews and
+    /// runAlignmentNumberingTests.
+    public static func editableViewAlignment(_ number: Int) -> Result<TextAlignmentName, Unknown> {
+        paragraphAlignment(number == 1 ? 2 : number == 2 ? 1 : number)
     }
 
     /// A paragraph style's `NSAlignment`: the name, or for an unknown number the number the style keeps.

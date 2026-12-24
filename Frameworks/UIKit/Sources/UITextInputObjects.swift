@@ -5,16 +5,8 @@ import Foundation
 // holds was read from the system's classes on Mac Catalyst 27.0 and is pinned
 // by TextInputTests.
 
-@objc @implementation
-extension UIDictationPhrase {
-    @nonobjc final var phraseText: String?
-    @nonobjc final var alternatives: [String]?
-
-    /// QUIRK: a phrase made with init has no text and no alternatives; observed on Mac Catalyst 27.0, pinned by
-    /// TextInputTests.
-    @objc(text) final var likeliestText: String? { phraseText }
-    @objc var alternativeInterpretations: [String]? { alternatives }
-}
+// UIDictationPhrase is in UIDictationPhrase.m: the SDK's header gives it two instance variables, which an
+// Objective-C implementation can declare by their names.
 
 @objc @implementation
 extension UITextInputAssistantItem {

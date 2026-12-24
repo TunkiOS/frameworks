@@ -4,6 +4,7 @@
 #import <UIKit/UIControl.h>
 #import <UIKit/UIEdgeInsets.h>
 #import <UIKit/UIBarCommon.h>
+#import <UIKit/UITextInputTraits.h>
 
 @class UIColor, UIImage, UISearchBar, UITextInputAssistantItem;
 
@@ -65,7 +66,7 @@ NS_SWIFT_UI_ACTOR API_UNAVAILABLE(watchos)
 /// A bar with a search field, and optionally a prompt above it, buttons beside
 /// it and a row of scope buttons below it.
 NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
-@interface UISearchBar : UIView <UIBarPositioning>
+@interface UISearchBar : UIView <UIBarPositioning, UITextInputTraits>
 
 /// The color of the bar's controls and of the field's text cursor; setting nil returns to the inherited tint.
 @property (null_resettable, nonatomic, strong) UIColor *tintColor;

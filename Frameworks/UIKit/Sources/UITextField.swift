@@ -883,8 +883,9 @@ extension UITextField {
         }
         let height = field.font.lineHeight
         let width = min(SingleLineText(shown).width, rect.width)
-        let box = CGRect(x: alignedX(width: width, in: rect), y: rect.midY - height / 2, width: rect.width - (alignedX(width: width, in: rect) - rect.minX), height: height)
-        shown.draw(with: box, options: [.truncatesLastVisibleLine], context: nil)
+        // The field's alignment has placed the line already, so it is drawn from a point: drawing in a
+        // rectangle would align it again by the paragraph style the text carries.
+        shown.draw(at: CGPoint(x: alignedX(width: width, in: rect), y: rect.midY - height / 2))
     }
 
     /// Draws the frame of the border style.
