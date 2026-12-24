@@ -887,17 +887,19 @@ missing symbols, all listed here:
   would be declared over AppKit's public headers, and `NSUIViewToolbarItem` is
   UIKit's own subclass of `NSToolbarItem`.
 - Differing declarations: `UIApplication`'s `statusBarHidden`,
-  `statusBarOrientation` and `statusBarStyle` are declared read-only in one
-  place and read-write in another;
-  `UITabBarController.selectedViewController` and
-  `UIViewController.parentViewController` are `assign` and `weak` in the SDK,
-  and are computed here;
+  `statusBarOrientation` and `statusBarStyle` are read-only in a category of
+  their own instead of the class's interface, and
+  `UITabBarController.selectedViewController`,
+  `UIViewController.parentViewController` and
+  `UIPrintFormatter.printPageRenderer` are in categories too, with their
+  accessors written in Objective-C so that the runtime reports their
+  attributes as the system's does (see "Property attributes at run time");
   the three text view protocols lack `UICoordinateSpace`; on Mac Catalyst
   some `NSTextAlignment` and `UIImageResizingMode` values differ.
   `UICommand` declares `init` (the SDK makes it unavailable) so that
   `UIKeyCommand` can override it in Swift; `UIKeyCommand.action` is not
   nullable; `UIAccessibilityCustomRotorSearchPredicate.currentItem` is
-  nullable, as a new predicate has none; `UIContextMenuInteraction` and `UIFeedbackGenerator` declare `view` again without `weak`;
+  nullable, as a new predicate has none;
   `UIMenu`, `UICommand`, `UICommandAlternate`, `UIContextMenuConfiguration`
   and `UIMenuSystem` have an extra designated initializer, which their
   factories and Swift's initializers call.
@@ -1464,15 +1466,19 @@ why:
   methods and `UIColor`'s `darkTextColor` and `lightTextColor` carry their
   class's. Splitting them into categories means splitting their Swift
   `@implementation`s the same way.
-- **Property attributes at run time.** The headers declare
-  `UIBarButtonItem.buttonGroup`, `UIPrintFormatter.printPageRenderer` and
-  `UIViewController.parentViewController` `weak`,
-  `UITabBarController.selectedViewController` `assign`, and `UIApplication`'s
-  three status bar properties read-only with a settable redeclaration in a
-  category, as the SDK does. What
-  `property_getAttributes` reports is written by the Swift compiler, though:
-  it leaves out `W`, `R` and custom getter names (`TB,N` where the system
-  has `TB,R,N,GisStatusBarHidden`). The selectors and their types match.
+- **Property attributes at run time.** `UIApplication`'s three status bar
+  properties, `UIViewController.parentViewController`,
+  `UITabBarController.selectedViewController`, `UIBarButtonItem.buttonGroup`,
+  `UIPrintFormatter.printPageRenderer` and the `view` of
+  `UIFeedbackGenerator` and `UIContextMenuInteraction` have their accessors
+  in Objective-C categories (`Sources/UnretainedReferences.m`), so that
+  `property_getAttributes` reports what the system's does (`TB,R,N,GisStatusBarHidden`,
+  `T@"UIViewController",R,W,N` and so on), and the weak ones go nil when
+  what they point to is freed. One part still differs: for `buttonGroup`,
+  `printPageRenderer` and the generator's and interaction's `view` the
+  system also names a backing instance variable (`V_buttonGroup`), which a
+  category does not have. Other properties implemented in Swift still have
+  the attributes the Swift compiler writes.
 - **Types from frameworks that are not here.** The two
   `NSToolbar…SidebarTrackingSeparatorItemIdentifier` constants are
   `NSString *` where the SDK has AppKit's `NSToolbarItemIdentifier`;
