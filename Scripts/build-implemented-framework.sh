@@ -194,6 +194,13 @@ if [ -f "$src/PackageBuild" ]; then
     # The manifest lists each framework's C and Objective-C files from disk, and
     # a cached manifest would keep an old list, so it is evaluated every time.
     package_flags=(--build-system native --scratch-path "$scratch" --triple "$target" --sdk "$sdk" -c release --product "$name" --manifest-cache none)
+    # An arm64 target's code is for apple-a7, plain Armv8.0, as Scripts/darwin-toolchain.sh builds the rest. A package
+    # with an older deployment target would also link the toolchain's Swift 5.6 compatibility archive, which has
+    # Armv8.1 atomics, and is not needed: the Swift runtime of every target here is newer.
+    case $target in arm64-*)
+        package_flags+=(-Xswiftc -target-cpu -Xswiftc apple-a7 -Xswiftc -disable-autolinking-runtime-compatibility
+                        -Xcc -mcpu=apple-a7 -Xcxx -mcpu=apple-a7) ;;
+    esac
     # Pass the variant only to Catalyst compiler invocations. SwiftPM also
     # uses this compiler to build plugins and macros for the macOS host.
     if [ -n "$variant" ]; then
