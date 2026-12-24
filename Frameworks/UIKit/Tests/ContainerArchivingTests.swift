@@ -218,7 +218,7 @@ private func runTabArchiveTests() {
         // QUIRK (UITabBarController.swift): the rearrangeable tabs and the bar's items are the archive's own.
         check(read.viewControllers?.count == 2 && read.children.count == 2 && read.customizableViewControllers == nil,
               "a tab bar controller reads its tabs, and no rearrangeable ones unless they are listed")
-        check(read.selectedIndex == UInt(NSNotFound) && read.selectedViewController == nil, "and selects none of them")
+        check(read.selectedIndex == NSNotFound && read.selectedViewController == nil, "and selects none of them")
         check(read.tabBar.items == nil, "its bar has no items the archive did not give it")
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 300))
         window.rootViewController = read
@@ -639,7 +639,7 @@ private func runStoryboardArchiveTests() {
         return check(false, "a tab bar controller from a storyboard")
     }
     check(tabs.viewControllers?.map { $0.tabBarItem.title } == ["First", "Second"] && tabs.children.allSatisfy { $0.parent === tabs }
-          && tabs.selectedIndex == UInt(NSNotFound) && tabs.tabBar.items?.count == 2, "a storyboard's tab bar controller")
+          && tabs.selectedIndex == NSNotFound && tabs.tabBar.items?.count == 2, "a storyboard's tab bar controller")
     if let split = storyboard.instantiateViewController(withIdentifier: "split") as? UISplitViewController {
         check(split.viewControllers.count == 2 && split.children.count == 2 && split.style == .unspecified, "a storyboard's split view controller")
     } else { check(false, "a split view controller from a storyboard") }
