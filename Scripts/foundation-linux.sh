@@ -24,10 +24,11 @@ case $target in arm64-*) cpu=(-disable-autolinking-runtime-compatibility) ;; esa
 missing=()
 for file in usr/include/c++/v1/__config usr/include/c++/v1/__config_site usr/include/c++/v1/__assertion_handler \
             usr/lib/libc++.dylib usr/include/TargetConditionals.h \
-            System/Library/Frameworks/Foundation.framework/Modules/module.modulemap; do
+            System/Library/Frameworks/Foundation.framework/Modules/module.modulemap \
+            System/Library/Frameworks/Combine.framework/Modules/Combine.swiftmodule; do
     [ -e "$sdk/$file" ] || missing+=("$file")
 done
-for module in Darwin ObjectiveC CoreFoundation Combine Dispatch os Synchronization Observation; do
+for module in Darwin ObjectiveC CoreFoundation Dispatch os Synchronization Observation; do
     [ -e "$sdk/usr/lib/swift/$module.swiftmodule" ] || missing+=("usr/lib/swift/$module.swiftmodule")
 done
 if [ ${#missing[@]} -gt 0 ]; then
