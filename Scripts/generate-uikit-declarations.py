@@ -1179,7 +1179,24 @@ def sdk_type(owner, sign, name, kind):
     return t if resolvable(t, known_names) else None
 
 
-def sdk_method_decl(owner, sign, sel):
+def inout_parameters(encoding):
+    """For each parameter of a method's type encoding, whether it is inout.
+    The reference scan's declarations leave that qualifier out; the encoding
+    keeps it, as N."""
+    marks = []
+    try:
+        i = 0
+        while i < len(encoding):
+            marks.append("N" in encoding[i:skip_qualifiers(encoding, i)])
+            i = skip_any(encoding, i)
+            while i < len(encoding) and (encoding[i].isdigit() or encoding[i] == "-"):
+                i += 1
+    except (Unsupported, IndexError, ValueError):
+        return []
+    return marks[3:]   # after the return type, self and the selector
+
+
+def sdk_method_decl(owner, sign, sel, encoding=""):
     """A method declared with the SDK's types and parameter names, or None."""
     record = sdk_parsed["members"].get((owner, sign, sel))
     if record is None and not owner.startswith("<"):
@@ -1195,6 +1212,9 @@ def sdk_method_decl(owner, sign, sel):
     types = [clean_type(t) for _, t in record["params"]]
     if not all(resolvable(t, known_names) for t in [ret] + types):
         return None
+    marks = inout_parameters(encoding)
+    if len(marks) == len(types):
+        types = ["inout " + t if mark and not t.startswith("inout ") else t for t, mark in zip(types, marks)]
     if ":" not in sel:
         return f"{sign} ({ret}){sel}"
     names = [n or f"a{i}" for i, (n, _) in enumerate(record["params"])]
@@ -1204,7 +1224,7 @@ def sdk_method_decl(owner, sign, sel):
 def member_method(owner, sign, sel, entry):
     """The declaration of a method, without attributes, and its USR."""
     usr = usr_of("method", owner, sign, sel)
-    decl = sdk_method_decl(owner, sign, sel)
+    decl = sdk_method_decl(owner, sign, sel, entry.get("encoding", ""))
     if decl is None:
         ret, args = method_parts(sign, sel, entry)
         decl = selector_decl(sign, sel, ret, args)
