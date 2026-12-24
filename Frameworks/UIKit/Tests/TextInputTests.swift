@@ -90,6 +90,27 @@ private func runTextInputObjectTests() {
         check(false, "UIMessageConversationEntry exists")
     }
     check(NSClassFromString("UISmartReplySuggestion")?.superclass() == NSClassFromString("UIInputSuggestion"), "a reply suggestion is an input suggestion")
+    if let type = NSClassFromString("UISmartReplySuggestion") as? NSObject.Type {
+        check(type.init().value(forKey: "smartReply") == nil, "QUIRK: a reply suggestion a program makes has no text")
+    }
+    // Declared nonnull, and nil all the same in an object just made.
+    for (name, keys) in [
+        ("UIConversationContext", ["entries", "selfIdentifiers", "responsePrimaryRecipientIdentifiers", "participantNameByIdentifier"]),
+        ("UIConversationEntry", ["text", "senderIdentifier", "sentDate", "entryIdentifier", "replyThreadIdentifier", "primaryRecipientIdentifiers"]),
+        ("UIMailConversationEntry", ["responseSecondaryRecipientIdentifiers"]),
+    ] {
+        guard let type = NSClassFromString(name) as? NSObject.Type else { check(false, "\(name) exists"); continue }
+        let made = type.init()
+        check(keys.allSatisfy { made.value(forKey: $0) == nil }, "QUIRK: the values of a bare \(name) are nil")
+    }
+    if let type = NSClassFromString("UIMailConversationEntry") as? NSObject.Type {
+        let made = type.init()
+        let names = NSMutableSet(object: "a")
+        made.setValue(names, forKey: "primaryRecipientIdentifiers")
+        names.add("b")
+        check((made.value(forKey: "primaryRecipientIdentifiers") as? Set<String>) == ["a"], "an entry copies its recipients")
+        check((made.value(forKey: "kind") as? Int) == 0, "a mail entry is of no kind at first")
+    }
 }
 
 private let editSelectors = ["cut:", "copy:", "paste:", "select:", "selectAll:", "delete:"]
