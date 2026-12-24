@@ -408,9 +408,16 @@ extension UIKit.UIContentUnavailableConfigurationState : Swift._ObjectiveCBridge
 @available(iOS 17.0, tvOS 17.0, *)
 @available(watchOS, unavailable)
 extension UIKit.UIContentUnavailableConfigurationState : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible, Swift.CustomReflectable {
-  /// The search text, in a line.
+  // QUIRK: the description is the other states' line: the name, an address, the traits, then the
+  // search text when there is one (an empty one too), unquoted, and the custom states when there
+  // are some; the debug description is the same. Observed with String(describing:) and
+  // String(reflecting:) on Mac Catalyst 27.0, pinned by runListContentReflectionTests.
+  /// The traits, the search text when set, and the custom states.
   public var description: Swift.String {
-    get { "<UIContentUnavailableConfigurationState: searchText = \(searchText ?? "nil")>" }
+    get {
+      _UIStateDescription.describe("UIContentUnavailableConfigurationState", object: _bridgeToObjectiveC(), traits: traitCollection,
+        flags: searchText.map { ["searchText = \($0)"] } ?? [], custom: _custom)
+    }
   }
   /// The same as the description.
   public var debugDescription: Swift.String {

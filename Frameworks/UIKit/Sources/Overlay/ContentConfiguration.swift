@@ -177,6 +177,14 @@ public struct UIListContentConfiguration : UIKit.UIContentConfiguration, Swift.H
     case cell, section, sidebar
   }
   var _style = _Style.cell
+  /// The name of the style the configuration was made as, which its description gives.
+  var _baseStyle = "Cell"
+  /// The same content under another style's name.
+  func _named(_ baseStyle: Swift.String) -> UIListContentConfiguration {
+    var configuration = self
+    configuration._baseStyle = baseStyle
+    return configuration
+  }
   /// The content of a plain list cell: text beside an image.
   public static func cell() -> UIKit.UIListContentConfiguration {
     var configuration = UIListContentConfiguration()
@@ -188,31 +196,31 @@ public struct UIListContentConfiguration : UIKit.UIContentConfiguration, Swift.H
   public static func subtitleCell() -> UIKit.UIListContentConfiguration {
     var configuration = cell()
     configuration.textToSecondaryTextVerticalPadding = 0
-    return configuration
+    return configuration._named("Subtitle Cell")
   }
   /// A cell whose secondary text sits beside the text when it fits.
   public static func valueCell() -> UIKit.UIListContentConfiguration {
     var configuration = cell()
     configuration.secondaryTextProperties.font = UIFont.systemFont(ofSize: 17)
     configuration.prefersSideBySideTextAndSecondaryText = true
-    return configuration
+    return configuration._named("Value Cell")
   }
   /// The content of a section header.
   @available(iOS 18.0, tvOS 18.0, visionOS 2.0, *)
-  public static func header() -> UIKit.UIListContentConfiguration { _sectionHeader() }
+  public static func header() -> UIKit.UIListContentConfiguration { _sectionHeader()._named("Header") }
   /// The content of a section footer.
   @available(iOS 18.0, tvOS 18.0, visionOS 2.0, *)
-  public static func footer() -> UIKit.UIListContentConfiguration { _sectionFooter() }
+  public static func footer() -> UIKit.UIListContentConfiguration { _sectionFooter()._named("Footer") }
   /// The content of a prominent header in an inset grouped list.
   @available(iOS 15.0, *)
-  public static func prominentInsetGroupedHeader() -> UIKit.UIListContentConfiguration { _sectionHeader() }
+  public static func prominentInsetGroupedHeader() -> UIKit.UIListContentConfiguration { _sectionHeader()._named("Grouped Header") }
   /// The content of a larger prominent header in an inset grouped list.
   @available(iOS 15.0, *)
-  public static func extraProminentInsetGroupedHeader() -> UIKit.UIListContentConfiguration { _sectionHeader() }
+  public static func extraProminentInsetGroupedHeader() -> UIKit.UIListContentConfiguration { _sectionHeader()._named("Grouped Header") }
   /// A sidebar cell in a split view's secondary column.
-  public static func accompaniedSidebarCell() -> UIKit.UIListContentConfiguration { _sidebar(subtitle: false) }
+  public static func accompaniedSidebarCell() -> UIKit.UIListContentConfiguration { _sidebar(subtitle: false)._named("Accompanied Sidebar Cell") }
   /// A sidebar cell with a subtitle in a split view's secondary column.
-  public static func accompaniedSidebarSubtitleCell() -> UIKit.UIListContentConfiguration { _sidebar(subtitle: true) }
+  public static func accompaniedSidebarSubtitleCell() -> UIKit.UIListContentConfiguration { _sidebar(subtitle: true)._named("Accompanied Sidebar Subtitle Cell") }
 
   static func _sectionHeader() -> UIListContentConfiguration {
     var configuration = UIListContentConfiguration()
@@ -382,77 +390,143 @@ extension UIKit.UIListContentConfiguration {
   /// The content of a plain list's section header.
   @available(iOS, introduced: 14.0, deprecated: 18.0, renamed: "header")
   @available(tvOS, introduced: 14.0, deprecated: 18.0, renamed: "header")
-  public static func plainHeader() -> UIKit.UIListContentConfiguration { _sectionHeader() }
+  public static func plainHeader() -> UIKit.UIListContentConfiguration { _sectionHeader()._named("Plain Header") }
   /// The content of a plain list's section footer.
   @available(iOS, introduced: 14.0, deprecated: 18.0, renamed: "footer")
   @available(tvOS, introduced: 14.0, deprecated: 18.0, renamed: "footer")
-  public static func plainFooter() -> UIKit.UIListContentConfiguration { _sectionFooter() }
+  public static func plainFooter() -> UIKit.UIListContentConfiguration { _sectionFooter()._named("Plain Footer") }
   /// The content of a grouped list's section header.
   @available(iOS, introduced: 14.0, deprecated: 18.0, renamed: "header")
   @available(tvOS, introduced: 14.0, deprecated: 18.0, renamed: "header")
-  public static func groupedHeader() -> UIKit.UIListContentConfiguration { _sectionHeader() }
+  public static func groupedHeader() -> UIKit.UIListContentConfiguration { _sectionHeader()._named("Grouped Header") }
   /// The content of a grouped list's section footer.
   @available(iOS, introduced: 14.0, deprecated: 18.0, renamed: "footer")
   @available(tvOS, introduced: 14.0, deprecated: 18.0, renamed: "footer")
-  public static func groupedFooter() -> UIKit.UIListContentConfiguration { _sectionFooter() }
+  public static func groupedFooter() -> UIKit.UIListContentConfiguration { _sectionFooter()._named("Grouped Footer") }
   /// A sidebar cell.
   @available(iOS, introduced: 14.0, deprecated: 18.0, renamed: "cell")
   @available(tvOS, unavailable)
-  public static func sidebarCell() -> UIKit.UIListContentConfiguration { _sidebar(subtitle: false) }
+  public static func sidebarCell() -> UIKit.UIListContentConfiguration { _sidebar(subtitle: false)._named("Sidebar Cell") }
   /// A sidebar cell with a subtitle.
   @available(iOS, introduced: 14.0, deprecated: 18.0, renamed: "subtitleCell")
   @available(tvOS, unavailable)
-  public static func sidebarSubtitleCell() -> UIKit.UIListContentConfiguration { _sidebar(subtitle: true) }
+  public static func sidebarSubtitleCell() -> UIKit.UIListContentConfiguration { _sidebar(subtitle: true)._named("Sidebar Subtitle Cell") }
   /// A sidebar section header.
   @available(iOS, introduced: 14.0, deprecated: 18.0, renamed: "header")
-  public static func sidebarHeader() -> UIKit.UIListContentConfiguration { _sidebar(subtitle: false, header: true) }
+  public static func sidebarHeader() -> UIKit.UIListContentConfiguration { _sidebar(subtitle: false, header: true)._named("Sidebar Header") }
 }
+/// The address a description gives for an object.
+private func _address(_ object: Swift.AnyObject) -> Swift.UInt {
+  Swift.UInt(bitPattern: Swift.ObjectIdentifier(object))
+}
+
+// QUIRK: a list content value describes itself in one line, `<Name: address; field; …>`, under
+// the name of its Objective-C class, with the fields `ListContentDescription` lists; its debug
+// description is the same, and its mirror has no children, so no stored field shows. Observed
+// with String(describing:), String(reflecting:) and Mirror(reflecting:) on the configurations of
+// every style and on their image and text properties, on Mac Catalyst 27.0; pinned by
+// runListContentReflectionTests and ListContentDescriptionTests. Two things the system prints are
+// not reproduced: it names the three preset color transformers of an image (`Grayscale`,
+// `Preferred Tint`, `Monochrome Tint`), where every transformer prints as `Custom` here, and the
+// text properties read from a configuration that has a text start with that text.
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
 extension UIKit.UIListContentConfiguration.ImageProperties : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible, Swift.CustomReflectable {
-  /// The properties that differ from the defaults' shape, in brief.
+  /// The properties in a line: the tint, and the others that are set.
   public var description: Swift.String {
-    get { "ImageProperties(cornerRadius: \(cornerRadius), maximumSize: \(maximumSize), reservedLayoutSize: \(reservedLayoutSize))" }
+    get {
+      // QUIRK: the stroke is written only when it would draw: with a width above zero and a color
+      // that is the view's tint (nil) or not fully transparent. Observed on Mac Catalyst 27.0 with
+      // a width alone (the default color is clear: not written), a color alone (not written), and
+      // a width with a color or with nil (written); pinned by runListContentReflectionTests.
+      var stroke: ListContentDescription.Stroke? = nil
+      if _strokeWidth > 0, _strokeColor.map({ $0.cgColor.alpha > 0 }) ?? true {
+        stroke = ListContentDescription.Stroke(
+          color: _strokeColor?.description, transformer: _strokeColorTransformer == nil ? nil : "Custom", width: _strokeWidth)
+      }
+      return ListContentDescription.line(
+        name: "UIListContentImageProperties", address: _address(__UIListContentImageProperties()),
+        fields: ListContentDescription.imageProperties(
+          symbolConfiguration: preferredSymbolConfiguration?.description, tintColor: tintColor?.description,
+          tintTransformer: tintColorTransformer == nil ? nil : "Custom", cornerRadius: cornerRadius,
+          reservedLayoutSize: (reservedLayoutSize.width, reservedLayoutSize.height),
+          maximumSize: (maximumSize.width, maximumSize.height),
+          ignoresInvertColors: accessibilityIgnoresInvertColors, stroke: stroke))
+    }
   }
   /// The same as the description.
   public var debugDescription: Swift.String {
     get { description }
   }
-  /// A mirror of the properties.
+  /// A mirror with no children.
   public var customMirror: Swift.Mirror {
-    get { Swift.Mirror(self, children: ["tintColor": tintColor as Any, "cornerRadius": cornerRadius, "maximumSize": maximumSize, "reservedLayoutSize": reservedLayoutSize]) }
+    get { Swift.Mirror(self, children: [Swift.Mirror.Child]()) }
   }
 }
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
 extension UIKit.UIListContentConfiguration.TextProperties : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible, Swift.CustomReflectable {
-  /// The font, color and line settings, in brief.
+  /// The properties in a line: the font, the color, the line limit, and the others that are set.
   public var description: Swift.String {
-    get { "TextProperties(font: \(font), color: \(color), numberOfLines: \(numberOfLines))" }
+    get {
+      let alignmentName: Swift.String?
+      switch alignment {
+      case .natural: alignmentName = nil
+      case .center: alignmentName = "center"
+      case .justified: alignmentName = "justified"
+      }
+      let transformName: Swift.String?
+      switch transform {
+      case .none: transformName = nil
+      case .uppercase: transformName = "uppercase"
+      case .lowercase: transformName = "lowercase"
+      case .capitalized: transformName = "capitalized"
+      }
+      return ListContentDescription.line(
+        name: "UIListContentTextProperties", address: _address(__UIListContentTextProperties()),
+        fields: ListContentDescription.textProperties(
+          font: font.description, color: color.description, hasColorTransformer: colorTransformer != nil,
+          alignment: alignmentName, numberOfLines: numberOfLines, adjustsFontSizeToFitWidth: adjustsFontSizeToFitWidth,
+          minimumScaleFactor: minimumScaleFactor, allowsDefaultTightening: allowsDefaultTighteningForTruncation,
+          adjustsFontForContentSizeCategory: adjustsFontForContentSizeCategory,
+          showsExpansionText: _showsExpansionTextWhenTruncated, transform: transformName))
+    }
   }
   /// The same as the description.
   public var debugDescription: Swift.String {
     get { description }
   }
-  /// A mirror of the properties.
+  /// A mirror with no children.
   public var customMirror: Swift.Mirror {
-    get { Swift.Mirror(self, children: ["font": font, "color": color, "alignment": alignment, "numberOfLines": numberOfLines]) }
+    get { Swift.Mirror(self, children: [Swift.Mirror.Child]()) }
   }
 }
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
 extension UIKit.UIListContentConfiguration : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible, Swift.CustomReflectable {
-  /// The texts and whether there is an image, in brief.
+  /// The content in a line: the image and texts that are set, the style the configuration was
+  /// made as, and its margins and paddings.
   public var description: Swift.String {
-    get { "UIListContentConfiguration(text: \(String(describing: text)), secondaryText: \(String(describing: secondaryText)), image: \(image != nil))" }
+    get {
+      ListContentDescription.line(
+        name: "UIListContentConfiguration", address: _address(__UIListContentConfiguration.make(self)),
+        fields: ListContentDescription.configuration(
+          image: image?.description, text: text ?? attributedText?.string,
+          secondaryText: secondaryText ?? secondaryAttributedText?.string, alpha: _alpha, baseStyle: _baseStyle,
+          margins: (directionalLayoutMargins.top, directionalLayoutMargins.leading, directionalLayoutMargins.bottom, directionalLayoutMargins.trailing),
+          preservesHorizontalMargins: axesPreservingSuperviewLayoutMargins.contains(.horizontal),
+          preservesVerticalMargins: axesPreservingSuperviewLayoutMargins.contains(.vertical),
+          prefersSideBySide: prefersSideBySideTextAndSecondaryText, imageToTextPadding: imageToTextPadding,
+          horizontalTextPadding: textToSecondaryTextHorizontalPadding, verticalTextPadding: textToSecondaryTextVerticalPadding))
+    }
   }
   /// The same as the description.
   public var debugDescription: Swift.String {
     get { description }
   }
-  /// A mirror of the content.
+  /// A mirror with no children.
   public var customMirror: Swift.Mirror {
-    get { Swift.Mirror(self, children: ["text": text as Any, "secondaryText": secondaryText as Any, "image": image as Any]) }
+    get { Swift.Mirror(self, children: [Swift.Mirror.Child]()) }
   }
 }
 

@@ -74,5 +74,29 @@ if apart:
     print(f"{len(apart)} initializing entry points of convenience initializers listed apart; "
           f"{len(report['missingDocumentedExports'])} documented exports missing", file=sys.stderr)
 PY
+# SDKScan lists a Swift declaration whose text differs between the two symbol graphs, or that the
+# candidate's graph lacks. Some are the SDK's entry points written differently: members the
+# compiler derives, and properties stored in a type whose fields nothing can see. The compiler's
+# ABI descriptors of the two modules say which (the SDK's is made here from its interface; the
+# candidate's was written by its build), and Scripts/abi-inventory/abi/swiftdecls.py moves those
+# into a list per rule, leaving the unexplained ones in missingSwiftDeclarations.
+candidate_abi=$(ls "$bundle/Modules/$framework.swiftmodule/$arch"-*.abi.json 2>/dev/null | head -n 1)
+digester=$(darwin_find swift-api-digester 2>/dev/null || command -v swift-api-digester || true)
+if [ -n "$candidate_abi" ] && [ -n "$digester" ]; then
+    digester_flags=()
+    case "$target" in *-macabi)
+        support=$sdk/System/iOSSupport
+        digester_flags+=(-Fsystem "$support/System/Library/Frameworks" -I "$support/usr/lib/swift" -I "$support/usr/include") ;;
+    esac
+    if "$digester" -dump-sdk -abi -module "$framework" -target "$target" -sdk "$sdk" \
+        ${digester_flags[@]+"${digester_flags[@]}"} -o "$output/reference/$framework.abi.json" >&2; then
+        python3 Scripts/abi-inventory/abi-inventory.py swift-declarations "$output/$framework.coverage.json" \
+            --reference "$output/reference/$framework.json" --candidate "$output/candidate/$framework.json" \
+            --reference-abi "$output/reference/$framework.abi.json" --candidate-abi "$candidate_abi" \
+            --symbols "$output/candidate/$framework.symbols" || true
+    else
+        echo "No ABI descriptor of the SDK's $framework: its Swift declarations are not sorted." >&2
+    fi
+fi
 echo "Coverage report: $output/$framework.coverage.json"
 exit $status

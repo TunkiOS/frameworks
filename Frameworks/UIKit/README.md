@@ -1669,27 +1669,58 @@ a system header after its file (`c:UIEdgeInsets.h@F@UIEdgeInsetsMake`), and
 `Scripts/check-framework-abi.sh` puts those in the SDK's form before it
 compares, so their availability and types are checked like any other's.
 
-Swift declarations reported missing or changed (84, from 203), all scan
-artefacts or differences in how the same entry points are written:
+Swift declarations reported missing or changed: 3, from 203. They are the
+`UITraitBridgedEnvironmentKey` protocol and its two requirements, which need
+SwiftUICore's `EnvironmentKey`; this repository builds that into SwiftUI (see
+"Swift API"), so the protocol is not written.
 
-- 46 stored properties of the SDK's resilient structs are computed here,
-  or computed properties of the SDK's are stored here (list and content
-  configurations, `UICellConfigurationState`).
-  The same accessors are reached either way. The cell accessory values,
-  the collection data source's handler values, `UIImageReader` and its
-  `Configuration`, and the arrangement values (`UIOverlayArrangement.ViewProperties`,
-  `UISplitArrangement.DimensionRange` and `ViewProperties`)
-  store their fields as the SDK's do, in the same order and with the same
-  private fields, so reflection shows the same thing. The constants that
-  could be stored (`standardDimension`, `automaticInsets`,
-  `UIImageReader.default`, `openNotificationSettingsURLString` and
-  `ContentHuggingElements`) now are, and their getters are still exported.
-- 34 `hashValue`, `hash(into:)` and `==` members the compiler synthesizes:
-  the SDK's interface prints them, ours does not, but the symbols are
-  exported (`UICellAccessory.DisplayedState.hashValue` is in the binary).
-- The `UITraitBridgedEnvironmentKey` protocol needs SwiftUICore's
-  `EnvironmentKey`, which this repository builds into SwiftUI (see "Swift
-  API"), and is not written.
+`Scripts/check-framework-abi.sh` lists 80 more apart, each under a rule that
+`Scripts/abi-inventory` describes and tests (`abi/swiftdecls.py`). A rule reads
+the compiler's ABI descriptors of the SDK's module and of this one and the
+binary's exported symbols; it names no declaration, and a declaration that
+fails one of its conditions is reported as missing.
+
+- `compilerDerivedSwiftMembers`, 34: `hashValue`, `hash(into:)` and `==`
+  members the compiler derives here and the SDK's interface prints. Each has
+  the SDK's mangled name, types and availability, its type conforms to the
+  protocol on both sides, and the binary exports the function, or the getter
+  and the property descriptor.
+- `storedSwiftPropertiesBehindCustomMirrors`, 46: properties of the list
+  content configuration, its image and text properties, and the view, cell and
+  content-unavailable configuration states, which the SDK computes and this
+  library stores. None of the types is frozen, the accessors and property
+  descriptors are all exported, and every one of the types is
+  `CustomReflectable` on both sides with a mirror that has no children, so no
+  stored field shows (`Tests/ListContentReflectionTests.swift`). The size
+  `MemoryLayout` gives for these types is not the system's (a list content
+  configuration is one reference there); a type that is not frozen promises
+  none.
+
+The cell accessory values, the collection data source's handler values,
+`UIImageReader` and its `Configuration`, and the arrangement values
+(`UIOverlayArrangement.ViewProperties`, `UISplitArrangement.DimensionRange` and
+`ViewProperties`) store their fields as the SDK's do, in the same order and
+with the same private fields, so reflection shows the same thing. The constants
+that could be stored (`standardDimension`, `automaticInsets`,
+`UIImageReader.default`, `openNotificationSettingsURLString` and
+`ContentHuggingElements`) are, and their getters are still exported.
+
+The list content values, the content-unavailable state and
+`UIShadowProperties` describe themselves as the system's do: one line with the
+Objective-C class's name, an address and the fields that are set
+(`ListContentDescription` in UIKitPrivate has the rules). Not reproduced: the
+names of an image's preset color transformers (`Grayscale`, `Preferred Tint`,
+`Monochrome Tint`; every transformer prints as `Custom` here), the text that
+the system's text properties carry when read from a configuration that has
+one, and the descriptions fonts and symbol configurations give of themselves.
+
+The check also lists the Swift declarations whose availability on the target
+differs from the SDK's (`swiftAvailabilityDifferences`), which the coverage
+step does not compare. Three are left, all initializers Swift makes for types
+of the headers: `NSDirectionalEdgeInsets.init()` and
+`init(top:leading:bottom:trailing:)` (the SDK's are from Mac Catalyst 13.1,
+the first there is) and `UIWindowScene.PresentationStyle.init(rawValue:)`
+(deprecated in 17.0 in the SDK).
 
 `UIColor`, `UIImage`, `UIFont`, `UIFontDescriptor` and `UIFontMetrics` are
 `NS_SWIFT_SENDABLE`, as in the SDK. Their values are written only while the

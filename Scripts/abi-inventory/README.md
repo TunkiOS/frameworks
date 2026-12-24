@@ -59,6 +59,70 @@ A declaration matched this way is then compared like any other, so one whose
 availability differs from the SDK's moves from the missing list to the
 mismatched one.
 
+## Swift declarations written differently
+
+`sdk-scan coverage` lists a Swift declaration of the SDK as missing or changed
+when the replacement's symbol graph has none with its USR, or has one whose
+text differs. Two kinds of those are the SDK's entry points written another
+way, and the graphs alone cannot tell them from real differences:
+
+- `compilerDerivedSwiftMembers`: `==`, `hash(into:)` and `hashValue`. The
+  SDK's module is read from its textual interface, which prints the members the
+  compiler derives; the replacement's binary module leaves them out of its
+  graph.
+- `storedSwiftPropertiesBehindCustomMirrors`: a property the SDK computes
+  (`{ get set }`) and the replacement stores. A program reaches either through
+  the same accessors unless the type is frozen, and sees the field only if
+  `Mirror` walks the type's storage.
+
+```sh
+Scripts/abi-inventory/abi-inventory.py swift-declarations <report> \
+    --reference <reference>/<Framework>.json --candidate <candidate>/<Framework>.json \
+    --reference-abi <SDK module>.abi.json --candidate-abi <built module>.abi.json \
+    --symbols <candidate>/<Framework>.symbols
+```
+
+moves the declarations a rule explains out of the report's
+`missingSwiftDeclarations` into the list of that rule, and writes what each
+rule shows under `swiftDeclarationRules`. The rules read the compiler's ABI
+descriptors of both modules (`swift-api-digester -dump-sdk -abi` for the SDK's;
+the `.abi.json` the build writes beside the replacement's module), which say
+what the graphs do not: whether a member is implicit, whether a property has
+storage, whether a type is frozen, and what it conforms to.
+
+A declaration is explained only when every condition of a rule holds
+(`abi/swiftdecls.py`):
+
+- derived member: the replacement's descriptor has the declaration under the
+  same USR and marks it implicit; it is one of the three requirements above;
+  the type conforms to the protocol in both descriptors; mangled name, types
+  (by USR, with default arguments and ownership), accessors and availability
+  are the same; and the binary exports the function, or the getter and the
+  property descriptor.
+- stored property: the two texts differ by ` { get set }` and nothing else; the
+  SDK's descriptor has no storage for it and the replacement's has; the type is
+  frozen in neither and `CustomReflectable` in both; mangled name, type and
+  availability are the same; and the binary exports every accessor the SDK
+  declares and the property descriptor.
+
+No rule names a declaration or a type, so a new difference of either kind that
+fails a condition stays in `missingSwiftDeclarations`: a derived member whose
+symbol is not exported, a stored property in a frozen type or in one whose
+storage `Mirror` shows, a property the SDK stores and the replacement computes.
+The size `MemoryLayout` gives for a type that is not frozen is no part of its
+interface and is not compared.
+A report whose list is not the one the two manifests give is left untouched.
+
+The same command adds `swiftAvailabilityDifferences` to the report: the Swift
+declarations both modules have whose availability on the target differs (an
+introduction, deprecation or obsoletion version, or being unavailable).
+`sdk-scan coverage` compares the text of the Swift declarations it matches and
+not their availability, so these are counted nowhere else. Only the target's
+own domain is compared, Mac Catalyst's before iOS's for a Mac Catalyst target.
+
+`Scripts/check-framework-abi.sh` runs it last, when the built module has an ABI
+descriptor.
+
 ## Limits
 
 - An export is documented when a public header of any scanned framework

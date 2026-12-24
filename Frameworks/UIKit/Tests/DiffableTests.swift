@@ -53,7 +53,9 @@ func runSectionSnapshotValueTests() {
     check(section.items == ["a", "a1", "a1x", "a2", "b"] && section.rootItems == ["a", "b"], "a tree")
     check(section.visibleItems == ["a", "b"] && !section.isVisible("a1"), "children are hidden until expanded")
     section.expand(["a"])
-    check(section.visibleItems == ["a", "a1", "a2", "b"] && section.isExpanded("a") && section.expandedItems == ["a"], "expanding")
+    check(section.visibleItems == ["a", "a1", "a2", "b"] && section.isExpanded("a"), "expanding")
+    // The SDK declares the expanded items from iOS 18.1, later than the tests' deployment target.
+    if #available(iOS 18.1, tvOS 18.1, *) { check(section.expandedItems == ["a"], "the expanded items") }
     check(section.level(of: "a1x") == 2 && section.parent(of: "a1x") == "a1" && section.parent(of: "a") == nil
           && section.index(of: "a2") == 3 && section.index(of: "z") == nil && section.contains("b"), "questions")
     let child = section.snapshot(of: "a")

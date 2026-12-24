@@ -6,6 +6,8 @@
     abi-inventory.py report  compare, and write the progress tables
     abi-inventory.py system-usrs MANIFEST...
                              give a replacement's SDKScan manifests the SDK's USRs
+    abi-inventory.py swift-declarations REPORT --reference … --candidate …
+                             sort a coverage report's Swift declarations by rule
 
 Everything read from an SDK stays under .build/abi-inventory. See README.md.
 """
@@ -20,7 +22,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from abi import coverage, manifest, report, sdk, usrs  # noqa: E402
+from abi import coverage, manifest, report, sdk, swiftdecls, usrs  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -199,12 +201,47 @@ def system_usrs(args):
     return 0
 
 
+def swift_declarations(args):
+    """Moves the Swift declarations of a coverage report that a rule shows to
+    be the SDK's, written differently, out of its missing list."""
+    wanted = ("reference", "candidate", "reference_abi", "candidate_abi", "symbols")
+    if len(args.manifests) != 1 or any(getattr(args, name) is None for name in wanted):
+        print("swift-declarations: name the report, and give --reference, --candidate, "
+              "--reference-abi, --candidate-abi and --symbols", file=sys.stderr)
+        return 1
+    result = swiftdecls.rewrite_report(args.manifests[0],
+                                       *(getattr(args, name) for name in wanted))
+    if result is None:
+        print("swift-declarations: the report's list is not the one its manifests give; "
+              "nothing sorted", file=sys.stderr)
+        return 1
+    for key in swiftdecls.RULES:
+        print(f"{len(result[key])} Swift declarations under {key}", file=sys.stderr)
+    print(f"{len(result['missingSwiftDeclarations'])} missing or changed Swift declarations "
+          "left unexplained", file=sys.stderr)
+    print(f"{len(result['swiftAvailabilityDifferences'])} Swift declarations with another "
+          "availability on the target", file=sys.stderr)
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["scan", "build", "report", "system-usrs"])
+    parser.add_argument("command", choices=["scan", "build", "report", "system-usrs",
+                                            "swift-declarations"])
     parser.add_argument("manifests", nargs="*", type=pathlib.Path,
-                        help="for system-usrs: the SDKScan manifests to rewrite")
+                        help="for system-usrs: the SDKScan manifests to rewrite; "
+                             "for swift-declarations: the coverage report")
+    parser.add_argument("--reference", type=pathlib.Path,
+                        help="for swift-declarations: the SDK's SDKScan manifest")
+    parser.add_argument("--candidate", type=pathlib.Path,
+                        help="for swift-declarations: the replacement's SDKScan manifest")
+    parser.add_argument("--reference-abi", type=pathlib.Path,
+                        help="for swift-declarations: the SDK module's ABI descriptor")
+    parser.add_argument("--candidate-abi", type=pathlib.Path,
+                        help="for swift-declarations: the replacement module's ABI descriptor")
+    parser.add_argument("--symbols", type=pathlib.Path,
+                        help="for swift-declarations: `nm -gU` of the replacement")
     parser.add_argument("--framework", action="append", help="limit to this framework")
     parser.add_argument("--target", action="append", choices=list(sdk.TARGETS))
     parser.add_argument("--out", type=pathlib.Path, default=ROOT / ".build/abi-inventory")
@@ -216,10 +253,11 @@ def main():
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--no-swift", action="store_true", help="skip Swift symbol graphs")
     args = parser.parse_args()
-    if args.manifests and args.command != "system-usrs":
+    if args.manifests and args.command not in ("system-usrs", "swift-declarations"):
         parser.error(f"{args.command} takes no manifest arguments")
     args.out = args.out.resolve()
-    commands = {"scan": scan, "build": build, "report": make_report, "system-usrs": system_usrs}
+    commands = {"scan": scan, "build": build, "report": make_report, "system-usrs": system_usrs,
+                "swift-declarations": swift_declarations}
     return commands[args.command](args)
 
 
