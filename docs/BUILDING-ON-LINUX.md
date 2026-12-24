@@ -168,6 +168,16 @@ docker run --rm -v "$PWD:/src" -w /src -e DARWIN_SYSROOT=/src/.build/darwin-sysr
     darwin-cross bash Scripts/build-foundation.sh .build/foundation-linux
 ```
 
+A framework is built the same way once Foundation's module and library are
+in the sysroot's `usr/lib/swift` too, for the target Foundation was built
+for (the job's "Build BackgroundTasks" step):
+
+```bash
+docker run --rm -v "$PWD:/src" -w /src -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
+    -e FRAMEWORK_TARGET=arm64-apple-macos26.0 \
+    darwin-cross Scripts/build-implemented-framework.sh BackgroundTasks .build/frameworks-linux
+```
+
 `Scripts/darwin-toolchain.sh` chooses its path by the host: on a Mac it
 uses `xcrun`; elsewhere it reads `DARWIN_SYSROOT` and `DARWIN_CCTOOLS` and
 calls the toolchain on `PATH`, so the build scripts that source it work on
