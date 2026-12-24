@@ -140,7 +140,7 @@ extension UIImage {
         // Observed by archiving images on Mac Catalyst 27.0 (arm64 and x86_64), pinned by
         // runAlignmentNumberingTests.
         if record.isResizable {
-            coder.encode(NSString(string: __NSStringFromUIEdgeInsets(record.capInsets)), forKey: "UICapInsets")
+            coder.encode(NSString(string: NSStringFromUIEdgeInsets(record.capInsets)), forKey: "UICapInsets")
             coder.encode(record.resizingMode.archiveNumber, forKey: "UIResizingMode")
         }
     }
@@ -156,7 +156,7 @@ extension UIImage {
         record.orientation = UIImage.Orientation(rawValue: coder.decodeInteger(forKey: "UIImageOrientation")) ?? .up
         record.renderingMode = UIImage.RenderingMode(rawValue: coder.decodeInteger(forKey: "UIRenderingMode")) ?? .automatic
         record.flipsForRightToLeft = coder.decodeBool(forKey: "UIImageIsFlippedInRightToLeft")
-        if let caps = coder.decodeObject(of: NSString.self, forKey: "UICapInsets") { record.capInsets = __UIEdgeInsetsFromString(caps as String) }
+        if let caps = coder.decodeObject(of: NSString.self, forKey: "UICapInsets") { record.capInsets = UIEdgeInsetsFromString(caps as String) }
         record.resizingMode = UIImage.ResizingMode(archiveNumber: coder.decodeInteger(forKey: "UIResizingMode"))
         record.isResizable = coder.containsValue(forKey: "UICapInsets") || coder.containsValue(forKey: "UIResizingMode")
     }

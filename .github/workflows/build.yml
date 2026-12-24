@@ -427,6 +427,9 @@ jobs:
     name: Swift package Linux
     runs-on: ubuntu-latest
     container: swift:6.4
+    env:
+      FFMPEG_VERSION: "9.1"
+      FFMPEG_SHA256: 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
     steps:
       - uses: actions/checkout@v4
       # MobileDevicePrivate links libimobiledevice and libplist, QTKitPrivate FFmpeg,
@@ -434,8 +437,33 @@ jobs:
       - run: |
           apt-get update
           apt-get install -y pkg-config libimobiledevice-dev \
-            libavcodec-dev libavfilter-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev \
-            libharfbuzz-dev libfreetype-dev libfontconfig-dev
+            libharfbuzz-dev libfreetype-dev libfontconfig-dev \
+            curl ca-certificates xz-utils make gcc nasm zstd \
+            libx264-dev libx265-dev libmp3lame-dev libopus-dev libvpx-dev libdav1d-dev
+      # FFmpeg at one release, the one the macOS jobs get from Homebrew, built once and cached. What a lossy encoder
+      # gives changes from release to release, and the tests of coded audio measure it; the distribution's own
+      # packages are of whichever release it carries.
+      - name: Restore FFmpeg
+        id: ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: /opt/ffmpeg
+          key: ffmpeg-${{ env.FFMPEG_VERSION }}-${{ env.FFMPEG_SHA256 }}-swift-6.4-1
+      - name: Build FFmpeg
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o /tmp/ffmpeg.tar.xz "https://ffmpeg.org/releases/ffmpeg-$FFMPEG_VERSION.tar.xz"
+          echo "$FFMPEG_SHA256  /tmp/ffmpeg.tar.xz" | sha256sum -c -
+          mkdir /tmp/ffmpeg && tar -xJf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components 1
+          cd /tmp/ffmpeg
+          ./configure --prefix=/opt/ffmpeg --enable-shared --disable-static --disable-programs --disable-doc \
+            --enable-gpl --enable-version3 --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libopus --enable-libvpx --enable-libdav1d
+          make -j"$(nproc)"
+          make install
+      - name: Use that FFmpeg
+        run: |
+          echo "PKG_CONFIG_PATH=/opt/ffmpeg/lib/pkgconfig" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=/opt/ffmpeg/lib" >> "$GITHUB_ENV"
       - run: swift test
       - run: swift build --product CoreWLAN --disable-default-traits
       # HIToolbox's C interface, over swift-corelibs-foundation and this repository's Core Graphics headers.
