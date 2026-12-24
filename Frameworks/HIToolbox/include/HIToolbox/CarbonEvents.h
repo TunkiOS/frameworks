@@ -2839,6 +2839,18 @@ enum {
     kEventControlGetSubviewForMouseEvent = kEventControlInterceptSubviewClick
 };
 
+#if !__LP64__
+
+// The original Event Manager of the 32-bit Toolbox.
+
+/// The event record a Carbon event makes, or a null event and false.
+extern Boolean ConvertEventRefToEventRecord(EventRef inEvent, EventRecord *outEvent);
+
+/// Whether the record a Carbon event makes is of an event mask.
+extern Boolean IsEventInMask(EventRef inEvent, EventMask inMask);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
