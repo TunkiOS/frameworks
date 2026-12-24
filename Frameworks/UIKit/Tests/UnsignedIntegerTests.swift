@@ -5,6 +5,18 @@ import UIKit
 // two differ: a negative Int is a number past the largest Int for the Objective-C side. Expected values
 // were recorded from the system's UIKit on Mac Catalyst 27.0.
 
+/// A type encoding or property attribute string recorded on arm64, as this architecture reports it. Objective-C's
+/// BOOL is a C `bool` (B) on arm64 and a `signed char` (c) for Intel Mac Catalyst and macOS, and the system's UIKit
+/// reports each: B on arm64 and c on x86_64 under Rosetta, both observed on Mac Catalyst 27.0. For the Intel
+/// simulator the compiler makes BOOL a `bool`, as on arm64.
+func encodingWithThisArchitecturesBool(_ recorded: String) -> String {
+    #if arch(x86_64) && (targetEnvironment(macCatalyst) || os(macOS))
+    return recorded.replacingOccurrences(of: "B", with: "c")
+    #else
+    return recorded
+    #endif
+}
+
 @MainActor func runUnsignedIntegerTests() {
     // A tab bar controller ignores an index its tabs do not have, a negative one too.
     let tabs = UITabBarController()
@@ -136,7 +148,8 @@ private func runUnsignedEncodingTests() {
     for (name, selector, encoding) in methods {
         let method = NSClassFromString(name).flatMap { class_getInstanceMethod($0, NSSelectorFromString(selector)) }
         let found = method.flatMap { method_getTypeEncoding($0) }.map { String(cString: $0) } ?? "none"
-        check(found == encoding, "-[\(name) \(selector)] is \(encoding): \(found)")
+        let expected = encodingWithThisArchitecturesBool(encoding)
+        check(found == expected, "-[\(name) \(selector)] is \(expected): \(found)")
     }
     let properties: [(String, String, String)] = [
         ("NSLayoutManager", "numberOfGlyphs", "TQ"),
