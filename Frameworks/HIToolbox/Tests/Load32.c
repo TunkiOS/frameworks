@@ -1258,6 +1258,39 @@ int main(int argc, char **argv) {
             DisposeWindow(themeWindow);
         }
     }
+    {
+        // Title bar widgets, backgrounds, accents and cursors.
+        Rect widgetContent = { 60, 40, 200, 260 }, widgetBounds = { 10, 10, 50, 80 };
+        ThemeWindowMetrics widgetMetrics = { sizeof(ThemeWindowMetrics), 0, 50, 0 };
+        WindowRef widgetWindow = NULL;
+        CTabHandle accents = NULL;
+        RGBColor widgetBack = { 0, 0, 0 }, widgetText = { 0xFFFF, 0xFFFF, 0xFFFF }, windowColor = { 0, 0, 0 };
+        if (CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &widgetContent, &widgetWindow) == noError) {
+            SetPortWindowPort(widgetWindow);
+            OSStatus widgetDrawn = DrawThemeTitleBarWidget(kThemeDocumentWindow, &widgetContent, kThemeStateActive, &widgetMetrics,
+                                                           kThemeWindowHasCloseBox, kThemeWidgetCloseBox);
+            OSStatus badWidget = DrawThemeTitleBarWidget(kThemeDocumentWindow, &widgetContent, kThemeStateActive, &widgetMetrics,
+                                                         kThemeWindowHasCloseBox, 3);
+            OSStatus applied = ApplyThemeBackground(kThemeBackgroundPlacard, &widgetBounds, kThemeStateActive, 32, true);
+            GetBackColor(&widgetBack);
+            OSStatus textColored = SetThemeTextColorForWindow(widgetWindow, true, 32, true);
+            GetForeColor(&widgetText);
+            OSStatus windowBrush = SetThemeWindowBackground(widgetWindow, kThemeBrushDocumentWindowBackground, false);
+            GetWindowContentColor(widgetWindow, &windowColor);
+            if (widgetDrawn != noError || badWidget != -50 || applied != noError || widgetBack.red == 0 || textColored != noError
+                || widgetText.red != 0 || windowBrush != noError || windowColor.red == 0
+                || ApplyThemeBackground(0, &widgetBounds, kThemeStateActive, 32, true) != -50
+                || DrawThemeMenuBackground(&widgetBounds, kThemeMenuTypePullDown) != noError
+                || DrawThemeStandaloneNoGrowBox((Point){ 100, 100 }, kThemeGrowRight | kThemeGrowDown, false, kThemeStateActive) != noError
+                || DrawThemeScrollBarDelimiters(kThemeDocumentWindow, &widgetContent, kThemeStateActive, 0) != noError
+                || GetThemeAccentColors(&accents) != -30564 || SetThemeCursor(kThemeArrowCursor) != noError
+                || SetThemeCursor(99) != -30565 || SetThemeWindowBackground(NULL, 1, false) != -5600) {
+                printf("DrawThemeTitleBarWidget: the widgets and backgrounds are wrong\n");
+                failures++;
+            }
+            DisposeWindow(widgetWindow);
+        }
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

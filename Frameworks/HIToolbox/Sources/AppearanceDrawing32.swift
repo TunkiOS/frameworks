@@ -660,3 +660,92 @@ public func getThemeWindowRegionHit(_ type: UInt16, _ content: UnsafePointer<HIT
     return 1
 }
 #endif
+
+#if !canImport(Darwin) && !_pointerBitWidth(_64)
+// MARK: Title bar widgets, backgrounds and the rest
+
+/// errInvalidWindowRef.
+private let invalidWindow: Int32 = -5600
+
+/// DrawThemeTitleBarWidget: the frame as DrawThemeWindowFrame draws it,
+/// only where the widget is.
+@c(DrawThemeTitleBarWidget)
+public func drawThemeTitleBarWidget(_ type: UInt16, _ content: UnsafePointer<HIToolboxHeaders.Rect>?, _ drawState: UInt32,
+                                    _ metrics: UnsafePointer<ThemeWindowMetrics>?, _ attributes: UInt32,
+                                    _ widget: UInt16) -> Int32 {
+    guard let window = themeWindow(type, content, metrics, attributes),
+          let which = GraphiteAppearance.ThemeTitleBarWidget(rawValue: widget) else { return parameterError }
+    return status { () throws(MacError) in paint(try ThemeDrawing.titleBarWidget(which, of: window, state: state(drawState))) }
+}
+
+/// DrawThemeScrollBarDelimiters: the theme's scroll bars draw their own
+/// edges, so there is nothing more to draw.
+@c(DrawThemeScrollBarDelimiters)
+public func drawThemeScrollBarDelimiters(_ type: UInt16, _ content: UnsafePointer<HIToolboxHeaders.Rect>?, _ drawState: UInt32,
+                                         _ attributes: UInt32) -> Int32 {
+    content == nil ? parameterError : noError
+}
+
+/// DrawThemeStandaloneNoGrowBox: the grow box's square where a window
+/// can't grow.
+@c(DrawThemeStandaloneNoGrowBox)
+public func drawThemeStandaloneNoGrowBox(_ origin: HIToolboxHeaders.Point, _ direction: UInt16, _ isSmall: UInt8,
+                                         _ drawState: UInt32) -> Int32 {
+    paint(ThemeDrawing.noGrowBox(origin: GraphiteCore.Point(v: origin.v, h: origin.h), direction: direction,
+                                 isSmall: isSmall != 0))
+    return noError
+}
+
+/// DrawThemeMenuBackground: a menu's background.
+@c(DrawThemeMenuBackground)
+public func drawThemeMenuBackground(_ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ type: UInt16) -> Int32 {
+    guard let bounds else { return parameterError }
+    return status { () throws(MacError) in paint(try ThemeDrawing.menuBackground(bounds: rect(bounds.pointee), type: type)) }
+}
+
+/// ApplyThemeBackground: the background a kind of piece is erased with,
+/// set in the current port.
+@c(ApplyThemeBackground)
+public func applyThemeBackground(_ kind: UInt32, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ drawState: UInt32,
+                                 _ depth: Int16, _ isColorDevice: UInt8) -> Int32 {
+    guard bounds != nil, let which = ThemeBackgroundKind(rawValue: kind) else { return parameterError }
+    return setThemeBackground(Int16(which.brush(isActive: [1, 2, 6].contains(drawState))), depth, isColorDevice)
+}
+
+/// GetThemeAccentColors: the theme has no accent colors.
+@c(GetThemeAccentColors)
+public func getThemeAccentColors(_ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    output == nil ? parameterError : MacError.themeHasNoAccents.code
+}
+
+/// SetThemeWindowBackground: a window's content color made a brush's,
+/// its content redrawn if asked.
+@c(SetThemeWindowBackground)
+public func setThemeWindowBackground(_ window: OpaquePointer?, _ brush: Int16, _ update: UInt8) -> Int32 {
+    guard windowModel(window) != nil else { return invalidWindow }
+    return status { () throws(MacError) in
+        var shade = color(try Theme.brushColor(Int(brush)))
+        _ = setWindowContentColor(window, &shade)
+        guard update != 0 else { return }
+        var bounds = HIToolboxHeaders.Rect()
+        _ = getWindowPortBounds(window, &bounds)
+        _ = invalWindowRect(window, &bounds)
+    }
+}
+
+/// SetThemeTextColorForWindow: the current port's text color for a
+/// window's dialog text, active or not.
+@c(SetThemeTextColorForWindow)
+public func setThemeTextColorForWindow(_ window: OpaquePointer?, _ active: UInt8, _ depth: Int16, _ isColorDevice: UInt8) -> Int32 {
+    guard windowModel(window) != nil else { return invalidWindow }
+    return setThemeTextColor(active != 0 ? 1 : 2, depth, isColorDevice)
+}
+
+/// SetThemeCursor: accepts the theme's cursors; there is no pointer to
+/// change here yet.
+@c(SetThemeCursor)
+public func setThemeCursor(_ cursor: UInt32) -> Int32 {
+    guard let index = Int(exactly: cursor), Theme.hasCursor(index) else { return MacError.themeBadCursorIndex.code }
+    return noError
+}
+#endif

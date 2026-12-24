@@ -2211,6 +2211,39 @@ extern OSStatus TruncateThemeText(CFMutableStringRef inString, ThemeFontID inFon
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Title bar widgets, backgrounds and cursors.
+
+/// Draws one of a window frame's title bar widgets.
+extern OSStatus DrawThemeTitleBarWidget(ThemeWindowType flavor, const Rect *contRect, ThemeDrawState state, const ThemeWindowMetrics *metrics, ThemeWindowAttributes attributes, ThemeTitleBarWidget widget);
+
+/// Draws nothing: the scroll bars draw their own edges.
+extern OSStatus DrawThemeScrollBarDelimiters(ThemeWindowType flavor, const Rect *inContRect, ThemeDrawState state, ThemeWindowAttributes attributes);
+
+/// Draws the grow box's square where a window can't grow.
+extern OSStatus DrawThemeStandaloneNoGrowBox(Point origin, ThemeGrowDirection growDirection, Boolean isSmall, ThemeDrawState state);
+
+/// Draws a menu's background.
+extern OSStatus DrawThemeMenuBackground(const Rect *inMenuRect, ThemeMenuType inMenuType);
+
+/// Sets the background a kind of piece is erased with.
+extern OSStatus ApplyThemeBackground(ThemeBackgroundKind inKind, const Rect *bounds, ThemeDrawState inState, SInt16 inDepth, Boolean inColorDev);
+
+/// Answers that the theme has no accent colors.
+extern OSStatus GetThemeAccentColors(CTabHandle *outColors);
+
+/// Makes a window's content color a brush's.
+extern OSStatus SetThemeWindowBackground(WindowRef inWindow, ThemeBrush inBrush, Boolean inUpdate);
+
+/// Sets the text color for a window's dialog text.
+extern OSStatus SetThemeTextColorForWindow(WindowRef inWindow, Boolean inActive, SInt16 inDepth, Boolean inColorDev);
+
+/// Accepts one of the theme's cursors.
+extern OSStatus SetThemeCursor(ThemeCursor inCursor);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
