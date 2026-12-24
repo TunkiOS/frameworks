@@ -177,6 +177,13 @@ public struct SizedFont: Hashable, Sendable {
 
     // MARK: Glyphs
 
+    /// What draws its glyphs, without what only matters to lines of them.
+    var drawn: Font {
+        var font = Font(face: typeface.face, size: size, matrix: matrix)
+        font.pictures = emoji.map { PictureLayout(side: $0.side, left: $0.left, bottom: $0.bottom, room: $0.room, lineSize: lineScale == scale ? size : $0.side) }
+        return font
+    }
+
     /// How far a glyph moves the pen.
     public func advance(_ glyph: UInt16) -> Double {
         if let fixedAdvance { return fixedAdvance }
@@ -187,8 +194,7 @@ public struct SizedFont: Hashable, Sendable {
 
     /// The box around what a glyph draws, from its origin; nil for one that draws nothing.
     public func bounds(_ glyph: UInt16) -> GlyphBounds? {
-        let box = typeface.bounds(glyph)?.scaled(by: glyphScale).applying(matrix)
-        return emoji.map { emoji in box?.moved(x: emoji.left, y: -emoji.bottom) } ?? box
+        drawn.bounds(of: UInt32(glyph))
     }
 
     /// How far down a glyph moves the pen in vertical text.
@@ -199,8 +205,8 @@ public struct SizedFont: Hashable, Sendable {
 
     /// How far a glyph's horizontal origin is from its vertical one.
     public func verticalTranslation(_ glyph: UInt16) -> (x: Double, y: Double) {
-        let vertical = typeface.vertical(glyph), moved = matrix(vertical.origin.x * glyphScale, vertical.origin.y * glyphScale)
-        return (moved.x, moved.y)
+        let origin = drawn.verticalOrigin(of: UInt32(glyph))
+        return (origin.x, origin.y)
     }
 
     /// The box around a glyph of vertical text, in a line turned to run along the x axis.
@@ -215,8 +221,8 @@ public struct SizedFont: Hashable, Sendable {
 
     /// A glyph's outline; nil for one that draws nothing.
     public func outline(_ glyph: UInt16) -> [PathElement]? {
-        guard Int(glyph) < typeface.tables.glyphCount, let outline = typeface.outline(glyph, size: size), !outline.isEmpty else { return nil }
-        return matrix == .identity ? outline : outline.map { $0.applying(matrix) }
+        guard Int(glyph) < typeface.tables.glyphCount, let outline = drawn.outline(of: UInt32(glyph)), !outline.isEmpty else { return nil }
+        return outline
     }
 
     /// Each UTF-16 unit's glyph, with a surrogate pair's at its first; 0 where the face has none.
