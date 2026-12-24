@@ -47,17 +47,27 @@ extension __UICollectionViewDiffableDataSourceSectionSnapshotHandlers {
 
 @objc(UICollectionViewDiffableDataSourceSectionSnapshots) @implementation
 extension UICollectionViewDiffableDataSourceReference {
-    /// The blocks asked while the user reorders items; a copy is kept.
+    /// The blocks asked while the user reorders items. Reading gives the object the data source
+    /// keeps, the same one each time, so a block set on it is asked from then on; setting keeps a
+    /// copy of the object given.
     @objc var reorderingHandlers: __UICollectionViewDiffableDataSourceReorderingHandlers {
-        get { (diffable.reorderingHandlers?.copy() as? __UICollectionViewDiffableDataSourceReorderingHandlers) ?? __UICollectionViewDiffableDataSourceReorderingHandlers() }
+        get {
+            if let kept = diffable.reorderingHandlers { return kept }
+            let made = __UICollectionViewDiffableDataSourceReorderingHandlers()
+            diffable.reorderingHandlers = made
+            return made
+        }
         set { diffable.reorderingHandlers = newValue.copy() as? __UICollectionViewDiffableDataSourceReorderingHandlers }
     }
 
-    /// The blocks asked when the user expands or collapses items; a copy is kept.
+    /// The blocks asked when the user expands or collapses items. Reading gives the object the
+    /// data source keeps, the same one each time; setting keeps a copy of the object given.
     @objc var sectionSnapshotHandlers: __UICollectionViewDiffableDataSourceSectionSnapshotHandlers {
         get {
-            (diffable.sectionSnapshotHandlers?.copy() as? __UICollectionViewDiffableDataSourceSectionSnapshotHandlers)
-                ?? __UICollectionViewDiffableDataSourceSectionSnapshotHandlers()
+            if let kept = diffable.sectionSnapshotHandlers { return kept }
+            let made = __UICollectionViewDiffableDataSourceSectionSnapshotHandlers()
+            diffable.sectionSnapshotHandlers = made
+            return made
         }
         set { diffable.sectionSnapshotHandlers = newValue.copy() as? __UICollectionViewDiffableDataSourceSectionSnapshotHandlers }
     }
