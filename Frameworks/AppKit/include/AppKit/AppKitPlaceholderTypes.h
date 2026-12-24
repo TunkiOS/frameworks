@@ -1000,19 +1000,23 @@ enum {
  NSOtherTextMovement = 0
 };
 
+#if !TARGET_OS_IPHONE
 enum {
  NSTextWritingDirectionEmbedding = (0 << 1),
  NSTextWritingDirectionOverride = (1 << 1)
 };
+#endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSParagraphStyle.LineBreakStrategy"))) NSLineBreakStrategy : NSUInteger;
 typedef enum NSLineBreakStrategy NSLineBreakStrategy __attribute__((swift_name("NSParagraphStyle.LineBreakStrategy")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSParagraphStyle.LineBreakStrategy"))) NSLineBreakStrategy : NSUInteger {
  NSLineBreakStrategyNone = 0,
  NSLineBreakStrategyPushOut = 1 << 0,
  NSLineBreakStrategyHangulWordPriority = 1 << 1,
  NSLineBreakStrategyStandard = 65535
 };
+#endif
 
 typedef NSString *NSTextTabOptionKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSTextTab.OptionKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSParagraphStyle.TextTabType"))) NSTextTabType : NSUInteger;
@@ -1603,6 +1607,7 @@ enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) NSDire
 
 typedef enum NSDirectionalRectEdge NSDirectionalRectEdge;
 
+#if !TARGET_OS_IPHONE
 enum NSDirectionalRectEdge : NSUInteger {
  NSDirectionalRectEdgeNone = 0,
  NSDirectionalRectEdgeTop = 1 << 0,
@@ -1611,13 +1616,16 @@ enum NSDirectionalRectEdge : NSUInteger {
  NSDirectionalRectEdgeTrailing = 1 << 3,
  NSDirectionalRectEdgeAll = NSDirectionalRectEdgeTop | NSDirectionalRectEdgeLeading | NSDirectionalRectEdgeBottom | NSDirectionalRectEdgeTrailing
 };
+#endif
 
+#if !TARGET_OS_IPHONE
 struct NSDirectionalEdgeInsets {
  CGFloat top ;
  CGFloat leading ;
  CGFloat bottom ;
  CGFloat trailing ;
 };
+#endif
 
 typedef struct NSDirectionalEdgeInsets NSDirectionalEdgeInsets;
 
@@ -1625,6 +1633,7 @@ enum __attribute__((enum_extensibility(open))) NSRectAlignment : NSInteger;
 
 typedef enum NSRectAlignment NSRectAlignment;
 
+#if !TARGET_OS_IPHONE
 enum NSRectAlignment : NSInteger {
  NSRectAlignmentNone = 0,
  NSRectAlignmentTop ,
@@ -1636,6 +1645,7 @@ enum NSRectAlignment : NSInteger {
  NSRectAlignmentTrailing ,
  NSRectAlignmentTopTrailing
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) NSCollectionLayoutSectionOrthogonalScrollingBehavior : NSInteger;
 
@@ -2227,14 +2237,17 @@ enum __attribute__((swift_name("NSLayoutConstraint.Orientation"))) NSLayoutConst
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutConstraint.Relation"))) NSLayoutRelation : NSInteger;
 typedef enum NSLayoutRelation NSLayoutRelation __attribute__((swift_name("NSLayoutConstraint.Relation")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutConstraint.Relation"))) NSLayoutRelation : NSInteger {
  NSLayoutRelationLessThanOrEqual = -1,
  NSLayoutRelationEqual = 0,
  NSLayoutRelationGreaterThanOrEqual = 1
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutConstraint.Attribute"))) NSLayoutAttribute : NSInteger;
 typedef enum NSLayoutAttribute NSLayoutAttribute __attribute__((swift_name("NSLayoutConstraint.Attribute")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutConstraint.Attribute"))) NSLayoutAttribute : NSInteger {
  NSLayoutAttributeLeft = 1,
  NSLayoutAttributeRight ,
@@ -2251,9 +2264,11 @@ enum __attribute__((swift_name("NSLayoutConstraint.Attribute"))) NSLayoutAttribu
  NSLayoutAttributeFirstBaseline ,
  NSLayoutAttributeNotAnAttribute = 0
 };
+#endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutConstraint.FormatOptions"))) NSLayoutFormatOptions : NSUInteger;
 typedef enum NSLayoutFormatOptions NSLayoutFormatOptions __attribute__((swift_name("NSLayoutConstraint.FormatOptions")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutConstraint.FormatOptions"))) NSLayoutFormatOptions : NSUInteger {
  NSLayoutFormatAlignAllLeft = (1 << NSLayoutAttributeLeft),
  NSLayoutFormatAlignAllRight = (1 << NSLayoutAttributeRight),
@@ -2272,6 +2287,7 @@ enum __attribute__((swift_name("NSLayoutConstraint.FormatOptions"))) NSLayoutFor
  NSLayoutFormatDirectionRightToLeft = 2 << 16,
  NSLayoutFormatDirectionMask = 3 << 16
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSImage.LoadStatus"))) NSImageLoadStatus : NSUInteger;
 typedef enum NSImageLoadStatus NSImageLoadStatus __attribute__((swift_name("NSImage.LoadStatus")));
@@ -2744,19 +2760,23 @@ enum __attribute__((swift_name("NSTextInsertionIndicator.AutomaticModeOptions"))
  NSTextInsertionIndicatorAutomaticModeOptionsShowWhileTracking = 1 << 1
 };
 
+#if !TARGET_OS_IPHONE
 enum : NSInteger {
  NSUnderlineStylePatternDashDot = 768,
  NSUnderlineStylePatternDashDotDot = 1024
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) NSWritingDirectionFormatType : NSInteger;
 
 typedef enum NSWritingDirectionFormatType NSWritingDirectionFormatType;
 
+#if !TARGET_OS_IPHONE
 enum NSWritingDirectionFormatType : NSInteger {
  NSWritingDirectionEmbedding = (0 << 1),
  NSWritingDirectionOverride = (1 << 1)
 };
+#endif
 
 typedef NSString *NSTextEffectStyle __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAttributedString.TextEffectStyle")));
 typedef NSString *NSTextHighlightStyle __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSAttributedString.TextHighlightStyle")));
@@ -2767,10 +2787,12 @@ enum __attribute__((enum_extensibility(open))) NSTextScalingType : NSInteger;
 
 typedef enum NSTextScalingType NSTextScalingType;
 
+#if !TARGET_OS_IPHONE
 enum NSTextScalingType : NSInteger {
  NSTextScalingStandard = 0,
  NSTextScalingiOS
 };
+#endif
 
 typedef NSString *NSAttributedStringDocumentAttributeKey __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSAttributedString.DocumentAttributeKey")));
 typedef NSString *NSAttributedStringDocumentReadingOptionKey __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSAttributedString.DocumentReadingOptionKey")));
@@ -2790,10 +2812,12 @@ enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) NSText
 
 typedef enum NSTextStorageEditActions NSTextStorageEditActions;
 
+#if !TARGET_OS_IPHONE
 enum NSTextStorageEditActions : NSUInteger {
  NSTextStorageEditedAttributes = (1 << 0),
  NSTextStorageEditedCharacters = (1 << 1)
 };
+#endif
 
 typedef NSUInteger NSTextStorageEditedOptions;
 
@@ -2805,22 +2829,27 @@ enum {
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutManager.TextLayoutOrientation"))) NSTextLayoutOrientation : NSInteger;
 typedef enum NSTextLayoutOrientation NSTextLayoutOrientation __attribute__((swift_name("NSLayoutManager.TextLayoutOrientation")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutManager.TextLayoutOrientation"))) NSTextLayoutOrientation : NSInteger {
  NSTextLayoutOrientationHorizontal = 0,
  NSTextLayoutOrientationVertical = 1
 };
+#endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutManager.GlyphProperty"))) NSGlyphProperty : NSInteger;
 typedef enum NSGlyphProperty NSGlyphProperty __attribute__((swift_name("NSLayoutManager.GlyphProperty")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutManager.GlyphProperty"))) NSGlyphProperty : NSInteger {
  NSGlyphPropertyNull = (1 << 0),
  NSGlyphPropertyControlCharacter = (1 << 1),
  NSGlyphPropertyElastic = (1 << 2),
  NSGlyphPropertyNonBaseCharacter = (1 << 3)
 };
+#endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutManager.ControlCharacterAction"))) NSControlCharacterAction : NSInteger;
 typedef enum NSControlCharacterAction NSControlCharacterAction __attribute__((swift_name("NSLayoutManager.ControlCharacterAction")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutManager.ControlCharacterAction"))) NSControlCharacterAction : NSInteger {
  NSControlCharacterActionZeroAdvancement = (1 << 0),
  NSControlCharacterActionWhitespace = (1 << 1),
@@ -2829,6 +2858,7 @@ enum __attribute__((swift_name("NSLayoutManager.ControlCharacterAction"))) NSCon
  NSControlCharacterActionParagraphBreak = (1 << 4),
  NSControlCharacterActionContainerBreak = (1 << 5)
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutManager.TypesetterBehavior"))) NSTypesetterBehavior : NSInteger;
 typedef enum NSTypesetterBehavior NSTypesetterBehavior __attribute__((swift_name("NSLayoutManager.TypesetterBehavior")));
@@ -2918,9 +2948,11 @@ enum __attribute__((swift_name("NSComboButton.Style"))) NSComboButtonStyle : NSI
  NSComboButtonStyleUnified = 1
 };
 
+#if !TARGET_OS_IPHONE
 enum {
  NSAttachmentCharacter = 65532
 };
+#endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) NSTextAttachmentViewProviderReusePolicy : NSUInteger;
 
@@ -3028,6 +3060,7 @@ enum {
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelection.Granularity"))) NSTextSelectionGranularity : NSInteger;
 typedef enum NSTextSelectionGranularity NSTextSelectionGranularity __attribute__((swift_name("NSTextSelection.Granularity")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelection.Granularity"))) NSTextSelectionGranularity : NSInteger {
  NSTextSelectionGranularityCharacter,
  NSTextSelectionGranularityWord,
@@ -3035,16 +3068,20 @@ enum __attribute__((swift_name("NSTextSelection.Granularity"))) NSTextSelectionG
  NSTextSelectionGranularityLine,
  NSTextSelectionGranularitySentence
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelection.Affinity"))) NSTextSelectionAffinity : NSInteger;
 typedef enum NSTextSelectionAffinity NSTextSelectionAffinity __attribute__((swift_name("NSTextSelection.Affinity")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelection.Affinity"))) NSTextSelectionAffinity : NSInteger {
  NSTextSelectionAffinityUpstream = 0,
  NSTextSelectionAffinityDownstream = 1
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelectionNavigation.Direction"))) NSTextSelectionNavigationDirection : NSInteger;
 typedef enum NSTextSelectionNavigationDirection NSTextSelectionNavigationDirection __attribute__((swift_name("NSTextSelectionNavigation.Direction")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelectionNavigation.Direction"))) NSTextSelectionNavigationDirection : NSInteger {
  NSTextSelectionNavigationDirectionForward,
  NSTextSelectionNavigationDirectionBackward,
@@ -3053,9 +3090,11 @@ enum __attribute__((swift_name("NSTextSelectionNavigation.Direction"))) NSTextSe
  NSTextSelectionNavigationDirectionUp,
  NSTextSelectionNavigationDirectionDown
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelectionNavigation.Destination"))) NSTextSelectionNavigationDestination : NSInteger;
 typedef enum NSTextSelectionNavigationDestination NSTextSelectionNavigationDestination __attribute__((swift_name("NSTextSelectionNavigation.Destination")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelectionNavigation.Destination"))) NSTextSelectionNavigationDestination : NSInteger {
  NSTextSelectionNavigationDestinationCharacter,
  NSTextSelectionNavigationDestinationWord,
@@ -3065,38 +3104,47 @@ enum __attribute__((swift_name("NSTextSelectionNavigation.Destination"))) NSText
  NSTextSelectionNavigationDestinationContainer,
  NSTextSelectionNavigationDestinationDocument
 };
+#endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelectionNavigation.Modifier"))) NSTextSelectionNavigationModifier : NSUInteger;
 typedef enum NSTextSelectionNavigationModifier NSTextSelectionNavigationModifier __attribute__((swift_name("NSTextSelectionNavigation.Modifier")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelectionNavigation.Modifier"))) NSTextSelectionNavigationModifier : NSUInteger {
  NSTextSelectionNavigationModifierExtend = (1 << 0),
  NSTextSelectionNavigationModifierVisual = (1 << 1),
  NSTextSelectionNavigationModifierMultiple = (1 << 2)
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelectionNavigation.WritingDirection"))) NSTextSelectionNavigationWritingDirection : NSInteger;
 typedef enum NSTextSelectionNavigationWritingDirection NSTextSelectionNavigationWritingDirection __attribute__((swift_name("NSTextSelectionNavigation.WritingDirection")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelectionNavigation.WritingDirection"))) NSTextSelectionNavigationWritingDirection : NSInteger {
  NSTextSelectionNavigationWritingDirectionLeftToRight = 0,
  NSTextSelectionNavigationWritingDirectionRightToLeft = 1
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelectionNavigation.LayoutOrientation"))) NSTextSelectionNavigationLayoutOrientation : NSInteger;
 typedef enum NSTextSelectionNavigationLayoutOrientation NSTextSelectionNavigationLayoutOrientation __attribute__((swift_name("NSTextSelectionNavigation.LayoutOrientation")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelectionNavigation.LayoutOrientation"))) NSTextSelectionNavigationLayoutOrientation : NSInteger {
  NSTextSelectionNavigationLayoutOrientationHorizontal = 0,
  NSTextSelectionNavigationLayoutOrientationVertical = 1
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) NSTextSelectionMode : NSInteger;
 
 typedef enum NSTextSelectionMode NSTextSelectionMode;
 
+#if !TARGET_OS_IPHONE
 enum : NSInteger {
  NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection = 512,
  NSStringDrawingDisableScreenFontSubstitution = 4,
  NSStringDrawingOneShot = 16
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSRulerView.Orientation"))) NSRulerOrientation : NSUInteger;
 typedef enum NSRulerOrientation NSRulerOrientation __attribute__((swift_name("NSRulerView.Orientation")));
@@ -3333,9 +3381,11 @@ static const NSInteger NSSearchFieldNoRecentsMenuItemTag = 1003;
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextList.Options"))) NSTextListOptions : NSUInteger;
 typedef enum NSTextListOptions NSTextListOptions __attribute__((swift_name("NSTextList.Options")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextList.Options"))) NSTextListOptions : NSUInteger {
  NSTextListPrependEnclosingMarker = (1 << 0)
 };
+#endif
 
 typedef NSString *NSTextListMarkerFormat __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSTextList.MarkerFormat")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.ValueType"))) NSTextBlockValueType : NSInteger;
@@ -3456,13 +3506,16 @@ enum __attribute__((swift_name("NSPickerTouchBarItem.ControlRepresentation"))) N
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextContentManager.EnumerationOptions"))) NSTextContentManagerEnumerationOptions : NSUInteger;
 typedef enum NSTextContentManagerEnumerationOptions NSTextContentManagerEnumerationOptions __attribute__((swift_name("NSTextContentManager.EnumerationOptions")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextContentManager.EnumerationOptions"))) NSTextContentManagerEnumerationOptions : NSUInteger {
  NSTextContentManagerEnumerationOptionsNone = 0,
  NSTextContentManagerEnumerationOptionsReverse = (1 << 0)
 };
+#endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextLayoutFragment.EnumerationOptions"))) NSTextLayoutFragmentEnumerationOptions : NSUInteger;
 typedef enum NSTextLayoutFragmentEnumerationOptions NSTextLayoutFragmentEnumerationOptions __attribute__((swift_name("NSTextLayoutFragment.EnumerationOptions")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextLayoutFragment.EnumerationOptions"))) NSTextLayoutFragmentEnumerationOptions : NSUInteger {
  NSTextLayoutFragmentEnumerationOptionsNone = 0,
  NSTextLayoutFragmentEnumerationOptionsReverse = (1 << 0),
@@ -3470,26 +3523,32 @@ enum __attribute__((swift_name("NSTextLayoutFragment.EnumerationOptions"))) NSTe
  NSTextLayoutFragmentEnumerationOptionsEnsuresLayout = (1 << 2),
  NSTextLayoutFragmentEnumerationOptionsEnsuresExtraLineFragment = (1 << 3)
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextLayoutFragment.State"))) NSTextLayoutFragmentState : NSUInteger;
 typedef enum NSTextLayoutFragmentState NSTextLayoutFragmentState __attribute__((swift_name("NSTextLayoutFragment.State")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextLayoutFragment.State"))) NSTextLayoutFragmentState : NSUInteger {
  NSTextLayoutFragmentStateNone = 0,
  NSTextLayoutFragmentStateEstimatedUsageBounds = 1,
  NSTextLayoutFragmentStateCalculatedUsageBounds = 2,
  NSTextLayoutFragmentStateLayoutAvailable = 3
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextLayoutManager.SegmentType"))) NSTextLayoutManagerSegmentType : NSInteger;
 typedef enum NSTextLayoutManagerSegmentType NSTextLayoutManagerSegmentType __attribute__((swift_name("NSTextLayoutManager.SegmentType")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextLayoutManager.SegmentType"))) NSTextLayoutManagerSegmentType : NSInteger {
  NSTextLayoutManagerSegmentTypeStandard = 0,
  NSTextLayoutManagerSegmentTypeSelection = 1,
  NSTextLayoutManagerSegmentTypeHighlight = 2
 };
+#endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextLayoutManager.SegmentOptions"))) NSTextLayoutManagerSegmentOptions : NSUInteger;
 typedef enum NSTextLayoutManagerSegmentOptions NSTextLayoutManagerSegmentOptions __attribute__((swift_name("NSTextLayoutManager.SegmentOptions")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextLayoutManager.SegmentOptions"))) NSTextLayoutManagerSegmentOptions : NSUInteger {
  NSTextLayoutManagerSegmentOptionsNone = 0,
  NSTextLayoutManagerSegmentOptionsRangeNotRequired = (1 << 0),
@@ -3498,6 +3557,7 @@ enum __attribute__((swift_name("NSTextLayoutManager.SegmentOptions"))) NSTextLay
  NSTextLayoutManagerSegmentOptionsTailSegmentExtended = (1 << 3),
  NSTextLayoutManagerSegmentOptionsUpstreamAffinity = (1 << 4)
 };
+#endif
 
 enum __attribute__((enum_extensibility(open))) NSWritingToolsCoordinatorTextUpdateReason : NSInteger;
 
