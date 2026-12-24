@@ -105,7 +105,7 @@ changes made in place, instead of being reimplemented:
 - OpenSwiftUI, in `Frameworks/SwiftUI` and `Frameworks/SwiftUICore`;
 - Compute, in `Frameworks/AttributeGraph`;
 - OpenRenderBox, in `Frameworks/RenderBox`;
-- OpenCombine, in `Overlays/Combine`.
+- OpenCombine, in `Frameworks/Combine`.
 
 Each keeps its original `LICENSE`, and its README names the original
 repository, the commit the sources were taken from, and what we changed
