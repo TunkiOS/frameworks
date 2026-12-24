@@ -64,7 +64,7 @@ extension UIViewController {
         barItems.hidesBottomBar = coder.decodeBool(forKey: Key.hidesBottomBar)
         if coder.containsValue(forKey: Key.preferredSize),
            let text = coder.decodeObject(forKey: Key.preferredSize) as? String {
-            presentationRecord.preferredContentSize = __CGSizeFromString(text)
+            presentationRecord.preferredContentSize = CGSizeFromString(text)
         }
         preferenceRecord.restorationIdentifier = coder.decodeObject(forKey: Key.restoration) as? String
         for case let command as UIKeyCommand in coder.decodeObject(forKey: Key.keyCommands) as? [Any] ?? [] {
@@ -109,9 +109,9 @@ extension UIViewController {
         }
         if state.style != .automatic { coder.encode(state.style.rawValue, forKey: Key.presentationStyle) }
         if bars.hidesBottomBar { coder.encode(true, forKey: Key.hidesBottomBar) }
-        coder.encode(__NSStringFromCGSize(archivedPopoverSize), forKey: Key.popoverSize)
+        coder.encode(NSStringFromCGSize(archivedPopoverSize), forKey: Key.popoverSize)
         let preferred = presentationRecord.preferredContentSize
-        if preferred != .zero { coder.encode(__NSStringFromCGSize(preferred), forKey: Key.preferredSize) }
+        if preferred != .zero { coder.encode(NSStringFromCGSize(preferred), forKey: Key.preferredSize) }
         if let identifier = preferenceRecord.restorationIdentifier { coder.encode(identifier, forKey: Key.restoration) }
         if let commands = keyCommands, !commands.isEmpty { coder.encode(commands, forKey: Key.keyCommands) }
         if preferenceRecord.extendedEdges != .all {
