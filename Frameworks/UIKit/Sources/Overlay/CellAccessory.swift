@@ -381,7 +381,6 @@ public struct UICellAccessory {
     return _made(made, displayed, isHidden: options.isHidden, reservedLayoutWidth: options.reservedLayoutWidth, tintColor: options.tintColor)
   }
   /// How a label looks.
-  @available(iOS 16.0, *)
   public struct LabelOptions {
     /// Whether the accessory is hidden while keeping its space.
     public var isHidden: Swift.Bool
