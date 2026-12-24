@@ -464,6 +464,12 @@ struct ProcessSerialNumber {
 };
 #pragma pack(pop)
 typedef struct ProcessSerialNumber ProcessSerialNumber;
+/// A pointer to a procedure of any kind.
+typedef long (*ProcPtr)(void);
+/// A procedure pointer, which is its own universal procedure pointer here.
+typedef ProcPtr UniversalProcPtr;
+/// A character passed to a call, widened to a short.
+typedef short CharParameter;
 #include <HIToolbox/HIToolboxPortableTypes32.h>
 /// The number the window server knows a window by.
 typedef uint32_t CGWindowID;
@@ -570,6 +576,10 @@ struct FontInfo {
 typedef struct FontInfo FontInfo;
 /// The current port's font's measurements.
 extern void GetFontInfo(FontInfo *info);
+/// A character's width in the current port's font.
+extern short CharWidth(short ch);
+/// Moves a rectangle by a distance.
+extern void OffsetRect(Rect *r, short dh, short dv);
 /// Fills a rectangle with the current port's background.
 extern void EraseRect(const Rect *r);
 /// Inverts every pixel in a rectangle.
