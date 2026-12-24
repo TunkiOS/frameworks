@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,391 functions declared in the current SDK: those returning `OSStatus`
+- 1,377 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 637 functions the Swift
+It reports 0 missing and 0 extra on both; the 651 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -577,9 +577,16 @@ HIObject. Written so far:
   bar's arrows and pages call the action procedure while held, its thumb
   follows the mouse, and checkboxes and radio buttons made to toggle do.
 
-Not yet written: control data and properties, the other kinds of control,
-pop-up menus' menus, keyboard focus, and `GetNewControl`'s `'CNTL'`
-resources.
+- `GetNewControl`, from a `'CNTL'` resource read through the 32-bit
+  CarbonCore and GraphiteControls' reading of its layout;
+  `CreateScrollBarControl` and the view size; `GetControlKind`;
+- control properties, kept as windows' are;
+- keyboard focus, which none of the kinds written here takes:
+  `SetKeyboardFocus` answers errControlDoesntSupportFocus but for no part.
+
+Not yet written: control data (`SetControlData`, `GetControlData`), the
+other kinds of control (user panes, group boxes, static and edit text,
+sliders, and the rest), pop-up menus' menus.
 
 ### Groups
 
@@ -592,7 +599,7 @@ and regenerates.
 |---|---|---|
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
-| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 263 (see [Control Manager](#control-manager)) |
+| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 249 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 135 |
