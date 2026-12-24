@@ -6,6 +6,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// A box around paragraphs: its size, the widths of its padding, border and
 /// margin on each edge, its border colors and background. Text is laid out
 /// in the box's content rectangle.
@@ -97,5 +100,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Fills a cell's background and borders.
 - (void)drawBackgroundForBlock:(NSTextTableBlock *)block withFrame:(NSRect)frameRect inView:(NSView *)controlView characterRange:(NSRange)charRange layoutManager:(NSLayoutManager *)layoutManager;
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END
