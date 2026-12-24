@@ -534,7 +534,7 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/swift-harfbuzz.git", from: "0.1.2"),
         .package(url: "https://github.com/PureSwift/FontConfig.git", from: "2.1.0"),
     ] as [Package.Dependency]) + (withoutHIToolbox ? [] : [
-        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.14", traits: []),
+        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.15", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
         // Reads, edits, plays and writes QTKit's movies, and codes VideoToolbox's pictures.
         .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.3"),
