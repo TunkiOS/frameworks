@@ -7,6 +7,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// What happens to a line of text that is longer than the room it has.
 typedef NS_ENUM(NSUInteger, NSLineBreakMode) {
     /// The line wraps at a word boundary.
@@ -153,5 +156,10 @@ NS_SWIFT_UI_ACTOR
 - (void)setParagraphStyle:(NSParagraphStyle *)obj;
 
 @end
+
+#else
+// UIKit numbers the modes with a signed integer.
+typedef NS_ENUM(NSInteger, NSLineBreakMode);
+#endif
 
 NS_ASSUME_NONNULL_END
