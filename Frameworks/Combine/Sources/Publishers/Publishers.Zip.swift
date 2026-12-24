@@ -6,7 +6,7 @@
 //  Audited for 2023 Release
 
 #if canImport(COpenCombineHelpers)
-import COpenCombineHelpers
+@_implementationOnly import COpenCombineHelpers
 #endif
 
 // MARK: - zip methods on Publisher
