@@ -559,6 +559,31 @@ extern void TextSize(short size);
 extern void TextMode(short mode);
 /// Converts a point from the current port's coordinates to global ones.
 extern void LocalToGlobal(Point *pt);
+/// A font's measurements: how far it rises above and falls below the
+/// baseline, its widest character, and the space between lines.
+struct FontInfo {
+    short ascent;
+    short descent;
+    short widMax;
+    short leading;
+};
+typedef struct FontInfo FontInfo;
+/// The current port's font's measurements.
+extern void GetFontInfo(FontInfo *info);
+/// Fills a rectangle with the current port's background.
+extern void EraseRect(const Rect *r);
+/// Inverts every pixel in a rectangle.
+extern void InvertRect(const Rect *r);
+/// Moves the current port's pen to a point.
+extern void MoveTo(short h, short v);
+/// Draws bytes of text at the pen, in the port's font.
+extern void DrawText(const void *textBuf, short firstByte, short byteCount);
+/// Sets the current port's clipping region to a rectangle.
+extern void ClipRect(const Rect *r);
+/// Copies the current port's clipping region.
+extern void GetClip(RgnHandle rgn);
+/// Sets the current port's clipping region to a copy of a region.
+extern void SetClip(RgnHandle rgn);
 #ifdef __cplusplus
 }
 #endif
