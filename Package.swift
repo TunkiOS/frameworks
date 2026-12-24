@@ -49,7 +49,7 @@ let mediaProducts: [Target.Dependency] = ["MediaCore", "MediaLog", "PixelBuffers
 // both see one QuickDraw.
 let toolbox: [Target.Dependency] = Context.environment["FRAMEWORKS_SHARED_GRAPHITE"] != nil
     ? [.product(name: "GraphiteToolbox", package: "Graphite")]
-    : ["GraphiteCore", "GraphiteEvents", "GraphiteViews", "Graphite2D", "GraphiteAppearance", "GraphiteMenus", "GraphiteText", "GraphiteWindows"]
+    : ["GraphiteCore", "GraphiteEvents", "GraphiteViews", "Graphite2D", "GraphiteAppearance", "GraphiteMenus", "GraphiteText", "GraphiteWindows", "GraphiteControls"]
         .map { .product(name: $0, package: "Graphite") }
 // CarbonCore's Resource Manager is GraphiteResources'; off Apple platforms
 // FRAMEWORKS_SHARED_GRAPHITE takes it from Graphite's shared library, as for
@@ -533,7 +533,7 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/swift-harfbuzz.git", from: "0.1.2"),
         .package(url: "https://github.com/PureSwift/FontConfig.git", from: "2.1.0"),
     ] as [Package.Dependency]) + (withoutHIToolbox ? [] : [
-        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.9", traits: []),
+        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.10", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
         // Reads, edits, plays and writes QTKit's movies, and codes VideoToolbox's pictures.
         .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.3"),
