@@ -16,10 +16,7 @@ extern "C" {
 typedef SInt32 Fract;
 typedef UInt8 *BytePtr;
 typedef SInt32 Duration;
-typedef long (*ProcPtr)(void);
-typedef ProcPtr UniversalProcPtr;
 typedef unsigned char Str31[32];
-typedef short CharParameter;
 typedef SInt64 LongDateTime;
 typedef SInt16 FMFontFamily;
 typedef SInt16 FMFontStyle;
