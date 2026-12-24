@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,070 functions declared in the current SDK: those returning `OSStatus`
+- 987 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 958 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,041 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -807,6 +807,54 @@ table, and the null style's scrap. As documented, `txSize` is -1 and
 Not yet written: the hook UPP calls other than the click loop's, and
 styles on the clipboard (`'styl'`).
 
+### MLTE
+
+A text object is GraphiteText's `TXNObject` document shown in a window or a
+port. The document keeps:
+
+- the text, in UTF-16;
+- its style runs (font, face, size and color);
+- the selection;
+- the undo history: typing joins one step, and named action groups undo as
+  one.
+
+TextEditLayout breaks the lines over one Mac OS Roman byte per UTF-16
+unit, so its offsets are the document's. Each run is measured and drawn
+with QuickDraw in its own style; a character Mac OS Roman can't hold is
+drawn as a question mark. Each line is as high as its highest run.
+
+- objects: `TXNInitTextension` (its first font is new objects' starting
+  style), `TXNCreateObject`, `TXNNewObject` (an empty document only),
+  `TXNDeleteObject`, and attaching to a window or port;
+- events: keys, clicks (double clicks select words, Shift extends),
+  focus, idle caret blinking, updates and drawing;
+- editing: cut, copy and paste through the clipboard's `'utxt'` and
+  `'TEXT'`, clear, undo and redo, `TXNCanUndo`/`TXNCanRedo` by action
+  key, action groups, change counts;
+- data: `TXNGetData` (UTF-16), `TXNGetDataEncoded` and `TXNSetData`
+  (`'utxt'` or `'TEXT'`), `TXNDataSize`, `TXNEchoMode`, `TXNFind` (case
+  and whole-word options);
+- styles: `TXNSetTypeAttributes` (QuickDraw font, size in points or
+  Fixed, face, color; an insertion point sets what's typed next),
+  `TXNGetContinuousTypeAttributes`, `TXNCountRunsInRange`,
+  `TXNGetIndexedRunInfoFromRange`, `TXNSetBackground`;
+- controls: read-only, word wrap, justification, line direction, font
+  substitution, selection display, visibility, auto scrolling and the
+  rest of the single-value tags;
+- frames: view, destination and text rectangles, `TXNScroll` in pixels,
+  lines or views with the scroll info procedure told after, line counts
+  and metrics, offsets to and from points.
+
+Not yet written:
+
+- reading and writing files and URLs;
+- `TXNCanUndoAction`, `TXNCanRedoAction` and the action counts, which
+  name actions by exported strings whose values aren't known yet;
+- `TXNVersionInformation`;
+- tabs, margins and font menus;
+- the text box calls;
+- drag and drop;
+- printing.
 ### Text Services Manager
 
 `NewTSMDocument` makes a document that HIToolboxPrivate's
@@ -869,7 +917,7 @@ and regenerates.
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 243 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
-| Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 216 (see [TextEdit](#textedit) and [Text Services Manager](#text-services-manager)) |
+| Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
 | Appearance | Appearance | about 29 (see [Appearance Manager](#appearance-manager)) |
 | Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 239 (see [Original Event Manager](#original-event-manager) and [Scrap Manager](#scrap-manager)) |
