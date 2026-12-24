@@ -3,6 +3,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// A piece of a document as a content manager hands it to layout: a
 /// paragraph, a list item, or an element a program defines. Its range is in
 /// the locations of its content manager.
@@ -36,5 +39,7 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextParagraph : NSTextElement
 /// The element this one is nested in, not retained.
 @property(readonly, weak, nullable) __kindof NSTextElement *parentElement API_UNAVAILABLE(macCatalyst);
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END
