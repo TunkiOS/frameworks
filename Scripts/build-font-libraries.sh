@@ -10,6 +10,9 @@
 #   default output: .build/font-libraries/<triple>
 # Prints the directory of their pkg-config files, to put first in PKG_CONFIG_PATH. Libraries that are already
 # built are used again. It needs meson, ninja and pkg-config.
+#
+# FreeType draws fonts that have Apple's hvgl table with the system's libhvf, where the SDK has it. FONT_LIBRARIES_HVF=disabled
+# builds it without, for a system that has no such library: it then links only the libraries named below.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
@@ -33,7 +36,9 @@ sdk=$(darwin_sdk macosx)
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 # What the libraries were built from: this script, for this target and SDK, in this place.
-recipe=$(cat "$0" - <<<"$target $sdk $out" | shasum -a 256 | cut -d' ' -f1)
+hvf=${FONT_LIBRARIES_HVF:-auto}
+case $hvf in auto | enabled | disabled) ;; *) echo "FONT_LIBRARIES_HVF is auto, enabled or disabled" >&2; exit 1 ;; esac
+recipe=$(cat "$0" - <<<"$target $sdk $out $hvf" | shasum -a 256 | cut -d' ' -f1)
 if [ "$(cat "$out/recipe" 2>/dev/null)" = "$recipe" ]; then
     echo "$out/lib/pkgconfig"
     exit 0
@@ -88,7 +93,7 @@ build() {
             meson install -C "$out/build/$name"
     } >"$log" 2>&1 || { tail -40 "$log" >&2; echo "$name wasn't built" >&2; return 1; }
 }
-build freetype -Dharfbuzz=disabled -Dbrotli=disabled -Dpng=disabled -Dzlib=system -Dbzip2=enabled
+build freetype -Dharfbuzz=disabled -Dbrotli=disabled -Dpng=disabled -Dzlib=system -Dbzip2=enabled -Dhvf="$hvf"
 build harfbuzz -Dfreetype=enabled -Dglib=disabled -Dgobject=disabled -Dcairo=disabled -Dchafa=disabled -Dicu=disabled \
     -Dpng=disabled -Dzlib=disabled -Draster=disabled -Dvector=disabled -Dgpu=disabled -Dgpu_demo=disabled -Dsubset=disabled \
     -Dtests=disabled -Dintrospection=disabled -Ddocs=disabled -Dutilities=disabled &
