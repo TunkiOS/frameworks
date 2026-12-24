@@ -326,6 +326,56 @@ jobs:
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-uikit-headers.sh
 
+      # SDKScan compares a built framework with the SDK's declarations and exports. It is a
+      # package of its own, with no dependencies, in another repository.
+      - name: Check out SDKScan
+        uses: actions/checkout@v4
+        with:
+          repository: MillerTechnologyPeru/Perry
+          ref: 9d2428227365066e74079ab6ceaafcfdf398ab09
+          path: .build/sdk-scan-source
+          sparse-checkout: Scripts/sdk-scan
+
+      # UIKit's own tests, as a Mac Catalyst program, and its declarations and exports against the
+      # SDK's. The test build is removed: a later step would find it in place of the SDK's UIKit.
+      - name: Test UIKit
+        if: matrix.artifact == 'macos-arm64'
+        env:
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+          PERRY_ROOT: ${{ github.workspace }}/.build/sdk-scan-source
+        run: |
+          rm -rf .build/framework-tests
+          Scripts/test-implemented-framework.sh UIKit
+          Scripts/test-uikit-abi.sh arm64-apple-ios18.0-macabi .build/framework-tests/UIKit.framework
+          rm -rf .build/framework-tests
+
+      # The same for Intel, where the programs run if the machine has Rosetta and are only
+      # compiled and linked if it does not.
+      - name: Test UIKit for Mac Catalyst on Intel
+        if: matrix.artifact == 'macos-x86_64'
+        env:
+          FRAMEWORK_TEST_TARGET: x86_64-apple-ios18.0-macabi
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+          PERRY_ROOT: ${{ github.workspace }}/.build/sdk-scan-source
+        run: |
+          Scripts/test-implemented-framework.sh UIKit
+          Scripts/test-uikit-headers.sh
+          Scripts/test-uikit-abi.sh "$FRAMEWORK_TEST_TARGET" ".build/framework-tests-$FRAMEWORK_TEST_TARGET/UIKit.framework"
+
+      # An iOS program does not run on a Mac, and no simulator is started here: the tests and the
+      # header programs are compiled against UIKit and linked, the Swift diagnostics are compared
+      # with those the SDK's UIKit gives, and the declarations and exports with the SDK's.
+      - name: Test UIKit for iOS
+        if: startsWith(matrix.artifact, 'ios-')
+        env:
+          FRAMEWORK_TEST_TARGET: ${{ matrix.target }}
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+          PERRY_ROOT: ${{ github.workspace }}/.build/sdk-scan-source
+        run: |
+          Scripts/test-implemented-framework.sh UIKit
+          Scripts/test-uikit-headers.sh
+          Scripts/test-uikit-abi.sh "$FRAMEWORK_TEST_TARGET" ".build/framework-tests-$FRAMEWORK_TEST_TARGET/UIKit.framework"
+
       - name: Test HIToolboxPrivate
         if: matrix.artifact == 'macos-arm64'
         run: swift test --filter HIToolboxPrivateTests
