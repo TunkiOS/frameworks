@@ -1205,6 +1205,319 @@ enum {
     kTXNAllCountMask = kTXNTextInputCountMask | kTXNRunCountMask
 };
 
+#if !__LP64__
+
+// The Multilingual Text Engine.
+
+/// TXNInitTextension option bits.
+enum {
+    /// Wants movies.
+    kTXNWantMoviesBit = 0,
+    /// Wants sounds.
+    kTXNWantSoundBit = 1,
+    /// Wants graphics.
+    kTXNWantGraphicsBit = 2,
+    /// Always uses QuickDraw text.
+    kTXNAlwaysUseQuickDrawTextBit = 3,
+    /// Uses temporary memory.
+    kTXNUseTemporaryMemoryBit = 4
+};
+
+/// Options for TXNInitTextension.
+typedef OptionBits TXNInitOptions;
+
+/// TXNInitTextension option masks.
+enum {
+    /// Wants movies.
+    kTXNWantMoviesMask = 1 << kTXNWantMoviesBit,
+    /// Wants sounds.
+    kTXNWantSoundMask = 1 << kTXNWantSoundBit,
+    /// Wants graphics.
+    kTXNWantGraphicsMask = 1 << kTXNWantGraphicsBit,
+    /// Always uses QuickDraw text.
+    kTXNAlwaysUseQuickDrawTextMask = 1 << kTXNAlwaysUseQuickDrawTextBit,
+    /// Uses temporary memory.
+    kTXNUseTemporaryMemoryMask = 1 << kTXNUseTemporaryMemoryBit
+};
+
+/// The default font size, 12 points as Fixed.
+enum {
+    /// The default font size.
+    kTXNDefaultFontSize = 0x000C0000
+};
+
+/// The default font style.
+enum {
+    /// Plain.
+    kTXNDefaultFontStyle = 0
+};
+
+/// A default font for an encoding.
+struct TXNMacOSPreferredFontDescription {
+    /// The font family.
+    UInt32 fontID;
+    /// The size, as Fixed.
+    Fixed pointSize;
+    /// The encoding the font is for.
+    TextEncoding encoding;
+    /// The style.
+    Style fontStyle;
+};
+
+/// A default font for an encoding.
+typedef struct TXNMacOSPreferredFontDescription TXNMacOSPreferredFontDescription;
+
+/// The first default font, if any, is the one new objects text starts in.
+extern OSStatus TXNInitTextension(const TXNMacOSPreferredFontDescription iDefaultFonts[], ItemCount iCountDefaultFonts, TXNInitOptions iUsageFlags);
+
+/// Nothing to put away.
+extern void TXNTerminateTextension(void);
+
+/// An empty document with a frame, or one sized to the window its attached to later.
+extern OSStatus TXNCreateObject(const HIRect *iFrameRect, TXNFrameOptions iFrameOptions, TXNObject *oTXNObject);
+
+/// An empty document in a window, in a frame or the windows port; reading a file into it isnt supported yet.
+extern OSStatus TXNNewObject(const FSSpec *iFileSpec, WindowRef iWindow, const Rect *iFrame, TXNFrameOptions iFrameOptions, TXNFrameType iFrameType, TXNFileType iFileType, TXNPermanentTextEncodingType iPermanentEncoding, TXNObject *oTXNObject, TXNFrameID *oTXNFrameID, TXNObjectRefcon iRefCon);
+
+/// The object, which mustnt be used again.
+extern void TXNDeleteObject(TXNObject iTXNObject);
+
+/// The object shows in a window; one made without a frame takes the windows port.
+extern OSStatus TXNAttachObjectToWindowRef(TXNObject iTXNObject, WindowRef iWindowRef);
+
+/// A window, or any port, the object draws in.
+extern OSStatus TXNAttachObjectToWindow(TXNObject iTXNObject, GWorldPtr iWindow, Boolean iIsActualWindow);
+
+/// The window an object is attached to.
+extern WindowRef TXNGetWindowRef(TXNObject iTXNObject);
+
+/// Whether an object is attached to a window.
+extern Boolean TXNIsObjectAttachedToWindow(TXNObject iTXNObject);
+
+/// Whether an object is attached to a given window.
+extern OSStatus TXNIsObjectAttachedToSpecificWindow(TXNObject iTXNObject, WindowRef iWindow, Boolean *oAttached);
+
+/// The key typed, unless Command is down.
+extern void TXNKeyDown(TXNObject iTXNObject, const EventRecord *iEvent);
+
+/// Selects as the mouse moves while the button is down, by words after a double click; Shift extends the selection.
+extern void TXNClick(TXNObject iTXNObject, const EventRecord *iEvent);
+
+/// The cursor is the programs to set.
+extern void TXNAdjustCursor(TXNObject iTXNObject, RgnHandle ioCursorRgn);
+
+/// The whole text.
+extern void TXNSelectAll(TXNObject iTXNObject);
+
+/// The selection or caret is shown only while focused.
+extern void TXNFocus(TXNObject iTXNObject, Boolean iBecomingFocused);
+
+/// There are no scroll bars to show active.
+extern OSStatus TXNActivate(TXNObject iTXNObject, TXNFrameID iTXNFrameID, TXNScrollBarState iActiveState);
+
+/// There are no scroll bars to show active.
+extern OSStatus TXNSetScrollbarState(TXNObject iTXNObject, TXNScrollBarState iActiveState);
+
+/// The windows update, with the object drawn in it.
+extern void TXNUpdate(TXNObject iTXNObject);
+
+/// The object drawn in a port, or its own.
+extern void TXNDraw(TXNObject iTXNObject, GWorldPtr iDrawPort);
+
+/// The text, with the selection if asked, in the part of the view a rectangle covers.
+extern OSStatus TXNDrawObject(TXNObject iTXNObject, const HIRect *iClipRect, TXNDrawItems iDrawItems);
+
+/// The object drawn now.
+extern void TXNForceUpdate(TXNObject iTXNObject);
+
+/// The caret time while a caret blinks, else forever.
+extern UInt32 TXNGetSleepTicks(TXNObject iTXNObject);
+
+/// A focused insertion point blinks, no faster than the caret time.
+extern void TXNIdle(TXNObject iTXNObject);
+
+/// Whether the last step can be undone, and what it was.
+extern Boolean TXNCanUndo(TXNObject iTXNObject, TXNActionKey *oTXNActionKey);
+
+/// Whether the last undone step can be done again.
+extern Boolean TXNCanRedo(TXNObject iTXNObject, TXNActionKey *oTXNActionKey);
+
+/// Undoes the last step.
+extern void TXNUndo(TXNObject iTXNObject);
+
+/// Does the last undone step again.
+extern void TXNRedo(TXNObject iTXNObject);
+
+/// Forgets the undo history.
+extern OSStatus TXNClearUndo(TXNObject iTXNObject);
+
+/// The steps until TXNEndActionGroup undo as one; groups dont nest.
+extern OSStatus TXNBeginActionGroup(TXNObject iTXNObject, CFStringRef iActionGroupName);
+
+/// Ends the open action group.
+extern OSStatus TXNEndActionGroup(TXNObject iTXNObject);
+
+/// Edits since the document was made.
+extern ItemCount TXNGetChangeCount(TXNObject iTXNObject);
+
+/// Text changes, style changes, or both.
+extern OSStatus TXNGetActionChangeCount(TXNObject iTXNObject, TXNCountOptions iOptions, ItemCount *oCount);
+
+/// Clears text or style change counts.
+extern OSStatus TXNClearActionChangeCount(TXNObject iTXNObject, TXNCountOptions iOptions);
+
+/// Copies the selection to the clipboard.
+extern OSStatus TXNCopy(TXNObject iTXNObject);
+
+/// Cuts the selection to the clipboard.
+extern OSStatus TXNCut(TXNObject iTXNObject);
+
+/// The clipboards utxt, or else its TEXT, in place of the selection.
+extern OSStatus TXNPaste(TXNObject iTXNObject);
+
+/// Removes the selection.
+extern OSStatus TXNClear(TXNObject iTXNObject);
+
+/// Whether the clipboard has text.
+extern Boolean TXNIsScrapPastable(void);
+
+/// Cutting and copying use the clipboard itself.
+extern OSStatus TXNConvertToPublicScrap(void);
+
+/// Pasting uses the clipboard itself.
+extern OSStatus TXNConvertFromPublicScrap(void);
+
+/// The selection by offsets.
+extern void TXNGetSelection(TXNObject iTXNObject, TXNOffset *oStartOffset, TXNOffset *oEndOffset);
+
+/// A new selection, drawn.
+extern OSStatus TXNSetSelection(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset);
+
+/// Whether the selection is an insertion point.
+extern Boolean TXNIsSelectionEmpty(TXNObject iTXNObject);
+
+/// The selections start, or end, scrolled into view.
+extern void TXNShowSelection(TXNObject iTXNObject, Boolean iShowEnd);
+
+/// An offset scrolled into view.
+extern void TXNShowOffset(TXNObject iTXNObject, TXNOffset inOffset);
+
+/// The texts size in UTF-16.
+extern ByteCount TXNDataSize(TXNObject iTXNObject);
+
+/// A range of the text in a new handle, in UTF-16.
+extern OSStatus TXNGetData(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, Handle *oDataHandle);
+
+/// A range of the text in a new handle, as utxt or TEXT.
+extern OSStatus TXNGetDataEncoded(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, Handle *oDataHandle, TXNDataType iEncoding);
+
+/// TEXT or utxt in place of a range; not a step to undo.
+extern OSStatus TXNSetData(TXNObject iTXNObject, TXNDataType iDataType, const void *iDataPtr, ByteCount iDataSize, TXNOffset iStartOffset, TXNOffset iEndOffset);
+
+/// A character drawn in place of each of the texts.
+extern OSStatus TXNEchoMode(TXNObject iTXNObject, UniChar iEchoCharacter, TextEncoding iEncoding, Boolean iOn);
+
+/// The first match in a range, by the objects own matching; a find procedure isnt called.
+extern OSStatus TXNFind(TXNObject iTXNObject, const TXNMatchTextRecord *iMatchTextDataPtr, TXNDataType iDataType, TXNMatchOptions iMatchOptions, TXNOffset iStartSearchOffset, TXNOffset iEndSearchOffset, TXNFindUPP iFindProc, SRefCon iRefCon, TXNOffset *oStartMatchOffset, TXNOffset *oEndMatchOffset);
+
+/// Font, size, face and color for a range or the selection; for an insertion point, whats typed next.
+extern OSStatus TXNSetTypeAttributes(TXNObject iTXNObject, ItemCount iAttrCount, const TXNTypeAttributes iAttributes[], TXNOffset iStartOffset, TXNOffset iEndOffset);
+
+/// Which of the attributes asked about are the same all through the selection, with their values.
+extern OSStatus TXNGetContinuousTypeAttributes(TXNObject iTXNObject, TXNContinuousFlags *oContinuousFlags, ItemCount iCount, TXNTypeAttributes ioTypeAttributes[]);
+
+/// How many style runs a range covers.
+extern OSStatus TXNCountRunsInRange(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, ItemCount *oRunCount);
+
+/// One of a ranges runs: where it starts and ends in the text, that its text, and its attributes.
+extern OSStatus TXNGetIndexedRunInfoFromRange(TXNObject iTXNObject, ItemCount iIndex, TXNOffset iStartOffset, TXNOffset iEndOffset, TXNOffset *oRunStartOffset, TXNOffset *oRunEndOffset, TXNDataType *oRunDataType, ItemCount iTypeAttributeCount, TXNTypeAttributes *ioTypeAttributes);
+
+/// The color the view is erased with.
+extern OSStatus TXNSetBackground(TXNObject iTXNObject, const TXNBackground *iBackgroundInfo);
+
+/// Settings by tag, after putting all back to their defaults if asked; tabs and margins arent kept yet.
+extern OSStatus TXNSetTXNObjectControls(TXNObject iTXNObject, Boolean iClearAll, ItemCount iControlCount, const TXNControlTag iControlTags[], const TXNControlData iControlData[]);
+
+/// Settings by tag.
+extern OSStatus TXNGetTXNObjectControls(TXNObject iTXNObject, ItemCount iControlCount, const TXNControlTag iControlTags[], TXNControlData oControlData[]);
+
+/// How many lines the text has.
+extern OSStatus TXNGetLineCount(TXNObject iTXNObject, ItemCount *oLineTotal);
+
+/// A lines width and height, as Fixed.
+extern OSStatus TXNGetLineMetrics(TXNObject iTXNObject, unsigned long iLineNumber, Fixed *oLineWidth, Fixed *oLineHeight);
+
+/// The objects view rectangle.
+extern void TXNGetViewRect(TXNObject iTXNObject, Rect *oViewRect);
+
+/// Sets the objects view rectangle.
+extern void TXNSetViewRect(TXNObject iTXNObject, const Rect *iViewRect);
+
+/// A new view, destination, or both.
+extern void TXNSetRectBounds(TXNObject iTXNObject, const Rect *iViewRect, const TXNLongRect *iDestinationRect, Boolean iUpdate);
+
+/// Sets the view, the destination, or both.
+extern void TXNSetHIRectBounds(TXNObject iTXNObject, const HIRect *iViewRect, const HIRect *iDestinationRect, Boolean iUpdate);
+
+/// The view, the destination, and the rectangle the text fills.
+extern OSStatus TXNGetRectBounds(TXNObject iTXNObject, Rect *oViewRect, TXNLongRect *oDestinationRect, TXNLongRect *oTextRect);
+
+/// The view, destination or text rectangle; there are no scroll bars.
+extern OSStatus TXNGetHIRect(TXNObject iTXNObject, TXNRectKey iTXNRectKey, HIRect *oRectangle);
+
+/// The view a new size from its top left; a wrapping destination takes the new width.
+extern void TXNResizeFrame(TXNObject iTXNObject, UInt32 iWidth, UInt32 iHeight, TXNFrameID iTXNFrameID);
+
+/// The view and destination both a new rectangle.
+extern void TXNSetFrameBounds(TXNObject iTXNObject, SInt32 iTop, SInt32 iLeft, SInt32 iBottom, SInt32 iRight, TXNFrameID iTXNFrameID);
+
+/// The lines broken again.
+extern void TXNRecalcTextLayout(TXNObject iTXNObject);
+
+/// The text moved by pixels, lines or views (down and right for positive values), no further than its ends; the distance moved, in the same units.
+extern OSStatus TXNScroll(TXNObject iTXNObject, TXNScrollUnit iVerticalScrollUnit, TXNScrollUnit iHorizontalScrollUnit, long *ioVerticalDelta, long *ioHorizontalDelta);
+
+/// A procedure told where the text is after it scrolls.
+extern void TXNRegisterScrollInfoProc(TXNObject iTXNObject, TXNScrollInfoUPP iTXNScrollInfoUPP, SRefCon iRefCon);
+
+/// The offset nearest a point in the port.
+extern OSStatus TXNPointToOffset(TXNObject iTXNObject, Point iPoint, TXNOffset *oOffset);
+
+/// Where an offset is drawn, at the top of its line.
+extern OSStatus TXNOffsetToPoint(TXNObject iTXNObject, TXNOffset iOffset, Point *oPoint);
+
+/// The offset nearest a point.
+extern OSStatus TXNHIPointToOffset(TXNObject iTXNObject, const HIPoint *iHIPoint, TXNOffset *oOffset);
+
+/// Where an offset is drawn.
+extern OSStatus TXNOffsetToHIPoint(TXNObject iTXNObject, TXNOffset iOffset, HIPoint *oHIPoint);
+
+/// Keeps the command events the object handles.
+extern OSStatus TXNSetCommandEventSupport(TXNObject iTXNObject, TXNCommandEventSupportOptions iOptions);
+
+/// The command events the object handles.
+extern OSStatus TXNGetCommandEventSupport(TXNObject iTXNObject, TXNCommandEventSupportOptions *oOptions);
+
+/// Kept; theres no spelling checker.
+extern OSStatus TXNSetSpellCheckAsYouType(TXNObject iTXNObject, Boolean iActivate);
+
+/// Whether spelling is checked as the user types.
+extern Boolean TXNGetSpellCheckAsYouType(TXNObject iTXNObject);
+
+/// Keeps the objects event target.
+extern OSStatus TXNSetEventTarget(TXNObject iTXNObject, HIObjectRef iEventTarget);
+
+/// The objects event target.
+extern OSStatus TXNGetEventTarget(TXNObject iTXNObject, HIObjectRef *oEventTarget);
+
+/// The objects default fonts by encoding, kept.
+extern OSStatus TXNSetFontDefaults(TXNObject iTXNObject, ItemCount iCount, const TXNMacOSPreferredFontDescription iFontDefaults[]);
+
+/// How many default fonts there are, or as many of them as theres room for.
+extern OSStatus TXNGetFontDefaults(TXNObject iTXNObject, ItemCount *ioCount, TXNMacOSPreferredFontDescription oFontDefaults[]);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

@@ -1396,6 +1396,97 @@ int main(int argc, char **argv) {
         }
         if (tsmServices) DisposeHandle((Handle)tsmServices);
     }
+    {
+        // An MLTE object: data, style runs, find, typing and undo, the
+        // clipboard, and echo mode.
+        Rect mlteContent = { 80, 80, 280, 360 };
+        WindowRef mlteWindow = NULL;
+        TXNObject mlte = NULL;
+        TXNInitTextension(NULL, 0, 0);
+        if (CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &mlteContent, &mlteWindow) == noError
+            && TXNCreateObject(NULL, 0, &mlte) == noError) {
+            TXNAttachObjectToWindowRef(mlte, mlteWindow);
+        }
+        if (!mlte || TXNGetWindowRef(mlte) != mlteWindow) {
+            printf("TXNCreateObject: no object\n");
+            failures++;
+        } else {
+            OSStatus setStatus = TXNSetData(mlte, kTXNTextData, "hello world", 11, kTXNStartOffset, kTXNEndOffset);
+            TXNTypeAttributes boldFace = { kTXNQDFontStyleAttribute, kTXNQDFontStyleAttributeSize, { 0 } };
+            boldFace.data.dataValue = 1;
+            OSStatus styleStatus = TXNSetTypeAttributes(mlte, 1, &boldFace, 6, 11);
+            ItemCount mlteRuns = 0;
+            TXNCountRunsInRange(mlte, kTXNStartOffset, kTXNEndOffset, &mlteRuns);
+            TXNOffset runStart = 0, runEnd = 0;
+            TXNDataType runType = 0;
+            TXNTypeAttributes runFace = { kTXNQDFontStyleAttribute, kTXNQDFontStyleAttributeSize, { 0 } };
+            OSStatus runStatus = TXNGetIndexedRunInfoFromRange(mlte, 1, kTXNStartOffset, kTXNEndOffset, &runStart, &runEnd,
+                                                               &runType, 1, &runFace);
+            if (setStatus != noError || styleStatus != noError || TXNDataSize(mlte) != 22 || mlteRuns != 2
+                || runStatus != noError || runStart != 6 || runEnd != 11 || runType != kTXNTextData || runFace.data.dataValue != 1) {
+                printf("TXNSetTypeAttributes: the runs are wrong\n");
+                failures++;
+            }
+            TXNSetSelection(mlte, kTXNStartOffset, kTXNEndOffset);
+            TXNContinuousFlags mlteFlags = 0;
+            TXNTypeAttributes asked[2] = {
+                { kTXNQDFontFamilyIDAttribute, kTXNQDFontFamilyIDAttributeSize, { 0 } },
+                { kTXNQDFontStyleAttribute, kTXNQDFontStyleAttributeSize, { 0 } },
+            };
+            TXNGetContinuousTypeAttributes(mlte, &mlteFlags, 2, asked);
+            TXNMatchTextRecord wanted = { "WORLD", 5, 0 };
+            TXNOffset matchStart = 0, matchEnd = 0;
+            OSStatus findStatus = TXNFind(mlte, &wanted, kTXNTextData, kTXNIgnoreCaseMask, kTXNStartOffset, kTXNEndOffset,
+                                          NULL, NULL, &matchStart, &matchEnd);
+            OSStatus missStatus = TXNFind(mlte, &wanted, kTXNTextData, 0, kTXNStartOffset, kTXNEndOffset, NULL, NULL,
+                                          &matchStart, &matchEnd);
+            if (!(mlteFlags & kTXNFontContinuousMask) || (mlteFlags & kTXNStyleContinuousMask) || findStatus != noError
+                || matchStart != 6 || matchEnd != 11 || missStatus != -22008) {
+                printf("TXNFind: the matches are wrong\n");
+                failures++;
+            }
+            // Typing at the end is one undoable step.
+            TXNFocus(mlte, true);
+            TXNSetSelection(mlte, kTXNEndOffset, kTXNEndOffset);
+            EventRecord typed = { keyDown, '!', 0, { 0, 0 }, 0 };
+            TXNKeyDown(mlte, &typed);
+            TXNKeyDown(mlte, &typed);
+            TXNActionKey undoKey = 99;
+            Boolean undoable = TXNCanUndo(mlte, &undoKey);
+            ByteCount typedSize = TXNDataSize(mlte);
+            TXNUndo(mlte);
+            if (!undoable || undoKey != kTXNTypingAction || typedSize != 26 || TXNDataSize(mlte) != 22
+                || TXNGetChangeCount(mlte) != 1) {
+                printf("TXNUndo: the typing is wrong\n");
+                failures++;
+            }
+            // Copying the first word and pasting it at the end.
+            TXNSetSelection(mlte, 0, 5);
+            OSStatus copyStatus = TXNCopy(mlte);
+            Boolean pastable = TXNIsScrapPastable();
+            TXNSetSelection(mlte, kTXNEndOffset, kTXNEndOffset);
+            TXNPaste(mlte);
+            Handle mlteData = NULL;
+            OSStatus dataStatus = TXNGetDataEncoded(mlte, kTXNStartOffset, kTXNEndOffset, &mlteData, kTXNTextData);
+            if (copyStatus != noError || !pastable || dataStatus != noError || !mlteData || GetHandleSize(mlteData) != 16
+                || memcmp(*mlteData, "hello worldhello", 16) != 0) {
+                printf("TXNPaste: the text is wrong\n");
+                failures++;
+            }
+            if (mlteData) DisposeHandle(mlteData);
+            // Echo mode hides the text from the clipboard.
+            TXNEchoMode(mlte, 0x2022, 0, true);
+            TXNSelectAll(mlte);
+            ItemCount mlteLines = 0;
+            TXNGetLineCount(mlte, &mlteLines);
+            if (TXNCopy(mlte) != -22014 || mlteLines != 1) {
+                printf("TXNEchoMode: copying isn't refused\n");
+                failures++;
+            }
+            TXNDeleteObject(mlte);
+        }
+        if (mlteWindow) DisposeWindow(mlteWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

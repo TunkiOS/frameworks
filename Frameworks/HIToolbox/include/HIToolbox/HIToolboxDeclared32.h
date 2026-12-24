@@ -629,27 +629,6 @@ extern ComponentResult (FixTextService)(ComponentInstance ts);
 extern ComponentResult (InputModePaletteItemHit)(ComponentInstance inInstance, UInt32 inItemID, UInt32 inItemState);
 extern ComponentResult (GetInputModePaletteMenu)(ComponentInstance inInstance, UInt32 inItemID, CFArrayRef *outMenuItemsArray);
 enum {
-    kTXNWantMoviesBit = 0,
-    kTXNWantSoundBit = 1,
-    kTXNWantGraphicsBit = 2,
-    kTXNAlwaysUseQuickDrawTextBit = 3,
-    kTXNUseTemporaryMemoryBit = 4,
-};
-typedef OptionBits TXNInitOptions;
-enum {
-    kTXNWantMoviesMask = 1,
-    kTXNWantSoundMask = 2,
-    kTXNWantGraphicsMask = 4,
-    kTXNAlwaysUseQuickDrawTextMask = 8,
-    kTXNUseTemporaryMemoryMask = 16,
-};
-enum {
-    kTXNDefaultFontSize = 786432,
-};
-enum {
-    kTXNDefaultFontStyle = 0,
-};
-enum {
     kTXNSetFlushnessBit = 0,
     kTXNSetJustificationBit = 1,
     kTXNUseFontFallBackBit = 2,
@@ -693,97 +672,25 @@ enum {
     kTXNSoundData = 'snd ',
     kTXNTextAndMultimediaData = 'txtn',
 };
-#pragma pack(push, 2)
-struct TXNMacOSPreferredFontDescription {
-    UInt32 fontID;
-    Fixed pointSize;
-    TextEncoding encoding;
-    Style fontStyle;
-};
-#pragma pack(pop)
-typedef struct TXNMacOSPreferredFontDescription TXNMacOSPreferredFontDescription;
-extern OSStatus (TXNCreateObject)(const HIRect *iFrameRect, TXNFrameOptions iFrameOptions, TXNObject *oTXNObject);
-extern void (TXNDeleteObject)(TXNObject iTXNObject);
-extern OSStatus (TXNInitTextension)(const TXNMacOSPreferredFontDescription iDefaultFonts[], ItemCount iCountDefaultFonts, TXNInitOptions iUsageFlags);
 extern TXNVersionValue (TXNVersionInformation)(TXNFeatureBits *oFeatureFlags);
-extern OSStatus (TXNAttachObjectToWindowRef)(TXNObject iTXNObject, WindowRef iWindowRef);
-extern WindowRef (TXNGetWindowRef)(TXNObject iTXNObject);
-extern void (TXNKeyDown)(TXNObject iTXNObject, const EventRecord *iEvent);
-extern void (TXNAdjustCursor)(TXNObject iTXNObject, RgnHandle ioCursorRgn);
-extern void (TXNClick)(TXNObject iTXNObject, const EventRecord *iEvent);
-extern void (TXNSelectAll)(TXNObject iTXNObject);
-extern void (TXNFocus)(TXNObject iTXNObject, Boolean iBecomingFocused);
-extern void (TXNUpdate)(TXNObject iTXNObject);
-extern OSStatus (TXNDrawObject)(TXNObject iTXNObject, const HIRect *iClipRect, TXNDrawItems iDrawItems);
-extern void (TXNForceUpdate)(TXNObject iTXNObject);
-extern UInt32 (TXNGetSleepTicks)(TXNObject iTXNObject);
-extern void (TXNIdle)(TXNObject iTXNObject);
 extern void (TXNGrowWindow)(TXNObject iTXNObject, const EventRecord *iEvent);
 extern void (TXNZoomWindow)(TXNObject iTXNObject, SInt16 iPart);
-extern OSStatus (TXNBeginActionGroup)(TXNObject iTXNObject, CFStringRef iActionGroupName);
-extern OSStatus (TXNEndActionGroup)(TXNObject iTXNObject);
 extern Boolean (TXNCanUndoAction)(TXNObject iTXNObject, CFStringRef *oActionName);
 extern Boolean (TXNCanRedoAction)(TXNObject iTXNObject, CFStringRef *oActionName);
 extern OSStatus (TXNSetActionNameMapper)(TXNObject iTXNObject, TXNActionNameMapperUPP iStringForKeyProc, const void *iUserData);
-extern void (TXNUndo)(TXNObject iTXNObject);
-extern void (TXNRedo)(TXNObject iTXNObject);
-extern OSStatus (TXNClearUndo)(TXNObject iTXNObject);
-extern OSStatus (TXNCut)(TXNObject iTXNObject);
-extern OSStatus (TXNCopy)(TXNObject iTXNObject);
-extern OSStatus (TXNPaste)(TXNObject iTXNObject);
-extern OSStatus (TXNClear)(TXNObject iTXNObject);
-extern Boolean (TXNIsScrapPastable)(void);
-extern void (TXNGetSelection)(TXNObject iTXNObject, TXNOffset *oStartOffset, TXNOffset *oEndOffset);
-extern void (TXNShowSelection)(TXNObject iTXNObject, Boolean iShowEnd);
-extern void (TXNShowOffset)(TXNObject iTXNObject, TXNOffset inOffset);
-extern Boolean (TXNIsSelectionEmpty)(TXNObject iTXNObject);
-extern OSStatus (TXNSetSelection)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset);
-extern OSStatus (TXNGetContinuousTypeAttributes)(TXNObject iTXNObject, TXNContinuousFlags *oContinuousFlags, ItemCount iCount, TXNTypeAttributes ioTypeAttributes[]);
-extern OSStatus (TXNSetTypeAttributes)(TXNObject iTXNObject, ItemCount iAttrCount, const TXNTypeAttributes iAttributes[], TXNOffset iStartOffset, TXNOffset iEndOffset);
-extern OSStatus (TXNSetTXNObjectControls)(TXNObject iTXNObject, Boolean iClearAll, ItemCount iControlCount, const TXNControlTag iControlTags[], const TXNControlData iControlData[]);
-extern OSStatus (TXNGetTXNObjectControls)(TXNObject iTXNObject, ItemCount iControlCount, const TXNControlTag iControlTags[], TXNControlData oControlData[]);
-extern OSStatus (TXNSetBackground)(TXNObject iTXNObject, const TXNBackground *iBackgroundInfo);
-extern OSStatus (TXNEchoMode)(TXNObject iTXNObject, UniChar iEchoCharacter, TextEncoding iEncoding, Boolean iOn);
-extern OSStatus (TXNCountRunsInRange)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, ItemCount *oRunCount);
-extern OSStatus (TXNGetIndexedRunInfoFromRange)(TXNObject iTXNObject, ItemCount iIndex, TXNOffset iStartOffset, TXNOffset iEndOffset, TXNOffset *oRunStartOffset, TXNOffset *oRunEndOffset, TXNDataType *oRunDataType, ItemCount iTypeAttributeCount, TXNTypeAttributes *ioTypeAttributes);
-extern ByteCount (TXNDataSize)(TXNObject iTXNObject);
 extern OSStatus (TXNWriteRangeToCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFDictionaryRef iDocumentAttributes, CFURLRef iFileURL);
 extern OSStatus (TXNReadFromCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFURLRef iFileURL, CFDictionaryRef *oDocumentAttributes);
 extern OSStatus (TXNCopyTypeIdentifiersForRange)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFArrayRef *oTypeIdentifiersForRange);
-extern OSStatus (TXNGetData)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, Handle *oDataHandle);
-extern OSStatus (TXNGetDataEncoded)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, Handle *oDataHandle, TXNDataType iEncoding);
-extern OSStatus (TXNSetData)(TXNObject iTXNObject, TXNDataType iDataType, const void *iDataPtr, ByteCount iDataSize, TXNOffset iStartOffset, TXNOffset iEndOffset);
 extern OSStatus (TXNFlattenObjectToCFDataRef)(TXNObject iTXNObject, TXNDataType iTXNDataType, CFDataRef *oDataRef);
 extern OSStatus (TXNRevert)(TXNObject iTXNObject);
 extern OSStatus (TXNPageSetup)(TXNObject iTXNObject);
 extern OSStatus (TXNPrint)(TXNObject iTXNObject);
-extern OSStatus (TXNFind)(TXNObject iTXNObject, const TXNMatchTextRecord *iMatchTextDataPtr, TXNDataType iDataType, TXNMatchOptions iMatchOptions, TXNOffset iStartSearchOffset, TXNOffset iEndSearchOffset, TXNFindUPP iFindProc, SRefCon iRefCon, TXNOffset *oStartMatchOffset, TXNOffset *oEndMatchOffset);
 extern OSStatus (TXNDrawUnicodeTextBox)(const UniChar iText[], UniCharCount iLen, Rect *ioBox, ATSUStyle iStyle, const TXNTextBoxOptionsData *iOptions);
 extern OSStatus (TXNDrawCFStringTextBox)(CFStringRef iText, Rect *ioBox, ATSUStyle iStyle, const TXNTextBoxOptionsData *iOptions);
-extern OSStatus (TXNGetLineCount)(TXNObject iTXNObject, ItemCount *oLineTotal);
-extern OSStatus (TXNGetLineMetrics)(TXNObject iTXNObject, unsigned long iLineNumber, Fixed *oLineWidth, Fixed *oLineHeight);
-extern ItemCount (TXNGetChangeCount)(TXNObject iTXNObject);
 extern OSStatus (TXNGetCountForActionType)(TXNObject iTXNObject, CFStringRef iActionTypeName, ItemCount *oCount);
 extern OSStatus (TXNClearCountForActionType)(TXNObject iTXNObject, CFStringRef iActionTypeName);
-extern void (TXNSetHIRectBounds)(TXNObject iTXNObject, const HIRect *iViewRect, const HIRect *iDestinationRect, Boolean iUpdate);
-extern OSStatus (TXNGetHIRect)(TXNObject iTXNObject, TXNRectKey iTXNRectKey, HIRect *oRectangle);
-extern void (TXNResizeFrame)(TXNObject iTXNObject, UInt32 iWidth, UInt32 iHeight, TXNFrameID iTXNFrameID);
-extern void (TXNSetFrameBounds)(TXNObject iTXNObject, SInt32 iTop, SInt32 iLeft, SInt32 iBottom, SInt32 iRight, TXNFrameID iTXNFrameID);
-extern void (TXNGetViewRect)(TXNObject iTXNObject, Rect *oViewRect);
-extern void (TXNRecalcTextLayout)(TXNObject iTXNObject);
-extern OSStatus (TXNScroll)(TXNObject iTXNObject, TXNScrollUnit iVerticalScrollUnit, TXNScrollUnit iHorizontalScrollUnit, long *ioVerticalDelta, long *ioHorizontalDelta);
-extern void (TXNRegisterScrollInfoProc)(TXNObject iTXNObject, TXNScrollInfoUPP iTXNScrollInfoUPP, SRefCon iRefCon);
-extern OSStatus (TXNSetScrollbarState)(TXNObject iTXNObject, TXNScrollBarState iActiveState);
-extern OSStatus (TXNHIPointToOffset)(TXNObject iTXNObject, const HIPoint *iHIPoint, TXNOffset *oOffset);
-extern OSStatus (TXNOffsetToHIPoint)(TXNObject iTXNObject, TXNOffset iOffset, HIPoint *oHIPoint);
 extern OSErr (TXNDragTracker)(TXNObject iTXNObject, TXNFrameID iTXNFrameID, DragTrackingMessage iMessage, WindowRef iWindow, DragReference iDragReference, Boolean iDifferentObjectSameWindow);
 extern OSErr (TXNDragReceiver)(TXNObject iTXNObject, TXNFrameID iTXNFrameID, WindowRef iWindow, DragReference iDragReference, Boolean iDifferentObjectSameWindow);
-extern OSStatus (TXNSetCommandEventSupport)(TXNObject iTXNObject, TXNCommandEventSupportOptions iOptions);
-extern OSStatus (TXNGetCommandEventSupport)(TXNObject iTXNObject, TXNCommandEventSupportOptions *oOptions);
-extern OSStatus (TXNSetSpellCheckAsYouType)(TXNObject iTXNObject, Boolean iActivate);
-extern Boolean (TXNGetSpellCheckAsYouType)(TXNObject iTXNObject);
-extern OSStatus (TXNSetEventTarget)(TXNObject iTXNObject, HIObjectRef iEventTarget);
-extern OSStatus (TXNGetEventTarget)(TXNObject iTXNObject, HIObjectRef *oEventTarget);
 extern OSStatus (TXNSetContextualMenuSetup)(TXNObject iTXNObject, TXNContextualMenuSetupUPP iMenuSetupProc, const void *iUserData);
 extern OSStatus (TXNGetAccessibilityHIObject)(TXNObject iTXNObject, HIObjectRef *oHIObjectRef);
 struct OpaqueTXNFontMenuObject;
@@ -801,25 +708,7 @@ enum {
 enum {
     kTXNNoKeyboardSyncMask = 64,
 };
-extern void (TXNSetViewRect)(TXNObject iTXNObject, const Rect *iViewRect);
-extern OSStatus (TXNNewObject)(const FSSpec *iFileSpec, WindowRef iWindow, const Rect *iFrame, TXNFrameOptions iFrameOptions, TXNFrameType iFrameType, TXNFileType iFileType, TXNPermanentTextEncodingType iPermanentEncoding, TXNObject *oTXNObject, TXNFrameID *oTXNFrameID, TXNObjectRefcon iRefCon);
-extern void (TXNTerminateTextension)(void);
 extern OSStatus (TXNSetDataFromFile)(TXNObject iTXNObject, SInt16 iFileRefNum, OSType iFileType, ByteCount iFileLength, TXNOffset iStartOffset, TXNOffset iEndOffset);
-extern OSStatus (TXNConvertToPublicScrap)(void);
-extern OSStatus (TXNConvertFromPublicScrap)(void);
-extern void (TXNDraw)(TXNObject iTXNObject, GWorldPtr iDrawPort);
-extern OSStatus (TXNAttachObjectToWindow)(TXNObject iTXNObject, GWorldPtr iWindow, Boolean iIsActualWindow);
-extern Boolean (TXNIsObjectAttachedToWindow)(TXNObject iTXNObject);
-extern OSStatus (TXNIsObjectAttachedToSpecificWindow)(TXNObject iTXNObject, WindowRef iWindow, Boolean *oAttached);
-extern void (TXNSetRectBounds)(TXNObject iTXNObject, const Rect *iViewRect, const TXNLongRect *iDestinationRect, Boolean iUpdate);
-extern OSStatus (TXNGetRectBounds)(TXNObject iTXNObject, Rect *oViewRect, TXNLongRect *oDestinationRect, TXNLongRect *oTextRect);
-extern OSStatus (TXNActivate)(TXNObject iTXNObject, TXNFrameID iTXNFrameID, TXNScrollBarState iActiveState);
-extern OSStatus (TXNPointToOffset)(TXNObject iTXNObject, Point iPoint, TXNOffset *oOffset);
-extern OSStatus (TXNOffsetToPoint)(TXNObject iTXNObject, TXNOffset iOffset, Point *oPoint);
-extern Boolean (TXNCanUndo)(TXNObject iTXNObject, TXNActionKey *oTXNActionKey);
-extern Boolean (TXNCanRedo)(TXNObject iTXNObject, TXNActionKey *oTXNActionKey);
-extern OSStatus (TXNGetActionChangeCount)(TXNObject iTXNObject, TXNCountOptions iOptions, ItemCount *oCount);
-extern OSStatus (TXNClearActionChangeCount)(TXNObject iTXNObject, TXNCountOptions iOptions);
 extern OSStatus (TXNSetDataFromCFURLRef)(TXNObject iTXNObject, CFURLRef iURL, TXNOffset iStartOffset, TXNOffset iEndOffset);
 extern OSStatus (TXNSave)(TXNObject iTXNObject, TXNFileType iType, OSType iResType, TXNPermanentTextEncodingType iPermanentEncoding, const FSSpec *iFileSpecification, SInt16 iDataReference, SInt16 iResourceReference);
 extern OSStatus (TXNNewFontMenuObject)(MenuRef iFontMenuHandle, SInt16 iMenuID, SInt16 iStartHierMenuID, TXNFontMenuObject *oTXNFontMenuObject);
@@ -827,8 +716,6 @@ extern OSStatus (TXNGetFontMenuHandle)(TXNFontMenuObject iTXNFontMenuObject, Men
 extern OSStatus (TXNDisposeFontMenuObject)(TXNFontMenuObject iTXNFontMenuObject);
 extern OSStatus (TXNDoFontMenuSelection)(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject, SInt16 iMenuID, SInt16 iMenuItem);
 extern OSStatus (TXNPrepareFontMenu)(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject);
-extern OSStatus (TXNSetFontDefaults)(TXNObject iTXNObject, ItemCount iCount, const TXNMacOSPreferredFontDescription iFontDefaults[]);
-extern OSStatus (TXNGetFontDefaults)(TXNObject iTXNObject, ItemCount *ioCount, TXNMacOSPreferredFontDescription oFontDefaults[]);
 extern OSStatus (HMGetHelpMenu)(MenuRef *outHelpMenu, MenuItemIndex *outFirstCustomItemIndex);
 extern OSStatus (HMSetControlHelpContent)(ControlRef inControl, const HMHelpContentRec *inContent);
 extern OSStatus (HMGetControlHelpContent)(ControlRef inControl, HMHelpContentRec *outContent);

@@ -567,6 +567,8 @@ extern void TextSize(short size);
 extern void TextMode(short mode);
 /// Converts a point from the current port's coordinates to global ones.
 extern void LocalToGlobal(Point *pt);
+/// Converts a point from global coordinates to the current port's local coordinates.
+extern void GlobalToLocal(Point *pt);
 /// A font's measurements: how far it rises above and falls below the
 /// baseline, its widest character, and the space between lines.
 struct FontInfo {

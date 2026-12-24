@@ -950,115 +950,32 @@ OSStatus (ShowHideWindowToolbar)(WindowRef inWindow, Boolean inShow, Boolean inA
 OSErr (SizeDialogItem)(DialogRef inDialog, DialogItemIndex inItemNo, SInt16 inWidth, SInt16 inHeight) { return unimplemented; }
 OSStatus (SortDataBrowserContainer)(ControlRef browser, DataBrowserItemID container, Boolean sortChildren) { return unimplemented; }
 OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collection) { return unimplemented; }
-OSStatus (TXNActivate)(TXNObject iTXNObject, TXNFrameID iTXNFrameID, TXNScrollBarState iActiveState) { return unimplemented; }
-void (TXNAdjustCursor)(TXNObject iTXNObject, RgnHandle ioCursorRgn) { HIToolboxPlaceholder(__func__); }
-OSStatus (TXNAttachObjectToWindow)(TXNObject iTXNObject, GWorldPtr iWindow, Boolean iIsActualWindow) { return unimplemented; }
-OSStatus (TXNAttachObjectToWindowRef)(TXNObject iTXNObject, WindowRef iWindowRef) { return unimplemented; }
-OSStatus (TXNBeginActionGroup)(TXNObject iTXNObject, CFStringRef iActionGroupName) { return unimplemented; }
-Boolean (TXNCanRedo)(TXNObject iTXNObject, TXNActionKey *oTXNActionKey) { HIToolboxPlaceholder(__func__); }
 Boolean (TXNCanRedoAction)(TXNObject iTXNObject, CFStringRef *oActionName) { HIToolboxPlaceholder(__func__); }
-Boolean (TXNCanUndo)(TXNObject iTXNObject, TXNActionKey *oTXNActionKey) { HIToolboxPlaceholder(__func__); }
 Boolean (TXNCanUndoAction)(TXNObject iTXNObject, CFStringRef *oActionName) { HIToolboxPlaceholder(__func__); }
-OSStatus (TXNClear)(TXNObject iTXNObject) { return unimplemented; }
-OSStatus (TXNClearActionChangeCount)(TXNObject iTXNObject, TXNCountOptions iOptions) { return unimplemented; }
 OSStatus (TXNClearCountForActionType)(TXNObject iTXNObject, CFStringRef iActionTypeName) { return unimplemented; }
-OSStatus (TXNClearUndo)(TXNObject iTXNObject) { return unimplemented; }
-void (TXNClick)(TXNObject iTXNObject, const EventRecord *iEvent) { HIToolboxPlaceholder(__func__); }
-OSStatus (TXNConvertFromPublicScrap)(void) { return unimplemented; }
-OSStatus (TXNConvertToPublicScrap)(void) { return unimplemented; }
-OSStatus (TXNCopy)(TXNObject iTXNObject) { return unimplemented; }
 OSStatus (TXNCopyTypeIdentifiersForRange)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFArrayRef *oTypeIdentifiersForRange) { return unimplemented; }
-OSStatus (TXNCountRunsInRange)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, ItemCount *oRunCount) { return unimplemented; }
-OSStatus (TXNCreateObject)(const HIRect *iFrameRect, TXNFrameOptions iFrameOptions, TXNObject *oTXNObject) { return unimplemented; }
-OSStatus (TXNCut)(TXNObject iTXNObject) { return unimplemented; }
-ByteCount (TXNDataSize)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
-void (TXNDeleteObject)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
 OSStatus (TXNDisposeFontMenuObject)(TXNFontMenuObject iTXNFontMenuObject) { return unimplemented; }
 OSStatus (TXNDoFontMenuSelection)(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject, SInt16 iMenuID, SInt16 iMenuItem) { return unimplemented; }
 OSErr (TXNDragReceiver)(TXNObject iTXNObject, TXNFrameID iTXNFrameID, WindowRef iWindow, DragReference iDragReference, Boolean iDifferentObjectSameWindow) { return unimplemented; }
 OSErr (TXNDragTracker)(TXNObject iTXNObject, TXNFrameID iTXNFrameID, DragTrackingMessage iMessage, WindowRef iWindow, DragReference iDragReference, Boolean iDifferentObjectSameWindow) { return unimplemented; }
-void (TXNDraw)(TXNObject iTXNObject, GWorldPtr iDrawPort) { HIToolboxPlaceholder(__func__); }
 OSStatus (TXNDrawCFStringTextBox)(CFStringRef iText, Rect *ioBox, ATSUStyle iStyle, const TXNTextBoxOptionsData *iOptions) { return unimplemented; }
-OSStatus (TXNDrawObject)(TXNObject iTXNObject, const HIRect *iClipRect, TXNDrawItems iDrawItems) { return unimplemented; }
 OSStatus (TXNDrawUnicodeTextBox)(const UniChar iText[], UniCharCount iLen, Rect *ioBox, ATSUStyle iStyle, const TXNTextBoxOptionsData *iOptions) { return unimplemented; }
-OSStatus (TXNEchoMode)(TXNObject iTXNObject, UniChar iEchoCharacter, TextEncoding iEncoding, Boolean iOn) { return unimplemented; }
-OSStatus (TXNEndActionGroup)(TXNObject iTXNObject) { return unimplemented; }
-OSStatus (TXNFind)(TXNObject iTXNObject, const TXNMatchTextRecord *iMatchTextDataPtr, TXNDataType iDataType, TXNMatchOptions iMatchOptions, TXNOffset iStartSearchOffset, TXNOffset iEndSearchOffset, TXNFindUPP iFindProc, SRefCon iRefCon, TXNOffset *oStartMatchOffset, TXNOffset *oEndMatchOffset) { return unimplemented; }
 OSStatus (TXNFlattenObjectToCFDataRef)(TXNObject iTXNObject, TXNDataType iTXNDataType, CFDataRef *oDataRef) { return unimplemented; }
-void (TXNFocus)(TXNObject iTXNObject, Boolean iBecomingFocused) { HIToolboxPlaceholder(__func__); }
-void (TXNForceUpdate)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
 OSStatus (TXNGetAccessibilityHIObject)(TXNObject iTXNObject, HIObjectRef *oHIObjectRef) { return unimplemented; }
-OSStatus (TXNGetActionChangeCount)(TXNObject iTXNObject, TXNCountOptions iOptions, ItemCount *oCount) { return unimplemented; }
-ItemCount (TXNGetChangeCount)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
-OSStatus (TXNGetCommandEventSupport)(TXNObject iTXNObject, TXNCommandEventSupportOptions *oOptions) { return unimplemented; }
-OSStatus (TXNGetContinuousTypeAttributes)(TXNObject iTXNObject, TXNContinuousFlags *oContinuousFlags, ItemCount iCount, TXNTypeAttributes ioTypeAttributes[]) { return unimplemented; }
 OSStatus (TXNGetCountForActionType)(TXNObject iTXNObject, CFStringRef iActionTypeName, ItemCount *oCount) { return unimplemented; }
-OSStatus (TXNGetData)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, Handle *oDataHandle) { return unimplemented; }
-OSStatus (TXNGetDataEncoded)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, Handle *oDataHandle, TXNDataType iEncoding) { return unimplemented; }
-OSStatus (TXNGetEventTarget)(TXNObject iTXNObject, HIObjectRef *oEventTarget) { return unimplemented; }
-OSStatus (TXNGetFontDefaults)(TXNObject iTXNObject, ItemCount *ioCount, TXNMacOSPreferredFontDescription oFontDefaults[]) { return unimplemented; }
 OSStatus (TXNGetFontMenuHandle)(TXNFontMenuObject iTXNFontMenuObject, MenuRef *oFontMenuHandle) { return unimplemented; }
-OSStatus (TXNGetHIRect)(TXNObject iTXNObject, TXNRectKey iTXNRectKey, HIRect *oRectangle) { return unimplemented; }
-OSStatus (TXNGetIndexedRunInfoFromRange)(TXNObject iTXNObject, ItemCount iIndex, TXNOffset iStartOffset, TXNOffset iEndOffset, TXNOffset *oRunStartOffset, TXNOffset *oRunEndOffset, TXNDataType *oRunDataType, ItemCount iTypeAttributeCount, TXNTypeAttributes *ioTypeAttributes) { return unimplemented; }
-OSStatus (TXNGetLineCount)(TXNObject iTXNObject, ItemCount *oLineTotal) { return unimplemented; }
-OSStatus (TXNGetLineMetrics)(TXNObject iTXNObject, unsigned long iLineNumber, Fixed *oLineWidth, Fixed *oLineHeight) { return unimplemented; }
-OSStatus (TXNGetRectBounds)(TXNObject iTXNObject, Rect *oViewRect, TXNLongRect *oDestinationRect, TXNLongRect *oTextRect) { return unimplemented; }
-void (TXNGetSelection)(TXNObject iTXNObject, TXNOffset *oStartOffset, TXNOffset *oEndOffset) { HIToolboxPlaceholder(__func__); }
-UInt32 (TXNGetSleepTicks)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
-Boolean (TXNGetSpellCheckAsYouType)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
-OSStatus (TXNGetTXNObjectControls)(TXNObject iTXNObject, ItemCount iControlCount, const TXNControlTag iControlTags[], TXNControlData oControlData[]) { return unimplemented; }
-void (TXNGetViewRect)(TXNObject iTXNObject, Rect *oViewRect) { HIToolboxPlaceholder(__func__); }
-WindowRef (TXNGetWindowRef)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
 void (TXNGrowWindow)(TXNObject iTXNObject, const EventRecord *iEvent) { HIToolboxPlaceholder(__func__); }
-OSStatus (TXNHIPointToOffset)(TXNObject iTXNObject, const HIPoint *iHIPoint, TXNOffset *oOffset) { return unimplemented; }
-void (TXNIdle)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
-OSStatus (TXNInitTextension)(const TXNMacOSPreferredFontDescription iDefaultFonts[], ItemCount iCountDefaultFonts, TXNInitOptions iUsageFlags) { return unimplemented; }
-OSStatus (TXNIsObjectAttachedToSpecificWindow)(TXNObject iTXNObject, WindowRef iWindow, Boolean *oAttached) { return unimplemented; }
-Boolean (TXNIsObjectAttachedToWindow)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
-Boolean (TXNIsScrapPastable)(void) { HIToolboxPlaceholder(__func__); }
-Boolean (TXNIsSelectionEmpty)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
-void (TXNKeyDown)(TXNObject iTXNObject, const EventRecord *iEvent) { HIToolboxPlaceholder(__func__); }
 OSStatus (TXNNewFontMenuObject)(MenuRef iFontMenuHandle, SInt16 iMenuID, SInt16 iStartHierMenuID, TXNFontMenuObject *oTXNFontMenuObject) { return unimplemented; }
-OSStatus (TXNNewObject)(const FSSpec *iFileSpec, WindowRef iWindow, const Rect *iFrame, TXNFrameOptions iFrameOptions, TXNFrameType iFrameType, TXNFileType iFileType, TXNPermanentTextEncodingType iPermanentEncoding, TXNObject *oTXNObject, TXNFrameID *oTXNFrameID, TXNObjectRefcon iRefCon) { return unimplemented; }
-OSStatus (TXNOffsetToHIPoint)(TXNObject iTXNObject, TXNOffset iOffset, HIPoint *oHIPoint) { return unimplemented; }
-OSStatus (TXNOffsetToPoint)(TXNObject iTXNObject, TXNOffset iOffset, Point *oPoint) { return unimplemented; }
 OSStatus (TXNPageSetup)(TXNObject iTXNObject) { return unimplemented; }
-OSStatus (TXNPaste)(TXNObject iTXNObject) { return unimplemented; }
-OSStatus (TXNPointToOffset)(TXNObject iTXNObject, Point iPoint, TXNOffset *oOffset) { return unimplemented; }
 OSStatus (TXNPrepareFontMenu)(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject) { return unimplemented; }
 OSStatus (TXNPrint)(TXNObject iTXNObject) { return unimplemented; }
 OSStatus (TXNReadFromCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFURLRef iFileURL, CFDictionaryRef *oDocumentAttributes) { return unimplemented; }
-void (TXNRecalcTextLayout)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
-void (TXNRedo)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
-void (TXNRegisterScrollInfoProc)(TXNObject iTXNObject, TXNScrollInfoUPP iTXNScrollInfoUPP, SRefCon iRefCon) { HIToolboxPlaceholder(__func__); }
-void (TXNResizeFrame)(TXNObject iTXNObject, UInt32 iWidth, UInt32 iHeight, TXNFrameID iTXNFrameID) { HIToolboxPlaceholder(__func__); }
 OSStatus (TXNRevert)(TXNObject iTXNObject) { return unimplemented; }
 OSStatus (TXNSave)(TXNObject iTXNObject, TXNFileType iType, OSType iResType, TXNPermanentTextEncodingType iPermanentEncoding, const FSSpec *iFileSpecification, SInt16 iDataReference, SInt16 iResourceReference) { return unimplemented; }
-OSStatus (TXNScroll)(TXNObject iTXNObject, TXNScrollUnit iVerticalScrollUnit, TXNScrollUnit iHorizontalScrollUnit, long *ioVerticalDelta, long *ioHorizontalDelta) { return unimplemented; }
-void (TXNSelectAll)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
 OSStatus (TXNSetActionNameMapper)(TXNObject iTXNObject, TXNActionNameMapperUPP iStringForKeyProc, const void *iUserData) { return unimplemented; }
-OSStatus (TXNSetBackground)(TXNObject iTXNObject, const TXNBackground *iBackgroundInfo) { return unimplemented; }
-OSStatus (TXNSetCommandEventSupport)(TXNObject iTXNObject, TXNCommandEventSupportOptions iOptions) { return unimplemented; }
 OSStatus (TXNSetContextualMenuSetup)(TXNObject iTXNObject, TXNContextualMenuSetupUPP iMenuSetupProc, const void *iUserData) { return unimplemented; }
-OSStatus (TXNSetData)(TXNObject iTXNObject, TXNDataType iDataType, const void *iDataPtr, ByteCount iDataSize, TXNOffset iStartOffset, TXNOffset iEndOffset) { return unimplemented; }
 OSStatus (TXNSetDataFromCFURLRef)(TXNObject iTXNObject, CFURLRef iURL, TXNOffset iStartOffset, TXNOffset iEndOffset) { return unimplemented; }
 OSStatus (TXNSetDataFromFile)(TXNObject iTXNObject, SInt16 iFileRefNum, OSType iFileType, ByteCount iFileLength, TXNOffset iStartOffset, TXNOffset iEndOffset) { return unimplemented; }
-OSStatus (TXNSetEventTarget)(TXNObject iTXNObject, HIObjectRef iEventTarget) { return unimplemented; }
-OSStatus (TXNSetFontDefaults)(TXNObject iTXNObject, ItemCount iCount, const TXNMacOSPreferredFontDescription iFontDefaults[]) { return unimplemented; }
-void (TXNSetFrameBounds)(TXNObject iTXNObject, SInt32 iTop, SInt32 iLeft, SInt32 iBottom, SInt32 iRight, TXNFrameID iTXNFrameID) { HIToolboxPlaceholder(__func__); }
-void (TXNSetHIRectBounds)(TXNObject iTXNObject, const HIRect *iViewRect, const HIRect *iDestinationRect, Boolean iUpdate) { HIToolboxPlaceholder(__func__); }
-void (TXNSetRectBounds)(TXNObject iTXNObject, const Rect *iViewRect, const TXNLongRect *iDestinationRect, Boolean iUpdate) { HIToolboxPlaceholder(__func__); }
-OSStatus (TXNSetScrollbarState)(TXNObject iTXNObject, TXNScrollBarState iActiveState) { return unimplemented; }
-OSStatus (TXNSetSelection)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset) { return unimplemented; }
-OSStatus (TXNSetSpellCheckAsYouType)(TXNObject iTXNObject, Boolean iActivate) { return unimplemented; }
-OSStatus (TXNSetTXNObjectControls)(TXNObject iTXNObject, Boolean iClearAll, ItemCount iControlCount, const TXNControlTag iControlTags[], const TXNControlData iControlData[]) { return unimplemented; }
-OSStatus (TXNSetTypeAttributes)(TXNObject iTXNObject, ItemCount iAttrCount, const TXNTypeAttributes iAttributes[], TXNOffset iStartOffset, TXNOffset iEndOffset) { return unimplemented; }
-void (TXNSetViewRect)(TXNObject iTXNObject, const Rect *iViewRect) { HIToolboxPlaceholder(__func__); }
-void (TXNShowOffset)(TXNObject iTXNObject, TXNOffset inOffset) { HIToolboxPlaceholder(__func__); }
-void (TXNShowSelection)(TXNObject iTXNObject, Boolean iShowEnd) { HIToolboxPlaceholder(__func__); }
-void (TXNTerminateTextension)(void) { HIToolboxPlaceholder(__func__); }
-void (TXNUndo)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
-void (TXNUpdate)(TXNObject iTXNObject) { HIToolboxPlaceholder(__func__); }
 TXNVersionValue (TXNVersionInformation)(TXNFeatureBits *oFeatureFlags) { HIToolboxPlaceholder(__func__); }
 OSStatus (TXNWriteRangeToCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFDictionaryRef iDocumentAttributes, CFURLRef iFileURL) { return unimplemented; }
 void (TXNZoomWindow)(TXNObject iTXNObject, SInt16 iPart) { HIToolboxPlaceholder(__func__); }
