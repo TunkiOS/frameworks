@@ -44,7 +44,7 @@ private final class TextFrame {
     var scrollRefCon: SRefCon?
     var commandSupport: UInt32 = 0
     var spellChecks = false
-    var eventTarget: HIObjectRef?
+    var eventTarget: OpaquePointer?
     var fontDefaults: [TXNMacOSPreferredFontDescription] = []
     let frameID: UInt32
 
@@ -461,7 +461,7 @@ public func txnAttachObjectToWindowRef(_ object: HIToolboxHeaders.TXNObject?, _ 
 public func txnAttachObjectToWindow(_ object: HIToolboxHeaders.TXNObject?, _ port: GWorldPtr?, _ isWindow: UInt8) -> Int32 {
     guard let found = frame(object), let port else { return parameterError }
     if isWindow != 0 {
-        let window = WindowRef(port)
+        let window = unsafeBitCast(port, to: WindowRef.self)
         attach(found, window: window, port: getWindowPort(window), sizeToPort: false)
     } else {
         attach(found, window: nil, port: port, sizeToPort: false)
@@ -1370,14 +1370,14 @@ public func txnSetSpellCheckAsYouType(_ object: HIToolboxHeaders.TXNObject?, _ o
 public func txnGetSpellCheckAsYouType(_ object: HIToolboxHeaders.TXNObject?) -> UInt8 { frame(object)?.spellChecks ?? false ? 1 : 0 }
 
 @c(TXNSetEventTarget)
-public func txnSetEventTarget(_ object: HIToolboxHeaders.TXNObject?, _ target: HIObjectRef?) -> Int32 {
+public func txnSetEventTarget(_ object: HIToolboxHeaders.TXNObject?, _ target: OpaquePointer?) -> Int32 {
     guard let found = frame(object) else { return parameterError }
     found.eventTarget = target
     return noError
 }
 
 @c(TXNGetEventTarget)
-public func txnGetEventTarget(_ object: HIToolboxHeaders.TXNObject?, _ target: UnsafeMutablePointer<HIObjectRef?>?) -> Int32 {
+public func txnGetEventTarget(_ object: HIToolboxHeaders.TXNObject?, _ target: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
     guard let found = frame(object), let target else { return parameterError }
     target.pointee = found.eventTarget
     return noError
