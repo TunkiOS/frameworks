@@ -36,6 +36,14 @@ public final class ControlModel {
     /// SetControlProperty's values, kept by creator and tag as a window's
     /// are, with the same result codes.
     public var properties = WindowProperties()
+    /// A user pane's features and the program's procedures for it, set
+    /// with SetControlData's user pane tags.
+    public var pane = UserPane(features: 0)
+
+    /// The program's hit-testing procedure of a user pane, called by
+    /// `part(at:)`; the C interface sets it with the pane's 'hitt' tag.
+    public var paneHitTest: ((Point) -> Int16)?
+
     /// A scroll bar's view size, as CreateScrollBarControl and
     /// SetControlViewSize give it.
     public var viewSize: Int32 = 0
@@ -60,7 +68,9 @@ public final class ControlModel {
         case .radioButton: return 0x7264_696F // 'rdio'
         case .scrollBar: return 0x7362_6172   // 'sbar'
         case .popUpMenu: return 0x706F_7062   // 'popb'
-        case nil: return 0x7570_616E          // 'upan'
+        case .groupBox, .secondaryGroupBox: return 0x6772_7062 // 'grpb'
+        case .staticText: return 0x7374_7874  // 'stxt'
+        case .userPane, nil: return 0x7570_616E // 'upan'
         }
     }
 
@@ -102,6 +112,10 @@ public final class ControlModel {
     /// which is hit nowhere.
     public func part(at point: Point) -> Int16 {
         guard control.isVisibleInHierarchy, control.isActiveInHierarchy, control.isEnabled else { return 0 }
+        if control.kind == .userPane {
+            guard control.bounds.contains(point), let paneHitTest else { return 0 }
+            return paneHitTest(point)
+        }
         return control.hitTest(point).rawValue
     }
 
@@ -214,5 +228,40 @@ public final class ControlRegistry {
     /// GetControlByID.
     public func control(signature: UInt32, id: Int32, in window: UInt) -> ControlModel? {
         lists[window]?.control(signature: GraphiteCore.FourCharCode(rawValue: signature), id: id).flatMap(model(of:))
+    }
+}
+
+/// SetControlData's and GetControlData's tags for the kinds written here,
+/// and their rules.
+public enum ControlDataTag {
+    /// kControlStaticTextTextTag: static text's text, as bytes.
+    public static let text: UInt32 = 0x7465_7874
+    /// kControlStaticTextCFStringTag: static text's text, as a Core
+    /// Foundation string.
+    public static let cfString: UInt32 = 0x6366_7374
+
+    /// errDataNotSupported, errDataSizeMismatch.
+    public static let notSupported: Int32 = -30581
+    public static let sizeMismatch: Int32 = -30591
+
+    /// How a tag's data is kept for a kind: as bytes of any size, as one
+    /// pointer, or not at all.
+    public enum Shape: Equatable {
+        case bytes
+        case pointer
+        case unsupported
+    }
+
+    public static func shape(of tag: UInt32, for kind: ControlKind?) -> Shape {
+        switch kind {
+        case .staticText:
+            if tag == text { return .bytes }
+            if tag == cfString { return .pointer }
+        case .userPane:
+            if UserPane.supports(tag) { return .pointer }
+        default:
+            break
+        }
+        return .unsupported
     }
 }
