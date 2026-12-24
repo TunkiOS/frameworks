@@ -17,10 +17,18 @@ typedef NS_ENUM(NSInteger, NSWritingDirection) {
 typedef NS_ENUM(NSInteger, NSTextAlignment) {
     /// Against the left edge.
     NSTextAlignmentLeft = 0,
+#if TARGET_ABI_USES_IOS_VALUES
     /// Centered between the edges.
     NSTextAlignmentCenter = 1,
     /// Against the right edge.
     NSTextAlignmentRight = 2,
+#else
+    // Intel Mac Catalyst keeps the macOS numbers, where right comes before center.
+    /// Against the right edge.
+    NSTextAlignmentRight = 1,
+    /// Centered between the edges.
+    NSTextAlignmentCenter = 2,
+#endif
     /// Stretched to both edges, but for a paragraph's last line.
     NSTextAlignmentJustified = 3,
     /// Against the edge the writing direction starts from.
