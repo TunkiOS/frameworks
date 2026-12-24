@@ -515,7 +515,14 @@ What the library must keep to:
 - The collection diffable data source's section snapshots
   (`apply(_:to:animatingDifferences:)`, `snapshot(for:)`) and its reordering
   and section snapshot handlers, kept as values; moving an item asks
-  `canReorderItem`. Expanding and collapsing by the user is not written.
+  `canReorderItem`. The handler values store what the system's do (the
+  Objective-C handlers object, then a field for each block), so reflection
+  shows the same thing, and a value read back from a data source has the
+  blocks on its object and none in its fields, as observed. The data source
+  hands out the object it keeps, the same one on every read, so a block set
+  on a value read from it is asked without setting the value back, and keeps
+  a copy of what it is given. Expanding and collapsing by the user is not
+  written.
 - Diffable data sources: `NSDiffableDataSourceSnapshot`,
   `NSDiffableDataSourceSectionSnapshot`, `UITableViewDiffableDataSource` and
   `UICollectionViewDiffableDataSource`, both as the Objective-C classes (the
@@ -1577,13 +1584,16 @@ a system header after its file (`c:UIEdgeInsets.h@F@UIEdgeInsetsMake`), and
 `Scripts/check-framework-abi.sh` puts those in the SDK's form before it
 compares, so their availability and types are checked like any other's.
 
-Swift declarations reported missing or changed (103, from 203), all scan
+Swift declarations reported missing or changed (84, from 203), all scan
 artefacts or differences in how the same entry points are written:
 
-- 65 stored properties of the SDK's resilient structs are computed here,
+- 46 stored properties of the SDK's resilient structs are computed here,
   or computed properties of the SDK's are stored here (list and content
-  configurations, `UICellConfigurationState`, `UIImageReader.Configuration`).
-  The same accessors are reached either way. The cell accessory values
+  configurations, `UICellConfigurationState`).
+  The same accessors are reached either way. The cell accessory values,
+  the collection data source's handler values, `UIImageReader.Configuration`
+  and the arrangement values (`UIOverlayArrangement.ViewProperties`,
+  `UISplitArrangement.DimensionRange` and `ViewProperties`)
   store their fields as the SDK's do, in the same order and with the same
   private fields, so reflection shows the same thing. The constants that
   could be stored (`standardDimension`, `automaticInsets`,
