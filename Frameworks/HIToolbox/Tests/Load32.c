@@ -1585,6 +1585,60 @@ int main(int argc, char **argv) {
         }
         if (dragWindow) DisposeWindow(dragWindow);
     }
+    {
+        // The controls that show something: their kinds, values and
+        // settings, and that they draw.
+        Rect showContent = { 80, 80, 280, 360 };
+        WindowRef showWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &showContent, &showWindow);
+        Rect showLine = { 10, 10, 13, 200 }, showBar = { 20, 10, 34, 200 }, showArrows = { 40, 10, 62, 23 };
+        Rect showTriangle = { 40, 40, 52, 52 }, showPlacard = { 70, 10, 90, 100 }, showHeader = { 100, 10, 120, 200 };
+        Rect showChasing = { 130, 10, 146, 26 };
+        ControlRef showSeparator = NULL, showProgress = NULL, showLittle = NULL, showDisclosure = NULL, showPlate = NULL;
+        ControlRef showHead = NULL, showSpin = NULL;
+        ControlKind showKind = { 0, 0 };
+        SInt32 showIncrement = 0;
+        Boolean showIndeterminate = false;
+        SInt16 showLast = 0;
+        Size showSize = 0;
+        if (CreateSeparatorControl(showWindow, &showLine, &showSeparator) != noError || !showSeparator
+            || GetControlKind(showSeparator, &showKind) != noError || showKind.kind != kControlKindSeparator
+            || CreatePlacardControl(showWindow, &showPlacard, &showPlate) != noError
+            || CreateWindowHeaderControl(showWindow, &showHeader, true, &showHead) != noError
+            || GetControlKind(showHead, &showKind) != noError || showKind.kind != kControlKindWindowHeader
+            || CreateChasingArrowsControl(showWindow, &showChasing, &showSpin) != noError || !showSpin) {
+            printf("CreateSeparatorControl: the controls are wrong\n");
+            failures++;
+        }
+        if (CreateProgressBarControl(showWindow, &showBar, 40, 0, 100, true, &showProgress) != noError
+            || GetControl32BitValue(showProgress) != 40 || GetControl32BitMaximum(showProgress) != 100
+            || GetControlData(showProgress, 0, kControlProgressBarIndeterminateTag, sizeof showIndeterminate,
+                              &showIndeterminate, &showSize) != noError || !showIndeterminate || showSize != 1
+            || GetControlKind(showProgress, &showKind) != noError || showKind.kind != kControlKindProgressBar) {
+            printf("CreateProgressBarControl: the bar is wrong\n");
+            failures++;
+        }
+        if (CreateLittleArrowsControl(showWindow, &showArrows, 5, 0, 10, 2, &showLittle) != noError
+            || GetControl32BitValue(showLittle) != 5
+            || GetControlData(showLittle, 0, kControlLittleArrowsIncrementValueTag, sizeof showIncrement, &showIncrement,
+                              &showSize) != noError || showIncrement != 2 || showSize != 4
+            || GetControlData(showLittle, 0, kControlLittleArrowsIncrementValueTag, 2, &showIncrement, &showSize) != -30591
+            || GetControlData(showLittle, 0, kControlProgressBarIndeterminateTag, 1, &showIndeterminate, &showSize) != -30581) {
+            printf("CreateLittleArrowsControl: the arrows are wrong\n");
+            failures++;
+        }
+        if (CreateDisclosureTriangleControl(showWindow, &showTriangle, kControlDisclosureTrianglePointRight, NULL, 1, false,
+                                            true, &showDisclosure) != noError
+            || GetControl32BitValue(showDisclosure) != 1 || SetDisclosureTriangleLastValue(showDisclosure, 1) != noError
+            || GetControlData(showDisclosure, 0, kControlTriangleLastValueTag, sizeof showLast, &showLast, &showSize) != noError
+            || showLast != 1 || SetDisclosureTriangleLastValue(showLittle, 1) != -30581
+            || GetControlKind(showDisclosure, &showKind) != noError || showKind.kind != kControlKindDisclosureTriangle) {
+            printf("CreateDisclosureTriangleControl: the triangle is wrong\n");
+            failures++;
+        }
+        DrawControls(showWindow);
+        if (showWindow) DisposeWindow(showWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
