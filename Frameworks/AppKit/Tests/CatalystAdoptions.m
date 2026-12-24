@@ -5,9 +5,9 @@
 // this for Mac Catalyst with every diagnostic an error, against the SDK's
 // headers and against this repository's: the same file has to pass both.
 //
-// On Mac Catalyst the SDK declares the text system in UIKit, not in AppKit,
-// so the script puts UIKit's umbrella header ahead of this file for the
-// SDK's compile; this repository's AppKit declares it itself.
+// On Mac Catalyst the text system is declared in UIKit, not in AppKit, by the
+// SDK and by this repository, so the script puts UIKit's umbrella header ahead
+// of this file for each compile.
 
 #import <AppKit/AppKit.h>
 
