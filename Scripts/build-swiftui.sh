@@ -144,15 +144,21 @@ esac
 
 # This repository's DeveloperToolsSupport, in place of the SDK's: SwiftUI
 # reads its resources' names and bundles through its SPI. It is built first
-# unless it is there and newer than its sources.
-dts_work=.build/overlays/DeveloperToolsSupport
-dts=$out/libswiftDeveloperToolsSupport.dylib
-if [ ! -f "$dts" ] || [ ! -e "$dts_work/DeveloperToolsSupport.swiftmodule" ] ||
-   [ -n "$(find Overlays/DeveloperToolsSupport -newer "$dts" -print -quit)" ]; then
-    OVERLAY_TARGET=$target Scripts/build-overlay.sh DeveloperToolsSupport "$out" >/dev/null
+# unless it is there and newer than its sources. SwiftUI binds to it by the
+# framework's install name, which on macOS and Mac Catalyst is versioned:
+# the link at Versions/A is where a program run with DYLD_FRAMEWORK_PATH
+# finds this one, and not the system's, whose SPI differs.
+dts_bundle=$out/DeveloperToolsSupport.framework
+dts=$dts_bundle/DeveloperToolsSupport
+if [ ! -f "$dts" ] || [ -n "$(find Frameworks/DeveloperToolsSupport -newer "$dts" -print -quit)" ]; then
+    FRAMEWORK_TARGET=$target Scripts/build-implemented-framework.sh DeveloperToolsSupport "$out" >/dev/null
 fi
+case $target in *-macos* | *-macabi)
+    mkdir -p "$dts_bundle/Versions/A"
+    ln -sfn ../../DeveloperToolsSupport "$dts_bundle/Versions/A/DeveloperToolsSupport" ;;
+esac
 rm -rf "$interfaces/DeveloperToolsSupport.swiftmodule"
-cp -R "$dts_work/DeveloperToolsSupport.swiftmodule" "$interfaces/DeveloperToolsSupport.swiftmodule"
+cp -R "$dts_bundle/Modules/DeveloperToolsSupport.swiftmodule" "$interfaces/DeveloperToolsSupport.swiftmodule"
 
 # The SDK's Observation interface leaves out the SPI SwiftUI tracks views'
 # reads with, which libswiftObservation exports; this copy declares it.
