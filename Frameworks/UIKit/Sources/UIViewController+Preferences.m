@@ -2,7 +2,7 @@
 #import <objc/runtime.h>
 #import <objc/message.h>
 
-// The members of a controller that answer protocols it adopts (UIContentContainer, NSCoding and UIStateRestoring),
+// The members of a controller that answer protocols it adopts (UIContentContainer and UIStateRestoring),
 // written in Objective-C, where they are matched to the protocols more simply, beside the rest in
 // UIViewController+Preferences.swift.
 
@@ -24,19 +24,6 @@
     for (UIViewController *child in self.childViewControllers) {
         [child willTransitionToTraitCollection:newCollection withTransitionCoordinator:coordinator];
     }
-}
-
-// QUIRK: the keys are the system's: UITitle, UIRestorationIdentifier, UIModalPresentationStyle,
-// UIModalTransitionStyle, UIKeyAutomaticallyAdjustsScrollViewInsets and UIAutoresizesArchivedViewToFullSize;
-// observed by archiving a controller on Mac Catalyst 27.0, pinned by testControllerArchiving.
-- (void)encodeWithCoder:(NSCoder *)coder {
-    if (self.title) [coder encodeObject:self.title forKey:@"UITitle"];
-    if (self.restorationIdentifier) [coder encodeObject:self.restorationIdentifier forKey:@"UIRestorationIdentifier"];
-    if (self.nibName) [coder encodeObject:self.nibName forKey:@"UINibName"];
-    [coder encodeInteger:self.modalPresentationStyle forKey:@"UIModalPresentationStyle"];
-    [coder encodeInteger:self.modalTransitionStyle forKey:@"UIModalTransitionStyle"];
-    [coder encodeBool:self.automaticallyAdjustsScrollViewInsets forKey:@"UIKeyAutomaticallyAdjustsScrollViewInsets"];
-    [coder encodeBool:YES forKey:@"UIAutoresizesArchivedViewToFullSize"];
 }
 
 - (void)applicationFinishedRestoringState {}

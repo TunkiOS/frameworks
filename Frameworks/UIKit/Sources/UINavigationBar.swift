@@ -20,13 +20,23 @@ extension UINavigationBar {
     @nonobjc final var backgrounds: [BarImageKey: UIImage] = [:]
     @nonobjc final var titleOffsets: [Int: CGFloat] = [:]
     @nonobjc final var standard = UINavigationBarAppearance()
+    /// Whether the standard look was set, so that an archive writes it.
+    @nonobjc final var standardSet = false
     @nonobjc final var compact: UINavigationBarAppearance?
     @nonobjc final var scrollEdge: UINavigationBarAppearance?
     @nonobjc final var compactScrollEdge: UINavigationBarAppearance?
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A bar read from an archive: its items, looks and old customization values, on top of a view's own
+    /// (see BarArchiving.swift).
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UINavigationBar initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeNavigationBar(from: coder)
+    }
+
+    /// Writes the items, looks and old customization values after a view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeNavigationBar(to: coder)
     }
 
     /// A bar with no frame.
@@ -155,7 +165,7 @@ extension UINavigationBar {
     /// The bar's look; a copy is kept.
     @objc var standardAppearance: UINavigationBarAppearance {
         get { standard }
-        set { standard = newValue.copied(); setNeedsDisplay() }
+        set { standard = newValue.copied(); standardSet = true; setNeedsDisplay() }
     }
     /// The compact look.
     @objc var compactAppearance: UINavigationBarAppearance? {

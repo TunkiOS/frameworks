@@ -18,7 +18,7 @@
 @property (nonatomic) CATransform3D transform3D API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
-@interface UIViewController (UIKitDeclared) <NSCoding, NSExtensionRequestHandling, UIContentContainer>
+@interface UIViewController (UIKitDeclared) <NSExtensionRequestHandling, UIContentContainer>
 @end
 
 @interface UIWindow (UIKitDeclared)

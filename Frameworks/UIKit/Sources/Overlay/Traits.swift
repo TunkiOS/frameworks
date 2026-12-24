@@ -41,11 +41,10 @@ public struct UITraitOverrides : UIKit.UIMutableTraits {
   var _objc: (any __UITraitOverrides)?
   /// Overrides with no trait set.
   init() {}
-  /// Passes a change of a system trait on to the object's Objective-C
-  /// overrides; a trait the program defines has no Objective-C class yet and
-  /// stays in these overrides only.
+  /// Passes a change on to the object's Objective-C overrides, which keep
+  /// a trait the program defines under its key.
   func _writeThrough<T: UIKit.UITraitDefinition>(_ trait: T.Type, _ change: (inout _UIMutableTraitsBridge) -> Swift.Void) {
-    guard let _objc, NSClassFromString(T.identifier) is any __UITraitDefinition.Type else { return }
+    guard let _objc else { return }
     var bridge = _UIMutableTraitsBridge(storage: _UIObjCMutableTraits(traits: _objc))
     change(&bridge)
   }
@@ -56,7 +55,11 @@ public struct UITraitOverrides : UIKit.UIMutableTraits {
     let key = Swift.ObjectIdentifier(trait)
     guard _entries.removeValue(forKey: key) != nil else { return }
     _order.removeAll { $0 == key }
-    if let found = NSClassFromString(trait.identifier) as? any __UITraitDefinition.Type { _objc?.removeTrait(found) }
+    if let found = NSClassFromString(trait.identifier) as? any __UITraitDefinition.Type {
+      _objc?.removeTrait(found)
+    } else {
+      (_objc as? TraitEditor)?.removeSwiftTrait(_UISystemTraits.swiftKey(trait))
+    }
   }
   /// The value set for a trait.
   func _value<T: UIKit.UITraitDefinition>(_ trait: T.Type) -> T.Value {
@@ -974,7 +977,7 @@ extension UITraitCollection: _UITraitStorage {
   func _cgFloat(_ trait: any __UICGFloatTraitDefinition.Type) -> CoreFoundation.CGFloat { __value(forCGFloatTrait: trait) }
   func _integer(_ trait: any __UINSIntegerTraitDefinition.Type) -> Swift.Int { __value(forNSIntegerTrait: trait) }
   func _object(_ trait: any __UIObjectTraitDefinition.Type) -> Any? { __object(forTrait: trait) }
-  func _swift(_ key: Swift.String) -> TraitValue? { record.values[key] }
+  func _swift(_ key: Swift.String) -> TraitValue? { record.values[key] ?? SwiftTraits.archived(key, in: record.values) }
 }
 
 /// The Objective-C editable traits a block is given, seen as Swift's.
@@ -1009,7 +1012,7 @@ enum _UITraitClass {
     } else if let found = found as? any __UIObjectTraitDefinition.Type {
       self = .object(found)
     } else {
-      self = .swift(SwiftTraits.key(for: T.self, name: T.name))
+      self = .swift(SwiftTraits.key(for: T.self, name: T.name, identifier: T.identifier))
     }
   }
 
@@ -1196,15 +1199,20 @@ enum _UISystemTraits {
   }()
 
   /// The Objective-C trait classes of Swift trait types, by identifier. A
-  /// trait the program defines has none yet and stops here.
+  /// trait the program defines has none; a class made to stand for it
+  /// answers its key, so that a registration watches its value.
   @available(iOS 17.0, tvOS 17.0, *)
   static func classes(of traits: [UITrait]) -> [any __UITraitDefinition.Type] {
-    traits.map { trait in
-      guard let found = NSClassFromString(trait.identifier) as? any __UITraitDefinition.Type else {
-        fatalError("Traits defined by the program are not supported yet: \(trait.identifier)")
-      }
-      return found
+    traits.compactMap { trait in
+      if let found = NSClassFromString(trait.identifier) as? any __UITraitDefinition.Type { return found }
+      return SwiftTraits.marker(for: swiftKey(trait)) as? any __UITraitDefinition.Type
     }
+  }
+
+  /// The key a Swift trait's values are kept under.
+  @available(iOS 17.0, tvOS 17.0, *)
+  static func swiftKey<T: UITraitDefinition>(_ trait: T.Type) -> Swift.String {
+    SwiftTraits.key(for: T.self, name: T.name, identifier: T.identifier)
   }
 
   /// The Swift trait types of Objective-C trait classes, leaving out any

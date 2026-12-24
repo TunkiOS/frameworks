@@ -12,12 +12,22 @@ extension UITabBar {
     @nonobjc final var list: [UITabBarItem]?
     @nonobjc final var customizingItems: [UITabBarItem]?
     @nonobjc final var standard = UITabBarAppearance()
+    /// Whether the standard look was set, so that an archive writes it.
+    @nonobjc final var standardSet = false
     @nonobjc final var scrollEdge: UITabBarAppearance?
     @nonobjc final var tint: UIColor?
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A bar read from an archive: its items, selection, looks and old customization values, on top of a
+    /// view's own (see BarArchiving.swift).
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UITabBar initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeTabBar(from: coder)
+    }
+
+    /// Writes the items, selection, looks and old customization values after a view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeTabBar(to: coder)
     }
 
     /// A bar with no frame.
@@ -105,7 +115,7 @@ extension UITabBar {
     /// The bar's look; a copy is kept.
     @objc var standardAppearance: UITabBarAppearance {
         get { standard }
-        set { standard = newValue.copy(); setNeedsDisplay() }
+        set { standard = newValue.copy(); standardSet = true; setNeedsDisplay() }
     }
     /// The scroll edge look.
     @objc var scrollEdgeAppearance: UITabBarAppearance? {

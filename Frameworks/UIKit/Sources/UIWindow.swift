@@ -5,9 +5,23 @@ import CoreGraphics
 extension UIWindow {
     @nonobjc final let windowRecord = WindowRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A window read from an archive: a view's values, whether it resizes to the full screen, and its root
+    /// controller. The controller's view is put in, and the controller appears, when the window is made key
+    /// and visible, when it is shown after being hidden, or when it is first laid out while shown. It is
+    /// shown unless the archive hides it, and its level is the normal one.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIWindow initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        WindowRegistry.add(self)
+        windowRecord.resizesToFullScreen = coder.decodeBool(forKey: "UIResizesToFullScreen")
+        windowRecord.root = coder.decodeObject(forKey: "UIRootViewController") as? UIViewController
+        windowRecord.rootViewPending = windowRecord.root != nil
+    }
+
+    /// Writes a view's values, then the flag, and the root controller as a conditional object.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        if windowRecord.resizesToFullScreen { coder.encode(true, forKey: "UIResizesToFullScreen") }
+        if let root = windowRecord.root { coder.encodeConditionalObject(root, forKey: "UIRootViewController") }
     }
 
     /// Makes a hidden window the size of the screen.
@@ -53,12 +67,30 @@ extension UIWindow {
         becomeKeyWindow()
     }
 
-    /// Shows the window and makes it the key one.
+    /// Shows the window and makes it the key one. The root controller appears when this is what shows the
+    /// window, or what first puts its view in.
     @objc func makeKeyAndVisible() {
+        let wasPending = installArchivedRootView()
         let wasHidden = isHidden
         isHidden = false
         makeKeyWindow()
-        if wasHidden { windowRecord.root?._compatAppear(animated: false) }
+        if wasHidden || wasPending { windowRecord.root?._compatAppear(animated: false) }
+    }
+
+    /// Whether the window is left out. Showing a window read from an archive puts its root controller's
+    /// view in, if it is not in yet, and the controller appears.
+    @objc(hidden) public override var isHidden: Bool {
+        get { super.isHidden }
+        set {
+            super.isHidden = newValue
+            if !newValue { showArchivedRoot() }
+        }
+    }
+
+    /// Lays out the window; a shown window read from an archive first takes its root controller's view.
+    @objc public override func layoutSubviews() {
+        if !isHidden { showArchivedRoot() }
+        super.layoutSubviews()
     }
 
     /// The controller whose view fills the window. A new one takes the old one's view out (the old one
@@ -73,6 +105,7 @@ extension UIWindow {
             if shown { old?._compatDisappear(animated: false) }
             old?.viewIfLoaded?.removeFromSuperview()
             windowRecord.root = newValue
+            windowRecord.rootViewPending = false
             guard let controller = newValue else { return }
             guard let content = controller.view else { return }
             content.frame = bounds
@@ -133,6 +166,28 @@ final class WindowRecord {
     /// The window's first responder; not retained.
     weak var firstResponder: UIResponder?
     var root: UIViewController?
+    /// Whether the root controller came from an archive and its view is not in the window yet.
+    var rootViewPending = false
+    /// Whether the archive asked for the window to fill the screen; kept and written back.
+    var resizesToFullScreen = false
+}
+
+extension UIWindow {
+    /// Puts the view of a root controller read from an archive in the window, sized to it; whether it did.
+    @nonobjc func installArchivedRootView() -> Bool {
+        guard windowRecord.rootViewPending, let controller = windowRecord.root else { return false }
+        windowRecord.rootViewPending = false
+        guard let content = controller.view else { return true }
+        content.frame = bounds
+        content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        addSubview(content)
+        return true
+    }
+
+    /// Puts the archived root controller's view in a window that is shown, and the controller appears.
+    @nonobjc fileprivate func showArchivedRoot() {
+        if installArchivedRootView() { windowRecord.root?._compatAppear(animated: false) }
+    }
 }
 
 /// Every window made, in the order made, not retained.

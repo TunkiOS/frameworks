@@ -15,24 +15,11 @@ extension UIViewController {
         state.nibBundle = nibBundleOrNil
     }
 
-    /// A controller read from an archive or a storyboard. The keys are the system's; what is missing keeps its
-    /// default.
+    /// A controller read from an archive or a storyboard, under the system's keys (see
+    /// UIViewController+Archiving.swift); what is missing keeps its default.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        state.nibName = coder.decodeObject(forKey: "UINibName") as? String
-        state.title = coder.decodeObject(forKey: "UITitle") as? String
-        if coder.containsValue(forKey: "UIModalPresentationStyle"),
-           let style = UIModalPresentationStyle(rawValue: coder.decodeInteger(forKey: "UIModalPresentationStyle")) {
-            state.style = style
-        }
-        if coder.containsValue(forKey: "UIModalTransitionStyle"),
-           let style = UIModalTransitionStyle(rawValue: coder.decodeInteger(forKey: "UIModalTransitionStyle")) {
-            presentationRecord.transitionStyle = style
-        }
-        preferenceRecord.restorationIdentifier = coder.decodeObject(forKey: "UIRestorationIdentifier") as? String
-        if coder.containsValue(forKey: "UIKeyAutomaticallyAdjustsScrollViewInsets") {
-            preferenceRecord.adjustsScrollViewInsets = coder.decodeBool(forKey: "UIKeyAutomaticallyAdjustsScrollViewInsets")
-        }
+        decodeController(from: coder)
     }
 
     /// The nib's name, as given.

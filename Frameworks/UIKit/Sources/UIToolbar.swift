@@ -17,9 +17,17 @@ extension UIToolbar {
     @nonobjc final var compactScrollEdge: UIToolbarAppearance?
     @nonobjc final var tint: UIColor?
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A toolbar read from an archive: its items, look and old customization values, on top of a view's
+    /// own (see BarArchiving.swift).
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIToolbar initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeToolbar(from: coder)
+    }
+
+    /// Writes the items and old customization values after a view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeToolbar(to: coder)
     }
 
     /// A bar with no frame.

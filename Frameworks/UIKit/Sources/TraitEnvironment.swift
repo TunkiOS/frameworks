@@ -52,7 +52,7 @@ final class TraitState {
     var parentOverride: UITraitCollection?
     weak var parentOverrideOwner: AnyObject?
     /// Whether the overrides have ever been set.
-    var hasOverrides: Bool { !overrides.values.values.isEmpty }
+    var hasOverrides: Bool { !overrides.values.values.isEmpty || !overrides.defaulted.isEmpty }
 }
 
 extension TraitNode {
@@ -106,6 +106,7 @@ enum TraitEnvironments {
         var values = base.values
         if let parentOverride { values = values.overlaid(with: parentOverride.values) }
         values = values.overlaid(with: state.overrides.values)
+        for key in state.overrides.defaulted { values[key] = nil }
         if values == base.values { return base }
         return UITraitCollection(values: values)
     }

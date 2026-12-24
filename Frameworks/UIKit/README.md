@@ -342,9 +342,8 @@ What the library must keep to:
   segues; `UIStoryboardSegue` and `-performSegueWithIdentifier:sender:`
   prepare and perform presentation, show and embed segues and custom
   segue classes. `NSCoder`'s geometry coding writes and reads the
-  system's strings. Views and controllers decode only as far as their own
-  `-initWithCoder:` goes, which is not written for `UIView` and
-  `UIViewController` yet; unwind segues are not made.
+  system's strings. Views and controllers decode as far as their own
+  `-initWithCoder:` goes; unwind segues are not made.
   font; widths of the system font, text styles (`preferredFontForTextStyle:`),
   `fontWithDescriptor:size:`, its descriptor, and archiving.
 - `UIFontDescriptor`: attributes, the system font's usages and the text
@@ -850,9 +849,9 @@ The stub policy:
   nib initializer, a `UILabel`'s `userInteractionEnabled`, a `UISearchBar`'s
   `tintColor` and `inputAssistantItem` (the field's, as on Mac Catalyst
   27.0), and the typed `delegate` of the image picker and video editor.
-- `NSCoding` is adopted that way too, so archives are not read: a Swift
-  subclass of `UIView` or `UIViewController` that has its own initializers must
-  provide `init(coder:)`, as with the system's UIKit.
+- `NSCoding` is adopted that way too: a Swift subclass of `UIView` or
+  `UIViewController` that has its own initializers must provide
+  `init(coder:)`, as with the system's UIKit.
 
 Constants: the values of the exported constants are in `Constants.tsv`
 (name, kind, value). They were read by `dlsym` from the system's own Mac
@@ -939,8 +938,13 @@ What is not written, and what each waits on:
   or footer view's alignment, floating and title width as a table sets them,
   a cell's editing style and content configurations in archives, and
   diffable reordering handlers called with transactions.
-- **Archives.** `UIViewController`'s coding, so tab bar controllers are not
-  archived either; image configurations do not archive their traits.
+- **Archives.** Controllers, windows, bars, text fields, text views and
+  search bars read and write the system's keys (see "Archives of controllers,
+  bars and text" below). Still missing: a search bar's text input traits as
+  properties of the bar (the field has them) and the system's defaults for
+  them when read from an archive (autocorrection on, return key "search");
+  `UISearchTextField`'s own keys; and system archives whose views are private
+  classes, such as a search bar's field, which stand in as plain views.
 - **Appearance proxies.** A bar item added to a bar that is already in a
   window is styled only when the bar enters a window again. When and how
   a proxy's value reaches a bar item is unconfirmed: the documentation only
@@ -1368,7 +1372,12 @@ written, in their own files under `Sources/Overlay/`, with tests in
   subscripts, `replacing(_:value:)` and `init(_:value:)` for every kind of
   trait, and traits a program defines in Swift. Such a trait is kept under its
   type's name, described by it after the system's traits, removed when set to
-  its default, and counted by `changedTraits(from:)`.
+  its default, and counted by `changedTraits(from:)`. An object's
+  `traitOverrides` pass it on to the object and what it contains (an override
+  with the default hides the container's value), trait change
+  registrations watch it, and an archived collection writes it under
+  `UITrait-` and its identifier, as the system does; a value that is neither a
+  string nor a number is left out of the archive.
   `systemTraitsAffectingVerticalBarEdge` (27.1) is empty: no vertical bar is
   shown here.
 - `ViewInvalidating.swift`: `@UIView.Invalidating` and its invalidations,
@@ -1401,6 +1410,45 @@ Differences: a collection made with `UITraitCollection(traitsFrom:)` keeps
 every collection's Swift traits, where the system keeps only the first's. A
 `UISymbolContentTransition` made in Objective-C, or copied, reads in Swift as
 the replace transition with default options.
+
+## Archives of controllers, bars and text
+
+`-initWithCoder:` and `-encodeWithCoder:` of `UIViewController`,
+`UINavigationController`, `UITabBarController`, `UISplitViewController`,
+`UISearchController`, `UIAlertController`, `UIWindow`, `UINavigationBar`,
+`UITabBar`, `UIToolbar`, `UISearchBar`, `UITextField` and `UITextView` use the
+keys the system's classes write, learned by archiving them on Mac Catalyst
+27.0 and decoding them from coders that answer from a table, and the same
+storyboard compiled by ibtool loads into the same state (tests in
+`Tests/ContainerArchivingTests.swift`, `Tests/BarArchivingTests.swift` and
+`Tests/TextArchivingTests.swift`). Values at their defaults are left out, as
+the system leaves them. Image configurations write their traits and locale.
+The storyboard tests fail on a machine whose ibtool cannot compile the
+document, unless `UIKIT_TESTS_WITHOUT_IBTOOL` is set in the environment.
+
+What the system does that the documentation does not say, each marked
+`QUIRK:` where it is written: a controller's children get their parent from
+their own archive, not from the parent's list; a decoded tab bar controller
+selects no tab until it appears; a decoded alert is an action sheet with no
+message or actions; a window from an archive is shown unless it is hidden,
+and puts in its root's view, the root appearing, when it is made key and
+visible, shown after being hidden, or laid out while shown (the appearing is
+checked on our windows only: the system's need a running application); the
+bars read a translucence of 2 as opaque, and write the tint they were given
+under a view's key; a search controller keeps whether its scope bar shows by
+itself as its scope bar activation (anything but manual), in an archive too;
+a text field writes text given with attributes both plain and attributed,
+and a field read from an archive writes its text that way whatever it read; a text field read with no capitalization key capitalizes nothing;
+a controller's cleared scroll view inset flag is not written and reads back
+as set; a decoded tab bar controller's rearrangeable tabs and bar items are
+only the archive's own until it appears; a text field's color flag follows
+whether the program set a color.
+
+The test program runs beside the system's UIKit, which the system's other
+frameworks load, so a class this framework does not have (a storyboard's
+`_UILayoutGuide`, written for documents that do not use safe areas) would be
+taken from there; the test storyboard uses safe areas for that reason. In a
+process with this framework alone such an object is left out.
 
 ## Header fidelity: what still differs from the SDK
 

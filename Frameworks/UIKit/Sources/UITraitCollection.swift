@@ -434,6 +434,10 @@ class TraitEditor: NSObject, __UIMutableTraits {
 
 /// An environment's trait overrides, which can also be removed.
 final class TraitOverrides: TraitEditor, __UITraitOverrides {
+    /// The Swift traits overridden with their default values, by key. They have no entry in `values`:
+    /// an environment takes such a trait out of what it inherits.
+    var defaulted: Set<String> = []
+
     func containsTrait(_ trait: any __UITraitDefinition.Type) -> Bool { values.contains(TraitClasses.note(trait)) }
 
     func removeTrait(_ trait: any __UITraitDefinition.Type) {

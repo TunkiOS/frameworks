@@ -74,9 +74,14 @@ final class AlertRecord {
 extension UIAlertController {
     @nonobjc final let alertRecord = AlertRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// An alert read from an archive: only a controller's own values are read, so it has no message or
+    /// actions.
+    /// QUIRK: an alert read from an archive has the action sheet style, where one made in code is an alert;
+    /// observed by archiving and decoding alerts on Mac Catalyst 27.0, pinned by runContainerArchivingTests.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UIAlertController initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        alertRecord.style = .actionSheet
+        if !coder.containsValue(forKey: ControllerArchiveKey.presentationStyle) { modalPresentationStyle = .custom }
     }
 
     /// An alert with no title or message; it covers the screen in its own way.

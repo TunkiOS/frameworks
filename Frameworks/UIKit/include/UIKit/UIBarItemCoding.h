@@ -49,12 +49,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)encodeWithCoder:(NSCoder *)coder;
 @end
 
-/// Archiving a tab bar controller.
-@interface UITabBarController (UITabBarControllerCoding) <NSCoding>
-/// Writes what a view controller writes, then the view controllers.
-- (void)encodeWithCoder:(NSCoder *)coder;
-@end
-
 /// Archiving a bar appearance.
 @interface UIBarAppearance (UIBarAppearanceCoding) <NSSecureCoding>
 /// Appearances can be read from secure archives.

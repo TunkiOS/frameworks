@@ -31,9 +31,17 @@ extension UISearchController {
         modalPresentationStyle = .custom
     }
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A search controller read from an archive or a storyboard: its search bar, results controller and
+    /// presentation flags, on top of a controller's own values.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UISearchController initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeSearch(from: coder)
+    }
+
+    /// Writes the search bar, the results controller and the flags after a controller's own values.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeSearch(to: coder)
     }
 
     /// The object told about changes, which is not retained.
@@ -91,8 +99,14 @@ extension UISearchController {
     /// Whether the cancel button shows by itself during the search; false at first.
     @objc var automaticallyShowsCancelButton = false
 
-    /// Whether the scope buttons show by itself during the search; false at first.
-    @objc var automaticallyShowsScopeBar = false
+    /// Whether the controller decides when the scope buttons show: the older form of `scopeBarActivation`.
+    /// QUIRK: it is true for every activation but the manual one, turning it on makes the activation
+    /// automatic, and turning it off makes it manual; observed through the public API on Mac Catalyst 27.0,
+    /// pinned by runContainerArchivingTests.
+    @objc var automaticallyShowsScopeBar: Bool {
+        get { scopeBarActivation != .manual }
+        set { scopeBarActivation = newValue ? .automatic : .manual }
+    }
 
     /// When the scope buttons show; manual at first.
     @objc var scopeBarActivation: UISearchController.ScopeBarActivation = .manual
@@ -128,7 +142,7 @@ extension UISearchController {
         delegate?.willPresentSearchController?(self)
         activeValue = true
         if automaticallyShowsCancelButton { searchBar.showsCancelButton = true }
-        if automaticallyShowsScopeBar || scopeBarActivation == .onSearchActivation { searchBar.showsScopeBar = true }
+        if scopeBarActivation == .automatic || scopeBarActivation == .onSearchActivation { searchBar.showsScopeBar = true }
         updateResultsVisibility()
         delegate?.didPresentSearchController?(self)
         searchResultsUpdater?.updateSearchResults(for: self)
@@ -141,7 +155,7 @@ extension UISearchController {
         if wasActive { delegate?.willDismissSearchController?(self) }
         activeValue = false
         if automaticallyShowsCancelButton { searchBar.showsCancelButton = false }
-        if automaticallyShowsScopeBar || scopeBarActivation != .manual { searchBar.showsScopeBar = false }
+        if scopeBarActivation != .manual { searchBar.showsScopeBar = false }
         searchBar.text = ""
         showsSearchResultsController = false
         results?.viewIfLoaded?.removeFromSuperview()
@@ -159,5 +173,67 @@ extension UISearchController {
     @nonobjc fileprivate func updateResultsVisibility() {
         guard automaticallyShowsSearchResultsController, activeValue else { return }
         showsSearchResultsController = !(bar?.text ?? "").isEmpty
+    }
+}
+
+// A search controller in an archive. The keys, and which values are written and read, were recorded
+// from the system's UIKit on Mac Catalyst 27.0 by archiving and decoding search controllers;
+// Tests/ContainerArchivingTests.swift pins them.
+private enum SearchArchiveKey {
+    static let bar = "UISearchControllerSearchBar"
+    static let presentationStyle = "UISearchControllerModalPresentationStyle"
+    static let results = "UISearchControllerResultsController"
+    static let dims = "UISearchControllerDimsBackgroundDuringPresentation"
+    static let obscures = "UISearchControllerObscuresBackgroundDuringPresentation"
+    static let hidesBar = "UISearchControllerHidesNavigationBarDuringPresentation"
+    static let automaticallyShowsResults = "UISearchControllerAutomaticallyShowsSearchResultsController"
+    static let showsResults = "UISearchControllerShowsSearchResultsController"
+    static let automaticallyShowsCancel = "UISearchControllerAutomaticallyShowsCancelButton"
+    static let scopeBarActivation = "UISearchControllerScopeBarActivation"
+    static let ignoresSuggestions = "UISearchControllerIgnoresSearchSuggestionsForStackedSearch"
+}
+
+extension UISearchController {
+    /// Reads the bar, the results controller and the flags; what is missing keeps its default.
+    @nonobjc fileprivate func decodeSearch(from coder: NSCoder) {
+        typealias Key = SearchArchiveKey
+        if let decoded = coder.decodeObject(forKey: Key.bar) as? UISearchBar {
+            decoded.textObserver = { [weak self] in self?.textDidChange() }
+            bar = decoded
+        }
+        modalPresentationStyle = coder.containsValue(forKey: Key.presentationStyle)
+            ? UIModalPresentationStyle(rawValue: coder.decodeInteger(forKey: Key.presentationStyle)) ?? .custom : .custom
+        results = coder.decodeObject(forKey: Key.results) as? UIViewController
+        // The system writes both keys with the same value; the newer one is read when it is there.
+        obscuresBackgroundDuringPresentation = coder.containsValue(forKey: Key.obscures)
+            ? coder.decodeBool(forKey: Key.obscures) : coder.decodeBool(forKey: Key.dims)
+        hidesNavigationBarDuringPresentation = coder.decodeBool(forKey: Key.hidesBar)
+        if coder.containsValue(forKey: Key.automaticallyShowsResults) {
+            automaticallyShowsSearchResultsController = coder.decodeBool(forKey: Key.automaticallyShowsResults)
+        }
+        showsSearchResultsController = coder.decodeBool(forKey: Key.showsResults)
+        automaticallyShowsCancelButton = coder.decodeBool(forKey: Key.automaticallyShowsCancel)
+        // Whether the scope buttons show by themselves is not a value of its own in an archive: it follows
+        // from the activation (see automaticallyShowsScopeBar).
+        if coder.containsValue(forKey: Key.scopeBarActivation) {
+            scopeBarActivation = ScopeBarActivation(rawValue: coder.decodeInteger(forKey: Key.scopeBarActivation)) ?? .manual
+        }
+        ignoresSearchSuggestionsForSearchBarPlacementStacked = coder.decodeBool(forKey: Key.ignoresSuggestions)
+    }
+
+    /// Writes the flags, all of them, then the bar.
+    @nonobjc fileprivate func encodeSearch(to coder: NSCoder) {
+        typealias Key = SearchArchiveKey
+        if let results { coder.encode(results, forKey: Key.results) }
+        coder.encode(obscuresBackgroundDuringPresentation, forKey: Key.dims)
+        coder.encode(obscuresBackgroundDuringPresentation, forKey: Key.obscures)
+        coder.encode(hidesNavigationBarDuringPresentation, forKey: Key.hidesBar)
+        coder.encode(automaticallyShowsSearchResultsController, forKey: Key.automaticallyShowsResults)
+        if !automaticallyShowsSearchResultsController { coder.encode(showsSearchResultsController, forKey: Key.showsResults) }
+        coder.encode(automaticallyShowsCancelButton, forKey: Key.automaticallyShowsCancel)
+        coder.encode(scopeBarActivation.rawValue, forKey: Key.scopeBarActivation)
+        coder.encode(ignoresSearchSuggestionsForSearchBarPlacementStacked, forKey: Key.ignoresSuggestions)
+        coder.encode(modalPresentationStyle.rawValue, forKey: Key.presentationStyle)
+        coder.encode(searchBar, forKey: Key.bar)
     }
 }

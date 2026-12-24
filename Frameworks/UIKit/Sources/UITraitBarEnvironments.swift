@@ -77,7 +77,7 @@ extension UITraitCollection {
     /// Writes each trait given a value, in the system's keys: the built-in
     /// ones as plain numbers, the others as objects.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        let entries = TraitArchive.entries(of: record.values)
+        let entries = TraitArchive.entries(of: SwiftTraits.archivable(record.values))
         for (key, value) in entries {
             let custom = !TraitArchive.builtInKeys.contains(key)
             switch value {
@@ -104,6 +104,6 @@ extension UITraitCollection {
                 entries[key] = CFNumberIsFloatType(number) ? .real(number.doubleValue) : .integer(number.intValue)
             }
         }
-        record.values = TraitArchive.traits(from: entries)
+        record.values = SwiftTraits.adopted(TraitArchive.traits(from: entries))
     }
 }
