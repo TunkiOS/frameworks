@@ -305,4 +305,6 @@
 #import <UIKit/UIContextMenuSystem.h>
 #import <UIKit/UIViewControllerArchiving.h>
 #import <UIKit/UIPointerAccessory.h>
+#import <UIKit/NSToolbar+UIKitAdditions.h>
+#import <UIKit/NSTouchBar+UIKitAdditions.h>
 #import <UIKit/UIKitDeclared.h>
