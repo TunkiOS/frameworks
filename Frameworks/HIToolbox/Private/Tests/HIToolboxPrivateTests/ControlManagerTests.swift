@@ -121,6 +121,8 @@ import GraphiteControls
         #expect(pane.part(at: Point(v: 10, h: 30)) == 0)
         #expect(pane.part(at: Point(v: 60, h: 10)) == 0)
         #expect(pane.kindCode == 0x7570_616E && pane.control.supportsEmbedding)
+        #expect(registry.find(at: Point(v: 10, h: 10), in: window)?.model === pane)
+        #expect(registry.find(at: Point(v: 10, h: 30), in: window) == nil)
     }
 
     @Test func dataTagsFollowTheKind() {
