@@ -1,7 +1,7 @@
 # _AuthenticationServices_SwiftUI
 
-The Swift overlay of `_AuthenticationServices_SwiftUI`, the module that
-adds AuthenticationServices' SwiftUI API. What it provides today is
+The `_AuthenticationServices_SwiftUI` framework, which holds
+AuthenticationServices' SwiftUI API. What it provides today is
 `WebAuthenticationSession`, its `BrowserSession` (`shared`, `ephemeral`)
 and `EnvironmentValues.webAuthenticationSession`, with both
 `authenticate` methods. Their declarations are the module's public API
@@ -9,15 +9,15 @@ and binary interface; the code behind them is this project's own. No
 browser sheet is shown, so a sign-in throws `URLError(.cancelled)` at
 once, which callers handle as a person closing the sign-in page.
 
-It is compiled as the module `_AuthenticationServices_SwiftUI` over an
-empty C module in `include/` (the SDK ships no headers for it), against
+It is compiled as the module `_AuthenticationServices_SwiftUI`, against
 the SDK's SwiftUI and AuthenticationServices:
 
-    OVERLAY_TARGET=x86_64-apple-macos15.0 Scripts/build-overlay.sh _AuthenticationServices_SwiftUI <output directory>
+    FRAMEWORK_TARGET=x86_64-apple-macos15.0 Scripts/build-implemented-framework.sh _AuthenticationServices_SwiftUI <output directory>
 
-which writes `libswift_AuthenticationServices_SwiftUI.dylib`. It builds
-for `x86_64-apple-macos15.0`, `arm64-apple-macos15.0`,
-`arm64-apple-ios18.0` and `x86_64-apple-ios18.0-simulator`.
+which writes `_AuthenticationServices_SwiftUI.framework`, with the Swift
+module inside and the install name the SDK's stub has. It builds for
+`x86_64-apple-macos15.0`, `arm64-apple-macos15.0`, `arm64-apple-ios18.0`
+and `x86_64-apple-ios18.0-simulator`.
 
 `Scripts/check-overlay.sh` against the SDK's
 `_AuthenticationServices_SwiftUI.tbd` reports 101 symbols missing. What
