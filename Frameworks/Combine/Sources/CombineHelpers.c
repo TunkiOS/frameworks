@@ -1,7 +1,7 @@
 // C entry points that Combine's Swift sources call for locks, identifiers
-// and the debugger break, declared in include/COpenCombineHelpers.h.
+// and the debugger break, declared in InternalHeaders/COpenCombineHelpers.h.
 
-#include "../include/COpenCombineHelpers.h"
+#include "COpenCombineHelpers.h"
 
 #include <os/lock.h>
 #include <pthread.h>

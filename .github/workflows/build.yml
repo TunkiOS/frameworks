@@ -109,6 +109,13 @@ jobs:
             echo "::endgroup::"
           done
 
+      # Combine is a framework of Swift alone, not an overlay: it is built as
+      # Combine.framework, with the install name the SDK's has.
+      - name: Build Combine
+        env:
+          FRAMEWORK_TARGET: ${{ matrix.target }}
+        run: Scripts/build-implemented-framework.sh Combine .build/swift-runtime/${{ matrix.artifact }}
+
       # CoreBluetooth is built over the platform layer's headers, which are
       # fetched from its repository.
       - name: Check out the platform layer
@@ -584,9 +591,11 @@ jobs:
             llvm-nm --arch=arm64 -gU libswiftCore.dylib | grep -c " T " '
 
   # The base overlays for arm64 macOS, built on Linux against the standard
-  # library the job above built: Darwin, ObjectiveC, CoreFoundation, Combine,
-  # Dispatch, whose queues are Combine schedulers, and os. Each one's module
-  # joins the standard library's, for the next to import. Then Foundation
+  # library the job above built: Darwin, ObjectiveC, CoreFoundation,
+  # Dispatch and os, with Combine.framework before Dispatch, whose queues
+  # are Combine schedulers. Each one's module joins the standard library's
+  # (Combine's bundle, the sysroot's frameworks), for the next to import.
+  # Then Foundation
   # over them all, for macOS 26 as swift-foundation requires, with ICU and
   # swift-collections compiled directly (Scripts/foundation-linux.sh).
   overlays-linux:
@@ -614,11 +623,12 @@ jobs:
       - run: docker load -i .build/darwin-cross.tar
       # The standard library in the sysroot's usr/lib/swift, as in an SDK,
       # where each overlay joins it as a folder holding a module per target:
-      # the only form Swift on Linux finds there. An overlay's own C modules
-      # (Combine's, in its include) go in usr/include, for those that import
-      # it. SwiftShims goes there too, where clang finds it by name: Swift
-      # on Linux adds no SDK's shims directory to clang's search, as Xcode's
-      # does.
+      # the only form Swift on Linux finds there. Combine.framework goes in
+      # System/Library/Frameworks, where what imports it finds its module
+      # and the linker its binary; a bundle of that name the sysroot came
+      # with is replaced. SwiftShims goes in usr/include, where clang finds
+      # it by name: Swift on Linux adds no SDK's shims directory to clang's
+      # search, as Xcode's does.
       - name: Build the overlays
         run: |
           swift=.build/darwin-sysroot/MacOSX.sdk/usr/lib/swift
@@ -631,29 +641,37 @@ jobs:
             darwin-cross bash -c '
               set -e
               swift=$DARWIN_SYSROOT/usr/lib/swift
-              for module in Darwin ObjectiveC CoreFoundation Combine Dispatch os; do
-                echo "::group::$module"
-                Scripts/build-overlay.sh "$module" "$swift"
-                mkdir -p "$swift/$module.swiftmodule"; cp ".build/overlays/$module/$module.swiftmodule" "$swift/$module.swiftmodule/arm64-apple-macos.swiftmodule"
-                include=Overlays/$module/include
-                if [ -f "$include/module.modulemap" ]; then
-                  mkdir -p "$DARWIN_SYSROOT/usr/include/$module"
-                  cp "$include"/* "$DARWIN_SYSROOT/usr/include/$module/"
-                  for name in $(sed -n "s/^module \([A-Za-z0-9_]*\).*/\1/p" "$include/module.modulemap"); do
-                    echo "extern module $name \"$module/module.modulemap\"" >> "$DARWIN_SYSROOT/usr/include/module.modulemap"
-                  done
-                fi
+              overlay() {
+                echo "::group::$1"
+                Scripts/build-overlay.sh "$1" "$swift"
+                mkdir -p "$swift/$1.swiftmodule"; cp ".build/overlays/$1/$1.swiftmodule" "$swift/$1.swiftmodule/arm64-apple-macos.swiftmodule"
                 echo "::endgroup::"
-              done'
+              }
+              for module in Darwin ObjectiveC CoreFoundation; do overlay "$module"; done
+              echo "::group::Combine"
+              FRAMEWORK_TARGET=$OVERLAY_TARGET Scripts/build-implemented-framework.sh Combine .build/frameworks-linux
+              rm -rf "$DARWIN_SYSROOT/System/Library/Frameworks/Combine.framework"
+              cp -R .build/frameworks-linux/Combine.framework "$DARWIN_SYSROOT/System/Library/Frameworks/"
+              echo "::endgroup::"
+              for module in Dispatch os; do overlay "$module"; done'
       - name: Check the overlays
         run: |
           docker run --rm -v "$PWD:/src" -w /src darwin-cross sh -c '
             set -e
             cd .build/darwin-sysroot/MacOSX.sdk/usr/lib/swift
-            for module in Darwin ObjectiveC CoreFoundation Combine Dispatch os; do
+            for module in Darwin ObjectiveC CoreFoundation Dispatch os; do
               /opt/cctools/bin/otool -l "libswift$module.dylib" | grep -A4 LC_BUILD_VERSION | grep -q "platform 1"
               /opt/cctools/bin/otool -L "libswift$module.dylib"
-            done '
+            done
+            combine=/System/Library/Frameworks/Combine.framework/Versions/A/Combine
+            binary=../../../System/Library/Frameworks/Combine.framework/Combine
+            /opt/cctools/bin/otool -l "$binary" | grep -A4 LC_BUILD_VERSION | grep -q "platform 1"
+            /opt/cctools/bin/otool -L "$binary"
+            [ "$(/opt/cctools/bin/otool -D "$binary" | tail -n 1)" = "$combine" ]
+            count=$(llvm-nm --arch=arm64 -gU "$binary" | grep -c " _\$s7Combine" || true)
+            echo "$count exported Swift symbols of Combine"
+            [ "$count" -gt 0 ]
+            /opt/cctools/bin/otool -L libswiftDispatch.dylib | grep -q "$combine" '
       # Most of the time goes to ICU: its data, 210 MB in one source, and
       # 475 other sources. The script has no #! line, so bash is named.
       - name: Build Foundation
@@ -673,6 +691,8 @@ jobs:
             grep -q "minos 26" /tmp/version
             /opt/cctools/bin/otool -L "$library" | tee /tmp/libraries
             if grep -q /nix/store /tmp/libraries; then echo "links a library by its Nix store path"; exit 1; fi
+            grep -q /System/Library/Frameworks/Combine.framework/Versions/A/Combine /tmp/libraries
+            if grep -q libswiftCombine /tmp/libraries; then echo "links a Combine that macOS has none of"; exit 1; fi
             other=$(llvm-nm --arch=arm64 -u "$library" | grep -c "__ZNSt3__[^1]" || true)
             echo "$other references to a libc++ ABI namespace other than std::__1"
             [ "$other" -eq 0 ]

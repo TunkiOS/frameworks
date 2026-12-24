@@ -40,6 +40,11 @@
 #   compiled before the attribute is written: there NSUInteger is UInt, which
 #   is what gives its methods and properties the unsigned type encoding (Q)
 #   that the Objective-C runtime reports for the system's.
+#   C that a framework's Swift calls and no program sees is declared in an
+#   InternalHeaders directory beside its Sources, with a module map: on the
+#   compiler's path, and in no bundle. The Swift imports such a module for
+#   its implementation only (@_implementationOnly), so that what imports
+#   the framework needs none of it.
 #   A private framework of the system, which has no stub in the SDK, has a
 #   PrivateFramework file beside its Sources: its default install name is in
 #   PrivateFrameworks, versioned as the system's are on macOS and Mac Catalyst.
@@ -312,6 +317,7 @@ else
     underlying=()
 fi
 [ ! -f "$src/SwiftWithoutHeaders" ] || underlying=()
+[ ! -d "$src/InternalHeaders" ] || flags+=(-I "$src/InternalHeaders")
 
 sources=()
 while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -name '*.swift' | sort)
@@ -321,6 +327,7 @@ while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -na
 objects=()
 clang_flags=()
 [ ! -f "$src/UsesPlatform" ] || clang_flags+=(-I "$tkp")
+[ ! -d "$src/InternalHeaders" ] || clang_flags+=(-I "$src/InternalHeaders")
 # An umbrella framework's headers include those of the frameworks inside it.
 [ ! -d "$sdk/System/Library/Frameworks/$name.framework/Frameworks" ] || clang_flags+=(-F "$sdk/System/Library/Frameworks/$name.framework/Frameworks")
 # A framework inside an umbrella includes its neighbours.
