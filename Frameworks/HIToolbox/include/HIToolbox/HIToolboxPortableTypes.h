@@ -456,6 +456,14 @@ typedef UInt32 ATSFontRef;
 
 /// The 32-bit-only types, which 32-bit builds add.
 #if !defined(__LP64__)
+/// A process, as the Process Manager numbers it.
+#pragma pack(push, 2)
+struct ProcessSerialNumber {
+    UInt32 highLongOfPSN;
+    UInt32 lowLongOfPSN;
+};
+#pragma pack(pop)
+typedef struct ProcessSerialNumber ProcessSerialNumber;
 #include <HIToolbox/HIToolboxPortableTypes32.h>
 /// The number the window server knows a window by.
 typedef uint32_t CGWindowID;
