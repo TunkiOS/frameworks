@@ -975,18 +975,6 @@ OSStatus (ShowHideWindowToolbar)(WindowRef inWindow, Boolean inShow, Boolean inA
 OSErr (SizeDialogItem)(DialogRef inDialog, DialogItemIndex inItemNo, SInt16 inWidth, SInt16 inHeight) { return unimplemented; }
 OSStatus (SortDataBrowserContainer)(ControlRef browser, DataBrowserItemID container, Boolean sortChildren) { return unimplemented; }
 OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collection) { return unimplemented; }
-Boolean (TEContinuousStyle)(short *mode, TextStyle *aStyle, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEGetStyle)(short offset, TextStyle *theStyle, short *lineHeight, short *fontAscent, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-TEStyleHandle (TEGetStyleHandle)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-StScrpHandle (TEGetStyleScrapHandle)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-long (TENumStyles)(long rangeStart, long rangeEnd, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEReplaceStyle)(short mode, const TextStyle *oldStyle, const TextStyle *newStyle, Boolean fRedraw, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TESetStyle)(short mode, const TextStyle *newStyle, Boolean fRedraw, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TESetStyleHandle)(TEStyleHandle theHandle, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEStyleInsert)(const void *text, long length, StScrpHandle hST, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-TEHandle (TEStyleNew)(const Rect *destRect, const Rect *viewRect) { HIToolboxPlaceholder(__func__); }
-void (TEStylePaste)(TEHandle hTE) { HIToolboxPlaceholder(__func__); }
-void (TEUseStyleScrap)(long rangeStart, long rangeEnd, StScrpHandle newStyles, Boolean fRedraw, TEHandle hTE) { HIToolboxPlaceholder(__func__); }
 Boolean (TSMCopyInputMethodEnabledInputModes)(Component inComponent, CFArrayRef *outInputModeArray) { HIToolboxPlaceholder(__func__); }
 void (TSMInputModePaletteLoadButtons)(CFArrayRef paletteButtonsArray) { HIToolboxPlaceholder(__func__); }
 void (TSMInputModePaletteUpdateButtons)(CFArrayRef paletteButtonsArray) { HIToolboxPlaceholder(__func__); }

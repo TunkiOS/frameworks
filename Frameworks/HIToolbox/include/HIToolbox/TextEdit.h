@@ -878,6 +878,48 @@ extern OSErr TEFromScrap(void);
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// TextEdit styled records.
+
+/// Makes a styled record in the current port.
+extern TEHandle TEStyleNew(const Rect *destRect, const Rect *viewRect);
+
+/// Gives a styled record another style record.
+extern void TESetStyleHandle(TEStyleHandle theHandle, TEHandle hTE);
+
+/// A styled record's style record.
+extern TEStyleHandle TEGetStyleHandle(TEHandle hTE);
+
+/// The style at an offset, with its line height and ascent.
+extern void TEGetStyle(short offset, TextStyle *theStyle, short *lineHeight, short *fontAscent, TEHandle hTE);
+
+/// Pastes the private scrap in the styles it was copied with.
+extern void TEStylePaste(TEHandle hTE);
+
+/// Gives the selection, or what is typed next, a style.
+extern void TESetStyle(short mode, const TextStyle *newStyle, Boolean fRedraw, TEHandle hTE);
+
+/// Changes the runs in the selection that have a style.
+extern void TEReplaceStyle(short mode, const TextStyle *oldStyle, const TextStyle *newStyle, Boolean fRedraw, TEHandle hTE);
+
+/// A style scrap of the selection's styles.
+extern StScrpHandle TEGetStyleScrapHandle(TEHandle hTE);
+
+/// Inserts text in the runs a style scrap gives.
+extern void TEStyleInsert(const void *text, long length, StScrpHandle hST, TEHandle hTE);
+
+/// Which attributes are the same all through the selection.
+extern Boolean TEContinuousStyle(short *mode, TextStyle *aStyle, TEHandle hTE);
+
+/// Gives a range a style scrap's runs.
+extern void TEUseStyleScrap(long rangeStart, long rangeEnd, StScrpHandle newStyles, Boolean fRedraw, TEHandle hTE);
+
+/// How many runs a range covers.
+extern long TENumStyles(long rangeStart, long rangeEnd, TEHandle hTE);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

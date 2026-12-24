@@ -1,10 +1,12 @@
-// TextEdit for the 32-bit HIToolbox off Apple platforms: monostyled edit
-// records. A record is a TERec behind a Memory Manager handle, its text in
-// another handle, and programs read and write both, so each call takes
-// the text and selection from the record and writes them back after.
-// GraphiteText's TextEditLayout and TextEditBuffer break the lines, place
-// and hit-test the characters, and decide what keys and clicks do. Text is
-// drawn with QuickDraw in the record's port, in its font, face and size.
+// TextEdit for the 32-bit HIToolbox off Apple platforms: monostyled and
+// styled edit records. A record is a TERec behind a Memory Manager handle,
+// its text in another handle, and programs read and write both, so each
+// call takes the text and selection from the record and writes them back
+// after. GraphiteText's TextEditLayout and TextEditBuffer break the lines,
+// place and hit-test the characters, and decide what keys and clicks do;
+// a styled record's runs are its TextEditStyleRuns, written out to the
+// record's TEStyleRec after each change. Text is drawn with QuickDraw in
+// the record's port, each run in its font, face, size and color.
 
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import GraphiteCore
@@ -21,6 +23,22 @@ private final class EditModel {
     var features: UInt16 = 0
     var hooks: [Int16: UnsafeMutableRawPointer] = [:]
 
+    /// A styled record's runs; nil for a monostyled record.
+    var styles: TextEditStyleRuns?
+    /// The style the next text typed at the insertion point takes.
+    var nullStyle: TextEditStyle?
+    /// Runs the next text put in takes, from its start.
+    var pendingStyles: [TextEditStyleRun]?
+    /// The text and selection as last written, to see what changed.
+    var storedText: [UInt8] = []
+    var storedSelectionStart = 0
+    /// A styled record's TEStyleRec.
+    var styleRecord: Handle?
+    /// Each line's ascent, and the height and ascent of an empty last line.
+    var lineAscents: [Int] = []
+    var defaultHeight = 12
+    var defaultAscent = 9
+
     init(handle: TEHandle) { self.handle = handle }
 
     var record: UnsafeMutablePointer<TERec> { handle.pointee! }
@@ -29,11 +47,25 @@ private final class EditModel {
 
     var view: GraphiteCore.Rect { rect(record.pointee.viewRect) }
 
-    var lineHeight: Int { record.pointee.lineHeight > 0 ? Int(record.pointee.lineHeight) : 12 }
+    /// The height of lines with none of their own: the record's fixed one,
+    /// or a styled record's height at the end of its text.
+    var lineHeight: Int { record.pointee.lineHeight > 0 ? Int(record.pointee.lineHeight) : defaultHeight }
+
+    /// How far below its top a line's baseline is.
+    func ascent(ofLine line: Int) -> Int {
+        if record.pointee.fontAscent > 0 { return Int(record.pointee.fontAscent) }
+        return line >= 0 && line < lineAscents.count ? lineAscents[line] : defaultAscent
+    }
+
+    func height(ofLine line: Int) -> Int { layout.height(ofLine: line, lineHeight: lineHeight) }
 
     var alignment: TextEditAlignment { TextEditAlignment(rawValue: record.pointee.just) ?? .flushDefault }
 
     var isActive: Bool { record.pointee.active != 0 }
+
+    /// The style a styled record's text has at an offset, or the
+    /// monostyled record's own.
+    func style(at offset: Int) -> TextEditStyle { styles?.style(at: offset) ?? plainStyle(record) }
 }
 
 nonisolated(unsafe) private var edits: [UInt: EditModel] = [:]
@@ -63,18 +95,24 @@ private func point(_ p: GraphiteCore.Point) -> HIToolboxHeaders.Point { HIToolbo
 
 // MARK: The port and the font
 
-/// Runs work in the record's port with the record's font, face and size,
-/// putting the port's own back after.
-private func inFont<T>(_ record: UnsafeMutablePointer<TERec>, _ work: () -> T) -> T {
+/// A monostyled record's one style.
+private func plainStyle(_ record: UnsafeMutablePointer<TERec>) -> TextEditStyle {
+    TextEditStyle(font: record.pointee.txFont, face: record.pointee.txFace, size: record.pointee.txSize)
+}
+
+/// Runs work in the record's port, in a style's font, face and size (the
+/// record's own for a monostyled record), putting the port's back after.
+private func inFont<T>(_ record: UnsafeMutablePointer<TERec>, style: TextEditStyle? = nil, _ work: () -> T) -> T {
     var saved: GrafPtr?
     GetPort(&saved)
     if let port = record.pointee.inPort { SetPort(port) }
     var current: GrafPtr?
     GetPort(&current)
     let font = GetPortTextFont(current), face = GetPortTextFace(current), size = GetPortTextSize(current)
-    TextFont(record.pointee.txFont)
-    TextFace(StyleParameter(record.pointee.txFace))
-    TextSize(record.pointee.txSize)
+    let style = style ?? plainStyle(record)
+    TextFont(style.font)
+    TextFace(StyleParameter(style.face))
+    TextSize(style.size)
     let result = work()
     TextFont(font)
     TextFace(face)
@@ -85,6 +123,29 @@ private func inFont<T>(_ record: UnsafeMutablePointer<TERec>, _ work: () -> T) -
 
 /// Each character's width in the current port's font.
 private func measuredAdvances() -> [Int] { (0 ..< 256).map { Int(CharWidth(Int16($0))) } }
+
+/// A style's character widths, line height and ascent.
+private struct StyleMetrics {
+    var advances: [Int]
+    var height: Int
+    var ascent: Int
+}
+
+/// Metrics by font, face and size; color doesn't change them.
+nonisolated(unsafe) private var metricsCache: [TextEditStyle: StyleMetrics] = [:]
+
+private func metrics(_ style: TextEditStyle, _ record: UnsafeMutablePointer<TERec>) -> StyleMetrics {
+    let shape = TextEditStyle(font: style.font, face: style.face, size: style.size)
+    if let found = metricsCache[shape] { return found }
+    let measured = inFont(record, style: shape) { () -> StyleMetrics in
+        var info = FontInfo(ascent: 9, descent: 2, widMax: 0, leading: 0)
+        GetFontInfo(&info)
+        return StyleMetrics(advances: measuredAdvances(), height: Int(info.ascent) + Int(info.descent) + Int(info.leading),
+                            ascent: Int(info.ascent))
+    }
+    metricsCache[shape] = measured
+    return measured
+}
 
 // MARK: Reading and writing the record
 
@@ -99,23 +160,82 @@ private func recordText(_ record: UnsafeMutablePointer<TERec>) -> [UInt8] {
 private func edit(_ handle: TEHandle?) -> EditModel? {
     guard let handle, let found = edits[key(handle)] else { return nil }
     let record = found.record
-    found.buffer.setText(recordText(record))
+    let text = recordText(record)
+    found.buffer.setText(text)
+    syncStyles(found, to: found.buffer.text)
     found.buffer.select(Int(record.pointee.selStart), Int(record.pointee.selEnd))
+    found.storedSelectionStart = found.buffer.selectionStart
     found.layout = makeLayout(found)
     return found
 }
 
+/// Moves a styled record's runs with the change from the text last
+/// written to this one: what was taken out and put in, found from either
+/// end, put in no earlier than where the selection was. New text takes
+/// the pending runs, or the null style, or the style before it.
+private func syncStyles(_ found: EditModel, to text: [UInt8]) {
+    defer { found.storedText = text }
+    guard var runs = found.styles else { return }
+    let old = found.storedText
+    guard old != text else { return }
+    var prefix = 0
+    let limit = min(old.count, text.count, max(found.storedSelectionStart, 0))
+    while prefix < limit && old[prefix] == text[prefix] { prefix += 1 }
+    var suffix = 0
+    while suffix < old.count - prefix && suffix < text.count - prefix
+        && old[old.count - 1 - suffix] == text[text.count - 1 - suffix] { suffix += 1 }
+    let removedEnd = old.count - suffix
+    let inserted = text.count - suffix - prefix
+    runs.deleted(from: prefix, to: removedEnd, length: old.count - (removedEnd - prefix))
+    if let pending = found.pendingStyles, inserted > 0 {
+        runs.inserted(at: prefix, count: inserted, styles: pending, length: text.count)
+    } else {
+        runs.inserted(at: prefix, count: inserted)
+        if let null = found.nullStyle, inserted > 0 {
+            runs.set(null, mode: .all, from: prefix, to: prefix + inserted, length: text.count)
+        }
+    }
+    if inserted > 0 { found.nullStyle = nil }
+    found.pendingStyles = nil
+    found.styles = runs
+}
+
 private func makeLayout(_ found: EditModel) -> TextEditLayout {
     let record = found.record
-    let advances = inFont(record, measuredAdvances)
+    let text = found.buffer.text
     let width = Int(record.pointee.destRect.right) - Int(record.pointee.destRect.left)
-    return TextEditLayout(text: found.buffer.text, width: width, wraps: record.pointee.crOnly >= 0) { advances[Int($0)] }
+    let wraps = record.pointee.crOnly >= 0
+    guard let runs = found.styles else {
+        let advances = inFont(record, measuredAdvances)
+        return TextEditLayout(text: text, width: width, wraps: wraps) { advances[Int($0)] }
+    }
+    let advances = runs.advances(of: text) { style in
+        let widths = metrics(style, record).advances
+        return { widths[Int($0)] }
+    }
+    var layout = TextEditLayout(text: text, width: width, wraps: wraps, advances: advances)
+    // Each line is as high as its highest run, its baseline as low as
+    // their lowest; an empty last line takes the style at the end.
+    var heights: [Int] = [], ascents: [Int] = []
+    for line in 0 ..< layout.lineCount {
+        let start = layout.start(ofLine: line), end = max(layout.start(ofLine: line + 1), start + 1)
+        let found = runs.indices(from: start, to: end).map { metrics(runs.runs[$0].style, record) }
+        heights.append(found.map(\.height).max() ?? 12)
+        ascents.append(found.map(\.ascent).max() ?? 9)
+    }
+    let last = metrics(runs.style(before: text.count), record)
+    found.defaultHeight = last.height
+    found.defaultAscent = last.ascent
+    if record.pointee.lineHeight <= 0 { layout.lineHeights = heights }
+    found.lineAscents = ascents
+    return layout
 }
 
 /// Writes the text and selection into the record, breaks the lines again,
 /// and sets the selection's rectangle and point.
 private func store(_ found: EditModel) {
     let record = found.record
+    syncStyles(found, to: found.buffer.text)
     let text = found.buffer.text
     if record.pointee.hText == nil { record.pointee.hText = NewHandle(text.count) }
     if let handle = record.pointee.hText {
@@ -127,6 +247,7 @@ private func store(_ found: EditModel) {
     record.pointee.teLength = Int16(text.count)
     record.pointee.selStart = Int16(found.buffer.selectionStart)
     record.pointee.selEnd = Int16(found.buffer.selectionEnd)
+    found.storedSelectionStart = found.buffer.selectionStart
     found.layout = makeLayout(found)
     let starts = found.layout.starts
     record.pointee.nLines = Int16(found.layout.lineCount)
@@ -136,14 +257,15 @@ private func store(_ found: EditModel) {
                                    alignment: found.alignment)
     record.pointee.selPoint = point(first.point)
     var box = GraphiteCore.Rect(top: first.point.v, left: first.point.h,
-                                bottom: first.point.v &+ Int16(clamping: found.lineHeight), right: first.point.h)
+                                bottom: first.point.v &+ Int16(clamping: found.height(ofLine: first.line)), right: first.point.h)
     if found.buffer.selectionEnd > found.buffer.selectionStart {
         let last = found.layout.place(of: found.buffer.selectionEnd, in: found.destination, lineHeight: found.lineHeight,
                                       alignment: found.alignment)
         box.right = last.line == first.line ? last.point.h : record.pointee.viewRect.right
-        box.bottom = last.point.v &+ Int16(clamping: found.lineHeight)
+        box.bottom = last.point.v &+ Int16(clamping: found.height(ofLine: last.line))
     }
     record.pointee.selRect = rect(box)
+    if found.styles != nil { writeStyleRecord(found) }
 }
 
 // MARK: Drawing
@@ -157,12 +279,37 @@ private func intersection(_ a: HIToolboxHeaders.Rect, _ b: HIToolboxHeaders.Rect
 }
 
 /// The caret's rectangle: a point wide, left of the insertion point's
-/// character, a line high.
+/// character, its line high.
 private func caretRect(_ found: EditModel) -> HIToolboxHeaders.Rect {
     let place = found.layout.place(of: found.buffer.selectionStart, in: found.destination, lineHeight: found.lineHeight,
-                                   alignment: found.alignment).point
-    return HIToolboxHeaders.Rect(top: place.v, left: place.h &- 1, bottom: place.v &+ Int16(clamping: found.lineHeight),
-                                 right: place.h)
+                                   alignment: found.alignment)
+    return HIToolboxHeaders.Rect(top: place.point.v, left: place.point.h &- 1,
+                                 bottom: place.point.v &+ Int16(clamping: found.height(ofLine: place.line)), right: place.point.h)
+}
+
+/// Draws a line's characters from one offset to another, each run in its
+/// style, from the pen.
+private func drawLine(_ found: EditModel, from start: Int, to end: Int) {
+    let text = found.buffer.text
+    guard end > start else { return }
+    guard let runs = found.styles else {
+        text.withUnsafeBytes { DrawText($0.baseAddress, Int16(start), Int16(end - start)) }
+        return
+    }
+    var saved = HIToolboxHeaders.RGBColor()
+    GetForeColor(&saved)
+    for index in runs.indices(from: start, to: end) {
+        let from = max(runs.runs[index].start, start), to = min(runs.end(ofRun: index, length: text.count), end)
+        guard to > from else { continue }
+        let style = runs.runs[index].style
+        var shade = HIToolboxHeaders.RGBColor(red: style.red, green: style.green, blue: style.blue)
+        RGBForeColor(&shade)
+        TextFont(style.font)
+        TextFace(StyleParameter(style.face))
+        TextSize(style.size)
+        text.withUnsafeBytes { DrawText($0.baseAddress, Int16(from), Int16(to - from)) }
+    }
+    RGBForeColor(&saved)
 }
 
 /// Draws the text in the view, or the part of it in a rectangle; an active
@@ -170,21 +317,19 @@ private func caretRect(_ found: EditModel) -> HIToolboxHeaders.Rect {
 private func draw(_ found: EditModel, in update: HIToolboxHeaders.Rect? = nil) {
     let record = found.record
     guard record.pointee.inPort != nil else { return }
-    inFont(record) {
+    inFont(record, style: found.styles?.style(at: 0)) {
         var area = update.map { intersection($0, record.pointee.viewRect) } ?? record.pointee.viewRect
         let clip = NewRgn()
         GetClip(clip)
         ClipRect(&area)
         EraseRect(&area)
-        let ascent = record.pointee.fontAscent > 0 ? record.pointee.fontAscent : 9
-        let text = found.buffer.text
         for line in 0 ..< found.layout.lineCount {
-            let top = Int(record.pointee.destRect.top) + line * found.lineHeight
-            guard top < Int(area.bottom), top + found.lineHeight > Int(area.top) else { continue }
+            let top = Int(record.pointee.destRect.top) + found.layout.top(ofLine: line, lineHeight: found.lineHeight)
+            guard top < Int(area.bottom), top + found.height(ofLine: line) > Int(area.top) else { continue }
             let start = found.layout.start(ofLine: line), end = found.layout.end(ofLine: line, trimming: false)
             let left = found.layout.left(ofLine: line, in: found.destination, alignment: found.alignment)
-            MoveTo(Int16(clamping: left), Int16(clamping: top) &+ ascent)
-            if end > start { text.withUnsafeBytes { DrawText($0.baseAddress, Int16(start), Int16(end - start)) } }
+            MoveTo(Int16(clamping: left), Int16(clamping: top + found.ascent(ofLine: line)))
+            drawLine(found, from: start, to: end)
         }
         if found.isActive {
             if found.buffer.selection.isEmpty {
@@ -240,16 +385,19 @@ public func teNew(_ destination: UnsafePointer<HIToolboxHeaders.Rect>?, _ view: 
     record.pointee.hText = NewHandle(0)
     record.pointee.clickLoc = -1
     let found = EditModel(handle: handle)
+    found.defaultHeight = Int(record.pointee.lineHeight)
+    found.defaultAscent = Int(info.ascent)
     edits[key(handle)] = found
     store(found)
     return handle
 }
 
-/// TEDispose: the record and its text.
+/// TEDispose: the record, its text, and a styled record's style record.
 @c(TEDispose)
 public func teDispose(_ handle: TEHandle?) {
     guard let handle, let found = edits.removeValue(forKey: key(handle)) else { return }
     if let text = found.record.pointee.hText { DisposeHandle(text) }
+    if let styles = found.styleRecord { disposeStyleRecord(styles) }
     DisposeHandle(Handle(OpaquePointer(handle)))
 }
 
@@ -318,6 +466,9 @@ public func teKey(_ character: Int16, _ handle: TEHandle?) {
 // MARK: The private scrap
 
 nonisolated(unsafe) private var scrap: Handle?
+/// The styles of the text last cut or copied from a styled record, from
+/// its start.
+nonisolated(unsafe) private var scrapStyles: [TextEditStyleRun]?
 
 /// 'TEXT', the flavor monostyled text goes to the clipboard as.
 private let textFlavor: UInt32 = 0x5445_5854
@@ -330,6 +481,7 @@ private func scrapHandle() -> Handle? {
 }
 
 private func setScrap(_ bytes: [UInt8]) {
+    scrapStyles = nil
     guard let handle = scrapHandle() else { return }
     SetHandleSize(handle, bytes.count)
     if let start = handle.pointee, !bytes.isEmpty {
@@ -348,12 +500,14 @@ private func scrapBytes() -> [UInt8] {
 public func teCopy(_ handle: TEHandle?) {
     guard let found = edit(handle) else { return }
     setScrap(found.buffer.selectedText)
+    scrapStyles = selectionRuns(found)
 }
 
 @c(TECut)
 public func teCut(_ handle: TEHandle?) {
     guard let found = edit(handle) else { return }
     setScrap(found.buffer.selectedText)
+    scrapStyles = selectionRuns(found)
     guard !found.buffer.selection.isEmpty else { return }
     found.buffer.deleteSelection()
     changed(found)
@@ -472,7 +626,7 @@ public func teIdle(_ handle: TEHandle?) {
     let record = found.record
     let now = ClassicEventSource.ticks
     guard now &- UInt32(truncatingIfNeeded: record.pointee.caretTime) >= getCaretTime() else { return }
-    inFont(record) {
+    inFont(record, style: found.styles?.style(at: 0)) {
         var view = record.pointee.viewRect
         let clip = NewRgn()
         GetClip(clip)
@@ -535,10 +689,11 @@ public func tePinScroll(_ dh: Int16, _ dv: Int16, _ handle: TEHandle?) {
 private func selectionIntoView(_ found: EditModel) {
     guard found.automaticScrolling else { return }
     let record = found.record
-    let place = found.layout.place(of: found.buffer.selectionStart, in: found.destination, lineHeight: found.lineHeight,
-                                   alignment: found.alignment).point
+    let placed = found.layout.place(of: found.buffer.selectionStart, in: found.destination, lineHeight: found.lineHeight,
+                                    alignment: found.alignment)
+    let place = placed.point
     let view = record.pointee.viewRect
-    let bottom = Int(place.v) + found.lineHeight
+    let bottom = Int(place.v) + found.height(ofLine: placed.line)
     var dv = 0, dh = 0
     if place.v < view.top { dv = Int(view.top) - Int(place.v) } else if bottom > Int(view.bottom) { dv = Int(view.bottom) - bottom }
     if place.h < view.left { dh = Int(view.left) - Int(place.h) } else if place.h > view.right { dh = Int(view.right) - Int(place.h) }
@@ -594,9 +749,10 @@ public func teGetOffset(_ location: HIToolboxHeaders.Point, _ handle: TEHandle?)
 @c(TEGetPoint)
 public func teGetPoint(_ offset: Int16, _ handle: TEHandle?) -> HIToolboxHeaders.Point {
     guard let found = edit(handle) else { return HIToolboxHeaders.Point() }
-    var place = found.layout.place(of: Int(offset), in: found.destination, lineHeight: found.lineHeight,
-                                   alignment: found.alignment).point
-    place.v = place.v &+ Int16(clamping: found.lineHeight)
+    let placed = found.layout.place(of: Int(offset), in: found.destination, lineHeight: found.lineHeight,
+                                    alignment: found.alignment)
+    var place = placed.point
+    place.v = place.v &+ Int16(clamping: found.height(ofLine: placed.line))
     return point(place)
 }
 
@@ -606,7 +762,8 @@ public func teGetPoint(_ offset: Int16, _ handle: TEHandle?) -> HIToolboxHeaders
 public func teGetHeight(_ endLine: Int, _ startLine: Int, _ handle: TEHandle?) -> Int {
     guard let found = edit(handle) else { return 0 }
     let end = min(max(endLine, 1), found.layout.lineCount), start = max(startLine, 1)
-    return start > end ? 0 : (end - start + 1) * found.lineHeight
+    guard start <= end else { return 0 }
+    return (start - 1 ..< end).reduce(0) { $0 + found.height(ofLine: $1) }
 }
 
 /// TEGetHiliteRgn: the region the selection's highlighting covers; empty
@@ -675,5 +832,352 @@ public func disposeTEClickLoopUPP(_ procedure: TEClickLoopUPP?) {}
 @c(InvokeTEClickLoopUPP)
 public func invokeTEClickLoopUPP(_ record: TEPtr?, _ procedure: TEClickLoopUPP?) -> UInt8 {
     procedure?(record) == false ? 0 : 1
+}
+// MARK: Styled records
+
+/// The style record's runs, which Swift leaves out of the imported
+/// TEStyleRec for their size, follow nullStyle.
+private let styleRunsOffset = MemoryLayout<TEStyleRec>.offset(of: \TEStyleRec.nullStyle)! + MemoryLayout<NullStHandle?>.size
+/// A style scrap's elements follow its count.
+private let scrapElementsOffset = MemoryLayout<Int16>.size
+/// doAll.
+private let allStyle: Int16 = 15
+
+private func textStyle(_ style: TextEditStyle) -> HIToolboxHeaders.TextStyle {
+    HIToolboxHeaders.TextStyle(tsFont: style.font, tsFace: style.face, tsSize: style.size,
+              tsColor: HIToolboxHeaders.RGBColor(red: style.red, green: style.green, blue: style.blue))
+}
+
+private func editStyle(_ style: HIToolboxHeaders.TextStyle) -> TextEditStyle {
+    TextEditStyle(font: style.tsFont, face: style.tsFace, size: style.tsSize,
+                  red: style.tsColor.red, green: style.tsColor.green, blue: style.tsColor.blue)
+}
+
+private func newHandle(_ size: Int) -> Handle? {
+    guard let made = NewHandle(max(size, 1)) else { return nil }
+    if let start = made.pointee { UnsafeMutableRawPointer(start).initializeMemory(as: UInt8.self, repeating: 0, count: max(size, 1)) }
+    return made
+}
+
+private func resized(_ handle: inout Handle?, to size: Int) -> UnsafeMutableRawPointer? {
+    if handle == nil { handle = newHandle(size) } else if let handle { SetHandleSize(handle, max(size, 1)) }
+    return handle?.pointee.map { UnsafeMutableRawPointer($0) }
+}
+
+/// A style scrap: the runs' count, then each run's start, line height,
+/// ascent and style.
+private func makeStyleScrap(_ runs: [TextEditStyleRun], _ record: UnsafeMutablePointer<TERec>) -> Handle? {
+    let stride = MemoryLayout<ScrpSTElement>.stride
+    guard let made = newHandle(scrapElementsOffset + runs.count * stride), let start = made.pointee else { return nil }
+    let base = UnsafeMutableRawPointer(start)
+    base.storeBytes(of: Int16(runs.count), as: Int16.self)
+    for (index, run) in runs.enumerated() {
+        let measured = metrics(run.style, record)
+        let element = ScrpSTElement(scrpStartChar: Int32(run.start), scrpHeight: Int16(measured.height),
+                                    scrpAscent: Int16(measured.ascent), scrpFont: run.style.font, scrpFace: run.style.face,
+                                    scrpSize: run.style.size,
+                                    scrpColor: HIToolboxHeaders.RGBColor(red: run.style.red, green: run.style.green,
+                                                                         blue: run.style.blue))
+        (base + scrapElementsOffset + index * stride).storeBytes(of: element, as: ScrpSTElement.self)
+    }
+    return made
+}
+
+/// The runs a style scrap holds, as many as its size has room for.
+private func styleScrapRuns(_ scrap: OpaquePointer?) -> [TextEditStyleRun]? {
+    guard let scrap else { return nil }
+    let handle = Handle(scrap)
+    guard let start = handle.pointee else { return nil }
+    let base = UnsafeRawPointer(start)
+    let stride = MemoryLayout<ScrpSTElement>.stride
+    let room = (GetHandleSize(handle) - scrapElementsOffset) / stride
+    let count = min(Int(base.load(as: Int16.self)), max(room, 0))
+    guard count > 0 else { return nil }
+    return (0 ..< count).map { index in
+        let element = (base + scrapElementsOffset + index * stride).loadUnaligned(as: ScrpSTElement.self)
+        return TextEditStyleRun(start: Int(element.scrpStartChar),
+                                style: TextEditStyle(font: element.scrpFont, face: element.scrpFace, size: element.scrpSize,
+                                                     red: element.scrpColor.red, green: element.scrpColor.green,
+                                                     blue: element.scrpColor.blue))
+    }
+}
+
+/// The runs the selection covers, from its start; the insertion point's
+/// style for an empty selection; nil for a monostyled record.
+private func selectionRuns(_ found: EditModel) -> [TextEditStyleRun]? {
+    guard let runs = found.styles else { return nil }
+    let start = found.buffer.selectionStart, end = found.buffer.selectionEnd
+    guard end > start else {
+        return [TextEditStyleRun(start: 0, style: found.nullStyle ?? runs.style(before: start))]
+    }
+    return runs.indices(from: start, to: end).map { TextEditStyleRun(start: max(runs.runs[$0].start - start, 0), style: runs.runs[$0].style) }
+}
+
+/// Writes a styled record's runs out to its TEStyleRec: the run table
+/// with its closing entry, the style table with each style's count, line
+/// height and ascent, the line height table, and the null style's scrap.
+private func writeStyleRecord(_ found: EditModel) {
+    guard let runs = found.styles else { return }
+    let record = found.record
+    var table: [TextEditStyle] = [], counts: [Int] = []
+    var indices: [Int] = []
+    for run in runs.runs {
+        if let at = table.firstIndex(of: run.style) { counts[at] += 1; indices.append(at) }
+        else { table.append(run.style); counts.append(1); indices.append(table.count - 1) }
+    }
+    var styleRecord = found.styleRecord
+    let runStride = MemoryLayout<StyleRun>.stride
+    guard let base = resized(&styleRecord, to: styleRunsOffset + (runs.runs.count + 1) * runStride) else { return }
+    found.styleRecord = styleRecord
+    let style = base.assumingMemoryBound(to: TEStyleRec.self)
+    style.pointee.nRuns = Int16(runs.runs.count)
+    style.pointee.nStyles = Int16(table.count)
+    for (index, run) in runs.runs.enumerated() {
+        (base + styleRunsOffset + index * runStride).storeBytes(of: StyleRun(startChar: Int16(run.start), styleIndex: Int16(indices[index])),
+                                                               as: StyleRun.self)
+    }
+    (base + styleRunsOffset + runs.runs.count * runStride)
+        .storeBytes(of: StyleRun(startChar: Int16(clamping: found.buffer.text.count + 1), styleIndex: 0), as: StyleRun.self)
+
+    var tableHandle = style.pointee.styleTab.map { Handle(OpaquePointer($0)) }
+    let elementStride = MemoryLayout<STElement>.stride
+    if let elements = resized(&tableHandle, to: table.count * elementStride) {
+        for (index, entry) in table.enumerated() {
+            let measured = metrics(entry, record)
+            let element = STElement(stCount: Int16(counts[index]), stHeight: Int16(measured.height), stAscent: Int16(measured.ascent),
+                                    stFont: entry.font, stFace: entry.face, stSize: entry.size,
+                                    stColor: HIToolboxHeaders.RGBColor(red: entry.red, green: entry.green, blue: entry.blue))
+            (elements + index * elementStride).storeBytes(of: element, as: STElement.self)
+        }
+    }
+    style.pointee.styleTab = tableHandle.map { STHandle(OpaquePointer($0)) }
+
+    var heightsHandle = style.pointee.lhTab.map { Handle(OpaquePointer($0)) }
+    let lines = found.layout.lineCount + 1
+    let heightStride = MemoryLayout<LHElement>.stride
+    if let heights = resized(&heightsHandle, to: lines * heightStride) {
+        for line in 0 ..< lines {
+            let element = LHElement(lhHeight: Int16(clamping: found.height(ofLine: line)), lhAscent: Int16(clamping: found.ascent(ofLine: line)))
+            (heights + line * heightStride).storeBytes(of: element, as: LHElement.self)
+        }
+    }
+    style.pointee.lhTab = heightsHandle.map { LHHandle(OpaquePointer($0)) }
+
+    if style.pointee.nullStyle == nil, let null = newHandle(MemoryLayout<NullStRec>.size) {
+        style.pointee.nullStyle = NullStHandle(OpaquePointer(null))
+    }
+    if let null = style.pointee.nullStyle?.pointee {
+        let nullStyle = found.nullStyle ?? runs.style(before: found.buffer.selectionStart)
+        if let old = null.pointee.nullScrap { DisposeHandle(Handle(OpaquePointer(old))) }
+        null.pointee.nullScrap = makeStyleScrap([TextEditStyleRun(start: 0, style: nullStyle)], record)
+            .map { StScrpHandle(OpaquePointer($0)) }
+    }
+    // The record's txFont and txFace hold the style record's handle.
+    if let styleRecord {
+        let address = UInt(bitPattern: UnsafeRawPointer(styleRecord))
+        let field = UnsafeMutableRawPointer(record) + MemoryLayout<TERec>.offset(of: \TERec.txFont)!
+        withUnsafeBytes(of: address) { field.copyMemory(from: $0.baseAddress!, byteCount: MemoryLayout<UInt>.size) }
+    }
+    record.pointee.txSize = -1
+}
+
+private func disposeStyleRecord(_ handle: Handle) {
+    if let style = handle.pointee.map({ UnsafeMutableRawPointer($0).assumingMemoryBound(to: TEStyleRec.self) }) {
+        if let table = style.pointee.styleTab { DisposeHandle(Handle(OpaquePointer(table))) }
+        if let heights = style.pointee.lhTab { DisposeHandle(Handle(OpaquePointer(heights))) }
+        if let null = style.pointee.nullStyle {
+            if let scrap = null.pointee?.pointee.nullScrap { DisposeHandle(Handle(OpaquePointer(scrap))) }
+            DisposeHandle(Handle(OpaquePointer(null)))
+        }
+    }
+    DisposeHandle(handle)
+}
+
+/// Reads a style record's runs: its run table and style table.
+private func readStyleRecord(_ handle: Handle, length: Int) -> TextEditStyleRuns? {
+    guard let start = handle.pointee else { return nil }
+    let base = UnsafeMutableRawPointer(start)
+    let style = base.assumingMemoryBound(to: TEStyleRec.self)
+    let runStride = MemoryLayout<StyleRun>.stride, elementStride = MemoryLayout<STElement>.stride
+    let runCount = min(Int(style.pointee.nRuns), max((GetHandleSize(handle) - styleRunsOffset) / runStride, 0))
+    guard runCount > 0, let table = style.pointee.styleTab, let elements = table.pointee else { return nil }
+    let styleCount = GetHandleSize(Handle(OpaquePointer(table))) / elementStride
+    let runs: [TextEditStyleRun] = (0 ..< runCount).compactMap { index in
+        let run = (base + styleRunsOffset + index * runStride).loadUnaligned(as: StyleRun.self)
+        guard run.styleIndex >= 0, Int(run.styleIndex) < styleCount else { return nil }
+        let element = (UnsafeRawPointer(elements) + Int(run.styleIndex) * elementStride).loadUnaligned(as: STElement.self)
+        return TextEditStyleRun(start: Int(run.startChar),
+                                style: TextEditStyle(font: element.stFont, face: element.stFace, size: element.stSize,
+                                                     red: element.stColor.red, green: element.stColor.green, blue: element.stColor.blue))
+    }
+    return runs.isEmpty ? nil : TextEditStyleRuns(runs: runs, length: length)
+}
+
+/// TEStyleNew: a styled record in the current port, its text in the
+/// port's font, face, size and color; each line is as high as its
+/// highest run.
+@c(TEStyleNew)
+public func teStyleNew(_ destination: UnsafePointer<HIToolboxHeaders.Rect>?, _ view: UnsafePointer<HIToolboxHeaders.Rect>?) -> TEHandle? {
+    guard let handle = teNew(destination, view), let found = edits[key(handle)] else { return nil }
+    let record = found.record
+    var color = HIToolboxHeaders.RGBColor()
+    GetForeColor(&color)
+    found.styles = TextEditStyleRuns(style: TextEditStyle(font: record.pointee.txFont, face: record.pointee.txFace,
+                                                          size: record.pointee.txSize, red: color.red, green: color.green,
+                                                          blue: color.blue))
+    record.pointee.lineHeight = -1
+    record.pointee.fontAscent = -1
+    store(found)
+    return handle
+}
+
+/// TEGetStyleHandle: a styled record's TEStyleRec.
+@c(TEGetStyleHandle)
+public func teGetStyleHandle(_ handle: TEHandle?) -> TEStyleHandle? {
+    guard let found = edit(handle), found.styles != nil else { return nil }
+    return found.styleRecord.map { TEStyleHandle(OpaquePointer($0)) }
+}
+
+/// TESetStyleHandle: a styled record takes another TEStyleRec, and the
+/// runs it holds.
+@c(TESetStyleHandle)
+public func teSetStyleHandle(_ style: TEStyleHandle?, _ handle: TEHandle?) {
+    guard let style, let found = edit(handle), found.styles != nil else { return }
+    let given = Handle(OpaquePointer(style))
+    if let runs = readStyleRecord(given, length: found.buffer.text.count) { found.styles = runs }
+    found.styleRecord = given
+    store(found)
+}
+
+/// TEGetStyle: the style at an offset, with its line height and ascent.
+@c(TEGetStyle)
+public func teGetStyle(_ offset: Int16, _ output: UnsafeMutablePointer<HIToolboxHeaders.TextStyle>?, _ lineHeight: UnsafeMutablePointer<Int16>?,
+                       _ fontAscent: UnsafeMutablePointer<Int16>?, _ handle: TEHandle?) {
+    guard let found = edit(handle) else { return }
+    let style = found.style(at: Int(offset))
+    var shown = textStyle(style)
+    if found.styles == nil {
+        var color = HIToolboxHeaders.RGBColor()
+        GetForeColor(&color)
+        shown.tsColor = color
+    }
+    output?.pointee = shown
+    let measured = metrics(style, found.record)
+    lineHeight?.pointee = found.styles == nil ? Int16(found.lineHeight) : Int16(measured.height)
+    fontAscent?.pointee = found.styles == nil ? Int16(found.ascent(ofLine: 0)) : Int16(measured.ascent)
+}
+
+/// TESetStyle: the selection given what a mode takes from a style; for an
+/// insertion point, the style the next text typed takes. Drawn again if
+/// asked.
+@c(TESetStyle)
+public func teSetStyle(_ mode: Int16, _ style: UnsafePointer<HIToolboxHeaders.TextStyle>?, _ redraw: UInt8, _ handle: TEHandle?) {
+    guard let style, let found = edit(handle), var runs = found.styles else { return }
+    let given = editStyle(style.pointee), which = TextEditStyleMode(rawValue: mode)
+    let start = found.buffer.selectionStart, end = found.buffer.selectionEnd
+    guard end > start else {
+        let null = found.nullStyle ?? runs.style(before: start)
+        let removing = which.contains(.toggle) && null.face & given.face == given.face
+        found.nullStyle = null.applying(given, mode: which, removingFace: removing)
+        store(found)
+        return
+    }
+    runs.set(given, mode: which, from: start, to: end, length: found.buffer.text.count)
+    found.styles = runs
+    store(found)
+    if redraw != 0 { draw(found) }
+}
+
+/// TEReplaceStyle: in the selection, the runs with all of an old style
+/// the mode asks about take a new one.
+@c(TEReplaceStyle)
+public func teReplaceStyle(_ mode: Int16, _ old: UnsafePointer<HIToolboxHeaders.TextStyle>?, _ new: UnsafePointer<HIToolboxHeaders.TextStyle>?, _ redraw: UInt8,
+                           _ handle: TEHandle?) {
+    guard let old, let new, let found = edit(handle), var runs = found.styles else { return }
+    let start = found.buffer.selectionStart, end = found.buffer.selectionEnd
+    guard end > start else { return }
+    runs.replace(editStyle(old.pointee), with: editStyle(new.pointee), mode: TextEditStyleMode(rawValue: mode),
+                 from: start, to: end, length: found.buffer.text.count)
+    found.styles = runs
+    store(found)
+    if redraw != 0 { draw(found) }
+}
+
+/// TEContinuousStyle: which of the attributes asked about are the same all
+/// through the selection, and their values; true if all of them are.
+@c(TEContinuousStyle)
+public func teContinuousStyle(_ mode: UnsafeMutablePointer<Int16>?, _ style: UnsafeMutablePointer<HIToolboxHeaders.TextStyle>?,
+                              _ handle: TEHandle?) -> UInt8 {
+    guard let mode, let style, let found = edit(handle) else { return 0 }
+    let asked = TextEditStyleMode(rawValue: mode.pointee).intersection(.all)
+    let start = found.buffer.selectionStart, end = found.buffer.selectionEnd
+    let runs = found.styles ?? TextEditStyleRuns(style: plainStyle(found.record))
+    let first = end > start ? runs.style(at: start) : (found.nullStyle ?? runs.style(before: start))
+    let result = runs.continuous(asked, from: start, to: end, first: first)
+    mode.pointee = result.mode.rawValue
+    var shown = style.pointee
+    if result.mode.contains(.font) { shown.tsFont = result.style.font }
+    if result.mode.contains(.face) { shown.tsFace = result.style.face }
+    if result.mode.contains(.size) { shown.tsSize = result.style.size }
+    if result.mode.contains(.color) { shown.tsColor = textStyle(result.style).tsColor }
+    style.pointee = shown
+    return result.mode == asked ? 1 : 0
+}
+
+/// TENumStyles: how many runs a range covers.
+@c(TENumStyles)
+public func teNumStyles(_ start: Int, _ end: Int, _ handle: TEHandle?) -> Int {
+    guard let found = edit(handle) else { return 0 }
+    guard let runs = found.styles else { return 1 }
+    return runs.count(from: max(start, 0), to: min(end, found.buffer.text.count))
+}
+
+/// TEGetStyleScrapHandle: a new style scrap of the selection's styles.
+@c(TEGetStyleScrapHandle)
+public func teGetStyleScrapHandle(_ handle: TEHandle?) -> StScrpHandle? {
+    guard let found = edit(handle), let runs = selectionRuns(found) else { return nil }
+    return makeStyleScrap(runs, found.record).map { StScrpHandle(OpaquePointer($0)) }
+}
+
+/// TEUseStyleScrap: a style scrap's runs given to a range, from its start.
+@c(TEUseStyleScrap)
+public func teUseStyleScrap(_ start: Int, _ end: Int, _ scrap: StScrpHandle?, _ redraw: UInt8, _ handle: TEHandle?) {
+    guard let found = edit(handle), var runs = found.styles, let given = styleScrapRuns(OpaquePointer(scrap)) else { return }
+    let length = found.buffer.text.count
+    let from = max(start, 0), to = min(end, length)
+    guard to > from else { return }
+    for (index, run) in given.enumerated() {
+        let runStart = from + max(run.start, 0)
+        let runEnd = index + 1 < given.count ? from + given[index + 1].start : to
+        runs.set(run.style, mode: .all, from: runStart, to: min(runEnd, to), length: length)
+    }
+    found.styles = runs
+    store(found)
+    if redraw != 0 { draw(found) }
+}
+
+/// TEStyleInsert: text before the selection, in a style scrap's runs.
+@c(TEStyleInsert)
+public func teStyleInsert(_ text: UnsafeRawPointer?, _ length: Int, _ scrap: StScrpHandle?, _ handle: TEHandle?) {
+    guard let found = edit(handle), let text, length > 0 else { return }
+    found.pendingStyles = styleScrapRuns(OpaquePointer(scrap))
+    guard found.buffer.insertBeforeSelection(Array(UnsafeRawBufferPointer(start: text, count: length))) else {
+        found.pendingStyles = nil
+        return
+    }
+    changed(found)
+}
+
+/// TEStylePaste: the private scrap in place of the selection, in the
+/// styles it was cut or copied with.
+@c(TEStylePaste)
+public func teStylePaste(_ handle: TEHandle?) {
+    guard let found = edit(handle) else { return }
+    found.pendingStyles = scrapStyles
+    guard found.buffer.replaceSelection(with: scrapBytes()) else {
+        found.pendingStyles = nil
+        return
+    }
+    changed(found)
 }
 #endif
