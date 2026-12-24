@@ -103,7 +103,7 @@ API_AVAILABLE(macos(10.12.2)) NS_SWIFT_UI_ACTOR
 /// Whether shadows at the ends show that there are more items to scroll to.
 @property BOOL showsAdditionalContentIndicators;
 /// The colour behind the items.
-@property (copy, nullable) NSColor *backgroundColor;
+@property (copy, nullable) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// A view drawn behind the items in place of the colour.
 @property (strong, nullable) NSView *backgroundView;
 /// A scrubber with the frame given.
