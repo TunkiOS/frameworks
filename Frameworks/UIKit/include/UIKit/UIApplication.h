@@ -266,14 +266,6 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 /// A flag kept for the app; no indicator is drawn.
 @property (nonatomic, getter=isNetworkActivityIndicatorVisible) BOOL networkActivityIndicatorVisible API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
 
-/// The status bar, as values: its style, whether it is hidden, the
-/// interface's orientation, and its rectangle (empty while hidden).
-/// The three are set through the category below.
-@property (nonatomic, readonly) UIStatusBarStyle statusBarStyle API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
-/// Whether the status bar is hidden.
-@property (nonatomic, readonly, getter=isStatusBarHidden) BOOL statusBarHidden API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
-/// The orientation the status bar is drawn in.
-@property (nonatomic, readonly) UIInterfaceOrientation statusBarOrientation API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
 /// How long the status bar takes to turn.
 @property (nonatomic, readonly) NSTimeInterval statusBarOrientationAnimationDuration API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
 /// The status bar's frame, across the top of the screen.
@@ -465,8 +457,21 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 @property (nonatomic, getter=isProximitySensingEnabled) BOOL proximitySensingEnabled API_DEPRECATED("", ios(2.0, 3.0), macCatalyst(13.1, 13.1));
 @end
 
+/// The status bar, as values: its style, whether it is hidden and the
+/// interface's orientation. They are read-only here, as the runtime reports
+/// them, and set through the category below; the accessors are written in
+/// Objective-C (UnretainedReferences.m).
+@interface UIApplication (UIApplicationStatusBarValues)
+/// The status bar style.
+@property (nonatomic, readonly) UIStatusBarStyle statusBarStyle API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+/// Whether the status bar is hidden.
+@property (nonatomic, readonly, getter=isStatusBarHidden) BOOL statusBarHidden API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+/// The orientation the status bar is drawn in.
+@property (nonatomic, readonly) UIInterfaceOrientation statusBarOrientation API_DEPRECATED("", ios(2.0, 13.0), macCatalyst(13.1, 13.1));
+@end
+
 /// The status bar values, settable as they were before the window scene's
-/// status bar manager took them over. The main interface reads them.
+/// status bar manager took them over. The category above reads them.
 @interface UIApplication (UIApplicationStatusBarSetters)
 /// The orientation the status bar is drawn in.
 @property (readwrite, nonatomic) UIInterfaceOrientation statusBarOrientation API_DEPRECATED("", ios(2.0, 9.0), macCatalyst(13.1, 13.1));
