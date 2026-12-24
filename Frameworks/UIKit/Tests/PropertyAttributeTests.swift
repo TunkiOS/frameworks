@@ -29,7 +29,9 @@ private func runtimeAttributes(_ cls: AnyClass, _ name: String) -> String {
     ]
     for (cls, name, attributes) in expected {
         let found = runtimeAttributes(cls, name)
-        check(found == attributes, "\(NSStringFromClass(cls)).\(name) is \(attributes): \(found)")
+        // A BOOL property's type is B on arm64 and c, a char, for Intel Mac Catalyst (see UnsignedIntegerTests).
+        let expected = attributes.hasPrefix("TB,") ? encodingWithThisArchitecturesBool("TB") + attributes.dropFirst(2) : attributes
+        check(found == expected, "\(NSStringFromClass(cls)).\(name) is \(expected): \(found)")
     }
 }
 
