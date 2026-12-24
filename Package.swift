@@ -527,7 +527,7 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/Cacao.git", from: "0.8.3"),
         // Reads font files under CoreGraphicsPrivate; and shapes text, breaks it into lines and sets it in frames under
         // CoreTextPrivate, for which it needs the libraries that its default traits stand for.
-        .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.8", traits: withoutCoreText ? [] : [.defaults]),
+        .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.9", traits: withoutCoreText ? [] : [.defaults]),
     ] + (withoutHIToolbox ? [] : [
         .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.18", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
