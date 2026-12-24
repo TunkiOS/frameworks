@@ -88,7 +88,7 @@ public func waitNextEvent(_ mask: UInt16, _ output: UnsafeMutablePointer<EventRe
         }
         if let mouseRegion, ClassicEventConversion.mask(mask, selects: ClassicEventKind.os) {
             let mouse = globalMouse
-            if PtInRgn(HIToolboxHeaders.Point(v: mouse.v, h: mouse.h), mouseRegion) == 0 {
+            if !PtInRgn(HIToolboxHeaders.Point(v: mouse.v, h: mouse.h), mouseRegion) {
                 var moved = nullRecord()
                 moved.what = ClassicEventKind.os
                 moved.message = ClassicEventConversion.mouseMovedMessage
