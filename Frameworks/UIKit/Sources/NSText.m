@@ -7,7 +7,8 @@
 // observed by calling both functions on Mac Catalyst 27.0 (arm64, and x86_64 under Rosetta), pinned by
 // Tests/TextOverlayTests.swift.
 // These are C rather than Swift `@c` functions: with a Swift function bound to the name, Swift programs
-// no longer saw the header's `CTTextAlignment.init(_:)`.
+// no longer saw the header's `NSTextAlignment.init(_:)`. `CTTextAlignment.init(_:)` is the overlay's
+// (Sources/Overlay/TextAlignment.swift), over the first function.
 
 /// The number the other order gives the same alignment: 1 and 2 swap on the iOS ABI; any other number,
 /// and every number on Intel Mac Catalyst, stays.
