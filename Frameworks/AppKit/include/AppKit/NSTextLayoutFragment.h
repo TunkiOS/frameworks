@@ -8,6 +8,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// The layout of one element, usually a paragraph: its lines and where they
 /// sit in the text container. A text layout manager makes and keeps them.
 API_UNAVAILABLE(macCatalyst) @interface NSTextLayoutFragment : NSObject <NSSecureCoding>
@@ -57,5 +60,7 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextLayoutFragment : NSObject <NSSecur
 /// The layout manager that made the fragment, not retained.
 @property(readonly, weak, nullable) NSTextLayoutManager *textLayoutManager API_UNAVAILABLE(macCatalyst);
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END
