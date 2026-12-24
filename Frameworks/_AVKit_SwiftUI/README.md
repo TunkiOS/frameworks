@@ -1,19 +1,18 @@
 # _AVKit_SwiftUI
 
-The Swift overlay of the `_AVKit_SwiftUI` module, the part of AVKit that
-needs SwiftUI: `VideoPlayer`, a view that shows an `AVPlayer` with the
-system's playback controls and puts a view of the app's own over the video.
+The `_AVKit_SwiftUI` framework, which holds AVKit's SwiftUI API:
+`VideoPlayer`, a view that shows an `AVPlayer` with the system's playback
+controls and puts a view of the app's own over the video.
 Its declarations are the module's public API and binary interface, which
 programs built against the SDK link to; the code behind them is this
 project's own. The module also re-exports AVKit, as the SDK's does.
 
 It is compiled as the module `_AVKit_SwiftUI`:
 
-    OVERLAY_TARGET=x86_64-apple-macos15.0 Scripts/build-overlay.sh _AVKit_SwiftUI <output directory>
+    FRAMEWORK_TARGET=x86_64-apple-macos15.0 Scripts/build-implemented-framework.sh _AVKit_SwiftUI <output directory>
 
-which writes `libswift_AVKit_SwiftUI.dylib`. The module has no Objective-C
-declarations, so `include/` holds an empty header and a module map that give
-the build an underlying module to compile over.
+which writes `_AVKit_SwiftUI.framework`, with the Swift module inside and
+the install name the SDK's stub has.
 
 How it works:
 
@@ -27,6 +26,6 @@ How it works:
   player view itself is written for macOS, iOS and tvOS.
 
 `Scripts/check-overlay.sh` against the SDK's `_AVKit_SwiftUI.tbd` reports
-nothing missing for the macOS x86_64 build. What this overlay does not do:
+nothing missing for the macOS x86_64 build. What this framework does not do:
 
 - the camera capture event modifiers of newer SDKs are not here.
