@@ -144,6 +144,11 @@ static void CountTabTitle(const Rect *bounds, ThemeTabStyle style, ThemeTabDirec
     (void)bounds; (void)style; (void)direction; (void)depth; (void)isColor;
     themeTitles += (int)(intptr_t)data;
 }
+static int themeWindowTitles;
+static void CountWindowTitle(const Rect *bounds, SInt16 depth, Boolean isColor, URefCon data) {
+    (void)bounds; (void)depth; (void)isColor;
+    themeWindowTitles += (int)(intptr_t)data;
+}
 static void CountMenuItem(const Rect *bounds, SInt16 depth, Boolean isColor, SRefCon data) {
     (void)bounds; (void)depth; (void)isColor;
     themeItems += (int)(intptr_t)data;
@@ -824,6 +829,53 @@ int main(int argc, char **argv) {
                 printf("DrawThemePrimaryGroup: the pieces fail\n");
                 failures++;
             }
+            // A scroll bar's thumb and arrows, and a document window's frame.
+            ThemeTrackDrawInfo bar;
+            memset(&bar, 0, sizeof bar);
+            bar.kind = kThemeScrollBarMedium;
+            bar.bounds = (Rect){ 0, 0, 160, 16 };
+            bar.max = 100;
+            bar.value = 50;
+            bar.attributes = kThemeTrackShowThumb;
+            bar.enableState = kThemeTrackActive;
+            bar.trackInfo.scrollbar.viewsize = 10;
+            RgnHandle thumb = NewRgn();
+            Rect thumbBounds = { 0, 0, 0, 0 }, barTrack = { 0, 0, 0, 0 };
+            AppearancePartCode onThumb = 0, onArrow = 0;
+            Boolean tracked = DrawThemeTrack(&bar, NULL, NULL, NULL) == noError
+                && GetThemeTrackThumbRgn(&bar, thumb) == noError;
+            GetRegionBounds(thumb, &thumbBounds);
+            Point thumbCenter = { (short)((thumbBounds.top + thumbBounds.bottom) / 2), 8 };
+            Boolean hitThumb = HitTestThemeTrack(&bar, thumbCenter, &onThumb) && onThumb == kAppearancePartIndicator;
+            Boolean hitArrow = HitTestThemeScrollBarArrows(&bar.bounds, kThemeTrackActive, 0, false, (Point){ 155, 8 },
+                                                           &barTrack, &onArrow) && onArrow == kAppearancePartDownButton;
+            Boolean noArrow = !HitTestThemeScrollBarArrows(&bar.bounds, kThemeTrackNothingToScroll, 0, false,
+                                                           (Point){ 155, 8 }, &barTrack, &onArrow);
+            if (!tracked || thumbBounds.bottom <= thumbBounds.top || !hitThumb || !hitArrow || !noArrow) {
+                printf("HitTestThemeTrack: the scroll bar's parts are wrong\n");
+                failures++;
+            }
+            DisposeRgn(thumb);
+            Rect frameContent = { 40, 20, 140, 220 }, closeBounds = { 0, 0, 0, 0 };
+            ThemeWindowMetrics metrics = { sizeof metrics, 0, 40, 0, 0, 0 };
+            ThemeWindowAttributes framed = kThemeWindowHasCloseBox | kThemeWindowHasTitleText;
+            RgnHandle close = NewRgn();
+            AppearanceRegionCode where = 99;
+            Boolean frameDrawn = DrawThemeWindowFrame(kThemeDocumentWindow, &frameContent, kThemeStateActive, &metrics,
+                                                      framed, CountWindowTitle, (URefCon)1) == noError
+                && GetThemeWindowRegion(kThemeDocumentWindow, &frameContent, kThemeStateActive, &metrics, framed,
+                                        kWindowCloseBoxRgn, close) == noError;
+            GetRegionBounds(close, &closeBounds);
+            Point inClose = { (short)((closeBounds.top + closeBounds.bottom) / 2),
+                              (short)((closeBounds.left + closeBounds.right) / 2) };
+            Boolean hitClose = GetThemeWindowRegionHit(kThemeDocumentWindow, &frameContent, kThemeStateActive, &metrics,
+                                                       framed, inClose, &where) && where == kWindowCloseBoxRgn;
+            if (!frameDrawn || themeWindowTitles != 1 || closeBounds.right <= closeBounds.left || !hitClose
+                || DrawThemeWindowFrame(99, &frameContent, kThemeStateActive, &metrics, framed, NULL, NULL) == noError) {
+                printf("DrawThemeWindowFrame: the frame's regions are wrong\n");
+                failures++;
+            }
+            DisposeRgn(close);
             DisposeWindow(themed);
         }
         // The program's dialog, 'DLOG' 129: its items, their handles and
