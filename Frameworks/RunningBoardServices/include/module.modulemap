@@ -1,0 +1,4 @@
+module RunningBoardServices {
+    umbrella header "RunningBoardServices/RunningBoardServices.h"
+    export *
+}
