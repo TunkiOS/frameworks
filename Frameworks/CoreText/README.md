@@ -101,8 +101,8 @@ Layout:
   where the system breaks it.
 - In vertical text a few glyphs move the pen by another amount than the
   system's: combining marks in some fonts, and pairs a font kerns downwards.
-- On Linux, the logic finds no words in scripts that put no spaces between them,
-  such as Thai.
+- On Linux, the words of Thai, Lao, Burmese and Khmer text come from the ICU that
+  Swift has there. Some Thai words begin elsewhere than the system's.
 
 Drawing:
 
