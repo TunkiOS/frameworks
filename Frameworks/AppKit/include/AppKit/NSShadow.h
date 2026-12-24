@@ -4,6 +4,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// A drop shadow: an offset, a blur radius and a color, applied to what is drawn after it is set.
 @interface NSShadow : NSObject <NSCopying, NSSecureCoding>
 
@@ -23,5 +26,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)set;
 
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END

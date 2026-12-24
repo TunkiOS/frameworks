@@ -203,15 +203,25 @@ enum __attribute__((swift_name("NSView.ExclusiveGestureBehavior"))) NSViewExclus
  NSViewExclusiveGestureBehaviorNotExclusive = 2
 };
 
+#if !TARGET_OS_IPHONE
 static const NSTextAlignment NSLeftTextAlignment = NSTextAlignmentLeft;
+#endif
 
+#if !TARGET_OS_IPHONE
 static const NSTextAlignment NSRightTextAlignment = NSTextAlignmentRight;
+#endif
 
+#if !TARGET_OS_IPHONE
 static const NSTextAlignment NSCenterTextAlignment = NSTextAlignmentCenter;
+#endif
 
+#if !TARGET_OS_IPHONE
 static const NSTextAlignment NSJustifiedTextAlignment = NSTextAlignmentJustified;
+#endif
 
+#if !TARGET_OS_IPHONE
 static const NSTextAlignment NSNaturalTextAlignment = NSTextAlignmentNatural;
+#endif
 
 static const NSBackgroundStyle NSBackgroundStyleLight = NSBackgroundStyleNormal;
 
@@ -470,17 +480,29 @@ static const NSSliderType NSLinearSlider = NSSliderTypeLinear;
 
 static const NSSliderType NSCircularSlider = NSSliderTypeCircular;
 
+#if !TARGET_OS_IPHONE
 static const NSUnderlineStyle NSUnderlinePatternSolid = NSUnderlineStylePatternSolid;
+#endif
 
+#if !TARGET_OS_IPHONE
 static const NSUnderlineStyle NSUnderlinePatternDot = NSUnderlineStylePatternDot;
+#endif
 
+#if !TARGET_OS_IPHONE
 static const NSUnderlineStyle NSUnderlinePatternDash = NSUnderlineStylePatternDash;
+#endif
 
+#if !TARGET_OS_IPHONE
 static const NSUnderlineStyle NSUnderlinePatternDashDot = NSUnderlineStylePatternDashDot;
+#endif
 
+#if !TARGET_OS_IPHONE
 static const NSUnderlineStyle NSUnderlinePatternDashDotDot = NSUnderlineStylePatternDashDotDot;
+#endif
 
+#if !TARGET_OS_IPHONE
 static const NSUnderlineStyle NSUnderlineByWord = NSUnderlineStyleByWord;
+#endif
 
 typedef NSView * _Nonnull (^NSTableViewDiffableDataSourceCellProvider)(NSTableView * _Nonnull __strong, NSTableColumn * _Nonnull __strong, NSInteger, id _Nonnull __strong);
 
@@ -522,13 +544,16 @@ static const NSBezierPathElement NSCurveToBezierPathElement = NSBezierPathElemen
 
 static const NSBezierPathElement NSClosePathBezierPathElement = NSBezierPathElementClosePath;
 
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextBlock.ValueType"))) NSTextBlockValueType : NSInteger {
  NSTextBlockValueTypeAbsolute = 0,
  NSTextBlockValueTypePercentage = 1,
  NSTextBlockAbsoluteValueType __attribute__((swift_name("absoluteValueType"))) = NSTextBlockValueTypeAbsolute,
  NSTextBlockPercentageValueType __attribute__((swift_name("percentageValueType"))) = NSTextBlockValueTypePercentage
 };
+#endif
 
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextBlock.Dimension"))) NSTextBlockDimension : NSInteger {
  NSTextBlockDimensionWidth = 0,
  NSTextBlockDimensionMinimumWidth = 1,
@@ -543,7 +568,9 @@ enum __attribute__((swift_name("NSTextBlock.Dimension"))) NSTextBlockDimension :
  NSTextBlockMinimumHeight = NSTextBlockDimensionMinimumHeight,
  NSTextBlockMaximumHeight = NSTextBlockDimensionMaximumHeight
 };
+#endif
 
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextBlock.Layer"))) NSTextBlockLayer : NSInteger {
  NSTextBlockLayerPadding = -1,
  NSTextBlockLayerBorder = 0,
@@ -552,7 +579,9 @@ enum __attribute__((swift_name("NSTextBlock.Layer"))) NSTextBlockLayer : NSInteg
  NSTextBlockBorder = NSTextBlockLayerBorder,
  NSTextBlockMargin = NSTextBlockLayerMargin
 };
+#endif
 
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextBlock.VerticalAlignment"))) NSTextBlockVerticalAlignment : NSInteger {
  NSTextBlockVerticalAlignmentTop = 0,
  NSTextBlockVerticalAlignmentMiddle = 1,
@@ -563,13 +592,16 @@ enum __attribute__((swift_name("NSTextBlock.VerticalAlignment"))) NSTextBlockVer
  NSTextBlockBottomAlignment __attribute__((swift_name("bottomAlignment"))) = NSTextBlockVerticalAlignmentBottom,
  NSTextBlockBaselineAlignment __attribute__((swift_name("baselineAlignment"))) = NSTextBlockVerticalAlignmentBaseline
 };
+#endif
 
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextTable.LayoutAlgorithm"))) NSTextTableLayoutAlgorithm : NSInteger {
  NSTextTableLayoutAlgorithmAutomatic = 0,
  NSTextTableLayoutAlgorithmFixed = 1,
  NSTextTableAutomaticLayoutAlgorithm __attribute__((swift_name("automaticLayoutAlgorithm"))) = NSTextTableLayoutAlgorithmAutomatic,
  NSTextTableFixedLayoutAlgorithm __attribute__((swift_name("fixedLayoutAlgorithm"))) = NSTextTableLayoutAlgorithmFixed
 };
+#endif
 
 static const NSDatePickerStyle NSTextFieldAndStepperDatePickerStyle = NSDatePickerStyleTextFieldAndStepper;
 
@@ -1915,7 +1947,9 @@ extern NSNotificationName _Nonnull NSTextDidChangeNotification API_UNAVAILABLE(m
 
 extern NSString *const NSTextMovementUserInfoKey API_UNAVAILABLE(macCatalyst);
 
-extern NSTextTabOptionKey _Nonnull NSTabColumnTerminatorsAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSTextTabOptionKey _Nonnull NSTabColumnTerminatorsAttributeName;
+#endif
 
 extern NSNotificationName NSControlTintDidChangeNotification API_UNAVAILABLE(macCatalyst);
 
@@ -2251,7 +2285,9 @@ extern NSBindingOption _Nonnull NSValueTransformerBindingOption API_UNAVAILABLE(
 - (void)restoreUserActivityState:(nonnull NSUserActivity *)userActivity API_UNAVAILABLE(macCatalyst);
 @end
 
-extern NSString *const NSUserActivityDocumentURLKey API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSString *const NSUserActivityDocumentURLKey;
+#endif
 
 extern const NSAppKitVersion NSAppKitVersionNumber API_UNAVAILABLE(macCatalyst);
 
@@ -2442,34 +2478,42 @@ extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindSec
 - (NSSize)collectionView:(nonnull NSCollectionView *)collectionView layout:(nonnull NSCollectionViewLayout *)collectionViewLayout referenceSizeForFooterInSection:(NSInteger)section API_UNAVAILABLE(macCatalyst);
 @end
 
-extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero;
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSCollectionLayoutContainer<NSObject>
 @required
-@property(readonly) NSSize contentSize API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSSize effectiveContentSize API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSDirectionalEdgeInsets contentInsets API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSDirectionalEdgeInsets effectiveContentInsets API_UNAVAILABLE(macCatalyst);
+@property(readonly) NSSize contentSize;
+@property(readonly) NSSize effectiveContentSize;
+@property(readonly) NSDirectionalEdgeInsets contentInsets;
+@property(readonly) NSDirectionalEdgeInsets effectiveContentInsets;
 @end
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSCollectionLayoutEnvironment<NSObject>
 @required
-@property(readonly) id<NSCollectionLayoutContainer> _Nonnull container API_UNAVAILABLE(macCatalyst);
+@property(readonly) id<NSCollectionLayoutContainer> _Nonnull container;
 @end
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSCollectionLayoutVisibleItem<NSObject>
 @required
-@property CGFloat alpha API_UNAVAILABLE(macCatalyst);
-@property NSInteger zIndex API_UNAVAILABLE(macCatalyst);
-@property(getter=isHidden) BOOL hidden API_UNAVAILABLE(macCatalyst);
-@property NSPoint center API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSString * _Nonnull name API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSIndexPath * _Nonnull indexPath API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRect frame API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSRect bounds API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSCollectionElementCategory representedElementCategory API_UNAVAILABLE(macCatalyst);
-@property(readonly, nullable) NSString *representedElementKind API_UNAVAILABLE(macCatalyst);
+@property CGFloat alpha;
+@property NSInteger zIndex;
+@property(getter=isHidden) BOOL hidden;
+@property NSPoint center;
+@property(readonly) NSString * _Nonnull name;
+@property(readonly) NSIndexPath * _Nonnull indexPath;
+@property(readonly) NSRect frame;
+@property(readonly) NSRect bounds;
+@property(readonly) NSCollectionElementCategory representedElementCategory;
+@property(readonly, nullable) NSString *representedElementKind;
 @end
+#endif
 
 extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisIdentifierKey API_UNAVAILABLE(macCatalyst);
 
@@ -3544,109 +3588,213 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextInsertionIndicator : NSView
 @property(copy, nullable) void (^effectsViewInserter)(NSView * _Nonnull __strong) API_UNAVAILABLE(macCatalyst);
 @end
 
-extern NSAttributedStringKey _Nonnull NSLigatureAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringKey _Nonnull NSLigatureAttributeName;
+#endif
 
-extern NSAttributedStringKey _Nonnull NSTrackingAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringKey _Nonnull NSTrackingAttributeName;
+#endif
 
-extern NSAttributedStringKey _Nonnull NSStrokeColorAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringKey _Nonnull NSStrokeColorAttributeName;
+#endif
 
-extern NSAttributedStringKey _Nonnull NSStrokeWidthAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringKey _Nonnull NSStrokeWidthAttributeName;
+#endif
 
-extern NSAttributedStringKey _Nonnull NSShadowAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringKey _Nonnull NSShadowAttributeName;
+#endif
 
-extern const NSAttributedStringKey _Nonnull NSTextEffectAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSAttributedStringKey _Nonnull NSTextEffectAttributeName;
+#endif
 
-extern NSAttributedStringKey _Nonnull NSLinkAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringKey _Nonnull NSLinkAttributeName;
+#endif
 
-extern NSAttributedStringKey _Nonnull NSWritingDirectionAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringKey _Nonnull NSWritingDirectionAttributeName;
+#endif
 
-extern const NSAttributedStringKey _Nonnull NSTextHighlightStyleAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSAttributedStringKey _Nonnull NSTextHighlightStyleAttributeName;
+#endif
 
-extern const NSAttributedStringKey _Nonnull NSTextHighlightColorSchemeAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSAttributedStringKey _Nonnull NSTextHighlightColorSchemeAttributeName;
+#endif
 
-extern const NSAttributedStringKey _Nonnull NSAdaptiveImageGlyphAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSAttributedStringKey _Nonnull NSAdaptiveImageGlyphAttributeName;
+#endif
 
-extern const NSAttributedStringKey _Nonnull NSWritingToolsExclusionAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSAttributedStringKey _Nonnull NSWritingToolsExclusionAttributeName;
+#endif
 
-extern const NSTextEffectStyle _Nonnull NSTextEffectLetterpressStyle API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextEffectStyle _Nonnull NSTextEffectLetterpressStyle;
+#endif
 
-extern const NSTextHighlightStyle _Nonnull NSTextHighlightStyleDefault API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextHighlightStyle _Nonnull NSTextHighlightStyleDefault;
+#endif
 
-extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemeDefault API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemeDefault;
+#endif
 
-extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemePurple API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemePurple;
+#endif
 
-extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemePink API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemePink;
+#endif
 
-extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemeOrange API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemeOrange;
+#endif
 
-extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemeMint API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemeMint;
+#endif
 
-extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemeBlue API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemeBlue;
+#endif
 
-extern NSAttributedStringDocumentType _Nonnull NSPlainTextDocumentType API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentType _Nonnull NSPlainTextDocumentType;
+#endif
 
-extern NSAttributedStringDocumentType _Nonnull NSRTFTextDocumentType API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentType _Nonnull NSRTFTextDocumentType;
+#endif
 
-extern NSAttributedStringDocumentType _Nonnull NSRTFDTextDocumentType API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentType _Nonnull NSRTFDTextDocumentType;
+#endif
 
-extern NSAttributedStringDocumentType _Nonnull NSHTMLTextDocumentType API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentType _Nonnull NSHTMLTextDocumentType;
+#endif
 
-extern NSTextLayoutSectionKey _Nonnull NSTextLayoutSectionOrientation API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSTextLayoutSectionKey _Nonnull NSTextLayoutSectionOrientation;
+#endif
 
-extern NSTextLayoutSectionKey _Nonnull NSTextLayoutSectionRange API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSTextLayoutSectionKey _Nonnull NSTextLayoutSectionRange;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSDocumentTypeDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSDocumentTypeDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSCharacterEncodingDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSCharacterEncodingDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultAttributesDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultAttributesDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSPaperSizeDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSPaperSizeDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewSizeDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewSizeDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewZoomDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewZoomDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewModeDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewModeDocumentAttribute;
+#endif
 
-extern const NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultFontExcludedDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultFontExcludedDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSReadOnlyDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSReadOnlyDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSBackgroundColorDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSBackgroundColorDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSHyphenationFactorDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSHyphenationFactorDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultTabIntervalDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultTabIntervalDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSTextLayoutSectionsAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSTextLayoutSectionsAttribute;
+#endif
 
-extern const NSAttributedStringDocumentAttributeKey _Nonnull NSTextScalingDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSAttributedStringDocumentAttributeKey _Nonnull NSTextScalingDocumentAttribute;
+#endif
 
-extern const NSAttributedStringDocumentAttributeKey _Nonnull NSSourceTextScalingDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSAttributedStringDocumentAttributeKey _Nonnull NSSourceTextScalingDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSCocoaVersionDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSCocoaVersionDocumentAttribute;
+#endif
 
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSDocumentTypeDocumentOption API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSDocumentTypeDocumentOption;
+#endif
 
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSDefaultAttributesDocumentOption API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSDefaultAttributesDocumentOption;
+#endif
 
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSCharacterEncodingDocumentOption API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSCharacterEncodingDocumentOption;
+#endif
 
-extern const NSAttributedStringDocumentReadingOptionKey _Nonnull NSTargetTextScalingDocumentOption API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSAttributedStringDocumentReadingOptionKey _Nonnull NSTargetTextScalingDocumentOption;
+#endif
 
-extern const NSAttributedStringDocumentReadingOptionKey _Nonnull NSSourceTextScalingDocumentOption API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSAttributedStringDocumentReadingOptionKey _Nonnull NSSourceTextScalingDocumentOption;
+#endif
 
-extern const NSAttributedStringDocumentReadingOptionKey _Nonnull NSTextKit1ListMarkerFormatDocumentOption API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSAttributedStringDocumentReadingOptionKey _Nonnull NSTextKit1ListMarkerFormatDocumentOption;
+#endif
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSPaperMarginDocumentAttribute API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSPaperMarginDocumentAttribute;
+#endif
 
-extern NSAttributedStringKey _Nonnull NSObliquenessAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringKey _Nonnull NSObliquenessAttributeName;
+#endif
 
-extern NSAttributedStringKey _Nonnull NSExpansionAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringKey _Nonnull NSExpansionAttributeName;
+#endif
 
-extern NSAttributedStringKey _Nonnull NSVerticalGlyphFormAttributeName API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSAttributedStringKey _Nonnull NSVerticalGlyphFormAttributeName;
+#endif
 
 extern NSAttributedStringKey _Nonnull NSCursorAttributeName API_UNAVAILABLE(macCatalyst);
 
@@ -3740,16 +3888,22 @@ extern NSUInteger NSUnderlineStrikethroughMask API_UNAVAILABLE(macCatalyst);
 
 extern NSUInteger NSUnderlineByWordMask API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSTextStorageWillProcessEditingNotification API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSNotificationName NSTextStorageWillProcessEditingNotification;
+#endif
 
-extern NSNotificationName NSTextStorageDidProcessEditingNotification API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSNotificationName NSTextStorageDidProcessEditingNotification;
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextStorageObserving<NSObject>
 @required
-@property(strong, nullable) NSTextStorage *textStorage API_UNAVAILABLE(macCatalyst);
-- (void)processEditingForTextStorage:(nonnull NSTextStorage *)textStorage edited:(NSTextStorageEditActions)editMask range:(NSRange)newCharRange changeInLength:(NSInteger)delta invalidatedRange:(NSRange)invalidatedCharRange API_UNAVAILABLE(macCatalyst);
-- (void)performEditingTransactionForTextStorage:(nonnull NSTextStorage *)textStorage usingBlock:(nonnull void (^)(void))transaction API_UNAVAILABLE(macCatalyst);
+@property(strong, nullable) NSTextStorage *textStorage;
+- (void)processEditingForTextStorage:(nonnull NSTextStorage *)textStorage edited:(NSTextStorageEditActions)editMask range:(NSRange)newCharRange changeInLength:(NSInteger)delta invalidatedRange:(NSRange)invalidatedCharRange;
+- (void)performEditingTransactionForTextStorage:(nonnull NSTextStorage *)textStorage usingBlock:(nonnull void (^)(void))transaction;
 @end
+#endif
 
 @protocol NSGlyphStorage
 @required
@@ -3759,10 +3913,12 @@ extern NSNotificationName NSTextStorageDidProcessEditingNotification API_UNAVAIL
 - (NSUInteger)layoutOptions API_UNAVAILABLE(macCatalyst);
 @end
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextLayoutOrientationProvider
 @required
-@property(readonly) NSTextLayoutOrientation layoutOrientation API_UNAVAILABLE(macCatalyst);
+@property(readonly) NSTextLayoutOrientation layoutOrientation;
 @end
+#endif
 
 API_UNAVAILABLE(macCatalyst) @interface NSTokenFieldCell : NSTextFieldCell
 @property NSTokenStyle tokenStyle API_UNAVAILABLE(macCatalyst);
@@ -3901,36 +4057,46 @@ API_UNAVAILABLE(macCatalyst) @interface NSInputManager : NSObject
 @end
 #endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextAttachmentLayout<NSObject>
 @required
-- (nullable NSImage *)imageForBounds:(CGRect)bounds attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer API_UNAVAILABLE(macCatalyst);
-- (CGRect)attachmentBoundsForAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)proposedLineFragment position:(CGPoint)position API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextAttachmentViewProvider *)viewProviderForParentView:(nullable NSView *)parentView location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer API_UNAVAILABLE(macCatalyst);
+- (nullable NSImage *)imageForBounds:(CGRect)bounds attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer;
+- (CGRect)attachmentBoundsForAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)proposedLineFragment position:(CGPoint)position;
+- (nullable NSTextAttachmentViewProvider *)viewProviderForParentView:(nullable NSView *)parentView location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer;
 @end
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextAttachmentContainer<NSObject>
 @required
-- (nullable NSImage *)imageForBounds:(CGRect)imageBounds textContainer:(nullable NSTextContainer *)textContainer characterIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
-- (CGRect)attachmentBoundsForTextContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)lineFrag glyphPosition:(CGPoint)position characterIndex:(NSUInteger)charIndex API_UNAVAILABLE(macCatalyst);
+- (nullable NSImage *)imageForBounds:(CGRect)imageBounds textContainer:(nullable NSTextContainer *)textContainer characterIndex:(NSUInteger)charIndex;
+- (CGRect)attachmentBoundsForTextContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)lineFrag glyphPosition:(CGPoint)position characterIndex:(NSUInteger)charIndex;
 @end
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextViewportRenderingSurface<NSObject>
 @end
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextViewportRenderingSurfaceKey<NSObject>
 @end
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextViewportLayoutControllerDelegate<NSObject>
 @required
-- (CGRect)viewportBoundsForTextViewportLayoutController:(nonnull NSTextViewportLayoutController *)textViewportLayoutController API_UNAVAILABLE(macCatalyst);
-- (void)textViewportLayoutController:(nonnull NSTextViewportLayoutController *)textViewportLayoutController configureRenderingSurfaceForTextLayoutFragment:(nonnull NSTextLayoutFragment *)textLayoutFragment API_UNAVAILABLE(macCatalyst);
+- (CGRect)viewportBoundsForTextViewportLayoutController:(nonnull NSTextViewportLayoutController *)textViewportLayoutController;
+- (void)textViewportLayoutController:(nonnull NSTextViewportLayoutController *)textViewportLayoutController configureRenderingSurfaceForTextLayoutFragment:(nonnull NSTextLayoutFragment *)textLayoutFragment;
 @optional
-- (void)textViewportLayoutControllerWillLayout:(nonnull NSTextViewportLayoutController *)textViewportLayoutController API_UNAVAILABLE(macCatalyst);
-- (void)textViewportLayoutControllerDidLayout:(nonnull NSTextViewportLayoutController *)textViewportLayoutController API_UNAVAILABLE(macCatalyst);
-- (void)textViewportLayoutController:(nonnull NSTextViewportLayoutController *)textViewportLayoutController cacheRenderingSurface:(nonnull id<NSTextViewportRenderingSurface>)renderingSurface forKey:(nonnull id<NSTextViewportRenderingSurfaceKey>)renderingSurfaceKey API_UNAVAILABLE(macCatalyst);
-- (nonnull id<NSTextViewportRenderingSurface>)textViewportLayoutController:(nonnull NSTextViewportLayoutController *)textViewportLayoutController retrieveCachedRenderingSurfaceForKey:(nonnull id<NSTextViewportRenderingSurfaceKey>)renderingSurfaceKey API_UNAVAILABLE(macCatalyst);
-- (void)textViewportLayoutControllerReceivedSetNeedsLayout:(nonnull NSTextViewportLayoutController *)textViewportLayoutController API_UNAVAILABLE(macCatalyst);
+- (void)textViewportLayoutControllerWillLayout:(nonnull NSTextViewportLayoutController *)textViewportLayoutController;
+- (void)textViewportLayoutControllerDidLayout:(nonnull NSTextViewportLayoutController *)textViewportLayoutController;
+- (void)textViewportLayoutController:(nonnull NSTextViewportLayoutController *)textViewportLayoutController cacheRenderingSurface:(nonnull id<NSTextViewportRenderingSurface>)renderingSurface forKey:(nonnull id<NSTextViewportRenderingSurfaceKey>)renderingSurfaceKey;
+- (nonnull id<NSTextViewportRenderingSurface>)textViewportLayoutController:(nonnull NSTextViewportLayoutController *)textViewportLayoutController retrieveCachedRenderingSurfaceForKey:(nonnull id<NSTextViewportRenderingSurfaceKey>)renderingSurfaceKey;
+- (void)textViewportLayoutControllerReceivedSetNeedsLayout:(nonnull NSTextViewportLayoutController *)textViewportLayoutController;
 @end
+#endif
 
 extern NSString *NSAllRomanInputSourcesLocaleIdentifier API_UNAVAILABLE(macCatalyst);
 
@@ -4163,21 +4329,23 @@ extern NSNotificationName _Nonnull NSOutlineViewItemWillCollapseNotification API
 
 extern NSNotificationName _Nonnull NSOutlineViewItemDidCollapseNotification API_UNAVAILABLE(macCatalyst);
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextSelectionDataSource<NSObject>
 @required
-@property(readonly, strong) NSTextRange * _Nonnull documentRange API_UNAVAILABLE(macCatalyst);
-- (void)enumerateSubstringsFromLocation:(nonnull id<NSTextLocation>)location options:(NSStringEnumerationOptions)options usingBlock:(nonnull void (^)(NSString * _Nullable __strong, NSTextRange * _Nonnull __strong, NSTextRange * _Nullable __strong, BOOL * _Nonnull))block API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextRange *)textRangeForSelectionGranularity:(NSTextSelectionGranularity)selectionGranularity enclosingLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-- (nullable id<NSTextLocation>)locationFromLocation:(nonnull id<NSTextLocation>)location withOffset:(NSInteger)offset API_UNAVAILABLE(macCatalyst);
-- (NSInteger)offsetFromLocation:(nonnull id<NSTextLocation>)from toLocation:(nonnull id<NSTextLocation>)to API_UNAVAILABLE(macCatalyst);
-- (NSTextSelectionNavigationWritingDirection)baseWritingDirectionAtLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-- (void)enumerateCaretOffsetsInLineFragmentAtLocation:(nonnull id<NSTextLocation>)location usingBlock:(nonnull void (^)(CGFloat, id<NSTextLocation> _Nonnull __strong, BOOL, BOOL * _Nonnull))block API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextRange *)lineFragmentRangeForPoint:(CGPoint)point inContainerAtLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
+@property(readonly, strong) NSTextRange * _Nonnull documentRange;
+- (void)enumerateSubstringsFromLocation:(nonnull id<NSTextLocation>)location options:(NSStringEnumerationOptions)options usingBlock:(nonnull void (^)(NSString * _Nullable __strong, NSTextRange * _Nonnull __strong, NSTextRange * _Nullable __strong, BOOL * _Nonnull))block;
+- (nullable NSTextRange *)textRangeForSelectionGranularity:(NSTextSelectionGranularity)selectionGranularity enclosingLocation:(nonnull id<NSTextLocation>)location;
+- (nullable id<NSTextLocation>)locationFromLocation:(nonnull id<NSTextLocation>)location withOffset:(NSInteger)offset;
+- (NSInteger)offsetFromLocation:(nonnull id<NSTextLocation>)from toLocation:(nonnull id<NSTextLocation>)to;
+- (NSTextSelectionNavigationWritingDirection)baseWritingDirectionAtLocation:(nonnull id<NSTextLocation>)location;
+- (void)enumerateCaretOffsetsInLineFragmentAtLocation:(nonnull id<NSTextLocation>)location usingBlock:(nonnull void (^)(CGFloat, id<NSTextLocation> _Nonnull __strong, BOOL, BOOL * _Nonnull))block;
+- (nullable NSTextRange *)lineFragmentRangeForPoint:(CGPoint)point inContainerAtLocation:(nonnull id<NSTextLocation>)location;
 @optional
-- (void)enumerateContainerBoundariesFromLocation:(nonnull id<NSTextLocation>)location reverse:(BOOL)reverse usingBlock:(nonnull void (^)(id<NSTextLocation> _Nonnull __strong, BOOL * _Nonnull))block API_UNAVAILABLE(macCatalyst);
-- (NSTextSelectionNavigationLayoutOrientation)textLayoutOrientationAtLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-- (CGPoint)convertInteractionPoint:(CGPoint)point toContainerAtLocation:(nonnull id<NSTextLocation>)containerLocation API_UNAVAILABLE(macCatalyst);
+- (void)enumerateContainerBoundariesFromLocation:(nonnull id<NSTextLocation>)location reverse:(BOOL)reverse usingBlock:(nonnull void (^)(id<NSTextLocation> _Nonnull __strong, BOOL * _Nonnull))block;
+- (NSTextSelectionNavigationLayoutOrientation)textLayoutOrientationAtLocation:(nonnull id<NSTextLocation>)location;
+- (CGPoint)convertInteractionPoint:(CGPoint)point toContainerAtLocation:(nonnull id<NSTextLocation>)containerLocation;
 @end
+#endif
 
 @protocol NSTextSelectionManagerDelegate<NSObject>
 @required
@@ -4270,39 +4438,73 @@ extern NSNotificationName NSDrawerDidCloseNotification API_UNAVAILABLE(macCataly
 - (void)searchFieldDidEndSearching:(nonnull NSSearchField *)sender API_UNAVAILABLE(macCatalyst);
 @end
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerBox API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerBox;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerCheck API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerCheck;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerCircle API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerCircle;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerDiamond API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerDiamond;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerDisc API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerDisc;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerHyphen API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerHyphen;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerSquare API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerSquare;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerLowercaseHexadecimal API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerLowercaseHexadecimal;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerUppercaseHexadecimal API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerUppercaseHexadecimal;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerOctal API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerOctal;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerLowercaseAlpha API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerLowercaseAlpha;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerUppercaseAlpha API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerUppercaseAlpha;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerLowercaseLatin API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerLowercaseLatin;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerUppercaseLatin API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerUppercaseLatin;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerLowercaseRoman API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerLowercaseRoman;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerUppercaseRoman API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerUppercaseRoman;
+#endif
 
-extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerDecimal API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern const NSTextListMarkerFormat _Nonnull NSTextListMarkerDecimal;
+#endif
 
 @protocol NSDatePickerCellDelegate<NSObject>
 @optional
@@ -4414,46 +4616,58 @@ API_UNAVAILABLE(macCatalyst) @interface NSTintConfiguration : NSObject<NSCopying
 @property(readonly) BOOL adaptsToUserAccentColor API_UNAVAILABLE(macCatalyst);
 @end
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextLocation<NSObject>
 @required
-- (NSComparisonResult)compare:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-- (BOOL)isEqual:(nullable id)location API_UNAVAILABLE(macCatalyst);
-@property(readonly) NSUInteger hash API_UNAVAILABLE(macCatalyst);
+- (NSComparisonResult)compare:(nonnull id<NSTextLocation>)location;
+- (BOOL)isEqual:(nullable id)location;
+@property(readonly) NSUInteger hash;
 @end
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextElementProvider<NSObject>
 @required
-@property(readonly, strong) NSTextRange * _Nonnull documentRange API_UNAVAILABLE(macCatalyst);
-- (nullable id<NSTextLocation>)enumerateTextElementsFromLocation:(nullable id<NSTextLocation>)textLocation options:(NSTextContentManagerEnumerationOptions)options usingBlock:(nonnull BOOL (^)(NSTextElement * _Nonnull __strong))block API_UNAVAILABLE(macCatalyst);
-- (void)replaceContentsInRange:(nonnull NSTextRange *)range withTextElements:(nullable NSArray<NSTextElement *> *)textElements API_UNAVAILABLE(macCatalyst);
-- (void)synchronizeToBackingStore:(nullable void (^)(NSError * _Nullable __strong))completionHandler API_UNAVAILABLE(macCatalyst);
+@property(readonly, strong) NSTextRange * _Nonnull documentRange;
+- (nullable id<NSTextLocation>)enumerateTextElementsFromLocation:(nullable id<NSTextLocation>)textLocation options:(NSTextContentManagerEnumerationOptions)options usingBlock:(nonnull BOOL (^)(NSTextElement * _Nonnull __strong))block;
+- (void)replaceContentsInRange:(nonnull NSTextRange *)range withTextElements:(nullable NSArray<NSTextElement *> *)textElements;
+- (void)synchronizeToBackingStore:(nullable void (^)(NSError * _Nullable __strong))completionHandler;
 @optional
-- (nullable id<NSTextLocation>)locationFromLocation:(nonnull id<NSTextLocation>)location withOffset:(NSInteger)offset API_UNAVAILABLE(macCatalyst);
-- (NSInteger)offsetFromLocation:(nonnull id<NSTextLocation>)from toLocation:(nonnull id<NSTextLocation>)to API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextRange *)adjustedRangeFromRange:(nonnull NSTextRange *)textRange forEditingTextSelection:(BOOL)forEditingTextSelection API_UNAVAILABLE(macCatalyst);
+- (nullable id<NSTextLocation>)locationFromLocation:(nonnull id<NSTextLocation>)location withOffset:(NSInteger)offset;
+- (NSInteger)offsetFromLocation:(nonnull id<NSTextLocation>)from toLocation:(nonnull id<NSTextLocation>)to;
+- (nullable NSTextRange *)adjustedRangeFromRange:(nonnull NSTextRange *)textRange forEditingTextSelection:(BOOL)forEditingTextSelection;
 @end
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextContentManagerDelegate<NSObject>
 @optional
-- (nullable NSTextElement *)textContentManager:(nonnull NSTextContentManager *)textContentManager textElementAtLocation:(nonnull id<NSTextLocation>)location API_UNAVAILABLE(macCatalyst);
-- (BOOL)textContentManager:(nonnull NSTextContentManager *)textContentManager shouldEnumerateTextElement:(nonnull NSTextElement *)textElement options:(NSTextContentManagerEnumerationOptions)options API_UNAVAILABLE(macCatalyst);
+- (nullable NSTextElement *)textContentManager:(nonnull NSTextContentManager *)textContentManager textElementAtLocation:(nonnull id<NSTextLocation>)location;
+- (BOOL)textContentManager:(nonnull NSTextContentManager *)textContentManager shouldEnumerateTextElement:(nonnull NSTextElement *)textElement options:(NSTextContentManagerEnumerationOptions)options;
 @end
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextContentStorageDelegate<NSTextContentManagerDelegate>
 @optional
-- (nullable NSTextParagraph *)textContentStorage:(nonnull NSTextContentStorage *)textContentStorage textParagraphWithRange:(NSRange)range API_UNAVAILABLE(macCatalyst);
+- (nullable NSTextParagraph *)textContentStorage:(nonnull NSTextContentStorage *)textContentStorage textParagraphWithRange:(NSRange)range;
 @end
+#endif
 
-extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotification API_UNAVAILABLE(macCatalyst);
+#if !TARGET_OS_IPHONE
+extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotification;
+#endif
 
+#if !TARGET_OS_IPHONE
 @protocol NSTextLayoutManagerDelegate<NSObject>
 @optional
-- (nonnull NSTextLayoutFragment *)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager textLayoutFragmentForLocation:(nonnull id<NSTextLocation>)location inTextElement:(nonnull NSTextElement *)textElement API_UNAVAILABLE(macCatalyst);
-- (BOOL)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager shouldBreakLineBeforeLocation:(nonnull id<NSTextLocation>)location hyphenating:(BOOL)hyphenating API_UNAVAILABLE(macCatalyst);
-- (nullable NSDictionary<NSAttributedStringKey,id> *)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager renderingAttributesForLink:(nonnull id)link atLocation:(nonnull id<NSTextLocation>)location defaultAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)renderingAttributes API_UNAVAILABLE(macCatalyst);
-- (void)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager cacheTextAttachmentViewProvider:(nonnull NSTextAttachmentViewProvider *)viewProvider forTextAttachment:(nonnull NSTextAttachment *)textAttachment API_UNAVAILABLE(macCatalyst);
-- (nullable NSTextAttachmentViewProvider *)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager retrieveCachedTextAttachmentViewProviderForTextAttachment:(nonnull NSTextAttachment *)attachment API_UNAVAILABLE(macCatalyst);
+- (nonnull NSTextLayoutFragment *)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager textLayoutFragmentForLocation:(nonnull id<NSTextLocation>)location inTextElement:(nonnull NSTextElement *)textElement;
+- (BOOL)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager shouldBreakLineBeforeLocation:(nonnull id<NSTextLocation>)location hyphenating:(BOOL)hyphenating;
+- (nullable NSDictionary<NSAttributedStringKey,id> *)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager renderingAttributesForLink:(nonnull id)link atLocation:(nonnull id<NSTextLocation>)location defaultAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)renderingAttributes;
+- (void)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager cacheTextAttachmentViewProvider:(nonnull NSTextAttachmentViewProvider *)viewProvider forTextAttachment:(nonnull NSTextAttachment *)textAttachment;
+- (nullable NSTextAttachmentViewProvider *)textLayoutManager:(nonnull NSTextLayoutManager *)textLayoutManager retrieveCachedTextAttachmentViewProviderForTextAttachment:(nonnull NSTextAttachment *)attachment;
 @end
+#endif
 
 @protocol NSWritingToolsCoordinatorDelegate<NSObject>
 @required
@@ -4695,31 +4909,45 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @end
 #endif
 
-@interface NSTextAttachment (AppKitProtocols) <NSTextAttachmentContainer, NSTextAttachmentLayout>
+#if !TARGET_OS_IPHONE
+@interface NSTextAttachment (AppKitMacProtocols) <NSTextAttachmentContainer, NSTextAttachmentLayout>
 @end
+#endif
 
-@interface NSTextContainer (AppKitProtocols) <NSTextLayoutOrientationProvider>
+#if !TARGET_OS_IPHONE
+@interface NSTextContainer (AppKitMacProtocols) <NSTextLayoutOrientationProvider>
 @end
+#endif
 
-@interface NSTextContentManager (AppKitProtocols) <NSSecureCoding, NSTextElementProvider>
+#if !TARGET_OS_IPHONE
+@interface NSTextContentManager (AppKitMacProtocols) <NSSecureCoding, NSTextElementProvider>
 @end
+#endif
 
-@interface NSTextContentStorage (AppKitProtocols) <NSTextStorageObserving>
+#if !TARGET_OS_IPHONE
+@interface NSTextContentStorage (AppKitMacProtocols) <NSTextStorageObserving>
 @end
+#endif
 
 #if !TARGET_OS_IPHONE
 @interface NSTextField (AppKitMacProtocols) <NSAccessibilityNavigableStaticText, NSTextContent, NSUserInterfaceValidations>
 @end
 #endif
 
-@interface NSTextLayoutFragment (AppKitProtocols) <NSTextViewportRenderingSurfaceKey>
+#if !TARGET_OS_IPHONE
+@interface NSTextLayoutFragment (AppKitMacProtocols) <NSTextViewportRenderingSurfaceKey>
 @end
+#endif
 
-@interface NSTextLayoutManager (AppKitProtocols) <NSSecureCoding, NSTextSelectionDataSource>
+#if !TARGET_OS_IPHONE
+@interface NSTextLayoutManager (AppKitMacProtocols) <NSSecureCoding, NSTextSelectionDataSource>
 @end
+#endif
 
-@interface NSTextTab (AppKitProtocols) <NSCoding>
+#if !TARGET_OS_IPHONE
+@interface NSTextTab (AppKitMacProtocols) <NSCoding>
 @end
+#endif
 
 @interface NSTextView (AppKitProtocols) <NSTextLayoutOrientationProvider, NSTextViewportLayoutControllerDelegate, NSTouchBarDelegate>
 @end

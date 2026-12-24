@@ -3,6 +3,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 @protocol NSTextStorageDelegate;
 @protocol NSTextStorageObserving;
 
@@ -74,5 +77,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Editing was processed.
 - (void)textStorage:(NSTextStorage *)textStorage didProcessEditing:(NSTextStorageEditActions)editedMask range:(NSRange)editedRange changeInLength:(NSInteger)delta;
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END

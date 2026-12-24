@@ -10,6 +10,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// A side, center or size of a view or layout guide that constraints can name.
 /// An anchor is immutable; the constraint factories make a constraint between
 /// it and another anchor of the same kind.
@@ -178,5 +181,7 @@ NS_SWIFT_UI_ACTOR
 
 /// A dictionary of the values under the names in the comma-separated list, the spaces round each name dropped; the list of values ends with nil. Raises NSInternalInconsistencyException when there are fewer values than names.
 extern NSDictionary<NSString *, id> *_NSDictionaryOfVariableBindings(NSString *commaSeparatedKeysString, id _Nullable firstValue, ...) API_UNAVAILABLE(macCatalyst);
+
+#endif
 
 NS_ASSUME_NONNULL_END

@@ -38,6 +38,8 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+// Mac Catalyst has this from UIKit's headers, as with the SDK: it is declared here for macOS only.
+#if !TARGET_OS_IPHONE
 /// What every object a nib makes is told once the nib's objects are connected.
 @interface NSObject (NSNibAwaking)
 
@@ -47,6 +49,7 @@ NS_SWIFT_UI_ACTOR
 - (void)prepareForInterfaceBuilder NS_SWIFT_UI_ACTOR;
 
 @end
+#endif
 
 /// The older way to make a nib's objects.
 @interface NSNib (NSDeprecated)

@@ -6,12 +6,17 @@
 // system's frameworks only; it is the record the additions are to be written
 // from, and is to run against this repository's too once they exist.
 //
+// The system's NSUIViewToolbarItem cannot be made without a running
+// application, so only its class is looked at here.
+//
 // The names the system gives its own bar button items follow the user's
 // language, so they are compared with each other, never with a spelling.
 
 #import <UIKit/UIKit.h>
 #import <AppKit/AppKit.h>
+#import <objc/runtime.h>
 #include <stdio.h>
+#include <string.h>
 
 static int failures = 0;
 
@@ -76,6 +81,34 @@ int main(void) {
         check(item.label.length > 0 && [item.title isEqualToString:item.label] && [item.toolTip isEqualToString:item.label] && item.image == nil,
               "a system item drawn as text has its name as label, title and help text, and no image");
 
+        // What decides the border and the target.
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.idle" barButtonItem:[[UIBarButtonItem alloc] initWithImage:star style:UIBarButtonItemStylePlain target:nil action:NULL]];
+        check(item.image != nil && item.isBordered && item.action == NULL, "an image with no action has a border all the same");
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.target" barButtonItem:[[UIBarButtonItem alloc] initWithTitle:@"Target" style:UIBarButtonItemStylePlain target:target action:NULL]];
+        check(item.target == nil && item.action == NULL && !item.isBordered, "a target with no action is not taken, and gives no border");
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.action" barButtonItem:[[UIBarButtonItem alloc] initWithTitle:@"Action" style:UIBarButtonItemStylePlain target:nil action:@selector(fire:)]];
+        check(item.target == nil && item.action == @selector(fire:) && item.isBordered, "an action with no target is taken, and gives a border");
+
+        // The toolbar item is made once: it does not follow the bar button item.
+        UIBarButtonItem *changing = [[UIBarButtonItem alloc] initWithTitle:@"Before" style:UIBarButtonItemStylePlain target:target action:@selector(fire:)];
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.changing" barButtonItem:changing];
+        changing.title = @"After";
+        check([item.label isEqualToString:@"Before"] && [item.title isEqualToString:@"Before"], "a later change of the bar button item's title is not taken");
+
+        // A system item keeps its own name, and is a menu toolbar item when it has a menu.
+        NSString *edit = [NSToolbarItem itemWithItemIdentifier:@"org.example.edit" barButtonItem:[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemEdit target:target action:@selector(fire:)]].label;
+        UIBarButtonItem *retitled = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemEdit target:target action:@selector(fire:)];
+        retitled.title = @"Mine";
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.retitled" barButtonItem:retitled];
+        check([item.label isEqualToString:edit] && [item.title isEqualToString:edit], "a system item given a title keeps its own name");
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.idleedit" barButtonItem:[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemEdit target:nil action:NULL]];
+        check(!item.isBordered, "a system item drawn as text has no border without an action");
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.idleadd" barButtonItem:[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd target:nil action:NULL]];
+        check(item.isBordered, "and one drawn as a symbol has one");
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.addmenu" barButtonItem:[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd menu:[UIMenu menuWithTitle:@"More" children:@[]]]];
+        check([item isMemberOfClass:[NSMenuToolbarItem class]] && item.image != nil && item.label.length > 0 && [item.title isEqualToString:@""],
+              "a system item with a menu is a menu toolbar item with the system item's image and name");
+
         // Spaces are not items.
         check(raises([[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:NULL]), "a flexible space raises an internal inconsistency exception");
         check(raises([[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFixedSpace target:nil action:NULL]), "and so does a fixed space");
@@ -128,6 +161,32 @@ int main(void) {
         check(touch.activityItemsConfiguration == nil, "a sharing Touch Bar item has no configuration");
         touch.activityItemsConfiguration = configuration;
         check(touch.activityItemsConfiguration == configuration, "and keeps the one it is given too");
+
+        // The toolbar item that shows a view: UIKit's own class, over AppKit's.
+        Class viewItem = NSClassFromString(@"NSUIViewToolbarItem");
+        check(viewItem != Nil && class_getSuperclass(viewItem) == [NSToolbarItem class], "NSUIViewToolbarItem is a toolbar item");
+        check([viewItem instancesRespondToSelector:@selector(initWithItemIdentifier:uiView:)] && [viewItem instancesRespondToSelector:@selector(uiView)]
+              && [viewItem instancesRespondToSelector:@selector(setUIView:)] && ![viewItem instancesRespondToSelector:NSSelectorFromString(@"setUiView:")],
+              "it has the initializer, and its view is set with setUIView:");
+        objc_property_t viewProperty = class_getProperty(viewItem, "uiView");
+        check(viewProperty && strcmp(property_getAttributes(viewProperty), "T@\"UIView\",&,N,SsetUIView:") == 0, "the view is a strong, nonatomic property with that setter");
+
+        // The sidebar separators a toolbar may list.
+        NSToolbarItemIdentifier primary = NSToolbarPrimarySidebarTrackingSeparatorItemIdentifier, supplementary = NSToolbarSupplementarySidebarTrackingSeparatorItemIdentifier;
+        check([primary isEqualToString:@"NSToolbarPrimarySidebarTrackingSeparatorItem"] && [supplementary isEqualToString:@"NSToolbarSupplementarySidebarTrackingSeparatorItem"],
+              "the tracking separators' identifiers are their names without the suffix");
+
+        // A responder provides a Touch Bar.
+        UIResponder *responder = [UIResponder new];
+        id<NSTouchBarProvider> provider = responder;
+        check([UIResponder conformsToProtocol:@protocol(NSTouchBarProvider)] && class_conformsToProtocol([UIResponder class], @protocol(NSTouchBarProvider)) && [UIView conformsToProtocol:@protocol(NSTouchBarProvider)],
+              "UIResponder adopts NSTouchBarProvider, itself and not through a superclass");
+        check(provider.touchBar == nil, "a responder makes no Touch Bar of its own");
+        NSTouchBar *bar = [NSTouchBar new];
+        responder.touchBar = bar;
+        check(provider.touchBar == bar, "and gives the one it is set");
+        responder.touchBar = nil;
+        check(provider.touchBar == nil, "until it is taken away");
     }
     if (failures == 0) printf("ok\n");
     return failures == 0 ? 0 : 1;

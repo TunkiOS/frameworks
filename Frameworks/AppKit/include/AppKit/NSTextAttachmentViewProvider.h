@@ -4,6 +4,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// Gives the view that shows an attachment in TextKit 2. Programs subclass
 /// it and make the view in `loadView`.
 API_UNAVAILABLE(macCatalyst) @interface NSTextAttachmentViewProvider : NSObject
@@ -26,5 +29,7 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextAttachmentViewProvider : NSObject
 /// The bounds of the attachment: the view's when tracked, zero otherwise.
 - (CGRect)attachmentBoundsForAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)proposedLineFragment position:(CGPoint)position NS_SWIFT_NAME(attachmentBounds(for:location:textContainer:proposedLineFragment:position:)) API_UNAVAILABLE(macCatalyst);
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END

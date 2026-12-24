@@ -4,6 +4,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// The sections of a collection's content and the items in each, by
 /// identifier, in order. Section identifiers are unique, and so are item
 /// identifiers across all sections. Naming a section or an item the
@@ -95,5 +98,9 @@ API_UNAVAILABLE(macCatalyst) NS_SWIFT_NAME(NSCollectionViewDiffableDataSourceRef
 /// The view the supplementary view provider makes.
 - (NSView *)collectionView:(NSCollectionView *)collectionView viewForSupplementaryElementOfKind:(NSCollectionViewSupplementaryElementKind)kind atIndexPath:(NSIndexPath *)indexPath;
 @end
+
+#else
+@class NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>;
+#endif
 
 NS_ASSUME_NONNULL_END

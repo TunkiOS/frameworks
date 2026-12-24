@@ -6,6 +6,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// An item of a text list: its marker, its contents and the items nested
 /// under it.
 API_UNAVAILABLE(macCatalyst) @interface NSTextListElement : NSTextParagraph
@@ -38,5 +41,7 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextListElement : NSTextParagraph
 /// The item this one is nested in, not retained.
 @property(readonly, weak, nullable) NSTextListElement *parentElement NS_SWIFT_NAME(parent) API_UNAVAILABLE(macCatalyst);
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END

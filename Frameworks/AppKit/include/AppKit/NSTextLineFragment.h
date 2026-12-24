@@ -4,6 +4,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// One line of a layout fragment: a range of an attributed string and,
 /// once laid out by a layout manager, where its glyphs are. A line a
 /// program makes itself has no geometry.
@@ -32,5 +35,7 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextLineFragment : NSObject <NSSecureC
 /// How far through its glyph the point is, from 0 to 1.
 - (CGFloat)fractionOfDistanceThroughGlyphForPoint:(CGPoint)point API_UNAVAILABLE(macCatalyst);
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END

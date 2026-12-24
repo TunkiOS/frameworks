@@ -3,6 +3,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// The attribute that holds the NSFont of a run of text.
 extern NSAttributedStringKey const NSFontAttributeName NS_SWIFT_NAME(font);
 /// The attribute that holds the NSParagraphStyle of a paragraph.
@@ -45,5 +48,9 @@ typedef NS_OPTIONS(NSInteger, NSUnderlineStyle) {
     /// Gaps between words only.
     NSUnderlineStyleByWord = 0x8000,
 };
+
+#else
+typedef NS_OPTIONS(NSInteger, NSUnderlineStyle);
+#endif
 
 NS_ASSUME_NONNULL_END

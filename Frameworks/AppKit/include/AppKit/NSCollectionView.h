@@ -148,6 +148,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+// Mac Catalyst has this from UIKit's headers, as with the SDK: it is declared here for macOS only.
+#if !TARGET_OS_IPHONE
 /// Index paths of a section and an item.
 @interface NSIndexPath (NSCollectionViewAdditions)
 
@@ -159,5 +161,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly) NSInteger section;
 
 @end
+#endif
 
 NS_ASSUME_NONNULL_END

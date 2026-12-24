@@ -14,6 +14,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 @protocol NSLayoutManagerDelegate;
 
 /// Turns the text of a text storage into lines inside text containers. It
@@ -334,5 +337,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)layoutManager:(nonnull NSLayoutManager *)layoutManager shouldSetLineFragmentRect:(inout nonnull NSRect *)lineFragmentRect lineFragmentUsedRect:(inout nonnull NSRect *)lineFragmentUsedRect baselineOffset:(inout nonnull CGFloat *)baselineOffset inTextContainer:(nonnull NSTextContainer *)textContainer forGlyphRange:(NSRange)glyphRange;
 - (nullable NSDictionary<NSAttributedStringKey,id> *)layoutManager:(nonnull NSLayoutManager *)layoutManager shouldUseTemporaryAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attrs forDrawingToScreen:(BOOL)toScreen atCharacterIndex:(NSUInteger)charIndex effectiveRange:(nullable NSRangePointer)effectiveCharRange;
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END

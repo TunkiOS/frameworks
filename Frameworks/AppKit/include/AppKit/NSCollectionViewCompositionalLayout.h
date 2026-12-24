@@ -8,6 +8,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// The block a compositional layout asks for the description of each section.
 typedef NSCollectionLayoutSection * _Nullable (^NSCollectionViewCompositionalLayoutSectionProvider)(NSInteger section, id<NSCollectionLayoutEnvironment>);
 /// The block a custom group asks for the frames of its items.
@@ -226,5 +229,7 @@ API_UNAVAILABLE(macCatalyst) @interface NSCollectionLayoutAnchor : NSObject <NSC
 /// Whether the offset is a share of the view's size.
 @property (readonly) BOOL isFractionalOffset API_UNAVAILABLE(macCatalyst);
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END
