@@ -4,6 +4,10 @@
 #import <UIKit/UIResponder.h>
 #import <UIKit/UIEvent.h>
 #import <UIKit/UIColor.h>
+#import <CoreLocation/CLBody.h>
+#if __has_include(<CoreMotion/CMBody.h>)
+#import <CoreMotion/CMBody.h>
+#endif
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -199,5 +203,17 @@ NS_SWIFT_UI_ACTOR
 - (void)_compatSetOwningResponder:(nullable UIResponder *)responder;
 
 @end
+
+/// A view can stand for a body whose location Core Location reports. The
+/// protocol asks for nothing, so the adoption only marks the class.
+@interface UIView (CLBodyIdentifiable) <CLBodyIdentifiable>
+@end
+
+#if __has_include(<CoreMotion/CMBody.h>)
+/// A view can stand for a body whose motion Core Motion reports. Like the
+/// Core Location protocol, this one asks for nothing.
+@interface UIView (CMBodyIdentifiable) <CMBodyIdentifiable>
+@end
+#endif
 
 NS_ASSUME_NONNULL_END

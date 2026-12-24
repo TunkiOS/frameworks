@@ -1,2 +1,4 @@
 UIKitPrivate
 QuartzCore
+CoreLocation
+CoreMotion
