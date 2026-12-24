@@ -839,12 +839,12 @@ int main(int argc, char **argv) {
             bar.attributes = kThemeTrackShowThumb;
             bar.enableState = kThemeTrackActive;
             bar.trackInfo.scrollbar.viewsize = 10;
-            RgnHandle thumb = NewRgn();
+            RgnHandle thumbShape = NewRgn();
             Rect thumbBounds = { 0, 0, 0, 0 }, barTrack = { 0, 0, 0, 0 };
             AppearancePartCode onThumb = 0, onArrow = 0;
             Boolean tracked = DrawThemeTrack(&bar, NULL, NULL, NULL) == noError
-                && GetThemeTrackThumbRgn(&bar, thumb) == noError;
-            GetRegionBounds(thumb, &thumbBounds);
+                && GetThemeTrackThumbRgn(&bar, thumbShape) == noError;
+            GetRegionBounds(thumbShape, &thumbBounds);
             Point thumbCenter = { (short)((thumbBounds.top + thumbBounds.bottom) / 2), 8 };
             Boolean hitThumb = HitTestThemeTrack(&bar, thumbCenter, &onThumb) && onThumb == kAppearancePartIndicator;
             Boolean hitArrow = HitTestThemeScrollBarArrows(&bar.bounds, kThemeTrackActive, 0, false, (Point){ 155, 8 },
@@ -855,7 +855,7 @@ int main(int argc, char **argv) {
                 printf("HitTestThemeTrack: the scroll bar's parts are wrong\n");
                 failures++;
             }
-            DisposeRgn(thumb);
+            DisposeRgn(thumbShape);
             Rect frameContent = { 40, 20, 140, 220 }, closeBounds = { 0, 0, 0, 0 };
             ThemeWindowMetrics metrics = { sizeof metrics, 0, 40, 0, 0, 0 };
             ThemeWindowAttributes framed = kThemeWindowHasCloseBox | kThemeWindowHasTitleText;
