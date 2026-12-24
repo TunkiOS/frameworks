@@ -19,3 +19,96 @@ Classes:
   SwiftImportAsNonGeneric: true
 - Name: UICollectionViewDiffableDataSourceSectionSnapshotHandlers
   SwiftImportAsNonGeneric: true
+# The deprecated spellings of underline patterns and writing directions are
+# for Objective-C only; Swift has the NSUnderlineStyle and NSWritingDirection
+# cases.
+Globals:
+- Name: NSUnderlinePatternSolid
+  Availability: nonswift
+- Name: NSUnderlinePatternDot
+  Availability: nonswift
+- Name: NSUnderlinePatternDash
+  Availability: nonswift
+- Name: NSUnderlinePatternDashDot
+  Availability: nonswift
+- Name: NSUnderlinePatternDashDotDot
+  Availability: nonswift
+- Name: NSUnderlineByWord
+  Availability: nonswift
+- Name: UITextWritingDirectionNatural
+  Availability: nonswift
+- Name: UITextWritingDirectionLeftToRight
+  Availability: nonswift
+- Name: UITextWritingDirectionRightToLeft
+  Availability: nonswift
+# Swift reaches the geometry helpers as initializers and properties of their
+# types, and compares with ==. CGRect and NSCoder belong to other modules, so
+# the overlay gives CGRect.inset(by:) and NSCoder's string(for:), cgPoint(for:)
+# and the like itself, over the C functions made private here.
+Functions:
+- Name: UIInterfaceOrientationIsPortrait
+  SwiftName: "getter:UIInterfaceOrientation.isPortrait(self:)"
+- Name: UIInterfaceOrientationIsLandscape
+  SwiftName: "getter:UIInterfaceOrientation.isLandscape(self:)"
+- Name: UIDeviceOrientationIsPortrait
+  SwiftName: "getter:UIDeviceOrientation.isPortrait(self:)"
+- Name: UIDeviceOrientationIsLandscape
+  SwiftName: "getter:UIDeviceOrientation.isLandscape(self:)"
+- Name: UIDeviceOrientationIsFlat
+  SwiftName: "getter:UIDeviceOrientation.isFlat(self:)"
+- Name: UIDeviceOrientationIsValidInterfaceOrientation
+  SwiftName: "getter:UIDeviceOrientation.isValidInterfaceOrientation(self:)"
+- Name: UIEdgeInsetsMake
+  SwiftName: "UIEdgeInsets.init(top:left:bottom:right:)"
+- Name: NSDirectionalEdgeInsetsMake
+  SwiftName: "NSDirectionalEdgeInsets.init(top:leading:bottom:trailing:)"
+- Name: UIOffsetMake
+  SwiftName: "UIOffset.init(horizontal:vertical:)"
+- Name: UIFloatRangeMake
+  SwiftName: "UIFloatRange.init(minimum:maximum:)"
+- Name: UIEdgeInsetsEqualToEdgeInsets
+  SwiftPrivate: true
+- Name: NSDirectionalEdgeInsetsEqualToDirectionalEdgeInsets
+  SwiftPrivate: true
+- Name: UIOffsetEqualToOffset
+  SwiftPrivate: true
+- Name: UIFloatRangeIsEqualToRange
+  SwiftPrivate: true
+- Name: UIEdgeInsetsInsetRect
+  SwiftPrivate: true
+- Name: UIFloatRangeIsInfinite
+  SwiftName: "getter:UIFloatRange.isInfinite(self:)"
+- Name: NSStringFromCGPoint
+  SwiftPrivate: true
+- Name: NSStringFromCGVector
+  SwiftPrivate: true
+- Name: NSStringFromCGSize
+  SwiftPrivate: true
+- Name: NSStringFromCGRect
+  SwiftPrivate: true
+- Name: NSStringFromCGAffineTransform
+  SwiftPrivate: true
+- Name: NSStringFromUIEdgeInsets
+  SwiftPrivate: true
+- Name: NSStringFromDirectionalEdgeInsets
+  SwiftPrivate: true
+- Name: NSStringFromUIOffset
+  SwiftPrivate: true
+- Name: CGPointFromString
+  SwiftPrivate: true
+- Name: CGVectorFromString
+  SwiftPrivate: true
+- Name: CGSizeFromString
+  SwiftPrivate: true
+- Name: CGRectFromString
+  SwiftPrivate: true
+- Name: CGAffineTransformFromString
+  SwiftPrivate: true
+- Name: UIEdgeInsetsFromString
+  SwiftPrivate: true
+- Name: NSDirectionalEdgeInsetsFromString
+  SwiftPrivate: true
+- Name: UIOffsetFromString
+  SwiftPrivate: true
+- Name: UIPointerAccessoryPositionMake
+  SwiftPrivate: true
