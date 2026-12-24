@@ -21,7 +21,6 @@ HIObjectRef (AXUIElementGetHIObject)(AXUIElementRef inUIElement) { HIToolboxPlac
 void (AXUIElementGetIdentifier)(AXUIElementRef inUIElement, UInt64 *outIdentifier) { HIToolboxPlaceholder(__func__); }
 OSStatus (AddDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty) { return unimplemented; }
 OSStatus (AddDataBrowserListViewColumn)(ControlRef browser, DataBrowserListViewColumnDesc *columnDesc, DataBrowserTableViewColumnIndex position) { return unimplemented; }
-OSErr (AddDragItemFlavor)(DragRef theDrag, DragItemRef theItemRef, FlavorType theType, const void *dataPtr, Size dataSize, FlavorFlags theFlags) { return unimplemented; }
 OSErr (AdvanceKeyboardFocus)(WindowRef inWindow) { return unimplemented; }
 void (AppendDITL)(DialogRef theDialog, Handle theHandle, DITLMethod method) { HIToolboxPlaceholder(__func__); }
 OSErr (AppendDialogItemList)(DialogRef dialog, SInt16 ditlID, DITLMethod method) { return unimplemented; }
@@ -33,7 +32,6 @@ CGrafPtr (BeginQDContextForApplicationDockTile)(void) { HIToolboxPlaceholder(__f
 OSStatus (BeginThemeDragSound)(ThemeDragSoundKind kind) { return unimplemented; }
 OSStatus (BeginWindowProxyDrag)(WindowRef window, DragRef *outNewDrag, RgnHandle outDragOutlineRgn) { return unimplemented; }
 OSErr (CanDocBeOpened)(const FSSpec *targetDocument, short appVRefNumHint, OSType appSignature, const FileType *nativeTypes, Boolean onlyNative, DocOpenMethod *howToOpen, FileTranslationSpec *howToTranslate) { return unimplemented; }
-OSErr (ChangeDragBehaviors)(DragRef theDrag, DragBehaviors inBehaviorsToSet, DragBehaviors inBehaviorsToClear) { return unimplemented; }
 OSStatus (ChangeMouseTrackingRegion)(MouseTrackingRef inMouseRef, RgnHandle inRegion, RgnHandle inClip) { return unimplemented; }
 OSStatus (ClipMouseTrackingRegion)(MouseTrackingRef inMouseRef, RgnHandle inRegion) { return unimplemented; }
 OSStatus (ClipWindowMouseTrackingRegions)(WindowRef inWindow, OSType inSignature, RgnHandle inClip) { return unimplemented; }
@@ -43,8 +41,6 @@ OSStatus (CloseStandardSheet)(DialogRef inSheet, UInt32 inResultCommand) { retur
 OSStatus (CopyDataBrowserEditText)(ControlRef browser, CFStringRef *text) { return unimplemented; }
 OSStatus (CopyMenuItemData)(MenuRef inMenu, MenuItemID inItem, Boolean inIsCommandID, MenuItemDataPtr ioData) { return unimplemented; }
 OSStatus (CopyServicesMenuCommandKeys)(CFArrayRef *outCommandKeyArray) { return unimplemented; }
-OSErr (CountDragItemFlavors)(DragRef theDrag, DragItemRef theItemRef, UInt16 *numFlavors) { return unimplemented; }
-OSErr (CountDragItems)(DragRef theDrag, UInt16 *numItems) { return unimplemented; }
 OSStatus (CreateBevelButtonControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlBevelThickness thickness, ControlBevelButtonBehavior behavior, ControlButtonContentInfoPtr info, MenuID menuID, ControlBevelButtonMenuBehavior menuBehavior, ControlBevelButtonMenuPlacement menuPlacement, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateCGImageFromPixMaps)(PixMapHandle inImage, PixMapHandle inMask, CGImageRef *outImage) { return unimplemented; }
 OSStatus (CreateChasingArrowsControl)(WindowRef window, const Rect *boundsRect, ControlRef *outControl) { return unimplemented; }
@@ -148,7 +144,6 @@ void (DisposeDataBrowserPostProcessDragUPP)(DataBrowserPostProcessDragUPP userUP
 void (DisposeDataBrowserReceiveDragUPP)(DataBrowserReceiveDragUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeDataBrowserSelectContextualMenuUPP)(DataBrowserSelectContextualMenuUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeDataBrowserTrackingUPP)(DataBrowserTrackingUPP userUPP) { HIToolboxPlaceholder(__func__); }
-OSErr (DisposeDrag)(DragRef theDrag) { return unimplemented; }
 void (DisposeDragDrawingUPP)(DragDrawingUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeDragInputUPP)(DragInputUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeDragReceiveHandlerUPP)(DragReceiveHandlerUPP userUPP) { HIToolboxPlaceholder(__func__); }
@@ -198,8 +193,6 @@ void (DisposeWidthHookUPP)(WidthHookUPP userUPP) { HIToolboxPlaceholder(__func__
 void (DisposeWindowPaintUPP)(WindowPaintUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeWindowTitleDrawingUPP)(WindowTitleDrawingUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DragControl)(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis) { HIToolboxPlaceholder(__func__); }
-OSErr (DragPostScroll)(DragRef theDrag) { return unimplemented; }
-OSErr (DragPreScroll)(DragRef theDrag, SInt16 dH, SInt16 dV) { return unimplemented; }
 OSErr (DumpControlHierarchy)(WindowRef inWindow, const FSSpec *inDumpFile) { return unimplemented; }
 Boolean (EnableDataBrowserEditCommand)(ControlRef browser, DataBrowserEditCommand command) { HIToolboxPlaceholder(__func__); }
 OSStatus (EndAppModalStateForWindow)(WindowRef inWindow) { return unimplemented; }
@@ -282,23 +275,11 @@ OSStatus (GetDataBrowserViewStyle)(ControlRef browser, DataBrowserViewStyle *sty
 TEHandle (GetDialogTextEditHandle)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetDialogTimeout)(DialogRef inDialog, DialogItemIndex *outButtonToPress, UInt32 *outSecondsToWait, UInt32 *outSecondsRemaining) { return unimplemented; }
 OSErr (GetDocumentKindString)(short docVRefNum, OSType docType, OSType docCreator, Str63 kindString) { return unimplemented; }
-OSStatus (GetDragAllowableActions)(DragRef theDrag, DragActions *outActions) { return unimplemented; }
-OSErr (GetDragAttributes)(DragRef theDrag, DragAttributes *flags) { return unimplemented; }
-OSStatus (GetDragDropAction)(DragRef theDrag, DragActions *outAction) { return unimplemented; }
 OSErr (GetDragHiliteColor)(WindowRef window, RGBColor *color) { return unimplemented; }
-OSErr (GetDragItemBounds)(DragRef theDrag, DragItemRef theItemRef, Rect *itemBounds) { return unimplemented; }
-OSErr (GetDragItemReferenceNumber)(DragRef theDrag, UInt16 theIndex, DragItemRef *theItemRef) { return unimplemented; }
-OSErr (GetDragModifiers)(DragRef theDrag, SInt16 *modifiers, SInt16 *mouseDownModifiers, SInt16 *mouseUpModifiers) { return unimplemented; }
-OSErr (GetDragMouse)(DragRef theDrag, Point *mouse, Point *globalPinnedMouse) { return unimplemented; }
-OSErr (GetDragOrigin)(DragRef theDrag, Point *globalInitialMouse) { return unimplemented; }
 OSStatus (GetDragPasteboard)(DragRef inDrag, PasteboardRef *outPasteboard) { return unimplemented; }
 OSErr (GetDropLocation)(DragRef theDrag, AEDesc *dropLocation) { return unimplemented; }
 short (GetFileTranslationPaths)(const FSSpec *srcDocument, FileType dstDocType, unsigned short maxResultCount, FileTranslationSpecArrayPtr resultBuffer) { HIToolboxPlaceholder(__func__); }
 OSErr (GetFileTypesThatAppCanNativelyOpen)(short appVRefNumHint, OSType appSignature, FileType *nativeTypes) { return unimplemented; }
-OSErr (GetFlavorData)(DragRef theDrag, DragItemRef theItemRef, FlavorType theType, void *dataPtr, Size *dataSize, UInt32 dataOffset) { return unimplemented; }
-OSErr (GetFlavorDataSize)(DragRef theDrag, DragItemRef theItemRef, FlavorType theType, Size *dataSize) { return unimplemented; }
-OSErr (GetFlavorFlags)(DragRef theDrag, DragItemRef theItemRef, FlavorType theType, FlavorFlags *theFlags) { return unimplemented; }
-OSErr (GetFlavorType)(DragRef theDrag, DragItemRef theItemRef, UInt16 theIndex, FlavorType *theType) { return unimplemented; }
 OSStatus (GetFontFamilyFromMenuSelection)(MenuRef menu, MenuItemIndex item, FMFontFamily *outFontFamily, FMFontStyle *outStyle) { return unimplemented; }
 OSErr (GetImageWellContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr outContent) { return unimplemented; }
 ComponentResult (GetInputModePaletteMenu)(ComponentInstance inInstance, UInt32 inItemID, CFArrayRef *outMenuItemsArray) { HIToolboxPlaceholder(__func__); }
@@ -610,15 +591,12 @@ OSStatus (HandleControlDragReceive)(ControlRef inControl, DragReference inDrag) 
 OSStatus (HandleControlDragTracking)(ControlRef inControl, DragTrackingMessage inMessage, DragReference inDrag, Boolean *outLikesDrag) { return unimplemented; }
 ControlPartCode (HandleControlKey)(ControlRef inControl, SInt16 inKeyCode, SInt16 inCharCode, EventModifiers inModifiers) { HIToolboxPlaceholder(__func__); }
 OSStatus (HandleControlSetCursor)(ControlRef control, Point localPoint, EventModifiers modifiers, Boolean *cursorWasSet) { return unimplemented; }
-OSErr (HideDragHilite)(DragRef theDrag) { return unimplemented; }
 OSStatus (InitDataBrowserCallbacks)(DataBrowserCallbacks *callbacks) { return unimplemented; }
 OSStatus (InitDataBrowserCustomCallbacks)(DataBrowserCustomCallbacks *callbacks) { return unimplemented; }
 ComponentResult (InputModePaletteItemHit)(ComponentInstance inInstance, UInt32 inItemID, UInt32 inItemState) { HIToolboxPlaceholder(__func__); }
 OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box) { return unimplemented; }
 OSStatus (InstallEventLoopIdleTimer)(EventLoopRef inEventLoop, EventTimerInterval inDelay, EventTimerInterval inInterval, EventLoopIdleTimerUPP inTimerProc, void *inTimerData, EventLoopTimerRef *outTimer) { return unimplemented; }
-OSErr (InstallReceiveHandler)(DragReceiveHandlerUPP receiveHandler, WindowRef theWindow, void *handlerRefCon) { return unimplemented; }
 OSStatus (InstallStandardEventHandler)(EventTargetRef inTarget) { return unimplemented; }
-OSErr (InstallTrackingHandler)(DragTrackingHandlerUPP trackingHandler, WindowRef theWindow, void *handlerRefCon) { return unimplemented; }
 OSStatus (InstallWindowContentPaintProc)(WindowRef window, WindowPaintUPP paintProc, WindowPaintProcOptions options, void *refCon) { return unimplemented; }
 Boolean (InvokeAEFilterUPP)(EventRecord *theEvent, SInt32 returnID, AETransactionID transactionID, const AEAddressDesc *sender, AEFilterUPP userUPP) { HIToolboxPlaceholder(__func__); }
 Boolean (InvokeAEIdleUPP)(EventRecord *theEvent, SInt32 *sleepTime, RgnHandle *mouseRgn, AEIdleUPP userUPP) { HIToolboxPlaceholder(__func__); }
@@ -769,7 +747,6 @@ DataBrowserPostProcessDragUPP (NewDataBrowserPostProcessDragUPP)(DataBrowserPost
 DataBrowserReceiveDragUPP (NewDataBrowserReceiveDragUPP)(DataBrowserReceiveDragProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 DataBrowserSelectContextualMenuUPP (NewDataBrowserSelectContextualMenuUPP)(DataBrowserSelectContextualMenuProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 DataBrowserTrackingUPP (NewDataBrowserTrackingUPP)(DataBrowserTrackingProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
-OSErr (NewDrag)(DragRef *theDrag) { return unimplemented; }
 DragDrawingUPP (NewDragDrawingUPP)(DragDrawingProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 DragInputUPP (NewDragInputUPP)(DragInputProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 DragReceiveHandlerUPP (NewDragReceiveHandlerUPP)(DragReceiveHandlerProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
@@ -833,9 +810,7 @@ OSStatus (ReleaseWindowMouseTrackingRegions)(WindowRef inWindow, OSType inSignat
 OSStatus (RemoveDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty) { return unimplemented; }
 OSStatus (RemoveDataBrowserTableViewColumn)(ControlRef browser, DataBrowserTableViewColumnID column) { return unimplemented; }
 OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData) { return unimplemented; }
-OSErr (RemoveReceiveHandler)(DragReceiveHandlerUPP receiveHandler, WindowRef theWindow) { return unimplemented; }
 OSStatus (RemoveStandardEventHandler)(EventTargetRef inTarget) { return unimplemented; }
-OSErr (RemoveTrackingHandler)(DragTrackingHandlerUPP trackingHandler, WindowRef theWindow) { return unimplemented; }
 OSStatus (RestoreApplicationDockTileImage)(void) { return unimplemented; }
 OSStatus (RetainMouseTrackingRegion)(MouseTrackingRef inMouseRef) { return unimplemented; }
 OSStatus (RevealDataBrowserItem)(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID propertyID, DataBrowserRevealOptions options) { return unimplemented; }
@@ -912,16 +887,6 @@ OSStatus (SetDataBrowserViewStyle)(ControlRef browser, DataBrowserViewStyle styl
 void (SetDialogFont)(SInt16 fontNum) { HIToolboxPlaceholder(__func__); }
 OSStatus (SetDialogTimeout)(DialogRef inDialog, DialogItemIndex inButtonToPress, UInt32 inSecondsToWait) { return unimplemented; }
 OSErr (SetDisclosureTriangleLastValue)(HIViewRef inDisclosureTriangle, SInt16 inValue) { return unimplemented; }
-OSStatus (SetDragAllowableActions)(DragRef theDrag, DragActions inActions, Boolean isLocal) { return unimplemented; }
-OSErr (SetDragDrawingProc)(DragRef theDrag, DragDrawingUPP drawingProc, void *dragDrawingRefCon) { return unimplemented; }
-OSStatus (SetDragDropAction)(DragRef theDrag, DragActions inAction) { return unimplemented; }
-OSErr (SetDragImage)(DragRef inDrag, PixMapHandle inImagePixMap, RgnHandle inImageRgn, Point inImageOffsetPt, DragImageFlags inImageFlags) { return unimplemented; }
-OSStatus (SetDragImageWithCGImage)(DragRef inDrag, CGImageRef inCGImage, const HIPoint *inImageOffsetPt, DragImageFlags inImageFlags) { return unimplemented; }
-OSErr (SetDragInputProc)(DragRef theDrag, DragInputUPP inputProc, void *dragInputRefCon) { return unimplemented; }
-OSErr (SetDragItemBounds)(DragRef theDrag, DragItemRef theItemRef, const Rect *itemBounds) { return unimplemented; }
-OSErr (SetDragItemFlavorData)(DragRef theDrag, DragItemRef theItemRef, FlavorType theType, const void *dataPtr, Size dataSize, UInt32 dataOffset) { return unimplemented; }
-OSErr (SetDragMouse)(DragRef theDrag, Point globalPinnedMouse) { return unimplemented; }
-OSErr (SetDragSendProc)(DragRef theDrag, DragSendDataUPP sendProc, void *dragSendRefCon) { return unimplemented; }
 OSErr (SetDropLocation)(DragRef theDrag, const AEDesc *dropLocation) { return unimplemented; }
 OSErr (SetImageWellContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr inContent) { return unimplemented; }
 OSErr (SetImageWellTransform)(ControlRef inButton, IconTransformType inTransform) { return unimplemented; }
@@ -945,7 +910,6 @@ OSStatus (SetWindowDockTileMenu)(WindowRef inWindow, MenuRef inMenu) { return un
 OSStatus (SetWindowMouseTrackingRegionsEnabled)(WindowRef inWindow, OSType inSignature, Boolean inEnabled) { return unimplemented; }
 OSStatus (SetWindowToolbar)(WindowRef inWindow, HIToolbarRef inToolbar) { return unimplemented; }
 void (ShortenDITL)(DialogRef theDialog, DialogItemIndex numberItems) { HIToolboxPlaceholder(__func__); }
-OSErr (ShowDragHilite)(DragRef theDrag, RgnHandle hiliteFrame, Boolean inside) { return unimplemented; }
 OSStatus (ShowHideWindowToolbar)(WindowRef inWindow, Boolean inShow, Boolean inAnimate) { return unimplemented; }
 OSErr (SizeDialogItem)(DialogRef inDialog, DialogItemIndex inItemNo, SInt16 inWidth, SInt16 inHeight) { return unimplemented; }
 OSStatus (SortDataBrowserContainer)(ControlRef browser, DataBrowserItemID container, Boolean sortChildren) { return unimplemented; }
@@ -979,7 +943,6 @@ OSStatus (TXNSetDataFromFile)(TXNObject iTXNObject, SInt16 iFileRefNum, OSType i
 TXNVersionValue (TXNVersionInformation)(TXNFeatureBits *oFeatureFlags) { HIToolboxPlaceholder(__func__); }
 OSStatus (TXNWriteRangeToCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFDictionaryRef iDocumentAttributes, CFURLRef iFileURL) { return unimplemented; }
 void (TXNZoomWindow)(TXNObject iTXNObject, SInt16 iPart) { HIToolboxPlaceholder(__func__); }
-OSErr (TrackDrag)(DragRef theDrag, const EventRecord *theEvent, RgnHandle theRegion) { return unimplemented; }
 OSStatus (TrackMouseLocation)(GrafPtr inPort, Point *outPt, MouseTrackingResult *outResult) { return unimplemented; }
 OSStatus (TrackMouseLocationWithOptions)(GrafPtr inPort, OptionBits inOptions, EventTimeout inTimeout, Point *outPt, UInt32 *outModifiers, MouseTrackingResult *outResult) { return unimplemented; }
 OSStatus (TrackMouseRegion)(GrafPtr inPort, RgnHandle inRegion, Boolean *ioWasInRgn, MouseTrackingResult *outResult) { return unimplemented; }
@@ -993,10 +956,8 @@ Boolean (TypeSelectNewKey)(const EventRecord *theEvent, TypeSelectRecord *tsr) {
 OSStatus (UnregisterToolboxObjectClass)(ToolboxObjectClassRef inClassRef) { return unimplemented; }
 OSStatus (UpdateCollapsedWindowDockTile)(WindowRef inWindow) { return unimplemented; }
 OSStatus (UpdateDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty, DataBrowserPropertyID propertyID) { return unimplemented; }
-OSErr (UpdateDragHilite)(DragRef theDrag, RgnHandle updateRgn) { return unimplemented; }
 OSStatus (UpdateStandardFontMenu)(MenuRef menu, ItemCount *outHierMenuCount) { return unimplemented; }
 OSErr (UpdateTranslationProgress)(TranslationRefNum refNum, short percentDone, Boolean *canceled) { return unimplemented; }
-Boolean (WaitMouseMoved)(Point initialGlobalMouse) { HIToolboxPlaceholder(__func__); }
 OSStatus (WindowPathSelect)(WindowRef window, MenuRef menu, SInt32 *outMenuResult) { return unimplemented; }
 OSErr (ZoomRects)(const Rect *fromRect, const Rect *toRect, SInt16 zoomSteps, ZoomAcceleration acceleration) { return unimplemented; }
 OSErr (ZoomRegion)(RgnHandle region, Point zoomDistance, SInt16 zoomSteps, ZoomAcceleration acceleration) { return unimplemented; }
