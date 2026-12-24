@@ -937,27 +937,44 @@ Catalyst target as its variant. The same headers serve Catalyst programs as the
 SDK's do: `NSColor` and what names it, and the appearance customization members,
 are unavailable there; the toolbar item's image and tint, and the placeholders
 that name an image or a color, are of UIKit's types there; and the protocols
-the SDK leaves out on Catalyst are adopted under `#if !TARGET_OS_IPHONE`. The
-placeholder generator marks its declarations by the SDK's Catalyst scans:
-AppKit's, and UIKit's for the text system, which the SDK declares in UIKit on
-Catalyst, so that a text class keeps the protocols it adopts there.
+the SDK leaves out on Catalyst are adopted under `#if !TARGET_OS_IPHONE`.
+
+The types the SDK's AppKit and UIKit share are declared here for macOS only,
+under `#if !TARGET_OS_IPHONE`, as the SDK's AppKit headers do: the text system
+(`NSLayoutManager`, `NSTextStorage`, `NSTextContainer`, the TextKit 2 classes,
+`NSParagraphStyle`, `NSTextTab`, `NSTextList`, the text tables, `NSShadow`,
+`NSTextAttachment`, string drawing and the attributed-string keys and document
+reading), Auto Layout (`NSLayoutConstraint` and the anchors), the
+`NSCollectionLayout…` classes, `NSDiffableDataSourceSnapshot`, `NSDataAsset`,
+`NSAdaptiveImageGlyph`, `NSDirectionalEdgeInsets` and their enumerations, and
+the members both frameworks add to Foundation's classes (the index path's
+section and item, `awakeFromNib`, the item provider's presentation size, the
+Core Image color of a color). A Catalyst program has all of these from UIKit's
+headers, and one declaration of each. Where a declaration that stays visible
+on Catalyst names one of them, the class or the enumeration is named ahead
+(an enumeration with the width UIKit gives it), so `AppKit.h` still compiles
+alone there. The placeholder generator does the same for what it writes, by
+the SDK's Catalyst scans: what UIKit's scan declares and AppKit's does not is
+for macOS only.
 Catalyst programs still see more of the hand-written headers than the SDK
-shows them (most of AppKit is unavailable on Catalyst in the SDK), and less of
-21 classes Catalyst has from UIKit that the hand-written headers mark
-unavailable there (`NSTextLayoutFragment`, `NSTextElement`, `NSTextSelection`,
-the `NSCollectionLayout…` classes and others); neither is
+shows them (most of AppKit is unavailable on Catalyst in the SDK); that is not
 counted above. `Scripts/test-appkit-catalyst.sh` compiles `AppKit.h` for Mac
-Catalyst, as text and as a module, compiles `Tests/CatalystAdoptions.m` (the
-protocols the classes adopt there) against the SDK's headers and these, and
+Catalyst, as text and as a module, compiles it together with this
+repository's `UIKit.h` in either order, as text and as modules, compiles
+`Tests/CatalystAdoptions.m` (the protocols the classes adopt there) against
+the SDK's headers and these, each with its UIKit's header first, and
 runs `Tests/CatalystABI.m` (toolbar and Touch Bar items) there with the
 system's AppKit and with this one.
 
-One thing a Catalyst program cannot do yet is use these headers together with
-this repository's UIKit. The SDK's AppKit and UIKit take the text system, Auto
-Layout, the diffable snapshots and the other types they share from one set of
-declarations; here each framework declares and implements its own, and the
-two sets differ (members, attributes, adopted protocols), so a compiler shown
-both stops at more than 80 of them, and a process with both loaded has two
-classes of each name. Until the shared types have one home under both
-frameworks, UIKit's Catalyst additions to AppKit's classes (see UIKit's
-README) cannot be built over this AppKit.
+The headers can now be used together with this repository's UIKit; the two
+binaries cannot be loaded together yet. Each implements the shared classes,
+and the Objective-C runtime gives a class name to the first image that
+registers it, which is AppKit, the one UIKit would be linked to: an archive or
+any other lookup by name then gives UIKit code AppKit's `NSParagraphStyle` or
+`NSShadow`. The SDK's `.tbd` files show how the system avoids this: neither
+framework's own binary has the classes. The text system is UIFoundation's and
+the collection layouts and the diffable snapshot CollectionViewCore's, two
+libraries AppKit and UIKit both re-export, and the constraints and anchors are
+listed under Foundation. Until this repository has one implementation
+of them under both frameworks, UIKit's Catalyst additions to AppKit's classes
+(see UIKit's README) cannot be linked over this AppKit.
