@@ -902,8 +902,10 @@ as obsoleted names that point to them, as the SDK's renaming does. For the
 same reason `NSTextAlignmentToCTTextAlignment` still has its C name in Swift,
 where the SDK has `CTTextAlignment.init(_:)`; that one is not written yet.
 `UIGeometry.h` brings in the insets and
-offsets, `UIPointerAccessory.h` declares the pointer accessory, and
-`UI_USER_INTERFACE_IDIOM()` gives the device's idiom.
+offsets, `UIPointerAccessory.h` declares the pointer accessory,
+`NSAttributedString.h` declares `NSUnderlineStyle` and its older names, and
+`UI_USER_INTERFACE_IDIOM()` gives the device's idiom. The helpers and
+constants carry the SDK's availability.
 `Tests/GeometryFunctionNameTests.swift` and `Scripts/test-uikit-headers.sh`
 (Objective-C programs and Swift `-verify` checks in `Tests/Headers`, run
 against the SDK's UIKit and this one) pin them.
@@ -1562,19 +1564,16 @@ does.
 
 Declarations reported missing:
 
-- **The scan's view of static inline functions and constants.** The
-  `UIEdgeInsets`, `UIOffset`, `UIDirectionalEdgeInsets`, orientation and
-  pointer accessory functions, `UI_USER_INTERFACE_IDIOM`, and the
-  `UILayoutPriority…`, `UIFocusGroupPriority…`, `UIStackViewSpacing…`,
-  `NSUnderline…` and `UITextWritingDirection…` constants are declared, but
-  the scan gives a static declaration in a header that is not a system header
-  a file-qualified identifier (`c:UIEdgeInsets.h@F@UIEdgeInsetsMake`), which
-  matches none of the SDK's. No symbol is involved: clients compile the
-  bodies in.
 - **AppKit's toolbar and sharing classes** (`NSToolbarItem`,
   `NSMenuToolbarItem`, `NSSharingServicePicker…`, `NSUIViewToolbarItem`),
   `UIPasteboardOptionConcealed` and
   `UIWindowSceneSessionRoleCameraCaptureAccessory` (see "Missing").
+
+The static inline functions and static constants of the headers are matched
+to the SDK's too: the scan names a static declaration of a header that is not
+a system header after its file (`c:UIEdgeInsets.h@F@UIEdgeInsetsMake`), and
+`Scripts/check-framework-abi.sh` puts those in the SDK's form before it
+compares, so their availability and types are checked like any other's.
 
 Swift declarations reported missing or changed (103, from 203), all scan
 artefacts or differences in how the same entry points are written:

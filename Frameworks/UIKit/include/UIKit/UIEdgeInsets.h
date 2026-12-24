@@ -40,7 +40,7 @@ typedef struct NSDirectionalEdgeInsets {
 extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero NS_SWIFT_NAME(NSDirectionalEdgeInsets.zero) API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 
 /// Makes directional insets from the four distances.
-static inline NSDirectionalEdgeInsets NSDirectionalEdgeInsetsMake(CGFloat top, CGFloat leading, CGFloat bottom, CGFloat trailing) {
+static inline NSDirectionalEdgeInsets NSDirectionalEdgeInsetsMake(CGFloat top, CGFloat leading, CGFloat bottom, CGFloat trailing) API_AVAILABLE(ios(11.0), tvos(11.0), watchos(4.0)) {
     NSDirectionalEdgeInsets insets = {top, leading, bottom, trailing};
     return insets;
 }
