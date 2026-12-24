@@ -2136,6 +2136,57 @@ extern OSStatus NormalizeThemeDrawingState(void);
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// The Appearance Manager's tracks and window frames.
+
+/// Draws a scroll bar, slider or progress track; a procedure erases its bounds first.
+extern OSStatus DrawThemeTrack(const ThemeTrackDrawInfo *drawInfo, RgnHandle rgnGhost, ThemeEraseUPP eraseProc, URefCon eraseData);
+
+/// Draws a slider's tick marks.
+extern OSStatus DrawThemeTrackTickMarks(const ThemeTrackDrawInfo *drawInfo, ItemCount numTicks, ThemeEraseUPP eraseProc, URefCon eraseData);
+
+/// Whether a point is on one of a track's parts, and which.
+extern Boolean HitTestThemeTrack(const ThemeTrackDrawInfo *drawInfo, Point mousePoint, AppearancePartCode *partHit);
+
+/// The rectangle of a track's own bar.
+extern OSStatus GetThemeTrackBounds(const ThemeTrackDrawInfo *drawInfo, Rect *bounds);
+
+/// The rectangle a track's thumb can be dragged in.
+extern OSStatus GetThemeTrackDragRect(const ThemeTrackDrawInfo *drawInfo, Rect *dragRect);
+
+/// The region a track's thumb covers.
+extern OSStatus GetThemeTrackThumbRgn(const ThemeTrackDrawInfo *drawInfo, RgnHandle thumbRgn);
+
+/// A track thumb's position, moved by an offset.
+extern OSStatus GetThemeTrackThumbPositionFromOffset(const ThemeTrackDrawInfo *drawInfo, Point thumbOffset, SInt32 *relativePosition);
+
+/// A track thumb's position, from where its region is.
+extern OSStatus GetThemeTrackThumbPositionFromRegion(const ThemeTrackDrawInfo *drawInfo, RgnHandle thumbRgn, SInt32 *relativePosition);
+
+/// The value a track's thumb position stands for.
+extern OSStatus GetThemeTrackLiveValue(const ThemeTrackDrawInfo *drawInfo, SInt32 relativePosition, SInt32 *value);
+
+/// A scroll bar's track, its arrows included.
+extern OSStatus GetThemeScrollBarTrackRect(const Rect *bounds, ThemeTrackEnableState enableState, ThemeTrackPressState pressState, Boolean isHoriz, Rect *trackBounds);
+
+/// Gives a scroll bar's track; the arrows are drawn with the track.
+extern OSStatus DrawThemeScrollBarArrows(const Rect *bounds, ThemeTrackEnableState enableState, ThemeTrackPressState pressState, Boolean isHoriz, Rect *trackBounds);
+
+/// Whether a point is on a scroll bar's arrows, and which.
+extern Boolean HitTestThemeScrollBarArrows(const Rect *scrollBarBounds, ThemeTrackEnableState enableState, ThemeTrackPressState pressState, Boolean isHoriz, Point ptHit, Rect *trackBounds, AppearancePartCode *partcode);
+
+/// Draws a window's frame around its content; a procedure draws the title.
+extern OSStatus DrawThemeWindowFrame(ThemeWindowType flavor, const Rect *contRect, ThemeDrawState state, const ThemeWindowMetrics *metrics, ThemeWindowAttributes attributes, WindowTitleDrawingUPP titleProc, URefCon titleData);
+
+/// A region of a window's frame.
+extern OSStatus GetThemeWindowRegion(ThemeWindowType flavor, const Rect *contRect, ThemeDrawState state, const ThemeWindowMetrics *metrics, ThemeWindowAttributes attributes, AppearanceRegionCode winRegion, RgnHandle rgn);
+
+/// Whether a point is in one of a window frame's regions, and which.
+extern Boolean GetThemeWindowRegionHit(ThemeWindowType flavor, const Rect *inContRect, ThemeDrawState state, const ThemeWindowMetrics *metrics, ThemeWindowAttributes inAttributes, Point inPoint, AppearanceRegionCode *outRegionHit);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
