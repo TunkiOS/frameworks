@@ -35,6 +35,38 @@ each is, how far its behavior goes, and which platform capabilities it needs.
 another implementation already registers. The file maps each framework to
 `{"classes": [...], "protocols": [...]}`.
 
+## USRs of a replacement's headers
+
+`Scripts/check-framework-abi.sh` matches a built framework's declarations to the
+SDK's by clang USR. clang puts the header's file name in the USR of a typedef,
+a macro (with its offset in the file) and a `static` or `static inline`
+function or `static const` variable when the header is not a system header:
+`c:UIGeometry.h@F@UIEdgeInsetsMake` where the SDK has `c:@F@UIEdgeInsetsMake`.
+A replacement found through `-F` is read that way, so these declarations are
+listed as missing although they match.
+
+```sh
+Scripts/abi-inventory/abi-inventory.py system-usrs <candidate>/<Framework>.json
+```
+
+rewrites those USRs in SDKScan manifests to the system-header form. Other USRs,
+and the Swift declarations', are left as they are.
+
+`Scripts/check-framework-abi.sh` does not call it yet, so the report that script
+writes still lists these declarations as missing. The script scans the candidate
+and runs `sdk-scan coverage` in one go, which leaves no point to run the command
+by hand in between. Until the script has this line, after the candidate scan and
+the overlay merge and before `sdk-scan coverage`, the rewrite has no effect on
+the check:
+
+```sh
+python3 Scripts/abi-inventory/abi-inventory.py system-usrs "$output/candidate/$framework.json"
+```
+
+A declaration matched this way is then compared like any other, so one whose
+availability differs from the SDK's moves from the missing list to the
+mismatched one.
+
 ## Limits
 
 - An export is documented when a public header of any scanned framework

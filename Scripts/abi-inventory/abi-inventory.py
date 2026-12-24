@@ -4,6 +4,8 @@
     abi-inventory.py scan    read the SDKs into local manifests
     abi-inventory.py build   build this repository's frameworks
     abi-inventory.py report  compare, and write the progress tables
+    abi-inventory.py system-usrs MANIFEST...
+                             give a replacement's SDKScan manifests the SDK's USRs
 
 Everything read from an SDK stays under .build/abi-inventory. See README.md.
 """
@@ -18,7 +20,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from abi import coverage, manifest, report, sdk  # noqa: E402
+from abi import coverage, manifest, report, sdk, usrs  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -186,10 +188,23 @@ def make_report(args):
     return 0
 
 
+def system_usrs(args):
+    """Rewrites the file-scoped USRs in SDKScan manifests of a replacement
+    framework, read from non-system headers, to the SDK's spelling."""
+    if not args.manifests:
+        print("system-usrs: name one or more SDKScan manifests", file=sys.stderr)
+        return 1
+    for path in args.manifests:
+        print(f"{path}: {usrs.rewrite_file(path)} USRs put in system-header form")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["scan", "build", "report"])
+    parser.add_argument("command", choices=["scan", "build", "report", "system-usrs"])
+    parser.add_argument("manifests", nargs="*", type=pathlib.Path,
+                        help="for system-usrs: the SDKScan manifests to rewrite")
     parser.add_argument("--framework", action="append", help="limit to this framework")
     parser.add_argument("--target", action="append", choices=list(sdk.TARGETS))
     parser.add_argument("--out", type=pathlib.Path, default=ROOT / ".build/abi-inventory")
@@ -201,8 +216,11 @@ def main():
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--no-swift", action="store_true", help="skip Swift symbol graphs")
     args = parser.parse_args()
+    if args.manifests and args.command != "system-usrs":
+        parser.error(f"{args.command} takes no manifest arguments")
     args.out = args.out.resolve()
-    return {"scan": scan, "build": build, "report": make_report}[args.command](args)
+    commands = {"scan": scan, "build": build, "report": make_report, "system-usrs": system_usrs}
+    return commands[args.command](args)
 
 
 if __name__ == "__main__":
