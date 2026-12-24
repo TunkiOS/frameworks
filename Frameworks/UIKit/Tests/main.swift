@@ -143,5 +143,6 @@ MainActor.assumeIsolated { runDiffableHandlersReflectionTests() }
 runImageReaderReflectionTests()
 MainActor.assumeIsolated { runArrangementStorageTests() }
 runSearchArchivingTests()
+MainActor.assumeIsolated { runUnsignedIntegerTests() }
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
