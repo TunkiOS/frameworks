@@ -113,6 +113,13 @@ The size `MemoryLayout` gives for a type that is not frozen is no part of its
 interface and is not compared.
 A report whose list is not the one the two manifests give is left untouched.
 
+The same command adds `swiftAvailabilityDifferences` to the report: the Swift
+declarations both modules have whose availability on the target differs (an
+introduction, deprecation or obsoletion version, or being unavailable).
+`sdk-scan coverage` compares the text of the Swift declarations it matches and
+not their availability, so these are counted nowhere else. Only the target's
+own domain is compared, Mac Catalyst's before iOS's for a Mac Catalyst target.
+
 `Scripts/check-framework-abi.sh` runs it last, when the built module has an ABI
 descriptor.
 
