@@ -1998,6 +1998,144 @@ enum {
     kThemeIndeterminateBar = kThemeMediumIndeterminateBar
 };
 
+#if !__LP64__
+
+// The Appearance Manager's QuickDraw drawing.
+
+/// Draws a window header's background in a rectangle.
+extern OSStatus DrawThemeWindowHeader(const Rect *inRect, ThemeDrawState inState);
+
+/// Draws a list view window header's background in a rectangle.
+extern OSStatus DrawThemeWindowListViewHeader(const Rect *inRect, ThemeDrawState inState);
+
+/// Draws a placard in a rectangle.
+extern OSStatus DrawThemePlacard(const Rect *inRect, ThemeDrawState inState);
+
+/// Draws the frame of an editable text field around a rectangle.
+extern OSStatus DrawThemeEditTextFrame(const Rect *inRect, ThemeDrawState inState);
+
+/// Draws the frame of a list box around a rectangle.
+extern OSStatus DrawThemeListBoxFrame(const Rect *inRect, ThemeDrawState inState);
+
+/// Draws a primary group box in a rectangle.
+extern OSStatus DrawThemePrimaryGroup(const Rect *inRect, ThemeDrawState inState);
+
+/// Draws a secondary group box in a rectangle.
+extern OSStatus DrawThemeSecondaryGroup(const Rect *inRect, ThemeDrawState inState);
+
+/// Draws a separator line in a rectangle.
+extern OSStatus DrawThemeSeparator(const Rect *inRect, ThemeDrawState inState);
+
+/// Draws a modeless dialog's frame around a rectangle.
+extern OSStatus DrawThemeModelessDialogFrame(const Rect *inRect, ThemeDrawState inState);
+
+/// Draws a tab pane in a rectangle.
+extern OSStatus DrawThemeTabPane(const Rect *inRect, ThemeDrawState inState);
+
+/// Draws a slider tick mark in a rectangle.
+extern OSStatus DrawThemeTickMark(const Rect *bounds, ThemeDrawState state);
+
+/// Draws a well in a rectangle, its center filled or not.
+extern OSStatus DrawThemeGenericWell(const Rect *inRect, ThemeDrawState inState, Boolean inFillCenter);
+
+/// Draws the focus ring around a rectangle that has the focus.
+extern OSStatus DrawThemeFocusRect(const Rect *inRect, Boolean inHasFocus);
+
+/// Draws the focus ring around a region that has the focus.
+extern OSStatus DrawThemeFocusRegion(RgnHandle inRegion, Boolean inHasFocus);
+
+/// Draws a button of a kind in a state and value; procedures erase its background and draw its label.
+extern OSStatus DrawThemeButton(const Rect *inBounds, ThemeButtonKind inKind, const ThemeButtonDrawInfo *inNewInfo, const ThemeButtonDrawInfo *inPrevInfo, ThemeEraseUPP inEraseProc, ThemeButtonDrawUPP inLabelProc, URefCon inUserData);
+
+/// The region a button of a kind covers.
+extern OSStatus GetThemeButtonRegion(const Rect *inBounds, ThemeButtonKind inKind, const ThemeButtonDrawInfo *inNewInfo, RgnHandle outRegion);
+
+/// The rectangle a button's label goes in.
+extern OSStatus GetThemeButtonContentBounds(const Rect *inBounds, ThemeButtonKind inKind, const ThemeButtonDrawInfo *inDrawInfo, Rect *outBounds);
+
+/// The rectangle a button draws over.
+extern OSStatus GetThemeButtonBackgroundBounds(const Rect *inBounds, ThemeButtonKind inKind, const ThemeButtonDrawInfo *inDrawInfo, Rect *outBounds);
+
+/// Draws a tab of a style and direction; a procedure draws its title.
+extern OSStatus DrawThemeTab(const Rect *inRect, ThemeTabStyle inStyle, ThemeTabDirection inDirection, ThemeTabTitleDrawUPP labelProc, URefCon userData);
+
+/// The region a tab covers.
+extern OSStatus GetThemeTabRegion(const Rect *inRect, ThemeTabStyle inStyle, ThemeTabDirection inDirection, RgnHandle ioRgn);
+
+/// Draws the menu bar's background.
+extern OSStatus DrawThemeMenuBarBackground(const Rect *inBounds, ThemeMenuBarState inState, UInt32 inAttributes);
+
+/// Draws a menu title's highlight; a procedure draws the title.
+extern OSStatus DrawThemeMenuTitle(const Rect *inMenuBarRect, const Rect *inTitleRect, ThemeMenuState inState, UInt32 inAttributes, MenuTitleDrawingUPP inTitleProc, URefCon inTitleData);
+
+/// Draws a menu item's highlight; a procedure draws the item.
+extern OSStatus DrawThemeMenuItem(const Rect *inMenuRect, const Rect *inItemRect, SInt16 inVirtualMenuTop, SInt16 inVirtualMenuBottom, ThemeMenuState inState, ThemeMenuItemType inItemType, MenuItemDrawingUPP inDrawProc, URefCon inUserData);
+
+/// Draws a menu separator item.
+extern OSStatus DrawThemeMenuSeparator(const Rect *inItemRect);
+
+/// The region a menu's background covers.
+extern OSStatus GetThemeMenuBackgroundRegion(const Rect *inMenuRect, ThemeMenuType menuType, RgnHandle region);
+
+/// Draws a pop-up menu's arrow of an orientation and size.
+extern OSStatus DrawThemePopupArrow(const Rect *bounds, ThemeArrowOrientation orientation, ThemePopupArrowSize size, ThemeDrawState state, ThemeEraseUPP eraseProc, URefCon eraseData);
+
+/// Draws one frame of the chasing arrows.
+extern OSStatus DrawThemeChasingArrows(const Rect *bounds, UInt32 theIndex, ThemeDrawState state, ThemeEraseUPP eraseProc, URefCon eraseData);
+
+/// Draws a size box at a point, facing a direction.
+extern OSStatus DrawThemeStandaloneGrowBox(Point origin, ThemeGrowDirection growDirection, Boolean isSmall, ThemeDrawState state);
+
+/// The rectangle a size box at a point covers.
+extern OSStatus GetThemeStandaloneGrowBoxBounds(Point origin, ThemeGrowDirection growDirection, Boolean isSmall, Rect *bounds);
+
+/// Sets the current port's pen to a theme brush.
+extern OSStatus SetThemePen(ThemeBrush inBrush, SInt16 inDepth, Boolean inIsColorDevice);
+
+/// Sets the current port's background to a theme brush.
+extern OSStatus SetThemeBackground(ThemeBrush inBrush, SInt16 inDepth, Boolean inIsColorDevice);
+
+/// Sets the current port's text color to a theme text color.
+extern OSStatus SetThemeTextColor(ThemeTextColor inColor, SInt16 inDepth, Boolean inIsColorDevice);
+
+/// A theme brush's color.
+extern OSStatus GetThemeBrushAsColor(ThemeBrush inBrush, SInt16 inDepth, Boolean inColorDev, RGBColor *outColor);
+
+/// A theme text color's color.
+extern OSStatus GetThemeTextColor(ThemeTextColor inColor, SInt16 inDepth, Boolean inColorDev, RGBColor *outColor);
+
+/// The theme's scroll bar thumb style.
+extern OSStatus GetThemeScrollBarThumbStyle(ThemeScrollBarThumbStyle *outStyle);
+
+/// The theme's scroll bar arrow style.
+extern OSStatus GetThemeScrollBarArrowStyle(ThemeScrollBarArrowStyle *outStyle);
+
+/// The theme's check box style.
+extern OSStatus GetThemeCheckBoxStyle(ThemeCheckBoxStyle *outStyle);
+
+/// Registers the program as drawing with the theme.
+extern OSStatus RegisterAppearanceClient(void);
+
+/// Unregisters the program as drawing with the theme.
+extern OSStatus UnregisterAppearanceClient(void);
+
+/// Whether a process draws with the theme.
+extern Boolean IsAppearanceClient(const ProcessSerialNumber *process);
+
+/// Saves a copy of the current port's colors, pen and text settings.
+extern OSStatus GetThemeDrawingState(ThemeDrawingState *outState);
+
+/// Puts a saved drawing state back in the current port, disposing of it if asked.
+extern OSStatus SetThemeDrawingState(ThemeDrawingState inState, Boolean inDisposeNow);
+
+/// Disposes of a saved drawing state.
+extern OSStatus DisposeThemeDrawingState(ThemeDrawingState inState);
+
+/// Gives the current port a white background, a normal pen and srcOr text.
+extern OSStatus NormalizeThemeDrawingState(void);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
