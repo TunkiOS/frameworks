@@ -137,9 +137,9 @@ extension UIView {
     /// Writes the view's values; a value at its default is left out, as the system leaves it out.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
         typealias Key = ViewArchiveKey
-        coder.encode(NSStringFromCGRect(bounds), forKey: Key.bounds)
-        coder.encode(NSStringFromCGPoint(center), forKey: Key.center)
-        if !transform.isIdentity { coder.encode(NSStringFromCGAffineTransform(transform), forKey: Key.transform) }
+        coder.encode(__NSStringFromCGRect(bounds), forKey: Key.bounds)
+        coder.encode(__NSStringFromCGPoint(center), forKey: Key.center)
+        if !transform.isIdentity { coder.encode(__NSStringFromCGAffineTransform(transform), forKey: Key.transform) }
         if let tint = appearanceRecord.tint { coder.encode(tint, forKey: Key.tint) }
         if !subviews.isEmpty { coder.encode(subviews, forKey: Key.subviews) }
         if isOpaque { coder.encode(true, forKey: Key.opaque) }
@@ -155,18 +155,18 @@ extension UIView {
         if !archivedClearsContext { coder.encode(false, forKey: Key.clearsContext) }
         if contentMode != .scaleToFill { coder.encode(contentMode.rawValue, forKey: Key.contentMode) }
         let stretch = archivedContentStretch
-        if stretch != CGRect(x: 0, y: 0, width: 1, height: 1) { coder.encode(NSStringFromCGRect(stretch), forKey: Key.contentStretch) }
+        if stretch != CGRect(x: 0, y: 0, width: 1, height: 1) { coder.encode(__NSStringFromCGRect(stretch), forKey: Key.contentStretch) }
         if clipsToBounds { coder.encode(true, forKey: Key.clips) }
         if !translatesAutoresizingMaskIntoConstraints { coder.encode(true, forKey: Key.noAutoresizingConstraints) }
         let archived = constraints.filter(\.shouldBeArchived)
         if !archived.isEmpty { coder.encode(archived, forKey: Key.constraints) }
         let hugging = CGSize(width: CGFloat(contentHuggingPriority(for: .horizontal).rawValue),
                              height: CGFloat(contentHuggingPriority(for: .vertical).rawValue))
-        if hugging != CGSize(width: 250, height: 250) { coder.encode(NSStringFromCGSize(hugging), forKey: Key.hugging) }
+        if hugging != CGSize(width: 250, height: 250) { coder.encode(__NSStringFromCGSize(hugging), forKey: Key.hugging) }
         let compression = CGSize(width: CGFloat(contentCompressionResistancePriority(for: .horizontal).rawValue),
                                  height: CGFloat(contentCompressionResistancePriority(for: .vertical).rawValue))
-        if compression != CGSize(width: 750, height: 750) { coder.encode(NSStringFromCGSize(compression), forKey: Key.compression) }
-        if !UIEdgeInsetsEqualToEdgeInsets(layoutMargins, UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)) { coder.encode(NSStringFromUIEdgeInsets(layoutMargins), forKey: Key.margins) }
+        if compression != CGSize(width: 750, height: 750) { coder.encode(__NSStringFromCGSize(compression), forKey: Key.compression) }
+        if !insetsEqual(layoutMargins, UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)) { coder.encode(__NSStringFromUIEdgeInsets(layoutMargins), forKey: Key.margins) }
         if preservesSuperviewLayoutMargins {
             // All four edges, as a mask.
             coder.encode(15, forKey: Key.preservesSpecificMargins)
