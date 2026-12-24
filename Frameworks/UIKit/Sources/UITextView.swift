@@ -44,9 +44,18 @@ extension UITextView {
     @nonobjc final let input = TextInputValues()
     @nonobjc final let extras = TextEditingExtras()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A text view read from an archive, on TextKit 2: its text, look, editing flags and input traits, on
+    /// top of a scroll view's own values (see TextArchiving.swift). Its background is the archive's, or none.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UITextView initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        setUpTextSystem(frame: bounds, textContainer: nil)
+        decodeTextView(from: coder)
+    }
+
+    /// Writes the text, look, editing flags and input traits after a scroll view's own values.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeTextView(to: coder)
     }
 
     /// Makes an empty text view with an empty frame.
@@ -64,6 +73,13 @@ extension UITextView {
     /// QUIRK: the container made is as wide as the frame and as tall as can be, follows the view's width, and leaves 5 points of padding; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
     @objc(initWithFrame:textContainer:) init(frame: CGRect, textContainer: NSTextContainer?) {
         super.init(frame: frame)
+        setUpTextSystem(frame: frame, textContainer: textContainer)
+        backgroundColor = UIColor.perform(NSSelectorFromString("systemBackgroundColor"))?.takeUnretainedValue() as? UIColor ?? .white
+    }
+
+    /// Puts the text system in place: a container with a layout manager brings its text storage and keeps
+    /// TextKit 1; with none the view makes a container as wide as the frame, and TextKit 2's layout manager.
+    @nonobjc final func setUpTextSystem(frame: CGRect, textContainer: NSTextContainer?) {
         if let textContainer, let layoutManager = textContainer.layoutManager {
             textView.container = textContainer
             if let storage = layoutManager.textStorage { textView.storage = storage } else { textView.storage.addLayoutManager(layoutManager) }
@@ -82,7 +98,6 @@ extension UITextView {
         }
         input.editing.setText(textView.storage.string)
         input.editing.select(TextSpan(location: 0, length: 0))
-        backgroundColor = UIColor.perform(NSSelectorFromString("systemBackgroundColor"))?.takeUnretainedValue() as? UIColor ?? .white
     }
 
     // MARK: Text
