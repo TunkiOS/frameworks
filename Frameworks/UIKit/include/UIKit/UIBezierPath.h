@@ -1,7 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 
-NS_ASSUME_NONNULL_BEGIN
+NS_HEADER_AUDIT_BEGIN(nullability, sendability)
 
 /// The corners of a rectangle, as a set.
 typedef NS_OPTIONS(NSUInteger, UIRectCorner) {
@@ -18,8 +18,8 @@ typedef NS_OPTIONS(NSUInteger, UIRectCorner) {
 };
 
 /// A Core Graphics path together with how it is filled and stroked: line
-/// width, caps, joins, dashes and fill rule. Drawing goes to the current context.
-NS_SWIFT_UI_ACTOR
+/// width, caps, joins, dashes and fill rule. Drawing goes to the current context
+/// of the calling thread; paths can be made and drawn on any thread.
 API_AVAILABLE(ios(3.2), macCatalyst(13.1))
 @interface UIBezierPath : NSObject <NSCopying, NSSecureCoding>
 
@@ -112,4 +112,4 @@ API_AVAILABLE(ios(3.2), macCatalyst(13.1))
 
 @end
 
-NS_ASSUME_NONNULL_END
+NS_HEADER_AUDIT_END(nullability, sendability)
