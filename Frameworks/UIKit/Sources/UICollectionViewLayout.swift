@@ -190,6 +190,24 @@ extension UICollectionViewLayout {
     @objc(registerClass:forDecorationViewOfKind:) func register(_ viewClass: AnyClass?, forDecorationViewOfKind elementKind: String) {
         layoutState.decorationClasses[elementKind] = viewClass
     }
+
+    /// Registers the nib decoration views of a kind are loaded from; nil takes it away.
+    @objc(registerNib:forDecorationViewOfKind:) func register(_ nib: UINib?, forDecorationViewOfKind elementKind: String) {
+        layoutState.decorationNibs[elementKind] = nib
+        if nib != nil { layoutState.decorationClasses[elementKind] = nil }
+    }
+
+    /// Marks the layout for preparing again and moves the collection view's content by the context's
+    /// offset adjustment.
+    @objc(invalidateLayoutWithContext:) func invalidateLayout(with context: UICollectionViewLayoutInvalidationContext) {
+        layoutState.prepared = false
+        guard let collectionView else { return }
+        let offset = context.contentOffsetAdjustment
+        if offset != .zero {
+            collectionView.contentOffset = CGPoint(x: collectionView.contentOffset.x + offset.x, y: collectionView.contentOffset.y + offset.y)
+        }
+        collectionView.setNeedsLayout()
+    }
 }
 
 /// The members the SDK declares in its `UISubclassingHooks` category.
@@ -255,18 +273,16 @@ extension UICollectionViewLayout {
         makeInvalidationContext()
     }
 
-    /// Marks the layout for preparing again and moves the collection view's content by the context's
-    /// offset adjustment.
-    @objc(invalidateLayoutWithContext:) func invalidateLayout(with context: UICollectionViewLayoutInvalidationContext) {
-        layoutState.prepared = false
-        guard let collectionView else { return }
-        let offset = context.contentOffsetAdjustment
-        if offset != .zero {
-            collectionView.contentOffset = CGPoint(x: collectionView.contentOffset.x + offset.x, y: collectionView.contentOffset.y + offset.y)
-        }
-        collectionView.setNeedsLayout()
-    }
+    /// Left to right.
+    @objc var developmentLayoutDirection: UIUserInterfaceLayoutDirection { .leftToRight }
 
+    /// NO: the layout is not mirrored.
+    @objc var flipsHorizontallyInOppositeLayoutDirection: Bool { false }
+}
+
+/// The members the SDK declares in its `UIReorderingSupportHooks` category.
+@objc(UIReorderingSupportHooks) @implementation
+extension UICollectionViewLayout {
     /// The item under a point while items are being moved; the item's own place otherwise.
     @objc(targetIndexPathForInteractivelyMovingItem:withPosition:)
     func targetIndexPath(forInteractivelyMovingItem previousIndexPath: IndexPath, withPosition position: CGPoint) -> IndexPath? {
@@ -305,12 +321,6 @@ extension UICollectionViewLayout {
         let context = makeInvalidationContext()
         context._compatSetMoving(targets: indexPaths, previous: previousIndexPaths, position: .zero)
         return context
-    }
-
-    /// Registers the nib decoration views of a kind are loaded from; nil takes it away.
-    @objc(registerNib:forDecorationViewOfKind:) func register(_ nib: UINib?, forDecorationViewOfKind elementKind: String) {
-        layoutState.decorationNibs[elementKind] = nib
-        if nib != nil { layoutState.decorationClasses[elementKind] = nil }
     }
 }
 
