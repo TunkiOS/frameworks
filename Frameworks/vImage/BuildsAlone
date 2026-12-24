@@ -1,1 +1,1 @@
-CI builds and tests this framework by itself, and the package leaves it out.
+CI builds and tests this framework by itself, and the package has only its private module.
