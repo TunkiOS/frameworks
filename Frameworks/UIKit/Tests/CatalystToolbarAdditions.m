@@ -1,13 +1,13 @@
 // What UIKit's additions to AppKit's toolbar and Touch Bar classes do on Mac
 // Catalyst: the values the system's UIKit and AppKit gave on Mac Catalyst
-// 27.0, in a program with no running application. This repository's UIKit
-// does not have the additions yet (see "Missing" in the README), so
-// Scripts/test-appkit-catalyst.sh compiles and runs this against the
-// system's frameworks only; it is the record the additions are to be written
-// from, and is to run against this repository's too once they exist.
+// 27.0, in a program with no running application.
+// Scripts/test-appkit-catalyst.sh compiles and runs this against the system's
+// two frameworks and against this repository's two: the same file has to pass
+// both.
 //
 // The system's NSUIViewToolbarItem cannot be made without a running
-// application, so only its class is looked at here.
+// application, so only its class is looked at here; what this repository's
+// does with a view is in ToolbarAdditionsTests.swift.
 //
 // The names the system gives its own bar button items follow the user's
 // language, so they are compared with each other, never with a spelling.
