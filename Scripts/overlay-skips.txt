@@ -21,3 +21,6 @@ Metal ios-x86_64
 Foundation *
 System *
 RealityFoundation ios-x86_64
+# The framework's Objective-C interface is macOS's, over AppKit.
+WebKit ios-arm64
+WebKit ios-x86_64
