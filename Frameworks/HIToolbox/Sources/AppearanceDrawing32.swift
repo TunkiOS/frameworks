@@ -476,4 +476,187 @@ public func normalizeThemeDrawingState() -> Int32 {
     apply(state.normalized)
     return noError
 }
+
+// MARK: Tracks
+
+private typealias WindowTitleProcedure = @convention(c) (UnsafePointer<HIToolboxHeaders.Rect>?, Int16, UInt8, UInt) -> Void
+
+/// The track a ThemeTrackDrawInfo describes; nil for an unknown kind.
+private func track(_ info: UnsafePointer<ThemeTrackDrawInfo>?) -> GraphiteAppearance.ThemeTrack? {
+    guard let info = info?.pointee, let kind = GraphiteAppearance.ThemeTrackKind(rawValue: info.kind) else { return nil }
+    let isScrollBar = kind == .scrollBar || kind == .scrollBarSmall
+    let isSlider = kind == .slider || kind == .sliderSmall || kind == .sliderMini
+    return GraphiteAppearance.ThemeTrack(
+        kind: kind, bounds: rect(info.bounds), minimum: info.min, maximum: info.max, value: info.value,
+        attributes: GraphiteAppearance.ThemeTrackAttributes(rawValue: info.attributes),
+        viewSize: isScrollBar ? info.trackInfo.scrollbar.viewsize : 0,
+        thumbDirection: isSlider ? GraphiteAppearance.ThemeThumbDirection(rawValue: info.trackInfo.slider.thumbDir) ?? .plain
+            : .plain)
+}
+
+/// DrawThemeTrack: the track, after the erase procedure clears its
+/// bounds.
+@c(DrawThemeTrack)
+public func drawThemeTrack(_ info: UnsafePointer<ThemeTrackDrawInfo>?, _ ghost: RgnHandle?,
+                           _ eraseProcedure: UnsafeRawPointer?, _ data: UInt) -> Int32 {
+    guard let model = track(info), let info else { return parameterError }
+    erase(eraseProcedure, model.bounds, data)
+    paint(ThemeDrawing.track(model, state: ClassicTheme.trackState(enable: info.pointee.enableState)))
+    return noError
+}
+
+@c(DrawThemeTrackTickMarks)
+public func drawThemeTrackTickMarks(_ info: UnsafePointer<ThemeTrackDrawInfo>?, _ count: UInt,
+                                    _ eraseProcedure: UnsafeRawPointer?, _ data: UInt) -> Int32 {
+    guard let model = track(info), let info else { return parameterError }
+    paint(ThemeDrawing.tickMarks(model, count: Int(count), state: ClassicTheme.trackState(enable: info.pointee.enableState)))
+    return noError
+}
+
+/// HitTestThemeTrack: true, with the part, for a point on one of the
+/// track's parts.
+@c(HitTestThemeTrack)
+public func hitTestThemeTrack(_ info: UnsafePointer<ThemeTrackDrawInfo>?, _ point: HIToolboxHeaders.Point,
+                              _ part: UnsafeMutablePointer<Int16>?) -> UInt8 {
+    guard let model = track(info), let found = model.part(at: GraphiteCore.Point(v: point.v, h: point.h)) else {
+        return 0
+    }
+    part?.pointee = found.rawValue
+    return 1
+}
+
+@c(GetThemeTrackBounds)
+public func getThemeTrackBounds(_ info: UnsafePointer<ThemeTrackDrawInfo>?,
+                                _ output: UnsafeMutablePointer<HIToolboxHeaders.Rect>?) -> Int32 {
+    guard let model = track(info), let output else { return parameterError }
+    output.pointee = rect(model.trackBounds)
+    return noError
+}
+
+@c(GetThemeTrackDragRect)
+public func getThemeTrackDragRect(_ info: UnsafePointer<ThemeTrackDrawInfo>?,
+                                  _ output: UnsafeMutablePointer<HIToolboxHeaders.Rect>?) -> Int32 {
+    guard let model = track(info), let output else { return parameterError }
+    output.pointee = rect(model.dragRect)
+    return noError
+}
+
+@c(GetThemeTrackThumbRgn)
+public func getThemeTrackThumbRgn(_ info: UnsafePointer<ThemeTrackDrawInfo>?, _ output: RgnHandle?) -> Int32 {
+    guard let model = track(info), let output else { return parameterError }
+    copyRegion(model.thumbRegion, into: output)
+    return noError
+}
+
+@c(GetThemeTrackThumbPositionFromOffset)
+public func getThemeTrackThumbPositionFromOffset(_ info: UnsafePointer<ThemeTrackDrawInfo>?, _ offset: HIToolboxHeaders.Point,
+                                                 _ output: UnsafeMutablePointer<Int32>?) -> Int32 {
+    guard let model = track(info), let output else { return parameterError }
+    output.pointee = model.thumbPosition(offsetBy: GraphiteCore.Point(v: offset.v, h: offset.h))
+    return noError
+}
+
+@c(GetThemeTrackThumbPositionFromRegion)
+public func getThemeTrackThumbPositionFromRegion(_ info: UnsafePointer<ThemeTrackDrawInfo>?, _ thumb: RgnHandle?,
+                                                 _ output: UnsafeMutablePointer<Int32>?) -> Int32 {
+    guard let model = track(info), let thumb, let output else { return parameterError }
+    output.pointee = model.thumbPosition(of: region(of: thumb))
+    return noError
+}
+
+@c(GetThemeTrackLiveValue)
+public func getThemeTrackLiveValue(_ info: UnsafePointer<ThemeTrackDrawInfo>?, _ position: Int32,
+                                   _ output: UnsafeMutablePointer<Int32>?) -> Int32 {
+    guard let model = track(info), let output else { return parameterError }
+    output.pointee = model.liveValue(at: position)
+    return noError
+}
+
+// MARK: Scroll bar arrows
+
+/// GetThemeScrollBarTrackRect: the track of a scroll bar, its arrows
+/// included.
+@c(GetThemeScrollBarTrackRect)
+public func getThemeScrollBarTrackRect(_ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ enable: UInt8, _ press: UInt8,
+                                       _ isHorizontal: UInt8, _ output: UnsafeMutablePointer<HIToolboxHeaders.Rect>?) -> Int32 {
+    guard let bounds, let output else { return parameterError }
+    output.pointee = rect(ThemeScrollBarArrows.trackRect(bounds: rect(bounds.pointee)))
+    return noError
+}
+
+/// DrawThemeScrollBarArrows: the arrows are drawn with the track here, so
+/// this gives the track's rectangle and draws nothing more.
+@c(DrawThemeScrollBarArrows)
+public func drawThemeScrollBarArrows(_ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ enable: UInt8, _ press: UInt8,
+                                     _ isHorizontal: UInt8, _ output: UnsafeMutablePointer<HIToolboxHeaders.Rect>?) -> Int32 {
+    getThemeScrollBarTrackRect(bounds, enable, press, isHorizontal, output)
+}
+
+/// HitTestThemeScrollBarArrows: true, with the part, for a point on an
+/// arrow; none with nothing to scroll.
+@c(HitTestThemeScrollBarArrows)
+public func hitTestThemeScrollBarArrows(_ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ enable: UInt8, _ press: UInt8,
+                                        _ isHorizontal: UInt8, _ point: HIToolboxHeaders.Point,
+                                        _ trackBounds: UnsafeMutablePointer<HIToolboxHeaders.Rect>?,
+                                        _ part: UnsafeMutablePointer<Int16>?) -> UInt8 {
+    guard let bounds else { return 0 }
+    let bar = rect(bounds.pointee)
+    trackBounds?.pointee = rect(ThemeScrollBarArrows.trackRect(bounds: bar))
+    guard let found = ThemeScrollBarArrows.part(at: GraphiteCore.Point(v: point.v, h: point.h), bounds: bar,
+                                                isHorizontal: isHorizontal != 0,
+                                                hasNothingToScroll: ClassicTheme.hasNothingToScroll(enable: enable))
+    else { return 0 }
+    part?.pointee = found.rawValue
+    return 1
+}
+
+// MARK: Window frames
+
+/// The window frame a type, content and attributes describe; nil for a
+/// type the theme doesn't draw.
+private func themeWindow(_ type: UInt16, _ content: UnsafePointer<HIToolboxHeaders.Rect>?,
+                         _ metrics: UnsafePointer<ThemeWindowMetrics>?, _ attributes: UInt32) -> ThemeWindow? {
+    guard let content, ThemeWindow.isDrawn(type), let kind = GraphiteAppearance.ThemeWindowType(rawValue: type) else { return nil }
+    return ThemeWindow(type: kind, content: rect(content.pointee),
+                       attributes: GraphiteAppearance.ThemeWindowAttributes(rawValue: attributes),
+                       titleWidth: metrics?.pointee.titleWidth ?? 0)
+}
+
+/// DrawThemeWindowFrame: the frame around the content; the title
+/// procedure draws in the title's rectangle.
+@c(DrawThemeWindowFrame)
+public func drawThemeWindowFrame(_ type: UInt16, _ content: UnsafePointer<HIToolboxHeaders.Rect>?, _ drawState: UInt32,
+                                 _ metrics: UnsafePointer<ThemeWindowMetrics>?, _ attributes: UInt32,
+                                 _ titleProcedure: UnsafeRawPointer?, _ data: UInt) -> Int32 {
+    guard let window = themeWindow(type, content, metrics, attributes) else { return parameterError }
+    return status { () throws(MacError) in
+        paint(try ThemeDrawing.window(window, state: state(drawState)))
+        let title = try window.region(.titleText)
+        if let titleProcedure, !title.isEmpty {
+            var box = rect(title.bounds)
+            unsafeBitCast(titleProcedure, to: WindowTitleProcedure.self)(&box, depth, 1, data)
+        }
+    }
+}
+
+@c(GetThemeWindowRegion)
+public func getThemeWindowRegion(_ type: UInt16, _ content: UnsafePointer<HIToolboxHeaders.Rect>?, _ drawState: UInt32,
+                                 _ metrics: UnsafePointer<ThemeWindowMetrics>?, _ attributes: UInt32, _ code: UInt16,
+                                 _ output: RgnHandle?) -> Int32 {
+    guard let window = themeWindow(type, content, metrics, attributes), let output,
+          let which = ThemeWindowRegion(rawValue: code) else { return parameterError }
+    return status { () throws(MacError) in copyRegion(try window.region(which), into: output) }
+}
+
+/// GetThemeWindowRegionHit: true, with the region, for a point in one of
+/// the frame's regions.
+@c(GetThemeWindowRegionHit)
+public func getThemeWindowRegionHit(_ type: UInt16, _ content: UnsafePointer<HIToolboxHeaders.Rect>?, _ drawState: UInt32,
+                                    _ metrics: UnsafePointer<ThemeWindowMetrics>?, _ attributes: UInt32,
+                                    _ point: HIToolboxHeaders.Point, _ output: UnsafeMutablePointer<UInt16>?) -> UInt8 {
+    guard let window = themeWindow(type, content, metrics, attributes),
+          let found = window.part(at: GraphiteCore.Point(v: point.v, h: point.h)) else { return 0 }
+    output?.pointee = found.rawValue
+    return 1
+}
 #endif
