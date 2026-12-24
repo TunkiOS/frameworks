@@ -1,6 +1,7 @@
 import Foundation
 private import HarfBuzzSwift
 import SwiftText
+import SwiftTextFont
 
 /// One face of a font file, at a place on its variation axes: its names, its glyphs and what text is shaped with.
 /// Each is opened once, so two that are the same are the same object.
@@ -125,7 +126,7 @@ public final class Typeface: Hashable, Sendable {
         let named = Dictionary(uniqueKeysWithValues: location.variations.map { (FontFile.name($0.key), $0.value) })
         let opened: (HarfBuzzFace, FontFace)? = switch location.source {
         case .file(let path): try? (HarfBuzzFace(path: path, index: location.index), FontFace(path: path, index: location.index, variations: named))
-        case .data: try? (HarfBuzzFace(data: file.bytes, index: location.index), FontFace(data: file.bytes, index: location.index, variations: named))
+        case .data: try? (HarfBuzzFace(data: file.bytes.bytes, index: location.index), FontFace(data: file.bytes.bytes, index: location.index, variations: named))
         }
         guard let (shaping, face) = opened, let glyphs = try? HarfBuzzFont(face: shaping, variations: named.mapValues(Float.init)) else { return nil }
         let units = Double(face.unitsPerEm)
