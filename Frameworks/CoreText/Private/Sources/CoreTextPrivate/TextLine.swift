@@ -1,4 +1,5 @@
 import SwiftText
+import SwiftTextFont
 
 /// A line of text, whose places are from where it is drawn: its left end on the baseline.
 public final class TextLine: Sendable {

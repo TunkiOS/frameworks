@@ -1,4 +1,5 @@
 import SwiftText
+import SwiftTextFont
 
 /// A text's lines set in a shape.
 public struct TextFrame: Sendable {

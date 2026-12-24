@@ -1,5 +1,6 @@
 import Foundation
 import SwiftText
+import SwiftTextFont
 
 /// A face at a size, with what else a font can be made with. Measurements are in points.
 public struct SizedFont: Hashable, Sendable {

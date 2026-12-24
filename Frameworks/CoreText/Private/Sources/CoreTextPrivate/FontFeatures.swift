@@ -101,7 +101,7 @@ public enum FontFeatures {
 
     /// The types a face has features of: those its own table lists, else those of its OpenType features.
     public static func types(_ tables: FontTables) -> [FeatureType] {
-        let own = tables.typedFeatures
+        let own = tables.featureTypes
         if !own.isEmpty { return own }
         let features = tables.layoutFeatures
         var types: [FeatureType] = numbered.compactMap { type in

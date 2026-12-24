@@ -227,6 +227,7 @@ if !withoutCoreText {
     targets += [
         .target(name: "CoreTextPrivate", dependencies: [
             .product(name: "SwiftText", package: "swift-text"),
+            .product(name: "SwiftTextFont", package: "swift-text"),
             .product(name: "HarfBuzzSwift", package: "swift-harfbuzz"),
             .product(name: "FontConfig", package: "FontConfig"),
         ], path: "Frameworks/CoreText/Private/Sources/CoreTextPrivate"),
@@ -527,7 +528,7 @@ let package = Package(
         .package(url: "https://github.com/PureSwift/Cacao.git", from: "0.8.3"),
         // Reads font files under CoreGraphicsPrivate; and shapes text, breaks it into lines and sets it in frames under
         // CoreTextPrivate, for which it needs the libraries that its default traits stand for.
-        .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.2", traits: withoutCoreText ? [] : [.defaults]),
+        .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.4", traits: withoutCoreText ? [] : [.defaults]),
     ] + (withoutCoreText ? [] : [
         // Finds glyphs and measures them, and lists the machine's fonts, for the same.
         .package(url: "https://github.com/PureSwift/swift-harfbuzz.git", from: "0.1.2"),

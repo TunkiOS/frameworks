@@ -1,3 +1,5 @@
+import SwiftTextFont
+
 /// The weights the system's fonts have, by the names of their places on the axis.
 public enum SystemWeight: String, CaseIterable, Sendable {
     /// From the lightest to the heaviest.
