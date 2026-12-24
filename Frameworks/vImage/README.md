@@ -1,23 +1,69 @@
 # vImage
 
-The public C and Objective-C interface of vImage for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+The public C interface of vImage for 64-bit macOS, with about half of it written; the rest is placeholders that stop
+the program when called.
 
 ## What is here
 
 - 12 headers, with the declarations the SDK fixes.
-- Placeholders for 0 classes and 586 functions (`Sources/Placeholders.m`).
-- 5 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+- 288 functions with behavior, in plain C with no vector instructions of their own:
+  - `Sources/Buffers.c`: `vImageBuffer_Init`, copying, channel permutes, and three channels to four and back.
+  - `Sources/Alpha.c`: premultiplying and its reverse, and the blends.
+  - `Sources/Conversion.c`: between 8-bit, 16-bit, half and float pixels, the packed 16-bit formats, 1-, 2- and
+    4-bit planes, channel extraction and overwriting, table lookups, flattening, and Y'CbCr 4:2:0 to ARGB.
+  - `Sources/Convolution.c`: convolution with integer and float kernels, with a bias, box and tent blurs, and
+    separable kernels.
+  - `Sources/Geometry.c`: reflection, quarter turns, rotation, scaling, shears, and affine and perspective warps.
+  - `Sources/Histogram.c`: histograms, equalization, specification and contrast stretch.
+  - `Sources/Morphology.c`: dilate, erode, max and min.
+  - `Sources/Transform.c`: matrix multiplication, gamma, piecewise polynomials, lookup tables with and without
+    interpolation, tables of several dimensions, and flood fill.
+  - `Sources/ImageFormats.c`: converters between `vImage_CGImageFormat`s and Core Video formats
+    (`vImageConvert_AnyToAny`), buffers from and to `CGImage` and `CVPixelBuffer`, and `vImageCVImageFormat`.
+- Placeholders for the other 298 functions (`Sources/Placeholders.m`).
+- The four Y'CbCr matrices, with the values of ITU-R BT.601 and BT.709. `kvImageDecodeArray_16Q12Format` has no
+  value yet.
 
-## What is not
+## Behavior
 
-- Function-like macros: `CF_BRIDGED_TYPE`, `VIMAGE_CHOICE_ENUM`, `VIMAGE_ENUM_AVAILABLE_STARTING`, `VIMAGE_NON_NULL`, `VIMAGE_OPTIONS_ENUM`, `vImageClipToAlpha_BGRA8888`, `vImageClipToAlpha_BGRAFFFF`, `vImageConvert_BGR888toBGRA8888`, `vImageConvert_BGR888toRGBA8888`, `vImageConvert_BGRA5551toBGRA8888`, `vImageConvert_BGRA8888toBGR888`, `vImageConvert_BGRA8888toBGRA5551` and 30 more.
-- Constants whose value could not be read here: `kvImageDecodeArray_16Q12Format`, `kvImage_ARGBToYpCbCrMatrix_ITU_R_601_4`, `kvImage_ARGBToYpCbCrMatrix_ITU_R_709_2`, `kvImage_YpCbCrToARGBMatrix_ITU_R_601_4`, `kvImage_YpCbCrToARGBMatrix_ITU_R_709_2`.
-- Exports that no public header declares, and any Swift interface.
+- `vImageBuffer_Init` pads rows under 64 bytes to 16 bytes and longer rows to 128, and aligns the pixels the same
+  way, as Apple's does; told not to allocate, it answers that alignment.
+- A destination smaller than its source takes the source's top left corner. A source smaller than its destination
+  is refused with `kvImageRoiLargerThanInputBuffer`, and by `vImageCopyBuffer` with `kvImageBufferSizeMismatch`.
+- Premultiplied sums stop at 255, and flattening a premultiplied pixel takes a colour above its alpha as the alpha.
+- The sRGB and BT.709 "forward" gamma curves go from the encoded value to the linear one.
+
+## Differences
+
+- Every operation is done pixel by pixel in floating point or exact integers. Apple's results for blends, blurs,
+  resampling and gamma can differ by one or two in 255; the tests allow for that where it happens.
+- Scaling averages the source area under each destination pixel, and rotation, shears and warps interpolate between
+  the four nearest pixels, whatever resampling filter is asked for. Apple's uses a Lanczos filter.
+- A converter matches colour spaces by their model, gray or RGB. Between two RGB spaces, or from a Y'CbCr format's
+  space to another, the colours are left as they are; RGB to gray uses the BT.709 weights. Apple's converts between
+  the spaces.
+- Converters and `vImageCVImageFormat`s are objects of classes of our own, counted by Core Foundation's retain and
+  release as Apple's are.
+- Temporary buffers that a caller passes are not used.
+
+## Not implemented
+
+155 of the conversions between pixel formats (among them the 16-bit and float ARGB orders, RGB to Y'CbCr, the 4:2:2
+and 4:4:4 formats, and `vImageByteSwap_Planar16U`); `vImageBufferFill_*`; `vImageClipToAlpha_*`; the shears and
+warps of the other pixel formats; resampling filters of the caller's (`vImageNewResamplingFilter` and the like);
+`vImageRichardsonLucyDeConvolve_*`; `vImageEndsInContrastStretch_*`; the symmetric piecewise functions and
+`vImagePiecewiseRational_PlanarF`; `vImagePNGDecompressionFilter`; blends with a permute; the lookup tables to 48,
+64 and 128 bits; `vImageMatrixMultiply_Planar16S`, `vImageConvolveMultiKernel_ARGBFFFF`, the 16-bit separable
+convolutions, `vImageMultiDimensionalInterpolatedLookupTable_Planar16Q12` and
+`vImageMultidimensionalTable_Retain`; `vImageBuffer_GetSize`, `vImageCGImageFormat_IsEqual`, and the colour spaces
+from primaries (`vImageCreateRGBColorSpaceWithPrimariesAndTransferFunction`,
+`vImageCreateMonochromeColorSpaceWithWhitePointAndTransferFunction`).
 
 ## Checking
 
 ```sh
-FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh vImage .build/scaffolds/vImage
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh vImage
 Scripts/check-scaffold.py vImage
 ```
+
+`Tests/main.m` holds for Apple's library too: compiled with `-DSYSTEM` and linked to Accelerate, it tests that.
