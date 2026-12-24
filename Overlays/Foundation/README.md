@@ -64,6 +64,19 @@ directories independent of `FileManager`, and adds `Date.ComponentsFormatStyle`,
 which the package only stubs. The build targets the 26 releases, as the
 package does (`UTF8Span` and `InlineArray` need them).
 
+On Linux the same script builds it for macOS against the PureDarwin
+sysroot, inside the `Docker/darwin-cross` image, once the runtime and the
+overlays it imports (Darwin, ObjectiveC, CoreFoundation, Combine, Dispatch
+and os) are in the sysroot's `usr/lib/swift`:
+
+    DARWIN_SYSROOT=<sysroot> OVERLAY_PLATFORM=macosx OVERLAY_TARGET=arm64-apple-macos26.0 bash Scripts/build-foundation.sh <output directory>
+
+There the C shims, ICU and the swift-collections modules are compiled
+directly by `Scripts/foundation-linux.sh`, with the settings of their own
+manifests, instead of by SwiftPM, and `@Observable` expands with the
+Linux toolchain's own plugin, `libObservationMacros.so`. The Swift compile and the merged
+sources are the Mac's. See [docs/BUILDING-ON-LINUX.md](../../docs/BUILDING-ON-LINUX.md).
+
 `Scripts/check-overlay.sh` against the SDK's `Foundation.tbd` reports about
 3,400 Swift symbols missing on macOS arm64, of about 12,000.
 

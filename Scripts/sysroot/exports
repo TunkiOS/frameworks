@@ -2,7 +2,81 @@
 # and that what is built against the sysroot links to. Darwin-sysroot.sh
 # links each library named here through a stub of its exports, with these
 # added, so they bind to that library as they do against Xcode's SDK. The
-# names are from the macOS SDK's .tbd stubs.
+# names are from the macOS SDK's .tbd stubs. A reexport line names in its
+# last column a library that PureDarwin does not build and that the first
+# re-exports on macOS: that library gets a stub of its own, with the
+# exports listed for it, which the first one's stub re-exports.
 #
 # install name                        kind        name
 /usr/lib/system/libdispatch.dylib     objc_class  OS_dispatch_queue_serial_executor
+
+# The signpost functions of Scripts/sysroot/os_signpost.h, which the os
+# overlay calls. PureDarwin's x86_64 libSystem export list has them; they
+# are listed for its arm64 build, which no list here shows, and are added
+# only where missing.
+/usr/lib/system/libsystem_trace.dylib function    __os_signpost_emit_with_name_impl
+/usr/lib/system/libsystem_trace.dylib function    _os_signpost_enabled
+/usr/lib/system/libsystem_trace.dylib function    _os_signpost_id_generate
+/usr/lib/system/libsystem_trace.dylib function    _os_signpost_id_make_with_pointer
+
+# The log handle's class, which the patched os/log.h declares (OSLog in
+# Swift). The os overlay reaches it by name; this is for what refers to the
+# class itself, such as a cast to OSLog. PureDarwin's x86_64 list has it.
+/usr/lib/system/libsystem_trace.dylib objc_class  OS_os_log
+
+# Workgroups, which the os overlay's WorkGroup calls and PureDarwin's
+# libdispatch lacks.
+/usr/lib/system/libdispatch.dylib     objc_class  OS_os_workgroup
+/usr/lib/system/libdispatch.dylib     objc_class  OS_os_workgroup_interval
+/usr/lib/system/libdispatch.dylib     objc_class  OS_os_workgroup_parallel
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_cancel
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_copy_port
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_create_with_port
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_create_with_workgroup
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_get_working_arena
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_interval_finish
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_interval_start
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_interval_update
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_join
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_leave
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_max_parallel_threads
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_parallel_create
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_set_working_arena
+/usr/lib/system/libdispatch.dylib     function    _os_workgroup_testcancel
+
+# Foundation's FileManager: volume quotas, and removefile, whose library
+# PureDarwin does not build (Scripts/sysroot/removefile.h declares it).
+# libSystem re-exports it, as on macOS, through a stub of ours.
+/usr/lib/system/libsystem_kernel.dylib function   _quotactl
+/usr/lib/libSystem.B.dylib            reexport    /usr/lib/system/libremovefile.dylib
+/usr/lib/system/libremovefile.dylib   function    _removefile
+/usr/lib/system/libremovefile.dylib   function    _removefile_state_alloc
+/usr/lib/system/libremovefile.dylib   function    _removefile_state_free
+/usr/lib/system/libremovefile.dylib   function    _removefile_state_get
+/usr/lib/system/libremovefile.dylib   function    _removefile_state_set
+
+# The thermal pressure notification's name, which Foundation's C shims
+# return; PureDarwin installs its header but its libc does not define it.
+/usr/lib/system/libsystem_c.dylib     data        _kOSThermalNotificationPressureLevelName
+
+# The classes and constants that Scripts/sysroot/_Foundation_sysroot_additions.h
+# declares for the Foundation overlay, in the library macOS exports them
+# from. PureDarwin's Foundation defines a few of them already, and a stub
+# that has a symbol is left as it is. NSURL's resource keys are
+# CoreFoundation's on macOS; PureDarwin's CoreFoundation exports the others
+# the additions declare.
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation objc_class  NSAttributedStringMarkdownParsingOptions
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation objc_class  NSAttributedStringMarkdownSourcePosition
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation objc_class  NSMeasurementFormatter
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation objc_class  NSPresentationIntent
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation objc_class  NSUnitPressure
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation data        _NSHelpAnchorErrorKey
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation data        _NSKeyedArchiveRootObjectKey
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation data        _NSURLErrorBackgroundTaskCancelledReasonKey
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation data        _NSURLErrorNetworkUnavailableReasonKey
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation data        _NSURLSessionDownloadTaskResumeData
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation data      _NSURLAddedToDirectoryDateKey
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation data      _NSURLCanonicalPathKey
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation data      _NSURLContentTypeKey
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation data      _NSURLFileContentIdentifierKey
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation data      _NSURLIsExcludedFromBackupKey
