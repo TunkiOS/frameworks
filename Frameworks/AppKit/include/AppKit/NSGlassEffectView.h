@@ -13,7 +13,7 @@ API_AVAILABLE(macos(26.0))
 /// The view shown on the glass, kept the size of the glass.
 @property (nullable, strong) __kindof NSView *contentView;
 /// A colour the glass is filled with instead of its own.
-@property (nullable, copy) NSColor *tintColor;
+@property (nullable, copy) NSColor *tintColor API_UNAVAILABLE(macCatalyst);
 /// How clear the glass is.
 @property NSGlassEffectViewStyle style;
 /// The radius of the glass's corners.

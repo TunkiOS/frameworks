@@ -18,7 +18,7 @@ API_AVAILABLE(macos(10.5)) NS_SWIFT_UI_ACTOR
 /// How the path is shown.
 @property NSPathStyle pathStyle;
 /// The color behind the path, or nil for none.
-@property (nullable, copy) NSColor *backgroundColor;
+@property (nullable, copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// The object told about drags, menus and panels.
 @property (nullable, weak) id <NSPathControlDelegate> delegate;
 

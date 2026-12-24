@@ -3879,7 +3879,7 @@ API_UNAVAILABLE(macCatalyst) @interface NSComboButton : NSControl
 - (null_unspecified NSArray *)validAttributesForMarkedText API_UNAVAILABLE(macCatalyst);
 @end
 
-API_UNAVAILABLE(macCatalyst) @interface NSInputManager : NSObject<NSTextInput>
+API_UNAVAILABLE(macCatalyst) @interface NSInputManager : NSObject
 + (null_unspecified NSInputManager *)currentInputManager API_UNAVAILABLE(macCatalyst);
 + (void)cycleToNextInputLanguage:(nullable id)sender API_UNAVAILABLE(macCatalyst);
 + (void)cycleToNextInputServerInLanguage:(nullable id)sender API_UNAVAILABLE(macCatalyst);
@@ -3895,6 +3895,11 @@ API_UNAVAILABLE(macCatalyst) @interface NSInputManager : NSObject<NSTextInput>
 - (BOOL)handleMouseEvent:(null_unspecified NSEvent *)mouseEvent API_UNAVAILABLE(macCatalyst);
 - (BOOL)wantsToDelayTextChangeNotifications API_UNAVAILABLE(macCatalyst);
 @end
+
+#if !TARGET_OS_IPHONE
+@interface NSInputManager (AppKitMacProtocols) <NSTextInput>
+@end
+#endif
 
 @protocol NSTextAttachmentLayout<NSObject>
 @required
@@ -4056,7 +4061,7 @@ extern const NSUserInterfaceItemIdentifier NSTableViewRowViewKey API_UNAVAILABLE
 - (nonnull NSArray<NSString *> *)tableView:(nonnull NSTableView *)tableView namesOfPromisedFilesDroppedAtDestination:(nonnull NSURL *)dropDestination forDraggedRowsWithIndexes:(nonnull NSIndexSet *)indexSet API_UNAVAILABLE(macCatalyst);
 @end
 
-__attribute__((swift_name("NSTableViewDiffableDataSourceReference"))) API_UNAVAILABLE(macCatalyst) @interface NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : NSObject<NSTableViewDataSource>
+__attribute__((swift_name("NSTableViewDiffableDataSourceReference"))) API_UNAVAILABLE(macCatalyst) @interface NSTableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> : NSObject
 - (nonnull instancetype)initWithTableView:(nonnull NSTableView *)tableView cellProvider:(nonnull NSTableViewDiffableDataSourceCellProvider)cellProvider API_UNAVAILABLE(macCatalyst);
 - (nonnull NSDiffableDataSourceSnapshot<SectionIdentifierType,ItemIdentifierType> *)snapshot API_UNAVAILABLE(macCatalyst);
 - (void)applySnapshot:(nonnull NSDiffableDataSourceSnapshot<SectionIdentifierType,ItemIdentifierType> *)snapshot animatingDifferences:(BOOL)animatingDifferences API_UNAVAILABLE(macCatalyst);
@@ -4069,6 +4074,11 @@ __attribute__((swift_name("NSTableViewDiffableDataSourceReference"))) API_UNAVAI
 @property(copy, nullable) NSTableViewDiffableDataSourceSectionHeaderViewProvider sectionHeaderViewProvider API_UNAVAILABLE(macCatalyst);
 @property NSTableViewAnimationOptions defaultRowAnimation API_UNAVAILABLE(macCatalyst);
 @end
+
+#if !TARGET_OS_IPHONE
+@interface NSTableViewDiffableDataSource (AppKitMacProtocols) <NSTableViewDataSource>
+@end
+#endif
 
 @protocol NSOutlineViewDataSource<NSObject>
 @optional
@@ -4207,9 +4217,14 @@ extern NSNotificationName _Nonnull NSOutlineViewItemDidCollapseNotification API_
 - (void)mouseUpOnCharacterIndex:(NSUInteger)index atCoordinate:(NSPoint)point withModifier:(NSUInteger)flags client:(null_unspecified id)sender API_UNAVAILABLE(macCatalyst);
 @end
 
-API_UNAVAILABLE(macCatalyst) @interface NSInputServer : NSObject<NSInputServerMouseTracker, NSInputServiceProvider>
+API_UNAVAILABLE(macCatalyst) @interface NSInputServer : NSObject
 - (nonnull instancetype)initWithDelegate:(null_unspecified id)delegate name:(null_unspecified NSString *)name API_UNAVAILABLE(macCatalyst);
 @end
+
+#if !TARGET_OS_IPHONE
+@interface NSInputServer (AppKitMacProtocols) <NSInputServerMouseTracker, NSInputServiceProvider>
+@end
+#endif
 
 extern const NSRulerViewUnitName NSRulerViewUnitInches API_UNAVAILABLE(macCatalyst);
 
@@ -4461,14 +4476,20 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 - (void)writingToolsCoordinator:(nonnull NSWritingToolsCoordinator *)writingToolsCoordinator requestsRangeInContextWithIdentifierForPoint:(NSPoint)point completion:(nonnull void (^)(NSRange, NSUUID * _Nonnull __strong))completion API_UNAVAILABLE(macCatalyst);
 @end
 
-@interface NSAccessibilityElement (AppKitProtocols) <NSAccessibility>
+#if !TARGET_OS_IPHONE
+@interface NSAccessibilityElement (AppKitMacProtocols) <NSAccessibility>
 @end
+#endif
 
-@interface NSApplication (AppKitProtocols) <NSAccessibility, NSAccessibilityElement>
+#if !TARGET_OS_IPHONE
+@interface NSApplication (AppKitMacProtocols) <NSAccessibility, NSAccessibilityElement>
 @end
+#endif
 
-@interface NSAttributedString (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
+#if !TARGET_OS_IPHONE
+@interface NSAttributedString (AppKitMacProtocols) <NSPasteboardReading, NSPasteboardWriting>
 @end
+#endif
 
 @interface NSBezierPath (AppKitProtocols) <NSSecureCoding>
 @end
@@ -4476,40 +4497,69 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @interface NSBitmapImageRep (AppKitProtocols) <NSSecureCoding>
 @end
 
-@interface NSButton (AppKitProtocols) <NSAccessibilityButton, NSUserInterfaceCompression, NSUserInterfaceValidations>
+#if !TARGET_OS_IPHONE
+@interface NSButton (AppKitMacProtocols) <NSAccessibilityButton, NSUserInterfaceCompression, NSUserInterfaceValidations>
+@end
+#endif
+
+@interface NSCell (AppKitProtocols) <NSCoding, NSCopying>
 @end
 
-@interface NSCell (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSCoding, NSCopying, NSUserInterfaceItemIdentification>
+#if !TARGET_OS_IPHONE
+@interface NSCell (AppKitMacProtocols) <NSAccessibility, NSAccessibilityElement, NSUserInterfaceItemIdentification>
 @end
+#endif
 
-@interface NSCollectionView (AppKitProtocols) <NSDraggingDestination, NSDraggingSource>
+#if !TARGET_OS_IPHONE
+@interface NSCollectionView (AppKitMacProtocols) <NSDraggingDestination, NSDraggingSource>
 @end
+#endif
 
-@interface NSCollectionViewDiffableDataSource (AppKitProtocols) <NSCollectionViewDataSource>
+#if !TARGET_OS_IPHONE
+@interface NSCollectionViewDiffableDataSource (AppKitMacProtocols) <NSCollectionViewDataSource>
 @end
+#endif
 
-@interface NSCollectionViewItem (AppKitProtocols) <NSCollectionViewElement>
+#if !TARGET_OS_IPHONE
+@interface NSCollectionViewItem (AppKitMacProtocols) <NSCollectionViewElement>
 @end
+#endif
 
 #if !TARGET_OS_IPHONE
 @interface NSColor (AppKitMacProtocols) <NSPasteboardReading, NSPasteboardWriting>
 @end
 #endif
 
-@interface NSColorPicker (AppKitProtocols) <NSColorPickingDefault>
+#if !TARGET_OS_IPHONE
+@interface NSColorPicker (AppKitMacProtocols) <NSColorPickingDefault>
+@end
+#endif
+
+@interface NSDocument (AppKitProtocols) <NSFilePresenter>
 @end
 
-@interface NSDocument (AppKitProtocols) <NSEditorRegistration, NSFilePresenter, NSMenuItemValidation, NSUserActivityRestoring, NSUserInterfaceValidations>
+#if !TARGET_OS_IPHONE
+@interface NSDocument (AppKitMacProtocols) <NSEditorRegistration, NSMenuItemValidation, NSUserActivityRestoring, NSUserInterfaceValidations>
+@end
+#endif
+
+@interface NSDocumentController (AppKitProtocols) <NSCoding>
 @end
 
-@interface NSDocumentController (AppKitProtocols) <NSCoding, NSMenuItemValidation, NSUserInterfaceValidations, NSWindowRestoration>
+#if !TARGET_OS_IPHONE
+@interface NSDocumentController (AppKitMacProtocols) <NSMenuItemValidation, NSUserInterfaceValidations, NSWindowRestoration>
 @end
+#endif
 
-@interface NSDrawer (AppKitProtocols) <NSAccessibility, NSAccessibilityElement>
+#if !TARGET_OS_IPHONE
+@interface NSDrawer (AppKitMacProtocols) <NSAccessibility, NSAccessibilityElement>
 @end
+#endif
 
-@interface NSFontManager (AppKitProtocols) <NSMenuItemValidation>
+#if !TARGET_OS_IPHONE
+@interface NSFontManager (AppKitMacProtocols) <NSMenuItemValidation>
 @end
+#endif
 
 #if !TARGET_OS_IPHONE
 @interface NSImage (AppKitMacProtocols) <NSItemProviderReading, NSItemProviderWriting, NSPasteboardReading, NSPasteboardWriting>
@@ -4522,44 +4572,74 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @interface NSImageRep (AppKitProtocols) <NSCoding, NSCopying>
 @end
 
-@interface NSImageView (AppKitProtocols) <NSAccessibilityImage, NSMenuItemValidation>
+#if !TARGET_OS_IPHONE
+@interface NSImageView (AppKitMacProtocols) <NSAccessibilityImage, NSMenuItemValidation>
+@end
+#endif
+
+#if !TARGET_OS_IPHONE
+@interface NSLayoutManager (AppKitMacProtocols) <NSGlyphStorage>
+@end
+#endif
+
+#if !TARGET_OS_IPHONE
+@interface NSManagedObjectContext (AppKitMacProtocols) <NSEditor, NSEditorRegistration>
+@end
+#endif
+
+#if !TARGET_OS_IPHONE
+@interface NSMatrix (AppKitMacProtocols) <NSUserInterfaceValidations, NSViewToolTipOwner>
+@end
+#endif
+
+@interface NSMenu (AppKitProtocols) <NSCoding>
 @end
 
-@interface NSLayoutManager (AppKitProtocols) <NSGlyphStorage>
+#if !TARGET_OS_IPHONE
+@interface NSMenu (AppKitMacProtocols) <NSAccessibility, NSAccessibilityElement, NSAppearanceCustomization, NSUserInterfaceItemIdentification>
+@end
+#endif
+
+@interface NSMenuItem (AppKitProtocols) <NSCoding>
 @end
 
-@interface NSManagedObjectContext (AppKitProtocols) <NSEditor, NSEditorRegistration>
+#if !TARGET_OS_IPHONE
+@interface NSMenuItem (AppKitMacProtocols) <NSAccessibility, NSAccessibilityElement, NSUserInterfaceItemIdentification>
 @end
+#endif
 
-@interface NSMatrix (AppKitProtocols) <NSUserInterfaceValidations, NSViewToolTipOwner>
+#if !TARGET_OS_IPHONE
+@interface NSOutlineView (AppKitMacProtocols) <NSAccessibilityOutline>
 @end
-
-@interface NSMenu (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSAppearanceCustomization, NSCoding, NSUserInterfaceItemIdentification>
-@end
-
-@interface NSMenuItem (AppKitProtocols) <NSAccessibility, NSAccessibilityElement, NSCoding, NSUserInterfaceItemIdentification>
-@end
-
-@interface NSOutlineView (AppKitProtocols) <NSAccessibilityOutline>
-@end
+#endif
 
 @interface NSPageController (AppKitProtocols) <NSAnimatablePropertyContainer, NSCoding>
 @end
 
-@interface NSPathCell (AppKitProtocols) <NSMenuItemValidation, NSOpenSavePanelDelegate>
+#if !TARGET_OS_IPHONE
+@interface NSPathCell (AppKitMacProtocols) <NSMenuItemValidation, NSOpenSavePanelDelegate>
 @end
+#endif
 
-@interface NSPopover (AppKitProtocols) <NSAccessibility, NSAccessibilityElement>
+#if !TARGET_OS_IPHONE
+@interface NSPopover (AppKitMacProtocols) <NSAccessibility, NSAccessibilityElement>
 @end
+#endif
 
-@interface NSProgressIndicator (AppKitProtocols) <NSAccessibilityProgressIndicator>
+#if !TARGET_OS_IPHONE
+@interface NSProgressIndicator (AppKitMacProtocols) <NSAccessibilityProgressIndicator>
 @end
+#endif
 
-@interface NSSegmentedControl (AppKitProtocols) <NSUserInterfaceCompression>
+#if !TARGET_OS_IPHONE
+@interface NSSegmentedControl (AppKitMacProtocols) <NSUserInterfaceCompression>
 @end
+#endif
 
-@interface NSSlider (AppKitProtocols) <NSAccessibilitySlider>
+#if !TARGET_OS_IPHONE
+@interface NSSlider (AppKitMacProtocols) <NSAccessibilitySlider>
 @end
+#endif
 
 #if !TARGET_OS_IPHONE
 @interface NSSliderAccessory (AppKitMacProtocols) <NSAccessibility, NSAccessibilityElement>
@@ -4572,29 +4652,48 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @interface NSSplitViewItemAccessoryViewController (AppKitProtocols) <NSAnimatablePropertyContainer>
 @end
 
-@interface NSStepper (AppKitProtocols) <NSAccessibilityStepper>
+#if !TARGET_OS_IPHONE
+@interface NSStepper (AppKitMacProtocols) <NSAccessibilityStepper>
+@end
+#endif
+
+#if !TARGET_OS_IPHONE
+@interface NSString (AppKitMacProtocols) <NSPasteboardReading, NSPasteboardWriting>
+@end
+#endif
+
+#if !TARGET_OS_IPHONE
+@interface NSSwitch (AppKitMacProtocols) <NSAccessibilitySwitch>
+@end
+#endif
+
+@interface NSTableColumn (AppKitProtocols) <NSCoding>
 @end
 
-@interface NSString (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
+#if !TARGET_OS_IPHONE
+@interface NSTableColumn (AppKitMacProtocols) <NSUserInterfaceItemIdentification>
 @end
+#endif
 
-@interface NSSwitch (AppKitProtocols) <NSAccessibilitySwitch>
+#if !TARGET_OS_IPHONE
+@interface NSTableHeaderView (AppKitMacProtocols) <NSViewToolTipOwner>
 @end
+#endif
 
-@interface NSTableColumn (AppKitProtocols) <NSCoding, NSUserInterfaceItemIdentification>
+#if !TARGET_OS_IPHONE
+@interface NSTableRowView (AppKitMacProtocols) <NSAccessibilityRow>
 @end
+#endif
 
-@interface NSTableHeaderView (AppKitProtocols) <NSViewToolTipOwner>
+#if !TARGET_OS_IPHONE
+@interface NSTableView (AppKitMacProtocols) <NSAccessibilityTable, NSDraggingSource, NSTextViewDelegate, NSUserInterfaceValidations>
 @end
+#endif
 
-@interface NSTableRowView (AppKitProtocols) <NSAccessibilityRow>
+#if !TARGET_OS_IPHONE
+@interface NSText (AppKitMacProtocols) <NSChangeSpelling, NSIgnoreMisspelledWords>
 @end
-
-@interface NSTableView (AppKitProtocols) <NSAccessibilityTable, NSDraggingSource, NSTextViewDelegate, NSUserInterfaceValidations>
-@end
-
-@interface NSText (AppKitProtocols) <NSChangeSpelling, NSIgnoreMisspelledWords>
-@end
+#endif
 
 @interface NSTextAttachment (AppKitProtocols) <NSTextAttachmentContainer, NSTextAttachmentLayout>
 @end
@@ -4608,8 +4707,10 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @interface NSTextContentStorage (AppKitProtocols) <NSTextStorageObserving>
 @end
 
-@interface NSTextField (AppKitProtocols) <NSAccessibilityNavigableStaticText, NSTextContent, NSUserInterfaceValidations>
+#if !TARGET_OS_IPHONE
+@interface NSTextField (AppKitMacProtocols) <NSAccessibilityNavigableStaticText, NSTextContent, NSUserInterfaceValidations>
 @end
+#endif
 
 @interface NSTextLayoutFragment (AppKitProtocols) <NSTextViewportRenderingSurfaceKey>
 @end
@@ -4620,17 +4721,28 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 @interface NSTextTab (AppKitProtocols) <NSCoding>
 @end
 
-@interface NSTextView (AppKitProtocols) <NSAccessibilityNavigableStaticText, NSCandidateListTouchBarItemDelegate, NSColorChanging, NSDraggingSource, NSMenuItemValidation, NSStandardKeyBindingResponding, NSTextContent, NSTextInput, NSTextInputClient, NSTextLayoutOrientationProvider, NSTextViewportLayoutControllerDelegate, NSTouchBarDelegate, NSUserInterfaceValidations>
+@interface NSTextView (AppKitProtocols) <NSTextLayoutOrientationProvider, NSTextViewportLayoutControllerDelegate, NSTouchBarDelegate>
 @end
 
-@interface NSURL (AppKitProtocols) <NSPasteboardReading, NSPasteboardWriting>
+#if !TARGET_OS_IPHONE
+@interface NSTextView (AppKitMacProtocols) <NSAccessibilityNavigableStaticText, NSCandidateListTouchBarItemDelegate, NSColorChanging, NSDraggingSource, NSMenuItemValidation, NSStandardKeyBindingResponding, NSTextContent, NSTextInput, NSTextInputClient, NSUserInterfaceValidations>
 @end
+#endif
 
-@interface NSView (AppKitProtocols) <NSAccessibility, NSAccessibilityElement>
+#if !TARGET_OS_IPHONE
+@interface NSURL (AppKitMacProtocols) <NSPasteboardReading, NSPasteboardWriting>
 @end
+#endif
 
-@interface NSWindow (AppKitProtocols) <NSAccessibility, NSAccessibilityElement>
+#if !TARGET_OS_IPHONE
+@interface NSView (AppKitMacProtocols) <NSAccessibility, NSAccessibilityElement>
 @end
+#endif
+
+#if !TARGET_OS_IPHONE
+@interface NSWindow (AppKitMacProtocols) <NSAccessibility, NSAccessibilityElement>
+@end
+#endif
 
 @interface NSComboBox (AppKitPlaceholders)
 @property(weak, nullable) id<NSComboBoxDelegate> delegate API_UNAVAILABLE(macCatalyst);

@@ -932,7 +932,22 @@ missing symbols, all listed here:
 - Missing on Mac Catalyst only: `NSToolbarItem`, `NSMenuToolbarItem` and
   `NSSharingServicePicker…Item` members. They are AppKit's classes, so they
   would be declared over AppKit's public headers, and `NSUIViewToolbarItem` is
-  UIKit's own subclass of `NSToolbarItem`.
+  UIKit's own subclass of `NSToolbarItem`. This repository's AppKit builds
+  for Mac Catalyst and its headers compile there
+  (`Scripts/test-appkit-catalyst.sh`), but not beside UIKit's: both
+  frameworks declare the types the SDK's two share (the text system, Auto
+  Layout, diffable snapshots, `NSDirectionalEdgeInsets`: more than 80
+  declarations in all), with differing declarations, and both implement the classes, so
+  UIKit can neither import AppKit's headers nor load its binary without two
+  classes of each name. The additions wait for one home for those types under
+  both frameworks. What the system's do on Mac Catalyst 27.0 is recorded, for
+  when they can be written, in `Tests/CatalystToolbarAdditions.m`, which
+  `Scripts/test-appkit-catalyst.sh` runs against the system's UIKit and
+  AppKit (and not yet against this repository's): what an item made from a
+  bar button item takes from it, that a space raises, that
+  `itemMenuFormRepresentation` and `itemMenu` are nil until set and copy what
+  they are given, and that the sharing items keep their
+  `activityItemsConfiguration` as it is.
 - Differing declarations: `UIApplication`'s `statusBarHidden`,
   `statusBarOrientation` and `statusBarStyle` are read-only in a category of
   their own instead of the class's interface, and
@@ -1531,7 +1546,8 @@ why:
   repository, but UIKit's headers do not import it: the two
   `NSToolbar…SidebarTrackingSeparatorItemIdentifier` constants are
   `NSString *` where the SDK has AppKit's `NSToolbarItemIdentifier`;
-  `UIResponder` does not adopt AppKit's `NSTouchBarProvider`.
+  `UIResponder` does not adopt AppKit's `NSTouchBarProvider`. Importing it
+  is not possible yet: see "Missing on Mac Catalyst only" above.
 
 Where the SDK declares a member non-null but the system answers nil, the
 member is declared in a category with the SDK's type, and the class's own

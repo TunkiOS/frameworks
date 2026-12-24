@@ -188,7 +188,7 @@ NS_SWIFT_UI_ACTOR
 /// How hard the selected segment of an accelerator control is pressed; only an accelerator control has one.
 @property (readonly) double doubleValueForSelectedSegment API_AVAILABLE(macos(10.10.3));
 /// The color of the selected segment's bezel, or nil for the system's.
-@property (nullable, copy) NSColor *selectedSegmentBezelColor API_AVAILABLE(macos(10.12.2));
+@property (nullable, copy) NSColor *selectedSegmentBezelColor API_AVAILABLE(macos(10.12.2)) API_UNAVAILABLE(macCatalyst);
 /// Sets how a segment's content is aligned.
 - (void)setAlignment:(NSTextAlignment)alignment forSegment:(NSInteger)segment API_AVAILABLE(macos(10.13));
 /// How a segment's content is aligned; centered unless set.

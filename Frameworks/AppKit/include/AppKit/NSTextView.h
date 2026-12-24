@@ -402,7 +402,7 @@ NS_SWIFT_UI_ACTOR
 /// Whether the background is filled.
 @property BOOL drawsBackground;
 /// The background color.
-@property (copy) NSColor *backgroundColor;
+@property (copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 /// Whether the view is the editor of a field.
 @property (getter=isFieldEditor) BOOL fieldEditor;
 /// Whether the font panel changes the font here.

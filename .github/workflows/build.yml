@@ -298,6 +298,13 @@ jobs:
           Scripts/test-appkit-color-palette.sh
           Scripts/test-appkit-color-effects.sh
 
+      # AppKit is one binary for macOS and Mac Catalyst: its headers must compile for Catalyst too.
+      - name: Test AppKit as a Mac Catalyst program sees it
+        if: matrix.artifact == 'macos-arm64'
+        env:
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+        run: Scripts/test-appkit-catalyst.sh
+
       - name: Test that fonts cross between Core Text and AppKit
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-font-bridging.sh
