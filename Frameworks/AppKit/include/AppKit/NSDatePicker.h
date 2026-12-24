@@ -77,9 +77,9 @@ NS_SWIFT_UI_ACTOR
 /// Makes a cell from an archive.
 - (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// The color of the date's text.
-@property (copy) NSColor *textColor;
+@property (copy) NSColor *textColor API_UNAVAILABLE(macCatalyst);
 /// The color behind the date.
-@property (copy) NSColor *backgroundColor;
+@property (copy) NSColor *backgroundColor API_UNAVAILABLE(macCatalyst);
 
 @end
 
