@@ -119,6 +119,7 @@ MainActor.assumeIsolated { runSceneOverlayTests(); runBarOverlayTests() }
 MainActor.assumeIsolated { runSwiftOverlayGapTests() }
 runRedeclaredMemberTests()
 MainActor.assumeIsolated { runSymbolImageTests() }
+MainActor.assumeIsolated { runImageViewSymbolEffectTests() }
 runSendableValueTests()
 MainActor.assumeIsolated { runDeclarationAttributeTests() }
 runBodyIdentifiableTests()
