@@ -14,11 +14,11 @@ API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos)
 /// An asset read from an archive, with its images.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 /// The image whose traits best fit the configuration's traits.
-- (UIImage *)imageWithConfiguration:(UIImageConfiguration *)configuration API_AVAILABLE(ios(13.0));
+- (UIImage *)imageWithConfiguration:(UIImageConfiguration *)configuration;
 /// Adds an image for the configuration's traits, in place of one for the same traits.
-- (void)registerImage:(UIImage *)image withConfiguration:(UIImageConfiguration *)configuration API_AVAILABLE(ios(13.0));
+- (void)registerImage:(UIImage *)image withConfiguration:(UIImageConfiguration *)configuration;
 /// Removes the image for the configuration's traits.
-- (void)unregisterImageWithConfiguration:(UIImageConfiguration *)configuration API_AVAILABLE(ios(13.0));
+- (void)unregisterImageWithConfiguration:(UIImageConfiguration *)configuration;
 /// The image whose traits best fit the trait collection: of those whose
 /// traits it has, the most specific, at the nearest scale; an empty image
 /// when none fits.
