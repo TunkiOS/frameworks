@@ -136,8 +136,6 @@ extern void (TEStyleInsert)(const void *text, long length, StScrpHandle hST, TEH
 extern Boolean (TEContinuousStyle)(short *mode, TextStyle *aStyle, TEHandle hTE);
 extern void (TEUseStyleScrap)(long rangeStart, long rangeEnd, StScrpHandle newStyles, Boolean fRedraw, TEHandle hTE);
 extern long (TENumStyles)(long rangeStart, long rangeEnd, TEHandle hTE);
-extern OSErr (TEFromScrap)(void);
-extern OSErr (TEToScrap)(void);
 extern UInt8 (LMGetWordRedraw)(void);
 extern void (LMSetWordRedraw)(UInt8 value);
 extern OSErr (SetDragInputProc)(DragRef theDrag, DragInputUPP inputProc, void *dragInputRefCon);
@@ -690,20 +688,6 @@ extern void (TSMInputModePaletteLoadButtons)(CFArrayRef paletteButtonsArray);
 extern void (TSMInputModePaletteUpdateButtons)(CFArrayRef paletteButtonsArray);
 extern ComponentResult (InputModePaletteItemHit)(ComponentInstance inInstance, UInt32 inItemID, UInt32 inItemState);
 extern ComponentResult (GetInputModePaletteMenu)(ComponentInstance inInstance, UInt32 inItemID, CFArrayRef *outMenuItemsArray);
-extern OSStatus (LoadScrap)(void);
-extern OSStatus (UnloadScrap)(void);
-extern OSStatus (GetScrapByName)(CFStringRef name, OptionBits options, ScrapRef *scrap);
-extern OSStatus (GetCurrentScrap)(ScrapRef *scrap);
-extern OSStatus (GetScrapFlavorFlags)(ScrapRef scrap, ScrapFlavorType flavorType, ScrapFlavorFlags *flavorFlags);
-extern OSStatus (GetScrapFlavorSize)(ScrapRef scrap, ScrapFlavorType flavorType, Size *byteCount);
-extern OSStatus (GetScrapFlavorData)(ScrapRef scrap, ScrapFlavorType flavorType, Size *byteCount, void *destination);
-extern OSStatus (ClearCurrentScrap)(void);
-extern OSStatus (ClearScrap)(ScrapRef *inOutScrap);
-extern OSStatus (PutScrapFlavor)(ScrapRef scrap, ScrapFlavorType flavorType, ScrapFlavorFlags flavorFlags, Size flavorSize, const void *flavorData);
-extern OSStatus (SetScrapPromiseKeeper)(ScrapRef scrap, ScrapPromiseKeeperUPP upp, const void *userData);
-extern OSStatus (GetScrapFlavorCount)(ScrapRef scrap, UInt32 *infoCount);
-extern OSStatus (GetScrapFlavorInfoList)(ScrapRef scrap, UInt32 *infoCount, ScrapFlavorInfo info[]);
-extern OSStatus (CallInScrapPromises)(void);
 enum {
     kTXNWantMoviesBit = 0,
     kTXNWantSoundBit = 1,

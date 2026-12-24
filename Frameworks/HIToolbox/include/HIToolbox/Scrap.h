@@ -118,6 +118,54 @@ extern OSStatus InvokeScrapPromiseKeeperUPP(ScrapRef scrap, ScrapFlavorType flav
     #define InvokeScrapPromiseKeeperUPP(scrap, flavorType, userData, userUPP) (*userUPP)(scrap, flavorType, userData)
 #endif
 
+#if !__LP64__
+
+// The Scrap Manager scraps.
+
+/// Does nothing: scraps are always in memory.
+extern OSStatus LoadScrap(void);
+
+/// Does nothing: scraps are always in memory.
+extern OSStatus UnloadScrap(void);
+
+/// The clipboard's scrap.
+extern OSStatus GetCurrentScrap(ScrapRef *scrap);
+
+/// The scrap of a name, emptied first if asked.
+extern OSStatus GetScrapByName(CFStringRef name, OptionBits options, ScrapRef *scrap);
+
+/// Empties a scrap.
+extern OSStatus ClearScrap(ScrapRef *inOutScrap);
+
+/// Empties the clipboard's scrap.
+extern OSStatus ClearCurrentScrap(void);
+
+/// Puts a flavor's bytes on a scrap, or promises them.
+extern OSStatus PutScrapFlavor(ScrapRef scrap, ScrapFlavorType flavorType, ScrapFlavorFlags flavorFlags, Size flavorSize, const void *flavorData);
+
+/// A flavor's flags.
+extern OSStatus GetScrapFlavorFlags(ScrapRef scrap, ScrapFlavorType flavorType, ScrapFlavorFlags *flavorFlags);
+
+/// A flavor's size, its promise kept if the size isn't known.
+extern OSStatus GetScrapFlavorSize(ScrapRef scrap, ScrapFlavorType flavorType, Size *byteCount);
+
+/// A flavor's bytes, its promise kept.
+extern OSStatus GetScrapFlavorData(ScrapRef scrap, ScrapFlavorType flavorType, Size *byteCount, void *destination);
+
+/// How many flavors a scrap has.
+extern OSStatus GetScrapFlavorCount(ScrapRef scrap, UInt32 *infoCount);
+
+/// The flavors' types and flags.
+extern OSStatus GetScrapFlavorInfoList(ScrapRef scrap, UInt32 *infoCount, ScrapFlavorInfo info[]);
+
+/// Sets the procedure that keeps a scrap's promises.
+extern OSStatus SetScrapPromiseKeeper(ScrapRef scrap, ScrapPromiseKeeperUPP upp, const void *userData);
+
+/// Keeps every promise on the clipboard's scrap.
+extern OSStatus CallInScrapPromises(void);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

@@ -319,6 +319,11 @@ public func teKey(_ character: Int16, _ handle: TEHandle?) {
 
 nonisolated(unsafe) private var scrap: Handle?
 
+/// 'TEXT', the flavor monostyled text goes to the clipboard as.
+private let textFlavor: UInt32 = 0x5445_5854
+/// teScrapSizeErr: more text than a record holds.
+private let scrapTooBig: Int16 = -501
+
 private func scrapHandle() -> Handle? {
     if scrap == nil { scrap = NewHandle(0) }
     return scrap
@@ -360,6 +365,34 @@ public func teCut(_ handle: TEHandle?) {
 public func tePaste(_ handle: TEHandle?) {
     guard let found = edit(handle), found.buffer.replaceSelection(with: scrapBytes()) else { return }
     changed(found)
+}
+
+/// TEToScrap: the private scrap put on the clipboard's scrap as 'TEXT';
+/// the program clears the clipboard first.
+@c(TEToScrap)
+public func teToScrap() -> Int16 {
+    var clipboard: ScrapRef?
+    _ = getCurrentScrap(&clipboard)
+    let bytes = scrapBytes()
+    return Int16(truncatingIfNeeded: bytes.withUnsafeBytes {
+        putScrapFlavor(clipboard, textFlavor, 0, bytes.count, $0.baseAddress)
+    })
+}
+
+/// TEFromScrap: the clipboard's 'TEXT' copied into the private scrap.
+@c(TEFromScrap)
+public func teFromScrap() -> Int16 {
+    var clipboard: ScrapRef?
+    _ = getCurrentScrap(&clipboard)
+    var size = 0
+    let sized = getScrapFlavorSize(clipboard, textFlavor, &size)
+    guard sized == 0 else { return Int16(truncatingIfNeeded: sized) }
+    guard size <= TextEditBuffer.maximumLength else { return scrapTooBig }
+    var bytes = [UInt8](repeating: 0, count: size)
+    let got = getScrapFlavorData(clipboard, textFlavor, &size, &bytes)
+    guard got == 0 else { return Int16(truncatingIfNeeded: got) }
+    setScrap(Array(bytes.prefix(size)))
+    return noError
 }
 
 @c(TEScrapHandle)

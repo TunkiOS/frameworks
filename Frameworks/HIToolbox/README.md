@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,149 functions declared in the current SDK: those returning `OSStatus`
+- 1,130 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 879 functions the Swift
+It reports 0 missing and 0 extra on both; the 898 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -747,7 +747,9 @@ arrows and clicks do.
   `TESetSelect`, `TEKey`;
 - the private scrap: `TECut`, `TECopy`, `TEPaste`, `TEScrapHandle`,
   `TEGetScrapHandle`, `TESetScrapHandle`, `TEGetScrapLength`,
-  `TESetScrapLength`;
+  `TESetScrapLength`, and the clipboard: `TEToScrap` puts the private
+  scrap on it as `'TEXT'`, `TEFromScrap` copies its `'TEXT'` back
+  (`teScrapSizeErr` past 32,767 bytes);
 - clicks and activity: `TEClick` (a double click selects by words, Shift
   extends), `TEActivate`, `TEDeactivate`, `TEIdle` (the caret blinks at the
   caret time), `TEUpdate`, `TETextBox`;
@@ -760,9 +762,30 @@ arrows and clicks do.
 Text is drawn with QuickDraw in the record's port; an active record's
 selection is inverted, and its insertion point shows a caret.
 
-Not yet written: styled records (`TEStyleNew` and the style calls),
-`TEFromScrap` and `TEToScrap`, which need the Scrap Manager, and the hook
-UPP calls other than the click loop's.
+Not yet written: styled records (`TEStyleNew` and the style calls) and
+the hook UPP calls other than the click loop's.
+
+### Scrap Manager
+
+Each `ScrapRef` names one of GraphiteScrap's scraps, held by the
+process's registry by name; `GetCurrentScrap` is the clipboard's
+(`com.apple.scrap.clipboard`). A flavor is a type, flags and bytes, or a
+promise of bytes (no data, a size or `kScrapFlavorSizeUnknown`) that the
+scrap's promise keeper is asked to keep when its bytes, or its unknown
+size, are first wanted.
+
+- scraps: `LoadScrap` and `UnloadScrap` (nothing to do), `GetCurrentScrap`,
+  `GetScrapByName` (`kScrapClearNamedScrap` empties it), `ClearScrap`,
+  `ClearCurrentScrap`;
+- flavors: `PutScrapFlavor` (with the documented checks of type, flags and
+  size, and of a kept promise's flags and size), `GetScrapFlavorFlags`,
+  `GetScrapFlavorSize`, `GetScrapFlavorData` (the count comes back as the
+  flavor's size), `GetScrapFlavorCount`, `GetScrapFlavorInfoList`;
+- promises: `SetScrapPromiseKeeper`, `CallInScrapPromises` and the
+  keeper's UPP calls.
+
+Scraps live in the process: nothing is shared with other programs yet.
+`TranslateScrap` is not written.
 
 ### Groups
 
@@ -777,10 +800,10 @@ and regenerates.
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 243 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
-| Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 263 (see [TextEdit](#textedit)) |
+| Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 261 (see [TextEdit](#textedit)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
 | Appearance | Appearance | about 44 (see [Appearance Manager](#appearance-manager)) |
-| Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 256 (see [Original Event Manager](#original-event-manager)) |
+| Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 239 (see [Original Event Manager](#original-event-manager) and [Scrap Manager](#scrap-manager)) |
 | Undeclared | no header of the current SDK | 720 |
 
 The undeclared exports are mostly undocumented; each goes to the group whose
