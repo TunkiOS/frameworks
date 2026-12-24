@@ -7,9 +7,18 @@ import UIKitPrivate
 extension UINavigationController {
     @nonobjc private let nav = NavigationRecord()
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A navigation controller read from an archive or a storyboard: its stack, bars and bar-hiding
+    /// flags, on top of a controller's own values.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UINavigationController initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeNavigation(from: coder)
+    }
+
+    /// Writes the bar and the bar-hiding flags after a controller's own values; the stack is written as
+    /// the children.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeNavigation(to: coder)
     }
 
     /// A navigation controller with an empty stack.
@@ -359,6 +368,55 @@ extension UIViewController {
         if let navigation = parent as? UINavigationController, navigation.topViewController === self, navigation.viewIfLoaded != nil {
             navigation.toolbar.setItems(toolbarItems, animated: animated)
         }
+    }
+}
+
+// A navigation controller in an archive. The keys, and which values are written and read, were
+// recorded from the system's UIKit on Mac Catalyst 27.0 by archiving and decoding navigation
+// controllers and by reading storyboards compiled by ibtool; Tests/ContainerArchivingTests.swift
+// pins them.
+extension UINavigationController {
+    /// Reads the stack, the bars and the flags.
+    @nonobjc fileprivate func decodeNavigation(from coder: NSCoder) {
+        if let bar = coder.decodeObject(forKey: "UINavigationBar") as? UINavigationBar {
+            nav.bar = bar
+            bar.delegate = self
+        }
+        if let toolbar = coder.decodeObject(forKey: "UIToolbar") as? UIToolbar { nav.toolbar = toolbar }
+        // QUIRK: with no list of controllers the stack is the children; observed by decoding navigation
+        // controllers on Mac Catalyst 27.0, pinned by runContainerArchivingTests.
+        let listed = coder.decodeObject(forKey: "UIViewControllers") as? [UIViewController] ?? children
+        var stack: [UIViewController] = []
+        for controller in listed where controller !== self && !stack.contains(where: { $0 === controller }) { stack.append(controller) }
+        for controller in stack {
+            if children.contains(where: { $0 === controller }) { controller.state.parent = self } else { addChild(controller) }
+        }
+        nav.stack = stack
+        if let top = stack.last { nav.owedMove.append(top) }
+        nav.barHidden = coder.decodeBool(forKey: "UINavigationBarHidden")
+        nav.bar?.isHidden = nav.barHidden
+        nav.toolbarHidden = !coder.decodeBool(forKey: "UIToolbarShown")
+        nav.toolbar?.isHidden = nav.toolbarHidden
+        hidesBarsWhenKeyboardAppears = coder.decodeBool(forKey: "UINavigationControllerCondensesBarsWhenKeyboardAppears")
+        nav.hidesOnSwipe = coder.decodeBool(forKey: "UINavigationControllerCondensesBarsOnSwipe")
+        hidesBarsWhenVerticallyCompact = coder.decodeBool(forKey: "UINavigationControllerHidesBarsWhenVerticallyCompact")
+        nav.hidesOnTap = coder.decodeBool(forKey: "UINavigationControllerHidesBarsOnTap")
+        syncBars(animated: false)
+    }
+
+    /// Writes the bar, once it is made, and the flags that are set.
+    @nonobjc fileprivate func encodeNavigation(to coder: NSCoder) {
+        coder.encode(true, forKey: "UIWantsFullScreenLayout")
+        if let bar = nav.bar { coder.encode(bar, forKey: "UINavigationBar") }
+        if nav.barHidden { coder.encode(true, forKey: "UINavigationBarHidden") }
+        if !nav.toolbarHidden { coder.encode(true, forKey: "UIToolbarShown") }
+        // QUIRK: the gap between pushed views is written, always 20 points; observed by archiving
+        // navigation controllers on Mac Catalyst 27.0, pinned by runContainerArchivingTests.
+        coder.encode(Float(20), forKey: "UINavigationControllerTransitionGap")
+        if hidesBarsWhenKeyboardAppears { coder.encode(true, forKey: "UINavigationControllerCondensesBarsWhenKeyboardAppears") }
+        if nav.hidesOnSwipe { coder.encode(true, forKey: "UINavigationControllerCondensesBarsOnSwipe") }
+        if hidesBarsWhenVerticallyCompact { coder.encode(true, forKey: "UINavigationControllerHidesBarsWhenVerticallyCompact") }
+        if nav.hidesOnTap { coder.encode(true, forKey: "UINavigationControllerHidesBarsOnTap") }
     }
 }
 
