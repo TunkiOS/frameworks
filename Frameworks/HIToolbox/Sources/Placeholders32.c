@@ -59,7 +59,6 @@ OSStatus (CreateChasingArrowsControl)(WindowRef window, const Rect *boundsRect, 
 OSStatus (CreateCheckGroupBoxControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, SInt32 initialValue, Boolean primary, Boolean autoToggle, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateClockControl)(WindowRef window, const Rect *boundsRect, ControlClockType clockType, ControlClockFlags clockFlags, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateCustomControl)(WindowRef owningWindow, const Rect *contBounds, const ControlDefSpec *def, Collection initData, ControlRef *outControl) { return unimplemented; }
-OSStatus (CreateCustomList)(const Rect *rView, const ListBounds *dataBounds, Point cellSize, const ListDefSpec *theSpec, WindowRef theWindow, Boolean drawIt, Boolean hasGrow, Boolean scrollHoriz, Boolean scrollVert, ListHandle *outList) { return unimplemented; }
 OSStatus (CreateDataBrowserControl)(WindowRef window, const Rect *boundsRect, DataBrowserViewStyle style, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateDisclosureButtonControl)(WindowRef inWindow, const Rect *inBoundsRect, SInt32 inValue, Boolean inAutoToggles, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateDisclosureTriangleControl)(WindowRef inWindow, const Rect *inBoundsRect, ControlDisclosureTriangleOrientation inOrientation, CFStringRef inTitle, SInt32 inInitialValue, Boolean inDrawTitle, Boolean inAutoToggles, ControlRef *outControl) { return unimplemented; }
@@ -182,9 +181,6 @@ void (DisposeHMWindowContentUPP)(HMWindowContentUPP userUPP) { HIToolboxPlacehol
 void (DisposeHighHookUPP)(HighHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeHitTestHookUPP)(HitTestHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeIndexToStringUPP)(IndexToStringUPP userUPP) { HIToolboxPlaceholder(__func__); }
-void (DisposeListClickLoopUPP)(ListClickLoopUPP userUPP) { HIToolboxPlaceholder(__func__); }
-void (DisposeListDefUPP)(ListDefUPP userUPP) { HIToolboxPlaceholder(__func__); }
-void (DisposeListSearchUPP)(ListSearchUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeMCInfo)(MCTableHandle menuCTbl) { HIToolboxPlaceholder(__func__); }
 void (DisposeMenuDefUPP)(MenuDefUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeMenuItemDrawingUPP)(MenuItemDrawingUPP userUPP) { HIToolboxPlaceholder(__func__); }
@@ -330,25 +326,6 @@ OSStatus (GetFontFamilyFromMenuSelection)(MenuRef menu, MenuItemIndex item, FMFo
 OSErr (GetImageWellContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr outContent) { return unimplemented; }
 ComponentResult (GetInputModePaletteMenu)(ComponentInstance inInstance, UInt32 inItemID, CFArrayRef *outMenuItemsArray) { HIToolboxPlaceholder(__func__); }
 EventTime (GetLastUserEventTime)(void) { HIToolboxPlaceholder(__func__); }
-Boolean (GetListActive)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-Point *(GetListCellIndent)(ListHandle list, Point *indent) { HIToolboxPlaceholder(__func__); }
-Point *(GetListCellSize)(ListHandle list, Point *size) { HIToolboxPlaceholder(__func__); }
-Point *(GetListClickLocation)(ListHandle list, Point *click) { HIToolboxPlaceholder(__func__); }
-ListClickLoopUPP (GetListClickLoop)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-SInt32 (GetListClickTime)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-ListBounds *(GetListDataBounds)(ListHandle list, ListBounds *bounds) { HIToolboxPlaceholder(__func__); }
-DataHandle (GetListDataHandle)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-Handle (GetListDefinition)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-OptionBits (GetListFlags)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-ControlRef (GetListHorizontalScrollBar)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-Point *(GetListMouseLocation)(ListHandle list, Point *mouse) { HIToolboxPlaceholder(__func__); }
-CGrafPtr (GetListPort)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-SInt32 (GetListRefCon)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-OptionBits (GetListSelectionFlags)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-Handle (GetListUserHandle)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-ControlRef (GetListVerticalScrollBar)(ListHandle list) { HIToolboxPlaceholder(__func__); }
-Rect *(GetListViewBounds)(ListHandle list, Rect *view) { HIToolboxPlaceholder(__func__); }
-ListBounds *(GetListVisibleCells)(ListHandle list, ListBounds *visible) { HIToolboxPlaceholder(__func__); }
 MCTableHandle (GetMCInfo)(void) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetModalDialogEventMask)(DialogRef inDialog, EventMask *outMask) { return unimplemented; }
 OSStatus (GetMouseTrackingRegionID)(MouseTrackingRef inMouseRef, MouseTrackingRegionID *outID) { return unimplemented; }
@@ -738,9 +715,6 @@ OSStatus (InvokeHMWindowContentUPP)(WindowRef inWindow, Point inGlobalMouse, HMC
 void (InvokeHighHookUPP)(const Rect *r, TEPtr pTE, HighHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
 Boolean (InvokeHitTestHookUPP)(unsigned short styleRunLen, unsigned short styleRunOffset, unsigned short slop, void *textBufferPtr, TEPtr pTE, TEHandle hTE, unsigned short *pixelWidth, unsigned short *charOffset, Boolean *pixelInChar, HitTestHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
 Boolean (InvokeIndexToStringUPP)(short item, ScriptCode *itemsScript, StringPtr *itemsStringPtr, void *yourDataPtr, IndexToStringUPP userUPP) { HIToolboxPlaceholder(__func__); }
-Boolean (InvokeListClickLoopUPP)(ListClickLoopUPP userUPP) { HIToolboxPlaceholder(__func__); }
-void (InvokeListDefUPP)(short lMessage, Boolean lSelect, Rect *lRect, Cell lCell, short lDataOffset, short lDataLen, ListHandle lHandle, ListDefUPP userUPP) { HIToolboxPlaceholder(__func__); }
-short (InvokeListSearchUPP)(Ptr aPtr, Ptr bPtr, short aLen, short bLen, ListSearchUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (InvokeMenuDefUPP)(short message, MenuRef theMenu, Rect *menuRect, Point hitPt, short *whichItem, MenuDefUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (InvokeMenuItemDrawingUPP)(const Rect *inBounds, SInt16 inDepth, Boolean inIsColorDevice, SRefCon inUserData, MenuItemDrawingUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (InvokeMenuTitleDrawingUPP)(const Rect *inBounds, SInt16 inDepth, Boolean inIsColorDevice, SRefCon inUserData, MenuTitleDrawingUPP userUPP) { HIToolboxPlaceholder(__func__); }
@@ -789,38 +763,12 @@ OSStatus (KLGetKeyboardLayoutWithName)(CFStringRef iName, KeyboardLayoutRef *oKe
 OSStatus (KLSetCurrentKeyboardLayout)(KeyboardLayoutRef iKeyboardLayout) { return unimplemented; }
 void (KeyScript)(short code) { HIToolboxPlaceholder(__func__); }
 UInt32 (KeyTranslate)(const void *transData, UInt16 keycode, UInt32 *state) { HIToolboxPlaceholder(__func__); }
-void (LActivate)(Boolean act, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-short (LAddColumn)(short count, short colNum, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-short (LAddRow)(short count, short rowNum, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LAddToCell)(const void *dataPtr, short dataLen, Cell theCell, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LAutoScroll)(ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LCellSize)(Point cSize, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-Boolean (LClick)(Point pt, EventModifiers modifiers, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LClrCell)(Cell theCell, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LDelColumn)(short count, short colNum, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LDelRow)(short count, short rowNum, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LDispose)(ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LDraw)(Cell theCell, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LGetCell)(void *dataPtr, short *dataLen, Cell theCell, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LGetCellDataLocation)(short *offset, short *len, Cell theCell, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-Boolean (LGetSelect)(Boolean next, Cell *theCell, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-Cell (LLastClick)(ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
 UInt8 (LMGetWordRedraw)(void) { HIToolboxPlaceholder(__func__); }
 void (LMSetKbdLast)(UInt8 value) { HIToolboxPlaceholder(__func__); }
 void (LMSetKbdType)(UInt8 value) { HIToolboxPlaceholder(__func__); }
 void (LMSetKeyRepThresh)(SInt16 value) { HIToolboxPlaceholder(__func__); }
 void (LMSetKeyThresh)(SInt16 value) { HIToolboxPlaceholder(__func__); }
 void (LMSetWordRedraw)(UInt8 value) { HIToolboxPlaceholder(__func__); }
-ListHandle (LNew)(const Rect *rView, const ListBounds *dataBounds, Point cSize, short theProc, WindowRef theWindow, Boolean drawIt, Boolean hasGrow, Boolean scrollHoriz, Boolean scrollVert) { HIToolboxPlaceholder(__func__); }
-Boolean (LNextCell)(Boolean hNext, Boolean vNext, Cell *theCell, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LRect)(Rect *cellRect, Cell theCell, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LScroll)(short dCols, short dRows, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-Boolean (LSearch)(const void *dataPtr, short dataLen, ListSearchUPP searchProc, Cell *theCell, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LSetCell)(const void *dataPtr, short dataLen, Cell theCell, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LSetDrawingMode)(Boolean drawIt, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LSetSelect)(Boolean setIt, Cell theCell, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LSize)(short listWidth, short listHeight, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
-void (LUpdate)(RgnHandle theRgn, ListHandle lHandle) { HIToolboxPlaceholder(__func__); }
 OSStatus (LoadScrap)(void) { return unimplemented; }
 OSStatus (MoveDataBrowserSelectionAnchor)(ControlRef browser, DataBrowserSelectionAnchorDirection direction, Boolean extendSelection) { return unimplemented; }
 OSErr (MoveDialogItem)(DialogRef inDialog, DialogItemIndex inItemNo, SInt16 inHoriz, SInt16 inVert) { return unimplemented; }
@@ -887,9 +835,6 @@ HMWindowContentUPP (NewHMWindowContentUPP)(HMWindowContentProcPtr userRoutine) {
 HighHookUPP (NewHighHookUPP)(HighHookProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 HitTestHookUPP (NewHitTestHookUPP)(HitTestHookProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 IndexToStringUPP (NewIndexToStringUPP)(IndexToStringProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
-ListClickLoopUPP (NewListClickLoopUPP)(ListClickLoopProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
-ListDefUPP (NewListDefUPP)(ListDefProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
-ListSearchUPP (NewListSearchUPP)(ListSearchProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 MenuDefUPP (NewMenuDefUPP)(MenuDefProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 MenuItemDrawingUPP (NewMenuItemDrawingUPP)(MenuItemDrawingProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 MenuTitleDrawingUPP (NewMenuTitleDrawingUPP)(MenuTitleDrawingProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
@@ -1031,16 +976,6 @@ OSErr (SetDragSendProc)(DragRef theDrag, DragSendDataUPP sendProc, void *dragSen
 OSErr (SetDropLocation)(DragRef theDrag, const AEDesc *dropLocation) { return unimplemented; }
 OSErr (SetImageWellContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr inContent) { return unimplemented; }
 OSErr (SetImageWellTransform)(ControlRef inButton, IconTransformType inTransform) { return unimplemented; }
-void (SetListCellIndent)(ListHandle list, Point *indent) { HIToolboxPlaceholder(__func__); }
-void (SetListClickLoop)(ListHandle list, ListClickLoopUPP clickLoop) { HIToolboxPlaceholder(__func__); }
-void (SetListClickTime)(ListHandle list, SInt32 time) { HIToolboxPlaceholder(__func__); }
-void (SetListFlags)(ListHandle list, OptionBits listFlags) { HIToolboxPlaceholder(__func__); }
-void (SetListLastClick)(ListHandle list, Cell *lastClick) { HIToolboxPlaceholder(__func__); }
-void (SetListPort)(ListHandle list, CGrafPtr port) { HIToolboxPlaceholder(__func__); }
-void (SetListRefCon)(ListHandle list, SInt32 refCon) { HIToolboxPlaceholder(__func__); }
-void (SetListSelectionFlags)(ListHandle list, OptionBits selectionFlags) { HIToolboxPlaceholder(__func__); }
-void (SetListUserHandle)(ListHandle list, Handle userHandle) { HIToolboxPlaceholder(__func__); }
-void (SetListViewBounds)(ListHandle list, const Rect *view) { HIToolboxPlaceholder(__func__); }
 void (SetMCEntries)(short numEntries, MCTablePtr menuCEntries) { HIToolboxPlaceholder(__func__); }
 void (SetMCInfo)(MCTableHandle menuCTbl) { HIToolboxPlaceholder(__func__); }
 OSStatus (SetMenuBarFromNib)(IBNibRef inNibRef, CFStringRef inName) { return unimplemented; }

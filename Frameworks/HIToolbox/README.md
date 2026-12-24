@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,258 functions declared in the current SDK: those returning `OSStatus`
+- 1,193 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 770 functions the Swift
+It reports 0 missing and 0 extra on both; the 835 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -699,6 +699,37 @@ in GraphiteEvents' classic queue. Written:
 Not yet written: high-level events (`kHighLevelEvent`), `KeyTranslate`,
 and the activate events the Window Manager's own activation would post.
 
+### List Manager
+
+A ListHandle is a Memory Manager handle to a `ListRec`, which programs
+read and write; the calls read its view, cell size and scroll position
+back from it each time. GraphiteLists keeps the cells' bytes and which are
+selected, works out which cells show and where, and decides what a click
+and its drag select from the modifiers and the record's selection flags.
+
+- making and disposing: `LNew` and `CreateCustomList`, with a vertical,
+  a horizontal or both scroll bars, placed just outside the view;
+- rows and columns: `LAddRow`, `LAddColumn`, `LDelRow`, `LDelColumn`;
+- cells: `LSetCell`, `LAddToCell`, `LClrCell`, `LGetCell`,
+  `LGetCellDataLocation` (the cells handle holds every cell's bytes);
+- walking, searching and selecting: `LNextCell`, `LGetSelect`,
+  `LSetSelect`, `LSearch` (the standard comparison folds a to z to
+  capitals);
+- showing: `LRect`, `LDraw`, `LUpdate`, `LSetDrawingMode`, `LActivate`,
+  `LScroll`, `LAutoScroll`, `LSize`, `LCellSize`;
+- clicks: `LClick` follows the button, calls the click-loop procedure,
+  scrolls when the drag leaves the view, and tracks the scroll bars;
+  `LLastClick`;
+- the record's accessors, and the UPP calls.
+
+The standard definition draws a cell's bytes as text in the port's font,
+inverted when selected. A program's definition is sent the init, draw and
+close messages. `LNew`'s procedure ID names an 'LDEF' resource, whose 68K
+code can't run here: those lists draw as the standard one does.
+
+Not yet written: `CreateListBoxControl`, `RegisterListDefinition`, the
+standard icon definition, and the hilite message.
+
 ### Groups
 
 The 32-bit placeholders by area, for the agents that write them. Each
@@ -711,7 +742,7 @@ and regenerates.
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 243 (see [Control Manager](#control-manager)) |
-| Data browser and lists | HIDataBrowser, Lists | about 245 |
+| Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
 | Appearance | Appearance | about 44 (see [Appearance Manager](#appearance-manager)) |
