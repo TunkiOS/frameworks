@@ -33,6 +33,12 @@ public final class ControlModel {
     /// A checkbox's or radio button's automatic toggling, as the Create…
     /// calls asked for it.
     public var togglesItself = false
+    /// SetControlProperty's values, kept by creator and tag as a window's
+    /// are, with the same result codes.
+    public var properties = WindowProperties()
+    /// A scroll bar's view size, as CreateScrollBarControl and
+    /// SetControlViewSize give it.
+    public var viewSize: Int32 = 0
 
     public init(address: UInt, window: UInt, control: Control, procID: Int16? = nil) {
         self.address = address
@@ -44,6 +50,22 @@ public final class ControlModel {
     /// GetControlVariant: the variation code, the definition ID's low four
     /// bits.
     public var variant: Int16 { (procID ?? 0) & 0xF }
+
+    /// GetControlKind's kind: the four-character code of the control's
+    /// kind, Apple's signature; a root control is a user pane.
+    public var kindCode: UInt32 {
+        switch control.kind {
+        case .button: return 0x7075_7368      // 'push'
+        case .checkBox: return 0x6362_6F78    // 'cbox'
+        case .radioButton: return 0x7264_696F // 'rdio'
+        case .scrollBar: return 0x7362_6172   // 'sbar'
+        case .popUpMenu: return 0x706F_7062   // 'popb'
+        case nil: return 0x7570_616E          // 'upan'
+        }
+    }
+
+    /// kControlKindSignatureApple.
+    public static let appleSignature: UInt32 = 0x6170_706C
 
     /// The highlight state for an inactive control, and for a disabled one.
     public static let inactiveHilite: UInt16 = 255

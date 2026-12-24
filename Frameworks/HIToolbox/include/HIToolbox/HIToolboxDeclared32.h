@@ -445,7 +445,6 @@ struct ControlDefSpec {
 #pragma pack(pop)
 typedef struct ControlDefSpec ControlDefSpec;
 extern OSStatus (CreateCustomControl)(WindowRef owningWindow, const Rect *contBounds, const ControlDefSpec *def, Collection initData, ControlRef *outControl);
-extern ControlRef (GetNewControl)(SInt16 resourceID, WindowRef owningWindow);
 typedef OSStatus (*ControlCNTLToCollectionProcPtr)(const Rect *, SInt16, Boolean, SInt16, SInt16, SInt16, SRefCon, ConstStr255Param, Collection);
 typedef ControlCNTLToCollectionProcPtr ControlCNTLToCollectionUPP;
 extern ControlCNTLToCollectionUPP (NewControlCNTLToCollectionUPP)(ControlCNTLToCollectionProcPtr userRoutine);
@@ -468,23 +467,11 @@ extern OSStatus (HandleControlContextualMenuClick)(ControlRef inControl, Point i
 extern OSStatus (GetControlClickActivation)(ControlRef inControl, Point inWhere, EventModifiers inModifiers, ClickActivationResult *outResult);
 extern ControlPartCode (HandleControlKey)(ControlRef inControl, SInt16 inKeyCode, SInt16 inCharCode, EventModifiers inModifiers);
 extern OSStatus (HandleControlSetCursor)(ControlRef control, Point localPoint, EventModifiers modifiers, Boolean *cursorWasSet);
-extern SInt32 (GetControlViewSize)(ControlRef theControl);
-extern void (SetControlViewSize)(ControlRef theControl, SInt32 newViewSize);
-extern OSStatus (GetControlKind)(ControlRef inControl, ControlKind *outControlKind);
-extern OSStatus (GetControlProperty)(ControlRef control, OSType propertyCreator, OSType propertyTag, ByteCount bufferSize, ByteCount *actualSize, void *propertyBuffer);
-extern OSStatus (GetControlPropertySize)(ControlRef control, OSType propertyCreator, OSType propertyTag, ByteCount *size);
-extern OSStatus (SetControlProperty)(ControlRef control, OSType propertyCreator, OSType propertyTag, ByteCount propertySize, const void *propertyData);
-extern OSStatus (RemoveControlProperty)(ControlRef control, OSType propertyCreator, OSType propertyTag);
-extern OSStatus (GetControlPropertyAttributes)(ControlRef control, OSType propertyCreator, OSType propertyTag, OptionBits *attributes);
-extern OSStatus (ChangeControlPropertyAttributes)(ControlRef control, OSType propertyCreator, OSType propertyTag, OptionBits attributesToSet, OptionBits attributesToClear);
 extern OSStatus (GetControlRegion)(ControlRef inControl, ControlPartCode inPart, RgnHandle outRegion);
 extern SInt32 (SendControlMessage)(ControlRef inControl, SInt16 inMessage, void *inParam);
 extern OSErr (SetControlSupervisor)(ControlRef inControl, ControlRef inBoss);
-extern OSErr (GetKeyboardFocus)(WindowRef inWindow, ControlRef *outControl);
-extern OSErr (SetKeyboardFocus)(WindowRef inWindow, ControlRef inControl, ControlFocusPart inPart);
 extern OSErr (AdvanceKeyboardFocus)(WindowRef inWindow);
 extern OSErr (ReverseKeyboardFocus)(WindowRef inWindow);
-extern OSErr (ClearKeyboardFocus)(WindowRef inWindow);
 extern OSErr (GetControlFeatures)(ControlRef inControl, UInt32 *outFeatures);
 extern OSErr (SetControlData)(ControlRef inControl, ControlPartCode inPart, ResType inTagName, Size inSize, const void *inData);
 extern OSErr (GetControlData)(ControlRef inControl, ControlPartCode inPart, ResType inTagName, Size inBufferSize, void *inBuffer, Size *outActualSize);
@@ -1284,7 +1271,6 @@ extern OSStatus (CreatePopupArrowControl)(WindowRef window, const Rect *boundsRe
 extern OSStatus (CreateProgressBarControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, Boolean indeterminate, ControlRef *outControl);
 extern OSStatus (CreateChasingArrowsControl)(WindowRef window, const Rect *boundsRect, ControlRef *outControl);
 extern OSStatus (CreateRelevanceBarControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlRef *outControl);
-extern OSStatus (CreateScrollBarControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, SInt32 viewSize, Boolean liveTracking, ControlActionUPP liveTrackingProc, ControlRef *outControl);
 extern OSStatus (HIScrollViewCreate)(OptionBits inOptions, HIViewRef *outView);
 extern OSStatus (HIScrollViewSetScrollBarAutoHide)(HIViewRef inView, Boolean inAutoHide);
 extern Boolean (HIScrollViewGetScrollBarAutoHide)(HIViewRef inView);

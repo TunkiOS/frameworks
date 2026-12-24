@@ -93,6 +93,25 @@ import GraphiteControls
         #expect(registry.control(signature: 0x6162_6364, id: 8, in: window) == nil)
     }
 
+    @Test func kindsAreTheirFourCharacterCodes() throws {
+        let registry = ControlRegistry()
+        let codes: [(ControlKind, UInt32)] = [(.button, 0x7075_7368), (.checkBox, 0x6362_6F78), (.radioButton, 0x7264_696F),
+                                              (.scrollBar, 0x7362_6172), (.popUpMenu, 0x706F_7062)]
+        for (index, (kind, code)) in codes.enumerated() {
+            #expect(model(UInt(index + 1), button, kind: kind, in: registry).kindCode == code)
+        }
+        let other = ControlRegistry()
+        #expect(try other.makeRoot(window: window, address: 9).kindCode == 0x7570_616E)
+    }
+
+    @Test func propertiesAreKeptByCreatorAndTag() throws {
+        let made = model(1, button, in: ControlRegistry())
+        try made.properties.set([1, 2, 3], creator: 0x7465_7374, tag: 1)
+        #expect(try made.properties.value(creator: 0x7465_7374, tag: 1) == [1, 2, 3])
+        #expect(throws: ToolboxStatus(-5604)) { try made.properties.value(creator: 0x7465_7374, tag: 2) }
+        #expect(throws: ToolboxStatus(-5603)) { try made.properties.set([], creator: 0, tag: 1) }
+    }
+
     @Test func sixteenBitValuesArePinned() {
         #expect(ControlModel.short(70_000) == Int16.max)
         #expect(ControlModel.short(-70_000) == Int16.min)
