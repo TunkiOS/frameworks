@@ -446,6 +446,96 @@ typedef struct AlertStdCFStringAlertParamRec AlertStdCFStringAlertParamRec;
 /// A pointer to a alert std CF string alert param.
 typedef AlertStdCFStringAlertParamRec *AlertStdCFStringAlertParamPtr;
 
+#if !__LP64__
+
+// The Dialog Manager of the 32-bit Toolbox.
+
+/// Makes a dialog in a new window from a bounds rectangle, a title and an item list handle.
+extern DialogRef NewDialog(void *dStorage, const Rect *boundsRect, ConstStr255Param title, Boolean visible, SInt16 procID, WindowRef behind, Boolean goAwayFlag, SRefCon refCon, Handle items);
+
+/// Makes a dialog in a new color window, as NewDialog does.
+extern DialogRef NewColorDialog(void *dStorage, const Rect *boundsRect, ConstStr255Param title, Boolean visible, SInt16 procID, WindowRef behind, Boolean goAwayFlag, SRefCon refCon, Handle items);
+
+/// Makes a dialog from the 'DLOG' resource of an ID and the 'DITL' it names.
+extern DialogRef GetNewDialog(SInt16 dialogID, void *dStorage, WindowRef behind);
+
+/// Disposes of a dialog, its window, its controls and its items' handles.
+extern void DisposeDialog(DialogRef theDialog);
+
+/// A dialog's window.
+extern WindowRef GetDialogWindow(DialogRef dialog);
+
+/// The dialog a window is, or NULL for a window that is not a dialog.
+extern DialogRef GetDialogFromWindow(WindowRef window);
+
+/// A dialog's window's graphics port.
+extern CGrafPtr GetDialogPort(DialogRef dialog);
+
+/// Makes a dialog's port the current port.
+extern void SetPortDialogPort(DialogRef dialog);
+
+/// The number of items in a dialog.
+extern DialogItemIndex CountDITL(DialogRef theDialog);
+
+/// An item's type, its handle and its rectangle.
+extern void GetDialogItem(DialogRef theDialog, DialogItemIndex itemNo, DialogItemType *itemType, Handle *item, Rect *box);
+
+/// Sets an item's type, handle and rectangle; a user item's handle is its drawing procedure.
+extern void SetDialogItem(DialogRef theDialog, DialogItemIndex itemNo, DialogItemType itemType, Handle item, const Rect *box);
+
+/// The control of an item that is one.
+extern OSErr GetDialogItemAsControl(DialogRef inDialog, DialogItemIndex inItemNo, ControlRef *outControl);
+
+/// The index, from 0, of the item a point is in, or -1.
+extern DialogItemIndexZeroBased FindDialogItem(DialogRef theDialog, Point thePt);
+
+/// Hides an item and erases where it was.
+extern void HideDialogItem(DialogRef theDialog, DialogItemIndex itemNo);
+
+/// Shows a hidden item again.
+extern void ShowDialogItem(DialogRef theDialog, DialogItemIndex itemNo);
+
+/// Copies a text item's text, by its handle.
+extern void GetDialogItemText(Handle item, Str255 text);
+
+/// Sets a text item's text, by its handle, and draws it.
+extern void SetDialogItemText(Handle item, ConstStr255Param text);
+
+/// Selects a range of an editable text item and gives it the focus.
+extern void SelectDialogItemText(DialogRef theDialog, DialogItemIndex itemNo, SInt16 strtSel, SInt16 endSel);
+
+/// The editable text item with the keyboard focus, or -1.
+extern SInt16 GetDialogKeyboardFocusItem(DialogRef dialog);
+
+/// Sets the four strings that replace ^0 through ^3 in static text items.
+extern void ParamText(ConstStr255Param param0, ConstStr255Param param1, ConstStr255Param param2, ConstStr255Param param3);
+
+/// Copies the four ParamText strings.
+extern void GetParamText(StringPtr param0, StringPtr param1, StringPtr param2, StringPtr param3);
+
+/// Sets the item that Return and Enter choose.
+extern OSErr SetDialogDefaultItem(DialogRef theDialog, DialogItemIndex newItem);
+
+/// The item that Return and Enter choose.
+extern SInt16 GetDialogDefaultItem(DialogRef dialog);
+
+/// Sets the item that Escape and Command-period choose.
+extern OSErr SetDialogCancelItem(DialogRef theDialog, DialogItemIndex newItem);
+
+/// The item that Escape and Command-period choose.
+extern SInt16 GetDialogCancelItem(DialogRef dialog);
+
+/// Sets whether the cursor becomes an I-beam over editable text.
+extern OSErr SetDialogTracksCursor(DialogRef theDialog, Boolean tracks);
+
+/// Draws every shown item of a dialog.
+extern void DrawDialog(DialogRef theDialog);
+
+/// Draws the items a region meets.
+extern void UpdateDialog(DialogRef theDialog, RgnHandle updateRgn);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
