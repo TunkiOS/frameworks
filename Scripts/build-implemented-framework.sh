@@ -45,6 +45,12 @@
 #   compiler's path, and in no bundle. The Swift imports such a module for
 #   its implementation only (@_implementationOnly), so that what imports
 #   the framework needs none of it.
+#   A framework whose declarations need newer releases than the target's
+#   names them in a deployment file beside its Sources (26.0, say), for
+#   macOS and iOS alike.
+#   Compiler flags of a framework's own are in a swiftc-flags file beside its
+#   Sources, one a line. $SDK_DIR in one is the SDK being built against, and
+#   $PLATFORM_DIR that SDK's platform directory.
 #   A private framework of the system, which has no stub in the SDK, has a
 #   PrivateFramework file beside its Sources: its default install name is in
 #   PrivateFrameworks, versioned as the system's are on macOS and Mac Catalyst.
@@ -68,6 +74,9 @@ esac
 # the frameworks they need by the names they had then.
 [ ! -d "$src/Sources" ] || [ -n "$(find "$src/Sources" -name '*.swift' | head -1)" ] || default_target=arm64-apple-macos26.0
 target=${FRAMEWORK_TARGET:-$default_target}
+if [ -f "$src/deployment" ]; then
+    target=$(printf '%s' "$target" | sed -E "s/(macos|ios)[0-9.]+/\1$(tr -d '[:space:]' < "$src/deployment")/")
+fi
 # AppKit is a macOS framework that Mac Catalyst processes load as well: the
 # SDK's is one zippered binary for both. Asked for a Catalyst target, it is
 # built for macOS with that target as the variant, against the macOS
@@ -87,6 +96,14 @@ sdk=$(darwin_sdk "$platform")
 
 install_name=${FRAMEWORK_INSTALL_NAME:-}
 flags=()
+if [ -f "$src/swiftc-flags" ]; then
+    platform_dir=$(darwin_platform_path "$platform")
+    while IFS= read -r flag; do
+        [ -n "$flag" ] || continue
+        flag=${flag//\$PLATFORM_DIR/$platform_dir}
+        flags+=("${flag//\$SDK_DIR/$sdk}")
+    done < "$src/swiftc-flags"
+fi
 stub=$sdk/System/Library/Frameworks/$name.framework/$name.tbd
 fallback=/System/Library/Frameworks/$name.framework/$name
 # Carbon's public subframework has a nested SDK install name.
