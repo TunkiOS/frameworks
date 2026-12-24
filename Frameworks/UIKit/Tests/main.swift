@@ -127,5 +127,9 @@ MainActor.assumeIsolated { runDeclarationAttributeTests() }
 runBodyIdentifiableTests()
 runCollectionControllerNilTests()
 MainActor.assumeIsolated { runCellAccessoryReflectionTests() }
+runContainerArchivingTests()
+runBarArchivingTests()
+runTextArchivingTests()
+MainActor.assumeIsolated { runProgramTraitTests() }
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
