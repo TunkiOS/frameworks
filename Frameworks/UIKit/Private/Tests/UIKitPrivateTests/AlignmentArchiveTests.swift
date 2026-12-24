@@ -24,6 +24,17 @@ import Testing
     #expect([17, 18, 33].map(AlignmentArchive.viewAlignment) == [.right, .center, .right])
 }
 
+@Test func alignmentArchiveEditableViews() {
+    // A text field's or text view's UITextAlignment is in iOS order too.
+    #expect([0, 1, 2, 3, 4].map { try? AlignmentArchive.editableViewAlignment($0).get() } == [.left, .center, .right, .justified, .natural])
+    // Past four bits the number wraps, in Core Text order.
+    #expect([16, 17, 18, 19, 20, 256, 257].map { try? AlignmentArchive.editableViewAlignment($0).get() }
+        == [.left, .right, .center, .justified, .natural, .left, .right])
+    // A number with no name is kept, cut to four bits, where a label reads natural.
+    #expect([5, 6, 15, 21, -1, 255].map { AlignmentArchive.editableViewAlignment($0) }
+        == [5, 6, 15, 5, 15, 15].map { .failure(AlignmentArchive.Unknown(number: $0)) })
+}
+
 @Test func alignmentArchiveParagraphs() {
     // A paragraph style's NSAlignment is in Core Text order.
     #expect([0, 1, 2, 3, 4].map { try? AlignmentArchive.paragraphAlignment($0).get() } == [.left, .right, .center, .justified, .natural])
