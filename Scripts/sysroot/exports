@@ -5,7 +5,9 @@
 # names are from the macOS SDK's .tbd stubs. A reexport line names in its
 # last column a library that PureDarwin does not build and that the first
 # re-exports on macOS: that library gets a stub of its own, with the
-# exports listed for it, which the first one's stub re-exports.
+# exports listed for it, which the first one's stub re-exports. A hidden
+# line names an export the sysroot's library has and macOS's lacks, which
+# the stub leaves out.
 #
 # install name                        kind        name
 /usr/lib/system/libdispatch.dylib     objc_class  OS_dispatch_queue_serial_executor
@@ -80,3 +82,8 @@
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation data      _NSURLContentTypeKey
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation data      _NSURLFileContentIdentifierKey
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation data      _NSURLIsExcludedFromBackupKey
+
+# PureDarwin's libobjc exports this; on macOS only libSystem does. A library
+# with C++ static destructors that links libobjc first would bind it there
+# (Foundation did), and not load on a Mac.
+/usr/lib/libobjc.A.dylib              hidden      ___cxa_atexit
