@@ -3,8 +3,8 @@
 The Mach-O libraries in this repository can be built on Linux, without
 Xcode or Apple's SDK. This is a work in progress. Today the setup compiles
 and links C and Objective-C code for `arm64-apple-macos15.0`, Swift's
-runtime and standard library, and the Darwin, ObjectiveC, CoreFoundation,
-Combine and Dispatch overlays. The os overlay and Foundation (for
+runtime and standard library, the Darwin, ObjectiveC, CoreFoundation and
+Dispatch overlays, and Combine.framework. The os overlay and Foundation (for
 `arm64-apple-macos26.0`) are being brought up; the frameworks come next.
 
 ## What it uses
@@ -135,8 +135,8 @@ SDK. A library PureDarwin does not build at all (libremovefile) gets a stub
 of its own, which libSystem's stub re-exports, as libSystem does on macOS.
 
 Only C and Objective-C headers, `.tbd` stubs and dylibs are taken from
-PureDarwin. The Swift side, the runtime and the Darwin, ObjectiveC,
-Dispatch, CoreFoundation, Combine, os and Foundation overlays, is this
+PureDarwin. The Swift side, the runtime, the Darwin, ObjectiveC,
+Dispatch, CoreFoundation, os and Foundation overlays and Combine, is this
 repository's own and is built against the sysroot.
 
 ## Running it
