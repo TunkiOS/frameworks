@@ -131,6 +131,30 @@ import GraphiteControls
         #expect(ControlDataTag.shape(of: 0x6472_6177, for: .userPane) == .pointer)
         #expect(ControlDataTag.shape(of: ControlDataTag.text, for: .button) == .unsupported)
         #expect(ControlDataTag.shape(of: 0x6472_6177, for: .staticText) == .unsupported)
+        // The settings of the controls that show something: the increment
+        // is an SInt32, the indeterminate flag a Boolean, the last value
+        // an SInt16 (HILittleArrows.h, HIProgressViews.h, HIDisclosureViews.h).
+        #expect(ControlDataTag.shape(of: ControlDataTag.increment, for: .littleArrows) == .fixed(size: 4))
+        #expect(ControlDataTag.shape(of: ControlDataTag.indeterminate, for: .progressBar) == .fixed(size: 1))
+        #expect(ControlDataTag.shape(of: ControlDataTag.lastValue, for: .disclosureTriangle(isLeftFacing: false)) == .fixed(size: 2))
+        #expect(ControlDataTag.shape(of: ControlDataTag.increment, for: .progressBar) == .unsupported)
+        #expect(ControlDataTag.shape(of: ControlDataTag.indeterminate, for: .relevanceBar) == .unsupported)
+    }
+
+    @Test func kindCodesOfTheControlsThatShowSomething() {
+        let registry = ControlRegistry()
+        let codes: [(ControlKind, UInt32)] = [
+            (.separator, 0x7365_7061), (.progressBar, 0x7072_6762), (.relevanceBar, 0x7265_6C62),
+            (.chasingArrows, 0x6361_7272), (.placard, 0x706C_6163), (.windowHeader, 0x7768_6564),
+            (.windowListViewHeader, 0x7768_6564), (.littleArrows, 0x6C61_7272),
+            (.disclosureTriangle(isLeftFacing: true), 0x6469_7374),
+        ]
+        for (index, (kind, code)) in codes.enumerated() {
+            let made = ControlModel(address: UInt(0x100 + index), window: 0x3000,
+                                    control: Control(kind: kind, bounds: Rect(top: 0, left: 0, bottom: 20, right: 20)))
+            registry.add(made)
+            #expect(made.kindCode == code)
+        }
     }
 
     @Test func sixteenBitValuesArePinned() {
