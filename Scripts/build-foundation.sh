@@ -178,8 +178,10 @@ else
 # The same compile on Linux. The sysroot's module maps name no libraries to
 # link, so Foundation's own frameworks and libobjc are named here, as
 # Xcode's SDK links them for the Mac.
+# The module names its library, so what imports it from the sysroot links
+# to it, as what imports the SDK's does.
 darwin_swiftc macosx -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}"} \
-    -module-name Foundation -package-name swift_foundation -parse-as-library \
+    -module-name Foundation -module-link-name swiftFoundation -package-name swift_foundation -parse-as-library \
     -enable-library-evolution -swift-version 5 -O -wmo -import-underlying-module -D FOUNDATION_OBJC_TYPES \
     -emit-library -emit-module -emit-module-path "$out/Foundation.swiftmodule" \
     -I "$modules" \

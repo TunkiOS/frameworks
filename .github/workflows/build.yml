@@ -678,6 +678,53 @@ jobs:
           name: foundation-linux-macos-arm64
           path: .build/foundation-linux/libswiftFoundation.dylib
           retention-days: 7
+      # A framework over Foundation: BackgroundTasks, whose private module is
+      # Swift over Foundation's and whose own is the headers, a module map
+      # and an Objective-C source (macOS has none of its classes). Foundation
+      # joins the overlays in the sysroot first, and fixes the target: a
+      # module can't be imported for an older macOS than it was built for.
+      - name: Build BackgroundTasks
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
+            -e FRAMEWORK_TARGET=arm64-apple-macos26.0 \
+            darwin-cross bash -c '
+              set -e
+              swift=$DARWIN_SYSROOT/usr/lib/swift
+              mkdir -p "$swift/Foundation.swiftmodule"
+              cp .build/foundation-linux/Foundation.swiftmodule "$swift/Foundation.swiftmodule/arm64-apple-macos.swiftmodule"
+              cp .build/foundation-linux/libswiftFoundation.dylib "$swift/"
+              Scripts/build-implemented-framework.sh BackgroundTasks .build/frameworks-linux'
+      - name: Check BackgroundTasks
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src darwin-cross sh -c '
+            set -e
+            cd .build/frameworks-linux
+            find BackgroundTasks.framework BackgroundTasksPrivate.framework -type f | sort
+            test -f BackgroundTasks.framework/Headers/BackgroundTasks.h
+            test -f BackgroundTasks.framework/Modules/module.modulemap
+            test -f BackgroundTasksPrivate.framework/Modules/BackgroundTasksPrivate.swiftmodule/arm64-apple-macos.swiftmodule
+            for binary in BackgroundTasks.framework/BackgroundTasks BackgroundTasksPrivate.framework/BackgroundTasksPrivate; do
+              /opt/cctools/bin/otool -l "$binary" | grep -A4 LC_BUILD_VERSION > /tmp/version
+              grep -q "platform 1" /tmp/version
+              grep -q "minos 26" /tmp/version
+              /opt/cctools/bin/otool -L "$binary" | tee /tmp/libraries
+              if grep -q /nix/store /tmp/libraries; then echo "links a library by its Nix store path"; exit 1; fi
+            done
+            name=$(/opt/cctools/bin/otool -D BackgroundTasks.framework/BackgroundTasks | tail -1)
+            [ "$name" = /System/Library/Frameworks/BackgroundTasks.framework/Versions/A/BackgroundTasks ]
+            /opt/cctools/bin/otool -L BackgroundTasksPrivate.framework/BackgroundTasksPrivate | grep -q /usr/lib/swift/libswiftFoundation.dylib
+            count=$(llvm-nm --arch=arm64 -gU BackgroundTasksPrivate.framework/BackgroundTasksPrivate | grep -c " _\$s22BackgroundTasksPrivate" || true)
+            echo "$count exported Swift symbols of BackgroundTasksPrivate"
+            [ "$count" -gt 0 ] '
+      - name: Pack BackgroundTasks
+        run: tar -czf backgroundtasks-linux-macos-arm64.tar.gz -C .build/frameworks-linux BackgroundTasks.framework BackgroundTasksPrivate.framework
+      - name: Upload BackgroundTasks
+        uses: actions/upload-artifact@v4
+        with:
+          name: backgroundtasks-linux-macos-arm64
+          path: backgroundtasks-linux-macos-arm64.tar.gz
+          retention-days: 7
 
   # HIToolbox as 32-bit Linux libraries for i386 and ppc: first its C
   # interface alone (the 32-bit declarations, placeholders and layout checks),

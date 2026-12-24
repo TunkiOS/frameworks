@@ -4,15 +4,91 @@
  * (Overlays/Foundation and swift-foundation's sources) uses and these
  * headers lack, in the SDK's declaration forms; the protocols the SDK's
  * classes adopt that Swift relies on and these leave out; and, as
- * properties, what these headers declare only as accessor methods. Scripts/foundation-apinotes.py
+ * properties, what these headers declare only as accessor methods; and the SDK's macros
+ * they lack, for headers written for it. Scripts/foundation-apinotes.py
  * then gives them the SDK's Swift names, and makes the accessor methods
  * the properties replace Swift-private. Darwin-sysroot.sh installs it in
- * Foundation.framework's headers, as a header of the Foundation module.
+ * Foundation.framework's headers, as a header of the Foundation module, and
+ * Scripts/foundation-headers.py has Foundation.h include it.
  */
 #ifndef _FOUNDATION_SYSROOT_ADDITIONS_H_
 #define _FOUNDATION_SYSROOT_ADDITIONS_H_
 
 #import <Foundation/Foundation.h>
+
+/*
+ * The macros of the SDK's Foundation that headers written for it use and
+ * PureDarwin's lack, each as the compiler attribute it stands for.
+ */
+#ifndef NS_UNAVAILABLE
+#define NS_UNAVAILABLE __attribute__((unavailable))
+#endif
+#ifndef NS_NOESCAPE
+#define NS_NOESCAPE __attribute__((noescape))
+#endif
+#ifndef NS_REQUIRES_PROPERTY_DEFINITIONS
+#define NS_REQUIRES_PROPERTY_DEFINITIONS __attribute__((objc_requires_property_definitions))
+#endif
+#ifndef NS_PROTOCOL_REQUIRES_EXPLICIT_IMPLEMENTATION
+#define NS_PROTOCOL_REQUIRES_EXPLICIT_IMPLEMENTATION __attribute__((objc_protocol_requires_explicit_implementation))
+#endif
+/* Atomic on macOS, which is all this sysroot is for. */
+#ifndef NS_NONATOMIC_IOSONLY
+#define NS_NONATOMIC_IOSONLY atomic
+#endif
+/* A class of the framework, visible outside it; the versions are not checked. */
+#ifndef NS_CLASS_AVAILABLE
+#define NS_CLASS_AVAILABLE(_mac, _ios) __attribute__((visibility("default")))
+#endif
+#ifndef NS_CLASS_AVAILABLE_MAC
+#define NS_CLASS_AVAILABLE_MAC(_mac) __attribute__((visibility("default")))
+#endif
+#ifndef NS_EXTENSION_UNAVAILABLE
+#define NS_EXTENSION_UNAVAILABLE(_message) __attribute__((availability(macos_app_extension, unavailable, message = _message)))
+#endif
+/* An error code's enumeration, of the form used with two arguments: its domain and its name. */
+#ifndef NS_ERROR_ENUM
+#define NS_ERROR_ENUM(_domain, _name) \
+    enum _name : NSInteger _name; \
+    enum __attribute__((ns_error_domain(_domain))) _name : NSInteger
+#endif
+/* What Swift is told of a declaration. */
+#ifndef NS_SWIFT_BRIDGED_TYPEDEF
+#define NS_SWIFT_BRIDGED_TYPEDEF __attribute__((swift_bridged_typedef))
+#endif
+#ifndef NS_SWIFT_NOTHROW
+#define NS_SWIFT_NOTHROW __attribute__((swift_error(none)))
+#endif
+#ifndef NS_SWIFT_ASYNC_NAME
+#define NS_SWIFT_ASYNC_NAME(_name) __attribute__((swift_async_name(#_name)))
+#endif
+#ifndef NS_SWIFT_DISABLE_ASYNC
+#define NS_SWIFT_DISABLE_ASYNC __attribute__((swift_async(none)))
+#endif
+#ifndef NS_SWIFT_ASYNC_THROWS_ON_FALSE
+#define NS_SWIFT_ASYNC_THROWS_ON_FALSE(_parameter) __attribute__((swift_async_error(zero_argument, _parameter)))
+#endif
+#ifndef NS_SWIFT_SENDABLE
+#define NS_SWIFT_SENDABLE __attribute__((swift_attr("@Sendable")))
+#endif
+#ifndef NS_SWIFT_NONSENDABLE
+#define NS_SWIFT_NONSENDABLE __attribute__((swift_attr("@_nonSendable")))
+#endif
+#ifndef NS_SWIFT_NONISOLATED
+#define NS_SWIFT_NONISOLATED __attribute__((swift_attr("nonisolated")))
+#endif
+#ifndef NS_SWIFT_UI_ACTOR
+#define NS_SWIFT_UI_ACTOR __attribute__((swift_attr("@MainActor")))
+#endif
+/*
+ * A header's audited region. Its arguments say what is audited: here every
+ * region assumes nonnull pointers, which each use names; what it says of
+ * sendability is left to the declarations' own attributes.
+ */
+#ifndef NS_HEADER_AUDIT_BEGIN
+#define NS_HEADER_AUDIT_BEGIN(...) _Pragma("clang assume_nonnull begin")
+#define NS_HEADER_AUDIT_END(...) _Pragma("clang assume_nonnull end")
+#endif
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -492,6 +568,10 @@ static const NSStringCompareOptions NSWidthInsensitiveSearch NS_SWIFT_NAME(NSStr
 @property (readonly) const char *objCType;
 @end
 
+/* What reports its progress adopts. */
+@protocol NSProgressReporting <NSObject>
+@property (readonly) NSProgress *progress;
+@end
 
 NS_ASSUME_NONNULL_END
 
