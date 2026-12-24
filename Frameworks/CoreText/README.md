@@ -9,11 +9,9 @@ declarations the SDK keeps in the framework.
   macOS, iOS and Mac Catalyst.
 - `Private/Sources/CoreTextPrivate`: the logic, in Swift with no Objective-C,
   which builds on Linux too. It is over
-  [swift-text](https://github.com/PureSwift/swift-text), which shapes text,
-  breaks it into lines and sets it in frames,
-  [swift-harfbuzz](https://github.com/PureSwift/swift-harfbuzz), which reads
-  glyphs, and [FontConfig](https://github.com/PureSwift/FontConfig), which
-  lists the machine's fonts. All three have the MIT license.
+  [swift-text](https://github.com/PureSwift/swift-text) (MIT license), which
+  reads font files, finds the machine's fonts, shapes text, breaks it into
+  lines and sets it in frames.
 - `Sources`: the C functions, each a thin layer over `CoreTextPrivate`, and
   `Overlay`, the Swift declarations.
 - `Sources/Constants.m` and `Sources/Placeholders.m` are written by
