@@ -18,6 +18,8 @@ final class ImageRecord: @unchecked Sendable {
     var renderingMode = UIImage.RenderingMode.automatic
     var capInsets = UIEdgeInsets()
     var resizingMode = UIImage.ResizingMode.tile
+    /// Whether the image was made resizable, which caps of zero and the tile mode alone do not tell.
+    var isResizable = false
     var alignmentInsets = UIEdgeInsets()
     var tintColor: UIColor?
     /// The frames and time of an animated image.
@@ -61,6 +63,7 @@ final class ImageRecord: @unchecked Sendable {
         renderingMode = other.renderingMode
         capInsets = other.capInsets
         resizingMode = other.resizingMode
+        isResizable = other.isResizable
         alignmentInsets = other.alignmentInsets
         tintColor = other.tintColor
         images = other.images
@@ -132,6 +135,14 @@ extension UIImage {
         coder.encode(record.orientation.rawValue, forKey: "UIImageOrientation")
         coder.encode(record.renderingMode.rawValue, forKey: "UIRenderingMode")
         coder.encode(record.flipsForRightToLeft, forKey: "UIImageIsFlippedInRightToLeft")
+        // QUIRK: an image made resizable writes its caps, as a string, and its mode, tile 0 and stretch 1 on
+        // every ABI, even when the caps are zero and the mode is tile; any other image writes neither.
+        // Observed by archiving images on Mac Catalyst 27.0 (arm64 and x86_64), pinned by
+        // runAlignmentNumberingTests.
+        if record.isResizable {
+            coder.encode(NSString(string: NSStringFromUIEdgeInsets(record.capInsets)), forKey: "UICapInsets")
+            coder.encode(record.resizingMode.archiveNumber, forKey: "UIResizingMode")
+        }
     }
 
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
@@ -145,6 +156,9 @@ extension UIImage {
         record.orientation = UIImage.Orientation(rawValue: coder.decodeInteger(forKey: "UIImageOrientation")) ?? .up
         record.renderingMode = UIImage.RenderingMode(rawValue: coder.decodeInteger(forKey: "UIRenderingMode")) ?? .automatic
         record.flipsForRightToLeft = coder.decodeBool(forKey: "UIImageIsFlippedInRightToLeft")
+        if let caps = coder.decodeObject(of: NSString.self, forKey: "UICapInsets") { record.capInsets = UIEdgeInsetsFromString(caps as String) }
+        record.resizingMode = UIImage.ResizingMode(archiveNumber: coder.decodeInteger(forKey: "UIResizingMode"))
+        record.isResizable = coder.containsValue(forKey: "UICapInsets") || coder.containsValue(forKey: "UIResizingMode")
     }
 
     /// The image registered under the name.
@@ -200,7 +214,7 @@ extension UIImage {
 
     /// A copy with caps and a way of filling the middle.
     @objc(resizableImageWithCapInsets:resizingMode:) func resizableImage(withCapInsets capInsets: UIEdgeInsets, resizingMode: UIImage.ResizingMode) -> UIImage {
-        variant { $0.capInsets = capInsets; $0.resizingMode = resizingMode }
+        variant { $0.capInsets = capInsets; $0.resizingMode = resizingMode; $0.isResizable = true }
     }
 
     /// A copy with another rendering mode.
