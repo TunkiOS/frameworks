@@ -109,7 +109,10 @@ Layout:
 Drawing:
 
 - The edges of glyphs differ a little from the system's.
-- Underlines of text with a baseline offset go with the text.
+- Underlines may be a pixel off in fonts smaller than 10 points, where a
+  baseline is between two pixels, and under text raised by about as much as its
+  underline is below the baseline. Double ones have no gaps around the letters
+  they meet at three pixels a point.
 - Ruby is drawn in the same place whether or not a program asked for its run's
   positions, which moves the system's.
 
