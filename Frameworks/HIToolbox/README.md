@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 987 functions declared in the current SDK: those returning `OSStatus`
+- 948 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,041 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,080 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -882,6 +882,42 @@ what Mac OS X returns for a Roman keyboard hasn't been observed.
 Not yet written: `SendTextInputEvent`, `KeyTranslate`, `KeyScript` and
 the keyboard layout (`KL`) calls.
 
+### Drag Manager
+
+A drag's items, flavors and state are GraphiteEvents' `Drag`, and
+`DragTracker` works out the messages tracking handlers get. 39 calls:
+
+- `NewDrag`, `DisposeDrag`; a `DragRef` is kept by number, so a disposed
+  one is `badDragRefErr`;
+- items and flavors: `AddDragItemFlavor` (a null data pointer is a
+  promise), `SetDragItemFlavorData`, the count, index, flags, size and
+  data calls, and item bounds, which follow the pinned mouse;
+- promised data is asked of the `SetDragSendProc` procedure the first
+  time its size or data is read;
+- `TrackDrag` follows the mouse until the button comes up. The tracking
+  handlers of the window under it, then the application's, get the
+  enter, in and leave messages, and the drop goes to that window's
+  receive handlers with the port set to the window;
+- the mouse, origin, modifiers, attributes, allowable actions, drop
+  action and behaviors of a drag; `SetDragInputProc`; `WaitMouseMoved`.
+
+Drags stay inside the application: a drop outside its windows, or on a
+window with no receive handler, is `dragNotAcceptedErr`.
+
+Nothing is drawn: no outline or image follows the mouse
+(`SetDragImage`, `SetDragImageWithCGImage` and `SetDragDrawingProc` are
+accepted and unused), and `ShowDragHilite` and its relatives only keep
+whether highlighting is on.
+
+Two guesses the reference doesn't settle:
+
+- the leave messages are sent after the receive handlers, not before;
+- a new drag allows every action (`kDragActionAll`) until
+  `SetDragAllowableActions` says otherwise.
+
+Not yet written: `NewDragWithPasteboard`, `GetDragPasteboard`,
+`GetDragHiliteColor`, the drop location calls and control drag tracking.
+
 ### Scrap Manager
 
 Each `ScrapRef` names one of GraphiteScrap's scraps, held by the
@@ -920,7 +956,7 @@ and regenerates.
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
 | Appearance | Appearance | about 29 (see [Appearance Manager](#appearance-manager)) |
-| Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 239 (see [Original Event Manager](#original-event-manager) and [Scrap Manager](#scrap-manager)) |
+| Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 200 (see [Original Event Manager](#original-event-manager), [Scrap Manager](#scrap-manager) and [Drag Manager](#drag-manager)) |
 | Undeclared | no header of the current SDK | 720 |
 
 The undeclared exports are mostly undocumented; each goes to the group whose
