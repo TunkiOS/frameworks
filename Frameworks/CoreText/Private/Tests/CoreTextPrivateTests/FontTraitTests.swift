@@ -79,13 +79,23 @@ private let samplePath = ["/System/Library/Fonts/Supplemental/Verdana.ttf", "/us
         #expect(try edited(value << 8, at: 30, of: "OS/2").traits.symbolic >> 28 == UInt32(value))
     }
 
-    /// Letters are measured where OS/2 doesn't say how tall they are.
+    /// Letters are measured where OS/2 doesn't say how tall they are: halfway between a flat one and a round one, in whole units of the font.
     @Test func lettersAreMeasured() throws {
         var font = try #require(EditedFont(path: samplePath!))
         font.remove("OS/2")
-        let bare = try font.font(), glyph = bare.typeface.glyph(for: "H")
-        #expect(abs(bare.capHeight - (try #require(bare.bounds(glyph)).top)) < 1e-6)
+        let bare = try font.font(), units = Double(bare.typeface.tables.unitsPerEm)
+        func top(_ letter: Unicode.Scalar) throws -> Double { try #require(bare.bounds(bare.typeface.glyph(for: letter))).top * units / 1000 }
+        func middle(_ flat: Unicode.Scalar, _ round: Unicode.Scalar) throws -> Double { ((try top(flat) + top(round)) / 2).rounded(.down) }
+        // A round letter reaches past a flat one, so the two rules give different heights here.
+        #expect(try top("O") - top("H") >= 2 && top("o") - top("x") >= 2)
+        #expect(abs(bare.capHeight * units / 1000 - (try middle("H", "O"))) < 1e-6)
+        #expect(abs(bare.xHeight * units / 1000 - (try middle("x", "o"))) < 1e-6)
         #expect(bare.traits.symbolic == 0)
+        #if canImport(CoreText)
+        let descriptor = try #require(CTFontManagerCreateFontDescriptorFromData(Data(font.bytes) as CFData))
+        let system = CTFontCreateWithFontDescriptor(descriptor, 1000, nil)
+        #expect(abs(bare.capHeight - CTFontGetCapHeight(system)) < 1e-6 && abs(bare.xHeight - CTFontGetXHeight(system)) < 1e-6)
+        #endif
     }
 
     @Test func underlineWithoutATable() throws {
