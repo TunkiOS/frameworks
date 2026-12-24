@@ -138,6 +138,14 @@ done
 # libSystem linked through its stub, when it takes exports: -lSystem finds the stub.
 [ ! -e "$root/usr/lib/libSystem.B.tbd" ] || {
     rm -f "$root/usr/lib/libSystem.tbd" "$root/usr/lib/libSystem.dylib"; ln -sf libSystem.B.tbd "$root/usr/lib/libSystem.tbd"; }
+# So is any other library linked through its stub: the name -l finds, a link
+# to the library that is gone, becomes a link to the stub.
+find "$root/usr/lib" -name '*.dylib' -type l | while read -r link; do
+    [ ! -e "$link" ] || continue
+    stub=$(readlink "$link"); stub=${stub%.dylib}.tbd
+    [ -e "$(dirname "$link")/$stub" ] || continue
+    rm -f "$link"; ln -sf "$stub" "${link%.dylib}.tbd"
+done
 # The frameworks, with their headers.
 for i in 5 6; do
     for framework in "$work/$i"/System/Library/Frameworks/*.framework; do
@@ -180,6 +188,9 @@ chmod -R u+w "$root"
 # re-exporting library's targets, which that library's stub re-exports, as
 # libSystem re-exports its parts on macOS: what links to it binds through
 # the umbrella, as against Xcode's SDK.
+# An export these have and macOS's library lacks (a hidden line) is taken out
+# of the stub: left in, a symbol binds to that library when it is linked
+# before the one that has it on macOS, and is not found there on a Mac.
 python3 - "$root" Scripts/sysroot/exports <<'PY'
 import json, os, sys
 root, listing = sys.argv[1:]
@@ -239,6 +250,13 @@ for name, symbols in wanted.items():
     tbd = load(name)
     exports = tbd['main_library'].setdefault('exported_symbols', [{}])[0]
     for kind, symbol in symbols:
+        if kind == 'hidden':
+            for entry in tbd['main_library'].get('exported_symbols', []):
+                for group in ('text', 'data'):
+                    for names in entry.get(group, {}).values():
+                        if symbol in names:
+                            names.remove(symbol)
+            continue
         group, key = places[kind]
         names = exports.setdefault(group, {}).setdefault(key, [])
         if symbol not in names:

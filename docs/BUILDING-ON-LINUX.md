@@ -178,6 +178,13 @@ docker run --rm -v "$PWD:/src" -w /src -e DARWIN_SYSROOT=/src/.build/darwin-sysr
     darwin-cross Scripts/build-implemented-framework.sh BackgroundTasks .build/frameworks-linux
 ```
 
+What is built this way can be checked on a Mac, from the job's artifacts:
+`Scripts/check-sdk-bindings.py <binary>...` says whether each symbol a
+binary binds to a library is one the macOS SDK's stub of that library
+exports. PureDarwin's libraries export a few symbols macOS's do not; one
+that a binary bound there keeps it from loading on a Mac, and is listed as
+hidden in `Scripts/sysroot/exports`.
+
 `Scripts/darwin-toolchain.sh` chooses its path by the host: on a Mac it
 uses `xcrun`; elsewhere it reads `DARWIN_SYSROOT` and `DARWIN_CCTOOLS` and
 calls the toolchain on `PATH`, so the build scripts that source it work on
