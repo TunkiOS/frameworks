@@ -16,14 +16,23 @@ extension UIFeedbackGenerator {
 
     @nonobjc final let feedbackRecord = FeedbackRecord()
 
-    /// The view the generator was added to.
-    @objc var view: UIView? { feedbackRecord.view }
+    /// The view the generator was added to, held weakly; read and set through
+    /// view (UnretainedReferences.m).
+    /// QUIRK: setting it only records the view; the view's interactions are
+    /// left alone. Observed on Mac Catalyst 27.0 by calling the private
+    /// setView: on the system's UIKit and reading the view's interactions;
+    /// pinned by testSetters (runPropertyAttributeTests).
+    @objc(_compatFeedbackView) private var compatFeedbackView: UIView? {
+        get { feedbackRecord.view }
+        set { feedbackRecord.view = newValue }
+    }
 
-    /// Nothing happens before a move.
-    @objc(willMoveToView:) func willMove(to view: UIView?) {}
+    /// Nothing happens before a move; called by willMoveToView:
+    /// (UnretainedReferences.m).
+    @objc(_compatWillMoveToView:) private func compatWillMove(to view: UIView?) {}
 
-    /// Remembers the view.
-    @objc(didMoveToView:) func didMove(to view: UIView?) {
+    /// Remembers the view; called by didMoveToView: (UnretainedReferences.m).
+    @objc(_compatDidMoveToView:) private func compatDidMove(to view: UIView?) {
         feedbackRecord.view = view
     }
 }
