@@ -77,8 +77,8 @@ private func select(_ found: DialogModel, _ event: EventRecord, _ itemHit: inout
         _ = dialog.handle(key)
         // Tab may have moved the focus on.
         inPort(of: found) {
-            drawItem(found, focus)
-            if let moved = dialog.keyboardFocus, moved != focus { drawItem(found, moved) }
+            drawDialogItem(found, focus)
+            if let moved = dialog.keyboardFocus, moved != focus { drawDialogItem(found, moved) }
         }
         guard dialog.item(focus)?.isEnabled == true else { return false }
         itemHit = Int16(clamping: focus)
@@ -103,8 +103,8 @@ private func select(_ found: DialogModel, _ event: EventRecord, _ itemHit: inout
             let previous = dialog.keyboardFocus
             dialog.focusTextItem(number)
             inPort(of: found) {
-                if let previous, previous != number { drawItem(found, previous) }
-                drawItem(found, number)
+                if let previous, previous != number { drawDialogItem(found, previous) }
+                drawDialogItem(found, number)
             }
         }
         guard item.isEnabled else { return false }
@@ -120,7 +120,7 @@ private func select(_ found: DialogModel, _ event: EventRecord, _ itemHit: inout
 @c(IsDialogEvent)
 public func isDialogEvent(_ event: UnsafePointer<EventRecord>?) -> UInt8 {
     guard let event else { return 0 }
-    return model(window(of: event.pointee)) == nil ? 0 : 1
+    return dialogModel(window(of: event.pointee)) == nil ? 0 : 1
 }
 
 /// DialogSelect: handles an event for the dialog it is for, which it
@@ -128,7 +128,7 @@ public func isDialogEvent(_ event: UnsafePointer<EventRecord>?) -> UInt8 {
 @c(DialogSelect)
 public func dialogSelect(_ event: UnsafePointer<EventRecord>?, _ dialog: UnsafeMutablePointer<OpaquePointer?>?,
                          _ itemHit: UnsafeMutablePointer<Int16>?) -> UInt8 {
-    guard let event, let target = window(of: event.pointee), let found = model(target) else { return 0 }
+    guard let event, let target = window(of: event.pointee), let found = dialogModel(target) else { return 0 }
     dialog?.pointee = target
     var hit: Int16 = 0
     guard select(found, event.pointee, &hit) else { return 0 }
@@ -186,7 +186,7 @@ public func modalDialog(_ filter: ModalFilterUPP?, _ itemHit: UnsafeMutablePoint
 @c(StdFilterProc)
 public func stdFilterProc(_ dialog: OpaquePointer?, _ event: UnsafeMutablePointer<EventRecord>?,
                           _ itemHit: UnsafeMutablePointer<Int16>?) -> UInt8 {
-    guard let found = model(dialog), let event else { return 0 }
+    guard let found = dialogModel(dialog), let event else { return 0 }
     var hit: Int16 = 0
     guard standardFilter(found, event.pointee, &hit) else { return 0 }
     itemHit?.pointee = hit
@@ -213,7 +213,7 @@ private func runAlert(bounds: GraphiteCore.Rect, items: [DialogItem], defaultIte
     guard let alert = makeDialog(bounds: &frame, title: nil, visible: true, procID: alertProcID,
                                  behind: OpaquePointer(bitPattern: UInt.max), goAway: false, reference: 0, list: items,
                                  prepare: { _ = repositionWindow($0, nil, alertPosition) }),
-          let found = model(alert) else { return nil }
+          let found = dialogModel(alert) else { return nil }
     defer { disposeDialog(alert) }
     found.dialog.defaultItem = defaultItem
     found.dialog.cancelItem = cancelItem
@@ -225,9 +225,9 @@ private func runAlert(bounds: GraphiteCore.Rect, items: [DialogItem], defaultIte
 /// No sound plays here, and the kinds draw no icon of their own.
 private func alert(_ id: Int16, _ filter: ModalFilterUPP?) -> Int16 {
     guard let resource = HIToolboxHeaders.GetResource(0x414C_5254, id),
-          let template = try? AlertResource(bytes: bytes(of: resource)),
+          let template = try? AlertResource(bytes: handleBytes(resource)),
           let list = HIToolboxHeaders.GetResource(0x4449_544C, template.itemListID),
-          let items = try? DialogItemList(bytes: bytes(of: list)) else { return -1 }
+          let items = try? DialogItemList(bytes: handleBytes(list)) else { return -1 }
     let stage = AlertStages.shared.advance(id: id, resource: template)
     guard stage.isDrawn else { return -1 }
     return runAlert(bounds: template.bounds, items: items.items, defaultItem: stage.defaultItem, cancelItem: 0,
@@ -260,11 +260,11 @@ public func standardAlert(_ type: Int16, _ error: UnsafePointer<UInt8>?, _ expla
                           _ itemHit: UnsafeMutablePointer<Int16>?) -> Int16 {
     func text(_ pointer: UnsafePointer<UInt8>?, _ standard: PascalString) -> PascalString? {
         StandardAlertButtons.text(Int(bitPattern: UInt(bitPattern: pointer.map { UnsafeRawPointer($0) })),
-                                  standard: standard) { pascal(UnsafePointer(bitPattern: $0)) }
+                                  standard: standard) { dialogString(UnsafePointer(bitPattern: $0)) }
     }
     let given = parameters?.pointee
-    let model = StandardAlert(kind: StandardAlertButtons.kind(type), message: pascal(error),
-                              explanation: pascal(explanation),
+    let model = StandardAlert(kind: StandardAlertButtons.kind(type), message: dialogString(error),
+                              explanation: dialogString(explanation),
                               defaultText: given.map { text($0.defaultText, StandardAlertButtons.okText) ?? "" }
                                   ?? StandardAlertButtons.okText,
                               cancelText: given.flatMap { text($0.cancelText, StandardAlertButtons.cancelText) },
