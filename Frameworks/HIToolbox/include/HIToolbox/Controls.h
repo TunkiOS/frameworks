@@ -783,6 +783,54 @@ extern ControlPartCode HandleControlClick(ControlRef inControl, Point inWhere, E
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Controls from resources, properties and focus, of the 32-bit Toolbox.
+
+/// Makes a control in a window from the 'CNTL' resource of an ID.
+extern ControlRef GetNewControl(SInt16 resourceID, WindowRef owningWindow);
+
+/// Makes a scroll bar with its setting, range, view size and live-tracking procedure.
+extern OSStatus CreateScrollBarControl(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, SInt32 viewSize, Boolean liveTracking, ControlActionUPP liveTrackingProc, ControlRef *outControl);
+
+/// A scroll bar's view size.
+extern SInt32 GetControlViewSize(ControlRef theControl);
+
+/// Sets a scroll bar's view size.
+extern void SetControlViewSize(ControlRef theControl, SInt32 newViewSize);
+
+/// Apple's signature and the code of a control's kind.
+extern OSStatus GetControlKind(ControlRef inControl, ControlKind *outControlKind);
+
+/// Keeps a copy of a value with a control, by creator and tag.
+extern OSStatus SetControlProperty(ControlRef control, OSType propertyCreator, OSType propertyTag, ByteCount propertySize, const void *propertyData);
+
+/// Copies a value kept with a control.
+extern OSStatus GetControlProperty(ControlRef control, OSType propertyCreator, OSType propertyTag, ByteCount bufferSize, ByteCount *actualSize, void *propertyBuffer);
+
+/// The size of a value kept with a control.
+extern OSStatus GetControlPropertySize(ControlRef control, OSType propertyCreator, OSType propertyTag, ByteCount *size);
+
+/// Removes a value kept with a control.
+extern OSStatus RemoveControlProperty(ControlRef control, OSType propertyCreator, OSType propertyTag);
+
+/// The attributes of a value kept with a control.
+extern OSStatus GetControlPropertyAttributes(ControlRef control, OSType propertyCreator, OSType propertyTag, OptionBits *attributes);
+
+/// Sets and clears attributes of a value kept with a control.
+extern OSStatus ChangeControlPropertyAttributes(ControlRef control, OSType propertyCreator, OSType propertyTag, OptionBits attributesToSet, OptionBits attributesToClear);
+
+/// Moves a window's keyboard focus to a control's part, or clears it for none.
+extern OSErr SetKeyboardFocus(WindowRef inWindow, ControlRef inControl, ControlFocusPart inPart);
+
+/// The control that has a window's keyboard focus, or NULL.
+extern OSErr GetKeyboardFocus(WindowRef inWindow, ControlRef *outControl);
+
+/// Clears a window's keyboard focus.
+extern OSErr ClearKeyboardFocus(WindowRef inWindow);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
