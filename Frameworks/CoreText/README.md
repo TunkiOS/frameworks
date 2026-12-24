@@ -48,14 +48,16 @@ All 204 documented C functions and 130 constants are written, and so are the
 Swift declarations:
 
 - Fonts and descriptors: names, metrics, traits, tables, variations, features,
-  glyphs and their outlines, matching, cascades, and the system's fonts, in
-  every weight and monospaced, with letters as far apart as their size asks.
+  glyphs, their outlines and their colors, matching, cascades, and the system's
+  fonts, in every weight and width and monospaced, with letters as far apart as
+  their size asks.
 - Font collections, and the font manager. Registering lasts as long as the
   program runs; asking for a wider scope is an error.
 - Typesetters, lines, runs, glyph info and run delegates: breaking,
   justifying, truncating, carets, bounds and drawing.
 - Framesetters and frames of any shape, with holes, in lines that go across or
   down; paragraph styles and tab stops.
+- Vertical text, with the glyphs a font has for it, and ruby.
 - Line height and text alignment as attributes of `AttributedString`.
 - Adaptive image glyphs of `AttributedString`, and their conversions to and from
   `CTAdaptiveImageGlyph`, a class no public header declares.
@@ -92,35 +94,44 @@ Text and over this one.
 
 Layout:
 
-- Characters of vertical text (`kCTVerticalFormsAttributeName`) are set as
-  those of other text are.
-- Ruby annotations keep what they are given, but aren't drawn or given room.
 - A writing direction attribute counts only as an override.
 - Line bounds don't include language extents
-  (`kCTLineBoundsIncludeLanguageExtents`).
+  (`kCTLineBoundsIncludeLanguageExtents`). The system's are of no metrics a
+  font has, so what they come from can't be told from outside.
 - A line that is cut may be cut a character away from where the system's is.
+- Text with ruby that is wider than a line may be broken a character away from
+  where the system breaks it.
+- In vertical text a few glyphs move the pen by another amount than the
+  system's: combining marks in some fonts, and pairs a font kerns downwards.
 - On Linux, the logic finds no words in scripts that put no spaces between them,
   such as Thai.
 
 Drawing:
 
-- Glyphs are drawn as outlines, so color glyphs aren't drawn in color, and
-  edges differ a little from the system's.
+- The edges of glyphs differ a little from the system's.
 - Underlines of text with a baseline offset go with the text.
-- After a vertical frame is drawn, the text position is where it was.
-- `CTLineGetImageBounds` isn't adjusted to a context's pixels.
+- Ruby is drawn in the same place whether or not a program asked for its run's
+  positions, which moves the system's.
 
 Fonts:
 
 - FontConfig lists the fonts, so there are more of them than the system tells
-  of, and PingFang isn't among them; fallbacks may be of another font.
-- Letters of a weight of the system's font move the pen by whole units of the
-  font, so a word may be a few hundredths of a point from the system's width.
-- No condensed system fonts, or the three of the interface that
-  are for few uses (`CTFontUIFontType` 14, 15 and 18).
-- Numbers of a character collection are taken as glyph numbers.
+  of. Characters a font hasn't are drawn in the fonts the system draws them in,
+  by language too, but for some symbols, control characters and characters that
+  show nothing. On Linux they are drawn in the Noto, Liberation and DejaVu
+  fonts, where the machine has them.
+- PingFang's underlines are at another height, and its glyphs' boxes differ a
+  little.
+- Letters of a variable font move the pen by whole units of the font, so a word
+  in a weight of the system's font may be a few hundredths of a point from the
+  system's width.
+- The system's font has all its widths, but its symbolic trait for condensed
+  makes a bold one semi-condensed too, where the system gives another family.
+- A number of a character collection counts only in fonts whose glyphs are
+  numbered by that collection, not in those that would need a map from it.
 - No font is downloaded or activated, and assets of a bundle have no fonts.
-- `CTRunGetAdvancesPtr` may give advances where the system's gives none.
+- `CTRunGetPositionsPtr` and its like give what they are asked for where the
+  system's may give nothing.
 
 Other exports no public header declares are missing, and are listed in
 [ABI-UNDOCUMENTED.md](../../docs/ABI-UNDOCUMENTED.md).
