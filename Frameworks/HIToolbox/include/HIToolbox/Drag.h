@@ -383,6 +383,129 @@ typedef DragRef DragReference;
 /// The item reference type.
 typedef DragItemRef ItemReference;
 
+#if !__LP64__
+
+// The Drag Manager for 32-bit programs.
+
+/// An empty drag.
+extern OSErr NewDrag(DragRef *theDrag);
+
+/// The drag and its flavor data are gone.
+extern OSErr DisposeDrag(DragRef theDrag);
+
+/// Adds a flavor to an item, making the item if this is its first; a null data pointer promises the data.
+extern OSErr AddDragItemFlavor(DragRef theDrag, DragItemRef theItemRef, FlavorType theType, const void *dataPtr, Size dataSize, FlavorFlags theFlags);
+
+/// Puts bytes into a flavors data at an offset.
+extern OSErr SetDragItemFlavorData(DragRef theDrag, DragItemRef theItemRef, FlavorType theType, const void *dataPtr, Size dataSize, UInt32 dataOffset);
+
+/// The number of items.
+extern OSErr CountDragItems(DragRef theDrag, UInt16 *numItems);
+
+/// The reference number of the item at an index from 1.
+extern OSErr GetDragItemReferenceNumber(DragRef theDrag, UInt16 theIndex, DragItemRef *theItemRef);
+
+/// The number of flavors of an item.
+extern OSErr CountDragItemFlavors(DragRef theDrag, DragItemRef theItemRef, UInt16 *numFlavors);
+
+/// The type of an items flavor at an index from 1.
+extern OSErr GetFlavorType(DragRef theDrag, DragItemRef theItemRef, UInt16 theIndex, FlavorType *theType);
+
+/// The flags of a flavor.
+extern OSErr GetFlavorFlags(DragRef theDrag, DragItemRef theItemRef, FlavorType theType, FlavorFlags *theFlags);
+
+/// The size of a flavors data, asking for promised data first.
+extern OSErr GetFlavorDataSize(DragRef theDrag, DragItemRef theItemRef, FlavorType theType, Size *dataSize);
+
+/// Copies up to the given number of bytes of a flavors data from an offset, and reports how many were copied.
+extern OSErr GetFlavorData(DragRef theDrag, DragItemRef theItemRef, FlavorType theType, void *dataPtr, Size *dataSize, UInt32 dataOffset);
+
+/// Where an item is now, in global coordinates.
+extern OSErr GetDragItemBounds(DragRef theDrag, DragItemRef theItemRef, Rect *itemBounds);
+
+/// Where an item is when the drag starts.
+extern OSErr SetDragItemBounds(DragRef theDrag, DragItemRef theItemRef, const Rect *itemBounds);
+
+/// Where the drag is relative to where it started.
+extern OSErr GetDragAttributes(DragRef theDrag, DragAttributes *flags);
+
+/// The mouse and the pinned mouse, in global coordinates.
+extern OSErr GetDragMouse(DragRef theDrag, Point *mouse, Point *globalPinnedMouse);
+
+/// Constrains where the dragged items are.
+extern OSErr SetDragMouse(DragRef theDrag, Point globalPinnedMouse);
+
+/// Where the mouse went down.
+extern OSErr GetDragOrigin(DragRef theDrag, Point *globalInitialMouse);
+
+/// The modifier keys now, at mouse down and at mouse up.
+extern OSErr GetDragModifiers(DragRef theDrag, SInt16 *modifiers, SInt16 *mouseDownModifiers, SInt16 *mouseUpModifiers);
+
+/// What a receiver in this application may do.
+extern OSStatus GetDragAllowableActions(DragRef theDrag, DragActions *outActions);
+
+/// What local or remote receivers may do.
+extern OSStatus SetDragAllowableActions(DragRef theDrag, DragActions inActions, Boolean isLocal);
+
+/// What the receiver did.
+extern OSStatus GetDragDropAction(DragRef theDrag, DragActions *outAction);
+
+/// A receiver says what it did.
+extern OSStatus SetDragDropAction(DragRef theDrag, DragActions inAction);
+
+/// Sets some behaviors and clears others.
+extern OSErr ChangeDragBehaviors(DragRef theDrag, DragBehaviors inBehaviorsToSet, DragBehaviors inBehaviorsToClear);
+
+/// The procedure that supplies promised data.
+extern OSErr SetDragSendProc(DragRef theDrag, DragSendDataUPP sendProc, void *dragSendRefCon);
+
+/// The procedure that can change the mouse and modifiers a drag sees.
+extern OSErr SetDragInputProc(DragRef theDrag, DragInputUPP inputProc, void *dragInputRefCon);
+
+/// Kept, and never called, nothing being drawn.
+extern OSErr SetDragDrawingProc(DragRef theDrag, DragDrawingUPP drawingProc, void *dragDrawingRefCon);
+
+/// Accepted; no image follows the mouse.
+extern OSErr SetDragImage(DragRef inDrag, PixMapHandle inImagePixMap, RgnHandle inImageRgn, Point inImageOffsetPt, DragImageFlags inImageFlags);
+
+/// Accepted; no image follows the mouse.
+extern OSStatus SetDragImageWithCGImage(DragRef inDrag, CGImageRef inCGImage, const HIPoint *inImageOffsetPt, DragImageFlags inImageFlags);
+
+/// A handler told as drags move over a window, or over any window for a null one.
+extern OSErr InstallTrackingHandler(DragTrackingHandlerUPP trackingHandler, WindowRef theWindow, void *handlerRefCon);
+
+/// A handler that takes drops on a window, or on any window for a null one.
+extern OSErr InstallReceiveHandler(DragReceiveHandlerUPP receiveHandler, WindowRef theWindow, void *handlerRefCon);
+
+/// Removes a handler installed for the same window.
+extern OSErr RemoveTrackingHandler(DragTrackingHandlerUPP trackingHandler, WindowRef theWindow);
+
+/// Removes a handler installed for the same window.
+extern OSErr RemoveReceiveHandler(DragReceiveHandlerUPP receiveHandler, WindowRef theWindow);
+
+/// Follows the mouse until the button comes up, telling the tracking handlers of the window under it, then gives the drop to the receive handlers of that window. A drop no handler takes is dragNotAcceptedErr, and one a handler refuses userCanceledErr.
+extern OSErr TrackDrag(DragRef theDrag, const EventRecord *theEvent, RgnHandle theRegion);
+
+/// Whether the mouse leaves a global point before the button comes up.
+extern Boolean WaitMouseMoved(Point initialGlobalMouse);
+
+/// Marks the drag as highlighting part of a window.
+extern OSErr ShowDragHilite(DragRef theDrag, RgnHandle hiliteFrame, Boolean inside);
+
+/// The drag highlights nothing.
+extern OSErr HideDragHilite(DragRef theDrag);
+
+/// Before a window scrolls under a highlight; there is nothing drawn to take away.
+extern OSErr DragPreScroll(DragRef theDrag, SInt16 dH, SInt16 dV);
+
+/// After a window scrolled under a highlight.
+extern OSErr DragPostScroll(DragRef theDrag);
+
+/// After part of a highlighted window was redrawn.
+extern OSErr UpdateDragHilite(DragRef theDrag, RgnHandle updateRgn);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
