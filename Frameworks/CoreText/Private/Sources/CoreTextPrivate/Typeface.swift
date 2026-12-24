@@ -34,6 +34,10 @@ public final class Typeface: Hashable, Sendable {
     public let tables: FontTables
     /// What text in it is shaped with.
     public let face: FontFace
+    /// What draws its glyphs in colors, if it has that.
+    let colors: ColorGlyphs?
+    /// Whether it is one of the system's fonts of emoji.
+    let isEmoji: Bool
 
     private let glyphs: HarfBuzzFont
     private let kept = Guarded(Kept())
@@ -129,6 +133,8 @@ public final class Typeface: Hashable, Sendable {
             glyphs.glyph(for: letter).flatMap { Font(face: face, size: units).outline(of: $0)?.bounds?.top } ?? 0
         }) else { return nil }
         (self.location, self.tables, self.face, self.glyphs) = (location, tables, face, glyphs)
+        colors = ColorGlyphs(glyphCount: tables.glyphCount) { tables.table(FontFile.tag($0)) }
+        isEmoji = [Typeface.emojiName, Typeface.interfaceEmojiName].contains(tables.postScriptName) && tables.table(FontFile.tag("sbix")) != nil
     }
 
     /// Faces are the same only if they are one object.
@@ -189,6 +195,9 @@ public final class Typeface: Hashable, Sendable {
     /// Whether its glyphs have numbers of a character collection in place of names.
     public var isNumberedByCollection: Bool { tables.table(FontFile.tag("CFF ")) != nil && glyphs.glyphName(for: 1).map { $0.hasPrefix("cid") } ?? true }
 
+    /// The number Core Text has for the character collection its glyphs are numbered by; nil for a face that has none.
+    public var collection: UInt16? { tables.collection }
+
     /// The glyph of a name in the face; 0 for one it hasn't.
     public func glyph(named name: String) -> UInt16 {
         let known = kept { kept -> UInt16? in
@@ -225,6 +234,13 @@ public final class Typeface: Hashable, Sendable {
         }
     }
 
+    /// A glyph's outline at a size; nil for one that has none.
+    func outline(_ glyph: UInt16, size: Double) -> [PathElement]? {
+        // FreeType gives those of an hvgl table, which are of no format it scales, in its own units: 64 to a point.
+        let isUnscaled = tables.table(FontFile.tag("hvgl")) != nil && tables.table(FontFile.tag("glyf")) == nil
+        return Font(face: face, size: isUnscaled ? size / 64 : size).outline(of: UInt32(glyph))
+    }
+
     /// How far a glyph moves the pen, in units.
     func advance(_ glyph: UInt16) -> Double { Int(glyph) < tables.glyphCount ? Double(glyphs.horizontalAdvance(of: UInt32(glyph))) : 0 }
 
@@ -237,9 +253,12 @@ public final class Typeface: Hashable, Sendable {
             // QUIRK: the box of a TrueType glyph is the one its own data gives, which may reach past the curves to their
             // controls. Observed on macOS 27.0.1 with Helvetica Bold Oblique, whose boxes are wider than its paths';
             // SizedFontTests.measuresAsTheSystemDoes pins it.
-            if tables.table(FontFile.tag("glyf")) != nil, let box = glyphs.extents(of: UInt32(glyph)), box.width != 0, box.height != 0 {
+            if colors != nil, let box = tables.outlineBox(Int(glyph)) {
+                // The box of its outline, though it may have a picture.
+                bounds = box.width != 0 && box.height != 0 ? box : nil
+            } else if tables.table(FontFile.tag("glyf")) != nil, let box = glyphs.extents(of: UInt32(glyph)), box.width != 0, box.height != 0 {
                 bounds = GlyphBounds(left: Double(box.xBearing), bottom: Double(box.yBearing + box.height), right: Double(box.xBearing + box.width), top: Double(box.yBearing))
-            } else if let outline = Font(face: face, size: Double(tables.unitsPerEm)).outline(of: UInt32(glyph)) {
+            } else if let outline = outline(glyph, size: Double(tables.unitsPerEm)) {
                 bounds = outline.bounds
             } else if let box = glyphs.extents(of: UInt32(glyph)), box.width != 0, box.height != 0 {
                 // A picture; its height is given downward from its top.
@@ -256,17 +275,42 @@ public final class Typeface: Hashable, Sendable {
 
     /// How far the next glyph is below one, and how far its horizontal origin is from its vertical one, in units.
     func vertical(_ glyph: UInt16) -> (advance: Double, x: Double, y: Double) {
-        // QUIRK: a glyph that draws nothing goes as far down as it would go across, and isn't moved. Observed on
-        // macOS 27.0.1 with Helvetica's space; SizedFontTests.verticalSpaceIsAsTallAsItIsWide pins it.
-        // One of a face made to be set that way is as it says.
-        let own = tables.verticalAdvance(Int(glyph)), box = bounds(glyph)
-        guard own != nil || box != nil else { return (advance(glyph), 0, 0) }
-        // Half of a glyph's width is a whole number of units, but in a face with axes.
-        let half = advance(glyph) / 2, x = -(tables.axes.isEmpty ? half.rounded(.down) : half), heights = tables.typographicHeights
-        guard let (advance, bearing) = own else {
-            return (Double(heights.ascent + heights.descent), x, -Double(heights.ascent))
+        // QUIRK: what a font without a table for vertical text does depends on its kind. An empty glyph goes as far down as it would go across, and
+        // isn't moved, but in a face with axes, or one with a box of no size, it is as low as the margin of others. PostScript outlines have their own
+        // height and a margin at each side, and TrueType ones the font's. Observed on macOS 27.0.1 with a letter and a space of each of its 500 fonts;
+        // SizedFontTests.verticalSpaceIsAsTallAsItIsWide and checkVerticalForms pin it.
+        let own = tables.verticalAdvance(Int(glyph)), box = bounds(glyph), heights = tables.typographicHeights
+        let units = Double(tables.unitsPerEm), isVaried = !tables.axes.isEmpty, isCompact = tables.isCompact, margin = (units / 20).rounded(.down)
+        // Half of a glyph's width is a whole number of units, but in a face with axes. A face may say that its glyphs are centered already.
+        let half = advance(glyph) / 2, x = tables.isCenteredForVerticalText ? 0 : -(isVaried || own == nil && isCompact ? half : half.rounded(.down))
+        if let (advance, bearing) = own {
+            // One of PingFang's is where it would be in its default weight.
+            let isUnscaled = tables.table(FontFile.tag("hvgl")) != nil, x = isUnscaled ? -Double((tables.horizontalAdvance(Int(glyph)) ?? 0) / 2) : x
+            if let origin = tables.verticalOrigin(Int(glyph)) { return (Double(advance), x, -Double(origin)) }
+            guard let box else { return isUnscaled ? (Double(advance), x, -Double(heights.ascent)) : (Double(advance), 0, 0) }
+            return (Double(advance), x, -(box.top + Double(bearing)))
         }
-        return (Double(advance), x, -(tables.verticalOrigin(Int(glyph)).map(Double.init) ?? box.map { $0.top + Double(bearing) } ?? Double(heights.ascent)))
+        // What a face with axes says is rounded down in parts of 65536.
+        let lost = isVaried && tables.unitsPerEm & (tables.unitsPerEm - 1) != 0 ? 1.0 : 0
+        if isCompact {
+            let margin = units * 102 / 2048
+            return (((box?.height ?? 0) + margin * 2).rounded(.down), x, -(box?.top ?? 0) - margin)
+        }
+        if let box, box.width > 0, box.height > 0 { return (Double(heights.ascent + heights.descent) - lost, x, -Double(heights.ascent)) }
+        if isVaried { return (Double(tables.horizontalAdvance(Int(glyph)) ?? 0) - lost, x, -margin) }
+        return box == nil ? (advance(glyph), 0, 0) : (advance(glyph), x, -margin)
+    }
+
+    /// How wide a line of vertical text is on each side of its middle, and the room asked for after it, in units.
+    var verticalHeights: (half: Double, gap: Double) {
+        // QUIRK: without a table for vertical text, a line is as wide as the box around all of the face's glyphs, or as large as the font for PostScript
+        // outlines and for a table of zeros. Observed on macOS 27.0.1 with its 500 fonts; checkVerticalForms pins it.
+        let vhea = tables.table(FontFile.tag("vhea"))
+        if let vhea, let ascent = vhea.i16(4), let descent = vhea.i16(6), let gap = vhea.i16(8), ascent != descent { return (Double(ascent - descent) / 2, Double(gap)) }
+        if vhea != nil || tables.isCompact { return (Double(tables.unitsPerEm / 2), 0) }
+        // One with axes is a unit wider at each side, but for what is lost to rounding.
+        let isWider = !tables.axes.isEmpty && tables.unitsPerEm & (tables.unitsPerEm - 1) == 0
+        return (((boundingBox?.width ?? 0) / 2).rounded(.down) + (isWider ? 1 : 0), 0)
     }
 
     /// The box around all of the face's glyphs, from its head table, in units.
