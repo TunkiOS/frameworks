@@ -19,6 +19,10 @@ compiler's ABI descriptors do (`swift-api-digester -dump-sdk -abi`, and the
 descriptors and the replacement's exported symbols, and a declaration that
 fails any one of a rule's conditions stays in the missing list. No rule names
 a declaration or a type.
+
+SDKScan compares the text of the declarations it matches and not their
+availability. `availability_differences` lists the matched declarations whose
+availability on the target differs, a difference a program can see.
 """
 
 import json
@@ -79,6 +83,38 @@ def changed(reference, candidate):
         if other is None or normalized(other["declaration"]) != normalized(declaration["declaration"]):
             pairs.append((declaration, other))
     return pairs
+
+
+# The availability domains that apply on a platform, the most specific first.
+DOMAINS = {"maccatalyst": ("maccatalyst", "ios"), "ios": ("ios",), "ios-simulator": ("ios",),
+           "macos": ("macos",)}
+
+
+def effective_availability(declaration, platform):
+    """A declaration's availability as a program for the platform sees it:
+    the entry of the platform's own domain, else of the one it inherits
+    from (Mac Catalyst takes iOS's), else None."""
+    items = {item["domain"].lower(): item for item in declaration.get("availability") or []}
+    for domain in DOMAINS.get(platform, (platform,)):
+        if domain in items:
+            item = items[domain]
+            return tuple(item.get(key) for key in ("introduced", "deprecated", "obsoleted",
+                                                   "unavailable"))
+    return None
+
+
+def availability_differences(reference, candidate):
+    """The paths of the SDK's Swift declarations the candidate also has, by
+    USR, with another availability on the target."""
+    platform = platform_of(reference["target"])
+    found = {}
+    for declaration in candidate.get("swiftDeclarations", []):
+        found.setdefault(declaration["usr"], declaration)
+    return sorted(
+        declaration["path"] for declaration in reference.get("swiftDeclarations", [])
+        if declaration["usr"] in found
+        and effective_availability(declaration, platform)
+        != effective_availability(found[declaration["usr"]], platform))
 
 
 class Descriptor:
@@ -216,7 +252,8 @@ def read_symbols(path):
 def rewrite_report(report_path, reference_path, candidate_path, reference_abi_path,
                    candidate_abi_path, symbols_path):
     """Moves the explained declarations of a coverage report into a list per
-    rule. Returns the sorted result, or None, leaving the report as it is,
+    rule, and adds the list of matched declarations whose availability
+    differs. Returns the sorted result, or None, leaving the report as it is,
     when the report's own list is not the one these manifests give: then
     SDKScan compares differently from `changed`, and nothing is explained."""
     report = json.loads(report_path.read_text())
@@ -229,6 +266,7 @@ def rewrite_report(report_path, reference_path, candidate_path, reference_abi_pa
                       Descriptor(json.loads(reference_abi_path.read_text())),
                       Descriptor(json.loads(candidate_abi_path.read_text())),
                       read_symbols(symbols_path))
+    result["swiftAvailabilityDifferences"] = availability_differences(reference, candidate)
     report.update(result)
     report["swiftDeclarationRules"] = RULES
     report_path.write_text(json.dumps(report, indent=2, sort_keys=True))
