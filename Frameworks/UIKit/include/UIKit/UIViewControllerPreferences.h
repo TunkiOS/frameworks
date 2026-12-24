@@ -197,8 +197,6 @@ typedef NS_ENUM(NSInteger, UIVerticalBarBehavior) {
 - (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id <UIViewControllerTransitionCoordinator>)coordinator API_AVAILABLE(ios(8.0));
 /// Called before the controller's traits change: tells the children.
 - (void)willTransitionToTraitCollection:(UITraitCollection *)newCollection withTransitionCoordinator:(id <UIViewControllerTransitionCoordinator>)coordinator API_AVAILABLE(ios(8.0));
-/// Writes the controller's title, styles and restoration identifier.
-- (void)encodeWithCoder:(NSCoder *)coder;
 /// Called once every object's state is restored; does nothing by default.
 - (void)applicationFinishedRestoringState API_AVAILABLE(ios(7.0));
 @end
