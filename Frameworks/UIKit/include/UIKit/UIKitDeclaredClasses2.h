@@ -29,7 +29,7 @@
 @property (nonatomic, readonly) CGRect systemFrame API_AVAILABLE(macCatalyst(16.0)) API_UNAVAILABLE(ios);
 @end
 
-NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) API_AVAILABLE(ios(18.2), macCatalyst(18.2)) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
+NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) NS_SWIFT_SENDABLE API_AVAILABLE(ios(18.2), macCatalyst(18.2)) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
 @property (nonatomic, copy, nullable) void (^completionHandler)(void) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @property (nonatomic, readonly) CGFloat delay API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @property (nonatomic, readonly) CGFloat duration API_AVAILABLE(ios(18.2), macCatalyst(18.2));
