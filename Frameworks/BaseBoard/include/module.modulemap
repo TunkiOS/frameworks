@@ -1,0 +1,4 @@
+module BaseBoard {
+    umbrella header "BaseBoard/BaseBoard.h"
+    export *
+}
