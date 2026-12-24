@@ -1,4 +1,5 @@
 import Foundation
+import UIKitPrivate
 import CoreGraphics
 
 // Controls, labels and image views in an archive, on top of a view's own
@@ -491,7 +492,11 @@ extension UILabel {
         shadowColor = coder.decoded("UIShadowColor")
         if coder.containsValue(forKey: "UIShadowOffset") { shadowOffset = coder.decodeCGSize(forKey: "UIShadowOffset") }
         highlightedTextColor = coder.decoded("UIHighlightedColor")
-        textAlignment = NSTextAlignment(rawValue: coder.decodedInteger("UITextAlignment", default: NSTextAlignment.natural.rawValue)) ?? .natural
+        // The archive numbers alignments in iOS order on every ABI; see AlignmentArchive.
+        // QUIRK: a label whose archive has no UITextAlignment is left aligned, not natural as a new label
+        // is; observed by removing the key from a label's archive and unarchiving it on Mac Catalyst 27.0
+        // (arm64 and x86_64), pinned by runAlignmentNumberingTests.
+        textAlignment = NSTextAlignment(AlignmentArchive.viewAlignment(coder.decodedInteger("UITextAlignment", default: TextAlignmentName.left.iOSNumber)))
         numberOfLines = coder.decodedInteger("UINumberOfLines", default: 1)
         lineBreakMode = NSLineBreakMode(rawValue: coder.decodedInteger("UILineBreakMode", default: NSLineBreakMode.byTruncatingTail.rawValue)) ?? .byTruncatingTail
         lineBreakStrategy = NSParagraphStyle.LineBreakStrategy(rawValue: UInt(coder.decodeInteger(forKey: "UILineBreakStrategy")))
@@ -516,7 +521,7 @@ extension UILabel {
         coder.encodeIfPresent(shadowColor, forKey: "UIShadowColor")
         coder.encode(__NSStringFromCGSize(shadowOffset), forKey: "UIShadowOffset")
         coder.encodeIfPresent(highlightedTextColor, forKey: "UIHighlightedColor")
-        coder.encode(textAlignment.rawValue, forKey: "UITextAlignment")
+        coder.encode(textAlignment.viewArchiveNumber, forKey: "UITextAlignment")
         if numberOfLines != 1 { coder.encode(numberOfLines, forKey: "UINumberOfLines") }
         if lineBreakMode != .byTruncatingTail { coder.encode(lineBreakMode.rawValue, forKey: "UILineBreakMode") }
         if !lineBreakStrategy.isEmpty { coder.encode(Int(lineBreakStrategy.rawValue), forKey: "UILineBreakStrategy") }
