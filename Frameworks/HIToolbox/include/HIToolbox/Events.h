@@ -601,6 +601,48 @@ extern UInt8 LMGetKbdLast(void) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER;
 /// Gets kbd type (LM).
 extern UInt8 LMGetKbdType(void) AVAILABLE_MAC_OS_X_VERSION_10_0_AND_LATER;
 
+#if !__LP64__
+
+// The original Event Manager of the 32-bit Toolbox.
+
+/// The next event of a mask, waiting up to a number of ticks; a mouse-moved event when the mouse leaves a region.
+extern Boolean WaitNextEvent(EventMask eventMask, EventRecord *theEvent, UInt32 sleep, RgnHandle mouseRgn);
+
+/// The next event of a mask, without waiting.
+extern Boolean GetNextEvent(EventMask eventMask, EventRecord *theEvent);
+
+/// The next event of a mask, left in the queue.
+extern Boolean EventAvail(EventMask eventMask, EventRecord *theEvent);
+
+/// Posts an event of a kind and message, with the time, mouse and modifiers now.
+extern OSErr PostEvent(EventKind eventNum, UInt32 eventMsg);
+
+/// Sets which kinds of event PostEvent posts.
+extern void SetEventMask(EventMask value);
+
+/// An update event for the front-most window that needs drawing.
+extern Boolean CheckUpdate(EventRecord *theEvent);
+
+/// The mouse location in global coordinates.
+extern void GetGlobalMouse(Point *globalMouse);
+
+/// The mouse location in the current port's coordinates.
+extern void GetMouse(Point *mouseLoc);
+
+/// Whether the mouse button is still down, with no mouse event waiting.
+extern Boolean StillDown(void);
+
+/// Takes a waiting mouse-up event, or answers whether the button is still down.
+extern Boolean WaitMouseUp(void);
+
+/// The longest time, in ticks, between the clicks of a double click.
+extern UInt32 GetDblTime(void);
+
+/// The time, in ticks, between blinks of the insertion point.
+extern UInt32 GetCaretTime(void);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
