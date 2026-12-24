@@ -4,8 +4,8 @@
 # Frameworks/AppKit/Tests/CatalystABI.m is compiled for Catalyst against the SDK's AppKit and against this
 # repository's, and run with each. Frameworks/AppKit/Tests/CatalystAdoptions.m, the protocols the classes adopt
 # there, is compiled against both sets of headers too. Frameworks/UIKit/Tests/CatalystToolbarAdditions.m, what
-# UIKit adds to AppKit's toolbar classes, is run with the system's frameworks only: this repository's UIKit
-# does not have the additions yet.
+# UIKit adds to AppKit's toolbar classes, is run here with the system's frameworks; Scripts/test-uikit-coretext.sh,
+# which builds this repository's UIKit for Catalyst, runs it with this repository's two.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
@@ -58,7 +58,7 @@ echo "CatalystABI, with this repository's AppKit:"
 # the runtime says so for each, which is not what is tested here.
 "$out/CatalystABI" 2> >(grep -v '^objc\[' >&2)
 
-# What the system's UIKit adds to these classes, recorded for when this repository's UIKit has the additions.
+# What the system's UIKit adds to these classes, which this repository's UIKit is written from.
 darwin_clang macosx "${catalyst[@]}" Frameworks/UIKit/Tests/CatalystToolbarAdditions.m \
     -framework UIKit -framework AppKit -framework Foundation -o "$out/CatalystToolbarAdditionsSDK"
 echo "CatalystToolbarAdditions, with the system's UIKit and AppKit:"
