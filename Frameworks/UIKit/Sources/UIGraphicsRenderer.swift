@@ -18,14 +18,14 @@ final class RendererFormatRecord {
 extension UIGraphicsRendererFormat {
     @nonobjc final let formatRecord = RendererFormatRecord()
 
-    @objc override init() { super.init() }
+    /// A format at the screen's scale, with transparency.
+    @objc override init() {
+        super.init()
+        formatRecord.scale = UIScreen.main.scale
+    }
 
     /// The default format: for an image format, the screen's scale and transparency.
-    @objc(defaultFormat) class func `default`() -> Self {
-        let format = (self as NSObject.Type).init() as! UIGraphicsRendererFormat
-        format.formatRecord.scale = UIScreen.main.scale
-        return unsafeDowncast(format, to: self)
-    }
+    @objc(defaultFormat) class func `default`() -> Self { unsafeDowncast((self as NSObject.Type).init(), to: self) }
 
     /// The format that suits the main screen.
     @objc(preferredFormat) class func preferred() -> Self { self.default() }
