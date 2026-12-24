@@ -6,6 +6,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// A stretch of a document between two locations. An empty range starts
 /// and ends at the same location.
 @interface NSTextRange : NSObject
@@ -200,5 +203,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nullable, readonly, weak) NSTextContentManager *textContentManager;
 
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END
