@@ -111,6 +111,9 @@ MainActor.assumeIsolated {
     runViewControllerOverlayTests()
     runImageAndControlOverlayTests()
 }
+// Before the system's UIKit is loaded, whose string drawing categories would take over.
+runNaturalAlignmentDrawingTests()
+runTextFieldDrawingTests()
 // Last, because it loads the system's UIKit.
 runDocumentMetadataTests()
 runCollectionArchivingTests()
@@ -139,5 +142,6 @@ MainActor.assumeIsolated { runCategoryPlacementTests() }
 MainActor.assumeIsolated { runDiffableHandlersReflectionTests() }
 runImageReaderReflectionTests()
 MainActor.assumeIsolated { runArrangementStorageTests() }
+runSearchArchivingTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
