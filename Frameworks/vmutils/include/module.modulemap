@@ -1,0 +1,4 @@
+module vmutils {
+    umbrella header "vmutils/vmutils.h"
+    export *
+}
