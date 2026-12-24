@@ -304,7 +304,7 @@ public func graphicsFont(_ font: OpaquePointer?, _ attributes: UnsafeMutablePoin
 @c(CTFontCreateWithGraphicsFont)
 public func createFont(graphicsFont: OpaquePointer?, _ size: CGFloat, _ matrix: UnsafePointer<CGAffineTransform>?, _ attributes: OpaquePointer?) -> OpaquePointer? {
     guard let graphicsFont: CGFont = object(graphicsFont), let face = Typeface.of(graphicsFont) else { return nil }
-    let descriptor = NativeFontDescriptor.of(attributes), font = SizedFont(face, size: size > 0 ? size : descriptor?.size ?? 0, matrix: FontMatrix(matrix) ?? descriptor?.matrix ?? .identity)
+    let descriptor = NativeFontDescriptor.of(attributes), font = SizedFont(face, size: size > 0 ? size : descriptor?.size ?? 0, matrix: FontMatrix(matrix) ?? descriptor?.matrix ?? .identity).settingForSize()
     return retained(descriptor.map { NativeFont(font, applying: $0) } ?? NativeFont(font))
 }
 
