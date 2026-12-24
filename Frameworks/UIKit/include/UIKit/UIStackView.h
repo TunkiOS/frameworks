@@ -41,9 +41,9 @@ typedef NS_ENUM(NSInteger, UIStackViewAlignment) {
 } NS_SWIFT_NAME(UIStackView.Alignment) API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos);
 
 /// A custom spacing that means none is set: the stack's spacing applies.
-static const CGFloat UIStackViewSpacingUseDefault NS_SWIFT_NAME(UIStackView.spacingUseDefault) = FLT_MAX;
+static const CGFloat UIStackViewSpacingUseDefault NS_SWIFT_NAME(UIStackView.spacingUseDefault) API_AVAILABLE(ios(11.0), tvos(11.0)) API_UNAVAILABLE(watchos) = FLT_MAX;
 /// A spacing that means the system's standard spacing.
-static const CGFloat UIStackViewSpacingUseSystem NS_SWIFT_NAME(UIStackView.spacingUseSystem) = FLT_MIN;
+static const CGFloat UIStackViewSpacingUseSystem NS_SWIFT_NAME(UIStackView.spacingUseSystem) API_AVAILABLE(ios(11.0), tvos(11.0)) API_UNAVAILABLE(watchos) = FLT_MIN;
 
 /// A view that lines up its arranged subviews in a row or a column, by constraints it keeps for them.
 NS_SWIFT_UI_ACTOR
