@@ -137,16 +137,16 @@ static int themeLabels, themeTitles, themeItems;
 static void CountButtonLabel(const Rect *bounds, ThemeButtonKind kind, const ThemeButtonDrawInfo *info, URefCon data,
                              SInt16 depth, Boolean isColor) {
     (void)bounds; (void)kind; (void)info; (void)depth; (void)isColor;
-    themeLabels += (int)data;
+    themeLabels += (int)(intptr_t)data;
 }
 static void CountTabTitle(const Rect *bounds, ThemeTabStyle style, ThemeTabDirection direction, SInt16 depth,
                           Boolean isColor, URefCon data) {
     (void)bounds; (void)style; (void)direction; (void)depth; (void)isColor;
-    themeTitles += (int)data;
+    themeTitles += (int)(intptr_t)data;
 }
 static void CountMenuItem(const Rect *bounds, SInt16 depth, Boolean isColor, SRefCon data) {
     (void)bounds; (void)depth; (void)isColor;
-    themeItems += (int)data;
+    themeItems += (int)(intptr_t)data;
 }
 
 static void DrawUserItem(DialogRef dialog, DialogItemIndex item) {
@@ -794,7 +794,7 @@ int main(int argc, char **argv) {
             ThemeButtonDrawInfo info = { kThemeStateActive, kThemeButtonOff, kThemeAdornmentNone };
             RgnHandle shape = NewRgn();
             Rect shapeBounds = { 0, 0, 0, 0 };
-            Boolean drawn = DrawThemeButton(&push, kThemePushButton, &info, NULL, NULL, CountButtonLabel, 1) == noError
+            Boolean drawn = DrawThemeButton(&push, kThemePushButton, &info, NULL, NULL, CountButtonLabel, (URefCon)1) == noError
                 && GetThemeButtonContentBounds(&push, kThemePushButton, &info, &content) == noError
                 && GetThemeButtonRegion(&push, kThemePushButton, &info, shape) == noError;
             GetRegionBounds(shape, &shapeBounds);
@@ -806,12 +806,12 @@ int main(int argc, char **argv) {
             }
             Rect tab = { 60, 20, 84, 120 }, menu = { 0, 0, 100, 150 }, item = { 10, 0, 28, 150 };
             SetEmptyRgn(shape);
-            Boolean tabbed = DrawThemeTab(&tab, kThemeTabFront, kThemeTabNorth, CountTabTitle, 1) == noError
+            Boolean tabbed = DrawThemeTab(&tab, kThemeTabFront, kThemeTabNorth, CountTabTitle, (URefCon)1) == noError
                 && GetThemeTabRegion(&tab, kThemeTabNonFront, kThemeTabNorth, shape) == noError
                 && DrawThemeTab(&tab, 99, kThemeTabNorth, NULL, 0) != noError;
             GetRegionBounds(shape, &shapeBounds);
             Boolean itemized = DrawThemeMenuItem(&menu, &item, 0, 100, kThemeMenuSelected, kThemeMenuItemPlain,
-                                                 CountMenuItem, 1) == noError;
+                                                 CountMenuItem, (SRefCon)1) == noError;
             if (!tabbed || themeTitles != 1 || shapeBounds.bottom <= shapeBounds.top || !itemized || themeItems != 1) {
                 printf("DrawThemeTab: the tab or the menu item is wrong\n");
                 failures++;
