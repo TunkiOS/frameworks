@@ -27,7 +27,6 @@ OSErr (AddDragItemFlavor)(DragRef theDrag, DragItemRef theItemRef, FlavorType th
 OSErr (AdvanceKeyboardFocus)(WindowRef inWindow) { return unimplemented; }
 void (AppendDITL)(DialogRef theDialog, Handle theHandle, DITLMethod method) { HIToolboxPlaceholder(__func__); }
 OSErr (AppendDialogItemList)(DialogRef dialog, SInt16 ditlID, DITLMethod method) { return unimplemented; }
-OSStatus (ApplyThemeBackground)(ThemeBackgroundKind inKind, const Rect *bounds, ThemeDrawState inState, SInt16 inDepth, Boolean inColorDev) { return unimplemented; }
 OSStatus (AutoSizeDataBrowserListViewColumns)(ControlRef browser) { return unimplemented; }
 OSErr (AutoSizeDialog)(DialogRef inDialog) { return unimplemented; }
 OSStatus (BeginAppModalStateForWindow)(WindowRef inWindow) { return unimplemented; }
@@ -209,10 +208,6 @@ void (DisposeWindowTitleDrawingUPP)(WindowTitleDrawingUPP userUPP) { HIToolboxPl
 void (DragControl)(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis) { HIToolboxPlaceholder(__func__); }
 OSErr (DragPostScroll)(DragRef theDrag) { return unimplemented; }
 OSErr (DragPreScroll)(DragRef theDrag, SInt16 dH, SInt16 dV) { return unimplemented; }
-OSStatus (DrawThemeMenuBackground)(const Rect *inMenuRect, ThemeMenuType inMenuType) { return unimplemented; }
-OSStatus (DrawThemeScrollBarDelimiters)(ThemeWindowType flavor, const Rect *inContRect, ThemeDrawState state, ThemeWindowAttributes attributes) { return unimplemented; }
-OSStatus (DrawThemeStandaloneNoGrowBox)(Point origin, ThemeGrowDirection growDirection, Boolean isSmall, ThemeDrawState state) { return unimplemented; }
-OSStatus (DrawThemeTitleBarWidget)(ThemeWindowType flavor, const Rect *contRect, ThemeDrawState state, const ThemeWindowMetrics *metrics, ThemeWindowAttributes attributes, ThemeTitleBarWidget widget) { return unimplemented; }
 OSErr (DumpControlHierarchy)(WindowRef inWindow, const FSSpec *inDumpFile) { return unimplemented; }
 Boolean (EnableDataBrowserEditCommand)(ControlRef browser, DataBrowserEditCommand command) { HIToolboxPlaceholder(__func__); }
 OSStatus (EndAppModalStateForWindow)(WindowRef inWindow) { return unimplemented; }
@@ -336,7 +331,6 @@ OSErr (GetTextServiceLanguage)(ScriptLanguageRecord *slRecordPtr) { return unimp
 ComponentResult (GetTextServiceMenu)(ComponentInstance ts, MenuRef *serviceMenu) { HIToolboxPlaceholder(__func__); }
 ComponentResult (GetTextServiceProperty)(ComponentInstance ts, TextServicePropertyTag inPropertyTag, TextServicePropertyValue *outPropertyValue) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetTheme)(Collection ioCollection) { return unimplemented; }
-OSStatus (GetThemeAccentColors)(CTabHandle *outColors) { return unimplemented; }
 OSErr (GetTranslationExtensionName)(const FileTranslationSpec *translationMethod, Str31 extensionName) { return unimplemented; }
 EventTargetRef (GetUserFocusEventTarget)(void) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetWindowContentPattern)(WindowRef window, PixPatHandle outPixPat) { return unimplemented; }
@@ -968,9 +962,6 @@ OSErr (SetTabEnabled)(ControlRef inTabControl, SInt16 inTabToHilite, Boolean inE
 OSErr (SetTextServiceLanguage)(ScriptLanguageRecord *slRecordPtr) { return unimplemented; }
 ComponentResult (SetTextServiceProperty)(ComponentInstance ts, TextServicePropertyTag inPropertyTag, TextServicePropertyValue inPropertyValue) { HIToolboxPlaceholder(__func__); }
 OSStatus (SetTheme)(Collection ioCollection) { return unimplemented; }
-OSStatus (SetThemeCursor)(ThemeCursor inCursor) { return unimplemented; }
-OSStatus (SetThemeTextColorForWindow)(WindowRef inWindow, Boolean inActive, SInt16 inDepth, Boolean inColorDev) { return unimplemented; }
-OSStatus (SetThemeWindowBackground)(WindowRef inWindow, ThemeBrush inBrush, Boolean inUpdate) { return unimplemented; }
 OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement) { return unimplemented; }
 OSErr (SetUpControlBackground)(ControlRef inControl, SInt16 inDepth, Boolean inIsColorDevice) { return unimplemented; }
 OSErr (SetUpControlTextColor)(ControlRef inControl, SInt16 inDepth, Boolean inIsColorDevice) { return unimplemented; }
