@@ -843,8 +843,8 @@ private let scrapElementsOffset = MemoryLayout<Int16>.size
 /// doAll.
 private let allStyle: Int16 = 15
 
-private func textStyle(_ style: TextEditStyle) -> TextStyle {
-    TextStyle(tsFont: style.font, tsFace: style.face, tsSize: style.size,
+private func textStyle(_ style: TextEditStyle) -> HIToolboxHeaders.TextStyle {
+    HIToolboxHeaders.TextStyle(tsFont: style.font, tsFace: style.face, tsSize: style.size,
               tsColor: HIToolboxHeaders.RGBColor(red: style.red, green: style.green, blue: style.blue))
 }
 
@@ -1051,7 +1051,7 @@ public func teSetStyleHandle(_ style: TEStyleHandle?, _ handle: TEHandle?) {
 
 /// TEGetStyle: the style at an offset, with its line height and ascent.
 @c(TEGetStyle)
-public func teGetStyle(_ offset: Int16, _ output: UnsafeMutablePointer<TextStyle>?, _ lineHeight: UnsafeMutablePointer<Int16>?,
+public func teGetStyle(_ offset: Int16, _ output: UnsafeMutablePointer<HIToolboxHeaders.TextStyle>?, _ lineHeight: UnsafeMutablePointer<Int16>?,
                        _ fontAscent: UnsafeMutablePointer<Int16>?, _ handle: TEHandle?) {
     guard let found = edit(handle) else { return }
     let style = found.style(at: Int(offset))
@@ -1071,7 +1071,7 @@ public func teGetStyle(_ offset: Int16, _ output: UnsafeMutablePointer<TextStyle
 /// insertion point, the style the next text typed takes. Drawn again if
 /// asked.
 @c(TESetStyle)
-public func teSetStyle(_ mode: Int16, _ style: UnsafePointer<TextStyle>?, _ redraw: UInt8, _ handle: TEHandle?) {
+public func teSetStyle(_ mode: Int16, _ style: UnsafePointer<HIToolboxHeaders.TextStyle>?, _ redraw: UInt8, _ handle: TEHandle?) {
     guard let style, let found = edit(handle), var runs = found.styles else { return }
     let given = editStyle(style.pointee), which = TextEditStyleMode(rawValue: mode)
     let start = found.buffer.selectionStart, end = found.buffer.selectionEnd
@@ -1091,7 +1091,7 @@ public func teSetStyle(_ mode: Int16, _ style: UnsafePointer<TextStyle>?, _ redr
 /// TEReplaceStyle: in the selection, the runs with all of an old style
 /// the mode asks about take a new one.
 @c(TEReplaceStyle)
-public func teReplaceStyle(_ mode: Int16, _ old: UnsafePointer<TextStyle>?, _ new: UnsafePointer<TextStyle>?, _ redraw: UInt8,
+public func teReplaceStyle(_ mode: Int16, _ old: UnsafePointer<HIToolboxHeaders.TextStyle>?, _ new: UnsafePointer<HIToolboxHeaders.TextStyle>?, _ redraw: UInt8,
                            _ handle: TEHandle?) {
     guard let old, let new, let found = edit(handle), var runs = found.styles else { return }
     let start = found.buffer.selectionStart, end = found.buffer.selectionEnd
@@ -1106,7 +1106,7 @@ public func teReplaceStyle(_ mode: Int16, _ old: UnsafePointer<TextStyle>?, _ ne
 /// TEContinuousStyle: which of the attributes asked about are the same all
 /// through the selection, and their values; true if all of them are.
 @c(TEContinuousStyle)
-public func teContinuousStyle(_ mode: UnsafeMutablePointer<Int16>?, _ style: UnsafeMutablePointer<TextStyle>?,
+public func teContinuousStyle(_ mode: UnsafeMutablePointer<Int16>?, _ style: UnsafeMutablePointer<HIToolboxHeaders.TextStyle>?,
                               _ handle: TEHandle?) -> UInt8 {
     guard let mode, let style, let found = edit(handle) else { return 0 }
     let asked = TextEditStyleMode(rawValue: mode.pointee).intersection(.all)
