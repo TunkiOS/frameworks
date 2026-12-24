@@ -20,9 +20,9 @@ final class NativeRunDelegate: NSObject {
     }
 
     /// The room a character takes.
-    func measure() -> (width: Double, metrics: TextMetrics) {
-        (call(callbacks.getWidth) { $0($1) } ?? 0,
-         TextMetrics(ascent: call(callbacks.getAscent) { $0($1) } ?? 0, descent: call(callbacks.getDescent) { $0($1) } ?? 0))
+    func measure() -> Box {
+        Box(width: call(callbacks.getWidth) { $0($1) } ?? 0,
+            ascent: call(callbacks.getAscent) { $0($1) } ?? 0, descent: call(callbacks.getDescent) { $0($1) } ?? 0)
     }
 }
 
