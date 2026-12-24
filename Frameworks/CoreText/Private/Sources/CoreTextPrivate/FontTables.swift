@@ -30,6 +30,8 @@ public final class FontTables: Sendable {
         public var name: String
         /// Where it is, by the axes' tags.
         public var location: [UInt32: Double]
+        /// Its PostScript name, if the font gives it one.
+        public var postScriptName: String?
     }
 
     /// A direction a variable font changes in.
@@ -100,6 +102,9 @@ public final class FontTables: Sendable {
         return variations
     }
 
+    /// Whether its file has other faces beside it.
+    var isInCollection: Bool { file.faceCount > 1 }
+
     /// One of the face's tables.
     public func table(_ tag: UInt32) -> TableBytes? { file.table(tag, face: face) }
     func table(_ name: String) -> TableBytes? { table(FontFile.tag(name)) }
@@ -116,11 +121,11 @@ public final class FontTables: Sendable {
         return (low.value + (high.value - low.value) * (size - low.size) / (high.size - low.size)).rounded(.towardZero)
     }
 
-    /// The sizes of a trak table and the values of its normal track, 0, for text that goes across.
+    /// The sizes of a trak table and the values of its normal track, 0, or else its first, for text that goes across.
     private static func trackings(_ trak: TableBytes) -> [(size: Double, value: Double)] {
         func fixed(_ offset: Int) -> Double? { trak.u32(offset).map { Double(Int32(bitPattern: $0)) / 65536 } }
         guard let data = trak.u16(6), data > 0, let tracks = trak.u16(data), let count = trak.u16(data + 2), let sizes = trak.u32(data + 4),
-              let normal = (0 ..< tracks).map({ data + 8 + $0 * 8 }).first(where: { fixed($0) == 0 }), let values = trak.u16(normal + 6) else { return [] }
+              case let places = (0 ..< tracks).map({ data + 8 + $0 * 8 }), let normal = places.first(where: { fixed($0) == 0 }) ?? places.first, let values = trak.u16(normal + 6) else { return [] }
         return (0 ..< count).compactMap { index in
             guard let size = fixed(Int(sizes) + index * 4), let value = trak.i16(values + index * 2) else { return nil }
             return (size, Double(value))
@@ -195,31 +200,38 @@ public final class FontTables: Sendable {
     /// Whether this is anywhere but at the axes' defaults.
     public var isVaried: Bool { zip(axes, location).contains { $0.defaultValue != $1 } }
 
-    private func position(_ tag: String) -> Double? {
+    /// Where on one of its axes this is; nil for one it hasn't.
+    func position(_ tag: String) -> Double? {
         axes.firstIndex { $0.tag == FontFile.tag(tag) }.map { location[$0] }
     }
 
     /// The name the font gives this place on its axes, if it names it.
-    public var instanceName: String? {
-        guard isVaried else { return nil }
-        return instances.first { instance in axes.indices.allSatisfy { abs((instance.location[axes[$0].tag] ?? 0) - location[$0]) < 0.001 } }?.name
+    public var instanceName: String? { isVaried ? instance?.name : nil }
+
+    private var instance: Instance? {
+        instances.first { instance in axes.indices.allSatisfy { abs((instance.location[axes[$0].tag] ?? 0) - location[$0]) < 0.001 } }
     }
 
     /// The instance this place would be if it were set for the size that the instance is.
     var instanceNameAtAnySize: String? {
-        guard isVaried else { return nil }
+        isVaried ? instanceAtAnySize?.name : nil
+    }
+
+    private var instanceAtAnySize: Instance? {
         let places = axes.indices.filter { axes[$0].tag != FontFile.tag("opsz") }
-        return instances.first { instance in places.allSatisfy { abs((instance.location[axes[$0].tag] ?? 0) - location[$0]) < 0.001 } }?.name
+        return instances.first { instance in places.allSatisfy { abs((instance.location[axes[$0].tag] ?? 0) - location[$0]) < 0.001 } }
     }
 
     private static func instances(_ fvar: TableBytes, axes: [Axis], name: (Int) -> String?) -> [Instance] {
         guard let offset = fvar.u16(4), let axisSize = fvar.u16(10), let count = fvar.u16(12), let size = fvar.u16(14) else { return [] }
         return (0 ..< count).compactMap { index in
             let record = offset + axes.count * axisSize + index * size
-            guard let name = fvar.u16(record).flatMap(name) else { return nil }
+            guard let title = fvar.u16(record).flatMap(name) else { return nil }
             var place: [UInt32: Double] = [:]
             for (index, axis) in axes.enumerated() { place[axis.tag] = fvar.fixed(record + 4 + index * 4) }
-            return Instance(name: name, location: place)
+            // The number of its PostScript name is last, where records have room for that.
+            let last = 4 + axes.count * 4, named = size >= last + 2 ? fvar.u16(record + last).flatMap(name) : nil
+            return Instance(name: title, location: place, postScriptName: named)
         }
     }
 
@@ -235,7 +247,10 @@ public final class FontTables: Sendable {
     /// an instance's name, or with each axis and its value as a 16.16 number in hexadecimal.
     public var variedPostScriptName: String? {
         guard let name = postScriptName, isVaried else { return postScriptName }
-        if let instance = instanceName { return name + "_" + instance.filter { $0 != " " } }
+        // QUIRK: a hidden font's name says nothing of the size it is set for. Observed on macOS 27.0.1 with the fonts that stand in for the system's;
+        // checkFallback pins it.
+        if let named = (name.hasPrefix(".") ? instanceAtAnySize : instance)?.postScriptName { return named }
+        if let instance = instanceName { return name + "_" + instance.replacingOccurrences(of: " ", with: "-") }
         return name + zip(axes, location).map { axis, value in
             "_" + FontFile.name(axis.tag) + (value == axis.defaultValue ? "" : String(FontTables.bits(value), radix: 16, uppercase: true))
         }.joined()
@@ -245,7 +260,7 @@ public final class FontTables: Sendable {
 
     /// Where the end of a varied font's name, after the font's own, says it is.
     public func location(named place: String) -> [UInt32: Double]? {
-        if let instance = instances.first(where: { $0.name.filter { $0 != " " }.lowercased() == place.lowercased() }) { return instance.location }
+        if let instance = instances.first(where: { $0.name.filter { $0 != " " }.lowercased() == place.filter { $0 != "-" }.lowercased() }) { return instance.location }
         let parts = place.split(separator: "_", omittingEmptySubsequences: false)
         guard !axes.isEmpty, parts.count == axes.count else { return nil }
         var location: [UInt32: Double] = [:]
@@ -286,8 +301,11 @@ public final class FontTables: Sendable {
         if width >= FontTraits.expandedWidth { traits.symbolic |= FontTraits.expanded }
         if width <= -FontTraits.expandedWidth { traits.symbolic |= FontTraits.condensed }
         if (table("post")?.u32(12) ?? 0) != 0 { traits.symbolic |= FontTraits.monoSpace }
-        traits.symbolic |= UInt32((os2?.u16(30) ?? 0) >> 8 & 0xF) << 28
-        return traits
+        if ["sbix", "COLR"].contains(where: { table($0) != nil }) { traits.symbolic |= FontTraits.colorGlyphs }
+        // QUIRK: emoji are of the class of symbols, though their font doesn't say so. Observed on macOS 27.0.1; checkEmoji pins it.
+        let isEmoji = [Typeface.emojiName, Typeface.interfaceEmojiName].contains(postScriptName)
+        traits.symbolic |= UInt32(isEmoji ? 12 : (os2?.u16(30) ?? 0) >> 8 & 0xF) << 28
+        return isOfSystem ? KnownFonts.traits(traits, ofFont: variedPostScriptName ?? "", family: family ?? "") : traits
     }
 
     /// The post table's underline, in units: its middle's height and its thickness; nil where it is left at 0.
