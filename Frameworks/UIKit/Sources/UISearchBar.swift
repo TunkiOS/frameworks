@@ -44,9 +44,17 @@ extension UISearchBar {
     /// Called after the text changed, whoever changed it; the search controller listens here.
     @nonobjc final var textObserver: (() -> Void)?
 
-    /// Reading from an archive is not written yet; this stops the program with a message.
+    /// A bar read from an archive: its text, buttons, scopes, looks and the field's input traits, on top of
+    /// a view's own (see BarArchiving.swift).
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        fatalError("UIKit: UISearchBar initWithCoder: is declared but has no implementation yet")
+        super.init(coder: coder)
+        decodeSearchBar(from: coder)
+    }
+
+    /// Writes the text, buttons, scopes, looks and input traits after a view's own.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeSearchBar(to: coder)
     }
 
     /// A bar with no frame.
