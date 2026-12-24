@@ -450,12 +450,12 @@ static void testBufferQueues(void) {
     CHECK(CMBufferQueueInstallTrigger(queue, Triggered, &fired, kCMBufferQueueTrigger_WhenDurationBecomesGreaterThan, T(6, 1), &token) == noErr);
     CHECK(CMBufferQueueInstallTrigger(queue, Triggered, &fired, kCMBufferQueueTrigger_WhenDurationBecomesGreaterThan, kCMTimeInvalid, NULL) ==
           kCMBufferQueueError_BadTriggerDuration);
-    CHECK(CMBufferQueueSetValidationCallback(queue, Validate, NULL) == noErr && CMBufferQueueEnqueue(queue, (CFNumberRef) @13) == -42);
+    CHECK(CMBufferQueueSetValidationCallback(queue, Validate, NULL) == noErr && CMBufferQueueEnqueue(queue, (__bridge CFNumberRef) @13) == -42);
     for (NSNumber *number in @[ @5, @2, @9 ]) CHECK(CMBufferQueueEnqueue(queue, (__bridge CFNumberRef)number) == noErr);
     CHECK(fired == 1 && CMBufferQueueTestTrigger(queue, token) && CMBufferQueueGetBufferCount(queue) == 3);
     CHECK(Is(CMBufferQueueGetDuration(queue), 16, 1) && Is(CMBufferQueueGetMaxPresentationTimeStamp(queue), 9, 1));
     CHECK([Object(CMBufferQueueGetHead(queue)) isEqual:@2] && [CFBridgingRelease(CMBufferQueueDequeueAndRetain(queue)) isEqual:@2]);
-    CHECK(CMBufferQueueMarkEndOfData(queue) == noErr && CMBufferQueueEnqueue(queue, (CFNumberRef) @1) == kCMBufferQueueError_EnqueueAfterEndOfData);
+    CHECK(CMBufferQueueMarkEndOfData(queue) == noErr && CMBufferQueueEnqueue(queue, (__bridge CFNumberRef) @1) == kCMBufferQueueError_EnqueueAfterEndOfData);
     CHECK(CMBufferQueueContainsEndOfData(queue) && !CMBufferQueueIsAtEndOfData(queue));
     CHECK(CMBufferQueueReset(queue) == noErr && CMBufferQueueIsEmpty(queue) && !CMBufferQueueContainsEndOfData(queue));
     CHECK(CMBufferQueueRemoveTrigger(queue, token) == noErr && CMBufferQueueRemoveTrigger(queue, token) == kCMBufferQueueError_InvalidTriggerToken);
