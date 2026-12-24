@@ -22,7 +22,7 @@ rm -rf "$out/UIKit/UIKitTests" "$out/BridgingSDK" "$out/BridgingABI" "$out/ours"
 mkdir -p "$out/ours"
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out/UIKit" -I "$out/UIKit/.package-modules" \
     -I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include" \
-    Frameworks/UIKit/Tests/*.swift -framework UIKit \
+    Frameworks/UIKit/Tests/*.swift Frameworks/UIKit/Tests/Swift6/*.swift -framework UIKit \
     -Xlinker -rpath -Xlinker @executable_path -o "$out/UIKit/UIKitTests" &
 tests=$!
 darwin_clang macosx -target "$target" -isysroot "$sdk" -isystem "$support/usr/include" -iframework "$support/System/Library/Frameworks" \
