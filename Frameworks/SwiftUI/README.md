@@ -65,6 +65,15 @@ while apps bind them as the types' members, since in the SDK those types
 are originally SwiftUI's. The build gives each such member the name apps
 bind as an alias, where both demangle to the same declaration.
 
+`UITraitBridgedEnvironmentKey` is declared here
+(`Sources/SwiftUI/Data/Environment/Environment+UITraitKey.swift`), where
+the SDK's SwiftUI has a type alias to UIKit's protocol. The seven symbols of
+the protocol are exported under the SDK's names, which is where a program
+built for a system before 26.0 binds them; one built for 26.0 or later
+binds them to UIKit. UIKit cannot declare it while the image that defines
+`EnvironmentKey` links UIKit: `Frameworks/UIKit/README.md` has the
+measurements and what moving it needs.
+
 ## Sources
 
 The sources are OpenSwiftUI at
