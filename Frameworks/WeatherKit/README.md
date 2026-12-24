@@ -1,6 +1,6 @@
 # WeatherKit
 
-The Swift overlay of the `WeatherKit` module: `WeatherService`, the
+The `WeatherKit` framework, in part: `WeatherService`, the
 queries it answers (`.current`, `.hourly`, `.daily`, `.minute`, `.alerts`,
 `.availability`, and `daily(startDate:endDate:)` and
 `hourly(startDate:endDate:)`) and the weather types they return, for apps
@@ -9,13 +9,17 @@ Swift symbols; the declarations follow the SDK's WeatherKit interface
 (frozen enums and their cases), and the code behind them is this project's
 own.
 
-It is compiled as the module `WeatherKit`, with an empty module map in
-`include/` standing in for the Objective-C module the build script expects:
+It is compiled as the module `WeatherKit`:
 
-    OVERLAY_TARGET=arm64-apple-macos15.0 Scripts/build-overlay.sh WeatherKit <output directory>
+    FRAMEWORK_TARGET=arm64-apple-macos15.0 Scripts/build-implemented-framework.sh WeatherKit <output directory>
 
-which writes `libswiftWeatherKit.dylib`. It builds for macOS (x86_64 and
-arm64), iOS and the iOS simulator.
+which writes `WeatherKit.framework`, with the Swift module inside. Its
+binary has the install name of the SDK's stub:
+`/System/Library/Frameworks/WeatherKit.framework/Versions/A/WeatherKit` on
+macOS and Mac Catalyst,
+`/System/Library/Frameworks/WeatherKit.framework/WeatherKit` on iOS and its
+simulator. It builds for macOS (x86_64 and arm64), iOS and the iOS
+simulator.
 
 How it works:
 
@@ -36,7 +40,8 @@ How it works:
   their `.fill` forms), for tools that need to know which symbols an app
   uses.
 
-`Scripts/check-overlay.sh` compares the library's symbols with the SDK's
+`Scripts/check-overlay.sh` compares the symbols of the framework's binary,
+`<output directory>/WeatherKit.framework/WeatherKit`, with the SDK's
 `WeatherKit.tbd`; about five thousand are missing. What it still lacks:
 
 - statistics (`dailyStatistics`, `hourlyStatistics`, `monthlyStatistics`,
