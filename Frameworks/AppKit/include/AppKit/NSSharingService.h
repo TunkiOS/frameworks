@@ -84,8 +84,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly) NSRect sourceFrame API_UNAVAILABLE(macCatalyst);
 /// The rectangle on screen the item is clipped to; zero, meaning not clipped.
 @property (readonly) NSRect containerFrame API_UNAVAILABLE(macCatalyst);
+// Mac Catalyst has this from UIKit's headers, as with the SDK: it is declared here for macOS only.
+#if !TARGET_OS_IPHONE
 /// The size the item is best shown at; zero, meaning the size of its source rectangle.
-@property (readonly) NSSize preferredPresentationSize API_UNAVAILABLE(macCatalyst);
+@property (readonly) NSSize preferredPresentationSize;
+#endif
 @end
 
 /// What to disable in the share picker: sending a copy or collaborating, and the alert that explains why when that mode is chosen.
