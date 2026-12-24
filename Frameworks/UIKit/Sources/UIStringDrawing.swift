@@ -108,6 +108,21 @@ private func extent(of range: CFRange, in text: NSAttributedString) -> CGFloat {
     return CGFloat(tallest)
 }
 
+/// Whether the paragraph holding an index runs right to left: as its style says, or, when the style leaves
+/// it open, as its first strongly directional character does. Paragraphs end at a line feed, a carriage
+/// return or a paragraph separator; a line separator does not end one.
+private func runsRightToLeft(_ text: NSAttributedString, at index: Int, style: ParagraphValues) -> Bool {
+    switch style.baseWritingDirection {
+    case .leftToRight: return false
+    case .rightToLeft: return true
+    default: break
+    }
+    let string = text.string as NSString
+    guard string.length > 0 else { return false }
+    let paragraph = string.paragraphRange(for: NSRange(location: min(max(0, index), string.length - 1), length: 0))
+    return ParagraphDirection.isRightToLeft(string.substring(with: paragraph).unicodeScalars)
+}
+
 /// Breaks the text into lines for a width (`nil` for no limit). Lines past `maxHeight` or `maxLines` (0 for any) are
 /// left out, and the last one is cut short with an ellipsis if the paragraph truncates or `truncatesLast` asks for it.
 private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CGFloat?, truncatesLast: Bool, maxLines: Int = 0) -> (SetText, Bool) {
@@ -189,6 +204,8 @@ private func firstDescent(_ text: NSAttributedString) -> CGFloat {
     return CTFontGetDescent((font ?? defaultFont).coreTextFont).rounded()
 }
 
+/// The rectangle text takes in a size. Its origin does not follow the alignment, so the option that resolves
+/// a natural alignment changes nothing here, as on the system (Mac Catalyst 27.0; runNaturalAlignmentDrawingTests).
 private func measure(_ text: NSAttributedString, size: CGSize, options: NSStringDrawingOptions, context: NSStringDrawingContext?) -> CGRect {
     let multiline = options.contains(.usesLineFragmentOrigin)
     let width: CGFloat? = multiline && size.width > 0 && size.width < .greatestFiniteMagnitude ? size.width : nil
@@ -225,22 +242,28 @@ private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, 
                       maxLines: Int = 0) {
     guard let ctx = GraphicsContexts.current, rect.width >= 0 else { return }
     let truncatesLast = options.contains(.truncatesLastVisibleLine)
+    // By its number: the option's name needs iOS 26, and this is built for earlier systems too.
+    let resolvesNatural = options.contains(NSStringDrawingOptions(rawValue: 1 << 9))
     let (set, _) = setLines(text, width: wraps ? rect.width : nil, maxHeight: wraps ? rect.height : nil, truncatesLast: truncatesLast,
                             maxLines: maxLines)
     var top = rect.minY
     ctx.saveGState()
     for (index, line) in set.lines.enumerated() {
         if index > 0 { top += line.style.lineSpacing }
-        let flush: CGFloat
-        switch line.style.alignment {
-        case .center: flush = 0.5
-        case .right: flush = 1
-        default: flush = 0
-        }
+        // A natural alignment is at the left, and so is a justified paragraph's last line. With the
+        // resolving option both follow the paragraph's writing direction instead: the one its style
+        // gives, or else the one its first strongly directional character has.
+        // QUIRK: without the line fragment origin option the one line is still aligned in the
+        // rectangle's width, when it has one; observed by drawing into a bitmap with the system's UIKit
+        // on Mac Catalyst 27.0, pinned by runNaturalAlignmentDrawingTests.
+        let flush = CGFloat(ParagraphDirection.flush(
+            alignment: line.style.alignment.archiveName ?? .natural, resolvesNatural: resolvesNatural,
+            rightToLeft: runsRightToLeft(text, at: line.range.location, style: line.style), width: Double(rect.width)))
         var drawn = line.line
         if line.style.alignment == .justified, wraps, index < set.lines.count - 1,
            let justified = CTLineCreateJustifiedLine(line.line, 1, Double(line.available)) { drawn = justified }
-        let offset = wraps ? CGFloat(CTLineGetPenOffsetForFlush(drawn, flush, Double(line.available))) : 0
+        let room = wraps ? line.available : max(rect.width, line.width)
+        let offset = CGFloat(CTLineGetPenOffsetForFlush(drawn, flush, Double(room)))
         let x = rect.minX + (wraps ? line.indent : 0) + offset
         ctx.saveGState()
         ctx.translateBy(x: x, y: top + line.baseline)
