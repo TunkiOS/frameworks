@@ -303,4 +303,5 @@
 #import <UIKit/UIImagePickerController.h>
 #import <UIKit/UIPhotoSearchSuggestion.h>
 #import <UIKit/UIContextMenuSystem.h>
+#import <UIKit/UIViewControllerArchiving.h>
 #import <UIKit/UIKitDeclared.h>
