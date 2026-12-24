@@ -52,16 +52,8 @@ Scripts/abi-inventory/abi-inventory.py system-usrs <candidate>/<Framework>.json
 rewrites those USRs in SDKScan manifests to the system-header form. Other USRs,
 and the Swift declarations', are left as they are.
 
-`Scripts/check-framework-abi.sh` does not call it yet, so the report that script
-writes still lists these declarations as missing. The script scans the candidate
-and runs `sdk-scan coverage` in one go, which leaves no point to run the command
-by hand in between. Until the script has this line, after the candidate scan and
-the overlay merge and before `sdk-scan coverage`, the rewrite has no effect on
-the check:
-
-```sh
-python3 Scripts/abi-inventory/abi-inventory.py system-usrs "$output/candidate/$framework.json"
-```
+`Scripts/check-framework-abi.sh` runs it on the candidate's manifest, after the
+candidate scan and the overlay merge and before `sdk-scan coverage`.
 
 A declaration matched this way is then compared like any other, so one whose
 availability differs from the SDK's moves from the missing list to the
