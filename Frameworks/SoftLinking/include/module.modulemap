@@ -1,0 +1,4 @@
+module SoftLinking {
+    umbrella header "SoftLinking/SoftLinking.h"
+    export *
+}
