@@ -1,0 +1,4 @@
+module UIKitMacHelper {
+    umbrella header "UIKitMacHelper/UIKitMacHelper.h"
+    export *
+}
