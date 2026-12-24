@@ -37,9 +37,9 @@ final class NativeFrame: NSObject {
                 continue
             }
             context.saveGState()
-            context.translateBy(x: place.x, y: place.y)
-            context.rotate(by: -.pi / 2)
-            context.moveText(to: .zero)
+            // QUIRK: the text position is left as it is in the turned line. Observed on macOS 27.0.1 with frames of both directions; checkVerticalFrames pins it.
+            context.concatenate(CGAffineTransform(a: 0, b: -1, c: 1, d: 0, tx: 0, ty: 0))
+            context.moveText(to: CGPoint(x: -place.y, y: place.x))
             line.draw(in: context)
             context.restoreGState()
         }
