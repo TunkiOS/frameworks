@@ -422,7 +422,7 @@ int main(int argc, char **argv) {
             printf("CreatePushButtonControl: not in the root\n");
             failures++;
         }
-        bar = NewControl(window, &barBounds, (ConstStr255Param)"\x03Bar", true, 5, 0, 100, scrollBarProc, (SRefCon)42);
+        bar = NewControl(window, &barBounds, (ConstStr255Param)"\003Bar", true, 5, 0, 100, scrollBarProc, (SRefCon)42);
         UInt16 count = 0;
         if (bar == NULL || GetControlValue(bar) != 5 || GetControl32BitMaximum(bar) != 100
             || GetControlReference(bar) != (SRefCon)42 || GetControlOwner(bar) != window
@@ -477,7 +477,7 @@ int main(int argc, char **argv) {
             printf("KillControls: controls are left\n");
             failures++;
         }
-        ControlRef late = NewControl(window, &okBounds, (ConstStr255Param)"\x02Go", true, 0, 0, 1, pushButProc, NULL);
+        ControlRef late = NewControl(window, &okBounds, (ConstStr255Param)"\002Go", true, 0, 0, 1, pushButProc, NULL);
         if (late == NULL || CreateRootControl(window, &again) != controlsAlreadyExist) {
             printf("CreateRootControl: made over controls already there\n");
             failures++;
