@@ -303,6 +303,34 @@ func checkTextMatrix() {
     check(drawing(turned) { CTLineDraw(under, $0) }.box(where: isRed) == nil)
 }
 
+func checkWritingDirections() {
+    /// The units that a line's glyphs are for, from the left, when a part of its text has directions.
+    func order(_ text: String, _ directions: [Int], _ part: Range<Int>, _ change: (NSMutableAttributedString) -> Void = { _ in }) -> [Int] {
+        let string = NSMutableAttributedString(attributedString: string(text))
+        string.addAttribute(kCTWritingDirectionAttributeName as NSAttributedString.Key, value: directions, range: NSRange(part))
+        change(string)
+        return runs(CTLineCreateWithAttributedString(string)).flatMap { run in
+            var indices = [CFIndex](repeating: 0, count: CTRunGetGlyphCount(run))
+            CTRunGetStringIndices(run, CFRange(location: 0, length: 0), &indices)
+            return indices
+        }
+    }
+    // Set apart, which only turns what is beside or between; and made to run a way, whatever the letters.
+    check(order("a, b.", [0], 0 ..< 5) == [0, 1, 2, 3, 4] && order("a, b.", [1], 0 ..< 5) == [4, 0, 1, 2, 3])
+    check(order("a, b.", [1], 1 ..< 4) == [0, 3, 2, 1, 4] && order("12 34", [1], 0 ..< 5) == [3, 4, 2, 0, 1])
+    check(order("abc def!", [3], 0 ..< 8) == [7, 6, 5, 4, 3, 2, 1, 0] && order("abc def!", [3], 1 ..< 7) == [0, 6, 5, 4, 3, 2, 1, 7])
+    check(order("\u{5D0}\u{5D1} cd", [2], 0 ..< 5) == [0, 1, 2, 3, 4] && order("\u{5D0}\u{5D1} cd", [0], 0 ..< 5) == [1, 0, 2, 3, 4])
+    // Only the first direction counts, and other attributes don't end what it is for.
+    check(order("a, b.", [1, 2], 0 ..< 5) == [4, 0, 1, 2, 3] && order("a, b.", [0, 3], 0 ..< 5) == [0, 1, 2, 3, 4] && order("a, b.", [3, 0], 0 ..< 5) == [4, 3, 2, 1, 0])
+    check(order("a, b.", [1], 0 ..< 5) { $0.addAttribute(kCTUnderlineStyleAttributeName as NSAttributedString.Key, value: 1, range: NSRange(0 ..< 2)) } == [4, 0, 1, 2, 3])
+    // The paragraph keeps its own, by which its lines are aligned.
+    let frame = CTFramesetterCreateFrame(CTFramesetterCreateWithAttributedString(string("abc", [kCTWritingDirectionAttributeName: [3]])), CFRange(location: 0, length: 0),
+                                         CGPath(rect: CGRect(x: 0, y: 0, width: 200, height: 60), transform: nil), nil)
+    var origin = CGPoint(x: 9, y: 9)
+    CTFrameGetLineOrigins(frame, CFRange(location: 0, length: 1), &origin)
+    check(origin.x == 0, "\(origin)")
+}
+
 func checkGlyphInfoAndDelegates() {
     let helvetica = font("Helvetica", 20)
     guard let info = CTGlyphInfoCreateWithGlyph(36, helvetica, "x" as CFString) else { return check(false) }
