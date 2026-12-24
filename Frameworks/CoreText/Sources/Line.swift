@@ -35,11 +35,22 @@ final class NativeLine: NSObject {
     func draw(in context: CGContext) {
         let runs = self.runs
         for run in runs { run.drawBackground(in: context) }
-        var hasLines = false
+        var hasLines = false, under: (line: NativeRun.Underline, run: NativeRun)?
+        // QUIRK: runs side by side share a line under them if theirs are of one style and color: as far down as the lowest of them and as thick as the thickest.
+        // Lines through text are apart. Observed on macOS 27.0.1 with fonts, sizes and offsets that differ; checkUnderlinePixels pins it.
         for run in runs {
+            let next = run.underline
+            if let next, under?.line.join(next) != true {
+                if let under { under.run.draw(under.line, in: context) }
+                under = (next, run)
+            } else if next == nil, let last = under {
+                last.run.draw(last.line, in: context)
+                under = nil
+            }
             run.draw(run.run.glyphs.indices, in: context, movesPlaces: false)
-            if run.drawLines(in: context) { hasLines = true }
+            if run.drawLineThrough(in: context) || next != nil { hasLines = true }
         }
+        if let under { under.run.draw(under.line, in: context) }
         // QUIRK: the text position is then at the line's end, but where it was if lines were drawn under or through the text. Observed on
         // macOS 27.0.1 with 24 lines drawn in a bitmap; checkDrawing pins it. Nor does vertical text move it; checkVerticalForms pins that.
         guard !hasLines, !runs.contains(where: \.run.isVertical) else { return }
