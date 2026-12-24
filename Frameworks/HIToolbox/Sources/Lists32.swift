@@ -35,7 +35,22 @@ private final class ListModel {
     var drawing: Bool { UInt8(bitPattern: record.pointee.listFlags) & UInt8(lDrawingModeOff) == 0 }
 
     var flags: ListSelectionFlags { ListSelectionFlags(rawValue: UInt8(bitPattern: record.pointee.selFlags)) }
+
+    /// The record's scroll bars, as ControlRefs.
+    var verticalBar: OpaquePointer? {
+        get { record.pointee.vScroll.map { OpaquePointer($0.toOpaque()) } }
+        set { record.pointee.vScroll = newValue.map { .fromOpaque(UnsafeRawPointer($0)) } }
+    }
+
+    var horizontalBar: OpaquePointer? {
+        get { record.pointee.hScroll.map { OpaquePointer($0.toOpaque()) } }
+        set { record.pointee.hScroll = newValue.map { .fromOpaque(UnsafeRawPointer($0)) } }
+    }
 }
+
+private let noError: Int32 = 0
+private let parameterError: Int32 = -50
+private let memoryFullError: Int32 = -108
 
 nonisolated(unsafe) private var lists: [UInt: ListModel] = [:]
 
@@ -77,12 +92,12 @@ private func store(_ found: ListModel) {
     record.pointee.visible = rect(found.layout.visible(in: bounds))
     record.pointee.dataBounds = rect(bounds)
     let limit = found.layout.scrollLimit(bounds)
-    if let bar = record.pointee.vScroll {
+    if let bar = found.verticalBar {
         setControl32BitMaximum(bar, Int32(limit.v))
         setControlViewSize(bar, Int32(found.layout.fullRows))
         setControl32BitValue(bar, Int32(found.layout.origin.v - bounds.top))
     }
-    if let bar = record.pointee.hScroll {
+    if let bar = found.horizontalBar {
         setControl32BitMaximum(bar, Int32(limit.h))
         setControlViewSize(bar, Int32(found.layout.fullColumns))
         setControl32BitValue(bar, Int32(found.layout.origin.h - bounds.left))
@@ -93,11 +108,11 @@ private func store(_ found: ListModel) {
 /// edges, overlapping its frame by a point.
 private func placeScrollBars(_ found: ListModel) {
     let view = found.layout.view
-    if let bar = found.record.pointee.vScroll {
+    if let bar = found.verticalBar {
         var bounds = HIToolboxHeaders.Rect(top: view.top - 1, left: view.right, bottom: view.bottom + 1, right: view.right + 15)
         setControlBounds(bar, &bounds)
     }
-    if let bar = found.record.pointee.hScroll {
+    if let bar = found.horizontalBar {
         var bounds = HIToolboxHeaders.Rect(top: view.bottom, left: view.left - 1, bottom: view.bottom + 15, right: view.right + 1)
         setControlBounds(bar, &bounds)
     }
@@ -211,8 +226,8 @@ private func makeList(_ view: UnsafePointer<HIToolboxHeaders.Rect>?, _ bounds: U
                                              origin: GraphiteCore.Point(v: table.bounds.top, h: table.bounds.left)),
                           window: window, definition: definition)
     if let window {
-        if scrollVertically != 0 { record.pointee.vScroll = newControl(window, view, nil, 1, 0, 0, 0, 16, UInt(key(handle))) }
-        if scrollHorizontally != 0 { record.pointee.hScroll = newControl(window, view, nil, 1, 0, 0, 0, 16, UInt(key(handle))) }
+        if scrollVertically != 0 { found.verticalBar = newControl(window, view, nil, 1, 0, 0, 0, 16, UInt(key(handle))) }
+        if scrollHorizontally != 0 { found.horizontalBar = newControl(window, view, nil, 1, 0, 0, 0, 16, UInt(key(handle))) }
     }
     lists[key(handle)] = found
     placeScrollBars(found)
@@ -243,7 +258,7 @@ public func createCustomList(_ view: UnsafePointer<HIToolboxHeaders.Rect>?, _ bo
     guard let view, let bounds, let output else { return parameterError }
     let definition = spec.flatMap { $0.pointee.defType == UInt32(kListDefUserProcType) ? $0.pointee.u.userProc : nil }
     output.pointee = makeList(view, bounds, cellSize, definition, window, drawIt, scrollHorizontally, scrollVertically)
-    return output.pointee == nil ? -108 : noError
+    return output.pointee == nil ? memoryFullError : noError
 }
 
 /// LDispose: the list, its scroll bars and its memory.
@@ -253,8 +268,8 @@ public func lDispose(_ handle: ListHandle?) {
     found.definition?(Int16(lCloseMsg), false, nil, HIToolboxHeaders.Point(), 0, 0, found.handle)
     lists[key(found.handle)] = nil
     let record = found.record.pointee
-    if let bar = record.vScroll { disposeControl(bar) }
-    if let bar = record.hScroll { disposeControl(bar) }
+    if let bar = found.verticalBar { disposeControl(bar) }
+    if let bar = found.horizontalBar { disposeControl(bar) }
     if let cells = record.cells { DisposeHandle(Handle(OpaquePointer(cells))) }
     DisposeHandle(Handle(OpaquePointer(found.handle)))
 }
@@ -435,7 +450,7 @@ public func lSetDrawingMode(_ drawIt: UInt8, _ handle: ListHandle?) {
 public func lActivate(_ active: UInt8, _ handle: ListHandle?) {
     guard let found = list(handle), found.record.pointee.lActive != (active != 0) else { return }
     found.record.pointee.lActive = active != 0
-    for bar in [found.record.pointee.vScroll, found.record.pointee.hScroll] {
+    for bar in [found.verticalBar, found.horizontalBar] {
         if let bar { hiliteControl(bar, active != 0 ? 0 : 255) }
     }
     drawAll(found)
@@ -491,7 +506,7 @@ private typealias ScrollAction = @convention(c) (OpaquePointer?, Int16) -> Void
 /// the thumb.
 private let scrollAction: ScrollAction = { control, part in
     guard let control, let found = lists[getControlReference(control)], list(found.handle) != nil else { return }
-    let vertical = control == found.record.pointee.vScroll
+    let vertical = control == found.verticalBar
     let shown = found.layout.visible(in: found.table.bounds)
     let page = max(Int(vertical ? shown.bottom - shown.top : shown.right - shown.left) - 1, 1)
     var by = 0
@@ -517,7 +532,7 @@ public func lClick(_ location: HIToolboxHeaders.Point, _ modifiers: UInt16, _ ha
     guard let found = list(handle) else { return 0 }
     let record = found.record
     record.pointee.clikLoc = location
-    for bar in [record.pointee.vScroll, record.pointee.hScroll] {
+    for bar in [found.verticalBar, found.horizontalBar] {
         guard let bar, testControl(bar, location) != 0 else { continue }
         _ = trackControl(bar, location, unsafeBitCast(scrollAction, to: UnsafeRawPointer.self))
         scrollAction(bar, 129)
@@ -614,10 +629,10 @@ public func getListDataBounds(_ handle: ListHandle?, _ bounds: UnsafeMutablePoin
 }
 
 @c(GetListVerticalScrollBar)
-public func getListVerticalScrollBar(_ handle: ListHandle?) -> OpaquePointer? { list(handle)?.record.pointee.vScroll }
+public func getListVerticalScrollBar(_ handle: ListHandle?) -> OpaquePointer? { list(handle)?.verticalBar }
 
 @c(GetListHorizontalScrollBar)
-public func getListHorizontalScrollBar(_ handle: ListHandle?) -> OpaquePointer? { list(handle)?.record.pointee.hScroll }
+public func getListHorizontalScrollBar(_ handle: ListHandle?) -> OpaquePointer? { list(handle)?.horizontalBar }
 
 @c(GetListActive)
 public func getListActive(_ handle: ListHandle?) -> UInt8 { list(handle)?.record.pointee.lActive == true ? 1 : 0 }
