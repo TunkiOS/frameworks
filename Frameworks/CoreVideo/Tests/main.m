@@ -483,11 +483,12 @@ static void testOpenGLBuffers(void) {
 }
 
 static _Atomic int calls, wrong;
+static _Atomic BOOL isStopping;
 static CVReturn Show(CVDisplayLinkRef link, const CVTimeStamp *now, const CVTimeStamp *output, CVOptionFlags in, CVOptionFlags *out, void *context) {
     calls++;
     uint64_t needed = kCVTimeStampVideoHostTimeValid | kCVTimeStampVideoRefreshPeriodValid | kCVTimeStampRateScalarValid;
     wrong += context != &calls || NSThread.isMainThread || (now->flags & needed) != needed || output->hostTime <= now->hostTime
-        || output->videoTimeScale != (int32_t)CVGetHostClockFrequency() || !CVDisplayLinkIsRunning(link);
+        || output->videoTimeScale != (int32_t)CVGetHostClockFrequency() || (!CVDisplayLinkIsRunning(link) && !isStopping);
     return kCVReturnSuccess;
 }
 
@@ -502,15 +503,22 @@ static void testDisplayLinks(void) {
     CVTimeStamp time = {0};
     CHECK(CVDisplayLinkGetCurrentTime(link, &time) == kCVReturnDisplayLinkNotRunning);
     CHECK(CVDisplayLinkStart(link) == kCVReturnDisplayLinkCallbacksNotSet && CVDisplayLinkStop(link) == kCVReturnDisplayLinkNotRunning);
-    CHECK(CVDisplayLinkSetOutputCallback(link, Show, &calls) == kCVReturnSuccess && CVDisplayLinkStart(link) == kCVReturnSuccess);
+    CHECK(CVDisplayLinkSetOutputCallback(link, Show, &calls) == kCVReturnSuccess);
+    // A busy machine sleeps for longer than it is asked to.
+    uint64_t started = CVGetCurrentHostTime();
+    CHECK(CVDisplayLinkStart(link) == kCVReturnSuccess);
     CHECK(CVDisplayLinkStart(link) == kCVReturnDisplayLinkAlreadyRunning);
     usleep(400000);
     CHECK(CVDisplayLinkGetCurrentTime(link, &time) == kCVReturnSuccess);
     CVTimeStamp video = {.flags = kCVTimeStampVideoTimeValid};
     CHECK(CVDisplayLinkTranslateTime(link, &time, &video) == kCVReturnSuccess && video.videoTimeScale == time.videoTimeScale && !video.hostTime);
+    isStopping = YES;
     CHECK(CVDisplayLinkStop(link) == kCVReturnSuccess);
     int stopped = calls;
-    CHECK(stopped > 0.4 / seconds / 3 && stopped < 0.4 / seconds * 2 + 5 && !wrong);
+    double elapsed = (CVGetCurrentHostTime() - started) / CVGetHostClockFrequency();
+    CHECK(stopped > 0.4 / seconds / 3);
+    CHECK(stopped < elapsed / seconds * 2 + 5);
+    CHECK(!wrong);
     usleep(100000);
     CHECK(calls == stopped);
     __block _Atomic int handled = 0;
