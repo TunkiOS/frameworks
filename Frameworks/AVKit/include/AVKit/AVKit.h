@@ -14,5 +14,7 @@
 #else
 #import <AVKit/AVError.h>
 #import <AVKit/AVPictureInPictureController_VideoCallSupport.h>
+#import <AVKit/AVLegibleMediaOptionsMenuController.h>
+#import <AVKit/AVPlaybackUserInterfaceControllable.h>
 #import <AVKit/AVPlayerViewController.h>
 #endif
