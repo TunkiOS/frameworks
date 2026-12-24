@@ -95,6 +95,8 @@ private let samplePath = ["/System/Library/Fonts/Supplemental/Verdana.ttf", "/us
         var font = try #require(EditedFont(path: samplePath!))
         font.remove("post")
         let bare = try font.font()
-        #expect(abs(bare.underlinePosition + 100) < 1e-9)
+        // As in Core Text on macOS 27.0.1.
+        #expect(abs(bare.underlinePosition + bare.descent / 2) < 1e-9)
+        #expect(abs(bare.underlineThickness - (bare.descent + bare.leading).rounded(.up) * 0.2361515) < 1e-9)
     }
 }
