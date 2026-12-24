@@ -224,7 +224,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UITextFormattingCoordinatorDelegate;
 @protocol UITextFormattingViewControllerDelegate;
 @protocol UITextInput;
-@protocol UITextInputTraits;
 @protocol UITextPasteConfigurationSupporting;
 @protocol UITextPasteDelegate;
 @protocol UITextPasteItem;
