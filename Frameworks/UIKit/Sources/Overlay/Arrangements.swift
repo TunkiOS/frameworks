@@ -22,13 +22,9 @@ internal protocol _UIArrangementBridging {
 public struct UIOverlayArrangement : ~Swift.Sendable {
   /// How an overlay arrangement shows one place.
   public struct ViewProperties : ~Swift.Sendable {
-    internal var _edge: NSDirectionalRectEdge = .leading
     /// The edge the place takes when the places are shown apart; leading
     /// until set.
-    public var edge: NSDirectionalRectEdge {
-    get { _edge }
-    set { _edge = newValue }
-  }
+    public var edge: NSDirectionalRectEdge = .leading
   }
   internal var _axes: UIKit.UIAxis = [.horizontal, .vertical]
   internal var _properties: [UIArrangementViewController.ViewPlacement: UIKit.UIOverlayArrangement.ViewProperties] = [:]
@@ -41,13 +37,9 @@ public struct UIOverlayArrangement : ~Swift.Sendable {
 public struct UIOverlayArrangement {
   /// How an overlay arrangement shows one place.
   public struct ViewProperties {
-    internal var _edge: NSDirectionalRectEdge = .leading
     /// The edge the place takes when the places are shown apart; leading
     /// until set.
-    public var edge: NSDirectionalRectEdge {
-    get { _edge }
-    set { _edge = newValue }
-  }
+    public var edge: NSDirectionalRectEdge = .leading
   }
   internal var _axes: UIKit.UIAxis = [.horizontal, .vertical]
   internal var _properties: [UIArrangementViewController.ViewPlacement: UIKit.UIOverlayArrangement.ViewProperties] = [:]
@@ -101,25 +93,13 @@ extension UIArrangementViewController.Arrangement where Self == UIKit.UIOverlayA
 public struct UISplitArrangement : ~Swift.Sendable {
   /// How a split arrangement sizes one place along both axes.
   public struct ViewProperties : ~Swift.Sendable {
-    internal var _width = UIKit.UISplitArrangement.DimensionRange()
-    internal var _height = UIKit.UISplitArrangement.DimensionRange()
-    internal var _layoutPriority: CoreFoundation.CGFloat = 0
     /// The range of widths; automatic until set.
-    public var width: UIKit.UISplitArrangement.DimensionRange {
-    get { _width }
-    set { _width = newValue }
-  }
+    public var width: UIKit.UISplitArrangement.DimensionRange = UIKit.UISplitArrangement.DimensionRange()
     /// The range of heights; automatic until set.
-    public var height: UIKit.UISplitArrangement.DimensionRange {
-    get { _height }
-    set { _height = newValue }
-  }
+    public var height: UIKit.UISplitArrangement.DimensionRange = UIKit.UISplitArrangement.DimensionRange()
     /// Which place gives way first when there is not room: the lower
     /// priority does. Zero until set.
-    public var layoutPriority: CoreFoundation.CGFloat {
-    get { _layoutPriority }
-    set { _layoutPriority = newValue }
-  }
+    public var layoutPriority: CoreFoundation.CGFloat = 0
   }
   internal var _axes: UIKit.UIAxis = [.horizontal, .vertical]
   internal var _properties: [UIArrangementViewController.ViewPlacement: UIKit.UISplitArrangement.ViewProperties] = [:]
@@ -132,25 +112,13 @@ public struct UISplitArrangement : ~Swift.Sendable {
 public struct UISplitArrangement {
   /// How a split arrangement sizes one place along both axes.
   public struct ViewProperties {
-    internal var _width = UIKit.UISplitArrangement.DimensionRange()
-    internal var _height = UIKit.UISplitArrangement.DimensionRange()
-    internal var _layoutPriority: CoreFoundation.CGFloat = 0
     /// The range of widths; automatic until set.
-    public var width: UIKit.UISplitArrangement.DimensionRange {
-    get { _width }
-    set { _width = newValue }
-  }
+    public var width: UIKit.UISplitArrangement.DimensionRange = UIKit.UISplitArrangement.DimensionRange()
     /// The range of heights; automatic until set.
-    public var height: UIKit.UISplitArrangement.DimensionRange {
-    get { _height }
-    set { _height = newValue }
-  }
+    public var height: UIKit.UISplitArrangement.DimensionRange = UIKit.UISplitArrangement.DimensionRange()
     /// Which place gives way first when there is not room: the lower
     /// priority does. Zero until set.
-    public var layoutPriority: CoreFoundation.CGFloat {
-    get { _layoutPriority }
-    set { _layoutPriority = newValue }
-  }
+    public var layoutPriority: CoreFoundation.CGFloat = 0
   }
   internal var _axes: UIKit.UIAxis = [.horizontal, .vertical]
   internal var _properties: [UIArrangementViewController.ViewPlacement: UIKit.UISplitArrangement.ViewProperties] = [:]
@@ -202,31 +170,31 @@ extension UIKit.UISplitArrangement {
   }
   /// The smallest, preferred and largest sizes of a place.
   public struct DimensionRange : Swift.Equatable, Swift.Hashable, Swift.Sendable {
-    internal var _value = SplitRangeValue()
     /// The smallest size; automatic until set.
-    public var minimum: UIKit.UISplitArrangement.Dimension {
-    get { Dimension(_value: _value.minimum) }
-    set { _value.minimum = newValue._value }
-  }
+    public var minimum: UIKit.UISplitArrangement.Dimension = .automatic
     /// The size wanted; automatic until set.
-    public var preferred: UIKit.UISplitArrangement.Dimension {
-    get { Dimension(_value: _value.preferred) }
-    set { _value.preferred = newValue._value }
-  }
+    public var preferred: UIKit.UISplitArrangement.Dimension = .automatic
     /// The largest size; automatic until set.
-    public var maximum: UIKit.UISplitArrangement.Dimension {
-    get { Dimension(_value: _value.maximum) }
-    set { _value.maximum = newValue._value }
-  }
+    public var maximum: UIKit.UISplitArrangement.Dimension = .automatic
     /// A range that is automatic throughout.
     public init() {}
     /// Ranges are equal when their three sizes are.
-    public static func == (a: UIKit.UISplitArrangement.DimensionRange, b: UIKit.UISplitArrangement.DimensionRange) -> Swift.Bool { a._value == b._value }
+    public static func == (a: UIKit.UISplitArrangement.DimensionRange, b: UIKit.UISplitArrangement.DimensionRange) -> Swift.Bool {
+      a.minimum == b.minimum && a.preferred == b.preferred && a.maximum == b.maximum
+    }
     /// Hashes the three sizes.
-    public func hash(into hasher: inout Swift.Hasher) { hasher.combine(_value) }
+    public func hash(into hasher: inout Swift.Hasher) {
+      hasher.combine(minimum)
+      hasher.combine(preferred)
+      hasher.combine(maximum)
+    }
     /// The hash of the three sizes.
     public var hashValue: Swift.Int {
-    get { _value.hashValue }
+    get {
+      var hasher = Swift.Hasher()
+      hash(into: &hasher)
+      return hasher.finalize()
+    }
   }
     /// The same range as an Objective-C object.
     internal var _object: __UISplitArrangementDimensionRange {

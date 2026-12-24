@@ -464,8 +464,6 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
 
     private let reference: UICollectionViewDiffableDataSourceReference
     private var supplementaryProvider: SupplementaryViewProvider?
-    /// The handlers given to `reorderingHandlers` and `sectionSnapshotHandlers`.
-    fileprivate var handlerStorage: (reordering: Any?, sectionSnapshot: Any?) = (nil, nil)
 
     /// The block that makes supplementary views, such as headers.
     @MainActor @preconcurrency public var supplementaryViewProvider: SupplementaryViewProvider? {
@@ -571,7 +569,7 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
     /// Whether the reordering handlers allow the item to move; NO without them.
     @MainActor @preconcurrency @objc open func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool {
         guard let item = itemIdentifier(for: indexPath) else { return false }
-        return reorderingHandlers.canReorderItem?(item) ?? false
+        return reference.reorderingHandlers.canReorderItemHandler?(item as AnyObject) ?? false
     }
 
     /// Does nothing; subclasses apply moves here.
@@ -621,60 +619,185 @@ extension UICollectionViewDiffableDataSource {
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
 extension UICollectionViewDiffableDataSource {
+    // QUIRK: reflection shows the handlers' storage: an `_impl` field holding the Objective-C
+    // handlers object, then one field for each block, named after the Objective-C properties
+    // (`_shouldExpandItemHandler` and so on). Setting a block also sets it on `_impl`, which copies
+    // of the value share. The data source's getter answers a value around the object it keeps,
+    // the same object on every read, whose block fields are nil whatever was set; a block set on
+    // that value therefore reaches the data source without the value being set back. Its setter
+    // keeps a copy of `_impl`. Observed with Mirror, print and dump on Mac Catalyst 27.0, pinned
+    // by runDiffableHandlersReflectionTests.
+
     /// The blocks a collection view's data source asks while the user expands or collapses items.
     #if compiler(>=5.3) && $TildeSendable
     @preconcurrency public struct SectionSnapshotHandlers<ItemIdentifierType>: ~Sendable where ItemIdentifierType: Hashable, ItemIdentifierType: Sendable {
+        fileprivate var _impl: __UICollectionViewDiffableDataSourceSectionSnapshotHandlers
+        private var _shouldExpandItemHandler: ((ItemIdentifierType) -> Bool)?
+        private var _willExpandItemHandler: ((ItemIdentifierType) -> Void)?
+        private var _shouldCollapseItemHandler: ((ItemIdentifierType) -> Bool)?
+        private var _willCollapseItemHandler: ((ItemIdentifierType) -> Void)?
+        private var _snapshotForExpandingParentHandler: ((ItemIdentifierType, NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>) -> NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>)?
+
         /// Whether an item may expand; nil by default.
-        public var shouldExpandItem: ((ItemIdentifierType) -> Bool)?
+        public var shouldExpandItem: ((ItemIdentifierType) -> Bool)? {
+            get { _shouldExpandItemHandler }
+            set(handler) {
+                _shouldExpandItemHandler = handler
+                _impl.shouldExpandItemHandler = handler.map { handler in { handler($0 as! ItemIdentifierType) } }
+            }
+        }
         /// Called before an item expands; nil by default.
-        public var willExpandItem: ((ItemIdentifierType) -> Void)?
+        public var willExpandItem: ((ItemIdentifierType) -> Void)? {
+            get { _willExpandItemHandler }
+            set(handler) {
+                _willExpandItemHandler = handler
+                _impl.willExpandItemHandler = handler.map { handler in { handler($0 as! ItemIdentifierType) } }
+            }
+        }
         /// Whether an item may collapse; nil by default.
-        public var shouldCollapseItem: ((ItemIdentifierType) -> Bool)?
+        public var shouldCollapseItem: ((ItemIdentifierType) -> Bool)? {
+            get { _shouldCollapseItemHandler }
+            set(handler) {
+                _shouldCollapseItemHandler = handler
+                _impl.shouldCollapseItemHandler = handler.map { handler in { handler($0 as! ItemIdentifierType) } }
+            }
+        }
         /// Called before an item collapses; nil by default.
-        public var willCollapseItem: ((ItemIdentifierType) -> Void)?
+        public var willCollapseItem: ((ItemIdentifierType) -> Void)? {
+            get { _willCollapseItemHandler }
+            set(handler) {
+                _willCollapseItemHandler = handler
+                _impl.willCollapseItemHandler = handler.map { handler in { handler($0 as! ItemIdentifierType) } }
+            }
+        }
         /// The children an item shows when it expands; nil by default.
-        public var snapshotForExpandingParent: ((ItemIdentifierType, NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>) -> NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>)?
+        public var snapshotForExpandingParent: ((ItemIdentifierType, NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>) -> NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>)? {
+            get { _snapshotForExpandingParentHandler }
+            set(handler) {
+                _snapshotForExpandingParentHandler = handler
+                _impl.snapshotForExpandingParentItemHandler = handler.map { handler in
+                    { handler($0 as! ItemIdentifierType, NSDiffableDataSourceSectionSnapshot(reference: $1)).reference }
+                }
+            }
+        }
         /// Handlers that are all nil.
-        public init() {}
+        public init() { _impl = __UICollectionViewDiffableDataSourceSectionSnapshotHandlers() }
+
+        /// Handlers around a data source's own object; the block fields stay nil.
+        fileprivate init(_impl: __UICollectionViewDiffableDataSourceSectionSnapshotHandlers) { self._impl = _impl }
     }
     #else
     @preconcurrency public struct SectionSnapshotHandlers<ItemIdentifierType> where ItemIdentifierType: Hashable, ItemIdentifierType: Sendable {
+        fileprivate var _impl: __UICollectionViewDiffableDataSourceSectionSnapshotHandlers
+        private var _shouldExpandItemHandler: ((ItemIdentifierType) -> Bool)?
+        private var _willExpandItemHandler: ((ItemIdentifierType) -> Void)?
+        private var _shouldCollapseItemHandler: ((ItemIdentifierType) -> Bool)?
+        private var _willCollapseItemHandler: ((ItemIdentifierType) -> Void)?
+        private var _snapshotForExpandingParentHandler: ((ItemIdentifierType, NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>) -> NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>)?
+
         /// Whether an item may expand; nil by default.
-        public var shouldExpandItem: ((ItemIdentifierType) -> Bool)?
+        public var shouldExpandItem: ((ItemIdentifierType) -> Bool)? {
+            get { _shouldExpandItemHandler }
+            set(handler) {
+                _shouldExpandItemHandler = handler
+                _impl.shouldExpandItemHandler = handler.map { handler in { handler($0 as! ItemIdentifierType) } }
+            }
+        }
         /// Called before an item expands; nil by default.
-        public var willExpandItem: ((ItemIdentifierType) -> Void)?
+        public var willExpandItem: ((ItemIdentifierType) -> Void)? {
+            get { _willExpandItemHandler }
+            set(handler) {
+                _willExpandItemHandler = handler
+                _impl.willExpandItemHandler = handler.map { handler in { handler($0 as! ItemIdentifierType) } }
+            }
+        }
         /// Whether an item may collapse; nil by default.
-        public var shouldCollapseItem: ((ItemIdentifierType) -> Bool)?
+        public var shouldCollapseItem: ((ItemIdentifierType) -> Bool)? {
+            get { _shouldCollapseItemHandler }
+            set(handler) {
+                _shouldCollapseItemHandler = handler
+                _impl.shouldCollapseItemHandler = handler.map { handler in { handler($0 as! ItemIdentifierType) } }
+            }
+        }
         /// Called before an item collapses; nil by default.
-        public var willCollapseItem: ((ItemIdentifierType) -> Void)?
+        public var willCollapseItem: ((ItemIdentifierType) -> Void)? {
+            get { _willCollapseItemHandler }
+            set(handler) {
+                _willCollapseItemHandler = handler
+                _impl.willCollapseItemHandler = handler.map { handler in { handler($0 as! ItemIdentifierType) } }
+            }
+        }
         /// The children an item shows when it expands; nil by default.
-        public var snapshotForExpandingParent: ((ItemIdentifierType, NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>) -> NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>)?
+        public var snapshotForExpandingParent: ((ItemIdentifierType, NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>) -> NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>)? {
+            get { _snapshotForExpandingParentHandler }
+            set(handler) {
+                _snapshotForExpandingParentHandler = handler
+                _impl.snapshotForExpandingParentItemHandler = handler.map { handler in
+                    { handler($0 as! ItemIdentifierType, NSDiffableDataSourceSectionSnapshot(reference: $1)).reference }
+                }
+            }
+        }
         /// Handlers that are all nil.
-        public init() {}
+        public init() { _impl = __UICollectionViewDiffableDataSourceSectionSnapshotHandlers() }
+
+        /// Handlers around a data source's own object; the block fields stay nil.
+        fileprivate init(_impl: __UICollectionViewDiffableDataSourceSectionSnapshotHandlers) { self._impl = _impl }
     }
     #endif
 
     /// The blocks asked when the user expands or collapses items; all nil by default.
     @MainActor @preconcurrency public var sectionSnapshotHandlers: SectionSnapshotHandlers<ItemIdentifierType> {
-        get { handlerStorage.sectionSnapshot as? SectionSnapshotHandlers<ItemIdentifierType> ?? SectionSnapshotHandlers() }
-        set { handlerStorage.sectionSnapshot = newValue }
+        get { SectionSnapshotHandlers(_impl: reference.sectionSnapshotHandlers) }
+        set { reference.sectionSnapshotHandlers = newValue._impl }
     }
 
     /// The blocks a collection view's data source asks while the user reorders items.
     public struct ReorderingHandlers {
+        fileprivate var _impl: __UICollectionViewDiffableDataSourceReorderingHandlers
+        private var _canReorderItemHandler: ((ItemIdentifierType) -> Bool)?
+        private var _willReorderItemHandler: ((NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType>) -> Void)?
+        private var _didReorderItemHandler: ((NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType>) -> Void)?
+
         /// Whether an item can be moved; nothing can when it is nil, the default.
-        public var canReorderItem: ((ItemIdentifierType) -> Bool)?
+        public var canReorderItem: ((ItemIdentifierType) -> Bool)? {
+            get { _canReorderItemHandler }
+            set(handler) {
+                _canReorderItemHandler = handler
+                _impl.canReorderItemHandler = handler.map { handler in { handler($0 as! ItemIdentifierType) } }
+            }
+        }
         /// Called before a move changes the snapshot; nil by default.
-        public var willReorder: ((NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType>) -> Void)?
+        public var willReorder: ((NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType>) -> Void)? {
+            get { _willReorderItemHandler }
+            set(handler) {
+                _willReorderItemHandler = handler
+                _impl.willReorderHandler = handler.map { handler in { handler(Self.transaction($0)) } }
+            }
+        }
         /// Called after a move changed the snapshot; nil by default.
-        public var didReorder: ((NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType>) -> Void)?
+        public var didReorder: ((NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType>) -> Void)? {
+            get { _didReorderItemHandler }
+            set(handler) {
+                _didReorderItemHandler = handler
+                _impl.didReorderHandler = handler.map { handler in { handler(Self.transaction($0)) } }
+            }
+        }
         /// Handlers that are all nil.
-        public init() {}
+        public init() { _impl = __UICollectionViewDiffableDataSourceReorderingHandlers() }
+
+        /// Handlers around a data source's own object; the block fields stay nil.
+        fileprivate init(_impl: __UICollectionViewDiffableDataSourceReorderingHandlers) { self._impl = _impl }
+
+        /// The typed value of an Objective-C transaction.
+        private static func transaction(_ object: __NSDiffableDataSourceTransaction) -> NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType> {
+            NSDiffableDataSourceTransaction(initialSnapshot: NSDiffableDataSourceSnapshot(reference: object.initialSnapshot),
+                                            finalSnapshot: NSDiffableDataSourceSnapshot(reference: object.finalSnapshot))
+        }
     }
 
     /// The blocks asked while the user reorders items; all nil by default.
     @MainActor @preconcurrency public var reorderingHandlers: ReorderingHandlers {
-        get { handlerStorage.reordering as? ReorderingHandlers ?? ReorderingHandlers() }
-        set { handlerStorage.reordering = newValue }
+        get { ReorderingHandlers(_impl: reference.reorderingHandlers) }
+        set { reference.reorderingHandlers = newValue._impl }
     }
 }

@@ -80,34 +80,78 @@ extension UIImage {
   }
 }
 
+/// The object a `WrappedObjCImpl` holds, in a box whose sharing tells whether a write must copy.
+internal final class ObjCImplWrapper<Impl> : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible where Impl : ObjectiveC.NSObject, Impl : Foundation.NSCopying {
+  var impl: Impl
+  init(impl: Impl) { self.impl = impl }
+  /// The box's type and the object's own description, between angle brackets.
+  var description: Swift.String { "<\(type(of: self)) impl: \(impl)>" }
+  /// The same as the description.
+  var debugDescription: Swift.String { description }
+}
+
+/// An Objective-C object kept as a value: copies share it until one of them is written to.
+internal struct WrappedObjCImpl<Impl> where Impl : ObjectiveC.NSObject, Impl : Foundation.NSCopying {
+  var wrapper: ObjCImplWrapper<Impl>
+  init(_ impl: Impl) { wrapper = ObjCImplWrapper(impl: impl) }
+  /// The object, to read.
+  var impl: Impl { wrapper.impl }
+  /// Changes the object, on a copy of it when another value shares it.
+  mutating func write(_ change: (Impl) -> Swift.Void) {
+    if !isKnownUniquelyReferenced(&wrapper) {
+      wrapper = ObjCImplWrapper(impl: wrapper.impl.copy() as! Impl)
+    }
+    change(wrapper.impl)
+  }
+}
+
 @available(iOS 17.0, tvOS 17.0, watchOS 10.0, *)
 public struct UIImageReader {
+  // QUIRK: reflection shows one stored field, `__impl`, a `WrappedObjCImpl` whose `wrapper`
+  // boxes the Objective-C configuration, and print shows that box as
+  // `<ObjCImplWrapper<UIImageReaderConfiguration> impl: <UIImageReaderConfiguration: 0x…>>`.
+  // A write to a value whose box something else holds leaves that box and its object alone.
+  // Observed with Mirror, print and dump on Mac Catalyst 27.0, pinned by
+  // runImageReaderReflectionTests.
   /// How a reader decodes images.
   public struct Configuration : Swift.Equatable {
+    private var __impl = WrappedObjCImpl(__UIImageReaderConfiguration())
     /// Whether an image with high dynamic range keeps it; true by default.
-    public var prefersHighDynamicRange: Swift.Bool = true
+    public var prefersHighDynamicRange: Swift.Bool {
+      get { __impl.impl.prefersHighDynamicRange }
+      set { __impl.write { $0.prefersHighDynamicRange = newValue } }
+    }
     /// Whether images are decoded at once, ready to draw; false by default.
-    public var preparesImagesForDisplay: Swift.Bool = false
+    public var preparesImagesForDisplay: Swift.Bool {
+      get { __impl.impl.preparesImagesForDisplay }
+      set { __impl.write { $0.preparesImagesForDisplay = newValue } }
+    }
     /// The size images are fitted into, keeping their shape; zero for full size.
-    public var preferredThumbnailSize: CoreFoundation.CGSize = .zero
+    public var preferredThumbnailSize: CoreFoundation.CGSize {
+      get { __impl.impl.preferredThumbnailSize }
+      set { __impl.write { $0.preferredThumbnailSize = newValue } }
+    }
     /// The resolution a vector image is drawn at; zero for the default.
-    public var pixelsPerInch: Swift.Double = 0
+    public var pixelsPerInch: Swift.Double {
+      get { Swift.Double(__impl.impl.pixelsPerInch) }
+      set { __impl.write { $0.pixelsPerInch = CoreFoundation.CGFloat(newValue) } }
+    }
     /// The default configuration.
     public init() {}
+    /// A configuration with the settings of an Objective-C one, which it copies. The system's
+    /// value of a reader's configuration holds the reader's own object instead, so that a write
+    /// to it changes the reader (seen on Mac Catalyst 27.0); values here stay apart.
+    init(_ object: __UIImageReaderConfiguration) {
+      __impl = WrappedObjCImpl(object.copy() as! __UIImageReaderConfiguration)
+    }
     /// Whether every setting is the same.
     public static func == (a: UIKit.UIImageReader.Configuration, b: UIKit.UIImageReader.Configuration) -> Swift.Bool {
       a.prefersHighDynamicRange == b.prefersHighDynamicRange && a.preparesImagesForDisplay == b.preparesImagesForDisplay
         && a.preferredThumbnailSize == b.preferredThumbnailSize && a.pixelsPerInch == b.pixelsPerInch
     }
 
-    var _object: __UIImageReaderConfiguration {
-      let object = __UIImageReaderConfiguration()
-      object.prefersHighDynamicRange = prefersHighDynamicRange
-      object.preparesImagesForDisplay = preparesImagesForDisplay
-      object.preferredThumbnailSize = preferredThumbnailSize
-      object.pixelsPerInch = CGFloat(pixelsPerInch)
-      return object
-    }
+    /// A new Objective-C configuration with the same settings.
+    var _object: __UIImageReaderConfiguration { __impl.impl.copy() as! __UIImageReaderConfiguration }
   }
 
   let _object: __UIImageReader
@@ -120,15 +164,7 @@ public struct UIImageReader {
   }
   /// The configuration the reader was made with.
   public var configuration: UIKit.UIImageReader.Configuration {
-    get {
-      let object = _object.configuration
-      var configuration = Configuration()
-      configuration.prefersHighDynamicRange = object.prefersHighDynamicRange
-      configuration.preparesImagesForDisplay = object.preparesImagesForDisplay
-      configuration.preferredThumbnailSize = object.preferredThumbnailSize
-      configuration.pixelsPerInch = Double(object.pixelsPerInch)
-      return configuration
-    }
+    get { Configuration(_object.configuration) }
   }
   /// The image in a file, or nil if it cannot be read or decoded.
   public func image(contentsOf fileURL: Foundation.URL) -> UIImage? { _object.image(withContentsOfFileURL: fileURL) }
