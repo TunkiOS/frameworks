@@ -317,7 +317,15 @@ extension UIPrintFormatter {
 
     @nonobjc final weak var renderer: UIPrintPageRenderer?
 
-    @objc weak var printPageRenderer: UIPrintPageRenderer? { renderer }
+    /// The renderer, held weakly; read and set through printPageRenderer
+    /// (UnretainedReferences.m).
+    /// QUIRK: setting it only records the renderer; the renderer's list of formatters is left alone. Observed
+    /// on Mac Catalyst 27.0 by calling the private setPrintPageRenderer: on the system's UIKit and reading
+    /// printFormatters; pinned by testSetters (runPropertyAttributeTests).
+    @objc(_compatPrintPageRenderer) private var compatPrintPageRenderer: UIPrintPageRenderer? {
+        get { renderer }
+        set { renderer = newValue }
+    }
 
     /// Takes the formatter out of its renderer; it keeps its start page.
     @objc func removeFromPrintPageRenderer() {

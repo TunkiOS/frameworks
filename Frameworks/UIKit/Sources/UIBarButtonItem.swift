@@ -16,6 +16,10 @@ struct BarButtonLook: Hashable {
 extension UIBarButtonItem {
     @nonobjc final var systemItem: Int?
     @nonobjc final weak var group: UIBarButtonItemGroup?
+
+    /// The group the item is in, held weakly; read through buttonGroup
+    /// (UnretainedReferences.m).
+    @objc(_compatButtonGroup) private var compatButtonGroup: UIBarButtonItemGroup? { group }
     /// The badge, kept untyped as its class is newer than the oldest system the library runs on.
     @nonobjc final var badgeValue: NSObject?
     @nonobjc final var backgrounds: [BarButtonLook: UIImage] = [:]
@@ -296,12 +300,6 @@ extension UIBarButtonItem {
         _ = (found as AnyObject).perform(action, with: self)
         return true
     }
-}
-
-@objc(UIBarButtonItemGroup) @implementation
-extension UIBarButtonItem {
-    /// The group the item is in. Not retained.
-    @objc weak var buttonGroup: UIBarButtonItemGroup? { group }
 }
 
 @objc(Badging) @implementation

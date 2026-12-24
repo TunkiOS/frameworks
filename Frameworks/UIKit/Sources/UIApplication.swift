@@ -209,17 +209,20 @@ extension UIApplication {
         set { record.networkActivity = newValue }
     }
 
-    @objc var statusBarStyle: UIStatusBarStyle {
+    // The status bar values; statusBarStyle, statusBarHidden and
+    // statusBarOrientation read and set them (UnretainedReferences.m).
+
+    @objc(_compatStatusBarStyle) private var compatStatusBarStyle: UIStatusBarStyle {
         get { UIStatusBarStyle(rawValue: record.statusBar.style) ?? .default }
         set { record.statusBar.style = newValue.rawValue }
     }
 
-    @objc(statusBarHidden) var isStatusBarHidden: Bool {
-        @objc(isStatusBarHidden) get { record.statusBar.hidden }
+    @objc(_compatStatusBarHidden) private var compatStatusBarHidden: Bool {
+        get { record.statusBar.hidden }
         set { record.statusBar.hidden = newValue }
     }
 
-    @objc var statusBarOrientation: UIInterfaceOrientation {
+    @objc(_compatStatusBarOrientation) private var compatStatusBarOrientation: UIInterfaceOrientation {
         get { UIInterfaceOrientation(rawValue: record.statusBar.orientation) ?? .portrait }
         set { record.statusBar.orientation = newValue.rawValue }
     }

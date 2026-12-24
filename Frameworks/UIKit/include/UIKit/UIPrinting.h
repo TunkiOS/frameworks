@@ -166,8 +166,6 @@ API_AVAILABLE(ios(14.5)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 /// An object that lays out content over printed pages; the subclasses lay out text, markup and views.
 API_AVAILABLE(ios(4.2)) API_UNAVAILABLE(tvos, watchos)
 @interface UIPrintFormatter : NSObject <NSCopying>
-/// The page renderer the formatter was added to.
-@property (nullable, nonatomic, weak, readonly) UIPrintPageRenderer *printPageRenderer API_UNAVAILABLE(tvos);
 /// Takes the formatter out of its page renderer.
 - (void)removeFromPrintPageRenderer API_UNAVAILABLE(tvos);
 /// The most height content takes on a page.
@@ -189,6 +187,13 @@ API_AVAILABLE(ios(4.2)) API_UNAVAILABLE(tvos, watchos)
 - (CGRect)rectForPageAtIndex:(NSInteger)pageIndex API_UNAVAILABLE(tvos);
 /// Draws the formatter's part of a page in a rectangle.
 - (void)drawInRect:(CGRect)rect forPageAtIndex:(NSInteger)pageIndex API_UNAVAILABLE(tvos);
+@end
+
+/// The renderer a formatter belongs to, which it does not retain. The
+/// accessors are written in Objective-C (UnretainedReferences.m).
+@interface UIPrintFormatter (UnretainedReferences)
+/// The page renderer the formatter was added to; nil once it is freed.
+@property (nullable, nonatomic, weak, readonly) UIPrintPageRenderer *printPageRenderer API_AVAILABLE(ios(4.2), macCatalyst(13.1)) API_UNAVAILABLE(tvos);
 @end
 
 /// A formatter for plain or attributed text.

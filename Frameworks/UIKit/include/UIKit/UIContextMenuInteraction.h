@@ -29,17 +29,12 @@ typedef NS_ENUM(NSInteger, UIContextMenuInteractionAppearance) {
 /// Shows a menu for a view when it is long-pressed or right-clicked, from a
 /// configuration its delegate gives.
 API_AVAILABLE(ios(13.0), tvos(17.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
-@interface UIContextMenuInteraction : NSObject <UIInteraction>
+@interface UIContextMenuInteraction : NSObject
 
 /// The object that gives the configurations; not retained.
 @property (nonatomic, weak, readonly) id<UIContextMenuInteractionDelegate> delegate;
 /// How the menu is drawn.
 @property (nonatomic, readonly) UIContextMenuInteractionAppearance menuAppearance API_AVAILABLE(ios(14.0));
-/// The view the interaction was added to; not retained. Declared again
-/// here, without the protocol's weak, so that Swift can give it as a
-/// computed property.
-@property (nonatomic, nullable, readonly) __kindof UIView *view;
-
 /// Makes an interaction for the delegate.
 - (instancetype)initWithDelegate:(id<UIContextMenuInteractionDelegate>)delegate NS_DESIGNATED_INITIALIZER;
 - (instancetype)init NS_UNAVAILABLE;
@@ -60,6 +55,12 @@ API_AVAILABLE(ios(13.0), tvos(17.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// The menu being shown; nil when none is.
 @property (nonatomic, readonly, nullable) UIMenu *_compatVisibleMenu;
 
+@end
+
+/// The menu interaction is added to a view. The conformance is declared in a
+/// category so that the protocol's members, its weak view above all, can be
+/// written in Objective-C (UnretainedReferences.m).
+@interface UIContextMenuInteraction (UIContextMenuInteractionAdoption) <UIInteraction>
 @end
 
 /// Lets the delegate add animations to a context menu's appearing or going away.
