@@ -9,78 +9,78 @@
 @end
 
 @interface NSObject (UIKitDeclared)
-@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityActivateBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic) CGPoint accessibilityActivationPoint API_AVAILABLE(ios(5.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXPointReturnBlock accessibilityActivationPointBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) NSAttributedString *accessibilityAttributedHint API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXAttributedStringReturnBlock accessibilityAttributedHintBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) NSAttributedString *accessibilityAttributedLabel API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXAttributedStringReturnBlock accessibilityAttributedLabelBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, null_resettable) NSArray<NSAttributedString *> *accessibilityAttributedUserInputLabels API_AVAILABLE(ios(13.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXAttributedStringArrayReturnBlock accessibilityAttributedUserInputLabelsBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) NSAttributedString *accessibilityAttributedValue API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXAttributedStringReturnBlock accessibilityAttributedValueBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic) UIAccessibilityContainerType accessibilityContainerType API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXContainerTypeReturnBlock accessibilityContainerTypeBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, strong, nullable) NSArray<UIAccessibilityCustomAction *> *accessibilityCustomActions API_AVAILABLE(ios(8.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXCustomActionsReturnBlock accessibilityCustomActionsBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, retain, nullable) NSArray<UIAccessibilityCustomRotor *> *accessibilityCustomRotors API_AVAILABLE(ios(10.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXCustomRotorsReturnBlock accessibilityCustomRotorsBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXVoidReturnBlock accessibilityDecrementBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, assign) UIAccessibilityDirectTouchOptions accessibilityDirectTouchOptions API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) NSArray<UIAccessibilityLocationDescriptor *> *accessibilityDragSourceDescriptors API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) NSArray<UIAccessibilityLocationDescriptor *> *accessibilityDropPointDescriptors API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic, strong, nullable) NSArray *accessibilityElements API_AVAILABLE(ios(8.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXArrayReturnBlock accessibilityElementsBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic) BOOL accessibilityElementsHidden API_AVAILABLE(ios(5.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityElementsHiddenBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, assign) UIAccessibilityExpandedStatus accessibilityExpandedStatus API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic, copy, nullable) UIAccessibilityExpandedStatus (^accessibilityExpandedStatusBlock)(void) API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic, copy, nullable) AXRectReturnBlock accessibilityFrameBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXArrayReturnBlock accessibilityHeaderElementsBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXStringReturnBlock accessibilityHintBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXStringReturnBlock accessibilityIdentifierBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXVoidReturnBlock accessibilityIncrementBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXStringReturnBlock accessibilityLabelBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, strong, nullable) NSString *accessibilityLanguage;
-@property (nonatomic, copy, nullable) AXStringReturnBlock accessibilityLanguageBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityMagicTapBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic) UIAccessibilityNavigationStyle accessibilityNavigationStyle API_AVAILABLE(ios(8.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXNavigationStyleReturnBlock accessibilityNavigationStyleBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, strong, nullable) id accessibilityNextTextNavigationElement API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic, copy, nullable) AXObjectReturnBlock accessibilityNextTextNavigationElementBlock API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic, copy, nullable) UIBezierPath *accessibilityPath API_AVAILABLE(ios(7.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXPathReturnBlock accessibilityPathBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityPerformEscapeBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, strong, nullable) id accessibilityPreviousTextNavigationElement API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic, copy, nullable) AXObjectReturnBlock accessibilityPreviousTextNavigationElementBlock API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic) BOOL accessibilityRespondsToUserInteraction API_AVAILABLE(ios(13.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityRespondsToUserInteractionBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityShouldGroupAccessibilityChildrenBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, weak, nullable) id<UITextInput> accessibilityTextInputResponder API_AVAILABLE(ios(18.1), macCatalyst(18.1));
-@property (nonatomic, copy, nullable) AXUITextInputReturnBlock accessibilityTextInputResponderBlock API_AVAILABLE(ios(18.1), macCatalyst(18.1));
-@property (nonatomic, strong, nullable) UIAccessibilityTextualContext accessibilityTextualContext API_AVAILABLE(ios(13.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXTextualContextReturnBlock accessibilityTextualContextBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXTraitsReturnBlock accessibilityTraitsBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, strong, null_resettable) NSArray<NSString *> *accessibilityUserInputLabels API_AVAILABLE(ios(13.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXStringArrayReturnBlock accessibilityUserInputLabelsBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXStringReturnBlock accessibilityValueBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic) BOOL accessibilityViewIsModal API_AVAILABLE(ios(5.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityViewIsModalBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, strong, nullable) NSArray *automationElements API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXArrayReturnBlock automationElementsBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, copy, nullable) AXBoolReturnBlock isAccessibilityElementBlock API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic) BOOL shouldGroupAccessibilityChildren API_AVAILABLE(ios(6.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityActivateBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic) CGPoint accessibilityActivationPoint NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXPointReturnBlock accessibilityActivationPointBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) NSAttributedString *accessibilityAttributedHint NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXAttributedStringReturnBlock accessibilityAttributedHintBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) NSAttributedString *accessibilityAttributedLabel NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXAttributedStringReturnBlock accessibilityAttributedLabelBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, null_resettable) NSArray<NSAttributedString *> *accessibilityAttributedUserInputLabels NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXAttributedStringArrayReturnBlock accessibilityAttributedUserInputLabelsBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) NSAttributedString *accessibilityAttributedValue NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXAttributedStringReturnBlock accessibilityAttributedValueBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic) UIAccessibilityContainerType accessibilityContainerType NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXContainerTypeReturnBlock accessibilityContainerTypeBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, nullable) NSArray<UIAccessibilityCustomAction *> *accessibilityCustomActions NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXCustomActionsReturnBlock accessibilityCustomActionsBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, retain, nullable) NSArray<UIAccessibilityCustomRotor *> *accessibilityCustomRotors NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(10.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXCustomRotorsReturnBlock accessibilityCustomRotorsBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXVoidReturnBlock accessibilityDecrementBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, assign) UIAccessibilityDirectTouchOptions accessibilityDirectTouchOptions NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) NSArray<UIAccessibilityLocationDescriptor *> *accessibilityDragSourceDescriptors NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) NSArray<UIAccessibilityLocationDescriptor *> *accessibilityDropPointDescriptors NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, strong, nullable) NSArray *accessibilityElements NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXArrayReturnBlock accessibilityElementsBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic) BOOL accessibilityElementsHidden NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityElementsHiddenBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, assign) UIAccessibilityExpandedStatus accessibilityExpandedStatus NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+@property (nonatomic, copy, nullable) UIAccessibilityExpandedStatus (^NS_SWIFT_UI_ACTOR accessibilityExpandedStatusBlock)(void) NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+@property (nonatomic, copy, nullable) AXRectReturnBlock accessibilityFrameBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXArrayReturnBlock accessibilityHeaderElementsBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXStringReturnBlock accessibilityHintBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXStringReturnBlock accessibilityIdentifierBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXVoidReturnBlock accessibilityIncrementBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXStringReturnBlock accessibilityLabelBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, nullable) NSString *accessibilityLanguage NS_SWIFT_UI_ACTOR;
+@property (nonatomic, copy, nullable) AXStringReturnBlock accessibilityLanguageBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityMagicTapBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic) UIAccessibilityNavigationStyle accessibilityNavigationStyle NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXNavigationStyleReturnBlock accessibilityNavigationStyleBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, nullable) id accessibilityNextTextNavigationElement NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+@property (nonatomic, copy, nullable) AXObjectReturnBlock accessibilityNextTextNavigationElementBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+@property (nonatomic, copy, nullable) UIBezierPath *accessibilityPath NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(7.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXPathReturnBlock accessibilityPathBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityPerformEscapeBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, nullable) id accessibilityPreviousTextNavigationElement NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+@property (nonatomic, copy, nullable) AXObjectReturnBlock accessibilityPreviousTextNavigationElementBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+@property (nonatomic) BOOL accessibilityRespondsToUserInteraction NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityRespondsToUserInteractionBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityShouldGroupAccessibilityChildrenBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, weak, nullable) id<UITextInput> accessibilityTextInputResponder NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.1), macCatalyst(18.1));
+@property (nonatomic, copy, nullable) AXUITextInputReturnBlock accessibilityTextInputResponderBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.1), macCatalyst(18.1));
+@property (nonatomic, strong, nullable) UIAccessibilityTextualContext accessibilityTextualContext NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXTextualContextReturnBlock accessibilityTextualContextBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXTraitsReturnBlock accessibilityTraitsBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, null_resettable) NSArray<NSString *> *accessibilityUserInputLabels NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(13.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXStringArrayReturnBlock accessibilityUserInputLabelsBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXStringReturnBlock accessibilityValueBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic) BOOL accessibilityViewIsModal NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(5.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) AXBoolReturnBlock accessibilityViewIsModalBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, strong, nullable) NSArray *automationElements NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXArrayReturnBlock automationElementsBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic, copy, nullable) AXBoolReturnBlock isAccessibilityElementBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@property (nonatomic) BOOL shouldGroupAccessibilityChildren NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 @end
 
-NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0), macCatalyst(14.0)) @interface NSDiffableDataSourceSectionTransaction<SectionIdentifierType, ItemIdentifierType> : NSObject
+NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0)) @interface NSDiffableDataSourceSectionTransaction<SectionIdentifierType, ItemIdentifierType> : NSObject
 @property (nonatomic, readonly) NSOrderedCollectionDifference<ItemIdentifierType> * _Nonnull difference API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @property (nonatomic, readonly) NSDiffableDataSourceSectionSnapshot<ItemIdentifierType> * _Nonnull finalSnapshot API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @property (nonatomic, readonly) NSDiffableDataSourceSectionSnapshot<ItemIdentifierType> * _Nonnull initialSnapshot API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @property (nonatomic, readonly) SectionIdentifierType _Nonnull sectionIdentifier API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @end
 
-NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0), macCatalyst(14.0)) @interface NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType> : NSObject
+NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0)) @interface NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType> : NSObject
 @property (nonatomic, readonly) NSOrderedCollectionDifference<ItemIdentifierType> * _Nonnull difference API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @property (nonatomic, readonly) NSDiffableDataSourceSnapshot<SectionIdentifierType,ItemIdentifierType> * _Nonnull finalSnapshot API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @property (nonatomic, readonly) NSDiffableDataSourceSnapshot<SectionIdentifierType,ItemIdentifierType> * _Nonnull initialSnapshot API_AVAILABLE(ios(14.0), macCatalyst(14.0));
@@ -184,7 +184,7 @@ NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0), macCatalyst(14.0)) @interface NSDi
 @property (nonatomic, copy) UIListContentConfiguration * _Nonnull configuration NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @end
 
-NS_SWIFT_NAME(UIMainMenuSystem.Configuration) API_AVAILABLE(ios(26.0), macCatalyst(26.0)) @interface UIMainMenuSystemConfiguration : NSObject <NSCopying>
+NS_SWIFT_NAME(UIMainMenuSystem.Configuration) NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(26.0), macCatalyst(26.0)) @interface UIMainMenuSystemConfiguration : NSObject <NSCopying>
 @property (nonatomic, assign) UIMenuSystemElementGroupPreference documentPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @property (nonatomic, strong, readonly) UIMenuSystemFindElementGroupConfiguration * _Nonnull findingConfiguration API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @property (nonatomic, assign) UIMenuSystemElementGroupPreference findingPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
@@ -200,7 +200,7 @@ NS_SWIFT_NAME(UIMainMenuSystem.Configuration) API_AVAILABLE(ios(26.0), macCataly
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
 @end
 
-NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) API_AVAILABLE(ios(26.0), macCatalyst(26.0)) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
+NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(26.0), macCatalyst(26.0)) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
 @property (nonatomic, assign) UIMenuSystemFindElementGroupConfigurationStyle style API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @end
 
@@ -257,7 +257,7 @@ NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) API_AVAILABLE(ios(26.0
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
-NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0), macCatalyst(18.0)) @interface UIShadowProperties : NSObject <NSCopying, NSSecureCoding>
+NS_REFINED_FOR_SWIFT NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0)) @interface UIShadowProperties : NSObject <NSCopying, NSSecureCoding>
 @property (nonatomic, strong) UIColor * _Nonnull color API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 @property (nonatomic, assign) CGSize offset API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 @property (nonatomic, assign) CGFloat opacity API_AVAILABLE(ios(18.0), macCatalyst(18.0));
@@ -307,7 +307,7 @@ NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0), macCatalyst(18.0)) @interface UISh
 @interface UITableViewCell (UIKitDeclared) <NSCoding, UIGestureRecognizerDelegate>
 @end
 
-API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @interface UITextDropProposal : UIDropProposal <NSCopying>
+NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @interface UITextDropProposal : UIDropProposal <NSCopying>
 @property (nonatomic) UITextDropAction dropAction API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @property (nonatomic) UITextDropPerformer dropPerformer API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @property (nonatomic) UITextDropProgressMode dropProgressMode API_AVAILABLE(ios(11.0), macCatalyst(13.1));
@@ -331,7 +331,7 @@ NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0)) @interface UITextFormattingViewCon
 @property (nonatomic, copy, readonly, nullable) UITextFormattingViewControllerTextList textList API_AVAILABLE(ios(18.0));
 @end
 
-API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UITextItem : NSObject
+NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UITextItem : NSObject
 @property (nonatomic, assign, readonly) UITextItemContentType contentType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @property (nonatomic, strong, readonly, nullable) NSURL *link NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @property (nonatomic, assign, readonly) NSRange range API_AVAILABLE(ios(17.0), macCatalyst(17.0));
