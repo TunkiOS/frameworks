@@ -28,6 +28,27 @@ public enum SystemWeight: String, CaseIterable, Sendable {
     }
 }
 
+/// The widths the font of user interfaces has, by the names of their places on the axis.
+enum SystemWidth: String, CaseIterable {
+    /// From the narrowest to the widest.
+    case ultraCompressed = "Ultra Compressed", extraCompressed = "Extra Compressed", compressed = "Compressed", condensed = "Condensed", semiCondensed = "Semi Condensed"
+    case regular = "", semiExpanded = "Semi Expanded", expanded = "Expanded", extraExpanded = "Extra Expanded"
+
+    /// The width as a trait.
+    private var trait: Double { Double(SystemWidth.allCases.firstIndex(of: self)! - 5) / 10 }
+
+    /// The width nearest to a trait.
+    /// QUIRK: there are none between those that have names, though a font's trait stays as it was asked for. Observed on macOS 27.0.1 with
+    /// CTFontCreateWithFontDescriptor and widths from -1 to 1; checkSystemWidths pins it.
+    init(trait: Double) { self = SystemWidth.allCases.reversed().min { abs($0.trait - trait) < abs($1.trait - trait) }! }
+
+    /// Its name in the names of fonts, which have no spaces.
+    var part: String { rawValue.filter { $0 != " " } }
+
+    /// The symbolic traits that tell of it.
+    var symbolic: UInt32 { self == .regular ? 0 : trait < 0 ? FontTraits.condensed : FontTraits.expanded }
+}
+
 /// Which of the system's fonts a font is; those have names of their own.
 public enum SystemRole: Hashable, Sendable {
     /// The fonts of user interfaces.
@@ -164,16 +185,44 @@ public enum SystemRole: Hashable, Sendable {
 }
 
 extension SizedFont {
-    /// One of the system's fonts; nil where there is none.
-    public init?(system role: SystemRole, size: Double, in catalog: FontCatalog = .shared) {
-        guard let face = SizedFont.systemFace(role, catalog) else { return nil }
+    /// One of the system's fonts, as wide as a trait says; nil where there is none.
+    public init?(system role: SystemRole, size: Double, width: Double = 0, in catalog: FontCatalog = .shared) {
+        // Only the font of user interfaces has more than one width.
+        let width = role.isMonospaced ? 0 : width
+        guard let face = SizedFont.systemFace(role, SystemWidth(trait: width), catalog) else { return nil }
         self.init(face, size: size)
         typeface = SizedFont.set(face, for: self.size)
-        systemRole = role
+        (systemRole, systemWidth) = (role, width)
     }
 
-    private static func systemFace(_ role: SystemRole, _ catalog: FontCatalog) -> Typeface? {
+    /// Which of the widths that have names it has.
+    private var namedWidth: SystemWidth { SystemWidth(trait: systemWidth) }
+
+    /// The font's PostScript name, if it is one of the system's.
+    var systemName: String? {
+        guard let systemRole else { return nil }
+        return namedWidth == .regular ? systemRole.fontName : ".SFNS-" + namedWidth.part + systemRole.weight.rawValue
+    }
+
+    /// The font's family with its style, if it is one of the system's.
+    /// QUIRK: that and the PostScript name tell the width, and then not the slant; its style and the name people are shown tell the slant and not
+    /// the width. Observed on macOS 27.0.1 with the functions that copy them; checkSystemWidths pins it.
+    var systemFullName: String? {
+        guard let systemRole else { return nil }
+        return namedWidth == .regular ? systemRole.fullName : "System Font \(namedWidth.rawValue) \(systemRole.weight.rawValue)"
+    }
+
+    /// The font's traits, if it is one of the system's.
+    var systemTraits: FontTraits? {
+        guard var traits = systemRole?.traits else { return nil }
+        (traits.width, traits.symbolic) = (systemWidth, traits.symbolic | namedWidth.symbolic)
+        return traits
+    }
+
+    private static func systemFace(_ role: SystemRole, _ width: SystemWidth, _ catalog: FontCatalog) -> Typeface? {
         guard let regular = role.isMonospaced ? catalog.typeface(named: ".SFNSMono-Light") ?? catalog.monospacedTypeface : catalog.systemTypeface else { return nil }
+        // QUIRK: a slanted font of another width is drawn upright. Observed on macOS 27.0.1 in its advances and variation; checkSystemWidths pins it.
+        if width != .regular, let place = regular.tables.location(named: width.part + role.weight.rawValue) { return regular.varied(place) }
         let face = role.isItalic ? slanted(regular, catalog) : regular
         guard role.isMonospaced || role.weight != .regular else { return face }
         // The weights are places that the font's own file names.
@@ -197,17 +246,23 @@ extension SizedFont {
         return face.varied([axis.tag: min(max(size, axis.minimum), axis.maximum)])
     }
 
+    /// The font of user interfaces in another width, from -1 to 1; nil for any other font.
+    public func widening(_ trait: Double, in catalog: FontCatalog = .shared) -> SizedFont? {
+        guard let role = systemRole, !role.isMonospaced else { return nil }
+        return SizedFont(system: role, size: size, width: trait, in: catalog).map(taking)
+    }
+
     /// The font of user interfaces in another weight, from -1 to 1; nil for any other font.
     /// QUIRK: a weight between two that have names is as far between them on the axis, and those past the last are the last. Observed on
     /// macOS 27.0.1 with CTFontCreateCopyWithAttributes; checkSystemWeights pins it.
     public func weighing(_ trait: Double, in catalog: FontCatalog = .shared) -> SizedFont? {
         guard let role = systemRole, !role.isMonospaced else { return nil }
         let trait = min(max(trait, SystemWeight.ultralight.trait), SystemWeight.black.trait), all = SystemWeight.allCases
-        if let weight = SystemWeight(trait: trait) { return SizedFont(system: SystemRole(weight, isItalic: role.isItalic), size: size, in: catalog).map(taking) }
-        guard let above = all.firstIndex(where: { $0.trait > trait }), let face = SizedFont.systemFace(SystemRole(.regular, isItalic: role.isItalic), catalog) else { return nil }
-        let end = role.isItalic ? "Italic" : "", low = all[above - 1], high = all[above], factor = (trait - low.trait) / (high.trait - low.trait)
-        guard let from = face.tables.location(named: low.rawValue + end), let to = face.tables.location(named: high.rawValue + end) else {
-            return SizedFont(system: SystemRole(factor < 0.5 ? low : high, isItalic: role.isItalic), size: size, in: catalog).map(taking)
+        if let weight = SystemWeight(trait: trait) { return SizedFont(system: SystemRole(weight, isItalic: role.isItalic), size: size, width: systemWidth, in: catalog).map(taking) }
+        guard let above = all.firstIndex(where: { $0.trait > trait }), let face = SizedFont.systemFace(SystemRole(.regular, isItalic: role.isItalic), namedWidth, catalog) else { return nil }
+        let isWide = namedWidth != .regular, end = role.isItalic && !isWide ? "Italic" : "", low = all[above - 1], high = all[above], factor = (trait - low.trait) / (high.trait - low.trait)
+        guard let from = face.tables.location(named: namedWidth.part + low.rawValue + end), let to = face.tables.location(named: namedWidth.part + high.rawValue + end) else {
+            return SizedFont(system: SystemRole(factor < 0.5 ? low : high, isItalic: role.isItalic), size: size, width: systemWidth, in: catalog).map(taking)
         }
         let font = SizedFont(face.varied(from.merging(to) { $0 + ($1 - $0) * factor }), size: size)
         return taking(font).resized(to: size, in: catalog)
@@ -236,7 +291,7 @@ extension SizedFont {
     /// Another font with what goes with this one.
     private func taking(_ other: SizedFont) -> SizedFont {
         var font = self
-        (font.typeface, font.systemRole) = (other.typeface, other.systemRole)
+        (font.typeface, font.systemRole, font.systemWidth) = (other.typeface, other.systemRole, other.systemWidth)
         return font
     }
 
@@ -245,14 +300,16 @@ extension SizedFont {
     /// Whether it is the font of user interfaces at a place on its axes that has no name.
     /// QUIRK: such a one has names of its own that tell nothing of its place, and is made again by its name alone. Observed on macOS 27.0.1 with
     /// CTFontCreateCopyWithAttributes; checkSystemWeights pins it.
-    public var isAtUnnamedPlace: Bool { systemRole == nil && isTracked && systemFaceName == nil }
+    public var isAtUnnamedPlace: Bool { systemRole == nil && systemFaceName == nil && typeface.tables.postScriptName?.hasPrefix(".SFNS-") == true }
 
     /// The traits of such a place, whose weight is as far between two that have names as the place is.
     var placeTraits: FontTraits? {
         guard isAtUnnamedPlace, let place = typeface.location.variations[FontFile.tag("wght")] else { return nil }
+        let axis = FontFile.tag("wdth"), across = typeface.location.variations[axis]
+        let width = SystemWidth.allCases.first { across != nil && typeface.tables.location(named: $0.part + "Regular")?[axis] == across } ?? .regular
         let isItalic = typeface.traits.symbolic & FontTraits.italic != 0
         let known = SystemWeight.allCases.compactMap { weight in
-            typeface.tables.location(named: weight.rawValue + (isItalic ? "Italic" : ""))?[FontFile.tag("wght")].map { (place: $0, trait: weight.trait) }
+            typeface.tables.location(named: width.part + weight.rawValue + (isItalic ? "Italic" : ""))?[FontFile.tag("wght")].map { (place: $0, trait: weight.trait) }
         }
         guard let above = known.firstIndex(where: { $0.place >= place }), above > 0 else { return nil }
         let (low, high) = (known[above - 1], known[above])
@@ -265,10 +322,17 @@ extension SizedFont {
     // MARK: Tracking
 
     /// Whether its letters are set closer or further apart by its size.
-    /// QUIRK: only the font of user interfaces is, though others have the table for it. Observed on macOS 27.0.1, where the advances of Hoefler
-    /// Text and Apple Chancery grow with their sizes; checkTracking pins it.
-    private var isTracked: Bool { typeface.tables.postScriptName?.hasPrefix(".SFNS-") == true }
+    /// QUIRK: only the font of user interfaces is, and those that stand in for it, though others have the table for it. Observed on macOS 27.0.1,
+    /// where the advances of Hoefler Text, Apple Chancery and PingFang SC grow with their sizes; checkTracking and checkSystemFallback pin it.
+    var isTracked: Bool {
+        guard let name = typeface.tables.postScriptName, name.hasPrefix("."), !name.hasPrefix(".SFNSMono") else { return false }
+        return [".SF", ".PingFangUI", ".CJKSymbolsFallback"].contains(where: name.hasPrefix)
+    }
 
     /// How much further every letter moves the pen at this size than its glyph says, in points.
-    var tracking: Double { isTracked ? typeface.tables.tracking(at: size) * scale * matrix.a : 0 }
+    var tracking: Double {
+        // An emoji is laid out as large as the text, and is wider.
+        if let emoji { return ((emoji.side + emoji.room) * matrix.a).rounded() - size * matrix.a }
+        return isTracked ? typeface.tables.tracking(at: size) * scale * matrix.a : 0
+    }
 }
