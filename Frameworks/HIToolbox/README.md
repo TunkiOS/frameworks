@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,130 functions declared in the current SDK: those returning `OSStatus`
+- 1,124 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 898 functions the Swift
+It reports 0 missing and 0 extra on both; the 904 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -668,11 +668,20 @@ are filled there. Written:
   (`GetThemeScrollBarTrackRect`, `HitTestThemeScrollBarArrows`, and
   `DrawThemeScrollBarArrows`, whose arrows `DrawThemeTrack` draws);
 - window frames: `DrawThemeWindowFrame` with its title procedure,
-  `GetThemeWindowRegion`, `GetThemeWindowRegionHit`.
+  `GetThemeWindowRegion`, `GetThemeWindowRegionHit`;
+- theme text: GraphiteAppearance's `ThemeFont` names each font's size
+  and style (the family is the system font's here), and its `ThemeText`
+  breaks and cuts the text, which QuickDraw measures and draws in Mac OS
+  Roman in the current port. `GetThemeFont`, `UseThemeFont`,
+  `GetThemeTextDimensions` (the baseline is the first line's, from the
+  bottom of the last), `DrawThemeTextBox` (aligned and kept inside the
+  rectangle; a CGContext is refused with `paramErr`), `TruncateThemeText`
+  (at the end or, with `truncMiddle`, in the middle) and
+  `GetThemeTextShadowOutset` (no shadow).
 
 Not yet written: title bar widgets and scroll bar delimiters,
-`DrawThemeMenuBackground`, `ApplyThemeBackground`, theme text and
-fonts, cursors and sounds, and the theme collection calls.
+`DrawThemeMenuBackground`, `ApplyThemeBackground`, `DrawThemeTextBox`
+in a CGContext, cursors and sounds, and the theme collection calls.
 
 ### Original Event Manager
 
@@ -802,7 +811,7 @@ and regenerates.
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 261 (see [TextEdit](#textedit)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
-| Appearance | Appearance | about 44 (see [Appearance Manager](#appearance-manager)) |
+| Appearance | Appearance | about 38 (see [Appearance Manager](#appearance-manager)) |
 | Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 239 (see [Original Event Manager](#original-event-manager) and [Scrap Manager](#scrap-manager)) |
 | Undeclared | no header of the current SDK | 720 |
 
