@@ -938,7 +938,26 @@ SDK's do: `NSColor` and what names it, and the appearance customization members,
 are unavailable there; the toolbar item's image and tint, and the placeholders
 that name an image or a color, are of UIKit's types there; and the protocols
 the SDK leaves out on Catalyst are adopted under `#if !TARGET_OS_IPHONE`. The
-placeholder generator marks its declarations by the SDK's Catalyst scan.
+placeholder generator marks its declarations by the SDK's Catalyst scans:
+AppKit's, and UIKit's for the text system, which the SDK declares in UIKit on
+Catalyst, so that a text class keeps the protocols it adopts there.
 Catalyst programs still see more of the hand-written headers than the SDK
-shows them (most of AppKit is unavailable on Catalyst in the SDK); that is not
-counted above.
+shows them (most of AppKit is unavailable on Catalyst in the SDK), and less of
+21 classes Catalyst has from UIKit that the hand-written headers mark
+unavailable there (`NSTextLayoutFragment`, `NSTextElement`, `NSTextSelection`,
+the `NSCollectionLayout…` classes and others); neither is
+counted above. `Scripts/test-appkit-catalyst.sh` compiles `AppKit.h` for Mac
+Catalyst, as text and as a module, compiles `Tests/CatalystAdoptions.m` (the
+protocols the classes adopt there) against the SDK's headers and these, and
+runs `Tests/CatalystABI.m` (toolbar and Touch Bar items) there with the
+system's AppKit and with this one.
+
+One thing a Catalyst program cannot do yet is use these headers together with
+this repository's UIKit. The SDK's AppKit and UIKit take the text system, Auto
+Layout, the diffable snapshots and the other types they share from one set of
+declarations; here each framework declares and implements its own, and the
+two sets differ (members, attributes, adopted protocols), so a compiler shown
+both stops at more than 80 of them, and a process with both loaded has two
+classes of each name. Until the shared types have one home under both
+frameworks, UIKit's Catalyst additions to AppKit's classes (see UIKit's
+README) cannot be built over this AppKit.
