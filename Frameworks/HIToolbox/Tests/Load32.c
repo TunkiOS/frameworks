@@ -133,6 +133,13 @@ static Boolean TakeFirstEvent(DialogRef dialog, EventRecord *event, DialogItemIn
 }
 
 // Appearance procedures that count their calls.
+// Keeps a promised 'PICT' flavor with four bytes, counting the calls.
+static int promiseCalls;
+static OSStatus KeepPicture(ScrapRef scrap, ScrapFlavorType type, void *data) {
+    promiseCalls++;
+    return PutScrapFlavor(scrap, type, kScrapFlavorMaskNone, 4, data);
+}
+
 static int themeLabels, themeTitles, themeItems;
 static void CountButtonLabel(const Rect *bounds, ThemeButtonKind kind, const ThemeButtonDrawInfo *info, URefCon data,
                              SInt16 depth, Boolean isColor) {
@@ -1145,6 +1152,59 @@ int main(int argc, char **argv) {
             TEDispose(edit);
         }
         if (editWindow) DisposeWindow(editWindow);
+    }
+    {
+        // The clipboard's scrap: flavors, a promise kept, and TextEdit's
+        // private scrap through it.
+        ScrapRef clipboard = NULL;
+        ClearCurrentScrap();
+        GetCurrentScrap(&clipboard);
+        char scrapText[8] = { 0 };
+        Size scrapSize = 0, scrapRoom = sizeof scrapText;
+        OSStatus putText = PutScrapFlavor(clipboard, kScrapFlavorTypeText, kScrapFlavorMaskNone, 5, "hello");
+        OSStatus putAgain = PutScrapFlavor(clipboard, kScrapFlavorTypeText, kScrapFlavorMaskNone, 2, "hi");
+        GetScrapFlavorSize(clipboard, kScrapFlavorTypeText, &scrapSize);
+        GetScrapFlavorData(clipboard, kScrapFlavorTypeText, &scrapRoom, scrapText);
+        if (putText != noError || putAgain != -4989 || scrapSize != 5 || scrapRoom != 5 || memcmp(scrapText, "hello", 5) != 0
+            || PutScrapFlavor(NULL, kScrapFlavorTypeText, 0, 1, "x") != -4990) {
+            printf("PutScrapFlavor: the clipboard's text is wrong\n");
+            failures++;
+        }
+        unsigned char picture[4] = { 1, 2, 3, 4 }, pictureOut[4] = { 0 };
+        Size pictureRoom = sizeof pictureOut;
+        PutScrapFlavor(clipboard, kScrapFlavorTypePicture, kScrapFlavorMaskNone, kScrapFlavorSizeUnknown, NULL);
+        OSStatus unkept = GetScrapFlavorData(clipboard, kScrapFlavorTypePicture, &pictureRoom, pictureOut);
+        SetScrapPromiseKeeper(clipboard, KeepPicture, picture);
+        pictureRoom = sizeof pictureOut;
+        GetScrapFlavorData(clipboard, kScrapFlavorTypePicture, &pictureRoom, pictureOut);
+        UInt32 flavorCount = 0, listed = 4;
+        ScrapFlavorInfo flavorList[4];
+        GetScrapFlavorCount(clipboard, &flavorCount);
+        GetScrapFlavorInfoList(clipboard, &listed, flavorList);
+        if (unkept != -4993 || promiseCalls != 1 || pictureRoom != 4 || memcmp(pictureOut, picture, 4) != 0 || flavorCount != 2
+            || listed != 2 || flavorList[0].flavorType != kScrapFlavorTypeText || flavorList[1].flavorType != kScrapFlavorTypePicture) {
+            printf("SetScrapPromiseKeeper: the promise is wrong\n");
+            failures++;
+        }
+        // TextEdit's private scrap goes out to the clipboard and comes back.
+        TESetScrapLength(0);
+        OSStatus fromScrap = TEFromScrap();
+        long fromLength = TEGetScrapLength();
+        Handle teScrap = TEScrapHandle();
+        ClearCurrentScrap();
+        OSStatus toScrap = TEToScrap();
+        scrapSize = 0;
+        GetCurrentScrap(&clipboard);
+        GetScrapFlavorSize(clipboard, kScrapFlavorTypeText, &scrapSize);
+        if (fromScrap != noError || fromLength != 5 || memcmp(*teScrap, "hello", 5) != 0 || toScrap != noError || scrapSize != 5) {
+            printf("TEFromScrap: the private scrap is wrong\n");
+            failures++;
+        }
+        ClearCurrentScrap();
+        if (TEFromScrap() != -102) {
+            printf("TEFromScrap: an empty clipboard is not noTypeErr\n");
+            failures++;
+        }
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
