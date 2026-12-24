@@ -116,6 +116,34 @@ func runAlignmentNumberingTests() {
           "QUIRK: a label reads iOS order; an unknown number is cut to four bits of Core Text order, natural when nothing is left")
     check(alignments.allSatisfy { reread(label($0)) { $0["UITextAlignment"] = nil }?.textAlignment == .left }, "QUIRK: a label without an alignment is left aligned")
 
+    // Text fields, search fields and text views write iOS order too, and read it back by name.
+    let field = { (alignment: NSTextAlignment) -> UITextField in let field = UITextField(); field.text = "x"; field.textAlignment = alignment; return field }
+    let searchField = { (alignment: NSTextAlignment) -> UISearchTextField in let field = UISearchTextField(); field.textAlignment = alignment; return field }
+    let textView = { (alignment: NSTextAlignment) -> UITextView in let view = UITextView(); view.text = "x"; view.textAlignment = alignment; return view }
+    check(alignments.map { ArchiveRecorder.written(field($0))["UITextAlignment"] as? Int } == [0, 1, 2, 3, 4], "a text field writes its alignment in iOS order")
+    check(alignments.map { ArchiveRecorder.written(searchField($0))["UITextAlignment"] as? Int } == [0, 1, 2, 3, 4], "a search field writes its alignment in iOS order")
+    check(alignments.map { ArchiveRecorder.written(textView($0))["UITextAlignment"] as? Int } == [0, 1, 2, 3, 4], "a text view writes its alignment in iOS order")
+    check(alignments.map { archived(field($0), "UITextAlignment") as? Int } == [0, 1, 2, 3, 4], "and so it is in a keyed archive")
+    check(alignments.allSatisfy { archivedRoundTrip(field($0))?.textAlignment == $0 && archivedRoundTrip(textView($0))?.textAlignment == $0 },
+          "a text field and a text view come back with their alignment")
+    let numbers = [0, 1, 2, 3, 4, 16, 17, 18, 19, 20, 256, 257]
+    let named: [NSTextAlignment] = [.left, .center, .right, .justified, .natural, .left, .right, .center, .justified, .natural, .left, .right]
+    check(numbers.map { UITextField(coder: ArchiveTable(["UITextAlignment": $0]))?.textAlignment } == named,
+          "QUIRK: a text field reads iOS order, and past four bits the number wraps in Core Text order")
+    check(numbers.map { UITextView(coder: ArchiveTable(["UITextAlignment": $0]))?.textAlignment } == named, "QUIRK: so does a text view")
+    check(numbers.map { UISearchTextField(coder: ArchiveTable(["UITextAlignment": $0]))?.textAlignment } == named, "QUIRK: and a search field")
+    let odd = [5, 6, 15, 21, -1, 255]
+    check(odd.map { UITextField(coder: ArchiveTable(["UITextAlignment": $0]))?.textAlignment.rawValue } == [5, 6, 15, 5, 15, 15],
+          "QUIRK: a text field keeps a number with no name, cut to four bits, where a label reads natural")
+    check(odd.map { UITextView(coder: ArchiveTable(["UITextAlignment": $0]))?.textAlignment.rawValue } == [5, 6, 15, 5, 15, 15], "QUIRK: so does a text view")
+    check(UITextField(coder: ArchiveTable([:]))?.textAlignment == .natural && UITextView(coder: ArchiveTable([:]))?.textAlignment == .natural,
+          "without an alignment a text field and a text view stay natural")
+    for (number, alignment) in [(1, NSTextAlignment.center), (2, .right)] {
+        let style = UITextView(coder: ArchiveTable(["UITextAlignment": number, "UIText": "abc"]))?.attributedText?
+            .attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+        check(style?.alignment == alignment, "a text view's paragraph style has the alignment read: \(number)")
+    }
+
     // Paragraph styles write NSAlignment in Core Text order, and none when left aligned.
     let style = { (alignment: NSTextAlignment) -> NSParagraphStyle in let style = NSMutableParagraphStyle(); style.alignment = alignment; return style }
     check(alignments.map { archived(style($0), "NSAlignment") as? Int } == [nil, 2, 1, 3, 4], "a paragraph style writes Core Text order")
