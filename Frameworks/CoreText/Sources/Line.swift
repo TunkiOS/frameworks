@@ -41,8 +41,8 @@ final class NativeLine: NSObject {
             if run.drawLines(in: context) { hasLines = true }
         }
         // QUIRK: the text position is then at the line's end, but where it was if lines were drawn under or through the text. Observed on
-        // macOS 27.0.1 with 24 lines drawn in a bitmap; checkDrawing pins it.
-        guard !hasLines else { return }
+        // macOS 27.0.1 with 24 lines drawn in a bitmap; checkDrawing pins it. Nor does vertical text move it; checkVerticalForms pins that.
+        guard !hasLines, !runs.contains(where: \.run.isVertical) else { return }
         let place = context.textPlace
         context.moveText(to: CGPoint(x: place.x + line.width, y: place.y))
     }
