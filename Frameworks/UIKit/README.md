@@ -833,6 +833,23 @@ are left: AppKit's `NSToolbarItemIdentifier` constants). What the SDK makes
 unavailable on Mac Catalyst is built for it here, so that unavailability is
 left out.
 
+The attributes that decide how Swift isolates and imports a declaration come
+from the same parse: `NS_SWIFT_UI_ACTOR`, `NS_SWIFT_NONISOLATED`,
+`NS_SWIFT_SENDABLE`, `NS_SWIFT_DISABLE_ASYNC`, `NS_SWIFT_ASYNC_NAME` and the
+like on classes, protocols, members and constants, and `NS_NOESCAPE` on a
+parameter. A member of a main-actor category of a class that is not on the
+main actor (the accessibility categories of `NSObject`) carries the attribute
+itself, because the generated category is one per class. The compiler's type
+of a block does not say where an attribute stood inside its declarator, so
+those (`void (^NS_SWIFT_UI_ACTOR handler)(void)`, `void (NS_NOESCAPE ^)(void)`)
+are placed from the SDK's declaration, found by the header and line of its
+reference scan record, as a block property's parameter names are; one that
+cannot be placed is counted and listed in
+`.build/uikit-declared-unsupported.txt` (none now).
+`Tests/Headers/IsolationAttributes.swift` pins the diagnostics Swift gives
+for them, against the SDK's UIKit and this one, and
+`Tests/IsolationAttributeTests.swift` what a program sees.
+
 `Scripts/sync-header-availability.py` does the same for the hand-written
 headers: it rewrites their iOS and Mac Catalyst availability from a coverage
 report and lists what it cannot place.
@@ -1515,11 +1532,6 @@ why:
   `NSToolbar…SidebarTrackingSeparatorItemIdentifier` constants are
   `NSString *` where the SDK has AppKit's `NSToolbarItemIdentifier`;
   `UIResponder` does not adopt AppKit's `NSTouchBarProvider`.
-- **Block types the generator writes from the compiler's type.**
-  `NSObject.accessibilityExpandedStatusBlock` is generated, and the SDK has
-  `NS_SWIFT_UI_ACTOR` inside its block type, which the generator does not
-  write yet. The generator now takes a block property's parameter names from
-  the SDK's declaration, so `progressHandler` keeps its `progress`.
 
 Where the SDK declares a member non-null but the system answers nil, the
 member is declared in a category with the SDK's type, and the class's own

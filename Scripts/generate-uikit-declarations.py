@@ -15,7 +15,10 @@ and the project's own hand-written headers do not is turned into:
 
 Declarations get the Swift names the SDK's headers and API notes give
 them (NS_SWIFT_NAME, NS_REFINED_FOR_SWIFT), so that UIKit's Swift API can be
-written over them. A settable property is plain storage. A method or function that has no
+written over them, and the attributes that decide how Swift isolates and
+imports them (NS_SWIFT_UI_ACTOR, NS_SWIFT_SENDABLE, NS_SWIFT_DISABLE_ASYNC
+and the like, on a declaration or inside a block's declarator, and
+NS_NOESCAPE). A settable property is plain storage. A method or function that has no
 behavior yet stops the program with a message that names it. The
 constants' values come from `--values`, a table recorded by reading the
 exported constants of the system's own library.
@@ -409,16 +412,75 @@ def read_api_notes():
     return notes
 
 
+# The macros Foundation gives the attributes Swift reads for isolation and
+# sendability, by the text of the attribute in the compiler's dump.
+SWIFT_ATTRIBUTE_MACROS = {
+    "@MainActor": "NS_SWIFT_UI_ACTOR",
+    "@Sendable": "NS_SWIFT_SENDABLE",
+    "~Sendable": "NS_SWIFT_SUPPRESS_SENDABLE",
+    "@_nonSendable": "NS_SWIFT_NONSENDABLE",
+    "nonisolated": "NS_SWIFT_NONISOLATED",
+    "nonisolated(unsafe)": "NS_SWIFT_NONISOLATED_UNSAFE",
+    "sending": "NS_SWIFT_SENDING",
+}
+SWIFT_ASYNC_MACROS = {"NotSwiftPrivate": "NS_SWIFT_ASYNC", "SwiftPrivate": "NS_REFINED_FOR_SWIFT_ASYNC"}
+SWIFT_ASYNC_ERROR_MACROS = {"NonZeroArgument": "NS_SWIFT_ASYNC_THROWS_ON_TRUE",
+                            "ZeroArgument": "NS_SWIFT_ASYNC_THROWS_ON_FALSE"}
+
+
+def swift_attribute_macro(kind, line):
+    """The macro that writes an attribute node of the compiler's dump again,
+    or None for one that is inherited from another declaration, or that has
+    no macro."""
+    tail = re.sub(r"^.*?<(?:[^<>]|<[^<>]*>)*>\s*", "", line.split(kind, 1)[1]).strip()
+    words = tail.split()
+    if words[:1] in (["Inherited"], ["Implicit"]):
+        return None
+    if kind == "SwiftAttrAttr":
+        text = re.fullmatch(r'"(.*)"', tail)
+        if not text:
+            return None
+        text = text.group(1)
+        unavailable = re.fullmatch(r'@_unavailableFromAsync\(message: "(.*)"\)', text)
+        if unavailable:
+            # the dump prints the message's characters, not its literal
+            message = unavailable.group(1).replace("\\", "\\\\").replace('"', '\\"')
+            return f'NS_SWIFT_UNAVAILABLE_FROM_ASYNC("{message}")'
+        return SWIFT_ATTRIBUTE_MACROS.get(text)
+    if kind == "SwiftAsyncAttr":
+        if words == ["None"]:
+            return "NS_SWIFT_DISABLE_ASYNC"
+        if len(words) == 2 and words[0] in SWIFT_ASYNC_MACROS:
+            return f"{SWIFT_ASYNC_MACROS[words[0]]}({words[1]})"
+    if kind == "SwiftAsyncNameAttr":
+        name = re.fullmatch(r'"(.*)"', tail)
+        return f"NS_SWIFT_ASYNC_NAME({name.group(1)})" if name else None
+    if kind == "SwiftAsyncErrorAttr":
+        if words[:1] == ["None"]:
+            return "NS_SWIFT_ASYNC_NOTHROW"
+        if len(words) == 2 and words[0] in SWIFT_ASYNC_ERROR_MACROS:
+            return f"{SWIFT_ASYNC_ERROR_MACROS[words[0]]}({words[1]})"
+    if kind == "SwiftErrorAttr" and words == ["None"]:
+        return "NS_SWIFT_NOTHROW"
+    return None
+
+
 def read_header_swift_names():
     """The same, from the attributes the SDK's headers write on their
-    declarations (NS_SWIFT_NAME, NS_REFINED_FOR_SWIFT), read from the
-    compiler's dump of the parsed headers."""
+    declarations (NS_SWIFT_NAME, NS_REFINED_FOR_SWIFT, and under
+    "SwiftAttributes" the macros of the isolation, sendability and async
+    attributes), read from the compiler's dump of the parsed headers. A
+    member of a category that is on the main actor, in a class that is not,
+    has the attribute itself: the categories are not kept apart here."""
     import subprocess
     arguments = sdk.TARGETS["arm64-ios"].clang_arguments()
     with tempfile.TemporaryDirectory(prefix="uikit-swift-names-") as directory:
         path = pathlib.Path(directory) / "names.m"
         path.write_text("#import <UIKit/UIKit.h>\n")
+        # Foundation leaves its sendability macros empty unless the compiler
+        # says it reads them, as Swift's does when it imports the headers.
         dump = subprocess.run(["xcrun", "clang", "-x", "objective-c", "-fsyntax-only", "-fobjc-arc", "-w",
+                               "-D__SWIFT_ATTR_SUPPORTS_SENDABLE_DECLS=1", "-D__SWIFT_ATTR_SUPPORTS_SENDING=1",
                                *arguments, "-Xclang", "-ast-dump", "-fno-color-diagnostics", str(path)],
                               capture_output=True, text=True).stdout
     notes = {"types": {}, "members": {}, "globals": {}}
@@ -441,6 +503,13 @@ def read_header_swift_names():
                     if name:
                         parent[1]["SwiftName"] = name.group(1)
             continue
+        if kind in ("SwiftAttrAttr", "SwiftAsyncAttr", "SwiftAsyncNameAttr", "SwiftAsyncErrorAttr", "SwiftErrorAttr"):
+            macro = swift_attribute_macro(kind, line)
+            if macro and parent and parent[1] is not None and depth == parent[0] + 1:
+                attributes = parent[1].setdefault("SwiftAttributes", [])
+                if macro not in attributes:
+                    attributes.append(macro)
+            continue
         if kind == "ObjCInterface" and parent and parent[2] == "?":
             owner = re.search(r"'(\w+)'\s*$", line)
             stack[-1] = (parent[0], parent[1], owner.group(1) if owner else None)
@@ -457,6 +526,7 @@ def read_header_swift_names():
                 owner = f"<{name.group(1)}>"
         elif kind == "ObjCCategoryDecl":
             owner = "?"
+            record = {"category": True}
         elif kind in ("ObjCMethodDecl", "ObjCPropertyDecl") and parent and parent[2] not in (None, "?"):
             if kind == "ObjCMethodDecl":
                 selector = re.search(r"\s([+-]) (\S+) '", head)
@@ -467,6 +537,13 @@ def read_header_swift_names():
                 if prop:
                     sign = "+" if " class " in head.split("'")[-1] + " " else "-"
                     record = notes["members"].setdefault((parent[2], sign, prop.group(1)), {})
+            ui_actor = SWIFT_ATTRIBUTE_MACROS["@MainActor"]
+            container = parent[1] or {}
+            if (record is not None and container.get("category")
+                    and ui_actor in container.get("SwiftAttributes", [])
+                    and ui_actor not in (notes["types"].get(parent[2]) or {}).get("SwiftAttributes", [])
+                    and ui_actor not in record.get("SwiftAttributes", [])):
+                record.setdefault("SwiftAttributes", []).append(ui_actor)
         elif kind in ("FunctionDecl", "VarDecl", "EnumConstantDecl") and depth <= 1 + (kind == "EnumConstantDecl"):
             name = re.search(r"\s(\w+) '", head)
             if name:
@@ -501,7 +578,8 @@ def read_sdk_declarations():
     """{"members": {(owner, sign, name): record}, "globals": {name: record},
     "classes": set, "protocols": set}. A method's record has "returns" and
     "params" [(name, type)]; a property's has "type"; a function's has
-    "returns" and "params"; a variable's has "type"."""
+    "returns" and "params"; a variable's has "type". "noescape" has the
+    indexes of a method's or function's NS_NOESCAPE parameters."""
     import subprocess
     arguments = sdk.TARGETS["arm64-ios"].clang_arguments()
     with tempfile.TemporaryDirectory(prefix="uikit-sdk-declarations-") as directory:
@@ -577,6 +655,10 @@ def read_sdk_declarations():
                 words = [w for w in words if w not in ("used", "referenced", "invalid")]
                 parent[2]["params"].append((words[-1] if words else None, mm.group(2)))
             continue
+        elif kind == "NoEscapeAttr" and parent[2] is not None and parent[2].get("params") and depth == parent[0] + 2:
+            # NS_NOESCAPE, on the parameter read just before it
+            parent[2].setdefault("noescape", set()).add(len(parent[2]["params"]) - 1)
+            continue
         stack.append((depth, owner, record))
     return found
 
@@ -634,6 +716,15 @@ def resolvable(t, known):
             continue
         return False
     return True
+
+
+def noescape_types(record, types):
+    """The parameter types of a method or function, with NS_NOESCAPE before
+    those the SDK marks so and whose block type is a named one. One written
+    out has the attribute inside its declarator, where
+    with_block_attributes puts it."""
+    marked = record.get("noescape", ())
+    return [f"NS_NOESCAPE {t}" if k in marked and "(^" not in t else t for k, t in enumerate(types)]
 
 
 def declarator(t, name):
@@ -702,6 +793,15 @@ for _platform in ("ios", "maccatalyst"):
         REFERENCE_SCANS[_platform] = pathlib.Path(sys.argv[sys.argv.index(f"--reference-{_platform}") + 1])
 
 
+# Where the headers a reference scan read are: its records name a header and
+# a line there.
+REFERENCE_HEADERS = {
+    "ios": sdk.TARGETS["arm64-ios"].sdk / "System/Library",
+    "maccatalyst": sdk.TARGETS["arm64-maccatalyst"].sdk / "System/iOSSupport/System/Library",
+}
+reference_platforms = {}   # USR -> the platform whose scan its record is from
+
+
 def load_references():
     out = {"ios": {}, "maccatalyst": {}}
     records = {}
@@ -710,6 +810,7 @@ def load_references():
             print(f"no reference scan at {path}: declarations get no {platform} availability", file=sys.stderr)
             continue
         for d in json.load(open(path))["declarations"]:
+            reference_platforms.setdefault(d["usr"], platform)
             records.setdefault(d["usr"], d)
             entry = None
             for a in d.get("availability") or []:
@@ -721,6 +822,93 @@ def load_references():
 
 reference_availability, reference_records = load_references()
 reference_cases = {d["name"]: u for u, d in reference_records.items() if d["kind"] == "enum.case"}
+
+
+_header_texts = {}
+
+
+def sdk_header_text(platform, header):
+    """A header of the SDK's UIKit without its comments, each line still at
+    its own number, or None when there is no such header."""
+    key = (platform, header)
+    if key not in _header_texts:
+        text = None
+        for folder in ("Frameworks/UIKit.framework/Headers", "SubFrameworks/UIUtilities.framework/Headers"):
+            path = REFERENCE_HEADERS[platform] / folder / header
+            if path.exists():
+                raw = path.read_text(encoding="utf-8", errors="replace")
+                # A block comment keeps its line breaks, so that the lines after it keep their numbers.
+                raw = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n") or " ", raw, flags=re.S)
+                text = re.sub(r"//[^\n]*", "", raw)
+                break
+        _header_texts[key] = text
+    return _header_texts[key]
+
+
+def sdk_statement(usr):
+    """The SDK's own text of a declaration, from the line its reference
+    record names to the semicolon that ends it, or None. Only the attributes
+    inside its block declarators are read from it."""
+    record = reference_records.get(usr)
+    if not record or not record.get("header") or not record.get("line"):
+        return None
+    text = sdk_header_text(reference_platforms[usr], record["header"])
+    if text is None:
+        return None
+    lines = text.split("\n")[record["line"] - 1:]
+    statement = "\n".join(lines).split(";", 1)[0]
+    # The record's name is a property's or function's name, or a selector.
+    first = record["name"].split(":")[0]
+    return statement if re.search(r"\b%s\b" % re.escape(first), statement) else None
+
+
+# What may stand inside a block's declarator beside its nullability and name.
+BLOCK_ATTRIBUTE = re.compile(r"NS_NOESCAPE|CF_NOESCAPE|NS_SWIFT_[A-Z_]+")
+block_attribute_misses = []
+
+
+def block_declarators(text):
+    """The spans of the block declarators of a declaration, `(^)`, `(^name)`
+    and `(NS_NOESCAPE ^ _Nullable)` alike, in the order they are written."""
+    return list(re.finditer(r"\(\s*((?:[A-Za-z_]\w*\s+)*)\^\s*((?:[A-Za-z_]\w*\s*)*)\)", text))
+
+
+def with_block_attributes(text, usr, described):
+    """A declaration with the attributes the SDK writes inside its block
+    declarators: NS_NOESCAPE before the caret, and after it (and after the
+    nullability) what Swift reads for the block's own isolation and
+    sendability, NS_SWIFT_UI_ACTOR and NS_SWIFT_SENDABLE. The compiler's type
+    of a declaration does not say where such an attribute was written, so
+    they are read from the SDK's declaration: its block declarators and ours
+    are in the same order."""
+    ours = block_declarators(text)
+    if not ours:
+        return text
+    statement = sdk_statement(usr)
+    theirs = block_declarators(statement) if statement else []
+    if len(ours) != len(theirs):
+        if statement is None or any(BLOCK_ATTRIBUTE.search(m.group(0)) for m in theirs):
+            block_attribute_misses.append(described)
+        return text
+    out, end = [], 0
+    for mine, sdk_one in zip(ours, theirs):
+        attributes = [w for w in (sdk_one.group(1) + " " + sdk_one.group(2)).split() if BLOCK_ATTRIBUTE.fullmatch(w)]
+        escaping = [a for a in attributes if a.endswith("NOESCAPE")]
+        swift = [a for a in attributes if not a.endswith("NOESCAPE")]
+        words = mine.group(2).split()
+        nullability = [w for w in words if w in ("_Nonnull", "_Nullable", "_Null_unspecified")]
+        names = [w for w in words if w not in nullability]
+        out.append(text[end:mine.start()])
+        end = mine.end()
+        if not attributes or mine.group(1).strip():
+            out.append(mine.group(0))
+            continue
+        before = "NS_NOESCAPE " if escaping else ""
+        after = " ".join(swift + names)
+        if nullability:
+            after = " ".join([""] + nullability + ([after] if after else []))
+        out.append(f"({before}^{after})")
+    return "".join(out) + text[end:]
 
 
 def usr_of(kind, owner, sign, name):
@@ -794,7 +982,9 @@ for _t in typedefs:
 
 
 def swift_attributes(keys, existing=""):
-    """The attributes that give a declaration the Swift spelling of the API notes."""
+    """The attributes that give a declaration the Swift spelling of the API
+    notes, and those the SDK's headers write for Swift's isolation,
+    sendability and async forms."""
     if not keys:
         return ""
     out = ""
@@ -803,6 +993,9 @@ def swift_attributes(keys, existing=""):
         out += f" NS_SWIFT_NAME({name})"
     if keys.get("SwiftPrivate") == "true" and "NS_REFINED_FOR_SWIFT" not in existing and "swift_private" not in existing:
         out += " NS_REFINED_FOR_SWIFT"
+    for macro in keys.get("SwiftAttributes", []):
+        if not re.search(r"\b%s\b" % re.escape(macro.split("(")[0]), existing):
+            out += " " + macro
     return out
 
 
@@ -1212,6 +1405,7 @@ def sdk_method_decl(owner, sign, sel, encoding=""):
     types = [clean_type(t) for _, t in record["params"]]
     if not all(resolvable(t, known_names) for t in [ret] + types):
         return None
+    types = noescape_types(record, types)
     marks = inout_parameters(encoding)
     if len(marks) == len(types):
         types = ["inout " + t if mark and not t.startswith("inout ") else t for t, mark in zip(types, marks)]
@@ -1229,6 +1423,8 @@ def member_method(owner, sign, sel, entry):
         ret, args = method_parts(sign, sel, entry)
         decl = selector_decl(sign, sel, ret, args)
         typed_fallbacks.append(f"method {sign}[{owner} {sel}]")
+    else:
+        decl = with_block_attributes(decl, usr, f"method {sign}[{owner} {sel}]")
     return decl, usr
 
 
@@ -1304,6 +1500,7 @@ def emit_property(owner, name, entry, is_proto, is_category):
         if {"nullable", "nonnull", "null_resettable", "null_unspecified"} & set(attrs):
             written = strip_top_nullability(written)
         text = name_block_parameters(declarator(written, name), name, reference)
+        text = with_block_attributes(text, usr, f"property {sign}[{key_owner} {name}]")
         signature_type = written
     else:
         text = named(t, name)
@@ -1733,8 +1930,11 @@ def sdk_function(n):
         ptype = clean_type(ptype)
         if not resolvable(ptype, known_names):
             return None
+        if k in record.get("noescape", ()) and "(^" not in ptype:
+            ptype = f"NS_NOESCAPE {ptype}"
         params.append(declarator(ptype, pname or f"a{k}"))
-    return f"{typed(ret)}{n}({', '.join(params) or 'void'})"
+    return with_block_attributes(f"{typed(ret)}{n}({', '.join(params) or 'void'})",
+                                 usr_of("function", None, None, n), f"function {n}")
 
 
 for n, e in sorted(functions.items()):
@@ -1895,5 +2095,8 @@ print(f"classes {len(class_blocks)} protocols {len(protocol_order)} enum blocks 
       f" data {len(data_decl)} functions {len(func_decl)}")
 print(f"unsupported {len(unsupported)}, skipped {len(skipped)}, "
       f"written from type encodings {len(typed_fallbacks)}")
+if block_attribute_misses:
+    print(f"block attributes not placed {len(block_attribute_misses)}")
 with open(root / ".build/uikit-declared-unsupported.txt", "w") as f:
-    f.write("\n".join(unsupported + skipped + ["from the type encoding: " + d for d in typed_fallbacks]))
+    f.write("\n".join(unsupported + skipped + ["from the type encoding: " + d for d in typed_fallbacks]
+                      + ["block attributes not placed: " + d for d in block_attribute_misses]))
