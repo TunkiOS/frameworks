@@ -6,20 +6,28 @@ the program when called.
 ## What is here
 
 - 12 headers, with the declarations the SDK fixes.
-- 288 functions with behavior, in plain C with no vector instructions of their own:
-  - `Sources/Buffers.c`: `vImageBuffer_Init`, copying, channel permutes, and three channels to four and back.
-  - `Sources/Alpha.c`: premultiplying and its reverse, and the blends.
-  - `Sources/Conversion.c`: between 8-bit, 16-bit, half and float pixels, the packed 16-bit formats, 1-, 2- and
+- 288 functions with behavior, in Swift, with no vector instructions of their own. The work is in the
+  `vImagePrivate` module (`Private/Sources/vImagePrivate`), which uses nothing of the system and builds on Linux;
+  `Sources` holds the C functions, each a few lines that check its arguments and call the module:
+  - `Buffers.swift`: `vImageBuffer_Init`, copying, channel permutes, and three channels to four and back.
+  - `Alpha.swift`: premultiplying and its reverse, and the blends.
+  - `Conversion.swift`: between 8-bit, 16-bit, half and float pixels, the packed 16-bit formats, 1-, 2- and
     4-bit planes, channel extraction and overwriting, table lookups, flattening, and Y'CbCr 4:2:0 to ARGB.
-  - `Sources/Convolution.c`: convolution with integer and float kernels, with a bias, box and tent blurs, and
+  - `Convolution.swift`: convolution with integer and float kernels, with a bias, box and tent blurs, and
     separable kernels.
-  - `Sources/Geometry.c`: reflection, quarter turns, rotation, scaling, shears, and affine and perspective warps.
-  - `Sources/Histogram.c`: histograms, equalization, specification and contrast stretch.
-  - `Sources/Morphology.c`: dilate, erode, max and min.
-  - `Sources/Transform.c`: matrix multiplication, gamma, piecewise polynomials, lookup tables with and without
+  - `Geometry.swift`: reflection, quarter turns, rotation, scaling, shears, and affine and perspective warps.
+  - `Histogram.swift`: histograms, equalization, specification and contrast stretch.
+  - `Morphology.swift`: dilate, erode, max and min.
+  - `Transform.swift`: matrix multiplication, gamma, piecewise polynomials, lookup tables with and without
     interpolation, tables of several dimensions, and flood fill.
-  - `Sources/ImageFormats.c`: converters between `vImage_CGImageFormat`s and Core Video formats
-    (`vImageConvert_AnyToAny`), buffers from and to `CGImage` and `CVPixelBuffer`, and `vImageCVImageFormat`.
+  - `ImageFormats.swift` and `ImageObjects.swift`: converters between `vImage_CGImageFormat`s and Core Video
+    formats (`vImageConvert_AnyToAny`), buffers from and to `CGImage` and `CVPixelBuffer`, and
+    `vImageCVImageFormat`. The module's `ImageFormats.swift` has the pixel work; what reads a colour space, an
+    image or a pixel buffer is here.
+- Three files of C, for what Swift can't say:
+  - `Constants.c`: the exported matrices, which are data.
+  - `ArrayParameters.c`: the two functions that take a pointer to arrays of floats.
+  - `ReferenceCounts.c`: retain and release of converters and `vImageCVImageFormat`s, which Swift doesn't import.
 - Placeholders for the other 298 functions (`Sources/Placeholders.m`).
 - The four Y'CbCr matrices, with the values of ITU-R BT.601 and BT.709. `kvImageDecodeArray_16Q12Format` has no
   value yet.
@@ -35,7 +43,7 @@ the program when called.
 
 ## Differences
 
-- Every operation is done pixel by pixel in floating point or exact integers. Apple's results for blends, blurs,
+- Every operation is done pixel by pixel in floating point or exact integers, on one thread. Apple's results for blends, blurs,
   resampling and gamma can differ by one or two in 255; the tests allow for that where it happens.
 - Scaling averages the source area under each destination pixel, and rotation, shears and warps interpolate between
   the four nearest pixels, whatever resampling filter is asked for. Apple's uses a Lanczos filter.
@@ -62,6 +70,7 @@ from primaries (`vImageCreateRGBColorSpaceWithPrimariesAndTransferFunction`,
 ## Checking
 
 ```sh
+swift test --filter vImagePrivateTests
 TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh vImage
 Scripts/check-scaffold.py vImage
 ```
