@@ -136,5 +136,8 @@ MainActor.assumeIsolated { runGeometryFunctionNameTests() }
 runAlignmentNumberingTests()
 runIsolationAttributeTests()
 MainActor.assumeIsolated { runCategoryPlacementTests() }
+MainActor.assumeIsolated { runDiffableHandlersReflectionTests() }
+runImageReaderReflectionTests()
+MainActor.assumeIsolated { runArrangementStorageTests() }
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
