@@ -185,9 +185,9 @@ static long ThinFrameDefinition(short varCode, WindowRef window, short message, 
 int main(int argc, char **argv) {
     (void)argc;
     int failures = 0;
-    OSStatus status = RegisterAppearanceClient();
+    OSStatus status = HMHideTag();
     if (status != -4) {
-        printf("RegisterAppearanceClient: %d, expected unimpErr\n", (int)status);
+        printf("HMHideTag: %d, expected unimpErr\n", (int)status);
         failures++;
     }
     if (kHIViewWindowZoomBoxID.signature != 0) {
