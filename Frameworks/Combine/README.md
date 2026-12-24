@@ -1,6 +1,6 @@
 # Combine
 
-The Swift overlay of the `Combine` module: publishers and subscribers,
+The `Combine` framework, which is Swift alone: publishers and subscribers,
 `Subject`s (`PassthroughSubject`, `CurrentValueSubject`), `Future`,
 `Just`, `Record`, `Deferred`, `Empty`, `Fail`, the `Publishers` operators
 (`map`, `filter`, `flatMap`, `merge`, `zip`, `combineLatest`, `throttle`,
@@ -33,11 +33,12 @@ Changes made for compatibility with the SDK's binary interface:
 - `Result.Publisher` and `Optional.Publisher` are nested where the SDK
   nests them.
 
-Changes made to build with `Scripts/build-overlay.sh`:
+Changes made to build as a framework:
 
-- `include/` holds the helper header and its module map, plus an empty
-  header that makes `Combine` a module the build can import underneath the
-  Swift one.
+- `InternalHeaders/` holds the helper header and its module map. They are
+  on the compiler's path only, and the Swift sources import the module for
+  their implementation only (`@_implementationOnly`), so a program that
+  imports Combine needs neither.
 - `Sources/CombineHelpers.c` implements the helper functions the header
   declares (identifiers, the two lock types, the debugger break) with
   `os_unfair_lock` and `pthread`, because the build compiles C but not C++.
@@ -46,19 +47,30 @@ Changes made to build with `Scripts/build-overlay.sh`:
 
 ## Building
 
-It is compiled as the module `Combine`:
+    FRAMEWORK_TARGET=arm64-apple-macos15.0 Scripts/build-implemented-framework.sh Combine <output directory>
 
-    OVERLAY_TARGET=x86_64-apple-macos15.0 Scripts/build-overlay.sh Combine <output directory>
+writes `Combine.framework`, with the Swift module inside and the install
+name the SDK's stub has:
+`/System/Library/Frameworks/Combine.framework/Versions/A/Combine` on macOS
+and Mac Catalyst, `/System/Library/Frameworks/Combine.framework/Combine`
+on iOS and its simulator. It builds for all of them, on x86_64 and arm64.
 
-which writes `libswiftCombine.dylib`, installed as
-`/usr/lib/swift/libswiftCombine.dylib`. It builds for macOS (x86_64 and
-arm64), iOS, and the iOS simulator.
+`Tests/` is written with Swift Testing. Each test states what the system's
+Combine was seen to do, and passes against this one.
 
 ## What is missing
 
-The SDKs installed here carry neither a `Combine.swiftinterface` nor a
-`libswiftCombine.tbd`, so the exported symbols could not be compared with
-`Scripts/check-overlay.sh`, and the declarations have not been checked
-against the SDK's interface in this repository. Operators the SDK has and
-OpenCombine lacks, or declares differently, will show up as missing symbols
-once a reference is available.
+Compared with the macOS SDK's stub of Combine (arm64), with
+
+    CHECK_ARCH=arm64 Scripts/check-overlay.sh <output directory>/Combine.framework/Combine \
+        "$(xcrun --sdk macosx --show-sdk-path)/System/Library/Frameworks/Combine.framework/Combine.tbd"
+
+182 of the stub's 2,129 Swift symbols are not exported here; the command
+lists them. Most are members OpenCombine does not have or declares
+differently: `Publishers.Label` and `Publisher.label`, `Published`'s and
+`_ObservableObjectProperty`'s `objectWillChange`, the box classes behind
+`AnyPublisher` and `AnySubscriber`, `CombineIdentifier.value`, and one or
+two symbols each of some thirty publishers.
+
+It also exports what the stub does not: six Swift symbols, and the eleven
+`opencombine_` helper functions.
