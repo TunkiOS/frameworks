@@ -107,6 +107,7 @@ extension UIInputViewController {
     @objc(textWillChange:) func textWillChange(_ textInput: (any UITextInput)?) {}
     @objc(textDidChange:) func textDidChange(_ textInput: (any UITextInput)?) {}
     #if !targetEnvironment(macCatalyst)
+    @available(iOS 18.4, *)
     @objc(conversationContext:didChange:) func conversationContext(_ context: UIConversationContext?, didChange textInput: (any UITextInput)?) {}
     #endif
 }
