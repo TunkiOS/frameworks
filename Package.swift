@@ -229,7 +229,9 @@ if !withoutCoreText {
             .product(name: "SwiftText", package: "swift-text"),
             .product(name: "SwiftTextCatalog", package: "swift-text"),
             .product(name: "SwiftTextFont", package: "swift-text"),
-        ], path: "Frameworks/CoreText/Private/Sources/CoreTextPrivate"),
+        ], path: "Frameworks/CoreText/Private/Sources/CoreTextPrivate",
+           // The ICU that comes with Swift, which finds words in Thai, Lao, Burmese and Khmer.
+           linkerSettings: [.linkedLibrary("_FoundationICU", .when(platforms: [.linux]))]),
         .testTarget(name: "CoreTextPrivateTests", dependencies: ["CoreTextPrivate"],
                     path: "Frameworks/CoreText/Private/Tests/CoreTextPrivateTests"),
     ]
