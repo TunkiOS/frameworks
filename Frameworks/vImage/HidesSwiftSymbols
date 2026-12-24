@@ -1,0 +1,1 @@
+Apple's vImage has no Swift interface of its own, so the Swift symbols of the implementation stay inside.
