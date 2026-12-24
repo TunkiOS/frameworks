@@ -110,6 +110,47 @@ private func checkRuns(_ hello: CTLine) {
     check(isNear(CTLineGetTypographicBounds(line("ab", [kCTTrackingAttributeName: 5]), nil, nil, nil), 32.246))
 }
 
+/// A run says where its glyphs are before its text matrix moves them, as a program draws them.
+func checkRunPlaces() {
+    func places(_ matrix: CGAffineTransform, _ attributes: [CFString: Any] = [:]) -> (run: CTRun, places: [CGPoint]) {
+        var matrix = matrix
+        let font = CTFontCreateWithName("Helvetica" as CFString, 20, &matrix), run = runs(line("abc", attributes.merging([kCTFontAttributeName: font]) { $1 }))[0]
+        var places = [CGPoint](repeating: .zero, count: 3)
+        CTRunGetPositions(run, CFRange(), &places)
+        check(places.elementsEqual(UnsafeBufferPointer(start: CTRunGetPositionsPtr(run), count: 3)) && CTRunGetTextMatrix(run) == matrix)
+        return (run, places)
+    }
+    let raised: [CFString: Any] = [kCTBaselineOffsetAttributeName: 5]
+    for matrix in [CGAffineTransform.identity, CGAffineTransform(scaleX: 0.5, y: 1), CGAffineTransform(a: 1, b: 0, c: 0.5, d: 1, tx: 0, ty: 0), CGAffineTransform(a: 1, b: 0.5, c: 0, d: 1, tx: 0, ty: 0),
+                   CGAffineTransform(scaleX: 2, y: -3)] {
+        let moved = places(matrix, raised).places.map { $0.applying(matrix) }
+        check(isNear(moved.map(\.x), [0, 11.123, 22.246].map { $0 * matrix.a }) && isNear(moved.map(\.y), [5, 5, 5]), "\(matrix): \(moved)")
+    }
+    let narrow = places(CGAffineTransform(scaleX: 0.5, y: 1))
+    check(isNear(narrow.places.map(\.x), [0, 11.123, 22.246]), "\(narrow.places)")
+    // One that can't be undone is used as it is.
+    check(places(CGAffineTransform(scaleX: 0, y: 1), raised).places == [CGPoint](repeating: CGPoint(x: 0, y: 5), count: 3))
+
+    // A run by itself is drawn with the context's matrix alone, so it is as wide as without one until a program sets the run's.
+    let plain = Bitmap(), own = Bitmap(), whole = Bitmap()
+    CTRunDraw(narrow.run, plain.context, CFRange())
+    check(plain.box().map { abs($0.x.upperBound - 31) <= 1 } ?? false, "\(String(describing: plain.box()))")
+    whole.context.textMatrix = CTRunGetTextMatrix(narrow.run)
+    CTRunDraw(narrow.run, whole.context, CFRange())
+    // They are at the same places when a program draws them so.
+    var glyphs = [CGGlyph](repeating: 0, count: 3)
+    CTRunGetGlyphs(narrow.run, CFRange(), &glyphs)
+    own.context.setFont(CGFont("Helvetica" as CFString)!)
+    own.context.setFontSize(20)
+    own.context.textMatrix = CTRunGetTextMatrix(narrow.run)
+    own.context.showGlyphs(glyphs, at: narrow.places)
+    if let box = own.box(), let expected = whole.box() {
+        check(abs(box.x.lowerBound - expected.x.lowerBound) <= 1 && abs(box.x.upperBound - expected.x.upperBound) <= 1 && abs(box.x.upperBound - 15) <= 1, "\(box) \(expected)")
+    } else {
+        check(false, "Nothing was drawn")
+    }
+}
+
 func checkTypesetters() {
     let typesetter = CTTypesetterCreateWithAttributedString(string("The quick brown fox jumps"))
     check(CFGetTypeID(typesetter) == CTTypesetterGetTypeID())
