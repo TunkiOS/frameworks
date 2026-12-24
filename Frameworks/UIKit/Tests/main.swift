@@ -122,5 +122,6 @@ MainActor.assumeIsolated { runSymbolImageTests() }
 runSendableValueTests()
 MainActor.assumeIsolated { runDeclarationAttributeTests() }
 runBodyIdentifiableTests()
+runCollectionControllerNilTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
