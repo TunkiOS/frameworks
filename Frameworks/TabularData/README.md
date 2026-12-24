@@ -1,6 +1,6 @@
 # TabularData
 
-The Swift overlay of the `TabularData` framework: `DataFrame` and its
+The `TabularData` framework: `DataFrame` and its
 `Slice`, `Rows` and `Row`; `Column`, `ColumnSlice`,
 `DiscontiguousColumnSlice`, `FilledColumn`, `AnyColumn`, `AnyColumnSlice`
 and `ColumnID`; reading and writing CSV and JSON; filtering, sorting,
@@ -12,14 +12,13 @@ which programs built against the SDK link to; the code behind them is this
 project's own, written from the framework's public documentation and
 checked against what the system's library produces.
 
-It is compiled as the module `TabularData` with the build script, over an
-empty header module (`include/`) that stands in for the Objective-C half
-the script expects of a framework:
+It is compiled as the module `TabularData` with the build script:
 
-    OVERLAY_TARGET=x86_64-apple-macos15.0 Scripts/build-overlay.sh TabularData <output directory>
+    FRAMEWORK_TARGET=x86_64-apple-macos15.0 Scripts/build-implemented-framework.sh TabularData <output directory>
 
-which writes `libswiftTabularData.dylib`. It builds for macOS (x86_64 and
-arm64), iOS (arm64) and the iOS simulator (x86_64).
+which writes `TabularData.framework`, with the Swift module inside and the
+install name the SDK's stub has. It builds for macOS (x86_64 and arm64), iOS
+(arm64) and the iOS simulator (x86_64).
 
 ## Matching the ABI
 
@@ -79,7 +78,3 @@ Where it differs:
 - Some misuse the system traps on is accepted: appending a frame with
   other columns (matched by name, missing ones nil) and a range of a slice
   whose bounds aren't rows of it (intersected).
-
-The library is installed by the script as
-`/usr/lib/swift/libswiftTabularData.dylib`; the framework's own install
-name is not reproduced.
