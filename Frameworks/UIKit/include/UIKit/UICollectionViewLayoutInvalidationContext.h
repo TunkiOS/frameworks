@@ -100,29 +100,6 @@ API_AVAILABLE(ios(7.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic) BOOL invalidateFlowLayoutAttributes;
 @end
 
-@interface UICollectionViewLayout (UISubclassingHooks)
-/// The class of the invalidation contexts the layout makes.
-@property (class, nonatomic, readonly) Class invalidationContextClass API_AVAILABLE(ios(7.0));
-/// Whether a cell's preferred attributes need the layout worked out again; NO here.
-- (BOOL)shouldInvalidateLayoutForPreferredLayoutAttributes:(UICollectionViewLayoutAttributes *)preferredAttributes withOriginalAttributes:(UICollectionViewLayoutAttributes *)originalAttributes API_AVAILABLE(ios(8.0));
-/// The context for a cell's preferred attributes; it marks nothing.
-- (UICollectionViewLayoutInvalidationContext *)invalidationContextForPreferredLayoutAttributes:(UICollectionViewLayoutAttributes *)preferredAttributes withOriginalAttributes:(UICollectionViewLayoutAttributes *)originalAttributes API_AVAILABLE(ios(8.0));
-/// The context for a new bounds; it marks nothing.
-- (UICollectionViewLayoutInvalidationContext *)invalidationContextForBoundsChange:(CGRect)newBounds API_AVAILABLE(ios(7.0));
-/// Marks the layout for preparing again, moving the content by the context's adjustments.
-- (void)invalidateLayoutWithContext:(UICollectionViewLayoutInvalidationContext *)context API_AVAILABLE(ios(7.0));
-/// Where an item being moved to a point would go; the item's own place here.
-- (nullable NSIndexPath *)targetIndexPathForInteractivelyMovingItem:(NSIndexPath *)previousIndexPath withPosition:(CGPoint)position API_AVAILABLE(ios(9.0));
-/// The attributes of an item being moved, centered on a point and above the others.
-- (UICollectionViewLayoutAttributes *)layoutAttributesForInteractivelyMovingItemAtIndexPath:(NSIndexPath *)indexPath withTargetPosition:(CGPoint)position API_AVAILABLE(ios(9.0));
-/// The context for items being moved to a point.
-- (UICollectionViewLayoutInvalidationContext *)invalidationContextForInteractivelyMovingItems:(NSArray<NSIndexPath *> *)targetIndexPaths withTargetPosition:(CGPoint)targetPosition previousIndexPaths:(NSArray<NSIndexPath *> *)previousIndexPaths previousPosition:(CGPoint)previousPosition API_AVAILABLE(ios(9.0));
-/// The context for the end of a move.
-- (UICollectionViewLayoutInvalidationContext *)invalidationContextForEndingInteractiveMovementOfItemsToFinalIndexPaths:(NSArray<NSIndexPath *> *)indexPaths previousIndexPaths:(NSArray<NSIndexPath *> *)previousIndexPaths movementCancelled:(BOOL)movementCancelled API_AVAILABLE(ios(9.0));
-/// Registers the nib decoration views of a kind are loaded from; nil takes it away.
-- (void)registerNib:(nullable UINib *)nib forDecorationViewOfKind:(NSString *)elementKind API_AVAILABLE(ios(6.0), macCatalyst(13.1));
-@end
-
 @interface UICollectionViewLayout (UIUpdateSupportHooks)
 /// Hears of the changes about to be animated; does nothing here.
 - (void)prepareForCollectionViewUpdates:(NSArray<UICollectionViewUpdateItem *> *)updateItems;

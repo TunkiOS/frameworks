@@ -147,12 +147,6 @@ extension UIGestureRecognizer {
 
     // MARK: For subclasses
 
-    /// Nothing to put back: a subclass clears what it keeps.
-    @objc func reset() {}
-    /// Any recognizer may be prevented by this one.
-    @objc(canPreventGestureRecognizer:) func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { true }
-    /// This recognizer may be prevented by any other.
-    @objc(canBePreventedByGestureRecognizer:) func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { true }
     /// No requirement of its own.
     @objc(shouldRequireFailureOfGestureRecognizer:) func shouldRequireFailure(of otherGestureRecognizer: UIGestureRecognizer) -> Bool { false }
     /// No requirement of its own.
@@ -175,6 +169,21 @@ extension UIGestureRecognizer {
     /// Nothing is estimated, so nothing is updated.
     @objc(touchesEstimatedPropertiesUpdated:) func touchesEstimatedPropertiesUpdated(_ touches: Set<UITouch>) {}
 
+    /// Time means nothing to a plain recognizer.
+    @objc(_compatTimeAdvancedTo:) func _compatTimeAdvanced(to time: TimeInterval) {}
+}
+
+/// The members the SDK declares in its `UIGestureRecognizerProtected` category, apart from the state, whose
+/// setter is with its getter above.
+@objc(UIGestureRecognizerProtected) @implementation
+extension UIGestureRecognizer {
+    /// Nothing to put back: a subclass clears what it keeps.
+    @objc func reset() {}
+    /// Any recognizer may be prevented by this one.
+    @objc(canPreventGestureRecognizer:) func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { true }
+    /// This recognizer may be prevented by any other.
+    @objc(canBePreventedByGestureRecognizer:) func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { true }
+
     /// Stops following the touch: later messages for it do not reach this recognizer.
     @objc(ignoreTouch:forEvent:) func ignore(_ touch: UITouch, for event: UIEvent) {
         record.ignored.insert(ObjectIdentifier(touch))
@@ -186,9 +195,6 @@ extension UIGestureRecognizer {
     @objc(touchesMoved:withEvent:) func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {}
     @objc(touchesEnded:withEvent:) func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {}
     @objc(touchesCancelled:withEvent:) func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {}
-
-    /// Time means nothing to a plain recognizer.
-    @objc(_compatTimeAdvancedTo:) func _compatTimeAdvanced(to time: TimeInterval) {}
 }
 
 extension UIGestureRecognizer {

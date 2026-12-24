@@ -190,7 +190,11 @@ extension UICollectionViewLayout {
     @objc(registerClass:forDecorationViewOfKind:) func register(_ viewClass: AnyClass?, forDecorationViewOfKind elementKind: String) {
         layoutState.decorationClasses[elementKind] = viewClass
     }
+}
 
+/// The members the SDK declares in its `UISubclassingHooks` category.
+@objc(UISubclassingHooks) @implementation
+extension UICollectionViewLayout {
     /// The class of the attributes the layout makes: UICollectionViewLayoutAttributes.
     @objc class var layoutAttributesClass: AnyClass { UICollectionViewLayoutAttributes.self }
 
@@ -230,6 +234,84 @@ extension UICollectionViewLayout {
 
     /// Zero; subclasses give the size of everything they place.
     @objc var collectionViewContentSize: CGSize { .zero }
+
+    /// The class of the invalidation contexts the layout makes: UICollectionViewLayoutInvalidationContext.
+    @objc class var invalidationContextClass: AnyClass { UICollectionViewLayoutInvalidationContext.self }
+
+    /// NO: a preferred size changes nothing here.
+    @objc(shouldInvalidateLayoutForPreferredLayoutAttributes:withOriginalAttributes:)
+    func shouldInvalidateLayout(forPreferredLayoutAttributes preferredAttributes: UICollectionViewLayoutAttributes,
+                                withOriginalAttributes originalAttributes: UICollectionViewLayoutAttributes) -> Bool { false }
+
+    /// A new context of the layout's context class that marks nothing.
+    @objc(invalidationContextForPreferredLayoutAttributes:withOriginalAttributes:)
+    func invalidationContext(forPreferredLayoutAttributes preferredAttributes: UICollectionViewLayoutAttributes,
+                             withOriginalAttributes originalAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutInvalidationContext {
+        makeInvalidationContext()
+    }
+
+    /// A new context of the layout's context class that marks nothing.
+    @objc(invalidationContextForBoundsChange:) func invalidationContext(forBoundsChange newBounds: CGRect) -> UICollectionViewLayoutInvalidationContext {
+        makeInvalidationContext()
+    }
+
+    /// Marks the layout for preparing again and moves the collection view's content by the context's
+    /// offset adjustment.
+    @objc(invalidateLayoutWithContext:) func invalidateLayout(with context: UICollectionViewLayoutInvalidationContext) {
+        layoutState.prepared = false
+        guard let collectionView else { return }
+        let offset = context.contentOffsetAdjustment
+        if offset != .zero {
+            collectionView.contentOffset = CGPoint(x: collectionView.contentOffset.x + offset.x, y: collectionView.contentOffset.y + offset.y)
+        }
+        collectionView.setNeedsLayout()
+    }
+
+    /// The item under a point while items are being moved; the item's own place otherwise.
+    @objc(targetIndexPathForInteractivelyMovingItem:withPosition:)
+    func targetIndexPath(forInteractivelyMovingItem previousIndexPath: IndexPath, withPosition position: CGPoint) -> IndexPath? {
+        guard let collectionView, collectionView.collection.movement != nil else { return previousIndexPath }
+        let hit = CGRect(origin: position, size: CGSize(width: 1, height: 1))
+        let under = (layoutAttributesForElements(in: hit) ?? []).first {
+            $0.representedElementCategory == .cell && $0.frame.contains(position)
+        }
+        return under?.indexPath ?? previousIndexPath
+    }
+
+    /// A copy of the item's attributes centered on the point, above every other element.
+    @objc(layoutAttributesForInteractivelyMovingItemAtIndexPath:withTargetPosition:)
+    func layoutAttributesForInteractivelyMovingItem(at indexPath: IndexPath, withTargetPosition position: CGPoint) -> UICollectionViewLayoutAttributes {
+        let made = (layoutAttributesForItem(at: indexPath)?.copy() as? UICollectionViewLayoutAttributes)
+            ?? UICollectionViewLayoutAttributes.make(type(of: self).layoutAttributesClass, indexPath: indexPath, category: .cell, kind: nil)
+        made.center = position
+        // Observed on Mac Catalyst 27: the moving item's zIndex is NSIntegerMax (runCollectionLayoutHookTests).
+        made.zIndex = Int.max
+        return made
+    }
+
+    /// A context with the items being moved, their places before and the point they are at.
+    @objc(invalidationContextForInteractivelyMovingItems:withTargetPosition:previousIndexPaths:previousPosition:)
+    func invalidationContext(forInteractivelyMovingItems targetIndexPaths: [IndexPath], withTargetPosition targetPosition: CGPoint,
+                             previousIndexPaths: [IndexPath], previousPosition: CGPoint) -> UICollectionViewLayoutInvalidationContext {
+        let context = makeInvalidationContext()
+        context._compatSetMoving(targets: targetIndexPaths, previous: previousIndexPaths, position: targetPosition)
+        return context
+    }
+
+    /// A context with the items' final and previous places.
+    @objc(invalidationContextForEndingInteractiveMovementOfItemsToFinalIndexPaths:previousIndexPaths:movementCancelled:)
+    func invalidationContextForEndingInteractiveMovementOfItems(toFinalIndexPaths indexPaths: [IndexPath], previousIndexPaths: [IndexPath],
+                                                                movementCancelled: Bool) -> UICollectionViewLayoutInvalidationContext {
+        let context = makeInvalidationContext()
+        context._compatSetMoving(targets: indexPaths, previous: previousIndexPaths, position: .zero)
+        return context
+    }
+
+    /// Registers the nib decoration views of a kind are loaded from; nil takes it away.
+    @objc(registerNib:forDecorationViewOfKind:) func register(_ nib: UINib?, forDecorationViewOfKind elementKind: String) {
+        layoutState.decorationNibs[elementKind] = nib
+        if nib != nil { layoutState.decorationClasses[elementKind] = nil }
+    }
 }
 
 /// The state a layout keeps for its collection view.

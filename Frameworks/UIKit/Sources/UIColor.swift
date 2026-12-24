@@ -264,8 +264,6 @@ extension UIColor {
     @objc(secondarySystemFillColor) class var secondarySystemFill: UIColor { system("secondarySystemFill") }
     @objc(tertiarySystemFillColor) class var tertiarySystemFill: UIColor { system("tertiarySystemFill") }
     @objc(quaternarySystemFillColor) class var quaternarySystemFill: UIColor { system("quaternarySystemFill") }
-    @objc(lightTextColor) class var lightText: UIColor { system("lightText") }
-    @objc(darkTextColor) class var darkText: UIColor { system("darkText") }
     @objc(groupTableViewBackgroundColor) class var groupTableViewBackground: UIColor { system("systemGroupedBackground") }
 
     // MARK: Dynamic, pattern and named colors
@@ -471,6 +469,13 @@ extension UIColor {
         if let white = parts.white { return "UIExtendedGrayColorSpace \(format(white)) \(format(parts.alpha))" }
         return "UIExtendedSRGBColorSpace \(format(parts.red)) \(format(parts.green)) \(format(parts.blue)) \(format(parts.alpha))"
     }
+}
+
+/// The members the SDK declares in its `UIColorSystemColors` category without availability.
+@objc(UIColorSystemColors) @implementation
+extension UIColor {
+    @objc(lightTextColor) class var lightText: UIColor { system("lightText") }
+    @objc(darkTextColor) class var darkText: UIColor { system("darkText") }
 }
 
 extension UIColor {

@@ -5,7 +5,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class UICollectionView;
+@class UICollectionView, UICollectionViewLayoutInvalidationContext, UINib;
 
 /// A size that a compositional layout works out for itself.
 extern const CGFloat UICollectionViewLayoutAutomaticDimension NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
@@ -91,6 +91,10 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// Registers the class decoration views of a kind are made of.
 - (void)registerClass:(nullable Class)viewClass forDecorationViewOfKind:(NSString *)elementKind;
 
+@end
+
+/// What a subclass overrides to place the views, and what the collection view asks a layout.
+@interface UICollectionViewLayout (UISubclassingHooks)
 /// The class of the attributes the layout makes.
 @property (class, nonatomic, readonly) Class layoutAttributesClass;
 /// Works out the layout; called before the collection view asks for attributes. Does nothing here.
@@ -111,7 +115,26 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (CGPoint)targetContentOffsetForProposedContentOffset:(CGPoint)proposedContentOffset API_AVAILABLE(ios(7.0));
 /// The size of everything the layout places; zero here.
 @property (nonatomic, readonly) CGSize collectionViewContentSize;
-
+/// The class of the invalidation contexts the layout makes.
+@property (class, nonatomic, readonly) Class invalidationContextClass API_AVAILABLE(ios(7.0));
+/// Whether a cell's preferred attributes need the layout worked out again; NO here.
+- (BOOL)shouldInvalidateLayoutForPreferredLayoutAttributes:(UICollectionViewLayoutAttributes *)preferredAttributes withOriginalAttributes:(UICollectionViewLayoutAttributes *)originalAttributes API_AVAILABLE(ios(8.0));
+/// The context for a cell's preferred attributes; it marks nothing.
+- (UICollectionViewLayoutInvalidationContext *)invalidationContextForPreferredLayoutAttributes:(UICollectionViewLayoutAttributes *)preferredAttributes withOriginalAttributes:(UICollectionViewLayoutAttributes *)originalAttributes API_AVAILABLE(ios(8.0));
+/// The context for a new bounds; it marks nothing.
+- (UICollectionViewLayoutInvalidationContext *)invalidationContextForBoundsChange:(CGRect)newBounds API_AVAILABLE(ios(7.0));
+/// Marks the layout for preparing again, moving the content by the context's adjustments.
+- (void)invalidateLayoutWithContext:(UICollectionViewLayoutInvalidationContext *)context API_AVAILABLE(ios(7.0));
+/// Where an item being moved to a point would go; the item's own place here.
+- (nullable NSIndexPath *)targetIndexPathForInteractivelyMovingItem:(NSIndexPath *)previousIndexPath withPosition:(CGPoint)position API_AVAILABLE(ios(9.0));
+/// The attributes of an item being moved, centered on a point and above the others.
+- (UICollectionViewLayoutAttributes *)layoutAttributesForInteractivelyMovingItemAtIndexPath:(NSIndexPath *)indexPath withTargetPosition:(CGPoint)position API_AVAILABLE(ios(9.0));
+/// The context for items being moved to a point.
+- (UICollectionViewLayoutInvalidationContext *)invalidationContextForInteractivelyMovingItems:(NSArray<NSIndexPath *> *)targetIndexPaths withTargetPosition:(CGPoint)targetPosition previousIndexPaths:(NSArray<NSIndexPath *> *)previousIndexPaths previousPosition:(CGPoint)previousPosition API_AVAILABLE(ios(9.0));
+/// The context for the end of a move.
+- (UICollectionViewLayoutInvalidationContext *)invalidationContextForEndingInteractiveMovementOfItemsToFinalIndexPaths:(NSArray<NSIndexPath *> *)indexPaths previousIndexPaths:(NSArray<NSIndexPath *> *)previousIndexPaths movementCancelled:(BOOL)movementCancelled API_AVAILABLE(ios(9.0));
+/// Registers the nib decoration views of a kind are loaded from; nil takes it away.
+- (void)registerNib:(nullable UINib *)nib forDecorationViewOfKind:(NSString *)elementKind API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 @end
 
 NS_ASSUME_NONNULL_END

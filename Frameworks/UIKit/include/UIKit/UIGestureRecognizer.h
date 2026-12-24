@@ -57,7 +57,7 @@ typedef NS_ENUM(NSInteger, UIGestureRecognizerState) {
 /// Watches the touches of a view and its subviews for a pattern, and sends
 /// an action to its targets as the pattern is recognized. The window feeds it
 /// touches before the views see them.
-NS_SWIFT_UI_ACTOR
+API_AVAILABLE(ios(3.2)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @interface UIGestureRecognizer : NSObject
 
 /// Makes a recognizer with no target.
@@ -128,15 +128,6 @@ NS_SWIFT_UI_ACTOR
 
 // MARK: For subclasses
 
-/// Back to the start: called when the gesture is over and the touches are
-/// up. Does nothing here; a subclass clears what it keeps.
-- (void)reset;
-/// Whether this recognizer's recognition may make another one fail; YES
-/// by default.
-- (BOOL)canPreventGestureRecognizer:(UIGestureRecognizer *)preventedGestureRecognizer;
-/// Whether another recognizer's recognition may make this one fail; YES
-/// by default.
-- (BOOL)canBePreventedByGestureRecognizer:(UIGestureRecognizer *)preventingGestureRecognizer;
 /// Whether this recognizer must wait for another to fail, the delegate's
 /// question for a subclass to answer; NO by default.
 - (BOOL)shouldRequireFailureOfGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer API_AVAILABLE(ios(7.0), macCatalyst(13.1));
@@ -160,17 +151,6 @@ NS_SWIFT_UI_ACTOR
 /// Later values of estimated touch properties arrived; nothing is
 /// estimated here, so it is not called.
 - (void)touchesEstimatedPropertiesUpdated:(NSSet<UITouch *> *)touches API_AVAILABLE(ios(9.1));
-/// Drops a touch from this recognizer for good.
-- (void)ignoreTouch:(UITouch *)touch forEvent:(UIEvent *)event NS_SWIFT_NAME(ignore(_:for:));
-/// The touch messages, as a window sends them; subclasses override them to
-/// follow the gesture, and here they do nothing. Touches came down.
-- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
-/// Touches moved.
-- (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
-/// Touches lifted.
-- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
-/// Touches were taken away.
-- (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
 
 // MARK: Code that drives time, and the tests
 
@@ -184,6 +164,26 @@ NS_SWIFT_UI_ACTOR
 /// The state, which a subclass sets as it decides; an impossible step is
 /// ignored.
 @property (nonatomic, readwrite) UIGestureRecognizerState state;
+/// Back to the start: called when the gesture is over and the touches are
+/// up. Does nothing here; a subclass clears what it keeps.
+- (void)reset;
+/// Whether this recognizer's recognition may make another one fail; YES
+/// by default.
+- (BOOL)canPreventGestureRecognizer:(UIGestureRecognizer *)preventedGestureRecognizer;
+/// Whether another recognizer's recognition may make this one fail; YES
+/// by default.
+- (BOOL)canBePreventedByGestureRecognizer:(UIGestureRecognizer *)preventingGestureRecognizer;
+/// Drops a touch from this recognizer for good.
+- (void)ignoreTouch:(UITouch *)touch forEvent:(UIEvent *)event NS_SWIFT_NAME(ignore(_:for:));
+/// The touch messages, as a window sends them; subclasses override them to
+/// follow the gesture, and here they do nothing. Touches came down.
+- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
+/// Touches moved.
+- (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
+/// Touches lifted.
+- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
+/// Touches were taken away.
+- (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
 @end
 
 NS_ASSUME_NONNULL_END
