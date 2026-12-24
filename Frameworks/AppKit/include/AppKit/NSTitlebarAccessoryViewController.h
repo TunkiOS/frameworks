@@ -27,7 +27,7 @@ NS_SWIFT_UI_ACTOR
 /// Called after the view left the screen; does nothing.
 - (void)viewDidDisappear;
 /// The edge effect the controller would like the window's scroll views to show under it.
-@property (strong) NSScrollEdgeEffectStyle *preferredScrollEdgeEffectStyle API_AVAILABLE(macos(26.1));
+@property (strong) NSScrollEdgeEffectStyle *preferredScrollEdgeEffectStyle API_AVAILABLE(macos(26.1)) API_UNAVAILABLE(macCatalyst);
 
 @end
 
