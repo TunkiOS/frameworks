@@ -6,6 +6,7 @@
 # their place, for the classes Swift would take from Foundation.
 #
 # Usage: [TEST_ON_MACOS=1] Scripts/test-implemented-framework.sh <Name>
+#   Files in Tests/Swift6 are typechecked in the Swift 6 language mode first.
 #   A framework with a Tests/MockPlatform.c is run over that platform library, which is built with the
 #   platform layer's headers (see build-implemented-framework.sh).
 #   A Tests/MockSystem.m beside a Tests/main.m is a library that replaces functions of the system while the program runs.
@@ -63,8 +64,16 @@ if [ -f "Frameworks/$name/Tests/main.m" ]; then
     "$out/${name}Tests"
     exit
 fi
+# Tests/Swift6/*.swift must also compile in the Swift 6 language mode, where isolation and
+# Sendable errors are errors; they are then built into the program with the rest.
+swift6=()
+for file in Frameworks/"$name"/Tests/Swift6/*.swift; do [ ! -f "$file" ] || swift6+=("$file"); done
+if [ ${#swift6[@]} -gt 0 ]; then
+    darwin_swiftc macosx -typecheck -target "$target" -sdk "$sdk" -swift-version 6 -F "$out" \
+        ${flags[@]+"${flags[@]}"} "${swift6[@]}"
+fi
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out" \
     ${flags[@]+"${flags[@]}"} \
-    Frameworks/"$name"/Tests/*.swift -framework "$name" -Xlinker -rpath -Xlinker "$PWD/$out" \
+    Frameworks/"$name"/Tests/*.swift ${swift6[@]+"${swift6[@]}"} -framework "$name" -Xlinker -rpath -Xlinker "$PWD/$out" \
     -o "$out/${name}Tests"
 "$out/${name}Tests"
