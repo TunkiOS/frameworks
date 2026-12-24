@@ -243,7 +243,7 @@ NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) NS_SWIFT_UI_ACTOR API_
 @interface UIScrollView (UIKitDeclared) <NSCoding, UIFocusItemScrollableContainer>
 @end
 
-@interface UISearchBar (UIKitDeclared) <UILookToDictateCapable, UITextInputTraits>
+@interface UISearchBar (UIKitDeclared) <UILookToDictateCapable>
 @end
 
 @interface UISearchController (UIKitDeclared) <UIViewControllerAnimatedTransitioning, UIViewControllerTransitioningDelegate>
