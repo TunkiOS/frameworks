@@ -120,7 +120,9 @@ func runControllerArchivingTests() {
           "a controller archives its title and restoration identifier")
     check(unarchiver.decodeInteger(forKey: "UIModalPresentationStyle") == UIModalPresentationStyle.pageSheet.rawValue
           && unarchiver.decodeInteger(forKey: "UIModalTransitionStyle") == UIModalTransitionStyle.crossDissolve.rawValue
-          && unarchiver.decodeBool(forKey: "UIAutoresizesArchivedViewToFullSize"), "and its styles")
+          && unarchiver.containsValue(forKey: "UIAutoresizesArchivedViewToFullSize")
+          && !unarchiver.decodeBool(forKey: "UIAutoresizesArchivedViewToFullSize"),
+          "and its styles, with the resizing flag cleared as the system writes it")
     let read = UIViewController(coder: unarchiver)
     check(read?.title == "Title" && read?.restorationIdentifier == "restore" && read?.modalPresentationStyle == .pageSheet
           && read?.modalTransitionStyle == .crossDissolve, "a controller read back has the same state")
