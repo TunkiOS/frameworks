@@ -70,10 +70,15 @@ public struct UIShadowProperties : Swift.Hashable {
 @available(iOS 18.0, tvOS 18.0, visionOS 2.0, *)
 @available(watchOS, unavailable)
 extension UIKit.UIShadowProperties : Swift.CustomStringConvertible, Swift.CustomDebugStringConvertible, Swift.CustomReflectable {
+  // QUIRK: the description is `UIShadowProperties(color = …;; opacity = …; radius = …; offset =
+  // (w, h))`, with two semicolons after the color and the path last when there is one; the debug
+  // description is the same and the mirror has no children. Observed with String(describing:),
+  // String(reflecting:) and Mirror(reflecting:) on Mac Catalyst 27.0, pinned by
+  // runListContentReflectionTests.
   /// The values, in brief.
   public var description: Swift.String {
     get {
-      var text = "UIShadowProperties(color = \(color); opacity = \(opacity); radius = \(radius); offset = (\(offset.width), \(offset.height))"
+      var text = "UIShadowProperties(color = \(color);; opacity = \(opacity); radius = \(radius); offset = (\(offset.width), \(offset.height))"
       if let path { text += "; path = \(path)" }
       return text + ")"
     }
@@ -82,9 +87,9 @@ extension UIKit.UIShadowProperties : Swift.CustomStringConvertible, Swift.Custom
   public var debugDescription: Swift.String {
     get { description }
   }
-  /// A mirror of the values.
+  /// A mirror with no children.
   public var customMirror: Swift.Mirror {
-    get { Swift.Mirror(self, children: ["color": color, "opacity": opacity, "radius": radius, "offset": offset, "path": path as Any]) }
+    get { Swift.Mirror(self, children: [Swift.Mirror.Child]()) }
   }
 }
 
