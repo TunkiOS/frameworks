@@ -108,9 +108,6 @@ public final class Typeface: Hashable, Sendable {
     /// The characters it has glyphs for.
     public var characters: [ClosedRange<UInt32>] { face.characters }
 
-    /// A glyph's outline at a size; nil for one that has none.
-    func outline(_ glyph: UInt16, size: Double) -> [PathElement]? { Font(face: face, size: size).outline(of: UInt32(glyph)) }
-
     /// How far a glyph moves the pen, in units.
     func advance(_ glyph: UInt16) -> Double { face.advance(of: UInt32(glyph)) }
 
