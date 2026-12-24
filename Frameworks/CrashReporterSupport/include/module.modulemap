@@ -1,0 +1,4 @@
+module CrashReporterSupport {
+    umbrella header "CrashReporterSupport/CrashReporterSupport.h"
+    export *
+}
