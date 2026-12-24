@@ -38,6 +38,12 @@ private final class EditModel {
 
 nonisolated(unsafe) private var edits: [UInt: EditModel] = [:]
 
+// The TERec's lineStarts array, which Swift leaves out of the imported
+// record for its size, follows nLines.
+private let lineStartsOffset = MemoryLayout<TERec>.offset(of: \TERec.nLines)! + MemoryLayout<Int16>.size
+private let lineStartsCount = 16_001
+private let recordSize = lineStartsOffset + lineStartsCount * MemoryLayout<Int16>.size
+
 private let noError: Int16 = 0
 private let parameterError: Int16 = -50
 
@@ -124,10 +130,8 @@ private func store(_ found: EditModel) {
     found.layout = makeLayout(found)
     let starts = found.layout.starts
     record.pointee.nLines = Int16(found.layout.lineCount)
-    withUnsafeMutableBytes(of: &record.pointee.lineStarts) { raw in
-        let slots = raw.bindMemory(to: Int16.self)
-        for (index, start) in starts.prefix(slots.count).enumerated() { slots[index] = Int16(start) }
-    }
+    let slots = (UnsafeMutableRawPointer(record) + lineStartsOffset).assumingMemoryBound(to: Int16.self)
+    for (index, start) in starts.prefix(lineStartsCount).enumerated() { slots[index] = Int16(start) }
     let first = found.layout.place(of: found.buffer.selectionStart, in: found.destination, lineHeight: found.lineHeight,
                                    alignment: found.alignment)
     record.pointee.selPoint = point(first.point)
@@ -215,9 +219,9 @@ private func changed(_ found: EditModel) {
 /// face and size; its lines are the font's height.
 @c(TENew)
 public func teNew(_ destination: UnsafePointer<HIToolboxHeaders.Rect>?, _ view: UnsafePointer<HIToolboxHeaders.Rect>?) -> TEHandle? {
-    guard let destination, let view, let memory = NewHandle(MemoryLayout<TERec>.size), let master = memory.pointee
+    guard let destination, let view, let memory = NewHandle(recordSize), let master = memory.pointee
     else { return nil }
-    UnsafeMutableRawPointer(master).bindMemory(to: TERec.self, capacity: 1).initialize(to: TERec())
+    UnsafeMutableRawPointer(master).initializeMemory(as: UInt8.self, repeating: 0, count: recordSize)
     let handle = TEHandle(OpaquePointer(memory))
     let record = handle.pointee!
     var port: GrafPtr?
