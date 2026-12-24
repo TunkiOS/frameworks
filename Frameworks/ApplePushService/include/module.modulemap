@@ -1,0 +1,4 @@
+module ApplePushService {
+    umbrella header "ApplePushService/ApplePushService.h"
+    export *
+}
