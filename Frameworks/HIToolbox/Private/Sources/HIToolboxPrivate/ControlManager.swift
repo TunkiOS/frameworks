@@ -219,10 +219,21 @@ public final class ControlRegistry {
     /// FindControl: the frontmost, deepest control under a point and the
     /// part the point is in. A control found inactive gives no control and
     /// part 0, as TestControl answers for it.
+    ///
+    /// The front-most control is asked first: the reverse of the drawing
+    /// order, so an embedded control comes before its container. Each is
+    /// asked through `part(at:)`, so a user pane's own hit testing counts;
+    /// one with no part there (a frame, text, a pane's empty place) lets
+    /// the search go on behind it.
     public func find(at point: Point, in window: UInt) -> (model: ControlModel, part: Int16)? {
-        guard let (control, _) = lists[window]?.findControl(at: point), let found = model(of: control) else { return nil }
-        let part = found.part(at: point)
-        return part == 0 ? nil : (found, part)
+        for candidate in drawingOrder(of: window).reversed() {
+            let control = candidate.control
+            guard control.isVisibleInHierarchy, control.bounds.contains(point) else { continue }
+            guard control.isActiveInHierarchy, control.isEnabled else { return nil }
+            let part = candidate.part(at: point)
+            if part != 0 { return (candidate, part) }
+        }
+        return nil
     }
 
     /// GetControlByID.
