@@ -266,6 +266,50 @@ class ChangedTests(unittest.TestCase):
         self.assertEqual(swiftdecls.changed(reference, candidate), [])
 
 
+class AvailabilityTests(unittest.TestCase):
+    def differences(self, theirs, ours, target="arm64-apple-ios18.0-macabi"):
+        reference, candidate = reference_manifest(), candidate_manifest()
+        reference["target"] = candidate["target"] = target
+        if theirs is not None:
+            reference["swiftDeclarations"][4]["availability"] = theirs
+        if ours is not None:
+            candidate["swiftDeclarations"][1]["availability"] = ours
+        return swiftdecls.availability_differences(reference, candidate)
+
+    def test_the_same_availability_is_no_difference(self):
+        items = [{"domain": "iOS", "introduced": "14.0"}, {"domain": "watchOS", "unavailable": True}]
+        self.assertEqual(self.differences(items, list(reversed(items))), [])
+        self.assertEqual(self.differences(None, None), [])
+
+    def test_a_later_introduction_is_a_difference(self):
+        self.assertEqual(self.differences([{"domain": "iOS", "introduced": "14.0"}],
+                                          [{"domain": "iOS", "introduced": "16.0"}]), ["State.isOn"])
+
+    def test_a_missing_availability_is_a_difference(self):
+        self.assertEqual(self.differences([{"domain": "iOS", "introduced": "14.0"}], None),
+                         ["State.isOn"])
+
+    def test_a_missing_deprecation_is_a_difference(self):
+        self.assertEqual(self.differences([{"domain": "iOS", "introduced": "14.0", "deprecated": "18.0"}],
+                                          [{"domain": "iOS", "introduced": "14.0"}]), ["State.isOn"])
+
+    def test_another_platforms_availability_is_not_compared(self):
+        theirs = [{"domain": "iOS", "introduced": "14.0"}, {"domain": "tvOS", "unavailable": True}]
+        ours = [{"domain": "iOS", "introduced": "14.0"}, {"domain": "tvOS", "introduced": "14.0"}]
+        self.assertEqual(self.differences(theirs, ours), [])
+
+    def test_mac_catalyst_takes_its_own_entry_before_ios(self):
+        theirs = [{"domain": "iOS", "unavailable": True}, {"domain": "macCatalyst", "introduced": "14.0"}]
+        ours = [{"domain": "macCatalyst", "introduced": "14.0"}]
+        self.assertEqual(self.differences(theirs, ours), [])
+        self.assertEqual(self.differences(theirs, ours, "arm64-apple-ios18.0"), ["State.isOn"])
+
+    def test_declarations_the_candidate_lacks_are_not_listed_here(self):
+        reference, candidate = reference_manifest(), candidate_manifest()
+        reference["swiftDeclarations"][1]["availability"] = [{"domain": "iOS", "introduced": "14.0"}]
+        self.assertEqual(swiftdecls.availability_differences(reference, candidate), [])
+
+
 class ReportTests(unittest.TestCase):
     def write(self, directory, name, value):
         path = pathlib.Path(directory) / name
@@ -293,6 +337,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(report[DERIVED], ["State.==(_:_:)", "State.hash(into:)", "State.hashValue"])
         self.assertEqual(report[STORED], ["State.axis", "State.isOn"])
         self.assertEqual(set(report["swiftDeclarationRules"]), {DERIVED, STORED})
+        self.assertEqual(report["swiftAvailabilityDifferences"], [])
         self.assertEqual(report["framework"], "Sample")
 
     def test_a_report_with_another_list_is_left_alone(self):
