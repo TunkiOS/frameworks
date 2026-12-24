@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,371 functions declared in the current SDK: those returning `OSStatus`
+- 1,343 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 657 functions the Swift
+It reports 0 missing and 0 extra on both; the 685 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -594,6 +594,35 @@ Not yet written: the other kinds of control (edit text, sliders, tabs,
 disclosure triangles and the rest), the user pane's other procedures, and
 pop-up menus' menus.
 
+### Dialog Manager
+
+A DialogRef is its window's WindowRef. GraphiteDialogs keeps each dialog's
+items, their text, the default and cancel items and the ParamText strings,
+and draws the items; HIToolboxPrivate's `DialogModel` keeps what the C
+interface hands out for them. Written:
+
+- `NewDialog`, `NewColorDialog` and `GetNewDialog`, the last from a
+  `'DLOG'` and its `'DITL'` read through the 32-bit CarbonCore; control
+  items' `'CNTL'` resources are read the same way. Each control item gets
+  a ControlRef of the window's, so the Control Manager draws, finds and
+  tracks it. `DisposeDialog`, and the dialog's end with its window;
+- `GetDialogWindow`, `GetDialogFromWindow`, `GetDialogPort`,
+  `SetPortDialogPort`;
+- items: `CountDITL`, `GetDialogItem` (a control's ControlRef, a text
+  item's handle of its text, a user item's procedure), `SetDialogItem`,
+  `GetDialogItemAsControl`, `FindDialogItem`, `HideDialogItem`,
+  `ShowDialogItem`;
+- text: `GetDialogItemText`, `SetDialogItemText`, `SelectDialogItemText`,
+  `GetDialogKeyboardFocusItem`, `ParamText`, `GetParamText`;
+- `SetDialogDefaultItem`, `SetDialogCancelItem` and their getters,
+  `SetDialogTracksCursor`;
+- `DrawDialog` and `UpdateDialog`: GraphiteDialogs' drawing, then user
+  items' procedures with the dialog's port current.
+
+Not yet written: `ModalDialog`, `DialogSelect`, `IsDialogEvent` and the
+alerts, which wait for the classic Event Manager; appending and removing
+items; icons and pictures; editing text by keyboard.
+
 ### Groups
 
 The 32-bit placeholders by area, for the agents that write them. Each
@@ -608,7 +637,7 @@ and regenerates.
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 243 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
-| Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 135 |
+| Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 107 (see [Dialog Manager](#dialog-manager)) |
 | Appearance | Appearance | about 103 |
 | Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 270 |
 | Undeclared | no header of the current SDK | 720 |
