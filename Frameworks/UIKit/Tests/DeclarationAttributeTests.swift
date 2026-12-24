@@ -4,9 +4,9 @@ import UIKit
 // Type encodings the runtime reports for members the SDK declares assign,
 // inout or with a result, and what members it declares weak, assign or
 // read-only-then-settable do. The weak and read-only attributes themselves
-// are not checked: the Swift compiler writes them (see "Header fidelity" in
-// the README). Expected values were recorded from the system's UIKit on Mac
-// Catalyst 27.0; the same program runs against it.
+// are checked in PropertyAttributeTests.swift. Expected values were
+// recorded from the system's UIKit on Mac Catalyst 27.0; the same program
+// runs against it.
 
 private func attributes(_ cls: AnyClass, _ name: String) -> String {
     guard let property = class_getProperty(cls, name), let text = property_getAttributes(property) else { return "none" }
