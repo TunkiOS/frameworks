@@ -106,7 +106,7 @@ private extension NativeFontDescriptor {
         return (self[kCTFontNameAttribute] as? String).flatMap(FontCatalog.shared.typeface(named:))
     }
 
-    static func of(_ faces: [Typeface]) -> [NativeFontDescriptor] { faces.map { NativeFontDescriptor(FontCatalog.entry($0)) } }
+    static func of(_ faces: [Typeface]) -> [NativeFontDescriptor] { faces.flatMap(FontCatalog.entries).map { NativeFontDescriptor($0) } }
 }
 
 private func files(_ array: OpaquePointer?) -> [URL] { (object(array, as: NSArray.self) ?? []).compactMap { $0 as? URL } }
@@ -129,6 +129,9 @@ public func availableFamilies() -> OpaquePointer? {
 // MARK: Fonts of files and data
 
 /// The descriptors of the fonts in a file, which needn't be registered; none if it has none.
+///
+/// QUIRK: a variable font has one for each style it names, in its order. Observed on macOS 27.0.1 with five fonts;
+/// checkNamedStyles pins it.
 @c(CTFontManagerCreateFontDescriptorsFromURL)
 public func fontDescriptors(url: OpaquePointer?) -> OpaquePointer? {
     guard let path = file(url)?.path, case let faces = Typeface.faces(.file(path)), !faces.isEmpty else { return nil }
@@ -138,10 +141,10 @@ public func fontDescriptors(url: OpaquePointer?) -> OpaquePointer? {
 /// The descriptor of the first font in some data.
 @c(CTFontManagerCreateFontDescriptorFromData)
 public func fontDescriptor(data: OpaquePointer?) -> OpaquePointer? {
-    object(data, as: NSData.self).flatMap { NativeFontDescriptor.of(Typeface.faces(data: $0 as Data)).first }.flatMap { retained($0) }
+    object(data, as: NSData.self).flatMap { Typeface.faces(data: $0 as Data).first }.map { NativeFontDescriptor(FontCatalog.entry($0)) }.flatMap { retained($0) }
 }
 
-/// The descriptors of the fonts in some data, which may be of none.
+/// The descriptors of the fonts in some data, which may be of none. They are as those of a file.
 @c(CTFontManagerCreateFontDescriptorsFromData)
 public func fontDescriptors(data: OpaquePointer?) -> OpaquePointer? {
     retained(bridged(NativeFontDescriptor.of(object(data, as: NSData.self).map { Typeface.faces(data: $0 as Data) } ?? [])))
