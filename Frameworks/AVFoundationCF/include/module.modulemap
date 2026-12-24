@@ -1,0 +1,4 @@
+module AVFoundationCF {
+    umbrella header "AVFoundationCF/AVFoundationCF.h"
+    export *
+}
