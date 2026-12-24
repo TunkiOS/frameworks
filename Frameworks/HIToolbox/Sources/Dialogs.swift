@@ -4,8 +4,8 @@
 // DialogModel keeps what C was given for the items. These functions read
 // the 'DLOG' and 'DITL' resources through CarbonCore, give the dialog's
 // controls their ControlRefs, and keep the handles and procedures only C
-// has. The modal loop (ModalDialog, DialogSelect) waits for the classic
-// Event Manager.
+// has. DialogEvents.swift handles the events: ModalDialog, DialogSelect
+// and the alerts.
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import Foundation
 import GraphiteCore
@@ -20,7 +20,7 @@ private let itemNotControl: Int16 = -30596
 
 private typealias UserItemProcedure = @convention(c) (OpaquePointer?, Int16) -> Void
 
-private func model(_ dialog: OpaquePointer?) -> DialogModel? {
+func model(_ dialog: OpaquePointer?) -> DialogModel? {
     dialog.flatMap { DialogRegistry.shared.model(ofWindow: UInt(bitPattern: UnsafeRawPointer($0))) }
 }
 
@@ -32,7 +32,7 @@ private func rect(_ rect: GraphiteCore.Rect) -> HIToolboxHeaders.Rect {
     HIToolboxHeaders.Rect(top: rect.top, left: rect.left, bottom: rect.bottom, right: rect.right)
 }
 
-private func pascal(_ string: UnsafePointer<UInt8>?) -> PascalString {
+func pascal(_ string: UnsafePointer<UInt8>?) -> PascalString {
     guard let string else { return PascalString() }
     return PascalString(bytes: UnsafeBufferPointer(start: string + 1, count: Int(string[0])))
 }
@@ -45,7 +45,7 @@ private func write(_ text: PascalString, to output: UnsafeMutablePointer<UInt8>?
 }
 
 /// A handle's bytes, or none for NULL.
-private func bytes(of handle: Handle?) -> [UInt8] {
+func bytes(of handle: Handle?) -> [UInt8] {
     guard let handle, let block = handle.pointee else { return [] }
     let size = max(Int(HIToolboxHeaders.GetHandleSize(handle)), 0)
     return Array(UnsafeRawBufferPointer(start: UnsafeRawPointer(block), count: size))
@@ -80,19 +80,28 @@ private func syncControls(_ found: DialogModel) {
     found.controls = kept
 }
 
-/// A dialog in a new window, its items from a 'DITL''s bytes and its
-/// control items' 'CNTL' resources read through CarbonCore. NULL if the
-/// window can't be made, or the items can't be read.
+/// A dialog in a new window, its items from a 'DITL''s bytes. NULL if
+/// the window can't be made, or the items can't be read.
 private func makeDialog(bounds: UnsafePointer<HIToolboxHeaders.Rect>?, title: UnsafePointer<UInt8>?, visible: Bool,
                         procID: Int16, behind: OpaquePointer?, goAway: Bool, reference: UInt,
                         items: [UInt8]) -> OpaquePointer? {
-    guard let bounds, let list = try? DialogItemList(bytes: items),
-          let window = newClassicWindow(bounds, title, 0, procID, behind, goAway ? 1 : 0, reference),
+    guard let list = try? DialogItemList(bytes: items) else { return nil }
+    return makeDialog(bounds: bounds, title: title, visible: visible, procID: procID, behind: behind, goAway: goAway,
+                      reference: reference, list: list.items)
+}
+
+/// A dialog in a new window, with items and their control items' 'CNTL'
+/// resources read through CarbonCore. NULL if the window can't be made.
+func makeDialog(bounds: UnsafePointer<HIToolboxHeaders.Rect>?, title: UnsafePointer<UInt8>?, visible: Bool,
+                procID: Int16, behind: OpaquePointer?, goAway: Bool, reference: UInt,
+                list items: [DialogItem], prepare: (OpaquePointer) -> Void = { _ in }) -> OpaquePointer? {
+    guard let bounds, let window = newClassicWindow(bounds, title, 0, procID, behind, goAway ? 1 : 0, reference),
           let owner = windowModel(window) else { return nil }
+    prepare(window)
     let dialog = Dialog(kind: dialogKind(procID: procID), bounds: rect(bounds.pointee), title: pascal(title),
-                        items: list.items, reference: Int32(truncatingIfNeeded: Int(bitPattern: reference)),
+                        items: items, reference: Int32(truncatingIfNeeded: Int(bitPattern: reference)),
                         hasCloseBox: goAway)
-    for item in list.items where item.kind == .control {
+    for item in items where item.kind == .control {
         guard let resource = HIToolboxHeaders.GetResource(0x434E_544C, item.resourceID) else { continue }
         try? dialog.setControlResource(bytes(of: resource), id: item.resourceID)
     }
@@ -372,7 +381,7 @@ private func drawUserItem(_ found: DialogModel, _ number: Int) {
     if let previous { SetPort(previous) }
 }
 
-private func drawItem(_ found: DialogModel, _ number: Int) {
+func drawItem(_ found: DialogModel, _ number: Int) {
     guard let owner = windowModel(OpaquePointer(bitPattern: found.window)) else { return }
     found.dialog.drawItem(number, in: owner.window.port)
     drawUserItem(found, number)
