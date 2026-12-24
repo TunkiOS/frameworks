@@ -9,6 +9,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// Reading and writing attributed strings as documents: plain text, Rich
 /// Text Format, RTFD (Rich Text Format with its attachments in a directory)
 /// and HTML. The document type is taken from the options, or found from the
@@ -176,5 +179,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// One attachment character with the glyph and the attributes.
 + (instancetype)attributedStringWithAdaptiveImageGlyph:(NSAdaptiveImageGlyph *)adaptiveImageGlyph attributes:(NSDictionary<NSAttributedStringKey, id> *)attributes API_AVAILABLE(macos(15.0));
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END
