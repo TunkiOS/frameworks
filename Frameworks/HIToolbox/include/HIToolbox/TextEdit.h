@@ -866,6 +866,18 @@ extern void TESetRecalcHook(TERecalcUPP value);
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// TextEdit private scrap and the clipboard.
+
+/// Puts the private scrap on the clipboard's scrap.
+extern OSErr TEToScrap(void);
+
+/// Copies the clipboard's text into the private scrap.
+extern OSErr TEFromScrap(void);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
