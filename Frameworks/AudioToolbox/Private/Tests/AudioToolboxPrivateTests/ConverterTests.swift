@@ -123,8 +123,23 @@ private func packets(_ output: Converter.Output) -> [[UInt8]] { if case .packets
     try decoder.setCookie(encoder.encoderCookie)
     let back = samples(decoder.fill(100_000, supply: deliver(made)).output), start = encoder.primingFrames
     #expect(back[0].count >= start + 20000)
-    let limit = id == "alac" ? 0.0001 : 0.1
-    #expect(zip(wave[1], back[1].dropFirst(start)).allSatisfy { abs($0 - $1) < limit })
+    if id == "alac" {
+        #expect(zip(wave[1], back[1].dropFirst(start)).allSatisfy { abs($0 - $1) < 0.0001 })
+    } else {
+        // How far single samples stray depends on the encoder's version: one makes a channel's tone too loud by half for
+        // some packets. So this is the root of the mean square, which is 0.35 for silence and 0.5 for the other channel's
+        // tone. Each frame is also where it belongs, as one earlier or later is further from the tone.
+        for channel in 0..<2 {
+            let strays = (-1...1).map { strays(wave[channel], back[channel], shift: start + $0) }
+            #expect(strays[1] < 0.1, "\(channel) \(strays)")
+            #expect(strays[1] < min(strays[0], strays[2]), "\(channel) \(strays)")
+        }
+    }
+}
+/// The root of the mean square of the differences between a signal and another whose frames come `shift` later, without the first and last frame.
+private func strays(_ signal: [Double], _ other: [Double], shift: Int) -> Double {
+    let squares = (1..<signal.count - 1).map { (signal[$0] - other[$0 + shift]) * (signal[$0] - other[$0 + shift]) }
+    return (squares.reduce(0, +) / Double(squares.count)).squareRoot()
 }
 @Test(.enabled(if: PacketCoder.isAvailable)) func packetsWaitForRoom() throws {
     let coded = try FormatCatalog.completed(StreamFormat(44100, code("aac "), channels: 1))

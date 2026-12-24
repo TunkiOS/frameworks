@@ -88,8 +88,19 @@ private func __sin(_ value: Double) -> Double { sin(value) }
     #expect(back[0].count == 10000 && read.position == 10000)
     func difference(_ a: [Double], _ b: ArraySlice<Double>) -> Double { zip(a, b).map { abs($0 - $1) }.max() ?? 1 }
     // The steps of IMA 4:1 start small, and take a while to be large enough.
-    let worst = difference(Array(back[1].dropFirst(300)), sound[1][300...])
-    #expect(worst < tolerance, "\(worst)")
+    if id == "aac " {
+        // How far single samples stray depends on the encoder's version, so this is the root of the mean square, which is
+        // 0.28 for silence and 0.4 for the other channel's tone. Each frame is also where it belongs, as one earlier or
+        // later is further from the tone.
+        let strays = (-1...1).map { shift in
+            ((1..<9999).map { (back[1][$0] - sound[1][$0 + shift]) * (back[1][$0] - sound[1][$0 + shift]) }.reduce(0, +) / 9998).squareRoot()
+        }
+        #expect(strays[1] < 0.08, "\(strays)")
+        #expect(strays[1] < min(strays[0], strays[2]), "\(strays)")
+    } else {
+        let worst = difference(Array(back[1].dropFirst(300)), sound[1][300...])
+        #expect(worst < tolerance, "\(worst)")
+    }
     try read.seek(to: 5000)
     guard case .samples(let part) = try read.read(100, bytes: .max) else { return }
     #expect(difference(part[0], sound[0][5000..<5100]) < tolerance && read.position == 5100)
