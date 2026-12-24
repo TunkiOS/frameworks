@@ -1354,6 +1354,48 @@ int main(int argc, char **argv) {
         }
         if (styledWindow) DisposeWindow(styledWindow);
     }
+    {
+        // Text Services Manager documents: made, activated one at a time,
+        // their properties, and deleted; and no text services to list.
+        OSType tsmTypes[1] = { kUnicodeDocument };
+        TSMDocumentID tsmFirst = NULL, tsmSecond = NULL;
+        OSErr tsmMade = NewTSMDocument(1, tsmTypes, &tsmFirst, (SRefCon)0x1234);
+        NewTSMDocument(0, NULL, &tsmSecond, NULL);
+        SRefCon tsmRefCon = NULL;
+        UInt32 tsmSize = 0;
+        OSStatus tsmRead = TSMGetDocumentProperty(tsmFirst, kTSMDocumentRefconPropertyTag, sizeof tsmRefCon, &tsmSize, &tsmRefCon);
+        if (tsmMade != noError || !tsmFirst || !tsmSecond || tsmFirst == tsmSecond || tsmRead != noError
+            || tsmSize != sizeof tsmRefCon || tsmRefCon != (SRefCon)0x1234) {
+            printf("NewTSMDocument: the documents are wrong\n");
+            failures++;
+        }
+        ActivateTSMDocument(tsmFirst);
+        TSMDocumentID tsmActive = TSMGetActiveDocument();
+        ActivateTSMDocument(tsmSecond);
+        if (tsmActive != tsmFirst || TSMGetActiveDocument() != tsmSecond || DeactivateTSMDocument(tsmSecond) != noError
+            || TSMGetActiveDocument() != NULL || UseInputWindow(tsmFirst, true) != noError
+            || FixTSMDocument(tsmFirst) != noError) {
+            printf("ActivateTSMDocument: the active document is wrong\n");
+            failures++;
+        }
+        if (DeleteTSMDocument(tsmFirst) != noError || DeleteTSMDocument(tsmFirst) != -2505
+            || ActivateTSMDocument(tsmFirst) != -2505 || DeleteTSMDocument(tsmSecond) != noError) {
+            printf("DeleteTSMDocument: a deleted document is still valid\n");
+            failures++;
+        }
+        TextServiceListHandle tsmServices = NULL;
+        SInt32 tsmSeed = 7;
+        ScriptLanguageRecord tsmLanguage = { 9, 9 };
+        Component tsmMethod = (Component)1;
+        if (GetServiceList(1, tsmTypes, &tsmServices, &tsmSeed) != noError || !tsmServices
+            || (**tsmServices).fTextServiceCount != 0 || GetTextServiceLanguage(&tsmLanguage) != noError
+            || tsmLanguage.fScript != 0 || GetDefaultInputMethod(&tsmMethod, &tsmLanguage) != -2524 || tsmMethod != NULL
+            || IsTextServiceSelected(NULL)) {
+            printf("GetServiceList: text services are wrong\n");
+            failures++;
+        }
+        if (tsmServices) DisposeHandle((Handle)tsmServices);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
