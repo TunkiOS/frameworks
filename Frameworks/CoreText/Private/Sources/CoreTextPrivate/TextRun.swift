@@ -52,7 +52,7 @@ public struct TextRun: Sendable {
         (range, self.piece, isToken, isRightToLeft, baselineOffset) = (run.range, piece, placed.isToken, run.isRightToLeft, attributes.baselineOffset)
         // Characters that only take room are of the text's own font.
         let typeface = isBox || run.font.face == run.style.font.face ? nil : Typeface.of(run.font.face)
-        let font = typeface.map { SizedFont($0, size: attributes.font.size, matrix: attributes.font.matrix) } ?? attributes.font
+        let font = typeface.map(attributes.font.standIn) ?? attributes.font
         (self.font, isFallback, isVertical) = (font, typeface != nil, attributes.isVertical && !isBox)
         metrics = isBox ? attributes.metrics : isVertical ? font.verticalMetrics : font.metrics
         addedAscent = isBox || isVertical ? 0 : font.addedAscent
