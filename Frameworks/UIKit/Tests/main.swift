@@ -122,6 +122,7 @@ runRedeclaredMemberTests()
 MainActor.assumeIsolated { runSymbolImageTests() }
 MainActor.assumeIsolated { runImageViewSymbolEffectTests() }
 runSendableValueTests()
+runGraphicsConcurrencyTests()
 MainActor.assumeIsolated { runDeclarationAttributeTests() }
 runBodyIdentifiableTests()
 runCollectionControllerNilTests()
