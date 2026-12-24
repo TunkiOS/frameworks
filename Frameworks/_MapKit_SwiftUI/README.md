@@ -1,8 +1,9 @@
 # _MapKit_SwiftUI
 
-The Swift overlay of `_MapKit_SwiftUI`, the module that adds SwiftUI's
-`Map` API to MapKit when both are imported. It provides `Map` with its
-camera position binding, interaction modes and map styles, the map content
+The `_MapKit_SwiftUI` framework, which holds MapKit's SwiftUI API: the
+module that adds SwiftUI's `Map` API to MapKit when both are imported. It
+provides `Map` with its camera position binding, interaction modes and map
+styles, the map content
 builder (`MapContent`, `Annotation`, `UserAnnotation`, `ForEach` support
 and the builder's tuples), the camera types (`MapCamera`,
 `MapCameraPosition`, `MapCameraBounds`, update contexts and frequencies),
@@ -23,9 +24,7 @@ installed where the SDK's is
 (`/System/Library/Frameworks/_MapKit_SwiftUI.framework/Versions/A/_MapKit_SwiftUI`
 on macOS, without `Versions/A` on iOS, and under `/System/iOSSupport` for
 Mac Catalyst). The package is what lets it build `ForEach` over map
-content (below). The SDK has no headers for this module, so `include/`
-holds an empty module map that gives the build an underlying module to
-compile over. It builds for macOS (x86_64 and arm64), iOS and Mac
+content (below). It builds for macOS (x86_64 and arm64), iOS and Mac
 Catalyst; the map view is an `MKMapView` hosted
 through `UIViewRepresentable` or `NSViewRepresentable` as the platform
 needs.
