@@ -72,6 +72,15 @@ have, errors = declarations.scan("UIKit", hand, args, [headers_dir])
 if errors:
     print("hand-written headers have errors:", errors[:3], file=sys.stderr)
     sys.exit(1)
+# What the hand-written headers declare for Mac Catalyst only (the additions to AppKit's toolbar
+# and Touch Bar classes, over this repository's AppKit headers) is hand-written too.
+catalyst_args = sdk.TARGETS["arm64-maccatalyst"].clang_arguments() + [
+    "-I", str(include), "-I", str(root / "Frameworks/AppKit/include")]
+have_on_catalyst, errors = declarations.scan("UIKit", hand, catalyst_args, [headers_dir])
+if errors:
+    print("hand-written headers have errors for Mac Catalyst:", errors[:3], file=sys.stderr)
+    sys.exit(1)
+have = {**have_on_catalyst, **have}
 
 missing = {k: v for k, v in sdk_all.items() if k not in have}
 
