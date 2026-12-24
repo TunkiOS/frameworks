@@ -61,3 +61,41 @@ import GraphiteDialogs
         #expect(found.keyboardFocusItem == 3)
     }
 }
+
+@Suite struct AlertTests {
+
+    private func alert(_ packed: UInt16) throws -> AlertResource {
+        try AlertResource(bytes: [0, 10, 0, 10, 0, 100, 0, 200, 0, 129, UInt8(packed >> 8), UInt8(packed & 0xFF)])
+    }
+
+    @Test func theSameAlertGoesThroughItsStages() throws {
+        let stages = AlertStages()
+        // Stage 1 drawn, 2 drawn with the second item default, 3 not drawn,
+        // 4 drawn with two sounds.
+        let resource = try alert(0x6_0_C_4)
+        #expect(stages.advance(id: 130, resource: resource).isDrawn)
+        #expect(stages.stage == 0)
+        #expect(stages.advance(id: 130, resource: resource).secondItemIsDefault)
+        #expect(stages.stage == 1)
+        #expect(!stages.advance(id: 130, resource: resource).isDrawn)
+        let fourth = stages.advance(id: 130, resource: resource)
+        #expect(fourth.isDrawn && fourth.soundCount == 2 && stages.stage == 3)
+        #expect(stages.advance(id: 130, resource: resource).soundCount == 2)
+        #expect(stages.stage == 3)
+        _ = stages.advance(id: 131, resource: resource)
+        #expect(stages.stage == 0)
+        _ = stages.advance(id: 131, resource: resource)
+        stages.reset()
+        #expect(stages.stage == 0)
+        #expect(!stages.advance(id: 131, resource: resource).secondItemIsDefault)
+    }
+
+    @Test func standardAlertButtonText() {
+        let read: (Int) -> PascalString = { _ in "Mine" }
+        #expect(StandardAlertButtons.text(0, standard: StandardAlertButtons.okText, read: read) == nil)
+        #expect(StandardAlertButtons.text(-1, standard: StandardAlertButtons.cancelText, read: read) == "Cancel")
+        #expect(StandardAlertButtons.text(0x1000, standard: StandardAlertButtons.otherText, read: read) == "Mine")
+        #expect(StandardAlertButtons.kind(0) == .stop && StandardAlertButtons.kind(2) == .caution)
+        #expect(StandardAlertButtons.kind(9) == .plain)
+    }
+}

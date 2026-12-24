@@ -99,3 +99,67 @@ public final class DialogRegistry {
         for model in dialogs.values { model.dialog.setParamText(set[0], set[1], set[2], set[3]) }
     }
 }
+
+// MARK: Alerts
+
+/// GetAlertStage's counter, which Alert, StopAlert, NoteAlert and
+/// CautionAlert share: shown again, the same alert goes on to its next
+/// stage; another alert starts at the first.
+public final class AlertStages {
+    nonisolated(unsafe) public static let shared = AlertStages()
+
+    private var counter = AlertStageCounter()
+    private var lastID: Int16?
+
+    public init() {}
+
+    /// GetAlertStage: the last alert's stage, 0 through 3.
+    public var stage: Int16 { Int16(counter.stage) }
+
+    /// ResetAlertStage: the next alert starts at the first stage.
+    public func reset() {
+        counter.reset()
+        lastID = nil
+    }
+
+    /// The settings of the stage an alert is at, shown once more.
+    public func advance(id: Int16, resource: AlertResource) -> AlertStage {
+        if lastID != id {
+            counter.reset()
+            lastID = id
+        }
+        counter.advance()
+        return resource.stage(counter.stage + 1)
+    }
+}
+
+/// StandardAlert's buttons, from what an AlertStdAlertParamRec holds.
+public enum StandardAlertButtons {
+
+    /// The selector a field holds for its button's standard text.
+    public static let defaultTextSelector = -1
+
+    /// A button's text: the standard text for the selector, none for no
+    /// button (NULL), or the program's own string.
+    public static func text(_ address: Int, standard: PascalString, read: (Int) -> PascalString) -> PascalString? {
+        switch address {
+        case 0: return nil
+        case defaultTextSelector: return standard
+        default: return read(address)
+        }
+    }
+
+    public static let okText: PascalString = "OK"
+    public static let cancelText: PascalString = "Cancel"
+    public static let otherText: PascalString = "Don't Save"
+
+    /// The kind an AlertType constant names: stop, note, caution or plain.
+    public static func kind(_ type: Int16) -> AlertKind {
+        switch type {
+        case 0: return .stop
+        case 1: return .note
+        case 2: return .caution
+        default: return .plain
+        }
+    }
+}

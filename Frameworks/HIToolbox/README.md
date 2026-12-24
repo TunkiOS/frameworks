@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,329 functions declared in the current SDK: those returning `OSStatus`
+- 1,317 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 699 functions the Swift
+It reports 0 missing and 0 extra on both; the 711 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -619,9 +619,24 @@ interface hands out for them. Written:
 - `DrawDialog` and `UpdateDialog`: GraphiteDialogs' drawing, then user
   items' procedures with the dialog's port current.
 
-Not yet written: `ModalDialog`, `DialogSelect`, `IsDialogEvent` and the
-alerts, which wait for the classic Event Manager; appending and removing
-items; icons and pictures; editing text by keyboard.
+- events, over the [original Event Manager](#original-event-manager):
+  `ModalDialog` runs the front-most dialog until an event involves an
+  enabled item. The program's filter sees each event first; without one,
+  the standard filter (`StdFilterProc`, `GetStdFilterProc`) maps Return
+  and Enter to the default item, and Escape and Command-period to the
+  cancel item. `DialogSelect` updates and activates the dialog, tracks a
+  clicked control, focuses a clicked text item, and passes keys to the
+  focused text item, where GraphiteDialogs edits the text. `IsDialogEvent`
+  answers for the window the event names, else the front one;
+- alerts: `Alert`, `StopAlert`, `NoteAlert` and `CautionAlert` show an
+  `'ALRT'` and its `'DITL'` at the stage HIToolboxPrivate's `AlertStages`
+  has reached, placed as alerts are on the main screen. `GetAlertStage`
+  and `ResetAlertStage` read and reset that stage. `StandardAlert` lays
+  its buttons out with GraphiteDialogs.
+
+Not yet written: alert sounds (there is no `SysBeep`) and the alert kinds'
+icons; `SetDialogFont`; `CreateStandardAlert` and `RunStandardAlert`;
+appending and removing items; icons and pictures.
 
 ### Original Event Manager
 
@@ -662,7 +677,7 @@ and regenerates.
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 243 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 307 |
-| Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 107 (see [Dialog Manager](#dialog-manager)) |
+| Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
 | Appearance | Appearance | about 103 |
 | Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 256 (see [Original Event Manager](#original-event-manager)) |
 | Undeclared | no header of the current SDK | 720 |

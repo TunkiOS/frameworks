@@ -13,7 +13,8 @@ static void put32(unsigned char *at, unsigned long value) { put16(at, value >> 1
 
 // The program's own resource file, named for it and beside it, as a
 // bundle's is found, in the resource fork format: 'WIND' 128, 'CNTL' 128,
-// and a dialog, 'DLOG' 129 with its items in 'DITL' 129.
+// and a dialog, 'DLOG' 129 with its items in 'DITL' 129, which 'ALRT'
+// 130 uses too.
 static int writeWindowResource(const char *program) {
     static const unsigned char window[] = {
         0, 50, 0, 40, 0, 250, 1, 84,   // bounds: 50, 40, 250, 340
@@ -49,11 +50,17 @@ static int writeWindowResource(const char *program) {
         0, 0, 0, 0, 0, 95, 0, 10, 0, 110, 0, 60, 0 | 128, 0,    // a user item
         0, 0, 0, 0, 0, 115, 0, 10, 0, 135, 0, 90, 7, 2, 0, 128, // 'CNTL' 128
     };
+    static const unsigned char alert[] = {
+        0, 40, 0, 40, 0, 180, 1, 84,   // bounds: 40, 40, 180, 340
+        0, 129,                        // its items, 'DITL' 129
+        0x44, 0x44,                    // every stage drawn, silent, OK the default
+    };
     static const struct { const char *type; const unsigned char *bytes; unsigned long length; short id; } resources[] = {
         { "WIND", window, sizeof window, 128 },
         { "CNTL", control, sizeof control, 128 },
         { "DLOG", dialog, sizeof dialog, 129 },
         { "DITL", items, sizeof items, 129 },
+        { "ALRT", alert, sizeof alert, 130 },
     };
     enum { count = sizeof resources / sizeof resources[0] };
     unsigned char file[1024];
@@ -114,6 +121,16 @@ static int paneDraws;
 // A dialog's user item: the item it was last called for, and how often.
 static int userItemDraws;
 static DialogItemIndex lastUserItem;
+
+// A modal filter that takes the first event it sees, as item 4.
+static int filterCalls;
+static Boolean TakeFirstEvent(DialogRef dialog, EventRecord *event, DialogItemIndex *itemHit) {
+    (void)dialog;
+    (void)event;
+    filterCalls++;
+    *itemHit = 4;
+    return true;
+}
 
 static void DrawUserItem(DialogRef dialog, DialogItemIndex item) {
     (void)dialog;
@@ -794,7 +811,72 @@ int main(int argc, char **argv) {
                     printf("SetDialogDefaultItem: the items are wrong\n");
                     failures++;
                 }
+                // The modal loop and DialogSelect, over posted keys.
+                SetEventMask(everyEvent);
+                PostEvent(keyDown, 0x240D);
+                DialogItemIndex hit = 0;
+                ModalDialog(NULL, &hit);
+                DialogItemIndex returned = hit;
+                PostEvent(keyDown, 0x351B);
+                ModalDialog(NULL, &hit);
+                DialogItemIndex escaped = hit;
+                ModalDialog(TakeFirstEvent, &hit);
+                if (returned != 1 || escaped != 3 || hit != 4 || filterCalls != 1) {
+                    printf("ModalDialog: the items hit are wrong\n");
+                    failures++;
+                }
+                EventRecord typed = { keyDown, 0x0778, 0, { 0, 0 }, 0 }, none = { nullEvent, 0, 0, { 0, 0 }, 0 };
+                EventRecord click = { mouseDown, 0, 0, { 128, 110 }, 0 };
+                DialogRef selected = NULL;
+                hit = 0;
+                Boolean clicked = DialogSelect(&click, &selected, &hit) && selected == dialog && hit == 3
+                    && GetDialogKeyboardFocusItem(dialog) == 3;
+                Boolean keyed = DialogSelect(&typed, &selected, &hit) && hit == 3;
+                Handle edit = NULL;
+                Str255 edited;
+                GetDialogItem(dialog, 3, &type, &edit, &box);
+                GetDialogItemText(edit, edited);
+                if (!clicked || !keyed || edited[0] == 0 || edited[edited[0]] != 'x' || !IsDialogEvent(&none)
+                    || !StdFilterProc(dialog, &(EventRecord){ keyDown, 0x240D, 0, { 0, 0 }, 0 }, &hit) || hit != 1) {
+                    printf("DialogSelect: the click and the key are handled wrong\n");
+                    failures++;
+                }
+                ModalFilterUPP standard = NULL;
+                if (GetStdFilterProc(&standard) != noError || standard == NULL) {
+                    printf("GetStdFilterProc: no filter\n");
+                    failures++;
+                }
                 DisposeDialog(dialog);
+                if (IsDialogEvent(&none)) {
+                    printf("IsDialogEvent: a window that isn't a dialog takes the event\n");
+                    failures++;
+                }
+                // The alerts: 'ALRT' 130's stages, and a standard alert.
+                PostEvent(keyDown, 0x240D);
+                DialogItemIndex first = Alert(130, NULL);
+                SInt16 firstStage = GetAlertStage();
+                PostEvent(keyDown, 0x240D);
+                DialogItemIndex second = CautionAlert(130, NULL);
+                SInt16 secondStage = GetAlertStage();
+                ResetAlertStage();
+                if (first != 1 || second != 1 || firstStage != 0 || secondStage != 1 || GetAlertStage() != 0
+                    || Alert(999, NULL) != -1) {
+                    printf("Alert: the items or stages are wrong\n");
+                    failures++;
+                }
+                AlertStdAlertParamRec parameters = { false, false, NULL, (ConstStringPtr)-1L, (ConstStringPtr)-1L, NULL,
+                                                     kAlertStdAlertOKButton, kAlertStdAlertCancelButton, 0 };
+                SInt16 plain = 0, cancelled = 0;
+                PostEvent(keyDown, 0x240D);
+                OSErr shown = StandardAlert(kAlertNoteAlert, (ConstStr255Param)"\004Note", NULL, NULL, &plain);
+                PostEvent(keyDown, 0x351B);
+                OSErr asked = StandardAlert(kAlertCautionAlert, (ConstStr255Param)"\003Ask", (ConstStr255Param)"\003Why",
+                                            &parameters, &cancelled);
+                if (shown != noError || asked != noError || plain != kAlertStdAlertOKButton
+                    || cancelled != kAlertStdAlertCancelButton) {
+                    printf("StandardAlert: the buttons chosen are wrong\n");
+                    failures++;
+                }
                 if (IsValidControlHandle(button)) {
                     printf("DisposeDialog: the dialog's button is still a control\n");
                     failures++;
