@@ -12,7 +12,8 @@ static void put16(unsigned char *at, unsigned value) { at[0] = value >> 8; at[1]
 static void put32(unsigned char *at, unsigned long value) { put16(at, value >> 16); put16(at + 2, value & 0xFFFF); }
 
 // The program's own resource file, named for it and beside it, as a
-// bundle's is found: 'WIND' 128 and 'CNTL' 128, in the resource fork format.
+// bundle's is found, in the resource fork format: 'WIND' 128, 'CNTL' 128,
+// and a dialog, 'DLOG' 129 with its items in 'DITL' 129.
 static int writeWindowResource(const char *program) {
     static const unsigned char window[] = {
         0, 50, 0, 40, 0, 250, 1, 84,   // bounds: 50, 40, 250, 340
@@ -30,29 +31,55 @@ static int writeWindowResource(const char *program) {
         0, 0, 0, 9,                    // refCon
         5, 'C', 'h', 'e', 'c', 'k',
     };
-    unsigned char file[512];
+    static const unsigned char dialog[] = {
+        0, 50, 0, 60, 0, 190, 1, 104,  // bounds: 50, 60, 190, 360
+        0, 1,                          // dBoxProc
+        1, 0, 0, 0,                    // visible, no close box
+        0, 0, 0, 0,                    // refCon
+        0, 129,                        // its items, 'DITL' 129
+        3, 'D', 'l', 'g',              // title
+        0, 0,                          // no automatic position
+    };
+    static const unsigned char items[] = {
+        0, 4,                                                  // five items
+        0, 0, 0, 0, 0, 10, 0, 10, 0, 30, 0, 80, 4, 2, 'O', 'K', // a button
+        0, 0, 0, 0, 0, 40, 0, 10, 0, 56, 0, 200, 8 | 128, 8,    // disabled static text
+        'N', 'a', 'm', 'e', ':', ' ', '^', '0',
+        0, 0, 0, 0, 0, 70, 0, 13, 0, 86, 0, 150, 16, 3, 'a', 'b', 'c', 0, // edit text
+        0, 0, 0, 0, 0, 95, 0, 10, 0, 110, 0, 60, 0 | 128, 0,    // a user item
+        0, 0, 0, 0, 0, 115, 0, 10, 0, 135, 0, 90, 7, 2, 0, 128, // 'CNTL' 128
+    };
+    static const struct { const char *type; const unsigned char *bytes; unsigned long length; short id; } resources[] = {
+        { "WIND", window, sizeof window, 128 },
+        { "CNTL", control, sizeof control, 128 },
+        { "DLOG", dialog, sizeof dialog, 129 },
+        { "DITL", items, sizeof items, 129 },
+    };
+    enum { count = sizeof resources / sizeof resources[0] };
+    unsigned char file[1024];
     memset(file, 0, sizeof file);
-    unsigned long dataLength = 4 + sizeof window + 4 + sizeof control;
-    unsigned long mapOffset = 256 + dataLength, mapLength = 28 + 2 + 2 * 8 + 2 * 12;
-    put32(file + 256, sizeof window);
-    memcpy(file + 260, window, sizeof window);
-    put32(file + 260 + sizeof window, sizeof control);
-    memcpy(file + 264 + sizeof window, control, sizeof control);
+    unsigned long dataLength = 0, offsets[count];
+    for (int index = 0; index < count; index++) {
+        offsets[index] = dataLength;
+        put32(file + 256 + dataLength, resources[index].length);
+        memcpy(file + 260 + dataLength, resources[index].bytes, resources[index].length);
+        dataLength += 4 + resources[index].length;
+    }
+    unsigned long mapOffset = 256 + dataLength, mapLength = 28 + 2 + count * 8 + count * 12;
     unsigned char *map = file + mapOffset;
     put16(map + 24, 28);
     put16(map + 26, mapLength);
-    put16(map + 28, 1);                // two types
-    memcpy(map + 30, "WIND", 4);
-    put16(map + 34, 0);
-    put16(map + 36, 18);
-    memcpy(map + 38, "CNTL", 4);
-    put16(map + 42, 0);
-    put16(map + 44, 30);
-    put16(map + 46, 128);              // 'WIND' 128, its data first
-    put16(map + 48, 0xFFFF);
-    put16(map + 58, 128);              // 'CNTL' 128, after it
-    put16(map + 60, 0xFFFF);
-    put32(map + 62, 4 + sizeof window);
+    put16(map + 28, count - 1);
+    for (int index = 0; index < count; index++) {
+        // One resource of each type, its reference after the type list.
+        unsigned char *type = map + 30 + index * 8, *reference = map + 30 + count * 8 + index * 12;
+        memcpy(type, resources[index].type, 4);
+        put16(type + 4, 0);
+        put16(type + 6, 2 + count * 8 + index * 12);
+        put16(reference, resources[index].id);
+        put16(reference + 2, 0xFFFF);
+        put32(reference + 4, offsets[index]);
+    }
     put32(file, 256); put32(file + 4, mapOffset); put32(file + 8, dataLength); put32(file + 12, mapLength);
     memcpy(map, file, 16);
     char path[1024];
@@ -83,6 +110,16 @@ static void CountingAction(ControlRef control, ControlPartCode part) {
 // A user pane's procedures: it is drawn once per call and hit in its left
 // half as part 1.
 static int paneDraws;
+
+// A dialog's user item: the item it was last called for, and how often.
+static int userItemDraws;
+static DialogItemIndex lastUserItem;
+
+static void DrawUserItem(DialogRef dialog, DialogItemIndex item) {
+    (void)dialog;
+    userItemDraws++;
+    lastUserItem = item;
+}
 
 static void PaneDraw(ControlRef control, ControlPartCode part) {
     (void)control; (void)part;
@@ -637,6 +674,80 @@ int main(int argc, char **argv) {
             DrawControls(window);
             CFRelease(groupTitle);
             CFRelease(words);
+        }
+        // The program's dialog, 'DLOG' 129: its items, their handles and
+        // text, a user item drawn, and its controls gone with it.
+        {
+            const OSErr itemNotControl = -30596;
+            ParamText("\004Anna", "\000", "\000", "\000");
+            DialogRef dialog = GetNewDialog(129, NULL, (WindowRef)-1L);
+            DialogItemType type = 0;
+            Handle handle = NULL;
+            Rect box = { 0, 0, 0, 0 };
+            ControlRef button = NULL, checkBox = NULL;
+            ControlKind buttonKind = { 0, 0 };
+            Str255 text, param;
+            Point onButton = { 20, 20 }, onUser = { 100, 20 }, nowhere = { 300, 300 };
+            if (dialog == NULL || CountDITL(dialog) != 5 || GetDialogWindow(dialog) != (WindowRef)dialog
+                || GetDialogFromWindow(window) != NULL || GetDialogFromWindow((WindowRef)dialog) != dialog) {
+                printf("GetNewDialog: the dialog is not the resource's\n");
+                failures++;
+            } else {
+                GetDialogItem(dialog, 1, &type, &handle, &box);
+                if (type != 4 || box.right != 80 || GetDialogItemAsControl(dialog, 1, &button) != noErr
+                    || (Handle)button != handle || GetControlKind(button, &buttonKind) != noError
+                    || buttonKind.kind != 0x70757368
+                    || GetDialogItemAsControl(dialog, 5, &checkBox) != noErr || GetControlValue(checkBox) != 1
+                    || GetDialogItemAsControl(dialog, 2, &checkBox) != itemNotControl) {
+                    printf("GetDialogItem: the controls are wrong\n");
+                    failures++;
+                }
+                GetDialogItem(dialog, 2, &type, &handle, &box);
+                GetParamText(param, NULL, NULL, NULL);
+                if (type != (8 | 128) || param[0] != 4 || memcmp(param + 1, "Anna", 4) != 0) {
+                    printf("ParamText: the static text is wrong\n");
+                    failures++;
+                }
+                GetDialogItem(dialog, 3, &type, &handle, &box);
+                GetDialogItemText(handle, text);
+                int read = type == 16 && text[0] == 3 && memcmp(text + 1, "abc", 3) == 0;
+                SetDialogItemText(handle, "\002xy");
+                GetDialogItemText(handle, text);
+                SelectDialogItemText(dialog, 3, 0, 32767);
+                if (!read || text[0] != 2 || memcmp(text + 1, "xy", 2) != 0 || GetDialogKeyboardFocusItem(dialog) != 3) {
+                    printf("SetDialogItemText: the edit text is wrong\n");
+                    failures++;
+                }
+                GetDialogItem(dialog, 4, &type, &handle, &box);
+                SetDialogItem(dialog, 4, userItem | itemDisable, (Handle)DrawUserItem, &box);
+                DrawDialog(dialog);
+                Handle procedure = NULL;
+                GetDialogItem(dialog, 4, &type, &procedure, &box);
+                if (userItemDraws != 1 || lastUserItem != 4 || procedure != (Handle)DrawUserItem) {
+                    printf("DrawDialog: the user item was not drawn\n");
+                    failures++;
+                }
+                short found = FindDialogItem(dialog, onButton), user = FindDialogItem(dialog, onUser);
+                HideDialogItem(dialog, 1);
+                short hidden = FindDialogItem(dialog, onButton);
+                ShowDialogItem(dialog, 1);
+                if (found != 0 || user != 3 || FindDialogItem(dialog, nowhere) != -1 || hidden != -1
+                    || FindDialogItem(dialog, onButton) != 0) {
+                    printf("FindDialogItem: the items found are wrong\n");
+                    failures++;
+                }
+                if (SetDialogDefaultItem(dialog, 1) != noErr || GetDialogDefaultItem(dialog) != 1
+                    || SetDialogCancelItem(dialog, 3) != noErr || GetDialogCancelItem(dialog) != 3
+                    || GetDialogPort(dialog) == NULL) {
+                    printf("SetDialogDefaultItem: the items are wrong\n");
+                    failures++;
+                }
+                DisposeDialog(dialog);
+                if (IsValidControlHandle(button)) {
+                    printf("DisposeDialog: the dialog's button is still a control\n");
+                    failures++;
+                }
+            }
         }
         DisposeWindow(window);
         if (IsValidControlHandle(late)) {
