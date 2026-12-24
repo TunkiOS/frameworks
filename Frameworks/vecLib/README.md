@@ -6,16 +6,23 @@ written; the rest is placeholders that stop the program when called.
 ## What is here
 
 - 39 headers, with the declarations the SDK fixes.
-- 421 functions with behavior, in plain C with no vector instructions of their own:
-  - `Sources/vDSP.c`: element-by-element arithmetic, sums, means and extremes, conversions between number types,
-    matrices, windows, complex vectors, and the Fourier and cosine transforms.
-  - `Sources/vDSPVectors.c`, `Sources/vDSPMore.c`: ramps, running sums, interpolation, table lookups, sorting,
-    polynomials, normalizing, clipping with counts, and complex operations with one value.
-  - `Sources/vDSPFilters.c`: biquad cascades for one and many channels, the two-pole two-zero filter, decimation and
-    the two-dimensional filters.
-  - `Sources/vForce.c`: the elementary functions over arrays.
-  - `Sources/Quadrature.c`: `quadrature_integrate`.
-  - `Sources/Threading.c`: `BLASSetThreading` and `BLASGetThreading`.
+- 421 functions with behavior, in Swift, with no vector instructions of their own. The work is in the
+  `vecLibPrivate` module (`Private/Sources/vecLibPrivate`), which uses nothing of the system but the C math library
+  and builds on Linux; it is written once for both precisions. `Sources` holds the C functions, each a line or two
+  that calls the module:
+  - `Arithmetic.swift`: element-by-element arithmetic, limits, and conversions between number types.
+  - `Reductions.swift`: sums, means, extremes, dot products, normalizing and zero crossings.
+  - `Vectors.swift`: ramps, sorting, running and sliding sums, integration, interpolation, table lookups,
+    polynomials, matrices and windows.
+  - `Complex.swift`: complex vectors.
+  - `Transforms.swift`: the Fourier and cosine transforms and their setups.
+  - `Filters.swift`: biquad cascades for one and many channels, the two-pole two-zero filter, decimation and the
+    two-dimensional filters.
+  - `Force.swift`: the elementary functions over arrays.
+  - `Quadrature.swift`: `quadrature_integrate`.
+  - `Threading.swift`: `BLASSetThreading` and `BLASGetThreading`.
+- The headers aren't a module Swift can import, so the Swift sources name each C function without them
+  (`SwiftWithoutHeaders`), with the types the headers give it; `Tests/main.m` calls every one through the headers.
 - Placeholders for the other 2560 functions (`Sources/Placeholders-*.m`, one file for each header).
 
 ## Behavior
@@ -27,14 +34,14 @@ written; the rest is placeholders that stop the program when called.
 - `vDSP_vclip`, `vDSP_vmax`, `vDSP_vmin`, `vDSP_vthr` and their magnitudes give NaN in single precision when either
   value is NaN; in double precision they give what the comparison leaves. With its bounds in the wrong order
   `vDSP_vclip` gives the high bound and `vDSP_vclipD` with unit strides the low one. Both were observed.
-- A DFT setup is made for the lengths Apple's library makes one for (see `dft_accepts` in `Sources/vDSP.c`), and
+- A DFT setup is made for the lengths Apple's library makes one for (see `Fourier.accepts` in the module), and
   refused for the others.
 - `quadrature_integrate` refuses the options Apple's refuses, with the same status.
 
 ## Differences
 
-- Conversions to integers of values outside the integer's range give what C gives on the machine. Apple's results
-  for those differ from function to function and are documented as undefined.
+- Conversions to integers of values outside the integer's range keep the low bits of the whole number, and NaN
+  gives 0. Apple's results for those differ from function to function and are documented as undefined.
 - Where Apple's library gives different results for NaN depending on the element's place in the array (`vDSP_maxv`,
   `vDSP_minv`, `vDSP_vsort`), this one gives one result: comparisons with NaN are false.
 - Apple's `vDSP_vmsb` skips elements when every stride is 3 or -3 (macOS 27.0); this one doesn't.
@@ -72,6 +79,7 @@ matrices, spectra and coherence (`vDSP_zmm*`, `vDSP_zaspec`, `vDSP_zcspec`, `vDS
 
 ```sh
 TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh vecLib
+swift test --filter vecLibPrivateTests
 Scripts/test-implemented-framework.sh vecLib
 Scripts/check-scaffold.py vecLib
 ```

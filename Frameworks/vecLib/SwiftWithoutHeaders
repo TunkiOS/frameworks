@@ -1,0 +1,1 @@
+The headers aren't a module Swift can import, so the Swift sources name the C functions without them.
