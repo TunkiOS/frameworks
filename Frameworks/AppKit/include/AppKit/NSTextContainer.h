@@ -4,6 +4,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// A region that text flows into: a rectangle of a given size, less any
 /// excluded paths, with padding at the line ends. A layout manager fills its
 /// containers one after another. A container shows in a text view.
@@ -62,5 +65,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nullable, readonly, weak) NSTextLayoutManager *textLayoutManager;
 
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END
