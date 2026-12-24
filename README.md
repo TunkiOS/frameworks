@@ -4,13 +4,16 @@ Tunki OS Darwin Frameworks
 Objective-C frameworks implemented in Swift, Swift overlays for Apple's
 frameworks, and Swift-only frameworks, built for the Darwin ABI.
 
-- `Overlays/` holds the Swift overlays: each directory is one module,
-  compiled over the SDK's headers into a `libswift<Module>.dylib` that
-  programs built against Apple's SDKs bind to.
+- `Overlays/` holds the Swift overlays, and nothing else: each directory is
+  one module that the SDK ships as a `libswift<Module>.dylib`, compiled over
+  the SDK's headers into a library of that name, which programs built
+  against Apple's SDKs bind to.
 - `Frameworks/` holds the frameworks this project implements itself, with
   their own Objective-C headers (`include/<Name>`) and Swift implementation
   (`Sources`). A framework's `Private` folder holds the Swift module with its
-  logic and that module's tests.
+  logic and that module's tests. Swift API that the SDK has in the
+  framework's own binary is in its `Sources/Overlay`. A framework the SDK
+  has in Swift alone (CryptoKit, TabularData) has `Sources` and no headers.
 - `Package.swift` declares one library product per supported framework. Each
   product is imported as `<Name>Kit` and reexports the Private module (where
   present), the Objective-C headers, and the Swift implementation. The
