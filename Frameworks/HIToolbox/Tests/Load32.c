@@ -132,6 +132,23 @@ static Boolean TakeFirstEvent(DialogRef dialog, EventRecord *event, DialogItemIn
     return true;
 }
 
+// Appearance procedures that count their calls.
+static int themeLabels, themeTitles, themeItems;
+static void CountButtonLabel(const Rect *bounds, ThemeButtonKind kind, const ThemeButtonDrawInfo *info, URefCon data,
+                             SInt16 depth, Boolean isColor) {
+    (void)bounds; (void)kind; (void)info; (void)depth; (void)isColor;
+    themeLabels += (int)data;
+}
+static void CountTabTitle(const Rect *bounds, ThemeTabStyle style, ThemeTabDirection direction, SInt16 depth,
+                          Boolean isColor, URefCon data) {
+    (void)bounds; (void)style; (void)direction; (void)depth; (void)isColor;
+    themeTitles += (int)data;
+}
+static void CountMenuItem(const Rect *bounds, SInt16 depth, Boolean isColor, SRefCon data) {
+    (void)bounds; (void)depth; (void)isColor;
+    themeItems += (int)data;
+}
+
 static void DrawUserItem(DialogRef dialog, DialogItemIndex item) {
     (void)dialog;
     userItemDraws++;
@@ -743,6 +760,71 @@ int main(int argc, char **argv) {
                 failures++;
             }
             DisposeWindow(front);
+        }
+        // The Appearance Manager in a window's port: colors, the drawing
+        // state, buttons, tabs and menu items with their procedures.
+        {
+            Rect themeBounds = { 80, 80, 280, 380 };
+            WindowRef themed = NewCWindow(NULL, &themeBounds, (ConstStr255Param)"\005Theme", true, documentProc,
+                                          (WindowRef)-1L, false, 0);
+            SetPortWindowPort(themed);
+            RGBColor brushColor = { 0, 0, 0 }, pen = { 1, 1, 1 };
+            Boolean colored = GetThemeBrushAsColor(kThemeBrushFocusHighlight, 32, true, &brushColor) == noError
+                && SetThemePen(kThemeBrushFocusHighlight, 32, true) == noError;
+            GetForeColor(&pen);
+            if (!colored || pen.red != brushColor.red || pen.green != brushColor.green || pen.blue != brushColor.blue
+                || GetThemeBrushAsColor(9999, 32, true, &brushColor) == noError) {
+                printf("SetThemePen: the pen is not the brush's color\n");
+                failures++;
+            }
+            ThemeDrawingState saved = NULL;
+            GrafPtr port = NULL;
+            GetPort(&port);
+            TextSize(12);
+            Boolean savedState = GetThemeDrawingState(&saved) == noError && saved != NULL;
+            TextSize(24);
+            TextMode(0);  // srcCopy
+            Boolean normal = NormalizeThemeDrawingState() == noError && GetPortTextMode(port) == 1;  // srcOr
+            Boolean restored = SetThemeDrawingState(saved, true) == noError && GetPortTextSize(port) == 12;
+            if (!savedState || !normal || !restored) {
+                printf("GetThemeDrawingState: the port's state is not kept\n");
+                failures++;
+            }
+            Rect push = { 20, 20, 40, 120 }, content = { 0, 0, 0, 0 };
+            ThemeButtonDrawInfo info = { kThemeStateActive, kThemeButtonOff, kThemeAdornmentNone };
+            RgnHandle shape = NewRgn();
+            Rect shapeBounds = { 0, 0, 0, 0 };
+            Boolean drawn = DrawThemeButton(&push, kThemePushButton, &info, NULL, NULL, CountButtonLabel, 1) == noError
+                && GetThemeButtonContentBounds(&push, kThemePushButton, &info, &content) == noError
+                && GetThemeButtonRegion(&push, kThemePushButton, &info, shape) == noError;
+            GetRegionBounds(shape, &shapeBounds);
+            if (!drawn || themeLabels != 1 || content.left < push.left || content.right > push.right
+                || shapeBounds.right <= shapeBounds.left
+                || DrawThemeButton(&push, 999, &info, NULL, NULL, NULL, 0) == noError) {
+                printf("DrawThemeButton: the button's bounds or label are wrong\n");
+                failures++;
+            }
+            Rect tab = { 60, 20, 84, 120 }, menu = { 0, 0, 100, 150 }, item = { 10, 0, 28, 150 };
+            SetEmptyRgn(shape);
+            Boolean tabbed = DrawThemeTab(&tab, kThemeTabFront, kThemeTabNorth, CountTabTitle, 1) == noError
+                && GetThemeTabRegion(&tab, kThemeTabNonFront, kThemeTabNorth, shape) == noError
+                && DrawThemeTab(&tab, 99, kThemeTabNorth, NULL, 0) != noError;
+            GetRegionBounds(shape, &shapeBounds);
+            Boolean itemized = DrawThemeMenuItem(&menu, &item, 0, 100, kThemeMenuSelected, kThemeMenuItemPlain,
+                                                 CountMenuItem, 1) == noError;
+            if (!tabbed || themeTitles != 1 || shapeBounds.bottom <= shapeBounds.top || !itemized || themeItems != 1) {
+                printf("DrawThemeTab: the tab or the menu item is wrong\n");
+                failures++;
+            }
+            DisposeRgn(shape);
+            ThemeScrollBarThumbStyle thumb = 99;
+            if (DrawThemePrimaryGroup(&push, kThemeStateActive) != noError || DrawThemeFocusRect(&push, true) != noError
+                || GetThemeScrollBarThumbStyle(&thumb) != noError || thumb == 99 || RegisterAppearanceClient() != noError
+                || !IsAppearanceClient(NULL)) {
+                printf("DrawThemePrimaryGroup: the pieces fail\n");
+                failures++;
+            }
+            DisposeWindow(themed);
         }
         // The program's dialog, 'DLOG' 129: its items, their handles and
         // text, a user item drawn, and its controls gone with it.
