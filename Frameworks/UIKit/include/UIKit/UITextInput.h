@@ -271,4 +271,11 @@ API_AVAILABLE(ios(3.2)) API_UNAVAILABLE(watchos)
 /// The old name of a writing direction.
 typedef NSWritingDirection UITextWritingDirection API_DEPRECATED_WITH_REPLACEMENT("NSWritingDirection", ios(3.2, 13.0), tvos(9.0, 13.0)) API_UNAVAILABLE(visionos, watchos);
 
+/// The older name of the direction the text's language gives.
+static const UITextWritingDirection UITextWritingDirectionNatural API_DEPRECATED_WITH_REPLACEMENT("NSWritingDirectionNatural", ios(3.2, 13.0), tvos(9.0, 13.0)) API_UNAVAILABLE(visionos, watchos) = NSWritingDirectionNatural;
+/// The older name of left-to-right.
+static const UITextWritingDirection UITextWritingDirectionLeftToRight API_DEPRECATED_WITH_REPLACEMENT("NSWritingDirectionLeftToRight", ios(3.2, 13.0), tvos(9.0, 13.0)) API_UNAVAILABLE(visionos, watchos) = NSWritingDirectionLeftToRight;
+/// The older name of right-to-left.
+static const UITextWritingDirection UITextWritingDirectionRightToLeft API_DEPRECATED_WITH_REPLACEMENT("NSWritingDirectionRightToLeft", ios(3.2, 13.0), tvos(9.0, 13.0)) API_UNAVAILABLE(visionos, watchos) = NSWritingDirectionRightToLeft;
+
 NS_ASSUME_NONNULL_END

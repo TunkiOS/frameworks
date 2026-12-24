@@ -246,3 +246,218 @@ extension UIFloatRange : Swift.Codable {
     try container.encode(maximum)
   }
 }
+extension CoreFoundation.CGRect {
+  /// The rectangle with each side moved in by its inset, or out for a negative
+  /// one. The arithmetic is plain: the rectangle is not standardized first, and
+  /// the size may come out negative.
+  ///
+  /// Swift names `UIEdgeInsetsInsetRect` this way in the SDK, but the compiler
+  /// imports a C function as a member of another module's type only from
+  /// Apple's SDK, so the overlay declares it. It is emitted into each client,
+  /// as an imported C function would be, and exports no symbol.
+  @_alwaysEmitIntoClient
+  public func inset(by insets: UIEdgeInsets) -> CoreFoundation.CGRect {
+    CoreFoundation.CGRect(x: origin.x + insets.left, y: origin.y + insets.top,
+                          width: size.width - (insets.left + insets.right),
+                          height: size.height - (insets.top + insets.bottom))
+  }
+}
+/// The C name of `CGRect.inset(by:)`, kept so that Swift points a caller to
+/// the method, as the SDK's renaming of the C function does. The C function
+/// itself is private to Swift here (see `UIKit.apinotes`).
+@available(swift, obsoleted: 3, renamed: "CGRect.inset(self:by:)")
+@_alwaysEmitIntoClient
+public func UIEdgeInsetsInsetRect(_ rect: CoreFoundation.CGRect, _ insets: UIEdgeInsets) -> CoreFoundation.CGRect {
+  rect.inset(by: insets)
+}
+extension Foundation.NSCoder {
+  // The text forms of the geometry types. Swift names the C functions
+  // (`NSStringFromCGRect`, `CGRectFromString` and the others) this way in the
+  // SDK, but the compiler imports a C function as a member of another module's
+  // type only from Apple's SDK, so the overlay declares them over the C
+  // functions, which are private to Swift here (see `UIKit.apinotes`). They
+  // are emitted into each client, as an imported C function would be, and
+  // export no symbol.
+  /// The text form of a point, `{x, y}`.
+  @_alwaysEmitIntoClient
+  public class func string(for value: CoreFoundation.CGPoint) -> Swift.String {
+    __NSStringFromCGPoint(value)
+  }
+  /// The text form of a vector, `{dx, dy}`.
+  @_alwaysEmitIntoClient
+  public class func string(for value: CoreFoundation.CGVector) -> Swift.String {
+    __NSStringFromCGVector(value)
+  }
+  /// The text form of a size, `{width, height}`.
+  @_alwaysEmitIntoClient
+  public class func string(for value: CoreFoundation.CGSize) -> Swift.String {
+    __NSStringFromCGSize(value)
+  }
+  /// The text form of a rectangle, `{{x, y}, {width, height}}`.
+  @_alwaysEmitIntoClient
+  public class func string(for value: CoreFoundation.CGRect) -> Swift.String {
+    __NSStringFromCGRect(value)
+  }
+  /// The text form of a transform, `[a, b, c, d, tx, ty]`.
+  @_alwaysEmitIntoClient
+  public class func string(for value: CoreFoundation.CGAffineTransform) -> Swift.String {
+    __NSStringFromCGAffineTransform(value)
+  }
+  /// The text form of insets, `{top, left, bottom, right}`.
+  @_alwaysEmitIntoClient
+  public class func string(for value: UIEdgeInsets) -> Swift.String {
+    __NSStringFromUIEdgeInsets(value)
+  }
+  /// The text form of directional insets, `{top, leading, bottom, trailing}`.
+  @available(iOS 11.0, tvOS 11.0, *)
+  @_alwaysEmitIntoClient
+  public class func string(for value: NSDirectionalEdgeInsets) -> Swift.String {
+    __NSStringFromDirectionalEdgeInsets(value)
+  }
+  /// The text form of an offset, `{horizontal, vertical}`.
+  @_alwaysEmitIntoClient
+  public class func string(for value: UIOffset) -> Swift.String {
+    __NSStringFromUIOffset(value)
+  }
+  /// A point read from its text form, `{x, y}`; zero when the text does not parse.
+  @_alwaysEmitIntoClient
+  public class func cgPoint(for string: Swift.String) -> CoreFoundation.CGPoint {
+    __CGPointFromString(string)
+  }
+  /// A vector read from its text form, `{dx, dy}`; zero when the text does not parse.
+  @_alwaysEmitIntoClient
+  public class func cgVector(for string: Swift.String) -> CoreFoundation.CGVector {
+    __CGVectorFromString(string)
+  }
+  /// A size read from its text form, `{width, height}`; zero when the text does not parse.
+  @_alwaysEmitIntoClient
+  public class func cgSize(for string: Swift.String) -> CoreFoundation.CGSize {
+    __CGSizeFromString(string)
+  }
+  /// A rectangle read from its text form, `{{x, y}, {width, height}}`; zero when the text does not parse.
+  @_alwaysEmitIntoClient
+  public class func cgRect(for string: Swift.String) -> CoreFoundation.CGRect {
+    __CGRectFromString(string)
+  }
+  /// A transform read from its text form, `[a, b, c, d, tx, ty]`; the identity when the text does not parse.
+  @_alwaysEmitIntoClient
+  public class func cgAffineTransform(for string: Swift.String) -> CoreFoundation.CGAffineTransform {
+    __CGAffineTransformFromString(string)
+  }
+  /// Insets read from its text form, `{top, left, bottom, right}`; zero when the text does not parse.
+  @_alwaysEmitIntoClient
+  public class func uiEdgeInsets(for string: Swift.String) -> UIEdgeInsets {
+    __UIEdgeInsetsFromString(string)
+  }
+  /// Directional insets read from its text form, `{top, leading, bottom, trailing}`; zero when the text does not parse.
+  @available(iOS 11.0, tvOS 11.0, *)
+  @_alwaysEmitIntoClient
+  public class func nsDirectionalEdgeInsets(for string: Swift.String) -> NSDirectionalEdgeInsets {
+    __NSDirectionalEdgeInsetsFromString(string)
+  }
+  /// An offset read from its text form, `{horizontal, vertical}`; zero when the text does not parse.
+  @_alwaysEmitIntoClient
+  public class func uiOffset(for string: Swift.String) -> UIOffset {
+    __UIOffsetFromString(string)
+  }
+}
+// The C names of NSCoder's text forms, kept so that Swift points a caller to
+// the members, as the SDK's renaming of the C functions does.
+/// The C name of `NSCoder.string(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.string(for:)")
+@_alwaysEmitIntoClient
+public func NSStringFromCGPoint(_ value: CoreFoundation.CGPoint) -> Swift.String {
+  Foundation.NSCoder.string(for: value)
+}
+/// The C name of `NSCoder.string(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.string(for:)")
+@_alwaysEmitIntoClient
+public func NSStringFromCGVector(_ value: CoreFoundation.CGVector) -> Swift.String {
+  Foundation.NSCoder.string(for: value)
+}
+/// The C name of `NSCoder.string(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.string(for:)")
+@_alwaysEmitIntoClient
+public func NSStringFromCGSize(_ value: CoreFoundation.CGSize) -> Swift.String {
+  Foundation.NSCoder.string(for: value)
+}
+/// The C name of `NSCoder.string(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.string(for:)")
+@_alwaysEmitIntoClient
+public func NSStringFromCGRect(_ value: CoreFoundation.CGRect) -> Swift.String {
+  Foundation.NSCoder.string(for: value)
+}
+/// The C name of `NSCoder.string(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.string(for:)")
+@_alwaysEmitIntoClient
+public func NSStringFromCGAffineTransform(_ value: CoreFoundation.CGAffineTransform) -> Swift.String {
+  Foundation.NSCoder.string(for: value)
+}
+/// The C name of `NSCoder.string(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.string(for:)")
+@_alwaysEmitIntoClient
+public func NSStringFromUIEdgeInsets(_ value: UIEdgeInsets) -> Swift.String {
+  Foundation.NSCoder.string(for: value)
+}
+/// The C name of `NSCoder.string(for:)`; Swift points a caller to that member.
+@available(iOS 11.0, tvOS 11.0, *)
+@available(swift, obsoleted: 3, renamed: "NSCoder.string(for:)")
+@_alwaysEmitIntoClient
+public func NSStringFromDirectionalEdgeInsets(_ value: NSDirectionalEdgeInsets) -> Swift.String {
+  Foundation.NSCoder.string(for: value)
+}
+/// The C name of `NSCoder.string(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.string(for:)")
+@_alwaysEmitIntoClient
+public func NSStringFromUIOffset(_ value: UIOffset) -> Swift.String {
+  Foundation.NSCoder.string(for: value)
+}
+/// The C name of `NSCoder.cgPoint(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.cgPoint(for:)")
+@_alwaysEmitIntoClient
+public func CGPointFromString(_ string: Swift.String) -> CoreFoundation.CGPoint {
+  Foundation.NSCoder.cgPoint(for: string)
+}
+/// The C name of `NSCoder.cgVector(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.cgVector(for:)")
+@_alwaysEmitIntoClient
+public func CGVectorFromString(_ string: Swift.String) -> CoreFoundation.CGVector {
+  Foundation.NSCoder.cgVector(for: string)
+}
+/// The C name of `NSCoder.cgSize(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.cgSize(for:)")
+@_alwaysEmitIntoClient
+public func CGSizeFromString(_ string: Swift.String) -> CoreFoundation.CGSize {
+  Foundation.NSCoder.cgSize(for: string)
+}
+/// The C name of `NSCoder.cgRect(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.cgRect(for:)")
+@_alwaysEmitIntoClient
+public func CGRectFromString(_ string: Swift.String) -> CoreFoundation.CGRect {
+  Foundation.NSCoder.cgRect(for: string)
+}
+/// The C name of `NSCoder.cgAffineTransform(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.cgAffineTransform(for:)")
+@_alwaysEmitIntoClient
+public func CGAffineTransformFromString(_ string: Swift.String) -> CoreFoundation.CGAffineTransform {
+  Foundation.NSCoder.cgAffineTransform(for: string)
+}
+/// The C name of `NSCoder.uiEdgeInsets(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.uiEdgeInsets(for:)")
+@_alwaysEmitIntoClient
+public func UIEdgeInsetsFromString(_ string: Swift.String) -> UIEdgeInsets {
+  Foundation.NSCoder.uiEdgeInsets(for: string)
+}
+/// The C name of `NSCoder.nsDirectionalEdgeInsets(for:)`; Swift points a caller to that member.
+@available(iOS 11.0, tvOS 11.0, *)
+@available(swift, obsoleted: 3, renamed: "NSCoder.nsDirectionalEdgeInsets(for:)")
+@_alwaysEmitIntoClient
+public func NSDirectionalEdgeInsetsFromString(_ string: Swift.String) -> NSDirectionalEdgeInsets {
+  Foundation.NSCoder.nsDirectionalEdgeInsets(for: string)
+}
+/// The C name of `NSCoder.uiOffset(for:)`; Swift points a caller to that member.
+@available(swift, obsoleted: 3, renamed: "NSCoder.uiOffset(for:)")
+@_alwaysEmitIntoClient
+public func UIOffsetFromString(_ string: Swift.String) -> UIOffset {
+  Foundation.NSCoder.uiOffset(for: string)
+}

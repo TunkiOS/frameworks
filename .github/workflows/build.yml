@@ -312,6 +312,10 @@ jobs:
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-uikit-coretext.sh
 
+      - name: Test UIKit's header-only helpers against the SDK's
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-uikit-headers.sh
+
       - name: Test HIToolboxPrivate
         if: matrix.artifact == 'macos-arm64'
         run: swift test --filter HIToolboxPrivateTests

@@ -31,7 +31,7 @@ extension UIEditMenuConfiguration {
     /// The identifier, source point and arrow direction, as the system describes them.
     @objc public override var description: String {
         let arrowName = ["automatic", "up", "down", "left", "right"][max(0, min(arrow.rawValue, 4))]
-        return "<UIEditMenuConfiguration: \(Unmanaged.passUnretained(self).toOpaque()): identifier=\(menuIdentifier), sourcePoint=\(NSStringFromCGPoint(point)), arrowDirection=.\(arrowName)>"
+        return "<UIEditMenuConfiguration: \(Unmanaged.passUnretained(self).toOpaque()): identifier=\(menuIdentifier), sourcePoint=\(__NSStringFromCGPoint(point)), arrowDirection=.\(arrowName)>"
     }
 }
 

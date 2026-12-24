@@ -638,9 +638,6 @@ extern UISceneSessionRole const UIWindowSceneSessionRoleExternalDisplay API_DEPR
 enum {
     NSAttachmentCharacter API_AVAILABLE(ios(7.0), macCatalyst(13.1)) = 65532
 };
-enum : long long {
-    NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection API_AVAILABLE(ios(26.0), macCatalyst(26.0)) = 512
-};
 
 // typedefs
 typedef NS_ENUM(NSInteger, NSWritingDirectionFormatType) { NSWritingDirectionEmbedding = (0 << 1), NSWritingDirectionOverride = (1 << 1) } API_AVAILABLE(macos(10.11), ios(9.0), tvos(9.0), watchos(2.0), visionos(1.0));

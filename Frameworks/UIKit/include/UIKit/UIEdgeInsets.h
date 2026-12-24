@@ -45,6 +45,11 @@ static inline NSDirectionalEdgeInsets NSDirectionalEdgeInsetsMake(CGFloat top, C
     return insets;
 }
 
+/// Whether all four distances are equal.
+static inline BOOL NSDirectionalEdgeInsetsEqualToDirectionalEdgeInsets(NSDirectionalEdgeInsets a, NSDirectionalEdgeInsets b) API_AVAILABLE(ios(11.0), tvos(11.0), watchos(4.0)) {
+    return a.top == b.top && a.leading == b.leading && a.bottom == b.bottom && a.trailing == b.trailing;
+}
+
 /// A shift of something by a horizontal and a vertical distance.
 typedef struct UIOffset {
     CGFloat horizontal, vertical;

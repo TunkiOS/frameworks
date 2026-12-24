@@ -185,9 +185,9 @@ extension UIButton {
             if !values.isEmpty { content[NSNumber(value: raw)] = values }
         }
         if content.count > 0 { coder.encode(content, forKey: "UIButtonStatefulContent") }
-        if !UIEdgeInsetsEqualToEdgeInsets(buttonRecord.contentInsets, UIEdgeInsets()) { coder.encode(NSStringFromUIEdgeInsets(buttonRecord.contentInsets), forKey: "UIContentEdgeInsets") }
-        if !UIEdgeInsetsEqualToEdgeInsets(buttonRecord.titleInsets, UIEdgeInsets()) { coder.encode(NSStringFromUIEdgeInsets(buttonRecord.titleInsets), forKey: "UITitleEdgeInsets") }
-        if !UIEdgeInsetsEqualToEdgeInsets(buttonRecord.imageInsets, UIEdgeInsets()) { coder.encode(NSStringFromUIEdgeInsets(buttonRecord.imageInsets), forKey: "UIImageEdgeInsets") }
+        if !insetsEqual(buttonRecord.contentInsets, UIEdgeInsets()) { coder.encode(__NSStringFromUIEdgeInsets(buttonRecord.contentInsets), forKey: "UIContentEdgeInsets") }
+        if !insetsEqual(buttonRecord.titleInsets, UIEdgeInsets()) { coder.encode(__NSStringFromUIEdgeInsets(buttonRecord.titleInsets), forKey: "UITitleEdgeInsets") }
+        if !insetsEqual(buttonRecord.imageInsets, UIEdgeInsets()) { coder.encode(__NSStringFromUIEdgeInsets(buttonRecord.imageInsets), forKey: "UIImageEdgeInsets") }
         coder.encodeFlag(buttonRecord.adjustsWhenHighlighted, forKey: "UIAdjustsImageWhenHighlighted")
         coder.encodeFlag(buttonRecord.adjustsWhenDisabled, forKey: "UIAdjustsImageWhenDisabled")
         coder.encodeFlag(buttonRecord.showsTouch, forKey: "UIShowsTouchWhenHighlighted")
@@ -199,7 +199,7 @@ extension UIButton {
         if buttonRecord.content.titleLabel != nil || buttonRecord.lineBreakMode != .byTruncatingMiddle {
             coder.encode(buttonRecord.lineBreakMode.rawValue, forKey: "UILineBreakMode")
         }
-        if buttonRecord.shadowOffset != .zero { coder.encode(NSStringFromCGSize(buttonRecord.shadowOffset), forKey: "UITitleShadowOffset") }
+        if buttonRecord.shadowOffset != .zero { coder.encode(__NSStringFromCGSize(buttonRecord.shadowOffset), forKey: "UITitleShadowOffset") }
         coder.encodeIfPresent(buttonRecord.content.titleLabel, forKey: "UITitleLabel")
         coder.encodeIfPresent(buttonRecord.content.imageView, forKey: "UIImageView")
         coder.encodeIfPresent(buttonRecord.content.subtitleLabel, forKey: "UISubtitleLabel")
@@ -309,7 +309,7 @@ extension UIStepper {
     override func encode(with coder: NSCoder) {
         if let info { coder.encode(info, forKey: "UISegmentInfo") }
         if width != 0 { coder.encode(Double(width), forKey: "UISegmentWidth") }
-        if offset != .zero { coder.encode(NSStringFromCGSize(offset), forKey: "UISegmentContentOffset") }
+        if offset != .zero { coder.encode(__NSStringFromCGSize(offset), forKey: "UISegmentContentOffset") }
         coder.encodeFlag(!enabled, forKey: "UIUserInteractionDisabled")
     }
 }
@@ -514,7 +514,7 @@ extension UILabel {
         coder.encode(font, forKey: "UIFont")
         coder.encode(textColor, forKey: "UITextColor")
         coder.encodeIfPresent(shadowColor, forKey: "UIShadowColor")
-        coder.encode(NSStringFromCGSize(shadowOffset), forKey: "UIShadowOffset")
+        coder.encode(__NSStringFromCGSize(shadowOffset), forKey: "UIShadowOffset")
         coder.encodeIfPresent(highlightedTextColor, forKey: "UIHighlightedColor")
         coder.encode(textAlignment.rawValue, forKey: "UITextAlignment")
         if numberOfLines != 1 { coder.encode(numberOfLines, forKey: "UINumberOfLines") }

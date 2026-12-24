@@ -79,6 +79,11 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 
 @end
 
+/// The current device's interface idiom, as `userInterfaceIdiom` gives it.
+static inline UIUserInterfaceIdiom UI_USER_INTERFACE_IDIOM(void) API_DEPRECATED("Use -[UIDevice userInterfaceIdiom] directly.", ios(2.0, 13.0), tvos(9.0, 11.0)) API_UNAVAILABLE(visionos, watchos) {
+    return [[UIDevice currentDevice] userInterfaceIdiom];
+}
+
 /// An input view that wants key clicks.
 NS_SWIFT_UI_ACTOR
 @protocol UIInputViewAudioFeedback <NSObject>
