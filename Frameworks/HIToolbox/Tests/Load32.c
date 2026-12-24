@@ -1024,6 +1024,70 @@ int main(int argc, char **argv) {
         }
         CFRelease(title);
     }
+    {
+        // A list: cells' bytes, the standard search, selection, a click
+        // (the button is already up, so it ends at once), scrolling and rows.
+        Rect listContent = { 60, 60, 260, 300 }, listView = { 10, 10, 58, 110 };
+        ListBounds noRows = { 0, 0, 0, 1 };
+        WindowRef listWindow = NULL;
+        ListHandle names = NULL;
+        if (CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &listContent, &listWindow) == noError)
+            names = LNew(&listView, &noRows, (Point){ 16, 0 }, 0, listWindow, true, false, false, true);
+        if (!names || !GetListVerticalScrollBar(names) || GetListHorizontalScrollBar(names)) {
+            printf("LNew: no list, or the wrong scroll bars\n");
+            failures++;
+        } else {
+            short first = LAddRow(5, 0, names);
+            const char *fruit[] = { "apple", "Banana", "cherry", "date", "elder" };
+            for (short row = 0; row < 5; row++)
+                LSetCell(fruit[row], (short)strlen(fruit[row]), (Cell){ row, 0 }, names);
+            LAddToCell("s", 1, (Cell){ 0, 0 }, names);
+            char held[16];
+            short heldLength = sizeof held;
+            LGetCell(held, &heldLength, (Cell){ 0, 0 }, names);
+            Cell found = { 0, 0 };
+            Boolean searched = LSearch("BANANA", 6, NULL, &found, names) && found.v == 1;
+            short offset = 0, length = 0;
+            LGetCellDataLocation(&offset, &length, (Cell){ 2, 0 }, names);
+            ListBounds rows;
+            GetListDataBounds(names, &rows);
+            if (first != 0 || rows.bottom != 5 || heldLength != 6 || memcmp(held, "apples", 6) != 0 || !searched
+                || offset != 12 || length != 6) {
+                printf("LSetCell: the list's cells are wrong\n");
+                failures++;
+            }
+            Rect third;
+            LRect(&third, (Cell){ 2, 0 }, names);
+            Point inThird = { (short)(third.top + 2), (short)(third.left + 2) };
+            LSetSelect(true, (Cell){ 4, 0 }, names);
+            Boolean twice = LClick(inThird, 0, names);
+            Cell selected = { 0, 0 }, last = LLastClick(names);
+            Boolean picked = LGetSelect(true, &selected, names) && selected.v == 2;
+            Cell after = { 3, 0 };
+            Boolean onlyIt = !LGetSelect(true, &after, names);
+            if (third.top != 42 || twice || !picked || !onlyIt || last.v != 2) {
+                printf("LClick: the wrong cells are selected\n");
+                failures++;
+            }
+            // 48 points of 16-point rows show three; five rows scroll by two.
+            LScroll(0, 9, names);
+            ListBounds shown;
+            GetListVisibleCells(names, &shown);
+            Cell next = { 4, 0 };
+            if (shown.top != 2 || shown.bottom != 5 || LNextCell(true, true, &next, names)) {
+                printf("LScroll: the list scrolled wrong\n");
+                failures++;
+            }
+            LDelRow(0, 0, names);
+            GetListDataBounds(names, &rows);
+            if (rows.bottom != 0) {
+                printf("LDelRow: rows are left\n");
+                failures++;
+            }
+            LDispose(names);
+        }
+        if (listWindow) DisposeWindow(listWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
