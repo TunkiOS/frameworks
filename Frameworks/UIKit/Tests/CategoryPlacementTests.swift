@@ -174,7 +174,7 @@ private final class PlacedLayout: UICollectionViewLayout {
                  "layoutAttributesForInteractivelyMovingItemAtIndexPath:withTargetPosition:",
                  "invalidationContextForInteractivelyMovingItems:withTargetPosition:previousIndexPaths:previousPosition:",
                  "invalidationContextForEndingInteractiveMovementOfItemsToFinalIndexPaths:previousIndexPaths:movementCancelled:",
-                 "registerNib:forDecorationViewOfKind:"]
+                 "registerNib:forDecorationViewOfKind:", "developmentLayoutDirection", "flipsHorizontallyInOppositeLayoutDirection"]
     for name in names {
         check(UICollectionViewLayout.instancesRespond(to: NSSelectorFromString(name)), "a layout answers \(name)")
     }

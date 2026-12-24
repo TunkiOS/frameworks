@@ -1487,7 +1487,13 @@ written, in their own files under `Sources/Overlay/`, with tests in
   the playground quick look. `_boundaryLayoutRegions` is empty.
 - `Images.swift`: `UIImage(resource:)`, `baselineOffsetFromBottom`, the
   variable-value symbol initializers, `UIImageReader`, the image view's
-  symbol effects and `UISymbolContentTransition`. Effects are not drawn, so
+  symbol effects and `UISymbolContentTransition`. A reader keeps a
+  configuration object of its own and the decoding options of the settings
+  it was made with, as the system's does, so a write to the value
+  `configuration` answers changes the reader; its thumbnails are ImageIO's,
+  limited by the larger side of the preferred size. The options that ask
+  for high dynamic range are kept and shown but not used: no image here has
+  it. Effects are not drawn, so
   they behave as on a view out of a window: one that plays once never
   finishes, one that plays until removed ends unfinished when removed.
 - `Presentation.swift`: custom sheet detents, the sheet's preferred corner
@@ -1584,7 +1590,8 @@ Members the SDK declares in a category that has no availability are in the
 same category here, so that they do not take their class's: `UIView`'s
 `UIViewGeometry`, `UIViewHierarchy` and `UIViewRendering`,
 `UIGestureRecognizer`'s `UIGestureRecognizerProtected`,
-`UICollectionViewLayout`'s `UISubclassingHooks`, and `UIColorSystemColors`
+`UICollectionViewLayout`'s `UISubclassingHooks` and
+`UIReorderingSupportHooks`, and `UIColorSystemColors`
 for `UIColor`'s `lightTextColor` and `darkTextColor`. Each has its own
 `@objc(Category) @implementation` extension in the class's source file; the
 selectors and the exported symbols are the same as with one interface
@@ -1621,8 +1628,8 @@ artefacts or differences in how the same entry points are written:
   or computed properties of the SDK's are stored here (list and content
   configurations, `UICellConfigurationState`).
   The same accessors are reached either way. The cell accessory values,
-  the collection data source's handler values, `UIImageReader.Configuration`
-  and the arrangement values (`UIOverlayArrangement.ViewProperties`,
+  the collection data source's handler values, `UIImageReader` and its
+  `Configuration`, and the arrangement values (`UIOverlayArrangement.ViewProperties`,
   `UISplitArrangement.DimensionRange` and `ViewProperties`)
   store their fields as the SDK's do, in the same order and with the same
   private fields, so reflection shows the same thing. The constants that

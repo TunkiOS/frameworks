@@ -312,12 +312,3 @@ extension UICollectionViewLayout {
     /// None.
     @objc(indexPathsToInsertForDecorationViewOfKind:) func indexPathsToInsertForDecorationView(ofKind elementKind: String) -> [IndexPath] { [] }
 }
-
-@objc(UIEditingSymmetry) @implementation
-extension UICollectionViewLayout {
-    /// Left to right.
-    @objc var developmentLayoutDirection: UIUserInterfaceLayoutDirection { .leftToRight }
-
-    /// NO: the layout is not mirrored.
-    @objc var flipsHorizontallyInOppositeLayoutDirection: Bool { false }
-}

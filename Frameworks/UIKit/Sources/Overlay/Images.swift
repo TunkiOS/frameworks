@@ -3,6 +3,7 @@
 import Foundation
 import ObjectiveC
 import Symbols
+import UIKitPrivate
 
 @available(iOS 17.0, tvOS 17.0, *)
 extension UIImage {
@@ -138,11 +139,10 @@ public struct UIImageReader {
     }
     /// The default configuration.
     public init() {}
-    /// A configuration with the settings of an Objective-C one, which it copies. The system's
-    /// value of a reader's configuration holds the reader's own object instead, so that a write
-    /// to it changes the reader (seen on Mac Catalyst 27.0); values here stay apart.
-    init(_ object: __UIImageReaderConfiguration) {
-      __impl = WrappedObjCImpl(object.copy() as! __UIImageReaderConfiguration)
+    /// A configuration around an Objective-C one, which it shares: a write to the value, while
+    /// nothing else holds its box, changes that object.
+    init(sharing object: __UIImageReaderConfiguration) {
+      __impl = WrappedObjCImpl(object)
     }
     /// Whether every setting is the same.
     public static func == (a: UIKit.UIImageReader.Configuration, b: UIKit.UIImageReader.Configuration) -> Swift.Bool {
@@ -154,26 +154,70 @@ public struct UIImageReader {
     var _object: __UIImageReaderConfiguration { __impl.impl.copy() as! __UIImageReaderConfiguration }
   }
 
-  let _object: __UIImageReader
+  // QUIRK: a reader is two stored fields: `_config`, an Objective-C configuration of its own
+  // copied from the one it is made with, and `_imageOptions`, the decoding options worked out
+  // from the settings then (`ImageReaderOptions` lists them) and never again. `configuration`
+  // answers a value around `_config` itself in a new box each time, so a write to what it
+  // answers changes the reader, every copy of the reader, and what `configuration` has answered
+  // and answers later, while a write to a copy of an answer, which shares its box, changes only
+  // that copy. A thumbnail size written this way does not change the options: the reader makes
+  // thumbnails while both it was made with a size that asks for them and its configuration still
+  // has one, to the limit of the first. A size asks for thumbnails unless one of its lengths is
+  // zero or below, which a length that is not a number is not; the limit in the options is an
+  // unsigned count, nothing when the larger length is not a number and the largest count there
+  // is when it is endless. Observed with Mirror, print and by reading 40 by 20 pixel PNG data
+  // on Mac Catalyst 27.0, pinned by runImageReaderReflectionTests.
+  private let _config: __UIImageReaderConfiguration
+  private let _imageOptions: [Swift.AnyHashable: Any]
 
   /// The reader with the default configuration.
   public static let `default`: UIKit.UIImageReader = UIImageReader(configuration: Configuration())
   /// A reader decoding as the configuration says.
   public init(configuration: UIKit.UIImageReader.Configuration) {
-    _object = __UIImageReader(configuration: configuration._object)
+    _config = configuration._object
+    let size = _config.preferredThumbnailSize
+    let options = ImageReaderOptions.options(prefersHighDynamicRange: _config.prefersHighDynamicRange, preparesImagesForDisplay: _config.preparesImagesForDisplay,
+                                             thumbnailWidth: Swift.Double(size.width), thumbnailHeight: Swift.Double(size.height))
+    _imageOptions = Swift.Dictionary(uniqueKeysWithValues: options.map { (Swift.AnyHashable($0.key), UIImageReader.bridged($0.value)) })
   }
-  /// The configuration the reader was made with.
+  /// The reader's configuration. It is the reader's own: a write to the value changes the reader.
   public var configuration: UIKit.UIImageReader.Configuration {
-    get { Configuration(_object.configuration) }
+    get { Configuration(sharing: _config) }
   }
   /// The image in a file, or nil if it cannot be read or decoded.
-  public func image(contentsOf fileURL: Foundation.URL) -> UIImage? { _object.image(withContentsOfFileURL: fileURL) }
+  public func image(contentsOf fileURL: Foundation.URL) -> UIImage? { decoder.image(withContentsOfFileURL: fileURL) }
   /// The image the data encodes, or nil if it cannot be decoded.
-  public func image(data: Foundation.Data) -> UIImage? { _object.image(with: data) }
+  public func image(data: Foundation.Data) -> UIImage? { decoder.image(with: data) }
   /// The image in a file, read without blocking the caller's actor.
-  public func image(contentsOf fileURL: Foundation.URL) async -> UIImage? { await _object.image(withContentsOfFileURL: fileURL) }
+  public func image(contentsOf fileURL: Foundation.URL) async -> UIImage? { await decoder.image(withContentsOfFileURL: fileURL) }
   /// The image the data encodes, decoded without blocking the caller's actor.
-  public func image(data: Foundation.Data) async -> UIImage? { await _object.image(with: data) }
+  public func image(data: Foundation.Data) async -> UIImage? { await decoder.image(with: data) }
+
+  /// An option as the object a decoder takes: a Boolean, a string, an integer or a dictionary.
+  private static func bridged(_ option: ImageReaderOption) -> Any {
+    switch option {
+    case .flag(let on): return Foundation.NSNumber(value: on)
+    case .name(let name): return name as Foundation.NSString
+    case .pixels(let count): return Foundation.NSNumber(value: count)
+    case .flags(let flags): return flags.mapValues { Foundation.NSNumber(value: $0) } as Foundation.NSDictionary
+    }
+  }
+
+  /// An Objective-C reader that decodes as this one does now: with the configuration's settings
+  /// as they are, and the thumbnail limit of the options while the configuration still asks for
+  /// thumbnails.
+  private var decoder: __UIImageReader {
+    let settings = _config.copy() as! __UIImageReaderConfiguration
+    var limit: Swift.UInt64?
+    if let pixels = _imageOptions[ImageReaderOptions.thumbnailMaxPixelSize] as? Foundation.NSNumber {
+      limit = ImageReaderOptions.thumbnailLimit(in: [ImageReaderOptions.thumbnailMaxPixelSize: .pixels(pixels.uint64Value)],
+                                                currentWidth: Swift.Double(settings.preferredThumbnailSize.width),
+                                                currentHeight: Swift.Double(settings.preferredThumbnailSize.height))
+    }
+    let side = CoreFoundation.CGFloat(limit ?? 0)
+    settings.preferredThumbnailSize = CoreFoundation.CGSize(width: side, height: side)
+    return __UIImageReader(configuration: settings)
+  }
 }
 
 // QUIRK: symbol effects are never drawn, as on a view out of a window: an
