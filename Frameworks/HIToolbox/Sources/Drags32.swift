@@ -105,24 +105,24 @@ public func disposeDrag(_ drag: DragRef?) -> Int16 {
 /// AddDragItemFlavor: adds a flavor to an item, making the item if this
 /// is its first; a null data pointer promises the data.
 @c(AddDragItemFlavor)
-public func addDragItemFlavor(_ drag: DragRef?, _ item: DragItemRef, _ type: UInt32, _ data: UnsafeRawPointer?,
+public func addDragItemFlavor(_ drag: DragRef?, _ item: DragItemRef?, _ type: UInt32, _ data: UnsafeRawPointer?,
                               _ size: Int, _ flags: UInt32) -> Int16 {
     guard data == nil || size >= 0 else { return parameterError }
     let bytes = data.map { [UInt8](UnsafeRawBufferPointer(start: $0, count: size)) }
     return with(drag) { found throws(DragError) in
-        try found.model.addFlavor(item: UInt(item), type: FourCharCode(rawValue: type), data: bytes,
+        try found.model.addFlavor(item: UInt(bitPattern: item), type: FourCharCode(rawValue: type), data: bytes,
                                   flags: DragFlavorFlags(rawValue: flags))
     }
 }
 
 /// SetDragItemFlavorData: puts bytes into a flavor's data at an offset.
 @c(SetDragItemFlavorData)
-public func setDragItemFlavorData(_ drag: DragRef?, _ item: DragItemRef, _ type: UInt32, _ data: UnsafeRawPointer?,
+public func setDragItemFlavorData(_ drag: DragRef?, _ item: DragItemRef?, _ type: UInt32, _ data: UnsafeRawPointer?,
                                   _ size: Int, _ offset: UInt32) -> Int16 {
     guard let data, size >= 0 else { return parameterError }
     let bytes = [UInt8](UnsafeRawBufferPointer(start: data, count: size))
     return with(drag) { found throws(DragError) in
-        try found.model.setFlavorData(item: UInt(item), type: FourCharCode(rawValue: type), bytes: bytes, offset: Int(offset))
+        try found.model.setFlavorData(item: UInt(bitPattern: item), type: FourCharCode(rawValue: type), bytes: bytes, offset: Int(offset))
     }
 }
 
@@ -136,67 +136,67 @@ public func countDragItems(_ drag: DragRef?, _ count: UnsafeMutablePointer<UInt1
 /// GetDragItemReferenceNumber: the reference number of the item at an
 /// index from 1.
 @c(GetDragItemReferenceNumber)
-public func getDragItemReferenceNumber(_ drag: DragRef?, _ index: UInt16, _ item: UnsafeMutablePointer<DragItemRef>?) -> Int16 {
+public func getDragItemReferenceNumber(_ drag: DragRef?, _ index: UInt16, _ item: UnsafeMutablePointer<DragItemRef?>?) -> Int16 {
     guard let item else { return parameterError }
     return with(drag) { found throws(DragError) in
-        item.pointee = DragItemRef(try found.model.itemReference(at: Int(index)))
+        item.pointee = DragItemRef(bitPattern: try found.model.itemReference(at: Int(index)))
     }
 }
 
 /// CountDragItemFlavors: the number of flavors of an item.
 @c(CountDragItemFlavors)
-public func countDragItemFlavors(_ drag: DragRef?, _ item: DragItemRef, _ count: UnsafeMutablePointer<UInt16>?) -> Int16 {
+public func countDragItemFlavors(_ drag: DragRef?, _ item: DragItemRef?, _ count: UnsafeMutablePointer<UInt16>?) -> Int16 {
     guard let count else { return parameterError }
     return with(drag) { found throws(DragError) in
-        count.pointee = UInt16(truncatingIfNeeded: try found.model.flavorCount(item: UInt(item)))
+        count.pointee = UInt16(truncatingIfNeeded: try found.model.flavorCount(item: UInt(bitPattern: item)))
     }
 }
 
 /// GetFlavorType: the type of an item's flavor at an index from 1.
 @c(GetFlavorType)
-public func getFlavorType(_ drag: DragRef?, _ item: DragItemRef, _ index: UInt16, _ type: UnsafeMutablePointer<UInt32>?) -> Int16 {
+public func getFlavorType(_ drag: DragRef?, _ item: DragItemRef?, _ index: UInt16, _ type: UnsafeMutablePointer<UInt32>?) -> Int16 {
     guard let type else { return parameterError }
     return with(drag) { found throws(DragError) in
-        type.pointee = try found.model.flavorType(item: UInt(item), at: Int(index)).rawValue
+        type.pointee = try found.model.flavorType(item: UInt(bitPattern: item), at: Int(index)).rawValue
     }
 }
 
 /// GetFlavorFlags: the flags of a flavor.
 @c(GetFlavorFlags)
-public func getFlavorFlags(_ drag: DragRef?, _ item: DragItemRef, _ type: UInt32, _ flags: UnsafeMutablePointer<UInt32>?) -> Int16 {
+public func getFlavorFlags(_ drag: DragRef?, _ item: DragItemRef?, _ type: UInt32, _ flags: UnsafeMutablePointer<UInt32>?) -> Int16 {
     guard let flags else { return parameterError }
     return with(drag) { found throws(DragError) in
-        flags.pointee = try found.model.flavorFlags(item: UInt(item), type: FourCharCode(rawValue: type)).rawValue
+        flags.pointee = try found.model.flavorFlags(item: UInt(bitPattern: item), type: FourCharCode(rawValue: type)).rawValue
     }
 }
 
 /// Asks the drag's send data procedure for a promised flavor's data, if
 /// it hasn't been supplied yet.
-private func fulfil(_ found: DragState, _ drag: DragRef?, _ item: DragItemRef, _ type: UInt32) throws(DragError) {
-    guard try found.model.isAwaitingData(item: UInt(item), type: FourCharCode(rawValue: type)) else { return }
+private func fulfil(_ found: DragState, _ drag: DragRef?, _ item: DragItemRef?, _ type: UInt32) throws(DragError) {
+    guard try found.model.isAwaitingData(item: UInt(bitPattern: item), type: FourCharCode(rawValue: type)) else { return }
     guard let send = found.send, send(type, found.sendRefCon, item, drag) == noError else { throw .cannotGetFlavor }
 }
 
 /// GetFlavorDataSize: the size of a flavor's data, asking for promised
 /// data first.
 @c(GetFlavorDataSize)
-public func getFlavorDataSize(_ drag: DragRef?, _ item: DragItemRef, _ type: UInt32, _ size: UnsafeMutablePointer<Int>?) -> Int16 {
+public func getFlavorDataSize(_ drag: DragRef?, _ item: DragItemRef?, _ type: UInt32, _ size: UnsafeMutablePointer<Int>?) -> Int16 {
     guard let size else { return parameterError }
     return with(drag) { found throws(DragError) in
         try fulfil(found, drag, item, type)
-        size.pointee = try found.model.flavorDataSize(item: UInt(item), type: FourCharCode(rawValue: type))
+        size.pointee = try found.model.flavorDataSize(item: UInt(bitPattern: item), type: FourCharCode(rawValue: type))
     }
 }
 
 /// GetFlavorData: copies up to the given number of bytes of a flavor's
 /// data from an offset, and reports how many were copied.
 @c(GetFlavorData)
-public func getFlavorData(_ drag: DragRef?, _ item: DragItemRef, _ type: UInt32, _ buffer: UnsafeMutableRawPointer?,
+public func getFlavorData(_ drag: DragRef?, _ item: DragItemRef?, _ type: UInt32, _ buffer: UnsafeMutableRawPointer?,
                           _ size: UnsafeMutablePointer<Int>?, _ offset: UInt32) -> Int16 {
     guard let buffer, let size, size.pointee >= 0 else { return parameterError }
     return with(drag) { found throws(DragError) in
         try fulfil(found, drag, item, type)
-        let bytes = try found.model.flavorData(item: UInt(item), type: FourCharCode(rawValue: type),
+        let bytes = try found.model.flavorData(item: UInt(bitPattern: item), type: FourCharCode(rawValue: type),
                                                offset: Int(offset), count: size.pointee)
         bytes.withUnsafeBytes { source in
             if let base = source.baseAddress { buffer.copyMemory(from: base, byteCount: source.count) }
@@ -207,21 +207,21 @@ public func getFlavorData(_ drag: DragRef?, _ item: DragItemRef, _ type: UInt32,
 
 /// GetDragItemBounds: where an item is now, in global coordinates.
 @c(GetDragItemBounds)
-public func getDragItemBounds(_ drag: DragRef?, _ item: DragItemRef, _ bounds: UnsafeMutablePointer<HIToolboxHeaders.Rect>?) -> Int16 {
+public func getDragItemBounds(_ drag: DragRef?, _ item: DragItemRef?, _ bounds: UnsafeMutablePointer<HIToolboxHeaders.Rect>?) -> Int16 {
     guard let bounds else { return parameterError }
     return with(drag) { found throws(DragError) in
-        let at = try found.model.bounds(item: UInt(item))
+        let at = try found.model.bounds(item: UInt(bitPattern: item))
         bounds.pointee = HIToolboxHeaders.Rect(top: at.top, left: at.left, bottom: at.bottom, right: at.right)
     }
 }
 
 /// SetDragItemBounds: where an item is when the drag starts.
 @c(SetDragItemBounds)
-public func setDragItemBounds(_ drag: DragRef?, _ item: DragItemRef, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?) -> Int16 {
+public func setDragItemBounds(_ drag: DragRef?, _ item: DragItemRef?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?) -> Int16 {
     guard let bounds else { return parameterError }
     let at = GraphiteCore.Rect(top: bounds.pointee.top, left: bounds.pointee.left,
                                bottom: bounds.pointee.bottom, right: bounds.pointee.right)
-    return with(drag) { found throws(DragError) in try found.model.setBounds(at, item: UInt(item)) }
+    return with(drag) { found throws(DragError) in try found.model.setBounds(at, item: UInt(bitPattern: item)) }
 }
 
 // MARK: The state of a drag
