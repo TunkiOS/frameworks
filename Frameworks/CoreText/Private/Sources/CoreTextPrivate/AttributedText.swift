@@ -1,4 +1,5 @@
 import SwiftText
+import SwiftTextFont
 
 /// How far something goes above and below its baseline, and the room asked for after it.
 public struct TextMetrics: Hashable, Sendable {
