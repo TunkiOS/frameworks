@@ -121,8 +121,9 @@ Fonts:
   by language too, but for some symbols, control characters and characters that
   show nothing. On Linux they are drawn in the Noto, Liberation and DejaVu
   fonts, where the machine has them.
-- PingFang's underlines are at another height, and its glyphs' boxes differ a
-  little.
+- The boxes of PingFang's glyphs differ a little.
+- Lines in a font that a matrix mirrors, or turns on its side, are as wide as
+  without it, where the system's go to the left or have no width.
 - Pairs that Skia kerns in its other weights are a little apart from the
   system's.
 - The system's font has all its widths, but its symbolic trait for condensed
