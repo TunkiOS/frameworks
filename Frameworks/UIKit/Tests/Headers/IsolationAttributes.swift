@@ -59,7 +59,7 @@ func awayFromTheMainActor(_ object: NSObject, item: UITextItem, proposal: UIText
     _ = UIContentSizeCategory.didChangeNotification
 }
 
-@available(macCatalyst 26.0, *)
+@available(iOS 26.0, macCatalyst 26.0, *)
 func menuConfigurationsAwayFromTheMainActor(_ menu: UIMainMenuSystem.Configuration, find: UIMenuSystem.FindElementGroupConfiguration) async {
     _ = menu.newScenePreference // expected-warning {{main actor-isolated property 'newScenePreference' cannot be accessed from outside of the actor}}
     _ = find.style // expected-warning {{main actor-isolated property 'style' cannot be accessed from outside of the actor}}
