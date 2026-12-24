@@ -4,6 +4,8 @@ import Foundation
 
 /// The sections of a list and the items of each, by identifier, in order: the value a diffable data
 /// source shows. Copies share storage until one of them changes.
+@available(iOS 13.0, tvOS 13.0, *)
+@available(watchOS, unavailable)
 @preconcurrency public struct NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>: @unchecked Sendable
 where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIdentifierType: Hashable, ItemIdentifierType: Sendable {
     fileprivate var reference: NSDiffableDataSourceSnapshotReference
@@ -38,14 +40,20 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
     public var itemIdentifiers: [ItemIdentifierType] { reference.itemIdentifiers.map { $0 as! ItemIdentifierType } }
 
     /// The sections marked to be shown again.
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
     public var reloadedSectionIdentifiers: [SectionIdentifierType] {
         reference.reloadedSectionIdentifiers.map { $0 as! SectionIdentifierType }
     }
 
     /// The items marked to be shown again.
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
     public var reloadedItemIdentifiers: [ItemIdentifierType] { reference.reloadedItemIdentifiers.map { $0 as! ItemIdentifierType } }
 
     /// The items marked to have their cells configured again.
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
     public var reconfiguredItemIdentifiers: [ItemIdentifierType] {
         reference.reconfiguredItemIdentifiers.map { $0 as! ItemIdentifierType }
     }
@@ -110,6 +118,8 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
     public mutating func reloadItems(_ identifiers: [ItemIdentifierType]) { unique().reloadItems(withIdentifiers: Self.objects(identifiers)) }
 
     /// Marks items to have their cells configured again when the snapshot is applied.
+    @available(iOS 15.0, tvOS 15.0, *)
+    @available(watchOS, unavailable)
     public mutating func reconfigureItems(_ identifiers: [ItemIdentifierType]) {
         unique().reconfigureItems(withIdentifiers: Self.objects(identifiers))
     }
@@ -182,6 +192,8 @@ extension NSDiffableDataSourceSnapshot: _ObjectiveCBridgeable {
 
 /// The items of one section as a tree of identifiers, with the expanded state of each parent.
 /// Copies share storage until one of them changes.
+@available(iOS 14.0, tvOS 14.0, *)
+@available(watchOS, unavailable)
 @preconcurrency public struct NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>: @unchecked Sendable
 where ItemIdentifierType: Hashable, ItemIdentifierType: Sendable {
     fileprivate var reference: NSDiffableDataSourceSectionSnapshotReference
@@ -283,6 +295,8 @@ where ItemIdentifierType: Hashable, ItemIdentifierType: Sendable {
     public var visibleItems: [ItemIdentifierType] { reference.visibleItems.map { $0 as! ItemIdentifierType } }
 
     /// The expanded items.
+    @available(iOS 18.1, tvOS 18.1, visionOS 2.1, *)
+    @available(watchOS, unavailable)
     public var expandedItems: [ItemIdentifierType] { reference.expandedItems().map { $0 as! ItemIdentifierType } }
 
     /// A text picture of the tree.
