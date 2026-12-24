@@ -15,6 +15,8 @@ public struct SizedFont: Hashable, Sendable {
     public var cascade: [Typeface] = []
     /// Which of the system's fonts it is.
     public var systemRole: SystemRole?
+    /// How wide it was asked to be as one of the system's, as a trait.
+    public var systemWidth = 0.0
     /// How far every glyph moves the pen, in a font made to be monospaced.
     public var fixedAdvance: Double?
     /// Whether it is for text set from top to bottom.
@@ -44,7 +46,12 @@ public struct SizedFont: Hashable, Sendable {
     public func changing(traits value: UInt32, mask: UInt32, in catalog: FontCatalog = .shared) -> SizedFont? {
         if (traits.symbolic ^ value) & mask & FontTraits.faceBits == 0 { return self }
         if let systemRole {
-            var font = systemRole.changing(traits: value, mask: mask).flatMap { SizedFont(system: $0, size: size, in: catalog) }
+            // Its width goes with the trait that tells of it, and stays with any other.
+            // QUIRK: made condensed it is only half so, and it isn't made expanded. Observed on macOS 27.0.1 with CTFontCreateCopyWithSymbolicTraits;
+            // checkSystemWidths pins it.
+            let widths = FontTraits.condensed | FontTraits.expanded, given = mask & value & widths & ~traits.symbolic
+            let width = given & FontTraits.condensed != 0 ? -0.1 : traits.symbolic & widths & mask & ~value != 0 ? 0 : systemWidth
+            var font = systemRole.changing(traits: systemRole.isMonospaced ? value : value & ~widths, mask: mask).flatMap { SizedFont(system: $0, size: size, width: width, in: catalog) }
             font?.matrix = matrix
             return font
         }
@@ -60,7 +67,7 @@ public struct SizedFont: Hashable, Sendable {
     /// The font in another face.
     public func with(_ face: Typeface) -> SizedFont {
         var font = self
-        (font.typeface, font.systemRole) = (face, nil)
+        (font.typeface, font.systemRole, font.systemWidth) = (face, nil, 0)
         font.features = FontFeatures.settings(features, in: face.tables)
         return font
     }
@@ -68,7 +75,7 @@ public struct SizedFont: Hashable, Sendable {
     // MARK: Names and traits
 
     /// Its PostScript name.
-    public var name: String { systemRole?.fontName ?? systemFaceName ?? typeface.name }
+    public var name: String { systemName ?? systemFaceName ?? typeface.name }
 
     /// The traits of a weight of the system's font that was found by its place.
     /// QUIRK: they are of the name, not of the place on the axis. Observed on macOS 27.0.1 in CTFontCopyTraits; checkSystemNames pins it.
@@ -95,57 +102,75 @@ public struct SizedFont: Hashable, Sendable {
     /// Its style's name.
     public var style: String { systemRole?.style ?? (isAtUnnamedPlace ? placeStyle : typeface.style) }
     /// Its family's name with its style's.
-    public var fullName: String { systemRole?.fullName ?? (isAtUnnamedPlace ? ".SF NS " + placeStyle : typeface.fullName) }
+    public var fullName: String { systemFullName ?? (isAtUnnamedPlace ? ".SF NS " + placeStyle : typeface.fullName) }
     /// The name people are shown.
     public var displayName: String { systemRole?.displayName ?? typeface.displayName }
 
     /// How it differs from others of its family.
-    public var traits: FontTraits { systemRole?.traits ?? systemFaceTraits ?? placeTraits ?? typeface.traits }
+    public var traits: FontTraits { systemTraits ?? systemFaceTraits ?? placeTraits ?? typeface.traits }
 
     // MARK: Metrics
 
     /// Points in one of the face's units.
     public var scale: Double { size / Double(typeface.tables.unitsPerEm) }
-    private var heightScale: Double { scale * matrix.d }
+    private var heightScale: Double { lineScale * matrix.d }
+    private var letterScale: Double { glyphScale * matrix.d }
+
+    /// What lines need, in units.
+    // QUIRK: the ideographs that stand in for the system's font are as high as that is, and none made for it but Thai and Korean leaves a gap. Observed on
+    // macOS 27.0.1 with CTFontGetAscent, CTFontGetDescent and CTFontGetLeading; checkSystemFallback pins it. Such a font opened from its file has its own
+    // heights there, which this can't tell apart.
+    private var heights: (ascent: Double, descent: Double, gap: Double) {
+        let metrics = typeface.tables.metrics, name = typeface.tables.postScriptName ?? "", units = Double(typeface.tables.unitsPerEm)
+        if [".PingFangUIText", ".CJKSymbolsFallback", ".HiraKakuInterface"].contains(where: name.hasPrefix) { return (units * 1980 / 2048, units * 432 / 2048, 0) }
+        return (Double(metrics.ascent), Double(metrics.descent), name.hasPrefix(".SFArabic") ? 0 : Double(metrics.lineGap))
+    }
 
     /// How far lines go above the baseline.
-    public var ascent: Double { Double(typeface.tables.metrics.ascent) * heightScale }
+    public var ascent: Double { heights.ascent * heightScale }
     /// How far lines go below the baseline.
-    public var descent: Double { Double(typeface.tables.metrics.descent) * heightScale }
+    public var descent: Double { heights.descent * heightScale }
     /// The gap between lines.
-    public var leading: Double { Double(typeface.tables.metrics.lineGap) * heightScale }
+    public var leading: Double { heights.gap * heightScale }
     /// How tall capital letters are.
     public var capHeight: Double { typeface.tables.metrics.capHeight * heightScale }
     /// How tall small letters are.
-    public var xHeight: Double { typeface.tables.metrics.xHeight * heightScale }
+    public var xHeight: Double { typeface.tables.metrics.xHeight * letterScale }
     /// Where a line under text goes.
-    public var underlinePosition: Double { typeface.tables.underline.map { $0.position * heightScale } ?? -size * matrix.d / 10 }
+    public var underlinePosition: Double { typeface.tables.underline.map { $0.position * letterScale } ?? -size * matrix.d / 10 }
     /// How thick a line under text is.
-    public var underlineThickness: Double { typeface.tables.underline.map { $0.thickness * heightScale } ?? size * matrix.d / 20 }
+    public var underlineThickness: Double { typeface.tables.underline.map { $0.thickness * letterScale } ?? size * matrix.d / 20 }
     /// The angle letters lean at, in degrees.
     /// QUIRK: the system's slanted fonts have an angle of 12.5, at every size and weight, where their file has -12. Observed on macOS 27.0.1; checkSystemNames pins it.
     public var slantAngle: Double { isSystemFont && traits.symbolic & FontTraits.italic != 0 ? SystemRole.slant * 180 : typeface.tables.italicAngle }
     /// The box around all the glyphs.
-    public var boundingBox: GlyphBounds? { typeface.boundingBox?.scaled(by: scale).applying(matrix) }
+    public var boundingBox: GlyphBounds? { typeface.boundingBox?.scaled(by: glyphScale).applying(matrix) }
 
     // MARK: Glyphs
 
     /// How far a glyph moves the pen.
     public func advance(_ glyph: UInt16) -> Double {
         if let fixedAdvance { return fixedAdvance }
+        if let emoji { return typeface.advance(glyph) == 0 ? 0 : ((typeface.advance(glyph) * glyphScale + emoji.room) * matrix.a).rounded() }
         let advance = typeface.advance(glyph) * scale * matrix.a
         return advance == 0 ? 0 : advance + tracking
     }
 
     /// The box around what a glyph draws, from its origin; nil for one that draws nothing.
-    public func bounds(_ glyph: UInt16) -> GlyphBounds? { typeface.bounds(glyph)?.scaled(by: scale).applying(matrix) }
+    public func bounds(_ glyph: UInt16) -> GlyphBounds? {
+        let box = typeface.bounds(glyph)?.scaled(by: glyphScale).applying(matrix)
+        return emoji.map { emoji in box?.moved(x: emoji.left, y: -emoji.bottom) } ?? box
+    }
 
     /// How far down a glyph moves the pen in vertical text.
-    public func verticalAdvance(_ glyph: UInt16) -> Double { typeface.vertical(glyph).advance * scale * matrix.a }
+    public func verticalAdvance(_ glyph: UInt16) -> Double {
+        // An emoji is as far from the next as it is across.
+        emoji == nil ? typeface.vertical(glyph).advance * scale * matrix.a + tracking : advance(glyph)
+    }
 
     /// How far a glyph's horizontal origin is from its vertical one.
     public func verticalTranslation(_ glyph: UInt16) -> (x: Double, y: Double) {
-        let vertical = typeface.vertical(glyph), moved = matrix(vertical.x * scale, vertical.y * scale)
+        let vertical = typeface.vertical(glyph), moved = matrix(vertical.x * glyphScale, vertical.y * glyphScale)
         return (moved.x, moved.y)
     }
 
@@ -161,7 +186,7 @@ public struct SizedFont: Hashable, Sendable {
 
     /// A glyph's outline; nil for one that draws nothing.
     public func outline(_ glyph: UInt16) -> [PathElement]? {
-        guard Int(glyph) < typeface.tables.glyphCount, let outline = Font(face: typeface.face, size: size).outline(of: UInt32(glyph)), !outline.isEmpty else { return nil }
+        guard Int(glyph) < typeface.tables.glyphCount, let outline = typeface.outline(glyph, size: size), !outline.isEmpty else { return nil }
         return matrix == .identity ? outline : outline.map { $0.applying(matrix) }
     }
 
