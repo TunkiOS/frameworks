@@ -7,12 +7,15 @@ import UIKitPrivate
 extension UIScreen {
     @nonobjc private let record = ScreenRecord()
 
-    /// The one screen; made the first time it is asked for.
+    /// The one screen; made the first time it is asked for, on whichever
+    /// thread asks first, since renderers read its scale on any thread.
     @objc(mainScreen) class var main: UIScreen {
-        if let made = ScreenHolder.main { return made }
-        let made = UIScreen()
-        ScreenHolder.main = made
-        return made
+        ScreenHolder.lock.withLock {
+            if let made = ScreenHolder.main { return made }
+            let made = UIScreen()
+            ScreenHolder.main = made
+            return made
+        }
     }
 
     /// Every screen: the main one alone.
@@ -129,7 +132,8 @@ final class ScreenRecord {
     var overscanCompensation = UIScreen.OverscanCompensation.scale
 }
 
-@MainActor
+/// The main screen, made once under the lock.
 private enum ScreenHolder {
-    static var main: UIScreen?
+    static let lock = NSLock()
+    nonisolated(unsafe) static var main: UIScreen?
 }
