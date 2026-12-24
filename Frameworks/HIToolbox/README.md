@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,103 functions declared in the current SDK: those returning `OSStatus`
+- 1,070 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 925 functions the Swift
+It reports 0 missing and 0 extra on both; the 958 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -807,6 +807,33 @@ table, and the null style's scrap. As documented, `txSize` is -1 and
 Not yet written: the hook UPP calls other than the click loop's, and
 styles on the clipboard (`'styl'`).
 
+### Text Services Manager
+
+`NewTSMDocument` makes a document that HIToolboxPrivate's
+`TextServicesDocuments` keeps by identifier, so a deleted or unknown
+identifier is `tsmInvalidDocIDErr`, never a pointer that is followed.
+
+- documents: `NewTSMDocument`, `DeleteTSMDocument`,
+  `ActivateTSMDocument` (at most one is active), `DeactivateTSMDocument`,
+  `FixTSMDocument`, `UseInputWindow`, `TSMSetInlineInputRegion`;
+- `TSMGetActiveDocument` and the document property calls work on these
+  documents; the reference constant reads back as the `refc` property;
+- there are no text service components (no input methods):
+  - `GetServiceList` gives an empty list;
+  - `GetDefaultInputMethod` reports `tsmDefaultIsNotInputMethodErr`,
+    the input source being a keyboard layout;
+  - opening, selecting or setting one fails with the documented error;
+  - a call to a component instance returns `badComponentInstance`;
+- `GetTextServiceLanguage` and `SetTextServiceLanguage` keep a Roman
+  script and language.
+
+`NewTSMDocument` returns `noErr` and not `tsmScriptHasNoIMErr`, which is
+a guess: the reference allows either when no input method is opened, and
+what Mac OS X returns for a Roman keyboard hasn't been observed.
+
+Not yet written: `SendTextInputEvent`, `KeyTranslate`, `KeyScript` and
+the keyboard layout (`KL`) calls.
+
 ### Scrap Manager
 
 Each `ScrapRef` names one of GraphiteScrap's scraps, held by the
@@ -842,7 +869,7 @@ and regenerates.
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 243 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
-| Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 249 (see [TextEdit](#textedit)) |
+| Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 216 (see [TextEdit](#textedit) and [Text Services Manager](#text-services-manager)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
 | Appearance | Appearance | about 29 (see [Appearance Manager](#appearance-manager)) |
 | Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 239 (see [Original Event Manager](#original-event-manager) and [Scrap Manager](#scrap-manager)) |
