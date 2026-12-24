@@ -71,9 +71,13 @@ extension UIImage.Configuration {
 
     @objc class var supportsSecureCoding: Bool { true }
 
-    /// Writes the symbol values under the keys the system uses; values left
-    /// unspecified are not written.
+    /// Writes the traits, the locale and the symbol values under the keys the
+    /// system uses; values left unspecified are not written. The keys were
+    /// recorded by archiving configurations on Mac Catalyst 27.0, pinned by
+    /// runContainerArchivingTests.
     @objc(encodeWithCoder:) public func encode(with coder: NSCoder) {
+        if let traits = record.traits { coder.encode(traits, forKey: "UITraitCollection") }
+        if let locale = record.locale { coder.encode(locale as NSLocale, forKey: "NSLocale") }
         let symbol = record.symbol
         if symbol.pointSize != 0 { coder.encode(symbol.pointSize, forKey: "UIPointSize") }
         if symbol.scale != 0 { coder.encode(symbol.scale, forKey: "UISymbolScale") }
@@ -83,8 +87,11 @@ extension UIImage.Configuration {
         if symbol.colorRenderingMode != 0 { coder.encode(symbol.colorRenderingMode, forKey: "UIColorRenderingMode") }
     }
 
+    /// Reads what `encodeWithCoder:` writes; a missing value stays unspecified.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
+        record.traits = coder.decodeObject(of: UITraitCollection.self, forKey: "UITraitCollection")
+        record.locale = coder.decodeObject(of: NSLocale.self, forKey: "NSLocale") as Locale?
         record.symbol.pointSize = coder.decodeDouble(forKey: "UIPointSize")
         record.symbol.scale = coder.decodeInteger(forKey: "UISymbolScale")
         record.symbol.weight = coder.decodeInteger(forKey: "UISymbolWeight")
