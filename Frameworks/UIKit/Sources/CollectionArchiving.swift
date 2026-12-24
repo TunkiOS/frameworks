@@ -52,13 +52,13 @@ extension UIScrollView {
 
     /// Writes the content geometry, the insets and their adjustment, and the scrolling and zooming behavior.
     @nonobjc func encodeScroll(to coder: NSCoder) {
-        if contentSize != .zero { coder.encode(NSStringFromCGSize(contentSize), forKey: "UIContentSize") }
-        if !UIEdgeInsetsEqualToEdgeInsets(contentInset, .zero) { coder.encode(NSStringFromUIEdgeInsets(contentInset), forKey: "UIContentInset") }
-        if !UIEdgeInsetsEqualToEdgeInsets(verticalScrollIndicatorInsets, .zero) {
-            coder.encode(NSStringFromUIEdgeInsets(verticalScrollIndicatorInsets), forKey: "UIVerticalScrollIndicatorInsets")
+        if contentSize != .zero { coder.encode(__NSStringFromCGSize(contentSize), forKey: "UIContentSize") }
+        if !insetsEqual(contentInset, .zero) { coder.encode(__NSStringFromUIEdgeInsets(contentInset), forKey: "UIContentInset") }
+        if !insetsEqual(verticalScrollIndicatorInsets, .zero) {
+            coder.encode(__NSStringFromUIEdgeInsets(verticalScrollIndicatorInsets), forKey: "UIVerticalScrollIndicatorInsets")
         }
-        if !UIEdgeInsetsEqualToEdgeInsets(horizontalScrollIndicatorInsets, .zero) {
-            coder.encode(NSStringFromUIEdgeInsets(horizontalScrollIndicatorInsets), forKey: "UIHorizontalScrollIndicatorInsets")
+        if !insetsEqual(horizontalScrollIndicatorInsets, .zero) {
+            coder.encode(__NSStringFromUIEdgeInsets(horizontalScrollIndicatorInsets), forKey: "UIHorizontalScrollIndicatorInsets")
         }
         // Both adjustment behaviors are always written.
         coder.encode(automaticallyAdjustsScrollIndicatorInsets ? 1 : 2, forKey: "UIScrollViewIndicatorInsetAdjustmentBehavior")
@@ -173,7 +173,7 @@ extension UITableView {
         if sectionIndexMinimumDisplayRowCount != 0 {
             coder.encode(sectionIndexMinimumDisplayRowCount, forKey: "UISectionIndexMinimumDisplayRowCount")
         }
-        if !UIEdgeInsetsEqualToEdgeInsets(separatorInset, UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 0)) { coder.encode(NSStringFromUIEdgeInsets(separatorInset), forKey: "UISeparatorInset") }
+        if !insetsEqual(separatorInset, UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 0)) { coder.encode(__NSStringFromUIEdgeInsets(separatorInset), forKey: "UISeparatorInset") }
         coder.encode(separatorInsetReference.rawValue, forKey: "UISeparatorInsetReference")
     }
 }
@@ -219,7 +219,7 @@ extension UITableViewCell {
         if selectionStyle != .default { coder.encode(selectionStyle.rawValue, forKey: "UISelectionStyle") }
         if accessoryType != .none { coder.encode(accessoryType.rawValue, forKey: "UIAccessoryType") }
         if editingAccessoryType != .none { coder.encode(editingAccessoryType.rawValue, forKey: "UIEditingAccessoryType") }
-        if !UIEdgeInsetsEqualToEdgeInsets(cell.separatorInset, .zero) { coder.encode(NSStringFromUIEdgeInsets(cell.separatorInset), forKey: "UISeparatorInset") }
+        if !insetsEqual(cell.separatorInset, .zero) { coder.encode(__NSStringFromUIEdgeInsets(cell.separatorInset), forKey: "UISeparatorInset") }
         if focusStyle != .default { coder.encode(focusStyle.rawValue, forKey: "UIFocusStyle") }
     }
 }
