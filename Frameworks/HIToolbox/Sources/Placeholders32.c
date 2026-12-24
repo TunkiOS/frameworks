@@ -232,9 +232,6 @@ void (DisposeWindowTitleDrawingUPP)(WindowTitleDrawingUPP userUPP) { HIToolboxPl
 void (DragControl)(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis) { HIToolboxPlaceholder(__func__); }
 OSErr (DragPostScroll)(DragRef theDrag) { return unimplemented; }
 OSErr (DragPreScroll)(DragRef theDrag, SInt16 dH, SInt16 dV) { return unimplemented; }
-void (Draw1Control)(ControlRef theControl) { HIToolboxPlaceholder(__func__); }
-void (DrawControlInCurrentPort)(ControlRef inControl) { HIToolboxPlaceholder(__func__); }
-void (DrawControls)(WindowRef theWindow) { HIToolboxPlaceholder(__func__); }
 void (DrawDialog)(DialogRef theDialog) { HIToolboxPlaceholder(__func__); }
 OSStatus (DrawThemeButton)(const Rect *inBounds, ThemeButtonKind inKind, const ThemeButtonDrawInfo *inNewInfo, const ThemeButtonDrawInfo *inPrevInfo, ThemeEraseUPP inEraseProc, ThemeButtonDrawUPP inLabelProc, URefCon inUserData) { return unimplemented; }
 OSStatus (DrawThemeChasingArrows)(const Rect *bounds, UInt32 theIndex, ThemeDrawState state, ThemeEraseUPP eraseProc, URefCon eraseData) { return unimplemented; }
@@ -760,7 +757,6 @@ OSStatus (HMSetMenuHelpFromBalloonRsrc)(MenuRef inMenu, SInt16 inHmnuRsrcID) { r
 OSStatus (HMSetMenuItemHelpContent)(MenuRef inMenu, MenuItemIndex inItem, const HMHelpContentRec *inContent) { return unimplemented; }
 OSStatus (HMSetTagDelay)(Duration inDelay) { return unimplemented; }
 OSStatus (HMSetWindowHelpContent)(WindowRef inWindow, const HMHelpContentRec *inContent) { return unimplemented; }
-ControlPartCode (HandleControlClick)(ControlRef inControl, Point inWhere, EventModifiers inModifiers, ControlActionUPP inAction) { HIToolboxPlaceholder(__func__); }
 OSStatus (HandleControlContextualMenuClick)(ControlRef inControl, Point inWhere, Boolean *menuDisplayed) { return unimplemented; }
 OSStatus (HandleControlDragReceive)(ControlRef inControl, DragReference inDrag) { return unimplemented; }
 OSStatus (HandleControlDragTracking)(ControlRef inControl, DragTrackingMessage inMessage, DragReference inDrag, Boolean *outLikesDrag) { return unimplemented; }
@@ -771,7 +767,6 @@ OSErr (HideDragHilite)(DragRef theDrag) { return unimplemented; }
 ComponentResult (HidePaletteWindows)(ComponentInstance ts) { HIToolboxPlaceholder(__func__); }
 Boolean (HitTestThemeScrollBarArrows)(const Rect *scrollBarBounds, ThemeTrackEnableState enableState, ThemeTrackPressState pressState, Boolean isHoriz, Point ptHit, Rect *trackBounds, AppearancePartCode *partcode) { HIToolboxPlaceholder(__func__); }
 Boolean (HitTestThemeTrack)(const ThemeTrackDrawInfo *drawInfo, Point mousePoint, AppearancePartCode *partHit) { HIToolboxPlaceholder(__func__); }
-void (IdleControls)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
 OSStatus (InitDataBrowserCallbacks)(DataBrowserCallbacks *callbacks) { return unimplemented; }
 OSStatus (InitDataBrowserCustomCallbacks)(DataBrowserCustomCallbacks *callbacks) { return unimplemented; }
 ComponentResult (InitiateTextService)(ComponentInstance ts) { HIToolboxPlaceholder(__func__); }
@@ -1380,7 +1375,6 @@ OSStatus (TXNWriteRangeToCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TX
 void (TXNZoomWindow)(TXNObject iTXNObject, SInt16 iPart) { HIToolboxPlaceholder(__func__); }
 ComponentResult (TerminateTextService)(ComponentInstance ts) { HIToolboxPlaceholder(__func__); }
 ComponentResult (TextServiceEventRef)(ComponentInstance ts, EventRef event) { HIToolboxPlaceholder(__func__); }
-ControlPartCode (TrackControl)(ControlRef theControl, Point startPoint, ControlActionUPP actionProc) { HIToolboxPlaceholder(__func__); }
 OSErr (TrackDrag)(DragRef theDrag, const EventRecord *theEvent, RgnHandle theRegion) { return unimplemented; }
 OSStatus (TrackMouseLocation)(GrafPtr inPort, Point *outPt, MouseTrackingResult *outResult) { return unimplemented; }
 OSStatus (TrackMouseLocationWithOptions)(GrafPtr inPort, OptionBits inOptions, EventTimeout inTimeout, Point *outPt, UInt32 *outModifiers, MouseTrackingResult *outResult) { return unimplemented; }
@@ -1397,7 +1391,6 @@ OSStatus (UnloadScrap)(void) { return unimplemented; }
 OSStatus (UnregisterAppearanceClient)(void) { return unimplemented; }
 OSStatus (UnregisterToolboxObjectClass)(ToolboxObjectClassRef inClassRef) { return unimplemented; }
 OSStatus (UpdateCollapsedWindowDockTile)(WindowRef inWindow) { return unimplemented; }
-void (UpdateControls)(WindowRef inWindow, RgnHandle inUpdateRegion) { HIToolboxPlaceholder(__func__); }
 OSStatus (UpdateDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty, DataBrowserPropertyID propertyID) { return unimplemented; }
 void (UpdateDialog)(DialogRef theDialog, RgnHandle updateRgn) { HIToolboxPlaceholder(__func__); }
 OSErr (UpdateDragHilite)(DragRef theDrag, RgnHandle updateRgn) { return unimplemented; }

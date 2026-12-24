@@ -76,9 +76,10 @@ public final class ControlModel {
     }
 
     /// TestControl: the part a point is in, or 0 when the control is
-    /// hidden or inactive, itself or as its container is.
+    /// hidden or inactive, itself or as its container is, or disabled,
+    /// which is hit nowhere.
     public func part(at point: Point) -> Int16 {
-        guard control.isVisibleInHierarchy, control.isActiveInHierarchy else { return 0 }
+        guard control.isVisibleInHierarchy, control.isActiveInHierarchy, control.isEnabled else { return 0 }
         return control.hitTest(point).rawValue
     }
 

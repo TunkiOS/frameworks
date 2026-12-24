@@ -756,6 +756,33 @@ extern OSStatus GetControlCommandID(ControlRef inControl, UInt32 *outCommandID);
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Drawing and tracking controls, of the 32-bit Toolbox.
+
+/// Draws a window's controls, each container before what is in it.
+extern void DrawControls(WindowRef theWindow);
+
+/// Draws a control and the controls embedded in it.
+extern void Draw1Control(ControlRef theControl);
+
+/// Draws the controls of a window that touch a region, or all of them for none.
+extern void UpdateControls(WindowRef inWindow, RgnHandle inUpdateRegion);
+
+/// Draws a control in the current port when it is a window's, else in its own window.
+extern void DrawControlInCurrentPort(ControlRef inControl);
+
+/// Gives a window's controls time to animate; the standard controls have nothing to do.
+extern void IdleControls(WindowRef inWindow);
+
+/// Follows the mouse in a control from a click until the button comes up: the part it came up in, or 0.
+extern ControlPartCode TrackControl(ControlRef theControl, Point startPoint, ControlActionUPP actionProc);
+
+/// Follows a click in a control as TrackControl does.
+extern ControlPartCode HandleControlClick(ControlRef inControl, Point inWhere, EventModifiers inModifiers, ControlActionUPP inAction);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

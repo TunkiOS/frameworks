@@ -52,6 +52,16 @@ static int writeWindowResource(const char *program) {
 // title bar around the content, worked out from the window's port.
 static int definitionMessages[16];
 
+// The parts a scroll bar's action procedure was called for.
+static int actionCalls;
+static ControlPartCode lastActionPart;
+
+static void CountingAction(ControlRef control, ControlPartCode part) {
+    (void)control;
+    actionCalls++;
+    lastActionPart = part;
+}
+
 static long ThinFrameDefinition(short varCode, WindowRef window, short message, long param) {
     (void)varCode;
     if (message >= 0 && message < 16) definitionMessages[message]++;
@@ -467,8 +477,31 @@ int main(int argc, char **argv) {
             printf("GetControlByID: the button was not found by its ID, or embedding broke the rules\n");
             failures++;
         }
+        // Drawing, and tracking with the button already up: the click ends
+        // where it began.
+        DrawControls(window);
+        UpdateControls(window, NULL);
+        Draw1Control(bar);
+        IdleControls(window);
+        Point onDown = { 195, 292 };
+        if (TrackControl(button, inButton, NULL) != kControlButtonPart || GetControlHilite(button) != 0
+            || TrackControl(bar, onDown, CountingAction) != kControlDownButtonPart || actionCalls < 1
+            || lastActionPart != kControlDownButtonPart) {
+            printf("TrackControl: the part or the action is wrong\n");
+            failures++;
+        }
+        Rect boxBounds = { 40, 10, 58, 120 };
+        ControlRef box = NULL;
+        CFStringRef boxTitle = CFStringCreateWithCString(NULL, "Box", kCFStringEncodingUTF8);
+        Point inBox = { 45, 15 };
+        if (CreateCheckBoxControl(window, &boxBounds, boxTitle, 0, true, &box) != noError
+            || HandleControlClick(box, inBox, 0, NULL) != kControlCheckBoxPart || GetControl32BitValue(box) != 1) {
+            printf("HandleControlClick: the checkbox did not toggle\n");
+            failures++;
+        }
+        CFRelease(boxTitle);
         DisposeControl(bar);
-        if (IsValidControlHandle(bar) || CountSubControls(root, &count) != noError || count != 1) {
+        if (IsValidControlHandle(bar) || CountSubControls(root, &count) != noError || count != 2) {
             printf("DisposeControl: the scroll bar is still there\n");
             failures++;
         }

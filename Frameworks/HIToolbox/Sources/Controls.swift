@@ -148,12 +148,17 @@ public func createRadioButtonControl(_ window: OpaquePointer?, _ bounds: UnsafeP
 @c(DisposeControl)
 public func disposeControl(_ control: OpaquePointer?) {
     guard let found = model(control) else { return }
+    // It leaves the screen first, with what is embedded in it.
+    if found.control.isVisibleInHierarchy { eraseControl(found) }
     Controls.free(ControlRegistry.shared.remove(found))
 }
 
 @c(KillControls)
 public func killControls(_ window: OpaquePointer?) {
     guard let owner = windowModel(window) else { return }
+    for each in ControlRegistry.shared.drawingOrder(of: owner.address) where each.control.isVisibleInHierarchy {
+        eraseControl(each)
+    }
     Controls.free(ControlRegistry.shared.removeAll(ofWindow: owner.address))
 }
 
@@ -181,7 +186,9 @@ public func getControlValue(_ control: OpaquePointer?) -> Int16 {
 
 @c(SetControlValue)
 public func setControlValue(_ control: OpaquePointer?, _ value: Int16) {
-    model(control)?.control.value = Int32(value)
+    guard let found = model(control) else { return }
+    found.control.value = Int32(value)
+    redrawControl(found)
 }
 
 @c(GetControlMinimum)
@@ -191,7 +198,9 @@ public func getControlMinimum(_ control: OpaquePointer?) -> Int16 {
 
 @c(SetControlMinimum)
 public func setControlMinimum(_ control: OpaquePointer?, _ minimum: Int16) {
-    model(control)?.control.minimum = Int32(minimum)
+    guard let found = model(control) else { return }
+    found.control.minimum = Int32(minimum)
+    redrawControl(found)
 }
 
 @c(GetControlMaximum)
@@ -201,7 +210,9 @@ public func getControlMaximum(_ control: OpaquePointer?) -> Int16 {
 
 @c(SetControlMaximum)
 public func setControlMaximum(_ control: OpaquePointer?, _ maximum: Int16) {
-    model(control)?.control.maximum = Int32(maximum)
+    guard let found = model(control) else { return }
+    found.control.maximum = Int32(maximum)
+    redrawControl(found)
 }
 
 @c(GetControl32BitValue)
@@ -211,7 +222,9 @@ public func getControl32BitValue(_ control: OpaquePointer?) -> Int32 {
 
 @c(SetControl32BitValue)
 public func setControl32BitValue(_ control: OpaquePointer?, _ value: Int32) {
-    model(control)?.control.value = value
+    guard let found = model(control) else { return }
+    found.control.value = value
+    redrawControl(found)
 }
 
 @c(GetControl32BitMinimum)
@@ -221,7 +234,9 @@ public func getControl32BitMinimum(_ control: OpaquePointer?) -> Int32 {
 
 @c(SetControl32BitMinimum)
 public func setControl32BitMinimum(_ control: OpaquePointer?, _ minimum: Int32) {
-    model(control)?.control.minimum = minimum
+    guard let found = model(control) else { return }
+    found.control.minimum = minimum
+    redrawControl(found)
 }
 
 @c(GetControl32BitMaximum)
@@ -231,7 +246,9 @@ public func getControl32BitMaximum(_ control: OpaquePointer?) -> Int32 {
 
 @c(SetControl32BitMaximum)
 public func setControl32BitMaximum(_ control: OpaquePointer?, _ maximum: Int32) {
-    model(control)?.control.maximum = maximum
+    guard let found = model(control) else { return }
+    found.control.maximum = maximum
+    redrawControl(found)
 }
 
 @c(GetControlReference)
@@ -266,7 +283,9 @@ public func getControlTitle(_ control: OpaquePointer?, _ output: UnsafeMutablePo
 
 @c(SetControlTitle)
 public func setControlTitle(_ control: OpaquePointer?, _ title: UnsafePointer<UInt8>?) {
-    model(control)?.control.title = pascal(title)
+    guard let found = model(control) else { return }
+    found.control.title = pascal(title)
+    redrawControl(found)
 }
 
 @c(SetControlTitleWithCFString)
@@ -274,6 +293,7 @@ public func setControlTitleWithCFString(_ control: OpaquePointer?, _ title: Unsa
     with(control) { found in
         guard let name = pascal(cfString: title) else { return parameterError }
         found.control.title = name
+        redrawControl(found)
         return noError
     }
 }
@@ -301,36 +321,57 @@ public func getControlBounds(_ control: OpaquePointer?, _ output: UnsafeMutableP
 public func setControlBounds(_ control: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?) {
     guard let found = model(control), let bounds else { return }
     let new = rect(bounds.pointee)
-    found.control.move(h: new.left, v: new.top)
-    found.control.size(width: new.right &- new.left, height: new.bottom &- new.top)
+    reshape(found) {
+        found.control.move(h: new.left, v: new.top)
+        found.control.size(width: new.right &- new.left, height: new.bottom &- new.top)
+    }
+}
+
+/// Moves or sizes a shown control: its old place is erased and its window
+/// asked to draw it again, and the control is drawn in its new one.
+private func reshape(_ model: ControlModel, _ change: () -> Void) {
+    let shown = model.control.isVisibleInHierarchy
+    if shown { eraseControl(model) }
+    change()
+    if shown { redrawControl(model) }
 }
 
 @c(MoveControl)
 public func moveControl(_ control: OpaquePointer?, _ h: Int16, _ v: Int16) {
-    model(control)?.control.move(h: h, v: v)
+    guard let found = model(control) else { return }
+    reshape(found) { found.control.move(h: h, v: v) }
 }
 
 @c(SizeControl)
 public func sizeControl(_ control: OpaquePointer?, _ width: Int16, _ height: Int16) {
-    model(control)?.control.size(width: width, height: height)
+    guard let found = model(control) else { return }
+    reshape(found) { found.control.size(width: width, height: height) }
 }
 
 // MARK: Visibility, activity and highlighting
 
 @c(ShowControl)
 public func showControl(_ control: OpaquePointer?) {
-    model(control)?.control.show()
+    guard let found = model(control) else { return }
+    found.control.show()
+    redrawControl(found)
 }
 
 @c(HideControl)
 public func hideControl(_ control: OpaquePointer?) {
-    model(control)?.control.hide()
+    guard let found = model(control), found.control.isVisible else { return }
+    found.control.hide()
+    eraseControl(found)
 }
 
 @c(SetControlVisibility)
 public func setControlVisibility(_ control: OpaquePointer?, _ visible: UInt8, _ draw: UInt8) -> Int16 {
     Int16(with(control) { found in
+        let wasShown = found.control.isVisibleInHierarchy
         if visible != 0 { found.control.show() } else { found.control.hide() }
+        if draw != 0 {
+            if found.control.isVisibleInHierarchy { redrawControl(found) } else if wasShown { eraseControl(found) }
+        }
         return noError
     })
 }
@@ -344,6 +385,7 @@ public func isControlVisible(_ control: OpaquePointer?) -> UInt8 {
 public func activateControl(_ control: OpaquePointer?) -> Int16 {
     Int16(with(control) { found in
         found.control.activate()
+        redrawControl(found)
         return noError
     })
 }
@@ -352,6 +394,7 @@ public func activateControl(_ control: OpaquePointer?) -> Int16 {
 public func deactivateControl(_ control: OpaquePointer?) -> Int16 {
     Int16(with(control) { found in
         found.control.deactivate()
+        redrawControl(found)
         return noError
     })
 }
@@ -365,6 +408,7 @@ public func isControlActive(_ control: OpaquePointer?) -> UInt8 {
 public func enableControl(_ control: OpaquePointer?) -> Int32 {
     with(control) { found in
         found.control.enable()
+        redrawControl(found)
         return noError
     }
 }
@@ -373,6 +417,7 @@ public func enableControl(_ control: OpaquePointer?) -> Int32 {
 public func disableControl(_ control: OpaquePointer?) -> Int32 {
     with(control) { found in
         found.control.disable()
+        redrawControl(found)
         return noError
     }
 }
@@ -384,7 +429,9 @@ public func isControlEnabled(_ control: OpaquePointer?) -> UInt8 {
 
 @c(HiliteControl)
 public func hiliteControl(_ control: OpaquePointer?, _ state: Int16) {
-    model(control)?.setHilite(state)
+    guard let found = model(control) else { return }
+    found.setHilite(state)
+    redrawControl(found)
 }
 
 @c(GetControlHilite)
