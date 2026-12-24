@@ -5,6 +5,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// Mac Catalyst has these from UIKit's headers, as with the SDK: they are declared here for macOS only.
+#if !TARGET_OS_IPHONE
+
 /// A picture that stands in for one character of attributed text. The
 /// character is U+FFFC with this object as its attachment attribute, and
 /// drawing the text draws the image in its place, sitting on the baseline
@@ -52,5 +55,7 @@ NS_SWIFT_UI_ACTOR
 + (NSAttributedString *)attributedStringWithAttachment:(NSTextAttachment *)attachment NS_SWIFT_NAME(attributedString(attachment:));
 
 @end
+
+#endif
 
 NS_ASSUME_NONNULL_END
