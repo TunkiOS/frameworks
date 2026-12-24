@@ -2031,6 +2031,31 @@ extern WindowRef GetNewWindow(short windowID, void *wStorage, WindowRef behind);
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Windows with a program's own definition, of the 32-bit Toolbox.
+
+/// A window definition function: given the variation code, the window, a message and its
+/// parameter, it answers the message.
+typedef long (*WindowDefProcPtr)(short varCode, WindowRef window, short message, long param);
+
+/// Makes a window whose frame a window definition gives: a function the Window Manager sends messages to, or a classic procID.
+extern OSStatus CreateCustomWindow(const WindowDefSpec *def, WindowClass windowClass, WindowAttributes attributes, const Rect *contentBounds, WindowRef *outWindow);
+
+/// Frees a window definition's universal procedure pointer, which holds nothing.
+extern void DisposeWindowDefUPP(WindowDefUPP userUPP);
+
+/// Calls a window definition function with a message.
+extern long InvokeWindowDefUPP(short varCode, WindowRef window, short message, long param, WindowDefUPP userUPP);
+
+/// Makes a universal procedure pointer for a window definition function: the function itself.
+extern WindowDefUPP NewWindowDefUPP(WindowDefProcPtr userRoutine);
+
+/// Asks a custom window's definition for the window's shape again.
+extern OSStatus ReshapeCustomWindow(WindowRef window);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

@@ -72,7 +72,6 @@ OSStatus (CreateCheckGroupBoxControl)(WindowRef window, const Rect *boundsRect, 
 OSStatus (CreateClockControl)(WindowRef window, const Rect *boundsRect, ControlClockType clockType, ControlClockFlags clockFlags, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateCustomControl)(WindowRef owningWindow, const Rect *contBounds, const ControlDefSpec *def, Collection initData, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateCustomList)(const Rect *rView, const ListBounds *dataBounds, Point cellSize, const ListDefSpec *theSpec, WindowRef theWindow, Boolean drawIt, Boolean hasGrow, Boolean scrollHoriz, Boolean scrollVert, ListHandle *outList) { return unimplemented; }
-OSStatus (CreateCustomWindow)(const WindowDefSpec *def, WindowClass windowClass, WindowAttributes attributes, const Rect *contentBounds, WindowRef *outWindow) { return unimplemented; }
 OSStatus (CreateDataBrowserControl)(WindowRef window, const Rect *boundsRect, DataBrowserViewStyle style, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateDisclosureButtonControl)(WindowRef inWindow, const Rect *inBoundsRect, SInt32 inValue, Boolean inAutoToggles, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateDisclosureTriangleControl)(WindowRef inWindow, const Rect *inBoundsRect, ControlDisclosureTriangleOrientation inOrientation, CFStringRef inTitle, SInt32 inInitialValue, Boolean inDrawTitle, Boolean inAutoToggles, ControlRef *outControl) { return unimplemented; }
@@ -239,7 +238,6 @@ void (DisposeThemeIteratorUPP)(ThemeIteratorUPP userUPP) { HIToolboxPlaceholder(
 void (DisposeThemeTabTitleDrawUPP)(ThemeTabTitleDrawUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeUserItemUPP)(UserItemUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeWidthHookUPP)(WidthHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
-void (DisposeWindowDefUPP)(WindowDefUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeWindowPaintUPP)(WindowPaintUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DisposeWindowTitleDrawingUPP)(WindowTitleDrawingUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (DragControl)(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis) { HIToolboxPlaceholder(__func__); }
@@ -904,7 +902,6 @@ Boolean (InvokeThemeIteratorUPP)(ConstStr255Param inFileName, SInt16 resID, Coll
 void (InvokeThemeTabTitleDrawUPP)(const Rect *bounds, ThemeTabStyle style, ThemeTabDirection direction, SInt16 depth, Boolean isColorDev, URefCon userData, ThemeTabTitleDrawUPP userUPP) { HIToolboxPlaceholder(__func__); }
 void (InvokeUserItemUPP)(DialogRef theDialog, DialogItemIndex itemNo, UserItemUPP userUPP) { HIToolboxPlaceholder(__func__); }
 unsigned short (InvokeWidthHookUPP)(unsigned short textLen, unsigned short textOffset, void *textBufferPtr, TEPtr pTE, TEHandle hTE, WidthHookUPP userUPP) { HIToolboxPlaceholder(__func__); }
-long (InvokeWindowDefUPP)(short varCode, WindowRef window, short message, long param, WindowDefUPP userUPP) { HIToolboxPlaceholder(__func__); }
 OSStatus (InvokeWindowPaintUPP)(GDHandle device, GrafPtr qdContext, WindowRef window, RgnHandle inClientPaintRgn, RgnHandle outSystemPaintRgn, void *refCon, WindowPaintUPP userUPP) { return unimplemented; }
 void (InvokeWindowTitleDrawingUPP)(const Rect *bounds, SInt16 depth, Boolean colorDevice, URefCon userData, WindowTitleDrawingUPP userUPP) { HIToolboxPlaceholder(__func__); }
 Boolean (IsAppearanceClient)(const ProcessSerialNumber *process) { HIToolboxPlaceholder(__func__); }
@@ -1069,7 +1066,6 @@ ThemeIteratorUPP (NewThemeIteratorUPP)(ThemeIteratorProcPtr userRoutine) { HIToo
 ThemeTabTitleDrawUPP (NewThemeTabTitleDrawUPP)(ThemeTabTitleDrawProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 UserItemUPP (NewUserItemUPP)(UserItemProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 WidthHookUPP (NewWidthHookUPP)(WidthHookProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
-WindowDefUPP (NewWindowDefUPP)(WindowDefProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 WindowPaintUPP (NewWindowPaintUPP)(WindowPaintProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 WindowTitleDrawingUPP (NewWindowTitleDrawingUPP)(WindowTitleDrawingProcPtr userRoutine) { HIToolboxPlaceholder(__func__); }
 OSStatus (NormalizeThemeDrawingState)(void) { return unimplemented; }
@@ -1099,7 +1095,6 @@ OSErr (RemoveReceiveHandler)(DragReceiveHandlerUPP receiveHandler, WindowRef the
 OSStatus (RemoveStandardEventHandler)(EventTargetRef inTarget) { return unimplemented; }
 OSErr (RemoveTrackingHandler)(DragTrackingHandlerUPP trackingHandler, WindowRef theWindow) { return unimplemented; }
 void (ResetAlertStage)(void) { HIToolboxPlaceholder(__func__); }
-OSStatus (ReshapeCustomWindow)(WindowRef window) { return unimplemented; }
 OSStatus (RestoreApplicationDockTileImage)(void) { return unimplemented; }
 OSStatus (RetainMouseTrackingRegion)(MouseTrackingRef inMouseRef) { return unimplemented; }
 OSStatus (RevealDataBrowserItem)(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID propertyID, DataBrowserRevealOptions options) { return unimplemented; }

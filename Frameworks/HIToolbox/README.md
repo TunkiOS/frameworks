@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 1,463 functions declared in the current SDK: those returning `OSStatus`
+- 1,458 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 565 functions the Swift
+It reports 0 missing and 0 extra on both; the 570 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -531,8 +531,18 @@ resize limits are kept for the host and for `GrowWindow`.
   ID through the 32-bit CarbonCore's Resource Manager (the library links
   `libCarbonCore.so`) and make a classic window of it.
 
+- `CreateCustomWindow`, `ReshapeCustomWindow` and the `WindowDefUPP` calls:
+  a window whose frame the program's own definition function gives, over
+  HIToolboxPrivate's `CustomWindowDefinition`. The function is sent
+  kWindowMsgInitialize, kWindowMsgCalculateShape, kWindowMsgGetRegion,
+  kWindowMsgGetFeatures, kWindowMsgHitTest and kWindowMsgCleanUp. The frame's
+  size is learnt from its structure and content regions at creation and at
+  each reshape; what it doesn't answer is the standard definition's. A
+  `WindowDefSpec` of a procID makes a classic window; one of an object class
+  or a view answers unimpErr.
+
 Not yet written: proxy drags that need the Drag Manager, path menus,
-toolbars, custom window definitions, `CreateWindowFromResource` (whose
+toolbars, drawing custom frames (kWindowMsgDraw), `CreateWindowFromResource` (whose
 `'wind'` resource is a flattened collection), and the other calls with Core
 Graphics arguments.
 
@@ -545,7 +555,7 @@ and regenerates.
 
 | Group | Headers | Placeholders |
 |---|---|---|
-| Windows | MacWindows, HIWindowViews, HIToolbar | about 92 (see [Window Manager](#window-manager)) |
+| Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 330 |
 | Data browser and lists | HIDataBrowser, Lists | about 245 |

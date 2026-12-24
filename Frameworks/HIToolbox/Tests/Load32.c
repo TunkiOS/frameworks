@@ -47,6 +47,27 @@ static int writeWindowResource(const char *program) {
 }
 #endif
 
+#ifdef HITOOLBOX_SWIFT
+// A program's own window definition: a frame of 4 pixels and a 16-pixel
+// title bar around the content, worked out from the window's port.
+static int definitionMessages[16];
+
+static long ThinFrameDefinition(short varCode, WindowRef window, short message, long param) {
+    (void)varCode;
+    if (message >= 0 && message < 16) definitionMessages[message]++;
+    if (message != kWindowMsgGetRegion) return 0;
+    GetWindowRegionRec *record = (GetWindowRegionRec *)param;
+    Rect content;
+    if (GetWindowBounds(window, kWindowGlobalPortRgn, &content) != 0) return -5600;
+    Rect structure = { content.top - 16, content.left - 4, content.bottom + 4, content.right + 4 };
+    switch (record->regionCode) {
+    case kWindowStructureRgn: RectRgn(record->winRgn, &structure); return 0;
+    case kWindowContentRgn: RectRgn(record->winRgn, &content); return 0;
+    default: return -30593;
+    }
+}
+#endif
+
 int main(int argc, char **argv) {
     (void)argc;
     int failures = 0;
@@ -353,6 +374,35 @@ int main(int argc, char **argv) {
             }
         }
         if (fromResource) DisposeWindow(fromResource);
+    }
+    // A window whose frame the program's definition gives.
+    {
+        WindowDefSpec specification;
+        memset(&specification, 0, sizeof specification);
+        specification.defType = kWindowDefProcPtr;
+        specification.u.defProc = NewWindowDefUPP(ThinFrameDefinition);
+        Rect content = { 100, 100, 200, 300 }, structure = { 0, 0, 0, 0 }, now = { 0, 0, 0, 0 };
+        WindowRef custom = NULL;
+        if (CreateCustomWindow(&specification, kDocumentWindowClass, 0, &content, &custom) != noError || custom == NULL
+            || definitionMessages[kWindowMsgInitialize] != 1
+            || GetWindowBounds(custom, kWindowStructureRgn, &structure) != noError
+            || GetWindowBounds(custom, kWindowContentRgn, &now) != noError
+            || structure.top != 84 || structure.left != 96 || structure.bottom != 204 || structure.right != 304
+            || now.top != 100 || now.left != 100 || now.bottom != 200 || now.right != 300
+            || ReshapeCustomWindow(custom) != noError || CreateCustomWindow(NULL, kDocumentWindowClass, 0, &content, &custom) != parameterError) {
+            printf("CreateCustomWindow: the frame is not the definition's\n");
+            failures++;
+        }
+        if (InvokeWindowDefUPP(0, custom, kWindowMsgDraw, 0, specification.u.defProc) != 0 || definitionMessages[kWindowMsgDraw] != 1) {
+            printf("InvokeWindowDefUPP: the definition was not called\n");
+            failures++;
+        }
+        if (custom) DisposeWindow(custom);
+        if (definitionMessages[kWindowMsgCleanUp] != 1) {
+            printf("DisposeWindow: the definition was not cleaned up\n");
+            failures++;
+        }
+        DisposeWindowDefUPP(specification.u.defProc);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
