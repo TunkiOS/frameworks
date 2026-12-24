@@ -536,6 +536,48 @@ extern void UpdateDialog(DialogRef theDialog, RgnHandle updateRgn);
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Modal dialogs, dialog events and alerts.
+
+/// Handles events for the front-most dialog until one involves an enabled item, giving that item's number.
+extern void ModalDialog(ModalFilterUPP modalFilter, DialogItemIndex *itemHit);
+
+/// Whether an event, a null one too, is for a dialog.
+extern Boolean IsDialogEvent(const EventRecord *theEvent);
+
+/// Handles an event for a dialog; true, with the item, when it involves an enabled item.
+extern Boolean DialogSelect(const EventRecord *theEvent, DialogRef *theDialog, DialogItemIndex *itemHit);
+
+/// The standard event filter: Return or Enter for the default item, Escape or Command-period for the cancel item.
+extern Boolean StdFilterProc(DialogRef theDialog, EventRecord *event, DialogItemIndex *itemHit);
+
+/// The standard event filter, for a filter of the program to call.
+extern OSErr GetStdFilterProc(ModalFilterUPP *theProc);
+
+/// Shows the alert of an 'ALRT' resource at its next stage, giving the item chosen, or -1 when the stage shows nothing.
+extern DialogItemIndex Alert(SInt16 alertID, ModalFilterUPP modalFilter);
+
+/// Alert, for an alert about a serious problem.
+extern DialogItemIndex StopAlert(SInt16 alertID, ModalFilterUPP modalFilter);
+
+/// Alert, for an alert that informs.
+extern DialogItemIndex NoteAlert(SInt16 alertID, ModalFilterUPP modalFilter);
+
+/// Alert, for an alert that warns.
+extern DialogItemIndex CautionAlert(SInt16 alertID, ModalFilterUPP modalFilter);
+
+/// The last alert's stage, 0 through 3.
+extern SInt16 GetAlertStage(void);
+
+/// Makes the next alert start at its first stage.
+extern void ResetAlertStage(void);
+
+/// Shows an alert of a message and explanation with standard or given buttons, giving the button chosen.
+extern OSErr StandardAlert(AlertType inAlertType, ConstStr255Param inError, ConstStr255Param inExplanation, const AlertStdAlertParamRec *inAlertParam, SInt16 *outItemHit);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
