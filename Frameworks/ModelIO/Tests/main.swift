@@ -92,6 +92,30 @@ func testBuffers() {
     check(allocator.newZone(100).capacity == 100, "zone")
 }
 
+// The allocator no header declares, reached by its name and used through the public protocol.
+func testDefaultAllocator() {
+    guard let type = NSClassFromString("MDLMeshBufferAllocatorDefault") as? NSObject.Type else { return check(false, "the class is exported") }
+    check(type.superclass() == NSObject.self, "a plain object")
+    guard let allocator = type.init() as? any MDLMeshBufferAllocator else { return check(false, "an allocator") }
+    let empty = allocator.newBuffer(16, type: .vertex)
+    check(NSStringFromClass(Swift.type(of: empty as AnyObject)) == "MDLMeshBufferData", "a buffer in memory")
+    check(empty.length == 16, "of the length asked for")
+    check(empty.type == .vertex, "of the type asked for")
+    check(empty.allocator === allocator && empty.zone == nil, "it made the buffer, in no zone")
+    let filled = allocator.newBuffer(with: Data([5, 6, 7]), type: .index)
+    check(filled.length == 3 && filled.type == .index && filled.allocator === allocator, "a buffer of data")
+    let zone = allocator.newZone(64)
+    check(NSStringFromClass(Swift.type(of: zone as AnyObject)) == "MDLMeshBufferZoneDefault" && zone.capacity == 64, "a zone")
+    let inZone = allocator.newBuffer(from: zone, length: 8, type: .vertex)
+    check(inZone?.length == 8 && inZone?.allocator === allocator, "a buffer of a zone")
+    let dataInZone = allocator.newBuffer(from: zone, data: Data([1, 2]), type: .index)
+    check(dataInZone?.length == 2 && dataInZone?.type == .index, "data in a zone")
+    for selector in ["newZone:", "newZoneForBuffersWithSize:andType:", "newBuffer:type:", "newBufferWithData:type:",
+                     "newBufferFromZone:length:type:", "newBufferFromZone:data:type:"] {
+        check(type.instancesRespond(to: NSSelectorFromString(selector)), selector)
+    }
+}
+
 func testVertexDescriptors() {
     let descriptor = MDLVertexDescriptor()
     check(descriptor.attributes.count == 31 && descriptor.layouts.count == 31, "31 of each")
@@ -375,6 +399,7 @@ try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories
 testAnimatedValues()
 testTransforms()
 testBuffers()
+testDefaultAllocator()
 testVertexDescriptors()
 testMeshes()
 testObjects()
