@@ -1,4 +1,5 @@
 import Foundation
+import ObjectiveC
 import UIKitPrivate
 
 // Traits a program defines in Swift. They have no Objective-C class, so a
@@ -50,15 +51,85 @@ enum SwiftTraits {
 
     nonisolated(unsafe) private static var names: [String: String] = [:]
     nonisolated(unsafe) private static var types: [String: Any.Type] = [:]
+    nonisolated(unsafe) private static var identifiers: [String: String] = [:]
+    nonisolated(unsafe) private static var keysByIdentifier: [String: String] = [:]
+    nonisolated(unsafe) private static var markers: [String: AnyClass] = [:]
 
-    /// The key of a trait type, remembering its name and type.
-    static func key(for type: Any.Type, name: String) -> String {
+    /// The key of a trait type, remembering its name, type and identifier.
+    static func key(for type: Any.Type, name: String, identifier: String? = nil) -> String {
         let key = prefix + String(reflecting: type)
         if names[key] == nil {
             names[key] = name
             types[key] = type
         }
+        if let identifier, identifiers[key] == nil {
+            identifiers[key] = identifier
+            keysByIdentifier[identifier] = key
+        }
         return key
+    }
+
+    /// The identifier a trait's key was given, which archives name the trait by.
+    static func identifier(_ key: String) -> String? { identifiers[key] }
+
+    /// An Objective-C class standing for a Swift trait where the Objective-C
+    /// interface takes trait classes: it answers `+identifier` with the
+    /// trait's key, so that registrations watch the key. One class is made for
+    /// each key, and kept.
+    static func marker(for key: String) -> AnyClass {
+        if let made = markers[key] { return made }
+        let name = "_UIKitSwiftTraitMarker\(markers.count)"
+        let made: AnyClass = objc_allocateClassPair(NSObject.self, name, 0) ?? NSObject.self
+        if made !== NSObject.self, let meta = object_getClass(made) {
+            let answer: @convention(block) (AnyObject) -> NSString = { _ in key as NSString }
+            class_addMethod(meta, NSSelectorFromString("identifier"), imp_implementationWithBlock(answer), "@@:")
+            if let definition = objc_getProtocol("UITraitDefinition") { class_addProtocol(made, definition) }
+            objc_registerClassPair(made)
+        }
+        markers[key] = made
+        return made
+    }
+
+    /// The values as an archive keeps them: each Swift trait under its
+    /// identifier, with a boxed value taken out of its box. A value an archive
+    /// cannot hold is left for the archive to drop.
+    static func archivable(_ traits: TraitValues) -> TraitValues {
+        var result = TraitValues()
+        for (key, value) in traits.values {
+            guard key.hasPrefix(prefix) else { result[key] = value; continue }
+            guard let identifier = identifiers[key] else { continue }
+            if case .object(let object) = value, let box = object?.base as? SwiftTraitBox {
+                guard let plain = box.value as? AnyHashable else { continue }
+                result[identifier] = .object(plain)
+            } else {
+                result[identifier] = value
+            }
+        }
+        return result
+    }
+
+    /// Values read from an archive with the Swift traits this process knows
+    /// moved back under their keys, a value that is not a number boxed as
+    /// Swift traits keep it.
+    static func adopted(_ traits: TraitValues) -> TraitValues {
+        var result = TraitValues()
+        for (key, value) in traits.values {
+            if let swiftKey = keysByIdentifier[key] { result[swiftKey] = swiftValue(value) } else { result[key] = value }
+        }
+        return result
+    }
+
+    /// The value of a Swift trait read from an archive before the trait was known, kept under its identifier.
+    static func archived(_ key: String, in traits: TraitValues) -> TraitValue? {
+        guard let identifier = identifiers[key], let value = traits[identifier] else { return nil }
+        return swiftValue(value)
+    }
+
+    private static func swiftValue(_ value: TraitValue) -> TraitValue {
+        if case .object(let object) = value, let base = object?.base, !(base is SwiftTraitBox) {
+            return .object(SwiftTraitBox(value: base))
+        }
+        return value
     }
 
     /// The trait type of a key, if it is one of these.
@@ -83,8 +154,22 @@ enum SwiftTraits {
 
 extension TraitEditor {
     /// Sets or, with nil, takes out the value of a Swift trait.
+    ///
+    /// QUIRK: overrides keep a Swift trait set to its default: the environment then shows the default
+    /// whatever its container gives, and its collection does not list the trait; observed by overriding a
+    /// program's trait in a view and its subview on Mac Catalyst 27.0, pinned by runProgramTraitTests.
     func setSwiftTrait(_ value: TraitValue?, _ key: String) {
         values[key] = value
+        if let overrides = self as? TraitOverrides {
+            if value == nil { overrides.defaulted.insert(key) } else { overrides.defaulted.remove(key) }
+        }
+        changed?()
+    }
+
+    /// Ends the override of a Swift trait.
+    func removeSwiftTrait(_ key: String) {
+        values[key] = nil
+        (self as? TraitOverrides)?.defaulted.remove(key)
         changed?()
     }
 }
