@@ -3,41 +3,91 @@
 # against this repository's: Frameworks/UIKit/Tests/Headers/*.m are Objective-C programs compiled against each and
 # run, and Frameworks/UIKit/Tests/Headers/*.swift are type-checked against each with -verify, so the diagnostics
 # Swift gives for the names it must not see are the same.
+#
+# Usage: [FRAMEWORK_TEST_TARGET=<triple>] Scripts/test-uikit-headers.sh
+#   FRAMEWORK_TEST_TARGET checks another target, in a directory of its own: Mac Catalyst for the other
+#   architecture of this Mac (x86_64-apple-ios18.0-macabi runs under Rosetta), iOS (arm64-apple-ios18.0) or its
+#   simulator (x86_64-apple-ios18.0-simulator). The Swift files are type-checked the same way for each. The
+#   Objective-C programs are compiled and linked against both, and run only where this Mac can run them, which
+#   it cannot for iOS; those for the simulator run where FRAMEWORK_TEST_SIMULATOR names a booted device of
+#   `xcrun simctl`. A Swift file marks a diagnostic that only one platform gives with a prefix: expected-catalyst-error
+#   on Mac Catalyst, expected-ios-error on iOS and its simulator (and so for warnings and notes).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
 arch=$(uname -m)
-target=$arch-apple-ios18.0-macabi
-sdk=$(darwin_sdk macosx)
-support=$sdk/System/iOSSupport
+target=${FRAMEWORK_TEST_TARGET:-$arch-apple-ios18.0-macabi}
 out=.build/uikit-header-tests
+[ -z "${FRAMEWORK_TEST_TARGET:-}" ] || out=.build/uikit-header-tests-$target
+platform=macosx
+# How a program is run: directly (an empty word), through a command, or not at all (no words).
+run=("")
+case $target in
+*-simulator)
+    platform=iphonesimulator
+    run=()
+    [ -z "${FRAMEWORK_TEST_SIMULATOR:-}" ] || run=(xcrun simctl spawn "$FRAMEWORK_TEST_SIMULATOR") ;;
+*-macabi)
+    # An x86_64 program needs Rosetta on an arm64 Mac; an arm64 one does not run on an Intel Mac.
+    case ${target%%-*}:$arch in
+    x86_64:arm64) arch -x86_64 /usr/bin/true 2>/dev/null || run=() ;;
+    arm64:x86_64) run=() ;;
+    esac ;;
+*)
+    platform=iphoneos
+    run=() ;;
+esac
+sdk=$(darwin_sdk "$platform")
 FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/UIKit.framework/UIKit \
     Scripts/build-implemented-framework.sh UIKit "$out" >/dev/null
 rm -rf "$out/programs"
 mkdir -p "$out/programs"
 
-swift_sdk=(-Fsystem "$support/System/Library/Frameworks" -I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include")
-swift_ours=(-F "$out" -I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include")
+# Where the SDK keeps its UIKit: for Mac Catalyst apart from the macOS frameworks, for iOS where every compiler looks.
+swift_sdk=()
+swift_ours=(-F "$out")
+clang_common=(-target "$target" -isysroot "$sdk" -fobjc-arc -fmodules)
+clang_sdk=()
+case $target in
+*-macabi)
+    support=$sdk/System/iOSSupport
+    swift_sdk=(-Fsystem "$support/System/Library/Frameworks" -I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include")
+    swift_ours+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include")
+    clang_common+=(-isystem "$support/usr/include")
+    clang_sdk=(-iframework "$support/System/Library/Frameworks") ;;
+esac
 [ ! -d "$out/.package-modules" ] || swift_ours+=(-I "$out/.package-modules")
-verify=(-typecheck -Xfrontend -verify -Xfrontend -verify-ignore-unrelated)
+prefix=ios-
+case $target in *-macabi) prefix=catalyst- ;; esac
+verify=(-typecheck -Xfrontend -verify -Xfrontend -verify-ignore-unrelated -Xfrontend -verify-additional-prefix -Xfrontend "$prefix")
 for source in Frameworks/UIKit/Tests/Headers/*.swift; do
     echo "$(basename "$source"), against the SDK's UIKit:"
-    darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 "${swift_sdk[@]}" "${verify[@]}" "$source"
+    darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -swift-version 5 ${swift_sdk[@]+"${swift_sdk[@]}"} "${verify[@]}" "$source"
     echo "ok"
     echo "$(basename "$source"), against this repository's UIKit:"
-    darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 "${swift_ours[@]}" "${verify[@]}" "$source"
+    darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -swift-version 5 "${swift_ours[@]}" "${verify[@]}" "$source"
     echo "ok"
 done
 
+# Runs a program with the libraries beside this repository's UIKit, or says that it was only built.
+run_program() {
+    if [ ${#run[@]} -eq 0 ]; then
+        echo "compiled and linked for $target, and not run here"
+    elif [ -z "${run[0]}" ]; then
+        "$1"
+    else
+        # simctl passes the variables named SIMCTL_CHILD_* on to the program, without the prefix.
+        SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$2" "${run[@]}" "$PWD/$1"
+    fi
+}
 for source in Frameworks/UIKit/Tests/Headers/*.m; do
     name=$(basename "$source" .m)
-    common=(-target "$target" -isysroot "$sdk" -isystem "$support/usr/include" -fobjc-arc -fmodules)
-    darwin_clang macosx "${common[@]}" -iframework "$support/System/Library/Frameworks" "$source" \
+    darwin_clang "$platform" "${clang_common[@]}" ${clang_sdk[@]+"${clang_sdk[@]}"} "$source" \
         -framework UIKit -framework Foundation -o "$out/programs/${name}SDK"
-    darwin_clang macosx "${common[@]}" -F "$out" "$source" \
+    darwin_clang "$platform" "${clang_common[@]}" -F "$out" "$source" \
         -framework UIKit -framework Foundation -Xlinker -rpath -Xlinker "$PWD/$out" -o "$out/programs/$name"
     echo "$name, over the system's UIKit:"
-    "$out/programs/${name}SDK"
+    run_program "$out/programs/${name}SDK" ""
     echo "$name, over this repository's UIKit:"
-    "$out/programs/$name"
+    run_program "$out/programs/$name" "$PWD/$out"
 done

@@ -128,7 +128,7 @@ typedef NS_OPTIONS(NSInteger, UITextDragOptions) {
 /// The interaction that takes dropped text; none is installed here.
 @property (nonatomic, readonly, nullable) UIDropInteraction *textDropInteraction API_AVAILABLE(ios(11.0));
 /// The formatting panel's configuration.
-@property (nonatomic, copy, nullable) UITextFormattingViewControllerConfiguration *textFormattingConfiguration API_AVAILABLE(ios(18.0));
+@property (nonatomic, nullable, readwrite, copy) UITextFormattingViewControllerConfiguration *textFormattingConfiguration API_AVAILABLE(ios(18.0));
 /// The attributes highlighted text is drawn with; the tint color as the text color at first.
 @property (nonatomic, copy, null_resettable) NSDictionary<NSAttributedStringKey, id> *textHighlightAttributes API_AVAILABLE(ios(18.0));
 /// Whether the writing tools are working on the text; never here.

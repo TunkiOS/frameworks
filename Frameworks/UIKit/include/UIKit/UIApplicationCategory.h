@@ -20,7 +20,7 @@ typedef NS_ENUM(NSInteger, UIApplicationCategoryDefaultStatus) {
 } API_AVAILABLE(ios(18.2)) API_UNAVAILABLE(macCatalyst, visionos, watchos, tvos) NS_SWIFT_NAME(UIApplication.CategoryDefaultStatus);
 
 /// The domain of the errors asking for a default status gives.
-extern NSString *const UIApplicationCategoryDefaultErrorDomain API_AVAILABLE(ios(18.2)) API_UNAVAILABLE(macCatalyst, visionos, watchos, tvos);
+extern NSErrorDomain const UIApplicationCategoryDefaultErrorDomain API_AVAILABLE(ios(18.2)) API_UNAVAILABLE(macCatalyst, visionos, watchos, tvos) NS_SWIFT_NONISOLATED;
 
 /// Why asking for a default status failed.
 typedef NS_ERROR_ENUM(UIApplicationCategoryDefaultErrorDomain, UIApplicationCategoryDefaultErrorCode) {
@@ -29,9 +29,9 @@ typedef NS_ERROR_ENUM(UIApplicationCategoryDefaultErrorDomain, UIApplicationCate
 } API_AVAILABLE(ios(18.2)) API_UNAVAILABLE(macCatalyst, visionos, watchos, tvos) NS_SWIFT_NAME(UIApplication.CategoryDefaultError);
 
 /// The error key of the date after which the app may ask again.
-extern NSString *const UIApplicationCategoryDefaultRetryAvailabilityDateErrorKey NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.2)) API_UNAVAILABLE(macCatalyst, visionos, watchos, tvos);
+extern NSErrorUserInfoKey const UIApplicationCategoryDefaultRetryAvailabilityDateErrorKey NS_SWIFT_NONISOLATED NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.2)) API_UNAVAILABLE(macCatalyst, visionos, watchos, tvos);
 /// The error key of the date of the last status given.
-extern NSString *const UIApplicationCategoryDefaultStatusLastProvidedDateErrorKey NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.2)) API_UNAVAILABLE(macCatalyst, visionos, watchos, tvos);
+extern NSErrorUserInfoKey const UIApplicationCategoryDefaultStatusLastProvidedDateErrorKey NS_SWIFT_NONISOLATED NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.2)) API_UNAVAILABLE(macCatalyst, visionos, watchos, tvos);
 
 /// Asking whether the app is a default.
 @interface UIApplication (UIApplicationCategoryDefault)

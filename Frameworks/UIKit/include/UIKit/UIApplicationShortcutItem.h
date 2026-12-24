@@ -76,7 +76,7 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(tvos, watchos)
 + (instancetype)iconWithTemplateImageName:(NSString *)templateImageName NS_SWIFT_NAME(icon(templateImageName:));
 
 /// An icon showing a symbol of the system's symbol set.
-+ (instancetype)iconWithSystemImageName:(NSString *)systemImageName NS_SWIFT_NAME(icon(systemImageName:)) API_AVAILABLE(ios(13.0));
++ (instancetype)iconWithSystemImageName:(NSString *)systemImageName NS_SWIFT_NAME(icon(systemImageName:));
 
 @end
 
@@ -105,7 +105,7 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(tvos, watchos)
 /// Values the app keeps with the item.
 @property (nullable, nonatomic, copy, readonly) NSDictionary<NSString *, id <NSSecureCoding>> *userInfo;
 /// The identifier that picks which scene opens for the action.
-@property (nullable, nonatomic, copy, readonly) id targetContentIdentifier API_AVAILABLE(ios(13.0));
+@property (nullable, nonatomic, copy, readonly) id targetContentIdentifier;
 
 @end
 
@@ -124,7 +124,7 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(tvos, watchos)
 /// Values kept with the item.
 @property (nullable, nonatomic, copy) NSDictionary<NSString *, id <NSSecureCoding>> *userInfo;
 /// The identifier that picks the scene.
-@property (nullable, nonatomic, copy) id targetContentIdentifier API_AVAILABLE(ios(13.0));
+@property (nullable, nonatomic, copy) id targetContentIdentifier;
 
 @end
 

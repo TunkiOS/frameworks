@@ -7,7 +7,7 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol UITextFormattingViewControllerDelegate;
 
 /// One control of the formatting panel, named by its key, at a preferred size.
-API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextFormattingViewController.Component)
+API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextFormattingViewController.Component)
 @interface UITextFormattingViewControllerComponent : NSObject <NSCopying, NSSecureCoding>
 /// The key of the control.
 @property (nonatomic, readonly) NSString *componentKey;
@@ -20,7 +20,7 @@ API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextFormattingViewController.Comp
 @end
 
 /// Controls shown together in one row of the formatting panel.
-API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextFormattingViewController.ComponentGroup)
+API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextFormattingViewController.ComponentGroup)
 @interface UITextFormattingViewControllerComponentGroup : NSObject <NSCopying, NSSecureCoding>
 /// The controls, in order.
 @property (nonatomic, readonly, copy) NSArray<UITextFormattingViewControllerComponent *> *components;
@@ -31,20 +31,20 @@ API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextFormattingViewController.Comp
 @end
 
 /// A named set of attributes the formatting panel offers, like a paragraph style.
-API_UNAVAILABLE(watchos, tvos) NS_REFINED_FOR_SWIFT
+API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos) NS_REFINED_FOR_SWIFT
 @interface UITextFormattingViewControllerFormattingStyle : NSObject <NSCopying, NSSecureCoding>
 /// The key the style is known by.
-@property (nonatomic, readonly, copy) NSString *styleKey;
+@property (nonatomic, nonnull, readonly, copy) NSString *styleKey;
 /// The name shown for the style.
-@property (nonatomic, readonly, copy) NSString *title;
+@property (nonatomic, nonnull, readonly, copy) NSString *title;
 /// The attributes the style applies.
-@property (nonatomic, readonly, copy) NSDictionary<NSAttributedStringKey, id> *attributes;
+@property (nonatomic, nonnull, readonly, copy) NSDictionary<NSAttributedStringKey, id> *attributes;
 /// A style of a key, a name and attributes.
 - (instancetype)initWithStyleKey:(NSString *)styleKey title:(NSString *)string attributes:(NSDictionary<NSAttributedStringKey, id> *)attributes;
 @end
 
 /// What the formatting panel shows: its groups of controls, its styles and its font picker's configuration.
-API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextFormattingViewController.Configuration)
+API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextFormattingViewController.Configuration)
 @interface UITextFormattingViewControllerConfiguration : NSObject <NSCopying, NSSecureCoding>
 /// The groups of controls, in order.
 @property (nonatomic, readonly, copy) NSArray<UITextFormattingViewControllerComponentGroup *> *groups;
@@ -59,7 +59,7 @@ API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextFormattingViewController.Conf
 @end
 
 /// The formatting of the selected text, which the panel shows as current.
-API_UNAVAILABLE(watchos, tvos) NS_REFINED_FOR_SWIFT
+API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos) NS_REFINED_FOR_SWIFT
 @interface UITextFormattingViewControllerFormattingDescriptor : NSObject <NSCopying, NSSecureCoding>
 /// Formatting with nothing set.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
@@ -88,7 +88,7 @@ API_UNAVAILABLE(watchos, tvos) NS_REFINED_FOR_SWIFT
 @end
 
 /// The panel of text formatting controls. It is a view controller with an empty view here; the controls are not drawn.
-API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR
+API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR
 @interface UITextFormattingViewController : UIViewController
 /// What the panel shows.
 @property (nonatomic, readonly, copy) UITextFormattingViewControllerConfiguration *configuration;

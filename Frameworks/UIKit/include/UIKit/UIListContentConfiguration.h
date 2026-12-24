@@ -91,7 +91,7 @@ API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR 
 /// How the letters are cased.
 @property (nonatomic) UIListContentTextTransform transform;
 /// Whether pointing at truncated text shows it whole.
-@property (nonatomic) BOOL showsExpansionTextWhenTruncated API_AVAILABLE(ios(16.0), macCatalyst(16.0), tvos(16.0)) API_UNAVAILABLE(watchos);
+@property (nonatomic) BOOL showsExpansionTextWhenTruncated API_AVAILABLE(macCatalyst(16.0));
 @end
 
 /// The content of a list row, header or footer: an image, a text and a secondary text.
