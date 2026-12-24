@@ -363,6 +363,8 @@ darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" \
     ${flags[@]+"${flags[@]}"} "${sources[@]}" ${objects[@]+"${objects[@]}"} \
     -Xlinker -install_name -Xlinker "$install_name" \
     -o "$bundle/$name"
+# The linker leaves a library of two platforms unsigned, and an arm64 process loads none that is.
+[ -z "$variant" ] || [ "$(uname)" != Darwin ] || codesign --force --sign - "$bundle/$name" >&2
 # Swift programs use its headers, as they use the original's.
 [ ! -f "$src/HidesSwiftSymbols" ] || rm -rf "$bundle/Modules/$name.swiftmodule"
 echo "$bundle"
