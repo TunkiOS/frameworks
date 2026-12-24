@@ -46,7 +46,6 @@ struct Picture {
 typedef struct Picture Picture;
 typedef Picture *PicPtr;
 typedef PicPtr *PicHandle;
-typedef short TruncCode;
 typedef SInt16 IconTransformType;
 struct OpaquePasteboardRef;
 typedef struct OpaquePasteboardRef *PasteboardRef;
