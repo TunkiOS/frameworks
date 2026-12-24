@@ -19,13 +19,6 @@ typedef SInt32 Duration;
 typedef long (*ProcPtr)(void);
 typedef ProcPtr UniversalProcPtr;
 typedef unsigned char Str31[32];
-#pragma pack(push, 2)
-struct ProcessSerialNumber {
-    UInt32 highLongOfPSN;
-    UInt32 lowLongOfPSN;
-};
-#pragma pack(pop)
-typedef struct ProcessSerialNumber ProcessSerialNumber;
 typedef short CharParameter;
 typedef SInt64 LongDateTime;
 typedef SInt16 FMFontFamily;
