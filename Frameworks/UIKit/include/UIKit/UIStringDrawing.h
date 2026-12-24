@@ -17,6 +17,8 @@ typedef NS_OPTIONS(NSInteger, NSStringDrawingOptions) {
     /// Measures the glyphs' inked bounds instead of their typographic ones;
     /// not applied here yet.
     NSStringDrawingUsesDeviceMetrics = 1 << 3,
+    /// A natural alignment follows the text's base writing direction, not the user's language.
+    NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), visionos(26.0), watchos(26.0)) = (1 << 9),
 } API_AVAILABLE(macos(10.0), ios(6.0), tvos(9.0), watchos(2.0), visionos(1.0));
 
 /// What measuring and drawing a string reports back.
