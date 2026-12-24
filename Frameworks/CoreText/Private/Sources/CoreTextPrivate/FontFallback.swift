@@ -1,4 +1,6 @@
 import Foundation
+import SwiftTextCatalog
+import SwiftTextFont
 
 // QUIRK: which fonts stand in for a font's missing characters depends on what kind of letters it has, and those for languages that share
 // characters are in the order of the languages asked for, or else of those the user prefers. Each is in the weight nearest the font's own.
@@ -130,7 +132,10 @@ private extension FallbackKind {
 
 extension FontCatalog {
     /// What a character is drawn in depends on.
-    struct FallbackKey: Hashable { var face: Typeface, characters: [Unicode.Scalar], language: String? }
+    private struct FallbackKey: Hashable { var catalog: ObjectIdentifier, face: Typeface, characters: [Unicode.Scalar], language: String? }
+
+    /// The fonts found so far that stand in for others, among the fonts there were after some changes to them.
+    private static let foundFallbacks = Guarded<(changes: Int, faces: [FallbackKey: Typeface?])>((0, [:]))
 
     /// The language whose fonts a language tag asks for: all Chinese that isn't of another place is simplified.
     static func fallbackLanguage(_ tag: String) -> String {
@@ -169,15 +174,20 @@ extension FontCatalog {
     public func fallback(for character: Character, insteadOf face: Typeface, language: String? = nil) -> Typeface? {
         // Joiners and variation selectors need no glyph of their own.
         let needed = Array(character.unicodeScalars).filter { !$0.properties.isDefaultIgnorableCodePoint && $0.value >= 0x20 }
-        let key = FallbackKey(face: face, characters: needed, language: language)
-        if let known = foundFallbacks({ $0[key] }) { return known }
+        let key = FallbackKey(catalog: ObjectIdentifier(self), face: face, characters: needed, language: language)
+        let changes = changeCount
+        let known = FontCatalog.foundFallbacks { found -> Typeface?? in
+            if found.changes != changes { found = (changes, [:]) }
+            return found.faces[key]
+        }
+        if let known { return known }
         // A letter with a mark that is one character isn't taken from a font that only has the two.
         func covers(_ face: Typeface) -> Bool { FontCatalog.covers(face, character) }
         // An emoji is drawn as a picture where there is a font of those.
         let isPicture = needed.first?.properties.isEmojiPresentation == true || character.unicodeScalars.contains("\u{FE0F}")
         let pictures = isPicture ? [FallbackKind(face).isOfSystem ? Typeface.interfaceEmojiName : Typeface.emojiName, "NotoColorEmoji"].compactMap(typeface(named:)) : []
         let found = pictures.first(where: covers) ?? fallbacks(for: face, language.map { [$0] }, where: { $0.isFor(needed.first) }).first(where: covers) ?? search(needed, for: character, like: face)
-        foundFallbacks { $0[key] = .some(found) }
+        FontCatalog.foundFallbacks { if $0.changes == changes { $0.faces[key] = .some(found) } }
         return found
     }
 
