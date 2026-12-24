@@ -83,8 +83,11 @@ private let samplePath = ["/System/Library/Fonts/Supplemental/Verdana.ttf", "/us
     @Test func lettersAreMeasured() throws {
         var font = try #require(EditedFont(path: samplePath!))
         font.remove("OS/2")
-        let bare = try font.font(), glyph = bare.typeface.glyph(for: "H")
-        #expect(abs(bare.capHeight - (try #require(bare.bounds(glyph)).top)) < 1e-6)
+        let bare = try font.font()
+        func top(_ letter: Unicode.Scalar) throws -> Double { try #require(bare.bounds(bare.typeface.glyph(for: letter))).top }
+        // Between a flat letter's top and a round one's, in whole units of the font.
+        #expect(abs(bare.capHeight - (try top("H") + top("O")) / 2) <= bare.size / Double(bare.typeface.tables.unitsPerEm))
+        #expect(abs(bare.xHeight - (try top("x") + top("o")) / 2) <= bare.size / Double(bare.typeface.tables.unitsPerEm))
         #expect(bare.traits.symbolic == 0)
     }
 
