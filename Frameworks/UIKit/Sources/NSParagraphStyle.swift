@@ -1,4 +1,5 @@
 import Foundation
+import UIKitPrivate
 import CoreGraphics
 
 // Paragraph styles and their tab stops. A style is a value: the immutable
@@ -76,7 +77,11 @@ extension NSTextTab {
     /// Reads the alignment, location and options.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        tab.alignment = NSTextAlignment(rawValue: coder.decodeInteger(forKey: "NSAlignment")) ?? .left
+        // QUIRK: a tab stop's alignment is under NSTextAlignment, in Core Text order, with the old tab type
+        // NSType beside it, and the key NSAlignment is not read; observed by archiving and unarchiving tab
+        // stops on Mac Catalyst 27.0 (arm64 and x86_64), pinned by runAlignmentNumberingTests.
+        let alignment = coder.containsValue(forKey: "NSTextAlignment") ? coder.decodeInteger(forKey: "NSTextAlignment") : nil
+        tab.alignment = NSTextAlignment(archived: AlignmentArchive.tabAlignment(alignment: alignment, type: coder.decodeInteger(forKey: "NSType")))
         tab.location = CGFloat(coder.decodeDouble(forKey: "NSLocation"))
         if let options = coder.decodeObject(of: [NSDictionary.self, NSString.self, NSCharacterSet.self, NSNumber.self], forKey: "NSOptions") as? [String: Any] {
             tab.options = Dictionary(uniqueKeysWithValues: options.map { (NSTextTab.OptionKey(rawValue: $0.key), $0.value) })
@@ -88,7 +93,8 @@ extension NSTextTab {
 
     /// Writes the alignment, location and options.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(tab.alignment.rawValue, forKey: "NSAlignment")
+        if tab.alignment != .left { coder.encode(tab.alignment.coreTextArchiveNumber, forKey: "NSTextAlignment") }
+        if let type = tab.alignment.archiveName.flatMap(AlignmentArchive.tabType) { coder.encode(type, forKey: "NSType") }
         coder.encode(Double(tab.location), forKey: "NSLocation")
         if !tab.options.isEmpty {
             coder.encode(Dictionary(uniqueKeysWithValues: tab.options.map { ($0.key.rawValue, $0.value) }) as NSDictionary, forKey: "NSOptions")
@@ -123,7 +129,10 @@ extension NSParagraphStyle {
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
         var v = ParagraphValues()
-        if coder.containsValue(forKey: "NSAlignment") { v.alignment = NSTextAlignment(rawValue: coder.decodeInteger(forKey: "NSAlignment")) ?? .natural }
+        // QUIRK: the alignment is in Core Text order on every ABI, and a style without one is left aligned,
+        // as a left-aligned style writes none; observed by archiving and unarchiving paragraph styles on Mac
+        // Catalyst 27.0 (arm64 and x86_64), pinned by runAlignmentNumberingTests.
+        v.alignment = NSTextAlignment(archived: AlignmentArchive.paragraphAlignment(coder.decodeInteger(forKey: "NSAlignment")))
         if coder.containsValue(forKey: "NSLineBreakMode") { v.lineBreakMode = NSLineBreakMode(rawValue: coder.decodeInteger(forKey: "NSLineBreakMode")) ?? .byWordWrapping }
         if coder.containsValue(forKey: "NSWritingDirection") { v.baseWritingDirection = NSWritingDirection(rawValue: coder.decodeInteger(forKey: "NSWritingDirection")) ?? .natural }
         func number(_ key: String) -> CGFloat { CGFloat(coder.decodeDouble(forKey: key)) }
@@ -151,7 +160,7 @@ extension NSParagraphStyle {
     /// Writes the values.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
         let v = values
-        coder.encode(v.alignment.rawValue, forKey: "NSAlignment")
+        if v.alignment != .left { coder.encode(v.alignment.coreTextArchiveNumber, forKey: "NSAlignment") }
         coder.encode(v.lineBreakMode.rawValue, forKey: "NSLineBreakMode")
         coder.encode(v.baseWritingDirection.rawValue, forKey: "NSWritingDirection")
         for (key, value) in [("NSLineSpacing", v.lineSpacing), ("NSParagraphSpacing", v.paragraphSpacing), ("NSParagraphSpacingBefore", v.paragraphSpacingBefore),
