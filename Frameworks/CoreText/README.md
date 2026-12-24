@@ -10,8 +10,10 @@ declarations the SDK keeps in the framework.
 - `Private/Sources/CoreTextPrivate`: the logic, in Swift with no Objective-C,
   which builds on Linux too. It is over
   [swift-text](https://github.com/PureSwift/swift-text) (MIT license), which
-  reads font files, finds the machine's fonts, shapes text, breaks it into
-  lines and sets it in frames.
+  reads font files, finds the machine's fonts, shapes text, and sets it in
+  lines and frames, with ruby and vertical text. What is here is what only the
+  system does: its fonts and their names, traits and sizes, the fonts that
+  stand in for others, and Core Text's numbers.
 - `Sources`: the C functions, each a thin layer over `CoreTextPrivate`, and
   `Overlay`, the Swift declarations.
 - `Sources/Constants.m` and `Sources/Placeholders.m` are written by
@@ -92,11 +94,11 @@ Text and over this one.
 
 Layout:
 
-- A writing direction attribute counts only as an override.
 - Line bounds don't include language extents
   (`kCTLineBoundsIncludeLanguageExtents`). The system's are of no metrics a
   font has, so what they come from can't be told from outside.
-- A line that is cut may be cut a character away from where the system's is.
+- A line that is cut through letters that are kerned a lot may be cut a character
+  away from where the system's is: 8 of 1,908 lines that were compared.
 - Text with ruby that is wider than a line may be broken a character away from
   where the system breaks it.
 - In vertical text a few glyphs move the pen by another amount than the
