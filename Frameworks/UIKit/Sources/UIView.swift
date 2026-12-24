@@ -37,105 +37,7 @@ extension UIView {
         ViewAnimation.action(for: self, layer: layer, key: event)
     }
 
-    // MARK: Geometry
-
-    /// The view's rectangle in its superview's coordinates, as the layer holds it.
-    @objc var frame: CGRect {
-        get { layer.frame }
-        set {
-            let old = layer.bounds.size
-            layer.frame = newValue
-            sizeChanged(from: old)
-        }
-    }
-
-    /// The view's own rectangle; a new size lays the view out again and resizes subviews.
-    @objc var bounds: CGRect {
-        get { layer.bounds }
-        set {
-            let old = layer.bounds.size
-            layer.bounds = newValue
-            sizeChanged(from: old)
-        }
-    }
-
-    /// The layer's position.
-    @objc var center: CGPoint {
-        get { layer.position }
-        set { layer.position = newValue }
-    }
-
-    /// The layer's affine transform.
-    @objc var transform: CGAffineTransform {
-        get { layer.affineTransform() }
-        set { layer.setAffineTransform(newValue) }
-    }
-
-    /// The autoresizing mask.
-    @objc var autoresizingMask: UIView.AutoresizingMask {
-        get { record.autoresizing }
-        set { record.autoresizing = newValue }
-    }
-
-    /// Whether subviews follow this view's size.
-    @objc var autoresizesSubviews: Bool {
-        get { record.autoresizesSubviews }
-        set { record.autoresizesSubviews = newValue }
-    }
-
-    /// The view's current size: it has no content to measure.
-    @objc(sizeThatFits:) func sizeThatFits(_ size: CGSize) -> CGSize { bounds.size }
-
-    /// Takes the size that fits, keeping the frame's origin.
-    @objc func sizeToFit() {
-        let fit = sizeThatFits(bounds.size)
-        frame = CGRect(origin: frame.origin, size: fit)
-    }
-
-    // MARK: Appearance
-
-    /// The getter of `hidden`, under the name the header gives it.
-    @objc(isHidden) final func hiddenGetter() -> Bool { layer.isHidden }
-    /// Whether the view and its subviews are left out. A stack view arranging the view lays out again.
-    @objc(hidden) var isHidden: Bool {
-        get { layer.isHidden }
-        set {
-            guard layer.isHidden != newValue else { return }
-            layer.isHidden = newValue
-            if let stack = superview as? UIStackView, stack.arrangedSubviews.contains(where: { $0 === self }) {
-                constraintsChanged(near: stack)
-            }
-        }
-    }
-
-    /// The view's opacity, held as the layer's.
-    @objc var alpha: CGFloat {
-        get { CGFloat(layer.opacity) }
-        set { layer.opacity = Float(newValue) }
-    }
-
-    /// The getter of `opaque`, under the name the header gives it.
-    @objc(isOpaque) final func opaqueGetter() -> Bool { layer.isOpaque }
-    /// Whether the view covers its whole rectangle.
-    @objc(opaque) var isOpaque: Bool {
-        get { layer.isOpaque }
-        set { layer.isOpaque = newValue }
-    }
-
-    /// The color behind the content; the layer gets its CGColor.
-    @objc var backgroundColor: UIColor? {
-        get { record.background }
-        set {
-            record.background = newValue
-            layer.backgroundColor = newValue?.cgColor
-        }
-    }
-
-    /// Whether the layer cuts its sublayers off at its bounds.
-    @objc var clipsToBounds: Bool {
-        get { layer.masksToBounds }
-        set { layer.masksToBounds = newValue }
-    }
+    // MARK: Interaction and tag
 
     /// The getter of `userInteractionEnabled`, under the name the header gives it.
     @objc(isUserInteractionEnabled) final func interactionGetter() -> Bool { record.interactive }
@@ -149,182 +51,6 @@ extension UIView {
     @objc var tag: Int {
         get { record.tag }
         set { record.tag = newValue }
-    }
-
-    /// The first view with the tag, searching the view itself and then each subview in turn, with its own subviews.
-    @objc(viewWithTag:) func viewWithTag(_ tag: Int) -> UIView? {
-        if record.tag == tag { return self }
-        for subview in record.subviews {
-            if let found = subview.viewWithTag(tag) { return found }
-        }
-        return nil
-    }
-
-    // MARK: Hierarchy
-
-    /// The view this one is a subview of.
-    @objc var superview: UIView? { record.superview }
-    /// A copy of the subviews, back to front.
-    @objc var subviews: [UIView] { record.subviews }
-
-    /// The window at the top of the superview chain; a window is its own.
-    @objc var window: UIWindow? {
-        var current: UIView? = self
-        while let view = current {
-            if let window = view as? UIWindow { return window }
-            current = view.record.superview
-        }
-        return nil
-    }
-
-    /// Takes the view out of its superview and window; the first responder inside it resigns.
-    @objc func removeFromSuperview() {
-        guard let superview = record.superview else { return }
-        let window = self.window
-        superview.willRemoveSubview(self)
-        willMove(toSuperview: nil)
-        if window != nil {
-            resignFirstResponderWithin(self, in: window)
-            moveSubtree(self, willMoveTo: nil)
-        }
-        superview.record.subviews.removeAll { $0 === self }
-        record.superview = nil
-        layer.removeFromSuperlayer()
-        if window != nil { moveSubtreeDidMove(self) }
-        didMoveToSuperview()
-    }
-
-    /// Puts a subview at an index, clamped to the subviews there are.
-    @objc(insertSubview:atIndex:) func insertSubview(_ view: UIView, at index: Int) { insert(view, at: index) }
-
-    /// Puts a subview in front of all others.
-    @objc(addSubview:) func addSubview(_ view: UIView) { insert(view, at: record.subviews.count) }
-
-    /// Puts a subview right behind a sibling; at the back if the sibling is not a subview.
-    @objc(insertSubview:belowSubview:) func insertSubview(_ view: UIView, belowSubview sibling: UIView) {
-        insert(view, at: indexOfSubview(sibling) ?? 0)
-    }
-
-    /// Puts a subview right in front of a sibling; in front of all if the sibling is not a subview.
-    @objc(insertSubview:aboveSubview:) func insertSubview(_ view: UIView, aboveSubview sibling: UIView) {
-        insert(view, at: indexOfSubview(sibling).map { $0 + 1 } ?? record.subviews.count)
-    }
-
-    /// Moves a subview in front of the others; a view that is not a subview is left alone.
-    @objc(bringSubviewToFront:) func bringSubview(toFront view: UIView) {
-        guard let index = indexOfSubview(view) else { return }
-        record.subviews.append(record.subviews.remove(at: index))
-        placeLayer(of: view)
-    }
-
-    /// Moves a subview behind the others; a view that is not a subview is left alone.
-    @objc(sendSubviewToBack:) func sendSubview(toBack view: UIView) {
-        guard let index = indexOfSubview(view) else { return }
-        record.subviews.insert(record.subviews.remove(at: index), at: 0)
-        placeLayer(of: view)
-    }
-
-    /// Swaps two subviews; indexes out of range change nothing.
-    @objc(exchangeSubviewAtIndex:withSubviewAtIndex:) func exchangeSubview(at first: Int, withSubviewAt second: Int) {
-        guard record.subviews.indices.contains(first), record.subviews.indices.contains(second), first != second else { return }
-        let low = record.subviews[min(first, second)], high = record.subviews[max(first, second)]
-        record.subviews.swapAt(first, second)
-        placeLayer(of: low)
-        placeLayer(of: high)
-    }
-
-    /// Whether this view is the other one or below it.
-    @objc(isDescendantOfView:) func isDescendant(of view: UIView) -> Bool {
-        var current: UIView? = self
-        while let candidate = current {
-            if candidate === view { return true }
-            current = candidate.record.superview
-        }
-        return false
-    }
-
-    /// Hooks for subclasses: nothing to do here.
-    @objc(didAddSubview:) func didAddSubview(_ subview: UIView) {}
-    @objc(willRemoveSubview:) func willRemoveSubview(_ subview: UIView) {}
-    @objc(willMoveToSuperview:) func willMove(toSuperview newSuperview: UIView?) {}
-    @objc func didMoveToSuperview() {}
-    @objc(willMoveToWindow:) func willMove(toWindow newWindow: UIWindow?) {}
-    @objc func didMoveToWindow() {}
-
-    // MARK: Hit testing and coordinates
-
-    /// The deepest view at the point, front to back, among those that are visible, take touches and are
-    /// not nearly transparent (below 0.01). A point outside the view finds nothing, whatever lies outside
-    /// its bounds.
-    @objc(hitTest:withEvent:) func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        guard !isHidden, isUserInteractionEnabled, layer.opacity >= 0.01, self.point(inside: point, with: event) else { return nil }
-        for subview in record.subviews.reversed() {
-            if let hit = subview.hitTest(convert(point, to: subview), with: event) { return hit }
-        }
-        return self
-    }
-
-    /// Whether the point is in the bounds.
-    @objc(pointInside:withEvent:) func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-        bounds.contains(point)
-    }
-
-    /// A point in another view's coordinates; nil is the window's, or the topmost view's.
-    @objc(convertPoint:toView:) func convert(_ point: CGPoint, to view: UIView?) -> CGPoint {
-        let root = topmost
-        var converted = layer.convert(point, to: root.layer)
-        guard let view else { return converted }
-        let other = view.topmost
-        if other !== root {
-            if let from = root as? UIWindow, let to = other as? UIWindow {
-                converted = from.convert(converted, to: to as UIWindow?)
-            } else {
-                converted = converted.applying(Self.rootPlacement(root.layer)).applying(Self.rootPlacement(other.layer).inverted())
-            }
-        }
-        return view.layer.convert(converted, from: other.layer)
-    }
-
-    /// How a view with no superview sits in the space around it: its bounds
-    /// mapped to its frame by its center, anchor and transform. Views of
-    /// separate trees meet in that space.
-    ///
-    /// QUIRK: converting between views of separate trees goes through where
-    /// each tree's top view sits, as if the two shared a superview; observed
-    /// on Mac Catalyst 27.0, pinned by runViewTests.
-    @nonobjc static func rootPlacement(_ layer: CALayer) -> CGAffineTransform {
-        let bounds = layer.bounds, anchor = layer.anchorPoint
-        return CGAffineTransform(translationX: -(bounds.minX + anchor.x * bounds.width), y: -(bounds.minY + anchor.y * bounds.height))
-            .concatenating(layer.affineTransform())
-            .concatenating(CGAffineTransform(translationX: layer.position.x, y: layer.position.y))
-    }
-
-    /// A point from another view's coordinates.
-    @objc(convertPoint:fromView:) func convert(_ point: CGPoint, from view: UIView?) -> CGPoint {
-        guard let view else { return layer.convert(point, from: topmost.layer) }
-        return view.convert(point, to: self)
-    }
-
-    /// A rectangle in another view's coordinates: the box around it once converted.
-    @objc(convertRect:toView:) func convert(_ rect: CGRect, to view: UIView?) -> CGRect {
-        let root = topmost
-        var converted = layer.convert(rect, to: root.layer)
-        guard let view else { return converted }
-        let other = view.topmost
-        if other !== root {
-            if let from = root as? UIWindow, let to = other as? UIWindow {
-                converted = from.convert(converted, to: to as UIWindow?)
-            } else {
-                converted = converted.applying(Self.rootPlacement(root.layer)).applying(Self.rootPlacement(other.layer).inverted())
-            }
-        }
-        return view.layer.convert(converted, from: other.layer)
-    }
-
-    /// A rectangle from another view's coordinates.
-    @objc(convertRect:fromView:) func convert(_ rect: CGRect, from view: UIView?) -> CGRect {
-        guard let view else { return layer.convert(rect, from: topmost.layer) }
-        return view.convert(rect, to: self)
     }
 
     // MARK: Gesture recognizers
@@ -355,51 +81,7 @@ extension UIView {
         gestureRecognizer.record.view = nil
     }
 
-    // MARK: Layout and display
-
-    /// Marks the view for layout.
-    @objc func setNeedsLayout() { record.needsLayout = true }
-
-    /// Lays out the view, if marked, then each subview in turn. A view already laying itself out is not
-    /// laid out again from inside.
-    @objc func layoutIfNeeded() {
-        guard !record.laying else { return }
-        let outermost = window != nil && !TraitEnvironments.layingOut
-        if outermost { TraitEnvironments.layingOut = true; updateTraitsIfNeeded() }
-        defer { if outermost { TraitEnvironments.layingOut = false } }
-        updateOwnPropertiesIfNeeded()
-        if record.needsLayout {
-            record.needsLayout = false
-            record.laying = true
-            let controller = record.owner as? UIViewController
-            controller?.viewWillLayoutSubviews()
-            layoutSubviews()
-            controller?.viewDidLayoutSubviews()
-            record.laying = false
-        }
-        for subview in record.subviews { subview.layoutIfNeeded() }
-    }
-
-    /// Places the subviews and guides that constraints place; a view without constraints keeps its subviews where
-    /// they are.
-    @objc func layoutSubviews() { ConstraintEngine.layoutSubviews(of: self) }
-
-    /// Marks the whole view as needing to be drawn.
-    @objc func setNeedsDisplay() {
-        record.needsDisplay = true
-        record.dirty = bounds
-        layer.setNeedsDisplay()
-    }
-
-    /// Marks a part of the view; marked parts are joined into one rectangle.
-    @objc(setNeedsDisplayInRect:) func setNeedsDisplay(_ rect: CGRect) {
-        record.needsDisplay = true
-        record.dirty = record.dirty.isNull ? rect : record.dirty.union(rect)
-        layer.setNeedsDisplay(rect)
-    }
-
-    /// Draws nothing: a subclass overrides it.
-    @objc(drawRect:) func draw(_ rect: CGRect) {}
+    // MARK: Display
 
     /// Whether the view awaits layout.
     @objc var _compatNeedsLayout: Bool { record.needsLayout }
@@ -523,6 +205,343 @@ extension UIView {
         guard window != nil else { return false }
         return super.becomeFirstResponder()
     }
+}
+
+/// The members the SDK declares in its `UIViewGeometry` category.
+@objc(UIViewGeometry) @implementation
+extension UIView {
+    // MARK: Geometry
+
+    /// The view's rectangle in its superview's coordinates, as the layer holds it.
+    @objc var frame: CGRect {
+        get { layer.frame }
+        set {
+            let old = layer.bounds.size
+            layer.frame = newValue
+            sizeChanged(from: old)
+        }
+    }
+
+    /// The view's own rectangle; a new size lays the view out again and resizes subviews.
+    @objc var bounds: CGRect {
+        get { layer.bounds }
+        set {
+            let old = layer.bounds.size
+            layer.bounds = newValue
+            sizeChanged(from: old)
+        }
+    }
+
+    /// The layer's position.
+    @objc var center: CGPoint {
+        get { layer.position }
+        set { layer.position = newValue }
+    }
+
+    /// The layer's affine transform.
+    @objc var transform: CGAffineTransform {
+        get { layer.affineTransform() }
+        set { layer.setAffineTransform(newValue) }
+    }
+
+    /// The autoresizing mask.
+    @objc var autoresizingMask: UIView.AutoresizingMask {
+        get { record.autoresizing }
+        set { record.autoresizing = newValue }
+    }
+
+    /// Whether subviews follow this view's size.
+    @objc var autoresizesSubviews: Bool {
+        get { record.autoresizesSubviews }
+        set { record.autoresizesSubviews = newValue }
+    }
+
+    /// The view's current size: it has no content to measure.
+    @objc(sizeThatFits:) func sizeThatFits(_ size: CGSize) -> CGSize { bounds.size }
+
+    /// Takes the size that fits, keeping the frame's origin.
+    @objc func sizeToFit() {
+        let fit = sizeThatFits(bounds.size)
+        frame = CGRect(origin: frame.origin, size: fit)
+    }
+
+    // MARK: Hit testing and coordinates
+
+    /// The deepest view at the point, front to back, among those that are visible, take touches and are
+    /// not nearly transparent (below 0.01). A point outside the view finds nothing, whatever lies outside
+    /// its bounds.
+    @objc(hitTest:withEvent:) func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard !isHidden, isUserInteractionEnabled, layer.opacity >= 0.01, self.point(inside: point, with: event) else { return nil }
+        for subview in record.subviews.reversed() {
+            if let hit = subview.hitTest(convert(point, to: subview), with: event) { return hit }
+        }
+        return self
+    }
+
+    /// Whether the point is in the bounds.
+    @objc(pointInside:withEvent:) func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        bounds.contains(point)
+    }
+
+    /// A point in another view's coordinates; nil is the window's, or the topmost view's.
+    @objc(convertPoint:toView:) func convert(_ point: CGPoint, to view: UIView?) -> CGPoint {
+        let root = topmost
+        var converted = layer.convert(point, to: root.layer)
+        guard let view else { return converted }
+        let other = view.topmost
+        if other !== root {
+            if let from = root as? UIWindow, let to = other as? UIWindow {
+                converted = from.convert(converted, to: to as UIWindow?)
+            } else {
+                converted = converted.applying(Self.rootPlacement(root.layer)).applying(Self.rootPlacement(other.layer).inverted())
+            }
+        }
+        return view.layer.convert(converted, from: other.layer)
+    }
+
+    /// How a view with no superview sits in the space around it: its bounds
+    /// mapped to its frame by its center, anchor and transform. Views of
+    /// separate trees meet in that space.
+    ///
+    /// QUIRK: converting between views of separate trees goes through where
+    /// each tree's top view sits, as if the two shared a superview; observed
+    /// on Mac Catalyst 27.0, pinned by runViewTests.
+    @nonobjc static func rootPlacement(_ layer: CALayer) -> CGAffineTransform {
+        let bounds = layer.bounds, anchor = layer.anchorPoint
+        return CGAffineTransform(translationX: -(bounds.minX + anchor.x * bounds.width), y: -(bounds.minY + anchor.y * bounds.height))
+            .concatenating(layer.affineTransform())
+            .concatenating(CGAffineTransform(translationX: layer.position.x, y: layer.position.y))
+    }
+
+    /// A point from another view's coordinates.
+    @objc(convertPoint:fromView:) func convert(_ point: CGPoint, from view: UIView?) -> CGPoint {
+        guard let view else { return layer.convert(point, from: topmost.layer) }
+        return view.convert(point, to: self)
+    }
+
+    /// A rectangle in another view's coordinates: the box around it once converted.
+    @objc(convertRect:toView:) func convert(_ rect: CGRect, to view: UIView?) -> CGRect {
+        let root = topmost
+        var converted = layer.convert(rect, to: root.layer)
+        guard let view else { return converted }
+        let other = view.topmost
+        if other !== root {
+            if let from = root as? UIWindow, let to = other as? UIWindow {
+                converted = from.convert(converted, to: to as UIWindow?)
+            } else {
+                converted = converted.applying(Self.rootPlacement(root.layer)).applying(Self.rootPlacement(other.layer).inverted())
+            }
+        }
+        return view.layer.convert(converted, from: other.layer)
+    }
+
+    /// A rectangle from another view's coordinates.
+    @objc(convertRect:fromView:) func convert(_ rect: CGRect, from view: UIView?) -> CGRect {
+        guard let view else { return layer.convert(rect, from: topmost.layer) }
+        return view.convert(rect, to: self)
+    }
+}
+
+/// The members the SDK declares in its `UIViewHierarchy` category.
+@objc(UIViewHierarchy) @implementation
+extension UIView {
+    // MARK: Hierarchy
+
+    /// The view this one is a subview of.
+    @objc var superview: UIView? { record.superview }
+    /// A copy of the subviews, back to front.
+    @objc var subviews: [UIView] { record.subviews }
+
+    /// The window at the top of the superview chain; a window is its own.
+    @objc var window: UIWindow? {
+        var current: UIView? = self
+        while let view = current {
+            if let window = view as? UIWindow { return window }
+            current = view.record.superview
+        }
+        return nil
+    }
+
+    /// Takes the view out of its superview and window; the first responder inside it resigns.
+    @objc func removeFromSuperview() {
+        guard let superview = record.superview else { return }
+        let window = self.window
+        superview.willRemoveSubview(self)
+        willMove(toSuperview: nil)
+        if window != nil {
+            resignFirstResponderWithin(self, in: window)
+            moveSubtree(self, willMoveTo: nil)
+        }
+        superview.record.subviews.removeAll { $0 === self }
+        record.superview = nil
+        layer.removeFromSuperlayer()
+        if window != nil { moveSubtreeDidMove(self) }
+        didMoveToSuperview()
+    }
+
+    /// Puts a subview at an index, clamped to the subviews there are.
+    @objc(insertSubview:atIndex:) func insertSubview(_ view: UIView, at index: Int) { insert(view, at: index) }
+
+    /// Puts a subview in front of all others.
+    @objc(addSubview:) func addSubview(_ view: UIView) { insert(view, at: record.subviews.count) }
+
+    /// Puts a subview right behind a sibling; at the back if the sibling is not a subview.
+    @objc(insertSubview:belowSubview:) func insertSubview(_ view: UIView, belowSubview sibling: UIView) {
+        insert(view, at: indexOfSubview(sibling) ?? 0)
+    }
+
+    /// Puts a subview right in front of a sibling; in front of all if the sibling is not a subview.
+    @objc(insertSubview:aboveSubview:) func insertSubview(_ view: UIView, aboveSubview sibling: UIView) {
+        insert(view, at: indexOfSubview(sibling).map { $0 + 1 } ?? record.subviews.count)
+    }
+
+    /// Moves a subview in front of the others; a view that is not a subview is left alone.
+    @objc(bringSubviewToFront:) func bringSubview(toFront view: UIView) {
+        guard let index = indexOfSubview(view) else { return }
+        record.subviews.append(record.subviews.remove(at: index))
+        placeLayer(of: view)
+    }
+
+    /// Moves a subview behind the others; a view that is not a subview is left alone.
+    @objc(sendSubviewToBack:) func sendSubview(toBack view: UIView) {
+        guard let index = indexOfSubview(view) else { return }
+        record.subviews.insert(record.subviews.remove(at: index), at: 0)
+        placeLayer(of: view)
+    }
+
+    /// Swaps two subviews; indexes out of range change nothing.
+    @objc(exchangeSubviewAtIndex:withSubviewAtIndex:) func exchangeSubview(at first: Int, withSubviewAt second: Int) {
+        guard record.subviews.indices.contains(first), record.subviews.indices.contains(second), first != second else { return }
+        let low = record.subviews[min(first, second)], high = record.subviews[max(first, second)]
+        record.subviews.swapAt(first, second)
+        placeLayer(of: low)
+        placeLayer(of: high)
+    }
+
+    /// Whether this view is the other one or below it.
+    @objc(isDescendantOfView:) func isDescendant(of view: UIView) -> Bool {
+        var current: UIView? = self
+        while let candidate = current {
+            if candidate === view { return true }
+            current = candidate.record.superview
+        }
+        return false
+    }
+
+    /// Hooks for subclasses: nothing to do here.
+    @objc(didAddSubview:) func didAddSubview(_ subview: UIView) {}
+    @objc(willRemoveSubview:) func willRemoveSubview(_ subview: UIView) {}
+    @objc(willMoveToSuperview:) func willMove(toSuperview newSuperview: UIView?) {}
+    @objc func didMoveToSuperview() {}
+    @objc(willMoveToWindow:) func willMove(toWindow newWindow: UIWindow?) {}
+    @objc func didMoveToWindow() {}
+
+    /// The first view with the tag, searching the view itself and then each subview in turn, with its own subviews.
+    @objc(viewWithTag:) func viewWithTag(_ tag: Int) -> UIView? {
+        if record.tag == tag { return self }
+        for subview in record.subviews {
+            if let found = subview.viewWithTag(tag) { return found }
+        }
+        return nil
+    }
+
+    // MARK: Layout
+
+
+    /// Marks the view for layout.
+    @objc func setNeedsLayout() { record.needsLayout = true }
+
+    /// Lays out the view, if marked, then each subview in turn. A view already laying itself out is not
+    /// laid out again from inside.
+    @objc func layoutIfNeeded() {
+        guard !record.laying else { return }
+        let outermost = window != nil && !TraitEnvironments.layingOut
+        if outermost { TraitEnvironments.layingOut = true; updateTraitsIfNeeded() }
+        defer { if outermost { TraitEnvironments.layingOut = false } }
+        updateOwnPropertiesIfNeeded()
+        if record.needsLayout {
+            record.needsLayout = false
+            record.laying = true
+            let controller = record.owner as? UIViewController
+            controller?.viewWillLayoutSubviews()
+            layoutSubviews()
+            controller?.viewDidLayoutSubviews()
+            record.laying = false
+        }
+        for subview in record.subviews { subview.layoutIfNeeded() }
+    }
+
+    /// Places the subviews and guides that constraints place; a view without constraints keeps its subviews where
+    /// they are.
+    @objc func layoutSubviews() { ConstraintEngine.layoutSubviews(of: self) }
+}
+
+/// The members the SDK declares in its `UIViewRendering` category.
+@objc(UIViewRendering) @implementation
+extension UIView {
+    // MARK: Appearance
+
+    /// The getter of `hidden`, under the name the header gives it.
+    @objc(isHidden) final func hiddenGetter() -> Bool { layer.isHidden }
+    /// Whether the view and its subviews are left out. A stack view arranging the view lays out again.
+    @objc(hidden) var isHidden: Bool {
+        get { layer.isHidden }
+        set {
+            guard layer.isHidden != newValue else { return }
+            layer.isHidden = newValue
+            if let stack = superview as? UIStackView, stack.arrangedSubviews.contains(where: { $0 === self }) {
+                constraintsChanged(near: stack)
+            }
+        }
+    }
+
+    /// The view's opacity, held as the layer's.
+    @objc var alpha: CGFloat {
+        get { CGFloat(layer.opacity) }
+        set { layer.opacity = Float(newValue) }
+    }
+
+    /// The getter of `opaque`, under the name the header gives it.
+    @objc(isOpaque) final func opaqueGetter() -> Bool { layer.isOpaque }
+    /// Whether the view covers its whole rectangle.
+    @objc(opaque) var isOpaque: Bool {
+        get { layer.isOpaque }
+        set { layer.isOpaque = newValue }
+    }
+
+    /// The color behind the content; the layer gets its CGColor.
+    @objc var backgroundColor: UIColor? {
+        get { record.background }
+        set {
+            record.background = newValue
+            layer.backgroundColor = newValue?.cgColor
+        }
+    }
+
+    /// Whether the layer cuts its sublayers off at its bounds.
+    @objc var clipsToBounds: Bool {
+        get { layer.masksToBounds }
+        set { layer.masksToBounds = newValue }
+    }
+
+    // MARK: Drawing
+
+    /// Marks the whole view as needing to be drawn.
+    @objc func setNeedsDisplay() {
+        record.needsDisplay = true
+        record.dirty = bounds
+        layer.setNeedsDisplay()
+    }
+
+    /// Marks a part of the view; marked parts are joined into one rectangle.
+    @objc(setNeedsDisplayInRect:) func setNeedsDisplay(_ rect: CGRect) {
+        record.needsDisplay = true
+        record.dirty = record.dirty.isNull ? rect : record.dirty.union(rect)
+        layer.setNeedsDisplay(rect)
+    }
+
+    /// Draws nothing: a subclass overrides it.
+    @objc(drawRect:) func draw(_ rect: CGRect) {}
 }
 
 extension UIView {
