@@ -48,6 +48,34 @@ import GraphiteDialogs
         #expect(model.textHandles == [2: 20] && model.userProcedures == [1: 10])
     }
 
+    // GetStandardAlertDefaultParams: not movable, no help button, the
+    // standard OK button as the default, and no cancel or other button.
+
+    @Test func standardAlertParametersRoundTrip() {
+        let defaults = StandardAlertParameters()
+        #expect(!defaults.isMovable && !defaults.hasHelpButton && defaults.defaultText == .max)
+        #expect(defaults.cancelText == 0 && defaults.otherText == 0 && defaults.defaultButton == 1 && defaults.cancelButton == 0)
+        #expect(defaults.bytes(pointerBytes: 4).count == 28 && StandardAlertParameters(version: 2).bytes(pointerBytes: 4).count == 32)
+        #expect(StandardAlertParameters.size(version: 1, pointerBytes: 8) == 40 && StandardAlertParameters.size(version: 3) == nil)
+        #expect(Array(defaults.bytes(pointerBytes: 4)[6 ..< 10]) == [255, 255, 255, 255])
+        var custom = StandardAlertParameters(version: 2)
+        custom.isMovable = true
+        custom.hasHelpButton = true
+        custom.defaultText = 0x1000
+        custom.cancelText = .max
+        custom.otherText = 0x3000
+        custom.defaultButton = 2
+        custom.cancelButton = 3
+        custom.position = 9
+        custom.flags = 1
+        for size in [4, 8] {
+            #expect(StandardAlertParameters(bytes: custom.bytes(pointerBytes: size), pointerBytes: size) == custom)
+            #expect(StandardAlertParameters(bytes: defaults.bytes(pointerBytes: size), pointerBytes: size) == defaults)
+        }
+        #expect(StandardAlertParameters(bytes: Array(custom.bytes(pointerBytes: 4).dropLast()), pointerBytes: 4) == nil)
+        #expect(StandardAlertParameters(bytes: [9, 9, 9, 9] + [UInt8](repeating: 0, count: 40), pointerBytes: 4) == nil)
+    }
+
     @Test func definitionIDsMakeTheirKinds() {
         #expect(dialogKind(procID: 1) == .modal)
         #expect(dialogKind(procID: 2) == .modal)

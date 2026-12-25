@@ -19,6 +19,9 @@ public final class DialogModel {
     /// User items' drawing procedures, by item number, as SetDialogItem
     /// gave them.
     public var userProcedures: [Int: UInt] = [:]
+    /// CreateStandardAlert's flags, for an alert it made; nil for any
+    /// other dialog.
+    public var standardAlertFlags: UInt32?
     /// SetDialogTimeout's countdown, nil for none.
     public var timeout: DialogTimeout?
     /// SetModalDialogEventMask's mask: every event but disk-inserted
@@ -188,6 +191,88 @@ public final class AlertStages {
 }
 
 /// StandardAlert's buttons, from what an AlertStdAlertParamRec holds.
+/// An AlertStdCFStringAlertParamRec as its bytes: a version (4 bytes),
+/// the movable and help button flags (1 each), the three buttons' texts
+/// (a pointer each), the default and cancel buttons and the position (2
+/// each), the flags (4) and, from version two, an icon (a pointer). The
+/// record is packed to 2 bytes, so nothing is padded.
+public struct StandardAlertParameters: Equatable, Sendable {
+    public var version: UInt32 = 1
+    public var isMovable = false
+    public var hasHelpButton = false
+    /// The texts as addresses: 0 for no button, all ones for the
+    /// standard text, else a string.
+    public var defaultText: UInt = .max
+    public var cancelText: UInt = 0
+    public var otherText: UInt = 0
+    public var defaultButton: Int16 = 1
+    public var cancelButton: Int16 = 0
+    public var position: UInt16 = 0
+    public var flags: UInt32 = 0
+
+    /// GetStandardAlertDefaultParams' record: not movable, no help
+    /// button, the standard OK button as the default, and no others.
+    public init(version: UInt32 = 1) { self.version = version }
+
+    /// The record's size for a version: nil for one that isn't 1 or 2.
+    public static func size(version: UInt32, pointerBytes: Int = MemoryLayout<UInt>.size) -> Int? {
+        switch version {
+        case 1: return 16 + 3 * pointerBytes
+        case 2: return 16 + 4 * pointerBytes
+        default: return nil
+        }
+    }
+
+    /// The record's bytes, in the machine's byte order; a version two
+    /// record ends with no icon.
+    public func bytes(pointerBytes: Int = MemoryLayout<UInt>.size) -> [UInt8] {
+        var output: [UInt8] = []
+        func put<Value: FixedWidthInteger>(_ value: Value) { withUnsafeBytes(of: value) { output += $0 } }
+        func putPointer(_ value: UInt) {
+            if pointerBytes == 4 { put(UInt32(truncatingIfNeeded: value)) } else { put(UInt64(truncatingIfNeeded: value)) }
+        }
+        put(version)
+        output += [isMovable ? 1 : 0, hasHelpButton ? 1 : 0]
+        putPointer(defaultText); putPointer(cancelText); putPointer(otherText)
+        put(defaultButton); put(cancelButton); put(position); put(flags)
+        if version >= 2 { putPointer(0) }
+        return output
+    }
+
+    /// Reads a record of the version its first field names; nil for a
+    /// version that isn't known or bytes that are too few.
+    public init?(bytes: [UInt8], pointerBytes: Int = MemoryLayout<UInt>.size) {
+        func get<Value: FixedWidthInteger>(_ type: Value.Type, at offset: Int) -> Value? {
+            guard offset + MemoryLayout<Value>.size <= bytes.count else { return nil }
+            return bytes.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: Value.self) }
+        }
+        func pointer(at offset: Int) -> UInt? {
+            if pointerBytes == 4 {
+                // All ones stays all ones whatever the pointer's size.
+                return get(UInt32.self, at: offset).map { $0 == .max ? UInt.max : UInt($0) }
+            }
+            return get(UInt64.self, at: offset).map { UInt(truncatingIfNeeded: $0) }
+        }
+        guard let version = get(UInt32.self, at: 0), let size = Self.size(version: version, pointerBytes: pointerBytes),
+              bytes.count >= size else { return nil }
+        let after = 6 + 3 * pointerBytes
+        guard let first = pointer(at: 6), let second = pointer(at: 6 + pointerBytes),
+              let third = pointer(at: 6 + 2 * pointerBytes), let defaultButton = get(Int16.self, at: after),
+              let cancelButton = get(Int16.self, at: after + 2), let position = get(UInt16.self, at: after + 4),
+              let flags = get(UInt32.self, at: after + 6) else { return nil }
+        self.version = version
+        isMovable = bytes[4] != 0
+        hasHelpButton = bytes[5] != 0
+        defaultText = first
+        cancelText = second
+        otherText = third
+        self.defaultButton = defaultButton
+        self.cancelButton = cancelButton
+        self.position = position
+        self.flags = flags
+    }
+}
+
 public enum StandardAlertButtons {
 
     /// The selector a field holds for its button's standard text.

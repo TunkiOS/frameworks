@@ -291,4 +291,74 @@ public func standardAlert(_ type: Int16, _ error: UnsafePointer<UInt8>?, _ expla
     itemHit?.pointee = hit
     return noError
 }
+
+// MARK: Standard alerts in two steps
+
+/// GetStandardAlertDefaultParams: fills a record of version one or two
+/// with an alert that isn't movable, has no help button, and has the
+/// standard OK button alone.
+@c(GetStandardAlertDefaultParams)
+public func getStandardAlertDefaultParams(_ parameters: UnsafeMutableRawPointer?, _ version: UInt32) -> Int32 {
+    guard let parameters, StandardAlertParameters.size(version: version) != nil else { return Int32(parameterError) }
+    let record = StandardAlertParameters(version: version).bytes()
+    record.withUnsafeBytes { parameters.copyMemory(from: $0.baseAddress!, byteCount: record.count) }
+    return Int32(noError)
+}
+
+private func alertText(_ pointer: UnsafeRawPointer?) -> PascalString {
+    let bytes = (string(pointer) ?? "").map { MacRoman.encode(String($0)) ?? [UInt8(ascii: "?")] }.joined()
+    return PascalString(bytes: bytes.prefix(PascalString.maximumLength))
+}
+
+/// CreateStandardAlert: a standard alert's dialog, made and not shown,
+/// for RunStandardAlert. Without parameters it has the OK button alone.
+@c(CreateStandardAlert)
+public func createStandardAlert(_ type: Int16, _ error: UnsafeRawPointer?, _ explanation: UnsafeRawPointer?,
+                                _ parameters: UnsafeRawPointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let output else { return Int32(parameterError) }
+    output.pointee = nil
+    var given = StandardAlertParameters()
+    if let parameters {
+        let version = parameters.loadUnaligned(as: UInt32.self)
+        guard let size = StandardAlertParameters.size(version: version),
+              let read = StandardAlertParameters(bytes: Array(UnsafeRawBufferPointer(start: parameters, count: size)))
+        else { return Int32(parameterError) }
+        given = read
+    }
+    func text(_ address: UInt, _ standard: PascalString) -> PascalString? {
+        StandardAlertButtons.text(Int(bitPattern: address), standard: standard) {
+            alertText(UnsafeRawPointer(bitPattern: $0))
+        }
+    }
+    let model = StandardAlert(kind: StandardAlertButtons.kind(type), message: alertText(error),
+                              explanation: alertText(explanation),
+                              defaultText: text(given.defaultText, StandardAlertButtons.okText) ?? "",
+                              cancelText: text(given.cancelText, StandardAlertButtons.cancelText),
+                              otherText: text(given.otherText, StandardAlertButtons.otherText),
+                              defaultItem: Int(given.defaultButton), cancelItem: Int(given.cancelButton))
+    let bounds = GraphiteCore.Rect(top: 0, left: 0, bottom: 130, right: 420)
+    let layout = model.dialog(bounds: bounds)
+    var frame = HIToolboxHeaders.Rect(top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right)
+    guard let alert = makeDialog(bounds: &frame, title: nil, visible: false, procID: given.isMovable ? 5 : alertProcID,
+                                 behind: OpaquePointer(bitPattern: UInt.max), goAway: false, reference: 0,
+                                 list: layout.itemList.items, prepare: { _ = repositionWindow($0, nil, alertPosition) }),
+          let found = dialogModel(alert) else { return Int32(parameterError) }
+    found.dialog.defaultItem = model.defaultItem
+    found.dialog.cancelItem = model.cancelItem
+    found.standardAlertFlags = given.flags
+    output.pointee = alert
+    return Int32(noError)
+}
+
+/// RunStandardAlert: shows an alert CreateStandardAlert made, runs it
+/// until a button is chosen, and disposes of it.
+@c(RunStandardAlert)
+public func runStandardAlert(_ alert: OpaquePointer?, _ filter: ModalFilterUPP?,
+                             _ itemHit: UnsafeMutablePointer<Int16>?) -> Int32 {
+    guard let found = dialogModel(alert), found.standardAlertFlags != nil else { return Int32(parameterError) }
+    let hit = runModal(found, filter: filter)
+    itemHit?.pointee = hit
+    if dialogModel(alert) === found { disposeDialog(alert) }
+    return Int32(noError)
+}
 #endif

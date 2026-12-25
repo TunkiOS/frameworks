@@ -483,6 +483,15 @@ extern void GetDialogItem(DialogRef theDialog, DialogItemIndex itemNo, DialogIte
 /// Sets an item's type, handle and rectangle; a user item's handle is its drawing procedure.
 extern void SetDialogItem(DialogRef theDialog, DialogItemIndex itemNo, DialogItemType itemType, Handle item, const Rect *box);
 
+/// Fills a standard alert's parameters with their defaults.
+extern OSStatus GetStandardAlertDefaultParams(AlertStdCFStringAlertParamPtr param, UInt32 version);
+
+/// Makes a standard alert, not yet shown.
+extern OSStatus CreateStandardAlert(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, DialogRef *outAlert);
+
+/// Shows and runs a standard alert, then disposes of it.
+extern OSStatus RunStandardAlert(DialogRef inAlert, ModalFilterUPP filterProc, DialogItemIndex *outItemHit);
+
 /// Adds the items of an item list to a dialog.
 extern void AppendDITL(DialogRef theDialog, Handle theHandle, DITLMethod method);
 

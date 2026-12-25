@@ -1121,6 +1121,37 @@ int main(int argc, char **argv) {
                     printf("StandardAlert: the buttons chosen are wrong\n");
                     failures++;
                 }
+                // A standard alert in two steps: made hidden, then run.
+                {
+                    AlertStdCFStringAlertParamRec made;
+                    DialogRef sheet = NULL;
+                    DialogItemIndex chosen = 0;
+                    memset(&made, 0xEE, sizeof made);
+                    if (sizeof made != 32 || GetStandardAlertDefaultParams(&made, kStdCFStringAlertVersionOne) != noError
+                        || made.version != kStdCFStringAlertVersionOne || made.movable || made.helpButton
+                        || made.defaultText != (CFStringRef)kAlertDefaultOKText || made.cancelText != NULL
+                        || made.otherText != NULL || made.defaultButton != kAlertStdAlertOKButton
+                        || GetStandardAlertDefaultParams(&made, 7) == noError) {
+                        printf("GetStandardAlertDefaultParams: the defaults are wrong\n");
+                        failures++;
+                    }
+                    made.cancelText = (CFStringRef)kAlertDefaultCancelText;
+                    made.cancelButton = kAlertStdAlertCancelButton;
+                    if (CreateStandardAlert(kAlertCautionAlert, CFSTR("Save?"), CFSTR("Changes are lost."), &made, &sheet)
+                            != noError
+                        || sheet == NULL || IsWindowVisible(GetDialogWindow(sheet)) || CountDITL(sheet) < 3) {
+                        printf("CreateStandardAlert: the alert was not made hidden\n");
+                        failures++;
+                    } else {
+                        PostEvent(keyDown, 0x351B);
+                        if (RunStandardAlert(sheet, NULL, &chosen) != noError || chosen != kAlertStdAlertCancelButton
+                            || GetDialogFromWindow((WindowRef)sheet) != NULL
+                            || RunStandardAlert((DialogRef)dialog, NULL, &chosen) == noError) {
+                            printf("RunStandardAlert: the alert was not run and disposed of\n");
+                            failures++;
+                        }
+                    }
+                }
                 if (IsValidControlHandle(button)) {
                     printf("DisposeDialog: the dialog's button is still a control\n");
                     failures++;
