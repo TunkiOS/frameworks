@@ -1,0 +1,9 @@
+# The Swift declarations whose availability on Mac Catalyst is known to differ from the SDK's.
+# Scripts/check-framework-abi.sh fails when its report's swiftAvailabilityDifferences names one
+# that is not here. All three are initializers Swift makes for types of the headers.
+
+# The SDK's are from Mac Catalyst 13.1, the first there is.
+NSDirectionalEdgeInsets.init()
+NSDirectionalEdgeInsets.init(top:leading:bottom:trailing:)
+# Deprecated in 17.0 in the SDK.
+UIWindowScene.PresentationStyle.init(rawValue:)
