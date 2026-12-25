@@ -74,6 +74,20 @@ func runShadowTests() {
     other.shadowColor = color("red")
     check(other.isEqual(third) && !other.isEqual("x"), "shadows with equal colors are equal, and a shadow equals no string")
 
+    // The offset is written with up to seventeen significant digits and the blur with up to six.
+    for (width, height, blur, text) in [(0, 0, 1.123456789, "NSShadow {0, 0} blur = 1.12346"), (0, 0, 100000.5, "NSShadow {0, 0} blur = 100000"),
+                                        (0, -0.0, 0, "NSShadow {0, -0}"), (-0.0, 0, -0.0, "NSShadow {-0, 0}"), (0, 0, -1.5, "NSShadow {0, 0} blur = -1.5"),
+                                        (1.123456789, 100000.5, 1e7, "NSShadow {1.123456789, 100000.5} blur = 1e+07"),
+                                        (1e20, 1e-7, 1e-7, "NSShadow {1e+20, 9.9999999999999995e-08} blur = 1e-07"),
+                                        (1234567.5, 0.1, 0.1, "NSShadow {1234567.5, 0.10000000000000001} blur = 0.1"),
+                                        (1e15, 1e16, 123456789, "NSShadow {1000000000000000, 10000000000000000} blur = 1.23457e+08"),
+                                        (0.30000000000000004, 1.0 / 3.0, 1.0 / 3.0, "NSShadow {0.30000000000000004, 0.33333333333333331} blur = 0.333333")] as [(CGFloat, CGFloat, CGFloat, String)] {
+        let numbered = NSShadow()
+        numbered.shadowOffset = CGSize(width: width, height: height)
+        numbered.shadowBlurRadius = blur
+        check(numbered.description == text, "a shadow's numbers are written as \(text): \(numbered.description)")
+    }
+
     let old = unarchived(NSShadow.self) {
         $0.encode(5.0, forKey: "UIShadowOffsetWidth")
         $0.encode(6.0, forKey: "UIShadowOffsetHeight")
