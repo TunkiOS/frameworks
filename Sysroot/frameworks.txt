@@ -1,0 +1,17 @@
+# Frameworks whose headers the sysroot takes from Frameworks/<Name>/include:
+# those Foundation's headers include, and those these include in turn.
+CoreGraphics
+CoreServices
+AE
+CarbonCore
+OSServices
+DictionaryServices
+LaunchServices
+Metadata
+SearchKit
+FSEvents
+SharedFileList
+CFNetwork
+Security
+IOKit
+DiskArbitration
