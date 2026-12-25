@@ -1879,6 +1879,76 @@ int main(int argc, char **argv) {
             (DisposeModalFilterUPP)(filter);
         }
     }
+    {
+        // What a control can be asked: the control under a point, a part's
+        // shape, its features and the settings it keeps.
+        Rect queryContent = { 80, 80, 320, 380 };
+        WindowRef queryWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &queryContent, &queryWindow);
+        Rect queryBounds = { 10, 10, 30, 110 }, barBounds = { 40, 10, 56, 210 }, best = { 0, 0, 0, 0 };
+        ControlRef queryButton = NULL, relevance = NULL, under = NULL;
+        ControlPartCode underPart = 99;
+        Point inButton = { 20, 30 }, outside = { 200, 250 };
+        UInt32 features = 0;
+        ClickActivationResult activation = 99;
+        SInt16 baseline = 9;
+        Boolean tracks = true;
+        ControlKind queryKind = { 0, 0 };
+        RgnHandle partShape = NewRgn();
+        Rect shapeBounds = { 0, 0, 0, 0 };
+        CreatePushButtonControl(queryWindow, &queryBounds, CFSTR("Ask"), &queryButton);
+        if (CreateRelevanceBarControl(queryWindow, &barBounds, 40, 0, 100, &relevance) != noError || !relevance
+            || GetControl32BitValue(relevance) != 40 || GetControl32BitMaximum(relevance) != 100
+            || GetControlKind(relevance, &queryKind) != noError || queryKind.kind != kControlKindRelevanceBar) {
+            printf("CreateRelevanceBarControl: the bar is wrong\n");
+            failures++;
+        }
+        under = FindControlUnderMouse(inButton, queryWindow, &underPart);
+        if (under != queryButton || underPart != kControlButtonPart
+            || FindControlUnderMouse(outside, queryWindow, &underPart) != NULL || underPart != 0) {
+            printf("FindControlUnderMouse: the control is wrong\n");
+            failures++;
+        }
+        DeactivateControl(queryButton);
+        if (FindControlUnderMouse(inButton, queryWindow, &underPart) != queryButton) {
+            printf("FindControlUnderMouse: an inactive control was not found\n");
+            failures++;
+        }
+        ActivateControl(queryButton);
+        if (GetControlRegion(queryButton, kControlStructureMetaPart, partShape) != noError
+            || (GetRegionBounds(partShape, &shapeBounds), shapeBounds.top != 10 || shapeBounds.right != 110)
+            || GetControlRegion(queryButton, kControlIndicatorPart, partShape) != noError
+            || (GetRegionBounds(partShape, &shapeBounds), shapeBounds.bottom > shapeBounds.top)
+            || GetBestControlRect(queryButton, &best, &baseline) != noError || best.bottom != 30 || baseline != 0
+            || GetControlFeatures(queryButton, &features) != noError || !(features & kControlSupportsGetRegion)
+            || GetControlClickActivation(queryButton, inButton, 0, &activation) != noError
+            || activation != kActivateAndIgnoreClick
+            || SetControlSupervisor(queryButton, relevance) != noError) {
+            printf("GetControlRegion: the control's answers are wrong\n");
+            failures++;
+        }
+        if (IsControlDragTrackingEnabled(queryButton, &tracks) != noError || tracks
+            || SetControlDragTrackingEnabled(queryButton, true) != noError
+            || IsControlDragTrackingEnabled(queryButton, &tracks) != noError || !tracks
+            || IsAutomaticControlDragTrackingEnabledForWindow(queryWindow, &tracks) != noError || tracks
+            || SetAutomaticControlDragTrackingEnabledForWindow(queryWindow, true) != noError
+            || IsAutomaticControlDragTrackingEnabledForWindow(queryWindow, &tracks) != noError || !tracks) {
+            printf("SetControlDragTrackingEnabled: the flags are wrong\n");
+            failures++;
+        }
+        if (GetControlPopupMenuHandle(queryButton) != NULL || GetControlPopupMenuID(queryButton) != 0) {
+            printf("GetControlPopupMenuHandle: a menu was there at first\n");
+            failures++;
+        }
+        SetControlPopupMenuHandle(queryButton, (MenuRef)queryButton);
+        SetControlPopupMenuID(queryButton, 131);
+        if (GetControlPopupMenuHandle(queryButton) != (MenuRef)queryButton || GetControlPopupMenuID(queryButton) != 131) {
+            printf("SetControlPopupMenuHandle: the menu was not kept\n");
+            failures++;
+        }
+        if (partShape) DisposeRgn(partShape);
+        if (queryWindow) DisposeWindow(queryWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

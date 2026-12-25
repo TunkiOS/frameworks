@@ -33,6 +33,14 @@ public final class ControlModel {
     /// A checkbox's or radio button's automatic toggling, as the Create…
     /// calls asked for it.
     public var togglesItself = false
+    /// SetControlPopupMenuHandle's menu, an address the caller keeps.
+    public var popupMenu: UInt = 0
+    /// SetControlPopupMenuID's menu ID.
+    public var popupMenuID: Int16 = 0
+    /// SetControlSupervisor's embedder, an address.
+    public var supervisor: UInt = 0
+    /// SetControlDragTrackingEnabled's flag.
+    public var tracksDrags = false
     /// The ID of the menu a bevel button was made with, 0 for none.
     public var bevelMenuID: Int16 = 0
 
@@ -157,6 +165,7 @@ public final class ControlRegistry {
     private var models: [UInt: ControlModel] = [:]
     private var addresses: [ObjectIdentifier: UInt] = [:]
     private var lists: [UInt: ControlList] = [:]
+    private var automaticDragWindows: Set<UInt> = []
 
     public init() {}
 
@@ -223,6 +232,7 @@ public final class ControlRegistry {
     /// the window, the root's among them, in the order they are freed.
     @discardableResult
     public func removeAll(ofWindow window: UInt) -> [UInt] {
+        automaticDragWindows.remove(window)
         guard let list = lists[window] else { return [] }
         var gone: [UInt] = []
         if let root = list.root.flatMap(model(of:)) { gone += remove(root) }
@@ -258,6 +268,29 @@ public final class ControlRegistry {
             if part != 0 { return (candidate, part) }
         }
         return nil
+    }
+
+    /// FindControlUnderMouse: the frontmost visible control a point is
+    /// in, whether or not it is active or the point is on a part of it,
+    /// with the part it would answer if it were live, or 0. The root
+    /// control answers for nothing.
+    public func underMouse(at point: Point, in window: UInt) -> (model: ControlModel, part: Int16)? {
+        let root = lists[window]?.root
+        for candidate in drawingOrder(of: window).reversed() {
+            let control = candidate.control
+            guard control !== root, control.isVisibleInHierarchy, control.bounds.contains(point) else { continue }
+            let part = control.kind == .userPane ? candidate.part(at: point) : control.hitTest(point).rawValue
+            return (candidate, part)
+        }
+        return nil
+    }
+
+    /// The windows SetAutomaticControlDragTrackingEnabledForWindow turned
+    /// automatic drag tracking on for.
+    public func tracksDragsAutomatically(_ window: UInt) -> Bool { automaticDragWindows.contains(window) }
+
+    public func setTracksDragsAutomatically(_ tracks: Bool, for window: UInt) {
+        if tracks { automaticDragWindows.insert(window) } else { automaticDragWindows.remove(window) }
     }
 
     /// GetControlByID.
@@ -322,6 +355,17 @@ public enum ControlDataTag {
         case unsupported
     }
 
+    /// Whether a kind has any data tag here.
+    public static func hasTags(_ kind: ControlKind?) -> Bool {
+        switch kind {
+        case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
+             .bevelButton:
+            return true
+        default:
+            return false
+        }
+    }
+
     public static func shape(of tag: UInt32, for kind: ControlKind?) -> Shape {
         switch kind {
         case .staticText:
@@ -365,6 +409,49 @@ public extension ControlModel {
         if flags & 0x0200 != 0 { return .sticks }
         if flags & 0x0100 != 0 { return .toggles }
         return .pushes
+    }
+}
+
+public extension ControlModel {
+
+    /// GetControlFeatures: the features this library gives the control,
+    /// as the kControl… feature bits. Embedding (1 << 1) for a control
+    /// that holds others, data access (1 << 6) for a kind with data tags,
+    /// live feedback (1 << 10) for a scroll bar or slider, radio behavior
+    /// (1 << 11) for a radio button, and get region (1 << 17) for all.
+    var features: UInt32 {
+        var bits: UInt32 = 1 << 17
+        if control.supportsEmbedding { bits |= 1 << 1 }
+        if ControlDataTag.hasTags(control.kind) { bits |= 1 << 6 }
+        if control.kind == .scrollBar || control.kind == .slider { bits |= 1 << 10 }
+        if control.kind == .radioButton { bits |= 1 << 11 }
+        return bits
+    }
+
+    /// GetControlRegion: the rectangle of a part. The structure (-1) and
+    /// content (-2) meta parts are the whole control; so is a part the
+    /// control's definition gives no rectangle for, when it is the part
+    /// the control answers everywhere. Nil for a part the control hasn't.
+    func rect(ofPart part: Int16) -> Rect? {
+        if part == -1 || part == -2 { return control.bounds }
+        guard part != 0 else { return nil }
+        let asked = ControlPart(rawValue: part)
+        if case .tabs = control.kind {
+            return part >= 1 && Int(part) <= control.tabs.count ? control.tabRects[Int(part) - 1] : nil
+        }
+        if control.kind == .slider {
+            let track = control.sliderTrack
+            switch asked {
+            case .thumb: return track.thumbRegion.bounds
+            default: return nil
+            }
+        }
+        if let kind = control.kind,
+           let found = control.definition.rect(of: asked, bounds: control.bounds, kind: kind, value: control.value,
+                                               minimum: control.minimum, maximum: control.maximum) {
+            return found
+        }
+        return nil
     }
 }
 

@@ -898,6 +898,51 @@ extern OSErr SetImageWellTransform(ControlRef inButton, IconTransformType inTran
 /// Makes a control that shows a picture.
 extern OSStatus CreatePictureControl(WindowRef window, const Rect *boundsRect, const ControlButtonContentInfo *content, Boolean dontTrack, ControlRef *outControl);
 
+/// Makes a relevance bar.
+extern OSStatus CreateRelevanceBarControl(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlRef *outControl);
+
+/// Finds the frontmost visible control a point of a window is in, active or not.
+extern ControlRef FindControlUnderMouse(Point inWhere, WindowRef inWindow, ControlPartCode *outPart);
+
+/// Asks how a control wants a click in an inactive window treated.
+extern OSStatus GetControlClickActivation(ControlRef inControl, Point inWhere, EventModifiers inModifiers, ClickActivationResult *outResult);
+
+/// Reads the shape of one part of a control.
+extern OSStatus GetControlRegion(ControlRef inControl, ControlPartCode inPart, RgnHandle outRegion);
+
+/// Reads the size a control would best have, and its text baseline.
+extern OSErr GetBestControlRect(ControlRef inControl, Rect *outRect, SInt16 *outBaseLineOffset);
+
+/// Reads the features a control has.
+extern OSErr GetControlFeatures(ControlRef inControl, UInt32 *outFeatures);
+
+/// Names the embedder that is to hear of clicks in a control.
+extern OSErr SetControlSupervisor(ControlRef inControl, ControlRef inBoss);
+
+/// Sets whether a control tracks drags.
+extern OSStatus SetControlDragTrackingEnabled(ControlRef inControl, Boolean inTracks);
+
+/// Reads whether a control tracks drags.
+extern OSStatus IsControlDragTrackingEnabled(ControlRef inControl, Boolean *outTracks);
+
+/// Sets whether a window's controls are sent drags automatically.
+extern OSStatus SetAutomaticControlDragTrackingEnabledForWindow(WindowRef inWindow, Boolean inTracks);
+
+/// Reads whether a window's controls are sent drags automatically.
+extern OSStatus IsAutomaticControlDragTrackingEnabledForWindow(WindowRef inWindow, Boolean *outTracks);
+
+/// Reads the menu of a pop-up control.
+extern MenuRef GetControlPopupMenuHandle(ControlRef control);
+
+/// Reads the menu ID of a pop-up control.
+extern short GetControlPopupMenuID(ControlRef control);
+
+/// Sets the menu of a pop-up control.
+extern void SetControlPopupMenuHandle(ControlRef control, MenuRef popupMenu);
+
+/// Sets the menu ID of a pop-up control.
+extern void SetControlPopupMenuID(ControlRef control, short menuID);
+
 /// Makes a control that shows an icon.
 extern OSStatus CreateIconControl(WindowRef inWindow, const Rect *inBoundsRect, const ControlButtonContentInfo *inIconContent, Boolean inDontTrack, ControlRef *outControl);
 

@@ -563,6 +563,130 @@ public func testControl(_ control: OpaquePointer?, _ point: HIToolboxHeaders.Poi
     model(control)?.part(at: GraphiteCore.Point(v: point.v, h: point.h)) ?? 0
 }
 
+/// FindControlUnderMouse: the frontmost visible control a point of the
+/// window is in, active or not, and the part it would answer, or 0.
+@c(FindControlUnderMouse)
+public func findControlUnderMouse(_ point: HIToolboxHeaders.Point, _ window: OpaquePointer?,
+                                  _ part: UnsafeMutablePointer<Int16>?) -> OpaquePointer? {
+    part?.pointee = 0
+    guard let owner = windowModel(window),
+          let found = ControlRegistry.shared.underMouse(at: GraphiteCore.Point(v: point.v, h: point.h), in: owner.address)
+    else { return nil }
+    part?.pointee = found.part
+    return pointer(found.model)
+}
+
+/// GetControlClickActivation: a standard control has the window come
+/// forward and takes no click that does so.
+@c(GetControlClickActivation)
+public func getControlClickActivation(_ control: OpaquePointer?, _ point: HIToolboxHeaders.Point, _ modifiers: UInt16,
+                                      _ output: UnsafeMutablePointer<UInt32>?) -> Int32 {
+    guard model(control) != nil else { return ControlStatus.unknownControl }
+    guard let output else { return parameterError }
+    output.pointee = 2 // kActivateAndIgnoreClick
+    return noError
+}
+
+/// GetControlRegion: a part's shape, a rectangle here. An empty region
+/// for a part the control hasn't.
+@c(GetControlRegion)
+public func getControlRegion(_ control: OpaquePointer?, _ part: Int16, _ region: RgnHandle?) -> Int32 {
+    guard let found = model(control) else { return ControlStatus.unknownControl }
+    guard let region else { return parameterError }
+    if let shape = found.rect(ofPart: part) {
+        var bounds = rect(shape)
+        RectRgn(region, &bounds)
+    } else {
+        SetEmptyRgn(region)
+    }
+    return noError
+}
+
+/// GetBestControlRect: no standard control here works out a best size, so
+/// the control's own rectangle and no baseline, as the call answers then.
+@c(GetBestControlRect)
+public func getBestControlRect(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<HIToolboxHeaders.Rect>?,
+                               _ baseline: UnsafeMutablePointer<Int16>?) -> Int16 {
+    guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    output?.pointee = rect(found.control.bounds)
+    baseline?.pointee = 0
+    return Int16(noError)
+}
+
+/// GetControlFeatures: the features this library gives the control.
+@c(GetControlFeatures)
+public func getControlFeatures(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<UInt32>?) -> Int16 {
+    guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    guard let output else { return Int16(parameterError) }
+    output.pointee = found.features
+    return Int16(noError)
+}
+
+/// SetControlSupervisor: keeps the embedder. Clicks aren't sent to it:
+/// a radio group here follows its buttons without it.
+@c(SetControlSupervisor)
+public func setControlSupervisor(_ control: OpaquePointer?, _ supervisor: OpaquePointer?) -> Int16 {
+    guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    found.supervisor = UInt(bitPattern: supervisor)
+    return Int16(noError)
+}
+
+// MARK: Drag tracking flags
+
+/// SetControlDragTrackingEnabled: keeps whether the control is to track
+/// drags. No standard control here takes one.
+@c(SetControlDragTrackingEnabled)
+public func setControlDragTrackingEnabled(_ control: OpaquePointer?, _ tracks: UInt8) -> Int32 {
+    guard let found = model(control) else { return ControlStatus.unknownControl }
+    found.tracksDrags = tracks != 0
+    return noError
+}
+
+@c(IsControlDragTrackingEnabled)
+public func isControlDragTrackingEnabled(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<UInt8>?) -> Int32 {
+    guard let found = model(control) else { return ControlStatus.unknownControl }
+    guard let output else { return parameterError }
+    output.pointee = found.tracksDrags ? 1 : 0
+    return noError
+}
+
+/// SetAutomaticControlDragTrackingEnabledForWindow: keeps the window's
+/// flag, off at first.
+@c(SetAutomaticControlDragTrackingEnabledForWindow)
+public func setAutomaticControlDragTrackingEnabled(_ window: OpaquePointer?, _ tracks: UInt8) -> Int32 {
+    guard let owner = windowModel(window) else { return WindowStatus.invalidWindow }
+    ControlRegistry.shared.setTracksDragsAutomatically(tracks != 0, for: owner.address)
+    return noError
+}
+
+@c(IsAutomaticControlDragTrackingEnabledForWindow)
+public func isAutomaticControlDragTrackingEnabled(_ window: OpaquePointer?, _ output: UnsafeMutablePointer<UInt8>?) -> Int32 {
+    guard let owner = windowModel(window) else { return WindowStatus.invalidWindow }
+    guard let output else { return parameterError }
+    output.pointee = ControlRegistry.shared.tracksDragsAutomatically(owner.address) ? 1 : 0
+    return noError
+}
+
+// MARK: Pop-up menu settings
+
+/// GetControlPopupMenuHandle: the menu last set, NULL at first.
+@c(GetControlPopupMenuHandle)
+public func getControlPopupMenuHandle(_ control: OpaquePointer?) -> OpaquePointer? {
+    OpaquePointer(bitPattern: model(control)?.popupMenu ?? 0)
+}
+
+/// GetControlPopupMenuID: the menu ID last set, 0 at first.
+@c(GetControlPopupMenuID)
+public func getControlPopupMenuID(_ control: OpaquePointer?) -> Int16 { model(control)?.popupMenuID ?? 0 }
+
+@c(SetControlPopupMenuHandle)
+public func setControlPopupMenuHandle(_ control: OpaquePointer?, _ menu: OpaquePointer?) {
+    model(control)?.popupMenu = UInt(bitPattern: menu)
+}
+
+@c(SetControlPopupMenuID)
+public func setControlPopupMenuID(_ control: OpaquePointer?, _ menuID: Int16) { model(control)?.popupMenuID = menuID }
+
 // MARK: IDs and commands
 
 @c(SetControlID)
@@ -1031,6 +1155,18 @@ public func createIconControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<
     guard let content else { return parameterError }
     return create(window, bounds, nil, .icon(tracks: dontTrack == 0), output) { made in
         made.settings[ControlDataTag.content] = contentBytes(content)
+    }
+}
+
+/// CreateRelevanceBarControl: a bar filled as far as its value.
+@c(CreateRelevanceBarControl)
+public func createRelevanceBarControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                      _ value: Int32, _ minimum: Int32, _ maximum: Int32,
+                                      _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, nil, .relevanceBar, output) { made in
+        made.control.minimum = minimum
+        made.control.maximum = maximum
+        made.control.value = value
     }
 }
 
