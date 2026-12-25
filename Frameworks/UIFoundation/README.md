@@ -95,9 +95,10 @@ untouched (`Sources/NSParagraphStyleBlocks.m`).
   `NSLayoutManager`, `NSTextContainer` and the TextKit 2 classes. The
   constants (`NSParagraphStyleAttributeName`, `NSShadowAttributeName` and
   the rest) stay in AppKit and UIKit too.
-- CollectionViewCore and CoreAutoLayout have no framework here: the
-  collection layouts, the diffable snapshot and the constraint classes are
-  implemented by AppKit and by UIKit.
+- The collection layouts and the diffable snapshot are in
+  [CollectionViewCore](../CollectionViewCore/README.md). CoreAutoLayout has
+  no framework here: the constraint classes are implemented by AppKit and by
+  UIKit.
 - `-[NSShadow set]` does nothing in a UIKit process: what it sets there has
   not been observed.
 - `NSAdaptiveImageGlyph` accepts no content, so no glyph can be made or read
