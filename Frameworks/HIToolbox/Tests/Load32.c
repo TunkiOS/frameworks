@@ -6,6 +6,7 @@
 #include <HIToolbox/HIToolbox.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 #ifdef HITOOLBOX_SWIFT
 static void put16(unsigned char *at, unsigned value) { at[0] = value >> 8; at[1] = value; }
@@ -203,6 +204,56 @@ static OSStatus NoteTracking(EventHandlerCallRef call, EventRef event, void *dat
     if (GetEventKind(event) == kEventMouseEntered) trackingEntered++; else trackingExited++;
     GetEventParameter(event, kEventParamMouseTrackingRef, typeMouseTrackingRef, NULL, sizeof trackingSeen, NULL, &trackingSeen);
     return 0;
+}
+// The debugging calls: what one writes to a descriptor, read back
+// through a pipe.
+static WindowRef debugWindow;
+static void DebugListWindows(void) { DebugPrintWindowList(); }
+static void DebugListGroups(void) {
+    DebugPrintAllWindowGroups();
+    DebugPrintWindowGroup(GetWindowGroup(debugWindow));
+}
+static void DebugDescribe(void) {
+    DebugPrintWindow(debugWindow);
+    DebugPrintControlHierarchy(debugWindow);
+    DebugPrintEventQueue(GetMainEventQueue());
+    DebugPrintTracedEvents();
+}
+static void DebugDescribeNothing(void) {
+    DebugPrintWindow(NULL);
+    DebugPrintWindowGroup(NULL);
+    DebugPrintControl(NULL);
+    DebugPrintControlHierarchy(NULL);
+    DebugPrintDialogInfo(NULL);
+    DebugPrintEventQueue(NULL);
+    DebugFlashWindowVisRgn(NULL);
+    DebugFlashWindowUpdateRgn(NULL);
+    DebugTraceEventByName(NULL, true);
+}
+static UInt32 debugKind;
+static void DebugSendEvent(void) {
+    EventRef event = NULL;
+    CreateEvent(NULL, 0x64627567, debugKind, 0, 0, &event);
+    SendEventToEventTarget(event, GetEventDispatcherTarget());
+    ReleaseEvent(event);
+}
+static int Captured(int descriptor, void (*body)(void), char *text, int size) {
+    int ends[2], kept, length;
+    fflush(stdout);
+    fflush(stderr);
+    kept = dup(descriptor);
+    if (kept < 0 || pipe(ends) != 0) return -1;
+    dup2(ends[1], descriptor);
+    close(ends[1]);
+    body();
+    fflush(stdout);
+    fflush(stderr);
+    dup2(kept, descriptor);
+    close(kept);
+    length = (int)read(ends[0], text, size - 1);
+    close(ends[0]);
+    text[length > 0 ? length : 0] = 0;
+    return length;
 }
 static int loopEvents, loopTimedOut;
 static WindowRef loopModalWindow;
@@ -2889,6 +2940,62 @@ int main(int argc, char **argv) {
         }
         CFRelease(usName);
         CFRelease(otherName);
+    }
+    {
+        // The debugging calls describe what they are given, in our own
+        // words: the window list and groups on standard output, the rest
+        // on standard error.
+        static char listed[32768];
+        Rect debugBounds = { 120, 120, 220, 320 };
+        ControlRef debugRoot = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &debugBounds, &debugWindow);
+        SetWTitle(debugWindow, (ConstStr255Param) "\010Debugged");
+        CreateRootControl(debugWindow, &debugRoot);
+        // An empty queue, so its description stays within the pipe.
+        FlushEventQueue(GetMainEventQueue());
+        if (Captured(1, DebugListWindows, listed, sizeof listed) <= 0 || strncmp(listed, "Window list: ", 13) != 0
+            || strstr(listed, "\"Debugged\"") == NULL) {
+            printf("DebugPrintWindowList: the window is not listed\n");
+            failures++;
+        }
+        if (Captured(1, DebugListGroups, listed, sizeof listed) <= 0 || strncmp(listed, "Window group 0x", 15) != 0
+            || strstr(listed, "\"Debugged\"") == NULL) {
+            printf("DebugPrintAllWindowGroups: the window's group is not listed\n");
+            failures++;
+        }
+        if (Captured(2, DebugDescribe, listed, sizeof listed) <= 0 || strncmp(listed, "Window 0x", 9) != 0
+            || strstr(listed, "Control 0x") == NULL || strstr(listed, "Event queue: ") == NULL
+            || strstr(listed, "Event tracing is off: 0 traced") == NULL) {
+            printf("DebugPrintWindow: the window, its controls, the queue or the trace is not described\n");
+            failures++;
+        }
+        if (Captured(2, DebugDescribeNothing, listed, sizeof listed) <= 0 || strstr(listed, "not a window") == NULL
+            || strstr(listed, "not a dialog") == NULL) {
+            printf("DebugPrintWindow: nothing was said of what is not there\n");
+            failures++;
+        }
+        // A traced event is described as the dispatcher gets it, only
+        // while tracing is on and only its own kind.
+        DebugTraceEvent(0x64627567, 7, true);
+        DebugTraceEventByName("kEventMouseDown", true);
+        debugKind = 7;
+        int quiet = Captured(2, DebugSendEvent, listed, sizeof listed);
+        DebugSetEventTraceEnabled(true);
+        int traced = Captured(2, DebugSendEvent, listed, sizeof listed);
+        int described = strncmp(listed, "Event 'dbug' kind 7", 19) == 0;
+        debugKind = 8;
+        int other = Captured(2, DebugSendEvent, listed, sizeof listed);
+        Captured(2, DebugPrintTracedEvents, listed, sizeof listed);
+        if (quiet != 0 || traced <= 0 || !described || other != 0
+            || strncmp(listed, "Event tracing is on: 2 traced", 29) != 0 || strstr(listed, "'dbug' kind 7") == NULL
+            || strstr(listed, "kEventMouseDown") == NULL) {
+            printf("DebugTraceEvent: the trace is wrong (%d, %d, %d, %d)\n", quiet, traced, described, other);
+            failures++;
+        }
+        DebugTraceEvent(0x64627567, 7, false);
+        DebugTraceEventByName("kEventMouseDown", false);
+        DebugSetEventTraceEnabled(false);
+        DisposeWindow(debugWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
