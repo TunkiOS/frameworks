@@ -124,8 +124,8 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 @interface NSMutableParagraphStyle (UIFoundationBlocks)
-@property (copy) NSArray *textLists;
-@property (copy) NSArray *textBlocks;
+@property (copy, null_resettable) NSArray *textLists;
+@property (copy, null_resettable) NSArray *textBlocks;
 @end
 
 @interface NSParagraphStyle (UIFoundationKeptArrays)
@@ -136,10 +136,10 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 @interface NSMutableParagraphStyle (UIFoundationKeptArrays)
-/// Keeps an array of lists.
-- (void)_compatSetTextLists:(id)lists;
-/// Keeps an array of blocks.
-- (void)_compatSetTextBlocks:(id)blocks;
+/// Keeps an array of lists, or none for nil.
+- (void)_compatSetTextLists:(nullable id)lists;
+/// Keeps an array of blocks, or none for nil.
+- (void)_compatSetTextBlocks:(nullable id)blocks;
 @end
 
 NS_ASSUME_NONNULL_END
