@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import CoreText
 import UIKitPrivate
 
 // A text field keeps its text as attributed text, edited through the
@@ -103,6 +104,7 @@ extension UITextField {
     }
 
     /// The text with its attributes; the field's font, color and alignment fill in what the attributes leave out.
+    /// QUIRK: the paragraph style of the first character, or the field's own where that one has none, becomes the style of the whole text, whatever the characters after it carry; observed by reading the text back through the public API on Mac Catalyst 27.0, pinned by TextFieldTruncationTests.
     @objc var attributedText: NSAttributedString? {
         get { NSAttributedString(attributedString: field.content) }
         set {
@@ -110,6 +112,9 @@ extension UITextField {
             let defaults = defaultTextAttributes
             filled.enumerateAttributes(in: NSRange(location: 0, length: filled.length)) { attributes, range, _ in
                 for (key, value) in defaults where attributes[key] == nil { filled.addAttribute(key, value: value, range: range) }
+            }
+            if filled.length > 0, let style = filled.attribute(.paragraphStyle, at: 0, effectiveRange: nil) {
+                filled.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: filled.length))
             }
             replaceContent(filled)
             field.givenAttributed = true
@@ -137,15 +142,22 @@ extension UITextField {
     }
 
     /// How the text lines up across the field.
+    /// QUIRK: text that carries a paragraph style is aligned as that style says, and the field's own alignment is read again once the text carries none; a new alignment goes into the text's style and leaves the rest of it, its line break mode too, as it was. Observed through the public API and by drawing fields into a bitmap on Mac Catalyst 27.0, pinned by TextFieldTruncationTests.
     @objc var textAlignment: NSTextAlignment {
-        get { field.alignment }
+        get { textStyle?.alignment ?? field.alignment }
         set {
             field.alignment = newValue
-            if field.content.length > 0, field.content.attribute(.paragraphStyle, at: 0, effectiveRange: nil) != nil {
-                applyToAll(.paragraphStyle, paragraphStyle())
+            if let style = textStyle?.mutableCopy() as? NSMutableParagraphStyle {
+                style.alignment = newValue
+                applyToAll(.paragraphStyle, style)
             }
             setNeedsDisplay()
         }
+    }
+
+    /// The paragraph style the text carries, if it has one.
+    @nonobjc final var textStyle: NSParagraphStyle? {
+        field.content.length > 0 ? field.content.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle : nil
     }
 
     /// The frame drawn around the field.
@@ -348,13 +360,13 @@ extension UITextField {
 
     /// Draws the text on one line, truncated at its tail and centered from top to bottom in the rectangle.
     @objc(drawTextInRect:) func drawText(in rect: CGRect) {
-        drawLine(field.content, in: rect)
+        drawLine(field.content, in: rect, truncates: !field.editing)
     }
 
     /// Draws the placeholder on one line, centered from top to bottom on the rectangle's middle.
     @objc(drawPlaceholderInRect:) func drawPlaceholder(in rect: CGRect) {
         guard let placeholder = field.placeholder else { return }
-        drawLine(placeholder, in: rect)
+        drawLine(placeholder, in: rect, truncates: true)
     }
 
     /// Draws the background or border, then the text, or the placeholder while the field is empty.
@@ -366,7 +378,7 @@ extension UITextField {
             drawBorder(in: borderRect(forBounds: bounds))
         }
         if field.content.length > 0 {
-            drawLine(field.content, in: field.editing ? editingRect(forBounds: bounds) : textRect(forBounds: bounds))
+            drawLine(field.content, in: field.editing ? editingRect(forBounds: bounds) : textRect(forBounds: bounds), truncates: !field.editing)
         } else if field.placeholder != nil {
             drawPlaceholder(in: textRect(forBounds: bounds))
         }
@@ -856,11 +868,13 @@ extension UITextField {
     @nonobjc final var showsLeftView: Bool { field.leftView != nil && TextFieldValues.shows(field.leftViewMode, editing: field.editing) }
     @nonobjc final var showsRightView: Bool { field.rightView != nil && TextFieldValues.shows(field.rightViewMode, editing: field.editing) }
 
-    /// Where the line starts across for the alignment.
-    @nonobjc final func alignedX(width: CGFloat, in rect: CGRect) -> CGFloat {
-        switch field.alignment {
+    /// Where a line of a width starts across for the alignment. A natural alignment follows the way the line's
+    /// paragraph runs: one that starts with a Hebrew or an Arabic letter is set against the right edge.
+    @nonobjc final func alignedX(width: CGFloat, in rect: CGRect, rightToLeft: Bool) -> CGFloat {
+        switch textAlignment {
         case .center: return rect.minX + (rect.width - width) / 2
         case .right: return rect.maxX - width
+        case .natural where rightToLeft: return rect.maxX - width
         default: return rect.minX
         }
     }
@@ -870,22 +884,168 @@ extension UITextField {
         let rect = field.editing ? editingRect(forBounds: bounds) : textRect(forBounds: bounds)
         let line = SingleLineText(field.content)
         let height = field.font.lineHeight
-        return (line, CGPoint(x: alignedX(width: line.width, in: rect), y: rect.midY - height / 2), height)
+        let rightToLeft = ParagraphDirection.isRightToLeft(field.content.string.unicodeScalars)
+        return (line, CGPoint(x: alignedX(width: line.width, in: rect, rightToLeft: rightToLeft), y: rect.midY - height / 2), height)
     }
 
-    /// Draws attributed text on one line, truncated at its tail, centered from top to bottom on a rectangle.
-    @nonobjc final func drawLine(_ text: NSAttributedString, in rect: CGRect) {
-        let shown: NSAttributedString
+    /// Draws attributed text on one line, centered from top to bottom on a rectangle. A line wider than the rectangle
+    /// is cut or broken as its paragraph style says where `truncates` asks for it: the text of a field that is not
+    /// being edited, and a placeholder.
+    @nonobjc final func drawLine(_ text: NSAttributedString, in rect: CGRect, truncates: Bool) {
+        var shown: NSAttributedString
         if input.traits.secure {
             shown = NSAttributedString(string: String(repeating: "\u{2022}", count: text.length), attributes: plainAttributes())
         } else {
             shown = text
         }
         let height = field.font.lineHeight
+        let top = rect.midY - height / 2
+        let rightToLeft = ParagraphDirection.isRightToLeft(shown.string.unicodeScalars)
+        if truncates, shown.length > 0 {
+            // QUIRK: the line's paragraph style says what happens to a line too wide for the text rectangle, and a
+            // line without one is cut at its tail. A style that clips leaves the line whole, to run past the rectangle. One that wraps breaks the line, and the
+            // lines that fit the rectangle's height are drawn down from where the one line would be, none of them
+            // cut. Observed by drawing fields into a bitmap on Mac Catalyst 27.0, pinned by TextFieldTruncationTests.
+            let style = shown.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+            switch style?.lineBreakMode ?? .byTruncatingTail {
+            case .byClipping:
+                break
+            case .byWordWrapping, .byCharWrapping:
+                let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
+                if Double(SingleLineText(shown).width) > LineTruncation.available(width: Double(rect.width), scale: Double(scale)) + LineTruncation.slack {
+                    drawLaidOut(aligned(shown, rightToLeft: rightToLeft), in: CGRect(x: rect.minX, y: top, width: rect.width, height: rect.height), lines: 0)
+                    return
+                }
+            case let mode:
+                if let cut = cut(shown, mode: mode, width: rect.width) { shown = cut }
+            }
+        }
         let width = min(SingleLineText(shown).width, rect.width)
         // The field's alignment has placed the line already, so it is drawn from a point: drawing in a
         // rectangle would align it again by the paragraph style the text carries.
-        shown.draw(at: CGPoint(x: alignedX(width: width, in: rect), y: rect.midY - height / 2))
+        drawOneLine(shown, at: CGPoint(x: alignedX(width: width, in: rect, rightToLeft: rightToLeft), y: top))
+    }
+
+    /// The text with the field's alignment in each of its paragraph styles, for lines that are set in a rectangle.
+    @nonobjc final func aligned(_ text: NSAttributedString, rightToLeft: Bool) -> NSAttributedString {
+        let result = NSMutableAttributedString(attributedString: text)
+        let alignment: NSTextAlignment = textAlignment == .natural && rightToLeft ? .right : textAlignment
+        text.enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: text.length), options: []) { value, range, _ in
+            guard let style = (value as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle else { return }
+            style.alignment = alignment
+            result.addAttribute(.paragraphStyle, value: style, range: range)
+        }
+        return result
+    }
+
+    /// The characters of a line in the order they are read: where each starts in the text, how far along the line it
+    /// ends when the widths before it are added up, whether it is white space, whether it runs right to left, and
+    /// the font it is drawn in, which is another than the text's where that one lacks the character.
+    /// A character is what a cut never splits: a letter with its marks, an emoji sequence.
+    @nonobjc final func characters(of text: NSAttributedString, line: SingleLineText)
+        -> (starts: [Int], ends: [Double], spaces: [Bool], rightToLeft: [Bool], fonts: [CTFont?]) {
+        let string = text.string as NSString
+        var starts: [Int] = [], spaces: [Bool] = []
+        var owner = [Int](repeating: 0, count: string.length)
+        var offset = 0
+        while offset < string.length {
+            let range = string.rangeOfComposedCharacterSequence(at: offset)
+            for index in range.location..<range.location + range.length { owner[index] = starts.count }
+            starts.append(range.location)
+            spaces.append(Unicode.Scalar(string.character(at: range.location)).map(CharacterSet.whitespacesAndNewlines.contains) ?? false)
+            offset = range.location + range.length
+        }
+        // The widths come from the glyphs, each counted for the character it was made from: the place of a
+        // character across the line says nothing about its width where the line changes direction.
+        var widths = [Double](repeating: 0, count: starts.count)
+        var rightToLeft = [Bool](repeating: false, count: starts.count)
+        var fonts = [CTFont?](repeating: nil, count: starts.count)
+        for run in (CTLineGetGlyphRuns(line.line) as? [CTRun]) ?? [] {
+            let count = CTRunGetGlyphCount(run)
+            guard count > 0 else { continue }
+            var indices = [CFIndex](repeating: 0, count: count)
+            var advances = [CGSize](repeating: .zero, count: count)
+            CTRunGetStringIndices(run, CFRange(location: 0, length: count), &indices)
+            CTRunGetAdvances(run, CFRange(location: 0, length: count), &advances)
+            let reversed = CTRunGetStatus(run).contains(.rightToLeft)
+            let drawn = (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName as String].map { $0 as! CTFont }
+            for glyph in 0..<count where indices[glyph] >= 0 && indices[glyph] < owner.count {
+                widths[owner[indices[glyph]]] += Double(advances[glyph].width)
+                rightToLeft[owner[indices[glyph]]] = reversed
+                fonts[owner[indices[glyph]]] = drawn
+            }
+        }
+        var ends: [Double] = []
+        ends.reserveCapacity(widths.count)
+        var sum = 0.0
+        for width in widths {
+            sum += width
+            ends.append(sum)
+        }
+        return (starts, ends, spaces, rightToLeft, fonts)
+    }
+
+    /// The line with an ellipsis in place of its tail, its head or its middle so that it fits a width, or nil when
+    /// the whole line fits.
+    /// QUIRK: a field that is not being edited draws a line too wide for its text rectangle as far as it fits beside an ellipsis, never splitting a letter from its marks or an emoji sequence, without the white space next to the ellipsis, and with the rectangle's width taken up to a whole pixel; the cut line is then placed by the alignment. The characters are left out in the order they are read, and the ellipsis is written as the first one left out is, in the font that one is drawn in when the text's font lacks it, standing where that one began and running the way it ran, so in a line of Latin and Hebrew letters it can sit between the two. At the tail the room for the ellipsis is that of one written as the first character past the rectangle's edge is. Observed by drawing fields into a bitmap on Mac Catalyst 27.0, each character in a color of its own (the documentation says only where the text is drawn), pinned by TextFieldTruncationTests and LineTruncationTests.
+    @nonobjc final func cut(_ whole: NSAttributedString, mode: NSLineBreakMode, width: CGFloat) -> NSAttributedString? {
+        guard whole.length > 0 else { return nil }
+        let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
+        let available = LineTruncation.available(width: Double(width), scale: Double(scale))
+        // Of a very long line cut at its tail only the start can stay, and only that is measured when it is
+        // too wide already: measured whole, a line of ten thousand letters with a mark each kept five of them
+        // where the system keeps ten, as a short line does.
+        var text = whole
+        let longest = 4096
+        if mode != .byTruncatingHead, mode != .byTruncatingMiddle, whole.length > longest {
+            let last = (whole.string as NSString).rangeOfComposedCharacterSequence(at: longest)
+            let start = whole.attributedSubstring(from: NSRange(location: 0, length: last.location + last.length))
+            if Double(SingleLineText(start).width) > available + LineTruncation.slack { text = start }
+        }
+        let line = SingleLineText(text)
+        guard Double(line.width) > available + LineTruncation.slack else { return nil }
+        let (starts, ends, spaces, rightToLeft, fonts) = characters(of: text, line: line)
+        guard !starts.isEmpty else { return nil }
+        let mixed = rightToLeft.contains(true)
+        let length = text.length
+        // The ellipsis that stands for the characters from one on. Where the line has letters that run right to
+        // left, a mark after the ellipsis gives it the direction of the character it stands for.
+        func ellipsis(at character: Int) -> NSAttributedString {
+            let index = min(max(character, 0), starts.count - 1)
+            let mark = mixed ? (rightToLeft[index] ? "\u{200F}" : "\u{200E}") : ""
+            var attributes = text.attributes(at: starts[index], effectiveRange: nil)
+            if let drawn = fonts[index], CTFontCopyPostScriptName(drawn) != CTFontCopyPostScriptName(coreTextFont(attributes[.font] as? UIFont)) {
+                attributes[.font] = UIFont.bridged(drawn)
+            }
+            return NSAttributedString(string: "\u{2026}" + mark, attributes: attributes)
+        }
+        func room(at character: Int) -> Double { Double(SingleLineText(ellipsis(at: character)).width) }
+        func offset(_ character: Int) -> Int { character < starts.count ? starts[character] : length }
+        let cut = NSMutableAttributedString()
+        switch mode {
+        case .byTruncatingHead:
+            guard let kept = LineTruncation.headCut(ends: ends, isSpace: spaces, ellipsis: room(at: 0), available: available) else { return nil }
+            cut.append(ellipsis(at: 0))
+            let from = offset(starts.count - kept)
+            cut.append(text.attributedSubstring(from: NSRange(location: from, length: length - from)))
+        case .byTruncatingMiddle:
+            guard let kept = LineTruncation.middleCut(ends: ends, isSpace: spaces, ellipsis: room(at:), available: available) else { return nil }
+            cut.append(text.attributedSubstring(from: NSRange(location: 0, length: offset(kept.head))))
+            cut.append(ellipsis(at: kept.head))
+            let from = offset(starts.count - kept.tail)
+            cut.append(text.attributedSubstring(from: NSRange(location: from, length: length - from)))
+        default:
+            guard let outside = LineTruncation.firstOutside(ends: ends, available: available),
+                  let kept = LineTruncation.tailCut(ends: ends, isSpace: spaces, ellipsis: room(at: outside), available: available) else { return nil }
+            cut.append(text.attributedSubstring(from: NSRange(location: 0, length: offset(kept))))
+            cut.append(ellipsis(at: kept))
+        }
+        // The paragraph keeps its direction when the letter that gave it is left out.
+        let wasRightToLeft = ParagraphDirection.isRightToLeft(text.string.unicodeScalars)
+        if mixed, ParagraphDirection.isRightToLeft(cut.string.unicodeScalars) != wasRightToLeft {
+            cut.insert(NSAttributedString(string: wasRightToLeft ? "\u{200F}" : "\u{200E}", attributes: text.attributes(at: 0, effectiveRange: nil)), at: 0)
+        }
+        return cut
     }
 
     /// Draws the frame of the border style.
