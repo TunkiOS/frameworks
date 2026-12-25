@@ -77,6 +77,9 @@ private func model(_ control: OpaquePointer?) -> ControlModel? {
     control.flatMap { ControlRegistry.shared.model(at: UInt(bitPattern: UnsafeRawPointer($0))) }
 }
 
+/// The control a ControlRef names, for the other managers.
+func controlModel(_ control: OpaquePointer?) -> ControlModel? { model(control) }
+
 private func pointer(_ model: ControlModel?) -> OpaquePointer? {
     model.flatMap { OpaquePointer(bitPattern: $0.address) }
 }
