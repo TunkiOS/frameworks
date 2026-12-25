@@ -54,20 +54,24 @@ done
 for binary in BridgingABI UIKit.framework/UIKit QuartzCorePrivate.framework/QuartzCorePrivate; do
     otool -L "$out/ours/$binary" | grep -q "$ours" || { echo "$binary isn't linked to this repository's Core Text" >&2; exit 1; }
 done
+# The system's frameworks in these programs are given this repository's copies of the frameworks under AppKit
+# and UIKit (Scripts/darwin-toolchain.sh).
+shared=$(darwin_shared_frameworks "$out/UIKit")
+shared_ours=$(darwin_shared_frameworks "$out/ours")
 echo "CatalystToolbarAdditions, with this repository's UIKit and AppKit:"
 # The runtime names each class that two loaded images implement. Those a system framework has brought in as well
 # are not what is tested here. Those this repository's AppKit and UIKit both implement are the shared classes that
 # still have two implementations (see UIKit's README): they are counted, not hidden.
 warnings=$out/CatalystToolbarAdditions.stderr
 status=0
-"$out/UIKit/CatalystToolbarAdditions" 2> "$warnings" || status=$?
+DYLD_FRAMEWORK_PATH=$shared "$out/UIKit/CatalystToolbarAdditions" 2> "$warnings" || status=$?
 grep -v '^objc\[' "$warnings" >&2 || true
 twice=$(grep '^objc\[' "$warnings" | grep -c "is implemented in both .*$out/UIKit/.* and .*$out/UIKit/" || true)
 echo "The runtime names $twice classes that this repository's AppKit and its UIKit both implement in that process"
 [ "$status" -eq 0 ] || exit "$status"
 echo "UIKit's tests, over the system's Core Text:"
-"$out/UIKit/UIKitTests"
+DYLD_FRAMEWORK_PATH=$shared "$out/UIKit/UIKitTests"
 echo "UIKit's tests, over this repository's Core Text:"
-"$out/ours/UIKitTests"
+DYLD_FRAMEWORK_PATH=$shared_ours "$out/ours/UIKitTests"
 "$out/BridgingSDK"
-"$out/ours/BridgingABI"
+DYLD_FRAMEWORK_PATH=$shared_ours "$out/ours/BridgingABI"
