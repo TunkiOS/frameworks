@@ -79,6 +79,8 @@ public final class WindowModel {
     public var properties = WindowProperties()
     /// SetWindowModified.
     public var isModified = false
+    /// HMSetWindowHelpContent's help tag.
+    public var help = HelpTag()
     /// HiliteWindow's state, apart from whether the window is active.
     public var isHilited = false
     /// The C port over the window's content: its address, and the buffer
