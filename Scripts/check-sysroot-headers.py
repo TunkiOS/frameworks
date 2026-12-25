@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the sysroot's headers (Sysroot/) with the macOS SDK's, as a
+"""Compare the sysroot's headers with the macOS SDK's, as a
 compiler sees them.
 
 Run on a Mac. For arm64 and x86_64, as C, as C++, as Objective-C with and
