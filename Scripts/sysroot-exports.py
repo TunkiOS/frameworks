@@ -158,10 +158,14 @@ def main():
         lines = ['# The symbols of %s and the libraries it re-exports that code built against' % umbrella,
                  '# the sysroot binds to. Written by Scripts/sysroot-exports.py; see Sysroot/README.md.',
                  '#', '# library <install name> <current version> <compatibility version> [<umbrella>]',
+                 '# reexport <install name of a library in another list>',
                  '# <install name> <kind> <symbol> [<the one architecture that has it>]']
         for info in libraries:
             lines.append('library %s %s %s%s' % (info['name'], info['current'], info['compatibility'],
                                                  ' ' + info['umbrella'] if info['umbrella'] else ''))
+        # What the library re-exports that has a stub, and so a list, of its own.
+        own = set(info['name'] for info in libraries)
+        lines += ['reexport %s' % name for name in libraries[0]['reexports'] if name not in own]
         count = 0
         for info in libraries:
             name = info['name']
