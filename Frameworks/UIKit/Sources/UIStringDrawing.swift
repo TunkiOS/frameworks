@@ -5,11 +5,11 @@ import UIKitPrivate
 
 // Measuring and drawing text in the current context: NSString and
 // NSAttributedString drawing, with the paragraph styles they read. Lines are
-// broken and set by Core Text; a line is as tall as the tallest of its
-// fonts' line heights (UIKitPrivate's LineMetrics), and its baseline sits
-// that height less the font's rounded descent below its top. What a
-// measuring or drawing took is written into the context, a class of
-// UIFoundation's; text is never scaled here, so the scale it records is 1.
+// broken and set by Core Text; a line takes the tallest rise and the deepest
+// fall of its fonts' lines (UIKitPrivate's LineMetrics), in whole points, and
+// its baseline sits that rise below its top. What a measuring or drawing took
+// is written into the context, a class of UIFoundation's; text is never
+// scaled here, so the scale it records is 1.
 
 // MARK: - Attribute keys
 
@@ -73,17 +73,18 @@ private func paragraphStyle(of text: NSAttributedString, at index: Int) -> Parag
     return style?.values ?? ParagraphValues()
 }
 
-/// The height of the line holding a range: the tallest of its fonts' line heights.
-private func extent(of range: CFRange, in text: NSAttributedString) -> CGFloat {
-    var tallest = 0.0
+/// The room of the line holding a range: the tallest rise and the deepest fall of the fonts its text names.
+/// QUIRK: a font that only stands in for a character another lacks takes no part: `H` followed by a Han character or
+/// an emoji in the 12-point system font, which has neither, is 15 points tall with its baseline 12 down as `H` alone
+/// is; observed with `size()`, `boundingRect(with:options:context:)` and the ink rows of `draw(at:)` for the system font
+/// at nine sizes on Mac Catalyst 27.0, pinned by FontMetricsTests.
+private func extent(of range: CFRange, in text: NSAttributedString) -> FontLine {
+    var room = FontLine(ascent: 0, descent: 0)
     let span = NSRange(location: range.location, length: max(0, min(range.length, text.length - range.location)))
     text.enumerateAttribute(NSAttributedString.Key("NSFont"), in: span, options: []) { value, _, _ in
-        let font = (value as? UIFont ?? defaultFont).coreTextFont
-        let height = LineMetrics.lineHeight(ascent: Double(CTFontGetAscent(font)), descent: Double(CTFontGetDescent(font)),
-                                            size: Double(CTFontGetSize(font)))
-        tallest = max(tallest, height)
+        room = room.joined(with: (value as? UIFont ?? defaultFont).drawnLine)
     }
-    return CGFloat(tallest)
+    return room
 }
 
 /// Whether the paragraph holding an index runs right to left: as its style says, or, when the style leaves
@@ -127,9 +128,8 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
         let range = CFRange(location: start, length: max(1, count))
         var line = CTTypesetterCreateLine(typesetter, range)
         var lineWidth = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) - CGFloat(CTLineGetTrailingWhitespaceWidth(line))
-        var descent: CGFloat = 0
-        CTLineGetTypographicBounds(line, nil, &descent, nil)
-        let height = extent(of: range, in: text)
+        let room = extent(of: range, in: text)
+        let height = CGFloat(room.height)
         let isLast = range.location + range.length >= source.length
         let top = used + (lines.isEmpty ? 0 : style.lineSpacing)
         let bottom = top + height
@@ -163,7 +163,7 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
                 lineWidth = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
             }
         }
-        lines.append(SetLine(line: line, range: range, width: lineWidth, height: height, baseline: height - descent.rounded(), style: style,
+        lines.append(SetLine(line: line, range: range, width: lineWidth, height: height, baseline: CGFloat(room.ascent), style: style,
                              indent: indent, available: available ?? lineWidth))
         used = bottom
         start += range.length
@@ -174,12 +174,6 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
 
 private func attributed(_ string: String, _ attributes: [NSAttributedString.Key: Any]?) -> NSAttributedString {
     NSAttributedString(string: string, attributes: attributes)
-}
-
-/// The descent of the first line's font, rounded: the distance below the origin of a measured single line.
-private func firstDescent(_ text: NSAttributedString) -> CGFloat {
-    let font = text.length > 0 ? text.attribute(NSAttributedString.Key("NSFont"), at: 0, effectiveRange: nil) as? UIFont : nil
-    return CTFontGetDescent((font ?? defaultFont).coreTextFont).rounded()
 }
 
 /// The rectangle text takes in a size. Its origin does not follow the alignment, so the option that resolves
@@ -193,12 +187,12 @@ private func measure(_ text: NSAttributedString, size: CGSize, options: NSString
     if multiline {
         rect = CGRect(x: 0, y: 0, width: set.width, height: set.height)
     } else {
-        // QUIRK: without the line fragment origin option the rectangle sits below zero by the first font's rounded descent
-        // and is as wide as the text, or as the width asked for if that is smaller. Observed by measuring with the
+        // QUIRK: without the line fragment origin option the rectangle sits below zero by the fall of its line, in whole
+        // points, and is as wide as the text, or as the width asked for if that is smaller. Observed by measuring with the
         // system's UIKit on macOS (Darwin 27.0), Mac Catalyst; pinned in DrawingTests.
         let all = setLines(text, width: nil, maxHeight: nil, truncatesLast: false).0
         let wide = size.width > 0 && size.width < all.width ? size.width : all.width
-        rect = CGRect(x: 0, y: -firstDescent(text), width: wide, height: all.height)
+        rect = CGRect(x: 0, y: -(all.lines.first.map { $0.height - $0.baseline } ?? CGFloat(defaultFont.drawnLine.descent)), width: wide, height: all.height)
     }
     context?._compatRecordScaleFactor(1, totalBounds: rect)
     return rect
