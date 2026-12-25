@@ -966,15 +966,21 @@ the SDK's headers and these, each with its UIKit's header first, and
 runs `Tests/CatalystABI.m` (toolbar and Touch Bar items) there with the
 system's AppKit and with this one.
 
-The headers can now be used together with this repository's UIKit; the two
-binaries cannot be loaded together yet. Each implements the shared classes,
+The headers can be used together with this repository's UIKit, and UIKit is
+linked to this AppKit on Catalyst for what it adds to the toolbar and Touch
+Bar classes (see UIKit's README). The two binaries do not work together at
+run time yet. Each implements the shared classes,
 and the Objective-C runtime gives a class name to the first image that
-registers it, which is AppKit, the one UIKit would be linked to: an archive or
+registers it, which is AppKit, the one UIKit is linked to: an archive or
 any other lookup by name then gives UIKit code AppKit's `NSParagraphStyle` or
-`NSShadow`. The SDK's `.tbd` files show how the system avoids this: neither
+`NSShadow`, and 18 of UIKit's own checks fail. The SDK's `.tbd` files show
+how the system avoids this: neither
 framework's own binary has the classes. The text system is UIFoundation's and
 the collection layouts and the diffable snapshot CollectionViewCore's, two
 libraries AppKit and UIKit both re-export, and the constraints and anchors are
-listed under Foundation. Until this repository has one implementation
-of them under both frameworks, UIKit's Catalyst additions to AppKit's classes
-(see UIKit's README) cannot be linked over this AppKit.
+listed under Foundation. This repository needs one implementation of them
+under both frameworks before UIKit's link to this AppKit can be relied on.
+
+A copy of a toolbar item has the item's own class, as on macOS 27.0
+(`Tests/ToolbarTests.swift`); the settings a subclass adds are not copied
+yet.
