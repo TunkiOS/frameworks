@@ -1,0 +1,5 @@
+module CollectionViewCore {
+    umbrella header "CollectionViewCore/CollectionViewCore.h"
+    export *
+    module * { export * }
+}
