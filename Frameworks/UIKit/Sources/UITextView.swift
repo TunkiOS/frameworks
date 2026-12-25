@@ -286,22 +286,36 @@ extension UITextView {
 
     /// The text's width and height laid out in a container as wide as the size offered, with the insets.
     /// QUIRK: an empty text is no wide, and one line high; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    /// QUIRK: that one line is the one a letter would have, and the height is taken up to a whole pixel as it is with
+    /// text: 26.5 for 9-point Times New Roman (10 and its leading of 0.38, with the insets of 8) and 32.5 for 12-point
+    /// Monaco. Once the TextKit 1 layout manager has been asked for, the font's leading counts rounded to a whole
+    /// point unless the font is a text style's: 26 and 32 for those two. Observed with `sizeThatFits(_:)` for 112
+    /// fonts and sizes on Mac Catalyst 27.0 (two pixels to a point), pinned by FontMetricsTests.
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
         let inset = textView.inset
         let storage = NSTextStorage(attributedString: textView.storage)
         let layoutManager = NSLayoutManager()
         let container = NSTextContainer(size: CGSize(width: max(size.width - inset.left - inset.right, 0), height: .greatestFiniteMagnitude))
         container.lineFragmentPadding = textView.container.lineFragmentPadding
+        layoutManager.measuresAsTextKit2 = textView.textLayoutManager != nil
         layoutManager.addTextContainer(container)
         storage.addLayoutManager(layoutManager)
+        let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
         if storage.length == 0 {
-            storage.setAttributedString(NSAttributedString(string: " ", attributes: typingAttributes))
-            let height = layoutManager.usedRect(for: container).height
-            return CGSize(width: 0, height: (height + inset.top + inset.bottom).rounded(.up))
+            let attributes = typingAttributes
+            storage.setAttributedString(NSAttributedString(string: " ", attributes: attributes))
+            var height = layoutManager.usedRect(for: container).height
+            if !layoutManager.measuresAsTextKit2, let font = attributes[.font] as? UIFont, font.record.textStyle == nil {
+                height += font.leading.rounded() - font.leading
+            }
+            return CGSize(width: 0, height: ((height + inset.top + inset.bottom) * scale).rounded(.up) / scale)
         }
         let used = layoutManager.usedRect(for: container)
+        // QUIRK: the height is taken up to a whole pixel of the screen, not to a whole point: two lines of 12-point
+        // Times New Roman, 14.51 points each, fit in 45.5 points with the insets of 8 above and below; observed with
+        // `sizeThatFits(_:)` on Mac Catalyst 27.0 (two pixels to a point), pinned by FontMetricsTests.
         return CGSize(width: ((used.width + inset.left + inset.right) * 2).rounded(.up) / 2,
-                      height: (used.height + inset.top + inset.bottom).rounded(.up))
+                      height: ((used.height + inset.top + inset.bottom) * scale).rounded(.up) / scale)
     }
 
     /// Draws the text's backgrounds and glyphs inside the insets.
@@ -677,10 +691,15 @@ extension UITextView {
 extension UITextView {
     /// The layout manager that lays the text out: TextKit 1's, or the one inside TextKit 2's.
     @nonobjc final var drawingLayoutManager: NSLayoutManager {
-        if let layoutManager = textView.container.layoutManager { return layoutManager }
-        let layoutManager = NSLayoutManager()
-        layoutManager.addTextContainer(textView.container)
-        textView.storage.addLayoutManager(layoutManager)
+        let layoutManager: NSLayoutManager
+        if let own = textView.container.layoutManager {
+            layoutManager = own
+        } else {
+            layoutManager = NSLayoutManager()
+            layoutManager.addTextContainer(textView.container)
+            textView.storage.addLayoutManager(layoutManager)
+        }
+        layoutManager.measuresAsTextKit2 = textView.textLayoutManager != nil
         return layoutManager
     }
 
