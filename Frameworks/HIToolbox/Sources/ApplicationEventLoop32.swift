@@ -6,6 +6,7 @@
 import Foundation
 import GraphiteCore
 import GraphiteEvents
+import GraphiteWindows
 import HIToolboxPrivate
 import HIToolboxHeaders
 
@@ -43,10 +44,11 @@ enum StandardApplicationHandler {
     /// Installed once, on the application target. It lets every other
     /// handler answer first, so it acts only on what they leave: a Quit
     /// command asks the application to quit, and that request, left
-    /// alone too, ends the application's event loop.
+    /// alone too, ends the application's event loop; a mouse down in the
+    /// menu bar tracks the menus.
     static let install: Void = {
         let types: Set<GraphiteEvents.EventType> = [GraphiteEvents.EventType(eventClass: "cmds", kind: 1),
-                                                    CommandEvent.applicationQuit]
+                                                    CommandEvent.applicationQuit, WindowClick.mouseDown]
         let key = EventHandlerKey(procedure: UInt.max, userData: UInt(CommandEvent.quit))
         _ = EventDispatchTarget.application.install(key: key, types: types) { reference, next in
             let result = next(reference)
@@ -55,11 +57,33 @@ enum StandardApplicationHandler {
                 quitApplicationEventLoop()
                 return .handled
             }
+            if reference.event.type == WindowClick.mouseDown {
+                guard let location = MouseFollowing.location(of: reference.event),
+                      WindowList.shared.manager.findWindow(at: location).part == .menuBar else { return result }
+                chooseFromMenuBar(at: location)
+                return .handled
+            }
             guard CommandEvent.commandID(of: reference.event) == CommandEvent.quit else { return result }
             let request = EventReference(CarbonEvent(type: CommandEvent.applicationQuit, time: currentEventTime()))
             return EventDispatchTarget.application.send(request)
         }
     }()
+}
+
+/// A mouse down in the menu bar: MenuSelect tracks the menus, and an item
+/// chosen that has a command sends it to the user focus, from where it
+/// goes on to the application. The menu's title is then unhilited.
+private func chooseFromMenuBar(at location: GraphiteCore.Point) {
+    let choice = menuSelect(HIToolboxHeaders.Point(v: location.v, h: location.h))
+    let menuID = Int16(truncatingIfNeeded: choice >> 16), item = UInt16(truncatingIfNeeded: choice)
+    guard menuID != 0 else { return }
+    defer { hiliteMenu(0) }
+    var command: UInt32 = 0
+    guard item != 0, let menu = getMenuHandle(menuID), getMenuItemCommandID(menu, item, &command) == 0, command != 0 else { return }
+    let reference = withUnsafeBytes(of: UInt(bitPattern: UnsafeRawPointer(menu))) { Array($0) }
+    let record = CommandEvent.menuRecord(commandID: command, menu: reference, item: item, size: MemoryLayout<HICommand>.size)
+    _ = StandardRouting.setUp
+    _ = EventDispatchTarget.userFocus.sendThroughChain(EventReference(CommandEvent.make(command: record, time: currentEventTime())))
 }
 
 /// Takes each event from the main queue and sends it to the dispatcher
