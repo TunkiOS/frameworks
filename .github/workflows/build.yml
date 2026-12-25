@@ -539,6 +539,27 @@ jobs:
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-foundation-measurement-format.sh .build/swift-runtime/${{ matrix.artifact }}
 
+      # Compiled against the SDK's interface, as an app is.
+      - name: Test Foundation's Data ABI
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-foundation-data-abi.sh .build/swift-runtime/${{ matrix.artifact }}
+
+      # What apps inline of Data calls these, on every platform.
+      - name: Check that Foundation exports Data's representation
+        run: |
+          target="${{ matrix.target }}"
+          xcrun nm -arch "${target%%-*}" -gU .build/swift-runtime/${{ matrix.artifact }}/libswiftFoundation.dylib | awk '{ print $3 }' > .build/foundation-exports
+          status=0
+          for symbol in \
+              '_$s10Foundation4DataV15_RepresentationON' \
+              '_$s10Foundation4DataV15_RepresentationO6append10contentsOfySW_tF' \
+              '_$s10Foundation4DataV15_RepresentationO15replaceSubrange_4with5countySnySiG_SVSgSitF' \
+              '_$s10Foundation4DataV10LargeSliceV21ensureUniqueReferenceyyF' \
+              '_$s10Foundation4DataV14RangeReferenceCMa'; do
+            grep -qxF -- "$symbol" .build/foundation-exports || { echo "::error::libswiftFoundation.dylib does not export $symbol"; status=1; }
+          done
+          exit $status
+
       - name: Pack the overlays
         run: tar -czf swift-overlays-${{ matrix.artifact }}.tar.gz -C .build/swift-runtime/${{ matrix.artifact }} .
 
@@ -812,7 +833,16 @@ jobs:
             if grep -q "from libobjc" /tmp/atexit; then echo "binds ___cxa_atexit to libobjc, which has none on macOS"; exit 1; fi
             count=$(llvm-nm --arch=arm64 -gU "$library" | grep -c " _\$s10Foundation" || true)
             echo "$count exported Swift symbols of Foundation"
-            [ "$count" -gt 0 ] '
+            [ "$count" -gt 0 ]
+            llvm-nm --arch=arm64 -gU "$library" > /tmp/exports
+            for symbol in \
+              4DataV15_RepresentationON \
+              4DataV15_RepresentationO6append10contentsOfySW_tF \
+              4DataV15_RepresentationO15replaceSubrange_4with5countySnySiG_SVSgSitF \
+              4DataV10LargeSliceV21ensureUniqueReferenceyyF \
+              4DataV14RangeReferenceCMa; do
+              grep -q " _\$s10Foundation$symbol\$" /tmp/exports || { echo "does not export Foundation symbol $symbol"; exit 1; }
+            done '
       - name: Upload Foundation
         uses: actions/upload-artifact@v4
         with:
