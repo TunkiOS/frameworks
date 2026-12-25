@@ -4,7 +4,11 @@
 @implementation NSCollectionLayoutSection (UICollectionLayoutListSectionFactories)
 
 + (instancetype)sectionWithListConfiguration:(UICollectionLayoutListConfiguration *)configuration layoutEnvironment:(id<NSCollectionLayoutEnvironment>)layoutEnvironment {
-    NSCollectionLayoutSection *made = [[self alloc] init];
+    // One full-width row to a group, estimated at 44 points and measured from the cells.
+    NSCollectionLayoutSize *row = [NSCollectionLayoutSize sizeWithWidthDimension:[NSCollectionLayoutDimension fractionalWidthDimension:1]
+                                                                 heightDimension:[NSCollectionLayoutDimension estimatedDimension:44]];
+    NSCollectionLayoutGroup *group = [NSCollectionLayoutGroup verticalGroupWithLayoutSize:row subitems:@[[NSCollectionLayoutItem itemWithLayoutSize:row]]];
+    NSCollectionLayoutSection *made = [self sectionWithGroup:group];
     [made _compatApplyListConfiguration:configuration layoutEnvironment:layoutEnvironment];
     return made;
 }
