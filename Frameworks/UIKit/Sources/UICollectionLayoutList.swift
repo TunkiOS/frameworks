@@ -238,13 +238,11 @@ extension __UICollectionLayoutListConfiguration {
 
 @objc(UICollectionLayoutListSection) @implementation
 extension NSCollectionLayoutSection {
-    /// Makes the section a list: one full-width row per group, estimated at 44 points and measured
-    /// from the cells, with the appearance's insets and the configuration's headers and footers.
+    /// Makes a section of full-width rows a list, with the appearance's insets and the configuration's
+    /// headers and footers.
     @objc(_compatApplyListConfiguration:layoutEnvironment:)
     func _compatApplyListConfiguration(_ configuration: __UICollectionLayoutListConfiguration,
                                        layoutEnvironment: any NSCollectionLayoutEnvironment) {
-        let row = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(44))
-        _compatConfigure(group: NSCollectionLayoutGroup.vertical(layoutSize: row, subitems: [NSCollectionLayoutItem(layoutSize: row)]))
         let environment = layoutEnvironment as? CompositionalEnvironment
         let appearance = ListSectionMetrics.Appearance(rawValue: configuration.listAppearance.rawValue) ?? .plain
         let hasHeader = configuration.headers != .none
