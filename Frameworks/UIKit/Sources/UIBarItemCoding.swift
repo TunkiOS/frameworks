@@ -149,7 +149,7 @@ extension __UIBarButtonItemBadge {
     /// to the next (observed on Mac Catalyst 27.0), so its archives cannot
     /// be matched; the count itself is written here.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        if let count { coder.encode(Int(count), forKey: Keys.badgeCount) }
+        if let count { coder.encode(count, forKey: Keys.badgeCount) }
         else if let text { coder.encode(text, forKey: Keys.badgeString) }
         if let font { coder.encode(font, forKey: Keys.badgeFont) }
         if let foregroundColor { coder.encode(foregroundColor, forKey: Keys.badgeForegroundColor) }
@@ -159,9 +159,9 @@ extension __UIBarButtonItemBadge {
     /// Takes the values of an archive.
     @objc(_compatReadFromCoder:) func _compatRead(from coder: NSCoder) {
         if coder.containsValue(forKey: Keys.badgeCount) {
-            let read = UInt(max(0, coder.decodeInteger(forKey: Keys.badgeCount)))
+            let read = coder.decodeInteger(forKey: Keys.badgeCount)
             count = read
-            text = String(read)
+            text = NumberFormatter.localizedString(from: NSNumber(value: read), number: .decimal)
         } else {
             text = coder.decodeObject(of: NSString.self, forKey: Keys.badgeString) as String?
         }
