@@ -377,34 +377,6 @@ enum {
 };
 extern CFStringRef (CreateTypeStringWithOSType)(OSType inType);
 extern OSStatus (CopyServicesMenuCommandKeys)(CFArrayRef *outCommandKeyArray);
-struct OpaqueMouseTrackingRef;
-typedef struct OpaqueMouseTrackingRef *MouseTrackingRef;
-typedef UInt32 MouseTrackingOptions;
-enum {
-    kMouseTrackingOptionsLocalClip = 0,
-    kMouseTrackingOptionsGlobalClip = 1,
-    kMouseTrackingOptionsStandard = 0,
-};
-#pragma pack(push, 2)
-struct MouseTrackingRegionID {
-    OSType signature;
-    SInt32 id;
-};
-#pragma pack(pop)
-typedef struct MouseTrackingRegionID MouseTrackingRegionID;
-extern OSStatus (CreateMouseTrackingRegion)(WindowRef inWindow, RgnHandle inRegion, RgnHandle inClip, MouseTrackingOptions inOptions, MouseTrackingRegionID inID, void *inRefCon, EventTargetRef inTargetToNotify, MouseTrackingRef *outTrackingRef);
-extern OSStatus (RetainMouseTrackingRegion)(MouseTrackingRef inMouseRef);
-extern OSStatus (ReleaseMouseTrackingRegion)(MouseTrackingRef inMouseRef);
-extern OSStatus (ChangeMouseTrackingRegion)(MouseTrackingRef inMouseRef, RgnHandle inRegion, RgnHandle inClip);
-extern OSStatus (ClipMouseTrackingRegion)(MouseTrackingRef inMouseRef, RgnHandle inRegion);
-extern OSStatus (GetMouseTrackingRegionID)(MouseTrackingRef inMouseRef, MouseTrackingRegionID *outID);
-extern OSStatus (GetMouseTrackingRegionRefCon)(MouseTrackingRef inMouseRef, void **outRefCon);
-extern OSStatus (MoveMouseTrackingRegion)(MouseTrackingRef inMouseRef, SInt16 deltaH, SInt16 deltaV, RgnHandle inClip);
-extern OSStatus (SetMouseTrackingRegionEnabled)(MouseTrackingRef inMouseRef, Boolean inEnabled);
-extern OSStatus (ClipWindowMouseTrackingRegions)(WindowRef inWindow, OSType inSignature, RgnHandle inClip);
-extern OSStatus (MoveWindowMouseTrackingRegions)(WindowRef inWindow, OSType inSignature, SInt16 deltaH, SInt16 deltaV, RgnHandle inClip);
-extern OSStatus (SetWindowMouseTrackingRegionsEnabled)(WindowRef inWindow, OSType inSignature, Boolean inEnabled);
-extern OSStatus (ReleaseWindowMouseTrackingRegions)(WindowRef inWindow, OSType inSignature);
 extern OSStatus (RegisterToolboxObjectClass)(CFStringRef inClassID, ToolboxObjectClassRef inBaseClass, ItemCount inNumEvents, const EventTypeSpec *inEventList, EventHandlerUPP inEventHandler, void *inEventHandlerData, ToolboxObjectClassRef *outClassRef);
 extern OSStatus (UnregisterToolboxObjectClass)(ToolboxObjectClassRef inClassRef);
 extern HIViewRef (HIViewGetRoot)(WindowRef inWindow);
