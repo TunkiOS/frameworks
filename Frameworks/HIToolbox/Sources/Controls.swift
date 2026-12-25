@@ -684,7 +684,40 @@ public func getControlPopupMenuID(_ control: OpaquePointer?) -> Int16 { model(co
 
 @c(SetControlPopupMenuHandle)
 public func setControlPopupMenuHandle(_ control: OpaquePointer?, _ menu: OpaquePointer?) {
-    model(control)?.popupMenu = UInt(bitPattern: menu)
+    guard let found = model(control) else { return }
+    found.popupMenu = UInt(bitPattern: menu)
+    if found.isPopupButton { redrawControl(found) }
+}
+
+/// CreatePopupButtonControl: a button that shows its menu's chosen item
+/// and opens the menu over itself when clicked. The menu is the one in
+/// the menu list with the ID, unless the ID is -12345, when the program
+/// gives one later; its items number the values from 1. The title's
+/// width, justification and style, and the variable width, aren't used:
+/// the title isn't drawn.
+@c(CreatePopupButtonControl)
+public func createPopupButtonControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                     _ title: UnsafeRawPointer?, _ menuID: Int16, _ variableWidth: UInt8,
+                                     _ titleWidth: Int16, _ titleJustification: Int16, _ titleStyle: UInt8,
+                                     _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, title, .popUpMenu, output) { made in
+        made.popupMenuID = menuID
+        if menuID != ControlModel.delayedPopupMenuID { made.popupMenu = UInt(bitPattern: getMenuHandle(menuID)) }
+        made.syncPopup(with: popupMenu(of: made))
+    }
+}
+
+/// CreatePushButtonWithIconControl: a push button. Its icon content and
+/// the alignment are kept with it, but the icon isn't drawn and no data
+/// tag reads them back.
+@c(CreatePushButtonWithIconControl)
+public func createPushButtonWithIconControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                            _ title: UnsafeRawPointer?, _ icon: UnsafeRawPointer?, _ alignment: UInt16,
+                                            _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, title, .button, output) { made in
+        if let icon { made.settings[ControlDataTag.content] = contentBytes(icon) }
+        made.settings[ControlDataTag.pushButtonIconAlignment] = withUnsafeBytes(of: alignment) { Array($0) }
+    }
 }
 
 @c(SetControlPopupMenuID)
@@ -1383,6 +1416,11 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
     case .fixed(let fixed):
         guard size == fixed, let data else { return Int16(ControlDataTag.sizeMismatch) }
         found.settings[tag] = Array(UnsafeRawBufferPointer(start: data, count: size))
+        if found.isPopupButton, tag == ControlDataTag.popupMenuID {
+            // The menu with the ID, if the menu list has it.
+            found.popupMenuID = data.loadUnaligned(as: Int16.self)
+            if let listed = getMenuHandle(found.popupMenuID) { found.popupMenu = UInt(bitPattern: listed) }
+        }
         loadPicture(of: found)
     case .pointer:
         guard size == MemoryLayout<UInt>.size, let data else { return Int16(ControlDataTag.sizeMismatch) }
@@ -1390,6 +1428,9 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
         if tag == ControlDataTag.cfString {
             guard let text = string(UnsafeRawPointer(bitPattern: value)) else { return Int16(parameterError) }
             found.control.text = Array(text.map { MacRoman.encode(String($0)) ?? [UInt8(ascii: "?")] }.joined())
+        } else if found.isPopupButton {
+            // Either menu tag; an owned menu isn't released with the control.
+            found.setPopupMenu(address: value, menu: menuModel(OpaquePointer(bitPattern: value))?.menu)
         } else {
             found.pane.setCallback(value, for: tag)
             if tag == 0x6869_7474 { // 'hitt'
@@ -1413,12 +1454,17 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
     case .bytes:
         return .success(found.control.text)
     case .fixed(let fixed):
+        if found.isPopupButton, tag == ControlDataTag.popupMenuID {
+            return .success(withUnsafeBytes(of: found.popupMenuID) { Array($0) })
+        }
         return .success(found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
     case .pointer:
         var value: UInt
         if tag == ControlDataTag.cfString {
             // A new string the caller releases.
             value = UInt(bitPattern: createString(MacRoman.decode(found.control.text)))
+        } else if found.isPopupButton {
+            value = found.popupMenu
         } else {
             value = found.pane.callback(for: tag) ?? 0
         }

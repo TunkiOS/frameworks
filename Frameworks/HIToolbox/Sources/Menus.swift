@@ -454,15 +454,24 @@ public func menuSelect(_ start: HIToolboxHeaders.Point) -> Int32 {
 /// and tracks it until the button comes up.
 @c(PopUpMenuSelect)
 public func popUpMenuSelect(_ menu: OpaquePointer?, _ top: Int16, _ left: Int16, _ popUpItem: UInt16) -> Int32 {
-    guard let model = menuModel(menu), let display = MenuDisplay.onMainScreen() else {
+    guard let model = menuModel(menu) else {
         MenuList.shared.lastChoice = .none
         return 0
     }
-    let corner = GraphiteCore.Point(v: top, h: left)
+    return MenuList.packed(popUp(model.menu, at: GraphiteCore.Point(v: top, h: left), item: Int(popUpItem)))
+}
+
+/// Shows a menu with an item's corner at a global point and tracks it
+/// until the button comes up, as PopUpMenuSelect and a pop-up button do.
+func popUp(_ menu: GraphiteMenus.Menu, at corner: GraphiteCore.Point, item: Int) -> MenuSelection {
+    guard let display = MenuDisplay.onMainScreen() else {
+        MenuList.shared.lastChoice = .none
+        return .none
+    }
     var mouse = MenuMouse(last: corner)
-    let result = display.popUp(model.menu, at: corner, item: Int(popUpItem)) { mouse.next(isOpenAfterRelease: $0) }
+    let result = display.popUp(menu, at: corner, item: item) { mouse.next(isOpenAfterRelease: $0) }
     MenuList.shared.lastChoice = result.choice
-    return MenuList.packed(result.selection)
+    return result.selection
 }
 
 @c(MenuChoice)

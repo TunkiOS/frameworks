@@ -361,7 +361,7 @@ public enum ControlDataTag {
     public static func hasTags(_ kind: ControlKind?) -> Bool {
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
-             .bevelButton:
+             .bevelButton, .popUpMenu:
             return true
         default:
             return false
@@ -394,6 +394,10 @@ public enum ControlDataTag {
         case .icon:
             if tag == content { return .fixed(size: ControlContent.size) }
             if tag == iconTransform || tag == iconAlignment { return .fixed(size: 2) }
+        case .popUpMenu:
+            if tag == popupMenu || tag == popupOwnedMenu { return .pointer }
+            if tag == popupMenuID || tag == popupExtraHeight { return .fixed(size: 2) }
+            if tag == popupCheckCurrent { return .fixed(size: 1) }
         default:
             break
         }

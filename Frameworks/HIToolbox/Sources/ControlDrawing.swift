@@ -10,6 +10,7 @@ import GraphiteCore
 import Graphite2D
 import GraphiteControls
 import GraphiteWindows
+import GraphiteMenus
 import HIToolboxPrivate
 import HIToolboxHeaders
 
@@ -29,6 +30,8 @@ private typealias PaneDrawProcedure = @convention(c) (OpaquePointer?, Int16) -> 
 /// kinds, and a user pane's own drawing procedure, called with its
 /// window's QuickDraw port current.
 private func draw(_ model: ControlModel, in port: Graphite2D.Port) {
+    // A pop-up button shows its menu's chosen item as the menu is now.
+    if model.isPopupButton { model.syncPopup(with: popupMenu(of: model)) }
     guard model.control.kind == .userPane else {
         model.control.draw(in: port)
         return
@@ -105,6 +108,11 @@ public func idleControls(_ window: OpaquePointer?) {}
 
 // MARK: Tracking
 
+/// The menu a pop-up button was given, if it is still a menu.
+func popupMenu(of model: ControlModel) -> GraphiteMenus.Menu? {
+    menuModel(OpaquePointer(bitPattern: model.popupMenu))?.menu
+}
+
 /// The action procedure TrackControl calls: none for NULL, the control's
 /// own for -1, else the one given.
 private func actionProcedure(_ action: UnsafeRawPointer?, of model: ControlModel) -> ActionProcedure? {
@@ -121,6 +129,16 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _
     }
     let tracking = ControlTrack(model: found, start: GraphiteCore.Point(v: start.v, h: start.h))
     guard tracking.part != 0 else { return 0 }
+    if found.isPopupButton {
+        // The menu opens with the chosen item over the button; a choice
+        // is the new value, and the part hit is the answer.
+        guard tracking.part < 254, let menu = popupMenu(of: found) else { return 0 }
+        found.syncPopup(with: menu)
+        let corner = found.popupCorner(origin: GraphiteCore.Point(v: origin.top, h: origin.left))
+        guard found.choosePopupItem(popUp(menu, at: corner, item: Int(found.control.value)), from: menu) else { return 0 }
+        redrawControl(found)
+        return tracking.part
+    }
     let procedure = actionProcedure(action, of: found)
     func update(_ due: Int16?) {
         if tracking.needsDrawing {

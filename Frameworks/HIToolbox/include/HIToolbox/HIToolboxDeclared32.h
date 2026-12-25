@@ -651,7 +651,6 @@ extern OSStatus (TXNPrepareFontMenu)(TXNObject iTXNObject, TXNFontMenuObject iTX
 extern OSStatus (HMGetHelpMenu)(MenuRef *outHelpMenu, MenuItemIndex *outFirstCustomItemIndex);
 extern OSStatus (HMSetMenuHelpFromBalloonRsrc)(MenuRef inMenu, SInt16 inHmnuRsrcID);
 extern OSStatus (HMSetDialogHelpFromBalloonRsrc)(DialogRef inDialog, SInt16 inHdlgRsrcID, SInt16 inItemStart);
-extern OSStatus (CreatePushButtonWithIconControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlButtonContentInfo *icon, ControlPushButtonIconAlignment iconAlignment, ControlRef *outControl);
 extern OSStatus (CreateRoundButtonControl)(WindowRef inWindow, const Rect *inBoundsRect, ControlRoundButtonSize inSize, ControlButtonContentInfo *inContent, ControlRef *outControl);
 extern OSStatus (CreateClockControl)(WindowRef window, const Rect *boundsRect, ControlClockType clockType, ControlClockFlags clockFlags, ControlRef *outControl);
 extern OSStatus (HIComboBoxCreate)(const HIRect *boundsRect, CFStringRef text, const ControlFontStyleRec *style, CFArrayRef list, OptionBits inAttributes, HIViewRef *outComboBox);
@@ -807,7 +806,6 @@ extern CGImageRef (HIImageViewCopyImage)(HIViewRef inView);
 extern OSStatus (HIImageViewSetAutoTransform)(HIViewRef inView, HIImageViewAutoTransformOptions inOptions);
 extern HIImageViewAutoTransformOptions (HIImageViewGetAutoTransform)(HIViewRef inView);
 extern MenuRef (HIMenuViewGetMenu)(HIViewRef inView);
-extern OSStatus (CreatePopupButtonControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl);
 extern OSStatus (HIScrollViewCreate)(OptionBits inOptions, HIViewRef *outView);
 extern OSStatus (HIScrollViewSetScrollBarAutoHide)(HIViewRef inView, Boolean inAutoHide);
 extern Boolean (HIScrollViewGetScrollBarAutoHide)(HIViewRef inView);

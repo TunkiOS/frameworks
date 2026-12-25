@@ -2260,6 +2260,86 @@ int main(int argc, char **argv) {
         }
         DrawMenuBar();
     }
+    {
+        // A pop-up button's values number its menu's items, and a click
+        // opens the menu with the chosen item over the button.
+        Rect popContent = { 80, 80, 320, 380 };
+        WindowRef popWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &popContent, &popWindow);
+        MenuRef sizes = NewMenu(151, (ConstStr255Param)"\005Sizes");
+        AppendMenu(sizes, (ConstStr255Param)"\022Small;Medium;Large");
+        InsertMenu(sizes, kInsertHierarchicalMenu);
+        Rect popBounds = { 70, 10, 90, 150 }, laterBounds = { 100, 10, 120, 150 }, iconBounds = { 130, 10, 150, 110 };
+        ControlRef popup = NULL, later = NULL, iconButton = NULL;
+        ControlKind popKind = { 0, 0 };
+        MenuRef held = NULL;
+        Size heldSize = 0;
+        if (CreatePopupButtonControl(popWindow, &popBounds, CFSTR("Size"), 151, false, 0, 0, 0, &popup) != noError || !popup
+            || GetControl32BitMinimum(popup) != 1 || GetControl32BitMaximum(popup) != 3 || GetControl32BitValue(popup) != 1
+            || GetControlKind(popup, &popKind) != noError || popKind.kind != kControlKindPopupButton
+            || GetControlPopupMenuHandle(popup) != sizes || GetControlPopupMenuID(popup) != 151
+            || GetControlData(popup, 0, kControlPopupButtonMenuRefTag, sizeof held, &held, &heldSize) != noError
+            || held != sizes) {
+            printf("CreatePopupButtonControl: the button or its menu is wrong\n");
+            failures++;
+        }
+        if (CreatePopupButtonControl(popWindow, &laterBounds, NULL, -12345, false, 0, 0, 0, &later) != noError || !later
+            || GetControl32BitMaximum(later) != 0 || GetControlPopupMenuHandle(later) != NULL
+            || SetControlData(later, 0, kControlPopupButtonMenuRefTag, sizeof sizes, &sizes) != noError
+            || GetControlPopupMenuHandle(later) != sizes || GetControlPopupMenuID(later) != 151) {
+            printf("CreatePopupButtonControl: a menu given later is not taken\n");
+            failures++;
+        }
+        Draw1Control(later);
+        if (GetControl32BitMaximum(later) != 3 || GetControl32BitValue(later) != 1) {
+            printf("CreatePopupButtonControl: a menu given later does not give the range\n");
+            failures++;
+        }
+        if (popup) {
+            // The button is at (150, 90) on the screen; with the second item
+            // chosen the menu's third item is 16 pixels below the button's top.
+            SetControl32BitValue(popup, 2);
+            const UInt32 popKinds[] = { kEventMouseDragged, kEventMouseUp, kEventMouseUp };
+            const HIPoint popPlaces[] = { { 100, 174 }, { 100, 174 }, { 500, 400 } };
+            EventRef popEvents[3] = { NULL, NULL, NULL };
+            for (int index = 0; index < 3; index++) {
+                if (CreateEvent(NULL, kEventClassMouse, popKinds[index], 0, 0, &popEvents[index]) == noError) {
+                    SetEventParameter(popEvents[index], kEventParamMouseLocation, typeHIPoint, sizeof popPlaces[index],
+                                      &popPlaces[index]);
+                }
+            }
+            Point inPopup = { 80, 30 };
+            PostEventToQueue(GetMainEventQueue(), popEvents[0], kEventPriorityStandard);
+            PostEventToQueue(GetMainEventQueue(), popEvents[1], kEventPriorityStandard);
+            ControlPartCode popPart = TrackControl(popup, inPopup, NULL);
+            if (popPart == 0 || GetControl32BitValue(popup) != 3) {
+                printf("TrackControl: a pop-up button's choice answered part %d, value %ld\n", popPart,
+                       (long)GetControl32BitValue(popup));
+                failures++;
+            }
+            PostEventToQueue(GetMainEventQueue(), popEvents[2], kEventPriorityStandard);
+            if (TrackControl(popup, inPopup, NULL) != 0 || GetControl32BitValue(popup) != 3) {
+                printf("TrackControl: a release away from a pop-up button's menu changed it\n");
+                failures++;
+            }
+            for (int index = 0; index < 3; index++) {
+                if (popEvents[index] != NULL) ReleaseEvent(popEvents[index]);
+            }
+        }
+        ControlButtonContentInfo iconContent;
+        memset(&iconContent, 0, sizeof iconContent);
+        iconContent.contentType = kControlContentCIconRes;
+        if (CreatePushButtonWithIconControl(popWindow, &iconBounds, CFSTR("Go"), &iconContent, kControlPushButtonIconOnLeft,
+                                            &iconButton) != noError || !iconButton
+            || GetControlKind(iconButton, &popKind) != noError || popKind.kind != kControlKindPushButton
+            || CreatePushButtonWithIconControl(popWindow, &iconBounds, NULL, NULL, 0, NULL) != parameterError) {
+            printf("CreatePushButtonWithIconControl: the button is wrong\n");
+            failures++;
+        }
+        DisposeWindow(popWindow);
+        DeleteMenu(151);
+        DisposeMenu(sizes);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
