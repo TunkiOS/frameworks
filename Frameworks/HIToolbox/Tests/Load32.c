@@ -212,6 +212,17 @@ static long ThinFrameDefinition(short varCode, WindowRef window, short message, 
 }
 #endif
 
+#if !defined(__LP64__)
+// Procedures for the UPP calls to hand back and call.
+static int actionParts;
+static void countAction(ControlRef control, ControlPartCode part) { (void)control; actionParts += part; }
+static Boolean takeItem(DialogRef dialog, EventRecord *event, DialogItemIndex *item) {
+    (void)dialog; (void)event;
+    *item = 7;
+    return 1;
+}
+#endif
+
 int main(int argc, char **argv) {
     (void)argc;
     int failures = 0;
@@ -1846,6 +1857,27 @@ int main(int argc, char **argv) {
         }
         DrawControls(tabsWindow);
         if (tabsWindow) DisposeWindow(tabsWindow);
+    }
+    {
+        // A UPP is its procedure: making one gives it back, invoking one
+        // calls it, and disposing of one leaves it callable. The names are in
+        // parentheses to reach the library past the headers' macros.
+        ControlActionUPP action = (NewControlActionUPP)(countAction);
+        ModalFilterUPP filter = (NewModalFilterUPP)(takeItem);
+        DialogItemIndex taken = 0;
+        if (action != countAction || filter != takeItem) {
+            printf("NewControlActionUPP: the UPP is not the procedure\n");
+            failures++;
+        } else {
+            (InvokeControlActionUPP)(NULL, 20, action);
+            (InvokeControlActionUPP)(NULL, 3, action);
+            if (actionParts != 23 || !(InvokeModalFilterUPP)(NULL, NULL, &taken, filter) || taken != 7) {
+                printf("InvokeControlActionUPP: the procedure was not called\n");
+                failures++;
+            }
+            (DisposeControlActionUPP)(action);
+            (DisposeModalFilterUPP)(filter);
+        }
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
