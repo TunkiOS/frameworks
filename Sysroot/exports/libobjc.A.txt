@@ -2,6 +2,7 @@
 # the sysroot binds to. Written by Scripts/sysroot-exports.py; see Sysroot/README.md.
 #
 # library <install name> <current version> <compatibility version> [<umbrella>]
+# reexport <install name of a library in another list>
 # <install name> <kind> <symbol> [<the one architecture that has it>]
 library /usr/lib/libobjc.A.dylib 228 1
 /usr/lib/libobjc.A.dylib global $ld$hide$os10.5$_OBJC_CLASS_$_NSObject x86_64
