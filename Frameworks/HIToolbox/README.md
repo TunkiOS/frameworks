@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 932 functions declared in the current SDK: those returning `OSStatus`
+- 926 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,096 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,102 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -621,10 +621,25 @@ HIObject. Written so far:
   radio button or not;
 - `CreateCheckGroupBoxControl`: a group box with a checkbox for its title.
   The whole title row answers a click, which is wider than the checkbox
-  and its title.
+  and its title;
+- image wells: `CreateImageWellControl`, `GetImageWellContentInfo`,
+  `SetImageWellContentInfo` and `SetImageWellTransform`. Content that is a
+  picture handle or a `PICT` resource is drawn inside the well: at its own
+  size in the middle, or shrunk to the well's inside when it is larger
+  (our choice of placement). Other content (icons, images) is kept and
+  read back, and not drawn; so is the transform;
+- `CreatePictureControl`: the picture stretched over the control, from a
+  picture handle or a `PICT` resource; `paramErr` for other content. The
+  `kControlPictureHandleTag` data reads and sets the handle;
+- `CreateIconControl`: the control with its content, transform and
+  alignment kept. The icon isn't drawn.
+
+  A picture's bytes are read when the content is set, so a picture changed
+  afterwards shows once it is set again. The image well calls answer
+  `errDataNotSupported` for another kind of control, which is a guess.
 
 Not yet written: the other kinds of control (edit text, tabs, bevel
-buttons, image wells and the rest), the user pane's other
+buttons, clocks and the rest), the user pane's other
 procedures, and pop-up menus' menus.
 
 ### Dialog Manager
@@ -984,7 +999,7 @@ and regenerates.
 |---|---|---|
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
-| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 227 (see [Control Manager](#control-manager)) |
+| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 221 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
