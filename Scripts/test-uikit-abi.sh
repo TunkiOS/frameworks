@@ -25,9 +25,14 @@ if [ -z "$bundle" ]; then
     FRAMEWORK_TARGET=$target Scripts/build-implemented-framework.sh UIKit ".build/uikit-abi/$target" >/dev/null
     bundle=.build/uikit-abi/$target/UIKit.framework
 fi
-# Its status says that differences remain, which the list below answers for.
-Scripts/check-framework-abi.sh UIKit "$target" "$bundle" || true
-python3 -I - ".build/abi-coverage/$target/UIKit.coverage.json" "Frameworks/UIKit/Tests/ABI/known-gaps-$platform.txt" "$target" "${UIKIT_ABI_UPDATE:-}" <<'PY'
+# The comparison's status says that differences remain, which the list below answers for, and also that it
+# could not run. Only a report this run wrote is read: one left by an earlier run is removed first.
+report=.build/abi-coverage/$target/UIKit.coverage.json
+rm -f "$report"
+status=0
+Scripts/check-framework-abi.sh UIKit "$target" "$bundle" || status=$?
+[ -f "$report" ] || { echo "the comparison with the SDK did not run for $target (status $status): no $report" >&2; exit 1; }
+python3 -I - "$report" "Frameworks/UIKit/Tests/ABI/known-gaps-$platform.txt" "$target" "${UIKIT_ABI_UPDATE:-}" <<'PY'
 import json, sys
 
 report_path, list_path, target, update = sys.argv[1:5]
