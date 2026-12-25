@@ -304,3 +304,68 @@ private func kept(_ count: Int, in width: Double) -> Int? {
     }
     #expect(LineTruncation.secureDiscPitch(fontSize: 0) == 0)
 }
+
+// The text rectangles of fields with two pixels to a point, as `textRect(forBounds:)` gave them on Mac Catalyst 27.0.
+@Test func aFieldsTextRectangleReachesOutToWholePixels() {
+    func room(_ minX: Double, _ minY: Double, _ maxX: Double, _ maxY: Double, scale: Double = 2) -> [Double] {
+        let made = LineTruncation.textRoom(minX: minX, minY: minY, maxX: maxX, maxY: maxY, scale: scale)
+        return [made.minX, made.minY, made.maxX, made.maxY]
+    }
+    // Borderless fields 100.1, 100.25, 100.5 and 100.6 points wide.
+    #expect(room(0, 0, 100.1, 30) == [0, 0, 100.5, 30])
+    #expect(room(0, 0, 100.25, 30) == [0, 0, 100.5, 30])
+    #expect(room(0, 0, 100.5, 30) == [0, 0, 100.5, 30])
+    #expect(room(0, 0, 100.6, 30) == [0, 0, 101, 30])
+    // And 30.2 and 30.6 high.
+    #expect(room(0, 0, 100, 30.2) == [0, 0, 100, 30.5])
+    #expect(room(0, 0, 100, 30.6) == [0, 0, 100, 31])
+    // Bounds that start between pixels: the near edges go back, the far ones on.
+    #expect(room(0.1, 0.6, 50.4, 20.7) == [0, 0.5, 50.5, 21])
+    #expect(room(-3.3, 0, 6.9, 5) == [-3.5, 0, 7, 5])
+    // A rounded border's insets of 7 and 2 in a field 33.3 by 21.7.
+    #expect(room(7, 2, 26.3, 19.7) == [7, 2, 26.5, 20])
+    // One pixel to a point, and no scale at all.
+    #expect(room(0.1, 0.6, 50.4, 20.7, scale: 1) == [0, 0, 51, 21])
+    #expect(room(0.1, 0.6, 50.4, 20.7, scale: 0) == [0.1, 0.6, 50.4, 20.7])
+}
+
+// Edges within a ten-thousandth of a pixel past a whole one stay on it, as `textRect(forBounds:)` gave them on Mac
+// Catalyst 27.0 with two pixels to a point: the change lay at 0.00005 points for edges from 1 to 100000 points.
+@Test func anEdgeBarelyPastAWholePixelStaysOnIt() {
+    func room(_ minX: Double, _ minY: Double, _ maxX: Double, _ maxY: Double) -> [Double] {
+        let made = LineTruncation.textRoom(minX: minX, minY: minY, maxX: maxX, maxY: maxY, scale: 2)
+        return [made.minX, made.minY, made.maxX, made.maxY]
+    }
+    #expect(room(0, 0, 100.00001, 30.00001) == [0, 0, 100, 30])
+    #expect(room(0, 0, 100.00004, 30.00004) == [0, 0, 100, 30])
+    #expect(room(0, 0, 100.00006, 30.00006) == [0, 0, 100.5, 30.5])
+    #expect(room(0, 0, 100.0000001, 30) == [0, 0, 100, 30])
+    #expect(room(0, 0, 100.50004, 30) == [0, 0, 100.5, 30])
+    #expect(room(0, 0, 100.50006, 30) == [0, 0, 101, 30])
+    // Far edges that sums of tenths leave a hair past a pixel.
+    #expect(room(0.1, 0, 0.1 + 1.4000000000000001, 10) == [0, 0, 1.5, 10])
+    #expect((0.1 + 1.4000000000000001) * 2 > 3)
+    #expect(room(0, 0, 2.5000000000000004, 3.0000000000000004) == [0, 0, 2.5, 3])
+    #expect(room(0, 0, 4.500000000000001, 10) == [0, 0, 4.5, 10])
+    // Near edges a little before a pixel.
+    #expect(room(-0.00001, -0.00004, 100, 30) == [0, 0, 100, 30])
+    #expect(room(-0.00006, 0.49996, 100, 30) == [-0.5, 0.5, 100, 30])
+    #expect(room(0.49991, 999.99996, 100, 1030) == [0, 1000, 100, 1030])
+    #expect(room(99999.99994, 0, 100050, 30) == [99999.5, 0, 100050, 30])
+    #expect(room(0, 0, 100000.00004, 4096.00006) == [0, 0, 100000, 4096.5])
+}
+
+// Seventeen `h` of Helvetica are 9.45459 points apiece at a font size of 10 and 104.0005 points wide at 11: with the
+// margin of 13 they want 117.0005. On Mac Catalyst 27.0 a field whose text rectangle is 117 points wide keeps them at
+// 10 points and one of 117.5 sets them at 11; given without attributes, their width taken up to 105, they wait for 118.
+@Test func aLineHalfAThousandthTooWideDoesNotFitAShrinkingFont() {
+    func size(room: Double, plain: Bool) -> Double {
+        LineTruncation.refittedFontSize(current: 14, given: 14, minimum: 4, room: room, wholePoints: plain) { 104.0005 * $0 / 11 }
+    }
+    #expect(size(room: 117, plain: false) == 10)
+    #expect(size(room: 117.5, plain: false) == 11)
+    #expect(size(room: 117.5, plain: true) == 10)
+    #expect(size(room: 118, plain: true) == 11)
+    // A line exactly as wide as the room still fits.
+    #expect(LineTruncation.refittedFontSize(current: 14, given: 14, minimum: 4, room: 123, wholePoints: false) { 10 * $0 } == 11)
+}
