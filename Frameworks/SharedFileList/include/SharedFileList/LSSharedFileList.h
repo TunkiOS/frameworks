@@ -2,10 +2,18 @@
 #include <os/availability.h>
 #include <TargetConditionals.h>
 #include <CoreFoundation/CoreFoundation.h>
+#include <MacTypes.h>
+#include <Security/Authorization.h>
+
+// A file reference is CarbonCore's and an icon is LaunchServices'. Where their headers can't be found, as when
+// this framework is built by itself, the two types are named again: they are only pointed to here.
+#if __has_include(<CarbonCore/CarbonCore.h>) && __has_include(<LaunchServices/IconsCore.h>)
 #include <CarbonCore/CarbonCore.h>
 #include <LaunchServices/IconsCore.h>
-#include <Security/Authorization.h>
-#include <os/availability.h>
+#else
+typedef struct FSRef FSRef;
+typedef struct OpaqueIconRef *IconRef;
+#endif
 
 #ifdef __cplusplus
 extern "C" {
