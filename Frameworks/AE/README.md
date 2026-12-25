@@ -1,13 +1,39 @@
 # AE
 
-The public C and Objective-C interface of AE for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+The Apple Event Manager for 64-bit macOS: descriptors, lists and records, Apple events and their handlers, object
+specifiers, and the functions that build, print and flatten descriptors.
 
 ## What is here
 
 - 9 headers, with the declarations the SDK fixes.
-- Placeholders for 0 classes and 132 functions (`Sources/Placeholders.m`).
 - 4 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+- All 132 functions. The public ones in `Sources` read and write the packed `AEDesc` structure and call the
+  program's callbacks; what a descriptor is and does lives in the portable module `AEPrivate`:
+  - `Descriptor`, `Coercion`: values with a type, the items in them, and the conversions between types.
+  - `Flattening`: the form of a descriptor as bytes, the same as the system's for everything but events.
+  - `Printing`, `Building`: descriptors as text, and from text.
+  - `Stream`: descriptors written piece by piece.
+  - `Handlers`, `Specifiers`: tables of callbacks, and object specifiers with how they are resolved.
+- `Sources/Variadic.m`, in Objective-C because Swift can't declare functions with a variable list of arguments.
+
+## How it differs from the system's
+
+- Events reach only the process that sends them, whose handlers are called inside `AESendMessage`. An event for
+  another process fails with `procNotFound`. No event arrives from outside: there is no port for them
+  (`AEGetRegisteredMachPort` answers 0), and `AEProcessMessage` and `AEDecodeMessage` find nothing.
+- `AEDeterminePermissionToAutomateTarget` never asks the user: this process may be automated, and no other is found.
+- A remote process resolver can be made, and finds no processes: `AERemoteProcessResolverGetProcesses` gives an
+  error, and the callback of `AERemoteProcessResolverScheduleWithRunLoop` is not called.
+- The flattened form of an event is this implementation's own and can't be exchanged with the system's.
+- `AEResolve` asks one accessor for each object. It doesn't go through the elements of a container for tests,
+  ranges or marks, so the callbacks given to `AESetObjectCallbacks` are kept, and only the one that disposes of
+  tokens is called.
+- `AECreateList` ignores the data that items are to share, which only made lists smaller.
+- `AEGetArray` follows the documentation: the system answered `paramErr` to every call that was tried.
+- `AEPrintDescToHandle` needs the Memory Manager, which CarbonCore has. It is looked up when the function is
+  called, and without it the function answers `memFullErr`.
+- Some mistakes that stop the program on the system are answered with an error: putting an item at a place far
+  past the end of a list, sending something that is no event, and closing a stream's list that isn't open.
 
 ## What is not
 
@@ -17,6 +43,10 @@ every function and method stops the program when it is called.
 ## Checking
 
 ```sh
-FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh AE .build/scaffolds/AE
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh AE
+swift test --filter AEPrivateTests
 Scripts/check-scaffold.py AE
 ```
+
+`Tests/main.m` also runs against the system's framework, compiled with `-DSYSTEM` and linked with CoreServices. It
+sends events to its own process only.
