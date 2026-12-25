@@ -13,7 +13,6 @@ extern "C" {
 #endif
 
 extern CGFloat (HIGetScaleFactor)(void);
-extern OSStatus (InstallEventLoopIdleTimer)(EventLoopRef inEventLoop, EventTimerInterval inDelay, EventTimerInterval inInterval, EventLoopIdleTimerUPP inTimerProc, void *inTimerData, EventLoopTimerRef *outTimer);
 extern OSStatus (HIObjectSetArchivingIgnored)(HIObjectRef inObject, Boolean inIgnored);
 extern OSStatus (HIObjectCopyCustomArchiveData)(HIObjectRef inObject, CFDictionaryRef *outCustomData);
 extern OSStatus (HIObjectSetCustomArchiveData)(HIObjectRef inObject, CFDictionaryRef inCustomData);
