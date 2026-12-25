@@ -320,23 +320,15 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @interface UITextD
 @interface UITextFormattingCoordinator (UIKitDeclared) <UIFontPickerViewControllerDelegate>
 @end
 
-NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0)) @interface UITextFormattingViewControllerChangeValue : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, readonly) UITextFormattingViewControllerChangeType _Nonnull changeType API_AVAILABLE(ios(18.0));
-@property (nonatomic, copy, readonly, nullable) UIColor *color API_AVAILABLE(ios(18.0));
-@property (nonatomic, copy, readonly, nullable) UIFont *font API_AVAILABLE(ios(18.0));
-@property (nonatomic, copy, readonly, nullable) NSString *formattingStyleKey API_AVAILABLE(ios(18.0));
-@property (nonatomic, copy, readonly, nullable) UITextFormattingViewControllerHighlight highlight API_AVAILABLE(ios(18.0));
-@property (nonatomic, copy, readonly, nullable) NSNumber *numberValue API_AVAILABLE(ios(18.0));
-@property (nonatomic, readonly) NSTextAlignment textAlignment API_AVAILABLE(ios(18.0));
-@property (nonatomic, copy, readonly, nullable) UITextFormattingViewControllerTextList textList API_AVAILABLE(ios(18.0));
-@end
-
 NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UITextItem : NSObject
 @property (nonatomic, assign, readonly) UITextItemContentType contentType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @property (nonatomic, strong, readonly, nullable) NSURL *link NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @property (nonatomic, assign, readonly) NSRange range API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @property (nonatomic, strong, readonly, nullable) NSString *tagIdentifier NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @property (nonatomic, strong, readonly, nullable) NSTextAttachment *textAttachment NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(17.0), macCatalyst(17.0));
+@end
+
+@interface UITextView (UIKitDeclared) <NSTextViewportLayoutControllerDelegate, UIContentSizeCategoryAdjusting, UIFindInteractionDelegate, UILetterformAwareAdjusting, UITextDraggable, UITextDroppable, UITextPasteConfigurationSupporting, UITextSearching>
 @end
 
 #pragma clang diagnostic pop
