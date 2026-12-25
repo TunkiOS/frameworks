@@ -7,6 +7,7 @@ candidate."""
 import copy
 import json
 import pathlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -308,6 +309,73 @@ class AvailabilityTests(unittest.TestCase):
         reference, candidate = reference_manifest(), candidate_manifest()
         reference["swiftDeclarations"][1]["availability"] = [{"domain": "iOS", "introduced": "14.0"}]
         self.assertEqual(swiftdecls.availability_differences(reference, candidate), [])
+
+
+class AcceptedAvailabilityTests(unittest.TestCase):
+    COMMAND = pathlib.Path(__file__).resolve().parents[1] / "abi-inventory.py"
+
+    def test_a_list_is_read_without_its_comments_and_blank_lines(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "accepted.txt"
+            path.write_text("# Known.\n\nState.isOn\n  State.init(top:leading:)  # made by Swift\n")
+            self.assertEqual(swiftdecls.read_accepted(path), ["State.isOn", "State.init(top:leading:)"])
+
+    def test_a_difference_off_the_list_is_new_and_a_listed_one_that_is_gone_is_stale(self):
+        self.assertEqual(swiftdecls.unaccepted(["A.b", "C.d"], ["A.b", "C.d"]), ([], []))
+        self.assertEqual(swiftdecls.unaccepted(["A.b", "C.d"], ["A.b"]), (["C.d"], []))
+        self.assertEqual(swiftdecls.unaccepted(["A.b"], ["A.b", "C.d"]), ([], ["C.d"]))
+        self.assertEqual(swiftdecls.unaccepted(["A.b"], []), (["A.b"], []))
+
+    def run_command(self, accepted):
+        """The command's exit status and messages for a module whose
+        `State.isOn` is introduced later than the SDK's, with a list."""
+        reference, candidate = reference_manifest(), candidate_manifest()
+        reference["target"] = candidate["target"] = "arm64-apple-ios18.0-macabi"
+        reference["swiftDeclarations"][4]["availability"] = [{"domain": "iOS", "introduced": "14.0"}]
+        candidate["swiftDeclarations"][1]["availability"] = [{"domain": "iOS", "introduced": "16.0"}]
+        with tempfile.TemporaryDirectory() as directory:
+            folder = pathlib.Path(directory)
+            listed = [declaration["path"] for declaration, _ in swiftdecls.changed(reference, candidate)]
+            files = {"report.json": {"framework": "Sample", "missingSwiftDeclarations": listed},
+                     "reference.json": reference, "candidate.json": candidate,
+                     "reference.abi.json": descriptor(False), "candidate.abi.json": descriptor(True)}
+            for name, value in files.items():
+                (folder / name).write_text(json.dumps(value))
+            (folder / "symbols").write_text(
+                "".join(f"0000000000001000 T {name}\n" for name in sorted(exports())))
+            arguments = [sys.executable, str(self.COMMAND), "swift-declarations", str(folder / "report.json"),
+                         "--reference", str(folder / "reference.json"),
+                         "--candidate", str(folder / "candidate.json"),
+                         "--reference-abi", str(folder / "reference.abi.json"),
+                         "--candidate-abi", str(folder / "candidate.abi.json"),
+                         "--symbols", str(folder / "symbols")]
+            if accepted is not None:
+                (folder / "accepted.txt").write_text(accepted)
+                arguments += ["--accepted-availability", str(folder / "accepted.txt")]
+            done = subprocess.run(arguments, capture_output=True, text=True)
+            report = json.loads((folder / "report.json").read_text())
+        self.assertEqual(report["swiftAvailabilityDifferences"], ["State.isOn"])
+        return done.returncode, done.stderr
+
+    def test_the_command_fails_for_a_difference_the_list_does_not_name(self):
+        status, messages = self.run_command("# Nothing is known to differ.\n")
+        self.assertEqual(status, 3)
+        self.assertIn("error: State.isOn: availability differs", messages)
+
+    def test_the_command_passes_when_the_list_names_every_difference(self):
+        status, messages = self.run_command("State.isOn\n")
+        self.assertEqual(status, 0)
+        self.assertNotIn("error:", messages)
+
+    def test_the_command_passes_and_says_which_listed_names_differ_no_longer(self):
+        status, messages = self.run_command("State.isOn\nState.axis\n")
+        self.assertEqual(status, 0)
+        self.assertIn("State.axis has the SDK's availability now", messages)
+
+    def test_the_command_only_counts_the_differences_without_a_list(self):
+        status, messages = self.run_command(None)
+        self.assertEqual(status, 0)
+        self.assertIn("1 Swift declarations with another availability", messages)
 
 
 class ReportTests(unittest.TestCase):
