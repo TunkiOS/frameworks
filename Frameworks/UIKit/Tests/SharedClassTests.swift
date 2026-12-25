@@ -1,3 +1,4 @@
+import Foundation
 import UIKit
 import ObjectiveC
 
@@ -11,6 +12,27 @@ private func home(of type: AnyClass) -> (folder: String, framework: String) {
     var bundle = image.deletingLastPathComponent()
     while bundle.pathExtension != "framework" && bundle.pathComponents.count > 1 { bundle.deleteLastPathComponent() }
     return (bundle.deletingLastPathComponent().path, bundle.deletingPathExtension().lastPathComponent)
+}
+
+/// The C library's fork, which Swift marks unavailable.
+@_silgen_name("fork") private func forkProcess() -> pid_t
+
+/// Whether the block stops the program: it runs in a child process, which must die of a signal.
+private func stopsTheProgram(_ body: () -> Void) -> Bool {
+    fflush(stdout)
+    let child = forkProcess()
+    if child == 0 {
+        // The child's output would repeat the parent's; it says nothing.
+        let null = open("/dev/null", O_WRONLY)
+        dup2(null, 1)
+        dup2(null, 2)
+        body()
+        _exit(0)
+    }
+    var status: Int32 = 0
+    waitpid(child, &status, 0)
+    // A signal number in the low seven bits means the child was killed by it.
+    return status & 0x7f != 0 && status & 0x7f != 0x7f
 }
 
 func runSharedClassTests() {
@@ -31,4 +53,14 @@ func runSharedClassTests() {
     check(context.actualScaleFactor == 0 && context.totalBounds == .zero, "a new drawing context has recorded nothing")
     let size = NSAttributedString(string: "shared").boundingRect(with: CGSize(width: 200, height: 200), options: [.usesLineFragmentOrigin], context: context).size
     check(context.actualScaleFactor == 1 && context.totalBounds.size == size && size.width > 0, "measuring records its scale and bounds in the context")
+
+    // QUIRK: no content that could be written makes an adaptive image glyph, and the Swift conversions of
+    // content that makes none stop the program; observed on Mac Catalyst 27.0, where the system's stop with a failed
+    // assertion.
+    let content = Data("junk".utf8)
+    var text = AttributedString("\u{FFFC}")
+    text.uiKit.adaptiveImageGlyph = AttributedString.AdaptiveImageGlyph(imageContent: content)
+    check(stopsTheProgram { _ = NSAdaptiveImageGlyph(AttributedString.AdaptiveImageGlyph(imageContent: content)) }, "a glyph of content that makes none stops the program")
+    check(stopsTheProgram { _ = try? NSAttributedString(text, including: \.uiKit) }, "converting text whose glyph content makes none stops the program")
+    check(!stopsTheProgram { _ = try? NSAttributedString(AttributedString("plain"), including: \.uiKit) }, "converting text without a glyph does not")
 }
