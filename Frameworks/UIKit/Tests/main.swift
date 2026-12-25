@@ -148,6 +148,7 @@ MainActor.assumeIsolated { runTextFormattingAvailabilityTests() }
 runBezierPathDescriptionTests()
 MainActor.assumeIsolated { runTextFieldTruncationTests() }
 MainActor.assumeIsolated { runBadgeCountTests() }
+runSharedClassTests()
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")
@@ -160,6 +161,5 @@ if loaderSubstitutesBuiltFrameworks {
     runDocumentMetadataTests()
     runLoadedImageTestsAfterLinkPresentation()
 }
-runSharedClassTests()
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
