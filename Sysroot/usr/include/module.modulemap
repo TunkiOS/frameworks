@@ -1,0 +1,163 @@
+// The sysroot's C library as clang modules, for Swift.
+//
+// Darwin.C holds the C library's headers together, since one header uses
+// types that another declares without including it. tgmath.h is
+// Darwin.C.tgmath, os/lock.h is Darwin.os.lock and sysdir.h is
+// Darwin.sysdir. A header that defines functions has to be in a module,
+// or two modules that include it would each have the functions: Darwin.C
+// has libkern/OSByteOrder.h and architecture/byte_order.h for that.
+//
+// Beside it are the modules that Foundation and the os overlay import by
+// name: MachO, os (lock, log, signpost, workgroup), os_object and
+// os_workgroup, and the _DarwinFoundation modules that the Darwin overlay
+// names. Where one of them names a header that another module owns, it
+// has a header of its own in _DarwinModules that includes it: importing
+// one imports its owner, and each header stays in one module.
+module Darwin [system] [extern_c] {
+    module C {
+        header "assert.h"
+        header "complex.h"
+        header "ctype.h"
+        header "errno.h"
+        header "fenv.h"
+        header "inttypes.h"
+        header "locale.h"
+        header "math.h"
+        header "setjmp.h"
+        header "signal.h"
+        header "stdio.h"
+        header "stdlib.h"
+        header "string.h"
+        header "strings.h"
+        header "time.h"
+        header "wchar.h"
+        header "wctype.h"
+        header "xlocale.h"
+        header "dirent.h"
+        header "dlfcn.h"
+        header "execinfo.h"
+        header "fcntl.h"
+        header "fnmatch.h"
+        header "glob.h"
+        header "grp.h"
+        header "libgen.h"
+        header "netdb.h"
+        header "poll.h"
+        header "pthread.h"
+        header "pwd.h"
+        header "sched.h"
+        header "semaphore.h"
+        header "spawn.h"
+        header "termios.h"
+        header "unistd.h"
+        header "utime.h"
+        header "arpa/inet.h"
+        header "netinet/in.h"
+        header "malloc/malloc.h"
+        header "architecture/byte_order.h"
+        header "libkern/OSByteOrder.h"
+        header "mach/mach.h"
+        header "mach/mach_time.h"
+        header "mach-o/loader.h"
+        header "mach-o/dyld.h"
+        header "sys/types.h"
+        header "sys/stat.h"
+        header "sys/time.h"
+        header "sys/mman.h"
+        header "sys/socket.h"
+        header "sys/sysctl.h"
+        header "sys/ioctl.h"
+        header "sys/wait.h"
+        header "sys/uio.h"
+        header "sys/resource.h"
+        header "sys/param.h"
+        header "sys/select.h"
+        header "sys/un.h"
+        header "sys/utsname.h"
+        header "sys/event.h"
+        header "sys/file.h"
+        header "sys/mount.h"
+        header "sys/attr.h"
+        header "sys/errno.h"
+        header "copyfile.h"
+        header "removefile.h"
+        header "fts.h"
+        header "crt_externs.h"
+        header "uuid/uuid.h"
+        header "sys/clonefile.h"
+        header "sys/acl.h"
+        header "sys/xattr.h"
+        header "sys/quota.h"
+        module tgmath {
+            header "tgmath.h"
+            export *
+        }
+        export *
+    }
+    module MacTypes {
+        header "MacTypes.h"
+        export *
+    }
+    module os {
+        module lock {
+            header "os/lock.h"
+            export *
+        }
+        export *
+    }
+    module Mach {
+        module message { header "_DarwinModules/mach_message.h" export * }
+        export *
+    }
+    explicit module sysdir {
+        header "sysdir.h"
+        export *
+    }
+    export *
+}
+module MachO [system] [extern_c] {
+    module dyld { header "_DarwinModules/mach_o_dyld.h" export * }
+    export *
+}
+module os [system] [extern_c] {
+    module lock { header "_DarwinModules/os_lock.h" export * }
+    explicit module log {
+        header "os/log.h"
+        export *
+    }
+    explicit module signpost {
+        header "os/signpost.h"
+        export *
+    }
+    module workgroup { header "_DarwinModules/os_workgroup.h" export * }
+    export *
+}
+module os_object [system] [extern_c] {
+    header "os/object.h"
+    export *
+}
+module os_workgroup [system] [extern_c] {
+    header "os/workgroup.h"
+    export *
+}
+module _DarwinFoundation1 [system] [extern_c] {
+    module _errno { header "_DarwinModules/errno.h" export * }
+    module _math { header "_DarwinModules/math.h" export * }
+    export *
+}
+module _DarwinFoundation2 [system] [extern_c] {
+    module _stdio { header "_DarwinModules/stdio.h" export * }
+    module _time { header "_DarwinModules/time.h" export * }
+    module sys_time {
+        module timeval { header "_DarwinModules/sys_time.h" export * }
+        export *
+    }
+    export *
+}
+module _DarwinFoundation3 [system] [extern_c] {
+    module _signal { header "_DarwinModules/signal.h" export * }
+    module unistd { header "_DarwinModules/unistd.h" export * }
+    export *
+}
+extern module ObjectiveC "objc/module.modulemap"
+extern module Dispatch "dispatch/module.modulemap"

@@ -1,0 +1,26 @@
+# The Swift names of the C library's declarations, for the sysroot.
+---
+Name: Darwin
+Enumerators:
+# The clock ids are enumerators, each with a macro of its plain name, which
+# Swift does not import: they take those names.
+- Name: _CLOCK_REALTIME
+  SwiftName: CLOCK_REALTIME
+- Name: _CLOCK_MONOTONIC
+  SwiftName: CLOCK_MONOTONIC
+- Name: _CLOCK_MONOTONIC_RAW
+  SwiftName: CLOCK_MONOTONIC_RAW
+- Name: _CLOCK_MONOTONIC_RAW_APPROX
+  SwiftName: CLOCK_MONOTONIC_RAW_APPROX
+- Name: _CLOCK_UPTIME_RAW
+  SwiftName: CLOCK_UPTIME_RAW
+- Name: _CLOCK_UPTIME_RAW_APPROX
+  SwiftName: CLOCK_UPTIME_RAW_APPROX
+- Name: _CLOCK_PROCESS_CPUTIME_ID
+  SwiftName: CLOCK_PROCESS_CPUTIME_ID
+- Name: _CLOCK_THREAD_CPUTIME_ID
+  SwiftName: CLOCK_THREAD_CPUTIME_ID
+Typedefs:
+# MacTypes.h's, which would hide Swift's own Duration.
+- Name: Duration
+  SwiftPrivate: true
