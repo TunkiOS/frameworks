@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 913 functions declared in the current SDK: those returning `OSStatus`
+- 667 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -877,8 +877,8 @@ table, and the null style's scrap. As documented, `txSize` is -1 and
   `TEUseStyleScrap`, `TEStyleInsert`, and `TEStylePaste`, which pastes
   the private scrap in the styles it was cut or copied with.
 
-Not yet written: the hook UPP calls other than the click loop's, and
-styles on the clipboard (`'styl'`).
+Not yet written: styles on the clipboard (`'styl'`). The hook UPP calls
+are there, but TextEdit itself calls only the click loop's hook.
 
 ### MLTE
 
@@ -1012,6 +1012,19 @@ size, are first wanted.
 
 Scraps live in the process: nothing is shared with other programs yet.
 `TranslateScrap` is not written.
+
+### Universal procedure pointers
+
+`Sources/UPP32.c` has the `New…UPP`, `Dispose…UPP` and `Invoke…UPP` calls
+of 82 kinds of procedure, 246 functions, in C: each invocation's argument
+list is the procedure's own. A UPP is the procedure's address, as the
+headers' own inline forms have it: making one gives the procedure back,
+disposing of one does nothing, and invoking one calls it.
+
+It is written by a script from the declarations and kept as source. The
+22 kinds the SDK no longer declares stay placeholders until their
+signatures are known. Having a UPP call does not mean the library calls
+the procedure: that is each manager's matter.
 
 ### Groups
 
