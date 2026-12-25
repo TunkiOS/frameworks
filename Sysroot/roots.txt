@@ -88,7 +88,7 @@ objc/objc-api.h
 objc/objc-exception.h
 objc/objc-sync.h
 objc/NSObjCRuntime.h objc
-objc/NSObject.h objc
+objc/NSObject.h
 mach/vm_param.h
 limits.h
 stdint.h
@@ -106,6 +106,7 @@ TargetConditionals.h
 AvailabilityMacros.h
 Block.h
 syslog.h
+sys/ucontext.h
 asl.h
 nl_types.h
 langinfo.h
