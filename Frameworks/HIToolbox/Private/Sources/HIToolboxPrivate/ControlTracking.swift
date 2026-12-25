@@ -31,7 +31,10 @@ public final class ControlTrack {
 
     private var control: Control { model.control }
 
-    private var isThumb: Bool { control.kind == .scrollBar && part == Self.indicatorPart }
+    /// A scroll bar's or a slider's thumb, which follows the mouse.
+    private var isThumb: Bool {
+        (control.kind == .scrollBar || control.kind == .slider) && part == Self.indicatorPart
+    }
 
     /// Whether the mouse over the part repeats the action, as a scroll
     /// bar's arrows and page parts do.

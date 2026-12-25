@@ -8,6 +8,7 @@
 import Foundation
 import GraphiteCore
 import GraphiteControls
+import GraphiteAppearance
 import HIToolboxPrivate
 import HIToolboxHeaders
 
@@ -876,6 +877,87 @@ public func createDisclosureTriangleControl(_ window: OpaquePointer?, _ bounds: 
         made.control.value = value
         made.togglesItself = autoToggles != 0
     }
+}
+
+// MARK: Sliders and pop-up arrows
+
+/// A slider's thumb direction for ControlSliderOrientation: down or right
+/// (0), up or left (1), or neither (2).
+private func thumbDirection(_ orientation: UInt16) -> GraphiteAppearance.ThemeThumbDirection? {
+    switch orientation {
+    case 0: return .downward
+    case 1: return .upward
+    case 2: return .plain
+    default: return nil
+    }
+}
+
+/// CreateSliderControl: a slider along the longer side of its bounds. The
+/// live tracking procedure is the control's action procedure.
+@c(CreateSliderControl)
+public func createSliderControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ value: Int32,
+                                _ minimum: Int32, _ maximum: Int32, _ orientation: UInt16, _ tickMarks: UInt16,
+                                _ liveTracking: UInt8, _ liveTrackingProcedure: UnsafeRawPointer?,
+                                _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let direction = thumbDirection(orientation) else { return parameterError }
+    return create(window, bounds, nil, .slider, output) { made in
+        made.control.minimum = minimum
+        made.control.maximum = maximum
+        made.control.value = value
+        made.control.thumbDirection = direction
+        made.control.tickMarkCount = Int(tickMarks)
+        if liveTracking != 0 { made.action = UInt(bitPattern: liveTrackingProcedure) }
+    }
+}
+
+/// The slider a view reference names, or nil.
+private func slider(_ control: OpaquePointer?) -> ControlModel? {
+    guard let found = model(control), found.control.kind == .slider else { return nil }
+    return found
+}
+
+/// HISliderGetThumbOrientation: which way the thumb points.
+@c(HISliderGetThumbOrientation)
+public func sliderThumbOrientation(_ control: OpaquePointer?) -> UInt16 {
+    switch slider(control)?.control.thumbDirection {
+    case .upward: return 1
+    case .plain: return 2
+    default: return 0
+    }
+}
+
+/// HISliderSetThumbOrientation: points the thumb another way.
+@c(HISliderSetThumbOrientation)
+public func setSliderThumbOrientation(_ control: OpaquePointer?, _ orientation: UInt16) -> Int32 {
+    guard let found = slider(control), let direction = thumbDirection(orientation) else { return parameterError }
+    found.control.thumbDirection = direction
+    redrawControl(found)
+    return noError
+}
+
+/// HISliderGetTickMarkCount: the number of tick marks.
+@c(HISliderGetTickMarkCount)
+public func sliderTickMarkCount(_ control: OpaquePointer?) -> UInt {
+    UInt(max(slider(control)?.control.tickMarkCount ?? 0, 0))
+}
+
+/// HISliderSetTickMarkCount: draws so many tick marks.
+@c(HISliderSetTickMarkCount)
+public func setSliderTickMarkCount(_ control: OpaquePointer?, _ count: UInt) -> Int32 {
+    guard let found = slider(control) else { return parameterError }
+    found.control.tickMarkCount = Int(min(count, UInt(Int16.max)))
+    redrawControl(found)
+    return noError
+}
+
+/// CreatePopupArrowControl: an arrow pointing east (0), west (1), north
+/// (2) or south (3), normal (0) or small (1).
+@c(CreatePopupArrowControl)
+public func createPopupArrowControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                    _ orientation: UInt16, _ size: UInt16,
+                                    _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard orientation <= 3, size <= 1 else { return parameterError }
+    return create(window, bounds, nil, .popupArrow(orientation: UInt8(orientation), isSmall: size == 1), output)
 }
 
 /// SetDisclosureTriangleLastValue: the value the triangle would animate

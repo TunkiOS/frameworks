@@ -59,7 +59,6 @@ OSStatus (CreateMouseTrackingRegion)(WindowRef inWindow, RgnHandle inRegion, Rgn
 OSStatus (CreateNibReference)(CFStringRef inNibName, IBNibRef *outNibRef) { return unimplemented; }
 OSStatus (CreateNibReferenceWithCFBundle)(CFBundleRef inBundle, CFStringRef inNibName, IBNibRef *outNibRef) { return unimplemented; }
 OSStatus (CreatePictureControl)(WindowRef window, const Rect *boundsRect, const ControlButtonContentInfo *content, Boolean dontTrack, ControlRef *outControl) { return unimplemented; }
-OSStatus (CreatePopupArrowControl)(WindowRef window, const Rect *boundsRect, ControlPopupArrowOrientation orientation, ControlPopupArrowSize size, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreatePopupButtonControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreatePopupGroupBoxControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, Boolean primary, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreatePushButtonWithIconControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlButtonContentInfo *icon, ControlPushButtonIconAlignment iconAlignment, ControlRef *outControl) { return unimplemented; }
@@ -68,7 +67,6 @@ OSStatus (CreateRadioGroupControl)(WindowRef window, const Rect *boundsRect, Con
 OSStatus (CreateRelevanceBarControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateRoundButtonControl)(WindowRef inWindow, const Rect *inBoundsRect, ControlRoundButtonSize inSize, ControlButtonContentInfo *inContent, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateScrollingTextBoxControl)(WindowRef window, const Rect *boundsRect, SInt16 contentResID, Boolean autoScroll, UInt32 delayBeforeAutoScroll, UInt32 delayBetweenAutoScroll, UInt16 autoScrollAmount, ControlRef *outControl) { return unimplemented; }
-OSStatus (CreateSliderControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlSliderOrientation orientation, UInt16 numTickMarks, Boolean liveTracking, ControlActionUPP liveTrackingProc, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateStandardAlert)(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, DialogRef *outAlert) { return unimplemented; }
 OSStatus (CreateStandardFontMenu)(MenuRef menu, MenuItemIndex afterItem, MenuID firstHierMenuID, OptionBits options, ItemCount *outHierMenuCount) { return unimplemented; }
 OSStatus (CreateStandardSheet)(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, EventTargetRef notifyTarget, DialogRef *outSheet) { return unimplemented; }
@@ -392,10 +390,6 @@ OSStatus (HISegmentedViewSetSegmentEnabled)(HIViewRef inSegmentedView, UInt32 in
 OSStatus (HISegmentedViewSetSegmentImage)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, const HIViewImageContentInfo *inImage) { return unimplemented; }
 OSStatus (HISegmentedViewSetSegmentLabel)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, CFStringRef inLabel) { return unimplemented; }
 OSStatus (HISegmentedViewSetSegmentValue)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, SInt32 inValue) { return unimplemented; }
-ControlSliderOrientation (HISliderGetThumbOrientation)(HIViewRef inSlider) { HIToolboxPlaceholder(__func__); }
-ItemCount (HISliderGetTickMarkCount)(HIViewRef inSlider) { HIToolboxPlaceholder(__func__); }
-OSStatus (HISliderSetThumbOrientation)(HIViewRef inSlider, ControlSliderOrientation inOrientation) { return unimplemented; }
-OSStatus (HISliderSetTickMarkCount)(HIViewRef inSlider, ItemCount inNumTicks) { return unimplemented; }
 OSStatus (HITextViewCopyBackgroundColor)(HIViewRef inTextView, CGColorRef *outColor) { return unimplemented; }
 OSStatus (HITextViewCreate)(const HIRect *inBoundsRect, OptionBits inOptions, TXNFrameOptions inTXNFrameOptions, HIViewRef *outTextView) { return unimplemented; }
 TXNObject (HITextViewGetTXNObject)(HIViewRef inTextView) { HIToolboxPlaceholder(__func__); }

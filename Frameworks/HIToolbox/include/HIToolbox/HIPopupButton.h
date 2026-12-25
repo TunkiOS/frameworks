@@ -155,6 +155,15 @@ enum {
     popupTitleRightJust = 0x000000FF
 };
 
+#if !__LP64__
+
+// The pop-up arrow for 32-bit programs.
+
+/// Makes an arrow that marks a pop-up menu.
+extern OSStatus CreatePopupArrowControl(WindowRef window, const Rect *boundsRect, ControlPopupArrowOrientation orientation, ControlPopupArrowSize size, ControlRef *outControl);
+
+#endif
+
 #ifdef __cplusplus
 }
 #endif

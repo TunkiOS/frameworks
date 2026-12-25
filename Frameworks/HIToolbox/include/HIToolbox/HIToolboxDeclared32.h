@@ -875,7 +875,6 @@ extern OSErr (SetImageWellContentInfo)(ControlRef inButton, ControlButtonContent
 extern OSErr (SetImageWellTransform)(ControlRef inButton, IconTransformType inTransform);
 extern MenuRef (HIMenuViewGetMenu)(HIViewRef inView);
 extern OSStatus (CreatePopupButtonControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl);
-extern OSStatus (CreatePopupArrowControl)(WindowRef window, const Rect *boundsRect, ControlPopupArrowOrientation orientation, ControlPopupArrowSize size, ControlRef *outControl);
 extern OSStatus (CreateRelevanceBarControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlRef *outControl);
 extern OSStatus (HIScrollViewCreate)(OptionBits inOptions, HIViewRef *outView);
 extern OSStatus (HIScrollViewSetScrollBarAutoHide)(HIViewRef inView, Boolean inAutoHide);
@@ -909,11 +908,6 @@ extern CGFloat (HISegmentedViewGetSegmentContentWidth)(HIViewRef inSegmentedView
 extern OSStatus (HISegmentedViewSetSegmentImage)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, const HIViewImageContentInfo *inImage);
 extern HIViewImageContentType (HISegmentedViewGetSegmentImageContentType)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased);
 extern OSStatus (HISegmentedViewCopySegmentImage)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, HIViewImageContentInfo *ioImage);
-extern OSStatus (CreateSliderControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlSliderOrientation orientation, UInt16 numTickMarks, Boolean liveTracking, ControlActionUPP liveTrackingProc, ControlRef *outControl);
-extern ControlSliderOrientation (HISliderGetThumbOrientation)(HIViewRef inSlider);
-extern OSStatus (HISliderSetThumbOrientation)(HIViewRef inSlider, ControlSliderOrientation inOrientation);
-extern ItemCount (HISliderGetTickMarkCount)(HIViewRef inSlider);
-extern OSStatus (HISliderSetTickMarkCount)(HIViewRef inSlider, ItemCount inNumTicks);
 extern OSStatus (CreateTabsControl)(WindowRef window, const Rect *boundsRect, ControlTabSize size, ControlTabDirection direction, UInt16 numTabs, const ControlTabEntry *tabArray, ControlRef *outControl);
 extern OSErr (GetTabContentRect)(ControlRef inTabControl, Rect *outContentRect);
 extern OSErr (SetTabEnabled)(ControlRef inTabControl, SInt16 inTabToHilite, Boolean inEnabled);

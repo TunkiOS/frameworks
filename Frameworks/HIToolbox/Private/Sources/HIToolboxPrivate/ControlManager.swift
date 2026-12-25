@@ -81,6 +81,8 @@ public final class ControlModel {
         case .windowHeader, .windowListViewHeader: return 0x7768_6564 // 'whed'
         case .littleArrows: return 0x6C61_7272 // 'larr'
         case .disclosureTriangle: return 0x6469_7374 // 'dist'
+        case .slider: return 0x736C_6472      // 'sldr'
+        case .popupArrow: return 0x7061_7272  // 'parr'
         case .userPane, nil: return 0x7570_616E // 'upan'
         // A kind this layer has no code for yet reads as a pane.
         default: return 0x7570_616E

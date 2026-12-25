@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 940 functions declared in the current SDK: those returning `OSStatus`
+- 934 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,088 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,094 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -604,8 +604,18 @@ HIObject. Written so far:
     as a bar at its value, and a disclosure triangle doesn't animate;
   - a disclosure triangle's title is kept only when it is to be drawn.
 
-Not yet written: the other kinds of control (edit text, sliders, tabs,
-bevel buttons, pop-up arrows and the rest), the user pane's other
+- sliders: `CreateSliderControl`, along the longer side of its bounds,
+  with `HISliderGetThumbOrientation`, `HISliderSetThumbOrientation`,
+  `HISliderGetTickMarkCount` and `HISliderSetTickMarkCount`. The thumb
+  follows the mouse and the value changes as it moves; the live tracking
+  procedure is kept as the action procedure. A click in the track answers
+  its page part and moves nothing. The slider calls answer `paramErr` for
+  a control that isn't a slider, which is a guess;
+- `CreatePopupArrowControl`: an arrow in its direction and size, hit
+  nowhere.
+
+Not yet written: the other kinds of control (edit text, tabs, bevel
+buttons, image wells and the rest), the user pane's other
 procedures, and pop-up menus' menus.
 
 ### Dialog Manager
@@ -965,7 +975,7 @@ and regenerates.
 |---|---|---|
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
-| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 235 (see [Control Manager](#control-manager)) |
+| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 229 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
