@@ -21,7 +21,6 @@ HIObjectRef (AXUIElementGetHIObject)(AXUIElementRef inUIElement) { HIToolboxPlac
 void (AXUIElementGetIdentifier)(AXUIElementRef inUIElement, UInt64 *outIdentifier) { HIToolboxPlaceholder(__func__); }
 OSStatus (AddDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty) { return unimplemented; }
 OSStatus (AddDataBrowserListViewColumn)(ControlRef browser, DataBrowserListViewColumnDesc *columnDesc, DataBrowserTableViewColumnIndex position) { return unimplemented; }
-OSErr (AdvanceKeyboardFocus)(WindowRef inWindow) { return unimplemented; }
 OSStatus (AutoSizeDataBrowserListViewColumns)(ControlRef browser) { return unimplemented; }
 OSErr (AutoSizeDialog)(DialogRef inDialog) { return unimplemented; }
 CGContextRef (BeginCGContextForApplicationDockTile)(void) { HIToolboxPlaceholder(__func__); }
@@ -39,8 +38,6 @@ OSStatus (CreateCGImageFromPixMaps)(PixMapHandle inImage, PixMapHandle inMask, C
 OSStatus (CreateClockControl)(WindowRef window, const Rect *boundsRect, ControlClockType clockType, ControlClockFlags clockFlags, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateCustomControl)(WindowRef owningWindow, const Rect *contBounds, const ControlDefSpec *def, Collection initData, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateDataBrowserControl)(WindowRef window, const Rect *boundsRect, DataBrowserViewStyle style, ControlRef *outControl) { return unimplemented; }
-OSStatus (CreateEditTextControl)(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, Boolean useInlineInput, const ControlFontStyleRec *style, ControlRef *outControl) { return unimplemented; }
-OSStatus (CreateEditUnicodeTextControl)(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, const ControlFontStyleRec *style, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateListBoxControl)(WindowRef window, const Rect *boundsRect, Boolean autoSize, SInt16 numRows, SInt16 numColumns, Boolean horizScroll, Boolean vertScroll, SInt16 cellHeight, SInt16 cellWidth, Boolean hasGrowSpace, const ListDefSpec *listDef, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateMenuBarFromNib)(IBNibRef inNibRef, CFStringRef inName, Handle *outMenuBar) { return unimplemented; }
 OSStatus (CreateMenuFromNib)(IBNibRef inNibRef, CFStringRef inName, MenuRef *outMenuRef) { return unimplemented; }
@@ -412,7 +409,6 @@ OSStatus (HMSetMenuHelpFromBalloonRsrc)(MenuRef inMenu, SInt16 inHmnuRsrcID) { r
 OSStatus (HandleControlContextualMenuClick)(ControlRef inControl, Point inWhere, Boolean *menuDisplayed) { return unimplemented; }
 OSStatus (HandleControlDragReceive)(ControlRef inControl, DragReference inDrag) { return unimplemented; }
 OSStatus (HandleControlDragTracking)(ControlRef inControl, DragTrackingMessage inMessage, DragReference inDrag, Boolean *outLikesDrag) { return unimplemented; }
-ControlPartCode (HandleControlKey)(ControlRef inControl, SInt16 inKeyCode, SInt16 inCharCode, EventModifiers inModifiers) { HIToolboxPlaceholder(__func__); }
 OSStatus (HandleControlSetCursor)(ControlRef control, Point localPoint, EventModifiers modifiers, Boolean *cursorWasSet) { return unimplemented; }
 OSStatus (InitDataBrowserCallbacks)(DataBrowserCallbacks *callbacks) { return unimplemented; }
 OSStatus (InitDataBrowserCustomCallbacks)(DataBrowserCustomCallbacks *callbacks) { return unimplemented; }
@@ -449,7 +445,6 @@ OSStatus (RemoveDataBrowserTableViewColumn)(ControlRef browser, DataBrowserTable
 OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData) { return unimplemented; }
 OSStatus (RestoreApplicationDockTileImage)(void) { return unimplemented; }
 OSStatus (RevealDataBrowserItem)(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID propertyID, DataBrowserRevealOptions options) { return unimplemented; }
-OSErr (ReverseKeyboardFocus)(WindowRef inWindow) { return unimplemented; }
 OSStatus (ScrollMenuImage)(MenuRef inMenu, const Rect *inScrollRect, int inHScroll, int inVScroll, CGContextRef inContext) { return unimplemented; }
 OSStatus (ScrollWindowRegion)(WindowRef inWindow, RgnHandle inScrollRgn, SInt16 inHPixels, SInt16 inVPixels, ScrollWindowOptions inOptions, RgnHandle outExposedRgn) { return unimplemented; }
 OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc) { return unimplemented; }
