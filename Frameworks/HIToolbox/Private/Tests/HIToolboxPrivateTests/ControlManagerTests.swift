@@ -196,6 +196,58 @@ import GraphiteControls
         }
     }
 
+    // The control under the mouse is the frontmost visible one the point
+    // is in, active or not; the root answers for nothing. A part's shape
+    // is its rectangle; the meta parts are the whole control.
+
+    @Test func theControlUnderTheMouse() throws {
+        let registry = ControlRegistry()
+        let list = registry.list(of: 7)
+        _ = try list.createRoot()
+        let box = ControlModel(address: 70, window: 7, control: Control(kind: .groupBox, bounds: Rect(top: 0, left: 0, bottom: 100, right: 100)))
+        let button = ControlModel(address: 71, window: 7, control: Control(kind: .button, bounds: Rect(top: 10, left: 10, bottom: 30, right: 60)))
+        registry.add(box)
+        registry.add(button)
+        try list.embed(button.control, in: box.control)
+        #expect(registry.underMouse(at: Point(v: 20, h: 20), in: 7)?.model === button)
+        #expect(registry.underMouse(at: Point(v: 20, h: 20), in: 7)?.part == 10)
+        #expect(registry.underMouse(at: Point(v: 80, h: 80), in: 7)?.model === box)
+        #expect(registry.underMouse(at: Point(v: 80, h: 80), in: 7)?.part == 0)
+        #expect(registry.underMouse(at: Point(v: 150, h: 150), in: 7) == nil)
+        button.control.deactivate()
+        #expect(registry.find(at: Point(v: 20, h: 20), in: 7) == nil)
+        #expect(registry.underMouse(at: Point(v: 20, h: 20), in: 7)?.model === button)
+        button.control.hide()
+        #expect(registry.underMouse(at: Point(v: 20, h: 20), in: 7)?.model === box)
+        #expect(!registry.tracksDragsAutomatically(7))
+        registry.setTracksDragsAutomatically(true, for: 7)
+        #expect(registry.tracksDragsAutomatically(7) && !registry.tracksDragsAutomatically(8))
+        registry.setTracksDragsAutomatically(false, for: 7)
+        #expect(!registry.tracksDragsAutomatically(7))
+    }
+
+    @Test func featuresAndPartShapes() {
+        func made(_ kind: ControlKind) -> ControlModel {
+            ControlModel(address: 1, window: 1, control: Control(kind: kind, bounds: Rect(top: 10, left: 10, bottom: 26, right: 210)))
+        }
+        #expect(made(.button).features == 1 << 17)
+        #expect(made(.groupBox).features == (1 << 17) | (1 << 1))
+        #expect(made(.radioButton).features == (1 << 17) | (1 << 11))
+        #expect(made(.scrollBar).features == (1 << 17) | (1 << 10))
+        #expect(made(.staticText).features == (1 << 17) | (1 << 6))
+        let button = made(.button)
+        #expect(button.rect(ofPart: -1) == button.control.bounds && button.rect(ofPart: -2) == button.control.bounds)
+        #expect(button.rect(ofPart: 10) == button.control.bounds)
+        #expect(button.rect(ofPart: 0) == nil && button.rect(ofPart: 129) == nil)
+        let bar = made(.scrollBar)
+        bar.control.maximum = 100
+        let up = bar.rect(ofPart: 20), thumb = bar.rect(ofPart: 129)
+        #expect(up != nil && thumb != nil && up != thumb)
+        let tabs = made(.tabs(direction: 0, isSmall: false))
+        tabs.control.tabs = [Control.Tab(title: [65]), Control.Tab(title: [66])]
+        #expect(tabs.rect(ofPart: 2) == tabs.control.tabRects[1] && tabs.rect(ofPart: 3) == nil)
+    }
+
     @Test func sixteenBitValuesArePinned() {
         #expect(ControlModel.short(70_000) == Int16.max)
         #expect(ControlModel.short(-70_000) == Int16.min)
