@@ -20,6 +20,44 @@ UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerT
 UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerHighlightComponentKey = @"UITextFormattingViewControllerHighlightComponent";
 UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerHighlightPickerComponentKey = @"UITextFormattingViewControllerHighlightPickerComponent";
 
+// The alignment, list and highlight names and the kinds of change, with the values of Constants.tsv too.
+UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentLeft = @"UITextFormattingViewControllerTextAlignmentLeft";
+UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentCenter = @"UITextFormattingViewControllerTextAlignmentCenter";
+UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentRight = @"UITextFormattingViewControllerTextAlignmentRight";
+UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentJustified = @"UITextFormattingViewControllerTextAlignmentJustified";
+UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentNatural = @"UITextFormattingViewControllerTextAlignmentNatural";
+UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListDisc = @"UITextFormattingViewControllerTextListDisc";
+UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListHyphen = @"UITextFormattingViewControllerTextListHyphen";
+UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListDecimal = @"UITextFormattingViewControllerTextListDecimal";
+UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListOther = @"UITextFormattingViewControllerTextListOther";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightDefault = @"UITextFormattingViewControllerHighlightDefault";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightPurple = @"UITextFormattingViewControllerHighlightPurple";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightPink = @"UITextFormattingViewControllerHighlightPink";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightOrange = @"UITextFormattingViewControllerHighlightOrange";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightMint = @"UITextFormattingViewControllerHighlightMint";
+UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightBlue = @"UITextFormattingViewControllerHighlightBlue";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerUndefinedChangeType = @"UITextFormattingViewControllerUndefinedChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetBoldChangeType = @"UITextFormattingViewControllerSetBoldChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveBoldChangeType = @"UITextFormattingViewControllerRemoveBoldChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetItalicChangeType = @"UITextFormattingViewControllerSetItalicChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveItalicChangeType = @"UITextFormattingViewControllerRemoveItalicChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetUnderlineChangeType = @"UITextFormattingViewControllerSetUnderlineChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveUnderlineChangeType = @"UITextFormattingViewControllerRemoveUnderlineChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetStrikethroughChangeType = @"UITextFormattingViewControllerSetStrikethroughChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveStrikethroughChangeType = @"UITextFormattingViewControllerRemoveStrikethroughChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFontChangeType = @"UITextFormattingViewControllerFontChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFontSizeChangeType = @"UITextFormattingViewControllerFontSizeChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerIncreaseFontSizeChangeType = @"UITextFormattingViewControllerIncreaseFontSizeChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerDecreaseFontSizeChangeType = @"UITextFormattingViewControllerDecreaseFontSizeChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextColorChangeType = @"UITextFormattingViewControllerTextColorChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerLineHeightPointSizeChangeType = @"UITextFormattingViewControllerLineHeightPointSizeChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerIncreaseIndentationChangeType = @"UITextFormattingViewControllerIncreaseIndentationChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerDecreaseIndentationChangeType = @"UITextFormattingViewControllerDecreaseIndentationChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFormattingStyleChangeType = @"UITextFormattingViewControllerFormattingStyleChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextListChangeType = @"UITextFormattingViewControllerTextListChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextAlignmentChangeType = @"UITextFormattingViewControllerTextAlignmentChange";
+UITextFormattingViewControllerChangeType const UITextFormattingViewControllerHighlightChangeType = @"UITextFormattingViewControllerHighlightChange";
+
 @implementation UITextFormattingViewControllerComponent
 
 - (instancetype)initWithComponentKey:(UITextFormattingViewControllerComponentKey)componentKey preferredSize:(UITextFormattingViewControllerComponentSize)preferredSize {
@@ -120,12 +158,14 @@ UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerH
 
 @end
 
-/// A component of a key at the automatic size.
+/// A component of a key at the automatic size. Unavailable where its class is.
+API_UNAVAILABLE(macCatalyst)
 static UITextFormattingViewControllerComponent *UIKitCompatComponent(UITextFormattingViewControllerComponentKey key) {
     return [[UITextFormattingViewControllerComponent alloc] initWithComponentKey:key preferredSize:UITextFormattingViewControllerComponentSizeAutomatic];
 }
 
-/// A group of components of keys.
+/// A group of components of keys. Unavailable where its class is.
+API_UNAVAILABLE(macCatalyst)
 static UITextFormattingViewControllerComponentGroup *UIKitCompatGroup(NSArray<NSString *> *keys) {
     NSMutableArray *components = [NSMutableArray array];
     for (NSString *key in keys) [components addObject:UIKitCompatComponent(key)];
@@ -171,7 +211,8 @@ static UITextFormattingViewControllerComponentGroup *UIKitCompatGroup(NSArray<NS
 
 @end
 
-/// The alignment key of a paragraph alignment.
+/// The alignment key of a paragraph alignment. Unavailable where the keys are.
+API_UNAVAILABLE(macCatalyst)
 static NSString *UIKitCompatAlignmentKey(NSTextAlignment alignment) {
     switch (alignment) {
         case NSTextAlignmentLeft: return UITextFormattingViewControllerTextAlignmentLeft;
@@ -181,6 +222,40 @@ static NSString *UIKitCompatAlignmentKey(NSTextAlignment alignment) {
         default: return UITextFormattingViewControllerTextAlignmentNatural;
     }
 }
+
+@implementation UITextFormattingViewControllerChangeValue
+
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    NSString *type = [coder decodeObjectOfClass:NSString.class forKey:@"changeType"];
+    if (type == nil || !(self = [super init])) return nil;
+    _changeType = [type copy];
+    _formattingStyleKey = [[coder decodeObjectOfClass:NSString.class forKey:@"formattingStyleKey"] copy];
+    _font = [coder decodeObjectOfClass:UIFont.class forKey:@"font"];
+    _color = [coder decodeObjectOfClass:UIColor.class forKey:@"color"];
+    _numberValue = [coder decodeObjectOfClass:NSNumber.class forKey:@"numberValue"];
+    _textList = [[coder decodeObjectOfClass:NSString.class forKey:@"textList"] copy];
+    _textAlignment = [coder decodeIntegerForKey:@"textAlignment"];
+    _highlight = [[coder decodeObjectOfClass:NSString.class forKey:@"highlight"] copy];
+    return self;
+}
+
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [coder encodeObject:_changeType forKey:@"changeType"];
+    [coder encodeObject:_formattingStyleKey forKey:@"formattingStyleKey"];
+    [coder encodeObject:_font forKey:@"font"];
+    [coder encodeObject:_color forKey:@"color"];
+    [coder encodeObject:_numberValue forKey:@"numberValue"];
+    [coder encodeObject:_textList forKey:@"textList"];
+    [coder encodeInteger:_textAlignment forKey:@"textAlignment"];
+    [coder encodeObject:_highlight forKey:@"highlight"];
+}
+
++ (BOOL)supportsSecureCoding { return YES; }
+
+// A change has no setters, so a copy is the change itself.
+- (id)copyWithZone:(NSZone *)zone { return self; }
+
+@end
 
 @implementation UITextFormattingViewControllerFormattingDescriptor
 
