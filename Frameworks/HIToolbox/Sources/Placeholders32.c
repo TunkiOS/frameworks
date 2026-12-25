@@ -58,7 +58,6 @@ OSStatus (CreatePopupButtonControl)(WindowRef window, const Rect *boundsRect, CF
 OSStatus (CreatePopupGroupBoxControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, Boolean primary, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreatePushButtonWithIconControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlButtonContentInfo *icon, ControlPushButtonIconAlignment iconAlignment, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateQDContextForCollapsedWindowDockTile)(WindowRef inWindow, CGrafPtr *outContext) { return unimplemented; }
-OSStatus (CreateRelevanceBarControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateRoundButtonControl)(WindowRef inWindow, const Rect *inBoundsRect, ControlRoundButtonSize inSize, ControlButtonContentInfo *inContent, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateScrollingTextBoxControl)(WindowRef window, const Rect *boundsRect, SInt16 contentResID, Boolean autoScroll, UInt32 delayBeforeAutoScroll, UInt32 delayBetweenAutoScroll, UInt16 autoScrollAmount, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateStandardAlert)(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, DialogRef *outAlert) { return unimplemented; }
@@ -105,19 +104,12 @@ OSStatus (EndWindowProxyDrag)(WindowRef window, DragRef theDrag) { return unimpl
 OSStatus (EraseMenuBackground)(MenuRef inMenu, const Rect *inEraseRect, CGContextRef inContext) { return unimplemented; }
 OSStatus (ExecuteDataBrowserEditCommand)(ControlRef browser, DataBrowserEditCommand command) { return unimplemented; }
 OSErr (ExtendFileTypeList)(const FileType *originalTypeList, short numberOriginalTypes, FileType *extendedTypeList, short *numberExtendedTypes) { return unimplemented; }
-ControlRef (FindControlUnderMouse)(Point inWhere, WindowRef inWindow, ControlPartCode *outPart) { HIToolboxPlaceholder(__func__); }
 ComponentResult (FixTextService)(ComponentInstance ts) { HIToolboxPlaceholder(__func__); }
 OSStatus (ForEachDataBrowserItem)(ControlRef browser, DataBrowserItemID container, Boolean recurse, DataBrowserItemState state, DataBrowserItemUPP callback, void *clientData) { return unimplemented; }
 MenuRef (GetApplicationDockTileMenu)(void) { HIToolboxPlaceholder(__func__); }
 ScriptCode (GetApplicationScript)(void) { HIToolboxPlaceholder(__func__); }
-OSErr (GetBestControlRect)(ControlRef inControl, Rect *outRect, SInt16 *outBaseLineOffset) { return unimplemented; }
-OSStatus (GetControlClickActivation)(ControlRef inControl, Point inWhere, EventModifiers inModifiers, ClickActivationResult *outResult) { return unimplemented; }
 Handle (GetControlDataHandle)(ControlRef control) { HIToolboxPlaceholder(__func__); }
 EventTargetRef (GetControlEventTarget)(ControlRef inControl) { HIToolboxPlaceholder(__func__); }
-OSErr (GetControlFeatures)(ControlRef inControl, UInt32 *outFeatures) { return unimplemented; }
-MenuRef (GetControlPopupMenuHandle)(ControlRef control) { HIToolboxPlaceholder(__func__); }
-short (GetControlPopupMenuID)(ControlRef control) { HIToolboxPlaceholder(__func__); }
-OSStatus (GetControlRegion)(ControlRef inControl, ControlPartCode inPart, RgnHandle outRegion) { return unimplemented; }
 OSStatus (GetDataBrowserActiveItems)(ControlRef browser, Boolean *active) { return unimplemented; }
 OSStatus (GetDataBrowserCallbacks)(ControlRef browser, DataBrowserCallbacks *callbacks) { return unimplemented; }
 OSStatus (GetDataBrowserColumnViewDisplayType)(ControlRef browser, DataBrowserPropertyType *propertyType) { return unimplemented; }
@@ -491,8 +483,6 @@ OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, Dial
 OSStatus (InstallEventLoopIdleTimer)(EventLoopRef inEventLoop, EventTimerInterval inDelay, EventTimerInterval inInterval, EventLoopIdleTimerUPP inTimerProc, void *inTimerData, EventLoopTimerRef *outTimer) { return unimplemented; }
 OSStatus (InstallStandardEventHandler)(EventTargetRef inTarget) { return unimplemented; }
 OSStatus (InstallWindowContentPaintProc)(WindowRef window, WindowPaintUPP paintProc, WindowPaintProcOptions options, void *refCon) { return unimplemented; }
-OSStatus (IsAutomaticControlDragTrackingEnabledForWindow)(WindowRef inWindow, Boolean *outTracks) { return unimplemented; }
-OSStatus (IsControlDragTrackingEnabled)(ControlRef inControl, Boolean *outTracks) { return unimplemented; }
 Boolean (IsDataBrowserItemSelected)(ControlRef browser, DataBrowserItemID item) { HIToolboxPlaceholder(__func__); }
 Boolean (IsMouseCoalescingEnabled)(void) { HIToolboxPlaceholder(__func__); }
 Boolean (IsTSMTEDialog)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
@@ -555,14 +545,9 @@ OSStatus (SendTextInputEvent)(EventRef inEvent) { return unimplemented; }
 OSStatus (SetAnimatedThemeCursor)(ThemeCursor inCursor, UInt32 inAnimationStep) { return unimplemented; }
 OSStatus (SetApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
 OSStatus (SetApplicationDockTileMenu)(MenuRef inMenu) { return unimplemented; }
-OSStatus (SetAutomaticControlDragTrackingEnabledForWindow)(WindowRef inWindow, Boolean inTracks) { return unimplemented; }
 OSStatus (SetControlColorProc)(ControlRef inControl, ControlColorUPP inProc) { return unimplemented; }
 void (SetControlDataHandle)(ControlRef control, Handle dataHandle) { HIToolboxPlaceholder(__func__); }
-OSStatus (SetControlDragTrackingEnabled)(ControlRef inControl, Boolean inTracks) { return unimplemented; }
 OSErr (SetControlFontStyle)(ControlRef inControl, const ControlFontStyleRec *inStyle) { return unimplemented; }
-void (SetControlPopupMenuHandle)(ControlRef control, MenuRef popupMenu) { HIToolboxPlaceholder(__func__); }
-void (SetControlPopupMenuID)(ControlRef control, short menuID) { HIToolboxPlaceholder(__func__); }
-OSErr (SetControlSupervisor)(ControlRef inControl, ControlRef inBoss) { return unimplemented; }
 OSStatus (SetDataBrowserActiveItems)(ControlRef browser, Boolean active) { return unimplemented; }
 OSStatus (SetDataBrowserCallbacks)(ControlRef browser, const DataBrowserCallbacks *callbacks) { return unimplemented; }
 OSStatus (SetDataBrowserColumnViewDisplayType)(ControlRef browser, DataBrowserPropertyType propertyType) { return unimplemented; }
