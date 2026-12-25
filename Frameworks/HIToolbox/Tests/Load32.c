@@ -2547,7 +2547,7 @@ int main(int argc, char **argv) {
         InstallEventHandler(GetWindowEventTarget(standardWindow), NoteStandard, 1, &commandKind, NULL, &commandHandler);
         InstallEventHandler(GetApplicationEventTarget(), NoteStandard, 1, &downKind, NULL, &downHandler);
         EventRef onButton = NULL, beside = NULL, closing = NULL;
-        HIPoint buttonPoint = { 170, 130 }, besidePoint = { 350, 280 };
+        HIPoint buttonPoint = { 170, 130 }, besidePoint = { 170, 165 };
         CreateEvent(NULL, kEventClassMouse, kEventMouseDown, 0, 0, &onButton);
         SetEventParameter(onButton, kEventParamMouseLocation, typeHIPoint, sizeof buttonPoint, &buttonPoint);
         CreateEvent(NULL, kEventClassMouse, kEventMouseDown, 0, 0, &beside);
@@ -2575,6 +2575,12 @@ int main(int argc, char **argv) {
         }
         // Beside the button: the program's to take, and the application's
         // mouse down if it doesn't.
+        Point besideQD = { 165, 170 };
+        WindowRef underBeside = NULL;
+        if (FindWindow(besideQD, &underBeside) != inContent || underBeside != standardWindow) {
+            printf("FindWindow: the point beside the button is not in the window's content\n");
+            failures++;
+        }
         OSStatus missed = SendEventToEventTarget(beside, GetEventDispatcherTarget());
         InstallEventHandler(GetWindowEventTarget(standardWindow), NoteStandard, 1, &contentKind, NULL, &contentHandler);
         OSStatus taken = SendEventToEventTarget(beside, GetEventDispatcherTarget());
