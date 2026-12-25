@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 916 functions declared in the current SDK: those returning `OSStatus`
+- 913 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,112 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,115 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -646,14 +646,25 @@ HIObject. Written so far:
   alignment and placement settings don't move anything, and pressed
   contents aren't offset. Sticky wins when both behaviors are asked for,
   which is a guess; so is `errDataNotSupported` from these calls for
-  another kind of control.
+  another kind of control;
+- tabs: `CreateTabsControl`, with tabs on any side, `GetTabContentRect`
+  and `SetTabEnabled`. The value is the tab in front, from 1, and the
+  first tab is in front at first. A click on a tab answers the tab's
+  number as its part and brings the tab to the front; a disabled tab
+  answers nothing. The control holds other controls, and showing only the
+  front tab's is left to the program. Not done: the tabs' icons, mini
+  tabs (drawn as small), titles turned along tabs on a side (a title is
+  drawn level where it fits), and the tab data tags. The sizes of the tabs
+  and the content rectangle are our own, nothing recorded giving the
+  Mac's; a new control's first tab being in front, and the part a tab
+  answers, are guesses.
 
   A picture's bytes are read when the content is set, so a picture changed
   afterwards shows once it is set again. The image well calls answer
   `errDataNotSupported` for another kind of control, which is a guess.
 
-Not yet written: the other kinds of control (edit text, tabs, clocks,
-list boxes and the rest), the user pane's other
+Not yet written: the other kinds of control (edit text, clocks, list
+boxes and the rest), the user pane's other
 procedures, and pop-up menus' menus.
 
 ### Dialog Manager
@@ -1013,7 +1024,7 @@ and regenerates.
 |---|---|---|
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
-| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 211 (see [Control Manager](#control-manager)) |
+| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 208 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
