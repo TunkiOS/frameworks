@@ -82,6 +82,8 @@ public final class ControlModel {
         case .littleArrows: return 0x6C61_7272 // 'larr'
         case .disclosureTriangle: return 0x6469_7374 // 'dist'
         case .slider: return 0x736C_6472      // 'sldr'
+        case .radioGroup: return 0x7267_7270  // 'rgrp'
+        case .checkGroupBox: return 0x6367_7270 // 'cgrp'
         case .popupArrow: return 0x7061_7272  // 'parr'
         case .userPane, nil: return 0x7570_616E // 'upan'
         // A kind this layer has no code for yet reads as a pane.
