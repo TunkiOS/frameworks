@@ -483,6 +483,33 @@ extern void GetDialogItem(DialogRef theDialog, DialogItemIndex itemNo, DialogIte
 /// Sets an item's type, handle and rectangle; a user item's handle is its drawing procedure.
 extern void SetDialogItem(DialogRef theDialog, DialogItemIndex itemNo, DialogItemType itemType, Handle item, const Rect *box);
 
+/// Adds the items of an item list to a dialog.
+extern void AppendDITL(DialogRef theDialog, Handle theHandle, DITLMethod method);
+
+/// Adds the items of a 'DITL' resource to a dialog.
+extern OSErr AppendDialogItemList(DialogRef dialog, SInt16 ditlID, DITLMethod method);
+
+/// Takes items off the end of a dialog's list.
+extern void ShortenDITL(DialogRef theDialog, DialogItemIndex numberItems);
+
+/// Moves a dialog item, and its control with it.
+extern OSErr MoveDialogItem(DialogRef inDialog, DialogItemIndex inItemNo, SInt16 inHoriz, SInt16 inVert);
+
+/// Sizes a dialog item, and its control with it.
+extern OSErr SizeDialogItem(DialogRef inDialog, DialogItemIndex inItemNo, SInt16 inWidth, SInt16 inHeight);
+
+/// Has ModalDialog choose an item once some seconds pass with no event.
+extern OSStatus SetDialogTimeout(DialogRef inDialog, DialogItemIndex inButtonToPress, UInt32 inSecondsToWait);
+
+/// Reads a dialog's countdown.
+extern OSStatus GetDialogTimeout(DialogRef inDialog, DialogItemIndex *outButtonToPress, UInt32 *outSecondsToWait, UInt32 *outSecondsRemaining);
+
+/// Sets the events ModalDialog asks for.
+extern OSStatus SetModalDialogEventMask(DialogRef inDialog, EventMask inMask);
+
+/// Reads the events ModalDialog asks for.
+extern OSStatus GetModalDialogEventMask(DialogRef inDialog, EventMask *outMask);
+
 /// The control of an item that is one.
 extern OSErr GetDialogItemAsControl(DialogRef inDialog, DialogItemIndex inItemNo, ControlRef *outControl);
 

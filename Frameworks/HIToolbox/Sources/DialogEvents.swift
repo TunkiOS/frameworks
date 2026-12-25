@@ -156,8 +156,21 @@ private func runModal(_ found: DialogModel, filter: ModalFilterUPP?) -> Int16 {
     }
     var event = EventRecord()
     while DialogRegistry.shared.model(ofWindow: found.window) === found {
-        _ = waitNextEvent(0xFFFF, &event, 6, nil)
+        _ = waitNextEvent(found.eventMask, &event, 6, nil)
         var hit: Int16 = 0
+        // SetDialogTimeout: any event starts the countdown again, and a
+        // null event after it is over chooses the item.
+        if var timeout = found.timeout {
+            let now = ClassicEventSource.ticks
+            if event.what != ClassicEventKind.null {
+                timeout.restart(at: now)
+                found.timeout = timeout
+            } else if timeout.hasElapsed(at: now) {
+                timeout.restart(at: now)
+                found.timeout = timeout
+                return timeout.item
+            }
+        }
         if let filter {
             if filter(dialogWindow, &event, &hit) { return hit }
             guard DialogRegistry.shared.model(ofWindow: found.window) === found else { return 0 }
