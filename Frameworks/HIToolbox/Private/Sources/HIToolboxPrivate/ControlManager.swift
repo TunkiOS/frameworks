@@ -33,6 +33,8 @@ public final class ControlModel {
     /// A checkbox's or radio button's automatic toggling, as the Create…
     /// calls asked for it.
     public var togglesItself = false
+    /// The ID of the menu a bevel button was made with, 0 for none.
+    public var bevelMenuID: Int16 = 0
 
     /// The control's settings of a fixed size, by SetControlData's tag.
     public var settings: [UInt32: [UInt8]] = [:]
@@ -84,6 +86,7 @@ public final class ControlModel {
         case .slider: return 0x736C_6472      // 'sldr'
         case .radioGroup: return 0x7267_7270  // 'rgrp'
         case .imageWell: return 0x7765_6C6C   // 'well'
+        case .bevelButton: return 0x6265_766C // 'bevl'
         case .picture: return 0x7069_6374     // 'pict'
         case .icon: return 0x6963_6F6E        // 'icon'
         case .checkGroupBox: return 0x6367_7270 // 'cgrp'
@@ -292,6 +295,18 @@ public enum ControlDataTag {
     /// kControlImageWellTransformTag: an image well's icon transform, an
     /// SInt16.
     public static let imageWellTransform: UInt32 = 0x7472_616E
+    /// kControlBevelButtonTextAlignTag, an SInt16.
+    public static let bevelTextAlignment: UInt32 = 0x7461_6C69
+    /// kControlBevelButtonTextOffsetTag, an SInt16.
+    public static let bevelTextOffset: UInt32 = 0x746F_6666
+    /// kControlBevelButtonGraphicAlignTag, an SInt16.
+    public static let bevelGraphicAlignment: UInt32 = 0x6761_6C69
+    /// kControlBevelButtonGraphicOffsetTag, a Point.
+    public static let bevelGraphicOffset: UInt32 = 0x676F_6666
+    /// kControlBevelButtonTextPlaceTag, an SInt16.
+    public static let bevelTextPlacement: UInt32 = 0x7470_6C63
+    /// kControlBevelButtonMenuValueTag: the menu's chosen item, an SInt16.
+    public static let bevelMenuValue: UInt32 = 0x6D76_616C
     /// kControlIconTransformTag: an icon control's transform, an SInt16.
     public static let iconTransform: UInt32 = 0x7472_666D
     /// kControlIconAlignmentTag: an icon control's alignment, an SInt16.
@@ -324,6 +339,11 @@ public enum ControlDataTag {
             if tag == imageWellTransform { return .fixed(size: 2) }
         case .picture:
             if tag == pictureHandle { return .fixed(size: MemoryLayout<UInt>.size) }
+        case .bevelButton:
+            if tag == content { return .fixed(size: ControlContent.size) }
+            if tag == bevelGraphicOffset { return .fixed(size: 4) }
+            if [imageWellTransform, bevelTextAlignment, bevelTextOffset, bevelGraphicAlignment, bevelTextPlacement,
+                bevelMenuValue].contains(tag) { return .fixed(size: 2) }
         case .icon:
             if tag == content { return .fixed(size: ControlContent.size) }
             if tag == iconTransform || tag == iconAlignment { return .fixed(size: 2) }
@@ -331,6 +351,19 @@ public enum ControlDataTag {
             break
         }
         return .unsupported
+    }
+}
+
+public extension ControlModel {
+
+    /// What a click does to a bevel button made with these behavior flags:
+    /// kControlBehaviorToggles (0x0100), kControlBehaviorSticky (0x0200),
+    /// or neither, a push button. Sticky wins if both are set, which is a
+    /// guess.
+    static func bevelBehavior(flags: UInt16) -> Control.BevelBehavior {
+        if flags & 0x0200 != 0 { return .sticks }
+        if flags & 0x0100 != 0 { return .toggles }
+        return .pushes
     }
 }
 
