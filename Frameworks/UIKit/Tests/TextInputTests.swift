@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import ImageIO
 
 // Text input objects, the standard editing actions of text fields and text
 // views, the edit menu and the menu controller. Expectations were recorded
@@ -485,16 +486,30 @@ private func runAttributedDocumentTests() {
     while loaded == nil && Date() < deadline { RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05)) }
     check(loaded == Data("h\u{E9}llo\nworld".utf8), "text is handed to item providers as UTF-8")
 
-    // QUIRK: no content makes an adaptive image glyph, not even HEIC data; observed on Mac Catalyst 27.0.
+    // QUIRK: no content that could be written makes an adaptive image glyph: not a PNG image, and not HEIC data of
+    // one picture or of several; observed on Mac Catalyst 27.0.
     let glyphClass: AnyClass? = NSClassFromString("NSAdaptiveImageGlyph")
     let png = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { _ in UIRectFill(CGRect(x: 0, y: 0, width: 4, height: 4)) }.pngData() ?? Data()
-    let made = (glyphClass as? NSObject.Type).map { type -> AnyObject? in
-        let sel = NSSelectorFromString("initWithImageContent:")
-        typealias Make = @convention(c) (AnyObject, Selector, NSData) -> AnyObject?
-        let instance = type.perform(NSSelectorFromString("alloc"))!.takeUnretainedValue()
-        return unsafeBitCast(type.instanceMethod(for: sel), to: Make.self)(instance, sel, png as NSData)
+    var contents = [("a PNG image", png)]
+    for sizes in [[2], [8, 16, 32]] {
+        // HEIC is written where the machine has an encoder for it.
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data, "public.heic" as CFString, sizes.count, nil) else { continue }
+        for size in sizes {
+            let picture = UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { _ in UIRectFill(CGRect(x: 0, y: 0, width: size, height: size)) }
+            if let image = picture.cgImage { CGImageDestinationAddImage(destination, image, nil) }
+        }
+        if CGImageDestinationFinalize(destination) { contents.append(("HEIC data of \(sizes.count)", data as Data)) }
     }
-    check(made.flatMap { $0 } == nil, "image data that is not a glyph makes none")
+    for (name, content) in contents {
+        let made = (glyphClass as? NSObject.Type).map { type -> AnyObject? in
+            let sel = NSSelectorFromString("initWithImageContent:")
+            typealias Make = @convention(c) (AnyObject, Selector, NSData) -> AnyObject?
+            let instance = type.perform(NSSelectorFromString("alloc"))!.takeUnretainedValue()
+            return unsafeBitCast(type.instanceMethod(for: sel), to: Make.self)(instance, sel, content as NSData)
+        }
+        check(made.flatMap { $0 } == nil, "\(name) makes no glyph")
+    }
 }
 
 private func runDragPreviewRendererTests() {
