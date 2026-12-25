@@ -86,6 +86,7 @@ public final class ControlModel {
         case .slider: return 0x736C_6472      // 'sldr'
         case .radioGroup: return 0x7267_7270  // 'rgrp'
         case .imageWell: return 0x7765_6C6C   // 'well'
+        case .tabs: return 0x7461_6273        // 'tabs'
         case .bevelButton: return 0x6265_766C // 'bevl'
         case .picture: return 0x7069_6374     // 'pict'
         case .icon: return 0x6963_6F6E        // 'icon'
