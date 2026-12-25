@@ -16,6 +16,8 @@ func runParagraphStyleTests() {
     defaults()
     values()
     tabStops()
+    tightening()
+    listsAndBlocks()
     styleArchives()
     tabArchives()
 }
@@ -61,8 +63,8 @@ private func values() {
     let mutable = fixed.mutableCopy() as? NSMutableParagraphStyle
     check(mutable != nil && mutable?.isEqual(fixed) == true, "a mutable copy has the same values")
     mutable?.setParagraphStyle(style)
-    // The system's style is then not equal to the one it took the values of, though every value reads the same
-    // (macOS 27.0 and Mac Catalyst 27.0); what it compares beyond them is not known, so equality is not checked here.
+    // The style is then not equal to the one it took the values of, though every value reads the same: see listsAndBlocks().
+    check(mutable?.isEqual(style) == false, "a style that took another's values is not equal to it")
     check(mutable?.alignment == centerAlignment && mutable?.lineSpacing == 3 && mutable?.headIndent == 7 && mutable?.lineBreakMode == 4
             && mutable?.baseWritingDirection == 1 && mutable?.hyphenationFactor == 0.5 && mutable?.lineBreakStrategy == 1 && mutable?.headerLevel == 2
             && mutable?.tighteningFactorForTruncation == 0.2 && mutable?.isEqual(fixed) == false, "a style takes another's values")
@@ -90,6 +92,15 @@ private func tabStops() {
     check(right.copy() as AnyObject === right, "a tab stop is its own copy")
     check(!right.isEqual(NSTextTab(textAlignment: centerAlignment, location: 50, options: [:])) && !right.isEqual(NSTextTab(textAlignment: rightAlignment, location: 51, options: [:])),
           "stops that differ in alignment or location are not equal")
+    let keyed = { (key: String, value: String) in NSTextTab(textAlignment: leftAlignment, location: 5, options: [key: value]) }
+    check(keyed("k", "v").isEqual(keyed("k", "v")) && keyed("k", "v").hash == keyed("k", "v").hash, "stops with the same options are equal")
+    check(!keyed("k", "v").isEqual(keyed("z", "w")) && !keyed("k", "v").isEqual(keyed("k", "x")) && !keyed("k", "v").isEqual(NSTextTab(textAlignment: leftAlignment, location: 5, options: [:])),
+          "stops that differ in an option's key or value, or in having options, are not equal")
+    style.tabStops = [keyed("k", "v")]
+    style.removeTabStop(keyed("z", "w"))
+    check(style.tabStops.count == 1, "a stop with other options is not removed")
+    style.removeTabStop(keyed("k", "v"))
+    check(style.tabStops.isEmpty, "a stop with the same options is removed")
     let typed = (0...3).map { NSTextTab(type: UInt($0), location: 30) }
     check(typed.map(\.alignment) == [leftAlignment, rightAlignment, centerAlignment, naturalAlignment], "the old types are left, right, center and, for a decimal stop, natural")
     check(typed.map(\.tabStopType) == [0, 1, 2, 3], "a stop made of a type has it")
@@ -100,6 +111,117 @@ private func tabStops() {
           "justified and natural stops are of the left type")
     check(NSTextTab.columnTerminators(for: Locale(identifier: "en_US")).contains(".") && NSTextTab.columnTerminators(for: Locale(identifier: "de_DE")).contains(","),
           "a locale's column terminators are its decimal separator")
+}
+
+/// A new style, changed.
+private func made(_ change: (NSMutableParagraphStyle) -> Void) -> NSMutableParagraphStyle {
+    let style = NSMutableParagraphStyle()
+    change(style)
+    return style
+}
+
+/// The tightening factor a style's archive holds, or nil when it holds none.
+private func writtenFactor(_ style: NSParagraphStyle) -> Float? { (archived(style)["NSTighteningFactorForTruncation"] as? NSNumber)?.floatValue }
+
+/// Whether a style's archive says it allows the default tightening.
+private func writtenAllows(_ style: NSParagraphStyle) -> Bool { archived(style)["NSAllowsTighteningForTruncation"] as? Int == 1 }
+
+// The tightening factor and the default tightening, as observed on macOS 27.0 and Mac Catalyst 27.0. The two
+// differ in the factor a style has that was given none, 0 under AppKit and 0.05 under UIKit, and in that a
+// factor of 0 under AppKit is not told from none.
+private func tightening() {
+    let uikit = ProcessInfo.processInfo.isMacCatalystApp
+    let usual: Float = uikit ? 0.05 : 0
+    let new = NSParagraphStyle()
+
+    let off = made { $0.tighteningFactorForTruncation = 0 }
+    check(!off.allowsDefaultTighteningForTruncation && off.tighteningFactorForTruncation == 0 && !off.isEqual(new), "a factor of 0 stops the default tightening")
+    check(!writtenAllows(off) && writtenFactor(off) == (uikit ? 0 : nil), "a factor of 0 is written under UIKit only: \(String(describing: writtenFactor(off)))")
+    let set = made { $0.tighteningFactorForTruncation = 0.2 }
+    check(set.allowsDefaultTighteningForTruncation && writtenAllows(set) && writtenFactor(set) == 0.2 && !set.isEqual(new), "another factor leaves the default tightening and is written")
+    check(set.isEqual(made { $0.tighteningFactorForTruncation = 0.2 }) && roundTrip(set)?.isEqual(set) == true && roundTrip(set)?.tighteningFactorForTruncation == 0.2,
+          "styles with the same factor are equal, and the factor is read back")
+    let copy = set.copy() as? NSParagraphStyle
+    check(copy?.isEqual(set) == true && copy.flatMap(writtenFactor) == 0.2 && (copy?.mutableCopy() as? NSParagraphStyle).flatMap(writtenFactor) == 0.2, "copies keep the factor")
+    let neither = made { $0.allowsDefaultTighteningForTruncation = false; $0.tighteningFactorForTruncation = 0.2 }
+    check(!neither.allowsDefaultTighteningForTruncation && !writtenAllows(neither) && writtenFactor(neither) == 0.2 && !neither.isEqual(set), "a factor does not bring the default tightening back")
+    let again = made { $0.tighteningFactorForTruncation = 0; $0.allowsDefaultTighteningForTruncation = true }
+    check(again.allowsDefaultTighteningForTruncation && again.tighteningFactorForTruncation == 0 && writtenAllows(again), "the default tightening can be allowed again after a factor of 0")
+    check(again.isEqual(new) == !uikit && writtenFactor(again) == (uikit ? 0 : nil), "the style is then a new one's equal under AppKit, where 0 is the factor of a new one")
+    let same = made { $0.tighteningFactorForTruncation = $0.tighteningFactorForTruncation }
+    check(same.tighteningFactorForTruncation == usual && same.allowsDefaultTighteningForTruncation == uikit && !same.isEqual(new) && writtenFactor(same) == (uikit ? usual : nil),
+          "a style given the factor it has is not equal to a new one: \(String(describing: writtenFactor(same)))")
+    let unallowed = made { $0.allowsDefaultTighteningForTruncation = false }
+    check(unallowed.tighteningFactorForTruncation == usual && writtenFactor(unallowed) == nil && !writtenAllows(unallowed) && !unallowed.isEqual(new), "not allowing the default tightening leaves the factor")
+    check(unallowed.isEqual(off) == !uikit, "under AppKit a factor of 0 and no default tightening are the same")
+    check(made { $0.allowsDefaultTighteningForTruncation = false; $0.allowsDefaultTighteningForTruncation = true }.isEqual(new), "allowing it again gives a new style's equal")
+
+    // Under UIKit the first of some values makes a style keep the usual factor as its own.
+    let keeping: [(String, (NSMutableParagraphStyle) -> Void)] = [
+        ("a paragraph spacing before", { $0.paragraphSpacingBefore = 2 }), ("a hyphenation factor", { $0.hyphenationFactor = 0.5 }),
+        ("default hyphenation", { $0.usesDefaultHyphenation = true }), ("a heading level", { $0.headerLevel = 2 }), ("a line break strategy", { $0.lineBreakStrategy = 1 }),
+        ("lists", { $0.textLists = [] }), ("blocks", { $0.textBlocks = [] })]
+    for (name, change) in keeping {
+        let style = made(change)
+        check(writtenFactor(style) == (uikit ? usual : nil) && style.tighteningFactorForTruncation == usual && style.allowsDefaultTighteningForTruncation && roundTrip(style)?.isEqual(style) == true,
+              "a style given \(name) writes the usual factor under UIKit: \(String(describing: writtenFactor(style)))")
+    }
+    let leaving: [(String, (NSMutableParagraphStyle) -> Void)] = [
+        ("a line spacing", { $0.lineSpacing = 3 }), ("a paragraph spacing", { $0.paragraphSpacing = 3 }), ("an indent", { $0.headIndent = 3 }), ("a line height", { $0.minimumLineHeight = 3 }),
+        ("a line break mode", { $0.lineBreakMode = 4 }), ("a direction", { $0.baseWritingDirection = 1 }), ("a tab interval", { $0.defaultTabInterval = 3 }), ("no stops", { $0.tabStops = [] }),
+        ("no hyphenation factor", { $0.hyphenationFactor = 0 }), ("no paragraph spacing before", { $0.paragraphSpacingBefore = 0 }), ("no heading level", { $0.headerLevel = 0 }),
+        ("no line break strategy", { $0.lineBreakStrategy = 0 }), ("no default hyphenation", { $0.usesDefaultHyphenation = false }), ("no lists", { $0.textLists = nil })]
+    for (name, change) in leaving {
+        check(writtenFactor(made(change)) == nil, "a style given \(name) writes no factor")
+    }
+    let back = made { $0.hyphenationFactor = 0.5; $0.hyphenationFactor = 0 }
+    check(back.isEqual(new) == !uikit && writtenFactor(back) == (uikit ? usual : nil), "the factor a style came to keep stays when the value goes")
+    check(writtenFactor(made { $0.tighteningFactorForTruncation = 0.2; $0.hyphenationFactor = 0.5 }) == 0.2, "a factor that was set is not replaced by the usual one")
+
+    // Archives: the factor is the usual one when none is written, and a style read with one of the values above
+    // and no factor keeps none, whatever it is given later.
+    let none = unarchived(NSParagraphStyle.self) { _ in }
+    check(none?.tighteningFactorForTruncation == usual && none.flatMap(writtenFactor) == nil, "an archive with no factor has the usual one, and writes none")
+    let read = unarchived(NSParagraphStyle.self) { $0.encode(Float(0.3), forKey: "NSTighteningFactorForTruncation") }
+    check(read?.tighteningFactorForTruncation == 0.3 && read?.allowsDefaultTighteningForTruncation == false && read.flatMap(writtenFactor) == 0.3, "an archive's factor is read, and written again")
+    let both = unarchived(NSParagraphStyle.self) {
+        $0.encode(Float(0), forKey: "NSTighteningFactorForTruncation")
+        $0.encode(1, forKey: "NSAllowsTighteningForTruncation")
+    }
+    check(both?.tighteningFactorForTruncation == 0 && both?.allowsDefaultTighteningForTruncation == true && both.flatMap(writtenFactor) == (uikit ? 0 : nil),
+          "an archive's factor of 0 leaves the default tightening it allows")
+    let plain = unarchived(NSParagraphStyle.self) { _ in }?.mutableCopy() as? NSMutableParagraphStyle
+    plain?.hyphenationFactor = 0.7
+    check(plain.flatMap(writtenFactor) == (uikit ? usual : nil), "a style read with none of the values comes to keep the usual factor as a new one does")
+    let hyphenated = unarchived(NSParagraphStyle.self) { $0.encode(Float(0.5), forKey: "NSHyphenationFactor") }?.mutableCopy() as? NSMutableParagraphStyle
+    check(hyphenated?.hyphenationFactor == 0.5 && hyphenated.flatMap(writtenFactor) == nil, "a style read with a hyphenation factor and no tightening factor writes none")
+    hyphenated?.hyphenationFactor = 0.7
+    hyphenated?.lineBreakStrategy = 1
+    check(hyphenated.flatMap(writtenFactor) == nil, "and writes none when it is given other values")
+}
+
+// The arrays of lists and blocks, as observed on macOS 27.0 and Mac Catalyst 27.0.
+private func listsAndBlocks() {
+    let uikit = ProcessInfo.processInfo.isMacCatalystApp
+    let new = NSParagraphStyle()
+    let listed = made { $0.textLists = [] }
+    check(listed.textLists.isEmpty && archived(listed)["NSTextLists"] != nil && archived(new)["NSTextLists"] == nil, "an empty array of lists is written, and a new style writes none")
+    check(listed.isEqual(new) == !uikit, "no lists are a new style's, but for the factor a UIKit style then keeps")
+    let blocked = made { $0.textBlocks = [] }
+    check(blocked.textBlocks.isEmpty && archived(blocked)["NSTextBlocks"] != nil && !blocked.isEqual(new) && !blocked.isEqual(listed), "a style given no blocks is not equal to one given no array")
+    check(blocked.isEqual(made { $0.textBlocks = [] }) && roundTrip(blocked)?.isEqual(blocked) == true && archived(roundTrip(blocked) ?? new)["NSTextBlocks"] != nil,
+          "styles given no blocks are equal, and the empty array is read back")
+    let both = made { $0.textLists = []; $0.textBlocks = [] }
+    check(both.isEqual(blocked), "lists given as none change no equality")
+    let cleared = made { $0.textBlocks = []; $0.textBlocks = nil }
+    check(cleared.textBlocks.isEmpty && archived(cleared)["NSTextBlocks"] == nil && cleared.isEqual(new) == !uikit, "nil takes the array of blocks away")
+    let taken = NSMutableParagraphStyle()
+    taken.setParagraphStyle(new)
+    check(archived(taken)["NSTextLists"] != nil && archived(taken)["NSTextBlocks"] != nil && !taken.isEqual(new) && taken.isEqual(both),
+          "a style that took a new one's values has empty arrays of lists and blocks")
+    let source = made { $0.textLists = []; $0.textBlocks = []; $0.tighteningFactorForTruncation = 0.2; $0.lineSpacing = 3 }
+    taken.setParagraphStyle(source)
+    check(taken.isEqual(source) && taken.lineSpacing == 3 && taken.tighteningFactorForTruncation == 0.2, "and is equal to a style that has both arrays")
 }
 
 private func styleArchives() {
