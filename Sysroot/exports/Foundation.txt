@@ -2,8 +2,11 @@
 # the sysroot binds to. Written by Scripts/sysroot-exports.py; see Sysroot/README.md.
 #
 # library <install name> <current version> <compatibility version> [<umbrella>]
+# reexport <install name of a library in another list>
 # <install name> <kind> <symbol> [<the one architecture that has it>]
 library /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation 5027.2.9 300
+reexport /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+reexport /usr/lib/libobjc.A.dylib
 /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSAMPMDesignation
 /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSAllHashTableObjects
 /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSAllMapTableKeys
