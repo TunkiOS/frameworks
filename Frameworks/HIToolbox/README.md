@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 652 functions declared in the current SDK: those returning `OSStatus`
+- 631 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,130 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,151 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -1037,6 +1037,33 @@ size, are first wanted.
 Scraps live in the process: nothing is shared with other programs yet.
 `TranslateScrap` is not written.
 
+### Help Manager
+
+Help tags are kept and read back; none is drawn, and nothing shows one
+when the mouse rests. `HelpTags.swift` in the private module has the
+record's layout and the settings.
+
+- content: `HMSetControlHelpContent`, `HMGetControlHelpContent`,
+  `HMSetWindowHelpContent`, `HMGetWindowHelpContent`,
+  `HMSetMenuItemHelpContent` and `HMGetMenuItemHelpContent`, where item 0
+  is the menu's title. A Core Foundation string a record names is
+  retained while the record is kept;
+- content procedures: the four `HMInstall…ContentCallback` calls and the
+  four `HMGet…ContentCallback` calls. The procedures are never called;
+- settings: `HMAreHelpTagsDisplayed`, `HMSetHelpTagsDisplayed`,
+  `HMSetTagDelay`, `HMGetTagDelay`;
+- `HMDisplayTag`, `HMHideTag`, `HMHideTagWithOptions`: the tag is taken as
+  up or down, and that is all.
+
+Guesses: reading the tag of something that was given none answers a record
+with no content; the tag delay is 0 until it is set; an item past the
+menu's last is a parameter error. The strings a tag names stay retained
+when the control, window or menu that has the tag goes.
+
+Not yet written: `HMGetHelpMenu`, and `HMSetMenuHelpFromBalloonRsrc` and
+`HMSetDialogHelpFromBalloonRsrc`, which read resource formats not
+described in the sources used here.
+
 ### Universal procedure pointers
 
 `Sources/UPP32.c` has the `New…UPP`, `Dispose…UPP` and `Invoke…UPP` calls
@@ -1064,7 +1091,7 @@ and regenerates.
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 193 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
-| Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
+| Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 74 (see [Dialog Manager](#dialog-manager) and [Help Manager](#help-manager)) |
 | Appearance | Appearance | about 29 (see [Appearance Manager](#appearance-manager)) |
 | Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 200 (see [Original Event Manager](#original-event-manager), [Scrap Manager](#scrap-manager) and [Drag Manager](#drag-manager)) |
 | Undeclared | no header of the current SDK | 720 |

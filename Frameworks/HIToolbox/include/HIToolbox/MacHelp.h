@@ -351,6 +351,75 @@ enum {
     kHMHideTagImmediately = 1 << 1
 };
 
+#if !__LP64__
+
+// The Help Manager's help tags of the 32-bit Toolbox.
+
+/// Gives a control the help tag it is to show.
+extern OSStatus HMSetControlHelpContent(ControlRef inControl, const HMHelpContentRec *inContent);
+
+/// Reads the help tag a control was given.
+extern OSStatus HMGetControlHelpContent(ControlRef inControl, HMHelpContentRec *outContent);
+
+/// Gives a window the help tag it is to show.
+extern OSStatus HMSetWindowHelpContent(WindowRef inWindow, const HMHelpContentRec *inContent);
+
+/// Reads the help tag a window was given.
+extern OSStatus HMGetWindowHelpContent(WindowRef inWindow, HMHelpContentRec *outContent);
+
+/// Gives a menu item, or the menu's title for item 0, its help tag.
+extern OSStatus HMSetMenuItemHelpContent(MenuRef inMenu, MenuItemIndex inItem, const HMHelpContentRec *inContent);
+
+/// Reads the help tag of a menu item or title.
+extern OSStatus HMGetMenuItemHelpContent(MenuRef inMenu, MenuItemIndex inItem, HMHelpContentRec *outContent);
+
+/// Names the procedure that supplies a control's help tag when it is wanted.
+extern OSStatus HMInstallControlContentCallback(ControlRef inControl, HMControlContentUPP inContentUPP);
+
+/// Names the procedure that supplies a window's help tag when it is wanted.
+extern OSStatus HMInstallWindowContentCallback(WindowRef inWindow, HMWindowContentUPP inContentUPP);
+
+/// Names the procedure that supplies a menu title's help tag when it is wanted.
+extern OSStatus HMInstallMenuTitleContentCallback(MenuRef inMenu, HMMenuTitleContentUPP inContentUPP);
+
+/// Names the procedure that supplies the help tags of a menu's items.
+extern OSStatus HMInstallMenuItemContentCallback(MenuRef inMenu, HMMenuItemContentUPP inContentUPP);
+
+/// Reads a control's help tag procedure.
+extern OSStatus HMGetControlContentCallback(ControlRef inControl, HMControlContentUPP *outContentUPP);
+
+/// Reads a window's help tag procedure.
+extern OSStatus HMGetWindowContentCallback(WindowRef inWindow, HMWindowContentUPP *outContentUPP);
+
+/// Reads a menu title's help tag procedure.
+extern OSStatus HMGetMenuTitleContentCallback(MenuRef inMenu, HMMenuTitleContentUPP *outContentUPP);
+
+/// Reads the help tag procedure of a menu's items.
+extern OSStatus HMGetMenuItemContentCallback(MenuRef inMenu, HMMenuItemContentUPP *outContentUPP);
+
+/// Whether help tags are on.
+extern Boolean HMAreHelpTagsDisplayed(void);
+
+/// Turns help tags on or off for the program.
+extern OSStatus HMSetHelpTagsDisplayed(Boolean inDisplayTags);
+
+/// Sets how long the mouse rests before a tag shows.
+extern OSStatus HMSetTagDelay(Duration inDelay);
+
+/// Reads how long the mouse rests before a tag shows.
+extern OSStatus HMGetTagDelay(Duration *outDelay);
+
+/// Puts a help tag up.
+extern OSStatus HMDisplayTag(const HMHelpContentRec *inContent);
+
+/// Takes the help tag down.
+extern OSStatus HMHideTag(void);
+
+/// Takes the help tag down, fading or at once.
+extern OSStatus HMHideTagWithOptions(OptionBits inOptions);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

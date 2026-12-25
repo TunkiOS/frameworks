@@ -447,30 +447,9 @@ OSStatus (HIWindowGetThemeBackground)(WindowRef inWindow, ThemeBrush *outThemeBr
 OSStatus (HIWindowReleaseCollapsedDockTileContext)(WindowRef inWindow, CGContextRef inContext) { return unimplemented; }
 OSStatus (HIWindowSetToolbarView)(WindowRef inWindow, HIViewRef inView) { return unimplemented; }
 OSStatus (HIWindowTrackProxyDrag)(WindowRef inWindow, EventRef inEvent, DragRef inDrag) { return unimplemented; }
-Boolean (HMAreHelpTagsDisplayed)(void) { HIToolboxPlaceholder(__func__); }
-OSStatus (HMDisplayTag)(const HMHelpContentRec *inContent) { return unimplemented; }
-OSStatus (HMGetControlContentCallback)(ControlRef inControl, HMControlContentUPP *outContentUPP) { return unimplemented; }
-OSStatus (HMGetControlHelpContent)(ControlRef inControl, HMHelpContentRec *outContent) { return unimplemented; }
 OSStatus (HMGetHelpMenu)(MenuRef *outHelpMenu, MenuItemIndex *outFirstCustomItemIndex) { return unimplemented; }
-OSStatus (HMGetMenuItemContentCallback)(MenuRef inMenu, HMMenuItemContentUPP *outContentUPP) { return unimplemented; }
-OSStatus (HMGetMenuItemHelpContent)(MenuRef inMenu, MenuItemIndex inItem, HMHelpContentRec *outContent) { return unimplemented; }
-OSStatus (HMGetMenuTitleContentCallback)(MenuRef inMenu, HMMenuTitleContentUPP *outContentUPP) { return unimplemented; }
-OSStatus (HMGetTagDelay)(Duration *outDelay) { return unimplemented; }
-OSStatus (HMGetWindowContentCallback)(WindowRef inWindow, HMWindowContentUPP *outContentUPP) { return unimplemented; }
-OSStatus (HMGetWindowHelpContent)(WindowRef inWindow, HMHelpContentRec *outContent) { return unimplemented; }
-OSStatus (HMHideTag)(void) { return unimplemented; }
-OSStatus (HMHideTagWithOptions)(OptionBits inOptions) { return unimplemented; }
-OSStatus (HMInstallControlContentCallback)(ControlRef inControl, HMControlContentUPP inContentUPP) { return unimplemented; }
-OSStatus (HMInstallMenuItemContentCallback)(MenuRef inMenu, HMMenuItemContentUPP inContentUPP) { return unimplemented; }
-OSStatus (HMInstallMenuTitleContentCallback)(MenuRef inMenu, HMMenuTitleContentUPP inContentUPP) { return unimplemented; }
-OSStatus (HMInstallWindowContentCallback)(WindowRef inWindow, HMWindowContentUPP inContentUPP) { return unimplemented; }
-OSStatus (HMSetControlHelpContent)(ControlRef inControl, const HMHelpContentRec *inContent) { return unimplemented; }
 OSStatus (HMSetDialogHelpFromBalloonRsrc)(DialogRef inDialog, SInt16 inHdlgRsrcID, SInt16 inItemStart) { return unimplemented; }
-OSStatus (HMSetHelpTagsDisplayed)(Boolean inDisplayTags) { return unimplemented; }
 OSStatus (HMSetMenuHelpFromBalloonRsrc)(MenuRef inMenu, SInt16 inHmnuRsrcID) { return unimplemented; }
-OSStatus (HMSetMenuItemHelpContent)(MenuRef inMenu, MenuItemIndex inItem, const HMHelpContentRec *inContent) { return unimplemented; }
-OSStatus (HMSetTagDelay)(Duration inDelay) { return unimplemented; }
-OSStatus (HMSetWindowHelpContent)(WindowRef inWindow, const HMHelpContentRec *inContent) { return unimplemented; }
 OSStatus (HandleControlContextualMenuClick)(ControlRef inControl, Point inWhere, Boolean *menuDisplayed) { return unimplemented; }
 OSStatus (HandleControlDragReceive)(ControlRef inControl, DragReference inDrag) { return unimplemented; }
 OSStatus (HandleControlDragTracking)(ControlRef inControl, DragTrackingMessage inMessage, DragReference inDrag, Boolean *outLikesDrag) { return unimplemented; }

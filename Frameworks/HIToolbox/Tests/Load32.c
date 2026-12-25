@@ -223,12 +223,22 @@ static Boolean takeItem(DialogRef dialog, EventRecord *event, DialogItemIndex *i
 }
 #endif
 
+#if !defined(__LP64__)
+// A help tag procedure to install and read back; nothing calls it.
+static OSStatus noHelp(ControlRef control, Point mouse, HMContentRequest request, HMContentProvidedType *provided,
+                       HMHelpContentRec *content) {
+    (void)control; (void)mouse; (void)request; (void)content;
+    *provided = kHMContentNotProvided;
+    return 0;
+}
+#endif
+
 int main(int argc, char **argv) {
     (void)argc;
     int failures = 0;
-    OSStatus status = HMHideTag();
+    OSStatus status = HMSetDialogHelpFromBalloonRsrc(NULL, 0, 0);
     if (status != -4) {
-        printf("HMHideTag: %d, expected unimpErr\n", (int)status);
+        printf("HMSetDialogHelpFromBalloonRsrc: %d, expected unimpErr\n", (int)status);
         failures++;
     }
     if (kHIViewWindowZoomBoxID.signature != 0) {
@@ -1948,6 +1958,74 @@ int main(int argc, char **argv) {
         }
         if (partShape) DisposeRgn(partShape);
         if (queryWindow) DisposeWindow(queryWindow);
+    }
+    {
+        // Help tags: what a control, a window and a menu item are given is
+        // read back, and the settings are kept.
+        Rect helpContent = { 90, 90, 300, 400 }, helpBounds = { 10, 10, 30, 110 };
+        WindowRef helpWindow = NULL;
+        ControlRef helpButton = NULL;
+        MenuRef helpMenu = NewMenu(141, (ConstStr255Param)"\004Tags");
+        HMHelpContentRec given, read;
+        HMControlContentUPP installed = NULL;
+        Duration delay = -1;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &helpContent, &helpWindow);
+        CreatePushButtonControl(helpWindow, &helpBounds, CFSTR("Help"), &helpButton);
+        AppendMenuItemTextWithCFString(helpMenu, CFSTR("First"), 0, 0, NULL);
+        memset(&given, 0, sizeof given);
+        memset(&read, 0xEE, sizeof read);
+        given.version = kMacHelpVersion;
+        given.tagSide = kHMOutsideBottomLeftAligned;
+        given.content[kHMMinimumContentIndex].contentType = kHMPascalStrContent;
+        memcpy(given.content[kHMMinimumContentIndex].u.tagString, "\010Press me", 9);
+        given.content[kHMMaximumContentIndex].contentType = kHMNoContent;
+        if (sizeof given != 534
+            || HMGetControlHelpContent(helpButton, &read) != noError || read.version != kMacHelpVersion
+            || read.content[kHMMinimumContentIndex].contentType != kHMNoContent
+            || read.content[kHMMaximumContentIndex].contentType != kHMNoContent) {
+            printf("HMGetControlHelpContent: a control with no tag has one\n");
+            failures++;
+        }
+        if (HMSetControlHelpContent(helpButton, &given) != noError
+            || HMGetControlHelpContent(helpButton, &read) != noError || memcmp(&given, &read, sizeof given) != 0
+            || HMSetControlHelpContent(helpButton, NULL) != parameterError
+            || HMSetControlHelpContent(NULL, &given) == noError) {
+            printf("HMSetControlHelpContent: the tag was not kept\n");
+            failures++;
+        }
+        given.tagSide = kHMOutsideTopCenterAligned;
+        memset(&read, 0, sizeof read);
+        if (HMSetWindowHelpContent(helpWindow, &given) != noError
+            || HMGetWindowHelpContent(helpWindow, &read) != noError || read.tagSide != kHMOutsideTopCenterAligned
+            || HMGetControlHelpContent(helpButton, &read) != noError || read.tagSide != kHMOutsideBottomLeftAligned) {
+            printf("HMSetWindowHelpContent: the tag was not kept\n");
+            failures++;
+        }
+        given.tagSide = kHMOutsideRightCenterAligned;
+        if (HMSetMenuItemHelpContent(helpMenu, 1, &given) != noError
+            || HMGetMenuItemHelpContent(helpMenu, 1, &read) != noError || read.tagSide != kHMOutsideRightCenterAligned
+            || HMGetMenuItemHelpContent(helpMenu, 0, &read) != noError
+            || read.content[kHMMinimumContentIndex].contentType != kHMNoContent
+            || HMSetMenuItemHelpContent(helpMenu, 2, &given) != parameterError) {
+            printf("HMSetMenuItemHelpContent: the tag was not kept\n");
+            failures++;
+        }
+        if (HMGetControlContentCallback(helpButton, &installed) != noError || installed != NULL
+            || HMInstallControlContentCallback(helpButton, noHelp) != noError
+            || HMGetControlContentCallback(helpButton, &installed) != noError || installed != noHelp) {
+            printf("HMInstallControlContentCallback: the procedure was not kept\n");
+            failures++;
+        }
+        if (!HMAreHelpTagsDisplayed() || HMSetHelpTagsDisplayed(false) != noError || HMAreHelpTagsDisplayed()
+            || HMSetHelpTagsDisplayed(true) != noError || !HMAreHelpTagsDisplayed()
+            || HMSetTagDelay(750) != noError || HMGetTagDelay(&delay) != noError || delay != 750
+            || HMDisplayTag(&given) != noError || HMHideTag() != noError
+            || HMHideTagWithOptions(kHMHideTagImmediately) != noError) {
+            printf("HMSetHelpTagsDisplayed: the settings are wrong\n");
+            failures++;
+        }
+        DisposeMenu(helpMenu);
+        if (helpWindow) DisposeWindow(helpWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");

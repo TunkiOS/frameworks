@@ -49,6 +49,9 @@ private func model(_ menu: OpaquePointer?) -> MenuModel? {
     menu.flatMap { MenuList.shared.model(at: UInt(bitPattern: UnsafeRawPointer($0))) }
 }
 
+/// The menu a MenuRef names, for the other managers.
+func menuModel(_ menu: OpaquePointer?) -> MenuModel? { model(menu) }
+
 private func pointer(_ model: MenuModel?) -> OpaquePointer? {
     model.flatMap { OpaquePointer(bitPattern: $0.address) }
 }
