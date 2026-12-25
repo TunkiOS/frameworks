@@ -7,31 +7,9 @@ import UIKitPrivate
 // NSAttributedString drawing, with the paragraph styles they read. Lines are
 // broken and set by Core Text; a line is as tall as the tallest of its
 // fonts' line heights (UIKitPrivate's LineMetrics), and its baseline sits
-// that height less the font's rounded descent below its top.
-
-/// A context's values, in an object of their own.
-final class DrawingContextRecord {
-    var minimumScaleFactor: CGFloat = 0
-    var totalBounds = CGRect.zero
-}
-
-@objc @implementation
-extension NSStringDrawingContext {
-    @nonobjc fileprivate let drawing = DrawingContextRecord()
-
-    @objc override init() { super.init() }
-
-    /// The smallest share of the size allowed; kept, never applied.
-    @objc var minimumScaleFactor: CGFloat {
-        get { drawing.minimumScaleFactor }
-        set { drawing.minimumScaleFactor = newValue }
-    }
-
-    /// Text is never scaled, so this is 1.
-    @objc var actualScaleFactor: CGFloat { 1 }
-    /// What the last measuring or drawing took.
-    @objc var totalBounds: CGRect { drawing.totalBounds }
-}
+// that height less the font's rounded descent below its top. What a
+// measuring or drawing took is written into the context, a class of
+// UIFoundation's; text is never scaled here, so the scale it records is 1.
 
 // MARK: - Attribute keys
 
@@ -222,7 +200,7 @@ private func measure(_ text: NSAttributedString, size: CGSize, options: NSString
         let wide = size.width > 0 && size.width < all.width ? size.width : all.width
         rect = CGRect(x: 0, y: -firstDescent(text), width: wide, height: all.height)
     }
-    context?.drawing.totalBounds = rect
+    context?._compatRecordScaleFactor(1, totalBounds: rect)
     return rect
 }
 
@@ -281,7 +259,7 @@ private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, 
         top += line.height
     }
     ctx.restoreGState()
-    context?.drawing.totalBounds = CGRect(x: 0, y: 0, width: set.width, height: set.height)
+    context?._compatRecordScaleFactor(1, totalBounds: CGRect(x: 0, y: 0, width: set.width, height: set.height))
 }
 
 // MARK: - NSString
