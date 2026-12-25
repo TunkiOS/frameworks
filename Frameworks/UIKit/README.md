@@ -491,17 +491,30 @@ What the library must keep to:
   filled in from the default attributes, border styles, the clear button and
   side views with the system's rectangles, intrinsic sizes, editing through
   `UITextInput` with its delegate, notifications and control events (a line
-  break asks the delegate to return instead of entering), secure entry drawn
-  as bullets, `-init` made through a zero frame, and a line too wide for the
-  text rectangle drawn as its paragraph style says while the field is not
-  edited: cut with an ellipsis at its tail, its head or its middle, left
-  whole, or wrapped onto the lines that fit (`LineTruncation` in
-  UIKitPrivate). The cut follows the order the characters are read in, also
-  in lines of Hebrew or Arabic letters, and the ellipsis is written as the
-  first character left out is. The first character's paragraph style stands
-  for the whole attributed text, the alignment is read from and written to
-  it, and a natural alignment sets a right-to-left line against the right
-  edge.
+  break asks the delegate to return instead of entering, and one in text
+  that is set becomes a space), secure entry drawn as a disc for each UTF-16
+  unit, at the size and in the color of the character it hides and as far
+  apart as the system sets them, `-init` made through a zero frame, and a
+  line too wide for the text rectangle drawn as its paragraph style says
+  while the field is not edited: cut with an ellipsis at its tail, its head
+  or its middle, left whole, or wrapped onto the lines that fit
+  (`LineTruncation` in UIKitPrivate). The cut follows the order the
+  characters are read in, also in lines of Hebrew or Arabic letters and
+  digits, and the ellipsis is written as the first character left out is.
+  The first character's paragraph style stands for the whole attributed
+  text, the alignment is read from and written to it, and a natural
+  alignment sets a right-to-left line against the right edge. The line is
+  centered by the height of its first character's font. With
+  `adjustsFontSizeToFitWidth` the font shrinks in whole points to no less
+  than `minimumFontSize` when the field is laid out, and `font` and the
+  attributed text report the shrunk size. A later layout goes on from that
+  size as the system's does: down where the line is too wide, unless the
+  minimum is now above it, and up by whole points to the given size where
+  there is room, to no less than the minimum; a secure field measures its
+  discs for this. The line of discs is centered by the ascent and descent
+  of the font it hides. `drawText(in:)` sets the line for
+  the field's own text rectangle moved to the origin and takes its argument
+  only for whether to draw, as the system's does.
 - `UITextView`: a scroll view over TextKit, on TextKit 2 until TextKit 1's
   layout manager is asked for, with the system's container inset and padding,
   text, fonts, colors and alignment over the whole text, typing attributes,
@@ -1223,25 +1236,50 @@ squeezes a line a little to keep a word on it when wrapping, where these lines
 break before the word; the system font is not tracked, so its
 text is a few percent narrower; a truncated line ends at a different letter.
 A text field's line is cut where the system cuts one whose paragraph style
-does not tighten. The system also squeezes the letters of a whole line that
-is up to about a twentieth too wide instead of cutting it, and tightens a cut
-line of plain text, so that one more letter may fit there; a line with a
-mark over a letter is set a few pixels lower by its `drawText(in:)`; and a
-field's line sits where its font's line height centers it, not where a
-label's rounding would. The font does not shrink to fit
-(`adjustsFontSizeToFitWidth` is kept and not used). A cut in the middle can
-keep other letters than the system where the letters after the ellipsis are
-larger than those before it (ten letters at 14 points before eight at 28, in
-90 points: the system keeps five and two, here it is four and two). A
-right-to-left line that starts with digits and is cut among them shows its
-ellipsis here; the system keeps one digit more and shows none. The system
-writes the bullets of secure entry with each character's own attributes, 9
-points apart in Menlo at 14 points; here they are in the field's font. Its
-`drawText(in:)` starts the line at the context's origin and cuts it for the
-field's own text rectangle whatever rectangle it is given, and draws nothing
-for an empty one; here the rectangle given is used. Text with a line break
-in it, and a line with letters taller than the field's font, are not drawn
-as the system draws them.
+does not tighten, and nothing is squeezed or tightened here. The system
+squeezes and tightens by amounts that belong to the font, and no rule was
+found for them: in Menlo Regular a whole line of width T is drawn in a room
+W, its letters closer, while T is at most 1.05 W, in the tail, head and
+middle modes and whatever `allowsDefaultTighteningForTruncation` says, and
+with tightening allowed the letters of a cut line are 0.03 of the font size
+closer; lines of `n` and of `H` in Menlo Bold, Courier, Monaco, Helvetica,
+Helvetica Neue, Times New Roman, Verdana and the system font are cut as soon
+as they are half a point too wide, tightening or not; and the discs of a
+secure field are 0.039 of the font size closer at 10 points, 0.034 at 14,
+0.032 at 17, 0.015 at 20 and 0.014 at 28 when their line is cut with
+tightening allowed. A line with a mark over a letter is set a few pixels
+lower by the system's `drawText(in:)`, and a field's line sits where its
+first font's line height centers it, not where a label's rounding would.
+A cut in the middle keeps the system's letters in most rooms, not all: of
+10663 rooms probed with Menlo letters of two sizes, 542 differ. The system
+lets a letter stay before the ellipsis a little before half the room holds
+it, by an amount that shrinks as more letters stay (eight letters at 28
+points before ten at 14: the first from 47.5 points where half the room
+holds it from 51, the second from 82.5 not 84.5, the third from 117, the
+fourth from 151; eighteen `n` of Helvetica at 20 points: from 60.5, 84, 107
+and 129.5 points; 26 discs of a secure field in 100 points: five and four,
+here four and five), and ten letters at 14 points before eight at 28 keep
+nine and five only from 177.5 points though they fit from 169.
+`CTLineCreateTruncatedLine` keeps the two sides equal and does not fit
+these, and a room narrower than the ellipsis was not fitted either. The discs of a secure field stand for text
+in any font but the system font where the system draws them, except that at
+some sizes (16, 20, 21, 25, 26, 30, 35, 40 and from 45 points) they are a
+pixel lower, as U+2981 in the system font is when `draw(at:)` draws it
+here; for text in the
+system font itself the system's discs are larger (7.25 points across at 17
+points, where these are 4.7) and no character was found that draws them, and
+with the ellipsis of a cut line in the system font, which is not tracked
+here, a disc more or fewer can stay. Text with U+2028 or U+2029 in it is
+drawn on two lines by the system, 16 points apart and lower than here. The
+intrinsic content size does not follow a shrunk font or the fonts of
+attributed text, and whether the font shrinks while the field is edited was
+not probed. The system takes the width of a text rectangle to a whole pixel
+before it fits the font; here it is used as it is. Text that is not secure
+is centered by `UIFont.lineHeight`, which here is the font's ascent, descent
+and leading and in the system the ascent and the descent each taken to a
+whole point (15 for Times New Roman at 14 points, here 16.1), so its line
+can lie a pixel higher or lower than the system's (`x` of Helvetica at 14
+points in a field 60 high: rows 29 to 36 there, 28 to 35 here).
 
 ## Portable Swift module
 
