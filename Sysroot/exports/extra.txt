@@ -12,8 +12,22 @@ ___cxa_atexit
 ___stack_chk_fail
 ___stack_chk_guard
 
-# Swift's concurrency runtime declares this for itself.
+# Swift's runtime, and the compiler runtime's availability check, declare
+# these for themselves.
+___progname
+__availability_version_check
+__dyld_is_objc_constant
+_csops
+_environ
+_os_system_version_get_current_version
+_pthread_key_init_np
+
+# Swift's concurrency runtime declares these for itself.
 _dispatch_async_swift_job
+_os_unfair_recursive_lock_lock_with_options
+_os_unfair_recursive_lock_unlock
+_voucher_adopt
+_voucher_copy
 
 # swift-foundation declares this for itself.
 _dyld_image_path_containing_address
