@@ -1,0 +1,13 @@
+---
+# What Swift sees of CarbonCore differently from C. These names of the
+# Collection Manager would hide the standard library's from everything that
+# imports Foundation.
+Name: CarbonCore
+Functions:
+- Name: EmptyCollection
+  SwiftPrivate: true
+- Name: FlattenCollection
+  SwiftPrivate: true
+Typedefs:
+- Name: Collection
+  Availability: nonswift
