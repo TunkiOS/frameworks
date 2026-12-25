@@ -3,212 +3,39 @@ import Foundation
 import CoreGraphics
 import QuartzCore
 
-// The description classes of a compositional layout keep their values; the layout turns them into
-// UIKitPrivate's model (`CompositionalLayout.swift`) when it is prepared, and reads the frames back.
+// The description classes of a compositional layout (sizes, items, groups, sections) are
+// CollectionViewCore's, which keeps their values. The layout turns them into UIKitPrivate's model
+// (`CompositionalLayout.swift`) when it is prepared, through their properties, and reads the frames back.
 
-@objc @implementation
 extension NSCollectionLayoutDimension {
-    @nonobjc final var kind = 2
-    @nonobjc final var value: CGFloat = 0
-
-    /// Gives a new dimension its kind and value.
-    @objc(_compatConfigureWithKind:value:) func _compatConfigure(kind: Int, value: CGFloat) {
-        self.kind = kind
-        self.value = value
-    }
-
-    /// Whether the length is a fraction of the container's width.
-    @objc var isFractionalWidth: Bool { kind == 0 }
-    /// Whether the length is a fraction of the container's height.
-    @objc var isFractionalHeight: Bool { kind == 1 }
-    /// Whether the length is in points.
-    @objc var isAbsolute: Bool { kind == 2 }
-    /// Whether the length is an estimate; a uniform one is too.
-    @objc var isEstimated: Bool { kind == 3 || kind == 4 }
-    /// Whether the length is an estimate siblings share.
-    @objc var isUniformAcrossSiblings: Bool { kind == 4 }
-    /// The fraction or the points.
-    @objc var dimension: CGFloat { value }
-
-    /// The dimension itself: it cannot change.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
-
-    @nonobjc final var model: CompositionalDimension {
-        switch kind {
-        case 0: return .fractionalWidth(value)
-        case 1: return .fractionalHeight(value)
-        case 3: return .estimated(value)
-        case 4: return .uniformAcrossSiblings(value)
-        default: return .absolute(value)
-        }
+    @nonobjc var model: CompositionalDimension {
+        if isFractionalWidth { return .fractionalWidth(dimension) }
+        if isFractionalHeight { return .fractionalHeight(dimension) }
+        if isUniformAcrossSiblings { return .uniformAcrossSiblings(dimension) }
+        if isEstimated { return .estimated(dimension) }
+        return .absolute(dimension)
     }
 }
 
-@objc @implementation
 extension NSCollectionLayoutSize {
-    @nonobjc final var width: NSCollectionLayoutDimension?
-    @nonobjc final var height: NSCollectionLayoutDimension?
-
-    /// Gives a new size its dimensions.
-    @objc(_compatConfigureWithWidth:height:) func _compatConfigure(width: NSCollectionLayoutDimension, height: NSCollectionLayoutDimension) {
-        self.width = width
-        self.height = height
-    }
-
-    /// The width.
-    @objc var widthDimension: NSCollectionLayoutDimension { width ?? .absolute(0) }
-    /// The height.
-    @objc var heightDimension: NSCollectionLayoutDimension { height ?? .absolute(0) }
-
-    /// The size itself: it cannot change.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
-
-    @nonobjc final var model: CompositionalSize {
-        CompositionalSize(width: width?.model ?? .absolute(0), height: height?.model ?? .absolute(0))
-    }
+    @nonobjc var model: CompositionalSize { CompositionalSize(width: widthDimension.model, height: heightDimension.model) }
 }
 
-@objc @implementation
 extension NSCollectionLayoutSpacing {
-    @nonobjc final var points: CGFloat = 0
-    @nonobjc final var flexible = false
-
-    /// Gives a new spacing its points and kind.
-    @objc(_compatConfigureWithSpacing:flexible:) func _compatConfigure(spacing: CGFloat, flexible: Bool) {
-        points = spacing
-        self.flexible = flexible
-    }
-
-    /// The points.
-    @objc var spacing: CGFloat { points }
-    /// Whether the spacing is a least.
-    @objc(isFlexibleSpacing) var isFlexible: Bool { flexible }
-    /// Whether the spacing is exact.
-    @objc(isFixedSpacing) var isFixed: Bool { !flexible }
-
-    /// The spacing itself: it cannot change.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
-
-    @nonobjc final var model: CompositionalSpacing { flexible ? .flexible(points) : .fixed(points) }
+    @nonobjc var model: CompositionalSpacing { isFlexible ? .flexible(spacing) : .fixed(spacing) }
 }
 
-@objc @implementation
 extension NSCollectionLayoutEdgeSpacing {
-    @nonobjc final var sides: [NSCollectionLayoutSpacing?] = [nil, nil, nil, nil]
-
-    /// Gives new edge spacing its sides.
-    @objc(_compatConfigureWithLeading:top:trailing:bottom:)
-    func _compatConfigure(leading: NSCollectionLayoutSpacing?, top: NSCollectionLayoutSpacing?, trailing: NSCollectionLayoutSpacing?,
-                          bottom: NSCollectionLayoutSpacing?) {
-        sides = [leading, top, trailing, bottom]
-    }
-
-    /// Before the item along a row.
-    @objc var leading: NSCollectionLayoutSpacing? { sides[0] }
-    /// Above the item.
-    @objc var top: NSCollectionLayoutSpacing? { sides[1] }
-    /// After the item along a row.
-    @objc var trailing: NSCollectionLayoutSpacing? { sides[2] }
-    /// Below the item.
-    @objc var bottom: NSCollectionLayoutSpacing? { sides[3] }
-
-    /// The spacing itself: it cannot change.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
-
-    @nonobjc final var model: CompositionalEdgeSpacing {
-        CompositionalEdgeSpacing(leading: sides[0]?.model, top: sides[1]?.model, trailing: sides[2]?.model, bottom: sides[3]?.model)
+    @nonobjc var model: CompositionalEdgeSpacing {
+        CompositionalEdgeSpacing(leading: leading?.model, top: top?.model, trailing: trailing?.model, bottom: bottom?.model)
     }
 }
 
-@objc @implementation
 extension NSCollectionLayoutAnchor {
-    @nonobjc final var anchorEdges: UInt = 0
-    @nonobjc final var anchorOffset = CGPoint.zero
-    @nonobjc final var fractional = false
-
-    /// Gives a new anchor its edges and offset.
-    @objc(_compatConfigureWithEdges:offset:fractional:) func _compatConfigure(edges: NSDirectionalRectEdge, offset: CGPoint, fractional: Bool) {
-        anchorEdges = edges.rawValue
-        anchorOffset = offset
-        self.fractional = fractional
-    }
-
-    /// The edges.
-    @objc var edges: NSDirectionalRectEdge { NSDirectionalRectEdge(rawValue: anchorEdges) }
-    /// The offset.
-    @objc var offset: CGPoint { anchorOffset }
-    /// Whether the offset is in points.
-    @objc var isAbsoluteOffset: Bool { !fractional }
-    /// Whether the offset is a fraction of the fastened view's size.
-    @objc var isFractionalOffset: Bool { fractional }
-
-    /// The anchor itself: it cannot change.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
-
-    @nonobjc final var model: CompositionalAnchor { CompositionalAnchor(edges: anchorEdges, offset: anchorOffset, fractional: fractional) }
-}
-
-@objc @implementation
-extension NSCollectionLayoutItem {
-    @nonobjc final var size: NSCollectionLayoutSize?
-    @nonobjc final var attached: [NSCollectionLayoutSupplementaryItem] = []
-    @nonobjc final var storedEdgeSpacing: NSCollectionLayoutEdgeSpacing?
-
-    /// Gives a new item its size and supplementary items.
-    @objc(_compatConfigureWithLayoutSize:supplementaryItems:)
-    func _compatConfigure(layoutSize: NSCollectionLayoutSize, supplementaryItems: [NSCollectionLayoutSupplementaryItem]) {
-        size = layoutSize
-        attached = supplementaryItems
-    }
-
-    /// The insets of the cell inside the item's space; none by default.
-    @objc var contentInsets = NSDirectionalEdgeInsets()
-
-    /// The spacing around the item in its group; fixed spacing of 0 on every side by default, as observed.
-    @objc var edgeSpacing: NSCollectionLayoutEdgeSpacing? {
-        get { storedEdgeSpacing ?? NSCollectionLayoutEdgeSpacing(leading: .fixed(0), top: .fixed(0), trailing: .fixed(0), bottom: .fixed(0)) }
-        set { storedEdgeSpacing = newValue }
-    }
-
-    /// The item's size.
-    @objc var layoutSize: NSCollectionLayoutSize { size ?? NSCollectionLayoutSize(widthDimension: .absolute(0), heightDimension: .absolute(0)) }
-
-    /// The supplementary views fastened to the item.
-    @objc var supplementaryItems: [NSCollectionLayoutSupplementaryItem] { attached }
-
-    /// A copy with the same values.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
-        let copy = (type(of: self) as NSObject.Type).init() as! NSCollectionLayoutItem
-        copy.takeItemValues(of: self)
-        return copy
-    }
+    @nonobjc var model: CompositionalAnchor { CompositionalAnchor(edges: edges.rawValue, offset: offset, fractional: isFractionalOffset) }
 }
 
 extension NSCollectionLayoutItem {
-    @nonobjc func takeItemValues(of other: NSCollectionLayoutItem) {
-        size = other.size
-        attached = other.attached
-        contentInsets = other.contentInsets
-        storedEdgeSpacing = other.storedEdgeSpacing
-        if let group = self as? NSCollectionLayoutGroup, let source = other as? NSCollectionLayoutGroup {
-            group.groupValues = source.groupValues
-            group.storedSpacing = source.storedSpacing
-        }
-        if let supplementary = self as? NSCollectionLayoutSupplementaryItem, let source = other as? NSCollectionLayoutSupplementaryItem {
-            supplementary.supplementaryValues = source.supplementaryValues
-            supplementary.zIndex = source.zIndex
-        }
-        if let boundary = self as? NSCollectionLayoutBoundarySupplementaryItem, let source = other as? NSCollectionLayoutBoundarySupplementaryItem {
-            boundary.boundaryValues = source.boundaryValues
-            boundary.extendsBoundary = source.extendsBoundary
-            boundary.pinToVisibleBounds = source.pinToVisibleBounds
-        }
-        if let decoration = self as? NSCollectionLayoutDecorationItem, let source = other as? NSCollectionLayoutDecorationItem {
-            decoration.decorationKind = source.decorationKind
-            decoration.zIndex = source.zIndex
-        }
-    }
-
     @nonobjc var insetsModel: CompositionalInsets {
         CompositionalInsets(top: contentInsets.top, leading: contentInsets.leading, bottom: contentInsets.bottom, trailing: contentInsets.trailing)
     }
@@ -216,17 +43,16 @@ extension NSCollectionLayoutItem {
     /// The item's part of a layout model; a custom group's block is called with an environment for
     /// its container.
     @nonobjc func node(environment: CompositionalEnvironment) -> CompositionalNode {
-        let supplementaries = attached.map(\.supplementaryModel)
+        let supplementaries = supplementaryItems.map(\.supplementaryModel)
         guard let group = self as? NSCollectionLayoutGroup else {
-            return CompositionalNode(arrangement: .item, size: layoutSize.model, contentInsets: insetsModel, edgeSpacing: storedEdgeSpacing?.model,
+            return CompositionalNode(arrangement: .item, size: layoutSize.model, contentInsets: insetsModel, edgeSpacing: edgeSpacing?.model,
                                      supplementaries: supplementaries)
         }
-        let values = group.groupValues
         let arrangement: CompositionalNode.Arrangement
-        switch values.arrangement {
+        switch group._compatArrangement {
         case 1: arrangement = .vertical
         case 2:
-            let provider = values.provider
+            let provider = group._compatItemProvider
             arrangement = .custom({ size in
                 guard let provider else { return [] }
                 let made = provider(environment.with(containerSize: size))
@@ -234,245 +60,33 @@ extension NSCollectionLayoutItem {
             })
         default: arrangement = .horizontal
         }
-        return CompositionalNode(arrangement: arrangement, size: layoutSize.model, contentInsets: insetsModel, edgeSpacing: storedEdgeSpacing?.model,
-                                 supplementaries: group.supplementaryItems.map(\.supplementaryModel),
-                                 subitems: values.subitems.map { $0.node(environment: environment) },
-                                 equalCount: values.countKind == 1 ? values.count : nil, repeatCount: values.countKind == 2 ? values.count : nil,
-                                 interItemSpacing: group.storedSpacing?.model)
+        let count = group._compatCount, countKind = group._compatCountKind
+        return CompositionalNode(arrangement: arrangement, size: layoutSize.model, contentInsets: insetsModel, edgeSpacing: edgeSpacing?.model,
+                                 supplementaries: supplementaries,
+                                 subitems: group.subitems.map { $0.node(environment: environment) },
+                                 equalCount: countKind == 1 ? count : nil, repeatCount: countKind == 2 ? count : nil,
+                                 interItemSpacing: group.interItemSpacing?.model)
     }
-}
-
-/// What a group was made with.
-struct GroupValues {
-    var arrangement = 0
-    var subitems: [NSCollectionLayoutItem] = []
-    var count = 0
-    var countKind = 0
-    var provider: NSCollectionLayoutGroupCustomItemProvider?
-}
-
-@objc @implementation
-extension NSCollectionLayoutGroup {
-    @nonobjc final var groupValues = GroupValues()
-    @nonobjc final var groupSupplementaries: [NSCollectionLayoutSupplementaryItem]?
-    @nonobjc final var storedSpacing: NSCollectionLayoutSpacing?
-
-    /// Gives a new group its arrangement, children and count.
-    @objc(_compatConfigureWithArrangement:subitems:count:countKind:itemProvider:)
-    func _compatConfigure(arrangement: Int, subitems: [NSCollectionLayoutItem], count: Int, countKind: Int,
-                          itemProvider: NSCollectionLayoutGroupCustomItemProvider?) {
-        groupValues = GroupValues(arrangement: arrangement, subitems: subitems, count: count, countKind: countKind, provider: itemProvider)
-    }
-
-    /// The supplementary views fastened to the group.
-    @objc open override var supplementaryItems: [NSCollectionLayoutSupplementaryItem] {
-        get { groupSupplementaries ?? super.supplementaryItems }
-        set { groupSupplementaries = newValue }
-    }
-
-    /// The space between the group's children; fixed spacing of 0 by default, as observed.
-    @objc var interItemSpacing: NSCollectionLayoutSpacing? {
-        get { storedSpacing ?? .fixed(0) }
-        set { storedSpacing = newValue }
-    }
-
-    /// The group's children.
-    @objc var subitems: [NSCollectionLayoutItem] { groupValues.subitems }
-
-    /// A text picture of the group: its kind, size and children, one to a line.
-    @objc func visualDescription() -> String {
-        func line(_ item: NSCollectionLayoutItem, depth: Int) -> [String] {
-            let pad = String(repeating: "  ", count: depth)
-            let size = item.layoutSize
-            func text(_ d: NSCollectionLayoutDimension) -> String {
-                switch d.kind {
-                case 0: return "\(d.value)w"
-                case 1: return "\(d.value)h"
-                case 3: return "~\(d.value)"
-                case 4: return "~=\(d.value)"
-                default: return "\(d.value)"
-                }
-            }
-            let dimensions = "\(text(size.widthDimension)) x \(text(size.heightDimension))"
-            guard let group = item as? NSCollectionLayoutGroup else { return ["\(pad)item \(dimensions)"] }
-            let name = ["horizontal", "vertical", "custom"][min(max(group.groupValues.arrangement, 0), 2)]
-            return ["\(pad)\(name) group \(dimensions)"] + group.groupValues.subitems.flatMap { line($0, depth: depth + 1) }
-        }
-        return line(self, depth: 0).joined(separator: "\n")
-    }
-}
-
-/// A supplementary item's own values.
-struct SupplementaryValues {
-    var kind = ""
-    var containerAnchor: NSCollectionLayoutAnchor?
-    var itemAnchor: NSCollectionLayoutAnchor?
-}
-
-@objc @implementation
-extension NSCollectionLayoutSupplementaryItem {
-    @nonobjc final var supplementaryValues = SupplementaryValues()
-
-    /// Gives a new supplementary item its kind and anchors.
-    @objc(_compatConfigureWithElementKind:containerAnchor:itemAnchor:)
-    func _compatConfigure(elementKind: String, containerAnchor: NSCollectionLayoutAnchor?, itemAnchor: NSCollectionLayoutAnchor?) {
-        supplementaryValues = SupplementaryValues(kind: elementKind, containerAnchor: containerAnchor, itemAnchor: itemAnchor)
-    }
-
-    /// The view's place among overlapping elements; 1 by default, as observed.
-    @objc var zIndex = 1
-
-    /// The view's kind.
-    @objc var elementKind: String { supplementaryValues.kind }
-
-    /// The point of the item the view is fastened to.
-    @objc var containerAnchor: NSCollectionLayoutAnchor { supplementaryValues.containerAnchor ?? .init(edges: []) }
-
-    /// The point of the view that is fastened.
-    @objc var itemAnchor: NSCollectionLayoutAnchor? { supplementaryValues.itemAnchor }
 }
 
 extension NSCollectionLayoutSupplementaryItem {
+    /// The view's part of a layout model. A boundary item has no container anchor, which then counts as one on no edge.
     @nonobjc var supplementaryModel: CompositionalSupplementary {
-        CompositionalSupplementary(size: layoutSize.model, kind: elementKind, containerAnchor: containerAnchor.model, itemAnchor: itemAnchor?.model,
-                                   zIndex: zIndex)
+        let container = unsafeBitCast(containerAnchor, to: NSCollectionLayoutAnchor?.self)?.model ?? CompositionalAnchor(edges: 0, offset: .zero, fractional: false)
+        return CompositionalSupplementary(size: layoutSize.model, kind: elementKind, containerAnchor: container, itemAnchor: itemAnchor?.model, zIndex: zIndex)
     }
-}
-
-@objc @implementation
-extension NSCollectionLayoutBoundarySupplementaryItem {
-    @nonobjc final var boundaryValues: (alignment: Int, offset: CGPoint) = (0, .zero)
-
-    /// Gives a new boundary item its alignment and offset.
-    @objc(_compatConfigureWithAlignment:offset:) func _compatConfigure(alignment: NSRectAlignment, offset: CGPoint) {
-        boundaryValues = (alignment.rawValue, offset)
-    }
-
-    /// Whether the view moves the content after it; YES by default.
-    @objc var extendsBoundary = true
-
-    /// Whether the view stays in sight while its section is; NO by default.
-    @objc var pinToVisibleBounds = false
-
-    /// The edge or corner the view is on.
-    @objc var alignment: NSRectAlignment { NSRectAlignment(rawValue: boundaryValues.alignment) ?? .none }
-
-    /// The view's offset from its place.
-    @objc var offset: CGPoint { boundaryValues.offset }
 }
 
 extension NSCollectionLayoutBoundarySupplementaryItem {
     @nonobjc var boundaryModel: CompositionalBoundary {
-        CompositionalBoundary(size: layoutSize.model, kind: elementKind, alignment: boundaryValues.alignment, offset: boundaryValues.offset,
+        CompositionalBoundary(size: layoutSize.model, kind: elementKind, alignment: alignment.rawValue, offset: offset,
                               extendsBoundary: extendsBoundary, pinToVisibleBounds: pinToVisibleBounds, zIndex: zIndex)
-    }
-}
-
-@objc @implementation
-extension NSCollectionLayoutDecorationItem {
-    @nonobjc final var decorationKind = ""
-
-    /// Gives a new decoration item its kind.
-    @objc(_compatConfigureWithElementKind:) func _compatConfigure(elementKind: String) {
-        decorationKind = elementKind
-    }
-
-    /// The view's place among overlapping elements; 0 by default.
-    @objc var zIndex = 0
-
-    /// The view's kind.
-    @objc var elementKind: String { decorationKind }
-}
-
-@objc @implementation
-extension NSCollectionLayoutGroupCustomItem {
-    @nonobjc final var customFrame = CGRect.zero
-    @nonobjc final var customZIndex = 0
-
-    /// Gives a new custom item its frame and depth.
-    @objc(_compatConfigureWithFrame:zIndex:) func _compatConfigure(frame: CGRect, zIndex: Int) {
-        customFrame = frame
-        customZIndex = zIndex
-    }
-
-    /// The frame, in the group's space.
-    @objc var frame: CGRect { customFrame }
-    /// The item's place among overlapping elements.
-    @objc var zIndex: Int { customZIndex }
-
-    /// The item itself: it cannot change.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
-}
-
-@objc @implementation
-extension UICollectionLayoutSectionOrthogonalScrollingProperties {
-    /// How fast the section slows down; automatic by default.
-    @objc var decelerationRate: UICollectionLayoutSectionOrthogonalScrollingProperties.DecelerationRate = .automatic
-
-    /// Whether the section bounces; automatic by default.
-    @objc var bounce: UICollectionLayoutSectionOrthogonalScrollingProperties.Bounce = .automatic
-
-    /// A copy with the same values.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
-        let copy = UICollectionLayoutSectionOrthogonalScrollingProperties()
-        copy.decelerationRate = decelerationRate
-        copy.bounce = bounce
-        return copy
-    }
-}
-
-@objc @implementation
-extension NSCollectionLayoutSection {
-    @nonobjc final var group: NSCollectionLayoutGroup?
-    @nonobjc final var scrollingProperties = UICollectionLayoutSectionOrthogonalScrollingProperties()
-
-    /// Gives a new section its group.
-    @objc(_compatConfigureWithGroup:) func _compatConfigure(group: NSCollectionLayoutGroup) {
-        self.group = group
-    }
-
-    /// The insets around the section's groups; none by default.
-    @objc var contentInsets = NSDirectionalEdgeInsets()
-    /// The space between groups; 0 by default.
-    @objc var interGroupSpacing: CGFloat = 0
-    /// Which insets the content insets are measured from; automatic by default.
-    @objc var contentInsetsReference = UIContentInsetsReference.automatic
-    /// Which insets the boundary items are measured from; automatic by default.
-    @objc var supplementaryContentInsetsReference = UIContentInsetsReference.automatic
-    /// How the section scrolls across the layout's direction; not at all by default.
-    @objc var orthogonalScrollingBehavior = UICollectionLayoutSectionOrthogonalScrollingBehavior.none
-    /// How the section scrolls when it scrolls across.
-    @objc var orthogonalScrollingProperties: UICollectionLayoutSectionOrthogonalScrollingProperties { scrollingProperties }
-    /// The section's headers and footers; none by default.
-    @objc var boundarySupplementaryItems: [NSCollectionLayoutBoundarySupplementaryItem] = []
-    /// A block called with the visible items as the section is laid out.
-    @objc var visibleItemsInvalidationHandler: NSCollectionLayoutSectionVisibleItemsInvalidationHandler?
-    /// The views behind the section; none by default.
-    @objc var decorationItems: [NSCollectionLayoutDecorationItem] = []
-    /// Whether the boundary items follow the content insets; YES by default.
-    @objc var supplementariesFollowContentInsets = true
-
-    /// A copy with the same values.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
-        let copy = NSCollectionLayoutSection()
-        copy.group = group
-        copy.contentInsets = contentInsets
-        copy.interGroupSpacing = interGroupSpacing
-        copy.contentInsetsReference = contentInsetsReference
-        copy.supplementaryContentInsetsReference = supplementaryContentInsetsReference
-        copy.orthogonalScrollingBehavior = orthogonalScrollingBehavior
-        copy.scrollingProperties = scrollingProperties.copy() as! UICollectionLayoutSectionOrthogonalScrollingProperties
-        copy.boundarySupplementaryItems = boundarySupplementaryItems
-        copy.visibleItemsInvalidationHandler = visibleItemsInvalidationHandler
-        copy.decorationItems = decorationItems
-        copy.supplementariesFollowContentInsets = supplementariesFollowContentInsets
-        return copy
     }
 }
 
 extension NSCollectionLayoutSection {
     @nonobjc func model(environment: CompositionalEnvironment) -> CompositionalSection {
-        let node = group?.node(environment: environment)
+        let node = _compatGroup?.node(environment: environment)
             ?? CompositionalNode(arrangement: .horizontal, size: CompositionalSize(width: .fractionalWidth(1), height: .absolute(0)))
         let insets = CompositionalInsets(top: contentInsets.top, leading: contentInsets.leading, bottom: contentInsets.bottom,
                                          trailing: contentInsets.trailing)
