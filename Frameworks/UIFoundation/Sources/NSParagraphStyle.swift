@@ -5,9 +5,9 @@ import CoreGraphics
 // class is its own copy, and two styles with the same values are equal.
 //
 // The defaults and the archives were read from the system's styles on macOS
-// 27.0 and Mac Catalyst 27.0, which agree but for one default (see
-// `tighteningFactor`). An archive leaves out every number that is 0, which
-// is how a reader takes a missing one.
+// 27.0 and Mac Catalyst 27.0, which agree but for the tightening factor (see
+// `keptFactor`). An archive leaves out every number that is 0, which is how
+// a reader takes a missing one.
 
 /// The tab stops of a style that sets none.
 /// QUIRK: twelve left stops, 28 points apart (28 to 336); observed through `NSParagraphStyle.default` on macOS
@@ -36,15 +36,41 @@ struct ParagraphValues {
     var usesDefaultHyphenation = false
     var tabStops: [NSTextTab] = defaultTabStops
     var defaultTabInterval: CGFloat = 0
-    /// The lists and blocks, in the arrays they were given in.
-    var textLists = NSArray()
-    var textBlocks = NSArray()
+    /// The lists and blocks, in the arrays they were given in; nil when none was given.
+    /// QUIRK: an array that was given is archived even when it is empty, a style that was given blocks, even
+    /// none, is not equal to one that was given no array, and lists that were given as none change no
+    /// equality; observed on macOS 27.0 and Mac Catalyst 27.0, pinned by ParagraphStyleTests.
+    var textLists: NSArray?
+    var textBlocks: NSArray?
     /// QUIRK: true in a new style, and false in one read from an archive that does not say; observed on macOS
     /// 27.0 and Mac Catalyst 27.0, pinned by ParagraphStyleTests.
     var allowsDefaultTighteningForTruncation = true
     var lineBreakStrategy: UInt = 0
-    var tighteningFactor = ParagraphValues.defaultTighteningFactor
     var headerLevel = 0
+    /// Whether the style has had one of the values `keepExtras` is called for.
+    var hasExtras = false
+    /// The tightening factor the style keeps for itself; nil when it follows the process's default.
+    /// QUIRK: a factor that was set is archived and counts in equality, even when it is the default one, so a
+    /// style whose factor was set to 0.05 in a UIKit process is not equal to a new one; in an AppKit process,
+    /// where the default is 0, a factor of 0 is not told from none. Observed on Mac Catalyst 27.0 and macOS
+    /// 27.0, pinned by ParagraphStyleTests.
+    var keptFactor: Float?
+
+    var tighteningFactor: Float { keptFactor ?? ParagraphValues.defaultTighteningFactor }
+
+    /// A factor as a style keeps it.
+    static func kept(_ factor: Float) -> Float? { Kit.isUIKit || factor != 0 ? factor : nil }
+
+    /// Called when the style is given a paragraph spacing before, a hyphenation factor, default hyphenation, a
+    /// line break strategy, a heading level, lists or blocks.
+    /// QUIRK: the first of these that is not 0 makes a style that had none keep the default tightening factor
+    /// as its own, so that it is archived from then on; a style read from an archive that held one of them and
+    /// no factor keeps none. Observed on Mac Catalyst 27.0, pinned by ParagraphStyleTests.
+    mutating func keepExtras() {
+        guard !hasExtras else { return }
+        hasExtras = true
+        keptFactor = ParagraphValues.kept(ParagraphValues.defaultTighteningFactor)
+    }
 
     /// QUIRK: 0.05 in a UIKit process and 0 in an AppKit one, in a new style and in one whose archive does not
     /// say; observed on Mac Catalyst 27.0 and macOS 27.0, pinned by ParagraphStyleTests.
@@ -59,9 +85,10 @@ struct ParagraphValues {
             && maximumLineHeight == other.maximumLineHeight && baseWritingDirection == other.baseWritingDirection
             && hyphenationFactor == other.hyphenationFactor && usesDefaultHyphenation == other.usesDefaultHyphenation
             && tabStops == other.tabStops && defaultTabInterval == other.defaultTabInterval
-            && textLists.isEqual(other.textLists) && textBlocks.isEqual(other.textBlocks)
+            && (textLists ?? NSArray()).isEqual(other.textLists ?? NSArray())
+            && (textBlocks == nil) == (other.textBlocks == nil) && (textBlocks ?? NSArray()).isEqual(other.textBlocks ?? NSArray())
             && allowsDefaultTighteningForTruncation == other.allowsDefaultTighteningForTruncation
-            && lineBreakStrategy == other.lineBreakStrategy && tighteningFactor == other.tighteningFactor
+            && lineBreakStrategy == other.lineBreakStrategy && keptFactor == other.keptFactor
             && headerLevel == other.headerLevel
     }
 
@@ -92,13 +119,17 @@ struct ParagraphValues {
         }
         defaultTabInterval = coder.decodeDouble(forKey: "NSDefaultTabInterval")
         let lists: [AnyClass] = [NSArray.self] + Kit.classes(named: ["NSTextList"])
-        textLists = coder.decodeObject(of: lists, forKey: "NSTextLists") as? NSArray ?? NSArray()
+        if coder.containsValue(forKey: "NSTextLists") { textLists = coder.decodeObject(of: lists, forKey: "NSTextLists") as? NSArray ?? NSArray() }
         let blocks: [AnyClass] = [NSArray.self] + Kit.classes(named: ["NSTextBlock", "NSTextTableBlock", "NSTextTable"])
-        textBlocks = coder.decodeObject(of: blocks, forKey: "NSTextBlocks") as? NSArray ?? NSArray()
+        if coder.containsValue(forKey: "NSTextBlocks") { textBlocks = coder.decodeObject(of: blocks, forKey: "NSTextBlocks") as? NSArray ?? NSArray() }
         allowsDefaultTighteningForTruncation = coder.decodeInteger(forKey: "NSAllowsTighteningForTruncation") != 0
-        if coder.containsValue(forKey: "NSTighteningFactorForTruncation") { tighteningFactor = coder.decodeFloat(forKey: "NSTighteningFactorForTruncation") }
+        if coder.containsValue(forKey: "NSTighteningFactorForTruncation") {
+            keptFactor = ParagraphValues.kept(coder.decodeFloat(forKey: "NSTighteningFactorForTruncation"))
+        }
         lineBreakStrategy = UInt(truncatingIfNeeded: coder.decodeInteger(forKey: "NSLineBreakStrategy"))
         headerLevel = coder.decodeInteger(forKey: "NSHeaderLevel")
+        hasExtras = keptFactor != nil || paragraphSpacingBefore != 0 || hyphenationFactor != 0 || usesDefaultHyphenation
+            || lineBreakStrategy != 0 || headerLevel != 0 || textLists != nil || textBlocks != nil
     }
 
     /// Writes the values that are not what a reader takes a missing one for. The default tab stops are written as none.
@@ -112,11 +143,11 @@ struct ParagraphValues {
                              (minimumLineHeight, "NSMinLineHeight"), (maximumLineHeight, "NSMaxLineHeight"), (lineHeightMultiple, "NSLineHeightMultiple"),
                              (defaultTabInterval, "NSDefaultTabInterval")] where value != 0 { coder.encode(Double(value), forKey: key) }
         if hyphenationFactor != 0 { coder.encode(hyphenationFactor, forKey: "NSHyphenationFactor") }
-        if tighteningFactor != ParagraphValues.defaultTighteningFactor { coder.encode(tighteningFactor, forKey: "NSTighteningFactorForTruncation") }
+        if let keptFactor { coder.encode(keptFactor, forKey: "NSTighteningFactorForTruncation") }
         if usesDefaultHyphenation { coder.encode(true, forKey: "NSUsesDefaultHyphenation") }
         coder.encode(tabStops == defaultTabStops ? nil : tabStops as NSArray, forKey: "NSTabStops")
-        if textLists.count > 0 { coder.encode(textLists, forKey: "NSTextLists") }
-        if textBlocks.count > 0 { coder.encode(textBlocks, forKey: "NSTextBlocks") }
+        if let textLists { coder.encode(textLists, forKey: "NSTextLists") }
+        if let textBlocks { coder.encode(textBlocks, forKey: "NSTextBlocks") }
     }
 }
 
@@ -200,10 +231,10 @@ extension NSTextTab {
         }
     }
 
-    /// Equal when the alignment, the location and the number of options are.
+    /// Equal when the alignment, the location and the options are.
     @objc(isEqual:) public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? NSTextTab else { return false }
-        return other.tabAlignment == tabAlignment && other.tabLocation == tabLocation && other.tabOptions.count == tabOptions.count
+        return other.tabAlignment == tabAlignment && other.tabLocation == tabLocation && (tabOptions as NSDictionary).isEqual(to: other.tabOptions)
     }
 
     @objc public override var hash: Int { tabLocation.hashValue }
@@ -339,15 +370,24 @@ extension NSMutableParagraphStyle {
     }
     @objc public override var paragraphSpacingBefore: CGFloat {
         get { values.paragraphSpacingBefore }
-        set { values.paragraphSpacingBefore = newValue }
+        set {
+            if newValue != 0 { values.keepExtras() }
+            values.paragraphSpacingBefore = newValue
+        }
     }
     @objc public override var hyphenationFactor: Float {
         get { values.hyphenationFactor }
-        set { values.hyphenationFactor = newValue }
+        set {
+            if newValue != 0 { values.keepExtras() }
+            values.hyphenationFactor = newValue
+        }
     }
     @objc public override var usesDefaultHyphenation: Bool {
         get { values.usesDefaultHyphenation }
-        set { values.usesDefaultHyphenation = newValue }
+        set {
+            if newValue { values.keepExtras() }
+            values.usesDefaultHyphenation = newValue
+        }
     }
     /// The stops as given, in their order.
     /// QUIRK: stops set together keep their order, and nil brings the default stops back; observed on macOS
@@ -364,17 +404,29 @@ extension NSMutableParagraphStyle {
         get { values.allowsDefaultTighteningForTruncation }
         set { values.allowsDefaultTighteningForTruncation = newValue }
     }
+    /// QUIRK: a factor of 0 also stops the default tightening, and no other factor brings it back; observed
+    /// on macOS 27.0 and Mac Catalyst 27.0, pinned by ParagraphStyleTests.
     @objc public override var tighteningFactorForTruncation: Float {
         get { values.tighteningFactor }
-        set { values.tighteningFactor = newValue }
+        set {
+            values.hasExtras = true
+            values.keptFactor = ParagraphValues.kept(newValue)
+            if newValue == 0 { values.allowsDefaultTighteningForTruncation = false }
+        }
     }
     @objc public override var headerLevel: Int {
         get { values.headerLevel }
-        set { values.headerLevel = newValue }
+        set {
+            if newValue != 0 { values.keepExtras() }
+            values.headerLevel = newValue
+        }
     }
     @objc public override var lineBreakStrategy: UInt {
         get { values.lineBreakStrategy }
-        set { values.lineBreakStrategy = newValue }
+        set {
+            if newValue != 0 { values.keepExtras() }
+            values.lineBreakStrategy = newValue
+        }
     }
 
     /// Puts the stop after those at or before its location.
@@ -390,17 +442,31 @@ extension NSMutableParagraphStyle {
         values.tabStops.removeAll { $0.isEqual(anObject) }
     }
 
-    @objc(setParagraphStyle:) func setParagraphStyle(_ obj: NSParagraphStyle) { values = obj.values }
+    /// QUIRK: the style then has arrays of lists and blocks, empty when the other had none, so it is not equal
+    /// to a style that was given no blocks, the other included; observed on macOS 27.0 and Mac Catalyst 27.0,
+    /// pinned by ParagraphStyleTests.
+    @objc(setParagraphStyle:) func setParagraphStyle(_ obj: NSParagraphStyle) {
+        values = obj.values
+        values.keepExtras()
+        values.textLists = values.textLists ?? NSArray()
+        values.textBlocks = values.textBlocks ?? NSArray()
+    }
 }
 
 @objc(UIFoundationKeptArrays) @implementation
 extension NSParagraphStyle {
-    @objc(_compatTextLists) func _compatTextLists() -> Any { values.textLists }
-    @objc(_compatTextBlocks) func _compatTextBlocks() -> Any { values.textBlocks }
+    @objc(_compatTextLists) func _compatTextLists() -> Any { values.textLists ?? NSArray() }
+    @objc(_compatTextBlocks) func _compatTextBlocks() -> Any { values.textBlocks ?? NSArray() }
 }
 
 @objc(UIFoundationKeptArrays) @implementation
 extension NSMutableParagraphStyle {
-    @objc(_compatSetTextLists:) func _compatSetTextLists(_ lists: Any) { values.textLists = lists as? NSArray ?? NSArray() }
-    @objc(_compatSetTextBlocks:) func _compatSetTextBlocks(_ blocks: Any) { values.textBlocks = blocks as? NSArray ?? NSArray() }
+    @objc(_compatSetTextLists:) func _compatSetTextLists(_ lists: Any?) {
+        if lists is NSArray { values.keepExtras() }
+        values.textLists = lists as? NSArray
+    }
+    @objc(_compatSetTextBlocks:) func _compatSetTextBlocks(_ blocks: Any?) {
+        if blocks is NSArray { values.keepExtras() }
+        values.textBlocks = blocks as? NSArray
+    }
 }
