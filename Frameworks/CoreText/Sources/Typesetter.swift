@@ -52,7 +52,7 @@ public func suggestLineBreak(_ typesetter: OpaquePointer?, _ start: Int, _ width
 /// The same for a line that starts some way from where its tab stops are measured.
 @c(CTTypesetterSuggestLineBreakWithOffset)
 public func suggestLineBreak(_ typesetter: OpaquePointer?, _ start: Int, _ width: Double, offset: Double) -> Int {
-    object(typesetter, as: NativeTypesetter.self)?.string.text.lineBreak(from: start, width: width, offset: offset) ?? 0
+    object(typesetter, as: NativeTypesetter.self)?.string.text.lineLength(from: start, width: width, offset: offset) ?? 0
 }
 
 /// How many characters fit a width if the line may end after any.
@@ -62,5 +62,5 @@ public func suggestClusterBreak(_ typesetter: OpaquePointer?, _ start: Int, _ wi
 /// The same for a line that starts some way from where its tab stops are measured.
 @c(CTTypesetterSuggestClusterBreakWithOffset)
 public func suggestClusterBreak(_ typesetter: OpaquePointer?, _ start: Int, _ width: Double, offset: Double) -> Int {
-    object(typesetter, as: NativeTypesetter.self)?.string.text.lineBreak(from: start, width: width, offset: offset, anywhere: true) ?? 0
+    object(typesetter, as: NativeTypesetter.self)?.string.text.lineLength(from: start, width: width, offset: offset, anywhere: true) ?? 0
 }

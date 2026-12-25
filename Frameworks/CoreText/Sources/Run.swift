@@ -22,7 +22,7 @@ final class NativeRun: NSObject {
             return buffer
         }
         (self.run, self.string, self.end) = (run, string, end)
-        glyphs = buffer(\.id)
+        glyphs = buffer { UInt16(truncatingIfNeeded: $0.id) }
         // What the run's matrix makes where they are drawn, for programs that draw with it.
         let places = run.matrix.inverted()
         positions = buffer { CGPoint(x: run.origin(of: $0).x, y: run.origin(of: $0).y).applying(places) }
@@ -107,7 +107,7 @@ final class NativeRun: NSObject {
     private func drawRuby(in context: CGContext, movesPlaces: Bool) {
         for ruby in run.rubies {
             guard let line = string.line(of: ruby, beside: run) else { continue }
-            let matrix = context.textMatrix, offset = CGPoint(x: ruby.x, y: ruby.y)
+            let matrix = context.textMatrix, offset = CGPoint(x: ruby.origin.x, y: ruby.origin.y)
             let place = movesPlaces ? offset.applying(matrix) : CGPoint(x: matrix.tx + offset.x, y: matrix.ty + offset.y)
             if ruby.isColumn {
                 context.saveGState()
@@ -127,7 +127,7 @@ final class NativeRun: NSObject {
     /// Fills what is behind it, if it has a color for that.
     func drawBackground(in context: CGContext) {
         guard let color = color(kCTBackgroundColorAttributeName), let first = run.glyphs.first else { return }
-        fill(CGRect(x: first.position.x - first.offset.x - run.leading, y: -run.metrics.descent, width: run.width(run.glyphs.indices), height: run.metrics.ascent + run.metrics.descent), color, in: context)
+        fill(CGRect(x: first.position.x - first.offset.x - run.leading, y: -run.metrics.descent, width: run.width, height: run.metrics.ascent + run.metrics.descent), color, in: context)
     }
 
     /// Fills a rectangle at a place from the text position.
@@ -214,7 +214,7 @@ final class NativeRun: NSObject {
     /// Where its glyphs start and end, without the spaces a line ends with, which have no lines under or through them.
     private var ends: ClosedRange<Double>? {
         guard let first = run.glyphs.first else { return nil }
-        let left = first.position.x - first.offset.x, right = min(left + run.width(run.glyphs.indices), end)
+        let left = first.position.x - first.offset.x, right = min(left + run.width, end)
         return left < right ? left ... right : nil
     }
 
@@ -224,11 +224,11 @@ final class NativeRun: NSObject {
     var underline: Underline? {
         let style = Int(attributes.number(kCTUnderlineStyleAttributeName) ?? 0)
         guard style != 0 else { return nil }
-        let descent = run.metrics.descent
+        let descent = run.metrics.descent, font = string.font(of: run).font
         // QUIRK: vertical text has it at the line's edge, a thick one no thicker. Observed on macOS 27.0.1 with four fonts at two sizes; checkVerticalDrawing pins it.
-        let middle = baseline + (run.isVertical ? -descent : run.font.underlinePosition)
+        let middle = baseline + (run.isVertical ? -descent : font.underlinePosition)
         return Underline(style: style, color: color(kCTUnderlineColorAttributeName) ?? textColor, isVertical: run.isVertical, ends: ends,
-                         parts: [.init(baseline: baseline, middle: middle, thickness: run.font.underlineThickness, descent: descent)])
+                         parts: [.init(baseline: baseline, middle: middle, thickness: font.underlineThickness, descent: descent)])
     }
 
     /// Draws the line under it, or under it and those beside it.
@@ -252,10 +252,11 @@ final class NativeRun: NSObject {
         let style = Int(attributes.number("NSStrikethrough" as CFString) ?? 0)
         guard style != 0 else { return false }
         guard let ends else { return true }
+        let font = string.font(of: run).font
         let color = self.color("NSStrikethroughColor" as CFString) ?? textColor, isDouble = style & 0xF == 9, isThick = style & 0xF == 2 && !run.isVertical
         // QUIRK: vertical text has it at the line's middle, a thick one no thicker. Observed on macOS 27.0.1 with four fonts at two sizes; checkVerticalDrawing
         // pins it. That of other text is of whole pixels too, observed there in 166 bitmaps; checkUnderlinePixels pins that.
-        var middle = baseline + (run.isVertical ? 0 : run.font.xHeight / 2), thickness = run.font.underlineThickness * (isThick ? 2 : 1), scale: Double?
+        var middle = baseline + (run.isVertical ? 0 : font.xHeight / 2), thickness = font.underlineThickness * (isThick ? 2 : 1), scale: Double?
         if !run.isVertical { scale = context.pixelsUp }
         if let scale {
             // Two lines are as far apart as they are thick.
@@ -382,13 +383,13 @@ public func runBounds(_ reference: OpaquePointer?, _ range: CFRange, _ ascent: U
     ascent?.pointee = metrics.ascent
     descent?.pointee = metrics.descent
     leading?.pointee = metrics.leading
-    return run.map { $0.width($0.part(range.location, range.length)) } ?? 0
+    return run.map { $0.width(of: $0.part(range.location, range.length)) } ?? 0
 }
 
 /// What some of a run's glyphs cover when its line is drawn at a context's text position.
 @c(CTRunGetImageBounds)
 public func runImageBounds(_ reference: OpaquePointer?, _ context: OpaquePointer?, _ range: CFRange) -> CGRect {
-    imageBounds(run(reference).flatMap { $0.bounds($0.part(range.location, range.length)) }, in: context)
+    imageBounds(run(reference).flatMap { $0.bounds(of: $0.part(range.location, range.length)) }, in: context)
 }
 
 private extension CGContext {

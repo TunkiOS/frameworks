@@ -16,7 +16,7 @@ final class ShapedString {
     ///
     /// - Parameter level: If not nil, everything runs left to right (0) or right to left (1).
     init?(_ string: NSAttributedString, level: UInt8? = nil) {
-        var dictionaries: [NSDictionary] = [], fonts: [NativeFont] = [], rubies: [Int: [Ruby.Place: NativeLine]] = [:], pieces: [(end: Int, attributes: AttributedText.Attributes)] = []
+        var dictionaries: [NSDictionary] = [], fonts: [NativeFont] = [], rubies: [Int: [Ruby.Place: NativeLine]] = [:], pieces: [AttributedText.Piece] = []
         let whole = string.string as NSString
         var index = 0
         while index < string.length {
@@ -31,19 +31,19 @@ final class ShapedString {
                 rubies[pieces.count] = lines
                 attributes.ruby = Ruby(alignment: ruby.alignment, overhang: ruby.overhang, texts: lines.mapValues(\.line))
             }
-            pieces.append((end, attributes))
+            pieces.append(AttributedText.Piece(end: end, attributes: attributes))
             dictionaries.append(own)
             fonts.append(font)
             index = end
         }
         var units = [UInt16](repeating: 0, count: whole.length)
         whole.getCharacters(&units, range: NSRange(location: 0, length: units.count))
-        text = AttributedText(units, pieces: pieces, level: level)
+        text = AttributedText(units, pieces: pieces, fonts: fonts.map(\.font), level: level)
         (self.dictionaries, self.fonts, self.rubies) = (dictionaries, fonts, rubies)
     }
 
     /// The font a run is drawn in.
-    func font(of run: TextRun) -> NativeFont { run.isFallback ? NativeFont(run.font) : fonts[run.piece] }
+    func font(of run: TextRun) -> NativeFont { run.fallbackFont.map { NativeFont($0) } ?? fonts[run.piece] }
 
     /// The ruby of a run as it is drawn.
     func line(of ruby: PlacedRuby, beside run: TextRun) -> NativeLine? { rubies[run.piece]?[ruby.place]?.with(ruby.line) }
@@ -76,14 +76,14 @@ private extension AttributedText.Attributes {
         self.init(font: font)
         kerning = dictionary.number(kCTKernAttributeName)
         tracking = dictionary.number(kCTTrackingAttributeName)
-        ligatures = dictionary.number(kCTLigatureAttributeName).map { Int($0) }
+        setLigatures(dictionary.number(kCTLigatureAttributeName).map { Int($0) })
         language = dictionary[kCTLanguageAttributeName] as? String
         baselineOffset = dictionary.number(kCTBaselineOffsetAttributeName) ?? 0
         isVertical = dictionary.number(kCTVerticalFormsAttributeName).map { $0 != 0 } ?? false
-        // The last is the innermost. Text can be made to run a way, but not only be set apart.
-        if let last = (dictionary[kCTWritingDirectionAttributeName] as? [NSNumber])?.last?.intValue, last & 2 != 0 { forcedDirection = last & 1 }
-        if let style = dictionary[kCTParagraphStyleAttributeName] { paragraph = NativeParagraphStyle.paragraph(style as AnyObject) }
-        if let info = dictionary[kCTGlyphInfoAttributeName] as? NativeGlyphInfo, info.baseString == text() { glyph = info.glyph(in: font) }
+        // QUIRK: only the first of the directions counts. Observed on macOS 27.0.1 with two of them in every order that differs; checkWritingDirections pins it.
+        if let first = (dictionary[kCTWritingDirectionAttributeName] as? [NSNumber])?.first?.intValue, 0 ... 3 ~= first { setDirection(first) }
+        if let style = dictionary[kCTParagraphStyleAttributeName] { setParagraph(NativeParagraphStyle.paragraph(style as AnyObject)) }
+        if let info = dictionary[kCTGlyphInfoAttributeName] as? NativeGlyphInfo, info.baseString == text() { glyph = info.glyph(in: font).map { UInt32($0) } }
         if let delegate = dictionary[kCTRunDelegateAttributeName] as? NativeRunDelegate { box = delegate.measure() }
     }
 }
