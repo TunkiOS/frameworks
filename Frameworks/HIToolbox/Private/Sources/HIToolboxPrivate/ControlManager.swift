@@ -46,6 +46,10 @@ public final class ControlModel {
     /// The ID of the menu a bevel button was made with, 0 for none.
     public var bevelMenuID: Int16 = 0
 
+    /// Whether an edit text control was made as the Unicode one, which
+    /// differs here only in its kind.
+    public var isUnicodeText = false
+
     /// The control's settings of a fixed size, by SetControlData's tag.
     public var settings: [UInt32: [UInt8]] = [:]
     /// SetControlProperty's values, kept by creator and tag as a window's
@@ -85,6 +89,7 @@ public final class ControlModel {
         case .popUpMenu: return 0x706F_7062   // 'popb'
         case .groupBox, .secondaryGroupBox: return 0x6772_7062 // 'grpb'
         case .staticText: return 0x7374_7874  // 'stxt'
+        case .editText: return isUnicodeText ? 0x6575_7478 : 0x6574_7874 // 'eutx', 'etxt'
         case .separator: return 0x7365_7061   // 'sepa'
         case .progressBar: return 0x7072_6762 // 'prgb'
         case .relevanceBar: return 0x7265_6C62 // 'relb'
@@ -368,7 +373,7 @@ public enum ControlDataTag {
     public static func hasTags(_ kind: ControlKind?) -> Bool {
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
-             .bevelButton, .popUpMenu, .roundButton:
+             .bevelButton, .popUpMenu, .roundButton, .editText:
             return true
         default:
             return false
@@ -380,6 +385,8 @@ public enum ControlDataTag {
         case .staticText:
             if tag == text { return .bytes }
             if tag == cfString { return .pointer }
+        case .editText(let isPassword):
+            return EditTextTag.shape(of: tag, isPassword: isPassword)
         case .userPane:
             if UserPane.supports(tag) { return .pointer }
         case .littleArrows:
@@ -434,13 +441,15 @@ public extension ControlModel {
     /// as the kControl… feature bits. Embedding (1 << 1) for a control
     /// that holds others, data access (1 << 6) for a kind with data tags,
     /// live feedback (1 << 10) for a scroll bar or slider, radio behavior
-    /// (1 << 11) for a radio button, and get region (1 << 17) for all.
+    /// (1 << 11) for a radio button, focus (1 << 2) and focus on a click
+    /// (1 << 8) for edit text, and get region (1 << 17) for all.
     var features: UInt32 {
         var bits: UInt32 = 1 << 17
         if control.supportsEmbedding { bits |= 1 << 1 }
         if ControlDataTag.hasTags(control.kind) { bits |= 1 << 6 }
         if control.kind == .scrollBar || control.kind == .slider { bits |= 1 << 10 }
         if control.kind == .radioButton { bits |= 1 << 11 }
+        if control.isEditText { bits |= 1 << 2 | 1 << 8 }
         return bits
     }
 
@@ -452,6 +461,7 @@ public extension ControlModel {
         if part == -1 || part == -2 { return control.bounds }
         guard part != 0 else { return nil }
         let asked = ControlPart(rawValue: part)
+        if control.isEditText { return asked == .editText ? control.bounds : nil }
         if case .tabs = control.kind {
             return part >= 1 && Int(part) <= control.tabs.count ? control.tabRects[Int(part) - 1] : nil
         }

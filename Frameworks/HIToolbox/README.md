@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 554 functions declared in the current SDK: those returning `OSStatus`
+- 549 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,228 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,233 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -615,8 +615,24 @@ HIObject. Written so far:
   CarbonCore and GraphiteControls' reading of its layout;
   `CreateScrollBarControl` and the view size; `GetControlKind`;
 - control properties, kept as windows' are;
-- keyboard focus, which none of the kinds written here takes:
-  `SetKeyboardFocus` answers errControlDoesntSupportFocus but for no part.
+- keyboard focus, which only edit text takes: `SetKeyboardFocus`,
+  `GetKeyboardFocus`, `ClearKeyboardFocus`, `AdvanceKeyboardFocus` and
+  `ReverseKeyboardFocus`. It needs a root control, and moves in the order
+  the controls were made, as the reference says, not by their places, as
+  later headers do. No focus events are sent, and a user pane's focus and
+  key procedures aren't called;
+- `CreateEditTextControl` and `CreateEditUnicodeTextControl`, with the
+  text, password, selection, character count, locked, single line and key
+  filter data tags. Our own choices: the plain text tags give a password's
+  bullets, the character count is four bytes, and moving the focus to a
+  control selects its text. The text is MacRoman in the system font,
+  whatever the style, and wraps without scrolling; there is no inline
+  input. The validation procedure is kept and never called, since no edit
+  menu command reaches the control, and the other tags aren't supported;
+- `HandleControlKey`, for edit text. With the standard window handler a
+  click gives edit text the focus and keys are typed into it, but not
+  those held with Command. Tab doesn't move the focus: that is left to the
+  program.
 
 - user panes, whose drawing and hit-testing procedures are set as control
   data and called with the window's port current; primary and secondary
@@ -743,8 +759,8 @@ What a control can be asked:
   size read back through their tags; the content isn't drawn, and setting
   the size tag doesn't change the button drawn.
 
-Not yet written: the other kinds of control (edit text, clocks, list
-boxes and the rest) and the user pane's other procedures.
+Not yet written: the other kinds of control (clocks, list boxes and the
+rest) and the user pane's other procedures.
 
 ### Dialog Manager
 

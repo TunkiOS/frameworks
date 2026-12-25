@@ -139,6 +139,19 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _
         redrawControl(found)
         return tracking.part
     }
+    if found.control.isEditText {
+        // The text the mouse is dragged over is selected.
+        let anchor = GraphiteCore.Point(v: start.v, h: start.h)
+        func select(_ point: GraphiteCore.Point) {
+            let before = found.control.selection
+            found.selectText(from: anchor, to: point, in: owner.window.port)
+            if found.control.selection != before { redrawControl(found) }
+        }
+        select(anchor)
+        let global = GraphiteCore.Point(v: start.v &+ origin.top, h: start.h &+ origin.left)
+        select(local(followMouse(from: global) { select(local($0)) }))
+        return tracking.part
+    }
     let procedure = actionProcedure(action, of: found)
     func update(_ due: Int16?) {
         if tracking.needsDrawing {

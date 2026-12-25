@@ -38,14 +38,21 @@ enum StandardRouting {
     static let setUp: Void = {
         EventDispatchTarget.successor = { target in
             if target === EventDispatchTarget.userFocus {
-                return WindowList.shared.userFocusWindow.flatMap { eventTarget(at: $0.address) } ?? .application
+                guard let window = WindowList.shared.userFocusWindow else { return .application }
+                // The control with the keyboard focus, then its window.
+                if let focus = ControlRegistry.shared.focus(of: window.address), let target = eventTarget(at: focus.address) {
+                    return target
+                }
+                return eventTarget(at: window.address) ?? .application
             }
             guard let address = target.object?.address else { return nil }
             if let control = controlModel(at: address) { return eventTarget(at: control.window) ?? .application }
             return WindowList.shared.model(at: address) == nil ? nil : .application
         }
         EventDispatchTarget.defaultResponse = { target, reference in
-            guard let address = target.object?.address, let model = WindowList.shared.model(at: address) else { return .notHandled }
+            guard let address = target.object?.address else { return .notHandled }
+            if let control = controlModel(at: address) { return typeInto(control, reference.event) }
+            guard let model = WindowList.shared.model(at: address) else { return .notHandled }
             return respond(model, target, reference)
         }
         EventDispatchTarget.route = { reference in
@@ -84,6 +91,21 @@ private func windowEvent(_ type: GraphiteEvents.EventType, _ model: WindowModel)
     var event = CarbonEvent(type: type, time: currentEventTime())
     event.setParameter("----", type: "wind", bytes: bytes(of: model.address))
     return EventReference(event)
+}
+
+/// What a control does with an event its handlers leave: one with the
+/// keyboard focus takes the keys typed, in a window with the standard
+/// handler. Keys held with Command are the menus'.
+private func typeInto(_ control: ControlModel, _ event: CarbonEvent) -> EventHandlingResult {
+    guard event.type.eventClass == "keyb", event.type.kind == 1 || event.type.kind == 2, control.control.isEditText,
+          control.control.focusedPart != .none, let model = WindowList.shared.model(at: control.window), hasStandardHandler(model),
+          modifiers(of: event) & KeyboardInput.commandKey == 0, let character = event.parameter("kchr")?.bytes.first
+    else { return .notHandled }
+    let code = event.parameter("kcod")?.bytes ?? []
+    let keyCode = code.count == 4 ? code.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) } : 0
+    let part = handleControlKey(OpaquePointer(bitPattern: control.address), Int16(truncatingIfNeeded: keyCode), Int16(character),
+                                UInt16(truncatingIfNeeded: modifiers(of: event)))
+    return part == 0 ? .notHandled : .handled
 }
 
 /// What a window does with an event its handlers leave. Closing, zooming,
@@ -154,6 +176,17 @@ private func respond(_ model: WindowModel, _ target: EventDispatchTarget, _ refe
         guard let control = address(in: event, "----").flatMap(controlModel(at:)), control.window == model.address else { return .notHandled }
         let origin = model.window.uncollapsedContentBounds
         let local = HIToolboxHeaders.Point(v: location.v &- origin.top, h: location.h &- origin.left)
+        if control.control.isEditText {
+            // Edit text takes the focus when it is clicked, and a double
+            // click selects a word.
+            focusControl(control)
+            let count = event.parameter("ccnt")?.bytes ?? []
+            if count.count == 4, count.withUnsafeBytes({ $0.loadUnaligned(as: UInt32.self) }) == 2 {
+                control.selectWord(at: GraphiteCore.Point(v: local.v, h: local.h), in: model.window.port)
+                redrawControl(control)
+                return .handled
+            }
+        }
         // The control's own action, as -1 asks for.
         _ = handleControlClick(OpaquePointer(bitPattern: control.address), local, UInt16(truncatingIfNeeded: modifiers(of: event)),
                                UnsafeRawPointer(bitPattern: UInt.max))

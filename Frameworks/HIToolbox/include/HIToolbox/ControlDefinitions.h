@@ -199,6 +199,13 @@ enum {
     kControlScrollTextBoxAnimatingTag = 'anim'
 };
 
+#if !__LP64__
+
+/// Makes an edit text control, for a password if asked. The text and the style may be NULL.
+extern OSStatus CreateEditTextControl(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, Boolean useInlineInput, const ControlFontStyleRec *style, ControlRef *outControl);
+
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif
