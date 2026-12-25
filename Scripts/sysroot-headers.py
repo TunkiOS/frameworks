@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the sysroot's C and Objective-C headers (Sysroot/) from the
+"""Write the sysroot's C and Objective-C headers from the
 declarations of the macOS SDK's.
 
 Run on a Mac. For each header a root list reaches, the SDK's clang resolves
@@ -30,7 +30,8 @@ layout, and the sentences in availability attributes are left empty.
 usage: sysroot-headers.py ROOTS OUT REPORT [--only PREFIX]...
   ROOTS   a list of headers, one a line: stdio.h, or Foundation/Foundation.h
           for a framework's; "objc" after one keeps it out of the C runs
-  OUT     the directory the headers are written under (Sysroot)
+  OUT     the directory the headers are written under (the sysroot's, where
+          the hand-written _macros/ and _inlines/ already are)
   REPORT  a directory for the lists of what is left to write by hand
   --only  write only headers whose SDK path starts with PREFIX
           (usr/include/ by default)
