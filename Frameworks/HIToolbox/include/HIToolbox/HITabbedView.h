@@ -143,6 +143,21 @@ enum {
 
 #pragma pack(pop)
 
+#if !__LP64__
+
+// The tabs control for 32-bit programs.
+
+/// Makes a tabs control.
+extern OSStatus CreateTabsControl(WindowRef window, const Rect *boundsRect, ControlTabSize size, ControlTabDirection direction, UInt16 numTabs, const ControlTabEntry *tabArray, ControlRef *outControl);
+
+/// Reads where the controls of a tabs control's front tab go.
+extern OSErr GetTabContentRect(ControlRef inTabControl, Rect *outContentRect);
+
+/// Lets one tab of a tabs control answer clicks or not.
+extern OSErr SetTabEnabled(ControlRef inTabControl, SInt16 inTabToHilite, Boolean inEnabled);
+
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif
