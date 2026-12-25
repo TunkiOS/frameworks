@@ -1567,8 +1567,21 @@ int main(int argc, char **argv) {
                 || DrawThemeStandaloneNoGrowBox((Point){ 100, 100 }, kThemeGrowRight | kThemeGrowDown, false, kThemeStateActive) != noError
                 || DrawThemeScrollBarDelimiters(kThemeDocumentWindow, &widgetContent, kThemeStateActive, 0) != noError
                 || GetThemeAccentColors(&accents) != -30564 || SetThemeCursor(kThemeArrowCursor) != noError
-                || SetThemeCursor(99) != -30565 || SetThemeWindowBackground(NULL, 1, false) != -5600) {
+                || SetThemeCursor(99) != -30565 || SetThemeWindowBackground(NULL, 1, false) != -5600
+                || SetAnimatedThemeCursor(kThemeWatchCursor, 3) != noError
+                || SetAnimatedThemeCursor(kThemeSpinningCursor, 0) != noError
+                || SetAnimatedThemeCursor(kThemeArrowCursor, 0) != -30565 || SetAnimatedThemeCursor(99, 0) != -30565
+                || !IsThemeInColor(1, false) || !IsThemeInColor(32, true) || IsValidAppearanceFileType(0x7468656D)) {
                 printf("DrawThemeTitleBarWidget: the widgets and backgrounds are wrong\n");
+                failures++;
+            }
+            // Drag highlighting is drawn in the theme's drag highlight brush.
+            RGBColor dragHilite = { 0, 0, 0 }, dragBrush = { 1, 1, 1 };
+            if (GetThemeBrushAsColor(kThemeBrushDragHilite, 32, true, &dragBrush) != noError
+                || GetDragHiliteColor(widgetWindow, &dragHilite) != noError || dragHilite.red != dragBrush.red
+                || dragHilite.green != dragBrush.green || dragHilite.blue != dragBrush.blue
+                || GetDragHiliteColor(NULL, &dragHilite) != -5600 || GetDragHiliteColor(widgetWindow, NULL) != -50) {
+                printf("GetDragHiliteColor: the color is not the theme's\n");
                 failures++;
             }
             DisposeWindow(widgetWindow);

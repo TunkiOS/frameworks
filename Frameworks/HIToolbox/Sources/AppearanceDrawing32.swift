@@ -748,4 +748,33 @@ public func setThemeCursor(_ cursor: UInt32) -> Int32 {
     guard let index = Int(exactly: cursor), Theme.hasCursor(index) else { return MacError.themeBadCursorIndex.code }
     return noError
 }
+
+/// SetAnimatedThemeCursor: accepts the cursors that can animate, the
+/// watch, the counting hands and the spinning one, at any step, and
+/// answers `themeBadCursorIndexErr` for the others. As with
+/// SetThemeCursor there is no pointer to change here yet.
+@c(SetAnimatedThemeCursor)
+public func setAnimatedThemeCursor(_ cursor: UInt32, _ step: UInt32) -> Int32 {
+    guard let index = Int(exactly: cursor), Theme.isAnimatedCursor(index) else { return MacError.themeBadCursorIndex.code }
+    return noError
+}
+
+/// IsThemeInColor: the theme is drawn in color at any depth, as the
+/// headers say of Mac OS X.
+@c(IsThemeInColor)
+public func isThemeInColor(_ depth: Int16, _ isColorDevice: UInt8) -> UInt8 { 1 }
+
+/// IsValidAppearanceFileType: no file type is a theme file's, as the
+/// headers say of Mac OS X.
+@c(IsValidAppearanceFileType)
+public func isValidAppearanceFileType(_ fileType: UInt32) -> UInt8 { 0 }
+
+/// GetDragHiliteColor: the color drag highlighting is drawn in, the
+/// theme's drag highlight brush, whatever the window.
+@c(GetDragHiliteColor)
+public func getDragHiliteColor(_ window: OpaquePointer?, _ output: UnsafeMutablePointer<HIToolboxHeaders.RGBColor>?) -> Int16 {
+    guard windowModel(window) != nil else { return Int16(truncatingIfNeeded: invalidWindow) }
+    // kThemeBrushDragHilite.
+    return Int16(truncatingIfNeeded: getThemeBrushAsColor(14, 32, 1, output))
+}
 #endif
