@@ -2134,7 +2134,8 @@ int main(int argc, char **argv) {
         UInt32 trackModifiers = 99;
         Boolean wasIn = false;
         RgnHandle hot = NewRgn();
-        SetRectRgn(hot, 0, 0, 40, 40);
+        Rect hotBounds = { 0, 0, 40, 40 };
+        RectRgn(hot, &hotBounds);
         const UInt32 kinds[] = { kEventMouseUp, kEventMouseUp, kEventMouseMoved, kEventMouseDragged };
         const HIPoint places[] = { { 130, 150 }, { 131, 151 }, { 110, 110 }, { 300, 250 } };
         EventRef posted[4] = { NULL, NULL, NULL, NULL };
