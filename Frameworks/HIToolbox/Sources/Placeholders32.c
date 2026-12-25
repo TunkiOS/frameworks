@@ -65,7 +65,6 @@ OSStatus (CreateStandardAlert)(AlertType alertType, CFStringRef error, CFStringR
 OSStatus (CreateStandardFontMenu)(MenuRef menu, MenuItemIndex afterItem, MenuID firstHierMenuID, OptionBits options, ItemCount *outHierMenuCount) { return unimplemented; }
 OSStatus (CreateStandardSheet)(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, EventTargetRef notifyTarget, DialogRef *outSheet) { return unimplemented; }
 OSStatus (CreateStandardWindowMenu)(OptionBits inOptions, MenuRef *outMenu) { return unimplemented; }
-OSStatus (CreateTabsControl)(WindowRef window, const Rect *boundsRect, ControlTabSize size, ControlTabDirection direction, UInt16 numTabs, const ControlTabEntry *tabArray, ControlRef *outControl) { return unimplemented; }
 CFStringRef (CreateTypeStringWithOSType)(OSType inType) { HIToolboxPlaceholder(__func__); }
 OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow) { return unimplemented; }
 OSStatus (CreateWindowFromNib)(IBNibRef inNibRef, CFStringRef inName, WindowRef *outWindow) { return unimplemented; }
@@ -275,7 +274,6 @@ OSStatus (GetStandardAlertDefaultParams)(AlertStdCFStringAlertParamPtr param, UI
 OSStatus (GetStandardDropLocation)(DragRef theDrag, StandardDropLocation *outDropLocation) { return unimplemented; }
 TSMDocumentID (GetTSMTEDialogDocumentID)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
 TSMTERecHandle (GetTSMTEDialogTSMTERecHandle)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
-OSErr (GetTabContentRect)(ControlRef inTabControl, Rect *outContentRect) { return unimplemented; }
 OSStatus (GetTextAndEncodingFromCFString)(CFStringRef inString, BytePtr outText, ByteCount inTextMaxLength, ByteCount *outTextLength, TextEncoding *outEncoding) { return unimplemented; }
 OSStatus (GetTheme)(Collection ioCollection) { return unimplemented; }
 OSErr (GetTranslationExtensionName)(const FileTranslationSpec *translationMethod, Str31 extensionName) { return unimplemented; }
@@ -868,7 +866,6 @@ OSStatus (SetMouseTrackingRegionEnabled)(MouseTrackingRef inMouseRef, Boolean in
 OSStatus (SetStandardDropLocation)(DragRef theDrag, StandardDropLocation dropLocation) { return unimplemented; }
 void (SetTSMTEDialogDocumentID)(DialogRef dialog, TSMDocumentID documentID) { HIToolboxPlaceholder(__func__); }
 void (SetTSMTEDialogTSMTERecHandle)(DialogRef dialog, TSMTERecHandle tsmteRecHandle) { HIToolboxPlaceholder(__func__); }
-OSErr (SetTabEnabled)(ControlRef inTabControl, SInt16 inTabToHilite, Boolean inEnabled) { return unimplemented; }
 OSStatus (SetTheme)(Collection ioCollection) { return unimplemented; }
 OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement) { return unimplemented; }
 OSErr (SetUpControlBackground)(ControlRef inControl, SInt16 inDepth, Boolean inIsColorDevice) { return unimplemented; }
