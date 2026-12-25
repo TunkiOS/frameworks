@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 619 functions declared in the current SDK: those returning `OSStatus`
+- 616 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,163 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,166 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -825,7 +825,16 @@ in GraphiteEvents' classic queue. Written:
   movement, keys, windows' updates and activation, and the application's
   activation;
 - `GetGlobalMouse`, `GetMouse`, `StillDown`, `WaitMouseUp`; `GetDblTime`
-  and `GetCaretTime` answer half a second, with no setting to read.
+  and `GetCaretTime` answer half a second, with no setting to read;
+- `TrackMouseLocation`, `TrackMouseLocationWithOptions` and
+  `TrackMouseRegion` wait for a mouse down, up, move or drag, or a change
+  of the modifier keys, in the main queue, and answer what happened and
+  where in the port's coordinates: a window's content's for a window's
+  port, global for any other. A mouse-up stays in the queue when the
+  option asks. The reference has the place global for the call with
+  options and local for the other; here both are the port's. When the
+  event loop quits during a wait the answer is `eventLoopQuitErr`, which
+  is a guess.
 
 Not yet written: high-level events (`kHighLevelEvent`), `KeyTranslate`,
 and the activate events the Window Manager's own activation would post.
@@ -1109,7 +1118,7 @@ and regenerates.
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 62 (see [Dialog Manager](#dialog-manager) and [Help Manager](#help-manager)) |
 | Appearance | Appearance | about 29 (see [Appearance Manager](#appearance-manager)) |
-| Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 200 (see [Original Event Manager](#original-event-manager), [Scrap Manager](#scrap-manager) and [Drag Manager](#drag-manager)) |
+| Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 197 (see [Original Event Manager](#original-event-manager), [Scrap Manager](#scrap-manager) and [Drag Manager](#drag-manager)) |
 | Undeclared | no header of the current SDK | 720 |
 
 The undeclared exports are mostly undocumented; each goes to the group whose

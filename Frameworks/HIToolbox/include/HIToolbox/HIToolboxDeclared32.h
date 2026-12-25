@@ -336,9 +336,6 @@ extern OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collect
 extern OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow);
 extern OSStatus (CloneWindow)(WindowRef window);
 extern OSStatus (InstallWindowContentPaintProc)(WindowRef window, WindowPaintUPP paintProc, WindowPaintProcOptions options, void *refCon);
-extern OSStatus (TrackMouseLocation)(GrafPtr inPort, Point *outPt, MouseTrackingResult *outResult);
-extern OSStatus (TrackMouseLocationWithOptions)(GrafPtr inPort, OptionBits inOptions, EventTimeout inTimeout, Point *outPt, UInt32 *outModifiers, MouseTrackingResult *outResult);
-extern OSStatus (TrackMouseRegion)(GrafPtr inPort, RgnHandle inRegion, Boolean *ioWasInRgn, MouseTrackingResult *outResult);
 extern EventTime (GetLastUserEventTime)(void);
 extern Boolean (IsMouseCoalescingEnabled)(void);
 extern OSStatus (SetMouseCoalescingEnabled)(Boolean inNewState, Boolean *outOldState);

@@ -2122,6 +2122,68 @@ int main(int argc, char **argv) {
         DisposeMenu(helpMenu);
         if (helpWindow) DisposeWindow(helpWindow);
     }
+    {
+        // Waiting for the mouse: each wait ends at the next mouse event of
+        // the main queue, with its place in the port's coordinates.
+        Rect trackContent = { 100, 100, 300, 400 };
+        WindowRef trackWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &trackContent, &trackWindow);
+        SetPortWindowPort(trackWindow);
+        Point tracked = { 0, 0 };
+        MouseTrackingResult trackResult = 0;
+        UInt32 trackModifiers = 99;
+        Boolean wasIn = false;
+        RgnHandle hot = NewRgn();
+        Rect hotBounds = { 0, 0, 40, 40 };
+        RectRgn(hot, &hotBounds);
+        const UInt32 kinds[] = { kEventMouseUp, kEventMouseUp, kEventMouseMoved, kEventMouseDragged };
+        const HIPoint places[] = { { 130, 150 }, { 131, 151 }, { 110, 110 }, { 300, 250 } };
+        EventRef posted[4] = { NULL, NULL, NULL, NULL };
+        if (TrackMouseLocationWithOptions(NULL, 0, 0.05, &tracked, &trackModifiers, &trackResult) != noError
+            || trackResult != kMouseTrackingTimedOut) {
+            printf("TrackMouseLocationWithOptions: a wait with no mouse event did not time out\n");
+            failures++;
+        }
+        for (int index = 0; index < 4; index++) {
+            if (CreateEvent(NULL, kEventClassMouse, kinds[index], 0, 0, &posted[index]) == noError) {
+                SetEventParameter(posted[index], kEventParamMouseLocation, typeHIPoint, sizeof places[index], &places[index]);
+            }
+        }
+        PostEventToQueue(GetMainEventQueue(), posted[0], kEventPriorityStandard);
+        if (TrackMouseLocation(NULL, &tracked, &trackResult) != noError || trackResult != kMouseTrackingMouseUp
+            || tracked.h != 30 || tracked.v != 50) {
+            printf("TrackMouseLocation: the mouse-up is wrong\n");
+            failures++;
+        }
+        PostEventToQueue(GetMainEventQueue(), posted[1], kEventPriorityStandard);
+        OSStatus left = TrackMouseLocationWithOptions(NULL, kTrackMouseLocationOptionDontConsumeMouseUp, 0.05, &tracked,
+                                                      NULL, &trackResult);
+        MouseTrackingResult first = trackResult;
+        OSStatus taken = TrackMouseLocationWithOptions(NULL, 0, 0.05, &tracked, NULL, &trackResult);
+        MouseTrackingResult second = trackResult;
+        TrackMouseLocationWithOptions(NULL, 0, 0.05, &tracked, NULL, &trackResult);
+        if (left != noError || taken != noError || first != kMouseTrackingMouseUp || second != kMouseTrackingMouseUp
+            || trackResult != kMouseTrackingTimedOut) {
+            printf("TrackMouseLocationWithOptions: the mouse-up was not left in the queue\n");
+            failures++;
+        }
+        PostEventToQueue(GetMainEventQueue(), posted[2], kEventPriorityStandard);
+        if (TrackMouseRegion(NULL, hot, &wasIn, &trackResult) != noError || trackResult != kMouseTrackingMouseEntered
+            || !wasIn) {
+            printf("TrackMouseRegion: the mouse did not enter the region\n");
+            failures++;
+        }
+        PostEventToQueue(GetMainEventQueue(), posted[2], kEventPriorityStandard);
+        PostEventToQueue(GetMainEventQueue(), posted[3], kEventPriorityStandard);
+        if (TrackMouseRegion(NULL, hot, &wasIn, &trackResult) != noError || trackResult != kMouseTrackingMouseExited
+            || wasIn || TrackMouseRegion(NULL, NULL, &wasIn, &trackResult) != parameterError) {
+            printf("TrackMouseRegion: the mouse did not leave the region\n");
+            failures++;
+        }
+        for (int index = 0; index < 4; index++) if (posted[index]) ReleaseEvent(posted[index]);
+        DisposeRgn(hot);
+        DisposeWindow(trackWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
