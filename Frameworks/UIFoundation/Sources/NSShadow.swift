@@ -96,18 +96,15 @@ extension NSShadow {
     }
 
     /// QUIRK: the offset in braces, then the blur when it is not 0 and the color when it is not the default
-    /// one, as in `NSShadow {1.5, -2} blur = 3 color = {…}`; observed on macOS 27.0 and Mac Catalyst 27.0, pinned
+    /// one, as in `NSShadow {1.5, -2} blur = 3 color = {…}`. The offset is written with up to seventeen
+    /// significant digits (0.1 as `0.10000000000000001`, a negative zero as `-0`) and the blur with up to six
+    /// (1.123456789 as `1.12346`, 100000.5 as `100000`). Observed on macOS 27.0 and Mac Catalyst 27.0, pinned
     /// by ShadowTests.
     @objc public override var description: String {
-        var text = "NSShadow {\(Self.number(offset.width)), \(Self.number(offset.height))}"
-        if blur != 0 { text += " blur = \(Self.number(blur))" }
+        var text = String(format: "NSShadow {%.17g, %.17g}", Double(offset.width), Double(offset.height))
+        if blur != 0 { text += String(format: " blur = %g", Double(blur)) }
         if !hasDefaultColor { text += " color = {\(color.map { "\($0)" } ?? "(null)")}" }
         return text
-    }
-
-    /// A number as `%g` writes the ones met here: whole numbers without a fraction.
-    @nonobjc private static func number(_ value: CGFloat) -> String {
-        value == value.rounded() && abs(value) < 1e15 ? String(Int(value)) : String(Double(value))
     }
 
     /// Replaces the shadow of the context AppKit is drawing in, or removes it when the shadow has no color.
