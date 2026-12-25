@@ -227,6 +227,13 @@ extern Boolean InvokeEditUnicodePostUpdateUPP(UniCharArrayHandle uniText, UniCha
     #define InvokeEditUnicodePostUpdateUPP(uniText, uniTextLength, iStartOffset, iEndOffset, refcon, userUPP) (*userUPP)(uniText, uniTextLength, iStartOffset, iEndOffset, refcon)
 #endif
 
+#if !__LP64__
+
+/// Makes a Unicode edit text control, for a password if asked. The text and the style may be NULL.
+extern OSStatus CreateEditUnicodeTextControl(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, const ControlFontStyleRec *style, ControlRef *outControl);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
