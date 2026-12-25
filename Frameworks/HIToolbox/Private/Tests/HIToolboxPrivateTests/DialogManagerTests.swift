@@ -13,6 +13,41 @@ import GraphiteDialogs
         ])
     }
 
+    // SetDialogTimeout counts whole seconds from the last event; AppendDITL's
+    // method is one of three constants or the negative of an item.
+
+    @Test func aTimeoutCountsDownFromTheLastEvent() {
+        var timeout = DialogTimeout(item: 2, seconds: 3, start: 600)
+        #expect(timeout.remaining(at: 600) == 3 && !timeout.hasElapsed(at: 600))
+        #expect(timeout.remaining(at: 659) == 3 && timeout.remaining(at: 660) == 2)
+        #expect(timeout.remaining(at: 779) == 1 && !timeout.hasElapsed(at: 779))
+        #expect(timeout.hasElapsed(at: 780) && timeout.remaining(at: 9000) == 0)
+        timeout.restart(at: 780)
+        #expect(timeout.remaining(at: 780) == 3 && timeout.item == 2 && timeout.seconds == 3)
+        // The tick count wraps.
+        let late = DialogTimeout(item: 1, seconds: 2, start: UInt32.max - 29)
+        #expect(late.remaining(at: 29) == 2 && late.remaining(at: 30) == 1 && late.hasElapsed(at: 90))
+    }
+
+    @Test func appendMethodsAndForgottenItems() {
+        func same(_ position: Dialog.AppendPosition?, _ other: Dialog.AppendPosition) -> Bool {
+            switch (position, other) {
+            case (.overlay?, .overlay), (.right?, .right), (.bottom?, .bottom): return true
+            case (.relativeToItem(let a)?, .relativeToItem(let b)): return a == b
+            default: return false
+            }
+        }
+        #expect(same(appendPosition(method: 0), .overlay) && same(appendPosition(method: 1), .right))
+        #expect(same(appendPosition(method: 2), .bottom) && same(appendPosition(method: -3), .relativeToItem(3)))
+        #expect(appendPosition(method: 3) == nil)
+        let model = DialogModel(window: 1, dialog: dialog())
+        #expect(model.timeout == nil && model.eventMask == 0x7F7F)
+        model.textHandles = [2: 20, 3: 30]
+        model.userProcedures = [1: 10, 3: 31]
+        #expect(model.forgetItems(past: 2) == [30])
+        #expect(model.textHandles == [2: 20] && model.userProcedures == [1: 10])
+    }
+
     @Test func definitionIDsMakeTheirKinds() {
         #expect(dialogKind(procID: 1) == .modal)
         #expect(dialogKind(procID: 2) == .modal)
