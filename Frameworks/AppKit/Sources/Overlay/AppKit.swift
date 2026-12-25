@@ -2775,7 +2775,12 @@ extension Foundation::AttributedString.CoreText::AdaptiveImageGlyph {
 @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
 extension AppKit::NSAdaptiveImageGlyph {
   /// A glyph of the same image content.
-  convenience public init(_ adaptiveImageGlypth: Foundation::AttributedString.CoreText::AdaptiveImageGlyph) { self.init(imageContent: adaptiveImageGlypth.imageContent) }
+  /// QUIRK: content that makes no glyph stops the program, as the system's does with a failed assertion;
+  /// observed with four bytes that are no image on macOS 27.0, pinned by SharedClassTests.
+  convenience public init(_ adaptiveImageGlypth: Foundation::AttributedString.CoreText::AdaptiveImageGlyph) {
+    precondition(adaptiveImageGlyph(of: adaptiveImageGlypth.imageContent) != nil, noAdaptiveImageGlyphMessage)
+    self.init(imageContent: adaptiveImageGlypth.imageContent)
+  }
 }
 @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
 extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
@@ -2795,8 +2800,11 @@ extension Foundation::AttributeScopes.AppKit::AppKitAttributes {
     get { .character("\u{FFFC}") }
   }
     /// The glyph as the Objective-C class: one with the same image content.
+    /// QUIRK: content that makes no glyph stops the program here too, and throws nothing; observed by
+    /// converting an attributed string whose glyph is four bytes that are no image on macOS 27.0, pinned by
+    /// SharedClassTests.
     public static func objectiveCValue(for value: Foundation::AttributedString.CoreText::AdaptiveImageGlyph) throws -> AppKit::NSAdaptiveImageGlyph {
-      AppKit::NSAdaptiveImageGlyph(imageContent: value.imageContent)
+      AppKit::NSAdaptiveImageGlyph(value)
     }
     /// The glyph of the Objective-C object's image content.
     public static func value(for object: AppKit::NSAdaptiveImageGlyph) throws -> Foundation::AttributedString.CoreText::AdaptiveImageGlyph {
