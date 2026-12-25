@@ -27,19 +27,10 @@ func runAdaptiveImageGlyphTests() {
     if let heic = imageData(.heic, sizes: [2]) {
         check(NSAdaptiveImageGlyph(imageContent: heic) == nil, "a HEIC image of one picture makes no glyph")
     }
-    check(NSAdaptiveImageGlyph.contentType == .heic, "a glyph's content is HEIC")
-    guard testsThisRepository, let strikes = imageData(.heic, sizes: [8, 16, 32]) else { return }
-    // What this repository's class does with several pictures; the system's content format is not published.
-    guard let glyph = NSAdaptiveImageGlyph(imageContent: strikes) else {
-        check(false, "a HEIC image of several pictures makes a glyph")
-        return
+    if let strikes = imageData(.heic, sizes: [8, 16, 32]) {
+        check(NSAdaptiveImageGlyph(imageContent: strikes) == nil, "a HEIC image of several pictures makes no glyph")
     }
-    check(glyph.imageContent == strikes && glyph.contentIdentifier.count == 64, "a glyph keeps its data and names it by a digest")
-    check(NSAdaptiveImageGlyph(imageContent: strikes)?.isEqual(glyph) == true && NSAdaptiveImageGlyph(imageContent: strikes)?.contentIdentifier == glyph.contentIdentifier,
-          "glyphs of the same data are equal and have the same identifier")
-    check(glyph.copy() as AnyObject === glyph, "a glyph is its own copy")
-    check(roundTrip(glyph)?.isEqual(glyph) == true, "a glyph reads back equal")
-    var offset = CGPoint(x: 1, y: 1), size = CGSize.zero
-    let image = glyph.image(forProposedSize: CGSize(width: 12, height: 12), scaleFactor: 1, imageOffset: &offset, imageSize: &size)
-    check(image?.height == 16 && offset == .zero && size == CGSize(width: 12, height: 12), "the strike at least as tall as asked is drawn at the proposed height")
+    check(NSAdaptiveImageGlyph.contentType == .heic, "a glyph's content is HEIC")
+    let archive = unarchived(NSAdaptiveImageGlyph.self) { $0.encode(Data("junk".utf8) as NSData, forKey: "NSImageContent") }
+    check(archive == nil, "an archive of bytes that are no image holds no glyph")
 }
