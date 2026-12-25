@@ -152,6 +152,25 @@ import GraphiteControls
         #expect(ControlDataTag.shape(of: ControlDataTag.bevelMenuValue, for: .button) == .unsupported)
     }
 
+    // A click on a tab answers the tab's number and brings it to the
+    // front; let go elsewhere, the front tab stays.
+
+    @Test func aTabClickedComesToTheFront() {
+        let registry = ControlRegistry()
+        let tabs = model(60, .tabs(direction: 0, isSmall: false), Rect(top: 10, left: 10, bottom: 210, right: 310), in: registry)
+        tabs.control.tabs = [Control.Tab(title: [65]), Control.Tab(title: [66]), Control.Tab(title: [67], isEnabled: false)]
+        #expect(tabs.kindCode == 0x7461_6273 && tabs.control.value == 1)
+        let rects = tabs.control.tabRects
+        let second = Point(v: rects[1].top + 5, h: rects[1].left + 5)
+        let track = ControlTrack(model: tabs, start: second)
+        #expect(track.part == 2 && track.start() == nil)
+        #expect(track.end(at: second) == 2 && tabs.control.value == 2 && track.needsDrawing)
+        let away = ControlTrack(model: tabs, start: Point(v: rects[0].top + 5, h: rects[0].left + 5))
+        _ = away.start()
+        #expect(away.end(at: Point(v: 150, h: 150)) == 0 && tabs.control.value == 2)
+        #expect(ControlTrack(model: tabs, start: Point(v: rects[2].top + 5, h: rects[2].left + 5)).part == 0)
+    }
+
     @Test func aButtonLetGoOutsideAnswersNoPart() {
         let registry = ControlRegistry()
         let button = model(1, .button, Rect(top: 10, left: 10, bottom: 30, right: 80), in: registry)
