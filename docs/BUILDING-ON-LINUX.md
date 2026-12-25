@@ -32,14 +32,15 @@ Dispatch overlays, and Combine.framework. The os overlay and Foundation (for
   The one macro Foundation expands, `@Observable`, runs in the Linux
   toolchain's own plugin, `lib/swift/host/plugins/libObservationMacros.so`;
   Foundation's own macros are only declared, so they are not built.
-- **Sysroot:** `Scripts/darwin-sysroot.sh` assembles one in a few seconds
-  from this repository: the headers, module maps and API notes in
-  `Sysroot/`, the headers of the frameworks Foundation's include from
-  `Frameworks/`, and link stubs written from the symbol lists in
-  `Sysroot/exports`. `Sysroot/README.md` says how those are made and
-  checked against the macOS SDK. Nothing in the sysroot is a library: what
-  is built against it links through the stubs and loads the system's
-  libraries where it runs. One sysroot serves arm64 and x86_64.
+- **Sysroot:** `Scripts/darwin-sysroot.sh` assembles one on a Mac with
+  Xcode: the declarations of the macOS SDK's headers, written anew; the
+  macros, inline functions, module maps and API notes in `Sysroot/`; the
+  headers of the frameworks Foundation's include from `Frameworks/`; and
+  link stubs written from the symbol lists in `Sysroot/exports`. It is not
+  stored in the repository. `Sysroot/README.md` says how it is made and
+  checked. Nothing in the sysroot is a library: what is built against it
+  links through the stubs and loads the system's libraries where it runs.
+  One sysroot serves arm64 and x86_64.
 - **C++ headers:** the one thing the sysroot fetches is libc++'s headers,
   from the LLVM project at the release the Swift toolchain's clang is built
   from (Apache-2.0 with LLVM exceptions), with a site configuration of ours
@@ -52,9 +53,14 @@ the sysroot and joins it in `usr/lib/swift`.
 
 ## Running it
 
+Assemble the sysroot on a Mac:
+
 ```bash
 Scripts/darwin-sysroot.sh
 ```
+
+Then, on the Linux machine, with `.build/darwin-sysroot` copied into the
+same place in its checkout:
 
 ```bash
 docker build -t darwin-cross Docker/darwin-cross
@@ -66,8 +72,8 @@ docker run --rm -v "$PWD:/src" -w /src -e DARWIN_SYSROOT=/src/.build/darwin-sysr
 
 The image takes a while: it builds libtapi and cctools. In
 `.github/workflows/build.yml` the `darwin-sysroot` job assembles the sysroot
-first and publishes it, and every job that compiles for Darwin on Linux
-depends on it: `darwin-cross-linux`, which builds and caches the image and
+first, on a Mac, and hands it on through the Actions cache, and every job
+that compiles for Darwin on Linux depends on it: `darwin-cross-linux`, which builds and caches the image and
 runs the third command, then `swift-stdlib-linux` and `overlays-linux`.
 
 Foundation is built in the same image once the runtime and the overlays it
