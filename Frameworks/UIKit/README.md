@@ -288,6 +288,10 @@ What the library must keep to:
   anchor forms, the visual format language), `NSLayoutAnchor` and its axis and
   dimension kinds, `UILayoutGuide`, and `UIView`'s constraints, hugging and
   compression resistance, intrinsic and fitting sizes and alignment rects.
+  The constraint and the anchors are
+  [CoreAutoLayout](../CoreAutoLayout/README.md)'s classes, the framework
+  under UIKit and AppKit that UIKit re-exports; the solver, the guides and
+  the reading of the visual format are UIKit's.
   A Cassowary solver lays out a whole view tree at once, left to right only.
   Ambiguity is not detected (`hasAmbiguousLayout` is NO, and
   `exerciseAmbiguityInLayout` does nothing), and a stack view's own
