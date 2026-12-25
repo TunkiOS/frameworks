@@ -19,6 +19,11 @@ public final class DialogModel {
     /// User items' drawing procedures, by item number, as SetDialogItem
     /// gave them.
     public var userProcedures: [Int: UInt] = [:]
+    /// SetDialogTimeout's countdown, nil for none.
+    public var timeout: DialogTimeout?
+    /// SetModalDialogEventMask's mask: every event but disk-inserted
+    /// (bit 7) and operating-system (bit 15) ones until it is set.
+    public var eventMask: UInt16 = 0x7F7F
     /// SetDialogTracksCursor's setting.
     public var tracksCursor = false
 
@@ -39,9 +44,58 @@ public final class DialogModel {
         dialog.findItem(at: point).map { Int16(clamping: $0) } ?? -1
     }
 
+    /// What the program was given for items past the dialog's last goes,
+    /// as ShortenDITL leaves it; the text handles' addresses come back
+    /// for the caller to dispose of.
+    public func forgetItems(past count: Int) -> [UInt] {
+        let gone = textHandles.filter { $0.key > count }.map(\.value)
+        textHandles = textHandles.filter { $0.key <= count }
+        userProcedures = userProcedures.filter { $0.key <= count }
+        return gone
+    }
+
     /// The item number whose text handle is at an address.
     public func item(ofTextHandle handle: UInt) -> Int? {
         textHandles.first { $0.value == handle }?.key
+    }
+}
+
+/// SetDialogTimeout's countdown: an item to choose once a number of
+/// seconds pass with no event for the dialog. Times are in ticks,
+/// sixtieths of a second.
+public struct DialogTimeout: Equatable, Sendable {
+    public let item: Int16
+    public let seconds: UInt32
+    public private(set) var start: UInt32
+
+    public init(item: Int16, seconds: UInt32, start: UInt32) {
+        self.item = item
+        self.seconds = seconds
+        self.start = start
+    }
+
+    /// The whole seconds left at a time, 0 once the countdown is over.
+    public func remaining(at ticks: UInt32) -> UInt32 {
+        let passed = (ticks &- start) / 60
+        return passed >= seconds ? 0 : seconds - passed
+    }
+
+    public func hasElapsed(at ticks: UInt32) -> Bool { remaining(at: ticks) == 0 }
+
+    /// An event for the dialog starts the countdown again.
+    public mutating func restart(at ticks: UInt32) { start = ticks }
+}
+
+/// AppendDITL's method as GraphiteDialogs has it: overlayDITL (0),
+/// appendDITLRight (1), appendDITLBottom (2), or the negative of the item
+/// the new ones are placed from. Nil for anything else.
+public func appendPosition(method: Int16) -> Dialog.AppendPosition? {
+    switch method {
+    case 0: return .overlay
+    case 1: return .right
+    case 2: return .bottom
+    case ..<0: return .relativeToItem(-Int(method))
+    default: return nil
     }
 }
 
