@@ -30,8 +30,6 @@ typedef NS_ENUM(NSUInteger, NSLineBreakMode) {
 @interface NSTextTab : NSObject <NSCopying, NSSecureCoding>
 /// Reads a tab stop from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder;
-/// Writes the stop's place, alignment and options to an archive.
-- (void)encodeWithCoder:(NSCoder *)coder;
 /// The characters that end a column at a decimal tab: the locale's decimal separator, or the current locale's.
 + (NSCharacterSet *)columnTerminatorsForLocale:(nullable NSLocale *)aLocale;
 /// A tab stop at the location, lining text up by the alignment.
@@ -46,8 +44,6 @@ typedef NS_ENUM(NSUInteger, NSLineBreakMode) {
 @property (readonly) NSDictionary<NSTextTabOptionKey, id> *options;
 /// The type the alignment stands for.
 @property (readonly) NSTextTabType tabStopType;
-/// Equal when the alignment, location and options are.
-- (BOOL)isEqual:(nullable id)object;
 @end
 
 /// How a paragraph of text is laid out: its alignment, the spacing of its
