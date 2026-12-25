@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 598 functions declared in the current SDK: those returning `OSStatus`
+- 597 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,184 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,185 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -892,7 +892,11 @@ and the activate events the Window Manager's own activation would post.
   application target, until `QuitApplicationEventLoop`. It installs the
   standard application handler, which acts only on what every other
   handler leaves: a Quit command (`kHICommandQuit`) sends the application
-  `kEventAppQuit`, and that event, left alone too, ends the loop;
+  `kEventAppQuit`, and that event, left alone too, ends the loop. A mouse
+  down in the menu bar is tracked with `MenuSelect`; an item chosen that
+  has a command ID sends `kEventCommandProcess` to the user focus, with
+  the menu and the item as its source (`kHICommandFromMenu`), and the
+  menu's title is then unhilited;
 - `RunAppModalLoopForWindow` does the same until
   `QuitAppModalLoopForWindow` names its window;
   `BeginAppModalStateForWindow` and `EndAppModalStateForWindow` keep the
@@ -900,7 +904,13 @@ and the activate events the Window Manager's own activation would post.
 - `GetLastUserEventTime` is when a mouse or keyboard event was last posted
   to the main queue, 0 before any;
 - `IsMouseCoalescingEnabled` and `SetMouseCoalescingEnabled` keep the
-  setting.
+  setting;
+- `InstallEventLoopIdleTimer` (`Sources/IdleTimers32.swift`, over
+  Graphite's `IdleTimer`) tells its procedure an idle period started
+  once no mouse or keyboard event has been posted to the main queue for
+  the delay, that it continues at each interval, and that it stopped when
+  one is posted, on the loop's own thread. `RemoveEventLoopTimer` and
+  `SetEventLoopTimerNextFireTime` take it as any timer.
 
 Limits and our own choices:
 
@@ -909,9 +919,12 @@ Limits and our own choices:
 - a window made modal twice, ended when not modal, or quit with no loop
   running answers `paramErr`;
 - a loop also ends when the main event loop is told to quit;
-- mouse moves aren't merged, whatever the setting.
-
-Not yet written: `InstallEventLoopIdleTimer`.
+- mouse moves aren't merged, whatever the setting;
+- an idle timer takes a delay of 0, and an interval of 0 or of forever
+  for one that tells once; a negative or endless delay answers
+  `paramErr`;
+- a menu item chosen from the menu bar that has no command ID sends
+  nothing.
 
 ### Standard window handler
 
@@ -961,8 +974,6 @@ Limits and our own choices:
   the controls it is in;
 - no contextual menu clicks, proxy icons, toolbar buttons or
   `kEventWindowGetClickActivation`; no close-all or zoom-all with Option;
-- a mouse down in the menu bar isn't tracked by the standard application
-  handler yet;
 - `InstallStandardEventHandler` on the application target installs the
   standard application handler, which stays; on any other target that
   isn't a window's it answers `paramErr`;
