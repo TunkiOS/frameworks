@@ -55,6 +55,15 @@ func runSharedClassTests() {
         check(found.framework == "CollectionViewCore" && found.folder == uikit.folder,
               "\(type) is the CollectionViewCore's that was built with this UIKit, not \(found.framework)'s in \(found.folder)")
     }
+    // The constraint and the anchors are CoreAutoLayout's. NSLayoutAnchor itself is reached as the anchors'
+    // superclass: Swift finds a generic Objective-C class by its name, which in this process may be the system's.
+    let constraints: [AnyClass] = [NSLayoutConstraint.self, NSLayoutXAxisAnchor.self, NSLayoutYAxisAnchor.self, NSLayoutDimension.self,
+                                   class_getSuperclass(NSLayoutDimension.self)].compactMap { $0 }
+    for type in constraints {
+        let found = home(of: type)
+        check(found.framework == "CoreAutoLayout" && found.folder == uikit.folder,
+              "\(type) is the CoreAutoLayout's that was built with this UIKit, not \(found.framework)'s in \(found.folder)")
+    }
     // The shared classes take what is UIKit's from the process they are in.
     check(NSShadow().shadowColor is UIColor, "a shadow's default color is a UIColor in a UIKit process")
     check(NSParagraphStyle.default.tabStops.count == 12 && NSParagraphStyle.default.tabStops.first is NSTextTab, "the default style's tab stops are UIKit's NSTextTab")
