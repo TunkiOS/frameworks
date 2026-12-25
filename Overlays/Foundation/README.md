@@ -29,6 +29,9 @@ It provides:
   swift-foundation builds with `DATA_LEGACY_ABI`; `Tests/DataABI.swift`, run by
   `Scripts/test-foundation-data-abi.sh`, passes one across the library's
   boundary from a program compiled against the SDK;
+- `Data`'s Base64 methods take `NSData`'s option types, as the SDK declares
+  them; `Scripts/test-foundation-data-base64.sh` runs
+  `Tests/DataBase64.swift` against a build or the system's Foundation;
 - the number style and localized-decimal regex component of `Decimal`
   under the C structure's name (`NSDecimal.FormatStyle`), as apps built
   against earlier SDKs name it;
