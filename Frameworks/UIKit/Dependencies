@@ -2,3 +2,4 @@ UIKitPrivate
 QuartzCore
 CoreLocation
 CoreMotion
+UIFoundation
