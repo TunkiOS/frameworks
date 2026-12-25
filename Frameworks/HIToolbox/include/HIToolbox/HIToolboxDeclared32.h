@@ -891,9 +891,6 @@ extern CGFloat (HISegmentedViewGetSegmentContentWidth)(HIViewRef inSegmentedView
 extern OSStatus (HISegmentedViewSetSegmentImage)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, const HIViewImageContentInfo *inImage);
 extern HIViewImageContentType (HISegmentedViewGetSegmentImageContentType)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased);
 extern OSStatus (HISegmentedViewCopySegmentImage)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, HIViewImageContentInfo *ioImage);
-extern OSStatus (CreateTabsControl)(WindowRef window, const Rect *boundsRect, ControlTabSize size, ControlTabDirection direction, UInt16 numTabs, const ControlTabEntry *tabArray, ControlRef *outControl);
-extern OSErr (GetTabContentRect)(ControlRef inTabControl, Rect *outContentRect);
-extern OSErr (SetTabEnabled)(ControlRef inTabControl, SInt16 inTabToHilite, Boolean inEnabled);
 extern OSStatus (HITextViewCreate)(const HIRect *inBoundsRect, OptionBits inOptions, TXNFrameOptions inTXNFrameOptions, HIViewRef *outTextView);
 extern TXNObject (HITextViewGetTXNObject)(HIViewRef inTextView);
 extern OSStatus (HITextViewSetBackgroundColor)(HIViewRef inTextView, CGColorRef inColor);
