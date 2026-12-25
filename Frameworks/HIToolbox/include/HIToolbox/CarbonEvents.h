@@ -2841,6 +2841,15 @@ enum {
 
 #if !__LP64__
 
+/// Waits for the mouse to move or its button to change, and says where it is in a port.
+extern OSStatus TrackMouseLocation(GrafPtr inPort, Point *outPt, MouseTrackingResult *outResult);
+
+/// Waits for the mouse as TrackMouseLocation does, with options, a time limit and the modifier keys.
+extern OSStatus TrackMouseLocationWithOptions(GrafPtr inPort, OptionBits inOptions, EventTimeout inTimeout, Point *outPt, UInt32 *outModifiers, MouseTrackingResult *outResult);
+
+/// Waits for the mouse to enter or leave a region, or its button to change.
+extern OSStatus TrackMouseRegion(GrafPtr inPort, RgnHandle inRegion, Boolean *ioWasInRgn, MouseTrackingResult *outResult);
+
 // The original Event Manager of the 32-bit Toolbox.
 
 /// The event record a Carbon event makes, or a null event and false.
