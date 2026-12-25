@@ -255,6 +255,14 @@ static int Captured(int descriptor, void (*body)(void), char *text, int size) {
     text[length > 0 ? length : 0] = 0;
     return length;
 }
+static int filteredKeys;
+static ControlKeyFilterResult FilterKey(ControlRef control, SInt16 *keyCode, SInt16 *charCode, EventModifiers *modifiers) {
+    (void)control; (void)keyCode; (void)modifiers;
+    filteredKeys++;
+    if (*charCode == 'x') return kControlKeyFilterBlockKey;
+    if (*charCode == 'y') *charCode = 'Y';
+    return kControlKeyFilterPassKey;
+}
 static int loopEvents, loopTimedOut;
 static WindowRef loopModalWindow;
 static OSStatus CountAndQuit(EventHandlerCallRef call, EventRef event, void *data) {
@@ -3009,6 +3017,99 @@ int main(int argc, char **argv) {
         DebugTraceEventByName("kEventMouseDown", false);
         DebugSetEventTraceEnabled(false);
         DisposeWindow(debugWindow);
+    }
+    {
+        // Edit text controls and the keyboard focus: set, moved in the
+        // order the controls were made, typed into and clicked.
+        Rect focusContent = { 100, 100, 300, 400 }, firstBounds = { 20, 20, 40, 220 }, secondBounds = { 50, 20, 70, 220 };
+        WindowRef focusWindow = NULL, otherWindow = NULL;
+        ControlRef focusRoot = NULL, first = NULL, second = NULL, focused = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &focusContent, &focusWindow);
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &focusContent, &otherWindow);
+        CreateRootControl(focusWindow, &focusRoot);
+        ShowWindow(focusWindow);
+        SelectWindow(focusWindow);
+        if (!IsWindowActive(focusWindow)) ActivateWindow(focusWindow, true);
+        ControlKind firstKind = { 0, 0 }, secondKind = { 0, 0 };
+        if (CreateEditTextControl(focusWindow, &firstBounds, CFSTR("ab"), false, false, NULL, &first) != noError
+            || CreateEditUnicodeTextControl(focusWindow, &secondBounds, CFSTR("key"), true, NULL, &second) != noError
+            || CreateEditTextControl(focusWindow, NULL, NULL, false, false, NULL, &focused) != parameterError
+            || GetControlKind(first, &firstKind) != noError || firstKind.kind != 0x65747874
+            || GetControlKind(second, &secondKind) != noError || secondKind.kind != 0x65757478) {
+            printf("CreateEditTextControl: the controls are wrong\n");
+            failures++;
+        }
+        if (SetKeyboardFocus(focusWindow, first, kControlEditTextPart) != noError
+            || GetKeyboardFocus(focusWindow, &focused) != noError || focused != first
+            || SetKeyboardFocus(otherWindow, first, kControlEditTextPart) != -30584
+            || AdvanceKeyboardFocus(otherWindow) != -30586
+            || AdvanceKeyboardFocus(focusWindow) != noError
+            || GetKeyboardFocus(focusWindow, &focused) != noError || focused != second
+            || ReverseKeyboardFocus(focusWindow) != noError
+            || GetKeyboardFocus(focusWindow, &focused) != noError || focused != first
+            || ClearKeyboardFocus(focusWindow) != noError
+            || GetKeyboardFocus(focusWindow, &focused) != noError || focused != NULL) {
+            printf("SetKeyboardFocus: the focus is not where it was put\n");
+            failures++;
+        }
+        // Typing, with a filter that blocks x and capitalises y.
+        char typed[16] = { 0 };
+        Size typedSize = 0;
+        ControlEditTextSelectionRec chosen = { 0, 1 };
+        ControlKeyFilterProcPtr filter = FilterKey;
+        SetControlData(first, kControlEntireControl, kControlEditTextKeyFilterTag, sizeof filter, &filter);
+        SetControlData(first, kControlEntireControl, kControlEditTextSelectionTag, sizeof chosen, &chosen);
+        if (HandleControlKey(first, 0, 'x', 0) != 0 || HandleControlKey(first, 0, 'y', 0) != kControlEditTextPart
+            || HandleControlKey(first, 0, '\t', 0) != 0 || filteredKeys != 3
+            || GetControlData(first, kControlEntireControl, kControlEditTextTextTag, sizeof typed, typed, &typedSize) != noError
+            || typedSize != 2 || memcmp(typed, "Yb", 2) != 0
+            || GetControlData(first, kControlEntireControl, kControlEditTextSelectionTag, sizeof chosen, &chosen, NULL) != noError
+            || chosen.selStart != 1 || chosen.selEnd != 1) {
+            printf("HandleControlKey: the text is '%.*s' (%d keys, %d to %d)\n", (int)typedSize, typed, filteredKeys,
+                   chosen.selStart, chosen.selEnd);
+            failures++;
+        }
+        // A password's own characters are only its own tag's to give.
+        if (GetControlData(second, kControlEntireControl, kControlEditTextPasswordTag, sizeof typed, typed, &typedSize) != noError
+            || typedSize != 3 || memcmp(typed, "key", 3) != 0
+            || GetControlData(second, kControlEntireControl, kControlEditTextTextTag, sizeof typed, typed, &typedSize) != noError
+            || typedSize != 3 || memcmp(typed, "\245\245\245", 3) != 0
+            || GetControlData(first, kControlEntireControl, kControlEditTextPasswordTag, sizeof typed, typed, &typedSize) != -30581) {
+            printf("GetControlData: the password's text is wrong\n");
+            failures++;
+        }
+        // With the standard handler a click takes the focus and the keys
+        // that follow are typed; Command's are not.
+        InstallStandardEventHandler(GetWindowEventTarget(focusWindow));
+        const HIPoint onSecond = { 310, 160 };
+        EventRef pressed = NULL, released = NULL, key = NULL;
+        CreateEvent(NULL, kEventClassMouse, kEventMouseDown, 0, 0, &pressed);
+        SetEventParameter(pressed, kEventParamMouseLocation, typeHIPoint, sizeof onSecond, &onSecond);
+        CreateEvent(NULL, kEventClassMouse, kEventMouseUp, 0, 0, &released);
+        SetEventParameter(released, kEventParamMouseLocation, typeHIPoint, sizeof onSecond, &onSecond);
+        PostEventToQueue(GetMainEventQueue(), released, kEventPriorityStandard);
+        OSStatus pressedStatus = SendEventToEventTarget(pressed, GetEventDispatcherTarget());
+        GetKeyboardFocus(focusWindow, &focused);
+        const char letter = 's';
+        const UInt32 letterCode = 1, plainKeys = 0, commandKeys = cmdKey;
+        CreateEvent(NULL, kEventClassKeyboard, kEventRawKeyDown, 0, 0, &key);
+        SetEventParameter(key, kEventParamKeyMacCharCodes, 'TEXT', sizeof letter, &letter);
+        SetEventParameter(key, kEventParamKeyCode, 'magn', sizeof letterCode, &letterCode);
+        SetEventParameter(key, kEventParamKeyModifiers, 'magn', sizeof commandKeys, &commandKeys);
+        SendEventToEventTarget(key, GetEventDispatcherTarget());
+        SetEventParameter(key, kEventParamKeyModifiers, 'magn', sizeof plainKeys, &plainKeys);
+        OSStatus keyStatus = SendEventToEventTarget(key, GetEventDispatcherTarget());
+        GetControlData(second, kControlEntireControl, kControlEditTextPasswordTag, sizeof typed, typed, &typedSize);
+        if (pressedStatus != noError || focused != second || keyStatus != noError || typedSize != 4 || memcmp(typed, "keys", 4) != 0) {
+            printf("InstallStandardEventHandler: the click or the key did not reach the edit text (%d, %d, %d, '%.*s')\n",
+                   (int)pressedStatus, focused == second, (int)keyStatus, (int)typedSize, typed);
+            failures++;
+        }
+        ReleaseEvent(pressed);
+        ReleaseEvent(released);
+        ReleaseEvent(key);
+        DisposeWindow(focusWindow);
+        DisposeWindow(otherWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
