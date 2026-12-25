@@ -23,7 +23,9 @@ final class TextEditingExtras {
     var dataDetectors: UIDataDetectorTypes = []
     var findInteraction: UIFindInteraction?
     var decorations: [(range: TextSpan, style: UITextSearchFoundTextStyle)] = []
-    var formattingConfiguration: UITextFormattingViewController.Configuration?
+    /// A text view's formatting panel configuration. Its class is unavailable on Mac Catalyst, where a
+    /// stored property cannot name it.
+    var formattingConfiguration: NSObject?
     var highlightAttributes: [NSAttributedString.Key: Any]?
     var reusePolicies: [ObjectIdentifier: UITextAttachmentViewProviderReusePolicy] = [:]
     /// A text view's writing tools coordinator, made the first time it is asked for.
@@ -201,10 +203,22 @@ extension UITextView {
 
     @objc var textDropInteraction: UIDropInteraction? { nil }
 
-    @objc var textFormattingConfiguration: UITextFormattingViewController.Configuration? {
-        get { extras.formattingConfiguration }
+    // QUIRK: a text view answers textFormattingConfiguration and its setter on Mac Catalyst, where the SDK
+    // makes the property unavailable; observed with instancesRespond(to:) and key-value coding on Mac
+    // Catalyst 27.0, pinned by Tests/TextFormattingAvailabilityTests.swift. The header does not declare the
+    // property there, so it is implemented apart from the class's declared members.
+    #if targetEnvironment(macCatalyst)
+    @available(macCatalyst, unavailable)
+    @objc fileprivate var textFormattingConfiguration: UITextFormattingViewController.Configuration? {
+        get { extras.formattingConfiguration as? UITextFormattingViewController.Configuration }
         set { extras.formattingConfiguration = newValue }
     }
+    #else
+    @objc var textFormattingConfiguration: UITextFormattingViewController.Configuration? {
+        get { extras.formattingConfiguration as? UITextFormattingViewController.Configuration }
+        set { extras.formattingConfiguration = newValue }
+    }
+    #endif
 
     /// The tint color as the text color, until set.
     @objc var textHighlightAttributes: [NSAttributedString.Key: Any]! {
