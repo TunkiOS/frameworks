@@ -134,6 +134,8 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _
     let end = followMouse(from: global) { point in update(tracking.move(to: local(point))) }
     let part = tracking.end(at: local(end))
     update(nil)
+    // A radio group's other buttons went off.
+    if let group = tracking.changedGroup.flatMap({ ControlRegistry.shared.model(of: $0) }) { redrawControl(group) }
     return part
 }
 
