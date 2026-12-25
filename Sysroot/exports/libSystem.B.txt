@@ -695,6 +695,8 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libdispatch.dylib global _os_workgroup_parallel_create
 /usr/lib/system/libdispatch.dylib global _os_workgroup_set_working_arena
 /usr/lib/system/libdispatch.dylib global _os_workgroup_testcancel
+/usr/lib/system/libdispatch.dylib global _voucher_adopt
+/usr/lib/system/libdispatch.dylib global _voucher_copy
 /usr/lib/system/libdispatch.dylib objc_class OS_dispatch_data
 /usr/lib/system/libdispatch.dylib objc_class OS_dispatch_group
 /usr/lib/system/libdispatch.dylib objc_class OS_dispatch_io
@@ -738,6 +740,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libdyld.dylib global _NSVersionOfLinkTimeLibrary
 /usr/lib/system/libdyld.dylib global _NSVersionOfRunTimeLibrary
 /usr/lib/system/libdyld.dylib global __NSGetExecutablePath
+/usr/lib/system/libdyld.dylib global ___progname
 /usr/lib/system/libdyld.dylib global __dyld_bind_fully_image_containing_address
 /usr/lib/system/libdyld.dylib global __dyld_get_dlopen_image_header
 /usr/lib/system/libdyld.dylib global __dyld_get_image_header
@@ -746,6 +749,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libdyld.dylib global __dyld_get_image_vmaddr_slide
 /usr/lib/system/libdyld.dylib global __dyld_image_containing_address
 /usr/lib/system/libdyld.dylib global __dyld_image_count
+/usr/lib/system/libdyld.dylib global __dyld_is_objc_constant
 /usr/lib/system/libdyld.dylib global __dyld_lookup_and_bind
 /usr/lib/system/libdyld.dylib global __dyld_lookup_and_bind_fully
 /usr/lib/system/libdyld.dylib global __dyld_lookup_and_bind_with_hint
@@ -762,6 +766,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libdyld.dylib global _dlopen_preflight
 /usr/lib/system/libdyld.dylib global _dlsym
 /usr/lib/system/libdyld.dylib global _dyld_image_path_containing_address
+/usr/lib/system/libdyld.dylib global _environ
 /usr/lib/system/libdyld.dylib global dyld_stub_binder
 /usr/lib/system/libmacho.dylib global _get_edata
 /usr/lib/system/libmacho.dylib global _get_end
@@ -1931,6 +1936,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_kernel.dylib global _close
 /usr/lib/system/libsystem_kernel.dylib global _connect
 /usr/lib/system/libsystem_kernel.dylib global _connectx
+/usr/lib/system/libsystem_kernel.dylib global _csops
 /usr/lib/system/libsystem_kernel.dylib global _debug_control_port_for_pid
 /usr/lib/system/libsystem_kernel.dylib global _disconnectx
 /usr/lib/system/libsystem_kernel.dylib global _dup
@@ -2936,6 +2942,8 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_platform.dylib global _os_unfair_lock_lock_with_flags
 /usr/lib/system/libsystem_platform.dylib global _os_unfair_lock_trylock
 /usr/lib/system/libsystem_platform.dylib global _os_unfair_lock_unlock
+/usr/lib/system/libsystem_platform.dylib global _os_unfair_recursive_lock_lock_with_options
+/usr/lib/system/libsystem_platform.dylib global _os_unfair_recursive_lock_unlock
 /usr/lib/system/libsystem_platform.dylib global _setjmp
 /usr/lib/system/libsystem_platform.dylib global _siglongjmp
 /usr/lib/system/libsystem_platform.dylib global _sigsetjmp
@@ -2997,6 +3005,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_pthread.dylib global _pthread_join
 /usr/lib/system/libsystem_pthread.dylib global _pthread_key_create
 /usr/lib/system/libsystem_pthread.dylib global _pthread_key_delete
+/usr/lib/system/libsystem_pthread.dylib global _pthread_key_init_np
 /usr/lib/system/libsystem_pthread.dylib global _pthread_kill
 /usr/lib/system/libsystem_pthread.dylib global _pthread_mach_thread_np
 /usr/lib/system/libsystem_pthread.dylib global _pthread_main_np
@@ -3137,6 +3146,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libxpc.dylib global _XPC_ACTIVITY_REQUIRE_BATTERY_LEVEL
 /usr/lib/system/libxpc.dylib global _XPC_ACTIVITY_REQUIRE_HDD_SPINNING
 /usr/lib/system/libxpc.dylib global _XPC_ACTIVITY_REQUIRE_SCREEN_SLEEP
+/usr/lib/system/libxpc.dylib global __availability_version_check
 /usr/lib/system/libxpc.dylib global __xpc_bool_false
 /usr/lib/system/libxpc.dylib global __xpc_bool_true
 /usr/lib/system/libxpc.dylib global __xpc_error_connection_interrupted
@@ -3202,6 +3212,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libxpc.dylib global _launch_data_set_string
 /usr/lib/system/libxpc.dylib global _launch_get_fd
 /usr/lib/system/libxpc.dylib global _launch_msg
+/usr/lib/system/libxpc.dylib global _os_system_version_get_current_version
 /usr/lib/system/libxpc.dylib global _xpc_activity_copy_criteria
 /usr/lib/system/libxpc.dylib global _xpc_activity_get_state
 /usr/lib/system/libxpc.dylib global _xpc_activity_register
