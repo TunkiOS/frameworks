@@ -162,6 +162,9 @@ enum {
 /// Makes an arrow that marks a pop-up menu.
 extern OSStatus CreatePopupArrowControl(WindowRef window, const Rect *boundsRect, ControlPopupArrowOrientation orientation, ControlPopupArrowSize size, ControlRef *outControl);
 
+/// Makes a pop-up button over the menu with an ID, or over none yet for -12345.
+extern OSStatus CreatePopupButtonControl(WindowRef window, const Rect *boundsRect, CFStringRef title, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl);
+
 #endif
 
 #ifdef __cplusplus
