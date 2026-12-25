@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 631 functions declared in the current SDK: those returning `OSStatus`
+- 622 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,151 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,160 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -729,11 +729,23 @@ interface hands out for them. Written:
   `'ALRT'` and its `'DITL'` at the stage HIToolboxPrivate's `AlertStages`
   has reached, placed as alerts are on the main screen. `GetAlertStage`
   and `ResetAlertStage` read and reset that stage. `StandardAlert` lays
-  its buttons out with GraphiteDialogs.
+  its buttons out with GraphiteDialogs;
+- the item list, over GraphiteDialogs: `AppendDITL` and
+  `AppendDialogItemList` add an item list's items over the dialog, to its
+  right, below it or from one of its items, and the dialog grows to hold
+  them; `ShortenDITL` takes items off the end. `MoveDialogItem` and
+  `SizeDialogItem` move and size an item and its control;
+- `SetDialogTimeout`, `GetDialogTimeout`: `ModalDialog` answers the item
+  on the first null event after the seconds have passed with no other
+  event, and the countdown starts again. The item isn't drawn as pressed;
+- `SetModalDialogEventMask`, `GetModalDialogEventMask`: the mask
+  `ModalDialog` asks for events with. Until it is set it is every event
+  but disk-inserted and operating-system ones, which is a guess from the
+  reference naming those two as left out.
 
 Not yet written: alert sounds (there is no `SysBeep`) and the alert kinds'
 icons; `SetDialogFont`; `CreateStandardAlert` and `RunStandardAlert`;
-appending and removing items; icons and pictures.
+`InsertDialogItem` and `RemoveDialogItems`; icons and pictures.
 
 ### Appearance Manager
 
@@ -1091,7 +1103,7 @@ and regenerates.
 | Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 193 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
-| Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 74 (see [Dialog Manager](#dialog-manager) and [Help Manager](#help-manager)) |
+| Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 65 (see [Dialog Manager](#dialog-manager) and [Help Manager](#help-manager)) |
 | Appearance | Appearance | about 29 (see [Appearance Manager](#appearance-manager)) |
 | Events, scrap and drag | Events, CarbonEvents, CarbonEventsCore, Scrap, Drag, AEInteraction, Keyboards, MacApplication, HIArchive, HIAccessibility, HIToolboxDebugging, IBCarbonRuntime | about 200 (see [Original Event Manager](#original-event-manager), [Scrap Manager](#scrap-manager) and [Drag Manager](#drag-manager)) |
 | Undeclared | no header of the current SDK | 720 |
