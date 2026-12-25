@@ -106,6 +106,7 @@ TargetConditionals.h
 AvailabilityMacros.h
 Block.h
 syslog.h
+asl.h
 nl_types.h
 langinfo.h
 monetary.h
