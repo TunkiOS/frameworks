@@ -1,0 +1,5 @@
+# The headers of the frameworks whose headers are the sysroot's own (see
+# README.md), for Scripts/sysroot-headers.py with --only for each.
+CoreFoundation/CoreFoundation.h
+CoreGraphics/CGBase.h
+Foundation/Foundation.h objc
