@@ -277,11 +277,8 @@ extern OSStatus (InvokeControlColorUPP)(ControlRef inControl, SInt16 inMessage, 
 extern OSStatus (SetControlColorProc)(ControlRef inControl, ControlColorUPP inProc);
 extern void (DragControl)(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis);
 extern OSStatus (HandleControlContextualMenuClick)(ControlRef inControl, Point inWhere, Boolean *menuDisplayed);
-extern ControlPartCode (HandleControlKey)(ControlRef inControl, SInt16 inKeyCode, SInt16 inCharCode, EventModifiers inModifiers);
 extern OSStatus (HandleControlSetCursor)(ControlRef control, Point localPoint, EventModifiers modifiers, Boolean *cursorWasSet);
 extern SInt32 (SendControlMessage)(ControlRef inControl, SInt16 inMessage, void *inParam);
-extern OSErr (AdvanceKeyboardFocus)(WindowRef inWindow);
-extern OSErr (ReverseKeyboardFocus)(WindowRef inWindow);
 extern OSStatus (HandleControlDragTracking)(ControlRef inControl, DragTrackingMessage inMessage, DragReference inDrag, Boolean *outLikesDrag);
 extern OSStatus (HandleControlDragReceive)(ControlRef inControl, DragReference inDrag);
 extern Handle (GetControlDataHandle)(ControlRef control);
@@ -788,11 +785,9 @@ extern OSStatus (HITextViewCreate)(const HIRect *inBoundsRect, OptionBits inOpti
 extern TXNObject (HITextViewGetTXNObject)(HIViewRef inTextView);
 extern OSStatus (HITextViewSetBackgroundColor)(HIViewRef inTextView, CGColorRef inColor);
 extern OSStatus (HITextViewCopyBackgroundColor)(HIViewRef inTextView, CGColorRef *outColor);
-extern OSStatus (CreateEditUnicodeTextControl)(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, const ControlFontStyleRec *style, ControlRef *outControl);
 extern OSStatus (HIGrowBoxViewSetTransparent)(HIViewRef inGrowBoxView, Boolean inTransparent);
 extern Boolean (HIGrowBoxViewIsTransparent)(HIViewRef inGrowBoxView);
 extern OSStatus (RegisterListDefinition)(SInt16 inResID, ListDefSpecPtr inDefSpec);
-extern OSStatus (CreateEditTextControl)(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, Boolean useInlineInput, const ControlFontStyleRec *style, ControlRef *outControl);
 extern OSStatus (CreateListBoxControl)(WindowRef window, const Rect *boundsRect, Boolean autoSize, SInt16 numRows, SInt16 numColumns, Boolean horizScroll, Boolean vertScroll, SInt16 cellHeight, SInt16 cellWidth, Boolean hasGrowSpace, const ListDefSpec *listDef, ControlRef *outControl);
 extern OSStatus (CreateScrollingTextBoxControl)(WindowRef window, const Rect *boundsRect, SInt16 contentResID, Boolean autoScroll, UInt32 delayBeforeAutoScroll, UInt32 delayBetweenAutoScroll, UInt16 autoScrollAmount, ControlRef *outControl);
 extern OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement);
