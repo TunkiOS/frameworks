@@ -140,6 +140,13 @@ private func attributes(_ alignment: NSTextAlignment = .natural) -> [NSAttribute
     runMixedAttributeTruncationTests()
     runRightToLeftTruncationTests()
     runSecureTruncationTests()
+    runMixedSizeMiddleCutTests()
+    runDigitTruncationTests()
+    runSecureDiscTests()
+    runTextRectangleTests()
+    runLineBreakTextTests()
+    runTallLetterTests()
+    runFontShrinkingTests()
 }
 
 private let large = UIFont(name: "Menlo-Regular", size: 28) ?? UIFont.monospacedSystemFont(ofSize: 28, weight: .regular)
@@ -415,4 +422,415 @@ private func last(_ ink: [Int]) -> String { String(describing: ink.lastIndex { $
     let ink = inkColumns(pixels(field.bounds.size) { field.drawText(in: field.textRect(forBounds: field.bounds)) }, width: 100)
     // The system tightens this plain text, so its last column is 94, ours 91.
     check(ink.map { $0.lowerBound <= 3 && (88...95).contains($0.upperBound) } ?? false, "52 bullets are cut short of the edge: \(String(describing: ink))")
+}
+
+// A middle cut of letters of two sizes: the side that is narrower so far takes the next letter. Each ellipsis is as
+// large as the first letter it stands for.
+@MainActor private func runMixedSizeMiddleCutTests() {
+    let ellipsis = "\u{2026}"
+    func small(_ text: String) -> NSAttributedString { styled(text, .byTruncatingMiddle) }
+    func big(_ text: String) -> NSAttributedString { styled(text, .byTruncatingMiddle, font: large) }
+    // Ten small letters before eight large ones.
+    let smallFirst = joined(small("abcdefghij"), big("KLMNOPQR"))
+    let expected: [(width: CGFloat, text: NSAttributedString, what: String)] = [
+        (20, small("a" + ellipsis), "one small letter and a small ellipsis"),
+        (52, joined(small("abc" + ellipsis), big("R")), "three small letters, a small ellipsis and a large letter"),
+        (90, joined(small("abcde" + ellipsis), big("QR")), "five small letters, a small ellipsis and two large letters"),
+    ]
+    for (width, text, what) in expected {
+        let got = fieldInk(smallFirst, width: width, height: 60)
+        check(got == labelInk(text, width: width), "ten small and eight large letters in \(width) points: \(what): ink to \(last(got))")
+    }
+    // Two large letters before twenty small ones.
+    let largeFirst = joined(big("KL"), small("abcdefghijklmnopqrst"))
+    check(fieldInk(largeFirst, width: 76, height: 60) == labelInk(joined(big("KL"), small(ellipsis + "qrst")), width: 76), "two large letters, a small ellipsis and four small letters in 76 points")
+    check(fieldInk(largeFirst, width: 94, height: 60) == labelInk(joined(big("KL"), small("a" + ellipsis + "pqrst")), width: 94), "two large letters, a small one, the ellipsis and five small letters in 94 points")
+    // One small letter before twelve large ones: in 26 points it would fit with its ellipsis, and only the ellipsis is drawn.
+    let oneSmall = joined(small("a"), big("KLMNOPQRSTUV"))
+    check(fieldInk(oneSmall, width: 26, height: 60) == labelInk(small(ellipsis), width: 26), "one small letter before large ones is left out in 26 points")
+    check(fieldInk(oneSmall, width: 60, height: 60) == labelInk(joined(small("a"), big(ellipsis + "UV")), width: 60), "and stays before a large ellipsis and two large letters in 60 points")
+}
+
+// Lines with Hebrew letters and digits. The ellipsis that stands for digits is part of their run, which reads left to
+// right in a paragraph that runs right to left: it stands at the right of the digits that stay.
+@MainActor private func runDigitTruncationTests() {
+    let ellipsis = "\u{2026}"
+    let hebrew = "\u{5D0}\u{5D1}\u{5D2}\u{5D3}\u{5D4}\u{5D5}\u{5D6}\u{5D7}\u{5D8}\u{5D9}\u{5DB}\u{5DC}\u{5DE}\u{5E0}\u{5E1}\u{5E2}\u{5E4}\u{5E6}\u{5E7}\u{5E8}\u{5E9}\u{5EA}"
+    let toLeft = "\u{200F}", toRight = "\u{200E}"
+    // The ellipsis held in a run that reads left to right by a mark on either side.
+    let held = toRight + ellipsis + toRight
+    func columns(_ ink: [Int]) -> String { String(describing: ink.firstIndex { $0 > 0 }) + "..." + String(describing: ink.lastIndex { $0 > 0 }) }
+
+    // Digits first: the line is set against the right edge, ten digits stay and the ellipsis ends the line at the edge.
+    let digitsFirst = "12345678901234 " + hebrew
+    var got = fieldInk(styled(digitsFirst), width: 100)
+    check(got == fieldInk(styled(toLeft + "1234567890" + held), width: 100), "digits before Hebrew letters keep ten digits with the ellipsis at their right: \(columns(got))")
+    // Hebrew letters, then digits: the ellipsis follows the digits that stay, to their right.
+    let digitsLast = String(hebrew.prefix(4)) + " 12345678901234567890"
+    got = fieldInk(styled(digitsLast), width: 100)
+    check(got == fieldInk(styled(String(hebrew.prefix(4)) + " 12345" + held), width: 100), "Hebrew letters before digits keep five digits with the ellipsis at their right: \(columns(got))")
+    // Hebrew letters, digits and Latin letters, cut after the digits.
+    let three = String(hebrew.prefix(3)) + " 12345 abcdefghijklmnop"
+    got = fieldInk(styled(three), width: 100)
+    check(got == fieldInk(styled(String(hebrew.prefix(3)) + " 12345" + held), width: 100), "Hebrew letters, digits and Latin letters keep the digits with the ellipsis at their right: \(columns(got))")
+
+    // The middle of such lines: the ellipsis joins the digits or Latin letters at either end of what is left out.
+    got = fieldInk(styled(digitsLast, .byTruncatingMiddle), width: 100)
+    check(got == fieldInk(styled(String(hebrew.prefix(4)) + held + "567890"), width: 100), "a middle cut from Hebrew letters into digits has the ellipsis at the left of the last digits: \(columns(got))")
+    got = fieldInk(styled(three, .byTruncatingMiddle), width: 100)
+    check(got == fieldInk(styled(String(hebrew.prefix(3)) + " 1" + held + "lmnop"), width: 100), "a middle cut from digits into Latin letters reads left to right: \(columns(got))")
+    got = fieldInk(styled(digitsFirst, .byTruncatingMiddle), width: 100)
+    check(got == fieldInk(joined(styled(toLeft + "12345" + held), styled(String(hebrew.suffix(5)))), width: 100), "a middle cut from digits into Hebrew letters has the ellipsis at the right of the first digits: \(columns(got))")
+}
+
+// A field for secure entry draws a disc for each UTF-16 unit of its text, at the size of the font of the character it
+// hides and with that character's other attributes. The discs are as far apart as the system font sets its U+2981:
+// 8.94 points at 14 points and 17.31 at 28, whatever font the text is in.
+@MainActor private func runSecureDiscTests() {
+    func secure(_ text: NSAttributedString, width: CGFloat) -> [UInt8] {
+        let field = UITextField(frame: CGRect(x: 0, y: 0, width: width, height: 60))
+        field.isSecureTextEntry = true
+        field.attributedText = text
+        field.layoutIfNeeded()
+        return pixels(field.bounds.size) { field.drawText(in: field.textRect(forBounds: field.bounds)) }
+    }
+    /// The runs of columns with ink, each with the number of rows its ink spans and whether it is more red than blue.
+    func blobs(_ data: [UInt8], width: Int) -> [(from: Int, to: Int, rows: Int, red: Bool)] {
+        var found: [(from: Int, to: Int, rows: Int, red: Bool)] = []
+        var start = -1, top = Int.max, bottom = -1, red = 0, blue = 0
+        for x in 0...width {
+            var ink = false
+            if x < width {
+                for y in 0..<(data.count / 4 / width) where data[(y * width + x) * 4 + 3] > 40 {
+                    ink = true
+                    top = min(top, y)
+                    bottom = max(bottom, y)
+                    red += Int(data[(y * width + x) * 4])
+                    blue += Int(data[(y * width + x) * 4 + 2])
+                }
+            }
+            if ink, start < 0 { start = x }
+            if !ink, start >= 0 {
+                found.append((start, x - 1, bottom - top + 1, red > blue))
+                (start, top, bottom, red, blue) = (-1, Int.max, -1, 0, 0)
+            }
+        }
+        return found
+    }
+    func discs(_ text: NSAttributedString, width: CGFloat = 200) -> [(from: Int, to: Int, rows: Int, red: Bool)] { blobs(secure(text, width: width), width: Int(width)) }
+    func pitch(_ discs: [(from: Int, to: Int, rows: Int, red: Bool)]) -> Double {
+        discs.count > 1 ? Double(discs[discs.count - 1].from - discs[0].from) / Double(discs.count - 1) : 0
+    }
+    func described(_ discs: [(from: Int, to: Int, rows: Int, red: Bool)]) -> String { discs.map { "\($0.from)-\($0.to)x\($0.rows)" }.joined(separator: " ") }
+
+    // Ten letters of Menlo at 14 points: ten discs 4 points across, the first 2.4 points in, 8.94 points apart.
+    var got = discs(styled("abcdefghij"))
+    check(got.count == 10 && (1...3).contains(got.first?.from ?? -1) && abs((got.last?.to ?? 0) - 86) <= 1 && abs(pitch(got) - 8.94) < 0.13,
+          "ten letters are ten discs 8.94 points apart: \(described(got))")
+    check(got.allSatisfy { (3...5).contains($0.to - $0.from + 1) && (3...5).contains($0.rows) }, "each four points across and high: \(described(got))")
+    // Across the line the font the letters are in does not matter, only its size.
+    let helvetica = discs(styled("abcdefghij", font: UIFont(name: "Helvetica", size: 14) ?? font))
+    check(helvetica.map { $0.from } == got.map { $0.from } && helvetica.map { $0.to } == got.map { $0.to }, "letters of Helvetica give the same discs across: \(described(helvetica))")
+    // From top to bottom it does: the line of discs is centered as one as high as the hidden font's ascent and
+    // descent, each taken to a whole point (16 for Menlo at 14 points, 14 for Helvetica, 15 for Times New Roman,
+    // 47 for Zapfino), with its top moved down to a whole pixel. The rows with ink in a field 60 points high:
+    func rows(_ text: NSAttributedString) -> String { inkRows(secure(text, width: 200), width: 200).map { "\($0.lowerBound)...\($0.upperBound)" } ?? "none" }
+    for (name, small, big) in [("Menlo-Regular", "29...33", "28...36"), ("Helvetica", "30...34", "30...38"), ("TimesNewRomanPSMT", "30...34", "29...37"),
+                               ("Courier", "30...34", "30...38"), ("Verdana", "29...33", "27...35"), ("Zapfino", "14...18", "0...5")] {
+        guard let hidden = UIFont(name: name, size: 14) else { continue }
+        check(rows(styled("abcdef", font: hidden)) == small, "the discs of \(name) at 14 points are on rows \(small): \(rows(styled("abcdef", font: hidden)))")
+        check(rows(styled("abcdef", font: hidden.withSize(28))) == big, "and at 28 points on rows \(big): \(rows(styled("abcdef", font: hidden.withSize(28))))")
+    }
+    // The first character's font says where the line is; larger discs after it stand on the same baseline.
+    if let zapfino = UIFont(name: "Zapfino", size: 14), let helvetica = UIFont(name: "Helvetica", size: 14) {
+        check(rows(joined(styled("abc", font: zapfino), styled("def"))) == "14...18", "Zapfino first puts the discs high: \(rows(joined(styled("abc", font: zapfino), styled("def"))))")
+        check(rows(joined(styled("abc"), styled("def", font: zapfino))) == "29...33", "Menlo first does not: \(rows(joined(styled("abc"), styled("def", font: zapfino))))")
+        check(rows(joined(styled("abc", font: helvetica), styled("DEF", font: large))) == "37...47", "large discs after small ones of Helvetica: \(rows(joined(styled("abc", font: helvetica), styled("DEF", font: large))))")
+    }
+    got = discs(styled("abcdefghij", font: large))
+    check(got.count == 10 && (3...5).contains(got.first?.from ?? -1) && abs((got.last?.to ?? 0) - 167) <= 1 && abs(pitch(got) - 17.31) < 0.13,
+          "letters at 28 points give discs 17.31 points apart: \(described(got))")
+    check(got.allSatisfy { (7...9).contains($0.to - $0.from + 1) }, "each eight points across: \(described(got))")
+    // Each disc keeps the size and the color of its character: the large ones start where three small ones end.
+    got = discs(joined(styled("abc", color: .red), styled("DEF", font: large, color: .blue)))
+    check(got.count == 6 && got.prefix(3).allSatisfy { $0.red && $0.to - $0.from < 6 } && got.suffix(3).allSatisfy { !$0.red && $0.to - $0.from >= 6 },
+          "three small red discs and three large blue ones: \(described(got))")
+    check(got.count == 6 && abs(got[2].from - got[0].from - 18) <= 1 && abs(got[3].from - 31) <= 1 && abs(got[5].to - 73) <= 1, "set one after the other: \(described(got))")
+    // A disc for each UTF-16 unit: a letter, a combining mark and the two halves of an emoji make four.
+    got = discs(styled("e\u{301}\u{1F600}"))
+    check(got.count == 4 && abs(pitch(got) - 8.94) < 0.4, "a letter with a mark and an emoji are four discs: \(described(got))")
+    // Hebrew letters give discs from the left.
+    got = discs(styled("\u{5D0}\u{5D1}\u{5D2}"))
+    check(got.count == 3 && (1...3).contains(got.first?.from ?? -1) && abs((got.last?.to ?? 0) - 24) <= 1, "Hebrew letters are discs at the left: \(described(got))")
+    // Kerning stays with the discs.
+    let kerned = NSMutableAttributedString(attributedString: styled("abcde"))
+    kerned.addAttribute(.kern, value: 5, range: NSRange(location: 0, length: 5))
+    got = discs(kerned)
+    check(got.count == 5 && abs(pitch(got) - 13.94) < 0.26, "kerned letters give discs five points further apart: \(described(got))")
+    // A line of discs too wide is cut as its paragraph style says, with an ellipsis of three small dots.
+    let long = "abcdefghijklmnopqrstuvwxyz"
+    for (width, kept) in [(50, 4), (100, 9), (130, 13)] as [(CGFloat, Int)] {
+        got = discs(styled(long), width: width)
+        check(got.count == kept + 3 && got.prefix(kept).allSatisfy { $0.rows >= 3 } && got.suffix(3).allSatisfy { $0.rows <= 2 } && (got.last?.to ?? 999) < Int(width),
+              "26 letters in \(width) points are \(kept) discs and an ellipsis: \(described(got))")
+    }
+    got = discs(styled(long, .byTruncatingHead), width: 100)
+    check(got.count == 12 && got.prefix(3).allSatisfy { $0.rows <= 2 } && got.suffix(9).allSatisfy { $0.rows >= 3 }, "and an ellipsis before nine discs where the style cuts the head: \(described(got))")
+    got = discs(styled(long, .byTruncatingMiddle), width: 105)
+    check(got.count == 13 && got.prefix(5).allSatisfy { $0.rows >= 3 } && got[5...7].allSatisfy { $0.rows <= 2 } && got.suffix(5).allSatisfy { $0.rows >= 3 },
+          "and five discs, an ellipsis and five discs in 105 points where it cuts the middle: \(described(got))")
+}
+
+/// The first and last rows with ink.
+private func inkRows(_ data: [UInt8], width: Int) -> ClosedRange<Int>? {
+    var first = Int.max, last = -1
+    for index in stride(from: 3, to: data.count, by: 4) where data[index] > 0 {
+        let y = (index / 4) / width
+        first = min(first, y)
+        last = max(last, y)
+    }
+    return last < 0 ? nil : first...last
+}
+
+// drawText(in:) sets the line for the field's own text rectangle, moved to the origin. The rectangle it is given says
+// only whether the line is drawn: when it is not empty and touches the line's place.
+@MainActor private func runTextRectangleTests() {
+    func field(_ text: String, border: UITextField.BorderStyle = .none, alignment: NSTextAlignment = .left) -> UITextField {
+        let field = UITextField(frame: CGRect(x: 0, y: 0, width: 100, height: 40))
+        field.borderStyle = border
+        field.attributedText = styled(text)
+        field.textAlignment = alignment
+        field.layoutIfNeeded()
+        return field
+    }
+    // The bitmap has 20 points around the field.
+    func box(_ field: UITextField, _ rect: CGRect) -> (columns: ClosedRange<Int>?, rows: ClosedRange<Int>?) {
+        let data = pixels(CGSize(width: 140, height: 80)) {
+            UIGraphicsGetCurrentContext()?.translateBy(x: 20, y: 20)
+            field.drawText(in: rect)
+        }
+        return (inkColumns(data, width: 140), inkRows(data, width: 140))
+    }
+    func same(_ a: (columns: ClosedRange<Int>?, rows: ClosedRange<Int>?), _ b: (columns: ClosedRange<Int>?, rows: ClosedRange<Int>?)) -> Bool { a.columns == b.columns && a.rows == b.rows }
+    let alphabet = "abcdefghijklmnopqrstuvwxyz"
+    let whole = CGRect(x: 0, y: 0, width: 100, height: 40)
+
+    // A field without a border: the line cut to ten letters and the ellipsis, wherever the rectangle is.
+    let plain = field(alphabet)
+    let full = box(plain, whole)
+    check(full.columns.map { abs($0.lowerBound - 21) <= 1 && abs($0.upperBound - 111) <= 1 } ?? false, "the cut line starts at the origin: \(String(describing: full.columns))")
+    for rect in [CGRect(x: 10, y: 5, width: 80, height: 30), CGRect(x: 30, y: 0, width: 100, height: 40), CGRect(x: 0, y: 0, width: 50, height: 40), CGRect(x: 0, y: 0, width: 200, height: 40),
+                 CGRect(x: 0, y: 0, width: 100, height: 10), CGRect(x: 0, y: 0, width: 100, height: 80), CGRect(x: 0, y: 0, width: 1, height: 1), CGRect(x: -20, y: -10, width: 100, height: 40)] {
+        check(same(box(plain, rect), full), "the line is drawn in the same place for the rectangle \(rect)")
+    }
+    // An empty rectangle, and one below the line's place, draw nothing.
+    for rect in [CGRect.zero, CGRect(x: 0, y: 0, width: 0, height: 40), CGRect(x: 0, y: 0, width: 100, height: 0), CGRect(x: 0, y: 20, width: 100, height: 40)] {
+        check(box(plain, rect).columns == nil, "nothing is drawn for the rectangle \(rect)")
+    }
+    // Three letters at the left end 25 points across: a rectangle that starts past them draws nothing.
+    let short = field("abc")
+    let shortFull = box(short, whole)
+    check(shortFull.columns.map { abs($0.lowerBound - 21) <= 1 && abs($0.upperBound - 43) <= 1 } ?? false, "three letters at the left: \(String(describing: shortFull.columns))")
+    check(same(box(short, CGRect(x: 10, y: 5, width: 80, height: 30)), shortFull), "three letters are drawn for a rectangle that touches them")
+    check(box(short, CGRect(x: 30, y: 0, width: 100, height: 40)).columns == nil, "and not for one that starts past them")
+    // Three letters at the right start 74 points across.
+    let right = field("abc", alignment: .right)
+    let rightFull = box(right, whole)
+    check(rightFull.columns.map { abs($0.lowerBound - 95) <= 1 && abs($0.upperBound - 118) <= 1 } ?? false, "three letters at the right: \(String(describing: rightFull.columns))")
+    check(same(box(right, CGRect(x: 30, y: 0, width: 100, height: 40)), rightFull), "letters at the right are drawn for a rectangle over the right half")
+    check(box(right, CGRect(x: 0, y: 0, width: 50, height: 40)).columns == nil, "and not for one over the left half")
+
+    // A rounded border leaves a text rectangle of 86 by 36 points at 7 and 2. The line still starts at the origin, is
+    // cut for 86 points to nine letters and the ellipsis, and is centered in 36 points: two points higher.
+    let rounded = field(alphabet, border: .roundedRect)
+    check(rounded.textRect(forBounds: rounded.bounds) == CGRect(x: 7, y: 2, width: 86, height: 36), "the text rectangle of a rounded field: \(rounded.textRect(forBounds: rounded.bounds))")
+    let roundedFull = box(rounded, rounded.textRect(forBounds: rounded.bounds))
+    check(roundedFull.columns.map { abs($0.lowerBound - 21) <= 1 && abs($0.upperBound - 103) <= 1 } ?? false, "the line of a rounded field starts at the origin and is cut for its text rectangle: \(String(describing: roundedFull.columns))")
+    check(roundedFull.rows.flatMap { rows in full.rows.map { $0.lowerBound - rows.lowerBound == 2 } } ?? false, "and is centered in the text rectangle's height: \(String(describing: roundedFull.rows)) \(String(describing: full.rows))")
+    check(same(box(rounded, whole), roundedFull), "whatever rectangle it is given")
+}
+
+// A field keeps its text on one line: a line break in text it is given becomes a space.
+@MainActor private func runLineBreakTextTests() {
+    let field = UITextField(frame: CGRect(x: 0, y: 0, width: 100, height: 40))
+    for (given, kept) in [("abc\ndef", "abc def"), ("abc\rdef", "abc def"), ("abc\r\ndef", "abc def"), ("abc\n", "abc "), ("\nabc", " abc"), ("a\n\nb", "a  b"),
+                          ("abc\u{2028}def", "abc\u{2028}def"), ("abc\u{2029}def", "abc\u{2029}def"), ("ab\tcd", "ab\tcd")] {
+        field.text = given
+        check(field.text == kept, "the text \(given.debugDescription) is kept as \(kept.debugDescription): \((field.text ?? "nil").debugDescription)")
+        field.attributedText = styled(given)
+        check(field.text == kept && field.attributedText?.string == kept, "and so is attributed text: \((field.text ?? "nil").debugDescription)")
+    }
+    // The line is drawn as the one with the space is.
+    let got = fieldInk(styled("abc\ndef"), width: 100, height: 40)
+    check(got == labelInk(styled("abc def"), width: 100), "a line feed is drawn as a space: ink to \(last(got))")
+    let cut = fieldInk(styled("abcdefgh\nijklmnopqrstuvwxyz"), width: 100, height: 40)
+    check(cut == labelInk(styled("abcdefgh i\u{2026}"), width: 100), "and the line is cut as one line: ink to \(last(cut))")
+}
+
+// The line is centered as one of the height of its first character's font, and its baseline is the ascent of the
+// whole line below that place's top.
+@MainActor private func runTallLetterTests() {
+    func rows(_ text: NSAttributedString, font: UIFont? = nil) -> ClosedRange<Int>? {
+        let field = UITextField(frame: CGRect(x: 0, y: 0, width: 300, height: 80))
+        if let font { field.font = font }
+        field.attributedText = text
+        field.layoutIfNeeded()
+        return inkRows(pixels(CGSize(width: 300, height: 120)) { field.drawText(in: field.textRect(forBounds: field.bounds)) }, width: 300)
+    }
+    // Letters of 28 points in a field whose font is the system font at 17 are where a field of their own font has them.
+    let tall = rows(styled("bbbb", font: large))
+    check(tall != nil && tall == rows(styled("bbbb", font: large), font: large), "letters taller than the field's font are centered by their own: \(String(describing: tall))")
+    check(tall.map { abs($0.lowerBound - 28) <= 1 && abs($0.upperBound - 49) <= 1 } ?? false, "28-point letters in a field 80 points high: \(String(describing: tall))")
+    let small = rows(styled("bbbb"))
+    check(small != nil && small == rows(styled("bbbb"), font: large), "letters smaller than the field's font too: \(String(describing: small))")
+    // A small first letter: the place is that of a small line, and the large letters stand 8.5 points lower.
+    let smallFirst = rows(joined(styled("b"), styled("bbb", font: large)))
+    check(smallFirst.flatMap { mixed in tall.map { (8...9).contains(mixed.lowerBound - $0.lowerBound) } } ?? false, "large letters after a small one stand lower: \(String(describing: smallFirst))")
+    // A large first letter: the line is where the large letters alone are, whatever follows.
+    check(rows(joined(styled("b", font: large), styled("bbb"))) == tall, "small letters after a large one leave it where it was")
+    check(rows(joined(styled("b", font: large), styled("b"), styled("bb", font: large))) == tall, "also between large ones")
+}
+
+// A field that adjusts its font size takes the largest size at which its text and 13 points fit the text rectangle.
+@MainActor private func runFontShrinkingTests() {
+    let letters = String(repeating: "h", count: 18)
+    func field(_ width: CGFloat, minimum: CGFloat = 0, size: CGFloat = 14, border: UITextField.BorderStyle = .none, attributed: NSAttributedString? = nil,
+               secure: Bool = false) -> UITextField {
+        let field = UITextField(frame: CGRect(x: 0, y: 0, width: width, height: 30))
+        field.isSecureTextEntry = secure
+        field.adjustsFontSizeToFitWidth = true
+        field.minimumFontSize = minimum
+        field.font = UIFont(name: "Menlo-Regular", size: size) ?? .monospacedSystemFont(ofSize: size, weight: .regular)
+        field.borderStyle = border
+        if let attributed { field.attributedText = attributed } else { field.text = letters }
+        field.layoutIfNeeded()
+        return field
+    }
+    func size(_ field: UITextField) -> CGFloat { field.font?.pointSize ?? 0 }
+    check(UITextField().minimumFontSize == 14 && UITextField().adjustsFontSizeToFitWidth == false, "a new field does not shrink its font, and would to no less than 14 points")
+
+    // Eighteen letters at 14 points are 151.72 points wide: taken up to 152, they need 165.
+    check(size(field(165)) == 14, "the font stays where the text and 13 points fit: \(size(field(165)))")
+    check(size(field(164.5)) == 13, "and is a point smaller where they do not: \(size(field(164.5)))")
+    check(size(field(154)) == 13 && size(field(153.5)) == 12, "13 points need 154 points of room: \(size(field(154))) \(size(field(153.5)))")
+    check(size(field(100)) == 8 && size(field(60)) == 4, "the sizes are whole points apart: \(size(field(100))) \(size(field(60)))")
+    // The shrunk font is the field's font and that of its attributed text, and the line is drawn in it.
+    let shrunk = field(160)
+    check(shrunk.font?.fontName == font.fontName, "the shrunk font is the same face: \(shrunk.font?.fontName ?? "nil")")
+    check((shrunk.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)?.pointSize == 13, "the attributed text carries the shrunk font")
+    check(shrunk.text == letters, "the text stays")
+    let drawn = inkColumns(pixels(shrunk.bounds.size) { shrunk.drawText(in: shrunk.textRect(forBounds: shrunk.bounds)) }, width: 160)
+    check(drawn.map { $0.lowerBound <= 2 && abs($0.upperBound - 139) <= 2 } ?? false, "eighteen letters at 13 points are drawn whole: \(String(describing: drawn))")
+    // A wider field, or one that no longer adjusts, has its font back.
+    shrunk.frame = CGRect(x: 0, y: 0, width: 200, height: 30)
+    shrunk.layoutIfNeeded()
+    check(size(shrunk) == 14, "a field made wide enough has its font back: \(size(shrunk))")
+    shrunk.frame = CGRect(x: 0, y: 0, width: 120, height: 30)
+    shrunk.layoutIfNeeded()
+    check(size(shrunk) == 9, "and shrinks again when it is made narrow: \(size(shrunk))")
+    shrunk.text = "hh"
+    shrunk.layoutIfNeeded()
+    check(size(shrunk) == 14, "shorter text that fits has the font back: \(size(shrunk))")
+    shrunk.text = letters
+    shrunk.font = UIFont(name: "Menlo-Regular", size: 20)
+    check(size(shrunk) == 20, "a new font is the field's until it is laid out: \(size(shrunk))")
+    shrunk.layoutIfNeeded()
+    check(size(shrunk) == 9, "and is shrunk from its own size then: \(size(shrunk))")
+    // A field that stops adjusting keeps the shrunk font as its own, until it is given one.
+    shrunk.adjustsFontSizeToFitWidth = false
+    shrunk.layoutIfNeeded()
+    check(size(shrunk) == 9, "a field that no longer adjusts keeps the shrunk font: \(size(shrunk))")
+    shrunk.text = "hhhh"
+    shrunk.layoutIfNeeded()
+    check(size(shrunk) == 9 && (shrunk.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)?.pointSize == 9, "also for text set later: \(size(shrunk))")
+    shrunk.font = font
+    shrunk.layoutIfNeeded()
+    check(size(shrunk) == 14, "and has the font it is given then: \(size(shrunk))")
+
+    // The minimum: the font goes no lower, also where the text does not fit at it. A minimum of zero that nothing
+    // fits, and a minimum above the font's size, leave the font alone.
+    check(size(field(100, minimum: 7)) == 8 && size(field(60, minimum: 7)) == 7 && size(field(30, minimum: 7)) == 7, "the font shrinks to its minimum and no further: \(size(field(60, minimum: 7)))")
+    check(size(field(80, minimum: 7.5)) == 7.5, "a minimum between whole steps is taken after them: \(size(field(80, minimum: 7.5)))")
+    check(size(field(10)) == 14, "with a minimum of zero and no size that fits the font stays: \(size(field(10)))")
+    check(size(field(60, minimum: 20)) == 14, "a minimum above the font's size leaves it alone: \(size(field(60, minimum: 20)))")
+    check(size(field(160, size: 14.5)) == 13.5, "the steps start from the font's own size: \(size(field(160, size: 14.5)))")
+    // A field goes on from the size its font is at, not from the font it was given. Each step changes the minimum,
+    // the width or the text and lays the field out again.
+    func after(_ field: UITextField, minimum: CGFloat? = nil, width: CGFloat? = nil, text: String? = nil) -> CGFloat {
+        if let minimum { field.minimumFontSize = minimum }
+        if let width { field.frame = CGRect(x: 0, y: 0, width: width, height: 30) }
+        if let text { field.text = text }
+        field.setNeedsLayout()
+        field.layoutIfNeeded()
+        return size(field)
+    }
+    // Too wide, with the minimum raised above the 8 points the font is at: the font stays.
+    var refit = field(100, minimum: 7)
+    var sizes = [after(refit, minimum: 10, width: 90), after(refit, width: 120), after(refit, width: 300), after(refit, width: 100)]
+    check(sizes == [8, 10, 14, 10], "a minimum raised above the shrunk size leaves it in a narrower field, and counts again once the font has grown: \(sizes)")
+    sizes = [after(field(100, minimum: 7), minimum: 10, width: 99), after(field(100, minimum: 7), minimum: 9, width: 90), after(field(100, minimum: 7), minimum: 20, width: 90)]
+    check(sizes == [8, 8, 8], "whatever the minimum above it: \(sizes)")
+    check(after(field(100, minimum: 7), minimum: 10, text: letters + "h") == 8, "and under longer text: \(after(field(100, minimum: 7), minimum: 10, text: letters + "h"))")
+    sizes = [after(field(100, minimum: 7), minimum: 8, width: 90), after(field(100, minimum: 7), minimum: 7.5, width: 90), after(field(100, minimum: 7), width: 90)]
+    check(sizes == [8, 7.5, 7], "a minimum at or below it is gone down to: \(sizes)")
+    // A minimum of zero: down by whole points to the first size that fits, and no change where none does.
+    sizes = [after(field(100, minimum: 7), minimum: 0, width: 90), after(field(100, minimum: 7), minimum: 0, width: 36), after(field(100, minimum: 7), minimum: 0, width: 24),
+             after(field(100, minimum: 7), minimum: 0, width: 23), after(field(100, minimum: 7), minimum: 0, width: 20)]
+    check(sizes == [7, 2, 1, 8, 8], "with a minimum of zero the shrunk font goes down while a size fits and stays when none does: \(sizes)")
+    check(size(field(36)) == 2 && size(field(24)) == 1 && size(field(20)) == 14, "as the given font does: \(size(field(36))) \(size(field(24))) \(size(field(20)))")
+    // A line exactly as wide as the room stays as it is; one narrower grows, to no less than the minimum.
+    sizes = [after(field(100, minimum: 7), minimum: 10), after(field(105, minimum: 7), minimum: 10), after(field(105, minimum: 7), minimum: 10, width: 100),
+             after(field(105, minimum: 7), minimum: 10, width: 100.5)]
+    check(sizes == [8, 10, 8, 10], "eighteen letters at 8 points with their margin fill 100 points: the minimum is taken in a wider field only: \(sizes)")
+    refit = field(105, minimum: 7)
+    sizes = [after(refit, minimum: 12), after(refit, width: 150), after(refit, width: 160), after(refit, width: 170), after(refit, minimum: 7, width: 105)]
+    check(sizes == [12, 12, 13, 14, 8], "from the minimum the font grows by whole points while the line fits, and shrinks from where it is: \(sizes)")
+    sizes = [after(field(100, minimum: 7), minimum: 0, width: 110), after(field(100, minimum: 7), minimum: 0, width: 115), after(field(100, minimum: 7), minimum: 8, width: 115)]
+    check(sizes == [8, 9, 9], "a shrunk font grows a point where the next size fits: \(sizes)")
+    sizes = [after(field(100, minimum: 7), minimum: 10, text: String(letters.dropLast())), after(field(100, minimum: 7), minimum: 10, text: String(letters.dropLast(6))),
+             after(field(100, minimum: 7), minimum: 10, text: String(letters.dropLast(8)))]
+    check(sizes == [10, 12, 14], "shorter text lets it grow too: \(sizes)")
+    // A minimum above the given font's size is taken by a shrunk font with room to grow, and is the font's size from
+    // then on; a font that was never shrunk is left alone.
+    refit = field(100, minimum: 7)
+    sizes = [after(refit, minimum: 20, width: 110), after(refit, width: 300), after(refit, minimum: 25), after(refit, width: 100), after(refit, minimum: 7), after(refit, width: 300)]
+    check(sizes == [20, 20, 20, 20, 8, 14], "a minimum of 20 is taken over a given size of 14 and kept until the line is too wide for it: \(sizes)")
+    check(after(field(100, minimum: 7), minimum: 20, width: 300) == 20, "also where the given size would fit: \(after(field(100, minimum: 7), minimum: 20, width: 300))")
+    check(size(field(100, minimum: 20)) == 14 && after(field(100, minimum: 20), text: "hhh") == 14, "a font never shrunk does not take it")
+    // The steps up are whole points from the size the font is at, and the last one ends at the given size.
+    refit = field(100, minimum: 7, size: 14.5)
+    sizes = [size(refit), after(refit, width: 95), after(refit, width: 90), after(refit, width: 112), after(refit, width: 168), after(refit, width: 172)]
+    check(sizes == [7.5, 7.5, 7, 9, 14, 14.5], "from 14.5 points down to 7.5 and 7, and up from 7 to 9, 14 and 14.5: \(sizes)")
+    // A field that adjusts again grows from the font it kept.
+    refit = field(100, minimum: 7)
+    refit.adjustsFontSizeToFitWidth = false
+    sizes = [after(refit, width: 300)]
+    refit.adjustsFontSizeToFitWidth = true
+    sizes.append(after(refit))
+    check(sizes == [8, 14], "a field that adjusts again has its font back where it fits: \(sizes)")
+    // A secure field measures the discs it draws: eighteen at 14 points are 160.95 points wide, at 8 points 97.88
+    // and at 7 points 85.89, where the letters are 151.72, 86.70 and 75.86.
+    sizes = [size(field(174, secure: true)), size(field(173.5, secure: true)), size(field(111, minimum: 7, secure: true)), size(field(110.5, minimum: 7, secure: true)),
+             size(field(100, minimum: 7, secure: true)), size(field(99, minimum: 7, secure: true)), size(field(98.5, minimum: 5, secure: true))]
+    check(sizes == [14, 13, 8, 7, 7, 7, 6], "a secure field shrinks its font for its discs: \(sizes)")
+    refit = field(100, minimum: 7)
+    sizes = [size(refit)]
+    refit.isSecureTextEntry = true
+    sizes.append(after(refit))
+    refit.isSecureTextEntry = false
+    sizes.append(after(refit))
+    check(sizes == [8, 7, 8], "and again when it becomes secure or stops being so: \(sizes)")
+    // The room is the text rectangle's: a rounded border takes 14 points of it.
+    check(size(field(179, border: .roundedRect)) == 14 && size(field(178.5, border: .roundedRect)) == 13, "a rounded field needs 14 points more: \(size(field(179, border: .roundedRect))) \(size(field(178.5, border: .roundedRect)))")
+    // Text with attributes: its width is not taken up to a whole point, and fonts of its own stay while it fits.
+    check(size(field(165, attributed: styled(letters))) == 14 && size(field(164.5, attributed: styled(letters))) == 13, "attributed text at 14 points needs 164.72 points")
+    check(size(field(154, attributed: styled(letters))) == 13 && size(field(153.5, attributed: styled(letters))) == 12, "and 153.88 at 13: \(size(field(153.5, attributed: styled(letters))))")
+    func fontSizes(_ field: UITextField) -> [CGFloat] {
+        var sizes: [CGFloat] = []
+        field.attributedText?.enumerateAttribute(.font, in: NSRange(location: 0, length: field.attributedText?.length ?? 0)) { value, _, _ in sizes.append((value as? UIFont)?.pointSize ?? 0) }
+        return sizes
+    }
+    check(fontSizes(field(316.5, attributed: styled(letters, font: large))) == [28], "attributed text in a larger font keeps it while it fits: \(fontSizes(field(316.5, attributed: styled(letters, font: large))))")
+    check(fontSizes(field(316, attributed: styled(letters, font: large))) == [14], "and is set in the field's font when it does not: \(fontSizes(field(316, attributed: styled(letters, font: large))))")
+    check(fontSizes(field(160, attributed: styled(letters, font: large))) == [13], "at the size that fits: \(fontSizes(field(160, attributed: styled(letters, font: large))))")
 }
