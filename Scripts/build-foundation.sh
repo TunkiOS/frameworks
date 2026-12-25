@@ -161,10 +161,13 @@ sources=()
 while IFS= read -r file; do sources+=("$file"); done < <(find "$merged" "$root/Overlays/Foundation/Sources" -name '*.swift' | sort)
 shims=$foundation/Sources/_FoundationCShims/include
 icu=$packages/swift-foundation-icu/icuSources/include
+# DATA_LEGACY_ABI: swift-foundation's manifest defines it for Apple's
+# platforms. With it Data is the two words the SDK's interface fixes; without
+# it Data is three, and every argument after one arrives a register late.
 if [ "$(uname)" = Darwin ]; then
 xcrun --sdk "$platform" swiftc -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}"} \
     -module-name Foundation -package-name swift_foundation -parse-as-library \
-    -enable-library-evolution -swift-version 5 -O -wmo -import-underlying-module -D FOUNDATION_OBJC_TYPES \
+    -enable-library-evolution -swift-version 5 -O -wmo -import-underlying-module -D FOUNDATION_OBJC_TYPES -D DATA_LEGACY_ABI \
     -emit-library -emit-module -emit-module-path "$out/Foundation.swiftmodule" \
     -I "$modules" \
     -Xcc -fmodule-map-file="$shims/module.modulemap" -Xcc -I"$shims" \
@@ -182,7 +185,7 @@ else
 # to it, as what imports the SDK's does.
 darwin_swiftc macosx -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}"} \
     -module-name Foundation -module-link-name swiftFoundation -package-name swift_foundation -parse-as-library \
-    -enable-library-evolution -swift-version 5 -O -wmo -import-underlying-module -D FOUNDATION_OBJC_TYPES \
+    -enable-library-evolution -swift-version 5 -O -wmo -import-underlying-module -D FOUNDATION_OBJC_TYPES -D DATA_LEGACY_ABI \
     -emit-library -emit-module -emit-module-path "$out/Foundation.swiftmodule" \
     -I "$modules" \
     -Xcc -fmodule-map-file="$shims/module.modulemap" -Xcc -I"$shims" \
