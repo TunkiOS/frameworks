@@ -77,6 +77,9 @@ extern OSStatus CreateDisclosureTriangleControl(WindowRef inWindow, const Rect *
 /// Sets the value a disclosure triangle animates from.
 extern OSErr SetDisclosureTriangleLastValue(HIViewRef inDisclosureTriangle, SInt16 inValue);
 
+/// Makes a disclosure button, closed or disclosed.
+extern OSStatus CreateDisclosureButtonControl(WindowRef inWindow, const Rect *inBoundsRect, SInt32 inValue, Boolean inAutoToggles, ControlRef *outControl);
+
 #endif
 
 #ifdef __cplusplus

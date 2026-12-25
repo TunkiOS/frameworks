@@ -1312,6 +1312,32 @@ public func createDisclosureTriangleControl(_ window: OpaquePointer?, _ bounds: 
     }
 }
 
+/// CreateDisclosureButtonControl: an arrow button that is closed (0) or
+/// disclosed (1), and turns over when clicked if it toggles itself.
+@c(CreateDisclosureButtonControl)
+public func createDisclosureButtonControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                          _ value: Int32, _ autoToggles: UInt8,
+                                          _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, nil, .disclosureButton, output) { made in
+        made.control.maximum = 1
+        made.control.value = value
+        made.togglesItself = autoToggles != 0
+    }
+}
+
+/// CreateRoundButtonControl: a round button of the normal or the large
+/// size. Its content is kept and not drawn; another size is an error.
+@c(CreateRoundButtonControl)
+public func createRoundButtonControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                     _ size: Int16, _ content: UnsafeRawPointer?,
+                                     _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard size == 0 || size == ControlDataTag.largeSize else { return parameterError }
+    return create(window, bounds, nil, .roundButton(isLarge: size == ControlDataTag.largeSize), output) { made in
+        made.settings[ControlDataTag.size] = withUnsafeBytes(of: size) { Array($0) }
+        if let content { made.settings[ControlDataTag.content] = contentBytes(content) }
+    }
+}
+
 // MARK: Sliders and pop-up arrows
 
 /// A slider's thumb direction for ControlSliderOrientation: down or right

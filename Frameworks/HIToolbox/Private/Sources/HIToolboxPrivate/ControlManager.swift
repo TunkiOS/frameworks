@@ -102,6 +102,8 @@ public final class ControlModel {
         case .icon: return 0x6963_6F6E        // 'icon'
         case .checkGroupBox: return 0x6367_7270 // 'cgrp'
         case .popupArrow: return 0x7061_7272  // 'parr'
+        case .disclosureButton: return 0x6469_7362 // 'disb'
+        case .roundButton: return 0x726E_6462 // 'rndb'
         case .userPane, nil: return 0x7570_616E // 'upan'
         // A kind this layer has no code for yet reads as a pane.
         default: return 0x7570_616E
@@ -347,6 +349,11 @@ public enum ControlDataTag {
     public static let iconTransform: UInt32 = 0x7472_666D
     /// kControlIconAlignmentTag: an icon control's alignment, an SInt16.
     public static let iconAlignment: UInt32 = 0x616C_676E
+    /// kControlSizeTag: a control's size, a ControlSize; a round button's
+    /// is normal (0) or large (2).
+    public static let size: UInt32 = 0x7369_7A65
+    /// kControlSizeLarge.
+    public static let largeSize: Int16 = 2
 
     /// How a tag's data is kept for a kind: as bytes of any size, as one
     /// pointer, as a setting of a fixed size, or not at all.
@@ -361,7 +368,7 @@ public enum ControlDataTag {
     public static func hasTags(_ kind: ControlKind?) -> Bool {
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
-             .bevelButton, .popUpMenu:
+             .bevelButton, .popUpMenu, .roundButton:
             return true
         default:
             return false
@@ -394,6 +401,9 @@ public enum ControlDataTag {
         case .icon:
             if tag == content { return .fixed(size: ControlContent.size) }
             if tag == iconTransform || tag == iconAlignment { return .fixed(size: 2) }
+        case .roundButton:
+            if tag == content { return .fixed(size: ControlContent.size) }
+            if tag == size { return .fixed(size: 2) }
         case .popUpMenu:
             if tag == popupMenu || tag == popupOwnedMenu { return .pointer }
             if tag == popupMenuID || tag == popupExtraHeight { return .fixed(size: 2) }

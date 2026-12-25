@@ -110,7 +110,7 @@ public final class ControlTrack {
             case .radioButton:
                 control.value = 1
                 needsDrawing = true
-            case .disclosureTriangle:
+            case .disclosureTriangle, .disclosureButton:
                 control.value = control.value == 0 ? 1 : 0
                 needsDrawing = true
             default:
