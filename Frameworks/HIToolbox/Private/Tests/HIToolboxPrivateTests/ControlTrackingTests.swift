@@ -65,6 +65,25 @@ import GraphiteControls
         #expect(kept.end(at: Point(v: 15, h: 15)) == 4 && triangle.control.value == 0)
     }
 
+    // A slider's thumb follows the mouse as a scroll bar's does, and
+    // answers the indicator part wherever the button comes up.
+
+    @Test func aSlidersThumbFollowsTheMouse() {
+        let registry = ControlRegistry()
+        let slider = model(9, .slider, Rect(top: 20, left: 20, bottom: 46, right: 220), in: registry)
+        slider.control.maximum = 100
+        slider.control.value = 50
+        let thumb = slider.control.sliderTrack.thumbRegion.bounds
+        let middle = Point(v: (thumb.top + thumb.bottom) / 2, h: (thumb.left + thumb.right) / 2)
+        let track = ControlTrack(model: slider, start: middle)
+        #expect(track.part == 129 && track.start() == nil)
+        #expect(track.move(to: Point(v: middle.v, h: 400)) == nil)
+        #expect(slider.control.value == 100 && track.needsDrawing)
+        #expect(track.end(at: Point(v: 90, h: 0)) == 129)
+        #expect(slider.control.value == 0)
+        #expect(slider.kindCode == 0x736C_6472)
+    }
+
     @Test func aButtonLetGoOutsideAnswersNoPart() {
         let registry = ControlRegistry()
         let button = model(1, .button, Rect(top: 10, left: 10, bottom: 30, right: 80), in: registry)
