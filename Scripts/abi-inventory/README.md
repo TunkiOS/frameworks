@@ -120,8 +120,15 @@ introduction, deprecation or obsoletion version, or being unavailable).
 not their availability, so these are counted nowhere else. Only the target's
 own domain is compared, Mac Catalyst's before iOS's for a Mac Catalyst target.
 
+With `--accepted-availability <file>` the command fails, with exit status 3 and
+an `error:` line for each, when one of those declarations is not named in the
+file: a list of declaration paths, one a line, where `#` starts a comment. A
+name of the file that differs no longer is reported and does not fail.
+
 `Scripts/check-framework-abi.sh` runs it last, when the built module has an ABI
-descriptor.
+descriptor, with `Frameworks/<Framework>/SwiftAvailabilityDifferences.txt` as
+that file when the framework has one; an unlisted difference then makes the
+check exit with 3.
 
 ## Limits
 
