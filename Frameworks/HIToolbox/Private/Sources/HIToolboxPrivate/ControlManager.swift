@@ -33,6 +33,8 @@ public final class ControlModel {
     /// A checkbox's or radio button's automatic toggling, as the Create…
     /// calls asked for it.
     public var togglesItself = false
+    /// HMSetControlHelpContent's help tag.
+    public var help = HelpTag()
     /// SetControlPopupMenuHandle's menu, an address the caller keeps.
     public var popupMenu: UInt = 0
     /// SetControlPopupMenuID's menu ID.
