@@ -385,15 +385,16 @@ extension UIBarButtonItemGroup {
 @objc @implementation
 extension __UIBarButtonItemBadge {
     @nonobjc final var text: String?
-    @nonobjc final var count: UInt?
+    @nonobjc final var count: Int?
 
     /// A dot.
     @objc override init() { super.init() }
 
-    /// A badge showing a number.
-    @objc(badgeWithCount:) class func badgeWithCount(_ count: UInt) -> Self {
+    /// A badge showing a number, which may be negative, written for the current locale.
+    /// QUIRK: the count is a signed number, so the largest unsigned one is shown as -1, and its text has the locale's grouping (`1,000` in en_US); observed through `badgeWithCount:` and `stringValue` on Mac Catalyst 27.0, pinned by BadgeCountTests.
+    @objc(_compatBadgeWithSignedCount:) class func _compatBadge(signedCount count: Int) -> Self {
         let badge = __UIBarButtonItemBadge()
-        badge.text = String(count)
+        badge.text = NumberFormatter.localizedString(from: NSNumber(value: count), number: .decimal)
         badge.count = count
         return badge as! Self
     }
