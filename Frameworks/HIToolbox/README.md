@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 558 functions declared in the current SDK: those returning `OSStatus`
+- 554 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,224 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,228 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -862,6 +862,11 @@ are filled there. Written:
   `GetThemeAccentColors` (`themeHasNoAccentsErr`);
 - `SetThemeCursor` checks the cursor and returns `themeBadCursorIndexErr`
   for one the theme lacks, but has no pointer to change here yet.
+  `SetAnimatedThemeCursor` does the same for the cursors that can
+  animate (the watch, the counting hands and the spinning one) and
+  refuses the rest;
+- `IsThemeInColor` answers true and `IsValidAppearanceFileType` false,
+  always, as the headers say they do on Mac OS X.
 
 Not yet written: `DrawThemeTextBox` in a CGContext, sounds, and the theme
 collection calls.
@@ -1274,8 +1279,11 @@ Two guesses the reference doesn't settle:
 - a new drag allows every action (`kDragActionAll`) until
   `SetDragAllowableActions` says otherwise.
 
-Not yet written: `NewDragWithPasteboard`, `GetDragPasteboard`,
-`GetDragHiliteColor`, the drop location calls and control drag tracking.
+`GetDragHiliteColor` answers the theme's drag highlight brush
+(`kThemeBrushDragHilite`) for any window.
+
+Not yet written: `NewDragWithPasteboard`, `GetDragPasteboard`, the drop
+location calls and control drag tracking.
 
 ### Scrap Manager
 
