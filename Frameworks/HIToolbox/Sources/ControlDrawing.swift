@@ -109,7 +109,7 @@ public func idleControls(_ window: OpaquePointer?) {}
 // MARK: Tracking
 
 /// The menu a pop-up button was given, if it is still a menu.
-func popupMenu(of model: ControlModel) -> Menu? {
+func popupMenu(of model: ControlModel) -> GraphiteMenus.Menu? {
     menuModel(OpaquePointer(bitPattern: model.popupMenu))?.menu
 }
 
