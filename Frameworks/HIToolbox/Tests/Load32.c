@@ -1091,6 +1091,34 @@ int main(int argc, char **argv) {
                     printf("DialogSelect: the click and the key are handled wrong\n");
                     failures++;
                 }
+                // The Edit menu's commands work on the focused item's selection
+                // and TextEdit's private scrap.
+                Str255 before, after;
+                GetDialogItemText(edit, before);
+                SelectDialogItemText(dialog, 3, 0, 32767);
+                DialogCopy(dialog);
+                long copied = TEGetScrapLength();
+                DialogCut(dialog);
+                GetDialogItem(dialog, 3, &type, &edit, &box);
+                GetDialogItemText(edit, after);
+                int cut = after[0] == 0 && TEGetScrapLength() == before[0];
+                DialogPaste(dialog);
+                DialogPaste(dialog);
+                GetDialogItem(dialog, 3, &type, &edit, &box);
+                GetDialogItemText(edit, after);
+                int pasted = after[0] == 2 * before[0] && memcmp(after + 1, before + 1, before[0]) == 0
+                    && memcmp(after + 1 + before[0], before + 1, before[0]) == 0;
+                SelectDialogItemText(dialog, 3, 0, before[0]);
+                DialogDelete(dialog);
+                GetDialogItem(dialog, 3, &type, &edit, &box);
+                GetDialogItemText(edit, after);
+                if (copied != before[0] || !cut || !pasted || after[0] != before[0]
+                    || memcmp(after + 1, before + 1, before[0]) != 0 || TEGetScrapLength() != before[0]) {
+                    printf("DialogCut: the selection or the scrap is wrong (%ld, %d, %d, %d)\n", copied, cut, pasted, after[0]);
+                    failures++;
+                }
+                DialogCopy(NULL);
+                DialogPaste(NULL);
                 ModalFilterUPP standard = NULL;
                 if (GetStdFilterProc(&standard) != noError || standard == NULL) {
                     printf("GetStdFilterProc: no filter\n");
