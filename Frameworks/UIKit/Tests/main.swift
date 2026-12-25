@@ -149,6 +149,7 @@ runBezierPathDescriptionTests()
 MainActor.assumeIsolated { runTextFieldTruncationTests() }
 MainActor.assumeIsolated { runBadgeCountTests() }
 runSharedClassTests()
+MainActor.assumeIsolated { runFontMetricsTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")
