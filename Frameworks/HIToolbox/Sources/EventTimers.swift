@@ -11,6 +11,32 @@ private typealias TimerProcedure = @convention(c) (OpaquePointer?, UnsafeMutable
 private let timerLock = NSLock()
 nonisolated(unsafe) private var timers: [OpaquePointer: Timer] = [:]
 
+/// What a kind of timer of its own adds to the calls every timer takes:
+/// its part when the timer is removed, and when its next firing is set.
+struct TimerHooks {
+    var removed: () -> Void
+    var rescheduled: (Double) -> Void
+}
+nonisolated(unsafe) private var timerHooks: [OpaquePointer: TimerHooks] = [:]
+
+/// Keeps a timer under its reference, with its hooks, and installs it.
+func keepTimer(_ timer: HIToolboxPrivate.EventLoop.Timer, on eventLoop: HIToolboxPrivate.EventLoop, hooks: TimerHooks?) -> OpaquePointer {
+    let reference = OpaquePointer(Unmanaged.passUnretained(timer).toOpaque())
+    timerLock.lock()
+    timers[reference] = timer
+    timerHooks[reference] = hooks
+    timerLock.unlock()
+    eventLoop.installTimer(timer)
+    return reference
+}
+
+private func hooks(_ reference: OpaquePointer?, remove: Bool = false) -> TimerHooks? {
+    guard let reference else { return nil }
+    timerLock.lock()
+    defer { timerLock.unlock() }
+    return remove ? timerHooks.removeValue(forKey: reference) : timerHooks[reference]
+}
+
 private func timer(_ reference: OpaquePointer?) -> Timer? {
     guard let reference else { return nil }
     timerLock.lock()
@@ -43,12 +69,14 @@ public func removeEventLoopTimer(_ reference: OpaquePointer?) -> Int32 {
     timerLock.lock()
     timers.removeValue(forKey: reference)
     timerLock.unlock()
+    hooks(reference, remove: true)?.removed()
     return 0
 }
 
 @c(SetEventLoopTimerNextFireTime)
 public func setEventLoopTimerNextFireTime(_ reference: OpaquePointer?, _ delay: Double) -> Int32 {
     guard let timer = timer(reference), timer.reschedule(after: delay) else { return -50 }
+    hooks(reference)?.rescheduled(delay)
     return 0
 }
 #endif

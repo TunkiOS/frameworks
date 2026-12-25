@@ -2893,6 +2893,9 @@ extern OSStatus InstallStandardEventHandler(EventTargetRef inTarget);
 /// Takes the standard window handler from a window's target.
 extern OSStatus RemoveStandardEventHandler(EventTargetRef inTarget);
 
+/// Installs a timer that fires only while no user input arrives.
+extern OSStatus InstallEventLoopIdleTimer(EventLoopRef inEventLoop, EventTimerInterval inDelay, EventTimerInterval inInterval, EventLoopIdleTimerUPP inTimerProc, void *inTimerData, EventLoopTimerRef *outTimer);
+
 /// When a mouse or keyboard event last arrived in the main queue.
 extern EventTime GetLastUserEventTime(void);
 

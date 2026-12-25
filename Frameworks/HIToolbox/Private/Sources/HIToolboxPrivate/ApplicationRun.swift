@@ -18,6 +18,7 @@ public final class ApplicationRun: @unchecked Sendable {
     private var modalLoops: [(window: UInt, quits: Bool)] = []
     private var coalesces = true
     private var lastUserEvent: Double = 0
+    private var inputObservers: [UInt: (Double) -> Void] = [:]
 
     public init() {}
 
@@ -149,8 +150,18 @@ public final class ApplicationRun: @unchecked Sendable {
     public func noteArrival(of type: EventType, at time: Double) {
         guard Self.isUserInput(type) else { return }
         lock.lock()
-        defer { lock.unlock() }
         lastUserEvent = time
+        let observers = Array(inputObservers.values)
+        lock.unlock()
+        for observer in observers { observer(time) }
+    }
+
+    /// Has something told of the user's input as it arrives, with its
+    /// time, under a number of its own; nil stops the telling.
+    public func observeUserInput(id: UInt, _ observer: ((Double) -> Void)?) {
+        lock.lock()
+        defer { lock.unlock() }
+        inputObservers[id] = observer
     }
 
     /// GetLastUserEventTime: when the user's input last arrived, 0 before
@@ -169,6 +180,19 @@ public extension CommandEvent {
 
     /// kEventAppQuit: the application is asked to quit.
     static let applicationQuit = EventType(eventClass: "appl", kind: 3)
+
+    /// An HICommand's bytes for a menu item's command: that it comes from
+    /// a menu (kHICommandFromMenu), the command, the menu's reference as
+    /// its bytes, and the item's number after it, in a record of a size.
+    static func menuRecord(commandID: UInt32, menu: [UInt8], item: UInt16, size: Int) -> [UInt8] {
+        var record: [UInt8] = []
+        withUnsafeBytes(of: UInt32(1)) { record.append(contentsOf: $0) }
+        withUnsafeBytes(of: commandID) { record.append(contentsOf: $0) }
+        record.append(contentsOf: menu)
+        withUnsafeBytes(of: item) { record.append(contentsOf: $0) }
+        if record.count < size { record.append(contentsOf: [UInt8](repeating: 0, count: size - record.count)) }
+        return Array(record.prefix(max(size, 0)))
+    }
 
     /// The command ID of a command process event: the second long of its
     /// HICommand. Nil for any other event.
