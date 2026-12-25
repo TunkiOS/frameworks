@@ -160,7 +160,10 @@ public func cfRunLoopFromEventLoop(_ eventLoop: OpaquePointer?) -> UnsafeRawPoin
 public func postEvent(_ queue: OpaquePointer?, _ event: OpaquePointer?, _ priority: Int16) -> Int32 {
     guard let loop = loop(queue), let event = reference(event),
           let priority = GraphiteEvents.EventPriority(rawValue: Int(priority)) else { return paramErr }
-    return loop.post(event, priority: priority) ? 0 : eventAlreadyPosted
+    guard loop.post(event, priority: priority) else { return eventAlreadyPosted }
+    // GetLastUserEventTime's answer: when the user's input last arrived here.
+    if loop === Loop.main { ApplicationRun.shared.noteArrival(of: event.event.type, at: currentEventTime()) }
+    return 0
 }
 
 @c(RemoveEventFromQueue)

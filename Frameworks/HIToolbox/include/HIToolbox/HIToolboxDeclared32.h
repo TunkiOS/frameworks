@@ -336,9 +336,6 @@ extern OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collect
 extern OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow);
 extern OSStatus (CloneWindow)(WindowRef window);
 extern OSStatus (InstallWindowContentPaintProc)(WindowRef window, WindowPaintUPP paintProc, WindowPaintProcOptions options, void *refCon);
-extern EventTime (GetLastUserEventTime)(void);
-extern Boolean (IsMouseCoalescingEnabled)(void);
-extern OSStatus (SetMouseCoalescingEnabled)(Boolean inNewState, Boolean *outOldState);
 enum {
     kEventWindowUpdate = 1,
 };
@@ -383,15 +380,6 @@ enum {
 };
 extern CFStringRef (CreateTypeStringWithOSType)(OSType inType);
 extern OSStatus (CopyServicesMenuCommandKeys)(CFArrayRef *outCommandKeyArray);
-extern EventTargetRef (GetWindowEventTarget)(WindowRef inWindow);
-extern EventTargetRef (GetControlEventTarget)(ControlRef inControl);
-extern EventTargetRef (GetUserFocusEventTarget)(void);
-extern void (RunApplicationEventLoop)(void);
-extern void (QuitApplicationEventLoop)(void);
-extern OSStatus (RunAppModalLoopForWindow)(WindowRef inWindow);
-extern OSStatus (QuitAppModalLoopForWindow)(WindowRef inWindow);
-extern OSStatus (BeginAppModalStateForWindow)(WindowRef inWindow);
-extern OSStatus (EndAppModalStateForWindow)(WindowRef inWindow);
 struct OpaqueMouseTrackingRef;
 typedef struct OpaqueMouseTrackingRef *MouseTrackingRef;
 typedef UInt32 MouseTrackingOptions;

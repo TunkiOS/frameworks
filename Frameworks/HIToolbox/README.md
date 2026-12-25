@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 612 functions declared in the current SDK: those returning `OSStatus`
+- 600 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,170 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,182 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -877,6 +877,46 @@ in GraphiteEvents' classic queue. Written:
 
 Not yet written: high-level events (`kHighLevelEvent`), `KeyTranslate`,
 and the activate events the Window Manager's own activation would post.
+
+### Application event loop
+
+`Sources/ApplicationEventLoop32.swift` exports 12 functions over
+`ApplicationRun` in the private module:
+
+- `GetWindowEventTarget` and `GetControlEventTarget` answer the event
+  target of the window's or the control's object, the one
+  `HIObjectGetEventTarget` answers; `GetUserFocusEventTarget` answers one
+  target of its own;
+- `RunApplicationEventLoop` takes each event from the main queue and
+  sends it to the dispatcher target, which passes what it leaves to the
+  application target, until `QuitApplicationEventLoop`. It installs the
+  standard application handler, which acts only on what every other
+  handler leaves: a Quit command (`kHICommandQuit`) sends the application
+  `kEventAppQuit`, and that event, left alone too, ends the loop;
+- `RunAppModalLoopForWindow` does the same until
+  `QuitAppModalLoopForWindow` names its window;
+  `BeginAppModalStateForWindow` and `EndAppModalStateForWindow` keep the
+  modal windows;
+- `GetLastUserEventTime` is when a mouse or keyboard event was last posted
+  to the main queue, 0 before any;
+- `IsMouseCoalescingEnabled` and `SetMouseCoalescingEnabled` keep the
+  setting.
+
+Limits and our own choices:
+
+- the dispatcher doesn't find a window or a control for an event: an
+  event reaches the dispatcher's and the application's handlers, and a
+  window's or control's handlers see only what is sent to their target.
+  The same holds for the user focus target, which passes nothing on;
+- a modal window doesn't hold events back from other windows, and the
+  menu bar isn't disabled;
+- a window made modal twice, ended when not modal, or quit with no loop
+  running answers `paramErr`;
+- a loop also ends when the main event loop is told to quit;
+- mouse moves aren't merged, whatever the setting.
+
+Not yet written: `InstallStandardEventHandler`, the standard window
+handler, and `InstallEventLoopIdleTimer`.
 
 ### List Manager
 

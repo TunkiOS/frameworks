@@ -2858,6 +2858,44 @@ extern Boolean ConvertEventRefToEventRecord(EventRef inEvent, EventRecord *outEv
 /// Whether the record a Carbon event makes is of an event mask.
 extern Boolean IsEventInMask(EventRef inEvent, EventMask inMask);
 
+// The application's event loop and its targets for 32-bit programs.
+
+/// The event target of a window.
+extern EventTargetRef GetWindowEventTarget(WindowRef inWindow);
+
+/// The event target of a control.
+extern EventTargetRef GetControlEventTarget(ControlRef inControl);
+
+/// The event target that stands for the user focus.
+extern EventTargetRef GetUserFocusEventTarget(void);
+
+/// Waits for events and dispatches them until QuitApplicationEventLoop.
+extern void RunApplicationEventLoop(void);
+
+/// Ends the running RunApplicationEventLoop.
+extern void QuitApplicationEventLoop(void);
+
+/// Makes a window application-modal and dispatches events until its loop is quit.
+extern OSStatus RunAppModalLoopForWindow(WindowRef inWindow);
+
+/// Ends a window's running application-modal loop.
+extern OSStatus QuitAppModalLoopForWindow(WindowRef inWindow);
+
+/// Makes a window application-modal without running a loop.
+extern OSStatus BeginAppModalStateForWindow(WindowRef inWindow);
+
+/// Ends the state BeginAppModalStateForWindow began.
+extern OSStatus EndAppModalStateForWindow(WindowRef inWindow);
+
+/// When a mouse or keyboard event last arrived in the main queue.
+extern EventTime GetLastUserEventTime(void);
+
+/// Whether mouse moves are merged in the queue.
+extern Boolean IsMouseCoalescingEnabled(void);
+
+/// Turns the merging of mouse moves on or off, and answers how it was.
+extern OSStatus SetMouseCoalescingEnabled(Boolean inNewState, Boolean *outOldState);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

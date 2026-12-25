@@ -153,6 +153,28 @@ static OSErr SendPromised(FlavorType type, void *refCon, DragItemRef item, DragR
 }
 
 static int promiseCalls;
+
+// The application's loop: a handler that counts and may quit it, one that
+// ends a window's modal loop, and a timer that ends a loop nothing else did.
+static int loopEvents, loopTimedOut;
+static WindowRef loopModalWindow;
+static OSStatus CountAndQuit(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)call; (void)event;
+    loopEvents++;
+    if (data != NULL) QuitApplicationEventLoop();
+    return 0;
+}
+static OSStatus QuitModal(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)call; (void)event;
+    loopEvents += 10;
+    return QuitAppModalLoopForWindow((WindowRef)data);
+}
+static void EndStuckLoop(EventLoopTimerRef timer, void *data) {
+    (void)timer; (void)data;
+    loopTimedOut = 1;
+    QuitApplicationEventLoop();
+    if (loopModalWindow != NULL) QuitAppModalLoopForWindow(loopModalWindow);
+}
 static OSStatus KeepPicture(ScrapRef scrap, ScrapFlavorType type, void *data) {
     promiseCalls++;
     return PutScrapFlavor(scrap, type, kScrapFlavorMaskNone, 4, data);
@@ -2386,6 +2408,95 @@ int main(int argc, char **argv) {
         }
         if (round) Draw1Control(round);
         DisposeWindow(moreWindow);
+    }
+    {
+        // The application's event loop: events posted to the main queue
+        // reach the application's handlers, and a Quit command nobody
+        // handles ends the loop.
+        Rect loopContent = { 80, 80, 320, 380 }, loopBounds = { 10, 10, 30, 110 };
+        WindowRef loopWindow = NULL;
+        ControlRef loopButton = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &loopContent, &loopWindow);
+        CreatePushButtonControl(loopWindow, &loopBounds, CFSTR("Loop"), &loopButton);
+        if (GetWindowEventTarget(loopWindow) == NULL
+            || GetWindowEventTarget(loopWindow) != HIObjectGetEventTarget((HIObjectRef)loopWindow)
+            || GetControlEventTarget(loopButton) == NULL
+            || GetControlEventTarget(loopButton) != HIObjectGetEventTarget((HIObjectRef)loopButton)
+            || GetControlEventTarget(loopButton) == GetWindowEventTarget(loopWindow)
+            || GetWindowEventTarget(NULL) != NULL || GetControlEventTarget(NULL) != NULL
+            || GetUserFocusEventTarget() == NULL || GetUserFocusEventTarget() == GetApplicationEventTarget()) {
+            printf("GetWindowEventTarget: the targets are wrong\n");
+            failures++;
+        }
+        const EventTypeSpec firstKind = { 'tst1', 1 }, secondKind = { 'tst1', 2 };
+        EventHandlerRef countHandler = NULL, modalHandler = NULL;
+        EventLoopTimerRef stuck = NULL;
+        EventRef first = NULL, second = NULL, quitCommand = NULL, click = NULL;
+        InstallEventHandler(GetApplicationEventTarget(), CountAndQuit, 1, &firstKind, &loopEvents, &countHandler);
+        InstallEventHandler(GetApplicationEventTarget(), QuitModal, 1, &secondKind, loopWindow, &modalHandler);
+        InstallEventLoopTimer(GetMainEventLoop(), 5.0, 0, EndStuckLoop, NULL, &stuck);
+        CreateEvent(NULL, 'tst1', 1, 0, 0, &first);
+        CreateEvent(NULL, 'tst1', 2, 0, 0, &second);
+        CreateEvent(NULL, kEventClassCommand, kEventCommandProcess, 0, 0, &quitCommand);
+        CreateEvent(NULL, kEventClassMouse, kEventMouseMoved, 0, 0, &click);
+        HICommand quit;
+        memset(&quit, 0, sizeof quit);
+        quit.commandID = kHICommandQuit;
+        SetEventParameter(quitCommand, kEventParamDirectObject, typeHICommand, sizeof quit, &quit);
+        QuitApplicationEventLoop();
+        PostEventToQueue(GetMainEventQueue(), first, kEventPriorityStandard);
+        RunApplicationEventLoop();
+        if (loopEvents != 1 || loopTimedOut) {
+            printf("RunApplicationEventLoop: a posted event did not reach its handler, or the quit did not end the loop\n");
+            failures++;
+        }
+        loopTimedOut = 0;
+        PostEventToQueue(GetMainEventQueue(), quitCommand, kEventPriorityStandard);
+        RunApplicationEventLoop();
+        if (loopTimedOut) {
+            printf("RunApplicationEventLoop: a Quit command nobody handled did not end the loop\n");
+            failures++;
+        }
+        loopTimedOut = 0;
+        loopModalWindow = loopWindow;
+        if (QuitAppModalLoopForWindow(loopWindow) != parameterError
+            || BeginAppModalStateForWindow(loopWindow) != noError || BeginAppModalStateForWindow(loopWindow) != parameterError
+            || EndAppModalStateForWindow(loopWindow) != noError || EndAppModalStateForWindow(loopWindow) != parameterError
+            || BeginAppModalStateForWindow(NULL) == noError) {
+            printf("BeginAppModalStateForWindow: the modal state is wrong\n");
+            failures++;
+        }
+        PostEventToQueue(GetMainEventQueue(), second, kEventPriorityStandard);
+        if (RunAppModalLoopForWindow(loopWindow) != noError || loopEvents != 11 || loopTimedOut
+            || EndAppModalStateForWindow(loopWindow) != parameterError) {
+            printf("RunAppModalLoopForWindow: the loop did not end when its window's was quit\n");
+            failures++;
+        }
+        loopModalWindow = NULL;
+        EventTime before = GetLastUserEventTime();
+        PostEventToQueue(GetMainEventQueue(), first, kEventPriorityStandard);
+        EventTime between = GetLastUserEventTime();
+        PostEventToQueue(GetMainEventQueue(), click, kEventPriorityStandard);
+        if (between != before || GetLastUserEventTime() <= before || GetLastUserEventTime() > GetCurrentEventTime()) {
+            printf("GetLastUserEventTime: the time of the last mouse event is wrong\n");
+            failures++;
+        }
+        RemoveEventFromQueue(GetMainEventQueue(), first);
+        RemoveEventFromQueue(GetMainEventQueue(), click);
+        Boolean coalesced = false;
+        if (!IsMouseCoalescingEnabled() || SetMouseCoalescingEnabled(false, &coalesced) != noError || !coalesced
+            || IsMouseCoalescingEnabled() || SetMouseCoalescingEnabled(true, NULL) != noError || !IsMouseCoalescingEnabled()) {
+            printf("SetMouseCoalescingEnabled: the setting is wrong\n");
+            failures++;
+        }
+        RemoveEventLoopTimer(stuck);
+        RemoveEventHandler(countHandler);
+        RemoveEventHandler(modalHandler);
+        ReleaseEvent(first);
+        ReleaseEvent(second);
+        ReleaseEvent(quitCommand);
+        ReleaseEvent(click);
+        DisposeWindow(loopWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
