@@ -85,7 +85,24 @@ public struct SymbolImageLayout: Hashable, Sendable {
     /// The shapes of the symbol with a name, in drawing order, or nil for a
     /// name without a drawing.
     public static func shapes(named name: String) -> [SymbolShape]? {
-        SystemSymbols.parts(named: name)?.map(SymbolShape.init)
+        SystemSymbols.parts(named: name)?.map(SymbolShape.init) ?? composedShapes(named: name)
+    }
+
+    /// The symbols the symbol library has no drawing for, put together here
+    /// from ones it has: `apple.writing.tools`, the picture of the Writing
+    /// Tools bar button item, is a pencil with a spark at its upper left.
+    private static func composedShapes(named name: String) -> [SymbolShape]? {
+        guard name == "apple.writing.tools", let pencil = SystemSymbols.parts(named: "pencil") else { return nil }
+        let x = 0.22, y = 0.22, reach = 0.2
+        let spark = SymbolShape(steps: [
+            .move(x: x, y: y - reach),
+            .quadCurve(x: x + reach, y: y, controlX: x, controlY: y),
+            .quadCurve(x: x, y: y + reach, controlX: x, controlY: y),
+            .quadCurve(x: x - reach, y: y, controlX: x, controlY: y),
+            .quadCurve(x: x, y: y - reach, controlX: x, controlY: y),
+            .close,
+        ], isFilled: true, isKnockout: false)
+        return pencil.map { SymbolShape($0).scaled(by: 0.8, towardX: 1, y: 1) } + [spark]
     }
 }
 
@@ -117,6 +134,39 @@ public struct SymbolShape: Hashable, Sendable {
 
     /// Whether the shape is cleared from the shapes before it.
     public var isKnockout: Bool
+
+    init(steps: [Step], isFilled: Bool, isKnockout: Bool) {
+        self.steps = steps
+        self.isFilled = isFilled
+        self.isKnockout = isKnockout
+    }
+
+    /// The shape made smaller or larger, a point of the unit square staying where it is.
+    func scaled(by factor: Double, towardX fixedX: Double, y fixedY: Double) -> SymbolShape {
+        func placed(_ x: Double, _ y: Double) -> (x: Double, y: Double) {
+            (fixedX + (x - fixedX) * factor, fixedY + (y - fixedY) * factor)
+        }
+        var shape = self
+        shape.steps = steps.map { step in
+            switch step {
+            case let .move(x, y):
+                let to = placed(x, y)
+                return .move(x: to.x, y: to.y)
+            case let .line(x, y):
+                let to = placed(x, y)
+                return .line(x: to.x, y: to.y)
+            case let .quadCurve(x, y, controlX, controlY):
+                let to = placed(x, y), control = placed(controlX, controlY)
+                return .quadCurve(x: to.x, y: to.y, controlX: control.x, controlY: control.y)
+            case let .curve(x, y, control1X, control1Y, control2X, control2Y):
+                let to = placed(x, y), first = placed(control1X, control1Y), second = placed(control2X, control2Y)
+                return .curve(x: to.x, y: to.y, control1X: first.x, control1Y: first.y, control2X: second.x, control2Y: second.y)
+            case .close:
+                return .close
+            }
+        }
+        return shape
+    }
 
     init(_ part: SymbolPart) {
         isFilled = part.isFilled
