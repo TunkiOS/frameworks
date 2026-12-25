@@ -44,6 +44,7 @@ enum Windows {
         } catch {
             return .failure(ToolboxStatus(error.code))
         }
+        _ = StandardRouting.setUp
         guard let object = makeToolboxObject(classIdentifier: "com.apple.HIWindow") else {
             window.dispose()
             return .failure(ToolboxStatus(memoryFullError))
