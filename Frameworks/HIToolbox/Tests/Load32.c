@@ -2582,7 +2582,11 @@ int main(int argc, char **argv) {
             failures++;
         }
         OSStatus missed = SendEventToEventTarget(beside, GetEventDispatcherTarget());
-        InstallEventHandler(GetWindowEventTarget(standardWindow), NoteStandard, 1, &contentKind, NULL, &contentHandler);
+        // A handler is one function with one user data, so this one has its own.
+        if (InstallEventHandler(GetWindowEventTarget(standardWindow), NoteStandard, 1, &contentKind, &standardContentClicks, &contentHandler) != noError) {
+            printf("InstallEventHandler: a second handler with other user data was refused\n");
+            failures++;
+        }
         OSStatus taken = SendEventToEventTarget(beside, GetEventDispatcherTarget());
         if (missed != eventNotHandledErr || taken != noError || standardContentClicks != 1 || standardMouseDowns != 2 || standardHits != 1) {
             printf("InstallStandardEventHandler: a click beside the button is wrong (%d, %d, %d, %d)\n",
