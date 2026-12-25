@@ -137,7 +137,8 @@ def defined_names(documented):
             body = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
             names = set()
             for name in documented:
-                function = rf"\b{name}\s*\([^;{{]*\)\s*\{{"
+                # The name may be in parentheses, to keep a macro off it.
+                function = rf"\b{name}\)?\s*\([^;{{]*\)\s*\{{"
                 data = rf"^[ \t]*(?!extern\b)[\w \t\*]*\b{name}\s*(=|__asm__|;)"
                 if re.search(function, body) or re.search(data, body, re.M):
                     names.add(name)
