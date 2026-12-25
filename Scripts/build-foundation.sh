@@ -178,9 +178,7 @@ xcrun --sdk "$platform" swiftc -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}
     -Xlinker -install_name -Xlinker /usr/lib/swift/libswiftFoundation.dylib \
     -o "$out/libswiftFoundation.dylib"
 else
-# The same compile on Linux. The sysroot's module maps name no libraries to
-# link, so Foundation's own frameworks and libobjc are named here, as
-# Xcode's SDK links them for the Mac.
+# The same compile on Linux, but for the macros (Scripts/foundation-linux.sh).
 # The module names its library, so what imports it from the sysroot links
 # to it, as what imports the SDK's does.
 darwin_swiftc macosx -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}"} \
@@ -191,7 +189,7 @@ darwin_swiftc macosx -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}"} \
     -Xcc -fmodule-map-file="$shims/module.modulemap" -Xcc -I"$shims" \
     -Xcc -fmodule-map-file="$icu/_foundation_unicode/module.modulemap" -Xcc -I"$icu" \
     "${settings[@]}" "${sources[@]}" \
-    "${objects[@]}" -lc++ -framework Foundation -framework CoreFoundation -lobjc \
+    "${objects[@]}" -lc++ -framework Foundation \
     -Xlinker -install_name -Xlinker /usr/lib/swift/libswiftFoundation.dylib \
     -o "$out/libswiftFoundation.dylib"
 fi
