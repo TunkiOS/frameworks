@@ -60,20 +60,6 @@ OSStatus (DataBrowserChangeAttributes)(ControlRef inDataBrowser, OptionBits inAt
 OSStatus (DataBrowserGetAttributes)(ControlRef inDataBrowser, OptionBits *outAttributes) { return unimplemented; }
 OSStatus (DataBrowserGetMetric)(ControlRef inDataBrowser, DataBrowserMetric inMetric, Boolean *outUsingDefaultValue, CGFloat *outValue) { return unimplemented; }
 OSStatus (DataBrowserSetMetric)(ControlRef inDataBrowser, DataBrowserMetric inMetric, Boolean inUseDefaultValue, CGFloat inValue) { return unimplemented; }
-void (DebugFlashWindowUpdateRgn)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
-void (DebugFlashWindowVisRgn)(WindowRef windowRef) { HIToolboxPlaceholder(__func__); }
-void (DebugPrintAllWindowGroups)(void) { HIToolboxPlaceholder(__func__); }
-void (DebugPrintControl)(ControlRef inControl) { HIToolboxPlaceholder(__func__); }
-void (DebugPrintControlHierarchy)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
-void (DebugPrintDialogInfo)(DialogRef inDialog) { HIToolboxPlaceholder(__func__); }
-void (DebugPrintEventQueue)(EventQueueRef inQueue) { HIToolboxPlaceholder(__func__); }
-void (DebugPrintTracedEvents)(void) { HIToolboxPlaceholder(__func__); }
-void (DebugPrintWindow)(WindowRef windowRef) { HIToolboxPlaceholder(__func__); }
-void (DebugPrintWindowGroup)(WindowGroupRef inGroup) { HIToolboxPlaceholder(__func__); }
-void (DebugPrintWindowList)(void) { HIToolboxPlaceholder(__func__); }
-void (DebugSetEventTraceEnabled)(Boolean inEnabled) { HIToolboxPlaceholder(__func__); }
-void (DebugTraceEvent)(OSType inEventClass, UInt32 inEventKind, Boolean inTrace) { HIToolboxPlaceholder(__func__); }
-void (DebugTraceEventByName)(const char *eventName, Boolean inTrace) { HIToolboxPlaceholder(__func__); }
 void (DeleteMCEntries)(MenuID menuID, short menuItem) { HIToolboxPlaceholder(__func__); }
 void (DisposeMCInfo)(MCTableHandle menuCTbl) { HIToolboxPlaceholder(__func__); }
 void (DisposeNibReference)(IBNibRef inNibRef) { HIToolboxPlaceholder(__func__); }
