@@ -829,6 +829,15 @@ extern OSErr GetKeyboardFocus(WindowRef inWindow, ControlRef *outControl);
 /// Clears a window's keyboard focus.
 extern OSErr ClearKeyboardFocus(WindowRef inWindow);
 
+/// Moves a window's keyboard focus to the next control that takes it.
+extern OSErr AdvanceKeyboardFocus(WindowRef inWindow);
+
+/// Moves a window's keyboard focus to the previous control that takes it.
+extern OSErr ReverseKeyboardFocus(WindowRef inWindow);
+
+/// Types a key into a control; the part that took it, or 0.
+extern ControlPartCode HandleControlKey(ControlRef inControl, SInt16 inKeyCode, SInt16 inCharCode, EventModifiers inModifiers);
+
 #endif /* !__LP64__ */
 
 #if !__LP64__
