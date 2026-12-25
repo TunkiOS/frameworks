@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 667 functions declared in the current SDK: those returning `OSStatus`
+- 652 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,115 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,130 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -662,6 +662,30 @@ HIObject. Written so far:
   A picture's bytes are read when the content is set, so a picture changed
   afterwards shows once it is set again. The image well calls answer
   `errDataNotSupported` for another kind of control, which is a guess.
+
+What a control can be asked:
+
+- `FindControlUnderMouse`: the frontmost visible control a point is in,
+  active or not, with the part it would answer or 0. The root control
+  answers for nothing, which is a guess;
+- `GetControlRegion`: a part's rectangle; the structure and content meta
+  parts are the whole control, and a part the control hasn't is an empty
+  region;
+- `GetBestControlRect`: the control's own rectangle and no baseline, the
+  answer for a control that works out no best size. None here does;
+- `GetControlFeatures`: the features this library gives the control
+  (embedding, data access, live feedback, radio behavior, get region),
+  not the Mac's own list for each kind;
+- `GetControlClickActivation`: always activate and ignore the click,
+  which is a guess;
+- `SetControlSupervisor`, `SetControlDragTrackingEnabled`,
+  `IsControlDragTrackingEnabled`,
+  `SetAutomaticControlDragTrackingEnabledForWindow`,
+  `IsAutomaticControlDragTrackingEnabledForWindow`,
+  `GetControlPopupMenuHandle`, `GetControlPopupMenuID`,
+  `SetControlPopupMenuHandle` and `SetControlPopupMenuID` keep and read
+  back their settings; nothing acts on them yet;
+- `CreateRelevanceBarControl`.
 
 Not yet written: the other kinds of control (edit text, clocks, list
 boxes and the rest), the user pane's other
@@ -1037,7 +1061,7 @@ and regenerates.
 |---|---|---|
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
-| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 208 (see [Control Manager](#control-manager)) |
+| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 193 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |
