@@ -1,13 +1,17 @@
 #!/bin/bash
 # Assembles a Darwin sysroot for building this repository's frameworks on
-# Linux, without Xcode or Apple's SDK.
+# Linux. It runs on a Mac with Xcode; what it assembles is then used on
+# Linux without it.
 #
-# The sysroot is this repository's own: the C library's, libdispatch's, the
-# Objective-C runtime's, CoreFoundation's and Foundation's headers in
-# Sysroot/ (see Sysroot/README.md), the headers of the other frameworks
-# they include from Frameworks/, and link stubs written from the symbol lists in
-# Sysroot/exports. Nothing in it is a library: what is built against it
-# links through the stubs, and loads the system's libraries where it runs.
+# The C library's, libdispatch's, the Objective-C runtime's, CoreFoundation's
+# and Foundation's declarations are written here from the SDK's, with their
+# API notes (Scripts/sysroot-headers.py, Scripts/sysroot-apinotes.py). They
+# are not stored in the repository. What is stored is ours: the function-like
+# macros, inline functions, module maps and symbol lists in Sysroot/ (see
+# Sysroot/README.md). The headers of the other frameworks those include come
+# from Frameworks/, and link stubs are written from Sysroot/exports. Nothing
+# in the sysroot is a library: what is built against it links through the
+# stubs, and loads the system's libraries where it runs.
 #
 # The one thing fetched is the C++ library's headers (libc++, libc++abi),
 # from the LLVM project at the release the Swift toolchain's clang is built
@@ -28,6 +32,8 @@
 # The result is <output directory>/MacOSX.sdk; set DARWIN_SYSROOT to it.
 set -eu
 cd "$(dirname "$0")/.."
+command -v xcrun >/dev/null || {
+    echo "the sysroot is assembled on a Mac with Xcode, from the SDK's declarations" >&2; exit 1; }
 
 out=${1:-.build/darwin-sysroot}
 llvm=${LLVM_PROJECT:-https://github.com/swiftlang/llvm-project}
@@ -40,15 +46,24 @@ rm -rf "$root"
 mkdir -p "$root/usr/lib" "$root/System/Library/Frameworks"
 frameworks=$root/System/Library/Frameworks
 
-# The C library, libdispatch and the Objective-C runtime: headers, module
-# maps and API notes, as they are in Sysroot/usr/include.
+# What is stored: the hand-written macros and inline functions, the module
+# maps and the API notes that are ours.
 cp -R Sysroot/usr/include "$root/usr/include"
-
-# The frameworks whose headers are the sysroot's own.
 for bundle in Sysroot/System/Library/Frameworks/*.framework; do
     [ -d "$bundle" ] || continue
     cp -R "$bundle" "$frameworks/"
 done
+
+# The declarations, from the SDK's, around what was just copied: a header
+# includes the macros and inline functions that are there for it.
+report=$out/report
+rm -rf "$report"
+python3 Scripts/sysroot-headers.py Sysroot/roots.txt "$root" "$report"
+system=System/Library/Frameworks
+python3 Scripts/sysroot-headers.py Sysroot/roots-frameworks.txt "$root" "$report" \
+    --only $system/CoreFoundation.framework --only $system/CoreGraphics.framework/Headers/CGBase.h \
+    --only $system/Foundation.framework
+python3 Scripts/sysroot-apinotes.py "$root"
 
 # The frameworks whose headers are the ones this repository builds them
 # from: what Foundation's headers include. Each is a framework of headers
@@ -168,6 +183,7 @@ PLIST
 
 {
     echo "headers and symbol lists: this repository at $(git rev-parse HEAD 2>/dev/null || echo unknown)"
+    echo "declarations: the macOS $(xcrun --sdk macosx --show-sdk-version) SDK's"
     cat "$out/SOURCE.libcxx" 2>/dev/null || echo "libc++ headers: none"
 } > "$out/SOURCE"
 rm -f "$out/SOURCE.libcxx"
