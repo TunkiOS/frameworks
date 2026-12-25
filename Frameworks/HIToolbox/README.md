@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 600 functions declared in the current SDK: those returning `OSStatus`
+- 598 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,182 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,184 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -904,19 +904,70 @@ and the activate events the Window Manager's own activation would post.
 
 Limits and our own choices:
 
-- the dispatcher doesn't find a window or a control for an event: an
-  event reaches the dispatcher's and the application's handlers, and a
-  window's or control's handlers see only what is sent to their target.
-  The same holds for the user focus target, which passes nothing on;
-- a modal window doesn't hold events back from other windows, and the
-  menu bar isn't disabled;
+- a modal window holds back only mouse downs and ups from the windows
+  behind it, and the menu bar isn't disabled;
 - a window made modal twice, ended when not modal, or quit with no loop
   running answers `paramErr`;
 - a loop also ends when the main event loop is told to quit;
 - mouse moves aren't merged, whatever the setting.
 
-Not yet written: `InstallStandardEventHandler`, the standard window
-handler, and `InstallEventLoopIdleTimer`.
+Not yet written: `InstallEventLoopIdleTimer`.
+
+### Standard window handler
+
+`Sources/StandardWindowHandler32.swift` exports
+`InstallStandardEventHandler` and `RemoveStandardEventHandler`, and sets
+where events go, over `sendThroughChain`, `WindowClick` and
+`StandardHandlers` in the private module:
+
+- an event a control's handlers leave goes to its window's target, and
+  one a window's leave to the application's. `SendEventToEventTarget`
+  follows this chain; the user focus target passes to the window with the
+  user focus;
+- the dispatcher sends a mouse event to the window under it, with that
+  window as `kEventParamWindowRef`, and a keyboard event to the user
+  focus;
+- a window has the standard handler after `InstallStandardEventHandler`
+  on its target, or while it has `kWindowStandardHandlerAttribute`. It
+  answers after every handler of the window's, and before the
+  application's;
+- with it, a mouse down in a window that isn't active selects the window
+  and goes no further. In the active one it becomes the event of its
+  part: `kEventWindowClickDragRgn` (`DragWindow`), `ClickResizeRgn`
+  (`ResizeWindow`), `ClickCloseRgn` (`TrackGoAway`, then
+  `kEventWindowClose`), `ClickZoomRgn` (`TrackBox`, then
+  `kEventWindowZoom`), `ClickCollapseRgn` (`TrackBox`, then
+  `kEventWindowCollapse` or `kEventWindowExpand`) and `ClickContentRgn`;
+- a content click on a control sends the control `kEventControlClick`,
+  which the handler answers with `HandleControlClick`; anywhere else it
+  sends `kEventWindowHandleContentClick`, which it ignores, so the mouse
+  down goes on to the application;
+- whether or not a window has the handler, `kEventWindowClose` nobody
+  takes disposes of the window, `kEventWindowZoom` zooms it with
+  `ZoomWindowIdeal` and sends `kEventWindowZoomed`, and
+  `kEventWindowCollapse` and `kEventWindowExpand` collapse and expand it
+  and send `kEventWindowCollapsed` and `kEventWindowExpanded`;
+- `TrackControl` and `HandleControlClick` send the control
+  `kEventControlHit` for the part hit. If nothing takes it and the
+  control has a command ID, they send it `kEventCommandProcess` with the
+  control as the command's source (`kHICommandFromControl`).
+
+Limits and our own choices:
+
+- a handler that calls `CallNextEventHandler` gets "not handled" where
+  the standard handler would answer; the standard response comes after
+  the handler returns;
+- an embedded control's events go straight to its window, not through
+  the controls it is in;
+- no contextual menu clicks, proxy icons, toolbar buttons or
+  `kEventWindowGetClickActivation`; no close-all or zoom-all with Option;
+- a mouse down in the menu bar isn't tracked by the standard application
+  handler yet;
+- `InstallStandardEventHandler` on the application target installs the
+  standard application handler, which stays; on any other target that
+  isn't a window's it answers `paramErr`;
+- installing twice, or removing a handler that isn't there, answers
+  `noErr`.
 
 ### List Manager
 

@@ -92,15 +92,17 @@ public final class UserInputRecord: @unchecked Sendable {
 public extension EventDispatchTarget {
 
     /// Sends an event to the dispatcher target. What no handler there
-    /// handles goes on to the application target, the dispatcher's own
-    /// default, with a user event recorded as current meanwhile.
+    /// handles goes on to the target the event is routed to and those
+    /// after it, or to the application target, with a user event recorded
+    /// as current meanwhile.
     static func dispatch(_ reference: EventReference, toAllHandlers: Bool = false) -> EventHandlingResult {
         let result = dispatcher.send(reference, toAllHandlers: toAllHandlers)
         guard case .notHandled = result else { return result }
         let record = UserInputRecord.shared
         let recorded = record.begin(reference)
         defer { if recorded { record.end() } }
-        return application.send(reference, toAllHandlers: toAllHandlers)
+        guard let routed = route?(reference) else { return application.send(reference, toAllHandlers: toAllHandlers) }
+        return routed.sendThroughChain(reference, toAllHandlers: toAllHandlers)
     }
 }
 
