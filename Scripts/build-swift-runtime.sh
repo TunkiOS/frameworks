@@ -119,10 +119,13 @@ if [ "$linux" = 1 ]; then
     rm -rf "$tools"
     mkdir -p "$tools"
     for tool in "$toolchain"/*; do ln -s "$tool" "$tools/"; done
+    # What a Mac's toolchain links from its compiler runtime, which the Linux
+    # one does not have: built below from LLVM's sources.
+    builtins=$build/libclang_rt.osx.a
     for tool in clang clang++; do
         rm "$tools/$tool"
-        printf '#!/bin/sh\nexec %s --ld-path=%s -Wno-unused-command-line-argument "$@"\n' \
-            "$toolchain/$tool" "$DARWIN_CCTOOLS/bin/ld" > "$tools/$tool"
+        printf '#!/bin/sh\nexec %s --ld-path=%s -Wno-unused-command-line-argument -Wl,%s "$@"\n' \
+            "$toolchain/$tool" "$DARWIN_CCTOOLS/bin/ld" "$builtins" > "$tools/$tool"
     done
     rm "$tools/swiftc"
     printf '#!/bin/sh\nexec %s -ld-path=%s "$@"\n' "$toolchain/swiftc" "$DARWIN_CCTOOLS/bin/ld" \
@@ -177,6 +180,15 @@ else
     # the build's own rules, with each target's SDK).
     platform_cmake=(-DCMAKE_OSX_SYSROOT="$(darwin_sdk macosx)" -DCMAKE_OSX_ARCHITECTURES="$host_arch"
            -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DCMAKE_Swift_COMPILER_WORKS=YES)
+fi
+
+# The check behind __builtin_available (compiler-rt, Apache-2.0 with LLVM
+# exceptions), the one part of the compiler runtime these libraries use.
+if [ "$linux" = 1 ]; then
+    "$toolchain/clang" -target "$triple" -isysroot "$(darwin_sdk macosx)" -O2 -fPIC \
+        -c "$work/llvm-project/compiler-rt/lib/builtins/os_version_check.c" -o "$build/os_version_check.o"
+    rm -f "$builtins"
+    "$(command -v llvm-ar || command -v ar)" rcs "$builtins" "$build/os_version_check.o"
 fi
 
 # LLVM, for the host.
