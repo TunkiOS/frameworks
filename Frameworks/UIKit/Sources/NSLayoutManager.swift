@@ -52,6 +52,11 @@ extension NSLayoutManager {
     private var hyphenation: Float = 0
     /// What the glyph, temporary attribute and text block members keep.
     @nonobjc final let extras = LayoutManagerExtras()
+    /// Whether lines are measured as TextKit 2 measures them, for a text view that still has its TextKit 2 layout
+    /// manager: a system font's descent is rounded to the nearest whole point at every size.
+    @nonobjc final var measuresAsTextKit2 = false {
+        didSet { if measuresAsTextKit2 != oldValue { dropLayout() } }
+    }
 
     /// A layout manager with no text.
     @objc override init() { super.init() }
@@ -162,13 +167,21 @@ extension NSLayoutManager {
 
     // MARK: Making the layout
 
-    /// The height and baseline of the tallest of the fonts in the range.
+    /// The height and baseline of the line of the fonts in the range: their tallest rise and deepest fall in whole
+    /// points, as drawn text has them, and under those the largest leading of the fonts, as it is.
+    /// QUIRK: a line of 12-point Times New Roman is 14.51 points tall (11, 3 and its leading of 0.51) with its baseline
+    /// 11 down, where drawn text gives it 14; observed with `lineFragmentRect(forGlyphAt:effectiveRange:)`,
+    /// `usedRect(for:)` and `location(forGlyphAt:)` for 60 fonts at 28 sizes on Mac Catalyst 27.0, pinned by
+    /// FontMetricsTests.
+    /// QUIRK: a text view that still has its TextKit 2 layout manager gives a line of the 10-point system font 12 points
+    /// (its descent of 2.11 rounded down), and 13 once its TextKit 1 layout manager has been asked for; observed with
+    /// `sizeThatFits(_:)` before and after reading `layoutManager` on Mac Catalyst 27.0, pinned by FontMetricsTests.
     @nonobjc private final func metrics(in range: NSRange, of storage: NSTextStorage) -> (height: CGFloat, baseline: CGFloat, ascent: CGFloat, descent: CGFloat) {
-        var height: CGFloat = 0, below: CGFloat = 0, ascent: CGFloat = 0, descent: CGFloat = 0
+        var room = FontLine(ascent: 0, descent: 0)
+        var leading: CGFloat = 0, ascent: CGFloat = 0, descent: CGFloat = 0
         func take(_ font: UIFont) {
-            let h = CGFloat(LineMetrics.lineHeight(ascent: font.ascender, descent: -font.descender, size: font.pointSize))
-            let b = CGFloat(LineMetrics.baselineOffset(lineHeight: Double(h), descent: -font.descender))
-            height = max(height, b) ; below = max(below, h - b)
+            room = room.joined(with: measuresAsTextKit2 ? font.textKit2Line : font.drawnLine)
+            leading = max(leading, font.leading)
             ascent = max(ascent, font.ascender); descent = max(descent, -font.descender)
         }
         if range.length == 0 || storage.length == 0 {
@@ -176,7 +189,7 @@ extension NSLayoutManager {
         } else {
             storage.enumerateAttribute(.font, in: range, options: []) { value, _, _ in take(value as? UIFont ?? textKitDefaultFont()) }
         }
-        return (height + below, height, ascent, descent)
+        return (CGFloat(room.height) + leading, CGFloat(room.ascent), ascent, descent)
     }
 
     @nonobjc private final func layout() -> Layout {

@@ -332,14 +332,51 @@ extension UITextField {
         } else if showsClearButton {
             maxX = clearButtonRect(forBounds: bounds).minX - 3
         }
-        return CGRect(x: minX, y: bounds.minY + insets.top, width: max(maxX - minX, 0), height: max(bounds.height - insets.top - insets.bottom, 0))
+        // QUIRK: the rectangle's edges are moved out to whole pixels of the screen, so a borderless field 100.25 points
+        // wide has a text rectangle 100.5 wide at two pixels to a point, and a font that shrinks to fit is fitted to
+        // that; observed with `textRect(forBounds:)` and the sizes a shrinking font takes in fields a sixteenth of a
+        // point apart on Mac Catalyst 27.0 (two pixels to a point), pinned by FontMetricsTests and LineTruncationTests.
+        let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
+        let minY = bounds.minY + insets.top
+        let room = LineTruncation.textRoom(minX: Double(minX), minY: Double(minY), maxX: Double(max(maxX, minX)),
+                                           maxY: Double(minY + max(bounds.height - insets.top - insets.bottom, 0)), scale: Double(scale))
+        return CGRect(x: room.minX, y: room.minY, width: room.maxX - room.minX, height: room.maxY - room.minY)
     }
 
-    /// The text rectangle, flattened to its middle line.
-    /// QUIRK: the placeholder rectangle has no height and sits at the text rectangle's middle; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    /// The place of the placeholder's line: as high as the line, and no higher than the bounds, centered from top to
+    /// bottom on the text rectangle. Without a placeholder, the text rectangle flattened to its middle line.
+    /// QUIRK: the rectangle without a placeholder has no height and sits at the text rectangle's middle, moved down to
+    /// a whole pixel of the screen: at 15.5 for bounds 30.2 points high, whose text rectangle is 30.5 high, and at 6
+    /// for bounds from 0.75 to 10.75. With one it is as high as the placeholder's line is in drawn text (20 points for the 17-point system font, 17 for Helvetica at 14
+    /// points, 36 for an attributed placeholder with Helvetica at 30 points in it, whatever the field's font) and its top
+    /// is moved down to a whole pixel of the screen: at 5.5 in a field 30.2 points high. The line may reach past the
+    /// text rectangle, and past the bounds: 20 points from 2.5 in a bezeled field 21.7 points high, whose text
+    /// rectangle is 17 high from 4. A line taller than the bounds is as high as they are, taken out to whole pixels:
+    /// Zapfino at 20 points, 68 high, has 30.5 points from 0 in a field 30.2 high. A line that is no whole number of
+    /// pixels high, as a text style's font may have, is taken up to one before it is centered: the body style's 20.02
+    /// points are 20.5 from 20 in a field 60 high. Observed through the public API on
+    /// Mac Catalyst 27.0 (two pixels to a point), pinned by TextFieldTests and FontMetricsTests.
     @objc(placeholderRectForBounds:) func placeholderRect(forBounds bounds: CGRect) -> CGRect {
         let text = textRect(forBounds: bounds)
-        return CGRect(x: text.minX, y: text.midY, width: text.width, height: 0)
+        let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
+        guard let line = placeholderLineHeight else {
+            return CGRect(x: text.minX, y: (text.midY * scale).rounded(.up) / scale, width: text.width, height: 0)
+        }
+        let room = (bounds.maxY * scale).rounded(.up) / scale - (bounds.minY * scale).rounded(.down) / scale
+        let height = min(line, max(room, 0))
+        return CGRect(x: text.minX, y: ((text.midY - height / 2) * scale).rounded(.up) / scale, width: text.width, height: height)
+    }
+
+    /// The height of the placeholder's line in drawn text: its fonts' tallest rise and deepest fall, the field's font
+    /// standing in where the placeholder names none, taken up to a whole pixel of the screen. Nil without a placeholder.
+    @nonobjc final var placeholderLineHeight: CGFloat? {
+        guard let placeholder = field.placeholder, placeholder.length > 0 else { return nil }
+        var room = FontLine(ascent: 0, descent: 0)
+        placeholder.enumerateAttribute(.font, in: NSRange(location: 0, length: placeholder.length), options: []) { value, _, _ in
+            room = room.joined(with: (value as? UIFont ?? field.font).drawnLine)
+        }
+        let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
+        return (CGFloat(room.height) * scale).rounded(.up) / scale
     }
 
     /// The text rectangle.
@@ -375,9 +412,13 @@ extension UITextField {
     }
 
     /// Draws the placeholder on one line, centered from top to bottom on the rectangle's middle.
+    /// QUIRK: the placeholder is centered as a line of the height it has in drawn text, not of its font's line height
+    /// as the field's text is, with its top moved down to a whole pixel: `Hx` in Helvetica at 14 points in a field 60
+    /// points high has ink on rows 25...35 as a placeholder and on 26...36 as text. Observed by drawing fields into a
+    /// bitmap on Mac Catalyst 27.0, pinned by FontMetricsTests.
     @objc(drawPlaceholderInRect:) func drawPlaceholder(in rect: CGRect) {
         guard let placeholder = field.placeholder else { return }
-        drawLine(placeholder, in: rect, truncates: true)
+        drawLine(placeholder, in: rect, truncates: true, lineHeight: placeholderLineHeight, hides: false)
     }
 
     /// Draws the background or border, then the text, or the placeholder while the field is empty.
@@ -412,7 +453,12 @@ extension UITextField {
     }
 
     /// The text's width and the line's height, with the border's room.
-    /// QUIRK: half a point is added to the text's width, and a point and a half to the font's line height, each rounded up to a half point; a field with neither text nor placeholder is 5 points wide; a line border adds 8 points each way, a bezel 28 across and 10 down, a rounded rectangle 28 across and 8 down, to at least 34 points; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    /// QUIRK: half a point is added to the text's width, and a point and a half to the height a line of the font has
+    /// in drawn text (25.5 for Helvetica at 20 points, whose line is 24 points there and whose line height is 20), each
+    /// rounded up to a half point; a field with neither text nor placeholder is 5 points wide; a line border adds 8
+    /// points each way, a bezel 28 across and 10 down, a rounded rectangle 28 across and 8 down, to at least 34 points;
+    /// observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests and, for the heights of fonts
+    /// other than the system's, by FontMetricsTests.
     @objc public override var intrinsicContentSize: CGSize {
         func half(_ value: CGFloat) -> CGFloat { (value * 2).rounded(.up) / 2 }
         let width: CGFloat
@@ -423,7 +469,7 @@ extension UITextField {
         } else {
             width = 5
         }
-        let height = half(field.font.lineHeight + 1.5)
+        let height = half(CGFloat(field.font.drawnLine.height) + 1.5)
         switch field.borderStyle {
         case .roundedRect: return CGSize(width: width + 28, height: max(height + 8, 34))
         case .line: return CGSize(width: width + 8, height: height + 8)
@@ -907,7 +953,7 @@ extension UITextField {
             return copy
         }
         func fits(_ width: Double) -> Bool {
-            (plain ? (width - LineTruncation.slack).rounded(.up) : width) + LineTruncation.shrinkMargin <= room + LineTruncation.slack
+            (plain ? (width - LineTruncation.shrinkSlack).rounded(.up) : width) + LineTruncation.shrinkMargin <= room + LineTruncation.shrinkSlack
         }
         let given = Double(base.pointSize)
         let current = Double((field.shrunkFont ?? base).pointSize)
@@ -1006,16 +1052,29 @@ extension UITextField {
     /// being edited, and a placeholder.
     /// Where `dirty` is given, nothing is drawn unless that rectangle touches the line's place, taken with its top at
     /// the rectangle's (see `drawText(in:)`).
-    @nonobjc final func drawLine(_ text: NSAttributedString, in rect: CGRect, truncates: Bool, only dirty: CGRect? = nil) {
+    /// A `lineHeight` centers the line as one of that height, with its top moved down to a whole pixel of the screen.
+    /// A secure field hides the text behind discs where `hides` says so: its own text, and not its placeholder.
+    /// QUIRK: the placeholder of a secure field is drawn as that of any field, in its letters and on the placeholder's
+    /// line: `Hx` in the 9-point system font has its ink on rows 27...33 of a field 60 points high, where discs would
+    /// lie on rows 30...32; observed by drawing `drawPlaceholder(in:)` into a bitmap for 123 fonts and sizes on Mac
+    /// Catalyst 27.0, pinned by FontMetricsTests.
+    @nonobjc final func drawLine(_ text: NSAttributedString, in rect: CGRect, truncates: Bool, only dirty: CGRect? = nil, lineHeight: CGFloat? = nil,
+                                 hides: Bool = true) {
         if let dirty, dirty.isEmpty { return }
-        var shown = input.traits.secure ? discs(for: text) : text
+        let secure = hides && input.traits.secure
+        var shown = secure ? discs(for: text) : text
         // QUIRK: the line is centered as one of the height of its first character's font, whatever the field's font
         // and the fonts after it, and its baseline lies below that place's top by the ascent of the whole line: 28-point
         // letters after a 14-point one sit 8.5 points lower than 28-point letters alone. Observed by drawing fields
         // into a bitmap on Mac Catalyst 27.0, pinned by TextFieldTruncationTests.
         var height = (shown.length > 0 ? shown.attribute(.font, at: 0, effectiveRange: nil) as? UIFont : nil)?.lineHeight ?? field.font.lineHeight
         var top = rect.midY - height / 2
-        if input.traits.secure {
+        if let lineHeight, !secure {
+            let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
+            height = lineHeight
+            top = ((rect.midY - lineHeight / 2) * scale).rounded(.up) / scale
+        }
+        if secure {
             // QUIRK: the discs are placed by the font of the first character they hide, not by the font they are
             // drawn in: the line is centered as one as high as that font's ascent and descent, each taken to a
             // whole point, its top is moved down to a whole pixel of the context, and the discs' baseline lies

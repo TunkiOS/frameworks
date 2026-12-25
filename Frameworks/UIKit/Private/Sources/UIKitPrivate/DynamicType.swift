@@ -39,6 +39,34 @@ public enum DynamicTextStyle: String, CaseIterable, Sendable {
         sizes[category.index]
     }
 
+    /// The distance from one baseline to the next that the style asks for at the large text size.
+    var largeLineHeight: Double {
+        switch self {
+        case .largeTitle: return 41
+        case .title1: return 34
+        case .title2: return 28
+        case .title3: return 25
+        case .headline, .body: return 22
+        case .callout: return 21
+        case .subheadline: return 20
+        case .footnote: return 18
+        case .caption1: return 16
+        case .caption2: return 13
+        }
+    }
+
+    /// The leading a font of the style reports at a size: what its ascent and descent leave of the style's distance
+    /// between baselines, which grows and shrinks with the size. It is negative where the two are taller than that.
+    /// QUIRK: the body style's font reports a leading of 1.978515625 (22 less 20.021484375) where the system font of 17
+    /// points reports none, the footnote style's 2.689453125 (18 less 15.310546875), and the body style's font taken to
+    /// 19 points 2.2112821691 (22 nineteen seventeenths, less 22.376953125); observed with `UIFont.leading` for the
+    /// eleven styles here, at their own sizes and at 19 and 23 points, on Mac Catalyst 27.0, where a text style has one
+    /// size whatever the text size asked for; pinned by LineMetricsTests and FontMetricsTests. A style's distance at
+    /// another text size is taken to be in the same proportion to its size there: that was not observed.
+    public func leading(ascent: Double, descent: Double, size: Double) -> Double {
+        largeLineHeight * size / pointSize(in: .large) - (ascent + descent)
+    }
+
     /// The weight of the style's font, on the scale of -1 to 1 where 0 is regular: semibold for the headline, regular otherwise.
     public var weight: Double { self == .headline ? 0.3 : 0 }
 

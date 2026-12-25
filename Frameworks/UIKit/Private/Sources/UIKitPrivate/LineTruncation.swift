@@ -18,6 +18,29 @@ public enum LineTruncation {
         return (width * scale).rounded(.up) / scale
     }
 
+    /// How far past a whole pixel an edge of a field's text rectangle may lie and still be taken as lying on it, in
+    /// pixels.
+    public static let pixelTolerance = 0.0001
+
+    /// The rectangle a field gives its text, from the one its border leaves: each edge moved out to a whole pixel,
+    /// unless it lies within `pixelTolerance` past one. With two pixels to a point, a rectangle from 0.1 to 50.4 across
+    /// and from 0.6 to 20.7 down runs from 0 to 50.5 and from 0.5 to 21, and one 100.25 wide from zero is 100.5 wide, so
+    /// a font that shrinks to fit is fitted to 100.5.
+    /// QUIRK: an edge a little past a whole pixel stays on it: a rectangle 100.00004 points wide from zero is 100 wide
+    /// and one 100.00006 wide is 100.5, one that ends at 1.5000000000000002 (0.1 and 1.4000000000000001) ends at 1.5,
+    /// and one that starts at -0.00004 starts at 0 where one that starts at -0.00006 starts at -0.5. The change lies
+    /// at 0.00005 points for edges at 1, 10, 100, 1000, 4096 and 100000 points, on either side and either axis and
+    /// with every border style; observed with `textRect(forBounds:)` on Mac Catalyst 27.0 (two pixels to a point, so
+    /// whether the tolerance is one of points or of pixels was not observed), pinned by LineTruncationTests and
+    /// FontMetricsTests.
+    public static func textRoom(minX: Double, minY: Double, maxX: Double, maxY: Double, scale: Double)
+        -> (minX: Double, minY: Double, maxX: Double, maxY: Double) {
+        guard scale > 0, minX.isFinite, minY.isFinite, maxX.isFinite, maxY.isFinite else { return (minX, minY, maxX, maxY) }
+        func down(_ value: Double) -> Double { (value * scale + pixelTolerance).rounded(.down) / scale }
+        func up(_ value: Double) -> Double { (value * scale - pixelTolerance).rounded(.up) / scale }
+        return (down(minX), down(minY), up(maxX), up(maxY))
+    }
+
     /// How many characters stay before the ellipsis, or nil when the whole line fits and nothing is
     /// cut.
     ///
@@ -138,6 +161,15 @@ public enum LineTruncation {
     /// The room a field keeps free beside text whose font it shrinks to fit.
     public static let shrinkMargin = 13.0
 
+    /// How far past the room a line may reach when a font is fitted to it: nothing that can be measured. The millionth
+    /// is for the arithmetic only.
+    /// QUIRK: seventeen `h` of Helvetica at 11 points, 104.0005 points wide, do not fit with their margin in 117 points:
+    /// the font stays at 10 until the room is 117.5, and for the same text given without attributes, its width taken up
+    /// to 105, until it is 118; observed with the font sizes a field that shrinks its font takes in fields a sixteenth
+    /// of a point apart on Mac Catalyst 27.0, pinned by
+    /// LineTruncationTests.aLineHalfAThousandthTooWideDoesNotFitAShrinkingFont and FontMetricsTests.
+    public static let shrinkSlack = 0.000001
+
     /// The font size a field that shrinks its font to fit takes for a line the first time, when
     /// its font is still the one it was given.
     ///
@@ -191,23 +223,23 @@ public enum LineTruncation {
                                         width: (Double) -> Double) -> Double {
         guard current > 0 else { return current }
         func needed(_ size: Double) -> Double {
-            (wholePoints ? (width(size) - slack).rounded(.up) : width(size)) + shrinkMargin
+            (wholePoints ? (width(size) - shrinkSlack).rounded(.up) : width(size)) + shrinkMargin
         }
         let now = needed(current)
-        if now > room + slack {
+        if now > room + shrinkSlack {
             guard minimum <= current else { return current }
             var candidate = current - 1
             while candidate > 0, candidate > minimum {
-                if needed(candidate) <= room + slack { return candidate }
+                if needed(candidate) <= room + shrinkSlack { return candidate }
                 candidate -= 1
             }
             return minimum > 0 ? minimum : current
         }
-        guard now < room - slack, current < given else { return current }
+        guard now < room - shrinkSlack, current < given else { return current }
         var size = current
         while size < given {
             let next = min(size + 1, given)
-            guard needed(next) <= room + slack else { break }
+            guard needed(next) <= room + shrinkSlack else { break }
             size = next
         }
         return max(size, minimum)

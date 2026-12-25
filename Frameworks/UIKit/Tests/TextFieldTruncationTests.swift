@@ -541,6 +541,18 @@ private func last(_ ink: [Int]) -> String { String(describing: ink.lastIndex { $
         check(rows(styled("abcdef", font: hidden)) == small, "the discs of \(name) at 14 points are on rows \(small): \(rows(styled("abcdef", font: hidden)))")
         check(rows(styled("abcdef", font: hidden.withSize(28))) == big, "and at 28 points on rows \(big): \(rows(styled("abcdef", font: hidden.withSize(28))))")
     }
+    // The same holds at other sizes, among them those where one and a fifth of the size is more than the ascent and
+    // the descent of the system font, whose U+2981 the discs are, each taken to a whole point.
+    for (name, expected) in [
+        ("Menlo-Regular", [(16, "28...33"), (20, "28...34"), (21, "28...34"), (25, "29...36"), (26, "28...36"), (30, "29...37"), (35, "28...38"), (40, "28...39"), (45, "28...41"), (46, "27...40"), (47, "27...40"), (48, "27...40")]),
+        ("Helvetica", [(16, "29...34"), (20, "30...36"), (21, "30...36"), (25, "31...38"), (26, "30...38"), (30, "31...39"), (35, "31...41"), (40, "31...42"), (45, "32...45"), (46, "31...44"), (47, "31...44"), (48, "31...44")]),
+        ("TimesNewRomanPSMT", [(16, "29...34"), (20, "29...35"), (21, "28...34"), (25, "30...37"), (26, "29...37"), (30, "30...38"), (35, "29...39"), (40, "29...40"), (45, "29...42"), (46, "29...42"), (47, "28...41"), (48, "29...42")]),
+    ] as [(String, [(CGFloat, String)])] {
+        for (size, expectedRows) in expected {
+            guard let hidden = UIFont(name: name, size: size) else { check(false, "the font \(name) is installed"); continue }
+            check(rows(styled("abcdef", font: hidden)) == expectedRows, "the discs of \(name) at \(size) points are on rows \(expectedRows): \(rows(styled("abcdef", font: hidden)))")
+        }
+    }
     // The first character's font says where the line is; larger discs after it stand on the same baseline.
     if let zapfino = UIFont(name: "Zapfino", size: 14), let helvetica = UIFont(name: "Helvetica", size: 14) {
         check(rows(joined(styled("abc", font: zapfino), styled("def"))) == "14...18", "Zapfino first puts the discs high: \(rows(joined(styled("abc", font: zapfino), styled("def"))))")

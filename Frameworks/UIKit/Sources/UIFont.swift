@@ -135,6 +135,11 @@ extension UIFont {
         }
         let font = UIFont.make(name: record.name, size: fontSize)
         font.record.width = record.width
+        // QUIRK: a text style's font at another size is still that style's: it reports the style's leading in
+        // proportion and an unrounded line height; observed with `withSize(_:)` on the fonts of 13 text styles on Mac
+        // Catalyst 27.0, pinned by FontMetricsTests.
+        font.record.textStyle = record.textStyle
+        font.record.category = record.category
         return font
     }
 
@@ -167,10 +172,18 @@ extension UIFont {
     @objc var capHeight: CGFloat { record.metrics.capHeight }
     /// The height of a small letter such as x.
     @objc var xHeight: CGFloat { record.metrics.xHeight }
-    /// The space the typeface asks between lines.
-    @objc var leading: CGFloat { record.metrics.leading }
-    /// Baseline to baseline: the rise, the fall and the leading.
-    @objc var lineHeight: CGFloat { ascender - descender + leading }
+    /// The space the typeface asks between lines; for a text style's font, what the style's distance between baselines
+    /// leaves beyond the rise and the fall (see `DynamicTextStyle.leading(ascent:descent:size:)`).
+    @objc var leading: CGFloat {
+        let metrics = record.metrics
+        guard let style = record.textStyle else { return metrics.leading }
+        return CGFloat(style.leading(ascent: Double(metrics.ascent), descent: Double(metrics.descent), size: Double(record.size)))
+    }
+    /// The height of a line of the font: the rise and the fall, each rounded to a whole point, or as they are for a
+    /// text style's font; the leading is left out (see `LineMetrics.fontLineHeight(ascent:descent:isTextStyle:)`).
+    @objc var lineHeight: CGFloat {
+        CGFloat(LineMetrics.fontLineHeight(ascent: Double(ascender), descent: Double(-descender), isTextStyle: record.textStyle != nil))
+    }
 
     /// Fonts are the same when name and size are; one of Core Text's equals a font whose Core Text font equals it.
     @objc(isEqual:) public override func isEqual(_ other: Any?) -> Bool {
@@ -199,6 +212,40 @@ extension UIFont {
     /// The Core Text font this font is described by.
     @nonobjc var coreTextFont: CTFont { record.coreText }
     #endif
+
+    /// The room the font takes on a line of drawn text: whole points above and below the baseline, or for a text
+    /// style's font a whole point above and what is left of its height below.
+    @nonobjc var drawnLine: FontLine {
+        if record.textStyle != nil {
+            let metrics = record.metrics
+            return LineMetrics.textStyleLine(ascent: Double(metrics.ascent), descent: Double(metrics.descent), size: Double(record.size))
+        }
+        #if canImport(CoreText)
+        let name = CTFontCopyPostScriptName(coreTextFont) as String
+        #else
+        let name = record.name
+        #endif
+        let metrics = record.metrics
+        return LineMetrics.line(ascent: Double(metrics.ascent), descent: Double(metrics.descent), leading: Double(metrics.leading),
+                                size: Double(record.size), isSystemFont: LineMetrics.isSystemFont(fontName: name),
+                                hasLegacyLeading: LineMetrics.hasLegacyLeading(fontName: name))
+    }
+
+    /// The room the font takes on a line that a text view's TextKit 2 layout sets: a system font's descent is rounded
+    /// to the nearest whole point, not upward, and a text style's font has its height unrounded at every size.
+    /// QUIRK: a text view with the footnote style's font fits one line in 34 points and two in 52 with its insets of
+    /// 8 above and below (18 a line: 15.31 and the style's leading of 2.69), and 35 and 53.5 once its TextKit 1
+    /// layout manager has been asked for (16 and 2.69); observed with `sizeThatFits(_:)` for eleven text styles on
+    /// Mac Catalyst 27.0, pinned by FontMetricsTests.
+    @nonobjc var textKit2Line: FontLine {
+        let metrics = record.metrics
+        if record.textStyle != nil {
+            return LineMetrics.textStyleLine(ascent: Double(metrics.ascent), descent: Double(metrics.descent), size: Double(record.size), exact: true)
+        }
+        var line = drawnLine
+        line.descent = min(line.descent, Double(metrics.descent).rounded())
+        return line
+    }
 
     @nonobjc class func make(name: String, size: CGFloat) -> UIFont {
         let font = UIFont()

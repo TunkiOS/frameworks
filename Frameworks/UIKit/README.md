@@ -1272,10 +1272,7 @@ here four and five), and ten letters at 14 points before eight at 28 keep
 nine and five only from 177.5 points though they fit from 169.
 `CTLineCreateTruncatedLine` keeps the two sides equal and does not fit
 these, and a room narrower than the ellipsis was not fitted either. The discs of a secure field stand for text
-in any font but the system font where the system draws them, except that at
-some sizes (16, 20, 21, 25, 26, 30, 35, 40 and from 45 points) they are a
-pixel lower, as U+2981 in the system font is when `draw(at:)` draws it
-here; for text in the
+in any font but the system font where the system draws them; for text in the
 system font itself the system's discs are larger (7.25 points across at 17
 points, where these are 4.7) and no character was found that draws them, and
 with the ellipsis of a cut line in the system font, which is not tracked
@@ -1283,13 +1280,65 @@ here, a disc more or fewer can stay. Text with U+2028 or U+2029 in it is
 drawn on two lines by the system, 16 points apart and lower than here. The
 intrinsic content size does not follow a shrunk font or the fonts of
 attributed text, and whether the font shrinks while the field is edited was
-not probed. The system takes the width of a text rectangle to a whole pixel
-before it fits the font; here it is used as it is. Text that is not secure
-is centered by `UIFont.lineHeight`, which here is the font's ascent, descent
-and leading and in the system the ascent and the descent each taken to a
-whole point (15 for Times New Roman at 14 points, here 16.1), so its line
-can lie a pixel higher or lower than the system's (`x` of Helvetica at 14
-points in a field 60 high: rows 29 to 36 there, 28 to 35 here).
+not probed. A text rectangle has its edges on whole pixels of the screen, as the
+system's has (100.5 points wide in a field of 100.25), and a shrinking font
+is fitted to that width; the clear button's rectangle is not moved to a
+pixel (at 76.25 in that field, at 76 in the system).
+
+`UIFont.lineHeight` is the font's ascent and descent, each taken to the
+nearest whole point, as in the system. A line of drawn text
+(`size()`, `boundingRect`, `draw(at:)`, `draw(in:)`, labels, fields, buttons
+and cells) is as high, except that a system font of 21 points or less has
+its descent taken up to a whole point, and that some older fonts get a fifth
+of that height more above the line while they have no leading. Those fonts
+are a list of PostScript names (Helvetica, Courier, Palatino, Hoefler Text,
+Didot, Times-Roman and others in `LineMetrics`) found by measuring every
+installed font: nothing in a font's metrics told them from the rest
+(Chalkboard-Bold is one and Chalkboard, with the same metrics, is not), so a
+font the list lacks is set without it. A layout manager's line adds the
+font's leading, and a text view that still has its TextKit 2 layout manager
+rounds a system font's descent at every size.
+
+The font of a text style (`preferredFont(forTextStyle:)`, the same at
+another size, or one made from its descriptor) is set otherwise, as in the
+system: its `lineHeight` is the ascent and the descent unrounded (20.02 for
+the body style, where the 17-point system font has 20), its `leading` is
+what those leave of the style's distance between baselines (22 for the
+body), and its line in drawn text is as tall as the line height under an
+ascent taken to a whole point, unless the font is of 21 points or less and
+its ascent rounds upward, where it is the system font's line. A text view's
+TextKit 2 layout keeps the unrounded height at every size. The styles'
+distances between baselines are those observed on Mac Catalyst, where a
+style has one size whatever text size is asked for; at the other text
+sizes, which the fonts here follow as on iOS, the distance is taken in
+proportion to the size, which was not observed. A font that
+`UIFontMetrics` scales is not a style's here, also when it was made from
+one, and the extra large title styles are not known and make the body's
+font.
+
+A text view without text fits one line, to a whole pixel; with its TextKit 1
+layout manager it is 10 points wide in the system and has no width here.
+The caret of an empty text view is two points wide from 8 down and as high
+as the font's line height here; in the system it is one wide from 7 down and
+a point and a half higher than the line with its leading. A field without
+text is as high as its font's line in the system, and at least 21.5 points
+(23 for the 19-point system font, 21.5 at 9 points); here it is as high as
+one with text (24.5 and 12.5). An attributed string without characters measures 14 points
+high in the system and nothing here. A field's text rectangle in bounds
+narrower than its border's insets, and the rectangles of its side views
+between pixels, were not matched. Checked against the system
+from 8 to 40 points for the system font, Helvetica, Menlo, Times New Roman,
+Courier and Georgia; what still differs there: the widths of text in a
+system font below 20 points, which is tracked in the system and not here; a
+subtitle cell's title, which the system sets 1.5 to 3 points above the
+detail below 19 points and which touches it here; a custom button's title
+taller than its content, which the system lets reach out and which is cut
+to the content here; `usedRect(for:)` of a text view's TextKit 1 layout
+manager, as wide as the container in the system and as the text here; and
+system fonts of the rounded and serif designs, which are not made here and
+take another font's lines. Making an italic system font's Core Text font
+was seen to load system libraries whose string drawing categories then take
+the place of these in the process.
 
 ## Portable Swift module
 
