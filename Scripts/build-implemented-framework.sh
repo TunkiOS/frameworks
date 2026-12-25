@@ -167,10 +167,10 @@ fi
 
 # SDK frameworks shared by macOS and Catalyst are zippered libraries. The
 # linker requires both platform variants for an install name in the macOS
-# system framework directory.
+# system framework directory, and in its private one, where UIFoundation is.
 variant=${FRAMEWORK_TARGET_VARIANT:-}
 case $target:$install_name in
-    *-macabi:/System/Library/Frameworks/*)
+    *-macabi:/System/Library/Frameworks/* | *-macabi:/System/Library/PrivateFrameworks/*)
         variant=${variant:-${target%%-*}-apple-macos15.0} ;;
 esac
 [ -z "$variant" ] || flags+=(-target-variant "$variant")
