@@ -1809,6 +1809,44 @@ int main(int argc, char **argv) {
         DrawControls(bevelWindow);
         if (bevelWindow) DisposeWindow(bevelWindow);
     }
+    {
+        // A tabs control: its tabs, the one in front, and its content.
+        Rect tabsContent = { 80, 80, 380, 480 };
+        WindowRef tabsWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &tabsContent, &tabsWindow);
+        Rect tabsBounds = { 10, 10, 210, 310 }, tabsInside = { 0, 0, 0, 0 };
+        ControlTabEntry tabEntries[3] = {
+            { NULL, CFSTR("One"), true }, { NULL, CFSTR("Two"), true }, { NULL, CFSTR("Three"), false }
+        };
+        ControlRef tabs = NULL, noTabs = NULL;
+        ControlKind tabsKind = { 0, 0 };
+        if (CreateTabsControl(tabsWindow, &tabsBounds, kControlTabSizeLarge, kControlTabDirectionNorth, 3, tabEntries,
+                              &tabs) != noError || !tabs
+            || GetControlKind(tabs, &tabsKind) != noError || tabsKind.kind != kControlKindTabs
+            || GetControl32BitMaximum(tabs) != 3 || GetControl32BitValue(tabs) != 1
+            || GetTabContentRect(tabs, &tabsInside) != noError
+            || tabsInside.top <= tabsBounds.top || tabsInside.bottom > tabsBounds.bottom
+            || tabsInside.left < tabsBounds.left || tabsInside.right > tabsBounds.right
+            || SetTabEnabled(tabs, 3, true) != noError || SetTabEnabled(tabs, 4, true) != parameterError
+            || SetTabEnabled(tabs, 0, true) != parameterError) {
+            printf("CreateTabsControl: the tabs are wrong\n");
+            failures++;
+        } else {
+            SetControl32BitValue(tabs, 3);
+            SetControl32BitValue(tabs, 9);
+            if (GetControl32BitValue(tabs) != 3) {
+                printf("CreateTabsControl: the front tab is wrong\n");
+                failures++;
+            }
+        }
+        if (CreateTabsControl(tabsWindow, &tabsBounds, kControlTabSizeLarge, 9, 3, tabEntries, &noTabs) != parameterError
+            || CreateTabsControl(tabsWindow, &tabsBounds, kControlTabSizeLarge, 0, 2, NULL, &noTabs) != parameterError) {
+            printf("CreateTabsControl: bad arguments were taken\n");
+            failures++;
+        }
+        DrawControls(tabsWindow);
+        if (tabsWindow) DisposeWindow(tabsWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
