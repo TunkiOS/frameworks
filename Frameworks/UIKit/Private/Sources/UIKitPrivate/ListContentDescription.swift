@@ -6,23 +6,33 @@ import Foundation
 /// semicolons. Some fields are always written and others only when they differ from an unset
 /// value, as each function says.
 public enum ListContentDescription {
-    /// A number as the descriptions write it: the shortest text that reads back as the same
-    /// value, without a fraction when it has none (`16`, `1.5`, `0.9`, `-1.7976931348623157e+308`).
-    public static func number(_ value: Double) -> String {
-        let text = "\(value)"
-        return text.hasSuffix(".0") ? String(text.dropLast(2)) : text
+    /// A single number (an opacity, a padding, a radius, a width, a scale) as the descriptions
+    /// write it: to six significant digits, as C's `%g` does, so `16`, `1.5`, `0.123457`, `1e-07`,
+    /// and `1` for 1.0000001.
+    public static func scalar(_ value: Double) -> String {
+        String(format: "%g", value)
     }
 
-    /// A text in quotes. One of up to two characters is written whole; a longer one as its first
-    /// and last characters around an ellipsis, with its length (`'a...c' (length = 3)`).
+    /// A number inside braces (a margin, a side of a size) as the descriptions write it: to
+    /// seventeen significant digits, as the geometry string functions do, so `16`, `1.5`,
+    /// `0.10000000000000001`, `9.9999999999999995e-08` and `-1.7976931348623157e+308`.
+    public static func coordinate(_ value: Double) -> String {
+        String(format: "%.17g", value)
+    }
+
+    /// A text in quotes. One of up to two UTF-16 units is written whole; a longer one as its first
+    /// and last characters around an ellipsis, with its length in UTF-16 units (`'a...c' (length =
+    /// 3)`). The ends are whole characters, so two emoji print as `'😀...😀' (length = 4)`, and a
+    /// single character longer than two units stands at both ends.
     public static func quoted(_ text: String) -> String {
-        guard text.count > 2, let first = text.first, let last = text.last else { return "'\(text)'" }
-        return "'\(first)...\(last)' (length = \(text.utf16.count))"
+        let length = text.utf16.count
+        guard length > 2, let first = text.first, let last = text.last else { return "'\(text)'" }
+        return "'\(first)...\(last)' (length = \(length))"
     }
 
     /// A size, `{width, height}`.
     public static func size(width: Double, height: Double) -> String {
-        "{\(number(width)), \(number(height))}"
+        "{\(coordinate(width)), \(coordinate(height))}"
     }
 
     /// The whole line: `<Name: 0x…; field; field>`.
@@ -30,7 +40,8 @@ public enum ListContentDescription {
         "<" + (["\(name): 0x\(String(address, radix: 16))"] + fields).joined(separator: "; ") + ">"
     }
 
-    /// The fields of a configuration.
+    /// The fields of a configuration. The opacity and the paddings are written as `scalar` does,
+    /// the margins as `coordinate` does.
     ///
     /// The image, the texts and the opacity come first, each only when set (an opacity of 1 is
     /// not); then the name of the style the configuration started as, always; the margins unless
@@ -48,10 +59,10 @@ public enum ListContentDescription {
         if let image { fields.append("image = \(image)") }
         if let text { fields.append("text = \(quoted(text))") }
         if let secondaryText { fields.append("secondaryText = \(quoted(secondaryText))") }
-        if alpha != 1 { fields.append("alpha = \(number(alpha))") }
+        if alpha != 1 { fields.append("alpha = \(scalar(alpha))") }
         fields.append("Base Style = \(baseStyle)")
         if margins != (0, 0, 0, 0) {
-            let values = [margins.top, margins.leading, margins.bottom, margins.trailing].map(number)
+            let values = [margins.top, margins.leading, margins.bottom, margins.trailing].map(coordinate)
             fields.append("directionalLayoutMargins = {\(values.joined(separator: ", "))}")
         }
         switch (preservesHorizontalMargins, preservesVerticalMargins) {
@@ -61,9 +72,9 @@ public enum ListContentDescription {
         case (false, false): break
         }
         if prefersSideBySide { fields.append("prefersSideBySideTextAndSecondaryText = YES") }
-        fields.append("imageToTextPadding = \(number(imageToTextPadding))")
-        if prefersSideBySide { fields.append("textToSecondaryTextHorizontalPadding = \(number(horizontalTextPadding))") }
-        fields.append("textToSecondaryTextVerticalPadding = \(number(verticalTextPadding))")
+        fields.append("imageToTextPadding = \(scalar(imageToTextPadding))")
+        if prefersSideBySide { fields.append("textToSecondaryTextHorizontalPadding = \(scalar(horizontalTextPadding))") }
+        fields.append("textToSecondaryTextVerticalPadding = \(scalar(verticalTextPadding))")
         return fields
     }
 
@@ -99,7 +110,7 @@ public enum ListContentDescription {
         if let symbolConfiguration { fields.append("preferredSymbolConfiguration = \(symbolConfiguration)") }
         fields.append("tintColor = \(tintColor ?? "Inherited")")
         if let tintTransformer { fields.append("tintColorTransformer = \(tintTransformer)") }
-        if cornerRadius != 0 { fields.append("cornerRadius = \(number(cornerRadius))") }
+        if cornerRadius != 0 { fields.append("cornerRadius = \(scalar(cornerRadius))") }
         if reservedLayoutSize != (0, 0) {
             fields.append("reservedLayoutSize = \(size(width: reservedLayoutSize.width, height: reservedLayoutSize.height))")
         }
@@ -110,7 +121,7 @@ public enum ListContentDescription {
         if let stroke {
             fields.append("strokeColor = \(stroke.color ?? "Inherited Tint Color")")
             if let transformer = stroke.transformer { fields.append("strokeColorTransformer = \(transformer)") }
-            fields.append("strokeWidth = \(number(stroke.width))")
+            fields.append("strokeWidth = \(scalar(stroke.width))")
         }
         return fields
     }
@@ -131,7 +142,7 @@ public enum ListContentDescription {
         if let alignment { fields.append("alignment = \(alignment)") }
         fields.append("numberOfLines = \(numberOfLines)")
         if adjustsFontSizeToFitWidth { fields.append("adjustsFontSizeToFitWidth = YES") }
-        if minimumScaleFactor != 0 { fields.append("minimumScaleFactor = \(number(minimumScaleFactor))") }
+        if minimumScaleFactor != 0 { fields.append("minimumScaleFactor = \(scalar(minimumScaleFactor))") }
         if allowsDefaultTightening { fields.append("allowsDefaultTighteningForTruncation = YES") }
         if adjustsFontForContentSizeCategory { fields.append("adjustsFontForContentSizeCategory = YES") }
         if showsExpansionText { fields.append("showsExpansionTextWhenTruncated = YES") }

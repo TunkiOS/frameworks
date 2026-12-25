@@ -90,10 +90,18 @@ if [ -n "$candidate_abi" ] && [ -n "$digester" ]; then
     esac
     if "$digester" -dump-sdk -abi -module "$framework" -target "$target" -sdk "$sdk" \
         ${digester_flags[@]+"${digester_flags[@]}"} -o "$output/reference/$framework.abi.json" >&2; then
+        # Frameworks/<Framework>/SwiftAvailabilityDifferences.txt names the declarations whose
+        # availability is known to differ from the SDK's. One it does not name fails the check
+        # (the command exits with 3 for that), whatever the coverage step found.
+        accepted=()
+        [ ! -f "Frameworks/$framework/SwiftAvailabilityDifferences.txt" ] ||
+            accepted=(--accepted-availability "Frameworks/$framework/SwiftAvailabilityDifferences.txt")
+        sorted=0
         python3 Scripts/abi-inventory/abi-inventory.py swift-declarations "$output/$framework.coverage.json" \
             --reference "$output/reference/$framework.json" --candidate "$output/candidate/$framework.json" \
             --reference-abi "$output/reference/$framework.abi.json" --candidate-abi "$candidate_abi" \
-            --symbols "$output/candidate/$framework.symbols" || true
+            --symbols "$output/candidate/$framework.symbols" ${accepted[@]+"${accepted[@]}"} || sorted=$?
+        [ "$sorted" -ne 3 ] || status=3
     else
         echo "No ABI descriptor of the SDK's $framework: its Swift declarations are not sorted." >&2
     fi

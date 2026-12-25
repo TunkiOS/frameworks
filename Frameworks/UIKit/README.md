@@ -1759,7 +1759,9 @@ Objective-C class's name, an address and the fields that are set
 names of an image's preset color transformers (`Grayscale`, `Preferred Tint`,
 `Monochrome Tint`; every transformer prints as `Custom` here), the text that
 the system's text properties carry when read from a configuration that has
-one, and the descriptions fonts and symbol configurations give of themselves.
+one, and the descriptions fonts, symbol configurations and Bezier paths give
+of themselves (a shadow's path prints as `<UIBezierPath: address>` here,
+without its elements).
 
 The check also lists the Swift declarations whose availability on the target
 differs from the SDK's (`swiftAvailabilityDifferences`), which the coverage
@@ -1767,7 +1769,11 @@ step does not compare. Three are left, all initializers Swift makes for types
 of the headers: `NSDirectionalEdgeInsets.init()` and
 `init(top:leading:bottom:trailing:)` (the SDK's are from Mac Catalyst 13.1,
 the first there is) and `UIWindowScene.PresentationStyle.init(rawValue:)`
-(deprecated in 17.0 in the SDK).
+(deprecated in 17.0 in the SDK). `SwiftAvailabilityDifferences.txt` names
+them, and the check fails, with an `error:` line and exit status 3, for any
+other: the tests are built for one deployment target and cannot tell one
+introduction version from another, so this is what keeps a declaration's
+availability from drifting.
 
 `UIColor`, `UIImage`, `UIFont`, `UIFontDescriptor` and `UIFontMetrics` are
 `NS_SWIFT_SENDABLE`, as in the SDK. Their values are written only while the

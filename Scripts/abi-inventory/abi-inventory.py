@@ -201,6 +201,11 @@ def system_usrs(args):
     return 0
 
 
+# What swift-declarations exits with when a declaration's availability differs
+# and the accepted list does not name it.
+UNACCEPTED_AVAILABILITY = 3
+
+
 def swift_declarations(args):
     """Moves the Swift declarations of a coverage report that a rule shows to
     be the SDK's, written differently, out of its missing list."""
@@ -221,6 +226,17 @@ def swift_declarations(args):
           "left unexplained", file=sys.stderr)
     print(f"{len(result['swiftAvailabilityDifferences'])} Swift declarations with another "
           "availability on the target", file=sys.stderr)
+    if args.accepted_availability is not None:
+        new, gone = swiftdecls.unaccepted(result["swiftAvailabilityDifferences"],
+                                          swiftdecls.read_accepted(args.accepted_availability))
+        for path in gone:
+            print(f"{args.accepted_availability}: {path} has the SDK's availability now; "
+                  "take it off the list", file=sys.stderr)
+        for path in new:
+            print(f"error: {path}: availability differs from the SDK's and "
+                  f"{args.accepted_availability} does not list it", file=sys.stderr)
+        if new:
+            return UNACCEPTED_AVAILABILITY
     return 0
 
 
@@ -242,6 +258,9 @@ def main():
                         help="for swift-declarations: the replacement module's ABI descriptor")
     parser.add_argument("--symbols", type=pathlib.Path,
                         help="for swift-declarations: `nm -gU` of the replacement")
+    parser.add_argument("--accepted-availability", type=pathlib.Path,
+                        help="for swift-declarations: a list of the declarations whose "
+                             "availability may differ; another one fails the command")
     parser.add_argument("--framework", action="append", help="limit to this framework")
     parser.add_argument("--target", action="append", choices=list(sdk.TARGETS))
     parser.add_argument("--out", type=pathlib.Path, default=ROOT / ".build/abi-inventory")

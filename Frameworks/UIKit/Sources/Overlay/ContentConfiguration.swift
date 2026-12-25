@@ -435,12 +435,14 @@ extension UIKit.UIListContentConfiguration.ImageProperties : Swift.CustomStringC
   /// The properties in a line: the tint, and the others that are set.
   public var description: Swift.String {
     get {
-      // QUIRK: the stroke is written only when it would draw: with a width above zero and a color
-      // that is the view's tint (nil) or not fully transparent. Observed on Mac Catalyst 27.0 with
-      // a width alone (the default color is clear: not written), a color alone (not written), and
-      // a width with a color or with nil (written); pinned by runListContentReflectionTests.
+      // QUIRK: the stroke is written when its width is above zero and its color is not the one the
+      // properties start with, clear black in the gray color space, whatever the transformer.
+      // Observed on Mac Catalyst 27.0 with the widths 1, 0.5, 1e-7, 0 and -1 and with the colors
+      // nil, blue, `UIColor.clear`, black with its alpha set to 0, white with alpha 0, red with
+      // alpha 0 and RGB black with alpha 0: of the transparent ones only the first two, which are
+      // equal to the starting color, are left out. Pinned by runListContentReflectionTests.
       var stroke: ListContentDescription.Stroke? = nil
-      if _strokeWidth > 0, _strokeColor.map({ $0.cgColor.alpha > 0 }) ?? true {
+      if _strokeWidth > 0, !(_strokeColor?.isEqual(UIColor(white: 0, alpha: 0)) ?? false) {
         stroke = ListContentDescription.Stroke(
           color: _strokeColor?.description, transformer: _strokeColorTransformer == nil ? nil : "Custom", width: _strokeWidth)
       }
