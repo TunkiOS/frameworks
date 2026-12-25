@@ -133,7 +133,6 @@ OSStatus (GetDataBrowserUserState)(ControlRef browser, CFDictionaryRef *stateInf
 OSStatus (GetDataBrowserViewStyle)(ControlRef browser, DataBrowserViewStyle *style) { return unimplemented; }
 TEHandle (GetDialogTextEditHandle)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
 OSErr (GetDocumentKindString)(short docVRefNum, OSType docType, OSType docCreator, Str63 kindString) { return unimplemented; }
-OSErr (GetDragHiliteColor)(WindowRef window, RGBColor *color) { return unimplemented; }
 OSStatus (GetDragPasteboard)(DragRef inDrag, PasteboardRef *outPasteboard) { return unimplemented; }
 OSErr (GetDropLocation)(DragRef theDrag, AEDesc *dropLocation) { return unimplemented; }
 short (GetFileTranslationPaths)(const FSSpec *srcDocument, FileType dstDocType, unsigned short maxResultCount, FileTranslationSpecArrayPtr resultBuffer) { HIToolboxPlaceholder(__func__); }
@@ -422,8 +421,6 @@ OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, Dial
 OSStatus (InstallWindowContentPaintProc)(WindowRef window, WindowPaintUPP paintProc, WindowPaintProcOptions options, void *refCon) { return unimplemented; }
 Boolean (IsDataBrowserItemSelected)(ControlRef browser, DataBrowserItemID item) { HIToolboxPlaceholder(__func__); }
 Boolean (IsTSMTEDialog)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
-Boolean (IsThemeInColor)(SInt16 inDepth, Boolean inIsColorDevice) { HIToolboxPlaceholder(__func__); }
-Boolean (IsValidAppearanceFileType)(OSType fileType) { HIToolboxPlaceholder(__func__); }
 Boolean (IsWindowPathSelectEvent)(WindowRef window, EventRef inEvent) { HIToolboxPlaceholder(__func__); }
 Boolean (IsWindowToolbarVisible)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
 OSStatus (IterateThemes)(ThemeIteratorUPP inProc, PRefCon inUserData) { return unimplemented; }
@@ -458,7 +455,6 @@ OSStatus (ScrollWindowRegion)(WindowRef inWindow, RgnHandle inScrollRgn, SInt16 
 OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc) { return unimplemented; }
 SInt32 (SendControlMessage)(ControlRef inControl, SInt16 inMessage, void *inParam) { HIToolboxPlaceholder(__func__); }
 OSStatus (SendTextInputEvent)(EventRef inEvent) { return unimplemented; }
-OSStatus (SetAnimatedThemeCursor)(ThemeCursor inCursor, UInt32 inAnimationStep) { return unimplemented; }
 OSStatus (SetApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
 OSStatus (SetApplicationDockTileMenu)(MenuRef inMenu) { return unimplemented; }
 OSStatus (SetControlColorProc)(ControlRef inControl, ControlColorUPP inProc) { return unimplemented; }
