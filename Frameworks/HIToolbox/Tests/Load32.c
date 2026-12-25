@@ -1031,6 +1031,70 @@ int main(int argc, char **argv) {
                     printf("IsDialogEvent: a window that isn't a dialog takes the event\n");
                     failures++;
                 }
+                // Changing a dialog's list: items appended and taken off,
+                // an item moved and sized with its control, and the
+                // countdown and event mask kept.
+                {
+                    DialogRef longer = GetNewDialog(129, NULL, (WindowRef)-1L);
+                    Rect first = { 0, 0, 0, 0 }, added = { 0, 0, 0, 0 }, before = { 0, 0, 0, 0 }, after = { 0, 0, 0, 0 };
+                    Rect movedBox = { 0, 0, 0, 0 }, controlBox = { 0, 0, 0, 0 };
+                    ControlRef movedButton = NULL;
+                    DialogItemIndex toPress = 9;
+                    UInt32 wait = 9, left = 9;
+                    EventMask mask = 0;
+                    GetDialogItem(longer, 1, &type, &handle, &first);
+                    GetWindowPortBounds(GetDialogWindow(longer), &before);
+                    OSErr appended = AppendDialogItemList(longer, 129, appendDITLBottom);
+                    GetWindowPortBounds(GetDialogWindow(longer), &after);
+                    GetDialogItem(longer, 6, &type, &handle, &added);
+                    if (appended != noError || CountDITL(longer) != 10 || after.bottom <= before.bottom
+                        || after.right != before.right || added.top != first.top + (before.bottom - before.top)
+                        || added.left != first.left || AppendDialogItemList(longer, 999, overlayDITL) == noError) {
+                        printf("AppendDialogItemList: the items were not added below\n");
+                        failures++;
+                    }
+                    ShortenDITL(longer, 5);
+                    AppendDITL(longer, GetResource('DITL', 129), overlayDITL);
+                    GetDialogItem(longer, 6, &type, &handle, &added);
+                    if (CountDITL(longer) != 10 || added.top != first.top || added.right != first.right) {
+                        printf("AppendDITL: the items were not laid over the dialog\n");
+                        failures++;
+                    }
+                    ShortenDITL(longer, 5);
+                    if (CountDITL(longer) != 5) {
+                        printf("ShortenDITL: the items were not taken off\n");
+                        failures++;
+                    }
+                    if (MoveDialogItem(longer, 1, 30, 50) != noError || SizeDialogItem(longer, 1, 90, 24) != noError
+                        || MoveDialogItem(longer, 77, 0, 0) == noError) {
+                        printf("MoveDialogItem: the item was not moved\n");
+                        failures++;
+                    }
+                    GetDialogItem(longer, 1, &type, &handle, &movedBox);
+                    GetDialogItemAsControl(longer, 1, &movedButton);
+                    if (movedButton) GetControlBounds(movedButton, &controlBox);
+                    if (movedBox.left != 30 || movedBox.top != 50 || movedBox.right != 120 || movedBox.bottom != 74
+                        || controlBox.left != 30 || controlBox.top != 50 || controlBox.right != 120
+                        || controlBox.bottom != 74) {
+                        printf("SizeDialogItem: the item and its control are not where they were put\n");
+                        failures++;
+                    }
+                    if (GetDialogTimeout(longer, &toPress, &wait, &left) != noError || toPress != 0 || wait != 0 || left != 0
+                        || SetDialogTimeout(longer, 1, 30) != noError
+                        || GetDialogTimeout(longer, &toPress, &wait, &left) != noError || toPress != 1 || wait != 30
+                        || left < 29 || left > 30 || SetDialogTimeout(longer, 1, 0) != noError
+                        || GetDialogTimeout(longer, &toPress, &wait, NULL) != noError || wait != 0) {
+                        printf("SetDialogTimeout: the countdown is wrong\n");
+                        failures++;
+                    }
+                    if (GetModalDialogEventMask(longer, &mask) != noError || (mask & (mDownMask | keyDownMask)) == 0
+                        || SetModalDialogEventMask(longer, everyEvent) != noError
+                        || GetModalDialogEventMask(longer, &mask) != noError || mask != everyEvent) {
+                        printf("SetModalDialogEventMask: the mask was not kept\n");
+                        failures++;
+                    }
+                    DisposeDialog(longer);
+                }
                 // The alerts: 'ALRT' 130's stages, and a standard alert.
                 PostEvent(keyDown, 0x240D);
                 DialogItemIndex first = Alert(130, NULL);
