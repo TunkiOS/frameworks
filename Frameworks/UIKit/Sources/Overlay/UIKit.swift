@@ -1231,7 +1231,7 @@ extension UITextFormattingViewController.TextAlignment {
 extension UITextFormattingViewController.Component {
   /// A component of a key at a size.
   public static func component(_ componentKey: UITextFormattingViewController.ComponentKey, _ preferredSize: UITextFormattingViewController.ComponentSize) -> UITextFormattingViewController.Component {
-    UITextFormattingViewController.Component(componentKey: componentKey.rawValue, preferredSize: preferredSize.rawValue)
+    UITextFormattingViewController.Component(componentKey: componentKey, preferredSize: preferredSize)
   }
 }
 @available(iOS 18.0, visionOS 26.0, *)
