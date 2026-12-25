@@ -1,6 +1,13 @@
 #pragma once
 #include <os/availability.h>
+// The types the declarations use come from CarbonCore where it can be found, and else from the system's own
+// header for them.
+#if __has_include(<CarbonCore/CarbonCore.h>)
 #include <CarbonCore/CarbonCore.h>
+#else
+#include <MacTypes.h>
+#include <CoreFoundation/CoreFoundation.h>
+#endif
 #include <AE/AEDataModel.h>
 #include <AE/AppleEvents.h>
 #include <AE/AEPackObject.h>
