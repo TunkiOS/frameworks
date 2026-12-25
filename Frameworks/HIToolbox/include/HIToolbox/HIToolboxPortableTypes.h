@@ -53,6 +53,9 @@ typedef unsigned long ByteCount;
 /// The option bits type.
 typedef UInt32 OptionBits;
 
+/// A length of time: milliseconds when positive, microseconds when negative.
+typedef SInt32 Duration;
+
 /// The item count type.
 typedef unsigned long ItemCount;
 
