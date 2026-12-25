@@ -11,6 +11,10 @@ library that can also be linked by name (one without an umbrella) gets a
 stub of its own beside it. The stubs are TBD version 5 (JSON), for
 arm64 and x86_64 macOS.
 
+A list's "reexport" lines name libraries of other lists that its first
+library re-exports. The stub holds a copy of each, and of what they
+re-export in turn, so that linking to it needs no other file.
+
 usage: sysroot-stubs.py EXPORTS_DIRECTORY SYSROOT
 """
 import json, os, re, sys
@@ -19,7 +23,7 @@ TARGETS = {'arm64': 'arm64-macos', 'x86_64': 'x86_64-macos'}
 
 
 def read(path):
-    libraries, symbols = [], {}
+    libraries, symbols, reexports = [], {}, []
     for line in open(path):
         fields = line.split('#', 1)[0].split()
         if not fields:
@@ -27,10 +31,12 @@ def read(path):
         if fields[0] == 'library':
             libraries.append({'name': fields[1], 'current': fields[2], 'compatibility': fields[3],
                               'umbrella': fields[4] if len(fields) > 4 else None})
+        elif fields[0] == 'reexport':
+            reexports.append(fields[1])
         else:
             arch = fields[3] if len(fields) > 3 else None
             symbols.setdefault(fields[0], {}).setdefault(arch, {}).setdefault(fields[1], []).append(fields[2])
-    return libraries, symbols
+    return libraries, symbols, reexports
 
 
 def document(library, symbols, reexports):
@@ -79,17 +85,31 @@ def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     exports, root = sys.argv[1:]
+    lists = {}  # by the install name of each list's first library
     for name in sorted(os.listdir(exports)):
         if name == 'extra.txt' or not name.endswith('.txt'):
             continue
-        libraries, symbols = read(os.path.join(exports, name))
-        if not libraries:
-            continue
+        libraries, symbols, reexports = read(os.path.join(exports, name))
+        if libraries:
+            lists[libraries[0]['name']] = (libraries, symbols, reexports)
+    for libraries, symbols, reexports in lists.values():
         main_library, others = libraries[0], libraries[1:]
         tbd = {'tapi_tbd_version': 5,
-               'main_library': document(main_library, symbols, [l['name'] for l in others])}
-        if others:
-            tbd['libraries'] = [document(l, symbols, []) for l in others]
+               'main_library': document(main_library, symbols, [l['name'] for l in others] + reexports)}
+        documents = [document(l, symbols, []) for l in others]
+        pending, seen = list(reexports), set()
+        while pending:
+            name = pending.pop(0)
+            if name in seen:
+                continue
+            seen.add(name)
+            if name not in lists:
+                sys.exit('%s re-exports %s, which has no list' % (main_library['name'], name))
+            theirs, their_symbols, their_reexports = lists[name]
+            documents.append(document(theirs[0], their_symbols, their_reexports))
+            pending += their_reexports
+        if documents:
+            tbd['libraries'] = documents
         path, link = place(root, main_library['name'])
         write(path, link, tbd)
         for library in others:
