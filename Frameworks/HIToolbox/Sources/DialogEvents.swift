@@ -161,7 +161,7 @@ private func runModal(_ found: DialogModel, filter: ModalFilterUPP?) -> Int16 {
         // SetDialogTimeout: any event starts the countdown again, and a
         // null event after it is over chooses the item.
         if var timeout = found.timeout {
-            let now = ClassicEventConversion.ticks
+            let now = ClassicEventSource.ticks
             if event.what != ClassicEventKind.null {
                 timeout.restart(at: now)
                 found.timeout = timeout
