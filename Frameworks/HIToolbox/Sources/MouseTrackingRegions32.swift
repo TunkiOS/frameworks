@@ -34,7 +34,7 @@ private func withWindow(_ window: OpaquePointer?, _ body: (UInt) -> Void) -> Int
 private func code(_ value: UInt32) -> GraphiteCore.FourCharCode { GraphiteCore.FourCharCode(rawValue: value) }
 
 /// The regions of a window that went with it.
-enum MouseTracking {
+enum MouseTrackingRegionDispatch {
     static let setUp: Void = {
         addToolboxObjectFinalizer { MouseTrackingRegistry.shared.removeAll(in: $0) }
     }()
@@ -79,7 +79,7 @@ public func createMouseTrackingRegion(_ window: OpaquePointer?, _ area: RgnHandl
     output?.pointee = nil
     guard let model = windowModel(window) else { return WindowStatus.invalidWindow }
     guard let area, let output, options <= 1 else { return parameterError }
-    _ = MouseTracking.setUp
+    _ = MouseTrackingRegionDispatch.setUp
     let told = target.map { Unmanaged<EventDispatchTarget>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
     let made = registry.create(window: model.address, id: GraphiteWindows.MouseTrackingRegionID(signature: code(id.signature), id: id.id),
                                region: region(of: area), clip: clip.map(region(of:)), coordinates: options == 1 ? .global : .local,
