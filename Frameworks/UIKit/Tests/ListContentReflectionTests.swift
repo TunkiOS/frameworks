@@ -39,6 +39,20 @@ private func opaque(_ value: Any) -> Bool {
     cell.secondaryText = ""
     check(line(cell) == "<UIListContentConfiguration: 0xADDR; text = 'a...r' (length = 4); secondaryText = ''; " + cellEnd,
           "an attributed text is written as a text: \(line(cell))")
+    // A text is short when it has at most two UTF-16 units; the ends are whole characters.
+    cell = .cell()
+    cell.text = "😀"
+    cell.secondaryText = "e\u{301}"
+    check(line(cell) == "<UIListContentConfiguration: 0xADDR; text = '😀'; secondaryText = 'e\u{301}'; " + cellEnd,
+          "one emoji and one letter with a mark are written whole: \(line(cell))")
+    cell.text = "😀😀"
+    cell.secondaryText = "e\u{301}e\u{301}"
+    check(line(cell) == "<UIListContentConfiguration: 0xADDR; text = '😀...😀' (length = 4); secondaryText = 'e\u{301}...e\u{301}' (length = 4); " + cellEnd,
+          "two emoji and two letters with marks are written by their ends: \(line(cell))")
+    cell.text = "a\u{301}\u{302}"
+    cell.secondaryText = "a😀"
+    check(line(cell) == "<UIListContentConfiguration: 0xADDR; text = 'a\u{301}\u{302}...a\u{301}\u{302}' (length = 3); secondaryText = 'a...😀' (length = 3); " + cellEnd,
+          "one character of three units stands at both ends: \(line(cell))")
     cell = .cell()
     cell.image = UIImage()
     cell.text = "abc"
@@ -84,6 +98,21 @@ private func opaque(_ value: Any) -> Bool {
     check(line(cell).hasSuffix("; imageToTextPadding = 1.5; textToSecondaryTextVerticalPadding = 0>"),
           "paddings, without the horizontal one unless the texts sit side by side: \(line(cell))")
 
+    // Single numbers are written to six significant digits, the margins to seventeen.
+    cell = .valueCell()
+    if #available(iOS 18.0, *) { cell.alpha = 0.123456789012 }
+    cell.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0.123456789012, leading: 1, bottom: 1e-7, trailing: 0.1)
+    cell.imageToTextPadding = 1.123456789012345
+    cell.textToSecondaryTextHorizontalPadding = 1e-7
+    cell.textToSecondaryTextVerticalPadding = 1.0000001
+    check(line(cell) == "<UIListContentConfiguration: 0xADDR; alpha = 0.123457; Base Style = Value Cell; directionalLayoutMargins = {0.123456789012, 1, 9.9999999999999995e-08, 0.10000000000000001}; axesPreservingSuperviewLayoutMargins = [Horizontal]; prefersSideBySideTextAndSecondaryText = YES; imageToTextPadding = 1.12346; textToSecondaryTextHorizontalPadding = 1e-07; textToSecondaryTextVerticalPadding = 1>",
+          "a configuration's long numbers: \(line(cell))")
+    if #available(iOS 18.0, *) {
+        cell = .cell()
+        cell.alpha = 1.0000001
+        check(line(cell) == "<UIListContentConfiguration: 0xADDR; alpha = 1; " + cellEnd, "an opacity just off 1 is written, as 1: \(line(cell))")
+    }
+
     // An image's properties.
     var image = UIListContentConfiguration.cell().imageProperties
     check(opaque(image), "image properties' mirror is empty and their debug text is their description")
@@ -117,6 +146,36 @@ private func opaque(_ value: Any) -> Bool {
         image.strokeWidth = 1
         check(line(image) == "<UIListContentImageProperties: 0xADDR; tintColor = Inherited; strokeColor = Inherited Tint Color; strokeWidth = 1>",
               "a stroke in the view's tint: \(line(image))")
+        // Of the transparent colors, only the one the properties start with leaves the stroke out.
+        let bare = "<UIListContentImageProperties: 0xADDR; tintColor = Inherited>"
+        image.strokeColor = .clear
+        check(line(image) == bare, "a width with the clear color: \(line(image))")
+        image.strokeColorTransformer = UIConfigurationColorTransformer { _ in .red }
+        check(line(image) == bare, "a width with the clear color and a transformer: \(line(image))")
+        image.strokeColorTransformer = nil
+        image.strokeColor = UIColor.black.withAlphaComponent(0)
+        check(line(image) == bare, "a width with black made transparent: \(line(image))")
+        image.strokeColor = UIColor(white: 1, alpha: 0)
+        check(line(image) == "<UIListContentImageProperties: 0xADDR; tintColor = Inherited; strokeColor = UIExtendedGrayColorSpace 1 0; strokeWidth = 1>",
+              "a width with transparent white: \(line(image))")
+        image.strokeColor = UIColor(red: 1, green: 0, blue: 0, alpha: 0)
+        check(line(image) == "<UIListContentImageProperties: 0xADDR; tintColor = Inherited; strokeColor = UIExtendedSRGBColorSpace 1 0 0 0; strokeWidth = 1>",
+              "a width with transparent red: \(line(image))")
+        image.strokeColor = UIColor(red: 0, green: 0, blue: 0, alpha: 0)
+        check(line(image) == "<UIListContentImageProperties: 0xADDR; tintColor = Inherited; strokeColor = UIExtendedSRGBColorSpace 0 0 0 0; strokeWidth = 1>",
+              "a width with transparent RGB black: \(line(image))")
+        image.strokeWidth = -1
+        check(line(image) == bare, "a negative width: \(line(image))")
+        image.strokeColor = .blue
+        image.strokeWidth = 1e-7
+        check(line(image).hasSuffix("; strokeColor = UIExtendedSRGBColorSpace 0 0 1 1; strokeWidth = 1e-07>"), "the thinnest stroke: \(line(image))")
+        // The radius and the width to six significant digits, the sizes to seventeen.
+        image.cornerRadius = 0.123456789012
+        image.reservedLayoutSize = CGSize(width: 1e-7, height: 1)
+        image.maximumSize = CGSize(width: 1, height: 1.0000001)
+        image.strokeWidth = 1.123456789012345
+        check(line(image) == "<UIListContentImageProperties: 0xADDR; tintColor = Inherited; cornerRadius = 0.123457; reservedLayoutSize = {9.9999999999999995e-08, 1}; maximumSize = {1, 1.0000001000000001}; strokeColor = UIExtendedSRGBColorSpace 0 0 1 1; strokeWidth = 1.12346>",
+              "image properties' long numbers: \(line(image))")
     }
 
     // A text's properties. The font describes itself; the rest of the line is checked.
@@ -144,6 +203,9 @@ private func opaque(_ value: Any) -> Bool {
     text.transform = .capitalized
     check(line(text).hasSuffix("\"; color = UIExtendedSRGBColorSpace 1 0 0 1; alignment = justified; numberOfLines = 2; adjustsFontForContentSizeCategory = YES; showsExpansionTextWhenTruncated = YES; transform = capitalized>"),
           "justified, capitalized text of two lines: \(line(text))")
+    text.minimumScaleFactor = 0.123456789012
+    check(line(text).contains("; numberOfLines = 2; minimumScaleFactor = 0.123457; adjustsFontForContentSizeCategory = YES;"),
+          "a text's long scale: \(line(text))")
     check(!line(UIListContentConfiguration.header().textProperties).contains("showsExpansionTextWhenTruncated"),
           "a header's text does not show in full when cut")
 
@@ -172,5 +234,14 @@ private func opaque(_ value: Any) -> Bool {
         shadow.offset = CGSize(width: 1, height: 2)
         check(line(shadow) == "UIShadowProperties(color = UIExtendedSRGBColorSpace 1 0 0 1;; opacity = 0.5; radius = 2.0; offset = (1.0, 2.0))",
               "a shadow's description, with two semicolons after the color: \(line(shadow))")
+        // The path describes itself (its elements too, on the system); only its place is checked.
+        let shadowStart = "UIShadowProperties(color = UIExtendedSRGBColorSpace 1 0 0 1;; opacity = 0.5; radius = 2.0; offset = (1.0, 2.0); path = <UIBezierPath: 0xADDR"
+        shadow.path = UIBezierPath(rect: CGRect(x: 0, y: 0, width: 3, height: 4))
+        check(line(shadow).hasPrefix(shadowStart) && line(shadow).hasSuffix(")") && !line(shadow).dropFirst(shadowStart.count).contains("offset"),
+              "a shadow's path is written last: \(line(shadow))")
+        shadow.path = UIBezierPath()
+        check(line(shadow).hasPrefix(shadowStart) && line(shadow).hasSuffix(">)"), "a shadow with an empty path: \(line(shadow))")
+        shadow.path = nil
+        check(line(shadow).hasSuffix("; offset = (1.0, 2.0))"), "a shadow whose path was taken away: \(line(shadow))")
     }
 }
