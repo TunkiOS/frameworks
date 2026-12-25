@@ -570,6 +570,18 @@ extern void DrawDialog(DialogRef theDialog);
 /// Draws the items a region meets.
 extern void UpdateDialog(DialogRef theDialog, RgnHandle updateRgn);
 
+/// Cuts the focused edit text item's selection to TextEdit's private scrap.
+extern void DialogCut(DialogRef theDialog);
+
+/// Copies the focused edit text item's selection to TextEdit's private scrap.
+extern void DialogCopy(DialogRef theDialog);
+
+/// Puts TextEdit's private scrap in place of the focused item's selection.
+extern void DialogPaste(DialogRef theDialog);
+
+/// Deletes the focused edit text item's selection.
+extern void DialogDelete(DialogRef theDialog);
+
 #endif /* !__LP64__ */
 
 #if !__LP64__
