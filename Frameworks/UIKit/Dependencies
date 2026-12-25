@@ -3,3 +3,4 @@ QuartzCore
 CoreLocation
 CoreMotion
 UIFoundation
+CollectionViewCore
