@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 614 functions declared in the current SDK: those returning `OSStatus`
+- 612 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,168 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,170 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -717,7 +717,15 @@ What a control can be asked:
   an owned menu isn't released with the control;
 - `CreatePushButtonWithIconControl`: a push button. The icon content and
   its alignment are kept, the icon isn't drawn, and no data tag reads
-  them back.
+  them back;
+- `CreateDisclosureButtonControl`: the theme's arrow button, halfway down
+  the control's rectangle, its arrow pointing down while closed and up
+  once disclosed; one made to toggle itself turns over when a click ends
+  in it;
+- `CreateRoundButtonControl`: the theme's round button, normal or large;
+  another size is `paramErr`, which is our choice. The content and the
+  size read back through their tags; the content isn't drawn, and setting
+  the size tag doesn't change the button drawn.
 
 Not yet written: the other kinds of control (edit text, clocks, list
 boxes and the rest) and the user pane's other procedures.
@@ -1144,7 +1152,7 @@ and regenerates.
 |---|---|---|
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
-| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 195 (see [Control Manager](#control-manager)) |
+| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 197 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 62 (see [Dialog Manager](#dialog-manager) and [Help Manager](#help-manager)) |
