@@ -161,3 +161,9 @@ module _DarwinFoundation3 [system] [extern_c] {
 }
 extern module ObjectiveC "objc/module.modulemap"
 extern module Dispatch "dispatch/module.modulemap"
+
+// The system log, a module of its own as in the SDK.
+module asl [system] {
+    header "asl.h"
+    export *
+}
