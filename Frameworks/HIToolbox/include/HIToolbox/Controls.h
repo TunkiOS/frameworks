@@ -883,6 +883,24 @@ extern OSStatus CreateRadioGroupControl(WindowRef window, const Rect *boundsRect
 /// Makes a group box with a checkbox for its title.
 extern OSStatus CreateCheckGroupBoxControl(WindowRef window, const Rect *boundsRect, CFStringRef title, SInt32 initialValue, Boolean primary, Boolean autoToggle, ControlRef *outControl);
 
+/// Makes an image well showing some content.
+extern OSStatus CreateImageWellControl(WindowRef window, const Rect *boundsRect, const ControlButtonContentInfo *info, ControlRef *outControl);
+
+/// Reads an image well's content.
+extern OSErr GetImageWellContentInfo(ControlRef inButton, ControlButtonContentInfoPtr outContent);
+
+/// Gives an image well other content.
+extern OSErr SetImageWellContentInfo(ControlRef inButton, ControlButtonContentInfoPtr inContent);
+
+/// Sets the transform an image well draws an icon with.
+extern OSErr SetImageWellTransform(ControlRef inButton, IconTransformType inTransform);
+
+/// Makes a control that shows a picture.
+extern OSStatus CreatePictureControl(WindowRef window, const Rect *boundsRect, const ControlButtonContentInfo *content, Boolean dontTrack, ControlRef *outControl);
+
+/// Makes a control that shows an icon.
+extern OSStatus CreateIconControl(WindowRef inWindow, const Rect *inBoundsRect, const ControlButtonContentInfo *inIconContent, Boolean inDontTrack, ControlRef *outControl);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

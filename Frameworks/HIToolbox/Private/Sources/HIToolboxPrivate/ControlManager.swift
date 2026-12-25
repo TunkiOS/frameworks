@@ -83,6 +83,9 @@ public final class ControlModel {
         case .disclosureTriangle: return 0x6469_7374 // 'dist'
         case .slider: return 0x736C_6472      // 'sldr'
         case .radioGroup: return 0x7267_7270  // 'rgrp'
+        case .imageWell: return 0x7765_6C6C   // 'well'
+        case .picture: return 0x7069_6374     // 'pict'
+        case .icon: return 0x6963_6F6E        // 'icon'
         case .checkGroupBox: return 0x6367_7270 // 'cgrp'
         case .popupArrow: return 0x7061_7272  // 'parr'
         case .userPane, nil: return 0x7570_616E // 'upan'
@@ -281,6 +284,18 @@ public enum ControlDataTag {
     /// kControlTriangleLastValueTag: the value a disclosure triangle
     /// animates from, an SInt16.
     public static let lastValue: UInt32 = 0x6C61_7374
+    /// kControlContentTag: an image well's or an icon control's content, a
+    /// ControlButtonContentInfo.
+    public static let content: UInt32 = 0x636F_6E74
+    /// kControlPictureHandleTag: a picture control's picture, a handle.
+    public static let pictureHandle: UInt32 = 0x7069_6368
+    /// kControlImageWellTransformTag: an image well's icon transform, an
+    /// SInt16.
+    public static let imageWellTransform: UInt32 = 0x7472_616E
+    /// kControlIconTransformTag: an icon control's transform, an SInt16.
+    public static let iconTransform: UInt32 = 0x7472_666D
+    /// kControlIconAlignmentTag: an icon control's alignment, an SInt16.
+    public static let iconAlignment: UInt32 = 0x616C_676E
 
     /// How a tag's data is kept for a kind: as bytes of any size, as one
     /// pointer, as a setting of a fixed size, or not at all.
@@ -304,9 +319,68 @@ public enum ControlDataTag {
             if tag == indeterminate { return .fixed(size: 1) }
         case .disclosureTriangle:
             if tag == lastValue { return .fixed(size: 2) }
+        case .imageWell:
+            if tag == content { return .fixed(size: ControlContent.size) }
+            if tag == imageWellTransform { return .fixed(size: 2) }
+        case .picture:
+            if tag == pictureHandle { return .fixed(size: MemoryLayout<UInt>.size) }
+        case .icon:
+            if tag == content { return .fixed(size: ControlContent.size) }
+            if tag == iconTransform || tag == iconAlignment { return .fixed(size: 2) }
         default:
             break
         }
         return .unsupported
+    }
+}
+
+/// What a ControlButtonContentInfo names: a content type and, after it
+/// with no padding (the record is packed to two bytes), either a resource
+/// ID or a handle or reference the caller keeps.
+public struct ControlContent: Equatable, Sendable {
+
+    /// The record's size: the type and a pointer.
+    public static let size = 2 + MemoryLayout<UInt>.size
+
+    /// kControlContentPictRes.
+    public static let pictureResource: Int16 = 3
+    /// kControlContentPictHandle.
+    public static let pictureHandleType: Int16 = 131
+
+    public var type: Int16
+    /// The resource ID for the resource types.
+    public var resourceID: Int16
+    /// The handle or reference for the others.
+    public var address: UInt
+
+    /// The record's bytes as they are in memory. Nil if there are too few.
+    public init?(bytes: [UInt8]) {
+        guard bytes.count >= Self.size else { return nil }
+        (type, resourceID, address) = bytes.withUnsafeBytes {
+            ($0.loadUnaligned(as: Int16.self), $0.loadUnaligned(fromByteOffset: 2, as: Int16.self),
+             $0.loadUnaligned(fromByteOffset: 2, as: UInt.self))
+        }
+    }
+
+    /// The record for a picture's handle.
+    public static func bytes(pictureHandle address: UInt) -> [UInt8] {
+        withUnsafeBytes(of: pictureHandleType) { Array($0) } + withUnsafeBytes(of: address) { Array($0) }
+    }
+
+    /// The record for no content: kControlContentTextOnly.
+    public static var none: [UInt8] { [UInt8](repeating: 0, count: size) }
+
+    /// Which picture the content is, if it is one.
+    public enum PictureSource: Equatable, Sendable {
+        case resource(Int16)
+        case handle(UInt)
+    }
+
+    public var picture: PictureSource? {
+        switch type {
+        case Self.pictureResource: return .resource(resourceID)
+        case Self.pictureHandleType: return address == 0 ? nil : .handle(address)
+        default: return nil
+        }
     }
 }

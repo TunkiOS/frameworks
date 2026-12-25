@@ -792,6 +792,86 @@ public func createGroupBoxControl(_ window: OpaquePointer?, _ bounds: UnsafePoin
     create(window, bounds, title, primary != 0 ? .groupBox : .secondaryGroupBox, output)
 }
 
+// MARK: Image wells, pictures and icons
+
+/// The bytes of a content record a caller passed.
+private func contentBytes(_ content: UnsafeRawPointer) -> [UInt8] {
+    Array(UnsafeRawBufferPointer(start: content, count: ControlContent.size))
+}
+
+/// CreateImageWellControl: a framed well showing its content. A picture is
+/// drawn; other content is kept and not drawn.
+@c(CreateImageWellControl)
+public func createImageWellControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                   _ content: UnsafeRawPointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let content else { return parameterError }
+    return create(window, bounds, nil, .imageWell, output) { made in
+        made.settings[ControlDataTag.content] = contentBytes(content)
+        loadPicture(of: made)
+    }
+}
+
+/// The image well a reference names, or nil.
+private func imageWell(_ control: OpaquePointer?) -> ControlModel? {
+    guard let found = model(control), found.control.kind == .imageWell else { return nil }
+    return found
+}
+
+/// GetImageWellContentInfo: the content the well was last given.
+@c(GetImageWellContentInfo)
+public func getImageWellContentInfo(_ control: OpaquePointer?, _ output: UnsafeMutableRawPointer?) -> Int16 {
+    guard let output else { return Int16(parameterError) }
+    guard let found = imageWell(control) else { return Int16(ControlDataTag.notSupported) }
+    let bytes = found.settings[ControlDataTag.content] ?? ControlContent.none
+    bytes.withUnsafeBytes { output.copyMemory(from: $0.baseAddress!, byteCount: bytes.count) }
+    return Int16(noError)
+}
+
+/// SetImageWellContentInfo: gives the well other content and draws it.
+@c(SetImageWellContentInfo)
+public func setImageWellContentInfo(_ control: OpaquePointer?, _ content: UnsafeRawPointer?) -> Int16 {
+    guard let content else { return Int16(parameterError) }
+    guard let found = imageWell(control) else { return Int16(ControlDataTag.notSupported) }
+    found.settings[ControlDataTag.content] = contentBytes(content)
+    loadPicture(of: found)
+    redrawControl(found)
+    return Int16(noError)
+}
+
+/// SetImageWellTransform: keeps the transform an icon in the well would be
+/// drawn with.
+@c(SetImageWellTransform)
+public func setImageWellTransform(_ control: OpaquePointer?, _ transform: Int16) -> Int16 {
+    guard let found = imageWell(control) else { return Int16(ControlDataTag.notSupported) }
+    found.settings[ControlDataTag.imageWellTransform] = withUnsafeBytes(of: transform) { Array($0) }
+    return Int16(noError)
+}
+
+/// CreatePictureControl: a picture stretched over the control, from a
+/// picture handle or a 'PICT' resource. paramErr for other content.
+@c(CreatePictureControl)
+public func createPictureControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                 _ content: UnsafeRawPointer?, _ dontTrack: UInt8,
+                                 _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let content, let source = ControlContent(bytes: contentBytes(content))?.picture else { return parameterError }
+    return create(window, bounds, nil, .picture(tracks: dontTrack == 0), output) { made in
+        made.settings[ControlDataTag.pictureHandle] = withUnsafeBytes(of: pictureHandle(source)) { Array($0) }
+        loadPicture(of: made)
+    }
+}
+
+/// CreateIconControl: an icon control with its content kept. The icon
+/// isn't drawn.
+@c(CreateIconControl)
+public func createIconControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                              _ content: UnsafeRawPointer?, _ dontTrack: UInt8,
+                              _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let content else { return parameterError }
+    return create(window, bounds, nil, .icon(tracks: dontTrack == 0), output) { made in
+        made.settings[ControlDataTag.content] = contentBytes(content)
+    }
+}
+
 /// CreateRadioGroupControl: a control that keeps one of the radio buttons
 /// embedded in it on. Its value is that button's place, from 1.
 @c(CreateRadioGroupControl)
@@ -1002,6 +1082,7 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
     case .fixed(let fixed):
         guard size == fixed, let data else { return Int16(ControlDataTag.sizeMismatch) }
         found.settings[tag] = Array(UnsafeRawBufferPointer(start: data, count: size))
+        loadPicture(of: found)
     case .pointer:
         guard size == MemoryLayout<UInt>.size, let data else { return Int16(ControlDataTag.sizeMismatch) }
         let value = data.loadUnaligned(as: UInt.self)
