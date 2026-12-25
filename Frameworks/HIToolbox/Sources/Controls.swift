@@ -859,13 +859,13 @@ public func createTabsControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<
     guard direction <= 3, count == 0 || entries != nil else { return parameterError }
     // A ControlTabEntry is two pointers and a Boolean, packed to two bytes.
     let pointerSize = MemoryLayout<UInt>.size, stride = 2 * pointerSize + 2
-    var tabs: [Control.Tab] = []
+    var tabs: [GraphiteControls.Control.Tab] = []
     for index in 0 ..< Int(count) {
         guard let entry = entries?.advanced(by: index * stride) else { break }
         let name = UnsafeRawPointer(bitPattern: entry.loadUnaligned(fromByteOffset: pointerSize, as: UInt.self))
         let title = name == nil ? PascalString() : pascal(cfString: name)
         guard let title else { return parameterError }
-        tabs.append(Control.Tab(title: Array(title.bytes),
+        tabs.append(GraphiteControls.Control.Tab(title: Array(title.bytes),
                                 isEnabled: entry.load(fromByteOffset: 2 * pointerSize, as: UInt8.self) != 0))
     }
     return create(window, bounds, nil, .tabs(direction: UInt8(direction), isSmall: size != 0), output) { made in
