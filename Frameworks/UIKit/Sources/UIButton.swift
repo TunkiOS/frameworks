@@ -542,10 +542,14 @@ final class ButtonRecord {
     }
 
     /// The size of the content with its insets: at least 30 wide, and with no title as tall as a line of the title font.
+    /// QUIRK: that line is the one the font has in drawn text, taken up to a whole point, and not the font's line
+    /// height: a button without a title is 37 points high with the 21-point system font (a line of 25, line height
+    /// 24), 30 with Didot at 12 points (18 and 15) and 33 with the body text style's font (20.02); observed with
+    /// `intrinsicContentSize` for 112 fonts and sizes on Mac Catalyst 27.0, pinned by FontMetricsTests.
     func contentSize(of button: UIButton) -> CGSize {
         let title = titleSize(of: button)
         let image = imageSize(of: button)
-        let height = title.height > 0 || configuration != nil ? title.height : ceil(titleFont.lineHeight)
+        let height = title.height > 0 || configuration != nil ? title.height : ceil(CGFloat(titleFont.drawnLine.height))
         let size = layout(for: button).fittingSize(titleWidth: Double(title.width), titleHeight: Double(height),
                                                    imageWidth: Double(image.width), imageHeight: Double(image.height))
         let mark = showsMenuIndicator ? ButtonContentRecord.menuIndicatorWidth : 0
