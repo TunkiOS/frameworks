@@ -4,3 +4,4 @@ CoreLocation
 CoreMotion
 UIFoundation
 CollectionViewCore
+CoreAutoLayout
