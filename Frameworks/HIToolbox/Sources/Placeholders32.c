@@ -75,10 +75,6 @@ void (DebugSetEventTraceEnabled)(Boolean inEnabled) { HIToolboxPlaceholder(__fun
 void (DebugTraceEvent)(OSType inEventClass, UInt32 inEventKind, Boolean inTrace) { HIToolboxPlaceholder(__func__); }
 void (DebugTraceEventByName)(const char *eventName, Boolean inTrace) { HIToolboxPlaceholder(__func__); }
 void (DeleteMCEntries)(MenuID menuID, short menuItem) { HIToolboxPlaceholder(__func__); }
-void (DialogCopy)(DialogRef theDialog) { HIToolboxPlaceholder(__func__); }
-void (DialogCut)(DialogRef theDialog) { HIToolboxPlaceholder(__func__); }
-void (DialogDelete)(DialogRef theDialog) { HIToolboxPlaceholder(__func__); }
-void (DialogPaste)(DialogRef theDialog) { HIToolboxPlaceholder(__func__); }
 void (DisposeMCInfo)(MCTableHandle menuCTbl) { HIToolboxPlaceholder(__func__); }
 void (DisposeNibReference)(IBNibRef inNibRef) { HIToolboxPlaceholder(__func__); }
 void (DragControl)(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis) { HIToolboxPlaceholder(__func__); }
