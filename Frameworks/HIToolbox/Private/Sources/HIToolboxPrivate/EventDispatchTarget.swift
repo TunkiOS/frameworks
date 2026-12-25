@@ -30,6 +30,22 @@ public final class EventDispatchTarget: @unchecked Sendable {
     /// events sent here.
     public internal(set) weak var object: HIObjectInstance?
 
+    /// Where an event goes when a target's handlers leave it: a control's
+    /// window, a window's application. Asked at each sending; nil ends
+    /// the chain.
+    public nonisolated(unsafe) static var successor: ((EventDispatchTarget) -> EventDispatchTarget?)?
+
+    /// What a target does itself with an event its handlers leave, before
+    /// the event goes on to the next target.
+    public nonisolated(unsafe) static var defaultResponse: ((EventDispatchTarget, EventReference) -> EventHandlingResult)?
+
+    /// The target the dispatcher sends an event to when its own handlers
+    /// leave it; the application for nil.
+    public nonisolated(unsafe) static var route: ((EventReference) -> EventDispatchTarget?)?
+
+    /// A target with no handlers that passes nothing on.
+    public static let nowhere = EventDispatchTarget()
+
     private let target = GraphiteEvents.EventTarget()
     private let lock = NSRecursiveLock()
     private var keys: [EventHandlerKey: UInt64] = [:]
@@ -96,6 +112,28 @@ public final class EventDispatchTarget: @unchecked Sendable {
             }
             return outcome
         }
+    }
+
+    /// Sends an event to this target, then to each target after it, until
+    /// one answers other than "not handled": a target's handlers first,
+    /// then what the target does by default. When every handler is to see
+    /// it, the whole chain does.
+    public func sendThroughChain(_ reference: EventReference, toAllHandlers: Bool = false) -> EventHandlingResult {
+        var outcome = EventHandlingResult.notHandled
+        var current: EventDispatchTarget? = self
+        var visited: [EventDispatchTarget] = []
+        while let target = current, !visited.contains(where: { $0 === target }) {
+            visited.append(target)
+            for step in 0 ..< 2 {
+                let result = step == 0 ? target.send(reference, toAllHandlers: toAllHandlers)
+                    : Self.defaultResponse?(target, reference) ?? .notHandled
+                if case .notHandled = result { continue }
+                if !toAllHandlers { return result }
+                outcome = Self.merge(outcome, result)
+            }
+            current = target === Self.nowhere ? nil : Self.successor?(target)
+        }
+        return outcome
     }
 
     /// When every handler sees an event: handled if any of them handled it,
