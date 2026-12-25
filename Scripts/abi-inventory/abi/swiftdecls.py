@@ -117,6 +117,19 @@ def availability_differences(reference, candidate):
         != effective_availability(found[declaration["usr"]], platform))
 
 
+def read_accepted(path):
+    """The declaration paths a list of accepted availability differences
+    names: one a line, with blank lines and `#` comments left out."""
+    lines = (line.split("#", 1)[0].strip() for line in path.read_text().splitlines())
+    return [line for line in lines if line]
+
+
+def unaccepted(differences, accepted):
+    """The availability differences an accepted list does not name, and the
+    names of the list that are differences no longer."""
+    return sorted(set(differences) - set(accepted)), sorted(set(accepted) - set(differences))
+
+
 class Descriptor:
     """The declarations of a compiler ABI descriptor, by USR, each with the
     declaration it is a member of."""
