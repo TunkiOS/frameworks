@@ -228,13 +228,7 @@ extension UIBezierPath {
 
     /// Writes the outline and the attributes under the keys the system uses.
     @objc(encodeWithCoder:) public func encode(with coder: NSCoder) {
-        var elements: [PathArchive.Element] = []
-        record.path.applyWithBlock { element in
-            let kind = Int(element.pointee.type.rawValue)
-            let count = kind == 4 ? 0 : kind == 3 ? 3 : kind == 2 ? 2 : 1
-            let points = (0..<count).map { PathArchive.Point(x: Double(element.pointee.points[$0].x), y: Double(element.pointee.points[$0].y)) }
-            elements.append(PathArchive.Element(kind: kind, points: points))
-        }
+        let elements = outlineElements()
         coder.encode(NSMutableData(bytes: PathArchive.encode(elements), length: PathArchive.encode(elements).count), forKey: "UIBezierPathCGPathDataKey")
         coder.encode(Double(record.lineWidth), forKey: "UIBezierPathLineWidthKey")
         coder.encode(Int(record.lineCap.rawValue), forKey: "UIBezierPathLineCapStyleKey")
@@ -284,6 +278,13 @@ extension UIBezierPath {
         copy.record.path.addPath(record.path)
         copy.record.copyAttributes(from: record)
         return copy
+    }
+
+    /// The class's name, the address and the outline's elements.
+    /// QUIRK: the elements are listed one to a line after the first (`<MoveTo {0, 0}>`, `<LineTo {3, 0}>`, `<QuadCurveTo {10, 0} - {5, 5.5}>`, `<CurveTo {10, 0} {2, 5.5} {8, -5.125}>`, `<Close>`), no bracket closes the list, and an empty path is `<UIBezierPath: 0x…;>`; observed through `description` on Mac Catalyst 27.0, pinned by BezierPathDescriptionTests and PathDescriptionTests.
+    @objc public override var description: String {
+        PathDescription.text(name: NSStringFromClass(type(of: self)), address: UInt(bitPattern: Unmanaged.passUnretained(self).toOpaque()),
+                             elements: outlineElements())
     }
 
     // MARK: Drawing
@@ -343,6 +344,18 @@ extension UIBezierPath {
     public convenience init(cgPath: CGPath) {
         self.init()
         record.path.addPath(cgPath)
+    }
+
+    /// The outline's elements in order, each with its points as Core Graphics keeps them.
+    @nonobjc fileprivate func outlineElements() -> [PathArchive.Element] {
+        var elements: [PathArchive.Element] = []
+        record.path.applyWithBlock { element in
+            let kind = Int(element.pointee.type.rawValue)
+            let count = kind == 4 ? 0 : kind == 3 ? 3 : kind == 2 ? 2 : 1
+            let points = (0..<count).map { PathArchive.Point(x: Double(element.pointee.points[$0].x), y: Double(element.pointee.points[$0].y)) }
+            elements.append(PathArchive.Element(kind: kind, points: points))
+        }
+        return elements
     }
 
     @nonobjc fileprivate class func made(_ build: (UIBezierPath) -> Void) -> Self {
