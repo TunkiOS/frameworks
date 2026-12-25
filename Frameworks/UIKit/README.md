@@ -643,7 +643,10 @@ What the library must keep to:
   on a value read from it is asked without setting the value back, and keeps
   a copy of what it is given. Expanding and collapsing by the user is not
   written.
-- Diffable data sources: `NSDiffableDataSourceSnapshot`,
+- Diffable data sources: `NSDiffableDataSourceSnapshot` (the class is
+  [CollectionViewCore](../CollectionViewCore/README.md)'s, the framework
+  under UIKit and AppKit that UIKit re-exports, as are the description
+  classes of a compositional layout above),
   `NSDiffableDataSourceSectionSnapshot`, `UITableViewDiffableDataSource` and
   `UICollectionViewDiffableDataSource`, both as the Objective-C classes (the
   Swift `…Reference` classes) and as the Swift overlay's generic types in
