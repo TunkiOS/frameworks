@@ -25,6 +25,12 @@ import UIKit
           "the bar button item's title is the label, the title and the help text")
     let add = NSToolbarItem(itemIdentifier: NSToolbarItem.Identifier("org.example.add"), barButtonItem: UIBarButtonItem(barButtonSystemItem: .add, target: nil, action: nil))
     check(add.label == "Add" && add.title == "" && add.image != nil && add.isBordered, "a system item has its name as label and its symbol as image")
+    // Apple documents that a custom view is taken since macOS 13. The system's view item raises in a
+    // program with no running application, so the record cannot hold this.
+    let custom = UIView()
+    let shown = NSToolbarItem(itemIdentifier: NSToolbarItem.Identifier("org.example.custom"), barButtonItem: UIBarButtonItem(customView: custom))
+    check((shown as? NSUIViewToolbarItem)?.uiView === custom && shown.itemIdentifier.rawValue == "org.example.custom",
+          "a bar button item with a custom view gives the item that shows that view")
     let menu = UIMenu(title: "Menu", children: [])
     let withMenu = NSToolbarItem(itemIdentifier: NSToolbarItem.Identifier("org.example.menu"), barButtonItem: UIBarButtonItem(title: "More", menu: menu))
     check((withMenu as? NSMenuToolbarItem)?.itemMenu.title == "Menu" && (withMenu as? NSMenuToolbarItem)?.itemMenu !== menu, "a menu makes it a menu toolbar item with a copy of the menu")
