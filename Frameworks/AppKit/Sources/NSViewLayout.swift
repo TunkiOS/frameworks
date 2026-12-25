@@ -48,18 +48,18 @@ extension NSView {
         return made
     }
 
-    @objc var leadingAnchor: NSLayoutXAxisAnchor { anchor(5) { NSLayoutXAxisAnchor(item: self, attribute: 5) } }
-    @objc var trailingAnchor: NSLayoutXAxisAnchor { anchor(6) { NSLayoutXAxisAnchor(item: self, attribute: 6) } }
-    @objc var leftAnchor: NSLayoutXAxisAnchor { anchor(1) { NSLayoutXAxisAnchor(item: self, attribute: 1) } }
-    @objc var rightAnchor: NSLayoutXAxisAnchor { anchor(2) { NSLayoutXAxisAnchor(item: self, attribute: 2) } }
-    @objc var topAnchor: NSLayoutYAxisAnchor { anchor(3) { NSLayoutYAxisAnchor(item: self, attribute: 3) } }
-    @objc var bottomAnchor: NSLayoutYAxisAnchor { anchor(4) { NSLayoutYAxisAnchor(item: self, attribute: 4) } }
-    @objc var widthAnchor: NSLayoutDimension { anchor(7) { NSLayoutDimension(item: self, attribute: 7) } }
-    @objc var heightAnchor: NSLayoutDimension { anchor(8) { NSLayoutDimension(item: self, attribute: 8) } }
-    @objc var centerXAnchor: NSLayoutXAxisAnchor { anchor(9) { NSLayoutXAxisAnchor(item: self, attribute: 9) } }
-    @objc var centerYAnchor: NSLayoutYAxisAnchor { anchor(10) { NSLayoutYAxisAnchor(item: self, attribute: 10) } }
-    @objc var firstBaselineAnchor: NSLayoutYAxisAnchor { anchor(12) { NSLayoutYAxisAnchor(item: self, attribute: 12) } }
-    @objc var lastBaselineAnchor: NSLayoutYAxisAnchor { anchor(11) { NSLayoutYAxisAnchor(item: self, attribute: 11) } }
+    @objc var leadingAnchor: NSLayoutXAxisAnchor { anchor(5) { NSLayoutXAxisAnchor._compatAnchor(withItem: self, attribute: 5) } }
+    @objc var trailingAnchor: NSLayoutXAxisAnchor { anchor(6) { NSLayoutXAxisAnchor._compatAnchor(withItem: self, attribute: 6) } }
+    @objc var leftAnchor: NSLayoutXAxisAnchor { anchor(1) { NSLayoutXAxisAnchor._compatAnchor(withItem: self, attribute: 1) } }
+    @objc var rightAnchor: NSLayoutXAxisAnchor { anchor(2) { NSLayoutXAxisAnchor._compatAnchor(withItem: self, attribute: 2) } }
+    @objc var topAnchor: NSLayoutYAxisAnchor { anchor(3) { NSLayoutYAxisAnchor._compatAnchor(withItem: self, attribute: 3) } }
+    @objc var bottomAnchor: NSLayoutYAxisAnchor { anchor(4) { NSLayoutYAxisAnchor._compatAnchor(withItem: self, attribute: 4) } }
+    @objc var widthAnchor: NSLayoutDimension { anchor(7) { NSLayoutDimension._compatAnchor(withItem: self, attribute: 7) } }
+    @objc var heightAnchor: NSLayoutDimension { anchor(8) { NSLayoutDimension._compatAnchor(withItem: self, attribute: 8) } }
+    @objc var centerXAnchor: NSLayoutXAxisAnchor { anchor(9) { NSLayoutXAxisAnchor._compatAnchor(withItem: self, attribute: 9) } }
+    @objc var centerYAnchor: NSLayoutYAxisAnchor { anchor(10) { NSLayoutYAxisAnchor._compatAnchor(withItem: self, attribute: 10) } }
+    @objc var firstBaselineAnchor: NSLayoutYAxisAnchor { anchor(12) { NSLayoutYAxisAnchor._compatAnchor(withItem: self, attribute: 12) } }
+    @objc var lastBaselineAnchor: NSLayoutYAxisAnchor { anchor(11) { NSLayoutYAxisAnchor._compatAnchor(withItem: self, attribute: 11) } }
 
     // MARK: Constraints
 
@@ -67,8 +67,10 @@ extension NSView {
 
     @objc(addConstraint:) func addConstraint(_ constraint: NSLayoutConstraint) {
         guard !layoutInfo.constraints.contains(where: { $0 === constraint }) else { return }
+        // A constraint is held by one view, and is active while it is held.
+        if let other = constraint._compatInstalledView as? NSView, other !== self { other.removeConstraint(constraint) }
         layoutInfo.constraints.append(constraint)
-        constraint.isActive = true
+        constraint._compatInstalledView = self
         markLayoutNeeded()
     }
 
@@ -77,7 +79,7 @@ extension NSView {
     @objc(removeConstraint:) func removeConstraint(_ constraint: NSLayoutConstraint) {
         guard let index = layoutInfo.constraints.firstIndex(where: { $0 === constraint }) else { return }
         layoutInfo.constraints.remove(at: index)
-        constraint.isActive = false
+        if (constraint._compatInstalledView as AnyObject?) === self { constraint._compatInstalledView = nil }
         markLayoutNeeded()
     }
 
@@ -178,8 +180,8 @@ extension NSView {
         let horizontal: Set<Int> = [1, 2, 5, 6, 7, 9]
         while let view = holder {
             for constraint in view.constraints {
-                let sides = referencedItems(constraint.firstItem, constraint.firstNumberValue)
-                    + referencedItems(constraint.secondItem, constraint.secondNumberValue)
+                let sides = referencedItems(constraint.firstSideItem, constraint.firstNumberValue)
+                    + referencedItems(constraint.secondSideItem, constraint.secondNumberValue)
                 guard sides.contains(where: { $0 === self || (layoutView(of: $0) === self) }) else { continue }
                 let isHorizontal = horizontal.contains(constraint.firstNumberValue)
                 if isHorizontal == (orientation.rawValue == 0) { found.append(constraint) }
@@ -315,8 +317,8 @@ enum LayoutEngine {
         for box in boxes {
             for constraint in box.view.constraints {
                 constraints.append(constraint)
-                let sides = referencedItems(constraint.firstItem, constraint.firstNumberValue)
-                    + referencedItems(constraint.secondItem, constraint.secondNumberValue)
+                let sides = referencedItems(constraint.firstSideItem, constraint.firstNumberValue)
+                    + referencedItems(constraint.secondSideItem, constraint.secondNumberValue)
                 for item in sides {
                     constrained.insert(ObjectIdentifier(item))
                     if let owner = layoutView(of: item) { constrained.insert(ObjectIdentifier(owner)) }
@@ -416,9 +418,10 @@ enum LayoutEngine {
 
         func expression(_ item: Any?, _ attribute: Int) -> LayoutExpression? {
             guard let item else { return attribute == 0 ? LayoutExpression() : nil }
-            if attribute == dimensionDifferenceAttribute, let pair = item as? [AnyObject], pair.count == 2,
-               let first = pair[0] as? NSLayoutAnchor<AnyObject>, let second = pair[1] as? NSLayoutAnchor<AnyObject>,
-               let minuend = expression(first.item, first.attributeNumber), let subtrahend = expression(second.item, second.attributeNumber) {
+            // A difference keeps the anchor it starts from first, and is the other one less that one.
+            if attribute == dimensionDifferenceAttribute, let pair = (item as? [AnyObject])?.map(layoutAnchor), pair.count == 2,
+               let minuend = expression(pair[1]._compatItem, pair[1]._compatAttribute),
+               let subtrahend = expression(pair[0]._compatItem, pair[0]._compatAttribute) {
                 return minuend - subtrahend
             }
             guard let object = item as? AnyObject else { return nil }
@@ -427,8 +430,8 @@ enum LayoutEngine {
             return target.attribute(attribute)
         }
         for constraint in constraints {
-            guard let first = expression(constraint.firstItem, constraint.firstNumberValue) else { continue }
-            guard let second = constraint.secondItem == nil ? LayoutExpression() : expression(constraint.secondItem, constraint.secondNumberValue)
+            guard let first = expression(constraint.firstSideItem, constraint.firstNumberValue) else { continue }
+            guard let second = constraint.secondSideItem == nil ? LayoutExpression() : expression(constraint.secondSideItem, constraint.secondNumberValue)
             else { continue }
             let relation: LayoutSolver.Relation = constraint.relation == .lessThanOrEqual ? .lessOrEqual
                 : constraint.relation == .greaterThanOrEqual ? .greaterOrEqual : .equal
