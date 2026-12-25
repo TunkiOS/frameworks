@@ -11,8 +11,8 @@ against, as the declarations are.
 Run on a Mac. The SDK's notes are read as data, entry by entry. An entry is
 kept when the sysroot's headers have the declaration, with the keys that
 name it or type it (KEYS); every message is ours. Comments are not read,
-nor the entries for Swift 4 and older. The entries are written sorted, in
-Sysroot/, where Scripts/darwin-sysroot.sh finds them.
+nor the entries for Swift 4 and older. The entries are written sorted, into
+the sysroot Scripts/darwin-sysroot.sh is assembling.
 
 usage: sysroot-apinotes.py SYSROOT_DIRECTORY
 """
