@@ -33,6 +33,18 @@ extension FontCatalog {
         Entry(name: face.name, family: face.family, style: face.style, fullName: face.fullName, traits: face.traits, location: face.location)
     }
 
+    /// The fonts of a face: one for each place on its axes that it names, in its order, else the face alone. None is opened.
+    public static func entries(_ face: Typeface) -> [Entry] {
+        guard !face.tables.instances.isEmpty else { return [entry(face)] }
+        return face.tables.instances.map { instance in
+            let tables = face.tables.at(instance.location), name = tables.variedPostScriptName ?? tables.fullName ?? "Unknown"
+            var location = face.location
+            location.variations = tables.variations
+            return Entry(name: name, family: tables.family ?? name, style: tables.style ?? "Regular", fullName: tables.fullName ?? name,
+                         traits: shared.traits(of: tables, path: location.path), location: location)
+        }
+    }
+
     /// The font of a PostScript name, a full name, or a variable font's name with a place on its axes.
     public func typeface(named name: String) -> Typeface? { location(named: name).flatMap(Typeface.open) }
 

@@ -3,6 +3,11 @@ if #available(macOS 26.0, *) {
     checkAttributeNames()
 }
 checkFonts()
+checkVariedDescriptors()
+checkOpticalSizes()
+checkUnderlines()
+checkUpsideDown()
+checkCurvesSize()
 checkTraitsOfSystemFonts()
 checkFallbackLanguages()
 if #available(macOS 27.0, *) { checkSystemFallback() }

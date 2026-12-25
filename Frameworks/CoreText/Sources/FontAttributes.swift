@@ -13,7 +13,9 @@ extension NativeFont {
         case kCTFontFamilyNameAttribute: return font.family
         case kCTFontStyleNameAttribute: return font.style
         case kCTFontTraitsAttribute: return traits
-        case kCTFontVariationAttribute: return variations.flatMap { $0.count > 0 ? $0 : nil }
+        // QUIRK: a variable font says where it is on its axes even if that is where it starts, with a dictionary of
+        // nothing. Observed on macOS 27.0.1 with Skia; checkNamedStyles pins it.
+        case kCTFontVariationAttribute: return variations
         case kCTFontVariationAxesAttribute: return axes
         case kCTFontSizeAttribute: return font.size
         case kCTFontMatrixAttribute: return matrixData

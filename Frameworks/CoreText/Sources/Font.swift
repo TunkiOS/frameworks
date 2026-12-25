@@ -51,15 +51,19 @@ final class NativeFont: NSObject {
             attributes[kCTFontNameAttribute as String] = font.name
         }
         if font.matrix != .identity { attributes[kCTFontMatrixAttribute as String] = matrixData }
-        let variations = font.typeface.location.variations
-        if font.systemRole == nil, !font.isAtUnnamedPlace, !variations.isEmpty, font.typeface.tables.instanceName == nil {
+        // QUIRK: a place that only goes with the size isn't told. Observed on macOS 27.0.1 with New York; checkOpticalSizes pins it.
+        let location = font.chosenLocation, variations = location.variations
+        if font.systemRole == nil, !font.isAtUnnamedPlace, !variations.isEmpty, font.typeface.tables.at(variations).instanceName == nil {
+            attributes[kCTFontVariationAttribute as String] = NativeFont.variationDictionary(variations)
+        }
+        if let role = font.systemRole, SizedFont(system: role, size: font.size, width: font.systemWidth)?.typeface.location.variations != variations {
             attributes[kCTFontVariationAttribute as String] = NativeFont.variationDictionary(variations)
         }
         if !font.features.isEmpty { attributes[kCTFontFeatureSettingsAttribute as String] = font.features.map(\.dictionary) }
         if !cascade.isEmpty { attributes[kCTFontCascadeListAttribute as String] = bridged(cascade) }
         if let advance = font.fixedAdvance { attributes[kCTFontFixedAdvanceAttribute as String] = advance }
         if font.isVertical { attributes[kCTFontOrientationAttribute as String] = CTFontOrientation.vertical.rawValue }
-        return NativeFontDescriptor(attributes, location: font.typeface.location)
+        return NativeFontDescriptor(attributes, location: location)
     }
 
     /// The matrix's six numbers.
@@ -74,6 +78,13 @@ final class NativeFont: NSObject {
     // QUIRK: places on axes are given to four decimals, with the rest cut off. Observed on macOS 27.0.1 with Skia,
     // whose greatest weight, 3.199997, is given as 3.1999; checkVariations pins it.
     static func place(_ value: Double) -> Double { (value * 10000).rounded(.towardZero) / 10000 }
+
+    /// Places on a face's axes, with where it is on the others as programs are told it, which is what Core Text keeps
+    /// there; none where the face has none of the axes.
+    static func places(_ variations: [UInt32: Double], from face: Typeface) -> [UInt32: Double] {
+        let known = variations.filter { place in face.tables.axes.contains { $0.tag == place.key } }
+        return known.isEmpty ? [:] : face.location.variations.mapValues(place).merging(known) { $1 }
+    }
 
     /// The font an object is, or holds if it is of a framework above.
     static func held(by object: AnyObject) -> NativeFont? { object as? NativeFont ?? Bridge.font.unwrap(object) as? NativeFont }
@@ -92,9 +103,11 @@ final class NativeFont: NSObject {
         let size = size > 0 ? size : descriptor.size ?? SizedFont.defaultSize, matrix = matrix ?? descriptor.matrix ?? .identity
         if var font = descriptor.systemFont(size: size) {
             font.matrix = matrix
+            // One of the system keeps its names wherever it is on its axes.
+            if let variations = descriptor.variations { font.typeface = font.typeface.varied(NativeFont.places(variations, from: font.typeface)) }
             self.init(font)
         } else if let face = descriptor.typeface ?? FontCatalog.shared.defaultTypeface {
-            self.init(SizedFont(face, size: size, matrix: matrix), applying: descriptor)
+            self.init(SizedFont(face, size: size, matrix: matrix).settingForSize(), applying: descriptor)
         } else {
             return nil
         }
@@ -103,7 +116,13 @@ final class NativeFont: NSObject {
     /// A font with what else a descriptor asks for: a place on its axes, features, and fonts to try after it.
     convenience init(_ font: SizedFont, applying descriptor: NativeFontDescriptor, over cascade: [NativeFontDescriptor] = []) {
         var font = font
-        if let variations = descriptor.variations { font = font.with(font.typeface.varied(variations)) }
+        if let variations = descriptor.variations {
+            let size = FontFile.tag("opsz"), axis = font.typeface.tables.axes.first { $0.tag == size }
+            let isSizeChosen = variations[size].map { $0 != axis?.defaultValue } ?? false
+            var chosen = NativeFont.places(variations, from: font.typeface)
+            if !isSizeChosen { chosen[size] = nil }
+            font = font.with(font.typeface.varied(chosen), isSetForSize: font.isSetForSize && !isSizeChosen)
+        }
         if let features = descriptor.features { font.features = FontFeatures.settings(font.features + features, in: font.typeface.tables) }
         let cascade = descriptor.cascade ?? cascade
         font.cascade = cascade.compactMap(\.typeface)

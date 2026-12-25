@@ -61,6 +61,32 @@ func checkManager() {
     let data = NSData(contentsOfFile: "/System/Library/Fonts/Helvetica.ttc")!, nothing = Data("x".utf8) as CFData
     check(names(CTFontManagerCreateFontDescriptorsFromData(data))?.count == 6 && names([CTFontManagerCreateFontDescriptorFromData(data)!] as CFArray) == ["Helvetica"])
     check(CFArrayGetCount(CTFontManagerCreateFontDescriptorsFromData(nothing)) == 0 && CTFontManagerCreateFontDescriptorFromData(nothing) == nil)
+    checkNamedStyles()
+}
+
+/// A variable font's file has a font for each style it names, in the font's order, and so has its data.
+private func checkNamedStyles() {
+    let path = "/System/Library/Fonts/Supplemental/Skia.ttf"
+    guard let data = NSData(contentsOfFile: path) else { return }
+    let styles = ["Skia-Regular_Black", "Skia-Regular_Extended", "Skia-Regular_Condensed", "Skia-Regular_Light", "Skia-Regular", "Skia-Regular_Black-Extended",
+                  "Skia-Regular_Light-Extended", "Skia-Regular_Black-Condensed", "Skia-Regular_Light-Condensed", "Skia-Regular_Bold"]
+    let descriptors = CTFontManagerCreateFontDescriptorsFromURL(URL(fileURLWithPath: path) as CFURL)
+    check(names(descriptors) == styles, "\(names(descriptors) ?? [])")
+    check(names(CTFontManagerCreateFontDescriptorsFromData(data)) == styles)
+    // One font of data is the one without a change to its axes.
+    check(names([CTFontManagerCreateFontDescriptorFromData(data)!] as CFArray) == ["Skia-Regular"])
+    let widths = (descriptors as! [CTFontDescriptor]).prefix(3).map { descriptor -> Double in
+        let font = CTFontCreateWithFontDescriptor(descriptor, 100, nil)
+        var letter = CTFontGetGlyphWithName(font, "A" as CFString)
+        return CTFontGetAdvancesForGlyphs(font, .horizontal, &letter, nil, 1)
+    }
+    check(widths[2] < widths[0] && widths[0] < widths[1], "\(widths)")
+    // They say where they are on the axes, which is nowhere for the font as it is, and nothing for one without axes.
+    let places = (descriptors as! [CTFontDescriptor]).map { CTFontDescriptorCopyAttribute($0, kCTFontVariationAttribute) as? [Int: Double] }
+    check(places[1]?.keys.map { $0 } == [0x7764_7468] && places[4] == [:] && places[5]?.count == 2, "\(places)")
+    check(CTFontDescriptorCopyAttribute(descriptor([kCTFontNameAttribute: "Helvetica"]), kCTFontVariationAttribute) == nil)
+    let file = descriptor([kCTFontURLAttribute: URL(fileURLWithPath: path)])
+    check(names(CTFontDescriptorCreateMatchingFontDescriptors(file, nil)).map(Set.init) == Set(styles))
 }
 
 func checkRegistering() {

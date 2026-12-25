@@ -148,7 +148,11 @@ final class NativeFontDescriptor: NSObject {
 
     /// Descriptors of the fonts it matches, all of them if it asks for nothing.
     func matches(mandatory: Set<String>? = nil) -> [NativeFontDescriptor] {
-        if let file { return Typeface.faces(file).map { NativeFontDescriptor(FontCatalog.entry($0)) } }
+        if let file {
+            // In the order of the fonts there are, for a file that is one of theirs.
+            let listed = FontCatalog.shared.entries.filter { $0.location.source == file }
+            return (listed.isEmpty ? Typeface.faces(file).flatMap(FontCatalog.entries) : listed).map { NativeFontDescriptor($0) }
+        }
         let request = request()
         if request.isEmpty, size != nil { return typeface.map { [NativeFontDescriptor(FontCatalog.entry($0))] } ?? [] }
         let found = FontCatalog.shared.matches(request)
@@ -158,9 +162,25 @@ final class NativeFontDescriptor: NSObject {
         return FontCatalog.shared.best(request).map { [NativeFontDescriptor($0)] } ?? []
     }
 
-    /// The best of the fonts it matches.
+    /// The best of the fonts it matches, where it asks for it to be on its axes.
     func match(mandatory: Set<String>? = nil) -> NativeFontDescriptor? {
-        if let file { return Typeface.faces(file).first.map { NativeFontDescriptor(FontCatalog.entry($0)) } }
+        guard let found = face(mandatory: mandatory), let location = found.location else { return nil }
+        // QUIRK: a match says where it is on its axes if that was asked for, or if its font has no name for there. Observed on
+        // macOS 27.0.1 with Skia; checkVariedDescriptors pins it.
+        let isAsked = variations?.isEmpty == false
+        guard isAsked || !location.variations.isEmpty, let face = Typeface.open(location) else { return found }
+        let varied = face.varied(NativeFont.places(variations ?? [:], from: face))
+        guard isAsked || (varied.tables.instanceName == nil && systemRole == nil), !varied.tables.axes.isEmpty else { return found }
+        // Where the font starts is of its own name.
+        if varied.location.variations.isEmpty { return NativeFontDescriptor(FontCatalog.entry(varied)) }
+        let name = systemRole == nil ? varied.name : found[kCTFontNameAttribute] as? String ?? varied.name
+        return NativeFontDescriptor([kCTFontNameAttribute as String: name, kCTFontVariationAttribute as String: NativeFont.variationDictionary(varied.location.variations)],
+                                    location: varied.location)
+    }
+
+    /// The best of the fonts it matches, whatever it asks of its axes.
+    private func face(mandatory: Set<String>?) -> NativeFontDescriptor? {
+        if let file { return (location.flatMap(Typeface.open) ?? Typeface.faces(file).first).map { NativeFontDescriptor(FontCatalog.entry($0)) } }
         let request = request()
         if request.isEmpty || systemRole != nil { return typeface.map { NativeFontDescriptor(FontCatalog.entry($0)) } }
         return FontCatalog.shared.best(request, needsTraits: mandatory?.contains(kCTFontTraitsAttribute as String) == true).map { NativeFontDescriptor($0) }
@@ -170,7 +190,40 @@ final class NativeFontDescriptor: NSObject {
     func adding(_ more: [String: Any]) -> NativeFontDescriptor {
         // Where the font is stays right only while it is named the same.
         let keys = [kCTFontNameAttribute, kCTFontFamilyNameAttribute, kCTFontStyleNameAttribute, kCTFontTraitsAttribute, kCTFontURLAttribute, kCTFontDisplayNameAttribute]
-        return NativeFontDescriptor(attributes.merging(more) { $1 }, location: keys.contains { more[$0 as String] != nil } ? nil : location)
+        if keys.contains(where: { more[$0 as String] != nil }) { return NativeFontDescriptor(attributes.merging(more) { $1 }) }
+        var others = more
+        guard let places = others.removeValue(forKey: kCTFontVariationAttribute as String) as? NSDictionary else {
+            return NativeFontDescriptor(attributes.merging(more) { $1 }, location: location)
+        }
+        return NativeFontDescriptor(attributes.merging(others) { $1 }, location: location).moving(to: places)
+    }
+
+    /// The descriptor with other places on its font's axes.
+    ///
+    /// QUIRK: they are added to where its font is, and it is then of the font's file and no longer of a name, unless the font is
+    /// there already. A font without axes has them in place of any it had. Observed on macOS 27.0.1 with Skia and Helvetica;
+    /// checkVariedDescriptors and checkDescriptors pin it.
+    func moving(to places: NSDictionary) -> NativeFontDescriptor {
+        let key = kCTFontVariationAttribute as String
+        guard let face = typeface, !face.tables.axes.isEmpty, let path = face.location.path,
+              systemRole == nil || attributes[NativeFontDescriptor.usage] != nil else {
+            return NativeFontDescriptor(attributes.merging([key: places]) { $1 }, location: location)
+        }
+        let merged = NSMutableDictionary(dictionary: NativeFont.variationDictionary(face.location.variations))
+        if let own = self[kCTFontVariationAttribute] as? NSDictionary { merged.addEntries(from: own as! [AnyHashable: Any]) }
+        let isThere = places.count > 0 && places.allSatisfy { tag, value in
+            guard let axis = face.tables.axes.first(where: { $0.tag == (tag as? NSNumber)?.uint32Value }) else { return false }
+            return value as? Double == merged[tag] as? Double ?? axis.defaultValue
+        }
+        if isThere { return self }
+        merged.addEntries(from: places as! [AnyHashable: Any])
+        var attributes = attributes
+        if places.count > 0 { attributes[key] = merged }
+        if systemRole == nil {
+            attributes[kCTFontNameAttribute as String] = nil
+            attributes[kCTFontURLAttribute as String] = URL(fileURLWithPath: path) as NSURL
+        }
+        return NativeFontDescriptor(attributes, location: systemRole == nil ? face.location : nil)
     }
 
     /// An attribute: its own, else that of the font it is matched by.
@@ -178,9 +231,14 @@ final class NativeFontDescriptor: NSObject {
         if let own = attributes[key] { return own }
         // These are of a font as it was made, and not of the face.
         let made = [kCTFontSizeAttribute, kCTFontMatrixAttribute, kCTFontCascadeListAttribute, kCTFontFeatureSettingsAttribute, kCTFontOrientationAttribute,
-                    kCTFontVariationAttribute, kCTFontBaselineAdjustAttribute, kCTFontFixedAdvanceAttribute]
+                    kCTFontBaselineAdjustAttribute, kCTFontFixedAdvanceAttribute]
         guard !made.contains(where: { $0 as String == key }) else { return nil }
-        return NativeFont(self).flatMap { $0.attribute(key) }
+        let font = NativeFont(self)
+        // One of a descriptor doesn't tell the place that goes with a font's size.
+        if key == kCTFontVariationAttribute as String, let font, font.variations != nil, systemRole == nil {
+            return NativeFont.variationDictionary(font.font.chosenLocation.variations)
+        }
+        return font?.attribute(key)
     }
 }
 
@@ -221,7 +279,9 @@ public func copyDescriptor(_ descriptor: OpaquePointer?, family: OpaquePointer?)
 /// Copies a descriptor for the face of its family that has some symbolic traits changed; none where there is none.
 @c(CTFontDescriptorCreateCopyWithSymbolicTraits)
 public func copyDescriptor(_ descriptor: OpaquePointer?, traits value: UInt32, _ mask: UInt32) -> OpaquePointer? {
-    guard let descriptor = NativeFontDescriptor.of(descriptor), let font = NativeFont(descriptor)?.font.changing(traits: value, mask: mask) else { return nil }
+    guard let descriptor = NativeFontDescriptor.of(descriptor), let own = NativeFont(descriptor)?.font, let font = own.changing(traits: value, mask: mask) else { return nil }
+    // One at a place on its axes that is as asked already stays as it is.
+    if descriptor.variations != nil, font.name == own.name { return retained(descriptor) }
     if let role = font.systemRole { return retained(descriptor.adding(NativeFontDescriptor.attributes(of: role, width: font.systemWidth))) }
     return retained(NativeFontDescriptor(descriptor.attributes.merging([kCTFontNameAttribute as String: font.name]) { $1 }, location: font.typeface.location))
 }
@@ -230,7 +290,6 @@ public func copyDescriptor(_ descriptor: OpaquePointer?, traits value: UInt32, _
 @c(CTFontDescriptorCreateCopyWithVariation)
 public func copyDescriptor(_ descriptor: OpaquePointer?, axis: OpaquePointer?, _ value: CGFloat) -> OpaquePointer? {
     guard let descriptor = NativeFontDescriptor.of(descriptor), let axis = object(axis, as: NSNumber.self) else { return nil }
-    // QUIRK: the place replaces those on every axis. Observed on macOS 27.0.1 by copying twice; checkDescriptors pins it.
     return retained(descriptor.adding([kCTFontVariationAttribute as String: [axis: value] as NSDictionary]))
 }
 

@@ -111,9 +111,8 @@ import CoreText
         #expect(abs(font.leading - CTFontGetLeading(system)) < 0.02)
         #expect(abs(font.capHeight - CTFontGetCapHeight(system)) < 0.02)
         #expect(abs(font.xHeight - CTFontGetXHeight(system)) < 0.02)
-        // Core Text works out the underline that Skia doesn't give; ours is near.
-        let worksOut = name == "Skia-Regular" ? 0.025 * font.size * matrix.d : 0.02
-        #expect(abs(font.underlinePosition - CTFontGetUnderlinePosition(system)) < worksOut)
+        #expect(abs(font.underlinePosition - CTFontGetUnderlinePosition(system)) < 0.02)
+        #expect(abs(font.underlineThickness - CTFontGetUnderlineThickness(system)) < 0.02)
         #expect(isClose(font.boundingBox, CTFontGetBoundingBox(system)))
         for letter in "Ag .é&".unicodeScalars {
             var glyph = font.typeface.glyph(for: letter), unit = UniChar(letter.value), theirs = CGGlyph(0)
