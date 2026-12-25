@@ -6,15 +6,61 @@ NS_ASSUME_NONNULL_BEGIN
 @class UIFont, UIColor, UIFontPickerViewControllerConfiguration;
 @protocol UITextFormattingViewControllerDelegate;
 
+/// The name of one control of the formatting panel.
+typedef NSString * UITextFormattingViewControllerComponentKey NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.ComponentKey) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+
+/// The control that picks a formatting style.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFormattingStylesComponentKey NS_SWIFT_NAME(formattingStyles) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The controls for bold, italic, underline and strikethrough.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontAttributesComponentKey NS_SWIFT_NAME(fontAttributes) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The control that opens the font picker.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontPickerComponentKey NS_SWIFT_NAME(fontPicker) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The control that steps the font size up and down.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontSizeComponentKey NS_SWIFT_NAME(fontSize) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The control that sets the font size in points.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontPointSizeComponentKey NS_SWIFT_NAME(fontPointSize) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The control for text alignment.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextAlignmentComponentKey NS_SWIFT_NAME(textAlignment) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The control for text alignment, with justification.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextAlignmentAndJustificationComponentKey NS_SWIFT_NAME(textAlignmentAndJustification) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The control that changes indentation.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextIndentationComponentKey NS_SWIFT_NAME(textIndentation) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The control for line height.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerLineHeightComponentKey NS_SWIFT_NAME(lineHeight) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The control that picks a list style.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerListStylesComponentKey NS_SWIFT_NAME(listStyles) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The control that picks the text color.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextColorComponentKey NS_SWIFT_NAME(textColor) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The control that turns highlighting on and off.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerHighlightComponentKey NS_SWIFT_NAME(highlight) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+/// The control that picks a highlight color.
+extern UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerHighlightPickerComponentKey NS_SWIFT_NAME(highlightPicker) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+
+/// How large a control of the formatting panel is asked to be.
+typedef NS_ENUM(NSInteger, UITextFormattingViewControllerComponentSize) {
+    /// The size the panel picks.
+    UITextFormattingViewControllerComponentSizeAutomatic = 0,
+    /// The smallest size.
+    UITextFormattingViewControllerComponentSizeMini = 1,
+    /// A small size.
+    UITextFormattingViewControllerComponentSizeSmall = 2,
+    /// The regular size.
+    UITextFormattingViewControllerComponentSizeRegular = 3,
+    /// A large size.
+    UITextFormattingViewControllerComponentSizeLarge = 4,
+    /// The largest size.
+    UITextFormattingViewControllerComponentSizeExtraLarge = 5,
+} NS_SWIFT_NAME(UITextFormattingViewController.ComponentSize) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
+
 /// One control of the formatting panel, named by its key, at a preferred size.
 API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextFormattingViewController.Component)
 @interface UITextFormattingViewControllerComponent : NSObject <NSCopying, NSSecureCoding>
 /// The key of the control.
-@property (nonatomic, readonly) NSString *componentKey;
-/// The size asked for, a UITextFormattingViewControllerComponentSize.
-@property (nonatomic, readonly) NSInteger preferredSize;
+@property (nonatomic, readonly) UITextFormattingViewControllerComponentKey componentKey;
+/// The size asked for.
+@property (nonatomic, readonly) UITextFormattingViewControllerComponentSize preferredSize;
 /// A component of a key at a size.
-- (instancetype)initWithComponentKey:(NSString *)componentKey preferredSize:(NSInteger)preferredSize NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithComponentKey:(UITextFormattingViewControllerComponentKey)componentKey preferredSize:(UITextFormattingViewControllerComponentSize)preferredSize NS_DESIGNATED_INITIALIZER;
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;
 @end
