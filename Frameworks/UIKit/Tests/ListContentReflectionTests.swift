@@ -235,12 +235,13 @@ private func opaque(_ value: Any) -> Bool {
         check(line(shadow) == "UIShadowProperties(color = UIExtendedSRGBColorSpace 1 0 0 1;; opacity = 0.5; radius = 2.0; offset = (1.0, 2.0))",
               "a shadow's description, with two semicolons after the color: \(line(shadow))")
         // The path describes itself (its elements too, on the system); only its place is checked.
-        let shadowStart = "UIShadowProperties(color = UIExtendedSRGBColorSpace 1 0 0 1;; opacity = 0.5; radius = 2.0; offset = (1.0, 2.0); path = <UIBezierPath: 0xADDR"
+        // A path's own description follows, on several lines.
         shadow.path = UIBezierPath(rect: CGRect(x: 0, y: 0, width: 3, height: 4))
-        check(line(shadow).hasPrefix(shadowStart) && line(shadow).hasSuffix(")") && !line(shadow).dropFirst(shadowStart.count).contains("offset"),
+        check(line(shadow) == "UIShadowProperties(color = UIExtendedSRGBColorSpace 1 0 0 1;; opacity = 0.5; radius = 2.0; offset = (1.0, 2.0); path = <UIBezierPath: 0xADDR; <MoveTo {0, 0}>,\n <LineTo {3, 0}>,\n <LineTo {3, 4}>,\n <LineTo {0, 4}>,\n <Close>)",
               "a shadow's path is written last: \(line(shadow))")
         shadow.path = UIBezierPath()
-        check(line(shadow).hasPrefix(shadowStart) && line(shadow).hasSuffix(">)"), "a shadow with an empty path: \(line(shadow))")
+        check(line(shadow) == "UIShadowProperties(color = UIExtendedSRGBColorSpace 1 0 0 1;; opacity = 0.5; radius = 2.0; offset = (1.0, 2.0); path = <UIBezierPath: 0xADDR;>)",
+              "a shadow with an empty path: \(line(shadow))")
         shadow.path = nil
         check(line(shadow).hasSuffix("; offset = (1.0, 2.0))"), "a shadow whose path was taken away: \(line(shadow))")
     }
