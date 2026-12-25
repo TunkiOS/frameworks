@@ -159,14 +159,18 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _
 
 @c(TrackControl)
 public func trackControl(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ action: UnsafeRawPointer?) -> Int16 {
-    track(control, start, action)
+    let part = track(control, start, action)
+    controlWasHit(control, part: part, modifiers: Hardware.modifiers)
+    return part
 }
 
 /// HandleControlClick: TrackControl's work; the standard controls take no
-/// modifiers.
+/// modifiers, which go on in the hit event.
 @c(HandleControlClick)
 public func handleControlClick(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ modifiers: UInt16,
                                _ action: UnsafeRawPointer?) -> Int16 {
-    track(control, start, action)
+    let part = track(control, start, action)
+    controlWasHit(control, part: part, modifiers: UInt32(modifiers))
+    return part
 }
 #endif
