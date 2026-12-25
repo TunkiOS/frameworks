@@ -71,8 +71,9 @@ let frameworks = [
     // The classes AppKit and UIKit share, in one framework under both.
     Framework(name: "UIFoundation"),
     Framework(name: "CollectionViewCore"),
-    Framework(name: "AppKit", dependencies: ["QuartzCore", "CoreMIDI", "CoreData", "UIFoundation", "CollectionViewCore"], hasPrivate: true, usesPlatform: true, objcPlatforms: [.macOS]),
-    Framework(name: "UIKit", dependencies: ["QuartzCore", "UIFoundation", "CollectionViewCore"], hasPrivate: true, privateDependencies: [.product(name: "CacaoScrollPhysics", package: "Cacao"), .product(name: "CacaoSymbols", package: "Cacao")], privateIsDynamic: true, objcPlatforms: [.iOS, .macCatalyst]),
+    Framework(name: "CoreAutoLayout"),
+    Framework(name: "AppKit", dependencies: ["QuartzCore", "CoreMIDI", "CoreData", "UIFoundation", "CollectionViewCore", "CoreAutoLayout"], hasPrivate: true, usesPlatform: true, objcPlatforms: [.macOS]),
+    Framework(name: "UIKit", dependencies: ["QuartzCore", "UIFoundation", "CollectionViewCore", "CoreAutoLayout"], hasPrivate: true, privateDependencies: [.product(name: "CacaoScrollPhysics", package: "Cacao"), .product(name: "CacaoSymbols", package: "Cacao")], privateIsDynamic: true, objcPlatforms: [.iOS, .macCatalyst]),
     Framework(name: "CoreWLAN", hasPrivate: true, usesPlatform: true, hasConstants: true),
     Framework(name: "PushKit", hasPrivate: true, hasConstants: true),
     Framework(name: "BackgroundTasks", hasPrivate: true, hasConstants: true, objcPlatforms: [.iOS, .macCatalyst]),
