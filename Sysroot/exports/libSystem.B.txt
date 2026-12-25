@@ -2,6 +2,7 @@
 # the sysroot binds to. Written by Scripts/sysroot-exports.py; see Sysroot/README.md.
 #
 # library <install name> <current version> <compatibility version> [<umbrella>]
+# reexport <install name of a library in another list>
 # <install name> <kind> <symbol> [<the one architecture that has it>]
 library /usr/lib/libSystem.B.dylib 1359.40.3 1
 library /usr/lib/system/libcache.dylib 95 1 System
