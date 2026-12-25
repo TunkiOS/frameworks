@@ -554,9 +554,6 @@ extern OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterIte
 extern OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData);
 extern DialogRef (NewFeaturesDialog)(void *inStorage, const Rect *inBoundsRect, ConstStr255Param inTitle, Boolean inIsVisible, SInt16 inProcID, WindowRef inBehind, Boolean inGoAwayFlag, SRefCon inRefCon, Handle inItemListHandle, UInt32 inFlags);
 extern OSErr (AutoSizeDialog)(DialogRef inDialog);
-extern OSStatus (GetStandardAlertDefaultParams)(AlertStdCFStringAlertParamPtr param, UInt32 version);
-extern OSStatus (CreateStandardAlert)(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, DialogRef *outAlert);
-extern OSStatus (RunStandardAlert)(DialogRef inAlert, ModalFilterUPP filterProc, DialogItemIndex *outItemHit);
 extern OSStatus (CreateStandardSheet)(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, EventTargetRef notifyTarget, DialogRef *outSheet);
 extern OSStatus (CloseStandardSheet)(DialogRef inSheet, UInt32 inResultCommand);
 extern TEHandle (GetDialogTextEditHandle)(DialogRef dialog);
