@@ -60,7 +60,12 @@ run_tests() {
     if [ ${#run[@]} -eq 0 ]; then
         echo "$name's tests are compiled and linked for $target, and not run here"
     elif [ -z "${run[0]}" ]; then
-        "$1"
+        case $target in
+        # A Mac Catalyst program of these frameworks has this repository's AppKit, and with it the system's
+        # copies of the frameworks under it, unless those are given this repository's (Scripts/darwin-toolchain.sh).
+        *-macabi) DYLD_FRAMEWORK_PATH=$(darwin_shared_frameworks "$out") "$1" ;;
+        *) "$1" ;;
+        esac
     else
         # simctl passes the variables named SIMCTL_CHILD_* on to the program, without the prefix.
         SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$PWD/$out" SIMCTL_CHILD_DYLD_LIBRARY_PATH="$PWD/$out" "${run[@]}" "$PWD/$1"
