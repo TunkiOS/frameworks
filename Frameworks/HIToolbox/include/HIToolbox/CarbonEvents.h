@@ -2887,6 +2887,12 @@ extern OSStatus BeginAppModalStateForWindow(WindowRef inWindow);
 /// Ends the state BeginAppModalStateForWindow began.
 extern OSStatus EndAppModalStateForWindow(WindowRef inWindow);
 
+/// Gives a window's target the standard window handler, or the application's the standard application handler.
+extern OSStatus InstallStandardEventHandler(EventTargetRef inTarget);
+
+/// Takes the standard window handler from a window's target.
+extern OSStatus RemoveStandardEventHandler(EventTargetRef inTarget);
+
 /// When a mouse or keyboard event last arrived in the main queue.
 extern EventTime GetLastUserEventTime(void);
 
