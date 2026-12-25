@@ -1,13 +1,17 @@
 # Sysroot
 
-The headers and symbol lists that `Scripts/darwin-sysroot.sh` assembles into
-a Darwin sysroot, for building this repository's Mach-O libraries on Linux
-without Xcode or Apple's SDK (see `docs/BUILDING-ON-LINUX.md`). They cover
-the layer below the frameworks: the C library and kernel interfaces,
-libdispatch, the Objective-C runtime, and the C and Objective-C interfaces of
-CoreFoundation and Foundation.
+What `Scripts/darwin-sysroot.sh` needs, beyond the macOS SDK, to assemble a
+Darwin sysroot for building this repository's Mach-O libraries on Linux (see
+`docs/BUILDING-ON-LINUX.md`). The sysroot covers the layer below the
+frameworks: the C library and kernel interfaces, libdispatch, the
+Objective-C runtime, and the C and Objective-C interfaces of CoreFoundation
+and Foundation.
 
-Nothing here is a library. Code built against the sysroot links through
+The declarations are not stored here. The script writes them from the SDK's
+each time it assembles the sysroot, so it runs on a Mac; what it assembles
+is then used on Linux without one. What is stored is this project's own.
+
+Nothing in the sysroot is a library. Code built against it links through
 stubs made from the symbol lists, and loads the system's libraries where it
 runs.
 
@@ -16,11 +20,11 @@ runs.
 | Path | What it is |
 |---|---|
 | `roots.txt`, `roots-frameworks.txt` | The headers the sysroot starts from. Every header they reach is written. |
-| `usr/include/` | The C library's, libdispatch's and the Objective-C runtime's headers, with the module maps Swift imports them through. |
+| `usr/include/` | The module maps Swift imports the C library, libdispatch and the Objective-C runtime through. |
 | `usr/include/_macros/`, `usr/include/_inlines/` | The function-like macros and the inline functions of those headers, written by hand. |
-| `System/Library/Frameworks/` | Framework headers that are the sysroot's own (CoreFoundation's, Foundation's and CoreGraphics' `CGBase.h`), laid out the same way. |
+| `System/Library/Frameworks/` | The same for the frameworks whose headers are written from the SDK's (CoreFoundation's, Foundation's and CoreGraphics' `CGBase.h`): macros, inline functions and module maps. |
 | `frameworks.txt` | Frameworks whose headers the sysroot takes from `Frameworks/<Name>/include`. |
-| `**/*.apinotes` | API notes: the Swift names and types of declarations whose headers do not say them. |
+| `**/*.apinotes` | API notes written by hand: `Darwin.apinotes`, and `CarbonCore.apinotes`, which keeps names of the Collection Manager from hiding the standard library's. |
 | `Tests/` | Programs that pin what the hand-written code does, with their recorded output. |
 | `exports/` | The symbols each system library exports that code built here binds to. |
 
@@ -53,42 +57,33 @@ they give for sample arguments. `Scripts/test-sysroot-headers.sh` builds
 the programs in `Tests/` against the SDK and against the sysroot, runs them
 and compares what they print with what is recorded.
 
-To write the headers again, for a newer SDK or a longer root list:
+The script also writes a report of what is left to write by hand, in
+`report/` beside the sysroot. To check a sysroot against the SDK:
 
 ```bash
-Scripts/sysroot-headers.py Sysroot/roots.txt Sysroot .build/sysroot-report
-```
-
-```bash
-Scripts/sysroot-headers.py Sysroot/roots-frameworks.txt Sysroot .build/sysroot-report --only System/Library/Frameworks/CoreFoundation.framework --only System/Library/Frameworks/CoreGraphics.framework/Headers/CGBase.h --only System/Library/Frameworks/Foundation.framework
-```
-
-```bash
-Scripts/sysroot-apinotes.py Sysroot
-```
-
-```bash
-Scripts/check-sysroot-headers.py Sysroot/roots.txt Sysroot --report .build/sysroot-report/check.txt
+Scripts/darwin-sysroot.sh
+sysroot=.build/darwin-sysroot/MacOSX.sdk
+Scripts/check-sysroot-headers.py Sysroot/roots.txt $sysroot --report .build/darwin-sysroot/report/check.txt
 ```
 
 The frameworks' headers include those of other frameworks, so they are
-checked in the assembled sysroot, one framework at a time:
+checked one framework at a time:
 
 ```bash
-Scripts/check-sysroot-headers.py Sysroot/roots-frameworks.txt .build/darwin-sysroot/MacOSX.sdk --only /Foundation.framework/
+Scripts/check-sysroot-headers.py Sysroot/roots-frameworks.txt $sysroot --only /Foundation.framework/
 ```
 
 ```bash
-Scripts/test-sysroot-headers.sh .build/darwin-sysroot/MacOSX.sdk
+Scripts/test-sysroot-headers.sh $sysroot
 ```
 
 ### API notes
 
 Swift takes some names from API notes, files beside the headers that rename
 or hide a declaration or give its type. `Scripts/sysroot-apinotes.py`
-writes Foundation's, ObjectiveC's, os's and XPC's: the names and types the
-macOS SDK's notes give what the sysroot's headers declare, with messages of
-our own. `usr/include/Darwin.apinotes` is written by hand.
+writes Foundation's, ObjectiveC's, os's and XPC's into the sysroot: the
+names and types the macOS SDK's notes give what its headers declare, with
+messages of our own.
 
 ### Not written
 
