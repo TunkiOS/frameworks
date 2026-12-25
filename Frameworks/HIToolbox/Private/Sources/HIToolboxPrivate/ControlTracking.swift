@@ -98,6 +98,8 @@ public final class ControlTrack {
         // A radio group turns the button clicked in it on, and the others
         // off, whether or not the button toggles itself.
         if control.chooseInRadioGroup() { changedGroup = control.superControl }
+        // A tab clicked comes to the front: its part is its number.
+        if control.selectTab(part: ControlPart(rawValue: part)) { needsDrawing = true }
         // A bevel button toggles or sticks as it was made to.
         if control.clickBevelButton() { needsDrawing = true }
         if model.togglesItself {
