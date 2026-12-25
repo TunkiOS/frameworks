@@ -1669,6 +1669,48 @@ int main(int argc, char **argv) {
         DrawControls(slideWindow);
         if (slideWindow) DisposeWindow(slideWindow);
     }
+    {
+        // A radio group keeps one of its buttons on; a checkbox group box
+        // has a value.
+        Rect groupContent = { 80, 80, 320, 380 };
+        WindowRef groupWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &groupContent, &groupWindow);
+        ControlRef groupRoot = NULL, radios = NULL, radioOne = NULL, radioTwo = NULL, checkGroup = NULL, indexed = NULL;
+        CreateRootControl(groupWindow, &groupRoot);
+        Rect radiosBounds = { 10, 10, 60, 200 }, oneBounds = { 10, 10, 28, 200 }, twoBounds = { 30, 10, 48, 200 };
+        Rect checkBounds = { 80, 10, 200, 280 };
+        ControlKind groupKind = { 0, 0 };
+        if (CreateRadioGroupControl(groupWindow, &radiosBounds, &radios) != noError || !radios
+            || CreateRadioButtonControl(groupWindow, &oneBounds, CFSTR("One"), 0, false, &radioOne) != noError
+            || CreateRadioButtonControl(groupWindow, &twoBounds, CFSTR("Two"), 0, false, &radioTwo) != noError
+            || EmbedControl(radioOne, radios) != noError || EmbedControl(radioTwo, radios) != noError
+            || GetControl32BitMaximum(radios) != 2 || GetControl32BitValue(radios) != 0) {
+            printf("CreateRadioGroupControl: the group is wrong\n");
+            failures++;
+        } else {
+            SetControl32BitValue(radios, 2);
+            if (GetControl32BitValue(radioTwo) != 1 || GetControl32BitValue(radioOne) != 0
+                || GetIndexedSubControl(radios, 2, &indexed) != noError || indexed != radioTwo
+                || GetControlKind(radios, &groupKind) != noError || groupKind.kind != kControlKindRadioGroup) {
+                printf("CreateRadioGroupControl: the chosen button is wrong\n");
+                failures++;
+            }
+            SetControl32BitValue(radios, 1);
+            DisposeControl(radioOne);
+            if (GetControl32BitMaximum(radios) != 1 || GetControl32BitValue(radios) != 0) {
+                printf("CreateRadioGroupControl: the group kept a button that left\n");
+                failures++;
+            }
+        }
+        if (CreateCheckGroupBoxControl(groupWindow, &checkBounds, CFSTR("Options"), 1, true, true, &checkGroup) != noError
+            || !checkGroup || GetControl32BitValue(checkGroup) != 1 || GetControl32BitMaximum(checkGroup) != 1
+            || GetControlKind(checkGroup, &groupKind) != noError || groupKind.kind != kControlKindCheckGroupBox) {
+            printf("CreateCheckGroupBoxControl: the box is wrong\n");
+            failures++;
+        }
+        DrawControls(groupWindow);
+        if (groupWindow) DisposeWindow(groupWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
