@@ -847,6 +847,57 @@ public func setImageWellTransform(_ control: OpaquePointer?, _ transform: Int16)
     return Int16(noError)
 }
 
+// MARK: Tabs
+
+/// CreateTabsControl: a pane with tabs on one side, the first in front.
+/// Each entry is an icon's content, a title and whether the tab is
+/// enabled; the icons aren't read.
+@c(CreateTabsControl)
+public func createTabsControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ size: UInt16,
+                              _ direction: UInt16, _ count: UInt16, _ entries: UnsafeRawPointer?,
+                              _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard direction <= 3, count == 0 || entries != nil else { return parameterError }
+    // A ControlTabEntry is two pointers and a Boolean, packed to two bytes.
+    let pointerSize = MemoryLayout<UInt>.size, stride = 2 * pointerSize + 2
+    var tabs: [Control.Tab] = []
+    for index in 0 ..< Int(count) {
+        guard let entry = entries?.advanced(by: index * stride) else { break }
+        let name = UnsafeRawPointer(bitPattern: entry.loadUnaligned(fromByteOffset: pointerSize, as: UInt.self))
+        let title = name == nil ? PascalString() : pascal(cfString: name)
+        guard let title else { return parameterError }
+        tabs.append(Control.Tab(title: Array(title.bytes),
+                                isEnabled: entry.load(fromByteOffset: 2 * pointerSize, as: UInt8.self) != 0))
+    }
+    return create(window, bounds, nil, .tabs(direction: UInt8(direction), isSmall: size != 0), output) { made in
+        made.control.tabs = tabs
+    }
+}
+
+/// The tabs control a reference names, or nil.
+private func tabsControl(_ control: OpaquePointer?) -> ControlModel? {
+    guard let found = model(control), case .tabs = found.control.kind else { return nil }
+    return found
+}
+
+/// GetTabContentRect: where the controls of the tab in front go.
+@c(GetTabContentRect)
+public func getTabContentRect(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<HIToolboxHeaders.Rect>?) -> Int16 {
+    guard let output else { return Int16(parameterError) }
+    guard let found = tabsControl(control) else { return Int16(ControlDataTag.notSupported) }
+    output.pointee = rect(found.control.tabContent)
+    return Int16(noError)
+}
+
+/// SetTabEnabled: lets a tab, numbered from 1, answer clicks or not.
+@c(SetTabEnabled)
+public func setTabEnabled(_ control: OpaquePointer?, _ tab: Int16, _ enabled: UInt8) -> Int16 {
+    guard let found = tabsControl(control) else { return Int16(ControlDataTag.notSupported) }
+    guard tab >= 1, Int(tab) <= found.control.tabs.count else { return Int16(parameterError) }
+    found.control.tabs[Int(tab) - 1].isEnabled = enabled != 0
+    redrawControl(found)
+    return Int16(noError)
+}
+
 // MARK: Bevel buttons
 
 /// CreateBevelButtonControl: a button that pushes, toggles or stays down.
