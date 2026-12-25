@@ -400,6 +400,9 @@ extern OSErr SetBevelButtonTextAlignment(ControlRef inButton, ControlButtonTextA
 /// Sets where a bevel button's title goes by its graphic.
 extern OSErr SetBevelButtonTextPlacement(ControlRef inButton, ControlButtonTextPlacement inWhere);
 
+/// Makes a round button of the normal or the large size.
+extern OSStatus CreateRoundButtonControl(WindowRef inWindow, const Rect *inBoundsRect, ControlRoundButtonSize inSize, ControlButtonContentInfo *inContent, ControlRef *outControl);
+
 /// Makes a push button with an icon beside its title.
 extern OSStatus CreatePushButtonWithIconControl(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlButtonContentInfo *icon, ControlPushButtonIconAlignment iconAlignment, ControlRef *outControl);
 
