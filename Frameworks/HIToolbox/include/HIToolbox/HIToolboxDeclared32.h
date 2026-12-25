@@ -499,10 +499,6 @@ extern OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObj
 extern OSStatus (HIObjectOverrideAccessibilityContainment)(HIObjectRef inHIObject, AXUIElementRef inDesiredParent, AXUIElementRef inDesiredWindow, AXUIElementRef inDesiredTopLevelUIElement);
 extern OSErr (NMInstall)(NMRecPtr nmReqPtr);
 extern OSErr (NMRemove)(NMRecPtr nmReqPtr);
-extern void (DialogCut)(DialogRef theDialog);
-extern void (DialogPaste)(DialogRef theDialog);
-extern void (DialogCopy)(DialogRef theDialog);
-extern void (DialogDelete)(DialogRef theDialog);
 extern void (SetDialogFont)(SInt16 fontNum);
 extern OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box);
 extern OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData);
