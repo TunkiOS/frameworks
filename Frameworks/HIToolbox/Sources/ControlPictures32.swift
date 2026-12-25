@@ -29,7 +29,7 @@ func pictureHandle(_ source: ControlContent.PictureSource) -> UInt {
 func loadPicture(of found: ControlModel) {
     let address: UInt
     switch found.control.kind {
-    case .imageWell:
+    case .imageWell, .bevelButton:
         let content = found.settings[ControlDataTag.content].flatMap { ControlContent(bytes: $0) }
         address = content?.picture.map(pictureHandle) ?? 0
     case .picture:
