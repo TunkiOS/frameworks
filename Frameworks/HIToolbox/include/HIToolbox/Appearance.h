@@ -2242,6 +2242,15 @@ extern OSStatus SetThemeTextColorForWindow(WindowRef inWindow, Boolean inActive,
 /// Accepts one of the theme's cursors.
 extern OSStatus SetThemeCursor(ThemeCursor inCursor);
 
+/// Sets a theme cursor that can animate, at a step of its animation.
+extern OSStatus SetAnimatedThemeCursor(ThemeCursor inCursor, UInt32 inAnimationStep);
+
+/// Whether the theme is drawn in color at a depth.
+extern Boolean IsThemeInColor(SInt16 inDepth, Boolean inIsColorDevice);
+
+/// Whether a file type is a theme file's.
+extern Boolean IsValidAppearanceFileType(OSType fileType);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
