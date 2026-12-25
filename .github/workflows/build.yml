@@ -404,6 +404,25 @@ jobs:
           Scripts/test-uikit-headers.sh
           Scripts/test-uikit-abi.sh "$FRAMEWORK_TEST_TARGET" ".build/framework-tests-$FRAMEWORK_TEST_TARGET/UIKit.framework"
 
+      # The same test program and header programs, run in an iOS simulator over this UIKit in place of the
+      # simulator's: arm64 beside the iOS build. Beside the Intel one they run translated where the image's
+      # simulator has x86_64 code, and the script's status 69 says that it has not.
+      - name: Test UIKit in the iOS simulator
+        if: startsWith(matrix.artifact, 'ios-')
+        env:
+          TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
+        run: |
+          xcrun simctl list runtimes
+          target="${{ matrix.target }}"
+          arch=${target%%-*}
+          status=0
+          Scripts/test-uikit-ios-simulator.sh "$arch" || status=$?
+          if [ "$status" -eq 69 ] && [ "$arch" = x86_64 ]; then
+              echo "::notice::UIKit's tests were not run for the x86_64 simulator: this image's simulator does not start x86_64 programs"
+              status=0
+          fi
+          exit "$status"
+
       - name: Test HIToolboxPrivate
         if: matrix.artifact == 'macos-arm64'
         run: swift test --filter HIToolboxPrivateTests
