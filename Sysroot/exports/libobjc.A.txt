@@ -1,0 +1,480 @@
+# The symbols of libobjc.A and the libraries it re-exports that code built against
+# the sysroot binds to. Written by Scripts/sysroot-exports.py; see Sysroot/README.md.
+#
+# library <install name> <current version> <compatibility version> [<umbrella>]
+# <install name> <kind> <symbol> [<the one architecture that has it>]
+library /usr/lib/libobjc.A.dylib 228 1
+/usr/lib/libobjc.A.dylib global $ld$hide$os10.5$_OBJC_CLASS_$_NSObject x86_64
+/usr/lib/libobjc.A.dylib global $ld$hide$os10.5$_OBJC_IVAR_$_NSObject.isa x86_64
+/usr/lib/libobjc.A.dylib global $ld$hide$os10.5$_OBJC_METACLASS_$_NSObject x86_64
+/usr/lib/libobjc.A.dylib global $ld$hide$os10.6$_OBJC_CLASS_$_NSObject x86_64
+/usr/lib/libobjc.A.dylib global $ld$hide$os10.6$_OBJC_IVAR_$_NSObject.isa x86_64
+/usr/lib/libobjc.A.dylib global $ld$hide$os10.6$_OBJC_METACLASS_$_NSObject x86_64
+/usr/lib/libobjc.A.dylib global $ld$hide$os10.7$_OBJC_CLASS_$_NSObject x86_64
+/usr/lib/libobjc.A.dylib global $ld$hide$os10.7$_OBJC_IVAR_$_NSObject.isa x86_64
+/usr/lib/libobjc.A.dylib global $ld$hide$os10.7$_OBJC_METACLASS_$_NSObject x86_64
+/usr/lib/libobjc.A.dylib global _NXCompareHashTables
+/usr/lib/libobjc.A.dylib global _NXCompareMapTables
+/usr/lib/libobjc.A.dylib global _NXCopyHashTable
+/usr/lib/libobjc.A.dylib global _NXCountHashTable
+/usr/lib/libobjc.A.dylib global _NXCountMapTable
+/usr/lib/libobjc.A.dylib global _NXCreateHashTable
+/usr/lib/libobjc.A.dylib global _NXCreateHashTableFromZone
+/usr/lib/libobjc.A.dylib global _NXCreateMapTable
+/usr/lib/libobjc.A.dylib global _NXCreateMapTableFromZone
+/usr/lib/libobjc.A.dylib global _NXEmptyHashTable
+/usr/lib/libobjc.A.dylib global _NXFreeHashTable
+/usr/lib/libobjc.A.dylib global _NXFreeMapTable
+/usr/lib/libobjc.A.dylib global _NXHashGet
+/usr/lib/libobjc.A.dylib global _NXHashInsert
+/usr/lib/libobjc.A.dylib global _NXHashInsertIfAbsent
+/usr/lib/libobjc.A.dylib global _NXHashMember
+/usr/lib/libobjc.A.dylib global _NXHashRemove
+/usr/lib/libobjc.A.dylib global _NXInitHashState
+/usr/lib/libobjc.A.dylib global _NXInitMapState
+/usr/lib/libobjc.A.dylib global _NXMapGet
+/usr/lib/libobjc.A.dylib global _NXMapGetWithHash
+/usr/lib/libobjc.A.dylib global _NXMapInsert
+/usr/lib/libobjc.A.dylib global _NXMapInsertWithHash
+/usr/lib/libobjc.A.dylib global _NXMapMember
+/usr/lib/libobjc.A.dylib global _NXMapRemove
+/usr/lib/libobjc.A.dylib global _NXNextHashState
+/usr/lib/libobjc.A.dylib global _NXNextMapState
+/usr/lib/libobjc.A.dylib global _NXNoEffectFree
+/usr/lib/libobjc.A.dylib global _NXPtrHash
+/usr/lib/libobjc.A.dylib global _NXPtrIsEqual
+/usr/lib/libobjc.A.dylib global _NXPtrPrototype
+/usr/lib/libobjc.A.dylib global _NXPtrStructKeyPrototype
+/usr/lib/libobjc.A.dylib global _NXPtrValueMapPrototype
+/usr/lib/libobjc.A.dylib global _NXReallyFree
+/usr/lib/libobjc.A.dylib global _NXResetHashTable
+/usr/lib/libobjc.A.dylib global _NXResetMapTable
+/usr/lib/libobjc.A.dylib global _NXStrHash
+/usr/lib/libobjc.A.dylib global _NXStrIsEqual
+/usr/lib/libobjc.A.dylib global _NXStrPrototype
+/usr/lib/libobjc.A.dylib global _NXStrStructKeyPrototype
+/usr/lib/libobjc.A.dylib global _NXStrValueMapPrototype
+/usr/lib/libobjc.A.dylib global _OBJC_EHTYPE_id
+/usr/lib/libobjc.A.dylib global ___objc_personality_v0
+/usr/lib/libobjc.A.dylib global __class_getIvarMemoryManagement
+/usr/lib/libobjc.A.dylib global __class_isFutureClass
+/usr/lib/libobjc.A.dylib global __class_isSwift
+/usr/lib/libobjc.A.dylib global __class_setCustomDeallocInitiation
+/usr/lib/libobjc.A.dylib global __method_getImplementationAndName
+/usr/lib/libobjc.A.dylib global __method_setImplementationRawUnsafe
+/usr/lib/libobjc.A.dylib global __objcInit
+/usr/lib/libobjc.A.dylib global __objc_addWillInitializeClassFunc
+/usr/lib/libobjc.A.dylib global __objc_atfork_child
+/usr/lib/libobjc.A.dylib global __objc_atfork_parent
+/usr/lib/libobjc.A.dylib global __objc_atfork_prepare
+/usr/lib/libobjc.A.dylib global __objc_autoreleasePoolPop
+/usr/lib/libobjc.A.dylib global __objc_autoreleasePoolPrint
+/usr/lib/libobjc.A.dylib global __objc_autoreleasePoolPush
+/usr/lib/libobjc.A.dylib global __objc_beginClassEnumeration
+/usr/lib/libobjc.A.dylib global __objc_deallocOnMainThreadHelper
+/usr/lib/libobjc.A.dylib global __objc_empty_cache
+/usr/lib/libobjc.A.dylib global __objc_empty_vtable
+/usr/lib/libobjc.A.dylib global __objc_endClassEnumeration
+/usr/lib/libobjc.A.dylib global __objc_enumerateNextClass
+/usr/lib/libobjc.A.dylib global __objc_flush_caches
+/usr/lib/libobjc.A.dylib global __objc_forward_handler
+/usr/lib/libobjc.A.dylib global __objc_getClassForTag
+/usr/lib/libobjc.A.dylib global __objc_getFreedObjectClass
+/usr/lib/libobjc.A.dylib global __objc_getRealizedClassList_trylock
+/usr/lib/libobjc.A.dylib global __objc_has_weak_formation_callout
+/usr/lib/libobjc.A.dylib global __objc_init
+/usr/lib/libobjc.A.dylib global __objc_load_image
+/usr/lib/libobjc.A.dylib global __objc_map_images
+/usr/lib/libobjc.A.dylib global __objc_msgForward
+/usr/lib/libobjc.A.dylib global __objc_msgForward_stret x86_64
+/usr/lib/libobjc.A.dylib global __objc_patch_root_of_class
+/usr/lib/libobjc.A.dylib global __objc_realizeClassFromSwift
+/usr/lib/libobjc.A.dylib global __objc_registerTaggedPointerClass
+/usr/lib/libobjc.A.dylib global __objc_rootAlloc
+/usr/lib/libobjc.A.dylib global __objc_rootAllocWithZone
+/usr/lib/libobjc.A.dylib global __objc_rootAutorelease
+/usr/lib/libobjc.A.dylib global __objc_rootDealloc
+/usr/lib/libobjc.A.dylib global __objc_rootFinalize
+/usr/lib/libobjc.A.dylib global __objc_rootHash
+/usr/lib/libobjc.A.dylib global __objc_rootInit
+/usr/lib/libobjc.A.dylib global __objc_rootIsDeallocating
+/usr/lib/libobjc.A.dylib global __objc_rootRelease
+/usr/lib/libobjc.A.dylib global __objc_rootReleaseWasZero
+/usr/lib/libobjc.A.dylib global __objc_rootRetain
+/usr/lib/libobjc.A.dylib global __objc_rootRetainCount
+/usr/lib/libobjc.A.dylib global __objc_rootTryRetain
+/usr/lib/libobjc.A.dylib global __objc_rootZone
+/usr/lib/libobjc.A.dylib global __objc_setBadAllocHandler
+/usr/lib/libobjc.A.dylib global __objc_setClassCopyFixupHandler
+/usr/lib/libobjc.A.dylib global __objc_setHook_methodSetImplementation
+/usr/lib/libobjc.A.dylib global __objc_setHook_msgSendCacheMiss
+/usr/lib/libobjc.A.dylib global __objc_supportsLazyRealization
+/usr/lib/libobjc.A.dylib global __protocol_getMethodTypeEncoding
+/usr/lib/libobjc.A.dylib global _class_addIvar
+/usr/lib/libobjc.A.dylib global _class_addMethod
+/usr/lib/libobjc.A.dylib global _class_addMethodsBulk
+/usr/lib/libobjc.A.dylib global _class_addProperty
+/usr/lib/libobjc.A.dylib global _class_addProtocol
+/usr/lib/libobjc.A.dylib global _class_conformsToProtocol
+/usr/lib/libobjc.A.dylib global _class_copyImpCache
+/usr/lib/libobjc.A.dylib global _class_copyIvarList
+/usr/lib/libobjc.A.dylib global _class_copyMethodList
+/usr/lib/libobjc.A.dylib global _class_copyPropertyList
+/usr/lib/libobjc.A.dylib global _class_copyProtocolList
+/usr/lib/libobjc.A.dylib global _class_createInstance
+/usr/lib/libobjc.A.dylib global _class_createInstanceFromZone
+/usr/lib/libobjc.A.dylib global _class_createInstances
+/usr/lib/libobjc.A.dylib global _class_getClassMethod
+/usr/lib/libobjc.A.dylib global _class_getClassVariable
+/usr/lib/libobjc.A.dylib global _class_getImageName
+/usr/lib/libobjc.A.dylib global _class_getInstanceMethod
+/usr/lib/libobjc.A.dylib global _class_getInstanceSize
+/usr/lib/libobjc.A.dylib global _class_getInstanceVariable
+/usr/lib/libobjc.A.dylib global _class_getIvarLayout
+/usr/lib/libobjc.A.dylib global _class_getMethodImplementation
+/usr/lib/libobjc.A.dylib global _class_getMethodImplementation_stret x86_64
+/usr/lib/libobjc.A.dylib global _class_getName
+/usr/lib/libobjc.A.dylib global _class_getProperty
+/usr/lib/libobjc.A.dylib global _class_getSuperclass
+/usr/lib/libobjc.A.dylib global _class_getVersion
+/usr/lib/libobjc.A.dylib global _class_getWeakIvarLayout
+/usr/lib/libobjc.A.dylib global _class_isMetaClass
+/usr/lib/libobjc.A.dylib global _class_lookupMethod
+/usr/lib/libobjc.A.dylib global _class_replaceMethod
+/usr/lib/libobjc.A.dylib global _class_replaceMethodsBulk
+/usr/lib/libobjc.A.dylib global _class_replaceProperty
+/usr/lib/libobjc.A.dylib global _class_respondsToMethod
+/usr/lib/libobjc.A.dylib global _class_respondsToSelector
+/usr/lib/libobjc.A.dylib global _class_setIvarLayout
+/usr/lib/libobjc.A.dylib global _class_setSuperclass
+/usr/lib/libobjc.A.dylib global _class_setVersion
+/usr/lib/libobjc.A.dylib global _class_setWeakIvarLayout
+/usr/lib/libobjc.A.dylib global _gdb_class_getClass
+/usr/lib/libobjc.A.dylib global _gdb_objc_realized_classes
+/usr/lib/libobjc.A.dylib global _gdb_object_getClass
+/usr/lib/libobjc.A.dylib global _imp_getBlock
+/usr/lib/libobjc.A.dylib global _imp_implementationWithBlock
+/usr/lib/libobjc.A.dylib global _imp_removeBlock
+/usr/lib/libobjc.A.dylib global _instrumentObjcMessageSends
+/usr/lib/libobjc.A.dylib global _ivar_getName
+/usr/lib/libobjc.A.dylib global _ivar_getOffset
+/usr/lib/libobjc.A.dylib global _ivar_getTypeEncoding
+/usr/lib/libobjc.A.dylib global _method_copyArgumentType
+/usr/lib/libobjc.A.dylib global _method_copyReturnType
+/usr/lib/libobjc.A.dylib global _method_exchangeImplementations
+/usr/lib/libobjc.A.dylib global _method_getArgumentType
+/usr/lib/libobjc.A.dylib global _method_getDescription
+/usr/lib/libobjc.A.dylib global _method_getImplementation
+/usr/lib/libobjc.A.dylib global _method_getName
+/usr/lib/libobjc.A.dylib global _method_getNumberOfArguments
+/usr/lib/libobjc.A.dylib global _method_getReturnType
+/usr/lib/libobjc.A.dylib global _method_getTypeEncoding
+/usr/lib/libobjc.A.dylib global _method_invoke
+/usr/lib/libobjc.A.dylib global _method_invoke_stret x86_64
+/usr/lib/libobjc.A.dylib global _method_setImplementation
+/usr/lib/libobjc.A.dylib global _objc_absolute_packed_isa_class_mask
+/usr/lib/libobjc.A.dylib global _objc_addExceptionHandler
+/usr/lib/libobjc.A.dylib global _objc_addLoadImageFunc
+/usr/lib/libobjc.A.dylib global _objc_addLoadImageFunc2
+/usr/lib/libobjc.A.dylib global _objc_alloc
+/usr/lib/libobjc.A.dylib global _objc_allocWithZone
+/usr/lib/libobjc.A.dylib global _objc_alloc_init
+/usr/lib/libobjc.A.dylib global _objc_allocateClassPair
+/usr/lib/libobjc.A.dylib global _objc_allocateProtocol
+/usr/lib/libobjc.A.dylib global _objc_allocate_object
+/usr/lib/libobjc.A.dylib global _objc_appRequiresGC
+/usr/lib/libobjc.A.dylib global _objc_assertRegisteredThreadWithCollector
+/usr/lib/libobjc.A.dylib global _objc_assign_global
+/usr/lib/libobjc.A.dylib global _objc_assign_ivar
+/usr/lib/libobjc.A.dylib global _objc_assign_strongCast
+/usr/lib/libobjc.A.dylib global _objc_assign_threadlocal
+/usr/lib/libobjc.A.dylib global _objc_assign_weak
+/usr/lib/libobjc.A.dylib global _objc_atomicCompareAndSwapGlobal
+/usr/lib/libobjc.A.dylib global _objc_atomicCompareAndSwapGlobalBarrier
+/usr/lib/libobjc.A.dylib global _objc_atomicCompareAndSwapInstanceVariable
+/usr/lib/libobjc.A.dylib global _objc_atomicCompareAndSwapInstanceVariableBarrier
+/usr/lib/libobjc.A.dylib global _objc_atomicCompareAndSwapPtr
+/usr/lib/libobjc.A.dylib global _objc_atomicCompareAndSwapPtrBarrier
+/usr/lib/libobjc.A.dylib global _objc_autorelease
+/usr/lib/libobjc.A.dylib global _objc_autoreleasePoolPop
+/usr/lib/libobjc.A.dylib global _objc_autoreleasePoolPush
+/usr/lib/libobjc.A.dylib global _objc_autoreleaseReturnValue
+/usr/lib/libobjc.A.dylib global _objc_begin_catch
+/usr/lib/libobjc.A.dylib global _objc_cache_buckets
+/usr/lib/libobjc.A.dylib global _objc_cache_bytesForCapacity
+/usr/lib/libobjc.A.dylib global _objc_cache_capacity
+/usr/lib/libobjc.A.dylib global _objc_cache_occupied
+/usr/lib/libobjc.A.dylib global _objc_claimAutoreleasedReturnValue
+/usr/lib/libobjc.A.dylib global _objc_class_abi_version
+/usr/lib/libobjc.A.dylib global _objc_clear_deallocating
+/usr/lib/libobjc.A.dylib global _objc_clear_stack
+/usr/lib/libobjc.A.dylib global _objc_collect
+/usr/lib/libobjc.A.dylib global _objc_collect_init
+/usr/lib/libobjc.A.dylib global _objc_collectableZone
+/usr/lib/libobjc.A.dylib global _objc_collectingEnabled
+/usr/lib/libobjc.A.dylib global _objc_collecting_enabled
+/usr/lib/libobjc.A.dylib global _objc_constructInstance
+/usr/lib/libobjc.A.dylib global _objc_copyClassList
+/usr/lib/libobjc.A.dylib global _objc_copyClassNamesForImage
+/usr/lib/libobjc.A.dylib global _objc_copyClassNamesForImageHeader
+/usr/lib/libobjc.A.dylib global _objc_copyClassesForImage
+/usr/lib/libobjc.A.dylib global _objc_copyCppObjectAtomic
+/usr/lib/libobjc.A.dylib global _objc_copyImageHeaders
+/usr/lib/libobjc.A.dylib global _objc_copyImageNames
+/usr/lib/libobjc.A.dylib global _objc_copyProtocolList
+/usr/lib/libobjc.A.dylib global _objc_copyRealizedClassList
+/usr/lib/libobjc.A.dylib global _objc_copyStruct
+/usr/lib/libobjc.A.dylib global _objc_copyWeak
+/usr/lib/libobjc.A.dylib global _objc_debug_autoreleasepoolpage_begin_offset
+/usr/lib/libobjc.A.dylib global _objc_debug_autoreleasepoolpage_child_offset
+/usr/lib/libobjc.A.dylib global _objc_debug_autoreleasepoolpage_depth_offset
+/usr/lib/libobjc.A.dylib global _objc_debug_autoreleasepoolpage_hiwat_offset
+/usr/lib/libobjc.A.dylib global _objc_debug_autoreleasepoolpage_magic_offset
+/usr/lib/libobjc.A.dylib global _objc_debug_autoreleasepoolpage_next_offset
+/usr/lib/libobjc.A.dylib global _objc_debug_autoreleasepoolpage_parent_offset
+/usr/lib/libobjc.A.dylib global _objc_debug_autoreleasepoolpage_ptr_mask
+/usr/lib/libobjc.A.dylib global _objc_debug_autoreleasepoolpage_thread_offset
+/usr/lib/libobjc.A.dylib global _objc_debug_class_getNameRaw
+/usr/lib/libobjc.A.dylib global _objc_debug_class_rw_data_mask
+/usr/lib/libobjc.A.dylib global _objc_debug_constant_cfstring_tag_bits
+/usr/lib/libobjc.A.dylib global _objc_debug_future_named_class_map
+/usr/lib/libobjc.A.dylib global _objc_debug_headerInfoRWs
+/usr/lib/libobjc.A.dylib global _objc_debug_indexed_isa_index_mask
+/usr/lib/libobjc.A.dylib global _objc_debug_indexed_isa_index_shift
+/usr/lib/libobjc.A.dylib global _objc_debug_indexed_isa_magic_mask
+/usr/lib/libobjc.A.dylib global _objc_debug_indexed_isa_magic_value
+/usr/lib/libobjc.A.dylib global _objc_debug_isa_class_mask
+/usr/lib/libobjc.A.dylib global _objc_debug_isa_magic_mask
+/usr/lib/libobjc.A.dylib global _objc_debug_isa_magic_value
+/usr/lib/libobjc.A.dylib global _objc_debug_methodSetImplementationCallCount
+/usr/lib/libobjc.A.dylib global _objc_debug_original_metaclass_map
+/usr/lib/libobjc.A.dylib global _objc_debug_realized_class_generation_count
+/usr/lib/libobjc.A.dylib global _objc_debug_side_tables_map
+/usr/lib/libobjc.A.dylib global _objc_debug_swift_stable_abi_bit
+/usr/lib/libobjc.A.dylib global _objc_debug_tag60_permutations arm64
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_classes
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_ext_classes
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_ext_mask
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_ext_payload_lshift
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_ext_payload_rshift
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_ext_slot_mask
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_ext_slot_shift
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_mask
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_obfuscator
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_payload_lshift
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_payload_rshift
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_slot_mask
+/usr/lib/libobjc.A.dylib global _objc_debug_taggedpointer_slot_shift
+/usr/lib/libobjc.A.dylib global _objc_destroyWeak
+/usr/lib/libobjc.A.dylib global _objc_destructInstance
+/usr/lib/libobjc.A.dylib global _objc_disposeClassPair
+/usr/lib/libobjc.A.dylib global _objc_dumpHeap
+/usr/lib/libobjc.A.dylib global _objc_duplicateClass
+/usr/lib/libobjc.A.dylib global _objc_ehtype_vtable
+/usr/lib/libobjc.A.dylib global _objc_end_catch
+/usr/lib/libobjc.A.dylib global _objc_enumerateClasses
+/usr/lib/libobjc.A.dylib global _objc_enumerationMutation
+/usr/lib/libobjc.A.dylib global _objc_exception_rethrow
+/usr/lib/libobjc.A.dylib global _objc_exception_throw
+/usr/lib/libobjc.A.dylib global _objc_finalizeOnMainThread
+/usr/lib/libobjc.A.dylib global _objc_getAssociatedObject
+/usr/lib/libobjc.A.dylib global _objc_getClass
+/usr/lib/libobjc.A.dylib global _objc_getClassList
+/usr/lib/libobjc.A.dylib global _objc_getFutureClass
+/usr/lib/libobjc.A.dylib global _objc_getMetaClass
+/usr/lib/libobjc.A.dylib global _objc_getProperty
+/usr/lib/libobjc.A.dylib global _objc_getProtocol
+/usr/lib/libobjc.A.dylib global _objc_getRequiredClass
+/usr/lib/libobjc.A.dylib global _objc_indexed_classes
+/usr/lib/libobjc.A.dylib global _objc_indexed_classes_count
+/usr/lib/libobjc.A.dylib global _objc_initWeak
+/usr/lib/libobjc.A.dylib global _objc_initWeakOrNil
+/usr/lib/libobjc.A.dylib global _objc_initializeClassPair
+/usr/lib/libobjc.A.dylib global _objc_isAuto
+/usr/lib/libobjc.A.dylib global _objc_isUniquelyReferenced
+/usr/lib/libobjc.A.dylib global _objc_is_finalized
+/usr/lib/libobjc.A.dylib global _objc_loadClassref
+/usr/lib/libobjc.A.dylib global _objc_loadWeak
+/usr/lib/libobjc.A.dylib global _objc_loadWeakRetained
+/usr/lib/libobjc.A.dylib global _objc_lookUpClass
+/usr/lib/libobjc.A.dylib global _objc_lookUpImpOrForward
+/usr/lib/libobjc.A.dylib global _objc_memmove_collectable
+/usr/lib/libobjc.A.dylib global _objc_moveWeak
+/usr/lib/libobjc.A.dylib global _objc_msgLookup
+/usr/lib/libobjc.A.dylib global _objc_msgLookupSuper2
+/usr/lib/libobjc.A.dylib global _objc_msgLookupSuper2_stret x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgLookup_fp2ret x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgLookup_fpret x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgLookup_stret x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend
+/usr/lib/libobjc.A.dylib global _objc_msgSendSuper
+/usr/lib/libobjc.A.dylib global _objc_msgSendSuper2
+/usr/lib/libobjc.A.dylib global _objc_msgSendSuper2_debug
+/usr/lib/libobjc.A.dylib global _objc_msgSendSuper2_fixup x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSendSuper2_stret x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSendSuper2_stret_debug x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSendSuper2_stret_fixup x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSendSuper_stret x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend_debug
+/usr/lib/libobjc.A.dylib global _objc_msgSend_fixup x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend_fp2ret x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend_fp2ret_debug x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend_fp2ret_fixup x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend_fpret x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend_fpret_debug x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend_fpret_fixup x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend_noarg
+/usr/lib/libobjc.A.dylib global _objc_msgSend_stret x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend_stret_debug x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend_stret_fixup x86_64
+/usr/lib/libobjc.A.dylib global _objc_msgSend_thunk arm64
+/usr/lib/libobjc.A.dylib global _objc_opt_class
+/usr/lib/libobjc.A.dylib global _objc_opt_isKindOfClass
+/usr/lib/libobjc.A.dylib global _objc_opt_new
+/usr/lib/libobjc.A.dylib global _objc_opt_offsets
+/usr/lib/libobjc.A.dylib global _objc_opt_preopt_caches_version
+/usr/lib/libobjc.A.dylib global _objc_opt_respondsToSelector
+/usr/lib/libobjc.A.dylib global _objc_opt_self
+/usr/lib/libobjc.A.dylib global _objc_readClassPair
+/usr/lib/libobjc.A.dylib global _objc_read_weak
+/usr/lib/libobjc.A.dylib global _objc_registerClassPair
+/usr/lib/libobjc.A.dylib global _objc_registerProtocol
+/usr/lib/libobjc.A.dylib global _objc_registerThreadWithCollector
+/usr/lib/libobjc.A.dylib global _objc_release
+/usr/lib/libobjc.A.dylib global _objc_release_x0 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x1 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x10 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x11 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x12 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x13 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x14 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x15 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x19 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x2 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x20 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x21 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x22 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x23 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x24 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x25 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x26 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x27 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x28 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x3 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x4 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x5 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x6 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x7 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x8 arm64
+/usr/lib/libobjc.A.dylib global _objc_release_x9 arm64
+/usr/lib/libobjc.A.dylib global _objc_removeAssociatedObjects
+/usr/lib/libobjc.A.dylib global _objc_removeExceptionHandler
+/usr/lib/libobjc.A.dylib global _objc_retain
+/usr/lib/libobjc.A.dylib global _objc_retainAutorelease
+/usr/lib/libobjc.A.dylib global _objc_retainAutoreleaseReturnValue
+/usr/lib/libobjc.A.dylib global _objc_retainAutoreleasedReturnValue
+/usr/lib/libobjc.A.dylib global _objc_retainBlock
+/usr/lib/libobjc.A.dylib global _objc_retain_autorelease
+/usr/lib/libobjc.A.dylib global _objc_retain_x0 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x1 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x10 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x11 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x12 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x13 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x14 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x15 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x19 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x2 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x20 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x21 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x22 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x23 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x24 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x25 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x26 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x27 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x28 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x3 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x4 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x5 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x6 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x7 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x8 arm64
+/usr/lib/libobjc.A.dylib global _objc_retain_x9 arm64
+/usr/lib/libobjc.A.dylib global _objc_retainedObject
+/usr/lib/libobjc.A.dylib global _objc_setAssociatedObject
+/usr/lib/libobjc.A.dylib global _objc_setCollectionRatio
+/usr/lib/libobjc.A.dylib global _objc_setCollectionThreshold
+/usr/lib/libobjc.A.dylib global _objc_setEnumerationMutationHandler
+/usr/lib/libobjc.A.dylib global _objc_setExceptionMatcher
+/usr/lib/libobjc.A.dylib global _objc_setExceptionPreprocessor
+/usr/lib/libobjc.A.dylib global _objc_setForwardHandler
+/usr/lib/libobjc.A.dylib global _objc_setHook_getClass
+/usr/lib/libobjc.A.dylib global _objc_setHook_getImageName
+/usr/lib/libobjc.A.dylib global _objc_setHook_lazyClassNamer
+/usr/lib/libobjc.A.dylib global _objc_setProperty
+/usr/lib/libobjc.A.dylib global _objc_setProperty_atomic
+/usr/lib/libobjc.A.dylib global _objc_setProperty_atomic_copy
+/usr/lib/libobjc.A.dylib global _objc_setProperty_nonatomic
+/usr/lib/libobjc.A.dylib global _objc_setProperty_nonatomic_copy
+/usr/lib/libobjc.A.dylib global _objc_setUncaughtExceptionHandler
+/usr/lib/libobjc.A.dylib global _objc_set_collection_ratio
+/usr/lib/libobjc.A.dylib global _objc_set_collection_threshold
+/usr/lib/libobjc.A.dylib global _objc_should_deallocate
+/usr/lib/libobjc.A.dylib global _objc_startCollectorThread
+/usr/lib/libobjc.A.dylib global _objc_start_collector_thread
+/usr/lib/libobjc.A.dylib global _objc_storeStrong
+/usr/lib/libobjc.A.dylib global _objc_storeWeak
+/usr/lib/libobjc.A.dylib global _objc_storeWeakOrNil
+/usr/lib/libobjc.A.dylib global _objc_sync_enter
+/usr/lib/libobjc.A.dylib global _objc_sync_exit
+/usr/lib/libobjc.A.dylib global _objc_sync_try_enter
+/usr/lib/libobjc.A.dylib global _objc_terminate
+/usr/lib/libobjc.A.dylib global _objc_unregisterThreadWithCollector
+/usr/lib/libobjc.A.dylib global _objc_unretainedObject
+/usr/lib/libobjc.A.dylib global _objc_unretainedPointer
+/usr/lib/libobjc.A.dylib global _objc_unsafeClaimAutoreleasedReturnValue
+/usr/lib/libobjc.A.dylib global _object_copy
+/usr/lib/libobjc.A.dylib global _object_copyFromZone
+/usr/lib/libobjc.A.dylib global _object_dispose
+/usr/lib/libobjc.A.dylib global _object_getClass
+/usr/lib/libobjc.A.dylib global _object_getClassName
+/usr/lib/libobjc.A.dylib global _object_getIndexedIvars
+/usr/lib/libobjc.A.dylib global _object_getInstanceVariable
+/usr/lib/libobjc.A.dylib global _object_getIvar
+/usr/lib/libobjc.A.dylib global _object_getMethodImplementation
+/usr/lib/libobjc.A.dylib global _object_getMethodImplementation_stret x86_64
+/usr/lib/libobjc.A.dylib global _object_isClass
+/usr/lib/libobjc.A.dylib global _object_setClass
+/usr/lib/libobjc.A.dylib global _object_setInstanceVariable
+/usr/lib/libobjc.A.dylib global _object_setInstanceVariableWithStrongDefault
+/usr/lib/libobjc.A.dylib global _object_setIvar
+/usr/lib/libobjc.A.dylib global _object_setIvarWithStrongDefault
+/usr/lib/libobjc.A.dylib global _property_copyAttributeList
+/usr/lib/libobjc.A.dylib global _property_copyAttributeValue
+/usr/lib/libobjc.A.dylib global _property_getAttributes
+/usr/lib/libobjc.A.dylib global _property_getName
+/usr/lib/libobjc.A.dylib global _protocol_addMethodDescription
+/usr/lib/libobjc.A.dylib global _protocol_addProperty
+/usr/lib/libobjc.A.dylib global _protocol_addProtocol
+/usr/lib/libobjc.A.dylib global _protocol_conformsToProtocol
+/usr/lib/libobjc.A.dylib global _protocol_copyMethodDescriptionList
+/usr/lib/libobjc.A.dylib global _protocol_copyPropertyList
+/usr/lib/libobjc.A.dylib global _protocol_copyPropertyList2
+/usr/lib/libobjc.A.dylib global _protocol_copyProtocolList
+/usr/lib/libobjc.A.dylib global _protocol_getMethodDescription
+/usr/lib/libobjc.A.dylib global _protocol_getName
+/usr/lib/libobjc.A.dylib global _protocol_getProperty
+/usr/lib/libobjc.A.dylib global _protocol_isEqual
+/usr/lib/libobjc.A.dylib global _sel_getName
+/usr/lib/libobjc.A.dylib global _sel_getUid
+/usr/lib/libobjc.A.dylib global _sel_hash
+/usr/lib/libobjc.A.dylib global _sel_isEqual
+/usr/lib/libobjc.A.dylib global _sel_isMapped
+/usr/lib/libobjc.A.dylib global _sel_lookUpByName
+/usr/lib/libobjc.A.dylib global _sel_registerName
+/usr/lib/libobjc.A.dylib objc_class NSObject
+/usr/lib/libobjc.A.dylib objc_class Object
+/usr/lib/libobjc.A.dylib objc_class Protocol
+/usr/lib/libobjc.A.dylib objc_ivar NSObject.isa
+/usr/lib/libobjc.A.dylib objc_ivar Object.isa

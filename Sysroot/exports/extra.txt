@@ -1,0 +1,19 @@
+# Symbols that code built here binds to and no header of the sysroot
+# declares. Scripts/sysroot-exports.py puts each in the list of the library
+# that exports it on macOS.
+
+# What the linker binds lazy symbols through.
+dyld_stub_binder
+
+# What the compilers' code refers to by itself: constant strings, static
+# C++ objects' destructors and stack protection.
+___CFConstantStringClassReference
+___cxa_atexit
+___stack_chk_fail
+___stack_chk_guard
+
+# Swift's concurrency runtime declares this for itself.
+_dispatch_async_swift_job
+
+# swift-foundation declares this for itself.
+_dyld_image_path_containing_address
