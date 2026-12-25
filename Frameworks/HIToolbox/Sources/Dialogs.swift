@@ -413,4 +413,121 @@ public func updateDialog(_ dialog: OpaquePointer?, _ region: RgnHandle?) {
         drawItem(found, index + 1)
     }
 }
+
+// MARK: Changing the item list
+
+/// The whole dialog is to be drawn again, and its controls match its items.
+private func itemsChanged(_ found: DialogModel) {
+    syncControls(found)
+    guard let owner = windowModel(OpaquePointer(bitPattern: found.window)) else { return }
+    owner.window.port.perform(.erase, rect: owner.portBounds)
+    owner.window.invalidate(owner.portBounds)
+}
+
+private func append(_ items: [UInt8], to found: DialogModel, method: Int16) -> Bool {
+    guard let list = try? DialogItemList(bytes: items), let position = appendPosition(method: method),
+          (try? found.dialog.append(list, at: position)) != nil else { return false }
+    itemsChanged(found)
+    return true
+}
+
+/// AppendDITL: adds the items of an item list after the dialog's own,
+/// placed over the dialog, to its right, below it, or from one of its
+/// items, and widens or lengthens the dialog to hold them.
+@c(AppendDITL)
+public func appendDITL(_ dialog: OpaquePointer?, _ items: Handle?, _ method: Int16) {
+    guard let found = model(dialog), let items else { return }
+    _ = append(bytes(of: items), to: found, method: method)
+}
+
+/// AppendDialogItemList: AppendDITL with the 'DITL' of an ID.
+@c(AppendDialogItemList)
+public func appendDialogItemList(_ dialog: OpaquePointer?, _ id: Int16, _ method: Int16) -> Int16 {
+    guard let found = model(dialog) else { return parameterError }
+    guard let items = HIToolboxHeaders.GetResource(0x4449_544C, id) else { return -192 } // resNotFound
+    return append(bytes(of: items), to: found, method: method) ? noError : parameterError
+}
+
+/// ShortenDITL: takes items off the end of the dialog's list. The dialog
+/// keeps its size.
+@c(ShortenDITL)
+public func shortenDITL(_ dialog: OpaquePointer?, _ number: Int16) {
+    guard let found = model(dialog), (try? found.dialog.shorten(by: Int(number))) != nil else { return }
+    for address in found.forgetItems(past: found.dialog.count) {
+        if let gone = handle(at: address) { HIToolboxHeaders.DisposeHandle(gone) }
+    }
+    itemsChanged(found)
+}
+
+private func setBounds(_ bounds: GraphiteCore.Rect, of number: Int16, in found: DialogModel) {
+    guard var item = found.dialog.item(Int(number)) else { return }
+    let old = item.bounds
+    item.bounds = bounds
+    found.dialog.setItem(Int(number), to: item)
+    syncControls(found)
+    guard let owner = windowModel(OpaquePointer(bitPattern: found.window)) else { return }
+    owner.window.port.perform(.erase, rect: old)
+    owner.window.invalidate(old)
+    owner.window.invalidate(bounds)
+}
+
+/// MoveDialogItem: puts an item's upper-left corner at a place in the
+/// dialog; a control item's control goes with it.
+@c(MoveDialogItem)
+public func moveDialogItem(_ dialog: OpaquePointer?, _ number: Int16, _ horizontal: Int16, _ vertical: Int16) -> Int16 {
+    guard let found = model(dialog), let old = found.dialog.item(Int(number))?.bounds,
+          let bottom = Int16(exactly: Int(vertical) + old.height), let right = Int16(exactly: Int(horizontal) + old.width)
+    else { return parameterError }
+    setBounds(GraphiteCore.Rect(top: vertical, left: horizontal, bottom: bottom, right: right), of: number, in: found)
+    return noError
+}
+
+/// SizeDialogItem: gives an item a width and height, its upper-left
+/// corner staying; a control item's control is sized with it.
+@c(SizeDialogItem)
+public func sizeDialogItem(_ dialog: OpaquePointer?, _ number: Int16, _ width: Int16, _ height: Int16) -> Int16 {
+    guard let found = model(dialog), let old = found.dialog.item(Int(number))?.bounds, width >= 0, height >= 0,
+          let bottom = Int16(exactly: Int(old.top) + Int(height)), let right = Int16(exactly: Int(old.left) + Int(width))
+    else { return parameterError }
+    setBounds(GraphiteCore.Rect(top: old.top, left: old.left, bottom: bottom, right: right), of: number, in: found)
+    return noError
+}
+
+// MARK: Timeouts and event masks
+
+/// SetDialogTimeout: has ModalDialog choose an item once a number of
+/// seconds pass with no event; 0 seconds ends a countdown.
+@c(SetDialogTimeout)
+public func setDialogTimeout(_ dialog: OpaquePointer?, _ item: Int16, _ seconds: UInt32) -> Int32 {
+    guard let found = model(dialog) else { return Int32(parameterError) }
+    found.timeout = seconds == 0 ? nil : DialogTimeout(item: item, seconds: seconds, start: ClassicEventConversion.ticks)
+    return Int32(noError)
+}
+
+/// GetDialogTimeout: the countdown's item, its length and what is left
+/// of it; all 0 for a dialog with none.
+@c(GetDialogTimeout)
+public func getDialogTimeout(_ dialog: OpaquePointer?, _ item: UnsafeMutablePointer<Int16>?,
+                             _ seconds: UnsafeMutablePointer<UInt32>?, _ remaining: UnsafeMutablePointer<UInt32>?) -> Int32 {
+    guard let found = model(dialog) else { return Int32(parameterError) }
+    item?.pointee = found.timeout?.item ?? 0
+    seconds?.pointee = found.timeout?.seconds ?? 0
+    remaining?.pointee = found.timeout?.remaining(at: ClassicEventConversion.ticks) ?? 0
+    return Int32(noError)
+}
+
+/// SetModalDialogEventMask: the events ModalDialog asks for.
+@c(SetModalDialogEventMask)
+public func setModalDialogEventMask(_ dialog: OpaquePointer?, _ mask: UInt16) -> Int32 {
+    guard let found = model(dialog) else { return Int32(parameterError) }
+    found.eventMask = mask
+    return Int32(noError)
+}
+
+@c(GetModalDialogEventMask)
+public func getModalDialogEventMask(_ dialog: OpaquePointer?, _ output: UnsafeMutablePointer<UInt16>?) -> Int32 {
+    guard let found = model(dialog), let output else { return Int32(parameterError) }
+    output.pointee = found.eventMask
+    return Int32(noError)
+}
 #endif
