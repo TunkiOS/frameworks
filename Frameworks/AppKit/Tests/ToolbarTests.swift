@@ -92,6 +92,13 @@ func runToolbarTests() {
     check(item.label == "L" && item.title == "T", "the title is apart from the label")
     let copy = item.copy() as! NSToolbarItem
     check(copy !== item && copy.label == "L" && copy.itemIdentifier == item.itemIdentifier, "a copy")
+    // The class of a copy is the item's own, as macOS 27.0 gives it for each of these.
+    let kinds: [NSToolbarItem] = [NSMenuToolbarItem(itemIdentifier: NSToolbarItem.Identifier("menu")),
+                                  NSSharingServicePickerToolbarItem(itemIdentifier: NSToolbarItem.Identifier("share")),
+                                  NSSearchToolbarItem(itemIdentifier: NSToolbarItem.Identifier("search")),
+                                  NSToolbarItemGroup(itemIdentifier: NSToolbarItem.Identifier("group"))]
+    check(type(of: copy) == NSToolbarItem.self && kinds.allSatisfy { type(of: $0.copy() as AnyObject) == type(of: $0) && ($0.copy() as? NSToolbarItem)?.itemIdentifier == $0.itemIdentifier },
+          "a copy of an item has the item's class")
 
     let group = NSToolbarItemGroup(itemIdentifier: NSToolbarItem.Identifier("g"), titles: ["one", "two"], selectionMode: .selectOne,
                                    labels: ["L1", "L2"], target: nil, action: nil)
