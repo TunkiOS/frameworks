@@ -39,17 +39,63 @@ Rosetta, and reaches the other targets:
   have `c` where arm64 has `B` (`Tests/UnsignedIntegerTests.swift`,
   `Tests/PropertyAttributeTests.swift`), as the system's UIKit reports under
   Rosetta.
-- **iOS and its simulator** are compiled and linked, not run: an iOS program
-  does not start on a Mac (the system stops it as it is launched), and a
-  simulator program needs a simulator runtime, which was not installed where
-  this was written (`xcrun simctl list runtimes` was empty, so there was no
-  `dyld_sim` to load it). The test program and the header programs are built
-  against the framework for those targets, the Swift header tests compare the
-  compiler's diagnostics with the ones the SDK's UIKit gives, and the Swift 6
-  files are type-checked. Where a simulator is booted,
-  `FRAMEWORK_TEST_SIMULATOR=booted` runs the programs in it with this
-  framework in place of the system's; that path has not been run yet, so the
-  tests' expectations are still those of Mac Catalyst 27.0 alone.
+- **iOS** (`arm64-apple-ios18.0`) is compiled and linked, not run: an iOS
+  program does not start on a Mac (the system stops it as it is launched).
+  The test program and the header programs are built against the framework,
+  the Swift header tests compare the compiler's diagnostics with the ones the
+  SDK's UIKit gives, and the Swift 6 files are type-checked.
+- **The iOS simulator** runs the same test program and header programs, where
+  an iOS simulator runtime is installed:
+
+      Scripts/test-uikit-ios-simulator.sh [arm64|x86_64 ...]
+
+  It builds for `<arch>-apple-ios18.0-simulator` (the Mac's architecture
+  unless told), uses a booted iOS device or creates and boots one for the
+  newest runtime, and starts each program with `xcrun simctl spawn`, giving
+  the simulator's loader the build directory as `DYLD_FRAMEWORK_PATH`
+  (`simctl` hands a variable named `SIMCTL_CHILD_…` to the program without
+  the prefix). So every library that asks for UIKit, QuartzCore,
+  CoreLocation or CoreMotion by name gets the one built here.
+  `Tests/LoadedImageTests.swift` fails the program unless `UIView` comes
+  from the `UIKit.framework` beside it and no second UIKit or UIKitCore is
+  loaded with it. It checks that as the program starts and again after every
+  test but the last, on Mac Catalyst too. The last test reads document
+  properties' link metadata, which loads the system's Link Presentation:
+  - on Mac Catalyst 27.0 that library brings the system's UIKit, UIKitCore
+    and `libswiftUIKit` into the process beside this one (seen with
+    `DYLD_PRINT_LIBRARIES`), so no test may follow it; the test program
+    checks only that `UIView` is still this framework's afterwards;
+  - under `DYLD_FRAMEWORK_PATH` the test is not run, and the program prints
+    a line that says so. The experiment that can be made without a simulator,
+    the Mac Catalyst program started with `DYLD_FRAMEWORK_PATH` set to its
+    build directory, stops inside `dlopen` at that test with an uncaught
+    exception, `dlsym(…, _UIApplicationIsExtension): symbol not found`: a
+    system library was given this UIKit and looked up a private symbol in
+    it. With the test left out, that program passes with one UIKit loaded
+    from start to end.
+
+  The second check found a test that had passed only because it ran after
+  the system's UIKit was loaded: the `UIPopoverControllerDelegate` protocol
+  was the system's, and this framework did not have it
+  (`Sources/UIPopoverControllerDelegate.m` now does). Mac Catalyst still
+  loads the system's QuartzCore beside the one built here from the start,
+  since system libraries ask for it by path and that run sets no
+  `DYLD_FRAMEWORK_PATH`.
+
+  CI runs the script in both iOS jobs, whose image lists iOS 27 runtimes:
+  arm64 must run there, and x86_64 runs translated if the image's simulator
+  starts an x86_64 program (the script tries a small one first).
+  It exits with 69 where there is no runtime, or none for an architecture
+  that was asked for. No runtime is the state of the Mac this was written
+  on (Xcode 27.3 with `xcrun simctl list runtimes` empty), so no simulator
+  run has been seen at all: whether the simulator's own libraries start over
+  this UIKit under `DYLD_FRAMEWORK_PATH` is not known, and the tests'
+  expectations are still those of Mac Catalyst 27.0 alone. What that Mac
+  shows without a runtime: a simulator program started directly stops in the
+  host's loader with `DYLD_ROOT_PATH not set for simulator program`; with
+  `DYLD_ROOT_PATH` set to the simulator SDK it stops with `dyld_sim file
+  could not be opened` (the SDK has stubs and no loader; `dyld_sim` comes
+  with a runtime); and `simctl` can create no device to spawn it in.
 - **`Scripts/test-uikit-abi.sh <target>`** compares the build with the SDK's
   declarations and exports and fails on a difference that
   `Tests/ABI/known-gaps-ios.txt` or `known-gaps-maccatalyst.txt` does not

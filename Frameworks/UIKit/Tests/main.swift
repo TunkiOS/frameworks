@@ -1,5 +1,6 @@
 import Foundation
 
+runLoadedImageTests("at the start")
 runResponderTests()
 runEventTests()
 runTouchTests()
@@ -114,8 +115,6 @@ MainActor.assumeIsolated {
 // Before the system's UIKit is loaded, whose string drawing categories would take over.
 runNaturalAlignmentDrawingTests()
 runTextFieldDrawingTests()
-// Last, because it loads the system's UIKit.
-runDocumentMetadataTests()
 runCollectionArchivingTests()
 runPopUpMenuAccessoryTests()
 runIndexPathFocusUpdateContextTests()
@@ -146,5 +145,17 @@ runSearchArchivingTests()
 MainActor.assumeIsolated { runUnsignedIntegerTests() }
 MainActor.assumeIsolated { runListContentReflectionTests() }
 MainActor.assumeIsolated { runTextFormattingAvailabilityTests() }
+// Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
+// Presentation, which needs a UIKit of its own: add tests above this line.
+runLoadedImageTests("after the tests")
+if loaderSubstitutesBuiltFrameworks {
+    // The loader would give this UIKit to what the system's Link Presentation loads. On Mac Catalyst 27.0
+    // the program is then stopped inside dlopen: a system library looks up _UIApplicationIsExtension in
+    // UIKit, finds none in this one, and raises an exception nothing can catch.
+    print("not run: document properties' link metadata, since DYLD_FRAMEWORK_PATH gives the system's Link Presentation this UIKit")
+} else {
+    runDocumentMetadataTests()
+    runLoadedImageTestsAfterLinkPresentation()
+}
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
