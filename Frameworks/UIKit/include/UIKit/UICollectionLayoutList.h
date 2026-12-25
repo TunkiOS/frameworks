@@ -127,7 +127,7 @@ API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR 
 
 /// Filling in list sections.
 @interface NSCollectionLayoutSection (UICollectionLayoutListSection)
-/// Gives a section made by the class factory the list's group, insets and boundary items.
+/// Gives a section made by the class factory the list's insets and boundary items.
 - (void)_compatApplyListConfiguration:(UICollectionLayoutListConfiguration *)configuration layoutEnvironment:(id<NSCollectionLayoutEnvironment>)layoutEnvironment NS_SWIFT_NAME(_compatApplyListConfiguration(_:layoutEnvironment:));
 @end
 

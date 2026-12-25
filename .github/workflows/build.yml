@@ -326,6 +326,28 @@ jobs:
           Scripts/test-appkit-color-palette.sh
           Scripts/test-appkit-color-effects.sh
 
+      # The classes AppKit and UIKit share, in the framework under both: its tests as a macOS and as a Mac
+      # Catalyst program, with this repository's UIFoundation and with the system's, and the record of where
+      # the system keeps each class.
+      - name: Test UIFoundation
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-uifoundation.sh
+
+      # The collection classes AppKit and UIKit share, the same way.
+      - name: Test CollectionViewCore
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-shared-framework.sh CollectionViewCore
+
+      # The constraint classes AppKit and UIKit share, the same way.
+      - name: Test CoreAutoLayout
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-shared-framework.sh CoreAutoLayout
+
+      # AppKit's, UIKit's and the lower frameworks' headers declare each shared class alike.
+      - name: Check the shared classes' headers
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/check-shared-class-headers.py
+
       # AppKit is one binary for macOS and Mac Catalyst: its headers must compile for Catalyst too.
       - name: Test AppKit as a Mac Catalyst program sees it
         if: matrix.artifact == 'macos-arm64'

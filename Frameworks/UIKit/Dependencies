@@ -2,3 +2,6 @@ UIKitPrivate
 QuartzCore
 CoreLocation
 CoreMotion
+UIFoundation
+CollectionViewCore
+CoreAutoLayout

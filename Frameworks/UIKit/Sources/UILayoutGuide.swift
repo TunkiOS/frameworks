@@ -82,8 +82,8 @@ func constraintsNaming(_ item: AnyObject, horizontal: Bool, from start: UIView?)
     var holder = start
     while let view = holder {
         for constraint in view.constraints {
-            let sides = referencedItems(constraint.firstItem, constraint.firstNumberValue)
-                + referencedItems(constraint.secondItem, constraint.secondNumberValue)
+            let sides = referencedItems(constraint.firstSideItem, constraint.firstNumberValue)
+                + referencedItems(constraint.secondSideItem, constraint.secondNumberValue)
             guard sides.contains(where: { $0 === item }) else { continue }
             let number = constraint.firstNumberValue == anchorDifferenceAttribute ? constraint.secondNumberValue : constraint.firstNumberValue
             if [1, 2, 5, 6, 7, 9, 13, 14, 17, 18, 19].contains(number) == horizontal { found.append(constraint) }

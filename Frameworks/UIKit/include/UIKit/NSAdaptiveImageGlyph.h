@@ -5,7 +5,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// A picture that sits in text like a character, drawn at the text's size. Its content is an image in the adaptive
-/// image glyph format, whose layout is not published; no content is accepted here, so making one gives nil.
+/// image glyph format, whose layout is not published. The class is UIFoundation's, which accepts no content: making a
+/// glyph gives nil, whatever the SDK's nullability says.
 NS_SWIFT_SENDABLE
 API_AVAILABLE(ios(18.0), macCatalyst(18.0))
 @interface NSAdaptiveImageGlyph : NSObject <NSCopying, NSSecureCoding, CTAdaptiveImageProviding>

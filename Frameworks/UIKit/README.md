@@ -288,6 +288,10 @@ What the library must keep to:
   anchor forms, the visual format language), `NSLayoutAnchor` and its axis and
   dimension kinds, `UILayoutGuide`, and `UIView`'s constraints, hugging and
   compression resistance, intrinsic and fitting sizes and alignment rects.
+  The constraint and the anchors are
+  [CoreAutoLayout](../CoreAutoLayout/README.md)'s classes, the framework
+  under UIKit and AppKit that UIKit re-exports; the solver, the guides and
+  the reading of the visual format are UIKit's.
   A Cassowary solver lays out a whole view tree at once, left to right only.
   Ambiguity is not detected (`hasAmbiguousLayout` is NO, and
   `exerciseAmbiguityInLayout` does nothing), and a stack view's own
@@ -457,7 +461,10 @@ What the library must keep to:
   a font asked for with no trait collection here.
 - `NSParagraphStyle`, `NSMutableParagraphStyle` and `NSTextTab`: every
   property, the twelve default tab stops, adding and removing stops, copying,
-  equality and archiving.
+  equality and archiving. These, `NSShadow`, `NSStringDrawingContext` and
+  `NSAdaptiveImageGlyph` are implemented once, in `Frameworks/UIFoundation`,
+  which UIKit links and re-exports as the system's UIKit does; AppKit uses
+  the same classes.
 - `UILabel`: text and attributed text (the label's font, color and alignment
   fill in what the attributes leave out), number of lines, line break mode,
   sizes (`sizeThatFits:`, `intrinsicContentSize`, `textRectForBounds:limitedToNumberOfLines:`,
@@ -640,7 +647,10 @@ What the library must keep to:
   on a value read from it is asked without setting the value back, and keeps
   a copy of what it is given. Expanding and collapsing by the user is not
   written.
-- Diffable data sources: `NSDiffableDataSourceSnapshot`,
+- Diffable data sources: `NSDiffableDataSourceSnapshot` (the class is
+  [CollectionViewCore](../CollectionViewCore/README.md)'s, the framework
+  under UIKit and AppKit that UIKit re-exports, as are the description
+  classes of a compositional layout above),
   `NSDiffableDataSourceSectionSnapshot`, `UITableViewDiffableDataSource` and
   `UICollectionViewDiffableDataSource`, both as the Objective-C classes (the
   Swift `…Reference` classes) and as the Swift overlay's generic types in
@@ -1985,10 +1995,11 @@ UIKit's overlay cannot declare it without a dependency cycle. Measured at
   `NSTextEncapsulationAttributeName`. On Mac Catalyst the two for text
   encapsulation come from UIKit and the other eight from AppKit. The SDK
   keeps the eight in UIFoundation, a private framework under UIKit and
-  AppKit that both re-export, and the two in UIKitCore. This repository has
-  no UIFoundation: UIKit itself defines the classes and constants it has of
-  them (seven of the ten). Six of `SwiftUI_SPI`'s Objective-C sources also
-  include `UIKit/UIKit.h`.
+  AppKit that both re-export, and the two in UIKitCore. This repository's
+  UIFoundation (`Frameworks/UIFoundation`) holds four of the eight so far:
+  the two paragraph styles, `NSStringDrawingContext` and
+  `NSAdaptiveImageGlyph`. UIKit itself defines the others it has of the ten.
+  Six of `SwiftUI_SPI`'s Objective-C sources also include `UIKit/UIKit.h`.
 - The system has no such cycle: a process that loads SwiftUICore alone gets
   UIFoundation and AttributeGraph with it, and neither UIKit nor SwiftUI. A
   process that links only UIKit has SwiftUICore and SwiftUI loaded.

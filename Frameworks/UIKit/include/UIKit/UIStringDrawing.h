@@ -33,6 +33,12 @@ API_AVAILABLE(macos(10.11), ios(6.0), tvos(9.0), watchos(2.0), visionos(1.0))
 @property (nonatomic, readonly) CGRect totalBounds;
 @end
 
+/// What string drawing writes into a context, which UIFoundation implements.
+@interface NSStringDrawingContext (UIFoundationResults)
+/// Records the scale and the rectangle of a measuring or drawing.
+- (void)_compatRecordScaleFactor:(CGFloat)scaleFactor totalBounds:(CGRect)totalBounds;
+@end
+
 /// Measuring and drawing a string, in the current context, from attributes in a dictionary.
 @interface NSString (UIStringDrawing)
 /// The size of the string in one line, in the attributes' font.

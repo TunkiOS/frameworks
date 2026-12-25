@@ -65,6 +65,12 @@ typedef NS_OPTIONS(NSInteger, NSStringDrawingOptions) {
 @property (readonly) CGRect totalBounds;
 @end
 
+/// What string drawing writes into a context, which UIFoundation implements.
+@interface NSStringDrawingContext (UIFoundationResults)
+/// Records the scale and the rectangle of a measuring or drawing.
+- (void)_compatRecordScaleFactor:(CGFloat)scaleFactor totalBounds:(CGRect)totalBounds;
+@end
+
 /// Drawing and measuring with a context.
 @interface NSString (NSExtendedStringDrawing)
 /// Draws the string in the rectangle, shrinking it as the context allows.

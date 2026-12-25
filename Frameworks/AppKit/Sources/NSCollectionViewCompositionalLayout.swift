@@ -2,8 +2,8 @@
 import AppKitPrivate
 import Foundation
 
-// A compositional layout: the parts it is described with
-// (NSCollectionLayoutParts.m) are read into the model of AppKitPrivate, which
+// A compositional layout: the parts it is described with, which
+// CollectionViewCore implements, are read into the model of AppKitPrivate, which
 // works out every frame; each frame's origin and size are rounded to the
 // screen's pixels, and the frames are handed out as attributes.
 
@@ -239,16 +239,15 @@ extension NSCollectionViewCompositionalLayout {
 
     /// The model of a group.
     @nonobjc static func group(_ g: NSCollectionLayoutGroup) -> CompositionalGroup {
-        let kind = (g.value(forKey: "appKitGroupKind") as? Int) ?? 0
-        let count = (g.value(forKey: "appKitGroupCount") as? Int) ?? 0
+        let kind = g._compatArrangement
+        // AppKit's groups with a count divide their length equally among that many copies of the item.
+        let count = g._compatCount
         var model = CompositionalGroup(item: item(g), kind: kind == 1 ? .vertical : kind == 2 ? .custom : .horizontal,
                                        subitems: g.subitems.map(element(_:)), count: count > 0 ? count : nil,
                                        interItemSpacing: spacing(g.interItemSpacing))
-        if kind == 2, let provider = g.value(forKey: "appKitItemProvider") as AnyObject? {
-            typealias Provider = @convention(block) (any NSCollectionLayoutEnvironment) -> [NSCollectionLayoutGroupCustomItem]
-            let block = unsafeBitCast(provider, to: Provider.self)
+        if kind == 2, let provider = g._compatItemProvider {
             model.customFrames = { size in
-                block(CompositionalEnvironment(size: size.size)).map {
+                provider(CompositionalEnvironment(size: size.size)).map {
                     CompositionalCustomFrame(frame: LayoutRect($0.frame), zIndex: $0.zIndex)
                 }
             }
@@ -264,8 +263,7 @@ extension NSCollectionViewCompositionalLayout {
 
     /// The model of a section.
     @nonobjc static func section(_ s: NSCollectionLayoutSection) -> CompositionalSection {
-        let g = s.value(forKey: "appKitGroup") as! NSCollectionLayoutGroup
-        var model = CompositionalSection(group: group(g))
+        var model = CompositionalSection(group: group(s._compatGroup))
         model.contentInsets = insets(s.contentInsets)
         model.interGroupSpacing = Double(s.interGroupSpacing)
         model.orthogonal = s.orthogonalScrollingBehavior != .none

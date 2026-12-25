@@ -387,10 +387,28 @@ extension Foundation.AttributedString.AdaptiveImageGlyph {
   /// The Swift value of an image glyph, with the same image data.
   public init(_ nsAdaptiveImageGlyph: NSAdaptiveImageGlyph) { self.init(imageContent: nsAdaptiveImageGlyph.imageContent) }
 }
+/// Whether image content makes a glyph. `-[NSAdaptiveImageGlyph initWithImageContent:]` gives nil for content that
+/// makes none, though the SDK's header says it gives an object, so Swift cannot ask an imported initializer.
+@available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+private func makesAdaptiveImageGlyph(_ content: Foundation.Data) -> Swift.Bool {
+  typealias Initializer = @convention(c) (Unmanaged<AnyObject>, Selector, NSData) -> Unmanaged<AnyObject>?
+  let selector = #selector(NSAdaptiveImageGlyph.init(imageContent:))
+  guard let allocated = NSAdaptiveImageGlyph.perform(NSSelectorFromString("alloc")),
+        let implementation = class_getMethodImplementation(NSAdaptiveImageGlyph.self, selector) else { return false }
+  // The initializer takes over the reference `alloc` gave and gives back one of its own, or nil.
+  guard let made = unsafeBitCast(implementation, to: Initializer.self)(allocated, selector, content as NSData) else { return false }
+  made.release()
+  return true
+}
 @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
 extension NSAdaptiveImageGlyph {
   /// The Objective-C object of an image glyph, with the same image data.
-  convenience public init(_ adaptiveImageGlypth: Foundation.AttributedString.AdaptiveImageGlyph) { self.init(imageContent: adaptiveImageGlypth.imageContent) }
+  /// QUIRK: content that makes no glyph stops the program, as the system's does with a failed assertion;
+  /// observed with four bytes that are no image on Mac Catalyst 27.0, pinned by SharedClassTests.
+  convenience public init(_ adaptiveImageGlypth: Foundation.AttributedString.AdaptiveImageGlyph) {
+    precondition(makesAdaptiveImageGlyph(adaptiveImageGlypth.imageContent), "the image content makes no adaptive image glyph")
+    self.init(imageContent: adaptiveImageGlypth.imageContent)
+  }
 }
 @available(macOS 15.0, iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
 extension Foundation.AttributeScopes.UIKitAttributes {
@@ -409,6 +427,8 @@ extension Foundation.AttributeScopes.UIKitAttributes {
       get { .character("\u{FFFC}") }
     }
     /// The Objective-C object of a glyph.
+    /// QUIRK: content that makes no glyph stops the program here too, and throws nothing; observed by converting an
+    /// attributed string whose glyph is four bytes that are no image on Mac Catalyst 27.0, pinned by SharedClassTests.
     public static func objectiveCValue(for value: Foundation.AttributedString.AdaptiveImageGlyph) throws -> NSAdaptiveImageGlyph { NSAdaptiveImageGlyph(value) }
     /// The Swift value of a glyph object.
     public static func value(for object: NSAdaptiveImageGlyph) throws -> Foundation.AttributedString.AdaptiveImageGlyph { Value(object) }

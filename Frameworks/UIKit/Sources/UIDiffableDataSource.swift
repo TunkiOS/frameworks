@@ -30,189 +30,32 @@ func raiseSnapshotError(_ error: SnapshotError, _ name: String) {
     NSException(name: .internalInconsistencyException, reason: "\(name): \(reason)", userInfo: nil).raise()
 }
 
-@objc @implementation
+// The snapshot of a whole data source is CollectionViewCore's class. The data sources here work on
+// UIKitPrivate's model of one, read from a snapshot's sections, items and marks and written back the same
+// way.
 extension NSDiffableDataSourceSnapshotReference {
-    @nonobjc final var model = SnapshotModel<IdentifierKey, IdentifierKey>()
-
-    /// An empty snapshot.
-    @objc override init() {
-        super.init()
-    }
-
-    /// A copy with the same sections, items and marks.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
-        let copy = NSDiffableDataSourceSnapshotReference()
-        copy.model = model
-        return copy
-    }
-
-    /// How many items there are in all sections.
-    @objc var numberOfItems: Int { model.numberOfItems }
-
-    /// How many sections there are.
-    @objc var numberOfSections: Int { model.numberOfSections }
-
-    /// The sections, in order.
-    @objc var sectionIdentifiers: [Any] { model.sections.map(\.object) }
-
-    /// Every item, section after section.
-    @objc var itemIdentifiers: [Any] { model.items.map(\.object) }
-
-    /// The sections marked to be shown again.
-    @objc var reloadedSectionIdentifiers: [Any] { model.reloadedSections.map(\.object) }
-
-    /// The items marked to be shown again.
-    @objc var reloadedItemIdentifiers: [Any] { model.reloadedItems.map(\.object) }
-
-    /// The items marked to have their cells configured again.
-    @objc var reconfiguredItemIdentifiers: [Any] { model.reconfiguredItems.map(\.object) }
-
-    /// How many items a section has; raises for a section the snapshot lacks.
-    @objc(numberOfItemsInSection:) func numberOfItems(inSection sectionIdentifier: Any) -> Int {
-        itemIdentifiersInSection(withIdentifier: sectionIdentifier).count
-    }
-
-    /// The items of a section, in order; raises for a section the snapshot lacks.
-    @objc(itemIdentifiersInSectionWithIdentifier:) func itemIdentifiersInSection(withIdentifier sectionIdentifier: Any) -> [Any] {
-        guard let items = model.items(in: identifierKey(sectionIdentifier)) else {
-            raiseSnapshotError(.missingSection, "NSDiffableDataSourceSnapshot")
-            return []
+    @nonobjc var model: SnapshotModel<IdentifierKey, IdentifierKey> {
+        get {
+            var model = SnapshotModel<IdentifierKey, IdentifierKey>()
+            // What a snapshot holds is unique, and its marks may name what it no longer holds: those are left out.
+            try? model.appendSections(sectionIdentifiers.map(identifierKey))
+            for section in sectionIdentifiers {
+                try? model.appendItems(itemIdentifiersInSection(withIdentifier: section).map(identifierKey), to: identifierKey(section))
+            }
+            for section in reloadedSectionIdentifiers { try? model.reloadSections([identifierKey(section)]) }
+            for item in reloadedItemIdentifiers { try? model.reloadItems([identifierKey(item)]) }
+            for item in reconfiguredItemIdentifiers { try? model.reconfigureItems([identifierKey(item)]) }
+            return model
         }
-        return items.map(\.object)
-    }
-
-    /// The section holding an item, or nil.
-    @objc(sectionIdentifierForSectionContainingItemIdentifier:)
-    func sectionIdentifier(forSectionContainingItemIdentifier itemIdentifier: Any) -> Any? {
-        model.section(containing: identifierKey(itemIdentifier))?.object
-    }
-
-    /// Where an item is among all items, or NSNotFound.
-    @objc(indexOfItemIdentifier:) func index(ofItemIdentifier itemIdentifier: Any) -> Int {
-        model.items.firstIndex(of: identifierKey(itemIdentifier)) ?? NSNotFound
-    }
-
-    /// Where a section is, or NSNotFound.
-    @objc(indexOfSectionIdentifier:) func index(ofSectionIdentifier sectionIdentifier: Any) -> Int {
-        model.sections.firstIndex(of: identifierKey(sectionIdentifier)) ?? NSNotFound
-    }
-
-    /// Adds items at the end of the last section.
-    @objc(appendItemsWithIdentifiers:) func appendItems(withIdentifiers identifiers: [Any]) {
-        change { model throws(SnapshotError) in try model.appendItems(identifiers.map(identifierKey)) }
-    }
-
-    /// Adds items at the end of a section.
-    @objc(appendItemsWithIdentifiers:intoSectionWithIdentifier:)
-    func appendItems(withIdentifiers identifiers: [Any], intoSectionWithIdentifier sectionIdentifier: Any) {
-        change { model throws(SnapshotError) in try model.appendItems(identifiers.map(identifierKey), to: identifierKey(sectionIdentifier)) }
-    }
-
-    /// Puts items just before an item.
-    @objc(insertItemsWithIdentifiers:beforeItemWithIdentifier:)
-    func insertItems(withIdentifiers identifiers: [Any], beforeItemWithIdentifier itemIdentifier: Any) {
-        change { model throws(SnapshotError) in
-            try model.insertItems(identifiers.map(identifierKey), next: identifierKey(itemIdentifier), after: false)
-        }
-    }
-
-    /// Puts items just after an item.
-    @objc(insertItemsWithIdentifiers:afterItemWithIdentifier:)
-    func insertItems(withIdentifiers identifiers: [Any], afterItemWithIdentifier itemIdentifier: Any) {
-        change { model throws(SnapshotError) in
-            try model.insertItems(identifiers.map(identifierKey), next: identifierKey(itemIdentifier), after: true)
-        }
-    }
-
-    /// Takes items out; ones the snapshot lacks are passed over.
-    @objc(deleteItemsWithIdentifiers:) func deleteItems(withIdentifiers identifiers: [Any]) {
-        model.deleteItems(identifiers.map(identifierKey))
-    }
-
-    /// Takes every section and item out.
-    @objc func deleteAllItems() {
-        model.deleteAllItems()
-    }
-
-    /// Moves an item just before another.
-    @objc(moveItemWithIdentifier:beforeItemWithIdentifier:)
-    func moveItem(withIdentifier fromIdentifier: Any, beforeItemWithIdentifier toIdentifier: Any) {
-        change { model throws(SnapshotError) in try model.moveItem(identifierKey(fromIdentifier), next: identifierKey(toIdentifier), after: false) }
-    }
-
-    /// Moves an item just after another.
-    @objc(moveItemWithIdentifier:afterItemWithIdentifier:)
-    func moveItem(withIdentifier fromIdentifier: Any, afterItemWithIdentifier toIdentifier: Any) {
-        change { model throws(SnapshotError) in try model.moveItem(identifierKey(fromIdentifier), next: identifierKey(toIdentifier), after: true) }
-    }
-
-    /// Marks items to be shown again when the snapshot is applied.
-    @objc(reloadItemsWithIdentifiers:) func reloadItems(withIdentifiers identifiers: [Any]) {
-        change { model throws(SnapshotError) in try model.reloadItems(identifiers.map(identifierKey)) }
-    }
-
-    /// Marks items to have their cells configured again when the snapshot is applied.
-    @objc(reconfigureItemsWithIdentifiers:) func reconfigureItems(withIdentifiers identifiers: [Any]) {
-        change { model throws(SnapshotError) in try model.reconfigureItems(identifiers.map(identifierKey)) }
-    }
-
-    /// Adds sections at the end.
-    @objc(appendSectionsWithIdentifiers:) func appendSections(withIdentifiers sectionIdentifiers: [Any]) {
-        change { model throws(SnapshotError) in try model.appendSections(sectionIdentifiers.map(identifierKey)) }
-    }
-
-    /// Puts sections just before a section.
-    @objc(insertSectionsWithIdentifiers:beforeSectionWithIdentifier:)
-    func insertSections(withIdentifiers sectionIdentifiers: [Any], beforeSectionWithIdentifier toSectionIdentifier: Any) {
-        change { model throws(SnapshotError) in
-            try model.insertSections(sectionIdentifiers.map(identifierKey), next: identifierKey(toSectionIdentifier), after: false)
-        }
-    }
-
-    /// Puts sections just after a section.
-    @objc(insertSectionsWithIdentifiers:afterSectionWithIdentifier:)
-    func insertSections(withIdentifiers sectionIdentifiers: [Any], afterSectionWithIdentifier toSectionIdentifier: Any) {
-        change { model throws(SnapshotError) in
-            try model.insertSections(sectionIdentifiers.map(identifierKey), next: identifierKey(toSectionIdentifier), after: true)
-        }
-    }
-
-    /// Takes sections out, with their items.
-    @objc(deleteSectionsWithIdentifiers:) func deleteSections(withIdentifiers sectionIdentifiers: [Any]) {
-        model.deleteSections(sectionIdentifiers.map(identifierKey))
-    }
-
-    /// Moves a section just before another.
-    @objc(moveSectionWithIdentifier:beforeSectionWithIdentifier:)
-    func moveSection(withIdentifier fromSectionIdentifier: Any, beforeSectionWithIdentifier toSectionIdentifier: Any) {
-        change { model throws(SnapshotError) in
-            try model.moveSection(identifierKey(fromSectionIdentifier), next: identifierKey(toSectionIdentifier), after: false)
-        }
-    }
-
-    /// Moves a section just after another.
-    @objc(moveSectionWithIdentifier:afterSectionWithIdentifier:)
-    func moveSection(withIdentifier fromSectionIdentifier: Any, afterSectionWithIdentifier toSectionIdentifier: Any) {
-        change { model throws(SnapshotError) in
-            try model.moveSection(identifierKey(fromSectionIdentifier), next: identifierKey(toSectionIdentifier), after: true)
-        }
-    }
-
-    /// Marks sections to be shown again when the snapshot is applied.
-    @objc(reloadSectionsWithIdentifiers:) func reloadSections(withIdentifiers sectionIdentifiers: [Any]) {
-        change { model throws(SnapshotError) in try model.reloadSections(sectionIdentifiers.map(identifierKey)) }
-    }
-}
-
-extension NSDiffableDataSourceSnapshotReference {
-    /// Makes a change to a copy of the model, keeping it only when the change succeeds; raises otherwise.
-    @nonobjc func change(_ body: (inout SnapshotModel<IdentifierKey, IdentifierKey>) throws(SnapshotError) -> Void) {
-        var copy = model
-        do {
-            try body(&copy)
-            model = copy
-        } catch {
-            raiseSnapshotError(error, "NSDiffableDataSourceSnapshot")
+        set {
+            deleteAllItems()
+            appendSections(withIdentifiers: newValue.sections.map(\.object))
+            for section in newValue.sections {
+                appendItems(withIdentifiers: (newValue.items(in: section) ?? []).map(\.object), intoSectionWithIdentifier: section.object)
+            }
+            reloadSections(withIdentifiers: newValue.reloadedSections.map(\.object))
+            reloadItems(withIdentifiers: newValue.reloadedItems.map(\.object))
+            reconfigureItems(withIdentifiers: newValue.reconfiguredItems.map(\.object))
         }
     }
 }

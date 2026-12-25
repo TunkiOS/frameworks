@@ -1,0 +1,5 @@
+module UIFoundationHeaders {
+    umbrella header "UIFoundation/UIFoundation.h"
+    export *
+    module * { export * }
+}

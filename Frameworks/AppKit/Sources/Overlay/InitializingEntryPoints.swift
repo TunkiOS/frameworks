@@ -143,15 +143,35 @@ extension NSColor {
     }
 }
 
+/// What `-[NSAdaptiveImageGlyph initWithImageContent:]` is called as here: the SDK's header says it gives an
+/// object, and it gives nil for content that makes no glyph, which Swift cannot ask of an imported initializer.
+private typealias GlyphInitializer = @convention(c) (Unmanaged<AnyObject>, Selector, NSData) -> Unmanaged<AnyObject>?
+
+/// A glyph of image content, or nil when the content makes none.
+@available(macOS 15.0, *)
+func adaptiveImageGlyph(of content: Data) -> NSAdaptiveImageGlyph? {
+    let selector = #selector(NSAdaptiveImageGlyph.init(imageContent:))
+    guard let allocated = NSAdaptiveImageGlyph.perform(NSSelectorFromString("alloc")),
+          let implementation = class_getMethodImplementation(NSAdaptiveImageGlyph.self, selector) else { return nil }
+    // The initializer takes over the reference `alloc` gave and gives back one of its own, or nil.
+    return unsafeBitCast(implementation, to: GlyphInitializer.self)(allocated, selector, content as NSData)?.takeRetainedValue() as? NSAdaptiveImageGlyph
+}
+
+/// What the program stops with when a glyph is asked of content that makes none.
+let noAdaptiveImageGlyphMessage = "the image content makes no adaptive image glyph"
+
 @available(macOS 15.0, *)
 extension NSAdaptiveImageGlyph {
+    /// Stops the program for content that makes no glyph, as `NSAdaptiveImageGlyph(_:)` does.
     @usableFromInline @_silgen_name("$sSo20NSAdaptiveImageGlyphC6AppKitEyAB10Foundation16AttributedStringV8CoreTextE08AdaptivebC0Vcfc")
     __consuming func _initializing(_ glyph: __owned AttributedString.AdaptiveImageGlyph) -> NSAdaptiveImageGlyph {
-        typealias Initializer = @convention(c) (Unmanaged<AnyObject>, Selector, NSData) -> Unmanaged<AnyObject>
-        let content = glyph.imageContent as NSData
-        return initializeAllocated(self, #selector(NSAdaptiveImageGlyph.init(imageContent:))) { implementation, receiver, selector in
-            unsafeBitCast(implementation, to: Initializer.self)(receiver, selector, content)
+        let selector = #selector(NSAdaptiveImageGlyph.init(imageContent:))
+        let implementation = class_getMethodImplementation(object_getClass(self), selector)!
+        // The initializer consumes the reference passed here; the caller's own goes when this returns.
+        guard let made = unsafeBitCast(implementation, to: GlyphInitializer.self)(Unmanaged.passRetained(self), selector, glyph.imageContent as NSData) else {
+            preconditionFailure(noAdaptiveImageGlyphMessage)
         }
+        return unsafeDowncast(made.takeRetainedValue(), to: NSAdaptiveImageGlyph.self)
     }
 }
 

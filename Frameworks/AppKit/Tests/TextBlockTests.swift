@@ -32,7 +32,13 @@ func runTextBlockTests() {
     check(copy.textLists.first === list && copy.headerLevel == 2 && copy.baseWritingDirection == .rightToLeft && copy == style, "copies keep the new values")
     let taken = NSMutableParagraphStyle()
     taken.setParagraphStyle(style)
-    check(taken == style && taken.tabStops.count == 2, "setParagraphStyle takes everything")
+    check(taken.textLists.first === list && taken.headerLevel == 2 && taken.baseWritingDirection == .rightToLeft && taken.tabStops.map(\.location) == [100, 10],
+          "setParagraphStyle takes everything")
+    // QUIRK: the style then has an array of blocks, an empty one here, and a style that was given none is not
+    // equal to it; observed on macOS 27.0, pinned for the shared class by UIFoundation's ParagraphStyleTests.
+    check(taken != style && taken.textBlocks.isEmpty, "a style that took another's values is not equal to one without blocks")
+    style.textBlocks = []
+    check(taken == style, "and is equal to it once that one has an array of blocks")
     // Tabs
     let right = NSTextTab(type: .rightTabStopType, location: 5)
     check(right.alignment == .right && right.tabStopType == .rightTabStopType && right.options.isEmpty, "QUIRK: a right stop")

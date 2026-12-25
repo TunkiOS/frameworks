@@ -187,9 +187,20 @@ API_AVAILABLE(macos(10.7), ios(6.0), tvos(9.0)) API_UNAVAILABLE(watchos)
 - (instancetype)initWithFirstItem:(nullable id)item1 attribute:(NSInteger)attr1 relation:(NSInteger)relation secondItem:(nullable id)item2 attribute:(NSInteger)attr2 multiplier:(CGFloat)multiplier constant:(CGFloat)c NS_DESIGNATED_INITIALIZER;
 - (instancetype)init NS_UNAVAILABLE;
 
+/// The first item as the layout reads it: the two anchors of a distance, in an array, where `firstItem` is nil. For the framework's own use.
+@property (nullable, readonly) id _compatFirstItem;
+/// The second item as the layout reads it. For the framework's own use.
+@property (nullable, readonly) id _compatSecondItem;
+/// The first attribute as the layout reads it: `NSIntegerMin` for a distance. For the framework's own use.
+@property (readonly) NSInteger _compatFirstAttribute;
+/// The second attribute as the layout reads it. For the framework's own use.
+@property (readonly) NSInteger _compatSecondAttribute;
+/// The view that holds the constraint, which is active while there is one; a view sets it as it takes or gives up the constraint. For the framework's own use.
+@property (nullable, weak, setter=_compatSetInstalledView:) id _compatInstalledView;
+
 @end
 
-/// The factory method of constraints, declared apart because it is written in Objective-C.
+/// The factory method of constraints.
 @interface NSLayoutConstraint (UIKitConstraintFactory)
 /// Makes one constraint from its parts.
 + (instancetype)constraintWithItem:(id)view1 attribute:(NSLayoutAttribute)attr1 relatedBy:(NSLayoutRelation)relation toItem:(nullable id)view2 attribute:(NSLayoutAttribute)attr2 multiplier:(CGFloat)multiplier constant:(CGFloat)c API_AVAILABLE(macos(10.7), ios(6.0), tvos(9.0));

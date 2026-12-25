@@ -167,6 +167,10 @@ What the library must keep to:
   `NSMutableAttributedString` fix-ups, alignment and writing direction setters.
   The formats are read and written by `AppKitPrivate`. Word, Word XML,
   OpenDocument and web archive documents are not read or written.
+- `NSParagraphStyle`, `NSTextTab`, `NSShadow`, `NSStringDrawingContext` and
+  `NSAdaptiveImageGlyph` are implemented once, in `Frameworks/UIFoundation`,
+  which AppKit links and re-exports as the system's AppKit does; UIKit uses
+  the same classes.
 - `NSParagraphStyle`: tab stops (`NSTextTab`), writing direction,
   hyphenation, tightening, header level, text lists and text blocks as
   state. `NSTextList` markers in every numbering and bullet format (in
@@ -583,9 +587,13 @@ What the library must keep to:
   stacked above and below the pane's content) and `NSScrollEdgeEffectStyle`;
   `NSTabViewController`'s tab view, which is its view, and its delegate
   methods.
-- `NSDiffableDataSourceSnapshot` and `NSCollectionViewDiffableDataSource`
-  (applying a snapshot reloads the collection view; differences are not
-  animated).
+- `NSCollectionViewDiffableDataSource` (applying a snapshot reloads the
+  collection view; differences are not animated). `NSDiffableDataSourceSnapshot`
+  and the classes a compositional layout is described with
+  (`NSCollectionLayoutSection`, `…Group`, `…Item` and the rest) are not
+  AppKit's own: they are
+  [CollectionViewCore](../CollectionViewCore/README.md)'s, the framework
+  under AppKit and UIKit, which AppKit re-exports as it does UIFoundation.
 - `NSScrollView`'s older sizing class methods, `NSTextFieldCell`'s
   `setUpFieldEditorAttributes:`, `NSFontPanel.worksWhenModal`, and
   `NSViewController`'s `extensionContext` (nil) and `sourceItemView`.
@@ -967,11 +975,16 @@ runs `Tests/CatalystABI.m` (toolbar and Touch Bar items) there with the
 system's AppKit and with this one.
 
 The headers can now be used together with this repository's UIKit; the two
-binaries cannot be loaded together yet. Each implements the shared classes,
+binaries cannot be loaded together yet. Each implements some of the shared
+classes (the paragraph styles, tab stops, shadows and drawing contexts are
+UIFoundation's here too, the collection layouts' parts and the diffable
+snapshot CollectionViewCore's, and the constraint and its anchors
+[CoreAutoLayout](../CoreAutoLayout/README.md)'s; the rest of the text system
+is still each framework's own),
 and the Objective-C runtime gives a class name to the first image that
 registers it, which is AppKit, the one UIKit would be linked to: an archive or
-any other lookup by name then gives UIKit code AppKit's `NSParagraphStyle` or
-`NSShadow`. The SDK's `.tbd` files show how the system avoids this: neither
+any other lookup by name then gives UIKit code AppKit's `NSTextAttachment`
+or `NSTextStorage`. The SDK's `.tbd` files show how the system avoids this: neither
 framework's own binary has the classes. The text system is UIFoundation's and
 the collection layouts and the diffable snapshot CollectionViewCore's, two
 libraries AppKit and UIKit both re-export, and the constraints and anchors are
