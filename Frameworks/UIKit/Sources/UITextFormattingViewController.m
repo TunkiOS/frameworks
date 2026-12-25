@@ -5,9 +5,24 @@
 
 #pragma clang diagnostic ignored "-Wobjc-designated-initializers"
 
+// The component keys. Their values are those of Constants.tsv.
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFormattingStylesComponentKey = @"UITextFormattingViewControllerFormattingStylesComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontAttributesComponentKey = @"UITextFormattingViewControllerFontAttributesComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontPickerComponentKey = @"UITextFormattingViewControllerFontPickerComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontSizeComponentKey = @"UITextFormattingViewControllerFontSizeComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerFontPointSizeComponentKey = @"UITextFormattingViewControllerFontPointSizeComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextAlignmentComponentKey = @"UITextFormattingViewControllerTextAlignmentComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextAlignmentAndJustificationComponentKey = @"UITextFormattingViewControllerTextAlignmentAndJustificationComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextIndentationComponentKey = @"UITextFormattingViewControllerTextIndentationComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerLineHeightComponentKey = @"UITextFormattingViewControllerLineHeightComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerListStylesComponentKey = @"UITextFormattingViewControllerListStylesComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerTextColorComponentKey = @"UITextFormattingViewControllerTextColorComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerHighlightComponentKey = @"UITextFormattingViewControllerHighlightComponent";
+UITextFormattingViewControllerComponentKey const UITextFormattingViewControllerHighlightPickerComponentKey = @"UITextFormattingViewControllerHighlightPickerComponent";
+
 @implementation UITextFormattingViewControllerComponent
 
-- (instancetype)initWithComponentKey:(NSString *)componentKey preferredSize:(NSInteger)preferredSize {
+- (instancetype)initWithComponentKey:(UITextFormattingViewControllerComponentKey)componentKey preferredSize:(UITextFormattingViewControllerComponentSize)preferredSize {
     if ((self = [super init])) {
         _componentKey = [componentKey copy];
         _preferredSize = preferredSize;
@@ -105,9 +120,9 @@
 
 @end
 
-/// A component of a key at the automatic size, 0.
-static UITextFormattingViewControllerComponent *UIKitCompatComponent(NSString *key) {
-    return [[UITextFormattingViewControllerComponent alloc] initWithComponentKey:key preferredSize:0];
+/// A component of a key at the automatic size.
+static UITextFormattingViewControllerComponent *UIKitCompatComponent(UITextFormattingViewControllerComponentKey key) {
+    return [[UITextFormattingViewControllerComponent alloc] initWithComponentKey:key preferredSize:UITextFormattingViewControllerComponentSizeAutomatic];
 }
 
 /// A group of components of keys.
