@@ -327,6 +327,49 @@ public func getDialogKeyboardFocusItem(_ dialog: OpaquePointer?) -> Int16 {
     model(dialog)?.keyboardFocusItem ?? -1
 }
 
+// MARK: The Edit menu's commands
+
+/// The dialog and the number of its edit text item with the focus.
+private func focusedText(_ dialog: OpaquePointer?) -> (DialogModel, Int)? {
+    guard let found = model(dialog), let number = found.dialog.keyboardFocus else { return nil }
+    return (found, number)
+}
+
+/// DialogCopy: the focused edit text item's selection into TextEdit's
+/// private scrap, as TECopy leaves it; an insertion point empties the
+/// scrap. A dialog with no focused edit text does nothing.
+@c(DialogCopy)
+public func dialogCopy(_ dialog: OpaquePointer?) {
+    guard let (found, _) = focusedText(dialog), let text = found.dialog.copyText() else { return }
+    setTextEditScrapText(text.bytes)
+}
+
+/// DialogCut: DialogCopy, then the selection is deleted and the item
+/// drawn again.
+@c(DialogCut)
+public func dialogCut(_ dialog: OpaquePointer?) {
+    guard let (found, number) = focusedText(dialog), let text = found.dialog.copyText() else { return }
+    setTextEditScrapText(text.bytes)
+    if found.dialog.deleteSelection() { drawItem(found, number) }
+}
+
+/// DialogPaste: TextEdit's private scrap in place of the focused item's
+/// selection, as much of it as keeps the text within 255 characters.
+@c(DialogPaste)
+public func dialogPaste(_ dialog: OpaquePointer?) {
+    guard let (found, number) = focusedText(dialog) else { return }
+    found.dialog.pasteText(PascalString(bytes: Array(textEditScrapText().prefix(255))))
+    drawItem(found, number)
+}
+
+/// DialogDelete: the focused item's selection deleted, the scrap left
+/// alone.
+@c(DialogDelete)
+public func dialogDelete(_ dialog: OpaquePointer?) {
+    guard let (found, number) = focusedText(dialog) else { return }
+    if found.dialog.deleteSelection() { drawItem(found, number) }
+}
+
 @c(ParamText)
 public func paramText(_ p0: UnsafePointer<UInt8>?, _ p1: UnsafePointer<UInt8>?, _ p2: UnsafePointer<UInt8>?,
                       _ p3: UnsafePointer<UInt8>?) {
