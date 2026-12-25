@@ -1,0 +1,5 @@
+module CoreAutoLayout {
+    umbrella header "CoreAutoLayout/CoreAutoLayout.h"
+    export *
+    module * { export * }
+}
