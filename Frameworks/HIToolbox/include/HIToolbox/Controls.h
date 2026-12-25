@@ -877,6 +877,12 @@ extern OSStatus CreateProgressBarControl(WindowRef window, const Rect *boundsRec
 /// Makes little arrows, with the increment their action procedure reads.
 extern OSStatus CreateLittleArrowsControl(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, SInt32 increment, ControlRef *outControl);
 
+/// Makes a radio group, which keeps one of the radio buttons in it on.
+extern OSStatus CreateRadioGroupControl(WindowRef window, const Rect *boundsRect, ControlRef *outControl);
+
+/// Makes a group box with a checkbox for its title.
+extern OSStatus CreateCheckGroupBoxControl(WindowRef window, const Rect *boundsRect, CFStringRef title, SInt32 initialValue, Boolean primary, Boolean autoToggle, ControlRef *outControl);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

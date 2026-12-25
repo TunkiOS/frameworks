@@ -84,6 +84,43 @@ import GraphiteControls
         #expect(slider.kindCode == 0x736C_6472)
     }
 
+    // A click on a button in a radio group turns it on and the others
+    // off, though the buttons don't toggle themselves. A checkbox group
+    // box made to toggle itself toggles on its title row.
+
+    @Test func aRadioGroupChoosesTheButtonClicked() throws {
+        let registry = ControlRegistry()
+        let list = registry.list(of: window)
+        _ = try list.createRoot()
+        let group = model(20, .radioGroup, Rect(top: 10, left: 10, bottom: 100, right: 200), in: registry)
+        let first = model(21, .radioButton, Rect(top: 10, left: 10, bottom: 28, right: 200), in: registry)
+        let second = model(22, .radioButton, Rect(top: 30, left: 10, bottom: 48, right: 200), in: registry)
+        try list.embed(first.control, in: group.control)
+        try list.embed(second.control, in: group.control)
+        #expect(group.control.maximum == 2 && group.kindCode == 0x7267_7270)
+        let inside = Point(v: 38, h: 40)
+        let track = ControlTrack(model: second, start: inside)
+        _ = track.start()
+        #expect(track.end(at: inside) == 11)
+        #expect(group.control.value == 2 && second.control.value == 1 && first.control.value == 0)
+        #expect(track.changedGroup === group.control)
+        let again = ControlTrack(model: first, start: Point(v: 18, h: 40))
+        _ = again.start()
+        #expect(again.end(at: Point(v: 150, h: 250)) == 0)
+        #expect(group.control.value == 2 && again.changedGroup == nil)
+    }
+
+    @Test func aCheckGroupBoxTogglesOnItsTitleRow() {
+        let registry = ControlRegistry()
+        let box = model(30, .checkGroupBox(isSecondary: false), Rect(top: 20, left: 20, bottom: 120, right: 220), in: registry)
+        box.togglesItself = true
+        #expect(box.part(at: Point(v: 60, h: 40)) == 0 && box.kindCode == 0x6367_7270)
+        let title = Point(v: 26, h: 40)
+        let track = ControlTrack(model: box, start: title)
+        _ = track.start()
+        #expect(track.end(at: title) == 11 && box.control.value == 1)
+    }
+
     @Test func aButtonLetGoOutsideAnswersNoPart() {
         let registry = ControlRegistry()
         let button = model(1, .button, Rect(top: 10, left: 10, bottom: 30, right: 80), in: registry)

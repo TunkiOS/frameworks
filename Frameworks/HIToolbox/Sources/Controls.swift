@@ -792,6 +792,25 @@ public func createGroupBoxControl(_ window: OpaquePointer?, _ bounds: UnsafePoin
     create(window, bounds, title, primary != 0 ? .groupBox : .secondaryGroupBox, output)
 }
 
+/// CreateRadioGroupControl: a control that keeps one of the radio buttons
+/// embedded in it on. Its value is that button's place, from 1.
+@c(CreateRadioGroupControl)
+public func createRadioGroupControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                    _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, nil, .radioGroup, output)
+}
+
+/// CreateCheckGroupBoxControl: a group box with a checkbox for its title.
+@c(CreateCheckGroupBoxControl)
+public func createCheckGroupBoxControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                       _ title: UnsafeRawPointer?, _ value: Int32, _ primary: UInt8, _ autoToggle: UInt8,
+                                       _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, title, .checkGroupBox(isSecondary: primary == 0), output) { made in
+        made.control.value = value
+        made.togglesItself = autoToggle != 0
+    }
+}
+
 /// CreateStaticTextControl. The style record isn't read: the text is
 /// drawn in the system font.
 @c(CreateStaticTextControl)

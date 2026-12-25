@@ -76,6 +76,10 @@ public final class ControlTrack {
         return inside && repeats ? part : nil
     }
 
+    /// The radio group whose buttons the click changed, for the caller to
+    /// draw again.
+    public private(set) var changedGroup: Control?
+
     /// The caller drew the control.
     public func drew() { needsDrawing = false }
 
@@ -91,9 +95,12 @@ public final class ControlTrack {
         let inside = model.part(at: point) == part
         press(false)
         guard inside else { return 0 }
+        // A radio group turns the button clicked in it on, and the others
+        // off, whether or not the button toggles itself.
+        if control.chooseInRadioGroup() { changedGroup = control.superControl }
         if model.togglesItself {
             switch control.kind {
-            case .checkBox:
+            case .checkBox, .checkGroupBox:
                 control.value = control.value == 0 ? 1 : 0
                 needsDrawing = true
             case .radioButton:
