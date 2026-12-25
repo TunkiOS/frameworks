@@ -19,11 +19,12 @@ NS_ASSUME_NONNULL_BEGIN
 NS_SWIFT_UI_ACTOR
 @interface NSLayoutAnchor<AnchorType> : NSObject <NSCoding, NSCopying>
 
-/// Makes an anchor for an attribute of an item (a view or a layout guide). For the framework's own use.
-- (instancetype)initWithItem:(id)item attribute:(NSInteger)attribute NS_DESIGNATED_INITIALIZER;
-/// The number of the attribute the anchor stands for, in the order of `NSLayoutAttribute`. For the framework's own use.
-@property (readonly) NSInteger attributeNumber;
-- (instancetype)init NS_UNAVAILABLE;
+/// An anchor of an item's attribute, of the class that receives it. For the framework's own use.
++ (instancetype)_compatAnchorWithItem:(id)item attribute:(NSInteger)attribute;
+/// The attribute the anchor stands for, in `NSLayoutAttribute`'s numbers; `NSIntegerMin` for a distance between two anchors. For the framework's own use.
+@property (readonly) NSInteger _compatAttribute;
+/// The anchor's item, or the pair of anchors of a distance, where `item` is nil. For the framework's own use.
+@property (readonly, nullable) id _compatItem;
 
 /// A constraint that keeps this anchor level with another.
 - (NSLayoutConstraint *)constraintEqualToAnchor:(NSLayoutAnchor<AnchorType> *)anchor NS_SWIFT_NAME(constraint(equalTo:));
@@ -37,8 +38,6 @@ NS_SWIFT_UI_ACTOR
 - (NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(NSLayoutAnchor<AnchorType> *)anchor constant:(CGFloat)c NS_SWIFT_NAME(constraint(greaterThanOrEqualTo:constant:));
 /// A constraint that keeps this anchor at most a distance before another.
 - (NSLayoutConstraint *)constraintLessThanOrEqualToAnchor:(NSLayoutAnchor<AnchorType> *)anchor constant:(CGFloat)c NS_SWIFT_NAME(constraint(lessThanOrEqualTo:constant:));
-/// Makes a constraint from this anchor to another or to a constant. For the framework's own use.
-- (NSLayoutConstraint *)constraintWithRelation:(NSInteger)relation anchor:(nullable NSLayoutAnchor *)other multiplier:(CGFloat)multiplier constant:(CGFloat)constant;
 
 /// The anchor's name, nil for the standard anchors of views and guides.
 @property (readonly, copy) NSString *name;
@@ -104,7 +103,7 @@ NS_SWIFT_UI_ACTOR
 /// to the second's times a multiplier plus a constant, at a priority. An
 /// active constraint takes part in laying out the views it names.
 NS_SWIFT_UI_ACTOR
-@interface NSLayoutConstraint : NSObject <NSAnimatablePropertyContainer>
+@interface NSLayoutConstraint : NSObject
 
 /// Makes the constraints a visual format string stands for, such as `H:|-[a(100)]-[b]-|`.
 + (NSArray<NSLayoutConstraint *> *)constraintsWithVisualFormat:(NSString *)format options:(NSLayoutFormatOptions)opts metrics:(nullable NSDictionary<NSString *, id> *)metrics views:(NSDictionary<NSString *, id> *)views;
@@ -144,6 +143,22 @@ NS_SWIFT_UI_ACTOR
 /// Deactivates each constraint.
 + (void)deactivateConstraints:(NSArray<NSLayoutConstraint *> *)constraints;
 
+/// The first item as the layout reads it: the two anchors of a distance, in an array, where `firstItem` is nil. For the framework's own use.
+@property (nullable, readonly) id _compatFirstItem;
+/// The second item as the layout reads it. For the framework's own use.
+@property (nullable, readonly) id _compatSecondItem;
+/// The first attribute as the layout reads it: `NSIntegerMin` for a distance. For the framework's own use.
+@property (readonly) NSInteger _compatFirstAttribute;
+/// The second attribute as the layout reads it. For the framework's own use.
+@property (readonly) NSInteger _compatSecondAttribute;
+/// The view that holds the constraint, which is active while there is one; a view sets it as it takes or gives up the constraint. For the framework's own use.
+@property (nullable, weak, setter=_compatSetInstalledView:) id _compatInstalledView;
+
+@end
+
+/// A constraint's changes can be asked for through an animator; AppKit adds this to the class, which is
+/// CoreAutoLayout's.
+@interface NSLayoutConstraint (NSLayoutConstraintAnimation) <NSAnimatablePropertyContainer>
 @end
 
 /// The factory method of constraints, declared apart because Swift sees it as an initializer.
