@@ -1639,6 +1639,36 @@ int main(int argc, char **argv) {
         DrawControls(showWindow);
         if (showWindow) DisposeWindow(showWindow);
     }
+    {
+        // A slider and a pop-up arrow: their kinds and settings.
+        Rect slideContent = { 80, 80, 280, 360 };
+        WindowRef slideWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &slideContent, &slideWindow);
+        Rect slideBounds = { 20, 20, 46, 220 }, arrowBounds = { 60, 20, 72, 32 };
+        ControlRef slide = NULL, arrow = NULL, noArrow = NULL;
+        ControlKind slideKind = { 0, 0 };
+        if (CreateSliderControl(slideWindow, &slideBounds, 30, 0, 100, kControlSliderPointsUpOrLeft, 5, false, NULL, &slide) != noError
+            || !slide || GetControl32BitValue(slide) != 30 || GetControl32BitMaximum(slide) != 100
+            || HISliderGetThumbOrientation(slide) != kControlSliderPointsUpOrLeft || HISliderGetTickMarkCount(slide) != 5
+            || HISliderSetThumbOrientation(slide, kControlSliderDoesNotPoint) != noError
+            || HISliderGetThumbOrientation(slide) != kControlSliderDoesNotPoint
+            || HISliderSetThumbOrientation(slide, 9) != parameterError
+            || HISliderSetTickMarkCount(slide, 11) != noError || HISliderGetTickMarkCount(slide) != 11
+            || GetControlKind(slide, &slideKind) != noError || slideKind.kind != kControlKindSlider) {
+            printf("CreateSliderControl: the slider is wrong\n");
+            failures++;
+        }
+        if (CreatePopupArrowControl(slideWindow, &arrowBounds, kControlPopupArrowOrientationSouth, kControlPopupArrowSizeSmall,
+                                    &arrow) != noError || !arrow
+            || GetControlKind(arrow, &slideKind) != noError || slideKind.kind != kControlKindPopupArrow
+            || CreatePopupArrowControl(slideWindow, &arrowBounds, 7, 0, &noArrow) != parameterError
+            || HISliderSetTickMarkCount(arrow, 3) != parameterError || HISliderGetTickMarkCount(arrow) != 0) {
+            printf("CreatePopupArrowControl: the arrow is wrong\n");
+            failures++;
+        }
+        DrawControls(slideWindow);
+        if (slideWindow) DisposeWindow(slideWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
