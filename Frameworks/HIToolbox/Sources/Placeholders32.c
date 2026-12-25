@@ -444,7 +444,6 @@ OSStatus (InitDataBrowserCustomCallbacks)(DataBrowserCustomCallbacks *callbacks)
 ComponentResult (InputModePaletteItemHit)(ComponentInstance inInstance, UInt32 inItemID, UInt32 inItemState) { HIToolboxPlaceholder(__func__); }
 OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box) { return unimplemented; }
 OSStatus (InstallEventLoopIdleTimer)(EventLoopRef inEventLoop, EventTimerInterval inDelay, EventTimerInterval inInterval, EventLoopIdleTimerUPP inTimerProc, void *inTimerData, EventLoopTimerRef *outTimer) { return unimplemented; }
-OSStatus (InstallStandardEventHandler)(EventTargetRef inTarget) { return unimplemented; }
 OSStatus (InstallWindowContentPaintProc)(WindowRef window, WindowPaintUPP paintProc, WindowPaintProcOptions options, void *refCon) { return unimplemented; }
 Boolean (IsDataBrowserItemSelected)(ControlRef browser, DataBrowserItemID item) { HIToolboxPlaceholder(__func__); }
 Boolean (IsTSMTEDialog)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
@@ -488,7 +487,6 @@ OSStatus (ReleaseWindowMouseTrackingRegions)(WindowRef inWindow, OSType inSignat
 OSStatus (RemoveDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty) { return unimplemented; }
 OSStatus (RemoveDataBrowserTableViewColumn)(ControlRef browser, DataBrowserTableViewColumnID column) { return unimplemented; }
 OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData) { return unimplemented; }
-OSStatus (RemoveStandardEventHandler)(EventTargetRef inTarget) { return unimplemented; }
 OSStatus (RestoreApplicationDockTileImage)(void) { return unimplemented; }
 OSStatus (RetainMouseTrackingRegion)(MouseTrackingRef inMouseRef) { return unimplemented; }
 OSStatus (RevealDataBrowserItem)(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID propertyID, DataBrowserRevealOptions options) { return unimplemented; }
