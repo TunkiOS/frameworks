@@ -151,8 +151,8 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, copy) NSArray<NSCollectionLayoutDecorationItem *> *decorationItems;
 /// Whether the boundary items follow the content insets; YES by default.
 @property (nonatomic) BOOL supplementariesFollowContentInsets API_DEPRECATED_WITH_REPLACEMENT("supplementaryContentInsetsReference", ios(13.0, 16.0), tvos(13.0, 16.0), visionos(1.0, 1.0)) API_UNAVAILABLE(watchos);
-/// Gives a new section its group; the class factory calls it.
-- (void)_compatConfigureWithGroup:(NSCollectionLayoutGroup *)group NS_SWIFT_NAME(_compatConfigure(group:));
+/// The group the section repeats, which the layout reads; nil for a section made without one.
+@property (nonatomic, readonly, nullable) NSCollectionLayoutGroup *_compatGroup;
 @end
 
 @interface NSCollectionLayoutSection (NSCollectionLayoutSectionFactories)
@@ -171,8 +171,6 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) NSCollectionLayoutSize *layoutSize;
 /// The supplementary views fastened to the item.
 @property (nonatomic, readonly) NSArray<NSCollectionLayoutSupplementaryItem *> *supplementaryItems;
-/// Gives a new item its size and supplementary items; the class factories call it.
-- (void)_compatConfigureWithLayoutSize:(NSCollectionLayoutSize *)layoutSize supplementaryItems:(NSArray<NSCollectionLayoutSupplementaryItem *> *)supplementaryItems NS_SWIFT_NAME(_compatConfigure(layoutSize:supplementaryItems:));
 @end
 
 @interface NSCollectionLayoutItem (NSCollectionLayoutItemFactories)
@@ -189,8 +187,6 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) CGRect frame;
 /// The item's place among overlapping elements.
 @property (nonatomic, readonly) NSInteger zIndex;
-/// Gives a new custom item its frame and depth; the class factories call it.
-- (void)_compatConfigureWithFrame:(CGRect)frame zIndex:(NSInteger)zIndex NS_SWIFT_NAME(_compatConfigure(frame:zIndex:));
 @end
 
 @interface NSCollectionLayoutGroupCustomItem (NSCollectionLayoutGroupCustomItemFactories)
@@ -214,10 +210,16 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) NSArray<NSCollectionLayoutItem *> *subitems;
 /// A text picture of the group's layout, for debugging.
 - (NSString *)visualDescription;
-/// Gives a new group its arrangement (0 row, 1 column, 2 custom), children, a count and the way the
-/// count is used (0 none, 1 equal division, 2 repetition), and a custom group's block; the class
-/// factories call it.
-- (void)_compatConfigureWithArrangement:(NSInteger)arrangement subitems:(NSArray<NSCollectionLayoutItem *> *)subitems count:(NSInteger)count countKind:(NSInteger)countKind itemProvider:(nullable NSCollectionLayoutGroupCustomItemProvider)itemProvider NS_SWIFT_NAME(_compatConfigure(arrangement:subitems:count:countKind:itemProvider:));
+/// How the group places its children, which the layout reads: 0 in a row, 1 in a column, 2 where its
+/// block says.
+@property (nonatomic, readonly) NSInteger _compatArrangement;
+/// The count the group was made with, or 0.
+@property (nonatomic, readonly) NSInteger _compatCount;
+/// What the count means: 0 nothing, 1 an equal division among that many children, 2 that many
+/// repetitions.
+@property (nonatomic, readonly) NSInteger _compatCountKind;
+/// The block of a custom group, or nil.
+@property (nonatomic, readonly, nullable) NSCollectionLayoutGroupCustomItemProvider _compatItemProvider;
 @end
 
 @interface NSCollectionLayoutGroup (NSCollectionLayoutGroupFactories)
@@ -252,9 +254,6 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) BOOL isUniformAcrossSiblings API_AVAILABLE(ios(17.0), tvos(17.0));
 /// The fraction or the points.
 @property (nonatomic, readonly) CGFloat dimension;
-/// Gives a new dimension its kind (0 fractional width, 1 fractional height, 2 absolute, 3 estimated,
-/// 4 uniform) and value; the class factories call it.
-- (void)_compatConfigureWithKind:(NSInteger)kind value:(CGFloat)value NS_SWIFT_NAME(_compatConfigure(kind:value:));
 @end
 
 @interface NSCollectionLayoutDimension (NSCollectionLayoutDimensionFactories)
@@ -277,8 +276,6 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) NSCollectionLayoutDimension *widthDimension;
 /// The height.
 @property (nonatomic, readonly) NSCollectionLayoutDimension *heightDimension;
-/// Gives a new size its dimensions; the class factory calls it.
-- (void)_compatConfigureWithWidth:(NSCollectionLayoutDimension *)width height:(NSCollectionLayoutDimension *)height NS_SWIFT_NAME(_compatConfigure(width:height:));
 @end
 
 @interface NSCollectionLayoutSize (NSCollectionLayoutSizeFactories)
@@ -295,8 +292,6 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) BOOL isFlexibleSpacing NS_SWIFT_NAME(isFlexible);
 /// Whether the spacing is exact.
 @property (nonatomic, readonly) BOOL isFixedSpacing NS_SWIFT_NAME(isFixed);
-/// Gives a new spacing its points and kind; the class factories call it.
-- (void)_compatConfigureWithSpacing:(CGFloat)spacing flexible:(BOOL)flexible NS_SWIFT_NAME(_compatConfigure(spacing:flexible:));
 @end
 
 @interface NSCollectionLayoutSpacing (NSCollectionLayoutSpacingFactories)
@@ -317,8 +312,6 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly, nullable) NSCollectionLayoutSpacing *trailing;
 /// Below the item.
 @property (nonatomic, readonly, nullable) NSCollectionLayoutSpacing *bottom;
-/// Gives new edge spacing its sides; the class factory calls it.
-- (void)_compatConfigureWithLeading:(nullable NSCollectionLayoutSpacing *)leading top:(nullable NSCollectionLayoutSpacing *)top trailing:(nullable NSCollectionLayoutSpacing *)trailing bottom:(nullable NSCollectionLayoutSpacing *)bottom NS_SWIFT_NAME(_compatConfigure(leading:top:trailing:bottom:));
 @end
 
 @interface NSCollectionLayoutEdgeSpacing (NSCollectionLayoutEdgeSpacingFactories)
@@ -337,8 +330,6 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) NSCollectionLayoutAnchor *containerAnchor;
 /// The point of the view that is fastened; the container anchor's edges when nil.
 @property (nonatomic, readonly, nullable) NSCollectionLayoutAnchor *itemAnchor;
-/// Gives a new supplementary item its kind and anchors; the class factories call it.
-- (void)_compatConfigureWithElementKind:(NSString *)elementKind containerAnchor:(nullable NSCollectionLayoutAnchor *)containerAnchor itemAnchor:(nullable NSCollectionLayoutAnchor *)itemAnchor NS_SWIFT_NAME(_compatConfigure(elementKind:containerAnchor:itemAnchor:));
 @end
 
 @interface NSCollectionLayoutSupplementaryItem (NSCollectionLayoutSupplementaryItemFactories)
@@ -359,8 +350,6 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) NSRectAlignment alignment;
 /// The view's offset from its place.
 @property (nonatomic, readonly) CGPoint offset;
-/// Gives a new boundary item its alignment and offset; the class factories call it.
-- (void)_compatConfigureWithAlignment:(NSRectAlignment)alignment offset:(CGPoint)offset NS_SWIFT_NAME(_compatConfigure(alignment:offset:));
 @end
 
 @interface NSCollectionLayoutBoundarySupplementaryItem (NSCollectionLayoutBoundarySupplementaryItemFactories)
@@ -377,8 +366,6 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic) NSInteger zIndex;
 /// The view's kind.
 @property (nonatomic, readonly) NSString *elementKind;
-/// Gives a new decoration item its kind; the class factory calls it.
-- (void)_compatConfigureWithElementKind:(NSString *)elementKind NS_SWIFT_NAME(_compatConfigure(elementKind:));
 @end
 
 @interface NSCollectionLayoutDecorationItem (NSCollectionLayoutDecorationItemFactories)
@@ -397,8 +384,6 @@ API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly) BOOL isAbsoluteOffset;
 /// Whether the offset is a fraction of the fastened view's size.
 @property (nonatomic, readonly) BOOL isFractionalOffset;
-/// Gives a new anchor its edges and offset; the class factories call it.
-- (void)_compatConfigureWithEdges:(NSDirectionalRectEdge)edges offset:(CGPoint)offset fractional:(BOOL)fractional NS_SWIFT_NAME(_compatConfigure(edges:offset:fractional:));
 @end
 
 @interface NSCollectionLayoutAnchor (NSCollectionLayoutAnchorFactories)
