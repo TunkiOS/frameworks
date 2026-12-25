@@ -112,7 +112,9 @@ compilers and this repository's code refer to without a header), and, for
 the libraries reached mostly from compiled code (the compiler's runtime,
 blocks, the unwinder, the Objective-C runtime, libc++), every export. Each
 symbol is under the library that exports it on macOS, so that what links to
-it binds as it does against Xcode's SDK. `Scripts/sysroot-exports.py` writes
+it binds as it does against Xcode's SDK. A library re-exports what it does
+on macOS (Foundation gives CoreFoundation and libobjc), so linking it is
+enough. `Scripts/sysroot-exports.py` writes
 the lists on a Mac, taking names and library versions from the SDK's `.tbd`
 stubs; `Scripts/sysroot-stubs.py` turns them into the sysroot's stubs
 anywhere.
