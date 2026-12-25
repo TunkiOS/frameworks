@@ -18,24 +18,35 @@ static const void *const UIKitTouchBarActivityItemsKey = &UIKitTouchBarActivityI
 
 @interface UIBarButtonItem (UIKitToolbarItemContent)
 // UIBarButtonItem+ToolbarItem.swift.
-- (nullable NSDictionary<NSString *, id> *)_compatToolbarItemContent;
++ (nullable NSDictionary<NSString *, id> *)_compatToolbarItemContentFor:(nullable UIBarButtonItem *)item;
 @end
 
 @implementation NSToolbarItem (NSToolbarAdditions)
 
 // QUIRK: beyond the documented title, image and system item, the toolbar item
-// takes the name as its palette label and help text too, keeps the target
-// only with an action, has a border when it has an image or an action, is a
-// menu toolbar item showing its indicator when the bar button item has a
-// menu, does not follow the bar button item afterwards, and a space raises an
-// internal inconsistency exception; observed by reading the items made from
-// bar button items on Mac Catalyst 27.0, pinned by
-// Tests/CatalystToolbarAdditions.m and ToolbarItemContentTests.
+// takes the name as its palette label and help text too; keeps the target
+// only with an action; has a border when it has a picture, an action or a
+// menu; is a menu toolbar item showing its indicator when the bar button item
+// has a menu; does not follow the bar button item afterwards, nor its being
+// disabled; a system item keeps its own name and picture whatever title and
+// image it was given; an item with no title, image, action or menu gets an
+// empty picture of one point, and so does no bar button item at all, which
+// alone leaves the help text nil; and a space, the page curl and a system
+// item of an unknown number raise an internal inconsistency exception.
+// Observed by reading the items made from bar button items on Mac Catalyst
+// 27.0, pinned by Tests/CatalystToolbarAdditions.m and ToolbarItemContentTests.
+//
+// A bar button item with a custom view gives the toolbar item that shows a
+// view, as Apple documents since macOS 13. The system's cannot be made in a
+// program with no running application, so nothing more of it is recorded,
+// and nothing but the view is given to it here (ToolbarAdditionsTests.swift).
 + (instancetype)itemWithItemIdentifier:(NSToolbarItemIdentifier)itemIdentifier barButtonItem:(UIBarButtonItem *)barButtonItem {
-    NSDictionary<NSString *, id> *content = [barButtonItem _compatToolbarItemContent];
+    UIView *customView = barButtonItem.customView;
+    if (customView) return [[NSUIViewToolbarItem alloc] initWithItemIdentifier:itemIdentifier uiView:customView];
+    NSDictionary<NSString *, id> *content = [UIBarButtonItem _compatToolbarItemContentFor:barButtonItem];
     if (!content) {
         [NSException raise:NSInternalInconsistencyException
-                    format:@"A bar button item that is a space gives no toolbar item; a toolbar has space items of its own."];
+                    format:@"No toolbar item can be made from this bar button item: it is a space, a page curl, or a system item that is not known."];
     }
     UIMenu *menu = barButtonItem.menu;
     NSToolbarItem *item;
@@ -50,7 +61,7 @@ static const void *const UIKitTouchBarActivityItemsKey = &UIKitTouchBarActivityI
     NSString *label = content[@"label"];
     item.label = label;
     item.paletteLabel = label;
-    item.toolTip = label;
+    if (barButtonItem) item.toolTip = label;
     item.title = content[@"title"];
     item.image = content[@"image"];
     item.bordered = [content[@"bordered"] boolValue];
