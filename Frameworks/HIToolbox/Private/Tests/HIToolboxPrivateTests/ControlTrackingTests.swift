@@ -121,6 +121,37 @@ import GraphiteControls
         #expect(track.end(at: title) == 11 && box.control.value == 1)
     }
 
+    // A bevel button's click follows the behavior it was made with: a
+    // toggling one flips, a sticky one stays on, a push button keeps 0.
+
+    @Test func aBevelButtonFollowsItsBehavior() {
+        #expect(ControlModel.bevelBehavior(flags: 0) == .pushes)
+        #expect(ControlModel.bevelBehavior(flags: 0x0100) == .toggles)
+        #expect(ControlModel.bevelBehavior(flags: 0x0200) == .sticks)
+        #expect(ControlModel.bevelBehavior(flags: 0x8100) == .toggles)
+        let registry = ControlRegistry()
+        let rect = Rect(top: 10, left: 10, bottom: 50, right: 90), inside = Point(v: 30, h: 40)
+        func click(_ button: ControlModel, at point: Point) -> Int16 {
+            let track = ControlTrack(model: button, start: inside)
+            _ = track.start()
+            return track.end(at: point)
+        }
+        let toggling = model(50, .bevelButton(bevel: 1), rect, in: registry)
+        toggling.control.bevelBehavior = ControlModel.bevelBehavior(flags: 0x0100)
+        #expect(toggling.kindCode == 0x6265_766C)
+        #expect(click(toggling, at: inside) == 10 && toggling.control.value == 1)
+        #expect(click(toggling, at: Point(v: 200, h: 200)) == 0 && toggling.control.value == 1)
+        #expect(click(toggling, at: inside) == 10 && toggling.control.value == 0)
+        let sticky = model(51, .bevelButton(bevel: 0), rect, in: registry)
+        sticky.control.bevelBehavior = .sticks
+        #expect(click(sticky, at: inside) == 10 && click(sticky, at: inside) == 10 && sticky.control.value == 1)
+        let push = model(52, .bevelButton(bevel: 2), rect, in: registry)
+        #expect(click(push, at: inside) == 10 && push.control.value == 0)
+        #expect(ControlDataTag.shape(of: ControlDataTag.bevelGraphicOffset, for: .bevelButton(bevel: 1)) == .fixed(size: 4))
+        #expect(ControlDataTag.shape(of: ControlDataTag.bevelMenuValue, for: .bevelButton(bevel: 1)) == .fixed(size: 2))
+        #expect(ControlDataTag.shape(of: ControlDataTag.bevelMenuValue, for: .button) == .unsupported)
+    }
+
     @Test func aButtonLetGoOutsideAnswersNoPart() {
         let registry = ControlRegistry()
         let button = model(1, .button, Rect(top: 10, left: 10, bottom: 30, right: 80), in: registry)

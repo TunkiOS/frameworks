@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 926 functions declared in the current SDK: those returning `OSStatus`
+- 916 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,102 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,112 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -632,14 +632,28 @@ HIObject. Written so far:
   picture handle or a `PICT` resource; `paramErr` for other content. The
   `kControlPictureHandleTag` data reads and sets the handle;
 - `CreateIconControl`: the control with its content, transform and
-  alignment kept. The icon isn't drawn.
+  alignment kept. The icon isn't drawn;
+- bevel buttons: `CreateBevelButtonControl` with a small, normal or large
+  bevel. A click leaves a push button's value alone, flips a toggling
+  one's, and turns a sticky one on until the program sets it to 0. A
+  picture given as content is drawn in the middle, under the centered
+  title. `GetBevelButtonContentInfo`, `SetBevelButtonContentInfo`,
+  `GetBevelButtonMenuValue`, `SetBevelButtonMenuValue`,
+  `GetBevelButtonMenuHandle`, `SetBevelButtonTransform`,
+  `SetBevelButtonGraphicAlignment`, `SetBevelButtonTextAlignment` and
+  `SetBevelButtonTextPlacement` keep and read back their settings. Not
+  done: the button's menu isn't shown on a click, icons aren't drawn, the
+  alignment and placement settings don't move anything, and pressed
+  contents aren't offset. Sticky wins when both behaviors are asked for,
+  which is a guess; so is `errDataNotSupported` from these calls for
+  another kind of control.
 
   A picture's bytes are read when the content is set, so a picture changed
   afterwards shows once it is set again. The image well calls answer
   `errDataNotSupported` for another kind of control, which is a guess.
 
-Not yet written: the other kinds of control (edit text, tabs, bevel
-buttons, clocks and the rest), the user pane's other
+Not yet written: the other kinds of control (edit text, tabs, clocks,
+list boxes and the rest), the user pane's other
 procedures, and pop-up menus' menus.
 
 ### Dialog Manager
@@ -999,7 +1013,7 @@ and regenerates.
 |---|---|---|
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
-| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 221 (see [Control Manager](#control-manager)) |
+| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 211 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 95 (see [Dialog Manager](#dialog-manager)) |

@@ -41,7 +41,6 @@ OSStatus (CloseStandardSheet)(DialogRef inSheet, UInt32 inResultCommand) { retur
 OSStatus (CopyDataBrowserEditText)(ControlRef browser, CFStringRef *text) { return unimplemented; }
 OSStatus (CopyMenuItemData)(MenuRef inMenu, MenuItemID inItem, Boolean inIsCommandID, MenuItemDataPtr ioData) { return unimplemented; }
 OSStatus (CopyServicesMenuCommandKeys)(CFArrayRef *outCommandKeyArray) { return unimplemented; }
-OSStatus (CreateBevelButtonControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlBevelThickness thickness, ControlBevelButtonBehavior behavior, ControlButtonContentInfoPtr info, MenuID menuID, ControlBevelButtonMenuBehavior menuBehavior, ControlBevelButtonMenuPlacement menuPlacement, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateCGImageFromPixMaps)(PixMapHandle inImage, PixMapHandle inMask, CGImageRef *outImage) { return unimplemented; }
 OSStatus (CreateClockControl)(WindowRef window, const Rect *boundsRect, ControlClockType clockType, ControlClockFlags clockFlags, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateCustomControl)(WindowRef owningWindow, const Rect *contBounds, const ControlDefSpec *def, Collection initData, ControlRef *outControl) { return unimplemented; }
@@ -195,9 +194,6 @@ OSStatus (ForEachDataBrowserItem)(ControlRef browser, DataBrowserItemID containe
 MenuRef (GetApplicationDockTileMenu)(void) { HIToolboxPlaceholder(__func__); }
 ScriptCode (GetApplicationScript)(void) { HIToolboxPlaceholder(__func__); }
 OSErr (GetBestControlRect)(ControlRef inControl, Rect *outRect, SInt16 *outBaseLineOffset) { return unimplemented; }
-OSErr (GetBevelButtonContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr outContent) { return unimplemented; }
-OSErr (GetBevelButtonMenuHandle)(ControlRef inButton, MenuHandle *outHandle) { return unimplemented; }
-OSErr (GetBevelButtonMenuValue)(ControlRef inButton, MenuItemIndex *outValue) { return unimplemented; }
 OSStatus (GetControlClickActivation)(ControlRef inControl, Point inWhere, EventModifiers inModifiers, ClickActivationResult *outResult) { return unimplemented; }
 Handle (GetControlDataHandle)(ControlRef control) { HIToolboxPlaceholder(__func__); }
 EventTargetRef (GetControlEventTarget)(ControlRef inControl) { HIToolboxPlaceholder(__func__); }
@@ -808,12 +804,6 @@ OSStatus (SetAnimatedThemeCursor)(ThemeCursor inCursor, UInt32 inAnimationStep) 
 OSStatus (SetApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
 OSStatus (SetApplicationDockTileMenu)(MenuRef inMenu) { return unimplemented; }
 OSStatus (SetAutomaticControlDragTrackingEnabledForWindow)(WindowRef inWindow, Boolean inTracks) { return unimplemented; }
-OSErr (SetBevelButtonContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr inContent) { return unimplemented; }
-OSErr (SetBevelButtonGraphicAlignment)(ControlRef inButton, ControlButtonGraphicAlignment inAlign, SInt16 inHOffset, SInt16 inVOffset) { return unimplemented; }
-OSErr (SetBevelButtonMenuValue)(ControlRef inButton, MenuItemIndex inValue) { return unimplemented; }
-OSErr (SetBevelButtonTextAlignment)(ControlRef inButton, ControlButtonTextAlignment inAlign, SInt16 inHOffset) { return unimplemented; }
-OSErr (SetBevelButtonTextPlacement)(ControlRef inButton, ControlButtonTextPlacement inWhere) { return unimplemented; }
-OSErr (SetBevelButtonTransform)(ControlRef inButton, IconTransformType transform) { return unimplemented; }
 OSStatus (SetControlColorProc)(ControlRef inControl, ControlColorUPP inProc) { return unimplemented; }
 void (SetControlDataHandle)(ControlRef control, Handle dataHandle) { HIToolboxPlaceholder(__func__); }
 OSStatus (SetControlDragTrackingEnabled)(ControlRef inControl, Boolean inTracks) { return unimplemented; }

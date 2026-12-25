@@ -366,6 +366,42 @@ enum {
 /// The HIObject class identifier of the HI round button.
 #define kHIRoundButtonClassID CFSTR ("com.apple.HIRoundButton")
 
+#if !__LP64__
+
+// The bevel button for 32-bit programs.
+
+/// Makes a bevel button.
+extern OSStatus CreateBevelButtonControl(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlBevelThickness thickness, ControlBevelButtonBehavior behavior, ControlButtonContentInfoPtr info, MenuID menuID, ControlBevelButtonMenuBehavior menuBehavior, ControlBevelButtonMenuPlacement menuPlacement, ControlRef *outControl);
+
+/// Reads the chosen item of a bevel button's menu.
+extern OSErr GetBevelButtonMenuValue(ControlRef inButton, MenuItemIndex *outValue);
+
+/// Sets the chosen item of a bevel button's menu.
+extern OSErr SetBevelButtonMenuValue(ControlRef inButton, MenuItemIndex inValue);
+
+/// Reads a bevel button's menu.
+extern OSErr GetBevelButtonMenuHandle(ControlRef inButton, MenuHandle *outHandle);
+
+/// Reads a bevel button's content.
+extern OSErr GetBevelButtonContentInfo(ControlRef inButton, ControlButtonContentInfoPtr outContent);
+
+/// Gives a bevel button other content.
+extern OSErr SetBevelButtonContentInfo(ControlRef inButton, ControlButtonContentInfoPtr inContent);
+
+/// Sets the transform a bevel button draws an icon with.
+extern OSErr SetBevelButtonTransform(ControlRef inButton, IconTransformType transform);
+
+/// Sets where a bevel button's graphic goes.
+extern OSErr SetBevelButtonGraphicAlignment(ControlRef inButton, ControlButtonGraphicAlignment inAlign, SInt16 inHOffset, SInt16 inVOffset);
+
+/// Sets how a bevel button's title is aligned.
+extern OSErr SetBevelButtonTextAlignment(ControlRef inButton, ControlButtonTextAlignment inAlign, SInt16 inHOffset);
+
+/// Sets where a bevel button's title goes by its graphic.
+extern OSErr SetBevelButtonTextPlacement(ControlRef inButton, ControlButtonTextPlacement inWhere);
+
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif

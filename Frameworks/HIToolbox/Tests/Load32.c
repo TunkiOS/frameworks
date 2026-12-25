@@ -1766,6 +1766,49 @@ int main(int argc, char **argv) {
         if (imageWindow) DisposeWindow(imageWindow);
         if (pictureData) DisposeHandle(pictureData);
     }
+    {
+        // A bevel button: its kind, and the settings it keeps.
+        Rect bevelContent = { 80, 80, 320, 380 };
+        WindowRef bevelWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &bevelContent, &bevelWindow);
+        Rect bevelBounds = { 10, 10, 50, 110 };
+        ControlRef bevel = NULL, noBevel = NULL;
+        ControlKind bevelKind = { 0, 0 };
+        ControlButtonContentInfo bevelInfo, bevelRead;
+        memset(&bevelInfo, 0, sizeof bevelInfo);
+        memset(&bevelRead, 0xFF, sizeof bevelRead);
+        bevelInfo.contentType = kControlContentIconRef;
+        MenuItemIndex bevelItem = 9;
+        MenuHandle bevelMenu = (MenuHandle)1;
+        SInt16 bevelPlace = 0;
+        Size bevelSize = 0;
+        if (CreateBevelButtonControl(bevelWindow, &bevelBounds, CFSTR("Tool"), kControlBevelButtonNormalBevel,
+                                     kControlBehaviorToggles, NULL, 0, 0, 0, &bevel) != noError || !bevel
+            || GetControlKind(bevel, &bevelKind) != noError || bevelKind.kind != kControlKindBevelButton
+            || GetControl32BitMaximum(bevel) != 1 || GetControl32BitValue(bevel) != 0
+            || GetBevelButtonContentInfo(bevel, &bevelRead) != noError || bevelRead.contentType != kControlContentTextOnly
+            || SetBevelButtonContentInfo(bevel, &bevelInfo) != noError
+            || GetBevelButtonContentInfo(bevel, &bevelRead) != noError || bevelRead.contentType != kControlContentIconRef
+            || GetBevelButtonMenuValue(bevel, &bevelItem) != noError || bevelItem != 0
+            || SetBevelButtonMenuValue(bevel, 3) != noError
+            || GetBevelButtonMenuValue(bevel, &bevelItem) != noError || bevelItem != 3
+            || GetBevelButtonMenuHandle(bevel, &bevelMenu) != noError || bevelMenu != NULL
+            || SetBevelButtonTransform(bevel, 1) != noError
+            || SetBevelButtonGraphicAlignment(bevel, kControlBevelButtonAlignLeft, 2, 3) != noError
+            || SetBevelButtonTextAlignment(bevel, kControlBevelButtonAlignTextCenter, 1) != noError
+            || SetBevelButtonTextPlacement(bevel, kControlBevelButtonPlaceBelowGraphic) != noError
+            || GetControlData(bevel, 0, kControlBevelButtonTextPlaceTag, sizeof bevelPlace, &bevelPlace, &bevelSize) != noError
+            || bevelPlace != kControlBevelButtonPlaceBelowGraphic) {
+            printf("CreateBevelButtonControl: the button is wrong\n");
+            failures++;
+        }
+        if (CreateBevelButtonControl(bevelWindow, &bevelBounds, NULL, 7, 0, NULL, 0, 0, 0, &noBevel) != parameterError) {
+            printf("CreateBevelButtonControl: a thickness that isn't one was taken\n");
+            failures++;
+        }
+        DrawControls(bevelWindow);
+        if (bevelWindow) DisposeWindow(bevelWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

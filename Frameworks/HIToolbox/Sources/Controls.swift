@@ -847,6 +847,117 @@ public func setImageWellTransform(_ control: OpaquePointer?, _ transform: Int16)
     return Int16(noError)
 }
 
+// MARK: Bevel buttons
+
+/// CreateBevelButtonControl: a button that pushes, toggles or stays down.
+/// A picture given as its content is drawn; its menu is kept and not
+/// shown.
+@c(CreateBevelButtonControl)
+public func createBevelButtonControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                     _ title: UnsafeRawPointer?, _ thickness: UInt16, _ behavior: UInt16,
+                                     _ content: UnsafeRawPointer?, _ menuID: Int16, _ menuBehavior: UInt16,
+                                     _ menuPlacement: UInt16, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard thickness <= 2 else { return parameterError }
+    return create(window, bounds, title, .bevelButton(bevel: UInt8(thickness)), output) { made in
+        made.control.bevelBehavior = ControlModel.bevelBehavior(flags: behavior)
+        made.bevelMenuID = menuID
+        if let content {
+            made.settings[ControlDataTag.content] = contentBytes(content)
+            loadPicture(of: made)
+        }
+    }
+}
+
+/// The bevel button a reference names, or nil.
+private func bevelButton(_ control: OpaquePointer?) -> ControlModel? {
+    guard let found = model(control), case .bevelButton = found.control.kind else { return nil }
+    return found
+}
+
+/// Keeps a 16-bit setting of a bevel button.
+private func setBevel(_ control: OpaquePointer?, _ values: [(tag: UInt32, value: Int16)]) -> Int16 {
+    guard let found = bevelButton(control) else { return Int16(ControlDataTag.notSupported) }
+    for each in values { found.settings[each.tag] = withUnsafeBytes(of: each.value) { Array($0) } }
+    return Int16(noError)
+}
+
+/// GetBevelButtonMenuValue: the menu item last set, 0 at first.
+@c(GetBevelButtonMenuValue)
+public func getBevelButtonMenuValue(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<UInt16>?) -> Int16 {
+    guard let output else { return Int16(parameterError) }
+    guard let found = bevelButton(control) else { return Int16(ControlDataTag.notSupported) }
+    let bytes = found.settings[ControlDataTag.bevelMenuValue] ?? [0, 0]
+    output.pointee = bytes.withUnsafeBytes { $0.loadUnaligned(as: UInt16.self) }
+    return Int16(noError)
+}
+
+/// SetBevelButtonMenuValue: keeps the menu's chosen item.
+@c(SetBevelButtonMenuValue)
+public func setBevelButtonMenuValue(_ control: OpaquePointer?, _ value: UInt16) -> Int16 {
+    setBevel(control, [(ControlDataTag.bevelMenuValue, Int16(bitPattern: value))])
+}
+
+/// GetBevelButtonMenuHandle: the menu of the ID the button was made with,
+/// if it is in the menu list; NULL otherwise.
+@c(GetBevelButtonMenuHandle)
+public func getBevelButtonMenuHandle(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int16 {
+    guard let output else { return Int16(parameterError) }
+    guard let found = bevelButton(control) else { return Int16(ControlDataTag.notSupported) }
+    output.pointee = found.bevelMenuID == 0 ? nil : getMenuHandle(found.bevelMenuID)
+    return Int16(noError)
+}
+
+/// GetBevelButtonContentInfo: the content the button was last given.
+@c(GetBevelButtonContentInfo)
+public func getBevelButtonContentInfo(_ control: OpaquePointer?, _ output: UnsafeMutableRawPointer?) -> Int16 {
+    guard let output else { return Int16(parameterError) }
+    guard let found = bevelButton(control) else { return Int16(ControlDataTag.notSupported) }
+    let bytes = found.settings[ControlDataTag.content] ?? ControlContent.none
+    bytes.withUnsafeBytes { output.copyMemory(from: $0.baseAddress!, byteCount: bytes.count) }
+    return Int16(noError)
+}
+
+/// SetBevelButtonContentInfo: gives the button other content and draws it.
+@c(SetBevelButtonContentInfo)
+public func setBevelButtonContentInfo(_ control: OpaquePointer?, _ content: UnsafeRawPointer?) -> Int16 {
+    guard let content else { return Int16(parameterError) }
+    guard let found = bevelButton(control) else { return Int16(ControlDataTag.notSupported) }
+    found.settings[ControlDataTag.content] = contentBytes(content)
+    loadPicture(of: found)
+    redrawControl(found)
+    return Int16(noError)
+}
+
+/// SetBevelButtonTransform: keeps the transform an icon would be drawn
+/// with.
+@c(SetBevelButtonTransform)
+public func setBevelButtonTransform(_ control: OpaquePointer?, _ transform: Int16) -> Int16 {
+    setBevel(control, [(ControlDataTag.imageWellTransform, transform)])
+}
+
+/// SetBevelButtonGraphicAlignment: keeps where the graphic goes.
+@c(SetBevelButtonGraphicAlignment)
+public func setBevelButtonGraphicAlignment(_ control: OpaquePointer?, _ alignment: Int16, _ horizontal: Int16,
+                                           _ vertical: Int16) -> Int16 {
+    guard let found = bevelButton(control) else { return Int16(ControlDataTag.notSupported) }
+    // The offset is a Point: down, then across.
+    found.settings[ControlDataTag.bevelGraphicOffset] =
+        withUnsafeBytes(of: vertical) { Array($0) } + withUnsafeBytes(of: horizontal) { Array($0) }
+    return setBevel(control, [(ControlDataTag.bevelGraphicAlignment, alignment)])
+}
+
+/// SetBevelButtonTextAlignment: keeps how the title is aligned.
+@c(SetBevelButtonTextAlignment)
+public func setBevelButtonTextAlignment(_ control: OpaquePointer?, _ alignment: Int16, _ horizontal: Int16) -> Int16 {
+    setBevel(control, [(ControlDataTag.bevelTextAlignment, alignment), (ControlDataTag.bevelTextOffset, horizontal)])
+}
+
+/// SetBevelButtonTextPlacement: keeps where the title goes by the graphic.
+@c(SetBevelButtonTextPlacement)
+public func setBevelButtonTextPlacement(_ control: OpaquePointer?, _ placement: Int16) -> Int16 {
+    setBevel(control, [(ControlDataTag.bevelTextPlacement, placement)])
+}
+
 /// CreatePictureControl: a picture stretched over the control, from a
 /// picture handle or a 'PICT' resource. paramErr for other content.
 @c(CreatePictureControl)
