@@ -38,7 +38,7 @@ for platform in macos catalyst; do
     for file in "$tests"/*.m; do
         [ -f "$file" ] || continue
         object=$out/$(basename "$file").o
-        darwin_clang macosx -target "$target" -isysroot "$sdk" ${clang[@]+"${clang[@]}"} -fobjc-arc -c "$file" -o "$object"
+        darwin_clang macosx -target "$target" -isysroot "$sdk" ${clang[@]+"${clang[@]}"} -F "$out" -fobjc-arc -c "$file" -o "$object"
         objects+=("$object")
     done
     [ ! -f "$tests/${name}Tests.h" ] || flags+=(-import-objc-header "$tests/${name}Tests.h")
