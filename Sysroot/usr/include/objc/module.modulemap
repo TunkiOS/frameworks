@@ -1,0 +1,12 @@
+// The Objective-C runtime's headers as the module ObjectiveC.
+module ObjectiveC [system] [extern_c] {
+    header "objc.h"
+    header "runtime.h"
+    header "message.h"
+    header "NSObjCRuntime.h"
+    header "NSObject.h"
+    header "objc-exception.h"
+    header "objc-sync.h"
+    header "objc-api.h"
+    export *
+}
