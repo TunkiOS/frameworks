@@ -60,4 +60,21 @@ import Testing
         #expect(SymbolImageLayout.shapes(named: "trash.circle.fill")?.contains(where: \.isKnockout) == true)
         #expect(SymbolImageLayout.shapes(named: "no.such.symbol") == nil)
     }
+
+    @Test func theWritingToolsSymbolIsAPencilWithASpark() throws {
+        let pencil = try #require(SymbolImageLayout.shapes(named: "pencil"))
+        let tools = try #require(SymbolImageLayout.shapes(named: "apple.writing.tools"))
+        #expect(tools.count == pencil.count + 1)
+        #expect(tools.last?.isFilled == true)
+        #expect(tools != pencil)
+        // Every point stays inside the drawing's square.
+        for step in tools.flatMap(\.steps) {
+            switch step {
+            case let .move(x, y), let .line(x, y), let .quadCurve(x, y, _, _), let .curve(x, y, _, _, _, _):
+                #expect((0...1).contains(x) && (0...1).contains(y))
+            case .close:
+                break
+            }
+        }
+    }
 }
