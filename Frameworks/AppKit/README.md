@@ -167,6 +167,10 @@ What the library must keep to:
   `NSMutableAttributedString` fix-ups, alignment and writing direction setters.
   The formats are read and written by `AppKitPrivate`. Word, Word XML,
   OpenDocument and web archive documents are not read or written.
+- `NSParagraphStyle`, `NSTextTab`, `NSShadow`, `NSStringDrawingContext` and
+  `NSAdaptiveImageGlyph` are implemented once, in `Frameworks/UIFoundation`,
+  which AppKit links and re-exports as the system's AppKit does; UIKit uses
+  the same classes.
 - `NSParagraphStyle`: tab stops (`NSTextTab`), writing direction,
   hyphenation, tightening, header level, text lists and text blocks as
   state. `NSTextList` markers in every numbering and bullet format (in
