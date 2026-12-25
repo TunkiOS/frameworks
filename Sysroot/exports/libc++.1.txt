@@ -2,6 +2,7 @@
 # the sysroot binds to. Written by Scripts/sysroot-exports.py; see Sysroot/README.md.
 #
 # library <install name> <current version> <compatibility version> [<umbrella>]
+# reexport <install name of a library in another list>
 # <install name> <kind> <symbol> [<the one architecture that has it>]
 library /usr/lib/libc++.1.dylib 2200.32 1
 /usr/lib/libc++.1.dylib global $ld$previous$/usr/lib/libc++abi.dylib$$1$1.0$15.4$__ZTIDh$
