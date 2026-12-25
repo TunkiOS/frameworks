@@ -39,7 +39,7 @@ public func getUserFocusEventTarget() -> OpaquePointer? { targetPointer(EventDis
 
 // MARK: The application's loop
 
-private enum StandardApplicationHandler {
+enum StandardApplicationHandler {
     /// Installed once, on the application target. It lets every other
     /// handler answer first, so it acts only on what they leave: a Quit
     /// command asks the application to quit, and that request, left
