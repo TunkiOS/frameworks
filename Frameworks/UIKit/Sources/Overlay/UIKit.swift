@@ -251,28 +251,25 @@ public protocol UIContentConfiguration {
 extension UITextFormattingViewController {
   /// A named set of attributes the formatting panel offers.
   public struct FormattingStyle : Swift.Equatable {
-    private let key: Swift.String
-    private let name: Foundation.LocalizedStringResource
-    private let container: Foundation.AttributeContainer
     /// The key the style is known by.
-    public var styleKey: Swift.String { key }
+    public let styleKey: Swift.String
     /// The name shown for the style.
-    public var title: Foundation.LocalizedStringResource { name }
+    public let title: Foundation.LocalizedStringResource
     /// The attributes the style applies.
-    public var attributes: Foundation.AttributeContainer { container }
+    public let attributes: Foundation.AttributeContainer
     /// A style of a key, a name and attributes.
     public init(styleKey: Swift.String, title: Foundation.LocalizedStringResource, attributes: Foundation.AttributeContainer) {
-      key = styleKey
-      name = title
-      container = attributes
+      self.styleKey = styleKey
+      self.title = title
+      self.attributes = attributes
     }
     /// A style of a key, a name and attributed string attributes.
     public init(styleKey: Swift.String, title: Foundation.LocalizedStringResource, attributes: [Foundation.NSAttributedString.Key : Any]) {
       self.init(styleKey: styleKey, title: title, attributes: _TextFormattingBridge.container(of: attributes))
     }
-    /// Styles are equal when their keys, names and attributes are.
+    /// Styles are equal when their keys, the keys of their names and their attributes are.
     public static func == (a: UITextFormattingViewController.FormattingStyle, b: UITextFormattingViewController.FormattingStyle) -> Swift.Bool {
-      a.key == b.key && a.name.key == b.name.key && a.container == b.container
+      a.styleKey == b.styleKey && a.title.key == b.title.key && a.attributes == b.attributes
     }
   }
 }
@@ -1127,64 +1124,57 @@ extension UITextFormattingViewController {
 extension UITextFormattingViewController {
   /// The formatting of the selected text, which the panel shows as current.
   public struct FormattingDescriptor {
-    private var storage: __UITextFormattingViewControllerFormattingDescriptor
-    internal init(_object: __UITextFormattingViewControllerFormattingDescriptor) { storage = _object.copy() as! __UITextFormattingViewControllerFormattingDescriptor }
-    internal var _object: __UITextFormattingViewControllerFormattingDescriptor { storage.copy() as! __UITextFormattingViewControllerFormattingDescriptor }
-    private mutating func change(_ body: (__UITextFormattingViewControllerFormattingDescriptor) -> Void) {
-      if !Swift.isKnownUniquelyReferenced(&storage) { storage = _object }
-      body(storage)
-    }
     /// The fonts in the text.
-    public var fonts: [UIFont] {
-    get { storage.fonts ?? [] }
-    set { change { $0.fonts = newValue } }
-  }
+    public var fonts: [UIFont]
     /// The colors of the text.
-    public var textColors: [UIColor] {
-    get { storage.textColors ?? [] }
-    set { change { $0.textColors = newValue } }
-  }
+    public var textColors: [UIColor]
     /// The height of a line, nil for the font's own.
-    public var lineHeight: Swift.Double? {
-    get { storage.lineHeight > 0 ? Swift.Double(storage.lineHeight) : nil }
-    set { change { $0.lineHeight = CoreGraphics.CGFloat(newValue ?? 0) } }
-  }
+    public var lineHeight: Swift.Double?
     /// Whether any of the text is underlined.
-    public var underlinePresent: Swift.Bool {
-    get { storage.underlinePresent }
-    set { change { $0.underlinePresent = newValue } }
-  }
+    public var underlinePresent: Swift.Bool
     /// Whether any of the text is struck through.
-    public var strikethroughPresent: Swift.Bool {
-    get { storage.strikethroughPresent }
-    set { change { $0.strikethroughPresent = newValue } }
-  }
+    public var strikethroughPresent: Swift.Bool
     /// The alignments of the text's paragraphs.
-    public var textAlignments: Swift.Set<UITextFormattingViewController.TextAlignment> {
-    get { Swift.Set(storage.textAlignments.map { UITextFormattingViewController.TextAlignment(rawValue: $0 as Swift.String) }) }
-    set { change { $0.textAlignments = Swift.Set(newValue.map(\.rawValue)) } }
-  }
+    public var textAlignments: Swift.Set<UITextFormattingViewController.TextAlignment>
     /// The kinds of list the text is in.
-    public var textLists: Swift.Set<UITextFormattingViewController.TextList> {
-    get { Swift.Set(storage.textLists.map { UITextFormattingViewController.TextList(rawValue: $0 as Swift.String) }) }
-    set { change { $0.textLists = Swift.Set(newValue.map(\.rawValue)) } }
-  }
+    public var textLists: Swift.Set<UITextFormattingViewController.TextList>
     /// The highlights of the text.
-    public var highlights: Swift.Set<UITextFormattingViewController.Highlight> {
-    get { Swift.Set(storage.highlights.map { UITextFormattingViewController.Highlight(rawValue: $0 as Swift.String) }) }
-    set { change { $0.highlights = Swift.Set(newValue.map(\.rawValue)) } }
-  }
+    public var highlights: Swift.Set<UITextFormattingViewController.Highlight>
     /// The key of the style the text has, if any.
-    public var formattingStyleKey: Swift.String? {
-    get { storage.formattingStyleKey }
-    set { change { $0.formattingStyleKey = newValue } }
-  }
+    public var formattingStyleKey: Swift.String?
+    /// The values of the Objective-C form, where no list of fonts or colors stands for an empty one and a
+    /// line height of 0 for none.
+    internal init(_object: __UITextFormattingViewControllerFormattingDescriptor) {
+      fonts = _object.fonts ?? []
+      textColors = _object.textColors ?? []
+      lineHeight = _object.lineHeight > 0 ? Swift.Double(_object.lineHeight) : nil
+      underlinePresent = _object.underlinePresent
+      strikethroughPresent = _object.strikethroughPresent
+      textAlignments = Swift.Set(_object.textAlignments.map { UITextFormattingViewController.TextAlignment(rawValue: $0 as Swift.String) })
+      textLists = Swift.Set(_object.textLists.map { UITextFormattingViewController.TextList(rawValue: $0 as Swift.String) })
+      highlights = Swift.Set(_object.highlights.map { UITextFormattingViewController.Highlight(rawValue: $0 as Swift.String) })
+      formattingStyleKey = _object.formattingStyleKey
+    }
+    /// The Objective-C form, made anew from the values each time.
+    internal var _object: __UITextFormattingViewControllerFormattingDescriptor {
+      let object = __UITextFormattingViewControllerFormattingDescriptor()
+      object.fonts = fonts.isEmpty ? nil : fonts
+      object.textColors = textColors.isEmpty ? nil : textColors
+      object.lineHeight = CoreGraphics.CGFloat(lineHeight ?? 0)
+      object.underlinePresent = underlinePresent
+      object.strikethroughPresent = strikethroughPresent
+      object.textAlignments = Swift.Set(textAlignments.map(\.rawValue))
+      object.textLists = Swift.Set(textLists.map(\.rawValue))
+      object.highlights = Swift.Set(highlights.map(\.rawValue))
+      object.formattingStyleKey = formattingStyleKey
+      return object
+    }
     /// Formatting with nothing set.
-    public init() { storage = __UITextFormattingViewControllerFormattingDescriptor() }
+    public init() { self.init(_object: __UITextFormattingViewControllerFormattingDescriptor()) }
     /// The formatting of a range of an attributed string.
-    public init(string: Foundation.NSAttributedString, range: Foundation.NSRange) { storage = __UITextFormattingViewControllerFormattingDescriptor(string: string, range: range) }
+    public init(string: Foundation.NSAttributedString, range: Foundation.NSRange) { self.init(_object: __UITextFormattingViewControllerFormattingDescriptor(string: string, range: range)) }
     /// The formatting of a set of attributes.
-    public init(attributes: [Foundation.NSAttributedString.Key : Any]) { storage = __UITextFormattingViewControllerFormattingDescriptor(attributes: attributes) }
+    public init(attributes: [Foundation.NSAttributedString.Key : Any]) { self.init(_object: __UITextFormattingViewControllerFormattingDescriptor(attributes: attributes)) }
     /// The formatting of a whole attributed string.
     public init(string: some AttributedStringProtocol) {
       var whole = Foundation.AttributedString()

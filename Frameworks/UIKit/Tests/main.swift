@@ -145,5 +145,6 @@ MainActor.assumeIsolated { runArrangementStorageTests() }
 runSearchArchivingTests()
 MainActor.assumeIsolated { runUnsignedIntegerTests() }
 MainActor.assumeIsolated { runListContentReflectionTests() }
+MainActor.assumeIsolated { runTextFormattingAvailabilityTests() }
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)

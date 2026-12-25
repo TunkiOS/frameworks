@@ -2,7 +2,9 @@
 # Checks UIKit's header-only C helpers the way client source sees them, on Mac Catalyst, against the SDK's UIKit and
 # against this repository's: Frameworks/UIKit/Tests/Headers/*.m are Objective-C programs compiled against each and
 # run, and Frameworks/UIKit/Tests/Headers/*.swift are type-checked against each with -verify, so the diagnostics
-# Swift gives for the names it must not see are the same.
+# Swift gives for the names it must not see are the same. Frameworks/UIKit/Tests/Headers/Diagnostics/*.m are
+# Objective-C files type-checked against each with clang's -verify, for what Objective-C alone can tell apart:
+# they mark a diagnostic of Mac Catalyst with catalyst-error and one of iOS with ios-error.
 #
 # Usage: [FRAMEWORK_TEST_TARGET=<triple>] Scripts/test-uikit-headers.sh
 #   FRAMEWORK_TEST_TARGET checks another target, in a directory of its own: Mac Catalyst for the other
@@ -66,6 +68,17 @@ for source in Frameworks/UIKit/Tests/Headers/*.swift; do
     echo "ok"
     echo "$(basename "$source"), against this repository's UIKit:"
     darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -swift-version 5 "${swift_ours[@]}" "${verify[@]}" "$source"
+    echo "ok"
+done
+
+# The notes that point into the headers are left out of the comparison: only the diagnostics at the uses count.
+clang_verify=(-fsyntax-only -ferror-limit=0 -Xclang "-verify=${prefix%-}" -Xclang -verify-ignore-unexpected=note)
+for source in Frameworks/UIKit/Tests/Headers/Diagnostics/*.m; do
+    echo "Diagnostics/$(basename "$source"), against the SDK's UIKit:"
+    darwin_clang "$platform" "${clang_common[@]}" ${clang_sdk[@]+"${clang_sdk[@]}"} "${clang_verify[@]}" "$source"
+    echo "ok"
+    echo "Diagnostics/$(basename "$source"), against this repository's UIKit:"
+    darwin_clang "$platform" "${clang_common[@]}" -F "$out" "${clang_verify[@]}" "$source"
     echo "ok"
 done
 
