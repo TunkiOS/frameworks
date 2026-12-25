@@ -4,6 +4,7 @@
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import Foundation
 import GraphiteCore
+import GraphiteEvents
 import HIToolboxPrivate
 import HIToolboxHeaders
 
@@ -35,7 +36,7 @@ private struct Tracked {
     var result: UInt16
     var point: GraphiteCore.Point
     var modifiers: UInt32
-    var type: EventType?
+    var type: GraphiteEvents.EventType?
 }
 
 /// Waits for one of the mouse tracking events. A mouse-up stays in the
