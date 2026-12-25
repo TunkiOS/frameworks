@@ -230,6 +230,24 @@ API_UNAVAILABLE(macCatalyst) @interface NSCollectionLayoutAnchor : NSObject <NSC
 @property (readonly) BOOL isFractionalOffset API_UNAVAILABLE(macCatalyst);
 @end
 
+/// What the layout reads of a group, which CollectionViewCore implements.
+@interface NSCollectionLayoutGroup (CollectionViewCoreArrangement)
+/// How the group places its children: 0 in a row, 1 in a column, 2 where its block says.
+@property (readonly) NSInteger _compatArrangement;
+/// The count the group was made with, or 0.
+@property (readonly) NSInteger _compatCount;
+/// What the count means: 0 nothing, 1 an equal division among that many children, 2 that many repetitions.
+@property (readonly) NSInteger _compatCountKind;
+/// The block of a custom group, or nil.
+@property (readonly, nullable) NSCollectionLayoutGroupCustomItemProvider _compatItemProvider;
+@end
+
+/// What the layout reads of a section, which CollectionViewCore implements.
+@interface NSCollectionLayoutSection (CollectionViewCoreGroup)
+/// The group the section repeats.
+@property (readonly) NSCollectionLayoutGroup *_compatGroup;
+@end
+
 #endif
 
 NS_ASSUME_NONNULL_END
