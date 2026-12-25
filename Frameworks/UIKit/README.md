@@ -1700,12 +1700,7 @@ Declarations reported missing:
 For iOS (`arm64-apple-ios18.0`, and the simulator the same) the comparison
 also reports what the SDK leaves out of Mac Catalyst:
 
-- `UITextFormattingViewControllerComponent`'s key and size are declared as
-  `NSString *` and `NSInteger`, where the SDK names
-  `UITextFormattingViewControllerComponentKey` and
-  `UITextFormattingViewControllerComponentSize`; the Swift overlay's
-  `component(_:_:)` passes raw values and changes with them.
-- 14 more Swift properties are computed here and stored in the SDK, with the
+- 14 Swift properties are computed here and stored in the SDK, with the
   same accessors: those of `UITextFormattingViewController.FormattingStyle`
   and `FormattingDescriptor`, and the two user-info keys of
   `UIApplication.CategoryDefaultError`.
