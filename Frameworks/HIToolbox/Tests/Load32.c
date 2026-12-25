@@ -236,9 +236,9 @@ static OSStatus noHelp(ControlRef control, Point mouse, HMContentRequest request
 int main(int argc, char **argv) {
     (void)argc;
     int failures = 0;
-    OSStatus status = HMHideTag();
+    OSStatus status = HMSetDialogHelpFromBalloonRsrc(NULL, 0, 0);
     if (status != -4) {
-        printf("HMHideTag: %d, expected unimpErr\n", (int)status);
+        printf("HMSetDialogHelpFromBalloonRsrc: %d, expected unimpErr\n", (int)status);
         failures++;
     }
     if (kHIViewWindowZoomBoxID.signature != 0) {
