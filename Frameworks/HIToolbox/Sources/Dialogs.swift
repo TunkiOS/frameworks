@@ -500,7 +500,7 @@ public func sizeDialogItem(_ dialog: OpaquePointer?, _ number: Int16, _ width: I
 @c(SetDialogTimeout)
 public func setDialogTimeout(_ dialog: OpaquePointer?, _ item: Int16, _ seconds: UInt32) -> Int32 {
     guard let found = model(dialog) else { return Int32(parameterError) }
-    found.timeout = seconds == 0 ? nil : DialogTimeout(item: item, seconds: seconds, start: ClassicEventConversion.ticks)
+    found.timeout = seconds == 0 ? nil : DialogTimeout(item: item, seconds: seconds, start: ClassicEventSource.ticks)
     return Int32(noError)
 }
 
@@ -512,7 +512,7 @@ public func getDialogTimeout(_ dialog: OpaquePointer?, _ item: UnsafeMutablePoin
     guard let found = model(dialog) else { return Int32(parameterError) }
     item?.pointee = found.timeout?.item ?? 0
     seconds?.pointee = found.timeout?.seconds ?? 0
-    remaining?.pointee = found.timeout?.remaining(at: ClassicEventConversion.ticks) ?? 0
+    remaining?.pointee = found.timeout?.remaining(at: ClassicEventSource.ticks) ?? 0
     return Int32(noError)
 }
 
