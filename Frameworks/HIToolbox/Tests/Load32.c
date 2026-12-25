@@ -1711,6 +1711,61 @@ int main(int argc, char **argv) {
         DrawControls(groupWindow);
         if (groupWindow) DisposeWindow(groupWindow);
     }
+    {
+        // An image well, a picture control and an icon control: their
+        // kinds, their content, and a picture drawn from a handle.
+        static const unsigned char pictureBytes[] = {
+            0, 0, 0, 0, 0, 0, 0, 10, 0, 20, 0x00, 0x11, 0x02, 0xFF, 0x0C, 0x00,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0x00, 0x31, 0, 0, 0, 0, 0, 10, 0, 20, 0x00, 0xFF
+        };
+        Rect imageContent = { 80, 80, 320, 380 };
+        WindowRef imageWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &imageContent, &imageWindow);
+        Handle pictureData = NewHandle(sizeof pictureBytes);
+        if (pictureData && *pictureData) memcpy(*pictureData, pictureBytes, sizeof pictureBytes);
+        ControlButtonContentInfo pictureContent, iconContent, readContent;
+        memset(&pictureContent, 0, sizeof pictureContent);
+        memset(&iconContent, 0, sizeof iconContent);
+        memset(&readContent, 0, sizeof readContent);
+        pictureContent.contentType = kControlContentPictHandle;
+        pictureContent.u.iconRef = (IconRef)pictureData;
+        iconContent.contentType = kControlContentIconRef;
+        Rect wellBounds = { 10, 10, 60, 60 }, pictureBounds = { 10, 80, 60, 180 }, iconBounds = { 80, 10, 112, 42 };
+        ControlRef well = NULL, pictureControl = NULL, iconControl = NULL, noPicture = NULL;
+        ControlKind imageKind = { 0, 0 };
+        Handle readHandle = NULL;
+        Size readSize = 0;
+        if (CreateImageWellControl(imageWindow, &wellBounds, &pictureContent, &well) != noError || !well
+            || GetControlKind(well, &imageKind) != noError || imageKind.kind != kControlKindImageWell
+            || GetImageWellContentInfo(well, &readContent) != noError
+            || readContent.contentType != kControlContentPictHandle || readContent.u.iconRef != (IconRef)pictureData
+            || SetImageWellTransform(well, 1) != noError
+            || SetImageWellContentInfo(well, &iconContent) != noError
+            || GetImageWellContentInfo(well, &readContent) != noError || readContent.contentType != kControlContentIconRef
+            || CreateImageWellControl(imageWindow, &wellBounds, NULL, &noPicture) != parameterError) {
+            printf("CreateImageWellControl: the well is wrong\n");
+            failures++;
+        }
+        if (CreatePictureControl(imageWindow, &pictureBounds, &pictureContent, false, &pictureControl) != noError
+            || !pictureControl || GetControlKind(pictureControl, &imageKind) != noError
+            || imageKind.kind != kControlKindPicture
+            || GetControlData(pictureControl, 0, kControlPictureHandleTag, sizeof readHandle, &readHandle, &readSize) != noError
+            || readHandle != pictureData || readSize != sizeof readHandle
+            || CreatePictureControl(imageWindow, &pictureBounds, &iconContent, false, &noPicture) != parameterError
+            || GetImageWellContentInfo(pictureControl, &readContent) != -30581) {
+            printf("CreatePictureControl: the picture control is wrong\n");
+            failures++;
+        }
+        if (CreateIconControl(imageWindow, &iconBounds, &iconContent, true, &iconControl) != noError || !iconControl
+            || GetControlKind(iconControl, &imageKind) != noError || imageKind.kind != kControlKindIcon) {
+            printf("CreateIconControl: the icon control is wrong\n");
+            failures++;
+        }
+        DrawControls(imageWindow);
+        if (imageWindow) DisposeWindow(imageWindow);
+        if (pictureData) DisposeHandle(pictureData);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
