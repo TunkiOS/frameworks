@@ -39,13 +39,51 @@ struct ListContentDescriptionTests {
             adjustsFontForContentSizeCategory: category, showsExpansionText: expansion, transform: transform))
     }
 
-    @Test func numbersDropAnEmptyFraction() {
-        #expect(Description.number(16) == "16")
-        #expect(Description.number(0) == "0")
-        #expect(Description.number(1.5) == "1.5")
-        #expect(Description.number(0.9) == "0.9")
-        #expect(Description.number(2.25) == "2.25")
-        #expect(Description.number(-.greatestFiniteMagnitude) == "-1.7976931348623157e+308")
+    @Test func singleNumbersAreWrittenToSixDigits() {
+        #expect(Description.scalar(16) == "16")
+        #expect(Description.scalar(0) == "0")
+        #expect(Description.scalar(-0.0) == "-0")
+        #expect(Description.scalar(1.5) == "1.5")
+        #expect(Description.scalar(0.9) == "0.9")
+        #expect(Description.scalar(0.1) == "0.1")
+        #expect(Description.scalar(-0.5) == "-0.5")
+        #expect(Description.scalar(0.123456789012) == "0.123457")
+        #expect(Description.scalar(1.123456789012345) == "1.12346")
+        #expect(Description.scalar(1.0000001) == "1")
+        #expect(Description.scalar(1.0 / 3) == "0.333333")
+        #expect(Description.scalar(1e-7) == "1e-07")
+        #expect(Description.scalar(0.0001) == "0.0001")
+        #expect(Description.scalar(0.00001) == "1e-05")
+        #expect(Description.scalar(100000) == "100000")
+        #expect(Description.scalar(1e6) == "1e+06")
+        #expect(Description.scalar(999999.5) == "1e+06")
+        #expect(Description.scalar(1234567) == "1.23457e+06")
+        #expect(Description.scalar(123456789) == "1.23457e+08")
+        #expect(Description.scalar(1e20) == "1e+20")
+        #expect(Description.scalar(.infinity) == "inf")
+        #expect(Description.scalar(-.infinity) == "-inf")
+    }
+
+    @Test func numbersInBracesAreWrittenToSeventeenDigits() {
+        #expect(Description.coordinate(16) == "16")
+        #expect(Description.coordinate(0) == "0")
+        #expect(Description.coordinate(-0.0) == "-0")
+        #expect(Description.coordinate(1.5) == "1.5")
+        #expect(Description.coordinate(2.25) == "2.25")
+        #expect(Description.coordinate(0.0001) == "0.0001")
+        #expect(Description.coordinate(0.1) == "0.10000000000000001")
+        #expect(Description.coordinate(1.0 / 3) == "0.33333333333333331")
+        #expect(Description.coordinate(0.123456789012) == "0.123456789012")
+        #expect(Description.coordinate(1.123456789012345) == "1.123456789012345")
+        #expect(Description.coordinate(1.0000001) == "1.0000001000000001")
+        #expect(Description.coordinate(1e-7) == "9.9999999999999995e-08")
+        #expect(Description.coordinate(0.00001) == "1.0000000000000001e-05")
+        #expect(Description.coordinate(999999.5) == "999999.5")
+        #expect(Description.coordinate(123456789) == "123456789")
+        #expect(Description.coordinate(1e20) == "1e+20")
+        #expect(Description.coordinate(.infinity) == "inf")
+        #expect(Description.coordinate(-.greatestFiniteMagnitude) == "-1.7976931348623157e+308")
+        #expect(Description.size(width: 1e-7, height: 0.1) == "{9.9999999999999995e-08, 0.10000000000000001}")
     }
 
     @Test func shortTextsAreWrittenWholeAndLongOnesByTheirEnds() {
@@ -56,6 +94,32 @@ struct ListContentDescriptionTests {
         #expect(Description.quoted("abc") == "'a...c' (length = 3)")
         #expect(Description.quoted("a\nb") == "'a...b' (length = 3)")
         #expect(Description.quoted("héllo wörld") == "'h...d' (length = 11)")
+    }
+
+    @Test func aTextIsShortByItsUTF16Length() {
+        #expect(Description.quoted("😀") == "'😀'")
+        #expect(Description.quoted("e\u{301}") == "'e\u{301}'")
+        #expect(Description.quoted("😀😀") == "'😀...😀' (length = 4)")
+        #expect(Description.quoted("e\u{301}e\u{301}") == "'e\u{301}...e\u{301}' (length = 4)")
+        #expect(Description.quoted("😀a") == "'😀...a' (length = 3)")
+        #expect(Description.quoted("a😀") == "'a...😀' (length = 3)")
+        #expect(Description.quoted("e\u{301}x") == "'e\u{301}...x' (length = 3)")
+        #expect(Description.quoted("ab\u{301}") == "'a...b\u{301}' (length = 3)")
+        // One character of three units stands at both ends.
+        #expect(Description.quoted("a\u{301}\u{302}") == "'a\u{301}\u{302}...a\u{301}\u{302}' (length = 3)")
+        #expect(Description.quoted("👨‍👩‍👧") == "'👨‍👩‍👧...👨‍👩‍👧' (length = 8)")
+        #expect(Description.quoted("a👨‍👩‍👧b") == "'a...b' (length = 10)")
+        #expect(Description.quoted("🇺🇸🇫🇷") == "'🇺🇸...🇫🇷' (length = 8)")
+    }
+
+    @Test func aConfigurationsNumbersTakeTheFormatOfTheirField() {
+        #expect(configuration(alpha: 0.123456789012, margins: (0.123456789012, 1, 1e-7, 0.1), sideBySide: true,
+                              imagePadding: 1.123456789012345, horizontalPadding: 1e-7, verticalPadding: 1.0000001)
+            == "<UIListContentConfiguration: 0xab; alpha = 0.123457; Base Style = Cell; directionalLayoutMargins = {0.123456789012, 1, 9.9999999999999995e-08, 0.10000000000000001}; axesPreservingSuperviewLayoutMargins = [Horizontal]; prefersSideBySideTextAndSecondaryText = YES; imageToTextPadding = 1.12346; textToSecondaryTextHorizontalPadding = 1e-07; textToSecondaryTextVerticalPadding = 1>")
+        #expect(configuration(alpha: 1.0000001).contains("0xab; alpha = 1; Base Style"))
+        #expect(image(cornerRadius: 0.123456789012, reserved: (1e-7, 1), maximum: (1, 1.0000001), stroke: .init(color: "C", transformer: nil, width: 1.123456789012345))
+            == "<UIListContentImageProperties: 0xab; tintColor = Inherited; cornerRadius = 0.123457; reservedLayoutSize = {9.9999999999999995e-08, 1}; maximumSize = {1, 1.0000001000000001}; strokeColor = C; strokeWidth = 1.12346>")
+        #expect(text(scale: 0.123456789012).contains("numberOfLines = 0; minimumScaleFactor = 0.123457; adjusts"))
     }
 
     @Test func aCellWritesItsStyleMarginsAxesAndPaddings() {
