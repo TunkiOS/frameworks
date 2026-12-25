@@ -2858,6 +2858,70 @@ extern Boolean ConvertEventRefToEventRecord(EventRef inEvent, EventRecord *outEv
 /// Whether the record a Carbon event makes is of an event mask.
 extern Boolean IsEventInMask(EventRef inEvent, EventMask inMask);
 
+// Mouse tracking regions.
+
+/// A mouse tracking region.
+typedef struct OpaqueMouseTrackingRef *MouseTrackingRef;
+
+/// How a mouse tracking region is given and clipped.
+typedef UInt32 MouseTrackingOptions;
+enum {
+    /// In the window's coordinates, clipped to its content.
+    kMouseTrackingOptionsLocalClip = 0,
+    /// In the screen's coordinates, clipped to the window's structure.
+    kMouseTrackingOptionsGlobalClip = 1,
+    /// The local kind.
+    kMouseTrackingOptionsStandard = kMouseTrackingOptionsLocalClip
+};
+
+/// What names a mouse tracking region.
+struct MouseTrackingRegionID {
+    /// Its creator's signature.
+    OSType signature;
+    /// A number of the creator's own.
+    SInt32 id;
+};
+typedef struct MouseTrackingRegionID MouseTrackingRegionID;
+
+/// Makes a region of a window that tells when the mouse enters and leaves it.
+extern OSStatus CreateMouseTrackingRegion(WindowRef inWindow, RgnHandle inRegion, RgnHandle inClip, MouseTrackingOptions inOptions, MouseTrackingRegionID inID, void *inRefCon, EventTargetRef inTargetToNotify, MouseTrackingRef *outTrackingRef);
+
+/// Adds an owner to a mouse tracking region.
+extern OSStatus RetainMouseTrackingRegion(MouseTrackingRef inMouseRef);
+
+/// Takes an owner from a mouse tracking region; the last disposes of it.
+extern OSStatus ReleaseMouseTrackingRegion(MouseTrackingRef inMouseRef);
+
+/// Gives a mouse tracking region a new area and, if one is given, a new clip.
+extern OSStatus ChangeMouseTrackingRegion(MouseTrackingRef inMouseRef, RgnHandle inRegion, RgnHandle inClip);
+
+/// Gives a mouse tracking region a new clip, or none.
+extern OSStatus ClipMouseTrackingRegion(MouseTrackingRef inMouseRef, RgnHandle inRegion);
+
+/// The ID a mouse tracking region was made with.
+extern OSStatus GetMouseTrackingRegionID(MouseTrackingRef inMouseRef, MouseTrackingRegionID *outID);
+
+/// The program's value for a mouse tracking region.
+extern OSStatus GetMouseTrackingRegionRefCon(MouseTrackingRef inMouseRef, void **outRefCon);
+
+/// Moves a mouse tracking region and, if one is given, sets its clip.
+extern OSStatus MoveMouseTrackingRegion(MouseTrackingRef inMouseRef, SInt16 deltaH, SInt16 deltaV, RgnHandle inClip);
+
+/// Enables or disables a mouse tracking region.
+extern OSStatus SetMouseTrackingRegionEnabled(MouseTrackingRef inMouseRef, Boolean inEnabled);
+
+/// Sets the clip of a window's mouse tracking regions of a signature.
+extern OSStatus ClipWindowMouseTrackingRegions(WindowRef inWindow, OSType inSignature, RgnHandle inClip);
+
+/// Moves a window's mouse tracking regions of a signature and sets their clip.
+extern OSStatus MoveWindowMouseTrackingRegions(WindowRef inWindow, OSType inSignature, SInt16 deltaH, SInt16 deltaV, RgnHandle inClip);
+
+/// Enables or disables a window's mouse tracking regions of a signature.
+extern OSStatus SetWindowMouseTrackingRegionsEnabled(WindowRef inWindow, OSType inSignature, Boolean inEnabled);
+
+/// Releases a window's mouse tracking regions of a signature.
+extern OSStatus ReleaseWindowMouseTrackingRegions(WindowRef inWindow, OSType inSignature);
+
 // The application's event loop and its targets for 32-bit programs.
 
 /// The event target of a window.
