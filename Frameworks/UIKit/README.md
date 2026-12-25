@@ -258,7 +258,10 @@ What the library must keep to:
   alignment insets; `imageNamed:` over images the program registers
   (`_compatRegisterImage:named:`). No file is read or written.
 - `UIBezierPath`: building, transforming, reversing and inspecting paths, fill,
-  stroke and clip with width, caps, joins, dashes and fill rule.
+  stroke and clip with width, caps, joins, dashes and fill rule, and a
+  description that lists the elements as the system's does
+  (`PathDescription` in UIKitPrivate; a coordinate of negative zero prints
+  as `0` here, its sign lost where the element is added to the path).
 - Text: `NSString` and `NSAttributedString` measuring and drawing with font,
   color, kern and paragraph style (alignment, line breaking, spacing, indents),
   set by Core Text; `NSStringDrawingContext`. With
@@ -489,7 +492,16 @@ What the library must keep to:
   side views with the system's rectangles, intrinsic sizes, editing through
   `UITextInput` with its delegate, notifications and control events (a line
   break asks the delegate to return instead of entering), secure entry drawn
-  as bullets, and `-init` made through a zero frame.
+  as bullets, `-init` made through a zero frame, and a line too wide for the
+  text rectangle drawn as its paragraph style says while the field is not
+  edited: cut with an ellipsis at its tail, its head or its middle, left
+  whole, or wrapped onto the lines that fit (`LineTruncation` in
+  UIKitPrivate). The cut follows the order the characters are read in, also
+  in lines of Hebrew or Arabic letters, and the ellipsis is written as the
+  first character left out is. The first character's paragraph style stands
+  for the whole attributed text, the alignment is read from and written to
+  it, and a natural alignment sets a right-to-left line against the right
+  edge.
 - `UITextView`: a scroll view over TextKit, on TextKit 2 until TextKit 1's
   layout manager is asked for, with the system's container inset and padding,
   text, fonts, colors and alignment over the whole text, typing attributes,
@@ -1038,11 +1050,35 @@ controller ignores, and no glyph has as its index; other indexed members
 still stop the program on a number past the largest `Int`.
 `Tests/UnsignedIntegerTests.swift` pins those edges, the encodings of the `NSUInteger` members and the key-value coding
 against the system's, and `Tests/Headers/UnsignedIntegerTypes.swift` pins the
-Swift types against the SDK's UIKit and this one. Two differences are left: a
-client of the Swift package (not of the built framework) still sees `UInt`,
-and `+[UIBarButtonItemBadge badgeWithCount:]` takes a signed number (`q`) in
+Swift types against the SDK's UIKit and this one. One difference is left: a
+client of the Swift package (not of the built framework) still sees `UInt`.
+`+[UIBarButtonItemBadge badgeWithCount:]` takes a signed number (`q`) in
 the system's UIKit on Mac Catalyst 27.0 although its header says
-`NSUInteger`, where this one's is unsigned.
+`NSUInteger`, and so it does here: Objective-C implements it
+(`Sources/UIBarButtonItemBadgeCount.m`), a negative count is kept and shown,
+and the text is written for the locale (`Tests/BadgeCountTests.swift`).
+
+Every method of every class this framework implements was compared with the
+system's method of the same class and selector on Mac Catalyst 27.0, for the
+selectors the SDK's headers declare: 7969 type encodings are the same and 63
+differ. None of the 63 changes how a call is made; a method signature read
+from the runtime shows them. They are left because Swift writes an
+encoding from the Swift type and each would need an Objective-C method in
+its place:
+- `hash` of 50 classes is signed (`q`) where the system's is unsigned (`Q`):
+  Swift's override of `NSObject`'s `hash` is an `Int`. The system's own
+  classes written in Swift (`UICornerRadius`, `UICornerConfiguration`,
+  `UIBarMinimization`) are signed too.
+- `lineBreakMode` and `setLineBreakMode:` of `NSParagraphStyle`,
+  `NSMutableParagraphStyle` and `NSTextContainer` are signed (`q`), as the
+  SDK's `NSLineBreakMode` is; the system's are unsigned (`Q`).
+- `CGPath`, `setCGPath:` and `bezierPathWithCGPath:` of `UIBezierPath` mark
+  the path constant (`r^{CGPath=}`), which the system's do not.
+- `contentInsets` and `setContentInsets:` of `NSCollectionLayoutItem` and
+  `NSCollectionLayoutSection` name the SDK's `NSDirectionalEdgeInsets`; the
+  system's name a structure of its own with the same four numbers.
+- `-[UITextDragPreviewRenderer adjustFirstLineRect:bodyRect:lastLineRect:textOrigin:]`
+  lacks the `inout` mark (`N`) on its three rectangles.
 
 Core Image's `CIColor` and `CIImage` initializers that take UIKit objects, and
 `UNNotificationResponse.targetScene`, are written by hand over those
@@ -1186,6 +1222,26 @@ a one-line bounding rectangle is a point off for some fonts; the system
 squeezes a line a little to keep a word on it when wrapping, where these lines
 break before the word; the system font is not tracked, so its
 text is a few percent narrower; a truncated line ends at a different letter.
+A text field's line is cut where the system cuts one whose paragraph style
+does not tighten. The system also squeezes the letters of a whole line that
+is up to about a twentieth too wide instead of cutting it, and tightens a cut
+line of plain text, so that one more letter may fit there; a line with a
+mark over a letter is set a few pixels lower by its `drawText(in:)`; and a
+field's line sits where its font's line height centers it, not where a
+label's rounding would. The font does not shrink to fit
+(`adjustsFontSizeToFitWidth` is kept and not used). A cut in the middle can
+keep other letters than the system where the letters after the ellipsis are
+larger than those before it (ten letters at 14 points before eight at 28, in
+90 points: the system keeps five and two, here it is four and two). A
+right-to-left line that starts with digits and is cut among them shows its
+ellipsis here; the system keeps one digit more and shows none. The system
+writes the bullets of secure entry with each character's own attributes, 9
+points apart in Menlo at 14 points; here they are in the field's font. Its
+`drawText(in:)` starts the line at the context's origin and cuts it for the
+field's own text rectangle whatever rectangle it is given, and draws nothing
+for an empty one; here the rectangle given is used. Text with a line break
+in it, and a line with letters taller than the field's font, are not drawn
+as the system draws them.
 
 ## Portable Swift module
 
@@ -1822,9 +1878,9 @@ Objective-C class's name, an address and the fields that are set
 names of an image's preset color transformers (`Grayscale`, `Preferred Tint`,
 `Monochrome Tint`; every transformer prints as `Custom` here), the text that
 the system's text properties carry when read from a configuration that has
-one, and the descriptions fonts, symbol configurations and Bezier paths give
-of themselves (a shadow's path prints as `<UIBezierPath: address>` here,
-without its elements).
+one, and the descriptions fonts and symbol configurations give of
+themselves. A Bezier path's description is the system's, so a shadow's path
+prints with its elements.
 
 The check also lists the Swift declarations whose availability on the target
 differs from the SDK's (`swiftAvailabilityDifferences`), which the coverage

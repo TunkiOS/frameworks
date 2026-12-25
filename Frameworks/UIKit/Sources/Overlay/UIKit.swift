@@ -814,7 +814,7 @@ extension UIBarButtonItem {
     get {
       guard let kept = __badge else { return nil }
       var made: Badge
-      if let count = kept.count { made = .count(Swift.Int(count)) }
+      if let count = kept.count { made = .count(count) }
       else if let text = kept.stringValue { made = .string(text) }
       else { made = .indicator() }
       made.foregroundColor = kept.foregroundColor
@@ -826,7 +826,7 @@ extension UIBarButtonItem {
       guard let newValue else { __badge = nil; return }
       let kept: __UIBarButtonItemBadge
       switch newValue._content {
-      case .count(let count): kept = __UIBarButtonItemBadge.badgeWithCount(Swift.UInt(Swift.max(0, count)))
+      case .count(let count): kept = __UIBarButtonItemBadge.badgeWithCount(Swift.UInt(bitPattern: count))
       case .string(let string): kept = __UIBarButtonItemBadge.badgeWithString(string)
       case .indicator: kept = __UIBarButtonItemBadge.indicator()
       }

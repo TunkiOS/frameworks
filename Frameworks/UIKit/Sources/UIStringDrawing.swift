@@ -238,6 +238,12 @@ func drawLaidOut(_ text: NSAttributedString, in rect: CGRect, lines: Int) {
     drawText(text, in: rect, wraps: true, options: [], context: nil, maxLines: lines)
 }
 
+/// Draws text on one line with its top left at a point, as `draw(at:)` does. The framework's own views
+/// call this and not the method, which a category of another library in the process may answer.
+func drawOneLine(_ text: NSAttributedString, at point: CGPoint) {
+    drawText(text, in: CGRect(origin: point, size: .zero), wraps: false, options: [], context: nil)
+}
+
 private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, options: NSStringDrawingOptions, context: NSStringDrawingContext?,
                       maxLines: Int = 0) {
     guard let ctx = GraphicsContexts.current, rect.width >= 0 else { return }

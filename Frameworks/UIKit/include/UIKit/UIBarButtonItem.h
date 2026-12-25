@@ -250,8 +250,6 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos)
 NS_SWIFT_UI_ACTOR NS_REFINED_FOR_SWIFT
 API_AVAILABLE(ios(26.0), macCatalyst(26.0))
 @interface UIBarButtonItemBadge : NSObject <NSCopying>
-/// A badge showing a number.
-+ (instancetype)badgeWithCount:(NSUInteger)count NS_SWIFT_NAME(badgeWithCount(_:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 /// A badge showing a text.
 + (instancetype)badgeWithString:(NSString *)stringValue NS_SWIFT_NAME(badgeWithString(_:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 /// A badge that is a dot, with no text.
@@ -266,6 +264,17 @@ API_AVAILABLE(ios(26.0), macCatalyst(26.0))
 @property (nonatomic, strong, nullable) UIColor *foregroundColor API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 /// The text's font, nil for the system's.
 @property (nonatomic, strong, nullable) UIFont *font API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+/// A badge showing a count that may be negative; `badgeWithCount:` calls it.
++ (instancetype)_compatBadgeWithSignedCount:(NSInteger)count NS_SWIFT_NAME(_compatBadge(signedCount:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
+@end
+
+/// The count badge. It is declared apart from the class so that Objective-C implements it: the
+/// method takes its count as a signed number in the system's UIKit, which the declared type does
+/// not say and a Swift implementation cannot give.
+API_AVAILABLE(ios(26.0), macCatalyst(26.0))
+@interface UIBarButtonItemBadge (UIBarButtonItemBadgeCount)
+/// A badge showing a number, written for the current locale.
++ (instancetype)badgeWithCount:(NSUInteger)count NS_SWIFT_NAME(badgeWithCount(_:)) API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @end
 
 /// A badge on a bar button item.

@@ -24,7 +24,7 @@ API_AVAILABLE(ios(3.2), macCatalyst(13.1))
 @interface UIBezierPath : NSObject <NSCopying, NSSecureCoding>
 
 /// A path read from an archive: its outline and how it is filled and stroked.
-- (nullable instancetype)initWithCoder:(NSCoder *)coder API_AVAILABLE(ios(3.2), macCatalyst(13.1));
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 
 /// An empty path.
 + (instancetype)bezierPath NS_SWIFT_NAME(_compatPath()) API_AVAILABLE(ios(3.2), macCatalyst(13.1));
