@@ -52,6 +52,14 @@ done
 # two are matched and their availability and types compared.
 python3 Scripts/abi-inventory/abi-inventory.py system-usrs "$output/candidate/$framework.json" >&2
 darwin_nm "$arch" -gU "$bundle/$framework" > "$output/candidate/$framework.symbols"
+# A program bound to the framework finds there the symbols of the frameworks it re-exports too, as the
+# SDK's stub lists them: those of this repository's that were built beside it are read with its own.
+if [ -f "Frameworks/$framework/Reexports" ]; then
+    while IFS= read -r reexported; do
+        [ -f "$(dirname "$bundle")/$reexported.framework/$reexported" ] || continue
+        darwin_nm "$arch" -gU "$(dirname "$bundle")/$reexported.framework/$reexported" >> "$output/candidate/$framework.symbols"
+    done < "Frameworks/$framework/Reexports"
+fi
 status=0
 "$scanner" coverage "$output/reference/$framework.json" "$output/candidate/$framework.json" \
     --symbols "$output/candidate/$framework.symbols" --out "$output/$framework.coverage.json" || status=$?
