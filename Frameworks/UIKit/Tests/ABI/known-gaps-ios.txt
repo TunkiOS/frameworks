@@ -1,18 +1,4 @@
 # What Scripts/test-uikit-abi.sh may find; see that script. One difference a line: its kind, a tab, the declaration.
-Swift	UIApplication.CategoryDefaultError.retryAvailableDateErrorKey
-Swift	UIApplication.CategoryDefaultError.statusLastProvidedDateErrorKey
-Swift	UITextFormattingViewController.FormattingDescriptor.fonts
-Swift	UITextFormattingViewController.FormattingDescriptor.formattingStyleKey
-Swift	UITextFormattingViewController.FormattingDescriptor.highlights
-Swift	UITextFormattingViewController.FormattingDescriptor.lineHeight
-Swift	UITextFormattingViewController.FormattingDescriptor.strikethroughPresent
-Swift	UITextFormattingViewController.FormattingDescriptor.textAlignments
-Swift	UITextFormattingViewController.FormattingDescriptor.textColors
-Swift	UITextFormattingViewController.FormattingDescriptor.textLists
-Swift	UITextFormattingViewController.FormattingDescriptor.underlinePresent
-Swift	UITextFormattingViewController.FormattingStyle.attributes
-Swift	UITextFormattingViewController.FormattingStyle.styleKey
-Swift	UITextFormattingViewController.FormattingStyle.title
 Swift	UITraitBridgedEnvironmentKey
 Swift	UITraitBridgedEnvironmentKey.read(from:)
 Swift	UITraitBridgedEnvironmentKey.write(to:value:)
