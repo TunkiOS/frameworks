@@ -27,7 +27,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class NSItemProvider;
 @class NSLayoutDimension;
 @class NSLayoutYAxisAnchor;
-@class NSNumber;
 @class NSObject;
 @class NSOrderedCollectionDifference<ObjectType>;
 @class NSString;
@@ -61,7 +60,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UICollectionViewDropProposal;
 @class UICollectionViewLayoutAttributes;
 @class UIColor;
-@class UIColorPickerViewController;
 @class UIContextMenuConfiguration;
 @class UIContextMenuInteraction;
 @class UIDatePicker;
@@ -73,8 +71,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIDropInteraction;
 @class UIDropProposal;
 @class UIFocusUpdateContext;
-@class UIFont;
-@class UIFontPickerViewController;
 @class UIGestureRecognizer;
 @class UIImage;
 @class UIImagePickerController;
@@ -132,8 +128,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UITextDropProposal;
 @class UITextField;
 @class UITextFormattingCoordinator;
-@class UITextFormattingViewController;
-@class UITextFormattingViewControllerChangeValue;
 @class UITextItem;
 @class UITextPosition;
 @class UITextRange;
@@ -222,7 +216,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UITextDropRequest;
 @protocol UITextDroppable;
 @protocol UITextFormattingCoordinatorDelegate;
-@protocol UITextFormattingViewControllerDelegate;
 @protocol UITextInput;
 @protocol UITextPasteConfigurationSupporting;
 @protocol UITextPasteDelegate;
@@ -660,10 +653,6 @@ typedef NS_ENUM(NSUInteger, UITextDropAction) { UITextDropActionInsert = 0, UITe
 typedef NS_ENUM(NSUInteger, UITextDropProgressMode) { UITextDropProgressModeSystem = 0, UITextDropProgressModeCustom } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextDropProposal.ProgressMode);
 typedef NS_ENUM(NSUInteger, UITextDropPerformer) { UITextDropPerformerView = 0, UITextDropPerformerDelegate, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextDropProposal.Performer);
 typedef NS_ENUM(NSUInteger, UITextDropEditability) { UITextDropEditabilityNo = 0, UITextDropEditabilityTemporary, UITextDropEditabilityYes, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
-typedef NSString * UITextFormattingViewControllerChangeType NS_TYPED_ENUM NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
-typedef NSString * UITextFormattingViewControllerTextAlignment NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.TextAlignment) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
-typedef NSString * UITextFormattingViewControllerTextList NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.TextList) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
-typedef NSString * UITextFormattingViewControllerHighlight NS_TYPED_ENUM NS_SWIFT_NAME(UITextFormattingViewController.Highlight) API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_ENUM(NSInteger, UITextItemContentType) { UITextItemContentTypeLink = 0, UITextItemContentTypeTextAttachment = 1, UITextItemContentTypeTag = 2, } API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(tvos, watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UIContainerBackgroundStyle) { UIContainerBackgroundStyleAutomatic, UIContainerBackgroundStyleGlass, UIContainerBackgroundStyleHidden } API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, watchos, tvos);
 typedef NS_ENUM(NSInteger, UIWindowSceneResizingRestrictions) { UIWindowSceneResizingRestrictionsUnspecified = 0, UIWindowSceneResizingRestrictionsNone, UIWindowSceneResizingRestrictionsUniform, UIWindowSceneResizingRestrictionsFreeform } API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, tvos, macos, watchos);
@@ -671,42 +660,6 @@ typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorTextReplacementReason) { UIW
 typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorContextScope) { UIWritingToolsCoordinatorContextScopeUserSelection, UIWritingToolsCoordinatorContextScopeFullDocument, UIWritingToolsCoordinatorContextScopeVisibleArea, } API_AVAILABLE(ios(18.2), visionos(2.4)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_NAME(UIWritingToolsCoordinator.ContextScope);
 typedef NS_ENUM(NSInteger, UIWritingToolsCoordinatorTextDecoration) { UIWritingToolsCoordinatorTextDecorationNone, UIWritingToolsCoordinatorTextDecorationGrammarUnderline, } API_AVAILABLE(ios(27.0)) NS_SWIFT_NAME(UIWritingToolsCoordinator.TextDecoration);
 
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerDecreaseFontSizeChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerDecreaseIndentationChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFontChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFontSizeChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerFormattingStyleChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightBlue API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerHighlightChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightDefault API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightMint API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightOrange API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightPink API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerHighlight const UITextFormattingViewControllerHighlightPurple API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerIncreaseFontSizeChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerIncreaseIndentationChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerLineHeightPointSizeChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveBoldChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveItalicChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveStrikethroughChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerRemoveUnderlineChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetBoldChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetItalicChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetStrikethroughChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerSetUnderlineChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentCenter API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextAlignmentChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentJustified API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentLeft API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentNatural API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerTextAlignment const UITextFormattingViewControllerTextAlignmentRight API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextColorChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextListChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListDecimal API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListDisc API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListHyphen API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerTextList const UITextFormattingViewControllerTextListOther API_AVAILABLE(ios(18.0));
-extern UITextFormattingViewControllerChangeType const UITextFormattingViewControllerUndefinedChangeType NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(18.0));
 #ifdef __swift__
 typedef struct UIAccessibility { void *_unused; } UIAccessibility;
 #endif
@@ -1144,14 +1097,6 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITextDr
 
 NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(13.0), macCatalyst(13.1)) @protocol UITextFormattingCoordinatorDelegate <NSObject>
 - (void)updateTextAttributesWithConversionHandler:(NS_NOESCAPE UITextAttributesConversionHandler _Nonnull)conversionHandler API_AVAILABLE(ios(13.0), macCatalyst(13.1));
-@end
-
-NS_REFINED_FOR_SWIFT NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0)) @protocol UITextFormattingViewControllerDelegate <NSObject>
-- (void)textFormattingViewController:(UITextFormattingViewController * _Nonnull)viewController didChangeValue:(UITextFormattingViewControllerChangeValue * _Nonnull)changeValue API_AVAILABLE(ios(18.0));
-@optional
-- (BOOL)textFormattingViewController:(UITextFormattingViewController * _Nonnull)viewController shouldPresentColorPicker:(UIColorPickerViewController * _Nonnull)colorPicker API_AVAILABLE(ios(18.0));
-- (BOOL)textFormattingViewController:(UITextFormattingViewController * _Nonnull)viewController shouldPresentFontPicker:(UIFontPickerViewController * _Nonnull)fontPicker API_AVAILABLE(ios(18.0));
-- (void)textFormattingDidFinish:(UITextFormattingViewController * _Nonnull)viewController API_AVAILABLE(ios(18.0));
 @end
 
 NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UITextPasteDelegate <NSObject>
