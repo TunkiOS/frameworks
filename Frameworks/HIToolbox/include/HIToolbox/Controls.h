@@ -855,6 +855,30 @@ extern OSErr GetControlDataSize(ControlRef inControl, ControlPartCode inPart, Re
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+
+// Controls that show something, for 32-bit programs.
+
+/// Makes a separator line.
+extern OSStatus CreateSeparatorControl(WindowRef window, const Rect *boundsRect, ControlRef *outControl);
+
+/// Makes a placard.
+extern OSStatus CreatePlacardControl(WindowRef window, const Rect *boundsRect, ControlRef *outControl);
+
+/// Makes a window header, or a list view header.
+extern OSStatus CreateWindowHeaderControl(WindowRef window, const Rect *boundsRect, Boolean isListHeader, ControlRef *outControl);
+
+/// Makes chasing arrows.
+extern OSStatus CreateChasingArrowsControl(WindowRef window, const Rect *boundsRect, ControlRef *outControl);
+
+/// Makes a progress bar.
+extern OSStatus CreateProgressBarControl(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, Boolean indeterminate, ControlRef *outControl);
+
+/// Makes little arrows, with the increment their action procedure reads.
+extern OSStatus CreateLittleArrowsControl(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, SInt32 increment, ControlRef *outControl);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

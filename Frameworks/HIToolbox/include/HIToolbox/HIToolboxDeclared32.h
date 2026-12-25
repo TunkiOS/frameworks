@@ -727,8 +727,6 @@ extern Boolean (HIComboBoxIsListVisible)(HIViewRef inComboBox);
 extern OSStatus (HIComboBoxSetListVisible)(HIViewRef inComboBox, Boolean inVisible);
 extern OSStatus (CreateCheckGroupBoxControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, SInt32 initialValue, Boolean primary, Boolean autoToggle, ControlRef *outControl);
 extern OSStatus (CreatePopupGroupBoxControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, Boolean primary, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl);
-extern OSStatus (CreatePlacardControl)(WindowRef window, const Rect *boundsRect, ControlRef *outControl);
-extern OSStatus (CreateWindowHeaderControl)(WindowRef window, const Rect *boundsRect, Boolean isListHeader, ControlRef *outControl);
 typedef void (*ControlUserPaneBackgroundProcPtr)(ControlRef, ControlBackgroundPtr);
 typedef ControlUserPaneBackgroundProcPtr ControlUserPaneBackgroundUPP;
 extern ControlUserPaneBackgroundUPP (NewControlUserPaneBackgroundUPP)(ControlUserPaneBackgroundProcPtr userRoutine);
@@ -857,8 +855,6 @@ extern OSStatus (GetDataBrowserColumnViewDisplayType)(ControlRef browser, DataBr
 extern OSStatus (AXUIElementGetDataBrowserItemInfo)(AXUIElementRef inElement, ControlRef inDataBrowser, UInt32 inDesiredInfoVersion, DataBrowserAccessibilityItemInfo *outInfo);
 extern AXUIElementRef (AXUIElementCreateWithDataBrowserAndItemInfo)(ControlRef inDataBrowser, const DataBrowserAccessibilityItemInfo *inInfo);
 extern OSStatus (CreateDisclosureButtonControl)(WindowRef inWindow, const Rect *inBoundsRect, SInt32 inValue, Boolean inAutoToggles, ControlRef *outControl);
-extern OSStatus (CreateDisclosureTriangleControl)(WindowRef inWindow, const Rect *inBoundsRect, ControlDisclosureTriangleOrientation inOrientation, CFStringRef inTitle, SInt32 inInitialValue, Boolean inDrawTitle, Boolean inAutoToggles, ControlRef *outControl);
-extern OSErr (SetDisclosureTriangleLastValue)(HIViewRef inDisclosureTriangle, SInt16 inValue);
 extern OSStatus (HIDisclosureTriangleSetDisplaysTitle)(HIViewRef inDisclosureTriangle, Boolean inDisplaysTitle);
 extern Boolean (HIDisclosureTriangleGetDisplaysTitle)(HIViewRef inDisclosureTriangle);
 extern OSStatus (HIImageViewCreate)(CGImageRef inImage, HIViewRef *outView);
@@ -877,12 +873,9 @@ extern OSStatus (CreateImageWellControl)(WindowRef window, const Rect *boundsRec
 extern OSErr (GetImageWellContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr outContent);
 extern OSErr (SetImageWellContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr inContent);
 extern OSErr (SetImageWellTransform)(ControlRef inButton, IconTransformType inTransform);
-extern OSStatus (CreateLittleArrowsControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, SInt32 increment, ControlRef *outControl);
 extern MenuRef (HIMenuViewGetMenu)(HIViewRef inView);
 extern OSStatus (CreatePopupButtonControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl);
 extern OSStatus (CreatePopupArrowControl)(WindowRef window, const Rect *boundsRect, ControlPopupArrowOrientation orientation, ControlPopupArrowSize size, ControlRef *outControl);
-extern OSStatus (CreateProgressBarControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, Boolean indeterminate, ControlRef *outControl);
-extern OSStatus (CreateChasingArrowsControl)(WindowRef window, const Rect *boundsRect, ControlRef *outControl);
 extern OSStatus (CreateRelevanceBarControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlRef *outControl);
 extern OSStatus (HIScrollViewCreate)(OptionBits inOptions, HIViewRef *outView);
 extern OSStatus (HIScrollViewSetScrollBarAutoHide)(HIViewRef inView, Boolean inAutoHide);
@@ -916,7 +909,6 @@ extern CGFloat (HISegmentedViewGetSegmentContentWidth)(HIViewRef inSegmentedView
 extern OSStatus (HISegmentedViewSetSegmentImage)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, const HIViewImageContentInfo *inImage);
 extern HIViewImageContentType (HISegmentedViewGetSegmentImageContentType)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased);
 extern OSStatus (HISegmentedViewCopySegmentImage)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, HIViewImageContentInfo *ioImage);
-extern OSStatus (CreateSeparatorControl)(WindowRef window, const Rect *boundsRect, ControlRef *outControl);
 extern OSStatus (CreateSliderControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlSliderOrientation orientation, UInt16 numTickMarks, Boolean liveTracking, ControlActionUPP liveTrackingProc, ControlRef *outControl);
 extern ControlSliderOrientation (HISliderGetThumbOrientation)(HIViewRef inSlider);
 extern OSStatus (HISliderSetThumbOrientation)(HIViewRef inSlider, ControlSliderOrientation inOrientation);

@@ -43,37 +43,31 @@ OSStatus (CopyMenuItemData)(MenuRef inMenu, MenuItemID inItem, Boolean inIsComma
 OSStatus (CopyServicesMenuCommandKeys)(CFArrayRef *outCommandKeyArray) { return unimplemented; }
 OSStatus (CreateBevelButtonControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlBevelThickness thickness, ControlBevelButtonBehavior behavior, ControlButtonContentInfoPtr info, MenuID menuID, ControlBevelButtonMenuBehavior menuBehavior, ControlBevelButtonMenuPlacement menuPlacement, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateCGImageFromPixMaps)(PixMapHandle inImage, PixMapHandle inMask, CGImageRef *outImage) { return unimplemented; }
-OSStatus (CreateChasingArrowsControl)(WindowRef window, const Rect *boundsRect, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateCheckGroupBoxControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, SInt32 initialValue, Boolean primary, Boolean autoToggle, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateClockControl)(WindowRef window, const Rect *boundsRect, ControlClockType clockType, ControlClockFlags clockFlags, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateCustomControl)(WindowRef owningWindow, const Rect *contBounds, const ControlDefSpec *def, Collection initData, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateDataBrowserControl)(WindowRef window, const Rect *boundsRect, DataBrowserViewStyle style, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateDisclosureButtonControl)(WindowRef inWindow, const Rect *inBoundsRect, SInt32 inValue, Boolean inAutoToggles, ControlRef *outControl) { return unimplemented; }
-OSStatus (CreateDisclosureTriangleControl)(WindowRef inWindow, const Rect *inBoundsRect, ControlDisclosureTriangleOrientation inOrientation, CFStringRef inTitle, SInt32 inInitialValue, Boolean inDrawTitle, Boolean inAutoToggles, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateEditTextControl)(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, Boolean useInlineInput, const ControlFontStyleRec *style, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateEditUnicodeTextControl)(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, const ControlFontStyleRec *style, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateIconControl)(WindowRef inWindow, const Rect *inBoundsRect, const ControlButtonContentInfo *inIconContent, Boolean inDontTrack, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateImageWellControl)(WindowRef window, const Rect *boundsRect, const ControlButtonContentInfo *info, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateListBoxControl)(WindowRef window, const Rect *boundsRect, Boolean autoSize, SInt16 numRows, SInt16 numColumns, Boolean horizScroll, Boolean vertScroll, SInt16 cellHeight, SInt16 cellWidth, Boolean hasGrowSpace, const ListDefSpec *listDef, ControlRef *outControl) { return unimplemented; }
-OSStatus (CreateLittleArrowsControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, SInt32 increment, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateMenuBarFromNib)(IBNibRef inNibRef, CFStringRef inName, Handle *outMenuBar) { return unimplemented; }
 OSStatus (CreateMenuFromNib)(IBNibRef inNibRef, CFStringRef inName, MenuRef *outMenuRef) { return unimplemented; }
 OSStatus (CreateMouseTrackingRegion)(WindowRef inWindow, RgnHandle inRegion, RgnHandle inClip, MouseTrackingOptions inOptions, MouseTrackingRegionID inID, void *inRefCon, EventTargetRef inTargetToNotify, MouseTrackingRef *outTrackingRef) { return unimplemented; }
 OSStatus (CreateNibReference)(CFStringRef inNibName, IBNibRef *outNibRef) { return unimplemented; }
 OSStatus (CreateNibReferenceWithCFBundle)(CFBundleRef inBundle, CFStringRef inNibName, IBNibRef *outNibRef) { return unimplemented; }
 OSStatus (CreatePictureControl)(WindowRef window, const Rect *boundsRect, const ControlButtonContentInfo *content, Boolean dontTrack, ControlRef *outControl) { return unimplemented; }
-OSStatus (CreatePlacardControl)(WindowRef window, const Rect *boundsRect, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreatePopupArrowControl)(WindowRef window, const Rect *boundsRect, ControlPopupArrowOrientation orientation, ControlPopupArrowSize size, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreatePopupButtonControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreatePopupGroupBoxControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, Boolean primary, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl) { return unimplemented; }
-OSStatus (CreateProgressBarControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, Boolean indeterminate, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreatePushButtonWithIconControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlButtonContentInfo *icon, ControlPushButtonIconAlignment iconAlignment, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateQDContextForCollapsedWindowDockTile)(WindowRef inWindow, CGrafPtr *outContext) { return unimplemented; }
 OSStatus (CreateRadioGroupControl)(WindowRef window, const Rect *boundsRect, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateRelevanceBarControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateRoundButtonControl)(WindowRef inWindow, const Rect *inBoundsRect, ControlRoundButtonSize inSize, ControlButtonContentInfo *inContent, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateScrollingTextBoxControl)(WindowRef window, const Rect *boundsRect, SInt16 contentResID, Boolean autoScroll, UInt32 delayBeforeAutoScroll, UInt32 delayBetweenAutoScroll, UInt16 autoScrollAmount, ControlRef *outControl) { return unimplemented; }
-OSStatus (CreateSeparatorControl)(WindowRef window, const Rect *boundsRect, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateSliderControl)(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlSliderOrientation orientation, UInt16 numTickMarks, Boolean liveTracking, ControlActionUPP liveTrackingProc, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateStandardAlert)(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, DialogRef *outAlert) { return unimplemented; }
 OSStatus (CreateStandardFontMenu)(MenuRef menu, MenuItemIndex afterItem, MenuID firstHierMenuID, OptionBits options, ItemCount *outHierMenuCount) { return unimplemented; }
@@ -84,7 +78,6 @@ CFStringRef (CreateTypeStringWithOSType)(OSType inType) { HIToolboxPlaceholder(_
 OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow) { return unimplemented; }
 OSStatus (CreateWindowFromNib)(IBNibRef inNibRef, CFStringRef inName, WindowRef *outWindow) { return unimplemented; }
 OSStatus (CreateWindowFromResource)(SInt16 resID, WindowRef *outWindow) { return unimplemented; }
-OSStatus (CreateWindowHeaderControl)(WindowRef window, const Rect *boundsRect, Boolean isListHeader, ControlRef *outControl) { return unimplemented; }
 OSStatus (DataBrowserChangeAttributes)(ControlRef inDataBrowser, OptionBits inAttributesToSet, OptionBits inAttributesToClear) { return unimplemented; }
 OSStatus (DataBrowserGetAttributes)(ControlRef inDataBrowser, OptionBits *outAttributes) { return unimplemented; }
 OSStatus (DataBrowserGetMetric)(ControlRef inDataBrowser, DataBrowserMetric inMetric, Boolean *outUsingDefaultValue, CGFloat *outValue) { return unimplemented; }
@@ -886,7 +879,6 @@ OSStatus (SetDataBrowserUserState)(ControlRef browser, CFDictionaryRef stateInfo
 OSStatus (SetDataBrowserViewStyle)(ControlRef browser, DataBrowserViewStyle style) { return unimplemented; }
 void (SetDialogFont)(SInt16 fontNum) { HIToolboxPlaceholder(__func__); }
 OSStatus (SetDialogTimeout)(DialogRef inDialog, DialogItemIndex inButtonToPress, UInt32 inSecondsToWait) { return unimplemented; }
-OSErr (SetDisclosureTriangleLastValue)(HIViewRef inDisclosureTriangle, SInt16 inValue) { return unimplemented; }
 OSErr (SetDropLocation)(DragRef theDrag, const AEDesc *dropLocation) { return unimplemented; }
 OSErr (SetImageWellContentInfo)(ControlRef inButton, ControlButtonContentInfoPtr inContent) { return unimplemented; }
 OSErr (SetImageWellTransform)(ControlRef inButton, IconTransformType inTransform) { return unimplemented; }

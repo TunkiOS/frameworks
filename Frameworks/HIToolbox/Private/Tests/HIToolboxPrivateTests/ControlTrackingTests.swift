@@ -32,6 +32,39 @@ import GraphiteControls
         #expect(button.control.hilitedPart == .none)
     }
 
+    // Little arrows act for as long as an arrow is held, like a scroll
+    // bar's (the reference's action procedure steps the value on each
+    // call); a disclosure triangle made to toggle itself opens and closes.
+
+    @Test func littleArrowsActWhileHeld() {
+        let registry = ControlRegistry()
+        let arrows = model(7, .littleArrows, Rect(top: 10, left: 10, bottom: 32, right: 23), in: registry)
+        let track = ControlTrack(model: arrows, start: Point(v: 12, h: 15))
+        #expect(track.start() == 20)
+        #expect(track.move(to: Point(v: 13, h: 15)) == 20)
+        #expect(track.move(to: Point(v: 30, h: 15)) == nil)
+        #expect(track.end(at: Point(v: 13, h: 15)) == 20)
+        let down = ControlTrack(model: arrows, start: Point(v: 30, h: 15))
+        #expect(down.start() == 21)
+    }
+
+    @Test func aDisclosureTriangleTogglesItself() {
+        let registry = ControlRegistry()
+        let triangle = model(8, .disclosureTriangle(isLeftFacing: false), Rect(top: 10, left: 10, bottom: 22, right: 22), in: registry)
+        triangle.control.maximum = 1
+        triangle.togglesItself = true
+        let open = ControlTrack(model: triangle, start: Point(v: 15, h: 15))
+        #expect(open.start() == nil)
+        #expect(open.end(at: Point(v: 15, h: 15)) == 4 && triangle.control.value == 1)
+        let close = ControlTrack(model: triangle, start: Point(v: 15, h: 15))
+        _ = close.start()
+        #expect(close.end(at: Point(v: 15, h: 15)) == 4 && triangle.control.value == 0)
+        triangle.togglesItself = false
+        let kept = ControlTrack(model: triangle, start: Point(v: 15, h: 15))
+        _ = kept.start()
+        #expect(kept.end(at: Point(v: 15, h: 15)) == 4 && triangle.control.value == 0)
+    }
+
     @Test func aButtonLetGoOutsideAnswersNoPart() {
         let registry = ControlRegistry()
         let button = model(1, .button, Rect(top: 10, left: 10, bottom: 30, right: 80), in: registry)

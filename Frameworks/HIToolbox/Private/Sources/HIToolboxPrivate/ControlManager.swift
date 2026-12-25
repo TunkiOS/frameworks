@@ -33,6 +33,9 @@ public final class ControlModel {
     /// A checkbox's or radio button's automatic toggling, as the Create…
     /// calls asked for it.
     public var togglesItself = false
+
+    /// The control's settings of a fixed size, by SetControlData's tag.
+    public var settings: [UInt32: [UInt8]] = [:]
     /// SetControlProperty's values, kept by creator and tag as a window's
     /// are, with the same result codes.
     public var properties = WindowProperties()
@@ -70,6 +73,14 @@ public final class ControlModel {
         case .popUpMenu: return 0x706F_7062   // 'popb'
         case .groupBox, .secondaryGroupBox: return 0x6772_7062 // 'grpb'
         case .staticText: return 0x7374_7874  // 'stxt'
+        case .separator: return 0x7365_7061   // 'sepa'
+        case .progressBar: return 0x7072_6762 // 'prgb'
+        case .relevanceBar: return 0x7265_6C62 // 'relb'
+        case .chasingArrows: return 0x6361_7272 // 'carr'
+        case .placard: return 0x706C_6163     // 'plac'
+        case .windowHeader, .windowListViewHeader: return 0x7768_6564 // 'whed'
+        case .littleArrows: return 0x6C61_7272 // 'larr'
+        case .disclosureTriangle: return 0x6469_7374 // 'dist'
         case .userPane, nil: return 0x7570_616E // 'upan'
         // A kind this layer has no code for yet reads as a pane.
         default: return 0x7570_616E
@@ -257,11 +268,22 @@ public enum ControlDataTag {
     public static let notSupported: Int32 = -30581
     public static let sizeMismatch: Int32 = -30591
 
+    /// kControlLittleArrowsIncrementValueTag: how far little arrows step,
+    /// an SInt32.
+    public static let increment: UInt32 = 0x696E_6372
+    /// kControlProgressBarIndeterminateTag: whether a progress bar shows
+    /// work with no known end, a Boolean.
+    public static let indeterminate: UInt32 = 0x696E_6465
+    /// kControlTriangleLastValueTag: the value a disclosure triangle
+    /// animates from, an SInt16.
+    public static let lastValue: UInt32 = 0x6C61_7374
+
     /// How a tag's data is kept for a kind: as bytes of any size, as one
-    /// pointer, or not at all.
+    /// pointer, as a setting of a fixed size, or not at all.
     public enum Shape: Equatable {
         case bytes
         case pointer
+        case fixed(size: Int)
         case unsupported
     }
 
@@ -272,6 +294,12 @@ public enum ControlDataTag {
             if tag == cfString { return .pointer }
         case .userPane:
             if UserPane.supports(tag) { return .pointer }
+        case .littleArrows:
+            if tag == increment { return .fixed(size: 4) }
+        case .progressBar:
+            if tag == indeterminate { return .fixed(size: 1) }
+        case .disclosureTriangle:
+            if tag == lastValue { return .fixed(size: 2) }
         default:
             break
         }

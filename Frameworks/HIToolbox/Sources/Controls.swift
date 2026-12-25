@@ -807,6 +807,87 @@ public func createStaticTextControl(_ window: OpaquePointer?, _ bounds: UnsafePo
     }
 }
 
+// MARK: Controls that show something
+
+@c(CreateSeparatorControl)
+public func createSeparatorControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                   _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, nil, .separator, output)
+}
+
+@c(CreatePlacardControl)
+public func createPlacardControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                 _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, nil, .placard, output)
+}
+
+@c(CreateWindowHeaderControl)
+public func createWindowHeaderControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                      _ isListHeader: UInt8, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, nil, isListHeader != 0 ? .windowListViewHeader : .windowHeader, output)
+}
+
+/// CreateChasingArrowsControl. The arrows are drawn still.
+@c(CreateChasingArrowsControl)
+public func createChasingArrowsControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                       _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, nil, .chasingArrows, output)
+}
+
+/// CreateProgressBarControl. An indeterminate bar keeps that it is one,
+/// and is drawn as a bar at its value.
+@c(CreateProgressBarControl)
+public func createProgressBarControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                     _ value: Int32, _ minimum: Int32, _ maximum: Int32, _ indeterminate: UInt8,
+                                     _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, nil, .progressBar, output) { made in
+        made.control.minimum = minimum
+        made.control.maximum = maximum
+        made.control.value = value
+        made.settings[ControlDataTag.indeterminate] = [indeterminate != 0 ? 1 : 0]
+    }
+}
+
+/// CreateLittleArrowsControl. The increment is kept for the action
+/// procedure to read; the arrows don't change the value themselves.
+@c(CreateLittleArrowsControl)
+public func createLittleArrowsControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                      _ value: Int32, _ minimum: Int32, _ maximum: Int32, _ increment: Int32,
+                                      _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, nil, .littleArrows, output) { made in
+        made.control.minimum = minimum
+        made.control.maximum = maximum
+        made.control.value = value
+        made.settings[ControlDataTag.increment] = withUnsafeBytes(of: increment) { Array($0) }
+    }
+}
+
+/// CreateDisclosureTriangleControl: closed (0) or open (1), pointing left
+/// for the left orientation and right otherwise. The title is kept only
+/// when it is to be drawn.
+@c(CreateDisclosureTriangleControl)
+public func createDisclosureTriangleControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                            _ orientation: UInt16, _ title: UnsafeRawPointer?, _ value: Int32,
+                                            _ drawsTitle: UInt8, _ autoToggles: UInt8,
+                                            _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    // kControlDisclosureTrianglePointLeft is 2.
+    create(window, bounds, drawsTitle != 0 ? title : nil, .disclosureTriangle(isLeftFacing: orientation == 2), output) { made in
+        made.control.maximum = 1
+        made.control.value = value
+        made.togglesItself = autoToggles != 0
+    }
+}
+
+/// SetDisclosureTriangleLastValue: the value the triangle would animate
+/// from, kept as its last value setting.
+@c(SetDisclosureTriangleLastValue)
+public func setDisclosureTriangleLastValue(_ control: OpaquePointer?, _ value: Int16) -> Int16 {
+    guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    guard case .disclosureTriangle = found.control.kind else { return Int16(ControlDataTag.notSupported) }
+    found.settings[ControlDataTag.lastValue] = withUnsafeBytes(of: value) { Array($0) }
+    return Int16(noError)
+}
+
 @c(SetControlData)
 public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt32, _ size: Int,
                            _ data: UnsafeRawPointer?) -> Int16 {
@@ -817,6 +898,9 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
     case .bytes:
         guard size >= 0, size == 0 || data != nil else { return Int16(parameterError) }
         found.control.text = data.map { Array(UnsafeRawBufferPointer(start: $0, count: size)) } ?? []
+    case .fixed(let fixed):
+        guard size == fixed, let data else { return Int16(ControlDataTag.sizeMismatch) }
+        found.settings[tag] = Array(UnsafeRawBufferPointer(start: data, count: size))
     case .pointer:
         guard size == MemoryLayout<UInt>.size, let data else { return Int16(ControlDataTag.sizeMismatch) }
         let value = data.loadUnaligned(as: UInt.self)
@@ -845,6 +929,8 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
         return .failure(ToolboxStatus(ControlDataTag.notSupported))
     case .bytes:
         return .success(found.control.text)
+    case .fixed(let fixed):
+        return .success(found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
     case .pointer:
         var value: UInt
         if tag == ControlDataTag.cfString {
@@ -862,6 +948,9 @@ public func getControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
                            _ buffer: UnsafeMutableRawPointer?, _ actualSize: UnsafeMutablePointer<Int>?) -> Int16 {
     guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
     if ControlDataTag.shape(of: tag, for: found.control.kind) == .pointer, size != MemoryLayout<UInt>.size {
+        return Int16(ControlDataTag.sizeMismatch)
+    }
+    if case .fixed(let fixed) = ControlDataTag.shape(of: tag, for: found.control.kind), size != fixed {
         return Int16(ControlDataTag.sizeMismatch)
     }
     switch data(of: found, tag) {
@@ -882,6 +971,7 @@ public func getControlDataSize(_ control: OpaquePointer?, _ part: Int16, _ tag: 
     switch ControlDataTag.shape(of: tag, for: found.control.kind) {
     case .unsupported: return Int16(ControlDataTag.notSupported)
     case .bytes: output?.pointee = found.control.text.count
+    case .fixed(let fixed): output?.pointee = fixed
     case .pointer: output?.pointee = MemoryLayout<UInt>.size
     }
     return Int16(noError)

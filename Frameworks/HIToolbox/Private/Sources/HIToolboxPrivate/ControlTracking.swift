@@ -35,7 +35,11 @@ public final class ControlTrack {
 
     /// Whether the mouse over the part repeats the action, as a scroll
     /// bar's arrows and page parts do.
-    private var repeats: Bool { control.kind == .scrollBar && part != Self.indicatorPart }
+    /// A scroll bar's arrows and pages, and little arrows, act for as long
+    /// as the mouse holds them.
+    private var repeats: Bool {
+        (control.kind == .scrollBar && part != Self.indicatorPart) || control.kind == .littleArrows
+    }
 
     private func press(_ pressed: Bool) {
         guard pressed != isPressed else { return }
@@ -91,6 +95,9 @@ public final class ControlTrack {
                 needsDrawing = true
             case .radioButton:
                 control.value = 1
+                needsDrawing = true
+            case .disclosureTriangle:
+                control.value = control.value == 0 ? 1 : 0
                 needsDrawing = true
             default:
                 break
