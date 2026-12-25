@@ -156,6 +156,35 @@ static int promiseCalls;
 
 // The application's loop: a handler that counts and may quit it, one that
 // ends a window's modal loop, and a timer that ends a loop nothing else did.
+// The standard window handler: what a click on a button and one beside
+// it send.
+static int standardHits, standardContentClicks, standardMouseDowns;
+static UInt32 standardCommand, standardCommandAttributes;
+static ControlRef standardCommandSource;
+static OSStatus NoteStandard(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)call; (void)data;
+    switch (GetEventClass(event)) {
+    case kEventClassControl:
+        standardHits++;
+        return eventNotHandledErr;
+    case kEventClassWindow:
+        standardContentClicks++;
+        return 0;
+    case kEventClassMouse:
+        standardMouseDowns++;
+        return eventNotHandledErr;
+    case kEventClassCommand: {
+        HICommand command;
+        memset(&command, 0, sizeof command);
+        if (GetEventParameter(event, kEventParamDirectObject, typeHICommand, NULL, sizeof command, NULL, &command) != 0) return eventNotHandledErr;
+        standardCommand = command.commandID;
+        standardCommandAttributes = command.attributes;
+        memcpy(&standardCommandSource, &command.menu, sizeof standardCommandSource);
+        return 0;
+    }
+    }
+    return eventNotHandledErr;
+}
 static int loopEvents, loopTimedOut;
 static WindowRef loopModalWindow;
 static OSStatus CountAndQuit(EventHandlerCallRef call, EventRef event, void *data) {
@@ -2497,6 +2526,87 @@ int main(int argc, char **argv) {
         ReleaseEvent(quitCommand);
         ReleaseEvent(click);
         DisposeWindow(loopWindow);
+    }
+    {
+        // The standard window handler: a mouse down the dispatcher gets
+        // goes to the window under it, whose standard handler tracks the
+        // button there; the hit nobody takes becomes the button's command.
+        Rect standardContent = { 100, 100, 300, 400 }, standardBounds = { 20, 20, 40, 120 };
+        WindowRef standardWindow = NULL;
+        ControlRef standardButton = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &standardContent, &standardWindow);
+        ShowWindow(standardWindow);
+        SelectWindow(standardWindow);
+        if (!IsWindowActive(standardWindow)) ActivateWindow(standardWindow, true);
+        CreatePushButtonControl(standardWindow, &standardBounds, CFSTR("Hit"), &standardButton);
+        SetControlCommandID(standardButton, 'tcmd');
+        const EventTypeSpec hitKind = { kEventClassControl, kEventControlHit }, commandKind = { kEventClassCommand, kEventCommandProcess },
+            contentKind = { kEventClassWindow, kEventWindowHandleContentClick }, downKind = { kEventClassMouse, kEventMouseDown };
+        EventHandlerRef hitHandler = NULL, commandHandler = NULL, contentHandler = NULL, downHandler = NULL;
+        InstallEventHandler(GetControlEventTarget(standardButton), NoteStandard, 1, &hitKind, NULL, &hitHandler);
+        InstallEventHandler(GetWindowEventTarget(standardWindow), NoteStandard, 1, &commandKind, NULL, &commandHandler);
+        InstallEventHandler(GetApplicationEventTarget(), NoteStandard, 1, &downKind, NULL, &downHandler);
+        EventRef onButton = NULL, beside = NULL, closing = NULL;
+        HIPoint buttonPoint = { 170, 130 }, besidePoint = { 350, 280 };
+        CreateEvent(NULL, kEventClassMouse, kEventMouseDown, 0, 0, &onButton);
+        SetEventParameter(onButton, kEventParamMouseLocation, typeHIPoint, sizeof buttonPoint, &buttonPoint);
+        CreateEvent(NULL, kEventClassMouse, kEventMouseDown, 0, 0, &beside);
+        SetEventParameter(beside, kEventParamMouseLocation, typeHIPoint, sizeof besidePoint, &besidePoint);
+        // Without the handler, the window does nothing with the click.
+        OSStatus plain = SendEventToEventTarget(onButton, GetEventDispatcherTarget());
+        if (plain != eventNotHandledErr || standardHits != 0 || standardMouseDowns != 1) {
+            printf("SendEventToEventTarget: a click in a window with no standard handler did not go on to the application (%d, %d, %d)\n",
+                   (int)plain, standardHits, standardMouseDowns);
+            failures++;
+        }
+        if (InstallStandardEventHandler(GetWindowEventTarget(standardWindow)) != noError
+            || InstallStandardEventHandler(GetControlEventTarget(standardButton)) != parameterError
+            || InstallStandardEventHandler(GetApplicationEventTarget()) != noError
+            || InstallStandardEventHandler(NULL) != parameterError) {
+            printf("InstallStandardEventHandler: the results are wrong\n");
+            failures++;
+        }
+        OSStatus clicked = SendEventToEventTarget(onButton, GetEventDispatcherTarget());
+        if (clicked != noError || standardHits != 1 || standardCommand != 'tcmd' || standardCommandAttributes != kHICommandFromControl
+            || standardCommandSource != standardButton || standardMouseDowns != 1) {
+            printf("InstallStandardEventHandler: a click on a button did not send its hit and its command (%d, %d, %08lx, %lu, %d)\n",
+                   (int)clicked, standardHits, (unsigned long)standardCommand, (unsigned long)standardCommandAttributes, standardMouseDowns);
+            failures++;
+        }
+        // Beside the button: the program's to take, and the application's
+        // mouse down if it doesn't.
+        OSStatus missed = SendEventToEventTarget(beside, GetEventDispatcherTarget());
+        InstallEventHandler(GetWindowEventTarget(standardWindow), NoteStandard, 1, &contentKind, NULL, &contentHandler);
+        OSStatus taken = SendEventToEventTarget(beside, GetEventDispatcherTarget());
+        if (missed != eventNotHandledErr || taken != noError || standardContentClicks != 1 || standardMouseDowns != 2 || standardHits != 1) {
+            printf("InstallStandardEventHandler: a click beside the button is wrong (%d, %d, %d, %d)\n",
+                   (int)missed, (int)taken, standardContentClicks, standardMouseDowns);
+            failures++;
+        }
+        // TrackControl sends the hit and the command itself.
+        Point inStandardButton = { 30, 70 };
+        standardCommand = 0;
+        if (TrackControl(standardButton, inStandardButton, NULL) != kControlButtonPart || standardHits != 2 || standardCommand != 'tcmd') {
+            printf("TrackControl: the hit or the command was not sent (%d, %08lx)\n", standardHits, (unsigned long)standardCommand);
+            failures++;
+        }
+        if (RemoveStandardEventHandler(GetWindowEventTarget(standardWindow)) != noError
+            || SendEventToEventTarget(onButton, GetEventDispatcherTarget()) != eventNotHandledErr || standardHits != 2
+            || RemoveStandardEventHandler(GetControlEventTarget(standardButton)) != parameterError) {
+            printf("RemoveStandardEventHandler: the window still answers clicks\n");
+            failures++;
+        }
+        // A close nobody takes disposes of the window.
+        RemoveEventHandler(downHandler);
+        CreateEvent(NULL, kEventClassWindow, kEventWindowClose, 0, 0, &closing);
+        SetEventParameter(closing, kEventParamDirectObject, typeWindowRef, sizeof standardWindow, &standardWindow);
+        if (SendEventToEventTarget(closing, GetWindowEventTarget(standardWindow)) != noError || IsValidWindowPtr(standardWindow)) {
+            printf("kEventWindowClose: the window was not disposed of\n");
+            failures++;
+        }
+        ReleaseEvent(onButton);
+        ReleaseEvent(beside);
+        ReleaseEvent(closing);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
