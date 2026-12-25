@@ -72,3 +72,51 @@ public enum MouseFollowing {
 private extension Double {
     func clamped(to range: ClosedRange<Double>) -> Double { Swift.min(Swift.max(self, range.lowerBound), range.upperBound) }
 }
+
+/// TrackMouseLocation's and TrackMouseRegion's answers: which events end
+/// a wait for the mouse, and the MouseTrackingResult each gives.
+public enum MouseWaiting {
+
+    /// The events a wait takes: mouse down (1), up (2), moved (5) and
+    /// dragged (6), and a change of the modifier keys ('keyb' 4).
+    public static let eventTypes: Set<EventType> = [
+        EventType(eventClass: "mous", kind: 1), EventType(eventClass: "mous", kind: 2),
+        EventType(eventClass: "mous", kind: 5), EventType(eventClass: "mous", kind: 6),
+        EventType(eventClass: "keyb", kind: 4),
+    ]
+
+    public static let mouseUp = EventType(eventClass: "mous", kind: 2)
+
+    /// kMouseTrackingMouseExited, MouseEntered and TimedOut.
+    public static let exited: UInt16 = 3
+    public static let entered: UInt16 = 4
+    public static let timedOut: UInt16 = 8
+
+    /// The result an event gives: mouse down 1, mouse up 2, dragged 5,
+    /// modifiers changed 6, moved 9. Nil for any other event.
+    public static func result(of type: EventType) -> UInt16? {
+        switch (type.eventClass, type.kind) {
+        case ("mous", 1): return 1
+        case ("mous", 2): return 2
+        case ("mous", 6): return 5
+        case ("keyb", 4): return 6
+        case ("mous", 5): return 9
+        default: return nil
+        }
+    }
+
+    /// Whether an event says where the mouse went without a button
+    /// changing: moved or dragged.
+    public static func isMotion(_ type: EventType) -> Bool {
+        type.eventClass == "mous" && (type.kind == 5 || type.kind == 6)
+    }
+
+    /// The result of the mouse crossing a region's edge, nil when it
+    /// stayed on its side.
+    public static func crossing(wasInside: Bool, isInside: Bool) -> UInt16? {
+        wasInside == isInside ? nil : (isInside ? entered : exited)
+    }
+
+    /// The modifier keys an event carries ('kmod'), if it has them.
+    public static func modifiers(of event: CarbonEvent) -> UInt32? { UserInputRecord.unsigned(event, "kmod") }
+}
