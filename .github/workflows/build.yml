@@ -622,8 +622,10 @@ jobs:
   # an artifact, in a tar file that keeps its links.
   darwin-sysroot:
     name: Darwin sysroot
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
       - name: Assemble the sysroot
@@ -640,11 +642,12 @@ jobs:
             test -s "$file" || { echo "the sysroot has no $file"; exit 1; }
           done
           tar -C ../.. -czf ../../darwin-sysroot.tar.gz darwin-sysroot
-      - uses: actions/upload-artifact@v4
+      # To the Linux jobs through the cache, not as an artifact: its headers
+      # come from the SDK's, so it is not offered for download.
+      - uses: actions/cache/save@v4
         with:
-          name: darwin-sysroot
           path: .build/darwin-sysroot.tar.gz
-          retention-days: 7
+          key: darwin-sysroot-${{ github.run_id }}
 
   # The Darwin build on Linux, without Xcode (docs/BUILDING-ON-LINUX.md): the
   # Docker/darwin-cross image (swift.org's Linux toolchain with ld64), then
@@ -664,10 +667,11 @@ jobs:
         with:
           path: .build/darwin-cross.tar
           key: darwin-cross-image-${{ hashFiles('Docker/darwin-cross/Dockerfile') }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/cache/restore@v4
         with:
-          name: darwin-sysroot
-          path: .build
+          path: .build/darwin-sysroot.tar.gz
+          key: darwin-sysroot-${{ github.run_id }}
+          fail-on-cache-miss: true
       - run: tar -C .build -xzf .build/darwin-sysroot.tar.gz
       - name: Build the image
         if: steps.image.outputs.cache-hit != 'true'
@@ -703,17 +707,18 @@ jobs:
           path: .build/darwin-cross.tar
           key: darwin-cross-image-${{ hashFiles('Docker/darwin-cross/Dockerfile') }}
           fail-on-cache-miss: true
-      - uses: actions/download-artifact@v4
+      - uses: actions/cache/restore@v4
         with:
-          name: darwin-sysroot
-          path: .build
+          path: .build/darwin-sysroot.tar.gz
+          key: darwin-sysroot-${{ github.run_id }}
+          fail-on-cache-miss: true
       - run: tar -C .build -xzf .build/darwin-sysroot.tar.gz
       - name: Restore the libraries
         id: cache
         uses: actions/cache/restore@v4
         with:
           path: .build/swift-source/install/macosx-arm64
-          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot-stubs.py', 'Sysroot/**', 'Docker/darwin-cross/Dockerfile') }}
+          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot-*.py', 'Sysroot/**', 'Frameworks/*/include/**', 'Docker/darwin-cross/Dockerfile') }}
       - name: Free disk space
         if: steps.cache.outputs.cache-hit != 'true'
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
@@ -759,15 +764,16 @@ jobs:
           path: .build/darwin-cross.tar
           key: darwin-cross-image-${{ hashFiles('Docker/darwin-cross/Dockerfile') }}
           fail-on-cache-miss: true
-      - uses: actions/download-artifact@v4
+      - uses: actions/cache/restore@v4
         with:
-          name: darwin-sysroot
-          path: .build
+          path: .build/darwin-sysroot.tar.gz
+          key: darwin-sysroot-${{ github.run_id }}
+          fail-on-cache-miss: true
       - run: tar -C .build -xzf .build/darwin-sysroot.tar.gz
       - uses: actions/cache/restore@v4
         with:
           path: .build/swift-source/install/macosx-arm64
-          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot-stubs.py', 'Sysroot/**', 'Docker/darwin-cross/Dockerfile') }}
+          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot-*.py', 'Sysroot/**', 'Frameworks/*/include/**', 'Docker/darwin-cross/Dockerfile') }}
           fail-on-cache-miss: true
       - run: docker load -i .build/darwin-cross.tar
       # The standard library in the sysroot's usr/lib/swift, as in an SDK,
