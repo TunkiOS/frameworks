@@ -2340,6 +2340,53 @@ int main(int argc, char **argv) {
         DeleteMenu(151);
         DisposeMenu(sizes);
     }
+    {
+        // Disclosure and round buttons: their kinds, a disclosure button's
+        // two values, and a round button's size and content.
+        Rect moreContent = { 80, 80, 320, 380 };
+        WindowRef moreWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &moreContent, &moreWindow);
+        Rect discloseBounds = { 10, 10, 40, 40 }, roundBounds = { 50, 10, 90, 50 };
+        ControlRef disclose = NULL, round = NULL;
+        ControlKind moreKind = { 0, 0 };
+        if (CreateDisclosureButtonControl(moreWindow, &discloseBounds, kControlDisclosureButtonDisclosed, true, &disclose)
+                != noError || !disclose
+            || GetControl32BitValue(disclose) != kControlDisclosureButtonDisclosed
+            || GetControl32BitMinimum(disclose) != kControlDisclosureButtonClosed || GetControl32BitMaximum(disclose) != 1
+            || GetControlKind(disclose, &moreKind) != noError || moreKind.kind != kControlKindDisclosureButton) {
+            printf("CreateDisclosureButtonControl: the button is wrong\n");
+            failures++;
+        }
+        if (disclose) {
+            // A click that ends in the button, here with no mouse reported, turns it over.
+            Point inDisclose = { 20, 20 };
+            ControlPartCode disclosePart = TrackControl(disclose, inDisclose, NULL);
+            if (disclosePart != kControlButtonPart || GetControl32BitValue(disclose) != kControlDisclosureButtonClosed) {
+                printf("TrackControl: a disclosure button answered part %d, value %ld\n", disclosePart,
+                       (long)GetControl32BitValue(disclose));
+                failures++;
+            }
+            Draw1Control(disclose);
+        }
+        ControlButtonContentInfo roundContent, roundRead;
+        memset(&roundContent, 0, sizeof roundContent);
+        memset(&roundRead, 0xFF, sizeof roundRead);
+        roundContent.contentType = kControlContentIconRef;
+        ControlSize roundSize = 99;
+        Size roundActual = 0;
+        if (CreateRoundButtonControl(moreWindow, &roundBounds, kControlRoundButtonLargeSize, &roundContent, &round) != noError
+            || !round || GetControlKind(round, &moreKind) != noError || moreKind.kind != kControlKindRoundButton
+            || GetControlData(round, 0, kControlRoundButtonSizeTag, sizeof roundSize, &roundSize, &roundActual) != noError
+            || roundSize != kControlRoundButtonLargeSize
+            || GetControlData(round, 0, kControlRoundButtonContentTag, sizeof roundRead, &roundRead, &roundActual) != noError
+            || roundRead.contentType != kControlContentIconRef
+            || CreateRoundButtonControl(moreWindow, &roundBounds, 7, NULL, &round) != parameterError) {
+            printf("CreateRoundButtonControl: the button is wrong\n");
+            failures++;
+        }
+        if (round) Draw1Control(round);
+        DisposeWindow(moreWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
