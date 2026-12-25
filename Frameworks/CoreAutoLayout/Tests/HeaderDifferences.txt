@@ -1,0 +1,2 @@
+# Where AppKit's or UIKit's headers and CoreAutoLayout's are meant to differ on a shared class;
+# Scripts/check-shared-class-headers.py reads this.
