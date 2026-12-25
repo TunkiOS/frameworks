@@ -641,6 +641,10 @@ extern UInt32 GetDblTime(void);
 /// The time, in ticks, between blinks of the insertion point.
 extern UInt32 GetCaretTime(void);
 
+/// The character a virtual key code types, with the modifiers in the
+/// code's high byte.
+extern UInt32 KeyTranslate(const void *transData, UInt16 keycode, UInt32 *state);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

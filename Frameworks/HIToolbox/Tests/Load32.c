@@ -2846,6 +2846,50 @@ int main(int argc, char **argv) {
         DisposeRgn(area);
         DisposeRgn(elsewhere);
     }
+    {
+        // The Keyboard Layout API: one layout, the U.S. one, found by its
+        // place, identifier and name, and KeyTranslate with it.
+        CFIndex layoutCount = 0;
+        KeyboardLayoutRef current = NULL, byIndex = NULL, byIdentifier = NULL, byName = NULL, none = NULL;
+        CFStringRef usName = CFStringCreateWithCString(NULL, "U.S.", kCFStringEncodingASCII);
+        CFStringRef otherName = CFStringCreateWithCString(NULL, "Elsewhere", kCFStringEncodingASCII);
+        if (KLGetKeyboardLayoutCount(&layoutCount) != noError || layoutCount != 1
+            || KLGetCurrentKeyboardLayout(&current) != noError || current == NULL
+            || KLGetKeyboardLayoutAtIndex(0, &byIndex) != noError || byIndex != current
+            || KLGetKeyboardLayoutWithIdentifier(kKLUSKeyboard, &byIdentifier) != noError || byIdentifier != current
+            || KLGetKeyboardLayoutWithName(usName, &byName) != noError || byName != current
+            || KLGetKeyboardLayoutAtIndex(1, &none) != parameterError || none != NULL
+            || KLGetKeyboardLayoutWithIdentifier(77, &none) != parameterError
+            || KLGetKeyboardLayoutWithName(otherName, &none) != parameterError
+            || KLGetKeyboardLayoutCount(NULL) != parameterError
+            || KLSetCurrentKeyboardLayout(current) != noError || KLSetCurrentKeyboardLayout(NULL) != parameterError) {
+            printf("KLGetCurrentKeyboardLayout: the U.S. layout is not found (%ld)\n", (long)layoutCount);
+            failures++;
+        }
+        const void *identifier = &layoutCount, *kind = NULL, *unicodeData = NULL, *oldData = &layoutCount, *name = NULL;
+        if (KLGetKeyboardLayoutProperty(current, kKLIdentifier, &identifier) != noError || identifier != NULL
+            || KLGetKeyboardLayoutProperty(current, kKLKind, &kind) != noError || (SInt32)(long)kind != kKLuchrKind
+            || KLGetKeyboardLayoutProperty(current, kKLuchrData, &unicodeData) != noError || unicodeData == NULL
+            || KLGetKeyboardLayoutProperty(current, kKLKCHRData, &oldData) != noError || oldData != NULL
+            || KLGetKeyboardLayoutProperty(current, kKLName, &name) != noError || name == NULL
+            || CFStringCompare((CFStringRef)name, usName, 0) != kCFCompareEqualTo
+            || KLGetKeyboardLayoutProperty(current, 100, &name) != parameterError
+            || KLGetKeyboardLayoutProperty(NULL, kKLName, &name) != parameterError) {
+            printf("KLGetKeyboardLayoutProperty: a property is wrong\n");
+            failures++;
+        }
+        // Key code 0 types "a", "A" with shift (0x02 in the high byte),
+        // and the up stroke's bit changes nothing; the shift key types none.
+        UInt32 keyState = 0;
+        if (KeyTranslate(NULL, 0x00, &keyState) != 'a' || KeyTranslate(NULL, 0x0200, &keyState) != 'A'
+            || KeyTranslate(NULL, 0x0080, &keyState) != 'a' || KeyTranslate(NULL, 0x12, NULL) != '1'
+            || KeyTranslate(NULL, 0x38, &keyState) != 0 || keyState != 0) {
+            printf("KeyTranslate: the characters are wrong\n");
+            failures++;
+        }
+        CFRelease(usName);
+        CFRelease(otherName);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

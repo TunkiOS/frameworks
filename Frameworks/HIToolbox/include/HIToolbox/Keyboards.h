@@ -111,6 +111,32 @@ enum {
     errKBFailWritePreference = -30854
 };
 
+#if !__LP64__
+
+/// Counts the keyboard layouts.
+extern OSStatus KLGetKeyboardLayoutCount(CFIndex *oCount);
+
+/// Gets the keyboard layout at an index from 0.
+extern OSStatus KLGetKeyboardLayoutAtIndex(CFIndex iIndex, KeyboardLayoutRef *oKeyboardLayout);
+
+/// Gets the keyboard layout with an identifier.
+extern OSStatus KLGetKeyboardLayoutWithIdentifier(KeyboardLayoutIdentifier iIdentifier, KeyboardLayoutRef *oKeyboardLayout);
+
+/// Gets the keyboard layout with a name that isn't localized.
+extern OSStatus KLGetKeyboardLayoutWithName(CFStringRef iName, KeyboardLayoutRef *oKeyboardLayout);
+
+/// Gets the keyboard layout keys are typed with.
+extern OSStatus KLGetCurrentKeyboardLayout(KeyboardLayoutRef *oKeyboardLayout);
+
+/// Makes a keyboard layout the one keys are typed with.
+extern OSStatus KLSetCurrentKeyboardLayout(KeyboardLayoutRef iKeyboardLayout);
+
+/// Reads a property of a keyboard layout: a pointer the layout keeps, or
+/// a number in the pointer's place.
+extern OSStatus KLGetKeyboardLayoutProperty(KeyboardLayoutRef iKeyboardLayout, KeyboardLayoutPropertyTag iPropertyTag, const void **oValue);
+
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif

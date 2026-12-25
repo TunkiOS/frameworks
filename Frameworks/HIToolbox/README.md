@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 580 functions declared in the current SDK: those returning `OSStatus`
+- 572 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,202 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,210 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -881,8 +881,8 @@ in GraphiteEvents' classic queue. Written:
   event loop quits during a wait the answer is `eventLoopQuitErr`, which
   is a guess.
 
-Not yet written: high-level events (`kHighLevelEvent`), `KeyTranslate`,
-and the activate events the Window Manager's own activation would post.
+Not yet written: high-level events (`kHighLevelEvent`) and the activate
+events the Window Manager's own activation would post.
 
 ### Application event loop
 
@@ -1194,8 +1194,36 @@ identifier is `tsmInvalidDocIDErr`, never a pointer that is followed.
 a guess: the reference allows either when no input method is opened, and
 what Mac OS X returns for a Roman keyboard hasn't been observed.
 
-Not yet written: `SendTextInputEvent`, `KeyTranslate`, `KeyScript` and
-the keyboard layout (`KL`) calls.
+Not yet written: `SendTextInputEvent` and `KeyScript`.
+
+### Keyboard layouts
+
+`Sources/KeyboardLayouts32.swift` exports the Keyboard Layout API and
+`KeyTranslate` over `KeyboardLayoutCatalog` in the private module and
+GraphiteEvents' `KeyboardLayout`. There is one layout, the U.S. one, which
+is the layout key events are typed with:
+
+- `KLGetKeyboardLayoutCount` answers 1, and
+  `KLGetKeyboardLayoutAtIndex`, `KLGetKeyboardLayoutWithIdentifier`
+  (`kKLUSKeyboard`), `KLGetKeyboardLayoutWithName` ("U.S.", compared
+  exactly) and `KLGetCurrentKeyboardLayout` give the same reference;
+  `KLSetCurrentKeyboardLayout` takes it and changes nothing;
+- `KLGetKeyboardLayoutProperty` gives the identifier, the group (the Roman
+  script), the language and the kind as numbers in the pointer's place,
+  the name and the localized name as one string the layout keeps, and
+  the Unicode layout data as a pointer to the layout's `'uchr'` bytes;
+- `KeyTranslate` answers the MacRoman character a virtual key types with
+  the shift and caps lock of the key code's high byte, 0 for a key with
+  none. It doesn't read the resource it is given.
+
+Limits and our own choices:
+
+- the layout has no `'KCHR'` resource: its kind is `kKLuchrKind` and its
+  `kKLKCHRData` is NULL, as its icon is. `KeyTranslate` works with NULL;
+- there are no option characters and no dead keys, so `KeyTranslate`
+  leaves the state alone and never answers a second character;
+- an index, identifier, name or reference no layout has, and an unknown
+  property tag, answer `paramErr`, which the reference doesn't name.
 
 ### Drag Manager
 
