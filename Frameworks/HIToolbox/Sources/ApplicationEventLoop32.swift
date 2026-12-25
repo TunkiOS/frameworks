@@ -1,0 +1,158 @@
+// The application's event loop for 32-bit programs: RunApplicationEventLoop
+// and the application-modal loops take events from the main queue and
+// send each to the dispatcher target; windows and controls answer their
+// objects' event targets.
+#if !canImport(Darwin) && !_pointerBitWidth(_64)
+import Foundation
+import GraphiteCore
+import GraphiteEvents
+import HIToolboxPrivate
+import HIToolboxHeaders
+
+private let noError: Int32 = 0
+private let parameterError: Int32 = -50
+
+// MARK: Event targets
+
+private func objectTarget(_ pointer: OpaquePointer?) -> OpaquePointer? {
+    pointer.flatMap { HIObjectInstance.at(UInt(bitPattern: UnsafeRawPointer($0))) }.map { targetPointer($0.target) }
+}
+
+/// GetWindowEventTarget: the event target of a window's object; NULL for
+/// what isn't a window.
+@c(GetWindowEventTarget)
+public func getWindowEventTarget(_ window: OpaquePointer?) -> OpaquePointer? {
+    windowModel(window) == nil ? nil : objectTarget(window)
+}
+
+/// GetControlEventTarget: the event target of a control's object; NULL
+/// for what isn't a control.
+@c(GetControlEventTarget)
+public func getControlEventTarget(_ control: OpaquePointer?) -> OpaquePointer? {
+    controlModel(control) == nil ? nil : objectTarget(control)
+}
+
+/// GetUserFocusEventTarget: one target that stands for the user focus,
+/// whichever window has it.
+@c(GetUserFocusEventTarget)
+public func getUserFocusEventTarget() -> OpaquePointer? { targetPointer(EventDispatchTarget.userFocus) }
+
+// MARK: The application's loop
+
+private enum StandardApplicationHandler {
+    /// Installed once, on the application target. It lets every other
+    /// handler answer first, so it acts only on what they leave: a Quit
+    /// command asks the application to quit, and that request, left
+    /// alone too, ends the application's event loop.
+    static let install: Void = {
+        let types: Set<GraphiteEvents.EventType> = [GraphiteEvents.EventType(eventClass: "cmds", kind: 1),
+                                                    CommandEvent.applicationQuit]
+        let key = EventHandlerKey(procedure: UInt.max, userData: UInt(CommandEvent.quit))
+        _ = EventDispatchTarget.application.install(key: key, types: types) { reference, next in
+            let result = next(reference)
+            guard case .notHandled = result else { return result }
+            if reference.event.type == CommandEvent.applicationQuit {
+                quitApplicationEventLoop()
+                return .handled
+            }
+            guard CommandEvent.commandID(of: reference.event) == CommandEvent.quit else { return result }
+            let request = EventReference(CarbonEvent(type: CommandEvent.applicationQuit, time: currentEventTime()))
+            return EventDispatchTarget.application.send(request)
+        }
+    }()
+}
+
+/// Takes each event from the main queue and sends it to the dispatcher
+/// target, until told to stop or the main loop is told to quit.
+private func runMainLoop(until isDone: () -> Bool) {
+    let loop = HIToolboxPrivate.EventLoop.main
+    while !isDone() {
+        switch loop.receive(matching: [], timeout: -1, pull: true) {
+        case .event(let reference): _ = EventDispatchTarget.dispatch(reference)
+        case .timedOut: continue
+        case .quit: return
+        }
+    }
+}
+
+/// RunApplicationEventLoop: installs the standard application handler,
+/// then waits for events and dispatches them until
+/// QuitApplicationEventLoop.
+@c(RunApplicationEventLoop)
+public func runApplicationEventLoop() {
+    _ = StandardApplicationHandler.install
+    let run = ApplicationRun.shared
+    run.beginRun()
+    defer { run.endRun() }
+    runMainLoop { run.shouldQuitRun }
+}
+
+/// QuitApplicationEventLoop: ends the running RunApplicationEventLoop;
+/// nothing with none running.
+@c(QuitApplicationEventLoop)
+public func quitApplicationEventLoop() {
+    if ApplicationRun.shared.quitRun() { HIToolboxPrivate.EventLoop.main.quit() }
+}
+
+// MARK: Application-modal windows
+
+/// BeginAppModalStateForWindow: the window becomes application-modal;
+/// the caller runs the event loop.
+@c(BeginAppModalStateForWindow)
+public func beginAppModalStateForWindow(_ window: OpaquePointer?) -> Int32 {
+    guard let model = windowModel(window) else { return WindowStatus.invalidWindow }
+    return ApplicationRun.shared.beginModalState(for: model.address) ? noError : parameterError
+}
+
+/// EndAppModalStateForWindow: the window stops being application-modal.
+@c(EndAppModalStateForWindow)
+public func endAppModalStateForWindow(_ window: OpaquePointer?) -> Int32 {
+    guard let model = windowModel(window) else { return WindowStatus.invalidWindow }
+    return ApplicationRun.shared.endModalState(for: model.address) ? noError : parameterError
+}
+
+/// RunAppModalLoopForWindow: makes the window application-modal and
+/// dispatches events until QuitAppModalLoopForWindow names it.
+@c(RunAppModalLoopForWindow)
+public func runAppModalLoopForWindow(_ window: OpaquePointer?) -> Int32 {
+    guard let model = windowModel(window) else { return WindowStatus.invalidWindow }
+    let run = ApplicationRun.shared
+    let address = model.address
+    // A window made modal already stays so afterwards.
+    let entered = run.beginModalState(for: address)
+    run.beginModalLoop(for: address)
+    runMainLoop { run.shouldQuitModalLoop(for: address) }
+    run.endModalLoop(for: address)
+    if entered { _ = run.endModalState(for: address) }
+    return noError
+}
+
+/// QuitAppModalLoopForWindow: ends the window's running modal loop.
+@c(QuitAppModalLoopForWindow)
+public func quitAppModalLoopForWindow(_ window: OpaquePointer?) -> Int32 {
+    guard let model = windowModel(window) else { return WindowStatus.invalidWindow }
+    guard ApplicationRun.shared.quitModalLoop(for: model.address) else { return parameterError }
+    HIToolboxPrivate.EventLoop.main.quit()
+    return noError
+}
+
+// MARK: The user's input
+
+/// GetLastUserEventTime: when a mouse or keyboard event last arrived in
+/// the main queue; 0 before any.
+@c(GetLastUserEventTime)
+public func getLastUserEventTime() -> Double { ApplicationRun.shared.lastUserEventTime }
+
+/// IsMouseCoalescingEnabled: the setting, on at first.
+@c(IsMouseCoalescingEnabled)
+public func isMouseCoalescingEnabled() -> UInt8 { ApplicationRun.shared.coalescesMouse ? 1 : 0 }
+
+/// SetMouseCoalescingEnabled: keeps the setting and answers the one
+/// before.
+@c(SetMouseCoalescingEnabled)
+public func setMouseCoalescingEnabled(_ enabled: UInt8, _ previous: UnsafeMutablePointer<UInt8>?) -> Int32 {
+    previous?.pointee = ApplicationRun.shared.coalescesMouse ? 1 : 0
+    ApplicationRun.shared.coalescesMouse = enabled != 0
+    return noError
+}
+#endif
