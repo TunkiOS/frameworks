@@ -463,7 +463,7 @@ public func popUpMenuSelect(_ menu: OpaquePointer?, _ top: Int16, _ left: Int16,
 
 /// Shows a menu with an item's corner at a global point and tracks it
 /// until the button comes up, as PopUpMenuSelect and a pop-up button do.
-func popUp(_ menu: Menu, at corner: GraphiteCore.Point, item: Int) -> MenuSelection {
+func popUp(_ menu: GraphiteMenus.Menu, at corner: GraphiteCore.Point, item: Int) -> MenuSelection {
     guard let display = MenuDisplay.onMainScreen() else {
         MenuList.shared.lastChoice = .none
         return .none
