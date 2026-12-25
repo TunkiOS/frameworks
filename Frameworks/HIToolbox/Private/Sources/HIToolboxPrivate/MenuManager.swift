@@ -34,6 +34,8 @@ public struct MenuItemReferences: Equatable, Sendable {
     /// HIMenuSetFont's font and HIMenuSetAttributedItemText's text, retained.
     public var font: UInt = 0
     public var attributedText: UInt = 0
+    /// HMSetMenuItemHelpContent's help tag.
+    public var help = HelpTag()
 
     public init() {}
 }
@@ -45,6 +47,10 @@ public final class MenuModel {
     public let menu: Menu
     /// Kept beside each of the menu's items, in the same order.
     public private(set) var references: [MenuItemReferences] = []
+    /// The title's help tag, and the procedure that supplies the items'
+    /// content late (HMInstallMenuItemContentCallback), 0 for none.
+    public var titleHelp = HelpTag()
+    public var itemHelpCallback: UInt = 0
     /// SetMenuTitleIcon's icon and its kind.
     public var titleIcon: (type: UInt32, icon: UInt) = (0, 0)
     /// SetMenuDefinition's definition: its kind and procedure, (0, 0) for
