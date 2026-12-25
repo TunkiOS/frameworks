@@ -26,6 +26,14 @@ symbols() {
     *) darwin_nm "$arch" -gU "$1" | awk '$3 ~ /^_\$s/ { print $3 }' ;;
     esac
 }
+# A stub that only re-exports a framework names no symbols of its own, and a
+# dylib without the slice asked for lists none: neither can be compared.
+for library in "$overlay" "$@"; do
+    [ -n "$(symbols "$library" || true)" ] || {
+        echo "$library lists no Swift symbols for $arch: name the library that exports them (CHECK_ARCH picks the slice)" >&2
+        exit 1
+    }
+done
 missing=$(comm -23 <(for reference in "$@"; do symbols "$reference"; done | sort -u) <(symbols "$overlay" | sort -u))
 if [ -z "$missing" ]; then
     echo "$(basename "$overlay"): nothing missing" >&2

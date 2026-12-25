@@ -25,6 +25,10 @@ It provides:
   follows Apple's, as `Tests/MeasurementFormatStyle.swift` records from
   macOS 27.0.1; `Scripts/test-foundation-measurement-format.sh` runs it
   against a build or, given no directory, against the system's Foundation;
+- `Data` has the two-word layout the SDK's interface fixes, which
+  swift-foundation builds with `DATA_LEGACY_ABI`; `Tests/DataABI.swift`, run by
+  `Scripts/test-foundation-data-abi.sh`, passes one across the library's
+  boundary from a program compiled against the SDK;
 - the number style and localized-decimal regex component of `Decimal`
   under the C structure's name (`NSDecimal.FormatStyle`), as apps built
   against earlier SDKs name it;
@@ -78,7 +82,7 @@ Linux toolchain's own plugin, `libObservationMacros.so`. The Swift compile and t
 sources are the Mac's. See [docs/BUILDING-ON-LINUX.md](../../docs/BUILDING-ON-LINUX.md).
 
 `Scripts/check-overlay.sh` against the SDK's `Foundation.tbd` reports about
-3,400 Swift symbols missing on macOS arm64, of about 12,000.
+3,100 Swift symbols missing on macOS arm64, of about 12,000.
 
 What is still missing:
 
