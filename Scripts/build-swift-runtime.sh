@@ -85,9 +85,6 @@ if [ "$(uname)" != Darwin ]; then
     # Swift's build calls its host the platform it builds for, so here the
     # host is the target's macOS.
     host_arch=$arch
-    # The sysroot's libdispatch has no dispatch_async_swift_job, so jobs go
-    # through dispatch_async_f, as they do before macOS 12.
-    patches+=("$PWD/Scripts/swift-runtime-no-dispatch-swift-job.patch")
 fi
 
 # The standard library alone needs these four, side by side.
@@ -124,12 +121,12 @@ if [ "$linux" = 1 ]; then
     for tool in "$toolchain"/*; do ln -s "$tool" "$tools/"; done
     for tool in clang clang++; do
         rm "$tools/$tool"
-        printf '#!/bin/sh\nexec %s --ld-path=%s -Wno-unused-command-line-argument %s "$@"\n' \
-            "$toolchain/$tool" "$DARWIN_CCTOOLS/bin/ld" "$DARWIN_DEFINES" > "$tools/$tool"
+        printf '#!/bin/sh\nexec %s --ld-path=%s -Wno-unused-command-line-argument "$@"\n' \
+            "$toolchain/$tool" "$DARWIN_CCTOOLS/bin/ld" > "$tools/$tool"
     done
     rm "$tools/swiftc"
-    printf '#!/bin/sh\nexec %s -ld-path=%s -Xcc %s "$@"\n' "$toolchain/swiftc" "$DARWIN_CCTOOLS/bin/ld" \
-        "$DARWIN_DEFINES" > "$tools/swiftc"
+    printf '#!/bin/sh\nexec %s -ld-path=%s "$@"\n' "$toolchain/swiftc" "$DARWIN_CCTOOLS/bin/ld" \
+        > "$tools/swiftc"
     for tool in ld lipo libtool otool install_name_tool codesign_allocate; do
         rm -f "$tools/$tool"
         ln -s "$DARWIN_CCTOOLS/bin/$tool" "$tools/$tool"
@@ -165,11 +162,9 @@ SH
            -DCMAKE_C_COMPILER_TARGET="$arch-apple-macosx13.0" -DCMAKE_CXX_COMPILER_TARGET="$arch-apple-macosx13.0"
            -DCMAKE_AR="$(command -v llvm-ar || command -v ar)" -DCMAKE_RANLIB="$(command -v llvm-ranlib || command -v ranlib)"
            -DCMAKE_INSTALL_NAME_TOOL="$tools/install_name_tool" -DCMAKE_Swift_COMPILER_WORKS=YES
-           -DSWIFT_SDK_OSX_PATH="$(darwin_sdk macosx)"
-           # The sysroot has no os/signpost.h, which the runtime's signposts need.
-           -DSWIFT_STDLIB_TRACING=FALSE)
-    # Nor a module map for libc++, which C++ interoperability's modules
-    # import. _Differentiation's derivatives of the math functions and the
+           -DSWIFT_SDK_OSX_PATH="$(darwin_sdk macosx)")
+    # C++ interoperability's modules are static libraries, which nothing
+    # here installs. _Differentiation's derivatives of the math functions and the
     # Runtime module's errno come from the Darwin overlay, which is built
     # with this standard library.
     cxx_interop=FALSE differentiation=FALSE runtime_module=FALSE
@@ -200,7 +195,6 @@ ninja -C "$build/llvm" -j "$jobs" llvm-tblgen clang-resource-headers intrinsics_
 # Scripts/darwin-toolchain.sh builds the overlays.
 # Configured each time, so that a changed flag reaches an existing build.
 c_flags=""
-[ "$linux" = 1 ] && c_flags="-DSWIFT_CONCURRENCY_NO_DISPATCH_SWIFT_JOB=1"
 swift_flags=""
 if [ "$host_patch" = 1 ]; then
     c_flags="${c_flags:+$c_flags;}-DSWIFT_THREADING_NO_DIRECT_TSD=1"
