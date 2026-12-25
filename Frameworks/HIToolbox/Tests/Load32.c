@@ -161,6 +161,7 @@ static int promiseCalls;
 static int standardHits, standardContentClicks, standardMouseDowns;
 static UInt32 standardCommand, standardCommandAttributes;
 static ControlRef standardCommandSource;
+static MenuItemIndex standardCommandItem;
 static OSStatus NoteStandard(EventHandlerCallRef call, EventRef event, void *data) {
     (void)call; (void)data;
     switch (GetEventClass(event)) {
@@ -180,10 +181,19 @@ static OSStatus NoteStandard(EventHandlerCallRef call, EventRef event, void *dat
         standardCommand = command.commandID;
         standardCommandAttributes = command.attributes;
         memcpy(&standardCommandSource, &command.menu, sizeof standardCommandSource);
+        standardCommandItem = command.menu.menuItemIndex;
         return 0;
     }
     }
     return eventNotHandledErr;
+}
+// An idle timer: what it was told, the loop ending once the period
+// continues or stops.
+static int idleMessages[8], idleCount;
+static void NoteIdle(EventLoopTimerRef timer, EventLoopIdleTimerMessage state, void *data) {
+    (void)timer; (void)data;
+    if (idleCount < 8) idleMessages[idleCount++] = state;
+    if (state != kEventLoopIdleTimerStarted) QuitEventLoop(GetMainEventLoop());
 }
 static int loopEvents, loopTimedOut;
 static WindowRef loopModalWindow;
@@ -2617,6 +2627,80 @@ int main(int argc, char **argv) {
         ReleaseEvent(onButton);
         ReleaseEvent(beside);
         ReleaseEvent(closing);
+    }
+    {
+        // An idle timer: with no input for its delay the period starts and
+        // then continues; input stops it.
+        EventLoopTimerRef idleTimer = NULL;
+        EventRef idleInput = NULL;
+        if (InstallEventLoopIdleTimer(NULL, 0.05, 0.05, NoteIdle, NULL, &idleTimer) != parameterError
+            || InstallEventLoopIdleTimer(GetMainEventLoop(), -1, 0.05, NoteIdle, NULL, &idleTimer) != parameterError
+            || InstallEventLoopIdleTimer(GetMainEventLoop(), 0.05, 0.05, NoteIdle, NULL, &idleTimer) != noError || idleTimer == NULL) {
+            printf("InstallEventLoopIdleTimer: the results are wrong\n");
+            failures++;
+        }
+        RunCurrentEventLoop(10.0);
+        if (idleCount != 2 || idleMessages[0] != kEventLoopIdleTimerStarted || idleMessages[1] != kEventLoopIdleTimerIdling) {
+            printf("InstallEventLoopIdleTimer: the idle period did not start and continue (%d: %d, %d)\n",
+                   idleCount, idleMessages[0], idleMessages[1]);
+            failures++;
+        }
+        CreateEvent(NULL, kEventClassMouse, kEventMouseMoved, 0, 0, &idleInput);
+        PostEventToQueue(GetMainEventQueue(), idleInput, kEventPriorityStandard);
+        RunCurrentEventLoop(10.0);
+        if (idleCount != 3 || idleMessages[2] != kEventLoopIdleTimerStopped) {
+            printf("InstallEventLoopIdleTimer: input did not stop the idle period (%d: %d)\n", idleCount, idleMessages[2]);
+            failures++;
+        }
+        if (RemoveEventLoopTimer(idleTimer) != noError) {
+            printf("RemoveEventLoopTimer: an idle timer was not removed\n");
+            failures++;
+        }
+        RemoveEventFromQueue(GetMainEventQueue(), idleInput);
+        ReleaseEvent(idleInput);
+    }
+    {
+        // The standard application handler tracks a mouse down in the menu
+        // bar: the item the button comes up on sends its command.
+        MenuBarHandle barBefore = GetMenuBar();
+        ClearMenuBar();
+        MenuRef commands = NewMenu(151, (ConstStr255Param)"\004Pick");
+        AppendMenu(commands, (ConstStr255Param)"\015One;Two;Three");
+        SetMenuItemCommandID(commands, 2, 'mcmd');
+        InsertMenu(commands, 0);
+        DrawMenuBar();
+        const EventTypeSpec menuCommandKind = { kEventClassCommand, kEventCommandProcess };
+        EventHandlerRef menuCommandHandler = NULL;
+        InstallEventHandler(GetApplicationEventTarget(), NoteStandard, 1, &menuCommandKind, &standardCommand, &menuCommandHandler);
+        InstallStandardEventHandler(GetApplicationEventTarget());
+        // The title starts 10 pixels in; the bar is 22 tall and an item 16.
+        const HIPoint onTitle = { 20, 10 }, onSecond = { 20, 46 };
+        EventRef press = NULL, drag = NULL, release = NULL;
+        CreateEvent(NULL, kEventClassMouse, kEventMouseDown, 0, 0, &press);
+        SetEventParameter(press, kEventParamMouseLocation, typeHIPoint, sizeof onTitle, &onTitle);
+        CreateEvent(NULL, kEventClassMouse, kEventMouseDragged, 0, 0, &drag);
+        SetEventParameter(drag, kEventParamMouseLocation, typeHIPoint, sizeof onSecond, &onSecond);
+        CreateEvent(NULL, kEventClassMouse, kEventMouseUp, 0, 0, &release);
+        SetEventParameter(release, kEventParamMouseLocation, typeHIPoint, sizeof onSecond, &onSecond);
+        PostEventToQueue(GetMainEventQueue(), drag, kEventPriorityStandard);
+        PostEventToQueue(GetMainEventQueue(), release, kEventPriorityStandard);
+        standardCommand = 0;
+        standardCommandSource = NULL;
+        OSStatus chosen = SendEventToEventTarget(press, GetEventDispatcherTarget());
+        if (chosen != noError || standardCommand != 'mcmd' || standardCommandAttributes != kHICommandFromMenu
+            || (MenuRef)standardCommandSource != commands || standardCommandItem != 2 || LMGetTheMenu() != 0) {
+            printf("RunApplicationEventLoop: a menu item chosen from the menu bar did not send its command (%d, %08lx, %lu, %d)\n",
+                   (int)chosen, (unsigned long)standardCommand, (unsigned long)standardCommandAttributes, standardCommandItem);
+            failures++;
+        }
+        RemoveEventHandler(menuCommandHandler);
+        ReleaseEvent(press);
+        ReleaseEvent(drag);
+        ReleaseEvent(release);
+        DeleteMenu(151);
+        DisposeMenu(commands);
+        if (barBefore != NULL) SetMenuBar(barBefore);
+        DrawMenuBar();
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
