@@ -1698,12 +1698,34 @@ Declarations reported missing:
   `UIWindowSceneSessionRoleCameraCaptureAccessory` (see "Missing").
 
 For iOS (`arm64-apple-ios18.0`, and the simulator the same) the comparison
-also reports what the SDK leaves out of Mac Catalyst:
+reports nothing more. What the SDK leaves out of Mac Catalyst is declared as
+the SDK declares it:
 
-- 14 Swift properties are computed here and stored in the SDK, with the
-  same accessors: those of `UITextFormattingViewController.FormattingStyle`
-  and `FormattingDescriptor`, and the two user-info keys of
-  `UIApplication.CategoryDefaultError`.
+- The values of `UITextFormattingViewController.FormattingStyle` and
+  `FormattingDescriptor` and the two user-info keys of
+  `UIApplication.CategoryDefaultError` are stored, as the SDK's are
+  (`Tests/Headers/TextFormattingAvailability.swift`).
+- `UITextFormattingViewController`, its delegate, component, configuration,
+  style, descriptor and change-value classes, the component keys and sizes,
+  the alignment, list, highlight and change-type names with every constant of
+  theirs, and `UITextView.textFormattingConfiguration` are unavailable on Mac
+  Catalyst in the headers, as in the SDK's. Objective-C sees each of them
+  unavailable by itself (`Tests/Headers/Diagnostics/TextFormattingUnavailable.m`,
+  type-checked with clang's `-verify` by `Scripts/test-uikit-headers.sh`). They
+  are still built there, and a text view still answers the property's
+  selectors, as the system's library does on Mac Catalyst 27.0
+  (`Tests/TextFormattingAvailabilityTests.swift`).
+- `UITextFormattingViewControllerChangeValue` is hand-written now: it holds
+  its values, archives them and is its own copy. Nothing here makes one, since
+  the panel's controls are not drawn.
+- The Swift `FormattingDescriptor` is converted from and to the Objective-C
+  descriptor on every read and write of a panel's `formattingDescriptor`.
+  Those two conversions are not exercised by any test: the Swift type is
+  unavailable on Mac Catalyst and no iOS program can be run here. What they
+  rely on in the Objective-C descriptor is pinned on Mac Catalyst 27.0 (a new
+  one has no list of fonts or colors, a line height of 0 and empty sets; a
+  copy keeps every value). Going through a panel, an empty list of fonts or
+  colors becomes no list and a line height that is not above 0 becomes none.
 
 The static inline functions and static constants of the headers are matched
 to the SDK's too: the scan names a static declaration of a header that is not
