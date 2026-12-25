@@ -883,7 +883,7 @@ public func createDisclosureTriangleControl(_ window: OpaquePointer?, _ bounds: 
 
 /// A slider's thumb direction for ControlSliderOrientation: down or right
 /// (0), up or left (1), or neither (2).
-private func thumbDirection(_ orientation: UInt16) -> ThemeThumbDirection? {
+private func thumbDirection(_ orientation: UInt16) -> GraphiteAppearance.ThemeThumbDirection? {
     switch orientation {
     case 0: return .downward
     case 1: return .upward
