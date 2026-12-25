@@ -104,3 +104,24 @@ darwin_find() {
 darwin_demangle() { swift-demangle "$@"; }
 darwin_nm() { local arch=$1; shift; llvm-nm --arch="$arch" "$@"; }
 fi
+
+# The frameworks under AppKit and UIKit (those marked PrivateFramework), as built in a directory, laid out the way
+# the loader looks for a framework it is told to take from DYLD_FRAMEWORK_PATH; prints that path. A Mac's own
+# frameworks link the system's copies of them: Core Transferable, which AppKit links, links the system's
+# UIFoundation. A program that has this repository's AppKit therefore has both copies from its start, and the
+# Objective-C runtime then gives each class name to the system's class, also for Swift, which finds the classes of
+# generic types and of associated types by name. Run with this path, the system's frameworks in the program are
+# given this repository's copies, as they are where these are the system's frameworks, and there is one of each.
+darwin_shared_frameworks() {
+    local built=$1 places marker name
+    places=$built/.shared-frameworks
+    rm -rf "$places"
+    for marker in Frameworks/*/PrivateFramework; do
+        name=$(basename "$(dirname "$marker")")
+        [ -f "$built/$name.framework/$name" ] || continue
+        mkdir -p "$places/$name.framework/Versions/A"
+        ln -s "$(cd "$built" && pwd)/$name.framework/$name" "$places/$name.framework/Versions/A/$name"
+    done
+    mkdir -p "$places"
+    (cd "$places" && pwd)
+}
