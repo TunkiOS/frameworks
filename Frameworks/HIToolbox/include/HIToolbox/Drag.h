@@ -495,6 +495,9 @@ extern OSErr ShowDragHilite(DragRef theDrag, RgnHandle hiliteFrame, Boolean insi
 /// The drag highlights nothing.
 extern OSErr HideDragHilite(DragRef theDrag);
 
+/// The color drag highlighting is drawn in.
+extern OSErr GetDragHiliteColor(WindowRef window, RGBColor *color);
+
 /// Before a window scrolls under a highlight; there is nothing drawn to take away.
 extern OSErr DragPreScroll(DragRef theDrag, SInt16 dH, SInt16 dV);
 
