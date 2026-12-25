@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 616 functions declared in the current SDK: those returning `OSStatus`
+- 614 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,166 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,168 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -698,16 +698,29 @@ What a control can be asked:
   which is a guess;
 - `SetControlSupervisor`, `SetControlDragTrackingEnabled`,
   `IsControlDragTrackingEnabled`,
-  `SetAutomaticControlDragTrackingEnabledForWindow`,
-  `IsAutomaticControlDragTrackingEnabledForWindow`,
-  `GetControlPopupMenuHandle`, `GetControlPopupMenuID`,
-  `SetControlPopupMenuHandle` and `SetControlPopupMenuID` keep and read
-  back their settings; nothing acts on them yet;
-- `CreateRelevanceBarControl`.
+  `SetAutomaticControlDragTrackingEnabledForWindow` and
+  `IsAutomaticControlDragTrackingEnabledForWindow` keep and read back
+  their settings; nothing acts on them yet;
+- `GetControlPopupMenuHandle`, `GetControlPopupMenuID`,
+  `SetControlPopupMenuHandle` and `SetControlPopupMenuID`: a pop-up
+  button's menu and its ID; other kinds only keep them;
+- `CreateRelevanceBarControl`;
+- `CreatePopupButtonControl`: its menu is the one in the menu list with
+  the ID, or, for -12345, one given later with the menu tags of
+  `SetControlData` (`'mhan'`, `'omrf'`, and `'mnid'` for an ID). Its values
+  number the menu's items from 1, and the button shows the chosen item's
+  text. `TrackControl` opens the menu with the chosen item's corner at the
+  button's and takes a choice as the value. Our own choices: with no menu
+  the range is 0 to 0; `TrackControl` answers the part hit for a choice
+  and 0 for none; the title and its width, justification and style aren't
+  drawn; the extra height and check-current tags are kept and do nothing;
+  an owned menu isn't released with the control;
+- `CreatePushButtonWithIconControl`: a push button. The icon content and
+  its alignment are kept, the icon isn't drawn, and no data tag reads
+  them back.
 
 Not yet written: the other kinds of control (edit text, clocks, list
-boxes and the rest), the user pane's other
-procedures, and pop-up menus' menus.
+boxes and the rest) and the user pane's other procedures.
 
 ### Dialog Manager
 
@@ -1131,7 +1144,7 @@ and regenerates.
 |---|---|---|
 | Windows | MacWindows, HIWindowViews, HIToolbar | about 87 (see [Window Manager](#window-manager)) |
 | Menus | Menus, HIMenuView | about 23 (see [Menu Manager](#menu-manager)) |
-| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 193 (see [Control Manager](#control-manager)) |
+| Controls and views | Controls, ControlDefinitions, HIView and the HI*View headers, HIComboBox, HISearchField | about 195 (see [Control Manager](#control-manager)) |
 | Data browser and lists | HIDataBrowser, Lists | about 180 (see [List Manager](#list-manager)) |
 | Text | MacTextEditor, TextEdit, TextServices, TSMTE | about 133 (see [TextEdit](#textedit), [MLTE](#mlte) and [Text Services Manager](#text-services-manager)) |
 | Dialogs and help | Dialogs, MacHelp, Notification, Translation, TranslationExtensions, TypeSelect | about 62 (see [Dialog Manager](#dialog-manager) and [Help Manager](#help-manager)) |
