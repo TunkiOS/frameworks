@@ -4,29 +4,7 @@ import Foundation
 // Drawing with a context: when the context allows fonts to shrink, the text
 // is measured at smaller scales, in steps of a twentieth, until it fits the
 // rectangle or the smallest scale is reached; the scale used and the bounds
-// of the text are kept in the context.
-
-@objc @implementation
-extension NSStringDrawingContext {
-    private var minimumScale: CGFloat = 0
-    private var usedScale: CGFloat = 1
-    private var bounds: CGRect = .zero
-
-    /// The smallest scale fonts may take.
-    @objc var minimumScaleFactor: CGFloat {
-        get { minimumScale }
-        set { minimumScale = newValue }
-    }
-    /// The scale last used.
-    @objc var actualScaleFactor: CGFloat { usedScale }
-    /// The bounds last taken.
-    @objc var totalBounds: CGRect { bounds }
-
-    @nonobjc final func record(scale: CGFloat, bounds rect: CGRect) {
-        usedScale = scale
-        bounds = rect
-    }
-}
+// of the text are kept in the context, a class of UIFoundation's.
 
 /// The text with every font scaled.
 func scaled(_ string: NSAttributedString, by factor: CGFloat) -> NSAttributedString {
@@ -87,14 +65,14 @@ extension NSAttributedString {
         let fit = fitting(self, size: rect.size, options: options, context: context)
         let text = scaled(self, by: fit.scale)
         text.draw(with: rect, options: options)
-        context?.record(scale: fit.scale, bounds: text.boundingRect(with: rect.size, options: options).offsetBy(dx: rect.minX, dy: rect.minY))
+        context?._compatRecordScaleFactor(fit.scale, totalBounds: text.boundingRect(with: rect.size, options: options).offsetBy(dx: rect.minX, dy: rect.minY))
     }
 
     /// The rectangle the text takes, shrunk as the context allows.
     @objc(boundingRectWithSize:options:context:) func boundingRect(with size: CGSize, options: NSStringDrawingOptions, context: NSStringDrawingContext?) -> CGRect {
         let fit = fitting(self, size: size, options: options, context: context)
         let rect = scaled(self, by: fit.scale).boundingRect(with: size, options: options)
-        context?.record(scale: fit.scale, bounds: rect)
+        context?._compatRecordScaleFactor(fit.scale, totalBounds: rect)
         return rect
     }
 }
