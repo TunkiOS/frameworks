@@ -15,11 +15,7 @@ __attribute__((noreturn, unused)) static void Stop(const char *name) {
     abort();
 }
 
-CFArrayRef SMCopyAllJobDictionaries(CFStringRef domain) { Stop(__func__); }
 Boolean SMJobBless(CFStringRef domain, CFStringRef executableLabel, AuthorizationRef auth, CFErrorRef *outError) { Stop(__func__); }
-CFDictionaryRef SMJobCopyDictionary(CFStringRef domain, CFStringRef jobLabel) { Stop(__func__); }
-Boolean SMJobRemove(CFStringRef domain, CFStringRef jobLabel, AuthorizationRef auth, Boolean wait, CFErrorRef *outError) { Stop(__func__); }
-Boolean SMJobSubmit(CFStringRef domain, CFDictionaryRef job, AuthorizationRef auth, CFErrorRef *outError) { Stop(__func__); }
 Boolean SMLoginItemSetEnabled(CFStringRef identifier, Boolean enabled) { Stop(__func__); }
 
 @implementation SMAppService
