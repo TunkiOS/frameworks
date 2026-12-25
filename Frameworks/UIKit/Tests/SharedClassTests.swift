@@ -44,6 +44,17 @@ func runSharedClassTests() {
         check(found.framework == "UIFoundation" && found.folder == uikit.folder,
               "\(type) is the UIFoundation's that was built with this UIKit, not \(found.framework)'s in \(found.folder)")
     }
+    // The collection layouts' parts and the diffable snapshot are CollectionViewCore's, the same way.
+    let collection: [AnyClass] = [NSCollectionLayoutAnchor.self, NSCollectionLayoutBoundarySupplementaryItem.self, NSCollectionLayoutDecorationItem.self,
+                                  NSCollectionLayoutDimension.self, NSCollectionLayoutEdgeSpacing.self, NSCollectionLayoutGroup.self,
+                                  NSCollectionLayoutGroupCustomItem.self, NSCollectionLayoutItem.self, NSCollectionLayoutSection.self,
+                                  NSCollectionLayoutSize.self, NSCollectionLayoutSpacing.self, NSCollectionLayoutSupplementaryItem.self,
+                                  NSDiffableDataSourceSnapshotReference.self]
+    for type in collection {
+        let found = home(of: type)
+        check(found.framework == "CollectionViewCore" && found.folder == uikit.folder,
+              "\(type) is the CollectionViewCore's that was built with this UIKit, not \(found.framework)'s in \(found.folder)")
+    }
     // The shared classes take what is UIKit's from the process they are in.
     check(NSShadow().shadowColor is UIColor, "a shadow's default color is a UIColor in a UIKit process")
     check(NSParagraphStyle.default.tabStops.count == 12 && NSParagraphStyle.default.tabStops.first is NSTextTab, "the default style's tab stops are UIKit's NSTextTab")
