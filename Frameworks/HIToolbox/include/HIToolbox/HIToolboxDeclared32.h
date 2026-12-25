@@ -702,7 +702,6 @@ extern OSStatus (HMHideTagWithOptions)(OptionBits inOptions);
 extern OSStatus (HMSetMenuHelpFromBalloonRsrc)(MenuRef inMenu, SInt16 inHmnuRsrcID);
 extern OSStatus (HMSetDialogHelpFromBalloonRsrc)(DialogRef inDialog, SInt16 inHdlgRsrcID, SInt16 inItemStart);
 extern OSStatus (CreatePushButtonWithIconControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlButtonContentInfo *icon, ControlPushButtonIconAlignment iconAlignment, ControlRef *outControl);
-extern OSStatus (CreateRadioGroupControl)(WindowRef window, const Rect *boundsRect, ControlRef *outControl);
 extern OSStatus (CreateBevelButtonControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, ControlBevelThickness thickness, ControlBevelButtonBehavior behavior, ControlButtonContentInfoPtr info, MenuID menuID, ControlBevelButtonMenuBehavior menuBehavior, ControlBevelButtonMenuPlacement menuPlacement, ControlRef *outControl);
 extern OSErr (GetBevelButtonMenuValue)(ControlRef inButton, MenuItemIndex *outValue);
 extern OSErr (SetBevelButtonMenuValue)(ControlRef inButton, MenuItemIndex inValue);
@@ -725,7 +724,6 @@ extern OSStatus (HIComboBoxChangeAttributes)(HIViewRef inComboBox, OptionBits in
 extern OSStatus (HIComboBoxGetAttributes)(HIViewRef inComboBox, OptionBits *outAttributes);
 extern Boolean (HIComboBoxIsListVisible)(HIViewRef inComboBox);
 extern OSStatus (HIComboBoxSetListVisible)(HIViewRef inComboBox, Boolean inVisible);
-extern OSStatus (CreateCheckGroupBoxControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, SInt32 initialValue, Boolean primary, Boolean autoToggle, ControlRef *outControl);
 extern OSStatus (CreatePopupGroupBoxControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, Boolean primary, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl);
 typedef void (*ControlUserPaneBackgroundProcPtr)(ControlRef, ControlBackgroundPtr);
 typedef ControlUserPaneBackgroundProcPtr ControlUserPaneBackgroundUPP;
