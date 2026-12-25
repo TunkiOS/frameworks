@@ -20,7 +20,8 @@ extern NSToolbarItemIdentifier NSToolbarSupplementarySidebarTrackingSeparatorIte
 @interface NSToolbarItem (NSToolbarAdditions)
 /// A toolbar item with what a bar button item shows: its title and image, or
 /// those of its system item, and its target and action. An item with a menu
-/// gives a menu toolbar item; a custom view is not used; a space raises.
+/// gives a menu toolbar item, and one with a custom view the item that shows
+/// a view; a space raises.
 /// See <https://developer.apple.com/documentation/appkit/nstoolbaritem/3375792-itemwithitemidentifier>.
 + (instancetype)itemWithItemIdentifier:(NSToolbarItemIdentifier)itemIdentifier barButtonItem:(UIBarButtonItem *)barButtonItem API_AVAILABLE(macCatalyst(13.0));
 /// The menu element that stands for the item in the menu of items the
