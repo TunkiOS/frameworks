@@ -441,15 +441,7 @@ Boolean (IsValidAppearanceFileType)(OSType fileType) { HIToolboxPlaceholder(__fu
 Boolean (IsWindowPathSelectEvent)(WindowRef window, EventRef inEvent) { HIToolboxPlaceholder(__func__); }
 Boolean (IsWindowToolbarVisible)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
 OSStatus (IterateThemes)(ThemeIteratorUPP inProc, PRefCon inUserData) { return unimplemented; }
-OSStatus (KLGetCurrentKeyboardLayout)(KeyboardLayoutRef *oKeyboardLayout) { return unimplemented; }
-OSStatus (KLGetKeyboardLayoutAtIndex)(CFIndex iIndex, KeyboardLayoutRef *oKeyboardLayout) { return unimplemented; }
-OSStatus (KLGetKeyboardLayoutCount)(CFIndex *oCount) { return unimplemented; }
-OSStatus (KLGetKeyboardLayoutProperty)(KeyboardLayoutRef iKeyboardLayout, KeyboardLayoutPropertyTag iPropertyTag, const void **oValue) { return unimplemented; }
-OSStatus (KLGetKeyboardLayoutWithIdentifier)(KeyboardLayoutIdentifier iIdentifier, KeyboardLayoutRef *oKeyboardLayout) { return unimplemented; }
-OSStatus (KLGetKeyboardLayoutWithName)(CFStringRef iName, KeyboardLayoutRef *oKeyboardLayout) { return unimplemented; }
-OSStatus (KLSetCurrentKeyboardLayout)(KeyboardLayoutRef iKeyboardLayout) { return unimplemented; }
 void (KeyScript)(short code) { HIToolboxPlaceholder(__func__); }
-UInt32 (KeyTranslate)(const void *transData, UInt16 keycode, UInt32 *state) { HIToolboxPlaceholder(__func__); }
 UInt8 (LMGetWordRedraw)(void) { HIToolboxPlaceholder(__func__); }
 void (LMSetKbdLast)(UInt8 value) { HIToolboxPlaceholder(__func__); }
 void (LMSetKbdType)(UInt8 value) { HIToolboxPlaceholder(__func__); }
