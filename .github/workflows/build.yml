@@ -338,6 +338,11 @@ jobs:
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-shared-framework.sh CollectionViewCore
 
+      # The constraint classes AppKit and UIKit share, the same way.
+      - name: Test CoreAutoLayout
+        if: matrix.artifact == 'macos-arm64'
+        run: Scripts/test-shared-framework.sh CoreAutoLayout
+
       # AppKit's, UIKit's and the lower frameworks' headers declare each shared class alike.
       - name: Check the shared classes' headers
         if: matrix.artifact == 'macos-arm64'
