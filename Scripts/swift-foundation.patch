@@ -11,6 +11,38 @@ index 126a715..be7634d 100644
  
  /// Constants that indicate sort order.
  ///
+diff --git a/Sources/FoundationEssentials/Data/Data+Base64.swift b/Sources/FoundationEssentials/Data/Data+Base64.swift
+index b125982..a0d4907 100644
+--- a/Sources/FoundationEssentials/Data/Data+Base64.swift
++++ b/Sources/FoundationEssentials/Data/Data+Base64.swift
+@@ -29,7 +29,7 @@ internal import _FoundationDarwinExtras
+ import stdlib_h
+ #endif
+ 
+-#if !FOUNDATION_FRAMEWORK
++#if !(FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES)
+ extension Data {
+     
+     @available(macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, *)
+@@ -71,14 +71,16 @@ extension Data {
+ }
+ #endif //!FOUNDATION_FRAMEWORK
+ 
++// Computed: the compiler gives a stored static property in an extension no
++// property descriptor, and the SDK's Foundation exports one for each of these.
+ extension Data.Base64EncodingOptions {
+     /// Use the base64url alphabet to encode the data
+     @available(FoundationPreview 6.3, *)
+-    public static let base64URLAlphabet = Self(rawValue: 1 << 6)
++    public static var base64URLAlphabet: Self { Self(rawValue: 1 << 6) }
+     
+     /// Omit the `=` padding characters in the end of the base64 encoded result
+     @available(FoundationPreview 6.3, *)
+-    public static let omitPaddingCharacter = Self(rawValue: 1 << 7)
++    public static var omitPaddingCharacter: Self { Self(rawValue: 1 << 7) }
+ }
+ 
+ @available(macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, *)
 diff --git a/Sources/FoundationEssentials/Data/Data+Reading.swift b/Sources/FoundationEssentials/Data/Data+Reading.swift
 index 6825359..1b7b92c 100644
 --- a/Sources/FoundationEssentials/Data/Data+Reading.swift
