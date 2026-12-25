@@ -320,60 +320,6 @@ extension NSTextView {
     }
 }
 
-/// How archives number the alignments of a paragraph: 0 left, 1 right, 2 center, 3 justified, 4 natural.
-private let archivedAlignments: [NSTextAlignment] = [.left, .right, .center, .justified, .natural]
-
-extension ParagraphValues {
-    /// Reads a style's values; what the archive leaves out has the value named here.
-    init(archive coder: NSCoder) {
-        self.init()
-        let code = coder.decodeInteger(forKey: "NSAlignment")
-        alignment = archivedAlignments.indices.contains(code) ? archivedAlignments[code] : .left
-        lineSpacing = coder.decodeDouble(forKey: "NSLineSpacing")
-        paragraphSpacing = coder.decodeDouble(forKey: "NSParagraphSpacing")
-        paragraphSpacingBefore = coder.decodeDouble(forKey: "NSParagraphSpacingBefore")
-        firstLineHeadIndent = coder.decodeDouble(forKey: "NSFirstLineHeadIndent")
-        headIndent = coder.decodeDouble(forKey: "NSHeadIndent")
-        tailIndent = coder.decodeDouble(forKey: "NSTailIndent")
-        lineBreakMode = NSLineBreakMode(rawValue: UInt(coder.archivedFlags("NSLineBreakMode"))) ?? .byWordWrapping
-        minimumLineHeight = coder.decodeDouble(forKey: "NSMinLineHeight")
-        maximumLineHeight = coder.decodeDouble(forKey: "NSMaxLineHeight")
-        lineHeightMultiple = coder.decodeDouble(forKey: "NSLineHeightMultiple")
-        // Archived as one more than the direction's number; nothing is the natural direction.
-        baseWritingDirection = NSWritingDirection(rawValue: coder.decodeInteger(forKey: "NSWritingDirection") - 1) ?? .natural
-        hyphenationFactor = coder.decodeFloat(forKey: "NSHyphenationFactor")
-        usesDefaultHyphenation = coder.decodeBool(forKey: "NSUsesDefaultHyphenation")
-        if let stops = coder.decodeObject(of: [NSArray.self, NSTextTab.self], forKey: "NSTabStops") as? NSArray {
-            tabStops = stops.compactMap { $0 as? NSTextTab }
-        }
-        defaultTabInterval = coder.decodeDouble(forKey: "NSDefaultTabInterval")
-        textLists = coder.decodeObject(of: [NSArray.self, NSTextList.self], forKey: "NSTextLists") as? [NSTextList] ?? []
-        textBlocks = coder.decodeObject(of: [NSArray.self, NSTextBlock.self], forKey: "NSTextBlocks") as? [NSTextBlock] ?? []
-        allowsDefaultTighteningForTruncation = coder.decodeInteger(forKey: "NSAllowsTighteningForTruncation") != 0
-        tighteningFactorForTruncation = coder.decodeFloat(forKey: "NSTighteningFactorForTruncation")
-        lineBreakStrategy = NSParagraphStyle.LineBreakStrategy(rawValue: UInt(coder.archivedFlags("NSLineBreakStrategy")))
-        headerLevel = coder.decodeInteger(forKey: "NSHeaderLevel")
-    }
-
-    /// Writes the values that are not what a reader takes for missing ones.
-    func write(_ coder: NSCoder, defaultTabStops: Bool) {
-        coder.encode(archivedAlignments.firstIndex(of: alignment) ?? 0, forKey: "NSAlignment")
-        for (value, key) in [(lineSpacing, "NSLineSpacing"), (paragraphSpacing, "NSParagraphSpacing"), (paragraphSpacingBefore, "NSParagraphSpacingBefore"),
-                             (firstLineHeadIndent, "NSFirstLineHeadIndent"), (headIndent, "NSHeadIndent"), (tailIndent, "NSTailIndent"),
-                             (minimumLineHeight, "NSMinLineHeight"), (maximumLineHeight, "NSMaxLineHeight"), (lineHeightMultiple, "NSLineHeightMultiple"),
-                             (defaultTabInterval, "NSDefaultTabInterval")] where value != 0 { coder.encode(Double(value), forKey: key) }
-        for (value, key) in [(Int(lineBreakMode.rawValue), "NSLineBreakMode"), (baseWritingDirection.rawValue + 1, "NSWritingDirection"),
-                             (Int(lineBreakStrategy.rawValue), "NSLineBreakStrategy"), (headerLevel, "NSHeaderLevel"),
-                             (allowsDefaultTighteningForTruncation ? 1 : 0, "NSAllowsTighteningForTruncation")] where value != 0 { coder.encode(value, forKey: key) }
-        if hyphenationFactor != 0 { coder.encode(hyphenationFactor, forKey: "NSHyphenationFactor") }
-        if tighteningFactorForTruncation != 0 { coder.encode(tighteningFactorForTruncation, forKey: "NSTighteningFactorForTruncation") }
-        if usesDefaultHyphenation { coder.encode(true, forKey: "NSUsesDefaultHyphenation") }
-        coder.encode(defaultTabStops ? nil : tabStops as NSArray, forKey: "NSTabStops")
-        if !textLists.isEmpty { coder.encode(textLists, forKey: "NSTextLists") }
-        if !textBlocks.isEmpty { coder.encode(textBlocks, forKey: "NSTextBlocks") }
-    }
-}
-
 /// The text of an archived text storage: "NSString" with "NSAttributes",
 /// either one dictionary for all of it or a list of them, whose runs
 /// "NSAttributeInfo" gives as pairs of a length and an index, seven bits to
