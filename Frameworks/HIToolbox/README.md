@@ -268,6 +268,22 @@ against:
   handled, as observed.
 - `DebugPrintEvent` and `DebugPrintMainEventQueue` describe events on
   standard error, in our own format.
+- The 32-bit build's other debugging calls, in
+  `Sources/Debugging32.swift` over `DebugListing` in the private module,
+  describe things in our own words too, what is inside something
+  indented under it: `DebugPrintWindow`, `DebugPrintControl`,
+  `DebugPrintControlHierarchy` (a window's root control and all under
+  it), `DebugPrintDialogInfo` and `DebugPrintEventQueue` on standard
+  error; `DebugPrintWindowList`, `DebugPrintWindowGroup` and
+  `DebugPrintAllWindowGroups` on standard output, where the headers say
+  the first two print.
+- `DebugSetEventTraceEnabled` and `DebugTraceEvent` choose the events
+  that are described on standard error as the event dispatcher gets
+  them, and `DebugPrintTracedEvents` lists them. Events sent straight to
+  another target aren't traced. `DebugTraceEventByName` keeps a name and
+  lists it, and traces nothing: which events a name stands for isn't
+  documented.
+- `DebugFlashWindowVisRgn` and `DebugFlashWindowUpdateRgn` flash nothing.
 - Apple events: the interaction level, `AEGetTheCurrentEvent`,
   `AESetTheCurrentEvent`, `AESuspendTheCurrentEvent` and
   `AEResumeTheCurrentEvent` are tracked here. On macOS, `AESend` handles an
@@ -328,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 572 functions declared in the current SDK: those returning `OSStatus`
+- 558 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,210 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,224 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 

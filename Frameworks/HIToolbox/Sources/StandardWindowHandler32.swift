@@ -49,6 +49,7 @@ enum StandardRouting {
             return respond(model, target, reference)
         }
         EventDispatchTarget.route = { reference in
+            traceDispatched(reference)
             let event = reference.event
             switch event.type.eventClass {
             case "keyb":
