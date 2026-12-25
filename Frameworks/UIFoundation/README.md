@@ -26,14 +26,20 @@ through that public API.
 | `NSTextTab` | alignment, location, options, the older stop types, column terminators, archiving |
 | `NSShadow` | offset, blur, color, equality, description, archiving, `set` |
 | `NSStringDrawingContext` | the smallest scale allowed, and the scale and bounds of the last measuring or drawing |
-| `NSAdaptiveImageGlyph` | reading the image content: identifier, description, the strikes |
+| `NSAdaptiveImageGlyph` | the class and its members; no content makes a glyph (see below) |
 
 The same program tests this framework and the system's
 (`Scripts/test-uifoundation.sh`, as a macOS and as a Mac Catalyst program),
 so every behavior the tests pin is one the system has on macOS 27.0 and
-Mac Catalyst 27.0. Where the two platforms differ the framework follows the
-process it is in: the tightening factor of a new paragraph style is 0 in an
-AppKit process and 0.05 in a UIKit one.
+Mac Catalyst 27.0. One check runs for this framework only: writing a
+measuring's results into a drawing context through
+`_compatRecordScaleFactor:totalBounds:`, which the system's class does not
+have; against the system the same test measures a string with AppKit's or
+UIKit's `boundingRectWithSize:options:context:` instead. Where the two
+platforms differ the framework follows the process it is in: the tightening
+factor of a new paragraph style is 0 in an AppKit process and 0.05 in a
+UIKit one, and a UIKit style keeps and archives a factor that an AppKit
+one does not tell from none (`Sources/NSParagraphStyle.swift`, `keptFactor`).
 
 ## Where the system keeps the shared classes
 
@@ -94,15 +100,15 @@ untouched (`Sources/NSParagraphStyleBlocks.m`).
   implemented by AppKit and by UIKit.
 - `-[NSShadow set]` does nothing in a UIKit process: what it sets there has
   not been observed.
-- A paragraph style that took another's values with `setParagraphStyle:` is
-  equal to it here. The system's is not, though every public value reads the
-  same; what it compares beyond them is not known.
-- An archive of a changed paragraph style written on Mac Catalyst 27.0 was
-  seen to hold a tightening factor that the same style without the other
-  changes did not write. The rule was not found, so the factor is written
-  only when it differs from the process's default.
-- `NSAdaptiveImageGlyph` reads image content, a HEIC file of several strikes
-  with the identifier and description in its metadata; it makes none.
+- `NSAdaptiveImageGlyph` accepts no content, so no glyph can be made or read
+  from an archive. The format of a glyph's content is not published, and no
+  data written for the tests made a glyph on the system either: bytes that
+  are no image, a PNG image, and HEIC images of one and of several pictures
+  all gave nil on macOS 27.0 and Mac Catalyst 27.0. Content the system
+  accepts has not been observed.
+- A paragraph style read from an archive that held only a heading level was
+  refused by the system (macOS 27.0 and Mac Catalyst 27.0); it is read here.
+  What the system wants beside the level was not looked for.
 - In a test process on a Mac the system's UIFoundation is loaded as well, by
   the system frameworks this repository's link, and the Objective-C runtime
   then names both for each class. A class looked up by name there (an
