@@ -157,6 +157,45 @@ import GraphiteControls
         }
     }
 
+    // A content record is its type, then a resource ID or a pointer with
+    // no padding between. Only the picture types name a picture.
+
+    @Test func contentRecordsNameTheirPictures() {
+        #expect(ControlContent.size == 2 + MemoryLayout<UInt>.size)
+        #expect(ControlContent(bytes: [1, 2, 3]) == nil)
+        let handle = ControlContent.bytes(pictureHandle: 0x1234)
+        #expect(handle.count == ControlContent.size)
+        #expect(ControlContent(bytes: handle)?.picture == .handle(0x1234))
+        #expect(ControlContent(bytes: ControlContent.bytes(pictureHandle: 0))?.picture == nil)
+        #expect(ControlContent(bytes: ControlContent.none)?.type == 0)
+        #expect(ControlContent(bytes: ControlContent.none)?.picture == nil)
+        var resource = ControlContent.none
+        withUnsafeBytes(of: Int16(3)) { resource.replaceSubrange(0 ..< 2, with: $0) }
+        withUnsafeBytes(of: Int16(-200)) { resource.replaceSubrange(2 ..< 4, with: $0) }
+        #expect(ControlContent(bytes: resource)?.picture == .resource(-200))
+        var icon = ControlContent.bytes(pictureHandle: 0x1234)
+        withUnsafeBytes(of: Int16(132)) { icon.replaceSubrange(0 ..< 2, with: $0) }
+        #expect(ControlContent(bytes: icon)?.picture == nil && ControlContent(bytes: icon)?.address == 0x1234)
+    }
+
+    @Test func imageControlsKeepTheirContent() {
+        #expect(ControlDataTag.shape(of: ControlDataTag.content, for: .imageWell) == .fixed(size: ControlContent.size))
+        #expect(ControlDataTag.shape(of: ControlDataTag.imageWellTransform, for: .imageWell) == .fixed(size: 2))
+        #expect(ControlDataTag.shape(of: ControlDataTag.pictureHandle, for: .picture(tracks: true))
+            == .fixed(size: MemoryLayout<UInt>.size))
+        #expect(ControlDataTag.shape(of: ControlDataTag.content, for: .picture(tracks: true)) == .unsupported)
+        #expect(ControlDataTag.shape(of: ControlDataTag.content, for: .icon(tracks: false)) == .fixed(size: ControlContent.size))
+        #expect(ControlDataTag.shape(of: ControlDataTag.iconAlignment, for: .icon(tracks: false)) == .fixed(size: 2))
+        #expect(ControlDataTag.shape(of: ControlDataTag.content, for: .button) == .unsupported)
+        let registry = ControlRegistry()
+        for (address, kind, code) in [(UInt(41), ControlKind.imageWell, UInt32(0x7765_6C6C)),
+                                      (42, .picture(tracks: false), 0x7069_6374), (43, .icon(tracks: true), 0x6963_6F6E)] {
+            let made = ControlModel(address: address, window: 1, control: Control(kind: kind, bounds: .zero))
+            registry.add(made)
+            #expect(made.kindCode == code)
+        }
+    }
+
     @Test func sixteenBitValuesArePinned() {
         #expect(ControlModel.short(70_000) == Int16.max)
         #expect(ControlModel.short(-70_000) == Int16.min)
