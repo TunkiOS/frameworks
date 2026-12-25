@@ -131,6 +131,7 @@ public func sendEventWithOptions(_ event: OpaquePointer?, _ targetRef: OpaquePoi
     let toAll = options & 2 != 0
     // The dispatcher passes what its own handlers leave on to the application.
     if target === EventDispatchTarget.dispatcher { return status(EventDispatchTarget.dispatch(reference, toAllHandlers: toAll)) }
-    return status(target.send(reference, toAllHandlers: toAll))
+    // What a target's handlers leave goes on to the target that contains it.
+    return status(target.sendThroughChain(reference, toAllHandlers: toAll))
 }
 #endif
