@@ -2721,8 +2721,9 @@ int main(int argc, char **argv) {
         SelectWindow(regionWindow);
         RgnHandle area = NewRgn(), elsewhere = NewRgn();
         // Local (60...80, 20...40): the screen's (160...180, 120...140).
-        SetRectRgn(area, 60, 20, 80, 40);
-        SetRectRgn(elsewhere, 0, 0, 5, 5);
+        Rect areaBounds = { 20, 60, 40, 80 }, elsewhereBounds = { 0, 0, 5, 5 };
+        RectRgn(area, &areaBounds);
+        RectRgn(elsewhere, &elsewhereBounds);
         // The record keeps the 32-bit SDK's layout now that our header declares it.
         _Static_assert(sizeof(MouseTrackingRegionID) == 8 && _Alignof(MouseTrackingRegionID) == 2, "MouseTrackingRegionID");
         MouseTrackingRegionID regionID = { 0x74657374, 5 }, readRegionID = { 0, 0 };
