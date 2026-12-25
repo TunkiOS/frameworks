@@ -616,14 +616,44 @@ jobs:
       # HIToolbox's C interface, over swift-corelibs-foundation and this repository's Core Graphics headers.
       - run: swift build --product HIToolbox
 
+  # The Darwin sysroot every cross-compiling job below builds against: this
+  # repository's headers, module maps and symbol lists (Sysroot/README.md)
+  # and libc++'s headers, assembled in a few seconds. The jobs download it as
+  # an artifact, in a tar file that keeps its links.
+  darwin-sysroot:
+    name: Darwin sysroot
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the sysroot
+        run: Scripts/darwin-sysroot.sh
+      - name: Check the sysroot
+        run: |
+          cat .build/darwin-sysroot/SOURCE
+          cd .build/darwin-sysroot/MacOSX.sdk
+          for file in SDKSettings.json usr/include/module.modulemap usr/include/stdio.h usr/include/c++/v1/__config_site \
+                      usr/lib/libSystem.tbd usr/lib/libobjc.tbd usr/lib/libc++.tbd \
+                      System/Library/Frameworks/CoreFoundation.framework/CoreFoundation.tbd \
+                      System/Library/Frameworks/Foundation.framework/Foundation.tbd \
+                      System/Library/Frameworks/Foundation.framework/Headers/Foundation.h; do
+            test -s "$file" || { echo "the sysroot has no $file"; exit 1; }
+          done
+          tar -C ../.. -czf ../../darwin-sysroot.tar.gz darwin-sysroot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: darwin-sysroot
+          path: .build/darwin-sysroot.tar.gz
+          retention-days: 7
+
   # The Darwin build on Linux, without Xcode (docs/BUILDING-ON-LINUX.md): the
-  # Docker/darwin-cross image (swift.org's Linux toolchain with ld64) and a
-  # sysroot from PureDarwin (Scripts/darwin-sysroot.sh), then
-  # Scripts/test-darwin-cross.sh. The image and the sysroot are cached by the
-  # files that make them, and saved as soon as they are made, so that a
-  # failing test does not rebuild them.
+  # Docker/darwin-cross image (swift.org's Linux toolchain with ld64), then
+  # Scripts/test-darwin-cross.sh against the sysroot. The image is cached by
+  # the file that makes it, and saved as soon as it is made, so that a
+  # failing test does not rebuild it.
   darwin-cross-linux:
     name: Darwin cross build on Linux
+    needs: darwin-sysroot
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -634,16 +664,11 @@ jobs:
         with:
           path: .build/darwin-cross.tar
           key: darwin-cross-image-${{ hashFiles('Docker/darwin-cross/Dockerfile') }}
-      - name: Restore the sysroot
-        id: sysroot
-        uses: actions/cache/restore@v4
+      - uses: actions/download-artifact@v4
         with:
-          path: .build/darwin-sysroot
-          key: darwin-sysroot-arm64-${{ hashFiles('Scripts/darwin-sysroot.sh', 'Scripts/sysroot/*') }}
-      # A Nix build of the sysroot needs more disk than the runner leaves free.
-      - name: Free disk space
-        if: steps.sysroot.outputs.cache-hit != 'true'
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          name: darwin-sysroot
+          path: .build
+      - run: tar -C .build -xzf .build/darwin-sysroot.tar.gz
       - name: Build the image
         if: steps.image.outputs.cache-hit != 'true'
         run: |
@@ -658,15 +683,6 @@ jobs:
       - name: Load the image
         if: steps.image.outputs.cache-hit == 'true'
         run: docker load -i .build/darwin-cross.tar
-      - name: Build the sysroot
-        if: steps.sysroot.outputs.cache-hit != 'true'
-        run: Scripts/darwin-sysroot.sh arm64
-      - if: steps.sysroot.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .build/darwin-sysroot
-          key: ${{ steps.sysroot.outputs.cache-primary-key }}
-      - run: cat .build/darwin-sysroot/SOURCE
       - name: Compile and link for arm64 macOS
         run: |
           docker run --rm -v "$PWD:/src" -w /src \
@@ -674,10 +690,10 @@ jobs:
             darwin-cross Scripts/test-darwin-cross.sh
 
   # Swift's runtime and standard library for arm64 macOS, built on Linux in
-  # the same image against the same sysroot, which the job above has saved.
+  # the image the job above has saved, against the sysroot.
   swift-stdlib-linux:
     name: Swift standard library macosx-arm64 on Linux
-    needs: darwin-cross-linux
+    needs: [darwin-sysroot, darwin-cross-linux]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -687,17 +703,17 @@ jobs:
           path: .build/darwin-cross.tar
           key: darwin-cross-image-${{ hashFiles('Docker/darwin-cross/Dockerfile') }}
           fail-on-cache-miss: true
-      - uses: actions/cache/restore@v4
+      - uses: actions/download-artifact@v4
         with:
-          path: .build/darwin-sysroot
-          key: darwin-sysroot-arm64-${{ hashFiles('Scripts/darwin-sysroot.sh', 'Scripts/sysroot/*') }}
-          fail-on-cache-miss: true
+          name: darwin-sysroot
+          path: .build
+      - run: tar -C .build -xzf .build/darwin-sysroot.tar.gz
       - name: Restore the libraries
         id: cache
         uses: actions/cache/restore@v4
         with:
           path: .build/swift-source/install/macosx-arm64
-          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot/*', 'Docker/darwin-cross/Dockerfile') }}
+          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot-stubs.py', 'Sysroot/**', 'Docker/darwin-cross/Dockerfile') }}
       - name: Free disk space
         if: steps.cache.outputs.cache-hit != 'true'
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
@@ -733,7 +749,7 @@ jobs:
   # swift-collections compiled directly (Scripts/foundation-linux.sh).
   overlays-linux:
     name: Base overlays macosx-arm64 on Linux
-    needs: swift-stdlib-linux
+    needs: [darwin-sysroot, swift-stdlib-linux]
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -743,24 +759,23 @@ jobs:
           path: .build/darwin-cross.tar
           key: darwin-cross-image-${{ hashFiles('Docker/darwin-cross/Dockerfile') }}
           fail-on-cache-miss: true
-      - uses: actions/cache/restore@v4
+      - uses: actions/download-artifact@v4
         with:
-          path: .build/darwin-sysroot
-          key: darwin-sysroot-arm64-${{ hashFiles('Scripts/darwin-sysroot.sh', 'Scripts/sysroot/*') }}
-          fail-on-cache-miss: true
+          name: darwin-sysroot
+          path: .build
+      - run: tar -C .build -xzf .build/darwin-sysroot.tar.gz
       - uses: actions/cache/restore@v4
         with:
           path: .build/swift-source/install/macosx-arm64
-          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot/*', 'Docker/darwin-cross/Dockerfile') }}
+          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot-stubs.py', 'Sysroot/**', 'Docker/darwin-cross/Dockerfile') }}
           fail-on-cache-miss: true
       - run: docker load -i .build/darwin-cross.tar
       # The standard library in the sysroot's usr/lib/swift, as in an SDK,
       # where each overlay joins it as a folder holding a module per target:
       # the only form Swift on Linux finds there. Combine.framework goes in
       # System/Library/Frameworks, where what imports it finds its module
-      # and the linker its binary; a bundle of that name the sysroot came
-      # with is replaced. SwiftShims goes in usr/include, where clang finds
-      # it by name: Swift on Linux adds no SDK's shims directory to clang's
+      # and the linker its binary. SwiftShims goes in usr/include, where clang
+      # finds it by name: Swift on Linux adds no SDK's shims directory to clang's
       # search, as Xcode's does.
       - name: Build the overlays
         run: |
@@ -783,7 +798,6 @@ jobs:
               for module in Darwin ObjectiveC CoreFoundation; do overlay "$module"; done
               echo "::group::Combine"
               FRAMEWORK_TARGET=$OVERLAY_TARGET Scripts/build-implemented-framework.sh Combine .build/frameworks-linux
-              rm -rf "$DARWIN_SYSROOT/System/Library/Frameworks/Combine.framework"
               cp -R .build/frameworks-linux/Combine.framework "$DARWIN_SYSROOT/System/Library/Frameworks/"
               echo "::endgroup::"
               for module in Dispatch os; do overlay "$module"; done'
@@ -823,14 +837,11 @@ jobs:
             grep -q "platform 1" /tmp/version
             grep -q "minos 26" /tmp/version
             /opt/cctools/bin/otool -L "$library" | tee /tmp/libraries
-            if grep -q /nix/store /tmp/libraries; then echo "links a library by its Nix store path"; exit 1; fi
             grep -q /System/Library/Frameworks/Combine.framework/Versions/A/Combine /tmp/libraries
             if grep -q libswiftCombine /tmp/libraries; then echo "links a Combine that macOS has none of"; exit 1; fi
             other=$(llvm-nm --arch=arm64 -u "$library" | grep -c "__ZNSt3__[^1]" || true)
             echo "$other references to a libc++ ABI namespace other than std::__1"
             [ "$other" -eq 0 ]
-            llvm-nm --arch=arm64 -m -u "$library" | grep "___cxa_atexit" | tee /tmp/atexit || true
-            if grep -q "from libobjc" /tmp/atexit; then echo "binds ___cxa_atexit to libobjc, which has none on macOS"; exit 1; fi
             count=$(llvm-nm --arch=arm64 -gU "$library" | grep -c " _\$s10Foundation" || true)
             echo "$count exported Swift symbols of Foundation"
             [ "$count" -gt 0 ]
@@ -880,7 +891,6 @@ jobs:
               grep -q "platform 1" /tmp/version
               grep -q "minos 26" /tmp/version
               /opt/cctools/bin/otool -L "$binary" | tee /tmp/libraries
-              if grep -q /nix/store /tmp/libraries; then echo "links a library by its Nix store path"; exit 1; fi
             done
             name=$(/opt/cctools/bin/otool -D BackgroundTasks.framework/BackgroundTasks | tail -1)
             [ "$name" = /System/Library/Frameworks/BackgroundTasks.framework/Versions/A/BackgroundTasks ]
