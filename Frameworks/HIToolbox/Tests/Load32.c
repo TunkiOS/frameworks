@@ -195,6 +195,15 @@ static void NoteIdle(EventLoopTimerRef timer, EventLoopIdleTimerMessage state, v
     if (idleCount < 8) idleMessages[idleCount++] = state;
     if (state != kEventLoopIdleTimerStarted) QuitEventLoop(GetMainEventLoop());
 }
+// Mouse tracking regions: the entries and exits a window was told of.
+static int trackingEntered, trackingExited;
+static MouseTrackingRef trackingSeen;
+static OSStatus NoteTracking(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)call; (void)data;
+    if (GetEventKind(event) == kEventMouseEntered) trackingEntered++; else trackingExited++;
+    GetEventParameter(event, kEventParamMouseTrackingRef, typeMouseTrackingRef, NULL, sizeof trackingSeen, NULL, &trackingSeen);
+    return 0;
+}
 static int loopEvents, loopTimedOut;
 static WindowRef loopModalWindow;
 static OSStatus CountAndQuit(EventHandlerCallRef call, EventRef event, void *data) {
@@ -2701,6 +2710,112 @@ int main(int argc, char **argv) {
         DisposeMenu(commands);
         if (barBefore != NULL) SetMenuBar(barBefore);
         DrawMenuBar();
+    }
+    {
+        // Mouse tracking regions: the mouse the dispatcher sees entering
+        // and leaving a region of a window tells the window.
+        Rect regionContent = { 100, 100, 300, 400 };
+        WindowRef regionWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &regionContent, &regionWindow);
+        ShowWindow(regionWindow);
+        SelectWindow(regionWindow);
+        RgnHandle area = NewRgn(), elsewhere = NewRgn();
+        // Local (60...80, 20...40): the screen's (160...180, 120...140).
+        SetRectRgn(area, 60, 20, 80, 40);
+        SetRectRgn(elsewhere, 0, 0, 5, 5);
+        // The record keeps the 32-bit SDK's layout now that our header declares it.
+        _Static_assert(sizeof(MouseTrackingRegionID) == 8 && _Alignof(MouseTrackingRegionID) == 2, "MouseTrackingRegionID");
+        MouseTrackingRegionID regionID = { 0x74657374, 5 }, readRegionID = { 0, 0 };
+        MouseTrackingRef tracking = NULL, second = NULL;
+        void *readRefCon = NULL;
+        if (CreateMouseTrackingRegion(regionWindow, area, NULL, kMouseTrackingOptionsLocalClip, regionID, &trackingEntered, NULL, &tracking) != noError
+            || tracking == NULL || GetMouseTrackingRegionID(tracking, &readRegionID) != noError
+            || readRegionID.signature != 0x74657374 || readRegionID.id != 5
+            || GetMouseTrackingRegionRefCon(tracking, &readRefCon) != noError || readRefCon != &trackingEntered
+            || CreateMouseTrackingRegion(NULL, area, NULL, kMouseTrackingOptionsLocalClip, regionID, NULL, NULL, &second) == noError
+            || CreateMouseTrackingRegion(regionWindow, NULL, NULL, kMouseTrackingOptionsLocalClip, regionID, NULL, NULL, &second) != parameterError
+            || GetMouseTrackingRegionID(NULL, &readRegionID) != parameterError) {
+            printf("CreateMouseTrackingRegion: the region, its ID or its value is wrong\n");
+            failures++;
+        }
+        const EventTypeSpec trackingKinds[] = { { kEventClassMouse, kEventMouseEntered }, { kEventClassMouse, kEventMouseExited } };
+        EventHandlerRef trackingHandler = NULL;
+        InstallEventHandler(GetWindowEventTarget(regionWindow), NoteTracking, 2, trackingKinds, NULL, &trackingHandler);
+        EventRef inside = NULL, below = NULL;
+        HIPoint insidePoint = { 170, 130 }, belowPoint = { 170, 165 };
+        CreateEvent(NULL, kEventClassMouse, kEventMouseMoved, 0, 0, &inside);
+        SetEventParameter(inside, kEventParamMouseLocation, typeHIPoint, sizeof insidePoint, &insidePoint);
+        CreateEvent(NULL, kEventClassMouse, kEventMouseMoved, 0, 0, &below);
+        SetEventParameter(below, kEventParamMouseLocation, typeHIPoint, sizeof belowPoint, &belowPoint);
+        SendEventToEventTarget(inside, GetEventDispatcherTarget());
+        SendEventToEventTarget(inside, GetEventDispatcherTarget());
+        if (trackingEntered != 1 || trackingExited != 0 || trackingSeen != tracking) {
+            printf("CreateMouseTrackingRegion: the mouse coming in was not told once (%d, %d)\n", trackingEntered, trackingExited);
+            failures++;
+        }
+        SendEventToEventTarget(below, GetEventDispatcherTarget());
+        if (trackingEntered != 1 || trackingExited != 1) {
+            printf("CreateMouseTrackingRegion: the mouse leaving was not told (%d, %d)\n", trackingEntered, trackingExited);
+            failures++;
+        }
+        // Disabled, it tells nothing; enabled with the mouse inside, an entry.
+        SetMouseTrackingRegionEnabled(tracking, false);
+        SendEventToEventTarget(inside, GetEventDispatcherTarget());
+        int whileDisabled = trackingEntered;
+        SetMouseTrackingRegionEnabled(tracking, true);
+        SendEventToEventTarget(inside, GetEventDispatcherTarget());
+        if (whileDisabled != 1 || trackingEntered != 2 || trackingExited != 1) {
+            printf("SetMouseTrackingRegionEnabled: a disabled region told, or an enabled one did not (%d, %d, %d)\n",
+                   whileDisabled, trackingEntered, trackingExited);
+            failures++;
+        }
+        // Moved 35 down, it is under the second point and no longer the first.
+        MoveMouseTrackingRegion(tracking, 0, 35, NULL);
+        SendEventToEventTarget(inside, GetEventDispatcherTarget());
+        int exitsAfterMove = trackingExited;
+        SendEventToEventTarget(below, GetEventDispatcherTarget());
+        if (exitsAfterMove != 2 || trackingEntered != 3) {
+            printf("MoveMouseTrackingRegion: the region did not move (%d, %d)\n", exitsAfterMove, trackingEntered);
+            failures++;
+        }
+        // Clipped away, then to the standard clipping, then back where it was made.
+        ClipMouseTrackingRegion(tracking, elsewhere);
+        SendEventToEventTarget(below, GetEventDispatcherTarget());
+        int exitsAfterClip = trackingExited;
+        ClipMouseTrackingRegion(tracking, NULL);
+        SendEventToEventTarget(below, GetEventDispatcherTarget());
+        int entriesAfterUnclip = trackingEntered;
+        ChangeMouseTrackingRegion(tracking, area, NULL);
+        SendEventToEventTarget(below, GetEventDispatcherTarget());
+        if (exitsAfterClip != 3 || entriesAfterUnclip != 4 || trackingExited != 4) {
+            printf("ClipMouseTrackingRegion: the clip or the new area is wrong (%d, %d, %d)\n",
+                   exitsAfterClip, entriesAfterUnclip, trackingExited);
+            failures++;
+        }
+        if (SetWindowMouseTrackingRegionsEnabled(regionWindow, 0x74657374, true) != noError
+            || ClipWindowMouseTrackingRegions(regionWindow, 0x74657374, NULL) != noError
+            || MoveWindowMouseTrackingRegions(regionWindow, 0x74657374, 0, 0, NULL) != noError
+            || SetWindowMouseTrackingRegionsEnabled(NULL, 0x74657374, true) == noError
+            || RetainMouseTrackingRegion(tracking) != noError || ReleaseMouseTrackingRegion(tracking) != noError
+            || GetMouseTrackingRegionID(tracking, &readRegionID) != noError
+            || ReleaseWindowMouseTrackingRegions(regionWindow, 0x74657374) != noError
+            || GetMouseTrackingRegionID(tracking, &readRegionID) != parameterError
+            || ReleaseMouseTrackingRegion(tracking) != parameterError || RetainMouseTrackingRegion(tracking) != parameterError) {
+            printf("ReleaseWindowMouseTrackingRegions: the region's owners are wrong\n");
+            failures++;
+        }
+        // A window's regions go with it.
+        regionID.id = 6;
+        CreateMouseTrackingRegion(regionWindow, area, elsewhere, kMouseTrackingOptionsGlobalClip, regionID, NULL, NULL, &second);
+        DisposeWindow(regionWindow);
+        if (second == NULL || GetMouseTrackingRegionRefCon(second, &readRefCon) != parameterError) {
+            printf("DisposeWindow: a mouse tracking region outlived its window\n");
+            failures++;
+        }
+        ReleaseEvent(inside);
+        ReleaseEvent(below);
+        DisposeRgn(area);
+        DisposeRgn(elsewhere);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
