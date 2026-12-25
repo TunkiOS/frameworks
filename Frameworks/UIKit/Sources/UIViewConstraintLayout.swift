@@ -374,8 +374,8 @@ extension UIView {
         var holder: UIView? = self
         while let view = holder {
             for constraint in view.constraints {
-                let sides = referencedItems(constraint.firstItem, constraint.firstNumberValue)
-                    + referencedItems(constraint.secondItem, constraint.secondNumberValue)
+                let sides = referencedItems(constraint.firstSideItem, constraint.firstNumberValue)
+                    + referencedItems(constraint.secondSideItem, constraint.secondNumberValue)
                 if sides.contains(where: { $0 === layoutGuide }) { view.removeConstraint(constraint) }
             }
             holder = view.superview
@@ -510,7 +510,7 @@ enum ConstraintEngine {
         func anchor(_ item: AnyObject?, _ attribute: Int) -> ConstraintModel.Anchor? {
             guard let item else { return nil }
             if attribute == anchorDifferenceAttribute {
-                guard let pair = item as? [NSLayoutAnchor<AnyObject>], pair.count == 2,
+                guard let pair = (item as? [AnyObject])?.map(layoutAnchor), pair.count == 2,
                       let from = anchor(pair[0]._compatItem as AnyObject?, pair[0]._compatAttribute),
                       let to = anchor(pair[1]._compatItem as AnyObject?, pair[1]._compatAttribute) else { return nil }
                 return .difference(from, to)
@@ -521,16 +521,16 @@ enum ConstraintEngine {
             return viewIndex[ObjectIdentifier(item)].map { .view($0, attribute) }
         }
         for constraint in constraints {
-            for (item, attribute) in [(constraint.firstItem, constraint.firstNumberValue), (constraint.secondItem, constraint.secondNumberValue)] {
+            for (item, attribute) in [(constraint.firstSideItem, constraint.firstNumberValue), (constraint.secondSideItem, constraint.secondNumberValue)] {
                 if let guide = item as? UILayoutGuide, guide.role == .content, !originAttributes.contains(attribute),
                    let index = guideIndex[ObjectIdentifier(guide)] {
                     built.sizedGuides.insert(index)
                 }
             }
-            guard let first = anchor(constraint.firstItem, constraint.firstNumberValue) else { continue }
+            guard let first = anchor(constraint.firstSideItem, constraint.firstNumberValue) else { continue }
             var second: ConstraintModel.Anchor?
-            if constraint.secondItem != nil {
-                guard let other = anchor(constraint.secondItem, constraint.secondNumberValue) else { continue }
+            if constraint.secondSideItem != nil {
+                guard let other = anchor(constraint.secondSideItem, constraint.secondNumberValue) else { continue }
                 second = other
             }
             built.model.constraints.append(ConstraintModel.Constraint(
