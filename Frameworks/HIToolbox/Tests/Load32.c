@@ -2184,6 +2184,82 @@ int main(int argc, char **argv) {
         DisposeRgn(hot);
         DisposeWindow(trackWindow);
     }
+    {
+        // MenuSelect and PopUpMenuSelect track the mouse events in the main
+        // queue: a release on an item chooses it, one elsewhere nothing.
+        MenuBarHandle savedBar = GetMenuBar();
+        ClearMenuBar();
+        MenuRef pick = NewMenu(150, (ConstStr255Param)"\004Pick");
+        AppendMenu(pick, (ConstStr255Param)"\015One;Two;Three");
+        InsertMenu(pick, 0);
+        DrawMenuBar();
+        const UInt32 pickKinds[] = { kEventMouseDragged, kEventMouseUp, kEventMouseUp, kEventMouseDragged, kEventMouseUp };
+        // The title starts 10 pixels in; the bar is 22 tall and an item 16.
+        const HIPoint pickPlaces[] = { { 20, 46 }, { 20, 46 }, { 400, 300 }, { 110, 108 }, { 110, 108 } };
+        EventRef pickEvents[5] = { NULL, NULL, NULL, NULL, NULL };
+        for (int index = 0; index < 5; index++) {
+            if (CreateEvent(NULL, kEventClassMouse, pickKinds[index], 0, 0, &pickEvents[index]) == noError) {
+                SetEventParameter(pickEvents[index], kEventParamMouseLocation, typeHIPoint, sizeof pickPlaces[index],
+                                  &pickPlaces[index]);
+            }
+        }
+        Point onTitle = { 10, 20 };
+        PostEventToQueue(GetMainEventQueue(), pickEvents[0], kEventPriorityStandard);
+        PostEventToQueue(GetMainEventQueue(), pickEvents[1], kEventPriorityStandard);
+        SInt32 picked = MenuSelect(onTitle);
+        if (picked != ((150 << 16) | 2) || MenuChoice() != picked || LMGetTheMenu() != 150) {
+            printf("MenuSelect: a release on the second item answered %ld\n", (long)picked);
+            failures++;
+        }
+        HiliteMenu(0);
+        PostEventToQueue(GetMainEventQueue(), pickEvents[2], kEventPriorityStandard);
+        picked = MenuSelect(onTitle);
+        if (picked != 0 || LMGetTheMenu() != 0) {
+            printf("MenuSelect: a release away from the menu answered %ld\n", (long)picked);
+            failures++;
+        }
+        Point offBar = { 200, 200 };
+        if (MenuSelect(offBar) != 0) {
+            printf("MenuSelect: a press off the menu bar chose something\n");
+            failures++;
+        }
+        // The third item's corner at (100, 100): the first is 32 above.
+        PostEventToQueue(GetMainEventQueue(), pickEvents[3], kEventPriorityStandard);
+        PostEventToQueue(GetMainEventQueue(), pickEvents[4], kEventPriorityStandard);
+        picked = PopUpMenuSelect(pick, 100, 100, 3);
+        if (picked != ((150 << 16) | 3)) {
+            printf("PopUpMenuSelect: a release on the item at the point answered %ld\n", (long)picked);
+            failures++;
+        }
+        PostEventToQueue(GetMainEventQueue(), pickEvents[2], kEventPriorityStandard);
+        UInt32 selectionType = 9;
+        MenuID contextMenu = 9;
+        MenuItemIndex contextItem = 9;
+        Point click = { 100, 100 };
+        if (ContextualMenuSelect(pick, click, 0, 0, NULL, NULL, &selectionType, &contextMenu, &contextItem) != -128
+            || selectionType != kCMNothingSelected || contextItem != 0) {
+            printf("ContextualMenuSelect: a release away from the menu chose something\n");
+            failures++;
+        }
+        PostEventToQueue(GetMainEventQueue(), pickEvents[3], kEventPriorityStandard);
+        PostEventToQueue(GetMainEventQueue(), pickEvents[4], kEventPriorityStandard);
+        Point above = { 68, 100 };
+        if (ContextualMenuSelect(pick, above, 0, 0, NULL, NULL, &selectionType, &contextMenu, &contextItem) != noError
+            || selectionType != kCMMenuItemSelected || contextMenu != 150 || contextItem != 3) {
+            printf("ContextualMenuSelect: a release on the third item answered %d, %d\n", contextMenu, contextItem);
+            failures++;
+        }
+        for (int index = 0; index < 5; index++) {
+            if (pickEvents[index] != NULL) ReleaseEvent(pickEvents[index]);
+        }
+        DeleteMenu(150);
+        DisposeMenu(pick);
+        if (savedBar != NULL) {
+            SetMenuBar(savedBar);
+            DisposeHandle((Handle)savedBar);
+        }
+        DrawMenuBar();
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

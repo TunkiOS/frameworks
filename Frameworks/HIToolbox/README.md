@@ -422,15 +422,33 @@ and `CFRelease` manage it and its last release takes it out of the menu
 list. What an item holds by reference (its submenu, and a title icon that is
 a Core Foundation object) is retained while it holds it.
 
-Nothing draws menus or tracks the mouse in them yet, and no resource files
-are open, so:
+Menus are drawn and tracked on the main screen: `MenuDisplay`, in the
+private module, draws the bar and the open menu into the screen's pixels
+with GraphiteMenus' painter and runs its tracker, putting back what a menu
+covered when it closes. `DrawMenuBar` and `HiliteMenu` draw the bar;
+`MenuSelect` and `PopUpMenuSelect` take mouse events from the main queue
+until a release chooses an item or nothing, and `ContextualMenuSelect` pops
+the program's menu up at the click. Their limits:
 
-- `MenuSelect` and `PopUpMenuSelect` answer 0, no choice, and
-  `ContextualMenuSelect` answers `userCanceledErr`;
+- the layout is our own (titles from 10 pixels in, each as wide as its text
+  and the theme's 18 pixels; a menu under its title), not measured from a
+  Mac; icons aren't drawn, and submenus aren't opened;
+- the screen's pixels aren't the windows' buffers, so what a menu covers
+  and puts back is only what was drawn on the screen itself;
+- no Carbon events are sent while a menu is tracked, and
+  `ContextualMenuSelect` adds no system or Help items, so with no menu it
+  answers `userCanceledErr`;
+- a click on a title leaves its menu open for the next click only when the
+  release came as a mouse event; with nothing reporting events, tracking
+  ends with no choice.
+
+No resource files are open, so:
+
 - `GetMenu` and `GetNewMBar` answer NULL, the resource menus
   (`AppendResMenu`, `InsertResMenu`, `InsertFontResMenu`,
   `InsertIntlResMenu`) add nothing, and `GetMCEntry` answers NULL;
-- `FlashMenuBar` and `CancelMenuTracking` do nothing, and
+- `FlashMenuBar` and `CancelMenuTracking` do nothing (tracking runs inside
+  the selecting call), and
   `RegisterMenuDefinition` keeps nothing, since no menu is read with an
   MDEF ID.
 

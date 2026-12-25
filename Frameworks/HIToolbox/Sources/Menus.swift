@@ -243,6 +243,7 @@ public func getNewMBar(_ menuBarID: Int16) -> UnsafeMutablePointer<UnsafeMutable
 public func drawMenuBar() {
     MenuList.shared.isBarInvalid = false
     MenuList.shared.bar.draw()
+    MenuDisplay.onMainScreen()?.drawBar()
 }
 
 @c(InvalMenuBar)
@@ -255,6 +256,7 @@ public func isMenuBarInvalid(_ rootMenu: OpaquePointer?) -> UInt8 { MenuList.sha
 public func hiliteMenu(_ menuID: Int16) {
     MenuList.shared.hilitedMenuID = menuID
     MenuList.shared.bar.hilite(menuID: menuID)
+    MenuDisplay.onMainScreen()?.drawBar()
 }
 
 @c(LMGetTheMenu)
@@ -400,18 +402,67 @@ public func menuEvent(_ record: UnsafeRawPointer?) -> UInt32 {
     return UInt32(bitPattern: MenuList.packed(choice))
 }
 
-@c(MenuSelect)
-public func menuSelect(_ start: HIToolboxHeaders.Point) -> Int32 {
-    // Choosing with the mouse needs menus on a screen, which no host draws
-    // yet: nothing is chosen.
-    MenuList.shared.lastChoice = .none
-    return 0
+// MARK: Choosing with the mouse
+
+/// The next report of the mouse for a tracked menu: a mouse event from the
+/// main queue, or, when none comes within a moment, what the button's
+/// state says.
+private struct MenuMouse {
+    var last: GraphiteCore.Point
+    var releaseWasEvent = false
+
+    mutating func next(isOpenAfterRelease: Bool) -> MenuInput {
+        var input: MenuInput
+        switch HIToolboxPrivate.EventLoop.main.receive(matching: MenuInput.eventTypes, timeout: 0.02, pull: true) {
+        case .event(let reference):
+            input = MenuInput(event: reference.event, last: last)
+            if case .released = input { releaseWasEvent = true }
+        case .timedOut:
+            input = MenuInput.idle(at: last, isButtonDown: Hardware.buttons & 1 != 0,
+                                   isOpenAfterRelease: isOpenAfterRelease, releaseWasEvent: releaseWasEvent)
+        case .quit:
+            input = .cancelled
+        }
+        if let point = input.point { last = point }
+        return input
+    }
 }
 
+/// Keeps a tracked choice as MenuSelect does: the choice for MenuChoice,
+/// and the chosen menu hilited until the program calls HiliteMenu(0).
+private func finish(_ result: (selection: MenuSelection, choice: MenuSelection)) -> Int32 {
+    MenuList.shared.lastChoice = result.choice
+    MenuList.shared.hilitedMenuID = MenuList.shared.bar.hilitedMenuID
+    return MenuList.packed(result.selection)
+}
+
+/// MenuSelect: tracks the menu bar's menus from a press at a global point
+/// until the button's release chooses an item or nothing; the menu's ID
+/// over the item's number, 0 for none.
+@c(MenuSelect)
+public func menuSelect(_ start: HIToolboxHeaders.Point) -> Int32 {
+    let from = GraphiteCore.Point(v: start.v, h: start.h)
+    guard MenuList.shared.bar.isShown, let display = MenuDisplay.onMainScreen() else {
+        MenuList.shared.lastChoice = .none
+        return 0
+    }
+    var mouse = MenuMouse(last: from)
+    return finish(display.select(from: from) { mouse.next(isOpenAfterRelease: $0) })
+}
+
+/// PopUpMenuSelect: shows a menu with an item's corner at a global point
+/// and tracks it until the button comes up.
 @c(PopUpMenuSelect)
 public func popUpMenuSelect(_ menu: OpaquePointer?, _ top: Int16, _ left: Int16, _ popUpItem: UInt16) -> Int32 {
-    MenuList.shared.lastChoice = .none
-    return 0
+    guard let model = menuModel(menu), let display = MenuDisplay.onMainScreen() else {
+        MenuList.shared.lastChoice = .none
+        return 0
+    }
+    let corner = GraphiteCore.Point(v: top, h: left)
+    var mouse = MenuMouse(last: corner)
+    let result = display.popUp(model.menu, at: corner, item: Int(popUpItem)) { mouse.next(isOpenAfterRelease: $0) }
+    MenuList.shared.lastChoice = result.choice
+    return MenuList.packed(result.selection)
 }
 
 @c(MenuChoice)
@@ -481,11 +532,14 @@ public func contextualMenuSelect(_ menu: OpaquePointer?, _ location: HIToolboxHe
                                  _ helpItemString: UnsafePointer<UInt8>?, _ selection: UnsafeRawPointer?,
                                  _ userSelectionType: UnsafeMutablePointer<UInt32>?, _ menuID: UnsafeMutablePointer<Int16>?,
                                  _ menuItem: UnsafeMutablePointer<UInt16>?) -> Int32 {
-    // No menu is shown, so the user chose nothing.
-    userSelectionType?.pointee = 0
-    menuID?.pointee = 0
-    menuItem?.pointee = 0
-    return userCanceledError
+    // The program's menu at the click; no plug-in adds items, and Help has
+    // none. A choice is the program's own, type 1.
+    let chosen = menu == nil ? 0 : popUpMenuSelect(menu, location.v, location.h, 0)
+    let item = UInt16(truncatingIfNeeded: chosen)
+    userSelectionType?.pointee = item == 0 ? 0 : 1
+    menuID?.pointee = item == 0 ? 0 : Int16(truncatingIfNeeded: chosen >> 16)
+    menuItem?.pointee = item
+    return item == 0 ? userCanceledError : noError
 }
 
 @c(ProcessIsContextualMenuClient)
