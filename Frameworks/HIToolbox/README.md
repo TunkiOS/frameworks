@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 597 functions declared in the current SDK: those returning `OSStatus`
+- 584 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,185 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,198 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -979,6 +979,52 @@ Limits and our own choices:
   isn't a window's it answers `paramErr`;
 - installing twice, or removing a handler that isn't there, answers
   `noErr`.
+
+### Mouse tracking regions
+
+`Sources/MouseTrackingRegions32.swift` exports the 13 mouse tracking
+region functions over `MouseTrackingRegistry` in the private module and
+GraphiteWindows' `MouseTrackingRegionList`:
+
+- `CreateMouseTrackingRegion` makes a region of a window in the window's
+  coordinates, clipped to its content, or in the screen's
+  (`kMouseTrackingOptionsGlobalClip`), clipped to its structure, with an
+  optional clip, an ID and the program's value. A `MouseTrackingRef` is
+  checked against the regions that exist, so a stale one answers
+  `paramErr`;
+- at each mouse event the dispatcher gets, a region the mouse left is
+  sent `kEventMouseExited` and one it came into `kEventMouseEntered`,
+  exits first, at the target given or the window's, from where the event
+  goes on to the application. The event has the region as
+  `kEventParamMouseTrackingRef` and as its direct object, the mouse's
+  location and modifiers, and the window;
+- the mouse is in a region only while the region's window is the one
+  under it, and visible;
+- `RetainMouseTrackingRegion` and `ReleaseMouseTrackingRegion` count
+  owners, and the last release disposes of the region; so does disposing
+  of its window;
+- `ChangeMouseTrackingRegion`, `ClipMouseTrackingRegion`,
+  `MoveMouseTrackingRegion` and `SetMouseTrackingRegionEnabled` change
+  one region; `ClipWindowMouseTrackingRegions`,
+  `MoveWindowMouseTrackingRegions`,
+  `SetWindowMouseTrackingRegionsEnabled` and
+  `ReleaseWindowMouseTrackingRegions` every region of a signature in a
+  window;
+- `GetMouseTrackingRegionID` and `GetMouseTrackingRegionRefCon` read what
+  the region was made with.
+
+Limits and our own choices:
+
+- crossings are looked for only when a mouse event reaches the
+  dispatcher, not when a region or a window changes under a still mouse;
+- a disabled region forgets the mouse: enabled again with the mouse
+  inside, it sends an entry at the next mouse event, and disabling sends
+  no exit;
+- `ChangeMouseTrackingRegion` and `MoveMouseTrackingRegion` keep the clip
+  when given NULL for it; the two window-wide calls that take a clip set
+  the standard clipping for NULL;
+- two regions of a window may share an ID;
+- options other than the two kinds answer `paramErr`.
 
 ### List Manager
 
