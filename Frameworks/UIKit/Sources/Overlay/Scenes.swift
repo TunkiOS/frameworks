@@ -162,14 +162,14 @@ extension UIApplication.CategoryDefaultError {
   @available(macCatalyst, unavailable)
   @available(tvOS, unavailable)
   @available(watchOS, unavailable)
-  nonisolated public static var statusLastProvidedDateErrorKey: Swift.String { __UIApplicationCategoryDefaultStatusLastProvidedDateErrorKey }
+  nonisolated public static let statusLastProvidedDateErrorKey: Swift.String = __UIApplicationCategoryDefaultStatusLastProvidedDateErrorKey
   /// The user-info key of the date after which the app may ask again.
   @available(iOS 18.2, *)
   @available(visionOS, unavailable)
   @available(macCatalyst, unavailable)
   @available(tvOS, unavailable)
   @available(watchOS, unavailable)
-  nonisolated public static var retryAvailableDateErrorKey: Swift.String { __UIApplicationCategoryDefaultRetryAvailabilityDateErrorKey }
+  nonisolated public static let retryAvailableDateErrorKey: Swift.String = __UIApplicationCategoryDefaultRetryAvailabilityDateErrorKey
 }
 #endif
 @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
