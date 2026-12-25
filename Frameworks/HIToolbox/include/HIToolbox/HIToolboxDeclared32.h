@@ -26,15 +26,12 @@ extern OSStatus (HIArchiveCreateForDecoding)(CFDataRef inData, OptionBits inOpti
 extern OSStatus (HIArchiveDecodeBoolean)(HIArchiveRef inDecoder, CFStringRef inKey, Boolean *outBoolean);
 extern OSStatus (HIArchiveDecodeNumber)(HIArchiveRef inDecoder, CFStringRef inKey, CFNumberType inNumberType, void *outNumberValue);
 extern OSStatus (HIArchiveCopyDecodedCFType)(HIArchiveRef inDecoder, CFStringRef inKey, CFTypeRef *outCFType);
-extern Boolean (IsThemeInColor)(SInt16 inDepth, Boolean inIsColorDevice);
 extern OSStatus (GetTheme)(Collection ioCollection);
 extern OSStatus (SetTheme)(Collection ioCollection);
 extern OSStatus (IterateThemes)(ThemeIteratorUPP inProc, PRefCon inUserData);
-extern OSStatus (SetAnimatedThemeCursor)(ThemeCursor inCursor, UInt32 inAnimationStep);
 extern OSStatus (PlayThemeSound)(ThemeSoundKind kind);
 extern OSStatus (BeginThemeDragSound)(ThemeDragSoundKind kind);
 extern OSStatus (EndThemeDragSound)(void);
-extern Boolean (IsValidAppearanceFileType)(OSType fileType);
 extern void (KeyScript)(short code);
 extern void (LMSetKeyThresh)(SInt16 value);
 extern void (LMSetKeyRepThresh)(SInt16 value);
@@ -117,7 +114,6 @@ extern OSErr (ZoomRects)(const Rect *fromRect, const Rect *toRect, SInt16 zoomSt
 extern OSErr (ZoomRegion)(RgnHandle region, Point zoomDistance, SInt16 zoomSteps, ZoomAcceleration acceleration);
 extern OSErr (GetDropLocation)(DragRef theDrag, AEDesc *dropLocation);
 extern OSErr (SetDropLocation)(DragRef theDrag, const AEDesc *dropLocation);
-extern OSErr (GetDragHiliteColor)(WindowRef window, RGBColor *color);
 enum {
     drawCntl = 0,
     testCntl = 1,
