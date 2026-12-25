@@ -494,6 +494,12 @@ private func scrapBytes() -> [UInt8] {
     return Array(UnsafeRawBufferPointer(start: UnsafeRawPointer(start), count: GetHandleSize(handle)))
 }
 
+/// The private scrap's text, for the Dialog Manager's editing calls.
+func textEditScrapText() -> [UInt8] { scrapBytes() }
+
+/// Replaces the private scrap with monostyled text, for the same calls.
+func setTextEditScrapText(_ bytes: [UInt8]) { setScrap(bytes) }
+
 /// TECopy: the selection into the private scrap; an insertion point
 /// empties it.
 @c(TECopy)

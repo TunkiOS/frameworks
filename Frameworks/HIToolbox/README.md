@@ -328,7 +328,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 584 functions declared in the current SDK: those returning `OSStatus`
+- 580 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -401,7 +401,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,198 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,202 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -784,7 +784,13 @@ interface hands out for them. Written:
 - `SetModalDialogEventMask`, `GetModalDialogEventMask`: the mask
   `ModalDialog` asks for events with. Until it is set it is every event
   but disk-inserted and operating-system ones, which is a guess from the
-  reference naming those two as left out.
+  reference naming those two as left out;
+- `DialogCut`, `DialogCopy`, `DialogPaste` and `DialogDelete`: the Edit
+  menu's commands on the selection of the edit text item with the focus,
+  through TextEdit's private scrap, the one `TECopy` and `TEFromScrap`
+  use. Copying an insertion point empties the scrap, as `TECopy` does
+  here; pasting stops at an item's 255 characters. A dialog with no
+  focused edit text does nothing.
 
 Not yet written: alert sounds (there is no `SysBeep`) and the alert kinds'
 icons; `SetDialogFont`;
