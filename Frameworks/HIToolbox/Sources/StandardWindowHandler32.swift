@@ -54,7 +54,7 @@ enum StandardRouting {
             case "keyb":
                 return .userFocus
             case "mous":
-                MouseTracking.mouseMoved(event)
+                MouseTrackingRegionDispatch.mouseMoved(event)
                 guard let location = MouseFollowing.location(of: event),
                       let hit = WindowList.shared.manager.findWindow(at: location).window,
                       let model = WindowList.shared.model(of: hit) else { return nil }
