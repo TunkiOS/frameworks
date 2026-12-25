@@ -46,6 +46,27 @@ enum {
 /// The HIObject class identifier of the HI slider.
 #define kHISliderClassID CFSTR ("com.apple.HISlider")
 
+#if !__LP64__
+
+// The slider for 32-bit programs.
+
+/// Makes a slider along the longer side of its bounds.
+extern OSStatus CreateSliderControl(WindowRef window, const Rect *boundsRect, SInt32 value, SInt32 minimum, SInt32 maximum, ControlSliderOrientation orientation, UInt16 numTickMarks, Boolean liveTracking, ControlActionUPP liveTrackingProc, ControlRef *outControl);
+
+/// Which way a slider's thumb points.
+extern ControlSliderOrientation HISliderGetThumbOrientation(HIViewRef inSlider);
+
+/// Points a slider's thumb another way.
+extern OSStatus HISliderSetThumbOrientation(HIViewRef inSlider, ControlSliderOrientation inOrientation);
+
+/// The number of tick marks along a slider.
+extern ItemCount HISliderGetTickMarkCount(HIViewRef inSlider);
+
+/// Sets the number of tick marks along a slider.
+extern OSStatus HISliderSetTickMarkCount(HIViewRef inSlider, ItemCount inNumTicks);
+
+#endif
+
 #ifdef __cplusplus
 }
 #endif
