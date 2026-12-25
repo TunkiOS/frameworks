@@ -26,6 +26,10 @@ final class TextFieldValues {
     var clearsOnBeginEditing = false
     var adjustsFontSize = false
     var minimumFontSize: CGFloat = 14
+    /// The text as it was given, while `content` holds it in a font shrunk to fit the field.
+    var unshrunk: NSAttributedString?
+    /// The font the text was shrunk to, which the field then reports as its own.
+    var shrunkFont: UIFont?
     weak var delegate: (any UITextFieldDelegate)?
     var background: UIImage?
     var disabledBackground: UIImage?
@@ -98,7 +102,7 @@ extension UITextField {
     @objc var text: String? {
         get { field.content.string }
         set {
-            replaceContent(NSAttributedString(string: newValue ?? "", attributes: plainAttributes()))
+            replaceContent(onOneLine(NSAttributedString(string: newValue ?? "", attributes: plainAttributes())))
             field.givenAttributed = false
         }
     }
@@ -116,7 +120,7 @@ extension UITextField {
             if filled.length > 0, let style = filled.attribute(.paragraphStyle, at: 0, effectiveRange: nil) {
                 filled.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: filled.length))
             }
-            replaceContent(filled)
+            replaceContent(onOneLine(filled))
             field.givenAttributed = true
         }
     }
@@ -132,12 +136,16 @@ extension UITextField {
     }
 
     /// The text's font; setting nil goes back to the system font at 17 points.
+    /// QUIRK: while the font is shrunk to fit the field, this is the shrunk font; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTruncationTests.
     @objc var font: UIFont? {
-        get { field.font }
+        get { field.shrunkFont ?? field.font }
         set {
             field.font = newValue ?? .systemFont(ofSize: 17)
+            field.unshrunk = nil
+            field.shrunkFont = nil
             applyToAll(.font, field.font)
             invalidateIntrinsicContentSize()
+            setNeedsLayout()
         }
     }
 
@@ -174,7 +182,7 @@ extension UITextField {
     /// QUIRK: the paragraph style breaks lines by truncating the tail, and tightens before truncating; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
     @objc var defaultTextAttributes: [NSAttributedString.Key: Any] {
         get {
-            var attributes: [NSAttributedString.Key: Any] = [.font: field.font, .paragraphStyle: paragraphStyle()]
+            var attributes: [NSAttributedString.Key: Any] = [.font: field.shrunkFont ?? field.font, .paragraphStyle: paragraphStyle()]
             if let color = field.textColor { attributes[.foregroundColor] = color }
             return attributes
         }
@@ -226,7 +234,7 @@ extension UITextField {
     /// Whether the font shrinks so the text fits the width.
     @objc var adjustsFontSizeToFitWidth: Bool {
         get { field.adjustsFontSize }
-        set { field.adjustsFontSize = newValue; setNeedsDisplay() }
+        set { field.adjustsFontSize = newValue; setNeedsLayout(); setNeedsDisplay() }
     }
 
     /// The smallest font size the text shrinks to.
@@ -358,9 +366,12 @@ extension UITextField {
         return CGRect(x: bounds.maxX - size.width, y: bounds.minY + (bounds.height - size.height) / 2, width: size.width, height: size.height)
     }
 
-    /// Draws the text on one line, truncated at its tail and centered from top to bottom in the rectangle.
+    /// Draws the text on one line, cut as its paragraph style says and centered from top to bottom, where the
+    /// rectangle touches it.
+    /// QUIRK: the rectangle says only whether the line is drawn. The line is set for the field's own text rectangle, moved to the origin: it starts at the origin whatever the border style, is cut for the text rectangle's width and centered in its height. It is drawn when the rectangle given is not empty and touches the line's place, taken with its top at the origin: three letters at the left are not drawn for a rectangle that starts 30 points across or 20 points down. Observed by drawing fields into a bitmap on Mac Catalyst 27.0, pinned by TextFieldTruncationTests.
     @objc(drawTextInRect:) func drawText(in rect: CGRect) {
-        drawLine(field.content, in: rect, truncates: !field.editing)
+        let own = field.editing ? editingRect(forBounds: bounds) : textRect(forBounds: bounds)
+        drawLine(field.content, in: CGRect(origin: .zero, size: own.size), truncates: !field.editing, only: rect)
     }
 
     /// Draws the placeholder on one line, centered from top to bottom on the rectangle's middle.
@@ -387,6 +398,7 @@ extension UITextField {
     /// Places the views that show and takes away those that do not.
     @objc public override func layoutSubviews() {
         super.layoutSubviews()
+        fitFont()
         for (view, shows, rect) in [(field.leftView, showsLeftView, leftViewRect(forBounds: bounds)),
                                     (field.rightView, showsRightView, rightViewRect(forBounds: bounds))] {
             guard let view else { continue }
@@ -791,6 +803,7 @@ extension UITextField {
     @objc(isSecureTextEntry) private func secureTextEntryGetter() -> Bool { input.traits.secure }
     @objc(setSecureTextEntry:) private func setSecureTextEntry(_ secure: Bool) {
         input.traits.secure = secure
+        setNeedsLayout()
         setNeedsDisplay()
     }
 
@@ -804,7 +817,7 @@ extension UITextField {
 extension UITextField {
     /// The font and color a plain text takes.
     @nonobjc final func plainAttributes() -> [NSAttributedString.Key: Any] {
-        var attributes: [NSAttributedString.Key: Any] = [.font: field.font]
+        var attributes: [NSAttributedString.Key: Any] = [.font: field.shrunkFont ?? field.font]
         if let color = field.textColor { attributes[.foregroundColor] = color }
         return attributes
     }
@@ -827,6 +840,11 @@ extension UITextField {
     @nonobjc final func applyToAll(_ key: NSAttributedString.Key, _ value: Any?) {
         let all = NSRange(location: 0, length: field.content.length)
         if let value { field.content.addAttribute(key, value: value, range: all) } else { field.content.removeAttribute(key, range: all) }
+        if let unshrunk = field.unshrunk {
+            let kept = NSMutableAttributedString(attributedString: unshrunk)
+            if let value { kept.addAttribute(key, value: value, range: all) } else { kept.removeAttribute(key, range: all) }
+            field.unshrunk = kept
+        }
         setNeedsDisplay()
     }
 
@@ -834,10 +852,99 @@ extension UITextField {
     @nonobjc final func replaceContent(_ content: NSAttributedString) {
         let selection = input.editing.selection
         field.content = NSMutableAttributedString(attributedString: content)
+        field.unshrunk = nil
         input.editing.setText(content.string)
         input.editing.select(selection)
         invalidateIntrinsicContentSize()
+        setNeedsLayout()
         setNeedsDisplay()
+    }
+
+    /// The text with a space for each line break in it.
+    /// QUIRK: a field keeps no line feed or carriage return: each becomes a space when text is set, a carriage return with its line feed one space, so `abc\ndef` reads back as `abc def` and is drawn on one line. The line and paragraph separators U+2028 and U+2029 stay. Observed through the public API and by drawing fields into a bitmap on Mac Catalyst 27.0, pinned by TextFieldTruncationTests.
+    @nonobjc final func onOneLine(_ text: NSAttributedString) -> NSAttributedString {
+        guard text.string.unicodeScalars.contains(where: { $0 == "\n" || $0 == "\r" }) else { return text }
+        let result = NSMutableAttributedString(attributedString: text)
+        for lineBreak in ["\r\n", "\n", "\r"] {
+            result.mutableString.replaceOccurrences(of: lineBreak, with: " ", options: [.literal], range: NSRange(location: 0, length: result.length))
+        }
+        return result
+    }
+
+    /// Fits the text's font to the text rectangle where the field asks for it: shrinks it, lets it grow again, and
+    /// gives the text back its own fonts once it is at the field's font's size.
+    /// QUIRK: a field that adjusts its font size sets its whole text in its font at another size when it is laid out, and its font and attributed text report that size. It goes on from the size it is at: a line too wide with 13 points beside it goes down by whole points to the first size that fits, or to the minimum; a line narrower than that under a shrunk font grows by whole points while it fits, up to the given font's size, where the text gets the fonts it carried back, and comes out no smaller than the minimum (`LineTruncation.refittedFontSize`). So eighteen letters of Menlo 14 with a minimum of 7, at 8 points in a field 100 wide, stay at 8 with the minimum raised to 10 in a field 100 or 90 wide or with a nineteenth letter, become 10 in a field 101 wide and 20 with a minimum of 20, and stay at 8 with a minimum of zero in a field 20 wide. The width of text given without attributes is taken up to a whole point first, and a secure field measures the discs it draws, not the letters: the same eighteen letters are at 7 points in 100. A field that stops adjusting keeps the shrunk font as its own, for text set later too, until it is given a font or adjusts again. Observed through the public API on Mac Catalyst 27.0 in Menlo, Helvetica, Times New Roman and the system font, pinned by TextFieldTruncationTests and LineTruncationTests.
+    @nonobjc final func fitFont() {
+        guard field.adjustsFontSize else { return }
+        let base = field.font
+        let source: NSAttributedString
+        if let unshrunk = field.unshrunk {
+            source = unshrunk
+        } else if let shrunk = field.shrunkFont {
+            // Text set since the font was shrunk carries the shrunk font where it brought none of its own.
+            let given = NSMutableAttributedString(attributedString: field.content)
+            given.enumerateAttribute(.font, in: NSRange(location: 0, length: given.length), options: []) { value, range, _ in
+                if (value as? UIFont) == shrunk { given.addAttribute(.font, value: base, range: range) }
+            }
+            source = given
+        } else {
+            source = NSAttributedString(attributedString: field.content)
+        }
+        func restore() {
+            guard field.unshrunk != nil || field.shrunkFont != nil else { return }
+            field.content = NSMutableAttributedString(attributedString: source)
+            field.unshrunk = nil
+            field.shrunkFont = nil
+        }
+        guard source.length > 0 else { return restore() }
+        let room = Double(textRect(forBounds: bounds).width)
+        let plain = !field.givenAttributed
+        let secure = input.traits.secure
+        func measured(_ text: NSAttributedString) -> Double { Double(SingleLineText(secure ? discs(for: text) : text).width) }
+        func sized(_ size: Double) -> NSAttributedString {
+            let copy = NSMutableAttributedString(attributedString: source)
+            copy.addAttribute(.font, value: base.withSize(CGFloat(size)), range: NSRange(location: 0, length: copy.length))
+            return copy
+        }
+        func fits(_ width: Double) -> Bool {
+            (plain ? (width - LineTruncation.slack).rounded(.up) : width) + LineTruncation.shrinkMargin <= room + LineTruncation.slack
+        }
+        let given = Double(base.pointSize)
+        let current = Double((field.shrunkFont ?? base).pointSize)
+        let isShrunk = field.shrunkFont != nil
+        // The text keeps the fonts it carries while it fits in them, and has them back at the given size.
+        let keepsFonts = fits(measured(source))
+        if !isShrunk, keepsFonts { return }
+        let size = LineTruncation.refittedFontSize(current: current, given: given, minimum: Double(field.minimumFontSize), room: room, wholePoints: plain) {
+            measured(sized($0))
+        }
+        if size == given, keepsFonts { return restore() }
+        if size == current {
+            // Nothing to change, unless the text carries other fonts than the field's and fits in that one.
+            guard !isShrunk, fits(measured(sized(size))) else { return }
+        }
+        field.unshrunk = source
+        field.shrunkFont = base.withSize(CGFloat(size))
+        field.content = NSMutableAttributedString(attributedString: sized(size))
+    }
+
+    /// The discs drawn in place of secure text.
+    /// QUIRK: a secure field draws a disc for each UTF-16 unit of its text, the two halves of an emoji and a combining mark included, running left to right whatever the text. Each disc keeps the attributes of the character it hides, its color and kerning among them, and is the system font's U+2981 at the size of that character's font, whatever that font is (where the line of discs lies from top to bottom does follow the font: see `drawLine`): after text in Menlo, Helvetica, Times New Roman or Courier the discs are 8.94 points apart at 14 points and 17.31 at 28 (`LineTruncation.secureDiscPitch`), so three red letters at 14 points before three blue ones at 28 give small red discs and large blue ones. Observed by drawing fields into a bitmap on Mac Catalyst 27.0, pinned by TextFieldTruncationTests and LineTruncationTests.
+    @nonobjc final func discs(for text: NSAttributedString) -> NSAttributedString {
+        let disc = "\u{2981}"
+        let result = NSMutableAttributedString()
+        text.enumerateAttributes(in: NSRange(location: 0, length: text.length), options: []) { attributes, range, _ in
+            var attributes = attributes
+            let size = (attributes[.font] as? UIFont)?.pointSize ?? field.font.pointSize
+            let kern = (attributes[.kern] as? NSNumber)?.doubleValue ?? 0
+            attributes[.font] = UIFont.systemFont(ofSize: size)
+            attributes[.kern] = nil
+            // The recorded distance is kept whatever width the font here gives the disc.
+            let natural = SingleLineText(NSAttributedString(string: disc, attributes: attributes)).width
+            attributes[.kern] = NSNumber(value: kern + LineTruncation.secureDiscPitch(fontSize: Double(size)) - Double(natural))
+            result.append(NSAttributedString(string: String(repeating: disc, count: range.length), attributes: attributes))
+        }
+        return result
     }
 
     /// Whether the delegate lets a span be replaced; it is asked only while the field is edited.
@@ -850,8 +957,14 @@ extension UITextField {
     /// Applies a change of the editing model to the attributed text, then tells whoever listens.
     @nonobjc final func apply(_ change: TextChange) {
         let range = NSRange(location: change.replaced.location, length: change.replaced.length)
+        if let unshrunk = field.unshrunk {
+            field.content = NSMutableAttributedString(attributedString: unshrunk)
+            field.unshrunk = nil
+            field.shrunkFont = nil
+        }
         field.content.replaceCharacters(in: range, with: NSAttributedString(string: change.inserted, attributes: typingAttributes ?? plainAttributes()))
         invalidateIntrinsicContentSize()
+        setNeedsLayout()
         setNeedsDisplay()
         if field.editing {
             sendActions(for: .editingChanged)
@@ -891,15 +1004,31 @@ extension UITextField {
     /// Draws attributed text on one line, centered from top to bottom on a rectangle. A line wider than the rectangle
     /// is cut or broken as its paragraph style says where `truncates` asks for it: the text of a field that is not
     /// being edited, and a placeholder.
-    @nonobjc final func drawLine(_ text: NSAttributedString, in rect: CGRect, truncates: Bool) {
-        var shown: NSAttributedString
+    /// Where `dirty` is given, nothing is drawn unless that rectangle touches the line's place, taken with its top at
+    /// the rectangle's (see `drawText(in:)`).
+    @nonobjc final func drawLine(_ text: NSAttributedString, in rect: CGRect, truncates: Bool, only dirty: CGRect? = nil) {
+        if let dirty, dirty.isEmpty { return }
+        var shown = input.traits.secure ? discs(for: text) : text
+        // QUIRK: the line is centered as one of the height of its first character's font, whatever the field's font
+        // and the fonts after it, and its baseline lies below that place's top by the ascent of the whole line: 28-point
+        // letters after a 14-point one sit 8.5 points lower than 28-point letters alone. Observed by drawing fields
+        // into a bitmap on Mac Catalyst 27.0, pinned by TextFieldTruncationTests.
+        var height = (shown.length > 0 ? shown.attribute(.font, at: 0, effectiveRange: nil) as? UIFont : nil)?.lineHeight ?? field.font.lineHeight
+        var top = rect.midY - height / 2
         if input.traits.secure {
-            shown = NSAttributedString(string: String(repeating: "\u{2022}", count: text.length), attributes: plainAttributes())
-        } else {
-            shown = text
+            // QUIRK: the discs are placed by the font of the first character they hide, not by the font they are
+            // drawn in: the line is centered as one as high as that font's ascent and descent, each taken to a
+            // whole point, its top is moved down to a whole pixel of the context, and the discs' baseline lies
+            // below it by their own ascent. In a field 60 points high drawn at one pixel to a point, 14-point
+            // discs are on rows 29...33 after Menlo, 30...34 after Helvetica or Times New Roman and 14...18 after
+            // Zapfino; 28-point ones on 28...36 after Menlo, 30...38 after Helvetica and 29...37 after Times New
+            // Roman. Observed by drawing fields into bitmaps of one and two pixels to a point on Mac Catalyst 27.0,
+            // pinned by TextFieldTruncationTests and LineTruncationTests.
+            let hidden = (text.length > 0 ? text.attribute(.font, at: 0, effectiveRange: nil) as? UIFont : nil) ?? field.font
+            let scale = GraphicsContexts.current.map { abs($0.ctm.d) } ?? 1
+            height = CGFloat(LineTruncation.secureLineHeight(ascender: Double(hidden.ascender), descender: Double(hidden.descender)))
+            top = CGFloat(LineTruncation.secureLineTop(middle: Double(rect.midY), height: Double(height), scale: Double(scale)))
         }
-        let height = field.font.lineHeight
-        let top = rect.midY - height / 2
         let rightToLeft = ParagraphDirection.isRightToLeft(shown.string.unicodeScalars)
         if truncates, shown.length > 0 {
             // QUIRK: the line's paragraph style says what happens to a line too wide for the text rectangle, and a
@@ -921,9 +1050,11 @@ extension UITextField {
             }
         }
         let width = min(SingleLineText(shown).width, rect.width)
+        let x = alignedX(width: width, in: rect, rightToLeft: rightToLeft)
+        if let dirty, !dirty.intersects(CGRect(x: x, y: rect.minY, width: width, height: height)) { return }
         // The field's alignment has placed the line already, so it is drawn from a point: drawing in a
         // rectangle would align it again by the paragraph style the text carries.
-        drawOneLine(shown, at: CGPoint(x: alignedX(width: width, in: rect, rightToLeft: rightToLeft), y: top))
+        drawOneLine(shown, at: CGPoint(x: x, y: top))
     }
 
     /// The text with the field's alignment in each of its paragraph styles, for lines that are set in a rectangle.
@@ -987,7 +1118,7 @@ extension UITextField {
 
     /// The line with an ellipsis in place of its tail, its head or its middle so that it fits a width, or nil when
     /// the whole line fits.
-    /// QUIRK: a field that is not being edited draws a line too wide for its text rectangle as far as it fits beside an ellipsis, never splitting a letter from its marks or an emoji sequence, without the white space next to the ellipsis, and with the rectangle's width taken up to a whole pixel; the cut line is then placed by the alignment. The characters are left out in the order they are read, and the ellipsis is written as the first one left out is, in the font that one is drawn in when the text's font lacks it, standing where that one began and running the way it ran, so in a line of Latin and Hebrew letters it can sit between the two. At the tail the room for the ellipsis is that of one written as the first character past the rectangle's edge is. Observed by drawing fields into a bitmap on Mac Catalyst 27.0, each character in a color of its own (the documentation says only where the text is drawn), pinned by TextFieldTruncationTests and LineTruncationTests.
+    /// QUIRK: a field that is not being edited draws a line too wide for its text rectangle as far as it fits beside an ellipsis, never splitting a letter from its marks or an emoji sequence, without the white space next to the ellipsis, and with the rectangle's width taken up to a whole pixel; the cut line is then placed by the alignment. The characters are left out in the order they are read, and the ellipsis is written as the first one left out is, in the font that one is drawn in when the text's font lacks it, standing where that one began and running the way it ran, so in a line of Latin and Hebrew letters it can sit between the two. At the tail the room for the ellipsis is that of one written as the first character past the rectangle's edge is. In the middle the side that is narrower so far takes the next character while it fits (`LineTruncation.middleCut`). An ellipsis at the tail or in the middle runs the way the deeper of the first and the last character it stands for does, so the one for digits in a paragraph that runs right to left stays in their run, at the right of the digits kept. Observed by drawing fields into a bitmap on Mac Catalyst 27.0, each character in a color of its own (the documentation says only where the text is drawn), pinned by TextFieldTruncationTests and LineTruncationTests.
     @nonobjc final func cut(_ whole: NSAttributedString, mode: NSLineBreakMode, width: CGFloat) -> NSAttributedString? {
         guard whole.length > 0 else { return nil }
         let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
@@ -1008,16 +1139,28 @@ extension UITextField {
         guard !starts.isEmpty else { return nil }
         let mixed = rightToLeft.contains(true)
         let length = text.length
+        let paragraphRightToLeft = ParagraphDirection.isRightToLeft(text.string.unicodeScalars)
         // The ellipsis that stands for the characters from one on. Where the line has letters that run right to
-        // left, a mark after the ellipsis gives it the direction of the character it stands for.
-        func ellipsis(at character: Int) -> NSAttributedString {
+        // left, a mark after the ellipsis at the head gives it the direction of the character it stands for. One at
+        // the tail or in the middle stands for the characters through `last` and has a mark on either side, which
+        // holds it in the direction that `LineTruncation.ellipsisRunsRightToLeft` gives: after digits in a
+        // paragraph that runs right to left it then stays to the right of the digits, as part of their run.
+        func ellipsis(at character: Int, through last: Int? = nil) -> NSAttributedString {
             let index = min(max(character, 0), starts.count - 1)
-            let mark = mixed ? (rightToLeft[index] ? "\u{200F}" : "\u{200E}") : ""
+            var string = "\u{2026}"
+            if mixed, let last {
+                let reversed = LineTruncation.ellipsisRunsRightToLeft(paragraph: paragraphRightToLeft, first: rightToLeft[index],
+                                                                      last: rightToLeft[min(max(last, index), starts.count - 1)])
+                let mark = reversed ? "\u{200F}" : "\u{200E}"
+                string = mark + string + mark
+            } else if mixed {
+                string += rightToLeft[index] ? "\u{200F}" : "\u{200E}"
+            }
             var attributes = text.attributes(at: starts[index], effectiveRange: nil)
             if let drawn = fonts[index], CTFontCopyPostScriptName(drawn) != CTFontCopyPostScriptName(coreTextFont(attributes[.font] as? UIFont)) {
                 attributes[.font] = UIFont.bridged(drawn)
             }
-            return NSAttributedString(string: "\u{2026}" + mark, attributes: attributes)
+            return NSAttributedString(string: string, attributes: attributes)
         }
         func room(at character: Int) -> Double { Double(SingleLineText(ellipsis(at: character)).width) }
         func offset(_ character: Int) -> Int { character < starts.count ? starts[character] : length }
@@ -1031,19 +1174,18 @@ extension UITextField {
         case .byTruncatingMiddle:
             guard let kept = LineTruncation.middleCut(ends: ends, isSpace: spaces, ellipsis: room(at:), available: available) else { return nil }
             cut.append(text.attributedSubstring(from: NSRange(location: 0, length: offset(kept.head))))
-            cut.append(ellipsis(at: kept.head))
+            cut.append(ellipsis(at: kept.head, through: starts.count - kept.tail - 1))
             let from = offset(starts.count - kept.tail)
             cut.append(text.attributedSubstring(from: NSRange(location: from, length: length - from)))
         default:
             guard let outside = LineTruncation.firstOutside(ends: ends, available: available),
                   let kept = LineTruncation.tailCut(ends: ends, isSpace: spaces, ellipsis: room(at: outside), available: available) else { return nil }
             cut.append(text.attributedSubstring(from: NSRange(location: 0, length: offset(kept))))
-            cut.append(ellipsis(at: kept))
+            cut.append(ellipsis(at: kept, through: starts.count - 1))
         }
         // The paragraph keeps its direction when the letter that gave it is left out.
-        let wasRightToLeft = ParagraphDirection.isRightToLeft(text.string.unicodeScalars)
-        if mixed, ParagraphDirection.isRightToLeft(cut.string.unicodeScalars) != wasRightToLeft {
-            cut.insert(NSAttributedString(string: wasRightToLeft ? "\u{200F}" : "\u{200E}", attributes: text.attributes(at: 0, effectiveRange: nil)), at: 0)
+        if mixed, ParagraphDirection.isRightToLeft(cut.string.unicodeScalars) != paragraphRightToLeft {
+            cut.insert(NSAttributedString(string: paragraphRightToLeft ? "\u{200F}" : "\u{200E}", attributes: text.attributes(at: 0, effectiveRange: nil)), at: 0)
         }
         return cut
     }
