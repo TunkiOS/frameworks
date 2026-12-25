@@ -18,7 +18,7 @@ private let memoryFullError: Int32 = -108
 
 // MARK: Controls and their objects
 
-private enum Controls {
+enum Controls {
     /// The controls' object finalizer, installed with the first control.
     static let setUp: Void = addToolboxObjectFinalizer { address in
         guard let found = ControlRegistry.shared.model(at: address) else { return }
@@ -904,35 +904,6 @@ public func changeControlPropertyAttributes(_ control: OpaquePointer?, _ creator
     }
 }
 
-// MARK: Keyboard focus
-
-/// errControlDoesntSupportFocus.
-private let doesntSupportFocus: Int16 = -30582
-
-/// SetKeyboardFocus: kControlFocusNoPart clears the focus; the standard
-/// kinds written here (buttons, checkboxes, radio buttons, scroll bars and
-/// pop-up menus) don't take it.
-@c(SetKeyboardFocus)
-public func setKeyboardFocus(_ window: OpaquePointer?, _ control: OpaquePointer?, _ part: Int16) -> Int16 {
-    guard windowModel(window) != nil else { return Int16(WindowStatus.invalidWindow) }
-    guard part != 0 else { return Int16(noError) }
-    guard model(control) != nil else { return Int16(ControlStatus.unknownControl) }
-    return doesntSupportFocus
-}
-
-/// GetKeyboardFocus: no control has the focus, since none here takes it.
-@c(GetKeyboardFocus)
-public func getKeyboardFocus(_ window: OpaquePointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int16 {
-    guard windowModel(window) != nil else { return Int16(WindowStatus.invalidWindow) }
-    guard let output else { return Int16(parameterError) }
-    output.pointee = nil
-    return Int16(noError)
-}
-
-@c(ClearKeyboardFocus)
-public func clearKeyboardFocus(_ window: OpaquePointer?) -> Int16 {
-    windowModel(window) == nil ? Int16(WindowStatus.invalidWindow) : Int16(noError)
-}
 // MARK: Panes, group boxes and static text
 
 private typealias PaneHitTestProcedure = @convention(c) (OpaquePointer?, HIToolboxHeaders.Point) -> Int16
@@ -1433,6 +1404,7 @@ public func setDisclosureTriangleLastValue(_ control: OpaquePointer?, _ value: I
 public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt32, _ size: Int,
                            _ data: UnsafeRawPointer?) -> Int16 {
     guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    guard found.canSet(tag) else { return Int16(ControlDataTag.notSupported) }
     switch ControlDataTag.shape(of: tag, for: found.control.kind) {
     case .unsupported:
         return Int16(ControlDataTag.notSupported)
@@ -1441,7 +1413,8 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
         found.control.text = data.map { Array(UnsafeRawBufferPointer(start: $0, count: size)) } ?? []
     case .fixed(let fixed):
         guard size == fixed, let data else { return Int16(ControlDataTag.sizeMismatch) }
-        found.settings[tag] = Array(UnsafeRawBufferPointer(start: data, count: size))
+        let bytes = Array(UnsafeRawBufferPointer(start: data, count: size))
+        if !found.setEditTextData(bytes, for: tag) { found.settings[tag] = bytes }
         if found.isPopupButton, tag == ControlDataTag.popupMenuID {
             // The menu with the ID, if the menu list has it.
             found.popupMenuID = data.loadUnaligned(as: Int16.self)
@@ -1478,17 +1451,17 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
     case .unsupported:
         return .failure(ToolboxStatus(ControlDataTag.notSupported))
     case .bytes:
-        return .success(found.control.text)
+        return .success(found.characters(for: tag))
     case .fixed(let fixed):
         if found.isPopupButton, tag == ControlDataTag.popupMenuID {
             return .success(withUnsafeBytes(of: found.popupMenuID) { Array($0) })
         }
-        return .success(found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
+        return .success(found.editTextData(for: tag) ?? found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
     case .pointer:
         var value: UInt
-        if tag == ControlDataTag.cfString {
+        if tag == ControlDataTag.cfString || tag == EditTextTag.passwordCFString {
             // A new string the caller releases.
-            value = UInt(bitPattern: createString(MacRoman.decode(found.control.text)))
+            value = UInt(bitPattern: createString(MacRoman.decode(found.characters(for: tag))))
         } else if found.isPopupButton {
             value = found.popupMenu
         } else {
