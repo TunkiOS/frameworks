@@ -7,7 +7,7 @@ extension FontTraits {
     /// The bits of `symbolic`.
     public static let italic: UInt32 = 1 << 0, bold: UInt32 = 1 << 1, expanded: UInt32 = 1 << 5, condensed: UInt32 = 1 << 6
     /// More bits of `symbolic`.
-    public static let monoSpace: UInt32 = 1 << 10, colorGlyphs: UInt32 = 1 << 13, composite: UInt32 = 1 << 14
+    public static let monoSpace: UInt32 = 1 << 10, vertical: UInt32 = 1 << 11, colorGlyphs: UInt32 = 1 << 13, composite: UInt32 = 1 << 14
 
     /// Traits with Core Text's bits.
     public init(symbolic: UInt32, weight: Double = 0, width: Double = 0, slant: Double = 0) {
