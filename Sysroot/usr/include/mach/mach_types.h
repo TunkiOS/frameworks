@@ -3,9 +3,12 @@
 #ifndef _SYSROOT_MACH_MACH_TYPES_H
 #define _SYSROOT_MACH_MACH_TYPES_H
 
+#include <mach/clock_types.h>
+#include <mach/machine.h>
 #include <mach/message.h>
 #include <mach/vm_inherit.h>
 #include <mach/vm_prot.h>
+#include <uuid/uuid.h>
 
 /* The machine, a clock and a task's names for ports. */
 typedef mach_port_t host_t;
