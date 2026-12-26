@@ -177,7 +177,12 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, m
         showComboBoxList(of: found, origin: GraphiteCore.Point(v: origin.top, h: origin.left))
         return tracking.part
     }
-    if found.control.isEditText {
+    let iconEvent = found.isSearchField ? TextFieldEvent.clicked(part: tracking.part) : nil
+    if iconEvent == TextFieldEvent.searchClicked, found.searchMenu != 0 {
+        showSearchMenu(of: found, origin: GraphiteCore.Point(v: origin.top, h: origin.left))
+        return tracking.part
+    }
+    if found.control.isEditText, iconEvent == nil {
         // The text the mouse is dragged over is selected.
         let anchor = GraphiteCore.Point(v: start.v, h: start.h)
         func select(_ point: GraphiteCore.Point) {
@@ -206,6 +211,7 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, m
     let part = tracking.end(at: local(end))
     update(nil)
     if tracking.clockChanged { tellClockChanged(found) }
+    if part != 0, let iconEvent { _ = tellField(found, iconEvent) }
     // A radio group's other buttons went off.
     if let group = tracking.changedGroup.flatMap({ ControlRegistry.shared.model(of: $0) }) { redrawControl(group) }
     return part
