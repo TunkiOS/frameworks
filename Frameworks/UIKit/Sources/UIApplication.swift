@@ -440,11 +440,12 @@ extension UIApplication {
     /// Runs the event pump once, if there is one.
     @objc func _compatPumpEvents() { record.pump?(self) }
 
-    /// Lets holds and waits of gesture recognizers end as time reaches the moment.
+    /// Lets holds and waits of gesture recognizers end as time reaches the moment, and what is held at an edge scroll.
     @objc(_compatAdvanceTimeTo:) func _compatAdvanceTime(to time: TimeInterval) {
         ScrollDelivery.advance(to: time)
         KeyDelivery.advance(to: time)
         GestureEngine.advance(to: time)
+        DragClock.advance(to: time)
         ScrollClock.advance(to: time)
         ToolTips.advance(to: time)
     }
