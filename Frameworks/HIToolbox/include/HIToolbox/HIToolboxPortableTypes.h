@@ -578,6 +578,8 @@ extern Rect *GetRegionBounds(RgnHandle region, Rect *bounds);
 extern Boolean PtInRgn(Point pt, RgnHandle rgn);
 /// Makes a region empty.
 extern void SetEmptyRgn(RgnHandle rgn);
+/// Moves a region right and down by a distance.
+extern void OffsetRgn(RgnHandle rgn, short dh, short dv);
 /// Sets a region to the union of two others; any of the three may be the same.
 extern void UnionRgn(RgnHandle srcRgnA, RgnHandle srcRgnB, RgnHandle dstRgn);
 /// Sets a port's visible region to a copy of a region.

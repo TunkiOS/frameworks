@@ -8,6 +8,8 @@ import GraphiteControls
 public enum ViewStatus {
     /// controlHandleInvalidErr, for no view.
     public static let noView: Int32 = -30599
+    /// errNeedsCompositedWindow: nothing goes in another window's own views.
+    public static let needsCompositedWindow: Int32 = -30598
     /// errControlNotFound, for an ID no view has.
     public static let notFound: Int32 = -30584
 }
