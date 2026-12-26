@@ -116,7 +116,7 @@ extension UIResponder {
         next?.motionBegan(motion, with: event)
     }
     @objc(motionEnded:withEvent:) func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
-        next?.motionEnded(motion, with: event)
+        if let next { next.motionEnded(motion, with: event) } else { MotionDelivery.leftChain(event) }
     }
     @objc(motionCancelled:withEvent:) func motionCancelled(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
         next?.motionCancelled(motion, with: event)
