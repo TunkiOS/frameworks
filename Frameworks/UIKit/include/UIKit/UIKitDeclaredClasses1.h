@@ -172,24 +172,8 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0
 @property (nonatomic, copy) UIListContentConfiguration * _Nonnull configuration NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @end
 
-NS_SWIFT_NAME(UIMainMenuSystem.Configuration) NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(26.0), macCatalyst(26.0)) @interface UIMainMenuSystemConfiguration : NSObject <NSCopying>
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference documentPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, strong, readonly) UIMenuSystemFindElementGroupConfiguration * _Nonnull findingConfiguration API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference findingPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference inspectorPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference newScenePreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference printingPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference sidebarPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference textFormattingPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference toolbarPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@end
-
 @interface UIMenuElement (UIKitDeclared) <UIAccessibilityIdentification>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
-@end
-
-NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(26.0), macCatalyst(26.0)) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
-@property (nonatomic, assign) UIMenuSystemFindElementGroupConfigurationStyle style API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @end
 
 @interface UINavigationBar (UIKitDeclared) <NSCoding>
