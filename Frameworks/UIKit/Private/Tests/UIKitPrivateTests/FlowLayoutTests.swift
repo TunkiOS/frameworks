@@ -74,3 +74,22 @@ import Testing
         #expect(FlowLayout(sections: [], breadth: 100, vertical: true).contentSize == CGSize(width: 100, height: 0))
     }
 }
+
+@Suite struct PinnedBoundaryTests {
+    // A header 30 deep and a footer 20 deep around rows of 230, two sections, seen 200 at a time.
+    private func places(_ offset: CGFloat) -> [CGFloat] {
+        [0, 280].flatMap { start in
+            [FlowLayout.pinnedHeader(start, depth: 30, visibleStart: offset, footerStart: start + 260),
+             FlowLayout.pinnedFooter(start + 260, depth: 20, visibleEnd: offset + 200, headerEnd: start + 30)]
+        }
+    }
+
+    @Test func headersAndFootersStayInView() {
+        #expect(places(0) == [0, 180, 280, 310])
+        #expect(places(50) == [50, 230, 280, 310])
+        #expect(places(200) == [200, 260, 280, 380])
+        // The next section pushes them out.
+        #expect(places(240) == [230, 260, 280, 420])
+        #expect(places(300) == [230, 260, 300, 480])
+    }
+}
