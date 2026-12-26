@@ -20,6 +20,8 @@ runConstantTests()
 
 runRenderTests()
 runRenderEffectTests()
+runCornerCurveTests()
+runBackdropTests()
 runConstraintTests()
 runArchiveTests()
 runOpenGLLayerTests()
