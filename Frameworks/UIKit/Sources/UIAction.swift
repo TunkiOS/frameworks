@@ -115,6 +115,7 @@ extension UIAction {
 
     /// Runs the handler with a sender, which `sender` reads while it runs.
     @nonobjc final func perform(sender: Any?) {
+        MenuSelectionGroups.chosen(self)
         let previous = actionRecord.sender
         actionRecord.sender = sender
         defer { actionRecord.sender = previous }
