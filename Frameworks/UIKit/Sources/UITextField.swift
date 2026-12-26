@@ -31,9 +31,17 @@ final class TextFieldValues {
     /// The font the text was shrunk to, which the field then reports as its own.
     var shrunkFont: UIFont?
     weak var delegate: (any UITextFieldDelegate)?
+    /// The search bar the field is a part of, if any.
+    weak var owner: (any TextFieldOwner)?
     var background: UIImage?
     var disabledBackground: UIImage?
     var editing = false
+    /// Whether the next thing typed replaces all of a secure text.
+    var clearsSecureText = false
+    /// The button that empties the field, while it shows.
+    var clearButton: FieldClearButton?
+    /// The clear button's image, when a search bar gives one.
+    var clearImage: UIImage?
     var allowsEditingTextAttributes = false
     var typingAttributes: [NSAttributedString.Key: Any]?
     var clearButtonMode = UITextField.ViewMode.never
@@ -453,6 +461,8 @@ extension UITextField {
                 view.removeFromSuperview()
             }
         }
+        layoutClearButton()
+        extras.pointing?.updateDisplay()
     }
 
     /// The text's width and the line's height, with the border's room and that of the views that show at the sides
@@ -551,15 +561,22 @@ extension UITextField {
     /// An enabled field takes first responder, to be edited.
     @objc public override var canBecomeFirstResponder: Bool { isEnabled }
 
-    /// Begins editing, if the delegate agrees: the field empties when it clears on beginning, and the delegate, the
-    /// observers of the notification and the targets of the editing-did-begin event hear of it in that order.
+    /// Begins editing, if the delegate agrees: the field empties when it clears on beginning and the delegate lets it, and
+    /// the delegate, the observers of the notification and the targets of the editing-did-begin event hear of it in
+    /// that order. From then on the field has the gestures that place the insertion point and select.
+    /// QUIRK: a field that clears on beginning asks its delegate whether it should clear, as its clear button does.
+    /// Observed on Mac Catalyst 27.0, pinned by TextPointingTests.
     @objc public override func becomeFirstResponder() -> Bool {
         if isFirstResponder { return true }
-        guard canBecomeFirstResponder, field.delegate?.textFieldShouldBeginEditing?(self) ?? true,
+        guard canBecomeFirstResponder, field.delegate?.textFieldShouldBeginEditing?(self) ?? true, field.owner?.fieldShouldBegin() ?? true,
               super.becomeFirstResponder() else { return false }
         field.editing = true
-        if field.clearsOnBeginEditing, field.content.length > 0 { text = "" }
+        if field.clearsOnBeginEditing, field.content.length > 0, field.delegate?.textFieldShouldClear?(self) ?? true { text = "" }
+        field.clearsSecureText = input.traits.secure && field.content.length > 0
+        textPointing.install()
+        textPointing.beginDisplay()
         field.delegate?.textFieldDidBeginEditing?(self)
+        field.owner?.fieldDidBegin()
         NotificationCenter.default.post(name: UITextField.textDidBeginEditingNotification, object: self)
         sendActions(for: .editingDidBegin)
         setNeedsLayout()
@@ -570,9 +587,11 @@ extension UITextField {
     /// Ends editing, if the delegate agrees; the delegate, the observers and the targets of the editing-did-end event hear of it.
     @objc public override func resignFirstResponder() -> Bool {
         guard field.editing else { return super.resignFirstResponder() }
-        guard field.delegate?.textFieldShouldEndEditing?(self) ?? true, super.resignFirstResponder() else { return false }
+        guard field.delegate?.textFieldShouldEndEditing?(self) ?? true, field.owner?.fieldShouldEnd() ?? true, super.resignFirstResponder() else { return false }
         field.editing = false
+        field.clearsSecureText = false
         input.editing.unmarkText()
+        extras.pointing?.uninstall()
         if let delegate = field.delegate {
             if delegate.responds(to: #selector(UITextFieldDelegate.textFieldDidEndEditing(_:reason:))) {
                 delegate.textFieldDidEndEditing?(self, reason: .committed)
@@ -580,11 +599,39 @@ extension UITextField {
                 delegate.textFieldDidEndEditing?(self)
             }
         }
+        field.owner?.fieldDidEnd()
         NotificationCenter.default.post(name: UITextField.textDidEndEditingNotification, object: self)
         sendActions(for: .editingDidEnd)
         setNeedsLayout()
         setNeedsDisplay()
         return true
+    }
+
+    // MARK: Touches
+
+    /// A secondary click in a field that is not being edited begins editing and shows the menu of the word it is on; while
+    /// the field is edited its gestures see to that.
+    @objc(touchesBegan:withEvent:) public override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard !field.editing, isEnabled, let touch = touches.first, touch.type == .indirectPointer, event?.buttonMask.contains(.secondary) ?? false else {
+            super.touchesBegan(touches, with: event)
+            return
+        }
+        textPointing.secondaryClick(at: touch.location(in: self))
+    }
+
+    /// A touch that lifts inside a field that is not being edited begins editing, with the insertion point where it was.
+    /// QUIRK: the touch is then cancelled for the field, whose targets get the touch-cancel event and no touch-up; and a
+    /// field whose delegate refuses to begin still has its insertion point moved. Observed with mouse clicks on Mac
+    /// Catalyst 27.0, pinned by TextPointingTests.
+    @objc(touchesEnded:withEvent:) public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard !field.editing, isTracking, let touch = touches.first, self.point(inside: touch.location(in: self), with: event) else {
+            super.touchesEnded(touches, with: event)
+            return
+        }
+        super.touchesCancelled(touches, with: event)
+        let point = touch.location(in: self)
+        let pointing = textPointing
+        pointing.tap(at: point, count: pointing.land(touch, at: point), byPointer: touch.type == .indirectPointer)
     }
 
     // MARK: UIKeyInput
@@ -602,21 +649,26 @@ extension UITextField {
             }
             return
         }
-        let target = input.editing.marked ?? input.editing.selection
+        let text = Self.withoutAttachments(text)
+        let target = secureSpanToClear ?? input.editing.marked ?? input.editing.selection
         guard mayChange(target, to: text) else { return }
+        startSecureText()
         apply(input.editing.insert(text))
     }
 
     /// Deletes the selection, or the character before the insertion point.
     @objc func deleteBackward() {
         let target: TextSpan?
-        if let mark = input.editing.marked {
+        if let secureSpanToClear {
+            target = secureSpanToClear
+        } else if let mark = input.editing.marked {
             target = mark.isEmpty ? input.editing.characterSpan(extending: mark.location, forward: false) : mark
         } else {
             let selection = input.editing.selection
             target = selection.isEmpty ? input.editing.characterSpan(extending: selection.location, forward: false) : selection
         }
         guard let target, !target.isEmpty, mayChange(target, to: "") else { return }
+        startSecureText()
         if let change = input.editing.deleteBackward() { apply(change) }
     }
 
@@ -685,6 +737,7 @@ extension UITextField {
     /// Selects a span and tells the delegate.
     @nonobjc final func selectSpan(_ span: TextSpan) {
         input.editing.select(span)
+        extras.pointing?.changed()
         field.delegate?.textFieldDidChangeSelection?(self)
         setNeedsDisplay()
     }
@@ -699,7 +752,7 @@ extension UITextField {
     /// Replaces the text of a range.
     @objc(replaceRange:withText:) func replace(_ range: UITextRange, withText text: String) {
         guard let span = input.span(range) else { return }
-        apply(input.editing.replace(span, with: text))
+        apply(input.editing.replace(span, with: Self.withoutAttachments(text)))
     }
 
     /// The selection; setting it tells the delegate.
@@ -707,9 +760,7 @@ extension UITextField {
         get { TextSpanRange(input.editing.selection) }
         set {
             guard let newValue, let span = input.span(newValue) else { return }
-            input.editing.select(span)
-            field.delegate?.textFieldDidChangeSelection?(self)
-            setNeedsDisplay()
+            selectSpan(span)
         }
     }
 
@@ -725,7 +776,8 @@ extension UITextField {
     /// Puts marked text in place of the marked text or the selection.
     @objc(setMarkedText:selectedRange:) func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
         let span = TextSpan(location: selectedRange.location, length: selectedRange.length)
-        apply(input.editing.setMarkedText(markedText ?? "", selectedRange: span))
+        startSecureText()
+        apply(input.editing.setMarkedText(Self.withoutAttachments(markedText ?? ""), selectedRange: span))
     }
 
     /// Keeps the marked text as ordinary text.
@@ -900,7 +952,7 @@ extension UITextField {
     /// Whether the text is hidden as it is typed.
     @objc(isSecureTextEntry) private func secureTextEntryGetter() -> Bool { input.traits.secure }
     @objc(setSecureTextEntry:) private func setSecureTextEntry(_ secure: Bool) {
-        input.traits.secure = secure
+        input.traits.setSecure(secure)
         setNeedsLayout()
         setNeedsDisplay()
     }
@@ -947,8 +999,11 @@ extension UITextField {
     }
 
     /// Puts in new content; the editing model keeps its selection's place, cut to the new text.
+    /// QUIRK: in a field being edited the insertion point goes to the end of a text that is not the one before; observed
+    /// on Mac Catalyst 27.0, pinned by TextPointingTests.
     @nonobjc final func replaceContent(_ content: NSAttributedString) {
-        let selection = input.editing.selection
+        let moves = field.editing && content.string != field.content.string
+        let selection = moves ? TextSpan(location: content.length, length: 0) : input.editing.selection
         field.content = NSMutableAttributedString(attributedString: content)
         field.unshrunk = nil
         input.editing.setText(content.string)
@@ -958,9 +1013,26 @@ extension UITextField {
         setNeedsDisplay()
     }
 
-    /// The text with a space for each line break in it.
+    /// The text without object replacement characters, the ones attachments stand on.
+    /// QUIRK: a field keeps none of them, whether the text is set, typed, put in a range or marked, and loses their
+    /// attachments with them; the placeholder keeps them, and so does a text view. Observed by reading the text back
+    /// through the public API on Mac Catalyst 27.0, pinned by runReplacementCharacterTests.
+    @nonobjc static func withoutAttachments(_ text: NSAttributedString) -> NSAttributedString {
+        guard text.string.unicodeScalars.contains("\u{FFFC}") else { return text }
+        let result = NSMutableAttributedString(attributedString: text)
+        result.mutableString.replaceOccurrences(of: "\u{FFFC}", with: "", options: [.literal], range: NSRange(location: 0, length: result.length))
+        return result
+    }
+
+    /// Plain text without object replacement characters, as `withoutAttachments(_:)` does.
+    @nonobjc static func withoutAttachments(_ text: String) -> String {
+        text.unicodeScalars.contains("\u{FFFC}") ? text.replacingOccurrences(of: "\u{FFFC}", with: "", options: .literal) : text
+    }
+
+    /// The text with a space for each line break in it, and no object replacement characters.
     /// QUIRK: a field keeps no line feed or carriage return: each becomes a space when text is set, a carriage return with its line feed one space, so `abc\ndef` reads back as `abc def` and is drawn on one line. The line and paragraph separators U+2028 and U+2029 stay. Observed through the public API and by drawing fields into a bitmap on Mac Catalyst 27.0, pinned by TextFieldTruncationTests.
-    @nonobjc final func onOneLine(_ text: NSAttributedString) -> NSAttributedString {
+    @nonobjc final func onOneLine(_ given: NSAttributedString) -> NSAttributedString {
+        let text = Self.withoutAttachments(given)
         guard text.string.unicodeScalars.contains(where: { $0 == "\n" || $0 == "\r" }) else { return text }
         let result = NSMutableAttributedString(attributedString: text)
         for lineBreak in ["\r\n", "\n", "\r"] {
@@ -1050,8 +1122,9 @@ extension UITextField {
     /// Whether the delegate lets a span be replaced; it is asked only while the field is edited.
     @nonobjc final func mayChange(_ span: TextSpan, to text: String) -> Bool {
         guard field.editing else { return true }
-        return field.delegate?.textField?(self, shouldChangeCharactersIn: NSRange(location: span.location, length: span.length),
-                                          replacementString: text) ?? true
+        let range = NSRange(location: span.location, length: span.length)
+        return field.delegate?.textField?(self, shouldChangeCharactersIn: range, replacementString: text) ?? true
+            && field.owner?.fieldShouldChange(range, to: text) ?? true
     }
 
     /// Applies a change of the editing model to the attributed text, then tells whoever listens.
@@ -1070,7 +1143,81 @@ extension UITextField {
             sendActions(for: .editingChanged)
             NotificationCenter.default.post(name: UITextField.textDidChangeNotification, object: self)
         }
+        extras.pointing?.changed()
+        field.owner?.fieldDidChange()
         field.delegate?.textFieldDidChangeSelection?(self)
+    }
+
+    /// All of a secure text, while the next change is to take its place.
+    /// QUIRK: the first thing typed or deleted after a secure field begins editing takes the place of its whole text,
+    /// wherever the insertion point is; a range that is replaced does not. Observed on Mac Catalyst 27.0, pinned by
+    /// runSecureEntryTraitTests.
+    @nonobjc final var secureSpanToClear: TextSpan? {
+        field.clearsSecureText && input.traits.secure ? TextSpan(location: 0, length: input.editing.length) : nil
+    }
+
+    /// Selects the secure text that the next change replaces, once.
+    @nonobjc final func startSecureText() {
+        if let all = secureSpanToClear {
+            input.editing.unmarkText()
+            input.editing.select(all)
+        }
+        field.clearsSecureText = false
+    }
+
+    /// The field's gestures, edit menu and selection views.
+    @nonobjc final var textPointing: TextPointing {
+        if let made = extras.pointing { return made }
+        let made = TextPointing(input: self, host: self)
+        made.menuForRanges = { [weak self] ranges, suggested in
+            guard let self, let delegate = self.field.delegate else { return nil }
+            if #available(iOS 26.0, macCatalyst 26.0, *),
+               let menu = delegate.textField?(self, editMenuForCharactersInRanges: ranges.map { NSValue(range: $0) }, suggestedActions: suggested) { return menu }
+            return ranges.first.flatMap { delegate.textField?(self, editMenuForCharactersIn: $0, suggestedActions: suggested) ?? nil }
+        }
+        made.menuWillShow = { [weak self] animator in
+            guard let self else { return }
+            self.field.delegate?.textField?(self, willPresentEditMenuWith: animator)
+        }
+        made.menuWillHide = { [weak self] animator in
+            guard let self else { return }
+            self.field.delegate?.textField?(self, willDismissEditMenuWith: animator)
+        }
+        extras.pointing = made
+        return made
+    }
+
+    /// Puts the clear button in its place while it shows, and takes it away otherwise.
+    @nonobjc final func layoutClearButton() {
+        guard showsClearButton else {
+            field.clearButton?.removeFromSuperview()
+            field.clearButton = nil
+            return
+        }
+        let button = field.clearButton ?? FieldClearButton(frame: .zero)
+        if field.clearButton == nil {
+            field.clearButton = button
+            button.pressed = { [weak self] in self?.clearByButton() }
+        }
+        if button.image !== field.clearImage { button.image = field.clearImage }
+        if button.superview !== self { addSubview(button) }
+        button.frame = clearButtonRect(forBounds: bounds)
+    }
+
+    /// The clear button was pressed: the field empties if its delegate lets it, and begins editing.
+    /// QUIRK: the targets of the editing-changed event and the observers of the change hear of it even in a field that is
+    /// not being edited, which then begins editing; the delegate is not asked about the characters. Observed with mouse
+    /// clicks on Mac Catalyst 27.0, pinned by TextPointingTests.
+    @nonobjc final func clearByButton() {
+        guard field.delegate?.textFieldShouldClear?(self) ?? true else { return }
+        input.editing.unmarkText()
+        replaceContent(NSAttributedString())
+        sendActions(for: .editingChanged)
+        NotificationCenter.default.post(name: UITextField.textDidChangeNotification, object: self)
+        extras.pointing?.changed()
+        field.owner?.fieldDidChange()
+        field.delegate?.textFieldDidChangeSelection?(self)
+        if !field.editing { _ = becomeFirstResponder() }
     }
 
     /// Whether the clear button shows: when its mode says so and there is text.
@@ -1095,7 +1242,8 @@ extension UITextField {
     /// The field's line, where it starts and how tall it is.
     @nonobjc final func lineGeometry() -> (SingleLineText, CGPoint, CGFloat) {
         let rect = field.editing ? editingRect(forBounds: bounds) : textRect(forBounds: bounds)
-        let line = SingleLineText(field.content)
+        // The insertion point and the edges a touch finds lie between the discs of a secure field.
+        let line = SingleLineText(input.traits.secure ? discs(for: field.content) : field.content)
         let height = field.font.lineHeight
         let rightToLeft = ParagraphDirection.isRightToLeft(field.content.string.unicodeScalars)
         return (line, CGPoint(x: alignedX(width: line.width, in: rect, rightToLeft: rightToLeft), y: rect.midY - height / 2), height)
@@ -1326,5 +1474,41 @@ extension UITextField {
         default:
             break
         }
+    }
+}
+
+/// The button that empties a text field: a gray disc with a cross, drawn here as the system's image is not included.
+final class FieldClearButton: UIControl, MadeBySuperview {
+    /// What a press does.
+    var pressed: (() -> Void)?
+    /// An image in place of the drawing, as a search bar may give.
+    var image: UIImage? { didSet { setNeedsDisplay() } }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isOpaque = false
+        addTarget(self, action: #selector(press), for: .touchUpInside)
+        accessibilityLabel = "Clear text"
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    @objc private func press() { pressed?() }
+
+    override func draw(_ rect: CGRect) {
+        if let image { return image.draw(in: bounds) }
+        let side = min(bounds.width, bounds.height) * 0.8
+        let disc = CGRect(x: bounds.midX - side / 2, y: bounds.midY - side / 2, width: side, height: side)
+        UIColor(white: 0.5, alpha: isHighlighted ? 0.9 : 0.6).setFill()
+        UIBezierPath(ovalIn: disc).fill()
+        let arm = side * 0.2
+        let cross = UIBezierPath()
+        for sign in [CGFloat(1), -1] {
+            cross.move(to: CGPoint(x: disc.midX - arm, y: disc.midY - arm * sign))
+            cross.addLine(to: CGPoint(x: disc.midX + arm, y: disc.midY + arm * sign))
+        }
+        cross.lineWidth = side * 0.1
+        UIColor.white.setStroke()
+        cross.stroke()
     }
 }
