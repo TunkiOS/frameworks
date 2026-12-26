@@ -27,6 +27,10 @@ through that public API.
 | `NSShadow` | offset, blur, color, equality, description, archiving, `set` |
 | `NSStringDrawingContext` | the smallest scale allowed, and the scale and bounds of the last measuring or drawing |
 | `NSAdaptiveImageGlyph` | the class and its members; no content makes a glyph (see below) |
+| `NSTextList` | the markers of every numbering and bullet format, copying, archiving |
+| `NSTextBlock`, `NSTextTable`, `NSTextTableBlock` | sizes, edge widths, colors, cells, AppKit's layout rectangles and background, copying, archiving |
+| `NSTextAttachment` | data, type, file, picture, bounds, AppKit's cell, the room taken on a line, archiving |
+| `NSTextAttachmentViewProvider` | the view and its bounds, and the classes registered by file type |
 
 The same program tests this framework and the system's
 (`Scripts/test-uifoundation.sh`, as a macOS and as a Mac Catalyst program),
@@ -80,24 +84,30 @@ named `_compat…`, declared in its own header:
 This framework links neither AppKit nor UIKit. It finds what it needs of
 them by name at run time (`Sources/Kit.swift`): the color class for a
 shadow's default color (`UIColor` in a UIKit process, `NSColor` in an AppKit
-one), and AppKit's current graphics context for `-[NSShadow set]`.
+one), the image class for a picture's data, the cell class of an attachment,
+and AppKit's current graphics context for `-[NSShadow set]` and the background
+of a text block.
 
-The lists and blocks of a paragraph style are AppKit's and UIKit's classes.
-Their arrays are kept as the objects they came in as and handed back
+The arrays of lists and blocks of a paragraph style are kept as the objects they came in as and handed back
 untouched (`Sources/NSParagraphStyleBlocks.m`).
 
 ## Not here yet
 
 - The other classes the system keeps in UIFoundation, which AppKit and UIKit
-  still implement each on its own: `NSTextAttachment` and
-  `NSTextAttachmentViewProvider`, `NSTextList`, `NSTextBlock`,
-  `NSTextTable`, `NSTextTableBlock`, `NSDataAsset`, `NSTextStorage`,
-  `NSLayoutManager`, `NSTextContainer` and the TextKit 2 classes. The
+  still implement each on its own: `NSDataAsset`, `NSTextStorage`,
+  `NSLayoutManager`, `NSTextContainer` and the TextKit 2 classes. The text
+  classes lay text out with engines in `AppKitPrivate` and `UIKitPrivate`,
+  which would have to come here with them. The
   constants (`NSParagraphStyleAttributeName`, `NSShadowAttributeName` and
   the rest) stay in AppKit and UIKit too.
 - The collection layouts and the diffable snapshot are in
   [CollectionViewCore](../CollectionViewCore/README.md), and the constraint
   and its anchors in [CoreAutoLayout](../CoreAutoLayout/README.md).
+- An attachment with nothing to show takes the room the system gives it, 32
+  points square, but draws nothing: the system draws a picture of a document
+  there. An attachment with a picture makes no file of it, as the system's
+  does, and an AppKit cell that was set is not archived with its attachment,
+  as the system's is.
 - `-[NSShadow set]` does nothing in a UIKit process: what it sets there has
   not been observed.
 - `NSAdaptiveImageGlyph` accepts no content, so no glyph can be made or read
@@ -112,4 +122,9 @@ untouched (`Sources/NSParagraphStyleBlocks.m`).
 - In a test process on a Mac the system's UIFoundation is loaded as well, by
   the system frameworks this repository's link, and the Objective-C runtime
   then names both for each class. A class looked up by name there (an
-  archive's, for one) is the system's.
+  archive's, for one) is the system's. The scripts that test Mac Catalyst
+  programs with this repository's AppKit avoid it: they have the system's
+  frameworks load this copy instead (`darwin_shared_frameworks` in
+  `Scripts/darwin-toolchain.sh`). A macOS program of this repository's AppKit
+  cannot be run that way: the system's AppKit is loaded in it too, and calls
+  members of the system's UIFoundation that are not public and not here.
