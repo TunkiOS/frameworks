@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 392 functions declared in the current SDK: those returning `OSStatus`
+- 385 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,390 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,397 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -611,6 +611,9 @@ our own, and their images are kept but not drawn. `Sources/ComboBox32.swift` has
 the combo box, over Graphite's. Its list is a menu that is open only while the
 user chooses from it: it isn't shown as the user types, its size is kept but
 not used, and `HIComboBoxSetListVisible` answers `unimpErr` for showing it.
+`Sources/SearchField32.swift` has the search field. Its icons are our own. It and
+the combo box send `kEventTextAccepted` for Return and Enter, and when changed
+text loses the focus; the other text field events aren't sent.
 A view starts from a control the Control Manager made. A compositing window's
 close, zoom and other title bar buttons aren't views. In any other
 window, controls made before there is a root control are in no view.
