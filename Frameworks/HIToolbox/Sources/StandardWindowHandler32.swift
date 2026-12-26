@@ -218,7 +218,9 @@ func controlWasHit(_ control: OpaquePointer?, part: Int16, modifiers: UInt32) {
     guard case .notHandled = target.sendThroughChain(EventReference(hit)) else { return }
     // A handler may have disposed of the control.
     guard controlModel(at: model.address) === model else { return }
-    let command = model.control.commandID.rawValue
+    // A segment's command comes before the whole view's.
+    let segment = model.segmentCommand(part: part)
+    let command = segment?.command ?? model.control.commandID.rawValue
     guard command != 0 else { return }
     var record = HICommand()
     record.attributes = 2 // kHICommandFromControl
@@ -226,7 +228,8 @@ func controlWasHit(_ control: OpaquePointer?, part: Int16, modifiers: UInt32) {
     var recordBytes = withUnsafeBytes(of: record) { Array($0) }
     // The control is the command's source, where the menu would be.
     recordBytes.replaceSubrange(8 ..< 8 + MemoryLayout<UInt>.size, with: bytes(of: model.address))
-    _ = target.sendThroughChain(EventReference(CommandEvent.make(command: recordBytes, time: currentEventTime())))
+    let receiver = segment?.toUserFocus == true ? EventDispatchTarget.userFocus : target
+    _ = receiver.sendThroughChain(EventReference(CommandEvent.make(command: recordBytes, time: currentEventTime())))
 }
 
 // MARK: Installing
