@@ -59,17 +59,13 @@ darwin_demangle() { xcrun swift-demangle "$@"; }
 darwin_nm() { local arch=$1; shift; xcrun nm -arch "$arch" "$@"; }
 else
 # One sysroot serves every platform; the target triple picks the platform.
-# Its headers name macOS's symbols (stat, not the x86 stat$INODE64, on
-# arm64) only when told that they are compiled for macOS.
-DARWIN_DEFINES="-DXNU_PLATFORM_MacOSX=1"
 darwin_sdk() { echo "$DARWIN_SYSROOT"; }
 darwin_sdk_version() {
     sed -n 's/.*"Version" *: *"\([0-9.]*\)".*/\1/p' "$DARWIN_SYSROOT/SDKSettings.json" | head -n 1
 }
 darwin_platform_path() { (cd "$DARWIN_SYSROOT/../../.." 2>/dev/null && pwd) || dirname "$DARWIN_SYSROOT"; }
-# Links go through ld64; compiles ignore the linker flag. Swift sees the C
-# library's reentrant functions (math.h's lgamma_r), which it offers in Swift.
-# Its resource directory holds clang's headers alone: the toolchain's own
+# Links go through ld64; compiles ignore the linker flag. Swift's
+# resource directory holds clang's headers alone: the toolchain's own
 # has Linux's module maps (Dispatch, CoreFoundation), which would take the
 # place of the sysroot's.
 darwin_swift_resources() {
@@ -84,15 +80,15 @@ darwin_swift_resources() {
 darwin_swiftc() {
     local platform=$1; shift
     swiftc -resource-dir "$(darwin_swift_resources)" -ld-path="$DARWIN_CCTOOLS/bin/ld" \
-        -Xcc "$DARWIN_DEFINES" -Xcc -D_REENTRANT $(darwin_cpu swift "$@") "$@"
+        $(darwin_cpu swift "$@") "$@"
 }
 darwin_clang() {
     local platform=$1; shift
-    clang --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $DARWIN_DEFINES $(darwin_cpu clang "$@") "$@"
+    clang --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $(darwin_cpu clang "$@") "$@"
 }
 darwin_clangxx() {
     local platform=$1; shift
-    clang++ --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $DARWIN_DEFINES $(darwin_cpu clang "$@") "$@"
+    clang++ --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $(darwin_cpu clang "$@") "$@"
 }
 darwin_find() {
     case $1 in
