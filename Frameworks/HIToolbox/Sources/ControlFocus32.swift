@@ -78,13 +78,14 @@ public func reverseKeyboardFocus(_ window: OpaquePointer?) -> Int16 {
     changeFocus(of: window) { list throws(MacError) in try list.advanceFocus(backwards: true) }
 }
 
-/// HandleControlKey: a key for a user pane's own procedure, or typed into
+/// HandleControlKey: a key for a user pane's own procedure or a program's
+/// definition, or typed into
 /// a clock's focused field, or, if its key filter lets it by, into an edit
 /// text control or a list box. The part that took it, or 0.
 @c(HandleControlKey)
 public func handleControlKey(_ control: OpaquePointer?, _ keyCode: Int16, _ character: Int16, _ modifiers: UInt16) -> Int16 {
     guard let model = controlModel(control) else { return 0 }
-    if model.control.kind == .userPane { return sendKey(to: model, keyCode: keyCode, character: character, modifiers: modifiers) }
+    if model.control.kind == .userPane || model.custom != nil { return sendKey(to: model, keyCode: keyCode, character: character, modifiers: modifiers) }
     guard model.takesKeys else { return 0 }
     var keyCode = keyCode, character = character, modifiers = modifiers
     if let filter = UnsafeRawPointer(bitPattern: model.keyFilter) {
