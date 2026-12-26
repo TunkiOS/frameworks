@@ -3,7 +3,7 @@ import CoreGraphics
 
 @objc @implementation
 extension UIPanGestureRecognizer {
-    @nonobjc private let pan = PanRecord()
+    @nonobjc fileprivate let pan = PanRecord()
 
     /// The fewest fingers that count; one by default, and kept as given, even zero.
     @objc var minimumNumberOfTouches: UInt {
@@ -17,7 +17,7 @@ extension UIPanGestureRecognizer {
         set { pan.maximum = newValue }
     }
 
-    /// The scroll kinds that drive the pan; kept, as scroll events do not reach recognizers.
+    /// The scroll kinds that drive the pan; none at first.
     @objc var allowedScrollTypesMask: UIScrollTypeMask {
         get { pan.scrollTypes }
         set { pan.scrollTypes = newValue }
@@ -28,7 +28,7 @@ extension UIPanGestureRecognizer {
         vector(windowTranslation, in: view)
     }
 
-    /// Makes the translation read as the given one from now on. With no finger down it changes nothing.
+    /// Makes the translation read as the given one from now on. With no finger down and no scroll going on it changes nothing.
     @objc(setTranslation:inView:) func setTranslation(_ translation: CGPoint, in view: UIView?) {
         guard numberOfTouches > 0 || state != .possible else { return }
         let wanted = windowVector(translation, in: view)
@@ -90,6 +90,31 @@ extension UIPanGestureRecognizer {
 }
 
 extension UIPanGestureRecognizer {
+    /// Starts following a scroll, which stays at the pointer's location in the window.
+    @nonobjc func scrollBegan(at location: CGPoint) {
+        guard state == .possible else { return }
+        pan.clear()
+        pan.start = location
+        record.lastCentroid = location
+    }
+
+    /// Goes on by a step of the scroll. Unlike fingers, the first step already begins the pan.
+    @nonobjc func scrollMoved(by delta: CGPoint, velocity: CGPoint) {
+        pan.adjust.x += delta.x
+        pan.adjust.y += delta.y
+        pan.velocity = velocity
+        switch state {
+        case .possible where delta != .zero: state = .began
+        case .began, .changed: state = .changed
+        default: break
+        }
+    }
+
+    /// The scroll is over.
+    @nonobjc func scrollEnded(cancelled: Bool) {
+        state = state == .began || state == .changed ? (cancelled ? .cancelled : .ended) : .failed
+    }
+
     /// The translation in window coordinates.
     @nonobjc fileprivate var windowTranslation: CGPoint {
         CGPoint(x: record.lastCentroid.x - pan.start.x + pan.adjust.x, y: record.lastCentroid.y - pan.start.y + pan.adjust.y)
