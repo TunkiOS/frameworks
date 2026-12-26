@@ -77,6 +77,22 @@ func eraseControl(_ model: ControlModel) {
     owner.invalidateContent(model.control.bounds)
 }
 
+/// Draws a compositing window's views where part of it needs it, and there
+/// only. A view's own procedure may dispose of others, or of the window.
+func drawViews(in area: Region, of owner: WindowModel) {
+    guard let port = windowPort(owner), let clip = NewRgn() else { return }
+    defer { DisposeRgn(clip) }
+    copyRegion(area, into: clip)
+    let window = OpaquePointer(bitPattern: owner.address), whole = owner.window.port.clipRegion
+    owner.window.port.clipRegion = whole.intersection(area)
+    defer { owner.window.port.clipRegion = whole }
+    for each in ControlRegistry.shared.views(in: area, of: owner.address) {
+        guard windowModel(window) === owner else { return }
+        guard controlModel(OpaquePointer(bitPattern: each.address)) === each else { continue }
+        inPort(port, clippedTo: clip) { draw(each, in: owner.window.port) }
+    }
+}
+
 @c(DrawControls)
 public func drawControls(_ window: OpaquePointer?) {
     guard let owner = windowModel(window) else { return }
