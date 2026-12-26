@@ -78,6 +78,8 @@ public final class ControlModel {
         self.window = window
         self.control = control
         self.procID = procID
+        // kControlUsesOwningWindowsFontVariant.
+        control.usesOwnersFont = variant & 8 != 0
     }
 
     /// GetControlVariant: the variation code, the definition ID's low four
@@ -382,6 +384,7 @@ public enum ControlDataTag {
 
     /// Whether a kind has any data tag here.
     public static func hasTags(_ kind: ControlKind?) -> Bool {
+        if hasFontStyle(kind) { return true }
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
              .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock, .scrollingText, .listBox:
@@ -392,6 +395,7 @@ public enum ControlDataTag {
     }
 
     public static func shape(of tag: UInt32, for kind: ControlKind?) -> Shape {
+        if tag == fontStyle { return hasFontStyle(kind) ? .fixed(size: ControlFontStyle.recordSize) : .unsupported }
         switch kind {
         case .staticText:
             if tag == text { return .bytes }
