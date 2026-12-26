@@ -121,7 +121,7 @@ public func changeViewAttributes(_ view: OpaquePointer?, _ set: UInt32, _ clear:
 public func setViewVisible(_ view: OpaquePointer?, _ visible: UInt8) -> Int32 { with(view) { _ in Int32(setControlVisibility(view, visible, 1)) } }
 
 @c(HIViewIsVisible)
-public func viewIsVisible(_ view: OpaquePointer?) -> UInt8 { isControlVisible(view) }
+public func viewIsVisible(_ view: OpaquePointer?) -> UInt8 { viewWindow(view) == nil ? 0 : isControlVisible(view) }
 
 @c(HIViewIsLatentlyVisible)
 public func viewIsLatentlyVisible(_ view: OpaquePointer?) -> UInt8 { controlModel(view)?.control.isVisible == true ? 1 : 0 }
