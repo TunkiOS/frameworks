@@ -464,6 +464,124 @@ enum {
     kHITransformSelected = 0x4000
 };
 
+#if !__LP64__
+
+/// Answers the view a view is in, or NULL.
+extern HIViewRef HIViewGetSuperview(HIViewRef inView);
+
+/// Answers the front view in a view, or NULL.
+extern HIViewRef HIViewGetFirstSubview(HIViewRef inView);
+
+/// Answers the back view in a view, or NULL.
+extern HIViewRef HIViewGetLastSubview(HIViewRef inView);
+
+/// Answers the view just behind a view in the same superview, or NULL.
+extern HIViewRef HIViewGetNextView(HIViewRef inView);
+
+/// Answers the view just in front of a view in the same superview, or NULL.
+extern HIViewRef HIViewGetPreviousView(HIViewRef inView);
+
+/// Answers how many views are directly in a view.
+extern CFIndex HIViewCountSubviews(HIViewRef inView);
+
+/// Gives a view in a view by its index, from 1 at the back.
+extern OSStatus HIViewGetIndexedSubview(HIViewRef inView, CFIndex inSubviewIndex, HIViewRef *outSubview);
+
+/// Gives the view with an ID, looking in a view and all in it.
+extern OSStatus HIViewFindByID(HIViewRef inStartView, HIViewID inID, HIViewRef *outView);
+
+/// Answers the window a view is in.
+extern WindowRef HIViewGetWindow(HIViewRef inView);
+
+/// Answers whether an address is a view's.
+extern Boolean HIViewIsValid(HIViewRef inView);
+
+/// Sets a view's ID.
+extern OSStatus HIViewSetID(HIViewRef inView, HIViewID inID);
+
+/// Gives a view's ID.
+extern OSStatus HIViewGetID(HIViewRef inView, HIViewID *outID);
+
+/// Sets the command a view sends.
+extern OSStatus HIViewSetCommandID(HIViewRef inView, UInt32 inCommandID);
+
+/// Gives the command a view sends.
+extern OSStatus HIViewGetCommandID(HIViewRef inView, UInt32 *outCommandID);
+
+/// Gives the signature and kind of a view.
+extern OSStatus HIViewGetKind(HIViewRef inView, HIViewKind *outViewKind);
+
+/// Answers the target of a view's events.
+extern EventTargetRef HIViewGetEventTarget(HIViewRef inView);
+
+/// Gives a view's attributes.
+extern OSStatus HIViewGetAttributes(HIViewRef inView, OptionBits *outAttrs);
+
+/// Sets some of a view's attributes and clears others.
+extern OSStatus HIViewChangeAttributes(HIViewRef inView, OptionBits inAttrsToSet, OptionBits inAttrsToClear);
+
+/// Shows or hides a view.
+extern OSStatus HIViewSetVisible(HIViewRef inView, Boolean inVisible);
+
+/// Answers whether a view and all it is in are shown.
+extern Boolean HIViewIsVisible(HIViewRef inView);
+
+/// Answers whether a view itself is shown, whatever it is in.
+extern Boolean HIViewIsLatentlyVisible(HIViewRef inView);
+
+/// Enables or disables a view.
+extern OSStatus HIViewSetEnabled(HIViewRef inView, Boolean inSetEnabled);
+
+/// Answers whether a view and all it is in are enabled, and whether only what it is in is not.
+extern Boolean HIViewIsEnabled(HIViewRef inView, Boolean *outIsLatentEnabled);
+
+/// Activates or deactivates a view.
+extern OSStatus HIViewSetActivated(HIViewRef inView, Boolean inSetActivated);
+
+/// Answers whether a view and all it is in are active, and whether only what it is in is not.
+extern Boolean HIViewIsActive(HIViewRef inView, Boolean *outIsLatentActive);
+
+/// Sets the part of a view that is drawn pressed.
+extern OSStatus HIViewSetHilite(HIViewRef inView, HIViewPartCode inHilitePart);
+
+/// Gives the part of a view with the keyboard focus.
+extern OSStatus HIViewGetFocusPart(HIViewRef inView, HIViewPartCode *outFocusPart);
+
+/// Answers whether a view or one in it has the keyboard focus.
+extern Boolean HIViewSubtreeContainsFocus(HIViewRef inSubtreeStart);
+
+/// Answers a view's value.
+extern SInt32 HIViewGetValue(HIViewRef inView);
+
+/// Sets a view's value.
+extern OSStatus HIViewSetValue(HIViewRef inView, SInt32 inValue);
+
+/// Answers a view's least value.
+extern SInt32 HIViewGetMinimum(HIViewRef inView);
+
+/// Sets a view's least value.
+extern OSStatus HIViewSetMinimum(HIViewRef inView, SInt32 inMinimum);
+
+/// Answers a view's greatest value.
+extern SInt32 HIViewGetMaximum(HIViewRef inView);
+
+/// Sets a view's greatest value.
+extern OSStatus HIViewSetMaximum(HIViewRef inView, SInt32 inMaximum);
+
+/// Answers how much of its content a view shows.
+extern SInt32 HIViewGetViewSize(HIViewRef inView);
+
+/// Sets how much of its content a view shows.
+extern OSStatus HIViewSetViewSize(HIViewRef inView, SInt32 inViewSize);
+
+/// Sets a view's text, or its title if it has none.
+extern OSStatus HIViewSetText(HIViewRef inView, CFStringRef inText);
+
+/// Copies a view's text, or its title; the caller releases it.
+extern CFStringRef HIViewCopyText(HIViewRef inView);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
