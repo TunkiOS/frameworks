@@ -115,7 +115,7 @@ public func fontBounds(_ font: OpaquePointer?, _ orientation: UInt32, _ glyphs: 
 @c(CTFontGetOpticalBoundsForGlyphs)
 public func fontOpticalBounds(_ font: OpaquePointer?, _ glyphs: UnsafePointer<UInt16>?, _ boxes: UnsafeMutablePointer<CGRect>?, _ count: Int, _ options: UInt) -> CGRect {
     guard let font = NativeFont.of(font)?.font, let glyphs, count > 0 else { return .zero }
-    return union(count, boxes) { GlyphBounds(left: 0, bottom: -font.descent, right: font.advance(glyphs[$0]), top: font.ascent) }
+    return union(count, boxes) { GlyphBounds(left: 0, bottom: -font.descent, right: font.isVertical ? font.verticalAdvance(glyphs[$0]) : font.advance(glyphs[$0]), top: font.ascent) }
 }
 
 /// How far glyphs' origins for text across are from those for text down.
