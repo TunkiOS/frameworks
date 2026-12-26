@@ -27,6 +27,8 @@ through that public API.
 | `NSShadow` | offset, blur, color, equality, description, archiving, `set` |
 | `NSStringDrawingContext` | the smallest scale allowed, and the scale and bounds of the last measuring or drawing |
 | `NSAdaptiveImageGlyph` | the class and its members; no content makes a glyph (see below) |
+| `NSAdaptiveImageGlyphAttributeName` | the one constant kept here, since SwiftUICore links it (see below) |
+| `NSTextGraphicsContextProvider` | private to the system; the class that answers for colors and contexts, named once in a process, and making a context the current one |
 | `NSTextList` | the markers of every numbering and bullet format, copying, archiving |
 | `NSTextBlock`, `NSTextTable`, `NSTextTableBlock` | sizes, edge widths, colors, cells, AppKit's layout rectangles and background, copying, archiving |
 | `NSTextAttachment` | data, type, file, picture, bounds, AppKit's cell, the room taken on a line, archiving |
@@ -70,7 +72,8 @@ CollectionViewCore as libraries AppKit and UIKitCore re-export.
 
 Both list it in `Dependencies` and `Reexports`, so each is linked to it and
 re-exports it: a program linked to either finds the classes there, as with
-the SDK. Neither imports this framework's headers. Each declares the classes
+the SDK. SwiftUICore links it too, which is how it has the text classes without
+linking a kit. Neither kit imports this framework's headers. Each declares the classes
 in its own public headers, with its own enumerations and color class, and
 this framework's headers declare the same members with plain integers and
 `id`, so the two agree on every selector and type encoding.
@@ -99,7 +102,13 @@ untouched (`Sources/NSParagraphStyleBlocks.m`).
   classes lay text out with engines in `AppKitPrivate` and `UIKitPrivate`,
   which would have to come here with them. The
   constants (`NSParagraphStyleAttributeName`, `NSShadowAttributeName` and
-  the rest) stay in AppKit and UIKit too.
+  the rest) stay in AppKit and UIKit too, but for
+  `NSAdaptiveImageGlyphAttributeName`, which SwiftUICore links and which is
+  here for it. Both kits re-export it.
+- String drawing in this repository's kits does not ask
+  `NSTextGraphicsContextProvider` for its contexts. The color class it falls
+  back to was observed on macOS and Mac Catalyst (`NSColor` in both), not on
+  iOS, where it answers `UIColor`.
 - The collection layouts and the diffable snapshot are in
   [CollectionViewCore](../CollectionViewCore/README.md), and the constraint
   and its anchors in [CoreAutoLayout](../CoreAutoLayout/README.md).
