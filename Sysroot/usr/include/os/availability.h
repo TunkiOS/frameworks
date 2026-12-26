@@ -10,6 +10,8 @@
 #define API_UNAVAILABLE(...) __API_UNAVAILABLE(__VA_ARGS__)
 #define API_DEPRECATED(why, ...) __API_DEPRECATED(why, __VA_ARGS__)
 #define API_DEPRECATED_WITH_REPLACEMENT(other, ...) __API_DEPRECATED_WITH_REPLACEMENT(other, __VA_ARGS__)
+#define API_OBSOLETED(why, ...) __API_OBSOLETED(why, __VA_ARGS__)
+#define API_OBSOLETED_WITH_REPLACEMENT(other, ...) __API_OBSOLETED_WITH_REPLACEMENT(other, __VA_ARGS__)
 
 /* The same for every declaration between a beginning and an end, which nest:
  * API_AVAILABLE_BEGIN(macos(10.15)) ... API_AVAILABLE_END. They are clang's
