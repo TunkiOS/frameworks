@@ -21,18 +21,26 @@ extension UIBarItem {
     @nonobjc final var enabledValue = true
     @objc(enabled) var isEnabled: Bool {
         @objc(isEnabled) get { enabledValue }
-        set { enabledValue = newValue }
+        set { enabledValue = newValue; itemChanged() }
     }
+    /// The bar that shows the item, which follows its changes.
+    @nonobjc final weak var holder: UIView?
     /// The title shown.
-    @objc var title: String?
+    @objc var title: String? {
+        didSet { itemChanged() }
+    }
     /// The image shown.
-    @objc var image: UIImage?
+    @objc var image: UIImage? {
+        didSet { itemChanged() }
+    }
     /// The image for compact bars.
     @objc var landscapeImagePhone: UIImage?
     /// The image for the large content viewer.
     @objc var largeContentSizeImage: UIImage?
     /// Insets for the image.
-    @objc var imageInsets = UIEdgeInsets()
+    @objc var imageInsets = UIEdgeInsets() {
+        didSet { itemChanged() }
+    }
     /// Insets for the compact image.
     @objc var landscapeImagePhoneInsets = UIEdgeInsets()
     /// Insets for the large content image.
@@ -43,6 +51,7 @@ extension UIBarItem {
     /// Keeps the attributes for exactly this state; nil removes them.
     @objc(setTitleTextAttributes:forState:) func setTitleTextAttributes(_ attributes: [NSAttributedString.Key: Any]?, for state: UIControl.State) {
         titleAttributes[state.rawValue] = attributes
+        itemChanged()
     }
 
     /// The attributes kept for exactly this state.
