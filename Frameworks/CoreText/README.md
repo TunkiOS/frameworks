@@ -61,6 +61,10 @@ Swift declarations:
 - Line height and text alignment as attributes of `AttributedString`.
 - Adaptive image glyphs of `AttributedString`, and their conversions to and from
   `CTAdaptiveImageGlyph`, a class no public header declares.
+- 20 functions and 54 constants that no public header declares and SwiftUICore
+  binds (`Sources/InterfaceFonts.swift`, `Sources/PrivateConstants.m`): the
+  sizes and fonts of styles of text, what descriptors say of themselves, and
+  the languages whose letters need taller lines.
 
 `Scripts/test-coretext.sh` runs the same tests against the system's Core Text
 and this one. Both draw with the system's Core Graphics there.
@@ -135,10 +139,20 @@ Fonts:
 - A number of a character collection counts only in fonts whose glyphs are
   numbered by that collection, not in those that would need a map from it.
 - No font is downloaded or activated, and assets of a bundle have no fonts.
+- Fonts of styles of text have the plain, monospaced and compact designs. The
+  rounded, serif and soft ones are drawn in the plain one, the compact ones among
+  them in the compact one. A slanted or bold one keeps its style's name, where the
+  system's is of a style for that. One made for bold text says that it is bold,
+  and so do a Mac's second captions that they are medium, where the system's
+  say that they are regular.
+- `CTFontGetLanguageAwareOutsets` never has outsets to tell. The system's come
+  from no metrics a font has. The characters of
+  `CTFontCopySystemUIFontExcessiveLineHeightCharacterSet` are the letters of the
+  languages above, marks and emoji; the system's set has more.
 - `CTRunGetPositionsPtr` and its like give what they are asked for where the
   system's may give nothing.
 
-Other exports no public header declares are missing, and are listed in
+The other exports no public header declares are missing, and are listed in
 [ABI-UNDOCUMENTED.md](../../docs/ABI-UNDOCUMENTED.md).
 
 The framework is built for macOS and Mac Catalyst. For iOS the font libraries
