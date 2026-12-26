@@ -234,6 +234,7 @@ extension UIViewController {
     @nonobjc func beginAppearance(_ animated: Bool) {
         loadViewIfNeeded()
         viewWillAppear(animated)
+        updateUnavailableContentIfNeeded()
         for child in _compatAppearingChildren() where !child.state.appeared { child.beginAppearance(animated) }
     }
 
