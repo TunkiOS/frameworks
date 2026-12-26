@@ -1,0 +1,12 @@
+[
+  {
+    "module": "SwiftUI",
+    "platforms": ["iOS", "iOS_sim", "tvOS", "tvOS_sim"],
+    "install_name": "/System/Library/Frameworks/SwiftUI.framework/SwiftUI"
+  },
+  {
+    "module": "SwiftUI",
+    "platforms": ["macCatalyst"],
+    "install_name": "/System/iOSSupport/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI"
+  }
+]
