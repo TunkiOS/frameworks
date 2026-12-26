@@ -22,7 +22,25 @@ typedef int16_t (*CountResourcesProc)(uint32_t);
 typedef void (*GetResInfoProc)(Handle, int16_t *, uint32_t *, unsigned char *);
 typedef int16_t (*HomeResFileProc)(Handle);
 
+typedef void *Collection;
+typedef Collection (*NewCollectionProc)(void);
+typedef void (*CollectionProc)(Collection);
+typedef int32_t (*CountCollectionProc)(Collection);
+typedef int16_t (*AddCollectionItemProc)(Collection, uint32_t, int32_t, int32_t, const void *);
+typedef int16_t (*GetCollectionItemProc)(Collection, uint32_t, int32_t, int32_t *, void *);
+typedef int16_t (*CollectionHandleProc)(Collection, Handle);
+typedef int16_t (*FlattenProc)(int32_t, void *, void *);
+typedef void *(*NewFlattenProc)(FlattenProc);
+typedef int16_t (*FlattenCollectionProc)(Collection, void *, void *);
+
 static int failures = 0;
+
+static int32_t flattenedLength = 0;
+static int16_t countBytes(int32_t size, void *data, void *refCon) {
+    (void)data;
+    flattenedLength += size;
+    return refCon == &flattenedLength ? 0 : -1;
+}
 
 static void expect(int ok, const char *what) {
     if (!ok) {
@@ -146,6 +164,42 @@ int main(int argc, char **argv) {
     }
     expect(countResources(0x54455854) == 1, "CountResources");
     expect(getResource(0x54455854, 999) == NULL && resError() == -192, "a missing resource is resNotFound");
+
+    // Collections: items under a tag and an ID, and their flattened form,
+    // which is big-endian on both machines.
+    NewCollectionProc newCollection = (NewCollectionProc)dlsym(core, "NewCollection");
+    CollectionProc disposeCollection = (CollectionProc)dlsym(core, "DisposeCollection");
+    CountCollectionProc countItems = (CountCollectionProc)dlsym(core, "CountCollectionItems");
+    AddCollectionItemProc addItem = (AddCollectionItemProc)dlsym(core, "AddCollectionItem");
+    GetCollectionItemProc getItem = (GetCollectionItemProc)dlsym(core, "GetCollectionItem");
+    CollectionHandleProc flattenToHandle = (CollectionHandleProc)dlsym(core, "FlattenCollectionToHdl");
+    CollectionHandleProc unflatten = (CollectionHandleProc)dlsym(core, "UnflattenCollectionFromHdl");
+    NewFlattenProc newFlatten = (NewFlattenProc)dlsym(core, "NewCollectionFlattenUPP");
+    FlattenCollectionProc flatten = (FlattenCollectionProc)dlsym(core, "FlattenCollection");
+    expect(newCollection && disposeCollection && countItems && addItem && getItem && flattenToHandle && unflatten && newFlatten && flatten,
+           "the Collection Manager's functions are found");
+    if (failures) return 1;
+    const uint32_t tag = 0x76616C75; // 'valu'
+    Collection collection = newCollection(), read = newCollection();
+    int16_t value = 0x1234;
+    int32_t size = sizeof value;
+    expect(addItem(collection, tag, 0, sizeof value, &value) == 0 && addItem(collection, tag, 7, 3, "odd") == 0
+           && countItems(collection) == 2, "AddCollectionItem");
+    value = 0;
+    expect(getItem(collection, tag, 0, &size, &value) == 0 && size == 2 && value == 0x1234, "GetCollectionItem");
+    expect(getItem(collection, tag, 9, NULL, NULL) == -5751, "a missing item is collectionItemNotFoundErr");
+    Handle flat = newHandle(0);
+    static const unsigned char start[12] = { 0, 1, 0, 0, 0x40, 0, 0, 0, 0, 0, 0, 2 };
+    expect(flattenToHandle(collection, flat) == 0 && getHandleSize(flat) == 62 && memcmp(*flat, start, sizeof start) == 0,
+           "FlattenCollectionToHdl");
+    expect(flatten(collection, newFlatten(countBytes), &flattenedLength) == 0 && flattenedLength == 62, "FlattenCollection calls its procedure");
+    char bytes[4] = {0};
+    size = sizeof bytes;
+    expect(unflatten(read, flat) == 0 && countItems(read) == 2 && getItem(read, tag, 7, &size, bytes) == 0 && size == 3
+           && memcmp(bytes, "odd", 3) == 0, "UnflattenCollectionFromHdl");
+    disposeHandle(flat);
+    disposeCollection(read);
+    disposeCollection(collection);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");
