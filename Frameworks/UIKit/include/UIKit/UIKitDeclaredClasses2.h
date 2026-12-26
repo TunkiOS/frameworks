@@ -5,10 +5,6 @@
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wnullability-completeness"
 
-@interface UIWindow (UIKitDeclared)
-@property (nonatomic, strong, readonly) UILayoutGuide<UILayoutGuideAspectFitting> *safeAreaAspectFitLayoutGuide API_AVAILABLE(ios(16.0), macCatalyst(16.0));
-@end
-
 NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) NS_SWIFT_SENDABLE API_AVAILABLE(ios(18.2), macCatalyst(18.2)) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
 @property (nonatomic, copy, nullable) void (^completionHandler)(void) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @property (nonatomic, readonly) CGFloat delay API_AVAILABLE(ios(18.2), macCatalyst(18.2));
