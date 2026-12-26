@@ -1,0 +1,32 @@
+CFBridgingRelease: 3 in the pool, 2 after it
+CFBridgingRetain: 3
+byte order: 1 1
+NSSwapped: 3f800000 3ff0000000000000
+NSSwap big: 803f f03f
+NSSwap little: 3f800000 3ff0000000000000
+CFSwapped: 803f f03f
+back: 1.5 2.5
+integers: 3412 78563412 123456789abcdef 100000000000000
+surrogates: 1 d83d de00, 0 41, 1f600
+not pairs: 11841 110000 fca02400
+no pair: 0 0 7, null: 1 0
+far past: 0 ffff
+are surrogates: 1 0 1 0
+inline buffer: 4008455196, outside it 0 0
+inline buffer, both ways: 3443210772
+no such key
+key 1
+key 1
+default
+nor this one
+NSDecimalIsNotANumber: 1 0
+notification flags: 800 40000 5000000
+ranges: 0 1 0 5 0
+to the end: 0 0 1 1
+rectangles: 1 2.5 4 2 4 6
+MIN, MAX, ABS: 2 4 2.5, 1 evaluated once: 1
+MIN, MAX of no number: 1 nan nan 1
+names: 1 20 1 4 1 9 4 3
+void fails(int) in foundation.m, 1
+NSInternalInconsistencyException: code 4
+NSInternalInconsistencyException: Invalid parameter not satisfying: 1 == 2
