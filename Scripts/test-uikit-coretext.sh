@@ -2,6 +2,9 @@
 # Runs this repository's UIKit over its Core Text, on Mac Catalyst: UIKit's own tests, over the system's Core Text and
 # over this one, and Frameworks/CoreText/Tests/Integration/UIKitFontBridgingABI.m, over the system's two frameworks and
 # this repository's two.
+# The UIKit built here is over this repository's AppKit on Catalyst, so this is also where
+# Frameworks/UIKit/Tests/CatalystToolbarAdditions.m, what UIKit adds to AppKit's toolbar and Touch Bar classes, is run
+# with this repository's two frameworks (Scripts/test-appkit-catalyst.sh runs the same file with the system's two).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
@@ -18,7 +21,7 @@ for name in CoreText UIKit; do
         Scripts/build-implemented-framework.sh "$name" "$out/$name" >/dev/null
 done
 # Programs of before must not be run in place of ones that don't compile.
-rm -rf "$out/UIKit/UIKitTests" "$out/BridgingSDK" "$out/BridgingABI" "$out/ours"
+rm -rf "$out/UIKit/UIKitTests" "$out/UIKit/CatalystToolbarAdditions" "$out/BridgingSDK" "$out/BridgingABI" "$out/ours"
 mkdir -p "$out/ours"
 darwin_swiftc macosx -target "$target" -sdk "$sdk" -swift-version 5 -F "$out/UIKit" -I "$out/UIKit/.package-modules" \
     -I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include" \
@@ -30,6 +33,13 @@ darwin_clang macosx -target "$target" -isysroot "$sdk" -isystem "$support/usr/in
 link=(-target "$target" -isysroot "$sdk" "$out/UIKitFontBridgingABI.o" -framework UIKit -framework CoreText -framework CoreGraphics -framework Foundation)
 darwin_clang macosx -iframework "$support/System/Library/Frameworks" "${link[@]}" -o "$out/BridgingSDK"
 darwin_clang macosx -F "$out/UIKit" -F "$out/CoreText" "${link[@]}" -Xlinker -rpath -Xlinker @executable_path -o "$out/ours/BridgingABI"
+darwin_clang macosx -target "$target" -isysroot "$sdk" -isystem "$support/usr/include" -F "$out/UIKit" -iframework "$support/System/Library/Frameworks" \
+    -fobjc-arc -w Frameworks/UIKit/Tests/CatalystToolbarAdditions.m -framework UIKit -framework AppKit -framework Foundation \
+    -Xlinker -rpath -Xlinker @executable_path -o "$out/UIKit/CatalystToolbarAdditions"
+for ours_framework in UIKit AppKit; do
+    otool -L "$out/UIKit/CatalystToolbarAdditions" | grep -q "@rpath/$ours_framework.framework/$ours_framework" ||
+        { echo "CatalystToolbarAdditions isn't linked to this repository's $ours_framework" >&2; exit 1; }
+done
 wait "$tests"
 
 # A program finds the frameworks beside it.
@@ -44,9 +54,24 @@ done
 for binary in BridgingABI UIKit.framework/UIKit QuartzCorePrivate.framework/QuartzCorePrivate; do
     otool -L "$out/ours/$binary" | grep -q "$ours" || { echo "$binary isn't linked to this repository's Core Text" >&2; exit 1; }
 done
+# The system's frameworks in these programs are given this repository's copies of the frameworks under AppKit
+# and UIKit (Scripts/darwin-toolchain.sh).
+shared=$(darwin_shared_frameworks "$out/UIKit")
+shared_ours=$(darwin_shared_frameworks "$out/ours")
+echo "CatalystToolbarAdditions, with this repository's UIKit and AppKit:"
+# The runtime names each class that two loaded images implement. Those a system framework has brought in as well
+# are not what is tested here. Those this repository's AppKit and UIKit both implement are the shared classes that
+# still have two implementations (see UIKit's README): they are counted, not hidden.
+warnings=$out/CatalystToolbarAdditions.stderr
+status=0
+DYLD_FRAMEWORK_PATH=$shared "$out/UIKit/CatalystToolbarAdditions" 2> "$warnings" || status=$?
+grep -v '^objc\[' "$warnings" >&2 || true
+twice=$(grep '^objc\[' "$warnings" | grep -c "is implemented in both .*$out/UIKit/.* and .*$out/UIKit/" || true)
+echo "The runtime names $twice classes that this repository's AppKit and its UIKit both implement in that process"
+[ "$status" -eq 0 ] || exit "$status"
 echo "UIKit's tests, over the system's Core Text:"
-"$out/UIKit/UIKitTests"
+DYLD_FRAMEWORK_PATH=$shared "$out/UIKit/UIKitTests"
 echo "UIKit's tests, over this repository's Core Text:"
-"$out/ours/UIKitTests"
+DYLD_FRAMEWORK_PATH=$shared_ours "$out/ours/UIKitTests"
 "$out/BridgingSDK"
-"$out/ours/BridgingABI"
+DYLD_FRAMEWORK_PATH=$shared_ours "$out/ours/BridgingABI"
