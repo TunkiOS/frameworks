@@ -32,6 +32,7 @@ extension UINavigationController {
     /// under its bars, or has an opaque one, has its view placed below them (NavigationBarScrollingTests).
     @nonobjc func layoutBars() {
         guard let container = viewIfLoaded, let shown = nav.displayed, !nav.following.layingOut else { return }
+        hideBarsForHeight()
         nav.following.layingOut = true
         defer { nav.following.layingOut = false }
         let bar = navigationBar, item = shown.navigationItem, around = container.safeAreaInsets, bounds = container.bounds
