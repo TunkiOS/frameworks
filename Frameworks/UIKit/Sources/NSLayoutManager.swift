@@ -181,7 +181,7 @@ extension NSLayoutManager {
         return TextLineRoom(height: CGFloat(room.height) + (usesFontLeading ? leading : 0), baseline: CGFloat(room.ascent), ascent: ascent, descent: descent)
     }
 
-    @nonobjc private final func layout() -> TextLayoutResult {
+    @nonobjc final func layout() -> TextLayoutResult {
         if let layoutCache { return layoutCache }
         let result = TextLayoutResult()
         layoutCache = result
@@ -253,11 +253,14 @@ extension NSLayoutManager {
         return rect.isNull ? .zero : rect
     }
 
+    /// The characters of each line and where it starts and ends from top to bottom.
+    @nonobjc final func lineRanges() -> [(range: NSRange, top: CGFloat, bottom: CGFloat)] { layout().fragments.map { ($0.range, $0.used.minY, $0.used.maxY) } }
+
     /// The lines of a container that string drawing with blocks in the text shows, and their room from the corner: those that
     /// start above the bottom, the first in any case, and at most a number of them (0 for any).
     /// QUIRK: a block counts with its layers and its width only where all of its lines are shown; observed with `boundingRect`,
     /// the bounds of a drawing context and labels on Mac Catalyst 27.0, pinned by runTextBlockLayoutTests.
-    @nonobjc final func blockText(in container: NSTextContainer, bottom: CGFloat, lines: Int) -> (glyphs: NSRange, size: CGSize) {
+    @nonobjc final func blockText(in container: NSTextContainer, bottom: CGFloat, lines: Int, isCut: Bool = false) -> (glyphs: NSRange, size: CGSize) {
         let l = layout()
         guard let index = containers.firstIndex(of: container) else { return (NSRange(location: 0, length: 0), .zero) }
         let mine = l.fragments.filter { $0.container == index }
@@ -265,10 +268,10 @@ extension NSLayoutManager {
         let shown = mine.prefix(max(count, 1))
         guard let first = shown.first, let last = shown.last else { return (NSRange(location: 0, length: 0), .zero) }
         let glyphs = NSRange(location: first.range.location, length: NSMaxRange(last.range) - first.range.location)
-        let blocks = l.frames.filter { $0.frame.page == index && $0.frame.depth == 0 && NSIntersectionRange($0.characters, glyphs).length == $0.characters.length }
+        let blocks = l.frames.filter { $0.frame.page == index && $0.frame.depth == 0 && NSIntersectionRange($0.characters, glyphs).length == $0.characters.length && !(isCut && NSMaxRange($0.characters) == NSMaxRange(glyphs)) }
         let hasTable = blocks.contains { if case .table = $0.frame.owner { return true } else { return false } }
         var used = shown.reduce(CGRect.null) { $0.union($1.used) }
-        if shown.count == l.fragments.count {
+        if shown.count == l.fragments.count, !isCut {
             used = used.union(l.outerFrames(in: index))
             if let extra = l.extra, extra.container == index { used = used.union(extra.used) }
         }
@@ -389,6 +392,57 @@ extension NSLayoutManager {
         }
     }
 
+    /// One rectangle of a selection.
+    struct SelectionPart {
+        var rect: CGRect
+        /// Whether it holds the first and the last of the glyphs selected.
+        var holdsStart = false, holdsEnd = false
+        /// Whether its paragraph runs right to left.
+        var rightToLeft = false
+    }
+
+    /// What a selection of glyphs covers in a container, line by line and on each from left to right: one rectangle for
+    /// all the glyphs that are next to each other on the line.
+    /// QUIRK: on a line with text that runs right to left TextKit 2 gives the room beside the text a break is selected with
+    /// a rectangle of its own, and TextKit 1 one with the text next to it. Observed with `selectionRects(for:)` and
+    /// `enumerateEnclosingRects(forGlyphRange:withinSelectedGlyphRange:in:using:)` on Mac Catalyst 27.0, pinned by
+    /// runSelectionPartTests.
+    @nonobjc final func selectionParts(forGlyphRange glyphRange: NSRange, in container: NSTextContainer) -> [[SelectionPart]] {
+        guard let index = containers.firstIndex(of: container) else { return [] }
+        let padding = container.lineFragmentPadding
+        let mine = layout().fragments.filter { $0.container == index && NSIntersectionRange($0.range, glyphRange).length > 0 }
+        return zip(mine, lineBounds(forGlyphRange: glyphRange, in: container)).enumerated().map { n, line in
+            let (f, whole) = line, isFirst = n == 0, isLast = n == mine.count - 1
+            let textEnd = NSMaxRange(f.range) - f.breakLength
+            let from = max(glyphRange.location, f.range.location), to = min(NSMaxRange(glyphRange), NSMaxRange(f.range))
+            guard f.hasRightToLeftText, f.truncation == nil, from < textEnd else {
+                return [SelectionPart(rect: whole, holdsStart: isFirst, holdsEnd: isLast, rightToLeft: f.rightToLeft)]
+            }
+            let all = f.span(of: NSRange(location: f.range.location, length: textEnd - f.range.location))
+            let edges = (left: f.rect.minX + padding, right: f.rect.maxX - padding), hasBreak = to > textEnd
+            var spans = f.spans(of: NSRange(location: from, length: min(to, textEnd) - from))
+            if !isFirst, from == f.range.location, !(f.rightToLeft && measuresAsTextKit2) {
+                spans.append(f.rightToLeft ? (all.right, edges.right) : (edges.left, all.left))
+            }
+            var rest: (left: CGFloat, right: CGFloat)?
+            if !isLast || hasBreak {
+                let beside = f.rightToLeft ? (left: edges.left, right: all.left) : (left: all.right, right: edges.right)
+                if measuresAsTextKit2, hasBreak { rest = beside } else { spans.append(beside) }
+            }
+            spans = TextFragment.joined(spans)
+            if let rest, rest.right > rest.left { f.rightToLeft ? spans.insert(rest, at: 0) : spans.append(rest) }
+            func holds(_ span: (left: CGFloat, right: CGFloat), _ character: Int) -> Bool {
+                if character >= textEnd { return f.rightToLeft ? span.left == spans.first?.left : span.right == spans.last?.right }
+                let place = f.ends(of: character), middle = (place.left + place.right) / 2
+                return middle >= span.left && middle <= span.right
+            }
+            return spans.map { span in
+                SelectionPart(rect: CGRect(x: span.left, y: f.rect.minY, width: span.right - span.left, height: f.rect.height),
+                              holdsStart: isFirst && holds(span, from), holdsEnd: isLast && holds(span, to - 1), rightToLeft: f.rightToLeft)
+            }
+        }
+    }
+
     @objc(glyphRangeForBoundingRect:inTextContainer:) func glyphRange(forBoundingRect bounds: CGRect, in container: NSTextContainer) -> NSRange {
         guard let index = containers.firstIndex(of: container) else { return NSRange(location: 0, length: 0) }
         let hit = layout().fragments.filter { $0.container == index && $0.rect.intersects(bounds) }
@@ -464,7 +518,17 @@ extension NSLayoutManager {
                     if f.rightToLeft { left = min(left, f.rect.minX + padding) } else { right = max(right, f.rect.maxX - padding) }
                 }
                 context.setFillColor(color.cgColor)
-                context.fill(CGRect(x: origin.x + left, y: origin.y + f.rect.minY, width: right - left, height: f.rect.height))
+                // Text of both directions can leave room between its parts.
+                var spans = f.spans(of: run)
+                if spans.count < 2 { spans = [(left, right)] } else {
+                    if left < spans[0].left { spans[0].left = left }
+                    if right > spans[spans.count - 1].right { spans[spans.count - 1].right = right }
+                }
+                // QUIRK: a pixel the background reaches is filled whole; observed on Mac Catalyst 27.0, pinned by runSelectionPartTests.
+                for span in spans {
+                    let part = CGRect(x: origin.x + span.left, y: origin.y + f.rect.minY, width: span.right - span.left, height: f.rect.height)
+                    context.fill(context.convertToUserSpace(context.convertToDeviceSpace(part).insetBy(dx: 0.001, dy: 0.001).integral))
+                }
             }
         }
     }
@@ -479,10 +543,10 @@ extension NSLayoutManager {
             drawnAttributes(changed)
             drawn = changed
         }
-        let whole = attachments.making(roomIn: textKitPrepared(drawn))
+        let whole = layout().standing(in: textKitPrepared(drawn))
         let typesetter = CTTypesetterCreateWithAttributedString(whole)
         var text = TextLayout()
-        for f in layout().fragments where NSIntersectionRange(f.range, glyphsToShow).length > 0 && f.range.length > f.breakLength {
+        for f in layout().fragments where NSIntersectionRange(f.range, glyphsToShow).length > 0 && f.range.length > f.breakLength && !f.isEmptyStrip {
             text.lines.append(TextLine(line: f.drawn(from: whole, typesetter), x: f.rect.minX + f.origin.x, top: f.used.minY, ascent: f.ascent, descent: f.descent.rounded(),
                                        height: f.height, width: f.used.width))
         }
