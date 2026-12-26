@@ -48,8 +48,7 @@ FOUNDATION_EXPORT
 @interface NSURLConnection (NSURLConnectionQueuedLoading)
 + (void)sendAsynchronousRequest:(NSURLRequest *)request
                           queue:(NSOperationQueue *)queue
-              completionHandler:(void (^)(NSURLResponse *_Nullable response, NSData *_Nullable data, NSError *_Nullable error))done
-    NS_SWIFT_DISABLE_ASYNC;
+              completionHandler:(void (^)(NSURLResponse *_Nullable response, NSData *_Nullable data, NSError *_Nullable error))done;
 @end
 
 /* What every delegate may answer, */
