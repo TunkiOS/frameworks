@@ -587,8 +587,10 @@ What the library must keep to:
   calls it on Mac Catalyst 27.0). Updates are not animated, and the completion
   of `performBatchUpdates:completion:` is called at once. In a table or
   collection view with `isSpringLoaded`, a drag held over a row or item
-  highlights and then selects it (`SpringLoadedLists.swift`); that it selects
-  is our reading, as activation could not be observed.
+  highlights and then selects it (`SpringLoadedLists.swift`), also while the
+  finger is still; that it selects is our reading, as activation could not be
+  observed. Rows can be dragged and dropped, scroll while held at the edge, and
+  have focus ("Dragging, dropping and focus" below).
 - `UICollectionView`, `UICollectionViewCell`, `UICollectionReusableView`,
   `UICollectionViewLayout`, `UICollectionViewLayoutAttributes` and
   `UICollectionViewFlowLayout`: sections and items from the data source, the
@@ -600,8 +602,8 @@ What the library must keep to:
   runs on the main queue's next turn, as observed. Cells of a flow layout
   with an `estimatedItemSize` size themselves, headers and footers can be
   pinned, and the prefetching data source is told what is ahead and what no
-  longer is (`PrefetchWindow.swift` in UIKitPrivate). Not written: reuse of
-  decoration views, and drag and drop.
+  longer is (`PrefetchWindow.swift` in UIKitPrivate). Items can be dragged,
+  dropped and focused as rows can. Not written: reuse of decoration views.
 - `UICollectionViewCompositionalLayout` and its description classes
   (`NSCollectionLayoutSection`, `…Group`, `…Item`, `…Dimension`, `…Size`,
   `…Spacing`, `…EdgeSpacing`, `…Anchor`, `…SupplementaryItem`,
@@ -887,9 +889,10 @@ What the library must keep to:
   conversion uses the view's window; a view in no window keeps its
   coordinates.
 - Interactions: drag and drop within the process. `UIDragInteraction`,
-  `UIDropInteraction`, `UIDragItem` and the session protocols run a drag a
-  platform layer drives (`_compatBeginDragAtLocation:`,
-  `_compatMoveDragToLocation:`, `_compatDropDrag`): the source's items, the
+  `UIDropInteraction`, `UIDragItem` and the session protocols run a drag that
+  begins with a long press on the source, or that a platform layer drives
+  (`_compatBeginDragAtLocation:`, `_compatMoveDragToLocation:`,
+  `_compatDropDrag`): the source's items, the lift and its previews, the
   drop targets found by hit-testing with their enter, update, exit, perform,
   conclude and end calls, the operation a proposal resolves to, and object
   loading from the dropped items. `UISpringLoadedInteraction` activates a
@@ -1006,14 +1009,11 @@ What the library must keep to:
   Standing in for what cannot be done here: `UITextLoupeSession` begins no
   session, `UIWritingToolsCoordinator.isWritingToolsAvailable` is NO and the
   coordinator stays inactive, starts no text effects and shows no grammar
-  suggestions, text views install no drag or drop
-  interaction, searches run at once on
-  the main thread, the assistant item has none of the system's shortcut
+  suggestions, searches run at once on the main thread, the assistant item has none of the system's shortcut
   groups, `UITextFormattingViewController` shows an
   empty view, `NSAdaptiveImageGlyph` accepts no content (its format is not
   published), and RTF, RTFD, HTML and web archive documents end in an
-  error. Not written: `UITextDropProposal` (it builds on the drag and drop
-  classes).
+  error.
 
 ## Declared, not written
 
@@ -1295,11 +1295,54 @@ command, a command of the main menu, typing into a plain `UIKeyInput`. On Mac
 Catalyst the menu bar takes its shortcuts before the program sees the key; here,
 as on iOS, the responder chain comes first. A held key repeats.
 
+At a focused row or item Return does what a tap does, and Space only selects or
+deselects. Taps and Return also perform the primary action
+(`tableView:performPrimaryActionForRowAtIndexPath:` and the collection view's).
+
 Focus moves by those keys and by requests, and once something has it, along with
 the first responder. A trackpad's scroll stays with the window it began in. How the keys and the focus values
 behave was observed on Mac Catalyst 27.0; the way focus, hovering and scrolling
 move follows the documentation, since a program cannot make those events there,
 and the system moves focus only in the program in front.
+
+## Dragging, dropping and focus
+
+A long press on a view with an enabled `UIDragInteraction` lifts it and the drag
+follows the finger to the drop interactions under it in the window it began in.
+Taps of other fingers add items, and no gesture of theirs calls the drag off. A
+program can keep a drop session, or a list's coordinator, and read and load its
+items after the drop. What repeats while the finger is still (scrolling at an
+edge, a spring-loaded row about to open) runs as the application's time goes on
+(`_compatAdvanceTimeTo:`). How long the lift takes, how fast an edge scrolls and
+how small the preview gets are our choice: nothing documents them, and a program
+cannot make touches on the system it was compared with.
+
+Tables and collection views (`ListDragAndDrop.swift`, `TableDragAndDrop.swift`,
+`CollectionDragAndDrop.swift`) drag the row their drag delegate gives items for
+(the other selected rows do not come along by themselves), and drop through a
+coordinator, whose items land in rows, in rectangles or in placeholders until
+their data has loaded. Placeholders at one place come in in the order they were
+added, whichever is committed first. (On Mac Catalyst 27.0 a collection view
+does not keep that order when a middle one of three or more is committed first;
+a table does.) A list without a drop delegate takes no drops.
+
+Text fields and text views (`TextDragAndDrop.swift`) drag their selection, and
+move it within the view, copy it elsewhere, or insert what is dropped, as their
+`textDragDelegate` and `textDropDelegate` say. `UITextDropProposal` chooses what
+the text replaces. Text that takes time to load goes in where it was dropped,
+also when the dragged text was taken out before it. What the delegates are
+asked, and with what, was observed on Mac Catalyst 27.0.
+
+Cells of tables and collection views can have focus (`ListFocus.swift`). The
+arrows go on to rows out of sight, which the list scrolls to; a focused cell
+that is scrolled out of sight stays in the list and keeps focus. `allowsFocus`,
+`selectionFollowsFocus`, `remembersLastFocusedIndexPath` and the delegates'
+answers count. When the focused item leaves its window or is hidden, focus moves
+on at the main queue's next turn: near the same path in a list, else to an item
+of the nearest view around it that has one. A controller with
+`restoresFocusAfterTransition` gives focus back to the item it had last. Which
+cells can have focus and where a list sends it were observed; the rest follows
+the documentation.
 
 ## Missing
 
@@ -1317,11 +1360,9 @@ What is not written, and what each waits on:
   reads a keyboard, pointer or pen, which is for a platform layer. Still not
   there: the trackpad's pinch and turn (`UIEventTypeTransform`), shaking and
   remote control events (the responder messages exist, no event does), which
-  each need an event of their own. Focus: tables and collection views make no focus update context of
-  their own, their cells cannot have focus, and Return and Space do nothing to
-  a focused item (hooks are listed below); focus is not restored after a
-  transition, nor moved on when the focused item goes away, nor drawn (effects
-  are kept). The list of a program's shortcuts that holding Command shows is not
+  each need an event of their own. Focus is not drawn (effects are kept), and does not move on from
+  an item that stays in place but can no longer have it, such as a text field
+  that is disabled. The list of a program's shortcuts that holding Command shows is not
   drawn; the titles it needs are kept. Shortcuts are not adapted to other
   keyboard layouts or mirrored for right-to-left ones.
 - **Not drawn.** Blur and vibrancy (effect views show their tint): they need
@@ -1342,11 +1383,13 @@ What is not written, and what each waits on:
 - **Resources.** The system's symbols and compiled asset catalogs are not
   included; symbol images, named colors and data assets come from what a
   program registers.
-- **Tables and collections.** Drag and drop of rows and items. A row or item
-  dragged by its reorder control to the edge of the view does not scroll it: a
-  drag is only followed as it moves, and nothing repeats while it is held
-  still. A drag that stays still over a spring-loaded row opens it only at its
-  next event.
+- **Drag and drop.** Drags to and from other programs, which need a platform
+  layer, and from one window of the program to another. Rows and items do not move apart under a drag that proposes to insert
+  between them; the destination is given to the delegate as documented. No
+  progress is shown while dropped data loads. Text from elsewhere, and text
+  dragged elsewhere, is plain: attributes are kept only by a move within one
+  view, and a view's `pasteDelegate` is not asked about dropped text. Whether
+  the system keeps them could not be observed.
 - **Archives.** Controllers, windows, bars, text fields, text views and
   search bars read and write the system's keys (see "Archives of controllers,
   bars and text" below). Still missing: system archives whose views are
@@ -1358,9 +1401,7 @@ What is not written, and what each waits on:
   27.0 the system leaves an item's own properties alone. What we do
   instead (`runAppearanceBarItemDesignTests`) has not been compared with
   iOS on a device or simulator.
-- **Text.** Drag and drop in text fields and views, TextKit typesetters and
-  vertical layout. `UITextDropProposal` is a stored value only: text views make
-  it from an interaction that is not here. Text blocks and tables are not laid
+- **Text.** TextKit typesetters and vertical layout. Text blocks and tables are not laid
   out and their borders not drawn: tables need a layout of cells, which the
   layout manager does not have. The magnifier while the insertion point is
   carried is not drawn. Dates, flights, shipments, money and measurements are
@@ -1885,8 +1926,8 @@ The wheels do not go round in a loop: a repeating column ends after its
   and footers of a storyboard's table or collection view are read
   (`PrototypeNibs.swift`), with keys checked by black-box decoding.
 - `UITableViewFocusUpdateContext` and `UICollectionViewFocusUpdateContext`,
-  with their index paths. Nothing makes them yet: a move of focus tells a table
-  or collection view with a plain context.
+  with their index paths, which tables and collection views give their
+  delegates when focus moves.
 - `UICellAccessoryPopUpMenu`'s menu and change handler are written (the Bars
   list above predates them), with tests of copying and secure archiving.
 
