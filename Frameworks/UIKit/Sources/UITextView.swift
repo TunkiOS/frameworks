@@ -143,6 +143,7 @@ extension UITextView {
         get { NSRange(location: input.editing.selection.location, length: input.editing.selection.length) }
         set {
             input.editing.select(TextSpan(location: newValue.location, length: newValue.length))
+            extras.pointing?.changed()
             setNeedsDisplay()
         }
     }
@@ -170,6 +171,8 @@ extension UITextView {
         set {
             textView.editable = newValue
             if !newValue, textView.editing { _ = resignFirstResponder() }
+            // Data is detected only in a text that is not edited.
+            if !dataDetectorTypes.isEmpty { setNeedsDisplay() }
         }
     }
 
@@ -282,6 +285,14 @@ extension UITextView {
             if container.size.width != width { container.size = CGSize(width: width, height: container.size.height) }
         }
         updateContentSize()
+        layoutAttachmentViews()
+        extras.pointing?.updateDisplay()
+    }
+
+    /// A text view in a window has the gestures that place the insertion point and select.
+    @objc public override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil { textPointing.install() }
     }
 
     /// The text's width and height laid out in a container as wide as the size offered, with the insets.
@@ -301,6 +312,7 @@ extension UITextView {
         let container = NSTextContainer(size: CGSize(width: max(size.width - inset.left - inset.right, 0), height: .greatestFiniteMagnitude))
         container.lineFragmentPadding = textView.container.lineFragmentPadding
         layoutManager.measuresAsTextKit2 = textView.textLayoutManager != nil
+        layoutManager.attachmentViewBounds = attachmentViewBounds
         layoutManager.addTextContainer(container)
         storage.addLayoutManager(layoutManager)
         let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
@@ -352,6 +364,7 @@ extension UITextView {
         guard canBecomeFirstResponder else { return false }
         if textView.editable, !(delegate?.textViewShouldBeginEditing?(self) ?? true) { return false }
         guard super.becomeFirstResponder() else { return false }
+        textPointing.beginDisplay()
         if textView.editable {
             textView.editing = true
             delegate?.textViewDidBeginEditing?(self)
@@ -362,10 +375,17 @@ extension UITextView {
 
     /// Ends editing, if the delegate agrees; the delegate and the observers of the notification hear of it.
     @objc public override func resignFirstResponder() -> Bool {
-        guard textView.editing else { return super.resignFirstResponder() }
+        guard textView.editing else {
+            guard super.resignFirstResponder() else { return false }
+            extras.pointing?.endDisplay()
+            extras.pointing?.dismissMenu()
+            return true
+        }
         guard delegate?.textViewShouldEndEditing?(self) ?? true, super.resignFirstResponder() else { return false }
         textView.editing = false
         input.editing.unmarkText()
+        extras.pointing?.endDisplay()
+        extras.pointing?.dismissMenu()
         delegate?.textViewDidEndEditing?(self)
         NotificationCenter.default.post(name: UITextView.textDidEndEditingNotification, object: self)
         return true
@@ -474,6 +494,7 @@ extension UITextView {
         set {
             guard let newValue, let span = input.span(newValue) else { return }
             input.editing.select(span)
+            extras.pointing?.changed()
             delegate?.textViewDidChangeSelection?(self)
             setNeedsDisplay()
         }
@@ -712,7 +733,7 @@ extension UITextView {
 
     /// Whether the text is hidden as it is typed.
     @objc(isSecureTextEntry) private func secureTextEntryGetter() -> Bool { input.traits.secure }
-    @objc(setSecureTextEntry:) private func setSecureTextEntry(_ secure: Bool) { input.traits.secure = secure }
+    @objc(setSecureTextEntry:) private func setSecureTextEntry(_ secure: Bool) { input.traits.setSecure(secure) }
 
     /// The kind of content expected.
     @objc private var textContentType: UITextContentType? {
@@ -733,7 +754,36 @@ extension UITextView {
             textView.storage.addLayoutManager(layoutManager)
         }
         layoutManager.measuresAsTextKit2 = textView.textLayoutManager != nil
+        layoutManager.attachmentViewBounds = attachmentViewBounds
+        layoutManager.showsAttachmentView = { [weak self] in self?.extras.attachmentViews.shows($0) ?? false }
+        layoutManager.drawnAttributes = { [weak self] in self?.addDrawnAttributes(to: $0) }
         return layoutManager
+    }
+
+    /// The view's gestures, edit menu and selection views. They do nothing while the text can be neither selected nor edited.
+    @nonobjc final var textPointing: TextPointing {
+        if let made = extras.pointing { return made }
+        let made = TextPointing(input: self, host: self)
+        made.isEditable = { [weak self] in self?.textView.editable ?? false }
+        made.shouldBegin = { [weak self] _ in self?.canBecomeFirstResponder ?? false }
+        made.takesTap = { [weak self] in self?.textItems.tap(at: $0) ?? false }
+        made.takesHold = { [weak self] in self?.textItems.hold(at: $0) ?? false }
+        made.menuForRanges = { [weak self] ranges, suggested in
+            guard let self, let delegate = self.delegate else { return nil }
+            if #available(iOS 26.0, macCatalyst 26.0, *),
+               let menu = delegate.textView?(self, editMenuForTextInRanges: ranges.map { NSValue(range: $0) }, suggestedActions: suggested) { return menu }
+            return ranges.first.flatMap { delegate.textView?(self, editMenuForTextIn: $0, suggestedActions: suggested) ?? nil }
+        }
+        made.menuWillShow = { [weak self] animator in
+            guard let self else { return }
+            self.delegate?.textView?(self, willPresentEditMenuWith: animator)
+        }
+        made.menuWillHide = { [weak self] animator in
+            guard let self else { return }
+            self.delegate?.textView?(self, willDismissEditMenuWith: animator)
+        }
+        extras.pointing = made
+        return made
     }
 
     /// The view's color, and its font when one was set.
@@ -793,6 +843,7 @@ extension UITextView {
         let range = NSRange(location: change.replaced.location, length: change.replaced.length)
         textView.storage.replaceCharacters(in: range, with: NSAttributedString(string: change.inserted, attributes: typingAttributes))
         textChanged()
+        extras.pointing?.changed()
         if textView.editing {
             delegate?.textViewDidChangeSelection?(self)
             delegate?.textViewDidChange?(self)
@@ -802,6 +853,8 @@ extension UITextView {
 
     /// Lays out and draws again after the text changed.
     @nonobjc final func textChanged() {
+        extras.items?.forget()
+        setNeedsLayout()
         updateContentSize()
         setNeedsDisplay()
     }
