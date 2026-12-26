@@ -706,6 +706,27 @@ extern OSStatus HIViewRender(HIViewRef inView);
 /// Moves the pixels of part of a view, or of all of it for NULL, and marks what that uncovers.
 extern OSStatus HIViewScrollRect(HIViewRef inView, const HIRect *inRect, CGFloat inDX, CGFloat inDY);
 
+/// Gives the innermost view in one that a mouse event is for. A view may keep it from those in it.
+extern OSStatus HIViewGetViewForMouseEvent(HIViewRef inView, EventRef inEvent, HIViewRef *outView);
+
+/// Tracks the mouse from a mouse down in a view, and sends the view's hit.
+extern OSStatus HIViewClick(HIViewRef inView, EventRef inEvent);
+
+/// Shows a part of a view of a compositing window pressed, and sends its hit as a click does.
+extern OSStatus HIViewSimulateClick(HIViewRef inView, HIViewPartCode inPartToClick, UInt32 inModifiers, HIViewPartCode *outPartClicked);
+
+/// Makes an area of a view that the view is told of the mouse entering and leaving. NULL is all of the view.
+extern OSStatus HIViewNewTrackingArea(HIViewRef inView, HIShapeRef inShape, HIViewTrackingAreaID inID, HIViewTrackingAreaRef *outRef);
+
+/// Gives a tracking area another shape. NULL is all of the view.
+extern OSStatus HIViewChangeTrackingArea(HIViewTrackingAreaRef inArea, HIShapeRef inShape);
+
+/// Gives the number a tracking area was made with.
+extern OSStatus HIViewGetTrackingAreaID(HIViewTrackingAreaRef inArea, HIViewTrackingAreaID *outID);
+
+/// Removes a tracking area, which otherwise goes with its view.
+extern OSStatus HIViewDisposeTrackingArea(HIViewTrackingAreaRef inArea);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
