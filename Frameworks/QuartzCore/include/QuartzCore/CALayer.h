@@ -72,6 +72,18 @@ extern CADynamicRange const CADynamicRangeConstrainedHigh NS_SWIFT_NAME(constrai
 /// Requests high dynamic range.
 extern CADynamicRange const CADynamicRangeHigh NS_SWIFT_NAME(high) API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
 
+/// The radii of a layer's four corners. Not part of the public SDK.
+typedef struct CACornerRadii {
+    /// The corner at the smallest x and the largest y.
+    CGSize minXMaxY;
+    /// The corner at the largest x and y.
+    CGSize maxXMaxY;
+    /// The corner at the largest x and the smallest y.
+    CGSize maxXMinY;
+    /// The corner at the smallest x and y.
+    CGSize minXMinY;
+} CACornerRadii;
+
 /// The names of the filters used to scale a layer's contents.
 typedef NSString *CALayerContentsFilter NS_TYPED_ENUM API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1));
 
@@ -309,6 +321,10 @@ API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1))
 @property CGFloat cornerRadius;
 /// Which corners are rounded.
 @property CACornerMask maskedCorners API_AVAILABLE(macos(10.13), ios(11.0), macCatalyst(13.1));
+/// A radius for each corner, along the horizontal and the vertical side, which
+/// takes the place of `cornerRadius` once one is set; all zero at first. Not
+/// part of the public SDK.
+@property CACornerRadii cornerRadii;
 /// The curve of the rounded corners.
 @property (copy) CALayerCornerCurve cornerCurve API_AVAILABLE(macos(10.15), ios(13.0), macCatalyst(13.1));
 /// Expansion factor for a rounded corner's curve.
@@ -484,11 +500,29 @@ API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1))
 /// layer's opacity, shadow and mask apply to it and its sublayers as a whole.
 /// The shadow is cast by what is drawn (`shadowPath` is not used); its offset
 /// and blur follow the layers' transforms but not the context's. Like the
-/// system's, it leaves out filters, the layer's own transform and superlayers.
+/// system's, it leaves out the layer's own transform and superlayers. Unlike
+/// the system's, it draws what the screen shows: the corners that are masked,
+/// `CAFilter` filters, and what is behind a `CABackdropLayer`, which here is
+/// what the tree and the context hold before it.
 - (void)renderInContext:(CGContextRef)ctx;
 /// Draws what a subclass keeps beyond a layer's own values, over the
 /// layer's background and contents, for rendering. Layers draw nothing here.
 - (void)_compatDrawOwnContentsInContext:(CGContextRef)ctx;
+
+@end
+
+/// What a program that draws layers by itself, as UIKit does, needs to draw
+/// them as `renderInContext:` does. Not part of the SDK.
+@interface CALayer (CompatDrawing)
+
+/// The outline of a rectangle with the layer's corners, their radii and their
+/// curve, or, where `inset` is not 0, of the rectangle that much inside it.
+- (CGPathRef)_compatOutlineInRect:(CGRect)rect inset:(CGFloat)inset CF_RETURNS_NOT_RETAINED;
+/// Draws the layer's border inside its bounds.
+- (void)_compatDrawBorderInContext:(CGContextRef)ctx;
+/// How the layer and what is in it are laid over what is behind them, by the
+/// name of its compositing filter; normal without one.
+@property (readonly) CGBlendMode _compatBlendMode;
 
 @end
 
