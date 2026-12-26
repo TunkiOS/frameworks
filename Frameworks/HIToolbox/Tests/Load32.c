@@ -263,6 +263,16 @@ static ControlKeyFilterResult FilterKey(ControlRef control, SInt16 *keyCode, SIn
     if (*charCode == 'y') *charCode = 'Y';
     return kControlKeyFilterPassKey;
 }
+static int clockChanges;
+
+static OSStatus ClockChanged(EventHandlerCallRef next, EventRef event, void *data) {
+    (void)next;
+    ControlRef changed = NULL;
+    GetEventParameter(event, kEventParamDirectObject, typeControlRef, NULL, sizeof changed, NULL, &changed);
+    if (changed == *(ControlRef *)data) { clockChanges++; }
+    return 0;
+}
+
 static int loopEvents, loopTimedOut;
 static WindowRef loopModalWindow;
 static OSStatus CountAndQuit(EventHandlerCallRef call, EventRef event, void *data) {
@@ -3187,6 +3197,76 @@ int main(int argc, char **argv) {
             failures++;
         }
         DisposeWindow(paneWindow);
+    }
+    {
+        // A clock's fields, its date's tags and its event, and a group box
+        // with a pop-up button for its title.
+        Rect clockContent = { 100, 100, 300, 400 }, clockBounds = { 10, 10, 32, 160 }, dayBounds = { 40, 10, 62, 160 };
+        Rect boxBounds = { 70, 10, 180, 280 };
+        WindowRef clockWindow = NULL;
+        ControlRef clockRoot = NULL, timer = NULL, day = NULL, popBox = NULL, wrong = NULL;
+        ControlKind clockKind = { 0, 0 }, boxKind = { 0, 0 };
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &clockContent, &clockWindow);
+        CreateRootControl(clockWindow, &clockRoot);
+        ShowWindow(clockWindow);
+        if (CreateClockControl(clockWindow, &clockBounds, kControlClockTypeHourMinuteSecond, kControlClockNoFlags, &timer) != noError
+            || CreateClockControl(clockWindow, &dayBounds, kControlClockTypeMonthDayYear, kControlClockIsDisplayOnly, &day) != noError
+            || CreateClockControl(clockWindow, &dayBounds, 4, 0, &wrong) != parameterError
+            || GetControlKind(timer, &clockKind) != noError || clockKind.kind != kControlKindClock) {
+            printf("CreateClockControl: the clocks are wrong\n");
+            failures++;
+        }
+        const EventTypeSpec clockEvent = { kEventClassClockView, kEventClockDateOrTimeChanged };
+        InstallEventHandler(GetControlEventTarget(timer), ClockChanged, 1, &clockEvent, &timer, NULL);
+        // A LongDateRec's fourteen fields: the era, year, month, day, hour,
+        // minute, second, day of the week and the rest.
+        SInt16 when[14] = { 0, 2005, 4, 29, 18, 59 }, read[14] = { 0 };
+        if (SetControlData(timer, 0, kControlClockLongDateTag, sizeof when, when) != noError
+            || GetControlData(timer, 0, kControlClockLongDateTag, sizeof read, read, NULL) != noError
+            || read[1] != 2005 || read[2] != 4 || read[3] != 29 || read[4] != 18 || read[5] != 59
+            || read[7] != 6 || clockChanges != 0) {
+            printf("SetControlData: the clock reads %d/%d/%d %d:%d\n", read[2], read[3], read[1], read[4],
+                   read[5]);
+            failures++;
+        }
+        // The up arrow key steps the minute alone; typing changes the hour.
+        if (SetKeyboardFocus(clockWindow, day, kControlClockPart) != -30582
+            || SetKeyboardFocus(clockWindow, timer, kControlClockMinuteMonthPart) != noError
+            || HandleControlKey(timer, 0, 0x1E, 0) != kControlClockMinuteMonthPart
+            || SetKeyboardFocus(clockWindow, timer, kControlClockHourDayPart) != noError
+            || HandleControlKey(timer, 0, '7', 0) != kControlClockHourDayPart
+            || HandleControlKey(timer, 0, 'x', 0) != 0
+            || GetControlData(timer, 0, kControlClockLongDateTag, sizeof read, read, NULL) != noError
+            || read[4] != 19 || read[5] != 0 || clockChanges != 2) {
+            printf("HandleControlKey: the clock reads %d:%d after %d changes\n", read[4], read[5], clockChanges);
+            failures++;
+        }
+        // The upper arrow at the clock's right steps the focused hour.
+        Point onArrow = { 14, 152 };
+        ControlPartCode arrowPart = TrackControl(timer, onArrow, NULL);
+        GetControlData(timer, 0, kControlClockLongDateTag, sizeof read, read, NULL);
+        if (arrowPart != kControlUpButtonPart || read[4] != 20 || clockChanges != 3) {
+            printf("TrackControl: a clock's arrow answered %d, the hour is %d\n", arrowPart, read[4]);
+            failures++;
+        }
+        MenuRef units = NewMenu(152, (ConstStr255Param)"\005Units");
+        AppendMenu(units, (ConstStr255Param)"\015Inches;Points");
+        InsertMenu(units, kInsertHierarchicalMenu);
+        MenuRef boxMenu = NULL;
+        UInt32 boxFeatures = 0;
+        if (CreatePopupGroupBoxControl(clockWindow, &boxBounds, CFSTR("Units"), true, 152, true, 0, 0, 0, &popBox) != noError
+            || GetControlKind(popBox, &boxKind) != noError || boxKind.kind != kControlKindPopupGroupBox
+            || GetControl32BitMaximum(popBox) != 2 || GetControl32BitValue(popBox) != 1
+            || GetControlData(popBox, 0, kControlGroupBoxMenuRefTag, sizeof boxMenu, &boxMenu, NULL) != noError || boxMenu != units
+            || GetControlFeatures(popBox, &boxFeatures) != noError || !(boxFeatures & kControlSupportsEmbedding)) {
+            printf("CreatePopupGroupBoxControl: the group box or its menu is wrong\n");
+            failures++;
+        }
+        DrawControls(clockWindow);
+        IdleControls(clockWindow);
+        DisposeWindow(clockWindow);
+        DeleteMenu(152);
+        DisposeMenu(units);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
