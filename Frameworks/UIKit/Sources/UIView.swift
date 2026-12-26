@@ -219,6 +219,7 @@ extension UIView {
             let old = layer.bounds.size
             layer.frame = newValue
             sizeChanged(from: old)
+            safeAreaMayHaveMoved(whole: old != layer.bounds.size)
         }
     }
 
@@ -229,13 +230,17 @@ extension UIView {
             let old = layer.bounds.size
             layer.bounds = newValue
             sizeChanged(from: old)
+            if old != newValue.size { safeAreaMayHaveMoved(whole: true) }
         }
     }
 
     /// The layer's position.
     @objc var center: CGPoint {
         get { layer.position }
-        set { layer.position = newValue }
+        set {
+            layer.position = newValue
+            safeAreaMayHaveMoved(whole: false)
+        }
     }
 
     /// The layer's affine transform.
@@ -561,6 +566,8 @@ extension UIView {
         guard new != old else { return }
         record.needsLayout = true
         guard record.autoresizesSubviews else { return }
+        ViewRecord.resizing += 1
+        defer { ViewRecord.resizing -= 1 }
         let delta = CGSize(width: new.width - old.width, height: new.height - old.height)
         for subview in record.subviews where !subview.record.autoresizing.isEmpty {
             let mask = subview.record.autoresizing
@@ -619,6 +626,7 @@ extension UIView {
         view.traitsMovedToWindow()
         view.didMoveToSuperview()
         didAddSubview(view)
+        view.safeAreaMayHaveMoved(whole: true)
         setNeedsLayout()
     }
 
@@ -680,6 +688,8 @@ final class ViewRecord {
     var autoresizesSubviews = true
     var needsLayout = true
     var laying = false
+    /// How many views are giving their subviews new sizes and places, one inside another.
+    nonisolated(unsafe) static var resizing = 0
     var needsDisplay = false
     var dirty = CGRect.null
     weak var owner: UIResponder?
