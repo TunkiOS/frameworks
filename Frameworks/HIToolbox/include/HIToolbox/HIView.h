@@ -661,6 +661,27 @@ extern OSStatus HIViewSetDrawingEnabled(HIViewRef inView, Boolean inEnabled);
 /// Answers whether a view is drawn, given all it is in.
 extern Boolean HIViewIsDrawingEnabled(HIViewRef inView);
 
+/// Gives a part of a view the focus of its window; no part takes it away.
+extern OSStatus HIViewSetFocus(HIViewRef inView, HIViewPartCode inPart, OptionBits inOptions);
+
+/// Gives the view that has a window's focus, or NULL, and its part.
+extern OSStatus HIViewGetFocus(WindowRef inWindow, HIViewRef *outView, HIViewPartCode *outPart);
+
+/// Answers whether a view is to show that a part of it, or any for 0, has the focus.
+extern Boolean HIViewShowsFocus(HIViewRef inView, HIViewPartCode inPart);
+
+/// Moves the focus to the next view within a view, or back with the Shift key.
+extern OSStatus HIViewAdvanceFocus(HIViewRef inRootForFocus, EventModifiers inModifiers);
+
+/// Moves the focus as HIViewAdvanceFocus does, by kHIViewFocus options.
+extern OSStatus HIViewAdvanceFocusWithOptions(HIViewRef inRootForFocus, UInt32 inModifiers, OptionBits inOptions);
+
+/// Chooses the view beside one that the focus goes to after it; NULL chooses none.
+extern OSStatus HIViewSetNextFocus(HIViewRef inView, HIViewRef inNextFocus);
+
+/// Names the first view in one to have the focus, which changes nothing here.
+extern OSStatus HIViewSetFirstSubViewFocus(HIViewRef inParent, HIViewRef inSubView);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

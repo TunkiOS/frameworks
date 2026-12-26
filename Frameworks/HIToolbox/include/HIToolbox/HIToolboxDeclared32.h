@@ -227,13 +227,6 @@ extern OSStatus (HIViewSetSubviewsNeedDisplayInShape)(HIViewRef inView, HIShapeR
 extern OSStatus (HIViewRender)(HIViewRef inView);
 extern OSStatus (HIViewGetSizeConstraints)(HIViewRef inView, HISize *outMinSize, HISize *outMaxSize);
 extern OSStatus (HIViewScrollRect)(HIViewRef inView, const HIRect *inRect, CGFloat inDX, CGFloat inDY);
-extern OSStatus (HIViewAdvanceFocus)(HIViewRef inRootForFocus, EventModifiers inModifiers);
-extern OSStatus (HIViewAdvanceFocusWithOptions)(HIViewRef inRootForFocus, UInt32 inModifiers, OptionBits inOptions);
-extern OSStatus (HIViewSetNextFocus)(HIViewRef inView, HIViewRef inNextFocus);
-extern OSStatus (HIViewSetFirstSubViewFocus)(HIViewRef inParent, HIViewRef inSubView);
-extern OSStatus (HIViewSetFocus)(HIViewRef inView, HIViewPartCode inPart, OptionBits inOptions);
-extern OSStatus (HIViewGetFocus)(WindowRef inWindow, HIViewRef *outView, HIViewPartCode *outPart);
-extern Boolean (HIViewShowsFocus)(HIViewRef inView, HIViewPartCode inPart);
 extern OSStatus (HIViewSetImageContent)(HIViewRef inView, HIViewPartCode inPart, const HIViewContentInfo *inContent);
 extern OSStatus (HIViewCopyImageContentWithSize)(HIViewRef inView, HIViewPartCode inPart, ByteCount inContentSize, HIViewContentInfo *outContent);
 extern void (HIViewRetainImageContent)(const HIViewContentInfo *inContent);

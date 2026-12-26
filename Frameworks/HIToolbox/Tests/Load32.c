@@ -4210,6 +4210,65 @@ int main(int argc, char **argv) {
         DisposeWindow(laidOut);
         CFRelease(laidWord);
     }
+    {
+        // The focus among views.
+        Rect focusContent = { 100, 100, 300, 400 }, fieldBox = { 10, 20, 30, 120 };
+        CFStringRef fieldWord = CFStringCreateWithCString(NULL, "Field", kCFStringEncodingUTF8);
+        WindowRef focusViews = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &focusContent, &focusViews);
+        ShowWindow(focusViews);
+        ControlRef group = NULL, fields[3] = { NULL, NULL, NULL }, focusedView = (ControlRef)-1;
+        HIViewPartCode focusPart = 77;
+        CreateUserPaneControl(focusViews, &focusContent, kControlSupportsEmbedding, &group);
+        for (int each = 0; each < 3; each++) CreateEditUnicodeTextControl(focusViews, &fieldBox, fieldWord, false, NULL, &fields[each]);
+        HIViewAddSubview(group, fields[0]);
+        HIViewAddSubview(group, fields[1]);
+        ControlRef topView = HIViewGetRoot(focusViews), firstFocused = NULL, secondFocused = NULL, thirdFocused = NULL, wrapped = NULL, back = NULL;
+        OSStatus noFocus = HIViewGetFocus(focusViews, &focusedView, &focusPart);
+        Boolean startsEmpty = noFocus == noError && focusedView == NULL && focusPart == 0;
+        OSStatus advanced = HIViewAdvanceFocus(topView, 0);
+        HIViewGetFocus(focusViews, &firstFocused, NULL);
+        HIViewAdvanceFocus(topView, 0);
+        HIViewGetFocus(focusViews, &secondFocused, NULL);
+        HIViewAdvanceFocus(topView, 0);
+        HIViewGetFocus(focusViews, &thirdFocused, NULL);
+        HIViewAdvanceFocus(topView, 0);
+        HIViewGetFocus(focusViews, &wrapped, NULL);
+        HIViewAdvanceFocus(topView, shiftKey);
+        HIViewGetFocus(focusViews, &back, NULL);
+        if (!startsEmpty || advanced != noError || firstFocused != fields[0] || secondFocused != fields[1] || thirdFocused != fields[2]
+            || wrapped != fields[0] || back != fields[2]) {
+            printf("HIViewAdvanceFocus: the focus goes the wrong way\n");
+            failures++;
+        }
+        SetUserFocusWindow(focusViews);
+        OSStatus unwrapped = HIViewAdvanceFocusWithOptions(topView, 0, kHIViewFocusWithoutWrapping);
+        OSStatus bothKinds = HIViewAdvanceFocusWithOptions(topView, 0, kHIViewFocusOnAnyControl | kHIViewFocusTraditionally);
+        HIViewGetFocus(focusViews, &focusedView, NULL);
+        OSStatus setStatus = HIViewSetFocus(fields[1], kControlEditTextPart, 0), refused = HIViewSetFocus(group, kControlEditTextPart, 0);
+        ControlRef kept = NULL;
+        HIViewGetFocus(focusViews, &kept, &focusPart);
+        if (unwrapped != -30585 || bothKinds != parameterError || focusedView != NULL || setStatus != noError || refused != -30585
+            || kept != fields[1] || focusPart != kControlEditTextPart || !HIViewShowsFocus(fields[1], 0)
+            || !HIViewShowsFocus(fields[1], kControlEditTextPart) || HIViewShowsFocus(fields[1], 3) || HIViewShowsFocus(fields[0], 0)
+            || HIViewSetFocus(NULL, 1, 0) != -30599 || HIViewSetFocus(fields[1], 1, kHIViewFocusWithoutWrapping) != parameterError
+            || HIViewGetFocus(NULL, &kept, NULL) == noError || HIViewAdvanceFocus(NULL, 0) != -30599) {
+            printf("HIViewSetFocus: a view has the focus wrongly\n");
+            failures++;
+        }
+        ControlRef chosenFocus = NULL;
+        OSStatus chosen = HIViewSetNextFocus(fields[1], fields[0]), elsewhere = HIViewSetNextFocus(fields[1], fields[2]);
+        HIViewAdvanceFocus(topView, 0);
+        HIViewGetFocus(focusViews, &chosenFocus, NULL);
+        if (chosen != noError || elsewhere != parameterError || chosenFocus != fields[0] || HIViewSetNextFocus(fields[1], NULL) != noError
+            || HIViewSetFirstSubViewFocus(group, fields[1]) != noError || HIViewSetFirstSubViewFocus(group, fields[2]) != parameterError
+            || HIViewSetFocus(fields[0], 0, 0) != noError || HIViewSubtreeContainsFocus(topView)) {
+            printf("HIViewSetNextFocus: the focus isn't where it was sent\n");
+            failures++;
+        }
+        DisposeWindow(focusViews);
+        CFRelease(fieldWord);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
