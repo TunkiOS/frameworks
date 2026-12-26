@@ -749,8 +749,9 @@ extension CALayer {
             guard state.mask !== newValue else { return }
             perform("mask") {
                 if let old = state.mask, old.state.superlayer === self { old.state.superlayer = nil }
-                state.mask = newValue
+                // First out of where it was, which may be among this layer's sublayers.
                 newValue?.removeFromSuperlayerQuietly()
+                state.mask = newValue
                 newValue?.state.superlayer = self
             }
         }
