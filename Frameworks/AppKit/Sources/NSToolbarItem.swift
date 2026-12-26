@@ -205,9 +205,9 @@ extension NSToolbarItem {
     /// A menu form is usable when the item is.
     @objc(validateMenuItem:) func validateMenuItem(_ menuItem: NSMenuItem) -> Bool { item.enabled }
 
-    /// An item of the same identifier and settings, in no toolbar.
+    /// An item of the same class, identifier and settings, in no toolbar.
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
-        let copy = NSToolbarItem(itemIdentifier: item.identifier)
+        let copy = type(of: self).init(itemIdentifier: item.identifier)
         copy.copySettings(from: self)
         return copy
     }
