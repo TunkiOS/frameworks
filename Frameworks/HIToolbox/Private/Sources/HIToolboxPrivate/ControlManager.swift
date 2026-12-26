@@ -71,6 +71,8 @@ public final class ControlModel {
     public var dataHandle: UInt = 0
     /// SetControlColorProc's procedure, an address, 0 for none.
     public var colorProcedure: UInt = 0
+    /// HIViewChangeAttributes' options.
+    public internal(set) var viewAttributes: UInt32 = 0
 
     /// The program's hit-testing procedure of a user pane, called by
     /// `part(at:)`; the C interface sets it with the pane's 'hitt' tag.
