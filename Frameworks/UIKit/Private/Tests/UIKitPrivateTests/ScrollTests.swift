@@ -199,6 +199,17 @@ import Testing
         #expect(done.offset == .zero)
     }
 
+    @Test func motionMovesWithTheContent() {
+        var motion = ScrollMotion()
+        motion.animate(from: .zero, to: CGPoint(x: 0, y: 100), time: 0)
+        motion.shift(by: CGPoint(x: 0, y: 30))
+        #expect(motion.step(at: 100)?.offset == CGPoint(x: 0, y: 130))
+        let geometry = ScrollGeometry(contentSize: CGSize(width: 100, height: 1000), viewSize: CGSize(width: 100, height: 100))
+        motion.beginDrag(at: CGPoint(x: 0, y: 200), time: 200)
+        motion.shift(by: CGPoint(x: 0, y: -50))
+        #expect(motion.dragOffset(translation: CGPoint(x: 0, y: -10), time: 200.1, geometry: geometry, options: DragOptions()).y == 160)
+    }
+
     @Test func easedAnimation() {
         var motion = ScrollMotion()
         motion.animate(from: .zero, to: CGPoint(x: 0, y: 300), time: 10)
