@@ -94,8 +94,8 @@ OS_EXPORT void dispatch_set_finalizer_f(dispatch_object_t object, dispatch_funct
 /* Starting an object that was made inactive, and holding one up: each
  * suspension needs its own resumption. */
 OS_EXPORT void dispatch_activate(dispatch_object_t object) OS_NOTHROW OS_SWIFT_NAME(DispatchObject.activate(self:));
-OS_EXPORT void dispatch_suspend(dispatch_object_t object) OS_NOTHROW;
-OS_EXPORT void dispatch_resume(dispatch_object_t object) OS_NOTHROW;
+OS_EXPORT void dispatch_suspend(dispatch_object_t object) OS_NOTHROW OS_SWIFT_NAME(DispatchObject.suspend(self:));
+OS_EXPORT void dispatch_resume(dispatch_object_t object) OS_NOTHROW OS_SWIFT_NAME(DispatchObject.resume(self:));
 
 /* The least quality of service of an inactive queue's or source's work. */
 OS_EXPORT void dispatch_set_qos_class_floor(dispatch_object_t object, dispatch_qos_class_t qos_class,
