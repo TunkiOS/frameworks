@@ -50,9 +50,11 @@ layouts, constants and linker symbols are macOS's. They come from:
   an inline function has to give.
 
 Swift's view of them (names, nullability, `Sendable`) is given by attributes
-in the headers. The one file of API notes, `dispatch/Dispatch.apinotes`, is
-empty: without one there, the Swift toolchain applies its own to the module,
-which are for another arrangement of the headers and hide its types.
+in the headers, and by two small files of API notes for what attributes
+can't do. `Foundation.apinotes` makes two generic classes plain ones, and
+`dispatch/Dispatch.apinotes` is empty: without one there, the Swift
+toolchain applies its own to the module, which are for another arrangement
+of the headers and hide its types.
 
 ### Checks
 
@@ -67,6 +69,8 @@ C++, Objective-C and Objective-C++ (with and without automatic reference
 counting) and as Swift's importer reads Objective-C. It fails if something
 declared here has another type, layout, value or linker symbol than in the
 SDK, or is not in the SDK. What the sysroot leaves out is only counted.
+Both are compiled as C++ with the sysroot's libc++ headers, so it needs a
+sysroot that has them. It does not compare Swift's names.
 
 ```bash
 Scripts/test-sysroot-headers.sh .build/darwin-sysroot/MacOSX.sdk
