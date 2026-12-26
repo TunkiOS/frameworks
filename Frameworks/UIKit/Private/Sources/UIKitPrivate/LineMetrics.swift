@@ -74,6 +74,40 @@ public enum LineMetrics {
         return FontLine(ascent: above, descent: ascent + descent - above)
     }
 
+    /// Where a line of drawn text stands among the others.
+    public enum LinePlace: Equatable, Sendable {
+        /// The last line of the text, or the only one.
+        case last
+        /// The last line shown of a text that goes on.
+        case cut
+        /// A line with another below it, and the paragraph's spacing between the two.
+        case followed(lineSpacing: Double)
+    }
+
+    /// The room a font takes on a line of drawn text by where the line stands, with the font's leading added where that
+    /// is asked for. `line` is the font's line in drawn text, and `height` its ascent and descent unrounded.
+    /// QUIRK: a text style's font goes from one line to the next by the style's own distance between baselines, 22 points
+    /// for the body, so that two lines are 42.02 high: 22 and the 20.02 of the last, which is as tall as one alone. The
+    /// distance takes in the paragraph's line spacing as far as it goes: 1 point changes nothing for the body and 7 make
+    /// 27.02 from line to line. The last line shown of a text that goes on is as high as the font, 15.31 for the
+    /// footnote, whose one line is 16. With the leading asked for, every line has the style's distance, the second
+    /// caption's 13 too, whose one line is 14 without it. The extra large title, whose leading is below zero, goes by 42
+    /// points and ends in 42.4. Any other font adds its leading to every line, the last too: 74.68 for two of 28-point
+    /// Monaco, 70 without. Observed with `size()`, `boundingRect`, labels and the ink of drawn text for the thirteen
+    /// styles and for six other fonts on Mac Catalyst 27.0, pinned by TypographyTests and TextLayoutMetricsTests.
+    public static func placedLine(_ line: FontLine, height: Double, leading: Double, isTextStyle: Bool, place: LinePlace, usesLeading: Bool) -> FontLine {
+        guard isTextStyle else { return usesLeading ? FontLine(ascent: line.ascent, descent: line.descent + max(leading, 0)) : line }
+        let whole: Double
+        switch place {
+        case .last where !usesLeading: return line
+        case .cut where !usesLeading: whole = height
+        case .followed(let spacing) where !usesLeading: whole = height + (leading < 0 ? leading : max(leading - spacing, 0))
+        case .followed: whole = height + leading
+        case .last, .cut: whole = height + max(leading, 0)
+        }
+        return FontLine(ascent: line.ascent, descent: whole - line.ascent)
+    }
+
     /// The fonts whose lines are a fifth taller, by PostScript name.
     /// QUIRK: no measure of a font was found to tell these from the others (Chalkboard-Bold is one and Chalkboard, with
     /// the same ascent, descent, leading and tables, is not), so they are listed as they were seen: every installed font
