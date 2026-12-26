@@ -44,6 +44,8 @@ final class TextFieldValues {
     var inputView: UIView?
     var inputAccessoryView: UIView?
     var clearsOnInsertion = false
+    /// The intrinsic size the constraints were last solved with, until it is invalidated (`layoutContentSize`).
+    var layoutSize: CGSize?
 
     /// The space a border style leaves inside the bounds around the text.
     static func insets(_ style: UITextField.BorderStyle) -> UIEdgeInsets {
@@ -140,11 +142,16 @@ extension UITextField {
     @objc var font: UIFont? {
         get { field.shrunkFont ?? field.font }
         set {
-            field.font = newValue ?? .systemFont(ofSize: 17)
+            let given = newValue ?? .systemFont(ofSize: 17)
+            var changes = font != given
+            field.content.enumerateAttribute(.font, in: NSRange(location: 0, length: field.content.length), options: []) { value, _, _ in
+                if (value as? UIFont) != given { changes = true }
+            }
+            field.font = given
             field.unshrunk = nil
             field.shrunkFont = nil
             applyToAll(.font, field.font)
-            invalidateIntrinsicContentSize()
+            if changes { invalidateIntrinsicContentSize() }
             setNeedsLayout()
         }
     }
@@ -172,6 +179,7 @@ extension UITextField {
     @objc var borderStyle: UITextField.BorderStyle {
         get { field.borderStyle }
         set {
+            guard field.borderStyle != newValue else { return }
             field.borderStyle = newValue
             invalidateIntrinsicContentSize()
             setNeedsDisplay()
@@ -252,7 +260,11 @@ extension UITextField {
     /// An image drawn over the bounds in place of the border.
     @objc var background: UIImage? {
         get { field.background }
-        set { field.background = newValue; setNeedsDisplay() }
+        set {
+            if field.background !== newValue { invalidateIntrinsicContentSize() }
+            field.background = newValue
+            setNeedsDisplay()
+        }
     }
 
     /// The image drawn in place of the background while the field is disabled.
@@ -320,28 +332,28 @@ extension UITextField {
     /// The bounds.
     @objc(borderRectForBounds:) func borderRect(forBounds bounds: CGRect) -> CGRect { bounds }
 
-    /// The bounds less the border's insets and the views and clear button that show.
-    /// QUIRK: a view that shows takes its own width, with the border's inset added after a leading one and none before a trailing one; a clear button that shows ends the text three points before it; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    /// The bounds less the border's insets and the views and clear button that show, its edges moved out to whole pixels
+    /// of the screen (`TextFieldLayout.textRect`).
+    /// QUIRK: a view that shows takes its own width, with the border's inset added after a leading one and none before a trailing one; a clear button that shows ends the text three points before it, and the border's inset further before; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests and TextLayoutMetricsTests.
+    /// QUIRK: a borderless field 100.25 points wide has a text rectangle 100.5 wide at two pixels to a point, and a font
+    /// that shrinks to fit is fitted to that; observed with `textRect(forBounds:)` and the sizes a shrinking font takes
+    /// in fields a sixteenth of a point apart on Mac Catalyst 27.0 (two pixels to a point), pinned by FontMetricsTests
+    /// and LineTruncationTests.
     @objc(textRectForBounds:) func textRect(forBounds bounds: CGRect) -> CGRect {
         let insets = TextFieldValues.insets(field.borderStyle)
-        var minX = bounds.minX + insets.left
-        var maxX = bounds.maxX - insets.right
-        if showsLeftView, let left = field.leftView { minX = left.bounds.width + insets.left }
+        let trailing: TextFieldLayout.Trailing
         if showsRightView, field.rightView != nil {
-            maxX = rightViewRect(forBounds: bounds).minX
-        } else if showsClearButton {
-            maxX = clearButtonRect(forBounds: bounds).minX - 3
+            trailing = .view(minX: Double(rightViewRect(forBounds: bounds).minX))
+        } else {
+            trailing = showsClearButton ? .clearButton : .nothing
         }
-        // QUIRK: the rectangle's edges are moved out to whole pixels of the screen, so a borderless field 100.25 points
-        // wide has a text rectangle 100.5 wide at two pixels to a point, and a font that shrinks to fit is fitted to
-        // that; observed with `textRect(forBounds:)` and the sizes a shrinking font takes in fields a sixteenth of a
-        // point apart on Mac Catalyst 27.0 (two pixels to a point), pinned by FontMetricsTests and LineTruncationTests.
-        let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
-        let minY = bounds.minY + insets.top
-        let room = LineTruncation.textRoom(minX: Double(minX), minY: Double(minY), maxX: Double(max(maxX, minX)),
-                                           maxY: Double(minY + max(bounds.height - insets.top - insets.bottom, 0)), scale: Double(scale))
-        return CGRect(x: room.minX, y: room.minY, width: room.maxX - room.minX, height: room.maxY - room.minY)
+        return TextFieldLayout.textRect(
+            bounds: bounds, insets: .init(top: Double(insets.top), left: Double(insets.left), bottom: Double(insets.bottom), right: Double(insets.right)),
+            leadingWidth: showsLeftView ? field.leftView.map { Double($0.bounds.width) } : nil, trailing: trailing, scale: pixelScale)
     }
+
+    /// The pixels to a point of the field's screen, one where that is not known.
+    @nonobjc final var pixelScale: Double { traitCollection.displayScale > 0 ? Double(traitCollection.displayScale) : 1 }
 
     /// The place of the placeholder's line: as high as the line, and no higher than the bounds, centered from top to
     /// bottom on the text rectangle. Without a placeholder, the text rectangle flattened to its middle line.
@@ -371,36 +383,27 @@ extension UITextField {
     /// standing in where the placeholder names none, taken up to a whole pixel of the screen. Nil without a placeholder.
     @nonobjc final var placeholderLineHeight: CGFloat? {
         guard let placeholder = field.placeholder, placeholder.length > 0 else { return nil }
-        var room = FontLine(ascent: 0, descent: 0)
-        placeholder.enumerateAttribute(.font, in: NSRange(location: 0, length: placeholder.length), options: []) { value, _, _ in
-            room = room.joined(with: (value as? UIFont ?? field.font).drawnLine)
-        }
-        let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
-        return (CGFloat(room.height) * scale).rounded(.up) / scale
+        return CGFloat((tallestLine(of: placeholder).height * pixelScale).rounded(.up) / pixelScale)
     }
 
     /// The text rectangle.
     @objc(editingRectForBounds:) func editingRect(forBounds bounds: CGRect) -> CGRect { textRect(forBounds: bounds) }
 
-    /// A 19-point square 24 points in from the trailing edge, centered from top to bottom.
+    /// A 19-point square 24 points in from the trailing edge, centered from top to bottom, on whole points
+    /// (`TextFieldLayout.clearButtonRect`).
     /// QUIRK: the square's size and place do not depend on the border style; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
-    @objc(clearButtonRectForBounds:) func clearButtonRect(forBounds bounds: CGRect) -> CGRect {
-        CGRect(x: bounds.maxX - 24, y: bounds.minY + ((bounds.height - 19) / 2).rounded(.toNearestOrAwayFromZero), width: 19, height: 19)
-    }
+    @objc(clearButtonRectForBounds:) func clearButtonRect(forBounds bounds: CGRect) -> CGRect { TextFieldLayout.clearButtonRect(bounds: bounds) }
 
-    /// The leading view's size, centered from top to bottom.
+    /// The leading view's size, centered from top to bottom, from a whole pixel.
     /// QUIRK: the rectangle starts at 0, whatever the bounds' origin, and without a view it has no size and sits at the middle; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
     @objc(leftViewRectForBounds:) func leftViewRect(forBounds bounds: CGRect) -> CGRect {
-        guard let view = field.leftView else { return CGRect(x: 0, y: bounds.midY, width: 0, height: 0) }
-        let size = view.bounds.size
-        return CGRect(x: 0, y: bounds.minY + (bounds.height - size.height) / 2, width: size.width, height: size.height)
+        TextFieldLayout.sideRect(size: field.leftView?.bounds.size ?? .zero, minX: 0, bounds: bounds, scale: pixelScale)
     }
 
-    /// The trailing view's size against the trailing edge, centered from top to bottom.
+    /// The trailing view's size against the trailing edge, centered from top to bottom, from a whole pixel.
     @objc(rightViewRectForBounds:) func rightViewRect(forBounds bounds: CGRect) -> CGRect {
-        guard let view = field.rightView else { return CGRect(x: bounds.maxX, y: bounds.midY, width: 0, height: 0) }
-        let size = view.bounds.size
-        return CGRect(x: bounds.maxX - size.width, y: bounds.minY + (bounds.height - size.height) / 2, width: size.width, height: size.height)
+        let size = field.rightView?.bounds.size ?? .zero
+        return TextFieldLayout.sideRect(size: size, minX: Double(bounds.maxX - size.width), bounds: bounds, scale: pixelScale)
     }
 
     /// Draws the text on one line, cut as its paragraph style says and centered from top to bottom, where the
@@ -452,30 +455,74 @@ extension UITextField {
         }
     }
 
-    /// The text's width and the line's height, with the border's room.
-    /// QUIRK: half a point is added to the text's width, and a point and a half to the height a line of the font has
-    /// in drawn text (25.5 for Helvetica at 20 points, whose line is 24 points there and whose line height is 20), each
-    /// rounded up to a half point; a field with neither text nor placeholder is 5 points wide; a line border adds 8
-    /// points each way, a bezel 28 across and 10 down, a rounded rectangle 28 across and 8 down, to at least 34 points;
-    /// observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests and, for the heights of fonts
-    /// other than the system's, by FontMetricsTests.
+    /// The text's width and the line's height, with the border's room and that of the views that show at the sides
+    /// (`TextFieldLayout.size(of:border:scale:)`).
+    /// QUIRK: a line border adds 8 points each way, a bezel 28 across and 10 down, a rounded rectangle 28 across and 8
+    /// down, to at least 34 points; the line is the one drawn text has (25.5 with its point and a half for Helvetica at
+    /// 20 points, whose line height is 20), and the tallest of the fonts of attributed text; observed through the
+    /// public API on Mac Catalyst 27.0, pinned by TextFieldTests, FontMetricsTests and TextLayoutMetricsTests.
     @objc public override var intrinsicContentSize: CGSize {
-        func half(_ value: CGFloat) -> CGFloat { (value * 2).rounded(.up) / 2 }
-        let width: CGFloat
-        if field.content.length > 0 {
-            width = half(SingleLineText(field.content).width + 0.5)
-        } else if let placeholder = field.placeholder, placeholder.length > 0 {
-            width = half(SingleLineText(placeholder).width)
-        } else {
-            width = 5
-        }
-        let height = half(CGFloat(field.font.drawnLine.height) + 1.5)
+        let border: TextFieldLayout.Border
         switch field.borderStyle {
-        case .roundedRect: return CGSize(width: width + 28, height: max(height + 8, 34))
-        case .line: return CGSize(width: width + 8, height: height + 8)
-        case .bezel: return CGSize(width: width + 28, height: height + 10)
-        default: return CGSize(width: width, height: height)
+        case .roundedRect: border = .rounded
+        case .line: border = .line
+        case .bezel: border = .bezel
+        default: border = .none
         }
+        var size = TextFieldLayout.size(of: measuredContent(), border: border, scale: pixelScale)
+        size.width += CGFloat(TextFieldLayout.sideWidth(
+            leading: showsLeftView ? field.leftView.map { Double($0.bounds.width) } : nil,
+            trailing: showsRightView ? field.rightView.map { Double($0.bounds.width) } : nil,
+            showsClearButton: showsClearButton, trailingInset: Double(TextFieldValues.insets(field.borderStyle).right), scale: pixelScale))
+        return size
+    }
+
+    /// The text and the placeholder, measured. Plain text whose font is shrunk to fit counts in the font it was given,
+    /// text given with attributes in the shrunk one.
+    @nonobjc final func measuredContent() -> TextFieldLayout.Content {
+        let plain = !field.givenAttributed
+        let shrunk = plain ? field.unshrunk : nil
+        let text: NSAttributedString = shrunk ?? field.content
+        let secure = input.traits.secure
+        var line = field.font.drawnLine
+        let uniform = plain ? nil : uniformMeasure(of: text)
+        if text.length > 0 {
+            if secure, uniform != nil {
+                line = FontLine(ascent: Double((text.attribute(.font, at: 0, effectiveRange: nil) as? UIFont ?? field.font).lineHeight), descent: 0)
+            } else if secure {
+                line = (text.attribute(.font, at: 0, effectiveRange: nil) as? UIFont ?? field.font).drawnLine
+            } else {
+                line = tallestLine(of: text)
+            }
+        }
+        let placeholder = field.placeholder.flatMap { $0.length > 0 ? (width: Double(SingleLineText($0).width), line: tallestLine(of: $0).height) : nil }
+        return TextFieldLayout.Content(
+            textWidth: text.length > 0 ? Double(SingleLineText(text).width) : nil, isPlain: plain, line: line.height, uniform: uniform, placeholder: placeholder,
+            space: Double(SingleLineText(NSAttributedString(string: " ", attributes: [.font: field.font])).width), isSecure: secure, isShrunk: shrunk != nil)
+    }
+
+    /// The width and the line of text of several fonts, set in the first of them at the size `TextFieldLayout.uniformSize`
+    /// gives; nil for text of one font.
+    @nonobjc final func uniformMeasure(of text: NSAttributedString) -> (width: Double, line: Double)? {
+        var fonts: [UIFont] = [], runs: [(length: Int, size: Double)] = []
+        text.enumerateAttribute(.font, in: NSRange(location: 0, length: text.length), options: []) { value, range, _ in
+            let font = value as? UIFont ?? field.font
+            fonts.append(font)
+            runs.append((length: range.length, size: Double(font.pointSize)))
+        }
+        guard let first = fonts.first, fonts.contains(where: { $0 != first }) else { return nil }
+        let size = TextFieldLayout.uniformSize(runs: runs, fieldSize: Double(field.font.pointSize), isDefaultFont: field.font == .systemFont(ofSize: 17))
+        let font = first.withSize(CGFloat(size))
+        return (Double(SingleLineText(NSAttributedString(string: text.string, attributes: [.font: font])).width), font.drawnLine.height)
+    }
+
+    /// The tallest rise and the deepest fall of the fonts text names, the field's font standing in where it names none.
+    @nonobjc final func tallestLine(of text: NSAttributedString) -> FontLine {
+        var room = FontLine(ascent: 0, descent: 0)
+        text.enumerateAttribute(.font, in: NSRange(location: 0, length: text.length), options: []) { value, _, _ in
+            room = room.joined(with: (value as? UIFont ?? field.font).drawnLine)
+        }
+        return room
     }
 
     /// The intrinsic size, whatever size is offered.
@@ -753,10 +800,15 @@ extension UITextField {
         return CGRect(x: start, y: origin.y, width: end - start, height: height)
     }
 
-    /// A two-point bar the line's height at a position.
+    /// A bar a point wide at a position, a little higher than the line of drawn text (`CaretGeometry`).
+    /// QUIRK: the bar starts where a line of the font's line height would, and is as high as the drawn line needs: 15.5
+    /// from 23 down for Helvetica at 12 points in a field 60 high, whose line height is 12 and whose drawn line is 14.
+    /// Without text it is 21.5 high whatever the font. Observed with `caretRect(for:)` for 133 fonts and sizes on Mac
+    /// Catalyst 27.0, pinned by TextLayoutMetricsTests.
     @objc(caretRectForPosition:) func caretRect(for position: UITextPosition) -> CGRect {
-        let (line, origin, height) = lineGeometry()
-        return CGRect(x: origin.x + line.x(at: input.offset(position) ?? 0), y: origin.y, width: 2, height: height)
+        let (line, origin, _) = lineGeometry()
+        let height = field.content.length > 0 ? tallestLine(of: field.content).height : TextFieldLayout.emptyHeight - 1.5
+        return CaretGeometry.rect(x: Double(origin.x + line.x(at: input.offset(position) ?? 0)), lineTop: Double(origin.y), lineHeight: height, scale: pixelScale)
     }
 
     /// The rectangle of a range, as one selection rectangle.
@@ -923,6 +975,8 @@ extension UITextField {
     @nonobjc final func fitFont() {
         guard field.adjustsFontSize else { return }
         let base = field.font
+        let before = font
+        defer { if font != before { invalidateIntrinsicContentSize() } }
         let source: NSAttributedString
         if let unshrunk = field.unshrunk {
             source = unshrunk
