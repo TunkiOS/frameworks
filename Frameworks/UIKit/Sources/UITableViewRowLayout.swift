@@ -155,16 +155,24 @@ extension UITableView {
         if let footer = table.tableFooterView { footer.frame = layout.tableFooterRect }
         layOutSupplementaryViews(layout, visible: visible)
         layOutMovement()
+        layOutPlaceholders()
         layOutSectionIndex()
         prefetch()
     }
 
     /// Takes away the cells of rows that are not in the bounds.
     @nonobjc private func retireHiddenRows() {
-        let kept = Set(tableLayout.rows(in: bounds))
+        var kept = Set(tableLayout.rows(in: bounds))
+        // The row being moved stays with the finger, however far its place scrolls away.
+        if let movement = table.movement { kept.insert(movement.original) }
         for (path, cell) in table.visibleCells where !kept.contains(path) {
             table.visibleCells[path] = nil
-            retire(cell, at: path)
+            // The cell with focus stays in the table, though no longer on show.
+            if holdForFocus(cell, at: path) {
+                tableDelegate?.tableView?(self, didEndDisplaying: cell, forRowAt: IndexPath(path))
+            } else {
+                retire(cell, at: path)
+            }
         }
     }
 
@@ -172,6 +180,7 @@ extension UITableView {
     /// content moved to keep the rows that were on show in place.
     @nonobjc private func showVisibleRows() -> Bool {
         retireHiddenRows()
+        if let held = table.listFocus.held { held.cell.frame = tableLayout.rect(forRow: held.path) }
         let firstShown = table.visibleCells.keys.min()
         let heightBefore = tableLayout.contentHeight
         var moved: CGFloat = 0
@@ -205,8 +214,17 @@ extension UITableView {
             if cell.superview !== self { addSubview(cell) }
             return change
         }
-        guard let dataSource else { return change }
         let indexPath = IndexPath(path)
+        if let cell = takeHeldCell(at: path) as? UITableViewCell {
+            if fits { change = setRowHeight(cell.fittingRowHeight, at: path) }
+            cell.frame = tableLayout.rect(forRow: path)
+            if cell.isSelected != table.selection.contains(path) { cell.setSelected(table.selection.contains(path), animated: false) }
+            prepare(cell, at: path)
+            table.visibleCells[path] = cell
+            tableDelegate?.tableView?(self, willDisplay: cell, forRowAt: indexPath)
+            return change
+        }
+        guard let dataSource else { return change }
         let cell = dataSource.tableView(self, cellForRowAt: indexPath)
         cell.frame = tableLayout.rect(forRow: path)
         if cell.isSelected != table.selection.contains(path) { cell.setSelected(table.selection.contains(path), animated: false) }
@@ -225,6 +243,7 @@ extension UITableView {
     @nonobjc func prepare(_ cell: UITableViewCell, at path: RowPath) {
         cell.join(self)
         place(cell, at: path)
+        if let dragging = table.dragging { cell.setDragState(dragging.state(of: path)) }
         prepareEditing(cell, at: path, animated: false)
     }
 
