@@ -68,8 +68,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIDragPreviewParameters;
 @class UIDragPreviewTarget;
 @class UIDropInteraction;
-@class UIDropProposal;
-@class UIFocusUpdateContext;
 @class UIGestureRecognizer;
 @class UIImage;
 @class UIImagePickerController;
@@ -644,9 +642,6 @@ typedef NS_ENUM(NSInteger, UISegmentedControlStyle) { UISegmentedControlStylePla
 typedef NS_ENUM(NSInteger, UILineBreakMode) { UILineBreakModeWordWrap = 0, UILineBreakModeCharacterWrap, UILineBreakModeClip, UILineBreakModeHeadTruncation, UILineBreakModeTailTruncation, UILineBreakModeMiddleTruncation, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UITextAlignment) { UITextAlignmentLeft = 0, UITextAlignmentCenter, UITextAlignmentRight, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UITabBarMinimizeBehavior) { UITabBarMinimizeBehaviorAutomatic = 0, UITabBarMinimizeBehaviorNever API_UNAVAILABLE(tvos, visionos), UITabBarMinimizeBehaviorOnScrollDown API_UNAVAILABLE(tvos, visionos), UITabBarMinimizeBehaviorOnScrollUp API_UNAVAILABLE(tvos, visionos), } NS_SWIFT_NAME(UITabBarController.MinimizeBehavior) API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSUInteger, UITextDropAction) { UITextDropActionInsert = 0, UITextDropActionReplaceSelection, UITextDropActionReplaceAll, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextDropProposal.Action);
-typedef NS_ENUM(NSUInteger, UITextDropProgressMode) { UITextDropProgressModeSystem = 0, UITextDropProgressModeCustom } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextDropProposal.ProgressMode);
-typedef NS_ENUM(NSUInteger, UITextDropPerformer) { UITextDropPerformerView = 0, UITextDropPerformerDelegate, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UITextDropProposal.Performer);
 typedef NS_ENUM(NSUInteger, UITextDropEditability) { UITextDropEditabilityNo = 0, UITextDropEditabilityTemporary, UITextDropEditabilityYes, } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
 typedef NS_ENUM(NSInteger, UITextItemContentType) { UITextItemContentTypeLink = 0, UITextItemContentTypeTextAttachment = 1, UITextItemContentTypeTag = 2, } API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(tvos, watchos) NS_REFINED_FOR_SWIFT;
 typedef NS_ENUM(NSInteger, UIContainerBackgroundStyle) { UIContainerBackgroundStyleAutomatic, UIContainerBackgroundStyleGlass, UIContainerBackgroundStyleHidden } API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, watchos, tvos);
