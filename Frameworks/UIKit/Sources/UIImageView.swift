@@ -17,6 +17,8 @@ final class ImageViewRecord {
     var highlightedAnimationImages: [UIImage]?
     var animationDuration: TimeInterval = 0
     var animationRepeatCount = 0
+    /// Whether the view asks for a larger size at the accessibility text sizes.
+    var adjustsImageSize = false
     var preferredDynamicRange = UIImage.DynamicRange.unspecified
     /// The running animation: its timer, timing and start.
     var timer: Timer?
@@ -155,16 +157,22 @@ extension UIImageView {
 
     /// The image's size, whatever the size offered; an empty view keeps none.
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
-        imageRecord.image?.size ?? .zero
+        shownSize ?? .zero
     }
 
     /// The image's size, or no intrinsic size without one.
     @objc public override var intrinsicContentSize: CGSize {
-        imageRecord.image?.size ?? CGSize(width: -1, height: -1)
+        shownSize ?? CGSize(width: -1, height: -1)
     }
 }
 
 extension UIImageView {
+    /// The size the view asks for: the image's, larger at the accessibility text sizes when the view adjusts it.
+    @nonobjc var shownSize: CGSize? {
+        guard let image = imageRecord.image else { return nil }
+        return imageRecord.adjustsImageSize ? image.size(adjustedFor: traitCollection) : image.size
+    }
+
     /// The images an animation shows now: the highlighted ones while
     /// highlighted, if there are any.
     @nonobjc var currentAnimationImages: [UIImage]? {
