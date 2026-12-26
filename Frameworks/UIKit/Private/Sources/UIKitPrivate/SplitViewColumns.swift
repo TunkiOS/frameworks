@@ -10,6 +10,7 @@ public enum SplitColumn: Int, Sendable, CaseIterable {
     case supplementary = 1
     case secondary = 2
     case compact = 3
+    case inspector = 4
 }
 
 /// How a split view's columns are laid out, side by side when it is wide
@@ -77,6 +78,48 @@ public enum SplitViewColumns {
         case 2, 3: return tripleColumn ? [.primary] : []
         default: return []
         }
+    }
+
+    // MARK: The inspector
+
+    /// The inspector's width with nothing set, and the narrowest it leaves the secondary column, as the system's on
+    /// Mac Catalyst 27.0.
+    public static let inspectorWidth: CGFloat = 364
+    public static let secondaryMinimum: CGFloat = 448
+
+    /// How an inspector column shares the width with the others.
+    public struct InspectorPlacement: Equatable, Sendable {
+        public var width: CGFloat
+        /// Whether it covers the secondary column, which has no room to give.
+        public var overlays: Bool
+        /// The width left to the side columns together, nil when they have to be hidden.
+        public var sides: CGFloat?
+    }
+
+    /// The width an inspector wants: the preferred one if set, else the preferred fraction of the whole width, else
+    /// the default one, within the minimum and maximum that are set.
+    public static func inspectorWidth(available: CGFloat, preferred: CGFloat, fraction: CGFloat, minimum: CGFloat, maximum: CGFloat) -> CGFloat {
+        var width = preferred >= 0 ? preferred : fraction >= 0 ? available * fraction : inspectorWidth
+        if maximum >= 0 { width = min(width, maximum) }
+        if minimum >= 0 { width = max(width, minimum) }
+        return min(width, available)
+    }
+
+    /// Makes room for an inspector: first by narrowing the side columns, then by hiding them, then by narrowing the
+    /// inspector, and when its minimum still does not fit, by laying it over the secondary column.
+    ///
+    /// - Parameters:
+    ///   - sides: the width of the visible side columns together, and the least they can have.
+    ///   - minimum: the narrowest the inspector gets, negative when that is not set.
+    ///   - secondaryMinimum: the narrowest the secondary column gets, negative when that is not set.
+    public static func placeInspector(available: CGFloat, sides: CGFloat, minimumSides: CGFloat, wanted: CGFloat, minimum: CGFloat,
+                                      secondaryMinimum: CGFloat) -> InspectorPlacement {
+        let secondary = secondaryMinimum >= 0 ? secondaryMinimum : Self.secondaryMinimum
+        let left = available - secondary - wanted
+        if left >= minimumSides { return InspectorPlacement(width: wanted, overlays: false, sides: min(sides, left)) }
+        let room = available - secondary
+        guard room >= (minimum >= 0 ? minimum : min(wanted, defaultMinimum)) else { return InspectorPlacement(width: wanted, overlays: true, sides: nil) }
+        return InspectorPlacement(width: min(wanted, room), overlays: false, sides: nil)
     }
 
     /// The columns stacked on the navigation stack of a collapsed split view

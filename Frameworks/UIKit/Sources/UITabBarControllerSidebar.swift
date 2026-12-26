@@ -44,30 +44,38 @@ extension UITabBarController.Sidebar {
     }
 
     /// The object told about the sidebar's items and changes.
-    @objc weak var delegate: (any UITabBarController.Sidebar.Delegate)?
+    @objc weak var delegate: (any UITabBarController.Sidebar.Delegate)? {
+        didSet { view?.reload() }
+    }
     /// Whether the sidebar can be shown.
     ///
     /// QUIRK: false for a tab bar controller in no window; observed on Mac
-    /// Catalyst 27.0, pinned by `testSidebarDefaults`. Nothing is drawn here,
-    /// so it is always false.
+    /// Catalyst 27.0, pinned by `testSidebarDefaults`. In a window it is what
+    /// TabSidebar.isAvailable says.
     @available(iOS 27.0, macCatalyst 27.0, *)
-    @objc var isAvailable: Bool { false }
+    @objc var isAvailable: Bool { tabBarController?.canShowSidebar ?? false }
     /// Where the tabs should go.
     @nonobjc final var placementValue = 0
     @available(iOS 27.0, macCatalyst 27.0, *)
     @objc var preferredPlacement: UITabBarController.Sidebar.Placement {
         get { UITabBarController.Sidebar.Placement(rawValue: placementValue) ?? .automatic }
-        set { placementValue = newValue.rawValue }
+        set { placementValue = newValue.rawValue; tabBarController?.layoutTabs() }
     }
     @nonobjc final var hiddenValue = false
     /// Whether the sidebar is hidden.
     @objc(isHidden) final func hiddenGetter() -> Bool { hiddenValue }
     @objc(hidden) var isHidden: Bool {
         get { hiddenValue }
-        set { hiddenValue = newValue }
+        set {
+            guard hiddenValue != newValue else { return }
+            hiddenValue = newValue
+            tabBarController?.sidebarVisibilityChanged()
+        }
     }
     /// How the sidebar should sit next to the content.
-    @objc var preferredLayout: UITabBarController.Sidebar.Layout = .automatic
+    @objc var preferredLayout: UITabBarController.Sidebar.Layout = .automatic {
+        didSet { tabBarController?.layoutTabs() }
+    }
     /// Items for the navigation bar's overflow menu.
     @nonobjc final var overflowItems: AnyObject?
     @available(iOS 18.2, macCatalyst 18.2, *)
@@ -80,18 +88,22 @@ extension UITabBarController.Sidebar {
     /// The content above the tabs; a copy is kept.
     @objc(headerContentConfiguration) var __headerContentConfiguration: (any __UIContentConfiguration)? {
         get { header }
-        set { header = newValue.map { $0.copy() as! any __UIContentConfiguration } }
+        set { header = newValue.map { $0.copy() as! any __UIContentConfiguration }; view?.reloadEnds() }
     }
     /// The content below the tabs; a copy is kept.
     @objc(footerContentConfiguration) var __footerContentConfiguration: (any __UIContentConfiguration)? {
         get { footer }
-        set { footer = newValue.map { $0.copy() as! any __UIContentConfiguration } }
+        set { footer = newValue.map { $0.copy() as! any __UIContentConfiguration }; view?.reloadEnds() }
     }
     /// A view at the bottom of the sidebar.
-    @objc var bottomBarView: UIView?
+    @objc var bottomBarView: UIView? {
+        didSet { view?.reloadEnds() }
+    }
+    /// The view of the sidebar on screen.
+    @nonobjc final var view: TabSidebarView? { tabBarController?.record.sidebarView }
 
-    /// The sidebar is not drawn, so there is nothing to scroll.
-    @objc(scrollToTarget:animated:) func __scroll(to target: __UITabSidebarScrollTarget, animated: Bool) {}
-    /// The sidebar is not drawn, so there is no item to make again.
-    @objc(reconfigureItemForTab:) func reconfigureItem(for tab: UITab) {}
+    /// Scrolls the rows of the sidebar on screen to a tab's row or to an end.
+    @objc(scrollToTarget:animated:) func __scroll(to target: __UITabSidebarScrollTarget, animated: Bool) { view?.scroll(to: target, animated: animated) }
+    /// Asks for the item of a tab on screen again.
+    @objc(reconfigureItemForTab:) func reconfigureItem(for tab: UITab) { view?.reconfigure(tab) }
 }

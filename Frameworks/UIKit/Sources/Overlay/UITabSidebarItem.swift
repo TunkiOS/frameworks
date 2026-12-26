@@ -1,8 +1,8 @@
 import UIKitPrivate
 import Foundation
 
-// The rows of a tab bar controller's sidebar. The sidebar is not drawn here,
-// so an item only keeps what it shows: per Apple's documentation of
+// The rows of a tab bar controller's sidebar, which TabSidebarView shows. An
+// item keeps what its row shows: per Apple's documentation of
 // UITabSidebarItem, an item made from a request starts with the default
 // sidebar content filled in from its tab or action, the default sidebar
 // background and no accessories. The Swift side is in `Overlay/Bars.swift`.
@@ -15,7 +15,7 @@ final class SidebarItemRecord {
     var background = UIBackgroundConfiguration.listSidebarCell()
     /// The accessories, as the Objective-C objects.
     var accessories: [__UICellAccessory] = []
-    /// The row's state: unselected, as nothing is drawn.
+    /// The row's state; unselected at first.
     var state = UICellConfigurationState(traitCollection: UITraitCollection())
 }
 

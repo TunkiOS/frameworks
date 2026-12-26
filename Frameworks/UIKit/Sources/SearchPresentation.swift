@@ -1,0 +1,81 @@
+import Foundation
+import CoreGraphics
+
+// A search controller on screen: when its search bar is in a navigation bar, the controller whose navigation item
+// has it presents it over its content, under the bar, with the results controller as its child.
+
+/// The view of a search controller: touches outside the results go to what is behind, unless it is dimmed, when they
+/// end the search.
+final class SearchPresentationView: UIView {
+    /// Hears a touch of the dimmed content.
+    var dimTapped: (() -> Void)?
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hit = super.hitTest(point, with: event)
+        return hit === self && dimTapped == nil ? nil : hit
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let dimTapped else { return super.touchesEnded(touches, with: event) }
+        dimTapped()
+    }
+}
+
+extension UISearchController {
+    /// The controller whose navigation item has this search controller, when it is the one its navigation controller
+    /// shows on screen.
+    @nonobjc final var barPresenter: UIViewController? {
+        var responder: UIResponder? = searchBar
+        while let current = responder {
+            if let nav = current as? UINavigationController, let shown = nav.nav.displayed, shown.navigationItem.searchController === self {
+                return shown
+            }
+            responder = current.next
+        }
+        return nil
+    }
+
+    /// Presents the search controller from the one whose item has it, unless that one presents another.
+    @nonobjc final func presentInBar() {
+        guard let presenter = barPresenter, presenter.state.presented == nil, state.presenting == nil else { return }
+        presenter.state.presented = self
+        state.presenting = presenter
+        state.beingPresented = true
+        if let results, results.parent == nil {
+            addChild(results)
+            results.view.frame = view.bounds
+            results.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            view.addSubview(results.view)
+            results.didMove(toParent: self)
+        }
+        showResults()
+        (presenter.navigationController)?.layoutBars()
+        beginAppearance(true)
+        endAppearance(true)
+        state.beingPresented = false
+    }
+
+    /// Takes the search controller off the screen, if the presenting controller has not already.
+    @nonobjc final func dismissFromBar() {
+        guard let presenter = state.presenting, isBarSearch else { return }
+        if !state.beingDismissed { presenter.dismiss(animated: true, completion: nil) }
+        if let results, results.parent === self {
+            results.willMove(toParent: nil)
+            results.viewIfLoaded?.removeFromSuperview()
+            results.removeFromParent()
+        }
+        presenter.navigationController?.layoutBars()
+    }
+
+    /// Whether the presenting controller's navigation item has this search controller.
+    @nonobjc final var isBarSearch: Bool { state.presenting?.navigationItem.searchController === self }
+
+    /// Shows or hides the results, and dims what is behind them when asked to.
+    @nonobjc final func showResults() {
+        guard isBarSearch, let content = view as? SearchPresentationView else { return }
+        results?.viewIfLoaded?.isHidden = !showsSearchResultsController
+        let dims = obscuresBackgroundDuringPresentation && !(showsSearchResultsController && results != nil)
+        content.backgroundColor = dims ? UIColor(white: 0, alpha: 0.2) : nil
+        content.dimTapped = dims ? { [weak self] in self?.isActive = false } : nil
+    }
+}

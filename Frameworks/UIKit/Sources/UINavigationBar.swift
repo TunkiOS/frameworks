@@ -25,6 +25,12 @@ extension UINavigationBar {
     @nonobjc final var compact: UINavigationBarAppearance?
     @nonobjc final var scrollEdge: UINavigationBarAppearance?
     @nonobjc final var compactScrollEdge: UINavigationBarAppearance?
+    /// What the navigation controller the bar belongs to shows in it, nil for a bar of its own.
+    @nonobjc final var shown: NavigationBarExpansion.Shown?
+    /// Whether the content under the bar is at its top.
+    @nonobjc final var atScrollEdge = false
+    /// The views the bar shows: the search bar, title views and custom views of items (see NavigationBarContents.swift).
+    @nonobjc final var hosted = NavigationBarViews()
 
     /// A bar read from an archive: its items, looks and old customization values, on top of a view's own
     /// (see BarArchiving.swift).
@@ -63,7 +69,8 @@ extension UINavigationBar {
         }
         guard delegate?.navigationBar?(self, shouldPush: item) ?? true else { return }
         stack.append(item)
-        setNeedsDisplay()
+        item.bar = self
+        contentsChanged()
         delegate?.navigationBar?(self, didPush: item)
     }
 
@@ -76,7 +83,8 @@ extension UINavigationBar {
         guard delegate?.navigationBar?(self, shouldPop: top) ?? true else { return top }
         guard stack.last === top else { return top }
         stack.removeLast()
-        setNeedsDisplay()
+        top.bar = nil
+        contentsChanged()
         delegate?.navigationBar?(self, didPop: top)
         return top
     }
@@ -96,12 +104,16 @@ extension UINavigationBar {
     @objc(setItems:animated:) func setItems(_ items: [UINavigationItem]?, animated: Bool) {
         var kept: [UINavigationItem] = []
         for item in items ?? [] where !kept.contains(where: { $0 === item }) { kept.append(item) }
+        for item in stack where item.bar === self && !kept.contains(where: { $0 === item }) { item.bar = nil }
         stack = kept
-        setNeedsDisplay()
+        for item in kept { item.bar = self }
+        contentsChanged()
     }
 
     /// Whether titles show large.
-    @objc var prefersLargeTitles = false
+    @objc var prefersLargeTitles = false {
+        didSet { contentsChanged() }
+    }
 
     /// The delegate's toolbar section.
     @objc var currentNSToolbarSection: UINavigationBar.NSToolbarSection {
@@ -114,11 +126,13 @@ extension UINavigationBar {
     /// The tint of the items.
     @objc public override var tintColor: UIColor! {
         get { tint ?? .systemBlue }
-        set { tint = newValue; setNeedsDisplay() }
+        set { tint = newValue; setNeedsDisplay(); setNeedsLayout() }
     }
     @nonobjc final var tint: UIColor?
     /// The old background tint.
-    @objc var barTintColor: UIColor?
+    @objc var barTintColor: UIColor? {
+        didSet { setNeedsDisplay(); setNeedsLayout() }
+    }
 
     /// Keeps a background image for exactly the position and metrics.
     @objc(setBackgroundImage:forBarPosition:barMetrics:) func setBackgroundImage(_ backgroundImage: UIImage?, for barPosition: UIBarPosition, barMetrics: UIBarMetrics) {
@@ -143,9 +157,13 @@ extension UINavigationBar {
     /// The old shadow image.
     @objc var shadowImage: UIImage?
     /// The old title attributes.
-    @objc var titleTextAttributes: [NSAttributedString.Key: Any]?
+    @objc var titleTextAttributes: [NSAttributedString.Key: Any]? {
+        didSet { setNeedsDisplay() }
+    }
     /// The old large title attributes.
-    @objc var largeTitleTextAttributes: [NSAttributedString.Key: Any]?
+    @objc var largeTitleTextAttributes: [NSAttributedString.Key: Any]? {
+        didSet { contentsChanged() }
+    }
 
     /// Keeps the title's vertical adjustment for the metrics.
     @objc(setTitleVerticalPositionAdjustment:forBarMetrics:) func setTitleVerticalPositionAdjustment(_ adjustment: CGFloat, for barMetrics: UIBarMetrics) {
@@ -165,22 +183,22 @@ extension UINavigationBar {
     /// The bar's look; a copy is kept.
     @objc var standardAppearance: UINavigationBarAppearance {
         get { standard }
-        set { standard = newValue.copied(); standardSet = true; setNeedsDisplay() }
+        set { standard = newValue.copied(); standardSet = true; contentsChanged() }
     }
     /// The compact look.
     @objc var compactAppearance: UINavigationBarAppearance? {
         get { compact }
-        set { compact = newValue?.copied(); setNeedsDisplay() }
+        set { compact = newValue?.copied(); contentsChanged() }
     }
     /// The scroll edge look.
     @objc var scrollEdgeAppearance: UINavigationBarAppearance? {
         get { scrollEdge }
-        set { scrollEdge = newValue?.copied(); setNeedsDisplay() }
+        set { scrollEdge = newValue?.copied(); contentsChanged() }
     }
     /// The compact scroll edge look.
     @objc var compactScrollEdgeAppearance: UINavigationBarAppearance? {
         get { compactScrollEdge }
-        set { compactScrollEdge = newValue?.copied(); setNeedsDisplay() }
+        set { compactScrollEdge = newValue?.copied(); contentsChanged() }
     }
 
     /// Performs the top item's back action, or pops the top item if there is one under it and the
@@ -197,66 +215,53 @@ extension UINavigationBar {
         return stack.count < before || stack.last !== top
     }
 
-    /// The bar's width, and the height of a navigation bar with a prompt row if the top item has a prompt.
+    /// The bar's width, and the height of what it shows in a navigation controller; else that of a row, with a
+    /// prompt over it if the top item has one.
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
-        CGSize(width: size.width, height: BarSizes.navigationBar + (topItem?.prompt == nil ? 0 : BarSizes.prompt))
+        CGSize(width: size.width, height: shown?.height ?? BarSizes.navigationBar + (topItem?.prompt == nil ? 0 : BarSizes.prompt))
+    }
+
+    /// Puts the search bar and the items' own views in place.
+    @objc public override func layoutSubviews() {
+        super.layoutSubviews()
+        placeViews()
+    }
+
+    /// What the bar shows moves with the sides of its safe area.
+    @objc public override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
+        setNeedsDisplay()
+    }
+
+    /// Does what the back button or the item under a lifted touch does.
+    @objc(touchesEnded:withEvent:) public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first, tapped(at: touch.location(in: self)) else { return super.touchesEnded(touches, with: event) }
     }
 
     /// Draws the background, the shadow, the back button's title, the item titles and the title.
-    @objc(drawRect:) public override func draw(_ rect: CGRect) {
-        let look = currentAppearance()
-        let appearance = look.appearance ?? standard
-        drawBackground(appearance, transparent: look.transparentBackground, tint: barTintColor)
-        guard let top = stack.last else { return }
-        let row = CGRect(x: 0, y: bounds.height - BarSizes.navigationBar, width: bounds.width, height: BarSizes.navigationBar)
-        let titleAttributes = titleTextAttributes ?? appearance.titleTextAttributes
-        let buttonAttributes = appearance.buttonAppearance.normal.titleTextAttributes.merging([.foregroundColor: tintColor as Any]) { $1 }
-        let measure: (String) -> CGFloat = { ($0 as NSString).size(withAttributes: buttonAttributes).width }
-        let width: (UIBarButtonItem) -> CGFloat = { item in
-            if item.width > 0 { return item.width }
-            if let view = item.customView { return view.bounds.width }
-            return measure(item.title ?? "") + (item.image == nil ? 0 : BarSizes.navigationBar / 2)
-        }
-        let back = backItem
-        let leading = top.leftBarButtonItems?.filter { !$0.isHidden } ?? []
-        let trailing = top.rightBarButtonItems?.filter { !$0.isHidden } ?? []
-        let showsBack = NavigationBarLayout.showsBackButton(hasBackItem: back != nil, hidesBackButton: top.hidesBackButton,
-                                                            hasLeadingItems: !leading.isEmpty,
-                                                            leadingItemsSupplementBackButton: top.leftItemsSupplementBackButton)
-        let backTitles = showsBack ? back.map {
-            BackButtonTitle.candidates(customItemTitle: $0.backBarButtonItem?.title, backButtonTitle: $0.backButtonTitle,
-                                       title: $0.title, mode: BackButtonDisplayMode(rawValue: $0.backButtonDisplayMode.rawValue) ?? .default)
-        } : nil
-        let title = (top.title ?? "") as NSString
-        let layout = NavigationBarLayout.layout(width: row.width, height: row.height, backTitles: backTitles,
-                                                leadingWidths: leading.map(width), trailingWidths: trailing.map(width),
-                                                titleSize: title.size(withAttributes: titleAttributes), measure: measure)
-        let shift = CGPoint(x: row.minX, y: row.minY)
-        if let (text, frame) = layout.back {
-            (("‹ " + text) as NSString).draw(at: CGPoint(x: frame.minX + shift.x, y: frame.midY + shift.y - 10), withAttributes: buttonAttributes)
-        }
-        for (item, frame) in Array(zip(leading, layout.leading)) + Array(zip(trailing, layout.trailing)) {
-            ((item.title ?? "") as NSString).draw(at: CGPoint(x: frame.minX + shift.x, y: frame.midY + shift.y - 10), withAttributes: buttonAttributes)
-        }
-        if top.titleView == nil {
-            title.draw(in: layout.title.offsetBy(dx: shift.x, dy: shift.y + titleVerticalPositionAdjustment(for: .default)), withAttributes: titleAttributes)
-        }
-    }
+    @objc(drawRect:) public override func draw(_ rect: CGRect) { drawContents() }
 }
 
 extension UINavigationBar {
-    /// The appearance chosen for the top item, at the scroll edge never, as nothing tracks scrolling yet.
-    @nonobjc fileprivate func currentAppearance() -> BarAppearanceResolution.Choice<UINavigationBarAppearance> {
+    /// The appearance chosen for the top item, for what is scrolled under the bar.
+    @nonobjc func currentAppearance() -> BarAppearanceResolution.Choice<UINavigationBarAppearance> {
         let set = BarAppearanceSet(standard: standard, compact: compact, scrollEdge: scrollEdge, compactScrollEdge: compactScrollEdge)
         let top = stack.last
         let item = BarAppearanceSet<UINavigationBarAppearance>(standard: top?.standardAppearance, compact: top?.compactAppearance,
                                                                scrollEdge: top?.scrollEdgeAppearance,
                                                                compactScrollEdge: top?.compactScrollEdgeAppearance)
-        return BarAppearanceResolution.choose(bar: set, item: item, compact: false, atScrollEdge: false)
+        return BarAppearanceResolution.choose(bar: set, item: item, compact: false, atScrollEdge: atScrollEdge)
     }
 }
 
 extension UIView {
+    /// The view's bounds without what its safe area leaves out at the left and the right.
+    @nonobjc var boundsBetweenSafeEdges: CGRect {
+        let insets = safeAreaInsets
+        return CGRect(x: bounds.minX + insets.left, y: bounds.minY, width: max(0, bounds.width - insets.left - insets.right), height: bounds.height)
+    }
+
     /// Fills a bar's background from its appearance, or the old bar tint, and draws its shadow line.
     @nonobjc func drawBackground(_ appearance: UIBarAppearance, transparent: Bool, tint: UIColor? = nil, shadowAtTop: Bool = false) {
         guard !transparent, let ctx = UIGraphicsGetCurrentContext() else { return }

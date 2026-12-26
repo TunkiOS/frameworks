@@ -42,14 +42,14 @@ API_AVAILABLE(ios(18.0), visionos(2.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(wa
 @end
 
 /// The sidebar of a tab bar controller: what it shows besides the tabs, and
-/// whether it is shown. Nothing is drawn here; the values are kept.
+/// whether it is shown.
 NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(18.0), visionos(2.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(watchos)
 NS_SWIFT_NAME(UITabBarController.Sidebar)
 @interface UITabBarControllerSidebar : NSObject
 /// The object told about the sidebar's items and changes.
 @property (nonatomic, weak, nullable) id<UITabBarControllerSidebarDelegate> delegate;
-/// Whether the sidebar can be shown; never here, where none is drawn.
+/// Whether the sidebar can be shown: on screen, in a regular width, for tabs.
 @property (nonatomic, assign, readonly) BOOL isAvailable API_AVAILABLE(ios(27.0), visionos(27.0)) API_UNAVAILABLE(tvos);
 /// Where the tabs should go.
 @property (nonatomic, assign) UITabBarControllerSidebarPlacement preferredPlacement API_AVAILABLE(ios(27.0), visionos(27.0)) API_UNAVAILABLE(tvos);
@@ -65,9 +65,9 @@ NS_SWIFT_NAME(UITabBarController.Sidebar)
 @property (nonatomic, copy, nullable) id<UIContentConfiguration> footerContentConfiguration NS_REFINED_FOR_SWIFT;
 /// A view at the bottom of the sidebar.
 @property (nonatomic, strong, nullable) UIView *bottomBarView;
-/// Scrolls to the target; the sidebar is not drawn here, so nothing moves.
+/// Scrolls the sidebar on screen to the target.
 - (void)scrollToTarget:(UITabSidebarScrollTarget *)target animated:(BOOL)animated NS_REFINED_FOR_SWIFT;
-/// Asks for the tab's item again; the sidebar is not drawn here, so nothing is asked.
+/// Asks the delegate for the tab's item again, when the tab's row is on screen.
 - (void)reconfigureItemForTab:(UITab *)tab;
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;

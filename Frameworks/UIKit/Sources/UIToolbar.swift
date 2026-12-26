@@ -16,6 +16,8 @@ extension UIToolbar {
     @nonobjc final var scrollEdge: UIToolbarAppearance?
     @nonobjc final var compactScrollEdge: UIToolbarAppearance?
     @nonobjc final var tint: UIColor?
+    /// The custom views of the items in the bar.
+    @nonobjc final var customViews: [UIView] = []
 
     /// A toolbar read from an archive: its items, look and old customization values, on top of a view's
     /// own (see BarArchiving.swift).
@@ -40,7 +42,7 @@ extension UIToolbar {
     @objc var barStyle: UIBarStyle = .default
     /// The items, nil at first.
     @objc var items: [UIBarButtonItem]? {
-        didSet { setNeedsDisplay() }
+        didSet { itemsChanged() }
     }
     /// Whether the background lets content through.
     @nonobjc final var translucentValue = true
@@ -114,18 +116,76 @@ extension UIToolbar {
         CGSize(width: size.width, height: BarSizes.toolbar)
     }
 
+    /// Puts the items' custom views in place.
+    @objc public override func layoutSubviews() {
+        super.layoutSubviews()
+        placeCustomViews()
+    }
+
+    /// What the bar shows moves with the sides of its safe area.
+    @objc public override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
+        setNeedsDisplay()
+    }
+
+    /// Does what the item under a lifted touch does.
+    @objc(touchesEnded:withEvent:) public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first, let item = item(at: touch.location(in: self)), item._compatPerformFromSender(self) else {
+            return super.touchesEnded(touches, with: event)
+        }
+    }
+
     /// Draws the background, the shadow and the titles of the items where ToolbarLayout puts them.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         let set = BarAppearanceSet(standard: standard, compact: compact, scrollEdge: scrollEdge, compactScrollEdge: compactScrollEdge)
         let look = BarAppearanceResolution.choose(bar: set, compact: false, atScrollEdge: false)
         let appearance = look.appearance ?? standard
         drawBackground(appearance, transparent: look.transparentBackground, tint: barTintColor, shadowAtTop: true)
-        let shown = (items ?? []).filter { !$0.isHidden }
-        let attributes = appearance.buttonAppearance.normal.titleTextAttributes.merging([.foregroundColor: tintColor as Any]) { $1 }
-        let frames = ToolbarLayout.frames(for: shown.map { $0.toolbarLayoutItem(attributes) }, width: bounds.width, height: bounds.height)
-        for (item, frame) in zip(shown, frames) where item.systemItem != UIBarButtonItem.SystemItem.flexibleSpace.rawValue
-            && item.systemItem != UIBarButtonItem.SystemItem.fixedSpace.rawValue {
+        let attributes = buttonAttributes(appearance)
+        for (item, frame) in contentFrames(attributes) where item.customView == nil {
             ((item.title ?? "") as NSString).draw(at: CGPoint(x: frame.minX, y: frame.midY - 10), withAttributes: attributes)
+        }
+    }
+}
+
+extension UIToolbar {
+    /// Shows new items: they are drawn, styled by their appearance proxies in a window, and their views placed.
+    @nonobjc fileprivate func itemsChanged() {
+        setNeedsDisplay()
+        setNeedsLayout()
+        if window != nil { _compatStyleBarItems() }
+    }
+
+    @nonobjc fileprivate func buttonAttributes(_ appearance: UIToolbarAppearance) -> [NSAttributedString.Key: Any] {
+        appearance.buttonAppearance.normal.titleTextAttributes.merging([.foregroundColor: tintColor as Any]) { $1 }
+    }
+
+    /// The items that show something, spaces left out, and where each goes.
+    @nonobjc fileprivate func contentFrames(_ attributes: [NSAttributedString.Key: Any]) -> [(item: UIBarButtonItem, frame: CGRect)] {
+        let shown = (items ?? []).filter { !$0.isHidden }
+        let room = boundsBetweenSafeEdges
+        let frames = ToolbarLayout.frames(for: shown.map { $0.toolbarLayoutItem(attributes) }, width: room.width, height: room.height)
+            .map { $0.offsetBy(dx: room.minX, dy: 0) }
+        return zip(shown, frames).filter {
+            $0.0.systemItem != UIBarButtonItem.SystemItem.flexibleSpace.rawValue && $0.0.systemItem != UIBarButtonItem.SystemItem.fixedSpace.rawValue
+        }
+    }
+
+    /// The item drawn at a point.
+    @nonobjc fileprivate func item(at point: CGPoint) -> UIBarButtonItem? {
+        contentFrames(buttonAttributes(standard)).first { $0.item.customView == nil && $0.frame.contains(point) }?.item
+    }
+
+    /// Puts the custom views of the items in the bar, each in the middle of its item's place, and takes out those of
+    /// items it no longer has.
+    @nonobjc fileprivate func placeCustomViews() {
+        let placed = contentFrames(buttonAttributes(standard)).compactMap { entry in entry.item.customView.map { ($0, entry.frame) } }
+        for view in customViews where view.superview === self && !placed.contains(where: { $0.0 === view }) { view.removeFromSuperview() }
+        customViews = placed.map(\.0)
+        for (view, frame) in placed {
+            if view.superview !== self { addSubview(view) }
+            view.center = CGPoint(x: frame.midX, y: frame.midY)
         }
     }
 }

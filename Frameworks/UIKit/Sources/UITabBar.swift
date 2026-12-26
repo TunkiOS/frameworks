@@ -55,6 +55,7 @@ extension UITabBar {
         list = items
         if let selected = selectedItem, !(items ?? []).contains(where: { $0 === selected }) { selectedItem = nil }
         setNeedsDisplay()
+        if window != nil { _compatStyleBarItems() }
     }
 
     /// Starts customizing with the items offered; the delegate hears it will begin. That it did begin
@@ -136,6 +137,30 @@ extension UITabBar {
         CGSize(width: size.width, height: BarSizes.tabBar)
     }
 
+    /// What the bar shows moves with the sides of its safe area.
+    @objc public override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
+        setNeedsDisplay()
+    }
+
+    /// Whether the bar is left out; a tab bar controller's content then reaches under it.
+    @objc(hidden) public override var isHidden: Bool {
+        get { super.isHidden }
+        set {
+            guard super.isHidden != newValue else { return }
+            super.isHidden = newValue
+            superview?.setNeedsLayout()
+        }
+    }
+
+    /// Selects the item under a lifted touch.
+    @objc(touchesEnded:withEvent:) public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first, let shown = list,
+              let index = TabBarLayout.index(at: touch.location(in: self).x, in: itemFrames(standard)),
+              shown.indices.contains(index), _compatSelectItem(shown[index]) else { return super.touchesEnded(touches, with: event) }
+    }
+
     /// Draws the background, the shadow and the item titles, the selected one in the tint.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         let selected = selectedItem
@@ -144,12 +169,7 @@ extension UITabBar {
         let appearance = look.appearance ?? standard
         drawBackground(appearance, transparent: look.transparentBackground, tint: barTintColor, shadowAtTop: true)
         let shown = list ?? []
-        let positioning = itemPositioning == .automatic ? appearance.stackedItemPositioning : itemPositioning
-        let frames = TabBarLayout.frames(count: shown.count, width: bounds.width, height: bounds.height,
-                                         positioning: TabItemPositioning(rawValue: positioning.rawValue) ?? .automatic,
-                                         itemWidth: itemWidth > 0 ? itemWidth : appearance.stackedItemWidth,
-                                         itemSpacing: itemSpacing > 0 ? itemSpacing : appearance.stackedItemSpacing,
-                                         compact: BarSizes.isCompactWidth(bounds.width))
+        let frames = itemFrames(appearance)
         let layout = appearance.stackedLayoutAppearance
         for (item, frame) in zip(shown, frames) {
             let state = item === selected ? layout.selected : layout.normal
@@ -159,5 +179,19 @@ extension UITabBar {
             let size = title.size(withAttributes: attributes)
             title.draw(at: CGPoint(x: frame.midX - size.width / 2, y: frame.maxY - size.height - 8), withAttributes: attributes)
         }
+    }
+}
+
+extension UITabBar {
+    /// Where the items go.
+    @nonobjc fileprivate func itemFrames(_ appearance: UITabBarAppearance) -> [CGRect] {
+        let positioning = itemPositioning == .automatic ? appearance.stackedItemPositioning : itemPositioning
+        let room = boundsBetweenSafeEdges
+        return TabBarLayout.frames(count: list?.count ?? 0, width: room.width, height: room.height,
+                                   positioning: TabItemPositioning(rawValue: positioning.rawValue) ?? .automatic,
+                                   itemWidth: itemWidth > 0 ? itemWidth : appearance.stackedItemWidth,
+                                   itemSpacing: itemSpacing > 0 ? itemSpacing : appearance.stackedItemSpacing,
+                                   compact: BarSizes.isCompactWidth(bounds.width))
+            .map { $0.offsetBy(dx: room.minX, dy: 0) }
     }
 }

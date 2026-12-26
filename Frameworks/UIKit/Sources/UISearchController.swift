@@ -67,7 +67,9 @@ extension UISearchController {
     }
 
     /// Whether what is behind is dimmed during the search; false at first.
-    @objc var obscuresBackgroundDuringPresentation = false
+    @objc var obscuresBackgroundDuringPresentation = false {
+        didSet { showResults() }
+    }
 
     /// Whether the navigation bar hides during the search; false at first.
     @objc var hidesNavigationBarDuringPresentation = false
@@ -84,17 +86,27 @@ extension UISearchController {
         return made
     }
 
-    /// Where the search bar sits: the placement of the navigation item it is in, else automatic.
-    @objc var searchBarPlacement: UINavigationItem.SearchBarPlacement {
-        guard let item = presentingItem() else { return .automatic }
-        return item.preferredSearchBarPlacement
+    /// Where the search bar sits: where the navigation bar put it, else automatic.
+    @objc var searchBarPlacement: UINavigationItem.SearchBarPlacement { barPresenter?.navigationItem.searchBarPlacement ?? .automatic }
+
+    /// The view the results go in, over the content of the controller the search is for.
+    @objc(loadView) public override func loadView() { view = SearchPresentationView(frame: UIScreen.main.bounds) }
+
+    /// A search whose presenting controller dismissed it is over.
+    @objc(viewDidDisappear:) public override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if isActive, state.beingDismissed { isActive = false }
     }
 
     /// Whether the results controller shows by itself once there is text; true at first.
     @objc var automaticallyShowsSearchResultsController = true
 
     /// Whether the results controller shows; false at first.
-    @objc var showsSearchResultsController = false
+    @objc var showsSearchResultsController = false {
+        didSet { showResults() }
+    }
+    /// Whether the text made the results show, so that no text hides them again.
+    @nonobjc final var textShowsResults = false
 
     /// Whether the cancel button shows by itself during the search; false at first.
     @objc var automaticallyShowsCancelButton = false
@@ -119,18 +131,6 @@ extension UISearchController {
 }
 
 extension UISearchController {
-    /// The navigation item whose search controller this is, among the controllers above the search bar.
-    @nonobjc fileprivate func presentingItem() -> UINavigationItem? {
-        var responder: UIResponder? = bar
-        while let current = responder {
-            if let controller = current as? UIViewController, controller.navigationItem.searchController === self {
-                return controller.navigationItem
-            }
-            responder = current.next
-        }
-        return nil
-    }
-
     /// Starts the search: the delegate presents the controller if it does that; otherwise the search
     /// starts in place when the search bar is in a window, and nothing happens when it is not.
     @nonobjc fileprivate func activate() {
@@ -141,24 +141,26 @@ extension UISearchController {
         guard bar?.window != nil else { return }
         delegate?.willPresentSearchController?(self)
         activeValue = true
+        presentInBar()
         if automaticallyShowsCancelButton { searchBar.showsCancelButton = true }
         if scopeBarActivation == .automatic || scopeBarActivation == .onSearchActivation { searchBar.showsScopeBar = true }
         updateResultsVisibility()
-        delegate?.didPresentSearchController?(self)
         searchResultsUpdater?.updateSearchResults(for: self)
+        delegate?.didPresentSearchController?(self)
     }
 
     /// Ends the search: clears the text, which tells the updater, and hides what the search showed.
     /// The delegate hears of it only when the search was in progress.
     @nonobjc fileprivate func deactivate() {
         let wasActive = activeValue
-        if wasActive { delegate?.willDismissSearchController?(self) }
         activeValue = false
+        if wasActive { delegate?.willDismissSearchController?(self) }
         if automaticallyShowsCancelButton { searchBar.showsCancelButton = false }
         if scopeBarActivation != .manual { searchBar.showsScopeBar = false }
         searchBar.text = ""
         showsSearchResultsController = false
-        results?.viewIfLoaded?.removeFromSuperview()
+        textShowsResults = false
+        dismissFromBar()
         if wasActive { delegate?.didDismissSearchController?(self) }
     }
 
@@ -186,9 +188,15 @@ extension UISearchController {
     }
 
     /// Shows the results controller when there is text, if it shows by itself.
+    ///
+    /// QUIRK: results a program showed itself stay when the text is cleared; observed on Mac Catalyst 27.0, pinned
+    /// by runSearchPresentationTests.
     @nonobjc fileprivate func updateResultsVisibility() {
         guard automaticallyShowsSearchResultsController, activeValue else { return }
-        showsSearchResultsController = !(bar?.text ?? "").isEmpty
+        let hasText = !(bar?.text ?? "").isEmpty
+        if hasText, !showsSearchResultsController { textShowsResults = true }
+        if hasText || textShowsResults { showsSearchResultsController = hasText }
+        if !hasText { textShowsResults = false }
     }
 }
 

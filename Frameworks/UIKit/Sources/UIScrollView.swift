@@ -448,6 +448,7 @@ extension UIScrollView {
         setNeedsLayout()
         layOutIndicators()
         layOutRefreshControl()
+        scroll.barsFollow?()
         delegate?.scrollViewDidScroll?(self)
     }
 
@@ -456,7 +457,7 @@ extension UIScrollView {
     @nonobjc func updateAdjustedInset() {
         let geometry = ScrollGeometry(contentSize: scroll.contentSize, viewSize: bounds.size, inset: ContentInsets(scroll.contentInset))
         let adjustment = ContentInsetAdjustment(rawValue: scroll.adjustment.rawValue) ?? .automatic
-        let safeArea = adjustment.adjustment(safeArea: .zero,
+        let safeArea = adjustment.adjustment(safeArea: ContentInsets(safeAreaInsets),
                                              scrollsHorizontally: geometry.overflowsHorizontally || scroll.alwaysBounceHorizontal,
                                              scrollsVertically: geometry.overflowsVertically || scroll.alwaysBounceVertical)
         let new = ContentInsets(scroll.contentInset) + safeArea + ContentInsets(top: scroll.refreshInset)
@@ -524,6 +525,7 @@ extension UIScrollView {
         // The delegate hears the velocity in points a millisecond.
         let velocity = CGPoint(x: end.velocity.x / 1000, y: end.velocity.y / 1000)
         delegate?.scrollViewWillEndDragging?(self, withVelocity: velocity, targetContentOffset: &target)
+        if let settled = scroll.barsSettle?(target.y) { target.y = settled }
         let moves = scroll.motion.settle(from: offset, to: target, velocity: end.velocity, time: time,
                                          decelerationRate: scroll.decelerationRate, paging: scroll.paging, geometry: geometry)
         scroll.phase = moves ? .decelerating : .idle
@@ -739,6 +741,10 @@ final class ScrollRecord {
     var contentInset = UIEdgeInsets.zero
     var adjustedInset = ContentInsets.zero
     var refreshControl: UIRefreshControl?
+    /// Lets the bars of the controller around the scroll view follow its content.
+    var barsFollow: (() -> Void)?
+    /// Where content that would come to rest at an offset does, so that those bars are not left half open.
+    var barsSettle: ((CGFloat) -> CGFloat)?
     /// What the refresh control adds to the top inset while it refreshes.
     var refreshInset: CGFloat = 0
     var adjustment = UIScrollView.ContentInsetAdjustmentBehavior.automatic

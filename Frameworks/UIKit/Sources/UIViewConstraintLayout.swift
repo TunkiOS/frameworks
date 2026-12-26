@@ -21,6 +21,8 @@ final class ViewLayoutRecord {
     var insetsMarginsFromSafeArea = true
     /// The safe area a window or a controller gives the view, in place of the one it takes from its superview.
     var safeAreaGiven: UIEdgeInsets?
+    /// What the bars of a container controller cover of the view, on top of the safe area it takes from its superview.
+    var barInsets = UIEdgeInsets.zero
     /// The safe area last reported to the view, to tell when it changes.
     var reportedSafeArea = UIEdgeInsets.zero
     var safeAreaGuide: UILayoutGuide?
@@ -115,11 +117,12 @@ extension UIView {
         } else {
             insets = .zero
         }
-        if let controller = record.owner as? UIViewController {
-            let extra = controller.additionalSafeAreaInsets
+        func add(_ extra: UIEdgeInsets) {
             insets = UIEdgeInsets(top: insets.top + extra.top, left: insets.left + extra.left,
                                   bottom: insets.bottom + extra.bottom, right: insets.right + extra.right)
         }
+        if hasLayoutRecord { add(layoutRecord.barInsets) }
+        if let controller = record.owner as? UIViewController { add(controller.additionalSafeAreaInsets) }
         return insets
     }
 
@@ -206,9 +209,28 @@ extension UIView {
         constraintsChanged(near: self)
     }
 
-    /// Tells the view and the views under it whose safe area changed; their margins follow.
+    /// Sets what a container controller's bars cover of the view, which its safe area leaves out.
+    @nonobjc func setBarInsets(_ insets: UIEdgeInsets) {
+        guard !insetsEqual(hasLayoutRecord ? layoutRecord.barInsets : .zero, insets) else { return }
+        layoutRecord.barInsets = insets
+        reportSafeAreaChanges()
+        constraintsChanged(near: self)
+    }
+
+    /// Reports the safe area of a view in a window that moved, and of those under it unless it only moved and kept its
+    /// own: a new size, or a new superview, may change theirs alone. While a superview gives its subviews new sizes and
+    /// places they wait, and are told with it.
+    @nonobjc func safeAreaMayHaveMoved(whole: Bool) {
+        guard ViewRecord.resizing == 0, window != nil else { return }
+        if !whole, insetsEqual(safeAreaInsets, hasLayoutRecord ? layoutRecord.reportedSafeArea : .zero) { return }
+        reportSafeAreaChanges()
+    }
+
+    /// Tells the view and the views under it whose safe area changed; their margins, and what a scroll view adds to
+    /// its content's inset, follow.
     @nonobjc func reportSafeAreaChanges() {
         let current = safeAreaInsets
+        (self as? UIScrollView)?.updateAdjustedInset()
         if hasLayoutRecord || !insetsEqual(current, .zero) {
             let record = layoutRecord
             if !insetsEqual(record.reportedSafeArea, current) {

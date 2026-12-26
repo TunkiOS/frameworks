@@ -182,13 +182,15 @@ extension UIViewController {
     }
 
     /// Dismisses what this controller presented, with whatever that presented in turn; a controller that
-    /// presented nothing and was presented is dismissed itself.
+    /// presented nothing and was presented, itself or in a container that was, is dismissed itself.
     @objc(dismissViewControllerAnimated:completion:)
     func dismiss(animated flag: Bool, completion: (() -> Void)?) {
         if state.presented != nil {
             dismissPresented(of: self, flag)
-        } else if let presenter = state.presenting {
-            presenter.dismissPresented(of: presenter, flag)
+        } else {
+            var top = self
+            while top.state.presenting == nil, let parent = top.state.parent { top = parent }
+            if let presenter = top.state.presenting { presenter.dismissPresented(of: presenter, flag) }
         }
         completion?()
     }
@@ -257,6 +259,7 @@ extension UIViewController {
     @nonobjc fileprivate func dismissPresented(of presenter: UIViewController, _ animated: Bool) {
         guard let leaving = presenter.state.presented else { return }
         leaving.dismissPresented(of: leaving, animated)
+        leaving.presentationRecord.dismissal?(false)
         leaving.state.beingDismissed = true
         let wasShown = leaving.state.appeared
         let returns = leaving.state.coversPresenter
@@ -272,6 +275,7 @@ extension UIViewController {
         leaving.state.presenting = nil
         leaving.state.coversPresenter = false
         leaving.state.beingDismissed = false
+        leaving.presentationRecord.dismissal?(true)
     }
 }
 

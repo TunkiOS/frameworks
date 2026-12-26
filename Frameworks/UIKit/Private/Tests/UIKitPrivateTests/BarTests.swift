@@ -179,3 +179,25 @@ private final class Node {}
     let narrow = SearchBarLayout.frames(width: 10, prompt: false, cancelWidth: 60, scopeCount: 0)
     #expect(narrow.field.width == 0)
 }
+
+/// The widths are those of the system's inspector column on Mac Catalyst 27.0.
+@Test func inspectorColumnWidths() {
+    func width(_ available: CGFloat, _ preferred: CGFloat = -1, _ fraction: CGFloat = -1, _ minimum: CGFloat = -1, _ maximum: CGFloat = -1) -> CGFloat {
+        SplitViewColumns.inspectorWidth(available: available, preferred: preferred, fraction: fraction, minimum: minimum, maximum: maximum)
+    }
+    #expect(width(1400) == 364 && width(1400, 300) == 300 && width(1000, -1, 0.3) == 300)
+    #expect(width(1400, 300, -1, 320) == 320 && width(1400, 300, -1, -1, 250) == 250 && width(300) == 300)
+}
+
+@Test func inspectorColumnMakesRoom() {
+    func place(_ available: CGFloat, sides: CGFloat = 0, least: CGFloat = 0, wanted: CGFloat = 364, minimum: CGFloat = -1) -> SplitViewColumns.InspectorPlacement {
+        SplitViewColumns.placeInspector(available: available, sides: sides, minimumSides: least, wanted: wanted, minimum: minimum, secondaryMinimum: -1)
+    }
+    #expect(place(1400, sides: 350, least: 180) == .init(width: 364, overlays: false, sides: 350))
+    // The side columns narrow first, down to their least, and are then hidden.
+    #expect(place(1100, sides: 300, least: 180) == .init(width: 364, overlays: false, sides: 288))
+    #expect(place(900, sides: 300, least: 180) == .init(width: 364, overlays: false, sides: nil))
+    #expect(place(1000, sides: 250, least: 180, wanted: 600) == .init(width: 552, overlays: false, sides: nil))
+    // What does not fit in the secondary column's room covers it.
+    #expect(place(1000, sides: 250, least: 180, wanted: 600, minimum: 580) == .init(width: 600, overlays: true, sides: nil))
+}

@@ -220,7 +220,8 @@ What the library must keep to:
   `visibleViewController`), the delegate's will and did show, bar hidden flags as
   values, and `UIViewController.navigationController`. The top controller's view
   is put in place, with the appearance callbacks, while the navigation
-  controller is on screen; nothing is drawn or animated.
+  controller is on screen. A delegate's animator runs an animated change,
+  alone or driven interactively; without one the change is at once.
 - `UITabBarController`: the tab list, `selectedIndex` and `selectedViewController`,
   the delegate's should and did select (for a user choice, `_compatUserSelectIndex:`),
   and `UIViewController.tabBarController`; only the selected tab's view is in
@@ -238,7 +239,8 @@ What the library must keep to:
   `showViewController:sender:`. View controllers have navigation and tab bar
   items that follow their title, toolbar items and `hidesBottomBarWhenPushed`.
   The tab bar controller has its tab bar, a More controller for the tabs past
-  the fourth on a compact width, and `customizableViewControllers`. The defaults
+  the fourth on a compact width, and `customizableViewControllers`
+  (see "Large titles, search and container controllers"). The defaults
   make no blur effect, draw no symbol images, and use white for the system
   background color.
 - Search, split views and tabs: `UISearchBar` (text, prompt, buttons, scope
@@ -555,8 +557,8 @@ What the library must keep to:
   and text fields call `invalidateIntrinsicContentSize` when their titles,
   images, segments, mode, limits, font, placeholder, text or border change.
   The other controls draw no tint, as the system's do not.
-- `UIScrollView`: content offset, size and insets (the adjusted inset takes no
-  safe area in, as views have none yet), bouncing, directional lock, paging,
+- `UIScrollView`: content offset, size and insets (the adjusted inset takes
+  the safe area in as the behavior says), bouncing, directional lock, paging,
   deceleration rates, indicators, `scrollRectToVisible:animated:`, animated
   offsets, zooming with the pinch recognizer and `zoomToRect:animated:`, and
   every delegate callback, driven by its pan recognizer and the touches'
@@ -1289,10 +1291,11 @@ What is not written, and what each waits on:
 - **Not drawn.** Blur and vibrancy (effect views show their tint), perspective
   of 3D transforms, menus, context menu previews and animators, the pointer
   and hover effects, tool tips, the large content viewer, the paste prompt,
-  the rounded corners of inset grouped lists, large titles, search bars in
-  navigation bars, the tab sidebar, tab transitions and the More list, the
-  inspector column, a switch's on and off images (documented to have no
-  effect).
+  the rounded corners of inset grouped lists, a switch's on and off images
+  (documented to have no effect). In bars and containers: a search
+  controller's suggestions, and the system's own animations between tabs,
+  pushes and pops, of a search starting, of large titles and of the sidebar
+  (changes are at once, unless a delegate gives an animator).
 - **Resources.** The system's symbols and compiled asset catalogs are not
   included; symbol images, named colors and data assets come from what a
   program registers.
@@ -1306,8 +1309,7 @@ What is not written, and what each waits on:
   bars and text" below). Still missing: system archives whose views are
   private classes, such as a search bar's field, which stand in as plain
   views.
-- **Appearance proxies.** A bar item added to a bar that is already in a
-  window is styled only when the bar enters a window again. When and how
+- **Appearance proxies.** When and how
   a proxy's value reaches a bar item is unconfirmed: the documentation only
   marks the items' setters as appearance selectors, and on Mac Catalyst
   27.0 the system leaves an item's own properties alone. What we do
@@ -1723,8 +1725,7 @@ Written since the lists above, which they replace where the two differ:
   items, as on the system; a badge's count is written as the count, since the
   system's own value for it changes from one process to the next. Images are
   not written, as on the system.
-- The tab bar controller's sidebar object and its scroll targets (kept, not
-  drawn: `isAvailable` is always false), `performBatchUpdates:`, the animated
+- `performBatchUpdates:`, the animated
   setters of the bottom accessory and prominent tab, `frameInView:` of items
   (zero, as for an item off screen), and the finished images of tab bar items.
 - `UIMainMenuSystem`: the shared system is the main menu system, and a build
@@ -1740,6 +1741,44 @@ Written since the lists above, which they replace where the two differ:
 Window-based trait behaviour (traits of views in a window, scene changes)
 follows the documentation; it could not be observed outside an app on Mac
 Catalyst.
+
+## Large titles, search and container controllers
+
+In a window, as the system's UIKit does on Mac Catalyst 27.0:
+
+- A navigation controller lays its bar out below the safe area, gives its
+  content the safe area the bars leave, and places content that does not extend
+  under a bar below it. A view in a window hears of its safe area as it is
+  added, moved or resized, and a scroll view takes it into its adjusted inset
+  then. Custom views, title views and search bars are subviews of the bar, and a
+  touch on a button in a navigation bar, a toolbar or a tab bar does its action.
+  What a bar shows keeps clear of a sidebar or an inspector over its sides.
+- Large titles: `prefersLargeTitles`, each item's `largeTitleDisplayMode`, the
+  attributes and subtitles, and the collapse with the scroll view the program
+  names or the first one found. The scroll edge appearance shows while the
+  content is at its top. The system also moves the content by the 52 points when
+  the title appears or goes in the middle of a scroll; here it stays.
+- A search bar in the bar, under the title or in the row, hidden by scrolling
+  when the item says so, and the search controller's presentation over the
+  content with the results as its child. In a compact width an automatic
+  placement is under the title, where the system puts the search bar in a
+  toolbar.
+- Animated tab changes, pushes and pops through the delegate's animator and
+  interaction controller, undone when cancelled.
+- The More list of the tabs past the fourth in a compact width, and its Edit
+  button, which rearranges `customizableViewControllers` in the same list (the
+  system shows the bar's items instead).
+- The sidebar of a controller made of tabs in a regular width: tabs, groups and
+  their actions with the items its delegate makes, header, footer and bottom
+  bar. Its swipe actions, context menus, and drops are not asked for. While it
+  shows, the tab bar is out of the view, with `isHidden` as the program set it.
+- The split view controller's inspector column, which narrows or hides the side
+  columns when it needs their room, and a sheet when collapsed. The sheet could
+  not be observed on Mac Catalyst 27.0, where presenting one from a collapsed
+  split view stops the program: here a sheet dismissed in any way tells the
+  delegate as `hide(_:)` does, and one whose controller is replaced stays up.
+- A bar item added to a bar in a window is styled by its appearance proxies as
+  it is added.
 
 ## Controls: wheels, fields and transformers
 
