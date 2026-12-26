@@ -17,7 +17,7 @@ final class NativeFont: NSObject {
     }
 
     // QUIRK: a font of the system says which it is only by these. Observed on macOS 27.0.1, where those from 27 on aren't
-    // types the header has; checkInterfaceFonts, checkSystemWeights and checkMonospacedSystemFonts pin it.
+    // types the header has; checkInterfaceFonts, checkSystemWeights, checkMonospacedSystemFonts and checkSystemTraits pin it.
     private static func interfaceType(_ role: SystemRole) -> UInt32 {
         switch role {
         case .regular: return 2
@@ -30,7 +30,17 @@ final class NativeFont: NSObject {
         case .monospaced(let weight, let isItalic):
             let types: [SystemWeight: UInt32] = [.light: 253, .regular: 254, .medium: 255, .semibold: 256, .bold: 257, .heavy: 258]
             return types[weight].map { isItalic ? $0 + 6 : $0 } ?? .max
+        case .compact(let weight, let isItalic):
+            return 141 + place(weight) + (isItalic ? 9 : 0)
+        case .condensed(let weight):
+            // These have two of the weights the other way around.
+            return 168 + (weight == .light ? 3 : weight == .ultralight ? 4 : place(weight))
         }
+    }
+
+    /// Where a weight is among those of the fonts of small screens.
+    private static func place(_ weight: SystemWeight) -> UInt32 {
+        UInt32([.regular, .bold, .thin, .light, .ultralight, .medium, .semibold, .heavy, .black].firstIndex(of: weight)!)
     }
 
     @objc(_cfTypeID) func cfTypeID() -> UInt { NativeTextTypeID.font }
