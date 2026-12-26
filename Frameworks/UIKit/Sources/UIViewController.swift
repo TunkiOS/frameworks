@@ -242,6 +242,7 @@ extension UIViewController {
         viewDidAppear(animated)
         for child in _compatAppearingChildren() where !child.state.appeared { child.endAppearance(animated) }
         state.movingToParent = false
+        FocusMovement.appeared(self)
     }
 
     @nonobjc func beginDisappearance(_ animated: Bool) {
