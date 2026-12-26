@@ -725,16 +725,10 @@ static const char UIKitDeclaredKey_UIListContentView_i_configuration;
 - (void)setConfiguration:(UIListContentConfiguration * _Nonnull)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIListContentView_i_configuration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 @end
 
-@implementation UIMainMenuSystemConfiguration
-@end
-
 @implementation UIMenuElement (UIKitDeclared)
 static const char UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier;
 - (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier); }
 - (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-@end
-
-@implementation UIMenuSystemFindElementGroupConfiguration
 @end
 
 @implementation UINavigationBar (UIKitDeclared)
