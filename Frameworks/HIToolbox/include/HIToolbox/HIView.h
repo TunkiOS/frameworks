@@ -727,6 +727,36 @@ extern OSStatus HIViewGetTrackingAreaID(HIViewTrackingAreaRef inArea, HIViewTrac
 /// Removes a tracking area, which otherwise goes with its view.
 extern OSStatus HIViewDisposeTrackingArea(HIViewTrackingAreaRef inArea);
 
+/// Asks a view, through its event handlers, for the smallest and largest sizes it can be.
+extern OSStatus HIViewGetSizeConstraints(HIViewRef inView, HISize *outMinSize, HISize *outMaxSize);
+
+/// Gives a view's best size where it is, and how far its text's baseline is from the bottom.
+extern OSStatus HIViewGetOptimalBounds(HIViewRef inView, HIRect *outBounds, CGFloat *outBaseLineOffset);
+
+/// Sets the font of a view's text. NULL is the view's own.
+extern OSStatus HIViewSetTextFont(HIViewRef inView, HIViewPartCode inPart, CTFontRef inFont);
+
+/// Sets the side a view's text is against.
+extern OSStatus HIViewSetTextHorizontalFlush(HIViewRef inView, HIViewPartCode inPart, HIThemeTextHorizontalFlush inHFlush);
+
+/// Sets whether a view's text is at the top, center or bottom.
+extern OSStatus HIViewSetTextVerticalFlush(HIViewRef inView, HIViewPartCode inPart, HIThemeTextVerticalFlush inVFlush);
+
+/// Sets where a view's text is cut when it doesn't fit.
+extern OSStatus HIViewSetTextTruncation(HIViewRef inView, HIViewPartCode inPart, HIThemeTextTruncation inTrunc);
+
+/// Sets the image a view shows. NULL is none.
+extern OSStatus HIViewSetImageContent(HIViewRef inView, HIViewPartCode inPart, const HIViewContentInfo *inContent);
+
+/// Gives the image a view shows. The caller releases it with HIViewReleaseImageContent.
+extern OSStatus HIViewCopyImageContentWithSize(HIViewRef inView, HIViewPartCode inPart, ByteCount inContentSize, HIViewContentInfo *outContent);
+
+/// Retains the object an image content names, if it is one that can be.
+extern void HIViewRetainImageContent(const HIViewContentInfo *inContent);
+
+/// Releases the object an image content names, and makes it no content.
+extern void HIViewReleaseImageContent(HIViewContentInfo *ioContent);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

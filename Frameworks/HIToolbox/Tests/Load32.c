@@ -388,6 +388,21 @@ static OSStatus NoteView(EventHandlerCallRef call, EventRef event, void *data) {
     }
     return eventNotHandledErr;
 }
+// A view that says how large it can be and is best.
+static OSStatus AnswerSizes(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)call; (void)data;
+    HISize smallest = { 11, 12 }, largest = { 301, 302 };
+    HIRect best = { { 3, 4 }, { 55, 22 } };
+    SInt16 line = -6;
+    if (GetEventKind(event) == kEventControlGetSizeConstraints) {
+        SetEventParameter(event, kEventParamMinimumSize, typeHISize, sizeof smallest, &smallest);
+        SetEventParameter(event, kEventParamMaximumSize, typeHISize, sizeof largest, &largest);
+    } else {
+        SetEventParameter(event, kEventParamControlOptimalBounds, typeHIRect, sizeof best, &best);
+        SetEventParameter(event, kEventParamControlOptimalBaselineOffset, 'shor' /* typeSInt16 */, sizeof line, &line);
+    }
+    return 0;
+}
 static void PaneIdle(ControlRef control) { (void)control; paneIdles++; }
 static void PaneActivate(ControlRef control, Boolean activating) {
     // The control hasn't changed yet.
@@ -4443,6 +4458,87 @@ int main(int argc, char **argv) {
         ReleaseEvent(overB);
         ReleaseEvent(away);
         DisposeWindow(mouseWindow);
+    }
+    {
+        // What views show: sizes, text layout and images, as 10.5.8 answered.
+        Rect shownContent = { 100, 100, 400, 500 }, shownBox = { 40, 10, 60, 110 };
+        WindowRef shownWindow = NULL;
+        ControlRef shownPane = NULL, shownPush = NULL, shownText = NULL, shownWell = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &shownContent, &shownWindow);
+        CreateUserPaneControl(shownWindow, &shownBox, 0, &shownPane);
+        CreatePushButtonControl(shownWindow, &shownBox, CFSTR("Push"), &shownPush);
+        CreateStaticTextControl(shownWindow, &shownBox, CFSTR("Text"), NULL, &shownText);
+        HIViewContentInfo shownImage, copiedImage;
+        memset(&shownImage, 0, sizeof shownImage);
+        memset(&copiedImage, 0, sizeof copiedImage);
+        CreateImageWellControl(shownWindow, &shownBox, (const ControlButtonContentInfo *)&shownImage, &shownWell);
+        HISize smallestView = { -7, -7 }, largestView = { -7, -7 };
+        HIRect bestView = { { -7, -7 }, { -7, -7 } };
+        CGFloat viewLine = -7;
+        OSStatus unsized = HIViewGetSizeConstraints(shownPane, &smallestView, &largestView), sized = HIViewGetOptimalBounds(shownPane, &bestView, &viewLine);
+        if (unsized != eventNotHandledErr || smallestView.width != -7 || largestView.height != -7 || sized != noError || bestView.origin.x != 10
+            || bestView.origin.y != 40 || bestView.size.width != 0 || bestView.size.height != 0 || viewLine != 0) {
+            printf("HIViewGetOptimalBounds: a pane that doesn't say: %d, %d, %g %g %g %g\n", (int)unsized, (int)sized, (double)bestView.origin.x,
+                   (double)bestView.origin.y, (double)bestView.size.width, (double)bestView.size.height);
+            failures++;
+        }
+        const EventTypeSpec sizeKinds[] = { { kEventClassControl, kEventControlGetSizeConstraints }, { kEventClassControl, kEventControlGetOptimalBounds } };
+        InstallEventHandler(GetControlEventTarget(shownPane), AnswerSizes, 2, sizeKinds, NULL, NULL);
+        unsized = HIViewGetSizeConstraints(shownPane, &smallestView, &largestView);
+        sized = HIViewGetOptimalBounds(shownPane, &bestView, &viewLine);
+        if (unsized != noError || smallestView.width != 11 || largestView.height != 302 || sized != noError || bestView.origin.x != 3
+            || bestView.size.width != 55 || viewLine != -6 || HIViewGetSizeConstraints(shownPane, NULL, NULL) != noError
+            || HIViewGetOptimalBounds(shownPane, NULL, NULL) != noError || HIViewGetOptimalBounds(NULL, NULL, NULL) != -30599) {
+            printf("HIViewGetSizeConstraints, HIViewGetOptimalBounds: not what the view said\n");
+            failures++;
+        }
+        if (HIViewSetTextHorizontalFlush(shownText, 0, kHIThemeTextHorizontalFlushRight) != noError
+            || HIViewSetTextHorizontalFlush(shownPush, 0, 99) != noError || HIViewSetTextVerticalFlush(shownPush, 0, 1) != noError
+            || HIViewSetTextTruncation(shownPush, 0, 2) != noError || HIViewSetTextFont(shownText, 0, NULL) != noError
+            || HIViewSetTextHorizontalFlush(shownPane, 0, 1) != -30581 || HIViewSetTextVerticalFlush(shownPane, 0, 1) != -30581
+            || HIViewSetTextTruncation(shownPane, 0, 2) != -30581 || HIViewSetTextFont(shownPane, 0, NULL) != -30581
+            || HIViewSetTextHorizontalFlush(NULL, 0, 1) != -30599) {
+            printf("HIViewSetTextHorizontalFlush and the calls like it: the results are wrong\n");
+            failures++;
+        }
+        ControlFontStyleRec flushStyle;
+        Size flushSize = 0;
+        memset(&flushStyle, 0, sizeof flushStyle);
+        GetControlData(shownText, 0, kControlFontStyleTag, sizeof flushStyle, &flushStyle, &flushSize);
+        if (flushStyle.just != teFlushRight || !(flushStyle.flags & kControlUseJustMask)) {
+            printf("HIViewSetTextHorizontalFlush: the font style has %d\n", flushStyle.just);
+            failures++;
+        }
+        // Any object does for the name; a menu's references can be counted.
+        MenuRef countedMenu = NULL;
+        CreateNewMenu(931, 0, &countedMenu);
+        CFStringRef imageName = (CFStringRef)countedMenu;
+        CFIndex owners = (CFIndex)GetMenuRetainCount(countedMenu);
+        shownImage.contentType = kHIViewContentImageResource;
+        shownImage.u.imageResource = imageName;
+        OSStatus shown = HIViewSetImageContent(shownWell, 0, &shownImage);
+        CFIndex shownOwners = (CFIndex)GetMenuRetainCount(countedMenu);
+        OSStatus copied = HIViewCopyImageContentWithSize(shownWell, 0, sizeof copiedImage, &copiedImage);
+        CFIndex copiedOwners = (CFIndex)GetMenuRetainCount(countedMenu);
+        bool sameImage = copiedImage.contentType == kHIViewContentImageResource && copiedImage.u.imageResource == imageName;
+        HIViewReleaseImageContent(&copiedImage);
+        HIViewRetainImageContent(&shownImage);
+        CFIndex againOwners = (CFIndex)GetMenuRetainCount(countedMenu);
+        HIViewReleaseImageContent(&shownImage);
+        OSStatus cleared = HIViewSetImageContent(shownWell, 0, NULL);
+        if (shown != noError || copied != noError || !sameImage || shownOwners != owners + 1 || copiedOwners != owners + 2 || againOwners != owners + 2
+            || cleared != noError || (CFIndex)GetMenuRetainCount(countedMenu) != owners || copiedImage.contentType != kHIViewContentNone) {
+            printf("HIViewSetImageContent: %d, %d, %d, owners %ld, %ld, %ld, %ld\n", (int)shown, (int)copied, (int)cleared, (long)owners,
+                   (long)shownOwners, (long)copiedOwners, (long)againOwners);
+            failures++;
+        }
+        if (HIViewSetImageContent(shownPush, 0, NULL) != noError || HIViewSetImageContent(shownText, 0, NULL) != -30581
+            || HIViewSetImageContent(NULL, 0, NULL) != -30599 || HIViewCopyImageContentWithSize(shownWell, 0, 1, &copiedImage) != parameterError) {
+            printf("HIViewSetImageContent: the results are wrong\n");
+            failures++;
+        }
+        ReleaseMenu(countedMenu);
+        DisposeWindow(shownWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
