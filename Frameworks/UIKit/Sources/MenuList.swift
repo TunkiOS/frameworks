@@ -180,7 +180,7 @@ final class MenuRowView: UIView {
         guard let list, let touch = touches.first else { return }
         list.release(at: touch.location(in: list))
     }
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { list?.highlight(at: nil) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { list?.highlight(nil) }
 
     private func follow(_ touches: Set<UITouch>) {
         guard let list, let touch = touches.first else { return }
@@ -207,11 +207,13 @@ final class MenuListView: UIView {
         didSet { if isReversed != oldValue { arrange(keepsPlace: false) } }
     }
 
+    /// Finds rows by what is typed.
+    var typeSelect = MenuTypeSelect()
     private let scroll = UIScrollView()
     private(set) var rows: [MenuRowView] = []
     /// The rows of palettes that are scrolled across, in order.
     private var strips: [UIScrollView] = []
-    private var highlighted: MenuRowView?
+    private(set) var highlighted: MenuRowView?
     /// What providers answered while the menu shows, by element; nil for one that has not answered.
     private var answers: [ObjectIdentifier: [UIMenuElement]?] = [:]
     private var isArranging = false
@@ -330,7 +332,7 @@ final class MenuListView: UIView {
         let start = keepsPlace ? distance : 0, across = keepsPlace ? strips.map(\.contentOffset.x) : []
         isArranging = true
         defer { isArranging = false }
-        highlight(at: nil)
+        highlight(nil)
         rows.forEach { $0.removeFromSuperview() }
         rows = []
         strips = []
@@ -431,18 +433,26 @@ final class MenuListView: UIView {
 
     /// Highlights the row at a point, and no other.
     func highlight(at point: CGPoint?) {
-        let row = point.flatMap { self.row(at: $0) }
+        highlight(point.flatMap { self.row(at: $0) })
+    }
+
+    /// Highlights a row, and no other.
+    func highlight(_ row: MenuRowView?) {
         guard row !== highlighted else { return }
         highlighted?.isHighlighted = false
         highlighted = row
         row?.isHighlighted = true
     }
 
-    /// Chooses the row at a point: a menu opens, the way back closes one, and an action or command is handed on.
+    /// Chooses the row at a point.
     func release(at point: CGPoint) {
         let row = row(at: point)
-        highlight(at: nil)
-        guard let row else { return }
+        highlight(nil)
+        if let row { pick(row) }
+    }
+
+    /// Chooses a row: a menu opens, the way back closes one, and an action or command is handed on.
+    func pick(_ row: MenuRowView) {
         switch row.item {
         case .back:
             opened.removeLast()
@@ -457,6 +467,12 @@ final class MenuListView: UIView {
                 choose?(element)
             }
         }
+    }
+
+    /// Scrolls the menu, and the palette a row is in, so that the row can be seen.
+    func show(_ row: MenuRowView) {
+        if let strip = row.superview as? UIScrollView, strip !== scroll { strip.scrollRectToVisible(row.frame, animated: false) }
+        scroll.scrollRectToVisible(row.convert(row.bounds, to: scroll), animated: false)
     }
 
     @objc private func hovered(_ recognizer: UIHoverGestureRecognizer) {
