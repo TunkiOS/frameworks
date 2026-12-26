@@ -1547,6 +1547,9 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
         let bytes = Array(UnsafeRawBufferPointer(start: data, count: size))
         if !found.setFontStyleData(bytes, for: tag), !found.setEditTextData(bytes, for: tag), !found.setClockData(bytes, for: tag),
            !found.setScrollingTextData(bytes, for: tag) { found.settings[tag] = bytes }
+        #if !canImport(Darwin) && !_pointerBitWidth(_64)
+        if tag == ControlDataTag.content { KeptContent.keep(bytes, for: found.address) }
+        #endif
         if found.control.isListBox, tag == ListBoxTag.definition {
             setListBoxDefinition(data.loadUnaligned(as: Int16.self), of: found)
         }
