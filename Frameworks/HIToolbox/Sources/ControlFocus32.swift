@@ -105,7 +105,8 @@ public func handleControlKey(_ control: OpaquePointer?, _ keyCode: Int16, _ char
 // MARK: Making
 
 private func createField(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ text: UnsafeRawPointer?,
-                         isPassword: Bool, isUnicode: Bool, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+                         isPassword: Bool, isUnicode: Bool, style: UnsafeRawPointer?,
+                         _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
     guard let bounds = bounds?.pointee, let output else { return parameterError }
     guard windowModel(window) != nil else { return WindowStatus.invalidWindow }
     var bytes: [UInt8] = []
@@ -118,17 +119,18 @@ private func createField(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToo
     else { return -108 } // memFullErr
     made.control.text = bytes
     made.isUnicodeText = isUnicode
+    if let style = controlFontStyle(style) { made.control.fontStyle = style }
     output.pointee = OpaquePointer(bitPattern: made.address)
     return Int32(noError)
 }
 
-/// CreateEditTextControl. There is no inline input, and the style isn't
-/// read: the text is drawn in the system font.
+/// CreateEditTextControl. There is no inline input. A NULL style is the
+/// system font.
 @c(CreateEditTextControl)
 public func createEditTextControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ text: UnsafeRawPointer?,
                                   _ isPassword: UInt8, _ useInlineInput: UInt8, _ style: UnsafeRawPointer?,
                                   _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
-    createField(window, bounds, text, isPassword: isPassword != 0, isUnicode: false, output)
+    createField(window, bounds, text, isPassword: isPassword != 0, isUnicode: false, style: style, output)
 }
 
 /// CreateEditUnicodeTextControl: the same control of the other kind. It
@@ -137,6 +139,6 @@ public func createEditTextControl(_ window: OpaquePointer?, _ bounds: UnsafePoin
 public func createEditUnicodeTextControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
                                          _ text: UnsafeRawPointer?, _ isPassword: UInt8, _ style: UnsafeRawPointer?,
                                          _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
-    createField(window, bounds, text, isPassword: isPassword != 0, isUnicode: true, output)
+    createField(window, bounds, text, isPassword: isPassword != 0, isUnicode: true, style: style, output)
 }
 #endif
