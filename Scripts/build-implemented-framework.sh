@@ -51,6 +51,13 @@
 #   Compiler flags of a framework's own are in a swiftc-flags file beside its
 #   Sources, one a line. $SDK_DIR in one is the SDK being built against, and
 #   $PLATFORM_DIR that SDK's platform directory.
+#   A framework whose declarations use a module of the SDK that the compiler
+#   lets no source import, since it is part of another one to its users
+#   (SwiftUICore, to SwiftUI's), names it in an SDKInterfaces file beside its
+#   Sources, one a line. The module is read from a copy of the SDK's Swift
+#   interface, kept in the output directory, that does not name the other
+#   one. The library is linked to the SDK's stub, as to any framework that is
+#   not built here.
 #   A private framework of the system, which has no stub in the SDK, has a
 #   PrivateFramework file beside its Sources: its default install name is in
 #   PrivateFrameworks, versioned as the system's are on macOS and Mac Catalyst.
@@ -320,6 +327,20 @@ if [ -f "$src/UsesPlatform" ]; then
 fi
 # Only the Objective-C and C interface is exported.
 [ ! -f "$src/HidesSwiftSymbols" ] || flags+=(-Xlinker -unexported_symbol -Xlinker '_$s*' -Xlinker -unexported_symbol -Xlinker '_symbolic _$s*')
+# The SDK's modules that it can import only from a changed copy of their interface (see above). The SDK's
+# interfaces are arm64e's for arm64, but for the simulator's.
+if [ -f "$src/SDKInterfaces" ]; then
+    while IFS= read -r module; do
+        [ -n "$module" ] || continue
+        interfaces=$sdk/System/Library/Frameworks/$module.framework/Modules/$module.swiftmodule
+        interface=$interfaces/$triple.swiftinterface
+        [ -f "$interface" ] || interface=$interfaces/$(printf '%s' "$triple" | sed 's/^arm64-/arm64e-/').swiftinterface
+        [ -f "$interface" ] || { echo "$interface: no such interface in the SDK" >&2; exit 1; }
+        mkdir -p "$out/.sdk-interfaces/$module.swiftmodule"
+        sed 's/ -public-module-name [^ ]*//; s/-target arm64e-/-target arm64-/' "$interface" > "$out/.sdk-interfaces/$module.swiftmodule/$triple.swiftinterface"
+    done < "$src/SDKInterfaces"
+    flags+=(-I "$out/.sdk-interfaces")
+fi
 underlying=(-import-underlying-module)
 # The attribute a module of the system has, with the space that goes before it. A framework with
 # Swift gets it after the Swift is compiled, so that its own sources see NSUInteger as UInt.
