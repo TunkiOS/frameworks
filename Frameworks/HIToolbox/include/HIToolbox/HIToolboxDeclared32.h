@@ -596,7 +596,6 @@ extern OSStatus (TXNPrepareFontMenu)(TXNObject iTXNObject, TXNFontMenuObject iTX
 extern OSStatus (HMGetHelpMenu)(MenuRef *outHelpMenu, MenuItemIndex *outFirstCustomItemIndex);
 extern OSStatus (HMSetMenuHelpFromBalloonRsrc)(MenuRef inMenu, SInt16 inHmnuRsrcID);
 extern OSStatus (HMSetDialogHelpFromBalloonRsrc)(DialogRef inDialog, SInt16 inHdlgRsrcID, SInt16 inItemStart);
-extern OSStatus (CreateClockControl)(WindowRef window, const Rect *boundsRect, ControlClockType clockType, ControlClockFlags clockFlags, ControlRef *outControl);
 extern OSStatus (HIComboBoxCreate)(const HIRect *boundsRect, CFStringRef text, const ControlFontStyleRec *style, CFArrayRef list, OptionBits inAttributes, HIViewRef *outComboBox);
 extern ItemCount (HIComboBoxGetItemCount)(HIViewRef inComboBox);
 extern OSStatus (HIComboBoxInsertTextItemAtIndex)(HIViewRef inComboBox, CFIndex inIndex, CFStringRef inText);
@@ -607,7 +606,6 @@ extern OSStatus (HIComboBoxChangeAttributes)(HIViewRef inComboBox, OptionBits in
 extern OSStatus (HIComboBoxGetAttributes)(HIViewRef inComboBox, OptionBits *outAttributes);
 extern Boolean (HIComboBoxIsListVisible)(HIViewRef inComboBox);
 extern OSStatus (HIComboBoxSetListVisible)(HIViewRef inComboBox, Boolean inVisible);
-extern OSStatus (CreatePopupGroupBoxControl)(WindowRef window, const Rect *boundsRect, CFStringRef title, Boolean primary, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl);
 typedef void (*ControlUserPaneBackgroundProcPtr)(ControlRef, ControlBackgroundPtr);
 typedef ControlUserPaneBackgroundProcPtr ControlUserPaneBackgroundUPP;
 extern ControlUserPaneBackgroundUPP (NewControlUserPaneBackgroundUPP)(ControlUserPaneBackgroundProcPtr userRoutine);

@@ -14,7 +14,12 @@ public extension ControlModel {
     /// kControlMenuPart: the part of a pop-up button a click is in.
     static let menuPart: Int16 = 2
 
-    var isPopupButton: Bool { control.kind == .popUpMenu }
+    /// Whether the control's value is chosen from a menu: a pop-up button,
+    /// or a group box with one for its title.
+    var isPopupButton: Bool {
+        if case .popUpGroupBox = control.kind { return true }
+        return control.kind == .popUpMenu
+    }
 
     /// Gives a pop-up button its menu, by the MenuRef's address and its
     /// ID; 0 and nil take it away.
@@ -53,7 +58,9 @@ public extension ControlModel {
     /// Where a pop-up button's menu opens, for a window whose content
     /// starts at `origin`: the chosen item's corner at the button's.
     func popupCorner(origin: Point) -> Point {
-        Point(v: control.bounds.top &+ origin.v, h: control.bounds.left &+ origin.h)
+        var button = control.bounds
+        if case .popUpGroupBox = control.kind { button = Control.popUpGroupButton(in: control.bounds) }
+        return Point(v: button.top &+ origin.v, h: button.left &+ origin.h)
     }
 }
 

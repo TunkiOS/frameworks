@@ -67,13 +67,15 @@ func tellPanes(activating: Bool, _ model: ControlModel) {
     }
 }
 
-/// IdleControls: the panes that want idle time get it; the standard
-/// controls here have nothing to do.
+/// IdleControls: the panes that want idle time get it, and a live clock
+/// that shows an older time is drawn again.
 @c(IdleControls)
 public func idleControls(_ window: OpaquePointer?) {
     guard let owner = windowModel(window) else { return }
     for pane in ControlRegistry.shared.drawingOrder(of: owner.address) {
-        guard controlModel(at: pane.address) === pane, let address = procedure(.idle, of: pane) else { continue }
+        guard controlModel(at: pane.address) === pane else { continue }
+        if pane.clockFaceChanged() { redrawControl(pane) }
+        guard let address = procedure(.idle, of: pane) else { continue }
         let call = unsafeBitCast(address, to: IdleProcedure.self)
         withPort(of: pane) { call(reference(pane)) }
     }

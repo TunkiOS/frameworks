@@ -100,7 +100,7 @@ public extension ControlModel {
 
     /// Whether the control can be typed into now.
     var takesKeys: Bool {
-        control.isEditText && isLive
+        (control.isEditText || control.isEditableClock) && isLive
     }
 
     /// HandleControlKey's work once the key filter let the key by: the part
@@ -108,6 +108,7 @@ public extension ControlModel {
     /// not changed, and a single line takes no return.
     func typeKey(_ character: UInt8, in port: Port) -> Int16 {
         guard takesKeys else { return 0 }
+        if isClock { return control.typeIntoClock(character) ? control.focusedPart.rawValue : 0 }
         if flag(EditTextTag.locked), !(0x1C ... 0x1F).contains(character) { return 0 }
         if flag(EditTextTag.singleLine), character == 0x0D { return 0 }
         return control.type(character, in: port) ? ControlPart.editText.rawValue : 0

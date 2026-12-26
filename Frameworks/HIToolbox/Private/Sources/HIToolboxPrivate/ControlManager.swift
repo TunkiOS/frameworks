@@ -50,6 +50,9 @@ public final class ControlModel {
     /// differs here only in its kind.
     public var isUnicodeText = false
 
+    /// What a live clock last showed.
+    var clockFace: [String] = []
+
     /// The control's settings of a fixed size, by SetControlData's tag.
     public var settings: [UInt32: [UInt8]] = [:]
     /// SetControlProperty's values, kept by creator and tag as a window's
@@ -106,6 +109,8 @@ public final class ControlModel {
         case .picture: return 0x7069_6374     // 'pict'
         case .icon: return 0x6963_6F6E        // 'icon'
         case .checkGroupBox: return 0x6367_7270 // 'cgrp'
+        case .popUpGroupBox: return 0x7067_7270 // 'pgrp'
+        case .clock: return 0x636C_636B       // 'clck'
         case .popupArrow: return 0x7061_7272  // 'parr'
         case .disclosureButton: return 0x6469_7362 // 'disb'
         case .roundButton: return 0x726E_6462 // 'rndb'
@@ -373,7 +378,7 @@ public enum ControlDataTag {
     public static func hasTags(_ kind: ControlKind?) -> Bool {
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
-             .bevelButton, .popUpMenu, .roundButton, .editText:
+             .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock:
             return true
         default:
             return false
@@ -411,6 +416,10 @@ public enum ControlDataTag {
         case .roundButton:
             if tag == content { return .fixed(size: ControlContent.size) }
             if tag == size { return .fixed(size: 2) }
+        case .clock:
+            return ClockTag.shape(of: tag)
+        case .popUpGroupBox:
+            if tag == popupMenu { return .pointer }
         case .popUpMenu:
             if tag == popupMenu || tag == popupOwnedMenu { return .pointer }
             if tag == popupMenuID || tag == popupExtraHeight { return .fixed(size: 2) }
@@ -442,7 +451,7 @@ public extension ControlModel {
     /// that holds others, data access (1 << 6) for a kind with data tags,
     /// live feedback (1 << 10) for a scroll bar or slider, radio behavior
     /// (1 << 11) for a radio button, focus (1 << 2) and focus on a click
-    /// (1 << 8) for edit text, a user pane's own that something here acts
+    /// (1 << 8) for edit text and a clock that can be edited, a user pane's own that something here acts
     /// on, and get region (1 << 17) for all.
     var features: UInt32 {
         var bits: UInt32 = 1 << 17 | paneFeatures
@@ -450,7 +459,7 @@ public extension ControlModel {
         if ControlDataTag.hasTags(control.kind) { bits |= 1 << 6 }
         if control.kind == .scrollBar || control.kind == .slider { bits |= 1 << 10 }
         if control.kind == .radioButton { bits |= 1 << 11 }
-        if control.isEditText { bits |= 1 << 2 | 1 << 8 }
+        if control.isEditText || control.isEditableClock { bits |= 1 << 2 | 1 << 8 }
         return bits
     }
 
@@ -463,6 +472,17 @@ public extension ControlModel {
         guard part != 0 else { return nil }
         let asked = ControlPart(rawValue: part)
         if control.isEditText { return asked == .editText ? control.bounds : nil }
+        if isClock {
+            if asked == .clock { return control.bounds }
+            if let arrows = control.clockArrows, asked == .upButton || asked == .downButton {
+                var half = arrows
+                let middle = arrows.top &+ Int16(arrows.height / 2)
+                if asked == .upButton { half.bottom = middle } else { half.top = middle }
+                return half
+            }
+            return control.clockFields.first { $0.part == asked }?.rect
+        }
+        if case .popUpGroupBox = control.kind { return asked == .button ? Control.popUpGroupButton(in: control.bounds) : nil }
         if case .tabs = control.kind {
             return part >= 1 && Int(part) <= control.tabs.count ? control.tabRects[Int(part) - 1] : nil
         }

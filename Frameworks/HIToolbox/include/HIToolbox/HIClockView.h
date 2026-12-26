@@ -90,6 +90,13 @@ enum {
     kControlClockAnimatingTag = 'anim'
 };
 
+#if !__LP64__
+
+/// Makes a control that shows a time or a date, and lets it be changed unless the flags say otherwise.
+extern OSStatus CreateClockControl(WindowRef window, const Rect *boundsRect, ControlClockType clockType, ControlClockFlags clockFlags, ControlRef *outControl);
+
+#endif
+
 #ifdef __cplusplus
 }
 #endif

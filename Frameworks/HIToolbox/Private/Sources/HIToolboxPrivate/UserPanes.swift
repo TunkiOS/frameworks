@@ -48,10 +48,11 @@ public extension ControlModel {
         return pane.features & UserPaneCall.allCases.reduce(Self.focusOnClick) { $0 | $1.feature }
     }
 
-    /// Whether a click gives the control the focus: edit text, and a pane
+    /// Whether a click gives the control the focus: edit text, a clock that
+    /// can be edited, and a pane
     /// made with both focus features.
     var getsFocusOnClick: Bool {
-        control.isEditText || (control.supportsFocus && pane.features & Self.focusOnClick != 0)
+        control.isEditText || control.isEditableClock || (control.supportsFocus && pane.features & Self.focusOnClick != 0)
     }
 
     /// Whether the user can work the control now.
