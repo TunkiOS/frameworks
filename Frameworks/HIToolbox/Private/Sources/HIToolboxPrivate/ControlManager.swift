@@ -6,6 +6,7 @@
 
 import GraphiteCore
 import GraphiteControls
+import GraphiteViews
 
 /// The Control Manager's result codes.
 public enum ControlStatus {
@@ -20,8 +21,9 @@ public enum ControlStatus {
 public final class ControlModel {
     /// The ControlRef's address.
     public let address: UInt
-    /// The WindowRef's address of the window the control is in.
-    public let window: UInt
+    /// The WindowRef's address of the window the control is in, 0 for a view
+    /// taken out of its window.
+    public internal(set) var window: UInt
     public let control: Control
     /// The definition ID NewControl was given; nil for the controls the
     /// Create… calls make, and for a root control.
@@ -73,6 +75,12 @@ public final class ControlModel {
     public var colorProcedure: UInt = 0
     /// HIViewChangeAttributes' options.
     public internal(set) var viewAttributes: UInt32 = 0
+    /// Which of a compositing window's own views it is, if one.
+    public internal(set) var windowPart: WindowViewPart?
+    /// HIViewSetBoundsOrigin's origin.
+    var viewOrigin = ViewPoint.zero
+    /// The frame it was last given, which bounds have only the pixels of.
+    var exactFrame: ViewRect?
 
     /// The program's hit-testing procedure of a user pane, called by
     /// `part(at:)`; the C interface sets it with the pane's 'hitt' tag.
@@ -142,7 +150,9 @@ public final class ControlModel {
     /// GetControlKind's two codes. A control with the program's own
     /// definition has none: both are 0, which is our choice, since the
     /// reference gives kinds to the standard controls only.
-    public var kindCodes: (signature: UInt32, kind: UInt32) { custom == nil ? (Self.appleSignature, kindCode) : (0, 0) }
+    public var kindCodes: (signature: UInt32, kind: UInt32) {
+        custom == nil ? (Self.appleSignature, windowPart?.kind ?? kindCode) : (0, 0)
+    }
 
     /// The highlight state for an inactive control, and for a disabled one.
     public static let inactiveHilite: UInt16 = 255
@@ -204,6 +214,8 @@ public final class ControlRegistry {
     private var addresses: [ObjectIdentifier: UInt] = [:]
     private var lists: [UInt: ControlList] = [:]
     private var automaticDragWindows: Set<UInt> = []
+    /// Each window's own views.
+    var windowViews: [UInt: WindowViews] = [:]
 
     public init() {}
 
@@ -228,6 +240,14 @@ public final class ControlRegistry {
         list(of: model.window).add(model.control)
     }
 
+    /// Keeps a window's own views, which its list has none of but a
+    /// compositing window's content.
+    func adopt(_ views: WindowViews, of window: UInt) {
+        register(views.frame)
+        if !views.isCompositing { register(views.content) }
+        windowViews[window] = views
+    }
+
     private func register(_ model: ControlModel) {
         models[model.address] = model
         addresses[ObjectIdentifier(model.control)] = model.address
@@ -241,6 +261,8 @@ public final class ControlRegistry {
         do { root = try list(of: window).createRoot() } catch { throw ToolboxStatus(error.code) }
         let model = ControlModel(address: address, window: window, control: root)
         register(model)
+        // It is in the window's root view, beside the content view.
+        if let views = windowViews[window] { try? list(of: window).enclose(rootIn: views.frame.control) }
         return model
     }
 
@@ -267,13 +289,20 @@ public final class ControlRegistry {
     }
 
     /// KillControls' work, and the window's when it goes: every control of
-    /// the window, the root's among them, in the order they are freed.
+    /// the window, the root's among them, in the order they are freed. A
+    /// compositing window keeps its own two views.
     @discardableResult
     public func removeAll(ofWindow window: UInt) -> [UInt] {
         automaticDragWindows.remove(window)
         guard let list = lists[window] else { return [] }
         var gone: [UInt] = []
-        if let root = list.root.flatMap(model(of:)) { gone += remove(root) }
+        if let root = list.root.flatMap(model(of:)) {
+            if root.windowPart == nil {
+                gone += remove(root)
+            } else {
+                for child in root.control.subControls { if let found = model(of: child) { gone += remove(found) } }
+            }
+        }
         while let control = list.controls.first, let found = model(of: control) {
             gone += remove(found)
         }
@@ -283,7 +312,8 @@ public final class ControlRegistry {
     /// The window is gone: its controls, and its list.
     @discardableResult
     public func forgetWindow(_ window: UInt) -> [UInt] {
-        let gone = removeAll(ofWindow: window)
+        var gone = removeAll(ofWindow: window)
+        if let views = windowViews.removeValue(forKey: window) { gone += remove(views.frame) }
         lists[window] = nil
         return gone
     }
