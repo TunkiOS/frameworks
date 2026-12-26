@@ -410,7 +410,12 @@ private struct BlockText {
             }
         }
         let wide = width.flatMap { $0 > 0 ? $0 : nil } ?? 10_000_000, tall: CGFloat = 10_000_000
-        let limit = height.flatMap { $0 > 0 && $0 < tall ? $0 : nil }
+        var limit = height.flatMap { $0 > 0 && $0 < tall ? $0 : nil }, isCut = false
+        if let bottom = limit, options.contains(.truncatesLastVisibleLine), Self.cutLastLine(of: storage, width: wide, bottom: bottom, usesLeading: options.contains(.usesFontLeading)) {
+            // What is left is what is shown.
+            limit = nil
+            isCut = true
+        }
         container = NSTextContainer(size: CGSize(width: wide, height: limit ?? tall))
         manager.usesFontLeading = options.contains(.usesFontLeading)
         // What does not fit goes to a second container, which is not shown.
@@ -419,7 +424,42 @@ private struct BlockText {
             manager.addTextContainer(each)
         }
         storage.addLayoutManager(manager)
-        (shown, size) = manager.blockText(in: container, bottom: limit ?? tall, lines: lines)
+        (shown, size) = manager.blockText(in: container, bottom: limit ?? tall, lines: lines, isCut: isCut)
+    }
+
+    /// Cuts a text whose last line that starts over the end of a height is in a block, and not in a table: that line ends in an
+    /// ellipsis and takes the place of all that follows; false where nothing is to be cut there.
+    ///
+    /// QUIRK: the line may be drawn in part only, and has no ellipsis where its paragraph ends with it, whatever follows.
+    /// Observed by drawing on Mac Catalyst 27.0, pinned by runBlockTruncationTests. The system also sets the cut line, or those
+    /// over it, apart by the block's padding, and at some heights a text whose block is not its first never returns from there;
+    /// that is left out.
+    private static func cutLastLine(of storage: NSTextStorage, width: CGFloat, bottom: CGFloat, usesLeading: Bool) -> Bool {
+        let manager = NSLayoutManager(), container = NSTextContainer(size: CGSize(width: width, height: 10_000_000))
+        container.lineFragmentPadding = 0
+        manager.usesFontLeading = usesLeading
+        manager.addTextContainer(container)
+        storage.addLayoutManager(manager)
+        defer { storage.removeLayoutManager(manager) }
+        let lines = manager.lineRanges()
+        guard let last = lines.last, last.bottom > bottom + 0.0001, let line = lines.last(where: { $0.top < bottom - 0.0001 }),
+              let blocks = (storage.attribute(.paragraphStyle, at: line.range.location, effectiveRange: nil) as? NSParagraphStyle)?.textBlocks,
+              !blocks.isEmpty, !blocks.contains(where: { $0 is NSTextTableBlock }) else { return false }
+        let room = manager.lineFragmentRect(forGlyphAt: UInt(line.range.location), effectiveRange: nil).width
+        let shown = storage.string as NSString
+        guard NSMaxRange(line.range) < shown.length, NSMaxRange(line.range) < NSMaxRange(shown.paragraphRange(for: line.range)) else { return false }
+        let spaces = CharacterSet.whitespacesAndNewlines
+        var end = NSMaxRange(line.range), cut = NSAttributedString()
+        repeat {
+            while end > line.range.location, let scalar = Unicode.Scalar(shown.character(at: end - 1)), spaces.contains(scalar) { end -= 1 }
+            let made = NSMutableAttributedString(attributedString: storage.attributedSubstring(from: NSRange(location: line.range.location, length: end - line.range.location)))
+            made.append(NSAttributedString(string: "\u{2026}", attributes: storage.attributes(at: max(end - 1, line.range.location), effectiveRange: nil)))
+            cut = made
+            guard end > line.range.location, CTLineGetTypographicBounds(CTLineCreateWithAttributedString(textKitPrepared(cut)), nil, nil, nil) > Double(room) else { break }
+            end = shown.rangeOfComposedCharacterSequence(at: end - 1).location
+        } while true
+        storage.replaceCharacters(in: NSRange(location: line.range.location, length: storage.length - line.range.location), with: cut)
+        return true
     }
 
     /// Draws the text from a point, between two heights where they are given.
