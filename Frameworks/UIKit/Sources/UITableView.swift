@@ -48,7 +48,7 @@ extension UITableView {
         didSet { invalidateData() }
     }
 
-    /// The object told which rows will be needed soon; kept, not yet called.
+    /// The object told which rows will be needed soon, and which no longer will.
     @objc weak var prefetchDataSource: (any UITableViewDataSourcePrefetching)?
 
     /// Whether rows are prefetched; YES by default.
@@ -84,13 +84,13 @@ extension UITableView {
         set { table.estimatedRowHeight = newValue; remeasure() }
     }
 
-    /// The rough header height; kept.
+    /// The rough header height; kept, as headers are measured when the table lays out its sections.
     @objc var estimatedSectionHeaderHeight: CGFloat {
         get { table.estimatedSectionHeaderHeight }
         set { table.estimatedSectionHeaderHeight = newValue }
     }
 
-    /// The rough footer height; kept.
+    /// The rough footer height; kept, as footers are measured with the headers.
     @objc var estimatedSectionFooterHeight: CGFloat {
         get { table.estimatedSectionFooterHeight }
         set { table.estimatedSectionFooterHeight = newValue }
@@ -108,10 +108,14 @@ extension UITableView {
         set { table.sectionHeaderTopPadding = newValue; remeasure() }
     }
 
-    /// The standard separator inset.
+    /// The inset of the rows' separators, which the rows' text follows. Until one is set, or while one of its
+    /// sides is negative, it is automatic: 16 points at the left, and the cell's margin at the right.
     @objc var separatorInset: UIEdgeInsets {
         get { table.separatorInset }
-        set { table.separatorInset = newValue }
+        set {
+            table.separatorInset = newValue
+            table.separatorInsetIsSet = newValue.left >= 0 && newValue.right >= 0
+        }
     }
 
     /// What the separator inset is measured from.
@@ -120,7 +124,7 @@ extension UITableView {
         set { table.separatorInsetReference = newValue }
     }
 
-    /// Whether self-sizing cells lay the table out again; kept.
+    /// Whether a visible cell whose content configuration changes has its row measured again.
     @objc var selfSizingInvalidation: UITableView.SelfSizingInvalidation {
         get { table.selfSizingInvalidation }
         set { table.selfSizingInvalidation = newValue }
@@ -159,9 +163,12 @@ extension UITableView {
         tableLayout.rect(forFooterIn: section)
     }
 
-    /// A row's rectangle; empty for one that is not there.
+    /// A row's rectangle; empty for one that is not there. A row not shown yet is measured first, those above it
+    /// counting for their estimates.
     @objc(rectForRowAtIndexPath:) func rectForRow(at indexPath: IndexPath) -> CGRect {
-        tableLayout.rect(forRow: RowPath(indexPath))
+        _ = tableLayout
+        measureRow(at: RowPath(indexPath))
+        return tableLayout.rect(forRow: RowPath(indexPath))
     }
 
     /// The row under a point, or nil over a header, footer, padding or nothing.
@@ -218,9 +225,20 @@ extension UITableView {
             return
         }
         let inset = adjustedContentInset
-        let y = layout.offset(toShow: path, position: TableScrollPosition(rawValue: scrollPosition.rawValue) ?? .none,
-                              current: contentOffset.y, viewHeight: bounds.height, insetTop: inset.top, insetBottom: inset.bottom)
-        setContentOffset(CGPoint(x: contentOffset.x, y: y), animated: animated)
+        let position = TableScrollPosition(rawValue: scrollPosition.rawValue) ?? .none
+        // Rows that come into view are measured, which can move the row; a few more tries settle it.
+        for _ in 0..<4 {
+            measureRow(at: path)
+            let y = tableLayout.offset(toShow: path, position: position, current: contentOffset.y, viewHeight: bounds.height,
+                                       insetTop: inset.top, insetBottom: inset.bottom)
+            if animated || table.heightsAreFixed {
+                setContentOffset(CGPoint(x: contentOffset.x, y: y), animated: animated)
+                return
+            }
+            guard y != contentOffset.y else { return }
+            setContentOffset(CGPoint(x: contentOffset.x, y: y), animated: false)
+            layoutIfNeeded()
+        }
     }
 
     /// Scrolls the first selected row to a position.
@@ -311,6 +329,8 @@ extension UITableView {
             let given = dataSource.tableView(self, cellForRowAt: IndexPath(path))
             table.reconfiguring = nil
             if given !== existing { replaceCell(at: path, with: given) }
+            table.measuredRows.remove(path)
+            setNeedsLayout()
         }
     }
 
@@ -319,6 +339,7 @@ extension UITableView {
 
     /// Asks the data source for everything again; the selection is cleared.
     @objc func reloadData() {
+        table.movement = nil
         // Observed on Mac Catalyst 27.0: reloading clears the selection (runTableViewTests checks it).
         table.selection.removeAll()
         for (path, cell) in table.visibleCells {
@@ -327,12 +348,18 @@ extension UITableView {
         table.visibleCells.removeAll()
         retireSupplementaryViews()
         table.layout = nil
+        table.measuredRows.removeAll()
+        table.prefetch.reset()
+        table.indexIsCurrent = false
         _ = tableLayout
         setNeedsLayout()
     }
 
-    /// Does nothing, as no section index is shown.
-    @objc func reloadSectionIndexTitles() {}
+    /// Asks for the section index titles again at the next layout.
+    @objc func reloadSectionIndexTitles() {
+        table.indexIsCurrent = false
+        setNeedsLayout()
+    }
 
     // MARK: Editing
 
@@ -347,6 +374,11 @@ extension UITableView {
 
     /// Enters or leaves editing, telling each visible cell.
     @objc(setEditing:animated:) func setEditing(_ editing: Bool, animated: Bool) {
+        table.swipes?.close(animated: animated)
+        if table.movement != nil {
+            table.movement = nil
+            setNeedsLayout()
+        }
         table.editing = editing
         for (path, cell) in table.visibleCells.sorted(by: { $0.key < $1.key }) {
             prepareEditing(cell, at: path, animated: animated)
@@ -415,40 +447,46 @@ extension UITableView {
 
     // MARK: Appearance
 
-    /// The fewest rows that show a section index; kept.
+    /// The fewest rows that show a section index.
     @objc var sectionIndexMinimumDisplayRowCount: Int {
         get { table.sectionIndexMinimumDisplayRowCount }
-        set { table.sectionIndexMinimumDisplayRowCount = newValue }
+        set { table.sectionIndexMinimumDisplayRowCount = newValue; reloadSectionIndexTitles() }
     }
 
-    /// The section index's text color; kept.
+    /// The section index's text color; nil for the tint color.
     @objc var sectionIndexColor: UIColor? {
         get { table.sectionIndexColor }
-        set { table.sectionIndexColor = newValue }
+        set { table.sectionIndexColor = newValue; table.sectionIndex?.setNeedsDisplay() }
     }
 
-    /// The section index's background color; kept.
+    /// The section index's background color.
     @objc var sectionIndexBackgroundColor: UIColor? {
         get { table.sectionIndexBackgroundColor }
-        set { table.sectionIndexBackgroundColor = newValue }
+        set { table.sectionIndexBackgroundColor = newValue; table.sectionIndex?.updateBackground() }
     }
 
-    /// The section index's background color while touched; kept.
+    /// The section index's background color while touched; nil to keep the other one.
     @objc var sectionIndexTrackingBackgroundColor: UIColor? {
         get { table.sectionIndexTrackingBackgroundColor }
         set { table.sectionIndexTrackingBackgroundColor = newValue }
     }
 
-    /// Whether lines separate the rows; kept, as no separators are drawn yet.
+    /// Whether lines separate the rows; the etched style is drawn as the single line.
     @objc var separatorStyle: UITableViewCell.SeparatorStyle {
         get { table.separatorStyle }
-        set { table.separatorStyle = newValue }
+        set {
+            table.separatorStyle = newValue
+            updateSeparators()
+        }
     }
 
-    /// The separators' color; kept.
+    /// The separators' color.
     @objc var separatorColor: UIColor? {
         get { table.separatorColor }
-        set { table.separatorColor = newValue }
+        set {
+            table.separatorColor = newValue
+            updateSeparators()
+        }
     }
 
     /// Whether cell margins follow the readable width; kept.
@@ -496,7 +534,7 @@ extension UITableView {
             return cell
         }
         if table.cellClasses[identifier] == nil, let nib = table.cellNibs[identifier] {
-            let made = nib.instantiate(withOwner: nil, options: nil).first(where: { $0 is UITableViewCell }) as? UITableViewCell
+            let made = nib.instantiate(withOwner: nil, options: table.cellPrototypes.options(identifier)).first(where: { $0 is UITableViewCell }) as? UITableViewCell
             made?.cell.reuseIdentifier = identifier
             return made
         }
@@ -530,7 +568,8 @@ extension UITableView {
             return view
         }
         if table.headerFooterClasses[identifier] == nil, let nib = table.headerFooterNibs[identifier] {
-            let made = nib.instantiate(withOwner: nil, options: nil).first(where: { $0 is UITableViewHeaderFooterView }) as? UITableViewHeaderFooterView
+            let made = nib.instantiate(withOwner: nil, options: table.headerFooterPrototypes.options(identifier))
+                .first(where: { $0 is UITableViewHeaderFooterView }) as? UITableViewHeaderFooterView
             made?.headerFooter.reuseIdentifier = identifier
             return made
         }
@@ -583,6 +622,16 @@ extension UITableView {
         set { table.dragInteractionEnabled = newValue }
     }
 
+    /// Whether a drag held over a row selects it.
+    @objc(springLoaded) var isSpringLoaded: Bool {
+        @objc(isSpringLoaded) get { table.springLoading != nil }
+        set {
+            guard newValue != (table.springLoading != nil) else { return }
+            table.springLoading?.remove()
+            table.springLoading = newValue ? ListSpringLoading(self) : nil
+        }
+    }
+
     /// Whether a drag is under way; never.
     @objc var hasActiveDrag: Bool { false }
 
@@ -601,6 +650,7 @@ extension UITableView {
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
         if let layout = table.layout, layout.width != bounds.width { remeasure() }
+        if scroll.phase == .dragging { table.swipes?.close(animated: true) }
         layOutRows()
     }
 }
@@ -610,6 +660,7 @@ extension UITableView {
 extension UITableView {
     @nonobjc fileprivate func setUpTable(style: UITableView.Style) {
         table.style = style
+        if backgroundColor == nil { backgroundColor = style == .plain ? .systemBackground : .systemGroupedBackground }
         // QUIRK: a table bounces vertically however short its content; observed by archiving a new table on
         // Mac Catalyst 27.0, pinned by runCollectionArchivingTests.
         alwaysBounceVertical = true
@@ -619,6 +670,7 @@ extension UITableView {
         tap.delegate = handler
         table.selectionRecognizer = tap
         addGestureRecognizer(tap)
+        table.swipes = SwipeActionsController(host: self)
     }
 
     @nonobjc var tableDelegate: (any UITableViewDelegate)? { delegate as? any UITableViewDelegate }
@@ -641,6 +693,8 @@ extension UITableView {
     /// Measures again with the same row counts, keeping the cells.
     @nonobjc func remeasure() {
         guard let layout = table.layout else { return }
+        table.measuredRows.removeAll()
+        table.lastHeights.removeAll()
         let measured = measure(counts: layout.sections.map(\.rowHeights.count))
         table.layout = measured
         contentSize = CGSize(width: bounds.width, height: measured.contentHeight)
@@ -654,32 +708,17 @@ extension UITableView {
         return (0..<max(sections, 0)).map { max(dataSource.tableView(self, numberOfRowsInSection: $0), 0) }
     }
 
-    /// Lays out sections of the given row counts, or the data source's, with the heights the delegate
-    /// and the table's properties give.
+    /// Lays out sections of the given row counts, or the data source's. Headers and footers are measured now; rows
+    /// count for their estimates until they are shown, unless every row has the same given height.
     @nonobjc func measure(counts given: [Int]?) -> TableLayout {
         let counts = given ?? currentCounts()
-        let delegate = tableDelegate
+        settleRowSizing()
         let style = TableStyle(rawValue: table.style.rawValue) ?? .plain
         var sections: [TableLayout.Section] = []
         for (section, rows) in counts.enumerated() {
-            let headerView = delegate?.tableView?(self, viewForHeaderInSection: section)
-            let footerView = delegate?.tableView?(self, viewForFooterInSection: section)
-            let headerTitle = dataSource?.tableView?(self, titleForHeaderInSection: section)
-            let footerTitle = dataSource?.tableView?(self, titleForFooterInSection: section)
-            table.pendingHeaderViews[section] = headerView
-            table.pendingFooterViews[section] = footerView
-            let headerGiven = delegate?.tableView?(self, heightForHeaderInSection: section) ?? table.sectionHeaderHeight
-            let footerGiven = delegate?.tableView?(self, heightForFooterInSection: section) ?? table.sectionFooterHeight
-            let header = TableMetrics.headerHeight(style: style, section: section, given: headerGiven,
-                                                   hasContent: headerView != nil || headerTitle != nil)
-            let footer = TableMetrics.footerHeight(style: style, given: footerGiven,
-                                                   hasContent: footerView != nil || footerTitle != nil)
-            let heights = (0..<rows).map { row -> CGFloat in
-                let path = IndexPath(RowPath(section: section, row: row))
-                let given = delegate?.tableView?(self, heightForRowAt: path) ?? table.rowHeight
-                let estimate = delegate?.tableView?(self, estimatedHeightForRowAt: path) ?? table.estimatedRowHeight
-                return TableMetrics.rowHeight(given: given, estimate: estimate)
-            }
+            let header = supplementaryHeight(section: section, header: true, style: style)
+            let footer = supplementaryHeight(section: section, header: false, style: style)
+            let heights = placeholderHeights(section: section, rows: rows)
             sections.append(TableLayout.Section(headerHeight: header, rowHeights: heights, footerHeight: footer))
         }
         let padding = table.sectionHeaderTopPadding >= 0 ? table.sectionHeaderTopPadding : TableMetrics.plainHeaderTopPadding
@@ -706,6 +745,7 @@ extension UITableView {
             _ = tableLayout
             return
         }
+        interruptMovement()
         let after = currentCounts()
         do {
             try update.validate(before: before, after: after)
@@ -727,6 +767,11 @@ extension UITableView {
         }
         table.visibleCells = moved
         table.selection = table.selection.compactMap { map[$0] }
+        table.prefetch.reset()
+        table.indexIsCurrent = false
+        // Heights are asked for again, the last ones standing in for rows that are not shown.
+        table.measuredRows.removeAll()
+        table.lastHeights = Dictionary(uniqueKeysWithValues: table.lastHeights.compactMap { path, height in map[path].map { ($0, height) } })
         retireSupplementaryViews()
         let measured = measure(counts: after)
         table.layout = measured
@@ -737,6 +782,7 @@ extension UITableView {
 
     /// Takes a cell off the table into its reuse queue and tells the delegate.
     @nonobjc func retire(_ cell: UITableViewCell, at path: RowPath) {
+        table.swipes?.retire(cell)
         cell.removeFromSuperview()
         if let identifier = cell.reuseIdentifier {
             table.reusableCells[identifier, default: []].append(cell)
@@ -777,90 +823,11 @@ extension UITableView {
             style = tableDelegate?.tableView?(self, editingStyleForRowAt: indexPath) ?? .delete
         }
         cell.cell.editingStyle = style
+        cell.shouldIndentWhileEditing = tableDelegate?.tableView?(self, shouldIndentWhileEditingRowAt: indexPath) ?? true
+        cell.cell.movable = (dataSource?.responds(to: #selector(UITableViewDataSource.tableView(_:moveRowAt:to:))) ?? false)
+            && dataSource?.tableView?(self, canMoveRowAt: indexPath) ?? true
+        cell.setNeedsLayout()
         if cell.isEditing != table.editing { cell.setEditing(table.editing, animated: animated) }
-    }
-
-    /// Places the visible rows' cells and the visible sections' headers and footers.
-    @nonobjc func layOutRows() {
-        guard dataSource != nil || table.layout != nil else { return }
-        let layout = tableLayout
-        let visible = bounds
-        if let background = table.backgroundView {
-            background.frame = visible
-            if background.superview !== self || subviews.first !== background { insertSubview(background, at: 0) }
-        }
-        if let header = table.tableHeaderView { header.frame = layout.tableHeaderRect }
-        if let footer = table.tableFooterView { footer.frame = layout.tableFooterRect }
-
-        let wanted = Set(layout.rows(in: visible))
-        for (path, cell) in table.visibleCells where !wanted.contains(path) {
-            table.visibleCells[path] = nil
-            retire(cell, at: path)
-        }
-        for path in wanted.sorted() {
-            let rect = layout.rect(forRow: path)
-            if let cell = table.visibleCells[path] {
-                cell.frame = rect
-                if cell.superview !== self { addSubview(cell) }
-                continue
-            }
-            guard let dataSource else { break }
-            let indexPath = IndexPath(path)
-            let cell = dataSource.tableView(self, cellForRowAt: indexPath)
-            cell.frame = rect
-            if cell.isSelected != table.selection.contains(path) { cell.setSelected(table.selection.contains(path), animated: false) }
-            prepareEditing(cell, at: path, animated: false)
-            table.visibleCells[path] = cell
-            addSubview(cell)
-            tableDelegate?.tableView?(self, willDisplay: cell, forRowAt: indexPath)
-        }
-        layOutSupplementaryViews(layout, visible: visible)
-    }
-
-    @nonobjc func layOutSupplementaryViews(_ layout: TableLayout, visible: CGRect) {
-        let sections = Set(layout.sections(in: visible))
-        for (section, view) in table.visibleHeaders where !sections.contains(section) {
-            table.visibleHeaders[section] = nil
-            retireHeaderFooter(view)
-            tableDelegate?.tableView?(self, didEndDisplayingHeaderView: view, forSection: section)
-        }
-        for (section, view) in table.visibleFooters where !sections.contains(section) {
-            table.visibleFooters[section] = nil
-            retireHeaderFooter(view)
-            tableDelegate?.tableView?(self, didEndDisplayingFooterView: view, forSection: section)
-        }
-        let floats = table.style == .plain
-        for section in sections.sorted() {
-            var headerRect = floats ? layout.floatingHeaderRect(in: section, visibleTop: visible.minY + adjustedContentInset.top)
-                                    : layout.rect(forHeaderIn: section)
-            headerRect.size.width = bounds.width
-            if headerRect.height > 0 {
-                let view = table.visibleHeaders[section] ?? makeHeaderFooter(section: section, header: true)
-                view.frame = headerRect
-                if view.superview !== self { addSubview(view) } else { bringSubview(toFront: view) }
-            }
-            let footerRect = layout.rect(forFooterIn: section)
-            if footerRect.height > 0 {
-                let view = table.visibleFooters[section] ?? makeHeaderFooter(section: section, header: false)
-                view.frame = footerRect
-                if view.superview !== self { addSubview(view) }
-            }
-        }
-    }
-
-    /// The delegate's view for a header or footer, or a plain header and footer view for a title or spacer.
-    @nonobjc func makeHeaderFooter(section: Int, header: Bool) -> UIView {
-        let given = header ? table.pendingHeaderViews[section] : table.pendingFooterViews[section]
-        let view = given.flatMap { $0 } ?? dequeueReusableHeaderFooterView(withIdentifier: TableRecord.standardHeaderFooter)
-            ?? UITableViewHeaderFooterView(reuseIdentifier: TableRecord.standardHeaderFooter)
-        if header {
-            table.visibleHeaders[section] = view
-            tableDelegate?.tableView?(self, willDisplayHeaderView: view, forSection: section)
-        } else {
-            table.visibleFooters[section] = view
-            tableDelegate?.tableView?(self, willDisplayFooterView: view, forSection: section)
-        }
-        return view
     }
 
     @nonobjc var currentlyAllowsMultipleSelection: Bool {
@@ -888,6 +855,11 @@ extension UITableView {
     /// Handles a tap on a row: highlight, then select (or deselect a selected row when several can be selected),
     /// asking and telling the delegate.
     @nonobjc func tapped(at point: CGPoint) {
+        // A tap beside an open row's actions only closes it.
+        if table.swipes?.row != nil {
+            table.swipes?.close(animated: true)
+            return
+        }
         let allowed = table.editing ? table.allowsSelectionDuringEditing : table.allowsSelection
         guard allowed, let row = tableLayout.row(at: point) else { return }
         let delegate = tableDelegate
@@ -968,12 +940,21 @@ extension IndexPath {
 
 /// The state of a table view.
 final class TableRecord {
-    static let standardHeaderFooter = "UITableViewStandardHeaderFooter"
+    /// The identifier of the views that show titles, and of the empty ones between a grouped table's sections.
+    static let titleHeaderFooter = "UITableViewStandardHeaderFooter"
+    static let spacerHeaderFooter = "UITableViewSpacerHeaderFooter"
 
     var style = UITableView.Style.plain
     var prefetchingEnabled = true
+    var prefetch = PrefetchWindow()
+    var sectionIndex: TableIndexView?
+    /// Whether the index titles were asked for since the last reload.
+    var indexIsCurrent = false
     var cellNibs: [String: UINib] = [:]
     var headerFooterNibs: [String: UINib] = [:]
+    /// The nibs the table was archived with.
+    var cellPrototypes = PrototypeNibs()
+    var headerFooterPrototypes = PrototypeNibs()
     var rowHeight = TableMetrics.automatic
     var sectionHeaderHeight = TableMetrics.automatic
     var sectionFooterHeight = TableMetrics.automatic
@@ -983,11 +964,12 @@ final class TableRecord {
     var fillerRowHeight: CGFloat = 0
     var sectionHeaderTopPadding = TableMetrics.automatic
     var separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 0)
+    var separatorInsetIsSet = false
     var separatorInsetReference = UITableView.SeparatorInsetReference.fromCellEdges
     var selfSizingInvalidation = UITableView.SelfSizingInvalidation.enabled
     var backgroundView: UIView?
     var separatorStyle = UITableViewCell.SeparatorStyle.singleLine
-    var separatorColor: UIColor? = UIColor(white: 0.78, alpha: 1)
+    var separatorColor: UIColor? = .separator
     var cellLayoutMarginsFollowReadableWidth = false
     var insetsContentViewsToSafeArea = true
     var tableHeaderView: UIView?
@@ -1000,6 +982,7 @@ final class TableRecord {
     var selectionFollowsFocus = false
     var allowsFocus = true
     var allowsFocusDuringEditing = false
+    var springLoading: ListSpringLoading?
     var dragInteractionEnabled = true
     var contentHuggingElements = UITableView.ContentHuggingElements(rawValue: 0)
 
@@ -1013,6 +996,18 @@ final class TableRecord {
     var visibleFooters: [Int: UIView] = [:]
     var pendingHeaderViews: [Int: UIView?] = [:]
     var pendingFooterViews: [Int: UIView?] = [:]
+    var headerTitles: [Int: String] = [:]
+    var footerTitles: [Int: String] = [:]
+    /// The rows whose heights are known; the others count for estimates.
+    var measuredRows: Set<RowPath> = []
+    /// The heights rows had when last measured, which stand in for them after a reload.
+    var lastHeights: [RowPath: CGFloat] = [:]
+    /// Whether no row is measured: all have the table's height, or estimates are off.
+    var heightsAreFixed = false
+    var layingOut = false
+    var swipes: SwipeActionsController?
+    /// The row being dragged by its reorder control.
+    var movement: TableMovement?
     var reconfiguring: UITableViewCell?
 
     var editing = false
