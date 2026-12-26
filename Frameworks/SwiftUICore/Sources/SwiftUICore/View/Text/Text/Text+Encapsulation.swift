@@ -93,8 +93,8 @@ extension Text {
             public static let large: Text.Encapsulation.PlatterSize = .init(nsPlatterSize: .large)
         }
 
-        func resolve(in environment: EnvironmentValues) -> NSTextEncapsulation {
-            let resolved = NSTextEncapsulation()
+        func resolve(in environment: EnvironmentValues) -> (any NSTextEncapsulation)? {
+            guard let resolved = _makeTextEncapsulation() else { return nil }
             if let scale {
                 resolved.scale = scale.nsScale
             }
@@ -111,7 +111,7 @@ extension Text {
                 resolved.lineWeight = lineWeight
             }
             if let color {
-                resolved.setPlatformColor(color.resolve(in: environment).kitColor)
+                resolved.color = color.resolve(in: environment).kitColor
             }
             if let minimumWidth {
                 resolved.minimumWidth = minimumWidth
