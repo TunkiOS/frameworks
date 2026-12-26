@@ -113,4 +113,13 @@ extension UINavigationItem {
         get { UIVerticalBarCompressionBehavior(rawValue: compressionValue) ?? .automatic }
         set { compressionValue = newValue.rawValue }
     }
+
+    /// What a popover for the items that do not fit points at: the overflow button, while the bar shows it.
+    ///
+    /// QUIRK: nil while there is no such button; observed on Mac Catalyst 27.0, pinned by runItemGroupTests.
+    @available(iOS 16.0, macCatalyst 16.0, *)
+    @objc var overflowPresentationSource: (any UIPopoverPresentationControllerSourceItem)? {
+        guard let bar, let button = bar.hosted.own?.overflow, bar.frame(of: button) != nil else { return nil }
+        return button
+    }
 }
