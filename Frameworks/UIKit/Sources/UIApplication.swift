@@ -44,10 +44,19 @@ extension UIApplication {
     /// Gives a touch event to the windows it belongs to: each touch goes to the window it began in; one
     /// that has no window yet goes to the front visible window that contains its location, else the key
     /// window. A press goes to the window it is tied to, a new one to the key window; a hover or scroll event
-    /// goes to the front window under the pointer, but a trackpad's scroll stays with the window it began in.
+    /// goes to the front window under the pointer, but a trackpad's scroll, pinch or turn stays with the window it
+    /// began in. A shake goes to the key window, a remote control's button to the first responder.
     @objc(sendEvent:) func sendEvent(_ event: UIEvent) {
         if let step = event.values.scroll {
             (ScrollDelivery.window(goingOnWith: step) ?? front(containing: step.location))?.sendEvent(event)
+            return
+        }
+        if let step = event.values.transform {
+            (TransformDelivery.window(goingOnWith: step) ?? front(containing: step.location))?.sendEvent(event)
+            return
+        }
+        if event.type == .remoteControl {
+            MotionDelivery.deliverRemoteControl(event, in: self)
             return
         }
         if event.type == .hover {
@@ -399,8 +408,10 @@ extension UIApplication {
 
     @objc var currentUserNotificationSettings: UIUserNotificationSettings? { record.notificationSettings }
 
-    @objc func beginReceivingRemoteControlEvents() {}
-    @objc func endReceivingRemoteControlEvents() {}
+    /// Has remote control events given to the first responder from now on.
+    @objc func beginReceivingRemoteControlEvents() { record.takesRemoteControl = true }
+    /// Has remote control events passed over again, as at first.
+    @objc func endReceivingRemoteControlEvents() { record.takesRemoteControl = false }
     @objc(setNewsstandIconImage:) func setNewsstandIconImage(_ image: UIImage?) {}
 
     // MARK: Icons and restoration
@@ -452,6 +463,9 @@ extension UIApplication {
 }
 
 extension UIApplication {
+    /// Whether the program asked for remote control events.
+    @nonobjc var takesRemoteControlEvents: Bool { record.takesRemoteControl }
+
     /// Tells the delegate of the launch and brings the app up: the first scene
     /// when the app uses scenes, else the app itself becomes active.
     @nonobjc fileprivate func finishLaunching(options: [UIApplication.LaunchOptionsKey: Any]?, info: [String: Any]?) {
@@ -495,6 +509,8 @@ final class ApplicationRecord {
     var statusBarHeight: CGFloat = 20
     var badge = 0
     var shakeToEdit = true
+    /// Whether the program asked for remote control events.
+    var takesRemoteControl = false
     var backgroundTasks = BackgroundTaskLedger()
     var localNotifications: [UILocalNotification] = []
     var notificationSettings: UIUserNotificationSettings?
