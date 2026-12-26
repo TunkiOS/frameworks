@@ -11,8 +11,10 @@ import CoreGraphics
 /// How a bar's translucence is kept in an archive.
 enum BarTranslucence {
     static let key = "UIBarTranslucence"
-    /// The value written for an opaque bar; nothing is written for a translucent one.
+    /// The value written for an opaque bar; nothing is written for a translucent one, except by a search bar told so.
     static let opaque = 2
+    /// The value a search bar writes that was told to be translucent.
+    static let translucent = 1
 
     /// Whether a bar read from an archive is translucent: only the opaque value turns it off.
     static func isTranslucent(_ coder: NSCoder, key: String = key) -> Bool {
@@ -165,6 +167,47 @@ extension UIToolbar {
 
 // MARK: UISearchBar
 
+/// The values a search bar keeps from its archive and writes again, which no property of the bar shows.
+/// QUIRK: reading and writing them, and the older keys two of them have, were recorded by decoding search bars and
+/// archiving them again on Mac Catalyst 27.0; none changes the size the bar asks for. Pinned by
+/// runSearchBarArchiveKeyTests.
+struct SearchBarArchivedValues {
+    static let translucenceKey = "UISearchBarTranslucence"
+    static let isTranslucentKey = "UISearchBarIsTranslucent"
+    static let inlineScopeKey = "UIAllowsInlineScopeBar"
+    static let combinesKey = "UICombinesLandscapeBars"
+    static let autoDisablesCancelKey = "UIAutoDisableCancelButton"
+    static let disabledKey = "UISearchBarDisabled"
+    static let textAdjustmentKey = "UISearchTextPositionAdjustment"
+    static let backgroundAdjustmentKey = "UISearchFieldBackgroundPositionAdjustment"
+    static let flagKeys = ["UIHidesBackground", "UIUsesEmbeddedAppearance", "UIShowsSeparator"]
+
+    /// 0 when nobody said, else a value of BarTranslucence.
+    var translucence = 0
+    var allowsInlineScopeBar = false
+    /// Whether the cancel button is off while the field is not edited, which is the default.
+    var autoDisablesCancel = true
+    /// The flags of `flagKeys` that are on.
+    var flags: Set<String> = []
+
+    /// Reads the values; an archive that says only that the bar is translucent counts as one that was told so.
+    mutating func decode(from coder: NSCoder) {
+        translucence = coder.decodeInteger(forKey: Self.translucenceKey)
+        if translucence == 0, coder.decodeBool(forKey: Self.isTranslucentKey) { translucence = BarTranslucence.translucent }
+        allowsInlineScopeBar = coder.decodeBool(forKey: Self.inlineScopeKey) || coder.decodeBool(forKey: Self.combinesKey)
+        autoDisablesCancel = !coder.containsValue(forKey: Self.autoDisablesCancelKey) || coder.decodeBool(forKey: Self.autoDisablesCancelKey)
+        flags = Set(Self.flagKeys.filter { coder.decodeBool(forKey: $0) })
+    }
+
+    /// Writes the values that differ from a new bar's.
+    func encode(to coder: NSCoder) {
+        if translucence != 0 { coder.encode(translucence, forKey: Self.translucenceKey) }
+        coder.encodeFlag(allowsInlineScopeBar, forKey: Self.inlineScopeKey)
+        if !autoDisablesCancel { coder.encode(false, forKey: Self.autoDisablesCancelKey) }
+        for key in Self.flagKeys { coder.encodeFlag(flags.contains(key), forKey: key) }
+    }
+}
+
 extension UISearchBar {
     /// Reads the text, the buttons and scopes, the looks and the field's input traits. A trait the archive
     /// leaves out keeps a new bar's value (InputTraitValues.searchBarDefaults), as observed on Mac Catalyst
@@ -188,6 +231,13 @@ extension UISearchBar {
         resultsSelectedValue = coder.decodeBool(forKey: "UISearchResultsButtonSelected")
         searchBarStyle = UISearchBar.Style(rawValue: UInt(truncatingIfNeeded: coder.decodeInteger(forKey: "UISearchBarStyle"))) ?? .default
         searchField.input.traits.decode(from: coder, defaults: searchField.input.traits)
+        archived.decode(from: coder)
+        if let offset = coder.decodeObject(forKey: SearchBarArchivedValues.textAdjustmentKey) as? NSValue { searchTextPositionAdjustment = offset.uiOffsetValue }
+        if let offset = coder.decodeObject(forKey: SearchBarArchivedValues.backgroundAdjustmentKey) as? NSValue {
+            searchFieldBackgroundPositionAdjustment = offset.uiOffsetValue
+        }
+        if coder.decodeBool(forKey: SearchBarArchivedValues.disabledKey) { isEnabled = false }
+        updateParts()
     }
 
     /// Writes the values that differ from their defaults, the text, and the field's input traits.
@@ -198,7 +248,15 @@ extension UISearchBar {
         coder.encodeFlag(showsScopeBar, forKey: "UIShowsScopeBar")
         coder.encodeFlag(showsSearchResultsButton, forKey: "UIShowSearchResultsButton")
         coder.encodeFlag(resultsSelectedValue, forKey: "UISearchResultsButtonSelected")
-        if !translucentValue { coder.encode(BarTranslucence.opaque, forKey: "UISearchBarTranslucence") }
+        archived.encode(to: coder)
+        coder.encodeFlag(!enabledValue, forKey: SearchBarArchivedValues.disabledKey)
+        func moves(_ offset: UIOffset) -> Bool { offset.horizontal != 0 || offset.vertical != 0 }
+        if moves(searchTextPositionAdjustment) {
+            coder.encode(NSValue(uiOffset: searchTextPositionAdjustment), forKey: SearchBarArchivedValues.textAdjustmentKey)
+        }
+        if moves(searchFieldBackgroundPositionAdjustment) {
+            coder.encode(NSValue(uiOffset: searchFieldBackgroundPositionAdjustment), forKey: SearchBarArchivedValues.backgroundAdjustmentKey)
+        }
         coder.encodeIfPresent(scopeButtonTitles, forKey: "UIScopeButtonTitles")
         coder.encodeIfPresent(prompt, forKey: "UIPrompt")
         coder.encode(text ?? "", forKey: "UIText")
