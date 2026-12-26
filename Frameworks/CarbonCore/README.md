@@ -1,16 +1,61 @@
 # CarbonCore
 
-The public C and Objective-C interface of CarbonCore for 64-bit macOS. Nothing in it has behavior yet:
-every function and method stops the program when it is called.
+The public C interface of CarbonCore for 64-bit macOS: numbers, memory, threads, text, files, resources and
+components.
 
 ## What is here
 
 - 48 headers, with the declarations the SDK fixes.
-- Placeholders for 0 classes and 841 functions (`Sources/Placeholders.m`).
 - 11 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+- 836 of the 841 functions. `Sources` has the exports in Swift, over `Private/Sources/CarbonCorePrivate`, which
+  also builds on Linux and holds what needs no Mac: the arithmetic, the tables, the byte layouts and the order of
+  things. `Sources/Atomics.c` and `Sources/Characters.c` are in C, for the C library's atomics and ICU's macros.
+- **Numbers and strings**: `FixMath`, `Math64`, `fp`, `ToolUtils`, `PLStringFuncs`, `Endian`.
+- **Clocks and dates**: `UpTime` and its conversions, `Delay`, `UTCUtils` and `UnicodeUtilities`' dates.
+- **Memory and collections**: the Memory Manager over `malloc`, and the Collection Manager.
+- **The system**: `Gestalt`, `LowMem`, `Script`, error names and debugging options.
+- **Threads and tasks**: cooperative threads, each a POSIX thread that runs only in its turn, the Time Manager
+  and Multiprocessing Services.
+- **Text**: encodings and their names, both encoding converters, locales, collation, text breaks, type selection
+  and keyboard layouts, over Core Foundation and ICU.
+- **Files**: `FSRef`s, catalog information, forks, parameter blocks, copying and moving, volumes, file security,
+  folders, aliases and file notifications.
+- **Resources**: Graphite's resource files behind the Resource Manager's calls, reading and writing.
+- **Components**: those that the program registers itself.
+
+## How it differs from the system's
+
+- An `FSRef` keeps a file's own number on its volume. The system's functions take it, and its references are taken
+  here. Node numbers in catalog information are those numbers too, and one with more than 32 bits gets a number of
+  this process.
+- Volumes, forks and resource files get other reference numbers, and iterators give files in another order.
+- Many nil arguments that stop the program on the system give an error.
+- `FSRefMakePath` with too little room leaves the reference usable.
+- `FSReplaceObject` keeps a backup under the name it is given.
+- Asynchronous file and volume operations tell of their progress less often.
+- File notifications reach only the program that sends them.
+- Trigonometry differs from the system's in the last bits, up to 3984 / 2^30 for `FracSin` and `FracCos`.
+  `num2dec` rounds a few numbers just between two others up where the system rounds them down, such as 1.25.
+- `GetMacOSStatusErrorString` knows only the errors that CarbonCore's headers declare, and
+  `GetMacOSStatusCommentString` has no comments.
+- Debugging components can be listed and disposed of; the system's functions for it do nothing useful.
+- The converters know some encodings the system doesn't, and not all of its direct conversions. Names of encodings
+  and of locale operations are in English only.
+- A few pairs of texts collate in another order, and collation keys can only be compared with others made here.
+- A flattened collection can't be exchanged with the system's.
+- Components in component files aren't found, so components have no resources either.
+- `CSBackupSetItemExcluded` doesn't leave files out by their path, which takes an administrator.
+- `CSDiskSpaceStartRecovery` only tells whether there is room; it frees nothing.
+- Mounting a server's volume gives `errFSOperationNotSupported`.
+
+These were not compared with the system's, for they would change the computer: moving files to the trash,
+mounting, unmounting and ejecting volumes, and recovering disk space.
 
 ## What is not
 
+- Placeholders that stop the program (`Sources/Placeholders.m`): `GetComponentPublicResourceList`,
+  `RegisterComponentFileRef`, `RegisterComponentFileRefEntries`, `RegisterComponentResource` and
+  `RegisterComponentResourceFile`, which are for component files.
 - Inline functions, which compile into the program: `LongDoubleToSInt64`, `LongDoubleToUInt64`, `S32Set`, `S64Add`, `S64And`, `S64BitwiseAnd`, `S64BitwiseEor`, `S64BitwiseNot`, `S64BitwiseOr`, `S64Compare`, `S64Div`, `S64Divide` and 44 more.
 - Function-like macros: `ATTASKLEVEL0`, `CALL_EIGHT_PARAMETER_UPP`, `CALL_ELEVEN_PARAMETER_UPP`, `CALL_FIVE_PARAMETER_UPP`, `CALL_FOUR_PARAMETER_UPP`, `CALL_NINE_PARAMETER_UPP`, `CALL_ONE_PARAMETER_UPP`, `CALL_SEVEN_PARAMETER_UPP`, `CALL_SIX_PARAMETER_UPP`, `CALL_TEN_PARAMETER_UPP`, `CALL_THIRTEEN_PARAMETER_UPP`, `CALL_THREE_PARAMETER_UPP` and 239 more.
 - Exports that no public header declares, and any Swift interface.
@@ -48,4 +93,13 @@ under `FRAMEWORKS_SHARED_GRAPHITE`.
 ```sh
 FRAMEWORK_TARGET=arm64-apple-macos26.0 Scripts/build-implemented-framework.sh CarbonCore .build/scaffolds/CarbonCore
 Scripts/check-scaffold.py CarbonCore
+TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh CarbonCore
+swift test --manifest-cache none --filter CarbonCorePrivateTests
+```
+
+`Tests/main.m` holds for the system's library too:
+
+```sh
+clang -DSYSTEM -fobjc-arc Frameworks/CarbonCore/Tests/main.m -framework CoreServices -framework Foundation -o .build/CarbonCoreSystemTests
+.build/CarbonCoreSystemTests
 ```

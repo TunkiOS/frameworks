@@ -54,6 +54,10 @@ public final class MemoryManager {
     /// Resource Manager forgets it.
     public var resourceDisposed: ((UInt) -> Void)?
 
+    /// How many bytes the block at an address really has room for, when that is known: a locked block can grow
+    /// that far, since it needn't move. Without it a locked block never grows.
+    public var room: ((UInt) -> Int)?
+
     public init() {}
 
     private func fail(_ code: Int16) -> UInt {
@@ -123,7 +127,7 @@ public final class MemoryManager {
         guard size >= 0 else { lastError = MemoryStatus.parameter; return lastError }
         guard var found = handles[handle], let cell = master(handle) else { lastError = MemoryStatus.nilHandle; return lastError }
         guard cell.pointee != 0 else { lastError = MemoryStatus.nilHandle; return lastError }
-        if size > found.size && found.state.contains(.locked) { lastError = MemoryStatus.full; return lastError }
+        if size > found.size && found.state.contains(.locked) && size > room?(cell.pointee) ?? 0 { lastError = MemoryStatus.full; return lastError }
         if size > found.size {
             guard let moved = realloc(UnsafeMutableRawPointer(bitPattern: cell.pointee), size) else {
                 lastError = MemoryStatus.full
@@ -238,6 +242,9 @@ public final class MemoryManager {
         lastError = 0
         return address
     }
+
+    /// Whether an address is a live pointer's.
+    public func isPointer(_ pointer: UInt) -> Bool { pointers[pointer] != nil }
 
     public func disposePointer(_ pointer: UInt) {
         guard pointer != 0 else { lastError = 0; return }

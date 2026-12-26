@@ -3,6 +3,11 @@
 #include <Availability.h>
 #include <os/availability.h>
 
+/// The type of a routine descriptor's pointer, which is the function's own: other frameworks' headers declare theirs with these.
+#define STACK_UPP_TYPE(name) name
+#define REGISTER_UPP_TYPE(name) name
+#define TVECTOR_UPP_TYPE(name) name
+
 #ifdef __cplusplus
 extern "C" {
 #endif
