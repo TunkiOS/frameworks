@@ -9,14 +9,15 @@ NS_ASSUME_NONNULL_BEGIN
 /// stays nil and requests are recorded only.
 API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @interface UIFocusSystem : NSObject
-/// The item holding focus; nil, as nothing is focused here.
+/// The item holding focus, nil when none has it.
 @property (nonatomic, weak, readonly, nullable) id<UIFocusItem> focusedItem API_AVAILABLE(tvos(12.0), ios(12.0)) API_UNAVAILABLE(watchos);
 + (instancetype)new NS_UNAVAILABLE;
 - (instancetype)init NS_UNAVAILABLE;
 /// The focus system of the window scene the environment is in; nil when it
 /// is in none.
 + (nullable UIFocusSystem *)focusSystemForEnvironment:(id<UIFocusEnvironment>)environment NS_SWIFT_NAME(__focusSystem(for:)) API_AVAILABLE(tvos(12.0), ios(12.0)) API_UNAVAILABLE(watchos);
-/// Asks for focus to move to the environment at the next update.
+/// Asks for focus to move to the environment, or to the item it prefers, at
+/// the next update.
 - (void)requestFocusUpdateToEnvironment:(id<UIFocusEnvironment>)environment API_AVAILABLE(tvos(12.0), ios(12.0)) API_UNAVAILABLE(watchos);
 /// Carries out a requested update now.
 - (void)updateFocusIfNeeded API_AVAILABLE(tvos(12.0), ios(12.0)) API_UNAVAILABLE(watchos);
