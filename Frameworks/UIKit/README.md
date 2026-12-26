@@ -1409,10 +1409,9 @@ What is not written, and what each waits on:
   program registers.
 - **Drag and drop.** Drags to and from other programs, which need a platform
   layer, and from one window of the program to another. Rows in other sections do
-  not make room for a drop in one. Text from elsewhere, and text
-  dragged elsewhere, is plain: attributes are kept only by a move within one
-  view, and a view's `pasteDelegate` is not asked about dropped text. Whether
-  the system keeps them could not be observed.
+  not make room for a drop in one: whether the system's do could not be
+  observed, since its rows do not move outside of an app's window. Text
+  dragged elsewhere is plain.
 - **Archives.** Controllers, windows, bars, text fields, text views and
   search bars read and write the system's keys (see "Archives of controllers,
   bars and text" below). Still missing: system archives whose views are
@@ -1426,9 +1425,11 @@ What is not written, and what each waits on:
   iOS on a device or simulator.
 - **Text.** Vertical layout: UIKit's containers are horizontal unless a
   subclass overrides `layoutOrientation`, and such a one is laid out
-  horizontally here. `NSTypesetter` is no part of UIKit; of what a layout
-  manager's delegate may change, the bounding box and the action of a control
-  character are not asked for. The magnifier while the insertion point is
+  horizontally here. The system keeps its lines in the container's own
+  coordinates too, but makes them taller (14 points where Menlo at 10 takes
+  11, 31 where Helvetica at 20 takes 24), and draws Chinese letters turned a
+  quarter to the left around the middle of the line; that is not written yet.
+  `NSTypesetter` is no part of UIKit. The magnifier while the insertion point is
   carried is not drawn: its look was not observed, and no public document
   gives it. Dates, flights, shipments, money and measurements are
   not detected: no public document gives an address that opens them. A
@@ -1461,8 +1462,15 @@ Helvetica Neue, Times New Roman, Verdana and the system font are cut as soon
 as they are half a point too wide, tightening or not; and the discs of a
 secure field are 0.039 of the font size closer at 10 points, 0.034 at 14,
 0.032 at 17, 0.015 at 20 and 0.014 at 28 when their line is cut with
-tightening allowed. A line with a mark over a letter is set a few pixels
-lower by the system's `drawText(in:)`, and a field's line sits where its
+tightening allowed. A line with a mark that is a
+character of its own, over or under a letter, is set lower by the system's
+`drawText(in:)`, by a part of the font size that belongs to the font: 0.25 in
+Menlo, 0.39 in Helvetica, 0.27 in Times New Roman, 0.33 in Courier, 0.24 in
+Georgia, 0.2 in Helvetica Neue and 0.15 in Verdana and the system font,
+whatever the mark. Nothing in the fonts' metrics was found to give these, and
+nothing is lowered here. The insertion points and selections of a field with
+several lines are as much lower in the system, while its drawn lines are not. A
+field's line sits where its
 first font's line height centers it, not where a label's rounding would.
 A cut in the middle keeps the system's letters in most rooms, not all: of
 10663 rooms probed with Menlo letters of two sizes, 542 differ. The system
@@ -1475,16 +1483,12 @@ and 129.5 points; 26 discs of a secure field in 100 points: five and four,
 here four and five), and ten letters at 14 points before eight at 28 keep
 nine and five only from 177.5 points though they fit from 169.
 `CTLineCreateTruncatedLine` keeps the two sides equal and does not fit
-these, and a room narrower than the ellipsis was not fitted either. The discs of a secure field stand for text
-in any font but the system font where the system draws them; for text in the
-system font itself the system's discs are larger (7.25 points across at 17
-points, where these are 4.7) and no character was found that draws them, and
-with the ellipsis of a cut line in the system font, which is not tracked
-here, a disc more or fewer can stay. Text with U+2028 or U+2029 in it is
-drawn on two lines by the system, 16 points apart and lower than here.
-Whether the font shrinks while the field is edited was not probed. The `font`
-of a field with attributed text is the first character's in the system and the
-field's own here, also for a placeholder given later. The rectangles of the text, the clear button and the side views
+these, and a room narrower than the ellipsis was not fitted either. The discs of a secure field are the system
+font's U+2981, and for text in the system font itself its U+F79A, 7.24 points
+across at 17 points; at 28 points they are half a point wider here than in the
+system. With the ellipsis of a cut line in the system font, which is not tracked
+here, a disc more or fewer can stay. Whether the font shrinks while
+the field is edited was not probed. The rectangles of the text, the clear button and the side views
 are the system's (`TextFieldLayout`), except that a clear button whose corner
 comes out at exactly half a point near the bounds' start (half a point down,
 or 0.5, 1.5 or 2.5 across) is moved back to the whole point before by the
@@ -1547,13 +1551,12 @@ table has ends with the last row, where the system lets it run into the text
 below; a line cut in the middle keeps the letters Core Text keeps, which in
 some rooms are fewer than the system's or others; a font that stands in for one
 without a letter does not change the height of the line, which in the system it
-may; a line whose spacing under it does not fit its container stays there,
-where the system moves it to the next; `truncatesLastVisibleLine` puts no
-ellipsis into a paragraph of a block that is cut by its height, and leaves the
-block out unless it is the first of the text; a line of a block that its
-spacing moves past the end of the container is laid out there, where the system
-leaves an empty strip without its text; a selection has one rectangle for each
-line, where the system gives several in text of both directions; and in a
+may; the last line of a block that its height cuts ends in an ellipsis with
+`truncatesLastVisibleLine`, as in the system, but the system also sets that
+line apart from those over it by the block's padding; a cell of a table has no
+ellipsis there; a tab that no longer fits its line hangs at the line's end,
+where the system starts the next line with it; a container without a height or a
+width holds nothing, where the system takes it for one without an end; and in a
 paragraph that runs right to left the white space at the end of a wrapped line
 of Latin letters is on the left of the letters, where the system's TextKit 1
 has it on their right and so moves them from the edge.
