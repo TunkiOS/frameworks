@@ -224,8 +224,14 @@ extension UINavigationBar {
     @nonobjc func tapped(at point: CGPoint) -> Bool {
         guard let row = rowLayout() else { return false }
         if let back = row.back, back.frame.contains(point) { return _compatTapBackButton() }
-        guard let item = row.items.first(where: { $0.frame.contains(point) && $0.item.customView == nil })?.item else { return false }
-        return item._compatPerformFromSender(self)
+        return drawnItem(at: point)?.item._compatPerformFromSender(self) ?? false
+    }
+}
+
+extension UINavigationBar: MenuShowingBar {
+    /// The item drawn at a point of the row, and where; one with a view of its own is not drawn.
+    @nonobjc func drawnItem(at point: CGPoint) -> (item: UIBarButtonItem, frame: CGRect)? {
+        rowLayout()?.items.first { $0.frame.contains(point) && $0.item.customView == nil }
     }
 }
 
