@@ -46,6 +46,17 @@ check(core.count == 1, "one SwiftUICore is loaded: \(core)")
 if CommandLine.arguments.count > 1 {
     let directory = CommandLine.arguments[1]
     check((core + loaded(["SwiftUI"])).allSatisfy { $0.hasPrefix(directory) }, "both are the ones built here: \(core + loaded(["SwiftUI"]))")
+
+    // A text's encapsulation is looked up, not linked: there is one, and a name for its attribute, where the process
+    // has the class, which is private to the system and neither kit's to load.
+    typealias Lookup = @convention(c) () -> Unmanaged<AnyObject>?
+    let exists = NSClassFromString("NSTextEncapsulation") != nil
+    let handle = dlopen(core.first, RTLD_NOLOAD)
+    let found = ["_SwiftUIMakeTextEncapsulation", "_SwiftUITextEncapsulationAttributeName"].map { (name: String) -> Bool in
+        guard let address = dlsym(handle, name) else { return !exists }
+        return unsafeBitCast(address, to: Lookup.self)() != nil
+    }
+    check(found == [exists, exists], "the encapsulation is found where it exists (\(exists)): \(found)")
 }
 if failures == 0 { print("ok") }
 exit(failures == 0 ? 0 : 1)
