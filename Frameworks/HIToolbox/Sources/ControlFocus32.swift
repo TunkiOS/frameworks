@@ -20,7 +20,7 @@ private typealias KeyFilterProcedure = @convention(c) (OpaquePointer?, UnsafeMut
 
 /// Runs a change of a window's focus, then draws the control that lost it
 /// and the one that has it.
-private func changeFocus(of window: OpaquePointer?, _ change: (ControlList) throws(MacError) -> Void) -> Int16 {
+func changeFocus(of window: OpaquePointer?, _ change: (ControlList) throws(MacError) -> Void) -> Int16 {
     guard let owner = windowModel(window) else { return Int16(WindowStatus.invalidWindow) }
     let before = ControlRegistry.shared.focus(of: owner.address), part = before?.control.focusedPart
     var status = noError
