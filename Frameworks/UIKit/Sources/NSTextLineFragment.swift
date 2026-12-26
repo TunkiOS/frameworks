@@ -59,7 +59,7 @@ extension NSTextLineFragment {
     /// The Core Text line of the characters.
     @nonobjc final var line: CTLine {
         if let typeset { return typeset }
-        let made = CTLineCreateWithAttributedString(text.attributedSubstring(from: range) as CFAttributedString)
+        let made = CTLineCreateWithAttributedString(coreTextPrepared(text.attributedSubstring(from: range)) as CFAttributedString)
         typeset = made
         return made
     }
