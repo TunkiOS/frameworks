@@ -42,6 +42,9 @@ extension UIViewController {
   @_Concurrency.MainActor @preconcurrency public func setContentScrollView(_ scrollView: UIScrollView?) { setContentScrollView(scrollView, for: .all) }
 }
 
+/// What a cell shows can show over a controller's view too.
+extension StoredContent: UnavailableContent {}
+
 /// The Swift content-unavailable configuration a controller was given, and
 /// the Objective-C object it was handed on as.
 private final class _UIUnavailableRecord {
@@ -76,17 +79,25 @@ extension UIViewController {
       } else {
         object = StoredContent.from(swift: newValue)?.objcValue
       }
+      // What Objective-C is told may be nothing, so the value itself is what shows.
+      isSettingUnavailableContent = true
       setValue(object, forKey: "contentUnavailableConfiguration")
+      isSettingUnavailableContent = false
       let stored = value(forKey: "contentUnavailableConfiguration") as AnyObject?
       let record = newValue.map { _UIUnavailableRecord(value: $0, object: stored) }
       objc_setAssociatedObject(self, &_UIUnavailableRecord.key, record, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+      showUnavailableContent(StoredContent.from(swift: newValue))
     }
   }
   /// The state the configuration is updated for: the controller's traits.
   @available(iOS 17.0, tvOS 17.0, *)
   @available(watchOS, unavailable)
   @objc(_bridgedContentUnavailableConfigurationState) @_Concurrency.MainActor @preconcurrency dynamic open var contentUnavailableConfigurationState: UIKit.UIContentUnavailableConfigurationState {
-    @objc get { UIContentUnavailableConfigurationState(traitCollection: traitCollection) }
+    @objc get {
+      var state = UIContentUnavailableConfigurationState(traitCollection: traitCollection)
+      state.searchText = _compatUnavailableSearchText
+      return state
+    }
   }
   /// Updates the configuration for a state; does nothing unless a subclass
   /// overrides it or the Objective-C method.
