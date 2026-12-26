@@ -461,8 +461,10 @@ What the library must keep to:
   a font asked for with no trait collection here.
 - `NSParagraphStyle`, `NSMutableParagraphStyle` and `NSTextTab`: every
   property, the twelve default tab stops, adding and removing stops, copying,
-  equality and archiving. These, `NSShadow`, `NSStringDrawingContext` and
-  `NSAdaptiveImageGlyph` are implemented once, in `Frameworks/UIFoundation`,
+  equality and archiving. These, `NSShadow`, `NSStringDrawingContext`,
+  `NSAdaptiveImageGlyph`, `NSTextList`, the text blocks and tables,
+  `NSTextAttachment` and `NSTextAttachmentViewProvider` are implemented once,
+  in `Frameworks/UIFoundation`,
   which UIKit links and re-exports as the system's UIKit does; AppKit uses
   the same classes.
 - `UILabel`: text and attributed text (the label's font, color and alignment
@@ -1121,40 +1123,62 @@ missing symbols, all listed here:
   `UIWindowSceneSessionRoleCameraCaptureAccessory`. The SDK introduces the
   first in iOS 27.3 and the second in iOS 27.1, no installed runtime exports
   them, and their values cannot be observed.
-- Missing on Mac Catalyst only: `NSToolbarItem`, `NSMenuToolbarItem` and
-  `NSSharingServicePicker…Item` members. They are AppKit's classes, so they
-  are declared over AppKit's public headers, and `NSUIViewToolbarItem` is
-  UIKit's own subclass of `NSToolbarItem`. This repository's AppKit builds
-  for Mac Catalyst, and its headers now compile beside UIKit's there: the
-  types the SDK's two frameworks share (the text system, Auto Layout, the
-  collection layouts, the diffable snapshot, `NSDirectionalEdgeInsets`, the
-  attributed-string keys) have one declaration on Catalyst, UIKit's, as in
-  the SDK, and AppKit's headers declare them for macOS only
-  (`Scripts/test-appkit-catalyst.sh` compiles the two umbrella headers
-  together, in either order, as text and as modules). What is left is the
-  run time: both binaries implement those classes, and in a process with
-  both loaded a class name is AppKit's class, which is loaded first. Tried
-  with UIKit linked to this repository's AppKit, 18 of UIKit's own checks
-  fail for that reason alone (archives of shadows, paragraph styles and tab
-  stops read back as AppKit's objects, and so do the attributes Foundation
-  converts by class name). The additions wait for one implementation of
-  those classes under both frameworks. In the SDK's `.tbd` files neither
-  framework's own binary has them: the text system is UIFoundation's and the
-  collection layouts and the diffable snapshot CollectionViewCore's, two
-  libraries AppKit and UIKit both re-export, and the constraints and anchors
-  are listed under Foundation. What the system's additions do on
-  Mac Catalyst 27.0 is recorded, for when they can be linked, in
-  `Tests/CatalystToolbarAdditions.m`, which
-  `Scripts/test-appkit-catalyst.sh` runs against the system's UIKit and
-  AppKit (and not yet against this repository's): what an item made from a
-  bar button item takes from it (its name as label and help text, a border
-  with an image or an action, the target only with an action, a system
-  item's own name and symbol, a menu toolbar item for a menu), that a space
-  raises, that `itemMenuFormRepresentation` and `itemMenu` are nil until set
-  and copy what they are given, that the sharing items keep their
-  `activityItemsConfiguration` as it is, that `NSUIViewToolbarItem` is a
+- On Mac Catalyst only: what UIKit adds to AppKit's
+  `NSToolbarItem`, `NSMenuToolbarItem` and `NSSharingServicePicker…Item`,
+  and `NSUIViewToolbarItem`, UIKit's own subclass of `NSToolbarItem`. They
+  are declared over this repository's AppKit headers
+  (`NSToolbar+UIKitAdditions.h`, `NSTouchBar+UIKitAdditions.h`) and written
+  in `Sources/NSToolbarUIKitAdditions.m`, and for that UIKit is linked to
+  this repository's AppKit on Catalyst (`Dependencies.macabi`). The headers
+  compile together: the types the SDK's two frameworks share (the text
+  system, Auto Layout, the collection layouts, the diffable snapshot,
+  `NSDirectionalEdgeInsets`, the attributed-string keys) have one
+  declaration on Catalyst, UIKit's, as in the SDK, and AppKit's headers
+  declare them for macOS only (`Scripts/test-appkit-catalyst.sh` compiles the
+  two umbrella headers together, in either order, as text and as modules).
+  A program loads both, and a class name is then the class of whichever
+  image the Objective-C runtime saw first, AppKit's. The classes whose name
+  matters, because an archive or Foundation's attribute conversion looks them
+  up by it, are therefore in frameworks under both kits: `UIFoundation`
+  (paragraph styles, tab stops, shadows, lists, blocks, tables and
+  attachments), `CollectionViewCore` and `CoreAutoLayout`
+  (`Tests/SharedClassTests.swift` checks it). Sixteen classes are still
+  implemented by each kit: `NSDataAsset`, `NSTextStorage`, `NSLayoutManager`,
+  `NSTextContainer`, `NSTextRange`, `NSTextSelection`,
+  `NSTextSelectionNavigation`, `NSTextElement`, `NSTextParagraph`,
+  `NSTextListElement`, `NSTextContentManager`, `NSTextContentStorage`,
+  `NSTextLayoutManager`, `NSTextLayoutFragment`, `NSTextLineFragment` and
+  `NSTextViewportLayoutController`. UIKit's own code and programs linked to
+  it get UIKit's by symbol. What does not work on Mac Catalyst is looking one
+  up by name: `NSClassFromString`, or reading a text storage, layout manager
+  or text container that was archived by itself back as UIKit's class.
+  They lay text out with each kit's own engine (`UIKitPrivate`,
+  `AppKitPrivate`), which has to move under both kits with them.
+  `Scripts/test-uikit-coretext.sh` prints how many there are.
+  What the additions do is written from `Tests/CatalystToolbarAdditions.m`,
+  the record of what the system's do on Mac Catalyst 27.0, which
+  `Scripts/test-appkit-catalyst.sh` runs with the system's UIKit and AppKit
+  and `Scripts/test-uikit-coretext.sh` with this repository's two: what an
+  item made from a bar button item takes from it (its name as label and
+  help text; a border with a picture, an action or a menu; the target only
+  with an action; each system item's own name and symbol, whatever title
+  and image it was given; a menu toolbar item for a menu; an empty picture
+  of one point for an item with nothing to show), that a space, the page
+  curl and an unknown system item raise, that `itemMenuFormRepresentation`
+  and `itemMenu` are nil until set and copy what they are given, that the
+  sharing items keep their `activityItemsConfiguration` as it is, that a
+  copy of an item has none of the three, that `NSUIViewToolbarItem` is a
   toolbar item whose view is set with `setUIView:`, and that `UIResponder`
-  adopts `NSTouchBarProvider`.
+  adopts `NSTouchBarProvider`. Not in the record, because the system's view
+  item cannot be made in a program with no running application: a bar
+  button item with a custom view gives an `NSUIViewToolbarItem` showing that
+  view, as Apple documents since macOS 13
+  (`Tests/ToolbarAdditionsTests.swift`), with nothing else taken from the
+  bar button item. The two system items the SDK does not name (100 and 101,
+  which the system makes items from) raise here, as every other unnamed
+  number does. `apple.writing.tools`, the Writing Tools item's symbol, has
+  no drawing in the symbol library, and is drawn here as a pencil with a
+  spark.
 - Differing declarations: `UIApplication`'s `statusBarHidden`,
   `statusBarOrientation` and `statusBarStyle` are read-only in a category of
   their own instead of the class's interface, and
@@ -1477,8 +1501,7 @@ It also holds the text logic: Dynamic Type sizes and content size categories
 shrinking (`LabelLayout.swift`), character, word, sentence and paragraph
 boundaries (`TextBoundaries.swift`), the editing model of a text input with
 its selection and marked text (`TextEditing.swift`), the spelling
-dictionary (`SpellingDictionary.swift`), list markers
-(`TextListMarkers.swift`), moving by character, word and paragraph
+dictionary (`SpellingDictionary.swift`), moving by character, word and paragraph
 (`TextNavigation.swift`), and the line fragments of a container
 (`LineFragmentGeometry` in `LineMetrics.swift`).
 
@@ -1891,10 +1914,17 @@ does.
 
 Declarations reported missing:
 
-- **AppKit's toolbar and sharing classes** (`NSToolbarItem`,
-  `NSMenuToolbarItem`, `NSSharingServicePicker…`, `NSUIViewToolbarItem`),
-  `UIPasteboardOptionConcealed` and
+- `UIPasteboardOptionConcealed` and
   `UIWindowSceneSessionRoleCameraCaptureAccessory` (see "Missing").
+The comparison for Mac Catalyst reports these two, their two exports and the
+three Swift declarations of `UITraitBridgedEnvironmentKey`, seven differences
+in all (`Tests/ABI/known-gaps-maccatalyst.txt`). It could not be run for a
+time: `swift-symbolgraph-extract` did not finish on a UIKit that imports this
+repository's AppKit. AppKit's headers named enumerations of its own
+(`NSTextTabType`, `NSLayoutConstraintOrientation`, `NSSpellingState`,
+`NSTypesetterBehavior`) as members of classes that UIKit's headers define on
+Mac Catalyst. `Scripts/appkit-placeholders.py` now gives them that Swift name
+on macOS only, where the SDK has them.
 
 For iOS (`arm64-apple-ios18.0`, and the simulator the same) the comparison
 reports nothing more. What the SDK leaves out of Mac Catalyst is declared as
@@ -2045,8 +2075,8 @@ UIKit's overlay cannot declare it without a dependency cycle. Measured at
   encapsulation come from UIKit and the other eight from AppKit. The SDK
   keeps the eight in UIFoundation, a private framework under UIKit and
   AppKit that both re-export, and the two in UIKitCore. This repository's
-  UIFoundation (`Frameworks/UIFoundation`) holds four of the eight so far:
-  the two paragraph styles, `NSStringDrawingContext` and
+  UIFoundation (`Frameworks/UIFoundation`) holds five of those classes so far:
+  the two paragraph styles, `NSTextAttachment`, `NSStringDrawingContext` and
   `NSAdaptiveImageGlyph`. UIKit itself defines the others it has of the ten.
   Six of `SwiftUI_SPI`'s Objective-C sources also include `UIKit/UIKit.h`.
 - The system has no such cycle: a process that loads SwiftUICore alone gets
