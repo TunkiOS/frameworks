@@ -15,6 +15,8 @@ CF_IMPLICIT_BRIDGING_ENABLED
 
 struct CF_BRIDGED_MUTABLE_TYPE(id) __CFBundle;
 typedef struct __CFBundle *CFBundleRef;
+/* The same as a plug-in, for <CoreFoundation/CFPlugIn.h>. */
+typedef struct __CFBundle *CFPlugInRef;
 
 CF_EXPORT CFTypeID CFBundleGetTypeID(void);
 
@@ -106,6 +108,9 @@ CF_EXPORT void *CFBundleGetFunctionPointerForName(CFBundleRef bundle, CFStringRe
 CF_EXPORT void CFBundleGetFunctionPointersForNames(CFBundleRef bundle, CFArrayRef names, void *functions[]);
 CF_EXPORT void *CFBundleGetDataPointerForName(CFBundleRef bundle, CFStringRef name);
 CF_EXPORT void CFBundleGetDataPointersForNames(CFBundleRef bundle, CFArrayRef names, void *data[]);
+
+/* The bundle as a plug-in, or NULL if it is not one. */
+CF_EXPORT CFPlugInRef CFBundleGetPlugIn(CFBundleRef bundle);
 
 CF_IMPLICIT_BRIDGING_DISABLED
 CF_EXTERN_C_END

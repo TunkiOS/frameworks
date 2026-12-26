@@ -50,6 +50,25 @@
 #define CF_STRING_ENUM CF_TYPED_ENUM
 #define CF_EXTENSIBLE_STRING_ENUM CF_TYPED_EXTENSIBLE_ENUM
 
+/* The macOS and the iOS that a declaration is since, and until which it was
+ * the one to use, with why not any more. Versions are written 10_2. */
+#define CF_AVAILABLE(mac, phone) \
+    __attribute__((__availability__(macos, introduced = mac), __availability__(ios, introduced = phone)))
+#define CF_DEPRECATED(mac, macEnd, phone, phoneEnd, ...) \
+    __attribute__((__availability__(macos, introduced = mac, deprecated = macEnd, message = "" __VA_ARGS__), \
+                   __availability__(ios, introduced = phone, deprecated = phoneEnd, message = "" __VA_ARGS__)))
+
+/* The same of macOS alone, for what iOS has never had. */
+#define CF_AVAILABLE_MAC(mac) \
+    __attribute__((__availability__(macos, introduced = mac), __availability__(ios, unavailable)))
+#define CF_DEPRECATED_MAC(mac, macEnd, ...) \
+    __attribute__((__availability__(macos, introduced = mac, deprecated = macEnd, message = "" __VA_ARGS__), \
+                   __availability__(ios, unavailable)))
+/* What the extension of an app may not use, with why. */
+#define CF_EXTENSION_UNAVAILABLE(why) \
+    __attribute__((__availability__(macosx_app_extension, unavailable, message = why), \
+                   __availability__(ios_app_extension, unavailable, message = why)))
+
 /* Names in Swift: another one, one hidden behind two underscores, or none. */
 #define CF_SWIFT_NAME(name) __attribute__((__swift_name__(#name)))
 #define CF_REFINED_FOR_SWIFT __attribute__((__swift_private__))
