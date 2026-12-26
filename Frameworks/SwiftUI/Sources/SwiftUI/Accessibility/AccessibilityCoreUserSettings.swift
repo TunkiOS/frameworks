@@ -38,7 +38,7 @@ extension AccessibilityTechnologies {
             case .switchControl: UIAccessibility.isSwitchControlRunning
             case .fullKeyboardAccess: _AXSFullKeyboardAccessEnabled()
             case .voiceControl: _AXSCommandAndControlEnabled()
-            #if os(visionOS)
+            #if os(visionOS) || targetEnvironment(macCatalyst)
             case .hoverText: false
             #else
             case .hoverText: _AXSHoverTextEnabled()
@@ -64,8 +64,9 @@ private func _AXSFullKeyboardAccessEnabled() -> Bool
 @_silgen_name("_AXSCommandAndControlEnabled")
 private func _AXSCommandAndControlEnabled() -> Bool
 
-// libAccessibility does not export _AXSHoverTextEnabled on visionOS.
-#if !os(visionOS)
+// libAccessibility does not export _AXSHoverTextEnabled on visionOS or on a
+// Mac, where a library that refers to it does not load.
+#if !os(visionOS) && !targetEnvironment(macCatalyst)
 @_silgen_name("_AXSHoverTextEnabled")
 private func _AXSHoverTextEnabled() -> Bool
 #endif
