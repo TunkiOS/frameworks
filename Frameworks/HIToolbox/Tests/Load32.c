@@ -3981,7 +3981,8 @@ int main(int argc, char **argv) {
             CreatePushButtonControl(viewed, &buttonRect, viewWord, &views[each]);
             EmbedControl(views[each], paneView);
         }
-        if (HIViewGetSuperview(views[0]) != paneView || HIViewGetSuperview(paneView) != rootView || HIViewGetSuperview(rootView) != NULL
+        if (HIViewGetSuperview(views[0]) != paneView || HIViewGetSuperview(paneView) != rootView
+            || HIViewGetSuperview(rootView) != HIViewGetRoot(viewed)
             || HIViewGetFirstSubview(paneView) != views[2] || HIViewGetLastSubview(paneView) != views[0]
             || HIViewGetNextView(views[2]) != views[1] || HIViewGetNextView(views[0]) != NULL || HIViewGetPreviousView(views[0]) != views[1]
             || HIViewCountSubviews(paneView) != 3 || HIViewGetIndexedSubview(paneView, 1, &foundView) != noError || foundView != views[0]
@@ -4052,6 +4053,94 @@ int main(int argc, char **argv) {
         CFRelease(viewWord);
         CFRelease(oldWord);
         CFRelease(newWord);
+    }
+    {
+        // Views' frames and order, in a compositing window and in another.
+        Rect placedContent = { 100, 100, 400, 500 }, placedButton = { 20, 10, 60, 60 }, readPlace = { 0, 0, 0, 0 };
+        CFStringRef placedWord = CFStringCreateWithCString(NULL, "Place", kCFStringEncodingUTF8);
+        WindowRef composited = NULL, uncomposited = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &placedContent, &composited);
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &placedContent, &uncomposited);
+        ControlRef top = HIViewGetRoot(composited), inside = NULL, rootControl = NULL, a = NULL, b = NULL, hitView = NULL;
+        HIRect frame = { { 0, 0 }, { 0, 0 } }, bounds = { { 0, 0 }, { 0, 0 } };
+        HIViewFindByID(top, kHIViewWindowContentID, &inside);
+        GetRootControl(composited, &rootControl);
+        // The content is in the root view where it is in the window's frame.
+        Rect placedStructure = { 0, 0, 0, 0 };
+        GetWindowBounds(composited, kWindowStructureRgn, &placedStructure);
+        if (!top || !inside || inside == top || inside != rootControl || HIViewGetSuperview(inside) != top || HIViewGetSuperview(top) != NULL
+            || CreateRootControl(composited, NULL) != -30587 || !HIViewIsCompositingEnabled(inside) || HIViewGetRoot(NULL) != NULL
+            || HIViewGetFrame(inside, &frame) != noError || frame.origin.x != placedContent.left - placedStructure.left
+            || frame.origin.y != placedContent.top - placedStructure.top || frame.origin.y <= 0
+            || frame.size.width != 400 || frame.size.height != 300) {
+            printf("HIViewGetRoot: a compositing window's own views are wrong\n");
+            failures++;
+        }
+        float titleHeight = frame.origin.y;
+        CreateUserPaneControl(composited, &placedButton, kControlSupportsEmbedding, &a);
+        CreatePushButtonControl(composited, &placedButton, placedWord, &b);
+        HIRect wanted = { { 5.5, 5 }, { 20.25, 10 } };
+        HIPoint point = { 1, 2 };
+        if (HIViewAddSubview(a, b) != noError || HIViewSetFrame(b, &wanted) != noError || HIViewGetFrame(b, &frame) != noError
+            || frame.origin.x != 5.5 || frame.size.width != 20.25 || HIViewGetBounds(b, &bounds) != noError || bounds.origin.x != 0
+            || bounds.size.width != 20.25 || GetControlBounds(b, &readPlace) == NULL || readPlace.left != 5 || readPlace.right != 26
+            || HIViewMoveBy(a, 3, 3) != noError || HIViewGetFrame(b, &frame) != noError || frame.origin.x != 5.5
+            || HIViewConvertPoint(&point, b, inside) != noError || point.x != 19.5 || point.y != 30
+            || HIViewConvertPoint(&point, inside, NULL) != noError || point.y != 30 + titleHeight
+            || HIViewConvertPoint(&point, NULL, NULL) != parameterError || HIViewSetFrame(NULL, &wanted) != -30599
+            || HIViewGetFrame(a, NULL) != parameterError) {
+            printf("HIViewSetFrame and the like: a compositing window's view is in the wrong place\n");
+            failures++;
+        }
+        RgnHandle converted = NewRgn();
+        Rect convertedBox = { 0, 0, 0, 0 };
+        RectRgn(converted, &(Rect){ 0, 0, 5, 5 });
+        OSStatus originStatus = HIViewSetBoundsOrigin(a, 2, 3), regionStatus = HIViewConvertRegion(converted, a, inside);
+        GetRegionBounds(converted, &convertedBox);
+        HIRect convertedRect = { { 0, 0 }, { 4, 4 } };
+        HIViewConvertRect(&convertedRect, a, inside);
+        if (originStatus != noError || regionStatus != noError || convertedBox.left != 11 || convertedBox.top != 20 || convertedBox.bottom != 25
+            || convertedRect.origin.x != 11 || convertedRect.size.width != 4
+            || HIViewPlaceInSuperviewAt(a, 0, 0) != noError || GetControlBounds(a, &readPlace) == NULL || readPlace.left != 0 || readPlace.bottom != 40) {
+            printf("HIViewSetBoundsOrigin and the like: a view's own coordinates are wrong\n");
+            failures++;
+        }
+        DisposeRgn(converted);
+        // Order, hits, and leaving the window.
+        HIViewPartCode hitPart = 77;
+        HIPoint onButton = { 10, 8 };
+        HIViewSetBoundsOrigin(a, 0, 0);
+        HIViewAddSubview(inside, b);
+        HIViewSetFrame(b, &(HIRect){ { 0, 0 }, { 30, 30 } });
+        Boolean inFront = HIViewGetFirstSubview(inside) == b && HIViewGetSubviewHit(inside, &onButton, true, &hitView) == noError && hitView == b;
+        if (!inFront || HIViewSetZOrder(b, kHIViewZOrderBelow, a) != noError || HIViewGetFirstSubview(inside) != a
+            || HIViewSetZOrder(b, kHIViewZOrderAbove, NULL) != noError || HIViewGetFirstSubview(inside) != b
+            || HIViewSetZOrder(b, kHIViewZOrderAbove, b) != parameterError || HIViewSetZOrder(NULL, kHIViewZOrderAbove, NULL) != -30599
+            || HIViewGetPartHit(b, &onButton, &hitPart) != noError || hitPart != kControlButtonPart
+            || HIViewAddSubview(b, b) != -30594 || HIViewAddSubview(NULL, b) != -30599
+            || HIViewRemoveFromSuperview(b) != noError || HIViewGetSuperview(b) != NULL || HIViewGetWindow(b) != NULL || HIViewIsVisible(b)
+            || HIViewRemoveFromSuperview(b) != noError || HIViewRemoveFromSuperview(top) != noError || HIViewGetRoot(composited) != top) {
+            printf("HIViewSetZOrder and the like: the hierarchy is wrong\n");
+            failures++;
+        }
+        // Without compositing, everything is in the content.
+        ControlRef plainContent = NULL, plainRoot = NULL;
+        HIPoint fromContent = { 10, 20 };
+        CreateRootControl(uncomposited, &plainRoot);
+        HIViewFindByID(HIViewGetRoot(uncomposited), kHIViewWindowContentID, &plainContent);
+        if (!plainContent || !plainRoot || HIViewGetRoot(uncomposited) == plainRoot || plainContent == plainRoot || HIViewIsCompositingEnabled(plainRoot)
+            || HIViewAddSubview(plainContent, b) != errNeedsCompositedWindow || HIViewAddSubview(plainRoot, a) != noError
+            || HIViewAddSubview(a, b) != noError || HIViewGetWindow(b) != uncomposited
+            || HIViewSetFrame(a, &(HIRect){ { 10, 20 }, { 50, 40 } }) != noError || HIViewSetFrame(b, &(HIRect){ { 5, 5 }, { 20, 10 } }) != noError
+            || HIViewMoveBy(a, 3, 3) != noError || HIViewGetBounds(b, &bounds) != noError || bounds.origin.x != 8 || bounds.origin.y != 8
+            || HIViewConvertPoint(&fromContent, b, a) != noError || fromContent.x != 10
+            || HIViewConvertPoint(&fromContent, b, NULL) != noError || fromContent.y != 20 + titleHeight) {
+            printf("HIViewAddSubview: a window without compositing places views wrongly\n");
+            failures++;
+        }
+        DisposeWindow(composited);
+        DisposeWindow(uncomposited);
+        CFRelease(placedWord);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
