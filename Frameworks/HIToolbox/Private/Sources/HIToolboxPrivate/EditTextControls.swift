@@ -75,9 +75,11 @@ public extension ControlModel {
     }
 
     /// Whether SetControlData can set the tag: the character count and a
-    /// password's string are only read.
+    /// password's string are only read, as are a list box's list and
+    /// whether it was clicked twice.
     func canSet(_ tag: UInt32) -> Bool {
-        !control.isEditText || (tag != EditTextTag.characterCount && tag != EditTextTag.passwordCFString)
+        if control.isListBox { return tag != ListBoxTag.listHandle && tag != ListBoxTag.doubleClick }
+        return !control.isEditText || (tag != EditTextTag.characterCount && tag != EditTextTag.passwordCFString)
     }
 
     /// Takes a ControlEditTextSelectionRec as the selection. False for
@@ -94,20 +96,20 @@ public extension ControlModel {
 
     /// The program's key filter, an address, or 0.
     var keyFilter: UInt {
-        guard control.isEditText, let bytes = settings[EditTextTag.keyFilter], bytes.count == MemoryLayout<UInt>.size else { return 0 }
+        guard control.isEditText || control.isListBox, let bytes = settings[EditTextTag.keyFilter], bytes.count == MemoryLayout<UInt>.size else { return 0 }
         return bytes.withUnsafeBytes { $0.loadUnaligned(as: UInt.self) }
     }
 
     /// Whether the control can be typed into now.
     var takesKeys: Bool {
-        (control.isEditText || control.isEditableClock) && isLive
+        (control.isEditText || control.isEditableClock || control.isListBox) && isLive
     }
 
     /// HandleControlKey's work once the key filter let the key by: the part
-    /// that took the character, or 0. Locked text can be moved through but
+    /// that took the character, or 0; a list box's keys are its list's. Locked text can be moved through but
     /// not changed, and a single line takes no return.
     func typeKey(_ character: UInt8, in port: Port) -> Int16 {
-        guard takesKeys else { return 0 }
+        guard takesKeys, !control.isListBox else { return 0 }
         if isClock { return control.typeIntoClock(character) ? control.focusedPart.rawValue : 0 }
         if flag(EditTextTag.locked), !(0x1C ... 0x1F).contains(character) { return 0 }
         if flag(EditTextTag.singleLine), character == 0x0D { return 0 }
