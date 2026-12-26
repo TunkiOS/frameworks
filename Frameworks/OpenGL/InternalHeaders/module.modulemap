@@ -1,0 +1,4 @@
+module OpenGLEngine {
+    header "OpenGLEngine.h"
+    export *
+}
