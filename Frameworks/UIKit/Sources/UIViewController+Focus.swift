@@ -62,6 +62,8 @@ final class ControllerFocusValues {
     // Catalyst 27.0, pinned by runControllerServiceTests.
     var restoresFocus = false
     var groupIdentifier: String?
+    /// The item inside the controller that had focus last.
+    var last: WeakFocusItem?
 }
 
 private nonisolated(unsafe) var controllerFocusKey: UInt8 = 0
