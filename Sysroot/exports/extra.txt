@@ -73,3 +73,16 @@ _dyld_image_path_containing_address
 # FD_SETSIZE descriptors.
 _pselect$DARWIN_EXTSN
 _select$DARWIN_EXTSN
+
+# The other XPC types that Overlays/XPC names, and a call of its own.
+__xpc_type_bundle
+__xpc_type_file_transfer
+__xpc_type_mach_recv
+__xpc_type_mach_send
+__xpc_type_mach_send_once
+__xpc_type_pipe
+__xpc_type_pointer
+__xpc_type_serializer
+__xpc_type_service
+__xpc_type_service_instance
+_xpc_dictionary_get_audit_token
