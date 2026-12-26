@@ -8,7 +8,8 @@
 #
 # It also checks how UIKit stands between SwiftUICore and SwiftUI: it links the first, by the SDK's name, and not
 # the second; it has the symbols of UITraitBridgedEnvironmentKey, which keep SwiftUI's name, that the SDK's stub
-# lists; and what it binds from SwiftUICore is what Frameworks/UIKit/Tests/ABI/swiftuicore-symbols.txt says, which
+# lists, with those that tell the linker which library has them on earlier systems ($ld$previous) and no other
+# instruction to the linker, such as one that hides a symbol from programs; and what it binds from SwiftUICore is what Frameworks/UIKit/Tests/ABI/swiftuicore-symbols.txt says, which
 # Scripts/test-swiftuicore.sh looks for in this repository's SwiftUICore. UIKit is built against the SDK's.
 #
 # Usage: Scripts/test-uikit-abi.sh [<target> [<UIKit.framework>]]
@@ -41,15 +42,20 @@ echo "$linked" | grep -qxF "$core_name" || { echo "UIKit does not link $core_nam
 ! echo "$linked" | grep -E '/SwiftUI(\.framework|$)' >&2 || { echo "UIKit links SwiftUI, which is over it" >&2; exit 1; }
 work=.build/uikit-abi/links-$target
 mkdir -p "$work"
-grep -oE "'_[$]s7SwiftUI28UITraitBridgedEnvironmentKey[^' ]*'" "$sdk/${support}System/Library/Frameworks/UIKit.framework/UIKit.tbd" \
+grep -oE "'[^' ]*28UITraitBridgedEnvironmentKey[^' ]*'" "$sdk/${support}System/Library/Frameworks/UIKit.framework/UIKit.tbd" \
     | tr -d "'" | sort -u > "$work/bridged-sdk"
-darwin_nm "${target%%-*}" -gU "$kit" | awk '$NF ~ /^_[$]s7SwiftUI28UITraitBridgedEnvironmentKey/ { print $NF }' | sort -u > "$work/bridged"
-[ -s "$work/bridged-sdk" ] || { echo "the SDK's UIKit stub has no symbol of UITraitBridgedEnvironmentKey" >&2; exit 1; }
+darwin_nm "${target%%-*}" -gU "$kit" | awk '{ print $NF }' | sort -u > "$work/exported"
+grep 28UITraitBridgedEnvironmentKey "$work/exported" > "$work/bridged" || true
+for of in '_[$]s7SwiftUI' '[$]ld[$]previous[$]'; do
+    grep -q "^$of" "$work/bridged-sdk" || { echo "the SDK's UIKit stub has no symbol of UITraitBridgedEnvironmentKey that starts with $of" >&2; exit 1; }
+done
 diff "$work/bridged-sdk" "$work/bridged" >&2 || { echo "UITraitBridgedEnvironmentKey's symbols are not the SDK's (< the SDK's, > UIKit's)" >&2; exit 1; }
+others=$(grep '^[$]ld[$]' "$work/exported" | comm -23 - "$work/bridged")
+[ -z "$others" ] || { echo "UIKit tells the linker more than which library had UITraitBridgedEnvironmentKey: $others" >&2; exit 1; }
 darwin_nm "${target%%-*}" -mu "$kit" | sed -n 's/.* \([^ ]*\) (from SwiftUICore)$/\1/p' | sort -u > "$work/bound"
 grep -v '^#' Frameworks/UIKit/Tests/ABI/swiftuicore-symbols.txt | diff - "$work/bound" >&2 ||
     { echo "UIKit binds other symbols from SwiftUICore than Frameworks/UIKit/Tests/ABI/swiftuicore-symbols.txt says (< listed, > bound)" >&2; exit 1; }
-echo "UIKit links SwiftUICore and not SwiftUI, and has the $(wc -l < "$work/bridged" | tr -d ' ') symbols of UITraitBridgedEnvironmentKey"
+echo "UIKit links SwiftUICore and not SwiftUI, and has the $(grep -c '^_' "$work/bridged") symbols of UITraitBridgedEnvironmentKey and the $(grep -c '^[$]ld[$]' "$work/bridged") that name SwiftUI for them on earlier systems"
 # The comparison's status says that differences remain, which the list below answers for, and also that it
 # could not run. Only a report this run wrote is read: one left by an earlier run is removed first.
 report=.build/abi-coverage/$target/UIKit.coverage.json
