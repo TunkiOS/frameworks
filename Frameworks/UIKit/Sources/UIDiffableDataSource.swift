@@ -313,6 +313,7 @@ extension UICollectionViewDiffableDataSourceReference {
         super.init()
         diffable.view = collectionView
         collectionView.dataSource = self
+        collectionView.collection.outline = self
     }
 
     /// The block that makes supplementary views, such as headers.
@@ -394,6 +395,17 @@ extension UICollectionViewDiffableDataSourceReference {
             return UICollectionViewCell(frame: .zero)
         }
         return cell
+    }
+
+    /// Whether the reordering handlers allow the item to move; NO without them.
+    @objc(collectionView:canMoveItemAtIndexPath:) func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool {
+        allowsMove(at: indexPath)
+    }
+
+    /// Moves an item in the snapshot shown, telling the reordering handlers before and after.
+    @objc(collectionView:moveItemAtIndexPath:toIndexPath:)
+    func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {
+        moveItem(from: sourceIndexPath, to: destinationIndexPath)
     }
 
     /// The view the supplementary view provider makes; raises when there is no provider or it makes none.
