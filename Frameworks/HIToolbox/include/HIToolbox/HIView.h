@@ -628,6 +628,39 @@ extern OSStatus HIViewGetPartHit(HIViewRef inView, const HIPoint *inPoint, HIVie
 /// Gives the view in a view at a point, directly in it or the innermost, or NULL.
 extern OSStatus HIViewGetSubviewHit(HIViewRef inView, const HIPoint *inPoint, Boolean inDeep, HIViewRef *outView);
 
+/// Sets how a view is laid out as its superview or others beside it change.
+extern OSStatus HIViewSetLayoutInfo(HIViewRef inView, const HILayoutInfo *inLayoutInfo);
+
+/// Copies how a view is laid out into a version 0 record.
+extern OSStatus HIViewGetLayoutInfo(HIViewRef inView, HILayoutInfo *outLayoutInfo);
+
+/// Stops laying out a view and those in it.
+extern OSStatus HIViewSuspendLayout(HIViewRef inView);
+
+/// Lays out a view and those in it again, from the next change on.
+extern OSStatus HIViewResumeLayout(HIViewRef inView);
+
+/// Answers whether a view would be laid out, given all it is in.
+extern Boolean HIViewIsLayoutActive(HIViewRef inView);
+
+/// Answers whether only a view it is in keeps a view from being laid out.
+extern Boolean HIViewIsLayoutLatentlyActive(HIViewRef inView);
+
+/// Accepts a request to lay a view out now; it is already where its layout has it.
+extern OSStatus HIViewApplyLayout(HIViewRef inView);
+
+/// Gives a view's features.
+extern OSStatus HIViewGetFeatures(HIViewRef inView, HIViewFeatures *outFeatures);
+
+/// Sets and clears features of a view.
+extern OSStatus HIViewChangeFeatures(HIViewRef inView, HIViewFeatures inFeaturesToSet, HIViewFeatures inFeaturesToClear);
+
+/// Turns drawing of a view and those in it off, or on once for each time off.
+extern OSStatus HIViewSetDrawingEnabled(HIViewRef inView, Boolean inEnabled);
+
+/// Answers whether a view is drawn, given all it is in.
+extern Boolean HIViewIsDrawingEnabled(HIViewRef inView);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

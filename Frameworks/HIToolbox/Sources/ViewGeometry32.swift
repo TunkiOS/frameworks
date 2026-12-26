@@ -37,6 +37,12 @@ func makeViews(ofWindow owner: WindowModel) {
         try registry.makeWindowViews(window: owner.address, frameAddress: frame.address, contentAddress: content.address,
                                      isCompositing: owner.window.attributes.contains(.compositing))
         placeViews(ofWindow: owner.address)
+        // Its buffer is new then and will be drawn whole.
+        let address = owner.address
+        owner.window.contentResized = { _ in
+            placeViews(ofWindow: address)
+            for each in registry.drawingOrder(of: address) { syncListBox(each) }
+        }
     } catch {
         release(frame.address)
         release(content.address)
@@ -82,10 +88,17 @@ public func viewBounds(_ view: OpaquePointer?, _ output: UnsafeMutablePointer<HI
     }
 }
 
-/// Gives a view a frame, drawing it there and erasing where it was.
+/// Gives a view a frame, drawing it there and erasing where it was, and the
+/// same for those beside it that are laid out by it.
 func setFrame(_ frame: ViewRect, of view: ControlModel) {
     guard frame != registry.frame(of: view) else { return }
+    let others = registry.siblingsLaidOut(by: view).filter { $0.control.isVisibleInHierarchy }
+    for each in others { eraseControl(each) }
     reshape(view) { registry.setFrame(frame, of: view) }
+    for each in others {
+        for inside in registry.drawingOrder(from: each) { syncListBox(inside) }
+        redrawControl(each)
+    }
 }
 
 @c(HIViewSetFrame)

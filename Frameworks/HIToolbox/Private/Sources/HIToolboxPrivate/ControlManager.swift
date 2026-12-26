@@ -81,6 +81,16 @@ public final class ControlModel {
     var viewOrigin = ViewPoint.zero
     /// The frame it was last given, which bounds have only the pixels of.
     var exactFrame: ViewRect?
+    var traits = ViewTraits()
+    /// Stands for the control in layouts, which don't keep what they name.
+    public var layoutView: View {
+        if let traitsView { return traitsView }
+        let made = View()
+        traitsView = made
+        return made
+    }
+    private(set) var traitsView: View?
+    var isLayingOut = false
 
     /// The program's hit-testing procedure of a user pane, called by
     /// `part(at:)`; the C interface sets it with the pane's 'hitt' tag.
@@ -211,6 +221,7 @@ public final class ControlRegistry {
     nonisolated(unsafe) public static let shared = ControlRegistry()
 
     private var models: [UInt: ControlModel] = [:]
+    var allModels: some Sequence<ControlModel> { models.values }
     private var addresses: [ObjectIdentifier: UInt] = [:]
     private var lists: [UInt: ControlList] = [:]
     private var automaticDragWindows: Set<UInt> = []

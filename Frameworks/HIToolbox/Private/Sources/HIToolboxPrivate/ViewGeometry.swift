@@ -75,13 +75,16 @@ public extension ControlRegistry {
 
     /// Fits the window's own views to it: `structure` is where its frame is
     /// from the content's top left, and `content` the content's rectangle
-    /// from there.
+    /// from there. What a compositing window has is laid out if the size is
+    /// new.
     func placeWindowViews(of window: UInt, structure: Rect, content: Rect) {
         guard let views = windowViews[window] else { return }
         windowViews[window]?.structureCorner = structure.topLeft
         // Without compositing every view is in the content, the root too.
         views.frame.control.place(views.isCompositing ? structure : content)
+        let old = ViewRect(views.content.control.bounds)
         views.content.control.place(content)
+        layOut(after: views.content, from: old, to: ViewRect(content))
     }
 
     // MARK: Frames
@@ -134,6 +137,7 @@ public extension ControlRegistry {
         } else {
             for (view, frame) in inside { setFrame(frame.offsetBy(new.origin - old.origin), of: view) }
         }
+        layOut(after: model, from: old, to: new)
         return true
     }
 

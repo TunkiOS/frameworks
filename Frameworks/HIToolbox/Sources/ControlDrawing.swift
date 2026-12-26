@@ -31,6 +31,7 @@ private typealias PaneDrawProcedure = @convention(c) (OpaquePointer?, Int16) -> 
 /// window's QuickDraw port current. A program's own definition draws its
 /// control the same way.
 private func draw(_ model: ControlModel, in port: Graphite2D.Port) {
+    guard ControlRegistry.shared.isDrawingEnabled(model) else { return }
     // A pop-up button shows its menu's chosen item as the menu is now.
     if model.isPopupButton { model.syncPopup(with: popupMenu(of: model)) }
     if let custom = model.custom {
@@ -63,7 +64,7 @@ func redrawControl(_ model: ControlModel) {
 /// Erases a control and draws it again, for one whose text changed: some
 /// draw their text on what is behind them.
 func redrawControlText(_ model: ControlModel) {
-    guard model.control.isVisibleInHierarchy, let owner = window(of: model) else { return }
+    guard model.control.isVisibleInHierarchy, ControlRegistry.shared.isDrawingEnabled(model), let owner = window(of: model) else { return }
     owner.window.port.perform(.erase, rect: model.control.bounds)
     redrawControl(model)
 }
