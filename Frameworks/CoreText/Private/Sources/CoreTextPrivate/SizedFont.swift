@@ -157,7 +157,7 @@ public struct SizedFont: Hashable, Sendable {
     // MARK: Metrics
 
     /// Points in one of the face's units.
-    public var scale: Double { size / Double(typeface.tables.unitsPerEm) }
+    public var scale: Double { size / typeface.facts.unitsPerEm }
     /// QUIRK: a font a matrix turns upside down is as high as it was, but for its small letters, whose height is negative. Observed on macOS 27.0.1 with
     /// CTFontGetAscent, CTFontGetDescent, CTFontGetCapHeight and CTFontGetXHeight; checkUpsideDown pins it.
     /// QUIRK: one is upside down for that where the matrix's b and d are below 0 together, so that some turned fonts have heights below 0. Observed on
@@ -165,39 +165,21 @@ public struct SizedFont: Hashable, Sendable {
     private var heightScale: Double { lineScale * (matrix.b + matrix.d < 0 ? -matrix.d : matrix.d) }
     private var letterScale: Double { glyphScale * matrix.d }
 
-    /// What lines need, in units.
-    // QUIRK: the ideographs that stand in for the system's font are as high as that is, and none made for it but Thai and Korean leaves a gap. Observed on
-    // macOS 27.0.1 with CTFontGetAscent, CTFontGetDescent and CTFontGetLeading; checkSystemFallback pins it. Such a font opened from its file has its own
-    // heights there, which this can't tell apart.
-    private var heights: (ascent: Double, descent: Double, gap: Double) {
-        let metrics = typeface.tables.metrics, name = typeface.tables.postScriptName ?? "", units = Double(typeface.tables.unitsPerEm)
-        if [".PingFangUIText", ".CJKSymbolsFallback", ".HiraKakuInterface"].contains(where: name.hasPrefix) { return (units * 1980 / 2048, units * 432 / 2048, 0) }
-        return (kept(metrics.ascent), kept(metrics.descent), name.hasPrefix(".SFArabic") ? 0 : kept(metrics.lineGap))
-    }
-    /// A height for lines as the system keeps it.
-    // QUIRK: as a part of the font's size, it is in 65536ths; in a font with compact outlines a unit is instead, in 2^26ths. Observed on macOS 27.0.1 with
-    // CTFontGetAscent, CTFontGetDescent and CTFontGetLeading for 2,100 fonts and places on their axes; checkKeptHeights pins it.
-    private func kept(_ height: Int) -> Double {
-        let units = Double(typeface.tables.unitsPerEm)
-        if typeface.tables.isCompact { return Double(height) * units * (67_108_864 / units).rounded() / 67_108_864 }
-        return (Double(height) / units * 65536).rounded() / 65536 * units
-    }
-
     /// What lines of vertical text need; nil in a font for other text.
     // QUIRK: a font made for vertical text has the heights of its lines, but its other measures are those it always has. Observed on macOS 27.0.1 with
     // seven fonts; checkVerticalFonts pins it.
     private var verticalMetrics: LineMetrics? { isVertical ? drawn.verticalMetrics : nil }
 
     /// How far lines go above the baseline.
-    public var ascent: Double { verticalMetrics?.ascent ?? heights.ascent * heightScale }
+    public var ascent: Double { verticalMetrics?.ascent ?? typeface.facts.heights.ascent * heightScale }
     /// How far lines go below the baseline.
-    public var descent: Double { verticalMetrics?.descent ?? heights.descent * heightScale }
+    public var descent: Double { verticalMetrics?.descent ?? typeface.facts.heights.descent * heightScale }
     /// The gap between lines.
     // QUIRK: a font of a style of text has what its lines are apart beyond its own heights, which may be below 0. Observed on macOS and Mac Catalyst
     // 27.0 with CTFontGetLeading; checkTextStyleFonts pins it.
     public var leading: Double {
         if let metrics = verticalMetrics { return metrics.leading }
-        return lineHeight.map { $0 * size * matrix.d - ascent - descent } ?? heights.gap * heightScale
+        return lineHeight.map { $0 * size * matrix.d - ascent - descent } ?? typeface.facts.heights.gap * heightScale
     }
 
     /// How far above and below the baseline the font says its glyphs may be drawn; nil for one that doesn't say.
@@ -251,6 +233,16 @@ public struct SizedFont: Hashable, Sendable {
         if let emoji { return typeface.advance(glyph) == 0 ? 0 : ((typeface.advance(glyph) * glyphScale + emoji.room) * matrix.a).rounded() }
         let advance = typeface.advance(glyph) * scale * matrix.a
         return advance == 0 ? 0 : advance + tracking
+    }
+
+    /// How far some glyphs move the pen, each given to `body`.
+    public func advances(_ glyphs: UnsafeBufferPointer<UInt16>, _ body: (Int, Double) -> Void) {
+        guard fixedAdvance == nil, emoji == nil else { return glyphs.indices.forEach { body($0, advance(glyphs[$0])) } }
+        let scale = scale * matrix.a, tracking = tracking
+        typeface.face.forEachAdvance(of: glyphs) { index, units in
+            let advance = units * scale
+            body(index, advance == 0 ? 0 : advance + tracking)
+        }
     }
 
     /// The box around what a glyph draws, from its origin; nil for one that draws nothing.
