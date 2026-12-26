@@ -124,19 +124,19 @@ public func mouseTrackingParameters(_ selector: UInt32, _ time: UnsafeMutablePoi
 
 /// LMGetKbdType: the type of the keyboard last used.
 @c(LMGetKbdType)
-public func keyboardType() -> UInt8 { Hardware.keyboardType }
+public func keyboardType() -> UInt8 { KeyboardInput.settings.keyboardType ?? Hardware.keyboardType }
 
 /// LMGetKbdLast: the type of the keyboard last used.
 @c(LMGetKbdLast)
-public func lastKeyboardType() -> UInt8 { Hardware.keyboardType }
+public func lastKeyboardType() -> UInt8 { KeyboardInput.settings.lastKeyboardType ?? Hardware.keyboardType }
 
 /// LMGetKeyThresh: the ticks a key is held before it repeats.
 @c(LMGetKeyThresh)
-public func keyThreshold() -> Int16 { KeyboardInput.keyThreshold }
+public func keyThreshold() -> Int16 { KeyboardInput.settings.keyThreshold }
 
 /// LMGetKeyRepThresh: the ticks between repeats of a held key.
 @c(LMGetKeyRepThresh)
-public func keyRepeatThreshold() -> Int16 { KeyboardInput.keyRepeatThreshold }
+public func keyRepeatThreshold() -> Int16 { KeyboardInput.settings.keyRepeatThreshold }
 
 /// KBGetLayoutType: the physical layout (ANSI, ISO or JIS) of a keyboard type.
 @c(KBGetLayoutType)
