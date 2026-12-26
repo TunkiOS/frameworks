@@ -287,14 +287,6 @@ __attribute__((noreturn)) static void AppKitPlaceholder(const char *name) {
 + (nullable id)defaultAnimationForKey:(nonnull NSAnimatablePropertyKey)key { AppKitPlaceholder(__func__); }
 @end
 
-@implementation NSTextAttachment (AppKitProtocolStubs)
-- (nullable NSImage *)imageForBounds:(CGRect)imageBounds textContainer:(nullable NSTextContainer *)textContainer characterIndex:(NSUInteger)charIndex { AppKitPlaceholder(__func__); }
-- (CGRect)attachmentBoundsForTextContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)lineFrag glyphPosition:(CGPoint)position characterIndex:(NSUInteger)charIndex { AppKitPlaceholder(__func__); }
-- (nullable NSImage *)imageForBounds:(CGRect)bounds attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer { AppKitPlaceholder(__func__); }
-- (CGRect)attachmentBoundsForAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)proposedLineFragment position:(CGPoint)position { AppKitPlaceholder(__func__); }
-- (nullable NSTextAttachmentViewProvider *)viewProviderForParentView:(nullable NSView *)parentView location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer { AppKitPlaceholder(__func__); }
-@end
-
 @implementation NSTextContainer (AppKitProtocolStubs)
 - (NSTextLayoutOrientation)layoutOrientation { AppKitPlaceholder(__func__); }
 @end

@@ -276,7 +276,10 @@ public func createFont(_ font: OpaquePointer?, for text: OpaquePointer?, _ range
     return retained(found == font.font ? given : NativeFont(found))
 }
 
-#if os(macOS)
+// The SDK declares these for macOS only, and lists them for macOS only. A Mac Catalyst process has them all the
+// same (dlsym finds the three on Mac Catalyst 27.0): it has the macOS library, and so do the macOS libraries
+// in it, AppKit for one, which are bound to them. Scripts/test-uikit-coretext.sh runs such a process.
+#if os(macOS) || targetEnvironment(macCatalyst)
 /// Makes a font by its name in QuickDraw, with its style's bits: 1 for bold and 2 for italic.
 @c(CTFontCreateWithQuickdrawInstance)
 public func createFont(quickDraw name: UnsafePointer<UInt8>?, _ identifier: Int16, _ style: UInt8, _ size: CGFloat) -> OpaquePointer? {

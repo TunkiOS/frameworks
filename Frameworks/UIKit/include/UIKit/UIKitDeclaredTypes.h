@@ -138,7 +138,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIViewController;
 @class UIVisualEffect;
 @class UIWindow;
-@class UIWindowSceneGeometry;
 @class UIWritingToolsCoordinator;
 @class UIWritingToolsCoordinatorAnimationParameters;
 @class UIWritingToolsCoordinatorContext;
@@ -283,8 +282,6 @@ extern NSTextLayoutSectionKey const NSTextLayoutSectionOrientation API_AVAILABLE
 extern NSTextLayoutSectionKey const NSTextLayoutSectionRange API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 extern NSAttributedStringDocumentAttributeKey const NSTextLayoutSectionsAttribute API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 extern NSAttributedStringDocumentAttributeKey const NSTextScalingDocumentAttribute API_AVAILABLE(ios(13.0), macCatalyst(13.1));
-extern NSString *const NSToolbarPrimarySidebarTrackingSeparatorItemIdentifier API_AVAILABLE(macCatalyst(14.0));
-extern NSString *const NSToolbarSupplementarySidebarTrackingSeparatorItemIdentifier API_AVAILABLE(macCatalyst(14.0));
 extern NSAttributedStringKey const NSTrackingAttributeName API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 extern NSAttributedStringKey const NSUnderlineColorAttributeName API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 extern NSAttributedStringKey const NSUnderlineStyleAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));

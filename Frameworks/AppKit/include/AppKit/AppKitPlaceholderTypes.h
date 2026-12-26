@@ -1018,15 +1018,37 @@ enum __attribute__((swift_name("NSParagraphStyle.LineBreakStrategy"))) NSLineBre
 };
 #endif
 
+#if !TARGET_OS_IPHONE
 typedef NSString *NSTextTabOptionKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSTextTab.OptionKey")));
+#endif
+
+#if !TARGET_OS_IPHONE
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSParagraphStyle.TextTabType"))) NSTextTabType : NSUInteger;
+#else
+enum __attribute__((enum_extensibility(open))) NSTextTabType : NSUInteger;
+#endif
+
+#if !TARGET_OS_IPHONE
 typedef enum NSTextTabType NSTextTabType __attribute__((swift_name("NSParagraphStyle.TextTabType")));
+#else
+typedef enum NSTextTabType NSTextTabType;
+#endif
+
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSParagraphStyle.TextTabType"))) NSTextTabType : NSUInteger {
  NSLeftTabStopType = 0,
  NSRightTabStopType,
  NSCenterTabStopType,
  NSDecimalTabStopType
 };
+#else
+enum NSTextTabType : NSUInteger {
+ NSLeftTabStopType = 0,
+ NSRightTabStopType,
+ NSCenterTabStopType,
+ NSDecimalTabStopType
+};
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSCell.Attribute"))) NSCellAttribute : NSUInteger;
 typedef enum NSCellAttribute NSCellAttribute __attribute__((swift_name("NSCell.Attribute")));
@@ -2228,12 +2250,29 @@ static const NSLayoutPriority NSLayoutPriorityDefaultLow = 250;
 
 static const NSLayoutPriority NSLayoutPriorityFittingSizeCompression = 50;
 
+#if !TARGET_OS_IPHONE
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutConstraint.Orientation"))) NSLayoutConstraintOrientation : NSInteger;
+#else
+enum __attribute__((enum_extensibility(open))) NSLayoutConstraintOrientation : NSInteger;
+#endif
+
+#if !TARGET_OS_IPHONE
 typedef enum NSLayoutConstraintOrientation NSLayoutConstraintOrientation __attribute__((swift_name("NSLayoutConstraint.Orientation")));
+#else
+typedef enum NSLayoutConstraintOrientation NSLayoutConstraintOrientation;
+#endif
+
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutConstraint.Orientation"))) NSLayoutConstraintOrientation : NSInteger {
  NSLayoutConstraintOrientationHorizontal = 0,
  NSLayoutConstraintOrientationVertical = 1
 };
+#else
+enum NSLayoutConstraintOrientation : NSInteger {
+ NSLayoutConstraintOrientationHorizontal = 0,
+ NSLayoutConstraintOrientationVertical = 1
+};
+#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutConstraint.Relation"))) NSLayoutRelation : NSInteger;
 typedef enum NSLayoutRelation NSLayoutRelation __attribute__((swift_name("NSLayoutConstraint.Relation")));
@@ -2778,11 +2817,23 @@ enum NSWritingDirectionFormatType : NSInteger {
 };
 #endif
 
+#if !TARGET_OS_IPHONE
 typedef NSString *NSTextEffectStyle __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAttributedString.TextEffectStyle")));
+#endif
+
+#if !TARGET_OS_IPHONE
 typedef NSString *NSTextHighlightStyle __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSAttributedString.TextHighlightStyle")));
+#endif
+
+#if !TARGET_OS_IPHONE
 typedef NSString *NSTextHighlightColorScheme __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSAttributedString.TextHighlightColorScheme")));
+#endif
+
 typedef NSString *NSAttributedStringDocumentType __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSAttributedString.DocumentType")));
+#if !TARGET_OS_IPHONE
 typedef NSString *NSTextLayoutSectionKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAttributedString.TextLayoutSectionKey")));
+#endif
+
 enum __attribute__((enum_extensibility(open))) NSTextScalingType : NSInteger;
 
 typedef enum NSTextScalingType NSTextScalingType;
@@ -2796,12 +2847,29 @@ enum NSTextScalingType : NSInteger {
 
 typedef NSString *NSAttributedStringDocumentAttributeKey __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSAttributedString.DocumentAttributeKey")));
 typedef NSString *NSAttributedStringDocumentReadingOptionKey __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSAttributedString.DocumentReadingOptionKey")));
+#if !TARGET_OS_IPHONE
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAttributedString.SpellingState"))) NSSpellingState : NSInteger;
+#else
+enum __attribute__((enum_extensibility(open))) NSSpellingState : NSInteger;
+#endif
+
+#if !TARGET_OS_IPHONE
 typedef enum NSSpellingState NSSpellingState __attribute__((swift_name("NSAttributedString.SpellingState")));
+#else
+typedef enum NSSpellingState NSSpellingState;
+#endif
+
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSAttributedString.SpellingState"))) NSSpellingState : NSInteger {
  NSSpellingStateSpellingFlag = (1 << 0),
  NSSpellingStateGrammarFlag = (1 << 1)
 };
+#else
+enum NSSpellingState : NSInteger {
+ NSSpellingStateSpellingFlag = (1 << 0),
+ NSSpellingStateGrammarFlag = (1 << 1)
+};
+#endif
 
 enum {
  NSNoUnderlineStyle = 0,
@@ -2860,8 +2928,19 @@ enum __attribute__((swift_name("NSLayoutManager.ControlCharacterAction"))) NSCon
 };
 #endif
 
+#if !TARGET_OS_IPHONE
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutManager.TypesetterBehavior"))) NSTypesetterBehavior : NSInteger;
+#else
+enum __attribute__((enum_extensibility(open))) NSTypesetterBehavior : NSInteger;
+#endif
+
+#if !TARGET_OS_IPHONE
 typedef enum NSTypesetterBehavior NSTypesetterBehavior __attribute__((swift_name("NSLayoutManager.TypesetterBehavior")));
+#else
+typedef enum NSTypesetterBehavior NSTypesetterBehavior;
+#endif
+
+#if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutManager.TypesetterBehavior"))) NSTypesetterBehavior : NSInteger {
  NSTypesetterLatestBehavior = -1,
  NSTypesetterOriginalBehavior = 0,
@@ -2870,6 +2949,16 @@ enum __attribute__((swift_name("NSLayoutManager.TypesetterBehavior"))) NSTypeset
  NSTypesetterBehavior_10_3 = 3,
  NSTypesetterBehavior_10_4 = 4
 };
+#else
+enum NSTypesetterBehavior : NSInteger {
+ NSTypesetterLatestBehavior = -1,
+ NSTypesetterOriginalBehavior = 0,
+ NSTypesetterBehavior_10_2_WithCompatibility = 1,
+ NSTypesetterBehavior_10_2 = 2,
+ NSTypesetterBehavior_10_3 = 3,
+ NSTypesetterBehavior_10_4 = 4
+};
+#endif
 
 enum {
  NSGlyphAttributeSoft = 0,
@@ -3387,7 +3476,10 @@ enum __attribute__((swift_name("NSTextList.Options"))) NSTextListOptions : NSUIn
 };
 #endif
 
+#if !TARGET_OS_IPHONE
 typedef NSString *NSTextListMarkerFormat __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSTextList.MarkerFormat")));
+#endif
+
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.ValueType"))) NSTextBlockValueType : NSInteger;
 typedef enum NSTextBlockValueType NSTextBlockValueType __attribute__((swift_name("NSTextBlock.ValueType")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.Dimension"))) NSTextBlockDimension : NSInteger;
@@ -3471,7 +3563,10 @@ enum __attribute__((swift_name("NSVisualEffectView.State"))) NSVisualEffectState
  NSVisualEffectStateInactive
 };
 
+#if !TARGET_OS_IPHONE
 typedef NSString *NSDataAssetName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSDataAsset.Name")));
+#endif
+
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSHapticFeedbackManager.FeedbackPattern"))) NSHapticFeedbackPattern : NSInteger;
 typedef enum NSHapticFeedbackPattern NSHapticFeedbackPattern __attribute__((swift_name("NSHapticFeedbackManager.FeedbackPattern")));
 enum __attribute__((swift_name("NSHapticFeedbackManager.FeedbackPattern"))) NSHapticFeedbackPattern : NSInteger {

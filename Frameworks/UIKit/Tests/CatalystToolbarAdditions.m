@@ -1,16 +1,19 @@
 // What UIKit's additions to AppKit's toolbar and Touch Bar classes do on Mac
 // Catalyst: the values the system's UIKit and AppKit gave on Mac Catalyst
-// 27.0, in a program with no running application. This repository's UIKit
-// does not have the additions yet (see "Missing" in the README), so
-// Scripts/test-appkit-catalyst.sh compiles and runs this against the
-// system's frameworks only; it is the record the additions are to be written
-// from, and is to run against this repository's too once they exist.
+// 27.0, in a program with no running application.
+// The same file has to pass with the system's two frameworks, where
+// Scripts/test-appkit-catalyst.sh compiles and runs it, and with this
+// repository's two, where Scripts/test-uikit-coretext.sh does.
 //
 // The system's NSUIViewToolbarItem cannot be made without a running
-// application, so only its class is looked at here.
+// application, so only its class is looked at here; what this repository's
+// does with a view, and that a bar button item's custom view gives one, is
+// in ToolbarAdditionsTests.swift.
 //
 // The names the system gives its own bar button items follow the user's
-// language, so they are compared with each other, never with a spelling.
+// language, so they are compared with each other, and with their English
+// spelling only where the process runs in English. A system item's symbol is
+// compared with the image the symbol's name gives.
 
 #import <UIKit/UIKit.h>
 #import <AppKit/AppKit.h>
@@ -33,6 +36,58 @@ static void check(BOOL condition, const char *message) {
 @implementation ToolbarAdditionsTarget
 - (void)fire:(id)sender {}
 @end
+
+// Subclasses, with nothing of their own.
+@interface ToolbarAdditionsItem : NSToolbarItem
+@end
+@implementation ToolbarAdditionsItem
+@end
+@interface ToolbarAdditionsMenuItem : NSMenuToolbarItem
+@end
+@implementation ToolbarAdditionsMenuItem
+@end
+
+// Whether an image is the symbol of a name. The system gives the very image
+// the name has for all but one of its items, whose image is drawn the same.
+static BOOL isSymbol(UIImage *image, NSString *name) {
+    UIImage *symbol = [UIImage systemImageNamed:name];
+    if (!image || !symbol) return NO;
+    return [image isEqual:symbol] || [UIImagePNGRepresentation(image) isEqual:UIImagePNGRepresentation(symbol)];
+}
+
+// Every system item up to the last one named, and one on each side: the
+// symbol each is drawn as, "" for one drawn as text, NULL for one that no
+// toolbar item is made from; and its name in English.
+static const struct { const char *symbol, *name; } systemItems[] = {
+    [0] = {NULL, NULL}, // -1
+    [1 + UIBarButtonSystemItemDone] = {"checkmark", "Done"},
+    [1 + UIBarButtonSystemItemCancel] = {"xmark", "Cancel"},
+    [1 + UIBarButtonSystemItemEdit] = {"", "Edit"},
+    [1 + UIBarButtonSystemItemSave] = {"", "Save"},
+    [1 + UIBarButtonSystemItemAdd] = {"plus", "Add"},
+    [1 + UIBarButtonSystemItemFlexibleSpace] = {NULL, NULL},
+    [1 + UIBarButtonSystemItemFixedSpace] = {NULL, NULL},
+    [1 + UIBarButtonSystemItemCompose] = {"square.and.pencil", "Compose"},
+    [1 + UIBarButtonSystemItemReply] = {"arrowshape.turn.up.backward", "Reply"},
+    [1 + UIBarButtonSystemItemAction] = {"square.and.arrow.up", "Action"},
+    [1 + UIBarButtonSystemItemOrganize] = {"folder", "Organize"},
+    [1 + UIBarButtonSystemItemBookmarks] = {"book", "Bookmarks"},
+    [1 + UIBarButtonSystemItemSearch] = {"magnifyingglass", "Search"},
+    [1 + UIBarButtonSystemItemRefresh] = {"arrow.clockwise", "Refresh"},
+    [1 + UIBarButtonSystemItemStop] = {"stop.fill", "Stop"},
+    [1 + UIBarButtonSystemItemCamera] = {"camera", "Camera"},
+    [1 + UIBarButtonSystemItemTrash] = {"trash", "Trash"},
+    [1 + UIBarButtonSystemItemPlay] = {"play.fill", "Play"},
+    [1 + UIBarButtonSystemItemPause] = {"pause.fill", "Pause"},
+    [1 + UIBarButtonSystemItemRewind] = {"backward.fill", "Rewind"},
+    [1 + UIBarButtonSystemItemFastForward] = {"forward.fill", "Fast Forward"},
+    [1 + UIBarButtonSystemItemUndo] = {"arrow.uturn.backward", "Undo"},
+    [1 + UIBarButtonSystemItemRedo] = {"arrow.uturn.forward", "Redo"},
+    [1 + 23] = {NULL, NULL}, // the page curl
+    [1 + UIBarButtonSystemItemClose] = {"xmark", "Close"},
+    [1 + UIBarButtonSystemItemWritingTools] = {"apple.writing.tools", "Writing Tools"},
+    [1 + 26] = {NULL, NULL},
+};
 
 static BOOL raises(UIBarButtonItem *barButtonItem) {
     @try {
@@ -109,9 +164,125 @@ int main(void) {
         check([item isMemberOfClass:[NSMenuToolbarItem class]] && item.image != nil && item.label.length > 0 && [item.title isEqualToString:@""],
               "a system item with a menu is a menu toolbar item with the system item's image and name");
 
+        // The item is of the class asked, but for a bar button item with a menu.
+        UIBarButtonItem *withMenu = [[UIBarButtonItem alloc] initWithTitle:@"Menu" menu:[UIMenu menuWithTitle:@"More" children:@[]]];
+        for (Class asked in @[[ToolbarAdditionsItem class], [NSMenuToolbarItem class], [ToolbarAdditionsMenuItem class]]) {
+            char message[160];
+            item = [asked itemWithItemIdentifier:@"org.example.asked" barButtonItem:titled];
+            snprintf(message, sizeof message, "%s makes one of its own class from a bar button item without a menu, not %s", class_getName(asked), object_getClassName(item));
+            check([item isMemberOfClass:asked] && [item.itemIdentifier isEqualToString:@"org.example.asked"] && [item.label isEqualToString:@"Hello"], message);
+            if ([item isKindOfClass:[NSMenuToolbarItem class]]) check([item valueForKey:@"itemMenu"] == nil && ((NSMenuToolbarItem *)item).showsIndicator, "a menu toolbar item asked for has no menu then, and shows its indicator");
+            item = [asked itemWithItemIdentifier:@"org.example.asked" barButtonItem:withMenu];
+            snprintf(message, sizeof message, "%s makes a menu toolbar item from one with a menu, not %s", class_getName(asked), object_getClassName(item));
+            check([item isMemberOfClass:[NSMenuToolbarItem class]] && [((NSMenuToolbarItem *)item).itemMenu.title isEqualToString:@"More"], message);
+        }
+
+        // Every system item: whether an item is made from it, and its name, picture, title and border.
+        BOOL english = [NSBundle bundleForClass:[UIBarButtonItem class]].preferredLocalizations.firstObject == nil
+            || [[NSBundle bundleForClass:[UIBarButtonItem class]].preferredLocalizations.firstObject hasPrefix:@"en"];
+        for (NSInteger index = 0; index < (NSInteger)(sizeof systemItems / sizeof *systemItems); index++) {
+            UIBarButtonSystemItem systemItem = (UIBarButtonSystemItem)(index - 1);
+            const char *symbol = systemItems[index].symbol;
+            char message[160];
+            UIBarButtonItem *barButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:systemItem target:nil action:NULL];
+            if (!symbol) {
+                snprintf(message, sizeof message, "system item %ld raises an internal inconsistency exception", (long)systemItem);
+                check(raises(barButtonItem), message);
+                continue;
+            }
+            @try {
+                item = [NSToolbarItem itemWithItemIdentifier:@"org.example.system" barButtonItem:barButtonItem];
+            } @catch (NSException *exception) {
+                snprintf(message, sizeof message, "system item %ld gives a toolbar item", (long)systemItem);
+                check(NO, message);
+                continue;
+            }
+            snprintf(message, sizeof message, "system item %ld has a name, which is its label, palette label and help text", (long)systemItem);
+            check(item.label.length > 0 && [item.paletteLabel isEqualToString:item.label] && [item.toolTip isEqualToString:item.label], message);
+            if (english) {
+                snprintf(message, sizeof message, "system item %ld is named %s in English", (long)systemItem, systemItems[index].name);
+                check([item.label isEqualToString:@(systemItems[index].name)], message);
+            }
+            if (*symbol) {
+                snprintf(message, sizeof message, "system item %ld is drawn as %s, with no title and a border", (long)systemItem, symbol);
+                check(isSymbol(item.image, @(symbol)) && !isSymbol(item.image, @"star") && [item.title isEqualToString:@""] && item.isBordered, message);
+            } else {
+                snprintf(message, sizeof message, "system item %ld is drawn as text: no image, its name as title, and no border without an action", (long)systemItem);
+                check(item.image == nil && [item.title isEqualToString:item.label] && !item.isBordered, message);
+            }
+        }
+        check(!isSymbol([UIImage systemImageNamed:@"xmark"], @"stop.fill"), "two symbols are told apart");
+
+        // A system item keeps its own picture as well as its name.
+        UIBarButtonItem *dressed = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemEdit target:nil action:NULL];
+        dressed.title = @"Mine";
+        dressed.image = star;
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.dressededit" barButtonItem:dressed];
+        check(item.image == nil && [item.label isEqualToString:edit] && [item.title isEqualToString:edit] && !item.isBordered, "a system item drawn as text does not take an image it is given");
+        dressed = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd target:nil action:NULL];
+        dressed.image = star;
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.dressedadd" barButtonItem:dressed];
+        check(isSymbol(item.image, @"plus") && !isSymbol(item.image, @"star") && [item.title isEqualToString:@""], "and one drawn as a symbol keeps its symbol");
+
+        // A menu gives a border, whatever else the item has.
+        UIMenu *empty = [UIMenu menuWithTitle:@"More" children:@[]];
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.titlemenu" barButtonItem:[[UIBarButtonItem alloc] initWithTitle:@"More" menu:empty]];
+        check([item isMemberOfClass:[NSMenuToolbarItem class]] && item.isBordered && item.image == nil && [item.title isEqualToString:@"More"] && item.action == NULL,
+              "a title and a menu give a menu toolbar item with a border, though it has no image and no action");
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.imagemenu" barButtonItem:[[UIBarButtonItem alloc] initWithImage:star menu:empty]];
+        check([item isMemberOfClass:[NSMenuToolbarItem class]] && item.isBordered && item.image != nil, "an image and a menu give one with a border too");
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.editmenu" barButtonItem:[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemEdit menu:empty]];
+        check([item isMemberOfClass:[NSMenuToolbarItem class]] && item.isBordered && item.image == nil && [item.title isEqualToString:edit], "and so does a system item drawn as text");
+        UIBarButtonItem *acting = [[UIBarButtonItem alloc] initWithTitle:@"Both" style:UIBarButtonItemStylePlain target:target action:@selector(fire:)];
+        acting.menu = empty;
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.actionmenu" barButtonItem:acting];
+        check([item isMemberOfClass:[NSMenuToolbarItem class]] && item.isBordered && item.target == target && item.action == @selector(fire:), "a menu toolbar item takes the target and the action as well");
+
+        // An item with nothing to show: no title, no image, no action and no menu.
+        NSArray<UIBarButtonItem *> *nothing = @[[UIBarButtonItem new],
+                                                [[UIBarButtonItem alloc] initWithTitle:nil style:UIBarButtonItemStylePlain target:nil action:NULL],
+                                                [[UIBarButtonItem alloc] initWithTitle:@"" style:UIBarButtonItemStylePlain target:nil action:NULL]];
+        UIImage *blank = nil;
+        for (UIBarButtonItem *barButtonItem in nothing) {
+            item = [NSToolbarItem itemWithItemIdentifier:@"org.example.nothing" barButtonItem:barButtonItem];
+            check([item isMemberOfClass:[NSToolbarItem class]] && [item.label isEqualToString:@""] && [item.title isEqualToString:@""] && [item.toolTip isEqualToString:@""],
+                  "an item with no title has an empty label, title and help text");
+            check(item.image != nil && CGSizeEqualToSize(item.image.size, CGSizeMake(1, 1)) && item.isBordered, "with nothing else to show it has a picture of one point, and a border");
+            check(blank == nil || item.image == blank, "the same picture each time");
+            blank = item.image;
+        }
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.emptyaction" barButtonItem:[[UIBarButtonItem alloc] initWithTitle:@"" style:UIBarButtonItemStylePlain target:target action:@selector(fire:)]];
+        check(item.image == nil && item.isBordered && item.action == @selector(fire:), "an empty title with an action has the border and no picture");
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.emptymenu" barButtonItem:[[UIBarButtonItem alloc] initWithTitle:@"" menu:empty]];
+        check(item.image == nil && item.isBordered, "and so has an empty title with a menu");
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.blanktitle" barButtonItem:[[UIBarButtonItem alloc] initWithTitle:@" " style:UIBarButtonItemStylePlain target:nil action:NULL]];
+        check(item.image == nil && !item.isBordered && [item.title isEqualToString:@" "], "a title of one space is a title");
+        UIBarButtonItem *none = nil;
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.none" barButtonItem:none];
+        check([item isMemberOfClass:[NSToolbarItem class]] && [item.label isEqualToString:@""] && item.image != nil && CGSizeEqualToSize(item.image.size, CGSizeMake(1, 1)) && item.isBordered,
+              "no bar button item at all gives the item with nothing to show");
+        check(item.toolTip == nil, "whose help text is nil, not empty");
+
+        // A primary action is not the item's action.
+        UIAction *primaryAction = [UIAction actionWithTitle:@"Primary" image:nil identifier:nil handler:^(UIAction *action) {}];
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.primary" barButtonItem:[[UIBarButtonItem alloc] initWithPrimaryAction:primaryAction]];
+        check([item.label isEqualToString:@"Primary"] && [item.title isEqualToString:@"Primary"] && item.image == nil, "a primary action's title is the item's label and title");
+        check(item.target == nil && item.action == NULL && !item.isBordered, "and it gives no target, no action and no border");
+        primaryAction = [UIAction actionWithTitle:@"Primary" image:star identifier:nil handler:^(UIAction *action) {}];
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.primaryimage" barButtonItem:[[UIBarButtonItem alloc] initWithPrimaryAction:primaryAction]];
+        check([item.label isEqualToString:@"Primary"] && [item.title isEqualToString:@""] && item.image != nil && item.isBordered, "a primary action's image is the item's, with the title as label only");
+        item = [NSToolbarItem itemWithItemIdentifier:@"org.example.primaryadd" barButtonItem:[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd primaryAction:primaryAction]];
+        check(isSymbol(item.image, @"plus") && ![item.label isEqualToString:@"Primary"] && item.action == NULL, "a system item with a primary action is the system item");
+
+        // Being disabled is not taken.
+        UIBarButtonItem *disabled = [[UIBarButtonItem alloc] initWithTitle:@"Off" style:UIBarButtonItemStyleDone target:target action:@selector(fire:)];
+        disabled.enabled = NO;
+        check([NSToolbarItem itemWithItemIdentifier:@"org.example.disabled" barButtonItem:disabled].isEnabled, "a disabled bar button item gives an enabled toolbar item");
+
         // Spaces are not items.
         check(raises([[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:NULL]), "a flexible space raises an internal inconsistency exception");
         check(raises([[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFixedSpace target:nil action:NULL]), "and so does a fixed space");
+        check(raises([UIBarButtonItem fixedSpaceItemOfWidth:10]) && raises([UIBarButtonItem flexibleSpaceItem]), "and the spaces made by name raise too");
 
         // A bar button item with a menu.
         UIMenu *menu = [UIMenu menuWithTitle:@"Menu title" children:@[[UICommand commandWithTitle:@"Command" image:nil action:@selector(fire:) propertyList:nil]]];
@@ -161,6 +332,16 @@ int main(void) {
         check(touch.activityItemsConfiguration == nil, "a sharing Touch Bar item has no configuration");
         touch.activityItemsConfiguration = configuration;
         check(touch.activityItemsConfiguration == configuration, "and keeps the one it is given too");
+
+        // What UIKit adds is not copied with the item.
+        plain.itemMenuFormRepresentation = submenu;
+        check([[plain copy] itemMenuFormRepresentation] == nil, "a copy of a toolbar item has no menu form representation");
+        NSMenuToolbarItem *menuCopy = [menuItem copy];
+        check([menuCopy isMemberOfClass:[NSMenuToolbarItem class]] && [menuCopy respondsToSelector:@selector(itemMenu)] && [menuCopy valueForKey:@"itemMenu"] == nil,
+              "a copy of a menu toolbar item is a menu toolbar item with no menu");
+        NSSharingServicePickerToolbarItem *sharingCopy = [sharing copy];
+        check([sharingCopy isMemberOfClass:[NSSharingServicePickerToolbarItem class]] && [sharingCopy respondsToSelector:@selector(activityItemsConfiguration)] && sharingCopy.activityItemsConfiguration == nil,
+              "and a copy of a sharing toolbar item is one with no configuration");
 
         // The toolbar item that shows a view: UIKit's own class, over AppKit's.
         Class viewItem = NSClassFromString(@"NSUIViewToolbarItem");

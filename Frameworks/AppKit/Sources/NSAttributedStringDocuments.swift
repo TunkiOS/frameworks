@@ -880,15 +880,6 @@ extension NSMutableAttributedString {
     }
 }
 
-@objc(NSAttributedStringAttachmentAttributes) @implementation
-extension NSAttributedString {
-    @objc(attributedStringWithAttachment:attributes:) convenience init(attachment: NSTextAttachment, attributes: [NSAttributedString.Key: Any]) {
-        var all = attributes
-        all[.attachment] = attachment
-        self.init(string: "\u{FFFC}", attributes: all)
-    }
-}
-
 @objc(NSMutableAttributedStringAttachmentConveniences) @implementation
 extension NSMutableAttributedString {
     /// Reloads attachments whose files are in the directory.
@@ -903,15 +894,6 @@ extension NSMutableAttributedString {
         beginEditing()
         for (range, attachment) in reloads { addAttribute(.attachment, value: attachment, range: range) }
         endEditing()
-    }
-}
-
-@objc(NSAttributedStringAdaptiveImageGlyphConveniences) @implementation
-extension NSAttributedString {
-    @objc(attributedStringWithAdaptiveImageGlyph:attributes:) convenience init(adaptiveImageGlyph: NSAdaptiveImageGlyph, attributes: [NSAttributedString.Key: Any]) {
-        var all = attributes
-        all[NSAttributedString.Key("CTAdaptiveImageProvider")] = adaptiveImageGlyph
-        self.init(string: "\u{FFFC}", attributes: all)
     }
 }
 #endif

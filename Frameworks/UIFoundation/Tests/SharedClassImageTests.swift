@@ -3,7 +3,8 @@ import ObjectiveC
 import UIFoundation
 
 /// The classes this framework holds for AppKit and UIKit.
-let heldClasses = ["NSAdaptiveImageGlyph", "NSMutableParagraphStyle", "NSParagraphStyle", "NSShadow", "NSStringDrawingContext", "NSTextTab"]
+let heldClasses = ["NSAdaptiveImageGlyph", "NSMutableParagraphStyle", "NSParagraphStyle", "NSShadow", "NSStringDrawingContext", "NSTextTab",
+                   "NSTextAttachment", "NSTextAttachmentViewProvider", "NSTextBlock", "NSTextList", "NSTextTable", "NSTextTableBlock"]
 
 /// Each class is found by name, and the image it comes from is a UIFoundation, as the system's does
 /// (see SystemSharedClassImages.m for the system's).

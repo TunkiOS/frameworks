@@ -167,14 +167,14 @@ What the library must keep to:
   `NSMutableAttributedString` fix-ups, alignment and writing direction setters.
   The formats are read and written by `AppKitPrivate`. Word, Word XML,
   OpenDocument and web archive documents are not read or written.
-- `NSParagraphStyle`, `NSTextTab`, `NSShadow`, `NSStringDrawingContext` and
-  `NSAdaptiveImageGlyph` are implemented once, in `Frameworks/UIFoundation`,
+- `NSParagraphStyle`, `NSTextTab`, `NSShadow`, `NSStringDrawingContext`,
+  `NSAdaptiveImageGlyph`, `NSTextList`, the text blocks and tables,
+  `NSTextAttachment` and `NSTextAttachmentViewProvider` are implemented once, in `Frameworks/UIFoundation`,
   which AppKit links and re-exports as the system's AppKit does; UIKit uses
   the same classes.
 - `NSParagraphStyle`: tab stops (`NSTextTab`), writing direction,
   hyphenation, tightening, header level, text lists and text blocks as
-  state. `NSTextList` markers in every numbering and bullet format (in
-  `AppKitPrivate`). `NSTextBlock`, `NSTextTable` and `NSTextTableBlock` keep
+  state. `NSTextList` markers in every numbering and bullet format. `NSTextBlock`, `NSTextTable` and `NSTextTableBlock` keep
   their sizes, edge widths and colors, give content and bounds rectangles,
   and are archived with secure coding in the system's key layout.
 - `NSTextAttachment`: data, file wrapper and type, the lazily made
@@ -974,20 +974,16 @@ the SDK's headers and these, each with its UIKit's header first, and
 runs `Tests/CatalystABI.m` (toolbar and Touch Bar items) there with the
 system's AppKit and with this one.
 
-The headers can now be used together with this repository's UIKit; the two
-binaries cannot be loaded together yet. Each implements some of the shared
-classes (the paragraph styles, tab stops, shadows and drawing contexts are
-UIFoundation's here too, the collection layouts' parts and the diffable
-snapshot CollectionViewCore's, and the constraint and its anchors
-[CoreAutoLayout](../CoreAutoLayout/README.md)'s; the rest of the text system
-is still each framework's own),
-and the Objective-C runtime gives a class name to the first image that
-registers it, which is AppKit, the one UIKit would be linked to: an archive or
-any other lookup by name then gives UIKit code AppKit's `NSTextAttachment`
-or `NSTextStorage`. The SDK's `.tbd` files show how the system avoids this: neither
-framework's own binary has the classes. The text system is UIFoundation's and
-the collection layouts and the diffable snapshot CollectionViewCore's, two
-libraries AppKit and UIKit both re-export, and the constraints and anchors are
-listed under Foundation. Until this repository has one implementation
-of them under both frameworks, UIKit's Catalyst additions to AppKit's classes
-(see UIKit's README) cannot be linked over this AppKit.
+The headers can be used together with this repository's UIKit, and the two
+binaries are loaded together by every Mac Catalyst program that uses that
+UIKit, which is linked to this AppKit. The Objective-C runtime gives a class
+name to the first image that registers it, AppKit, so the shared classes that
+are looked up by name are implemented in frameworks under both kits: the
+paragraph styles, tab stops, shadows, lists, tables, attachments and drawing
+contexts in UIFoundation, the collection layouts' parts and the diffable
+snapshot in CollectionViewCore, and the constraint and its anchors in
+[CoreAutoLayout](../CoreAutoLayout/README.md). The system has them in the same
+places. `NSDataAsset`, the text storage, the layout manager, the text
+container and the TextKit 2 classes, which the system keeps in UIFoundation
+too, are still each kit's own; UIKit's README says what that means for a
+program.

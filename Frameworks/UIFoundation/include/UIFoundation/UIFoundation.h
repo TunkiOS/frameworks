@@ -10,3 +10,6 @@
 #import <UIFoundation/NSParagraphStyle.h>
 #import <UIFoundation/NSShadow.h>
 #import <UIFoundation/NSStringDrawingContext.h>
+#import <UIFoundation/NSTextAttachment.h>
+#import <UIFoundation/NSTextList.h>
+#import <UIFoundation/NSTextTable.h>
