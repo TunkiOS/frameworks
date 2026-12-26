@@ -104,15 +104,18 @@ extension UIGestureRecognizer {
         set { record.touchTypes = newValue }
     }
 
-    /// The kinds of press taken; kept only.
+    /// The kinds of press taken; none at first.
     @objc var allowedPressTypes: [NSNumber] {
         get { record.pressTypes }
         set { record.pressTypes = newValue }
     }
 
     /// Whether only touches of the first touch's kind are taken.
+    ///
+    /// QUIRK: at first a hover recognizer takes any mix of kinds, and every other recognizer one; observed on Mac
+    /// Catalyst 27.0, pinned by runHoverDeliveryTests.
     @objc var requiresExclusiveTouchType: Bool {
-        get { record.exclusiveType }
+        get { record.exclusiveType ?? !(self is UIHoverGestureRecognizer) }
         set { record.exclusiveType = newValue }
     }
 
@@ -158,6 +161,7 @@ extension UIGestureRecognizer {
     /// Stops following the press.
     @objc(ignorePress:forEvent:) func ignore(_ button: UIPress, for event: UIPressesEvent) {
         record.ignoredPresses.insert(ObjectIdentifier(button))
+        record.presses.removeAll { $0 === button }
     }
 
     /// A plain recognizer follows no presses; subclasses override these.
@@ -166,7 +170,7 @@ extension UIGestureRecognizer {
     @objc(pressesEnded:withEvent:) func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent) {}
     @objc(pressesCancelled:withEvent:) func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent) {}
 
-    /// Nothing is estimated, so nothing is updated.
+    /// A plain recognizer has no use for better estimates; subclasses override this.
     @objc(touchesEstimatedPropertiesUpdated:) func touchesEstimatedPropertiesUpdated(_ touches: Set<UITouch>) {}
 
     /// Time means nothing to a plain recognizer.
@@ -289,6 +293,12 @@ final class RecognizerRecord {
     var delaysEnded = true
     /// The touches being tracked, in the order they began.
     var touches: [UITouch] = []
+    /// The presses being tracked, in the order they began.
+    var presses: [UIPress] = []
+    /// Whether a scroll is driving the recognizer.
+    var scrolling = false
+    /// Whether nothing drives the recognizer.
+    var isIdle: Bool { touches.isEmpty && presses.isEmpty && !scrolling }
     var ignored: Set<ObjectIdentifier> = []
     var requirements: [WeakRecognizer] = []
     /// Whether the recognizer is part of a gesture that is going on.
@@ -298,7 +308,8 @@ final class RecognizerRecord {
     var lastCentroid = CGPoint.zero
     var touchTypes: [NSNumber] = TouchTypeMask.all
     var pressTypes: [NSNumber] = []
-    var exclusiveType = true
+    /// Whether touches of one kind only are taken, when it was set.
+    var exclusiveType: Bool?
     var ignoredPresses: Set<ObjectIdentifier> = []
     var lastModifiers: UIKeyModifierFlags = []
     var lastButtons: UIEvent.ButtonMask = []
