@@ -1,7 +1,4 @@
 # What Scripts/test-uikit-abi.sh may find; see that script. One difference a line: its kind, a tab, the declaration.
-Swift	UITraitBridgedEnvironmentKey
-Swift	UITraitBridgedEnvironmentKey.read(from:)
-Swift	UITraitBridgedEnvironmentKey.write(to:value:)
 missing declaration	UIPasteboardOptionConcealed (var)
 missing declaration	UIWindowSceneSessionRoleCameraCaptureAccessory (var)
 missing export	_UIPasteboardOptionConcealed
