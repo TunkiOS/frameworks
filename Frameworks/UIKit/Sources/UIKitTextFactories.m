@@ -126,6 +126,8 @@ static char UILabelMinimumFontSizeKey, UILabelLetterSpacingKey;
 + (instancetype)textViewUsingTextLayoutManager:(BOOL)usingTextLayoutManager {
     if (usingTextLayoutManager) return [[self alloc] initWithFrame:CGRectZero textContainer:nil];
     NSTextContainer *container = [[NSTextContainer alloc] initWithSize:CGSizeMake(0, CGFLOAT_MAX)];
+    // The container follows the width of a view that is given its frame later, as one the view makes does.
+    container.widthTracksTextView = YES;
     NSLayoutManager *layoutManager = [[NSLayoutManager alloc] init];
     [layoutManager addTextContainer:container];
     NSTextStorage *storage = [[NSTextStorage alloc] init];
