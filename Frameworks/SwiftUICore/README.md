@@ -52,8 +52,15 @@ The framework has the module's Swift interface, for what is built on it
 alone. A program must name this library to the linker, and SwiftUI too if it
 uses it: a linker given only SwiftUI looks for the re-exported library in the
 SDK. `Scripts/test-swiftuicore.sh <directory of the built frameworks>` checks
-the two libraries, and on macOS and Mac Catalyst builds and runs
-`Tests/CoreClient.swift` against the framework.
+the two libraries and builds `Tests/CoreClient.swift` against the framework,
+for every target, and runs it on macOS and Mac Catalyst.
+
+This library does not have every name the system's has. The system's AppKit
+and UIKit bind some of the missing ones, so on a Mac they must not be given
+this library: a program that hosts a view stops if it is run with the
+directory of the built frameworks in `DYLD_FRAMEWORK_PATH`.
+`Scripts/stage-swiftui-for-mac.sh` makes a directory to run such a program
+with; `Frameworks/SwiftUI/README.md` ("Running on a Mac") has the details.
 
 The headers in `include/` are the SDK's public C and Objective-C interface,
 and `Sources/Placeholders.m` its placeholders, as for every scaffolded
