@@ -34,6 +34,7 @@ private func draw(_ model: ControlModel, in port: Graphite2D.Port) {
     if model.isPopupButton { model.syncPopup(with: popupMenu(of: model)) }
     guard model.control.kind == .userPane else {
         model.control.draw(in: port)
+        if model.control.isListBox, model.control.isVisibleInHierarchy { drawListBox(model) }
         return
     }
     guard model.control.isVisibleInHierarchy, let address = model.pane.callback(for: 0x6472_6177), address != 0, // 'draw'
@@ -116,7 +117,8 @@ private func actionProcedure(_ action: UnsafeRawPointer?, of model: ControlModel
     return UnsafeRawPointer(bitPattern: chosen).map { unsafeBitCast($0, to: ActionProcedure.self) }
 }
 
-private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ action: UnsafeRawPointer?) -> Int16 {
+private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, modifiers: UInt16,
+                   _ action: UnsafeRawPointer?) -> Int16 {
     guard let found = model(control), let owner = window(of: found) else { return 0 }
     if let part = trackPane(found, from: start, action) { return part }
     let origin = owner.window.uncollapsedContentBounds
@@ -125,6 +127,7 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _
     }
     let tracking = ControlTrack(model: found, start: GraphiteCore.Point(v: start.v, h: start.h))
     guard tracking.part != 0 else { return 0 }
+    if found.control.isListBox { return tracking.part < 254 ? trackListBox(found, from: start, modifiers: modifiers) : 0 }
     if found.isPopupButton {
         // The menu opens with the chosen item over the button; a choice
         // is the new value, and the part hit is the answer.
@@ -169,17 +172,17 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _
 
 @c(TrackControl)
 public func trackControl(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ action: UnsafeRawPointer?) -> Int16 {
-    let part = track(control, start, action)
+    let part = track(control, start, modifiers: UInt16(truncatingIfNeeded: Hardware.modifiers), action)
     controlWasHit(control, part: part, modifiers: Hardware.modifiers)
     return part
 }
 
-/// HandleControlClick: TrackControl's work; the standard controls take no
-/// modifiers, which go on in the hit event.
+/// HandleControlClick: TrackControl's work; the modifiers say what a click
+/// in a list box selects, and go on in the hit event.
 @c(HandleControlClick)
 public func handleControlClick(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ modifiers: UInt16,
                                _ action: UnsafeRawPointer?) -> Int16 {
-    let part = track(control, start, action)
+    let part = track(control, start, modifiers: modifiers, action)
     controlWasHit(control, part: part, modifiers: UInt32(modifiers))
     return part
 }
