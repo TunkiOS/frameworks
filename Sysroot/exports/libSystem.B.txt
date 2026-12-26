@@ -773,6 +773,10 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libdyld.dylib global __dyld_get_image_vmaddr_slide
 /usr/lib/system/libdyld.dylib global __dyld_image_count
 /usr/lib/system/libdyld.dylib global __dyld_is_objc_constant
+/usr/lib/system/libdyld.dylib global __dyld_process_info_create
+/usr/lib/system/libdyld.dylib global __dyld_process_info_for_each_image
+/usr/lib/system/libdyld.dylib global __dyld_process_info_for_each_segment
+/usr/lib/system/libdyld.dylib global __dyld_process_info_release
 /usr/lib/system/libdyld.dylib global __dyld_register_func_for_add_image
 /usr/lib/system/libdyld.dylib global __dyld_register_func_for_remove_image
 /usr/lib/system/libdyld.dylib global __tlv_atexit
@@ -1796,6 +1800,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_kernel.dylib global _posix_spawnattr_setsigmask
 /usr/lib/system/libsystem_kernel.dylib global _pread
 /usr/lib/system/libsystem_kernel.dylib global _preadv
+/usr/lib/system/libsystem_kernel.dylib global _proc_name
 /usr/lib/system/libsystem_kernel.dylib global _pselect arm64
 /usr/lib/system/libsystem_kernel.dylib global _pselect$1050 x86_64
 /usr/lib/system/libsystem_kernel.dylib global _pselect$DARWIN_EXTSN

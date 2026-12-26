@@ -145,6 +145,7 @@ module Darwin [system] [extern_c] {
         export *
     }
     module ifaddrs { header "ifaddrs.h" export * }
+    module libproc { header "libproc.h" export * }
     module removefile { header "removefile.h" export * }
     module sysexits { header "sysexits.h" export * }
     module xlocale { header "xlocale.h" export * }

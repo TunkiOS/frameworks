@@ -66,6 +66,12 @@ _os_unfair_recursive_lock_unlock
 _voucher_adopt
 _voucher_copy
 
+# Swift's Runtime module declares these for itself.
+__dyld_process_info_create
+__dyld_process_info_for_each_image
+__dyld_process_info_for_each_segment
+__dyld_process_info_release
+
 # swift-foundation declares this for itself.
 _dyld_image_path_containing_address
 

@@ -709,13 +709,26 @@ jobs:
             -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
             darwin-cross Scripts/test-darwin-cross.sh
 
-  # Swift's runtime and standard library for arm64 macOS, built on Linux in
-  # the image the job above has saved, against the sysroot.
+  # Swift's runtime and standard library for macOS on both architectures,
+  # built on Linux in the image the job above has saved, against the sysroot:
+  # twelve libraries from Scripts/build-swift-runtime.sh, which the cache
+  # keeps with their modules, then the Darwin overlay and the two libraries
+  # that import it (Scripts/build-swift-runtime-late.sh), which take a few
+  # minutes and are built each time. The artifact is the fourteen libraries
+  # alone; the release packs the x86_64 one.
   swift-stdlib-linux:
-    name: Swift standard library macosx-arm64 on Linux
+    name: Swift standard library ${{ matrix.target }} on Linux
     needs: [darwin-sysroot, darwin-cross-linux]
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macosx-arm64
+            arch: arm64
+          - target: macosx-x86_64
+            arch: x86_64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -732,8 +745,8 @@ jobs:
         id: cache
         uses: actions/cache/restore@v4
         with:
-          path: .build/swift-source/install/macosx-arm64
-          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot-stubs.py', 'Sysroot/**', 'Docker/darwin-cross/Dockerfile') }}
+          path: .build/swift-source/install/${{ matrix.target }}
+          key: swift-stdlib-linux-${{ matrix.target }}-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot-stubs.py', 'Sysroot/**', 'Docker/darwin-cross/Dockerfile') }}
       - name: Free disk space
         if: steps.cache.outputs.cache-hit != 'true'
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
@@ -743,21 +756,86 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src \
             -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
-            darwin-cross sh -c 'swiftc --version && Scripts/build-swift-runtime.sh macosx-arm64'
+            darwin-cross sh -c 'swiftc --version && Scripts/build-swift-runtime.sh ${{ matrix.target }}'
       - if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: .build/swift-source/install/macosx-arm64
+          path: .build/swift-source/install/${{ matrix.target }}
           key: ${{ steps.cache.outputs.cache-primary-key }}
       - name: Check the libraries
         run: |
           docker run --rm -v "$PWD:/src" -w /src darwin-cross sh -c '
             set -e
-            cd .build/swift-source/install/macosx-arm64
+            cd .build/swift-source/install/${{ matrix.target }}
             ls
             for library in *.dylib; do /opt/cctools/bin/otool -l "$library" | grep -A4 LC_BUILD_VERSION | grep -q "platform 1"; done
             /opt/cctools/bin/otool -L libswiftCore.dylib
-            llvm-nm --arch=arm64 -gU libswiftCore.dylib | grep -c " T " '
+            llvm-nm --arch=${{ matrix.arch }} -gU libswiftCore.dylib | grep -c " T " '
+      # The standard library goes in the sysroot as the overlays-linux job
+      # puts it there, and the overlay joins it. The output directory is made
+      # here, or the container's user would own it.
+      - name: Build the libraries over the Darwin overlay
+        run: |
+          swift=.build/darwin-sysroot/MacOSX.sdk/usr/lib/swift
+          mkdir -p $swift .build/stdlib-linux
+          cp -R .build/swift-source/install/${{ matrix.target }}/. $swift/
+          mv $swift/shims .build/darwin-sysroot/MacOSX.sdk/usr/include/SwiftShims
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
+            -e OVERLAY_TARGET=${{ matrix.arch }}-apple-macos15.0 \
+            darwin-cross bash -c '
+              set -e
+              swift=$DARWIN_SYSROOT/usr/lib/swift
+              Scripts/build-overlay.sh Darwin "$swift"
+              mkdir -p "$swift/Darwin.swiftmodule"
+              cp .build/overlays/Darwin/Darwin.swiftmodule "$swift/Darwin.swiftmodule/${{ matrix.arch }}-apple-macos.swiftmodule"
+              Scripts/build-swift-runtime-late.sh ${{ matrix.target }} .build/stdlib-linux'
+          cp .build/swift-source/install/${{ matrix.target }}/*.dylib .build/stdlib-linux/
+      # The fourteen libraries a Mac's build makes, and nothing else; each for
+      # this architecture and macOS 15, under its own install name. Runtime
+      # takes errno from the library macOS 15 has it in.
+      - name: Check all the libraries
+        run: |
+          (cd .build/stdlib-linux && LC_ALL=C ls) > .build/stdlib-linux.txt
+          diff - .build/stdlib-linux.txt <<'LIST'
+          libswiftCore.dylib
+          libswiftDemangle.dylib
+          libswiftDistributed.dylib
+          libswiftObservation.dylib
+          libswiftRegexBuilder.dylib
+          libswiftRuntime.dylib
+          libswiftSwiftOnoneSupport.dylib
+          libswiftSynchronization.dylib
+          libswift_Builtin_float.dylib
+          libswift_Concurrency.dylib
+          libswift_Differentiation.dylib
+          libswift_RegexParser.dylib
+          libswift_StringProcessing.dylib
+          libswift_Volatile.dylib
+          LIST
+          docker run --rm -v "$PWD:/src" -w /src darwin-cross bash -c '
+            set -e
+            cd .build/stdlib-linux
+            for library in *.dylib; do
+              [ "$(/opt/cctools/bin/otool -D "$library" | tail -n 1)" = "/usr/lib/swift/$library" ]
+              /opt/cctools/bin/lipo "$library" -verify_arch ${{ matrix.arch }}
+              /opt/cctools/bin/otool -l "$library" | grep -A4 LC_BUILD_VERSION > /tmp/version
+              grep -q "platform 1\$" /tmp/version
+              grep -q "minos 15.0\$" /tmp/version
+            done
+            for library in libswift_Differentiation.dylib libswiftRuntime.dylib; do
+              /opt/cctools/bin/otool -L "$library"
+              echo "$library exports $(llvm-nm -gU "$library" | grep -c " _") symbols"
+            done
+            /opt/cctools/bin/otool -L libswiftRuntime.dylib | grep -q /usr/lib/swift/libswift_errno.dylib'
+      - name: Pack the libraries
+        run: tar -czf swift-stdlib-${{ matrix.target }}.tar.gz -C .build/stdlib-linux .
+      - name: Upload the libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: swift-stdlib-${{ matrix.target }}
+          path: swift-stdlib-${{ matrix.target }}.tar.gz
+          retention-days: 7
 
   # The base overlays for arm64 macOS, built on Linux against the standard
   # library the job above built: Darwin, ObjectiveC, CoreFoundation,
@@ -1138,9 +1216,10 @@ jobs:
           retention-days: 7
 
   # Swift's runtime and standard library from swift.org's sources
-  # (Scripts/build-swift-runtime.sh) for iOS arm64 and for macOS on both
-  # architectures. The first build takes about an hour; the cache keeps the
-  # libraries, keyed by the script, its patches and the Xcode.
+  # (Scripts/build-swift-runtime.sh) for iOS arm64, which the Linux sysroot
+  # does not have; swift-stdlib-linux builds macOS's. The first build takes
+  # about an hour; the cache keeps the libraries, keyed by the script, its
+  # patches and the Xcode.
   swift-stdlib:
     name: Swift standard library ${{ matrix.target }}
     runs-on: xcode-27
@@ -1150,7 +1229,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [iphoneos-arm64, macosx-arm64, macosx-x86_64]
+        target: [iphoneos-arm64]
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -1179,13 +1258,14 @@ jobs:
           retention-days: 7
 
   # On a version tag (v1.2.3 or 1.2.3), publishes the macOS x86_64 Swift standard library and the
-  # overlays, System and Foundation as one tarball with a fixed usr/lib/swift
+  # overlays, System and Foundation (the standard library from
+  # swift-stdlib-linux) as one tarball with a fixed usr/lib/swift
   # layout (Scripts/package-release.sh), and its checksum, for image builds to
   # fetch by hash.
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [frameworks, swift-stdlib, swift-package-linux]
+    needs: [frameworks, swift-stdlib, swift-stdlib-linux, swift-package-linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
