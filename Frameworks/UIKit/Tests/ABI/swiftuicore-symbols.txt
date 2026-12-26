@@ -1,0 +1,2 @@
+# What UIKit binds from SwiftUICore, one symbol a line, sorted; see Scripts/test-uikit-abi.sh.
+_$s7SwiftUI14EnvironmentKeyMp
