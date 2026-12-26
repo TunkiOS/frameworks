@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 519 functions declared in the current SDK: those returning `OSStatus`
+- 481 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,263 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,301 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -587,6 +587,14 @@ part uncovered to the port's background whatever the options, as QD's
 `ScrollRect` does, and adds it to the update region when the caller doesn't
 take it. `Sources/LowMemory32.swift` has the low-memory setters, whose
 values are kept but change nothing else.
+
+`Sources/Views32.swift` has the HIView calls about a view's place in the
+hierarchy, state, values, ID, attributes and text. A view is a control here.
+What the reference leaves open follows Mac OS X 10.5.8, as recorded in
+`ControlViewTests`. Views' frames, features, layout, order, focus, drawing
+and tracking areas aren't written, nor are compositing windows:
+`HIViewGetRoot`, `HIViewAddSubview` and `HIViewRemoveFromSuperview` need
+them. A view starts from a control the Control Manager made.
 
 Not yet written: proxy drags that need the Drag Manager, path menus,
 toolbars, drawing custom frames (kWindowMsgDraw), `CreateWindowFromResource` (whose
