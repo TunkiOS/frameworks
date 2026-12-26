@@ -85,6 +85,8 @@ typedef NS_ENUM(NSInteger, UIBarContainerBehavior) {
 @interface UINavigationItem (UIBarBehaviors)
 /// How the navigation bar shrinks as content scrolls; three automatic choices at first.
 @property (nonatomic, readwrite, copy) UIBarMinimization *navigationBarMinimization NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
+/// What a popover can point at for the items behind the overflow button; nil while the bar shows no such button.
+@property (nonatomic, readonly, nullable) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
 /// What an upright bar gives up first. No bar here stands upright; the value is kept.
 @property (nonatomic, readwrite, assign) UIVerticalBarCompressionBehavior verticalBarCompressionBehavior API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos);
 @end
