@@ -68,6 +68,10 @@ public final class EventLoop: @unchecked Sendable {
         if let wakeTimer { CFRunLoopTimerInvalidate(wakeTimer) }
     }
 
+    /// What to do when no event is left to give, before waiting for one:
+    /// drawing the windows that need it.
+    public var beforeWaiting: (() -> Void)?
+
     public static let main = EventLoop(runLoop: CFRunLoopGetMain())
     private static let key = "HIToolbox.EventLoop"
 
@@ -208,6 +212,18 @@ public final class EventLoop: @unchecked Sendable {
         CFRunLoopAddTimer(runLoop, timer, Self.commonMode)
     }
 
+    /// Runs `beforeWaiting`, once in a call that waits on this loop's own
+    /// thread. Called with the condition locked; the code runs outside it.
+    /// Whether it ran, so a caller can look again for what it posted.
+    private func prepareToWait(_ prepared: inout Bool) -> Bool {
+        guard !prepared, let beforeWaiting, CFRunLoopGetCurrent() === runLoop else { return false }
+        prepared = true
+        condition.unlock()
+        beforeWaiting()
+        condition.lock()
+        return true
+    }
+
     private func wait(until deadline: Double?) {
         let nextTimer = timers.compactMap { $0.schedule.deadline }.min()
         let wake = [deadline, nextTimer].compactMap({ $0 }).min()
@@ -234,11 +250,17 @@ public final class EventLoop: @unchecked Sendable {
             if waitDepth == 0 { quitting = false }
             condition.unlock()
         }
+        var prepared = false
         while !quitting {
             if let event = queue.receive(matching: types, remove: pull) { return .event(event) }
+            if prepareToWait(&prepared) { continue }
             if let deadline, Self.now >= deadline { return .timedOut }
-            if fireDueTimer() { continue }
+            if fireDueTimer() {
+                prepared = false
+                continue
+            }
             wait(until: deadline)
+            prepared = false
         }
         return .quit
     }
@@ -253,10 +275,16 @@ public final class EventLoop: @unchecked Sendable {
             if waitDepth == 0 { quitting = false }
             condition.unlock()
         }
+        var prepared = false
         while !quitting {
+            if prepareToWait(&prepared) { continue }
             if let deadline, Self.now >= deadline { return false }
-            if fireDueTimer() { continue }
+            if fireDueTimer() {
+                prepared = false
+                continue
+            }
             wait(until: deadline)
+            prepared = false
         }
         return true
     }
