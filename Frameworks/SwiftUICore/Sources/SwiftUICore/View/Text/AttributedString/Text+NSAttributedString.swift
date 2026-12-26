@@ -339,8 +339,8 @@ extension Text.Style {
                 properties.addColor(color)
             }
         }
-        if let encapsulation {
-            attributes[NSTextEncapsulationAttributeName] = encapsulation.resolve(in: environment)
+        if let encapsulation, let name = _textEncapsulationAttributeName(), let resolved = encapsulation.resolve(in: environment) {
+            attributes[name] = resolved
         }
         if !environment.shouldRedactContent, (scale ?? environment.textScale) == .secondary {
             attributes[._textScale] = _kCTTextScaleSecondary
