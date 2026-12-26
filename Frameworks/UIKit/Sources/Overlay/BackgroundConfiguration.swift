@@ -15,6 +15,18 @@ struct _UIShadowValues: Hashable {
   var offset = CoreFoundation.CGSize.zero
   var path: UIBezierPath?
 
+  init() {}
+
+  /// The values of an Objective-C shadow.
+  init(_ shadow: __UIShadowProperties) {
+    (color, opacity, radius, offset, path) = (shadow.color, shadow.opacity, shadow.radius, shadow.offset, shadow.path)
+  }
+
+  /// Gives an Objective-C shadow these values.
+  func give(to shadow: __UIShadowProperties) {
+    (shadow.color, shadow.opacity, shadow.radius, shadow.offset, shadow.path) = (color, opacity, radius, offset, path)
+  }
+
   static func == (a: _UIShadowValues, b: _UIShadowValues) -> Swift.Bool {
     a.color.isEqual(b.color) && a.opacity == b.opacity && a.radius == b.radius && a.offset == b.offset
       && (a.path == nil ? b.path == nil : b.path.map { a.path!.isEqual($0) } ?? false)
@@ -151,9 +163,6 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
   var _strokeTransformerSource: _TransformerSource?
   var _programSetBackgroundColor = false
   var _programSetCornerRadius = false
-  var _edgesAddingLayoutMargins = NSDirectionalRectEdge(rawValue: 0)
-  var _imageContentMode = UIView.ContentMode.scaleToFill
-  var _shadow = _UIShadowValues()
 
   nonisolated(unsafe) private static var _nextTransformerIdentity = 0
 
@@ -288,7 +297,7 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
     return result
   }
 
-  /// A view of the program's own, drawn under everything else.
+  /// A view of the program's own, over the color and the image.
   public var customView: UIView? {
     get { _object.customView }
     set { _mutableObject.customView = newValue }
@@ -308,8 +317,8 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
   }
   /// The edges at which the view's layout margins are added to the insets.
   public var edgesAddingLayoutMarginsToBackgroundInsets: NSDirectionalRectEdge {
-    get { _edgesAddingLayoutMargins }
-    set { _edgesAddingLayoutMargins = newValue }
+    get { _object.edgesAddingLayoutMarginsToBackgroundInsets }
+    set { _mutableObject.edgesAddingLayoutMarginsToBackgroundInsets = newValue }
   }
   /// The fill color; nil for the view's tint.
   public var backgroundColor: UIColor? {
@@ -345,8 +354,8 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
   /// How the image fills the background.
   @available(iOS 15.0, tvOS 15.0, *)
   public var imageContentMode: UIView.ContentMode {
-    get { _imageContentMode }
-    set { _imageContentMode = newValue }
+    get { _object.imageContentMode }
+    set { _mutableObject.imageContentMode = newValue }
   }
   /// The color of the outline; nil for the view's tint.
   public var strokeColor: UIColor? {
@@ -378,8 +387,8 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
   /// The shadow under the background; none to start with.
   @available(iOS 18.0, tvOS 18.0, visionOS 2.0, *)
   public var shadowProperties: UIKit.UIShadowProperties {
-    get { UIShadowProperties(_values: _shadow) }
-    set { _shadow = newValue._values }
+    get { UIShadowProperties(_values: _UIShadowValues(_object.shadowProperties)) }
+    set { newValue._values.give(to: _mutableObject.shadowProperties) }
   }
 
   private static func _same(_ a: NSObject?, _ b: NSObject?) -> Swift.Bool {
@@ -395,11 +404,11 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
   public static func == (a: UIKit.UIBackgroundConfiguration, b: UIKit.UIBackgroundConfiguration) -> Swift.Bool {
     let x = a._object, y = b._object
     return a._style == b._style && x.customView === y.customView && x.cornerRadius == y.cornerRadius
-      && x.backgroundInsets == y.backgroundInsets && a._edgesAddingLayoutMargins == b._edgesAddingLayoutMargins
+      && x.backgroundInsets == y.backgroundInsets && x.edgesAddingLayoutMarginsToBackgroundInsets == y.edgesAddingLayoutMarginsToBackgroundInsets
       && _same(x.backgroundColor, y.backgroundColor) && a._backgroundTransformerSource == b._backgroundTransformerSource
-      && _same(x.visualEffect, y.visualEffect) && _same(x.image, y.image) && a._imageContentMode == b._imageContentMode
+      && _same(x.visualEffect, y.visualEffect) && _same(x.image, y.image) && x.imageContentMode == y.imageContentMode
       && _same(x.strokeColor, y.strokeColor) && a._strokeTransformerSource == b._strokeTransformerSource
-      && x.strokeWidth == y.strokeWidth && x.strokeOutset == y.strokeOutset && a._shadow == b._shadow
+      && x.strokeWidth == y.strokeWidth && x.strokeOutset == y.strokeOutset && x.shadowProperties.isEqual(y.shadowProperties)
   }
   /// Hashes the style and the sizes.
   public func hash(into hasher: inout Swift.Hasher) {
@@ -407,7 +416,7 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
     hasher.combine(_object.cornerRadius)
     hasher.combine(_object.strokeWidth)
     hasher.combine(_object.strokeOutset)
-    hasher.combine(_shadow)
+    hasher.combine(_object.shadowProperties.hash)
   }
   /// The configuration's hash.
   public var hashValue: Swift.Int {
