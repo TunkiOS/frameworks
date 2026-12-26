@@ -195,10 +195,6 @@ NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) NS_SWIFT_UI_ACTOR API_
 @interface UINavigationBar (UIKitDeclared) <NSCoding>
 @end
 
-@interface UINavigationItem (UIKitDeclared)
-@property (nonatomic, strong, readonly, nullable) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource API_AVAILABLE(ios(16.0), macCatalyst(16.0));
-@end
-
 @interface UIPickerView (UIKitDeclared) <NSCoding>
 @end
 
@@ -206,7 +202,6 @@ NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) NS_SWIFT_UI_ACTOR API_
 @end
 
 @interface UIPresentationController (UIKitDeclared) <UIContentContainer, UIFocusEnvironment>
-@property (nonatomic, strong, nullable) UIVisualEffect *backgroundEffect API_AVAILABLE(ios(26.1));
 @end
 
 @interface UIProgressView (UIKitDeclared) <NSCoding>
@@ -243,10 +238,6 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0
 @property (nonatomic, assign) CGFloat opacity API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 @property (nonatomic, copy, nullable) UIBezierPath *path API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 @property (nonatomic, assign) CGFloat radius API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@end
-
-@interface UISheetPresentationControllerDetent (UIKitDeclared)
-@property (nonatomic, strong, nullable) UIVisualEffect *backgroundEffect API_AVAILABLE(ios(26.1));
 @end
 
 @interface UISlider (UIKitDeclared) <NSCoding>
@@ -306,6 +297,13 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UITextI
 
 @interface UIWindow (UIKitDeclared)
 @property (nonatomic, strong, readonly) UILayoutGuide<UILayoutGuideAspectFitting> *safeAreaAspectFitLayoutGuide API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+@end
+
+NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) NS_SWIFT_SENDABLE API_AVAILABLE(ios(18.2), macCatalyst(18.2)) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
+@property (nonatomic, copy, nullable) void (^completionHandler)(void) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, readonly) CGFloat delay API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, readonly) CGFloat duration API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, copy, nullable) void (^progressHandler)(float progress) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @end
 
 #pragma clang diagnostic pop
