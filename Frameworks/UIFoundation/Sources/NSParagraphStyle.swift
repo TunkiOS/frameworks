@@ -260,10 +260,24 @@ extension NSParagraphStyle {
 
     @objc(defaultParagraphStyle) class var `default`: NSParagraphStyle { sharedDefaultStyle }
 
-    /// Right to left for the languages written that way, left to right otherwise.
+    @nonobjc private static func isRightToLeft(_ language: String) -> Bool { Locale.Language(identifier: language).characterDirection == .rightToLeft }
+
+    /// The direction of the user's own text, read once.
+    /// QUIRK: it is right to left when the user's settings turn text that way (`AppleTextDirection`, which the system sets for a
+    /// language written so) and the program is shown in such a language, or in any with `NSForceRightToLeftWritingDirection`; a
+    /// preferred language alone does not decide. What was read first stays for the life of the process. Observed by running a
+    /// program with these settings and languages as arguments on Mac Catalyst 27.0, pinned by runWritingDirectionTests of
+    /// UIKit's tests.
+    @nonobjc private static let userDirection: Int = {
+        let settings = UserDefaults.standard
+        guard settings.bool(forKey: "AppleTextDirection") else { return 0 }
+        return settings.bool(forKey: "NSForceRightToLeftWritingDirection") || isRightToLeft(Bundle.main.preferredLocalizations.first ?? "en") ? 1 : 0
+    }()
+
+    /// Right to left for the languages written that way, left to right otherwise; for no language, the user's own direction.
     @objc(defaultWritingDirectionForLanguage:) class func defaultWritingDirection(forLanguage languageName: String?) -> Int {
-        let language = languageName ?? Locale.preferredLanguages.first ?? "en"
-        return Locale.Language(identifier: language).characterDirection == .rightToLeft ? 1 : 0
+        guard let languageName else { return userDirection }
+        return isRightToLeft(languageName) ? 1 : 0
     }
 
     @objc var lineSpacing: CGFloat { values.lineSpacing }
