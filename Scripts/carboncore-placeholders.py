@@ -11,7 +11,8 @@ list is the i386 one of a 32-bit SDK's CarbonCore stub
 Frameworks/CarbonCore.framework/Versions/A/CarbonCore.tbd, from Mac OS X
 10.13's SDK or earlier), on the machine that runs this: nothing from it is
 stored here but the names in the placeholders. The implemented names are the
-`@c(Name)` exports of the Swift sources.
+`@c(Name)` and `@_cdecl("Name")` exports of the Swift sources, those shared
+with the library for Apple platforms among them.
 
 Each placeholder is `void Name(void)`, which stops the program, until the
 function is written. The file includes no headers, so that no name of the C
@@ -44,7 +45,7 @@ def exports(tbd):
 def implemented():
     names = set()
     for source in SOURCES.glob("*.swift"):
-        names |= set(re.findall(r"@c\((\w+)\)", source.read_text()))
+        names |= set(re.findall(r'@(?:c\(|_cdecl\(")(\w+)"?\)', source.read_text()))
     return names
 
 
