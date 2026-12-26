@@ -133,7 +133,8 @@ compile() {
 
 # link <library> <argument>...: the objects as the dylib macOS installs in
 # /usr/lib/swift, with the information property list Swift's build gives it.
-# A Mac's build links _Builtin_float weakly, for its module.
+# A Mac's build links _Builtin_float weakly, for its module, and signs the
+# library ad hoc, which ld64 does unasked for arm64 alone.
 link() {
     local library=$1 version=${tag#swift-}
     shift
@@ -142,7 +143,7 @@ link() {
         "$swift/stdlib/Info.plist.in" > "$build/$library.plist"
     darwin_clangxx macosx -target "$triple" -isysroot "$sdk" -dynamiclib \
         -install_name "/usr/lib/swift/lib$library.dylib" -Wl,-compatibility_version,1 \
-        -Wl,-dead_strip -Wl,-application_extension \
+        -Wl,-dead_strip -Wl,-application_extension -Wl,-adhoc_codesign \
         "-Wl,-sectcreate,__TEXT,__info_plist,$build/$library.plist" \
         "$@" -L "$libraries" -lswiftCore -Wl,-weak-lswift_Builtin_float -o "$out/lib$library.dylib"
     echo "$out/lib$library.dylib"
