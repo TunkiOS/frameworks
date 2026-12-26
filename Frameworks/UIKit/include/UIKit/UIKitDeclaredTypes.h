@@ -75,9 +75,7 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UILayoutGuide;
 @class UIListContentConfiguration;
 @class UIListContentView;
-@class UIMainMenuSystemConfiguration;
 @class UIMenuElement;
-@class UIMenuSystemFindElementGroupConfiguration;
 @class UINavigationBar;
 @class UIPickerView;
 @class UIPopoverController;
@@ -627,8 +625,6 @@ typedef NS_OPTIONS(NSUInteger, UIAccessibilityDirectTouchOptions) { UIAccessibil
 typedef NS_ENUM(NSInteger, UIAccessibilityExpandedStatus) { UIAccessibilityExpandedStatusUnsupported = 0, UIAccessibilityExpandedStatusExpanded, UIAccessibilityExpandedStatusCollapsed } NS_SWIFT_NAME(UIAccessibility.ExpandedStatus) API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0), watchos(11.0));
 typedef NS_OPTIONS(NSUInteger, UIDirectionalRectEdge) { UIDirectionalRectEdgeNone = 0, UIDirectionalRectEdgeTop = 1 << 0, UIDirectionalRectEdgeLeading = 1 << 1, UIDirectionalRectEdgeBottom = 1 << 2, UIDirectionalRectEdgeTrailing = 1 << 3, UIDirectionalRectEdgeAll = UIDirectionalRectEdgeTop | UIDirectionalRectEdgeLeading | UIDirectionalRectEdgeBottom | UIDirectionalRectEdgeTrailing } API_DEPRECATED_WITH_REPLACEMENT("NSDirectionalRectEdge", ios(13.0, 13.0), watchos(6.0,6.0), tvos(13.0,13.0)) API_UNAVAILABLE(visionos);
 typedef NS_ERROR_ENUM(UIGuidedAccessErrorDomain, UIGuidedAccessErrorCode) { UIGuidedAccessErrorPermissionDenied, UIGuidedAccessErrorFailed = NSIntegerMax } API_AVAILABLE(ios(12.2)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_NAME(UIAccessibility.GuidedAccessError);
-typedef NS_ENUM(NSInteger, UIMenuSystemElementGroupPreference) { UIMenuSystemElementGroupPreferenceAutomatic = 0, UIMenuSystemElementGroupPreferenceRemoved, UIMenuSystemElementGroupPreferenceIncluded, } API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuSystem.ElementGroupPreference) NS_SWIFT_SENDABLE;
-typedef NS_ENUM(NSInteger, UIMenuSystemFindElementGroupConfigurationStyle) { UIMenuSystemFindElementGroupConfigurationStyleAutomatic = 0, UIMenuSystemFindElementGroupConfigurationStyleSearch, UIMenuSystemFindElementGroupConfigurationStyleNonEditableText, UIMenuSystemFindElementGroupConfigurationStyleEditableText, } API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UIMenuSystemFindElementGroupConfiguration.Style) NS_SWIFT_SENDABLE;
 typedef NS_ERROR_ENUM(UISceneErrorDomain, UISceneErrorCode) { UISceneErrorCodeMultipleScenesNotSupported, UISceneErrorCodeRequestDenied, UISceneErrorCodeGeometryRequestUnsupported API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 100, UISceneErrorCodeGeometryRequestDenied API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) } API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UISegmentedControlStyle) { UISegmentedControlStylePlain, UISegmentedControlStyleBordered, UISegmentedControlStyleBar, UISegmentedControlStyleBezeled, } API_DEPRECATED("The segmentedControlStyle property no longer has any effect", ios(2.0, 7.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UILineBreakMode) { UILineBreakModeWordWrap = 0, UILineBreakModeCharacterWrap, UILineBreakModeClip, UILineBreakModeHeadTruncation, UILineBreakModeTailTruncation, UILineBreakModeMiddleTruncation, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
