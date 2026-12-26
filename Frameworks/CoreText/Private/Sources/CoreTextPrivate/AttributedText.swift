@@ -13,7 +13,7 @@ extension SizedFont {
     // QUIRK: lines of the Mac's oldest fonts are a fifth taller than the fonts say. Observed on macOS 27.0.1 in the bounds of
     // lines of 14 fonts at three sizes, and in how far apart a frame puts them; TextLineTests.boundsOfOldFonts pins it.
     public var addedAscent: Double {
-        guard systemRole == nil, typeface.location.isOfSystem, ["Helvetica", "Times", "Courier", "Palatino", "Symbol"].contains(typeface.family) else { return 0 }
+        guard systemRole == nil, typeface.facts.hasTallLines else { return 0 }
         return (ascent + descent) * 0.2
     }
 
@@ -24,7 +24,7 @@ extension SizedFont {
         font.addedAscent = addedAscent
         font.tracking = tracking
         // What stands in for letters of the system's font is tracked, though its own aren't where they are all as wide.
-        font.tracksFallbacks = typeface.tables.postScriptName?.hasPrefix(".SFNS") == true
+        font.tracksFallbacks = typeface.facts.isInterface
         font.fixedAdvance = fixedAdvance
         return font
     }
