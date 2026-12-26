@@ -60,6 +60,7 @@ enum Windows {
         }
         let model = WindowModel(address: object.address, window: window, procID: procID)
         WindowList.shared.add(model)
+        makeViews(ofWindow: model)
         return .success(model)
     }
 }
