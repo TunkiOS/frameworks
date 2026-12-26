@@ -4142,6 +4142,74 @@ int main(int argc, char **argv) {
         DisposeWindow(uncomposited);
         CFRelease(placedWord);
     }
+    {
+        // Views' layout, features and drawing.
+        Rect laidContent = { 100, 100, 300, 400 }, laidPane = { 0, 0, 100, 200 }, laidButton = { 10, 20, 40, 80 };
+        CFStringRef laidWord = CFStringCreateWithCString(NULL, "Laid", kCFStringEncodingUTF8);
+        WindowRef laidOut = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &laidContent, &laidOut);
+        ShowWindow(laidOut);
+        ControlRef pane = NULL, push = NULL, beside = NULL;
+        CreateUserPaneControl(laidOut, &laidPane, kControlSupportsEmbedding, &pane);
+        CreatePushButtonControl(laidOut, &laidButton, laidWord, &push);
+        CreatePushButtonControl(laidOut, &laidButton, laidWord, &beside);
+        HIViewAddSubview(pane, push);
+        HIViewAddSubview(pane, beside);
+        HIViewSetFrame(beside, &(HIRect){ { 120, 50 }, { 40, 20 } });
+        HILayoutInfo layout, readLayout;
+        memset(&layout, 0, sizeof layout);
+        memset(&readLayout, 0, sizeof readLayout);
+        layout.binding.left.kind = kHILayoutBindMin;
+        layout.binding.right.kind = kHILayoutBindMax;
+        HIRect laidFrame = { { 0, 0 }, { 0, 0 } };
+        OSStatus setLayout = HIViewSetLayoutInfo(push, &layout);
+        layout.binding.left.kind = kHILayoutBindMin;
+        layout.binding.right.kind = kHILayoutBindMax;
+        HIViewSetLayoutInfo(pane, &layout);
+        SizeWindow(laidOut, 350, 200, true);
+        HIViewGetFrame(push, &laidFrame);
+        if (setLayout != noError || laidFrame.origin.x != 20 || laidFrame.size.width != 110 || HIViewApplyLayout(push) != noError
+            || HIViewSetLayoutInfo(NULL, &layout) != parameterError || HIViewSetLayoutInfo(push, NULL) != parameterError) {
+            printf("HIViewSetLayoutInfo: a resized window's views are %g wide at %g\n", laidFrame.size.width, laidFrame.origin.x);
+            failures++;
+        }
+        memset(&layout, 0, sizeof layout);
+        layout.binding.top.toView = beside;
+        layout.binding.top.kind = kHILayoutBindBottom;
+        layout.binding.top.offset = 5;
+        layout.scale.x.ratio = 0.5;
+        layout.position.y.toView = beside;
+        layout.position.y.offset = -4;
+        HIViewSetLayoutInfo(push, &layout);
+        HIViewMoveBy(beside, 10, 5);
+        HIViewGetFrame(push, &laidFrame);
+        OSStatus getLayout = HIViewGetLayoutInfo(push, &readLayout);
+        HIViewSuspendLayout(pane);
+        Boolean heldBack = !HIViewIsLayoutActive(push) && HIViewIsLayoutLatentlyActive(push) && !HIViewIsLayoutLatentlyActive(pane);
+        HIViewResumeLayout(pane);
+        if (laidFrame.origin.y != 15 || getLayout != noError || readLayout.binding.top.toView != beside
+            || readLayout.binding.top.kind != kHILayoutBindBottom || readLayout.binding.top.offset != 5 || readLayout.binding.left.toView != NULL
+            || readLayout.scale.x.ratio != 0.5 || readLayout.position.y.toView != beside || readLayout.position.y.offset != -4
+            || !heldBack || !HIViewIsLayoutActive(push) || HIViewIsLayoutLatentlyActive(push) || HIViewSuspendLayout(NULL) != -30599) {
+            printf("HIViewGetLayoutInfo and the like: a view's layout is wrong\n");
+            failures++;
+        }
+        HIViewFeatures features = 0, changed = 0;
+        OSStatus getFeatures = HIViewGetFeatures(push, &features);
+        OSStatus changeFeatures = HIViewChangeFeatures(push, kHIViewFeatureIsOpaque, 0), badFeatures = HIViewChangeFeatures(push, 0xFFFFFFFF, 0);
+        HIViewGetFeatures(push, &changed);
+        OSStatus offStatus = HIViewSetDrawingEnabled(pane, false);
+        Boolean notDrawn = !HIViewIsDrawingEnabled(pane) && !HIViewIsDrawingEnabled(push);
+        HIViewSetDrawingEnabled(pane, true);
+        if (getFeatures != noError || features != kHIViewFeatureInvertsUpDownValueMeaning || changeFeatures != noError
+            || badFeatures != parameterError || changed != (features | kHIViewFeatureIsOpaque) || HIViewGetFeatures(NULL, &features) != -30599
+            || offStatus != noError || !notDrawn || !HIViewIsDrawingEnabled(push) || HIViewIsDrawingEnabled(NULL)) {
+            printf("HIViewGetFeatures and the like: a view's features or drawing are wrong\n");
+            failures++;
+        }
+        DisposeWindow(laidOut);
+        CFRelease(laidWord);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
