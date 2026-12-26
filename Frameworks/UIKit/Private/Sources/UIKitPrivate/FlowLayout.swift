@@ -119,6 +119,20 @@ public struct FlowLayout: Equatable, Sendable {
         contentSize = vertical ? CGSize(width: breadth, height: along) : CGSize(width: along, height: breadth)
     }
 
+    /// Where a section's header goes to stay in view: at the visible top while its section is there, pushed out by
+    /// the section's footer. Values are along the scrolling direction.
+    ///
+    /// QUIRK: observed with footers' on Mac Catalyst 27.0 by pinning both and reading their frames as the view
+    /// scrolled; pinned by `FlowLayoutTests` and runCollectionSizingTests.
+    public static func pinnedHeader(_ natural: CGFloat, depth: CGFloat, visibleStart: CGFloat, footerStart: CGFloat) -> CGFloat {
+        max(natural, min(visibleStart, footerStart - depth))
+    }
+
+    /// Where a section's footer goes to stay in view: at the visible bottom, but not above the end of its header.
+    public static func pinnedFooter(_ natural: CGFloat, depth: CGFloat, visibleEnd: CGFloat, headerEnd: CGFloat) -> CGFloat {
+        min(natural, max(visibleEnd - depth, headerEnd))
+    }
+
     /// The items whose frames meet a rectangle, in order, as section and item.
     public func items(in rect: CGRect) -> [RowPath] {
         var found: [RowPath] = []
