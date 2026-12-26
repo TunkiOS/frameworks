@@ -255,6 +255,7 @@
 #import <UIKit/UITableViewRowAction.h>
 #import <UIKit/UICollectionViewCompositionalLayout.h>
 #import <UIKit/UIDropProposal.h>
+#import <UIKit/UITextDropProposal.h>
 #import <UIKit/UICollectionViewLayoutInvalidationContext.h>
 #import <UIKit/UICollectionViewInteractiveMovement.h>
 #import <UIKit/UIDataSourceTranslating.h>
