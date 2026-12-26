@@ -62,6 +62,8 @@ public final class ControlModel {
     public var settings: [UInt32: [UInt8]] = [:]
     /// A segmented view's segments' images, by their numbers.
     public internal(set) var segmentImages: [Int: ControlContent] = [:]
+    /// Whether a combo box's list is shown now.
+    public var isComboBoxListVisible = false
     /// SetControlProperty's values, kept by creator and tag as a window's
     /// are, with the same result codes.
     public var properties = WindowProperties()
@@ -151,6 +153,7 @@ public final class ControlModel {
         case .disclosureButton: return 0x6469_7362 // 'disb'
         case .roundButton: return 0x726E_6462 // 'rndb'
         case .segmented: return 0x7367_6D74   // 'sgmt'
+        case .comboBox: return 0x6362_6278    // 'cbbx'
         case .userPane, nil: return 0x7570_616E // 'upan'
         // A kind this layer has no code for yet reads as a pane.
         default: return 0x7570_616E
@@ -451,7 +454,7 @@ public enum ControlDataTag {
         if hasFontStyle(kind) { return true }
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
-             .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock, .scrollingText, .listBox:
+             .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock, .scrollingText, .listBox, .comboBox:
             return true
         default:
             return false
@@ -466,6 +469,8 @@ public enum ControlDataTag {
             if tag == cfString { return .pointer }
         case .editText(let isPassword):
             return EditTextTag.shape(of: tag, isPassword: isPassword)
+        case .comboBox:
+            return ComboBoxTag.shape(of: tag)
         case .userPane:
             if UserPane.supports(tag) { return .pointer }
         case .littleArrows:
@@ -553,6 +558,11 @@ public extension ControlModel {
         if part == -1 || part == -2 { return control.bounds }
         guard part != 0 else { return nil }
         let asked = ControlPart(rawValue: part)
+        if case .comboBox = control.kind {
+            let button = control.comboBoxButton
+            if asked == .comboBoxDisclosure { return button }
+            return asked == .editText ? Rect(top: control.bounds.top, left: control.bounds.left, bottom: control.bounds.bottom, right: button.left) : nil
+        }
         if control.isEditText { return asked == .editText ? control.bounds : nil }
         if control.isListBox { return asked == .listBox ? control.bounds : nil }
         if control.isScrollingText {
