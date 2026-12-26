@@ -18,6 +18,7 @@
 
 /* Every function here with a "_f" name takes one of these and the context
  * to call it with, in place of a block. */
-typedef void (*dispatch_function_t)(void *_Nullable context);
+typedef void (*dispatch_function_t)(void *_Nullable context)
+    _SYSROOT_DISPATCH_HIDDEN("use a function type");
 
 #endif
