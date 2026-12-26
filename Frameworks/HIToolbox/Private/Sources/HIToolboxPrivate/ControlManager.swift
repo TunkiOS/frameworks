@@ -65,6 +65,13 @@ public final class ControlModel {
     /// with SetControlData's user pane tags.
     public var pane = UserPane(features: 0)
 
+    /// The program's own definition of the control, nil for a standard one.
+    public internal(set) var custom: CustomControl?
+    /// SetControlDataHandle's handle, an address.
+    public var dataHandle: UInt = 0
+    /// SetControlColorProc's procedure, an address, 0 for none.
+    public var colorProcedure: UInt = 0
+
     /// The program's hit-testing procedure of a user pane, called by
     /// `part(at:)`; the C interface sets it with the pane's 'hitt' tag.
     public var paneHitTest: ((Point) -> Int16)?
@@ -83,8 +90,8 @@ public final class ControlModel {
     }
 
     /// GetControlVariant: the variation code, the definition ID's low four
-    /// bits.
-    public var variant: Int16 { (procID ?? 0) & 0xF }
+    /// bits, or what a control of the program's definition was made with.
+    public var variant: Int16 { custom?.variation ?? (procID ?? 0) & 0xF }
 
     /// GetControlKind's kind: the four-character code of the control's
     /// kind, Apple's signature; a root control is a user pane.
@@ -130,6 +137,11 @@ public final class ControlModel {
     /// kControlKindSignatureApple.
     public static let appleSignature: UInt32 = 0x6170_706C
 
+    /// GetControlKind's two codes. A control with the program's own
+    /// definition has none: both are 0, which is our choice, since the
+    /// reference gives kinds to the standard controls only.
+    public var kindCodes: (signature: UInt32, kind: UInt32) { custom == nil ? (Self.appleSignature, kindCode) : (0, 0) }
+
     /// The highlight state for an inactive control, and for a disabled one.
     public static let inactiveHilite: UInt16 = 255
     public static let disabledHilite: UInt16 = 254
@@ -168,6 +180,9 @@ public final class ControlModel {
         if control.kind == .userPane {
             guard control.bounds.contains(point), let paneHitTest else { return 0 }
             return paneHitTest(point)
+        }
+        if let custom {
+            return Int16(truncatingIfNeeded: custom.tell(ControlDefinitionMessage.test, ControlDefinitionMessage.parameter(point)))
         }
         return control.hitTest(point).rawValue
     }
@@ -301,7 +316,7 @@ public final class ControlRegistry {
         for candidate in drawingOrder(of: window).reversed() {
             let control = candidate.control
             guard control !== root, !candidate.isInsideListBox, control.isVisibleInHierarchy, control.bounds.contains(point) else { continue }
-            let part = control.kind == .userPane ? candidate.part(at: point) : control.hitTest(point).rawValue
+            let part = control.kind == .userPane || candidate.custom != nil ? candidate.part(at: point) : control.hitTest(point).rawValue
             return (candidate, part)
         }
         return nil
@@ -468,7 +483,9 @@ public extension ControlModel {
     /// (1 << 8) for edit text, a clock that can be edited and a list box, a user pane's own that something here acts
     /// on, idle time (1 << 3) for a text box that scrolls itself, and get
     /// region (1 << 17) for all.
+    /// A control of the program's definition has the features that says.
     var features: UInt32 {
+        if let custom { return custom.features ?? 0 }
         var bits: UInt32 = 1 << 17 | paneFeatures
         if control.supportsEmbedding { bits |= 1 << 1 }
         if ControlDataTag.hasTags(control.kind) { bits |= 1 << 6 }

@@ -28,10 +28,16 @@ private typealias PaneDrawProcedure = @convention(c) (OpaquePointer?, Int16) -> 
 
 /// Draws a control in a port: GraphiteControls' look for the standard
 /// kinds, and a user pane's own drawing procedure, called with its
-/// window's QuickDraw port current.
+/// window's QuickDraw port current. A program's own definition draws its
+/// control the same way.
 private func draw(_ model: ControlModel, in port: Graphite2D.Port) {
     // A pop-up button shows its menu's chosen item as the menu is now.
     if model.isPopupButton { model.syncPopup(with: popupMenu(of: model)) }
+    if let custom = model.custom {
+        // The whole control, and only while it is shown.
+        if model.control.isVisibleInHierarchy { custom.tell(ControlDefinitionMessage.draw) }
+        return
+    }
     guard model.control.kind == .userPane else {
         takeWindowFont(for: model)
         model.control.draw(in: port)
@@ -123,6 +129,8 @@ func popupMenu(of model: ControlModel) -> GraphiteMenus.Menu? {
 private func actionProcedure(_ action: UnsafeRawPointer?, of model: ControlModel) -> ActionProcedure? {
     let address = UInt(bitPattern: action)
     let chosen = address == UInt.max ? model.action : address
+    // A control's own action of -1 is its definition's to take.
+    guard chosen != UInt.max else { return nil }
     return UnsafeRawPointer(bitPattern: chosen).map { unsafeBitCast($0, to: ActionProcedure.self) }
 }
 
@@ -130,6 +138,7 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, m
                    _ action: UnsafeRawPointer?) -> Int16 {
     guard let found = model(control), let owner = window(of: found) else { return 0 }
     if let part = trackPane(found, from: start, action) { return part }
+    if let part = trackDefined(found, from: start, modifiers: modifiers, action) { return part }
     let origin = owner.window.uncollapsedContentBounds
     func local(_ point: GraphiteCore.Point) -> GraphiteCore.Point {
         GraphiteCore.Point(v: point.v &- origin.top, h: point.h &- origin.left)
@@ -161,12 +170,14 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, m
         return tracking.part
     }
     let procedure = actionProcedure(action, of: found)
+    let definitionActs = UInt(bitPattern: action) == UInt.max && found.action == UInt.max
     func update(_ due: Int16?) {
         if tracking.needsDrawing {
             redrawControl(found)
             tracking.drew()
         }
         if let due, let procedure { procedure(control, due) }
+        if let due, definitionActs { found.custom?.tell(ControlDefinitionMessage.autoTrack, Int(due)) }
     }
     update(tracking.start())
     let global = GraphiteCore.Point(v: start.v &+ origin.top, h: start.h &+ origin.left)

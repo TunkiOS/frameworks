@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 543 functions declared in the current SDK: those returning `OSStatus`
+- 531 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,239 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,251 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -804,7 +804,26 @@ What a control can be asked:
   column with no rows and no scroll bars; an arrow key moves the selection
   a cell and scrolls to show it.
 
-Not yet written: controls with a program's own definition and the user pane's background procedure.
+- `CreateCustomControl`, and `RegisterControlDefinition` for `NewControl`
+  and `GetNewControl`: controls drawn, hit and tracked by the program's own
+  definition function, which is sent the messages the reference describes
+  for the features it says it has. Its first values come from a collection,
+  whose tags the Control Manager reads before the function is told to
+  initialize the control. `SendControlMessage`, the data handle,
+  `HandleControlSetCursor`, `HandleControlContextualMenuClick`,
+  `HandleControlDragTracking` and `HandleControlDragReceive` go to it too.
+- `SetControlColorProc`, `SetUpControlBackground` and
+  `SetUpControlTextColor`: a control's own color procedure, or the nearest
+  container with a special background (a user pane's background procedure
+  among them), or the window's content color.
+  Our own choices: a registered definition's control has `NewControl`'s
+  arguments even if the collection leaves them out, a control with the
+  program's definition has the kind 0, 0, and a drop on a control that takes
+  none is `dragNotAcceptedErr`.
+
+Not yet written: control definitions that are object classes, those of a
+dialog's 'CNTL' items, the ghost and live feedback messages, `DragControl`,
+and `kControlMsgSubValueChanged`.
 
 A user pane's focus, key, tracking, idle and activation procedures are
 called when it was made with their features, with its window's port

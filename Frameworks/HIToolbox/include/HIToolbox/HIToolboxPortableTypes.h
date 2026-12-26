@@ -610,9 +610,9 @@ extern void SetClip(RgnHandle rgn);
 #endif
 #endif
 
-/// CarbonCore's Resource Manager functions that the 32-bit Window Manager
-/// calls, which the 32-bit CarbonCore library exports: windows made from
-/// resources read them there.
+/// CarbonCore's functions that the 32-bit managers call, which the 32-bit
+/// CarbonCore library exports: windows made from resources read them there,
+/// and controls of a program's own take their first values from collections.
 #if !defined(__LP64__)
 #ifdef __cplusplus
 extern "C" {
@@ -629,6 +629,14 @@ extern Handle NewHandle(long byteCount);
 extern void SetHandleSize(Handle h, long newSize);
 /// Frees a handle and its block.
 extern void DisposeHandle(Handle h);
+/// A new, empty collection.
+extern Collection NewCollection(void);
+/// Frees a collection and its items.
+extern void DisposeCollection(Collection c);
+/// Sets the bytes of the item with a tag and an ID, adding it if need be.
+extern OSErr AddCollectionItem(Collection c, UInt32 tag, SInt32 id, SInt32 itemSize, const void *itemData);
+/// Copies the bytes of a tag's item of an index from 1, or its size alone.
+extern OSErr GetTaggedCollectionItem(Collection c, UInt32 tag, SInt32 whichItem, SInt32 *itemSize, void *itemData);
 #ifdef __cplusplus
 }
 #endif

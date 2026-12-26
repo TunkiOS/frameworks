@@ -21,6 +21,14 @@ private let memoryFullError: Int32 = -108
 // MARK: Windows and their objects
 
 enum Windows {
+    /// Tells QD where a window's port is on the screen, for LocalToGlobal
+    /// and GlobalToLocal; installed with the first port.
+    static let placePorts: Void = {
+        PortOrigins.provider = { port in
+            WindowList.shared.model(withPort: port).map { $0.window.uncollapsedContentBounds.topLeft }
+        }
+    }()
+
     /// The windows' object finalizer, installed with the first window.
     static let setUp: Void = addToolboxObjectFinalizer { address in
         guard let model = WindowList.shared.forget(address) else { return }
@@ -127,6 +135,7 @@ private func port(of model: WindowModel) -> CGrafPtr? {
     guard made == 0, let world else { return model.port == 0 ? nil : CGrafPtr(bitPattern: model.port) }
     if let old = model.portPixels { model.retiredPixels.append(old) }
     model.port = UInt(bitPattern: UnsafeRawPointer(world))
+    _ = Windows.placePorts
     model.portPixels = pixels
     return world
 }

@@ -22,6 +22,8 @@ enum Controls {
     /// The controls' object finalizer, installed with the first control.
     static let setUp: Void = addToolboxObjectFinalizer { address in
         guard let found = ControlRegistry.shared.model(at: address) else { return }
+        tellDefinitions(disposing: ControlRegistry.shared.drawingOrder(from: found))
+        guard controlModel(at: address) === found else { return }
         free(ControlRegistry.shared.remove(found).filter { $0 != address })
         disposeListBox(at: address)
     }
@@ -29,10 +31,14 @@ enum Controls {
     /// A new control in a window, with its object.
     static func make(in window: OpaquePointer?, bounds: GraphiteCore.Rect, kind: GraphiteControls.ControlKind, title: PascalString,
                      procID: Int16? = nil) -> ControlModel? {
+        add(Control(kind: kind, bounds: bounds, title: title), to: window, procID: procID)
+    }
+
+    /// Gives a control an object and puts it in a window.
+    static func add(_ control: GraphiteControls.Control, to window: OpaquePointer?, procID: Int16?) -> ControlModel? {
         _ = setUp
         guard let owner = windowModel(window),
               let object = makeToolboxObject(classIdentifier: "com.apple.HIView") else { return nil }
-        let control = Control(kind: kind, bounds: bounds, title: title)
         let model = ControlModel(address: object.address, window: owner.address, control: control, procID: procID)
         ControlRegistry.shared.add(model)
         return model
@@ -77,12 +83,16 @@ func controlModel(at address: UInt) -> ControlModel? {
 /// Dialog Manager when an item stops being a control.
 func dropControl(at address: UInt) {
     guard let found = ControlRegistry.shared.model(at: address) else { return }
+    tellEmbedder(of: found, added: false)
+    tellDefinitions(disposing: ControlRegistry.shared.drawingOrder(from: found))
+    guard controlModel(at: address) === found else { return }
     Controls.free(ControlRegistry.shared.remove(found))
 }
 
 /// Disposes of a window's controls as the window goes, for the Window
 /// Manager.
 func disposeControls(ofWindow window: UInt) {
+    tellDefinitions(disposing: ControlRegistry.shared.drawingOrder(of: window))
     Controls.free(ControlRegistry.shared.forgetWindow(window))
 }
 
@@ -153,9 +163,14 @@ private func takeInitialValue(resource bytes: [UInt8], _ model: ControlModel) {
 public func newControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ title: UnsafePointer<UInt8>?,
                        _ visible: UInt8, _ value: Int16, _ minimum: Int16, _ maximum: Int16, _ procID: Int16,
                        _ reference: UInt) -> OpaquePointer? {
+    guard let bounds else { return nil }
+    // A definition the program registered comes first.
+    let request = ControlRequest(bounds: rect(bounds.pointee), value: value, isVisible: visible != 0, maximum: maximum,
+                                 minimum: minimum, procID: procID, reference: reference, title: pascal(title))
+    if hasRegisteredDefinition(request) { return pointer(makeRegisteredControl(request, in: window)) }
     // A definition ID of a control definition this Toolbox doesn't have
     // makes no control.
-    guard let bounds, let kind = GraphiteControls.ControlKind(definitionID: procID),
+    guard let kind = GraphiteControls.ControlKind(definitionID: procID),
           let made = Controls.make(in: window, bounds: rect(bounds.pointee), kind: kind, title: pascal(title), procID: procID)
     else { return nil }
     made.control.minimum = Int32(minimum)
@@ -214,6 +229,10 @@ public func createRadioButtonControl(_ window: OpaquePointer?, _ bounds: UnsafeP
 @c(DisposeControl)
 public func disposeControl(_ control: OpaquePointer?) {
     guard let found = model(control) else { return }
+    tellEmbedder(of: found, added: false)
+    tellDefinitions(disposing: ControlRegistry.shared.drawingOrder(from: found))
+    // A definition may have disposed of it.
+    guard model(control) === found else { return }
     // It leaves the screen first, with what is embedded in it.
     if found.control.isVisibleInHierarchy { eraseControl(found) }
     Controls.free(ControlRegistry.shared.remove(found))
@@ -222,6 +241,7 @@ public func disposeControl(_ control: OpaquePointer?) {
 @c(KillControls)
 public func killControls(_ window: OpaquePointer?) {
     guard let owner = windowModel(window) else { return }
+    tellDefinitions(disposing: ControlRegistry.shared.drawingOrder(of: owner.address))
     for each in ControlRegistry.shared.drawingOrder(of: owner.address) where each.control.isVisibleInHierarchy {
         eraseControl(each)
     }
@@ -547,8 +567,12 @@ public func embedControl(_ control: OpaquePointer?, _ container: OpaquePointer?)
     guard let found = model(control), let inside = model(container), found.window == inside.window else {
         return Int16(ControlStatus.unknownControl)
     }
+    // A definition may embed controls as it initializes its own.
+    inside.updateDefinitionFeatures()
+    if inside.control.supportsEmbedding, inside !== found { tellEmbedder(of: found, added: false) }
     do throws(MacError) {
         try ControlRegistry.shared.list(of: found.window).embed(found.control, in: inside.control)
+        tellEmbedder(of: found, added: true)
         return Int16(noError)
     } catch {
         return Int16(error.code)
@@ -558,8 +582,10 @@ public func embedControl(_ control: OpaquePointer?, _ container: OpaquePointer?)
 @c(AutoEmbedControl)
 public func autoEmbedControl(_ control: OpaquePointer?, _ window: OpaquePointer?) -> Int16 {
     guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    tellEmbedder(of: found, added: false)
     do throws(MacError) {
         try ControlRegistry.shared.list(of: found.window).autoEmbed(found.control)
+        tellEmbedder(of: found, added: true)
         return Int16(noError)
     } catch {
         return Int16(error.code)
@@ -624,12 +650,17 @@ public func findControlUnderMouse(_ point: HIToolboxHeaders.Point, _ window: Opa
 }
 
 /// GetControlClickActivation: a standard control has the window come
-/// forward and takes no click that does so.
+/// forward and takes no click that does so; a program's own definition can
+/// answer otherwise.
 @c(GetControlClickActivation)
 public func getControlClickActivation(_ control: OpaquePointer?, _ point: HIToolboxHeaders.Point, _ modifiers: UInt16,
                                       _ output: UnsafeMutablePointer<UInt32>?) -> Int32 {
-    guard model(control) != nil else { return ControlStatus.unknownControl }
+    guard let found = model(control) else { return ControlStatus.unknownControl }
     guard let output else { return parameterError }
+    if let answer = definedClickActivation(of: found, point, modifiers) {
+        output.pointee = answer.result
+        return answer.status
+    }
     output.pointee = 2 // kActivateAndIgnoreClick
     return noError
 }
@@ -640,6 +671,7 @@ public func getControlClickActivation(_ control: OpaquePointer?, _ point: HITool
 public func getControlRegion(_ control: OpaquePointer?, _ part: Int16, _ region: RgnHandle?) -> Int32 {
     guard let found = model(control) else { return ControlStatus.unknownControl }
     guard let region else { return parameterError }
+    if let custom = found.custom { return definedRegion(of: found, custom, part: part, region) }
     if let shape = found.rect(ofPart: part) {
         var bounds = rect(shape)
         RectRgn(region, &bounds)
@@ -651,12 +683,16 @@ public func getControlRegion(_ control: OpaquePointer?, _ part: Int16, _ region:
 
 /// GetBestControlRect: no standard control here works out a best size, so
 /// the control's own rectangle and no baseline, as the call answers then.
+/// A program's own definition may work one out.
 @c(GetBestControlRect)
 public func getBestControlRect(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<HIToolboxHeaders.Rect>?,
                                _ baseline: UnsafeMutablePointer<Int16>?) -> Int16 {
     guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
-    output?.pointee = rect(found.control.bounds)
-    baseline?.pointee = 0
+    let bounds = found.control.bounds, best = definedBestSize(of: found)
+    output?.pointee = rect(best.map {
+        GraphiteCore.Rect(top: bounds.top, left: bounds.left, bottom: bounds.top &+ $0.height, right: bounds.left &+ $0.width)
+    } ?? bounds)
+    baseline?.pointee = best?.baseline ?? 0
     return Int16(noError)
 }
 
@@ -666,7 +702,7 @@ public func getControlFeatures(_ control: OpaquePointer?, _ output: UnsafeMutabl
     guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
     guard let output else { return Int16(parameterError) }
     output.pointee = found.features
-    return Int16(noError)
+    return featuresStatus(of: found)
 }
 
 /// SetControlSupervisor: keeps the embedder. Clicks aren't sent to it:
@@ -827,13 +863,18 @@ public func getControlCommandID(_ control: OpaquePointer?, _ output: UnsafeMutab
 /// GetNewControl: a control from the 'CNTL' resource of an ID, read through
 /// CarbonCore's Resource Manager and GraphiteControls' reading of its
 /// layout. NULL if no open file has it, it is too short, or its definition
-/// ID is not a standard kind's.
+/// ID is neither a standard kind's nor one with a registered definition.
 @c(GetNewControl)
 public func getNewControl(_ id: Int16, _ window: OpaquePointer?) -> OpaquePointer? {
     guard let owner = windowModel(window),
           let handle = HIToolboxHeaders.GetResource(0x434E_544C, id), let block = handle.pointee else { return nil }
     let size = Int(HIToolboxHeaders.GetHandleSize(handle))
     let bytes = UnsafeRawBufferPointer(start: UnsafeRawPointer(block), count: max(size, 0))
+    if let request = ControlRequest(resource: Array(bytes)), hasRegisteredDefinition(request) {
+        guard let made = makeRegisteredControl(request, in: window) else { return nil }
+        redrawControl(made)
+        return pointer(made)
+    }
     guard let control = try? Control.make(bytes: bytes), let kind = control.kind,
           let made = Controls.make(in: window, bounds: control.bounds, kind: kind, title: control.title,
                                    procID: definitionID(resource: Array(bytes)) ?? kind.definitionID) else { return nil }
@@ -880,8 +921,8 @@ public func setControlViewSize(_ control: OpaquePointer?, _ viewSize: Int32) {
 public func getControlKind(_ control: OpaquePointer?, _ output: UnsafeMutableRawPointer?) -> Int32 {
     with(control) { found in
         guard let output else { return parameterError }
-        output.storeBytes(of: ControlModel.appleSignature, as: UInt32.self)
-        output.storeBytes(of: found.kindCode, toByteOffset: 4, as: UInt32.self)
+        output.storeBytes(of: found.kindCodes.signature, as: UInt32.self)
+        output.storeBytes(of: found.kindCodes.kind, toByteOffset: 4, as: UInt32.self)
         return noError
     }
 }
@@ -1474,6 +1515,9 @@ public func setDisclosureTriangleLastValue(_ control: OpaquePointer?, _ value: I
 public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt32, _ size: Int,
                            _ data: UnsafeRawPointer?) -> Int16 {
     guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    if let custom = found.custom {
+        return accessData(of: custom, setting: true, part: part, tag: tag, size: size, UnsafeMutableRawPointer(mutating: data)).status
+    }
     guard found.canSet(tag) else { return Int16(ControlDataTag.notSupported) }
     switch ControlDataTag.shape(of: tag, for: found.control.kind) {
     case .unsupported:
@@ -1553,6 +1597,11 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
 public func getControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt32, _ size: Int,
                            _ buffer: UnsafeMutableRawPointer?, _ actualSize: UnsafeMutablePointer<Int>?) -> Int16 {
     guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    if let custom = found.custom {
+        let answer = accessData(of: custom, setting: false, part: part, tag: tag, size: size, buffer)
+        if answer.status == Int16(noError) { actualSize?.pointee = answer.size }
+        return answer.status
+    }
     guard found.canRead(tag) else { return Int16(ControlDataTag.notSupported) }
     if ControlDataTag.shape(of: tag, for: found.control.kind) == .pointer, size != MemoryLayout<UInt>.size {
         return Int16(ControlDataTag.sizeMismatch)
@@ -1575,6 +1624,12 @@ public func getControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
 public func getControlDataSize(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt32,
                                _ output: UnsafeMutablePointer<Int>?) -> Int16 {
     guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    if let custom = found.custom {
+        // A definition asked with no buffer sets the size only.
+        let answer = accessData(of: custom, setting: false, part: part, tag: tag, size: 0, nil)
+        if answer.status == Int16(noError) { output?.pointee = answer.size }
+        return answer.status
+    }
     switch ControlDataTag.shape(of: tag, for: found.control.kind) {
     case .unsupported: return Int16(ControlDataTag.notSupported)
     case .bytes: output?.pointee = found.control.text.count

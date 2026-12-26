@@ -392,6 +392,103 @@ static ControlPartCode PaneHitTest(ControlRef control, Point where) {
     return where.h < (bounds.left + bounds.right) / 2 ? 1 : 0;
 }
 
+// A program's own control definitions: one that knows every message, and
+// one that knows the classic ones, whose indicator is 10 pixels wide.
+static int knobTold[64];
+static SInt16 knobVariation;
+static SInt32 knobStored, knobActivated;
+static ControlRef knobSub;
+static Rect knobPart = { 5, 5, 15, 15 };
+static SInt32 KnobDefinition(SInt16 varCode, ControlRef control, ControlDefProcMessage message, SInt32 param) {
+    if (message >= 0 && message < 64) knobTold[message]++;
+    knobVariation = varCode;
+    switch (message) {
+    case initCntl: {
+        SInt32 size = sizeof knobStored;
+        if (GetTaggedCollectionItem((Collection)param, 'mine', 1, &size, &knobStored) != 0) knobStored = -1;
+        return knobStored == 99 ? 1234 : 0;
+    }
+    case testCntl: return 77;
+    case kControlMsgTestNewMsgSupport: return kControlSupportsNewMessages;
+    case kControlMsgGetFeatures:
+        return kControlSupportsEmbedding | kControlSupportsFocus | kControlWantsIdle | kControlWantsActivate | kControlHandlesTracking
+            | kControlSupportsDataAccess | kControlHasSpecialBackground | kControlSupportsCalcBestRect | kControlSupportsDragAndDrop
+            | kControlSupportsGetRegion | kControlSupportsSetCursor | kControlSupportsContextualMenus | kControlSupportsClickActivation;
+    case kControlMsgHandleTracking: return ((ControlTrackingPtr)param)->startPt.h + ((ControlTrackingPtr)param)->modifiers;
+    case kControlMsgFocus: return param == kControlFocusNoPart ? 0 : 3;
+    case kControlMsgKeyDown: return ((ControlKeyDownPtr)param)->charCode == 'k' ? 3 : 0;
+    case kControlMsgSetData:
+    case kControlMsgGetData: {
+        ControlDataAccessPtr access = (ControlDataAccessPtr)param;
+        if (access->tag != 'stor' || access->part != 3) return -30581;
+        if (message == kControlMsgSetData) memcpy(&knobStored, access->dataPtr, sizeof knobStored);
+        else if (access->dataPtr) memcpy(access->dataPtr, &knobStored, sizeof knobStored);
+        access->size = sizeof knobStored;
+        return 0;
+    }
+    case kControlMsgActivate: knobActivated = param; return 0;
+    case kControlMsgSetUpBackground: {
+        RGBColor blue = { 0, 0, 0xFFFF };
+        RGBBackColor(&blue);
+        return 0;
+    }
+    case kControlMsgCalcBestRect:
+        ((ControlCalcSizePtr)param)->height = 31;
+        ((ControlCalcSizePtr)param)->width = 32;
+        ((ControlCalcSizePtr)param)->baseLine = -4;
+        return 0;
+    case kControlMsgGetRegion:
+        RectRgn(((ControlGetRegionPtr)param)->region, &knobPart);
+        return 0;
+    case kControlMsgSubControlAdded: knobSub = (ControlRef)param; return 0;
+    case kControlMsgSubControlRemoved: if (knobSub == (ControlRef)param) knobSub = NULL; return 0;
+    case kControlMsgSetCursor: ((ControlSetCursorPtr)param)->cursorWasSet = true; return 0;
+    case kControlMsgContextualMenuClick: ((ControlContextualMenuClickPtr)param)->menuDisplayed = true; return 0;
+    case kControlMsgGetClickActivation: ((ControlClickActivationPtr)param)->result = kActivateAndHandleClick; return 0;
+    case kControlMsgDragEnter: return true;
+    case kControlMsgDragReceive: return 55;
+    default: return 0;
+    }
+}
+static int classicTold[64];
+static SInt32 classicMoved;
+static SInt32 ClassicDefinition(SInt16 varCode, ControlRef control, ControlDefProcMessage message, SInt32 param) {
+    (void)varCode;
+    if (message >= 0 && message < 64) classicTold[message]++;
+    Rect bounds;
+    GetControlBounds(control, &bounds);
+    Rect indicator = { bounds.top, bounds.left, bounds.bottom, bounds.left + 10 };
+    switch (message) {
+    case testCntl: return (SInt16)(param & 0xFFFF) < indicator.right ? kControlIndicatorPart : 40;
+    case calcCntlRgn: RectRgn((RgnHandle)param, &bounds); return 0;
+    case calcThumbRgn: RectRgn((RgnHandle)param, &indicator); return 0;
+    case thumbCntl:
+        ((IndicatorDragConstraintPtr)param)->limitRect = bounds;
+        ((IndicatorDragConstraintPtr)param)->slopRect = bounds;
+        ((IndicatorDragConstraintPtr)param)->axis = hAxisOnly;
+        return 0;
+    case posCntl: classicMoved = param; return 0;
+    default: return 0;
+    }
+}
+static OSStatus KnobValues(const Rect *bounds, SInt16 value, Boolean visible, SInt16 maximum, SInt16 minimum, SInt16 procID,
+                           SRefCon reference, ConstStr255Param title, Collection collection) {
+    (void)bounds; (void)visible; (void)maximum; (void)minimum; (void)reference;
+    SInt32 mine = procID * 10 + title[0], doubled = value * 2;
+    AddCollectionItem(collection, 'mine', 0, sizeof mine, &mine);
+    AddCollectionItem(collection, kControlCollectionTagValue, 0, sizeof doubled, &doubled);
+    return 0;
+}
+static int colorCalls;
+static OSStatus KnobColor(ControlRef control, SInt16 message, SInt16 depth, Boolean isColor) {
+    (void)control; (void)isColor;
+    colorCalls++;
+    if (message != kControlMsgSetUpBackground || depth != 32) return -1;
+    RGBColor red = { 0xFFFF, 0, 0 };
+    RGBBackColor(&red);
+    return 0;
+}
+
 static long ThinFrameDefinition(short varCode, WindowRef window, short message, long param) {
     (void)varCode;
     if (message >= 0 && message < 16) definitionMessages[message]++;
@@ -3477,6 +3574,242 @@ int main(int argc, char **argv) {
         }
         DisposeControl(box);
         DisposeWindow(boxWindow);
+    }
+    {
+        // Controls with the program's own definition.
+        _Static_assert(sizeof(ControlTrackingRec) == 10 && sizeof(ControlKeyDownRec) == 6 && sizeof(ControlDataAccessRec) == 16
+                       && sizeof(ControlCalcSizeRec) == 6 && sizeof(ControlBackgroundRec) == 4 && sizeof(ControlApplyTextColorRec) == 4,
+                       "control definition records");
+        _Static_assert(sizeof(ControlGetRegionRec) == 6 && sizeof(ControlSetCursorRec) == 8 && sizeof(ControlContextualMenuClickRec) == 6
+                       && sizeof(ControlClickActivationRec) == 10 && sizeof(ControlDefSpec) == 8, "control definition records");
+        Rect knobContent = { 100, 100, 300, 400 }, knobBounds = { 10, 10, 40, 110 }, sliderBounds = { 50, 10, 70, 110 };
+        WindowRef knobWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &knobContent, &knobWindow);
+        ShowWindow(knobWindow);
+        ControlRef knobRoot = NULL, knob = NULL, refused = NULL, inside = NULL;
+        CreateRootControl(knobWindow, &knobRoot);
+        ControlDefSpec spec = { kControlDefProcPtr, { .defProc = NewControlDefUPP(KnobDefinition) } };
+        ControlDefSpec classSpec = { kControlDefObjectClass, { .classRef = &spec } };
+        Collection values = NewCollection();
+        SInt32 mine = 99, minimum = -5, maximum = 100000, value = 70000;
+        SInt16 variation = 6;
+        AddCollectionItem(values, 'mine', 0, sizeof mine, &mine);
+        OSStatus knobRefusal = CreateCustomControl(knobWindow, &knobBounds, &spec, values, &refused);
+        UInt16 knobCount = 9;
+        CountSubControls(knobRoot, &knobCount);
+        if (knobRefusal != 1234 || refused || knobCount != 0 || knobTold[dispCntl] != 0
+            || CreateCustomControl(knobWindow, &knobBounds, &classSpec, NULL, &refused) == noError
+            || CreateCustomControl(knobWindow, &knobBounds, NULL, NULL, &refused) != parameterError) {
+            printf("CreateCustomControl: a refused control was made (%d, %d)\n", (int)knobRefusal, knobCount);
+            failures++;
+        }
+        mine = 7;
+        AddCollectionItem(values, 'mine', 0, sizeof mine, &mine);
+        AddCollectionItem(values, kControlCollectionTagMinimum, 0, sizeof minimum, &minimum);
+        AddCollectionItem(values, kControlCollectionTagMaximum, 0, sizeof maximum, &maximum);
+        AddCollectionItem(values, kControlCollectionTagValue, 0, sizeof value, &value);
+        AddCollectionItem(values, kControlCollectionTagVarCode, 0, sizeof variation, &variation);
+        AddCollectionItem(values, kControlCollectionTagTitle, 0, 4, "Knob");
+        OSStatus knobStatus = CreateCustomControl(knobWindow, &knobBounds, &spec, values, &knob);
+        DisposeCollection(values);
+        Str255 knobTitle = { 0 };
+        GetControlTitle(knob, knobTitle);
+        ControlKind knobKind = { 1, 1 };
+        UInt32 knobFeatures = 0;
+        if (knobStatus != noError || !knob || knobStored != 7 || knobVariation != 6 || GetControlVariant(knob) != 6
+            || GetControl32BitValue(knob) != 70000 || GetControl32BitMinimum(knob) != -5 || GetControl32BitMaximum(knob) != 100000
+            || knobTitle[0] != 4 || memcmp(knobTitle + 1, "Knob", 4) != 0
+            || GetControlKind(knob, &knobKind) != noError || knobKind.signature != 0 || knobKind.kind != 0
+            || GetControlFeatures(knob, &knobFeatures) != noError || !(knobFeatures & kControlSupportsDragAndDrop)) {
+            printf("CreateCustomControl: the control is wrong (%d, %ld, %d, %ld)\n", (int)knobStatus, (long)knobStored, knobVariation,
+                   (long)GetControl32BitValue(knob));
+            failures++;
+        }
+        int draws = knobTold[drawCntl];
+        Draw1Control(knob);
+        HideControl(knob);
+        Draw1Control(knob);
+        if (knobTold[drawCntl] != draws + 1) {
+            printf("Draw1Control: a definition was told to draw %d times\n", knobTold[drawCntl] - draws);
+            failures++;
+        }
+        ShowControl(knob);
+        // Finding, tracking, focus, keys, idle time and activation.
+        Point inKnob = { 20, 30 };
+        ControlRef foundKnob = NULL, focused = NULL;
+        ControlPartCode knobFound = FindControl(inKnob, knobWindow, &foundKnob);
+        ControlPartCode knobTracked = HandleControlClick(knob, inKnob, 0x0200, NULL);
+        OSErr knobFocus = SetKeyboardFocus(knobWindow, knob, kControlFocusNextPart);
+        GetKeyboardFocus(knobWindow, &focused);
+        if (knobFound != 77 || foundKnob != knob || TestControl(knob, inKnob) != 77 || knobTracked != 30 + 0x0200
+            || knobFocus != noError || focused != knob || HandleControlKey(knob, 0, 'k', 0) != 3 || HandleControlKey(knob, 0, 'j', 0) != 0) {
+            printf("CreateCustomControl: the part, the tracking or the focus is wrong (%d, %d, %d)\n", knobFound, knobTracked, knobFocus);
+            failures++;
+        }
+        IdleControls(knobWindow);
+        DeactivateControl(knob);
+        SInt32 afterDeactivation = knobActivated;
+        ActivateControl(knob);
+        if (knobTold[kControlMsgIdle] != 1 || knobTold[kControlMsgActivate] != 2 || afterDeactivation != 0 || knobActivated != 1) {
+            printf("IdleControls, ActivateControl: a definition was told %d and %d times\n", knobTold[kControlMsgIdle], knobTold[kControlMsgActivate]);
+            failures++;
+        }
+        // Data, regions, the best size and the other records.
+        SInt32 stored = 4321, readStored = 0;
+        Size storedSize = 0, askedSize = 0;
+        if (SetControlData(knob, 3, 'stor', sizeof stored, &stored) != noError || knobStored != 4321
+            || GetControlDataSize(knob, 3, 'stor', &askedSize) != noError || askedSize != sizeof stored
+            || GetControlData(knob, 3, 'stor', sizeof readStored, &readStored, &storedSize) != noError || readStored != 4321
+            || storedSize != sizeof stored || SetControlData(knob, 0, 'none', sizeof stored, &stored) != -30581) {
+            printf("SetControlData: a definition's data did not round-trip\n");
+            failures++;
+        }
+        RgnHandle knobRegion = NewRgn();
+        Rect partBounds = { 0, 0, 0, 0 }, bestBounds = { 0, 0, 0, 0 };
+        SInt16 bestBaseline = 0;
+        OSStatus regionStatus = GetControlRegion(knob, 12, knobRegion);
+        GetRegionBounds(knobRegion, &partBounds);
+        GetBestControlRect(knob, &bestBounds, &bestBaseline);
+        if (regionStatus != noError || partBounds.top != 5 || partBounds.right != 15 || bestBounds.top != 10 || bestBounds.left != 10
+            || bestBounds.bottom != 41 || bestBounds.right != 42 || bestBaseline != -4) {
+            printf("GetControlRegion, GetBestControlRect: a definition's answer is wrong\n");
+            failures++;
+        }
+        Boolean cursorSet = false, menuShown = false, likesDrag = true, receivedLikes = false;
+        ClickActivationResult activation = 0;
+        OSStatus unlikedStatus = HandleControlDragTracking(knob, kDragTrackingEnterControl, NULL, &likesDrag);
+        SetControlDragTrackingEnabled(knob, true);
+        HandleControlDragTracking(knob, kDragTrackingEnterControl, NULL, &receivedLikes);
+        if (HandleControlSetCursor(knob, inKnob, 0, &cursorSet) != noError || !cursorSet
+            || HandleControlContextualMenuClick(knob, inKnob, &menuShown) != noError || !menuShown
+            || GetControlClickActivation(knob, inKnob, 0, &activation) != noError || activation != kActivateAndHandleClick
+            || unlikedStatus != noError || likesDrag || !receivedLikes || HandleControlDragReceive(knob, NULL) != 55
+            || HandleControlSetCursor(NULL, inKnob, 0, &cursorSet) != -30584 || cursorSet) {
+            printf("HandleControlSetCursor and the like: a definition's answer is wrong\n");
+            failures++;
+        }
+        int messagesBefore = knobTold[60];
+        SInt32 sent = SendControlMessage(knob, testCntl, NULL);
+        SendControlMessage(knob, 60, NULL);
+        Handle knobHandle = NewHandle(4);
+        SetControlDataHandle(knob, knobHandle);
+        if (sent != 77 || knobTold[60] != messagesBefore + 1 || SendControlMessage(knobRoot, testCntl, NULL) != 0
+            || GetControlDataHandle(knob) != knobHandle || GetControlDataHandle(knobRoot) != NULL) {
+            printf("SendControlMessage, SetControlDataHandle: the control is wrong\n");
+            failures++;
+        }
+        DisposeHandle(knobHandle);
+        // Embedding, and the colors it sets up for what is inside.
+        Rect insideBounds = { 15, 20, 35, 60 };
+        inside = NewControl(knobWindow, &insideBounds, (ConstStr255Param)"\0", true, 0, 0, 1, pushButProc, 0);
+        CGrafPtr savedPort = NULL;
+        GetPort(&savedPort);
+        SetPort(GetWindowPort(knobWindow));
+        RGBColor behind = { 1, 1, 1 }, plain = { 1, 1, 1 }, byProc = { 1, 1, 1 };
+        SetUpControlBackground(inside, 32, true);
+        GetBackColor(&plain);
+        OSErr embedStatus = EmbedControl(inside, knob);
+        SetUpControlBackground(inside, 32, true);
+        GetBackColor(&behind);
+        ControlRef embedded = knobSub;
+        SetControlColorProc(inside, NewControlColorUPP(KnobColor));
+        SetUpControlBackground(inside, 32, true);
+        GetBackColor(&byProc);
+        OSErr textColorStatus = SetUpControlTextColor(inside, 32, true);
+        if (embedStatus != noError || embedded != inside || plain.red != 0xFFFF || behind.red != 0 || behind.blue != 0xFFFF
+            || byProc.red != 0xFFFF || byProc.blue != 0 || textColorStatus != noError || colorCalls != 2
+            || knobTold[kControlMsgApplyTextColor] != 1 || SetControlColorProc(NULL, NULL) != -30599
+            || SetUpControlBackground(NULL, 32, true) != -30599) {
+            printf("SetUpControlBackground: the colors are wrong (%d, %x, %x, %x, %d)\n", embedStatus, plain.red, behind.blue,
+                   byProc.red, colorCalls);
+            failures++;
+        }
+        // A window's port converts to and from where the window is.
+        Point converted = { 10, 20 };
+        LocalToGlobal(&converted);
+        MoveWindow(knobWindow, 150, 160, false);
+        Point movedPoint = converted;
+        GlobalToLocal(&movedPoint);
+        MoveWindow(knobWindow, 100, 100, false);
+        if (converted.v != 110 || converted.h != 120 || movedPoint.v != -50 || movedPoint.h != -30) {
+            printf("LocalToGlobal: a window's point is (%d, %d), then (%d, %d)\n", converted.v, converted.h, movedPoint.v, movedPoint.h);
+            failures++;
+        }
+        SetPort(savedPort);
+        DisposeControl(inside);
+        if (knobSub != NULL || knobTold[kControlMsgSubControlRemoved] != 1) {
+            printf("DisposeControl: a container's definition was not told of its control\n");
+            failures++;
+        }
+        DisposeControl(knob);
+        if (knobTold[dispCntl] != 1 || IsValidControlHandle(knob)) {
+            printf("DisposeControl: a definition was told %d times\n", knobTold[dispCntl]);
+            failures++;
+        }
+        // Registered definitions, for NewControl and a 'CNTL' resource.
+        OSStatus registered = RegisterControlDefinition(200, &spec, NewControlCNTLToCollectionUPP(KnobValues));
+        ControlRef fromID = NewControl(knobWindow, &knobBounds, (ConstStr255Param)"\2Hi", false, 4, 1, 50, 200 * 16 + 2, (SRefCon)31);
+        if (registered != noError || !fromID || knobStored != (200 * 16 + 2) * 10 + 2 || GetControlVariant(fromID) != 2
+            || GetControlValue(fromID) != 8 || GetControlMaximum(fromID) != 50 || GetControlReference(fromID) != (SRefCon)31
+            || IsControlVisible(fromID)) {
+            printf("RegisterControlDefinition: NewControl's control is wrong (%d, %ld, %d)\n", (int)registered, (long)knobStored,
+                   GetControlValue(fromID));
+            failures++;
+        }
+        Handle knobResource = GetResource('CNTL', 128);
+        if (knobResource && *knobResource) {
+            unsigned char kept[18];
+            memcpy(kept, *knobResource, sizeof kept);
+            put16((unsigned char *)*knobResource + 16, 200 * 16 + 5);
+            ControlRef fromFile = GetNewControl(128, knobWindow);
+            if (!fromFile || GetControlVariant(fromFile) != 5 || GetControlReference(fromFile) != (SRefCon)9) {
+                printf("GetNewControl: a registered definition's control is wrong\n");
+                failures++;
+            }
+            memcpy(*knobResource, kept, sizeof kept);
+        }
+        RegisterControlDefinition(200, NULL, NULL);
+        if (NewControl(knobWindow, &knobBounds, (ConstStr255Param)"\0", true, 0, 0, 1, 200 * 16, 0) != NULL) {
+            printf("RegisterControlDefinition: a forgotten definition made a control\n");
+            failures++;
+        }
+        // One that knows the classic messages only: its parts act while
+        // held, and its indicator is dragged by its constraints.
+        ControlRef classic = NULL;
+        ControlDefSpec classicSpec = { kControlDefProcPtr, { .defProc = NewControlDefUPP(ClassicDefinition) } };
+        CreateCustomControl(knobWindow, &sliderBounds, &classicSpec, NULL, &classic);
+        UInt32 noFeatures = 1;
+        Point inPart = { 60, 60 }, inIndicator = { 60, 12 };
+        SetControlAction(classic, (ControlActionUPP)-1L);
+        ControlPartCode classicPart = TrackControl(classic, inPart, (ControlActionUPP)-1L);
+        if (GetControlFeatures(classic, &noFeatures) != -30580 || classicPart != 40 || classicTold[autoTrack] < 1) {
+            printf("TrackControl: a classic definition's part is wrong (%d, %d)\n", classicPart, classicTold[autoTrack]);
+            failures++;
+        }
+        HIPoint release = { 100 + 32, 100 + 65 };
+        EventRef mouseUp = NULL;
+        CreateEvent(NULL, kEventClassMouse, kEventMouseUp, 0, 0, &mouseUp);
+        SetEventParameter(mouseUp, kEventParamMouseLocation, typeHIPoint, sizeof release, &release);
+        PostEventToQueue(GetMainEventQueue(), mouseUp, kEventPriorityStandard);
+        ControlPartCode dragged = TrackControl(classic, inIndicator, NULL);
+        ReleaseEvent(mouseUp);
+        if (dragged != kControlIndicatorPart || classicTold[dragCntl] != 1 || classicTold[thumbCntl] != 1 || classicMoved != 20) {
+            printf("TrackControl: an indicator was dragged by %lx (part %d)\n", (unsigned long)classicMoved, dragged);
+            failures++;
+        }
+        GetControlRegion(classic, kControlIndicatorPart, knobRegion);
+        GetRegionBounds(knobRegion, &partBounds);
+        if (partBounds.left != 10 || partBounds.right != 20 || partBounds.top != 50) {
+            printf("GetControlRegion: a classic definition's indicator is wrong\n");
+            failures++;
+        }
+        DisposeRgn(knobRegion);
+        int knobsGone = knobTold[dispCntl];
+        DisposeWindow(knobWindow);
+        if (classicTold[dispCntl] != 1 || knobTold[dispCntl] != knobsGone + 2) {
+            printf("DisposeWindow: definitions were told %d and %d times\n", classicTold[dispCntl], knobTold[dispCntl] - knobsGone);
+            failures++;
+        }
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");

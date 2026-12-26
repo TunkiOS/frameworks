@@ -958,6 +958,364 @@ extern void SetControlPopupMenuID(ControlRef control, short menuID);
 /// Makes a control that shows an icon.
 extern OSStatus CreateIconControl(WindowRef inWindow, const Rect *inBoundsRect, const ControlButtonContentInfo *inIconContent, Boolean inDontTrack, ControlRef *outControl);
 
+/// The messages a control definition function is sent.
+enum {
+    /// Draw the control, or the part in the parameter's low word.
+    drawCntl = 0,
+    /// Answer the part a point is in, v in the parameter's high word.
+    testCntl = 1,
+    /// Work out a region, on 24-bit systems.
+    calcCRgns = 2,
+    /// Set the control up, from the collection in the parameter; the result is a status.
+    initCntl = 3,
+    /// The control is going.
+    dispCntl = 4,
+    /// Move the indicator by an offset, v in the high word.
+    posCntl = 5,
+    /// Fill in how the indicator may be dragged.
+    thumbCntl = 6,
+    /// Drag the control or its indicator; 0 leaves it to the Control Manager.
+    dragCntl = 7,
+    /// Act for a part held down.
+    autoTrack = 8,
+    /// Work out the control's region.
+    calcCntlRgn = 10,
+    /// Work out the indicator's region.
+    calcThumbRgn = 11,
+    /// Draw the indicator's outline.
+    drawThumbOutline = 12,
+    /// Draw a ghost of the indicator.
+    kControlMsgDrawGhost = 13,
+    /// Work out the best size, in a ControlCalcSizeRec.
+    kControlMsgCalcBestRect = 14,
+    /// Follow the mouse, from a ControlTrackingRec; the result is the part.
+    kControlMsgHandleTracking = 15,
+    /// Move the keyboard focus to a part; the result is the part that has it.
+    kControlMsgFocus = 16,
+    /// Take a key, from a ControlKeyDownRec.
+    kControlMsgKeyDown = 17,
+    /// Use idle time.
+    kControlMsgIdle = 18,
+    /// Answer the feature bits.
+    kControlMsgGetFeatures = 19,
+    /// Take data, from a ControlDataAccessRec.
+    kControlMsgSetData = 20,
+    /// Give data, in a ControlDataAccessRec.
+    kControlMsgGetData = 21,
+    /// The control is about to be activated (1) or deactivated (0).
+    kControlMsgActivate = 22,
+    /// Set the port's background up for a control inside.
+    kControlMsgSetUpBackground = 23,
+    /// Work the value out from the indicator's region.
+    kControlMsgCalcValueFromPos = 26,
+    /// Answer kControlSupportsNewMessages to be sent these messages.
+    kControlMsgTestNewMsgSupport = 27,
+    /// An embedded control's value changed.
+    kControlMsgSubValueChanged = 25,
+    /// A control was embedded.
+    kControlMsgSubControlAdded = 28,
+    /// An embedded control is about to leave.
+    kControlMsgSubControlRemoved = 29,
+    /// Set the port's text color up for a control inside.
+    kControlMsgApplyTextColor = 30,
+    /// Give a part's region, in a ControlGetRegionRec.
+    kControlMsgGetRegion = 31,
+    /// Store the control in a collection.
+    kControlMsgFlatten = 32,
+    /// Set the cursor, from a ControlSetCursorRec.
+    kControlMsgSetCursor = 33,
+    /// A drag came over the control; the result is whether it can take it.
+    kControlMsgDragEnter = 38,
+    /// The drag left.
+    kControlMsgDragLeave = 39,
+    /// The drag moved in the control.
+    kControlMsgDragWithin = 40,
+    /// The drag was dropped; the result is a status.
+    kControlMsgDragReceive = 41,
+    /// Print what helps debugging.
+    kControlMsgDisplayDebugInfo = 46,
+    /// Show a contextual menu, from a ControlContextualMenuClickRec.
+    kControlMsgContextualMenuClick = 47,
+    /// Say what a click that activates does, in a ControlClickActivationRec.
+    kControlMsgGetClickActivation = 48,
+};
+
+/// A message to a control definition function.
+typedef SInt16 ControlDefProcMessage;
+
+/// What dragCntl is to drag.
+enum {
+    /// The whole control.
+    kDragControlEntireControl = 0,
+    /// Its indicator.
+    kDragControlIndicator = 1,
+};
+
+/// What a definition that knows the later messages answers.
+enum {
+    /// The answer to kControlMsgTestNewMsgSupport.
+    kControlSupportsNewMessages = ' ok ',
+};
+
+#pragma pack(push, 2)
+/// Where and how tracking starts.
+struct ControlTrackingRec {
+    /// Where the mouse went down.
+    Point startPt;
+    /// The modifier keys.
+    EventModifiers modifiers;
+    /// TrackControl's action procedure.
+    ControlActionUPP action;
+};
+#pragma pack(pop)
+
+/// The record's type.
+typedef struct ControlTrackingRec ControlTrackingRec;
+
+/// A pointer to the record.
+typedef ControlTrackingRec *ControlTrackingPtr;
+
+#pragma pack(push, 2)
+/// A key for a control.
+struct ControlKeyDownRec {
+    /// The modifier keys.
+    EventModifiers modifiers;
+    /// The key.
+    SInt16 keyCode;
+    /// Its character.
+    SInt16 charCode;
+};
+#pragma pack(pop)
+
+/// The record's type.
+typedef struct ControlKeyDownRec ControlKeyDownRec;
+
+/// A pointer to the record.
+typedef ControlKeyDownRec *ControlKeyDownPtr;
+
+#pragma pack(push, 2)
+/// SetControlData's and GetControlData's arguments.
+struct ControlDataAccessRec {
+    /// Which data.
+    ResType tag;
+    /// The part it is for.
+    ResType part;
+    /// The data's size.
+    Size size;
+    /// The data, or where it goes.
+    Ptr dataPtr;
+};
+#pragma pack(pop)
+
+/// The record's type.
+typedef struct ControlDataAccessRec ControlDataAccessRec;
+
+/// A pointer to the record.
+typedef ControlDataAccessRec *ControlDataAccessPtr;
+
+#pragma pack(push, 2)
+/// A control's best size.
+struct ControlCalcSizeRec {
+    /// The height.
+    SInt16 height;
+    /// The width.
+    SInt16 width;
+    /// From the bottom to the text's baseline.
+    SInt16 baseLine;
+};
+#pragma pack(pop)
+
+/// The record's type.
+typedef struct ControlCalcSizeRec ControlCalcSizeRec;
+
+/// A pointer to the record.
+typedef ControlCalcSizeRec *ControlCalcSizePtr;
+
+#pragma pack(push, 2)
+/// The device a background is set up for.
+struct ControlBackgroundRec {
+    /// Its depth.
+    SInt16 depth;
+    /// Whether it has color.
+    Boolean colorDevice;
+};
+#pragma pack(pop)
+
+/// The record's type.
+typedef struct ControlBackgroundRec ControlBackgroundRec;
+
+/// A pointer to the record.
+typedef ControlBackgroundRec *ControlBackgroundPtr;
+
+#pragma pack(push, 2)
+/// The device a text color is set up for.
+struct ControlApplyTextColorRec {
+    /// Its depth.
+    SInt16 depth;
+    /// Whether it has color.
+    Boolean colorDevice;
+    /// Whether the control with the text is active.
+    Boolean active;
+};
+#pragma pack(pop)
+
+/// The record's type.
+typedef struct ControlApplyTextColorRec ControlApplyTextColorRec;
+
+/// A pointer to the record.
+typedef ControlApplyTextColorRec *ControlApplyTextColorPtr;
+
+#pragma pack(push, 2)
+/// A part whose region is asked for.
+struct ControlGetRegionRec {
+    /// The region to set.
+    RgnHandle region;
+    /// The part.
+    ControlPartCode part;
+};
+#pragma pack(pop)
+
+/// The record's type.
+typedef struct ControlGetRegionRec ControlGetRegionRec;
+
+/// A pointer to the record.
+typedef ControlGetRegionRec *ControlGetRegionPtr;
+
+#pragma pack(push, 2)
+/// Where the cursor is over a control.
+struct ControlSetCursorRec {
+    /// The point, in the window.
+    Point localPoint;
+    /// The modifier keys.
+    EventModifiers modifiers;
+    /// Set by the definition: whether it set the cursor.
+    Boolean cursorWasSet;
+};
+#pragma pack(pop)
+
+/// The record's type.
+typedef struct ControlSetCursorRec ControlSetCursorRec;
+
+/// A pointer to the record.
+typedef ControlSetCursorRec *ControlSetCursorPtr;
+
+#pragma pack(push, 2)
+/// A contextual menu click.
+struct ControlContextualMenuClickRec {
+    /// The point, in the window.
+    Point localPoint;
+    /// Set by the definition: whether it showed a menu.
+    Boolean menuDisplayed;
+};
+#pragma pack(pop)
+
+/// The record's type.
+typedef struct ControlContextualMenuClickRec ControlContextualMenuClickRec;
+
+/// A pointer to the record.
+typedef ControlContextualMenuClickRec *ControlContextualMenuClickPtr;
+
+#pragma pack(push, 2)
+/// A click that would activate the window.
+struct ControlClickActivationRec {
+    /// The point, in the window.
+    Point localPoint;
+    /// The modifier keys.
+    EventModifiers modifiers;
+    /// Set by the definition: what the click does.
+    ClickActivationResult result;
+};
+#pragma pack(pop)
+
+/// The record's type.
+typedef struct ControlClickActivationRec ControlClickActivationRec;
+
+/// A pointer to the record.
+typedef ControlClickActivationRec *ControlClickActivationPtr;
+
+/// A control definition function: the variation code, the control, a message and its parameter.
+typedef SInt32 (*ControlDefProcPtr)(SInt16, ControlRef, ControlDefProcMessage, SInt32);
+
+/// A universal procedure pointer to a control definition function.
+typedef ControlDefProcPtr ControlDefUPP;
+
+/// What a ControlDefSpec holds.
+enum {
+    /// A function.
+    kControlDefProcPtr = 0,
+    /// An object class.
+    kControlDefObjectClass = 1,
+};
+
+/// What a ControlDefSpec holds.
+typedef UInt32 ControlDefType;
+
+#pragma pack(push, 2)
+/// A program's own control definition.
+struct ControlDefSpec {
+    /// Which member of the union is used.
+    ControlDefType defType;
+    /// The definition.
+    union {
+        /// The function.
+        ControlDefUPP defProc;
+        /// The class.
+        void *classRef;
+    } u;
+};
+#pragma pack(pop)
+
+/// The record's type.
+typedef struct ControlDefSpec ControlDefSpec;
+
+/// Makes a control with a program's own definition, whose first values a collection holds.
+extern OSStatus CreateCustomControl(WindowRef owningWindow, const Rect *contBounds, const ControlDefSpec *def, Collection initData, ControlRef *outControl);
+
+/// Fills a collection in from NewControl's rectangle, value, visible state, maximum, minimum, definition ID, reference and title.
+typedef OSStatus (*ControlCNTLToCollectionProcPtr)(const Rect *, SInt16, Boolean, SInt16, SInt16, SInt16, SRefCon, ConstStr255Param, Collection);
+
+/// A universal procedure pointer to such a function.
+typedef ControlCNTLToCollectionProcPtr ControlCNTLToCollectionUPP;
+
+/// Sets the definition NewControl uses for a definition ID's resource; NULL forgets it.
+extern OSStatus RegisterControlDefinition(SInt16 inCDEFResID, const ControlDefSpec *inControlDef, ControlCNTLToCollectionUPP inConversionProc);
+
+/// Sets the current port's background up for erasing a control.
+extern OSErr SetUpControlBackground(ControlRef inControl, SInt16 inDepth, Boolean inIsColorDevice);
+
+/// Sets the current port's text color up for a control.
+extern OSErr SetUpControlTextColor(ControlRef inControl, SInt16 inDepth, Boolean inIsColorDevice);
+
+/// Sets a control's colors up: the control, the message asked, the depth and whether there is color.
+typedef OSStatus (*ControlColorProcPtr)(ControlRef, SInt16, SInt16, Boolean);
+
+/// A universal procedure pointer to such a function.
+typedef ControlColorProcPtr ControlColorUPP;
+
+/// Sets the function that sets a control's colors up; NULL removes it.
+extern OSStatus SetControlColorProc(ControlRef inControl, ControlColorUPP inProc);
+
+/// Lets a control show a contextual menu for a click.
+extern OSStatus HandleControlContextualMenuClick(ControlRef inControl, Point inWhere, Boolean *menuDisplayed);
+
+/// Lets a control set the cursor.
+extern OSStatus HandleControlSetCursor(ControlRef control, Point localPoint, EventModifiers modifiers, Boolean *cursorWasSet);
+
+/// Sends a message to a control's own definition function.
+extern SInt32 SendControlMessage(ControlRef inControl, SInt16 inMessage, void *inParam);
+
+/// Tells a control of a drag over it, and reads whether it can take it.
+extern OSStatus HandleControlDragTracking(ControlRef inControl, DragTrackingMessage inMessage, DragReference inDrag, Boolean *outLikesDrag);
+
+/// Gives a control a drag dropped on it.
+extern OSStatus HandleControlDragReceive(ControlRef inControl, DragReference inDrag);
+
+/// Reads the handle a control's definition keeps its data in.
+extern Handle GetControlDataHandle(ControlRef control);
+
+/// Sets the handle a control's definition keeps its data in.
+extern void SetControlDataHandle(ControlRef control, Handle dataHandle);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
