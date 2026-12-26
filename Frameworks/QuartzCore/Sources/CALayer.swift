@@ -43,6 +43,7 @@ final class LayerState {
     var allowsGroupOpacity = true
     var backgroundColor: CGColor?
     var cornerRadius: CGFloat = 0
+    var cornerRadii = CACornerRadii()
     var maskedCorners: CACornerMask = [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner]
     var cornerCurve = CALayerCornerCurve(rawValue: "circular")
     var borderWidth: CGFloat = 0
@@ -115,6 +116,7 @@ final class LayerState {
         edgeAntialiasingMask = other.edgeAntialiasingMask; allowsEdgeAntialiasing = other.allowsEdgeAntialiasing
         allowsGroupOpacity = other.allowsGroupOpacity
         backgroundColor = other.backgroundColor; cornerRadius = other.cornerRadius
+        cornerRadii = other.cornerRadii
         maskedCorners = other.maskedCorners; cornerCurve = other.cornerCurve
         borderWidth = other.borderWidth; borderColor = other.borderColor; opacity = other.opacity
         compositingFilter = other.compositingFilter; filters = other.filters
@@ -683,6 +685,16 @@ extension CALayer {
     @objc var cornerCurve: CALayerCornerCurve {
         get { state.cornerCurve }
         set { assign("cornerCurve", \.cornerCurve, newValue) }
+    }
+
+    /// A radius for each corner, which takes the place of the one for all once one is set.
+    @objc var cornerRadii: CACornerRadii {
+        get { state.cornerRadii }
+        set {
+            assign("cornerRadii", \.cornerRadii, newValue, equal: {
+                $0.minXMinY == $1.minXMinY && $0.maxXMinY == $1.maxXMinY && $0.minXMaxY == $1.minXMaxY && $0.maxXMaxY == $1.maxXMaxY
+            })
+        }
     }
 
     /// The width of the border.
@@ -1484,28 +1496,38 @@ extension CALayer {
 
     /// Draws the layer and its sublayers into the context; see the header.
     @objc(renderInContext:) func render(in ctx: CGContext) {
-        let shown = presentation() ?? self
-        shown.renderTree(in: ctx, original: self, base: ctx.ctm)
+        let moment = CALayerMoment.now(), shown = moment.shown(self)
+        let base = ctx.ctm
+        let scene = CABackdropScene.begin(root: self, context: ctx) { again, scene in
+            shown.renderTree(in: again, original: self, base: again.ctm, moment: moment, scene: scene)
+        }
+        shown.renderTree(in: ctx, original: self, base: base, moment: moment, scene: scene)
     }
 
     /// Draws this layer's values, then its sublayers placed by their transforms, with its opacity, shadow and mask on the whole.
-    @nonobjc final func renderTree(in ctx: CGContext, original: CALayer, base: CGAffineTransform) {
-        guard !state.hidden, state.opacity > 0 else { return }
-        let bounds = state.bounds
+    /// `moment` has what the layers in it show, and `instance` says which copy of a replicator's sublayer this is.
+    /// `scene` is asked for what is behind layers that show it, and says when a pass made for one is over.
+    @nonobjc final func renderTree(in ctx: CGContext, original: CALayer, base: CGAffineTransform, moment: CALayerMoment,
+                                   instance: Int = 0, scene: CABackdropScene? = nil) {
+        guard !state.hidden, state.opacity > 0, scene?.enter(original, instance: instance) != false else { return }
+        defer { scene?.leave() }
         ctx.saveGState()
         defer { ctx.restoreGState() }
-        let radius = min(state.cornerRadius, min(bounds.width, bounds.height) / 2)
-        let outline = CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil)
-        composite(in: ctx, base: base, outline: outline, model: original) {
-            renderOwnTree(in: ctx, original: original, base: base, radius: radius, outline: outline)
+        let outline = _compatOutline(in: state.bounds, inset: 0)
+        composite(in: ctx, base: base, outline: outline, model: original, moment: moment, asWhole: scene?.leadsToEnd != true) {
+            let filtered = scene?.draw(self, model: original, in: ctx) { inner in
+                renderOwnTree(in: inner, original: original, base: base, outline: outline, moment: moment, scene: scene)
+            }
+            if filtered != true { renderOwnTree(in: ctx, original: original, base: base, outline: outline, moment: moment, scene: scene) }
         }
     }
 
     /// Draws the layer's background, contents, sublayers and border.
     @nonobjc private final func renderOwnTree(in ctx: CGContext, original: CALayer, base: CGAffineTransform,
-                                              radius: CGFloat, outline: CGPath) {
+                                              outline: CGPath, moment: CALayerMoment, scene: CABackdropScene?) {
         let bounds = state.bounds
-        if let color = state.backgroundColor {
+        let showsBackdrop = (self as? CABackdropLayer).flatMap { scene?.drawBackdrop(of: $0, model: original, outline: outline, in: ctx) } == true
+        if !showsBackdrop, let color = state.backgroundColor {
             ctx.setFillColor(color)
             ctx.addPath(outline)
             ctx.fillPath()
@@ -1533,16 +1555,16 @@ extension CALayer {
                 .concatenating(CGAffineTransform(translationX: anchor.x, y: anchor.y))
         }
         var instance = CGAffineTransform.identity
-        for _ in 0..<copies {
-            for (_, child) in children {
+        for copy in 0..<copies {
+            for (_, child) in children where scene?.hasEnded != true {
                 ctx.saveGState()
-                let shown = child.presentation() ?? child
+                let shown = moment.shown(child)
                 if shown.state.transform.isPlanar {
                     ctx.concatenate(child.ownMatrix.concatenating(sublayerMatrix).concatenating(instance))
-                    shown.renderTree(in: ctx, original: child, base: base)
+                    shown.renderTree(in: ctx, original: child, base: base, moment: moment, instance: copy, scene: scene)
                 } else {
                     ctx.concatenate(sublayerMatrix.concatenating(instance))
-                    shown.renderProjected(original: child, in: ctx)
+                    shown.renderProjected(original: child, in: ctx, moment: moment)
                 }
                 ctx.restoreGState()
             }
@@ -1550,18 +1572,11 @@ extension CALayer {
         }
         ctx.restoreGState()
 
-        if state.borderWidth > 0, let color = state.borderColor {
-            let inset = bounds.insetBy(dx: state.borderWidth / 2, dy: state.borderWidth / 2)
-            let r = max(radius - state.borderWidth / 2, 0)
-            ctx.setStrokeColor(color)
-            ctx.setLineWidth(state.borderWidth)
-            ctx.addPath(CGPath(roundedRect: inset, cornerWidth: r, cornerHeight: r, transform: nil))
-            ctx.strokePath()
-        }
+        if scene?.hasEnded != true { _compatDrawBorder(in: ctx) }
     }
 
     /// Draws a layer whose transform reaches into depth: the layer and its sublayers are drawn flat into an image, which is then laid onto where the transform puts the layer's rectangle, in small pieces each moved by the affine map through its projected corners, so that perspective shows. The result is in the superlayer's coordinates, and the layer is left out when it is turned away and not double sided, or when part of it is behind the eye.
-    @nonobjc private final func renderProjected(original: CALayer, in ctx: CGContext) {
+    @nonobjc private final func renderProjected(original: CALayer, in ctx: CGContext, moment: CALayerMoment) {
         let b = state.bounds
         guard !state.hidden, state.opacity > 0, b.width > 0, b.height > 0 else { return }
         let anchor = CGPoint(x: b.minX + state.anchorPoint.x * b.width, y: b.minY + state.anchorPoint.y * b.height)
@@ -1597,7 +1612,7 @@ extension CALayer {
                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
         flat.scaleBy(x: scale, y: scale)
         flat.translateBy(x: -b.minX, y: -b.minY)
-        renderTree(in: flat, original: original, base: flat.ctm)
+        renderTree(in: flat, original: original, base: flat.ctm, moment: moment)
         guard let image = flat.makeImage() else { return }
         for j in 0..<pieces {
             for i in 0..<pieces {
