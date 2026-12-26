@@ -35,7 +35,7 @@ public extension ControlModel {
 
     /// Whether GetControlData can read the tag.
     func canRead(_ tag: UInt32) -> Bool {
-        !(control.isScrollingText && tag == ScrollingTextTag.contents)
+        !(control.isScrollingText && tag == ScrollingTextTag.contents) && !(control.isListBox && tag == ListBoxTag.definition)
     }
 
     /// Takes the delays the smallest and largest values of a new scrolling
