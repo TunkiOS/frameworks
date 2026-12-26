@@ -55,6 +55,7 @@ extension UITab {
         didSet { item?.badgeValue = badgeValue }
     }
 
+    @nonobjc final var springLoadedValue = true
     /// Where the tab may be placed; automatic at first.
     @objc var preferredPlacement: UITab.Placement = .automatic
 
