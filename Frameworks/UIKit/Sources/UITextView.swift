@@ -609,16 +609,12 @@ extension UITextView {
         var line: CGRect
         var x: CGFloat
         if at < length {
-            let glyph = layoutManager.glyphIndexForCharacter(at: UInt(at))
-            line = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
-            x = line.minX + layoutManager.location(forGlyphAt: glyph).x
+            (line, x) = layoutManager.insertionLine(at: Int(layoutManager.glyphIndexForCharacter(at: UInt(at)))) ?? (.zero, 0)
         } else if length > 0, !layoutManager.extraLineFragmentRect.isEmpty || isLineBreak(at: length - 1) {
-            line = layoutManager.extraLineFragmentRect
-            x = line.minX + textView.container.lineFragmentPadding
+            line = layoutManager.extraInsertionLine
+            x = layoutManager.extraLineFragmentUsedRect.minX + textView.container.lineFragmentPadding
         } else if length > 0 {
-            let glyph = layoutManager.glyphIndexForCharacter(at: UInt(length - 1))
-            line = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
-            x = layoutManager.boundingRect(forGlyphRange: NSRange(location: Int(glyph), length: 1), in: textView.container).maxX
+            (line, x) = layoutManager.insertionLine(at: Int(layoutManager.glyphIndexForCharacter(at: UInt(length - 1))), after: true) ?? (.zero, 0)
         } else {
             let container = textView.container
             let width = container.widthTracksTextView ? bounds.width - textView.inset.left - textView.inset.right : container.size.width
@@ -823,15 +819,7 @@ extension UITextView {
         guard !span.isEmpty else { return [] }
         let layoutManager = drawingLayoutManager
         let glyphs = layoutManager.glyphRange(forCharacterRange: NSRange(location: span.location, length: span.length), actualCharacterRange: nil)
-        var rects: [CGRect] = []
-        layoutManager.enumerateLineFragments(forGlyphRange: glyphs) { line, _, container, lineGlyphs, _ in
-            let part = NSIntersectionRange(lineGlyphs, glyphs)
-            guard part.length > 0 else { return }
-            let box = layoutManager.boundingRect(forGlyphRange: part, in: container)
-            rects.append(CGRect(x: box.minX, y: line.minY, width: box.width, height: line.height)
-                .offsetBy(dx: self.textView.inset.left, dy: self.textView.inset.top))
-        }
-        return rects
+        return layoutManager.lineBounds(forGlyphRange: glyphs, in: textView.container).map { $0.offsetBy(dx: textView.inset.left, dy: textView.inset.top) }
     }
 
     /// Whether the delegate lets a span be replaced; it is asked only while the view is edited.
