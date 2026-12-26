@@ -740,10 +740,6 @@ static const char UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier;
 @implementation UINavigationBar (UIKitDeclared)
 @end
 
-@implementation UINavigationItem (UIKitDeclared)
-- (id<UIPopoverPresentationControllerSourceItem>)overflowPresentationSource { id<UIPopoverPresentationControllerSourceItem> v; memset(&v, 0, sizeof v); return v; }
-@end
-
 @implementation UIPickerView (UIKitDeclared)
 @end
 
@@ -751,9 +747,6 @@ static const char UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier;
 @end
 
 @implementation UIPresentationController (UIKitDeclared)
-static const char UIKitDeclaredKey_UIPresentationController_i_backgroundEffect;
-- (UIVisualEffect *)backgroundEffect { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIPresentationController_i_backgroundEffect); }
-- (void)setBackgroundEffect:(UIVisualEffect *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIPresentationController_i_backgroundEffect, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UIProgressView (UIKitDeclared)
@@ -791,12 +784,6 @@ static const char UIKitDeclaredKey_UISegmentedControl_i_springLoaded;
 @end
 
 @implementation UIShadowProperties
-@end
-
-@implementation UISheetPresentationControllerDetent (UIKitDeclared)
-static const char UIKitDeclaredKey_UISheetPresentationControllerDetent_i_backgroundEffect;
-- (UIVisualEffect *)backgroundEffect { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UISheetPresentationControllerDetent_i_backgroundEffect); }
-- (void)setBackgroundEffect:(UIVisualEffect *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISheetPresentationControllerDetent_i_backgroundEffect, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UISlider (UIKitDeclared)
