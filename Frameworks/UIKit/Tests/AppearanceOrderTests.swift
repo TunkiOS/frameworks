@@ -16,7 +16,8 @@ import UIKit
 // that draw it) untouched by its proxies, so nothing there shows when, or
 // through which getter, a proxy's value reaches an item. Here an item takes
 // its proxies' values into its own properties when the bar that shows it
-// enters a window, as a view does. Whether iOS does the same is unconfirmed.
+// enters a window, as a view does, or when it is given to a bar already in one.
+// Whether iOS does the same is unconfirmed.
 
 private class TintedView: UIView {}
 private class TintedSubview: TintedView {}
@@ -277,4 +278,24 @@ private func runAppearanceBarItemDesignTests(_ window: UIWindow) {
     tintBar.items = [tinted]
     window.addSubview(tintBar)
     check(tinted.tintColor == .red, "a bar item takes its proxy's tint")
+
+    // Items a bar in a window is given later.
+    let late = titledItem("I")
+    contained.setTitleTextAttributes([.foregroundColor: UIColor.brown], for: .normal)
+    styledBar.items = [contained, late]
+    check(foreground(late.titleTextAttributes(for: .normal)) == .purple, "an item added to a bar in a window is styled as it is added")
+    check(foreground(contained.titleTextAttributes(for: .normal)) == .brown, "the items the bar had are left alone")
+    let lateLeft = titledItem("J"), latePushed = titledItem("K")
+    navigationItem.leftBarButtonItem = lateLeft
+    check(foreground(lateLeft.titleTextAttributes(for: .normal)) == .cyan, "so is one added to a navigation item")
+    let next = UINavigationItem(title: "U")
+    next.rightBarButtonItem = latePushed
+    navigationBar.pushItem(next, animated: false)
+    check(foreground(latePushed.titleTextAttributes(for: .normal)) == .cyan, "and those of an item pushed on a navigation bar")
+    let lateTab = titledTabItem("L")
+    tabBar.setItems([tab, lateTab], animated: false)
+    check(foreground(lateTab.titleTextAttributes(for: .normal)) == .orange, "and one added to a tab bar")
+    let outside = UIToolbar(frame: .zero), untouched = titledItem("M")
+    outside.items = [untouched]
+    check(untouched.titleTextAttributes(for: .normal) == nil, "a bar outside a window styles nothing")
 }
