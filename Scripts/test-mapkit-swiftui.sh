@@ -3,7 +3,7 @@
 # macOS SDK, as apps are, run first with the system's _MapKit_SwiftUI and
 # SwiftUI, which checks the expectations, then with this repository's, from
 # the directory Scripts/build-swiftui.sh and Scripts/build-swiftui-overlay.sh
-# wrote them to.
+# wrote them to, laid out for a Mac by Scripts/stage-swiftui-for-mac.sh.
 #
 # Usage: [OVERLAY_TARGET=<macOS triple>] Scripts/test-mapkit-swiftui.sh <directory of the built frameworks>
 set -eu
@@ -22,6 +22,7 @@ echo "this repository's:"
 # The system's AttributeGraph and RenderBox load beside this SwiftUI, and
 # the runtime warns of their classes twice; those lines are left out.
 status=0
-DYLD_FRAMEWORK_PATH=$built DYLD_LIBRARY_PATH=$built "$work/ForEachContent" > "$work/output" 2>&1 || status=$?
+Scripts/stage-swiftui-for-mac.sh "$built" "$work/stage"
+DYLD_FRAMEWORK_PATH=$PWD/$work/stage DYLD_LIBRARY_PATH=$built "$work/ForEachContent" > "$work/output" 2>&1 || status=$?
 grep -v 'is implemented in both' "$work/output" || true
 exit $status
