@@ -174,7 +174,8 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
   init(_style style: _Style) {
     _object = __UIBackgroundConfiguration()
     _style = style
-    _object.backgroundColor = style.startingColor
+    // Given by the style and not by the program, whose color a button keeps.
+    _object.backgroundRecord.backgroundColor = style.startingColor
     _object.cornerRadius = style.startingCornerRadius
     _object.strokeColor = UIColor(white: 0, alpha: 0)
   }
@@ -286,7 +287,7 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
 
     var result = self
     let object = result._mutableObject
-    if !_programSetBackgroundColor { object.backgroundColor = color }
+    if !_programSetBackgroundColor { object.backgroundRecord.backgroundColor = color }
     if !_programSetCornerRadius { object.cornerRadius = radius }
     if case .program = _backgroundTransformerSource, transformer == nil {
       // The program's own transformer stays when the state brings none.
