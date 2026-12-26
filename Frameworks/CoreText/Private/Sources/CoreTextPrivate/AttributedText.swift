@@ -12,7 +12,7 @@ extension SizedFont {
     /// How much higher than its ascent a font's lines are.
     // QUIRK: lines of the Mac's oldest fonts are a fifth taller than the fonts say. Observed on macOS 27.0.1 in the bounds of
     // lines of 14 fonts at three sizes, and in how far apart a frame puts them; TextLineTests.boundsOfOldFonts pins it.
-    private var addedAscent: Double {
+    public var addedAscent: Double {
         guard systemRole == nil, typeface.location.isOfSystem, ["Helvetica", "Times", "Courier", "Palatino", "Symbol"].contains(typeface.family) else { return 0 }
         return (ascent + descent) * 0.2
     }
@@ -22,8 +22,7 @@ extension SizedFont {
         var font = drawn
         font.lineMetrics = LineMetrics(ascent: ascent, descent: descent, leading: leading)
         font.addedAscent = addedAscent
-        // One that is flipped is laid out as if it weren't.
-        font.tracking = matrix.a > 0 ? tracking : with(matrix: .identity).tracking
+        font.tracking = tracking
         // What stands in for letters of the system's font is tracked, though its own aren't where they are all as wide.
         font.tracksFallbacks = typeface.tables.postScriptName?.hasPrefix(".SFNS") == true
         font.fixedAdvance = fixedAdvance
@@ -39,7 +38,20 @@ extension AttributedText.Attributes {
     }
 
     /// Sets which ligatures are used, by Core Text's numbers: none 0, the usual ones 1, all 2.
-    public mutating func setLigatures(_ number: Int?) { ligatures = number == 0 ? Ligatures.none : number == 2 ? .all : nil }
+    // QUIRK: tracked text has no ligatures but those asked for. Observed on macOS 27.0.1 with seven fonts, each number and four amounts of tracking;
+    // checkTrackedLigatures pins it.
+    public mutating func setLigatures(_ number: Int?) {
+        let number = number ?? (tracking ?? 0 == 0 ? 1 : 0)
+        ligatures = number == 0 ? Ligatures.none : number == 2 ? .all : nil
+    }
+
+    /// Sets what parts beside it are shaped with it, by its superscript and its ligatures.
+    // QUIRK: letters of the system's font aren't kerned to those with other ligatures or another superscript, even one of 0, as those of other fonts are.
+    // Observed on macOS 27.0.1 with each two of 12 attributes; checkKerningBetweenParts pins it.
+    public mutating func setGroup(superscript: Int?, in font: SizedFont) {
+        guard font.isSystemFont else { return }
+        group = (superscript.map { $0 &+ 1000 } ?? 0) &* 4 &+ (ligatures == Ligatures.none ? 1 : ligatures == .all ? 2 : 0)
+    }
 
     /// Sets the way it runs, by Core Text's numbers: left to right 0 or right to left 1, apart from what is around it, and with 2 more each of its characters
     /// too, whatever it is.
