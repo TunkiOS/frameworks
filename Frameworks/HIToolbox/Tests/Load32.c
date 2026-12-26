@@ -15,7 +15,8 @@ static void put32(unsigned char *at, unsigned long value) { put16(at, value >> 1
 // The program's own resource file, named for it and beside it, as a
 // bundle's is found, in the resource fork format: 'WIND' 128, 'CNTL' 128,
 // and a dialog, 'DLOG' 129 with its items in 'DITL' 129, which 'ALRT'
-// 130 uses too, and a scrolling text box's 'TEXT' 140.
+// 130 uses too, a scrolling text box's 'TEXT' 140
+// and a list box's 'ldes' 141.
 static int writeWindowResource(const char *program) {
     static const unsigned char window[] = {
         0, 50, 0, 40, 0, 250, 1, 84,   // bounds: 50, 40, 250, 340
@@ -57,6 +58,14 @@ static int writeWindowResource(const char *program) {
         0x44, 0x44,                    // every stage drawn, silent, OK the default
     };
     static const unsigned char lines[] = "1\r2\r3\r4\r5\r6\r7\r8\r9\r10\r11\r12\r13\r14\r15\r16\r17\r18\r19\r20";
+    static const unsigned char listBox[] = {
+        0, 0,                          // version 0
+        0, 3, 0, 2,                    // three rows, two columns
+        0, 20, 0, 40,                  // cells 20 high and 40 wide
+        1, 0, 0, 0,                    // a vertical scroll bar only
+        0, 77,                         // the definition registered as 77
+        0, 0,                          // no room for a size box
+    };
     static const struct { const char *type; const unsigned char *bytes; unsigned long length; short id; } resources[] = {
         { "WIND", window, sizeof window, 128 },
         { "CNTL", control, sizeof control, 128 },
@@ -64,6 +73,7 @@ static int writeWindowResource(const char *program) {
         { "DITL", items, sizeof items, 129 },
         { "ALRT", alert, sizeof alert, 130 },
         { "TEXT", lines, sizeof lines - 1, 140 },
+        { "ldes", listBox, sizeof listBox, 141 },
     };
     enum { count = sizeof resources / sizeof resources[0] };
     unsigned char file[1024];
@@ -273,6 +283,16 @@ static OSStatus ClockChanged(EventHandlerCallRef next, EventRef event, void *dat
     GetEventParameter(event, kEventParamDirectObject, typeControlRef, NULL, sizeof changed, NULL, &changed);
     if (changed == *(ControlRef *)data) { clockChanges++; }
     return 0;
+}
+
+// A list definition's messages.
+static int listStarts, listDraws, listCloses;
+
+static void CountingListDefinition(short message, Boolean selected, Rect *box, Cell cell, short offset, short length, ListHandle list) {
+    (void)selected; (void)box; (void)cell; (void)offset; (void)length; (void)list;
+    if (message == lInitMsg) listStarts++;
+    if (message == lDrawMsg) listDraws++;
+    if (message == lCloseMsg) listCloses++;
 }
 
 static int loopEvents, loopTimedOut;
@@ -3320,6 +3340,101 @@ int main(int argc, char **argv) {
         IdleControls(textWindow);
         DrawControls(textWindow);
         DisposeWindow(textWindow);
+    }
+    {
+        // List boxes: one from the call, sized to whole rows, and one from
+        // 'ldes' 141, drawn by a registered definition.
+        Rect boxContent = { 100, 100, 300, 400 }, boxBounds = { 10, 10, 112, 130 }, otherBounds = { 10, 150, 112, 290 };
+        WindowRef boxWindow = NULL;
+        ControlRef box = NULL, other = NULL, under = NULL;
+        ControlKind boxKind = { 0, 0 };
+        ListHandle inBox = NULL, inOther = NULL;
+        Rect sized = { 0, 0, 0, 0 };
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &boxContent, &boxWindow);
+        ShowWindow(boxWindow);
+        OSStatus boxStatus = CreateListBoxControl(boxWindow, &boxBounds, true, 9, 1, false, true, 16, 0, false, NULL, &box);
+        OSErr boxError = GetControlData(box, 0, kControlListBoxListHandleTag, sizeof inBox, &inBox, NULL);
+        GetControlBounds(box, &sized);
+        if (boxStatus != noError || boxError != noError || !inBox || GetControlKind(box, &boxKind) != noError
+            || boxKind.kind != kControlKindListBox || sized.bottom != 108 || (**inBox).rView.top != 11
+            || (**inBox).rView.right != 114 || (**inBox).rView.bottom != 107 || (**inBox).dataBounds.bottom != 9
+            || !(**inBox).vScroll || (**inBox).hScroll) {
+            printf("CreateListBoxControl: the box or its list is wrong (%d, %d, %d)\n", (int)boxStatus, boxError, sized.bottom);
+            failures++;
+        } else {
+            Point onBar = { 14, 120 }, inSecond = { 30, 20 };
+            ControlPartCode barPart = FindControl(onBar, boxWindow, &under);
+            ControlRef barOwner = under;
+            ControlPartCode once = HandleControlClick(box, inSecond, 0, NULL);
+            ControlPartCode twice = HandleControlClick(box, inSecond, 0, NULL);
+            Boolean doubled = false;
+            GetControlData(box, 0, kControlListBoxDoubleClickTag, sizeof doubled, &doubled, NULL);
+            Cell chosen = { 0, 0 };
+            Boolean any = LGetSelect(true, &chosen, inBox);
+            if (barPart != kControlListBoxPart || barOwner != box || once != kControlListBoxPart
+                || twice != kControlListBoxDoubleClickPart || !doubled || !any || chosen.v != 1) {
+                printf("HandleControlClick: a list box answered %d, %d and %d, with row %d\n", barPart, once, twice, chosen.v);
+                failures++;
+            }
+            // Down seven rows: the ninth shows only once the list scrolls.
+            ControlPartCode key = 0;
+            for (int press = 0; press < 7; press++) key = HandleControlKey(box, 125, 0x1F, 0);
+            chosen.v = 0;
+            LGetSelect(true, &chosen, inBox);
+            if (key != kControlListBoxPart || chosen.v != 8 || (**inBox).visible.top != 3 || HandleControlKey(box, 0, 'a', 0) != 0) {
+                printf("HandleControlKey: a list box's arrow answered %d, with row %d\n", key, chosen.v);
+                failures++;
+            }
+            MoveControl(box, 20, 30);
+            if ((**inBox).rView.top != 31 || (**inBox).rView.left != 21) {
+                printf("MoveControl: a list box's list did not move\n");
+                failures++;
+            }
+        }
+        ListDefSpec counting;
+        counting.defType = kListDefUserProcType;
+        counting.u.userProc = CountingListDefinition;
+        RegisterListDefinition(77, &counting);
+        other = NewControl(boxWindow, &otherBounds, (ConstStr255Param)"\0", true, 141, 0, 0, kControlListBoxProc, 0);
+        GetControlData(other, 0, kControlListBoxListHandleTag, sizeof inOther, &inOther, NULL);
+        if (!inOther || (**inOther).dataBounds.bottom != 3 || (**inOther).dataBounds.right != 2 || (**inOther).cellSize.v != 20
+            || (**inOther).cellSize.h != 40 || !(**inOther).vScroll || listStarts != 1 || listDraws != 0) {
+            printf("NewControl: a list box is wrong (%d, %d)\n", listStarts, listDraws);
+            failures++;
+        }
+        Draw1Control(other);
+        SInt16 standard = 0;
+        OSErr standardError = SetControlData(other, 0, kControlListBoxLDEFTag, sizeof standard, &standard);
+        if (listDraws != 6 || standardError != noError || listCloses != 1) {
+            printf("RegisterListDefinition: %d draws and %d closes\n", listDraws, listCloses);
+            failures++;
+        }
+        RegisterListDefinition(77, NULL);
+        // A dialog's control item takes its initial value too: 'CNTL' 128,
+        // changed in memory to a list box described by 'ldes' 141.
+        Handle controlResource = GetResource('CNTL', 128);
+        if (controlResource && *controlResource) {
+            unsigned char kept[18];
+            memcpy(kept, *controlResource, sizeof kept);
+            put16((unsigned char *)*controlResource + 8, 141);
+            put16((unsigned char *)*controlResource + 16, kControlListBoxProc);
+            DialogRef listDialog = GetNewDialog(129, NULL, (WindowRef)-1L);
+            ControlRef inDialog = NULL;
+            ListHandle dialogList = NULL;
+            GetDialogItemAsControl(listDialog, 5, &inDialog);
+            GetControlData(inDialog, 0, kControlListBoxListHandleTag, sizeof dialogList, &dialogList, NULL);
+            if (!dialogList || (**dialogList).dataBounds.bottom != 3) {
+                printf("GetNewDialog: a list box item has no list, or the wrong one\n");
+                failures++;
+            }
+            DisposeDialog(listDialog);
+            memcpy(*controlResource, kept, sizeof kept);
+        } else {
+            printf("GetResource: 'CNTL' 128 is missing\n");
+            failures++;
+        }
+        DisposeControl(box);
+        DisposeWindow(boxWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
