@@ -7,6 +7,7 @@
 
 #include "CoreGlue.h"
 #include <dlfcn.h>
+#include <TargetConditionals.h>
 
 #if SWIFTUI_TARGET_OS_DARWIN
 
@@ -61,10 +62,26 @@ void *getSwiftUIGlue2ClassSymbolLoc() {
 }
 
 
+// SwiftUI is over this library, which does not link it. It is loaded, by its
+// install name, when something here first needs what only SwiftUI has: the
+// environment's defaults, say. The system's SwiftUICore does so too on Mac
+// Catalyst: a program linked to it alone has no SwiftUI or UIKit loaded until
+// it makes an EnvironmentValues (observed on Mac Catalyst 27.0; pinned by
+// Tests/CoreClient.swift). On macOS 27.0 the system's makes one without
+// SwiftUI, and this one does not yet.
 void* SwiftUILibrary() {
-    // Since we are staticlly linking SwiftUI and SwiftUICore into the final binary,
-    // we can just use dlopen(NULL, RTLD_LAZY) to get the current macho binary handle
-    return dlopen(NULL, RTLD_LAZY);
+#if TARGET_OS_MACCATALYST
+    const char *path = "/System/iOSSupport/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI";
+#elif TARGET_OS_OSX
+    const char *path = "/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI";
+#else
+    const char *path = "/System/Library/Frameworks/SwiftUI.framework/SwiftUI";
+#endif
+    void *library = dlopen(path, RTLD_LAZY);
+    if (library == NULL) {
+        abort_report_np("%s", dlerror());
+    }
+    return library;
 }
 
 #endif

@@ -5,7 +5,8 @@ import PackageDescription
 // SwiftUI.framework's sources: SwiftUI and SwiftUICore, over the AttributeGraph
 // and RenderBox private frameworks. The other frameworks' folders are linked
 // into Sources/, so one package builds the whole stack; Scripts/build-swiftui.sh
-// builds it for each platform and links the objects into SwiftUI.framework.
+// builds it for each platform and links the objects into SwiftUI.framework and,
+// for SwiftUICore and what is under it, SwiftUICore.framework.
 // Only Darwin targets are supported.
 
 let release = 2024

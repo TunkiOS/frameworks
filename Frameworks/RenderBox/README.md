@@ -4,7 +4,9 @@ Paths, colors, shapes and display lists for SwiftUI, from a vendored copy
 of [OpenRenderBox](https://github.com/OpenSwiftUIProject/OpenRenderBox)
 (MIT, see `LICENSE`) at
 [`905042e`](https://github.com/OpenSwiftUIProject/OpenRenderBox/commit/905042eddc7c86d8f0a4c7a1a14c53e8e9e495f2),
-under the names Apple's RenderBox uses, and linked into SwiftUI.framework.
+under the names Apple's RenderBox uses, and linked into
+SwiftUICore.framework, which SwiftUI re-exports. (The system has it in a
+private framework of its own, under SwiftUICore.)
 
 - `Sources/RenderBox`: the Swift module.
 - `Sources/RenderBoxCxx`: its C and C++ core.

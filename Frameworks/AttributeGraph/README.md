@@ -6,7 +6,8 @@ vendored copy of [Compute](https://github.com/OpenSwiftUIProject/Compute)
 (MIT, see `LICENSE`) at
 [`41ecaef`](https://github.com/OpenSwiftUIProject/Compute/commit/41ecaef85f8bd3f73c3ee42a253cc603fd8df0fe),
 under the names Apple's AttributeGraph uses, and is linked into
-SwiftUI.framework.
+SwiftUICore.framework, which SwiftUI re-exports. (The system has it in a
+private framework of its own, under SwiftUICore.)
 
 - `Sources/AttributeGraph`: the Swift module.
 - `Sources/AttributeGraphCxx`: the graph itself, in C++.

@@ -37,7 +37,11 @@ typedef SWIFTUI_CLOSED_ENUM(NSUInteger, NSTextEncapsulationPlatterSize) {
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface NSTextEncapsulation : NSObject
+/// The border or fill drawn around a run of text, as text layout reads it from
+/// an attributed string. The class is the system's: Core Text has it on macOS
+/// 27.0, and the SDK's stubs list it for AppKit and UIKitCore too. It is a
+/// protocol here so that nothing links the class.
+@protocol NSTextEncapsulation <NSObject>
 
 @property (nonatomic) NSTextEncapsulationScale scale;
 @property (nonatomic) NSTextEncapsulationShape shape;
@@ -49,11 +53,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
-@interface NSTextEncapsulation (SwiftUICore)
+/// A new encapsulation, or nil when no library of the process has the class.
+id<NSTextEncapsulation> _Nullable _SwiftUIMakeTextEncapsulation(void) SWIFTUI_SWIFT_NAME(_makeTextEncapsulation());
 
-- (void)setPlatformColor:(NSObject * _Nullable)platformColor;
-
-@end
+/// The attribute that holds an encapsulation, or nil when no library of the process has it.
+NSAttributedStringKey _Nullable _SwiftUITextEncapsulationAttributeName(void) SWIFTUI_SWIFT_NAME(_textEncapsulationAttributeName());
 
 NS_ASSUME_NONNULL_END
 
