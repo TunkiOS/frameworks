@@ -6,6 +6,7 @@
 // follows the mouse, draws the control again when `needsDrawing` says so,
 // and calls the action procedure for the parts `move` and `start` answer.
 
+import Foundation
 import GraphiteCore
 import GraphiteControls
 
@@ -23,9 +24,17 @@ public final class ControlTrack {
 
     private var isPressed = false
 
-    /// Starts tracking at a point of the control's window.
-    public init(model: ControlModel, start: Point) {
+    /// Whether a clock's arrow stepped it.
+    public private(set) var clockChanged = false
+
+    private let clock: () -> Double
+    private var arrowRepeat: ArrowRepeat?
+
+    /// Starts tracking at a point of the control's window. `clock` gives the
+    /// time in seconds.
+    public init(model: ControlModel, start: Point, clock: @escaping () -> Double = { ProcessInfo.processInfo.systemUptime }) {
         self.model = model
+        self.clock = clock
         part = model.part(at: start)
     }
 
@@ -51,11 +60,23 @@ public final class ControlTrack {
         needsDrawing = true
     }
 
+    /// Steps a clock whose arrow is held. Whether there was one to step.
+    private func stepClock() -> Bool {
+        guard model.stepClock(arrow: part) else { return false }
+        clockChanged = true
+        needsDrawing = true
+        return true
+    }
+
     /// The mouse went down: the part is pressed. The part whose action is
     /// due now, or nil.
     public func start() -> Int16? {
         guard part != 0, !isThumb else { return nil }
         press(true)
+        if stepClock() {
+            arrowRepeat = ArrowRepeat(now: clock())
+            return part
+        }
         return repeats ? part : nil
     }
 
@@ -73,6 +94,9 @@ public final class ControlTrack {
         }
         let inside = model.part(at: point) == part
         press(inside)
+        if arrowRepeat != nil {
+            return inside && arrowRepeat?.isDue(at: clock()) == true && stepClock() ? part : nil
+        }
         return inside && repeats ? part : nil
     }
 
