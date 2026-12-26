@@ -114,11 +114,19 @@ extension UIButton {
         set { buttonRecord.role = newValue }
     }
 
-    /// Kept; there is no pointer effect.
+    /// Whether the button has a pointer interaction, which shows an effect under the pointer.
+    ///
+    /// QUIRK: turning it on adds a `UIPointerInteraction` to the button's interactions; observed on Mac Catalyst 27.0,
+    /// pinned by runPointerEffectTests.
     @objc(isPointerInteractionEnabled) final func pointerInteractionEnabledGetter() -> Bool { buttonRecord.pointerInteraction }
     @objc(pointerInteractionEnabled) var isPointerInteractionEnabled: Bool {
         get { buttonRecord.pointerInteraction }
-        set { buttonRecord.pointerInteraction = newValue }
+        set {
+            guard newValue != buttonRecord.pointerInteraction else { return }
+            buttonRecord.pointerInteraction = newValue
+            buttonRecord.ownPointer?.remove()
+            buttonRecord.ownPointer = newValue ? OwnPointer(self) { ($0 as? UIButton)?.pointerStyle() } : nil
+        }
     }
 
     /// The menu, shown by a long press or, when it is the primary action, a tap.
@@ -129,21 +137,26 @@ extension UIButton {
     @objc var menu: UIMenu? {
         get { buttonRecord.menu }
         set {
-            buttonRecord.menu = newValue
+            buttonRecord.menu = newValue?.copy() as? UIMenu
             isContextMenuInteractionEnabled = newValue != nil
+            popUpMenuChanged()
         }
     }
 
-    /// Whether a tap toggles the selection.
+    /// Whether a tap toggles the selection, or, on a button that shows a menu as its primary action, the menu gives
+    /// the button its title.
     @objc var changesSelectionAsPrimaryAction: Bool {
         get { buttonRecord.changesSelection }
-        set { buttonRecord.changesSelection = newValue }
+        set {
+            buttonRecord.changesSelection = newValue
+            popUpMenuChanged()
+        }
     }
 
     /// Toggles the selection when a touch up inside goes out and the button changes selection as its primary action.
     /// QUIRK: the selection toggles when touch-up-inside is sent, not when primary-action-triggered is sent alone; observed through sendActionsForControlEvents: on Mac Catalyst 27.0, pinned by runButtonTests.
     @objc(sendActionsForControlEvents:) public override func sendActions(for controlEvents: UIControl.Event) {
-        if buttonRecord.changesSelection, controlEvents.contains(.touchUpInside) {
+        if buttonRecord.changesSelection, !isPopUp, controlEvents.contains(.touchUpInside) {
             isSelected.toggle()
         }
         super.sendActions(for: controlEvents)
@@ -399,8 +412,11 @@ final class ButtonRecord {
     var automaticallyUpdates = true
     var role = UIButton.Role.normal
     var pointerInteraction = false
+    var ownPointer: OwnPointer?
     var menu: UIMenu?
     var changesSelection = false
+    /// The menu whose element that is on titles the button.
+    var popUpMenu: UIMenu?
     var contentInsets = UIEdgeInsets()
     var titleInsets = UIEdgeInsets()
     var imageInsets = UIEdgeInsets()
