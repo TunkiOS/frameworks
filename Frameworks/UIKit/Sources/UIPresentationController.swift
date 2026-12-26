@@ -78,6 +78,11 @@ final class ControllerPresentationRecord {
     var preferredContentSize = CGSize.zero
     var additionalSafeArea = UIEdgeInsets.zero
     var respectsMinimumMargins = true
+    /// Whether a container sends the appearance callbacks itself, for the length of a transition it runs.
+    var containerSendsAppearance = false
+    /// Hears that the controller is about to be dismissed, and then that it was, for a container that presents it as
+    /// one of its columns.
+    var dismissal: ((_ ended: Bool) -> Void)?
     /// An appearance transition begun by `beginAppearanceTransition:animated:` and not yet ended: appearing or not.
     var transition: Bool?
 }
@@ -296,7 +301,8 @@ extension UIViewController {
 @MainActor
 func childAppearanceFollowsWindow(_ view: UIView) {
     guard let controller = view._compatOwningResponder() as? UIViewController, let parent = controller.parent,
-          controller.shouldAutomaticallyForwardAppearanceMethods, parent.isViewAppeared else { return }
+          controller.shouldAutomaticallyForwardAppearanceMethods, parent.isViewAppeared,
+          !controller.presentationRecord.containerSendsAppearance else { return }
     if view.window != nil, !controller.isViewAppeared {
         controller.beginAppearance(false)
         controller.endAppearance(false)
@@ -316,6 +322,8 @@ final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
     let presenting: Bool
     private(set) var transitionWasCancelled = false
     private(set) var completed = false
+    /// Hears that the animator completed the transition, once, for a container that waits for it.
+    var whenCompleted: ((Bool) -> Void)?
     /// The animator whose animations run in this context, for an interaction controller to drive.
     var animator: (any UIViewControllerAnimatedTransitioning)?
     /// Whether an interaction controller drives the transition.
@@ -333,7 +341,11 @@ final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
     func finishInteractiveTransition() { drivenInteractively = false; percentComplete = 1 }
     func cancelInteractiveTransition() { drivenInteractively = false; transitionWasCancelled = true }
     func pauseInteractiveTransition() { drivenInteractively = true }
-    func completeTransition(_ didComplete: Bool) { completed = true }
+    func completeTransition(_ didComplete: Bool) {
+        guard !completed else { return }
+        completed = true
+        whenCompleted?(didComplete)
+    }
 
     func viewController(forKey key: UITransitionContextViewControllerKey) -> UIViewController? {
         key == .from ? fromController : key == .to ? toController : nil
