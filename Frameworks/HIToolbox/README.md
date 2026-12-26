@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 422 functions declared in the current SDK: those returning `OSStatus`
+- 402 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,360 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,380 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -602,10 +602,12 @@ loop is about to wait; a program gets no update events for such a window. The
 calls that change a view still draw it at once. `Sources/ViewMouse32.swift` has
 clicks and tracking areas, which are always all of their view: there is no
 HIShape on 32-bit, and the other calls that take one aren't written.
-`Sources/ViewContent32.swift` has views' best sizes, text layout and images. No
-standard control works out a best size, a text's vertical flush and truncation
+`Sources/ViewContent32.swift` has views' best sizes, text layout and images. Of the
+standard controls only the segmented view works out a best size, a text's vertical flush and truncation
 are taken but not drawn, `HIViewSetTextFont` takes only NULL, and an IconRef is
-kept but not retained.
+kept but not retained. `Sources/SegmentedView32.swift` has the segmented view,
+over Graphite's segmented control. Its segments' height, margins and look are
+our own, and their images are kept but not drawn.
 A view starts from a control the Control Manager made. A compositing window's
 close, zoom and other title bar buttons aren't views. In any other
 window, controls made before there is a root control are in no view.

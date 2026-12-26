@@ -60,6 +60,8 @@ public final class ControlModel {
 
     /// The control's settings of a fixed size, by SetControlData's tag.
     public var settings: [UInt32: [UInt8]] = [:]
+    /// A segmented view's segments' images, by their numbers.
+    public internal(set) var segmentImages: [Int: ControlContent] = [:]
     /// SetControlProperty's values, kept by creator and tag as a window's
     /// are, with the same result codes.
     public var properties = WindowProperties()
@@ -148,6 +150,7 @@ public final class ControlModel {
         case .popupArrow: return 0x7061_7272  // 'parr'
         case .disclosureButton: return 0x6469_7362 // 'disb'
         case .roundButton: return 0x726E_6462 // 'rndb'
+        case .segmented: return 0x7367_6D74   // 'sgmt'
         case .userPane, nil: return 0x7570_616E // 'upan'
         // A kind this layer has no code for yet reads as a pane.
         default: return 0x7570_616E
@@ -250,6 +253,9 @@ public final class ControlRegistry {
         register(model)
         list(of: model.window).add(model.control)
     }
+
+    /// Keeps a view made in no window.
+    public func addOutsideWindows(_ model: ControlModel) { register(model) }
 
     /// Keeps a window's own views, which its list has none of but a
     /// compositing window's content.
@@ -568,6 +574,9 @@ public extension ControlModel {
         if case .tabs = control.kind {
             return part >= 1 && Int(part) <= control.tabs.count ? control.tabRects[Int(part) - 1] : nil
         }
+        if case .segmented = control.kind {
+            return part >= 1 && Int(part) <= control.segments.count ? control.segmentRects[Int(part) - 1] : nil
+        }
         if control.kind == .slider {
             let track = control.sliderTrack
             switch asked {
@@ -610,6 +619,11 @@ public struct ControlContent: Equatable, Sendable {
             ($0.loadUnaligned(as: Int16.self), $0.loadUnaligned(fromByteOffset: 2, as: Int16.self),
              $0.loadUnaligned(fromByteOffset: 2, as: UInt.self))
         }
+    }
+
+    /// A record of a handle or a reference.
+    public init(type: Int16, address: UInt) {
+        self.init(bytes: withUnsafeBytes(of: type) { Array($0) } + withUnsafeBytes(of: address) { Array($0) })!
     }
 
     /// The record for a picture's handle.

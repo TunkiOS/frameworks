@@ -4540,6 +4540,131 @@ int main(int argc, char **argv) {
         ReleaseMenu(countedMenu);
         DisposeWindow(shownWindow);
     }
+    {
+        // A segmented view: made in no window and hidden, then put in one.
+        Rect segmentContent = { 100, 100, 400, 500 };
+        WindowRef segmentWindow = NULL;
+        HIViewRef segmented = NULL, unplaced = NULL, segmentRoot = NULL;
+        HIRect segmentFrame = { { 20, 30 }, { 200, 20 } }, gotFrame;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &segmentContent, &segmentWindow);
+        ShowWindow(segmentWindow);
+        OSStatus segmentMade = HISegmentedViewCreate(&segmentFrame, &segmented), unplacedMade = HISegmentedViewCreate(NULL, &unplaced);
+        ControlKind segmentKind = { 0, 0 };
+        GetControlKind(segmented, &segmentKind);
+        HIViewGetFrame(segmented, &gotFrame);
+        if (segmentMade != noError || unplacedMade != noError || HISegmentedViewCreate(NULL, NULL) != parameterError
+            || segmentKind.kind != kHISegmentedViewKind || HIViewIsVisible(segmented) || gotFrame.origin.x != 20 || gotFrame.size.width != 200
+            || HISegmentedViewGetSegmentCount(segmented) != 0) {
+            printf("HISegmentedViewCreate: %d, %d\n", (int)segmentMade, (int)unplacedMade);
+            failures++;
+        }
+        HISegmentedViewSetSegmentCount(unplaced, 2);
+        CFRelease(unplaced);
+        Boolean automatic = 0;
+        OSStatus counted = HISegmentedViewSetSegmentCount(segmented, 3);
+        CFStringRef segmentLabel = (CFStringRef)1;
+        if (counted != noError || HISegmentedViewGetSegmentCount(segmented) != 3 || HISegmentedViewGetSegmentBehavior(segmented, 3) != kHISegmentBehaviorMomentary
+            || HISegmentedViewGetSegmentAttributes(segmented, 1) != 0 || HISegmentedViewGetSegmentValue(segmented, 1) != 0
+            || !HISegmentedViewIsSegmentEnabled(segmented, 1) || HISegmentedViewGetSegmentCommand(segmented, 1) != 0
+            || HISegmentedViewGetSegmentImageContentType(segmented, 1) != kHIViewContentNone
+            || HISegmentedViewGetSegmentContentWidth(segmented, 1, &automatic) != 0 || !automatic
+            || HISegmentedViewCopySegmentLabel(segmented, 1, &segmentLabel) != noError || segmentLabel != NULL) {
+            printf("HISegmentedViewSetSegmentCount: new segments aren't plain\n");
+            failures++;
+        }
+        if (HISegmentedViewSetSegmentBehavior(segmented, 4, kHISegmentBehaviorRadio) != parameterError
+            || HISegmentedViewSetSegmentBehavior(segmented, 1, 9) != parameterError || HISegmentedViewSetSegmentValue(segmented, 0, 1) != parameterError
+            || HISegmentedViewSetSegmentCount(segmentRoot, 1) != -30599 || HISegmentedViewCopySegmentLabel(segmented, 1, NULL) != parameterError
+            || HISegmentedViewSetSegmentLabel(segmented, 4, CFSTR("No")) != parameterError) {
+            printf("HISegmentedView: the results for what isn't there are wrong\n");
+            failures++;
+        }
+        HISegmentedViewSetSegmentLabel(segmented, 1, CFSTR("Icons"));
+        HISegmentedViewCopySegmentLabel(segmented, 1, &segmentLabel);
+        CGFloat labelWidth = HISegmentedViewGetSegmentContentWidth(segmented, 1, &automatic);
+        if (segmentLabel == NULL || CFStringCompare(segmentLabel, CFSTR("Icons"), 0) != 0 || labelWidth <= 0 || !automatic) {
+            printf("HISegmentedViewSetSegmentLabel: the label or its width, %g, is wrong\n", (double)labelWidth);
+            failures++;
+        }
+        if (segmentLabel) CFRelease(segmentLabel);
+        for (UInt32 number = 1; number <= 3; number++) {
+            HISegmentedViewSetSegmentContentWidth(segmented, number, false, 24);
+            HISegmentedViewSetSegmentBehavior(segmented, number, kHISegmentBehaviorRadio);
+        }
+        HIRect bestSegments;
+        CGFloat segmentLine = 0;
+        HIViewGetOptimalBounds(segmented, &bestSegments, &segmentLine);
+        if (HISegmentedViewGetSegmentContentWidth(segmented, 1, &automatic) != 24 || automatic || bestSegments.size.width < 72
+            || bestSegments.size.height <= 0 || segmentLine >= 0) {
+            printf("HISegmentedViewSetSegmentContentWidth: the best size is %g by %g\n", (double)bestSegments.size.width, (double)bestSegments.size.height);
+            failures++;
+        }
+        HISegmentedViewSetSegmentValue(segmented, 2, 1);
+        SInt32 chosen = GetControl32BitValue(segmented);
+        SetControl32BitValue(segmented, 3);
+        if (chosen != 2 || HISegmentedViewGetSegmentValue(segmented, 2) != 0 || HISegmentedViewGetSegmentValue(segmented, 3) != 1) {
+            printf("HISegmentedViewSetSegmentValue: the view's value was %ld\n", (long)chosen);
+            failures++;
+        }
+        // A click: the segment under it goes on and its command is sent.
+        GetRootControl(segmentWindow, &segmentRoot);
+        HIViewAddSubview(segmentRoot, segmented);
+        HIViewSetVisible(segmented, true);
+        HISegmentedViewSetSegmentCommand(segmented, 1, 'seg1');
+        const EventTypeSpec segmentKinds[] = { { kEventClassCommand, kEventCommandProcess } };
+        int segmentCommands = 0;
+        InstallEventHandler(GetWindowEventTarget(segmentWindow), NoteStandard, 1, segmentKinds, &segmentCommands, NULL);
+        Point inSegment = { 35, 25 };
+        standardCommand = 0;
+        ControlPartCode segmentPart = TrackControl(segmented, inSegment, NULL);
+        if (segmentPart != 1 || HISegmentedViewGetSegmentValue(segmented, 1) != 1 || GetControl32BitValue(segmented) != 1 || standardCommand != 'seg1'
+            || standardCommandSource != segmented) {
+            printf("TrackControl: a segment's click answered %d and sent %08lx\n", segmentPart, (unsigned long)standardCommand);
+            failures++;
+        }
+        HISegmentedViewChangeSegmentAttributes(segmented, 1, kHISegmentSendCmdToUserFocus, 0);
+        SetUserFocusWindow(segmentWindow);
+        standardCommand = 0;
+        TrackControl(segmented, inSegment, NULL);
+        Boolean sentToFocus = standardCommand == 'seg1' && HISegmentedViewGetSegmentAttributes(segmented, 1) == kHISegmentSendCmdToUserFocus;
+        SetUserFocusWindow((WindowRef)kUserFocusAuto);
+        HISegmentedViewSetSegmentEnabled(segmented, 1, false);
+        if (!sentToFocus || HISegmentedViewIsSegmentEnabled(segmented, 1) || TrackControl(segmented, inSegment, NULL) != 0) {
+            printf("HISegmentedView: the command to the user focus or a disabled segment is wrong\n");
+            failures++;
+        }
+        // Any object does for the image; a menu's references can be counted.
+        MenuRef segmentMenu = NULL;
+        CreateNewMenu(932, 0, &segmentMenu);
+        ItemCount segmentOwners = GetMenuRetainCount(segmentMenu);
+        HIViewImageContentInfo segmentImage, copiedSegment;
+        memset(&segmentImage, 0, sizeof segmentImage);
+        segmentImage.contentType = kHIViewContentCGImageRef;
+        segmentImage.u.imageRef = (CGImageRef)segmentMenu;
+        copiedSegment = segmentImage;
+        copiedSegment.u.imageRef = NULL;
+        OSStatus imaged = HISegmentedViewSetSegmentImage(segmented, 3, &segmentImage);
+        HISegmentedViewSetSegmentImage(segmented, 3, &segmentImage);
+        ItemCount imagedOwners = GetMenuRetainCount(segmentMenu);
+        OSStatus imageCopied = HISegmentedViewCopySegmentImage(segmented, 3, &copiedSegment);
+        ItemCount copiedSegmentOwners = GetMenuRetainCount(segmentMenu);
+        ReleaseMenu(segmentMenu);
+        HIViewImageContentType imageType = HISegmentedViewGetSegmentImageContentType(segmented, 3);
+        segmentImage.contentType = kHIViewContentIconRef;
+        OSStatus otherType = HISegmentedViewCopySegmentImage(segmented, 3, &segmentImage);
+        segmentImage.contentType = kHIViewContentIconSuiteRef;
+        OSStatus badType = HISegmentedViewSetSegmentImage(segmented, 3, &segmentImage);
+        HISegmentedViewSetSegmentCount(segmented, 2);
+        if (imaged != noError || imagedOwners != segmentOwners + 1 || imageCopied != noError || copiedSegment.u.imageRef != (CGImageRef)segmentMenu
+            || copiedSegmentOwners != segmentOwners + 2 || imageType != kHIViewContentCGImageRef || otherType != -30581 || badType != parameterError
+            || GetMenuRetainCount(segmentMenu) != segmentOwners) {
+            printf("HISegmentedViewSetSegmentImage: %d, %d, %d, %d, owners %lu, %lu, %lu, %lu\n", (int)imaged, (int)imageCopied, (int)otherType, (int)badType,
+                   (unsigned long)segmentOwners, (unsigned long)imagedOwners, (unsigned long)copiedSegmentOwners, (unsigned long)GetMenuRetainCount(segmentMenu));
+            failures++;
+        }
+        ReleaseMenu(segmentMenu);
+        DisposeWindow(segmentWindow);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;

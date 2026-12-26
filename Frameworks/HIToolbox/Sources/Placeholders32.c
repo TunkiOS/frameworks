@@ -216,26 +216,6 @@ OSStatus (HISearchFieldGetAttributes)(HIViewRef inSearchField, OptionBits *outAt
 OSStatus (HISearchFieldGetSearchMenu)(HIViewRef inSearchField, MenuRef *outSearchMenu) { return unimplemented; }
 OSStatus (HISearchFieldSetDescriptiveText)(HIViewRef inSearchField, CFStringRef inDescription) { return unimplemented; }
 OSStatus (HISearchFieldSetSearchMenu)(HIViewRef inSearchField, MenuRef inSearchMenu) { return unimplemented; }
-OSStatus (HISegmentedViewChangeSegmentAttributes)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, OptionBits inAttributesToSet, OptionBits inAttributesToClear) { return unimplemented; }
-OSStatus (HISegmentedViewCopySegmentImage)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, HIViewImageContentInfo *ioImage) { return unimplemented; }
-OSStatus (HISegmentedViewCopySegmentLabel)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, CFStringRef *outLabel) { return unimplemented; }
-OSStatus (HISegmentedViewCreate)(const HIRect *inBounds, HIViewRef *outRef) { return unimplemented; }
-OptionBits (HISegmentedViewGetSegmentAttributes)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased) { HIToolboxPlaceholder(__func__); }
-HISegmentBehavior (HISegmentedViewGetSegmentBehavior)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased) { HIToolboxPlaceholder(__func__); }
-UInt32 (HISegmentedViewGetSegmentCommand)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased) { HIToolboxPlaceholder(__func__); }
-CGFloat (HISegmentedViewGetSegmentContentWidth)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, Boolean *outAutoCalculated) { HIToolboxPlaceholder(__func__); }
-UInt32 (HISegmentedViewGetSegmentCount)(HIViewRef inSegmentedView) { HIToolboxPlaceholder(__func__); }
-HIViewImageContentType (HISegmentedViewGetSegmentImageContentType)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased) { HIToolboxPlaceholder(__func__); }
-SInt32 (HISegmentedViewGetSegmentValue)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased) { HIToolboxPlaceholder(__func__); }
-Boolean (HISegmentedViewIsSegmentEnabled)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased) { HIToolboxPlaceholder(__func__); }
-OSStatus (HISegmentedViewSetSegmentBehavior)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, HISegmentBehavior inBehavior) { return unimplemented; }
-OSStatus (HISegmentedViewSetSegmentCommand)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, UInt32 inCommand) { return unimplemented; }
-OSStatus (HISegmentedViewSetSegmentContentWidth)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, Boolean inAutoCalculateWidth, CGFloat inWidth) { return unimplemented; }
-OSStatus (HISegmentedViewSetSegmentCount)(HIViewRef inSegmentedView, UInt32 inSegmentCount) { return unimplemented; }
-OSStatus (HISegmentedViewSetSegmentEnabled)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, Boolean inEnabled) { return unimplemented; }
-OSStatus (HISegmentedViewSetSegmentImage)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, const HIViewImageContentInfo *inImage) { return unimplemented; }
-OSStatus (HISegmentedViewSetSegmentLabel)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, CFStringRef inLabel) { return unimplemented; }
-OSStatus (HISegmentedViewSetSegmentValue)(HIViewRef inSegmentedView, UInt32 inSegmentIndexOneBased, SInt32 inValue) { return unimplemented; }
 OSStatus (HITextViewCopyBackgroundColor)(HIViewRef inTextView, CGColorRef *outColor) { return unimplemented; }
 OSStatus (HITextViewCreate)(const HIRect *inBoundsRect, OptionBits inOptions, TXNFrameOptions inTXNFrameOptions, HIViewRef *outTextView) { return unimplemented; }
 TXNObject (HITextViewGetTXNObject)(HIViewRef inTextView) { HIToolboxPlaceholder(__func__); }

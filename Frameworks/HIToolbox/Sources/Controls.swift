@@ -698,7 +698,8 @@ public func getControlRegion(_ control: OpaquePointer?, _ part: Int16, _ region:
     return noError
 }
 
-/// GetBestControlRect: no standard control here works out a best size, so
+/// GetBestControlRect: of the standard controls here only a segmented view
+/// works out a best size, so for the others
 /// the control's own rectangle and no baseline, as the call answers then.
 /// A program's own definition may work one out.
 @c(GetBestControlRect)
