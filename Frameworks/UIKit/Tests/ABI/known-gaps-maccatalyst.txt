@@ -2,20 +2,7 @@
 Swift	UITraitBridgedEnvironmentKey
 Swift	UITraitBridgedEnvironmentKey.read(from:)
 Swift	UITraitBridgedEnvironmentKey.write(to:value:)
-differs in declaration	NSToolbarPrimarySidebarTrackingSeparatorItemIdentifier (var)
-differs in declaration	NSToolbarSupplementarySidebarTrackingSeparatorItemIdentifier (var)
-differs in protocols	UIResponder (class)
-missing declaration	NSMenuToolbarItem.itemMenu (property)
-missing declaration	NSSharingServicePickerToolbarItem.activityItemsConfiguration (property)
-missing declaration	NSSharingServicePickerTouchBarItem.activityItemsConfiguration (property)
-missing declaration	NSToolbarItem.itemMenuFormRepresentation (property)
-missing declaration	NSToolbarItem.itemWithItemIdentifier:barButtonItem: (type.method)
-missing declaration	NSUIViewToolbarItem (class)
-missing declaration	NSUIViewToolbarItem.initWithItemIdentifier:uiView: (method)
-missing declaration	NSUIViewToolbarItem.uiView (property)
 missing declaration	UIPasteboardOptionConcealed (var)
 missing declaration	UIWindowSceneSessionRoleCameraCaptureAccessory (var)
-missing export	_OBJC_CLASS_$_NSUIViewToolbarItem
-missing export	_OBJC_METACLASS_$_NSUIViewToolbarItem
 missing export	_UIPasteboardOptionConcealed
 missing export	_UIWindowSceneSessionRoleCameraCaptureAccessory
