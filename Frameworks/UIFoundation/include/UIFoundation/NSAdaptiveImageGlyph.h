@@ -5,6 +5,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// The attribute that holds a glyph in an attributed string. AppKit and UIKit declare it, and re-export it from here.
+extern NSAttributedStringKey const NSAdaptiveImageGlyphAttributeName NS_SWIFT_NAME(adaptiveImageGlyph);
+
 /// A picture set among text like a glyph. Its content is in a format that is not published, and none is accepted.
 @interface NSAdaptiveImageGlyph : NSObject <NSCopying, NSSecureCoding, CTAdaptiveImageProviding>
 /// A glyph of image content; nil, as no content can be read.
