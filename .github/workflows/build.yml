@@ -1193,6 +1193,25 @@ jobs:
           OVERLAY_TARGET: ${{ matrix.target }}
         run: Scripts/test-swiftuicore.sh .build/swift-runtime/${{ matrix.artifact }}
 
+      # UIKit's program is over this repository's Core Text too, whose font
+      # libraries are built for Mac Catalyst.
+      - name: Install what the font libraries are built with
+        if: matrix.artifact == 'maccatalyst-arm64'
+        run: brew install pkgconf harfbuzz freetype fontconfig meson ninja
+
+      - name: Restore the font libraries
+        if: matrix.artifact == 'maccatalyst-arm64'
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build/font-libraries
+            .build/font-library-sources
+          key: font-libraries-${{ matrix.artifact }}-${{ hashFiles('Scripts/build-font-libraries.sh') }}
+
+      - name: Test UIKit over SwiftUICore and the frameworks under it
+        if: matrix.artifact == 'maccatalyst-arm64'
+        run: Scripts/test-uikit-swiftuicore.sh .build/swift-runtime/${{ matrix.artifact }}
+
       - name: Build _MapKit_SwiftUI
         env:
           OVERLAY_TARGET: ${{ matrix.target }}
