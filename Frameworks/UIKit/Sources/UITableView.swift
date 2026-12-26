@@ -622,6 +622,9 @@ extension UITableView {
         set { table.dragInteractionEnabled = newValue }
     }
 
+    /// What shows the menus the delegate gives; nil until the delegate is one that does.
+    @objc var contextMenuInteraction: UIContextMenuInteraction? { ListContextMenus.of(self)?.interaction }
+
     /// Whether a drag held over a row selects it.
     @objc(springLoaded) var isSpringLoaded: Bool {
         @objc(isSpringLoaded) get { table.springLoading != nil }
