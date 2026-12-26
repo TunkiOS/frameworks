@@ -198,12 +198,14 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, weak, nullable) id <UICollectionViewDelegate> delegate;
 /// The object that gives the sections, items and views; not retained.
 @property (nonatomic, weak, nullable) id <UICollectionViewDataSource> dataSource;
-/// The object told which items will be needed soon; kept, not yet called.
+/// The object told which items will be needed soon, as the view scrolls.
 @property (nonatomic, weak, nullable) id<UICollectionViewDataSourcePrefetching> prefetchDataSource API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
 /// Whether items are prefetched; YES by default.
 @property (nonatomic, getter=isPrefetchingEnabled) BOOL prefetchingEnabled API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
 /// Whether items can be dragged; kept.
 @property (nonatomic) BOOL dragInteractionEnabled API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
+/// Whether a drag from elsewhere held over an item highlights and then selects it; NO by default.
+@property (nonatomic, assign, getter=isSpringLoaded) BOOL springLoaded API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 /// How quickly items move aside during a drag; kept.
 @property (nonatomic) UICollectionViewReorderingCadence reorderingCadence API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 /// Whether self-sizing cells lay the view out again; kept.

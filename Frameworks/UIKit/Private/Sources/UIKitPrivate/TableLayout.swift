@@ -45,6 +45,15 @@ public enum TableMetrics {
     public static let groupedBottomPadding: CGFloat = 20
     /// The margin either side of an inset grouped table's rows.
     public static let insetGroupedMargin: CGFloat = 8
+    /// What a row counts for until it is shown and measured: the least height of a list cell,
+    /// `ListContentMinimumHeight`'s for a cell in the iPad idiom under Mac Catalyst.
+    public static let unmeasuredRowHeight: CGFloat = 40.04
+    /// The space a self-sized row keeps for its separator, below the cell's content.
+    public static let separatorHeight: CGFloat = 1
+    /// A header or footer view that has nothing to measure, in a plain table.
+    public static let plainViewHeight: CGFloat = 28
+    /// The extra space above the labels of a grouped table's first header view.
+    public static let groupedFirstLabelPadding: CGFloat = 27.5
     /// The value that leaves a height to the table, `UITableViewAutomaticDimension`.
     public static let automatic: CGFloat = -1
 
@@ -74,6 +83,21 @@ public enum TableMetrics {
         if let given, given >= 0 { return given }
         if let estimate, estimate > 0 { return estimate }
         return rowHeight
+    }
+
+    /// What an unshown row counts for: its last measured height, else the estimate, else
+    /// `unmeasuredRowHeight`.
+    public static func placeholderHeight(measured: CGFloat?, estimate: CGFloat?) -> CGFloat {
+        if let measured { return measured }
+        if let estimate, estimate > 0 { return estimate }
+        return unmeasuredRowHeight
+    }
+
+    /// The height of a header or footer view with labels of its own, or with nothing to measure.
+    public static func viewHeight(style: TableStyle, section: Int, header: Bool, hasLabels: Bool) -> CGFloat {
+        guard style != .plain else { return plainViewHeight }
+        guard hasLabels else { return groupedSpacer }
+        return header && section == 0 ? plainViewHeight + groupedFirstLabelPadding : plainViewHeight
     }
 }
 
@@ -149,6 +173,24 @@ public struct TableLayout: Equatable, Sendable {
         }
         return TableLayout(width: width, sections: sections, tableHeaderHeight: tableHeaderHeight,
                            tableFooterHeight: tableFooterHeight, topPadding: top, bottomPadding: bottom, rowInset: inset)
+    }
+
+    /// Gives a row its measured height, moving what is below it. Returns how much taller it became.
+    @discardableResult
+    public mutating func setRowHeight(_ height: CGFloat, at path: RowPath) -> CGFloat {
+        guard sections.indices.contains(path.section), sections[path.section].rowHeights.indices.contains(path.row) else { return 0 }
+        let change = height - sections[path.section].rowHeights[path.row]
+        guard change != 0 else { return 0 }
+        sections[path.section].rowHeights[path.row] = height
+        // Rounded to a small binary fraction, so that estimates such as 40.04 leave no error behind once every row is measured.
+        for section in sections.indices where section > path.section { sectionTops[section] = ((sectionTops[section] + change) * 4096).rounded() / 4096 }
+        return change
+    }
+
+    /// The row after one, going on to the next section that has rows; the first row for nil.
+    public func row(after path: RowPath?) -> RowPath? {
+        if let path, path.row + 1 < numberOfRows(in: path.section) { return RowPath(section: path.section, row: path.row + 1) }
+        return sections.indices.first { $0 > (path?.section ?? -1) && !sections[$0].rowHeights.isEmpty }.map { RowPath(section: $0, row: 0) }
     }
 
     /// The height of everything.
@@ -230,6 +272,33 @@ public struct TableLayout: Equatable, Sendable {
         return found
     }
 
+    /// Where a row dragged so that its middle is at a height would go: the path it has once it is moved there.
+    ///
+    /// Within its section it takes the place of the row under it. In another section it goes before or after the row
+    /// under it, by the half it is over, and over a header or footer at that end of the section's rows.
+    public func moveTarget(of source: RowPath, toward y: CGFloat) -> RowPath {
+        guard !sections.isEmpty else { return source }
+        let section = sections.indices.last { sectionTops[$0] <= y } ?? 0
+        let last = numberOfRows(in: section) - (section == source.section ? 1 : 0)
+        if let under = row(at: CGPoint(x: width / 2, y: y)) {
+            if section == source.section { return under }
+            return RowPath(section: section, row: y < rect(forRow: under).midY ? under.row : under.row + 1)
+        }
+        let rowsTop = sectionTops[section] + sections[section].topPadding + sections[section].headerHeight
+        return RowPath(section: section, row: y < rowsTop ? 0 : max(0, last))
+    }
+
+    /// How far something moves to make room for a row dragged from its place to another. A header counts as row -1
+    /// of its section, a footer as the row after every other.
+    public func moveOffset(of path: RowPath, moving source: RowPath, to target: RowPath) -> CGFloat {
+        let height = rect(forRow: source).height
+        // The row that would come after the dragged one, before anything moved.
+        let next = target.section == source.section && target.row > source.row ? RowPath(section: target.section, row: target.row + 1) : target
+        if path > source && path < next { return -height }
+        if path < source && path >= next { return height }
+        return 0
+    }
+
     /// The sections whose rectangles meet a rectangle.
     public func sections(in rect: CGRect) -> [Int] {
         sections.indices.filter { sectionTops[$0] < rect.maxY && sectionTops[$0] + sections[$0].height > rect.minY }
@@ -303,5 +372,83 @@ public enum CellLayout {
         }
         let width = max(0, bounds.width - accessoryWidth(type: accessoryType))
         return (CGRect(x: bounds.minX, y: bounds.minY, width: width, height: bounds.height), nil)
+    }
+
+    /// Where everything a cell draws at its sides goes.
+    public struct Parts: Equatable, Sendable {
+        public var content: CGRect
+        /// The accessory view.
+        public var accessoryView: CGRect?
+        /// The disclosure indicator or checkmark.
+        public var mark: CGRect?
+        public var detailButton: CGRect?
+        public var editControl: CGRect?
+        public var reorderControl: CGRect?
+    }
+
+    /// The width a checkmark or detail button is centred in.
+    static let slotWidth: CGFloat = 24
+    /// The space between a detail button's slot and a disclosure indicator.
+    static let detailSpacing: CGFloat = 8
+    /// How far the content moves in while editing.
+    public static let editingIndent: CGFloat = 40
+
+    /// The parts of a cell.
+    ///
+    /// QUIRK: observed on Mac Catalyst 27.0 by giving cells alone and in tables each accessory type, an editing
+    /// style and a reorder control, and reading the frames of what they add; pinned by `CellLayoutTests` and
+    /// runTableAccessoryTests.
+    /// - Parameters:
+    ///   - accessoryType: the `UITableViewCellAccessoryType` value.
+    ///   - accessoryViewSize: the size of the accessory view, which takes the standard accessory's place.
+    ///   - margin: the space after the accessory: 8 points in a cell alone, 16 in a table.
+    ///   - editControlSize: the size of the control at the leading edge, or nil for none.
+    ///   - indents: whether the content moves in, with or without a control.
+    ///   - reorderControlWidth: the width of the reorder control, or nil for none.
+    public static func parts(in bounds: CGRect, accessoryType: Int, accessoryViewSize: CGSize?, margin: CGFloat,
+                             editControlSize: CGSize? = nil, indents: Bool = false, reorderControlWidth: CGFloat? = nil) -> Parts {
+        var parts = Parts(content: bounds)
+        var trailing = bounds.maxX - margin
+        var contentEnd = bounds.maxX
+        func centred(_ size: CGSize, x: CGFloat) -> CGRect {
+            CGRect(x: x, y: bounds.minY + (bounds.height - size.height) / 2, width: size.width, height: size.height)
+        }
+        if let width = reorderControlWidth {
+            parts.reorderControl = CGRect(x: trailing - width, y: bounds.minY, width: width, height: bounds.height)
+            trailing -= width
+            contentEnd = trailing
+        }
+        let button = CGSize(width: 26, height: 26)
+        if let size = accessoryViewSize {
+            let frame = centred(size, x: trailing - size.width)
+            parts.accessoryView = frame
+            contentEnd = frame.minX
+        } else {
+            switch accessoryType {
+            case 1, 2:
+                let frame = centred(CGSize(width: 10.5, height: 14), x: trailing - 10.5)
+                parts.mark = frame
+                contentEnd = frame.minX
+                if accessoryType == 2 {
+                    contentEnd -= detailSpacing + slotWidth
+                    parts.detailButton = centred(button, x: contentEnd + (slotWidth - button.width) / 2)
+                }
+            case 3:
+                contentEnd = trailing - slotWidth
+                parts.mark = centred(CGSize(width: 19, height: 18), x: contentEnd + (slotWidth - 19) / 2)
+            case 4:
+                contentEnd = trailing - slotWidth
+                parts.detailButton = centred(button, x: contentEnd + (slotWidth - button.width) / 2)
+            default: break
+            }
+        }
+        var start = bounds.minX
+        if let size = editControlSize {
+            parts.editControl = CGRect(x: bounds.minX + 15, y: bounds.minY + ((bounds.height - 1 - size.height) / 2).rounded(.down),
+                                       width: size.width, height: size.height)
+        }
+        if editControlSize != nil || indents { start += editingIndent }
+        parts.content = CGRect(x: start, y: bounds.minY, width: max(0, contentEnd - start), height: bounds.height)
+        return parts
     }
 }

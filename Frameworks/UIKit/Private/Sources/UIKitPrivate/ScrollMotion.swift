@@ -176,6 +176,21 @@ public struct ScrollMotion: Sendable {
         animation = offset == target ? nil : .eased(from: offset, to: target, start: time, duration: duration)
     }
 
+    /// Moves the drag or motion under way along with content that moved by `amount`, so that it goes on
+    /// from the same place in the content.
+    public mutating func shift(by amount: CGPoint) {
+        func moved(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x + amount.x, y: point.y + amount.y) }
+        if let start = drag?.start { drag?.start = moved(start) }
+        switch animation {
+        case let .glide(from, to, start, duration, decay):
+            animation = .glide(from: moved(from), to: moved(to), start: start, duration: duration, decay: decay)
+        case let .spring(from, to, start): animation = .spring(from: moved(from), to: moved(to), start: start)
+        case let .eased(from, to, start, duration):
+            animation = .eased(from: moved(from), to: moved(to), start: start, duration: duration)
+        case nil: break
+        }
+    }
+
     /// Stops any motion where it is.
     public mutating func stop() {
         animation = nil

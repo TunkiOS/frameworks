@@ -104,6 +104,31 @@ import Testing
     }
 }
 
+@Suite struct TableMeasuringTests {
+    @Test func aMeasuredRowMovesTheRest() {
+        var layout = TableLayout(width: 320, sections: [TableLayout.Section(rowHeights: [44, 44]), TableLayout.Section(rowHeights: []),
+                                                        TableLayout.Section(rowHeights: [44])])
+        let height = layout.contentHeight
+        #expect(layout.setRowHeight(60, at: RowPath(section: 0, row: 0)) == 16)
+        #expect(layout.rect(forRow: RowPath(section: 0, row: 1)).minY == 60 && layout.contentHeight == height + 16)
+        #expect(layout.rect(forRow: RowPath(section: 2, row: 0)).minY == 104)
+        #expect(layout.setRowHeight(60, at: RowPath(section: 0, row: 0)) == 0 && layout.setRowHeight(9, at: RowPath(section: 4, row: 0)) == 0)
+        #expect(layout.row(after: nil) == RowPath(section: 0, row: 0))
+        #expect(layout.row(after: RowPath(section: 0, row: 1)) == RowPath(section: 2, row: 0))
+        #expect(layout.row(after: RowPath(section: 2, row: 0)) == nil)
+    }
+
+    @Test func heightsBeforeMeasuring() {
+        #expect(TableMetrics.placeholderHeight(measured: 51, estimate: 60) == 51)
+        #expect(TableMetrics.placeholderHeight(measured: nil, estimate: 60) == 60)
+        #expect(TableMetrics.placeholderHeight(measured: nil, estimate: -1) == 40.04)
+        #expect(TableMetrics.viewHeight(style: .plain, section: 0, header: true, hasLabels: false) == 28)
+        #expect(TableMetrics.viewHeight(style: .grouped, section: 0, header: true, hasLabels: true) == 55.5)
+        #expect(TableMetrics.viewHeight(style: .grouped, section: 1, header: true, hasLabels: true) == 28)
+        #expect(TableMetrics.viewHeight(style: .grouped, section: 0, header: true, hasLabels: false) == 17.5)
+    }
+}
+
 @Suite struct ListUpdateTests {
     @Test func insertAndDeleteRows() throws {
         var update = ListUpdate()
@@ -177,5 +202,61 @@ import Testing
         let frames = CellLayout.frames(in: bounds, accessoryType: 1, accessoryViewSize: CGSize(width: 30, height: 20))
         #expect(frames.accessory == CGRect(x: 282, y: 12, width: 30, height: 20))
         #expect(frames.content == CGRect(x: 0, y: 0, width: 282, height: 44))
+    }
+
+    @Test func partsInATable() {
+        func parts(_ type: Int) -> CellLayout.Parts { CellLayout.parts(in: bounds, accessoryType: type, accessoryViewSize: nil, margin: 16) }
+        #expect(parts(0) == CellLayout.Parts(content: bounds))
+        #expect(parts(1).mark == CGRect(x: 293.5, y: 15, width: 10.5, height: 14) && parts(1).content.width == 293.5)
+        #expect(parts(2).detailButton == CGRect(x: 260.5, y: 9, width: 26, height: 26) && parts(2).content.width == 261.5)
+        #expect(parts(3).mark == CGRect(x: 282.5, y: 13, width: 19, height: 18) && parts(3).content.width == 280)
+        #expect(parts(4).detailButton == CGRect(x: 279, y: 9, width: 26, height: 26) && parts(4).content.width == 280)
+        let view = CellLayout.parts(in: bounds, accessoryType: 3, accessoryViewSize: CGSize(width: 30, height: 20), margin: 16)
+        #expect(view.accessoryView == CGRect(x: 274, y: 12, width: 30, height: 20) && view.mark == nil && view.content.width == 274)
+    }
+
+    @Test func partsWhileEditing() {
+        let parts = CellLayout.parts(in: bounds, accessoryType: 0, accessoryViewSize: nil, margin: 16, editControlSize: CGSize(width: 26, height: 26),
+                                     indents: true, reorderControlWidth: 27)
+        #expect(parts.editControl == CGRect(x: 15, y: 8, width: 26, height: 26))
+        #expect(parts.reorderControl == CGRect(x: 277, y: 0, width: 27, height: 44))
+        #expect(parts.content == CGRect(x: 40, y: 0, width: 237, height: 44))
+        #expect(CellLayout.parts(in: bounds, accessoryType: 0, accessoryViewSize: nil, margin: 16, indents: true).content.minX == 40)
+    }
+}
+
+struct TableMoveTests {
+    /// Two sections of three rows of 40 points, the second with a header of 20.
+    let layout = TableLayout(width: 320, sections: [
+        TableLayout.Section(rowHeights: [40, 40, 40]),
+        TableLayout.Section(headerHeight: 20, rowHeights: [40, 40, 40]),
+        TableLayout.Section(headerHeight: 20, rowHeights: [], footerHeight: 10),
+    ])
+    func path(_ section: Int, _ row: Int) -> RowPath { RowPath(section: section, row: row) }
+
+    @Test func targetsWithinASection() {
+        #expect([-10, 10, 50, 90, 119].map { layout.moveTarget(of: path(0, 1), toward: $0) } == [path(0, 0), path(0, 0), path(0, 1), path(0, 2), path(0, 2)])
+        #expect(layout.moveTarget(of: path(1, 2), toward: 130) == path(1, 0))
+    }
+
+    @Test func targetsInOtherSections() {
+        // The header at 120, then rows from 140; the empty section from 260 to 290.
+        #expect([130, 150, 170, 250].map { layout.moveTarget(of: path(0, 1), toward: $0) } == [path(1, 0), path(1, 0), path(1, 1), path(1, 3)])
+        #expect([90, 110].map { layout.moveTarget(of: path(1, 1), toward: $0) } == [path(0, 2), path(0, 3)])
+        #expect([265, 285, 900].map { layout.moveTarget(of: path(0, 1), toward: $0) } == [path(2, 0), path(2, 0), path(2, 0)])
+        #expect(TableLayout(width: 320, sections: []).moveTarget(of: path(0, 0), toward: 5) == path(0, 0))
+    }
+
+    @Test func roomForTheMovedRow() {
+        func offsets(_ source: RowPath, _ target: RowPath, _ paths: [RowPath]) -> [CGFloat] {
+            paths.map { layout.moveOffset(of: $0, moving: source, to: target) }
+        }
+        let first = [path(0, 0), path(0, 1), path(0, 2)]
+        #expect(offsets(path(0, 0), path(0, 1), first) == [0, -40, 0])
+        #expect(offsets(path(0, 2), path(0, 0), first) == [40, 40, 0])
+        #expect(offsets(path(0, 1), path(0, 1), first) == [0, 0, 0])
+        // Into the next section and back: the header between moves too.
+        #expect(offsets(path(0, 2), path(1, 1), [path(1, -1), path(1, 0), path(1, 1)]) == [-40, -40, 0])
+        #expect(offsets(path(1, 0), path(0, 2), [path(0, 1), path(0, 2), path(1, -1), path(1, 1)]) == [0, 40, 40, 0])
     }
 }

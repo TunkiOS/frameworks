@@ -51,4 +51,17 @@ struct CellLabelLayoutTests {
                                            titleSize: title, detailSize: nil)
         #expect(alone.title == CGRect(x: 8, y: 12, width: 34.5, height: 20.5) && alone.detail == nil)
     }
+
+    @Test func fittingHeights() {
+        func height(_ style: CellLabelLayout.Style, title: CGFloat = 20.5, detail: CGFloat? = nil, image: CGFloat? = nil, body: Bool = true) -> CGFloat {
+            CellLabelLayout.fittingHeight(style: style, imageHeight: image, titleHeight: title, detailHeight: detail, lineHeight: 20.5, bodyFont: body)
+        }
+        // With a separator below them these are the 44, 63 and 85 point rows the system's tables show.
+        #expect(height(.default) == 43 && height(.default, title: 0) == 43)
+        #expect(height(.subtitle, detail: 19) == 62 && height(.value1, detail: 19) == 43)
+        #expect(height(.default, title: 61.5) == 84)
+        #expect(height(.default, image: 60) == 82.5 && height(.default, body: false) == 41)
+        #expect(CellLabelLayout.titleWidth(style: .default, width: 320, leadingMargin: 16, trailingMargin: 8, imageWidth: nil) == 296)
+        #expect(CellLabelLayout.titleWidth(style: .default, width: 20, leadingMargin: 16, trailingMargin: 8, imageWidth: 5) == 0)
+    }
 }

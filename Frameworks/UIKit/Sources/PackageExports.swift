@@ -13,5 +13,14 @@ extension UIView {
     @nonobjc func setBackground(_ background: Never?) {}
     @nonobjc func updateConfigurationIfWaiting() {}
     @nonobjc func layOutBackground() {}
+    @nonobjc var showsContentConfiguration: Bool { false }
+    @nonobjc var showsBackgroundConfiguration: Bool { false }
+    @nonobjc func encodeContent(to coder: NSCoder) {}
+    @nonobjc func decodeContent(from coder: NSCoder) {}
+}
+
+extension UITableViewHeaderFooterView {
+    @nonobjc func showTitle(_ title: String, header: Bool, insetGrouped: Bool) { textLabel?.text = title }
+    @nonobjc static func titleHeight(_ title: String, header: Bool, insetGrouped: Bool, width: CGFloat) -> CGFloat { 40.5 }
 }
 #endif

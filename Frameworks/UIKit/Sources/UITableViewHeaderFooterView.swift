@@ -20,6 +20,7 @@ extension UITableViewHeaderFooterView {
         headerFooter.textLabel = coder.decoded("UILabel", as: UILabel.self)
         headerFooter.detailTextLabel = coder.decoded("UIDetailLabel", as: UILabel.self)
         if let view = coder.decoded("UIBackgroundView", as: UIView.self) { backgroundView = view }
+        decodeContent(from: coder)
     }
 
     /// Writes the view's values after the view's own.
@@ -71,13 +72,28 @@ extension UITableViewHeaderFooterView {
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
         updateConfigurationIfWaiting()
-        headerFooter.contentView.frame = bounds
+        headerFooter.contentView.frame = bounds.insetBy(dx: min(headerFooter.contentInset, bounds.width / 2), dy: 0)
         layOutLabels()
         if let background = headerFooter.backgroundView {
             background.frame = bounds
             insertSubview(background, belowSubview: headerFooter.contentView)
         }
         layOutBackground()
+    }
+
+    /// The size the view needs at a width: as tall as its content configuration or its content view's constraints
+    /// ask for.
+    @objc(systemLayoutSizeFittingSize:withHorizontalFittingPriority:verticalFittingPriority:)
+    open override func systemLayoutSizeFitting(_ targetSize: CGSize, withHorizontalFittingPriority horizontalFittingPriority: UILayoutPriority,
+                                               verticalFittingPriority: UILayoutPriority) -> CGSize {
+        let content = headerFooter.contentView!
+        guard horizontalFittingPriority == .required, targetSize.width > 0, showsContentConfiguration || content.hasConstrainedContent else {
+            return super.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: horizontalFittingPriority,
+                                                 verticalFittingPriority: verticalFittingPriority)
+        }
+        updateConfigurationIfWaiting()
+        let width = max(0, targetSize.width - 2 * headerFooter.contentInset)
+        return CGSize(width: targetSize.width, height: headerFooter.contentView.fittingHeight(width: width))
     }
 }
 
@@ -105,4 +121,11 @@ final class HeaderFooterRecord {
     let configuration = ConfigurationRecord()
     var textLabel: UILabel?
     var detailTextLabel: UILabel?
+    /// What the table showing the view says of it; the starting values are those of a view outside a table.
+    var tableStyle = -1
+    var isHeader = false
+    var floating = false
+    var textAlignment = -1
+    /// How far the content view is in from the sides, for a title in an inset grouped table.
+    var contentInset: CGFloat = 0
 }

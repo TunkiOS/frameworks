@@ -39,8 +39,10 @@ import Foundation
 @preconcurrency public struct NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType> : @unchecked Swift.Sendable where SectionIdentifierType : Swift.Hashable, SectionIdentifierType : Swift.Sendable, ItemIdentifierType : Swift.Hashable, ItemIdentifierType : Swift.Sendable {
   internal let _initialSnapshot: UIKit.NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>
   internal let _finalSnapshot: UIKit.NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>
-  /// A transaction between two snapshots.
-  internal init(initialSnapshot: UIKit.NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>, finalSnapshot: UIKit.NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>) {
+  internal let _sectionTransactions: [UIKit.NSDiffableDataSourceSectionTransaction<SectionIdentifierType, ItemIdentifierType>]
+  /// A transaction between two snapshots, with its part in each section that changed.
+  internal init(initialSnapshot: UIKit.NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>, finalSnapshot: UIKit.NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>, sectionTransactions: [UIKit.NSDiffableDataSourceSectionTransaction<SectionIdentifierType, ItemIdentifierType>]) {
+    _sectionTransactions = sectionTransactions
     _initialSnapshot = initialSnapshot
     _finalSnapshot = finalSnapshot
   }
@@ -56,17 +58,8 @@ import Foundation
   public var difference: Swift.CollectionDifference<ItemIdentifierType> {
     get { _finalSnapshot.itemIdentifiers.difference(from: _initialSnapshot.itemIdentifiers) }
   }
-  /// A transaction for each section of the final snapshot, in order.
+  /// A transaction for each section whose items changed, in the final snapshot's order.
   public var sectionTransactions: [UIKit.NSDiffableDataSourceSectionTransaction<SectionIdentifierType, ItemIdentifierType>] {
-    get {
-      let before = Set(_initialSnapshot.sectionIdentifiers)
-      return _finalSnapshot.sectionIdentifiers.map { section in
-        var initial = NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>()
-        if before.contains(section) { initial.append(_initialSnapshot.itemIdentifiers(inSection: section)) }
-        var final = NSDiffableDataSourceSectionSnapshot<ItemIdentifierType>()
-        final.append(_finalSnapshot.itemIdentifiers(inSection: section))
-        return NSDiffableDataSourceSectionTransaction(sectionIdentifier: section, initialSnapshot: initial, finalSnapshot: final)
-      }
-    }
+    get { _sectionTransactions }
   }
 }

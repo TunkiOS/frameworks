@@ -268,5 +268,6 @@ extension NSCollectionLayoutSection {
             boundary.append(footer)
         }
         boundarySupplementaryItems = boundary
+        listConfiguration = configuration
     }
 }

@@ -90,13 +90,18 @@ extension NSCollectionLayoutSection {
             ?? CompositionalNode(arrangement: .horizontal, size: CompositionalSize(width: .fractionalWidth(1), height: .absolute(0)))
         let insets = CompositionalInsets(top: contentInsets.top, leading: contentInsets.leading, bottom: contentInsets.bottom,
                                          trailing: contentInsets.trailing)
-        return CompositionalSection(group: node, contentInsets: insets, interGroupSpacing: interGroupSpacing,
+        var made = CompositionalSection(group: node, contentInsets: insets, interGroupSpacing: interGroupSpacing,
                                     orthogonalScrolling: CompositionalOrthogonalScrolling(rawValue: orthogonalScrollingBehavior.rawValue) ?? .none,
                                     boundaries: boundarySupplementaryItems.map(\.boundaryModel),
                                     decorations: decorationItems.map {
                                         CompositionalDecoration(kind: $0.elementKind, insets: $0.insetsModel, zIndex: $0.zIndex)
                                     },
                                     supplementariesFollowContentInsets: supplementariesFollowContentInsets)
+        if let list = listConfiguration, list.headers != .none {
+            let appearance = ListSectionMetrics.Appearance(rawValue: list.listAppearance.rawValue) ?? .plain
+            made.spaceBefore = list.topPadding >= 0 ? list.topPadding : ListSectionMetrics.headerTopPadding(appearance)
+        }
+        return made
     }
 }
 
@@ -299,7 +304,17 @@ final class CompositionalRecord {
     var preparedSize = CGSize.zero
     var hasPinnedElements = false
     var environment: CompositionalEnvironment?
+    /// Whether elements ahead of the visible ones are asked for, which the sections' handlers are not told of.
+    var looksAhead = false
     var vertical = true
+    /// Where the text of the lists' rows on show starts, which the lines under them follow.
+    var separatorStarts: [RowPath: CGFloat] = [:]
+    /// Whether any item or header is estimated.
+    var measuresItems: Bool { solution.sections.contains { !$0.estimatedItems.isEmpty || !$0.estimatedBoundaries.isEmpty } }
+    /// Whether a list has actions for its rows.
+    var hasSwipeActions: Bool {
+        descriptions.contains { $0?.listConfiguration.map { $0.leadingProvider != nil || $0.trailingProvider != nil } ?? false }
+    }
 
     func prepare(for collection: UICollectionView?, layout: UICollectionViewCompositionalLayout) {
         guard let collection else {
@@ -309,6 +324,12 @@ final class CompositionalRecord {
         }
         let bounds = collection.bounds
         let inset = collection.adjustedContentInset
+        if preparedSize.width != bounds.width {
+            // Rows of another width are measured again.
+            measured = CompositionalMeasurements()
+            for view in Array(collection.collection.visibleCells.values) { collection.collection.remeasured.insert(ObjectIdentifier(view)) }
+            for view in collection.collection.visibleSupplementaryViews.values { collection.collection.remeasured.insert(ObjectIdentifier(view)) }
+        }
         preparedSize = bounds.size
         vertical = configuration.scrollDirection == .vertical
         let container = vertical ? CGSize(width: bounds.width - inset.left - inset.right, height: bounds.height)
@@ -359,15 +380,25 @@ final class CompositionalRecord {
         guard solution.sections.indices.contains(path.section) else { return nil }
         let placed = solution.sections[path.section]
         guard placed.items.indices.contains(path.row) else { return nil }
-        return makeAttributes(layout, indexPath: IndexPath(path), category: .cell, kind: nil,
-                              frame: placed.items[path.row], zIndex: placed.itemZIndex[path.row])
+        let made = makeAttributes(layout, indexPath: IndexPath(path), category: .cell, kind: nil, frame: placed.items[path.row],
+                                  zIndex: placed.itemZIndex[path.row] + (list(path.section) == nil ? 0 : Self.rowZIndex))
+        made.attributes.fitsWidth = placed.estimatedWidths.contains(path.row)
+        made.attributes.fitsHeight = placed.estimatedHeights.contains(path.row)
+        return made
     }
 
     func boundaryAttributes(_ element: CompositionalElement, section: Int?, layout: UICollectionViewLayout) -> UICollectionViewLayoutAttributes {
         let sectionFrame = section.map { solution.sections[$0].frame }
         let frame = solution.pinnedFrame(of: element, in: sectionFrame, visible: visible(layout), vertical: vertical)
         let indexPath = section.map { IndexPath(indexes: [$0, element.index]) } ?? IndexPath(index: element.index)
-        return makeAttributes(layout, indexPath: indexPath, category: .supplementaryView, kind: element.kind, frame: frame, zIndex: element.zIndex)
+        let made = makeAttributes(layout, indexPath: indexPath, category: .supplementaryView, kind: element.kind, frame: frame,
+                                  zIndex: section.flatMap(list) == nil ? element.zIndex : Self.headerZIndex)
+        let items = section.flatMap { descriptions[$0]?.boundarySupplementaryItems } ?? []
+        if let size = items.first(where: { $0.elementKind == element.kind })?.layoutSize {
+            made.attributes.fitsWidth = size.model.width.isEstimated
+            made.attributes.fitsHeight = size.model.height.isEstimated
+        }
+        return made
     }
 
     func supplementaryAttributes(kind: String, at indexPath: IndexPath, layout: UICollectionViewLayout) -> UICollectionViewLayoutAttributes? {
@@ -387,6 +418,8 @@ final class CompositionalRecord {
     }
 
     func decorationAttributes(kind: String, at indexPath: IndexPath, layout: UICollectionViewLayout) -> UICollectionViewLayoutAttributes? {
+        if kind == Self.topSeparatorKind || kind == Self.bottomSeparatorKind { return separatorAttributes(kind: kind, at: indexPath, layout: layout) }
+        if kind == Self.sectionBackgroundKind { return indexPath.count > 0 ? sectionBackgroundAttributes(indexPath[0], layout: layout) : nil }
         guard indexPath.count >= 2, solution.sections.indices.contains(indexPath[0]),
               let element = solution.sections[indexPath[0]].decorations.first(where: { $0.kind == kind && $0.index == indexPath[1] })
         else { return nil }
@@ -402,8 +435,7 @@ final class CompositionalRecord {
         for (section, placed) in solution.sections.enumerated() {
             var sectionFound: [UICollectionViewLayoutAttributes] = []
             for (item, frame) in placed.items.enumerated() where frame.intersects(rect) {
-                sectionFound.append(makeAttributes(layout, indexPath: IndexPath(indexes: [section, item]), category: .cell, kind: nil,
-                                                   frame: frame, zIndex: placed.itemZIndex[item]))
+                if let made = itemAttributes(RowPath(section: section, row: item), layout: layout) { sectionFound.append(made) }
             }
             for element in placed.supplementaries where element.frame.intersects(rect) {
                 sectionFound.append(makeAttributes(layout, indexPath: IndexPath(indexes: [section, element.index]), category: .supplementaryView,
@@ -417,7 +449,8 @@ final class CompositionalRecord {
                 sectionFound.append(makeAttributes(layout, indexPath: IndexPath(indexes: [section, element.index]), category: .decorationView,
                                                    kind: element.kind, frame: element.frame, zIndex: element.zIndex))
             }
-            if section < descriptions.count, let handler = descriptions[section]?.visibleItemsInvalidationHandler, let environment,
+            sectionFound += listAttributes(in: rect, section: section, layout: layout)
+            if !looksAhead, section < descriptions.count, let handler = descriptions[section]?.visibleItemsInvalidationHandler, let environment,
                !sectionFound.isEmpty {
                 handler(sectionFound.map(CompositionalVisibleItem.init), layout.collectionView?.contentOffset ?? .zero, environment)
             }

@@ -125,6 +125,12 @@ extension UITableView {
         }
         sectionIndexMinimumDisplayRowCount = coder.decodeInteger(forKey: "UISectionIndexMinimumDisplayRowCount")
         if coder.containsValue(forKey: "UISeparatorInset") { separatorInset = coder.decodeUIEdgeInsets(forKey: "UISeparatorInset") }
+        isSpringLoaded = coder.decodeBool(forKey: "UISpringLoaded")
+        table.cellPrototypes = PrototypeNibs(coder, "UITableViewCellPrototypeNibs", external: "UITableViewCellPrototypeNibExternalObjects")
+        table.headerFooterPrototypes = PrototypeNibs(coder, "UITableViewHeaderFooterPrototypeNibs",
+                                                     external: "UITableViewHeaderFooterPrototypeNibExternalObjects")
+        for (identifier, nib) in table.cellPrototypes.nibs { register(nib, forCellReuseIdentifier: identifier) }
+        for (identifier, nib) in table.headerFooterPrototypes.nibs { register(nib, forHeaderFooterViewReuseIdentifier: identifier) }
         if let reference = SeparatorInsetReference(rawValue: coder.decodeInteger(forKey: "UISeparatorInsetReference")) {
             separatorInsetReference = reference
         }
@@ -160,6 +166,7 @@ extension UITableView {
         coder.encodeFlag(allowsSelectionDuringEditing, forKey: "UIAllowsSelectionDuringEditing")
         coder.encodeFlag(allowsMultipleSelectionDuringEditing, forKey: "UIAllowsMultipleSelectionDuringEditing")
         coder.encodeFlag(cellLayoutMarginsFollowReadableWidth, forKey: "UICellLayoutMarginsFollowReadableWidth")
+        coder.encodeFlag(isSpringLoaded, forKey: "UISpringLoaded")
         coder.encodeIfPresent(tableHeaderView, forKey: "UITableHeaderView")
         coder.encodeIfPresent(tableFooterView, forKey: "UITableFooterView")
         if let backgroundView {
@@ -198,6 +205,8 @@ extension UITableViewCell {
         if let type = AccessoryType(rawValue: coder.decodeInteger(forKey: "UIEditingAccessoryType")) { editingAccessoryType = type }
         if coder.containsValue(forKey: "UISeparatorInset") { separatorInset = coder.decodeUIEdgeInsets(forKey: "UISeparatorInset") }
         if let style = FocusStyle(rawValue: coder.decodeInteger(forKey: "UIFocusStyle")) { focusStyle = style }
+        if let style = EditingStyle(rawValue: coder.decodeInteger(forKey: "UIEditingStyle")) { cell.editingStyle = style }
+        decodeContent(from: coder)
     }
 
     /// Writes the cell's style, identifier, views, accessories, indentation, selection style, separator inset
@@ -221,27 +230,31 @@ extension UITableViewCell {
         if editingAccessoryType != .none { coder.encode(editingAccessoryType.rawValue, forKey: "UIEditingAccessoryType") }
         if !insetsEqual(cell.separatorInset, .zero) { coder.encode(__NSStringFromUIEdgeInsets(cell.separatorInset), forKey: "UISeparatorInset") }
         if focusStyle != .default { coder.encode(focusStyle.rawValue, forKey: "UIFocusStyle") }
+        if cell.editingStyle != .none { coder.encode(cell.editingStyle.rawValue, forKey: "UIEditingStyle") }
+        encodeContent(to: coder)
     }
 }
 
 // MARK: UITableViewHeaderFooterView
 
 extension UITableViewHeaderFooterView {
-    /// Writes the identifier, the content view, the label and the background view, and the fixed values
-    /// the system writes for a view no table has laid out.
+    /// Writes the identifier, the content view, the label and the background view, and what the table showing the
+    /// view told it.
     @nonobjc func encodeHeaderFooter(to coder: NSCoder) {
         coder.encodeIfPresent(reuseIdentifier, forKey: "UIReuseIdentifier")
         coder.encode(contentView, forKey: "UIContentView")
         coder.encodeIfPresent(headerFooter.textLabel, forKey: "UILabel")
         coder.encodeIfPresent(headerFooter.detailTextLabel, forKey: "UIDetailLabel")
         coder.encodeIfPresent(backgroundView, forKey: "UIBackgroundView")
-        // QUIRK: a view outside a table writes no style, no alignment and an unlimited title width, as it is
-        // neither floating nor known to be a header. Observed by archiving header and footer views on Mac
-        // Catalyst 27.0, pinned by runCollectionArchivingTests.
-        coder.encode(-1, forKey: "UITableViewStyle")
-        coder.encode(false, forKey: "UIFloating")
-        coder.encode(false, forKey: "UIIsHeader")
-        coder.encode(-1, forKey: "UITextAlignment")
+        encodeContent(to: coder)
+        // QUIRK: a view in a table writes the table's style, whether it is a header, whether it floats over the
+        // rows and the natural alignment; one outside a table writes no style and no alignment. The title width
+        // is unlimited in both. Observed by archiving header and footer views on Mac Catalyst 27.0, pinned by
+        // runCollectionArchivingTests and runTableTitleTests.
+        coder.encode(headerFooter.tableStyle, forKey: "UITableViewStyle")
+        coder.encode(headerFooter.floating, forKey: "UIFloating")
+        coder.encode(headerFooter.isHeader, forKey: "UIIsHeader")
+        coder.encode(headerFooter.textAlignment, forKey: "UITextAlignment")
         coder.encode(Double.greatestFiniteMagnitude, forKey: "UIMaxTitleWidth")
     }
 }
@@ -257,9 +270,19 @@ extension UICollectionView {
         allowsSelectionDuringEditing = coder.decodeBool(forKey: "UIAllowsSelectionDuringEditing")
         allowsMultipleSelectionDuringEditing = coder.decodeBool(forKey: "UIAllowsMultipleSelectionDuringEditing")
         isPrefetchingEnabled = coder.decodedBool("UICollectionViewPrefetchingEnabled", default: true)
+        isSpringLoaded = coder.decodeBool(forKey: "UISpringLoaded")
+        collection.cellPrototypes = PrototypeNibs(coder, "UICollectionViewCellNibDict", external: "UICollectionViewCellPrototypeNibExternalObjects")
+        collection.supplementaryPrototypes = PrototypeNibs(coder, "UICollectionViewSupplementaryViewNibDict",
+                                                           external: "UICollectionViewSupplementaryViewPrototypeNibExternalObjects")
+        for (identifier, nib) in collection.cellPrototypes.nibs { register(nib, forCellWithReuseIdentifier: identifier) }
+        for (name, nib) in collection.supplementaryPrototypes.nibs {
+            // A supplementary view's name is its kind and its identifier.
+            guard let key = PrototypeNibs.supplementaryKey(name) else { continue }
+            register(nib, forSupplementaryViewOfKind: key.kind ?? "", withReuseIdentifier: key.identifier)
+        }
     }
 
-    /// Writes the layout, the background view, the selection flags and prefetching.
+    /// Writes the layout, the background view, the selection flags, prefetching and spring loading.
     @nonobjc func encodeCollection(to coder: NSCoder) {
         coder.encode(collectionViewLayout, forKey: "UICollectionLayout")
         coder.encodeIfPresent(backgroundView, forKey: "UIBackgroundView")
@@ -271,6 +294,7 @@ extension UICollectionView {
         // collection views on Mac Catalyst 27.0, pinned by runCollectionArchivingTests.
         coder.encode(true, forKey: "UIAllowsUserInitiatedMultipleSelection")
         coder.encode(isPrefetchingEnabled, forKey: "UICollectionViewPrefetchingEnabled")
+        coder.encodeFlag(isSpringLoaded, forKey: "UISpringLoaded")
     }
 }
 
@@ -281,6 +305,7 @@ extension UICollectionViewCell {
     @nonobjc func decodeCollectionCell(from coder: NSCoder) {
         if let view = coder.decoded("UIBackgroundView", as: UIView.self) { backgroundView = view }
         if let view = coder.decoded("UISelectedBackgroundView", as: UIView.self) { selectedBackgroundView = view }
+        decodeContent(from: coder)
     }
 
     /// Writes the content view and the background views.
@@ -288,5 +313,6 @@ extension UICollectionViewCell {
         coder.encode(contentView, forKey: "UIContentView")
         coder.encodeIfPresent(backgroundView, forKey: "UIBackgroundView")
         coder.encodeIfPresent(selectedBackgroundView, forKey: "UISelectedBackgroundView")
+        encodeContent(to: coder)
     }
 }

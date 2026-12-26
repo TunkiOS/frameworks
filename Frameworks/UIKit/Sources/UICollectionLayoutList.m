@@ -1,4 +1,5 @@
 #import <UIKit/UICollectionLayoutList.h>
+#import <objc/runtime.h>
 
 // The class factories of list sections and layouts, which return the receiving class.
 @implementation NSCollectionLayoutSection (UICollectionLayoutListSectionFactories)
@@ -19,9 +20,12 @@
 
 + (instancetype)layoutWithListConfiguration:(UICollectionLayoutListConfiguration *)configuration {
     UICollectionLayoutListConfiguration *list = [configuration copy];
-    return [[self alloc] initWithSectionProvider:^NSCollectionLayoutSection *(NSInteger section, id<NSCollectionLayoutEnvironment> environment) {
+    UICollectionViewCompositionalLayout *made = [[self alloc] initWithSectionProvider:^NSCollectionLayoutSection *(NSInteger section, id<NSCollectionLayoutEnvironment> environment) {
         return [NSCollectionLayoutSection sectionWithListConfiguration:list layoutEnvironment:environment];
     }];
+    // Kept for the collection view's background (ListLayoutDecorations.swift).
+    objc_setAssociatedObject(made, _cmd, list, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    return made;
 }
 
 @end

@@ -586,8 +586,10 @@ where SectionIdentifierType: Hashable, SectionIdentifierType: Sendable, ItemIden
         return reference.reorderingHandlers.canReorderItemHandler?(item as AnyObject) ?? false
     }
 
-    /// Does nothing; subclasses apply moves here.
-    @MainActor @preconcurrency @objc open func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {}
+    /// Moves the item in the snapshot, telling the reordering handlers before and after.
+    @MainActor @preconcurrency @objc open func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {
+        reference.moveItem(from: sourceIndexPath, to: destinationIndexPath)
+    }
 
     /// No index.
     @MainActor @preconcurrency @objc open func indexTitles(for collectionView: UICollectionView) -> [String]? { nil }
@@ -805,7 +807,13 @@ extension UICollectionViewDiffableDataSource {
         /// The typed value of an Objective-C transaction.
         private static func transaction(_ object: __NSDiffableDataSourceTransaction) -> NSDiffableDataSourceTransaction<SectionIdentifierType, ItemIdentifierType> {
             NSDiffableDataSourceTransaction(initialSnapshot: NSDiffableDataSourceSnapshot(reference: object.initialSnapshot),
-                                            finalSnapshot: NSDiffableDataSourceSnapshot(reference: object.finalSnapshot))
+                                            finalSnapshot: NSDiffableDataSourceSnapshot(reference: object.finalSnapshot),
+                                            sectionTransactions: object.sectionTransactions.map {
+                                                NSDiffableDataSourceSectionTransaction(
+                                                    sectionIdentifier: $0.sectionIdentifier as! SectionIdentifierType,
+                                                    initialSnapshot: NSDiffableDataSourceSectionSnapshot(reference: $0.initialSnapshot),
+                                                    finalSnapshot: NSDiffableDataSourceSectionSnapshot(reference: $0.finalSnapshot))
+                                            })
         }
     }
 

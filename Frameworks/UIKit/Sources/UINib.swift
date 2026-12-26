@@ -12,6 +12,8 @@ final class NibRecord {
     var directory: String?
     /// The name the nib was asked for by, when it was not found.
     var missingName: String?
+    /// The bytes the nib was made from, to archive it again.
+    var data: Data?
 }
 
 @objc @implementation
@@ -35,6 +37,7 @@ extension UINib {
         let nib = UINib()
         let bundle = bundleOrNil ?? .main
         nib.record.archive = NibArchive([UInt8](data))
+        nib.record.data = data
         nib.record.bundle = bundle
         nib.record.directory = bundle.resourcePath
         return nib
@@ -73,7 +76,7 @@ extension UINib {
         self.init()
         let made = UINib.nib(data: data, bundle: bundleOrNil)
         record.archive = made.record.archive
-        (record.bundle, record.directory) = (made.record.bundle, made.record.directory)
+        (record.bundle, record.directory, record.data) = (made.record.bundle, made.record.directory, made.record.data)
     }
 
     /// The objects the options pass in for placeholders, by identifier.

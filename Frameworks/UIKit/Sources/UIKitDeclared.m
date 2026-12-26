@@ -701,9 +701,6 @@ static const char UIKitDeclaredKey_UICollectionView_i_dragDelegate;
 static const char UIKitDeclaredKey_UICollectionView_i_dropDelegate;
 - (id<UICollectionViewDropDelegate>)dropDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_dropDelegate)).object; }
 - (void)setDropDelegate:(id<UICollectionViewDropDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_dropDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UICollectionView_i_springLoaded;
-- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UICollectionViewLayoutAttributes (UIKitDeclared)
@@ -894,9 +891,6 @@ static const char UIKitDeclaredKey_UITableView_i_dropDelegate;
 static const char UIKitDeclaredKey_UITableView_i_separatorEffect;
 - (UIVisualEffect *)separatorEffect { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_separatorEffect); }
 - (void)setSeparatorEffect:(UIVisualEffect *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_separatorEffect, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableView_i_springLoaded;
-- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UITableViewCell (UIKitDeclared)

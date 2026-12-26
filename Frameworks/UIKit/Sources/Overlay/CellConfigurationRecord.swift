@@ -112,6 +112,7 @@ extension ConfigurationHost {
             replaceContentView(with: UIView(frame: bounds))
         }
         setNeedsUpdate()
+        (self as? UICollectionViewCell)?.contentChanged()
     }
 
     /// Puts a view in place of the content view, filling the bounds.

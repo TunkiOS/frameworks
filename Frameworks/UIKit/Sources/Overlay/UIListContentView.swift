@@ -12,10 +12,18 @@ extension UIListContentView {
         apply(configuration.swiftValue)
     }
 
-    /// Makes a view showing a cell's empty content; nothing is read from the archive yet.
+    /// Makes a view showing the archived content, or a cell's empty one.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(frame: .zero)
-        apply(.cell())
+        super.init(coder: coder)
+        // The views that show the content are made again.
+        for view in subviews { view.removeFromSuperview() }
+        apply(coder.decoded("configuration", as: __UIListContentConfiguration.self)?.swiftValue ?? .cell())
+    }
+
+    /// Writes the content after the view's own values.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encode(__UIListContentConfiguration.make(listContent.value), forKey: "configuration")
     }
 
     /// A guide over the text while it is shown.

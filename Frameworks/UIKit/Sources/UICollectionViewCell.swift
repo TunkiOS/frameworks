@@ -49,10 +49,11 @@ extension UICollectionReusableView {
     /// Does nothing; subclasses hear of a change of layout here.
     @objc(didTransitionFromLayout:toLayout:) func didTransition(from oldLayout: UICollectionViewLayout, to newLayout: UICollectionViewLayout) {}
 
-    /// The attributes given, unchanged.
+    /// The attributes given, with the size the view's constraints or content configuration ask for along the ways the
+    /// layout estimated.
     @objc(preferredLayoutAttributesFittingAttributes:)
     func preferredLayoutAttributesFitting(_ layoutAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
-        layoutAttributes
+        fittedAttributes(layoutAttributes)
     }
 }
 
@@ -160,6 +161,19 @@ extension UICollectionViewCell {
         setNeedsUpdate()
     }
 
+    /// The size the content asks for, at the target's width when the horizontal priority is required.
+    @objc(systemLayoutSizeFittingSize:withHorizontalFittingPriority:verticalFittingPriority:)
+    open override func systemLayoutSizeFitting(_ targetSize: CGSize, withHorizontalFittingPriority horizontalFittingPriority: UILayoutPriority,
+                                               verticalFittingPriority: UILayoutPriority) -> CGSize {
+        if hasConstrainedContent {
+            // Constraints of the cell itself, which may hold its content view too.
+            return super.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: horizontalFittingPriority,
+                                                 verticalFittingPriority: verticalFittingPriority)
+        }
+        return fittingCellSize(targetSize, fitsWidth: horizontalFittingPriority.rawValue < UILayoutPriority.required.rawValue,
+                               fitsHeight: verticalFittingPriority.rawValue < UILayoutPriority.required.rawValue)
+    }
+
     /// Fills the cell with the content view, and the background views behind it.
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
@@ -186,11 +200,27 @@ extension UICollectionViewCell {
 }
 
 extension UICollectionViewCell {
+    /// The cell was put in another place of a list; list cells take their indentation from it.
+    @objc func _compatPlaced() {}
+
+    /// Whether a tap on the cell does something other than select it.
+    @objc func _compatTakesTap() -> Bool { false }
+
     /// Takes away the background view, for a background configuration that takes its place.
     @nonobjc func _dropBackgroundView() {
         collectionCell.backgroundView?.removeFromSuperview()
         collectionCell.backgroundView = nil
     }
+}
+
+/// What a cell is in a list.
+struct ListPlace: Equatable {
+    enum Part { case row, header, footer }
+    var part = Part.row
+    /// The list's appearance; nil outside a list.
+    var appearance: __UICollectionLayoutListAppearance?
+
+    var isInSidebar: Bool { appearance == .sidebar || appearance == .sidebarPlain }
 }
 
 /// The state of a collection view cell.
@@ -201,4 +231,13 @@ final class CollectionCellRecord {
     var highlighted = false
     var backgroundView: UIView?
     var selectedBackgroundView: UIView?
+    /// Whether the collection view showing the cell is editing.
+    var editing = false
+    /// What the cell is in a list, and how deep its item is in an outline.
+    var place = ListPlace()
+    var level = 0
+    /// The space between a list row's edge and its first accessory.
+    var listMargin: CGFloat { place.isInSidebar ? 7.792 : 16 }
+    /// Where the line under a list row starts: with the text, or 0 for a row without a content configuration.
+    var separatorStart: CGFloat?
 }

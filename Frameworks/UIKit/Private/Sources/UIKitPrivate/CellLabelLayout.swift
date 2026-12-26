@@ -84,6 +84,42 @@ public enum CellLabelLayout {
         }
     }
 
+    /// The space a self-sized cell in the body font keeps above and below its text together.
+    public static let bodyPadding: CGFloat = 22.5
+    /// The height of a line of the body font.
+    public static let bodyLineHeight: CGFloat = 20.5
+    /// The least a self-sized cell's content takes.
+    public static let minimumHeight: CGFloat = 40
+
+    /// The height the content of a cell needs to show its image and labels in full.
+    ///
+    /// QUIRK: observed on Mac Catalyst 27.0 by fitting cells of each style with one and several lines and
+    /// with an image. The title and, in a subtitle cell, the detail under it, or the image when it is taller,
+    /// keep a padding of 22.5 points in the body font and of one line of the title's font in others; an
+    /// empty title counts as one line, and the least height is 40 points. A value cell's detail adds
+    /// nothing. Pinned by `CellLabelLayoutTests` and by runTableSelfSizingTests.
+    /// - Parameters:
+    ///   - imageHeight: the image's height, or nil without an image.
+    ///   - titleHeight: the title's height at the width it gets.
+    ///   - detailHeight: the detail's, or nil when it has no text.
+    ///   - lineHeight: one line of the title's font.
+    ///   - bodyFont: whether the title is in the font a new cell gives it.
+    public static func fittingHeight(style: Style, imageHeight: CGFloat?, titleHeight: CGFloat, detailHeight: CGFloat?,
+                                     lineHeight: CGFloat, bodyFont: Bool) -> CGFloat {
+        var text = max(titleHeight, bodyFont ? bodyLineHeight : lineHeight)
+        if style == .subtitle, let detailHeight { text += detailHeight }
+        let content = max(text, imageHeight ?? 0)
+        return max(minimumHeight, content + (bodyFont ? bodyPadding : lineHeight))
+    }
+
+    /// The width the title gets in a content view of a width, which a self-sized cell wraps it at.
+    public static func titleWidth(style: Style, width: CGFloat, leadingMargin: CGFloat, trailingMargin: CGFloat,
+                                  imageWidth: CGFloat?) -> CGFloat {
+        let room = max(0, width - leadingMargin - trailingMargin)
+        if style == .value2 { return min(value2TitleWidth, room) }
+        return max(0, room - (imageWidth.map { $0 + imageSpacing } ?? 0))
+    }
+
     /// The offset down the bounds that centres a height, rounded up to a whole point.
     static func centred(_ height: CGFloat, in bounds: CGRect) -> CGFloat {
         bounds.minY + ((bounds.height - height) / 2).rounded(.up)

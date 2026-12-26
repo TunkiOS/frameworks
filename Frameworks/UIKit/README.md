@@ -572,10 +572,19 @@ What the library must keep to:
   and by tapping (with the delegate's questions and the selection
   notification), batch updates checked against the data source (cells and the
   selection follow their rows), reloading and reconfiguring rows, editing
-  mode with the cells' transitions, and cell accessories. Updates are not
-  animated, the completion of `performBatchUpdates:completion:` is called at
-  once, and cells' `textLabel`, `detailTextLabel` and `imageView` are nil
-  until `UILabel` and `UIImageView` are written.
+  mode with the cells' transitions, and cell accessories. Rows, headers and
+  footers size themselves from their constraints or content. Header and
+  footer titles, separators, accessories, editing controls, the section index
+  and swipe actions are drawn; what swiping does follows the documentation,
+  as it could not be observed. While editing, a drag of a row's reorder
+  control moves it, within its section or to another, asking the delegate for
+  the place and telling the data source once (`TableReordering.swift`).
+  `UITableViewDataSourcePrefetching` is called as documented (the system never
+  calls it on Mac Catalyst 27.0). Updates are not animated, and the completion
+  of `performBatchUpdates:completion:` is called at once. In a table or
+  collection view with `isSpringLoaded`, a drag held over a row or item
+  highlights and then selects it (`SpringLoadedLists.swift`); that it selects
+  is our reading, as activation could not be observed.
 - `UICollectionView`, `UICollectionViewCell`, `UICollectionReusableView`,
   `UICollectionViewLayout`, `UICollectionViewLayoutAttributes` and
   `UICollectionViewFlowLayout`: sections and items from the data source, the
@@ -584,9 +593,11 @@ What the library must keep to:
   decoration views, rectangle and point queries, scrolling to items, selection
   in code and by tapping, and batch updates checked against the data source.
   Updates are not animated; the completion of `performBatchUpdates:completion:`
-  runs on the main queue's next turn, as observed. Not written: the flow
-  layout's `estimatedItemSize` and pinned headers and footers, reuse of
-  decoration views, prefetching and drag and drop.
+  runs on the main queue's next turn, as observed. Cells of a flow layout
+  with an `estimatedItemSize` size themselves, headers and footers can be
+  pinned, and the prefetching data source is told what is ahead and what no
+  longer is (`PrefetchWindow.swift` in UIKitPrivate). Not written: reuse of
+  decoration views, and drag and drop.
 - `UICollectionViewCompositionalLayout` and its description classes
   (`NSCollectionLayoutSection`, `…Group`, `…Item`, `…Dimension`, `…Size`,
   `…Spacing`, `…EdgeSpacing`, `…Anchor`, `…SupplementaryItem`,
@@ -607,7 +618,9 @@ What the library must keep to:
   registration and the presentation index translations (the identity, as
   no change is ever waiting).
 - `UIContextualAction`, `UISwipeActionsConfiguration` and
-  `UITableViewRowAction` as values (tables do not show swipe actions yet);
+  `UITableViewRowAction` as values, shown by tables and list layouts when a
+  row is swiped, on either side, with a full swipe carrying out the first
+  (`SwipeActionsLayout.swift`);
   `UIDropProposal`, `UICollectionViewDropProposal`, `UITableViewDropProposal`
   and the collection and table placeholders as values.
 - `UILocalizedIndexedCollation` for English: sections A to Z and "#", a
@@ -636,8 +649,10 @@ What the library must keep to:
   supplementary registrations with `dequeueConfigured…`; and list sections
   (`UICollectionLayoutListConfiguration`, `UIListSeparatorConfiguration`) with
   each appearance's insets, headers and footers as measured
-  (`ListSectionMetrics.swift`). Accessories are kept but not drawn, and list
-  sections draw no separators, swipe actions or section backgrounds.
+  (`ListSectionMetrics.swift`). A list cell shows its accessories in the
+  system's order (`ListCellLayout.swift`), and list sections their separators,
+  swipe actions and backgrounds; an inset grouped section's corners are
+  square. A pop-up menu accessory shows its title but opens no menu.
 - The collection diffable data source's section snapshots
   (`apply(_:to:animatingDifferences:)`, `snapshot(for:)`) and its reordering
   and section snapshot handlers, kept as values; moving an item asks
@@ -647,8 +662,10 @@ What the library must keep to:
   blocks on its object and none in its fields, as observed. The data source
   hands out the object it keeps, the same one on every read, so a block set
   on a value read from it is asked without setting the value back, and keeps
-  a copy of what it is given. Expanding and collapsing by the user is not
-  written.
+  a copy of what it is given. The reordering handlers are called with a
+  transaction before and after a move, and an outline disclosure opens and
+  closes its item through the section snapshot handlers
+  (`DiffableReordering.swift`).
 - Diffable data sources: `NSDiffableDataSourceSnapshot` (the class is
   [CollectionViewCore](../CollectionViewCore/README.md)'s, the framework
   under UIKit and AppKit that UIKit re-exports, as are the description
@@ -659,8 +676,6 @@ What the library must keep to:
   `Sources/Overlay/Diffable.swift`. Applying a snapshot updates the view by
   the differences, asking only for new and reloaded items' cells, except that
   a table applied without animation asks for every visible cell, as observed.
-  Not written: reordering handlers, section snapshots applied to a data
-  source, and transactions.
 - `UIRefreshControl`: a scroll view's (or a table view controller's) refresh
   control sits across the top of what shows, sized as measured on Mac Catalyst
   27.0, shows while the content is pulled, and starts refreshing (sending value
@@ -1218,19 +1233,18 @@ What is not written, and what each waits on:
 - **Not drawn.** Blur and vibrancy (effect views show their tint), perspective
   of 3D transforms, menus, context menu previews and animators, the pointer
   and hover effects, tool tips, the large content viewer, the paste prompt,
-  cell accessories, list separators, swipe actions and section backgrounds,
-  a table's separators and section index, large titles, search bars in
+  the rounded corners of inset grouped lists, large titles, search bars in
   navigation bars, the tab sidebar, tab transitions and the More list, the
   inspector column, a switch's on and off images (documented to have no
   effect), and the find bar and edit menu of text views.
 - **Resources.** The system's symbols and compiled asset catalogs are not
   included; symbol images, named colors and data assets come from what a
   program registers.
-- **Tables and collections.** Prefetching calls, self-sizing cells, cell,
-  header and footer prototypes and collection nibs, spring loading, a header
-  or footer view's alignment, floating and title width as a table sets them,
-  a cell's editing style and content configurations in archives, and
-  diffable reordering handlers called with transactions.
+- **Tables and collections.** Drag and drop of rows and items. A row or item
+  dragged by its reorder control to the edge of the view does not scroll it: a
+  drag is only followed as it moves, and nothing repeats while it is held
+  still. A drag that stays still over a spring-loaded row opens it only at its
+  next event.
 - **Archives.** Controllers, windows, bars, text fields, text views and
   search bars read and write the system's keys (see "Archives of controllers,
   bars and text" below). Still missing: the other keys a search bar reads
@@ -1723,7 +1737,12 @@ The wheels do not go round in a loop: a repeating column ends after its
   separator inset and focus style. A collection view keeps its layout (a flow
   layout when the archive has none, where the system raises), background
   view, selection flags and prefetching. A new table bounces vertically, as
-  on the system.
+  on the system. Cells keep their editing style, their list content
+  configuration (as the system does, no other kind) and a list cell its
+  indentation and accessories; a header or footer view in a table writes its
+  alignment, title width and whether it floats. The prototype cells, headers
+  and footers of a storyboard's table or collection view are read
+  (`PrototypeNibs.swift`), with keys checked by black-box decoding.
 - `UITableViewFocusUpdateContext` and `UICollectionViewFocusUpdateContext`,
   with their index paths. Focus does not move here, so nothing makes them yet.
 - `UICellAccessoryPopUpMenu`'s menu and change handler are written (the Bars

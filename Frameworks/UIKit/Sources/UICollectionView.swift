@@ -23,6 +23,11 @@ extension UICollectionView {
     /// Makes a collection view placed by a layout.
     @objc(initWithFrame:collectionViewLayout:) init(frame: CGRect, collectionViewLayout layout: UICollectionViewLayout) {
         super.init(frame: frame)
+        // QUIRK: a new collection view has the system background, whatever its layout, and a list layout puts the
+        // list's in its place at the first layout unless the program set one, nil included; observed on Mac Catalyst
+        // 27.0, pinned by runListSeparatorTests.
+        backgroundColor = .systemBackground
+        collection.layoutBackground = backgroundColor
         setUpCollection(layout: layout)
     }
 
@@ -49,7 +54,7 @@ extension UICollectionView {
         didSet { reloadData() }
     }
 
-    /// The object told which items will be needed soon; kept, not yet called.
+    /// The object told which items a scroll will bring on show soon, and which it no longer will.
     @objc weak var prefetchDataSource: (any UICollectionViewDataSourcePrefetching)?
 
     /// The getter of `prefetchingEnabled`, under the name the header gives it.
@@ -67,13 +72,23 @@ extension UICollectionView {
         set { collection.dragInteractionEnabled = newValue }
     }
 
+    /// Whether a drag held over an item selects it.
+    @objc(springLoaded) var isSpringLoaded: Bool {
+        @objc(isSpringLoaded) get { collection.springLoading != nil }
+        set {
+            guard newValue != (collection.springLoading != nil) else { return }
+            collection.springLoading?.remove()
+            collection.springLoading = newValue ? ListSpringLoading(self) : nil
+        }
+    }
+
     /// How quickly items move aside during a drag; kept.
     @objc var reorderingCadence: UICollectionView.ReorderingCadence {
         get { collection.reorderingCadence }
         set { collection.reorderingCadence = newValue }
     }
 
-    /// Whether self-sizing cells lay the view out again; kept, as cells are not asked for their size.
+    /// Whether a visible cell whose content configuration changes is asked for its size again.
     @objc var selfSizingInvalidation: UICollectionView.SelfSizingInvalidation {
         get { collection.selfSizingInvalidation }
         set { collection.selfSizingInvalidation = newValue }
@@ -117,7 +132,7 @@ extension UICollectionView {
             cell = made
             cell.reusable.reuseIdentifier = identifier
         } else if let nib = collection.cellNibs[identifier],
-                  let made = nib.instantiate(withOwner: nil, options: nil).first(where: { $0 is UICollectionViewCell }) as? UICollectionViewCell {
+                  let made = nib.instantiate(withOwner: nil, options: collection.cellPrototypes.options(identifier)).first(where: { $0 is UICollectionViewCell }) as? UICollectionViewCell {
             cell = made
             cell.reusable.reuseIdentifier = identifier
         } else {
@@ -127,6 +142,7 @@ extension UICollectionView {
             return UICollectionViewCell(frame: .zero)
         }
         if let attributes = layoutAttributesForItem(at: indexPath) { cell.apply(attributes) }
+        place(cell, at: RowPath(indexPath))
         return cell
     }
 
@@ -144,7 +160,8 @@ extension UICollectionView {
             view.reusable.reuseIdentifier = identifier
             view.reusable.elementKind = elementKind
         } else if let nib = collection.supplementaryNibs[key],
-                  let made = nib.instantiate(withOwner: nil, options: nil).first(where: { $0 is UICollectionReusableView }) as? UICollectionReusableView {
+                  let made = nib.instantiate(withOwner: nil, options: collection.supplementaryPrototypes.options(elementKind + "/" + identifier))
+                    .first(where: { $0 is UICollectionReusableView }) as? UICollectionReusableView {
             view = made
             view.reusable.reuseIdentifier = identifier
             view.reusable.elementKind = elementKind
@@ -155,6 +172,7 @@ extension UICollectionView {
             return UICollectionReusableView(frame: .zero)
         }
         if let attributes = layoutAttributesForSupplementaryElement(ofKind: elementKind, at: indexPath) { view.apply(attributes) }
+        if let cell = view as? UICollectionViewCell { place(cell, kind: elementKind, section: indexPath.first ?? 0) }
         return view
     }
 
@@ -210,6 +228,8 @@ extension UICollectionView {
     @objc func reloadData() {
         // Observed on Mac Catalyst 27.0: reloading clears the selection (runCollectionViewTests checks it).
         collection.selection.removeAll()
+        collection.prefetch.reset()
+        collectionViewLayout.moveMeasurements { _ in nil }
         for (path, cell) in collection.visibleCells { retire(cell, at: path) }
         collection.visibleCells.removeAll()
         retireSupplementaryViews()
@@ -442,7 +462,12 @@ extension UICollectionView {
     /// Whether the collection view is editing; selection then follows the editing settings.
     @objc(editing) var isEditing: Bool {
         get { collection.editing }
-        set { collection.editing = newValue }
+        set {
+            guard collection.editing != newValue else { return }
+            collection.editing = newValue
+            collection.swipes?.close(animated: true)
+            for (path, cell) in collection.visibleCells { place(cell, at: path) }
+        }
     }
 
     /// Whether the user can select items while editing; NO by default.
@@ -468,6 +493,7 @@ extension UICollectionView {
             layout.invalidateLayout(with: layout.invalidationContext(forBoundsChange: bounds))
         }
         collection.laidOutBounds = bounds
+        if scroll.phase == .dragging { collection.swipes?.close(animated: true) }
         layOutElements()
     }
 }
@@ -526,6 +552,31 @@ extension UICollectionView {
         return view
     }
 
+    /// Tells a cell where it is: whether the view is editing, and what it is in a list.
+    @nonobjc func place(_ cell: UICollectionViewCell, at path: RowPath) {
+        let list = listConfiguration(section: path.section)
+        let isHeader = list?.headers == .firstItemInSection && path.row == 0
+        place(cell, ListPlace(part: isHeader ? .header : .row, appearance: list?.listAppearance), level: collection.outline?.level(at: path) ?? 0)
+    }
+
+    /// Tells a cell shown as a header or footer what it is in a list.
+    @nonobjc func place(_ cell: UICollectionViewCell, kind: String, section: Int) {
+        let part = kind == UICollectionView.elementKindSectionFooter ? ListPlace.Part.footer : .header
+        place(cell, ListPlace(part: part, appearance: listConfiguration(section: section)?.listAppearance), level: 0)
+    }
+
+    @nonobjc private func place(_ cell: UICollectionViewCell, _ place: ListPlace, level: Int) {
+        let record = cell.collectionCell
+        guard record.editing != collection.editing || record.place != place || record.level != level else { return }
+        let editingChanged = record.editing != collection.editing
+        record.editing = collection.editing
+        record.place = place
+        record.level = level
+        cell._compatPlaced()
+        if editingChanged { cell.setNeedsUpdate() }
+        cell.setNeedsLayout()
+    }
+
     @nonobjc func enqueue(_ view: UICollectionReusableView) {
         view.removeFromSuperview()
         guard let identifier = view.reuseIdentifier else { return }
@@ -533,6 +584,8 @@ extension UICollectionView {
     }
 
     @nonobjc func retire(_ cell: UICollectionViewCell, at path: RowPath) {
+        collection.swipes?.retire(cell)
+        collection.remeasured.remove(ObjectIdentifier(cell))
         enqueue(cell)
         collectionDelegate?.collectionView?(self, didEndDisplaying: cell, forItemAt: IndexPath(path))
     }
@@ -553,7 +606,27 @@ extension UICollectionView {
             background.frame = bounds
             if background.superview !== self || subviews.first !== background { insertSubview(background, at: 0) }
         }
+        guard !collection.layingOut else { return }
+        collection.layingOut = true
+        defer { collection.layingOut = false }
         prepareLayoutIfNeeded()
+        // The item kept in place as the ones above it take their sizes.
+        let kept = contentOffset.y > -adjustedContentInset.top || contentOffset.x > -adjustedContentInset.left
+            ? collection.visibleCells.filter { bounds.intersects($0.value.frame) }.keys.min() : nil
+        let origin = kept.flatMap { collectionViewLayout.layoutAttributesForItem(at: IndexPath($0))?.frame.origin }
+        // Cells that size themselves have the layout done again, with one more to show perhaps.
+        var passes = 0
+        while layOutVisibleElements(), passes < 20 {
+            passes += 1
+            prepareLayoutIfNeeded()
+            if let kept, let origin { keepInPlace(kept, from: origin) }
+        }
+        layOutListParts()
+        prefetch()
+    }
+
+    /// Places the views of the elements in the bounds. Returns whether one of them changed the layout with its size.
+    @nonobjc private func layOutVisibleElements() -> Bool {
         let elements = collectionViewLayout.layoutAttributesForElements(in: bounds) ?? []
         var cells: [RowPath: UICollectionViewLayoutAttributes] = [:]
         var supplementary: [SupplementaryKey: UICollectionViewLayoutAttributes] = [:]
@@ -567,17 +640,42 @@ extension UICollectionView {
             @unknown default: break
             }
         }
-        layOutCells(cells)
-        layOutSupplementaryViews(supplementary)
+        var changed = layOutCells(cells)
+        if layOutSupplementaryViews(supplementary) { changed = true }
         layOutDecorations(decorations)
+        return changed
     }
 
-    @nonobjc func layOutCells(_ wanted: [RowPath: UICollectionViewLayoutAttributes]) {
+    /// Fits a list's lines to the text of its rows and gives the view the list's background, and follows swipes when
+    /// a list has actions.
+    @nonobjc private func layOutListParts() {
+        guard let layout = collectionViewLayout as? UICollectionViewCompositionalLayout else { return }
+        let lists = layout.compositional
+        if let color = layout.wholeListBackground, let shown = collection.layoutBackground, backgroundColor === shown, shown !== color {
+            backgroundColor = color
+            collection.layoutBackground = color
+        }
+        guard lists.descriptions.contains(where: { $0?.listConfiguration != nil }) else { return }
+        if lists.hasSwipeActions { _ = swipeController }
+        var starts: [RowPath: CGFloat] = [:]
+        for (path, cell) in collection.visibleCells where lists.list(path.section) != nil {
+            cell.layoutIfNeeded()
+            starts[path] = cell.collectionCell.separatorStart
+        }
+        guard starts != lists.separatorStarts else { return }
+        lists.separatorStarts = starts
+        for (key, view) in collection.decorationViews where key.kind == CompositionalRecord.topSeparatorKind || key.kind == CompositionalRecord.bottomSeparatorKind {
+            if let attributes = lists.separatorAttributes(kind: key.kind, at: key.indexPath, layout: layout) { view.apply(attributes) }
+        }
+    }
+
+    /// Places the cells wanted. Returns whether one of them changed the layout with its size.
+    @nonobjc func layOutCells(_ wanted: [RowPath: UICollectionViewLayoutAttributes]) -> Bool {
+        var changed = false
         for (path, cell) in collection.visibleCells where wanted[path] == nil {
             collection.visibleCells[path] = nil
             retire(cell, at: path)
         }
-        var preferred: [(UICollectionViewLayoutAttributes, UICollectionViewLayoutAttributes)] = []
         for (path, laidOut) in wanted.sorted(by: { $0.key < $1.key }) {
             var attributes = laidOut
             if let movement = collection.movement, movement.current == path {
@@ -585,29 +683,30 @@ extension UICollectionView {
             }
             if let cell = collection.visibleCells[path] {
                 cell.apply(attributes)
+                place(cell, at: path)
                 if cell.superview !== self { addSubview(cell) }
+                if collection.remeasured.contains(ObjectIdentifier(cell)), measure(cell, attributes) { changed = true }
                 continue
             }
             guard let dataSource else { break }
             let indexPath = IndexPath(path)
             let cell = dataSource.collectionView(self, cellForItemAt: indexPath)
             cell.apply(attributes)
-            let fitting = cell.preferredLayoutAttributesFitting(attributes.copy() as! UICollectionViewLayoutAttributes)
-            if fitting !== attributes, !fitting.frame.equalTo(attributes.frame) { preferred.append((fitting, attributes)) }
+            place(cell, at: path)
+            // Cells that size themselves tell the layout, which may lay out again with their sizes.
+            if measure(cell, attributes) { changed = true }
             let selected = collection.selection.contains(path)
             if cell.isSelected != selected { cell.isSelected = selected }
             collection.visibleCells[path] = cell
             addSubview(cell)
             collectionDelegate?.collectionView?(self, willDisplay: cell, forItemAt: indexPath)
         }
-        // Cells that size themselves tell the layout, which may lay out again with their sizes.
-        let layout = collectionViewLayout
-        for (fitting, original) in preferred where layout.shouldInvalidateLayout(forPreferredLayoutAttributes: fitting, withOriginalAttributes: original) {
-            layout.invalidateLayout(with: layout.invalidationContext(forPreferredLayoutAttributes: fitting, withOriginalAttributes: original))
-        }
+        return changed
     }
 
-    @nonobjc func layOutSupplementaryViews(_ wanted: [SupplementaryKey: UICollectionViewLayoutAttributes]) {
+    /// Places the supplementary views wanted. Returns whether one of them changed the layout with its size.
+    @nonobjc func layOutSupplementaryViews(_ wanted: [SupplementaryKey: UICollectionViewLayoutAttributes]) -> Bool {
+        var changed = false
         for (key, view) in collection.visibleSupplementaryViews where wanted[key] == nil {
             collection.visibleSupplementaryViews[key] = nil
             retireSupplementaryView(view, key: key)
@@ -616,15 +715,19 @@ extension UICollectionView {
             if let view = collection.visibleSupplementaryViews[key] {
                 view.apply(attributes)
                 if view.superview !== self { addSubview(view) }
+                if collection.remeasured.contains(ObjectIdentifier(view)), measure(view, attributes) { changed = true }
                 continue
             }
             guard let dataSource,
                   let view = dataSource.collectionView?(self, viewForSupplementaryElementOfKind: key.kind, at: key.indexPath) else { continue }
             view.apply(attributes)
+            if let cell = view as? UICollectionViewCell { place(cell, kind: key.kind, section: key.indexPath.first ?? 0) }
+            if measure(view, attributes) { changed = true }
             collection.visibleSupplementaryViews[key] = view
             addSubview(view)
             collectionDelegate?.collectionView?(self, willDisplaySupplementaryView: view, forElementKind: key.kind, at: key.indexPath)
         }
+        return changed
     }
 
     /// Places decoration views of the layout's registered classes behind the cells.
@@ -645,6 +748,8 @@ extension UICollectionView {
                 } else if let nib = layoutState.decorationNibs[key.kind],
                           let made = nib.instantiate(withOwner: nil, options: nil).first(where: { $0 is UICollectionReusableView }) as? UICollectionReusableView {
                     view = made
+                } else if let made = CompositionalRecord.decorationView(of: key.kind) {
+                    view = made
                 } else {
                     continue
                 }
@@ -659,11 +764,14 @@ extension UICollectionView {
         collection.selection.removeAll { $0 == path }
         collection.selection.append(path)
         if let cell = collection.visibleCells[path], !cell.isSelected { cell.isSelected = true }
+        // The lines beside a selected row go.
+        if listConfiguration(section: path.section) != nil { setNeedsLayout() }
     }
 
     @nonobjc func deselect(_ path: RowPath) {
         collection.selection.removeAll { $0 == path }
         if let cell = collection.visibleCells[path], cell.isSelected { cell.isSelected = false }
+        if listConfiguration(section: path.section) != nil { setNeedsLayout() }
     }
 
     /// Deselects every item but one (or all, for nil).
@@ -730,6 +838,8 @@ extension UICollectionView {
         }
         collection.visibleCells = moved
         collection.selection = collection.selection.compactMap { map[$0] }
+        collection.prefetch.reset()
+        collectionViewLayout.moveMeasurements { update.reloadedRows.contains($0) ? nil : map[$0] }
         retireSupplementaryViews()
         collection.counts = after
         invalidateLayoutState()
@@ -738,6 +848,12 @@ extension UICollectionView {
     /// Handles a tap on an item: highlight, then select it (or, when several can be selected, deselect a selected
     /// one), asking and telling the delegate.
     @nonobjc func tapped(at point: CGPoint) {
+        // A tap beside an open row's actions only closes it.
+        if collection.swipes?.row != nil {
+            collection.swipes?.close(animated: true)
+            return
+        }
+        if let path = indexPathForItem(at: point), collection.visibleCells[RowPath(path)]?._compatTakesTap() == true { return }
         let allowed = collection.editing ? collection.allowsSelectionDuringEditing : collection.allowsSelection
         guard allowed, let indexPath = indexPathForItem(at: point) else { return }
         let path = RowPath(indexPath)
@@ -815,6 +931,7 @@ struct SupplementaryKey: Hashable, Comparable {
 final class CollectionRecord {
     var layout: UICollectionViewLayout?
     var prefetchingEnabled = true
+    var springLoading: ListSpringLoading?
     var dragInteractionEnabled = true
     var reorderingCadence = UICollectionView.ReorderingCadence.immediate
     var selfSizingInvalidation = UICollectionView.SelfSizingInvalidation.enabled
@@ -830,6 +947,9 @@ final class CollectionRecord {
     var supplementaryClasses: [ReuseKey: AnyClass] = [:]
     var cellNibs: [String: UINib] = [:]
     var supplementaryNibs: [ReuseKey: UINib] = [:]
+    /// The nibs the view was archived with.
+    var cellPrototypes = PrototypeNibs()
+    var supplementaryPrototypes = PrototypeNibs()
     /// The item being moved by the user, while it is.
     var movement: CollectionMovement?
     /// The change of layout under way, while it is.
@@ -853,6 +973,16 @@ final class CollectionRecord {
     var countsBeforeUpdate: [Int]?
 
     var selectionHandler: CollectionSelectionHandler?
+
+    /// The background the view or its list layout chose, while the program sets none of its own.
+    var layoutBackground: UIColor?
+    var layingOut = false
+    /// The views whose content changed since they were measured.
+    var remeasured: Set<ObjectIdentifier> = []
+    var prefetch = PrefetchWindow()
+    var swipes: SwipeActionsController?
+    /// The diffable data source, which knows the levels of an outline's items.
+    weak var outline: UICollectionViewDiffableDataSourceReference?
 }
 
 /// The target and delegate of a collection view's selection recognizer; it holds the collection view weakly.

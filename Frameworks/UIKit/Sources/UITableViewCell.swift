@@ -135,6 +135,7 @@ extension UITableViewCell {
     @objc(setSelected:animated:) func setSelected(_ selected: Bool, animated: Bool) {
         cell.selected = selected
         setNeedsUpdate()
+        updateSeparatorVisibility()
     }
 
     /// Highlights the cell or takes the highlight away.
@@ -148,16 +149,23 @@ extension UITableViewCell {
     /// The control the cell shows while editing, which its table sets.
     @objc var editingStyle: UITableViewCell.EditingStyle { cell.editingStyle }
 
-    /// Whether a reorder control shows while editing; NO by default.
+    /// Whether a reorder control shows while editing, in a table whose data source moves the row; NO by default.
     @objc var showsReorderControl: Bool {
         get { cell.showsReorderControl }
-        set { cell.showsReorderControl = newValue }
+        set {
+            cell.showsReorderControl = newValue
+            setNeedsLayout()
+        }
     }
 
-    /// Whether the content moves in while editing; NO by default, as observed on Mac Catalyst 27.0.
+    /// Whether the content moves in while editing with no editing control; NO by default, as observed on Mac
+    /// Catalyst 27.0, until a table sets it as its delegate says.
     @objc var shouldIndentWhileEditing: Bool {
         get { cell.shouldIndentWhileEditing }
-        set { cell.shouldIndentWhileEditing = newValue }
+        set {
+            cell.shouldIndentWhileEditing = newValue
+            setNeedsLayout()
+        }
     }
 
     /// Whether the cell is editing; setting it goes through `setEditing:animated:`.
@@ -180,8 +188,8 @@ extension UITableViewCell {
         didTransition(to: state)
     }
 
-    /// Whether the delete confirmation shows; never, as swiping to delete does not show one here.
-    @objc var showingDeleteConfirmation: Bool { false }
+    /// Whether the row's trailing actions are uncovered.
+    @objc var showingDeleteConfirmation: Bool { cell.swipe?.edge == .trailing }
 
     /// Does nothing itself; subclasses override it to hear the cell is about to change state.
     @objc(willTransitionToState:) func willTransition(to state: UITableViewCell.StateMask) {}
@@ -191,7 +199,7 @@ extension UITableViewCell {
 
     // MARK: Accessories
 
-    /// The standard accessory; it narrows the content view.
+    /// The standard accessory, drawn at the trailing edge past the content view.
     @objc var accessoryType: UITableViewCell.AccessoryType {
         get { cell.accessoryType }
         set {
@@ -229,30 +237,42 @@ extension UITableViewCell {
         }
     }
 
-    /// Steps of indentation; kept for the content to use.
+    /// Steps the built-in labels are moved in by.
     @objc var indentationLevel: Int {
         get { cell.indentationLevel }
-        set { cell.indentationLevel = newValue }
+        set {
+            cell.indentationLevel = newValue
+            setNeedsLayout()
+        }
     }
 
     /// The width of one step of indentation; 10 points by default.
     @objc var indentationWidth: CGFloat {
         get { cell.indentationWidth }
-        set { cell.indentationWidth = newValue }
+        set {
+            cell.indentationWidth = newValue
+            setNeedsLayout()
+        }
     }
 
     /// Where the separator below the cell starts and ends: the left and right
-    /// of the inset that was set, each past the cell's layout margin on its side.
+    /// of the inset that was set, each past the cell's layout margin on its side,
+    /// or in a table from the cell's edges, the table's inset standing in for one
+    /// that was not set.
     ///
     /// QUIRK: the top and bottom read as zero, and the margins are added when
     /// the inset is read, so it follows later changes to them; observed on Mac
     /// Catalyst 27.0, pinned by runTableViewCellTests.
     @objc var separatorInset: UIEdgeInsets {
         get {
-            let margins = layoutMargins
-            return UIEdgeInsets(top: 0, left: cell.separatorInset.left + margins.left, bottom: 0, right: cell.separatorInset.right + margins.right)
+            let insets = separatorEnds
+            return UIEdgeInsets(top: 0, left: insets.left, bottom: 0, right: insets.right)
         }
-        set { cell.separatorInset = newValue }
+        set {
+            cell.separatorInset = newValue
+            cell.separatorInsetIsSet = true
+            setNeedsLayout()
+        }
     }
 
     /// How the cell looks when focused.
@@ -276,23 +296,13 @@ extension UITableViewCell {
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
         updateConfigurationIfWaiting()
-        let accessory = cell.editing ? cell.editingAccessoryView : cell.accessoryView
-        let type = cell.editing ? cell.editingAccessoryType : cell.accessoryType
-        let frames = CellLayout.frames(in: bounds, accessoryType: type.rawValue, accessoryViewSize: accessory?.frame.size)
-        cell.contentView.frame = frames.content
+        layOutParts()
         layOutLabels()
-        for view in [cell.accessoryView, cell.editingAccessoryView] where view !== accessory {
-            if view?.superview === self { view?.removeFromSuperview() }
-        }
-        if let accessory, let frame = frames.accessory {
-            accessory.frame = frame
-            if accessory.superview !== self { addSubview(accessory) }
-        }
         var below: UIView = cell.contentView
         let showsSelected = (cell.selected || cell.highlighted) && cell.selectionStyle != .none
         if let selected = cell.selectedBackgroundView {
             if showsSelected {
-                selected.frame = bounds
+                selected.frame = restingBounds
                 insertSubview(selected, belowSubview: below)
                 below = selected
             } else if selected.superview === self {
@@ -300,10 +310,28 @@ extension UITableViewCell {
             }
         }
         if let background = cell.backgroundView {
-            background.frame = bounds
+            background.frame = restingBounds
             insertSubview(background, belowSubview: below)
         }
         layOutBackground()
+        layOutSeparators()
+    }
+
+    /// The size the cell needs at a width: as tall as its content configuration, its constraints or its labels
+    /// ask for, beside its accessory.
+    @objc(sizeThatFits:) open override func sizeThatFits(_ size: CGSize) -> CGSize {
+        CGSize(width: size.width, height: fittingContentHeight(width: size.width))
+    }
+
+    /// The cell's fitting size; one that keeps the target's width goes through `sizeThatFits`.
+    @objc(systemLayoutSizeFittingSize:withHorizontalFittingPriority:verticalFittingPriority:)
+    open override func systemLayoutSizeFitting(_ targetSize: CGSize, withHorizontalFittingPriority horizontalFittingPriority: UILayoutPriority,
+                                               verticalFittingPriority: UILayoutPriority) -> CGSize {
+        guard horizontalFittingPriority == .required, targetSize.width > 0 else {
+            return super.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: horizontalFittingPriority,
+                                                 verticalFittingPriority: verticalFittingPriority)
+        }
+        return sizeThatFits(targetSize)
     }
 }
 
@@ -347,9 +375,22 @@ final class CellRecord {
     var indentationLevel = 0
     var indentationWidth: CGFloat = 10
     var separatorInset = UIEdgeInsets.zero
+    var separatorInsetIsSet = false
     var focusStyle = UITableViewCell.FocusStyle.default
     var userInteractionEnabledWhileDragging = false
     var textLabel: UILabel?
     var detailTextLabel: UILabel?
     var imageView: UIImageView?
+    /// The cell's place in a table, once one has shown it.
+    var placement: TableCellPlacement?
+    /// Whether the row can be moved, as the table was told.
+    var movable = false
+    /// The views the cell draws its accessory and editing controls with.
+    var mark: UIImageView?
+    var detailButton: CellControl?
+    var editControl: CellControl?
+    var reorderControl: CellControl?
+    var reorderHandler: TableReorderHandler?
+    /// The open row the cell is; the table's swipe controller keeps it, and it keeps the cell.
+    weak var swipe: SwipedRow?
 }
