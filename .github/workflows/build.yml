@@ -1089,6 +1089,9 @@ jobs:
           - name: iOS arm64
             target: arm64-apple-ios18.0
             artifact: ios-arm64
+          - name: Mac Catalyst arm64
+            target: arm64-apple-ios18.0-macabi
+            artifact: maccatalyst-arm64
     steps:
       - name: Check out
         uses: actions/checkout@v4
