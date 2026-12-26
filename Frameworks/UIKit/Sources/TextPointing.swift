@@ -30,6 +30,8 @@ final class TextPointing: NSObject {
     /// Something at a point, such as a link, that takes a tap or a hold in the text's place.
     var takesTap: ((CGPoint) -> Bool)?
     var takesHold: ((CGPoint) -> Bool)?
+    /// Whether a drag from a point drags the selected text, rather than selecting other text.
+    var startsDrag: ((CGPoint) -> Bool)?
     /// The menu to show for the selected ranges in place of the suggested actions; nil shows those.
     var menuForRanges: (([NSRange], [UIMenuElement]) -> UIMenu?)?
     var menuWillShow: ((any UIEditMenuInteractionAnimating) -> Void)?
@@ -336,7 +338,7 @@ final class TextPointingRecognizer: UIGestureRecognizer {
         if event.modifierFlags.contains(.shift), let selection = owner.selection {
             course = .extending(selection)
             owner.select(selection.extended(to: position))
-        } else if count == 1, owner.takesTap != nil, !owner.isEditable() {
+        } else if count == 1, (owner.takesTap != nil && !owner.isEditable()) || owner.startsDrag?(start) ?? false {
             course = .resting(since: touch.timestamp, count: count, end: nil)
         } else {
             let step = TextSelectionStep(pressCount: count)
@@ -354,7 +356,9 @@ final class TextPointingRecognizer: UIGestureRecognizer {
         if !dragging {
             guard distance > (pointer ? Self.pointerSlop : Self.fingerSlop) || (isGrabbing && distance > Self.pointerSlop) else { return }
             if case let .resting(_, count, end) = course {
-                if let end, !pointer {
+                if pointer, owner.startsDrag?(start) ?? false {
+                    return giveUp()
+                } else if let end, !pointer {
                     course = .moving(end: end)
                 } else if pointer, owner.input?.isFirstResponder ?? false {
                     let step = TextSelectionStep(pressCount: count)
