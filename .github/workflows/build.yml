@@ -33,7 +33,8 @@ jobs:
     runs-on: xcode-27
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
-    timeout-minutes: 120
+    # macOS arm64 builds each framework twice, to ship and to test.
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -276,16 +277,25 @@ jobs:
           FRAMEWORK_TARGET: ${{ matrix.target }}
           TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
         run: |
-          for marker in Frameworks/*/BuildsAlone; do
-            name=$(basename "$(dirname "$marker")")
-            Scripts/build-implemented-framework.sh "$name" ".build/ported/$name/${{ matrix.artifact }}"
-            cp -R ".build/ported/$name/${{ matrix.artifact }}"/*.framework ".build/swift-runtime/${{ matrix.artifact }}/"
-            [ "${{ matrix.artifact }}" = macos-arm64 ] || continue
+          # One that fails doesn't keep the others from being built and tested; the step fails at its end.
+          failed=()
+          check() {
+            name=$1
+            Scripts/build-implemented-framework.sh "$name" ".build/ported/$name/${{ matrix.artifact }}" || return 1
+            cp -R ".build/ported/$name/${{ matrix.artifact }}"/*.framework ".build/swift-runtime/${{ matrix.artifact }}/" || return 1
+            [ "${{ matrix.artifact }}" = macos-arm64 ] || return 0
             # The next one, and the steps below, would find this one's test build in place of the SDK's framework.
             rm -rf .build/framework-tests
             TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh "$name"
+          }
+          for marker in Frameworks/*/BuildsAlone; do
+            name=$(basename "$(dirname "$marker")")
+            check "$name" && continue
+            failed+=("$name")
+            echo "::error::$name failed to build or to pass its tests"
           done
           rm -rf .build/framework-tests
+          [ ${#failed[@]} -eq 0 ] || { echo "Failed: ${failed[*]}"; exit 1; }
 
       # Those with a BuildsForCatalyst file: macOS doesn't have them, or they have more there.
       - name: Build and test the frameworks of Mac Catalyst
@@ -293,10 +303,16 @@ jobs:
         env:
           TKP_INCLUDE: ${{ github.workspace }}/.build/platform/include
         run: |
+          failed=()
           for marker in Frameworks/*/BuildsForCatalyst; do
-            Scripts/test-implemented-framework.sh "$(basename "$(dirname "$marker")")"
+            name=$(basename "$(dirname "$marker")")
+            Scripts/test-implemented-framework.sh "$name" || {
+              failed+=("$name")
+              echo "::error::$name failed to build or to pass its tests"
+            }
             rm -rf .build/framework-tests
           done
+          [ ${#failed[@]} -eq 0 ] || { echo "Failed: ${failed[*]}"; exit 1; }
 
       # QuartzCorePrivate holds the logic behind QuartzCore; QuartzCore is
       # tested as built for Mac Catalyst and for macOS.
