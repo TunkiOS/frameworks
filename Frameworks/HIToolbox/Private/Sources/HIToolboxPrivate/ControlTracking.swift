@@ -40,9 +40,9 @@ public final class ControlTrack {
 
     private var control: Control { model.control }
 
-    /// A scroll bar's or a slider's thumb, which follows the mouse.
+    /// A scroll bar's, a slider's or a scrolling text box's thumb, which follows the mouse.
     private var isThumb: Bool {
-        (control.kind == .scrollBar || control.kind == .slider) && part == Self.indicatorPart
+        (control.kind == .scrollBar || control.kind == .slider || control.isScrollingText) && part == Self.indicatorPart
     }
 
     /// Whether the mouse over the part repeats the action, as a scroll
@@ -60,10 +60,14 @@ public final class ControlTrack {
         needsDrawing = true
     }
 
-    /// Steps a clock whose arrow is held. Whether there was one to step.
-    private func stepClock() -> Bool {
-        guard model.stepClock(arrow: part) else { return false }
-        clockChanged = true
+    /// Steps a clock whose arrow is held, or scrolls a text box whose
+    /// scroll bar is. Whether there was one and it changed.
+    private func act() -> Bool {
+        if model.stepClock(arrow: part) {
+            clockChanged = true
+        } else if !control.scrollText(part: ControlPart(rawValue: part)) {
+            return false
+        }
         needsDrawing = true
         return true
     }
@@ -73,7 +77,7 @@ public final class ControlTrack {
     public func start() -> Int16? {
         guard part != 0, !isThumb else { return nil }
         press(true)
-        if stepClock() {
+        if act() {
             arrowRepeat = ArrowRepeat(now: clock())
             return part
         }
@@ -85,6 +89,13 @@ public final class ControlTrack {
     /// value the point names.
     public func move(to point: Point) -> Int16? {
         guard part != 0 else { return nil }
+        if isThumb, control.isScrollingText {
+            if let value = control.textScrollBar?.value(at: point), Int(value) != control.textScrollOffset {
+                control.textScrollOffset = Int(value)
+                needsDrawing = true
+            }
+            return nil
+        }
         if isThumb {
             if let value = control.value(at: point), value != control.value {
                 control.value = value
@@ -95,7 +106,7 @@ public final class ControlTrack {
         let inside = model.part(at: point) == part
         press(inside)
         if arrowRepeat != nil {
-            return inside && arrowRepeat?.isDue(at: clock()) == true && stepClock() ? part : nil
+            return inside && arrowRepeat?.isDue(at: clock()) == true && act() ? part : nil
         }
         return inside && repeats ? part : nil
     }

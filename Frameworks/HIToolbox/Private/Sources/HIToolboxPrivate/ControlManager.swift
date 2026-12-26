@@ -110,6 +110,7 @@ public final class ControlModel {
         case .icon: return 0x6963_6F6E        // 'icon'
         case .checkGroupBox: return 0x6367_7270 // 'cgrp'
         case .popUpGroupBox: return 0x7067_7270 // 'pgrp'
+        case .scrollingText: return 0x7374_6278 // 'stbx'
         case .clock: return 0x636C_636B       // 'clck'
         case .popupArrow: return 0x7061_7272  // 'parr'
         case .disclosureButton: return 0x6469_7362 // 'disb'
@@ -378,7 +379,7 @@ public enum ControlDataTag {
     public static func hasTags(_ kind: ControlKind?) -> Bool {
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
-             .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock:
+             .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock, .scrollingText:
             return true
         default:
             return false
@@ -416,6 +417,8 @@ public enum ControlDataTag {
         case .roundButton:
             if tag == content { return .fixed(size: ControlContent.size) }
             if tag == size { return .fixed(size: 2) }
+        case .scrollingText:
+            return ScrollingTextTag.shape(of: tag)
         case .clock:
             return ClockTag.shape(of: tag)
         case .popUpGroupBox:
@@ -452,13 +455,15 @@ public extension ControlModel {
     /// live feedback (1 << 10) for a scroll bar or slider, radio behavior
     /// (1 << 11) for a radio button, focus (1 << 2) and focus on a click
     /// (1 << 8) for edit text and a clock that can be edited, a user pane's own that something here acts
-    /// on, and get region (1 << 17) for all.
+    /// on, idle time (1 << 3) for a text box that scrolls itself, and get
+    /// region (1 << 17) for all.
     var features: UInt32 {
         var bits: UInt32 = 1 << 17 | paneFeatures
         if control.supportsEmbedding { bits |= 1 << 1 }
         if ControlDataTag.hasTags(control.kind) { bits |= 1 << 6 }
         if control.kind == .scrollBar || control.kind == .slider { bits |= 1 << 10 }
         if control.kind == .radioButton { bits |= 1 << 11 }
+        if control.scrollsItself { bits |= 1 << 3 }
         if control.isEditText || control.isEditableClock { bits |= 1 << 2 | 1 << 8 }
         return bits
     }
@@ -472,6 +477,11 @@ public extension ControlModel {
         guard part != 0 else { return nil }
         let asked = ControlPart(rawValue: part)
         if control.isEditText { return asked == .editText ? control.bounds : nil }
+        if control.isScrollingText {
+            return control.textScrollBar.flatMap {
+                $0.definition.rect(of: asked, bounds: $0.bounds, kind: .scrollBar, value: $0.value, minimum: $0.minimum, maximum: $0.maximum)
+            }
+        }
         if isClock {
             if asked == .clock { return control.bounds }
             if let arrows = control.clockArrows, asked == .upButton || asked == .downButton {

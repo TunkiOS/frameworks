@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 547 functions declared in the current SDK: those returning `OSStatus`
+- 546 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,235 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,236 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -777,6 +777,15 @@ What a control can be asked:
   menu with `'mhan'`. The title shows only while no item is chosen; the
   button's width is our own. The title and frame rectangle tags aren't
   supported.
+- `CreateScrollingTextBoxControl` and its definition IDs: the text of a
+  `'TEXT'` resource, with a scroll bar, or scrolling itself as
+  `IdleControls` is called: after the first delay, by the amount at each
+  later one, and from the top again once the end has shown for as long as
+  the first delay. The delays, the amount, the contents and whether it
+  animates are its data tags. The `'styl'` resource isn't read, and the
+  text is in the system font. Our own choices: a resource that isn't found
+  leaves the box empty; an arrow scrolls a line, and the bar beside the
+  thumb what shows less a line.
 
 Not yet written: the other kinds of control (list boxes and the rest) and the user pane's background procedure.
 
