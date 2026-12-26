@@ -71,13 +71,12 @@ public enum VisualEffectStyles {
 
     /// The gray level and opacity of the flat layer a traditional blur style
     /// lays over the blurred backdrop; nil for the materials, which have none.
-    /// QUIRK: the levels are those of the effect view's tint subview, the
-    /// same in light and dark; observed on Mac Catalyst 27.0, pinned by
-    /// runVisualEffectTests.
+    /// QUIRK: the levels are those of the effect view's tint subview; observed
+    /// on Mac Catalyst 27.0, pinned by EffectRecipesTests.
     public static func overlay(_ style: Int) -> (white: Double, alpha: Double)? {
         switch style {
-        case 0, 5: return (0.97, 0.8)
-        case 1, 4: return (1, 0.3)
+        case 0: return (0.97, 0.8)
+        case 1: return (1, 0.3)
         case 2, 3: return (0.11, 0.73)
         default: return nil
         }
