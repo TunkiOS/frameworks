@@ -54,33 +54,3 @@ public enum RoundedOutline {
         }
     }
 }
-
-public enum DepthFlattening {
-    /// The affine map (a, b, c, d, tx, ty) that a 4-by-4 transform, given row
-    /// by row as m11...m44, gives the plane z = 0 when seen from the front:
-    /// the one that takes the origin and the two unit points where the
-    /// transform with its perspective divide takes them, fitted about a point
-    /// (the anchor) over a rectangle of a size. Nil when a point lands behind
-    /// the eye.
-    public static func affine(_ m: [Double], aboutX ox: Double, y oy: Double, width: Double, height: Double) -> [Double]? {
-        guard m.count == 16 else { return nil }
-        func project(_ x: Double, _ y: Double) -> (Double, Double)? {
-            let w = x * m[3] + y * m[7] + m[15]
-            guard w > 1e-9 else { return nil }
-            return ((x * m[0] + y * m[4] + m[12]) / w, (x * m[1] + y * m[5] + m[13]) / w)
-        }
-        let w = max(width, 1), h = max(height, 1)
-        // Fit through the point and two points half the rectangle away, so
-        // that the error is spread over it rather than piled on one corner.
-        guard let centre = project(ox, oy), let right = project(ox + w / 2, oy), let down = project(ox, oy + h / 2) else { return nil }
-        let a = (right.0 - centre.0) / (w / 2), b = (right.1 - centre.1) / (w / 2)
-        let c = (down.0 - centre.0) / (h / 2), d = (down.1 - centre.1) / (h / 2)
-        return [a, b, c, d, centre.0 - a * ox - c * oy, centre.1 - b * ox - d * oy]
-    }
-
-    /// Whether a 4-by-4 transform, row by row, moves nothing out of the plane.
-    public static func isPlanar(_ m: [Double]) -> Bool {
-        m.count == 16 && m[2] == 0 && m[3] == 0 && m[6] == 0 && m[7] == 0
-            && m[8] == 0 && m[9] == 0 && m[10] == 1 && m[11] == 0 && m[14] == 0 && m[15] == 1
-    }
-}
