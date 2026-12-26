@@ -645,6 +645,24 @@ extern UInt32 GetCaretTime(void);
 /// code's high byte.
 extern UInt32 KeyTranslate(const void *transData, UInt16 keycode, UInt32 *state);
 
+/// Sets the ticks a key is held before it repeats.
+extern void LMSetKeyThresh(SInt16 value);
+
+/// Sets the ticks between repeats of a held key.
+extern void LMSetKeyRepThresh(SInt16 value);
+
+/// Sets the type of the keyboard last used.
+extern void LMSetKbdLast(UInt8 value);
+
+/// Sets the type of the keyboard.
+extern void LMSetKbdType(UInt8 value);
+
+/// Reads TextEdit's redrawing setting.
+extern UInt8 LMGetWordRedraw(void);
+
+/// Sets TextEdit's redrawing setting.
+extern void LMSetWordRedraw(UInt8 value);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
