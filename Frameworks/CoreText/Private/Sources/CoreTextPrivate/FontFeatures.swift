@@ -123,15 +123,25 @@ public enum FontFeatures {
         return types
     }
 
+    /// The tags for text that goes down whose settings have the numbers of others.
+    private static let downwards = ["vpal": "palt", "vhal": "halt", "vrt2": "vert"]
+
     /// What some settings come to in a face: those that change something it has, later ones in place of
     /// earlier ones, in the order of their types.
+    ///
+    /// QUIRK: those of one type are in the opposite order to the one they are wanted in. Observed on macOS 27.0.1 with those of types 22 and 34;
+    /// `FontFeaturesTests` pins it.
     public static func settings(_ wanted: [Setting], in tables: FontTables) -> [Setting] {
         if wanted.isEmpty { return [] }
         let types = types(tables)
         var kept: [(key: String, order: Int, setting: Setting)] = []
         for var setting in wanted {
             let type: FeatureType, selector: Selector, isOn: Bool
-            if let tag = setting.tag {
+            if let own = setting.tag {
+                // QUIRK: the tag for kerning is left out, whatever it is set to. Observed on macOS 27.0.1 in 162 fonts; `FontFeaturesTests` pins it.
+                if own == "kern" { continue }
+                // Those for text that goes down are the same settings as those for text across.
+                guard let tag = downwards[own].map({ own != "vrt2" && tables.layoutFeatures[own] == nil ? nil : $0 }) ?? own else { continue }
                 // A font that numbers its features has the ones tags name under the same numbers.
                 let numbers = numbered.lazy.compactMap { type in type.selectors.first { $0.tag == tag && $0.value != 0 }.map { (type.identifier, $0.identifier) } }.first
                 func isTagged(_ type: FeatureType, _ selector: Selector) -> Bool {
@@ -140,8 +150,7 @@ public enum FontFeatures {
                 guard let found = types.first(where: { type in type.selectors.contains { isTagged(type, $0) } }),
                       let on = found.selectors.first(where: { isTagged(found, $0) }) else { continue }
                 (type, selector, isOn) = (found, on, setting.value != 0)
-                // "No Kerning" has the tag of what it turns off.
-                if tag != "kern", let identifier = type.identifier, let on = selector.identifier {
+                if let identifier = type.identifier, let on = selector.identifier {
                     (setting.type, setting.selector) = (identifier, isOn ? on : type.isExclusive ? nil : on + 1)
                 }
             } else {
@@ -156,20 +165,25 @@ public enum FontFeatures {
                 }
             }
             let number = type.identifier.map(String.init) ?? ""
-            let key = type.identifier != nil && type.isExclusive ? number : number + "/" + (selector.tag ?? selector.identifier.map(String.init) ?? "")
+            // "No Kerning" can be beside the others of its type.
+            let key = type.identifier != nil && type.isExclusive && selector.tag != "kern" ? number : number + "/" + (selector.tag ?? selector.identifier.map(String.init) ?? "")
             kept.removeAll { $0.key == key }
-            let isDefault = setting.tag == "kern" ? isOn : type.isExclusive && type.identifier != nil ? selector.isDefault || !isOn : selector.isDefault == isOn
+            let isDefault = type.isExclusive && type.identifier != nil ? selector.isDefault || !isOn : selector.isDefault == isOn
             if type.identifier == nil ? isOn : !isDefault { kept.append((key, type.identifier ?? Int.max, setting)) }
         }
-        return kept.enumerated().sorted { ($0.element.order, $0.offset) < ($1.element.order, $1.offset) }.map(\.element.setting)
+        return kept.enumerated().sorted { ($0.element.order, $1.offset) < ($1.element.order, $0.offset) }.map(\.element.setting)
     }
 
     /// What some settings ask of shaping.
     static func shaping(_ settings: [Setting]) -> [FontFeature] {
         settings.compactMap { setting in
-            if let tag = setting.tag { return FontFeature(tag, setting.value) }
+            if let tag = setting.tag { return FontFeature(tag == "vrt2" ? "vert" : tag, setting.value) }
             guard let selectors = numbered.first(where: { $0.identifier == setting.type })?.selectors, let wanted = setting.selector else { return nil }
-            if let tag = selectors.first(where: { $0.identifier == wanted })?.tag { return tag == "kern" ? FontFeature("kern", 0) : FontFeature(tag) }
+            if let tag = selectors.first(where: { $0.identifier == wanted })?.tag {
+                // QUIRK: "No Kerning" is among a font's settings but changes nothing; only the attribute of a text turns kerning off. Observed on
+                // macOS 27.0.1 in the widths of lines in five fonts; `FontFeaturesTests` pins it.
+                return tag == "kern" ? nil : FontFeature(tag)
+            }
             return selectors.first { $0.identifier == wanted - 1 }?.tag.map { FontFeature($0, 0) }
         }
     }
