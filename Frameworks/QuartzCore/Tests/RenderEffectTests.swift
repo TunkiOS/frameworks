@@ -134,6 +134,14 @@ func runRenderEffectTests() {
     check(near(color(image, 30, 30), [255, 127, 127]), "a half transparent mask halves the layer")
     check(near(color(image, 80, 80), [127, 127, 255]) && near(color(image, 95, 95), white), "the mask cuts sublayers where it ends")
 
+    // A sublayer that becomes the mask leaves the sublayers.
+    let inside = CALayer(), outside = CALayer()
+    outside.addSublayer(inside)
+    outside.mask = inside
+    check(outside.mask === inside && inside.superlayer === outside && outside.sublayers?.isEmpty != false, "a sublayer can become the mask")
+    outside.addSublayer(inside)
+    check(outside.mask == nil && outside.sublayers?.first === inside, "and a sublayer again")
+
     // What the mask does not cover is gone, the shadow too.
     layer = box(CGRect(x: 20, y: 20, width: 50, height: 50), redPaint)
     shadow(layer, 0, -15)
