@@ -72,16 +72,30 @@ public struct TextEditState: Equatable, Sendable {
 }
 
 extension TextBoundaries {
-    /// What select picks at a position: the word it is in or ends, else the word before it, else nothing.
+    /// What select picks at a position: the word the position is in or at an end of. Between words, the text from the
+    /// start of the word before to the position; before the first word, the text up to that word; and in a text of
+    /// punctuation alone, all of it. Nothing among blanks alone, unless the position is their end.
+    /// QUIRK: a position after the full stop of `brave. (new)` picks `brave.`, and one after the space `brave. `. Observed
+    /// with `select:` in a text view and double clicks in a text field at every position of several texts on Mac Catalyst
+    /// 27.0, pinned by EditActionsTests.
     public func selectionSpan(at position: Int) -> TextSpan? {
         let words = self.words()
         if let word = words.first(where: { $0.start <= position && position <= $0.end }) {
             return TextSpan(from: word.start, to: word.end)
         }
-        if let word = words.last(where: { $0.end <= position }) {
-            return TextSpan(from: word.start, to: word.end)
-        }
-        return nil
+        if let word = words.last(where: { $0.end <= position }) { return TextSpan(from: word.start, to: position) }
+        if let word = words.first { return TextSpan(from: position, to: word.start) }
+        let blank = !units.contains { !isSpace($0) && !isBreak($0) }
+        return units.isEmpty || (blank && position < units.count) ? nil : TextSpan(location: 0, length: units.count)
+    }
+
+    /// What a third tap picks at a position: the paragraph it is in, with its line break; at the end of the text, the
+    /// last one.
+    public func paragraphSpan(at position: Int) -> TextSpan {
+        let paragraphs = self.paragraphs()
+        guard let found = paragraphs.first(where: { $0.start <= position && position < $0.end }) ?? paragraphs.last, position <= units.count,
+              !(position == units.count && units.last.map(isBreak) ?? false) else { return TextSpan(location: position, length: 0) }
+        return TextSpan(from: found.start, to: found.end)
     }
 }
 
