@@ -271,9 +271,11 @@ if [ -f "$src/PackageBuild" ]; then
         done
     done
     # Those that import a system library's C module need its headers too: links to them
-    # beside the module maps are found the same way.
+    # beside the module maps are found the same way. The module map comes with the packages
+    # whatever is built, so a machine without FFmpeg has it too: only what imports it fails there.
     if [ -d "$out/.package-modules/CFFmpeg" ]; then
         for library in libavcodec libavfilter libavformat libavutil libswresample libswscale; do
+            pkg-config --exists "$library" || continue
             include=$(pkg-config --variable=includedir "$library")
             ln -sfn "$include/$library" "$out/.package-modules/$library"
         done
