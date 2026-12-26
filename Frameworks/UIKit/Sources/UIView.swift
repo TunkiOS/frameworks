@@ -249,6 +249,12 @@ extension UIView {
         set { layer.setAffineTransform(newValue) }
     }
 
+    /// The layer's transform with its depth, which is drawn in perspective.
+    @objc var transform3D: CATransform3D {
+        get { layer.transform }
+        set { layer.transform = newValue }
+    }
+
     /// The autoresizing mask.
     @objc var autoresizingMask: UIView.AutoresizingMask {
         get { record.autoresizing }
