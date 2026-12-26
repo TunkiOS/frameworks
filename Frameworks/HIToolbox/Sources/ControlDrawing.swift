@@ -73,7 +73,7 @@ func redrawControlText(_ model: ControlModel) {
 func eraseControl(_ model: ControlModel) {
     guard let owner = window(of: model) else { return }
     owner.window.port.perform(.erase, rect: model.control.bounds)
-    owner.window.invalidate(model.control.bounds)
+    owner.invalidateContent(model.control.bounds)
 }
 
 @c(DrawControls)
