@@ -657,15 +657,6 @@ static const char UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode;
 @end
 
 @implementation UIBarButtonItem (UIKitDeclared)
-static const char UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior;
-- (UIBarButtonItemAxisBehavior)axisBehavior { UIBarButtonItemAxisBehavior v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAxisBehavior:(UIBarButtonItemAxisBehavior)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior, [NSValue valueWithBytes:&v objCType:@encode(UIBarButtonItemAxisBehavior)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UIBarButtonItem_i_paddingRemoved;
-- (BOOL)isPaddingRemoved { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_paddingRemoved); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setPaddingRemoved:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_paddingRemoved, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UIBarButtonItem_i_springLoaded;
-- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UIBarItem (UIKitDeclared)
@@ -747,26 +738,10 @@ static const char UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier;
 @end
 
 @implementation UINavigationBar (UIKitDeclared)
-- (UIBehavioralStyle)behavioralStyle { NSUInteger v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UINavigationBar_i_preferredBehavioralStyle;
-- (UIBehavioralStyle)preferredBehavioralStyle { UIBehavioralStyle v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationBar_i_preferredBehavioralStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setPreferredBehavioralStyle:(UIBehavioralStyle)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationBar_i_preferredBehavioralStyle, [NSValue valueWithBytes:&v objCType:@encode(UIBehavioralStyle)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-@end
-
-@implementation UINavigationController (UIKitDeclared)
-static const char UIKitDeclaredKey_UINavigationController_i_barContainerBehavior;
-- (UIBarContainerBehavior)barContainerBehavior { UIBarContainerBehavior v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_barContainerBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setBarContainerBehavior:(UIBarContainerBehavior)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationController_i_barContainerBehavior, [NSValue valueWithBytes:&v objCType:@encode(UIBarContainerBehavior)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UINavigationItem (UIKitDeclared)
-static const char UIKitDeclaredKey_UINavigationItem_i_navigationBarMinimization;
-- (UIBarMinimization *)navigationBarMinimization { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_navigationBarMinimization); }
-- (void)setNavigationBarMinimization:(UIBarMinimization *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_navigationBarMinimization, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 - (id<UIPopoverPresentationControllerSourceItem>)overflowPresentationSource { id<UIPopoverPresentationControllerSourceItem> v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior;
-- (UIVerticalBarCompressionBehavior)verticalBarCompressionBehavior { UIVerticalBarCompressionBehavior v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setVerticalBarCompressionBehavior:(UIVerticalBarCompressionBehavior)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UINavigationItem_i_verticalBarCompressionBehavior, [NSValue valueWithBytes:&v objCType:@encode(UIVerticalBarCompressionBehavior)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UIPickerView (UIKitDeclared)
@@ -834,37 +809,15 @@ static const char UIKitDeclaredKey_UISheetPresentationControllerDetent_i_backgro
 static const char UIKitDeclaredKey_UITab_i_accessibilityIdentifier;
 - (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITab_i_accessibilityIdentifier); }
 - (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITab_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UITab_i_springLoaded;
-- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITab_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITab_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UITabBar (UIKitDeclared)
-static const char UIKitDeclaredKey_UITabBar_i_springLoaded;
-- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBar_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBar_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UITabBarController (UIKitDeclared)
-static const char UIKitDeclaredKey_UITabBarController_i_bottomAccessory;
-- (UITabAccessory *)bottomAccessory { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_bottomAccessory); }
-- (void)setBottomAccessory:(UITabAccessory *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_bottomAccessory, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (UILayoutGuide *)contentLayoutGuide { UILayoutGuide * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UITabBarController_i_customizationIdentifier;
-- (NSString *)customizationIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_customizationIdentifier); }
-- (void)setCustomizationIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_customizationIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier;
-- (NSString *)prominentTabIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier); }
-- (void)setProminentTabIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_prominentTabIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior;
-- (UITabBarMinimizeBehavior)tabBarMinimizeBehavior { UITabBarMinimizeBehavior v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setTabBarMinimizeBehavior:(UITabBarMinimizeBehavior)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarController_i_tabBarMinimizeBehavior, [NSValue valueWithBytes:&v objCType:@encode(UITabBarMinimizeBehavior)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UITabBarItem (UIKitDeclared)
-static const char UIKitDeclaredKey_UITabBarItem_i_springLoaded;
-- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITabBarItem_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITabBarItem_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UITableView (UIKitDeclared)
