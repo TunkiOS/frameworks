@@ -4,9 +4,19 @@ import Testing
 // Dynamic Type sizes from the Human Interface Guidelines' table for iOS.
 @Test func textStyleSizesAtLarge() {
     let sizes = DynamicTextStyle.allCases.map { $0.pointSize() }
-    #expect(sizes == [34, 28, 22, 20, 17, 15, 17, 16, 13, 12, 11])
+    #expect(sizes == [34, 28, 22, 20, 17, 15, 17, 16, 13, 12, 11, 36, 28])
     #expect(DynamicTextStyle.headline.weight == 0.3)
     #expect(DynamicTextStyle.body.weight == 0)
+}
+
+// The extra large titles, as Mac Catalyst 27.0 has them: bold, 42 and 34 points from line to line, black where their
+// fonts are made bold. The other styles' bold fonts are bold for the three largest and semibold for the rest.
+@Test func extraLargeTitlesAndBoldStyles() {
+    #expect(DynamicTextStyle(rawValue: "UICTFontTextStyleExtraLargeTitle") == .extraLargeTitle)
+    #expect(DynamicTextStyle(rawValue: "UICTFontTextStyleExtraLargeTitle2") == .extraLargeTitle2)
+    #expect(DynamicTextStyle.extraLargeTitle.weight == 0.4 && DynamicTextStyle.extraLargeTitle2.weight == 0.4)
+    #expect(DynamicTextStyle.extraLargeTitle.largeLineHeight == 42 && DynamicTextStyle.extraLargeTitle2.largeLineHeight == 34)
+    #expect(DynamicTextStyle.allCases.map(\.emphasizedWeight) == [0.4, 0.4, 0.4, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.62, 0.62])
 }
 
 @Test func textStyleSizesAcrossCategories() {
@@ -90,10 +100,40 @@ private func measure(_ width: Double?, _ lines: Int, _ scale: Double) -> TextSiz
 @Test func labelCentersItsText() {
     #expect(LabelLayout.verticalOffset(text: 14, in: 40, scale: 2) == 13)
     #expect(LabelLayout.verticalOffset(text: 15, in: 40, scale: 2) == 12.5)
-    #expect(LabelLayout.verticalOffset(text: 50, in: 40, scale: 2) == 0)
+    #expect(LabelLayout.verticalOffset(text: 20, in: 190.5, scale: 2) == 85.5)
+    #expect(LabelLayout.verticalOffset(text: 20.021484375, in: 190, scale: 2) == 85)
+    #expect(LabelLayout.verticalOffset(text: 84.3984375, in: 190.5, scale: 2) == 53)
+    // Text taller than its label is centered too, and starts above it.
+    #expect(LabelLayout.verticalOffset(text: 50, in: 40, scale: 2) == -5)
+    #expect(LabelLayout.verticalOffset(text: 20, in: 3.5, scale: 2) == -8.5)
 }
 
 @Suite struct LineMetricsTests {
+    // The heights that lines of the text styles have in drawn text by where they stand, as `size()`, `boundingRect` and
+    // labels showed them on Mac Catalyst 27.0.
+    @Test func aStylesLinesGoByItsDistance() {
+        let body = (line: FontLine(ascent: 16, descent: 4.021484375), height: 20.021484375, leading: 1.978515625)
+        let footnote = (line: FontLine(ascent: 13, descent: 3), height: 15.310546875, leading: 2.689453125)
+        let caption = (line: FontLine(ascent: 11, descent: 3), height: 12.955078125, leading: 0.044921875)
+        let title = (line: FontLine(ascent: 35, descent: 7.3984375), height: 42.3984375, leading: -0.3984375)
+        func height(_ font: (line: FontLine, height: Double, leading: Double), _ place: LineMetrics.LinePlace, leading: Bool = false, style: Bool = true) -> Double {
+            let line = LineMetrics.placedLine(font.line, height: font.height, leading: font.leading, isTextStyle: style, place: place, usesLeading: leading)
+            #expect(line.ascent == font.line.ascent)
+            return line.height
+        }
+        #expect([body, footnote, caption, title].map { height($0, .last) } == [20.021484375, 16, 14, 42.3984375])
+        #expect([body, footnote, caption, title].map { height($0, .cut) } == [20.021484375, 15.310546875, 12.955078125, 42.3984375])
+        #expect([body, footnote, caption, title].map { height($0, .followed(lineSpacing: 0)) } == [22, 18, 13, 42])
+        // The spacing of a paragraph is part of the distance as far as that goes.
+        #expect([body, footnote, title].map { height($0, .followed(lineSpacing: 1)) } == [21, 17, 42])
+        #expect([body, footnote, caption].map { height($0, .followed(lineSpacing: 7)) } == [20.021484375, 15.310546875, 12.955078125])
+        #expect([body, footnote, caption, title].map { height($0, .last, leading: true) } == [22, 18, 13, 42.3984375])
+        #expect([body, footnote, caption, title].map { height($0, .followed(lineSpacing: 7), leading: true) } == [22, 18, 13, 42])
+        // Any other font has one line, and its leading only where that is asked for.
+        #expect(height(body, .followed(lineSpacing: 0), style: false) == 20.021484375 && height(body, .cut, style: false) == 20.021484375)
+        #expect(height(body, .last, leading: true, style: false) == 22 && height(title, .last, leading: true, style: false) == 42.3984375)
+    }
+
     /// The line of a font in drawn text, from its metrics as Core Text gives them on Mac Catalyst 27.0.
     private func line(_ ascent: Double, _ descent: Double, leading: Double = 0, size: Double, name: String) -> FontLine {
         LineMetrics.line(ascent: ascent, descent: descent, leading: leading, size: size, isSystemFont: LineMetrics.isSystemFont(fontName: name),
