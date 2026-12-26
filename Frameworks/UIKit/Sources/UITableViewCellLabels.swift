@@ -61,15 +61,39 @@ extension UITableViewCell {
             }
         }
         let detailText = cell.detailTextLabel?.text ?? ""
-        let margins = content.layoutMargins
+        let margins = labelMargins
         let frames = CellLabelLayout.frames(
             style: CellLabelLayout.Style(rawValue: cell.style.rawValue) ?? .default, in: content.bounds,
-            leadingMargin: margins.left, trailingMargin: margins.right, imageSize: image?.size,
+            leadingMargin: margins.leading, trailingMargin: margins.trailing, imageSize: image?.size,
             titleSize: title.sizeThatFits(unlimited),
             detailSize: detailText.isEmpty ? nil : cell.detailTextLabel?.sizeThatFits(unlimited))
         title.frame = frames.title
         if let detail = cell.detailTextLabel { detail.frame = frames.detail ?? .zero }
         if let frame = frames.image { cell.imageView?.frame = frame }
+    }
+
+    /// The space before and after the labels in the content view: its margins, or in a table the separator inset
+    /// where that is deeper, and the indentation.
+    @nonobjc var labelMargins: (leading: CGFloat, trailing: CGFloat) {
+        let margins = cell.contentView.layoutMargins
+        let leading = cell.placement == nil ? margins.left : max(margins.left, separatorEnds.left)
+        return (leading + CGFloat(cell.indentationLevel) * cell.indentationWidth, margins.right)
+    }
+
+    /// The height the image and labels need in a content view of a width.
+    @nonobjc func fittingLabelHeight(width: CGFloat) -> CGFloat {
+        guard let title = cell.textLabel else { return CellLabelLayout.minimumHeight }
+        let style = CellLabelLayout.Style(rawValue: cell.style.rawValue) ?? .default
+        let margins = labelMargins
+        let image = cell.imageView?.image?.size
+        let room = CellLabelLayout.titleWidth(style: style, width: width, leadingMargin: margins.leading, trailingMargin: margins.trailing,
+                                              imageWidth: image?.width)
+        let limit = CGSize(width: room, height: .greatestFiniteMagnitude)
+        let detail = cell.detailTextLabel.flatMap { ($0.text ?? "").isEmpty ? nil : $0.sizeThatFits(limit).height }
+        let font = title.font ?? .systemFont(ofSize: 17)
+        return CellLabelLayout.fittingHeight(
+            style: style, imageHeight: image?.height, titleHeight: (title.text ?? "").isEmpty ? 0 : title.sizeThatFits(limit).height,
+            detailHeight: detail, lineHeight: font.lineHeight.rounded(.up), bodyFont: font.pointSize == 17)
     }
 }
 
@@ -107,6 +131,7 @@ extension UITableViewHeaderFooterView {
     /// Puts the labels made so far in the content view, the text label at its fitting size, centred
     /// down the view.
     @nonobjc func layOutLabels() {
+        guard headerFooter.textLabel != nil || headerFooter.detailTextLabel != nil else { return }
         let content = headerFooter.contentView!
         let unlimited = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         var below = content.bounds.minY
