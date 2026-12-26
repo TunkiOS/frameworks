@@ -81,6 +81,59 @@ public struct CornerSpecs: Hashable, Sendable {
         }
     }
 
+    /// The four corners' radii in points.
+    public struct Radii: Equatable, Sendable {
+        public var topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double
+        public init(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double) {
+            self.topLeft = topLeft
+            self.topRight = topRight
+            self.bottomLeft = bottomLeft
+            self.bottomRight = bottomRight
+        }
+    }
+
+    /// The container of a view: its corners' radii, and how far its sides are from the view's.
+    public struct Container: Sendable {
+        public var radii: Radii
+        public var left: Double, top: Double, right: Double, bottom: Double
+        public init(radii: Radii, left: Double, top: Double, right: Double, bottom: Double) {
+            self.radii = radii
+            self.left = left
+            self.top = top
+            self.right = right
+            self.bottom = bottom
+        }
+    }
+
+    /// The radii of a view of a size, in its container if it has one.
+    ///
+    /// QUIRK: a corner not given is square; none is rounder than half the shorter side; a concentric corner is the
+    /// container's less the farther of its two distances to it, and at least the minimum; corners kept uniform have the
+    /// largest of theirs. Observed by reading the radii of views' layers on Mac Catalyst 27.0, pinned by
+    /// CornerSpecsTests and runEffectDrawingTests.
+    public func radii(width: Double, height: Double, in container: Container?) -> Radii {
+        let half = min(width, height) / 2
+        func length(_ spec: CornerRadiusSpec?, _ corner: KeyPath<Radii, Double>, _ across: KeyPath<Container, Double>, _ along: KeyPath<Container, Double>) -> Double {
+            switch spec {
+            case nil: return 0
+            case .capsule: return half
+            case .fixed(let radius): return min(radius, half)
+            case .containerConcentric(let minimum):
+                guard let container else { return min(minimum, half) }
+                let distance = max(container[keyPath: across], container[keyPath: along], 0)
+                return min(max(minimum, container.radii[keyPath: corner] - distance), half)
+            }
+        }
+        var lengths = [length(topLeft, \.topLeft, \.left, \.top), length(topRight, \.topRight, \.right, \.top),
+                       length(bottomLeft, \.bottomLeft, \.left, \.bottom), length(bottomRight, \.bottomRight, \.right, \.bottom)]
+        for group in uniformGroups {
+            let members = lengths.indices.filter { group & 1 << UInt($0) != 0 }
+            guard let largest = members.map({ lengths[$0] }).max() else { continue }
+            for member in members { lengths[member] = largest }
+        }
+        return Radii(topLeft: lengths[0], topRight: lengths[1], bottomLeft: lengths[2], bottomRight: lengths[3])
+    }
+
     private var named: [(String, CornerRadiusSpec?)] {
         [("topLeftRadius", topLeft), ("topRightRadius", topRight), ("bottomLeftRadius", bottomLeft), ("bottomRightRadius", bottomRight)]
     }
