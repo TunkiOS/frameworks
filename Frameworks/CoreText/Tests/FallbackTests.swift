@@ -32,6 +32,21 @@ func checkFallbackLanguages() {
     for (text, expected) in [("❤\u{FE0F}", "AppleColorEmoji"), ("❤", "ZapfDingbatsITC"), ("❤\u{FE0E}", "ZapfDingbatsITC"), ("☎", "HiraginoSans-W3"), ("☎\u{FE0F}", "AppleColorEmoji")] {
         check(name(fallback(text, plain, "ja")) == expected, "\(text): \(String(describing: name(fallback(text, plain, "ja"))))")
     }
+    // One that no list has is the first by name, hidden or not, in its regular weight, but that a font of one script is only for its own blocks.
+    if #available(macOS 27.0, *) {
+        let bold = font("Helvetica-Bold", 13), times = font("TimesNewRomanPSMT", 13)
+        let found = [("\u{5A2}", bold, ".ArialHebrewDeskInterface"), ("\u{524}", bold, ".NewYork-Regular"), ("\u{1D70}", plain, ".SFCompact-Regular"), ("\u{3E2}", bold, "ArialMT"),
+                     ("\u{487}", plain, "BradleyHandITCTT-Bold"), ("\u{2E28}", plain, "Geneva"), ("\u{A490}", bold, "NotoSansYi-Regular"), ("\u{1735}", plain, "NotoSansHanunoo-Regular"),
+                     ("\u{A9CF}", plain, "NotoSansJavanese-Regular"), ("\u{31A0}", times, ".CJKSymbolsFallbackHK-Regular"), ("\u{312A}", times, ".HiraginoSansGBInterface-W3"),
+                     ("\u{31E3}", times, ".PingFangHK-Regular"),
+                     // Some symbols, of the fonts that have them.
+                     ("\u{2612}", plain, "AppleSymbols"), ("\u{29BF}", plain, "AppleSymbols"), ("\u{27E8}", times, "AppleSymbols"), ("\u{2706}", plain, "Menlo-Regular"),
+                     ("\u{22EF}", times, "STSongti-SC-Regular"),
+                     // Those that a font has in two parts, but not as one, and what shows nothing.
+                     ("\u{226E}", plain, "AppleSymbols"), ("\u{219A}", times, "Menlo-Regular"), ("\u{2066}", plain, "LastResort"), ("\u{180B}", plain, "NotoSansMongolian-Regular"),
+                     ("\u{61C}", plain, "NotoNastaliqUrdu")].filter { name(fallback($0.0, $0.1, "zh-Hans")) != $0.2 }
+        check(found.isEmpty, "\(found.map { ($0.2, name(fallback($0.0, $0.1, "zh-Hans"))) })")
+    }
     let serifs = [("क", "ITFDevanagari-Book"), ("ب", "GeezaPro"), ("ا", "GeezaPro")].filter { name(fallback($0.0, serif)) != $0.1 }
     check(serifs.isEmpty, "\(serifs)")
 }
