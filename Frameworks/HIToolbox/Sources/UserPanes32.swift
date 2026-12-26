@@ -20,7 +20,8 @@ private func procedure(_ call: UserPaneCall, of model: ControlModel) -> UnsafeRa
     model.paneProcedure(call).flatMap { UnsafeRawPointer(bitPattern: $0) }
 }
 
-private func withPort<Result>(of model: ControlModel, _ body: () -> Result) -> Result {
+/// Runs a call on a control with its window's QuickDraw port current.
+func withPort<Result>(of model: ControlModel, _ body: () -> Result) -> Result {
     guard let owner = windowModel(OpaquePointer(bitPattern: model.window)), let port = windowPort(owner) else { return body() }
     var previous: GrafPtr?
     GetPort(&previous)
@@ -42,9 +43,12 @@ func setUpPane(_ model: ControlModel, _ pane: UserPane) {
     }
 }
 
-/// A key for a pane: the part that took it, or 0.
+/// A key for a pane, or a control with a program's own definition: the
+/// part that took it, or 0.
 func sendKey(to model: ControlModel, keyCode: Int16, character: Int16, modifiers: UInt16) -> Int16 {
-    guard model.isLive, let address = procedure(.keyDown, of: model) else { return 0 }
+    guard model.isLive else { return 0 }
+    if let custom = model.custom { return sendDefinedKey(to: custom, keyCode: keyCode, character: character, modifiers: modifiers) }
+    guard let address = procedure(.keyDown, of: model) else { return 0 }
     let call = unsafeBitCast(address, to: KeyDownProcedure.self)
     return withPort(of: model) { call(reference(model), keyCode, character, Int16(bitPattern: modifiers)) }
 }
@@ -61,7 +65,9 @@ func trackPane(_ model: ControlModel, from start: HIToolboxHeaders.Point, _ acti
 func tellPanes(activating: Bool, _ model: ControlModel) {
     for pane in ControlRegistry.shared.panesToTell(activating: activating, model) {
         // One told earlier may have disposed of it.
-        guard controlModel(at: pane.address) === pane, let address = procedure(.activate, of: pane) else { continue }
+        guard controlModel(at: pane.address) === pane else { continue }
+        pane.custom?.tell(ControlDefinitionMessage.activate, activating ? 1 : 0)
+        guard let address = procedure(.activate, of: pane) else { continue }
         let call = unsafeBitCast(address, to: ActivateProcedure.self)
         withPort(of: pane) { call(reference(pane), activating ? 1 : 0) }
     }
@@ -76,6 +82,7 @@ public func idleControls(_ window: OpaquePointer?) {
         guard controlModel(at: pane.address) === pane else { continue }
         if pane.clockFaceChanged() { redrawControl(pane) }
         idleScrollingText(pane)
+        if let custom = pane.custom, custom.supports(ControlFeature.idle) { custom.tell(ControlDefinitionMessage.idle) }
         guard let address = procedure(.idle, of: pane) else { continue }
         let call = unsafeBitCast(address, to: IdleProcedure.self)
         withPort(of: pane) { call(reference(pane)) }
