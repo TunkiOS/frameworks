@@ -107,6 +107,43 @@ enum {
     kControlImageWellIsDragDestinationTag = 'drag'
 };
 
+#if !__LP64__
+
+/// Makes an image view in no window and hidden. The image can be NULL.
+extern OSStatus HIImageViewCreate(CGImageRef inImage, HIViewRef *outView);
+
+/// Sets whether the image covers what is behind it, whatever its alpha.
+extern OSStatus HIImageViewSetOpaque(HIViewRef inView, Boolean inOpaque);
+
+/// Answers whether the image covers what is behind it.
+extern Boolean HIImageViewIsOpaque(HIViewRef inView);
+
+/// Sets how much the image hides, from 0 to 1.
+extern OSStatus HIImageViewSetAlpha(HIViewRef inView, CGFloat inAlpha);
+
+/// Answers how much the image hides, from 0 to 1.
+extern CGFloat HIImageViewGetAlpha(HIViewRef inView);
+
+/// Sets whether the image is sized to the view, not cut off by it.
+extern OSStatus HIImageViewSetScaleToFit(HIViewRef inView, Boolean inScaleToFit);
+
+/// Answers whether the image is sized to the view.
+extern Boolean HIImageViewGetScaleToFit(HIViewRef inView);
+
+/// Gives the view an image, which it retains, or none.
+extern OSStatus HIImageViewSetImage(HIViewRef inView, CGImageRef inImage);
+
+/// Gives the view's image, retained for the caller, or NULL.
+extern CGImageRef HIImageViewCopyImage(HIViewRef inView);
+
+/// Sets when the image is dimmed.
+extern OSStatus HIImageViewSetAutoTransform(HIViewRef inView, HIImageViewAutoTransformOptions inOptions);
+
+/// Answers when the image is dimmed.
+extern HIImageViewAutoTransformOptions HIImageViewGetAutoTransform(HIViewRef inView);
+
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif
