@@ -1,10 +1,10 @@
 # SwiftUICore
 
-The `SwiftUICore` module of SwiftUI.framework: views, layout, the
+The framework under SwiftUI: views, layout, the
 environment, animation, gestures, shapes, text and the graph that drives
 them, from a vendored copy of OpenSwiftUI (MIT, see `LICENSE`). It is
-compiled with SwiftUI's ABI name, as the SDK's is, and linked into
-SwiftUI.framework.
+compiled with SwiftUI's ABI name, as the SDK's is, into a library of its
+own.
 
 - `Sources/SwiftUICore`: the Swift module.
 - `Sources/SwiftUI_SPI`: its C and Objective-C helpers and the shims of
@@ -16,17 +16,44 @@ SwiftUI.framework.
 `Scripts/build-swiftui.sh` links it; `Frameworks/SwiftUI/README.md` says
 where the sources come from and what was changed.
 
-The system's SwiftUICore is an image of its own under UIKit, which declares
-`UITraitBridgedEnvironmentKey` over its `EnvironmentKey`. This one is not
-under UIKit: the Swift module imports nothing of UIKit's, but its objects
-link ten symbols from UIKit on iOS (two on Mac Catalyst, where AppKit has
-the other eight). They are the text classes and constants the SDK keeps in
-UIFoundation and UIKitCore: `NSParagraphStyle`, `NSMutableParagraphStyle`,
-`NSTextAttachment`, `NSStringDrawingContext`, `NSAdaptiveImageGlyph`,
-`NSTextGraphicsContextProvider`, `NSTextEncapsulation` and two attribute
-names. Six of `SwiftUI_SPI`'s Objective-C sources include `UIKit/UIKit.h`,
-and look its classes up by name when they run. `Frameworks/UIKit/README.md`
-("`UITraitBridgedEnvironmentKey`") has the measurements.
+## A library under UIKit
+
+`Scripts/build-swiftui.sh` links this module, `SwiftUI_SPI`, AttributeGraph
+and RenderBox into SwiftUICore.framework, at the install name the SDK's has:
+`/System/Library/Frameworks/SwiftUICore.framework/Versions/A/SwiftUICore` on
+macOS and Mac Catalyst alike (there is none under `System/iOSSupport`),
+without `Versions/A` on iOS. SwiftUI.framework links it and re-exports it.
+
+UIKit is over SwiftUICore on the system, so nothing here links UIKit, or
+AppKit on macOS, where the system's does not either; the build stops if the
+library has a load command for one of them. What it uses of theirs:
+
+- The text classes both kits share (`NSParagraphStyle`,
+  `NSMutableParagraphStyle`, `NSTextAttachment`, `NSStringDrawingContext`,
+  `NSAdaptiveImageGlyph` and its attribute's name,
+  `NSTextGraphicsContextProvider`) come from
+  [UIFoundation](../UIFoundation/README.md), which the library links.
+- `NSTextEncapsulation` and `NSTextEncapsulationAttributeName` are private to
+  the system, and no framework of this repository has them. They are looked
+  up by name when a text with an encapsulation is drawn
+  (`Sources/SwiftUI_SPI/Shims/UIFoundation/NSTextEncapsulation.m`): linking
+  them would keep the library from loading where they are missing. Without
+  them the text is drawn without its encapsulation.
+- Classes such as `UIColor` were already looked up by name.
+- What only SwiftUI has, such as the environment's defaults, is reached
+  through `Sources/SwiftUI_SPI/Util/CoreGlue.m`, which loads SwiftUI by its
+  install name the first time it is needed, and stops the program if it is
+  not there. On Mac Catalyst 27.0 the system's does so too: a program linked
+  to SwiftUICore alone has neither SwiftUI nor UIKit loaded until it makes an
+  `EnvironmentValues`. On macOS 27.0 the system's makes one without loading
+  SwiftUI; this one loads it.
+
+The framework has the module's Swift interface, for what is built on it
+alone. A program must name this library to the linker, and SwiftUI too if it
+uses it: a linker given only SwiftUI looks for the re-exported library in the
+SDK. `Scripts/test-swiftuicore.sh <directory of the built frameworks>` checks
+the two libraries, and on macOS and Mac Catalyst builds and runs
+`Tests/CoreClient.swift` against the framework.
 
 The headers in `include/` are the SDK's public C and Objective-C interface,
 and `Sources/Placeholders.m` its placeholders, as for every scaffolded
