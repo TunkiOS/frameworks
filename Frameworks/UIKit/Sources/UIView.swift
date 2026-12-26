@@ -44,7 +44,11 @@ extension UIView {
     /// Whether hit testing can find the view; true by default.
     @objc(userInteractionEnabled) var isUserInteractionEnabled: Bool {
         get { record.interactive }
-        set { record.interactive = newValue }
+        set {
+            guard record.interactive != newValue else { return }
+            record.interactive = newValue
+            if !newValue { FocusMovement.becameUnavailable(self) }
+        }
     }
 
     /// The tag; zero by default.
@@ -474,6 +478,7 @@ extension UIView {
         if outermost { TraitEnvironments.layingOut = true; updateTraitsIfNeeded() }
         defer { if outermost { TraitEnvironments.layingOut = false } }
         updateOwnPropertiesIfNeeded()
+        (record.owner as? UIViewController)?.updateUnavailableContentIfNeeded()
         if record.needsLayout {
             record.needsLayout = false
             record.laying = true
@@ -481,6 +486,7 @@ extension UIView {
             controller?.viewWillLayoutSubviews()
             layoutSubviews()
             controller?.viewDidLayoutSubviews()
+            controller?.placeUnavailableContent()
             record.laying = false
         }
         if record.hasCornerConfiguration { applyCornerConfiguration() }
@@ -515,7 +521,10 @@ extension UIView {
     /// The view's opacity, held as the layer's.
     @objc var alpha: CGFloat {
         get { CGFloat(layer.opacity) }
-        set { layer.opacity = Float(newValue) }
+        set {
+            layer.opacity = Float(newValue)
+            if newValue <= 0.01 { FocusMovement.becameUnavailable(self) }
+        }
     }
 
     /// The getter of `opaque`, under the name the header gives it.
