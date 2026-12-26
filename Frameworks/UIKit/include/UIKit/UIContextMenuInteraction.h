@@ -49,8 +49,9 @@ API_AVAILABLE(ios(13.0), tvos(17.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (void)dismissMenu;
 
 /// Asks the delegate for a configuration for the location in the view and,
-/// if it gives one, makes its menu, tells the delegate it will be shown and
-/// returns YES. A platform layer calls this, then shows `_compatVisibleMenu`.
+/// if it gives one, makes its menu, tells the delegate it will be shown, shows
+/// it over the view's window and returns YES. The touches that open a menu call
+/// this, and a platform layer may.
 - (BOOL)_compatPresentMenuAtLocation:(CGPoint)location;
 /// The menu being shown; nil when none is.
 @property (nonatomic, readonly, nullable) UIMenu *_compatVisibleMenu;
