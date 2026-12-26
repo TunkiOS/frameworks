@@ -6,8 +6,16 @@ extension UIView {
     /// A plain view cannot hold focus.
     ///
     /// QUIRK: of UIKit's own views, a text field can while it is enabled, and a text view, but no other control,
-    /// scroll view, table or cell; observed on Mac Catalyst 27.0, pinned by runFocusValueTests.
-    @objc var canBecomeFocused: Bool { (self as? UITextField)?.isEnabled ?? (self is UITextView) }
+    /// scroll view or table; observed on Mac Catalyst 27.0, pinned by runFocusValueTests. A cell can in a table or
+    /// collection view that lets it, whatever its selection style and whether or not the list allows selection;
+    /// observed on Mac Catalyst 27.0, pinned by runListFocusValueTests.
+    @objc var canBecomeFocused: Bool {
+        if let field = self as? UITextField { return field.isEnabled }
+        if self is UITableViewCell || self is UICollectionViewCell, let list = superview as? any ListFocusing {
+            return list.focusPath(of: self).map { list.mayFocus($0) } ?? false
+        }
+        return self is UITextView
+    }
 
     /// Whether the focus system of the view's scene has the view focused.
     @objc(focused) var isFocused: Bool { @objc(isFocused) get { UIFocusSystem.__focusSystem(for: self)?.focusedItem === self } }
@@ -34,9 +42,10 @@ extension UIView {
 
     /// QUIRK: a view with no effect set gives a new plain effect each time it
     /// is asked, never nil; observed through -[UIView focusEffect] on Mac
-    /// Catalyst 27.0, pinned by runInteractionTests.
+    /// Catalyst 27.0, pinned by runInteractionTests. A cell's is a ring; observed
+    /// there too, pinned by runListFocusValueTests.
     @objc var focusEffect: UIFocusEffect? {
-        get { focusValues.effect ?? UIFocusEffect.effect() }
+        get { focusValues.effect ?? (self is UITableViewCell || self is UICollectionViewCell ? UIFocusHaloEffect.effect() : UIFocusEffect.effect()) }
         set { focusValues.effect = newValue?.copy() as? UIFocusEffect }
     }
 
@@ -48,8 +57,10 @@ extension UIView {
         set { focusValues.deferralMode = newValue }
     }
 
-    /// A view offers no preferred environments of its own.
-    @objc var preferredFocusEnvironments: [any UIFocusEnvironment] { [] }
+    /// The cell a table or collection view leads to; other views offer no preferred environments of their own.
+    @objc var preferredFocusEnvironments: [any UIFocusEnvironment] {
+        (self as? any ListFocusing)?.preferredFocusItem.map { [$0] } ?? []
+    }
 
     /// The view controller whose root view this is, else the superview.
     @objc weak var parentFocusEnvironment: (any UIFocusEnvironment)? {
@@ -70,11 +81,15 @@ extension UIView {
         UIFocusSystem.__focusSystem(for: self)?.updateFocusIfNeeded()
     }
 
-    /// A view lets focus move.
-    @objc(shouldUpdateFocusInContext:) func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool { true }
+    /// A view lets focus move; a table or collection view asks its delegate.
+    @objc(shouldUpdateFocusInContext:) func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool {
+        (self as? any ListFocusing)?.allowsFocusUpdate(context) ?? true
+    }
 
-    /// A view does nothing when focus moves.
-    @objc(didUpdateFocusInContext:withAnimationCoordinator:) func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {}
+    /// A view does nothing when focus moves; a table or collection view tells its delegate.
+    @objc(didUpdateFocusInContext:withAnimationCoordinator:) func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+        (self as? any ListFocusing)?.tellFocusUpdate(context, with: coordinator)
+    }
 
     /// QUIRK: a view reports itself transparent to focus, whether or not it
     /// can be focused, except a text view, a table and a collection view; observed
