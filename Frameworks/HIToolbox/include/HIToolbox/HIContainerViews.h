@@ -322,6 +322,13 @@ extern ControlPartCode InvokeControlUserPaneFocusUPP(ControlRef control, Control
     #define InvokeControlUserPaneFocusUPP(control, action, userUPP) (*userUPP)(control, action)
 #endif
 
+#if !__LP64__
+
+/// Makes a group box whose title is a pop-up button over the menu with an ID.
+extern OSStatus CreatePopupGroupBoxControl(WindowRef window, const Rect *boundsRect, CFStringRef title, Boolean primary, MenuID menuID, Boolean variableWidth, SInt16 titleWidth, SInt16 titleJustification, Style titleStyle, ControlRef *outControl);
+
+#endif
+
 #ifdef __cplusplus
 }
 #endif
