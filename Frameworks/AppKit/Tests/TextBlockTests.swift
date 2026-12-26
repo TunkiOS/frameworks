@@ -106,8 +106,42 @@ func runTextBlockTests() {
     let data = NSTextAttachment(data: Data("hi".utf8), ofType: "public.plain-text")
     check(data.contents == Data("hi".utf8) && data.fileType == "public.plain-text" && data.fileWrapper?.regularFileContents == Data("hi".utf8) && data.image == nil, "QUIRK: an attachment of data has a file wrapper")
     let wrapper = FileWrapper(regularFileWithContents: Data([1, 2]))
+    // The type is the name's extension's. Read again on macOS 27.0.1: a file without a name has none.
+    check(NSTextAttachment(fileWrapper: wrapper).fileType == nil, "QUIRK: an attachment of a file without a name has no type")
+    wrapper.preferredFilename = "two.txt"
     let file = NSTextAttachment(fileWrapper: wrapper)
     check(file.contents == nil && file.fileType == "public.plain-text" && file.fileWrapper === wrapper && file.attachmentCell != nil, "QUIRK: an attachment of a file")
+    // QUIRK: what is set takes the place of what was there, but the cell, which is hidden by a picture alone, and made
+    // when there is none and no data; observed on macOS 27.0.1 by setting these in every order.
+    func after(_ change: (NSTextAttachment) -> Void) -> NSTextAttachment {
+        let changed = NSTextAttachment()
+        change(changed)
+        return changed
+    }
+    let own = NSTextAttachmentCell(), bytes = Data([1])
+    enum Cell { case none, made, own }
+    let cells: [(String, NSTextAttachment, Cell, Bool)] = [
+        ("asked for its cell, and given a file", after { _ = $0.attachmentCell; $0.fileWrapper = wrapper }, .made, false),
+        ("given a cell and a file", after { $0.attachmentCell = own; $0.fileWrapper = wrapper }, .own, false),
+        ("given a picture and a file", after { $0.image = picture; $0.fileWrapper = wrapper }, .made, false),
+        ("given a picture and no file", after { $0.image = picture; $0.fileWrapper = nil }, .none, true),
+        ("given no cell", after { $0.attachmentCell = nil }, .made, false),
+        ("given no picture", after { $0.image = nil }, .made, false),
+        ("given a picture and then none", after { $0.image = picture; $0.image = nil }, .made, false),
+        ("given a picture and a cell", after { $0.image = picture; $0.attachmentCell = own }, .none, true),
+        ("given a cell, a picture and then none", after { $0.attachmentCell = own; $0.image = picture; $0.image = nil }, .own, false),
+        ("given data", after { $0.contents = bytes }, .none, false),
+        ("given a cell and data", after { $0.attachmentCell = own; $0.contents = bytes }, .own, false),
+        ("given a picture and data", after { $0.image = picture; $0.contents = bytes }, .none, false),
+        ("given a picture and no data", after { $0.image = picture; $0.contents = nil }, .none, true),
+        ("given a picture and a type", after { $0.image = picture; $0.fileType = "public.png" }, .made, false),
+    ]
+    for (what, changed, cell, hasPicture) in cells {
+        let found: Cell = changed.attachmentCell.map { $0 === own ? .own : .made } ?? .none
+        check(found == cell && (changed.image === picture) == hasPicture, "QUIRK: an attachment \(what) has the cell \(found) and the picture \(changed.image as Any)")
+    }
+    let replaced = after { $0.contents = bytes; $0.fileType = "public.png"; $0.image = picture }
+    check(replaced.contents == nil && replaced.fileType == nil, "QUIRK: a picture takes the place of the data and its type")
     let imageCell = NSTextAttachmentCell(imageCell: picture)
     check(imageCell.cellSize() == NSSize(width: 20, height: 10) && imageCell.cellBaselineOffset() == .zero, "QUIRK: an image cell is as big as its image")
     check(imageCell.cellFrame(for: container, proposedLineFragment: NSRect(x: 0, y: 0, width: 100, height: 20), glyphPosition: NSPoint(x: 5, y: 15), characterIndex: 0) == NSRect(x: 0, y: 0, width: 20, height: 10), "QUIRK: the cell frame ignores the line")
