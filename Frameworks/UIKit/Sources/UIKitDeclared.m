@@ -693,7 +693,6 @@ static const char UIKitDeclaredKey_UIButtonConfiguration_i_symbolContentTransiti
 @end
 
 @implementation UICollectionView (UIKitDeclared)
-- (UIContextMenuInteraction *)contextMenuInteraction { UIContextMenuInteraction * v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UICollectionView_i_dragDelegate;
 - (id<UICollectionViewDragDelegate>)dragDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_dragDelegate)).object; }
 - (void)setDragDelegate:(id<UICollectionViewDragDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_dragDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
@@ -880,7 +879,6 @@ static const char UIKitDeclaredKey_UITabBarItem_i_springLoaded;
 @end
 
 @implementation UITableView (UIKitDeclared)
-- (UIContextMenuInteraction *)contextMenuInteraction { UIContextMenuInteraction * v; memset(&v, 0, sizeof v); return v; }
 static const char UIKitDeclaredKey_UITableView_i_dragDelegate;
 - (id<UITableViewDragDelegate>)dragDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_dragDelegate)).object; }
 - (void)setDragDelegate:(id<UITableViewDragDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_dragDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
@@ -927,9 +925,6 @@ static const char UIKitDeclaredKey_UIView_i_maximumContentSizeCategory;
 static const char UIKitDeclaredKey_UIView_i_minimumContentSizeCategory;
 - (UIContentSizeCategory)minimumContentSizeCategory { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_minimumContentSizeCategory); }
 - (void)setMinimumContentSizeCategory:(UIContentSizeCategory)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_minimumContentSizeCategory, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UIView_i_transform3D;
-- (CATransform3D)transform3D { CATransform3D v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_transform3D); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setTransform3D:(CATransform3D)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_transform3D, [NSValue valueWithBytes:&v objCType:@encode(CATransform3D)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UIViewController (UIKitDeclared)
