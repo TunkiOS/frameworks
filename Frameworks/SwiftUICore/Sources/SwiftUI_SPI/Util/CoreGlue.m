@@ -64,10 +64,11 @@ void *getSwiftUIGlue2ClassSymbolLoc() {
 
 // SwiftUI is over this library, which does not link it. It is loaded, by its
 // install name, when something here first needs what only SwiftUI has: the
-// environment's defaults, say. The system's SwiftUICore does so too: a program
-// linked to it alone has no SwiftUI or UIKit loaded until it makes an
-// EnvironmentValues (observed on Mac Catalyst 27.0; pinned by
-// Tests/CoreClient.swift).
+// environment's defaults, say. The system's SwiftUICore does so too on Mac
+// Catalyst: a program linked to it alone has no SwiftUI or UIKit loaded until
+// it makes an EnvironmentValues (observed on Mac Catalyst 27.0; pinned by
+// Tests/CoreClient.swift). On macOS 27.0 the system's makes one without
+// SwiftUI, and this one does not yet.
 void* SwiftUILibrary() {
 #if TARGET_OS_MACCATALYST
     const char *path = "/System/iOSSupport/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI";
