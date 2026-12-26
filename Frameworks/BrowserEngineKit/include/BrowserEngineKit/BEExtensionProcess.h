@@ -2,6 +2,7 @@
 #include <os/availability.h>
 #import <Foundation/Foundation.h>
 #import <BrowserEngineKit/BEMacros.h>
+#import <xpc/xpc.h>
 
 #ifdef __cplusplus
 extern "C" {
