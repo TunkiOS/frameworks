@@ -3,7 +3,7 @@ import CoreGraphics
 
 @objc @implementation
 extension UIPinchGestureRecognizer {
-    @nonobjc private let pinch = PinchRecord()
+    @nonobjc fileprivate final let pinch = PinchRecord()
 
     /// The factor the gap between the first two fingers has changed by; one before the pinch.
     @objc var scale: CGFloat {
@@ -73,6 +73,14 @@ extension UIPinchGestureRecognizer {
 }
 
 extension UIPinchGestureRecognizer {
+    /// Goes on by a factor, as a trackpad's pinch reports it.
+    @nonobjc func multiply(by factor: CGFloat, seconds: TimeInterval) {
+        let before = pinch.scale
+        pinch.scale *= factor
+        pinch.anchor = pinch.scale
+        if seconds > 0 { pinch.velocity = (pinch.scale - before) / CGFloat(seconds) }
+    }
+
     /// The distance between the first two touches, in window points, if there is any.
     @nonobjc fileprivate var currentGap: CGFloat? {
         guard record.touches.count >= 2 else { return nil }
