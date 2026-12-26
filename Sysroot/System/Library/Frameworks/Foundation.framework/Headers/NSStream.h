@@ -6,7 +6,7 @@
 #include <Foundation/NSObject.h>
 #include <Foundation/NSRunLoop.h>
 
-@class NSData, NSError, NSHost, NSString, NSURL;
+@class NSData, NSError, NSHost, NSInputStream, NSOutputStream, NSString, NSURL;
 @protocol NSStreamDelegate;
 
 NS_ASSUME_NONNULL_BEGIN
