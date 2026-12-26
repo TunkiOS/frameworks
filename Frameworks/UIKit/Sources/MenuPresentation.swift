@@ -163,6 +163,8 @@ final class MenuPresentation: UIView, MadeBySuperview {
         var previews: [MenuPreviewView] = []
         /// The number shown at the preview's corner.
         var badge: Int?
+        /// Whether typing goes to an element by its title.
+        var allowsTypeSelect = true
     }
 
     /// Where commands start looking for something that takes them, and what actions hear they come from.
@@ -170,6 +172,7 @@ final class MenuPresentation: UIView, MadeBySuperview {
     private let setting: Setting
     private let shade = UIView()
     let list: MenuListView
+    var allowsTypeSelect: Bool { setting.allowsTypeSelect }
     private var badge: UILabel?
     /// Asked to put the menu away, before a chosen element runs or for a touch beside the menu.
     var dismiss: (() -> Void)?
@@ -225,7 +228,7 @@ final class MenuPresentation: UIView, MadeBySuperview {
     /// controller is to take its place there.
     func hide(animator: ContextMenuAnimator, fillsWindow: Bool = false, ends: [CGRect] = []) {
         isUserInteractionEnabled = false
-        list.highlight(at: nil)
+        list.highlight(nil)
         let previews = setting.previews
         animator.run(animated: window != nil, change: {
             if fillsWindow {
@@ -298,37 +301,33 @@ final class MenuPresentation: UIView, MadeBySuperview {
     }
 }
 
-/// Watches for what opens an interaction's menu: a finger held still, the secondary button of a pointer, or, on a
-/// control whose menu is its primary action, a touch that lands. The finger may go on to an element of the menu.
-final class ContextMenuRecognizer: UIGestureRecognizer {
-    private weak var interaction: UIContextMenuInteraction?
+/// Watches for what opens a menu: a finger held still, the secondary button of a pointer, or a touch that lands where
+/// the menu is what a tap is for. The finger may go on to an element of the menu.
+class MenuOpeningRecognizer: UIGestureRecognizer {
     private var since: TimeInterval?
-    private var start = CGPoint.zero
+    private(set) var start = CGPoint.zero
     private var follows = false
     static let holdTime: TimeInterval = 0.5, slop: CGFloat = 10
 
-    init(_ interaction: UIContextMenuInteraction) {
-        self.interaction = interaction
-        super.init(target: nil, action: nil)
-        name = "UIKitContextMenu"
-    }
-
-    /// The control that shows the interaction's menu as its own, and whether it does now.
-    private var control: (shows: Bool, isPrimary: Bool)? {
-        guard let control = view as? UIControl, control.contextMenuInteraction === interaction else { return nil }
-        return (control.isContextMenuInteractionEnabled && control.isEnabled, control.showsMenuAsPrimaryAction)
-    }
+    /// Whether a touch may open a menu where it landed.
+    func takes(_ touch: UITouch) -> Bool { true }
+    /// Whether the menu opens as the touch lands.
+    var opensAtOnce: Bool { false }
+    /// Shows the menu; whether there is one.
+    func openMenu() -> Bool { false }
+    /// The menu on screen.
+    var presentation: MenuPresentation? { nil }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         // The menu of a view inside this one may have opened for the same touch.
         guard state == .possible else { return }
-        guard let touch = touches.first, numberOfTouches == 1, control?.shows ?? true else {
+        guard let touch = touches.first, numberOfTouches == 1, takes(touch) else {
             state = .failed
             return
         }
         start = touch.location(in: nil)
         since = touch.timestamp
-        if control?.isPrimary ?? false || (touch.type == .indirectPointer && event.buttonMask.contains(.secondary)) { open() }
+        if opensAtOnce || (touch.type == .indirectPointer && event.buttonMask.contains(.secondary)) { open() }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
@@ -337,7 +336,7 @@ final class ContextMenuRecognizer: UIGestureRecognizer {
         let isAway = hypot(point.x - start.x, point.y - start.y) > Self.slop
         if state == .began || state == .changed {
             follows = follows || isAway
-            if follows { interaction?.interactionRecord.presentation?.follow(point) }
+            if follows { presentation?.follow(point) }
             state = .changed
         } else if isAway {
             state = .failed
@@ -352,7 +351,7 @@ final class ContextMenuRecognizer: UIGestureRecognizer {
             if state == .possible { state = .failed }
             return
         }
-        if follows, let touch = touches.first { interaction?.interactionRecord.presentation?.release(at: touch.location(in: nil)) }
+        if follows, let touch = touches.first { presentation?.release(at: touch.location(in: nil)) }
         state = .ended
     }
 
@@ -367,13 +366,37 @@ final class ContextMenuRecognizer: UIGestureRecognizer {
 
     private func open() {
         since = nil
-        guard let interaction, let view else { return state = .failed }
-        state = interaction._compatPresentMenu(atLocation: view.convert(start, from: nil)) ? .began : .failed
+        state = openMenu() ? .began : .failed
     }
 
     override func reset() {
         super.reset()
         since = nil
         follows = false
+    }
+}
+
+/// Opens an interaction's menu; one that is its control's primary action, as a touch lands.
+final class ContextMenuRecognizer: MenuOpeningRecognizer {
+    private weak var interaction: UIContextMenuInteraction?
+
+    init(_ interaction: UIContextMenuInteraction) {
+        self.interaction = interaction
+        super.init(target: nil, action: nil)
+        name = "UIKitContextMenu"
+    }
+
+    /// The control that shows the interaction's menu as its own, and whether it does now.
+    private var control: (shows: Bool, isPrimary: Bool)? {
+        guard let control = view as? UIControl, control.contextMenuInteraction === interaction else { return nil }
+        return (control.isContextMenuInteractionEnabled && control.isEnabled, control.showsMenuAsPrimaryAction)
+    }
+
+    override func takes(_ touch: UITouch) -> Bool { control?.shows ?? true }
+    override var opensAtOnce: Bool { control?.isPrimary ?? false }
+    override var presentation: MenuPresentation? { interaction?.interactionRecord.presentation }
+    override func openMenu() -> Bool {
+        guard let interaction, let view else { return false }
+        return interaction._compatPresentMenu(atLocation: view.convert(start, from: nil))
     }
 }
