@@ -130,7 +130,8 @@ extension UIWindow {
     /// one of another window, is passed over. Messages go in the order began, moved, ended, cancelled.
     ///
     /// Presses go to the recognizers and the responder they are for, then do what their keys do by default;
-    /// hover events go to the hover recognizers under the pointer, and scroll events to the pan recognizers.
+    /// hover events go to the hover recognizers under the pointer, scroll events to the pan recognizers, a trackpad's
+    /// pinch and turn to the pinch and rotation recognizers, and a shake to the first responder.
     @objc(sendEvent:) func sendEvent(_ event: UIEvent) {
         GestureEngine.advance(to: event.timestamp)
         // Anything but the pointer's moves takes a tool tip away.
@@ -140,6 +141,10 @@ extension UIWindow {
                 KeyDelivery.deliver(presses, in: self)
             } else if let step = event.values.scroll {
                 ScrollDelivery.deliver(step, event: event, in: self)
+            } else if let step = event.values.transform {
+                TransformDelivery.deliver(step, event: event, in: self)
+            } else if event.type == .motion {
+                MotionDelivery.deliver(event, in: self)
             } else if event.type == .hover {
                 HoverDelivery.deliver(event, in: self)
             } else if event.type == .touches, let touches = event.allTouches {
