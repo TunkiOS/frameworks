@@ -24,9 +24,13 @@ and RenderBox into SwiftUICore.framework, at the install name the SDK's has:
 macOS and Mac Catalyst alike (there is none under `System/iOSSupport`),
 without `Versions/A` on iOS. SwiftUI.framework links it and re-exports it.
 
-UIKit is over SwiftUICore on the system, so nothing here links UIKit, or
-AppKit on macOS, where the system's does not either; the build stops if the
-library has a load command for one of them. What it uses of theirs:
+UIKit is over SwiftUICore, on the system and here: this repository's binds
+`EnvironmentKey`'s protocol descriptor, for its `UITraitBridgedEnvironmentKey`
+(`Frameworks/UIKit/README.md`). It is built against the SDK's SwiftUICore, and
+`Scripts/test-swiftuicore.sh` checks that this one has what it binds. So
+nothing here links UIKit, or AppKit on macOS, where the system's does not
+either; the build stops if the library has a load command for one of them. What
+it uses of theirs:
 
 - The text classes both kits share (`NSParagraphStyle`,
   `NSMutableParagraphStyle`, `NSTextAttachment`, `NSStringDrawingContext`,
