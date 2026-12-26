@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 549 functions declared in the current SDK: those returning `OSStatus`
+- 547 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,233 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,235 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -758,8 +758,27 @@ What a control can be asked:
   size read back through their tags; the content isn't drawn, and setting
   the size tag doesn't change the button drawn.
 
-Not yet written: the other kinds of control (clocks, list boxes and the
-rest) and the user pane's background procedure.
+- `CreateClockControl` and the clock definition IDs of `NewControl`: a
+  time or a date in fields, set with its arrows, with the up and down
+  arrow keys, by typing digits, or by typing A or P for the half of the
+  day. `SetKeyboardFocus` focuses a field, and `AdvanceKeyboardFocus` goes
+  through them. The date reads and is set as a `LongDateRec` or a
+  `CFAbsoluteTime`, in whole seconds, and `kEventClockDateOrTimeChanged`
+  is sent when the user changes it. A live clock is drawn again by
+  `IdleControls`; it can't be edited, even without the display-only flag,
+  for this library never sets the system's clock. Our own choices: the
+  twelve-hour time and the month, day and year in that order; the sizes
+  of the fields; how fast a held arrow repeats; that stepping a field
+  leaves the others alone, but for a day the month is too short for; and
+  `paramErr` for a type that doesn't exist. The font style tag isn't
+  supported, and the animating tag is kept and does nothing;
+- `CreatePopupGroupBoxControl`: a group box with a pop-up button for its
+  title, which works as `CreatePopupButtonControl`'s does and takes a
+  menu with `'mhan'`. The title shows only while no item is chosen; the
+  button's width is our own. The title and frame rectangle tags aren't
+  supported.
+
+Not yet written: the other kinds of control (list boxes and the rest) and the user pane's background procedure.
 
 A user pane's focus, key, tracking, idle and activation procedures are
 called when it was made with their features, with its window's port
