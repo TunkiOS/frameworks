@@ -82,28 +82,59 @@ def class_from_uikit(catalyst, name):
 
 
 ENUM_TAG = re.compile(r"^enum\b[^;{]*\{")
+ENUM_NAME = re.compile(r"^(?:typedef )?enum\b[^;{]*?(\w+)(?: :| \w+(?: __attribute__|;))")
+STRING_TYPE = re.compile(r"typedef NSString \*(\w+) __attribute__")
+# The string types of the shared classes that no declaration of AppKit's names on Mac Catalyst. They are
+# UIKit's alone there: Swift makes one structure of two declarations of such a type, and it can be the one
+# made from AppKit's, without the availability UIKit's states.
+UIKIT_STRING_TYPES = {"NSDataAssetName", "NSTextEffectStyle", "NSTextHighlightColorScheme", "NSTextHighlightStyle",
+                      "NSTextLayoutSectionKey", "NSTextListMarkerFormat", "NSTextTabOptionKey"}
+MEMBER_NAME = re.compile(r'\s*__attribute__\(\(swift_name\("(\w+)\.\w+"\)\)\)')
+
+
+def in_class_of_uikit(catalyst, text):
+    """Whether Swift finds the type inside a class which on Mac Catalyst UIKit defines or extends,
+    and AppKit does not define: NSLayoutConstraint.Orientation, say."""
+    member = MEMBER_NAME.search(text)
+    owner = f"class {member.group(1)}" if member else None
+    return owner in CATALYST_UIKIT_DECLARATIONS and "superclass" not in catalyst.get(owner, {})
 
 
 def catalyst_types(catalyst, types):
     """The type declarations with those Mac Catalyst has from UIKit's headers left to macOS: their
     enumerations, structures and the constants that take an enumerator's value. An enumeration stays
     named for Catalyst, with its width, by the declaration the printer writes ahead of its typedef,
-    and a structure by its typedef, so that the declarations which mention them compile there."""
+    and a structure by its typedef, so that the declarations which mention them compile there.
+
+    AppKit's own enumerations that Swift finds inside one of UIKit's classes are there without that
+    name. The SDK has none of them for Catalyst, and the Swift compiler does not come to an end of a
+    class's members that UIKit and such an enumeration of AppKit's both give: with one of them, the
+    symbol graph of a UIKit that imports AppKit, which Scripts/check-framework-abi.sh reads, is never
+    written (found by experiment with Swift 6.4.4)."""
     if catalyst is None:
         return types
 
     def theirs(names):
         return any(from_uikit(catalyst, f"enumerator {n}") for n in names)
 
+    def defines_theirs(text):
+        return ENUM_TAG.match(text) and theirs(re.findall(r"^\s*(\w+)\s*(?:=|,|$)", text, re.M))
+
+    own = {ENUM_NAME.match(t).group(1) for t in types if ENUM_TAG.match(t) and ENUM_NAME.match(t) and not defines_theirs(t)}
     result = []
     for text in types:
         structure = re.match(r"struct (\w+)\s*\{", text)
-        if ENUM_TAG.match(text) and theirs(re.findall(r"^\s*(\w+)\s*(?:=|,|$)", text, re.M)):
+        if defines_theirs(text):
+            result.append(mac_only(text))
+        elif (string := STRING_TYPE.match(text)) and string.group(1) in UIKIT_STRING_TYPES:
             result.append(mac_only(text))
         elif structure and from_uikit(catalyst, f"struct {structure.group(1)}"):
             result.append(mac_only(text))
         elif text.startswith("static const") and theirs(re.findall(r"\w+", text.partition("=")[2])):
             result.append(mac_only(text))
+        elif (name := ENUM_NAME.match(text)) and name.group(1) in own and in_class_of_uikit(catalyst, text):
+            plain = MEMBER_NAME.sub("", text)
+            result.append("#if !TARGET_OS_IPHONE\n" + text.rstrip("\n") + "\n#else\n" + plain.rstrip("\n") + "\n#endif\n")
         else:
             result.append(text)
     return result
@@ -715,6 +746,17 @@ def required_members(name, protocols, seen):
     return members
 
 
+def lower_framework_classes():
+    """The classes AppKit shares with UIKit, which the frameworks under both implement with all
+    their members: AppKit has no body to give for them (Scripts/check-shared-class-headers.py
+    checks that the lower framework declares what AppKit's headers do)."""
+    found = set()
+    for framework in ("UIFoundation", "CollectionViewCore", "CoreAutoLayout"):
+        for header in (ROOT / "Frameworks" / framework / "include").rglob("*.h"):
+            found.update(re.findall(r"^@interface (\w+)(?:<[^>]*>)? *:", header.read_text(), re.M))
+    return found
+
+
 def conformance_stubs(out, manifest, ours, missing, unit):
     """Bodies for the members of the protocols the classes adopt, so that a class which
     says it conforms answers every required message. A message the class, or a class
@@ -756,7 +798,10 @@ def conformance_stubs(out, manifest, ours, missing, unit):
 
     emitted = set()
     result = []
+    lower = lower_framework_classes()
     for name in sorted(classes, key=lambda n: (depth(n), n)):
+        if name in lower:
+            continue
         entry = classes[name]
         hand = f"class {name}" in ours
         if not hand and name not in out.declared_classes:
