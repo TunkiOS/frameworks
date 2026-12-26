@@ -8,6 +8,7 @@
 import Foundation
 import GraphiteCore
 import GraphiteControls
+import GraphiteViews
 import GraphiteAppearance
 import HIToolboxPrivate
 import HIToolboxHeaders
@@ -399,7 +400,10 @@ public func copyControlTitleAsCFString(_ control: OpaquePointer?, _ output: Unsa
 public func getControlBounds(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<HIToolboxHeaders.Rect>?)
     -> UnsafeMutablePointer<HIToolboxHeaders.Rect>? {
     guard let output else { return nil }
-    if let found = model(control) { output.pointee = rect(found.control.bounds) }
+    if let found = model(control) {
+        placeViews(ofWindow: found.window)
+        output.pointee = rect(ControlRegistry.shared.pixelFrame(of: found))
+    }
     return output
 }
 
@@ -407,31 +411,37 @@ public func getControlBounds(_ control: OpaquePointer?, _ output: UnsafeMutableP
 public func setControlBounds(_ control: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?) {
     guard let found = model(control), let bounds else { return }
     let new = rect(bounds.pointee)
-    reshape(found) {
-        found.control.move(h: new.left, v: new.top)
-        found.control.size(width: new.right &- new.left, height: new.bottom &- new.top)
-    }
+    if ControlRegistry.shared.isCompositing(found.window) { return setFrame(ViewRect(new), of: found) }
+    reshape(found) { found.control.place(new) }
 }
 
 /// Moves or sizes a shown control: its old place is erased and its window
 /// asked to draw it again, and the control is drawn in its new one.
-private func reshape(_ model: ControlModel, _ change: () -> Void) {
+func reshape(_ model: ControlModel, _ change: () -> Void) {
     let shown = model.control.isVisibleInHierarchy
     if shown { eraseControl(model) }
     change()
-    syncListBox(model)
+    for each in ControlRegistry.shared.drawingOrder(from: model) { syncListBox(each) }
     if shown { redrawControl(model) }
 }
 
 @c(MoveControl)
 public func moveControl(_ control: OpaquePointer?, _ h: Int16, _ v: Int16) {
     guard let found = model(control) else { return }
+    if ControlRegistry.shared.isCompositing(found.window) {
+        let origin = ViewPoint(x: Double(h), y: Double(v))
+        return setFrame(ViewRect(origin: origin, size: ControlRegistry.shared.frame(of: found).size), of: found)
+    }
     reshape(found) { found.control.move(h: h, v: v) }
 }
 
 @c(SizeControl)
 public func sizeControl(_ control: OpaquePointer?, _ width: Int16, _ height: Int16) {
     guard let found = model(control) else { return }
+    if ControlRegistry.shared.isCompositing(found.window) {
+        let size = ViewSize(width: Double(width), height: Double(height))
+        return setFrame(ViewRect(origin: ControlRegistry.shared.frame(of: found).origin, size: size), of: found)
+    }
     reshape(found) { found.control.size(width: width, height: height) }
 }
 
@@ -569,6 +579,11 @@ public func embedControl(_ control: OpaquePointer?, _ container: OpaquePointer?)
     }
     // A definition may embed controls as it initializes its own.
     inside.updateDefinitionFeatures()
+    // A view keeps its frame in its new superview.
+    if ControlRegistry.shared.isCompositing(found.window), inside.control !== found.control.superControl {
+        let status = addSubview(container, control)
+        return Int16(status == ViewStatus.noView ? ControlStatus.unknownControl : status)
+    }
     if inside.control.supportsEmbedding, inside !== found { tellEmbedder(of: found, added: false) }
     do throws(MacError) {
         try ControlRegistry.shared.list(of: found.window).embed(found.control, in: inside.control)
@@ -596,7 +611,9 @@ public func autoEmbedControl(_ control: OpaquePointer?, _ window: OpaquePointer?
 public func getSuperControl(_ control: OpaquePointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int16 {
     guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
     guard let output else { return Int16(parameterError) }
-    output.pointee = pointer(found.control.superControl.flatMap(ControlRegistry.shared.model(of:)))
+    // A root control is in none, whatever view it is in.
+    let registry = ControlRegistry.shared
+    output.pointee = found === registry.root(of: found.window) ? nil : pointer(found.control.superControl.flatMap(registry.model(of:)))
     return Int16(noError)
 }
 
