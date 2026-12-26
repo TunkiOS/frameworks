@@ -16,6 +16,11 @@ extension UIFocusSystem {
     /// The item that held focus last in each focus group.
     @nonobjc final var latestInGroup: [String: WeakFocusItem] = [:]
 
+    /// What the focused item was in when it went away, nearest first, until focus moves on.
+    @nonobjc final var left: [WeakFocusEnvironment] = []
+    /// Whether the focused item went away and nothing was there to take focus.
+    @nonobjc final var isWaiting = false
+
     /// The item that has focus, while it is in one of the scene's windows.
     @objc weak var focusedItem: (any UIFocusItem)? {
         guard let item = focused, FocusTree.windowScene(of: item) === scene else { return nil }
@@ -37,11 +42,16 @@ extension UIFocusSystem {
         pending = environment
     }
 
-    /// Carries out the pending request: focus moves to the item the environment leads to, if any.
+    /// Carries out the pending request: focus moves to the item the environment leads to, if any. Without one, focus
+    /// moves on from an item that went away.
     @objc func updateFocusIfNeeded() {
-        guard let environment = pending else { return }
-        pending = nil
-        if let item = FocusMovement.item(preferredBy: environment) { _ = FocusMovement.focus(item, in: self, heading: []) }
+        let around = left
+        left = []
+        if let environment = pending {
+            pending = nil
+            if let item = FocusMovement.item(preferredBy: environment), FocusMovement.focus(item, in: self, heading: []) { return }
+        }
+        if !around.isEmpty { FocusMovement.moveOn(around: around, in: self) }
     }
 
     /// Whether the other environment is the environment or inside it.
@@ -56,6 +66,13 @@ extension UIFocusSystem {
 }
 
 extension UIFocusSystem {
+    /// Moves focus on, at the next turn of the main queue, from an item that went away to one of the environments that
+    /// were around it.
+    @nonobjc func moveOn(_ around: [WeakFocusEnvironment]) {
+        if left.isEmpty { DispatchQueue.main.async { [weak self] in self?.updateFocusIfNeeded() } }
+        left = around
+    }
+
     /// Records a request made from an environment by `setNeedsFocusUpdate`, which counts only when the focused
     /// item is in the environment.
     @nonobjc static func updateNeeded(by environment: any UIFocusEnvironment) {
@@ -69,6 +86,12 @@ extension UIFocusSystem {
 final class WeakFocusItem {
     weak var item: (any UIFocusItem)?
     init(_ item: any UIFocusItem) { self.item = item }
+}
+
+/// A focus environment held without keeping it alive.
+final class WeakFocusEnvironment {
+    weak var environment: (any UIFocusEnvironment)?
+    init(_ environment: any UIFocusEnvironment) { self.environment = environment }
 }
 
 @objc(UIFocusSystem) @implementation
@@ -120,6 +143,14 @@ extension UIFocusUpdateContext {
     @objc weak var nextFocusedItem: (any UIFocusItem)? { next }
     /// The direction of the move.
     @objc var focusHeading: UIFocusHeading { heading }
+}
+
+@objc(UIKitAdditions) @implementation
+extension UIFocusUpdateContext {
+    /// The item that held focus, when it is a view.
+    @objc weak var previouslyFocusedView: UIView? { previous as? UIView }
+    /// The item that is to hold focus, when it is a view.
+    @objc weak var nextFocusedView: UIView? { next as? UIView }
 }
 
 @objc @implementation
