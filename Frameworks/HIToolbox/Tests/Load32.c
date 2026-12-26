@@ -15,7 +15,7 @@ static void put32(unsigned char *at, unsigned long value) { put16(at, value >> 1
 // The program's own resource file, named for it and beside it, as a
 // bundle's is found, in the resource fork format: 'WIND' 128, 'CNTL' 128,
 // and a dialog, 'DLOG' 129 with its items in 'DITL' 129, which 'ALRT'
-// 130 uses too.
+// 130 uses too, and a scrolling text box's 'TEXT' 140.
 static int writeWindowResource(const char *program) {
     static const unsigned char window[] = {
         0, 50, 0, 40, 0, 250, 1, 84,   // bounds: 50, 40, 250, 340
@@ -56,12 +56,14 @@ static int writeWindowResource(const char *program) {
         0, 129,                        // its items, 'DITL' 129
         0x44, 0x44,                    // every stage drawn, silent, OK the default
     };
+    static const unsigned char lines[] = "1\r2\r3\r4\r5\r6\r7\r8\r9\r10\r11\r12\r13\r14\r15\r16\r17\r18\r19\r20";
     static const struct { const char *type; const unsigned char *bytes; unsigned long length; short id; } resources[] = {
         { "WIND", window, sizeof window, 128 },
         { "CNTL", control, sizeof control, 128 },
         { "DLOG", dialog, sizeof dialog, 129 },
         { "DITL", items, sizeof items, 129 },
         { "ALRT", alert, sizeof alert, 130 },
+        { "TEXT", lines, sizeof lines - 1, 140 },
     };
     enum { count = sizeof resources / sizeof resources[0] };
     unsigned char file[1024];
@@ -3267,6 +3269,57 @@ int main(int argc, char **argv) {
         DisposeWindow(clockWindow);
         DeleteMenu(152);
         DisposeMenu(units);
+    }
+    {
+        // Scrolling text boxes over 'TEXT' 140, made both ways.
+        Rect textContent = { 100, 100, 300, 400 }, barBounds = { 10, 10, 190, 150 }, selfBounds = { 10, 160, 70, 290 };
+        WindowRef textWindow = NULL;
+        ControlRef withBar = NULL, itself = NULL;
+        ControlKind textKind = { 0, 0 };
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &textContent, &textWindow);
+        ShowWindow(textWindow);
+        OSStatus textStatus = CreateScrollingTextBoxControl(textWindow, &barBounds, 140, false, 0, 0, 0, &withBar);
+        itself = NewControl(textWindow, &selfBounds, (ConstStr255Param)"\0", true, 140, 60, 5, kControlScrollTextBoxAutoScrollProc, 0);
+        UInt32 before = 0, between = 0;
+        UInt16 amount = 0;
+        SInt16 contents = 140;
+        Boolean animating = false;
+        if (textStatus != noError || !itself || GetControlKind(withBar, &textKind) != noError
+            || textKind.kind != kControlKindScrollingTextBox || GetControl32BitValue(itself) != 0
+            || GetControlData(itself, 0, kControlScrollTextBoxDelayBeforeAutoScrollTag, sizeof before, &before, NULL) != noError
+            || GetControlData(itself, 0, kControlScrollTextBoxDelayBetweenAutoScrollTag, sizeof between, &between, NULL) != noError
+            || GetControlData(itself, 0, kControlScrollTextBoxAutoScrollAmountTag, sizeof amount, &amount, NULL) != noError
+            || GetControlData(itself, 0, kControlScrollTextBoxAnimatingTag, sizeof animating, &animating, NULL) != noError
+            || GetControlData(itself, 0, kControlScrollTextBoxContentsTag, sizeof contents, &contents, NULL) != -30581
+            || before != 60 || between != 5 || amount != 1 || !animating) {
+            printf("CreateScrollingTextBoxControl: the boxes are wrong (%d, %lu, %lu, %u, %d)\n", (int)textStatus,
+                   (unsigned long)before, (unsigned long)between, amount, animating);
+            failures++;
+        }
+        // The thumb is under the upper arrow until the text scrolls: its
+        // region moves only if the resource's text was read. The box is
+        // tall enough for one line to move it.
+        Rect thumbBefore = { 0, 0, 0, 0 }, thumbAfter = { 0, 0, 0, 0 };
+        RgnHandle thumb = NewRgn();
+        GetControlRegion(withBar, kControlIndicatorPart, thumb);
+        GetRegionBounds(thumb, &thumbBefore);
+        Point onDown = { 184, 142 };
+        ControlPartCode downPart = TrackControl(withBar, onDown, NULL);
+        GetControlRegion(withBar, kControlIndicatorPart, thumb);
+        GetRegionBounds(thumb, &thumbAfter);
+        DisposeRgn(thumb);
+        if (downPart != kControlDownButtonPart || thumbBefore.top != 26 || thumbAfter.top <= thumbBefore.top) {
+            printf("TrackControl: a text box's arrow answered %d, its thumb went from %d to %d\n", downPart, thumbBefore.top,
+                   thumbAfter.top);
+            failures++;
+        }
+        if (SetControlData(withBar, 0, kControlScrollTextBoxContentsTag, sizeof contents, &contents) != noError) {
+            printf("SetControlData: a text box's contents were not taken\n");
+            failures++;
+        }
+        IdleControls(textWindow);
+        DrawControls(textWindow);
+        DisposeWindow(textWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
