@@ -7,6 +7,13 @@ import UIKitPrivate
 protocol KeyEventHandling: AnyObject {
     /// Handles a key that went down, or that is held and repeats; whether it did.
     func handleKey(_ stroke: KeyStroke) -> Bool
+    /// Whether holding a key it handled does its work again.
+    func repeatsKey(_ stroke: KeyStroke) -> Bool
+}
+
+extension KeyEventHandling {
+    /// Every key repeats, unless the responder says otherwise.
+    func repeatsKey(_ stroke: KeyStroke) -> Bool { true }
 }
 
 /// Hands presses to their recognizers and responders, and does what their keys do by default.
@@ -16,6 +23,9 @@ enum KeyDelivery {
     private static var unhandled: [UIPress] = []
     /// The key held down whose work repeats.
     private static var held: (press: UIPress, repeats: KeyRepeat)?
+
+    /// The time of the event, or the moment, whose keys are being dealt with.
+    private(set) static var now: TimeInterval = 0
 
     /// What came of a key.
     private enum Outcome { case nothing, done(repeats: Bool) }
@@ -32,6 +42,7 @@ enum KeyDelivery {
     /// first responder it goes to the view of the controller shown on top. Observed on Mac Catalyst 27.0, pinned
     /// by runPressDeliveryTests.
     static func deliver(_ event: UIPressesEvent, in window: UIWindow) {
+        now = event.timestamp
         for press in event.presses where press.pressPhase == .began && press.recognizers == nil && (press.pressWindow ?? window) === window {
             press.pressWindow = window
             press.pressResponder = press.pressResponder ?? responder(in: window)
@@ -87,15 +98,21 @@ enum KeyDelivery {
     static func advance(to time: TimeInterval) {
         guard var current = held, let window = current.press.pressWindow, let key = current.press.key else { return }
         guard current.repeats.isDue(at: time) else { return }
+        now = time
         held = current
-        guard case .done(repeats: true) = act(KeyStroke(key), from: responder(in: window), in: window) else {
+        let target = responder(in: window)
+        // A menu that opened or closed since the key went down ends its work: the key was not meant for what has the keys now.
+        guard target as? MenuPresentation === current.press.pressResponder as? MenuPresentation,
+              case .done(repeats: true) = act(KeyStroke(key), from: target, in: window) else {
             held = nil
             return
         }
     }
 
-    /// The responder keys go to in a window: its first responder, or the view of the controller shown on top.
+    /// The responder keys go to in a window: a menu that is open there, its first responder, or the view of the
+    /// controller shown on top.
     static func responder(in window: UIWindow) -> UIResponder {
+        if let menu = MenuPresentation.open(in: window) { return menu }
         if let first = window.windowRecord.firstResponder { return first }
         if let first = FirstResponder.global, ((first as? UIViewController)?.viewIfLoaded?.window ?? window) === window { return first }
         return topController(in: window)?.viewIfLoaded ?? window
@@ -131,9 +148,9 @@ enum KeyDelivery {
     /// that is only a `UIKeyInput` gets what no command takes; observed on Mac Catalyst 27.0, pinned by
     /// runKeyInputTests.
     private static func act(_ stroke: KeyStroke, from responder: UIResponder, in window: UIWindow) -> Outcome {
-        if let own = responder as? any KeyEventHandling, own.handleKey(stroke) { return .done(repeats: true) }
+        if let own = responder as? any KeyEventHandling, own.handleKey(stroke) { return .done(repeats: own.repeatsKey(stroke)) }
         let focused = window.windowScene?.focusSystem?.focusedItem
-        if focused !== responder, let own = focused as? any KeyEventHandling, own.handleKey(stroke) { return .done(repeats: true) }
+        if focused !== responder, let own = focused as? any KeyEventHandling, own.handleKey(stroke) { return .done(repeats: own.repeatsKey(stroke)) }
 
         let command = command(for: stroke, from: responder)
         if let command, command.wantsPriorityOverSystemBehavior, perform(command, command.action, from: responder) {
