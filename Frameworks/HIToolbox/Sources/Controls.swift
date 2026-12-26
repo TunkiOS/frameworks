@@ -113,10 +113,12 @@ private func pascal(cfString: UnsafeRawPointer?) -> PascalString? {
 // MARK: Making and disposing
 
 /// What the initial value says for the kinds it isn't a value for: a user
-/// pane's features, and a clock's flags.
-private func takeInitialValue(_ value: Int16, _ model: ControlModel) {
+/// pane's features, a clock's flags, and a scrolling text box's text, whose
+/// range is its delays.
+private func takeInitialValue(_ value: Int16, minimum: Int16, maximum: Int16, _ model: ControlModel) {
     if model.control.kind == .userPane { setUpPane(model, UserPane(initialValue: value)) }
     model.takeInitialClockValue(value)
+    if model.takeScrollingTextValues(minimum: minimum, maximum: maximum) { loadScrollingText(value, into: model) }
 }
 
 @c(NewControl)
@@ -132,7 +134,7 @@ public func newControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolb
     made.control.maximum = Int32(maximum)
     made.control.value = Int32(value)
     made.reference = reference
-    takeInitialValue(value, made)
+    takeInitialValue(value, minimum: minimum, maximum: maximum, made)
     if visible == 0 { made.control.hide() }
     return pointer(made)
 }
@@ -811,8 +813,12 @@ public func getNewControl(_ id: Int16, _ window: OpaquePointer?) -> OpaquePointe
     made.control.minimum = control.minimum
     made.control.value = control.value
     made.reference = UInt(bitPattern: Int(control.reference))
-    // As it is in the resource, after the rectangle, before a range pins it.
-    if bytes.count >= 10 { takeInitialValue(Int16(bigEndian: bytes.loadUnaligned(fromByteOffset: 8, as: Int16.self)), made) }
+    // As they are in the resource, before the range pins the value: after
+    // the rectangle, and after the word that says whether it is visible.
+    if bytes.count >= 16 {
+        func word(_ offset: Int) -> Int16 { Int16(bigEndian: bytes.loadUnaligned(fromByteOffset: offset, as: Int16.self)) }
+        takeInitialValue(word(8), minimum: word(14), maximum: word(12), made)
+    }
     if !control.isVisible { made.control.hide() }
     redrawControl(made)
     return pointer(made)
@@ -1454,7 +1460,11 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
     case .fixed(let fixed):
         guard size == fixed, let data else { return Int16(ControlDataTag.sizeMismatch) }
         let bytes = Array(UnsafeRawBufferPointer(start: data, count: size))
-        if !found.setEditTextData(bytes, for: tag), !found.setClockData(bytes, for: tag) { found.settings[tag] = bytes }
+        if !found.setEditTextData(bytes, for: tag), !found.setClockData(bytes, for: tag),
+           !found.setScrollingTextData(bytes, for: tag) { found.settings[tag] = bytes }
+        if found.control.isScrollingText, tag == ScrollingTextTag.contents {
+            loadScrollingText(data.loadUnaligned(as: Int16.self), into: found)
+        }
         if found.isPopupButton, tag == ControlDataTag.popupMenuID {
             // The menu with the ID, if the menu list has it.
             found.popupMenuID = data.loadUnaligned(as: Int16.self)
@@ -1496,7 +1506,8 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
         if found.isPopupButton, tag == ControlDataTag.popupMenuID {
             return .success(withUnsafeBytes(of: found.popupMenuID) { Array($0) })
         }
-        return .success(found.editTextData(for: tag) ?? found.clockData(for: tag) ?? found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
+        return .success(found.editTextData(for: tag) ?? found.clockData(for: tag) ?? found.scrollingTextData(for: tag)
+            ?? found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
     case .pointer:
         var value: UInt
         if tag == ControlDataTag.cfString || tag == EditTextTag.passwordCFString {
@@ -1515,6 +1526,7 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
 public func getControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt32, _ size: Int,
                            _ buffer: UnsafeMutableRawPointer?, _ actualSize: UnsafeMutablePointer<Int>?) -> Int16 {
     guard let found = model(control) else { return Int16(ControlStatus.unknownControl) }
+    guard found.canRead(tag) else { return Int16(ControlDataTag.notSupported) }
     if ControlDataTag.shape(of: tag, for: found.control.kind) == .pointer, size != MemoryLayout<UInt>.size {
         return Int16(ControlDataTag.sizeMismatch)
     }
