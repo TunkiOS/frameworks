@@ -28,6 +28,10 @@ func checkFallbackLanguages() {
                              ("\u{102A0}", "NotoSansCarian-Regular"), ("\u{10FFFE}", "LastResort")] {
         check(name(fallback(text, plain)) == expected, "\(text): \(String(describing: name(fallback(text, plain))))")
     }
+    // A symbol is a picture only where the character after it asks for one, whatever was asked for before.
+    for (text, expected) in [("❤\u{FE0F}", "AppleColorEmoji"), ("❤", "ZapfDingbatsITC"), ("❤\u{FE0E}", "ZapfDingbatsITC"), ("☎", "HiraginoSans-W3"), ("☎\u{FE0F}", "AppleColorEmoji")] {
+        check(name(fallback(text, plain, "ja")) == expected, "\(text): \(String(describing: name(fallback(text, plain, "ja"))))")
+    }
     let serifs = [("क", "ITFDevanagari-Book"), ("ب", "GeezaPro"), ("ا", "GeezaPro")].filter { name(fallback($0.0, serif)) != $0.1 }
     check(serifs.isEmpty, "\(serifs)")
 }
