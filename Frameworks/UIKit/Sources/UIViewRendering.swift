@@ -25,7 +25,7 @@ extension UIView {
     /// Draws the view and what is in it into `ctx`, in UIKit's orientation, with the view's bounds origin at the
     /// current origin. The walk goes over layers, so sublayers that are not views are drawn as well as subviews.
     @nonobjc func renderTree(into ctx: CGContext, placed: Bool) {
-        LayerCompositing.render(layer, into: ctx, placed: placed)
+        LayerCompositing.draw(layer, into: ctx, placed: placed)
     }
 }
 
@@ -33,16 +33,29 @@ extension UIView {
 /// out: each layer is placed by its position, anchor point and transform,
 /// then drawn with its shadow, opacity and mask applied to it and what is in
 /// it as a whole: background, contents (upright), its own drawing, its
-/// sublayers by z position, and its border on top. Hidden and fully
-/// transparent layers draw nothing. A layer whose transform, with
+/// sublayers by z position, and its border on top. A layer that shows what is
+/// behind it, or that has filters, is drawn by QuartzCore's scene, for which
+/// the tree is walked once more. Hidden and fully transparent layers draw
+/// nothing. A layer whose transform, with
 /// its superlayer's for sublayers, has perspective is drawn flat and then
 /// projected.
 enum LayerCompositing {
+    /// Draws a layer and what is in it, with what is behind its backdrop layers. `moment` has what the layers show,
+    /// so that they stay where they are while the tree is walked again, though an animation runs.
+    static func draw(_ model: CALayer, into ctx: CGContext, placed: Bool, moment: CALayerMoment = .now()) {
+        let scene = CABackdropScene.begin(root: model, context: ctx) { again, scene in
+            render(model, into: again, placed: placed, moment: moment, scene: scene)
+        }
+        render(model, into: ctx, placed: placed, moment: moment, scene: scene)
+    }
+
     /// Draws a layer and what is in it; `placed` where its superlayer has it, which looks at its sublayers through
-    /// `outer`.
-    static func render(_ model: CALayer, into ctx: CGContext, placed: Bool, outer: CATransform3D = CATransform3DIdentity) {
-        let layer = model.presentation() ?? model
+    /// `outer`. `scene` says when a walk made for a backdrop is over.
+    private static func render(_ model: CALayer, into ctx: CGContext, placed: Bool, outer: CATransform3D = CATransform3DIdentity,
+                               moment: CALayerMoment, scene: CABackdropScene?) {
+        let layer = moment.shown(model)
         guard !layer.isHidden, layer.opacity > 0 else { return }
+        if placed, let view = model.delegate as? UIView, view.record.raisedCopy?.superview != nil { return }
         let bounds = layer.bounds
         ctx.saveGState()
         defer { ctx.restoreGState() }
@@ -51,18 +64,25 @@ enum LayerCompositing {
             let seen = PlaneProjection(transform: numbers(whole))
             guard !seen.hides(x: bounds.minX, y: bounds.minY, width: bounds.width, height: bounds.height) else { return }
             if !layer.isDoubleSided, !CATransform3DIsAffine(whole), seen.showsBack(at: bounds.midX, bounds.midY) { return }
-            guard let flat = seen.affine else { return renderProjected(model, layer, by: seen, into: ctx) }
+            guard let flat = seen.affine else { return renderProjected(model, layer, by: seen, into: ctx, moment: moment) }
             ctx.concatenate(CGAffineTransform(a: flat[0], b: flat[1], c: flat[2], d: flat[3], tx: flat[4], ty: flat[5]))
         }
-        let outline = outlinePath(of: layer, in: bounds)
+        guard scene?.enter(model, instance: 0) != false else { return }
+        defer { scene?.leave() }
+        let outline = layer._compatOutline(in: bounds, inset: 0)
+        guard scene?.leadsToEnd != true else {
+            return drawOwn(layer, model: model, into: ctx, bounds: bounds, outline: outline, moment: moment, scene: scene)
+        }
 
         // A mask cuts the shadow too, so it clips outside the shadow's group.
-        if let mask = model.mask, let image = maskImage(mask, over: bounds, ctx: ctx) {
+        if let mask = model.mask, let image = maskImage(mask, over: bounds, ctx: ctx, moment: moment) {
             clipUpright(ctx, to: bounds, mask: image)
         }
         let shadow = shadowSettings(of: layer, ctx: ctx)
-        let grouped = layer.opacity < 1 || shadow != nil
+        let blend = layer._compatBlendMode
+        let grouped = layer.opacity < 1 || shadow != nil || blend != .normal
         if grouped {
+            if blend != .normal { ctx.setBlendMode(blend) }
             if layer.opacity < 1 { ctx.setAlpha(CGFloat(layer.opacity)) }
             if let shadow {
                 ctx.setShadow(offset: shadow.offset, blur: shadow.blur, color: shadow.color)
@@ -84,15 +104,20 @@ enum LayerCompositing {
             }
             ctx.beginTransparencyLayer(auxiliaryInfo: nil)
         }
-        drawOwn(layer, model: model, into: ctx, bounds: bounds, outline: outline)
+        let filtered = scene?.draw(layer, model: model, in: ctx) { inner in
+            drawOwn(layer, model: model, into: inner, bounds: bounds, outline: outline, moment: moment, scene: scene)
+        }
+        if filtered != true { drawOwn(layer, model: model, into: ctx, bounds: bounds, outline: outline, moment: moment, scene: scene) }
         if grouped { ctx.endTransparencyLayer() }
     }
 
     /// The background, contents, own drawing, sublayers and border of a layer.
-    private static func drawOwn(_ layer: CALayer, model: CALayer, into ctx: CGContext, bounds: CGRect, outline: CGPath) {
+    private static func drawOwn(_ layer: CALayer, model: CALayer, into ctx: CGContext, bounds: CGRect, outline: CGPath,
+                                moment: CALayerMoment, scene: CABackdropScene?) {
         if let view = model.delegate as? UIView, view.drawsItself, model.contents == nil || model.needsDisplay() { model.display() }
         else if !(model.delegate is UIView), model.needsDisplay() { model.display() }
-        if let color = layer.backgroundColor {
+        let showsBackdrop = (layer as? CABackdropLayer).flatMap { scene?.drawBackdrop(of: $0, model: model, outline: outline, in: ctx) } == true
+        if !showsBackdrop, let color = layer.backgroundColor {
             ctx.setFillColor(color)
             ctx.addPath(outline)
             ctx.fillPath()
@@ -110,15 +135,9 @@ enum LayerCompositing {
             ($0.element.zPosition, $0.offset) < ($1.element.zPosition, $1.offset)
         }
         let inner = sublayerView(of: layer)
-        for (_, child) in children { render(child, into: ctx, placed: true, outer: inner) }
+        for (_, child) in children where scene?.hasEnded != true { render(child, into: ctx, placed: true, outer: inner, moment: moment, scene: scene) }
         ctx.restoreGState()
-        if layer.borderWidth > 0, let color = layer.borderColor {
-            let width = layer.borderWidth
-            ctx.setStrokeColor(color)
-            ctx.setLineWidth(width)
-            ctx.addPath(outlinePath(of: layer, in: bounds.insetBy(dx: width / 2, dy: width / 2), shrink: width / 2))
-            ctx.strokePath()
-        }
+        if scene?.hasEnded != true { layer._compatDrawBorder(in: ctx) }
     }
 
     /// Where a layer goes in its superlayer's space: to its position, turned by its transform about its anchor point.
@@ -141,8 +160,8 @@ enum LayerCompositing {
     }
 
     /// Draws a layer seen in perspective: flat into a picture first, which the projection then shows.
-    private static func renderProjected(_ model: CALayer, _ layer: CALayer, by seen: PlaneProjection, into ctx: CGContext) {
-        let area = extent(of: layer, model)
+    private static func renderProjected(_ model: CALayer, _ layer: CALayer, by seen: PlaneProjection, into ctx: CGContext, moment: CALayerMoment) {
+        let area = extent(of: layer, model, moment)
         let limits = ctx.boundingBoxOfClipPath
         let scale = sqrt(abs(ctx.ctm.a * ctx.ctm.d - ctx.ctm.b * ctx.ctm.c))
         guard scale > 0, !area.isEmpty, !limits.isEmpty,
@@ -161,7 +180,7 @@ enum LayerCompositing {
         flat.translateBy(x: 0, y: CGFloat(size.height))
         flat.scaleBy(x: sharp, y: -sharp)
         flat.translateBy(x: -area.minX, y: -area.minY)
-        render(model, into: flat, placed: false)
+        draw(model, into: flat, placed: false, moment: moment)
         let through = PlaneProjection(scale: 1 / sharp, x: area.minX, y: area.minY).then(seen)
             .then(PlaneProjection(scale: scale, x: -shown.x * scale, y: -shown.y * scale))
         let source = UnsafeBufferPointer(start: UnsafePointer(pixels.assumingMemoryBound(to: UInt8.self)), count: size.width * size.height * 4)
@@ -177,14 +196,14 @@ enum LayerCompositing {
     }
 
     /// The rectangle a layer draws in, in its own space: its bounds, its shadow and what its sublayers show outside.
-    private static func extent(of layer: CALayer, _ model: CALayer) -> CGRect {
+    private static func extent(of layer: CALayer, _ model: CALayer, _ moment: CALayerMoment) -> CGRect {
         var area = layer.bounds
         if !layer.masksToBounds {
             let outer = sublayerView(of: layer)
             for child in model.sublayers ?? [] {
-                let shown = child.presentation() ?? child
+                let shown = moment.shown(child)
                 guard !shown.isHidden, shown.opacity > 0 else { continue }
-                let inner = extent(of: shown, child)
+                let inner = extent(of: shown, child, moment)
                 let seen = PlaneProjection(transform: numbers(CATransform3DConcat(placement(of: shown), outer)))
                 let corners = [(inner.minX, inner.minY), (inner.maxX, inner.minY), (inner.minX, inner.maxY), (inner.maxX, inner.maxY)]
                 for point in corners.compactMap({ seen.project($0.0, $0.1) }) { area = area.union(CGRect(x: point.x, y: point.y, width: 0, height: 0)) }
@@ -195,40 +214,6 @@ enum LayerCompositing {
             area = area.union((layer.shadowPath?.boundingBox ?? area).insetBy(dx: spread, dy: spread).offsetBy(dx: layer.shadowOffset.width, dy: layer.shadowOffset.height))
         }
         return area
-    }
-
-    /// The layer's outline: its bounds with its corners rounded, circular or
-    /// continuous, on the corners it masks.
-    static func outlinePath(of layer: CALayer, in rect: CGRect, shrink: CGFloat = 0) -> CGPath {
-        let radius = max(0, layer.cornerRadius - shrink)
-        guard radius > 0 else { return CGPath(rect: rect, transform: nil) }
-        let mask = layer.maskedCorners
-        let masked = [mask.contains(.layerMinXMinYCorner), mask.contains(.layerMaxXMinYCorner),
-                      mask.contains(.layerMaxXMaxYCorner), mask.contains(.layerMinXMaxYCorner)]
-        let continuous = layer.cornerCurve == .continuous
-        if !continuous, masked.allSatisfy({ $0 }) {
-            let r = min(radius, min(rect.width, rect.height) / 2)
-            return CGPath(roundedRect: rect, cornerWidth: r, cornerHeight: r, transform: nil)
-        }
-        let corners = RoundedOutline.corners(x: Double(rect.minX), y: Double(rect.minY), width: Double(rect.width),
-                                             height: Double(rect.height), radius: Double(radius),
-                                             continuous: continuous, masked: masked)
-        let squares = [CGPoint(x: rect.minX, y: rect.minY), CGPoint(x: rect.maxX, y: rect.minY),
-                       CGPoint(x: rect.maxX, y: rect.maxY), CGPoint(x: rect.minX, y: rect.maxY)]
-        let path = CGMutablePath()
-        for (index, corner) in corners.enumerated() {
-            func point(_ p: (x: Double, y: Double)) -> CGPoint { CGPoint(x: p.x, y: p.y) }
-            if let corner {
-                if index == 0 { path.move(to: point(corner.start)) } else { path.addLine(to: point(corner.start)) }
-                path.addCurve(to: point(corner.end), control1: point(corner.control1), control2: point(corner.control2))
-            } else if index == 0 {
-                path.move(to: squares[0])
-            } else {
-                path.addLine(to: squares[index])
-            }
-        }
-        path.closeSubpath()
-        return path
     }
 
     /// Draws contents where the layer's gravity puts them, upright in a y-down space.
@@ -266,7 +251,7 @@ enum LayerCompositing {
 
     /// The mask layer drawn into a gray image covering the bounds at the
     /// context's scale, the mask's alpha becoming the image's gray.
-    private static func maskImage(_ mask: CALayer, over bounds: CGRect, ctx: CGContext) -> CGImage? {
+    private static func maskImage(_ mask: CALayer, over bounds: CGRect, ctx: CGContext, moment: CALayerMoment) -> CGImage? {
         let scale = max(sqrt(abs(ctx.ctm.a * ctx.ctm.d - ctx.ctm.b * ctx.ctm.c)), 1)
         let width = Int((bounds.width * scale).rounded(.up)), height = Int((bounds.height * scale).rounded(.up))
         guard width > 0, height > 0,
@@ -276,7 +261,7 @@ enum LayerCompositing {
         drawn.translateBy(x: 0, y: CGFloat(height))
         drawn.scaleBy(x: scale, y: -scale)
         drawn.translateBy(x: -bounds.minX, y: -bounds.minY)
-        render(mask, into: drawn, placed: true)
+        draw(mask, into: drawn, placed: true, moment: moment)
         var coverage = [UInt8](repeating: 0, count: width * height)
         let rgba = pixels.assumingMemoryBound(to: UInt8.self)
         for index in 0..<(width * height) { coverage[index] = rgba[index * 4 + 3] }

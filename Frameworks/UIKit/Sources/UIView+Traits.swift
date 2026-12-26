@@ -71,6 +71,7 @@ extension UIView: TraitNode {
     /// Tells the view, and redraws it when colors could look different.
     @nonobjc func traitsChanged(from previous: UITraitCollection) {
         traitCollectionDidChange(previous)
+        (self as? UIVisualEffectView)?.effectTraitsChanged()
         if traitCollection.hasDifferentColorAppearance(comparedTo: previous) { setNeedsDisplay() }
     }
 

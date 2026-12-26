@@ -834,7 +834,9 @@ What the library must keep to:
   stacked by an overlay arrangement. They follow the declarations and
   documentation only, as the reference system (27.0) does not have them.
 - Not written in this area: sheet and presentation background effects
-  (stored only; Mac Catalyst does not offer them), and a content-unavailable
+  (stored only; Mac Catalyst does not offer them, so there is nothing to
+  observe, and a presented controller fills its container here), and a
+  content-unavailable
   view shown over the controller.
 
 - Dynamics: `UIDynamicAnimator` (for a reference view or a collection view
@@ -907,7 +909,9 @@ What the library must keep to:
   events of a pointer move over the views: the interaction nearest to the front
   that gives a region has the pointer (`PointerEffects.swift`). A highlight,
   lift, hover or automatic effect draws a light plate, and a raised one a
-  shadow, over the view in the effect's shape. A view's `hoverStyle` and a
+  shadow, over the view in the effect's shape; a lift, and a hover effect that
+  prefers scaled content, show a larger copy of the view in its place. A view's
+  `hoverStyle` and a
   button's `isPointerInteractionEnabled`, with its style provider, make a
   pointer interaction of their own. `UIPointerStyle`, `UIPointerRegion`,
   `UIPointerShape`, the pointer effects and accessories keep the system's
@@ -1365,14 +1369,15 @@ What is not written, and what each waits on:
   that is disabled. The list of a program's shortcuts that holding Command shows is not
   drawn; the titles it needs are kept. Shortcuts are not adapted to other
   keyboard layouts or mirrored for right-to-left ones.
-- **Not drawn.** Blur and vibrancy (effect views show their tint): they need
-  QuartzCore's `CABackdropLayer` to draw what is behind it through its
-  filters, and it only keeps its settings. The menus of bar button items (the
+- **Not drawn.** Glass, which the system draws outside the layer tree, so that a
+  rendering of its views shows nothing of it to observe. The background effects
+  of bars, which draw their background and their titles together, and of
+  background configurations, of which only a color is drawn. The menus of bar
+  button items (the
   bars take no touches for them; the item can show its menu, see "Menus on
   screen" above). The pointer itself, with a style's shape, beam, accessories
-  and latching axes, which is for a platform layer (`_compatCurrentStyle`), and
-  the growing of a view under it: effects draw a plate over the view, not a
-  copy of it. The large content viewer, which shows only at accessibility text
+  and latching axes, which is for a platform layer (`_compatCurrentStyle`). The
+  large content viewer, which shows only at accessibility text
   sizes, and the application's size category is always large. The paste prompt,
   which asks about what another program copied, while the pasteboard is this
   program's own. A switch's on and off images
@@ -1418,9 +1423,8 @@ What is not written, and what each waits on:
   27.3) and `UIWindowSceneSessionRoleCameraCaptureAccessory` (iOS 27.1).
 
 ## Known differences in drawing
-
 Compared with the system's UIKit on macOS (Darwin 27.0), Mac Catalyst:
-rounded corners are circular arcs, not the system's longer curve; the system
+the system
 squeezes a line a little to keep a word on it when wrapping, where these lines
 break before the word; the system font is not tracked, so its
 text is a few percent narrower; a truncated line ends at a different letter.
@@ -1767,14 +1771,21 @@ Present:
   `Tests/Swift6` typechecked in the Swift 6 language mode.
 - Visual effects: `UIVisualEffect`, `UIBlurEffect`, `UIVibrancyEffect`,
   `UIGlassEffect`, `UIGlassContainerEffect`, `UIColorEffect`,
-  `UIVisualEffectView` (a blur shows as its tint color, and a color effect
-  colors the content view), and `UIBackgroundExtensionView`.
+  `UIVisualEffectView`, and `UIBackgroundExtensionView`. A blur is a QuartzCore
+  backdrop layer with the style's filters and the grays the system lays over it,
+  vibrancy a filter on the content view's layer, and a color effect the content
+  view's color (`EffectRecipes` in UIKitPrivate). The adaptable styles follow
+  the interface style. `EffectDrawingTests` holds the colors the system gave.
+  Left out: the bit of the desktop's color that Mac Catalyst adds to materials.
 - Drawing a view hierarchy now walks layers. It draws sublayers that are not
-  views, borders, shadows (with or without a shadow path), masks, corners
-  rounded on only some sides, and continuous corners. A transform with depth
+  views, borders, shadows (with or without a shadow path), masks, filters,
+  backdrops, compositing filters, and corners as QuartzCore outlines them:
+  circular or continuous, on only some sides, or with a radius each. A transform
+  with depth
   is drawn in perspective, a layer's own and the one for its sublayers
   (`PlaneProjection.swift`), with each layer flat in the one above it. `resizableSnapshotViewFromRect:`
-  snapshots part of a view.
+  snapshots part of a view. One drawing shows all layers as they are at one
+  moment, also while an animation runs.
 
 ## Bars, menus and traits
 
@@ -1999,7 +2010,9 @@ written, in their own files under `Sources/Overlay/`, with tests in
 - `Corners.swift`, with `UICornerRadius` and `UICornerConfiguration` in
   Objective-C (`Sources/UICornerConfiguration.swift`) over `CornerSpecs` in
   UIKitPrivate, and a view's `cornerConfiguration`. Setting one makes the
-  layer's corner curve continuous; the corners are not drawn yet.
+  layer's corner curve continuous and gives it a radius for each corner, also in
+  the layouts that follow: capsules, and corners concentric with those of the
+  nearest superview that has a configuration.
 - `ViewController.swift`: `@ViewLoading`, `setContentScrollView(_:)`, the
   content-unavailable configuration and state, the presentation transitions
   and the zoom's alignment rectangle provider.

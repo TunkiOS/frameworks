@@ -483,6 +483,7 @@ extension UIView {
             controller?.viewDidLayoutSubviews()
             record.laying = false
         }
+        if record.hasCornerConfiguration { applyCornerConfiguration() }
         for subview in record.subviews { subview.layoutIfNeeded() }
     }
 
@@ -700,6 +701,10 @@ final class ViewRecord {
     var autoresizesSubviews = true
     var needsLayout = true
     var laying = false
+    /// Whether the view has a corner configuration, which its layout resolves.
+    var hasCornerConfiguration = false
+    /// The plate that shows the view larger under the pointer; while it is up, the view itself is not drawn.
+    weak var raisedCopy: PointerPlate?
     /// How many views are giving their subviews new sizes and places, one inside another.
     nonisolated(unsafe) static var resizing = 0
     var needsDisplay = false

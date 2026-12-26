@@ -31,21 +31,35 @@ enum PointerDelivery {
     }
 }
 
+/// A layer that draws another view with what is in it, as the view is at the time.
+final class ViewCopyLayer: CALayer {
+    weak var source: UIView?
+
+    override func _compatDrawOwnContents(in ctx: CGContext) {
+        guard let source else { return }
+        MainActor.assumeIsolated { LayerCompositing.draw(source.layer, into: ctx, placed: false) }
+    }
+}
+
 /// What a pointer effect puts over the view it is for: a light plate in the effect's shape, with a shadow around it for
-/// an effect that raises the view.
+/// an effect that raises the view, and for one that grows it a larger copy of the view, which is drawn in its place.
 final class PointerPlate: UIView, MadeBySuperview {
     static let radius: CGFloat = 8
+    /// How many points longer the longer side of a view gets, and how much larger the view at most. Apple's
+    /// documentation says that such a view grows and not by how much.
+    static let growth: CGFloat = 8, largestScale: CGFloat = 1.1
 
     /// The plate of a style, over the window of the view it is for; nil for a style without an effect, or one that shows
     /// nothing.
     static func over(_ style: UIPointerStyle?) -> PointerPlate? {
         guard let style, style.isEnabled, let effect = style.styleRecord.pointerEffect, let preview = effect.effectPreview, let window = preview.view.window else { return nil }
-        var tinted = true, raised = effect is __UIPointerLiftEffect
+        var tinted = true, raised = effect is __UIPointerLiftEffect, grows = raised
         if let hover = effect as? __UIPointerHoverEffect {
             tinted = hover.preferredTintMode != .none
             raised = hover.prefersShadow
+            grows = hover.prefersScaledContent
         }
-        guard tinted || raised else { return nil }
+        guard tinted || raised || grows else { return nil }
         let outline: UIBezierPath, container: UIView
         if let shape = style.styleRecord.pointerShape, shape._compatKind != 2 {
             // A shape is in the coordinates of the preview's container.
@@ -63,8 +77,30 @@ final class PointerPlate: UIView, MadeBySuperview {
         plate.isUserInteractionEnabled = false
         var toPlate = CGAffineTransform(translationX: -bounds.minX, y: -bounds.minY)
         plate.show(outline.cgPath.copy(using: &toPlate) ?? outline.cgPath, tinted: tinted, raised: raised)
+        if grows { plate.grow(preview.view) }
         window.addSubview(plate)
         return plate
+    }
+
+    /// Shows everything larger, with a copy of the view under the tint, which hides the view.
+    private func grow(_ view: UIView) {
+        let longer = max(bounds.width, bounds.height)
+        guard longer > 0, !view.bounds.isEmpty else { return }
+        let copy = ViewCopyLayer(), scale = min(1 + Self.growth / longer, Self.largestScale)
+        copy.source = view
+        copy.bounds = view.bounds
+        copy.anchorPoint = view.layer.anchorPoint
+        copy.position = CGPoint(x: view.layer.position.x, y: view.layer.position.y)
+        if let superview = view.superview {
+            let corner = superview.convert(copy.position, to: nil)
+            copy.position = CGPoint(x: corner.x - frame.minX, y: corner.y - frame.minY)
+        }
+        copy.transform = view.layer.transform
+        copy.zPosition = -1
+        layer.addSublayer(copy)
+        layer.sublayers?.first { $0 !== copy && $0.mask != nil }?.zPosition = -2
+        layer.sublayerTransform = CATransform3DMakeScale(scale, scale, 1)
+        view.record.raisedCopy = self
     }
 
     private func show(_ outline: CGPath, tinted: Bool, raised: Bool) {

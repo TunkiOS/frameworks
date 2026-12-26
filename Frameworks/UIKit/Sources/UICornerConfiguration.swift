@@ -105,7 +105,33 @@ extension UIView {
             // continuous and leaves its corner radius alone; observed with a
             // probe on Mac Catalyst 27.0, pinned by runViewOverlayTests.
             layer.cornerCurve = .continuous
+            record.hasCornerConfiguration = true
+            applyCornerConfiguration()
         }
+    }
+}
+
+extension UIView {
+    /// Gives the layer the radii the view's corner configuration has at its size and place: when it is set, and in
+    /// each layout after that.
+    @nonobjc final func applyCornerConfiguration() {
+        guard record.hasCornerConfiguration, #available(iOS 26.0, macCatalyst 26.0, tvOS 26.0, *),
+              let specs = (objc_getAssociatedObject(self, &CornerObjects.key) as? __UICornerConfiguration)?.specs else { return }
+        // QUIRK: the container is the nearest superview with a configuration of its own; one whose layer has a corner
+        // radius is not one. Observed with a probe on Mac Catalyst 27.0, pinned by runEffectDrawingTests.
+        var ancestor = superview
+        while let here = ancestor, !here.record.hasCornerConfiguration { ancestor = here.superview }
+        let container = ancestor.map { container -> CornerSpecs.Container in
+            let radii = container.layer.cornerRadii, outer = container.bounds, inner = container.convert(bounds, from: self)
+            return CornerSpecs.Container(radii: CornerSpecs.Radii(topLeft: Double(radii.minXMinY.width), topRight: Double(radii.maxXMinY.width),
+                                                                  bottomLeft: Double(radii.minXMaxY.width), bottomRight: Double(radii.maxXMaxY.width)),
+                                         left: Double(inner.minX - outer.minX), top: Double(inner.minY - outer.minY),
+                                         right: Double(outer.maxX - inner.maxX), bottom: Double(outer.maxY - inner.maxY))
+        }
+        let radii = specs.radii(width: Double(bounds.width), height: Double(bounds.height), in: container)
+        func size(_ radius: Double) -> CGSize { CGSize(width: radius, height: radius) }
+        layer.cornerRadii = CACornerRadii(minXMaxY: size(radii.bottomLeft), maxXMaxY: size(radii.bottomRight),
+                                          maxXMinY: size(radii.topRight), minXMinY: size(radii.topLeft))
     }
 }
 

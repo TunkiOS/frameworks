@@ -22,6 +22,7 @@
 #import <QuartzCore/CADisplayLink.h>
 #import <QuartzCore/CAFilter.h>
 #import <QuartzCore/CABackdropLayer.h>
+#import <QuartzCore/CABackdropScene.h>
 #import <QuartzCore/CAOpenGLLayer.h>
 #import <QuartzCore/CAPresentationModifier.h>
 #import <QuartzCore/CAContext.h>
