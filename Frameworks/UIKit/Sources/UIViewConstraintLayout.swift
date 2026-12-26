@@ -43,6 +43,20 @@ extension UIView {
     @nonobjc var hasLayoutRecord: Bool { objc_getAssociatedObject(self, &layoutRecordKey) != nil }
 }
 
+extension UIView {
+    /// The intrinsic size the layout goes by. A text field's is kept from one layout to the next, until it is invalidated.
+    /// QUIRK: a field whose clear button, side views or secure entry change keeps the size it was laid out at, although
+    /// its intrinsic size is another, until something invalidates that size; observed by laying out a constrained field
+    /// again after each of its setters on Mac Catalyst 27.0, pinned by TextLayoutMetricsTests.
+    @nonobjc var layoutContentSize: CGSize {
+        guard let field = (self as? UITextField)?.field else { return intrinsicContentSize }
+        if let kept = field.layoutSize { return kept }
+        let size = intrinsicContentSize
+        field.layoutSize = size
+        return size
+    }
+}
+
 // MARK: Margins and the safe area
 
 @objc(UIViewLayoutMargins) @implementation
@@ -315,7 +329,10 @@ extension UIView {
     @objc(viewForLastBaselineLayout) var forLastBaselineLayout: UIView { self }
     @objc var intrinsicContentSize: CGSize { CGSize(width: UIView.noIntrinsicMetric, height: UIView.noIntrinsicMetric) }
 
-    @objc func invalidateIntrinsicContentSize() { constraintsChanged(near: superview ?? self) }
+    @objc func invalidateIntrinsicContentSize() {
+        (self as? UITextField)?.field.layoutSize = nil
+        constraintsChanged(near: superview ?? self)
+    }
 
     @objc(contentHuggingPriorityForAxis:) func contentHuggingPriority(for axis: NSLayoutConstraint.Axis) -> UILayoutPriority {
         guard hasLayoutRecord else { return UILayoutPriority(250) }
@@ -324,6 +341,7 @@ extension UIView {
 
     @objc(setContentHuggingPriority:forAxis:) func setContentHuggingPriority(_ priority: UILayoutPriority, for axis: NSLayoutConstraint.Axis) {
         if axis == .horizontal { layoutRecord.hugging.0 = priority.rawValue } else { layoutRecord.hugging.1 = priority.rawValue }
+        (self as? UITextField)?.field.layoutSize = nil
         constraintsChanged(near: superview ?? self)
     }
 
@@ -336,6 +354,7 @@ extension UIView {
     @objc(setContentCompressionResistancePriority:forAxis:)
     func setContentCompressionResistancePriority(_ priority: UILayoutPriority, for axis: NSLayoutConstraint.Axis) {
         if axis == .horizontal { layoutRecord.compression.0 = priority.rawValue } else { layoutRecord.compression.1 = priority.rawValue }
+        (self as? UITextField)?.field.layoutSize = nil
         constraintsChanged(near: superview ?? self)
     }
 }
@@ -480,7 +499,7 @@ enum ConstraintEngine {
                 if entry.placedByConstraints { built.usesConstraints = true }
                 entry.autoresizing = view.superview?.autoresizesSubviews == false ? 0 : UInt(view.autoresizingMask.rawValue)
             }
-            let intrinsic = view.intrinsicContentSize
+            let intrinsic = view.layoutContentSize
             entry.intrinsicWidth = intrinsic.width >= 0 ? Double(intrinsic.width) : nil
             entry.intrinsicHeight = intrinsic.height >= 0 ? Double(intrinsic.height) : nil
             if view.hasLayoutRecord {
@@ -587,7 +606,7 @@ enum ConstraintEngine {
         defer { solving = false }
         view.updateConstraintsIfNeeded()
         var built = build(view)
-        let intrinsic = view.intrinsicContentSize
+        let intrinsic = view.layoutContentSize
         let ownSize = intrinsic.width >= 0 || intrinsic.height >= 0
         guard built.usesConstraints || ownSize else { return view.bounds.size }
         // The view's own intrinsic size counts as it would in a superview.
