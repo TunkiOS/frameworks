@@ -50,6 +50,9 @@ public final class ControlModel {
     /// differs here only in its kind.
     public var isUnicodeText = false
 
+    /// A list box's list.
+    public var listBox = ListBoxState()
+
     /// What a live clock last showed.
     var clockFace: [String] = []
 
@@ -110,6 +113,7 @@ public final class ControlModel {
         case .icon: return 0x6963_6F6E        // 'icon'
         case .checkGroupBox: return 0x6367_7270 // 'cgrp'
         case .popUpGroupBox: return 0x7067_7270 // 'pgrp'
+        case .listBox: return 0x6C62_6F78 // 'lbox'
         case .scrollingText: return 0x7374_6278 // 'stbx'
         case .clock: return 0x636C_636B       // 'clck'
         case .popupArrow: return 0x7061_7272  // 'parr'
@@ -273,11 +277,12 @@ public final class ControlRegistry {
     /// order, so an embedded control comes before its container. Each is
     /// asked through `part(at:)`, so a user pane's own hit testing counts;
     /// one with no part there (a frame, text, a pane's empty place) lets
-    /// the search go on behind it.
+    /// the search go on behind it. A list box answers for its list's
+    /// scroll bars.
     public func find(at point: Point, in window: UInt) -> (model: ControlModel, part: Int16)? {
         for candidate in drawingOrder(of: window).reversed() {
             let control = candidate.control
-            guard control.isVisibleInHierarchy, control.bounds.contains(point) else { continue }
+            guard !candidate.isInsideListBox, control.isVisibleInHierarchy, control.bounds.contains(point) else { continue }
             guard control.isActiveInHierarchy, control.isEnabled else { return nil }
             let part = candidate.part(at: point)
             if part != 0 { return (candidate, part) }
@@ -293,7 +298,7 @@ public final class ControlRegistry {
         let root = lists[window]?.root
         for candidate in drawingOrder(of: window).reversed() {
             let control = candidate.control
-            guard control !== root, control.isVisibleInHierarchy, control.bounds.contains(point) else { continue }
+            guard control !== root, !candidate.isInsideListBox, control.isVisibleInHierarchy, control.bounds.contains(point) else { continue }
             let part = control.kind == .userPane ? candidate.part(at: point) : control.hitTest(point).rawValue
             return (candidate, part)
         }
@@ -379,7 +384,7 @@ public enum ControlDataTag {
     public static func hasTags(_ kind: ControlKind?) -> Bool {
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
-             .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock, .scrollingText:
+             .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock, .scrollingText, .listBox:
             return true
         default:
             return false
@@ -417,6 +422,8 @@ public enum ControlDataTag {
         case .roundButton:
             if tag == content { return .fixed(size: ControlContent.size) }
             if tag == size { return .fixed(size: 2) }
+        case .listBox:
+            return ListBoxTag.shape(of: tag)
         case .scrollingText:
             return ScrollingTextTag.shape(of: tag)
         case .clock:
@@ -454,7 +461,7 @@ public extension ControlModel {
     /// that holds others, data access (1 << 6) for a kind with data tags,
     /// live feedback (1 << 10) for a scroll bar or slider, radio behavior
     /// (1 << 11) for a radio button, focus (1 << 2) and focus on a click
-    /// (1 << 8) for edit text and a clock that can be edited, a user pane's own that something here acts
+    /// (1 << 8) for edit text, a clock that can be edited and a list box, a user pane's own that something here acts
     /// on, idle time (1 << 3) for a text box that scrolls itself, and get
     /// region (1 << 17) for all.
     var features: UInt32 {
@@ -464,7 +471,7 @@ public extension ControlModel {
         if control.kind == .scrollBar || control.kind == .slider { bits |= 1 << 10 }
         if control.kind == .radioButton { bits |= 1 << 11 }
         if control.scrollsItself { bits |= 1 << 3 }
-        if control.isEditText || control.isEditableClock { bits |= 1 << 2 | 1 << 8 }
+        if control.isEditText || control.isEditableClock || control.isListBox { bits |= 1 << 2 | 1 << 8 }
         return bits
     }
 
@@ -477,6 +484,7 @@ public extension ControlModel {
         guard part != 0 else { return nil }
         let asked = ControlPart(rawValue: part)
         if control.isEditText { return asked == .editText ? control.bounds : nil }
+        if control.isListBox { return asked == .listBox ? control.bounds : nil }
         if control.isScrollingText {
             return control.textScrollBar.flatMap {
                 $0.definition.rect(of: asked, bounds: $0.bounds, kind: .scrollBar, value: $0.value, minimum: $0.minimum, maximum: $0.maximum)
