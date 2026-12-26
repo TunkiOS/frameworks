@@ -24,6 +24,8 @@ public struct SizedFont: Hashable, Sendable {
     public internal(set) var isSetForSize = false
     /// Whether it is for text set from top to bottom.
     public var isVertical = false
+    /// How far apart its lines are, as a part of its size, in a font of a style of text.
+    public var lineHeight: Double?
 
     /// A face at a size, 12 for one that isn't above 0.
     public init(_ typeface: Typeface, size: Double, matrix: FontMatrix = .identity) {
@@ -191,7 +193,20 @@ public struct SizedFont: Hashable, Sendable {
     /// How far lines go below the baseline.
     public var descent: Double { verticalMetrics?.descent ?? heights.descent * heightScale }
     /// The gap between lines.
-    public var leading: Double { verticalMetrics?.leading ?? heights.gap * heightScale }
+    // QUIRK: a font of a style of text has what its lines are apart beyond its own heights, which may be below 0. Observed on macOS and Mac Catalyst
+    // 27.0 with CTFontGetLeading; checkTextStyleFonts pins it.
+    public var leading: Double {
+        if let metrics = verticalMetrics { return metrics.leading }
+        return lineHeight.map { $0 * size * matrix.d - ascent - descent } ?? heights.gap * heightScale
+    }
+
+    /// How far above and below the baseline the font says its glyphs may be drawn; nil for one that doesn't say.
+    // QUIRK: these are OS/2's heights for clipping, whatever the font's lines are. Observed on macOS 27.0 with CTFontGetClippingMetrics for 16 fonts;
+    // checkClippingMetrics pins it.
+    public var clippingHeights: (ascent: Double, descent: Double)? {
+        guard let os2 = typeface.tables.table(FontFile.tag("OS/2")), let ascent = os2.u16(74), let descent = os2.u16(76) else { return nil }
+        return (Double(ascent) * scale, Double(descent) * scale)
+    }
     /// How tall capital letters are.
     public var capHeight: Double { typeface.tables.metrics.capHeight * heightScale }
     /// How tall small letters are.
