@@ -81,4 +81,78 @@ import GraphiteResources
         #expect(!memory.isHandle(handle))
         #expect(resources.get(type: Self.text, id: 128) == 0)
     }
+
+    @Test func addingChangingAndRemoving() {
+        let handle = memory.newHandle(3)
+        memory.setBytes([1, 2, 3], of: handle)
+        resources.add(handle, type: Self.text, id: 200, name: "New")
+        #expect(resources.lastError == 0 && resources.isResource(handle))
+        #expect(resources.get(type: Self.text, id: 200) == handle)
+        #expect(resources.info(of: handle)?.name == "New")
+        #expect(resources.isChanged(handle))
+        // One that is a resource already, and no handle at all.
+        resources.add(handle, type: Self.text, id: 201, name: nil)
+        #expect(resources.lastError == ResourceStatus.addFailed)
+        resources.add(12345, type: Self.text, id: 201, name: nil)
+        #expect(resources.lastError == ResourceStatus.addFailed)
+        resources.write(handle)
+        #expect(resources.lastError == 0 && !resources.isChanged(handle))
+        resources.remove(handle)
+        #expect(resources.lastError == 0 && !resources.isResource(handle) && memory.isHandle(handle))
+        #expect(resources.get(type: Self.text, id: 200) == 0)
+        memory.disposeHandle(handle)
+    }
+
+    @Test func aChangedResourceIsReadBackAfterItIsReleased() {
+        let handle = resources.get(type: Self.text, id: 129)
+        memory.setBytes([9, 8, 7], of: handle)
+        resources.markChanged(handle)
+        #expect(resources.isChanged(handle))
+        resources.write(handle)
+        resources.release(handle)
+        #expect(memory.bytes(of: resources.get(type: Self.text, id: 129)) == [9, 8, 7])
+    }
+
+    @Test func infoAndAttributes() {
+        let handle = resources.get(type: Self.text, id: 129)
+        resources.setInfo(of: handle, id: 128, name: nil)
+        #expect(resources.lastError != 0 && resources.info(of: handle)?.id == 129)
+        resources.setInfo(of: handle, id: 300, name: "Other")
+        #expect(resources.lastError == 0)
+        #expect(resources.get(type: Self.text, id: 300) == handle && resources.info(of: handle)?.name == "Other")
+        #expect(resources.get(type: Self.text, id: 129) == 0)
+        resources.setAttributes(of: 12345, to: 0)
+        #expect(resources.lastError == ResourceStatus.notFound)
+    }
+
+    @Test func partsOfAResource() {
+        let handle = resources.get(type: Self.text, id: 128)
+        #expect(resources.read(handle, at: 1, count: 3) == Array("ell".utf8))
+        #expect(resources.read(handle, at: -1, count: 3).isEmpty && resources.lastError == ResourceStatus.parameter)
+        resources.write(Array("p!!".utf8), to: handle, at: 3)
+        // The file's bytes, and not the handle's.
+        #expect(resources.read(handle, at: 0, count: 100) == Array("help!!".utf8))
+        #expect(memory.bytes(of: handle) == Array("hello".utf8))
+        resources.setSizeOnDisk(of: handle, to: 2)
+        #expect(resources.read(handle, at: 0, count: 100) == Array("he".utf8))
+        resources.setSizeOnDisk(of: handle, to: 4)
+        #expect(resources.read(handle, at: 0, count: 100) == Array("he".utf8) + [0, 0])
+    }
+
+    @Test func aConverterChangesBytesBothWays() {
+        resources.convert = { _, _, bytes, _ in bytes.reversed() }
+        let handle = resources.get(type: Self.text, id: 129)
+        #expect(memory.bytes(of: handle) == [3, 2, 1])
+        memory.setBytes([6, 5, 4], of: handle)
+        resources.markChanged(handle)
+        #expect(resources.read(handle, at: 0, count: 3) == [4, 5, 6])
+    }
+
+    @Test func filesThatAreNotOpen() {
+        #expect(resources.fileAttributes(of: 999) == nil && resources.lastError == ResourceStatus.fileNotFound)
+        resources.update(999)
+        #expect(resources.lastError == ResourceStatus.fileNotFound)
+        #expect(resources.openFile(path: "/nowhere") == nil)
+        #expect(resources.fileAttributes(of: resources.currentFile) != nil && resources.lastError == 0)
+    }
 }
