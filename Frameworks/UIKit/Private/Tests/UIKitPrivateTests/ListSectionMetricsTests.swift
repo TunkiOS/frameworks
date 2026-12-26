@@ -35,4 +35,9 @@ struct ListSectionMetricsTests {
         let sidebar = metrics(.sidebarPlain, 0)
         #expect(sidebar.leading == ListSectionMetrics.sidebarInset && sidebar.pinsBoundaryItems)
     }
+
+    @Test(arguments: [(ListSectionMetrics.Appearance.plain, 22), (.grouped, 0), (.insetGrouped, 0), (.sidebar, 0), (.sidebarPlain, 0)] as [(ListSectionMetrics.Appearance, CGFloat)])
+    func onlyPlainListsLeaveSpaceAboveHeaders(_ appearance: ListSectionMetrics.Appearance, _ space: CGFloat) {
+        #expect(ListSectionMetrics.headerTopPadding(appearance) == space)
+    }
 }
