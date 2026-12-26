@@ -1038,10 +1038,12 @@ jobs:
       # HIToolbox, and the placeholders for the rest.
       - run: Scripts/test-carboncore-32.sh ${{ matrix.arch }}
 
-  # SwiftUI.framework, with SwiftUICore, AttributeGraph and RenderBox
-  # linked in (Scripts/build-swiftui.sh), with Xcode's toolchain, and the
-  # number of SwiftUI's Swift symbols it exports; then _MapKit_SwiftUI, which
-  # is built in SwiftUI's package (Scripts/build-swiftui-overlay.sh).
+  # SwiftUICore.framework, with AttributeGraph and RenderBox linked in, and
+  # SwiftUI.framework over it (Scripts/build-swiftui.sh), with Xcode's
+  # toolchain, and the number of SwiftUI's Swift symbols each exports; the
+  # checks of the two libraries (Scripts/test-swiftuicore.sh); then
+  # _MapKit_SwiftUI, which is built in SwiftUI's package
+  # (Scripts/build-swiftui-overlay.sh).
   swiftui:
     name: SwiftUI ${{ matrix.name }}
     runs-on: xcode-27
@@ -1073,8 +1075,16 @@ jobs:
 
       - name: Count the exported symbols
         run: |
-          nm -gU .build/swift-runtime/${{ matrix.artifact }}/SwiftUI.framework/SwiftUI | awk '{print $3}' \
-            | grep -c '^_$s7SwiftUI'
+          for each in SwiftUICore SwiftUI; do
+            printf '%s: ' "$each"
+            nm -gU ".build/swift-runtime/${{ matrix.artifact }}/$each.framework/$each" | awk '{print $3}' \
+              | grep -c '^_$s7SwiftUI'
+          done
+
+      - name: Check SwiftUICore
+        env:
+          OVERLAY_TARGET: ${{ matrix.target }}
+        run: Scripts/test-swiftuicore.sh .build/swift-runtime/${{ matrix.artifact }}
 
       - name: Build _MapKit_SwiftUI
         env:
@@ -1089,7 +1099,7 @@ jobs:
         run: Scripts/test-mapkit-swiftui.sh .build/swift-runtime/${{ matrix.artifact }}
 
       - name: Pack the frameworks
-        run: tar -czf swiftui-${{ matrix.artifact }}.tar.gz -C .build/swift-runtime/${{ matrix.artifact }} SwiftUI.framework _MapKit_SwiftUI.framework
+        run: tar -czf swiftui-${{ matrix.artifact }}.tar.gz -C .build/swift-runtime/${{ matrix.artifact }} SwiftUICore.framework SwiftUI.framework _MapKit_SwiftUI.framework
 
       - name: Upload the frameworks
         uses: actions/upload-artifact@v4
