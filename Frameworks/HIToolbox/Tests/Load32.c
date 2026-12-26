@@ -436,6 +436,31 @@ static OSStatus NoteSearchCommand(EventHandlerCallRef call, EventRef event, void
     searchCommand = command.commandID;
     return 0;
 }
+// A view in a scroll view: how big all of it is and where it is.
+static HISize scrolledSize = { 300, 1000 };
+static HIPoint scrolledPlace;
+static OSStatus ScrolledEvent(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)call; (void)data;
+    if (GetEventKind(event) == kEventScrollableScrollTo) {
+        return GetEventParameter(event, kEventParamOrigin, typeHIPoint, NULL, sizeof scrolledPlace, NULL, &scrolledPlace);
+    }
+    ControlRef view = NULL;
+    HIRect bounds;
+    const HISize line = { 10, 20 };
+    GetEventParameter(event, kEventParamDirectObject, typeControlRef, NULL, sizeof view, NULL, &view);
+    HIViewGetBounds(view, &bounds);
+    SetEventParameter(event, kEventParamImageSize, typeHISize, sizeof scrolledSize, &scrolledSize);
+    SetEventParameter(event, kEventParamViewSize, typeHISize, sizeof bounds.size, &bounds.size);
+    SetEventParameter(event, kEventParamLineSize, typeHISize, sizeof line, &line);
+    SetEventParameter(event, kEventParamOrigin, typeHIPoint, sizeof scrolledPlace, &scrolledPlace);
+    return 0;
+}
+static void ScrolledDraw(ControlRef control, SInt16 part) {
+    extern void PaintRect(const Rect *r);
+    (void)control; (void)part;
+    Rect everything = { -500, -500, 1000, 1000 };
+    PaintRect(&everything);
+}
 static void PaneIdle(ControlRef control) { (void)control; paneIdles++; }
 static void PaneActivate(ControlRef control, Boolean activating) {
     // The control hasn't changed yet.
@@ -4895,6 +4920,131 @@ int main(int argc, char **argv) {
             failures++;
         }
         DisposeMenu(searchMenu);
+    }
+    {
+        // A scroll view: it places the view in it, asks where it is and tells
+        // it where to go.
+        extern void GetCPixel(short h, short v, RGBColor *color);
+        Rect scrollContent = { 80, 80, 320, 380 }, noScrollBox = { 0, 0, 0, 0 };
+        WindowRef scrollWindow = NULL;
+        HIViewRef scroll = NULL, scrollRoot = NULL, badScroll = NULL, scrollBar = NULL, imageView = NULL;
+        ControlRef scrolled = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &scrollContent, &scrollWindow);
+        ShowWindow(scrollWindow);
+        OSStatus noBars = HIScrollViewCreate(kHIScrollViewOptionsAllowGrow, &badScroll),
+                 scrollMade = HIScrollViewCreate(kHIScrollViewOptionsVertScroll | kHIScrollViewOptionsHorizScroll, &scroll);
+        ControlKind scrollKind = { 0, 0 };
+        GetControlKind(scroll, &scrollKind);
+        if (noBars == noError || scrollMade != noError || scrollKind.kind != kControlKindHIScrollView || HIViewIsVisible(scroll)
+            || HIScrollViewGetScrollBarAutoHide(scroll) || HIScrollViewCanNavigate(scroll, kHIScrollViewPageDown)
+            || HIScrollViewNavigate(scroll, kHIScrollViewPageDown) != noError || HIScrollViewNavigate(NULL, 1) != -30599) {
+            printf("HIScrollViewCreate: %d, %d\n", (int)noBars, (int)scrollMade);
+            failures++;
+        }
+        GetRootControl(scrollWindow, &scrollRoot);
+        CreateUserPaneControl(scrollWindow, &noScrollBox, 0, &scrolled);
+        ControlUserPaneDrawUPP scrolledDraw = ScrolledDraw;
+        SetControlData(scrolled, 0, kControlUserPaneDrawProcTag, sizeof scrolledDraw, &scrolledDraw);
+        const EventTypeSpec scrollKinds[] = { { kEventClassScrollable, kEventScrollableGetInfo }, { kEventClassScrollable, kEventScrollableScrollTo } };
+        InstallEventHandler(GetControlEventTarget(scrolled), ScrolledEvent, 2, scrollKinds, NULL, NULL);
+        HIRect scrollFrame = { { 10, 20 }, { 200, 100 } }, scrolledFrame = { { 9, 9 }, { 9, 9 } };
+        HIViewSetFrame(scroll, &scrollFrame);
+        OSStatus scrolledAdded = HIViewAddSubview(scroll, scrolled);
+        HIViewAddSubview(scrollRoot, scroll);
+        HIViewSetVisible(scroll, true);
+        HIViewGetFrame(scrolled, &scrolledFrame);
+        HIPoint onVerticalBar = { 190, 50 };
+        HIViewGetSubviewHit(scroll, &onVerticalBar, true, &scrollBar);
+        if (scrolledAdded != noError || scrolledFrame.origin.x != 0 || scrolledFrame.origin.y != 0 || scrolledFrame.size.width != 185
+            || scrolledFrame.size.height != 85 || scrollBar == NULL || scrollBar == scrolled || GetControl32BitMaximum(scrollBar) != 915) {
+            printf("HIScrollView: the view in it is %g by %g, its bar goes to %ld\n", scrolledFrame.size.width, scrolledFrame.size.height,
+                   scrollBar ? (long)GetControl32BitMaximum(scrollBar) : -1L);
+            failures++;
+        }
+        // The pane paints far more than itself: only its own place changes.
+        GrafPtr beforeScroll = NULL;
+        RGBColor insidePane = { 1, 1, 1 }, outsidePane = { 0, 0, 0 };
+        GetPort(&beforeScroll);
+        SetPortWindowPort(scrollWindow);
+        GetCPixel(50, 60, &insidePane);
+        GetCPixel(250, 60, &outsidePane);
+        SetPort(beforeScroll);
+        if (insidePane.red != 0 || insidePane.green != 0 || outsidePane.red == 0) {
+            printf("HIScrollView: a pane in it is %04x inside and %04x outside\n", insidePane.red, outsidePane.red);
+            failures++;
+        }
+        // By a page, which leaves a line, then to the end, by an event and by the bar.
+        Boolean couldGoUp = HIScrollViewCanNavigate(scroll, kHIScrollViewPageUp), couldGoDown = HIScrollViewCanNavigate(scroll, kHIScrollViewPageDown);
+        HIScrollViewNavigate(scroll, kHIScrollViewPageDown);
+        float afterPage = scrolledPlace.y;
+        long barAfterPage = (long)GetControl32BitValue(scrollBar);
+        HIScrollViewNavigate(scroll, kHIScrollViewScrollToBottom | kHIScrollViewScrollToRight);
+        HIPoint afterEnd = scrolledPlace;
+        scrolledPlace.x = 0;
+        scrolledPlace.y = 100;
+        EventRef scrollTold = NULL;
+        CreateEvent(NULL, kEventClassScrollable, kEventScrollableInfoChanged, 0, 0, &scrollTold);
+        SendEventToEventTarget(scrollTold, GetControlEventTarget(scroll));
+        ReleaseEvent(scrollTold);
+        long barAfterEvent = (long)GetControl32BitValue(scrollBar);
+        EventRef scrollRelease = NULL;
+        const HIPoint onArrow = { 282, 177 };
+        CreateEvent(NULL, kEventClassMouse, kEventMouseUp, 0, 0, &scrollRelease);
+        SetEventParameter(scrollRelease, kEventParamMouseLocation, typeHIPoint, sizeof onArrow, &onArrow);
+        PostEventToQueue(GetMainEventQueue(), scrollRelease, kEventPriorityStandard);
+        ReleaseEvent(scrollRelease);
+        Point arrowStart = { 97, 202 };
+        ControlPartCode arrowPart = TrackControl(scrollBar, arrowStart, NULL);
+        int linesDown = (int)(scrolledPlace.y - 100) / 20;
+        if (couldGoUp || !couldGoDown || afterPage != 65 || barAfterPage != 65 || afterEnd.x != 115 || afterEnd.y != 915 || barAfterEvent != 100
+            || arrowPart != kControlDownButtonPart || linesDown < 1 || linesDown > 3 || GetControl32BitValue(scrollBar) != (SInt32)scrolledPlace.y) {
+            printf("HIScrollViewNavigate: %g, bar %ld; end %g, %g; bar %ld; arrow part %d to %g\n", afterPage, barAfterPage, afterEnd.x, afterEnd.y,
+                   barAfterEvent, arrowPart, scrolledPlace.y);
+            failures++;
+        }
+        // Bars that hide give the view their room.
+        scrolledSize.width = 100;
+        scrolledSize.height = 50;
+        scrolledPlace.x = scrolledPlace.y = 0;
+        OSStatus barsHidden = HIScrollViewSetScrollBarAutoHide(scroll, true);
+        HIViewGetFrame(scrolled, &scrolledFrame);
+        if (barsHidden != noError || !HIScrollViewGetScrollBarAutoHide(scroll) || HIViewIsVisible(scrollBar) || scrolledFrame.size.width != 200
+            || scrolledFrame.size.height != 100) {
+            printf("HIScrollViewSetScrollBarAutoHide: the view in it is %g by %g\n", scrolledFrame.size.width, scrolledFrame.size.height);
+            failures++;
+        }
+        DisposeWindow(scrollWindow);
+        // An image view keeps any object as its image: there are no CGImages here.
+        MenuRef standIn = NULL;
+        CreateNewMenu(172, 0, &standIn);
+        CGImageRef standInImage = (CGImageRef)(void *)standIn;
+        CFIndex imageOwners = (CFIndex)GetMenuRetainCount(standIn);
+        OSStatus imageMade = HIImageViewCreate(NULL, &imageView);
+        Boolean wasOpaque = HIImageViewIsOpaque(imageView), scaled = HIImageViewGetScaleToFit(imageView);
+        CGFloat wasAlpha = HIImageViewGetAlpha(imageView);
+        CGImageRef noImage = HIImageViewCopyImage(imageView);
+        OSStatus imageSet = HIImageViewSetImage(imageView, standInImage), alphaSet = HIImageViewSetAlpha(imageView, 0.5);
+        CFIndex imageKept = (CFIndex)GetMenuRetainCount(standIn);
+        CGImageRef copiedViewImage = HIImageViewCopyImage(imageView);
+        CFIndex imageCopied = (CFIndex)GetMenuRetainCount(standIn);
+        HIImageViewSetOpaque(imageView, true);
+        HIImageViewSetScaleToFit(imageView, true);
+        HIImageViewSetAutoTransform(imageView, kHIImageViewAutoTransformOnDisable);
+        if (imageMade != noError || wasOpaque || scaled || wasAlpha != 1 || noImage != NULL || imageSet != noError || alphaSet != noError
+            || copiedViewImage != standInImage || imageKept != imageOwners + 1 || imageCopied != imageOwners + 2 || HIImageViewGetAlpha(imageView) != 0.5
+            || !HIImageViewIsOpaque(imageView) || !HIImageViewGetScaleToFit(imageView)
+            || HIImageViewGetAutoTransform(imageView) != kHIImageViewAutoTransformOnDisable || HIImageViewSetImage(NULL, NULL) != -30599) {
+            printf("HIImageView: %d, %d; the image is held %ld, %ld, %ld times\n", (int)imageMade, (int)imageSet, (long)imageOwners, (long)imageKept,
+                   (long)imageCopied);
+            failures++;
+        }
+        ReleaseMenu(standIn);
+        CFRelease(imageView);
+        if ((CFIndex)GetMenuRetainCount(standIn) != imageOwners) {
+            printf("CFRelease: an image view kept its image\n");
+            failures++;
+        }
+        DisposeMenu(standIn);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
