@@ -1,0 +1,4 @@
+module AppleSRP {
+    umbrella header "AppleSRP/AppleSRP.h"
+    export *
+}
