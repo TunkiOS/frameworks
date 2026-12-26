@@ -607,6 +607,12 @@ extension UITextField {
         return true
     }
 
+    /// A field in a window has the interactions that drag its selection and take dropped text.
+    @objc public override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil { textDragging.install() }
+    }
+
     // MARK: Touches
 
     /// A secondary click in a field that is not being edited begins editing and shows the menu of the word it is on; while
@@ -1169,6 +1175,8 @@ extension UITextField {
     @nonobjc final var textPointing: TextPointing {
         if let made = extras.pointing { return made }
         let made = TextPointing(input: self, host: self)
+        made.takesHold = { [weak self] in self?.textDragging.isOnDraggableText($0) ?? false }
+        made.startsDrag = { [weak self] in self?.textDragging.isOnDraggableText($0) ?? false }
         made.menuForRanges = { [weak self] ranges, suggested in
             guard let self, let delegate = self.field.delegate else { return nil }
             if #available(iOS 26.0, macCatalyst 26.0, *),

@@ -307,24 +307,27 @@ enum GestureEngine {
     static func stateChanged(_ recognizer: UIGestureRecognizer, from old: UIGestureRecognizer.State) {
         let new = recognizer.record.state
         if new != .possible { join(recognizer) }
-        if new == .began || (new == .ended && old == .possible) {
-            for other in related(to: recognizer) where !simultaneous(recognizer, other)
-                && recognizer.canPrevent(other) && other.canBePrevented(by: recognizer) {
-                switch other.record.state {
-                case .possible:
-                    other.record.pending = nil
-                    other.commit(.failed)
-                case .began, .changed:
-                    other.commit(.cancelled)
-                default:
-                    break
-                }
-            }
-        }
+        if new == .began || (new == .ended && old == .possible) { prevent(by: recognizer) }
         reevaluate()
         if depth == 0 {
             settle(event: nil)
             finish()
+        }
+    }
+
+    /// Stops the recognizers that a recognized one does not go together with.
+    static func prevent(by recognizer: UIGestureRecognizer) {
+        for other in related(to: recognizer) where !simultaneous(recognizer, other)
+            && recognizer.canPrevent(other) && other.canBePrevented(by: recognizer) {
+            switch other.record.state {
+            case .possible:
+                other.record.pending = nil
+                other.commit(.failed)
+            case .began, .changed:
+                other.commit(.cancelled)
+            default:
+                break
+            }
         }
     }
 

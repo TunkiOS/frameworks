@@ -27,8 +27,11 @@ final class TableMovement {
 }
 
 /// Moves a table's row with a drag of its reorder control.
-final class TableReorderHandler: NSObject {
+final class TableReorderHandler: NSObject, HeldByTouch {
     private weak var cell: UITableViewCell?
+    private let scroller = EdgeScroller()
+    /// How far the table scrolled under the row since it was lifted.
+    private var scrolled: CGFloat = 0
     let recognizer = UIPanGestureRecognizer()
 
     init(cell: UITableViewCell) {
@@ -45,12 +48,27 @@ final class TableReorderHandler: NSObject {
             // The drag that moves the row does not scroll the table.
             table.panGestureRecognizer.isEnabled = false
             table.panGestureRecognizer.isEnabled = true
+            scrolled = 0
+            DragClock.hold(self)
             table.move(cell, by: recognizer.translation(in: table).y)
-        case .changed: table.move(cell, by: recognizer.translation(in: table).y)
-        case .ended: table.endMoving(cell)
-        case .cancelled, .failed: table.cancelMoving(cell)
+        case .changed: table.move(cell, by: recognizer.translation(in: table).y + scrolled)
+        case .ended:
+            DragClock.release(self)
+            table.endMoving(cell)
+        case .cancelled, .failed:
+            DragClock.release(self)
+            table.cancelMoving(cell)
         default: break
         }
+    }
+
+    /// Scrolls the table while the row is held at its top or bottom; the row stays under the finger.
+    func advance(to time: TimeInterval) {
+        guard let cell, let table = cell.cell.placement?.table, table.table.movement?.cell === cell else { return DragClock.release(self) }
+        let moved = scroller.advance(to: time, table, at: recognizer.location(in: table)).dy
+        guard moved != 0 else { return }
+        scrolled += moved
+        table.move(cell, by: recognizer.translation(in: table).y + scrolled)
     }
 }
 

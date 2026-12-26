@@ -56,11 +56,14 @@ extension UIView {
     // MARK: Gesture recognizers
 
     /// The recognizers attached to the view, in the order they were added. Setting the list attaches
-    /// each one and detaches those left out.
+    /// each one and detaches those left out. The one that lifts text out of a field or text view is not listed.
     @objc var gestureRecognizers: [UIGestureRecognizer]? {
-        get { record.gestures.isEmpty ? nil : record.gestures }
+        get {
+            let listed = record.gestures.filter(\.isListed)
+            return listed.isEmpty ? nil : listed
+        }
         set {
-            for old in record.gestures where !(newValue ?? []).contains(where: { $0 === old }) { removeGestureRecognizer(old) }
+            for old in record.gestures where old.isListed && !(newValue ?? []).contains(where: { $0 === old }) { removeGestureRecognizer(old) }
             for added in newValue ?? [] { addGestureRecognizer(added) }
         }
     }
@@ -380,6 +383,7 @@ extension UIView {
         superview.willRemoveSubview(self)
         willMove(toSuperview: nil)
         if window != nil {
+            FocusMovement.leaving(self)
             resignFirstResponderWithin(self, in: window)
             moveSubtree(self, willMoveTo: nil)
         }
@@ -500,6 +504,7 @@ extension UIView {
         set {
             guard layer.isHidden != newValue else { return }
             layer.isHidden = newValue
+            if newValue { FocusMovement.leaving(self) }
             if let stack = superview as? UIStackView, stack.arrangedSubviews.contains(where: { $0 === self }) {
                 constraintsChanged(near: stack)
             }
@@ -620,6 +625,7 @@ extension UIView {
         oldSuperview?.willRemoveSubview(view)
         view.willMove(toSuperview: self)
         if oldWindow !== newWindow {
+            FocusMovement.leaving(view)
             resignFirstResponderWithin(view, in: oldWindow)
             moveSubtree(view, willMoveTo: newWindow)
         }

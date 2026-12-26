@@ -236,6 +236,8 @@ final class CollectionCellRecord {
     var selectedBackgroundView: UIView?
     /// Whether the collection view showing the cell is editing.
     var editing = false
+    /// Where the cell is in a drag, as `UICollectionViewCellDragState` numbers it.
+    var dragState = 0
     /// What the cell is in a list, and how deep its item is in an outline.
     var place = ListPlace()
     var level = 0

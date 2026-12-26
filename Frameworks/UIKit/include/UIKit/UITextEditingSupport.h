@@ -58,7 +58,7 @@ typedef NS_OPTIONS(NSInteger, UITextDragOptions) {
     /// The preview keeps the text's colors.
     UITextDragOptionsNone = 0,
     /// The preview drops the text's colors.
-    UITextDragOptionStripTextColorFromPreviews = (1 << 0),
+    UITextDragOptionStripTextColorFromPreviews NS_SWIFT_NAME(stripTextColorFromPreviews) = (1 << 0),
 } API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos);
 
 /// The pasting, dragging, sizing and state of a text field that sit outside its main interface.
@@ -77,7 +77,7 @@ typedef NS_OPTIONS(NSInteger, UITextDragOptions) {
 @property (nonatomic, readonly, getter=isTextDragActive) BOOL textDragActive API_AVAILABLE(ios(11.0));
 /// The object that shapes drags of the field's text; not retained.
 @property (nonatomic, weak, nullable) id<UITextDragDelegate> textDragDelegate API_AVAILABLE(ios(11.0));
-/// The interaction that drags text; none is installed here.
+/// The interaction that drags the selected text.
 @property (nonatomic, readonly, nullable) UIDragInteraction *textDragInteraction API_AVAILABLE(ios(11.0));
 /// How dragged text is previewed.
 @property (nonatomic) UITextDragOptions textDragOptions API_AVAILABLE(ios(11.0));
@@ -85,7 +85,7 @@ typedef NS_OPTIONS(NSInteger, UITextDragOptions) {
 @property (nonatomic, readonly, getter=isTextDropActive) BOOL textDropActive API_AVAILABLE(ios(11.0));
 /// The object that takes drops of text; not retained.
 @property (nonatomic, weak, nullable) id<UITextDropDelegate> textDropDelegate API_AVAILABLE(ios(11.0));
-/// The interaction that takes dropped text; none is installed here.
+/// The interaction that takes dropped text.
 @property (nonatomic, readonly, nullable) UIDropInteraction *textDropInteraction API_AVAILABLE(ios(11.0));
 @end
 
@@ -117,7 +117,7 @@ typedef NS_OPTIONS(NSInteger, UITextDragOptions) {
 @property (nonatomic, readonly, getter=isTextDragActive) BOOL textDragActive API_AVAILABLE(ios(11.0));
 /// The object that shapes drags of the view's text; not retained.
 @property (nonatomic, weak, nullable) id<UITextDragDelegate> textDragDelegate API_AVAILABLE(ios(11.0));
-/// The interaction that drags text; none is installed here.
+/// The interaction that drags the selected text.
 @property (nonatomic, readonly, nullable) UIDragInteraction *textDragInteraction API_AVAILABLE(ios(11.0));
 /// How dragged text is previewed.
 @property (nonatomic) UITextDragOptions textDragOptions API_AVAILABLE(ios(11.0));
@@ -125,7 +125,7 @@ typedef NS_OPTIONS(NSInteger, UITextDragOptions) {
 @property (nonatomic, readonly, getter=isTextDropActive) BOOL textDropActive API_AVAILABLE(ios(11.0));
 /// The object that takes drops of text; not retained.
 @property (nonatomic, weak, nullable) id<UITextDropDelegate> textDropDelegate API_AVAILABLE(ios(11.0));
-/// The interaction that takes dropped text; none is installed here.
+/// The interaction that takes dropped text.
 @property (nonatomic, readonly, nullable) UIDropInteraction *textDropInteraction API_AVAILABLE(ios(11.0));
 /// The formatting panel's configuration.
 @property (nonatomic, nullable, readwrite, copy) UITextFormattingViewControllerConfiguration *textFormattingConfiguration API_AVAILABLE(ios(18.0), visionos(26.0)) API_UNAVAILABLE(macCatalyst) API_UNAVAILABLE(watchos, tvos);

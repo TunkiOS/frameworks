@@ -142,8 +142,6 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0
 @end
 
 @interface UICollectionView (UIKitDeclared) <UISpringLoadedInteractionSupporting>
-@property (nonatomic, weak, nullable) id<UICollectionViewDragDelegate> dragDelegate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic, weak, nullable) id<UICollectionViewDropDelegate> dropDelegate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
 @interface UICollectionViewLayoutAttributes (UIKitDeclared) <UIDynamicItem>
@@ -153,11 +151,6 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0
 @end
 
 @interface UIDocument (UIKitDeclared) <UINavigationItemRenameDelegate, UIUserActivityRestoring>
-@end
-
-@interface UIFocusUpdateContext (UIKitDeclared)
-@property (nonatomic, weak, readonly, nullable) UIView *nextFocusedView;
-@property (nonatomic, weak, readonly, nullable) UIView *previouslyFocusedView;
 @end
 
 @interface UIImage (UIKitDeclared) <UIAccessibilityIdentification, UIItemProviderPresentationSizeProviding>
@@ -295,19 +288,10 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0
 @end
 
 @interface UITableView (UIKitDeclared) <NSCoding, UISpringLoadedInteractionSupporting>
-@property (nonatomic, weak, nullable) id<UITableViewDragDelegate> dragDelegate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic, weak, nullable) id<UITableViewDropDelegate> dropDelegate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @property (nonatomic, copy, nullable) UIVisualEffect *separatorEffect API_AVAILABLE(ios(8.0), macCatalyst(13.1));
 @end
 
 @interface UITableViewCell (UIKitDeclared) <NSCoding, UIGestureRecognizerDelegate>
-@end
-
-NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @interface UITextDropProposal : UIDropProposal <NSCopying>
-@property (nonatomic) UITextDropAction dropAction API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic) UITextDropPerformer dropPerformer API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic) UITextDropProgressMode dropProgressMode API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic) BOOL useFastSameViewOperations API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @end
 
 @interface UITextField (UIKitDeclared) <UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting, UITextDraggable, UITextDroppable, UITextPasteConfigurationSupporting>
@@ -325,6 +309,18 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UITextI
 @end
 
 @interface UITextView (UIKitDeclared) <NSTextViewportLayoutControllerDelegate, UIContentSizeCategoryAdjusting, UIFindInteractionDelegate, UILetterformAwareAdjusting, UITextDraggable, UITextDroppable, UITextPasteConfigurationSupporting, UITextSearching>
+@end
+
+@interface UIView (UIKitDeclared) <UIAccessibilityIdentification, UIDynamicItem, UIPopoverPresentationControllerSourceItem>
+@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@property (nonatomic) BOOL accessibilityIgnoresInvertColors API_AVAILABLE(ios(11.0), macCatalyst(13.1));
+@property (nonatomic, copy, readonly) NSString *appliedContentSizeCategoryLimitsDescription API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+@property (nonatomic, strong, nullable) UIView *maskView API_AVAILABLE(ios(8.0), macCatalyst(13.1));
+@property (nonatomic, copy, nullable) UIContentSizeCategory maximumContentSizeCategory API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+@property (nonatomic, copy, nullable) UIContentSizeCategory minimumContentSizeCategory API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+@end
+
+@interface UIViewController (UIKitDeclared) <NSExtensionRequestHandling, UIContentContainer>
 @end
 
 #pragma clang diagnostic pop

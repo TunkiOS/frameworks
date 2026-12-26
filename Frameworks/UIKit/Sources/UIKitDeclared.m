@@ -693,12 +693,6 @@ static const char UIKitDeclaredKey_UIButtonConfiguration_i_symbolContentTransiti
 @end
 
 @implementation UICollectionView (UIKitDeclared)
-static const char UIKitDeclaredKey_UICollectionView_i_dragDelegate;
-- (id<UICollectionViewDragDelegate>)dragDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_dragDelegate)).object; }
-- (void)setDragDelegate:(id<UICollectionViewDragDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_dragDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UICollectionView_i_dropDelegate;
-- (id<UICollectionViewDropDelegate>)dropDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_dropDelegate)).object; }
-- (void)setDropDelegate:(id<UICollectionViewDropDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UICollectionView_i_dropDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UICollectionViewLayoutAttributes (UIKitDeclared)
@@ -708,11 +702,6 @@ static const char UIKitDeclaredKey_UICollectionView_i_dropDelegate;
 @end
 
 @implementation UIDocument (UIKitDeclared)
-@end
-
-@implementation UIFocusUpdateContext (UIKitDeclared)
-- (UIView *)nextFocusedView { UIView * v; memset(&v, 0, sizeof v); return v; }
-- (UIView *)previouslyFocusedView { UIView * v; memset(&v, 0, sizeof v); return v; }
 @end
 
 @implementation UIImage (UIKitDeclared)
@@ -879,21 +868,12 @@ static const char UIKitDeclaredKey_UITabBarItem_i_springLoaded;
 @end
 
 @implementation UITableView (UIKitDeclared)
-static const char UIKitDeclaredKey_UITableView_i_dragDelegate;
-- (id<UITableViewDragDelegate>)dragDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_dragDelegate)).object; }
-- (void)setDragDelegate:(id<UITableViewDragDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_dragDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UITableView_i_dropDelegate;
-- (id<UITableViewDropDelegate>)dropDelegate { return ((UIKitDeclaredWeakBox *)objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_dropDelegate)).object; }
-- (void)setDropDelegate:(id<UITableViewDropDelegate>)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_dropDelegate, [UIKitDeclaredWeakBox boxFor:v], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_UITableView_i_separatorEffect;
 - (UIVisualEffect *)separatorEffect { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_separatorEffect); }
 - (void)setSeparatorEffect:(UIVisualEffect *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_separatorEffect, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 @end
 
 @implementation UITableViewCell (UIKitDeclared)
-@end
-
-@implementation UITextDropProposal
 @end
 
 @implementation UITextField (UIKitDeclared)

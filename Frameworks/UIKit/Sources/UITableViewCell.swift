@@ -378,6 +378,9 @@ final class CellRecord {
     var separatorInsetIsSet = false
     var focusStyle = UITableViewCell.FocusStyle.default
     var userInteractionEnabledWhileDragging = false
+    /// Where the cell is in a drag, as `UITableViewCellDragState` numbers it, and whether it took touches before it.
+    var dragState = 0
+    var touchesHeldByDrag: Bool?
     var textLabel: UILabel?
     var detailTextLabel: UILabel?
     var imageView: UIImageView?

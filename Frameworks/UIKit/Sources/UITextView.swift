@@ -293,6 +293,7 @@ extension UITextView {
     @objc public override func didMoveToWindow() {
         super.didMoveToWindow()
         if window != nil { textPointing.install() }
+        textDragging.install()
     }
 
     /// The text's width and height laid out in a container as wide as the size offered, with the insets.
@@ -767,7 +768,8 @@ extension UITextView {
         made.isEditable = { [weak self] in self?.textView.editable ?? false }
         made.shouldBegin = { [weak self] _ in self?.canBecomeFirstResponder ?? false }
         made.takesTap = { [weak self] in self?.textItems.tap(at: $0) ?? false }
-        made.takesHold = { [weak self] in self?.textItems.hold(at: $0) ?? false }
+        made.takesHold = { [weak self] in self?.textItems.hold(at: $0) ?? false || self?.textDragging.isOnDraggableText($0) ?? false }
+        made.startsDrag = { [weak self] in self?.textDragging.isOnDraggableText($0) ?? false }
         made.menuForRanges = { [weak self] ranges, suggested in
             guard let self, let delegate = self.delegate else { return nil }
             if #available(iOS 26.0, macCatalyst 26.0, *),

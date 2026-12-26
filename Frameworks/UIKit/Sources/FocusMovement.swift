@@ -37,42 +37,119 @@ enum FocusMovement {
             places.removeAll { $0.candidate.group != group || outside.contains($0.candidate.id) }
             target = FocusSearch.nearest(from: frame, excluding: ObjectIdentifier(origin), direction: direction, among: places.map(\.candidate))
         default:
+            // Tab leaves for another group.
             let rightToLeft = root.effectiveUserInterfaceLayoutDirection == .rightToLeft
             let groups = places.map(\.candidate)
             target = origin.map { FocusSearch.acrossGroups(from: group(of: $0), forward: direction == .next, among: groups, rightToLeft: rightToLeft) }
                 ?? FocusSearch.acrossGroups(from: nil, forward: direction == .next, among: groups, rightToLeft: rightToLeft)
         }
-        guard let place = places.first(where: { $0.candidate.id == target }) else {
+        guard var destination = places.first(where: { $0.candidate.id == target })?.item else {
             if let focused {
                 NotificationCenter.default.post(name: UIFocusSystem.movementDidFailNotification, object: system,
                                                 userInfo: [UIFocusSystem.focusUpdateContextUserInfoKey: context(from: focused, to: nil, heading: heading)])
             }
             return false
         }
+        // Tab into a list goes where the list prefers.
+        if !isArrow, let list = FocusTree.ancestors(of: destination).lazy.compactMap({ $0 as? any ListFocusing }).first, group(of: list) == group(of: destination),
+           origin.map({ !FocusTree.ancestors(of: $0).contains { $0 === list } }) ?? true {
+            destination = item(preferredBy: list) ?? destination
+        }
         // An environment that refuses the move has still dealt with the key.
-        _ = focus(place.item, in: system, heading: heading)
+        _ = focus(destination, in: system, heading: heading)
         return true
     }
 
     // MARK: Requests
 
     /// The item an environment leads to: that of its first preferred environment that has one, else the environment
-    /// itself when it can have focus, else the item inside it whose group asks for focus most, or that comes first.
-    static func item(preferredBy environment: any UIFocusEnvironment) -> (any UIFocusItem)? {
+    /// itself when it can have focus, else the item inside it whose group asks for focus most, or that comes first. When
+    /// that item is in a controller or a list inside the environment, the controller or list says where in it focus goes.
+    ///
+    /// After a transition, or when the focused item went away, a controller that restores focus leads to the item it
+    /// had focused last.
+    static func item(preferredBy environment: any UIFocusEnvironment, restoring: Bool = false) -> (any UIFocusItem)? {
         var seen: Set<ObjectIdentifier> = []
-        return item(preferredBy: environment, seen: &seen)
+        return item(preferredBy: environment, restoring: restoring, seen: &seen)
     }
 
-    private static func item(preferredBy environment: any UIFocusEnvironment, seen: inout Set<ObjectIdentifier>) -> (any UIFocusItem)? {
+    private static func item(preferredBy environment: any UIFocusEnvironment, restoring: Bool, seen: inout Set<ObjectIdentifier>) -> (any UIFocusItem)? {
         guard seen.insert(ObjectIdentifier(environment)).inserted else { return nil }
+        if let window = environment as? UIWindow, let presented = presented(in: window) {
+            return item(preferredBy: presented, restoring: restoring, seen: &seen)
+        }
+        if restoring, let controller = environment as? UIViewController, controller.restoresFocusAfterTransition,
+           let last = controller.focusValues.last?.item, isAvailable(last) { return last }
         for preferred in environment.preferredFocusEnvironments {
-            if let item = item(preferredBy: preferred, seen: &seen) { return item }
+            if let item = item(preferredBy: preferred, restoring: restoring, seen: &seen) { return item }
         }
         if let item = environment as? any UIFocusItem, isAvailable(item) { return item }
         guard let view = environment as? UIView ?? (environment as? UIViewController)?.viewIfLoaded else { return nil }
         let places = places(in: view, system: UIFocusSystem.__focusSystem(for: view))
         let first = FocusSearch.entry(of: places.map(\.candidate), rightToLeft: view.effectiveUserInterfaceLayoutDirection == .rightToLeft)
-        return places.first { $0.candidate.id == first }?.item
+        guard let item = places.first(where: { $0.candidate.id == first })?.item else { return nil }
+        let inside = FocusTree.ancestors(of: item).prefix { $0 !== environment }
+        if let inner = inside.last(where: { $0 is UIViewController || $0 is any ListFocusing }) as? any UIFocusEnvironment,
+           let better = self.item(preferredBy: inner, restoring: restoring, seen: &seen) { return better }
+        return item
+    }
+
+    /// The controller presented last over a window's root controller.
+    private static func presented(in window: UIWindow) -> UIViewController? {
+        var last: UIViewController?
+        while let next = (last ?? window.windowRecord.root)?.presentedViewController, next.viewIfLoaded?.window === window { last = next }
+        return last
+    }
+
+    // MARK: Moving on
+
+    /// Whether the focused item is a view or is inside it.
+    static func isFocused(inside view: UIView) -> Bool {
+        guard let focused = view.window?.windowScene?.focusSystem?.focusedItem else { return false }
+        return FocusTree.ancestors(of: focused).contains { $0 === view }
+    }
+
+    /// Notes that a view is leaving its window, or is hidden. If the focused item is in it, focus moves on at the
+    /// system's next update, to an item of the nearest environment around the view that has one.
+    static func leaving(_ view: UIView) {
+        guard let system = view.window?.windowScene?.focusSystem, let focused = system.focusedItem else { return }
+        let environments = FocusTree.ancestors(of: focused)
+        guard let index = environments.firstIndex(where: { $0 === view }) else { return }
+        let around = environments.dropFirst(index + 1)
+        if let list = around.first as? any ListFocusing, let path = list.focusPath(of: view) {
+            list.listFocus.lost = path
+            // The cell may come back at once for another row, which is not to have focus.
+            system.focused = nil
+        }
+        system.moveOn(around.compactMap { ($0 as? any UIFocusEnvironment).map { WeakFocusEnvironment($0) } })
+    }
+
+    /// Moves focus on from an item that went away. When there is nowhere to go, the next controller to appear is asked.
+    static func moveOn(around environments: [WeakFocusEnvironment], in system: UIFocusSystem) {
+        if let focused = system.focusedItem {
+            guard !isAvailable(focused) else { return }
+            system.focused = nil
+        }
+        let around = environments.compactMap(\.environment).filter { FocusTree.windowScene(of: $0) === system.scene }
+        defer { for case let list as any ListFocusing in around { list.listFocus.lost = nil } }
+        for environment in around {
+            // The list has its new cells once it is laid out.
+            if environment is any ListFocusing { (environment as? UIView)?.layoutIfNeeded() }
+            if let item = item(preferredBy: environment, restoring: true), focus(item, in: system, heading: []) { return }
+        }
+        system.isWaiting = true
+    }
+
+    /// Lets focus come to a controller that appeared, if the focused item went away with nothing to go to, or if the
+    /// controller covers it.
+    static func appeared(_ controller: UIViewController) {
+        guard let window = controller.viewIfLoaded?.window, let system = window.windowScene?.focusSystem,
+              KeyDelivery.topController(in: window) === controller else { return }
+        if system.focusedItem == nil {
+            if system.isWaiting { system.moveOn([WeakFocusEnvironment(controller)]) }
+        } else if let presented = presented(in: window), let view = presented.viewIfLoaded, !isFocused(inside: view) {
+            system.requestFocusUpdate(to: presented)
+        }
     }
 
     // MARK: Moving
@@ -83,6 +160,11 @@ enum FocusMovement {
     static func focus(_ item: any UIFocusItem, in system: UIFocusSystem, heading: UIFocusHeading) -> Bool {
         let previous = system.focusedItem
         guard previous !== item else { return true }
+        // An item scrolled out of a list has a cell once the list scrolls to it.
+        if let offscreen = item as? OffscreenCell {
+            guard let cell = offscreen.cell else { return false }
+            return focus(cell, in: system, heading: heading)
+        }
         let context = context(from: previous, to: item, heading: heading)
         var environments: [any UIFocusEnvironment] = []
         for environment in (previous.map { FocusTree.ancestors(of: $0) } ?? []) + FocusTree.ancestors(of: item) {
@@ -91,9 +173,16 @@ enum FocusMovement {
         }
         guard environments.allSatisfy({ $0.shouldUpdateFocus(in: context) }) else { return false }
         system.focused = item
+        system.isWaiting = false
         system.latestInGroup[group(of: item)] = WeakFocusItem(item)
         let coordinator = UIFocusAnimationCoordinator()
         for environment in environments { environment.didUpdateFocus(in: context, with: coordinator) }
+        for case let controller as UIViewController in FocusTree.ancestors(of: item) { controller.focusValues.last = WeakFocusItem(item) }
+        for cell in [previous, item] {
+            (cell as? UITableViewCell)?.setNeedsUpdate()
+            (cell as? UICollectionViewCell)?.setNeedsUpdate()
+        }
+        for case let list as any ListFocusing in environments { list.focusMoved(context) }
         NotificationCenter.default.post(name: UIFocusSystem.didUpdateNotification, object: system,
                                         userInfo: [UIFocusSystem.focusUpdateContextUserInfoKey: context, UIFocusSystem.animationCoordinatorUserInfoKey: coordinator])
         show(item)
@@ -204,6 +293,12 @@ enum FocusMovement {
                                                    group: group(of: view), isGuide: true)
                     found.append(Place(candidate: candidate, item: target))
                     break
+                }
+            }
+            // The arrows go on to cells that are scrolled out of sight.
+            if let list = view as? any ListFocusing, let origin, FocusTree.ancestors(of: origin).contains(where: { $0 === list }), let frame = frame(of: origin) {
+                for cell in list.offscreenCells(around: list.convert(frame, from: nil)) where cell.canBecomeFocused {
+                    add(cell, list.convert(cell.frame, to: nil))
                 }
             }
             guard let container = view.focusItemContainer else { return }

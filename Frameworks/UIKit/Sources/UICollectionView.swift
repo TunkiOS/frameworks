@@ -69,7 +69,10 @@ extension UICollectionView {
     /// Whether items can be dragged; kept, as dragging items is not written.
     @objc var dragInteractionEnabled: Bool {
         get { collection.dragInteractionEnabled }
-        set { collection.dragInteractionEnabled = newValue }
+        set {
+            collection.dragInteractionEnabled = newValue
+            collection.dragging?.drag?.isEnabled = newValue
+        }
     }
 
     /// What shows the menus the delegate gives; nil until the delegate is one that does.
@@ -225,15 +228,17 @@ extension UICollectionView {
     // MARK: Data
 
     /// Whether changes are waiting for a drop; never here.
-    @objc var hasUncommittedUpdates: Bool { false }
+    @objc var hasUncommittedUpdates: Bool { !collection.placeholders.isEmpty }
 
     /// Asks the data source for everything again; the selection is cleared.
     @objc func reloadData() {
         // Observed on Mac Catalyst 27.0: reloading clears the selection (runCollectionViewTests checks it).
         collection.selection.removeAll()
         collection.prefetch.reset()
+        forgetPlaceholders()
         collectionViewLayout.moveMeasurements { _ in nil }
         for (path, cell) in collection.visibleCells { retire(cell, at: path) }
+        letGoOfHeldCell()
         collection.visibleCells.removeAll()
         retireSupplementaryViews()
         collection.counts = nil
@@ -267,14 +272,14 @@ extension UICollectionView {
     /// The number of items in a section; 0 for a section that does not exist.
     @objc(numberOfItemsInSection:) func numberOfItems(inSection section: Int) -> Int {
         let counts = counts
-        return counts.indices.contains(section) ? counts[section] : 0
+        return counts.indices.contains(section) ? counts[section] + collection.placeholders.count(in: section) : 0
     }
 
     /// The layout's attributes for an item.
     @objc(layoutAttributesForItemAtIndexPath:)
     func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
         prepareLayoutIfNeeded()
-        return collectionViewLayout.layoutAttributesForItem(at: indexPath)
+        return collectionViewLayout.layoutAttributesForItem(at: placeInLayout(indexPath))
     }
 
     /// The layout's attributes for a supplementary element.
@@ -290,7 +295,7 @@ extension UICollectionView {
         let probe = CGRect(x: point.x - 0.5, y: point.y - 0.5, width: 1, height: 1)
         let found = (collectionViewLayout.layoutAttributesForElements(in: probe) ?? [])
             .filter { $0.representedElementCategory == .cell && !$0.isHidden && $0.frame.contains(point) }
-        return found.map { RowPath($0.indexPath) }.min().map(IndexPath.init)
+        return found.compactMap { itemPath(at: RowPath($0.indexPath)) }.min().map(IndexPath.init)
     }
 
     /// The item a visible cell shows.
@@ -429,35 +434,35 @@ extension UICollectionView {
 
     // MARK: Focus and editing
 
-    /// Whether focus goes back to the last focused item; kept.
+    /// Whether focus goes back to the last focused item when it comes back to the view.
     @objc var remembersLastFocusedIndexPath: Bool {
         get { collection.remembersLastFocusedIndexPath }
         set { collection.remembersLastFocusedIndexPath = newValue }
     }
 
-    /// Whether focusing an item selects it; kept.
+    /// Whether focusing an item selects it, where the delegate does not say.
     @objc var selectionFollowsFocus: Bool {
         get { collection.selectionFollowsFocus }
         set { collection.selectionFollowsFocus = newValue }
     }
 
-    /// Whether items can take focus; kept.
+    /// Whether items can take focus, where the delegate does not say.
     @objc var allowsFocus: Bool {
         get { collection.allowsFocus }
         set { collection.allowsFocus = newValue }
     }
 
-    /// Whether items can take focus while editing; kept.
+    /// Whether items can take focus while editing, where the delegate does not say.
     @objc var allowsFocusDuringEditing: Bool {
         get { collection.allowsFocusDuringEditing }
         set { collection.allowsFocusDuringEditing = newValue }
     }
 
     /// Whether a drag is under way; never.
-    @objc var hasActiveDrag: Bool { false }
+    @objc var hasActiveDrag: Bool { collection.dragging?.isDragging ?? false }
 
     /// Whether a drop is under way; never.
-    @objc var hasActiveDrop: Bool { false }
+    @objc var hasActiveDrop: Bool { collection.dragging?.isDropping ?? false }
 
     /// The getter of `editing`, under the name the header gives it.
     @objc(isEditing) final func editingGetter() -> Bool { collection.editing }
@@ -527,6 +532,16 @@ extension UICollectionView {
         return (0..<max(sections, 0)).map { max(dataSource.collectionView(self, numberOfItemsInSection: $0), 0) }
     }
 
+    /// Where the layout has an item of the data source, counting the placeholders before it.
+    @nonobjc func placeInLayout(_ indexPath: IndexPath) -> IndexPath {
+        collection.placeholders.isEmpty || indexPath.count != 2 ? indexPath : IndexPath(collection.placeholders.place(ofRow: RowPath(indexPath)))
+    }
+
+    /// The data source's item at a place of the layout; nil for a placeholder's.
+    @nonobjc func itemPath(at place: RowPath) -> RowPath? {
+        collection.placeholders.isEmpty ? place : collection.placeholders.row(at: place)
+    }
+
     @nonobjc func adopt(_ layout: UICollectionViewLayout) {
         collection.layout = layout
         layout.layoutState.collectionView = self
@@ -592,6 +607,7 @@ extension UICollectionView {
 
     @nonobjc func retire(_ cell: UICollectionViewCell, at path: RowPath) {
         collection.swipes?.retire(cell)
+        cell.setDragState(0)
         collection.remeasured.remove(ObjectIdentifier(cell))
         enqueue(cell)
         collectionDelegate?.collectionView?(self, didEndDisplaying: cell, forItemAt: IndexPath(path))
@@ -620,7 +636,7 @@ extension UICollectionView {
         // The item kept in place as the ones above it take their sizes.
         let kept = contentOffset.y > -adjustedContentInset.top || contentOffset.x > -adjustedContentInset.left
             ? collection.visibleCells.filter { bounds.intersects($0.value.frame) }.keys.min() : nil
-        let origin = kept.flatMap { collectionViewLayout.layoutAttributesForItem(at: IndexPath($0))?.frame.origin }
+        let origin = kept.flatMap { collectionViewLayout.layoutAttributesForItem(at: placeInLayout(IndexPath($0)))?.frame.origin }
         // Cells that size themselves have the layout done again, with one more to show perhaps.
         var passes = 0
         while layOutVisibleElements(), passes < 20 {
@@ -636,18 +652,23 @@ extension UICollectionView {
     @nonobjc private func layOutVisibleElements() -> Bool {
         let elements = collectionViewLayout.layoutAttributesForElements(in: bounds) ?? []
         var cells: [RowPath: UICollectionViewLayoutAttributes] = [:]
+        var placeholders: [ObjectIdentifier: UICollectionViewLayoutAttributes] = [:]
         var supplementary: [SupplementaryKey: UICollectionViewLayoutAttributes] = [:]
         var decorations: [SupplementaryKey: UICollectionViewLayoutAttributes] = [:]
         for attributes in elements {
             let key = SupplementaryKey(kind: attributes.representedElementKind ?? "", indexPath: attributes.indexPath)
             switch attributes.representedElementCategory {
-            case .cell: cells[RowPath(attributes.indexPath)] = attributes
+            case .cell:
+                let place = RowPath(attributes.indexPath)
+                if let path = itemPath(at: place) { cells[path] = attributes }
+                else if let placeholder = collection.placeholders.placeholder(at: place) { placeholders[placeholder] = attributes }
             case .supplementaryView: supplementary[key] = attributes
             case .decorationView: decorations[key] = attributes
             @unknown default: break
             }
         }
         var changed = layOutCells(cells)
+        layOutPlaceholders(placeholders)
         if layOutSupplementaryViews(supplementary) { changed = true }
         layOutDecorations(decorations)
         return changed
@@ -681,8 +702,14 @@ extension UICollectionView {
         var changed = false
         for (path, cell) in collection.visibleCells where wanted[path] == nil {
             collection.visibleCells[path] = nil
-            retire(cell, at: path)
+            // The cell with focus stays in the view, though no longer on show.
+            if holdForFocus(cell, at: path) {
+                collectionDelegate?.collectionView?(self, didEndDisplaying: cell, forItemAt: IndexPath(path))
+            } else {
+                retire(cell, at: path)
+            }
         }
+        if let held = collection.listFocus.held, let frame = focusFrame(at: held.path) { held.cell.frame = frame }
         for (path, laidOut) in wanted.sorted(by: { $0.key < $1.key }) {
             var attributes = laidOut
             if let movement = collection.movement, movement.current == path {
@@ -697,9 +724,11 @@ extension UICollectionView {
             }
             guard let dataSource else { break }
             let indexPath = IndexPath(path)
-            let cell = dataSource.collectionView(self, cellForItemAt: indexPath)
+            let held = takeHeldCell(at: path) as? UICollectionViewCell
+            let cell = held ?? dataSource.collectionView(self, cellForItemAt: indexPath)
             cell.apply(attributes)
             place(cell, at: path)
+            if let dragging = collection.dragging { cell.setDragState(dragging.state(of: path)) }
             // Cells that size themselves tell the layout, which may lay out again with their sizes.
             if measure(cell, attributes) { changed = true }
             let selected = collection.selection.contains(path)
@@ -846,7 +875,12 @@ extension UICollectionView {
         collection.visibleCells = moved
         collection.selection = collection.selection.compactMap { map[$0] }
         collection.prefetch.reset()
-        collectionViewLayout.moveMeasurements { update.reloadedRows.contains($0) ? nil : map[$0] }
+        let placeholders = collection.placeholders
+        collection.placeholders.apply(update, before: before, after: after)
+        for key in Array(collection.placeholderContexts.keys) where collection.placeholders.path(before: key) == nil { forgetPlaceholder(key) }
+        moveMeasurements(from: placeholders) { update.reloadedRows.contains($0) ? nil : map[$0] }
+        collection.dragging?.follow(map)
+        moveFocusPaths { map[$0] }
         retireSupplementaryViews()
         collection.counts = after
         invalidateLayoutState()
@@ -861,24 +895,35 @@ extension UICollectionView {
             return
         }
         if let path = indexPathForItem(at: point), collection.visibleCells[RowPath(path)]?._compatTakesTap() == true { return }
-        let allowed = collection.editing ? collection.allowsSelectionDuringEditing : collection.allowsSelection
-        guard allowed, let indexPath = indexPathForItem(at: point) else { return }
-        let path = RowPath(indexPath)
-        let delegate = collectionDelegate
-        guard delegate?.collectionView?(self, shouldHighlightItemAt: indexPath) ?? true else { return }
-        collection.visibleCells[path]?.isHighlighted = true
-        delegate?.collectionView?(self, didHighlightItemAt: indexPath)
-        collection.visibleCells[path]?.isHighlighted = false
-        delegate?.collectionView?(self, didUnhighlightItemAt: indexPath)
+        guard let indexPath = indexPathForItem(at: point) else { return }
+        choose(RowPath(indexPath), by: .action)
+    }
 
-        if currentlyAllowsMultipleSelection && collection.selection.contains(path) {
+    /// Selects an item the user chose, or deselects a selected one when several can be selected, asking and telling
+    /// the delegate, and then performs its primary action if the user asked for that. An item that focus moved to is
+    /// selected alone.
+    @nonobjc func choose(_ path: RowPath, by choice: ListChoice) {
+        let allowed = collection.editing ? collection.allowsSelectionDuringEditing : collection.allowsSelection
+        guard allowed else { return }
+        let indexPath = IndexPath(path)
+        let delegate = collectionDelegate
+        // Nothing is pressed when focus moves.
+        if choice != .focus {
+            guard delegate?.collectionView?(self, shouldHighlightItemAt: indexPath) ?? true else { return }
+            collection.visibleCells[path]?.isHighlighted = true
+            delegate?.collectionView?(self, didHighlightItemAt: indexPath)
+            collection.visibleCells[path]?.isHighlighted = false
+            delegate?.collectionView?(self, didUnhighlightItemAt: indexPath)
+        }
+
+        if choice != .focus && currentlyAllowsMultipleSelection && collection.selection.contains(path) {
             guard delegate?.collectionView?(self, shouldDeselectItemAt: indexPath) ?? true else { return }
             deselect(path)
             delegate?.collectionView?(self, didDeselectItemAt: indexPath)
             return
         }
         guard delegate?.collectionView?(self, shouldSelectItemAt: indexPath) ?? true else { return }
-        if !currentlyAllowsMultipleSelection {
+        if !currentlyAllowsMultipleSelection || choice == .focus {
             for old in collection.selection where old != path {
                 deselect(old)
                 delegate?.collectionView?(self, didDeselectItemAt: IndexPath(old))
@@ -886,6 +931,9 @@ extension UICollectionView {
         }
         select(path)
         delegate?.collectionView?(self, didSelectItemAt: indexPath)
+        if choice == .action, delegate?.collectionView?(self, canPerformPrimaryActionForItemAt: indexPath) ?? !collection.editing {
+            delegate?.collectionView?(self, performPrimaryActionForItemAt: indexPath)
+        }
     }
 }
 
@@ -940,10 +988,18 @@ final class CollectionRecord {
     var prefetchingEnabled = true
     var springLoading: ListSpringLoading?
     var dragInteractionEnabled = true
+    weak var dragDelegate: (any UICollectionViewDragDelegate)?
+    weak var dropDelegate: (any UICollectionViewDropDelegate)?
+    var dragging: ListDragController?
+    /// The placeholders of dropped items, by the context that stands for each, and their cells.
+    var placeholders = ListPlaceholders<ObjectIdentifier>()
+    var placeholderContexts: [ObjectIdentifier: CollectionPlaceholderContext] = [:]
+    var placeholderCells: [ObjectIdentifier: UICollectionViewCell] = [:]
     var reorderingCadence = UICollectionView.ReorderingCadence.immediate
     var selfSizingInvalidation = UICollectionView.SelfSizingInvalidation.enabled
     var backgroundView: UIView?
     var remembersLastFocusedIndexPath = false
+    let listFocus = ListFocusRecord()
     var selectionFollowsFocus = false
     var allowsFocus = true
     var allowsFocusDuringEditing = false

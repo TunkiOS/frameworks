@@ -335,16 +335,18 @@ extension UITableView {
     }
 
     /// Whether changes are waiting for a drop; never here.
-    @objc var hasUncommittedUpdates: Bool { false }
+    @objc var hasUncommittedUpdates: Bool { !table.placeholders.isEmpty }
 
     /// Asks the data source for everything again; the selection is cleared.
     @objc func reloadData() {
         table.movement = nil
+        forgetPlaceholders()
         // Observed on Mac Catalyst 27.0: reloading clears the selection (runTableViewTests checks it).
         table.selection.removeAll()
         for (path, cell) in table.visibleCells {
             retire(cell, at: path)
         }
+        letGoOfHeldCell()
         table.visibleCells.removeAll()
         retireSupplementaryViews()
         table.layout = nil
@@ -592,34 +594,37 @@ extension UITableView {
 
     // MARK: Focus and drag
 
-    /// Whether focus goes back to the last focused row; kept.
+    /// Whether focus goes back to the last focused row when it comes back to the table.
     @objc var remembersLastFocusedIndexPath: Bool {
         get { table.remembersLastFocusedIndexPath }
         set { table.remembersLastFocusedIndexPath = newValue }
     }
 
-    /// Whether focusing a row selects it; kept.
+    /// Whether focusing a row selects it, where the delegate does not say.
     @objc var selectionFollowsFocus: Bool {
         get { table.selectionFollowsFocus }
         set { table.selectionFollowsFocus = newValue }
     }
 
-    /// Whether rows can take focus; kept.
+    /// Whether rows can take focus, where the delegate does not say.
     @objc var allowsFocus: Bool {
         get { table.allowsFocus }
         set { table.allowsFocus = newValue }
     }
 
-    /// Whether rows can take focus while editing; kept.
+    /// Whether rows can take focus while editing, where the delegate does not say.
     @objc var allowsFocusDuringEditing: Bool {
         get { table.allowsFocusDuringEditing }
         set { table.allowsFocusDuringEditing = newValue }
     }
 
-    /// Whether rows can be dragged; kept, as dragging rows is not written.
+    /// Whether rows can be dragged, when there is a drag delegate; YES by default.
     @objc var dragInteractionEnabled: Bool {
         get { table.dragInteractionEnabled }
-        set { table.dragInteractionEnabled = newValue }
+        set {
+            table.dragInteractionEnabled = newValue
+            table.dragging?.drag?.isEnabled = newValue
+        }
     }
 
     /// What shows the menus the delegate gives; nil until the delegate is one that does.
@@ -635,11 +640,11 @@ extension UITableView {
         }
     }
 
-    /// Whether a drag is under way; never.
-    @objc var hasActiveDrag: Bool { false }
+    /// Whether rows of the table are being dragged.
+    @objc var hasActiveDrag: Bool { table.dragging?.isDragging ?? false }
 
-    /// Whether a drop is under way; never.
-    @objc var hasActiveDrop: Bool { false }
+    /// Whether a drag the table takes is over it, or being dropped on it.
+    @objc var hasActiveDrop: Bool { table.dragging?.isDropping ?? false }
 
     /// Which elements hug their content; kept.
     @objc var contentHuggingElements: UITableView.ContentHuggingElements {
@@ -725,10 +730,12 @@ extension UITableView {
             sections.append(TableLayout.Section(headerHeight: header, rowHeights: heights, footerHeight: footer))
         }
         let padding = table.sectionHeaderTopPadding >= 0 ? table.sectionHeaderTopPadding : TableMetrics.plainHeaderTopPadding
-        return TableLayout.styled(style, width: bounds.width, sections: sections,
-                                  tableHeaderHeight: table.tableHeaderView?.frame.height ?? 0,
-                                  tableFooterHeight: table.tableFooterView?.frame.height ?? 0,
-                                  headerTopPadding: padding)
+        var layout = TableLayout.styled(style, width: bounds.width, sections: sections,
+                                        tableHeaderHeight: table.tableHeaderView?.frame.height ?? 0,
+                                        tableFooterHeight: table.tableFooterView?.frame.height ?? 0,
+                                        headerTopPadding: padding)
+        makeRoom(in: &layout)
+        return layout
     }
 
     /// Records a change, applying it at once when no batch is open.
@@ -770,6 +777,13 @@ extension UITableView {
         }
         table.visibleCells = moved
         table.selection = table.selection.compactMap { map[$0] }
+        table.placeholders.apply(update, before: before, after: after)
+        for (key, cell) in table.placeholderCells where table.placeholders.path(before: key) == nil {
+            cell.removeFromSuperview()
+            table.placeholderCells[key] = nil
+        }
+        table.dragging?.follow(map)
+        moveFocusPaths { map[$0] }
         table.prefetch.reset()
         table.indexIsCurrent = false
         // Heights are asked for again, the last ones standing in for rows that are not shown.
@@ -786,6 +800,7 @@ extension UITableView {
     /// Takes a cell off the table into its reuse queue and tells the delegate.
     @nonobjc func retire(_ cell: UITableViewCell, at path: RowPath) {
         table.swipes?.retire(cell)
+        cell.setDragState(0)
         cell.removeFromSuperview()
         if let identifier = cell.reuseIdentifier {
             table.reusableCells[identifier, default: []].append(cell)
@@ -863,11 +878,21 @@ extension UITableView {
             table.swipes?.close(animated: true)
             return
         }
+        guard let row = tableLayout.row(at: point) else { return }
+        choose(row, by: .action)
+    }
+
+    /// Selects a row the user chose, or deselects a selected one when several can be selected, asking and telling the
+    /// delegate, and then performs its primary action if the user asked for that. A row that focus moved to is
+    /// selected alone.
+    @nonobjc func choose(_ row: RowPath, by choice: ListChoice) {
         let allowed = table.editing ? table.allowsSelectionDuringEditing : table.allowsSelection
-        guard allowed, let row = tableLayout.row(at: point) else { return }
+        guard allowed else { return }
         let delegate = tableDelegate
         var indexPath = IndexPath(row)
-        if delegate?.tableView?(self, shouldHighlightRowAt: indexPath) ?? true {
+        if choice == .focus {
+            // Nothing is pressed when focus moves.
+        } else if delegate?.tableView?(self, shouldHighlightRowAt: indexPath) ?? true {
             table.visibleCells[row]?.setHighlighted(true, animated: false)
             delegate?.tableView?(self, didHighlightRowAt: indexPath)
             table.visibleCells[row]?.setHighlighted(false, animated: false)
@@ -876,7 +901,7 @@ extension UITableView {
             return
         }
         var changed = false
-        if currentlyAllowsMultipleSelection && table.selection.contains(row) {
+        if choice != .focus && currentlyAllowsMultipleSelection && table.selection.contains(row) {
             if let target = willDeselect(indexPath) {
                 deselect(RowPath(target), animated: false)
                 delegate?.tableView?(self, didDeselectRowAt: target)
@@ -886,7 +911,7 @@ extension UITableView {
             guard let chosen = willSelect(indexPath) else { return }
             indexPath = chosen
             let target = RowPath(chosen)
-            if !currentlyAllowsMultipleSelection {
+            if !currentlyAllowsMultipleSelection || choice == .focus {
                 for old in table.selection where old != target {
                     guard let deselecting = willDeselect(IndexPath(old)) else { continue }
                     deselect(RowPath(deselecting), animated: false)
@@ -896,6 +921,9 @@ extension UITableView {
             select(target, animated: false)
             delegate?.tableView?(self, didSelectRowAt: indexPath)
             changed = true
+            if choice == .action, delegate?.tableView?(self, canPerformPrimaryActionForRowAt: indexPath) ?? !table.editing {
+                delegate?.tableView?(self, performPrimaryActionForRowAt: indexPath)
+            }
         }
         if changed {
             NotificationCenter.default.post(name: UITableView.selectionDidChangeNotification, object: self)
@@ -982,11 +1010,18 @@ final class TableRecord {
     var sectionIndexBackgroundColor: UIColor?
     var sectionIndexTrackingBackgroundColor: UIColor?
     var remembersLastFocusedIndexPath = false
+    let listFocus = ListFocusRecord()
     var selectionFollowsFocus = false
     var allowsFocus = true
     var allowsFocusDuringEditing = false
     var springLoading: ListSpringLoading?
     var dragInteractionEnabled = true
+    weak var dragDelegate: (any UITableViewDragDelegate)?
+    weak var dropDelegate: (any UITableViewDropDelegate)?
+    var dragging: ListDragController?
+    /// The placeholders of dropped items, by the context that stands for each, and their cells.
+    var placeholders = ListPlaceholders<ObjectIdentifier>()
+    var placeholderCells: [ObjectIdentifier: UITableViewCell] = [:]
     var contentHuggingElements = UITableView.ContentHuggingElements(rawValue: 0)
 
     var layout: TableLayout?

@@ -53,8 +53,9 @@ API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, nullable, readonly) __kindof UIView *view;
 
 /// Starts a drag at the location, in the view's coordinates, with the items
-/// the delegate gives; NO when disabled, in no view, already dragging or
-/// given no items. A platform layer calls this when a touch lifts items.
+/// the delegate gives, without lifting them first; NO when disabled, in no
+/// view, already dragging or given no items. A touch on the view needs none
+/// of these: held long enough, it lifts, drags and drops the items.
 - (BOOL)_compatBeginDragAtLocation:(CGPoint)location;
 /// Moves the drag to the location, in the window's coordinates, telling the
 /// drop interactions under it; NO when there is no drag.
@@ -75,9 +76,9 @@ API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR
 - (NSArray<UIDragItem *> *)dragInteraction:(UIDragInteraction *)interaction itemsForBeginningSession:(id<UIDragSession>)session;
 @optional
 /// The preview an item lifts with; nil for none.
-- (nullable UITargetedDragPreview *)dragInteraction:(UIDragInteraction *)interaction previewForLiftingItem:(UIDragItem *)item session:(id<UIDragSession>)session;
+- (nullable UITargetedDragPreview *)dragInteraction:(UIDragInteraction *)interaction previewForLiftingItem:(UIDragItem *)item session:(id<UIDragSession>)session NS_SWIFT_NAME(dragInteraction(_:previewForLifting:session:));
 /// Lets the delegate add animations to the lift.
-- (void)dragInteraction:(UIDragInteraction *)interaction willAnimateLiftWithAnimator:(id<UIDragAnimating>)animator session:(id<UIDragSession>)session;
+- (void)dragInteraction:(UIDragInteraction *)interaction willAnimateLiftWithAnimator:(id<UIDragAnimating>)animator session:(id<UIDragSession>)session NS_SWIFT_NAME(dragInteraction(_:willAnimateLiftWith:session:));
 /// The drag is about to begin.
 - (void)dragInteraction:(UIDragInteraction *)interaction sessionWillBegin:(id<UIDragSession>)session;
 /// Whether the items may be moved; YES when not implemented.
@@ -103,7 +104,7 @@ API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR
 /// The preview an item returns with when the drag is called off; nil for none.
 - (nullable UITargetedDragPreview *)dragInteraction:(UIDragInteraction *)interaction previewForCancellingItem:(UIDragItem *)item withDefault:(UITargetedDragPreview *)defaultPreview;
 /// Lets the delegate add animations to an item's return.
-- (void)dragInteraction:(UIDragInteraction *)interaction item:(UIDragItem *)item willAnimateCancelWithAnimator:(id<UIDragAnimating>)animator;
+- (void)dragInteraction:(UIDragInteraction *)interaction item:(UIDragItem *)item willAnimateCancelWithAnimator:(id<UIDragAnimating>)animator NS_SWIFT_NAME(dragInteraction(_:item:willAnimateCancelWith:));
 @end
 
 NS_ASSUME_NONNULL_END

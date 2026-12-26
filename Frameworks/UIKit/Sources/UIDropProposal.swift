@@ -45,6 +45,14 @@ extension UIDropProposal {
     @nonobjc func makeCopy() -> UIDropProposal {
         if self is UICollectionViewDropProposal { return UICollectionViewDropProposal(operation: operation) }
         if self is UITableViewDropProposal { return UITableViewDropProposal(operation: operation) }
+        if let text = self as? UITextDropProposal {
+            let copy = UITextDropProposal(operation: operation)
+            copy.dropAction = text.dropAction
+            copy.dropProgressMode = text.dropProgressMode
+            copy.useFastSameViewOperations = text.useFastSameViewOperations
+            copy.dropPerformer = text.dropPerformer
+            return copy
+        }
         return UIDropProposal(operation: operation)
     }
 }
@@ -131,4 +139,23 @@ extension UITableViewPlaceholder {
 extension UITableViewDropPlaceholder {
     /// A block that gives the drop preview's parameters; nil by default.
     @objc var previewParametersProvider: ((UITableViewCell) -> UIDragPreviewParameters?)?
+}
+
+@objc @implementation
+extension UITextDropProposal {
+    /// A proposal of an operation that needs a precise point, unlike other proposals.
+    @objc(initWithDropOperation:) override init(operation: UIDropOperation) {
+        super.init(operation: operation)
+        isPrecise = true
+    }
+
+    /// Where the text goes; an insertion at first.
+    @objc var dropAction = UITextDropProposal.Action.insert
+    /// What is shown while it loads; the system's progress view at first.
+    @objc var dropProgressMode = UITextDropProposal.ProgressMode.system
+    /// Whether text dropped on its own view is moved without loading it or asking the delegates; YES at first.
+    /// QUIRK: YES, observed with a new proposal on Mac Catalyst 27.0, pinned by runTextDropTests.
+    @objc var useFastSameViewOperations = true
+    /// Who puts the text in; the view at first.
+    @objc var dropPerformer = UITextDropProposal.Performer.view
 }

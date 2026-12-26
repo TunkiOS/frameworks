@@ -202,7 +202,7 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, weak, nullable) id<UICollectionViewDataSourcePrefetching> prefetchDataSource API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
 /// Whether items are prefetched; YES by default.
 @property (nonatomic, getter=isPrefetchingEnabled) BOOL prefetchingEnabled API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(watchos);
-/// Whether items can be dragged; kept.
+/// Whether items can be dragged, when there is a drag delegate; YES by default.
 @property (nonatomic) BOOL dragInteractionEnabled API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 /// Whether a drag from elsewhere held over an item highlights and then selects it; NO by default.
 @property (nonatomic, assign, getter=isSpringLoaded) BOOL springLoaded API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
@@ -235,7 +235,7 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// Deselects an item; the delegate is not told.
 - (void)deselectItemAtIndexPath:(NSIndexPath *)indexPath animated:(BOOL)animated;
 
-/// Whether changes are waiting for a drop; never here.
+/// Whether placeholders of dropped items are waiting for their data.
 @property (nonatomic, readonly) BOOL hasUncommittedUpdates API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos);
 /// Asks the data source for everything again.
 - (void)reloadData;
@@ -294,17 +294,17 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// Applies the changes the block makes as one batch, then calls the completion with YES.
 - (void)performBatchUpdates:(void (^ _Nullable)(void))updates completion:(void (^ _Nullable)(BOOL finished))completion NS_SWIFT_DISABLE_ASYNC;
 
-/// Whether focus goes back to the last focused item; kept.
+/// Whether focus goes back to the last focused item when it comes back to the view.
 @property (nonatomic) BOOL remembersLastFocusedIndexPath API_AVAILABLE(ios(9.0));
-/// Whether focusing an item selects it; kept.
+/// Whether focusing an item selects it, where the delegate does not say.
 @property (nonatomic) BOOL selectionFollowsFocus API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos, tvos);
-/// Whether items can take focus; kept.
+/// Whether items can take focus, where the delegate does not say.
 @property (nonatomic) BOOL allowsFocus API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
-/// Whether items can take focus while editing; kept.
+/// Whether items can take focus while editing, where the delegate does not say.
 @property (nonatomic) BOOL allowsFocusDuringEditing API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
-/// Whether a drag is under way; never.
+/// Whether items of the view are being dragged.
 @property (nonatomic, readonly) BOOL hasActiveDrag API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
-/// Whether a drop is under way; never.
+/// Whether a drag that the drop delegate takes is over the view, or is being dropped on it.
 @property (nonatomic, readonly) BOOL hasActiveDrop API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 /// Whether the collection view is editing.
 @property (nonatomic, getter=isEditing) BOOL editing API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos);
@@ -313,6 +313,15 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// Whether several items can be selected while editing.
 @property (nonatomic) BOOL allowsMultipleSelectionDuringEditing API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos);
 
+@end
+
+@protocol UICollectionViewDragDelegate, UICollectionViewDropDelegate;
+
+@interface UICollectionView (UICollectionViewDragAndDrop)
+/// The object that gives the items to drag; not retained. The view's items can be dragged while there is one.
+@property (nonatomic, weak, nullable) id<UICollectionViewDragDelegate> dragDelegate API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
+/// The object that takes dropped items; not retained. The view can be dropped on while there is one.
+@property (nonatomic, weak, nullable) id<UICollectionViewDropDelegate> dropDelegate API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 @end
 
 NS_ASSUME_NONNULL_END

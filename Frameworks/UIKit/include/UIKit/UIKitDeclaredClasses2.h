@@ -5,18 +5,6 @@
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wnullability-completeness"
 
-@interface UIView (UIKitDeclared) <UIAccessibilityIdentification, UIDynamicItem, UIPopoverPresentationControllerSourceItem>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
-@property (nonatomic) BOOL accessibilityIgnoresInvertColors API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic, copy, readonly) NSString *appliedContentSizeCategoryLimitsDescription API_AVAILABLE(ios(15.0), macCatalyst(15.0));
-@property (nonatomic, strong, nullable) UIView *maskView API_AVAILABLE(ios(8.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) UIContentSizeCategory maximumContentSizeCategory API_AVAILABLE(ios(15.0), macCatalyst(15.0));
-@property (nonatomic, copy, nullable) UIContentSizeCategory minimumContentSizeCategory API_AVAILABLE(ios(15.0), macCatalyst(15.0));
-@end
-
-@interface UIViewController (UIKitDeclared) <NSExtensionRequestHandling, UIContentContainer>
-@end
-
 @interface UIWindow (UIKitDeclared)
 @property (nonatomic, strong, readonly) UILayoutGuide<UILayoutGuideAspectFitting> *safeAreaAspectFitLayoutGuide API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @end

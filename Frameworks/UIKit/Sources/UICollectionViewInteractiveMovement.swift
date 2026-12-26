@@ -7,6 +7,23 @@ struct CollectionMovement {
     var original: RowPath
     var current: RowPath
     var position: CGPoint
+    /// Scrolls the view while the item is held at its edge.
+    let scroller: CollectionMovementScroller
+}
+
+/// Scrolls a collection view under an item that is held at its edge; the item stays under the finger.
+final class CollectionMovementScroller: HeldByTouch {
+    private weak var view: UICollectionView?
+    private let scroller = EdgeScroller()
+
+    init(_ view: UICollectionView) { self.view = view }
+
+    func advance(to time: TimeInterval) {
+        guard let view, let movement = view.collection.movement, movement.scroller === self else { return DragClock.release(self) }
+        let moved = scroller.advance(to: time, view, at: movement.position)
+        guard moved != .zero else { return }
+        view.updateInteractiveMovementTargetPosition(CGPoint(x: movement.position.x + moved.dx, y: movement.position.y + moved.dy))
+    }
 }
 
 /// A change of layout the caller moves along.
@@ -30,7 +47,9 @@ extension UICollectionView {
         else { return false }
         let path = RowPath(indexPath)
         let center = collectionViewLayout.layoutAttributesForItem(at: indexPath)?.center ?? .zero
-        collection.movement = CollectionMovement(original: path, current: path, position: center)
+        let scroller = CollectionMovementScroller(self)
+        collection.movement = CollectionMovement(original: path, current: path, position: center, scroller: scroller)
+        DragClock.hold(scroller)
         setNeedsLayout()
         return true
     }
@@ -153,14 +172,15 @@ extension UICollectionView {
         presentationSection
     }
 
-    /// The same index path.
+    /// Where an item shows, past the placeholders of dropped items before it.
     @objc(presentationIndexPathForDataSourceIndexPath:) func presentationIndexPath(forDataSourceIndexPath dataSourceIndexPath: IndexPath?) -> IndexPath? {
-        dataSourceIndexPath
+        dataSourceIndexPath.map(placeInLayout)
     }
 
-    /// The same index path.
+    /// The item that shows at a place; nil for a placeholder's.
     @objc(dataSourceIndexPathForPresentationIndexPath:) func dataSourceIndexPath(forPresentationIndexPath presentationIndexPath: IndexPath?) -> IndexPath? {
-        presentationIndexPath
+        guard let presentationIndexPath, presentationIndexPath.count == 2 else { return presentationIndexPath }
+        return itemPath(at: RowPath(presentationIndexPath)).map(IndexPath.init)
     }
 
     /// Runs the block at once.

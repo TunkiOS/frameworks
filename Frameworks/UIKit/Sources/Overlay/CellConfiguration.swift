@@ -6,7 +6,7 @@ import Foundation
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
 extension UICollectionViewCell {
-  /// The cell's state: its traits and whether it is selected or highlighted.
+  /// The cell's state: its traits and whether it is selected, highlighted, focused or editing.
   @available(iOS 14.0, tvOS 14.0, *)
   @available(watchOS, unavailable)
   @objc(_bridgedConfigurationState) @_Concurrency.MainActor @preconcurrency dynamic open var configurationState: UIKit.UICellConfigurationState {
@@ -14,8 +14,10 @@ extension UICollectionViewCell {
       var state = UICellConfigurationState(traitCollection: _stateTraits)
       state.isSelected = isSelected
       state.isHighlighted = isHighlighted
+      state.isFocused = isFocused
       state.isEditing = collectionCell.editing
       state.isExpanded = (self as? UICollectionViewListCell)?.isExpanded ?? false
+      state.cellDragState = [.none, .lifting, .dragging][collectionCell.dragState]
       return state
     }
   }
@@ -98,7 +100,7 @@ extension UICollectionViewListCell {
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
 extension UITableViewCell {
-  /// The cell's state: its traits and whether it is selected, highlighted or editing.
+  /// The cell's state: its traits and whether it is selected, highlighted, focused or editing.
   @available(iOS 14.0, tvOS 14.0, *)
   @available(watchOS, unavailable)
   @objc(_bridgedConfigurationState) @_Concurrency.MainActor @preconcurrency dynamic open var configurationState: UIKit.UICellConfigurationState {
@@ -106,7 +108,9 @@ extension UITableViewCell {
       var state = UICellConfigurationState(traitCollection: _stateTraits)
       state.isSelected = isSelected
       state.isHighlighted = isHighlighted
+      state.isFocused = isFocused
       state.isEditing = isEditing
+      state.cellDragState = [.none, .lifting, .dragging][cell.dragState]
       return state
     }
   }

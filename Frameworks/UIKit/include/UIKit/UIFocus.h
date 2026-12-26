@@ -134,10 +134,18 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, assign, readonly) UIFocusHeading focusHeading;
 @end
 
+/// The items of a focus update as views.
+@interface UIFocusUpdateContext (UIKitAdditions)
+/// The item that held focus, when it is a view; not retained.
+@property (nonatomic, weak, readonly, nullable) UIView *previouslyFocusedView;
+/// The item that is to hold focus, when it is a view; not retained.
+@property (nonatomic, weak, readonly, nullable) UIView *nextFocusedView;
+@end
+
 /// The focus members of a view.
 @interface UIView (UIFocus) <UIFocusItem, UIFocusItemContainer>
 /// Whether the view can hold focus; NO unless a subclass says otherwise, as
-/// text fields and text views do.
+/// text fields, text views and the cells of tables and collection views do.
 @property (nonatomic, readonly) BOOL canBecomeFocused API_AVAILABLE(ios(9.0));
 /// Whether the view holds focus.
 @property (nonatomic, readonly, getter=isFocused) BOOL focused API_AVAILABLE(ios(9.0));
