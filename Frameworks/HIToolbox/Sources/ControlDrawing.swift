@@ -101,11 +101,6 @@ public func drawControlInCurrentPort(_ control: OpaquePointer?) {
     for each in ControlRegistry.shared.drawingOrder(from: found) { draw(each, in: target.window.port) }
 }
 
-/// IdleControls: the standard controls here have nothing to do while
-/// idle.
-@c(IdleControls)
-public func idleControls(_ window: OpaquePointer?) {}
-
 // MARK: Tracking
 
 /// The menu a pop-up button was given, if it is still a menu.
@@ -123,6 +118,7 @@ private func actionProcedure(_ action: UnsafeRawPointer?, of model: ControlModel
 
 private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ action: UnsafeRawPointer?) -> Int16 {
     guard let found = model(control), let owner = window(of: found) else { return 0 }
+    if let part = trackPane(found, from: start, action) { return part }
     let origin = owner.window.uncollapsedContentBounds
     func local(_ point: GraphiteCore.Point) -> GraphiteCore.Point {
         GraphiteCore.Point(v: point.v &- origin.top, h: point.h &- origin.left)
