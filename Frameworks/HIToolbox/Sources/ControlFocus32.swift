@@ -21,21 +21,23 @@ private typealias KeyFilterProcedure = @convention(c) (OpaquePointer?, UnsafeMut
 /// and the one that has it.
 private func changeFocus(of window: OpaquePointer?, _ change: (ControlList) throws(MacError) -> Void) -> Int16 {
     guard let owner = windowModel(window) else { return Int16(WindowStatus.invalidWindow) }
-    let before = ControlRegistry.shared.focus(of: owner.address)
-    do { try change(ControlRegistry.shared.list(of: owner.address)) } catch { return Int16(truncatingIfNeeded: error.code) }
+    let before = ControlRegistry.shared.focus(of: owner.address), part = before?.control.focusedPart
+    var status = noError
+    do { try change(ControlRegistry.shared.list(of: owner.address)) } catch { status = Int16(truncatingIfNeeded: error.code) }
     let after = ControlRegistry.shared.focus(of: owner.address)
-    if before !== after {
-        if let before { redrawControl(before) }
+    if before !== after || part != after?.control.focusedPart {
+        // A pane's procedure may have disposed of the control.
+        if let before, before !== after, controlModel(at: before.address) === before { redrawControl(before) }
         if let after { redrawControl(after) }
     }
-    return noError
+    return status
 }
 
-/// Gives a control the focus as a click does; nothing for one that can't
-/// have it.
-func focusControl(_ model: ControlModel) {
+/// Gives a part of a control the focus as a click does; nothing for one
+/// that can't have it.
+func focusControl(_ model: ControlModel, part: Int16) {
     _ = changeFocus(of: OpaquePointer(bitPattern: model.window)) { list throws(MacError) in
-        try list.setFocus(model.control, part: .editText)
+        try list.setFocus(model.control, part: ControlPart(rawValue: part))
     }
 }
 
@@ -75,11 +77,13 @@ public func reverseKeyboardFocus(_ window: OpaquePointer?) -> Int16 {
     changeFocus(of: window) { list throws(MacError) in try list.advanceFocus(backwards: true) }
 }
 
-/// HandleControlKey: a key typed into an edit text control, if its key
-/// filter lets it by. The part that took it, or 0.
+/// HandleControlKey: a key for a user pane's own procedure, or typed into
+/// an edit text control if its key filter lets it by. The part that took it, or 0.
 @c(HandleControlKey)
 public func handleControlKey(_ control: OpaquePointer?, _ keyCode: Int16, _ character: Int16, _ modifiers: UInt16) -> Int16 {
-    guard let model = controlModel(control), model.takesKeys else { return 0 }
+    guard let model = controlModel(control) else { return 0 }
+    if model.control.kind == .userPane { return sendKey(to: model, keyCode: keyCode, character: character, modifiers: modifiers) }
+    guard model.takesKeys else { return 0 }
     var keyCode = keyCode, character = character, modifiers = modifiers
     if let filter = UnsafeRawPointer(bitPattern: model.keyFilter) {
         // The filter may change the key as well as block it (0).

@@ -125,6 +125,8 @@ public func newControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolb
     made.control.maximum = Int32(maximum)
     made.control.value = Int32(value)
     made.reference = reference
+    // A user pane's initial value is its features.
+    if kind == .userPane { setUpPane(made, UserPane(initialValue: value)) }
     if visible == 0 { made.control.hide() }
     return pointer(made)
 }
@@ -412,6 +414,7 @@ public func isControlVisible(_ control: OpaquePointer?) -> UInt8 {
 @c(ActivateControl)
 public func activateControl(_ control: OpaquePointer?) -> Int16 {
     Int16(with(control) { found in
+        tellPanes(activating: true, found)
         found.control.activate()
         redrawControl(found)
         return noError
@@ -421,6 +424,7 @@ public func activateControl(_ control: OpaquePointer?) -> Int16 {
 @c(DeactivateControl)
 public func deactivateControl(_ control: OpaquePointer?) -> Int16 {
     Int16(with(control) { found in
+        tellPanes(activating: false, found)
         found.control.deactivate()
         redrawControl(found)
         return noError
@@ -458,6 +462,9 @@ public func isControlEnabled(_ control: OpaquePointer?) -> UInt8 {
 @c(HiliteControl)
 public func hiliteControl(_ control: OpaquePointer?, _ state: Int16) {
     guard let found = model(control) else { return }
+    // 255 deactivates, and 254 says nothing of activity.
+    let part = UInt16(bitPattern: state) & 0xFF
+    if part != ControlModel.disabledHilite { tellPanes(activating: part != ControlModel.inactiveHilite, found) }
     found.setHilite(state)
     redrawControl(found)
 }
@@ -912,7 +919,7 @@ private typealias PaneHitTestProcedure = @convention(c) (OpaquePointer?, HIToolb
 public func createUserPaneControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ features: UInt32,
                                   _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
     create(window, bounds, nil, .userPane, output) { made in
-        made.pane = UserPane(features: features)
+        setUpPane(made, UserPane(features: features))
     }
 }
 

@@ -319,6 +319,35 @@ static void PaneDraw(ControlRef control, ControlPartCode part) {
     paneDraws++;
 }
 
+static int paneIdles, paneActivations, paneFocusCalls;
+static ControlFocusPart paneFocusAsked;
+static SInt16 paneCharacter;
+static ControlPartCode paneFocused;
+static void PaneIdle(ControlRef control) { (void)control; paneIdles++; }
+static void PaneActivate(ControlRef control, Boolean activating) {
+    // The control hasn't changed yet.
+    if (IsControlActive(control) != activating) paneActivations += activating ? 10 : 1;
+}
+static ControlPartCode PaneFocus(ControlRef control, ControlFocusPart action) {
+    (void)control;
+    paneFocusCalls++;
+    paneFocusAsked = action;
+    // Two parts, 1 and 2.
+    if (action == kControlFocusNextPart) paneFocused = paneFocused == 2 ? 0 : paneFocused + 1;
+    else if (action == kControlFocusPrevPart) paneFocused = paneFocused == 0 ? 2 : paneFocused - 1;
+    else paneFocused = action <= 2 ? action : 0;
+    return paneFocused;
+}
+static ControlPartCode PaneKeyDown(ControlRef control, SInt16 keyCode, SInt16 charCode, SInt16 modifiers) {
+    (void)control; (void)keyCode; (void)modifiers;
+    paneCharacter = charCode;
+    return paneFocused;
+}
+static ControlPartCode PaneTrack(ControlRef control, Point start, ControlActionUPP action) {
+    (void)control;
+    return start.h == 30 && action == (ControlActionUPP)-1 ? 2 : 1;
+}
+
 static ControlPartCode PaneHitTest(ControlRef control, Point where) {
     Rect bounds;
     GetControlBounds(control, &bounds);
@@ -3110,6 +3139,54 @@ int main(int argc, char **argv) {
         ReleaseEvent(key);
         DisposeWindow(focusWindow);
         DisposeWindow(otherWindow);
+    }
+    {
+        // A user pane's other procedures, each called for its feature.
+        Rect ownerContent = { 100, 100, 300, 400 }, ownBounds = { 20, 20, 60, 120 }, plainBounds = { 80, 20, 120, 120 };
+        WindowRef paneWindow = NULL;
+        ControlRef paneRoot = NULL, own = NULL, plainPane = NULL, focused = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &ownerContent, &paneWindow);
+        CreateRootControl(paneWindow, &paneRoot);
+        ShowWindow(paneWindow);
+        const UInt32 paneFeatures = kControlSupportsFocus | kControlWantsIdle | kControlWantsActivate | kControlHandlesTracking;
+        CreateUserPaneControl(paneWindow, &ownBounds, paneFeatures, &own);
+        CreateUserPaneControl(paneWindow, &plainBounds, 0, &plainPane);
+        ControlUserPaneIdleProcPtr idle = PaneIdle;
+        ControlUserPaneActivateProcPtr activate = PaneActivate;
+        ControlUserPaneFocusProcPtr focus = PaneFocus;
+        ControlUserPaneKeyDownProcPtr keyDownProc = PaneKeyDown;
+        ControlUserPaneTrackingProcPtr trackProc = PaneTrack;
+        ControlRef panes[2] = { own, plainPane };
+        for (int index = 0; index < 2; index++) {
+            SetControlData(panes[index], 0, kControlUserPaneIdleProcTag, sizeof idle, &idle);
+            SetControlData(panes[index], 0, kControlUserPaneActivateProcTag, sizeof activate, &activate);
+            SetControlData(panes[index], 0, kControlUserPaneFocusProcTag, sizeof focus, &focus);
+            SetControlData(panes[index], 0, kControlUserPaneKeyDownProcTag, sizeof keyDownProc, &keyDownProc);
+            SetControlData(panes[index], 0, kControlUserPaneTrackingProcTag, sizeof trackProc, &trackProc);
+        }
+        IdleControls(paneWindow);
+        DeactivateControl(own);
+        DeactivateControl(own);
+        ActivateControl(own);
+        DeactivateControl(plainPane);
+        Point paneStart = { 30, 30 };
+        if (paneIdles != 1 || paneActivations != 11 || TrackControl(own, paneStart, (ControlActionUPP)-1) != 2
+            || TrackControl(plainPane, paneStart, (ControlActionUPP)-1) != 0) {
+            printf("IdleControls: a pane's idle, activation or tracking procedure is wrong (%d, %d)\n", paneIdles, paneActivations);
+            failures++;
+        }
+        OSErr refused = SetKeyboardFocus(paneWindow, own, 9);
+        if (refused != -30585 || SetKeyboardFocus(paneWindow, plainPane, 1) != -30582
+            || SetKeyboardFocus(paneWindow, own, 1) != noError || GetKeyboardFocus(paneWindow, &focused) != noError || focused != own
+            || HandleControlKey(own, 0, 'k', 0) != 1 || paneCharacter != 'k' || HandleControlKey(plainPane, 0, 'p', 0) != 0
+            || AdvanceKeyboardFocus(paneWindow) != noError || paneFocused != 2 || paneFocusAsked != kControlFocusNextPart
+            || ClearKeyboardFocus(paneWindow) != noError || paneFocused != 0 || paneFocusAsked != kControlFocusNoPart
+            || paneFocusCalls != 4 || GetKeyboardFocus(paneWindow, &focused) != noError || focused != NULL) {
+            printf("SetKeyboardFocus: a pane's focus or key procedure is wrong (%d, %d, %d, %d)\n", refused, paneFocusCalls,
+                   paneFocused, paneCharacter);
+            failures++;
+        }
+        DisposeWindow(paneWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
