@@ -63,15 +63,16 @@ extension UIView: TraitNode {
         record.owner is UIViewController ? nil : UIScreen.main.traitCollection
     }
 
-    /// The subviews, or the controllers that own them.
+    /// The subviews and the mask, or the controllers that own them.
     @nonobjc var traitChildren: [any TraitNode] {
-        subviews.map { subview in (subview.record.owner as? UIViewController).map { $0 as any TraitNode } ?? subview }
+        record.heldViews.map { subview in (subview.record.owner as? UIViewController).map { $0 as any TraitNode } ?? subview }
     }
 
     /// Tells the view, and redraws it when colors could look different.
     @nonobjc func traitsChanged(from previous: UITraitCollection) {
         traitCollectionDidChange(previous)
         (self as? UIVisualEffectView)?.effectTraitsChanged()
+        if traitCollection.preferredContentSizeCategory != previous.preferredContentSizeCategory { imageSizeMayHaveChanged() }
         if traitCollection.hasDifferentColorAppearance(comparedTo: previous) { setNeedsDisplay() }
     }
 
