@@ -461,26 +461,6 @@ public func validWindowRgn(_ window: OpaquePointer?, _ handle: RgnHandle?) -> In
     }
 }
 
-/// ScrollWindowRect: QD scrolls the pixels in the window's port; the part
-/// uncovered is added to what needs drawing with kScrollWindowInvalidate
-/// (1), and copied out when a region is given.
-@c(ScrollWindowRect)
-public func scrollWindowRect(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ h: Int16, _ v: Int16,
-                             _ options: UInt32, _ exposed: RgnHandle?) -> Int32 {
-    with(window) { found in
-        guard var scrolled = bounds?.pointee, let port = windowPort(found), let uncovered = NewRgn() else { return parameterError }
-        var previous: GrafPtr?
-        GetPort(&previous)
-        SetPort(port)
-        ScrollRect(&scrolled, h, v, uncovered)
-        if let previous { SetPort(previous) }
-        if options & 1 != 0 { _ = invalWindowRgn(window, uncovered) }
-        if let exposed { CopyRgn(uncovered, exposed) }
-        DisposeRgn(uncovered)
-        return noError
-    }
-}
-
 /// DisableScreenUpdates and EnableScreenUpdates: counted, so that they
 /// nest; the windows' pixels are shown as they are drawn either way.
 @c(DisableScreenUpdates)

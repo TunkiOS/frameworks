@@ -27,13 +27,16 @@ private enum Message {
     static let getRegion: Int16 = 8
 }
 
-/// The function each custom window's definition calls, by the window's
-/// address.
-private nonisolated(unsafe) var procedures: [UInt: WindowDefinitionProc] = [:]
+/// The function each custom window's definition calls, and the variation
+/// code it is given, by the window's address.
+private nonisolated(unsafe) var procedures: [UInt: (call: WindowDefinitionProc, variation: Int16)] = [:]
+
+/// RegisterWindowDefinition's functions.
+private nonisolated(unsafe) var registered = WindowDefinitionRegistry()
 
 private func send(_ window: Window, _ message: Int16, _ parameter: Int) -> Int? {
     guard let model = WindowList.shared.model(of: window), let procedure = procedures[model.address] else { return nil }
-    return procedure(0, windowPointer(model), message, parameter)
+    return procedure.call(procedure.variation, windowPointer(model), message, parameter)
 }
 
 private func messages() -> CustomWindowDefinition.Messages {
@@ -71,8 +74,53 @@ private func reshape(_ model: WindowModel, _ definition: CustomWindowDefinition)
 /// Sends a custom window's definition kWindowMsgCleanUp as the window goes.
 func cleanUpCustomDefinition(of model: WindowModel) {
     guard let procedure = procedures.removeValue(forKey: model.address) else { return }
-    _ = procedure(0, OpaquePointer(bitPattern: model.address), Message.cleanUp, 0)
+    _ = procedure.call(procedure.variation, OpaquePointer(bitPattern: model.address), Message.cleanUp, 0)
     (model.window.definition as? CustomWindowDefinition)?.forget(model.window)
+}
+
+/// A window with a definition function, told to initialize itself and then
+/// asked for its shape.
+private func make(_ address: UInt, variation: Int16, windowClass: GraphiteWindows.WindowClass,
+                  attributes: GraphiteWindows.WindowAttributes, content: GraphiteCore.Rect,
+                  title: PascalString = PascalString()) -> WindowModel? {
+    let definition = CustomWindowDefinition(messages: messages())
+    guard let function = UnsafeRawPointer(bitPattern: address),
+          case .success(let model) = Windows.make(windowClass: windowClass, attributes: attributes, content: content,
+                                                  title: title, definition: definition) else { return nil }
+    procedures[model.address] = (unsafeBitCast(function, to: WindowDefinitionProc.self), variation)
+    _ = send(model.window, Message.initialize, 0)
+    reshape(model, definition)
+    return model
+}
+
+/// NewCWindow for a procID with a registered definition: a document window,
+/// with a close box if it is to have one.
+func makeRegisteredWindow(procID: Int16, content: GraphiteCore.Rect, title: PascalString, goAway: Bool) -> WindowModel? {
+    guard let found = registered.definition(procID: procID) else { return nil }
+    return make(found.procedure, variation: found.variation, windowClass: .document, attributes: goAway ? .closeBox : [],
+                content: content, title: title)
+}
+
+/// RegisterWindowDefinition: the function NewCWindow, NewWindow and the
+/// 'WIND' calls use for a procID with this resource ID that isn't a
+/// standard one. NULL forgets it.
+@c(RegisterWindowDefinition)
+public func registerWindowDefinition(_ id: Int16, _ specification: UnsafeRawPointer?) -> Int32 {
+    guard let specification else {
+        registered.register(id, procedure: 0)
+        return noError
+    }
+    switch specification.loadUnaligned(as: UInt32.self) {
+    case 0:
+        let address = specification.loadUnaligned(fromByteOffset: 4, as: UInt.self)
+        guard address != 0 else { return parameterError }
+        registered.register(id, procedure: address)
+        return noError
+    case 1:
+        return unimplementedError
+    default:
+        return parameterError
+    }
 }
 
 /// CreateCustomWindow: a window of a class whose frame a WindowDefSpec
@@ -94,13 +142,7 @@ public func createCustomWindow(_ specification: UnsafeRawPointer?, _ windowClass
     case 0:
         let address = specification.load(fromByteOffset: 4, as: UInt.self)
         guard address != 0 else { return parameterError }
-        let procedure = unsafeBitCast(address, to: WindowDefinitionProc.self)
-        let definition = CustomWindowDefinition(messages: messages())
-        guard case .success(let model) = Windows.make(windowClass: kind, attributes: attributes, content: content,
-                                                      definition: definition) else { return parameterError }
-        procedures[model.address] = procedure
-        _ = procedure(0, windowPointer(model), Message.initialize, 0)
-        reshape(model, definition)
+        guard let model = make(address, variation: 0, windowClass: kind, attributes: attributes, content: content) else { return parameterError }
         output.pointee = windowPointer(model)
         return noError
     case 2:

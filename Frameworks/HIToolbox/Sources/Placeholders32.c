@@ -28,7 +28,6 @@ CGrafPtr (BeginQDContextForApplicationDockTile)(void) { HIToolboxPlaceholder(__f
 OSStatus (BeginThemeDragSound)(ThemeDragSoundKind kind) { return unimplemented; }
 OSStatus (BeginWindowProxyDrag)(WindowRef window, DragRef *outNewDrag, RgnHandle outDragOutlineRgn) { return unimplemented; }
 OSErr (CanDocBeOpened)(const FSSpec *targetDocument, short appVRefNumHint, OSType appSignature, const FileType *nativeTypes, Boolean onlyNative, DocOpenMethod *howToOpen, FileTranslationSpec *howToTranslate) { return unimplemented; }
-OSStatus (CloneWindow)(WindowRef window) { return unimplemented; }
 OSStatus (CloseDataBrowserContainer)(ControlRef browser, DataBrowserItemID container) { return unimplemented; }
 OSStatus (CloseStandardSheet)(DialogRef inSheet, UInt32 inResultCommand) { return unimplemented; }
 OSStatus (CopyDataBrowserEditText)(ControlRef browser, CFStringRef *text) { return unimplemented; }
@@ -139,7 +138,6 @@ TSMTERecHandle (GetTSMTEDialogTSMTERecHandle)(DialogRef dialog) { HIToolboxPlace
 OSStatus (GetTextAndEncodingFromCFString)(CFStringRef inString, BytePtr outText, ByteCount inTextMaxLength, ByteCount *outTextLength, TextEncoding *outEncoding) { return unimplemented; }
 OSStatus (GetTheme)(Collection ioCollection) { return unimplemented; }
 OSErr (GetTranslationExtensionName)(const FileTranslationSpec *translationMethod, Str31 extensionName) { return unimplemented; }
-OSStatus (GetWindowContentPattern)(WindowRef window, PixPatHandle outPixPat) { return unimplemented; }
 MenuRef (GetWindowDockTileMenu)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
 CGrafPtr (GetWindowStructurePort)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
 OSStatus (GetWindowToolbar)(WindowRef inWindow, HIToolbarRef *outToolbar) { return unimplemented; }
@@ -404,19 +402,12 @@ OSStatus (InitDataBrowserCallbacks)(DataBrowserCallbacks *callbacks) { return un
 OSStatus (InitDataBrowserCustomCallbacks)(DataBrowserCustomCallbacks *callbacks) { return unimplemented; }
 ComponentResult (InputModePaletteItemHit)(ComponentInstance inInstance, UInt32 inItemID, UInt32 inItemState) { HIToolboxPlaceholder(__func__); }
 OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box) { return unimplemented; }
-OSStatus (InstallWindowContentPaintProc)(WindowRef window, WindowPaintUPP paintProc, WindowPaintProcOptions options, void *refCon) { return unimplemented; }
 Boolean (IsDataBrowserItemSelected)(ControlRef browser, DataBrowserItemID item) { HIToolboxPlaceholder(__func__); }
 Boolean (IsTSMTEDialog)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
 Boolean (IsWindowPathSelectEvent)(WindowRef window, EventRef inEvent) { HIToolboxPlaceholder(__func__); }
 Boolean (IsWindowToolbarVisible)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
 OSStatus (IterateThemes)(ThemeIteratorUPP inProc, PRefCon inUserData) { return unimplemented; }
 void (KeyScript)(short code) { HIToolboxPlaceholder(__func__); }
-UInt8 (LMGetWordRedraw)(void) { HIToolboxPlaceholder(__func__); }
-void (LMSetKbdLast)(UInt8 value) { HIToolboxPlaceholder(__func__); }
-void (LMSetKbdType)(UInt8 value) { HIToolboxPlaceholder(__func__); }
-void (LMSetKeyRepThresh)(SInt16 value) { HIToolboxPlaceholder(__func__); }
-void (LMSetKeyThresh)(SInt16 value) { HIToolboxPlaceholder(__func__); }
-void (LMSetWordRedraw)(UInt8 value) { HIToolboxPlaceholder(__func__); }
 OSStatus (MoveDataBrowserSelectionAnchor)(ControlRef browser, DataBrowserSelectionAnchorDirection direction, Boolean extendSelection) { return unimplemented; }
 OSErr (NMInstall)(NMRecPtr nmReqPtr) { return unimplemented; }
 OSErr (NMRemove)(NMRecPtr nmReqPtr) { return unimplemented; }
@@ -426,7 +417,6 @@ OSStatus (OpenDataBrowserContainer)(ControlRef browser, DataBrowserItemID contai
 OSStatus (OverlayApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
 OSStatus (PlayThemeSound)(ThemeSoundKind kind) { return unimplemented; }
 OSStatus (RegisterToolboxObjectClass)(CFStringRef inClassID, ToolboxObjectClassRef inBaseClass, ItemCount inNumEvents, const EventTypeSpec *inEventList, EventHandlerUPP inEventHandler, void *inEventHandlerData, ToolboxObjectClassRef *outClassRef) { return unimplemented; }
-OSStatus (RegisterWindowDefinition)(SInt16 inResID, const WindowDefSpec *inDefSpec) { return unimplemented; }
 OSStatus (ReleaseQDContextForCollapsedWindowDockTile)(WindowRef inWindow, CGrafPtr inContext) { return unimplemented; }
 OSStatus (RemoveDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty) { return unimplemented; }
 OSStatus (RemoveDataBrowserTableViewColumn)(ControlRef browser, DataBrowserTableViewColumnID column) { return unimplemented; }
@@ -434,7 +424,6 @@ OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, Dialog
 OSStatus (RestoreApplicationDockTileImage)(void) { return unimplemented; }
 OSStatus (RevealDataBrowserItem)(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID propertyID, DataBrowserRevealOptions options) { return unimplemented; }
 OSStatus (ScrollMenuImage)(MenuRef inMenu, const Rect *inScrollRect, int inHScroll, int inVScroll, CGContextRef inContext) { return unimplemented; }
-OSStatus (ScrollWindowRegion)(WindowRef inWindow, RgnHandle inScrollRgn, SInt16 inHPixels, SInt16 inVPixels, ScrollWindowOptions inOptions, RgnHandle outExposedRgn) { return unimplemented; }
 OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc) { return unimplemented; }
 OSStatus (SendTextInputEvent)(EventRef inEvent) { return unimplemented; }
 OSStatus (SetApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
@@ -494,7 +483,6 @@ void (SetTSMTEDialogDocumentID)(DialogRef dialog, TSMDocumentID documentID) { HI
 void (SetTSMTEDialogTSMTERecHandle)(DialogRef dialog, TSMTERecHandle tsmteRecHandle) { HIToolboxPlaceholder(__func__); }
 OSStatus (SetTheme)(Collection ioCollection) { return unimplemented; }
 OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement) { return unimplemented; }
-OSStatus (SetWindowContentPattern)(WindowRef window, PixPatHandle pixPat) { return unimplemented; }
 OSStatus (SetWindowDockTileMenu)(WindowRef inWindow, MenuRef inMenu) { return unimplemented; }
 OSStatus (SetWindowToolbar)(WindowRef inWindow, HIToolbarRef inToolbar) { return unimplemented; }
 OSStatus (ShowHideWindowToolbar)(WindowRef inWindow, Boolean inShow, Boolean inAnimate) { return unimplemented; }

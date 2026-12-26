@@ -1,6 +1,20 @@
 import GraphiteCore
 import GraphiteEvents
 
+/// The low-memory keyboard settings, the system's until a program sets its
+/// own. They are only kept: no key repeats by them.
+public struct KeyboardSettings: Sendable {
+    public var keyThreshold = KeyboardInput.keyThreshold
+    public var keyRepeatThreshold = KeyboardInput.keyRepeatThreshold
+    /// The keyboard types a program set, over the hardware's.
+    public var keyboardType: UInt8?
+    public var lastKeyboardType: UInt8?
+    /// LMSetWordRedraw's value.
+    public var wordRedraw: UInt8 = 0
+
+    public init() {}
+}
+
 /// Keyboard facts the Event Manager answers: the physical layout of a
 /// keyboard type, the default keyboard and repeat thresholds, which events
 /// ask to cancel, and which key a command-key equivalent names.
@@ -44,6 +58,9 @@ public enum KeyboardInput {
     public static let keyThreshold: Int16 = 30
     /// Ticks between repeats.
     public static let keyRepeatThreshold: Int16 = 5
+
+    /// What the low-memory calls read, and the 32-bit ones set.
+    nonisolated(unsafe) public static var settings = KeyboardSettings()
 
     // Modifier bits of an event record and of kEventParamKeyModifiers.
     public static let commandKey: UInt32 = 0x0100

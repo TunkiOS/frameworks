@@ -2054,6 +2054,24 @@ extern WindowDefUPP NewWindowDefUPP(WindowDefProcPtr userRoutine);
 /// Asks a custom window's definition for the window's shape again.
 extern OSStatus ReshapeCustomWindow(WindowRef window);
 
+/// Sets the definition NewCWindow uses for a procID's resource ID; NULL forgets it.
+extern OSStatus RegisterWindowDefinition(SInt16 inResID, const WindowDefSpec *inDefSpec);
+
+/// Sets the pattern a window's content is erased with, which is copied.
+extern OSStatus SetWindowContentPattern(WindowRef window, PixPatHandle pixPat);
+
+/// Copies the pattern a window's content is erased with.
+extern OSStatus GetWindowContentPattern(WindowRef window, PixPatHandle outPixPat);
+
+/// Sets the function that erases a window's content where it is exposed; NULL removes it.
+extern OSStatus InstallWindowContentPaintProc(WindowRef window, WindowPaintUPP paintProc, WindowPaintProcOptions options, void *refCon);
+
+/// Moves the pixels of a region of a window, and gives the part uncovered.
+extern OSStatus ScrollWindowRegion(WindowRef inWindow, RgnHandle inScrollRgn, SInt16 inHPixels, SInt16 inVPixels, ScrollWindowOptions inOptions, RgnHandle outExposedRgn);
+
+/// Adds a reference to a window, as RetainWindow does.
+extern OSStatus CloneWindow(WindowRef window);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

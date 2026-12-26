@@ -36,6 +36,7 @@ enum Windows {
         forgetDialog(ofWindow: address)
         disposeControls(ofWindow: address)
         WindowGroupList.shared.forgetWindow(address)
+        disposeContentPattern(of: model)
         for reference in [model.alternateTitle] where reference != 0 { release(reference) }
     }
 
@@ -157,16 +158,24 @@ public func createNewWindow(_ windowClass: UInt32, _ attributes: UInt32, _ bound
     }
 }
 
-/// NewCWindow and NewWindow: a window of a classic definition, its storage
-/// the Window Manager's whatever the program gave.
+/// NewCWindow and NewWindow: a window of a classic definition, or of one
+/// the program registered for the procID, its storage the Window Manager's
+/// whatever the program gave.
 func newClassicWindow(_ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ title: UnsafePointer<UInt8>?,
                               _ visible: UInt8, _ procID: Int16, _ behind: OpaquePointer?,
                               _ goAway: UInt8, _ referenceConstant: UInt) -> OpaquePointer? {
-    guard let bounds, let definition = ClassicWindowDefinition(procID: procID) else { return nil }
-    let kind = definition.kind(goAway: goAway != 0)
-    guard case .success(let made) = Windows.make(windowClass: kind.windowClass, attributes: kind.attributes,
-                                                 content: rect(bounds.pointee), title: pascal(title),
-                                                 procID: procID) else { return nil }
+    guard let bounds else { return nil }
+    let content = rect(bounds.pointee)
+    let made: WindowModel
+    if let definition = ClassicWindowDefinition(procID: procID) {
+        let kind = definition.kind(goAway: goAway != 0)
+        guard case .success(let model) = Windows.make(windowClass: kind.windowClass, attributes: kind.attributes,
+                                                      content: content, title: pascal(title), procID: procID) else { return nil }
+        made = model
+    } else {
+        guard let model = makeRegisteredWindow(procID: procID, content: content, title: pascal(title), goAway: goAway != 0) else { return nil }
+        made = model
+    }
     made.window.referenceConstant = referenceConstant
     // behind: -1 (in front of all), NULL (behind all), or a window.
     if UInt(bitPattern: behind) != UInt.max {

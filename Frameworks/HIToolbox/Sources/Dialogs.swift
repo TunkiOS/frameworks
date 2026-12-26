@@ -287,7 +287,7 @@ public func hideDialogItem(_ dialog: OpaquePointer?, _ number: Int16) {
           let bounds = found.dialog.itemBounds(Int(number)) else { return }
     found.dialog.hideItem(Int(number))
     owner.window.port.perform(.erase, rect: bounds)
-    owner.window.invalidate(bounds)
+    owner.invalidateContent(bounds)
 }
 
 @c(ShowDialogItem)
@@ -477,7 +477,7 @@ private func itemsChanged(_ found: DialogModel) {
     syncControls(found)
     guard let owner = windowModel(OpaquePointer(bitPattern: found.window)) else { return }
     owner.window.port.perform(.erase, rect: owner.portBounds)
-    owner.window.invalidate(owner.portBounds)
+    owner.invalidateContent(owner.portBounds)
 }
 
 private func append(_ items: [UInt8], to found: DialogModel, method: Int16) -> Bool {
@@ -523,8 +523,8 @@ private func setBounds(_ bounds: GraphiteCore.Rect, of number: Int16, in found: 
     syncControls(found)
     guard let owner = windowModel(OpaquePointer(bitPattern: found.window)) else { return }
     owner.window.port.perform(.erase, rect: old)
-    owner.window.invalidate(old)
-    owner.window.invalidate(bounds)
+    owner.invalidateContent(old)
+    owner.invalidateContent(bounds)
 }
 
 /// MoveDialogItem: puts an item's upper-left corner at a place in the

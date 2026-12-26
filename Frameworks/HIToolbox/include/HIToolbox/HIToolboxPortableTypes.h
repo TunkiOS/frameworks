@@ -211,6 +211,46 @@ typedef PixMap *PixMapPtr;
 /// The pix map handle type.
 typedef PixMapPtr *PixMapHandle;
 
+#if !defined(__LP64__)
+/// A black and white pattern of 8 by 8 pixels.
+struct Pattern {
+    /// Its rows, from the top.
+    UInt8 pat[8];
+};
+
+/// The pattern record.
+typedef struct Pattern Pattern;
+
+#pragma pack(push, 2)
+/// A pattern of pixels in color.
+struct PixPat {
+    /// What kind of pattern it is.
+    short patType;
+    /// The pattern's pixel map.
+    PixMapHandle patMap;
+    /// Its pixels.
+    Handle patData;
+    /// The pixels as expanded for a device.
+    Handle patXData;
+    /// Whether the expanded pixels are current.
+    short patXValid;
+    /// The pixel map of the expanded pixels.
+    Handle patXMap;
+    /// The pattern on a black and white port.
+    Pattern pat1Data;
+};
+#pragma pack(pop)
+
+/// The pixel pattern record.
+typedef struct PixPat PixPat;
+
+/// A pointer to a pixel pattern.
+typedef PixPat *PixPatPtr;
+
+/// A handle to a pixel pattern.
+typedef PixPatPtr *PixPatHandle;
+#endif
+
 struct OpaqueRgnHandle;
 
 /// An opaque reference to a rgn handle.
@@ -516,6 +556,18 @@ extern short NewGWorldFromPtr(GWorldPtr *offscreenGWorld, UInt32 pixelFormat, co
 extern void SetPort(GrafPtr port);
 /// Makes an empty region.
 extern RgnHandle NewRgn(void);
+/// Fills a region with a pattern in the port's colors.
+extern void FillRgn(RgnHandle rgn, const Pattern *pat);
+/// Fills a region with a pixel pattern.
+extern void FillCRgn(RgnHandle rgn, PixPatHandle pp);
+/// Makes a pixel pattern.
+extern PixPatHandle NewPixPat(void);
+/// Frees a pixel pattern NewPixPat made.
+extern void DisposePixPat(PixPatHandle pp);
+/// Copies one pixel pattern into another.
+extern void CopyPixPat(PixPatHandle srcPP, PixPatHandle dstPP);
+/// Makes a pixel pattern the port's background.
+extern void BackPixPat(PixPatHandle pp);
 /// Makes a region the rectangle given.
 extern void RectRgn(RgnHandle rgn, const Rect *r);
 /// Frees a region.

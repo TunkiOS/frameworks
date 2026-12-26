@@ -372,7 +372,7 @@ private func callColorProcedure(of model: ControlModel, _ message: Int16, _ dept
 
 /// SetUpControlBackground: the current port's background for erasing a
 /// control, from its color procedure, or the nearest container with a
-/// special background, or its window's content color.
+/// special background, or its window's content pattern or color.
 @c(SetUpControlBackground)
 public func setUpControlBackground(_ control: OpaquePointer?, _ depth: Int16, _ isColorDevice: UInt8) -> Int16 {
     guard let found = controlModel(control) else { return Int16(invalidControl) }
@@ -388,6 +388,10 @@ public func setUpControlBackground(_ control: OpaquePointer?, _ depth: Int16, _ 
         return Int16(noError)
     }
     guard let window = windowModel(OpaquePointer(bitPattern: found.window)) else { return Int16(WindowStatus.invalidWindow) }
+    if let pattern = contentPattern(of: window) {
+        BackPixPat(pattern)
+        return Int16(noError)
+    }
     let content = window.relations.contentColor
     var shade = HIToolboxHeaders.RGBColor(red: content.red, green: content.green, blue: content.blue)
     var plain = HIToolboxHeaders.Pattern()

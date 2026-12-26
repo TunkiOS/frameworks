@@ -228,11 +228,13 @@ public func clipAbove(_ window: OpaquePointer?) {}
 public func drawGrowIcon(_ window: OpaquePointer?) {}
 
 /// The part of the clobbered region, in global coordinates, that the
-/// window's content has: added to what the window must draw.
+/// window's content has: erased, and added to what the window must draw.
 private func repaint(_ model: WindowModel, _ clobbered: Region) {
     let content = model.window.contentBounds
     let local = clobbered.offsetBy(dh: -content.left, dv: -content.top)
-    for piece in local.rectangles { model.window.invalidate(piece) }
+    eraseContent(of: model, local)
+    guard windowModel(windowPointer(model)) === model else { return }
+    for piece in local.rectangles { model.invalidateContent(piece) }
 }
 
 @c(PaintOne)
