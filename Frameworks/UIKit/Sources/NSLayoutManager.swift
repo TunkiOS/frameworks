@@ -22,6 +22,8 @@ private struct Fragment {
     var descent: CGFloat
     /// The number of units at the end of the range that are a line break.
     var breakLength: Int
+    /// Whether the line ends inside a word, with a hyphen drawn after it that is no glyph of the text.
+    var hyphenated = false
 }
 
 private struct ExtraLine {
@@ -35,6 +37,8 @@ private final class Layout {
     var extra: ExtraLine?
     var complete = true
     var laidOut = 0
+    /// The rooms of the attachments.
+    var attachments = TextAttachmentPlaces()
 }
 
 @objc @implementation
@@ -52,6 +56,11 @@ extension NSLayoutManager {
     private var hyphenation: Float = 0
     /// What the glyph, temporary attribute and text block members keep.
     @nonobjc final let extras = LayoutManagerExtras()
+    /// What a text view says of its attachments: the bounds of one shown as a view, and whether one is.
+    @nonobjc final var attachmentViewBounds: ((NSTextAttachment, Int, CGRect) -> CGRect?)?
+    @nonobjc final var showsAttachmentView: ((NSTextAttachment) -> Bool)?
+    /// Attributes put over the text's own as it is drawn; they do not change the layout.
+    @nonobjc final var drawnAttributes: ((NSMutableAttributedString) -> Void)?
     /// Whether lines are measured as TextKit 2 measures them, for a text view that still has its TextKit 2 layout
     /// manager: a system font's descent is rounded to the nearest whole point at every size.
     @nonobjc final var measuresAsTextKit2 = false {
@@ -176,7 +185,7 @@ extension NSLayoutManager {
     /// QUIRK: a text view that still has its TextKit 2 layout manager gives a line of the 10-point system font 12 points
     /// (its descent of 2.11 rounded down), and 13 once its TextKit 1 layout manager has been asked for; observed with
     /// `sizeThatFits(_:)` before and after reading `layoutManager` on Mac Catalyst 27.0, pinned by FontMetricsTests.
-    @nonobjc private final func metrics(in range: NSRange, of storage: NSTextStorage) -> (height: CGFloat, baseline: CGFloat, ascent: CGFloat, descent: CGFloat) {
+    @nonobjc private final func metrics(in range: NSRange, of storage: NSTextStorage, attachments: [Int: CGRect] = [:]) -> (height: CGFloat, baseline: CGFloat, ascent: CGFloat, descent: CGFloat) {
         var room = FontLine(ascent: 0, descent: 0)
         var leading: CGFloat = 0, ascent: CGFloat = 0, descent: CGFloat = 0
         func take(_ font: UIFont) {
@@ -188,6 +197,12 @@ extension NSLayoutManager {
             take(textKitDefaultFont())
         } else {
             storage.enumerateAttribute(.font, in: range, options: []) { value, _, _ in take(value as? UIFont ?? textKitDefaultFont()) }
+            // QUIRK: a line is as tall as the attachment above the baseline and below it, where that is more than its
+            // fonts, and the baseline moves with it; observed with pictures of several heights and offsets on Mac
+            // Catalyst 27.0, pinned by runTextAttachmentLayoutTests.
+            for (index, bounds) in attachments where NSLocationInRange(index, range) {
+                room = room.joined(with: FontLine(ascent: Double(max(bounds.maxY, 0)), descent: Double(max(-bounds.minY, 0))))
+            }
         }
         return (CGFloat(room.height) + leading, CGFloat(room.ascent), ascent, descent)
     }
@@ -199,7 +214,15 @@ extension NSLayoutManager {
         guard let storage = textStorage, !containers.isEmpty else { return result }
         let text = storage.string as NSString
         let length = text.length
-        let typesetter = CTTypesetterCreateWithAttributedString(textKitPrepared(storage))
+        for (index, attachment) in textAttachments(in: storage) {
+            let line = CGRect(x: 0, y: 0, width: containers[0].size.width - 2 * containers[0].lineFragmentPadding, height: .greatestFiniteMagnitude)
+            result.attachments.bounds[index] = attachmentViewBounds?(attachment, index, line)
+                ?? attachment.attachmentBounds(for: containers[0], proposedLineFragment: line, glyphPosition: .zero, characterIndex: UInt(index))
+        }
+        let prepared = result.attachments.making(roomIn: textKitPrepared(storage))
+        let typesetter = CTTypesetterCreateWithAttributedString(prepared)
+        var hyphenator: TextHyphenator?
+        var seeksHyphenator = true
         var index = 0, y: CGFloat = 0, linesHere = 0, location = 0
         var lastHeight: CGFloat = 0
         func nextContainer() -> Bool {
@@ -232,20 +255,30 @@ extension NSLayoutManager {
                 }
                 let room = max(fragmentRect.width - 2 * padding - indent - max(style.tailIndent > 0 ? 0 : -style.tailIndent, 0), 1)
                 var count = guess.length
+                var hyphenated = false
                 if count > 0 && container.size.width < 1e6 && style.lineBreakMode != .byClipping {
                     count = style.lineBreakMode == .byCharWrapping ? CTTypesetterSuggestClusterBreak(typesetter, from, Double(room))
                                                                    : CTTypesetterSuggestLineBreak(typesetter, from, Double(room))
                     count = min(max(count, 1), guess.length)
+                    let factor = hyphenates || style.usesDefaultHyphenation ? 1 : CGFloat(style.hyphenationFactor > 0 ? style.hyphenationFactor : hyphenation)
+                    if factor > 0, count < guess.length, style.lineBreakMode == .byWordWrapping {
+                        if seeksHyphenator { hyphenator = TextHyphenator(prepared, typesetter: typesetter); seeksHyphenator = false }
+                        if let end = hyphenator?.lineEnd(from: from, to: from + count, limit: contentsEnd, room: room, factor: factor) {
+                            count = end - from
+                            hyphenated = true
+                        }
+                    }
                 }
                 let lineEnd = from + count >= contentsEnd ? end : from + count
                 let range = NSRange(location: from, length: lineEnd - from)
-                if count > 0 { measured = metrics(in: NSRange(location: from, length: count), of: storage) }
+                if count > 0 { measured = metrics(in: NSRange(location: from, length: count), of: storage, attachments: result.attachments.bounds) }
                 var h = measured.height
                 if style.lineHeightMultiple > 0 { h *= style.lineHeightMultiple }
                 if style.maximumLineHeight > 0 { h = min(h, style.maximumLineHeight) }
                 h = max(h, style.minimumLineHeight)
                 let line = CTTypesetterCreateLine(typesetter, CFRange(location: from, length: count))
-                let advance = count > 0 ? CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) : 0
+                var advance = count > 0 ? CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) : 0
+                if hyphenated, let hyphenator { advance = hyphenator.width(NSRange(location: from, length: count), hyphenated: true) }
                 var shift: CGFloat = 0
                 let free = max(fragmentRect.width - 2 * padding - indent - advance, 0)
                 if style.alignment == .center { shift = free / 2 } else if style.alignment == .right { shift = free }
@@ -253,7 +286,7 @@ extension NSLayoutManager {
                 let used = CGRect(x: fragmentRect.minX + shift, y: y, width: advance + 2 * padding + indent, height: h)
                 result.fragments.append(Fragment(range: range, container: index, rect: rect, used: used,
                                                  location: CGPoint(x: padding + indent + shift, y: measured.baseline), line: line,
-                                                 ascent: measured.ascent, descent: measured.descent, breakLength: lineEnd - from - count))
+                                                 ascent: measured.ascent, descent: measured.descent, breakLength: lineEnd - from - count, hyphenated: hyphenated))
                 lastHeight = h
                 y += h + style.lineSpacing
                 linesHere += 1
@@ -368,7 +401,10 @@ extension NSLayoutManager {
         if let recorded = extras.locations[glyphIndex] { return recorded }
         guard let f = fragment(at: glyphIndex) else { return .zero }
         let offset = CTLineGetOffsetForStringIndex(f.line, glyphIndex, nil)
-        return CGPoint(x: f.location.x + offset - lineStartOffset(f), y: f.location.y)
+        // QUIRK: an attachment's point is at its lower edge, not on the baseline; observed on Mac Catalyst 27.0, pinned by
+        // runTextAttachmentLayoutTests.
+        let below = layout().attachments.bounds[glyphIndex]?.minY ?? 0
+        return CGPoint(x: f.location.x + offset - lineStartOffset(f), y: f.location.y - below)
     }
 
     /// The offset in a line's typesetter coordinates of the line's own first unit.
@@ -481,16 +517,35 @@ extension NSLayoutManager {
     /// Draws the text, the origin of the container at the point.
     @objc(drawGlyphsForGlyphRange:atPoint:) func drawGlyphs(forGlyphRange glyphsToShow: NSRange, at origin: CGPoint) {
         guard let storage = textStorage else { return }
-        let whole = textKitPrepared(storage)
+        let attachments = layout().attachments
+        var drawn: NSAttributedString = storage
+        if let drawnAttributes {
+            let changed = NSMutableAttributedString(attributedString: storage)
+            drawnAttributes(changed)
+            drawn = changed
+        }
+        let whole = attachments.making(roomIn: textKitPrepared(drawn))
         var text = TextLayout()
         for f in layout().fragments where NSIntersectionRange(f.range, glyphsToShow).length > 0 {
             let count = f.range.length - f.breakLength
             guard count > 0 else { continue }
-            let line = CTLineCreateWithAttributedString(whole.attributedSubstring(from: NSRange(location: f.range.location, length: count)))
+            var content = whole.attributedSubstring(from: NSRange(location: f.range.location, length: count))
+            if f.hyphenated {
+                let ended = NSMutableAttributedString(attributedString: content)
+                ended.append(NSAttributedString(string: "-", attributes: content.attributes(at: count - 1, effectiveRange: nil)))
+                content = ended
+            }
+            let line = CTLineCreateWithAttributedString(content)
             text.lines.append(TextLine(line: line, x: f.rect.minX + f.location.x, top: f.rect.minY, ascent: f.ascent, descent: f.descent.rounded(),
                                        height: f.rect.height, width: f.used.width))
         }
         upright(at: CGPoint(x: origin.x, y: origin.y)) { render(text, top: 0, context: $0) }
+        for (index, attachment) in textAttachments(in: storage) where NSLocationInRange(index, glyphsToShow) && !(showsAttachmentView?(attachment) ?? false) {
+            guard let f = fragment(at: index), let bounds = attachments.bounds[index] else { continue }
+            let place = location(forGlyphAt: UInt(index))
+            let frame = CGRect(x: origin.x + f.rect.minX + place.x, y: origin.y + f.rect.minY + place.y - bounds.height, width: bounds.width, height: bounds.height)
+            (attachment.image(forBounds: bounds, textContainer: containers[f.container], characterIndex: UInt(index)))?.draw(in: frame)
+        }
     }
 
     // MARK: Glyphs and drawing
@@ -557,7 +612,8 @@ extension NSLayoutManager {
     @objc(drawsOutsideLineFragmentForGlyphAtIndex:) func drawsOutsideLineFragment(forGlyphAt glyphIndex: UInt) -> Bool { glyphEntry(at: Int(glyphIndex))?.drawsOutside ?? false }
 
     @objc(attachmentSizeForGlyphAtIndex:) func attachmentSize(forGlyphAt glyphIndex: UInt) -> CGSize {
-        glyphEntry(at: Int(glyphIndex))?.attachmentSize ?? CGSize(width: -1, height: -1)
+        if let size = glyphEntry(at: Int(glyphIndex))?.attachmentSize, size.width >= 0 { return size }
+        return layout().attachments.bounds[Int(glyphIndex)]?.size ?? CGSize(width: -1, height: -1)
     }
 
     @objc(truncatedGlyphRangeInLineFragmentForGlyphAtIndex:) func truncatedGlyphRange(inLineFragmentForGlyphAt glyphIndex: UInt) -> NSRange {
