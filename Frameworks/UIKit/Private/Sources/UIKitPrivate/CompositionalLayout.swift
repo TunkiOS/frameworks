@@ -298,6 +298,8 @@ public struct CompositionalSection {
     public var boundaries: [CompositionalBoundary]
     public var decorations: [CompositionalDecoration]
     public var supplementariesFollowContentInsets: Bool
+    /// The space before the section's headers.
+    public var spaceBefore: CGFloat = 0
 
     public init(group: CompositionalNode, contentInsets: CompositionalInsets = .zero, interGroupSpacing: CGFloat = 0,
                 orthogonalScrolling: CompositionalOrthogonalScrolling = .none, boundaries: [CompositionalBoundary] = [],
@@ -348,6 +350,9 @@ public struct CompositionalPlacedSection: Equatable, Sendable {
     public var decorations: [CompositionalElement] = []
     /// Items whose size the cell is asked for.
     public var estimatedItems: Set<Int> = []
+    /// Those of them whose width, and whose height, is the cell's to say.
+    public var estimatedWidths: Set<Int> = []
+    public var estimatedHeights: Set<Int> = []
     /// Boundary kinds whose size the view is asked for.
     public var estimatedBoundaries: Set<String> = []
 
@@ -523,7 +528,7 @@ struct SectionSolver {
             if b.size.width.isEstimated || b.size.height.isEstimated { placed.estimatedBoundaries.insert(b.kind) }
         }
 
-        var along = start
+        var along = start + description.spaceBefore
         // Boundary items at the start that move the content.
         var startDepth: CGFloat = 0
         for b in description.boundaries where isStart(b) && b.extendsBoundary {
@@ -559,6 +564,8 @@ struct SectionSolver {
                 for (item, itemFrame) in sink.frames { placed.items[item] = snap(itemFrame) }
                 for (item, z) in sink.zIndexes { placed.itemZIndex[item] = z }
                 placed.estimatedItems.formUnion(sink.estimated)
+                placed.estimatedWidths.formUnion(sink.estimatedWidths)
+                placed.estimatedHeights.formUnion(sink.estimatedHeights)
                 for element in sink.supplementaries {
                     var element = element
                     element.frame = snap(element.frame)
@@ -618,6 +625,8 @@ struct SectionSolver {
         var frames: [(Int, CGRect)] = []
         var zIndexes: [(Int, Int)] = []
         var estimated: Set<Int> = []
+        var estimatedWidths: Set<Int> = []
+        var estimatedHeights: Set<Int> = []
         var supplementaries: [CompositionalElement] = []
         var supplementaryCounts: [String: Int] = [:]
     }
@@ -654,6 +663,8 @@ struct SectionSolver {
             cursor += 1
             frame.size = measuredSize(node, item: item, section: sink.section, resolved: frame.size)
             if node.size.width.isEstimated || node.size.height.isEstimated { sink.estimated.insert(item) }
+            if node.size.width.isEstimated { sink.estimatedWidths.insert(item) }
+            if node.size.height.isEstimated { sink.estimatedHeights.insert(item) }
             let itemFrame = node.contentInsets.inset(frame)
             sink.frames.append((item, itemFrame))
             attachSupplementaries(node, to: itemFrame, item: item, sink: &sink)
