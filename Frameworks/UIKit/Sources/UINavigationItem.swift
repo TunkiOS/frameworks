@@ -8,6 +8,9 @@ import UIKitPrivate
 @objc @implementation
 extension UINavigationItem {
     @nonobjc final var placementItem: UIBarButtonItem?
+    /// The `UIBarMinimization` given, and the `UIVerticalBarCompressionBehavior` (see BarBehaviors.swift).
+    @nonobjc final var minimizationValue: AnyObject?
+    @nonobjc final var compressionValue = 0
 
     /// An item with no title.
     @objc override init() { super.init() }
