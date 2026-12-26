@@ -278,9 +278,13 @@ What the library must keep to:
   `Scripts/generate-uikit-strong-directions.py` writes into
   `StrongDirectionTable.swift`); measuring is the same with and
   without it, as on the system (`Tests/NaturalAlignmentDrawingTests.swift`).
-  Without the option a natural alignment is at the left: following the
-  user's language is not written, and a style's base writing direction does
-  not yet reorder the runs of a line. Swift's factories of paths that
+  Without the option a natural alignment follows the user's language
+  (`+[NSParagraphStyle defaultWritingDirectionForLanguage:]` for no language).
+  A style's base writing direction orders the runs of a line and says which
+  side the indents are on (`Tests/StringLineTests.swift`). Text with blocks or
+  tables is measured and drawn in them, without their backgrounds and
+  borders, as the system draws it: cut off at the height of the rectangle, or
+  on one line where it is drawn on a baseline. Swift's factories of paths that
   have initializers are spelled `_compatPath` for Objective-C's sake.
 - `UIFont`: the system font (regular, bold, italic, by weight, monospaced),
   named fonts from a small table or else installed, families, and metrics from
@@ -492,9 +496,13 @@ What the library must keep to:
   glyphs one for each UTF-16 unit, line fragments, bounding rectangles, hit
   testing, temporary attributes, drawing glyphs, backgrounds, underlines and
   strikethroughs into the current context, and its delegate's line and
-  paragraph spacing); `NSTextList` with its markers, `NSTextBlock`,
-  `NSTextTable` and `NSTextTableBlock` (sizes, widths, colors, rectangles and
-  archiving); the TextKit 2 classes (`NSTextContentStorage`,
+  paragraph spacing, its say over breaks at words and hyphens, and the line
+  rectangles and baselines it sets); `NSTextList` with its markers;
+  `NSTextBlock`, `NSTextTable` and `NSTextTableBlock` (sizes, widths, colors,
+  rectangles and archiving), whose paragraphs the layout manager sets in
+  blocks inside each other and in rows of cells, with spans, shared borders
+  and rows that go to the next container whole, and whose backgrounds and
+  borders it draws (`TextBlockLayout` in UIKitPrivate); the TextKit 2 classes (`NSTextContentStorage`,
   `NSTextLayoutManager`, `NSTextElement`, `NSTextParagraph`,
   `NSTextListElement`, `NSTextLayoutFragment`, `NSTextLineFragment`,
   `NSTextRange`, `NSTextSelection`, `NSTextSelectionNavigation` and
@@ -988,8 +996,8 @@ What the library must keep to:
   the lexicon comes back empty), a responder's input views and assistant
   item, the keyboard layout guide (the keyboard is always away; tracked
   constraints are turned on only in a window); `UISearchTextField` and
-  `UISearchToken` (a token stands for one character before the text; tokens
-  are not drawn as chips), and a search bar's `searchTextField`, which holds
+  `UISearchToken` (a token stands for one character before the text, and is
+  drawn as a rounded box with its icon and name), and a search bar's `searchTextField`, which holds
   its text and placeholder and shares its input traits with the bar; `NSShadow`, drawn under text by string drawing
   and TextKit; `NSTextAttachment` (data, picture, bounds, view provider
   classes by file type), `NSTextAttachmentViewProvider` and attachment
@@ -1406,10 +1414,13 @@ What is not written, and what each waits on:
   27.0 the system leaves an item's own properties alone. What we do
   instead (`runAppearanceBarItemDesignTests`) has not been compared with
   iOS on a device or simulator.
-- **Text.** TextKit typesetters and vertical layout. Text blocks and tables are not laid
-  out and their borders not drawn: tables need a layout of cells, which the
-  layout manager does not have. The magnifier while the insertion point is
-  carried is not drawn. Dates, flights, shipments, money and measurements are
+- **Text.** Vertical layout: UIKit's containers are horizontal unless a
+  subclass overrides `layoutOrientation`, and such a one is laid out
+  horizontally here. `NSTypesetter` is no part of UIKit; of what a layout
+  manager's delegate may change, the bounding box and the action of a control
+  character are not asked for. The magnifier while the insertion point is
+  carried is not drawn: its look was not observed, and no public document
+  gives it. Dates, flights, shipments, money and measurements are
   not detected: no public document gives an address that opens them. A
   search bar does not turn its cancel button off by itself while the field is
   not edited (its archive's `UIAutoDisableCancelButton` is kept): the system
@@ -1519,12 +1530,23 @@ fit the height asked for are left out of the measure, an empty one after the
 last line break too, and a label centers the lines that fit it. A field placed
 by constraints keeps the size it was laid out at until its intrinsic size is
 invalidated, which a clear button, a side view or secure entry does not do.
-What still differs in drawn text: a paragraph whose line break mode clips or
-truncates is one line in the system's string drawing (not in its labels), and wraps here; a label of one
-line that wraps by words shows the letters that fit in the system, and whole
-words here; a zero width space after a space starts a line of its own here;
-and white space after a vertical tab that breaks a line starts the next line
-here.
+A paragraph whose line break mode clips or truncates is one line, but in a
+label, and a label of one line that wraps by words shows the letters that fit.
+What still differs in laid out text: a cell that asks for more rows than its
+table has ends with the last row, where the system lets it run into the text
+below; a line cut in the middle keeps the letters Core Text keeps, which in
+some rooms are fewer than the system's or others; a font that stands in for one
+without a letter does not change the height of the line, which in the system it
+may; a line whose spacing under it does not fit its container stays there,
+where the system moves it to the next; `truncatesLastVisibleLine` puts no
+ellipsis into a paragraph of a block that is cut by its height, and leaves the
+block out unless it is the first of the text; a line of a block that its
+spacing moves past the end of the container is laid out there, where the system
+leaves an empty strip without its text; a selection has one rectangle for each
+line, where the system gives several in text of both directions; and in a
+paragraph that runs right to left the white space at the end of a wrapped line
+of Latin letters is on the left of the letters, where the system's TextKit 1
+has it on their right and so moves them from the edge.
 
 Checked against the
 system from 8 to 40 points for the system font, Helvetica, Menlo, Times New Roman,
