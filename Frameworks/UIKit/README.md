@@ -655,8 +655,10 @@ What the library must keep to:
   each appearance's insets, headers and footers as measured
   (`ListSectionMetrics.swift`). A list cell shows its accessories in the
   system's order (`ListCellLayout.swift`), and list sections their separators,
-  swipe actions and backgrounds; an inset grouped section's corners are
-  square. A pop-up menu accessory shows its title but opens no menu.
+  swipe actions and backgrounds. The rows at the ends of an inset grouped
+  section have rounded outer corners, in tables too (`SectionCorners.swift`;
+  circular arcs, where the system's are continuous). A pop-up menu accessory
+  is a button that opens its menu.
 - The collection diffable data source's section snapshots
   (`apply(_:to:animatingDifferences:)`, `snapshot(for:)`) and its reordering
   and section snapshot handlers, kept as values; moving an item asks
@@ -712,10 +714,38 @@ What the library must keep to:
   the application's and its delegate's `buildMenuWithBuilder:`, then hands
   each command to `validateCommand:` of the responder that would perform it;
   `_compatRootMenu` gives the result to a platform layer, which draws it.
-  `UIContextMenuInteraction` and `UIContextMenuConfiguration` ask the
-  delegate for a configuration and make its menu when a platform layer calls
-  `_compatPresentMenuAtLocation:`, and tell the delegate as the menu is shown
-  and put away; nothing draws it.
+- Menus on screen (`MenuPresentation.swift`, `MenuList.swift`): holding a
+  finger still or pressing the secondary button on a view with a
+  `UIContextMenuInteraction` (or `_compatPresentMenuAtLocation:`) asks the
+  delegate and puts the menu over the view's window, beside the delegate's
+  targeted previews, the preview provider's controller or, without either, a
+  picture of the view, with the window dimmed. A preview is made smaller, to
+  0.4 of its size, to leave room for the menu, which covers one that stays too
+  tall. Of nested views only the innermost that gives a menu shows one. The
+  delegate gets animators
+  whose animations run with the menu's; a tap on the preview tells it, and the
+  preview fills the window when it prefers `.pop`. A button's menu opens the
+  same way without a preview, or as a touch lands when it is the primary
+  action, and the finger may slide on to an element; `performPrimaryAction`
+  opens it too. A bar button item shows its menu through
+  `_compatShowMenuFromView:rect:`. A row shows its element's image, title,
+  subtitle and state; hidden elements are left out, disabled ones cannot be
+  chosen, destructive ones are red, and `keepsMenuPresented` ones leave the
+  menu open with their new state. A menu in the menu opens in its place under a
+  row that leads back; inline menus are sections, small and medium elements
+  stand beside each other, and a palette is one row that scrolls. A deferred
+  element shows its title until its provider answers. Commands are validated,
+  and disabled when nothing would perform them. A single-selection menu keeps
+  one element on across the menus in it, and a pop-up button (a menu as the
+  primary action that changes the selection) or bar button item keeps one on
+  and takes its title. A menu above its button starts at the button, unless
+  the element order is fixed. Tables and collection views show the menus their
+  delegates give for rows and items (`ListContextMenus.swift`). Not there:
+  choosing by keyboard and type select, the suggested actions handed to a
+  configuration's action provider (always empty), the preview of each of several
+  collection view items (the one under the finger is lifted), and the bars
+  asking their items, which take no touches for them yet. The look is this
+  framework's own.
 - `UIView` in archives: `initWithCoder:` reads a view's geometry (the frame,
   or the bounds, center and transform), subviews, appearance, touch and
   resizing values, constraints, layout guides, priorities, margins,
@@ -870,8 +900,13 @@ What the library must keep to:
   `UIResolvedShape` and `UIShapeResolutionContext` resolve shapes against
   content bounds. `UIHoverStyle` and its effects, a view's `hoverStyle`,
   `UIHoverGestureRecognizer`.
-  `UIPointerInteraction` asks its delegate for regions and styles as a
-  platform layer moves the pointer, and `UIPointerStyle`, `UIPointerRegion`,
+  `UIPointerInteraction` asks its delegate for regions and styles as hover
+  events of a pointer move over the views: the interaction nearest to the front
+  that gives a region has the pointer (`PointerEffects.swift`). A highlight,
+  lift, hover or automatic effect draws a light plate, and a raised one a
+  shadow, over the view in the effect's shape. A view's `hoverStyle` and a
+  button's `isPointerInteractionEnabled`, with its style provider, make a
+  pointer interaction of their own. `UIPointerStyle`, `UIPointerRegion`,
   `UIPointerShape`, the pointer effects and accessories keep the system's
   values, equality and descriptions; a scene's `pointerLockState` is never
   locked. The focus environment of views and controllers (parents,
@@ -884,7 +919,9 @@ What the library must keep to:
   touches" below has how they and focus work).
   `UIPasteConfiguration` (the types a class reads, secure coding), a
   responder's `pasteConfiguration`, `UIPasteControl` and its configuration.
-  `UIToolTipInteraction`, `UIBandSelectionInteraction`,
+  `UIToolTipInteraction` and a control's `toolTip`, whose tip shows near the
+  pointer once it has been still for a second (`ToolTips.swift`),
+  `UIBandSelectionInteraction`,
   `UILargeContentViewerInteraction` and a view's large content values,
   `UIPencilInteraction` with its taps, squeezes and hover poses,
   `UIScribbleInteraction`, `UIIndirectScribbleInteraction`, `UIHinge` and
@@ -1279,19 +1316,25 @@ What is not written, and what each waits on:
   ("Events other than touches" above), once something makes them: nothing here
   reads a keyboard, pointer or pen, which is for a platform layer. Still not
   there: the trackpad's pinch and turn (`UIEventTypeTransform`), shaking and
-  remote control events (the responder messages exist, no event does), and
-  moving pointer interactions by hover events, which each need an event of
-  their own. Focus: tables and collection views make no focus update context of
+  remote control events (the responder messages exist, no event does), which
+  each need an event of their own. Focus: tables and collection views make no focus update context of
   their own, their cells cannot have focus, and Return and Space do nothing to
   a focused item (hooks are listed below); focus is not restored after a
   transition, nor moved on when the focused item goes away, nor drawn (effects
   are kept). The list of a program's shortcuts that holding Command shows is not
   drawn; the titles it needs are kept. Shortcuts are not adapted to other
   keyboard layouts or mirrored for right-to-left ones.
-- **Not drawn.** Blur and vibrancy (effect views show their tint), perspective
-  of 3D transforms, menus, context menu previews and animators, the pointer
-  and hover effects, tool tips, the large content viewer, the paste prompt,
-  the rounded corners of inset grouped lists, a switch's on and off images
+- **Not drawn.** Blur and vibrancy (effect views show their tint): they need
+  QuartzCore's `CABackdropLayer` to draw what is behind it through its
+  filters, and it only keeps its settings. The menus of bar button items (the
+  bars take no touches for them; the item can show its menu, see "Menus on
+  screen" above). The pointer itself, with a style's shape, beam, accessories
+  and latching axes, which is for a platform layer (`_compatCurrentStyle`), and
+  the growing of a view under it: effects draw a plate over the view, not a
+  copy of it. The large content viewer, which shows only at accessibility text
+  sizes, and the application's size category is always large. The paste prompt,
+  which asks about what another program copied, while the pasteboard is this
+  program's own. A switch's on and off images
   (documented to have no effect). In bars and containers: a search
   controller's suggestions, and the system's own animations between tabs,
   pushes and pops, of a search starting, of large titles and of the sidebar
@@ -1464,7 +1507,10 @@ date limits and intervals, and picker columns.
 It also holds the menu tree a menu builder edits (`MenuTree.swift`) and the
 menu values with rules of their own: generated identifiers, the names
 descriptions give options and modifier keys, and single selection
-(`MenuValues.swift`).
+(`MenuValues.swift`); how a menu's elements fall into sections and rows
+(`MenuListing.swift`) and where a menu and its preview go
+(`MenuPlacement.swift`); and which corners of a grouped section's row are
+round (`SectionCorners.swift`).
 
 UIKitPrivate also holds the scroll view's geometry and motion
 (`ScrollGeometry.swift`, `ScrollMotion.swift`), the table's row and section
@@ -1687,7 +1733,8 @@ Present:
 - Drawing a view hierarchy now walks layers. It draws sublayers that are not
   views, borders, shadows (with or without a shadow path), masks, corners
   rounded on only some sides, and continuous corners. A transform with depth
-  is drawn as the flat map nearest to it. `resizableSnapshotViewFromRect:`
+  is drawn in perspective, a layer's own and the one for its sublayers
+  (`PlaneProjection.swift`), with each layer flat in the one above it. `resizableSnapshotViewFromRect:`
   snapshots part of a view.
 
 ## Bars, menus and traits
@@ -1711,8 +1758,7 @@ Written since the lists above, which they replace where the two differ:
   the system's keys (`TraitArchive` in UIKitPrivate).
 - Menus of controls: `contextMenuInteraction` and its delegate methods, a
   button's menu turning the interaction on, and `showsMenuAsPrimaryAction`
-  showing the menu on a touch up inside in place of the primary action.
-  The menu is kept by the interaction, not drawn; there are no previews.
+  showing the menu in place of the primary action ("Menus on screen" above).
 - `UIDeferredMenuElement` (cached and uncached, focus-based),
   `UIPreviewInteraction`, `UIPreviewAction` and `UIPreviewActionGroup`,
   `UISearchTab`, `UITabAccessory` and bar minimization.

@@ -89,7 +89,9 @@ extension UIScrollView {
     }
 
     /// The delegate, which is not retained.
-    @objc weak var delegate: (any UIScrollViewDelegate)?
+    @objc weak var delegate: (any UIScrollViewDelegate)? {
+        didSet { if let list = self as? any ContextMenuList { ListContextMenus.delegateChanged(list) } }
+    }
 
     // MARK: Behavior
 

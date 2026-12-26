@@ -23,7 +23,10 @@ extension UIToolTipInteraction {
     /// Whether tips are shown.
     @objc(enabled) var isEnabled: Bool {
         @objc(isEnabled) get { interactionEnabled }
-        set { interactionEnabled = newValue }
+        set {
+            interactionEnabled = newValue
+            if !newValue { ToolTips.end(self) }
+        }
     }
 
     /// The tip when the delegate gives none.
@@ -35,8 +38,8 @@ extension UIToolTipInteraction {
     /// The view the interaction is in.
     @objc var view: UIView? { interactionView }
 
-    /// Nothing to undo: the interaction adds no recognizers.
-    @objc(willMoveToView:) func willMove(to view: UIView?) {}
+    /// Takes the tip away; the interaction adds no recognizers.
+    @objc(willMoveToView:) func willMove(to view: UIView?) { ToolTips.end(self) }
 
     /// Remembers the view.
     @objc(didMoveToView:) func didMove(to view: UIView?) {

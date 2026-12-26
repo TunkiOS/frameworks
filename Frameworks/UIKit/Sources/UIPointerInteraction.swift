@@ -412,41 +412,51 @@ extension UIPointerInteraction {
     /// Asks the delegate for the region at the location and, when it changes,
     /// tells the delegate the pointer left the old region and entered the new.
     @objc(_compatPointerMovedToLocation:modifiers:) func _compatPointerMoved(toLocation location: CGPoint, modifiers: UIKeyModifierFlags) {
-        guard interactionRecord.enabled, let view = interactionRecord.view else { return }
-        interactionRecord.location = location
-        interactionRecord.modifiers = modifiers
+        guard interactionRecord.enabled, interactionRecord.view != nil else { return }
+        move(to: location, modifiers: modifiers, region: region(at: location, modifiers: modifiers))
+    }
+
+    /// The delegate's region at a location; the whole view without a delegate that answers.
+    @nonobjc final func region(at location: CGPoint, modifiers: UIKeyModifierFlags) -> UIPointerRegion? {
+        guard let view = interactionRecord.view else { return nil }
         let defaultRegion = UIPointerRegion._compatRegion(rect: view.bounds, identifier: nil)
         let request = UIPointerRegionRequest()
         request.requestLocation = location
         request.requestModifiers = modifiers
-        let region: UIPointerRegion?
         if let delegate, delegate.responds(to: #selector(UIPointerInteractionDelegate.pointerInteraction(_:regionFor:defaultRegion:))) {
-            region = delegate.pointerInteraction?(self, regionFor: request, defaultRegion: defaultRegion)
-        } else {
-            region = view.bounds.contains(location) ? defaultRegion : nil
+            return delegate.pointerInteraction?(self, regionFor: request, defaultRegion: defaultRegion)
         }
-        let old = interactionRecord.region
-        if let old, let region, old.isEqual(region) { return }
-        if old == nil && region == nil { return }
-        if let old {
-            interactionRecord.region = nil
-            interactionRecord.style = nil
-            delegate?.pointerInteraction?(self, willExit: old, animator: PointerAnimator())
+        return view.bounds.contains(location) ? defaultRegion : nil
+    }
+
+    /// The pointer is at a location, in a region: when that is another than before, the delegate is told, and what the
+    /// style of the region draws takes the place of the old.
+    @nonobjc final func move(to location: CGPoint, modifiers: UIKeyModifierFlags, region: UIPointerRegion?) {
+        interactionRecord.location = location
+        interactionRecord.modifiers = modifiers
+        if let old = interactionRecord.region {
+            if let region, old.isEqual(region) { return }
+            leave(old)
         }
-        if let region {
-            interactionRecord.region = region
-            interactionRecord.style = delegate?.pointerInteraction?(self, styleFor: region)
-            delegate?.pointerInteraction?(self, willEnter: region, animator: PointerAnimator())
-        }
+        guard let region else { return }
+        interactionRecord.region = region
+        interactionRecord.style = delegate?.pointerInteraction?(self, styleFor: region)
+        delegate?.pointerInteraction?(self, willEnter: region, animator: PointerAnimator())
+        interactionRecord.plate = PointerPlate.over(interactionRecord.style)
+    }
+
+    private func leave(_ region: UIPointerRegion) {
+        interactionRecord.region = nil
+        interactionRecord.style = nil
+        interactionRecord.plate?.removeFromSuperview()
+        interactionRecord.plate = nil
+        delegate?.pointerInteraction?(self, willExit: region, animator: PointerAnimator())
     }
 
     /// Takes the pointer out of its region.
     @objc func _compatPointerExited() {
         interactionRecord.location = nil
-        guard let old = interactionRecord.region else { return }
-        interactionRecord.region = nil
-        interactionRecord.style = nil
-        delegate?.pointerInteraction?(self, willExit: old, animator: PointerAnimator())
+        if let old = interactionRecord.region { leave(old) }
     }
 
     /// The region the pointer is in.
@@ -463,6 +473,8 @@ final class PointerInteractionRecord {
     var modifiers = UIKeyModifierFlags()
     var region: UIPointerRegion?
     var style: UIPointerStyle?
+    /// What the style's effect shows.
+    var plate: PointerPlate?
 }
 
 /// The animator a pointer delegate is given: nothing animates here, so

@@ -154,20 +154,36 @@ extension UIBarButtonItem {
     @objc weak var target: AnyObject?
     /// The action performed when the item is used; it gives the item its title and image, and the
     /// target-action pair is dropped.
+    ///
+    /// QUIRK: while there is one, a menu that changes the selection neither titles the item nor keeps one element on;
+    /// it does from when the action is set to nil. Observed on Mac Catalyst 27.0 by reading the title and the states,
+    /// pinned by runMenuPresentationTests.
     @objc var primaryAction: UIAction? {
         didSet {
+            popUpMenuChanged()
             guard let primaryAction else { return }
             title = primaryAction.title
             image = primaryAction.image
             action = nil
         }
     }
-    /// The menu the item shows.
-    @objc var menu: UIMenu?
+    @nonobjc final var menuValue: UIMenu?
+    /// The menu the item shows, a copy of the one it is given.
+    @objc var menu: UIMenu? {
+        get { menuValue }
+        set {
+            menuValue = newValue?.copy() as? UIMenu
+            popUpMenuChanged()
+        }
+    }
     /// The order of the menu's elements.
     @objc var preferredMenuElementOrder = UIContextMenuConfiguration.ElementOrder.automatic
-    /// Whether the menu changes the selection.
-    @objc var changesSelectionAsPrimaryAction = false
+    /// Whether the menu keeps one of its elements on, which gives the item its title.
+    @objc var changesSelectionAsPrimaryAction = false {
+        didSet { popUpMenuChanged() }
+    }
+    /// The menu whose element that is on titles the item.
+    @nonobjc final var popUpMenu: UIMenu?
     /// Whether the item shows as selected.
     @nonobjc final var selectedValue = false
     @objc(selected) var isSelected: Bool {
@@ -283,7 +299,19 @@ extension UIBarButtonItem {
         backBackgroundOffsets[barMetrics.rawValue] ?? 0
     }
 
-    /// Performs the primary action, or sends the action to the target, or to the first responder from
+    /// Shows the item's menu beside a rectangle of a view, where a bar draws the item. Nothing is shown for a disabled
+    /// item, one without a menu, or a view in no window.
+    @objc(_compatShowMenuFromView:rect:) func _compatShowMenu(from view: UIView, rect: CGRect) -> Bool {
+        guard isEnabled, let menu, let window = view.window else { return false }
+        let setting = MenuPresentation.Setting(source: view.convert(rect, to: nil), startsAtSource: preferredMenuElementOrder != .fixed)
+        let presentation = MenuPresentation(menu: menu, setting: setting, responder: view, sender: self)
+        guard !presentation.list.isEmpty else { return false }
+        presentation.dismiss = { [weak presentation] in presentation?.hide(animator: ContextMenuAnimator(previewViewController: nil)) }
+        presentation.show(in: window, animator: nil)
+        return true
+    }
+
+    /// Performs the primary action, shows the menu of an item without an action, or sends the action to the target, or to the first responder from
     /// the sender up that answers it. Nothing happens for a disabled item.
     @objc(_compatPerformFromSender:) func _compatPerformFromSender(_ sender: Any?) -> Bool {
         guard isEnabled else { return false }
@@ -291,7 +319,8 @@ extension UIBarButtonItem {
             primaryAction.perform(sender: sender)
             return true
         }
-        guard let action else { return false }
+        // An item with nothing but a menu shows it, from the view that stands for the item.
+        guard let action else { return (sender as? UIView).map { _compatShowMenu(from: $0, rect: $0.bounds) } ?? false }
         if let target {
             _ = target.perform(action, with: self)
             return true

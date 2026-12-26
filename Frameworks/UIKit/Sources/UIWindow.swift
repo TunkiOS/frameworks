@@ -133,6 +133,8 @@ extension UIWindow {
     /// hover events go to the hover recognizers under the pointer, and scroll events to the pan recognizers.
     @objc(sendEvent:) func sendEvent(_ event: UIEvent) {
         GestureEngine.advance(to: event.timestamp)
+        // Anything but the pointer's moves takes a tool tip away.
+        if event.type == .hover { ToolTips.advance(to: event.timestamp) } else { ToolTips.end() }
         GestureEngine.run {
             if let presses = event as? UIPressesEvent {
                 KeyDelivery.deliver(presses, in: self)

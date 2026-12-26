@@ -28,7 +28,9 @@ extension UIControl {
     @objc(contextMenuInteraction:configurationForMenuAtLocation:)
     func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
         guard self is UIButton else { return nil }
-        return UIContextMenuConfiguration(_compatIdentifier: nil, previewProvider: nil) { [weak self] _ in (self as? UIButton)?.menu }
+        let configuration = UIContextMenuConfiguration(_compatIdentifier: nil, previewProvider: nil) { [weak self] _ in (self as? UIButton)?.menu }
+        configuration.preferredMenuElementOrder = (self as? UIButton)?.preferredMenuElementOrder ?? .automatic
+        return configuration
     }
 
     /// No preview is drawn here.

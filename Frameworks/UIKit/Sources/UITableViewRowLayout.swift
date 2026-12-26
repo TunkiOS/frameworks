@@ -241,8 +241,10 @@ extension UITableView {
             separators = TableSeparators.of(row: path.row, rows: rows, style: TableStyle(rawValue: table.style.rawValue) ?? .plain,
                                             endsWithView: endsWithView)
         }
-        guard placement.separators != separators || placement.color !== table.separatorColor else { return }
+        let corners = table.style == .insetGrouped ? SectionCorners(row: path.row, rows: rows) : nil
+        guard placement.separators != separators || placement.color !== table.separatorColor || placement.corners != corners else { return }
         placement.separators = separators
+        placement.corners = corners
         placement.color = table.separatorColor
         cell.setNeedsLayout()
     }

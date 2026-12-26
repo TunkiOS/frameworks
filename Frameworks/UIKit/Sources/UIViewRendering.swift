@@ -34,19 +34,25 @@ extension UIView {
 /// then drawn with its shadow, opacity and mask applied to it and what is in
 /// it as a whole: background, contents (upright), its own drawing, its
 /// sublayers by z position, and its border on top. Hidden and fully
-/// transparent layers draw nothing. A transform with depth is drawn as the
-/// flat map that best matches it over the layer, so turns about x and y
-/// foreshorten without a perspective taper.
+/// transparent layers draw nothing. A layer whose transform, with
+/// its superlayer's for sublayers, has perspective is drawn flat and then
+/// projected.
 enum LayerCompositing {
-    static func render(_ model: CALayer, into ctx: CGContext, placed: Bool) {
+    /// Draws a layer and what is in it; `placed` where its superlayer has it, which looks at its sublayers through
+    /// `outer`.
+    static func render(_ model: CALayer, into ctx: CGContext, placed: Bool, outer: CATransform3D = CATransform3DIdentity) {
         let layer = model.presentation() ?? model
         guard !layer.isHidden, layer.opacity > 0 else { return }
         let bounds = layer.bounds
         ctx.saveGState()
         defer { ctx.restoreGState() }
         if placed {
-            guard let placement = placement(of: layer) else { return }
-            ctx.concatenate(placement)
+            let whole = CATransform3DConcat(placement(of: layer), outer)
+            let seen = PlaneProjection(transform: numbers(whole))
+            guard !seen.hides(x: bounds.minX, y: bounds.minY, width: bounds.width, height: bounds.height) else { return }
+            if !layer.isDoubleSided, !CATransform3DIsAffine(whole), seen.showsBack(at: bounds.midX, bounds.midY) { return }
+            guard let flat = seen.affine else { return renderProjected(model, layer, by: seen, into: ctx) }
+            ctx.concatenate(CGAffineTransform(a: flat[0], b: flat[1], c: flat[2], d: flat[3], tx: flat[4], ty: flat[5]))
         }
         let outline = outlinePath(of: layer, in: bounds)
 
@@ -103,14 +109,8 @@ enum LayerCompositing {
         let children = (model.sublayers ?? []).enumerated().sorted {
             ($0.element.zPosition, $0.offset) < ($1.element.zPosition, $1.offset)
         }
-        let inner = layer.sublayerTransform
-        if !CATransform3DIsIdentity(inner) {
-            let anchor = CGPoint(x: bounds.midX, y: bounds.midY)
-            ctx.translateBy(x: anchor.x, y: anchor.y)
-            ctx.concatenate(flattened(inner, about: .zero, size: bounds.size) ?? .identity)
-            ctx.translateBy(x: -anchor.x, y: -anchor.y)
-        }
-        for (_, child) in children { render(child, into: ctx, placed: true) }
+        let inner = sublayerView(of: layer)
+        for (_, child) in children { render(child, into: ctx, placed: true, outer: inner) }
         ctx.restoreGState()
         if layer.borderWidth > 0, let color = layer.borderColor {
             let width = layer.borderWidth
@@ -121,28 +121,80 @@ enum LayerCompositing {
         }
     }
 
-    /// Where a layer goes in its superlayer's space: to its position, turned
-    /// by its transform about its anchor point. Nil when it is out of sight.
-    private static func placement(of layer: CALayer) -> CGAffineTransform? {
+    /// Where a layer goes in its superlayer's space: to its position, turned by its transform about its anchor point.
+    private static func placement(of layer: CALayer) -> CATransform3D {
         let bounds = layer.bounds
-        let anchor = CGPoint(x: bounds.minX + layer.anchorPoint.x * bounds.width,
-                             y: bounds.minY + layer.anchorPoint.y * bounds.height)
-        guard let turn = flattened(layer.transform, about: .zero, size: bounds.size) else { return nil }
-        if !layer.isDoubleSided, turn.a * turn.d - turn.b * turn.c < 0, !CATransform3DIsAffine(layer.transform) { return nil }
-        return CGAffineTransform(translationX: -anchor.x, y: -anchor.y)
-            .concatenating(turn)
-            .concatenating(CGAffineTransform(translationX: layer.position.x, y: layer.position.y))
+        let toAnchor = CATransform3DMakeTranslation(-bounds.minX - layer.anchorPoint.x * bounds.width, -bounds.minY - layer.anchorPoint.y * bounds.height, -layer.anchorPointZ)
+        return CATransform3DConcat(CATransform3DConcat(toAnchor, layer.transform), CATransform3DMakeTranslation(layer.position.x, layer.position.y, layer.zPosition))
     }
 
-    /// The flat map of a transform about a point; nil when it puts part of
-    /// the layer behind the eye.
-    private static func flattened(_ t: CATransform3D, about point: CGPoint, size: CGSize) -> CGAffineTransform? {
-        if CATransform3DIsAffine(t) { return CATransform3DGetAffineTransform(t) }
-        let m = [t.m11, t.m12, t.m13, t.m14, t.m21, t.m22, t.m23, t.m24,
-                 t.m31, t.m32, t.m33, t.m34, t.m41, t.m42, t.m43, t.m44].map(Double.init)
-        guard let f = DepthFlattening.affine(m, aboutX: Double(point.x), y: Double(point.y),
-                                             width: Double(size.width), height: Double(size.height)) else { return nil }
-        return CGAffineTransform(a: f[0], b: f[1], c: f[2], d: f[3], tx: f[4], ty: f[5])
+    /// How a layer looks at its sublayers: through the transform for them, about its middle.
+    private static func sublayerView(of layer: CALayer) -> CATransform3D {
+        let inner = layer.sublayerTransform, bounds = layer.bounds
+        guard !CATransform3DIsIdentity(inner) else { return inner }
+        return CATransform3DConcat(CATransform3DConcat(CATransform3DMakeTranslation(-bounds.midX, -bounds.midY, 0), inner),
+                                   CATransform3DMakeTranslation(bounds.midX, bounds.midY, 0))
+    }
+
+    private static func numbers(_ t: CATransform3D) -> [Double] {
+        [t.m11, t.m12, t.m13, t.m14, t.m21, t.m22, t.m23, t.m24, t.m31, t.m32, t.m33, t.m34, t.m41, t.m42, t.m43, t.m44].map(Double.init)
+    }
+
+    /// Draws a layer seen in perspective: flat into a picture first, which the projection then shows.
+    private static func renderProjected(_ model: CALayer, _ layer: CALayer, by seen: PlaneProjection, into ctx: CGContext) {
+        let area = extent(of: layer, model)
+        let limits = ctx.boundingBoxOfClipPath
+        let scale = sqrt(abs(ctx.ctm.a * ctx.ctm.d - ctx.ctm.b * ctx.ctm.c))
+        guard scale > 0, !area.isEmpty, !limits.isEmpty,
+              let shown = seen.bounds(x: area.minX, y: area.minY, width: area.width, height: area.height,
+                                      within: (limits.minX, limits.minY, limits.width, limits.height)) else { return }
+        // What is nearest to the eye is seen largest; the picture has pixels enough for that, within reason.
+        let corners = [(area.minX, area.minY), (area.maxX, area.minY), (area.minX, area.maxY), (area.maxX, area.maxY)]
+        let nearest = corners.map { seen.depth($0.0, $0.1) }.min() ?? 1
+        let sharp = scale * min(max(1 / max(nearest, 0.25), 1), 4096 / max(area.width, area.height) / scale)
+        let size = (width: Int((area.width * sharp).rounded(.up)), height: Int((area.height * sharp).rounded(.up)))
+        let target = (width: Int((shown.width * scale).rounded(.up)), height: Int((shown.height * scale).rounded(.up)))
+        guard size.width > 0, size.height > 0, target.width > 0, target.height > 0,
+              let flat = CGContext(data: nil, width: size.width, height: size.height, bitsPerComponent: 8, bytesPerRow: size.width * 4,
+                                   space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let pixels = flat.data else { return }
+        flat.translateBy(x: 0, y: CGFloat(size.height))
+        flat.scaleBy(x: sharp, y: -sharp)
+        flat.translateBy(x: -area.minX, y: -area.minY)
+        render(model, into: flat, placed: false)
+        let through = PlaneProjection(scale: 1 / sharp, x: area.minX, y: area.minY).then(seen)
+            .then(PlaneProjection(scale: scale, x: -shown.x * scale, y: -shown.y * scale))
+        let source = UnsafeBufferPointer(start: UnsafePointer(pixels.assumingMemoryBound(to: UInt8.self)), count: size.width * size.height * 4)
+        let drawn = through.draw(source, width: size.width, height: size.height, into: target)
+        guard let provider = CGDataProvider(data: Data(drawn) as CFData),
+              let image = CGImage(width: target.width, height: target.height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: target.width * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                                  provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return }
+        let rect = CGRect(x: shown.x, y: shown.y, width: Double(target.width) / scale, height: Double(target.height) / scale)
+        ctx.translateBy(x: 0, y: rect.minY + rect.maxY)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.draw(image, in: rect)
+    }
+
+    /// The rectangle a layer draws in, in its own space: its bounds, its shadow and what its sublayers show outside.
+    private static func extent(of layer: CALayer, _ model: CALayer) -> CGRect {
+        var area = layer.bounds
+        if !layer.masksToBounds {
+            let outer = sublayerView(of: layer)
+            for child in model.sublayers ?? [] {
+                let shown = child.presentation() ?? child
+                guard !shown.isHidden, shown.opacity > 0 else { continue }
+                let inner = extent(of: shown, child)
+                let seen = PlaneProjection(transform: numbers(CATransform3DConcat(placement(of: shown), outer)))
+                let corners = [(inner.minX, inner.minY), (inner.maxX, inner.minY), (inner.minX, inner.maxY), (inner.maxX, inner.maxY)]
+                for point in corners.compactMap({ seen.project($0.0, $0.1) }) { area = area.union(CGRect(x: point.x, y: point.y, width: 0, height: 0)) }
+            }
+        }
+        if layer.shadowOpacity > 0 {
+            let spread = -3 * layer.shadowRadius
+            area = area.union((layer.shadowPath?.boundingBox ?? area).insetBy(dx: spread, dy: spread).offsetBy(dx: layer.shadowOffset.width, dy: layer.shadowOffset.height))
+        }
+        return area
     }
 
     /// The layer's outline: its bounds with its corners rounded, circular or

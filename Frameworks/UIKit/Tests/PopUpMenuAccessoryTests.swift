@@ -39,4 +39,20 @@ func runPopUpMenuAccessoryTests() {
     check(!UICellAccessory.PopUpMenuOptions().isHidden && UICellAccessory.PopUpMenuOptions().tintColor == nil, "the pop-up menu options start shown with the cell's tint")
     let swiftAccessory = UICellAccessory.popUpMenu(menu, displayed: .whenEditing, options: options) { _ in }
     check(swiftAccessory.accessoryType == .popUpMenu, "the Swift pop-up menu accessory is of its kind")
+
+    // Its button opens the menu in the cell's window.
+    MainActor.assumeIsolated {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 400))
+        window.windowLevel = .alert
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let cell = UICollectionViewListCell(frame: CGRect(x: 0, y: 0, width: 320, height: 44))
+        window.addSubview(cell)
+        cell.accessories = [.popUpMenu(makeMenu("Sort", identifier: nil, children: [makeAction("By date", image: nil, identifier: nil) { _ in }]))]
+        cell.layoutIfNeeded()
+        func find(_ view: UIView) -> UIButton? { (view as? UIButton) ?? view.subviews.lazy.compactMap(find).first }
+        guard let button = find(cell) else { return check(false, "a pop-up menu accessory is a button") }
+        fingerTap(window, button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil), at: 200_000)
+        check(button.contextMenuInteraction?._compatVisibleMenu?.title == "Sort" && window.subviews.last !== cell, "a pop-up menu accessory opens its menu")
+    }
 }

@@ -59,7 +59,7 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @end
 
 @class UICollectionView, UICollectionViewTransitionLayout, UICollectionViewFocusUpdateContext, UIFocusAnimationCoordinator;
-@class UIContextMenuConfiguration, UITargetedPreview, UIWindowSceneActivationConfiguration;
+@class UIContextMenuConfiguration, UIContextMenuInteraction, UITargetedPreview, UIWindowSceneActivationConfiguration;
 @protocol UISpringLoadedInteractionContext, UIContextMenuInteractionCommitAnimating, UIContextMenuInteractionAnimating;
 
 /// The object that gives a collection view its sections, items and views.
@@ -206,6 +206,8 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic) BOOL dragInteractionEnabled API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 /// Whether a drag from elsewhere held over an item highlights and then selects it; NO by default.
 @property (nonatomic, assign, getter=isSpringLoaded) BOOL springLoaded API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
+/// What shows the menus the delegate gives for items; nil until the delegate is one that does.
+@property (nonatomic, readonly, nullable) UIContextMenuInteraction *contextMenuInteraction API_AVAILABLE(ios(13.2), tvos(17.0)) API_UNAVAILABLE(watchos);
 /// How quickly items move aside during a drag; kept.
 @property (nonatomic) UICollectionViewReorderingCadence reorderingCadence API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 /// Whether self-sizing cells lay the view out again; kept.

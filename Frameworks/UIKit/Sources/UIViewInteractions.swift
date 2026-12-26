@@ -41,7 +41,12 @@ extension UIView {
     @nonobjc func interactionsFollowMove(toWindow windowChanged: Bool) {
         guard let list = objc_getAssociatedObject(self, &interactionListKey) as? InteractionList else { return }
         for item in list.items {
-            if windowChanged { (item as? UIEditMenuInteraction)?.dismissMenu() }
+            if windowChanged {
+                (item as? UIEditMenuInteraction)?.dismissMenu()
+                (item as? UIContextMenuInteraction)?.dismissMenu()
+                (item as? UIPointerInteraction)?._compatPointerExited()
+                (item as? UIToolTipInteraction).map(ToolTips.end)
+            }
             (item as? UIFindInteraction)?.viewMoved()
         }
     }

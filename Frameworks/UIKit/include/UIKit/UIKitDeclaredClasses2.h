@@ -12,7 +12,6 @@
 @property (nonatomic, strong, nullable) UIView *maskView API_AVAILABLE(ios(8.0), macCatalyst(13.1));
 @property (nonatomic, copy, nullable) UIContentSizeCategory maximumContentSizeCategory API_AVAILABLE(ios(15.0), macCatalyst(15.0));
 @property (nonatomic, copy, nullable) UIContentSizeCategory minimumContentSizeCategory API_AVAILABLE(ios(15.0), macCatalyst(15.0));
-@property (nonatomic) CATransform3D transform3D API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @end
 
 @interface UIViewController (UIKitDeclared) <NSExtensionRequestHandling, UIContentContainer>

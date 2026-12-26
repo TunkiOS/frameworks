@@ -201,8 +201,9 @@ extension UIControl {
         controlRecord.handlers.removeHandler(identifier: actionIdentifier.rawValue, events: controlEvents.rawValue)
     }
 
-    /// Sends the primary action event.
+    /// Shows the menu when that is the primary action; else sends the primary action event.
     @objc func performPrimaryAction() {
+        if showsMenuAsPrimaryAction, _compatShowMenu() { return }
         sendActions(for: .primaryActionTriggered)
     }
 
@@ -278,7 +279,10 @@ extension UIControl {
     /// Whether a touch up inside shows the menu in place of the primary action.
     @objc var showsMenuAsPrimaryAction: Bool {
         get { controlRecord.showsMenuAsPrimaryAction }
-        set { controlRecord.showsMenuAsPrimaryAction = newValue }
+        set {
+            controlRecord.showsMenuAsPrimaryAction = newValue
+            (self as? UIButton)?.popUpMenuChanged()
+        }
     }
 
     /// The pointer's help text: the default tip of the control's own tool tip

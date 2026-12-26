@@ -72,6 +72,9 @@ extension UICollectionView {
         set { collection.dragInteractionEnabled = newValue }
     }
 
+    /// What shows the menus the delegate gives; nil until the delegate is one that does.
+    @objc var contextMenuInteraction: UIContextMenuInteraction? { ListContextMenus.of(self)?.interaction }
+
     /// Whether a drag held over an item selects it.
     @objc(springLoaded) var isSpringLoaded: Bool {
         @objc(isSpringLoaded) get { collection.springLoading != nil }
@@ -555,8 +558,12 @@ extension UICollectionView {
     /// Tells a cell where it is: whether the view is editing, and what it is in a list.
     @nonobjc func place(_ cell: UICollectionViewCell, at path: RowPath) {
         let list = listConfiguration(section: path.section)
-        let isHeader = list?.headers == .firstItemInSection && path.row == 0
-        place(cell, ListPlace(part: isHeader ? .header : .row, appearance: list?.listAppearance), level: collection.outline?.level(at: path) ?? 0)
+        let headers = list?.headers == .firstItemInSection ? 1 : 0
+        let isHeader = path.row < headers
+        let corners = list?.listAppearance == .insetGrouped && !isHeader
+            ? SectionCorners(row: path.row - headers, rows: numberOfItems(inSection: path.section) - headers) : nil
+        place(cell, ListPlace(part: isHeader ? .header : .row, appearance: list?.listAppearance, corners: corners),
+              level: collection.outline?.level(at: path) ?? 0)
     }
 
     /// Tells a cell shown as a header or footer what it is in a list.

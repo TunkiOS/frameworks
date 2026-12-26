@@ -203,6 +203,9 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 /// action, or sends its action to the target or up the responder chain from
 /// `sender`'s responder. Returns whether something handled it.
 - (BOOL)_compatPerformFromSender:(nullable id)sender;
+/// Shows the item's menu beside a rectangle of the view that draws the item. A
+/// bar calls this where a long press or, without an action, a tap lands.
+- (BOOL)_compatShowMenuFromView:(UIView *)view rect:(CGRect)rect NS_SWIFT_NAME(_compatShowMenu(from:rect:));
 
 @end
 

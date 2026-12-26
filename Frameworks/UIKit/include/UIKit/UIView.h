@@ -98,6 +98,8 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic) CGPoint center;
 /// A transform applied about the center, in the superview's space.
 @property (nonatomic) CGAffineTransform transform;
+/// The layer's transform, with its depth: a view with perspective in it is seen in perspective.
+@property (nonatomic) CATransform3D transform3D API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
 /// Which sides of the view follow a change in its superview's size.
 @property (nonatomic) UIViewAutoresizing autoresizingMask;
 /// Whether the subviews are resized by their masks when this view's size changes.

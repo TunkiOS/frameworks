@@ -196,6 +196,7 @@ extension UICollectionViewCell {
             }
         }
         layOutBackground()
+        layOutSectionCorners(state.place.corners)
     }
 }
 
@@ -219,6 +220,8 @@ struct ListPlace: Equatable {
     var part = Part.row
     /// The list's appearance; nil outside a list.
     var appearance: __UICollectionLayoutListAppearance?
+    /// The corners a row of an inset grouped section rounds.
+    var corners: SectionCorners?
 
     var isInSidebar: Bool { appearance == .sidebar || appearance == .sidebarPlain }
 }

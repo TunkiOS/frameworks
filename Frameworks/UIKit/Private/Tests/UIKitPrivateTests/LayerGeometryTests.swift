@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import UIKitPrivate
 
-// Rounded outlines and flattened depth, from their definitions.
+// Rounded outlines and projected depth, from their definitions.
 
 @Test func circularCornersStartAtTheRadius() {
     let corners = RoundedOutline.corners(x: 0, y: 0, width: 100, height: 50, radius: 10, continuous: false)
@@ -27,19 +27,17 @@ import Testing
     #expect(RoundedOutline.corners(x: 0, y: 0, width: 10, height: 10, radius: 0, continuous: true).allSatisfy { $0 == nil })
 }
 
-@Test func flatteningKeepsPlanarTransforms() {
+@Test func projectingKeepsPlanarTransforms() {
     let shift: [Double] = [2, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1, 0, 5, 7, 0, 1]
-    #expect(DepthFlattening.isPlanar(shift))
-    #expect(DepthFlattening.affine(shift, aboutX: 4, y: 4, width: 10, height: 10) == [2, 0, 0, 3, 5, 7])
+    #expect(PlaneProjection(transform: shift).affine == [2, 0, 0, 3, 5, 7])
 }
 
-@Test func flatteningForeshortensARotationAboutY() {
+@Test func projectingForeshortensARotationAboutY() {
     let angle = 1.0471975511965976 // 60 degrees
     let c = cos(angle), s = sin(angle)
     let turn: [Double] = [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]
-    #expect(!DepthFlattening.isPlanar(turn))
-    let flat = DepthFlattening.affine(turn, aboutX: 0, y: 0, width: 10, height: 10)!
+    let flat = PlaneProjection(transform: turn).affine!
     #expect(abs(flat[0] - 0.5) < 1e-9 && flat[3] == 1)
     let behind: [Double] = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1]
-    #expect(DepthFlattening.affine(behind, aboutX: 0, y: 0, width: 10, height: 10) == nil)
+    #expect(PlaneProjection(transform: behind).affine == nil)
 }

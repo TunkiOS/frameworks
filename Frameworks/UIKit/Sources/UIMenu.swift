@@ -113,12 +113,17 @@ extension UIMenu {
 
     /// Takes the children, and, for a single-selection menu, turns off all
     /// but the first that is on and watches them from then on.
+    ///
+    /// QUIRK: the elements of the menus within count too, inline or not;
+    /// observed on Mac Catalyst 27.0 by making and performing nested actions,
+    /// pinned by runMenuPresentationTests.
     @nonobjc final func adopt(_ children: [UIMenuElement]) {
         menuRecord.children = children
         guard menuRecord.options.contains(.singleSelection) else { return }
-        let states = children.map { MenuLeaves.state(of: $0)?.rawValue ?? 0 }
-        for (child, state) in zip(children, MenuValues.singleSelectionStates(states)) where state != MenuLeaves.state(of: child)?.rawValue {
-            MenuLeaves.setState(of: child, to: UIMenuElement.State(rawValue: state) ?? .off)
+        let leaves = MenuLeaves.all(in: self)
+        let states = leaves.map { MenuLeaves.state(of: $0)?.rawValue ?? 0 }
+        for (leaf, state) in zip(leaves, MenuValues.singleSelectionStates(states)) where state != MenuLeaves.state(of: leaf)?.rawValue {
+            MenuLeaves.setState(of: leaf, to: UIMenuElement.State(rawValue: state) ?? .off)
         }
         MenuSelectionGroups.watch(self)
     }
@@ -150,6 +155,14 @@ enum MenuLeaves {
         return nil
     }
 
+    /// The actions and commands of a menu and of the menus within it, in order.
+    @MainActor static func all(in menu: UIMenu) -> [UIMenuElement] {
+        menu.menuRecord.children.flatMap { child -> [UIMenuElement] in
+            if let inner = child as? UIMenu { return all(in: inner) }
+            return state(of: child) == nil ? [] : [child]
+        }
+    }
+
     /// Sets the element's state, if it has one.
     @MainActor static func setState(of element: UIMenuElement, to state: UIMenuElement.State) {
         if let action = element as? UIAction { action.state = state }
@@ -162,34 +175,69 @@ enum MenuLeaves {
     }
 }
 
-/// The single-selection menus each action or command is a child of, so
-/// that turning one on turns its siblings off.
+/// The menus that keep one of their elements on, for each action or command
+/// in them, so that turning one on turns the others off: single-selection
+/// menus and the menus of pop-up buttons.
 @MainActor
 enum MenuSelectionGroups {
-    private final class Weak {
+    private final class Group {
         weak var menu: UIMenu?
-        init(_ menu: UIMenu) { self.menu = menu }
-    }
-
-    private static var groups: [ObjectIdentifier: [Weak]] = [:]
-
-    /// Starts watching the menu's children.
-    static func watch(_ menu: UIMenu) {
-        for child in menu.menuRecord.children where MenuLeaves.state(of: child) != nil {
-            var list = groups[ObjectIdentifier(child), default: []].filter { $0.menu != nil }
-            list.append(Weak(menu))
-            groups[ObjectIdentifier(child)] = list
+        /// Told of the element turned on.
+        let selected: ((UIMenuElement) -> Void)?
+        init(_ menu: UIMenu, _ selected: ((UIMenuElement) -> Void)?) {
+            self.menu = menu
+            self.selected = selected
         }
     }
 
-    /// Turns off the siblings, in every single-selection menu, of an
-    /// element just turned on.
+    private static var groups: [ObjectIdentifier: [Group]] = [:]
+
+    /// Starts watching the elements of the menu and of those within it.
+    static func watch(_ menu: UIMenu, selected: ((UIMenuElement) -> Void)? = nil) {
+        let group = Group(menu, selected)
+        for leaf in MenuLeaves.all(in: menu) {
+            var list = groups[ObjectIdentifier(leaf), default: []].filter { $0.menu != nil }
+            list.append(group)
+            groups[ObjectIdentifier(leaf)] = list
+        }
+    }
+
+    /// Stops watching for what `watch` was given a function for.
+    static func unwatch(_ menu: UIMenu) {
+        for leaf in MenuLeaves.all(in: menu) {
+            groups[ObjectIdentifier(leaf)]?.removeAll { $0.selected != nil && $0.menu === menu }
+        }
+    }
+
+    /// The groups an element is in now.
+    private static func groups(of element: UIMenuElement) -> [(menu: UIMenu, selected: ((UIMenuElement) -> Void)?)] {
+        (groups[ObjectIdentifier(element)] ?? []).compactMap { group in
+            guard let menu = group.menu, MenuLeaves.all(in: menu).contains(where: { $0 === element }) else { return nil }
+            return (menu, group.selected)
+        }
+    }
+
+    /// Turns off the other elements, in every group, of an element just
+    /// turned on.
     static func turnedOn(_ element: UIMenuElement) {
-        guard let list = groups[ObjectIdentifier(element)] else { return }
-        for case let menu? in list.map(\.menu) where menu.menuRecord.children.contains(where: { $0 === element }) {
-            for sibling in menu.menuRecord.children where sibling !== element && MenuLeaves.state(of: sibling) == .on {
-                MenuLeaves.setState(of: sibling, to: .off)
+        for group in groups(of: element) {
+            for other in MenuLeaves.all(in: group.menu) where other !== element && MenuLeaves.state(of: other) == .on {
+                MenuLeaves.setState(of: other, to: .off)
             }
+            group.selected?(element)
         }
+    }
+
+    /// Turns on an element about to be performed when a menu it is in keeps
+    /// one on.
+    ///
+    /// QUIRK: performing an action of a single-selection menu turns it on
+    /// before its handler runs, and performing it again leaves it on;
+    /// observed on Mac Catalyst 27.0 through
+    /// -[UIMenuLeaf performWithSender:target:], pinned by
+    /// runMenuPresentationTests.
+    static func chosen(_ element: UIMenuElement) {
+        guard MenuLeaves.state(of: element) != .on, !groups(of: element).isEmpty else { return }
+        MenuLeaves.setState(of: element, to: .on)
     }
 }
