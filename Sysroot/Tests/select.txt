@@ -1,0 +1,5 @@
+set up: 0 0 1500 1
+nothing to read: 0 0
+a byte to read: 1 1
+pselect: 1
+cleared: 0

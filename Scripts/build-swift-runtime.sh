@@ -85,9 +85,6 @@ if [ "$(uname)" != Darwin ]; then
     # Swift's build calls its host the platform it builds for, so here the
     # host is the target's macOS.
     host_arch=$arch
-    # The sysroot's libdispatch has no dispatch_async_swift_job, so jobs go
-    # through dispatch_async_f, as they do before macOS 12.
-    patches+=("$PWD/Scripts/swift-runtime-no-dispatch-swift-job.patch")
 fi
 
 # The standard library alone needs these four, side by side.
@@ -122,14 +119,17 @@ if [ "$linux" = 1 ]; then
     rm -rf "$tools"
     mkdir -p "$tools"
     for tool in "$toolchain"/*; do ln -s "$tool" "$tools/"; done
+    # What a Mac's toolchain links from its compiler runtime, which the Linux
+    # one does not have: built below from LLVM's sources.
+    builtins=$build/libclang_rt.osx.a
     for tool in clang clang++; do
         rm "$tools/$tool"
-        printf '#!/bin/sh\nexec %s --ld-path=%s -Wno-unused-command-line-argument %s "$@"\n' \
-            "$toolchain/$tool" "$DARWIN_CCTOOLS/bin/ld" "$DARWIN_DEFINES" > "$tools/$tool"
+        printf '#!/bin/sh\nexec %s --ld-path=%s -Wno-unused-command-line-argument -Wl,%s "$@"\n' \
+            "$toolchain/$tool" "$DARWIN_CCTOOLS/bin/ld" "$builtins" > "$tools/$tool"
     done
     rm "$tools/swiftc"
-    printf '#!/bin/sh\nexec %s -ld-path=%s -Xcc %s "$@"\n' "$toolchain/swiftc" "$DARWIN_CCTOOLS/bin/ld" \
-        "$DARWIN_DEFINES" > "$tools/swiftc"
+    printf '#!/bin/sh\nexec %s -ld-path=%s "$@"\n' "$toolchain/swiftc" "$DARWIN_CCTOOLS/bin/ld" \
+        > "$tools/swiftc"
     for tool in ld lipo libtool otool install_name_tool codesign_allocate; do
         rm -f "$tools/$tool"
         ln -s "$DARWIN_CCTOOLS/bin/$tool" "$tools/$tool"
@@ -165,11 +165,9 @@ SH
            -DCMAKE_C_COMPILER_TARGET="$arch-apple-macosx13.0" -DCMAKE_CXX_COMPILER_TARGET="$arch-apple-macosx13.0"
            -DCMAKE_AR="$(command -v llvm-ar || command -v ar)" -DCMAKE_RANLIB="$(command -v llvm-ranlib || command -v ranlib)"
            -DCMAKE_INSTALL_NAME_TOOL="$tools/install_name_tool" -DCMAKE_Swift_COMPILER_WORKS=YES
-           -DSWIFT_SDK_OSX_PATH="$(darwin_sdk macosx)"
-           # The sysroot has no os/signpost.h, which the runtime's signposts need.
-           -DSWIFT_STDLIB_TRACING=FALSE)
-    # Nor a module map for libc++, which C++ interoperability's modules
-    # import. _Differentiation's derivatives of the math functions and the
+           -DSWIFT_SDK_OSX_PATH="$(darwin_sdk macosx)")
+    # C++ interoperability's modules are static libraries, which nothing
+    # here installs. _Differentiation's derivatives of the math functions and the
     # Runtime module's errno come from the Darwin overlay, which is built
     # with this standard library.
     cxx_interop=FALSE differentiation=FALSE runtime_module=FALSE
@@ -184,6 +182,15 @@ else
            -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DCMAKE_Swift_COMPILER_WORKS=YES)
 fi
 
+# The check behind __builtin_available (compiler-rt, Apache-2.0 with LLVM
+# exceptions), the one part of the compiler runtime these libraries use.
+if [ "$linux" = 1 ]; then
+    "$toolchain/clang" -target "$triple" -isysroot "$(darwin_sdk macosx)" -O2 -fPIC \
+        -c "$work/llvm-project/compiler-rt/lib/builtins/os_version_check.c" -o "$build/os_version_check.o"
+    rm -f "$builtins"
+    "$(command -v llvm-ar || command -v ar)" rcs "$builtins" "$build/os_version_check.o"
+fi
+
 # LLVM, for the host.
 if [ ! -f "$build/llvm/build.ninja" ]; then
     cmake -G Ninja -S "$work/llvm-project/llvm" -B "$build/llvm" \
@@ -191,7 +198,7 @@ if [ ! -f "$build/llvm/build.ninja" ]; then
         -DCMAKE_C_COMPILER="$host_cc" -DCMAKE_CXX_COMPILER="$host_cxx" \
         "-DLLVM_TARGETS_TO_BUILD=AArch64;X86" "-DLLVM_ENABLE_PROJECTS=clang" \
         -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_DOCS=OFF \
-        -DCLANG_INCLUDE_TESTS=OFF -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_LIBXML2=OFF -DLLVM_ENABLE_TERMINFO=OFF
+        -DCLANG_INCLUDE_TESTS=OFF -DLLVM_ENABLE_ZLIB=OFF -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_LIBXML2=OFF -DLLVM_ENABLE_TERMINFO=OFF
 fi
 ninja -C "$build/llvm" -j "$jobs" llvm-tblgen clang-resource-headers intrinsics_gen clang-tablegen-targets
 
@@ -200,7 +207,6 @@ ninja -C "$build/llvm" -j "$jobs" llvm-tblgen clang-resource-headers intrinsics_
 # Scripts/darwin-toolchain.sh builds the overlays.
 # Configured each time, so that a changed flag reaches an existing build.
 c_flags=""
-[ "$linux" = 1 ] && c_flags="-DSWIFT_CONCURRENCY_NO_DISPATCH_SWIFT_JOB=1"
 swift_flags=""
 if [ "$host_patch" = 1 ]; then
     c_flags="${c_flags:+$c_flags;}-DSWIFT_THREADING_NO_DIRECT_TSD=1"

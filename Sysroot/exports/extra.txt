@@ -1,0 +1,75 @@
+# Symbols that code built here binds to and no header of the sysroot
+# declares. Scripts/sysroot-exports.py puts each in the list of the library
+# that exports it on macOS.
+
+# What the linker binds lazy symbols through.
+dyld_stub_binder
+
+# What the compilers' code refers to by itself: constant strings, static
+# C++ objects' destructors and stack protection.
+___CFConstantStringClassReference
+___cxa_atexit
+___stack_chk_fail
+___stack_chk_guard
+
+# What optimized code calls in place of the functions it was written with
+# (sin and cos of one number, pow of 10, clearing memory), and what it needs
+# for thread-local variables and large stack frames.
+___bzero
+___chkstk_darwin
+____chkstk_darwin
+___cospi
+___cospif
+___exp10
+___exp10f
+___sincos_stret
+___sincosf_stret
+___sincospi_stret
+___sincospif_stret
+___sinpi
+___sinpif
+___tanpi
+___tanpif
+__tlv_atexit
+__tlv_bootstrap
+
+# What clang's __builtin___*_chk functions call.
+___memcpy_chk
+___memmove_chk
+___memset_chk
+___snprintf_chk
+___sprintf_chk
+___stpcpy_chk
+___strcat_chk
+___strcpy_chk
+___strlcat_chk
+___strlcpy_chk
+___strncat_chk
+___strncpy_chk
+___vsnprintf_chk
+___vsprintf_chk
+
+# Swift's runtime, and the compiler runtime's availability check, declare
+# these for themselves.
+___progname
+__availability_version_check
+__dyld_is_objc_constant
+_csops
+_environ
+_os_system_version_get_current_version
+_pthread_key_init_np
+
+# Swift's concurrency runtime declares these for itself.
+_dispatch_async_swift_job
+_os_unfair_recursive_lock_lock_with_options
+_os_unfair_recursive_lock_unlock
+_voucher_adopt
+_voucher_copy
+
+# swift-foundation declares this for itself.
+_dyld_image_path_containing_address
+
+# What <sys/select.h> declares instead when a program asks for more than
+# FD_SETSIZE descriptors.
+_pselect$DARWIN_EXTSN
+_select$DARWIN_EXTSN

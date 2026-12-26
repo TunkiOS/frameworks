@@ -23,7 +23,7 @@ case $target in arm64-*) cpu=(-disable-autolinking-runtime-compatibility) ;; esa
 # Fails with a list of what is missing, before anything is compiled.
 missing=()
 for file in usr/include/c++/v1/__config usr/include/c++/v1/__config_site usr/include/c++/v1/__assertion_handler \
-            usr/lib/libc++.dylib usr/include/TargetConditionals.h \
+            usr/lib/libc++.tbd usr/include/TargetConditionals.h \
             System/Library/Frameworks/Foundation.framework/Modules/module.modulemap \
             System/Library/Frameworks/Combine.framework/Modules/Combine.swiftmodule; do
     [ -e "$sdk/$file" ] || missing+=("$file")
@@ -47,12 +47,6 @@ printf '%s\n' '#include <string_view>' '#include <mutex>' '#include <cmath>' '#i
     'static_assert(std::is_same<std::string_view, std::__1::string_view>::value, "libc++ ABI namespace is not __1");' |
     darwin_clangxx macosx -target "$target" -isysroot "$sdk" "${cxx[@]}" -fsyntax-only -x c++ - ||
     { echo "the sysroot's libc++ headers do not compile for $target with macOS's libc++ ABI (version 1, std::__1)" >&2; exit 1; }
-# Headers whose presence changes what the shims (by __has_include) and
-# Foundation (by canImport) compile to, for the log.
-for header in libc_private.h mach/vm_page_size.h removefile.h fts.h sys/xattr.h sys/quota.h copyfile.h \
-              sys/clonefile.h sysdir.h os/log.h os/signpost.h os/workgroup.h; do
-    if [ -e "$sdk/usr/include/$header" ]; then echo "has $header"; else echo "no $header"; fi
-done
 
 # Up to one compile a processor at a time; the first failure stops the build.
 parallel=$(nproc 2>/dev/null || echo 2) pids=()
