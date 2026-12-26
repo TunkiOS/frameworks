@@ -2,7 +2,8 @@
 // platforms. GraphiteControls keeps the focus of a window's controls and an
 // edit text control's text; HIToolboxPrivate's EditTextControls has the
 // data tags and the rules for keys. These functions find the window and the
-// control, call the program's key filter and draw what changed.
+// control, call the program's key filter and draw what changed. A clock's
+// fields take the focus and keys the same way.
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import Foundation
 import GraphiteCore
@@ -78,7 +79,8 @@ public func reverseKeyboardFocus(_ window: OpaquePointer?) -> Int16 {
 }
 
 /// HandleControlKey: a key for a user pane's own procedure, or typed into
-/// an edit text control if its key filter lets it by. The part that took it, or 0.
+/// a clock's focused field, or into an edit text control if its key filter
+/// lets it by. The part that took it, or 0.
 @c(HandleControlKey)
 public func handleControlKey(_ control: OpaquePointer?, _ keyCode: Int16, _ character: Int16, _ modifiers: UInt16) -> Int16 {
     guard let model = controlModel(control) else { return 0 }
@@ -92,8 +94,10 @@ public func handleControlKey(_ control: OpaquePointer?, _ keyCode: Int16, _ char
         guard controlModel(control) === model else { return 0 }
     }
     guard let owner = windowModel(OpaquePointer(bitPattern: model.window)) else { return 0 }
+    let date = model.isClock ? model.control.clockDate : nil
     let part = model.typeKey(UInt8(truncatingIfNeeded: character), in: owner.window.port)
     if part != 0 { redrawControl(model) }
+    if let date, date != model.control.clockDate { tellClockChanged(model) }
     return part
 }
 
