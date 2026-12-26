@@ -1,10 +1,16 @@
 #!/bin/bash
-# Builds SwiftUI.framework on a Mac with Xcode, from Frameworks/SwiftUI and
-# the frameworks under it (SwiftUICore, AttributeGraph, RenderBox): one
-# Swift package, built for the target with library evolution, whose objects
-# are linked into SwiftUI.framework/SwiftUI in the directory given, with
-# SwiftUI's install name, so programs built against the SDK bind to it by
-# the same Swift symbols.
+# Builds SwiftUI.framework and SwiftUICore.framework on a Mac with Xcode,
+# from Frameworks/SwiftUI and the frameworks under it (SwiftUICore,
+# AttributeGraph, RenderBox): one Swift package, built for the target with
+# library evolution, whose objects are linked into two libraries in the
+# directory given. SwiftUICore has the core module, the attribute graph and
+# the renderer, and links no UIKit or AppKit. SwiftUI has the rest and
+# re-exports SwiftUICore, as the SDK's does. Each has the SDK's install name,
+# so programs built against the SDK, which bind all of it to SwiftUI's or to
+# SwiftUICore's, find it by the same Swift symbols.
+#
+# SwiftUICore.framework/Modules has the module's interface, for a framework
+# that is built on SwiftUICore alone.
 #
 # Usage: [OVERLAY_TARGET=<triple>] Scripts/build-swiftui.sh [output directory]
 #   default output: .build/swift-runtime
@@ -32,7 +38,7 @@ interface=$(echo "$target" | sed -E 's/(ios|macos)[0-9.]+/\1/')
 sdk_interface=$(echo "$interface" | sed 's/^arm64-/arm64e-/')
 frameworks=$sdk/System/Library/Frameworks
 spm_system=(--build-system native) spm_target=(--triple "$target" --sdk "$sdk")
-catalyst=() install= ui_framework=UIKit swiftui_path=SwiftUI cpu_cc= cpu_swift=
+catalyst=() bound_at_load=() install= ui_framework=UIKit swiftui_path=SwiftUI core_path=SwiftUICore cpu_cc= cpu_swift=
 case $target in arm64-*)
     # Dependencies with older deployment targets can pull in Xcode's Swift
     # 5.6 compatibility library, which uses Armv8.1 atomics; the current
@@ -42,15 +48,15 @@ case $target in arm64-*)
     spm_target+=(-Xswiftc -target-cpu -Xswiftc apple-a7 -Xswiftc -disable-autolinking-runtime-compatibility
                 -Xcc -mcpu=apple-a7 -Xcxx -mcpu=apple-a7) ;;
 esac
-mkdir -p "$work" "$out/SwiftUI.framework"
+mkdir -p "$work" "$out/SwiftUICore.framework" "$out/SwiftUI.framework"
 case $target in
 *-macos*)
     ui_framework=AppKit
-    swiftui_path=Versions/A/SwiftUI ;;
+    swiftui_path=Versions/A/SwiftUI core_path=Versions/A/SwiftUICore ;;
 *-macabi)
     support=$sdk/System/iOSSupport
     install=/System/iOSSupport
-    swiftui_path=Versions/A/SwiftUI
+    swiftui_path=Versions/A/SwiftUI core_path=Versions/A/SwiftUICore
     frameworks=$support/System/Library/Frameworks
     # SwiftPM's default build system builds swift-syntax for the target
     # alone here, and the macro plugin, a host tool, then lacks it; the
@@ -70,17 +76,13 @@ case $target in
 }
 JSON
     spm_target=(--destination "$work/destination.json")
-    # The Mac's libAccessibility lacks iOS's hover text setting, which the
-    # loader binds where the library is loaded. AppKit's view classes, which
-    # NSHostingView and NSViewRepresentable name, and NSImage, which
-    # Image(nsImage:) takes, are bound in a Mac app the same way: AppKit
-    # can't be linked here.
-    appkit_classes=()
+    # AppKit's view classes, which NSHostingView and NSViewRepresentable
+    # name, and NSImage, which Image(nsImage:) takes, are bound where SwiftUI
+    # is loaded: AppKit can't be linked here.
     for class in NSResponder NSView NSViewController NSImage; do
-        appkit_classes+=(-Xlinker -U -Xlinker "_OBJC_CLASS_\$_$class" -Xlinker -U -Xlinker "_OBJC_METACLASS_\$_$class")
+        bound_at_load+=(-Xlinker -U -Xlinker "_OBJC_CLASS_\$_$class" -Xlinker -U -Xlinker "_OBJC_METACLASS_\$_$class")
     done
-    catalyst=(-Fsystem "$frameworks" -I "$support/usr/lib/swift" -L "$support/usr/lib/swift" -L "$support/usr/lib"
-              -Xlinker -U -Xlinker __AXSHoverTextEnabled "${appkit_classes[@]}") ;;
+    catalyst=(-Fsystem "$frameworks" -I "$support/usr/lib/swift" -L "$support/usr/lib/swift" -L "$support/usr/lib") ;;
 esac
 
 # What the packages use under other licenses (Apache 2.0) is fetched from
@@ -194,20 +196,68 @@ spm -Xswiftc -I -Xswiftc "$interfaces" --product SwiftUI
 # as a module; they are built by name.
 for each in Platform Utilities; do spm -Xswiftc -I -Xswiftc "$interfaces" --target "$each"; done
 
-# The objects of the framework's own targets in one image; swift-syntax's
-# and the macros' are the host's. libswiftDemangle, which the iOS SDK does
-# not ship, links through a stub of the exports AttributeGraph uses.
-modules='SwiftUI|CSwiftUI|ScrollPhysics|SwiftUICore|SwiftUI_SPI|AttributeGraph|AttributeGraphCxx|AttributeGraphCxxSwiftSupport|Platform|Utilities|RenderBox|RenderBoxCxx'
-find "$products" -name '*.o' | grep -E "/($modules)\.build/" | sed 's/.*/"&"/' > "$work/objects.txt"
-link() { # extra linker arguments...
-    xcrun --sdk "$platform" swiftc -target "$target" -sdk "$sdk" ${catalyst[@]+"${catalyst[@]}"} -emit-library "@$work/objects.txt" \
-        -framework "$ui_framework" -framework CoreServices -framework QuartzCore -framework CoreText \
-        -lAccessibility -lc++ -L "$root/Frameworks/AttributeGraph/Stubs" -lswiftDemangle "$dts" \
-        -Xlinker -install_name -Xlinker "$install/System/Library/Frameworks/SwiftUI.framework/$swiftui_path" \
-        -Xlinker -not_for_dyld_shared_cache -Xlinker -ObjC "$@" \
-        -o "$out/SwiftUI.framework/SwiftUI"
+# The text classes SwiftUICore uses are UIFoundation's, which UIKit and AppKit
+# are over. The SDK has no stub of it to link, so this repository's is built
+# and linked by the system's install name. It stays out of the output
+# directory: a program run on a Mac with that directory in
+# DYLD_FRAMEWORK_PATH would give it to the system's AppKit too, which calls
+# members of the system's own that this one does not have.
+uifoundation=$work/link/UIFoundation.framework/UIFoundation
+if [ ! -f "$uifoundation" ] || [ -n "$(find Frameworks/UIFoundation -newer "$uifoundation" -print -quit)" ]; then
+    FRAMEWORK_TARGET=$target Scripts/build-implemented-framework.sh UIFoundation "$work/link" >/dev/null
+fi
+
+# The objects of the frameworks' own targets, by image; swift-syntax's and
+# the macros' are the host's. libswiftDemangle, which the iOS SDK does not
+# ship, links through a stub of the exports AttributeGraph uses.
+objects() { # list modules: the object files of the modules, for the linker
+    find "$products" -name '*.o' | grep -E "/($2)\.build/" | sed 's/.*/"&"/' > "$work/$1"
 }
-link
+objects core-objects.txt 'SwiftUICore|SwiftUI_SPI|AttributeGraph|AttributeGraphCxx|AttributeGraphCxxSwiftSupport|Platform|Utilities|RenderBox|RenderBoxCxx'
+objects ui-objects.txt 'SwiftUI|CSwiftUI|ScrollPhysics'
+core=$out/SwiftUICore.framework/SwiftUICore
+ui=$out/SwiftUI.framework/SwiftUI
+link() { # output objects install-name linker arguments...
+    local output=$1 list=$2 name=$3
+    shift 3
+    xcrun --sdk "$platform" swiftc -target "$target" -sdk "$sdk" ${catalyst[@]+"${catalyst[@]}"} -emit-library "@$work/$list" "$@" \
+        -framework CoreServices -framework QuartzCore -framework CoreText -lAccessibility -lc++ \
+        -Xlinker -reexport_framework -Xlinker CoreTransferable -Xlinker -reexport_library -Xlinker "$dts" \
+        -Xlinker -install_name -Xlinker "$name" -Xlinker -not_for_dyld_shared_cache -Xlinker -ObjC \
+        -o "$output"
+}
+# Mac Catalyst has no SwiftUICore of its own in the SDK: its SwiftUI, in
+# System/iOSSupport, links the one at macOS's path, one library for both. These
+# sources choose between UIKit and AppKit when they are compiled, so each
+# target has its own here, by the same name. The linker refuses that name for
+# a library of Mac Catalyst's alone, and it is given after the link.
+link_core() {
+    link "$core" core-objects.txt @rpath/SwiftUICore.framework/SwiftUICore -Xlinker -headerpad_max_install_names \
+        "$uifoundation" -L "$root/Frameworks/AttributeGraph/Stubs" -lswiftDemangle "$@"
+    xcrun install_name_tool -id "/System/Library/Frameworks/SwiftUICore.framework/$core_path" "$core"
+}
+link_ui() {
+    link "$ui" ui-objects.txt "$install/System/Library/Frameworks/SwiftUI.framework/$swiftui_path" \
+        -Xlinker -reexport_library -Xlinker "$core" -framework "$ui_framework" ${bound_at_load[@]+"${bound_at_load[@]}"} "$@"
+}
+mkdir -p "$out/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule"
+# An attribute that names several of the package's availability names, which
+# stand for the same systems, is printed with each system repeated, and the
+# compiler refuses to read that back.
+python3 -I - "$products/Modules/SwiftUICore.swiftinterface" \
+    "$out/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule/$interface.swiftinterface" <<'PY'
+import re, sys
+def once(match):
+    return "@available(" + ", ".join(dict.fromkeys(match.group(1).split(", "))) + ")"
+s = open(sys.argv[1]).read()
+open(sys.argv[2], "w").write(re.sub(r"@available\(([^()\"]*, \*)\)", once, s))
+PY
+link_core
+if otool -L "$core" | grep -E '/(UIKit|UIKitCore|AppKit|SwiftUI)\.framework/' >&2; then
+    echo "SwiftUICore links a framework that is over it" >&2
+    exit 1
+fi
+link_ui
 
 # SwiftUI's extensions on SwiftUICore's types (EnvironmentValues, Text...)
 # are another module's to the compiler, so their members mangle as
@@ -215,15 +265,18 @@ link
 # types are originally SwiftUI's, so SwiftUI's own extensions mangle as the
 # type's members ("…ValuesV10scenePhase…"), and apps bind those names. Each
 # such member gets that name too, where it demangles to the same
-# declaration.
-aliases=$work/aliases.txt
-nm -gU "$out/SwiftUI.framework/SwiftUI" | awk '{print $3}' | python3 -I -c '
+# declaration. An alias is in the image of the symbol it names.
+exported() { nm -gU "$1" | awk '{print $NF}'; }
+exported "$core" > "$work/core-exports.txt"
+exported "$ui" > "$work/ui-exports.txt"
+aliases() { # exports-of-the-image exports-of-the-other
+    python3 -I - "$1" "$2" <<'PY'
 import re, subprocess, sys
 pairs = []
-symbols = sys.stdin.read().split()
-# A name the image already defines (the core module declares the member
+symbols = open(sys.argv[1]).read().split()
+# A name either image already defines (the core module declares the member
 # too) is not aliased: it would be defined twice.
-defined = set(symbols)
+defined = set(symbols) | set(open(sys.argv[2]).read().split())
 for symbol in symbols:
     match = re.match(r"^(_\$s7SwiftUI\d+[A-Za-z_0-9]*?[VCO])AAE(.+)$", symbol)
     if match and match.group(1) + match.group(2) not in defined:
@@ -247,9 +300,16 @@ for symbol, name in zip(compat, demangled(compat)):
     key = name.replace("(extension in SwiftUI):", "").replace("CompatNSImage", "NSImage")
     if key in wanted and wanted[key] not in defined:
         print(symbol, wanted[key])
-' > "$aliases"
-link -Xlinker -alias_list -Xlinker "$aliases"
+PY
+}
+aliases "$work/core-exports.txt" "$work/ui-exports.txt" > "$work/core-aliases.txt"
+aliases "$work/ui-exports.txt" "$work/core-exports.txt" > "$work/ui-aliases.txt"
+[ ! -s "$work/core-aliases.txt" ] || link_core -Xlinker -alias_list -Xlinker "$work/core-aliases.txt"
+[ ! -s "$work/ui-aliases.txt" ] || link_ui -Xlinker -alias_list -Xlinker "$work/ui-aliases.txt"
 # The versioned macOS path, for loaders that don't fall back to the framework's.
-mkdir -p "$out/SwiftUI.framework/Versions/A"
-ln -sfn ../../SwiftUI "$out/SwiftUI.framework/Versions/A/SwiftUI"
-echo "$out/SwiftUI.framework/SwiftUI ($(wc -l < "$aliases" | tr -d ' ') same-module aliases)"
+for name in SwiftUICore SwiftUI; do
+    mkdir -p "$out/$name.framework/Versions/A"
+    ln -sfn "../../$name" "$out/$name.framework/Versions/A/$name"
+done
+echo "$core ($(wc -l < "$work/core-aliases.txt" | tr -d ' ') same-module aliases)"
+echo "$ui ($(wc -l < "$work/ui-aliases.txt" | tr -d ' ') same-module aliases)"
