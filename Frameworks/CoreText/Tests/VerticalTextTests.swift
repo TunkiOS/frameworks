@@ -51,6 +51,46 @@ func checkVerticalForms() {
     check(bitmap.context.textPosition == CGPoint(x: 10, y: 30), "\(bitmap.context.textPosition)")
 }
 
+/// Kerning and room that fonts have for vertical text, by the settings of the font.
+func checkVerticalFeatures() {
+    func width(_ text: String, _ tag: String? = nil, _ value: Int = 1, isVertical: Bool = true, _ more: [CFString: Any] = [:]) -> CGFloat {
+        let settings = tag.map { [[kCTFontOpenTypeFeatureTag: $0, kCTFontOpenTypeFeatureValue: value] as [CFString: Any]] } ?? []
+        let descriptor = CTFontDescriptorCreateWithAttributes([kCTFontFeatureSettingsAttribute: settings] as CFDictionary)
+        let set = CTFontCreateCopyWithAttributes(font("HiraginoSans-W3", 100), 100, nil, descriptor)
+        let attributes = more.merging([kCTFontAttributeName: set, kCTVerticalFormsAttributeName: isVertical]) { $1 }
+        return bounds(CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, text as CFString, attributes as CFDictionary)))[0]
+    }
+    check(isNear([width("AVAV"), width("AVAV", nil, 1, [kCTKernAttributeName: 0]), width("AVAV", "vhal"), width("AVAV", "kern", 0)], [271.4, 293.4, 293.4, 271.4]))
+    let kana = "\u{3057}\u{3066}\u{300C}\u{3042}\u{300D}"
+    check(isNear([width(kana), width(kana, "vpal"), width(kana, "vhal"), width(kana, "palt"), width(kana, "vert", 0)], [500, 379.4, 400, 500, 500]))
+    check(isNear([width(kana, "vpal", isVertical: false), width(kana, "halt", isVertical: false)], [494, 400]))
+}
+
+/// Fonts made for vertical text, which the runs of such text have, and text in them that isn't vertical.
+func checkVerticalFonts() {
+    let plain = font("HiraMinProN-W3", 20), orientation = [kCTFontOrientationAttribute: CTFontOrientation.vertical.rawValue] as CFDictionary
+    let made = CTFontCreateCopyWithAttributes(plain, 20, nil, CTFontDescriptorCreateWithAttributes(orientation))
+    func heights(_ font: CTFont) -> [CGFloat] { [CTFontGetAscent(font), CTFontGetDescent(font), CTFontGetLeading(font)] }
+    check(isNear(heights(plain), [17.6, 2.4, 10]) && isNear(heights(made), [10, 10, 10]), "\(heights(made))")
+    check(CTFontGetSymbolicTraits(made).contains(.traitVertical) && !CTFontGetSymbolicTraits(plain).contains(.traitVertical))
+    check(isNear([CTFontGetXHeight(made), CTFontGetCapHeight(made)], [CTFontGetXHeight(plain), CTFontGetCapHeight(plain)]))
+    var glyph: CGGlyph = 0, character: UniChar = 0x78
+    check(CTFontGetGlyphsForCharacters(made, &character, &glyph, 1))
+    check(isNear(CTFontGetOpticalBoundsForGlyphs(made, &glyph, nil, 1, 0), CGRect(x: 0, y: -10, width: 20, height: 20)))
+
+    // The font of vertical text is one of these, and so is what stands in for it.
+    func fonts(_ line: CTLine) -> [CTFont] { runs(line).map { (CTRunGetAttributes($0) as NSDictionary)[kCTFontAttributeName] as! CTFont } }
+    let down = fonts(line("\u{4E00}x", [kCTFontAttributeName: font("Helvetica", 20), kCTVerticalFormsAttributeName: true]))
+    check(down.count == 2 && down.allSatisfy { CTFontGetSymbolicTraits($0).contains(.traitVertical) })
+    check(fonts(line("x", [kCTFontAttributeName: plain])).allSatisfy { !CTFontGetSymbolicTraits($0).contains(.traitVertical) })
+    check(CTFontGetSymbolicTraits(CTFontCreateForString(made, "\u{E01}" as CFString, CFRange(location: 0, length: 1))).contains(.traitVertical))
+
+    // Without the attribute, glyphs are as far apart as they are high, and aren't turned.
+    let across = line("\u{4E00}x\u{3042}", [kCTFontAttributeName: made])
+    check(isNear(bounds(across), [60, 10, 10, 10]) && isNear(positions(runs(across)[0]).map(\.x), [0, 20, 40]), "\(bounds(across))")
+    check(CTRunGetStatus(runs(across)[0]).rawValue == 0)
+}
+
 /// Vertical text under text matrices, by the line and by the run, and the lines beside it.
 func checkVerticalDrawing() {
     let text = vertical("漢AB")
