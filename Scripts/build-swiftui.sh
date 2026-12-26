@@ -117,24 +117,6 @@ renamed "$originals/OpenRenderBox/Sources/OpenRenderBoxCxx/Base/ORBTargetConditi
 
 interfaces=$work/sdk
 mkdir -p "$interfaces"
-# The SDK's UIKit interface imports SwiftUICore, which would bring in the
-# SDK's SwiftUI types beside these; this copy leaves it out, with the one
-# protocol that needs it.
-if [ "$ui_framework" = UIKit ]; then
-uikit=$interfaces/UIKit.swiftmodule
-mkdir -p "$uikit"
-python3 -I - "$frameworks/UIKit.framework/Modules/UIKit.swiftmodule/$sdk_interface.swiftinterface" \
-    "$uikit/$interface.swiftinterface" <<'PY'
-import re, sys
-s = open(sys.argv[1]).read()
-s = s.replace("\nimport SwiftUICore\n", "\n", 1)
-s = re.sub(r'@available\(iOS 17\.0, tvOS 17\.0, \*\)\n(@_originallyDefinedIn[^\n]*\n)+(@available[^\n]*\n)*'
-           r'public protocol UITraitBridgedEnvironmentKey[^}]*\}\n', '', s)
-assert "SwiftUICore" not in s
-s = s.replace("-target arm64e-apple-ios", "-target arm64-apple-ios")
-open(sys.argv[2], "w").write(s)
-PY
-fi
 # Mac Catalyst's UIKit brings in AppKit's Swift module, which imports
 # SwiftUICore too and uses nothing of it.
 case $target in *-macabi|*-macos*)
@@ -191,6 +173,39 @@ PY
 spm() { (cd "$package" && swift build "${spm_system[@]}" -c "$configuration" --scratch-path "$work/spm" "${spm_target[@]}" "$@"); }
 products=$(spm --show-bin-path)
 find "$products" -name '*.o' -path '*.build/*' -delete 2>/dev/null || true
+# SwiftUICore first: its interface is what UIKit's module, below, is made with.
+spm -Xswiftc -I -Xswiftc "$interfaces" --target SwiftUICore
+mkdir -p "$out/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule"
+# An attribute that names several of the package's availability names, which
+# stand for the same systems, is printed with each system repeated, and the
+# compiler refuses to read that back.
+python3 -I - "$products/Modules/SwiftUICore.swiftinterface" \
+    "$out/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule/$interface.swiftinterface" <<'PY'
+import re, sys
+def once(match):
+    return "@available(" + ", ".join(dict.fromkeys(match.group(1).split(", "))) + ")"
+s = open(sys.argv[1]).read()
+open(sys.argv[2], "w").write(re.sub(r"@available\(([^()\"]*, \*)\)", once, s))
+PY
+# UIKit is over SwiftUICore, whose EnvironmentKey its UITraitBridgedEnvironmentKey
+# refines, and SwiftUI is over both. The compiler would make UIKit's module
+# from the SDK's interface with the SDK's SwiftUICore, whose types would then be
+# beside these. It is made here, with the one just built: with the framework's
+# interface, since the package's own module needs the C modules under it, which
+# making a module from an interface is not told of.
+if [ "$ui_framework" = UIKit ]; then
+    rm -rf "$interfaces/UIKit.swiftmodule"
+    mkdir -p "$work/uikit" "$interfaces/UIKit.swiftmodule"
+    sed 's/-target arm64e-apple-/-target arm64-apple-/' \
+        "$frameworks/UIKit.framework/Modules/UIKit.swiftmodule/$sdk_interface.swiftinterface" > "$work/uikit/UIKit.swiftinterface"
+    uikit_flags=()
+    [ "${#catalyst[@]}" -eq 0 ] || uikit_flags=(-Fsystem "$frameworks" -I "$support/usr/lib/swift"
+        -Xcc -iframework -Xcc "$frameworks" -Xcc -isystem -Xcc "$support/usr/include")
+    xcrun --sdk "$platform" swiftc -frontend -compile-module-from-interface "$work/uikit/UIKit.swiftinterface" \
+        -module-name UIKit -target "$target" -sdk "$sdk" -module-cache-path "$work/uikit/cache" \
+        -downgrade-typecheck-interface-error -I "$interfaces" -F "$out" ${uikit_flags[@]+"${uikit_flags[@]}"} \
+        -o "$interfaces/UIKit.swiftmodule/$interface.swiftmodule"
+fi
 spm -Xswiftc -I -Xswiftc "$interfaces" --product SwiftUI
 # The native build system leaves out the C++ targets that nothing imports
 # as a module; they are built by name.
@@ -217,10 +232,31 @@ objects core-objects.txt 'SwiftUICore|SwiftUI_SPI|AttributeGraph|AttributeGraphC
 objects ui-objects.txt 'SwiftUI|CSwiftUI|ScrollPhysics'
 core=$out/SwiftUICore.framework/SwiftUICore
 ui=$out/SwiftUI.framework/SwiftUI
+# On iOS and Mac Catalyst SwiftUI re-exports UIKit too, as the SDK's does. What
+# UIKit declares and SwiftUI did before, UITraitBridgedEnvironmentKey, is found
+# by its old address through that: the SDK's UIKit stub sends a program built
+# for a system before 26.0 to SwiftUI for its symbols ($ld$previous). This
+# library is SwiftUI, and is linked with a copy of the stub without those
+# entries: with them the linker binds the symbols to SwiftUI itself, which does
+# not define them. The copy's directory is searched before the SDK's.
+kit=(-framework "$ui_framework") stubs=()
+if [ "$ui_framework" = UIKit ]; then
+    mkdir -p "$work/stubs/UIKit.framework"
+    python3 -I - "$frameworks/UIKit.framework/UIKit.tbd" "$work/stubs/UIKit.framework/UIKit.tbd" <<'PY'
+import re, sys
+stub = open(sys.argv[1]).read()
+moved = r"'\$ld\$previous\$[^' ]*/SwiftUI\$[^' ]*UITraitBridgedEnvironmentKey[^' ]*'"
+stub, count = re.subn(moved + r",\s*|,\s*" + moved, "", stub)
+assert count and not re.search(moved, stub)
+open(sys.argv[2], "w").write(stub)
+PY
+    kit=(-Xlinker -reexport_framework -Xlinker UIKit) stubs=(-F "$work/stubs")
+fi
 link() { # output objects install-name linker arguments...
     local output=$1 list=$2 name=$3
     shift 3
-    xcrun --sdk "$platform" swiftc -target "$target" -sdk "$sdk" ${catalyst[@]+"${catalyst[@]}"} -emit-library "@$work/$list" "$@" \
+    xcrun --sdk "$platform" swiftc -target "$target" -sdk "$sdk" ${stubs[@]+"${stubs[@]}"} ${catalyst[@]+"${catalyst[@]}"} \
+        -emit-library "@$work/$list" "$@" \
         -framework CoreServices -framework QuartzCore -framework CoreText -lAccessibility -lc++ \
         -Xlinker -reexport_framework -Xlinker CoreTransferable -Xlinker -reexport_library -Xlinker "$dts" \
         -Xlinker -install_name -Xlinker "$name" -Xlinker -not_for_dyld_shared_cache -Xlinker -ObjC \
@@ -238,20 +274,8 @@ link_core() {
 }
 link_ui() {
     link "$ui" ui-objects.txt "$install/System/Library/Frameworks/SwiftUI.framework/$swiftui_path" \
-        -Xlinker -reexport_library -Xlinker "$core" -framework "$ui_framework" ${bound_at_load[@]+"${bound_at_load[@]}"} "$@"
+        -Xlinker -reexport_library -Xlinker "$core" "${kit[@]}" ${bound_at_load[@]+"${bound_at_load[@]}"} "$@"
 }
-mkdir -p "$out/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule"
-# An attribute that names several of the package's availability names, which
-# stand for the same systems, is printed with each system repeated, and the
-# compiler refuses to read that back.
-python3 -I - "$products/Modules/SwiftUICore.swiftinterface" \
-    "$out/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule/$interface.swiftinterface" <<'PY'
-import re, sys
-def once(match):
-    return "@available(" + ", ".join(dict.fromkeys(match.group(1).split(", "))) + ")"
-s = open(sys.argv[1]).read()
-open(sys.argv[2], "w").write(re.sub(r"@available\(([^()\"]*, \*)\)", once, s))
-PY
 link_core
 if otool -L "$core" | grep -E '/(UIKit|UIKitCore|AppKit|SwiftUI)\.framework/' >&2; then
     echo "SwiftUICore links a framework that is over it" >&2

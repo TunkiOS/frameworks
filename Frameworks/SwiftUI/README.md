@@ -38,9 +38,10 @@ builds every module for the target and links two libraries, each with the
 SDK's install name: `<runtime directory>/SwiftUICore.framework/SwiftUICore`,
 with the core module, the attribute graph and the renderer, and
 `<runtime directory>/SwiftUI.framework/SwiftUI`, with this folder's code.
-SwiftUI re-exports SwiftUICore, CoreTransferable and DeveloperToolsSupport, as
-the SDK's does, so a program finds every symbol under SwiftUI's name, whichever
-library has it. A process needs both. The default target is `arm64-apple-ios18.0`. Others are
+SwiftUI re-exports SwiftUICore, CoreTransferable, DeveloperToolsSupport and,
+on iOS and Mac Catalyst, UIKit, as the SDK's does, so a program finds every
+symbol under SwiftUI's name, whichever library has it. A process needs both.
+The default target is `arm64-apple-ios18.0`. Others are
 `x86_64-apple-macos15.0`, and `x86_64-apple-ios18.0-macabi` or
 `arm64-apple-ios18.0-macabi` for Mac Catalyst.
 
@@ -50,11 +51,17 @@ library has it. A process needs both. The default target is `arm64-apple-ios18.0
 | iOS | arm64 | UIKit |
 | Mac Catalyst | arm64 and x86_64 | UIKit |
 
-The build compiles against three changed copies of SDK interfaces, kept
-under `.build`:
+The build compiles against changed copies of what the SDK has, kept under
+`.build`:
 
-- UIKit's and AppKit's, without `import SwiftUICore`, which would bring in
-  the SDK's SwiftUI types next to these;
+- AppKit's interface, without `import SwiftUICore`, which would bring in the
+  SDK's SwiftUI types next to these;
+- UIKit's module, made from the SDK's interface over the SwiftUICore just
+  built, for the same reason: UIKit's `UITraitBridgedEnvironmentKey` refines
+  this `EnvironmentKey`. SwiftUICore is therefore built first;
+- UIKit's stub, without the entries that send a program built for a system
+  before 26.0 to SwiftUI for that protocol: this is SwiftUI, which binds it to
+  UIKit;
 - Observation's, declaring the SPI SwiftUI tracks views' reads with
   (`ObservationTracking._AccessList`, `_installTracking`, `init(_:)`,
   `changed`), which `libswiftObservation` exports but the interface leaves
@@ -63,10 +70,12 @@ under `.build`:
 
 `Scripts/test-swiftuicore.sh <runtime directory>` checks the two libraries:
 their names, that SwiftUICore links nothing over it, that nothing is defined
-twice, and a program linked to SwiftUICore alone, which runs on a Mac's
-targets. There it also runs `Tests/HostedView.swift`, a program built against
-the SDK that hosts a view in an `NSHostingView` or a `UIHostingController`,
-with the system's SwiftUI and then with this one.
+twice, that `UITraitBridgedEnvironmentKey` is left to UIKit, and a program
+linked to SwiftUICore alone, which runs on a Mac's targets. There it also runs
+`Tests/HostedView.swift`, a program built against the SDK that hosts a view in
+an `NSHostingView` or a `UIHostingController`, with the system's SwiftUI and
+then with this one, and on Mac Catalyst `Tests/BridgedTrait.swift`, whose
+environment key is bridged to a trait.
 
 ### Running on a Mac
 
@@ -123,17 +132,14 @@ re-exports the rest. A framework of the system's that binds one of the third
 row's to SwiftUICore would not find it, nor the names that are in neither
 library here (see "Running on a Mac").
 
-SwiftUI re-exports no UIKit yet, which the SDK's does on iOS and Mac
-Catalyst.
-
-`UITraitBridgedEnvironmentKey` is declared here
-(`Sources/SwiftUI/Data/Environment/Environment+UITraitKey.swift`), where
-the SDK's SwiftUI has a type alias to UIKit's protocol. The seven symbols of
-the protocol are exported under the SDK's names, which is where a program
-built for a system before 26.0 binds them; one built for 26.0 or later
-binds them to UIKit. UIKit can declare it now that `EnvironmentKey` is in a
-library that does not link UIKit: `Frameworks/UIKit/README.md` has what is
-left to do.
+`UITraitBridgedEnvironmentKey` is a type alias to UIKit's protocol
+(`Sources/SwiftUI/Data/Environment/Environment+UITraitKey.swift`), as in the
+SDK, and UIKit has the protocol's seven symbols. A program built for a system
+before 26.0 looks for them in SwiftUI, which finds them in the UIKit it
+re-exports; one built for 26.0 or later looks in UIKit. `EnvironmentValues`'
+subscript by such a key is public, with the SDK's symbols. This SwiftUI needs
+a UIKit that has the protocol: this repository's, or the system's from 26.0
+on.
 
 ## Sources
 
@@ -164,6 +170,9 @@ with these changes:
   protocol instead of a class, whose class and attribute name
   `SwiftUI_SPI/Shims/UIFoundation/NSTextEncapsulation.m` looks up by name at
   run time, so `Text.Encapsulation.resolve(in:)` can return nil.
+- **UIKit's protocol.** `UITraitBridgedEnvironmentKey` was declared in
+  `Environment+UITraitKey.swift`, and is an alias of UIKit's there. The
+  subscript of `EnvironmentValues` that takes such a key is public.
 - **Hover text on Mac Catalyst.** The setting is always off
   (`Sources/SwiftUI/Accessibility/AccessibilityCoreUserSettings.swift`): no
   library on a Mac exports `_AXSHoverTextEnabled`, and SwiftUI did not load

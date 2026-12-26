@@ -9,81 +9,22 @@
 #if canImport(UIKit)
 
 public import SwiftUICore
+public import UIKit
 
-/// An environment key that is bridged to a UIKit trait.
-///
-/// Use this protocol to allow the same underlying data to be accessed using an
-/// environment key in SwiftUI and trait in UIKit. As the bridging is
-/// bidirectional, values written to the trait in UIKit can be read using the
-/// environment key in SwiftUI, and values written to the environment key in
-/// SwiftUI can be read from the trait in UIKit.
-///
-/// Given a custom UIKit trait named `MyTrait` with `myTrait` properties on
-/// both `UITraitCollection` and `UIMutableTraits`:
-///
-///     struct MyTrait: UITraitDefinition {
-///         static let defaultValue = "Default value"
-///     }
-///
-///     extension UITraitCollection {
-///         var myTrait: String {
-///             self[MyTrait.self]
-///         }
-///     }
-///
-///     extension UIMutableTraits {
-///         var myTrait: String {
-///             get { self[MyTrait.self] }
-///             set { self[MyTrait.self] = newValue }
-///         }
-///     }
-///
-/// You can declare an environment key to represent the same data:
-///
-///     struct MyEnvironmentKey: EnvironmentKey {
-///         static let defaultValue = "Default value"
-///     }
-///
-/// Bridge the environment key and the trait by conforming to the
-/// `UITraitBridgedEnvironmentKey` protocol, providing implementations
-/// of ``read(from:)`` and ``write(to:value:)`` to losslessly convert
-/// the environment value from and to the corresponding trait value:
-///
-///     extension MyEnvironmentKey: UITraitBridgedEnvironmentKey {
-///         static func read(
-///             from traitCollection: UITraitCollection
-///         ) -> String {
-///             traitCollection.myTrait
-///         }
-///
-///         static func write(
-///             to mutableTraits: inout UIMutableTraits, value: String
-///         ) {
-///             mutableTraits.myTrait = value
-///         }
-///     }
-///
-@available(SwiftUI_v5_0, *)
+/// An environment key that is bridged to a trait: UIKit's protocol, under the
+/// name it had when SwiftUI declared it.
+@available(iOS 17.0, tvOS 17.0, *)
 @available(macOS, unavailable)
 @available(watchOS, unavailable)
-public protocol UITraitBridgedEnvironmentKey: EnvironmentKey {
-    /// Reads the trait value from the trait collection, and returns
-    /// the equivalent environment value.
-    ///
-    /// - Parameter traitCollection: The trait collection to read from.
-    static func read(from traitCollection: UITraitCollection) -> Value
-
-    /// Writes the equivalent trait value for the environment value into
-    /// the mutable traits.
-    ///
-    /// - Parameter mutableTraits: The mutable traits to write to.
-    /// - Parameter value: The environment value to write.
-    static func write(to mutableTraits: inout any UIMutableTraits, value: Value)
-}
-
+public typealias UITraitBridgedEnvironmentKey = UIKit.UITraitBridgedEnvironmentKey
 
 extension EnvironmentValues {
-    subscript<K>(_ key: K.Type) -> K.Value where K: UITraitBridgedEnvironmentKey {
+    /// The value of a key that is bridged to a trait. One that no view has set
+    /// is read from the traits the view is hosted with.
+    @available(iOS 17.0, tvOS 17.0, *)
+    @available(macOS, unavailable)
+    @available(watchOS, unavailable)
+    public subscript<K>(key: K.Type) -> K.Value where K: UITraitBridgedEnvironmentKey {
         get { getBridgeValue(for: key) }
         set { setBridgeValue(value: newValue, for: K.self) }
     }
