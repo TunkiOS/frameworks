@@ -800,6 +800,7 @@ final class ScrollViewPanGestureRecognizer: UIPanGestureRecognizer {
 
     init(handler: ScrollGestureHandler) {
         super.init(target: handler, action: #selector(ScrollGestureHandler.pan(_:)))
+        allowedScrollTypesMask = .all
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
