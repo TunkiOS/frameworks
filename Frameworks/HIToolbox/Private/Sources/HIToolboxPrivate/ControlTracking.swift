@@ -48,9 +48,11 @@ public final class ControlTrack {
     /// Whether the mouse over the part repeats the action, as a scroll
     /// bar's arrows and page parts do.
     /// A scroll bar's arrows and pages, and little arrows, act for as long
-    /// as the mouse holds them.
+    /// as the mouse holds them. So does any other part of a control with
+    /// the program's own definition.
     private var repeats: Bool {
-        (control.kind == .scrollBar && part != Self.indicatorPart) || control.kind == .littleArrows
+        if model.custom != nil { return part != Self.indicatorPart }
+        return (control.kind == .scrollBar && part != Self.indicatorPart) || control.kind == .littleArrows
     }
 
     private func press(_ pressed: Bool) {
