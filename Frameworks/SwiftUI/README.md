@@ -13,8 +13,9 @@ AppKit's touch scrolling. It is built as a module of the package's own and
 imported internally, so it adds nothing to SwiftUI's interface.
 
 The rest of the stack is in the frameworks under it, each in its own
-folder and linked into `Sources/` so one package (`Package.swift`) builds
-them together:
+folder and with a symbolic link in `Sources/`, so one package
+(`Package.swift`) builds them together. They make a library of their own,
+SwiftUICore.framework, which SwiftUI re-exports:
 
 - `Frameworks/SwiftUICore`: the `SwiftUICore` module, its C helpers
   (`SwiftUI_SPI`) and its macros (`SwiftUIMacros`);
@@ -33,9 +34,13 @@ On a Mac with Xcode:
 OVERLAY_TARGET=arm64-apple-macos15.0 Scripts/build-swiftui.sh <runtime directory>
 ```
 
-builds every module for the target and links them into
-`<runtime directory>/SwiftUI.framework/SwiftUI`, with SwiftUI's install name.
-The default target is `arm64-apple-ios18.0`. Others are
+builds every module for the target and links two libraries, each with the
+SDK's install name: `<runtime directory>/SwiftUICore.framework/SwiftUICore`,
+with the core module, the attribute graph and the renderer, and
+`<runtime directory>/SwiftUI.framework/SwiftUI`, with this folder's code.
+SwiftUI re-exports SwiftUICore, CoreTransferable and DeveloperToolsSupport, as
+the SDK's does, so a program finds every symbol under SwiftUI's name, whichever
+library has it. A process needs both. The default target is `arm64-apple-ios18.0`. Others are
 `x86_64-apple-macos15.0`, and `x86_64-apple-ios18.0-macabi` or
 `arm64-apple-ios18.0-macabi` for Mac Catalyst.
 
@@ -56,6 +61,10 @@ under `.build`:
   out. Observation is Swift's own, so views track the `@Observable` types of
   apps built against the SDK.
 
+`Scripts/test-swiftuicore.sh <runtime directory>` checks the two libraries:
+their names, that SwiftUICore links nothing over it, that nothing is defined
+twice, and, on a Mac's targets, a program linked to SwiftUICore alone.
+
 It compiles and links against this repository's DeveloperToolsSupport
 (`Frameworks/DeveloperToolsSupport`), whose resources' names and bundles
 SwiftUI reads through its `Resources` SPI, building it first when needed.
@@ -63,16 +72,20 @@ SwiftUI reads through its `Resources` SPI, building it first when needed.
 SwiftUI's own extensions on SwiftUICore's types mangle as extension members,
 while apps bind them as the types' members, since in the SDK those types
 are originally SwiftUI's. The build gives each such member the name apps
-bind as an alias, where both demangle to the same declaration.
+bind as an alias, where both demangle to the same declaration and neither
+library has the name already.
+
+SwiftUI re-exports no UIKit yet, which the SDK's does on iOS and Mac
+Catalyst.
 
 `UITraitBridgedEnvironmentKey` is declared here
 (`Sources/SwiftUI/Data/Environment/Environment+UITraitKey.swift`), where
 the SDK's SwiftUI has a type alias to UIKit's protocol. The seven symbols of
 the protocol are exported under the SDK's names, which is where a program
 built for a system before 26.0 binds them; one built for 26.0 or later
-binds them to UIKit. UIKit cannot declare it while the image that defines
-`EnvironmentKey` links UIKit: `Frameworks/UIKit/README.md` has the
-measurements and what moving it needs.
+binds them to UIKit. UIKit can declare it now that `EnvironmentKey` is in a
+library that does not link UIKit: `Frameworks/UIKit/README.md` has what is
+left to do.
 
 ## Sources
 
@@ -117,5 +130,5 @@ still missing:
 
 ```sh
 dyld_info -imports App.app/App | grep -o '_$s7SwiftUI[^ ]*' | sort -u \
-  | comm -23 - <(nm -gU SwiftUI.framework/SwiftUI | awk '{print $3}' | sort -u)
+  | comm -23 - <(nm -gU SwiftUI.framework/SwiftUI SwiftUICore.framework/SwiftUICore | awk '{print $3}' | sort -u)
 ```
