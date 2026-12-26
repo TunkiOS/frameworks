@@ -8,6 +8,7 @@
 import Foundation
 import GraphiteCore
 import GraphiteControls
+import GraphiteEvents
 import GraphiteWindows
 import HIToolboxPrivate
 import HIToolboxHeaders
@@ -30,8 +31,30 @@ func changeFocus(of window: OpaquePointer?, _ change: (ControlList) throws(MacEr
         // A pane's procedure may have disposed of the control.
         if let before, before !== after, controlModel(at: before.address) === before { redrawControl(before) }
         if let after { redrawControl(after) }
+        if before !== after {
+            after?.noteAcceptedText()
+            // Text changed since the field got the focus is accepted as it
+            // loses it.
+            if let before, controlModel(at: before.address) === before, before.hasUnacceptedText { _ = tellTextAccepted(before) }
+        }
     }
     return status
+}
+
+/// Tells a field's own handlers that its text was accepted. Whether one of
+/// them took the event.
+private func tellTextAccepted(_ model: ControlModel) -> Bool {
+    model.noteAcceptedText()
+    return tellField(model, TextFieldEvent.accepted)
+}
+
+/// Sends a field's own handlers one of its events, whose only parameter is
+/// the field. Whether one of them took it.
+func tellField(_ model: ControlModel, _ type: GraphiteEvents.EventType) -> Bool {
+    var event = CarbonEvent(type: type, time: currentEventTime())
+    event.setParameter("----", type: "ctrl", bytes: withUnsafeBytes(of: model.address) { Array($0) })
+    guard let target = HIObjectInstance.at(model.address)?.target, case .handled = target.send(EventReference(event)) else { return false }
+    return true
 }
 
 /// Gives a part of a control the focus as a click does; nothing for one
@@ -95,6 +118,9 @@ public func handleControlKey(_ control: OpaquePointer?, _ keyCode: Int16, _ char
         guard controlModel(control) === model else { return 0 }
     }
     if model.control.isListBox { return typeIntoListBox(model, UInt8(truncatingIfNeeded: character)) }
+    // The field has no use of its own for the key that accepts its text: a
+    // window's default button gets it if no handler takes the event.
+    if model.acceptsText(on: UInt8(truncatingIfNeeded: character)) { return tellTextAccepted(model) ? ControlPart.editText.rawValue : 0 }
     guard let owner = windowModel(OpaquePointer(bitPattern: model.window)) else { return 0 }
     let date = model.isClock ? model.control.clockDate : nil
     let part = model.typeKey(UInt8(truncatingIfNeeded: character), in: owner.window.port)
