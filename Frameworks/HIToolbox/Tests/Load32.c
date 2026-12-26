@@ -403,6 +403,17 @@ static OSStatus AnswerSizes(EventHandlerCallRef call, EventRef event, void *data
     }
     return 0;
 }
+// A combo box: the item chosen from its list, as its handlers are told.
+static CFIndex comboChoice = -1;
+static ControlRef comboChooser;
+static Boolean comboListWasHidden;
+static OSStatus NoteComboChoice(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)call; (void)data;
+    GetEventParameter(event, kEventParamComboBoxListSelectedItemIndex, typeCFIndex, NULL, sizeof comboChoice, NULL, &comboChoice);
+    GetEventParameter(event, kEventParamDirectObject, typeControlRef, NULL, sizeof comboChooser, NULL, &comboChooser);
+    comboListWasHidden = !HIComboBoxIsListVisible(comboChooser);
+    return 0;
+}
 static void PaneIdle(ControlRef control) { (void)control; paneIdles++; }
 static void PaneActivate(ControlRef control, Boolean activating) {
     // The control hasn't changed yet.
@@ -4664,6 +4675,95 @@ int main(int argc, char **argv) {
         }
         ReleaseMenu(segmentMenu);
         DisposeWindow(segmentWindow);
+    }
+    {
+        // A combo box: made in no window and hidden, then put in one.
+        Rect comboContent = { 80, 80, 320, 380 };
+        WindowRef comboWindow = NULL;
+        HIViewRef combo = NULL, noList = NULL, comboRoot = NULL;
+        HIRect comboFrame = { { 10, 20 }, { 140, 20 } };
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &comboContent, &comboWindow);
+        ShowWindow(comboWindow);
+        const void *colors[] = { CFSTR("Red"), CFSTR("Green") };
+        CFArrayRef colorList = CFArrayCreate(NULL, colors, 2, &kCFTypeArrayCallBacks);
+        OSStatus comboMade = HIComboBoxCreate(&comboFrame, CFSTR("Blue"), NULL, colorList, kHIComboBoxStandardAttributes, &combo),
+                 noListMade = HIComboBoxCreate(&comboFrame, NULL, NULL, NULL, 0, &noList);
+        CFRelease(colorList);
+        ControlKind comboKind = { 0, 0 };
+        OptionBits comboAttributes = 0;
+        GetControlKind(combo, &comboKind);
+        HIComboBoxGetAttributes(combo, &comboAttributes);
+        if (comboMade != noError || noListMade != noError || comboKind.kind != kControlKindHIComboBox || HIViewIsVisible(combo)
+            || comboAttributes != kHIComboBoxStandardAttributes || HIComboBoxGetItemCount(combo) != 2 || HIComboBoxGetItemCount(noList) != 0
+            || HIComboBoxCreate(NULL, NULL, NULL, NULL, 0, &noList) != parameterError
+            || HIComboBoxCreate(&comboFrame, NULL, NULL, NULL, 0, NULL) != parameterError) {
+            printf("HIComboBoxCreate: %d, %d, %lu items\n", (int)comboMade, (int)noListMade, (unsigned long)HIComboBoxGetItemCount(combo));
+            failures++;
+        }
+        CFIndex appendedAt = -1;
+        CFStringRef comboItem = NULL;
+        OSStatus appended = HIComboBoxAppendTextItem(combo, CFSTR("Violet"), &appendedAt), inserted = HIComboBoxInsertTextItemAtIndex(combo, 0, CFSTR("Amber")),
+                 comboCopied = HIComboBoxCopyTextItemAtIndex(combo, 3, &comboItem);
+        if (appended != noError || appendedAt != 2 || inserted != noError || comboCopied != noError || comboItem == NULL
+            || CFStringCompare(comboItem, CFSTR("Violet"), 0) != 0 || HIComboBoxRemoveItemAtIndex(combo, 0) != noError
+            || HIComboBoxGetItemCount(combo) != 3 || HIComboBoxRemoveItemAtIndex(combo, 3) != parameterError
+            || HIComboBoxCopyTextItemAtIndex(combo, -1, &comboItem) != parameterError || HIComboBoxAppendTextItem(NULL, CFSTR("No"), NULL) != -30599
+            || HIComboBoxAppendTextItem(combo, NULL, NULL) != parameterError) {
+            printf("HIComboBoxAppendTextItem and the calls like it: %d at %ld, %d, %d\n", (int)appended, (long)appendedAt, (int)inserted, (int)comboCopied);
+            failures++;
+        }
+        if (comboItem) CFRelease(comboItem);
+        // The list and the text as data; a size of the list's own ends the automatic one.
+        CFArrayRef gotList = NULL;
+        Size gotListSize = 0;
+        OSErr listRead = GetControlData(combo, kHIComboBoxEditTextPart, kHIComboBoxListTag, sizeof gotList, &gotList, &gotListSize);
+        CFStringRef comboText = NULL;
+        GetControlData(combo, kHIComboBoxEditTextPart, kControlEditTextCFStringTag, sizeof comboText, &comboText, NULL);
+        UInt32 visibleItems = 2;
+        OSErr visibleSet = SetControlData(combo, 0, kHIComboBoxNumVisibleItemsTag, sizeof visibleItems, &visibleItems);
+        HIComboBoxGetAttributes(combo, &comboAttributes);
+        if (listRead != 0 || gotList == NULL || CFArrayGetCount(gotList) != 3 || comboText == NULL
+            || CFStringCompare(comboText, CFSTR("Blue"), 0) != 0 || visibleSet != 0
+            || comboAttributes != (kHIComboBoxAutoCompletionAttribute | kHIComboBoxAutoDisclosureAttribute)) {
+            printf("GetControlData: a combo box's list or text is wrong (%d, %d)\n", listRead, visibleSet);
+            failures++;
+        }
+        if (comboText) CFRelease(comboText);
+        OSErr listSet = SetControlData(noList, 0, kHIComboBoxListTag, sizeof gotList, &gotList);
+        if (gotList) CFRelease(gotList);
+        if (listSet != 0 || HIComboBoxGetItemCount(noList) != 3 || HIComboBoxChangeAttributes(noList, kHIComboBoxAutoSortAttribute, 0) != noError
+            || HIComboBoxCopyTextItemAtIndex(noList, 0, &comboItem) != noError || CFStringCompare(comboItem, CFSTR("Green"), 0) != 0) {
+            printf("SetControlData: a combo box did not take a list, or sort it (%d)\n", listSet);
+            failures++;
+        }
+        CFRelease(noList);
+        // A click on the button shows the list below, and a choice is the text.
+        GetRootControl(comboWindow, &comboRoot);
+        HIViewAddSubview(comboRoot, combo);
+        HIViewSetVisible(combo, true);
+        const EventTypeSpec chosenKind = { kEventClassHIComboBox, kEventComboBoxListItemSelected };
+        InstallEventHandler(GetControlEventTarget(combo), NoteComboChoice, 1, &chosenKind, NULL, NULL);
+        // Its bottom is at 120 on the screen; the second item is 16 pixels down.
+        const UInt32 chooseKinds[] = { kEventMouseDragged, kEventMouseUp };
+        const HIPoint choosePlace = { 110, 144 };
+        for (int index = 0; index < 2; index++) {
+            EventRef choosing = NULL;
+            CreateEvent(NULL, kEventClassMouse, chooseKinds[index], 0, 0, &choosing);
+            SetEventParameter(choosing, kEventParamMouseLocation, typeHIPoint, sizeof choosePlace, &choosePlace);
+            PostEventToQueue(GetMainEventQueue(), choosing, kEventPriorityStandard);
+            ReleaseEvent(choosing);
+        }
+        Point onDisclosure = { 30, 142 };
+        ControlPartCode comboPart = TrackControl(combo, onDisclosure, NULL);
+        char chosenText[16] = "";
+        Size chosenSize = 0;
+        GetControlData(combo, kHIComboBoxEditTextPart, kControlEditTextTextTag, sizeof chosenText - 1, chosenText, &chosenSize);
+        if (comboPart != kHIComboBoxDisclosurePart || strcmp(chosenText, "Green") || comboChoice != 1 || comboChooser != combo || !comboListWasHidden
+            || HIComboBoxIsListVisible(combo) || HIComboBoxSetListVisible(combo, false) != noError) {
+            printf("TrackControl: a combo box's list gave '%s', part %d, item %ld\n", chosenText, comboPart, (long)comboChoice);
+            failures++;
+        }
+        DisposeWindow(comboWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
