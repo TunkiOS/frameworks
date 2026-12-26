@@ -1,0 +1,1 @@
+The Swift here takes C and Foundation types, and needs nothing of the framework's own headers.
