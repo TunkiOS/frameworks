@@ -17,7 +17,6 @@ __attribute__((noreturn)) void UIKitDeclaredUnimplemented(id receiver, SEL selec
 + (instancetype)boxFor:(id)object { UIKitDeclaredWeakBox *b = [self new]; b.object = object; return b; }
 @end
 
-NSAttributedStringKey const NSAdaptiveImageGlyphAttributeName = @"CTAdaptiveImageProvider";
 NSAttributedStringKey const NSAttachmentAttributeName = @"NSAttachment";
 NSAttributedStringKey const NSBackgroundColorAttributeName = @"NSBackgroundColor";
 NSAttributedStringDocumentAttributeKey const NSBackgroundColorDocumentAttribute = @"BackgroundColor";
