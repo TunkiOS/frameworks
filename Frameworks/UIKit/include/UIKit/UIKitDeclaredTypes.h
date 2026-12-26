@@ -234,7 +234,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 #pragma clang diagnostic ignored "-Wnullability-completeness"
 NS_ASSUME_NONNULL_BEGIN
 
-extern NSAttributedStringKey const NSAdaptiveImageGlyphAttributeName API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 extern NSAttributedStringKey const NSAttachmentAttributeName API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 extern NSAttributedStringKey const NSBackgroundColorAttributeName API_AVAILABLE(ios(6.0), macCatalyst(13.1));
 extern NSAttributedStringDocumentAttributeKey const NSBackgroundColorDocumentAttribute API_AVAILABLE(ios(7.0), macCatalyst(13.1));

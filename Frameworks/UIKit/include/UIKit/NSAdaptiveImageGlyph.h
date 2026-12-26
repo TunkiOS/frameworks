@@ -4,6 +4,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// The attribute that holds an adaptive image glyph. UIFoundation defines it, and UIKit re-exports it.
+extern NSAttributedStringKey const NSAdaptiveImageGlyphAttributeName API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+
 /// A picture that sits in text like a character, drawn at the text's size. Its content is an image in the adaptive
 /// image glyph format, whose layout is not published. The class is UIFoundation's, which accepts no content: making a
 /// glyph gives nil, whatever the SDK's nullability says.

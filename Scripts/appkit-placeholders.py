@@ -641,12 +641,15 @@ SPECIAL = {
                             "const CGFloat * _Nonnull NSFontIdentityMatrix = AppKitIdentityMatrix;",
     "NSDirectionalEdgeInsetsZero": "const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero = {0, 0, 0, 0};",
 }
+# Constants AppKit re-exports from UIFoundation, which defines them.
+LOWER_FRAMEWORK_DATA = {"NSAdaptiveImageGlyphAttributeName"}
 DATA_STUBS = ROOT / "Frameworks/AppKit/Sources/PlaceholderData.m"
 
 
 def write_data(data, target):
     """The constants of the SDK's AppKit with the values the installed library holds.
     Reading an exported constant is observing the library through its public interface."""
+    data = [each for each in data if each[0] not in LOWER_FRAMEWORK_DATA]
     kinds = {}
     for name, text, canonical in data:
         if name in SPECIAL:

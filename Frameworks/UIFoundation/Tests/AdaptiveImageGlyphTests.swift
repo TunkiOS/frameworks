@@ -30,6 +30,7 @@ func runAdaptiveImageGlyphTests() {
     if let strikes = imageData(.heic, sizes: [8, 16, 32]) {
         check(NSAdaptiveImageGlyph(imageContent: strikes) == nil, "a HEIC image of several pictures makes no glyph")
     }
+    check(NSAttributedString.Key.adaptiveImageGlyph.rawValue == "CTAdaptiveImageProvider", "the attribute that holds a glyph has the system's name")
     check(NSAdaptiveImageGlyph.contentType == .heic, "a glyph's content is HEIC")
     let archive = unarchived(NSAdaptiveImageGlyph.self) { $0.encode(Data("junk".utf8) as NSData, forKey: "NSImageContent") }
     check(archive == nil, "an archive of bytes that are no image holds no glyph")

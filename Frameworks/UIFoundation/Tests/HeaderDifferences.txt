@@ -6,3 +6,7 @@
 UIKit NSParagraphStyle -lineBreakMode
 UIKit NSMutableParagraphStyle -lineBreakMode
 UIKit NSMutableParagraphStyle -setLineBreakMode:
+
+# No public header has the class that holds the text context provider. SwiftUICore links it.
+AppKit NSTextGraphicsContextProvider *
+UIKit NSTextGraphicsContextProvider *
