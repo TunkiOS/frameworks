@@ -474,13 +474,6 @@ extern OSStatus (HIScrollViewSetScrollBarAutoHide)(HIViewRef inView, Boolean inA
 extern Boolean (HIScrollViewGetScrollBarAutoHide)(HIViewRef inView);
 extern OSStatus (HIScrollViewNavigate)(HIViewRef inView, HIScrollViewAction inAction);
 extern Boolean (HIScrollViewCanNavigate)(HIViewRef inView, HIScrollViewAction inAction);
-extern OSStatus (HISearchFieldCreate)(const HIRect *inBounds, OptionBits inAttributes, MenuRef inSearchMenu, CFStringRef inDescriptiveText, HIViewRef *outRef);
-extern OSStatus (HISearchFieldSetSearchMenu)(HIViewRef inSearchField, MenuRef inSearchMenu);
-extern OSStatus (HISearchFieldGetSearchMenu)(HIViewRef inSearchField, MenuRef *outSearchMenu);
-extern OSStatus (HISearchFieldChangeAttributes)(HIViewRef inSearchField, OptionBits inAttributesToSet, OptionBits inAttributesToClear);
-extern OSStatus (HISearchFieldGetAttributes)(HIViewRef inSearchField, OptionBits *outAttributes);
-extern OSStatus (HISearchFieldSetDescriptiveText)(HIViewRef inSearchField, CFStringRef inDescription);
-extern OSStatus (HISearchFieldCopyDescriptiveText)(HIViewRef inSearchField, CFStringRef *outDescription);
 extern OSStatus (HITextViewCreate)(const HIRect *inBoundsRect, OptionBits inOptions, TXNFrameOptions inTXNFrameOptions, HIViewRef *outTextView);
 extern TXNObject (HITextViewGetTXNObject)(HIViewRef inTextView);
 extern OSStatus (HITextViewSetBackgroundColor)(HIViewRef inTextView, CGColorRef inColor);
