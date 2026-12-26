@@ -44,13 +44,13 @@ extension Typeface {
 
 extension SizedFont {
     var emoji: EmojiLayout? {
-        typeface.isEmoji ? EmojiLayout(size: size, tracking: typeface.tables.tracking(at: size), unitsPerEm: typeface.tables.unitsPerEm) : nil
+        typeface.isEmoji ? EmojiLayout(size: size, tracking: typeface.tables.tracking(at: size), unitsPerEm: Int(typeface.facts.unitsPerEm)) : nil
     }
 
     /// Points in one of the units that glyphs are drawn in.
-    var glyphScale: Double { emoji.map { $0.side / Double(typeface.tables.unitsPerEm) } ?? scale }
+    var glyphScale: Double { emoji.map { $0.side / typeface.facts.unitsPerEm } ?? scale }
     /// Points in one of the units that lines are as tall as.
-    var lineScale: Double { typeface.isEmoji && typeface.tables.postScriptName == Typeface.interfaceEmojiName ? scale : glyphScale }
+    var lineScale: Double { typeface.isEmoji && typeface.facts.postScriptName == Typeface.interfaceEmojiName ? scale : glyphScale }
 
     /// How large the font's pictures are drawn.
     public var pictureSize: Double { emoji?.side ?? size }
