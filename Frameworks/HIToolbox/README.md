@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 531 functions declared in the current SDK: those returning `OSStatus`
+- 519 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,251 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,263 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -529,8 +529,7 @@ resize limits are kept for the host and for `GrowWindow`.
 - `FindWindowOfClass`, `HIWindowFindAtLocation` and the structure widths;
 - `ZoomWindowIdeal` and the ideal user state;
 - `InvalWindowRgn` and `ValidWindowRgn`, which take a QD region's
-  rectangles through `QDRegionToRects`, and `ScrollWindowRect`, which QD's
-  `ScrollRect` does in the window's port;
+  rectangles through `QDRegionToRects`;
 - the content color, the screen update count, and the transitions, which
   end at once without animating.
 
@@ -546,8 +545,8 @@ resize limits are kept for the host and for `GrowWindow`.
   and the content border;
 - `SetWindowPic` and `GetWindowPic`, which keep the picture but draw
   nothing with it;
-- `PaintOne` and `PaintBehind`, which add the clobbered region to what
-  each window must draw; `CalcVis`, `CalcVisBehind` and `ClipAbove`, which
+- `PaintOne` and `PaintBehind`, which erase the clobbered part of each
+  window's content and add it to what the window must draw; `CalcVis`, `CalcVisBehind` and `ClipAbove`, which
   have nothing to do since Graphite keeps the visible regions itself; and
   `DrawGrowIcon`, since the frame draws the grow box.
 
@@ -574,6 +573,20 @@ resize limits are kept for the host and for `GrowWindow`.
   each reshape; what it doesn't answer is the standard definition's. A
   `WindowDefSpec` of a procID makes a classic window; one of an object class
   or a view answers unimpErr.
+
+- `RegisterWindowDefinition`: `NewCWindow`, `NewWindow` and the 'WIND'
+  calls make a window of the registered function for a procID that isn't a
+  standard one, with its variation code.
+
+`Sources/WindowContent32.swift` has what a window's content is erased with
+(`SetWindowContentPattern` over the content color, or the procedure of
+`InstallWindowContentPaintProc`, which may leave a part to the Window
+Manager), `ScrollWindowRect`, `ScrollWindowRegion` and `CloneWindow`. The
+content is erased by `PaintOne` and `PaintBehind` only. Scrolling erases the
+part uncovered to the port's background whatever the options, as QD's
+`ScrollRect` does, and adds it to the update region when the caller doesn't
+take it. `Sources/LowMemory32.swift` has the low-memory setters, whose
+values are kept but change nothing else.
 
 Not yet written: proxy drags that need the Drag Manager, path menus,
 toolbars, drawing custom frames (kWindowMsgDraw), `CreateWindowFromResource` (whose
