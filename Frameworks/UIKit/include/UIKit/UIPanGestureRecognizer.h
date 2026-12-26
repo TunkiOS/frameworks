@@ -33,7 +33,7 @@ API_AVAILABLE(ios(3.2), macCatalyst(13.1))
 @property (nonatomic) NSUInteger maximumNumberOfTouches API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 
 /// The kinds of scrolling that drive the pan as well as touches; none by
-/// default. Kept: scroll events do not reach recognizers here.
+/// default. A scroll has no touches.
 @property (nonatomic) UIScrollTypeMask allowedScrollTypesMask API_AVAILABLE(ios(13.4)) API_UNAVAILABLE(tvos, watchos);
 
 /// How far the fingers have moved since the pan began, in a view's
