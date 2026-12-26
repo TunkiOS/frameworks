@@ -47,6 +47,13 @@ enum Controls {
     }
 }
 
+/// The definition ID a 'CNTL' resource gives, with its variation; nil if
+/// it is too short.
+private func definitionID(resource bytes: [UInt8]) -> Int16? {
+    guard bytes.count >= 18 else { return nil }
+    return Int16(bitPattern: UInt16(bytes[16]) << 8 | UInt16(bytes[17]))
+}
+
 /// A control GraphiteDialogs made for a dialog's item, given an object
 /// and kept with its window's controls, for the Dialog Manager. `resource`
 /// is the 'CNTL' resource it was made from, if it was.
@@ -55,7 +62,7 @@ func adoptControl(_ control: GraphiteControls.Control, in window: OpaquePointer?
     guard let owner = windowModel(window),
           let object = makeToolboxObject(classIdentifier: "com.apple.HIView") else { return nil }
     let model = ControlModel(address: object.address, window: owner.address, control: control,
-                             procID: control.kind?.definitionID)
+                             procID: definitionID(resource: resource) ?? control.kind?.definitionID)
     ControlRegistry.shared.add(model)
     takeInitialValue(resource: resource, model)
     return object.address
@@ -344,7 +351,7 @@ public func getControlTitle(_ control: OpaquePointer?, _ output: UnsafeMutablePo
 public func setControlTitle(_ control: OpaquePointer?, _ title: UnsafePointer<UInt8>?) {
     guard let found = model(control) else { return }
     found.control.title = pascal(title)
-    redrawControl(found)
+    redrawControlText(found)
 }
 
 @c(SetControlTitleWithCFString)
@@ -352,7 +359,7 @@ public func setControlTitleWithCFString(_ control: OpaquePointer?, _ title: Unsa
     with(control) { found in
         guard let name = pascal(cfString: title) else { return parameterError }
         found.control.title = name
-        redrawControl(found)
+        redrawControlText(found)
         return noError
     }
 }
@@ -829,7 +836,7 @@ public func getNewControl(_ id: Int16, _ window: OpaquePointer?) -> OpaquePointe
     let bytes = UnsafeRawBufferPointer(start: UnsafeRawPointer(block), count: max(size, 0))
     guard let control = try? Control.make(bytes: bytes), let kind = control.kind,
           let made = Controls.make(in: window, bounds: control.bounds, kind: kind, title: control.title,
-                                   procID: kind.definitionID) else { return nil }
+                                   procID: definitionID(resource: Array(bytes)) ?? kind.definitionID) else { return nil }
     _ = owner
     made.control.maximum = control.maximum
     made.control.minimum = control.minimum
@@ -1259,8 +1266,7 @@ public func createClockControl(_ window: OpaquePointer?, _ bounds: UnsafePointer
     return create(window, bounds, nil, .clock(type), output) { made in made.setClockFlags(flags) }
 }
 
-/// CreateStaticTextControl. The style record isn't read: the text is
-/// drawn in the system font.
+/// CreateStaticTextControl. A NULL style is the system font.
 @c(CreateStaticTextControl)
 public func createStaticTextControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
                                     _ text: UnsafeRawPointer?, _ style: UnsafeRawPointer?,
@@ -1272,6 +1278,7 @@ public func createStaticTextControl(_ window: OpaquePointer?, _ bounds: UnsafePo
     }
     return create(window, bounds, nil, .staticText, output) { made in
         made.control.text = bytes
+        if let style = controlFontStyle(style) { made.control.fontStyle = style }
     }
 }
 
@@ -1477,7 +1484,7 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
     case .fixed(let fixed):
         guard size == fixed, let data else { return Int16(ControlDataTag.sizeMismatch) }
         let bytes = Array(UnsafeRawBufferPointer(start: data, count: size))
-        if !found.setEditTextData(bytes, for: tag), !found.setClockData(bytes, for: tag),
+        if !found.setFontStyleData(bytes, for: tag), !found.setEditTextData(bytes, for: tag), !found.setClockData(bytes, for: tag),
            !found.setScrollingTextData(bytes, for: tag) { found.settings[tag] = bytes }
         if found.control.isListBox, tag == ListBoxTag.definition {
             setListBoxDefinition(data.loadUnaligned(as: Int16.self), of: found)
@@ -1511,7 +1518,7 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
             }
         }
     }
-    redrawControl(found)
+    redrawControlText(found)
     return Int16(noError)
 }
 
@@ -1526,7 +1533,7 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
         if found.isPopupButton, tag == ControlDataTag.popupMenuID {
             return .success(withUnsafeBytes(of: found.popupMenuID) { Array($0) })
         }
-        return .success(found.editTextData(for: tag) ?? found.clockData(for: tag) ?? found.scrollingTextData(for: tag)
+        return .success(found.fontStyleData(for: tag) ?? found.editTextData(for: tag) ?? found.clockData(for: tag) ?? found.scrollingTextData(for: tag)
             ?? found.listBoxData(for: tag) ?? found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
     case .pointer:
         var value: UInt
