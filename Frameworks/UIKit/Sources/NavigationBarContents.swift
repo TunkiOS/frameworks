@@ -19,6 +19,8 @@ final class NavigationBarViews {
     }()
     /// Fills what is above the bar, up to the screen's edge, with the bar's background.
     lazy var backdrop = UIView(frame: .zero)
+    /// What opens items under a drag.
+    var spring: BarSpringLoading?
     /// The title view and the custom views in the bar.
     var custom: [UIView] = []
 }
@@ -62,11 +64,8 @@ extension UINavigationBar {
         let row = CGRect(x: room.minX, y: parts.row - BarSizes.navigationBar, width: room.width, height: BarSizes.navigationBar)
         let text = attributes(currentAppearance().appearance ?? standard)
         let measure: (String) -> CGFloat = { ($0 as NSString).size(withAttributes: text.button).width }
-        let width: (UIBarButtonItem) -> CGFloat = { item in
-            if item.width > 0 { return item.width }
-            if let view = item.customView { return view.bounds.width }
-            return measure(item.title ?? "") + (item.image == nil ? 0 : BarSizes.navigationBar / 2)
-        }
+        let look = currentAppearance().appearance ?? standard
+        let width: (UIBarButtonItem) -> CGFloat = { $0.barWidth(Self.look(of: $0, in: look)) }
         let back = backItem
         let leading = top.leftBarButtonItems?.filter { !$0.isHidden } ?? []
         let trailing = top.rightBarButtonItems?.filter { !$0.isHidden } ?? []
@@ -96,7 +95,7 @@ extension UINavigationBar {
     @nonobjc func drawContents() {
         let look = currentAppearance()
         let appearance = look.appearance ?? standard
-        drawBackground(appearance, transparent: look.transparentBackground, tint: barTintColor)
+        drawBackground(appearance, transparent: look.transparentBackground, tint: barTintColor, old: standardSet ? nil : legacyLook)
         guard let row = rowLayout() else { return }
         let text = attributes(appearance)
         if let prompt = row.top.prompt {
@@ -107,14 +106,25 @@ extension UINavigationBar {
         if let (title, frame) = row.back {
             (("‹ " + title) as NSString).draw(at: CGPoint(x: frame.minX, y: frame.midY - 10), withAttributes: text.button)
         }
+        let rightToLeft = effectiveUserInterfaceLayoutDirection == .rightToLeft
         for (item, frame) in row.items where item.customView == nil {
-            ((item.title ?? "") as NSString).draw(at: CGPoint(x: frame.minX, y: frame.midY - 10), withAttributes: text.button)
+            item.draw(in: frame, look: Self.look(of: item, in: appearance), tint: tintColor, rightToLeft: rightToLeft)
         }
         if parts.title > 0 {
             drawLargeTitle(of: row.top, appearance)
         } else if row.top.titleView == nil {
             drawTitle(of: row.top, in: row.title.offsetBy(dx: 0, dy: titleVerticalPositionAdjustment(for: .default)), appearance, text.title)
         }
+    }
+
+    /// The look of an item's button: the one for the done style, or the plain one.
+    @nonobjc fileprivate static func look(of item: UIBarButtonItem, in appearance: UINavigationBarAppearance) -> UIBarButtonItemAppearance {
+        item.isDone ? appearance.doneButtonAppearance : appearance.buttonAppearance
+    }
+
+    /// The old customization values of the background.
+    @nonobjc fileprivate var legacyLook: LegacyBarLook {
+        LegacyBarLook(background: backgroundImage(for: barPosition, barMetrics: .default) ?? backgroundImage(for: .any, barMetrics: .default), shadow: shadowImage, style: barStyle, opaque: !isTranslucent)
     }
 
     /// Draws the title in the row, over its subtitle if it has one.
@@ -162,6 +172,7 @@ extension UINavigationBar {
     /// top item no longer has.
     @nonobjc func placeViews() {
         let row = rowLayout()
+        for item in (stack.last?.leftBarButtonItems ?? []) + (stack.last?.rightBarButtonItems ?? []) { item.holder = self }
         placeBackdrop()
         var wanted: [(view: UIView, frame: CGRect)] = []
         func center(_ view: UIView, in frame: CGRect) {
