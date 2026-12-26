@@ -1,0 +1,748 @@
+import Foundation
+import CoreText
+import UIKitPrivate
+
+// Making a layout manager's layout: lines broken by Core Text's typesetter
+// at the width left in the container after the padding and the indents, one
+// under the other, and the paragraphs in text blocks and tables where
+// UIKitPrivate's TextBlockLayout puts them. The heights and places are those
+// the system's layout manager gave on Mac Catalyst 27.0, pinned by
+// TextKitTests and TextBlockLayoutTests.
+
+/// Where a character is on its line, from the line's origin, and whether it is in text that runs right to left.
+struct TextCharacterPlace {
+    var left, right: CGFloat
+    var rightToLeft = false
+}
+
+/// One line of the layout.
+struct TextFragment {
+    var range: NSRange
+    var container: Int
+    /// The line's rectangle, with the spacing over and under it, and the part its text uses, with the spacing under it.
+    var rect: CGRect
+    var used: CGRect
+    /// Where the line's own origin is in its rectangle: the left end of its characters, on the baseline.
+    var origin: CGPoint
+    var line: CTLine
+    /// The height without any spacing.
+    var height: CGFloat
+    var ascent: CGFloat
+    var descent: CGFloat
+    /// Where the white space at the end of the line starts, a break included.
+    var inkEnd = 0
+    /// The number of units at the end of the range that are a line break.
+    var breakLength: Int
+    /// Whether the line ends inside a word, with a hyphen drawn after it that is no glyph of the text.
+    var hyphenated = false
+    /// The width the line is cut to with an ellipsis, and the end the ellipsis goes to.
+    var truncation: (width: CGFloat, kind: CTLineTruncationType)?
+    /// The width the words of the line are spread over.
+    var justifiedWidth: CGFloat?
+    /// The width of the line as it is cut.
+    var cutWidth: CGFloat = 0
+    /// Whether the paragraph runs right to left.
+    var rightToLeft = false
+    /// Where the room between the indents ends, from the line's origin. The white space at the end of the line stops there.
+    var limit: CGFloat = .infinity
+    /// The place of each character, for a line of a paragraph that runs right to left, one with text that does, or one that is cut.
+    var ends: [Int: TextCharacterPlace]?
+
+    /// The whole line's left and right ends, from its origin.
+    private static func edges(of ends: [Int: TextCharacterPlace]) -> (left: CGFloat, right: CGFloat) {
+        (ends.values.map(\.left).min() ?? 0, ends.values.map(\.right).max() ?? 0)
+    }
+
+    /// Whether some of its text runs right to left. A paragraph that runs that way may hold lines of letters alone, which do not.
+    var hasRightToLeftText: Bool { ends?.values.contains(where: \.rightToLeft) ?? false }
+
+    /// The left and right ends of a character in its container.
+    func ends(of index: Int) -> (left: CGFloat, right: CGFloat) {
+        let base = rect.minX + origin.x
+        if let ends {
+            if let found = ends[index] { return (base + found.left, base + found.right) }
+            // The break ends the line on the side the paragraph runs to, or on the right of letters alone.
+            let edges = TextFragment.edges(of: ends)
+            let end = truncation != nil ? rightToLeft ? 0 : cutWidth : rightToLeft && hasRightToLeftText ? edges.left : edges.right
+            return (base + end, base + end)
+        }
+        let end = NSMaxRange(range) - breakLength
+        let left = CTLineGetOffsetForStringIndex(line, min(index, end), nil), right = CTLineGetOffsetForStringIndex(line, min(index + 1, end), nil)
+        guard index >= inkEnd else { return (base + left, base + right) }
+        return (base + min(left, limit), base + min(right, limit))
+    }
+
+    /// Where the insertion point before a character stands in its container.
+    /// QUIRK: before a character that runs the paragraph's way, or follows one that runs its own way, it stands where that
+    /// character begins, and before any other where the one before it ends. A line begins on the side its paragraph does. After
+    /// its last character the insertion point is on the paragraph's other side, and in TextKit 2 where that character ends.
+    /// TextKit 1 takes a line of letters alone in a paragraph that runs right to left as one that runs left to right.
+    /// Observed with `caretRect(for:)` on Mac Catalyst 27.0, pinned by runTurnedLineTests.
+    func insertionPoint(before index: Int, asTextKit2: Bool) -> CGFloat {
+        guard let ends, truncation == nil else { return ends(of: index).left }
+        let base = rect.minX + origin.x, edges = TextFragment.edges(of: ends)
+        let turned = rightToLeft && (asTextKit2 || hasRightToLeftText)
+        func beginning(_ place: TextCharacterPlace) -> CGFloat { base + (place.rightToLeft ? place.right : place.left) }
+        func ending(_ place: TextCharacterPlace) -> CGFloat { base + (place.rightToLeft ? place.left : place.right) }
+        guard index > range.location, let previous = ends[index - 1] else { return base + (turned ? edges.right : edges.left) }
+        guard index < NSMaxRange(range) - breakLength, let here = ends[index] else {
+            return asTextKit2 ? ending(previous) : base + (turned ? edges.left : edges.right)
+        }
+        // Inside of a glyph that is more than one character, Core Text says where one ends.
+        if here.left == previous.left, here.right == previous.right { return base + CTLineGetOffsetForStringIndex(line, index, nil) }
+        return here.rightToLeft == turned || here.rightToLeft == previous.rightToLeft ? beginning(here) : ending(previous)
+    }
+
+    /// The left and right ends of some of its characters.
+    func span(of part: NSRange) -> (left: CGFloat, right: CGFloat) {
+        guard ends != nil else { return (ends(of: part.location).left, part.length > 0 ? ends(of: NSMaxRange(part) - 1).right : ends(of: part.location).left) }
+        var left = CGFloat.infinity, right = -CGFloat.infinity
+        for index in part.location..<max(NSMaxRange(part), part.location + 1) {
+            let one = ends(of: index)
+            (left, right) = (min(left, one.left), max(right, one.right))
+        }
+        return (left, right)
+    }
+
+    /// The places of the characters of a line whose paragraph or some of whose text runs right to left, nil for any other.
+    static func characterEnds(of line: CTLine, rightToLeft: Bool) -> [Int: TextCharacterPlace]? {
+        let runs = CTLineGetGlyphRuns(line) as! [CTRun]
+        guard rightToLeft || runs.contains(where: { CTRunGetStatus($0).contains(.rightToLeft) }) else { return nil }
+        var made: [Int: TextCharacterPlace] = [:]
+        for run in runs {
+            let turned = CTRunGetStatus(run).contains(.rightToLeft)
+            let count = CTRunGetGlyphCount(run)
+            guard count > 0 else { continue }
+            let all = CFRange(location: 0, length: 0), span = CTRunGetStringRange(run)
+            var indices = [CFIndex](repeating: 0, count: count), places = [CGPoint](repeating: .zero, count: count), widths = [CGSize](repeating: .zero, count: count)
+            CTRunGetStringIndices(run, all, &indices)
+            CTRunGetPositions(run, all, &places)
+            CTRunGetAdvances(run, all, &widths)
+            for glyph in 0..<count {
+                let (left, right) = (places[glyph].x, places[glyph].x + widths[glyph].width)
+                let known = made[indices[glyph]]
+                made[indices[glyph]] = TextCharacterPlace(left: min(known?.left ?? left, left), right: max(known?.right ?? right, right), rightToLeft: turned)
+            }
+            // A character that is no glyph's first is where the glyph it is part of is.
+            var last: TextCharacterPlace?
+            for index in span.location..<(span.location + span.length) {
+                if let known = made[index] { last = known } else if let last { made[index] = last }
+            }
+        }
+        return made
+    }
+
+    /// Whether a character is in a run that goes right to left.
+    func runsRightToLeft(at index: Int) -> Bool {
+        (CTLineGetGlyphRuns(line) as! [CTRun]).contains { run in
+            let span = CTRunGetStringRange(run)
+            return CTRunGetStatus(run).contains(.rightToLeft) && index >= span.location && index < span.location + span.length
+        }
+    }
+
+    /// A run's glyphs with their places, their widths and the characters they start at.
+    private static func glyphs(of line: CTLine) -> [(glyph: CGGlyph, x: CGFloat, width: CGFloat, index: Int)] {
+        (CTLineGetGlyphRuns(line) as! [CTRun]).flatMap { run -> [(glyph: CGGlyph, x: CGFloat, width: CGFloat, index: Int)] in
+            let count = CTRunGetGlyphCount(run), all = CFRange(location: 0, length: 0)
+            guard count > 0 else { return [] }
+            var glyphs = [CGGlyph](repeating: 0, count: count), places = [CGPoint](repeating: .zero, count: count)
+            var widths = [CGSize](repeating: .zero, count: count), indices = [CFIndex](repeating: 0, count: count)
+            CTRunGetGlyphs(run, all, &glyphs)
+            CTRunGetPositions(run, all, &places)
+            CTRunGetAdvances(run, all, &widths)
+            CTRunGetStringIndices(run, all, &indices)
+            return glyphs.indices.map { (glyphs[$0], places[$0].x, widths[$0].width, indices[$0]) }
+        }
+    }
+
+    /// The ends of the characters of a line that is shown cut.
+    /// QUIRK: the first character left out is where the ellipsis is; the others are at the end of the line, where that is
+    /// what is cut, and else at the ellipsis. Observed with `location(forGlyphAt:)` on Mac Catalyst 27.0, pinned by
+    /// runTextBlockLayoutTests.
+    static func characterEnds(of whole: CTLine, shownAs cut: CTLine, ellipsis: CTLine, in range: NSRange, cutsEnd: Bool) -> [Int: TextCharacterPlace] {
+        let all = glyphs(of: whole), shown = glyphs(of: cut)
+        guard let mark = glyphs(of: ellipsis).first?.glyph, let place = shown.firstIndex(where: { $0.glyph == mark }), shown.count <= all.count else { return [:] }
+        var made: [Int: TextCharacterPlace] = [:]
+        for (at, glyph) in shown.enumerated() where at != place {
+            made[all[at < place ? at : all.count - shown.count + at].index] = TextCharacterPlace(left: glyph.x, right: glyph.x + glyph.width)
+        }
+        let end = CGFloat(CTLineGetTypographicBounds(cut, nil, nil, nil)), dots = shown[place]
+        var isFirst = true
+        for index in range.location..<NSMaxRange(range) where made[index] == nil {
+            made[index] = isFirst ? TextCharacterPlace(left: dots.x, right: dots.x + dots.width)
+                : cutsEnd ? TextCharacterPlace(left: end, right: end) : TextCharacterPlace(left: dots.x, right: dots.x)
+            isFirst = false
+        }
+        return made
+    }
+
+    /// The line as it is drawn, from the whole text prepared for Core Text and its typesetter.
+    func drawn(from text: NSAttributedString, _ typesetter: CTTypesetter) -> CTLine {
+        let count = range.length - breakLength
+        if hyphenated {
+            let ended = NSMutableAttributedString(attributedString: text.attributedSubstring(from: NSRange(location: range.location, length: count)))
+            ended.append(NSAttributedString(string: "-", attributes: ended.attributes(at: count - 1, effectiveRange: nil)))
+            return CTLineCreateWithAttributedString(ended)
+        }
+        let whole = CTTypesetterCreateLine(typesetter, CFRange(location: range.location, length: count))
+        if let truncation { return TextFragment.cut(whole, to: truncation.width, truncation.kind, like: text, at: range.location) }
+        if let justifiedWidth, let spread = CTLineCreateJustifiedLine(whole, 1, Double(justifiedWidth)) { return spread }
+        return whole
+    }
+
+    /// A line cut to a width, with an ellipsis that looks like a character of the text.
+    static func cut(_ line: CTLine, to width: CGFloat, _ kind: CTLineTruncationType, like text: NSAttributedString, at index: Int) -> CTLine {
+        CTLineCreateTruncatedLine(line, Double(width), kind, ellipsis(like: text, at: index)) ?? line
+    }
+
+    static func ellipsis(like text: NSAttributedString, at index: Int) -> CTLine {
+        CTLineCreateWithAttributedString(NSAttributedString(string: "\u{2026}", attributes: text.attributes(at: index, effectiveRange: nil)))
+    }
+}
+
+/// The empty line after a line break that ends the text.
+struct TextExtraLine {
+    var container: Int
+    var rect: CGRect
+    var used: CGRect
+    /// The line the insertion point of a TextKit 2 text view is on.
+    var insertionLine: CGRect
+}
+
+/// The layout of a whole text.
+final class TextLayoutResult {
+    var fragments: [TextFragment] = []
+    var extra: TextExtraLine?
+    var complete = true
+    var laidOut = 0
+    /// The rooms of the attachments.
+    var attachments = TextAttachmentPlaces()
+    /// The blocks of the text and where they are.
+    var blocks: [NSTextBlock] = []
+    var tables: [NSTextTable] = []
+    var frames: [(frame: TextBlockFrame, characters: NSRange)] = []
+
+    /// The room of the block or the table a container's text starts with, and of the one it ends with.
+    func outerFrames(in container: Int) -> CGRect {
+        let mine = fragments.filter { $0.container == container }
+        guard !frames.isEmpty, let first = mine.first?.range.location, let last = mine.last.map({ NSMaxRange($0.range) - 1 }) else { return .null }
+        let outer = Set(frames.filter { $0.frame.depth == 0 && $0.frame.page == container && (NSLocationInRange(first, $0.characters) || NSLocationInRange(last, $0.characters)) }
+            .map(\.characters))
+        return frames.filter { frame in frame.frame.page == container && outer.contains { NSLocationInRange(frame.characters.location, $0) } }
+            .reduce(CGRect.null) { $0.union(CGRect($1.frame.bounds)) }
+    }
+
+    /// Draws the backgrounds and the borders of the blocks some of the text is in, the outer ones first.
+    func drawBlocks(in range: NSRange, of text: NSString, at origin: CGPoint, _ context: CGContext) {
+        for (frame, characters) in frames where NSIntersectionRange(characters, range).length > 0 {
+            let block: NSTextBlock
+            switch frame.owner {
+            case .table(let id): block = tables[id]
+            case .block(let id):
+                block = blocks[id]
+                if let cell = block as? NSTextTableBlock, cell.table.hidesEmptyCells,
+                   text.substring(with: characters).allSatisfy(\.isNewline) { continue }
+            }
+            func fill(_ rect: TextBlockRect, _ color: UIColor?) {
+                guard let color, rect.width > 0, rect.height > 0 else { return }
+                context.setFillColor(color.cgColor)
+                context.fill(CGRect(rect).offsetBy(dx: origin.x, dy: origin.y))
+            }
+            fill(frame.bounds, block.backgroundColor)
+            let strips = frame.borderStrips
+            fill(strips.top, block.borderColor(ofEdge: .minYEdge))
+            fill(strips.bottom, block.borderColor(ofEdge: .maxYEdge))
+            fill(strips.left, block.borderColor(ofEdge: .minXEdge))
+            fill(strips.right, block.borderColor(ofEdge: .maxXEdge))
+        }
+    }
+}
+
+extension CGRect {
+    fileprivate init(_ rect: TextBlockRect) { self.init(x: rect.x, y: rect.y, width: rect.width, height: rect.height) }
+}
+
+/// The line sizes of a part of a text, as the layout manager measures its fonts.
+struct TextLineRoom {
+    var height, baseline, ascent, descent: CGFloat
+}
+
+/// What a layout manager's delegate says of the lines while they are laid out. Each method answers nil where the delegate has
+/// none of its own, and what it answers stands in place of what the paragraph style has.
+struct TextLayoutHooks {
+    private let manager: NSLayoutManager
+    private let delegate: NSLayoutManagerDelegate?
+
+    init(_ manager: NSLayoutManager) {
+        self.manager = manager
+        delegate = manager.delegate
+    }
+
+    func lineSpacing(after index: Int, _ rect: CGRect) -> CGFloat? {
+        delegate?.layoutManager?(manager, lineSpacingAfterGlyphAt: UInt(index), withProposedLineFragmentRect: rect)
+    }
+
+    func paragraphSpacing(before index: Int, _ rect: CGRect) -> CGFloat? {
+        delegate?.layoutManager?(manager, paragraphSpacingBeforeGlyphAt: UInt(index), withProposedLineFragmentRect: rect)
+    }
+
+    func paragraphSpacing(after index: Int, _ rect: CGRect) -> CGFloat? {
+        delegate?.layoutManager?(manager, paragraphSpacingAfterGlyphAt: UInt(index), withProposedLineFragmentRect: rect)
+    }
+
+    func breaksByWord(before index: Int) -> Bool { delegate?.layoutManager?(manager, shouldBreakLineByWordBeforeCharacterAt: UInt(index)) ?? true }
+
+    func hyphenates(before index: Int) -> Bool { delegate?.layoutManager?(manager, shouldBreakLineByHyphenatingBeforeCharacterAt: UInt(index)) ?? true }
+
+    /// Has the delegate change a line's rectangles and its baseline.
+    /// QUIRK: what it changes counts even when it answers no; observed on Mac Catalyst 27.0, pinned by runLayoutDelegateTests.
+    func set(_ fragment: inout TextFragment, in container: NSTextContainer) {
+        guard let delegate, delegate.responds(to: #selector(NSLayoutManagerDelegate.layoutManager(_:shouldSetLineFragmentRect:lineFragmentUsedRect:baselineOffset:in:forGlyphRange:))) else { return }
+        var baseline = fragment.origin.y
+        _ = delegate.layoutManager?(manager, shouldSetLineFragmentRect: &fragment.rect, lineFragmentUsedRect: &fragment.used, baselineOffset: &baseline, in: container, forGlyphRange: fragment.range)
+        fragment.origin.y = baseline
+    }
+}
+
+/// One making of a layout.
+final class TextLayoutPass {
+    private struct Paragraph {
+        var range: NSRange
+        /// The end without the line break.
+        var contentsEnd: Int
+        var style: NSParagraphStyle
+        var rightToLeft: Bool
+    }
+
+    private let storage: NSTextStorage
+    private let text: NSString
+    private let prepared: NSAttributedString
+    private let typesetter: CTTypesetter
+    private let containers: [NSTextContainer]
+    private let hyphenation: (all: Bool, factor: Float)
+    /// Whether the layout is TextKit 2's: a natural alignment goes by the way each paragraph's text runs, and the line spacing is
+    /// over a line and not under it.
+    /// QUIRK: observed with `NSTextLayoutManager` and with `caretRect(for:)` of a text view on Mac Catalyst 27.0, pinned by
+    /// runTextKit2PlacementTests.
+    private let isTextKit2: Bool
+    private let hooks: TextLayoutHooks
+    private let measure: (NSRange) -> TextLineRoom
+    private let result: TextLayoutResult
+    private var paragraphs: [Paragraph] = []
+    private lazy var hyphenator = TextHyphenator(prepared, typesetter: typesetter)
+    /// The container text goes to now, the point under the lines in it, and their number.
+    private var index = 0
+    private var y: CGFloat = 0
+    private var linesHere = 0
+    private var lastHeight: CGFloat = 0
+    /// The first fragment of the paragraphs in blocks being laid out.
+    private var blockStart = 0
+
+    init(storage: NSTextStorage, containers: [NSTextContainer], result: TextLayoutResult, hyphenation: (all: Bool, factor: Float), isTextKit2: Bool, hooks: TextLayoutHooks,
+         measure: @escaping (NSRange) -> TextLineRoom) {
+        self.storage = storage
+        self.containers = containers
+        self.result = result
+        self.hyphenation = hyphenation
+        self.isTextKit2 = isTextKit2
+        self.hooks = hooks
+        self.measure = measure
+        text = storage.string as NSString
+        prepared = result.attachments.making(roomIn: textKitPrepared(storage))
+        typesetter = CTTypesetterCreateWithAttributedString(prepared)
+        var location = 0
+        while location < text.length {
+            var end = 0, contentsEnd = 0
+            text.getParagraphStart(nil, end: &end, contentsEnd: &contentsEnd, for: NSRange(location: location, length: 0))
+            let style = storage.attribute(.paragraphStyle, at: location, effectiveRange: nil) as? NSParagraphStyle ?? NSParagraphStyle.default
+            let range = NSRange(location: location, length: end - location)
+            let rightToLeft = style.baseWritingDirection == .rightToLeft
+                || style.baseWritingDirection != .leftToRight && ParagraphDirection.isRightToLeft(text.substring(with: range).unicodeScalars)
+            paragraphs.append(Paragraph(range: range, contentsEnd: contentsEnd, style: style, rightToLeft: rightToLeft))
+            location = end
+        }
+    }
+
+    /// Lays out the text.
+    func run() {
+        var at = 0
+        while at < paragraphs.count {
+            if paragraphs[at].style.textBlocks.isEmpty {
+                guard layLines(of: at) else { result.complete = false; break }
+                at += 1
+            } else {
+                var end = at + 1
+                while end < paragraphs.count, !paragraphs[end].style.textBlocks.isEmpty { end += 1 }
+                guard layBlocks(at..<end) else { result.complete = false; break }
+                at = end
+            }
+        }
+        result.laidOut = result.fragments.last.map { NSMaxRange($0.range) } ?? 0
+        if result.complete { addExtraLine() }
+    }
+
+    private func nextContainer() -> Bool {
+        index += 1
+        (y, linesHere) = (0, 0)
+        return index < containers.count
+    }
+
+    /// The line after a break that ends the text.
+    private func addExtraLine() {
+        guard index < containers.count else { return }
+        let endsInBreak = text.length == 0 || TextNavigation.kind(of: text.character(at: text.length - 1)) == .newline
+        if endsInBreak {
+            let style = paragraphs.last?.style
+            // QUIRK: the empty line has the spacing over it that its paragraph asks for, and none under it; observed on Mac
+            // Catalyst 27.0, pinned by runTextBlockLayoutTests.
+            let height = lastHeight > 0 ? lastHeight : measure(NSRange(location: 0, length: 0)).height
+            let asked = text.length == 0 ? nil : hooks.paragraphSpacing(before: text.length, CGRect(x: 0, y: y, width: containers[index].size.width, height: height))
+            let before = (asked ?? (text.length == 0 ? 0 : style?.paragraphSpacingBefore ?? 0)) + (isTextKit2 && text.length > 0 ? style?.lineSpacing ?? 0 : 0)
+            let width = containers[index].size.width, limit = containers[index].size.height
+            // QUIRK: where it does not fit it starts the next container, without spacing, and is left out when there is none;
+            // observed on Mac Catalyst 27.0, pinned by runTextBlockLayoutTests.
+            if text.length > 0, linesHere > 0, limit > 0, y + before + height > limit + 0.0001 {
+                guard nextContainer() else { return }
+                return addExtraLine(height: height, before: 0, style)
+            }
+            addExtraLine(height: height, before: before, style)
+        } else {
+            let rect = CGRect(x: 0, y: result.fragments.last?.rect.maxY ?? 0, width: 0, height: 0)
+            result.extra = TextExtraLine(container: index, rect: rect, used: rect, insertionLine: rect)
+        }
+    }
+
+    /// The empty line under a spacing.
+    private func addExtraLine(height: CGFloat, before: CGFloat, _ style: NSParagraphStyle?) {
+        let width = containers[index].size.width
+        var used = CGRect(x: 0, y: y + before, width: 2 * containers[index].lineFragmentPadding, height: height)
+        if let style, width < 1e6 {
+            let place = TextLinePlacement(width: 0, ink: 0, fragment: Double(width), padding: Double(containers[index].lineFragmentPadding), indent: Double(style.firstLineHeadIndent),
+                                          tailIndent: Double(style.tailIndent), flush: textKitFlush(style), rightToLeft: style.baseWritingDirection == .rightToLeft)
+            used.origin.x = CGFloat(place.usedStart)
+        }
+        // QUIRK: the insertion point of TextKit 2 starts under the paragraph spacing, and is as much taller as the line
+        // spacing where the text before is more than one paragraph; observed with `caretRect(for:)` on Mac Catalyst 27.0,
+        // pinned by runTurnedLineTests.
+        let over = min(isTextKit2 && text.length > 0 ? style?.lineSpacing ?? 0 : 0, before)
+        let line = CGRect(x: 0, y: used.minY - over, width: width, height: height + (paragraphs.count > 1 ? over : 0))
+        result.extra = TextExtraLine(container: index, rect: CGRect(x: 0, y: y, width: width, height: height + before), used: used, insertionLine: line)
+    }
+
+    /// The height a paragraph's style makes of a line's.
+    private func height(_ natural: CGFloat, _ style: NSParagraphStyle) -> CGFloat {
+        var height = natural
+        if style.lineHeightMultiple > 0 { height *= style.lineHeightMultiple }
+        if style.maximumLineHeight > 0 { height = min(height, style.maximumLineHeight) }
+        return max(height, style.minimumLineHeight)
+    }
+
+    /// Lays the lines of a paragraph that is in no block, in the next containers where one is full; false when there is none.
+    ///
+    /// QUIRK: what starts a container after the first has none of its style's spacing over it. The delegate's stands there, unless
+    /// that spacing is what moved the line on. The first line of a container is in it even when it is taller. Observed on Mac
+    /// Catalyst 27.0, pinned by runTextBlockLayoutTests and runLayoutDelegateTests.
+    private func layLines(of number: Int) -> Bool {
+        let paragraph = paragraphs[number]
+        var from = paragraph.range.location
+        /// Whether the line went to this container because it did not fit the one before with its spacing.
+        var movedBySpacing = false
+        repeat {
+            guard index < containers.count else { return false }
+            let container = containers[index], width = container.size.width
+            let first = from < paragraph.contentsEnd ? from : max(NSMaxRange(paragraph.range) - 1, 0)
+            let guess = height(measure(NSRange(location: first, length: 1)).height, paragraph.style)
+            let isFirst = linesHere == 0
+            // The first line of a container takes what height there is.
+            func room(under before: CGFloat) -> CGRect {
+                let tall = isFirst && container.size.height > 0 ? min(guess, max(container.size.height - y - before, 0)) : guess
+                return fragment(CGRect(x: 0, y: y + before, width: width, height: tall), at: from, paragraph, in: container)
+            }
+            if !isFirst, room(under: 0).isEmpty || (container.maximumNumberOfLines > 0 && linesHere >= Int(container.maximumNumberOfLines)) {
+                movedBySpacing = false
+                guard nextContainer() else { return false }
+                continue
+            }
+            let bare = CGRect(x: 0, y: y, width: width, height: guess)
+            var before: CGFloat = 0
+            if !isFirst || from == 0 {
+                before = spacing(before: from, paragraph, bare, atStart: 0)
+            } else if from == paragraph.range.location, !movedBySpacing {
+                before = hooks.paragraphSpacing(before: from, bare) ?? 0
+            }
+            let place = room(under: before)
+            if place.isEmpty {
+                movedBySpacing = before > 0
+                guard nextContainer() else { return false }
+                continue
+            }
+            movedBySpacing = false
+            from = layLine(of: number, from: from, x: place.minX, width: place.width, before: before)
+        } while from < NSMaxRange(paragraph.range)
+        return true
+    }
+
+    /// The spacing over a line: a paragraph's first line has what the delegate or the style asks for, and at the start of the text what is given.
+    private func spacing(before character: Int, _ paragraph: Paragraph, _ rect: CGRect, atStart: CGFloat) -> CGFloat {
+        let over = isTextKit2 && character > 0 ? paragraph.style.lineSpacing : 0
+        guard character == paragraph.range.location else { return over }
+        return over + (hooks.paragraphSpacing(before: character, rect) ?? (character == 0 ? atStart : paragraph.style.paragraphSpacingBefore))
+    }
+
+    /// The end of a line by words, where the delegate lets it break, and between any letters where it lets it nowhere.
+    private func wordBreak(from: Int, room: CGFloat, limit: Int) -> Int {
+        var count = min(max(CTTypesetterSuggestLineBreak(typesetter, from, Double(room)), 1), limit)
+        while count < limit, !hooks.breaksByWord(before: from + count) {
+            // The word before this one: the break a room without the last letter of the line has.
+            let ink = count - text.trailingSpaces(in: NSRange(location: from, length: count))
+            let offset = CTLineGetOffsetForStringIndex(CTTypesetterCreateLine(typesetter, CFRange(location: from, length: count)), from + max(ink - 1, 0), nil)
+            let shorter = offset > 0 ? CTTypesetterSuggestLineBreak(typesetter, from, Double(offset)) : count
+            guard shorter > 0, shorter < count else { return CTTypesetterSuggestClusterBreak(typesetter, from, Double(room)) }
+            count = shorter
+        }
+        return count
+    }
+
+    /// The free part of a line's rectangle.
+    private func fragment(_ proposed: CGRect, at character: Int, _ paragraph: Paragraph, in container: NSTextContainer) -> CGRect {
+        var remaining = CGRect.zero
+        return container.lineFragmentRect(forProposedRect: proposed, at: UInt(character), writingDirection: .leftToRight, remaining: &remaining)
+    }
+
+    /// Lays one line at the point the container has come to, and gives the offset the next one starts at.
+    ///
+    /// QUIRK: the spacing between lines and paragraphs belongs to the rectangle of the line it is next to: what comes before a
+    /// paragraph is over its first line, the line spacing under every line that is not the text's last, and what comes after
+    /// a paragraph under its last line where that ends in a break. A line made taller or lower keeps its text at the bottom.
+    /// A paragraph that clips or truncates is one line. Observed with `NSLayoutManager` on Mac Catalyst 27.0, pinned by
+    /// runTextBlockLayoutTests.
+    private func layLine(of number: Int, from: Int, x: CGFloat, width: CGFloat, before: CGFloat) -> Int {
+        let paragraph = paragraphs[number], style = paragraph.style
+        let container = containers[index], padding = container.lineFragmentPadding
+        let end = NSMaxRange(paragraph.range), contentsEnd = paragraph.contentsEnd
+        let indent = from == paragraph.range.location ? style.firstLineHeadIndent : style.headIndent
+        let room = CGFloat(TextLinePlacement.room(fragment: width, padding: padding, indent: indent, tailIndent: style.tailIndent))
+        let mode = style.lineBreakMode
+        let isWhole = mode != .byWordWrapping && mode != .byCharWrapping
+        var count = max(contentsEnd - from, 0)
+        var hyphenated = false
+        if count > 0, !isWhole, width < 1e6 {
+            let left = count
+            count = mode == .byCharWrapping ? CTTypesetterSuggestClusterBreak(typesetter, from, Double(room)) : wordBreak(from: from, room: room, limit: left)
+            count = min(max(count, 1), left)
+            let factor = hyphenation.all || style.usesDefaultHyphenation ? 1 : CGFloat(style.hyphenationFactor > 0 ? style.hyphenationFactor : hyphenation.factor)
+            if factor > 0, count < left, mode == .byWordWrapping,
+               let place = hyphenator?.lineEnd(from: from, to: from + count, limit: contentsEnd, room: room, factor: factor), hooks.hyphenates(before: place) {
+                count = place - from
+                hyphenated = true
+            }
+        }
+        let lineEnd = from + count >= contentsEnd ? end : from + count
+        let measured = measure(count > 0 ? NSRange(location: from, length: count) : NSRange(location: max(end - 1, 0), length: 1))
+        let tall = height(measured.height, style)
+        let line = CTTypesetterCreateLine(typesetter, CFRange(location: from, length: count))
+        var advance = count > 0 ? CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) : 0
+        var ink = advance - (count > 0 ? CGFloat(CTLineGetTrailingWhitespaceWidth(line)) : 0)
+        if hyphenated, let hyphenator {
+            advance = hyphenator.width(NSRange(location: from, length: count), hyphenated: true)
+            ink = advance
+        }
+        var made = TextFragment(range: NSRange(location: from, length: lineEnd - from), container: index, rect: .zero, used: .zero, origin: .zero, line: line,
+                                height: tall, ascent: measured.ascent, descent: measured.descent, breakLength: lineEnd - from - count, hyphenated: hyphenated,
+                                rightToLeft: paragraph.rightToLeft, ends: count > 0 ? TextFragment.characterEnds(of: line, rightToLeft: paragraph.rightToLeft) : nil)
+        if isWhole, mode != .byClipping, ink > room, width < 1e6 {
+            let kind: CTLineTruncationType = mode == .byTruncatingHead ? .start : mode == .byTruncatingMiddle ? .middle : .end
+            made.truncation = (room, kind)
+            let cut = TextFragment.cut(line, to: room, kind, like: prepared, at: from)
+            advance = CGFloat(CTLineGetTypographicBounds(cut, nil, nil, nil))
+            ink = advance
+            made.cutWidth = advance
+            made.ends = TextFragment.characterEnds(of: line, shownAs: cut, ellipsis: TextFragment.ellipsis(like: prepared, at: from),
+                                                   in: NSRange(location: from, length: count), cutsEnd: kind == .end)
+        }
+        if style.alignment == .justified, lineEnd < end, !hyphenated, made.truncation == nil, !made.hasRightToLeftText {
+            made.justifiedWidth = room
+            ink = room
+            advance = room
+        }
+        let place = TextLinePlacement(width: Double(advance), ink: Double(ink), fragment: Double(width), padding: Double(padding), indent: Double(indent),
+                                      tailIndent: Double(style.tailIndent), flush: textKitFlush(style, textDirection: isTextKit2 ? paragraph.rightToLeft : nil), rightToLeft: paragraph.rightToLeft)
+        let isLast = lineEnd == text.length && made.breakLength == 0
+        let proposed = CGRect(x: x, y: y, width: width, height: tall)
+        // QUIRK: the text's last line has the line spacing the delegate gives under it, and not the style's; observed on Mac
+        // Catalyst 27.0, pinned by runLayoutDelegateTests.
+        let under = isTextKit2 ? 0 : hooks.lineSpacing(after: lineEnd - 1, proposed) ?? (isLast ? 0 : style.lineSpacing)
+        let after = lineEnd == end && made.breakLength > 0 ? hooks.paragraphSpacing(after: lineEnd - 1, proposed) ?? style.paragraphSpacing : 0
+        made.rect = CGRect(x: x, y: y, width: width, height: before + tall + under + after)
+        made.used = CGRect(x: x + CGFloat(place.usedStart), y: y + before, width: CGFloat(place.usedWidth), height: tall + under)
+        made.limit = padding + indent + room - CGFloat(place.origin)
+        made.inkEnd = from + count - text.trailingSpaces(in: NSRange(location: from, length: count))
+        var pen = CGFloat(place.origin)
+        if paragraph.rightToLeft, made.truncation == nil, let ends = made.ends {
+            // The white space at the end is on the left of the text, or past the line's origin.
+            pen -= ends.filter { $0.key < made.inkEnd }.values.map(\.left).min() ?? 0
+        }
+        made.origin = CGPoint(x: pen, y: before + tall - (measured.height - measured.baseline))
+        if isTextKit2, count == 0, from == paragraph.range.location, from > 0 {
+            // QUIRK: an empty paragraph's line has the line spacing over it in TextKit 2; observed with text line fragments and
+            // `caretRect(for:)` on Mac Catalyst 27.0, pinned by runTurnedLineTests.
+            let over = min(style.lineSpacing, before)
+            made.used = CGRect(x: made.used.minX, y: made.used.minY - over, width: made.used.width, height: made.used.height + over)
+            made.origin.y -= over
+        }
+        hooks.set(&made, in: container)
+        result.fragments.append(made)
+        lastHeight = tall
+        y = made.rect.maxY
+        linesHere += 1
+        return lineEnd
+    }
+
+    // MARK: Blocks
+
+    /// Lays out paragraphs in blocks; false when the containers do not hold them.
+    private func layBlocks(_ range: Range<Int>) -> Bool {
+        guard index < containers.count else { return false }
+        var blocks: [Int: TextBlockEntry] = [:], tables: [Int: TextTableStyle] = [:]
+        func number(_ block: NSTextBlock) -> Int {
+            if let known = result.blocks.firstIndex(where: { $0 === block }) { return known }
+            result.blocks.append(block)
+            return result.blocks.count - 1
+        }
+        func number(_ table: NSTextTable) -> Int {
+            if let known = result.tables.firstIndex(where: { $0 === table }) { return known }
+            result.tables.append(table)
+            return result.tables.count - 1
+        }
+        let chains = paragraphs.indices.map { paragraph -> [Int] in
+            guard range.contains(paragraph) else { return [] }
+            return paragraphs[paragraph].style.textBlocks.map { block in
+                let id = number(block)
+                guard blocks[id] == nil else { return id }
+                var cell: TextBlockEntry.Cell?
+                if let block = block as? NSTextTableBlock {
+                    let table = number(block.table)
+                    tables[table] = TextTableStyle(block: block.table.layoutStyle, collapsesBorders: block.table.collapsesBorders)
+                    cell = TextBlockEntry.Cell(table: table, row: block.startingRow, rowSpan: block.rowSpan, column: block.startingColumn, columnSpan: block.columnSpan)
+                }
+                blocks[id] = TextBlockEntry(style: block.layoutStyle, cell: cell)
+                return id
+            }
+        }
+        var layout = TextBlockLayout(blocks: blocks, tables: tables, paragraphs: chains)
+        var lines = BlockLines(pass: self)
+        blockStart = result.fragments.count
+        y = CGFloat(layout.layOut(range, top: Double(y), lines: &lines))
+        // Cells were laid out in the order of the text, which is the order fragments are kept in.
+        for frame in layout.frames {
+            let first = paragraphs[frame.paragraphs.lowerBound].range.location, last = NSMaxRange(paragraphs[frame.paragraphs.upperBound - 1].range)
+            result.frames.append((frame, NSRange(location: first, length: last - first)))
+        }
+        return index < containers.count
+    }
+
+    /// The lines of the paragraphs in blocks, as the layout of the blocks asks for them.
+    private struct BlockLines: TextBlockLineMaker {
+        let pass: TextLayoutPass
+        var page: Int { min(pass.index, pass.containers.count - 1) }
+        var room: (left: Double, width: Double) {
+            let container = pass.containers[page], padding = Double(container.lineFragmentPadding)
+            return (padding, max(Double(container.size.width) - 2 * padding, 0))
+        }
+
+        mutating func layParagraph(_ index: Int, left: Double, width: Double, top: Double) -> (end: Double, lastLine: Double) {
+            pass.layInBlock(index, left: CGFloat(left), width: CGFloat(width), top: CGFloat(top))
+        }
+
+        mutating func moveParagraphs(_ range: Range<Int>, by distance: Double) {
+            let first = pass.paragraphs[range.lowerBound].range.location, end = NSMaxRange(pass.paragraphs[range.upperBound - 1].range)
+            for at in pass.blockStart..<pass.result.fragments.count where pass.result.fragments[at].range.location >= first && pass.result.fragments[at].range.location < end {
+                pass.result.fragments[at].rect.origin.y += CGFloat(distance)
+                pass.result.fragments[at].used.origin.y += CGFloat(distance)
+            }
+        }
+
+        /// QUIRK: a block or a row stays in a container that all of its lines start in, even when the last reaches out of it;
+        /// observed for containers of 40 heights on Mac Catalyst 27.0, pinned by runTextBlockLayoutTests.
+        mutating func startPage(insteadOf top: Double) -> Bool {
+            // What does not fit at the top of a container either stays there and reaches out of it.
+            let height = pass.containers[page].size.height
+            guard top > 0, pass.index + 1 < pass.containers.count,
+                  pass.result.fragments[pass.blockStart...].contains(where: { $0.container == pass.index && $0.rect.minY >= height }) else { return false }
+            return pass.nextContainer()
+        }
+    }
+
+    private func layInBlock(_ number: Int, left: CGFloat, width: CGFloat, top: CGFloat) -> (end: Double, lastLine: Double) {
+        let paragraph = paragraphs[number], container = containers[index], padding = container.lineFragmentPadding
+        if let known = result.fragments[blockStart...].firstIndex(where: { $0.range.location >= paragraph.range.location }) { result.fragments.removeSubrange(known...) }
+        y = top
+        var from = paragraph.range.location
+        repeat {
+            let before = spacing(before: from, paragraph, CGRect(x: left - padding, y: y, width: width + 2 * padding, height: 1), atStart: paragraph.style.paragraphSpacingBefore)
+            let proposed = CGRect(x: left - padding, y: y + before, width: width + 2 * padding, height: 1)
+            var room = fragment(proposed, at: from, paragraph, in: container)
+            if room.isEmpty { room = proposed }
+            from = layLine(of: number, from: from, x: room.minX, width: room.width, before: before)
+        } while from < NSMaxRange(paragraph.range)
+        return (Double(y), Double(result.fragments.last?.used.maxY ?? y))
+    }
+}
+
+extension NSString {
+    /// The number of spaces and tabs at the end of a range.
+    fileprivate func trailingSpaces(in range: NSRange) -> Int {
+        var end = NSMaxRange(range)
+        while end > range.location, [0x20, 0x09].contains(character(at: end - 1)) { end -= 1 }
+        return NSMaxRange(range) - end
+    }
+}
+
+/// Where the lines of a paragraph go in their room: 0 for the left, 1 for the right.
+/// QUIRK: a natural alignment follows the writing direction the paragraph style names, and the user's own
+/// (`defaultWritingDirection(forLanguage:)`) when it names none, whatever way the text runs; a justified paragraph's last line
+/// does as well. In a text view with its TextKit 2 layout manager it goes by the text. Observed with Latin and Hebrew text on
+/// Mac Catalyst 27.0, pinned by runWritingDirectionTests.
+/// - Parameter textDirection: whether the paragraph's text runs right to left, where that decides.
+func textKitFlush(_ style: NSParagraphStyle, textDirection: Bool? = nil) -> Double {
+    switch style.alignment {
+    case .left: return 0
+    case .center: return 0.5
+    case .right: return 1
+    default:
+        if let textDirection { return textDirection ? 1 : 0 }
+        let direction = style.baseWritingDirection == .natural ? NSParagraphStyle.defaultWritingDirection(forLanguage: nil) : style.baseWritingDirection
+        return direction == .rightToLeft ? 1 : 0
+    }
+}
+
+extension NSTextBlock {
+    /// Members that take a layer and an edge. The layout runs on systems older than iOS 27, whose SDK first names these.
+    private typealias ReadWidth = @convention(c) (AnyObject, Selector, Int, CGRectEdge) -> CGFloat
+    private typealias ReadType = @convention(c) (AnyObject, Selector, Int, CGRectEdge) -> Int
+
+    /// The width of a layer at an edge.
+    private func length(of layer: Layer, _ edge: CGRectEdge) -> TextBlockLength {
+        let width = NSSelectorFromString("widthForLayer:rectEdge:"), type = NSSelectorFromString("widthValueTypeForLayer:rectEdge:")
+        return TextBlockLength(Double(unsafeBitCast(method(for: width), to: ReadWidth.self)(self, width, layer.rawValue, edge)),
+                               isPercentage: unsafeBitCast(method(for: type), to: ReadType.self)(self, type, layer.rawValue, edge) == ValueType.percentage.rawValue)
+    }
+
+    /// The color of the border at an edge.
+    fileprivate func borderColor(ofEdge edge: CGRectEdge) -> UIColor? {
+        let selector = NSSelectorFromString("borderColorForRectEdge:")
+        typealias ReadColor = @convention(c) (AnyObject, Selector, CGRectEdge) -> Unmanaged<UIColor>?
+        return unsafeBitCast(method(for: selector), to: ReadColor.self)(self, selector, edge)?.takeUnretainedValue()
+    }
+
+    /// The block's sizes, as the layout of blocks takes them.
+    fileprivate var layoutStyle: TextBlockStyle {
+        func edges(_ layer: Layer) -> TextBlockEdges<TextBlockLength> {
+            TextBlockEdges(left: length(of: layer, .minXEdge), top: length(of: layer, .minYEdge), right: length(of: layer, .maxXEdge), bottom: length(of: layer, .maxYEdge))
+        }
+        return TextBlockStyle(width: TextBlockLength(Double(contentWidth), isPercentage: contentWidthValueType == .percentage),
+                              height: TextBlockLength(Double(value(for: .height)), isPercentage: valueType(for: .height) == .percentage),
+                              padding: edges(.padding), border: edges(.border), margin: edges(.margin),
+                              alignment: verticalAlignment == .middle ? .middle : verticalAlignment == .bottom ? .bottom : .top)
+    }
+}
