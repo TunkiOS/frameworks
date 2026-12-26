@@ -15,6 +15,10 @@ struct BarButtonLook: Hashable {
 @objc @implementation
 extension UIBarButtonItem {
     @nonobjc final var systemItem: Int?
+    /// What the item was told of drags held over it, of upright bars and of the room around it (see BarBehaviors.swift).
+    @nonobjc final var springLoadedValue = false
+    @nonobjc final var axisValue = 0
+    @nonobjc final var paddingRemovedValue = false
     @nonobjc final weak var group: UIBarButtonItemGroup?
 
     /// The group the item is in, held weakly; read through buttonGroup
@@ -141,13 +145,19 @@ extension UIBarButtonItem {
     @objc(fixedSpaceItem) class func fixedSpace() -> Self { fixedSpace(0) }
 
     /// The style.
-    @objc var style: UIBarButtonItem.Style = .plain
+    @objc var style: UIBarButtonItem.Style = .plain {
+        didSet { itemChanged() }
+    }
     /// The width, zero for the item's own.
-    @objc var width: CGFloat = 0
+    @objc var width: CGFloat = 0 {
+        didSet { itemChanged() }
+    }
     /// Titles the item may show.
     @objc var possibleTitles: Set<String>?
     /// The program's view shown in the item's place.
-    @objc var customView: UIView?
+    @objc var customView: UIView? {
+        didSet { itemChanged() }
+    }
     /// The message sent when the item is used.
     @objc var action: Selector?
     /// What receives the action. Not retained.
@@ -185,13 +195,17 @@ extension UIBarButtonItem {
     /// The menu whose element that is on titles the item.
     @nonobjc final var popUpMenu: UIMenu?
     /// Whether the item shows as selected.
-    @nonobjc final var selectedValue = false
+    @nonobjc final var selectedValue = false {
+        didSet { itemChanged() }
+    }
     @objc(selected) var isSelected: Bool {
         @objc(isSelected) get { selectedValue }
         set { selectedValue = newValue }
     }
     /// Whether the bar leaves the item out.
-    @nonobjc final var hiddenValue = false
+    @nonobjc final var hiddenValue = false {
+        didSet { itemChanged() }
+    }
     @objc(hidden) var isHidden: Bool {
         @objc(isHidden) get { hiddenValue }
         set { hiddenValue = newValue }
@@ -211,7 +225,9 @@ extension UIBarButtonItem {
     /// A name for the item.
     @objc var identifier: String?
     /// The item's own tint.
-    @objc var tintColor: UIColor?
+    @objc var tintColor: UIColor? {
+        didSet { itemChanged() }
+    }
 
     /// A group of this item alone, kept in place.
     @objc func creatingFixedGroup() -> UIBarButtonItemGroup {
@@ -242,6 +258,7 @@ extension UIBarButtonItem {
     /// Keeps a background for the state, style and metrics.
     @objc(setBackgroundImage:forState:style:barMetrics:) func setBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State, style: UIBarButtonItem.Style, barMetrics: UIBarMetrics) {
         backgrounds[BarButtonLook(state: state.rawValue, style: style.rawValue, metrics: barMetrics.rawValue)] = backgroundImage
+        itemChanged()
     }
 
     /// The background kept for exactly the state, style and metrics.
@@ -262,6 +279,7 @@ extension UIBarButtonItem {
     /// Keeps the title's adjustment for the metrics.
     @objc(setTitlePositionAdjustment:forBarMetrics:) func setTitlePositionAdjustment(_ adjustment: UIOffset, for barMetrics: UIBarMetrics) {
         titleOffsets[barMetrics.rawValue] = adjustment
+        itemChanged()
     }
 
     /// The title's adjustment for the metrics.
@@ -340,7 +358,7 @@ extension UIBarButtonItem {
     @available(iOS 26.0, macCatalyst 26.0, *)
     @objc(badge) var __badge: __UIBarButtonItemBadge? {
         get { badgeValue as? __UIBarButtonItemBadge }
-        set { badgeValue = newValue }
+        set { badgeValue = newValue; itemChanged() }
     }
 }
 
