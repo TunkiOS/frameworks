@@ -1201,7 +1201,6 @@ NSAttributedStringKey _Nonnull NSLinkAttributeName = @"NSLink";
 NSAttributedStringKey _Nonnull NSWritingDirectionAttributeName = @"NSWritingDirection";
 const NSAttributedStringKey _Nonnull NSTextHighlightStyleAttributeName = @"NSTextHighlightStyle";
 const NSAttributedStringKey _Nonnull NSTextHighlightColorSchemeAttributeName = @"NSTextHighlightColorScheme";
-const NSAttributedStringKey _Nonnull NSAdaptiveImageGlyphAttributeName = @"CTAdaptiveImageProvider";
 const NSAttributedStringKey _Nonnull NSWritingToolsExclusionAttributeName = @"WTWritingToolsPreserved";
 const NSTextEffectStyle _Nonnull NSTextEffectLetterpressStyle = @"_UIKitNewLetterpressStyle";
 const NSTextHighlightStyle _Nonnull NSTextHighlightStyleDefault = @"NSTextHighlightStyleDefault";
