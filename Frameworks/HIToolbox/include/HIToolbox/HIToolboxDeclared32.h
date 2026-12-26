@@ -785,8 +785,6 @@ extern OSStatus (HITextViewSetBackgroundColor)(HIViewRef inTextView, CGColorRef 
 extern OSStatus (HITextViewCopyBackgroundColor)(HIViewRef inTextView, CGColorRef *outColor);
 extern OSStatus (HIGrowBoxViewSetTransparent)(HIViewRef inGrowBoxView, Boolean inTransparent);
 extern Boolean (HIGrowBoxViewIsTransparent)(HIViewRef inGrowBoxView);
-extern OSStatus (RegisterListDefinition)(SInt16 inResID, ListDefSpecPtr inDefSpec);
-extern OSStatus (CreateListBoxControl)(WindowRef window, const Rect *boundsRect, Boolean autoSize, SInt16 numRows, SInt16 numColumns, Boolean horizScroll, Boolean vertScroll, SInt16 cellHeight, SInt16 cellWidth, Boolean hasGrowSpace, const ListDefSpec *listDef, ControlRef *outControl);
 extern OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement);
 extern OSErr (UpdateTranslationProgress)(TranslationRefNum refNum, short percentDone, Boolean *canceled);
 extern OSErr (GetFileTypesThatAppCanNativelyOpen)(short appVRefNumHint, OSType appSignature, FileType *nativeTypes);

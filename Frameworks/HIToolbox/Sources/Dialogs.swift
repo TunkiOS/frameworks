@@ -69,6 +69,14 @@ func drawDialogItem(_ found: DialogModel, _ number: Int) { drawItem(found, numbe
 
 // MARK: Making and disposing
 
+/// The 'CNTL' resource a dialog's item is made from, empty for an item of
+/// another kind.
+private func controlResource(_ found: DialogModel, _ number: Int) -> [UInt8] {
+    let items = found.dialog.itemList.items
+    guard items.indices.contains(number - 1), items[number - 1].kind == .control else { return [] }
+    return bytes(of: HIToolboxHeaders.GetResource(0x434E_544C, items[number - 1].resourceID))
+}
+
 /// Gives each control item a ControlRef, and drops those of items that
 /// are controls no more: after the dialog is attached, and after its item
 /// list changes.
@@ -78,7 +86,7 @@ private func syncControls(_ found: DialogModel) {
     for (number, control) in found.dialog.controls {
         if let address = found.controls[number], controlModel(at: address)?.control === control {
             kept[number] = address
-        } else if let address = adoptControl(control, in: window) {
+        } else if let address = adoptControl(control, in: window, resource: controlResource(found, number)) {
             kept[number] = address
         }
     }
@@ -433,6 +441,11 @@ private func drawUserItem(_ found: DialogModel, _ number: Int) {
 private func drawItem(_ found: DialogModel, _ number: Int) {
     guard let owner = windowModel(OpaquePointer(bitPattern: found.window)) else { return }
     found.dialog.drawItem(number, in: owner.window.port)
+    // A control from a resource may have more to draw than its look: a
+    // list's cells, or what a pane's procedure draws.
+    let items = found.dialog.itemList.items
+    if items.indices.contains(number - 1), items[number - 1].kind == .control,
+       let control = found.controls[number].flatMap(controlModel(at:)) { redrawControl(control) }
     drawUserItem(found, number)
 }
 

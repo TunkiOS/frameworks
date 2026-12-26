@@ -79,8 +79,8 @@ public func reverseKeyboardFocus(_ window: OpaquePointer?) -> Int16 {
 }
 
 /// HandleControlKey: a key for a user pane's own procedure, or typed into
-/// a clock's focused field, or into an edit text control if its key filter
-/// lets it by. The part that took it, or 0.
+/// a clock's focused field, or, if its key filter lets it by, into an edit
+/// text control or a list box. The part that took it, or 0.
 @c(HandleControlKey)
 public func handleControlKey(_ control: OpaquePointer?, _ keyCode: Int16, _ character: Int16, _ modifiers: UInt16) -> Int16 {
     guard let model = controlModel(control) else { return 0 }
@@ -93,6 +93,7 @@ public func handleControlKey(_ control: OpaquePointer?, _ keyCode: Int16, _ char
         // It may have disposed of the control.
         guard controlModel(control) === model else { return 0 }
     }
+    if model.control.isListBox { return typeIntoListBox(model, UInt8(truncatingIfNeeded: character)) }
     guard let owner = windowModel(OpaquePointer(bitPattern: model.window)) else { return 0 }
     let date = model.isClock ? model.control.clockDate : nil
     let part = model.typeKey(UInt8(truncatingIfNeeded: character), in: owner.window.port)

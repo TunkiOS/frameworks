@@ -4,7 +4,7 @@
 // and works out the layout and what clicks select. Cells are drawn with
 // QuickDraw in the list's port: the standard definition draws a cell's
 // bytes as text, and a program's own definition, given to
-// CreateCustomList, is sent the messages instead.
+// CreateCustomList or registered under an ID, is sent the messages instead.
 
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import GraphiteCore
@@ -18,7 +18,11 @@ private final class ListModel {
     var table: ListTable
     var layout: ListLayout
     let window: OpaquePointer?
-    let definition: ListDefProcPtr?
+    var definition: ListDefProcPtr?
+    /// Whether a scroll bar stops short of a size box in the corner.
+    var leavesGrowSpace = false
+    /// The list box the list is in, an address, or 0.
+    var box: UInt = 0
     var anchor: GraphiteCore.Point?
 
     init(handle: ListHandle, table: ListTable, layout: ListLayout, window: OpaquePointer?,
@@ -32,7 +36,11 @@ private final class ListModel {
 
     var record: UnsafeMutablePointer<ListRec> { handle.pointee! }
 
-    var drawing: Bool { UInt8(bitPattern: record.pointee.listFlags) & UInt8(lDrawingModeOff) == 0 }
+    /// Whether changes are drawn: not in a list box that doesn't show.
+    var drawing: Bool {
+        UInt8(bitPattern: record.pointee.listFlags) & UInt8(lDrawingModeOff) == 0
+            && (box == 0 || controlModel(at: box)?.control.isVisibleInHierarchy == true)
+    }
 
     var flags: ListSelectionFlags { ListSelectionFlags(rawValue: UInt8(bitPattern: record.pointee.selFlags)) }
 
@@ -105,15 +113,19 @@ private func store(_ found: ListModel) {
 }
 
 /// The scroll bars sit just outside the view, along its right and bottom
-/// edges, overlapping its frame by a point.
+/// edges, overlapping its frame by a point. Two leave the corner between
+/// them empty; one alone leaves it for a size box if there is to be one.
 private func placeScrollBars(_ found: ListModel) {
     let view = found.layout.view
+    let corner: Int16 = found.leavesGrowSpace && (found.verticalBar == nil || found.horizontalBar == nil) ? 15 : 0
     if let bar = found.verticalBar {
-        var bounds = HIToolboxHeaders.Rect(top: view.top - 1, left: view.right, bottom: view.bottom + 1, right: view.right + 15)
+        var bounds = HIToolboxHeaders.Rect(top: view.top - 1, left: view.right, bottom: view.bottom + 1 - corner,
+                                           right: view.right + 15)
         setControlBounds(bar, &bounds)
     }
     if let bar = found.horizontalBar {
-        var bounds = HIToolboxHeaders.Rect(top: view.bottom, left: view.left - 1, bottom: view.bottom + 15, right: view.right + 1)
+        var bounds = HIToolboxHeaders.Rect(top: view.bottom, left: view.left - 1, bottom: view.bottom + 15,
+                                           right: view.right + 1 - corner)
         setControlBounds(bar, &bounds)
     }
 }
@@ -196,7 +208,8 @@ private func redraw(_ found: ListModel, _ cells: [GraphiteCore.Point]) {
 
 private func makeList(_ view: UnsafePointer<HIToolboxHeaders.Rect>?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
                       _ cellSize: HIToolboxHeaders.Point, _ definition: ListDefProcPtr?, _ window: OpaquePointer?,
-                      _ drawIt: UInt8, _ scrollHorizontally: UInt8, _ scrollVertically: UInt8) -> ListHandle? {
+                      _ drawIt: UInt8, _ hasGrow: UInt8, _ scrollHorizontally: UInt8, _ scrollVertically: UInt8,
+                      in box: ControlModel? = nil) -> ListHandle? {
     guard let view, let bounds, let memory = NewHandle(MemoryLayout<ListRec>.size), let master = memory.pointee
     else { return nil }
     let handle = ListHandle(OpaquePointer(memory))
@@ -225,9 +238,16 @@ private func makeList(_ view: UnsafePointer<HIToolboxHeaders.Rect>?, _ bounds: U
                           layout: ListLayout(view: rect(view.pointee), cellSize: size,
                                              origin: GraphiteCore.Point(v: table.bounds.top, h: table.bounds.left)),
                           window: window, definition: definition)
+    found.leavesGrowSpace = hasGrow != 0
+    found.box = box?.address ?? 0
     if let window {
         if scrollVertically != 0 { found.verticalBar = newControl(window, view, nil, 1, 0, 0, 0, 16, UInt(key(handle))) }
         if scrollHorizontally != 0 { found.horizontalBar = newControl(window, view, nil, 1, 0, 0, 0, 16, UInt(key(handle))) }
+        if let box {
+            for bar in [found.verticalBar, found.horizontalBar] {
+                if let bar = controlModel(bar) { ControlRegistry.shared.embedBar(bar, in: box) }
+            }
+        }
     }
     lists[key(handle)] = found
     placeScrollBars(found)
@@ -238,14 +258,33 @@ private func makeList(_ view: UnsafePointer<HIToolboxHeaders.Rect>?, _ bounds: U
     return handle
 }
 
-/// LNew: a list of empty cells in a window, drawn with the standard text
-/// definition. The procedure ID names an 'LDEF' resource, whose 68K code
-/// can't run here, so every such list draws as the standard one does.
+/// The definitions registered by ID.
+nonisolated(unsafe) private var definitions: [Int16: ListDefProcPtr] = [:]
+
+/// The definition an 'LDEF' ID names: one the program registered, or nil,
+/// the standard one. An 'LDEF' resource's 68K code can't run here.
+func listDefinition(_ id: Int16) -> ListDefProcPtr? { definitions[id] }
+
+/// The procedure of a ListDefSpec, or nil for the standard definition.
+func listProcedure(_ spec: UnsafePointer<ListDefSpec>?) -> ListDefProcPtr? {
+    spec.flatMap { $0.pointee.defType == UInt32(kListDefUserProcType) ? $0.pointee.u.userProc : nil }
+}
+
+/// RegisterListDefinition: the definition for lists made from now on with
+/// an ID; none, or a standard one, takes the ID's away.
+@c(RegisterListDefinition)
+public func registerListDefinition(_ id: Int16, _ spec: UnsafeMutablePointer<ListDefSpec>?) -> Int32 {
+    definitions[id] = listProcedure(spec.map { UnsafePointer($0) })
+    return noError
+}
+
+/// LNew: a list of empty cells in a window, drawn with the definition
+/// registered under the procedure ID, or the standard one.
 @c(LNew)
 public func lNew(_ view: UnsafePointer<HIToolboxHeaders.Rect>?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
                  _ cellSize: HIToolboxHeaders.Point, _ procedure: Int16, _ window: OpaquePointer?, _ drawIt: UInt8,
                  _ hasGrow: UInt8, _ scrollHorizontally: UInt8, _ scrollVertically: UInt8) -> ListHandle? {
-    makeList(view, bounds, cellSize, nil, window, drawIt, scrollHorizontally, scrollVertically)
+    makeList(view, bounds, cellSize, listDefinition(procedure), window, drawIt, hasGrow, scrollHorizontally, scrollVertically)
 }
 
 /// CreateCustomList: a list drawn by the program's own definition
@@ -256,8 +295,8 @@ public func createCustomList(_ view: UnsafePointer<HIToolboxHeaders.Rect>?, _ bo
                              _ window: OpaquePointer?, _ drawIt: UInt8, _ hasGrow: UInt8, _ scrollHorizontally: UInt8,
                              _ scrollVertically: UInt8, _ output: UnsafeMutablePointer<ListHandle?>?) -> Int32 {
     guard let view, let bounds, let output else { return parameterError }
-    let definition = spec.flatMap { $0.pointee.defType == UInt32(kListDefUserProcType) ? $0.pointee.u.userProc : nil }
-    output.pointee = makeList(view, bounds, cellSize, definition, window, drawIt, scrollHorizontally, scrollVertically)
+    output.pointee = makeList(view, bounds, cellSize, listProcedure(spec), window, drawIt, hasGrow, scrollHorizontally,
+                              scrollVertically)
     return output.pointee == nil ? memoryFullError : noError
 }
 
@@ -267,11 +306,73 @@ public func lDispose(_ handle: ListHandle?) {
     guard let found = list(handle) else { return }
     found.definition?(Int16(lCloseMsg), false, nil, HIToolboxHeaders.Point(), 0, 0, found.handle)
     lists[key(found.handle)] = nil
+    if found.box != 0 { forgetListBox(at: found.box) }
     let record = found.record.pointee
     if let bar = found.verticalBar { disposeControl(bar) }
     if let bar = found.horizontalBar { disposeControl(bar) }
     if let cells = record.cells { DisposeHandle(Handle(OpaquePointer(cells))) }
     DisposeHandle(Handle(OpaquePointer(found.handle)))
+}
+
+// MARK: In a list box
+
+/// A list for a list box, in a view inside it.
+func makeListInBox(_ box: ControlModel, _ view: GraphiteCore.Rect, _ description: ListDescription,
+                   _ definition: ListDefProcPtr?) -> ListHandle? {
+    var view = rect(view)
+    var cells = HIToolboxHeaders.Rect(top: 0, left: 0, bottom: description.rows, right: description.columns)
+    return makeList(&view, &cells, point(description.cellSize), definition, OpaquePointer(bitPattern: box.window), 1,
+                    description.leavesGrowSpace ? 1 : 0, description.hasHorizontalBar ? 1 : 0,
+                    description.hasVerticalBar ? 1 : 0, in: box)
+}
+
+/// A list's view, cell size and scroll bars, for its box; nil for one that
+/// was disposed of.
+func listFields(_ handle: ListHandle) -> (view: GraphiteCore.Rect, cellSize: GraphiteCore.Point, hasVerticalBar: Bool,
+                                          hasHorizontalBar: Bool)? {
+    list(handle).map { ($0.layout.view, $0.layout.cellSize, $0.verticalBar != nil, $0.horizontalBar != nil) }
+}
+
+/// Moves a list with its scroll bars to another view, drawing no cells.
+func placeList(_ handle: ListHandle, in view: GraphiteCore.Rect) {
+    guard let found = list(handle) else { return }
+    found.layout.view = view
+    placeScrollBars(found)
+    store(found)
+}
+
+func drawList(_ handle: ListHandle) {
+    if let found = list(handle) { drawAll(found) }
+}
+
+/// Marks a list active or not, drawing nothing. Its scroll bars go with
+/// the box they are in.
+func setListActive(_ handle: ListHandle, _ active: Bool) {
+    list(handle)?.record.pointee.lActive = active
+}
+
+/// Changes a list's definition: the old one is closed, the new one started.
+func useListDefinition(_ handle: ListHandle, _ definition: ListDefProcPtr?) {
+    guard let found = list(handle) else { return }
+    found.definition?(Int16(lCloseMsg), false, nil, HIToolboxHeaders.Point(), 0, 0, handle)
+    found.definition = definition
+    definition?(Int16(lInitMsg), false, nil, HIToolboxHeaders.Point(), 0, 0, handle)
+}
+
+/// Moves a list's selection by an arrow key, and scrolls to show it.
+func moveListSelection(_ handle: ListHandle, rows: Int16, columns: Int16) {
+    guard let found = list(handle) else { return }
+    let before = found.table
+    guard let cell = found.table.moveSelection(rows: rows, columns: columns) else { return }
+    found.anchor = cell
+    found.record.pointee.lastClick = point(cell)
+    let origin = found.layout.origin
+    found.layout.origin = found.layout.origin(showing: cell, in: found.table.bounds)
+    guard found.layout.origin == origin else {
+        store(found)
+        return drawAll(found)
+    }
+    redraw(found, found.table.cells.filter { found.table.isSelected($0) != before.isSelected($0) })
 }
 
 // MARK: Rows and columns

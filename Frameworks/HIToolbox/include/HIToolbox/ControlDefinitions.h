@@ -207,6 +207,9 @@ extern OSStatus CreateEditTextControl(WindowRef window, const Rect *boundsRect, 
 /// Makes a box of text from a 'TEXT' resource that can't be edited, with a scroll bar or scrolling itself. Delays are in ticks.
 extern OSStatus CreateScrollingTextBoxControl(WindowRef window, const Rect *boundsRect, SInt16 contentResID, Boolean autoScroll, UInt32 delayBeforeAutoScroll, UInt32 delayBetweenAutoScroll, UInt16 autoScrollAmount, ControlRef *outControl);
 
+/// Makes a control that holds a list of empty cells, drawn as text unless a definition is given. With autoSize it is as high as whole cells.
+extern OSStatus CreateListBoxControl(WindowRef window, const Rect *boundsRect, Boolean autoSize, SInt16 numRows, SInt16 numColumns, Boolean horizScroll, Boolean vertScroll, SInt16 cellHeight, SInt16 cellWidth, Boolean hasGrowSpace, const ListDefSpec *listDef, ControlRef *outControl);
+
 #endif /* !__LP64__ */
 
 #ifdef __cplusplus
