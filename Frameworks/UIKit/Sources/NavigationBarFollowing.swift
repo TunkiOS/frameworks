@@ -12,6 +12,8 @@ final class NavigationBarFollowing {
     /// What the bar's height was last worked out from: a change shows the bar whole over content at its top.
     var basis: Basis?
     var layingOut = false
+    /// Where the shown controller's view belongs.
+    var contentFrame = CGRect.zero
     /// The view of the search presented over the content.
     weak var searchView: UIView?
 
@@ -76,14 +78,16 @@ extension UINavigationController {
     /// Places the content under the bars, with a safe area between them; at an edge it does not extend under, between
     /// them.
     @nonobjc private func layOut(_ shown: UIViewController, in bounds: CGRect, around: UIEdgeInsets, top: CGFloat, bottom: CGFloat) {
-        guard nav.transition == nil, let content = shown.viewIfLoaded else { return }
+        guard let content = shown.viewIfLoaded else { return }
         let edges = shown.edgesForExtendedLayout, underOpaque = shown.extendedLayoutIncludesOpaqueBars
         let underTop = top == 0 || (edges.contains(.top) && (navigationBar.isTranslucent || underOpaque))
         let underBottom = bottom == 0 || (edges.contains(.bottom) && (toolbar.isTranslucent || underOpaque))
         var frame = bounds
         if !underTop { frame.origin.y += around.top + top; frame.size.height -= around.top + top }
         if !underBottom { frame.size.height -= around.bottom + bottom }
-        if content.frame != frame { content.frame = frame; content.setNeedsLayout() }
+        nav.following.contentFrame = frame
+        // While it moves, its animator places it.
+        if nav.transition == nil, content.frame != frame { content.frame = frame; content.setNeedsLayout() }
         content.setBarInsets(UIEdgeInsets(top: underTop ? top : 0, left: 0, bottom: underBottom ? bottom : 0, right: 0))
         content.reportSafeAreaChanges()
     }
