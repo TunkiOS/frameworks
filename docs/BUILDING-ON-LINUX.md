@@ -20,7 +20,9 @@ Dispatch overlays, and Combine.framework. The os overlay and Foundation (for
   pinned tags into `/opt/cctools`. They stay off `PATH`, because their `ld`
   would replace the host's linker; the scripts find them through
   `DARWIN_CCTOOLS`. ld64 signs arm64 output ad hoc when it links, so no
-  separate `codesign` step is needed.
+  separate `codesign` step is needed. For x86_64, which macOS runs unsigned
+  too, it signs when given `-adhoc_codesign`, as the standard library's
+  scripts do.
 - **Foundation's packages:** `Scripts/build-foundation.sh` fetches
   swift-foundation, swift-foundation-icu and swift-collections at the
   commits it pins, as on a Mac. SwiftPM cannot build them for a Darwin
