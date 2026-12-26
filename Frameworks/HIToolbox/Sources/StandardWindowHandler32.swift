@@ -7,6 +7,7 @@
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import Foundation
 import GraphiteCore
+import GraphiteControls
 import GraphiteEvents
 import GraphiteWindows
 import HIToolboxPrivate
@@ -194,7 +195,8 @@ private func respond(_ model: WindowModel, _ target: EventDispatchTarget, _ refe
 /// content, with the control's own action; a double click in edit text
 /// selects a word.
 func trackClick(in control: ControlModel, at point: GraphiteCore.Point, _ event: CarbonEvent) {
-    if control.control.isEditText, let owner = windowModel(OpaquePointer(bitPattern: control.window)) {
+    if control.control.isEditText, control.part(at: point) == ControlPart.editText.rawValue,
+       let owner = windowModel(OpaquePointer(bitPattern: control.window)) {
         let count = event.parameter("ccnt")?.bytes ?? []
         if count.count == 4, count.withUnsafeBytes({ $0.loadUnaligned(as: UInt32.self) }) == 2 {
             control.selectWord(at: point, in: owner.window.port)

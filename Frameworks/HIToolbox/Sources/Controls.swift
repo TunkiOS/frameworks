@@ -1547,6 +1547,7 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
         guard size == fixed, let data else { return Int16(ControlDataTag.sizeMismatch) }
         let bytes = Array(UnsafeRawBufferPointer(start: data, count: size))
         if !found.setFontStyleData(bytes, for: tag), !found.setEditTextData(bytes, for: tag), !found.setClockData(bytes, for: tag),
+           !found.setComboBoxData(bytes, for: tag),
            !found.setScrollingTextData(bytes, for: tag) { found.settings[tag] = bytes }
         #if !canImport(Darwin) && !_pointerBitWidth(_64)
         if tag == ControlDataTag.content { KeptContent.keep(bytes, for: found.address) }
@@ -1569,6 +1570,9 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
         if tag == ControlDataTag.cfString {
             guard let text = string(UnsafeRawPointer(bitPattern: value)) else { return Int16(parameterError) }
             found.control.text = Array(text.map { MacRoman.encode(String($0)) ?? [UInt8(ascii: "?")] }.joined())
+        } else if tag == ComboBoxTag.list {
+            guard let items = comboBoxItems(UnsafeRawPointer(bitPattern: value)) else { return Int16(parameterError) }
+            found.setComboBoxItems(items)
         } else if found.isPopupButton {
             // Either menu tag; an owned menu isn't released with the control.
             found.setPopupMenu(address: value, menu: menuModel(OpaquePointer(bitPattern: value))?.menu)
@@ -1598,6 +1602,10 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
         if found.isPopupButton, tag == ControlDataTag.popupMenuID {
             return .success(withUnsafeBytes(of: found.popupMenuID) { Array($0) })
         }
+        // All of a list is shown until a program says how many items are.
+        if tag == ComboBoxTag.visibleItems, found.settings[tag] == nil {
+            return .success(withUnsafeBytes(of: UInt32(clamping: found.control.comboBoxList.items.count)) { Array($0) })
+        }
         return .success(found.fontStyleData(for: tag) ?? found.editTextData(for: tag) ?? found.clockData(for: tag) ?? found.scrollingTextData(for: tag)
             ?? found.listBoxData(for: tag) ?? found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
     case .pointer:
@@ -1605,6 +1613,9 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
         if tag == ControlDataTag.cfString || tag == EditTextTag.passwordCFString {
             // A new string the caller releases.
             value = UInt(bitPattern: createString(MacRoman.decode(found.characters(for: tag))))
+        } else if tag == ComboBoxTag.list {
+            // A new array the caller releases.
+            value = UInt(bitPattern: createArray(found.control.comboBoxList.items))
         } else if found.isPopupButton {
             value = found.popupMenu
         } else {

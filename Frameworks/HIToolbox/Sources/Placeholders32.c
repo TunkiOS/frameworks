@@ -155,16 +155,6 @@ OSStatus (HIArchiveEncodeBoolean)(HIArchiveRef inEncoder, CFStringRef inKey, Boo
 OSStatus (HIArchiveEncodeCFType)(HIArchiveRef inEncoder, CFStringRef inKey, CFTypeRef inCFType) { return unimplemented; }
 OSStatus (HIArchiveEncodeNumber)(HIArchiveRef inEncoder, CFStringRef inKey, CFNumberType inNumberType, const void *inNumberValue) { return unimplemented; }
 CFTypeID (HIArchiveGetTypeID)(void) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIComboBoxAppendTextItem)(HIViewRef inComboBox, CFStringRef inText, CFIndex *outIndex) { return unimplemented; }
-OSStatus (HIComboBoxChangeAttributes)(HIViewRef inComboBox, OptionBits inAttributesToSet, OptionBits inAttributesToClear) { return unimplemented; }
-OSStatus (HIComboBoxCopyTextItemAtIndex)(HIViewRef inComboBox, CFIndex inIndex, CFStringRef *outString) { return unimplemented; }
-OSStatus (HIComboBoxCreate)(const HIRect *boundsRect, CFStringRef text, const ControlFontStyleRec *style, CFArrayRef list, OptionBits inAttributes, HIViewRef *outComboBox) { return unimplemented; }
-OSStatus (HIComboBoxGetAttributes)(HIViewRef inComboBox, OptionBits *outAttributes) { return unimplemented; }
-ItemCount (HIComboBoxGetItemCount)(HIViewRef inComboBox) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIComboBoxInsertTextItemAtIndex)(HIViewRef inComboBox, CFIndex inIndex, CFStringRef inText) { return unimplemented; }
-Boolean (HIComboBoxIsListVisible)(HIViewRef inComboBox) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIComboBoxRemoveItemAtIndex)(HIViewRef inComboBox, CFIndex inIndex) { return unimplemented; }
-OSStatus (HIComboBoxSetListVisible)(HIViewRef inComboBox, Boolean inVisible) { return unimplemented; }
 CFStringRef (HICopyAccessibilityActionDescription)(CFStringRef inAction) { HIToolboxPlaceholder(__func__); }
 CFStringRef (HICopyAccessibilityRoleDescription)(CFStringRef inRole, CFStringRef inSubrole) { HIToolboxPlaceholder(__func__); }
 OSStatus (HICreateTransformedCGImage)(CGImageRef inImage, OptionBits inTransform, CGImageRef *outImage) { return unimplemented; }
