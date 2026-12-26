@@ -299,10 +299,18 @@ public struct SizedFont: Hashable, Sendable {
 
     /// The font to draw some text in: this one if it has the first character that shows, else one that has.
     public func font(for text: String, language: String? = nil, in catalog: FontCatalog = .shared) -> SizedFont {
-        guard let first = text.first(where: { character in
+        func hasShown(_ character: Character) -> Bool {
             character.unicodeScalars.contains { !$0.properties.isDefaultIgnorableCodePoint && $0.properties.generalCategory != .control }
-        }), !typeface.face.covers(first) else { return self }
-        guard let face = cascade.first(where: { $0.face.covers(first) }) ?? catalog.fallback(for: first, insteadOf: typeface, language: language) else { return self }
+        }
+        guard let first = text.first(where: hasShown) ?? text.first(where: { $0.unicodeScalars.first!.properties.generalCategory != .control }) else { return self }
+        // QUIRK: a font that has the parts of a character that is one, but not the character, is only used if no other has it. Observed on macOS 27.0.1
+        // with each character up to U+1FFFF in three fonts; checkFallback pins it.
+        let isCovered = typeface.face.covers(first), scalars = first.unicodeScalars, isShown = hasShown(first)
+        // Some spaces, hyphens and joiners stand for others.
+        let isOne = scalars.count == 1 && !["\u{A0}", "\u{2010}", "\u{2011}", "\u{2028}", "\u{2029}", "\u{2060}", "\u{FEFF}"].contains(scalars.first!)
+        if isCovered, !isOne || typeface.glyph(for: scalars.first!) != 0 { return self }
+        guard let face = cascade.first(where: { $0.face.covers(first) }) ?? catalog.fallback(for: first, insteadOf: typeface, language: language),
+              !isCovered || !isShown || face.tables.postScriptName != "LastResort" else { return self }
         return standIn(face)
     }
 
