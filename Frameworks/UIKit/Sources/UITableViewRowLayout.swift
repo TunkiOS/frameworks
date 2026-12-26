@@ -1,0 +1,322 @@
+import UIKitPrivate
+import Foundation
+import CoreGraphics
+
+// How a table sizes and shows its rows, headers and footers. The rules marked as observed were recorded
+// from the system's UIKit on Mac Catalyst 27.0 and are pinned by runTableSelfSizingTests.
+
+// MARK: Heights
+
+extension UITableView {
+    /// Works out whether rows are measured as they are shown. They are not when the table gives every row the
+    /// same height and the delegate gives none, or when estimates are turned off with a zero estimate.
+    @nonobjc func settleRowSizing() {
+        let delegateSizes = tableDelegate?.responds(to: #selector(UITableViewDelegate.tableView(_:heightForRowAt:))) ?? false
+        let delegateEstimates = tableDelegate?.responds(to: #selector(UITableViewDelegate.tableView(_:estimatedHeightForRowAt:))) ?? false
+        let estimatesAreOff = table.estimatedRowHeight == 0 && !delegateEstimates
+        table.heightsAreFixed = estimatesAreOff || (table.rowHeight >= 0 && !delegateSizes)
+    }
+
+    /// What the rows of a section count for before they are shown: their given heights when no row is
+    /// measured, else the heights they last had, else the estimates.
+    @nonobjc func placeholderHeights(section: Int, rows: Int) -> [CGFloat] {
+        let delegate = tableDelegate
+        return (0..<rows).map { row in
+            let path = RowPath(section: section, row: row)
+            if table.heightsAreFixed {
+                // QUIRK: with estimates off, a row left automatic is not fitted to its cell: it keeps the least
+                // height of a list cell. Observed on Mac Catalyst 27.0 with estimatedRowHeight 0, pinned by
+                // runTableSelfSizingTests.
+                return givenRowHeight(at: path) ?? TableMetrics.unmeasuredRowHeight
+            }
+            let estimate = delegate?.tableView?(self, estimatedHeightForRowAt: IndexPath(path)) ?? table.estimatedRowHeight
+            return TableMetrics.placeholderHeight(measured: table.lastHeights[path], estimate: estimate)
+        }
+    }
+
+    /// The exact height the delegate or the table gives a row, or nil when it is left to the cell.
+    @nonobjc func givenRowHeight(at path: RowPath) -> CGFloat? {
+        let given = tableDelegate?.tableView?(self, heightForRowAt: IndexPath(path)) ?? table.rowHeight
+        return given >= 0 ? given : nil
+    }
+
+    /// The height of a section's header or footer: the given one, else what its view or title needs, else the
+    /// style's space between sections. Keeps the view and title for showing the section.
+    @nonobjc func supplementaryHeight(section: Int, header: Bool, style: TableStyle) -> CGFloat {
+        let delegate = tableDelegate
+        let view: UIView?, title: String?, given: CGFloat
+        if header {
+            view = delegate?.tableView?(self, viewForHeaderInSection: section)
+            title = dataSource?.tableView?(self, titleForHeaderInSection: section)
+            given = delegate?.tableView?(self, heightForHeaderInSection: section) ?? table.sectionHeaderHeight
+            table.pendingHeaderViews[section] = view
+            table.headerTitles[section] = title
+        } else {
+            view = delegate?.tableView?(self, viewForFooterInSection: section)
+            title = dataSource?.tableView?(self, titleForFooterInSection: section)
+            given = delegate?.tableView?(self, heightForFooterInSection: section) ?? table.sectionFooterHeight
+            table.pendingFooterViews[section] = view
+            table.footerTitles[section] = title
+        }
+        if given >= 0 { return given }
+        if let view { return fittingHeight(of: view, section: section, header: header, style: style) }
+        if let title, !title.isEmpty {
+            return UITableViewHeaderFooterView.titleHeight(title, header: header, insetGrouped: table.style == .insetGrouped,
+                                                           width: bounds.width - 2 * titleInset)
+        }
+        return header ? TableMetrics.headerHeight(style: style, section: section, given: nil, hasContent: false)
+                      : TableMetrics.footerHeight(style: style, given: nil, hasContent: false)
+    }
+
+    /// The height a delegate's header or footer view needs at the table's width: what its constraints or its
+    /// content configuration ask for, else the standard height for its labels or for an empty view.
+    @nonobjc func fittingHeight(of view: UIView, section: Int, header: Bool, style: TableStyle) -> CGFloat {
+        let target = CGSize(width: bounds.width, height: 0)
+        if let headerFooter = view as? UITableViewHeaderFooterView {
+            let content = headerFooter.contentView
+            if headerFooter.showsContentConfiguration || content.hasConstrainedContent {
+                return headerFooter.systemLayoutSizeFitting(target, withHorizontalFittingPriority: .required,
+                                                            verticalFittingPriority: .fittingSizeLevel).height
+            }
+            let hasLabels = headerFooter.headerFooter.textLabel != nil
+            return TableMetrics.viewHeight(style: style, section: section, header: header, hasLabels: hasLabels)
+        }
+        if view.hasConstrainedContent {
+            return view.systemLayoutSizeFitting(target, withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
+        }
+        return TableMetrics.viewHeight(style: style, section: section, header: header, hasLabels: false)
+    }
+
+    /// How far a title's content is in from the table's sides: an inset grouped table's margin.
+    @nonobjc var titleInset: CGFloat { table.style == .insetGrouped ? TableMetrics.insetGroupedMargin : 0 }
+
+    /// Gives a row its height, moving those below it. Returns how much taller it became.
+    @nonobjc @discardableResult func setRowHeight(_ height: CGFloat, at path: RowPath) -> CGFloat {
+        table.measuredRows.insert(path)
+        table.lastHeights[path] = height
+        return table.layout?.setRowHeight(height, at: path) ?? 0
+    }
+
+    /// Measures a row that is not shown: by the height it is given, else with a cell from the data source, which
+    /// then waits to be reused.
+    @nonobjc func measureRow(at path: RowPath) {
+        guard !table.heightsAreFixed, !table.layingOut, !table.measuredRows.contains(path), table.visibleCells[path] == nil,
+              let dataSource, path.row >= 0, path.row < tableLayout.numberOfRows(in: path.section) else { return }
+        table.layingOut = true
+        defer { table.layingOut = false }
+        if let given = givenRowHeight(at: path) {
+            setRowHeight(given, at: path)
+        } else {
+            let cell = dataSource.tableView(self, cellForRowAt: IndexPath(path))
+            cell.frame = tableLayout.rect(forRow: path)
+            prepare(cell, at: path)
+            setRowHeight(cell.fittingRowHeight, at: path)
+            if let identifier = cell.reuseIdentifier { table.reusableCells[identifier, default: []].append(cell) }
+        }
+        contentSize = CGSize(width: bounds.width, height: tableLayout.contentHeight)
+    }
+
+    /// Has a visible cell's row measured again, as its content changed.
+    @nonobjc func contentChanged(in cell: UITableViewCell) {
+        guard !table.layingOut, table.selfSizingInvalidation != .disabled, let path = table.visibleCells.first(where: { $0.value === cell })?.key
+        else { return }
+        table.measuredRows.remove(path)
+        setNeedsLayout()
+    }
+}
+
+extension UIView {
+    /// Whether constraints of the view or of its subviews say how tall it is.
+    @nonobjc var hasConstrainedContent: Bool {
+        !constraints.isEmpty || subviews.contains { !$0.constraints.isEmpty && !$0.translatesAutoresizingMaskIntoConstraints }
+    }
+}
+
+// MARK: Showing rows
+
+extension UITableView {
+    /// Places the visible rows' cells and the visible sections' headers and footers.
+    @nonobjc func layOutRows() {
+        guard dataSource != nil || table.layout != nil, !table.layingOut else { return }
+        updateSectionIndex()
+        table.layingOut = true
+        // Measuring a row above those on show moves the content; then there may be one more to show.
+        var passes = 0
+        while showVisibleRows(), passes < 4 { passes += 1 }
+        // A row that grew pushes others out of view.
+        retireHiddenRows()
+        table.layingOut = false
+        let layout = tableLayout, visible = bounds
+        if let background = table.backgroundView {
+            background.frame = visible
+            if background.superview !== self || subviews.first !== background { insertSubview(background, at: 0) }
+        }
+        if let header = table.tableHeaderView { header.frame = layout.tableHeaderRect }
+        if let footer = table.tableFooterView { footer.frame = layout.tableFooterRect }
+        layOutSupplementaryViews(layout, visible: visible)
+        layOutMovement()
+        layOutSectionIndex()
+        prefetch()
+    }
+
+    /// Takes away the cells of rows that are not in the bounds.
+    @nonobjc private func retireHiddenRows() {
+        let kept = Set(tableLayout.rows(in: bounds))
+        for (path, cell) in table.visibleCells where !kept.contains(path) {
+            table.visibleCells[path] = nil
+            retire(cell, at: path)
+        }
+    }
+
+    /// Shows the rows in the bounds, from the first down, measuring those not measured yet. Returns whether the
+    /// content moved to keep the rows that were on show in place.
+    @nonobjc private func showVisibleRows() -> Bool {
+        retireHiddenRows()
+        let firstShown = table.visibleCells.keys.min()
+        let heightBefore = tableLayout.contentHeight
+        var moved: CGFloat = 0
+        var next = tableLayout.rows(in: bounds).first
+        while let path = next, tableLayout.rect(forRow: path).minY < bounds.maxY + moved {
+            let change = showRow(at: path)
+            if let firstShown, path < firstShown { moved += change }
+            next = tableLayout.row(after: path)
+        }
+        if tableLayout.contentHeight != heightBefore || contentSize.height != tableLayout.contentHeight {
+            contentSize = CGSize(width: bounds.width, height: tableLayout.contentHeight)
+        }
+        guard moved != 0 else { return false }
+        scroll.motion.shift(by: CGPoint(x: 0, y: moved))
+        moveContent(to: CGPoint(x: contentOffset.x, y: max(contentOffset.y + moved, min(contentOffset.y, -adjustedContentInset.top))))
+        return true
+    }
+
+    /// Shows one row, asking for its cell when it has none, and measures it if need be. Returns how much taller it
+    /// became.
+    @nonobjc private func showRow(at path: RowPath) -> CGFloat {
+        var change: CGFloat = 0
+        let measured = table.heightsAreFixed || table.measuredRows.contains(path)
+        let given = measured ? nil : givenRowHeight(at: path)
+        if let given { change = setRowHeight(given, at: path) }
+        let fits = !measured && given == nil
+        if let cell = table.visibleCells[path] {
+            if fits { change = setRowHeight(cell.fittingRowHeight, at: path) }
+            cell.frame = tableLayout.rect(forRow: path)
+            place(cell, at: path)
+            if cell.superview !== self { addSubview(cell) }
+            return change
+        }
+        guard let dataSource else { return change }
+        let indexPath = IndexPath(path)
+        let cell = dataSource.tableView(self, cellForRowAt: indexPath)
+        cell.frame = tableLayout.rect(forRow: path)
+        if cell.isSelected != table.selection.contains(path) { cell.setSelected(table.selection.contains(path), animated: false) }
+        prepare(cell, at: path)
+        if fits {
+            change = setRowHeight(cell.fittingRowHeight, at: path)
+            cell.frame = tableLayout.rect(forRow: path)
+        }
+        table.visibleCells[path] = cell
+        addSubview(cell)
+        tableDelegate?.tableView?(self, willDisplay: cell, forRowAt: indexPath)
+        return change
+    }
+
+    /// Readies a cell for a row: its margins and background in a table, its place in the section, and its editing.
+    @nonobjc func prepare(_ cell: UITableViewCell, at path: RowPath) {
+        cell.join(self)
+        place(cell, at: path)
+        prepareEditing(cell, at: path, animated: false)
+    }
+
+    /// Tells a cell where it is in its section, which decides the separators it draws.
+    @nonobjc func place(_ cell: UITableViewCell, at path: RowPath) {
+        guard let placement = cell.cell.placement else { return }
+        let rows = tableLayout.numberOfRows(in: path.section)
+        let separators: TableSeparators
+        if table.separatorStyle == .none {
+            separators = TableSeparators(top: .none, bottom: .none)
+        } else {
+            let endsWithView = tableLayout.sections[path.section].footerHeight > 0
+                || (tableLayout.sections.indices.contains(path.section + 1) && tableLayout.sections[path.section + 1].headerHeight > 0)
+            separators = TableSeparators.of(row: path.row, rows: rows, style: TableStyle(rawValue: table.style.rawValue) ?? .plain,
+                                            endsWithView: endsWithView)
+        }
+        guard placement.separators != separators || placement.color !== table.separatorColor else { return }
+        placement.separators = separators
+        placement.color = table.separatorColor
+        cell.setNeedsLayout()
+    }
+
+    /// Shows a change of the separators' style or color in the cells on show.
+    @nonobjc func updateSeparators() {
+        guard table.layout != nil else { return }
+        for (path, cell) in table.visibleCells { place(cell, at: path) }
+    }
+}
+
+// MARK: Headers and footers
+
+extension UITableView {
+    @nonobjc func layOutSupplementaryViews(_ layout: TableLayout, visible: CGRect) {
+        let sections = Set(layout.sections(in: visible))
+        for (section, view) in table.visibleHeaders where !sections.contains(section) {
+            table.visibleHeaders[section] = nil
+            retireHeaderFooter(view)
+            tableDelegate?.tableView?(self, didEndDisplayingHeaderView: view, forSection: section)
+        }
+        for (section, view) in table.visibleFooters where !sections.contains(section) {
+            table.visibleFooters[section] = nil
+            retireHeaderFooter(view)
+            tableDelegate?.tableView?(self, didEndDisplayingFooterView: view, forSection: section)
+        }
+        let floats = table.style == .plain
+        for section in sections.sorted() {
+            let resting = layout.rect(forHeaderIn: section)
+            var headerRect = floats ? layout.floatingHeaderRect(in: section, visibleTop: visible.minY + adjustedContentInset.top) : resting
+            headerRect.size.width = bounds.width
+            if headerRect.height > 0 {
+                let view = table.visibleHeaders[section] ?? makeHeaderFooter(section: section, header: true)
+                (view as? UITableViewHeaderFooterView)?.headerFooter.floating = headerRect.minY != resting.minY
+                view.frame = headerRect
+                if view.superview !== self { addSubview(view) } else { bringSubview(toFront: view) }
+            }
+            let footerRect = layout.rect(forFooterIn: section)
+            if footerRect.height > 0 {
+                let view = table.visibleFooters[section] ?? makeHeaderFooter(section: section, header: false)
+                view.frame = footerRect
+                if view.superview !== self { addSubview(view) }
+            }
+        }
+    }
+
+    /// The delegate's view for a header or footer, or a header and footer view showing the title, or an empty one
+    /// between sections.
+    @nonobjc func makeHeaderFooter(section: Int, header: Bool) -> UIView {
+        let given = header ? table.pendingHeaderViews[section] : table.pendingFooterViews[section]
+        let title = header ? table.headerTitles[section] : table.footerTitles[section]
+        let view: UIView
+        if let supplied = given.flatMap({ $0 }) {
+            view = supplied
+        } else {
+            let identifier = title == nil ? TableRecord.spacerHeaderFooter : TableRecord.titleHeaderFooter
+            let made = dequeueReusableHeaderFooterView(withIdentifier: identifier) ?? UITableViewHeaderFooterView(reuseIdentifier: identifier)
+            if let title { made.showTitle(title, header: header, insetGrouped: table.style == .insetGrouped) }
+            made.headerFooter.contentInset = titleInset
+            view = made
+        }
+        if let record = (view as? UITableViewHeaderFooterView)?.headerFooter {
+            record.tableStyle = table.style.rawValue
+            record.isHeader = header
+            record.floating = false
+            record.textAlignment = NSTextAlignment.natural.rawValue
+        }
+        if header {
+            table.visibleHeaders[section] = view
+            tableDelegate?.tableView?(self, willDisplayHeaderView: view, forSection: section)
+        } else {
+            table.visibleFooters[section] = view
+            tableDelegate?.tableView?(self, willDisplayFooterView: view, forSection: section)
+        }
+        return view
+    }
+}
