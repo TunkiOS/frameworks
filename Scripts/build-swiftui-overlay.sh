@@ -5,14 +5,15 @@
 # evolution against this repository's SwiftUI, not the SDK's, and in
 # SwiftUI's package, so it can reach what SwiftUI keeps to its package (the
 # initializer ForEach is built with, for content other than views). It is
-# linked to the SwiftUI.framework Scripts/build-swiftui.sh built, which must
-# be run first for the same target and configuration, and written as
+# linked to the SwiftUI.framework and SwiftUICore.framework
+# Scripts/build-swiftui.sh built, which must be run first for the same target
+# and configuration, and written as
 # <Module>.framework in the directory given, with the install name Apple's
 # has, so programs built against the SDK bind to it.
 #
 # Usage: [OVERLAY_TARGET=<triple>] [CONFIGURATION=release] Scripts/build-swiftui-overlay.sh <Module> [output directory]
 #   default output: .build/swift-runtime, where build-swiftui.sh's output
-#   is by default. The output directory must hold that SwiftUI.framework.
+#   is by default. The output directory must hold those two frameworks.
 #   default target: arm64-apple-ios18.0; also arm64-apple-macos15.0,
 #   x86_64-apple-macos15.0 and the -macabi targets build-swiftui.sh takes.
 set -eu
@@ -35,8 +36,11 @@ configuration=${CONFIGURATION:-debug}
 work=$root/.build/swiftui/$target
 package=$root/Frameworks/SwiftUI
 swiftui=$out/SwiftUI.framework/SwiftUI
+# SwiftUI re-exports it. It is named to the linker too, which would look the
+# re-exported library up in the SDK and find Apple's.
+swiftuicore=$out/SwiftUICore.framework/SwiftUICore
 products=$(find "$work/spm" -maxdepth 3 -type d -path "*/$configuration/Modules" 2>/dev/null | head -n 1)
-[ -e "$swiftui" ] && [ -n "$products" ] || {
+[ -e "$swiftui" ] && [ -e "$swiftuicore" ] && [ -n "$products" ] || {
     echo "build SwiftUI first: OVERLAY_TARGET=$target CONFIGURATION=$configuration Scripts/build-swiftui.sh $out" >&2
     exit 1
 }
@@ -73,7 +77,7 @@ darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -module-name "$module" -
     -enable-library-evolution -swift-version 5 "$optimize" -wmo -package-name swiftui \
     -I "$work/sdk" -I "$products" -Xcc -DSWIFTUI_LINK_COREUI=0 "${flags[@]}" \
     -emit-library -emit-module -emit-module-path "$work/overlays/$module.swiftmodule" \
-    "${sources[@]}" "$swiftui" -framework "$ui_framework" \
+    "${sources[@]}" "$swiftui" "$swiftuicore" -framework "$ui_framework" \
     -Xlinker -install_name -Xlinker "$install/System/Library/Frameworks/$module.framework/$binary_path" \
     -Xlinker -not_for_dyld_shared_cache \
     -o "$out/$module.framework/$module"
