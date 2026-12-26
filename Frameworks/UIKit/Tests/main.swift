@@ -205,6 +205,12 @@ MainActor.assumeIsolated { runSearchSuggestionTests() }
 MainActor.assumeIsolated { runContentUnavailablePresentationTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
+MainActor.assumeIsolated { runTextPasteTests() }
+MainActor.assumeIsolated { runSelectionPartTests() }
+runLineRoomTests()
+runControlCharacterTests()
+MainActor.assumeIsolated { runTextFieldLineTests() }
+runBlockTruncationTests()
 runLoadedImageTests("after the tests")
 if loaderSubstitutesBuiltFrameworks {
     // The loader would give this UIKit to what the system's Link Presentation loads. On Mac Catalyst 27.0
