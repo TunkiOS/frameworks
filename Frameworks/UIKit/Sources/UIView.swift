@@ -391,7 +391,7 @@ extension UIView {
             resignFirstResponderWithin(self, in: window)
             moveSubtree(self, willMoveTo: nil)
         }
-        superview.record.subviews.removeAll { $0 === self }
+        superview.letGo(of: self)
         record.superview = nil
         layer.removeFromSuperlayer()
         if window != nil { moveSubtreeDidMove(self) }
@@ -490,7 +490,7 @@ extension UIView {
             record.laying = false
         }
         if record.hasCornerConfiguration { applyCornerConfiguration() }
-        for subview in record.subviews { subview.layoutIfNeeded() }
+        for held in record.heldViews { held.layoutIfNeeded() }
     }
 
     /// Places the subviews and guides that constraints place; a view without constraints keeps its subviews where
@@ -548,6 +548,26 @@ extension UIView {
     @objc var clipsToBounds: Bool {
         get { layer.masksToBounds }
         set { layer.masksToBounds = newValue }
+    }
+
+    /// The view whose layer masks this one's. It moves in as a subview does, with the same hooks, and takes traits and
+    /// layout from here, but it is not listed in `subviews`.
+    ///
+    /// QUIRK: a mask that is added to another view, or taken out of this one, stops masking but is still the answer
+    /// here, and setting it again changes nothing until another value was set; observed on Mac Catalyst 27.0, pinned by
+    /// runViewMaskTests in Tests/ViewMaskTests.swift.
+    @objc(maskView) var mask: UIView? {
+        get { record.mask }
+        set {
+            guard record.mask !== newValue else { return }
+            if let old = record.mask, record.maskIsHeld { old.removeFromSuperview() }
+            record.mask = newValue
+            guard let newValue, !isDescendant(of: newValue) else { return }
+            takeIn(newValue) {
+                record.maskIsHeld = true
+                layer.mask = newValue.layer
+            }
+        }
     }
 
     // MARK: Drawing
@@ -620,8 +640,7 @@ extension UIView {
     /// A view put inside itself or below itself is ignored.
     @nonobjc func insert(_ view: UIView, at index: Int) {
         guard view !== self, !isDescendant(of: view) else { return }
-        if view.record.superview === self {
-            guard let current = indexOfSubview(view) else { return }
+        if view.record.superview === self, let current = indexOfSubview(view) {
             var target = index
             if current < target { target -= 1 }
             record.subviews.remove(at: current)
@@ -629,6 +648,14 @@ extension UIView {
             placeLayer(of: view)
             return
         }
+        takeIn(view) {
+            record.subviews.insert(view, at: min(max(index, 0), record.subviews.count))
+            placeLayer(of: view)
+        }
+    }
+
+    /// Moves a view here from wherever it was, sending the hooks; `place` puts it among what this view holds.
+    @nonobjc func takeIn(_ view: UIView, place: () -> Void) {
         let oldSuperview = view.record.superview
         let oldWindow = view.window, newWindow = self.window
         let tintSources = view.tintSources
@@ -639,10 +666,9 @@ extension UIView {
             resignFirstResponderWithin(view, in: oldWindow)
             moveSubtree(view, willMoveTo: newWindow)
         }
-        oldSuperview?.record.subviews.removeAll { $0 === view }
+        oldSuperview?.letGo(of: view)
         view.record.superview = self
-        record.subviews.insert(view, at: min(max(index, 0), record.subviews.count))
-        placeLayer(of: view)
+        place()
         if oldWindow !== newWindow { moveSubtreeDidMove(view) } else { view.interactionsFollowMove(toWindow: false) }
         view.tintMoved(from: tintSources)
         view.traitsMovedToWindow()
@@ -650,6 +676,15 @@ extension UIView {
         didAddSubview(view)
         view.safeAreaMayHaveMoved(whole: true)
         setNeedsLayout()
+    }
+
+    /// Takes a view off the subviews, or off the layer it masks.
+    @nonobjc func letGo(of view: UIView) {
+        record.subviews.removeAll { $0 === view }
+        if record.maskIsHeld, record.mask === view {
+            record.maskIsHeld = false
+            layer.mask = nil
+        }
     }
 
     /// Puts a subview's layer among the layer's sublayers where the view is among the subviews:
@@ -675,10 +710,10 @@ extension UIView {
 @MainActor
 func moveSubtree(_ view: UIView, willMoveTo window: UIWindow?) {
     view.willMove(toWindow: window)
-    for subview in view.subviews { moveSubtree(subview, willMoveTo: window) }
+    for held in view.record.heldViews { moveSubtree(held, willMoveTo: window) }
 }
 
-/// Sends `didMoveToWindow` up a subtree: each view after its subviews.
+/// Sends `didMoveToWindow` up a subtree: each view after its subviews and before its mask.
 @MainActor
 func moveSubtreeDidMove(_ view: UIView) {
     // Recorded appearances reach a view each time it enters a window, before it hears that it moved.
@@ -687,6 +722,7 @@ func moveSubtreeDidMove(_ view: UIView) {
     view.didMoveToWindow()
     view.interactionsFollowMove(toWindow: true)
     childAppearanceFollowsWindow(view)
+    if view.record.maskIsHeld, let mask = view.record.mask { moveSubtreeDidMove(mask) }
 }
 
 /// Makes the window's first responder resign if it is the view or below it; a responder that
@@ -702,6 +738,13 @@ func resignFirstResponderWithin(_ view: UIView, in window: UIWindow?) {
 final class ViewRecord {
     weak var superview: UIView?
     var subviews: [UIView] = []
+    /// The mask as last set, and whether it is still here: another view may have taken it since.
+    var mask: UIView?
+    var maskIsHeld = false
+    /// The subviews, then the mask while it is here: every view that takes its window, traits and layout from this one.
+    var heldViews: [UIView] { maskIsHeld ? subviews + [mask].compactMap { $0 } : subviews }
+    /// The content sizes the view lets through.
+    var sizeLimits = ContentSizeLimits()
     var layer: CALayer!
     var tag = 0
     var interactive = true
