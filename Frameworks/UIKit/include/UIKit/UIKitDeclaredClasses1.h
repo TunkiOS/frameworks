@@ -145,7 +145,6 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0
 @property (nonatomic, readonly, nullable) UIContextMenuInteraction *contextMenuInteraction API_AVAILABLE(ios(13.2), macCatalyst(13.2));
 @property (nonatomic, weak, nullable) id<UICollectionViewDragDelegate> dragDelegate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @property (nonatomic, weak, nullable) id<UICollectionViewDropDelegate> dropDelegate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @interface UICollectionViewLayoutAttributes (UIKitDeclared) <UIDynamicItem>
@@ -301,7 +300,6 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0
 @property (nonatomic, weak, nullable) id<UITableViewDragDelegate> dragDelegate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @property (nonatomic, weak, nullable) id<UITableViewDropDelegate> dropDelegate API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 @property (nonatomic, copy, nullable) UIVisualEffect *separatorEffect API_AVAILABLE(ios(8.0), macCatalyst(13.1));
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @interface UITableViewCell (UIKitDeclared) <NSCoding, UIGestureRecognizerDelegate>
