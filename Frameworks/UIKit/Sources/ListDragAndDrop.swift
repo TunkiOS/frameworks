@@ -37,6 +37,8 @@ protocol DragDropList: UIScrollView {
     var refusesDropOverSource: Bool { get }
     /// What the delegate proposes over a row or item; nil when it does not say.
     func dropProposal(_ session: any UIDropSession, over path: RowPath?) -> UIDropProposal?
+    /// How far to draw each cell from its place for a proposal over a row or item: none but for one that inserts there.
+    func dropOffsets(for proposal: UIDropProposal, over path: RowPath?, source: RowPath?) -> [(cell: UIView, by: CGPoint)]
     /// A proposal of the view's own kind.
     func plainProposal(_ operation: UIDropOperation) -> UIDropProposal
     /// Has the delegate take the items.
@@ -57,6 +59,8 @@ final class ListDragController: NSObject {
     private var proposal: UIDropProposal?
     /// The drop being performed, until its animations are over.
     private var performed: ListDrop?
+    /// The room made for a drop.
+    private let gap = ListDropGap()
 
     init(_ list: any DragDropList) {
         self.list = list
@@ -194,11 +198,14 @@ extension ListDragController: UIDropInteractionDelegate {
         // QUIRK: a table forbids a drop on the row being dragged without asking the delegate; a collection view asks.
         if list.refusesDropOverSource, source != nil, let over = list.dragPath(at: point), sources.contains(where: { $0.path == over }) {
             proposal = nil
+            gap.show([])
             return list.plainProposal(.forbidden)
         }
         // QUIRK: where the delegate proposes nothing, items from elsewhere are copied and the list's own go back.
-        let made = list.dropProposal(session, over: list.dropDestination(at: point, source: source)) ?? list.plainProposal(source == nil ? .copy : .cancel)
+        let path = list.dropDestination(at: point, source: source)
+        let made = list.dropProposal(session, over: path) ?? list.plainProposal(source == nil ? .copy : .cancel)
         proposal = made
+        gap.show(made.operation == .copy || made.operation == .move ? list.dropOffsets(for: made, over: path, source: source) : [])
         return made
     }
 
@@ -206,11 +213,13 @@ extension ListDragController: UIDropInteractionDelegate {
         guard takesDrop else { return }
         isDropping = false
         proposal = nil
+        gap.show([])
         list?.dropExits(session)
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) {
         guard let list, takesDrop, let proposal else { return }
+        gap.show([])
         let drop = ListDrop(session: session, proposal: proposal, controller: self, source: source(of: session))
         performed = drop
         list.performDrop(drop, at: session.location(in: list))
@@ -240,6 +249,7 @@ extension ListDragController: UIDropInteractionDelegate {
         takesDrop = false
         isDropping = false
         proposal = nil
+        gap.show([])
         list?.dropEnds(session)
     }
 }
