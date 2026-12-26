@@ -491,6 +491,15 @@ extension UITableView {
         }
     }
 
+    /// The effect the separators are drawn with.
+    @objc var separatorEffect: UIVisualEffect? {
+        get { table.separatorEffect }
+        set {
+            table.separatorEffect = newValue?.copy() as? UIVisualEffect
+            updateSeparators()
+        }
+    }
+
     /// Whether cell margins follow the readable width; kept.
     @objc var cellLayoutMarginsFollowReadableWidth: Bool {
         get { table.cellLayoutMarginsFollowReadableWidth }
@@ -1001,6 +1010,7 @@ final class TableRecord {
     var backgroundView: UIView?
     var separatorStyle = UITableViewCell.SeparatorStyle.singleLine
     var separatorColor: UIColor? = .separator
+    var separatorEffect: UIVisualEffect?
     var cellLayoutMarginsFollowReadableWidth = false
     var insetsContentViewsToSafeArea = true
     var tableHeaderView: UIView?
