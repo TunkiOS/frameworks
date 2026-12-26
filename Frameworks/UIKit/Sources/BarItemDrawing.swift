@@ -63,7 +63,7 @@ extension UITabBarItem {
         let shown = finished ?? (selected ? selectedImage ?? image : image)
         let text = (title ?? "").isEmpty ? nil : (title! as NSString)
         let places = BarItemPlacement.tab(frame: frame, image: shown?.size, title: text?.size(withAttributes: attributes))
-        let inImage = places.image.map { $0.inset(by: imageInsets) }
+        let inImage = places.image.map { $0.inside(imageInsets) }
         if let shown, let inImage {
             if finished != nil { shown.draw(in: inImage) } else { shown.drawInBar(inImage, color: state.iconColor ?? color) }
         }
@@ -146,7 +146,7 @@ extension UIBarButtonItem {
         var drawn: CGRect
         if let image = content.image {
             let size = image.size
-            drawn = CGRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2, width: size.width, height: size.height).inset(by: imageInsets)
+            drawn = CGRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2, width: size.width, height: size.height).inside(imageInsets)
             image.drawInBar(drawn, color: color(tint))
         } else {
             let text = content.title as NSString, size = text.size(withAttributes: attributes), own = titlePositionAdjustment(for: .default)
@@ -159,5 +159,12 @@ extension UIBarButtonItem {
                      attributes: [.font: badge.font ?? .systemFont(ofSize: 13), .foregroundColor: badge.foregroundColor ?? UIColor.white])
                 .draw(on: drawn, rightToLeft: rightToLeft)
         }
+    }
+}
+
+extension CGRect {
+    /// The rectangle without insets at its sides; never smaller than nothing.
+    func inside(_ insets: UIEdgeInsets) -> CGRect {
+        CGRect(x: minX + insets.left, y: minY + insets.top, width: max(0, width - insets.left - insets.right), height: max(0, height - insets.top - insets.bottom))
     }
 }
