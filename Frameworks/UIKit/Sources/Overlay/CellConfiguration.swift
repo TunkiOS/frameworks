@@ -14,6 +14,8 @@ extension UICollectionViewCell {
       var state = UICellConfigurationState(traitCollection: _stateTraits)
       state.isSelected = isSelected
       state.isHighlighted = isHighlighted
+      state.isEditing = collectionCell.editing
+      state.isExpanded = (self as? UICollectionViewListCell)?.isExpanded ?? false
       return state
     }
   }
@@ -68,17 +70,29 @@ extension UICollectionViewCell {
 @available(iOS 14.0, tvOS 14.0, *)
 @available(watchOS, unavailable)
 extension UICollectionViewListCell {
-  /// The accessories, kept in order as Objective-C accessories; they are not drawn yet.
+  /// The accessories, shown beside the content while the cell is in the state each is for.
   @available(iOS 14.0, tvOS 14.0, *)
   @available(watchOS, unavailable)
   @_Concurrency.MainActor @preconcurrency public var accessories: [UIKit.UICellAccessory] {
     get { listCell.objcAccessories.map(UICellAccessory.init(_object:)) }
-    set { listCell.objcAccessories = newValue.map(\._object) }
+    set { __accessories = newValue.map(\._object) }
   }
-  /// A cell's list content, as observed on Mac Catalyst 27.0.
+  /// The list content for the cell's place: a cell's, a header's or a footer's, of a list or of a sidebar.
+  ///
+  /// QUIRK: a cell dequeued as a header or footer, or as a first item shown as one, starts from the header's or
+  /// footer's content; observed on Mac Catalyst 27.0, pinned by runListAccessoryTests.
   @available(iOS 14.0, tvOS 14.0, *)
   @available(watchOS, unavailable)
-  @_Concurrency.MainActor @preconcurrency public func defaultContentConfiguration() -> UIKit.UIListContentConfiguration { .cell() }
+  @_Concurrency.MainActor @preconcurrency public func defaultContentConfiguration() -> UIKit.UIListContentConfiguration {
+    let place = collectionCell.place
+    switch place.part {
+    case .row: return place.isInSidebar ? ._sidebar(subtitle: false)._named("Sidebar Cell") : .cell()
+    case .header:
+      if place.appearance == .sidebar { return ._sidebar(subtitle: false, header: true)._named("Sidebar Header") }
+      return .header()
+    case .footer: return .footer()
+    }
+  }
 }
 
 @available(iOS 14.0, tvOS 14.0, *)
