@@ -615,12 +615,11 @@ HIObject. Written so far:
   CarbonCore and GraphiteControls' reading of its layout;
   `CreateScrollBarControl` and the view size; `GetControlKind`;
 - control properties, kept as windows' are;
-- keyboard focus, which only edit text takes: `SetKeyboardFocus`,
+- keyboard focus, which edit text and user panes take: `SetKeyboardFocus`,
   `GetKeyboardFocus`, `ClearKeyboardFocus`, `AdvanceKeyboardFocus` and
   `ReverseKeyboardFocus`. It needs a root control, and moves in the order
   the controls were made, as the reference says, not by their places, as
-  later headers do. No focus events are sent, and a user pane's focus and
-  key procedures aren't called;
+  later headers do. No focus events are sent;
 - `CreateEditTextControl` and `CreateEditUnicodeTextControl`, with the
   text, password, selection, character count, locked, single line and key
   filter data tags. Our own choices: the plain text tags give a password's
@@ -760,7 +759,11 @@ What a control can be asked:
   the size tag doesn't change the button drawn.
 
 Not yet written: the other kinds of control (clocks, list boxes and the
-rest) and the user pane's other procedures.
+rest) and the user pane's background procedure.
+
+A user pane's focus, key, tracking, idle and activation procedures are
+called when it was made with their features, with its window's port
+current. A pane with no focus procedure can't be focused.
 
 ### Dialog Manager
 
