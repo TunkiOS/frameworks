@@ -63,7 +63,34 @@ under `.build`:
 
 `Scripts/test-swiftuicore.sh <runtime directory>` checks the two libraries:
 their names, that SwiftUICore links nothing over it, that nothing is defined
-twice, and, on a Mac's targets, a program linked to SwiftUICore alone.
+twice, and a program linked to SwiftUICore alone, which runs on a Mac's
+targets. There it also runs `Tests/HostedView.swift`, a program built against
+the SDK that hosts a view in an `NSHostingView` or a `UIHostingController`,
+with the system's SwiftUI and then with this one.
+
+### Running on a Mac
+
+A program run on a Mac with the runtime directory itself in
+`DYLD_FRAMEWORK_PATH` stops as soon as it hosts a view. The variable applies
+to the system's libraries too, so the system's AppKit, which is linked to
+SwiftUICore, gets this one, without names it binds: on macOS 27.0, 6965 of
+the 22089 places where the system's libraries refer to SwiftUICore are then
+left without a symbol, and AppKit calls one of them when it sets up an
+appearance. The same happens on Mac Catalyst. It is not so where this
+repository's own kits are used.
+
+```sh
+Scripts/stage-swiftui-for-mac.sh <runtime directory> <other directory>
+DYLD_FRAMEWORK_PATH=<other directory> <program>
+```
+
+writes copies in which SwiftUICore has a name of its own, which only this
+SwiftUI and the frameworks over it load, and the system's kits keep the
+system's. The program above measures and lays out its view then, on macOS and
+on Mac Catalyst. Programs that make a control of the system's AppKit, an
+`NSButton` say, still stop: the system's SwiftUICore loads SwiftUI by its
+install name to ask it for a class, gets this one, and the class is not of
+the type it expects. That was so when SwiftUI was one library.
 
 It compiles and links against this repository's DeveloperToolsSupport
 (`Frameworks/DeveloperToolsSupport`), whose resources' names and bundles
@@ -93,7 +120,8 @@ The last is `AppStorage`, `SceneStorage` and `SequenceGesture`. An app is not
 affected: SwiftUICore's stub lets only the system's own frameworks link it, so
 the linker binds an app's symbols to SwiftUI, which has its own and
 re-exports the rest. A framework of the system's that binds one of the third
-row's to SwiftUICore would not find it.
+row's to SwiftUICore would not find it, nor the names that are in neither
+library here (see "Running on a Mac").
 
 SwiftUI re-exports no UIKit yet, which the SDK's does on iOS and Mac
 Catalyst.
@@ -130,6 +158,16 @@ with these changes:
 - **ABI.** Protocol descriptors and interposed symbols take SwiftUI's ABI
   name; `SceneBuilder` is a struct; `WindowGroup` has
   `init(id:title:lazyContent:)`, which SwiftUI's inlinable initializers call.
+- **Two libraries.** What lets SwiftUICore be a library under UIKit and
+  AppKit: `SwiftUI_SPI/Util/CoreGlue.m` loads SwiftUI by its install name
+  rather than searching what is loaded; and `NSTextEncapsulation` is a
+  protocol instead of a class, whose class and attribute name
+  `SwiftUI_SPI/Shims/UIFoundation/NSTextEncapsulation.m` looks up by name at
+  run time, so `Text.Encapsulation.resolve(in:)` can return nil.
+- **Hover text on Mac Catalyst.** The setting is always off
+  (`Sources/SwiftUI/Accessibility/AccessibilityCoreUserSettings.swift`): no
+  library on a Mac exports `_AXSHoverTextEnabled`, and SwiftUI did not load
+  there while it referred to it.
 - **Added files**, in `Sources/SwiftUI/Compat`: the API apps built against
   the SDK use that OpenSwiftUI lacks, or has under other names, including
   AppKit and UIKit hosting, controls, navigation, presentation, scrolling,
