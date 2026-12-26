@@ -15,9 +15,15 @@ public enum ResourceStatus {
     public static let fileNotFound: Int16 = -193
     public static let attributes: Int16 = -198
     public static let mapRead: Int16 = -199
+    public static let addFailed: Int16 = -194
+    public static let writePermission: Int16 = -61
+    public static let parameter: Int16 = -50
 }
 
 public final class ResourceManager {
+
+    /// A fork with a resource map and no resources.
+    public static var emptyFork: [UInt8] { ResourceMap.emptyFork }
 
     nonisolated(unsafe) public static let shared = ResourceManager()
 
@@ -39,6 +45,16 @@ public final class ResourceManager {
     private var handles: [Key: UInt] = [:]
 
     private var openedApplication = false
+
+    /// The resources whose handles hold what their file is to have.
+    private var changed: Set<UInt> = []
+
+    /// Turns a resource's bytes from those of its file into those a program
+    /// sees, or back, where a program has a converter for them; nothing for
+    /// the bytes as they are.
+    public var convert: ((_ type: UInt32, _ id: Int16, _ bytes: [UInt8], _ reading: Bool) -> [UInt8])?
+
+    private func loaded(_ key: Key, _ bytes: [UInt8]) -> [UInt8] { convert?(key.type, key.id, bytes, true) ?? bytes }
 
     public init(chain: ResourceChain = ResourceChain(fileSystem: FileSystem()),
                 memory: MemoryManager = .shared) {
@@ -79,12 +95,12 @@ public final class ResourceManager {
         }
         let key = Key(reference: result.reference, type: result.resource.type.rawValue, id: result.resource.id)
         if let existing = handles[key] {
-            if memory.block(of: existing) == 0, let bytes = result.bytes { memory.setBytes(bytes, of: existing) }
+            if memory.block(of: existing) == 0, let bytes = result.bytes { memory.setBytes(loaded(key, bytes), of: existing) }
             lastError = 0
             return existing
         }
         let handle: UInt
-        if let bytes = result.bytes {
+        if let bytes = result.bytes.map({ loaded(key, $0) }) {
             handle = memory.newHandle(bytes.count)
             guard handle != 0 else { lastError = memory.lastError; return 0 }
             memory.setBytes(bytes, of: handle)
@@ -145,7 +161,7 @@ public final class ResourceManager {
         guard memory.block(of: handle) == 0 else { lastError = 0; return }
         guard let file = chain.file(key.reference) else { lastError = ResourceStatus.fileNotFound; return }
         do {
-            memory.setBytes(try file.bytes(type: FourCharCode(rawValue: key.type), id: key.id), of: handle)
+            memory.setBytes(loaded(key, try file.bytes(type: FourCharCode(rawValue: key.type), id: key.id)), of: handle)
             lastError = 0
         } catch {
             lastError = status(error)
@@ -174,6 +190,7 @@ public final class ResourceManager {
     private func forget(_ handle: UInt) {
         guard let key = origins.removeValue(forKey: handle) else { return }
         handles[key] = nil
+        changed.remove(handle)
     }
 
     /// GetResInfo: the resource's ID, type and name.
@@ -227,7 +244,10 @@ public final class ResourceManager {
 
     /// CloseResFile: the file's resources' handles go with it.
     public func close(_ reference: Int16) {
-        do { try chain.close(reference) } catch { lastError = status(error); return }
+        do {
+            try writeChanges(of: reference)
+            try chain.close(reference)
+        } catch { lastError = status(error); return }
         for (handle, key) in origins where key.reference == reference {
             memory.change(handle, clear: .resource)
             forget(handle)
@@ -267,4 +287,183 @@ public final class ResourceManager {
         get { chain.loadsResources }
         set { chain.loadsResources = newValue }
     }
+
+    // MARK: Changing resources
+
+    /// Does something with a resource and its file, and keeps the result.
+    private func change(_ handle: UInt, _ body: (Key, ResourceFile) throws(MacError) -> Void) {
+        guard let key = origins[handle] else { lastError = ResourceStatus.notFound; return }
+        guard let file = chain.file(key.reference) else { lastError = ResourceStatus.fileNotFound; return }
+        do { try body(key, file); lastError = 0 } catch { lastError = status(error) }
+    }
+
+    private func stored(_ handle: UInt, _ key: Key) -> [UInt8] {
+        let bytes = memory.bytes(of: handle)
+        return convert?(key.type, key.id, bytes, false) ?? bytes
+    }
+
+    /// Puts the changed handles of a file's resources into it.
+    private func writeChanges(of reference: Int16) throws(MacError) {
+        guard let file = chain.file(reference) else { return }
+        for handle in changed {
+            guard let key = origins[handle], key.reference == reference else { continue }
+            if memory.block(of: handle) != 0 { try file.writeResource(stored(handle, key), type: FourCharCode(rawValue: key.type), id: key.id) }
+            changed.remove(handle)
+        }
+    }
+
+    /// AddResource: a program's handle becomes a resource of the current file.
+    public func add(_ handle: UInt, type: UInt32, id: Int16, name: PascalString?) {
+        openApplicationIfNeeded()
+        guard memory.isHandle(handle), origins[handle] == nil else { lastError = ResourceStatus.addFailed; return }
+        let reference = chain.current
+        guard let file = chain.file(reference) else { lastError = ResourceStatus.fileNotFound; return }
+        let key = Key(reference: reference, type: type, id: id)
+        do {
+            try file.add(Resource(type: FourCharCode(rawValue: type), id: id, name: name), bytes: stored(handle, key))
+            handles[key] = handle
+            origins[handle] = key
+            changed.insert(handle)
+            memory.change(handle, set: .resource)
+            lastError = 0
+        } catch { lastError = status(error) }
+    }
+
+    /// ChangedResource: the file takes the handle's bytes when it is updated.
+    public func markChanged(_ handle: UInt) {
+        change(handle) { (key, file) throws(MacError) in
+            try file.setBytes(stored(handle, key), type: FourCharCode(rawValue: key.type), id: key.id)
+            changed.insert(handle)
+        }
+    }
+
+    public func isChanged(_ handle: UInt) -> Bool { changed.contains(handle) }
+
+    /// WriteResource: the file takes a changed handle's bytes now.
+    public func write(_ handle: UInt) {
+        change(handle) { (key, file) throws(MacError) in
+            guard changed.contains(handle) else { return }
+            try file.writeResource(stored(handle, key), type: FourCharCode(rawValue: key.type), id: key.id)
+            changed.remove(handle)
+        }
+    }
+
+    /// RemoveResource: the handle becomes the program's.
+    public func remove(_ handle: UInt) {
+        change(handle) { (key, file) throws(MacError) in
+            try file.remove(type: FourCharCode(rawValue: key.type), id: key.id)
+            memory.change(handle, clear: .resource)
+            forget(handle)
+        }
+    }
+
+    /// SetResInfo: a new ID, and a new name where there is one.
+    public func setInfo(of handle: UInt, id: Int16, name: PascalString?) {
+        change(handle) { (key, file) throws(MacError) in
+            if id != key.id, file.resource(type: FourCharCode(rawValue: key.type), id: id) != nil { throw .addResourceFailed }
+            try file.setInfo(type: FourCharCode(rawValue: key.type), id: key.id, newID: id, name: name.map { .some($0) })
+            var moved = key
+            moved.id = id
+            handles[key] = nil
+            handles[moved] = handle
+            origins[handle] = moved
+        }
+    }
+
+    public func setAttributes(of handle: UInt, to attributes: UInt8) {
+        change(handle) { (key, file) throws(MacError) in
+            try file.setAttributes(ResourceAttributes(rawValue: attributes), type: FourCharCode(rawValue: key.type), id: key.id)
+        }
+    }
+
+    /// ReadPartialResource: some of the bytes in the file, whatever the handle holds.
+    public func read(_ handle: UInt, at offset: Int, count: Int) -> [UInt8] {
+        var result: [UInt8] = []
+        change(handle) { (key, file) throws(MacError) in
+            guard offset >= 0, count >= 0 else { throw .parameter }
+            let bytes = try file.bytes(type: FourCharCode(rawValue: key.type), id: key.id)
+            result = Array(bytes.dropFirst(offset).prefix(count))
+        }
+        return result
+    }
+
+    /// WritePartialResource: changes bytes in the file, which grows for them; the handle stays.
+    public func write(_ bytes: [UInt8], to handle: UInt, at offset: Int) {
+        change(handle) { (key, file) throws(MacError) in
+            guard offset >= 0 else { throw .parameter }
+            let type = FourCharCode(rawValue: key.type)
+            var all = try file.bytes(type: type, id: key.id)
+            if all.count < offset + bytes.count { all += [UInt8](repeating: 0, count: offset + bytes.count - all.count) }
+            all.replaceSubrange(offset..<offset + bytes.count, with: bytes)
+            try file.setBytes(all, type: type, id: key.id)
+            changed.remove(handle)
+        }
+    }
+
+    /// SetResourceSize: the size in the file; zeros where it grows.
+    public func setSizeOnDisk(of handle: UInt, to size: Int) {
+        change(handle) { (key, file) throws(MacError) in
+            guard size >= 0 else { throw .parameter }
+            let type = FourCharCode(rawValue: key.type), bytes = try file.bytes(type: type, id: key.id)
+            try file.setBytes(Array(bytes.prefix(size)) + [UInt8](repeating: 0, count: max(0, size - bytes.count)), type: type, id: key.id)
+        }
+    }
+
+    // MARK: Files that change
+
+    /// UpdateResFile: writes what changed in a file.
+    public func update(_ reference: Int16) {
+        do {
+            guard chain.file(reference) != nil else { throw MacError.resourceFileNotFound }
+            try writeChanges(of: reference)
+            try chain.update(reference)
+            lastError = 0
+        } catch let error as MacError { lastError = status(error) } catch {}
+    }
+
+    /// GetResFileAttrs: nothing for a file that isn't open.
+    public func fileAttributes(of reference: Int16) -> UInt16? {
+        guard let file = chain.file(reference) else { lastError = ResourceStatus.fileNotFound; return nil }
+        lastError = 0
+        return file.attributes.rawValue
+    }
+
+    public func setFileAttributes(of reference: Int16, to attributes: UInt16) {
+        guard let file = chain.file(reference) else { lastError = ResourceStatus.fileNotFound; return }
+        file.attributes = ResourceFileAttributes(rawValue: attributes)
+        lastError = 0
+    }
+
+    /// The file of a path or a fork's path, if it is open, and whether it is searched.
+    public func openFile(path: String) -> (reference: Int16, isSearched: Bool)? {
+        if let open = chain.files.first(where: { $0.file.fork?.path == path }) { return (open.reference, true) }
+        return chain.orphans.first { $0.file.fork?.path == path }.map { ($0.reference, false) }
+    }
+
+    /// Opens the resources in a file's or fork's bytes, in the chain or out of it.
+    public func open(path: String, permission: Int8, orphan: Bool = false) -> Int16 {
+        openApplicationIfNeeded()
+        do {
+            let permission = ForkPermission(permission)
+            let reference = orphan ? try chain.openOrphan(path, fork: .data, permission: permission) : try chain.open(path, fork: .data, permission: permission)
+            lastError = 0
+            return reference
+        } catch {
+            lastError = status(error)
+            return -1
+        }
+    }
+
+    /// DetachResourceFile: takes a file out of the chain.
+    public func detachFile(_ reference: Int16) {
+        do { try chain.detach(reference); lastError = 0 } catch { lastError = status(error) }
+    }
+
+    /// InsertResourceFile: puts a detached file above all others, or below them.
+    public func insertFile(_ reference: Int16, above: Bool) {
+        do { try chain.insert(reference, at: above ? 0 : chain.files.count); lastError = 0 } catch { lastError = status(error) }
+    }
+
+    /// A handle that isn't a resource's, for calls that only say so.
+    public func fail(_ code: Int16) { lastError = code }
 }
