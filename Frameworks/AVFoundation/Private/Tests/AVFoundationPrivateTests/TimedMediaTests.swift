@@ -35,6 +35,35 @@ import Testing
         queue.flush()
         #expect(queue.length(after: .zero) == 0)
     }
+    /// A second at 1000 Hz where each sample is the number of its frame.
+    private func ramp() -> SampleBuffer {
+        let format = AudioFormat.linearPCM(sampleRate: 1000, channelLayout: .standard(channelCount: 1), layout: .float32)
+        return SampleBuffer(content: .data(BlockBuffer(bytes: (0..<1000).map(Float.init).withUnsafeBytes { Array($0) })), format: .audio(format),
+                            timing: SampleTiming(presentationTime: .zero), sampleCount: 1000, sampleSizes: [], flags: .sync)
+    }
+    @Test func aDeviceThatAsksLateHearsEveryFrameOnce() throws {
+        let queue = TimedSound(rate: 1000, channels: 1)
+        try queue.enqueue(ramp())
+        // Held up for 30 ms, and then asking for what it missed at once
+        var frames: [Float] = []
+        for moment in [0.1, 0.14, 0.14, 0.14, 0.14, 0.15] { frames += queue.take(10, at: time(moment), speed: 1)[0] }
+        #expect(frames == (100..<160).map(Float.init))
+    }
+    @Test func soundJumpsToAClockThatIsFar() throws {
+        let queue = TimedSound(rate: 1000, channels: 1)
+        try queue.enqueue(ramp())
+        #expect(queue.take(2, at: time(0.1), speed: 1)[0] == [100, 101])
+        #expect(queue.take(2, at: time(0.5), speed: 1)[0] == [500, 501])
+        #expect(queue.take(2, at: time(0.2), speed: 1)[0] == [200, 201])
+        // Another rate, a pause and a flush begin at the clock too
+        #expect(queue.take(2, at: time(0.21), speed: 2)[0] == [210, 212])
+        #expect(queue.take(2, at: time(0.22), speed: 2)[0] == [214, 216])
+        _ = queue.take(2, at: time(0.22), speed: 0)
+        #expect(queue.take(2, at: time(0.23), speed: 2)[0] == [230, 232])
+        queue.flush()
+        try queue.enqueue(ramp())
+        #expect(queue.take(2, at: time(0.24), speed: 2)[0] == [240, 242])
+    }
     @Test func soundIsConverted() throws {
         let queue = TimedSound(rate: 2000, channels: 1)
         try queue.enqueue(sound(0.25, at: 0))
