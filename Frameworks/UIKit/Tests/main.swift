@@ -77,6 +77,7 @@ runControllerServiceTests()
 runArrangementTests()
 if #available(iOS 26.1, macCatalyst 26.1, *) {
     runVisualEffectTests()
+    MainActor.assumeIsolated { runEffectDrawingTests() }
 }
 if #available(iOS 26.0, macCatalyst 26.0, *) {
     runColorExtrasTests()
