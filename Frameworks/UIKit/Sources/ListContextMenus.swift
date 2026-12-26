@@ -8,8 +8,8 @@ import UIKitPrivate
 @MainActor protocol ContextMenuList: UIView {
     /// Whether the delegate gives menus.
     var givesContextMenus: Bool { get }
-    /// The delegate's configuration at a point, and the row or item there.
-    func menuConfiguration(at point: CGPoint) -> (UIContextMenuConfiguration, IndexPath?)?
+    /// The delegate's configuration at a point, and the rows or items it is for, the one there first.
+    func menuConfiguration(at point: CGPoint) -> (UIContextMenuConfiguration, [IndexPath])?
     /// The delegate's preview of a row or item.
     func menuPreview(_ configuration: UIContextMenuConfiguration, of path: IndexPath?, highlighting: Bool) -> UITargetedPreview?
     /// The cell of a row or item.
@@ -23,8 +23,10 @@ import UIKitPrivate
 final class ListContextMenus: NSObject, UIContextMenuInteractionDelegate {
     private weak var list: (any ContextMenuList)?
     private(set) var interaction: UIContextMenuInteraction!
-    /// The row or item the menu is for.
-    private var path: IndexPath?
+    /// The rows or items the menu is for, the one under the finger first.
+    private var paths: [IndexPath] = []
+    /// How many rows or items the menu is for.
+    var itemCount: Int { paths.count }
 
     private static nonisolated(unsafe) var key: UInt8 = 0
 
@@ -47,25 +49,20 @@ final class ListContextMenus: NSObject, UIContextMenuInteractionDelegate {
         list.addInteraction(interaction)
     }
 
-    private func preview(_ configuration: UIContextMenuConfiguration, _ identifier: any NSCopying, highlighting: Bool) -> UITargetedPreview? {
-        guard let list, (identifier as AnyObject).isEqual(configuration.identifier) else { return nil }
-        if let given = list.menuPreview(configuration, of: path, highlighting: highlighting) { return given }
-        guard let cell = path.flatMap({ list.menuCell($0) }), cell.window != nil else { return nil }
-        return UITargetedPreview(view: cell)
+    /// The previews of what the menu is for, one for each row or item in sight: the delegate's, else its cell's.
+    func previews(_ configuration: UIContextMenuConfiguration, highlighting: Bool) -> [UITargetedPreview] {
+        guard let list else { return [] }
+        if paths.isEmpty { return [list.menuPreview(configuration, of: nil, highlighting: highlighting)].compactMap { $0 } }
+        return paths.compactMap { path in
+            guard let cell = list.menuCell(path), cell.window != nil else { return nil }
+            return list.menuPreview(configuration, of: path, highlighting: highlighting) ?? UITargetedPreview(view: cell)
+        }
     }
 
     func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
-        guard let list, list.givesContextMenus, let (configuration, path) = list.menuConfiguration(at: location) else { return nil }
-        self.path = path
+        guard let list, list.givesContextMenus, let (configuration, paths) = list.menuConfiguration(at: location) else { return nil }
+        self.paths = paths
         return configuration
-    }
-
-    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configuration: UIContextMenuConfiguration, highlightPreviewForItemWithIdentifier identifier: any NSCopying) -> UITargetedPreview? {
-        preview(configuration, identifier, highlighting: true)
-    }
-
-    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configuration: UIContextMenuConfiguration, dismissalPreviewForItemWithIdentifier identifier: any NSCopying) -> UITargetedPreview? {
-        preview(configuration, identifier, highlighting: false)
     }
 
     func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willDisplayMenuFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) {
@@ -74,7 +71,7 @@ final class ListContextMenus: NSObject, UIContextMenuInteractionDelegate {
 
     func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willEndFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) {
         list?.menuWillEnd(configuration, animator: animator)
-        path = nil
+        paths = []
     }
 
     func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration, animator: any UIContextMenuInteractionCommitAnimating) {
@@ -85,9 +82,9 @@ final class ListContextMenus: NSObject, UIContextMenuInteractionDelegate {
 extension UITableView: ContextMenuList {
     @nonobjc var givesContextMenus: Bool { tableDelegate?.responds(to: #selector(UITableViewDelegate.tableView(_:contextMenuConfigurationForRowAt:point:))) ?? false }
 
-    @nonobjc func menuConfiguration(at point: CGPoint) -> (UIContextMenuConfiguration, IndexPath?)? {
+    @nonobjc func menuConfiguration(at point: CGPoint) -> (UIContextMenuConfiguration, [IndexPath])? {
         guard let path = indexPathForRow(at: point), let made = tableDelegate?.tableView?(self, contextMenuConfigurationForRowAt: path, point: point) ?? nil else { return nil }
-        return (made, path)
+        return (made, [path])
     }
 
     @nonobjc func menuPreview(_ configuration: UIContextMenuConfiguration, of path: IndexPath?, highlighting: Bool) -> UITargetedPreview? {
@@ -121,18 +118,19 @@ extension UICollectionView: ContextMenuList {
 
     /// The menu is for every selected item when the one under the finger is one of several, and for none where there is
     /// no item. A delegate with the older method only is asked about the one item.
-    @nonobjc func menuConfiguration(at point: CGPoint) -> (UIContextMenuConfiguration, IndexPath?)? {
+    @nonobjc func menuConfiguration(at point: CGPoint) -> (UIContextMenuConfiguration, [IndexPath])? {
         guard let delegate = collectionDelegate else { return nil }
         let path = indexPathForItem(at: point)
         let made: UIContextMenuConfiguration?
+        var paths = path.map { [$0] } ?? []
         if delegate.responds(to: Self.forItems) {
             let selected = indexPathsForSelectedItems ?? []
-            let paths = path.map { selected.count > 1 && selected.contains($0) ? selected.sorted() : [$0] } ?? []
+            if let path, selected.count > 1, selected.contains(path) { paths = selected.sorted() }
             made = delegate.collectionView?(self, contextMenuConfigurationForItemsAt: paths, point: point) ?? nil
         } else {
             made = path.flatMap { delegate.collectionView?(self, contextMenuConfigurationForItemAt: $0, point: point) ?? nil }
         }
-        return made.map { ($0, path) }
+        return made.map { ($0, path.map { first in [first] + paths.filter { $0 != first } } ?? []) }
     }
 
     @nonobjc func menuPreview(_ configuration: UIContextMenuConfiguration, of path: IndexPath?, highlighting: Bool) -> UITargetedPreview? {
