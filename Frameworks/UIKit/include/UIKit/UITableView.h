@@ -326,7 +326,7 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (void)reloadRowsAtIndexPaths:(NSArray<NSIndexPath *> *)indexPaths withRowAnimation:(UITableViewRowAnimation)animation API_AVAILABLE(ios(3.0));
 /// Asks the data source to configure the existing cells of rows again.
 - (void)reconfigureRowsAtIndexPaths:(NSArray<NSIndexPath *> *)indexPaths API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
-/// Whether changes are waiting to be applied.
+/// Whether placeholders of dropped items are waiting for their data.
 @property (nonatomic, readonly) BOOL hasUncommittedUpdates API_AVAILABLE(ios(11.0), tvos(11.0)) API_UNAVAILABLE(watchos);
 /// Asks the data source for everything again.
 - (void)reloadData;
@@ -389,7 +389,7 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 /// Registers the class header and footer views are made of for an identifier.
 - (void)registerClass:(nullable Class)aClass forHeaderFooterViewReuseIdentifier:(NSString *)identifier API_AVAILABLE(ios(6.0));
 
-/// Whether focus goes back to the last focused row.
+/// Whether focus goes back to the last focused row when it comes back to the table.
 @property (nonatomic) BOOL remembersLastFocusedIndexPath API_AVAILABLE(ios(9.0));
 /// Whether focusing a row selects it.
 @property (nonatomic) BOOL selectionFollowsFocus API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(watchos, tvos);
@@ -397,19 +397,28 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic) BOOL allowsFocus API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
 /// Whether rows can take focus while editing.
 @property (nonatomic) BOOL allowsFocusDuringEditing API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos);
-/// Whether rows can be dragged.
+/// Whether rows can be dragged, when there is a drag delegate; YES by default.
 @property (nonatomic) BOOL dragInteractionEnabled API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 /// Whether a drag from elsewhere held over a row highlights and then selects it; NO by default.
 @property (nonatomic, assign, getter=isSpringLoaded) BOOL springLoaded API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 /// What shows the menus the delegate gives for rows; nil until the delegate is one that does.
 @property (nonatomic, readonly, nullable) UIContextMenuInteraction *contextMenuInteraction API_AVAILABLE(ios(14.0), tvos(17.0)) API_UNAVAILABLE(watchos);
-/// Whether a drag from the table is under way; never here.
+/// Whether rows of the table are being dragged.
 @property (nonatomic, readonly) BOOL hasActiveDrag API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
-/// Whether a drop on the table is under way; never here.
+/// Whether a drag that the drop delegate takes is over the table, or is being dropped on it.
 @property (nonatomic, readonly) BOOL hasActiveDrop API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 /// Which elements hug their content.
 @property (nonatomic) UITableViewContentHuggingElements contentHuggingElements API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
 
+@end
+
+@protocol UITableViewDragDelegate, UITableViewDropDelegate;
+
+@interface UITableView (UITableViewDragAndDrop)
+/// The object that gives the items to drag; not retained. The table's rows can be dragged while there is one.
+@property (nonatomic, weak, nullable) id<UITableViewDragDelegate> dragDelegate API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
+/// The object that takes dropped items; not retained. The table can be dropped on while there is one.
+@property (nonatomic, weak, nullable) id<UITableViewDropDelegate> dropDelegate API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 @end
 
 /// The object that gives a table its sections, rows and cells.
