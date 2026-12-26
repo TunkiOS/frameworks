@@ -227,6 +227,7 @@ extension UITableViewCell: ConfigurationHost {
     /// on Mac Catalyst 27.0.
     @nonobjc func setTableContent(_ content: StoredContent?) {
         setContent(content)
+        cell.placement?.table?.contentChanged(in: self)
         cell.textLabel = nil
         cell.detailTextLabel = nil
         cell.imageView = nil
@@ -278,10 +279,17 @@ extension UICollectionViewListCell {
         setUpListCell()
     }
 
-    /// Makes a list cell with a list cell background; nothing is read from the archive yet.
+    /// Makes a list cell with a list cell background, and the archived indentation and accessories.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(frame: .zero)
+        super.init(coder: coder)
         setUpListCell()
+        decodeListCell(from: coder)
+    }
+
+    /// Writes the indentation and accessories after a cell's values.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        encodeListCell(to: coder)
     }
 
     /// A cell's list content.
@@ -298,33 +306,36 @@ extension UICollectionViewListCell {
     /// The width of a level; 10 by default, as observed on Mac Catalyst 27.0.
     @objc var indentationWidth: CGFloat {
         get { listCell.indentationWidth }
-        set { listCell.indentationWidth = newValue; setNeedsLayout() }
+        set { listCell.indentationWidth = newValue; listCell.setsIndentationWidth = true; setNeedsLayout() }
     }
 
     /// Whether accessories are indented with the content; true by default.
     @objc var indentsAccessories: Bool {
         get { listCell.indentsAccessories }
-        set { listCell.indentsAccessories = newValue }
+        set { listCell.indentsAccessories = newValue; setNeedsLayout() }
     }
 
-    /// The accessories as Objective-C objects, kept in order.
+    /// The accessories as Objective-C objects, in the order given.
     @objc(accessories) var __accessories: [__UICellAccessory] {
         get { listCell.objcAccessories }
-        set { listCell.objcAccessories = newValue }
+        set {
+            listCell.objcAccessories = newValue
+            accessoriesChanged()
+        }
     }
 
     /// A guide along the bottom edge, half a point high.
     @objc var separatorLayoutGuide: UILayoutGuide { listCell.separatorGuide }
 
-    /// Indents the content view by the indentation, then places the separator guide.
+    /// Places the accessories and the content between them, then the separator guide at the content's text.
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
-        let indent = CGFloat(listCell.indentationLevel) * listCell.indentationWidth
-        if indent != 0 {
-            contentView.frame = CGRect(x: indent, y: 0, width: max(0, bounds.width - indent), height: bounds.height)
-        }
-        listCell.separatorGuide._compatSetLayoutFrame(CGRect(x: indent, y: bounds.height - 0.5, width: max(0, bounds.width - indent),
-                                                             height: 0.5))
+        let content = layOutAccessories()
+        contentView.frame = content
+        let start = separatorStart(content: content)
+        collectionCell.separatorStart = start
+        listCell.separatorGuide._compatSetLayoutFrame(CGRect(x: max(start, content.minX), y: bounds.height - 0.5,
+                                                             width: max(0, bounds.width - max(start, content.minX)), height: 0.5))
     }
 }
 
@@ -343,5 +354,12 @@ final class ListCellRecord {
     var indentationWidth: CGFloat = 10
     var indentsAccessories = true
     var objcAccessories: [__UICellAccessory] = []
+    /// Whether the program chose the width of a level.
+    var setsIndentationWidth = false
+    /// The level the item has in an outline, as last taken.
+    var outlineLevel = 0
+    var accessoryViews: [ObjectIdentifier: ListAccessoryView] = [:]
+    var divider: UIView?
+    var reorderHandler: ListReorderHandler?
     let separatorGuide = UILayoutGuide()
 }
