@@ -203,6 +203,16 @@ MainActor.assumeIsolated { runColumnMotionTests() }
 MainActor.assumeIsolated { runDropProgressTests() }
 MainActor.assumeIsolated { runSearchSuggestionTests() }
 MainActor.assumeIsolated { runContentUnavailablePresentationTests() }
+MainActor.assumeIsolated { runViewMaskTests() }
+MainActor.assumeIsolated { runContentSizeLimitTests() }
+MainActor.assumeIsolated { runImageSizeAdjustingTests() }
+MainActor.assumeIsolated { runBackgroundDrawingTests() }
+MainActor.assumeIsolated { runBackgroundShadowTests() }
+MainActor.assumeIsolated { runControlSpringLoadingTests() }
+MainActor.assumeIsolated { runSegmentImageTests() }
+MainActor.assumeIsolated { runAccessibilityIdentifierTests() }
+MainActor.assumeIsolated { runKeptValueTests() }
+MainActor.assumeIsolated { runAspectFitGuideTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")
