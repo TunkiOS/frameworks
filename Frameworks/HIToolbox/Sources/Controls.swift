@@ -112,6 +112,13 @@ private func pascal(cfString: UnsafeRawPointer?) -> PascalString? {
 
 // MARK: Making and disposing
 
+/// What the initial value says for the kinds it isn't a value for: a user
+/// pane's features, and a clock's flags.
+private func takeInitialValue(_ value: Int16, _ model: ControlModel) {
+    if model.control.kind == .userPane { setUpPane(model, UserPane(initialValue: value)) }
+    model.takeInitialClockValue(value)
+}
+
 @c(NewControl)
 public func newControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ title: UnsafePointer<UInt8>?,
                        _ visible: UInt8, _ value: Int16, _ minimum: Int16, _ maximum: Int16, _ procID: Int16,
@@ -125,8 +132,7 @@ public func newControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolb
     made.control.maximum = Int32(maximum)
     made.control.value = Int32(value)
     made.reference = reference
-    // A user pane's initial value is its features.
-    if kind == .userPane { setUpPane(made, UserPane(initialValue: value)) }
+    takeInitialValue(value, made)
     if visible == 0 { made.control.hide() }
     return pointer(made)
 }
@@ -707,11 +713,15 @@ public func createPopupButtonControl(_ window: OpaquePointer?, _ bounds: UnsafeP
                                      _ title: UnsafeRawPointer?, _ menuID: Int16, _ variableWidth: UInt8,
                                      _ titleWidth: Int16, _ titleJustification: Int16, _ titleStyle: UInt8,
                                      _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
-    create(window, bounds, title, .popUpMenu, output) { made in
-        made.popupMenuID = menuID
-        if menuID != ControlModel.delayedPopupMenuID { made.popupMenu = UInt(bitPattern: getMenuHandle(menuID)) }
-        made.syncPopup(with: popupMenu(of: made))
-    }
+    create(window, bounds, title, .popUpMenu, output) { made in setUpPopup(made, menuID) }
+}
+
+/// Gives a new control the menu in the menu list with an ID, unless the ID
+/// says the menu comes later.
+private func setUpPopup(_ made: ControlModel, _ menuID: Int16) {
+    made.popupMenuID = menuID
+    if menuID != ControlModel.delayedPopupMenuID { made.popupMenu = UInt(bitPattern: getMenuHandle(menuID)) }
+    made.syncPopup(with: popupMenu(of: made))
 }
 
 /// CreatePushButtonWithIconControl: a push button. Its icon content and
@@ -801,6 +811,8 @@ public func getNewControl(_ id: Int16, _ window: OpaquePointer?) -> OpaquePointe
     made.control.minimum = control.minimum
     made.control.value = control.value
     made.reference = UInt(bitPattern: Int(control.reference))
+    // As it is in the resource, after the rectangle, before a range pins it.
+    if bytes.count >= 10 { takeInitialValue(Int16(bigEndian: bytes.loadUnaligned(fromByteOffset: 8, as: Int16.self)), made) }
     if !control.isVisible { made.control.hide() }
     redrawControl(made)
     return pointer(made)
@@ -1203,6 +1215,27 @@ public func createCheckGroupBoxControl(_ window: OpaquePointer?, _ bounds: Unsaf
     }
 }
 
+/// CreatePopupGroupBoxControl: a group box with a pop-up button for its
+/// title, its menu given as CreatePopupButtonControl's is. The title is
+/// shown only while there is no chosen item, and its width, justification
+/// and style aren't used.
+@c(CreatePopupGroupBoxControl)
+public func createPopupGroupBoxControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                                       _ title: UnsafeRawPointer?, _ primary: UInt8, _ menuID: Int16, _ variableWidth: UInt8,
+                                       _ titleWidth: Int16, _ titleJustification: Int16, _ titleStyle: UInt8,
+                                       _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    create(window, bounds, title, .popUpGroupBox(isSecondary: primary == 0), output) { made in setUpPopup(made, menuID) }
+}
+
+/// CreateClockControl: a time or a date of one of the four types, showing
+/// now at first. Another type is paramErr, which is our choice.
+@c(CreateClockControl)
+public func createClockControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?, _ type: UInt16,
+                               _ flags: UInt32, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let type = UInt8(exactly: type).flatMap(ClockType.init(rawValue:)) else { return parameterError }
+    return create(window, bounds, nil, .clock(type), output) { made in made.setClockFlags(flags) }
+}
+
 /// CreateStaticTextControl. The style record isn't read: the text is
 /// drawn in the system font.
 @c(CreateStaticTextControl)
@@ -1421,7 +1454,7 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
     case .fixed(let fixed):
         guard size == fixed, let data else { return Int16(ControlDataTag.sizeMismatch) }
         let bytes = Array(UnsafeRawBufferPointer(start: data, count: size))
-        if !found.setEditTextData(bytes, for: tag) { found.settings[tag] = bytes }
+        if !found.setEditTextData(bytes, for: tag), !found.setClockData(bytes, for: tag) { found.settings[tag] = bytes }
         if found.isPopupButton, tag == ControlDataTag.popupMenuID {
             // The menu with the ID, if the menu list has it.
             found.popupMenuID = data.loadUnaligned(as: Int16.self)
@@ -1463,7 +1496,7 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
         if found.isPopupButton, tag == ControlDataTag.popupMenuID {
             return .success(withUnsafeBytes(of: found.popupMenuID) { Array($0) })
         }
-        return .success(found.editTextData(for: tag) ?? found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
+        return .success(found.editTextData(for: tag) ?? found.clockData(for: tag) ?? found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
     case .pointer:
         var value: UInt
         if tag == ControlDataTag.cfString || tag == EditTextTag.passwordCFString {
