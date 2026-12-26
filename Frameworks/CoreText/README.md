@@ -97,22 +97,28 @@ Layout:
 - Line bounds don't include language extents
   (`kCTLineBoundsIncludeLanguageExtents`). The system's are of no metrics a
   font has, so what they come from can't be told from outside.
-- A line that is cut through letters that are kerned a lot may be cut a character
-  away from where the system's is: 8 of 1,908 lines that were compared.
-- Text with ruby that is wider than a line may be broken a character away from
-  where the system breaks it.
-- In vertical text a few glyphs move the pen by another amount than the
-  system's: combining marks in some fonts, and pairs a font kerns downwards.
+- In old fonts with a `morx` table, such as Devanagari Sangam MN, a vowel that is
+  drawn before its consonant is of the consonant's run where it has other
+  attributes. The system gives such glyphs attributes by their place.
+- In a few Arabic fonts, letters that are moved apart keep glyphs that the
+  system changes for others, as in Waseem, Diwan Thuluth and the system's own.
+- Text in a font made for vertical text that isn't itself vertical has no
+  kerning, and its accents follow their letters. The system puts them where they
+  would be if the letters were turned.
+- An ideograph with an accent or a circle may be drawn in one font that has both,
+  where the system takes a font for each.
 - On Linux, the words of Thai, Lao, Burmese and Khmer text come from the ICU that
   Swift has there. Some Thai words begin elsewhere than the system's.
 
 Drawing:
 
 - The edges of glyphs differ a little from the system's.
-- Underlines may be a pixel off in fonts smaller than 10 points, where a
-  baseline is between two pixels, and under text raised by about as much as its
-  underline is below the baseline. Double ones have no gaps around the letters
-  they meet at three pixels a point.
+- Underlines may be a pixel off or thicker by one, or may not follow a baseline
+  that is between two pixels, in Courier, Futura and Menlo at a few small sizes
+  and in Hiragino Sans at a few more. Their gaps around the marks of a few fonts, such
+  as Arial Unicode MS, differ.
+- Emoji are drawn in text that takes its color from the context even if that is
+  clear, as a program can't ask a context for its color.
 - Ruby is drawn in the same place whether or not a program asked for its run's
   positions, which moves the system's.
 
@@ -124,12 +130,8 @@ Fonts:
   show nothing. On Linux they are drawn in the Noto, Liberation and DejaVu
   fonts, where the machine has them.
 - The boxes of PingFang's glyphs differ a little.
-- Lines in a font that a matrix mirrors, or turns on its side, are as wide as
-  without it, where the system's go to the left or have no width.
-- Pairs that Skia kerns in its other weights are a little apart from the
-  system's.
-- The system's font has all its widths, but its symbolic trait for condensed
-  makes a bold one semi-condensed too, where the system gives another family.
+- A variable font placed by number at a weight that its family names is the
+  named font, which the system tells apart in its traits.
 - A number of a character collection counts only in fonts whose glyphs are
   numbered by that collection, not in those that would need a map from it.
 - No font is downloaded or activated, and assets of a bundle have no fonts.
