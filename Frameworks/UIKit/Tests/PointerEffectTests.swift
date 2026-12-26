@@ -90,11 +90,31 @@ private final class Tips: NSObject, UIToolTipInteractionDelegate {
     check(over()?.frame == CGRect(x: 30, y: 30, width: 50, height: 60), "a shape is in the superview's coordinates")
     image = picture()
     check(pixel(image, 55, 94)[0] < 250, "a lifted view has a shadow under it: \(pixel(image, 55, 94))")
-    outerRegions.style = { UIPointerStyle(effect: .hover(UITargetedPreview(view: $0), preferredTintMode: .none, prefersShadow: false), shape: nil) }
+    outerRegions.style = { UIPointerStyle(effect: .hover(UITargetedPreview(view: $0), preferredTintMode: .none, prefersShadow: false, prefersScaledContent: false), shape: nil) }
     outerPointer.invalidate()
     hover(250, 250)
     hover(100, 100)
-    check(over() == nil, "a hover effect without a tint or a shadow shows nothing here")
+    check(over() == nil, "a hover effect without a tint, a shadow or a larger view shows nothing")
+
+    // A view that grows is shown by a copy, larger about its middle, and not itself.
+    outer.backgroundColor = .red
+    inner.backgroundColor = .blue
+    outer.alpha = 0.5
+    hover(250, 250)
+    image = picture()
+    check(pixel(image, 17, 70)[1] > 252 && pixel(image, 31, 31)[2] > 200, "before, the view has its size")
+    outerRegions.style = { UIPointerStyle(effect: .hover(UITargetedPreview(view: $0), preferredTintMode: .none, prefersShadow: false), shape: nil) }
+    outerPointer.invalidate()
+    hover(100, 100)
+    image = picture()
+    check(over() != nil && pixel(image, 17, 70)[1] < 140 && pixel(image, 142, 70)[1] < 140 && pixel(image, 13, 70)[1] > 252, "a view under the pointer is larger: \(pixel(image, 17, 70))")
+    check(abs(pixel(image, 80, 100)[1] - 128) < 4, "and there once: \(pixel(image, 80, 100))")
+    inner.backgroundColor = .green
+    check(pixel(picture(), 50, 50)[1] > 180, "the copy follows the view")
+    check(outer.frame == CGRect(x: 20, y: 20, width: 120, height: 100) && !outer.isHidden, "whose own place stays")
+    hover(250, 250)
+    image = picture()
+    check(pixel(image, 17, 70)[1] > 252 && abs(pixel(image, 80, 100)[1] - 128) < 4, "and it is back without the pointer")
     outer.removeFromSuperview()
 
     // Observed: a button's own interaction, and a hover style's.
