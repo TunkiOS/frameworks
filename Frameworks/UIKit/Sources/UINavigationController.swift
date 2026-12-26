@@ -190,7 +190,10 @@ extension UINavigationController {
     }
 
     /// Whether the bars hide when the keyboard shows.
-    @objc var hidesBarsWhenKeyboardAppears = false
+    @objc var hidesBarsWhenKeyboardAppears: Bool {
+        get { nav.hiding.forKeyboard }
+        set { nav.hiding.forKeyboard = newValue; watchKeyboard() }
+    }
     /// Whether a swipe hides and shows the bars; the swipe's pan is in the view only while it does.
     @objc var hidesBarsOnSwipe: Bool {
         get { nav.hidesOnSwipe }
@@ -202,7 +205,15 @@ extension UINavigationController {
     /// The pan behind hiding on swipe.
     @objc var barHideOnSwipeGestureRecognizer: UIPanGestureRecognizer { gestures.swipe }
     /// Whether the bars hide in a compact height.
-    @objc var hidesBarsWhenVerticallyCompact = false
+    @objc var hidesBarsWhenVerticallyCompact: Bool {
+        get { nav.hiding.inCompactHeight }
+        set {
+            nav.hiding.inCompactHeight = newValue
+            // The next layout looks at the height again.
+            nav.hiding.wasCompact = false
+            viewIfLoaded?.setNeedsLayout()
+        }
+    }
     /// Whether a tap toggles the bars; the tap is in the view only while it does.
     @objc var hidesBarsOnTap: Bool {
         get { nav.hidesOnTap }
@@ -329,7 +340,7 @@ extension UINavigationController {
     }
 
     /// The gestures, made on first use.
-    @nonobjc fileprivate var gestures: NavigationGestures {
+    @nonobjc var gestures: NavigationGestures {
         if let made = nav.gestures { return made }
         let made = NavigationGestures(owner: self)
         nav.gestures = made
@@ -337,7 +348,7 @@ extension UINavigationController {
     }
 
     /// Puts a gesture in the view, or takes it out.
-    @nonobjc fileprivate func attach(_ gesture: UIGestureRecognizer, _ wanted: Bool) {
+    @nonobjc func attach(_ gesture: UIGestureRecognizer, _ wanted: Bool) {
         if wanted, let container = viewIfLoaded, gesture.view !== container {
             container.addGestureRecognizer(gesture)
         } else if !wanted, let holder = gesture.view {
@@ -601,7 +612,7 @@ final class NavigationGestures: NSObject, UIGestureRecognizerDelegate {
     /// Toggles the bars on a tap.
     @MainActor @objc func tapped(_ gesture: UITapGestureRecognizer) {
         guard let owner else { return }
-        owner.setNavigationBarHidden(!owner.isNavigationBarHidden, animated: true)
+        if !owner.showBarsAgain() { owner.setNavigationBarHidden(!owner.isNavigationBarHidden, animated: true) }
     }
 }
 
@@ -654,6 +665,8 @@ final class NavigationRecord {
     var gestures: NavigationGestures?
     var hidesOnSwipe = false
     var hidesOnTap = false
+    /// What hides the bars by itself.
+    let hiding = BarHiding()
     /// Hears that the stack changed and what it shows follows, for the tab bar controller whose More list this is.
     var stackChanged: (() -> Void)?
     /// The change that is being animated.
