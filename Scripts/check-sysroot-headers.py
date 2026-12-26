@@ -164,6 +164,8 @@ def facts(tree, only=None):
         if node.get('isImplicit') or only and only not in node['_file']:
             continue
         kind, name = node['kind'], node.get('name')
+        if any(i['kind'] == 'OverloadableAttr' for i in node.get('inner', [])):
+            name = '%s [%s]' % (name, node.get('mangledName'))  # one of several of its name
         if kind == 'FunctionDecl':
             body = any(i['kind'] == 'CompoundStmt' for i in node.get('inner', []))
             fact = '%s as %s %s' % (type_of(node), node.get('mangledName'), ' '.join(attributes(node)))
