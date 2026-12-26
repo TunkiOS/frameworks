@@ -5,7 +5,7 @@
 #import <UIKit/UIDropInteraction.h>
 #import <UIKit/UIOrientation.h>
 
-@class UITabBarController;
+@class UITabBarController, UITabAccessory, UILayoutGuide;
 @protocol UIDropSession, UIViewControllerAnimatedTransitioning, UIViewControllerInteractiveTransitioning;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -19,6 +19,18 @@ typedef NS_ENUM(NSInteger, UITabBarControllerMode) {
     /// A tab bar that can turn into a sidebar.
     UITabBarControllerModeTabSidebar API_UNAVAILABLE(tvos) = 2,
 } API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UITabBarController.Mode);
+
+/// When a tab bar controller's bar shrinks to the selected tab while a finger scrolls the content, in a compact width.
+typedef NS_ENUM(NSInteger, UITabBarMinimizeBehavior) {
+    /// The system decides; here the bar stays as it is.
+    UITabBarMinimizeBehaviorAutomatic = 0,
+    /// The bar never shrinks.
+    UITabBarMinimizeBehaviorNever API_UNAVAILABLE(tvos, visionos),
+    /// The bar shrinks as the content scrolls down, and comes back as it scrolls up.
+    UITabBarMinimizeBehaviorOnScrollDown API_UNAVAILABLE(tvos, visionos),
+    /// The bar shrinks as the content scrolls up, and comes back as it scrolls down.
+    UITabBarMinimizeBehaviorOnScrollUp API_UNAVAILABLE(tvos, visionos),
+} API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NAME(UITabBarController.MinimizeBehavior);
 
 /// Lets another object watch and veto a tab bar controller's selection.
 /// Every method is optional; only the selection methods are asked here.
@@ -122,6 +134,18 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @property (nonatomic, assign, getter=isTabBarHidden) BOOL tabBarHidden API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
 /// Hides or shows the tab bar.
 - (void)setTabBarHidden:(BOOL)hidden animated:(BOOL)animated API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
+
+/// A view shown over the tab bar, or beside it while it is shrunken; nil at first.
+@property (nonatomic, strong, nullable) UITabAccessory *bottomAccessory API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos);
+/// The part of the controller's view that no tab bar, sidebar or accessory covers.
+@property (nonatomic, strong, readonly) UILayoutGuide *contentLayoutGuide API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
+/// A name for the user's arrangement of the tabs. It is kept, and nothing is saved under it.
+@property (nonatomic, copy, nullable) NSString *customizationIdentifier API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
+/// The identifier of the tab shown on its own at the end of a compact bar. With nil, it is a search tab that activates
+/// its search by itself.
+@property (nonatomic, copy, nullable) NSString *prominentTabIdentifier API_AVAILABLE(ios(27.0), visionos(27.0)) API_UNAVAILABLE(tvos, watchos);
+/// When the tab bar shrinks as the content scrolls; automatic at first.
+@property (nonatomic, assign) UITabBarMinimizeBehavior tabBarMinimizeBehavior API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
 
 @end
 
