@@ -4,14 +4,25 @@ import ObjectiveC
 @objc(UIFocus) @implementation
 extension UIView {
     /// A plain view cannot hold focus.
-    @objc var canBecomeFocused: Bool { false }
+    ///
+    /// QUIRK: of UIKit's own views, a text field can while it is enabled, and a text view, but no other control,
+    /// scroll view, table or cell; observed on Mac Catalyst 27.0, pinned by runFocusValueTests.
+    @objc var canBecomeFocused: Bool { (self as? UITextField)?.isEnabled ?? (self is UITextView) }
 
-    /// Nothing holds focus here.
-    @objc(focused) var isFocused: Bool { @objc(isFocused) get { false } }
+    /// Whether the focus system of the view's scene has the view focused.
+    @objc(focused) var isFocused: Bool { @objc(isFocused) get { UIFocusSystem.__focusSystem(for: self)?.focusedItem === self } }
 
     /// The name of the view's focus group.
+    ///
+    /// QUIRK: a control and a scroll view are a group of their own, named by their class and address, but not a
+    /// date picker or a picker view; other views have none. Observed on Mac Catalyst 27.0, pinned by
+    /// runFocusValueTests.
     @objc var focusGroupIdentifier: String? {
-        get { focusValues.groupIdentifier }
+        get {
+            if let name = focusValues.groupIdentifier { return name }
+            guard (self is UIControl && !(self is UIDatePicker)) || self is UIScrollView else { return nil }
+            return "<\(NSStringFromClass(type(of: self))): \(Unmanaged.passUnretained(self).toOpaque())>"
+        }
         set { focusValues.groupIdentifier = newValue }
     }
 
@@ -30,8 +41,10 @@ extension UIView {
     }
 
     /// Whether the view hands focus on to the items inside it.
+    ///
+    /// QUIRK: always for a text field and a text view; observed on Mac Catalyst 27.0, pinned by runFocusValueTests.
     @objc var focusItemDeferralMode: UIFocusItemDeferralMode {
-        get { focusValues.deferralMode }
+        get { focusValues.deferralMode ?? (self is UITextField || self is UITextView ? .always : .automatic) }
         set { focusValues.deferralMode = newValue }
     }
 
@@ -47,9 +60,9 @@ extension UIView {
     /// The view holds its own focus items.
     @objc var focusItemContainer: (any UIFocusItemContainer)? { self }
 
-    /// Asks the view's focus system for an update from the view.
+    /// Asks for an update from the view, which counts only while the focused item is in it.
     @objc func setNeedsFocusUpdate() {
-        UIFocusSystem.__focusSystem(for: self)?.requestFocusUpdate(to: self)
+        UIFocusSystem.updateNeeded(by: self)
     }
 
     /// Carries out the update the view's focus system was asked for.
@@ -64,9 +77,10 @@ extension UIView {
     @objc(didUpdateFocusInContext:withAnimationCoordinator:) func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {}
 
     /// QUIRK: a view reports itself transparent to focus, whether or not it
-    /// can be focused; observed through -[UIView isTransparentFocusItem] on
-    /// Mac Catalyst 27.0, pinned by runInteractionTests.
-    @objc var isTransparentFocusItem: Bool { true }
+    /// can be focused, except a text view, a table and a collection view; observed
+    /// through -[UIView isTransparentFocusItem] on Mac Catalyst 27.0, pinned by
+    /// runInteractionTests and runFocusValueTests.
+    @objc var isTransparentFocusItem: Bool { !(self is UITextView || self is UITableView || self is UICollectionView) }
 
     /// The view is the space its subviews' frames are in.
     @objc var coordinateSpace: any UICoordinateSpace { self }
@@ -94,7 +108,7 @@ final class ViewFocusValues {
     var groupIdentifier: String?
     var groupPriority = UIFocusGroupPriority(rawValue: 0)
     var effect: UIFocusEffect?
-    var deferralMode = UIFocusItemDeferralMode.automatic
+    var deferralMode: UIFocusItemDeferralMode?
 }
 
 private nonisolated(unsafe) var viewFocusKey: UInt8 = 0
