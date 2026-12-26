@@ -4,7 +4,7 @@ import UIKitPrivate
 // Find and replace. A find interaction begins a session from its delegate
 // when the navigator is shown; a text searching session asks its searchable
 // object for matches through an aggregator, marks them, and moves the
-// highlight between them. No find bar is drawn here.
+// highlight between them. The find bar is in FindBar.swift.
 
 @objc @implementation
 extension UITextSearchOptions {
@@ -219,12 +219,13 @@ extension UIFindInteraction {
         set {
             findRecord.searchText = newValue
             if let session = findRecord.session { session.performSearch(query: newValue ?? "", options: nil) }
+            findRecord.bar?.update()
         }
     }
 
     @objc var replacementText: String? {
         get { findRecord.replacementText }
-        set { findRecord.replacementText = newValue }
+        set { findRecord.replacementText = newValue; findRecord.bar?.update() }
     }
 
     @objc var optionsMenuProvider: (([UIMenuElement]) -> UIMenu?)? {
@@ -236,6 +237,7 @@ extension UIFindInteraction {
     /// Catalyst 27.0, pinned by TextInputTests.
     @objc(presentFindNavigatorShowingReplace:) func presentFindNavigator(showingReplace: Bool) {
         findRecord.showingReplace = showingReplace
+        defer { showFindBar() }
         guard findRecord.session == nil, let view = findRecord.view, let delegate,
               let session = delegate.findInteraction(self, sessionFor: view) else { return }
         findRecord.session = session
@@ -246,6 +248,8 @@ extension UIFindInteraction {
     @objc func dismissFindNavigator() {
         guard let session = findRecord.session else { return }
         findRecord.session = nil
+        findRecord.bar?.close()
+        findRecord.bar = nil
         session.invalidateFoundResults()
         delegate?.findInteraction?(self, didEnd: session)
     }
@@ -253,15 +257,38 @@ extension UIFindInteraction {
     @objc func findNext() {
         if findRecord.session == nil { presentFindNavigator(showingReplace: false) }
         findRecord.session?.highlightNextResult(in: .forward)
+        updateResultCount()
     }
 
     @objc func findPrevious() {
         if findRecord.session == nil { presentFindNavigator(showingReplace: false) }
         findRecord.session?.highlightNextResult(in: .backward)
+        updateResultCount()
     }
 
-    /// The count is shown by the find bar, which is not drawn here.
-    @objc func updateResultCount() {}
+    /// Shows the session's count in the find bar again.
+    @objc func updateResultCount() { findRecord.bar?.update() }
+
+    /// Shows the find bar at the foot of a view that is in a window, or changes the one that shows.
+    @nonobjc final func showFindBar() {
+        guard findRecord.session != nil, let view = findRecord.view, view.window != nil else { return }
+        if findRecord.bar == nil { findRecord.bar = FindBar(interaction: self) }
+        findRecord.bar?.open(over: view, replacing: findRecord.showingReplace)
+    }
+
+    /// The view went to another superview or window: the bar goes with it, out of the window too.
+    /// QUIRK: the navigator stays visible, and its session active, while the view is out of the window; observed on Mac
+    /// Catalyst 27.0, pinned by runFindBarMoveTests.
+    @nonobjc final func viewMoved() {
+        guard let view = findRecord.view, view.window != nil else {
+            findRecord.bar?.close()
+            return
+        }
+        guard findRecord.session != nil else { return }
+        guard let bar = findRecord.bar else { return showFindBar() }
+        bar.place(over: view)
+        bar.update()
+    }
 }
 
 /// An interaction's state, in an object of its own.
@@ -272,4 +299,9 @@ final class FindInteractionRecord {
     var replacementText: String?
     var optionsMenuProvider: (([UIMenuElement]) -> UIMenu?)?
     var showingReplace = false
+    /// What the find bar's options say, which a search the program starts does not use.
+    var ignoresCase = true
+    var wholeWords = false
+    /// The bar, while the navigator shows in a window.
+    var bar: FindBar?
 }
