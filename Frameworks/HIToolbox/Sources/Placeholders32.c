@@ -279,56 +279,41 @@ OSStatus (HIToolbarSetDelegate)(HIToolbarRef inToolbar, HIObjectRef inDelegate) 
 OSStatus (HIToolbarSetDisplayMode)(HIToolbarRef inToolbar, HIToolbarDisplayMode inDisplayMode) { return unimplemented; }
 OSStatus (HIToolbarSetDisplaySize)(HIToolbarRef inToolbar, HIToolbarDisplaySize inSize) { return unimplemented; }
 OSStatus (HIToolbarSetItemsWithIdentifiers)(HIToolbarRef inToolbar, CFArrayRef inArray) { return unimplemented; }
-OSStatus (HIViewAddSubview)(HIViewRef inParent, HIViewRef inNewChild) { return unimplemented; }
 OSStatus (HIViewAdvanceFocus)(HIViewRef inRootForFocus, EventModifiers inModifiers) { return unimplemented; }
 OSStatus (HIViewAdvanceFocusWithOptions)(HIViewRef inRootForFocus, UInt32 inModifiers, OptionBits inOptions) { return unimplemented; }
 OSStatus (HIViewApplyLayout)(HIViewRef inView) { return unimplemented; }
 OSStatus (HIViewChangeFeatures)(HIViewRef inView, HIViewFeatures inFeaturesToSet, HIViewFeatures inFeaturesToClear) { return unimplemented; }
 OSStatus (HIViewChangeTrackingArea)(HIViewTrackingAreaRef inArea, HIShapeRef inShape) { return unimplemented; }
 OSStatus (HIViewClick)(HIViewRef inView, EventRef inEvent) { return unimplemented; }
-OSStatus (HIViewConvertPoint)(HIPoint *ioPoint, HIViewRef inSourceView, HIViewRef inDestView) { return unimplemented; }
-OSStatus (HIViewConvertRect)(HIRect *ioRect, HIViewRef inSourceView, HIViewRef inDestView) { return unimplemented; }
-OSStatus (HIViewConvertRegion)(RgnHandle ioRgn, HIViewRef inSourceView, HIViewRef inDestView) { return unimplemented; }
 OSStatus (HIViewCopyImageContentWithSize)(HIViewRef inView, HIViewPartCode inPart, ByteCount inContentSize, HIViewContentInfo *outContent) { return unimplemented; }
 OSStatus (HIViewCopyShape)(HIViewRef inView, HIViewPartCode inPart, HIShapeRef *outShape) { return unimplemented; }
 OSStatus (HIViewCreateOffscreenImage)(HIViewRef inView, OptionBits inOptions, HIRect *outFrame, CGImageRef *outImage) { return unimplemented; }
 OSStatus (HIViewDisposeTrackingArea)(HIViewTrackingAreaRef inArea) { return unimplemented; }
 OSStatus (HIViewDrawCGImage)(CGContextRef inContext, const HIRect *inBounds, CGImageRef inImage) { return unimplemented; }
 OSStatus (HIViewFlashDirtyArea)(WindowRef inWindow) { return unimplemented; }
-OSStatus (HIViewGetBounds)(HIViewRef inView, HIRect *outRect) { return unimplemented; }
 OSStatus (HIViewGetFeatures)(HIViewRef inView, HIViewFeatures *outFeatures) { return unimplemented; }
 OSStatus (HIViewGetFocus)(WindowRef inWindow, HIViewRef *outView, HIViewPartCode *outPart) { return unimplemented; }
-OSStatus (HIViewGetFrame)(HIViewRef inView, HIRect *outRect) { return unimplemented; }
 OSStatus (HIViewGetLayoutInfo)(HIViewRef inView, HILayoutInfo *outLayoutInfo) { return unimplemented; }
 Boolean (HIViewGetNeedsDisplay)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
 OSStatus (HIViewGetOptimalBounds)(HIViewRef inView, HIRect *outBounds, CGFloat *outBaseLineOffset) { return unimplemented; }
-OSStatus (HIViewGetPartHit)(HIViewRef inView, const HIPoint *inPoint, HIViewPartCode *outPart) { return unimplemented; }
-HIViewRef (HIViewGetRoot)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
 OSStatus (HIViewGetSizeConstraints)(HIViewRef inView, HISize *outMinSize, HISize *outMaxSize) { return unimplemented; }
-OSStatus (HIViewGetSubviewHit)(HIViewRef inView, const HIPoint *inPoint, Boolean inDeep, HIViewRef *outView) { return unimplemented; }
 OSStatus (HIViewGetThemeTextInfo)(HIViewRef inView, HIViewPartCode inPart, UInt32 inVersion, HIThemeTextInfo *outTextInfo) { return unimplemented; }
 OSStatus (HIViewGetTrackingAreaID)(HIViewTrackingAreaRef inArea, HIViewTrackingAreaID *outID) { return unimplemented; }
 OSStatus (HIViewGetViewForMouseEvent)(HIViewRef inView, EventRef inEvent, HIViewRef *outView) { return unimplemented; }
-Boolean (HIViewIsCompositingEnabled)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
 Boolean (HIViewIsDrawingEnabled)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
 Boolean (HIViewIsLayoutActive)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
 Boolean (HIViewIsLayoutLatentlyActive)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIViewMoveBy)(HIViewRef inView, CGFloat inDX, CGFloat inDY) { return unimplemented; }
 OSStatus (HIViewNewTrackingArea)(HIViewRef inView, HIShapeRef inShape, HIViewTrackingAreaID inID, HIViewTrackingAreaRef *outRef) { return unimplemented; }
-OSStatus (HIViewPlaceInSuperviewAt)(HIViewRef inView, CGFloat inX, CGFloat inY) { return unimplemented; }
 OSStatus (HIViewRegionChanged)(HIViewRef inView, HIViewPartCode inRegionCode) { return unimplemented; }
 void (HIViewReleaseImageContent)(HIViewContentInfo *ioContent) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIViewRemoveFromSuperview)(HIViewRef inView) { return unimplemented; }
 OSStatus (HIViewRender)(HIViewRef inView) { return unimplemented; }
 OSStatus (HIViewReshapeStructure)(HIViewRef inView) { return unimplemented; }
 OSStatus (HIViewResumeLayout)(HIViewRef inView) { return unimplemented; }
 void (HIViewRetainImageContent)(const HIViewContentInfo *inContent) { HIToolboxPlaceholder(__func__); }
 OSStatus (HIViewScrollRect)(HIViewRef inView, const HIRect *inRect, CGFloat inDX, CGFloat inDY) { return unimplemented; }
-OSStatus (HIViewSetBoundsOrigin)(HIViewRef inView, CGFloat inX, CGFloat inY) { return unimplemented; }
 OSStatus (HIViewSetDrawingEnabled)(HIViewRef inView, Boolean inEnabled) { return unimplemented; }
 OSStatus (HIViewSetFirstSubViewFocus)(HIViewRef inParent, HIViewRef inSubView) { return unimplemented; }
 OSStatus (HIViewSetFocus)(HIViewRef inView, HIViewPartCode inPart, OptionBits inOptions) { return unimplemented; }
-OSStatus (HIViewSetFrame)(HIViewRef inView, const HIRect *inRect) { return unimplemented; }
 OSStatus (HIViewSetImageContent)(HIViewRef inView, HIViewPartCode inPart, const HIViewContentInfo *inContent) { return unimplemented; }
 OSStatus (HIViewSetLayoutInfo)(HIViewRef inView, const HILayoutInfo *inLayoutInfo) { return unimplemented; }
 OSStatus (HIViewSetNeedsDisplay)(HIViewRef inView, Boolean inNeedsDisplay) { return unimplemented; }
@@ -342,7 +327,6 @@ OSStatus (HIViewSetTextHorizontalFlush)(HIViewRef inView, HIViewPartCode inPart,
 OSStatus (HIViewSetTextTruncation)(HIViewRef inView, HIViewPartCode inPart, HIThemeTextTruncation inTrunc) { return unimplemented; }
 OSStatus (HIViewSetTextVerticalFlush)(HIViewRef inView, HIViewPartCode inPart, HIThemeTextVerticalFlush inVFlush) { return unimplemented; }
 OSStatus (HIViewSetUpTextColor)(HIViewRef inView, CGContextRef inContext) { return unimplemented; }
-OSStatus (HIViewSetZOrder)(HIViewRef inView, HIViewZOrderOp inOp, HIViewRef inOther) { return unimplemented; }
 Boolean (HIViewShowsFocus)(HIViewRef inView, HIViewPartCode inPart) { HIToolboxPlaceholder(__func__); }
 OSStatus (HIViewSimulateClick)(HIViewRef inView, HIViewPartCode inPartToClick, UInt32 inModifiers, HIViewPartCode *outPartClicked) { return unimplemented; }
 OSStatus (HIViewSuspendLayout)(HIViewRef inView) { return unimplemented; }
