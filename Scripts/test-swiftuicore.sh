@@ -6,6 +6,10 @@
 # - SwiftUICore links nothing that is over it (UIKit, AppKit, SwiftUI), and
 #   leaves no symbol for the loader to find in whatever is loaded;
 # - no symbol or Objective-C class is defined in both;
+# - on iOS and Mac Catalyst SwiftUI re-exports UIKit, as the SDK's does,
+#   defines none of the symbols of UITraitBridgedEnvironmentKey, which UIKit
+#   declares, and does not link itself; and SwiftUICore has the symbols this
+#   repository's UIKit binds (Frameworks/UIKit/Tests/ABI/swiftuicore-symbols.txt);
 # - a program compiled against SwiftUICore's interface and linked to it alone
 #   (Frameworks/SwiftUICore/Tests/CoreClient.swift) names it and nothing over
 #   it, for every target. On a Mac's targets the machine can run, it starts
@@ -13,7 +17,12 @@
 #   needs it;
 # - on those targets a program that hosts a view, built against the SDK as an
 #   app is (Frameworks/SwiftUI/Tests/HostedView.swift), measures and lays it
-#   out. It runs in the layout Scripts/stage-swiftui-for-mac.sh makes.
+#   out. It runs in the layout Scripts/stage-swiftui-for-mac.sh makes;
+# - on Mac Catalyst a program with an environment key bridged to a trait
+#   (Frameworks/SwiftUI/Tests/BridgedTrait.swift) finds the protocol and gets
+#   its values both ways, built for a system before 26.0, which looks for the
+#   protocol in SwiftUI, and for 26.0, which looks in UIKit. The UIKit is the
+#   system's: the one built here is tested by Scripts/test-uikit-headers.sh.
 # Each program runs with the system's libraries first, which checks the
 # expectations.
 #
@@ -37,12 +46,13 @@ failures=0
 fail() { echo "FAIL: $*"; failures=$((failures + 1)); }
 
 stub_name() { awk '/^install-name:/ { gsub(/\047/, "", $2); print $2; exit }' "$1"; }
+reexports() { otool -l "$1" | awk '/cmd LC_REEXPORT_DYLIB/ { getline; getline; print $2 }'; }
 image_name() { otool -D "$1" | tail -1; }
 core_name=$(stub_name "$sdk/System/Library/Frameworks/SwiftUICore.framework/SwiftUICore.tbd")
 ui_name=$(stub_name "${support:-$sdk}/System/Library/Frameworks/SwiftUI.framework/SwiftUI.tbd")
 [ "$(image_name "$core")" = "$core_name" ] || fail "SwiftUICore's install name is $(image_name "$core"), not $core_name"
 [ "$(image_name "$ui")" = "$ui_name" ] || fail "SwiftUI's install name is $(image_name "$ui"), not $ui_name"
-otool -l "$ui" | awk '/cmd LC_REEXPORT_DYLIB/ { getline; getline; print $2 }' | grep -qxF "$core_name" || fail "SwiftUI does not re-export $core_name"
+reexports "$ui" | grep -qxF "$core_name" || fail "SwiftUI does not re-export $core_name"
 
 over=$(otool -L "$core" | tail -n +2 | grep -E '/(UIKit|UIKitCore|AppKit|SwiftUI)\.framework/' || true)
 [ -z "$over" ] || fail "SwiftUICore links what is over it: $over"
@@ -55,6 +65,17 @@ defined "$core" > "$work/core"
 defined "$ui" > "$work/ui"
 comm -12 "$work/core" "$work/ui" > "$work/both"
 [ ! -s "$work/both" ] || fail "$(wc -l < "$work/both" | tr -d ' ') symbols are defined in both, $(head -5 "$work/both" | tr '\n' ' ')among them"
+case $target in
+*-macos*) ;;
+*)
+    kit_name=$(stub_name "${support:-$sdk}/System/Library/Frameworks/UIKit.framework/UIKit.tbd")
+    reexports "$ui" | grep -qxF "$kit_name" || fail "SwiftUI does not re-export $kit_name"
+    ! otool -L "$ui" | tail -n +3 | awk '{ print $1 }' | grep -qxF "$ui_name" || fail "SwiftUI links itself"
+    bridged=$(grep -E '^_[$]s7SwiftUI28UITraitBridgedEnvironmentKey(Mp|TL|P.*T[bjq])$' "$work/ui" "$work/core" || true)
+    [ -z "$bridged" ] || fail "UITraitBridgedEnvironmentKey, which is UIKit's, is defined here: $bridged"
+    missing=$(grep -v '^#' Frameworks/UIKit/Tests/ABI/swiftuicore-symbols.txt | sort -u | comm -23 - "$work/core")
+    [ -z "$missing" ] || fail "SwiftUICore does not have what UIKit binds from it: $missing" ;;
+esac
 echo "SwiftUICore defines $(wc -l < "$work/core" | tr -d ' ') symbols and SwiftUI $(wc -l < "$work/ui" | tr -d ' ')"
 
 flags=(-target "$target" -sdk "$sdk" -swift-version 5)
@@ -88,6 +109,17 @@ else
     "$work/HostedView" || fail "the program that hosts a view, with the system's"
     echo "with this repository's:"
     run "$work/stage" HostedView || fail "the program that hosts a view"
+
+    if [ -n "$support" ]; then
+        cp Frameworks/SwiftUI/Tests/BridgedTrait.swift "$work/main.swift"
+        for version in 18.0 26.0; do
+            darwin_swiftc macosx -target "${target%%-*}-apple-ios$version-macabi" "${flags[@]:2}" "$work/main.swift" -o "$work/BridgedTrait-$version"
+            echo "the program with a bridged key, built for $version, with the system's:"
+            "$work/BridgedTrait-$version" || fail "the program with a bridged key, built for $version, with the system's"
+            echo "with this repository's:"
+            run "$work/stage" "BridgedTrait-$version" || fail "the program with a bridged key, built for $version"
+        done
+    fi
 fi
 [ "$failures" -eq 0 ] || exit 1
 echo ok
