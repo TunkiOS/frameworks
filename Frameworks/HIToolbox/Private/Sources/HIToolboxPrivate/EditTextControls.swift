@@ -100,7 +100,7 @@ public extension ControlModel {
 
     /// Whether the control can be typed into now.
     var takesKeys: Bool {
-        control.isEditText && control.isVisibleInHierarchy && control.isActiveInHierarchy && control.isEnabled
+        control.isEditText && isLive
     }
 
     /// HandleControlKey's work once the key filter let the key by: the part
