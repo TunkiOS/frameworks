@@ -96,8 +96,9 @@ Rosetta, and reaches the other targets:
   `DYLD_ROOT_PATH` set to the simulator SDK it stops with `dyld_sim file
   could not be opened` (the SDK has stubs and no loader; `dyld_sim` comes
   with a runtime); and `simctl` can create no device to spawn it in.
-- **`Scripts/test-uikit-abi.sh <target>`** compares the build with the SDK's
-  declarations and exports and fails on a difference that
+- **`Scripts/test-uikit-abi.sh <target>`** checks what the build links of
+  SwiftUI's libraries, compares it with the SDK's declarations and exports,
+  and fails on a difference that
   `Tests/ABI/known-gaps-ios.txt` or `known-gaps-maccatalyst.txt` does not
   list. The iOS comparison shows what the Mac Catalyst one cannot: what the
   SDK makes unavailable on Mac Catalyst is absent from its reference there.
@@ -120,6 +121,8 @@ What the library must keep to:
   CoreMotion are listed too, for the body protocols `UIView` adopts
   (`CLBodyIdentifiable` and `CMBodyIdentifiable`, in
   `Sources/UIViewBodyIdentifiable.m`); only their headers are used.
+- SwiftUICore, which UIKit is over as well, is the SDK's at build time, for
+  one protocol: see "`UITraitBridgedEnvironmentKey`" below.
 
 ## Present
 
@@ -1184,9 +1187,8 @@ orientation and scale, as the system's does on Mac Catalyst 27.0
 (`Tests/CoreImageTests.swift`).
 
 Against the SDK's declarations (`Scripts/test-uikit-abi.sh`), what is left is
-the same on Mac Catalyst arm64 and on iOS arm64: 7 differences, which are 2
-missing declarations and their 2 symbols, and 3 Swift declarations of
-`UITraitBridgedEnvironmentKey`, which needs SwiftUI. No declaration differs.
+the same on Mac Catalyst arm64 and on iOS arm64: 4 differences, which are 2
+missing declarations and their 2 symbols. No declaration differs.
 All are listed in `Tests/ABI/known-gaps-<platform>.txt` and here:
 
 - Missing symbols: the two constants below. The 58 initializing entry points no
@@ -1619,18 +1621,14 @@ UIKit on Mac Catalyst as well, and pass there.
 
 Left out of the interface:
 
-- The 61 symbols that need SwiftUI, which are the ones the SDK's UIKit
-  exports under SwiftUI's name: `UITraitBridgedEnvironmentKey` (7 symbols),
-  which refines `SwiftUICore.EnvironmentKey`, and 54 in extensions of
-  SwiftUI's types (`ColorScheme`, `DynamicTypeSize`, `LayoutDirection`,
+- 54 symbols that need SwiftUI, of the 61 the SDK's UIKit exports under
+  SwiftUI's name. The other 7 are `UITraitBridgedEnvironmentKey`'s, which is
+  declared (see below). These are in extensions of SwiftUI's types (`ColorScheme`, `DynamicTypeSize`, `LayoutDirection`,
   `Transaction`, `Animation.uiViewAnimation`, `Color(_uiColor:)`,
   `EnvironmentValues` bridged keys, six keys' conformances to the protocol
   and others). A further 182 exports belong to types the interface does not
   declare (`UIHostingViewBase`, `UICorePlatformViewHost` and the like) and
-  have SwiftUI's types in their signatures; they are not written either. The
-  protocol needs only
-  SwiftUICore's `EnvironmentKey`, which is in a library under UIKit; UIKit is
-  not built over that library yet: see "`UITraitBridgedEnvironmentKey`" below.
+  have SwiftUI's types in their signatures; they are not written either.
 - `UINavigationItemRenameDelegate` and `UINavigationItem.renameDelegate` are
   Swift declarations here, so the Objective-C protocol and property are
   refined for Swift in `UINavigationItem.h`, as the SDK hides them from Swift.
@@ -2137,9 +2135,8 @@ Declarations reported missing:
 
 - `UIPasteboardOptionConcealed` and
   `UIWindowSceneSessionRoleCameraCaptureAccessory` (see "Missing").
-The comparison for Mac Catalyst reports these two, their two exports and the
-three Swift declarations of `UITraitBridgedEnvironmentKey`, seven differences
-in all (`Tests/ABI/known-gaps-maccatalyst.txt`). It could not be run for a
+The comparison for Mac Catalyst reports these two and their two exports, four
+differences in all (`Tests/ABI/known-gaps-maccatalyst.txt`). It could not be run for a
 time: `swift-symbolgraph-extract` did not finish on a UIKit that imports this
 repository's AppKit. AppKit's headers named enumerations of its own
 (`NSTextTabType`, `NSLayoutConstraintOrientation`, `NSSpellingState`,
@@ -2183,10 +2180,7 @@ a system header after its file (`c:UIEdgeInsets.h@F@UIEdgeInsetsMake`), and
 `Scripts/check-framework-abi.sh` puts those in the SDK's form before it
 compares, so their availability and types are checked like any other's.
 
-Swift declarations reported missing or changed: 3, from 203. They are the
-`UITraitBridgedEnvironmentKey` protocol and its two requirements, which need
-SwiftUICore's `EnvironmentKey`; UIKit is not built over SwiftUICore yet, so
-the protocol is not written: see "`UITraitBridgedEnvironmentKey`" below.
+Swift declarations reported missing or changed: none, from 203.
 
 `Scripts/check-framework-abi.sh` lists 80 more apart, each under a rule that
 `Scripts/abi-inventory` describes and tests (`abi/swiftdecls.py`). A rule reads
@@ -2253,68 +2247,53 @@ threads at once. The diffable data sources print `@MainActor
 
 ## `UITraitBridgedEnvironmentKey`
 
-The SDK's UIKit declares the protocol, refining `SwiftUICore.EnvironmentKey`
-and marked as originally SwiftUI's (iOS and tvOS 26.0). Its `UIKit.tbd`
-lists seven symbols for it under SwiftUI's name
-(`$s7SwiftUI28UITraitBridgedEnvironmentKey…`: the protocol descriptor, the
-base conformance descriptor, the requirements' base descriptor, and a method
-descriptor and a dispatch thunk for each requirement), each with a
-`$ld$previous` entry that sends programs built for a system before 26.0 to
-SwiftUI's install name instead. `SwiftUI.tbd` lists none of the seven:
-SwiftUI's interface has a type alias to UIKit's protocol, and SwiftUI
-re-exports UIKit and SwiftUICore.
+`Sources/Overlay/TraitBridging.swift` declares the protocol as the SDK's UIKit
+does: it refines `SwiftUICore.EnvironmentKey` and is marked as originally
+SwiftUI's (iOS and tvOS 26.0). So UIKit links SwiftUICore, and every program
+that loads UIKit loads that library too, as on the system.
 
-Here the protocol is declared by the vendored SwiftUI
-(`Frameworks/SwiftUI/Sources/SwiftUI/Data/Environment/Environment+UITraitKey.swift`),
-and `SwiftUI.framework` exports the same seven names. A program built for a
-system before 26.0 binds them there, as the SDK tells it to. One built for
-26.0 or later binds them to UIKit, which does not have them.
+- **What it exports.** The seven symbols the SDK's stub lists, under SwiftUI's
+  name (`$s7SwiftUI28UITraitBridgedEnvironmentKey…`: the protocol descriptor,
+  the base conformance descriptor, the requirements' base descriptor, and a
+  method descriptor and a dispatch thunk for each requirement). Each has the
+  stub's `$ld$previous` entry too, which the linker reads: it binds a program
+  built for a system before 26.0 to SwiftUI's install name instead.
+  `PreviousInstallNames.json` gives the compiler that name, by way of
+  `swiftc-flags`.
+- **What SwiftUI has.** A type alias to the protocol and none of the symbols.
+  It re-exports UIKit, so a program that looks for them in SwiftUI finds them
+  here (`Frameworks/SwiftUI/README.md`).
+- **What it is built with.** The SDK's SwiftUICore, its interface and its stub,
+  as for any framework of the system's: the library with that install name is
+  found at run time. Nothing of SwiftUI is built for it. The compiler refuses
+  the import in a source file, since the SDK's interface says that the module
+  is a part of SwiftUI, so `Scripts/build-implemented-framework.sh` reads it
+  from a copy that does not say so, for the modules named in `SDKInterfaces`;
+  the stub names UIKit among the libraries that may link it. The SwiftPM
+  targets leave the overlay out, and need none of this.
+- **What it needs of SwiftUICore.** One symbol, `EnvironmentKey`'s protocol
+  descriptor. `Tests/ABI/swiftuicore-symbols.txt` lists what UIKit binds:
+  `Scripts/test-uikit-abi.sh` fails when that changes, or when UIKit links
+  SwiftUI, and `Scripts/test-swiftuicore.sh` looks for each symbol in this
+  repository's SwiftUICore.
 
-Nothing keeps UIKit from declaring it any more. `EnvironmentKey` is in
-SwiftUICore.framework, which `Scripts/build-swiftui.sh` links as a library of
-its own at the SDK's install name, and SwiftUI re-exports it. That library
-links no UIKit, on any target: seven text classes and constants it uses come
-from this repository's UIFoundation, and `NSTextEncapsulation` and its
-attribute's name are looked up when a text needs them (on macOS 27.0 and Mac
-Catalyst 27.0 Core Text has both; the SDK's stubs list them for CoreText,
-AppKit and UIKitCore). `Scripts/test-swiftuicore.sh` checks it, and that a
-program linked to SwiftUICore alone starts without UIKit or SwiftUI.
-SwiftUI's own library imports 256 symbols from UIKit on Mac Catalyst and 262
-on iOS.
+`Tests/SwiftUICore/TraitBridging.swift` is a program with a key of its own that
+writes and reads a trait through the protocol. `Scripts/test-uikit-headers.sh`
+runs it on Mac Catalyst over the system's UIKit and then over this one, with
+the system's SwiftUICore for both. `Frameworks/SwiftUI/Tests/BridgedTrait.swift`
+adds the environment and hosted views, over the system's UIKit. The three
+frameworks of this repository have not been run together: SwiftUI binds 22
+names of UIKit that only the system has (`_UIUpdateSequence…` and the like).
 
-What is left, tried outside the repository with Xcode's 27.3 SDKs for Mac
-Catalyst:
+Not placed as the SDK has them are six keys' conformances to the protocol, which
+its UIKit exports (four of them on iOS, without `ReduceDesktopTintingKey` and
+`MaxAllowedSystemUIContentHeadroomKey`):
 
-1. **UIKit declares the protocol.** A module named UIKit that declares it with
-   the SDK's attributes compiles against `SwiftUICore.framework`'s interface,
-   exports exactly the seven names and takes SwiftUICore's load command and
-   nothing of SwiftUI's. UIKit has to be built after SwiftUICore then (a debug
-   build of the whole SwiftUI stack took 10 to 12 minutes for each target on
-   the machine that tried it), and every program that loads UIKit loads
-   SwiftUICore too, as on the system.
-2. **The six keys' conformances** (twelve symbols). `AppearsActiveKey` and
-   `TypesettingConfigurationKey` are in SwiftUICore, and their conformances
-   got the SDK's four names. Both are `package` types, so that part has to be
-   compiled in SwiftUI's package against its Swift module, not the interface.
-   `ReduceDesktopTintingKey` is private to its file in SwiftUICore.
-   `ToolbarSystemVerticalBarEdgeKey`, `ToolbarVerticalBarEdgeInternalKey` and
-   `MaxAllowedSystemUIContentHeadroomKey` are not written. iOS has four of the
-   six keys: not `ReduceDesktopTintingKey` or
-   `MaxAllowedSystemUIContentHeadroomKey`.
-3. **SwiftUI has a type alias to it.** SwiftUI compiles with the alias when
-   `Scripts/build-swiftui.sh` leaves the protocol in its copy of the SDK's
-   UIKit interface, and that interface is built against
-   `SwiftUICore.framework`'s: built against the package's module it stops at
-   the C modules that one needs.
-4. **SwiftUI linked for a system before 26.0.** The linker stops with a trap,
-   not an error: the `$ld$previous` entries send the protocol's descriptor to
-   SwiftUI's install name, which is the library being linked. Linked under
-   another name and renamed afterwards, as SwiftUICore is for Mac Catalyst,
-   SwiftUI gets a load command for itself, and it loads on Mac Catalyst 27.0
-   when it re-exports UIKit, as the SDK's does: the loader finds the
-   descriptor through that. For 26.0 or later it links as it is, and binds
-   the descriptor to UIKit.
-
-Until UIKit and SwiftUI change together, the protocol stays where it is: with
-the alias and without UIKit's declaration nothing would define the seven
-symbols.
+- `AppearsActiveKey` and `TypesettingConfigurationKey` are `package` types of
+  SwiftUICore. UIKit could name them only if it were compiled into SwiftUI's
+  package, against its module and not its interface, and no framework here is
+  built on another's private module. The second conforms in SwiftUI, where it
+  did before; what the first does is written where SwiftUI makes the traits.
+- `ReduceDesktopTintingKey` is private to its file in SwiftUICore.
+- `ToolbarSystemVerticalBarEdgeKey`, `ToolbarVerticalBarEdgeInternalKey` and
+  `MaxAllowedSystemUIContentHeadroomKey` are not written.
