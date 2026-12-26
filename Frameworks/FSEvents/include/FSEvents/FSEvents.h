@@ -1,4 +1,6 @@
-#pragma once
+// The SDK's CoreServices includes this header by its name and then has one of its own: the guard they share keeps the second one out.
+#ifndef __FSEVENTS__
+#define __FSEVENTS__
 #include <os/availability.h>
 #include <CoreFoundation/CFRunLoop.h>
 #include <CoreFoundation/CFUUID.h>
@@ -105,4 +107,6 @@ extern Boolean FSEventStreamSetExclusionPaths(FSEventStreamRef _Nonnull streamRe
 
 #ifdef __cplusplus
 }
+#endif
+
 #endif
