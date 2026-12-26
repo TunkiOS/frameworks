@@ -79,6 +79,8 @@ it under qemu.
   its file closes. The program's own resources are its bundle's, the shared file named
   for the executable and the localized one, opened as one map the first time any is
   asked for.
+- **Collection Manager** (42 functions) and the pointers for callback functions (83):
+  the sources of the library for Apple platforms, linked into `Sources32`.
 - Not written yet: opening resource files by `FSRef`, `FSSpec` or path
   (`FSOpenResFile`, `HOpenResFile` and the rest), writing resources, and the rest of
   CarbonCore.
