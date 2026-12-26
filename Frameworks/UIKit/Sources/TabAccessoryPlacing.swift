@@ -36,7 +36,7 @@ final class TabAccessoryHost: UIView {
     func tell(_ environment: UITabAccessory.Environment) {
         guard told != environment.rawValue else { return }
         told = environment.rawValue
-        traitOverrides.tabAccessoryEnvironment = environment
+        __traitOverrides.tabAccessoryEnvironment = environment
     }
 }
 
@@ -57,7 +57,7 @@ final class TabContentGuide {
     /// Puts the guide inside insets of the view; its frame is right at once, before the next layout.
     func place(_ insets: UIEdgeInsets, in bounds: CGRect) {
         for (side, inset) in zip(sides, [insets.top, insets.left, insets.bottom, insets.right]) where side.constant != inset { side.constant = inset }
-        guide.solvedFrame = bounds.inset(by: insets)
+        guide.solvedFrame = bounds.inside(insets)
     }
 }
 
