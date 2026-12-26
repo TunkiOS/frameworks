@@ -142,11 +142,18 @@ enum GestureEngine {
                 share[key, default: []].append(touch)
             }
         }
+        // All have their new touches before the first hears of them: one without any would be left out of the gesture if
+        // what the first does ends some other recognizer, and could then not be failed by it.
+        if phase == .began {
+            for recognizer in order {
+                let known = recognizer.record.touches
+                recognizer.record.touches.append(contentsOf: (share[ObjectIdentifier(recognizer)] ?? []).filter { touch in !known.contains { $0 === touch } })
+            }
+        }
         for recognizer in order {
             recognizer.record.lastModifiers = event.modifierFlags
             recognizer.record.lastButtons = event.buttonMask
             let own = share[ObjectIdentifier(recognizer)] ?? []
-            if phase == .began { recognizer.record.touches.append(contentsOf: own.filter { touch in !recognizer.record.touches.contains { $0 === touch } }) }
             let set = Set(own)
             if !recognizer.record.touches.isEmpty { recognizer.record.lastCentroid = recognizer.location(in: nil) }
             switch phase {
