@@ -5,12 +5,14 @@
 # Swift gives for the names it must not see are the same. Frameworks/UIKit/Tests/Headers/Diagnostics/*.m are
 # Objective-C files type-checked against each with clang's -verify, for what Objective-C alone can tell apart:
 # they mark a diagnostic of Mac Catalyst with catalyst-error and one of iOS with ios-error.
+# Frameworks/UIKit/Tests/SwiftUICore/*.swift are Swift programs that use what UIKit has over SwiftUICore's types.
+# They are linked to that library too, the SDK's, and are run over both UIKits as the Objective-C ones are.
 #
 # Usage: [FRAMEWORK_TEST_TARGET=<triple>] Scripts/test-uikit-headers.sh
 #   FRAMEWORK_TEST_TARGET checks another target, in a directory of its own: Mac Catalyst for the other
 #   architecture of this Mac (x86_64-apple-ios18.0-macabi runs under Rosetta), iOS (arm64-apple-ios18.0) or its
 #   simulator (x86_64-apple-ios18.0-simulator). The Swift files are type-checked the same way for each. The
-#   Objective-C programs are compiled and linked against both, and run only where this Mac can run them, which
+#   programs are compiled and linked against both, and run only where this Mac can run them, which
 #   it cannot for iOS; those for the simulator run where FRAMEWORK_TEST_SIMULATOR names a booted device of
 #   `xcrun simctl`. A Swift file marks a diagnostic that only one platform gives with a prefix: expected-catalyst-error
 #   on Mac Catalyst, expected-ios-error on iOS and its simulator (and so for warnings and notes).
@@ -99,6 +101,25 @@ for source in Frameworks/UIKit/Tests/Headers/*.m; do
         -framework UIKit -framework Foundation -o "$out/programs/${name}SDK"
     darwin_clang "$platform" "${clang_common[@]}" -F "$out" "$source" \
         -framework UIKit -framework Foundation -Xlinker -rpath -Xlinker "$PWD/$out" -o "$out/programs/$name"
+    echo "$name, over the system's UIKit:"
+    run_program "$out/programs/${name}SDK" ""
+    echo "$name, over this repository's UIKit:"
+    run_program "$out/programs/$name" "$PWD/$out"
+done
+
+# The SDK's SwiftUICore lets only the frameworks its stub names be linked to it, so the linker is given UIKit's name.
+# The programs are for 26.0, since one for a system before it looks for UITraitBridgedEnvironmentKey in SwiftUI, by
+# the SDK's UIKit and this one alike, and that one's SwiftUI is over the system's UIKit.
+bridging_target=$(printf '%s' "$target" | sed -E 's/ios[0-9.]+/ios26.0/')
+for source in Frameworks/UIKit/Tests/SwiftUICore/*.swift; do
+    name=$(basename "$source" .swift)
+    mkdir -p "$out/programs/$name.source"
+    cp "$source" "$out/programs/$name.source/main.swift"
+    core=("$out/programs/$name.source/main.swift" -framework UIKit -framework SwiftUICore -Xlinker -client_name -Xlinker UIKit)
+    darwin_swiftc "$platform" -target "$bridging_target" -sdk "$sdk" -swift-version 5 ${swift_sdk[@]+"${swift_sdk[@]}"} \
+        "${core[@]}" -o "$out/programs/${name}SDK"
+    darwin_swiftc "$platform" -target "$bridging_target" -sdk "$sdk" -swift-version 5 "${swift_ours[@]}" \
+        "${core[@]}" -Xlinker -rpath -Xlinker "$PWD/$out" -o "$out/programs/$name"
     echo "$name, over the system's UIKit:"
     run_program "$out/programs/${name}SDK" ""
     echo "$name, over this repository's UIKit:"
