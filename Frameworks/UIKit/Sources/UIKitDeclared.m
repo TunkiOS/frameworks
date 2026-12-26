@@ -65,8 +65,6 @@ NSTextLayoutSectionKey const NSTextLayoutSectionOrientation = @"NSTextLayoutSect
 NSTextLayoutSectionKey const NSTextLayoutSectionRange = @"NSTextLayoutSectionRange";
 NSAttributedStringDocumentAttributeKey const NSTextLayoutSectionsAttribute = @"NSTextLayoutSectionsAttribute";
 NSAttributedStringDocumentAttributeKey const NSTextScalingDocumentAttribute = @"TextScaling";
-NSString *const NSToolbarPrimarySidebarTrackingSeparatorItemIdentifier = @"NSToolbarPrimarySidebarTrackingSeparatorItem";
-NSString *const NSToolbarSupplementarySidebarTrackingSeparatorItemIdentifier = @"NSToolbarSupplementarySidebarTrackingSeparatorItem";
 NSAttributedStringKey const NSTrackingAttributeName = @"CTTracking";
 NSAttributedStringKey const NSUnderlineColorAttributeName = @"NSUnderlineColor";
 NSAttributedStringKey const NSUnderlineStyleAttributeName = @"NSUnderline";
@@ -946,10 +944,6 @@ static const char UIKitDeclaredKey_UIView_i_transform3D;
 
 @implementation UIWindow (UIKitDeclared)
 - (UILayoutGuide<UILayoutGuideAspectFitting> *)safeAreaAspectFitLayoutGuide { UILayoutGuide<UILayoutGuideAspectFitting> * v; memset(&v, 0, sizeof v); return v; }
-@end
-
-@implementation UIWindowSceneGeometry (UIKitDeclared)
-- (CGRect)systemFrame { CGRect v; memset(&v, 0, sizeof v); return v; }
 @end
 
 @implementation UIWritingToolsCoordinatorAnimationParameters
