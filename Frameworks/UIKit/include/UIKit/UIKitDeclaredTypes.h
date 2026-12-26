@@ -61,7 +61,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UICollectionViewLayoutAttributes;
 @class UIColor;
 @class UIContextMenuConfiguration;
-@class UIContextMenuInteraction;
 @class UIDatePicker;
 @class UIDocument;
 @class UIDragInteraction;
