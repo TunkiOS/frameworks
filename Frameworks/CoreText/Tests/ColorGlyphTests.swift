@@ -48,6 +48,12 @@ func checkEmoji() {
         check(isBox(bitmap.box(), 22 ... 57, 7 ... 42, within: 1), "\(mode.rawValue): \(String(describing: bitmap.box()))")
         check(bitmap.box { red, _, blue in blue > 200 && red < 50 } == nil)
     }
+    // In clear text it isn't drawn, but it is no fainter in faint text.
+    for (alpha, isDrawn) in [(0, false), (0.25, true)] as [(CGFloat, Bool)] {
+        let bitmap = Bitmap(), color = CGColor(srgbRed: 1, green: 0, blue: 0, alpha: alpha)
+        CTLineDraw(line("😀", [kCTFontAttributeName: font("AppleColorEmoji", 40), kCTForegroundColorAttributeName: color]), bitmap.context)
+        check((bitmap.box { _, green, _ in green > 150 } != nil) == isDrawn, "\(alpha)")
+    }
 }
 
 private func isBox(_ box: (x: ClosedRange<Int>, y: ClosedRange<Int>)?, _ x: ClosedRange<Int>, _ y: ClosedRange<Int>, within: Int) -> Bool {

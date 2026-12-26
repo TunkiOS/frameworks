@@ -52,6 +52,12 @@ enum KnownFonts {
             // What draws its glyphs, and its class, are told by its file.
             found.symbolic |= traits.symbolic & (0xF << 28 | FontTraits.colorGlyphs)
         }
+        // QUIRK: its width axis, which goes from 0.62 to 1.3, counts as a hundredth of what it is meant to be where it is on its axes, so all its faces but
+        // the plain one are condensed. Observed on macOS 27.0.1 in CTFontCopyTraits; checkTraitsOnAxes pins it.
+        if name.hasPrefix("Skia-Regular_") {
+            found.width = -0.5
+            found.symbolic = found.symbolic & ~FontTraits.expanded | FontTraits.condensed
+        }
         if [".SF", ".PingFangUI", ".CJKSymbols"].contains(where: name.hasPrefix), let weight = SystemWeight(ofFont: name) {
             // A hidden font's name says its weight, whatever its place on the axis is.
             found.weight = weight.trait
@@ -204,6 +210,7 @@ enum KnownFonts {
         Silom 2 0.4 0 0
         SinhalaMN-Bold 2 0.4 0 0
         SinhalaSangamMN-Bold 2 0.4 0 0
+        Skia-Regular 0 0.2 0 0
         SnellRoundhand 0 0 0 30
         SnellRoundhand-Black 2 0.62 0 28
         SnellRoundhand-Bold 2 0.4 0 28

@@ -24,12 +24,14 @@ func checkFonts() {
     checkDescriptors()
     checkMatching()
     checkVariations()
+    checkTraitsOnAxes()
     checkFeatures()
     checkInterfaceFonts()
     checkSystemNames()
     checkSystemWeights()
     checkSystemWidths()
     checkMonospacedSystemFonts()
+    checkSystemTraits()
     checkTracking()
     checkFallback()
     checkGlyphDrawing()
@@ -82,6 +84,11 @@ private func checkGlyphs() {
     var characters = Array("A😀 ".utf16), glyphs = [CGGlyph](repeating: 9, count: 4)
     check(!CTFontGetGlyphsForCharacters(plain, &characters, &glyphs, 4) && glyphs == [36, 0, 0, 3])
     check(CTFontGetGlyphsForCharacters(plain, &characters, &glyphs, 1))
+    // Arial has no glyphs for tabs, line ends and a no-break space, which are its space then, nor for other controls.
+    var controls: [UniChar] = [0x09, 0x0A, 0x0D, 0xA0, 0x2028, 0x2029, 0x0B, 0x01], drawn = [CGGlyph](repeating: 9, count: 8)
+    let arial = font("ArialMT", 20)
+    check(CTFontGetGlyphsForCharacters(arial, &controls, &drawn, 6) && drawn.prefix(6).allSatisfy { $0 == 3 }, "\(drawn)")
+    check(!CTFontGetGlyphsForCharacters(arial, &controls, &drawn, 8) && drawn.suffix(2) == [0, 0], "\(drawn)")
     check(CTFontGetGlyphWithName(plain, "A" as CFString) == 36 && CTFontGetGlyphWithName(plain, "nothing" as CFString) == 0)
     check(CTFontCopyNameForGlyph(plain, 36) as String? == "A" && CTFontCopyNameForGlyph(plain, 65000) == nil)
     // An A and a space, then a glyph there isn't.
@@ -130,6 +137,13 @@ private func checkCopies() {
     check(CTFontGetSymbolicTraits(bold).contains(.traitBold) && !CTFontGetSymbolicTraits(plain).contains(.traitBold))
     check(name(CTFontCreateCopyWithSymbolicTraits(font("Arial-BoldItalicMT"), 0, nil, [], .traitBold)) == "Arial-ItalicMT")
     check(CTFontCreateCopyWithSymbolicTraits(font("Menlo-Regular"), 0, nil, .traitCondensed, .traitCondensed) == nil)
+    // Whether letters are all as wide isn't changed. A face must have every other trait as it is to be, and the weight that is usual for a trait.
+    func changed(_ name: String, _ value: CTFontSymbolicTraits, _ mask: CTFontSymbolicTraits) -> String? { CTFontCreateCopyWithSymbolicTraits(font(name), 0, nil, value, mask).map(fontName) }
+    check(changed("Menlo-Regular", .traitBold, [.traitBold, .traitMonoSpace]) == "Menlo-Bold" && changed("Menlo-Bold", [], .traitMonoSpace) == "Menlo-Bold")
+    check(changed("Helvetica", .traitMonoSpace, .traitMonoSpace) == "Helvetica" && changed("Helvetica", [.traitItalic, .traitMonoSpace], [.traitItalic, .traitMonoSpace]) == "Helvetica-Oblique")
+    check(changed("HelveticaNeue-CondensedBold", [], .traitBold) == nil && changed("HelveticaNeue", .traitCondensed, .traitCondensed) == nil && changed("Didot-Bold", .traitItalic, .traitItalic) == nil)
+    check(changed("Avenir-Black", .traitItalic, .traitItalic) == "Avenir-BlackOblique" && changed("Avenir-Black", [.traitBold, .traitItalic], [.traitBold, .traitItalic]) == "Avenir-HeavyOblique")
+    check(changed("HoeflerText-Black", [], .traitBold) == "HoeflerText-Regular")
     let family = CTFontCreateCopyWithFamily(bold, 0, nil, "Arial" as CFString)!
     check(name(family) == "Arial-BoldMT" && CTFontGetMatrix(family) == .identity)
     check(CTFontCreateCopyWithFamily(plain, 0, nil, "No Such Family" as CFString) == nil)
@@ -210,6 +224,30 @@ private func checkVariations() {
     check(CTFontCopyFullName(heavier) as String == "Skia Weight 2 Width 1" && CTFontCopyDisplayName(heavier) as String == "Skia Regular")
     check(CTFontGetAdvancesForGlyphs(heavier, .default, [65], nil, 1) != CTFontGetAdvancesForGlyphs(skia, .default, [65], nil, 1))
     check(name(font("Skia-Regular_wght20000_wdth")) == name(heavier) && CTFontCopyFullName(font("Skia-Regular_Black")) as String == "Skia Black")
+}
+
+/// Traits that the families of variable fonts have no face for.
+private func checkTraitsOnAxes() {
+    func changed(_ font: CTFont, _ value: CTFontSymbolicTraits, _ mask: CTFontSymbolicTraits) -> String? { CTFontCreateCopyWithSymbolicTraits(font, 0, nil, value, mask).map(fontName) }
+    /// Whether this system has a font.
+    func has(_ name: String) -> Bool { fontName(font(name)) == name }
+    if has("KefaIII-ExtraBold") {
+        let heavy = font("KefaIII-ExtraBold"), both: CTFontSymbolicTraits = [.traitBold, .traitItalic]
+        check(changed(font("KefaIII-Regular"), .traitItalic, .traitItalic) == "KefaIII-Regular")
+        check(changed(heavy, .traitItalic, .traitItalic) == "KefaIII-Regular_wght30C0000" && changed(heavy, both, both) == "KefaIII-Bold")
+        // Its place would be lower than its axis goes, and the bold one's is where it is.
+        check(changed(font("KefaIII-Light"), .traitItalic, .traitItalic) == nil && changed(font("KefaIII-Bold"), .traitItalic, .traitItalic) == nil)
+    }
+    if has("STIXTwoText_Medium") {
+        check(changed(font("STIXTwoText_Medium"), .traitExpanded, .traitExpanded) == "STIXTwoText_wght2120000")
+        // One between the named weights stays there.
+        let between = CTFontCreateWithFontDescriptor(CTFontDescriptorCreateCopyWithVariation(CTFontDescriptorCreateWithNameAndSize("STIXTwoText" as CFString, 20), 0x77676874 as CFNumber, 425), 0, nil)
+        check(changed(between, .traitItalic, .traitItalic) == "STIXTwoText-Italic_wght1A90000" && changed(between, .traitBold, .traitBold) == "STIXTwoText_wght1A90000")
+    }
+    if has("Skia-Regular_Extended") {
+        check(CTFontGetSymbolicTraits(font("Skia-Regular_Extended")).contains(.traitCondensed) && !CTFontGetSymbolicTraits(font("Skia-Regular")).contains(.traitCondensed))
+        check((CTFontCopyTraits(font("Skia-Regular_Extended")) as NSDictionary)[kCTFontWidthTrait] as? Double == -0.5)
+    }
 }
 
 private func checkFeatures() {
@@ -364,6 +402,46 @@ private func checkSystemWidths() {
     // By name too, but other fonts have only the widths of their own.
     let named = descriptor([kCTFontNameAttribute: ".AppleSystemUIFont", kCTFontTraitsAttribute: [kCTFontWidthTrait: 0.2]])
     check(fontName(CTFontCreateWithFontDescriptor(named, 20, nil)) == ".SFNS-ExpandedRegular" && fontName(with(font("Menlo-Regular"), [kCTFontWidthTrait: -0.2])) == "Menlo-Regular")
+}
+
+private func checkSystemTraits() {
+    func changed(_ font: CTFont, _ value: UInt32, _ mask: UInt32) -> CTFont? {
+        CTFontCreateCopyWithSymbolicTraits(font, 0, nil, CTFontSymbolicTraits(rawValue: value), CTFontSymbolicTraits(rawValue: mask))
+    }
+    func system(_ end: String) -> CTFont { font(".AppleSystemUIFont" + end, 15) }
+    // The upright fonts are made condensed, slanted and emphasized ones are of another family, and the monospaced font is another trait's. Bits:
+    // 1 italic, 2 bold, 0x20 expanded, 0x40 condensed, 0x400 monospaced.
+    let expected: [(end: String, value: UInt32, mask: UInt32, name: String)] = [
+        ("", 0x40, 0x40, ".SFNS-SemiCondensedRegular"), ("", 0x42, 0x42, ".SFNS-SemiCondensedBold"), ("", 0x41, 0x41, ".SFNS-Regular"), ("", 0x20, 0x20, ".SFNS-Regular"),
+        ("Thin", 0x42, 0x42, ".SFNS-SemiCondensedThin"), ("Heavy", 0x40, 0x42, ".SFNS-SemiCondensedHeavy"), ("Heavy", 0x41, 0x41, ".SFNS-Heavy"),
+        ("Emphasized", 0x40, 0x40, ".SFCompact-Bold"), ("Emphasized", 0x40, 0x42, ".SFCompact-Regular"), ("Emphasized", 0x41, 0x41, ".SFCompact-BoldItalic"),
+        ("Italic", 0x40, 0x40, ".SFCompact-RegularItalic"), ("MediumItalic", 0x40, 0x40, ".SFCompact-RegularItalic"), ("DemiItalic", 0x40, 0x40, ".SFCompact-BoldItalic"),
+        ("", 0x400, 0x400, ".AppleSystemUIFontMonospaced-Regular"), ("", 0x402, 0x402, ".AppleSystemUIFontMonospaced-Semibold"), ("", 0x440, 0x440, ".SFNS-Regular"),
+        ("Emphasized", 0x400, 0x402, ".AppleSystemUIFontMonospaced-Medium"), ("Thin", 0x400, 0x400, ".AppleSystemUIFontMonospaced-Light"),
+        ("BlackItalic", 0x400, 0x400, ".AppleSystemUIFontMonospaced-HeavyItalic"),
+        ("Monospaced-Regular", 0x40, 0x40, ".AppleSystemUIFontMonospaced-Regular"), ("Monospaced-Medium", 2, 2, ".AppleSystemUIFontMonospaced-Semibold")]
+    for (end, value, mask, made) in expected { check(changed(system(end), value, mask).map(fontName) == made, "\(end) \(value) \(mask)") }
+
+    let narrow = changed(system(""), 0x40, 0x40)!, compact = changed(system("Emphasized"), 0x40, 0x40)!
+    let kinds: [(font: CTFont, type: UInt32, usage: String, family: String, style: String, full: String, shown: String, width: CGFloat, wide: CGFloat)] = [
+        (narrow, 168, "CondensedRegular", ".AppleSystemUIFont", "Condensed Regular", "System Font Semi Condensed Regular", ".AppleSystemUIFontCondensed-Regular", -0.2, 57.722),
+        (changed(system("Demi"), 0x40, 0x40)!, 174, "CondensedSemiBold", ".AppleSystemUIFont", "Condensed Semibold", "System Font Semi Condensed Semibold", ".AppleSystemUIFontCondensed-Semibold", -0.2, 61.414),
+        (changed(system("UltraLight"), 0x40, 0x40)!, 172, "CondensedUltraLight", ".AppleSystemUIFont", "Condensed UltraLight", "System Font Semi Condensed Ultralight", ".AppleSystemUIFontCondensed-UltraLight", -0.2, 55.546),
+        (compact, 142, "AlternateBold", ".AppleSystemUIFontCompact", "Bold", ".SF Compact Bold", ".SF Compact Bold", 0, 67.615),
+        (changed(system("Italic"), 0x40, 0x40)!, 150, "AlternateItalic", ".AppleSystemUIFontCompact", "Regular Italic", ".SF Compact Regular Italic", ".SF Compact Regular Italic", 0, 63.982)]
+    for (font, type, usage, family, style, full, shown, trait, wide) in kinds {
+        check(CTFontGetUIFontType(font).rawValue == type && attributes(CTFontCopyFontDescriptor(font))?["NSCTFontUIUsageAttribute" as CFString] as? String == "CTFontSystemUI" + usage, usage)
+        check(CTFontCopyFamilyName(font) as String == family && CTFontCopyName(font, kCTFontStyleNameKey) as String? == style, usage)
+        check(CTFontCopyFullName(font) as String == full && CTFontCopyDisplayName(font) as String == shown, usage)
+        check(isNear((CTFontCopyTraits(font) as NSDictionary)[kCTFontWidthTrait] as? CGFloat ?? 9, trait, within: 0.001) && isNear(width("Hamburg", font), wide, within: 0.002), "\(usage) \(width("Hamburg", font))")
+        check(CFEqual(CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(font), 0, nil), font), usage)
+    }
+    // Changed again, a narrow one has two weights and none that is slanted, and the other family stays what it is.
+    check(changed(narrow, 0, 0x40).map(fontName) == ".SFNS-Regular" && changed(narrow, 2, 2).map(fontName) == ".SFNS-SemiCondensedBold" && changed(narrow, 1, 1).map(fontName) == ".SFNS-CondensedRegular")
+    check(changed(changed(system("Heavy"), 0x40, 0x40)!, 0, 2).map(fontName) == ".SFNS-SemiCondensedRegular" && changed(narrow, 0x400, 0x400).map(fontName) == ".SFNS-SemiCondensedRegular")
+    check(changed(compact, 0, 0x40).map(fontName) == ".SFCompact-Bold" && changed(compact, 0, 2).map(fontName) == ".SFCompact-Regular" && changed(compact, 0x400, 0x400).map(fontName) == ".AppleSystemUIFontMonospaced-Bold")
+    let made = CTFontDescriptorCreateCopyWithSymbolicTraits(CTFontCopyFontDescriptor(system("Emphasized")), .traitCondensed, .traitCondensed)
+    check(made.map { fontName(CTFontCreateWithFontDescriptor($0, 15, nil)) } == ".SFCompact-Bold")
 }
 
 private func checkMonospacedSystemFonts() {
@@ -582,6 +660,63 @@ func checkUpsideDown() {
         return (ascent, descent)
     }
     check(bounds(turned) == bounds(plain) && bounds(turned).ascent > 70, "\(bounds(turned))")
+}
+
+/// A font a matrix turns by more than a right angle has heights below 0 while the matrix's b and d are above 0 together, and above it after that; but
+/// not the height of small letters.
+func checkTurnedHeights() {
+    let plain = CTFontCreateWithName("Helvetica" as CFString, 100, nil)
+    for (b, d, height) in [(0.5, 0.8, 0.8), (0.9, -0.5, -0.5), (0.5, -0.9, 0.9), (-0.9, -0.5, 0.5), (-0.9, 0.5, -0.5), (0.2, 0.3, 0.3)] {
+        var matrix = CGAffineTransform(a: 1, b: b, c: 0, d: d, tx: 0, ty: 0)
+        let font = CTFontCreateWithName("Helvetica" as CFString, 100, &matrix)
+        for (name, measure) in [("ascent", CTFontGetAscent), ("descent", CTFontGetDescent), ("capitals", CTFontGetCapHeight)] {
+            check(abs(measure(font) - measure(plain) * height) < 0.001, "\(name) with \(b) \(d): \(measure(font))")
+        }
+        check(abs(CTFontGetXHeight(font) - CTFontGetXHeight(plain) * d) < 0.001, "\(b) \(d): \(CTFontGetXHeight(font))")
+    }
+}
+
+/// Heights for lines are kept as whole parts of the font's size, and those of letters are as the font has them.
+func checkKeptHeights() {
+    let known: [(String, CGFloat, CGFloat, CGFloat)] = [
+        ("Zapfino", 1875, 1502.502441406, 1110), ("Avenir-Book", 1000, 365.997314453, 708), ("HiraginoSans-W3", 880.001783371, 120.000243187, 766),
+    ]
+    for (name, ascent, descent, capHeight) in known {
+        let font = CTFontCreateWithName(name as CFString, 1000, nil)
+        guard CTFontCopyPostScriptName(font) as String == name else { continue }
+        check(abs(CTFontGetAscent(font) - ascent) < 1e-6 && abs(CTFontGetDescent(font) - descent) < 1e-6, "\(name): \(CTFontGetAscent(font)) \(CTFontGetDescent(font))")
+        check(abs(CTFontGetCapHeight(font) - capHeight) < 1e-6, "\(name): \(CTFontGetCapHeight(font))")
+    }
+}
+
+/// The small letters of the system's font are taller in small text and in heavy weights, and its underline is thicker in those.
+func checkVariedHeights() {
+    let small = CTFontCreateUIFontForLanguage(.system, 14, nil)!, large = CTFontCreateUIFontForLanguage(.system, 64, nil)!
+    let bold = CTFontCreateUIFontForLanguage(.emphasizedSystem, 64, nil)!
+    check(CTFontGetXHeight(small) / 14 > CTFontGetXHeight(large) / 64 + 0.01, "\(CTFontGetXHeight(small)) \(CTFontGetXHeight(large))")
+    check(CTFontGetXHeight(bold) > CTFontGetXHeight(large) && CTFontGetCapHeight(bold) == CTFontGetCapHeight(large), "\(CTFontGetXHeight(bold))")
+    check(CTFontGetUnderlineThickness(bold) > CTFontGetUnderlineThickness(large) + 1, "\(CTFontGetUnderlineThickness(bold))")
+}
+
+/// Lines go to the left in a font a matrix mirrors, and nowhere in one on its side, but for the kerning that slants with it.
+func checkMirroredLines() {
+    func width(_ text: String, _ matrix: CGAffineTransform, kerning: Double? = nil) -> Double {
+        var matrix = matrix, attributes = [kCTFontAttributeName: CTFontCreateWithName("Helvetica" as CFString, 20, &matrix)] as [CFString: Any]
+        attributes[kCTKernAttributeName] = kerning
+        return CTLineGetTypographicBounds(CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, text as CFString, attributes as CFDictionary)!), nil, nil, nil)
+    }
+    let plain = CGAffineTransform.identity, side = CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: 0, ty: 0)
+    for text in ["AVAV", "Hello, world.", "\u{5D0}\u{5D1} x "] {
+        check(width(text, plain) > 30 && abs(width(text, CGAffineTransform(scaleX: -1, y: 1)) + width(text, plain)) < 0.001, text)
+        check(abs(width(text, CGAffineTransform(scaleX: -2, y: 1)) + 2 * width(text, plain)) < 0.001, text)
+        check(width(text, side, kerning: 0) == 0 && width(text, CGAffineTransform(scaleX: 0, y: 1)) == 0, text)
+    }
+    let kerned = width("AVAV", plain, kerning: 0) - width("AVAV", plain)
+    check(kerned > 1 && abs(width("AVAV", side) - kerned) < 0.001, "\(width("AVAV", side)) \(kerned)")
+    let slanted = width("AVAV", CGAffineTransform(a: 1, b: 0, c: 0.3, d: 1, tx: 0, ty: 0))
+    check(abs(width("AVAV", plain) - slanted - kerned * 0.3) < 0.001, "\(slanted)")
+    // Characters are brought together until they have no room.
+    check(width("AVAV", plain, kerning: -30) == 0 && width("AVAV", CGAffineTransform(scaleX: -1, y: 1), kerning: 3) == 0)
 }
 
 /// Letters fill as much of their em as in any font where the file has their curves as `hvgl`, which counts in parts of a unit.

@@ -63,6 +63,9 @@ public final class Typeface: Hashable, Sendable {
         return Typeface.open(place) ?? self
     }
 
+    /// Whether it has a weight that the font doesn't name, by its place on the axis.
+    var isBetweenNamedWeights: Bool { name.contains("_wght") }
+
     /// What its tables say.
     public var tables: FontTables { face.tables }
 

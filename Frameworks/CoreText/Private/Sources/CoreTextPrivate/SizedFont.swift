@@ -47,19 +47,47 @@ public struct SizedFont: Hashable, Sendable {
 
     /// The font with some symbolic traits set as they are in others; nil where its family has none like that.
     public func changing(traits value: UInt32, mask: UInt32, in catalog: FontCatalog = .shared) -> SizedFont? {
-        if (traits.symbolic ^ value) & mask & FontTraits.faceBits == 0 { return self }
         if let systemRole {
-            // Its width goes with the trait that tells of it, and stays with any other.
-            // QUIRK: made condensed it is only half so, and it isn't made expanded. Observed on macOS 27.0.1 with CTFontCreateCopyWithSymbolicTraits;
-            // checkSystemWidths pins it.
-            let widths = FontTraits.condensed | FontTraits.expanded, given = mask & value & widths & ~traits.symbolic
-            let width = given & FontTraits.condensed != 0 ? -0.1 : traits.symbolic & widths & mask & ~value != 0 ? 0 : systemWidth
-            var font = systemRole.changing(traits: systemRole.isMonospaced ? value : value & ~widths, mask: mask).flatMap { SizedFont(system: $0, size: size, width: width, in: catalog) }
+            let changed = systemRole.changing(traits: value, mask: mask, width: systemWidth)
+            if changed.role == systemRole, changed.width == systemWidth { return self }
+            var font = SizedFont(system: changed.role, size: size, width: changed.width, in: catalog)
             font?.matrix = matrix
             return font
         }
-        guard let entry = catalog.face(ofFamily: typeface.family, like: traits, setting: value, in: mask), let face = Typeface.open(entry.location), face != typeface else { return nil }
-        return with(face)
+        // QUIRK: a font isn't made monospaced, or anything else, and stays as it is where only that is asked for. Observed on macOS 27.0.1 with
+        // CTFontCreateCopyWithSymbolicTraits and every font there is; checkCopies pins it.
+        if (traits.symbolic ^ value) & mask & FontTraits.faceBits == 0 { return self }
+        let mask = mask & FontTraits.faceBits & ~FontTraits.monoSpace
+        if mask == 0 { return self }
+        guard let entry = catalog.face(ofFamily: typeface.family, like: traits, setting: value, in: mask), var face = Typeface.open(entry.location) else {
+            return placed(traits: value, mask: mask)
+        }
+        // QUIRK: a font between the weights that its family names stays at its weight, even where it is to be bold. Observed on macOS 27.0.1 with five
+        // fonts at up to 12 weights and ten changes; checkTraitsOnAxes pins it.
+        if typeface.isBetweenNamedWeights { face = face.varied(typeface.tables.variations) }
+        return face == typeface ? self : with(face)
+    }
+
+    /// The font where its weight is on its axis; nil without that axis, or if that is off it.
+    ///
+    /// QUIRK: this is what there is where a variable font's family has no face with some traits, though it hasn't those traits either. The weight is found on
+    /// the axis by the usual weights of classes, not by those of the system's fonts, so that it often is another. If it is where the font is already, there is
+    /// no font; if it is the axis's default, the font stays as it is. Observed on macOS 27.0.1 with the 55
+    /// named faces of variable fonts and nine changes; checkTraitsOnAxes pins it.
+    private func placed(traits value: UInt32, mask: UInt32) -> SizedFont? {
+        let tag = FontFile.tag("wght"), tables = typeface.tables
+        guard let index = tables.axes.firstIndex(where: { $0.tag == tag }) else { return nil }
+        let axis = tables.axes[index], weight = mask & FontTraits.bold == 0 ? traits.weight : value & FontTraits.bold == 0 ? 0 : 0.4
+        guard let below = (0 ..< 10).last(where: { FontTraits.weight(class: Double($0 * 100)) <= weight }) else { return nil }
+        let start = FontTraits.weight(class: Double(below * 100)), end = FontTraits.weight(class: Double(below * 100 + 100))
+        // Places have 16 bits after the point.
+        let place = ((Double(below) + (weight - start) / (end - start)) * 100 * 65536).rounded() / 65536
+        guard axis.minimum ... axis.maximum ~= place else { return nil }
+        if place == axis.defaultValue { return self }
+        guard place != tables.location[index] else { return nil }
+        var location = tables.variations
+        location[tag] = place
+        return with(typeface.varied(location))
     }
 
     /// The font of another family most like this one.
@@ -121,13 +149,18 @@ public struct SizedFont: Hashable, Sendable {
     /// How it differs from others of its family.
     public var traits: FontTraits { systemTraits ?? systemFaceTraits ?? placeTraits ?? typeface.traits }
 
+    /// Its symbolic traits, with whether it is for vertical text.
+    public var symbolicTraits: UInt32 { traits.symbolic | (isVertical ? FontTraits.vertical : 0) }
+
     // MARK: Metrics
 
     /// Points in one of the face's units.
     public var scale: Double { size / Double(typeface.tables.unitsPerEm) }
     /// QUIRK: a font a matrix turns upside down is as high as it was, but for its small letters, whose height is negative. Observed on macOS 27.0.1 with
     /// CTFontGetAscent, CTFontGetDescent, CTFontGetCapHeight and CTFontGetXHeight; checkUpsideDown pins it.
-    private var heightScale: Double { lineScale * abs(matrix.d) }
+    /// QUIRK: one is upside down for that where the matrix's b and d are below 0 together, so that some turned fonts have heights below 0. Observed on
+    /// macOS 27.0.1 with 400 matrices; checkTurnedHeights pins it.
+    private var heightScale: Double { lineScale * (matrix.b + matrix.d < 0 ? -matrix.d : matrix.d) }
     private var letterScale: Double { glyphScale * matrix.d }
 
     /// What lines need, in units.
@@ -137,15 +170,28 @@ public struct SizedFont: Hashable, Sendable {
     private var heights: (ascent: Double, descent: Double, gap: Double) {
         let metrics = typeface.tables.metrics, name = typeface.tables.postScriptName ?? "", units = Double(typeface.tables.unitsPerEm)
         if [".PingFangUIText", ".CJKSymbolsFallback", ".HiraKakuInterface"].contains(where: name.hasPrefix) { return (units * 1980 / 2048, units * 432 / 2048, 0) }
-        return (Double(metrics.ascent), Double(metrics.descent), name.hasPrefix(".SFArabic") ? 0 : Double(metrics.lineGap))
+        return (kept(metrics.ascent), kept(metrics.descent), name.hasPrefix(".SFArabic") ? 0 : kept(metrics.lineGap))
+    }
+    /// A height for lines as the system keeps it.
+    // QUIRK: as a part of the font's size, it is in 65536ths; in a font with compact outlines a unit is instead, in 2^26ths. Observed on macOS 27.0.1 with
+    // CTFontGetAscent, CTFontGetDescent and CTFontGetLeading for 2,100 fonts and places on their axes; checkKeptHeights pins it.
+    private func kept(_ height: Int) -> Double {
+        let units = Double(typeface.tables.unitsPerEm)
+        if typeface.tables.isCompact { return Double(height) * units * (67_108_864 / units).rounded() / 67_108_864 }
+        return (Double(height) / units * 65536).rounded() / 65536 * units
     }
 
+    /// What lines of vertical text need; nil in a font for other text.
+    // QUIRK: a font made for vertical text has the heights of its lines, but its other measures are those it always has. Observed on macOS 27.0.1 with
+    // seven fonts; checkVerticalFonts pins it.
+    private var verticalMetrics: LineMetrics? { isVertical ? drawn.verticalMetrics : nil }
+
     /// How far lines go above the baseline.
-    public var ascent: Double { heights.ascent * heightScale }
+    public var ascent: Double { verticalMetrics?.ascent ?? heights.ascent * heightScale }
     /// How far lines go below the baseline.
-    public var descent: Double { heights.descent * heightScale }
+    public var descent: Double { verticalMetrics?.descent ?? heights.descent * heightScale }
     /// The gap between lines.
-    public var leading: Double { heights.gap * heightScale }
+    public var leading: Double { verticalMetrics?.leading ?? heights.gap * heightScale }
     /// How tall capital letters are.
     public var capHeight: Double { typeface.tables.metrics.capHeight * heightScale }
     /// How tall small letters are.
@@ -235,6 +281,9 @@ public struct SizedFont: Hashable, Sendable {
                 length = 2
             }
             glyphs[index] = Unicode.Scalar(value).map(typeface.glyph) ?? 0
+            // QUIRK: a space stands for the tab, line ends and no-break space that a font lacks. Observed on macOS 27.0.1 with
+            // every character below U+3100 in nine fonts; checkGlyphs in FontTests pins it.
+            if glyphs[index] == 0, [0x09, 0x0A, 0x0D, 0xA0, 0x2028, 0x2029].contains(value) { glyphs[index] = typeface.glyph(for: " ") }
             if glyphs[index] == 0 { areAllThere = false }
             index += length
         }
@@ -253,6 +302,7 @@ public struct SizedFont: Hashable, Sendable {
     /// The font that draws what this one hasn't. One that was set for the size goes with it from then on.
     func standIn(_ face: Typeface) -> SizedFont {
         var font = SizedFont(face, size: size, matrix: matrix)
+        font.isVertical = isVertical
         if let axis = face.tables.axes.first(where: { $0.tag == FontFile.tag("opsz") }) {
             font.isSetForSize = face.tables.position("opsz") == min(max(size, axis.minimum), axis.maximum)
         }

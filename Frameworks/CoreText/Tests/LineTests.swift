@@ -225,6 +225,35 @@ func checkUnderlinePixels() {
     let thick = [kCTUnderlineStyleAttributeName: 2]
     check(rows([text("Helvetica", 20, thick)]) == [-3, -2] && rows([text("Helvetica", 40, thick)]) == [-6, -5, -4, -3])
 
+    // Where the baseline is between two pixels, a line goes with it or is of whole pixels, and that of small text is thinner than one.
+    func shades(_ name: String, _ size: CGFloat, _ scale: CGFloat, _ shift: CGFloat, _ style: Int = 1) -> [Int: Int] {
+        let bitmap = Bitmap(), context = bitmap.context
+        context.scaleBy(x: scale, y: scale)
+        context.textPosition = CGPoint(x: 0, y: (30 + shift) / scale)
+        CTLineDraw(CTLineCreateWithAttributedString(text(name, size, [kCTUnderlineStyleAttributeName: style])), context)
+        let bytes = context.data!.assumingMemoryBound(to: UInt8.self)
+        return Dictionary(uniqueKeysWithValues: (0 ..< 60).map { ($0 - 30, Int(bytes[(59 - $0) * 480 + 2 * 4 + 3])) }.filter { $0.1 > 0 })
+    }
+    let shaded: [(String, CGFloat, CGFloat, CGFloat, Int, [Int: Int])] = [
+        ("Helvetica", 5, 1, 0, 1, [-2: 63]), ("Helvetica", 5, 1, 0.5, 1, [-1: 63]), ("Helvetica", 10, 1, 0.5, 1, [-1: 127, -2: 127]), ("Menlo-Regular", 13, 1, 0.5, 1, [-2: 255]),
+        ("Helvetica", 5, 2, 0.5, 1, [-2: 255]), ("Menlo-Regular", 5, 2, 0.5, 1, [-1: 127, -2: 127]), ("Helvetica", 7, 2, 0, 1, [-3: 255]), ("Helvetica", 11, 2, 0.5, 1, [-2: 127, -3: 255, -4: 127]),
+        ("TimesNewRomanPSMT", 12, 2, 0.5, 1, [-3: 255, -4: 255]), ("Helvetica", 6, 2, 0.5, 2, [-1: 127, -2: 255, -3: 127]), ("Helvetica", 7, 2, 0.5, 2, [-2: 255, -3: 255]),
+        ("Helvetica", 5, 2, 0, 9, [-1: 191, -4: 191]), ("Helvetica", 10, 2, 0.5, 9, [0: 127, -1: 127, -4: 127, -5: 127]),
+        // Two lines: with the baseline where a limit says where they are, and of whole pixels elsewhere. A quarter of a descent thick from 2 points to 4.
+        ("TimesNewRomanPSMT", 8, 2, 0.5, 9, [0: 127, -1: 127, -4: 127, -5: 127]),
+        ("HiraginoSans-W3", 17, 2, 0.5, 9, [-1: 127, -2: 127, -5: 127, -6: 127]), ("TimesNewRomanPSMT", 8.5, 3, 0.75, 9, [-1: 255, -7: 255]),
+        ("TimesNewRomanPSMT", 17, 1, 0, 9, [-2: 235, -3: 41, -4: 194]), ("Courier", 17.5, 1, 0.25, 9, [-2: 63, -3: 191, -4: 63, -5: 191]),
+        // No lower than the text, which is most of the way to where Courier's would be.
+        ("Courier", 12, 1, 0, 1, [-2: 255]), ("Courier", 12.5, 1, 0.25, 1, [-2: 63, -3: 191]), ("Courier", 16.5, 1, 0.5, 1, [-3: 255]), ("Courier", 17, 1, 0.5, 1, [-3: 127, -4: 127]),
+        // Thick ones are of one pixel where the text goes down by 2 points to 2.5.
+        ("Verdana", 11.5, 1, 0, 2, [-2: 255]), ("Verdana", 12, 1, 0, 2, [-2: 255, -3: 255]), ("Verdana", 18, 1, 0, 2, [-3: 255, -4: 255]), ("HiraginoSans-W3", 16, 1, 0.25, 2, [-2: 255, -3: 255]),
+        ("HiraginoSans-W3", 12, 1, 0.5, 1, [-2: 255]), ("HiraginoSans-W3", 17, 1, 0.5, 1, [-1: 127, -2: 127]),
+    ]
+    for (name, size, scale, shift, style, expected) in shaded {
+        let found = shades(name, size, scale, shift, style)
+        check(found.count == expected.count && expected.allSatisfy { abs((found[$0.key] ?? -9) - $0.value) < 3 }, "\(name) \(size) \(scale) \(shift) \(style): \(found)")
+    }
+
     let double = [kCTUnderlineStyleAttributeName: 9]
     for (name, size, scale, expected) in [("Helvetica", 20, 1, [-4, -2]), ("Helvetica", 40, 1, [-5, -3]), ("Georgia", 40, 1, [-6, -4]), ("Helvetica", 48, 1, [-9, -8, -5, -4]),
                                           ("Helvetica", 20, 2, [-6, -2]), ("Helvetica", 40, 2, [-16, -15, -14, -4, -3, -2])] as [(String, CGFloat, CGFloat, [Int])] {
@@ -260,6 +289,73 @@ func checkUnderlinePixels() {
     // Alone, they have it no higher than the baseline.
     let raised = rows([text("Helvetica", 40, [kCTBaselineOffsetAttributeName: 10])])
     check(raised == [-1, 0], "\(raised)")
+}
+
+/// Lines under text have gaps around the letters they would meet, and none under the spaces at a line's ends.
+func checkUnderlineGaps() {
+    let red = CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1), clear = CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 0)
+    func text(_ text: String, _ style: Int = 1, _ attributes: [CFString: Any] = [:]) -> NSMutableAttributedString {
+        let all = [kCTForegroundColorAttributeName: clear, kCTUnderlineColorAttributeName: red, kCTUnderlineStyleAttributeName: style].merging(attributes) { $1 }
+        return NSMutableAttributedString(attributedString: string(text, all))
+    }
+    /// The parts of the line whose middle is so far above the baseline, in points.
+    func parts(_ text: NSAttributedString, at height: CGFloat, column: CGFloat = 2) -> [ClosedRange<CGFloat>] {
+        let width = 1000, context = CGContext(data: nil, width: width, height: 480, bitsPerComponent: 8, bytesPerRow: width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.scaleBy(x: 8, y: 8)
+        context.textPosition = CGPoint(x: column, y: 30)
+        CTLineDraw(CTLineCreateWithAttributedString(text), context)
+        let row = context.data!.assumingMemoryBound(to: UInt8.self) + (479 - Int((30 + height) * 8)) * width * 4
+        var parts: [ClosedRange<CGFloat>] = [], start: Int?
+        for x in 0 ... width {
+            let isDrawn = x < width && row[x * 4 + 3] > 127
+            if isDrawn, start == nil { start = x }
+            if !isDrawn, let first = start { parts.append(CGFloat(first) / 8 - column ... CGFloat(x) / 8 - column); start = nil }
+        }
+        return parts
+    }
+    func expect(_ text: NSAttributedString, at height: CGFloat = -1.5, _ expected: [ClosedRange<CGFloat>], line: UInt = #line) {
+        let found = parts(text, at: height)
+        let isSame = found.count == expected.count && zip(found, expected).allSatisfy { abs($0.lowerBound - $1.lowerBound) < 0.2 && abs($0.upperBound - $1.upperBound) < 0.2 }
+        check(isSame, "\(text.string): \(found)", line: line)
+    }
+
+    // A gap is as wide as what of the letter is there, and a line's thickness more at both sides.
+    let whole = [0 ... 11, 26.125 ... 35.75, 39.875 ... 55] as [ClosedRange<CGFloat>]
+    expect(text("ngpyn"), whole)
+    expect(text("nngpyqjnn"), [0 ... 22.125, 37.25 ... 46.875, 51 ... 61.5, 69.625 ... 93])
+    expect(text("nngpyqjnn", 2), at: -2, [0 ... 21.125, 38.25 ... 43.625, 52 ... 60.5, 70.625 ... 93])
+    expect(text("g g  g"), [10.625 ... 16.625, 27.25 ... 38.875, 49.5 ... 51])
+    expect(text("ngpyn", 1, [kCTKernAttributeName: 4]), [0 ... 15, 25.75 ... 30.375, 34.125 ... 47.75, 51.875 ... 75])
+    // Pieces shorter than three quarters of the thickness aren't drawn, so long as no dash ends there.
+    expect(text("nngpyqjnn", 0x101), [0 ... 1, 4 ... 7, 10 ... 13, 16 ... 19, 22 ... 22.125, 40 ... 43, 46 ... 46.875, 52 ... 55, 58 ... 61, 70 ... 73, 76 ... 79, 82 ... 85, 88 ... 91])
+    // The upper of two lines meets the letters' sides, one gap for each.
+    expect(text("3,(;)", 9), at: 3.875, [11 ... 17.375, 20.75 ... 31.5, 34.875 ... 36])
+    expect(text("3,(;)", 9), at: -8.125, [0 ... 36])
+
+    // A vowel sign has its gap where it is drawn, under the letter before it, but not under what of the line is already drawn there.
+    expect(text("कूक"), [0 ... 3.5, 12.9375 ... 31])
+    expect(text("दूक"), [0 ... 7, 10.8125 ... 26])
+
+    // Letters without a line, or with one of another color, have no gaps in others'.
+    let without = text("agnjp"), blue = text("ngpyn"), stroked = text("ngpyn", 1, [kCTStrokeWidthAttributeName: 5])
+    without.removeAttribute(kCTUnderlineStyleAttributeName as NSAttributedString.Key, range: NSRange(location: 1, length: 1))
+    expect(without, [0 ... 12, 22.25 ... 33.625, 41.75 ... 49.25])
+    blue.addAttribute(kCTUnderlineColorAttributeName as NSAttributedString.Key, value: CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1), range: NSRange(location: 2, length: 1))
+    expect(blue, [0 ... 11, 21.75 ... 23, 26.125 ... 35.75, 39.875 ... 55.375])
+    expect(stroked, whole)
+    // Lines through text have none, nor do those of vertical text and those under Han characters, kana and hangul.
+    let through = text("ngpyn", 0, ["NSStrikethrough" as CFString: 1, "NSStrikethroughColor" as CFString: red])
+    expect(through, at: 5.25, [0 ... 55])
+    for (letters, width) in [("かなカナ", 80), ("한국어", 52)] as [(String, CGFloat)] { expect(text(letters), [0 ... width]) }
+
+    // Spaces at a line's ends have no line, but tabs do, and so do spaces that are the end of a run elsewhere.
+    expect(text("  HA  "), [11 ... 38])
+    expect(text("\u{2060} n"), [5.5 ... 17.5])
+    expect(text("H  A"), [0 ... 38])
+    expect(text(" \tH "), [5.5 ... 42.5])
+    expect(text("H\t "), [0 ... 28])
+    expect(text("   "), [])
 }
 
 func checkTextMatrix() {
@@ -329,6 +425,120 @@ func checkWritingDirections() {
     var origin = CGPoint(x: 9, y: 9)
     CTFrameGetLineOrigins(frame, CFRange(location: 0, length: 1), &origin)
     check(origin.x == 0, "\(origin)")
+}
+
+/// Parts of a text that differ only in what they are drawn like are kerned to each other, and joined; ligatures end with them.
+func checkKerningBetweenParts() {
+    /// How much narrower a text is for two parts of it being beside each other.
+    func kerning(_ text: String, _ font: CTFont, _ first: [CFString: Any] = [:], _ second: [CFString: Any] = [:]) -> CGFloat {
+        let units = Array(text), middle = units.count / 2
+        func part(_ text: String, _ attributes: [CFString: Any]) -> NSAttributedString { string(text, attributes.merging([kCTFontAttributeName: font]) { $1 }) }
+        let parts = [part(String(units[..<middle]), first), part(String(units[middle...]), second)], both = NSMutableAttributedString(attributedString: parts[0])
+        both.append(parts[1])
+        func width(_ text: NSAttributedString) -> CGFloat { CTLineGetTypographicBounds(CTLineCreateWithAttributedString(text), nil, nil, nil) }
+        return width(parts[0]) + width(parts[1]) - width(both)
+    }
+    let red = [kCTForegroundColorAttributeName: CGColor(red: 1, green: 0, blue: 0, alpha: 1)] as [CFString: Any], underlined = [kCTUnderlineStyleAttributeName: 1] as [CFString: Any]
+    let helvetica = font("Helvetica", 20), system = CTFontCreateUIFontForLanguage(.system, 20, nil)!
+    let pair = kerning("AV", helvetica, [:], red)
+    check(isNear(pair, 1.475) && isNear(kerning("AV", helvetica, red, underlined), pair) && isNear(kerning("AV", helvetica, [kCTLanguageAttributeName: "ja"]), pair), "\(pair)")
+    check(isNear(kerning("AV", helvetica, [kCTKernAttributeName: 0]), 0) && isNear(kerning("AV", helvetica, [:], [kCTKernAttributeName: 0]), 0))
+    check(isNear(kerning("AV", helvetica, [:], [kCTLigatureAttributeName: 0]), pair) && isNear(kerning("AV", helvetica, [kCTSuperscriptAttributeName: 1]), pair))
+    check(kerning("AV", font("Helvetica", 20), [:], [kCTVerticalFormsAttributeName: 1]) == 0)
+    // Each run's own width is up to the next.
+    let two = NSMutableAttributedString(attributedString: string("AV"))
+    two.addAttributes([kCTUnderlineStyleAttributeName as NSAttributedString.Key: 1], range: NSRange(location: 1, length: 1))
+    let widths = runs(CTLineCreateWithAttributedString(two)).map { CTRunGetTypographicBounds($0, CFRange(location: 0, length: 0), nil, nil, nil) }
+    check(isNear(widths.map { CGFloat($0) }, [11.865, 13.34]), "\(widths)")
+    // The system's font: not to other ligatures, or another superscript.
+    let own = kerning("AV", system, red)
+    check(own > 1 && isNear(kerning("AV", system, [kCTLigatureAttributeName: 1]), own) && isNear(kerning("AV", system, [kCTTrackingAttributeName: 0]), own), "\(own)")
+    for other in [[kCTLigatureAttributeName: 0], [kCTLigatureAttributeName: 2], [kCTSuperscriptAttributeName: 0], [kCTSuperscriptAttributeName: 1], [kCTTrackingAttributeName: 1]] as [[CFString: Any]] {
+        check(kerning("AV", system, other) == 0 && kerning("AV", system, [:], other) == 0 && isNear(kerning("AV", system, other, other), own), "\(other)")
+    }
+    // Arabic letters join, and the two that must be one glyph are, in the look of the first.
+    check(kerning("\u{628}\u{64A}", font("GeezaPro", 20), red) > 5)
+    let lamAlef = NSMutableAttributedString(attributedString: string("\u{644}\u{627}", [kCTFontAttributeName: font("GeezaPro", 20)]))
+    lamAlef.addAttributes([kCTUnderlineStyleAttributeName as NSAttributedString.Key: 1], range: NSRange(location: 1, length: 1))
+    let joined = runs(CTLineCreateWithAttributedString(lamAlef))
+    check(joined.count == 1 && same(CTRunGetStringRange(joined[0]), 0, 2) && CTRunGetGlyphCount(joined[0]) == 1)
+}
+
+/// A line that can't be made narrow enough isn't made.
+func checkUnjustifiable() {
+    /// The width it is made to, for all of the difference, half and none of it; -1 where there is none.
+    func widths(_ text: String, _ width: Double) -> [CGFloat] {
+        let line = line(text, [kCTFontAttributeName: font("ArialMT", 20)])
+        return [1, 0.5, 0].map { factor in CTLineCreateJustifiedLine(line, factor, width).map { CTLineGetTypographicBounds($0, nil, nil, nil) } ?? -1 }
+    }
+    for text in ["ab", "a b", "דה"] {
+        check(widths(text, -0.5) == [-1, -1, -1], text)
+        let narrow = widths(text, 5), natural = CGFloat(CTLineGetTypographicBounds(line(text, [kCTFontAttributeName: font("ArialMT", 20)]), nil, nil, nil))
+        check(isNear(narrow, [5, -1, natural]), "\(text) \(narrow)")
+        let wide = widths(text, 1000)
+        check(isNear(wide, [1000, (1000 + natural) / 2, natural]), "\(text) \(wide)")
+    }
+    // One letter, joined ones and ideographs have nothing between them that goes away.
+    for text in ["a", "بب", "漢字"] { check(widths(text, 5).prefix(2) == [-1, -1], text) }
+}
+
+/// Arabic letters that are kerned or justified stay joined, by glyphs between them.
+func checkJoinedLetters() {
+    let arial = font("ArialMT", 20), text = "\u{628}\u{628}\u{628}"
+    var character = UniChar(0x640), tatweel = CGGlyph(0)
+    check(CTFontGetGlyphsForCharacters(arial, &character, &tatweel, 1))
+    /// How many tatweels a line has, and how wide they are together.
+    func filled(_ line: CTLine) -> (count: Int, width: CGFloat) {
+        var count = 0, width = CGFloat(0)
+        for run in runs(line) {
+            let all = CFRange(location: 0, length: 0), length = CTRunGetGlyphCount(run)
+            var glyphs = [CGGlyph](repeating: 0, count: length), advances = [CGSize](repeating: .zero, count: length)
+            CTRunGetGlyphs(run, all, &glyphs)
+            CTRunGetAdvances(run, all, &advances)
+            for (glyph, advance) in zip(glyphs, advances) where glyph == tatweel { count += 1; width += advance.width }
+        }
+        return (count, width)
+    }
+    let plain = line(text, [kCTFontAttributeName: arial]), natural = CTLineGetTypographicBounds(plain, nil, nil, nil)
+    check(filled(plain).count == 0)
+    // The first letter has them too, as the font draws it with the second one's glyph.
+    let kerned = filled(line(text, [kCTFontAttributeName: arial, kCTKernAttributeName: 10]))
+    check(kerned.count >= 3 && isNear(kerned.width, 30), "\(kerned)")
+    guard let justified = CTLineCreateJustifiedLine(plain, 1, natural + 50) else { return check(false) }
+    let room = filled(justified)
+    check(room.count >= 2 && isNear(room.width, 50) && isNear(CTLineGetTypographicBounds(justified, nil, nil, nil), natural + 50), "\(room)")
+}
+
+/// A font that stood in for a text's own does so again for what it has, up to the next character of the text's own font.
+func checkFontsUsedAgain() {
+    /// The fonts of a line, in the order of its text.
+    func names(_ text: NSAttributedString) -> [String] {
+        runs(CTLineCreateWithAttributedString(text)).map { run in
+            name((CTRunGetAttributes(run) as! [CFString: Any])[kCTFontAttributeName] as! CTFont) ?? ""
+        }
+    }
+    func names(_ text: String) -> [String] { names(string(text, [kCTFontAttributeName: font("ArialMT", 20), kCTLanguageAttributeName: "zh-Hans"])) }
+    let kana = names("か"), ideograph = names("漢")
+    check(kana.count == 1 && ideograph.count == 1 && kana != ideograph, "\(kana) \(ideograph)")
+    check(names("か漢") == kana && names("か、漢「漢」") == kana)
+    check(names("漢か漢") == ideograph + kana + ideograph)
+    check(names("かa漢") == kana + ["ArialMT"] + ideograph && names("か 漢") == kana + ["ArialMT"] + ideograph)
+    // Nor is it past a change of attributes.
+    let two = NSMutableAttributedString(attributedString: string("か漢", [kCTFontAttributeName: font("ArialMT", 20), kCTLanguageAttributeName: "zh-Hans"]))
+    two.addAttributes([kCTUnderlineStyleAttributeName as NSAttributedString.Key: 1], range: NSRange(location: 1, length: 1))
+    check(names(two) == kana + ideograph)
+}
+
+/// Text with tracking has only the ligatures it asks for.
+func checkTrackedLigatures() {
+    let baskerville = font("Baskerville", 20)
+    guard CTFontCopyPostScriptName(baskerville) as String == "Baskerville" else { return }
+    func count(_ attributes: [CFString: Any]) -> CFIndex { CTLineGetGlyphCount(line("office", attributes.merging([kCTFontAttributeName: baskerville]) { $1 })) }
+    check(count([:]) == 5 && count([kCTTrackingAttributeName: 0]) == 5 && count([kCTKernAttributeName: 2]) == 5)
+    for tracking in [0.01, 2, -1] {
+        check(count([kCTTrackingAttributeName: tracking]) == 6 && count([kCTTrackingAttributeName: tracking, kCTLigatureAttributeName: 0]) == 6, "\(tracking)")
+        check(count([kCTTrackingAttributeName: tracking, kCTLigatureAttributeName: 1]) == 5 && count([kCTTrackingAttributeName: tracking, kCTLigatureAttributeName: 2]) == 4, "\(tracking)")
+    }
 }
 
 func checkGlyphInfoAndDelegates() {

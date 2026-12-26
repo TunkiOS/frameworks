@@ -5,6 +5,8 @@ import Foundation
 /// An attributed string, shaped, with the attributes that its runs give back.
 final class ShapedString {
     let text: AttributedText
+    /// Its characters, in UTF-16.
+    private let characters: [UInt16]
     /// The attributes of each of the text's parts.
     private let dictionaries: [NSDictionary]
     /// The font of each.
@@ -39,11 +41,27 @@ final class ShapedString {
         var units = [UInt16](repeating: 0, count: whole.length)
         whole.getCharacters(&units, range: NSRange(location: 0, length: units.count))
         text = AttributedText(units, pieces: pieces, fonts: fonts.map(\.font), level: level)
-        (self.dictionaries, self.fonts, self.rubies) = (dictionaries, fonts, rubies)
+        (self.characters, self.dictionaries, self.fonts, self.rubies) = (units, dictionaries, fonts, rubies)
+    }
+
+    /// The character that starts at an offset.
+    func scalar(at index: Int) -> Unicode.Scalar? {
+        guard characters.indices.contains(index) else { return nil }
+        let unit = characters[index]
+        guard UTF16.isLeadSurrogate(unit), index + 1 < characters.count, UTF16.isTrailSurrogate(characters[index + 1]) else { return Unicode.Scalar(unit) }
+        let high = UInt32(unit) - 0xD800, low = UInt32(characters[index + 1]) - 0xDC00
+        return Unicode.Scalar(0x10000 + high << 10 + low)
     }
 
     /// The font a run is drawn in.
-    func font(of run: TextRun) -> NativeFont { run.fallbackFont.map { NativeFont($0) } ?? fonts[run.piece] }
+    // QUIRK: that of vertical text is made for that, whether the font it was given is or not. Observed on macOS 27.0.1 with five fonts and what stands in for
+    // them; checkVerticalFonts pins it.
+    func font(of run: TextRun) -> NativeFont {
+        let own = fonts[run.piece], isVertical = run.isVertical || own.font.isVertical
+        guard var font = run.fallbackFont ?? (isVertical && !own.font.isVertical ? own.font : nil) else { return own }
+        font.isVertical = isVertical
+        return NativeFont(font)
+    }
 
     /// The ruby of a run as it is drawn.
     func line(of ruby: PlacedRuby, beside run: TextRun) -> NativeLine? { rubies[run.piece]?[ruby.place]?.with(ruby.line) }
@@ -51,7 +69,7 @@ final class ShapedString {
     /// A run's attributes, with the font it is drawn in.
     func attributes(of run: TextRun) -> NSDictionary {
         let own = dictionaries[run.piece]
-        if !run.isFallback, own[kCTFontAttributeName] != nil { return own }
+        if !run.isFallback, !run.isVertical, own[kCTFontAttributeName] != nil { return own }
         let copy = NSMutableDictionary(dictionary: own)
         copy[kCTFontAttributeName] = bridged(font(of: run))
         return copy
@@ -77,9 +95,11 @@ private extension AttributedText.Attributes {
         kerning = dictionary.number(kCTKernAttributeName)
         tracking = dictionary.number(kCTTrackingAttributeName)
         setLigatures(dictionary.number(kCTLigatureAttributeName).map { Int($0) })
+        setGroup(superscript: dictionary.number(kCTSuperscriptAttributeName).map { Int($0) }, in: font)
         language = dictionary[kCTLanguageAttributeName] as? String
         baselineOffset = dictionary.number(kCTBaselineOffsetAttributeName) ?? 0
         isVertical = dictionary.number(kCTVerticalFormsAttributeName).map { $0 != 0 } ?? false
+        hasVerticalAdvances = font.isVertical && !isVertical
         // QUIRK: only the first of the directions counts. Observed on macOS 27.0.1 with two of them in every order that differs; checkWritingDirections pins it.
         if let first = (dictionary[kCTWritingDirectionAttributeName] as? [NSNumber])?.first?.intValue, 0 ... 3 ~= first { setDirection(first) }
         if let style = dictionary[kCTParagraphStyleAttributeName] { setParagraph(NativeParagraphStyle.paragraph(style as AnyObject)) }

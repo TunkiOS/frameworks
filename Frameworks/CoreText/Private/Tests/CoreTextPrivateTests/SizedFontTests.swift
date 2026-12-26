@@ -34,13 +34,19 @@ import CoreText
 @Suite struct SystemRoleTests {
     @Test func traitsOfRoles() {
         let regular = SystemRole.regular, medium = SystemRole(.medium, isItalic: false)
-        #expect(regular.changing(traits: FontTraits.bold, mask: FontTraits.bold) == .emphasized)
-        #expect(SystemRole.emphasized.changing(traits: FontTraits.italic, mask: FontTraits.italic) == .emphasizedItalic)
-        #expect(medium.changing(traits: FontTraits.bold, mask: FontTraits.bold) == medium)
-        #expect(medium.changing(traits: FontTraits.italic, mask: FontTraits.italic) == .weight(.medium, isItalic: true))
-        #expect(SystemRole(.heavy, isItalic: false).changing(traits: 0, mask: FontTraits.bold) == .regular)
-        #expect(SystemRole.monospaced(.regular, isItalic: false).changing(traits: FontTraits.bold, mask: FontTraits.bold) == .monospaced(.semibold, isItalic: false))
-        #expect(regular.changing(traits: FontTraits.monoSpace, mask: FontTraits.monoSpace) == nil)
+        #expect(regular.changing(traits: FontTraits.bold, mask: FontTraits.bold).role == .emphasized)
+        #expect(SystemRole.emphasized.changing(traits: FontTraits.italic, mask: FontTraits.italic).role == .emphasizedItalic)
+        #expect(medium.changing(traits: FontTraits.bold, mask: FontTraits.bold).role == medium)
+        #expect(medium.changing(traits: FontTraits.italic, mask: FontTraits.italic).role == .weight(.medium, isItalic: true))
+        #expect(SystemRole(.heavy, isItalic: false).changing(traits: 0, mask: FontTraits.bold).role == .regular)
+        #expect(SystemRole.monospaced(.regular, isItalic: false).changing(traits: FontTraits.bold, mask: FontTraits.bold).role == .monospaced(.semibold, isItalic: false))
+        #expect(regular.changing(traits: FontTraits.monoSpace, mask: FontTraits.monoSpace).role == .monospaced(.regular, isItalic: false))
+        #expect(SystemRole.emphasized.changing(traits: FontTraits.monoSpace, mask: FontTraits.monoSpace | FontTraits.bold).role == .monospaced(.medium, isItalic: false))
+        // Only the upright fonts have narrower ones.
+        #expect(medium.changing(traits: FontTraits.condensed, mask: FontTraits.condensed) == (.condensed(.medium), -0.2))
+        #expect(SystemRole.emphasized.changing(traits: FontTraits.condensed, mask: FontTraits.condensed).role == .compact(.bold, isItalic: false))
+        #expect(regular.changing(traits: 0, mask: FontTraits.condensed, width: -0.3) == (.regular, 0))
+        #expect(regular.changing(traits: FontTraits.bold, mask: FontTraits.bold, width: -0.3) == (.emphasized, -0.3))
     }
 
     /// The table is one made for this: 20 units closer at 10 points, and 10 further apart at 20.
@@ -154,6 +160,10 @@ import CoreText
         let (font, system) = try pair(name, size: 13)
         let weight = try #require((CTFontCopyTraits(system) as NSDictionary)[kCTFontWeightTrait] as? Double)
         #expect(abs(font.traits.weight - weight) < 0.01)
+        // Between the weights a variable font names, it has those of other fonts.
+        if let plain = FontCatalog.shared.typeface(named: "STIXTwoText"), !plain.tables.axes.isEmpty {
+            #expect(abs(plain.varied([FontFile.tag("wght"): 475]).traits.weight - 0.15) < 0.001)
+        }
     }
 
     @Test func pairsOfUnitsAreOneGlyph() throws {
@@ -173,8 +183,7 @@ import CoreText
         let (font, system) = try pair(name, size: 9)
         let theirs = CTFontCreateCopyWithSymbolicTraits(system, 0, nil, CTFontSymbolicTraits(rawValue: value), CTFontSymbolicTraits(rawValue: mask))
         // QUIRK: a trait no face of the family has may still give a copy of the font: monospace does and condensed
-        // doesn't, on macOS 27.0.1. Here neither does.
-        if mask == FontTraits.monoSpace { return #expect(font.changing(traits: value, mask: mask) == nil) }
+        // doesn't, on macOS 27.0.1.
         #expect(font.changing(traits: value, mask: mask)?.name == theirs.map { CTFontCopyPostScriptName($0) as String })
     }
 
