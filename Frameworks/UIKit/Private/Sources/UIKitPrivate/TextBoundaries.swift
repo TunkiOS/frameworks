@@ -166,22 +166,29 @@ public struct TextBoundaries: Sendable {
 
     // MARK: Words
 
-    /// Whether the unit at an index belongs to a word: letters, digits, marks, and an apostrophe between two of them.
+    /// Whether the unit at an index belongs to a word: letters, digits, marks, an apostrophe between two of them, and a
+    /// full stop or a comma between two digits.
+    /// QUIRK: `3.14`, `12,345` and `1.5e3` are one word each, while an underscore, a colon and a full stop between
+    /// letters part two words (`x_y`, `1:30` and `a.b` are two). Observed with a text view's tokenizer on Mac Catalyst
+    /// 27.0, pinned by TextBoundariesTests.
     public func isWordUnit(_ index: Int) -> Bool {
         guard index >= 0, index < units.count else { return false }
         let unit = units[index]
         if unit == 0x27 || unit == 0x2019 {
             return index > 0 && index + 1 < units.count && isLetterOrDigit(index - 1) && isLetterOrDigit(index + 1)
         }
+        if unit == 0x2E || unit == 0x2C { return index > 0 && index + 1 < units.count && isDigit(index - 1) && isDigit(index + 1) }
         return isLetterOrDigit(index)
     }
+
+    private func isDigit(_ index: Int) -> Bool { scalar(at: index)?.properties.generalCategory == .decimalNumber }
 
     private func isLetterOrDigit(_ index: Int) -> Bool {
         let unit = units[index]
         if isTrail(unit) { return index > 0 && isLetterOrDigit(index - 1) }
         guard let scalar = scalar(at: index) else { return false }
         let properties = scalar.properties
-        if properties.isAlphabetic || properties.numericType != nil || scalar == "_" { return true }
+        if properties.isAlphabetic || properties.numericType != nil { return true }
         switch properties.generalCategory {
         case .nonspacingMark, .spacingMark, .enclosingMark: return true
         default: return false
@@ -203,11 +210,11 @@ public struct TextBoundaries: Sendable {
 
     // MARK: Sentences and paragraphs
 
-    private func isBreak(_ unit: UInt16) -> Bool {
+    func isBreak(_ unit: UInt16) -> Bool {
         unit == 0x0A || unit == 0x0D || unit == 0x2028 || unit == 0x2029 || unit == 0x85
     }
 
-    private func isSpace(_ unit: UInt16) -> Bool {
+    func isSpace(_ unit: UInt16) -> Bool {
         unit == 0x20 || unit == 0x09 || unit == 0xA0 || (0x2000...0x200A).contains(unit) || unit == 0x3000
     }
 

@@ -38,6 +38,9 @@ extension InputTraitValues {
     }
 
     /// Reads the traits; a missing key gives the default's value.
+    /// QUIRK: an archive of a secure text gives none of its correction traits, even those it has: the text turns secure
+    /// after they are read (`setSecure`). Observed by decoding fields, text views and search bars on Mac Catalyst 27.0,
+    /// pinned by runSecureEntryTraitTests.
     mutating func decode(from coder: NSCoder, defaults: InputTraitValues) {
         typealias Key = InputTraitKey
         func integer(_ key: String) -> Int? { coder.containsValue(forKey: key) ? coder.decodeInteger(forKey: key) : nil }
@@ -49,11 +52,12 @@ extension InputTraitValues {
         keyboard = integer(Key.keyboard).flatMap(UIKeyboardType.init(rawValue:)) ?? defaults.keyboard
         returnKey = integer(Key.returnKey).flatMap(UIReturnKeyType.init(rawValue:)) ?? defaults.returnKey
         enablesReturnKeyAutomatically = flag(Key.enablesReturnKey, defaults.enablesReturnKeyAutomatically)
-        secure = flag(Key.secure, defaults.secure)
         contentType = (coder.decodeObject(forKey: Key.contentType) as? String).map(UITextContentType.init(rawValue:)) ?? defaults.contentType
         smartInsertDelete = integer(Key.smartInsertDelete).flatMap(UITextSmartInsertDeleteType.init(rawValue:)) ?? defaults.smartInsertDelete
         smartQuotes = integer(Key.smartQuotes).flatMap(UITextSmartQuotesType.init(rawValue:)) ?? defaults.smartQuotes
         smartDashes = integer(Key.smartDashes).flatMap(UITextSmartDashesType.init(rawValue:)) ?? defaults.smartDashes
+        secure = false
+        setSecure(flag(Key.secure, defaults.secure))
     }
 
     /// Writes the traits that differ from the defaults.

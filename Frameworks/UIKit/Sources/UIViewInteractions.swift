@@ -35,6 +35,18 @@ extension UIView {
     }
 }
 
+extension UIView {
+    /// Tells the interactions that keep something of theirs outside of the view that it went to another window, or to
+    /// another superview in the same one.
+    @nonobjc func interactionsFollowMove(toWindow windowChanged: Bool) {
+        guard let list = objc_getAssociatedObject(self, &interactionListKey) as? InteractionList else { return }
+        for item in list.items {
+            if windowChanged { (item as? UIEditMenuInteraction)?.dismissMenu() }
+            (item as? UIFindInteraction)?.viewMoved()
+        }
+    }
+}
+
 /// The interactions of one view.
 final class InteractionList {
     var items: [any UIInteraction] = []

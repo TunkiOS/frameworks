@@ -2,8 +2,9 @@ import Foundation
 import CoreGraphics
 import UIKitPrivate
 
-// UISearchBar: the field's text and the bar's options, drawn with
-// UIKitPrivate's SearchBarLayout. Defaults are those observed on Mac
+// UISearchBar: the field's text and the bar's options. The field and the
+// controls are views, made and laid out in SearchBarParts.swift; the bar draws
+// what is behind them and the prompt. Defaults are those observed on Mac
 // Catalyst 27.0, pinned by the search bar tests.
 
 /// A search bar icon in a control state.
@@ -22,14 +23,19 @@ extension UISearchBar {
         return field
     }()
 
-    /// The bar's tint. The field takes it too, as on Mac Catalyst 27.0, where the field is a subview;
-    /// here the bar draws the field itself, so the tint is passed on.
+    /// The view that holds the field, the cancel button and the scope buttons.
+    @nonobjc final let content = SearchBarContent(frame: .zero)
+    /// Whether the field's icon is one the program gave.
+    @nonobjc final var givesSearchIcon = false
+    /// What a search controller listens to.
+    @nonobjc final var observers = SearchBarObservers()
+    /// What an archive holds and no property shows.
+    @nonobjc final var archived = SearchBarArchivedValues()
+
+    /// The bar's tint, which its field and buttons take from it.
     @objc public override var tintColor: UIColor! {
         get { super.tintColor }
-        set {
-            super.tintColor = newValue
-            searchField.tintColor = newValue
-        }
+        set { super.tintColor = newValue }
     }
 
     /// The search field's assistant item, as observed on Mac Catalyst 27.0: the bar and its field
@@ -46,13 +52,12 @@ extension UISearchBar {
     @nonobjc final var scopeDividers: [SearchIconKey: UIImage] = [:]
     @nonobjc final var scopeTitleAttributes: [UInt: [NSAttributedString.Key: Any]] = [:]
     @nonobjc final var iconAdjustments: [Int: UIOffset] = [:]
-    /// Called after the text changed, whoever changed it; the search controller listens here.
-    @nonobjc final var textObserver: (() -> Void)?
 
     /// A bar read from an archive: its text, buttons, scopes, looks and the field's input traits, on top of
     /// a view's own (see BarArchiving.swift).
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        installParts()
         decodeSearchBar(from: coder)
     }
 
@@ -138,10 +143,39 @@ extension UISearchBar {
     }
 
     /// A bar with no frame.
-    @objc override init() { super.init(frame: .zero) }
+    @objc override init() {
+        super.init(frame: .zero)
+        installParts()
+    }
 
     /// A bar at a frame.
-    @objc(initWithFrame:) override init(frame: CGRect) { super.init(frame: frame) }
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+        installParts()
+    }
+
+    /// Places the field and the buttons.
+    @objc public override func layoutSubviews() {
+        super.layoutSubviews()
+        layoutParts()
+    }
+
+    // MARK: First responder
+
+    // QUIRK: the bar passes editing on to its field, and says it is first responder while the field is; observed on Mac
+    // Catalyst 27.0, pinned by runSearchBarEditingTests.
+
+    /// Whether the field can be edited.
+    @objc public override var canBecomeFirstResponder: Bool { searchField.canBecomeFirstResponder }
+
+    /// Whether the field is being edited.
+    @objc public override var isFirstResponder: Bool { searchField.isFirstResponder }
+
+    /// Begins editing the field.
+    @objc public override func becomeFirstResponder() -> Bool { searchField.becomeFirstResponder() }
+
+    /// Ends editing the field.
+    @objc public override func resignFirstResponder() -> Bool { searchField.resignFirstResponder() }
 
     /// The old look.
     @objc var barStyle: UIBarStyle = .default
@@ -155,13 +189,13 @@ extension UISearchBar {
         set {
             searchField.text = newValue ?? ""
             setNeedsDisplay()
-            textObserver?()
+            observers.text?()
         }
     }
 
     /// A line above the field, nil for none.
     @objc var prompt: String? {
-        didSet { setNeedsDisplay() }
+        didSet { setNeedsDisplay(); setNeedsLayout() }
     }
 
     /// What the empty field shows.
@@ -174,20 +208,24 @@ extension UISearchBar {
     }
 
     /// Whether the bookmark button shows; false at first.
-    @objc var showsBookmarkButton = false
+    @objc var showsBookmarkButton = false {
+        didSet { updateParts() }
+    }
 
     /// Whether the cancel button shows; false at first.
     @objc var showsCancelButton = false {
-        didSet { setNeedsDisplay() }
+        didSet { updateParts() }
     }
 
     /// Whether the results list button shows; false at first.
-    @objc var showsSearchResultsButton = false
+    @objc var showsSearchResultsButton = false {
+        didSet { updateParts() }
+    }
 
     /// Whether the results list button is selected.
     @objc(searchResultsButtonSelected) var isSearchResultsButtonSelected: Bool {
         @objc(isSearchResultsButtonSelected) get { resultsSelectedValue }
-        set { resultsSelectedValue = newValue }
+        set { resultsSelectedValue = newValue; updateParts() }
     }
 
     /// Shows or hides the cancel button.
@@ -208,22 +246,25 @@ extension UISearchBar {
     /// Whether the background lets content through; true at first.
     @objc(translucent) var isTranslucent: Bool {
         @objc(isTranslucent) get { translucentValue }
-        set { translucentValue = newValue }
+        set {
+            translucentValue = newValue
+            archived.translucence = newValue ? BarTranslucence.translucent : BarTranslucence.opaque
+        }
     }
 
     /// The scope buttons' titles, nil for none.
     @objc var scopeButtonTitles: [String]? {
-        didSet { setNeedsDisplay() }
+        didSet { updateParts() }
     }
 
     /// The selected scope button's position, kept as given; setting it does not tell the delegate.
     @objc var selectedScopeButtonIndex = 0 {
-        didSet { setNeedsDisplay() }
+        didSet { updateParts() }
     }
 
     /// Whether the scope buttons show; false at first.
     @objc var showsScopeBar = false {
-        didSet { setNeedsDisplay() }
+        didSet { updateParts() }
     }
 
     /// Shows or hides the scope buttons.
@@ -239,9 +280,17 @@ extension UISearchBar {
     @nonobjc final var accessoryView: UIView?
 
     /// Whether the user can use the bar; true at first.
+    /// QUIRK: changing it changes whether the bar takes touches and whether its field is enabled, while setting it to
+    /// what it is changes neither; observed on Mac Catalyst 27.0, pinned by runSearchBarEditingTests.
     @objc(enabled) var isEnabled: Bool {
         @objc(isEnabled) get { enabledValue }
-        set { enabledValue = newValue; setNeedsDisplay() }
+        set {
+            guard newValue != enabledValue else { return }
+            enabledValue = newValue
+            isUserInteractionEnabled = newValue
+            searchField.isEnabled = newValue
+            setNeedsDisplay()
+        }
     }
 
     /// The image behind the bar, for any position with default metrics.
@@ -268,7 +317,9 @@ extension UISearchBar {
 
     /// Sets the image behind the field for a control state.
     @objc(setSearchFieldBackgroundImage:forState:) func setSearchFieldBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State) {
+        guard fieldBackgrounds[state.rawValue] !== backgroundImage else { return }
         fieldBackgrounds[state.rawValue] = backgroundImage
+        if state == .normal || state == .disabled { updateFieldBackgrounds() }
     }
 
     /// The image behind the field for a control state.
@@ -279,6 +330,7 @@ extension UISearchBar {
     /// Sets an icon's image for a control state.
     @objc(setImage:forSearchBarIcon:state:) func setImage(_ iconImage: UIImage?, for icon: UISearchBar.Icon, state: UIControl.State) {
         icons[SearchIconKey(icon: icon.rawValue, state: state.rawValue)] = iconImage
+        updateParts()
     }
 
     /// An icon's image for a control state, nil when none was set. The clear button's highlighted
@@ -295,6 +347,7 @@ extension UISearchBar {
     /// Sets the image behind the scope buttons for a control state.
     @objc(setScopeBarButtonBackgroundImage:forState:) func setScopeBarButtonBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State) {
         scopeBackgrounds[state.rawValue] = backgroundImage
+        content.scopes.setBackgroundImage(backgroundImage, for: state, barMetrics: .default)
     }
 
     /// The image behind the scope buttons for a control state.
@@ -306,6 +359,7 @@ extension UISearchBar {
     @objc(setScopeBarButtonDividerImage:forLeftSegmentState:rightSegmentState:)
     func setScopeBarButtonDividerImage(_ dividerImage: UIImage?, forLeftSegmentState leftState: UIControl.State, rightSegmentState rightState: UIControl.State) {
         scopeDividers[SearchIconKey(icon: Int(leftState.rawValue), state: rightState.rawValue)] = dividerImage
+        content.scopes.setDividerImage(dividerImage, forLeftSegmentState: leftState, rightSegmentState: rightState, barMetrics: .default)
     }
 
     /// The divider between scope buttons in two states.
@@ -318,6 +372,7 @@ extension UISearchBar {
     @objc(setScopeBarButtonTitleTextAttributes:forState:)
     func setScopeBarButtonTitleTextAttributes(_ attributes: [NSAttributedString.Key: Any]?, for state: UIControl.State) {
         scopeTitleAttributes[state.rawValue] = attributes
+        content.scopes.setTitleTextAttributes(attributes, for: state)
     }
 
     /// The attributes of the scope buttons' titles for a control state.
@@ -327,14 +382,19 @@ extension UISearchBar {
     }
 
     /// How far the field's background is moved.
-    @objc var searchFieldBackgroundPositionAdjustment = UIOffset(horizontal: 0, vertical: 0)
+    @objc var searchFieldBackgroundPositionAdjustment = UIOffset(horizontal: 0, vertical: 0) {
+        didSet { updateParts() }
+    }
 
     /// How far the text is moved in the field.
-    @objc var searchTextPositionAdjustment = UIOffset(horizontal: 0, vertical: 0)
+    @objc var searchTextPositionAdjustment = UIOffset(horizontal: 0, vertical: 0) {
+        didSet { updateParts() }
+    }
 
     /// Sets how far an icon is moved.
     @objc(setPositionAdjustment:forSearchBarIcon:) func setPositionAdjustment(_ adjustment: UIOffset, for icon: UISearchBar.Icon) {
         iconAdjustments[icon.rawValue] = adjustment
+        updateParts()
     }
 
     /// How far an icon is moved, zero unless set.
@@ -352,8 +412,7 @@ extension UISearchBar {
         CGSize(width: size.width, height: SearchBarLayout.height(prompt: prompt != nil, scopeBar: showsScopeBar))
     }
 
-    /// Draws the background, the prompt, the field with its text or placeholder, the cancel button
-    /// and the scope buttons.
+    /// Draws the background and the prompt; the rest are views.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
         if searchBarStyle != .minimal {
@@ -364,49 +423,11 @@ extension UISearchBar {
                 ctx.fill(bounds)
             }
         }
-        let cancel = showsCancelButton ? ("Cancel" as NSString) : nil
-        let font = UIFont.systemFont(ofSize: 17, weight: .regular)
-        let cancelWidth = cancel.map { $0.size(withAttributes: [.font: font]).width }
-        let scopes = showsScopeBar ? (scopeButtonTitles ?? []) : []
-        let frames = SearchBarLayout.frames(width: bounds.width, prompt: prompt != nil, cancelWidth: cancelWidth, scopeCount: scopes.count)
-        let plain: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor.black]
-        if let prompt, let row = frames.prompt {
-            let size = (prompt as NSString).size(withAttributes: plain)
-            (prompt as NSString).draw(at: CGPoint(x: row.midX - size.width / 2, y: row.midY - size.height / 2), withAttributes: plain)
-        }
-        let field = frames.field.offsetBy(dx: searchFieldBackgroundPositionAdjustment.horizontal,
-                                          dy: searchFieldBackgroundPositionAdjustment.vertical)
-        if let image = fieldBackgrounds[0] {
-            image.draw(in: field)
-        } else {
-            ctx.setFillColor(UIColor(white: 0.89, alpha: 1).cgColor)
-            ctx.addPath(CGPath(roundedRect: field, cornerWidth: 10, cornerHeight: 10, transform: nil))
-            ctx.fillPath()
-        }
-        let textValue = text ?? ""
-        let shown = textValue.isEmpty ? (placeholder ?? "") : textValue
-        let color = textValue.isEmpty || !enabledValue ? UIColor.gray : UIColor.black
-        let textAttributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
-        let textSize = (shown as NSString).size(withAttributes: textAttributes)
-        (shown as NSString).draw(at: CGPoint(x: field.minX + 32 + searchTextPositionAdjustment.horizontal,
-                                             y: field.midY - textSize.height / 2 + searchTextPositionAdjustment.vertical),
-                                 withAttributes: textAttributes)
-        if let cancel, let frame = frames.cancel {
-            let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: tintColor ?? UIColor.systemBlue]
-            cancel.draw(at: CGPoint(x: frame.minX, y: frame.midY - textSize.height / 2), withAttributes: attributes)
-        }
-        for (index, frame) in frames.scopeButtons.enumerated() {
-            let selected = index == selectedScopeButtonIndex
-            if selected {
-                ctx.setFillColor(UIColor.white.cgColor)
-                ctx.addPath(CGPath(roundedRect: frame, cornerWidth: 8, cornerHeight: 8, transform: nil))
-                ctx.fillPath()
-            }
-            let state: UIControl.State = selected ? .selected : .normal
-            let attributes = scopeTitleAttributes[state.rawValue] ?? [.font: font, .foregroundColor: UIColor.black]
-            let title = scopes[index] as NSString
-            let size = title.size(withAttributes: attributes)
-            title.draw(at: CGPoint(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2), withAttributes: attributes)
+        if let prompt = prompt as NSString? {
+            let row = CGRect(x: 0, y: 0, width: bounds.width, height: BarSizes.prompt)
+            let attributes: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 17, weight: .regular), .foregroundColor: UIColor.black]
+            let size = prompt.size(withAttributes: attributes)
+            prompt.draw(at: CGPoint(x: row.midX - size.width / 2, y: row.midY - size.height / 2), withAttributes: attributes)
         }
     }
 }

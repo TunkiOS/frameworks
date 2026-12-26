@@ -157,6 +157,12 @@ runCollectionListTests()
 MainActor.assumeIsolated { runKeyDeliveryTests() }
 MainActor.assumeIsolated { runEventDeliveryTests() }
 MainActor.assumeIsolated { runFocusMovementTests() }
+MainActor.assumeIsolated { runTextPointingTests() }
+MainActor.assumeIsolated { runSearchBarEditingTests() }
+MainActor.assumeIsolated { runTextAttachmentLayoutTests() }
+MainActor.assumeIsolated { runHyphenationTests() }
+MainActor.assumeIsolated { runTextItemTests() }
+MainActor.assumeIsolated { runFindBarTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")

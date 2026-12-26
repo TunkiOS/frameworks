@@ -11,11 +11,21 @@ extension NSAttributedString.Key {
     static let compatSearchToken = NSAttributedString.Key("UIKitCompatSearchToken")
 }
 
+/// How far a search field's parts are moved from their places.
+struct SearchFieldOffsets {
+    var text = UIOffset(horizontal: 0, vertical: 0)
+    var left = UIOffset(horizontal: 0, vertical: 0)
+    var right = UIOffset(horizontal: 0, vertical: 0)
+    var clear = UIOffset(horizontal: 0, vertical: 0)
+}
+
 @objc @implementation
 extension UISearchTextField {
     @nonobjc final var tokenColor: UIColor?
     @nonobjc final var deletesTokens = true
     @nonobjc final var copiesTokens = true
+    /// How far the field's parts are moved, as a search bar asks.
+    @nonobjc final var partOffsets = SearchFieldOffsets()
     @nonobjc final var suggestions: [any UISearchSuggestion]? = []
 
     /// QUIRK: a search field starts with a rounded border, a magnifying glass on the left, and a clear button while
@@ -47,6 +57,28 @@ extension UISearchTextField {
         coder.encode(copiesTokens, forKey: "UIAllowsCopyingTokens")
         coder.encode(deletesTokens, forKey: "UIAllowsDeletingTokens")
         coder.encodeIfPresent(tokenColor, forKey: "UITokenBackgroundColor")
+    }
+
+    // MARK: Where the parts go
+
+    /// The text's place, moved as the search bar asks.
+    @objc(textRectForBounds:) public override func textRect(forBounds bounds: CGRect) -> CGRect {
+        super.textRect(forBounds: bounds).offsetBy(dx: partOffsets.text.horizontal, dy: partOffsets.text.vertical)
+    }
+
+    /// The search icon's place, moved as the search bar asks.
+    @objc(leftViewRectForBounds:) public override func leftViewRect(forBounds bounds: CGRect) -> CGRect {
+        super.leftViewRect(forBounds: bounds).offsetBy(dx: partOffsets.left.horizontal, dy: partOffsets.left.vertical)
+    }
+
+    /// The bookmark or results list button's place, moved as the search bar asks.
+    @objc(rightViewRectForBounds:) public override func rightViewRect(forBounds bounds: CGRect) -> CGRect {
+        super.rightViewRect(forBounds: bounds).offsetBy(dx: partOffsets.right.horizontal, dy: partOffsets.right.vertical)
+    }
+
+    /// The clear button's place, moved as the search bar asks.
+    @objc(clearButtonRectForBounds:) public override func clearButtonRect(forBounds bounds: CGRect) -> CGRect {
+        super.clearButtonRect(forBounds: bounds).offsetBy(dx: partOffsets.clear.horizontal, dy: partOffsets.clear.vertical)
     }
 
     // MARK: Text without the tokens

@@ -239,7 +239,9 @@ extension UIWindow {
     @nonobjc fileprivate func deliver(_ event: UIEvent, _ touches: Set<UITouch>) {
         if touches.contains(where: { $0.window == nil && $0.phase == .began }) { ScrollDelivery.stop(at: event.timestamp) }
         for touch in touches where touch.window == nil && touch.phase == .began {
-            let hit = hitTest(touch.windowLocation, with: event)
+            var hit = hitTest(touch.windowLocation, with: event)
+            // A touch beside an edit menu ends the menu, and goes on to what it hit.
+            if EditMenuBar.touch(touch, landedIn: self, on: hit) { hit = hitTest(touch.windowLocation, with: event) }
             touch._compatAttach(to: self, view: hit)
             GestureEngine.attach(touch, hitView: hit, event: event)
         }

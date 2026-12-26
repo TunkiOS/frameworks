@@ -87,3 +87,13 @@ private func step(_ position: Int, _ granularity: TextGranularity, _ forward: Bo
     #expect(emoji.characterRange(at: 2) == TextUnitRange(start: 1, end: 3))
     #expect(TextBoundaries("don't stop").words() == [TextUnitRange(start: 0, end: 5), TextUnitRange(start: 6, end: 10)])
 }
+
+@Test func numbersAndJoinersInWords() {
+    // The words a text view's tokenizer gives on Mac Catalyst 27.0.
+    func words(_ text: String) -> [String] { TextBoundaries(text).words().map { "\($0.start)-\($0.end)" } }
+    #expect(words("x_y z") == ["0-1", "2-3", "4-5"])
+    #expect(words("12,345 1.5e3 a.b.c") == ["0-6", "7-12", "13-14", "15-16", "17-18"])
+    #expect(words("me@ex.com") == ["0-2", "3-5", "6-9"])
+    #expect(words("1:30") == ["0-1", "2-4"])
+    #expect(words("1. v1.2 10%") == ["0-1", "3-7", "8-10"])
+}

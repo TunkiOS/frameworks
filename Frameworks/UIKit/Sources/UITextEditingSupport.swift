@@ -6,8 +6,8 @@ import UIKitPrivate
 // paste configuration, drag and drop delegates, sizing rule, the
 // interaction state, find (a text view searches itself and marks matches
 // apart from its text), text highlights, the writing tools and the viewport
-// callbacks. No drag or drop interaction is installed and no data is
-// detected here, and the writing tools are not available.
+// callbacks. No drag or drop interaction is installed here, and the writing
+// tools are not available. The items in a text are in TextItems.swift.
 
 /// The values these parts keep, in an object of their own that each field and view holds.
 final class TextEditingExtras {
@@ -22,6 +22,12 @@ final class TextEditingExtras {
     var writingToolsResults: UIWritingToolsResultOptions = []
     var dataDetectors: UIDataDetectorTypes = []
     var findInteraction: UIFindInteraction?
+    /// The gestures, edit menu and selection views, made the first time they are needed.
+    var pointing: TextPointing?
+    /// The links, attachments and tags a person can use, and what was detected.
+    var items: TextItems?
+    /// The views that stand for attachments.
+    let attachmentViews = TextAttachmentViews()
     var decorations: [(range: TextSpan, style: UITextSearchFoundTextStyle)] = []
     /// A text view's formatting panel configuration. Its class is unavailable on Mac Catalyst, where a
     /// stored property cannot name it.
@@ -126,7 +132,11 @@ extension UITextView {
 
     @objc var dataDetectorTypes: UIDataDetectorTypes {
         get { extras.dataDetectors }
-        set { extras.dataDetectors = newValue }
+        set {
+            extras.dataDetectors = newValue
+            extras.items?.forget()
+            setNeedsDisplay()
+        }
     }
 
     @objc var findInteraction: UIFindInteraction? { extras.findInteraction }

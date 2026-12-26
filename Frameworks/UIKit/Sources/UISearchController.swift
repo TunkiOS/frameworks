@@ -79,7 +79,7 @@ extension UISearchController {
     @objc var searchBar: UISearchBar {
         if let bar { return bar }
         let made = UISearchBar(frame: CGRect(x: 0, y: 0, width: 0, height: BarSizes.searchBar))
-        made.textObserver = { [weak self] in self?.textDidChange() }
+        observe(made)
         bar = made
         return made
     }
@@ -162,6 +162,22 @@ extension UISearchController {
         if wasActive { delegate?.didDismissSearchController?(self) }
     }
 
+    /// Listens to the search bar: editing it starts the search, its cancel button ends it, and its text and scope
+    /// buttons go to the updater, as Apple's description of the search controller and its updater says.
+    @nonobjc fileprivate func observe(_ bar: UISearchBar) {
+        bar.observers.text = { [weak self] in self?.textDidChange() }
+        bar.observers.began = { [weak self] in
+            guard let self else { return }
+            if self.isActive { self.searchResultsUpdater?.updateSearchResults(for: self) } else { self.isActive = true }
+        }
+        bar.observers.cancelled = { [weak self] in
+            guard let self, self.isActive else { return }
+            _ = self.bar?.resignFirstResponder()
+            self.isActive = false
+        }
+        bar.observers.scope = { [weak self] in self.map { $0.searchResultsUpdater?.updateSearchResults(for: $0) } }
+    }
+
     /// Tells the updater about new text, and shows the results controller once there is text.
     @nonobjc fileprivate func textDidChange() {
         if scopeBarActivation == .onTextEntry, activeValue, !(bar?.text ?? "").isEmpty { searchBar.showsScopeBar = true }
@@ -198,7 +214,7 @@ extension UISearchController {
     @nonobjc fileprivate func decodeSearch(from coder: NSCoder) {
         typealias Key = SearchArchiveKey
         if let decoded = coder.decodeObject(forKey: Key.bar) as? UISearchBar {
-            decoded.textObserver = { [weak self] in self?.textDidChange() }
+            observe(decoded)
             bar = decoded
         }
         modalPresentationStyle = coder.containsValue(forKey: Key.presentationStyle)

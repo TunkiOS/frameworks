@@ -915,10 +915,22 @@ What the library must keep to:
 - Text input and editing: the standard editing actions of `UITextField` and
   `UITextView` (`canPerformAction:withSender:` for cut, copy, paste, delete,
   select and select all by first responder, editability, selection and
-  secure entry, and the actions themselves on `UIPasteboard`);
+  secure entry, and the actions themselves on `UIPasteboard`); editing with
+  fingers and a pointer (a tap or a click places the insertion point, two
+  select a word, three a paragraph or all of a field, a hold carries the
+  insertion point, and drags select, by words after a double click, move an
+  end of the selection or, with Shift, extend it), the insertion point and
+  selection views while editing, the clear button, and secure entry's effect
+  on the other traits and on the first thing typed; a search bar's field,
+  cancel, scope, bookmark and results list buttons as views, with the calls to
+  its delegate and to its search controller;
   `UIEditMenuInteraction` and `UIEditMenuConfiguration` (the menu is built
-  from the delegate or the suggested actions, and nothing is shown outside a
-  window), `UIMenuController` and `UIMenuItem` over it; `UIFindInteraction`,
+  from the delegate or the suggested actions, and shown as a row of buttons
+  in the window of the view, in a look of our own, until a choice, a touch
+  elsewhere in the window or the view leaving it), `UIMenuController` and
+  `UIMenuItem` over it; `UIFindInteraction` with a find bar at the foot of
+  the view (count, next and previous, options and replacement), which goes
+  along when the view moves,
   `UIFindSession`, `UITextSearchingFindSession` (searching, ordering,
   highlighting, replacing one or all) and `UITextSearchOptions`, with
   `UITextView` searchable through the Objective-C and Swift protocols and
@@ -935,7 +947,12 @@ What the library must keep to:
   its text and placeholder and shares its input traits with the bar; `NSShadow`, drawn under text by string drawing
   and TextKit; `NSTextAttachment` (data, picture, bounds, view provider
   classes by file type), `NSTextAttachmentViewProvider` and attachment
-  strings; `UITextInteraction` (no gestures), `UITextSelectionDisplayInteraction`
+  strings, their room, pictures and views in laid out text; hyphenation where
+  the user's language has a dictionary (the hyphen is drawn, and is no glyph
+  of the layout manager as the system's is); `UITextItem`: links, attachments
+  and tags of a text view that is not edited, used through its delegate, and
+  the links, phone numbers and addresses `dataDetectorTypes` asks for;
+  `UITextInteraction`, `UITextSelectionDisplayInteraction`
   with `UIStandardTextCursorView`, `UITextCursorDropPositionAnimator`,
   `UITextFormattingCoordinator` (no font panel), `UITextItem.MenuConfiguration`
   and its preview, `UIWritingToolsCoordinator.Context`, the `NSString`
@@ -951,15 +968,13 @@ What the library must keep to:
   session, `UIWritingToolsCoordinator.isWritingToolsAvailable` is NO and the
   coordinator stays inactive, starts no text effects and shows no grammar
   suggestions, text views install no drag or drop
-  interaction, `dataDetectorTypes` detects nothing, searches run at once on
+  interaction, searches run at once on
   the main thread, the assistant item has none of the system's shortcut
-  groups, and turning on secure
-  entry does not select the text, `UITextFormattingViewController` shows an
+  groups, `UITextFormattingViewController` shows an
   empty view, `NSAdaptiveImageGlyph` accepts no content (its format is not
   published), and RTF, RTFD, HTML and web archive documents end in an
   error. Not written: `UITextDropProposal` (it builds on the drag and drop
-  classes) and `UITextItem` itself (made only by text views, which have no
-  item interactions here).
+  classes).
 
 ## Declared, not written
 
@@ -1129,13 +1144,14 @@ name); the image initializer takes the bitmap as it is, without the image's
 orientation and scale, as the system's does on Mac Catalyst 27.0
 (`Tests/CoreImageTests.swift`).
 
-Against the SDK's declarations (`Scripts/abi-inventory`, Mac Catalyst arm64),
-what is left is 21 missing declarations, 15 declared differently and 62
-missing symbols, all listed here:
+Against the SDK's declarations (`Scripts/test-uikit-abi.sh`), what is left is
+the same on Mac Catalyst arm64 and on iOS arm64: 7 differences, which are 2
+missing declarations and their 2 symbols, and 3 Swift declarations of
+`UITraitBridgedEnvironmentKey`, which needs SwiftUI. No declaration differs.
+All are listed in `Tests/ABI/known-gaps-<platform>.txt` and here:
 
-- Missing symbols: the 58 initializing entry points no compiler emits (see
-  "Swift API"), the two constants below, and `NSUIViewToolbarItem`'s class
-  and metaclass.
+- Missing symbols: the two constants below. The 58 initializing entry points no
+  compiler emits (see "Swift API") are counted apart.
 - Missing data: `UIPasteboardOptionConcealed` and
   `UIWindowSceneSessionRoleCameraCaptureAccessory`. The SDK introduces the
   first in iOS 27.3 and the second in iOS 27.1, no installed runtime exports
@@ -1276,7 +1292,7 @@ What is not written, and what each waits on:
   the rounded corners of inset grouped lists, large titles, search bars in
   navigation bars, the tab sidebar, tab transitions and the More list, the
   inspector column, a switch's on and off images (documented to have no
-  effect), and the find bar and edit menu of text views.
+  effect).
 - **Resources.** The system's symbols and compiled asset catalogs are not
   included; symbol images, named colors and data assets come from what a
   program registers.
@@ -1287,14 +1303,9 @@ What is not written, and what each waits on:
   next event.
 - **Archives.** Controllers, windows, bars, text fields, text views and
   search bars read and write the system's keys (see "Archives of controllers,
-  bars and text" below). Still missing: the other keys a search bar reads
-  (`UIAllowsInlineScopeBar`, `UIHidesBackground`, `UISearchBarDisabled`, its
-  position adjustments and the like); what secure text entry does to a
-  field's other traits (the system turns capitalization, spell checking and
-  the smart traits off); the object replacement characters a plain text
-  field drops from its text, as a search field does; and system archives
-  whose views are private classes, such as a search bar's field, which stand
-  in as plain views.
+  bars and text" below). Still missing: system archives whose views are
+  private classes, such as a search bar's field, which stand in as plain
+  views.
 - **Appearance proxies.** A bar item added to a bar that is already in a
   window is styled only when the bar enters a window again. When and how
   a proxy's value reaches a bar item is unconfirmed: the documentation only
@@ -1302,11 +1313,16 @@ What is not written, and what each waits on:
   27.0 the system leaves an item's own properties alone. What we do
   instead (`runAppearanceBarItemDesignTests`) has not been compared with
   iOS on a device or simulator.
-- **Text.** Touch and pointer editing gestures, drag and drop and data
-  detection in text fields and views, typing into a search bar, TextKit
-  typesetters, attachment views, vertical layout, hyphenation and text block
-  borders. `UITextDropProposal` and `UITextItem` are stored values only: text
-  views make them from interactions that are not here.
+- **Text.** Drag and drop in text fields and views, TextKit typesetters and
+  vertical layout. `UITextDropProposal` is a stored value only: text views make
+  it from an interaction that is not here. Text blocks and tables are not laid
+  out and their borders not drawn: tables need a layout of cells, which the
+  layout manager does not have. The magnifier while the insertion point is
+  carried is not drawn. Dates, flights, shipments, money and measurements are
+  not detected: no public document gives an address that opens them. A
+  search bar does not turn its cancel button off by itself while the field is
+  not edited (its archive's `UIAutoDisableCancelButton` is kept): the system
+  shows no cancel button on Mac Catalyst, where it could be observed.
 - **Other frameworks.** Foundation finds UIKit's attribute scope by itself
   only in UIKitCore's image, so name it with `including: \.uiKit`.
 - **Swift.** The 61 symbols that need SwiftUI, which is built on UIKit (see
@@ -1929,6 +1945,11 @@ copied and deleted, and the color behind them once the program set one, and
 reads a flag its archive leaves out as off; tokens are not archived, and
 the characters that stood for them are dropped from the text
 (`Tests/SearchArchivingTests.swift`, `Tests/AlignmentNumberingTests.swift`);
+a search bar keeps the values of keys no property shows
+(`UIAllowsInlineScopeBar`, `UIHidesBackground`, `UIShowsSeparator` and the
+like) and writes them again, reads and writes that it is disabled and its two
+position adjustments, and leaves its own views out
+(`Tests/SearchBarEditingTests.swift`);
 a controller's cleared scroll view inset flag is not written and reads back
 as set; a decoded tab bar controller's rearrangeable tabs and bar items are
 only the archive's own until it appears; a text field's color flag follows

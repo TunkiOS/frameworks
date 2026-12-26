@@ -72,6 +72,23 @@ struct InputTraitValues {
     var enablesReturnKeyAutomatically = false
     var secure = false
     var contentType: UITextContentType?
+
+    /// Hides or shows the text. Hiding it turns off what would read or change the text as it is typed.
+    /// QUIRK: once a text turns secure it capitalizes nothing and corrects, checks and rewrites nothing, whatever was
+    /// set before; those traits can be set again afterwards, setting the flag a second time leaves them alone, and a
+    /// text that is secure no longer keeps them as they are. The keyboard, the Return key and the content type stay.
+    /// Observed by reading the traits of text fields, text views and search bars on Mac Catalyst 27.0, pinned by
+    /// runSecureEntryTraitTests.
+    mutating func setSecure(_ value: Bool) {
+        defer { secure = value }
+        guard value, !secure else { return }
+        autocapitalization = .none
+        autocorrection = .no
+        spellChecking = .no
+        smartQuotes = .no
+        smartDashes = .no
+        smartInsertDelete = .no
+    }
 }
 
 /// The text input state of a text field or view.
