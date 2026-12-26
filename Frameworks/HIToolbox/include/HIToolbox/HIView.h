@@ -682,6 +682,30 @@ extern OSStatus HIViewSetNextFocus(HIViewRef inView, HIViewRef inNextFocus);
 /// Names the first view in one to have the focus, which changes nothing here.
 extern OSStatus HIViewSetFirstSubViewFocus(HIViewRef inParent, HIViewRef inSubView);
 
+/// Says that a view's structure has another shape, which is drawn again.
+extern OSStatus HIViewReshapeStructure(HIViewRef inView);
+
+/// Says that a region of a view is another one.
+extern OSStatus HIViewRegionChanged(HIViewRef inView, HIViewPartCode inRegionCode);
+
+/// Answers whether part of a view, or of one in it, is to be drawn again.
+extern Boolean HIViewGetNeedsDisplay(HIViewRef inView);
+
+/// Marks a view of a compositing window as needing to be drawn again, or not.
+extern OSStatus HIViewSetNeedsDisplay(HIViewRef inView, Boolean inNeedsDisplay);
+
+/// Marks a rectangle of a view, in its own coordinates.
+extern OSStatus HIViewSetNeedsDisplayInRect(HIViewRef inView, const HIRect *inRect, Boolean inNeedsDisplay);
+
+/// Marks a region of a view, in its own coordinates.
+extern OSStatus HIViewSetNeedsDisplayInRegion(HIViewRef inView, RgnHandle inRgn, Boolean inNeedsDisplay);
+
+/// Draws at once what is marked where a view is; without compositing, the view and all in it.
+extern OSStatus HIViewRender(HIViewRef inView);
+
+/// Moves the pixels of part of a view, or of all of it for NULL, and marks what that uncovers.
+extern OSStatus HIViewScrollRect(HIViewRef inView, const HIRect *inRect, CGFloat inDX, CGFloat inDY);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

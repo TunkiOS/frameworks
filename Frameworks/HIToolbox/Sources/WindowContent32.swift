@@ -23,7 +23,7 @@ private func with(_ window: OpaquePointer?, _ body: (WindowModel) -> Int32) -> I
 
 /// Runs a call with a window's port current and clipped to a region, and
 /// the port as it was afterwards.
-private func inPort(_ port: CGrafPtr, clippedTo region: RgnHandle?, _ body: () -> Void) {
+func inPort(_ port: CGrafPtr, clippedTo region: RgnHandle?, _ body: () -> Void) {
     var previous: GrafPtr?
     GetPort(&previous)
     SetPort(port)

@@ -37,6 +37,7 @@ func makeViews(ofWindow owner: WindowModel) {
         try registry.makeWindowViews(window: owner.address, frameAddress: frame.address, contentAddress: content.address,
                                      isCompositing: owner.window.attributes.contains(.compositing))
         placeViews(ofWindow: owner.address)
+        if owner.window.attributes.contains(.compositing) { HIToolboxPrivate.EventLoop.main.beforeWaiting = renderCompositingWindows }
         // Its buffer is new then and will be drawn whole.
         let address = owner.address
         owner.window.contentResized = { _ in

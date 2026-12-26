@@ -361,6 +361,15 @@ static int paneIdles, paneActivations, paneFocusCalls;
 static ControlFocusPart paneFocusAsked;
 static SInt16 paneCharacter;
 static ControlPartCode paneFocused;
+// The IDs of the views drawn since it was last emptied.
+static char viewsDrawn[64];
+static void ViewDraw(ControlRef control, ControlPartCode part) {
+    ControlID drawn = { 0, 0 };
+    size_t count = strlen(viewsDrawn);
+    (void)part;
+    GetControlID(control, &drawn);
+    if (count + 1 < sizeof viewsDrawn) viewsDrawn[count] = (char)drawn.id;
+}
 static void PaneIdle(ControlRef control) { (void)control; paneIdles++; }
 static void PaneActivate(ControlRef control, Boolean activating) {
     // The control hasn't changed yet.
@@ -4268,6 +4277,76 @@ int main(int argc, char **argv) {
         }
         DisposeWindow(focusViews);
         CFRelease(fieldWord);
+    }
+    {
+        // Views to draw again, laid out as in the recording from 10.5.8.
+        Rect displayContent = { 100, 100, 400, 500 }, noBox = { 0, 0, 0, 0 };
+        HIRect displayFrames[4] = { { { 10, 20 }, { 200, 150 } }, { { 30, 40 }, { 50, 60 } }, { { 100, 100 }, { 180, 80 } }, { { -5, -5 }, { 20, 20 } } };
+        ControlUserPaneDrawUPP viewDraw = ViewDraw;
+        WindowRef displayed = NULL;
+        ControlRef shown[4] = { NULL, NULL, NULL, NULL }, displayView = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &displayContent, &displayed);
+        for (int each = 0; each < 4; each++) {
+            ControlID shownID = { 'view', "abdh"[each] };
+            CreateUserPaneControl(displayed, &noBox, kControlSupportsEmbedding, &shown[each]);
+            SetControlID(shown[each], &shownID);
+            SetControlData(shown[each], 0, kControlUserPaneDrawProcTag, sizeof viewDraw, &viewDraw);
+        }
+        HIViewAddSubview(shown[0], shown[1]);
+        HIViewAddSubview(shown[0], shown[3]);
+        for (int each = 0; each < 4; each++) HIViewSetFrame(shown[each], &displayFrames[each]);
+        ShowWindow(displayed);
+        displayView = HIViewGetRoot(displayed);
+        EventRecord noUpdate;
+        memset(viewsDrawn, 0, sizeof viewsDrawn);
+        EventRef waitedFor = NULL;
+        EventTypeSpec neverSent = { 'none', 1 };
+        ReceiveNextEvent(1, &neverSent, 0, false, &waitedFor);
+        if (strcmp(viewsDrawn, "abhd") || IsWindowUpdatePending(displayed)
+            || (GetNextEvent(updateMask, &noUpdate) && (WindowRef)noUpdate.message == displayed)) {
+            printf("ReceiveNextEvent: a new compositing window's views drawn: %s\n", viewsDrawn);
+            failures++;
+        }
+        memset(viewsDrawn, 0, sizeof viewsDrawn);
+        OSStatus marking = HIViewSetNeedsDisplay(shown[0], true);
+        Boolean markedRight = HIViewGetNeedsDisplay(shown[0]) && !HIViewGetNeedsDisplay(shown[1]) && !HIViewGetNeedsDisplay(shown[2])
+            && viewsDrawn[0] == 0;
+        OSStatus rendering = HIViewRender(shown[0]);
+        if (marking != noError || rendering != noError || !markedRight || HIViewGetNeedsDisplay(shown[0]) || strcmp(viewsDrawn, "abhd")
+            || HIViewSetNeedsDisplay(NULL, true) != -30599 || HIViewRender(NULL) != -30599 || HIViewGetNeedsDisplay(NULL)) {
+            printf("HIViewRender: views drawn: %s\n", viewsDrawn);
+            failures++;
+        }
+        memset(viewsDrawn, 0, sizeof viewsDrawn);
+        HIRect nearCorner = { { 0, 0 }, { 10, 10 } };
+        RgnHandle fewPixels = NewRgn();
+        Rect fewBox = { 0, 0, 5, 5 };
+        RectRgn(fewPixels, &fewBox);
+        HIViewSetNeedsDisplayInRect(shown[0], &nearCorner, true);
+        Boolean cornerMarked = HIViewGetNeedsDisplay(shown[0]);
+        HIViewSetNeedsDisplayInRect(shown[0], &nearCorner, false);
+        Boolean cornerLeft = HIViewGetNeedsDisplay(shown[0]);
+        OSStatus regionMarked = HIViewSetNeedsDisplayInRegion(shown[1], fewPixels, true);
+        ReceiveNextEvent(1, &neverSent, 0, false, &waitedFor);
+        if (!cornerMarked || cornerLeft || regionMarked != noError || strcmp(viewsDrawn, "ab")
+            || HIViewSetNeedsDisplayInRect(shown[0], NULL, true) != parameterError
+            || HIViewSetNeedsDisplayInRegion(shown[0], NULL, true) != parameterError) {
+            printf("HIViewSetNeedsDisplayInRegion: views drawn: %s\n", viewsDrawn);
+            failures++;
+        }
+        memset(viewsDrawn, 0, sizeof viewsDrawn);
+        OSStatus scrolledView = HIViewScrollRect(shown[2], NULL, 0, 10);
+        Boolean uncoveredMarked = HIViewGetNeedsDisplay(shown[2]);
+        HIViewRender(displayView);
+        // The strip at the top of d is over a.
+        if (scrolledView != noError || !uncoveredMarked || strcmp(viewsDrawn, "ad") || HIViewScrollRect(NULL, NULL, 0, 1) != -30599
+            || HIViewRegionChanged(shown[1], -3) != noError || HIViewReshapeStructure(shown[1]) != noError
+            || !HIViewGetNeedsDisplay(shown[1])) {
+            printf("HIViewScrollRect: views drawn: %s\n", viewsDrawn);
+            failures++;
+        }
+        DisposeRgn(fewPixels);
+        DisposeWindow(displayed);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");

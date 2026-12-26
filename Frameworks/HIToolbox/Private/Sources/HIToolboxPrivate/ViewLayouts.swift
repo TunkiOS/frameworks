@@ -2,6 +2,7 @@
 // the views around it change, its features, and whether it is drawn.
 
 import GraphiteCore
+import Graphite2D
 import GraphiteControls
 import GraphiteViews
 
@@ -13,6 +14,8 @@ struct ViewTraits {
     var features: ViewFeatures?
     /// How many times drawing was turned off and not on again.
     var drawingDisabled = 0
+    /// What is to be drawn again, from the view's top left.
+    var invalid = Region()
 }
 
 // QUIRK: Mac OS X 10.5.8 (PowerPC) answered as this file does where the

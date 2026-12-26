@@ -44,9 +44,13 @@ private func store(_ event: ClassicEvent, in output: UnsafeMutablePointer<EventR
     output.pointee.modifiers = event.modifiers
 }
 
-/// The front-most shown window that needs drawing, as an update event.
+/// The front-most shown window that needs drawing, as an update event. The
+/// toolbox draws compositing windows itself.
 private func pendingUpdate() -> ClassicEvent? {
-    guard let window = WindowList.shared.ordered.first(where: { $0.window.isVisible && $0.window.needsUpdate }) else {
+    renderCompositingWindows()
+    guard let window = WindowList.shared.ordered.first(where: {
+        $0.window.isVisible && $0.window.needsUpdate && !$0.window.attributes.contains(.compositing)
+    }) else {
         return nil
     }
     var update = nullRecord()
