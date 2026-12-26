@@ -112,6 +112,8 @@ func render(_ text: TextLayout, top: CGFloat, context cg: CGContext) {
             cg.setFillColor(color)
             cg.textMatrix = CTRunGetTextMatrix(run)
             cg.textPosition = CGPoint(x: line.x, y: baseline + raise)
+            // An attachment's picture is drawn by the layout manager, in the room its run delegate asked for.
+            if attributes[kCTRunDelegateAttributeName as String] != nil { continue }
             let shadow = value(TextShadows.key) as? NSShadow
             if let shadow { cg.saveGState(); shadow.apply(to: cg) }
             CTRunDraw(run, cg, CFRange(location: 0, length: 0))
