@@ -125,3 +125,81 @@ private func reread<T: NSObject & NSCoding>(_ object: T) -> T? {
     window.layoutIfNeeded()
     check(guide.layoutFrame == CGRect(x: 0, y: 75, width: 150, height: 50) && view.frame == guide.layoutFrame, "and the window's size: \(view.frame)")
 }
+
+private final class Touched: UIView {
+    nonisolated(unsafe) static var log: [String] = []
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { Self.log.append("began \(tag) \(touches.count)") }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { Self.log.append("moved \(tag) \(touches.count)") }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { Self.log.append("ended \(tag) \(touches.count)") }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { Self.log.append("cancelled \(tag) \(touches.count)") }
+}
+
+/// Follows Apple's documentation of both properties; touches could not be made for the system's UIKit.
+@MainActor func runTouchSharingTests() {
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
+    let left = Touched(frame: CGRect(x: 0, y: 0, width: 100, height: 100)), right = Touched(frame: CGRect(x: 100, y: 0, width: 100, height: 100))
+    left.tag = 1
+    right.tag = 2
+    window.addSubview(left)
+    window.addSubview(right)
+    window.isHidden = false
+    var time = 1.0
+    func log(_ work: () -> Void) -> [String] { Touched.log = []; work(); return Touched.log }
+    func press(_ x: CGFloat) -> UITouch { UITouch._compatTouch(with: .began, windowLocation: CGPoint(x: x, y: 50), timestamp: time, tapCount: 1) }
+    // An event has every touch that is down, the ones that did not change too.
+    var down: [UITouch] = []
+    func deliver() {
+        time += 1
+        window.sendEvent(UIEvent._compatEvent(withTouches: Set(down), timestamp: time))
+        for touch in down where touch.phase == .began || touch.phase == .moved {
+            touch._compatUpdate(with: .stationary, windowLocation: touch.location(in: nil), timestamp: time)
+        }
+        down.removeAll { $0.phase == .ended || $0.phase == .cancelled }
+    }
+    func send(_ touches: UITouch...) {
+        down += touches
+        deliver()
+    }
+    func go(_ phase: UITouch.Phase, _ touches: UITouch...) {
+        for touch in touches {
+            touch._compatUpdate(with: phase, windowLocation: touch.location(in: nil), timestamp: time)
+            deliver()
+        }
+    }
+
+    // One touch at a time, unless the view takes several.
+    var first = press(20), second = press(80), third = press(150)
+    check(log { send(first); send(second); send(third) } == ["began 1 1", "began 2 1"], "a view gets one touch: \(Touched.log)")
+    check(log { go(.moved, second, first) } == ["moved 1 1"], "and never hears of the other: \(Touched.log)")
+    check(log { go(.ended, first, second, third) } == ["ended 1 1", "ended 2 1"], "to its end: \(Touched.log)")
+    first = press(20)
+    check(log { send(first); go(.ended, first) } == ["began 1 1", "ended 1 1"], "the next touch is its own again")
+    left.isMultipleTouchEnabled = true
+    first = press(20)
+    second = press(80)
+    check(log { send(first, second); go(.ended, first, second) } == ["began 1 2", "ended 1 1", "ended 1 1"], "a view that takes several gets both: \(Touched.log)")
+
+    // An exclusive view and any other, whichever is first.
+    left.isExclusiveTouch = true
+    for order in [[20.0, 150.0], [150, 20]] {
+        let touches = order.map { press(CGFloat($0)) }
+        let tag = order[0] == 20 ? 1 : 2
+        check(log { send(touches[0]); send(touches[1]); go(.ended, touches[0], touches[1]) } == ["began \(tag) 1", "ended \(tag) 1"], "one view alone: \(Touched.log)")
+    }
+    first = press(20)
+    second = press(80)
+    check(log { send(first); send(second) } == ["began 1 1", "began 1 1"], "an exclusive view still takes several touches of its own")
+    go(.ended, first, second)
+
+    // Gesture recognizers get the touches a view does not.
+    left.isMultipleTouchEnabled = false
+    let tap = UITapGestureRecognizer()
+    tap.numberOfTouchesRequired = 2
+    left.addGestureRecognizer(tap)
+    first = press(20)
+    second = press(80)
+    send(first)
+    send(second)
+    check(tap.numberOfTouches == 2, "a recognizer of the view has both: \(tap.numberOfTouches)")
+    go(.cancelled, first, second)
+}
