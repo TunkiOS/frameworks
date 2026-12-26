@@ -76,7 +76,8 @@ FOUNDATION_EXPORT _SYSROOT_SWIFT_BRIDGED("Swift.Dictionary")
 - (instancetype)initWithDictionary:(NSDictionary<KeyType, ObjectType> *)dictionary;
 - (instancetype)initWithDictionary:(NSDictionary<KeyType, ObjectType> *)dictionary copyItems:(BOOL)copies;
 - (instancetype)initWithObjects:(NSArray<ObjectType> *)objects forKeys:(NSArray<KeyType<NSCopying>> *)keys;
-- (nullable NSDictionary<NSString *, ObjectType> *)initWithContentsOfURL:(NSURL *)url error:(NSError **)error;
+- (nullable NSDictionary<NSString *, ObjectType> *)initWithContentsOfURL:(NSURL *)url error:(NSError **)error
+    NS_SWIFT_NAME(init(contentsOf:error:));
 + (nullable NSDictionary<NSString *, ObjectType> *)dictionaryWithContentsOfURL:(NSURL *)url error:(NSError **)error NS_SWIFT_UNAVAILABLE("use an initializer");
 @end
 

@@ -5,7 +5,7 @@
 
 #include <Foundation/NSObject.h>
 
-@class NSDictionary<KeyType, ObjectType>, NSString, NSURL;
+@class NSDictionary<KeyType, ObjectType>, NSHTTPURLResponseInternal, NSString, NSURL, NSURLResponseInternal;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -14,6 +14,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(URLResponse)
 @interface NSURLResponse : NSObject <NSSecureCoding, NSCopying>
+{
+@package
+    /* What the framework that implements the class keeps. */
+    NSURLResponseInternal *_internal;
+}
 
 - (instancetype)initWithURL:(NSURL *)url
                    MIMEType:(nullable NSString *)type
@@ -31,6 +36,11 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(URLResponse)
 /* With a status and headers (RFC 9110). */
 FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(HTTPURLResponse)
 @interface NSHTTPURLResponse : NSURLResponse
+{
+@package
+    /* What the framework that implements the class keeps. */
+    NSHTTPURLResponseInternal *_httpInternal;
+}
 
 - (nullable instancetype)initWithURL:(NSURL *)url
                           statusCode:(NSInteger)status

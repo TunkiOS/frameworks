@@ -10,7 +10,7 @@
 #include <Foundation/NSPathUtilities.h>
 #include <Foundation/NSURL.h>
 
-@class NSArray<ObjectType>, NSData, NSDate, NSError, NSString;
+@class NSArray<ObjectType>, NSData, NSDate, NSError, NSFileProviderService, NSString, NSXPCConnection;
 @protocol NSFileManagerDelegate;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -18,6 +18,7 @@ NS_ASSUME_NONNULL_BEGIN
 typedef NSString *NSFileAttributeKey NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(FileAttributeKey);
 typedef NSString *NSFileAttributeType NS_TYPED_ENUM NS_SWIFT_NAME(FileAttributeType);
 typedef NSString *NSFileProtectionType NS_TYPED_ENUM NS_SWIFT_NAME(FileProtectionType);
+typedef NSString *NSFileProviderServiceName NS_TYPED_EXTENSIBLE_ENUM;
 
 /* A file's kind, and the kinds there are. */
 FOUNDATION_EXPORT const NSFileAttributeKey NSFileType;
@@ -193,6 +194,10 @@ FOUNDATION_EXPORT NS_SWIFT_NAME(FileManager)
 - (const char *)fileSystemRepresentationWithPath:(NSString *)path NS_RETURNS_INNER_POINTER;
 - (NSString *)stringWithFileSystemRepresentation:(const char *)path length:(NSUInteger)length;
 
+/* The services that the provider of a file has for it, by name. */
+- (void)getFileProviderServicesForItemAtURL:(NSURL *)url
+                          completionHandler:(void (NS_SWIFT_SENDABLE ^)(NSDictionary<NSFileProviderServiceName, NSFileProviderService *> *_Nullable services, NSError *_Nullable error))done;
+
 @end
 
 @interface NSFileManager (NSUserInformation)
@@ -240,6 +245,14 @@ NS_SWIFT_NAME(FileManagerDelegate)
 - (BOOL)fileManager:(NSFileManager *)manager shouldRemoveItemAtURL:(NSURL *)url;
 - (BOOL)fileManager:(NSFileManager *)manager shouldProceedAfterError:(NSError *)error removingItemAtPath:(NSString *)path;
 - (BOOL)fileManager:(NSFileManager *)manager shouldProceedAfterError:(NSError *)error removingItemAtURL:(NSURL *)url;
+@end
+
+/* What the provider of a file, such as a cloud's, offers besides it: a way
+ * to talk to the provider. */
+FOUNDATION_EXPORT NS_SWIFT_SENDABLE
+@interface NSFileProviderService : NSObject
+@property (readonly, copy) NSFileProviderServiceName name;
+- (void)getFileProviderConnectionWithCompletionHandler:(void (NS_SWIFT_SENDABLE ^)(NSXPCConnection *_Nullable connection, NSError *_Nullable error))done;
 @end
 
 /* A dictionary of attributes, read by name. */

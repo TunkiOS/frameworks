@@ -6,7 +6,7 @@
 #include <Foundation/NSObject.h>
 #include <Foundation/NSRunLoop.h>
 
-@class NSData, NSError, NSString, NSURL;
+@class NSData, NSError, NSHost, NSString, NSURL;
 @protocol NSStreamDelegate;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -50,6 +50,24 @@ FOUNDATION_EXPORT NS_SWIFT_NAME(Stream)
 - (void)scheduleInRunLoop:(NSRunLoop *)loop forMode:(NSRunLoopMode)mode;
 - (void)removeFromRunLoop:(NSRunLoop *)loop forMode:(NSRunLoopMode)mode;
 
+@end
+
+/* Both ways of a connection, */
+@interface NSStream (NSSocketStreamCreationExtensions)
++ (void)getStreamsToHostWithName:(NSString *)name
+                            port:(NSInteger)port
+                     inputStream:(NSInputStream *_Nullable *_Nullable)input
+                    outputStream:(NSOutputStream *_Nullable *_Nullable)output;
++ (void)getStreamsToHost:(NSHost *)host
+                    port:(NSInteger)port
+             inputStream:(NSInputStream *_Nullable *_Nullable)input
+            outputStream:(NSOutputStream *_Nullable *_Nullable)output;
+@end
+/* and two streams of which one gives what the other is given. */
+@interface NSStream (NSStreamBoundPairCreationExtensions)
++ (void)getBoundStreamsWithBufferSize:(NSUInteger)size
+                          inputStream:(NSInputStream *_Nullable *_Nullable)input
+                         outputStream:(NSOutputStream *_Nullable *_Nullable)output;
 @end
 
 FOUNDATION_EXPORT NS_SWIFT_NONSENDABLE NS_SWIFT_NAME(InputStream)

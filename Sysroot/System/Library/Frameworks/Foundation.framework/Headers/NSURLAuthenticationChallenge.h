@@ -5,12 +5,40 @@
 
 #include <Foundation/NSObject.h>
 
-@class NSError, NSURLCredential, NSURLProtectionSpace, NSURLResponse;
+@class NSError, NSURLAuthenticationChallenge, NSURLAuthenticationChallengeInternal, NSURLCredential,
+    NSURLProtectionSpace, NSURLResponse;
 
 NS_ASSUME_NONNULL_BEGIN
 
+/* Who asked, and waits for one of these. */
+NS_SWIFT_SENDABLE NS_SWIFT_NAME(URLAuthenticationChallengeSender)
+@protocol NSURLAuthenticationChallengeSender <NSObject>
+- (void)useCredential:(NSURLCredential *)credential forAuthenticationChallenge:(NSURLAuthenticationChallenge *)challenge;
+- (void)continueWithoutCredentialForAuthenticationChallenge:(NSURLAuthenticationChallenge *)challenge;
+- (void)cancelAuthenticationChallenge:(NSURLAuthenticationChallenge *)challenge;
+@optional
+- (void)performDefaultHandlingForAuthenticationChallenge:(NSURLAuthenticationChallenge *)challenge;
+- (void)rejectProtectionSpaceAndContinueWithChallenge:(NSURLAuthenticationChallenge *)challenge;
+@end
+
 FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(URLAuthenticationChallenge)
 @interface NSURLAuthenticationChallenge : NSObject <NSSecureCoding>
+{
+@private
+    /* What the framework that implements the class keeps. */
+    NSURLAuthenticationChallengeInternal *_internal;
+}
+
+- (instancetype)initWithProtectionSpace:(NSURLProtectionSpace *)space
+                     proposedCredential:(nullable NSURLCredential *)credential
+                   previousFailureCount:(NSInteger)failures
+                        failureResponse:(nullable NSURLResponse *)response
+                                  error:(nullable NSError *)error
+                                 sender:(id<NSURLAuthenticationChallengeSender>)sender;
+/* The same, asked by another. */
+- (instancetype)initWithAuthenticationChallenge:(NSURLAuthenticationChallenge *)challenge
+                                         sender:(id<NSURLAuthenticationChallengeSender>)sender;
+@property (nullable, readonly, retain) id<NSURLAuthenticationChallengeSender> sender;
 
 @property (readonly, copy) NSURLProtectionSpace *protectionSpace;
 @property (nullable, readonly, copy) NSURLCredential *proposedCredential;

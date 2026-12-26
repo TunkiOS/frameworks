@@ -16,6 +16,8 @@ FOUNDATION_EXPORT const NSErrorDomain NSURLErrorDomain;
  * certificate that was not trusted, and reasons, listed below. */
 FOUNDATION_EXPORT NSString *const NSURLErrorFailingURLErrorKey;
 FOUNDATION_EXPORT NSString *const NSURLErrorFailingURLStringErrorKey;
+FOUNDATION_EXPORT NSString *const NSErrorFailingURLStringKey
+    __attribute__((__availability__(swift, unavailable, message = "Use NSURLErrorFailingURLStringErrorKey")));
 FOUNDATION_EXPORT NSString *const NSURLErrorFailingURLPeerTrustErrorKey;
 FOUNDATION_EXPORT NSString *const NSURLErrorBackgroundTaskCancelledReasonKey;
 FOUNDATION_EXPORT const NSErrorUserInfoKey NSURLErrorNetworkUnavailableReasonKey;
@@ -32,7 +34,8 @@ NS_ENUM(NSInteger) {
 typedef NS_ENUM(NSInteger, NSURLErrorNetworkUnavailableReason) {
     NSURLErrorNetworkUnavailableReasonCellular = 0,
     NSURLErrorNetworkUnavailableReasonExpensive = 1,
-    NSURLErrorNetworkUnavailableReasonConstrained = 2
+    NSURLErrorNetworkUnavailableReasonConstrained = 2,
+    NSURLErrorNetworkUnavailableReasonUltraConstrained = 3
 } NS_REFINED_FOR_SWIFT;
 
 NS_ERROR_ENUM(NSURLErrorDomain) {

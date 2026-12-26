@@ -5,7 +5,8 @@
 
 #include <Foundation/NSObject.h>
 
-@class NSCachedURLResponse, NSData, NSDate, NSDictionary, NSString, NSURL, NSURLRequest, NSURLResponse, NSURLSessionDataTask;
+@class NSCachedURLResponse, NSCachedURLResponseInternal, NSData, NSDate, NSDictionary, NSString, NSURL,
+    NSURLCacheInternal, NSURLRequest, NSURLResponse, NSURLSessionDataTask;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -18,6 +19,11 @@ typedef NS_ENUM(NSUInteger, NSURLCacheStoragePolicy) {
 
 FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(CachedURLResponse)
 @interface NSCachedURLResponse : NSObject <NSSecureCoding, NSCopying>
+{
+@private
+    /* What the framework that implements the class keeps. */
+    NSCachedURLResponseInternal *_internal;
+}
 
 - (instancetype)initWithResponse:(NSURLResponse *)response data:(NSData *)data;
 - (instancetype)initWithResponse:(NSURLResponse *)response
@@ -33,6 +39,11 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(CachedURLResponse)
 
 FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(URLCache)
 @interface NSURLCache : NSObject
+{
+@private
+    /* What the framework that implements the class keeps. */
+    NSURLCacheInternal *_internal;
+}
 
 /* The one used unless a session has its own. */
 @property (class, strong) NSURLCache *sharedURLCache __attribute__((__swift_name__("shared")));
@@ -51,6 +62,14 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(URLCache)
 - (void)removeCachedResponsesSinceDate:(NSDate *)date;
 - (void)removeAllCachedResponses;
 
+@end
+
+/* The same for a session's task. */
+@interface NSURLCache (NSURLSessionTaskAdditions)
+- (void)getCachedResponseForDataTask:(NSURLSessionDataTask *)task
+                   completionHandler:(void (NS_SWIFT_SENDABLE ^)(NSCachedURLResponse *_Nullable response))done;
+- (void)storeCachedResponse:(NSCachedURLResponse *)response forDataTask:(NSURLSessionDataTask *)task;
+- (void)removeCachedResponseForDataTask:(NSURLSessionDataTask *)task;
 @end
 
 NS_ASSUME_NONNULL_END

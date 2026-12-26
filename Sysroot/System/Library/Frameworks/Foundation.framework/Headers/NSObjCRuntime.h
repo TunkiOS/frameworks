@@ -66,10 +66,50 @@
 #define NS_SWIFT_ASYNC_THROWS_ON_FALSE(position) __attribute__((__swift_async_error__(zero_argument, position)))
 #define NS_SWIFT_UNAVAILABLE_FROM_ASYNC(why) __attribute__((__swift_attr__("@_unavailableFromAsync(message: \"" why "\")")))
 
+/* What the extension of an app may not use, with why. */
+#define NS_EXTENSION_UNAVAILABLE(why) CF_EXTENSION_UNAVAILABLE(why)
+
 /* Pointers: never null unless marked, and blocks not kept after the call. */
 #define NS_ASSUME_NONNULL_BEGIN _Pragma("clang assume_nonnull begin")
 #define NS_ASSUME_NONNULL_END _Pragma("clang assume_nonnull end")
 #define NS_NOESCAPE __attribute__((__noescape__))
+
+/* For a whole header that has been gone through: with "nullability" the same
+ * as the pair above; with "sendability" too, its classes and structures are
+ * not Sendable in Swift unless they say so. Each word becomes a pragma. */
+#define NS_HEADER_AUDIT_BEGIN(...) _SYSROOT_NS_AUDIT(BEGIN, __VA_ARGS__, NONE, )
+#define NS_HEADER_AUDIT_END(...) _SYSROOT_NS_AUDIT(END, __VA_ARGS__, NONE, )
+#define _SYSROOT_NS_AUDIT(edge, first, second, ...) _SYSROOT_NS_AUDIT_##edge##_##first _SYSROOT_NS_AUDIT_##edge##_##second
+#define _SYSROOT_NS_AUDIT_BEGIN_nullability NS_ASSUME_NONNULL_BEGIN
+#define _SYSROOT_NS_AUDIT_END_nullability NS_ASSUME_NONNULL_END
+#define _SYSROOT_NS_AUDIT_BEGIN_sendability \
+    _Pragma("clang attribute push (__attribute__((swift_attr(\"@_nonSendable(_assumed)\"))), apply_to = any(objc_interface, record))")
+#define _SYSROOT_NS_AUDIT_END_sendability _Pragma("clang attribute pop")
+#define _SYSROOT_NS_AUDIT_BEGIN_NONE
+#define _SYSROOT_NS_AUDIT_END_NONE
+
+/* Since which macOS and iOS there is a declaration, and until which it was
+ * the one to use, with versions written 10_2. _MAC is for what no iOS has. */
+#define NS_AVAILABLE(mac, phone) CF_AVAILABLE(mac, phone)
+#define NS_DEPRECATED(mac, macEnd, phone, phoneEnd, ...) CF_DEPRECATED(mac, macEnd, phone, phoneEnd, __VA_ARGS__)
+#define NS_AVAILABLE_MAC(mac) \
+    __attribute__((__availability__(macos, introduced = mac), __availability__(ios, unavailable)))
+#define NS_DEPRECATED_MAC(mac, macEnd, ...) \
+    __attribute__((__availability__(macos, introduced = mac, deprecated = macEnd, message = "" __VA_ARGS__), \
+                   __availability__(ios, unavailable)))
+/* The same for enumerations and their values, and for classes. */
+#define NS_ENUM_AVAILABLE(mac, phone) NS_AVAILABLE(mac, phone)
+#define NS_ENUM_AVAILABLE_MAC(mac) NS_AVAILABLE_MAC(mac)
+#define NS_ENUM_DEPRECATED(mac, macEnd, phone, phoneEnd, ...) NS_DEPRECATED(mac, macEnd, phone, phoneEnd, __VA_ARGS__)
+#define NS_ENUM_DEPRECATED_MAC(mac, macEnd, ...) NS_DEPRECATED_MAC(mac, macEnd, __VA_ARGS__)
+#define NS_CLASS_AVAILABLE(mac, phone) __attribute__((__visibility__("default"))) NS_AVAILABLE(mac, phone)
+#define NS_CLASS_AVAILABLE_MAC(mac) __attribute__((__visibility__("default"))) NS_AVAILABLE_MAC(mac)
+#define NS_CLASS_DEPRECATED(mac, macEnd, phone, phoneEnd, ...) \
+    __attribute__((__visibility__("default"))) NS_DEPRECATED(mac, macEnd, phone, phoneEnd, __VA_ARGS__)
+/* Not for app extensions. */
+#define NS_EXTENSION_UNAVAILABLE(why) \
+    __attribute__((__availability__(macos_app_extension, unavailable, message = why), \
+                   __availability__(ios_app_extension, unavailable, message = why)))
 
 /* Who owns what a method returns or takes. */
 #define NS_RETURNS_RETAINED __attribute__((__ns_returns_retained__))

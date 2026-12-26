@@ -57,10 +57,12 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(NotificationCenter)
 - (void)removeObserver:(id)observer name:(nullable NSNotificationName)name object:(nullable id)object;
 
 - (void)postNotification:(NSNotification *)notification;
-- (void)postNotificationName:(NSNotificationName)name object:(nullable id)object;
+- (void)postNotificationName:(NSNotificationName)name object:(nullable id)object
+    NS_SWIFT_NAME(post(name:object:));
 - (void)postNotificationName:(NSNotificationName)name
                       object:(nullable id)object
-                    userInfo:(nullable NSDictionary *)userInfo;
+                    userInfo:(nullable NSDictionary *)userInfo
+    NS_SWIFT_NAME(post(name:object:userInfo:));
 
 @end
 

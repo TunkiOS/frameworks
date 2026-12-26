@@ -6,7 +6,7 @@
 #include <Foundation/NSDate.h>
 #include <Foundation/NSObject.h>
 
-@class NSData, NSDictionary<KeyType, ObjectType>, NSInputStream, NSString, NSURL;
+@class NSData, NSDictionary<KeyType, ObjectType>, NSInputStream, NSString, NSURL, NSURLRequestInternal;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -46,6 +46,11 @@ typedef NS_ENUM(NSUInteger, NSURLRequestAttribution) {
 
 FOUNDATION_EXPORT __attribute__((__swift_bridge__("URLRequest")))
 @interface NSURLRequest : NSObject <NSSecureCoding, NSCopying, NSMutableCopying>
+{
+@private
+    /* What the framework that implements the class keeps. */
+    NSURLRequestInternal *_internal;
+}
 
 - (instancetype)initWithURL:(NSURL *)url;
 - (instancetype)initWithURL:(NSURL *)url
@@ -69,7 +74,10 @@ FOUNDATION_EXPORT __attribute__((__swift_bridge__("URLRequest")))
 @property (readonly) BOOL allowsExpensiveNetworkAccess;
 @property (readonly) BOOL allowsConstrainedNetworkAccess;
 @property (readonly) BOOL assumesHTTP3Capable;
+@property (readonly) BOOL allowsUltraConstrainedNetworkAccess;
 @property (readonly) BOOL requiresDNSSECValidation;
+@property (readonly) BOOL allowsPersistentDNS;
+@property (nullable, readonly, copy) NSString *cookiePartitionIdentifier;
 
 @end
 
@@ -86,7 +94,10 @@ FOUNDATION_EXPORT NS_SWIFT_NONSENDABLE
 @property BOOL allowsExpensiveNetworkAccess;
 @property BOOL allowsConstrainedNetworkAccess;
 @property BOOL assumesHTTP3Capable;
+@property BOOL allowsUltraConstrainedNetworkAccess;
 @property BOOL requiresDNSSECValidation;
+@property BOOL allowsPersistentDNS;
+@property (nullable, copy) NSString *cookiePartitionIdentifier;
 
 @end
 
