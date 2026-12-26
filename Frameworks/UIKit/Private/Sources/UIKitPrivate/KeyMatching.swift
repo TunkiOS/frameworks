@@ -70,6 +70,15 @@ public struct KeyStroke: Equatable, Sendable {
     /// Whether the key is Tab.
     public var isTab: Bool { usage == Usage.tab }
 
+    /// Whether the key is Return, or Enter on the keypad.
+    public var isReturn: Bool { usage == Usage.returnKey || usage == Usage.keypadEnter }
+
+    /// Whether the key is Space.
+    public var isSpace: Bool { usage == Usage.space }
+
+    /// Whether no modifier key is held that would make the stroke another one.
+    public var isPlain: Bool { modifiers & (KeyStroke.shift | KeyStroke.control | KeyStroke.alternate | KeyStroke.command) == 0 }
+
     /// What the stroke does to text.
     public enum Edit: Equatable, Sendable {
         /// Puts the text in.
