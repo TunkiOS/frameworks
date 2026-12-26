@@ -163,17 +163,6 @@ OSStatus (HIDisclosureTriangleSetDisplaysTitle)(HIViewRef inDisclosureTriangle, 
 CGFloat (HIGetScaleFactor)(void) { HIToolboxPlaceholder(__func__); }
 Boolean (HIGrowBoxViewIsTransparent)(HIViewRef inGrowBoxView) { HIToolboxPlaceholder(__func__); }
 OSStatus (HIGrowBoxViewSetTransparent)(HIViewRef inGrowBoxView, Boolean inTransparent) { return unimplemented; }
-CGImageRef (HIImageViewCopyImage)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIImageViewCreate)(CGImageRef inImage, HIViewRef *outView) { return unimplemented; }
-CGFloat (HIImageViewGetAlpha)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
-HIImageViewAutoTransformOptions (HIImageViewGetAutoTransform)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
-Boolean (HIImageViewGetScaleToFit)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
-Boolean (HIImageViewIsOpaque)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIImageViewSetAlpha)(HIViewRef inView, CGFloat inAlpha) { return unimplemented; }
-OSStatus (HIImageViewSetAutoTransform)(HIViewRef inView, HIImageViewAutoTransformOptions inOptions) { return unimplemented; }
-OSStatus (HIImageViewSetImage)(HIViewRef inView, CGImageRef inImage) { return unimplemented; }
-OSStatus (HIImageViewSetOpaque)(HIViewRef inView, Boolean inOpaque) { return unimplemented; }
-OSStatus (HIImageViewSetScaleToFit)(HIViewRef inView, Boolean inScaleToFit) { return unimplemented; }
 OSStatus (HIMenuCopyAttributedItemText)(MenuRef inMenu, MenuItemIndex inItem, CFAttributedStringRef *outText) { return unimplemented; }
 OSStatus (HIMenuCopyFont)(MenuRef inMenu, MenuItemIndex inItem, CTFontRef *outFont) { return unimplemented; }
 OSStatus (HIMenuCopyItemViewClass)(MenuRef inMenu, MenuItemIndex inItem, CFStringRef *outClassID, EventRef *outInitEvent) { return unimplemented; }
@@ -194,11 +183,6 @@ OSStatus (HIObjectSetAccessibilityIgnored)(HIObjectRef inObject, Boolean inIgnor
 OSStatus (HIObjectSetArchivingIgnored)(HIObjectRef inObject, Boolean inIgnored) { return unimplemented; }
 OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObject, UInt64 inIdentifier, CFStringRef inAttributeName, CFTypeRef inAttributeData) { return unimplemented; }
 OSStatus (HIObjectSetCustomArchiveData)(HIObjectRef inObject, CFDictionaryRef inCustomData) { return unimplemented; }
-Boolean (HIScrollViewCanNavigate)(HIViewRef inView, HIScrollViewAction inAction) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIScrollViewCreate)(OptionBits inOptions, HIViewRef *outView) { return unimplemented; }
-Boolean (HIScrollViewGetScrollBarAutoHide)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIScrollViewNavigate)(HIViewRef inView, HIScrollViewAction inAction) { return unimplemented; }
-OSStatus (HIScrollViewSetScrollBarAutoHide)(HIViewRef inView, Boolean inAutoHide) { return unimplemented; }
 OSStatus (HITextViewCopyBackgroundColor)(HIViewRef inTextView, CGColorRef *outColor) { return unimplemented; }
 OSStatus (HITextViewCreate)(const HIRect *inBoundsRect, OptionBits inOptions, TXNFrameOptions inTXNFrameOptions, HIViewRef *outTextView) { return unimplemented; }
 TXNObject (HITextViewGetTXNObject)(HIViewRef inTextView) { HIToolboxPlaceholder(__func__); }
