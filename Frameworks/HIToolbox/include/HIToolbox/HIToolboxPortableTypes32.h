@@ -20,24 +20,6 @@ typedef SInt64 LongDateTime;
 typedef SInt16 FMFontFamily;
 typedef SInt16 FMFontStyle;
 typedef uint32_t CGDirectDisplayID;
-struct Pattern {
-    UInt8 pat[8];
-};
-typedef struct Pattern Pattern;
-#pragma pack(push, 2)
-struct PixPat {
-    short patType;
-    PixMapHandle patMap;
-    Handle patData;
-    Handle patXData;
-    short patXValid;
-    Handle patXMap;
-    Pattern pat1Data;
-};
-#pragma pack(pop)
-typedef struct PixPat PixPat;
-typedef PixPat *PixPatPtr;
-typedef PixPatPtr *PixPatHandle;
 struct Picture {
     short picSize;
     Rect picFrame;
