@@ -131,6 +131,7 @@ extension UIMenu {
     @nonobjc final func takeValues(from other: UIMenu) {
         elementRecord.subtitle = other.elementRecord.subtitle
         elementRecord.imageVisibility = other.elementRecord.imageVisibility
+        elementRecord.accessibilityIdentifier = other.elementRecord.accessibilityIdentifier
         menuRecord.elementSize = other.menuRecord.elementSize
         menuRecord.displayPreferences = other.menuRecord.displayPreferences?.copy() as? UIMenuDisplayPreferences
     }
