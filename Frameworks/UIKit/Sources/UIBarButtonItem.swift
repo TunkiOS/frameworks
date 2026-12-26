@@ -208,7 +208,7 @@ extension UIBarButtonItem {
     }
     @objc(hidden) var isHidden: Bool {
         @objc(isHidden) get { hiddenValue }
-        set { hiddenValue = newValue }
+        set { hiddenValue = newValue; itemChanged() }
     }
     /// Whether symbol images animate.
     @nonobjc final var symbolAnimationEnabledValue = false
@@ -411,13 +411,15 @@ extension UIBarButtonItemGroup {
                 if let old = item.group, old !== self { old.items.removeAll { $0 === item } }
                 item.group = self
             }
+            let holder = items.first?.holder
             items = newValue
+            (holder as? UINavigationBar)?.contentsChanged()
         }
     }
 
     /// The item shown in the group's place when room is short.
     @objc var representativeItem: UIBarButtonItem?
-    /// Never true: bars here show every item.
+    /// Never true: the items that do not fit go behind an overflow button, as on Mac Catalyst 27.0.
     @objc(displayingRepresentativeItem) var isDisplayingRepresentativeItem: Bool { @objc(isDisplayingRepresentativeItem) get { false } }
     /// Whether the group stays when room is short.
     @objc var alwaysAvailable = false
@@ -427,7 +429,7 @@ extension UIBarButtonItemGroup {
     @nonobjc final var hiddenValue = false
     @objc(hidden) var isHidden: Bool {
         @objc(isHidden) get { hiddenValue }
-        set { hiddenValue = newValue }
+        set { hiddenValue = newValue; for item in items { item.itemChanged() } }
     }
 }
 
