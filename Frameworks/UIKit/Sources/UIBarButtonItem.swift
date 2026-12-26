@@ -301,14 +301,17 @@ extension UIBarButtonItem {
 
     /// Shows the item's menu beside a rectangle of a view, where a bar draws the item. Nothing is shown for a disabled
     /// item, one without a menu, or a view in no window.
-    @objc(_compatShowMenuFromView:rect:) func _compatShowMenu(from view: UIView, rect: CGRect) -> Bool {
-        guard isEnabled, let menu, let window = view.window else { return false }
+    @objc(_compatShowMenuFromView:rect:) func _compatShowMenu(from view: UIView, rect: CGRect) -> Bool { presentMenu(from: view, rect: rect) != nil }
+
+    /// Shows the item's menu beside a rectangle of a view, and gives the menu on screen.
+    @nonobjc final func presentMenu(from view: UIView, rect: CGRect) -> MenuPresentation? {
+        guard isEnabled, let menu, let window = view.window else { return nil }
         let setting = MenuPresentation.Setting(source: view.convert(rect, to: nil), startsAtSource: preferredMenuElementOrder != .fixed)
         let presentation = MenuPresentation(menu: menu, setting: setting, responder: view, sender: self)
-        guard !presentation.list.isEmpty else { return false }
+        guard !presentation.list.isEmpty else { return nil }
         presentation.dismiss = { [weak presentation] in presentation?.hide(animator: ContextMenuAnimator(previewViewController: nil)) }
         presentation.show(in: window, animator: nil)
-        return true
+        return presentation
     }
 
     /// Performs the primary action, shows the menu of an item without an action, or sends the action to the target, or to the first responder from
