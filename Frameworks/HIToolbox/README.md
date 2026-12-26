@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 544 functions declared in the current SDK: those returning `OSStatus`
+- 543 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,238 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,239 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -624,9 +624,8 @@ HIObject. Written so far:
   text, password, selection, character count, locked, single line and key
   filter data tags. Our own choices: the plain text tags give a password's
   bullets, the character count is four bytes, and moving the focus to a
-  control selects its text. The text is MacRoman in the system font,
-  whatever the style, and wraps without scrolling; there is no inline
-  input. The validation procedure is kept and never called, since no edit
+  control selects its text. The text is MacRoman and wraps without
+  scrolling; there is no inline input. The validation procedure is kept and never called, since no edit
   menu command reaches the control, and the other tags aren't supported;
 - `HandleControlKey`, for edit text. With the standard window handler a
   click gives edit text the focus and keys are typed into it, but not
@@ -637,7 +636,16 @@ HIObject. Written so far:
   data and called with the window's port current; primary and secondary
   group boxes, which hold other controls; static text, its text set as
   bytes or a Core Foundation string. Their look is GraphiteControls'.
-  The style record of `CreateStaticTextControl` is not read.
+
+- control font styles: `SetControlFontStyle`, the style records given to
+  the calls that make text controls, and the font style tag of the kinds
+  whose headers have it. A theme font named by a meta font brings its own
+  size and face, only static text has colors, and a control made with the
+  window's font variation is in its window's font while its style has no
+  flags. A list box's cells are drawn in its style's font. Our own
+  choices: a `NULL` style is `paramErr`; without a justification text is
+  set at the left; a list box's cells keep their size when its font
+  changes. A dialog's font table resource isn't read.
 
 - controls that show something, their look GraphiteControls' over the
   theme: `CreateSeparatorControl`, `CreatePlacardControl`,
@@ -770,8 +778,7 @@ What a control can be asked:
   twelve-hour time and the month, day and year in that order; the sizes
   of the fields; how fast a held arrow repeats; that stepping a field
   leaves the others alone, but for a day the month is too short for; and
-  `paramErr` for a type that doesn't exist. The font style tag isn't
-  supported, and the animating tag is kept and does nothing;
+  `paramErr` for a type that doesn't exist. The animating tag is kept and does nothing;
 - `CreatePopupGroupBoxControl`: a group box with a pop-up button for its
   title, which works as `CreatePopupButtonControl`'s does and takes a
   menu with `'mhan'`. The title shows only while no item is chosen; the
@@ -782,8 +789,7 @@ What a control can be asked:
   `IdleControls` is called: after the first delay, by the amount at each
   later one, and from the top again once the end has shown for as long as
   the first delay. The delays, the amount, the contents and whether it
-  animates are its data tags. The `'styl'` resource isn't read, and the
-  text is in the system font. Our own choices: a resource that isn't found
+  animates are its data tags. The `'styl'` resource isn't read. Our own choices: a resource that isn't found
   leaves the box empty; an arrow scrolls a line, and the bar beside the
   thumb what shows less a line.
 - `CreateListBoxControl` and its definition IDs: a list of the List
@@ -792,13 +798,13 @@ What a control can be asked:
   bars, and `TrackControl` and `HandleControlClick` do `LClick`'s work,
   answering part 24, or 25 for a double click. One that sizes itself is
   made as high as whole cells. The list, whether the last click was a
-  double click, the key filter and the definition's ID are its data tags;
-  the font style isn't supported. Our own choices: the frame is a pixel
+  double click, the key filter and the definition's ID are its data tags.
+  Our own choices: the frame is a pixel
   wide; a value of 0, or a resource that isn't found, makes a list of one
   column with no rows and no scroll bars; an arrow key moves the selection
   a cell and scrolls to show it.
 
-Not yet written: the other kinds of control (list boxes and the rest) and the user pane's background procedure.
+Not yet written: controls with a program's own definition and the user pane's background procedure.
 
 A user pane's focus, key, tracking, idle and activation procedures are
 called when it was made with their features, with its window's port
