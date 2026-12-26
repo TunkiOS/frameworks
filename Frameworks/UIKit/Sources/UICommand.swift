@@ -173,6 +173,7 @@ extension UICommand {
     /// Sends the action, through the application, to the target or up the
     /// responder chain, with `sender` giving the sender meanwhile.
     @objc(performWithSender:target:) func performWithSender(_ sender: Any?, target: Any?) {
+        MenuSelectionGroups.chosen(self)
         let previous = commandRecord.sender
         commandRecord.sender = sender
         defer { commandRecord.sender = previous }
