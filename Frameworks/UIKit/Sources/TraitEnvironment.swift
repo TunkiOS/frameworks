@@ -97,13 +97,18 @@ enum TraitEnvironments {
     }
 
     /// The container's traits with the environment's own laid over them; the
-    /// container's own object when the environment changes nothing.
+    /// container's own object when the environment changes nothing. A view's content size limits hold what it
+    /// inherits, and not what it overrides itself.
     static func compute(_ node: any TraitNode) -> UITraitCollection {
         let base = node.containerTraits
         let state = node.traitState
         let parentOverride = node.appliedParentOverride
-        guard parentOverride != nil || state.hasOverrides else { return base }
+        let limits = (node as? UIView)?.inheritedSizeLimits
+        guard parentOverride != nil || state.hasOverrides || limits != nil else { return base }
         var values = base.values
+        if let limits, let category = values.object(TraitID.contentSize) as? String {
+            values[TraitID.contentSize] = .object(limits.limited(category))
+        }
         if let parentOverride { values = values.overlaid(with: parentOverride.values) }
         values = values.overlaid(with: state.overrides.values)
         for key in state.overrides.defaulted { values[key] = nil }
