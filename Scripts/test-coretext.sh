@@ -11,6 +11,7 @@ sdk=$(darwin_sdk macosx)
 out=.build/coretext-tests
 FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/CoreText.framework/CoreText \
     Scripts/build-implemented-framework.sh CoreText "$out" >/dev/null
+Scripts/check-swiftuicore-symbols.sh CoreText "$out/CoreText.framework/CoreText"
 # Programs of before must not be run in place of ones that don't compile.
 rm -f "$out/CoreTextSDKTests" "$out/CoreTextTests"
 # The engine's module is over the machine's font libraries.
