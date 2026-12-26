@@ -1,4 +1,5 @@
 import Foundation
+import UIKitPrivate
 
 // UINavigationItem: what a navigation bar shows for one level. The defaults
 // and the way the item lists are kept are those observed on Mac Catalyst
@@ -37,49 +38,65 @@ extension UINavigationItem {
     /// The title.
     @objc var title: String? {
         get { plainTitle }
-        set { plainTitle = newValue; keptAttributedTitle = nil }
+        set { plainTitle = newValue; keptAttributedTitle = nil; barChanged() }
     }
     /// The title with attributes; the plain title when none was set.
     @objc(attributedTitle) var __attributedTitle: NSAttributedString? {
         get { keptAttributedTitle ?? plainTitle.map { NSAttributedString(string: $0) } }
-        set { keptAttributedTitle = newValue?.copy() as? NSAttributedString; plainTitle = newValue?.string }
+        set { keptAttributedTitle = newValue?.copy() as? NSAttributedString; plainTitle = newValue?.string; barChanged() }
     }
     /// A view in the title's place.
-    @objc var titleView: UIView?
+    @objc var titleView: UIView? {
+        didSet { barChanged() }
+    }
     /// A line below the title.
     @objc var subtitle: String? {
         get { plainSubtitle }
-        set { plainSubtitle = newValue; keptAttributedSubtitle = nil }
+        set { plainSubtitle = newValue; keptAttributedSubtitle = nil; barChanged() }
     }
     /// The subtitle with attributes; the plain subtitle when none was set.
     @objc(attributedSubtitle) var __attributedSubtitle: NSAttributedString? {
         get { keptAttributedSubtitle ?? plainSubtitle.map { NSAttributedString(string: $0) } }
-        set { keptAttributedSubtitle = newValue?.copy() as? NSAttributedString; plainSubtitle = newValue?.string }
+        set { keptAttributedSubtitle = newValue?.copy() as? NSAttributedString; plainSubtitle = newValue?.string; barChanged() }
     }
     /// A view in the subtitle's place.
-    @objc var subtitleView: UIView?
+    @objc var subtitleView: UIView? {
+        didSet { barChanged() }
+    }
     /// The title when large.
-    @objc var largeTitle: String?
+    @objc var largeTitle: String? {
+        didSet { barChanged() }
+    }
     /// The subtitle under a large title.
     @objc var largeSubtitle: String? {
         get { plainLargeSubtitle }
-        set { plainLargeSubtitle = newValue; keptLargeAttributedSubtitle = nil }
+        set { plainLargeSubtitle = newValue; keptLargeAttributedSubtitle = nil; barChanged() }
     }
     /// The large subtitle with attributes; the plain one when none was set.
     @objc(largeAttributedSubtitle) var __largeAttributedSubtitle: NSAttributedString? {
         get { keptLargeAttributedSubtitle ?? plainLargeSubtitle.map { NSAttributedString(string: $0) } }
-        set { keptLargeAttributedSubtitle = newValue?.copy() as? NSAttributedString; plainLargeSubtitle = newValue?.string }
+        set { keptLargeAttributedSubtitle = newValue?.copy() as? NSAttributedString; plainLargeSubtitle = newValue?.string; barChanged() }
     }
     /// A view in the large subtitle's place.
-    @objc var largeSubtitleView: UIView?
+    @objc var largeSubtitleView: UIView? {
+        didSet { barChanged() }
+    }
     /// A line above the bar's row.
-    @objc var prompt: String?
+    @objc var prompt: String? {
+        didSet { barChanged() }
+    }
     /// The back button's item for returning here.
-    @objc var backBarButtonItem: UIBarButtonItem?
+    @objc var backBarButtonItem: UIBarButtonItem? {
+        didSet { barChanged() }
+    }
     /// The back button's title for returning here.
-    @objc var backButtonTitle: String?
+    @objc var backButtonTitle: String? {
+        didSet { barChanged() }
+    }
     /// Whether the back button is hidden.
-    @objc var hidesBackButton = false
+    @objc var hidesBackButton = false {
+        didSet { barChanged() }
+    }
 
     /// Hides or shows the back button.
     @objc(setHidesBackButton:animated:) func setHidesBackButton(_ hidesBackButton: Bool, animated: Bool) {
@@ -87,7 +104,9 @@ extension UINavigationItem {
     }
 
     /// What the back button returning here shows.
-    @objc var backButtonDisplayMode: UINavigationItem.BackButtonDisplayMode = .default
+    @objc var backButtonDisplayMode: UINavigationItem.BackButtonDisplayMode = .default {
+        didSet { barChanged() }
+    }
     /// An action the back button performs instead of popping.
     @objc var backAction: UIAction?
     /// Gives the title's menu.
@@ -98,9 +117,13 @@ extension UINavigationItem {
     @objc var documentProperties: UIDocumentProperties?
 
     /// The leading items; nil and an empty list are kept apart.
-    @objc var leftBarButtonItems: [UIBarButtonItem]?
+    @objc var leftBarButtonItems: [UIBarButtonItem]? {
+        didSet { barChanged() }
+    }
     /// The trailing items.
-    @objc var rightBarButtonItems: [UIBarButtonItem]?
+    @objc var rightBarButtonItems: [UIBarButtonItem]? {
+        didSet { barChanged() }
+    }
 
     /// Sets the leading items.
     @objc(setLeftBarButtonItems:animated:) func setLeftBarButtonItems(_ items: [UIBarButtonItem]?, animated: Bool) {
@@ -113,7 +136,9 @@ extension UINavigationItem {
     }
 
     /// Whether the leading items go after the back button.
-    @objc var leftItemsSupplementBackButton = false
+    @objc var leftItemsSupplementBackButton = false {
+        didSet { barChanged() }
+    }
 
     /// The first leading item; setting one makes it the only one, nil removes them all.
     @objc var leftBarButtonItem: UIBarButtonItem? {
@@ -151,7 +176,9 @@ extension UINavigationItem {
     @objc var additionalOverflowItems: UIDeferredMenuElement?
 
     /// Whether the title shows large.
-    @objc var largeTitleDisplayMode: UINavigationItem.LargeTitleDisplayMode = .automatic
+    @objc var largeTitleDisplayMode: UINavigationItem.LargeTitleDisplayMode = .automatic {
+        didSet { barChanged() }
+    }
     /// What kind of screen the item is for.
     @objc var style: UINavigationItem.ItemStyle = .navigator
     /// Where the title goes.
@@ -163,13 +190,25 @@ extension UINavigationItem {
     @nonobjc final var titleAlignmentValue = 0
 
     /// The search controller whose bar is shown.
-    @objc var searchController: UISearchController?
+    @objc var searchController: UISearchController? {
+        didSet { barChanged() }
+    }
     /// Whether the search bar hides when scrolling.
-    @objc var hidesSearchBarWhenScrolling = true
+    @objc var hidesSearchBarWhenScrolling = true {
+        didSet { barChanged() }
+    }
     /// Where the search bar is wanted.
-    @objc var preferredSearchBarPlacement: UINavigationItem.SearchBarPlacement = .automatic
-    /// Where the search bar is: always below the row here.
-    @objc var searchBarPlacement: UINavigationItem.SearchBarPlacement { .stacked }
+    @objc var preferredSearchBarPlacement: UINavigationItem.SearchBarPlacement = .automatic {
+        didSet { barChanged() }
+    }
+    /// Where the search bar is: where the navigation bar on screen put it, and stacked until one did.
+    @objc var searchBarPlacement: UINavigationItem.SearchBarPlacement {
+        UINavigationItem.SearchBarPlacement(rawValue: placedSearchBar.rawValue) ?? .stacked
+    }
+    /// Where a navigation controller's bar put the search bar.
+    @nonobjc final var placedSearchBar = NavigationSearchPlacement.stacked
+    /// The bar that has the item, which follows its changes.
+    @nonobjc final weak var bar: UINavigationBar?
 
     /// An item standing for the search bar, made once.
     @objc var searchBarPlacementBarButtonItem: UIBarButtonItem {
@@ -187,25 +226,30 @@ extension UINavigationItem {
     /// The look while on top; a copy is kept.
     @objc var standardAppearance: UINavigationBarAppearance? {
         get { appearances.standard }
-        set { appearances.standard = newValue?.copied() }
+        set { appearances.standard = newValue?.copied(); barChanged() }
     }
     /// The look when compact.
     @objc var compactAppearance: UINavigationBarAppearance? {
         get { appearances.compact }
-        set { appearances.compact = newValue?.copied() }
+        set { appearances.compact = newValue?.copied(); barChanged() }
     }
     /// The look at the scroll edge.
     @objc var scrollEdgeAppearance: UINavigationBarAppearance? {
         get { appearances.scrollEdge }
-        set { appearances.scrollEdge = newValue?.copied() }
+        set { appearances.scrollEdge = newValue?.copied(); barChanged() }
     }
     /// The look at the scroll edge when compact.
     @objc var compactScrollEdgeAppearance: UINavigationBarAppearance? {
         get { appearances.compactScrollEdge }
-        set { appearances.compactScrollEdge = newValue?.copied() }
+        set { appearances.compactScrollEdge = newValue?.copied(); barChanged() }
     }
 
     @nonobjc final var appearances = NavigationItemAppearances()
+}
+
+extension UINavigationItem {
+    /// Lets the bar that has the item show what it holds now.
+    @nonobjc fileprivate func barChanged() { bar?.contentsChanged() }
 }
 
 /// A navigation item's appearances.
