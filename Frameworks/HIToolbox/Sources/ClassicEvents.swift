@@ -174,14 +174,12 @@ public func getGlobalMouse(_ output: UnsafeMutablePointer<HIToolboxHeaders.Point
 /// content's when the port is a window's.
 @c(GetMouse)
 public func getMouse(_ output: UnsafeMutablePointer<HIToolboxHeaders.Point>?) {
-    var mouse = globalMouse
+    let mouse = globalMouse
+    var place = HIToolboxHeaders.Point(v: mouse.v, h: mouse.h)
     var current: GrafPtr?
     GetPort(&current)
-    if let window = WindowList.shared.model(withPort: UInt(bitPattern: current.map { UnsafeRawPointer($0) })) {
-        let origin = window.window.uncollapsedContentBounds
-        mouse = GraphiteCore.Point(v: mouse.v &- origin.top, h: mouse.h &- origin.left)
-    }
-    output?.pointee = HIToolboxHeaders.Point(v: mouse.v, h: mouse.h)
+    if current != nil { GlobalToLocal(&place) }
+    output?.pointee = place
 }
 
 private let mouseEvents = UInt16(1 << ClassicEventKind.mouseDown | 1 << ClassicEventKind.mouseUp)
