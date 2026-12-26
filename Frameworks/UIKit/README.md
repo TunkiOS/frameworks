@@ -1264,8 +1264,7 @@ What is not written, and what each waits on:
 ## Known differences in drawing
 
 Compared with the system's UIKit on macOS (Darwin 27.0), Mac Catalyst:
-rounded corners are circular arcs, not the system's longer curve; the origin of
-a one-line bounding rectangle is a point off for some fonts; the system
+rounded corners are circular arcs, not the system's longer curve; the system
 squeezes a line a little to keep a word on it when wrapping, where these lines
 break before the word; the system font is not tracked, so its
 text is a few percent narrower; a truncated line ends at a different letter.
@@ -1301,13 +1300,14 @@ system font itself the system's discs are larger (7.25 points across at 17
 points, where these are 4.7) and no character was found that draws them, and
 with the ellipsis of a cut line in the system font, which is not tracked
 here, a disc more or fewer can stay. Text with U+2028 or U+2029 in it is
-drawn on two lines by the system, 16 points apart and lower than here. The
-intrinsic content size does not follow a shrunk font or the fonts of
-attributed text, and whether the font shrinks while the field is edited was
-not probed. A text rectangle has its edges on whole pixels of the screen, as the
-system's has (100.5 points wide in a field of 100.25), and a shrinking font
-is fitted to that width; the clear button's rectangle is not moved to a
-pixel (at 76.25 in that field, at 76 in the system).
+drawn on two lines by the system, 16 points apart and lower than here.
+Whether the font shrinks while the field is edited was not probed. The `font`
+of a field with attributed text is the first character's in the system and the
+field's own here, also for a placeholder given later. The rectangles of the text, the clear button and the side views
+are the system's (`TextFieldLayout`), except that a clear button whose corner
+comes out at exactly half a point near the bounds' start (half a point down,
+or 0.5, 1.5 or 2.5 across) is moved back to the whole point before by the
+system and on to the next here.
 
 `UIFont.lineHeight` is the font's ascent and descent, each taken to the
 nearest whole point, as in the system. A line of drawn text
@@ -1336,22 +1336,38 @@ distances between baselines are those observed on Mac Catalyst, where a
 style has one size whatever text size is asked for; at the other text
 sizes, which the fonts here follow as on iOS, the distance is taken in
 proportion to the size, which was not observed. A font that
-`UIFontMetrics` scales is not a style's here, also when it was made from
-one, and the extra large title styles are not known and make the body's
-font.
+`UIFontMetrics` scales from a style's font is still that style's. The extra
+large title styles have the 36 and 28 points seen on Mac Catalyst at every
+text size, since no other was observed.
 
-A text view without text fits one line, to a whole pixel; with its TextKit 1
-layout manager it is 10 points wide in the system and has no width here.
-The caret of an empty text view is two points wide from 8 down and as high
-as the font's line height here; in the system it is one wide from 7 down and
-a point and a half higher than the line with its leading. A field without
-text is as high as its font's line in the system, and at least 21.5 points
-(23 for the 19-point system font, 21.5 at 9 points); here it is as high as
-one with text (24.5 and 12.5). An attributed string without characters measures 14 points
-high in the system and nothing here. A field's text rectangle in bounds
-narrower than its border's insets, and the rectangles of its side views
-between pixels, were not matched. Checked against the system
-from 8 to 40 points for the system font, Helvetica, Menlo, Times New Roman,
+A text view without text fits one line, to a whole pixel, and its insets
+across, with its TextKit 1 layout manager the line fragment padding too. A
+caret is a point wide, from a point above its line to half a point below it.
+A field without text is as high as its font's line, to a whole point, and at
+least 21.5 points. An attributed string without characters measures 14 points
+high. A field whose text names several fonts asks for the width its text would
+have in the first of them alone. All of these are the system's.
+
+Several lines of drawn text are set as the system sets them. White space at the
+end of a line counts in its width, and a line break at the end of the text adds
+an empty line. In a text style's font each line but the last is as high as the
+style's distance between baselines, so that two lines of the body style are
+42.02 points high (22 and 20.02), and `usesFontLeading` adds a font's leading
+to every line. Without `usesLineFragmentOrigin` the first line alone is
+measured and drawn, on a baseline at the rectangle's origin. Lines that do not
+fit the height asked for are left out of the measure, an empty one after the
+last line break too, and a label centers the lines that fit it. A field placed
+by constraints keeps the size it was laid out at until its intrinsic size is
+invalidated, which a clear button, a side view or secure entry does not do.
+What still differs in drawn text: a paragraph whose line break mode clips or
+truncates is one line in the system's string drawing (not in its labels), and wraps here; a label of one
+line that wraps by words shows the letters that fit in the system, and whole
+words here; a zero width space after a space starts a line of its own here;
+and white space after a vertical tab that breaks a line starts the next line
+here.
+
+Checked against the
+system from 8 to 40 points for the system font, Helvetica, Menlo, Times New Roman,
 Courier and Georgia; what still differs there: the widths of text in a
 system font below 20 points, which is tracked in the system and not here; a
 subtitle cell's title, which the system sets 1.5 to 3 points above the
