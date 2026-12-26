@@ -492,7 +492,7 @@ extension UITextField {
     @nonobjc final func measuredContent() -> TextFieldLayout.Content {
         let plain = !field.givenAttributed
         let shrunk = plain ? field.unshrunk : nil
-        let text: NSAttributedString = shrunk ?? field.content
+        let text: NSAttributedString = shrunk ?? makingTokenRoom(in: field.content)
         let secure = input.traits.secure
         var line = field.font.drawnLine
         let uniform = plain ? nil : uniformMeasure(of: text)
@@ -1251,7 +1251,7 @@ extension UITextField {
     @nonobjc final func lineGeometry() -> (SingleLineText, CGPoint, CGFloat) {
         let rect = field.editing ? editingRect(forBounds: bounds) : textRect(forBounds: bounds)
         // The insertion point and the edges a touch finds lie between the discs of a secure field.
-        let line = SingleLineText(input.traits.secure ? discs(for: field.content) : field.content)
+        let line = SingleLineText(input.traits.secure ? discs(for: field.content) : makingTokenRoom(in: field.content))
         let height = field.font.lineHeight
         let rightToLeft = ParagraphDirection.isRightToLeft(field.content.string.unicodeScalars)
         return (line, CGPoint(x: alignedX(width: line.width, in: rect, rightToLeft: rightToLeft), y: rect.midY - height / 2), height)
@@ -1272,7 +1272,7 @@ extension UITextField {
                                  hides: Bool = true) {
         if let dirty, dirty.isEmpty { return }
         let secure = hides && input.traits.secure
-        var shown = secure ? discs(for: text) : text
+        var shown = secure ? discs(for: text) : makingTokenRoom(in: text)
         // QUIRK: the line is centered as one of the height of its first character's font, whatever the field's font
         // and the fonts after it, and its baseline lies below that place's top by the ascent of the whole line: 28-point
         // letters after a 14-point one sit 8.5 points lower than 28-point letters alone. Observed by drawing fields
@@ -1324,6 +1324,7 @@ extension UITextField {
         // The field's alignment has placed the line already, so it is drawn from a point: drawing in a
         // rectangle would align it again by the paragraph style the text carries.
         drawOneLine(shown, at: CGPoint(x: x, y: top))
+        drawTokens(of: shown, at: CGPoint(x: x, y: top))
     }
 
     /// The text with the field's alignment in each of its paragraph styles, for lines that are set in a rectangle.
