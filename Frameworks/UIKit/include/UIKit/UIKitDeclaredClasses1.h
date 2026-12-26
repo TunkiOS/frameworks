@@ -122,9 +122,6 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0
 @end
 
 @interface UIBarButtonItem (UIKitDeclared) <NSCoding, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
-@property (nonatomic, assign, readwrite) UIBarButtonItemAxisBehavior axisBehavior API_AVAILABLE(ios(27.1), macCatalyst(27.1));
-@property (nonatomic, readwrite, getter=isPaddingRemoved, setter=setPaddingRemoved:) BOOL paddingRemoved API_AVAILABLE(ios(27.0), macCatalyst(27.0));
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @interface UIBarItem (UIKitDeclared) <UIAccessibilityIdentification>
@@ -196,18 +193,10 @@ NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) NS_SWIFT_UI_ACTOR API_
 @end
 
 @interface UINavigationBar (UIKitDeclared) <NSCoding>
-@property (nonatomic, assign, readonly) UIBehavioralStyle behavioralStyle API_AVAILABLE(ios(16.0), macCatalyst(16.0));
-@property (nonatomic, assign, readwrite) UIBehavioralStyle preferredBehavioralStyle API_AVAILABLE(ios(16.0), macCatalyst(16.0));
-@end
-
-@interface UINavigationController (UIKitDeclared)
-@property (nonatomic) UIBarContainerBehavior barContainerBehavior API_AVAILABLE(ios(27.3), macCatalyst(27.3));
 @end
 
 @interface UINavigationItem (UIKitDeclared)
-@property (nonatomic, copy, readwrite) UIBarMinimization *navigationBarMinimization NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(27.0), macCatalyst(27.0));
 @property (nonatomic, strong, readonly, nullable) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource API_AVAILABLE(ios(16.0), macCatalyst(16.0));
-@property (nonatomic, assign, readwrite) UIVerticalBarCompressionBehavior verticalBarCompressionBehavior API_AVAILABLE(ios(27.1), macCatalyst(27.1));
 @end
 
 @interface UIPickerView (UIKitDeclared) <NSCoding>
@@ -268,23 +257,15 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0
 
 @interface UITab (UIKitDeclared) <UIAccessibilityIdentification, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @interface UITabBar (UIKitDeclared) <UISpringLoadedInteractionSupporting>
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @interface UITabBarController (UIKitDeclared) <NSCoding>
-@property (nonatomic, strong, nullable) UITabAccessory *bottomAccessory API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, strong, readonly) UILayoutGuide *contentLayoutGuide API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, copy, nullable) NSString *customizationIdentifier API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic, copy, nullable) NSString *prominentTabIdentifier API_AVAILABLE(ios(27.0), macCatalyst(27.0));
-@property (nonatomic, assign) UITabBarMinimizeBehavior tabBarMinimizeBehavior API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @end
 
 @interface UITabBarItem (UIKitDeclared) <UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @interface UITableView (UIKitDeclared) <NSCoding, UISpringLoadedInteractionSupporting>
@@ -321,6 +302,10 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UITextI
 @end
 
 @interface UIViewController (UIKitDeclared) <NSExtensionRequestHandling, UIContentContainer>
+@end
+
+@interface UIWindow (UIKitDeclared)
+@property (nonatomic, strong, readonly) UILayoutGuide<UILayoutGuideAspectFitting> *safeAreaAspectFitLayoutGuide API_AVAILABLE(ios(16.0), macCatalyst(16.0));
 @end
 
 #pragma clang diagnostic pop
