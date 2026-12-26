@@ -6,8 +6,9 @@ import UIKitPrivate
 // paste configuration, drag and drop delegates, sizing rule, the
 // interaction state, find (a text view searches itself and marks matches
 // apart from its text), text highlights, the writing tools and the viewport
-// callbacks. No drag or drop interaction is installed here, and the writing
-// tools are not available. The items in a text are in TextItems.swift.
+// callbacks. The writing tools are not available. The items in a text are in
+// TextItems.swift, and what its drag and drop interactions do is in
+// TextDragAndDrop.swift.
 
 /// The values these parts keep, in an object of their own that each field and view holds.
 final class TextEditingExtras {
@@ -24,6 +25,8 @@ final class TextEditingExtras {
     var findInteraction: UIFindInteraction?
     /// The gestures, edit menu and selection views, made the first time they are needed.
     var pointing: TextPointing?
+    /// The drag and drop interactions, made the first time they are needed.
+    var dragging: TextDragController?
     /// The links, attachments and tags a person can use, and what was detected.
     var items: TextItems?
     /// The views that stand for attachments.
@@ -36,6 +39,16 @@ final class TextEditingExtras {
     var reusePolicies: [ObjectIdentifier: UITextAttachmentViewProviderReusePolicy] = [:]
     /// A text view's writing tools coordinator, made the first time it is asked for.
     var writingToolsCoordinator: AnyObject?
+}
+
+extension DraggableText {
+    /// The text's drag and drop interactions.
+    var textDragging: TextDragController {
+        if let made = dragExtras.dragging { return made }
+        let made = TextDragController(self)
+        dragExtras.dragging = made
+        return made
+    }
 }
 
 /// The interaction state both kinds of text keep: the selection, and for a text view the scroll offset, as a
@@ -87,30 +100,30 @@ extension UITextField {
         set { extras.sizingRule = newValue }
     }
 
-    @objc(isTextDragActive) final func textDragActiveGetter() -> Bool { false }
-    @objc(textDragActive) var isTextDragActive: Bool { false }
+    @objc(isTextDragActive) final func textDragActiveGetter() -> Bool { extras.dragging?.isDragging ?? false }
+    @objc(textDragActive) var isTextDragActive: Bool { extras.dragging?.isDragging ?? false }
 
     @objc weak var textDragDelegate: (any UITextDragDelegate)? {
         get { extras.dragDelegate }
         set { extras.dragDelegate = newValue }
     }
 
-    @objc var textDragInteraction: UIDragInteraction? { nil }
+    @objc var textDragInteraction: UIDragInteraction? { textDragging.drag }
 
     @objc var textDragOptions: UITextDragOptions {
         get { extras.dragOptions }
         set { extras.dragOptions = newValue }
     }
 
-    @objc(isTextDropActive) final func textDropActiveGetter() -> Bool { false }
-    @objc(textDropActive) var isTextDropActive: Bool { false }
+    @objc(isTextDropActive) final func textDropActiveGetter() -> Bool { extras.dragging?.isDropping ?? false }
+    @objc(textDropActive) var isTextDropActive: Bool { extras.dragging?.isDropping ?? false }
 
     @objc weak var textDropDelegate: (any UITextDropDelegate)? {
         get { extras.dropDelegate }
         set { extras.dropDelegate = newValue }
     }
 
-    @objc var textDropInteraction: UIDropInteraction? { nil }
+    @objc var textDropInteraction: UIDropInteraction? { textDragging.drop }
 }
 
 @objc(UITextViewEditingSupport) @implementation
@@ -188,30 +201,30 @@ extension UITextView {
     @available(iOS 18.2, macCatalyst 18.2, *)
     @objc var subclassForWritingToolsCoordinator: AnyClass { UIWritingToolsCoordinator.self }
 
-    @objc(isTextDragActive) final func textDragActiveGetter() -> Bool { false }
-    @objc(textDragActive) var isTextDragActive: Bool { false }
+    @objc(isTextDragActive) final func textDragActiveGetter() -> Bool { extras.dragging?.isDragging ?? false }
+    @objc(textDragActive) var isTextDragActive: Bool { extras.dragging?.isDragging ?? false }
 
     @objc weak var textDragDelegate: (any UITextDragDelegate)? {
         get { extras.dragDelegate }
         set { extras.dragDelegate = newValue }
     }
 
-    @objc var textDragInteraction: UIDragInteraction? { nil }
+    @objc var textDragInteraction: UIDragInteraction? { textDragging.drag }
 
     @objc var textDragOptions: UITextDragOptions {
         get { extras.dragOptions }
         set { extras.dragOptions = newValue }
     }
 
-    @objc(isTextDropActive) final func textDropActiveGetter() -> Bool { false }
-    @objc(textDropActive) var isTextDropActive: Bool { false }
+    @objc(isTextDropActive) final func textDropActiveGetter() -> Bool { extras.dragging?.isDropping ?? false }
+    @objc(textDropActive) var isTextDropActive: Bool { extras.dragging?.isDropping ?? false }
 
     @objc weak var textDropDelegate: (any UITextDropDelegate)? {
         get { extras.dropDelegate }
         set { extras.dropDelegate = newValue }
     }
 
-    @objc var textDropInteraction: UIDropInteraction? { nil }
+    @objc var textDropInteraction: UIDropInteraction? { textDragging.drop }
 
     // QUIRK: a text view answers textFormattingConfiguration and its setter on Mac Catalyst, where the SDK
     // makes the property unavailable; observed with instancesRespond(to:) and key-value coding on Mac
