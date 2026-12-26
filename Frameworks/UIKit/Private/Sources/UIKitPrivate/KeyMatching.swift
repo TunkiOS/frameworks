@@ -35,6 +35,7 @@ public struct KeyStroke: Equatable, Sendable {
     enum Usage {
         static let returnKey = 0x28, escape = 0x29, delete = 0x2A, tab = 0x2B, space = 0x2C
         static let right = 0x4F, left = 0x50, down = 0x51, up = 0x52, keypadEnter = 0x58
+        static let home = 0x4A, end = 0x4D
     }
 
     /// Whether the stroke is the one a key command names.
@@ -75,6 +76,15 @@ public struct KeyStroke: Equatable, Sendable {
 
     /// Whether the key is Space.
     public var isSpace: Bool { usage == Usage.space }
+
+    /// Whether the key is Escape.
+    public var isEscape: Bool { usage == Usage.escape }
+
+    /// Whether the key is Home.
+    public var isHome: Bool { usage == Usage.home }
+
+    /// Whether the key is End.
+    public var isEnd: Bool { usage == Usage.end }
 
     /// Whether no modifier key is held that would make the stroke another one.
     public var isPlain: Bool { modifiers & (KeyStroke.shift | KeyStroke.control | KeyStroke.alternate | KeyStroke.command) == 0 }
