@@ -1,8 +1,8 @@
 import Foundation
 import CoreGraphics
 
-// The text interactions of custom text views: selection gestures (none here,
-// as there are no touches), the selection display with its insertion point
+// The text interactions of custom text views: selection gestures (see
+// TextPointing.swift), the selection display with its insertion point
 // view, the magnifier (never shown), the drop position animator, the font
 // panel coordinator (no panel) and the Writing Tools coordinator (not
 // available).
@@ -13,6 +13,7 @@ extension UITextInteraction {
     @nonobjc final weak var hostView: UIView?
     @nonobjc final weak var interactionDelegate: (any UITextInteractionDelegate)?
     @nonobjc final weak var input: (UIResponder & UITextInput)?
+    @nonobjc final var pointing: TextPointing?
 
     @objc(initWithCompatMode:) init(_compatMode mode: UITextInteractionMode) {
         self.mode = mode
@@ -28,18 +29,53 @@ extension UITextInteraction {
 
     @objc weak var textInput: (UIResponder & UITextInput)? {
         get { input }
-        set { input = newValue }
+        set {
+            input = newValue
+            attachGestures()
+        }
     }
 
     @objc var textInteractionMode: UITextInteractionMode { mode }
 
-    /// QUIRK: no gestures before or after the interaction is added; observed on Mac Catalyst 27.0, pinned by
+    /// QUIRK: no gestures listed before or after the interaction is added; observed on Mac Catalyst 27.0, pinned by
     /// TextInputTests.
     @objc var gesturesForFailureRequirements: [UIGestureRecognizer] { [] }
 
-    @objc(willMoveToView:) func willMove(to view: UIView?) {}
+    @objc(willMoveToView:) func willMove(to view: UIView?) {
+        pointing?.uninstall()
+        pointing = nil
+    }
 
-    @objc(didMoveToView:) func didMove(to view: UIView?) { hostView = view }
+    @objc(didMoveToView:) func didMove(to view: UIView?) {
+        hostView = view
+        attachGestures()
+    }
+
+    /// Adds the gestures to the view, once there are both a view and a text input. The delegate is asked before each
+    /// interaction and told as it begins and ends. The insertion point and the selection are drawn by the view itself or
+    /// by a selection display interaction of its own.
+    @nonobjc final func attachGestures() {
+        pointing?.uninstall()
+        pointing = nil
+        guard let hostView, let input else { return }
+        let made = TextPointing(input: input, host: hostView)
+        let editable = mode == .editable
+        made.isEditable = { editable }
+        made.shouldBegin = { [weak self] point in
+            guard let self else { return false }
+            return self.interactionDelegate?.interactionShouldBegin?(self, at: point) ?? true
+        }
+        made.willBegin = { [weak self] in
+            guard let self else { return }
+            self.interactionDelegate?.interactionWillBegin?(self)
+        }
+        made.didEnd = { [weak self] in
+            guard let self else { return }
+            self.interactionDelegate?.interactionDidEnd?(self)
+        }
+        made.install()
+        pointing = made
+    }
 }
 
 @objc @implementation
@@ -146,7 +182,7 @@ extension UITextSelectionDisplayInteraction {
 }
 
 /// The highlight a selection display makes: it shades each selection rectangle in the tint color.
-final class SelectionHighlightView: UIView, UITextSelectionHighlightView {
+final class SelectionHighlightView: UIView, UITextSelectionHighlightView, MadeBySuperview {
     var selectionRects: [UITextSelectionRect] = [] {
         didSet { setNeedsDisplay() }
     }
@@ -161,13 +197,15 @@ final class SelectionHighlightView: UIView, UITextSelectionHighlightView {
 
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
+        // The rectangles are the container's; the highlight covers what shows of it, which moves as a scroll view scrolls.
+        context.translateBy(x: -frame.minX, y: -frame.minY)
         context.setFillColor((tintColor ?? UIColor.systemBlue).withAlphaComponent(0.25).cgColor)
         for selection in selectionRects { context.fill(selection.rect) }
     }
 }
 
 /// A selection handle: a bar the height of the line at one end of the selection.
-final class SelectionHandleView: UIView, UITextSelectionHandleView {
+final class SelectionHandleView: UIView, UITextSelectionHandleView, MadeBySuperview {
     var direction: NSDirectionalRectEdge
     var customShape: UIBezierPath?
     var isVertical: Bool { direction == .top || direction == .bottom }
@@ -388,3 +426,5 @@ extension UIWritingToolsCoordinator {
     /// observed on Mac Catalyst 27.0, pinned by TextInputTests.
     @objc var resolvedRange: NSRange { NSRange(location: NSNotFound, length: 0) }
 }
+
+extension UIStandardTextCursorView: MadeBySuperview {}
