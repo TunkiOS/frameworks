@@ -19,7 +19,10 @@ private struct SystemRules: FontCatalogRules {
     func traits(_ traits: FontTraits, weightClass: Double?, name: String, family: String, path: String?) -> FontTraits {
         guard let path, FontLocation(.file(path)).isOfSystem else { return traits }
         var traits = traits
-        if let weightClass { traits.setWeight(FontTraits.weight(class: weightClass, in: SystemRules.weights)) }
+        // QUIRK: only the places on its axes that a font names are like that; those between have the usual weights. Observed on macOS 27.0.1 with
+        // three fonts at 33 weights each; SizedFontTests.weightsOfSystemFonts pins it.
+        let isBetween = name.contains("_wght")
+        if let weightClass { traits.setWeight(FontTraits.weight(class: weightClass, in: isBetween ? nil : SystemRules.weights)) }
         return KnownFonts.traits(traits, ofFont: name, family: family)
     }
 }
