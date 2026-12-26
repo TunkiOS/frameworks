@@ -75,6 +75,7 @@ private final class MaskLog: UIView {
     check(MaskLog.take().filter { $0.hasSuffix("Window") }
             == ["host.willWindow", "inner.willWindow", "mask.willWindow", "inner.didWindow", "host.didWindow", "mask.didWindow"],
           "and hears of it after the host")
+    for view in [host, inner, mask] { view.setNeedsLayout() }
     window.layoutIfNeeded()
     let laidOut = MaskLog.take()
     check(laidOut == ["host.layout", "inner.layout", "mask.layout"], "it is laid out after the host: \(laidOut)")
