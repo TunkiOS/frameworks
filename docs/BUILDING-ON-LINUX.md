@@ -50,6 +50,24 @@ The Swift side, the runtime, the Darwin, ObjectiveC, Dispatch,
 CoreFoundation, os and Foundation overlays and Combine, is built against
 the sysroot and joins it in `usr/lib/swift`.
 
+The standard library is built in two steps, because two of its fourteen
+libraries, `libswift_Differentiation` and `libswiftRuntime`, import the
+Darwin overlay, which is itself compiled against the standard library:
+
+1. `Scripts/build-swift-runtime.sh macosx-arm64` (or `macosx-x86_64`) builds
+   the other twelve.
+2. With those and the Darwin overlay in the sysroot,
+   `Scripts/build-swift-runtime-late.sh` compiles the two from the same
+   release's sources. They export what a Mac's build of them does. As there,
+   `libswiftRuntime` binds `errno` to `libswift_errno`, which macOS has since
+   15.0. `libswift_Differentiation` calls the math functions of
+   `libswiftDarwin`, which a Mac's build has inlined from the SDK's module;
+   macOS exports every one it calls.
+
+Nothing that ships needs the first step's modules and shims: the
+`swift-stdlib-linux` job uploads the fourteen libraries alone, and a release
+takes its x86_64 standard library from there.
+
 ## Running it
 
 Assemble the sysroot (with `git`, `python3` and network access), and build
@@ -71,7 +89,8 @@ The image takes a while: it builds libtapi and cctools. In
 `.github/workflows/build.yml` the `darwin-sysroot` job assembles the sysroot
 first and uploads it, and every job that compiles for Darwin on Linux
 downloads it: `darwin-cross-linux`, which builds and caches the image and
-runs the third command, then `swift-stdlib-linux` and `overlays-linux`.
+runs the third command, then `swift-stdlib-linux`, for arm64 and x86_64, and
+`overlays-linux`.
 
 Foundation is built in the same image once the runtime and the overlays it
 imports are in the sysroot's `usr/lib/swift` (the `overlays-linux` job
