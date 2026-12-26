@@ -13,7 +13,7 @@ target=$(uname -m)-apple-macos15.0
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 status=0
-for source in Sysroot/Tests/foundation.m Sysroot/Tests/libc.c Sysroot/Tests/select.c; do
+for source in Sysroot/Tests/foundation.m Sysroot/Tests/libc.c Sysroot/Tests/select.c Sysroot/Tests/com.c Sysroot/Tests/simd.c; do
     name=$(basename "${source%.*}")
     for from in sdk sysroot; do
         root=$sysroot
