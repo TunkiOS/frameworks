@@ -63,6 +63,7 @@ enum StandardRouting {
                 return .userFocus
             case "mous":
                 MouseTrackingRegionDispatch.mouseMoved(event)
+                ViewTrackingDispatch.mouseMoved(event)
                 guard let location = MouseFollowing.location(of: event),
                       let hit = WindowList.shared.manager.findWindow(at: location).window,
                       let model = WindowList.shared.model(of: hit) else { return nil }
@@ -182,22 +183,27 @@ private func respond(_ model: WindowModel, _ target: EventDispatchTarget, _ refe
             // A pane's procedure may have disposed of it.
             guard controlModel(at: control.address) === control else { return .handled }
         }
-        if control.control.isEditText {
-            // A double click selects a word.
-            let count = event.parameter("ccnt")?.bytes ?? []
-            if count.count == 4, count.withUnsafeBytes({ $0.loadUnaligned(as: UInt32.self) }) == 2 {
-                control.selectWord(at: GraphiteCore.Point(v: local.v, h: local.h), in: model.window.port)
-                redrawControl(control)
-                return .handled
-            }
-        }
-        // The control's own action, as -1 asks for.
-        _ = handleControlClick(OpaquePointer(bitPattern: control.address), local, UInt16(truncatingIfNeeded: modifiers(of: event)),
-                               UnsafeRawPointer(bitPattern: UInt.max))
+        trackClick(in: control, at: GraphiteCore.Point(v: local.v, h: local.h), event)
     default:
         return .notHandled
     }
     return .handled
+}
+
+/// Follows the mouse from a click in a control, at a point of its window's
+/// content, with the control's own action; a double click in edit text
+/// selects a word.
+func trackClick(in control: ControlModel, at point: GraphiteCore.Point, _ event: CarbonEvent) {
+    if control.control.isEditText, let owner = windowModel(OpaquePointer(bitPattern: control.window)) {
+        let count = event.parameter("ccnt")?.bytes ?? []
+        if count.count == 4, count.withUnsafeBytes({ $0.loadUnaligned(as: UInt32.self) }) == 2 {
+            control.selectWord(at: point, in: owner.window.port)
+            redrawControl(control)
+            return
+        }
+    }
+    _ = handleControlClick(OpaquePointer(bitPattern: control.address), quickDrawPoint(point),
+                           UInt16(truncatingIfNeeded: modifiers(of: event)), UnsafeRawPointer(bitPattern: UInt.max))
 }
 
 /// What TrackControl and HandleControlClick do once a part was hit: the
