@@ -10,6 +10,8 @@ final class TableCellPlacement {
     weak var table: UITableView?
     var separators = TableSeparators(top: .none, bottom: .none)
     var color: UIColor?
+    /// The corners the row rounds in an inset grouped table.
+    var corners: SectionCorners?
     var topLine: UIView?
     var bottomLine: UIView?
 
@@ -64,6 +66,7 @@ extension UITableViewCell {
     /// Places the lines the table asked for over the cell's first and last points.
     @nonobjc func layOutSeparators() {
         guard let placement = cell.placement else { return }
+        layOutSectionCorners(placement.corners)
         let ends = separatorEnds
         func show(_ line: inout UIView?, _ kind: TableSeparators.Line, atTop: Bool) {
             guard let frame = TableSeparators.frame(kind, atTop: atTop, in: besideIndex(restingBounds), leading: ends.left, trailing: ends.right) else {
