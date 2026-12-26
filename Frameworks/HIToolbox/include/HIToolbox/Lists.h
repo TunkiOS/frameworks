@@ -296,6 +296,9 @@ extern ListHandle LNew(const Rect *rView, const ListBounds *dataBounds, Point cS
 /// Makes a list drawn by the program's own definition, or as text.
 extern OSStatus CreateCustomList(const Rect *rView, const ListBounds *dataBounds, Point cellSize, const ListDefSpec *theSpec, WindowRef theWindow, Boolean drawIt, Boolean hasGrow, Boolean scrollHoriz, Boolean scrollVert, ListHandle *outList);
 
+/// Sets the definition for lists made with a definition ID; NULL goes back to the standard one.
+extern OSStatus RegisterListDefinition(SInt16 inResID, ListDefSpecPtr inDefSpec);
+
 /// Disposes of a list, its scroll bars and its memory.
 extern void LDispose(ListHandle lHandle);
 
