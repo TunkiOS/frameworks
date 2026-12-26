@@ -1,5 +1,9 @@
 import Foundation
 
+if CommandLine.arguments.contains(turnedDirectionArgument) {
+    MainActor.assumeIsolated { runTurnedWritingDirectionTests() }
+    exit(failures == 0 ? 0 : 1)
+}
 runLoadedImageTests("at the start")
 runResponderTests()
 runEventTests()
@@ -43,6 +47,13 @@ runOverlayTests()
 runTextTests()
 runFontBridgingTests()
 runTextKitTests()
+MainActor.assumeIsolated { runTextBlockLayoutTests() }
+runLayoutDelegateTests()
+runTextKit2PlacementTests()
+MainActor.assumeIsolated { runStringLineTests() }
+MainActor.assumeIsolated { runWritingDirectionTests() }
+MainActor.assumeIsolated { runTurnedLineTests() }
+MainActor.assumeIsolated { runSearchTokenChipTests() }
 runTextFieldTests()
 runPageControlTests()
 runPageControlTapTests()
