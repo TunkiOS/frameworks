@@ -157,13 +157,25 @@ enum PointerStyleKind {
 @objc(UIHoverStyle) @implementation
 extension UIView {
     /// How the view responds to hovering; a copy of the style that was set.
+    ///
+    /// QUIRK: a view with a style has a `UIPointerInteraction` among its interactions; observed on Mac Catalyst 27.0,
+    /// pinned by runPointerEffectTests.
     @objc var hoverStyle: UIHoverStyle? {
         get { objc_getAssociatedObject(self, &hoverStyleKey) as? UIHoverStyle }
-        set { objc_setAssociatedObject(self, &hoverStyleKey, newValue?.copy(), .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+        set {
+            objc_setAssociatedObject(self, &hoverStyleKey, newValue?.copy(), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            let own = objc_getAssociatedObject(self, &hoverPointerKey) as? OwnPointer
+            if newValue != nil, own == nil {
+                objc_setAssociatedObject(self, &hoverPointerKey, OwnPointer(self) { $0.hoverStyle?.pointerStyle(over: $0) }, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            } else if newValue == nil, let own {
+                own.remove()
+                objc_setAssociatedObject(self, &hoverPointerKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            }
+        }
     }
 }
 
-private nonisolated(unsafe) var hoverStyleKey: UInt8 = 0
+private nonisolated(unsafe) var hoverStyleKey: UInt8 = 0, hoverPointerKey: UInt8 = 0
 
 /// The object given the class `type`, a subclass of its own that adds no
 /// storage. The factories of these classes are class methods that must
