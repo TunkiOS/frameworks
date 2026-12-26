@@ -19,7 +19,8 @@ same target:
     OVERLAY_TARGET=arm64-apple-macos15.0 CONFIGURATION=release Scripts/build-swiftui.sh <output directory>
     OVERLAY_TARGET=arm64-apple-macos15.0 CONFIGURATION=release Scripts/build-swiftui-overlay.sh _MapKit_SwiftUI <output directory>
 
-which writes `_MapKit_SwiftUI.framework` beside `SwiftUI.framework`,
+which writes `_MapKit_SwiftUI.framework` beside `SwiftUI.framework` and
+`SwiftUICore.framework`,
 installed where the SDK's is
 (`/System/Library/Frameworks/_MapKit_SwiftUI.framework/Versions/A/_MapKit_SwiftUI`
 on macOS, without `Versions/A` on iOS, and under `/System/iOSSupport` for
