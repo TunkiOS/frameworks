@@ -446,6 +446,7 @@ extension UIApplication {
         KeyDelivery.advance(to: time)
         GestureEngine.advance(to: time)
         ScrollClock.advance(to: time)
+        ToolTips.advance(to: time)
     }
 }
 
