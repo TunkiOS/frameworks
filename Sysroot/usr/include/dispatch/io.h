@@ -10,12 +10,12 @@
 
 OS_ASSUME_NONNULL_BEGIN
 
-typedef int dispatch_fd_t;
+typedef int dispatch_fd_t _SYSROOT_DISPATCH_HIDDEN("use Int32");
 
 /* A channel to a file: one after the other from a position that moves, or
  * at any offset. */
 _SYSROOT_DISPATCH_TYPE(io, object, OS_dispatch_object, "DispatchIO");
-typedef unsigned long dispatch_io_type_t;
+typedef unsigned long dispatch_io_type_t _SYSROOT_DISPATCH_HIDDEN("use DispatchIO.StreamType");
 #define DISPATCH_IO_STREAM 0
 #define DISPATCH_IO_RANDOM 1
 
@@ -46,7 +46,8 @@ dispatch_io_create_with_io(dispatch_io_type_t type, dispatch_io_t channel, dispa
 
 /* Reading and writing at an offset, which a stream does not look at. The
  * handler may run many times, and the last time says it is done. */
-typedef void (^dispatch_io_handler_t)(bool done, dispatch_data_t _Nullable data, int error);
+typedef void (^dispatch_io_handler_t)(bool done, dispatch_data_t _Nullable data, int error)
+    _SYSROOT_DISPATCH_HIDDEN("use a function type");
 OS_EXPORT void dispatch_io_read(dispatch_io_t channel, off_t offset, size_t length, dispatch_queue_t queue,
                                 dispatch_io_handler_t handler) OS_NOTHROW _SYSROOT_DISPATCH_PRIVATE;
 OS_EXPORT void dispatch_io_write(dispatch_io_t channel, off_t offset, dispatch_data_t data, dispatch_queue_t queue,
@@ -60,7 +61,7 @@ OS_EXPORT void dispatch_io_barrier(dispatch_io_t channel, dispatch_block_t block
 #endif
 
 /* No more operations; with the flag, those under way stop too. */
-typedef unsigned long dispatch_io_close_flags_t;
+typedef unsigned long dispatch_io_close_flags_t _SYSROOT_DISPATCH_HIDDEN("use DispatchIO.CloseFlags");
 #define DISPATCH_IO_STOP 0x1
 OS_EXPORT void dispatch_io_close(dispatch_io_t channel, dispatch_io_close_flags_t flags)
     OS_NOTHROW _SYSROOT_DISPATCH_PRIVATE;
@@ -76,7 +77,7 @@ OS_EXPORT void dispatch_io_set_high_water(dispatch_io_t channel, size_t bytes)
     OS_NOTHROW OS_SWIFT_NAME(DispatchIO.setLimit(self:highWater:));
 OS_EXPORT void dispatch_io_set_low_water(dispatch_io_t channel, size_t bytes)
     OS_NOTHROW OS_SWIFT_NAME(DispatchIO.setLimit(self:lowWater:));
-typedef unsigned long dispatch_io_interval_flags_t;
+typedef unsigned long dispatch_io_interval_flags_t _SYSROOT_DISPATCH_HIDDEN("use DispatchIO.IntervalFlags");
 #define DISPATCH_IO_STRICT_INTERVAL 0x1
 OS_EXPORT void dispatch_io_set_interval(dispatch_io_t channel, uint64_t interval, dispatch_io_interval_flags_t flags)
     OS_NOTHROW _SYSROOT_DISPATCH_PRIVATE;

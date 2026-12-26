@@ -13,10 +13,28 @@ NS_ASSUME_NONNULL_BEGIN
 typedef NSString *NSProgressKind NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(ProgressKind);
 typedef NSString *NSProgressUserInfoKey NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(ProgressUserInfoKey);
 
-/* Work on files, and what more it can say. */
+typedef NSString *NSProgressFileOperationKind NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(Progress.FileOperationKind);
+
+/* Work on files: what is done, to which, and how many of how many. */
 FOUNDATION_EXPORT const NSProgressKind NSProgressKindFile;
+FOUNDATION_EXPORT const NSProgressUserInfoKey NSProgressFileOperationKindKey;
+FOUNDATION_EXPORT const NSProgressFileOperationKind NSProgressFileOperationKindDownloading;
+FOUNDATION_EXPORT const NSProgressFileOperationKind NSProgressFileOperationKindDecompressingAfterDownloading;
+FOUNDATION_EXPORT const NSProgressFileOperationKind NSProgressFileOperationKindReceiving;
+FOUNDATION_EXPORT const NSProgressFileOperationKind NSProgressFileOperationKindUploading;
+FOUNDATION_EXPORT const NSProgressFileOperationKind NSProgressFileOperationKindCopying;
+FOUNDATION_EXPORT const NSProgressFileOperationKind NSProgressFileOperationKindDuplicating;
+FOUNDATION_EXPORT const NSProgressUserInfoKey NSProgressFileURLKey;
+FOUNDATION_EXPORT const NSProgressUserInfoKey NSProgressFileTotalCountKey;
+FOUNDATION_EXPORT const NSProgressUserInfoKey NSProgressFileCompletedCountKey;
+
+/* What any work can say. */
 FOUNDATION_EXPORT const NSProgressUserInfoKey NSProgressEstimatedTimeRemainingKey;
 FOUNDATION_EXPORT const NSProgressUserInfoKey NSProgressThroughputKey;
+
+@class NSProgress;
+typedef void (NS_SWIFT_SENDABLE ^NSProgressUnpublishingHandler)(void) NS_SWIFT_NAME(Progress.UnpublishingHandler);
+typedef _Nullable NSProgressUnpublishingHandler (NS_SWIFT_SENDABLE ^NSProgressPublishingHandler)(NSProgress *progress) NS_SWIFT_NAME(Progress.PublishingHandler);
 
 FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(Progress)
 @interface NSProgress : NSObject
@@ -66,6 +84,21 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(Progress)
 - (void)setUserInfoObject:(nullable id)object forKey:(NSProgressUserInfoKey)key;
 @property (nullable, copy) NSNumber *estimatedTimeRemaining NS_REFINED_FOR_SWIFT;
 @property (nullable, copy) NSNumber *throughput NS_REFINED_FOR_SWIFT;
+
+/* The same as the keys for files. */
+@property (nullable, copy) NSProgressFileOperationKind fileOperationKind;
+@property (nullable, copy) NSURL *fileURL;
+@property (nullable, copy) NSNumber *fileTotalCount NS_REFINED_FOR_SWIFT;
+@property (nullable, copy) NSNumber *fileCompletedCount NS_REFINED_FOR_SWIFT;
+
+/* Showing it to other processes, */
+- (void)publish;
+- (void)unpublish;
+/* and seeing theirs, for a file. The block may give one to call when the
+ * progress is no longer published. */
++ (id)addSubscriberForFileURL:(NSURL *)url withPublishingHandler:(NSProgressPublishingHandler)handler;
++ (void)removeSubscriber:(id)subscriber;
+@property (readonly, getter=isOld) BOOL old;
 
 @end
 

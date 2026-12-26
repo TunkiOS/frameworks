@@ -2,4 +2,10 @@ framework module CoreFoundation [extern_c] [system] {
     umbrella header "CoreFoundation.h"
     export *
     module * { export * }
+
+    // Only for those that ask for it: its names are short and common.
+    explicit module CFPlugInCOM {
+        header "CFPlugInCOM.h"
+        export *
+    }
 }

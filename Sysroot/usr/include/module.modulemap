@@ -89,6 +89,7 @@ module Darwin [system] [extern_c] {
         module poll { header "poll.h" export * }
         module pthread { header "pthread.h" export * }
         module pwd { header "pwd.h" export * }
+        module regex { header "regex.h" export * }
         module sched { header "sched.h" export * }
         module semaphore { header "semaphore.h" export * }
         module spawn { header "spawn.h" export * }
@@ -125,14 +126,24 @@ module Darwin [system] [extern_c] {
     }
 
     // The rest of the system.
+    module AssertMacros { header "AssertMacros.h" export * }
     module alloca { header "alloca.h" export * }
     module block { header "Block.h" export * }
     module copyfile { header "copyfile.h" export * }
     module crt_externs { header "crt_externs.h" export * }
+    module device {
+        module device_types { header "device/device_types.h" export * }
+        export *
+    }
     module err { header "err.h" export * }
     module execinfo { header "execinfo.h" export * }
     module fts { header "fts.h" export * }
     module gethostuuid { header "gethostuuid.h" export * }
+    module hfs {
+        module hfs_format { header "hfs/hfs_format.h" export * }
+        module hfs_unistr { header "hfs/hfs_unistr.h" export * }
+        export *
+    }
     module ifaddrs { header "ifaddrs.h" export * }
     module removefile { header "removefile.h" export * }
     module sysexits { header "sysexits.h" export * }
@@ -142,8 +153,14 @@ module Darwin [system] [extern_c] {
         module byte_order { header "architecture/byte_order.h" export * }
         export *
     }
+    module bsm {
+        module audit { header "bsm/audit.h" export * }
+        export *
+    }
     module libkern {
+        module OSAtomic { header "libkern/OSAtomic.h" export * }
         module OSByteOrder { header "libkern/OSByteOrder.h" export * }
+        module OSReturn { header "libkern/OSReturn.h" export * }
         module OSThermalNotification { header "libkern/OSThermalNotification.h" export * }
         module OSTypes { header "libkern/OSTypes.h" export * }
         export *
@@ -161,6 +178,7 @@ module Darwin [system] [extern_c] {
         module clock_types { header "mach/clock_types.h" export * }
         module error { header "mach/error.h" export * }
         module kern_return { header "mach/kern_return.h" export * }
+        module kmod { header "mach/kmod.h" export * }
         module mach { header "mach/mach.h" export * }
         module mach_error { header "mach/mach_error.h" export * }
         module mach_init { header "mach/mach_init.h" export * }
@@ -189,8 +207,10 @@ module Darwin [system] [extern_c] {
         export *
     }
     module net {
+        module ethernet { header "net/ethernet.h" export * }
         module interface { header "net/if.h" export * }
         module if_dl { header "net/if_dl.h" export * }
+        module if_media { header "net/if_media.h" export * }
         module if_types { header "net/if_types.h" export * }
         export *
     }
@@ -213,6 +233,7 @@ module Darwin [system] [extern_c] {
         module file { header "sys/file.h" export * }
         module filio { header "sys/filio.h" export * }
         module ioccom { header "sys/ioccom.h" export * }
+        module kernel_types { header "sys/kernel_types.h" export * }
         module mount { header "sys/mount.h" export * }
         module param { header "sys/param.h" export * }
         module poll { header "sys/poll.h" export * }
@@ -266,6 +287,19 @@ module os [system] [extern_c] {
     module workgroup { header "_DarwinModules/os_workgroup.h" export * }
     export *
 }
+// xpc/, over Dispatch and os_object.
+module XPC [system] [extern_c] {
+    module base { header "xpc/base.h" export * }
+    module activity { header "xpc/activity.h" export * }
+    module connection { header "xpc/connection.h" export * }
+    module endpoint { header "xpc/endpoint.h" export * }
+    module listener { header "xpc/listener.h" export * }
+    module peer_requirement { header "xpc/peer_requirement.h" export * }
+    module rich_error { header "xpc/rich_error.h" export * }
+    module session { header "xpc/session.h" export * }
+    module xpc { header "xpc/xpc.h" export * }
+    export *
+}
 module os_object [system] [extern_c] { header "os/object.h" export * }
 module os_workgroup [system] [extern_c] { header "os/workgroup.h" export * }
 
@@ -292,9 +326,56 @@ module _DarwinFoundation3 [system] [extern_c] {
 
 extern module ObjectiveC "objc/module.modulemap"
 extern module Dispatch "dispatch/module.modulemap"
+extern module simd "simd/module.modulemap"
 
 // The system log, a module of its own as in the SDK.
 module asl [system] {
     header "asl.h"
+    export *
+}
+
+// Libraries beside the C library, each a module of its own.
+module CommonCrypto [system] [extern_c] {
+    module CommonCrypto { header "CommonCrypto/CommonCrypto.h" export * }
+    module CommonCryptoError { header "CommonCrypto/CommonCryptoError.h" export * }
+    module CommonCryptor { header "CommonCrypto/CommonCryptor.h" export * }
+    module CommonDigest { header "CommonCrypto/CommonDigest.h" export * }
+    module CommonHMAC { header "CommonCrypto/CommonHMAC.h" export * }
+    module CommonKeyDerivation { header "CommonCrypto/CommonKeyDerivation.h" export * }
+    module CommonRandom { header "CommonCrypto/CommonRandom.h" export * }
+    module CommonSymmetricKeywrap { header "CommonCrypto/CommonSymmetricKeywrap.h" export * }
+    export *
+}
+module CUPS [system] [extern_c] {
+    module ppd { header "cups/ppd.h" export * }
+    link "cups"
+    export *
+}
+module bzip2 [system] [extern_c] {
+    header "bzlib.h"
+    link "bz2"
+    export *
+}
+module dnssd [system] [extern_c] {
+    header "dns_sd.h"
+    export *
+}
+module ldap [system] [extern_c] {
+    module lber { header "lber.h" export * }
+    module ldap { header "ldap.h" export * }
+    export *
+}
+module arm64_hv [system] [extern_c] {
+    requires arm64
+    header "arm64/hv/hv_kern_types.h"
+    export *
+}
+module libDER [system] [extern_c] {
+    module DERItem { header "libDER/DERItem.h" export * }
+    export *
+}
+module zlib [system] [extern_c] {
+    header "zlib.h"
+    link "z"
     export *
 }

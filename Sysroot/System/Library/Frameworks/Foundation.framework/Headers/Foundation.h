@@ -213,6 +213,12 @@
 #if __has_include(<Foundation/NSExtensionItem.h>)
 #include <Foundation/NSExtensionItem.h>
 #endif
+#if __has_include(<Foundation/NSExtensionContext.h>)
+#include <Foundation/NSExtensionContext.h>
+#endif
+#if __has_include(<Foundation/NSExtensionRequestHandling.h>)
+#include <Foundation/NSExtensionRequestHandling.h>
+#endif
 #if __has_include(<Foundation/NSUserActivity.h>)
 #include <Foundation/NSUserActivity.h>
 #endif
@@ -300,6 +306,9 @@
 #endif
 
 /* The rest. */
+#if __has_include(<Foundation/NSCalendarDate.h>)
+#include <Foundation/NSCalendarDate.h>
+#endif
 #if __has_include(<Foundation/NSAffineTransform.h>)
 #include <Foundation/NSAffineTransform.h>
 #endif
@@ -329,6 +338,29 @@
 #endif
 #if __has_include(<Foundation/NSXMLDTDNode.h>)
 #include <Foundation/NSXMLDTDNode.h>
+#endif
+
+/* Scripting: what classes have, and the events and commands of scripts. */
+#if __has_include(<Foundation/NSClassDescription.h>)
+#include <Foundation/NSClassDescription.h>
+#endif
+#if __has_include(<Foundation/NSAppleEventDescriptor.h>)
+#include <Foundation/NSAppleEventDescriptor.h>
+#endif
+#if __has_include(<Foundation/NSAppleScript.h>)
+#include <Foundation/NSAppleScript.h>
+#endif
+#if __has_include(<Foundation/NSScriptClassDescription.h>)
+#include <Foundation/NSScriptClassDescription.h>
+#endif
+#if __has_include(<Foundation/NSScriptCommand.h>)
+#include <Foundation/NSScriptCommand.h>
+#endif
+#if __has_include(<Foundation/NSScriptObjectSpecifiers.h>)
+#include <Foundation/NSScriptObjectSpecifiers.h>
+#endif
+#if __has_include(<Foundation/NSScriptStandardSuiteCommands.h>)
+#include <Foundation/NSScriptStandardSuiteCommands.h>
 #endif
 
 #endif

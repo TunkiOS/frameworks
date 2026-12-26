@@ -1,0 +1,9 @@
+# API notes of the module Foundation: only what no attribute in a header can
+# say. Everything else that Swift sees is in the headers.
+---
+Name: Foundation
+Classes:
+- Name: NSOrderedCollectionChange
+  SwiftImportAsNonGeneric: true
+- Name: NSOrderedCollectionDifference
+  SwiftImportAsNonGeneric: true

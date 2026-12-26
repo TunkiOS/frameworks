@@ -30,7 +30,7 @@ FOUNDATION_EXPORT NS_SWIFT_NAME(Thread)
 @property (class, readonly, copy) NSArray<NSString *> *callStackSymbols;
 
 /* Making and starting one. */
-+ (void)detachNewThreadWithBlock:(void (NS_SWIFT_SENDABLE ^)(void))block;
++ (void)detachNewThreadWithBlock:(void (NS_SWIFT_SENDABLE ^)(void))block NS_SWIFT_DISABLE_ASYNC;
 + (void)detachNewThreadSelector:(SEL)selector toTarget:(id)target withObject:(nullable id)argument;
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 - (instancetype)initWithTarget:(id)target selector:(SEL)selector object:(nullable id)argument;

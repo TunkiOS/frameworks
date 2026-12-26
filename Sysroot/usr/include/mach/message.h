@@ -34,6 +34,63 @@ typedef unsigned int mach_msg_type_name_t;
 #define MACH_MSG_TYPE_MAKE_SEND 20
 #define MACH_MSG_TYPE_MAKE_SEND_ONCE 21
 
+/* A message that carries more than bytes (MACH_MSGH_BITS_COMPLEX) has, after
+ * its header, a count of descriptors and then the descriptors: a port, memory
+ * that is elsewhere in the sender, or an array of ports there. Each says in
+ * its last eight bits which of them it is. */
+typedef unsigned int mach_msg_descriptor_type_t;
+typedef unsigned int mach_msg_copy_options_t;
+
+#define MACH_MSGH_BITS_COMPLEX 0x80000000U
+
+#define MACH_MSG_PORT_DESCRIPTOR 0
+#define MACH_MSG_OOL_DESCRIPTOR 1
+#define MACH_MSG_OOL_PORTS_DESCRIPTOR 2
+#define MACH_MSG_OOL_VOLATILE_DESCRIPTOR 3
+
+#define MACH_MSG_PHYSICAL_COPY 0
+#define MACH_MSG_VIRTUAL_COPY 1
+#define MACH_MSG_ALLOCATE 2
+
+#pragma pack(push, 4)
+
+typedef struct {
+    mach_msg_size_t msgh_descriptor_count;
+} mach_msg_body_t;
+
+typedef struct {
+    mach_msg_header_t header;
+    mach_msg_body_t body;
+} mach_msg_base_t;
+
+typedef struct {
+    mach_port_t name;
+    mach_msg_size_t pad1;
+    unsigned int pad2 : 16;
+    mach_msg_type_name_t disposition : 8;
+    mach_msg_descriptor_type_t type : 8;
+} mach_msg_port_descriptor_t;
+
+typedef struct {
+    void *address;
+    boolean_t deallocate : 8;
+    mach_msg_copy_options_t copy : 8;
+    unsigned int pad1 : 8;
+    mach_msg_descriptor_type_t type : 8;
+    mach_msg_size_t size;
+} mach_msg_ool_descriptor_t;
+
+typedef struct {
+    void *address;
+    boolean_t deallocate : 8;
+    mach_msg_copy_options_t copy : 8;
+    mach_msg_type_name_t disposition : 8;
+    mach_msg_descriptor_type_t type : 8;
+    mach_msg_size_t count;
+} mach_msg_ool_ports_descriptor_t;
+
+#pragma pack(pop)
+
 /* mach_msg()'s options, and its results that are not errors in themselves. */
 #define MACH_SEND_MSG 0x00000001
 #define MACH_RCV_MSG 0x00000002

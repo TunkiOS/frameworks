@@ -1,0 +1,6 @@
+# API notes of the module Dispatch: none, as the headers say in attributes how
+# Swift sees them. The file is here because the compiler has notes of its own
+# for a module of this name, which it reads if there are none beside the module
+# map, and they hide dispatch_queue_t and the other types of objects.
+---
+Name: Dispatch

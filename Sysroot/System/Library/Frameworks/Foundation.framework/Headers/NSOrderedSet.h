@@ -61,8 +61,10 @@ FOUNDATION_EXPORT
                        usingBlock:(void(NS_NOESCAPE ^)(ObjectType object, NSUInteger index, BOOL *stop))block;
 
 /* Finding by a test, and by order in a sorted set. */
-- (NSUInteger)indexOfObjectPassingTest:(BOOL(NS_NOESCAPE ^)(ObjectType object, NSUInteger index, BOOL *stop))test;
-- (NSIndexSet *)indexesOfObjectsPassingTest:(BOOL(NS_NOESCAPE ^)(ObjectType object, NSUInteger index, BOOL *stop))test;
+- (NSUInteger)indexOfObjectPassingTest:(BOOL(NS_NOESCAPE ^)(ObjectType object, NSUInteger index, BOOL *stop))test
+    NS_SWIFT_NAME(index(ofObjectPassingTest:));
+- (NSIndexSet *)indexesOfObjectsPassingTest:(BOOL(NS_NOESCAPE ^)(ObjectType object, NSUInteger index, BOOL *stop))test
+    NS_SWIFT_NAME(indexes(ofObjectsPassingTest:));
 - (NSUInteger)indexOfObject:(ObjectType)object
               inSortedRange:(NSRange)range
                     options:(NSBinarySearchingOptions)options

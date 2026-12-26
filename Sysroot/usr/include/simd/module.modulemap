@@ -1,0 +1,5 @@
+// simd's headers as the module simd.
+module simd [system] {
+    umbrella header "simd.h"
+    export *
+}

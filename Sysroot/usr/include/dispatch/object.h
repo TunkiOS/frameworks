@@ -70,11 +70,11 @@ typedef union {
 #endif
 
 /* The quality of service of work: how much it matters to the user. */
-typedef qos_class_t dispatch_qos_class_t;
+typedef qos_class_t dispatch_qos_class_t _SYSROOT_DISPATCH_HIDDEN("use DispatchQoS.QoSClass");
 
 /* The type of the blocks that dispatch runs. */
 #ifdef __BLOCKS__
-typedef void (^dispatch_block_t)(void);
+typedef void (^dispatch_block_t)(void) _SYSROOT_DISPATCH_HIDDEN("use a function type");
 #endif
 
 /* Reference counting, which Objective-C's ARC does itself. */
@@ -94,8 +94,8 @@ OS_EXPORT void dispatch_set_finalizer_f(dispatch_object_t object, dispatch_funct
 /* Starting an object that was made inactive, and holding one up: each
  * suspension needs its own resumption. */
 OS_EXPORT void dispatch_activate(dispatch_object_t object) OS_NOTHROW OS_SWIFT_NAME(DispatchObject.activate(self:));
-OS_EXPORT void dispatch_suspend(dispatch_object_t object) OS_NOTHROW;
-OS_EXPORT void dispatch_resume(dispatch_object_t object) OS_NOTHROW;
+OS_EXPORT void dispatch_suspend(dispatch_object_t object) OS_NOTHROW OS_SWIFT_NAME(DispatchObject.suspend(self:));
+OS_EXPORT void dispatch_resume(dispatch_object_t object) OS_NOTHROW OS_SWIFT_NAME(DispatchObject.resume(self:));
 
 /* The least quality of service of an inactive queue's or source's work. */
 OS_EXPORT void dispatch_set_qos_class_floor(dispatch_object_t object, dispatch_qos_class_t qos_class,

@@ -6,6 +6,7 @@
  *   __API_UNAVAILABLE(tvos, watchos)
  *   __API_DEPRECATED("why", macos(10.4, 12.0))
  *   __API_DEPRECATED_WITH_REPLACEMENT("other", macos(10.4, 12.0))
+ *   __API_OBSOLETED("why", macos(10.4, 12.0, 26.0))
  *
  * Each takes any number of systems, and becomes an attribute with clang's
  * "availability" for each of them (see "Attributes in Clang"). os/availability.h
@@ -74,6 +75,10 @@
 #define _SYSROOT_ON_macCatalystApplicationExtension(...) macCatalystApplicationExtension, __VA_ARGS__
 #define _SYSROOT_ON_driverkit(...) driverkit, __VA_ARGS__
 
+/* All of them, whose versions have been the same since 26. A compiler that
+ * does not know the name leaves it out. */
+#define _SYSROOT_ON_anyappleos(...) anyappleos, __VA_ARGS__
+
 /* One item of the attribute's list. The extra step expands it before it is
  * taken apart. */
 #define _SYSROOT_SINCE(x, item) _SYSROOT_SINCE_ATTRIBUTE(_SYSROOT_ON_##item)
@@ -91,6 +96,17 @@
 #define _SYSROOT_INSTEAD_PARTS(other, system, first, last) \
     __availability__(system, introduced = first, deprecated = last, replacement = other)
 
+/* The third version is the first that no longer has it. */
+#define _SYSROOT_ENDED(why, item) _SYSROOT_ENDED_ATTRIBUTE(why, _SYSROOT_ON_##item)
+#define _SYSROOT_ENDED_ATTRIBUTE(...) _SYSROOT_ENDED_PARTS(__VA_ARGS__)
+#define _SYSROOT_ENDED_PARTS(why, system, first, last, end) \
+    __availability__(system, introduced = first, deprecated = last, obsoleted = end, message = why)
+
+#define _SYSROOT_ENDED_INSTEAD(other, item) _SYSROOT_ENDED_INSTEAD_ATTRIBUTE(other, _SYSROOT_ON_##item)
+#define _SYSROOT_ENDED_INSTEAD_ATTRIBUTE(...) _SYSROOT_ENDED_INSTEAD_PARTS(__VA_ARGS__)
+#define _SYSROOT_ENDED_INSTEAD_PARTS(other, system, first, last, end) \
+    __availability__(system, introduced = first, deprecated = last, obsoleted = end, replacement = other)
+
 #define _SYSROOT_NEVER(x, name) _SYSROOT_NEVER_ATTRIBUTE(_SYSROOT_ON_##name())
 #define _SYSROOT_NEVER_ATTRIBUTE(...) _SYSROOT_NEVER_PARTS(__VA_ARGS__)
 #define _SYSROOT_NEVER_PARTS(system, ...) __availability__(system, unavailable)
@@ -99,9 +115,18 @@
 #define __API_UNAVAILABLE(...) __attribute__((_SYSROOT_EACH(_SYSROOT_NEVER, 0, __VA_ARGS__)))
 #define __API_DEPRECATED(why, ...) __attribute__((_SYSROOT_EACH(_SYSROOT_UNTIL, why, __VA_ARGS__)))
 #define __API_DEPRECATED_WITH_REPLACEMENT(other, ...) __attribute__((_SYSROOT_EACH(_SYSROOT_INSTEAD, other, __VA_ARGS__)))
+#define __API_OBSOLETED(why, ...) __attribute__((_SYSROOT_EACH(_SYSROOT_ENDED, why, __VA_ARGS__)))
+#define __API_OBSOLETED_WITH_REPLACEMENT(other, ...) __attribute__((_SYSROOT_EACH(_SYSROOT_ENDED_INSTEAD, other, __VA_ARGS__)))
 
-/* The forms for one system. */
-#define _SYSROOT_AVAILABILITY(system, availability) __attribute__((__availability__(system, availability)))
+/* The forms for one system: any system with any of the attribute's arguments,
+ * and then each system by itself. */
+#define _SYSROOT_AVAILABILITY(system, ...) __attribute__((__availability__(system, __VA_ARGS__)))
+#define __OS_AVAILABILITY(system, availability) _SYSROOT_AVAILABILITY(system, availability)
+#define __OS_AVAILABILITY_MSG(system, availability, why) _SYSROOT_AVAILABILITY(system, availability, message = why)
+#define __OSX_DEPRECATED(first, last, why) _SYSROOT_AVAILABILITY(macos, introduced = first, deprecated = last, message = why)
+#define __IOS_DEPRECATED(first, last, why) _SYSROOT_AVAILABILITY(ios, introduced = first, deprecated = last, message = why)
+#define __TVOS_DEPRECATED(first, last, why) _SYSROOT_AVAILABILITY(tvos, introduced = first, deprecated = last, message = why)
+#define __WATCHOS_DEPRECATED(first, last, why) _SYSROOT_AVAILABILITY(watchos, introduced = first, deprecated = last, message = why)
 #define __OSX_AVAILABLE(first) _SYSROOT_AVAILABILITY(macos, introduced = first)
 #define __IOS_AVAILABLE(first) _SYSROOT_AVAILABILITY(ios, introduced = first)
 #define __TVOS_AVAILABLE(first) _SYSROOT_AVAILABILITY(tvos, introduced = first)

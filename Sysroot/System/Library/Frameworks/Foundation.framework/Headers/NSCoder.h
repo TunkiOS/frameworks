@@ -21,7 +21,7 @@ FOUNDATION_EXPORT
 
 /* The methods a subclass must have. A type is an @encode string. */
 - (void)encodeValueOfObjCType:(const char *)type at:(const void *)address;
-- (void)encodeDataObject:(NSData *)data;
+- (void)encodeDataObject:(NSData *)data NS_SWIFT_NAME(encode(_:));
 - (nullable NSData *)decodeDataObject NS_SWIFT_NAME(decodeData());
 - (void)decodeValueOfObjCType:(const char *)type at:(void *)data size:(NSUInteger)size;
 - (NSInteger)versionForClassName:(NSString *)name;

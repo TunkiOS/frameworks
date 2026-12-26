@@ -104,6 +104,12 @@ CF_EXPORT CFStringRef CFURLCreateStringByReplacingPercentEscapesUsingEncoding(CF
                                                                               CFStringRef text, CFStringRef left,
                                                                               CFStringEncoding encoding);
 
+/* The file that a file reference of the Carbon File Manager names, and the
+ * other way around. The structure is in CarbonCore's <Files.h>. */
+struct FSRef;
+CF_EXPORT CFURLRef CFURLCreateFromFSRef(CFAllocatorRef allocator, const struct FSRef *reference);
+CF_EXPORT Boolean CFURLGetFSRef(CFURLRef url, struct FSRef *reference);
+
 CF_IMPLICIT_BRIDGING_DISABLED
 CF_EXTERN_C_END
 

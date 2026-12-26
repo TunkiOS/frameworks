@@ -27,6 +27,7 @@ exit status: 1 if a declaration differs, is not in the SDK or does not compile
 """
 import json, os, re, subprocess, sys
 
+CXX = None  # the directory of libc++'s headers
 SAMPLES = [0, 1, 2, 0x7f, 0x80, 0x100, 0x1234, 0x7fffffff]
 
 
@@ -34,7 +35,8 @@ def clang(sysroot, arch, mode, arguments, source):
     language = 'objective-c' if mode not in ('c', 'cxx') else 'c'
     command = ['xcrun', 'clang', '-x', language + ('++' if mode.endswith('xx') else '')]
     if mode.endswith('xx'):
-        command += ['-nostdinc++']
+        # The same C++ library for both: the one the sysroot was given.
+        command += ['-nostdinc++', '-isystem', CXX]
     if mode in ('arc', 'arcxx', 'swift'):
         command += ['-fobjc-arc']
     if mode == 'swift':
@@ -164,6 +166,8 @@ def facts(tree, only=None):
         if node.get('isImplicit') or only and only not in node['_file']:
             continue
         kind, name = node['kind'], node.get('name')
+        if any(i['kind'] == 'OverloadableAttr' for i in node.get('inner', [])):
+            name = '%s [%s]' % (name, node.get('mangledName'))  # one of several of its name
         if kind == 'FunctionDecl':
             body = any(i['kind'] == 'CompoundStmt' for i in node.get('inner', []))
             fact = '%s as %s %s' % (type_of(node), node.get('mangledName'), ' '.join(attributes(node)))
@@ -247,7 +251,7 @@ def evaluate(sysroot, arch, mode, roots, expressions):
     """The integer value of each expression that is a constant, by name."""
     names = sorted(expressions)
     live = list(names)
-    for _ in range(6):
+    for _ in range(60):
         head = includes(roots, mode)
         offset = head.count('\n')
         # In C++ a value the program computes as it starts is no constant.
@@ -262,9 +266,16 @@ def evaluate(sysroot, arch, mode, roots, expressions):
         bad = set(int(m.group(1)) - offset - 1 for m in re.finditer(r'<stdin>:(\d+):\d+: error', done.stderr))
         bad = set(i for i in bad if 0 <= i < len(live))
         if not bad:
-            return {}
+            break
         live = [n for i, n in enumerate(live) if i not in bad]
-    return {}
+    sys.exit('the constants of %s %s cannot be evaluated against %s' % (arch, mode, sysroot))
+
+
+def balanced(text):
+    """Whether what a macro stands for closes all it opens: a compiler
+    looks for the rest of anything else in the lines after it."""
+    text = re.sub(r'"(\\.|[^"\\])*"|\'(\\.|[^\'\\])*\'', '', text)
+    return all(text.count(a) == text.count(b) for a, b in ('()', '[]', '{}'))
 
 
 def headers(ours, sdk, named):
@@ -301,6 +312,12 @@ def main():
     if len(arguments) != 1:
         sys.exit(__doc__)
     ours = os.path.realpath(arguments[0])
+    global CXX
+    CXX = os.path.join(ours, 'usr/include/c++/v1')
+    if not os.path.exists(CXX) and not (options['--mode'] or 'cxx').endswith('xx'):
+        CXX = None
+    elif not os.path.exists(CXX):
+        sys.exit("the sysroot has no libc++ headers to compile C++ with (Scripts/darwin-sysroot.sh fetches them)")
     sdk = subprocess.check_output(['xcrun', '--sdk', 'macosx', '--show-sdk-path'], text=True).strip()
     roots = headers(ours, sdk, options['--headers'])
     out, failed = [], False
@@ -314,6 +331,12 @@ def main():
             out.append('== %s: %d errors compiling the sysroot\'s headers' % (title, len(errors)))
             out.extend('  ' + e.replace(ours + '/', '') for e in errors[:400])
             failed |= bool(errors)
+            # Without this, what the SDK's headers declare after an error
+            # would only count as not compared.
+            broken = [l for l in theirs_run.stderr.split('\n') if ': error:' in l or ': fatal error:' in l]
+            if broken:
+                out.append("== %s: %d errors compiling the SDK's headers, so the comparison is not whole" % (title, len(broken)))
+                failed = True
             theirs, their_inlines = facts(json.loads(theirs_run.stdout), options['--only'])
             mine, my_inlines = facts(json.loads(ours_run.stdout), options['--only']) if ours_run.stdout.strip() else ({}, {})
             missing = sorted(k for k in theirs if k not in mine and k not in my_inlines)
@@ -366,7 +389,7 @@ def main():
                 elif kind == 'typedef' and fact in mine and ('struct' in theirs[fact] or 'union' in theirs[fact]):
                     expressions['sizeof(%s)' % name] = 'sizeof(%s)' % name
             for name, text in their_objects.items():
-                if name in my_objects and text:
+                if name in my_objects and text and balanced(text):
                     expressions[name] = name
             their_values = evaluate(sdk, arch, mode, roots, expressions)
             my_values = evaluate(ours, arch, mode, roots, {k: expressions[k] for k in their_values})
@@ -384,6 +407,9 @@ def main():
             out.extend('  parameters  %s: SDK %d, sysroot %d' % (k, len(their_functions[k]), len(my_functions[k])) for k in arity)
             for k in off:
                 out.append('  differing   %s: SDK %s, sysroot %s' % (k, their_values[k], my_values.get(k, 'no constant')))
+            if expressions and not their_values:
+                out.append('== %s: none of %d constants could be compared' % (title, len(expressions)))
+                failed = True
             failed |= bool(arity or off or versions)
             surplus = sorted(k for k in list(my_objects) + list(my_functions)
                              if k not in their_objects and k not in their_functions and not hidden.match(k))

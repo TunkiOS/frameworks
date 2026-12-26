@@ -102,6 +102,11 @@ OS_EXPORT int os_workgroup_set_working_arena(os_workgroup_t workgroup, void *_Nu
 OS_EXPORT void *_Nullable os_workgroup_get_working_arena(os_workgroup_t workgroup, os_workgroup_index *_Nullable index)
     _SYSROOT_WORKGROUP_PRIVATE;
 
+/* The clock a repeating workgroup's times are of: mach_absolute_time()'s. */
+typedef enum : uint32_t {
+    OS_CLOCK_MACH_ABSOLUTE_TIME = 32,
+} os_clockid_t;
+
 /* One round of work that repeats, by a thread that joined. */
 OS_EXPORT int os_workgroup_interval_start(os_workgroup_interval_t workgroup, uint64_t start, uint64_t deadline,
                                           os_workgroup_interval_data_t _Nullable data) _SYSROOT_WORKGROUP_PRIVATE;

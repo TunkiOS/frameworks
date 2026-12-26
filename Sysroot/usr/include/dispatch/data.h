@@ -30,7 +30,8 @@ dispatch_data_create(const void *buffer, size_t size, dispatch_queue_t _Nullable
     OS_NOTHROW OS_WARN_RESULT _SYSROOT_DISPATCH_HIDDEN("use DispatchData");
 
 /* Calls a block for each piece, in order, until one says false. */
-typedef bool (^dispatch_data_applier_t)(dispatch_data_t region, size_t offset, const void *buffer, size_t size);
+typedef bool (^dispatch_data_applier_t)(dispatch_data_t region, size_t offset, const void *buffer, size_t size)
+    _SYSROOT_DISPATCH_HIDDEN("use a function type");
 OS_EXPORT bool dispatch_data_apply(dispatch_data_t data, OS_NOESCAPE dispatch_data_applier_t applier)
     OS_NOTHROW _SYSROOT_DISPATCH_PRIVATE;
 #endif

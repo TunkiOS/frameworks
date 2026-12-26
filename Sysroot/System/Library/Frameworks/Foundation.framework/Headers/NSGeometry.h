@@ -14,8 +14,12 @@ typedef CGPoint NSPoint;
 typedef CGSize NSSize;
 typedef CGRect NSRect;
 typedef NSPoint *NSPointPointer;
+/* Several, one after another. */
+typedef NSPoint *NSPointArray;
 typedef NSSize *NSSizePointer;
+typedef NSSize *NSSizeArray;
 typedef NSRect *NSRectPointer;
+typedef NSRect *NSRectArray;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -112,6 +116,34 @@ FOUNDATION_EXPORT BOOL NSIsEmptyRect(NSRect rect);
 FOUNDATION_EXPORT NSRect NSInsetRect(NSRect rect, CGFloat x, CGFloat y);
 FOUNDATION_EXPORT NSRect NSOffsetRect(NSRect rect, CGFloat x, CGFloat y);
 FOUNDATION_EXPORT NSRect NSIntegralRect(NSRect rect);
+/* The same with a say in where each edge, or the width or height, goes: into
+ * the rectangle, out of it, or to the nearest whole number. */
+typedef NS_OPTIONS(unsigned long long, NSAlignmentOptions) {
+    NSAlignMinXInward = 1ULL << 0,
+    NSAlignMinYInward = 1ULL << 1,
+    NSAlignMaxXInward = 1ULL << 2,
+    NSAlignMaxYInward = 1ULL << 3,
+    NSAlignWidthInward = 1ULL << 4,
+    NSAlignHeightInward = 1ULL << 5,
+    NSAlignMinXOutward = 1ULL << 8,
+    NSAlignMinYOutward = 1ULL << 9,
+    NSAlignMaxXOutward = 1ULL << 10,
+    NSAlignMaxYOutward = 1ULL << 11,
+    NSAlignWidthOutward = 1ULL << 12,
+    NSAlignHeightOutward = 1ULL << 13,
+    NSAlignMinXNearest = 1ULL << 16,
+    NSAlignMinYNearest = 1ULL << 17,
+    NSAlignMaxXNearest = 1ULL << 18,
+    NSAlignMaxYNearest = 1ULL << 19,
+    NSAlignWidthNearest = 1ULL << 20,
+    NSAlignHeightNearest = 1ULL << 21,
+    /* y grows downwards, which decides a half. */
+    NSAlignRectFlipped = 1ULL << 63,
+    NSAlignAllEdgesInward = 0x000FULL,
+    NSAlignAllEdgesOutward = 0x0F00ULL,
+    NSAlignAllEdgesNearest = 0xF0000ULL
+} NS_SWIFT_NAME(AlignmentOptions);
+FOUNDATION_EXPORT NSRect NSIntegralRectWithOptions(NSRect rect, NSAlignmentOptions options);
 FOUNDATION_EXPORT NSRect NSUnionRect(NSRect left, NSRect right);
 FOUNDATION_EXPORT NSRect NSIntersectionRect(NSRect left, NSRect right);
 FOUNDATION_EXPORT void NSDivideRect(NSRect rect, NSRect *slice, NSRect *rest, CGFloat amount, NSRectEdge edge);

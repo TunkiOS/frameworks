@@ -47,6 +47,30 @@ FOUNDATION_EXPORT
 
 @end
 
+/* The same as functions, for keys and values that are not objects. */
+FOUNDATION_EXPORT NSUInteger NSCountMapTable(NSMapTable *table);
+FOUNDATION_EXPORT void *_Nullable NSMapGet(NSMapTable *table, const void *_Nullable key);
+FOUNDATION_EXPORT BOOL NSMapMember(NSMapTable *table, const void *key, void *_Nullable *_Nullable found, void *_Nullable *_Nullable value);
+/* Over the value there was; only if there was none, whose value is given
+ * back; or where there is none for certain. */
+FOUNDATION_EXPORT void NSMapInsert(NSMapTable *table, const void *_Nullable key, const void *_Nullable value);
+FOUNDATION_EXPORT void *_Nullable NSMapInsertIfAbsent(NSMapTable *table, const void *_Nullable key, const void *_Nullable value);
+FOUNDATION_EXPORT void NSMapInsertKnownAbsent(NSMapTable *table, const void *_Nullable key, const void *_Nullable value);
+FOUNDATION_EXPORT void NSMapRemove(NSMapTable *table, const void *_Nullable key);
+FOUNDATION_EXPORT void NSResetMapTable(NSMapTable *table);
+FOUNDATION_EXPORT BOOL NSCompareMapTables(NSMapTable *first, NSMapTable *second);
+FOUNDATION_EXPORT NSString *NSStringFromMapTable(NSMapTable *table);
+
+/* One pair after another. The members are the table's own. */
+typedef struct {
+    NSUInteger _pi;
+    NSUInteger _si;
+    void *_Nullable _bs;
+} NSMapEnumerator;
+FOUNDATION_EXPORT NSMapEnumerator NSEnumerateMapTable(NSMapTable *table);
+FOUNDATION_EXPORT BOOL NSNextMapEnumeratorPair(NSMapEnumerator *enumerator, void *_Nullable *_Nullable key, void *_Nullable *_Nullable value);
+FOUNDATION_EXPORT void NSEndMapTableEnumeration(NSMapEnumerator *enumerator);
+
 NS_ASSUME_NONNULL_END
 
 #endif

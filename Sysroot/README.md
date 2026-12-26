@@ -3,8 +3,10 @@
 The headers, module maps and symbol lists of a Darwin sysroot, for building
 this repository's Mach-O libraries on Linux (see
 `docs/BUILDING-ON-LINUX.md`). They cover the layer below the frameworks: the
-C library and kernel interfaces, libdispatch, the Objective-C runtime, and
-the C and Objective-C interfaces of CoreFoundation and Foundation.
+C library and kernel interfaces, libdispatch, XPC, simd, the Objective-C
+runtime, the C and Objective-C interfaces of CoreFoundation and Foundation,
+and the parts of zlib, bzip2, CommonCrypto, DNS-SD, LDAP and CUPS that the
+frameworks' headers and sources use.
 
 `Scripts/darwin-sysroot.sh` assembles the sysroot from them in a few
 seconds, on Linux or a Mac. It needs no Xcode and no SDK. It copies the
@@ -18,7 +20,7 @@ the stubs, and loads the system's libraries where it runs.
 
 | Path | What it is |
 |---|---|
-| `usr/include/` | The C library's, the kernel's, libdispatch's and the Objective-C runtime's headers, and the module maps Swift imports them through. |
+| `usr/include/` | The headers of the C library, the kernel, libdispatch, XPC, simd, the Objective-C runtime and the other libraries, and the module maps Swift imports them through. |
 | `usr/include/_darwin/` | Types and macros that several of those headers have. Not for including by themselves. |
 | `usr/include/_DarwinModules/` | Headers that name another, for modules that share one. |
 | `System/Library/Frameworks/` | CoreFoundation's and Foundation's headers and module maps. |
@@ -38,15 +40,21 @@ layouts, constants and linker symbols are macOS's. They come from:
 
 - the C and POSIX standards, and the manual pages, for the C library and the
   BSD and Mach calls;
-- Apple's public documentation, for libdispatch, the Objective-C runtime,
-  CoreFoundation and Foundation;
+- the textbook definitions of vector, matrix and quaternion arithmetic, for
+  simd;
+- Apple's public documentation, for libdispatch, XPC, the Objective-C
+  runtime, CoreFoundation and Foundation;
 - the macOS SDK's declarations, as the compiler reports them: the type of a
   function, the size of a structure, the value of a constant;
 - programs that call the system and print what it does, for what a macro or
   an inline function has to give.
 
 Swift's view of them (names, nullability, `Sendable`) is given by attributes
-in the headers, so there are no API notes.
+in the headers, and by two small files of API notes for what attributes
+can't do. `Foundation.apinotes` makes two generic classes plain ones, and
+`dispatch/Dispatch.apinotes` is empty: without one there, the Swift
+toolchain applies its own to the module, which are for another arrangement
+of the headers and hide its types.
 
 ### Checks
 
@@ -61,6 +69,8 @@ C++, Objective-C and Objective-C++ (with and without automatic reference
 counting) and as Swift's importer reads Objective-C. It fails if something
 declared here has another type, layout, value or linker symbol than in the
 SDK, or is not in the SDK. What the sysroot leaves out is only counted.
+Both are compiled as C++ with the sysroot's libc++ headers, so it needs a
+sysroot that has them. It does not compare Swift's names.
 
 ```bash
 Scripts/test-sysroot-headers.sh .build/darwin-sysroot/MacOSX.sdk
@@ -81,31 +91,37 @@ one has to be, too.
 
 ### Not written
 
-- Other frameworks' headers, and XPC's.
+- Other frameworks' headers.
+- Link stubs for zlib, bzip2, CUPS and LDAP: their headers are here, but
+  nothing can link to them yet.
 - iOS's and the other systems' declarations, and 32-bit and big-endian
   machines.
 - Availability of single declarations: something added in a later macOS than
   the target gives no warning. The macros that programs write availability
   with (`API_AVAILABLE` and its family, with their `_BEGIN` and `_END`) do
-  work; `SPI_AVAILABLE` and the `AVAILABLE_MAC_OS_X_VERSION_...` families are
-  not written.
+  work, and so do the `AVAILABLE_MAC_OS_X_VERSION_...` families up to 10.9;
+  `SPI_AVAILABLE` and the later families are not written.
 - Commonly used things that nothing here needs yet: `task_info`,
   `thread_info`'s flavors but for the thread's identity, `round_page` and
-  `trunc_page`, Mach exception ports, `libkern/OSAtomic.h`, `sys/param.h`'s
+  `trunc_page`, Mach exception ports, `sys/param.h`'s
   `howmany` and its neighbours, `W_EXITCODE`, the members of `union wait`,
   `LOG_UPTO`, `SUN_LEN`, the block forms of `qsort` and `bsearch`,
   `malloc_zone_t`'s members, `os_activity_initiate` and most `SYS_` numbers.
   The macros of `sys/queue.h` are those of queue(3).
-- In CoreFoundation: streams, sockets, Mach and message ports, plug-ins,
-  bookmarks and resource keys of `CFURL`, date and number formatters, XML,
-  bags, trees, heaps and bit vectors.
-- In Foundation: `NS_DURING` and the exception macros with it, macros of
-  releases long past (`NS_AVAILABLE_MAC`, `NS_CLASS_AVAILABLE`),
-  `NSPointerArray`, `NSRegularExpression`, `NSXMLParser` and the XML documents,
-  `NSTask`, `NSFileWrapper`, `NSFileVersion`, `NSFileCoordinator`, ports,
-  `NSXPCConnection`, `NSUserActivity`, `NSItemProvider`, cookies and
-  credential storage, linguistic tagging, and the formatters other than those
-  of dates, numbers and measurements.
+- In XPC: `xpc/debug.h`, `launch.h` and most of its attribute macros. In
+  `bsm/audit.h`: all but the session identifier and the calls next to it.
+- In simd: C++'s `simd::` namespace, functions of half-precision vectors,
+  matrices and quaternions (their types are there), and the deprecated
+  `vector2` to `vector32`. The `fast_` functions give what the precise ones
+  do, and `recip`, `rsqrt` and `normalize` of floats can differ from macOS in
+  the last digits. `reduce_min` and `reduce_max` leave NaNs out for every
+  size of vector, where macOS differs by size and machine.
+- In CoreFoundation: bookmarks and resource keys of `CFURL`, the keys of
+  `CFUserNotification`, some calendars and the resource map of `CFBundle`.
+- In Foundation: `NS_DURING` and the exception macros with it, the XML
+  documents, `NSFileSecurity`, `NSSpellServer`, `NSUbiquitousKeyValueStore`,
+  `NSBackgroundActivityScheduler`, `NSAppleEventManager`, most of the script
+  specifiers and suites, morphology, and many of `NSURL`'s resource keys.
 
 ## Symbol lists
 
