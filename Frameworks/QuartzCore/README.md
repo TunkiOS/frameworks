@@ -197,8 +197,8 @@ Everything else. In particular:
   delegate or subclass draws, sublayer transforms, opacity, masks and
   shadows. A shadow is cast by what is drawn (`shadowPath` is not used), and
   its offset and blur follow the layers' transforms but not the context's, as
-  the system's `renderInContext:` was observed to do. It leaves out filters,
-  and shape
+  the system's `renderInContext:` was observed to do. Corners, filters and
+  backdrops are drawn as well (see "Corners, filters and backdrops"), and shape
   layers fill and stroke their path (the stroke cut to start and end by length) and
   gradient layers draw axial, radial and conic gradients (the conic one turns
   clockwise from the direction of the end point, a choice made without a
@@ -208,7 +208,7 @@ Everything else. In particular:
   offsets); emitters draw the particles of a seeded simulation at the time
   since the layer was made (cell images tinted by the cell color, with its color offsets and
   speeds; the cells a cell makes are born along its life); tiled layers draw as one piece through
-  their delegate. `shouldRasterize` and `filters` are kept
+  their delegate. `shouldRasterize` and `backgroundFilters` are kept
   but have no effect (hit testing ignores a layer's mask, and the
   conversions use only the planar part of a transform, not its depth). A
   sublayer whose transform reaches into depth (perspective, a turn about x or y)
@@ -221,9 +221,7 @@ Everything else. In particular:
 - The constants are exported data symbols, defined in `Sources/Constants.m`
   (the build script compiles C and Objective-C sources beside the Swift).
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
-  its bridging). `CAFilter` and `CABackdropLayer` (not in the public SDK) keep
-  their settings and read the blur and saturation the filters ask for;
-  nothing is blurred. `CAEAGLLayer` keeps its settings and has no GPU behind it.
+  its bridging). `CAEAGLLayer` keeps its settings and has no GPU behind it.
   A `CAMetalLayer` draws the texture of the drawable presented last (8-bit
   BGRA or RGBA, not private storage), read when the layer is drawn, not when
   the command buffer finishes. `CAOpenGLLayer` (macOS only,
@@ -236,6 +234,37 @@ Everything else. In particular:
 - The settling time of a spring that is allowed to be overdamped: the
   system's figures were observed to follow a different rule (see
   `SpringSolver.swift`), so this framework's are later than the system's.
+
+## Corners, filters and backdrops
+
+What the screen shows and the system's `renderInContext:` leaves out in part,
+so it was observed with `CARenderer` on macOS 27.0; `CornerCurveTests` and
+`BackdropTests` hold the levels it gave.
+
+- Corners are circular or continuous (`CornerOutline` in QuartzCorePrivate), on
+  the masked corners, or with a radius for each (`cornerRadii`, private in the
+  system). The background, the border, the shadow, clipping and backdrops
+  follow one outline. A continuous corner with little room turns into an arc.
+  A radius is at most half the shorter side.
+- A `CABackdropLayer` shows what is behind it through its filters: the tree is
+  drawn again up to the layer, with the context's own pixels under it when it is
+  a bitmap (`CABackdropScene.swift`). The layer's background color goes through
+  the filters, its sublayers lie over them, and corners, mask and opacity apply.
+  The passes of one drawing take what the layers show from one moment
+  (`CALayerMoment`), so that running animations do not move them in between.
+  The copies a replicator makes of a backdrop all show the first one's picture,
+  and only as much of it as can be seen of the first.
+- `CAFilter`: `gaussianBlur` (with `inputNormalizeEdges`), `colorSaturate`,
+  `colorBrightness`, `colorContrast`, `colorHueRotate`, `colorInvert`,
+  `colorMatrix`, and the vibrant ones, `vibrantColorMatrix`, `vibrantLight` and
+  `vibrantDark`, on any layer. Other kinds, `variableBlur` among them, and Core
+  Image filters are kept and draw nothing.
+- `compositingFilter` lays a layer over others by the blend modes' names, as a
+  string, a `CAFilter` or a Core Image filter of that name.
+- Not done: a backdrop's `scale`, which makes the system's blur a little
+  softer, and `groupName`; backdrops in a mask or in a layer turned out of the
+  plane show no picture. A program that draws layers by itself, as UIKit does,
+  uses `CABackdropScene.h` and the category `CompatDrawing` of `CALayer`.
 
 ## Archiving
 
