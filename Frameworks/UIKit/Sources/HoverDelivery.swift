@@ -14,6 +14,10 @@ enum HoverDelivery {
         guard let pointer = event.values.touches.first else { return }
         var over: [UIHoverGestureRecognizer] = []
         var current = pointer.phase == .regionExited ? nil : window.hitTest(pointer.windowLocation, with: event)
+        if pointer.type == .indirectPointer {
+            PointerDelivery.deliver(pointer, modifiers: event.modifierFlags, over: current)
+            ToolTips.deliver(pointer, at: event.timestamp, over: current, in: window)
+        }
         while let view = current {
             for case let hover as UIHoverGestureRecognizer in view.record.gestures where hover.isEnabled
                 && hover.record.touchTypes.contains(where: { $0.intValue == pointer.type.rawValue })
