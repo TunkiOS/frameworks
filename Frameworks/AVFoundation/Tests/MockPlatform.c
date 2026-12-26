@@ -1,12 +1,14 @@
 /*
  * A platform library for the tests: a loudspeaker of 48000 Hz with two channels, and a microphone of 16000 Hz with one that hears a
- * steady 0.25. Each has a thread that asks for ten milliseconds at a time. mockHeard says how many frames were played that weren't
+ * steady 0.25. Each has a thread that asks for ten milliseconds at a time, as often as its rate says: one that was held up asks for
+ * what it missed, as a device does that never stops. mockHeard says how many frames were played that weren't
  * silent, and mockOpen how many streams there are.
  */
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 #include "TKP.h"
 #include "TKPAudio.h"
@@ -25,13 +27,16 @@ static void *run(void *argument) {
     struct Stream *stream = argument;
     size_t frames = (size_t)(stream->config.format.sampleRate / 100), count = frames * stream->config.format.channels;
     float *samples = calloc(count, sizeof *samples);
+    uint64_t due = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
     while (stream->isRunning) {
         for (size_t index = 0; index < count; index++) samples[index] = stream->config.direction == kTKPAudioInput ? 0.25f : 0;
         stream->config.render(stream->config.context, samples, frames);
         if (stream->config.direction == kTKPAudioOutput) {
             for (size_t index = 0; index < count; index += stream->config.format.channels) if (samples[index] != 0) heard++;
         }
-        usleep(10000);
+        due += 10000000;
+        uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+        if (due > now) usleep((useconds_t)((due - now) / 1000));
     }
     free(samples);
     return NULL;

@@ -12,6 +12,10 @@ public final class TimedSound: @unchecked Sendable {
     private var stretches: [(start: Double, samples: [Float])] = []
     private var decoder: AudioDecoder?, converter: SampleRateConverter?, given: AudioFormat?
     private var loudness: Float = 1
+    /// Where the frames that were taken last end, and how fast they went. Nil when nothing was heard before.
+    private var heard: (end: Double, speed: Double)?
+    /// How far, in seconds, a device that asks early or late may be from the clock before the sound jumps to it.
+    private static let slack = 0.05
 
     public init(rate: Double, channels: Int) { (self.rate, self.channels) = (rate, channels) }
 
@@ -45,6 +49,7 @@ public final class TimedSound: @unchecked Sendable {
     public func flush() {
         lock.hold {
             stretches = []
+            heard = nil
             decoder?.reset()
             try? converter?.reset()
         }
@@ -67,11 +72,17 @@ public final class TimedSound: @unchecked Sendable {
         }
     }
     /// The next frames from a time on, one array for each channel. At another rate the pitch goes with it. What isn't there is silent, and what is over is dropped.
+    /// A device doesn't ask at exact times: frames go on where the ones before ended, so that none are left out or heard twice, as long as that is near the time.
     public func take(_ frames: Int, at time: MediaTime, speed: Double) -> [[Float]] {
         lock.hold {
             var planes = [[Float]](repeating: [Float](repeating: 0, count: frames), count: channels)
-            guard speed != 0, time.isNumeric else { return planes }
-            let start = time.seconds * rate
+            guard speed != 0, time.isNumeric else {
+                heard = nil
+                return planes
+            }
+            var start = time.seconds * rate
+            if let heard, heard.speed == speed, abs(heard.end - start) < Self.slack * rate * abs(speed) { start = heard.end }
+            heard = (start + Double(frames) * speed, speed)
             if speed > 0 { stretches.removeAll { $0.start + Double($0.samples.count / channels) < start - rate } }
             for (first, samples) in stretches {
                 let count = samples.count / channels
