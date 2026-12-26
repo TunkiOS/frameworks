@@ -199,13 +199,6 @@ OSStatus (HIScrollViewCreate)(OptionBits inOptions, HIViewRef *outView) { return
 Boolean (HIScrollViewGetScrollBarAutoHide)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
 OSStatus (HIScrollViewNavigate)(HIViewRef inView, HIScrollViewAction inAction) { return unimplemented; }
 OSStatus (HIScrollViewSetScrollBarAutoHide)(HIViewRef inView, Boolean inAutoHide) { return unimplemented; }
-OSStatus (HISearchFieldChangeAttributes)(HIViewRef inSearchField, OptionBits inAttributesToSet, OptionBits inAttributesToClear) { return unimplemented; }
-OSStatus (HISearchFieldCopyDescriptiveText)(HIViewRef inSearchField, CFStringRef *outDescription) { return unimplemented; }
-OSStatus (HISearchFieldCreate)(const HIRect *inBounds, OptionBits inAttributes, MenuRef inSearchMenu, CFStringRef inDescriptiveText, HIViewRef *outRef) { return unimplemented; }
-OSStatus (HISearchFieldGetAttributes)(HIViewRef inSearchField, OptionBits *outAttributes) { return unimplemented; }
-OSStatus (HISearchFieldGetSearchMenu)(HIViewRef inSearchField, MenuRef *outSearchMenu) { return unimplemented; }
-OSStatus (HISearchFieldSetDescriptiveText)(HIViewRef inSearchField, CFStringRef inDescription) { return unimplemented; }
-OSStatus (HISearchFieldSetSearchMenu)(HIViewRef inSearchField, MenuRef inSearchMenu) { return unimplemented; }
 OSStatus (HITextViewCopyBackgroundColor)(HIViewRef inTextView, CGColorRef *outColor) { return unimplemented; }
 OSStatus (HITextViewCreate)(const HIRect *inBoundsRect, OptionBits inOptions, TXNFrameOptions inTXNFrameOptions, HIViewRef *outTextView) { return unimplemented; }
 TXNObject (HITextViewGetTXNObject)(HIViewRef inTextView) { HIToolboxPlaceholder(__func__); }

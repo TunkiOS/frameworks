@@ -414,6 +414,28 @@ static OSStatus NoteComboChoice(EventHandlerCallRef call, EventRef event, void *
     comboListWasHidden = !HIComboBoxIsListVisible(comboChooser);
     return 0;
 }
+// A search field: what its handlers and the application's are told.
+static int searchesClicked, searchesCancelled, searchesAccepted;
+static ControlRef searchTold;
+static UInt32 searchCommand;
+static OSStatus NoteSearch(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)call; (void)data;
+    GetEventParameter(event, kEventParamDirectObject, typeControlRef, NULL, sizeof searchTold, NULL, &searchTold);
+    if (GetEventClass(event) == kEventClassTextField) {
+        searchesAccepted++;
+        return 0;
+    }
+    if (GetEventKind(event) == kEventSearchFieldCancelClicked) searchesCancelled++; else searchesClicked++;
+    // The field shows its menu for a click on the search icon.
+    return eventNotHandledErr;
+}
+static OSStatus NoteSearchCommand(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)call; (void)data;
+    HICommand command;
+    GetEventParameter(event, kEventParamDirectObject, typeHICommand, NULL, sizeof command, NULL, &command);
+    searchCommand = command.commandID;
+    return 0;
+}
 static void PaneIdle(ControlRef control) { (void)control; paneIdles++; }
 static void PaneActivate(ControlRef control, Boolean activating) {
     // The control hasn't changed yet.
@@ -4764,6 +4786,115 @@ int main(int argc, char **argv) {
             failures++;
         }
         DisposeWindow(comboWindow);
+    }
+    {
+        // A search field: its menu and icons, and what it tells its handlers.
+        Rect searchContent = { 80, 80, 320, 380 };
+        WindowRef searchWindow = NULL;
+        HIViewRef search = NULL, plainSearch = NULL, searchRoot = NULL;
+        HIRect searchFrame = { { 10, 20 }, { 160, 20 } };
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &searchContent, &searchWindow);
+        ShowWindow(searchWindow);
+        MenuRef searchMenu = NULL, gotMenu = NULL;
+        CreateNewMenu(171, 0, &searchMenu);
+        AppendMenuItemTextWithCFString(searchMenu, CFSTR("All"), 0, 'sall', NULL);
+        AppendMenuItemTextWithCFString(searchMenu, CFSTR("Subject"), 0, 'ssub', NULL);
+        CFIndex menuOwners = (CFIndex)GetMenuRetainCount(searchMenu);
+        OSStatus searchMade = HISearchFieldCreate(&searchFrame, kHISearchFieldAttributesCancel, searchMenu, CFSTR("Mail"), &search),
+                 plainMade = HISearchFieldCreate(NULL, 0, NULL, NULL, &plainSearch);
+        CFIndex keptOwners = (CFIndex)GetMenuRetainCount(searchMenu);
+        ControlKind searchKind = { 0, 0 };
+        OptionBits searchAttributes = 0, plainAttributes = 9;
+        GetControlKind(search, &searchKind);
+        HISearchFieldGetAttributes(search, &searchAttributes);
+        HISearchFieldGetAttributes(plainSearch, &plainAttributes);
+        if (searchMade != noError || plainMade != noError || searchKind.kind != kControlKindHISearchField || HIViewIsVisible(search)
+            || searchAttributes != (kHISearchFieldAttributesCancel | kHISearchFieldAttributesSearchIcon) || plainAttributes != 0
+            || keptOwners != menuOwners + 1 || HISearchFieldGetSearchMenu(search, &gotMenu) != noError || gotMenu != searchMenu
+            || HISearchFieldGetSearchMenu(plainSearch, &gotMenu) != noError || gotMenu != NULL
+            || HISearchFieldCreate(&searchFrame, 0, NULL, NULL, NULL) != parameterError
+            || HISearchFieldGetAttributes(NULL, &plainAttributes) != -30599) {
+            printf("HISearchFieldCreate: %d, %d, attributes %u, menu held %ld then %ld times\n", (int)searchMade, (int)plainMade,
+                   (unsigned)searchAttributes, (long)menuOwners, (long)keptOwners);
+            failures++;
+        }
+        CFStringRef searchText = NULL, noSearchText = CFSTR("none");
+        OSStatus describedCopy = HISearchFieldCopyDescriptiveText(search, &searchText);
+        if (describedCopy != noError || searchText == NULL || CFStringCompare(searchText, CFSTR("Mail"), 0) != 0
+            || HISearchFieldSetDescriptiveText(search, NULL) != noError
+            || HISearchFieldCopyDescriptiveText(search, &noSearchText) != noError || noSearchText != NULL
+            || HISearchFieldChangeAttributes(plainSearch, kHISearchFieldAttributesCancel, 0) != noError
+            || HISearchFieldGetAttributes(plainSearch, &plainAttributes) != noError || plainAttributes != kHISearchFieldAttributesCancel) {
+            printf("HISearchFieldCopyDescriptiveText: %d\n", (int)describedCopy);
+            failures++;
+        }
+        if (searchText) CFRelease(searchText);
+        // A field releases its menu when it is given another or goes.
+        HISearchFieldSetSearchMenu(plainSearch, searchMenu);
+        CFIndex sharedOwners = (CFIndex)GetMenuRetainCount(searchMenu);
+        HISearchFieldSetSearchMenu(plainSearch, NULL);
+        CFIndex givenUpOwners = (CFIndex)GetMenuRetainCount(searchMenu);
+        HISearchFieldSetSearchMenu(plainSearch, searchMenu);
+        CFRelease(plainSearch);
+        CFIndex leftOwners = (CFIndex)GetMenuRetainCount(searchMenu);
+        if (sharedOwners != menuOwners + 2 || givenUpOwners != menuOwners + 1 || leftOwners != menuOwners + 1) {
+            printf("HISearchFieldSetSearchMenu: the menu is held %ld, %ld, %ld times\n", (long)sharedOwners, (long)givenUpOwners, (long)leftOwners);
+            failures++;
+        }
+        GetRootControl(searchWindow, &searchRoot);
+        HIViewAddSubview(searchRoot, search);
+        HIViewSetVisible(search, true);
+        const EventTypeSpec searchKinds[] = { { kEventClassSearchField, kEventSearchFieldCancelClicked },
+                                              { kEventClassSearchField, kEventSearchFieldSearchClicked },
+                                              { kEventClassTextField, kEventTextAccepted } };
+        const EventTypeSpec searchCommandKind = { kEventClassCommand, kEventCommandProcess };
+        EventHandlerRef searchCommandHandler = NULL;
+        InstallEventHandler(GetControlEventTarget(search), NoteSearch, 3, searchKinds, NULL, NULL);
+        InstallEventHandler(GetApplicationEventTarget(), NoteSearchCommand, 1, &searchCommandKind, NULL, &searchCommandHandler);
+        // The menu opens at the field's bottom, 120 on the screen; its second
+        // item is 16 pixels down. The cancel icon is at the field's right.
+        const HIPoint searchPlaces[] = { { 110, 144 }, { 240, 110 } };
+        const Point searchStarts[] = { { 30, 15 }, { 30, 160 } };
+        ControlPartCode searchParts[2] = { 0, 0 };
+        for (int click = 0; click < 2; click++) {
+            const UInt32 clickKinds[] = { kEventMouseDragged, kEventMouseUp };
+            for (int index = 0; index < 2; index++) {
+                EventRef clicking = NULL;
+                CreateEvent(NULL, kEventClassMouse, clickKinds[index], 0, 0, &clicking);
+                SetEventParameter(clicking, kEventParamMouseLocation, typeHIPoint, sizeof searchPlaces[click], &searchPlaces[click]);
+                PostEventToQueue(GetMainEventQueue(), clicking, kEventPriorityStandard);
+                ReleaseEvent(clicking);
+            }
+            searchParts[click] = TrackControl(search, searchStarts[click], NULL);
+        }
+        if (searchParts[0] != kControlSearchFieldMenuPart || searchParts[1] != kControlSearchFieldCancelPart || searchesClicked != 1
+            || searchesCancelled != 1 || searchTold != search || searchCommand != 'ssub') {
+            printf("TrackControl: a search field's icons gave parts %d and %d, %d and %d events, command %08x\n", searchParts[0], searchParts[1],
+                   searchesClicked, searchesCancelled, (unsigned)searchCommand);
+            failures++;
+        }
+        // Return accepts the text, and so does losing the focus once it changed.
+        SetKeyboardFocus(searchWindow, search, kControlEditTextPart);
+        ControlPartCode searchTyped = HandleControlKey(search, 0, 't', 0), searchReturned = HandleControlKey(search, 0, '\r', 0);
+        int acceptedByReturn = searchesAccepted;
+        ClearKeyboardFocus(searchWindow);
+        int acceptedUnchanged = searchesAccepted;
+        SetKeyboardFocus(searchWindow, search, kControlEditTextPart);
+        HandleControlKey(search, 0, 'e', 0);
+        ClearKeyboardFocus(searchWindow);
+        if (searchTyped != kControlEditTextPart || searchReturned != kControlEditTextPart || acceptedByReturn != 1 || acceptedUnchanged != 1
+            || searchesAccepted != 2) {
+            printf("HandleControlKey: a search field's text was accepted %d, %d, %d times (parts %d, %d)\n", acceptedByReturn, acceptedUnchanged,
+                   searchesAccepted, searchTyped, searchReturned);
+            failures++;
+        }
+        RemoveEventHandler(searchCommandHandler);
+        DisposeWindow(searchWindow);
+        if ((CFIndex)GetMenuRetainCount(searchMenu) != menuOwners) {
+            printf("DisposeWindow: a search field kept its menu\n");
+            failures++;
+        }
+        DisposeMenu(searchMenu);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");

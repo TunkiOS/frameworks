@@ -64,6 +64,10 @@ public final class ControlModel {
     public internal(set) var segmentImages: [Int: ControlContent] = [:]
     /// Whether a combo box's list is shown now.
     public var isComboBoxListVisible = false
+    /// A search field's menu, an address the field keeps a reference to.
+    public var searchMenu: UInt = 0
+    /// The text of a field as it was last accepted.
+    var acceptedText: [UInt8] = []
     /// SetControlProperty's values, kept by creator and tag as a window's
     /// are, with the same result codes.
     public var properties = WindowProperties()
@@ -154,6 +158,7 @@ public final class ControlModel {
         case .roundButton: return 0x726E_6462 // 'rndb'
         case .segmented: return 0x7367_6D74   // 'sgmt'
         case .comboBox: return 0x6362_6278    // 'cbbx'
+        case .searchField: return 0x7372_6664 // 'srfd'
         case .userPane, nil: return 0x7570_616E // 'upan'
         // A kind this layer has no code for yet reads as a pane.
         default: return 0x7570_616E
@@ -454,7 +459,8 @@ public enum ControlDataTag {
         if hasFontStyle(kind) { return true }
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
-             .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock, .scrollingText, .listBox, .comboBox:
+             .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock, .scrollingText, .listBox, .comboBox,
+             .searchField:
             return true
         default:
             return false
@@ -471,6 +477,8 @@ public enum ControlDataTag {
             return EditTextTag.shape(of: tag, isPassword: isPassword)
         case .comboBox:
             return ComboBoxTag.shape(of: tag)
+        case .searchField:
+            return tag == EditTextTag.locked || tag == EditTextTag.singleLine ? .unsupported : EditTextTag.shape(of: tag, isPassword: false)
         case .userPane:
             if UserPane.supports(tag) { return .pointer }
         case .littleArrows:
@@ -559,9 +567,16 @@ public extension ControlModel {
         guard part != 0 else { return nil }
         let asked = ControlPart(rawValue: part)
         if case .comboBox = control.kind {
-            let button = control.comboBoxButton
-            if asked == .comboBoxDisclosure { return button }
-            return asked == .editText ? Rect(top: control.bounds.top, left: control.bounds.left, bottom: control.bounds.bottom, right: button.left) : nil
+            if asked == .comboBoxDisclosure { return control.comboBoxButton }
+            return asked == .editText ? control.editBox : nil
+        }
+        if case .searchField = control.kind {
+            switch asked {
+            case .editText: return control.editBox
+            case .searchFieldMenu where !control.searchIconBounds.isEmpty: return control.searchIconBounds
+            case .searchFieldCancel where !control.searchCancelBounds.isEmpty: return control.searchCancelBounds
+            default: return nil
+            }
         }
         if control.isEditText { return asked == .editText ? control.bounds : nil }
         if control.isListBox { return asked == .listBox ? control.bounds : nil }

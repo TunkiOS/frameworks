@@ -78,8 +78,14 @@ private func chooseFromMenuBar(at location: GraphiteCore.Point) {
     let menuID = Int16(truncatingIfNeeded: choice >> 16), item = UInt16(truncatingIfNeeded: choice)
     guard menuID != 0 else { return }
     defer { hiliteMenu(0) }
+    sendMenuCommand(getMenuHandle(menuID), item)
+}
+
+/// Sends the command of an item chosen from a menu, if it has one, to the
+/// user focus, from where it goes on to the application.
+func sendMenuCommand(_ menu: OpaquePointer?, _ item: UInt16) {
     var command: UInt32 = 0
-    guard item != 0, let menu = getMenuHandle(menuID), getMenuItemCommandID(menu, item, &command) == 0, command != 0 else { return }
+    guard item != 0, let menu, getMenuItemCommandID(menu, item, &command) == 0, command != 0 else { return }
     let reference = withUnsafeBytes(of: UInt(bitPattern: UnsafeRawPointer(menu))) { Array($0) }
     let record = CommandEvent.menuRecord(commandID: command, menu: reference, item: item, size: MemoryLayout<HICommand>.size)
     _ = StandardRouting.setUp

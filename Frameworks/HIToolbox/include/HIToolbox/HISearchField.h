@@ -6,6 +6,7 @@
 #include <HIToolbox/Appearance.h>
 #include <HIToolbox/CarbonEvents.h>
 #include <HIToolbox/Controls.h>
+#include <HIToolbox/HIView.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -55,6 +56,31 @@ enum {
     /// Event search field search clicked.
     kEventSearchFieldSearchClicked = 2
 };
+
+#if !__LP64__
+
+/// Makes a search field in no window and hidden. The bounds, menu and text can be NULL.
+extern OSStatus HISearchFieldCreate(const HIRect *inBounds, OptionBits inAttributes, MenuRef inSearchMenu, CFStringRef inDescriptiveText, HIViewRef *outRef);
+
+/// Gives the field a menu, which it retains, and the search icon; NULL takes both away.
+extern OSStatus HISearchFieldSetSearchMenu(HIViewRef inSearchField, MenuRef inSearchMenu);
+
+/// Gives the field's menu, not retained for the caller.
+extern OSStatus HISearchFieldGetSearchMenu(HIViewRef inSearchField, MenuRef *outSearchMenu);
+
+/// Sets some of a search field's attributes and clears others.
+extern OSStatus HISearchFieldChangeAttributes(HIViewRef inSearchField, OptionBits inAttributesToSet, OptionBits inAttributesToClear);
+
+/// Gives a search field's attributes.
+extern OSStatus HISearchFieldGetAttributes(HIViewRef inSearchField, OptionBits *outAttributes);
+
+/// Sets the text shown while the field is empty and without the focus, or none.
+extern OSStatus HISearchFieldSetDescriptiveText(HIViewRef inSearchField, CFStringRef inDescription);
+
+/// Gives a copy of the descriptive text, which the caller releases, or NULL.
+extern OSStatus HISearchFieldCopyDescriptiveText(HIViewRef inSearchField, CFStringRef *outDescription);
+
+#endif /* !__LP64__ */
 
 #ifdef __cplusplus
 }

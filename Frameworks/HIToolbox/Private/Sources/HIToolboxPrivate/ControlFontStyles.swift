@@ -13,7 +13,7 @@ public extension ControlDataTag {
     /// Whether the headers give a kind the font style tag.
     static func hasFontStyle(_ kind: ControlKind?) -> Bool {
         switch kind {
-        case .staticText, .editText, .comboBox, .clock, .listBox, .tabs, .groupBox, .secondaryGroupBox, .checkGroupBox, .popUpGroupBox:
+        case .staticText, .editText, .comboBox, .searchField, .clock, .listBox, .tabs, .groupBox, .secondaryGroupBox, .checkGroupBox, .popUpGroupBox:
             return true
         default:
             return false
