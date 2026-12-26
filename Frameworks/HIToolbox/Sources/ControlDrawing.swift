@@ -173,6 +173,10 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, m
         redrawControl(found)
         return tracking.part
     }
+    if tracking.part == ControlPart.comboBoxDisclosure.rawValue, found.isComboBox {
+        showComboBoxList(of: found, origin: GraphiteCore.Point(v: origin.top, h: origin.left))
+        return tracking.part
+    }
     if found.control.isEditText {
         // The text the mouse is dragged over is selected.
         let anchor = GraphiteCore.Point(v: start.v, h: start.h)
