@@ -133,6 +133,11 @@ final class AttributesRecord {
     var indexPath = IndexPath()
     var category = UICollectionView.ElementCategory.cell
     var kind: String?
+    /// Whether the layout leaves the width, and the height, to the view.
+    var fitsWidth = false
+    var fitsHeight = false
+    /// The color of a list's own decoration.
+    var color: UIColor?
 
     func describe(indexPath: IndexPath, category: UICollectionView.ElementCategory, kind: String?) {
         self.indexPath = indexPath
@@ -150,6 +155,9 @@ final class AttributesRecord {
         indexPath = other.indexPath
         category = other.category
         kind = other.kind
+        fitsWidth = other.fitsWidth
+        fitsHeight = other.fitsHeight
+        color = other.color
     }
 
     func matches(_ other: AttributesRecord) -> Bool {
@@ -168,12 +176,12 @@ extension UICollectionViewLayout {
         super.init()
     }
 
-    /// Makes a layout with its default settings; nothing is read from the archive.
+    /// Makes a layout with its default settings; a flow layout reads its own from the archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
     }
 
-    /// Writes nothing: a layout's settings are not archived.
+    /// Writes nothing: only a flow layout has settings to archive.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
 
     /// The collection view the layout places views for.
