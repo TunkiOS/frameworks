@@ -123,6 +123,12 @@ public struct PopoverPlacement: Equatable, Sendable {
     /// Where the arrow's tip is.
     public var tip: CGPoint
 
+    public init(frame: CGRect, arrow: Arrow?, tip: CGPoint) {
+        self.frame = frame
+        self.arrow = arrow
+        self.tip = tip
+    }
+
     /// Places a popover beside a rectangle: below it (the arrow up) if it fits there, or on the first side it fits, or on
     /// the one with the most room, made smaller.
     ///
