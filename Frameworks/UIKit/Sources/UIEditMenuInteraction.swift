@@ -4,8 +4,9 @@ import UIKitPrivate
 
 // The edit menu. Presenting asks the delegate for a menu (with the standard
 // editing commands the responder chain can perform as suggestions), for the
-// target rectangle, and tells it the menu will show; a platform layer draws
-// `_compatVisibleMenu`. Nothing is drawn here.
+// target rectangle, and tells it the menu will show. The menu is a row of
+// buttons in the view's window (EditMenuBar.swift). It ends with a choice, a
+// touch elsewhere in the window, or its view leaving the window.
 
 @objc @implementation
 extension UIEditMenuConfiguration {
@@ -67,12 +68,15 @@ extension UIEditMenuInteraction {
         shown.target = targetRect(for: configuration)
         let animator = EditMenuAnimator()
         delegate?.editMenuInteraction?(self, willPresentMenuFor: configuration, animator: animator)
+        if menuRecord.shown === shown { showBar() }
         animator.finish()
     }
 
     @objc func dismissMenu() {
         guard let shown = menuRecord.shown else { return }
         menuRecord.shown = nil
+        menuRecord.bar?.removeFromSuperview()
+        menuRecord.bar = nil
         let animator = EditMenuAnimator()
         delegate?.editMenuInteraction?(self, willDismissMenuFor: shown.configuration, animator: animator)
         animator.finish()
@@ -81,11 +85,13 @@ extension UIEditMenuInteraction {
     @objc func reloadVisibleMenu() {
         guard let shown = menuRecord.shown else { return }
         shown.menu = makeMenu(for: shown.configuration)
+        showBar()
     }
 
     @objc(updateVisibleMenuPositionAnimated:) func updateVisibleMenuPosition(animated: Bool) {
         guard let shown = menuRecord.shown else { return }
         shown.target = targetRect(for: shown.configuration)
+        showBar()
     }
 
     /// QUIRK: with no menu shown the location is the largest CGFloat in both directions; observed on Mac Catalyst
@@ -99,6 +105,28 @@ extension UIEditMenuInteraction {
 
     @objc var _compatVisibleMenu: UIMenu? { menuRecord.shown?.menu }
     @objc var _compatTargetRect: CGRect { menuRecord.shown?.target ?? .null }
+
+    /// Puts the bar for the shown menu in the window, in the place of any bar before it.
+    @nonobjc final func showBar() {
+        menuRecord.bar?.removeFromSuperview()
+        menuRecord.bar = nil
+        guard let shown = menuRecord.shown, let menu = shown.menu, let view = menuRecord.view, let window = view.window else { return }
+        let bar = EditMenuBar(menu: menu, sender: firstResponder(in: view)) { [weak self] in self?.dismissMenu() }
+        guard !bar.isEmpty else { return }
+        bar.touchedOutside = { [weak self] touch in
+            self?.menuRecord.endingTouch = touch
+            self?.dismissMenu()
+        }
+        window.addSubview(bar)
+        bar.place(at: view.convert(shown.target, to: window), arrow: shown.configuration.preferredArrowDirection)
+        menuRecord.bar = bar
+    }
+
+    /// The first responder when it is in the view, else the view.
+    @nonobjc final func firstResponder(in view: UIView) -> UIResponder {
+        if let first = FirstResponder.current(in: FirstResponder.scope(of: view)) as? UIView, first.isDescendant(of: view) { return first }
+        return view
+    }
 
     /// The delegate's menu, or the suggested actions in a menu of their own.
     @nonobjc final func makeMenu(for configuration: UIEditMenuConfiguration) -> UIMenu {
@@ -117,12 +145,7 @@ extension UIEditMenuInteraction {
     /// interaction's view, else from the view.
     @nonobjc final func suggestedActions() -> [UIMenuElement] {
         guard let view = menuRecord.view else { return [] }
-        let start: UIResponder
-        if let first = FirstResponder.current(in: FirstResponder.scope(of: view)) as? UIView, first.isDescendant(of: view) {
-            start = first
-        } else {
-            start = view
-        }
+        let start = firstResponder(in: view)
         return EditMenuCommands.commands(from: start) + UIMenuController.shared.customCommands(from: start)
     }
 }
@@ -152,6 +175,10 @@ final class EditMenuRecord {
 
     weak var view: UIView?
     var shown: Shown?
+    /// The buttons in the window.
+    var bar: EditMenuBar?
+    /// The touch elsewhere in the window that ended the last menu, while it goes on.
+    weak var endingTouch: UITouch?
 }
 
 /// The animator an edit menu's delegate is handed. There is no transition here: animations run as they are added,
