@@ -24,7 +24,8 @@ FOUNDATION_EXPORT NS_SWIFT_UI_ACTOR NS_SWIFT_NAME(UndoManager)
  * instead of on the target, or give a selector or a block. */
 - (id)prepareWithInvocationTarget:(id)target;
 - (void)registerUndoWithTarget:(id)target selector:(SEL)selector object:(nullable id)object;
-- (void)registerUndoWithTarget:(id)target handler:(void (NS_SWIFT_UI_ACTOR ^)(id target))handler NS_REFINED_FOR_SWIFT;
+- (void)registerUndoWithTarget:(id)target handler:(void (NS_SWIFT_UI_ACTOR ^)(id target))handler
+    NS_SWIFT_NAME(__registerUndoWithTarget(_:handler:));
 - (void)removeAllActions;
 - (void)removeAllActionsWithTarget:(id)target;
 - (void)disableUndoRegistration;
