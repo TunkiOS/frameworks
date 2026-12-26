@@ -98,6 +98,8 @@ public final class WindowModel {
     public var cancelButton: UInt = 0
     /// Modality, sheets, drawers, the ideal zoom and the content color.
     public var relations = WindowRelations()
+    /// The content pattern and paint procedure.
+    public var content = WindowContent()
     /// The settings the window server keeps: number, sharing, backing,
     /// content border, changed features, availability, picture.
     public var settings = WindowSettings()
