@@ -80,4 +80,25 @@ extension MemoryManagerTests {
         memory.change(0, set: .locked)
         #expect(memory.lastError == MemoryStatus.nilHandle)
     }
+
+    @Test func aLockedBlockGrowsIntoItsRoom() {
+        let handle = memory.newHandle(4)
+        memory.setBytes([1, 2, 3, 4], of: handle)
+        memory.change(handle, set: .locked)
+        let block = memory.block(of: handle)
+        memory.room = { _ in 4 }
+        #expect(memory.setSize(of: handle, to: 5) == MemoryStatus.full)
+        // Less than any allocation takes up, so it stays where it is.
+        memory.room = { _ in 8 }
+        #expect(memory.setSize(of: handle, to: 8) == 0 && memory.block(of: handle) == block)
+        #expect(memory.bytes(of: handle).prefix(4) == [1, 2, 3, 4])
+        memory.disposeHandle(handle)
+    }
+
+    @Test func livePointers() {
+        let pointer = memory.newPointer(8)
+        #expect(memory.isPointer(pointer))
+        memory.disposePointer(pointer)
+        #expect(!memory.isPointer(pointer))
+    }
 }
