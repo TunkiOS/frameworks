@@ -12,8 +12,15 @@ extension UIFocusSystem {
         super.init()
     }
 
-    /// Nothing holds focus here.
-    @objc weak var focusedItem: (any UIFocusItem)? { nil }
+    @nonobjc final weak var focused: (any UIFocusItem)?
+    /// The item that held focus last in each focus group.
+    @nonobjc final var latestInGroup: [String: WeakFocusItem] = [:]
+
+    /// The item that has focus, while it is in one of the scene's windows.
+    @objc weak var focusedItem: (any UIFocusItem)? {
+        guard let item = focused, FocusTree.windowScene(of: item) === scene else { return nil }
+        return item
+    }
 
     /// The last request not yet carried out.
     @objc var _compatPendingRequest: (any UIFocusEnvironment)? { pending }
@@ -23,16 +30,18 @@ extension UIFocusSystem {
         FocusTree.windowScene(of: environment)?.focusSystem
     }
 
-    /// Records the request; focus does not move here, so it stays pending
-    /// until the next update clears it.
+    /// Records the request, which the next turn of the main queue carries out, unless `updateFocusIfNeeded` does
+    /// so before; a later request takes the place of one not carried out.
     @objc(requestFocusUpdateToEnvironment:) func requestFocusUpdate(to environment: any UIFocusEnvironment) {
+        if pending == nil { DispatchQueue.main.async { [weak self] in self?.updateFocusIfNeeded() } }
         pending = environment
     }
 
-    /// Carries out the pending request, which here only clears it, since no
-    /// item can take focus.
+    /// Carries out the pending request: focus moves to the item the environment leads to, if any.
     @objc func updateFocusIfNeeded() {
+        guard let environment = pending else { return }
         pending = nil
+        if let item = FocusMovement.item(preferredBy: environment) { _ = FocusMovement.focus(item, in: self, heading: []) }
     }
 
     /// Whether the other environment is the environment or inside it.
@@ -40,10 +49,26 @@ extension UIFocusSystem {
         FocusTree.ancestors(of: otherEnvironment).contains { $0 === environment }
     }
 
-    /// Whether focus is on, and what holds it.
+    /// What has focus.
     @objc public override var description: String {
-        "<UIFocusSystem: \(Unmanaged.passUnretained(self).toOpaque()); enabled: NO; focusedItem: 0x0>"
+        "<UIFocusSystem: \(Unmanaged.passUnretained(self).toOpaque()); enabled: YES; focusedItem: \(focusedItem.map { UIFocusDebugger.describe($0) } ?? "0x0")>"
     }
+}
+
+extension UIFocusSystem {
+    /// Records a request made from an environment by `setNeedsFocusUpdate`, which counts only when the focused
+    /// item is in the environment.
+    @nonobjc static func updateNeeded(by environment: any UIFocusEnvironment) {
+        guard let system = __focusSystem(for: environment), let item = system.focusedItem,
+              __environment(environment, contains: item) else { return }
+        system.requestFocusUpdate(to: environment)
+    }
+}
+
+/// A focus item held without keeping it alive.
+final class WeakFocusItem {
+    weak var item: (any UIFocusItem)?
+    init(_ item: any UIFocusItem) { self.item = item }
 }
 
 @objc(UIFocusSystem) @implementation
@@ -190,9 +215,12 @@ extension UIFocusDebugger {
         """)
     }
 
-    /// What holds focus: nothing, as focus does not move here.
+    /// What holds focus in the scene of the key window.
     @objc class func status() -> any UIFocusDebuggerOutput {
-        FocusDebuggerOutput("Focus is not available: no item holds focus.")
+        guard let item = UIApplication.shared.keyWindow?.windowScene?.focusSystem?.focusedItem else {
+            return FocusDebuggerOutput("In the key window, no item holds focus.")
+        }
+        return FocusDebuggerOutput("The focused item is \(describe(item)).")
     }
 
     /// Whether the item can be focused, with the reasons it cannot.
@@ -205,13 +233,16 @@ extension UIFocusDebugger {
             if !view.isUserInteractionEnabled { problems.append("user interaction is off") }
             if view.window == nil { problems.append("the view is in no window") }
         }
-        problems.append("this system has no focus engine")
+        guard !problems.isEmpty else { return FocusDebuggerOutput("The item \(describe(item)) can become focused.") }
         return FocusDebuggerOutput("The item \(describe(item)) cannot become focused:\n" + problems.map { "  - \($0)" }.joined(separator: "\n"))
     }
 
-    /// Where a request would go: nowhere, as nothing can take focus.
+    /// Where a request would go.
     @objc(simulateFocusUpdateRequestFromEnvironment:) class func simulateFocusUpdateRequest(from environment: any UIFocusEnvironment) -> any UIFocusDebuggerOutput {
-        FocusDebuggerOutput("A focus update from \(describe(environment)) would not move focus: this system has no focus engine.")
+        guard let item = FocusMovement.item(preferredBy: environment) else {
+            return FocusDebuggerOutput("A focus update from \(describe(environment)) would not move focus: it leads to no item that can be focused.")
+        }
+        return FocusDebuggerOutput("A focus update from \(describe(environment)) would move focus to \(describe(item)).")
     }
 
     /// The focus groups named in the environment and those inside it.

@@ -136,17 +136,20 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 
 /// The focus members of a view.
 @interface UIView (UIFocus) <UIFocusItem, UIFocusItemContainer>
-/// Whether the view can hold focus; NO unless a subclass says otherwise.
+/// Whether the view can hold focus; NO unless a subclass says otherwise, as
+/// text fields and text views do.
 @property (nonatomic, readonly) BOOL canBecomeFocused API_AVAILABLE(ios(9.0));
-/// Whether the view holds focus; never, as focus does not move here.
+/// Whether the view holds focus.
 @property (nonatomic, readonly, getter=isFocused) BOOL focused API_AVAILABLE(ios(9.0));
-/// The name of the view's focus group; nil at first.
+/// The name of the view's focus group; at first nil, but for controls and
+/// scroll views, which are each a group of their own.
 @property (nonatomic, readwrite, nullable, copy) NSString *focusGroupIdentifier API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos);
 /// The priority of the view's group; ignored at first.
 @property (nonatomic, readwrite) UIFocusGroupPriority focusGroupPriority API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
 /// How the view shows focus; a copy of what was set, or a plain effect.
 @property (nonatomic, readwrite, nullable, copy) UIFocusEffect *focusEffect API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos);
-/// Whether the view hands focus on to the items inside it; automatic at first.
+/// Whether the view hands focus on to the items inside it; automatic at
+/// first, and always for text fields and text views.
 @property (nonatomic, readwrite) UIFocusItemDeferralMode focusItemDeferralMode API_AVAILABLE(ios(18.0), tvos(18.0)) API_UNAVAILABLE(watchos);
 /// None: a view offers no preferred environments of its own.
 @property (nonatomic, readonly, copy) NSArray<id<UIFocusEnvironment>> *preferredFocusEnvironments;

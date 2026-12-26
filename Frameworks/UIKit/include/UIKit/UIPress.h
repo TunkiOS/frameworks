@@ -70,6 +70,8 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos)
 
 /// A press of the key, as a platform layer makes one from a key event.
 - (instancetype)initWithCompatKey:(nullable UIKey *)key type:(UIPressType)type phase:(UIPressPhase)phase timestamp:(NSTimeInterval)timestamp responder:(nullable UIResponder *)responder window:(nullable UIWindow *)window;
+/// A key going down, which the window it is sent to gives a responder.
++ (UIPress *)_compatPressWithKey:(UIKey *)key timestamp:(NSTimeInterval)timestamp;
 /// Moves the press to the phase at the time.
 - (void)_compatSetPhase:(UIPressPhase)phase timestamp:(NSTimeInterval)timestamp;
 /// Sets the recognizers that receive the press.

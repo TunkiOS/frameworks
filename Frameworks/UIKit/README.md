@@ -129,11 +129,13 @@ What the library must keep to:
   `targetForAction:withSender:`, the undo manager of the chain, and the
   editing actions, and the touch and motion messages, which go up the chain
   unless an override handles them.
-- `UITouch`: phase, tap count, timestamp, type, force and angle values (those
-  of a finger), and the location in window coordinates, with the phase,
-  touch type and property constants.
-- `UIEvent` also carries the touches of a touch event (`allTouches`,
-  `coalescedTouchesForTouch:`, `predictedTouchesForTouch:`).
+- `UITouch`: phase, tap count, timestamp, and the location in window
+  coordinates, with the phase, touch type and property constants. Type, force,
+  angles, size, precise location and estimated properties are a finger's until
+  whoever makes the touch sets them.
+- `UIEvent` also carries the touches of a touch event (`allTouches`), its
+  modifier keys and buttons, and the coalesced and predicted touches it was
+  given. "Events other than touches" below lists the other kinds.
 - `UIColor`: RGB, gray and HSB colors and their component getters,
   `colorWithAlphaComponent:`, the `CGColor`, equality, hashing and
   description, the basic colors and the light-appearance system colors.
@@ -790,8 +792,7 @@ What the library must keep to:
 - Collaboration mode restrictions, zoom transition options (transitions run
   without animation, so the providers are not asked), and the split view
   layout environment trait class.
-- A controller's focus answers (there is no focus engine, so focus never
-  moves), key commands, inert 3D Touch previewing, property updates, and the
+- A controller's focus answers, key commands, inert 3D Touch previewing, property updates, and the
   content-unavailable configuration and its updates; spring-loaded alerts and
   action identifiers.
 - Arrangement view controllers (iOS 27.1): a primary and a secondary child,
@@ -866,7 +867,7 @@ What the library must keep to:
   system's do. `NSItemProvider`'s UIKit additions. `UIShape`,
   `UIResolvedShape` and `UIShapeResolutionContext` resolve shapes against
   content bounds. `UIHoverStyle` and its effects, a view's `hoverStyle`,
-  `UIHoverGestureRecognizer` (hover reported through `_compatHoverAtLocation:`).
+  `UIHoverGestureRecognizer`.
   `UIPointerInteraction` asks its delegate for regions and styles as a
   platform layer moves the pointer, and `UIPointerStyle`, `UIPointerRegion`,
   `UIPointerShape`, the pointer effects and accessories keep the system's
@@ -877,7 +878,8 @@ What the library must keep to:
   `UIFocusAnimationCoordinator`, `UIFocusEffect` and `UIFocusHaloEffect`,
   `UIFocusMovementHint` and `UIFocusDebugger`, whose commands give text.
   `UIKey`, `UIPress`, `UIPressesEvent` and the press methods of
-  `UIResponder`, which pass presses on to the next responder.
+  `UIResponder`, which pass presses on to the next responder ("Events other than
+  touches" below has how they and focus work).
   `UIPasteConfiguration` (the types a class reads, secure coding), a
   responder's `pasteConfiguration`, `UIPasteControl` and its configuration.
   `UIToolTipInteraction`, `UIBandSelectionInteraction`,
@@ -1215,6 +1217,35 @@ missing symbols, all listed here:
   are declared in categories, so that Objective-C makes each an instance of
   the class it is sent to.
 
+## Events other than touches
+
+Whatever delivers touches delivers the other events by the same call,
+`-[UIApplication sendEvent:]`, which finds the window, and tells the time with
+`_compatAdvanceTimeTo:`. Each kind has a maker next to that of touch events:
+
+| Event | Made by | Goes to |
+| --- | --- | --- |
+| Key press | `_compatPressWithKey:timestamp:`, `_compatEventWithPresses:timestamp:` | the first responder of the key window, and the press recognizers from it up |
+| Hover | `_compatHoverEventWithTouch:distance:` | the hover recognizers under the pointer or pen |
+| Scroll | `_compatScrollEventWithWindowLocation:delta:discrete:phase:timestamp:` | the pan recognizers under the pointer that allow its kind, scroll views' among them |
+| Better pencil values | `_compatEstimationUpdateEventWithTouches:timestamp:` | the view and recognizers of the touch |
+
+A key press that every responder passes on then does the first of these that
+applies: what the first responder or the focused item does with keys of its own
+(the internal protocol `KeyEventHandling`, which other views can adopt; a compact
+date picker's fields step and move with the arrows by it), a key command that
+wants priority over the system, typing and moving the insertion point in a text
+input, a move of focus (Tab between focus groups, arrows within one), another key
+command, a command of the main menu, typing into a plain `UIKeyInput`. On Mac
+Catalyst the menu bar takes its shortcuts before the program sees the key; here,
+as on iOS, the responder chain comes first. A held key repeats.
+
+Focus moves by those keys and by requests, and once something has it, along with
+the first responder. A trackpad's scroll stays with the window it began in. How the keys and the focus values
+behave was observed on Mac Catalyst 27.0; the way focus, hovering and scrolling
+move follows the documentation, since a program cannot make those events there,
+and the system moves focus only in the program in front.
+
 ## Missing
 
 What is not written, and what each waits on:
@@ -1226,10 +1257,19 @@ What is not written, and what each waits on:
   geometry requests (refused), `UIScreen`'s modes, device rotation, drags to
   and from other apps, the system pasteboard, pencil hardware, handwriting
   recognition, hinge sensors, moving scene windows.
-- **No event delivery yet.** Presses and key presses (`UIPress`,
-  `UIPressesEvent`, key commands, arrow keys in compact date fields), hover and
-  scroll gesture recognizers, pencil touch values, focus movement (requests
-  are recorded and dropped).
+- **Not delivered yet.** Touch, press, hover and scroll events are delivered
+  ("Events other than touches" above), once something makes them: nothing here
+  reads a keyboard, pointer or pen, which is for a platform layer. Still not
+  there: the trackpad's pinch and turn (`UIEventTypeTransform`), shaking and
+  remote control events (the responder messages exist, no event does), and
+  moving pointer interactions by hover events, which each need an event of
+  their own. Focus: tables and collection views make no focus update context of
+  their own, their cells cannot have focus, and Return and Space do nothing to
+  a focused item (hooks are listed below); focus is not restored after a
+  transition, nor moved on when the focused item goes away, nor drawn (effects
+  are kept). The list of a program's shortcuts that holding Command shows is not
+  drawn; the titles it needs are kept. Shortcuts are not adapted to other
+  keyboard layouts or mirrored for right-to-left ones.
 - **Not drawn.** Blur and vibrancy (effect views show their tint), perspective
   of 3D transforms, menus, context menu previews and animators, the pointer
   and hover effects, tool tips, the large content viewer, the paste prompt,
@@ -1744,7 +1784,8 @@ The wheels do not go round in a loop: a repeating column ends after its
   and footers of a storyboard's table or collection view are read
   (`PrototypeNibs.swift`), with keys checked by black-box decoding.
 - `UITableViewFocusUpdateContext` and `UICollectionViewFocusUpdateContext`,
-  with their index paths. Focus does not move here, so nothing makes them yet.
+  with their index paths. Nothing makes them yet: a move of focus tells a table
+  or collection view with a plain context.
 - `UICellAccessoryPopUpMenu`'s menu and change handler are written (the Bars
   list above predates them), with tests of copying and secure archiving.
 

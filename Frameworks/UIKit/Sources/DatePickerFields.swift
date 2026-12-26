@@ -118,6 +118,22 @@ final class DatePickerFields: NSObject, UITextFieldDelegate {
         if let next = fields[(index + 1)...].first(where: { $0 is DateFieldSegment }) { _ = next.becomeFirstResponder() }
     }
 
+    /// An arrow key in a field: up and down change its value by a step, going round at the ends, and left and
+    /// right go to the field on that side, if there is one.
+    func press(_ arrow: KeyStroke.Arrow, in field: UITextField) {
+        guard let index = fields.firstIndex(where: { $0 === field }), let pattern = pattern(of: field), let picker = datePicker else { return }
+        typed = ""
+        switch arrow {
+        case .up, .down:
+            let parts = calendar(of: picker).dateComponents([.year, .month, .day, .hour, .minute], from: picker.date)
+            apply(DateFields.stepped(pattern, from: parts, up: arrow == .up, minuteInterval: picker.minuteInterval), pattern: pattern)
+        case .left:
+            _ = fields[..<index].last { $0 is DateFieldSegment }?.becomeFirstResponder()
+        case .right:
+            _ = fields[(index + 1)...].first { $0 is DateFieldSegment }?.becomeFirstResponder()
+        }
+    }
+
     func textFieldDidBeginEditing(_ textField: UITextField) { typed = "" }
 
     func textFieldDidEndEditing(_ textField: UITextField) {
@@ -155,10 +171,18 @@ final class DatePickerFields: NSObject, UITextFieldDelegate {
     }
 }
 
-/// A field of a compact date picker that can be edited.
-final class DateFieldSegment: UITextField {}
+/// A field of a compact date picker that can be edited. Its arrow keys change the value and go between fields.
+final class DateFieldSegment: UITextField, KeyEventHandling {
+    func handleKey(_ stroke: KeyStroke) -> Bool {
+        guard let arrow = stroke.arrow, stroke.modifiers & ~(KeyStroke.numericPad | KeyStroke.alphaShift) == 0,
+              let editor = delegate as? DatePickerFields else { return false }
+        editor.press(arrow, in: self)
+        return true
+    }
+}
 
-/// Text between the fields of a compact date picker; it is never edited.
+/// Text between the fields of a compact date picker; it is never edited, and focus passes it over.
 final class DateLiteralSegment: UITextField {
     override var canBecomeFirstResponder: Bool { false }
+    override var canBecomeFocused: Bool { false }
 }

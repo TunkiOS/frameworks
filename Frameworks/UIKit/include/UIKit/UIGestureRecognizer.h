@@ -148,8 +148,7 @@ API_AVAILABLE(ios(3.2)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (void)pressesEnded:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event API_AVAILABLE(ios(9.0));
 /// Presses were taken away.
 - (void)pressesCancelled:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event API_AVAILABLE(ios(9.0));
-/// Later values of estimated touch properties arrived; nothing is
-/// estimated here, so it is not called.
+/// Later values of estimated touch properties arrived.
 - (void)touchesEstimatedPropertiesUpdated:(NSSet<UITouch *> *)touches API_AVAILABLE(ios(9.1));
 
 // MARK: Code that drives time, and the tests

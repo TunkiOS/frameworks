@@ -20,8 +20,8 @@ API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, tvos)
 @property (nonatomic, readonly) CGFloat rollAngle API_AVAILABLE(ios(17.5)) API_UNAVAILABLE(watchos, tvos);
 
 /// Tells the recognizer a pointer is at the location, in its view's
-/// coordinates: it begins, or changes if it had begun. A platform layer
-/// calls this as the pointer moves over the view.
+/// coordinates: it begins, or changes if it had begun. The window calls
+/// this for the hover events it is sent.
 - (void)_compatHoverAtLocation:(CGPoint)location;
 /// Tells the recognizer the pointer left its view: it ends.
 - (void)_compatHoverEnded;

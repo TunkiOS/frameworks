@@ -29,9 +29,9 @@ extension UIViewController {
     /// The superview of the controller's view.
     @objc var focusItemContainer: (any UIFocusItemContainer)? { viewIfLoaded?.superview }
 
-    /// Asks the focus system for an update from the controller.
+    /// Asks for an update from the controller, which counts only while the focused item is in it.
     @objc func setNeedsFocusUpdate() {
-        UIFocusSystem.__focusSystem(for: self)?.requestFocusUpdate(to: self)
+        UIFocusSystem.updateNeeded(by: self)
     }
 
     /// Carries out the update the focus system was asked for.

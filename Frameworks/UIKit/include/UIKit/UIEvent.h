@@ -86,13 +86,14 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 - (nullable NSSet<UITouch *> *)touchesForWindow:(UIWindow *)window API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// The touches whose hit view is the given one.
 - (nullable NSSet<UITouch *> *)touchesForView:(UIView *)view API_AVAILABLE(ios(2.0), macCatalyst(13.1));
-/// The finer-grained samples between two reports of a touch; the touch alone.
+/// The samples of a touch since its last report, the touch itself last; nil
+/// for a touch that is not the event's.
 - (nullable NSArray<UITouch *> *)coalescedTouchesForTouch:(UITouch *)touch API_AVAILABLE(ios(9.0), macCatalyst(13.1));
-/// The touches expected to follow a touch; none are predicted.
+/// The samples expected to follow a touch, empty when none are; nil for a
+/// touch that is not the event's.
 - (nullable NSArray<UITouch *> *)predictedTouchesForTouch:(UITouch *)touch API_AVAILABLE(ios(9.0), macCatalyst(13.1));
 
-/// The modifier keys held when the event happened; none, as no keyboard
-/// state reaches events here.
+/// The modifier keys held when the event happened.
 @property (nonatomic, readonly) UIKeyModifierFlags modifierFlags API_AVAILABLE(ios(13.4), tvos(13.4)) API_UNAVAILABLE(watchos);
 /// The pointer buttons down during the event: the primary button while a
 /// pointer touch is down, none for touches of a finger or pen.
@@ -102,6 +103,30 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 
 /// Makes a touch event of the given time carrying the given touches.
 + (UIEvent *)_compatEventWithTouches:(NSSet<UITouch *> *)touches timestamp:(NSTimeInterval)timestamp;
+/// Makes a hover event: a pointer, or a pen held above the screen, came over
+/// the window (`UITouchPhaseRegionEntered`), moved over it
+/// (`UITouchPhaseRegionMoved`) or left it (`UITouchPhaseRegionExited`), as the
+/// touch says. The distance is a pen's height above the screen, from 0 at the
+/// screen to 1.
++ (UIEvent *)_compatHoverEventWithTouch:(UITouch *)touch distance:(CGFloat)distance;
+/// Makes a scroll event at a window location. The delta is how far the
+/// content is to move, in points, right and down being positive. A wheel
+/// scrolls in steps, which have no end of their own, so their phase does not
+/// matter; a trackpad's scroll begins, moves, and ends or is cancelled.
++ (UIEvent *)_compatScrollEventWithWindowLocation:(CGPoint)location
+                                            delta:(CGPoint)delta
+                                         discrete:(BOOL)discrete
+                                            phase:(UITouchPhase)phase
+                                        timestamp:(NSTimeInterval)timestamp;
+/// Makes an event that corrects estimated properties of touches sent before.
++ (UIEvent *)_compatEstimationUpdateEventWithTouches:(NSSet<UITouch *> *)touches timestamp:(NSTimeInterval)timestamp;
+/// Sets the modifier keys and pointer buttons held.
+- (void)_compatSetModifierFlags:(UIKeyModifierFlags)modifierFlags buttonMask:(UIEventButtonMask)buttonMask;
+/// Gives a touch of the event the finer samples since the last event, the
+/// touch as it is now being the last of them, and the samples expected next.
+- (void)_compatSetCoalescedTouches:(NSArray<UITouch *> *)coalescedTouches
+                  predictedTouches:(NSArray<UITouch *> *)predictedTouches
+                          forTouch:(UITouch *)touch;
 
 @end
 

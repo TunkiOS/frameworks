@@ -128,10 +128,22 @@ extension UIWindow {
     /// superviews. Every message about the touch then goes to those recognizers first, and to the view unless
     /// a recognizer holds it back or cancels it; the view passes it up the responder chain if it does not handle it. A touch that hit no view, or
     /// one of another window, is passed over. Messages go in the order began, moved, ended, cancelled.
+    ///
+    /// Presses go to the recognizers and the responder they are for, then do what their keys do by default;
+    /// hover events go to the hover recognizers under the pointer, and scroll events to the pan recognizers.
     @objc(sendEvent:) func sendEvent(_ event: UIEvent) {
-        guard event.type == .touches, let touches = event.allTouches else { return }
         GestureEngine.advance(to: event.timestamp)
-        GestureEngine.run { deliver(event, touches) }
+        GestureEngine.run {
+            if let presses = event as? UIPressesEvent {
+                KeyDelivery.deliver(presses, in: self)
+            } else if let step = event.values.scroll {
+                ScrollDelivery.deliver(step, event: event, in: self)
+            } else if event.type == .hover {
+                HoverDelivery.deliver(event, in: self)
+            } else if event.type == .touches, let touches = event.allTouches {
+                if event.values.correctsEstimates { correctEstimates(touches) } else { deliver(event, touches) }
+            }
+        }
     }
 
     // A window's own coordinates are its bounds; the screen's are shifted by the window's frame origin.
@@ -215,8 +227,17 @@ enum KeyWindow {
 }
 
 extension UIWindow {
+    /// Hands better values of touches sent before to the recognizers and the view that had them.
+    @nonobjc fileprivate func correctEstimates(_ touches: Set<UITouch>) {
+        for touch in touches where touch.window === self {
+            for recognizer in touch.gestureState.recognizers where recognizer.isEnabled { recognizer.touchesEstimatedPropertiesUpdated([touch]) }
+            touch.view?.touchesEstimatedPropertiesUpdated([touch])
+        }
+    }
+
     /// Ties new touches to their hit views and recognizers, then goes through the phases.
     @nonobjc fileprivate func deliver(_ event: UIEvent, _ touches: Set<UITouch>) {
+        if touches.contains(where: { $0.window == nil && $0.phase == .began }) { ScrollDelivery.stop(at: event.timestamp) }
         for touch in touches where touch.window == nil && touch.phase == .began {
             let hit = hitTest(touch.windowLocation, with: event)
             touch._compatAttach(to: self, view: hit)

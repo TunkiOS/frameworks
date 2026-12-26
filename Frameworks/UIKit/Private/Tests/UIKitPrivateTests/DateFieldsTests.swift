@@ -25,3 +25,16 @@ import Testing
     #expect(DateFields.hourOfDay(3, pattern: "h", current: 14) == 15)
     #expect(DateFields.hourOfDay(24, pattern: "k", current: 3) == 0)
 }
+
+@Test func dateFieldSteps() {
+    let parts = DateComponents(year: 2026, month: 12, day: 1, hour: 0, minute: 52)
+    func step(_ pattern: String, _ up: Bool, _ interval: Int = 1) -> Int { DateFields.stepped(pattern, from: parts, up: up, minuteInterval: interval) }
+    #expect(step("y", true) == 2027 && step("yy", false) == 2025)
+    #expect(step("M", true) == 1 && step("MM", false) == 11)
+    #expect(step("d", true) == 2 && step("d", false) == 31)
+    #expect(step("h", true) == 1 && step("h", false) == 11)
+    #expect(step("H", true) == 1 && step("H", false) == 23)
+    #expect(step("k", true) == 1 && step("K", false) == 11)
+    #expect(step("m", true) == 53 && step("mm", true, 15) == 0 && step("mm", false, 15) == 45)
+    #expect(step("a", true) == 1 && step("a", false) == 1)
+}

@@ -6,17 +6,28 @@ extension UIHoverGestureRecognizer {
     /// Where the pointer is, in the view's coordinates; nil when it is not over the view.
     @nonobjc final var hoverLocation: CGPoint?
 
-    /// A pointer has no height above the screen.
-    @objc var zOffset: CGFloat { 0 }
-    /// A pointer has no angle from the screen.
-    @objc var altitudeAngle: CGFloat { 0 }
-    /// A pointer does not turn.
-    @objc var rollAngle: CGFloat { 0 }
+    /// The pen that hovers, nil for a pointer, and its height above the screen.
+    @nonobjc final var pen: UITouch?
+    @nonobjc final var penHeight: CGFloat = 0
 
-    /// A pointer has no direction.
-    @objc(azimuthAngleInView:) func azimuthAngle(in view: UIView?) -> CGFloat { 0 }
-    /// A pointer has no direction.
-    @objc(azimuthUnitVectorInView:) func azimuthUnitVector(in view: UIView?) -> CGVector { CGVector(dx: 0, dy: 0) }
+    /// How high the pen is above the screen; a pointer has no height.
+    @objc var zOffset: CGFloat { pen == nil ? 0 : penHeight }
+    /// The pen's angle from the screen; a pointer has none.
+    @objc var altitudeAngle: CGFloat { pen?.altitudeAngle ?? 0 }
+    /// The pen's turn about its own axis; a pointer has none.
+    @objc var rollAngle: CGFloat { pen?.rollAngle ?? 0 }
+
+    /// Where the pen points in the view; a pointer has no direction.
+    @objc(azimuthAngleInView:) func azimuthAngle(in view: UIView?) -> CGFloat { pen?.azimuthAngle(in: view) ?? 0 }
+    /// Where the pen points in the view; a pointer has no direction.
+    @objc(azimuthUnitVectorInView:) func azimuthUnitVector(in view: UIView?) -> CGVector {
+        pen?.azimuthUnitVector(in: view) ?? CGVector(dx: 0, dy: 0)
+    }
+
+    /// Hovering goes on next to any other gesture.
+    @objc(canPreventGestureRecognizer:) public override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+    /// No other gesture stops hovering.
+    @objc(canBePreventedByGestureRecognizer:) public override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
 
     /// Where the pointer is, in the view's coordinates (the window's for nil).
     @objc(locationInView:) public override func location(in view: UIView?) -> CGPoint {
@@ -45,5 +56,6 @@ extension UIHoverGestureRecognizer {
     @objc public override func reset() {
         super.reset()
         hoverLocation = nil
+        pen = nil
     }
 }

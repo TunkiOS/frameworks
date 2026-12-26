@@ -43,8 +43,28 @@ extension UIApplication {
 
     /// Gives a touch event to the windows it belongs to: each touch goes to the window it began in; one
     /// that has no window yet goes to the front visible window that contains its location, else the key
-    /// window. Other events go to the key window.
+    /// window. A press goes to the window it is tied to, a new one to the key window; a hover or scroll event
+    /// goes to the front window under the pointer, but a trackpad's scroll stays with the window it began in.
     @objc(sendEvent:) func sendEvent(_ event: UIEvent) {
+        if let step = event.values.scroll {
+            (ScrollDelivery.window(goingOnWith: step) ?? front(containing: step.location))?.sendEvent(event)
+            return
+        }
+        if event.type == .hover {
+            let pointer = event.values.touches.first
+            let over = pointer.flatMap { $0.phase == .regionExited ? nil : front(containing: $0.windowLocation) }
+            // Leaving every window is told to one of them all the same, so that hovering ends.
+            (over ?? keyWindow ?? windows.last)?.sendEvent(event)
+            return
+        }
+        if let event = event as? UIPressesEvent {
+            var targets: [UIWindow] = []
+            for press in event.allPresses {
+                if let window = press.window ?? keyWindow, !targets.contains(where: { $0 === window }) { targets.append(window) }
+            }
+            for window in targets { window.sendEvent(event) }
+            return
+        }
         guard event.type == .touches, let touches = event.allTouches else {
             keyWindow?.sendEvent(event)
             return
@@ -422,6 +442,8 @@ extension UIApplication {
 
     /// Lets holds and waits of gesture recognizers end as time reaches the moment.
     @objc(_compatAdvanceTimeTo:) func _compatAdvanceTime(to time: TimeInterval) {
+        ScrollDelivery.advance(to: time)
+        KeyDelivery.advance(to: time)
         GestureEngine.advance(to: time)
         ScrollClock.advance(to: time)
     }

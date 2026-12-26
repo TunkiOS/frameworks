@@ -25,7 +25,7 @@ typedef NS_ENUM(NSInteger, UITouchPhase) {
     UITouchPhaseRegionExited API_AVAILABLE(ios(13.4), macCatalyst(13.4)),
 } NS_SWIFT_NAME(UITouch.Phase);
 
-/// What produced a touch. Every touch here is a direct one for now.
+/// What produced a touch.
 typedef NS_ENUM(NSInteger, UITouchType) {
     /// A finger on the screen.
     UITouchTypeDirect API_AVAILABLE(ios(9.0), macCatalyst(13.1)),
@@ -68,25 +68,24 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 @property (nonatomic, readonly) UITouchPhase phase API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// How many taps in a row this touch is part of, counting this one.
 @property (nonatomic, readonly) NSUInteger tapCount API_AVAILABLE(ios(2.0), macCatalyst(13.1));
-/// What produced the touch; always a finger here for now.
+/// What produced the touch.
 @property (nonatomic, readonly) UITouchType type API_AVAILABLE(ios(9.0), macCatalyst(13.1));
-/// The pressure of the touch; 0 when the input has no pressure, as for
-/// every touch here.
+/// The pressure of the touch, 1 being an ordinary one; 0 when the input has
+/// no pressure, as a finger.
 @property (nonatomic, readonly) CGFloat force API_AVAILABLE(ios(9.0), macCatalyst(13.1));
-/// The largest pressure the input can report; 0 here, where no input
-/// reports pressure.
+/// The largest pressure the input can report; 0 when it has none.
 @property (nonatomic, readonly) CGFloat maximumPossibleForce API_AVAILABLE(ios(9.0), macCatalyst(13.1));
-/// The radius of the contact area, in points; 20 here for every touch.
+/// The radius of the contact area, in points; 20 for a touch whose size is not known.
 @property (nonatomic, readonly) CGFloat majorRadius API_AVAILABLE(ios(8.0), macCatalyst(13.1));
-/// How far the contact radius may be off, in points; 5 here.
+/// How far the contact radius may be off, in points.
 @property (nonatomic, readonly) CGFloat majorRadiusTolerance API_AVAILABLE(ios(8.0), macCatalyst(13.1));
 /// The angle between a pen and the screen's surface; a right angle for a finger.
 @property (nonatomic, readonly) CGFloat altitudeAngle API_AVAILABLE(ios(9.1), macCatalyst(13.1));
 /// The rotation of a pen around its own axis; 0 when it has none.
 @property (nonatomic, readonly) CGFloat rollAngle API_AVAILABLE(ios(17.5), macCatalyst(17.5));
-/// The values still to be refined by later updates; none here.
+/// The values still to be refined by later updates.
 @property (nonatomic, readonly) UITouchProperties estimatedProperties API_AVAILABLE(ios(9.1), macCatalyst(13.1));
-/// The values for which an update is still on its way; none here.
+/// The values for which an update is still on its way.
 @property (nonatomic, readonly) UITouchProperties estimatedPropertiesExpectingUpdates API_AVAILABLE(ios(9.1), macCatalyst(13.1));
 
 /// The window the touch began in.
@@ -99,19 +98,20 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 - (CGPoint)previousLocationInView:(nullable UIView *)view API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 
 /// The touch's position to the precision the input gives, in a view's
-/// coordinates; the same as `locationInView:` here.
+/// coordinates; the same as `locationInView:` when it gives nothing finer.
 - (CGPoint)preciseLocationInView:(nullable UIView *)view API_AVAILABLE(ios(9.1));
 /// The precise position before the latest move; the same as
-/// `previousLocationInView:` here.
+/// `previousLocationInView:` when the input gives nothing finer.
 - (CGPoint)precisePreviousLocationInView:(nullable UIView *)view API_AVAILABLE(ios(9.1));
 /// The direction a pen points across the screen, in radians in a view's
-/// coordinates; 0 for a touch that is not a pen's, as every touch here.
+/// coordinates: 0 along its x axis, growing clockwise. 0 for a touch that is
+/// not a pen's.
 - (CGFloat)azimuthAngleInView:(nullable UIView *)view API_AVAILABLE(ios(9.1));
 /// The pen's direction as a unit vector; the zero vector for a touch that is
 /// not a pen's.
 - (CGVector)azimuthUnitVectorInView:(nullable UIView *)view API_AVAILABLE(ios(9.1));
 /// The number that matches later updates of estimated values to this
-/// touch; nil, as no values are estimated here.
+/// touch; nil when none are to come.
 @property (nonatomic, readonly) NSNumber * _Nullable estimationUpdateIndex API_AVAILABLE(ios(9.1));
 
 /// The gesture recognizers the touch is being delivered to, set when it began; nil before.
@@ -136,6 +136,26 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 - (void)_compatUpdateWithPhase:(UITouchPhase)phase
                 windowLocation:(CGPoint)location
                      timestamp:(NSTimeInterval)timestamp;
+/// Says what makes the touch: a finger unless told otherwise.
+- (void)_compatSetType:(UITouchType)type;
+/// Sets what a pen reports: how hard it presses and could press, its angle to
+/// the screen, the direction it points in across the window, and its turn
+/// about its own axis, the angles in radians.
+- (void)_compatSetForce:(CGFloat)force
+    maximumPossibleForce:(CGFloat)maximumPossibleForce
+           altitudeAngle:(CGFloat)altitudeAngle
+            azimuthAngle:(CGFloat)azimuthAngle
+               rollAngle:(CGFloat)rollAngle;
+/// Sets the size of the contact, in points, and its margin of error.
+- (void)_compatSetMajorRadius:(CGFloat)majorRadius tolerance:(CGFloat)tolerance;
+/// Sets a finer position than the touch's location, in window coordinates;
+/// it holds until the touch moves again.
+- (void)_compatSetPreciseWindowLocation:(CGPoint)location;
+/// Says which properties are estimates, which of those a later event will
+/// correct, and the number that ties the correction to this touch.
+- (void)_compatSetEstimatedProperties:(UITouchProperties)properties
+                     expectingUpdates:(UITouchProperties)expectingUpdates
+                          updateIndex:(nullable NSNumber *)updateIndex;
 
 @end
 

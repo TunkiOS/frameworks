@@ -43,7 +43,9 @@ extension UIResponder {
             guard previous.canResignFirstResponder, previous.resignFirstResponder() else { return false }
         }
         FirstResponder.set(self, in: scope)
-        return true
+        FocusMovement.follow(self)
+        // What focus moving tells may have made another the first responder.
+        return FirstResponder.current(in: scope) === self
     }
 
     /// Whether the responder agrees to give up being first responder; true by default.
@@ -104,6 +106,7 @@ extension UIResponder {
     @objc(touchesCancelled:withEvent:) func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         next?.touchesCancelled(touches, with: event)
     }
+    /// Corrections of estimated values go the way the touches went.
     @objc(touchesEstimatedPropertiesUpdated:) func touchesEstimatedPropertiesUpdated(_ touches: Set<UITouch>) {
         next?.touchesEstimatedPropertiesUpdated(touches)
     }

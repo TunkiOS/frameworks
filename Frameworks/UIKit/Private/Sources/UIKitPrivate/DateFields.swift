@@ -109,6 +109,30 @@ public enum DateFields {
         }
     }
 
+    /// The value a field takes when it is moved up or down by one of its steps from the one it has in a date, going
+    /// round from the last to the first.
+    public static func stepped(_ pattern: String, from parts: DateComponents, up: Bool, minuteInterval: Int) -> Int {
+        let range = range(of: pattern, minuteInterval: minuteInterval)
+        let hour = parts.hour ?? 0
+        let value: Int
+        switch pattern.first {
+        case "h": value = hour % 12 == 0 ? 12 : hour % 12
+        case "K": value = hour % 12
+        case "k": value = hour == 0 ? 24 : hour
+        case "H": value = hour
+        case "y", "Y", "u": value = parts.year ?? 1
+        case "M", "L": value = parts.month ?? 1
+        case "d": value = parts.day ?? 1
+        case "m": value = parts.minute ?? 0
+        default: value = hour < 12 ? 0 : 1
+        }
+        // A minute between two steps goes to the next one that way.
+        let count = (range.high - range.low) / range.step + 1
+        let offset = value - range.low
+        let place = up ? offset / range.step + 1 : (offset + range.step - 1) / range.step - 1
+        return range.low + (place + count) % count * range.step
+    }
+
     /// The value typed digits give a field, or nil when it is past the field's values.
     public static func typed(_ digits: String, pattern: String, minuteInterval: Int) -> Int? {
         guard let value = Int(digits) else { return nil }

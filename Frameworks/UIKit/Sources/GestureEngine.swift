@@ -45,10 +45,10 @@ enum GestureEngine {
         var current = hitView
         while let view = current {
             for recognizer in view.record.gestures where recognizer.record.enabled && !found.contains(where: { $0 === recognizer }) {
-                guard takesType(of: touch, recognizer) else { continue }
+                // A hover recognizer follows the pointer, not touches.
+                guard !(recognizer is UIHoverGestureRecognizer), takesType(of: touch, recognizer) else { continue }
                 if let event {
-                    guard recognizer.shouldReceive(event),
-                          recognizer.delegate?.gestureRecognizer?(recognizer, shouldReceive: event) ?? true else { continue }
+                    guard accepts(event, recognizer) else { continue }
                 }
                 if recognizer.delegate?.gestureRecognizer?(recognizer, shouldReceive: touch) ?? true {
                     found.append(recognizer)
@@ -59,9 +59,64 @@ enum GestureEngine {
         touch._compatSetGestureRecognizers(found)
         guard !found.isEmpty else { return }
         tracked.append(touch)
-        for recognizer in found {
-            recognizer.record.inPlay = true
-            if !live.contains(where: { $0.value === recognizer }) { live.append(WeakRecognizer(recognizer)) }
+        found.forEach(join)
+    }
+
+    /// Makes the recognizer part of what is going on.
+    static func join(_ recognizer: UIGestureRecognizer) {
+        recognizer.record.inPlay = true
+        if !live.contains(where: { $0.value === recognizer }) { live.append(WeakRecognizer(recognizer)) }
+    }
+
+    /// Whether the recognizer, then its delegate, accept the event.
+    static func accepts(_ event: UIEvent, _ recognizer: UIGestureRecognizer) -> Bool {
+        recognizer.shouldReceive(event) && recognizer.delegate?.gestureRecognizer?(recognizer, shouldReceive: event) ?? true
+    }
+
+    /// Finds the recognizers a new press goes to: those of each view up the chain from the press's responder
+    /// that are enabled, take the press's type, and accept the event and then the press, as for a touch.
+    ///
+    /// QUIRK: the press's list of recognizers stays nil when there is none; observed on Mac Catalyst 27.0, pinned
+    /// by runPressRecognizerTests.
+    static func attach(_ press: UIPress, event: UIPressesEvent) {
+        var found: [UIGestureRecognizer] = []
+        var current = press.pressResponder
+        while let responder = current {
+            for recognizer in (responder as? UIView)?.record.gestures ?? [] where recognizer.record.enabled
+                && recognizer.record.pressTypes.contains(where: { $0.intValue == press.pressType.rawValue })
+                && accepts(event, recognizer)
+                && recognizer.delegate?.gestureRecognizer?(recognizer, shouldReceive: press) ?? true {
+                found.append(recognizer)
+            }
+            current = responder.next
+        }
+        press._compatSetGestureRecognizers(found.isEmpty ? nil : found)
+        found.forEach(join)
+    }
+
+    /// Sends presses of one phase to the recognizers that follow them.
+    static func feed(_ phase: UIPressPhase, _ presses: [UIPress], event: UIPressesEvent) {
+        var order: [UIGestureRecognizer] = []
+        for recognizer in presses.flatMap({ $0.recognizers ?? [] }) where !order.contains(where: { $0 === recognizer }) { order.append(recognizer) }
+        for recognizer in order {
+            let record = recognizer.record
+            let own = presses.filter { press in
+                press.recognizers?.contains { $0 === recognizer } ?? false && !record.ignoredPresses.contains(ObjectIdentifier(press))
+            }
+            record.lastModifiers = event.modifierFlags
+            if phase == .began { record.presses.append(contentsOf: own) }
+            if !own.isEmpty, record.enabled, record.view != nil {
+                switch phase {
+                case .began: recognizer.pressesBegan(Set(own), with: event)
+                case .changed: recognizer.pressesChanged(Set(own), with: event)
+                case .ended: recognizer.pressesEnded(Set(own), with: event)
+                default: recognizer.pressesCancelled(Set(own), with: event)
+                }
+            }
+            if phase == .ended || phase == .cancelled {
+                record.presses.removeAll { press in presses.contains { $0 === press } }
+                for press in presses { record.ignoredPresses.remove(ObjectIdentifier(press)) }
+            }
         }
     }
 
@@ -70,7 +125,7 @@ enum GestureEngine {
     static func takesType(of touch: UITouch, _ recognizer: UIGestureRecognizer) -> Bool {
         let type = touch.type.rawValue
         guard recognizer.record.touchTypes.contains(where: { $0.intValue == type }) else { return false }
-        guard recognizer.record.exclusiveType else { return true }
+        guard recognizer.requiresExclusiveTouchType else { return true }
         return recognizer.record.touches.allSatisfy { $0.type == touch.type }
     }
 
@@ -176,19 +231,19 @@ enum GestureEngine {
         tracked.removeAll { $0.gestureState.closed }
     }
 
-    /// Puts recognizers whose gesture is over, with no touches left, back to possible, and forgets
+    /// Puts recognizers whose gesture is over, with no touches, presses or scroll left, back to possible, and forgets
     /// those with nothing going on.
     static func finish() {
         for recognizer in recognizers {
             let record = recognizer.record
             let over = record.state == .ended || record.state == .cancelled || record.state == .failed
-            if over && record.touches.isEmpty {
+            if over && record.isIdle {
                 recognizer.reset()
                 record.state = .possible
                 record.pending = nil
                 record.waiting = false
             }
-            if record.state == .possible && record.touches.isEmpty && record.pending == nil && !record.waiting {
+            if record.state == .possible && record.isIdle && record.pending == nil && !record.waiting {
                 record.inPlay = false
             }
         }
@@ -244,10 +299,7 @@ enum GestureEngine {
     /// may release or fail the recognizers waiting on this one.
     static func stateChanged(_ recognizer: UIGestureRecognizer, from old: UIGestureRecognizer.State) {
         let new = recognizer.record.state
-        if new != .possible {
-            recognizer.record.inPlay = true
-            if !live.contains(where: { $0.value === recognizer }) { live.append(WeakRecognizer(recognizer)) }
-        }
+        if new != .possible { join(recognizer) }
         if new == .began || (new == .ended && old == .possible) {
             for other in related(to: recognizer) where !simultaneous(recognizer, other)
                 && recognizer.canPrevent(other) && other.canBePrevented(by: recognizer) {

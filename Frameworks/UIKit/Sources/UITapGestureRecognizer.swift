@@ -3,7 +3,7 @@ import CoreGraphics
 
 @objc @implementation
 extension UITapGestureRecognizer {
-    @nonobjc private let tap = TapRecord()
+    @nonobjc fileprivate let tap = TapRecord()
 
     /// Taps in a row it takes to recognize.
     @objc var numberOfTapsRequired: UInt {
@@ -54,13 +54,24 @@ extension UITapGestureRecognizer {
         guard Int(numberOfTouches) == touches.count else { return }
         guard tap.mostDown == max(Int(tap.touchesRequired), 1) else { state = .failed; return }
         tap.mostDown = 0
-        tap.completed += 1
-        if tap.completed >= max(Int(tap.tapsRequired), 1) {
-            state = .ended
-        } else {
-            tap.waitingSince = touches.first?.timestamp
-            record.waiting = true
-        }
+        complete(at: touches.first?.timestamp)
+    }
+
+    /// A key or button going down: a second one while the first is down fails the gesture.
+    @objc(pressesBegan:withEvent:) public override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent) {
+        tap.waitingSince = nil
+        record.waiting = false
+        if record.presses.count > 1 { state = .failed }
+    }
+
+    /// A key or button going up completes a tap.
+    @objc(pressesEnded:withEvent:) public override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent) {
+        complete(at: presses.first?.timestamp)
+    }
+
+    /// A press that was cut short ends the attempt.
+    @objc(pressesCancelled:withEvent:) public override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent) {
+        state = .failed
     }
 
     /// A cancelled touch ends the attempt.
@@ -78,6 +89,19 @@ extension UITapGestureRecognizer {
 
     /// Forgets the taps counted.
     @objc public override func reset() { tap.clear() }
+}
+
+extension UITapGestureRecognizer {
+    /// Counts a tap: the gesture is recognized when there are enough, and else waits for the next.
+    @nonobjc fileprivate func complete(at time: TimeInterval?) {
+        tap.completed += 1
+        if tap.completed >= max(Int(tap.tapsRequired), 1) {
+            state = .ended
+        } else {
+            tap.waitingSince = time
+            record.waiting = true
+        }
+    }
 }
 
 /// A tap recognizer's values, in an object of their own.

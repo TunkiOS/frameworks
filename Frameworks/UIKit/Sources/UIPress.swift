@@ -100,6 +100,15 @@ extension UIPress {
         super.init()
     }
 
+    /// A key going down, with no responder yet.
+    ///
+    /// QUIRK: a key's press has a type of its own, 2000 and the key's usage code, which is what a recognizer's
+    /// allowed press types name it by; observed with key events on Mac Catalyst 27.0, pinned by runPressDeliveryTests.
+    @objc(_compatPressWithKey:timestamp:) class func _compatPress(with key: UIKey, timestamp: TimeInterval) -> UIPress {
+        UIPress(compatKey: key, type: UIPressType(rawValue: 2000 + key.keyValues.keyCode) ?? .select, phase: .began,
+                timestamp: timestamp, responder: nil, window: nil)
+    }
+
     /// When the press last changed.
     @objc var timestamp: TimeInterval { pressTimestamp }
     /// Where the press is in its life.
@@ -113,7 +122,10 @@ extension UIPress {
     /// The recognizers that receive the press.
     @objc var gestureRecognizers: [UIGestureRecognizer]? { recognizers }
     /// A key press is all or nothing.
-    @objc var force: CGFloat { pressKey == nil || pressPhase == .ended || pressPhase == .cancelled ? 0 : 1 }
+    ///
+    /// QUIRK: a press that was cut short keeps its force; observed on Mac Catalyst 27.0, pinned by
+    /// runPressDeliveryTests.
+    @objc var force: CGFloat { pressKey == nil || pressPhase == .ended ? 0 : 1 }
     /// The key pressed.
     @objc var key: UIKey? { pressKey }
 
@@ -148,6 +160,11 @@ extension UIPressesEvent {
     /// When the event happened.
     @objc public override var timestamp: TimeInterval { eventTimestamp }
 
+    /// The modifier keys held with the keys pressed.
+    @objc public override var modifierFlags: UIKeyModifierFlags {
+        presses.reduce(super.modifierFlags) { $0.union($1.key?.modifierFlags ?? []) }
+    }
+
     /// Every press.
     @objc var allPresses: Set<UIPress> { presses }
 
@@ -159,9 +176,10 @@ extension UIPressesEvent {
 
 @objc(UIPresses) @implementation
 extension UIResponder {
-    /// Passes the presses on.
+    /// Passes the presses on. Those that reach the end of the chain do what the key does by default, so a
+    /// responder that does not pass a press on keeps its key from doing anything else.
     @objc(pressesBegan:withEvent:) func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
-        next?.pressesBegan(presses, with: event)
+        if let next { next.pressesBegan(presses, with: event) } else { KeyDelivery.reachedEnd(presses) }
     }
 
     /// Passes the presses on.
