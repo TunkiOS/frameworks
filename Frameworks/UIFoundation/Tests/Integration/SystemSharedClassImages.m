@@ -28,7 +28,7 @@ static NSDictionary<NSString *, NSArray<NSString *> *> *sharedClasses(void) {
             @"NSShadow", @"NSStringDrawingContext", @"NSAdaptiveImageGlyph", @"NSTextAttachment", @"NSTextAttachmentViewProvider", @"NSDataAsset",
             @"NSTextStorage", @"NSLayoutManager", @"NSTextContainer", @"NSTextContentManager", @"NSTextContentStorage", @"NSTextLayoutManager",
             @"NSTextLayoutFragment", @"NSTextLineFragment", @"NSTextRange", @"NSTextSelection", @"NSTextSelectionNavigation", @"NSTextElement",
-            @"NSTextParagraph", @"NSTextListElement", @"NSTextViewportLayoutController",
+            @"NSTextParagraph", @"NSTextListElement", @"NSTextViewportLayoutController", @"NSTextGraphicsContextProvider",
         ],
         @"CollectionViewCore": @[
             @"NSCollectionLayoutAnchor", @"NSCollectionLayoutBoundarySupplementaryItem", @"NSCollectionLayoutDecorationItem", @"NSCollectionLayoutDimension",
