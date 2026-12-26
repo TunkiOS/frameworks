@@ -141,7 +141,10 @@ extension UIView {
         coder.encode(__NSStringFromCGPoint(center), forKey: Key.center)
         if !transform.isIdentity { coder.encode(__NSStringFromCGAffineTransform(transform), forKey: Key.transform) }
         if let tint = appearanceRecord.tint { coder.encode(tint, forKey: Key.tint) }
-        if !subviews.isEmpty { coder.encode(subviews, forKey: Key.subviews) }
+        // The views of a text's attachments are made again by their providers.
+        let attached = (self as? UITextView)?.extras.attachmentViews
+        let given = subviews.filter { !($0 is any MadeBySuperview) && !(attached?.holds($0) ?? false) }
+        if !given.isEmpty { coder.encode(given, forKey: Key.subviews) }
         if isOpaque { coder.encode(true, forKey: Key.opaque) }
         if isHidden { coder.encode(true, forKey: Key.hidden) }
         if let color = backgroundColor { coder.encode(color, forKey: Key.background) }
