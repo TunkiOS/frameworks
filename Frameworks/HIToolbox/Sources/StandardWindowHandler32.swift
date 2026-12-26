@@ -97,7 +97,7 @@ private func windowEvent(_ type: GraphiteEvents.EventType, _ model: WindowModel)
 /// keyboard focus takes the keys typed, in a window with the standard
 /// handler. Keys held with Command are the menus'.
 private func typeInto(_ control: ControlModel, _ event: CarbonEvent) -> EventHandlingResult {
-    guard event.type.eventClass == "keyb", event.type.kind == 1 || event.type.kind == 2, control.control.isEditText,
+    guard event.type.eventClass == "keyb", event.type.kind == 1 || event.type.kind == 2,
           control.control.focusedPart != .none, let model = WindowList.shared.model(at: control.window), hasStandardHandler(model),
           modifiers(of: event) & KeyboardInput.commandKey == 0, let character = event.parameter("kchr")?.bytes.first
     else { return .notHandled }
@@ -176,10 +176,14 @@ private func respond(_ model: WindowModel, _ target: EventDispatchTarget, _ refe
         guard let control = address(in: event, "----").flatMap(controlModel(at:)), control.window == model.address else { return .notHandled }
         let origin = model.window.uncollapsedContentBounds
         let local = HIToolboxHeaders.Point(v: location.v &- origin.top, h: location.h &- origin.left)
+        if control.getsFocusOnClick {
+            // The part clicked takes the focus.
+            focusControl(control, part: control.part(at: GraphiteCore.Point(v: local.v, h: local.h)))
+            // A pane's procedure may have disposed of it.
+            guard controlModel(at: control.address) === control else { return .handled }
+        }
         if control.control.isEditText {
-            // Edit text takes the focus when it is clicked, and a double
-            // click selects a word.
-            focusControl(control)
+            // A double click selects a word.
             let count = event.parameter("ccnt")?.bytes ?? []
             if count.count == 4, count.withUnsafeBytes({ $0.loadUnaligned(as: UInt32.self) }) == 2 {
                 control.selectWord(at: GraphiteCore.Point(v: local.v, h: local.h), in: model.window.port)
