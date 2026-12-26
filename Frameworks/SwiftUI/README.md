@@ -85,8 +85,10 @@ to the system's libraries too, so the system's AppKit, which is linked to
 SwiftUICore, gets this one, without names it binds: on macOS 27.0, 6965 of
 the 22089 places where the system's libraries refer to SwiftUICore are then
 left without a symbol, and AppKit calls one of them when it sets up an
-appearance. The same happens on Mac Catalyst. It is not so where this
-repository's own kits are used.
+appearance. The same happens on Mac Catalyst. This repository's UIKit binds
+one name of SwiftUICore's, which this one has, and
+`Scripts/test-uikit-swiftuicore.sh` runs a plain UIKit program over both. A
+program that hosts a view hasn't been run that way.
 
 ```sh
 Scripts/stage-swiftui-for-mac.sh <runtime directory> <other directory>
