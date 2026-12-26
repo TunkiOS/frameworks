@@ -89,29 +89,32 @@ extension NSTextLayoutFragment {
         if chars.length > 0 {
             let glyphs = layout.glyphRange(forCharacterRange: chars, actualCharacterRange: nil)
             layout.ensureLayout(forGlyphRange: glyphs)
-            layout.enumerateLineFragments(forGlyphRange: glyphs) { rect, _, _, lineGlyphs, _ in
+            // QUIRK: a line's bounds leave the spacing over and under it out, and the fragment's frame has it; a line's own left edge
+            // is measured from the fragment's. Observed on Mac Catalyst 27.0, pinned by runTextKit2PlacementTests.
+            layout.enumerateLineFragments(forGlyphRange: glyphs) { rect, used, _, lineGlyphs, _ in
                 let lineChars = layout.characterRange(forGlyphRange: lineGlyphs, actualGlyphRange: nil)
                 let local = NSRange(location: lineChars.location - chars.location, length: lineChars.length)
                 let line = NSTextLineFragment(attributedString: paragraph, range: local)
                 let origin = top ?? rect.minY
                 top = origin
-                let baseline = layout.location(forGlyphAt: UInt(lineGlyphs.location)).y
-                line.place(bounds: CGRect(x: 0, y: rect.minY - origin, width: line.textWidth, height: rect.height), glyphOrigin: CGPoint(x: 0, y: baseline))
+                let baseline = layout.location(forGlyphAt: UInt(lineGlyphs.location)).y + rect.minY - used.minY
+                line.place(bounds: CGRect(x: used.minX + padding, y: used.minY - origin, width: used.width - 2 * padding, height: used.height), glyphOrigin: CGPoint(x: 0, y: baseline))
                 made.append(line)
-                box = box.union(CGRect(x: rect.minX + padding, y: rect.minY, width: line.textWidth, height: rect.height))
+                box = box.union(CGRect(x: used.minX + padding, y: rect.minY, width: used.width - 2 * padding, height: rect.height))
             }
         }
         let documentEnd = layout.textStorage?.length ?? 0
         if NSMaxRange(chars) == documentEnd, layout.extraLineFragmentTextContainer === container {
-            let rect = layout.extraLineFragmentRect
+            let rect = layout.extraLineFragmentRect, used = layout.extraLineFragmentUsedRect
             let origin = top ?? rect.minY
             top = origin
             let line = NSTextLineFragment(attributedString: paragraph, range: NSRange(location: paragraph.length, length: 0))
             let ascent = CTFontGetAscent(coreTextFont(layout.textStorage?.attribute(.font, at: max(documentEnd - 1, 0), effectiveRange: nil) as? UIFont))
-            line.place(bounds: CGRect(x: 0, y: rect.minY - origin, width: 0, height: rect.height), glyphOrigin: CGPoint(x: 0, y: ascent.rounded()))
+            line.place(bounds: CGRect(x: used.minX + padding, y: used.minY - origin, width: 0, height: used.height), glyphOrigin: CGPoint(x: 0, y: ascent.rounded()))
             made.append(line)
-            box = box.union(CGRect(x: rect.minX + padding, y: rect.minY, width: 0, height: rect.height))
+            box = box.union(CGRect(x: used.minX + padding, y: rect.minY, width: 0, height: rect.height))
         }
+        for line in made { line.place(bounds: line.typographicBounds.offsetBy(dx: -box.minX, dy: 0), glyphOrigin: line.glyphOrigin) }
         lines = made
         frame = box.isNull ? .zero : box
         layoutState = .layoutAvailable

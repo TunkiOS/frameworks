@@ -3,8 +3,8 @@ import UIKitPrivate
 
 // UISearchTextField keeps each token as one object replacement character at
 // the start of the field's text, carrying the token as an attribute; the
-// text the field reports leaves those characters out. Tokens are not drawn
-// as chips.
+// text the field reports leaves those characters out. SearchTokenChips.swift
+// draws the tokens.
 
 extension NSAttributedString.Key {
     /// The attribute that carries a search token on its character.

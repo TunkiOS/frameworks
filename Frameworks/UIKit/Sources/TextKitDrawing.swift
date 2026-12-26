@@ -42,6 +42,10 @@ func textKitPrepared(_ string: NSAttributedString) -> NSAttributedString {
             NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String): true,
             ownAttributes: attributes as NSDictionary,
         ]
+        if let room = attributes[SearchTokenRoom.key] { added[SearchTokenRoom.key] = room }
+        if let style = attributes[.paragraphStyle] as? NSParagraphStyle, let directed = directionStyle(of: style) {
+            added[NSAttributedString.Key(kCTParagraphStyleAttributeName as String)] = directed
+        }
         if let kern = attributes[.kern] as? NSNumber { added[NSAttributedString.Key(kCTKernAttributeName as String)] = kern }
         result.setAttributes(added, range: range)
     }

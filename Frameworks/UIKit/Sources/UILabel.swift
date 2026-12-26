@@ -321,7 +321,13 @@ extension UILabel {
         let all = NSRange(location: 0, length: made.length)
         let style = NSMutableParagraphStyle()
         style.alignment = label.alignment
-        if drawing { style.lineBreakMode = label.lineBreakMode }
+        if drawing {
+            style.lineBreakMode = label.lineBreakMode
+            // QUIRK: a natural alignment is at the right in a label whose layout runs right to left, for text without a paragraph
+            // style of its own only, and a justified one never is; observed with UILabel on Mac Catalyst 27.0, pinned by
+            // runWritingDirectionTests.
+            if label.alignment == .natural, effectiveUserInterfaceLayoutDirection == .rightToLeft { style.alignment = .right }
+        }
         var color: UIColor = label.textColor
         if drawing {
             if label.highlighted, let highlighted = label.highlightedTextColor { color = highlighted }

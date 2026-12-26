@@ -75,13 +75,15 @@ public enum ParagraphDirection: Sendable {
     ///   - resolvesNatural: whether a natural or justified alignment follows the writing direction.
     ///   - rightToLeft: whether the paragraph runs right to left.
     ///   - width: the width the text is drawn in.
-    public static func flush(alignment: TextAlignmentName, resolvesNatural: Bool, rightToLeft: @autoclosure () -> Bool, width: Double) -> Double {
+    ///   - userRightToLeft: whether a natural alignment that is not resolved is at the right, as the user's language has it.
+    public static func flush(alignment: TextAlignmentName, resolvesNatural: Bool, rightToLeft: @autoclosure () -> Bool, width: Double,
+                             userRightToLeft: Bool = false) -> Double {
         switch alignment {
         case .left: return 0
         case .center: return 0.5
         case .right: return 1
         case .natural, .justified:
-            return resolvesNatural && width < widestResolvedWidth && rightToLeft() ? 1 : 0
+            return (resolvesNatural && width < widestResolvedWidth ? rightToLeft() : userRightToLeft) ? 1 : 0
         }
     }
 }

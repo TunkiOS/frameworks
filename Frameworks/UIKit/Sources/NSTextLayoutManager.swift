@@ -415,6 +415,7 @@ extension NSTextLayoutManager {
     /// A layout manager with no container and no content.
     @objc override init() {
         super.init()
+        layout.placesAsTextKit2 = true
         hookLayout()
     }
 
