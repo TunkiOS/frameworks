@@ -227,12 +227,21 @@ extension UITabBarController {
         guard canShowSidebar else { return }
         let animator = SidebarAnimator()
         sidebar.delegate?.tabBarController?(self, sidebarVisibilityWillChange: sidebar, animator: animator)
-        layoutTabs()
-        animator.run()
+        let width = record.sidebarView?.frame.width ?? 0, leading = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? 1.0 : -1.0
+        if sidebar.isHidden { record.sidebarView?.slideOutPicture(by: CGPoint(x: leading * width, y: 0)) }
+        let wasThere = record.sidebarView != nil
+        UIView.animate(withDuration: UIView.slideDuration, delay: 0, options: .allowUserInteraction, animations: {
+            self.layoutTabs()
+            animator.run()
+        }, completion: nil)
+        if !wasThere, let shown = record.sidebarView {
+            shown.layer.removeAllAnimations()
+            shown.slideIn(from: CGPoint(x: leading * shown.frame.width, y: 0))
+        }
     }
 }
 
-/// Runs what a sidebar's delegate adds to its showing or hiding: there is no animation of its own to run it beside.
+/// Runs what a sidebar's delegate adds to its showing or hiding, beside the slide.
 @available(iOS 18.0, macCatalyst 18.0, *)
 final class SidebarAnimator: NSObject, UITabBarController.Sidebar.Animating {
     private var animations: [() -> Void] = []
@@ -241,6 +250,8 @@ final class SidebarAnimator: NSObject, UITabBarController.Sidebar.Animating {
     func addAnimations(_ animations: @escaping () -> Void) { self.animations.append(animations) }
     func addCompletion(_ completion: @escaping () -> Void) { completions.append(completion) }
 
+    /// QUIRK: the completions are called at once, before the slide is over; observed on Mac Catalyst 27.0, pinned by
+    /// runTabSidebarTests.
     func run() {
         for each in animations { each() }
         for each in completions { each() }
