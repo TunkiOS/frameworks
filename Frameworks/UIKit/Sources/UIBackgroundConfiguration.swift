@@ -11,26 +11,37 @@ extension __UIBackgroundConfiguration {
         super.init()
     }
 
-    /// Reads the corner radius, insets and stroke sizes; colors, images and views are not archived.
+    /// Reads what `encode(with:)` writes.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        backgroundRecord.cornerRadius = CGFloat(coder.decodeDouble(forKey: "cornerRadius"))
-        backgroundRecord.strokeWidth = CGFloat(coder.decodeDouble(forKey: "strokeWidth"))
-        backgroundRecord.strokeOutset = CGFloat(coder.decodeDouble(forKey: "strokeOutset"))
-        backgroundRecord.insets = NSDirectionalEdgeInsets(
-            top: CGFloat(coder.decodeDouble(forKey: "insetTop")), leading: CGFloat(coder.decodeDouble(forKey: "insetLeading")),
-            bottom: CGFloat(coder.decodeDouble(forKey: "insetBottom")), trailing: CGFloat(coder.decodeDouble(forKey: "insetTrailing")))
+        let record = backgroundRecord
+        record.cornerRadius = CGFloat(coder.decodeDouble(forKey: "cornerRadius"))
+        record.strokeWidth = CGFloat(coder.decodeDouble(forKey: "strokeWidth"))
+        record.strokeOutset = CGFloat(coder.decodeDouble(forKey: "strokeOutset"))
+        record.insets = coder.decodeDirectionalEdgeInsets(forKey: "backgroundInsets")
+        record.marginEdges = NSDirectionalRectEdge(rawValue: UInt(bitPattern: coder.decodeInteger(forKey: "edgesAddingLayoutMarginsToBackgroundInsets")))
+        record.backgroundColor = coder.decodeObject(of: UIColor.self, forKey: "backgroundColor")
+        record.strokeColor = coder.decodeObject(of: UIColor.self, forKey: "strokeColor")
+        record.visualEffect = coder.decodeObject(of: UIVisualEffect.self, forKey: "visualEffect")
+        record.image = coder.decodeObject(of: UIImage.self, forKey: "image")
+        record.imageContentMode = UIView.ContentMode(rawValue: coder.decodeInteger(forKey: "imageContentMode")) ?? .scaleToFill
+        if let shadow = coder.decodeObject(of: __UIShadowProperties.self, forKey: "shadowProperties") { record.shadow.take(shadow) }
     }
 
-    /// Writes the corner radius, insets and stroke sizes.
+    /// Writes every value but the transformers and the program's own view.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(Double(backgroundRecord.cornerRadius), forKey: "cornerRadius")
-        coder.encode(Double(backgroundRecord.strokeWidth), forKey: "strokeWidth")
-        coder.encode(Double(backgroundRecord.strokeOutset), forKey: "strokeOutset")
-        coder.encode(Double(backgroundRecord.insets.top), forKey: "insetTop")
-        coder.encode(Double(backgroundRecord.insets.leading), forKey: "insetLeading")
-        coder.encode(Double(backgroundRecord.insets.bottom), forKey: "insetBottom")
-        coder.encode(Double(backgroundRecord.insets.trailing), forKey: "insetTrailing")
+        let record = backgroundRecord
+        coder.encode(Double(record.cornerRadius), forKey: "cornerRadius")
+        coder.encode(Double(record.strokeWidth), forKey: "strokeWidth")
+        coder.encode(Double(record.strokeOutset), forKey: "strokeOutset")
+        coder.encode(record.insets, forKey: "backgroundInsets")
+        coder.encode(Int(bitPattern: record.marginEdges.rawValue), forKey: "edgesAddingLayoutMarginsToBackgroundInsets")
+        coder.encodeIfPresent(record.backgroundColor, forKey: "backgroundColor")
+        coder.encodeIfPresent(record.strokeColor, forKey: "strokeColor")
+        coder.encodeIfPresent(record.visualEffect, forKey: "visualEffect")
+        coder.encodeIfPresent(record.image, forKey: "image")
+        coder.encode(record.imageContentMode.rawValue, forKey: "imageContentMode")
+        coder.encode(record.shadow, forKey: "shadowProperties")
     }
 
     /// Backgrounds can be read from secure archives.
@@ -89,10 +100,19 @@ extension __UIBackgroundConfiguration {
         set { backgroundRecord.insets = newValue }
     }
 
+    /// The edges that add their layout margin to the insets.
+    @objc var edgesAddingLayoutMarginsToBackgroundInsets: NSDirectionalRectEdge {
+        get { backgroundRecord.marginEdges }
+        set { backgroundRecord.marginEdges = newValue }
+    }
+
     /// The fill color.
     @objc var backgroundColor: UIColor? {
         get { backgroundRecord.backgroundColor }
-        set { backgroundRecord.backgroundColor = newValue }
+        set {
+            backgroundRecord.backgroundColor = newValue
+            backgroundRecord.programSetColor = true
+        }
     }
 
     /// The fill color's transformer.
@@ -117,6 +137,12 @@ extension __UIBackgroundConfiguration {
     @objc var image: UIImage? {
         get { backgroundRecord.image }
         set { backgroundRecord.image = newValue }
+    }
+
+    /// How the picture is placed.
+    @objc var imageContentMode: UIView.ContentMode {
+        get { backgroundRecord.imageContentMode }
+        set { backgroundRecord.imageContentMode = newValue }
     }
 
     /// The outline's color.
@@ -148,6 +174,9 @@ extension __UIBackgroundConfiguration {
         get { backgroundRecord.strokeOutset }
         set { backgroundRecord.strokeOutset = newValue }
     }
+
+    /// The shadow, which the program changes in place.
+    @objc var shadowProperties: __UIShadowProperties { backgroundRecord.shadow }
 }
 
 /// The values of a background configuration.
@@ -158,6 +187,8 @@ final class BackgroundRecord {
     var cornerRadius: CGFloat = 0
     var insets = NSDirectionalEdgeInsets()
     var backgroundColor: UIColor?
+    /// Whether the program gave the color, clear and nil included, so that a button's style does not.
+    var programSetColor = false
     var backgroundTransformer: ((UIColor) -> UIColor)?
     var visualEffect: UIVisualEffect?
     var image: UIImage?
@@ -165,6 +196,9 @@ final class BackgroundRecord {
     var strokeTransformer: ((UIColor) -> UIColor)?
     var strokeWidth: CGFloat = 0
     var strokeOutset: CGFloat = 0
+    var marginEdges = NSDirectionalRectEdge()
+    var imageContentMode = UIView.ContentMode.scaleToFill
+    let shadow = __UIShadowProperties()
 
     /// Takes every value of another record.
     func take(_ other: BackgroundRecord) {
@@ -173,6 +207,7 @@ final class BackgroundRecord {
         cornerRadius = other.cornerRadius
         insets = other.insets
         backgroundColor = other.backgroundColor
+        programSetColor = other.programSetColor
         backgroundTransformer = other.backgroundTransformer
         visualEffect = other.visualEffect
         image = other.image
@@ -180,6 +215,9 @@ final class BackgroundRecord {
         strokeTransformer = other.strokeTransformer
         strokeWidth = other.strokeWidth
         strokeOutset = other.strokeOutset
+        marginEdges = other.marginEdges
+        imageContentMode = other.imageContentMode
+        shadow.take(other.shadow)
     }
 
     /// Whether another record has the same values; transformers compare by presence.
@@ -192,5 +230,6 @@ final class BackgroundRecord {
             && (strokeTransformer == nil) == (other.strokeTransformer == nil)
             && visualEffect == other.visualEffect && image === other.image
             && strokeWidth == other.strokeWidth && strokeOutset == other.strokeOutset
+            && marginEdges == other.marginEdges && imageContentMode == other.imageContentMode && shadow.isEqual(other.shadow)
     }
 }
