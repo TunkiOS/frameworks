@@ -6,6 +6,7 @@
 #include <HIToolbox/Appearance.h>
 #include <HIToolbox/CarbonEvents.h>
 #include <HIToolbox/Controls.h>
+#include <HIToolbox/HIView.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -117,6 +118,25 @@ enum {
     /// HI scroll view: page right.
     kHIScrollViewPageRight = (1 << 7)
 };
+
+#if !__LP64__
+
+/// Makes a scroll view in no window and hidden, with the scroll bars its options ask for; one is needed.
+extern OSStatus HIScrollViewCreate(OptionBits inOptions, HIViewRef *outView);
+
+/// Sets whether the scroll bars hide when all of the scrolled view is seen.
+extern OSStatus HIScrollViewSetScrollBarAutoHide(HIViewRef inView, Boolean inAutoHide);
+
+/// Answers whether the scroll bars hide when all of the scrolled view is seen.
+extern Boolean HIScrollViewGetScrollBarAutoHide(HIViewRef inView);
+
+/// Scrolls to an edge or by a page, as the user would.
+extern OSStatus HIScrollViewNavigate(HIViewRef inView, HIScrollViewAction inAction);
+
+/// Answers whether an action would scroll anywhere.
+extern Boolean HIScrollViewCanNavigate(HIViewRef inView, HIScrollViewAction inAction);
+
+#endif /* !__LP64__ */
 
 #ifdef __cplusplus
 }
