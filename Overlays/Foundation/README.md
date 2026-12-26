@@ -71,7 +71,7 @@ directories independent of `FileManager`, and adds `Date.ComponentsFormatStyle`,
 which the package only stubs. The build targets the 26 releases, as the
 package does (`UTF8Span` and `InlineArray` need them).
 
-On Linux the same script builds it for macOS against the PureDarwin
+On Linux the same script builds it for macOS against the
 sysroot, inside the `Docker/darwin-cross` image, once the runtime and the
 overlays it imports (Darwin, ObjectiveC, CoreFoundation, Combine, Dispatch
 and os) are in the sysroot's `usr/lib/swift`:
