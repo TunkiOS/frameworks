@@ -22,6 +22,8 @@ public final class Typeface: Hashable, Sendable {
     let colors: ColorGlyphs?
     /// Whether it is one of the system's fonts of emoji.
     let isEmoji: Bool
+    /// What measuring text asks for again and again.
+    let facts: Facts
 
     /// Those opened so far.
     private static let known = Guarded<[FontFace: Typeface]>([:])
@@ -29,6 +31,7 @@ public final class Typeface: Hashable, Sendable {
     private init(_ face: FontFace, at location: Location) {
         (self.location, self.face, colors) = (location, face, face.colors)
         isEmoji = Typeface.isEmoji(face.tables) && face.tables.table("sbix") != nil
+        facts = Facts(face.tables, at: location)
     }
 
     /// The one for a face that was opened by its place; nil for another.
