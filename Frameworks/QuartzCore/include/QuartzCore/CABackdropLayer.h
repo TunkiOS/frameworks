@@ -3,8 +3,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// A layer that shows what is behind it through its `filters`, as the
-/// system's blurs and materials do. Not part of the public SDK. This class
-/// keeps the settings and reads what its filters ask for; nothing is drawn.
+/// system's blurs and materials do. Its background color goes through the
+/// filters too; its sublayers lie over the result. Not part of the public SDK.
 @interface CABackdropLayer : CALayer
 
 /// Makes a layer from an archive.
@@ -12,7 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Archiving is secure.
 @property (class, readonly) BOOL supportsSecureCoding;
 
-/// The scale of what is behind, for filtering; 1 at first.
+/// The scale of what is behind, for filtering; 1 at first. Kept only.
 @property CGFloat scale;
 /// Whether filtering may be done in place; no at first.
 @property BOOL allowsInPlaceFiltering;
