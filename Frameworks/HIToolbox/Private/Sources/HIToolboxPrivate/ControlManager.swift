@@ -442,9 +442,10 @@ public extension ControlModel {
     /// that holds others, data access (1 << 6) for a kind with data tags,
     /// live feedback (1 << 10) for a scroll bar or slider, radio behavior
     /// (1 << 11) for a radio button, focus (1 << 2) and focus on a click
-    /// (1 << 8) for edit text, and get region (1 << 17) for all.
+    /// (1 << 8) for edit text, a user pane's own that something here acts
+    /// on, and get region (1 << 17) for all.
     var features: UInt32 {
-        var bits: UInt32 = 1 << 17
+        var bits: UInt32 = 1 << 17 | paneFeatures
         if control.supportsEmbedding { bits |= 1 << 1 }
         if ControlDataTag.hasTags(control.kind) { bits |= 1 << 6 }
         if control.kind == .scrollBar || control.kind == .slider { bits |= 1 << 10 }
