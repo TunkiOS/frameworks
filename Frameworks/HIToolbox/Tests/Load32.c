@@ -503,6 +503,22 @@ static long ThinFrameDefinition(short varCode, WindowRef window, short message, 
     default: return -30593;
     }
 }
+
+// A registered window definition, and a window's content paint procedure.
+static short registeredVariation;
+static long RegisteredFrame(short varCode, WindowRef window, short message, long param) {
+    registeredVariation = varCode;
+    return ThinFrameDefinition(varCode, window, message, param);
+}
+static int contentPaints;
+static Rect contentAsked, contentLeft;
+static OSStatus contentStatus;
+static OSStatus PaintContent(GDHandle device, GrafPtr port, WindowRef window, RgnHandle asked, RgnHandle left, void *refCon) {
+    contentPaints++;
+    GetRegionBounds(asked, &contentAsked);
+    RectRgn(left, &contentLeft);
+    return device != NULL && port == (GrafPtr)GetWindowPort(window) && refCon == &contentPaints ? contentStatus : -1;
+}
 #endif
 
 #if !defined(__LP64__)
@@ -3808,6 +3824,144 @@ int main(int argc, char **argv) {
         DisposeWindow(knobWindow);
         if (classicTold[dispCntl] != 1 || knobTold[dispCntl] != knobsGone + 2) {
             printf("DisposeWindow: definitions were told %d and %d times\n", classicTold[dispCntl], knobTold[dispCntl] - knobsGone);
+            failures++;
+        }
+    }
+    {
+        // A window's content: its pattern, its paint procedure, scrolling.
+        _Static_assert(sizeof(Pattern) == 8 && sizeof(PixPat) == 28 && _Alignof(PixPat) == 2, "pattern records");
+        extern void GetCPixel(short h, short v, RGBColor *color);
+        extern void SetCPixel(short h, short v, RGBColor *color);
+        extern void MakeRGBPat(PixPatHandle pattern, RGBColor *color);
+        Rect paintContent = { 100, 100, 200, 300 };
+        WindowRef painted = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &paintContent, &painted);
+        ShowWindow(painted);
+        GrafPtr paintSaved = NULL;
+        GetPort(&paintSaved);
+        SetPort((GrafPtr)GetWindowPort(painted));
+        RGBColor green = { 0, 0xFFFF, 0 }, red = { 0xFFFF, 0, 0 }, blue = { 0, 0, 0xFFFF };
+        RGBColor inside = { 1, 1, 1 }, outside = { 1, 1, 1 }, foreground = { 1, 1, 1 };
+        Rect clobberedBounds = { 110, 110, 130, 130 };
+        RgnHandle clobbered = NewRgn(), exposed = NewRgn();
+        RectRgn(clobbered, &clobberedBounds);
+        SetWindowContentColor(painted, &green);
+        PaintOne(painted, clobbered);
+        GetCPixel(15, 15, &inside);
+        GetCPixel(35, 35, &outside);
+        GetForeColor(&foreground);
+        if (inside.red != 0 || inside.green != 0xFFFF || inside.blue != 0 || (outside.red == 0 && outside.green == 0xFFFF)
+            || foreground.green != 0) {
+            printf("PaintOne: the content is not erased with its color (%x, %x, %x)\n", inside.red, inside.green, inside.blue);
+            failures++;
+        }
+        PixPatHandle redPattern = NewPixPat(), readPattern = NewPixPat();
+        MakeRGBPat(redPattern, &red);
+        OSStatus patternStatus = SetWindowContentPattern(painted, redPattern);
+        // The window keeps its own copy.
+        MakeRGBPat(redPattern, &blue);
+        PaintBehind(painted, clobbered);
+        GetCPixel(15, 15, &inside);
+        if (patternStatus != noError || inside.red != 0xFFFF || inside.green != 0 || inside.blue != 0
+            || GetWindowContentPattern(painted, readPattern) != noError || GetWindowContentPattern(painted, NULL) != parameterError
+            || SetWindowContentPattern(NULL, redPattern) == noError) {
+            printf("SetWindowContentPattern: the content is not erased with it (%x, %x, %x)\n", inside.red, inside.green, inside.blue);
+            failures++;
+        }
+        SetWindowContentPattern(painted, readPattern);
+        SetWindowContentPattern(painted, NULL);
+        // The program's procedure leaves the lower half to the system.
+        SetCPixel(12, 12, &blue);
+        SetCPixel(12, 25, &blue);
+        contentLeft = (Rect){ 20, 10, 30, 30 };
+        InstallWindowContentPaintProc(painted, NewWindowPaintUPP(PaintContent), kWindowPaintProcOptionsNone, &contentPaints);
+        PaintOne(painted, clobbered);
+        RGBColor upper = { 1, 1, 1 }, lower = { 1, 1, 1 };
+        GetCPixel(12, 12, &upper);
+        GetCPixel(12, 25, &lower);
+        if (contentPaints != 1 || contentAsked.top != 10 || contentAsked.left != 10 || contentAsked.bottom != 30 || contentAsked.right != 30
+            || upper.blue != 0xFFFF || upper.green != 0 || lower.green != 0xFFFF || lower.blue != 0) {
+            printf("InstallWindowContentPaintProc: painted %d times, (%x, %x)\n", contentPaints, upper.blue, lower.green);
+            failures++;
+        }
+        // A failure leaves everything to it.
+        contentStatus = -50;
+        PaintOne(painted, clobbered);
+        GetCPixel(12, 12, &upper);
+        InstallWindowContentPaintProc(painted, NULL, kWindowPaintProcOptionsNone, NULL);
+        PaintOne(painted, clobbered);
+        if (contentPaints != 2 || upper.green != 0xFFFF || upper.blue != 0) {
+            printf("InstallWindowContentPaintProc: a failed procedure's content is not erased\n");
+            failures++;
+        }
+        // Scrolling an L: what is outside it stays.
+        Rect upright = { 40, 40, 60, 50 }, foot = { 50, 50, 60, 60 }, exposedBounds = { 0, 0, 0, 0 };
+        RgnHandle ell = NewRgn(), footRegion = NewRgn();
+        RectRgn(ell, &upright);
+        RectRgn(footRegion, &foot);
+        UnionRgn(ell, footRegion, ell);
+        SetCPixel(42, 55, &blue);
+        SetCPixel(52, 45, &red);
+        RGBColor scrolled = { 1, 1, 1 }, kept = { 1, 1, 1 };
+        ValidWindowRect(painted, &(Rect){ 0, 0, 100, 200 });
+        OSStatus scrollStatus = ScrollWindowRegion(painted, ell, 10, 0, kScrollWindowNoOptions, exposed);
+        GetCPixel(52, 55, &scrolled);
+        GetCPixel(52, 45, &kept);
+        GetRegionBounds(exposed, &exposedBounds);
+        Boolean quietScroll = !IsWindowUpdatePending(painted);
+        ScrollWindowRegion(painted, ell, 10, 0, kScrollWindowNoOptions, NULL);
+        if (scrollStatus != noError || scrolled.blue != 0xFFFF || scrolled.red != 0 || kept.red != 0xFFFF || kept.blue != 0
+            || exposedBounds.top != 40 || exposedBounds.left != 40 || exposedBounds.bottom != 60 || exposedBounds.right != 50
+            || !quietScroll || !IsWindowUpdatePending(painted)
+            || ScrollWindowRegion(painted, NULL, 1, 1, 0, NULL) != parameterError) {
+            printf("ScrollWindowRegion: the pixels or the region are wrong (%x, %x, %d, %d, %d)\n", scrolled.blue, kept.red,
+                   exposedBounds.left, exposedBounds.right, quietScroll);
+            failures++;
+        }
+        DisposeRgn(ell);
+        DisposeRgn(footRegion);
+        DisposeRgn(exposed);
+        DisposeRgn(clobbered);
+        DisposePixPat(redPattern);
+        DisposePixPat(readPattern);
+        SetPort(paintSaved);
+        ItemCount references = GetWindowRetainCount(painted);
+        if (CloneWindow(painted) != noError || GetWindowRetainCount(painted) != references + 1 || CloneWindow(NULL) == noError) {
+            printf("CloneWindow: the window has no new reference\n");
+            failures++;
+        }
+        ReleaseWindow(painted);
+        DisposeWindow(painted);
+
+        // A definition registered for a procID that isn't a standard one.
+        WindowDefSpec frameSpec;
+        memset(&frameSpec, 0, sizeof frameSpec);
+        frameSpec.defType = kWindowDefProcPtr;
+        frameSpec.u.defProc = NewWindowDefUPP(RegisteredFrame);
+        OSStatus frameStatus = RegisterWindowDefinition(300, &frameSpec);
+        WindowRef framed = NewCWindow(NULL, &paintContent, (ConstStr255Param)"\1F", false, 300 * 16 + 5, (WindowRef)-1L, true, (SRefCon)9);
+        Rect framedStructure = { 0, 0, 0, 0 };
+        if (framed) GetWindowBounds(framed, kWindowStructureRgn, &framedStructure);
+        if (frameStatus != noError || !framed || registeredVariation != 5 || framedStructure.top != 84 || framedStructure.left != 96
+            || GetWRefCon(framed) != (SRefCon)9) {
+            printf("RegisterWindowDefinition: the window is not the definition's (%d, %d)\n", (int)frameStatus, registeredVariation);
+            failures++;
+        }
+        if (framed) DisposeWindow(framed);
+        RegisterWindowDefinition(300, NULL);
+        if (NewCWindow(NULL, &paintContent, (ConstStr255Param)"\0", false, 300 * 16, (WindowRef)-1L, false, 0) != NULL) {
+            printf("RegisterWindowDefinition: a forgotten definition made a window\n");
+            failures++;
+        }
+
+        // Low memory.
+        LMSetKeyThresh(12);
+        LMSetKeyRepThresh(3);
+        LMSetKbdType(41);
+        LMSetKbdLast(42);
+        LMSetWordRedraw(1);
+        if (LMGetKeyThresh() != 12 || LMGetKeyRepThresh() != 3 || LMGetKbdType() != 41 || LMGetKbdLast() != 42 || LMGetWordRedraw() != 1) {
+            printf("LMSetKeyThresh and the like: the settings are not kept\n");
             failures++;
         }
     }
