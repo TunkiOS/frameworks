@@ -119,6 +119,7 @@ extension UIToolbar {
     /// Puts the items' custom views in place.
     @objc public override func layoutSubviews() {
         super.layoutSubviews()
+        BarMenuRecognizer.watch(self)
         placeCustomViews()
     }
 
@@ -131,7 +132,7 @@ extension UIToolbar {
 
     /// Does what the item under a lifted touch does.
     @objc(touchesEnded:withEvent:) public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let touch = touches.first, let item = item(at: touch.location(in: self)), item._compatPerformFromSender(self) else {
+        guard let touch = touches.first, let item = drawnItem(at: touch.location(in: self))?.item, item._compatPerformFromSender(self) else {
             return super.touchesEnded(touches, with: event)
         }
     }
@@ -172,11 +173,6 @@ extension UIToolbar {
         }
     }
 
-    /// The item drawn at a point.
-    @nonobjc fileprivate func item(at point: CGPoint) -> UIBarButtonItem? {
-        contentFrames(buttonAttributes(standard)).first { $0.item.customView == nil && $0.frame.contains(point) }?.item
-    }
-
     /// Puts the custom views of the items in the bar, each in the middle of its item's place, and takes out those of
     /// items it no longer has.
     @nonobjc fileprivate func placeCustomViews() {
@@ -187,6 +183,13 @@ extension UIToolbar {
             if view.superview !== self { addSubview(view) }
             view.center = CGPoint(x: frame.midX, y: frame.midY)
         }
+    }
+}
+
+extension UIToolbar: MenuShowingBar {
+    /// The item drawn at a point, and where; one with a view of its own is not drawn.
+    @nonobjc func drawnItem(at point: CGPoint) -> (item: UIBarButtonItem, frame: CGRect)? {
+        contentFrames(buttonAttributes(standard)).first { $0.item.customView == nil && $0.frame.contains(point) }
     }
 }
 

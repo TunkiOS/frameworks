@@ -36,6 +36,37 @@ extension UIEvent {
         return event
     }
 
+    /// Makes a step of a trackpad's pinch and turn; it carries no touches.
+    @objc(_compatTransformEventWithWindowLocation:scale:rotation:phase:timestamp:)
+    class func _compatTransform(withWindowLocation location: CGPoint, scale: CGFloat, rotation: CGFloat, phase: UITouch.Phase, timestamp: TimeInterval) -> UIEvent {
+        let event = UIEvent()
+        event.values.type = .transform
+        event.values.timestamp = timestamp
+        event.values.transform = TransformStep(location: location, scale: scale, rotation: rotation, phase: phase)
+        return event
+    }
+
+    /// Makes an event of a motion that began, ended or was called off.
+    @objc(_compatMotionEventWithSubtype:phase:timestamp:)
+    class func _compatMotionEvent(with subtype: UIEvent.EventSubtype, phase: UITouch.Phase, timestamp: TimeInterval) -> UIEvent {
+        let event = UIEvent()
+        event.values.type = .motion
+        event.values.subtype = subtype
+        event.values.phase = phase
+        event.values.timestamp = timestamp
+        return event
+    }
+
+    /// Makes an event of a remote control's button.
+    @objc(_compatRemoteControlEventWithSubtype:timestamp:)
+    class func _compatRemoteControlEvent(with subtype: UIEvent.EventSubtype, timestamp: TimeInterval) -> UIEvent {
+        let event = UIEvent()
+        event.values.type = .remoteControl
+        event.values.subtype = subtype
+        event.values.timestamp = timestamp
+        return event
+    }
+
     /// Makes an event that corrects estimated properties of touches.
     @objc(_compatEstimationUpdateEventWithTouches:timestamp:)
     class func _compatEstimationUpdate(withTouches touches: Set<UITouch>, timestamp: TimeInterval) -> UIEvent {
@@ -59,8 +90,8 @@ extension UIEvent {
 
     /// The kind of event.
     @objc var type: UIEvent.EventType { values.type }
-    /// The event's subtype, `.none` for most kinds.
-    @objc var subtype: UIEvent.EventSubtype { .none }
+    /// Which motion or remote control button it is; `.none` for the other kinds.
+    @objc var subtype: UIEvent.EventSubtype { values.subtype }
     /// When the event happened, in seconds since the system started.
     @objc var timestamp: TimeInterval { values.timestamp }
 
@@ -116,6 +147,9 @@ extension UIEvent {
 /// An event's values, in an object of their own.
 final class EventValues {
     var type = UIEvent.EventType.touches
+    var subtype = UIEvent.EventSubtype.none
+    /// How far a motion is.
+    var phase = UITouch.Phase.ended
     var touches: Set<UITouch> = []
     var timestamp: TimeInterval = 0
     var modifiers: UIKeyModifierFlags = []
@@ -129,6 +163,8 @@ final class EventValues {
     var hoverDistance: CGFloat = 0
     /// What a scroll event scrolls by.
     var scroll: ScrollStep?
+    /// What a transform event changes.
+    var transform: TransformStep?
 }
 
 /// One step of a scroll, as its event carries it.

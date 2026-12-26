@@ -195,6 +195,14 @@ MainActor.assumeIsolated { runHeldAtEdgeTests() }
 MainActor.assumeIsolated { runTextDragTests() }
 MainActor.assumeIsolated { runTextDropTests() }
 MainActor.assumeIsolated { runListFocusTests() }
+MainActor.assumeIsolated { runMenuOpeningTests() }
+MainActor.assumeIsolated { runOtherEventTests() }
+MainActor.assumeIsolated { runLargeContentTests() }
+MainActor.assumeIsolated { runNavigationMotionTests() }
+MainActor.assumeIsolated { runColumnMotionTests() }
+MainActor.assumeIsolated { runDropProgressTests() }
+MainActor.assumeIsolated { runSearchSuggestionTests() }
+MainActor.assumeIsolated { runContentUnavailablePresentationTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")

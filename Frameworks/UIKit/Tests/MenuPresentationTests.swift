@@ -14,7 +14,7 @@ private var time: TimeInterval = 50_000
 }
 
 /// A window with a view of its own under whatever menu is over it.
-@MainActor private final class MenuStage {
+@MainActor final class MenuStage {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 600))
     let ground = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 600))
     init() {
@@ -643,7 +643,7 @@ private final class MenuRows: NSObject, UITableViewDataSource, UITableViewDelega
     grid.selectItem(at: IndexPath(item: 0, section: 0), animated: false, scrollPosition: [])
     grid.selectItem(at: IndexPath(item: 1, section: 0), animated: false, scrollPosition: [])
     stage.hold(center(1))
-    check(stage.shown == ["Items [0, 1]"], "a selected item's menu is for all of them: \(stage.shown)")
+    check(stage.shown == ["2", "Items [0, 1]"], "a selected item's menu is for all of them, and says how many: \(stage.shown)")
     stage.tap(CGPoint(x: 1, y: 1))
     stage.hold(center(2))
     check(stage.shown == ["Items [2]"], "another's for itself")

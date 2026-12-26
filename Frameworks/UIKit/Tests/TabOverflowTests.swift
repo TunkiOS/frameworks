@@ -50,6 +50,8 @@ private func names(_ list: [UIViewController]?) -> String { (list ?? []).map { $
           "it lists the tabs with no room (system): \(rows.map { $0.textLabel?.text ?? "-" })")
     more.delegate = log
     list.tableView(list.tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
+    // The row's controller slides in.
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
     check(tabs.selectedIndex == 5 && log.take() == ["didShow 5"], "a row shows its tab, and the list's delegate hears it (system)")
     more.popToRootViewController(animated: false)
     _ = log.take()
@@ -146,7 +148,9 @@ private final class SidebarLog: NSObject, UITabBarControllerDelegate, UITabBarCo
     check(list.numberOfItems(inSection: 0) == 3, "a group's row hides its tabs")
 
     _ = log.take()
+    let parts = tabs.view.subviews.count
     sidebar.isHidden = true
+    check(tabs.view.subviews.count == parts + 1, "the bar takes the sidebar's place, whose picture slides away: \(parts) \(tabs.view.subviews.count)")
     check(log.take() == ["visibility true", "animations", "completion"], "the delegate hears of the sidebar's hiding (system)")
     window.layoutIfNeeded()
     check(tabs.tabBar.window === window && c.viewController!.view.safeAreaInsets.left == 0 && list.window == nil, "the bar is back")

@@ -107,7 +107,11 @@ extension UINavigationBar {
         for item in stack where item.bar === self && !kept.contains(where: { $0 === item }) { item.bar = nil }
         stack = kept
         for item in kept { item.bar = self }
-        contentsChanged()
+        guard animated, window != nil else { return contentsChanged() }
+        UIView.transition(with: self, duration: NavigationSlide.duration, options: [.transitionCrossDissolve, .allowUserInteraction], animations: {
+            self.contentsChanged()
+            self.layoutIfNeeded()
+        }, completion: nil)
     }
 
     /// Whether titles show large.
@@ -224,6 +228,7 @@ extension UINavigationBar {
     /// Puts the search bar and the items' own views in place.
     @objc public override func layoutSubviews() {
         super.layoutSubviews()
+        BarMenuRecognizer.watch(self)
         placeViews()
     }
 

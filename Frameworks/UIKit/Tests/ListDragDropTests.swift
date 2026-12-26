@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import UniformTypeIdentifiers
+import QuartzCore
 
 // Drags that touches start, and the drag and drop of table rows and collection view items. The expected order of the
 // lists' delegate calls is what Mac Catalyst 27.0 does when the public delegate methods of the interactions its lists
@@ -146,6 +147,15 @@ func runTouchDragTests() {
 }
 
 // MARK: Lists
+
+/// How far down each row of a table is drawn from its place.
+private func gaps(_ table: UITableView) -> [CGFloat] {
+    let rowCount = table.numberOfRows(inSection: 0)
+    return (0..<rowCount).map { row in
+        let moved = table.cellForRow(at: [0, row])?.layer.animation(forKey: "dropGap") as? CABasicAnimation
+        return (moved?.toValue as? NSValue)?.cgPointValue.y ?? 0
+    }
+}
 
 /// The rows of one section, with a log of what the list asks for.
 private final class Rows: NSObject, UITableViewDataSource, UITableViewDelegate, UITableViewDragDelegate, UITableViewDropDelegate,
@@ -334,7 +344,15 @@ func runListDropTests() {
     let entered = rows.log.drop { $0 != "can handle" }
     check(entered.prefix(2) == ["can handle", "enter true"] && table.hasActiveDrop, "the delegate is asked, then told: \(rows.log)")
     check(rows.log.last == "over 2", "and hears where the drop would go: \(rows.log)")
+    check(gaps(table) == [80, -40, -40, 0], "the rows move to where the drop would have them: \(gaps(table))")
+    check(table.cellForRow(at: [0, 1])?.frame.minY == 40, "in the picture only")
+    rows.intent = 0
+    finger.move(100, 114, at: 1201.2)
+    check(gaps(table) == [0, 0, 0, 0], "but not for a drop that does not insert there: \(gaps(table))")
+    rows.intent = 1
+    finger.move(100, 115, at: 1201.3)
     finger.up(at: 1202)
+    check(gaps(table) == [0, 0, 0, 0], "a drop closes the gap: \(gaps(table))")
     check(rows.log.contains("perform 2 from [\"0\"]") && rows.rows == ["b", "c", "a", "d"], "the row is moved: \(rows.log) \(rows.rows)")
     settle()
     table.layoutIfNeeded()
@@ -637,4 +655,68 @@ func runHeldAtEdgeTests() {
     hand.up(at: 1432)
     check(source.moved.first == 1 && (source.moved.last ?? 0) > 5, "and lands among the rows that came by: \(source.moved)")
     window.isHidden = true
+}
+
+/// Data of a drop that takes long to load.
+@MainActor func runDropProgressTests() {
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+    window.windowLevel = .alert
+    window.makeKeyAndVisible()
+    defer { window.isHidden = true }
+    final class Slow: NSObject, UIDragInteractionDelegate, UIDropInteractionDelegate {
+        var style = UIDropSessionProgressIndicatorStyle.default
+        var loading: Progress?
+        var release: (() -> Void)?
+        var loaded: [String]?
+        func dragInteraction(_ interaction: UIDragInteraction, itemsForBeginning session: any UIDragSession) -> [UIDragItem] {
+            let provider = NSItemProvider()
+            provider.registerDataRepresentation(forTypeIdentifier: UTType.utf8PlainText.identifier, visibility: .all) { completion in
+                self.release = { completion(Data("slow".utf8), nil) }
+                return Progress(totalUnitCount: 10)
+            }
+            return [UIDragItem(itemProvider: provider)]
+        }
+        func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: any UIDropSession) -> UIDropProposal { UIDropProposal(operation: .copy) }
+        func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) {
+            session.progressIndicatorStyle = style
+            loading = session.loadObjects(ofClass: NSString.self) { self.loaded = $0.compactMap { $0 as? String } }
+        }
+    }
+    let slow = Slow(), source = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100)), target = UIView(frame: CGRect(x: 150, y: 150, width: 100, height: 100))
+    let drag = UIDragInteraction(delegate: slow)
+    drag.isEnabled = true
+    source.addInteraction(drag)
+    target.addInteraction(UIDropInteraction(delegate: slow))
+    window.addSubview(source)
+    window.addSubview(target)
+    var time: TimeInterval = 110_000
+    func bars() -> [UIView] { window.subviews.flatMap(\.subviews).filter { $0 is UIProgressView } }
+    func drop() {
+        time += 10
+        slow.loaded = nil
+        let finger = lift(window, 50, 50, at: time)
+        finger.move(70, 70, at: time + 1)
+        finger.move(200, 200, at: time + 1.1)
+        finger.up(at: time + 2)
+    }
+    drop()
+    check(slow.loading != nil && bars().isEmpty, "nothing shows at first")
+    settle(0.8)
+    check(bars().count == 1, "data that takes long to load shows its progress")
+    slow.release?()
+    settle()
+    check(slow.loaded == ["slow"] && bars().isEmpty, "until it is there: \(slow.loaded ?? [])")
+    drop()
+    settle(0.8)
+    let cancel = bars().first?.superview?.subviews.compactMap { $0 as? UIButton }.first
+    cancel?.sendActions(for: .primaryActionTriggered)
+    check(slow.loading?.isCancelled == true && bars().isEmpty, "the user can call it off")
+    slow.release?()
+    settle()
+    slow.style = .none
+    drop()
+    settle(0.8)
+    check(slow.loading?.isFinished == false && bars().isEmpty, "a program can show its own instead")
+    slow.release?()
+    settle(0.2)
 }

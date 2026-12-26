@@ -96,7 +96,7 @@ extension UISplitViewController {
         if key == .inspector { return showInspector(false) }
         delegate?.splitViewController?(self, willHide: column)
         split.hidden.insert(key)
-        layoutColumns()
+        slideColumns()
         if #available(iOS 26.0, macCatalyst 26.0, *) { delegate?.splitViewController?(self, didHide: column) }
     }
 
@@ -106,7 +106,7 @@ extension UISplitViewController {
         if key == .inspector { return showInspector(true) }
         delegate?.splitViewController?(self, willShow: column)
         split.hidden.remove(key)
-        layoutColumns()
+        slideColumns()
         if #available(iOS 26.0, macCatalyst 26.0, *) { delegate?.splitViewController?(self, didShow: column) }
     }
 
@@ -153,7 +153,7 @@ extension UISplitViewController {
             split.preferredMode = newValue.rawValue
             split.hidden = SplitViewColumns.hiddenColumns(preferredDisplayMode: newValue.rawValue, tripleColumn: split.style == 2)
                 .union(split.hidden.intersection([.inspector]))
-            layoutColumns()
+            slideColumns()
         }
     }
 
@@ -344,6 +344,26 @@ extension UISplitViewController {
             controller.didMove(toParent: self)
         }
         layoutColumns()
+    }
+
+    /// Lays the columns out after one was shown or hidden: side columns slide over their edge, and the others take the
+    /// room or give it.
+    @nonobjc fileprivate func slideColumns() {
+        guard split.attached, isViewAppeared, !split.collapsed, UIView.areAnimationsEnabled, let container = viewIfLoaded else { return layoutColumns() }
+        let old = split.displayed.compactMap(\.viewIfLoaded), new = visibleColumns()
+        let shown = split.shown.filter { new.contains($0.key) }.compactMap(\.value.viewIfLoaded)
+        for view in old where !shown.contains(where: { $0 === view }) { view.slideOutPicture(by: columnExit(view.frame, in: container)) }
+        UIView.animate(withDuration: UIView.slideDuration, delay: 0, options: .allowUserInteraction, animations: { self.layoutColumns() }, completion: nil)
+        for controller in split.displayed {
+            guard let view = controller.viewIfLoaded, !old.contains(where: { $0 === view }) else { continue }
+            view.layer.removeAllAnimations()
+            view.slideIn(from: columnExit(view.frame, in: container))
+        }
+    }
+
+    /// How far a column at a side moves to be out of sight.
+    @nonobjc private func columnExit(_ frame: CGRect, in container: UIView) -> CGPoint {
+        CGPoint(x: frame.midX < container.bounds.midX ? -frame.maxX : container.bounds.maxX - frame.minX, y: 0)
     }
 
     /// Places the visible columns' views side by side, collapsing below a regular width.

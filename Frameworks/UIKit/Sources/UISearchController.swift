@@ -124,10 +124,14 @@ extension UISearchController {
     @objc var scopeBarActivation: UISearchController.ScopeBarActivation = .manual
 
     /// The suggestions offered under the search bar.
-    @objc var searchSuggestions: [any UISearchSuggestion]?
+    @objc var searchSuggestions: [any UISearchSuggestion]? {
+        didSet { showSuggestions() }
+    }
 
     /// Whether suggestions are left out when the search bar is stacked.
-    @objc var ignoresSearchSuggestionsForSearchBarPlacementStacked = false
+    @objc var ignoresSearchSuggestionsForSearchBarPlacementStacked = false {
+        didSet { showSuggestions() }
+    }
 }
 
 extension UISearchController {

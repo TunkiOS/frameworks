@@ -9,6 +9,8 @@ import CoreGraphics
 final class SearchPresentationView: UIView {
     /// Hears a touch of the dimmed content.
     var dimTapped: (() -> Void)?
+    /// The list of suggestions, while it shows.
+    var suggestions: SearchSuggestionList?
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let hit = super.hitTest(point, with: event)
@@ -49,7 +51,8 @@ extension UISearchController {
             results.didMove(toParent: self)
         }
         showResults()
-        (presenter.navigationController)?.layoutBars()
+        showSuggestions()
+        presenter.navigationController?.layoutBarsForSearch(over: view, showing: true)
         beginAppearance(true)
         endAppearance(true)
         state.beingPresented = false
@@ -64,7 +67,8 @@ extension UISearchController {
             results.viewIfLoaded?.removeFromSuperview()
             results.removeFromParent()
         }
-        presenter.navigationController?.layoutBars()
+        showSuggestions()
+        presenter.navigationController?.layoutBarsForSearch(over: view, showing: false)
     }
 
     /// Whether the presenting controller's navigation item has this search controller.
@@ -77,5 +81,20 @@ extension UISearchController {
         let dims = obscuresBackgroundDuringPresentation && !(showsSearchResultsController && results != nil)
         content.backgroundColor = dims ? UIColor(white: 0, alpha: 0.2) : nil
         content.dimTapped = dims ? { [weak self] in self?.isActive = false } : nil
+    }
+}
+
+extension UINavigationController {
+    /// Lays the bars out for a search that starts or ends: the bar takes its new height, and what the search shows
+    /// fades in.
+    @nonobjc func layoutBarsForSearch(over content: UIView, showing: Bool) {
+        guard isViewAppeared, UIView.areAnimationsEnabled else { return layoutBars() }
+        UIView.animate(withDuration: UIView.slideDuration) {
+            self.layoutBars()
+            self.navigationBar.layoutIfNeeded()
+        }
+        guard showing else { return }
+        UIView.performWithoutAnimation { content.alpha = 0 }
+        UIView.animate(withDuration: UIView.slideDuration) { content.alpha = 1 }
     }
 }

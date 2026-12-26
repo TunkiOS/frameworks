@@ -71,7 +71,9 @@ extension UIContextMenuInteraction {
         guard let delegate, let configuration = delegate.contextMenuInteraction(self, configurationForMenuAtLocation: location) else {
             return false
         }
-        let made = configuration.configurationRecord.actionProvider?([])
+        let made = configuration.configurationRecord.actionProvider.flatMap { provider in
+            provider(interactionRecord.view.map { UIMenuSystem.suggestedActions(from: firstResponder(in: $0)) } ?? [])
+        }
         let menu = made ?? UIMenu(_compatTitle: "", image: nil, identifier: nil, options: [], children: [])
         let shown = ContextMenuInteractionRecord.Shown(configuration: configuration, location: location, menu: menu)
         interactionRecord.shown = shown
@@ -98,7 +100,8 @@ extension UIContextMenuInteraction {
             if !previews.isEmpty { setting.previews = previews.compactMap { MenuPreviewView($0, in: window) } }
             else if own == nil { setting.previews = [MenuPreviewView(UITargetedPreview(view: view), in: window)].compactMap { $0 } }
         }
-        let others = configuration.secondaryItemIdentifiers.count
+        let others = max(configuration.secondaryItemIdentifiers.count, (delegate as? ListContextMenus).map { $0.itemCount - 1 } ?? 0)
+        if #available(iOS 27.0, macCatalyst 27.0, *) { setting.allowsTypeSelect = configuration.allowsTypeSelect }
         setting.badge = configuration.badgeCount != Int.max ? configuration.badgeCount : others > 0 ? others + 1 : nil
         let presentation = MenuPresentation(menu: menu, setting: setting, responder: firstResponder(in: view), sender: own ?? view)
         presentation.dismiss = { [weak self] in self?.dismissMenu() }
@@ -123,6 +126,7 @@ extension UIContextMenuInteraction {
     /// that names the configuration only.
     @nonobjc final func targetedPreviews(for configuration: UIContextMenuConfiguration, highlighting: Bool) -> [UITargetedPreview] {
         guard let delegate else { return [] }
+        if let list = delegate as? ListContextMenus { return list.previews(configuration, highlighting: highlighting) }
         let others = configuration.secondaryItemIdentifiers.compactMap { $0.base as? any NSCopying }
         let newer = highlighting ? #selector(UIContextMenuInteractionDelegate.contextMenuInteraction(_:configuration:highlightPreviewForItemWithIdentifier:))
                                  : #selector(UIContextMenuInteractionDelegate.contextMenuInteraction(_:configuration:dismissalPreviewForItemWithIdentifier:))

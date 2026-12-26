@@ -124,6 +124,13 @@ enum FocusMovement {
         system.moveOn(around.compactMap { ($0 as? any UIFocusEnvironment).map { WeakFocusEnvironment($0) } })
     }
 
+    /// Notes that a view stays in place but is disabled, transparent or takes no interaction any more. If the focused
+    /// item can no longer have focus for it, focus moves on as for one that left.
+    static func becameUnavailable(_ view: UIView) {
+        guard isFocused(inside: view), let focused = view.window?.windowScene?.focusSystem?.focusedItem, !isAvailable(focused) else { return }
+        leaving(view)
+    }
+
     /// Moves focus on from an item that went away. When there is nowhere to go, the next controller to appear is asked.
     static func moveOn(around environments: [WeakFocusEnvironment], in system: UIFocusSystem) {
         if let focused = system.focusedItem {

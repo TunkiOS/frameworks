@@ -136,11 +136,11 @@ extension UINavigationController {
         get { nav.barHidden }
         set { setNavigationBarHidden(newValue, animated: false) }
     }
-    /// Hides or shows the bar; nothing animates.
+    /// Hides or shows the bar, which slides over the top edge when it is to be animated.
     @objc(setNavigationBarHidden:animated:) func setNavigationBarHidden(_ hidden: Bool, animated: Bool) {
+        let bar = navigationBar, slides = animated && hidden != nav.barHidden
         nav.barHidden = hidden
-        navigationBar.isHidden = hidden
-        layoutBars()
+        slideBar(bar, hidden: hidden, animated: slides, away: -(bar.frame.maxY > 0 ? bar.frame.maxY : BarSizes.toolbar))
     }
 
     /// Whether the toolbar is meant to be hidden; it is at first.
@@ -150,11 +150,11 @@ extension UINavigationController {
         get { nav.toolbarHidden }
         set { setToolbarHidden(newValue, animated: false) }
     }
-    /// Hides or shows the toolbar; nothing animates.
+    /// Hides or shows the toolbar, which slides over the bottom edge when it is to be animated.
     @objc(setToolbarHidden:animated:) func setToolbarHidden(_ hidden: Bool, animated: Bool) {
+        let toolbar = self.toolbar!, slides = animated && hidden != nav.toolbarHidden
         nav.toolbarHidden = hidden
-        toolbar.isHidden = hidden
-        layoutBars()
+        slideBar(toolbar, hidden: hidden, animated: slides, away: BarSizes.toolbar + (viewIfLoaded?.safeAreaInsets.bottom ?? 0))
     }
 
     /// The bar along the top, made on first use with this controller as its delegate.
@@ -254,6 +254,36 @@ extension UINavigationController {
 }
 
 extension UINavigationController {
+    /// Starts a pop that a finger takes along. A pop the delegate animates in its own way does not follow it.
+    @nonobjc fileprivate func dragPop() {
+        guard nav.transition == nil, nav.stack.count > 1, isViewAppeared else { return }
+        let old = nav.stack, top = nav.stack.removeLast()
+        top.willMove(toParent: nil)
+        stackChanged(from: old, leaving: [top], animated: true, dragged: true)
+    }
+
+    /// Has the bar, which is as high as it should be, grow or shrink to that from where it was.
+    @nonobjc fileprivate func resizeBar(from old: CGRect) {
+        let bar = navigationBar, new = bar.frame
+        guard old.height > 0, old != new else { return }
+        UIView.performWithoutAnimation { bar.frame = old }
+        UIView.animate(withDuration: NavigationSlide.duration) { bar.frame = new }
+    }
+
+    /// Hides or shows a bar and lays the content out for it. A bar that slides moves by a distance out of the view,
+    /// or in from there; the content goes along.
+    @nonobjc fileprivate func slideBar(_ bar: UIView, hidden: Bool, animated: Bool, away distance: CGFloat) {
+        guard animated, isViewAppeared, UIView.areAnimationsEnabled else {
+            bar.isHidden = hidden
+            return layoutBars()
+        }
+        let duration = UINavigationController.hideShowBarDuration, away = CGPoint(x: 0, y: distance)
+        if hidden { bar.slideOutPicture(by: away, duration: duration) }
+        bar.isHidden = hidden
+        UIView.animate(withDuration: duration) { self.layoutBars() }
+        if !hidden { bar.slideIn(from: away, duration: duration) }
+    }
+
     /// Finishes the move of controllers that left the stack: out of the children, which tells them, and
     /// out of the view if they were still in it.
     @nonobjc fileprivate func finishLeaving(_ leaving: [UIViewController]) {
@@ -315,25 +345,33 @@ extension UINavigationController {
         }
     }
 
-    /// Shows a new stack: with the animation the delegate gives, if any, for a change it is asked to animate on
-    /// screen, else at once. Controllers that left the stack are let go once their views are.
-    @nonobjc fileprivate func stackChanged(from old: [UIViewController], leaving: [UIViewController], animated: Bool) {
+    /// Shows a new stack: for a change it is asked to animate on screen with the animation the delegate gives, or else
+    /// by sliding, on its own or as a finger takes it along; other changes at once. Controllers that left the stack are let go once their views are.
+    @nonobjc fileprivate func stackChanged(from old: [UIViewController], leaving: [UIViewController], animated: Bool, dragged: Bool = false) {
+        // The bar takes the height for its new items as it gets them.
+        let before = nav.bar?.frame ?? .zero
         syncBars(animated: animated)
-        guard animated, isViewAppeared, let container = viewIfLoaded, let shown = nav.displayed, let top = nav.stack.last, shown !== top,
-              let animator = delegate?.navigationController?(self, animationControllerFor: old.contains { $0 === top } ? .pop : .push,
-                                                             from: shown, to: top) else {
+        guard animated, isViewAppeared, let container = viewIfLoaded, let shown = nav.displayed, let top = nav.stack.last, shown !== top, UIView.areAnimationsEnabled else {
             updateDisplay(animated: animated)
             finishLeaving(leaving)
             nav.stackChanged?()
             return
         }
-        let interaction = delegate?.navigationController?(self, interactionControllerForAnimationController: animator)
+        let isPop = old.contains { $0 === top }
+        let given = delegate?.navigationController?(self, animationControllerFor: isPop ? .pop : .push, from: shown, to: top)
+        let slide = given == nil ? NavigationSlideAnimator(isPop: isPop, in: container) { [nav] in nav.following.contentFrame } : nil
+        guard let animator: any UIViewControllerAnimatedTransitioning = given ?? slide else { return }
+        let interaction: (any UIViewControllerInteractiveTransitioning)? = if let slide { dragged ? slide : nil } else {
+            delegate?.navigationController?(self, interactionControllerForAnimationController: animator)
+        }
+        nav.dragged = dragged ? slide : nil
         let transition = ContainerTransition(from: shown, to: top, in: container, animator: animator)
         nav.transition = transition
         shown.beginDisappearance(true)
         top.beginAppearance(true)
         delegate?.navigationController?(self, willShow: top, animated: true)
         install(top)
+        resizeBar(from: before)
         transition.run(interaction) { [weak self] completed in
             self?.transitionEnded(from: shown, to: top, completed: completed, old: old, leaving: leaving)
         }
@@ -497,8 +535,21 @@ extension UINavigationController: UINavigationBarDelegate {
     return made as? View ?? fallback.init(frame: .zero)
 }
 
+/// A pan from the edge its view's layout starts at, unless a program chooses other edges. The direction is asked for
+/// at each touch, as it can change while the view is on screen.
+final class LeadingEdgePanGestureRecognizer: UIScreenEdgePanGestureRecognizer {
+    override var edges: UIRectEdge {
+        get {
+            let chosen = super.edges
+            guard chosen.isEmpty else { return chosen }
+            return view?.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .right : .left
+        }
+        set { super.edges = newValue }
+    }
+}
+
 /// The gestures of a navigation controller and the object they call.
-final class NavigationGestures: NSObject {
+final class NavigationGestures: NSObject, UIGestureRecognizerDelegate {
     weak var owner: UINavigationController?
     var pop: UIScreenEdgePanGestureRecognizer!
     var contentPop: UIPanGestureRecognizer!
@@ -508,17 +559,34 @@ final class NavigationGestures: NSObject {
     @MainActor init(owner: UINavigationController) {
         self.owner = owner
         super.init()
-        pop = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(popEnded(_:)))
-        pop.edges = .left
-        contentPop = UIPanGestureRecognizer(target: self, action: #selector(popEnded(_:)))
+        pop = LeadingEdgePanGestureRecognizer(target: self, action: #selector(popped(_:)))
+        contentPop = UIPanGestureRecognizer(target: self, action: #selector(popped(_:)))
+        contentPop.delegate = self
         swipe = UIPanGestureRecognizer(target: self, action: #selector(swiped(_:)))
         tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
     }
 
-    /// Pops when a pop gesture ends.
-    @MainActor @objc func popEnded(_ gesture: UIGestureRecognizer) {
-        guard gesture.state == .ended else { return }
-        _ = owner?._compatInteractivePop()
+    /// A pan over the content pops only when it goes towards the trailing edge, and with something to pop.
+    @MainActor func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard let owner, let view = owner.viewIfLoaded, owner.nav.stack.count > 1, owner.nav.transition == nil else { return false }
+        let way = contentPop.translation(in: view), forwards = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -way.x : way.x
+        return forwards > abs(way.y)
+    }
+
+    /// Takes a pop along with the finger, and lets it go on or back where that lifts.
+    @MainActor @objc func popped(_ gesture: UIPanGestureRecognizer) {
+        guard let owner, let view = owner.viewIfLoaded else { return }
+        let moved = gesture.translation(in: view).x
+        switch gesture.state {
+        case .began:
+            owner.dragPop()
+            owner.nav.dragged?.update(moved: moved)
+        case .changed: owner.nav.dragged?.update(moved: moved)
+        case .ended, .cancelled:
+            owner.nav.dragged?.end(moved: moved, velocity: gesture.velocity(in: view).x, cancelled: gesture.state == .cancelled)
+            owner.nav.dragged = nil
+        default: break
+        }
     }
 
     /// Hides the bars on a swipe up and shows them on a swipe down.
@@ -584,8 +652,10 @@ final class NavigationRecord {
     var hidesOnTap = false
     /// Hears that the stack changed and what it shows follows, for the tab bar controller whose More list this is.
     var stackChanged: (() -> Void)?
-    /// The change the delegate is animating.
+    /// The change that is being animated.
     var transition: ContainerTransition?
+    /// The pop a finger takes along.
+    var dragged: NavigationSlideAnimator?
     /// How the bars follow the content (see NavigationBarFollowing.swift).
     let following = NavigationBarFollowing()
 }

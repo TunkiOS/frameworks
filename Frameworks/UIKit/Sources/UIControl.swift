@@ -45,6 +45,7 @@ extension UIControl {
             controlRecord.flags.isEnabled = newValue
             setNeedsDisplay()
             controlRecord.stateDidChange?()
+            if !newValue { FocusMovement.becameUnavailable(self) }
         }
     }
 

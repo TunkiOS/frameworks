@@ -57,24 +57,24 @@ private nonisolated(unsafe) var largeContentKey: UInt8 = 0
 @objc @implementation
 extension UILargeContentViewerInteraction {
     @nonobjc final weak var interactionView: UIView?
-    @nonobjc final let press = UILongPressGestureRecognizer()
+    @nonobjc final private(set) lazy var press = LargeContentRecognizer(self)
 
     /// An interaction with the delegate.
     @objc(initWithDelegate:) init(delegate: (any UILargeContentViewerInteractionDelegate)?) {
         self.delegate = delegate
         super.init()
-        press.isEnabled = false
     }
 
     /// The object that finds items.
     @objc private(set) weak var delegate: (any UILargeContentViewerInteractionDelegate)?
 
-    /// The long press other recognizers can wait on. It stays off, since the
-    /// large content viewer setting is off here.
+    /// The long press other recognizers can wait on. It takes touches only where the view's traits have an
+    /// accessibility text size.
     @objc var gestureRecognizerForExclusionRelationship: UIGestureRecognizer { press }
 
     /// QUIRK: large content viewing reports off outside the accessibility
-    /// text sizes, which this system does not have; observed through
+    /// text sizes, which the program's own setting never is here; a trait
+    /// override of a view does not count. Observed through
     /// +[UILargeContentViewerInteraction isEnabled] on Mac Catalyst 27.0,
     /// pinned by runInteractionTests.
     @objc(enabled) class var isEnabled: Bool { @objc(isEnabled) get { false } }

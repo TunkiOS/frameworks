@@ -3,7 +3,7 @@ import CoreGraphics
 
 @objc @implementation
 extension UIRotationGestureRecognizer {
-    @nonobjc private let turn = RotationRecord()
+    @nonobjc fileprivate final let turn = RotationRecord()
 
     /// The angle the first two fingers have turned through, in radians, clockwise on screen being positive.
     @objc var rotation: CGFloat {
@@ -70,6 +70,12 @@ extension UIRotationGestureRecognizer {
 }
 
 extension UIRotationGestureRecognizer {
+    /// Goes on by an angle, as a trackpad's turn reports it.
+    @nonobjc func turn(by step: CGFloat, seconds: TimeInterval) {
+        turn.angle += step
+        if seconds > 0 { turn.velocity = step / CGFloat(seconds) }
+    }
+
     /// The direction from the first touch to the second, in radians, in window points.
     @nonobjc fileprivate var currentDirection: CGFloat? {
         guard record.touches.count >= 2 else { return nil }

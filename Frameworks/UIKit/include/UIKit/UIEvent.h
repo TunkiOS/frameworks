@@ -73,9 +73,9 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 /// Makes an empty touch event at time zero.
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 
-/// The kind of event; always touches here for now.
+/// The kind of event.
 @property (nonatomic, readonly) UIEventType type API_AVAILABLE(ios(3.0), macCatalyst(13.1));
-/// The finer kind; always none here for now.
+/// Which motion or remote control button the event is; none for the other kinds.
 @property (nonatomic, readonly) UIEventSubtype subtype API_AVAILABLE(ios(3.0), macCatalyst(13.1));
 /// Seconds since the system started, as `NSProcessInfo.systemUptime` counts.
 @property (nonatomic, readonly) NSTimeInterval timestamp API_AVAILABLE(ios(2.0), macCatalyst(13.1));
@@ -118,6 +118,19 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
                                          discrete:(BOOL)discrete
                                             phase:(UITouchPhase)phase
                                         timestamp:(NSTimeInterval)timestamp;
+/// Makes a step of a trackpad's pinch and turn at a window location. The scale
+/// is the factor the size changes by in this step, and the rotation the angle
+/// turned in it, in radians, clockwise being positive.
++ (UIEvent *)_compatTransformEventWithWindowLocation:(CGPoint)location
+                                               scale:(CGFloat)scale
+                                            rotation:(CGFloat)rotation
+                                               phase:(UITouchPhase)phase
+                                           timestamp:(NSTimeInterval)timestamp;
+/// Makes an event of a motion, a shake, that began, ended or was cancelled, as
+/// the phase says.
++ (UIEvent *)_compatMotionEventWithSubtype:(UIEventSubtype)subtype phase:(UITouchPhase)phase timestamp:(NSTimeInterval)timestamp;
+/// Makes an event of a button of a remote control or a headset.
++ (UIEvent *)_compatRemoteControlEventWithSubtype:(UIEventSubtype)subtype timestamp:(NSTimeInterval)timestamp;
 /// Makes an event that corrects estimated properties of touches sent before.
 + (UIEvent *)_compatEstimationUpdateEventWithTouches:(NSSet<UITouch *> *)touches timestamp:(NSTimeInterval)timestamp;
 /// Sets the modifier keys and pointer buttons held.

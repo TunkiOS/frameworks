@@ -293,6 +293,15 @@ func runListFocusTests() {
     turn()
     check(focusedRow() == 2, "focus moves on from a view that is hidden: \(String(describing: system.focusedItem))")
     field.isHidden = false
+    for (what, change) in [("disabled", { field.isEnabled = !$0 }), ("transparent", { field.alpha = $0 ? 0 : 1 }),
+                           ("out of reach", { field.isUserInteractionEnabled = !$0 })] as [(String, (Bool) -> Void)] {
+        focus(field)
+        check(field.isFocused, "the field has focus before it is \(what)")
+        change(true)
+        turn()
+        check(focusedRow() == 2, "focus moves on from a view that is \(what): \(String(describing: system.focusedItem))")
+        change(false)
+    }
 
     // A controller presented over the table, and back.
     let sheet = UIViewController()
