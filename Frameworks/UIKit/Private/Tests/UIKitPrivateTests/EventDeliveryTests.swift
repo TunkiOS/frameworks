@@ -115,3 +115,11 @@ private func candidate(_ id: String, _ x: CGFloat, _ y: CGFloat, _ width: CGFloa
     scroll.move(by: CGPoint(x: 4, y: -20), at: 1.5)
     #expect(scroll.translation == CGPoint(x: 4, y: -30) && scroll.velocity == CGPoint(x: 8, y: -40))
 }
+
+@Test func returnAndSpaceAreKeysOfTheirOwn() {
+    func stroke(_ usage: Int, _ modifiers: Int = 0) -> KeyStroke { KeyStroke(usage: usage, characters: "", plain: "", modifiers: modifiers) }
+    #expect(stroke(0x28).isReturn && stroke(0x58).isReturn && !stroke(0x2C).isReturn)
+    #expect(stroke(0x2C).isSpace && !stroke(0x28).isSpace)
+    #expect(stroke(0x28).isPlain && stroke(0x58, KeyStroke.numericPad | KeyStroke.alphaShift).isPlain)
+    #expect(!stroke(0x28, KeyStroke.shift).isPlain && !stroke(0x28, KeyStroke.command).isPlain)
+}
