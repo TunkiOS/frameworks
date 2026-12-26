@@ -45,18 +45,10 @@ private func segment(_ view: OpaquePointer?, _ number: UInt32) -> Segments.Segme
 @c(HISegmentedViewCreate)
 public func createSegmentedView(_ bounds: UnsafePointer<HIRect>?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
     guard let output else { return parameterError }
-    _ = Controls.setUp
     _ = SegmentedViews.setUp
-    guard let object = makeToolboxObject(classIdentifier: "com.apple.HIView") else { return memoryFullError }
-    let model = ControlModel(address: object.address, window: 0, control: GraphiteControls.Control(kind: .segmented, bounds: .zero))
-    model.control.hide()
-    ControlRegistry.shared.addOutsideWindows(model)
-    SegmentedViews.models[object.address] = model
-    if let bounds = bounds?.pointee {
-        ControlRegistry.shared.setFrame(ViewRect(x: Double(bounds.origin.x), y: Double(bounds.origin.y),
-                                                 width: Double(bounds.size.width), height: Double(bounds.size.height)), of: model)
-    }
-    output.pointee = OpaquePointer(bitPattern: object.address)
+    guard let model = makeHiddenView(.segmented, frame: bounds) else { return memoryFullError }
+    SegmentedViews.models[model.address] = model
+    output.pointee = OpaquePointer(bitPattern: model.address)
     return noError
 }
 
