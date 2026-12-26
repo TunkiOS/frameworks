@@ -136,8 +136,9 @@ extension UITextField {
     }
 
     /// The text's color.
+    /// QUIRK: that of the first character while the field has text given with attributes; observed as for `font`.
     @objc var textColor: UIColor? {
-        get { field.textColor }
+        get { givenAttribute(.foregroundColor) ?? field.textColor }
         set {
             field.textColor = newValue
             field.keepsTextColor = newValue != nil
@@ -147,8 +148,9 @@ extension UITextField {
 
     /// The text's font; setting nil goes back to the system font at 17 points.
     /// QUIRK: while the font is shrunk to fit the field, this is the shrunk font; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTruncationTests.
+    /// QUIRK: while the field has text given with attributes, this is the font of its first character; the default attributes keep the field's own, and so does text set after it. Observed through the public API on Mac Catalyst 27.0, pinned by TextFieldLineTests.
     @objc var font: UIFont? {
-        get { field.shrunkFont ?? field.font }
+        get { field.shrunkFont ?? givenAttribute(.font) ?? field.font }
         set {
             let given = newValue ?? .systemFont(ofSize: 17)
             var changes = font != given
@@ -176,6 +178,11 @@ extension UITextField {
             }
             setNeedsDisplay()
         }
+    }
+
+    /// An attribute of the first character of text that was given with attributes.
+    @nonobjc final func givenAttribute<Value>(_ key: NSAttributedString.Key) -> Value? {
+        field.givenAttributed && field.content.length > 0 ? field.content.attribute(key, at: 0, effectiveRange: nil) as? Value : nil
     }
 
     /// The paragraph style the text carries, if it has one.
@@ -507,9 +514,16 @@ extension UITextField {
         }
         let placeholder = field.placeholder.flatMap { $0.length > 0 ? (width: Double(SingleLineText($0).width), line: tallestLine(of: $0).height) : nil }
         return TextFieldLayout.Content(
-            textWidth: text.length > 0 ? Double(SingleLineText(text).width) : nil, isPlain: plain, line: line.height, uniform: uniform, placeholder: placeholder,
-            space: Double(SingleLineText(NSAttributedString(string: " ", attributes: [.font: field.font])).width), isSecure: secure, isShrunk: shrunk != nil)
+            textWidth: text.length > 0 ? widestLine(of: text) : nil, isPlain: plain, line: line.height, uniform: uniform, placeholder: placeholder,
+            space: Double(SingleLineText(NSAttributedString(string: " ", attributes: [.font: field.font])).width), isSecure: secure, isShrunk: shrunk != nil, lines: lines(of: text).count)
     }
+
+    /// The text of each line the field sets (`TextFieldLayout.lines(of:)`).
+    @nonobjc final func lines(of text: NSAttributedString) -> [NSAttributedString] {
+        TextFieldLayout.lines(of: Array(text.string.utf16)).map { text.attributedSubstring(from: NSRange(location: $0.lowerBound, length: $0.count)) }
+    }
+
+    @nonobjc final func widestLine(of text: NSAttributedString) -> Double { lines(of: text).map { Double(SingleLineText($0).width) }.max() ?? 0 }
 
     /// The width and the line of text of several fonts, set in the first of them at the size `TextFieldLayout.uniformSize`
     /// gives; nil for text of one font.
@@ -523,7 +537,7 @@ extension UITextField {
         guard let first = fonts.first, fonts.contains(where: { $0 != first }) else { return nil }
         let size = TextFieldLayout.uniformSize(runs: runs, fieldSize: Double(field.font.pointSize), isDefaultFont: field.font == .systemFont(ofSize: 17))
         let font = first.withSize(CGFloat(size))
-        return (Double(SingleLineText(NSAttributedString(string: text.string, attributes: [.font: font])).width), font.drawnLine.height)
+        return (widestLine(of: NSAttributedString(string: text.string, attributes: [.font: font])), font.drawnLine.height)
     }
 
     /// The tallest rise and the deepest fall of the fonts text names, the field's font standing in where it names none.
@@ -850,12 +864,31 @@ extension UITextField {
     /// The writing direction is not kept; text runs left to right.
     @objc(setBaseWritingDirection:forRange:) func setBaseWritingDirection(_ writingDirection: NSWritingDirection, for range: UITextRange) {}
 
-    /// The rectangle of a range on the field's line.
+    /// A span's parts on each line, from left to right: several where characters next to each other in the text are apart
+    /// on it. A line it goes on after reaches to the end of the field.
+    /// QUIRK: the edges are on whole pixels, and the first line's part starts a point higher than the line and the last
+    /// one's ends half a point lower. Observed with `selectionRects(for:)` on Mac Catalyst 27.0, pinned by TextFieldLineTests.
+    @nonobjc final func rects(of span: TextSpan) -> [CGRect] {
+        let lines = lineGeometry().filter { $0.range.upperBound >= span.location && $0.range.lowerBound < max(span.end, span.location + 1) }
+        let edge = (field.editing ? editingRect(forBounds: bounds) : textRect(forBounds: bounds)).maxX
+        let scale = pixelScale
+        func onPixels(_ value: CGFloat) -> CGFloat { (value * scale).rounded() / scale }
+        return lines.enumerated().flatMap { number, line -> [CGRect] in
+            guard !span.isEmpty else { return [CGRect(x: line.x(at: span.location), y: line.origin.y, width: 0, height: line.height)] }
+            var parts = line.parts(from: span.location, to: min(span.end, line.range.upperBound))
+            if span.end > line.range.upperBound {
+                let start = parts.last?.right ?? line.x(at: span.location)
+                parts = TextFragment.joined(parts + [(start, max(edge, start))])
+            }
+            let top = onPixels(line.origin.y) - (number == 0 ? 1 : 0), bottom = onPixels(line.origin.y + line.height) + (number == lines.count - 1 ? 0.5 : 0)
+            return parts.map { CGRect(x: onPixels($0.left), y: top, width: onPixels($0.right) - onPixels($0.left), height: bottom - top) }
+        }
+    }
+
+    /// The rectangle of a range on the first of the field's lines it is on.
     @objc(firstRectForRange:) func firstRect(for range: UITextRange) -> CGRect {
         guard let span = input.span(range) else { return .null }
-        let (line, origin, height) = lineGeometry()
-        let start = origin.x + line.x(at: span.location), end = origin.x + line.x(at: span.end)
-        return CGRect(x: start, y: origin.y, width: end - start, height: height)
+        return rects(of: span).first ?? .null
     }
 
     /// A bar a point wide at a position, a little higher than the line of drawn text (`CaretGeometry`).
@@ -864,21 +897,24 @@ extension UITextField {
     /// Without text it is 21.5 high whatever the font. Observed with `caretRect(for:)` for 133 fonts and sizes on Mac
     /// Catalyst 27.0, pinned by TextLayoutMetricsTests.
     @objc(caretRectForPosition:) func caretRect(for position: UITextPosition) -> CGRect {
-        let (line, origin, _) = lineGeometry()
+        let offset = input.offset(position) ?? 0
+        guard let line = line(at: offset) else { return .null }
         let height = field.content.length > 0 ? tallestLine(of: field.content).height : TextFieldLayout.emptyHeight - 1.5
-        return CaretGeometry.rect(x: Double(origin.x + line.x(at: input.offset(position) ?? 0)), lineTop: Double(origin.y), lineHeight: height, scale: pixelScale)
+        return CaretGeometry.rect(x: Double(line.x(at: offset)), lineTop: Double(line.origin.y), lineHeight: height, scale: pixelScale)
     }
 
-    /// The rectangle of a range, as one selection rectangle.
+    /// The rectangles of a range, one for each line.
     @objc(selectionRectsForRange:) func selectionRects(for range: UITextRange) -> [UITextSelectionRect] {
-        let rect = firstRect(for: range)
-        return rect.isNull ? [] : [TextSelectionBox(rect, holdsStart: true, holdsEnd: true)]
+        guard let span = input.span(range) else { return [] }
+        let rects = rects(of: span)
+        return rects.enumerated().map { TextSelectionBox($1, holdsStart: $0 == 0, holdsEnd: $0 == rects.count - 1) }
     }
 
     /// The edge between characters nearest a point.
+    /// QUIRK: in a field with several lines this is one on the first line at any height; observed on Mac Catalyst 27.0,
+    /// pinned by TextFieldLineTests.
     @objc(closestPositionToPoint:) func closestPosition(to point: CGPoint) -> UITextPosition? {
-        let (line, origin, _) = lineGeometry()
-        return TextOffsetPosition(min(line.offset(at: point.x - origin.x), input.editing.length))
+        TextOffsetPosition(min(lineGeometry().first?.offset(at: point.x) ?? 0, input.editing.length))
     }
 
     /// The edge nearest a point, kept within a range.
@@ -989,7 +1025,7 @@ extension UITextField {
 
     /// The attributes the placeholder takes where it has none.
     @nonobjc final func placeholderAttributes() -> [NSAttributedString.Key: Any] {
-        [.foregroundColor: UIColor(white: 0, alpha: 0.3), .paragraphStyle: paragraphStyle(), .font: field.font]
+        [.foregroundColor: UIColor(white: 0, alpha: 0.3), .paragraphStyle: paragraphStyle(), .font: givenAttribute(.font) ?? field.font]
     }
 
     /// Sets an attribute over the whole text.
@@ -1078,7 +1114,7 @@ extension UITextField {
         let room = Double(textRect(forBounds: bounds).width)
         let plain = !field.givenAttributed
         let secure = input.traits.secure
-        func measured(_ text: NSAttributedString) -> Double { Double(SingleLineText(secure ? discs(for: text) : text).width) }
+        func measured(_ text: NSAttributedString) -> Double { secure ? Double(SingleLineText(discs(for: text)).width) : widestLine(of: text) }
         func sized(_ size: Double) -> NSAttributedString {
             let copy = NSMutableAttributedString(attributedString: source)
             copy.addAttribute(.font, value: base.withSize(CGFloat(size)), range: NSRange(location: 0, length: copy.length))
@@ -1107,19 +1143,23 @@ extension UITextField {
     }
 
     /// The discs drawn in place of secure text.
-    /// QUIRK: a secure field draws a disc for each UTF-16 unit of its text, the two halves of an emoji and a combining mark included, running left to right whatever the text. Each disc keeps the attributes of the character it hides, its color and kerning among them, and is the system font's U+2981 at the size of that character's font, whatever that font is (where the line of discs lies from top to bottom does follow the font: see `drawLine`): after text in Menlo, Helvetica, Times New Roman or Courier the discs are 8.94 points apart at 14 points and 17.31 at 28 (`LineTruncation.secureDiscPitch`), so three red letters at 14 points before three blue ones at 28 give small red discs and large blue ones. Observed by drawing fields into a bitmap on Mac Catalyst 27.0, pinned by TextFieldTruncationTests and LineTruncationTests.
+    /// QUIRK: a secure field draws a disc for each UTF-16 unit of its text, the two halves of an emoji and a combining mark included, running left to right whatever the text. Each disc keeps the attributes of the character it hides, its color and kerning among them, and is the system font's U+2981 at the size of that character's font, whatever that font is (where the line of discs lies from top to bottom does follow the font: see `drawLine`): after text in Menlo, Helvetica, Times New Roman or Courier the discs are 8.94 points apart at 14 points and 17.31 at 28 (`LineTruncation.secureDiscPitch`), so three red letters at 14 points before three blue ones at 28 give small red discs and large blue ones. In place of text in the system font itself stand that font's own U+F79A, in its weight: 7.24 points across at 17 where U+2981 is 4.7, and 8.35 in bold. Observed by drawing fields into a bitmap on Mac Catalyst 27.0, pinned by TextFieldTruncationTests and LineTruncationTests.
     @nonobjc final func discs(for text: NSAttributedString) -> NSAttributedString {
-        let disc = "\u{2981}"
         let result = NSMutableAttributedString()
         text.enumerateAttributes(in: NSRange(location: 0, length: text.length), options: []) { attributes, range, _ in
             var attributes = attributes
-            let size = (attributes[.font] as? UIFont)?.pointSize ?? field.font.pointSize
+            let hidden = attributes[.font] as? UIFont ?? field.font, size = hidden.pointSize
             let kern = (attributes[.kern] as? NSNumber)?.doubleValue ?? 0
-            attributes[.font] = UIFont.systemFont(ofSize: size)
+            let plain = UIFont.systemFont(ofSize: size)
+            var disc = "\u{2981}", unit: unichar = 0xF79A, glyph: CGGlyph = 0
+            if hidden.fontName.hasPrefix("."), CTFontGetGlyphsForCharacters(coreTextFont(hidden), &unit, &glyph, 1) { disc = "\u{F79A}" }
+            attributes[.font] = disc == "\u{2981}" ? plain : hidden
             attributes[.kern] = nil
             // The recorded distance is kept whatever width the font here gives the disc.
             let natural = SingleLineText(NSAttributedString(string: disc, attributes: attributes)).width
-            attributes[.kern] = NSNumber(value: kern + LineTruncation.secureDiscPitch(fontSize: Double(size)) - Double(natural))
+            // Bold discs are as much further apart as they are wider.
+            let regular = disc == "\u{2981}" ? natural : SingleLineText(NSAttributedString(string: disc, attributes: [.font: plain])).width
+            attributes[.kern] = NSNumber(value: kern + LineTruncation.secureDiscPitch(fontSize: Double(size)) - Double(regular))
             result.append(NSAttributedString(string: String(repeating: disc, count: range.length), attributes: attributes))
         }
         return result
@@ -1247,14 +1287,53 @@ extension UITextField {
         }
     }
 
-    /// The field's line, where it starts and how tall it is.
-    @nonobjc final func lineGeometry() -> (SingleLineText, CGPoint, CGFloat) {
+    /// One line of the field: the part of the text on it, where it starts and how tall it is.
+    struct Line {
+        var range: Range<Int>
+        var line: SingleLineText
+        var origin: CGPoint
+        var height: CGFloat
+
+        func x(at offset: Int) -> CGFloat { origin.x + line.x(at: min(max(offset, range.lowerBound), range.upperBound) - range.lowerBound) }
+        /// The parts of the line that characters of the text cover, from left to right.
+        func parts(from start: Int, to end: Int) -> [(left: CGFloat, right: CGFloat)] {
+            guard start < end else { return [] }
+            let first = max(start, range.lowerBound) - range.lowerBound, last = end - range.lowerBound
+            guard first < last else { return [] }
+            guard let places = TextFragment.characterEnds(of: line.line, rightToLeft: false) else { return [(x(at: start), x(at: end))] }
+            return TextFragment.joined((first..<last).compactMap { places[$0] }.map { (origin.x + $0.left, origin.x + $0.right) })
+        }
+
+        func offset(at x: CGFloat) -> Int { min(range.lowerBound + line.offset(at: x - origin.x), range.upperBound) }
+    }
+
+    /// The field's lines. The first is centered in the field, as the only one is, and the others go down from it.
+    @nonobjc final func lineGeometry() -> [Line] {
         let rect = field.editing ? editingRect(forBounds: bounds) : textRect(forBounds: bounds)
         // The insertion point and the edges a touch finds lie between the discs of a secure field.
-        let line = SingleLineText(input.traits.secure ? discs(for: field.content) : makingTokenRoom(in: field.content))
-        let height = field.font.lineHeight
-        let rightToLeft = ParagraphDirection.isRightToLeft(field.content.string.unicodeScalars)
-        return (line, CGPoint(x: alignedX(width: line.width, in: rect, rightToLeft: rightToLeft), y: rect.midY - height / 2), height)
+        let secure = input.traits.secure
+        let text = secure ? discs(for: field.content) : makingTokenRoom(in: field.content)
+        let ranges = secure ? [0..<text.length] : TextFieldLayout.lines(of: Array(text.string.utf16))
+        var top = rect.midY - field.font.lineHeight / 2
+        return ranges.map { range in
+            let part = text.attributedSubstring(from: NSRange(location: range.lowerBound, length: range.count)), line = SingleLineText(part)
+            // A secure field's discs run left to right, and are set where the text they hide would be.
+            let rightToLeft = ParagraphDirection.isRightToLeft((secure ? field.content.string : part.string).unicodeScalars)
+            let advance = lineAdvance(of: part)
+            defer { top += advance }
+            return Line(range: range, line: line, origin: CGPoint(x: alignedX(width: line.width, in: rect, rightToLeft: rightToLeft), y: top), height: advance)
+        }
+    }
+
+    /// The line an offset is on; between two lines, the first one's end.
+    @nonobjc final func line(at offset: Int) -> Line? {
+        let lines = lineGeometry()
+        return lines.first { offset <= $0.range.upperBound } ?? lines.last
+    }
+
+    /// How far a line of a field with several is from the next.
+    @nonobjc final func lineAdvance(of line: NSAttributedString) -> CGFloat {
+        CGFloat(line.length > 0 ? tallestLine(of: line).height : (field.shrunkFont ?? field.font).drawnLine.height)
     }
 
     /// Draws attributed text on one line, centered from top to bottom on a rectangle. A line wider than the rectangle
@@ -1272,7 +1351,7 @@ extension UITextField {
                                  hides: Bool = true) {
         if let dirty, dirty.isEmpty { return }
         let secure = hides && input.traits.secure
-        var shown = secure ? discs(for: text) : makingTokenRoom(in: text)
+        let shown = secure ? discs(for: text) : makingTokenRoom(in: text)
         // QUIRK: the line is centered as one of the height of its first character's font, whatever the field's font
         // and the fonts after it, and its baseline lies below that place's top by the ascent of the whole line: 28-point
         // letters after a 14-point one sit 8.5 points lower than 28-point letters alone. Observed by drawing fields
@@ -1298,6 +1377,20 @@ extension UITextField {
             height = CGFloat(LineTruncation.secureLineHeight(ascender: Double(hidden.ascender), descender: Double(hidden.descender)))
             top = CGFloat(LineTruncation.secureLineTop(middle: Double(rect.midY), height: Double(height), scale: Double(scale)))
         }
+        // QUIRK: text with a line break the field keeps in it stands on several lines (`TextFieldLayout.lines(of:)`): the
+        // first where the only one would, and each of the others the height of drawn text further down, cut and aligned
+        // by itself. Observed by drawing fields into a bitmap on Mac Catalyst 27.0, pinned by TextFieldLineTests.
+        let parts = secure ? [shown] : lines(of: shown)
+        let first = top
+        for part in parts {
+            drawLinePart(part, in: rect.offsetBy(dx: 0, dy: top - first), top: top, height: height, truncates: truncates, only: dirty)
+            if parts.count > 1 { top += lineAdvance(of: part) }
+        }
+    }
+
+    /// Draws one of the lines at a height, cut to the rectangle's width where `truncates` asks for it.
+    @nonobjc private final func drawLinePart(_ part: NSAttributedString, in rect: CGRect, top: CGFloat, height: CGFloat, truncates: Bool, only dirty: CGRect?) {
+        var shown = part
         let rightToLeft = ParagraphDirection.isRightToLeft(shown.string.unicodeScalars)
         if truncates, shown.length > 0 {
             // QUIRK: the line's paragraph style says what happens to a line too wide for the text rectangle, and a

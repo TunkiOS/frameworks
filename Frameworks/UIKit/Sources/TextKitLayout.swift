@@ -33,6 +33,10 @@ struct TextFragment {
     var inkEnd = 0
     /// The number of units at the end of the range that are a line break.
     var breakLength: Int
+    /// How far from its start the line's tab stops are measured.
+    var tabOffset: CGFloat = 0
+    /// Whether it is a strip left empty at the end of a container, its text not drawn.
+    var isEmptyStrip = false
     /// Whether the line ends inside a word, with a hyphen drawn after it that is no glyph of the text.
     var hyphenated = false
     /// The width the line is cut to with an ellipsis, and the end the ellipsis goes to.
@@ -102,6 +106,22 @@ struct TextFragment {
             (left, right) = (min(left, one.left), max(right, one.right))
         }
         return (left, right)
+    }
+
+    /// The parts of the line some of its characters cover, from left to right: several where they are of text that runs
+    /// both ways, one next to the other in the text and apart on the line.
+    func spans(of part: NSRange) -> [(left: CGFloat, right: CGFloat)] {
+        guard part.length > 0 else { return [] }
+        guard ends != nil, hasRightToLeftText else { return [span(of: part)] }
+        return TextFragment.joined((part.location..<NSMaxRange(part)).map { let one = ends(of: $0); return (one.left, one.right) })
+    }
+
+    /// Spans from left to right, those that touch made one, without the empty ones.
+    static func joined(_ spans: [(left: CGFloat, right: CGFloat)]) -> [(left: CGFloat, right: CGFloat)] {
+        spans.filter { $0.right > $0.left }.sorted { $0.left < $1.left }.reduce(into: []) { made, span in
+            guard let last = made.last, span.left <= last.right + 0.05 else { return made.append(span) }
+            made[made.count - 1].right = max(last.right, span.right)
+        }
     }
 
     /// The places of the characters of a line whose paragraph or some of whose text runs right to left, nil for any other.
@@ -184,7 +204,7 @@ struct TextFragment {
             ended.append(NSAttributedString(string: "-", attributes: ended.attributes(at: count - 1, effectiveRange: nil)))
             return CTLineCreateWithAttributedString(ended)
         }
-        let whole = CTTypesetterCreateLine(typesetter, CFRange(location: range.location, length: count))
+        let whole = CTTypesetterCreateLineWithOffset(typesetter, CFRange(location: range.location, length: count), Double(tabOffset))
         if let truncation { return TextFragment.cut(whole, to: truncation.width, truncation.kind, like: text, at: range.location) }
         if let justifiedWidth, let spread = CTLineCreateJustifiedLine(whole, 1, Double(justifiedWidth)) { return spread }
         return whole
@@ -217,6 +237,11 @@ final class TextLayoutResult {
     var laidOut = 0
     /// The rooms of the attachments.
     var attachments = TextAttachmentPlaces()
+    /// The control characters that do not do what Core Text has them do.
+    var controls = TextControls("", asking: nil)
+
+    /// Text prepared for Core Text, with the rooms of its attachments and its control characters as the delegate wants them.
+    func standing(in text: NSAttributedString) -> NSAttributedString { controls.standing(in: attachments.making(roomIn: text)) }
     /// The blocks of the text and where they are.
     var blocks: [NSTextBlock] = []
     var tables: [NSTextTable] = []
@@ -290,6 +315,19 @@ struct TextLayoutHooks {
         delegate?.layoutManager?(manager, paragraphSpacingAfterGlyphAt: UInt(index), withProposedLineFragmentRect: rect)
     }
 
+    /// What the delegate has control characters do, nil where it has no say.
+    var controlAction: ((Int, NSLayoutManager.ControlCharacterAction) -> NSLayoutManager.ControlCharacterAction?)? {
+        guard let delegate, delegate.responds(to: #selector(NSLayoutManagerDelegate.layoutManager(_:shouldUse:forControlCharacterAt:))) else { return nil }
+        return { [manager] in delegate.layoutManager?(manager, shouldUse: $1, forControlCharacterAt: UInt($0)) }
+    }
+
+    /// The width the delegate gives a control character at a point of a line.
+    /// QUIRK: only the width of the rectangle it answers counts, not its height nor its place, and the point leaves out the
+    /// container's padding; observed on Mac Catalyst 27.0, pinned by runControlCharacterTests.
+    func width(ofControl index: Int, in container: NSTextContainer, line: CGRect, at point: CGPoint) -> CGFloat {
+        delegate?.layoutManager?(manager, boundingBoxForControlGlyphAt: UInt(index), for: container, proposedLineFragment: line, glyphPosition: point, characterIndex: UInt(index)).width ?? 0
+    }
+
     func breaksByWord(before index: Int) -> Bool { delegate?.layoutManager?(manager, shouldBreakLineByWordBeforeCharacterAt: UInt(index)) ?? true }
 
     func hyphenates(before index: Int) -> Bool { delegate?.layoutManager?(manager, shouldBreakLineByHyphenatingBeforeCharacterAt: UInt(index)) ?? true }
@@ -316,8 +354,10 @@ final class TextLayoutPass {
 
     private let storage: NSTextStorage
     private let text: NSString
-    private let prepared: NSAttributedString
-    private let typesetter: CTTypesetter
+    /// The text prepared for Core Text, without the rooms that are asked for as the lines are laid.
+    private let base: NSAttributedString
+    private var prepared: NSAttributedString
+    private var typesetter: CTTypesetter
     private let containers: [NSTextContainer]
     private let hyphenation: (all: Bool, factor: Float)
     /// Whether the layout is TextKit 2's: a natural alignment goes by the way each paragraph's text runs, and the line spacing is
@@ -347,8 +387,11 @@ final class TextLayoutPass {
         self.isTextKit2 = isTextKit2
         self.hooks = hooks
         self.measure = measure
-        text = storage.string as NSString
-        prepared = result.attachments.making(roomIn: textKitPrepared(storage))
+        // TextKit 2 was not seen to ask, and has no next container for a form feed to go to.
+        result.controls = isTextKit2 ? TextControls("", asking: nil) : TextControls(storage.string as NSString, asking: hooks.controlAction)
+        base = result.attachments.making(roomIn: textKitPrepared(storage))
+        prepared = result.controls.standing(in: base)
+        text = prepared.string as NSString
         typesetter = CTTypesetterCreateWithAttributedString(prepared)
         var location = 0
         while location < text.length {
@@ -442,6 +485,10 @@ final class TextLayoutPass {
     /// QUIRK: what starts a container after the first has none of its style's spacing over it. The delegate's stands there, unless
     /// that spacing is what moved the line on. The first line of a container is in it even when it is taller. Observed on Mac
     /// Catalyst 27.0, pinned by runTextBlockLayoutTests and runLayoutDelegateTests.
+    ///
+    /// QUIRK: a line goes on to the next container where it does not fit with the line spacing and the paragraph spacing under
+    /// it: two lines 11 points high with 10 points under each go in a container 42 points high, and not in one of 41.9.
+    /// Observed with `lineFragmentRect(forGlyphAt:effectiveRange:)` on Mac Catalyst 27.0, pinned by runLineRoomTests.
     private func layLines(of number: Int) -> Bool {
         let paragraph = paragraphs[number]
         var from = paragraph.range.location
@@ -477,9 +524,41 @@ final class TextLayoutPass {
                 continue
             }
             movedBySpacing = false
-            from = layLine(of: number, from: from, x: place.minX, width: place.width, before: before)
+            guard let next = layLine(of: number, from: from, x: place.minX, width: place.width, before: before, inBlock: false) else {
+                guard nextContainer() else { return false }
+                continue
+            }
+            from = next
+            if endsContainer(before: from), !nextContainer() { return from == text.length }
         } while from < NSMaxRange(paragraph.range)
         return true
+    }
+
+    /// Whether the line that ends before a character ends the text of its container.
+    /// QUIRK: a container of no height, or one as high as a text view's, holds the text after a form feed on its next line;
+    /// observed on Mac Catalyst 27.0, pinned by runControlCharacterTests.
+    private func endsContainer(before character: Int) -> Bool {
+        let height = containers[index].size.height
+        return height > 0 && height < 1e7 && result.controls.containerBreaks.contains(character - 1)
+    }
+
+    /// Asks for the widths of the control characters that come on a line, one after the other as they are reached: what is on
+    /// the line before one says where it is, and whether it is on the line at all.
+    private func askWidths(from: Int, end: Int, room: CGFloat, breaks: Bool, _ line: CGRect, indent: CGFloat, tabs: CGFloat) {
+        var asked = result.controls.rooms.filter { $0 >= from && $0 < end }[...]
+        guard !asked.isEmpty else { return }
+        func set(_ width: CGFloat?, for character: Int) {
+            result.controls.widths[character] = width
+            prepared = result.controls.standing(in: base)
+            typesetter = CTTypesetterCreateWithAttributedString(prepared)
+        }
+        for character in asked { result.controls.widths[character] = nil }
+        while let character = asked.popFirst() {
+            set(nil, for: character)
+            if breaks, character > from, from + CTTypesetterSuggestLineBreakWithOffset(typesetter, from, Double(room), Double(tabs)) < character { return }
+            let before = character > from ? CGFloat(CTLineGetTypographicBounds(CTTypesetterCreateLineWithOffset(typesetter, CFRange(location: from, length: character - from), Double(tabs)), nil, nil, nil)) : 0
+            set(hooks.width(ofControl: character, in: containers[index], line: line, at: CGPoint(x: indent + before, y: line.minY)), for: character)
+        }
     }
 
     /// The spacing over a line: a paragraph's first line has what the delegate or the style asks for, and at the start of the text what is given.
@@ -490,14 +569,15 @@ final class TextLayoutPass {
     }
 
     /// The end of a line by words, where the delegate lets it break, and between any letters where it lets it nowhere.
-    private func wordBreak(from: Int, room: CGFloat, limit: Int) -> Int {
-        var count = min(max(CTTypesetterSuggestLineBreak(typesetter, from, Double(room)), 1), limit)
+    private func wordBreak(from: Int, room: CGFloat, limit: Int, tabs: CGFloat) -> Int {
+        let tabs = Double(tabs)
+        var count = min(max(CTTypesetterSuggestLineBreakWithOffset(typesetter, from, Double(room), tabs), 1), limit)
         while count < limit, !hooks.breaksByWord(before: from + count) {
             // The word before this one: the break a room without the last letter of the line has.
             let ink = count - text.trailingSpaces(in: NSRange(location: from, length: count))
-            let offset = CTLineGetOffsetForStringIndex(CTTypesetterCreateLine(typesetter, CFRange(location: from, length: count)), from + max(ink - 1, 0), nil)
-            let shorter = offset > 0 ? CTTypesetterSuggestLineBreak(typesetter, from, Double(offset)) : count
-            guard shorter > 0, shorter < count else { return CTTypesetterSuggestClusterBreak(typesetter, from, Double(room)) }
+            let offset = CTLineGetOffsetForStringIndex(CTTypesetterCreateLineWithOffset(typesetter, CFRange(location: from, length: count), tabs), from + max(ink - 1, 0), nil)
+            let shorter = offset > 0 ? CTTypesetterSuggestLineBreakWithOffset(typesetter, from, Double(offset), tabs) : count
+            guard shorter > 0, shorter < count else { return CTTypesetterSuggestClusterBreakWithOffset(typesetter, from, Double(room), tabs) }
             count = shorter
         }
         return count
@@ -516,19 +596,30 @@ final class TextLayoutPass {
     /// a paragraph under its last line where that ends in a break. A line made taller or lower keeps its text at the bottom.
     /// A paragraph that clips or truncates is one line. Observed with `NSLayoutManager` on Mac Catalyst 27.0, pinned by
     /// runTextBlockLayoutTests.
-    private func layLine(of number: Int, from: Int, x: CGFloat, width: CGFloat, before: CGFloat) -> Int {
+    ///
+    /// QUIRK: spacing under a line reaches no further than the container: the rectangle of the first line in it, and of any in a
+    /// block, ends there, and its used rectangle is as much lower. Where nothing is left of that, the line is an empty strip.
+    /// Observed as `layLines`, pinned by runLineRoomTests.
+    ///
+    /// - Returns: nil for a line that is to go to the next container.
+    private func layLine(of number: Int, from: Int, x: CGFloat, width: CGFloat, before: CGFloat, inBlock: Bool) -> Int? {
         let paragraph = paragraphs[number], style = paragraph.style
         let container = containers[index], padding = container.lineFragmentPadding
         let end = NSMaxRange(paragraph.range), contentsEnd = paragraph.contentsEnd
         let indent = from == paragraph.range.location ? style.firstLineHeadIndent : style.headIndent
+        // QUIRK: tab stops are measured from the edge of the text and not from the indent of the line; observed with
+        // `location(forGlyphAt:)` on Mac Catalyst 27.0, pinned by runControlCharacterTests.
+        let tabs = paragraph.rightToLeft ? 0 : indent
         let room = CGFloat(TextLinePlacement.room(fragment: width, padding: padding, indent: indent, tailIndent: style.tailIndent))
         let mode = style.lineBreakMode
         let isWhole = mode != .byWordWrapping && mode != .byCharWrapping
+        let natural = height(measure(NSRange(location: min(from, max(end - 1, 0)), length: 1)).height, style)
+        askWidths(from: from, end: contentsEnd, room: room, breaks: !isWhole && width < 1e6, CGRect(x: x, y: y + before, width: width, height: natural), indent: indent, tabs: tabs)
         var count = max(contentsEnd - from, 0)
         var hyphenated = false
         if count > 0, !isWhole, width < 1e6 {
             let left = count
-            count = mode == .byCharWrapping ? CTTypesetterSuggestClusterBreak(typesetter, from, Double(room)) : wordBreak(from: from, room: room, limit: left)
+            count = mode == .byCharWrapping ? CTTypesetterSuggestClusterBreakWithOffset(typesetter, from, Double(room), Double(tabs)) : wordBreak(from: from, room: room, limit: left, tabs: tabs)
             count = min(max(count, 1), left)
             let factor = hyphenation.all || style.usesDefaultHyphenation ? 1 : CGFloat(style.hyphenationFactor > 0 ? style.hyphenationFactor : hyphenation.factor)
             if factor > 0, count < left, mode == .byWordWrapping,
@@ -540,7 +631,7 @@ final class TextLayoutPass {
         let lineEnd = from + count >= contentsEnd ? end : from + count
         let measured = measure(count > 0 ? NSRange(location: from, length: count) : NSRange(location: max(end - 1, 0), length: 1))
         let tall = height(measured.height, style)
-        let line = CTTypesetterCreateLine(typesetter, CFRange(location: from, length: count))
+        let line = CTTypesetterCreateLineWithOffset(typesetter, CFRange(location: from, length: count), Double(tabs))
         var advance = count > 0 ? CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) : 0
         var ink = advance - (count > 0 ? CGFloat(CTLineGetTrailingWhitespaceWidth(line)) : 0)
         if hyphenated, let hyphenator {
@@ -550,6 +641,7 @@ final class TextLayoutPass {
         var made = TextFragment(range: NSRange(location: from, length: lineEnd - from), container: index, rect: .zero, used: .zero, origin: .zero, line: line,
                                 height: tall, ascent: measured.ascent, descent: measured.descent, breakLength: lineEnd - from - count, hyphenated: hyphenated,
                                 rightToLeft: paragraph.rightToLeft, ends: count > 0 ? TextFragment.characterEnds(of: line, rightToLeft: paragraph.rightToLeft) : nil)
+        made.tabOffset = tabs
         if isWhole, mode != .byClipping, ink > room, width < 1e6 {
             let kind: CTLineTruncationType = mode == .byTruncatingHead ? .start : mode == .byTruncatingMiddle ? .middle : .end
             made.truncation = (room, kind)
@@ -589,6 +681,19 @@ final class TextLayoutPass {
             let over = min(style.lineSpacing, before)
             made.used = CGRect(x: made.used.minX, y: made.used.minY - over, width: made.used.width, height: made.used.height + over)
             made.origin.y -= over
+        }
+        let over = made.rect.maxY - container.size.height
+        if container.size.height > 0, over > 0.0001, under + after > 0, !isTextKit2 {
+            if !inBlock, linesHere > 0 { return nil }
+            made.rect.size.height = max(made.rect.height - over, 0)
+            made.used.size.height -= over
+            // QUIRK: where the spacing leaves nothing at all of the used rectangle, it is still a point high.
+            if made.used.size.height == 0 {
+                made.used.size.height = 1
+            } else if made.used.size.height < 0 {
+                made.used = .zero
+                made.isEmptyStrip = inBlock
+            }
         }
         hooks.set(&made, in: container)
         result.fragments.append(made)
@@ -678,14 +783,29 @@ final class TextLayoutPass {
         if let known = result.fragments[blockStart...].firstIndex(where: { $0.range.location >= paragraph.range.location }) { result.fragments.removeSubrange(known...) }
         y = top
         var from = paragraph.range.location
+        let start = result.fragments.count
         repeat {
+            // QUIRK: what of a paragraph in a block would start past the end of the container is one line without a height
+            // there, which is not drawn; observed as `layLines`, pinned by runLineRoomTests.
+            if container.size.height > 0, y >= container.size.height, !isTextKit2 {
+                let count = paragraph.contentsEnd - from, end = NSMaxRange(paragraph.range)
+                var made = TextFragment(range: NSRange(location: from, length: end - from), container: index, rect: CGRect(x: left - padding, y: y, width: width + 2 * padding, height: 0),
+                                        used: .zero, origin: CGPoint(x: padding, y: 0), line: CTTypesetterCreateLine(typesetter, CFRange(location: from, length: max(count, 0))),
+                                        height: 0, ascent: 0, descent: 0, breakLength: end - from - max(count, 0), rightToLeft: paragraph.rightToLeft)
+                made.isEmptyStrip = true
+                result.fragments.append(made)
+                linesHere += 1
+                break
+            }
             let before = spacing(before: from, paragraph, CGRect(x: left - padding, y: y, width: width + 2 * padding, height: 1), atStart: paragraph.style.paragraphSpacingBefore)
             let proposed = CGRect(x: left - padding, y: y + before, width: width + 2 * padding, height: 1)
             var room = fragment(proposed, at: from, paragraph, in: container)
             if room.isEmpty { room = proposed }
-            from = layLine(of: number, from: from, x: room.minX, width: room.width, before: before)
+            from = layLine(of: number, from: from, x: room.minX, width: room.width, before: before, inBlock: true) ?? NSMaxRange(paragraph.range)
         } while from < NSMaxRange(paragraph.range)
-        return (Double(y), Double(result.fragments.last?.used.maxY ?? y))
+        // The block ends under the last line that is not an empty strip.
+        let shown = result.fragments[start...].last { !$0.isEmptyStrip }
+        return (Double(y), Double(shown?.used.maxY ?? y))
     }
 }
 

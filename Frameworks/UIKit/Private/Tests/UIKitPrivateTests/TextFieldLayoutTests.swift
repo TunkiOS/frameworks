@@ -117,6 +117,21 @@ private func rect(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -
         #expect(width(nil, nil, clear: true, inset: 7) == 27)
         #expect(width(nil, 10, clear: true) == 10)
     }
+
+    @Test func aFieldKeepsSomeLineBreaks() {
+        func lines(_ text: String) -> [Range<Int>] { TextFieldLayout.lines(of: Array(text.utf16)) }
+        #expect(lines("") == [0..<0])
+        #expect(lines("ab\u{0B}c\td") == [0..<6])
+        #expect(lines("ab\u{2028}cd\u{2029}e\u{85}f\u{0C}g") == [0..<2, 3..<5, 6..<7, 8..<9, 10..<11])
+        #expect(lines("\u{2028}ab\u{2028}") == [0..<0, 1..<3, 4..<4])
+    }
+
+    /// Of `intrinsicContentSize` on Mac Catalyst 27.0, for lines of Menlo and the system font.
+    @Test func severalLinesAskForTheirHeight() {
+        for (line, lines, height) in [(16.0, 1, 17.5), (16, 2, 32), (16, 3, 48), (11, 2, 22), (33, 2, 66), (20, 2, 40)] {
+            #expect(TextFieldLayout.size(of: .init(textWidth: 16.86, line: line, space: 8.43, lines: lines), border: .none, scale: 2) == CGSize(width: 17, height: height), "\(lines) of \(line)")
+        }
+    }
 }
 
 @Suite struct CaretGeometryTests {

@@ -43,16 +43,18 @@ final class TextSelectionBox: UITextSelectionRect {
     let box: CGRect
     let holdsStart: Bool
     let holdsEnd: Bool
+    let direction: NSWritingDirection
 
-    init(_ box: CGRect, holdsStart: Bool, holdsEnd: Bool) {
+    init(_ box: CGRect, holdsStart: Bool, holdsEnd: Bool, direction: NSWritingDirection = .leftToRight) {
         self.box = box
+        self.direction = direction
         self.holdsStart = holdsStart
         self.holdsEnd = holdsEnd
         super.init()
     }
 
     override var rect: CGRect { box }
-    override var writingDirection: NSWritingDirection { .leftToRight }
+    override var writingDirection: NSWritingDirection { direction }
     override var containsStart: Bool { holdsStart }
     override var containsEnd: Bool { holdsEnd }
     override var isVertical: Bool { false }

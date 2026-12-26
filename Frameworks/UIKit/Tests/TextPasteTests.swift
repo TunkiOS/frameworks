@@ -1,0 +1,164 @@
+import Foundation
+import UIKit
+
+// What becomes of the items dropped on a text view or field: whether text keeps its attributes, and what the paste
+// delegate is asked and does. What is expected is what Mac Catalyst 27.0 does when the public delegate methods of the
+// drop interaction its views and fields answer are called with sessions of our own; this file passes against it as
+// well as ours.
+
+private let menlo = UIFont(name: "Menlo-Regular", size: 14) ?? UIFont.systemFont(ofSize: 14)
+private let courier = UIFont(name: "Courier", size: 20) ?? UIFont.systemFont(ofSize: 20)
+private let rich = NSAttributedString(string: "RED", attributes: [.font: courier, .foregroundColor: UIColor.red, .kern: 3])
+
+/// A drop of some items at a point of a view.
+private final class ItemDrop: NSObject, UIDropSession {
+    let items: [UIDragItem]
+    private let place: CGPoint
+    init(_ objects: [any NSItemProviderWriting], at place: CGPoint) {
+        items = objects.map { UIDragItem(itemProvider: NSItemProvider(object: $0)) }
+        self.place = place
+    }
+    let progress = Progress(totalUnitCount: 1)
+    var progressIndicatorStyle = UIDropSessionProgressIndicatorStyle.none
+    var localDragSession: (any UIDragSession)? { nil }
+    var allowsMoveOperation: Bool { true }
+    var isRestrictedToDraggingApplication: Bool { false }
+    func location(in view: UIView) -> CGPoint { view.convert(place, from: nil) }
+    func hasItemsConforming(toTypeIdentifiers typeIdentifiers: [String]) -> Bool {
+        items.contains { item in typeIdentifiers.contains { item.itemProvider.hasItemConformingToTypeIdentifier($0) } }
+    }
+    func canLoadObjects(ofClass aClass: any NSItemProviderReading.Type) -> Bool { items.contains { $0.itemProvider.canLoadObject(ofClass: aClass) } }
+    func loadObjects(ofClass aClass: any NSItemProviderReading.Type, completion: @escaping ([any NSItemProviderReading]) -> Void) -> Progress { progress }
+}
+
+private class Transformer: NSObject, UITextPasteDelegate {
+    var lines: [String] = []
+    var transform: (any UITextPasteItem) -> Void = { $0.setDefaultResult() }
+    func textPasteConfigurationSupporting(_ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting, transform item: any UITextPasteItem) {
+        lines.append("transform \(item.defaultAttributes[.font] as? UIFont == menlo)")
+        transform(item)
+    }
+}
+
+private final class Combiner: Transformer {
+    func textPasteConfigurationSupporting(_ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting, combineItemAttributedStrings itemStrings: [NSAttributedString],
+                                          for textRange: UITextRange) -> NSAttributedString {
+        lines.append("combine \(itemStrings.map(\.string).joined(separator: ","))")
+        return NSAttributedString(string: itemStrings.map(\.string).joined(separator: "+"), attributes: [.font: courier])
+    }
+}
+
+private final class Performer: Transformer {
+    func textPasteConfigurationSupporting(_ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting, performPasteOf attributedString: NSAttributedString,
+                                          to textRange: UITextRange) -> UITextRange {
+        guard let view = textPasteConfigurationSupporting as? any UITextInput else { return textRange }
+        lines.append("perform \(attributedString.string) at \(view.offset(from: view.beginningOfDocument, to: textRange.start))")
+        view.replace(textRange, withText: "<\(attributedString.string)>")
+        guard let start = view.position(from: view.beginningOfDocument, offset: 1), let end = view.position(from: view.beginningOfDocument, offset: 2) else { return textRange }
+        return view.textRange(from: start, to: end) ?? textRange
+    }
+}
+
+private final class Changes: NSObject, UITextViewDelegate {
+    var lines: [String] = []
+    func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool { lines.append("should \(range.location) \(text)"); return true }
+    func textViewDidChange(_ textView: UITextView) { lines.append("changed") }
+}
+
+/// Drops objects at the fourth edge between a text's characters.
+@MainActor private func drop(_ objects: [any NSItemProviderWriting], on text: UIView & UITextInput & UITextDroppable) -> Bool? {
+    guard let interaction = text.textDropInteraction, let delegate = interaction.delegate, let position = text.position(from: text.beginningOfDocument, offset: 3) else { return nil }
+    let bar = text.caretRect(for: position)
+    let session = ItemDrop(objects, at: text.convert(CGPoint(x: bar.midX, y: bar.midY), to: nil))
+    let takes = delegate.dropInteraction?(interaction, canHandle: session)
+    delegate.dropInteraction?(interaction, sessionDidEnter: session)
+    _ = delegate.dropInteraction?(interaction, sessionDidUpdate: session)
+    delegate.dropInteraction?(interaction, performDrop: session)
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.4))
+    delegate.dropInteraction?(interaction, sessionDidEnd: session)
+    return takes
+}
+
+@MainActor private func makeView(keepsAttributes: Bool, _ delegate: (any UITextPasteDelegate)? = nil) -> UITextView {
+    let view = UITextView(frame: CGRect(x: 0, y: 0, width: 300, height: 100))
+    view.font = menlo
+    view.allowsEditingTextAttributes = keepsAttributes
+    view.text = "one two"
+    view.pasteDelegate = delegate
+    view.layoutIfNeeded()
+    return view
+}
+
+@MainActor private func font(_ view: UITextView, _ index: Int) -> UIFont? { view.textStorage.attribute(.font, at: index, effectiveRange: nil) as? UIFont }
+
+@MainActor func runTextPasteTests() {
+    var view = makeView(keepsAttributes: false)
+    _ = drop([rich], on: view)
+    check(view.text == "oneRED two" && font(view, 3) == menlo && view.textStorage.attribute(.kern, at: 3, effectiveRange: nil) == nil, "text dropped on a view takes the view's looks: \(view.textStorage)")
+    view = makeView(keepsAttributes: true)
+    let changes = Changes()
+    view.delegate = changes
+    _ = drop([rich, "X" as NSString], on: view)
+    check(view.text == "oneRED X two" && font(view, 3) == courier && font(view, 6) == courier && view.textStorage.attribute(.foregroundColor, at: 4, effectiveRange: nil) as? UIColor == .red
+          && font(view, 9) == menlo, "and keeps its own where they may be edited: \(view.textStorage)")
+    check(font(view, 7)?.pointSize == 12, "plain text beside it is in the font of text without one: \(String(describing: font(view, 7)))")
+    check(changes.lines == ["should 3 RED X", "changed"], "the view's delegate is asked about the letters: \(changes.lines)")
+
+    // The paste delegate is asked for each item, and says what becomes of it.
+    let asked = Transformer()
+    view = makeView(keepsAttributes: false, asked)
+    _ = drop(["X" as NSString, "Y" as NSString], on: view)
+    check(view.text == "oneX Y two" && asked.lines == ["transform true", "transform true"], "the paste delegate is asked about every item: \(view.text!) \(asked.lines)")
+    let picture = NSTextAttachment()
+    picture.image = UIGraphicsImageRenderer(size: CGSize(width: 5, height: 5)).image { _ in }
+    let results: [(String, (any UITextPasteItem) -> Void, String)] = [
+        ("a string", { $0.setResult(string: "S") }, "oneS S two"), ("no result", { $0.setNoResult() }, "one two"), ("an attachment", { $0.setResult(attachment: picture) }, "one\u{FFFC} \u{FFFC} two"),
+        ("a later string", { item in DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { item.setResult(string: "L") } }, "oneL L two"), ("no answer", { _ in }, "one two"),
+    ]
+    for (name, transform, expected) in results {
+        let delegate = Transformer()
+        delegate.transform = transform
+        view = makeView(keepsAttributes: false, delegate)
+        _ = drop(["X" as NSString, "Y" as NSString], on: view)
+        check(view.text == expected, "\(name) for each item: \(view.text!)")
+    }
+    let dresser = Transformer()
+    dresser.transform = { $0.setResult(attributedString: rich) }
+    view = makeView(keepsAttributes: false, dresser)
+    _ = drop(["X" as NSString], on: view)
+    check(view.text == "oneRED two" && font(view, 3) == courier, "attributed text the delegate gives keeps its attributes: \(view.textStorage)")
+
+    // What has no text is taken where the paste configuration has its type, and the delegate makes text of it.
+    let namer = Transformer()
+    namer.transform = { $0.setResult(string: "color") }
+    view = makeView(keepsAttributes: false, namer)
+    check(drop([UIColor.red], on: view) != true, "a color is not taken by itself")
+    view = makeView(keepsAttributes: false, namer)
+    view.pasteConfiguration = UIPasteConfiguration(acceptableTypeIdentifiers: ["com.apple.uikit.color"])
+    check(drop([UIColor.red], on: view) == true && view.text == "onecolor two", "but with its type in the paste configuration: \(view.text!)")
+
+    // It puts several texts together, and the text in the view.
+    let combiner = Combiner()
+    view = makeView(keepsAttributes: false, combiner)
+    _ = drop(["X" as NSString, "Y" as NSString], on: view)
+    check(view.text == "oneX+Y two" && font(view, 4) == courier && combiner.lines.last == "combine X,Y", "the delegate puts the texts together: \(view.text!) \(combiner.lines)")
+    let performer = Performer()
+    view = makeView(keepsAttributes: false, performer)
+    let told = Changes()
+    view.delegate = told
+    _ = drop(["X" as NSString], on: view)
+    check(view.text == "one<X> two" && view.selectedRange == NSRange(location: 2, length: 0) && performer.lines.last == "perform X at 3" && !told.lines.contains { $0.hasPrefix("should") },
+          "or in the view, and the insertion point goes to the end of the range it gives: \(view.text!) \(view.selectedRange) \(performer.lines) \(told.lines)")
+
+    // A field takes the letters alone.
+    for (name, delegate, expected) in [("no delegate", nil, "oneRED two"), ("attributed text", dresser, "oneRED two"), ("a combined text", Combiner(), "oneRED two")] as [(String, Transformer?, String)] {
+        let field = UITextField(frame: CGRect(x: 0, y: 0, width: 300, height: 40))
+        field.font = menlo
+        field.allowsEditingTextAttributes = true
+        field.text = "one two"
+        field.pasteDelegate = delegate
+        field.layoutIfNeeded()
+        _ = drop([rich], on: field)
+        check(field.text == expected && field.attributedText?.attribute(.font, at: 3, effectiveRange: nil) as? UIFont == menlo, "a field with \(name) takes the letters: \(String(describing: field.attributedText))")
+    }
+}
