@@ -111,6 +111,11 @@ Layout:
   would be if the letters were turned.
 - An ideograph with an accent or a circle may be drawn in one font that has both,
   where the system takes a font for each.
+- In text of two directions, carets beside characters that show nothing, such as
+  those that set directions, may be at another of the places there.
+- An accent after a soft hyphen or a space of no width is drawn with the letter
+  before that, where the system draws the two apart. A variation selector for
+  pictures after a letter doesn't change the letter's font.
 - On Linux, the words of Thai, Lao, Burmese and Khmer text come from the ICU that
   Swift has there. Some Thai words begin elsewhere than the system's.
 
@@ -130,10 +135,10 @@ Fonts:
 
 - FontConfig lists the fonts, so there are more of them than the system tells
   of. Characters a font hasn't are drawn in the fonts the system draws them in,
-  by language too, but for some symbols, control characters and characters that
-  show nothing. On Linux they are drawn in the Noto, Liberation and DejaVu
+  by language too, but for about 20 characters in 38,000. By themselves, control
+  characters and variation selectors may be given another font than the
+  system's. On Linux characters are drawn in the Noto, Liberation and DejaVu
   fonts, where the machine has them.
-- The boxes of PingFang's glyphs differ a little.
 - A variable font placed by number at a weight that its family names is the
   named font, which the system tells apart in its traits.
 - A number of a character collection counts only in fonts whose glyphs are
