@@ -158,6 +158,8 @@ enum KnownFonts {
         HiraginoSans-W8 2 0.62 0 0
         HiraginoSansGB-W3 0 0 0 0
         HiraginoSansGB-W6 2 0.4 0 0
+        .HiraginoSansGBInterface-W3 0 0 0 0
+        .HiraginoSansGBInterface-W6 2 0.4 0 0
         HoeflerText-BlackItalic 3 0.4 0 16
         HoeflerText-Italic 1 0 0 16
         Impact 42 0.62 -0.2 0
