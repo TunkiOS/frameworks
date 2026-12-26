@@ -221,9 +221,14 @@ func definedRegion(of model: ControlModel, _ custom: CustomControl, part: Int16,
     return noError
 }
 
-/// GetBestControlRect's size and baseline from a definition that works one
-/// out, or nil. It is given the control's own size.
+/// GetBestControlRect's size and baseline from a segmented view, or from a
+/// definition that works one out, or nil. A definition is given the
+/// control's own size.
 func definedBestSize(of model: ControlModel) -> (height: Int16, width: Int16, baseline: Int16)? {
+    if model.isSegmented {
+        let best = model.control.segmentedBestSize
+        return (best.height, best.width, best.baseline)
+    }
     guard let custom = model.custom, custom.supports(ControlFeature.bestRect) else { return nil }
     var record = ControlCalcSizeRec()
     let bounds = model.control.bounds
