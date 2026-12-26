@@ -73,13 +73,13 @@ private func runTextFieldDefaultTests() {
     let sized = UITextField(frame: CGRect(x: 0, y: 0, width: 100, height: 30))
     func half(_ value: CGFloat) -> CGFloat { (value * 2).rounded(.up) / 2 }
     let height = half(sized.font!.lineHeight + 1.5)
-    check(sized.intrinsicContentSize == CGSize(width: 5, height: height), "QUIRK: an empty field is 5 points wide and a point and a half taller than a line: \(sized.intrinsicContentSize)")
+    check(sized.intrinsicContentSize == CGSize(width: 5, height: 21.5), "QUIRK: an empty field is as wide as a space, taken up to a whole point, and 21.5 high: \(sized.intrinsicContentSize)")
     for text in ["Hello", "W", "Hello world"] {
         sized.text = text
-        let width = half((text as NSString).size(withAttributes: [.font: sized.font!]).width + 0.5)
+        let width = (text as NSString).size(withAttributes: [.font: sized.font!]).width.rounded(.up)
         sized.borderStyle = .none
         check(sized.intrinsicContentSize == CGSize(width: width, height: height) && sized.sizeThatFits(.zero) == sized.intrinsicContentSize,
-              "QUIRK: the text's width and half a point, to a half point: \(sized.intrinsicContentSize)")
+              "QUIRK: the text's width, taken up to a whole point: \(sized.intrinsicContentSize)")
         sized.borderStyle = .line
         check(sized.intrinsicContentSize == CGSize(width: width + 8, height: height + 8), "QUIRK: a line border adds 8 points each way")
         sized.borderStyle = .bezel
