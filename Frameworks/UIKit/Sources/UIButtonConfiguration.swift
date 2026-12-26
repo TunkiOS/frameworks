@@ -80,16 +80,17 @@ extension __UIButtonConfiguration {
     }
 
     /// A copy with the background color the button's state and the style call for.
+    /// QUIRK: a color the program gave the background stays, in every state and over a base background color, and so does clear; nil is the tint color. Observed on Mac Catalyst 27.0, pinned by runBackgroundDrawingTests in Tests/BackgroundDrawingTests.swift.
     @objc(updatedConfigurationForButton:) func updatedConfiguration(for button: UIButton) -> Self {
         let copy = self.copy() as! Self
         let record = copy.configurationRecord
-        let enabled = button.isEnabled
-        let highlighted = button.isHighlighted
+        let background = record.background.backgroundRecord
+        guard !background.programSetColor else { return copy }
         if let base = record.baseBackgroundColor {
-            record.background.backgroundColor = base
+            background.backgroundColor = base
         } else {
-            let role = record.style.backgroundRole(enabled: enabled, highlighted: highlighted)
-            record.background.backgroundColor = ButtonConfigurationRecord.color(for: role, tint: button.tintColor)
+            let role = record.style.backgroundRole(enabled: button.isEnabled, highlighted: button.isHighlighted)
+            background.backgroundColor = ButtonConfigurationRecord.color(for: role, tint: button.tintColor)
         }
         return copy
     }
@@ -236,6 +237,13 @@ extension __UIButtonConfiguration {
         set { configurationRecord.indicatorColorTransformer = newValue }
     }
 
+    /// The symbol image's transition.
+    @available(iOS 26.0, macCatalyst 26.0, *)
+    @objc var symbolContentTransition: UISymbolContentTransition? {
+        get { configurationRecord.symbolContentTransition as? UISymbolContentTransition }
+        set { configurationRecord.symbolContentTransition = newValue }
+    }
+
     /// The space around the content.
     @objc var contentInsets: NSDirectionalEdgeInsets {
         get { configurationRecord.contentInsets }
@@ -302,6 +310,8 @@ final class ButtonConfigurationRecord {
     var subtitleLineBreakMode = NSLineBreakMode.byWordWrapping
     var indicator = 0
     var indicatorColorTransformer: ((UIColor) -> UIColor)?
+    /// A `UISymbolContentTransition`, a class not every system the framework runs on has.
+    var symbolContentTransition: NSObject?
     var contentInsets = NSDirectionalEdgeInsets()
     var imagePlacement = NSDirectionalRectEdge.leading
     var imagePadding: CGFloat = 0
@@ -340,6 +350,7 @@ final class ButtonConfigurationRecord {
         subtitleLineBreakMode = other.subtitleLineBreakMode
         indicator = other.indicator
         indicatorColorTransformer = other.indicatorColorTransformer
+        symbolContentTransition = other.symbolContentTransition
         contentInsets = other.contentInsets
         imagePlacement = other.imagePlacement
         imagePadding = other.imagePadding
@@ -357,7 +368,7 @@ final class ButtonConfigurationRecord {
             && title == other.title && attributedTitle == other.attributedTitle
             && subtitle == other.subtitle && attributedSubtitle == other.attributedSubtitle
             && titleLineBreakMode == other.titleLineBreakMode && subtitleLineBreakMode == other.subtitleLineBreakMode
-            && indicator == other.indicator
+            && indicator == other.indicator && symbolContentTransition == other.symbolContentTransition
             && contentInsets.top == other.contentInsets.top && contentInsets.leading == other.contentInsets.leading
             && contentInsets.bottom == other.contentInsets.bottom && contentInsets.trailing == other.contentInsets.trailing
             && imagePlacement == other.imagePlacement && imagePadding == other.imagePadding

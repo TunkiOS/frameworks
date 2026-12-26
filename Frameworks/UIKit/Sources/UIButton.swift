@@ -83,6 +83,7 @@ extension UIButton {
             _ = subtitleLabel
         }
         updateContentViews()
+        updateBackgroundViews()
     }
 
     /// The update handler.
@@ -154,12 +155,15 @@ extension UIButton {
     }
 
     /// Toggles the selection when a touch up inside goes out and the button changes selection as its primary action.
+    /// QUIRK: touch-up-inside sends primary-action-triggered after itself, on a button and not on every control; observed the same way, pinned by runControlSpringLoadingTests in Tests/ControlSpringLoadingTests.swift.
     /// QUIRK: the selection toggles when touch-up-inside is sent, not when primary-action-triggered is sent alone; observed through sendActionsForControlEvents: on Mac Catalyst 27.0, pinned by runButtonTests.
     @objc(sendActionsForControlEvents:) public override func sendActions(for controlEvents: UIControl.Event) {
         if buttonRecord.changesSelection, !isPopUp, controlEvents.contains(.touchUpInside) {
             isSelected.toggle()
         }
         super.sendActions(for: controlEvents)
+        // The actions may have changed the button, but not that it was pressed.
+        if controlEvents.contains(.touchUpInside) { super.sendActions(for: .primaryActionTriggered) }
     }
 
     // MARK: Values per state
@@ -412,6 +416,8 @@ final class ButtonRecord {
     var automaticallyUpdates = true
     var role = UIButton.Role.normal
     var pointerInteraction = false
+    /// The interaction that presses the button under a drag, while it is spring-loaded.
+    var springLoading: UISpringLoadedInteraction?
     var ownPointer: OwnPointer?
     var menu: UIMenu?
     var changesSelection = false
@@ -424,6 +430,7 @@ final class ButtonRecord {
     var adjustsWhenHighlighted = true
     var adjustsWhenDisabled = true
     var showsTouch = false
+    var adjustsImageSize = false
     var font: UIFont?
     var lineBreakMode = NSLineBreakMode.byTruncatingMiddle
     var shadowOffset = CGSize.zero
@@ -534,13 +541,15 @@ final class ButtonRecord {
         return CGSize(width: max(title.width, subtitle.width), height: title.height + ButtonContentRecord.subtitleGap + subtitle.height)
     }
 
-    /// The image's size.
+    /// The image's size, larger at the accessibility text sizes when a button without a configuration adjusts it.
     func imageSize(of button: UIButton) -> CGSize {
         if configuration?.showsActivityIndicator == true {
             let side = ButtonContentRecord.activityIndicatorSide
             return CGSize(width: side, height: side)
         }
-        return shownImage(of: button)?.size ?? .zero
+        guard let image = shownImage(of: button) else { return .zero }
+        guard configuration == nil, adjustsImageSize else { return image.size }
+        return image.size(adjustedFor: button.traitCollection)
     }
 
     /// The layout of the title and image, from the button's alignments and insets.
@@ -581,28 +590,22 @@ final class ButtonRecord {
             let background = configuration.background
             let color = background.resolvedBackgroundColor(forTintColor: button.tintColor)
             let radius = configuration.cornerStyle == .capsule ? bounds.height / 2 : background.cornerRadius
-            ControlDrawing.fill(bounds, radius: radius, color: color, in: ctx)
+            if self.content.background == nil { ControlDrawing.fill(background.placement(in: button), radius: radius, color: color, in: ctx) }
         } else if let backgroundImage = button.currentBackgroundImage {
             backgroundImage.draw(in: button.backgroundRect(forBounds: bounds))
         }
         let content = button.contentRect(forBounds: bounds)
         let imageRect = button.imageRect(forContentRect: content)
-        if configuration?.showsActivityIndicator == true {
-            drawSpinner(in: imageRect, color: configurationForegroundColor(of: button), ctx: ctx)
-        } else if self.content.imageView == nil, let image = imageSize(of: button) != .zero ? shownImage(of: button) : nil {
+        if self.content.background == nil { drawMarks(button, in: ctx) }
+        if self.content.imageView == nil, configuration?.showsActivityIndicator != true, let image = imageSize(of: button) != .zero ? shownImage(of: button) : nil {
             let alpha: CGFloat = !button.isEnabled && adjustsWhenDisabled ? 0.4 : (button.isHighlighted && adjustsWhenHighlighted ? 0.7 : 1)
             image.draw(in: imageRect, blendMode: .normal, alpha: alpha)
         }
         let titleRect = button.titleRect(forContentRect: content)
         if configuration != nil {
-            let color = configurationForegroundColor(of: button)
             let stacked = stackedRects(in: titleRect, of: button)
             if self.content.titleLabel == nil, let text = text(of: button) { text.draw(in: stacked.title) }
             if self.content.subtitleLabel == nil, let text = subtitleText(of: button) { text.draw(in: stacked.subtitle) }
-            if showsMenuIndicator {
-                drawMenuMark(at: CGPoint(x: min(titleRect.maxX + ButtonContentRecord.menuIndicatorWidth / 2, bounds.maxX - 8), y: titleRect.midY),
-                             color: color, ctx: ctx)
-            }
         } else if self.content.titleLabel == nil, let text = text(of: button) {
             if let shadow = button.currentTitleShadowColor {
                 let offset = reversedShadowOffset(of: button)
@@ -612,6 +615,18 @@ final class ButtonRecord {
             }
             text.draw(in: titleRect)
         }
+    }
+
+    /// Draws what a configuration shows besides its image and text: the activity indicator and the pop-up mark.
+    func drawMarks(_ button: UIButton, in ctx: CGContext) {
+        guard let configuration else { return }
+        let bounds = button.bounds, color = configurationForegroundColor(of: button)
+        let content = button.contentRect(forBounds: bounds)
+        if configuration.showsActivityIndicator { drawSpinner(in: button.imageRect(forContentRect: content), color: color, ctx: ctx) }
+        guard showsMenuIndicator else { return }
+        let title = button.titleRect(forContentRect: content)
+        drawMenuMark(at: CGPoint(x: min(title.maxX + ButtonContentRecord.menuIndicatorWidth / 2, bounds.maxX - 8), y: title.midY),
+                     color: color, ctx: ctx)
     }
 
     /// Draws a configuration's activity indicator: eight spokes, fading one after another.

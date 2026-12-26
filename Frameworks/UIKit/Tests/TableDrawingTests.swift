@@ -326,6 +326,21 @@ func runTableSeparatorTests() {
     check(cell.backgroundColor == .systemBackground && table.backgroundColor == .systemBackground, "plain backgrounds")
     table.selectRow(at: ip(0, 1), animated: false, scrollPosition: .none)
     check(lines(table.cellForRow(at: ip(0, 1))).isEmpty, "no separator under a selected row")
+
+    // An effect: a vibrant one takes the place of the color, a blur goes over it.
+    func line() -> UIView? {
+        cell.layoutIfNeeded()
+        return cell.subviews.first { $0.frame == insetLine }
+    }
+    check(table.separatorEffect == nil && line()?.backgroundColor == table.separatorColor, "the color alone at first")
+    table.separatorEffect = UIVibrancyEffect(blurEffect: UIBlurEffect(style: .dark))
+    check(line()?.backgroundColor == nil && (line()?.subviews.first as? UIVisualEffectView)?.contentView.backgroundColor == .white, "a vibrancy effect over white")
+    let blur = UIBlurEffect(style: .light)
+    table.separatorEffect = blur
+    check(table.separatorEffect === blur && line()?.backgroundColor == table.separatorColor
+            && (line()?.subviews.first as? UIVisualEffectView)?.effect == blur, "a blur over the color")
+    table.separatorEffect = nil
+    check(line()?.subviews.isEmpty == true, "and none again")
     table.separatorStyle = .none
     check(lines(cell).isEmpty && table.rectForRow(at: ip(0, 0)).height == 44, "no separators, the same rows")
 

@@ -108,6 +108,34 @@ extension UIButton {
         }
     }
 
+    /// Shows a configuration's background in views when it has more than a color, and then the content in views over it;
+    /// a color alone is drawn by the button.
+    @nonobjc func updateBackgroundViews() {
+        let content = buttonRecord.content
+        guard var configuration = buttonRecord.configuration, configuration.background.needsViews else {
+            guard content.background != nil else { return }
+            content.background?.removeFromSuperview()
+            content.background = nil
+            content.marks?.removeFromSuperview()
+            content.marks = nil
+            setNeedsDisplay()
+            return
+        }
+        if buttonRecord.automaticallyUpdates { configuration = configuration.updatedConfiguration(for: self) }
+        _ = imageView
+        if content.background == nil { setNeedsDisplay() }
+        let view = content.background ?? BackgroundView(frame: .zero)
+        content.background = view
+        if subviews.first !== view { insertSubview(view, at: 0) }
+        let background = configuration.background
+        view.show(background, in: self, radius: configuration.cornerStyle == .capsule ? bounds.height / 2 : background.cornerRadius)
+        let marks = content.marks ?? ButtonMarksView(self)
+        content.marks = marks
+        if marks.superview !== self { insertSubview(marks, aboveSubview: view) }
+        marks.frame = bounds
+        marks.setNeedsDisplay()
+    }
+
     /// Puts a configuration's styled text in a label, the label's font and color taken from its start.
     @nonobjc private func show(_ text: NSAttributedString?, in label: UILabel) {
         guard let text, text.length > 0 else {
@@ -120,11 +148,33 @@ extension UIButton {
     }
 }
 
+/// Draws a button's activity indicator and pop-up mark over a background shown in views.
+final class ButtonMarksView: UIView {
+    private weak var button: UIButton?
+
+    init(_ button: UIButton) {
+        self.button = button
+        super.init(frame: .zero)
+        isOpaque = false
+        isUserInteractionEnabled = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func draw(_ rect: CGRect) {
+        guard let button, let ctx = UIGraphicsGetCurrentContext() else { return }
+        button.buttonRecord.drawMarks(button, in: ctx)
+    }
+}
+
 /// The views a button shows its content in, made when first asked for, and its symbol configurations.
 final class ButtonContentRecord {
     var titleLabel: UILabel?
     var imageView: UIImageView?
     var subtitleLabel: UILabel?
+    /// The background of a configuration that has more than a color, and what the button would draw over it.
+    var background: BackgroundView?
+    var marks: ButtonMarksView?
     var symbolConfigurations = StateValueTable<UIImage.SymbolConfiguration>(fallback: .button)
 
     /// The space between a configuration's title and subtitle.

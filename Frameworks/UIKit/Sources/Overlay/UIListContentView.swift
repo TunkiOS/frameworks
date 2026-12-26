@@ -26,6 +26,15 @@ extension UIListContentView {
         coder.encode(__UIListContentConfiguration.make(listContent.value), forKey: "configuration")
     }
 
+    /// The content shown. Something else, which a caller that has the view only as a `UIContentView` can give, is ignored.
+    @objc(configuration) var __configuration: __UIListContentConfiguration {
+        get { __UIListContentConfiguration.make(listContent.value) }
+        set {
+            guard (newValue as NSObject).isKind(of: __UIListContentConfiguration.self) else { return }
+            apply(newValue.swiftValue)
+        }
+    }
+
     /// A guide over the text while it is shown.
     @objc var textLayoutGuide: UILayoutGuide? { listContent.textGuide }
 
@@ -61,14 +70,6 @@ extension UIListContentView {
 }
 
 extension UIListContentView {
-    /// The content shown, as an Objective-C configuration; one that is not list content is ignored.
-    @objc(configuration) var __configuration: any __UIContentConfiguration {
-        get { __UIListContentConfiguration.make(listContent.value) }
-        set {
-            if let list = newValue as? __UIListContentConfiguration { apply(list.swiftValue) }
-        }
-    }
-
     /// Whether a configuration is list content, the only kind the view shows.
     @objc(supportsConfiguration:) func __supportsConfiguration(_ configuration: any __UIContentConfiguration) -> Bool {
         configuration is __UIListContentConfiguration

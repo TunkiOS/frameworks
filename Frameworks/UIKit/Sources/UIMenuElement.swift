@@ -58,6 +58,15 @@ extension UIMenuElement {
     }
 }
 
+@objc(UIAccessibility) @implementation
+extension UIMenuElement {
+    /// The name tests find the element by. Copies keep it, and so does a menu made from this one with other children.
+    @objc var accessibilityIdentifier: String? {
+        get { elementRecord.accessibilityIdentifier }
+        set { elementRecord.accessibilityIdentifier = newValue }
+    }
+}
+
 /// A menu element's values, in an object of their own.
 final class MenuElementRecord {
     var title = ""
@@ -65,6 +74,7 @@ final class MenuElementRecord {
     var image: UIImage?
     var imageVisibility = 0
     var highlightHandler: ((UIMenuElement, Bool) -> Void)?
+    var accessibilityIdentifier: String?
 
     func take(from other: MenuElementRecord) {
         title = other.title
@@ -72,5 +82,6 @@ final class MenuElementRecord {
         image = other.image
         imageVisibility = other.imageVisibility
         highlightHandler = other.highlightHandler
+        accessibilityIdentifier = other.accessibilityIdentifier
     }
 }

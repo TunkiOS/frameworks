@@ -114,6 +114,8 @@ API_AVAILABLE(ios(15.0), tvos(15.0)) API_UNAVAILABLE(watchos)
 @property (nonatomic, readwrite, assign) UIButtonConfigurationIndicator indicator API_AVAILABLE(ios(16.0));
 /// A change made to the mark's color before it is used.
 @property (nonatomic, readwrite, copy, nullable) UIConfigurationColorTransformer indicatorColorTransformer API_AVAILABLE(ios(16.0));
+/// How a symbol image gives way to the next one; kept, as symbol transitions are not drawn.
+@property (nonatomic, readwrite, strong, nullable) UISymbolContentTransition *symbolContentTransition API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
 /// The space around the content.
 @property (nonatomic, readwrite, assign) NSDirectionalEdgeInsets contentInsets;
 /// Brings back the content insets of the button size.

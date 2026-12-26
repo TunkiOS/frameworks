@@ -27,6 +27,11 @@ final class BezierPathRecord {
         dash = other.dash
         dashPhase = other.dashPhase
     }
+
+    func sharesAttributes(with other: BezierPathRecord) -> Bool {
+        lineWidth == other.lineWidth && lineCap == other.lineCap && lineJoin == other.lineJoin && miterLimit == other.miterLimit
+            && flatness == other.flatness && evenOdd == other.evenOdd && dash == other.dash && dashPhase == other.dashPhase
+    }
 }
 
 @objc @implementation
@@ -285,6 +290,13 @@ extension UIBezierPath {
     @objc public override var description: String {
         PathDescription.text(name: NSStringFromClass(type(of: self)), address: UInt(bitPattern: Unmanaged.passUnretained(self).toOpaque()),
                              elements: outlineElements())
+    }
+
+    /// Paths are equal with the same outline and attributes.
+    /// QUIRK: every attribute counts, the flatness and the dashes too, while the hash is the object's own, so that equal paths have different ones; observed on Mac Catalyst 27.0, pinned by runBackgroundShadowTests in Tests/BackgroundDrawingTests.swift.
+    @objc public override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? UIBezierPath else { return false }
+        return other === self || record.path == other.record.path && record.sharesAttributes(with: other.record)
     }
 
     // MARK: Drawing

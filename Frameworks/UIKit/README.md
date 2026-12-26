@@ -326,7 +326,8 @@ What the library must keep to:
   of numbers, points, sizes, rectangles, transforms and colors.
 - `UIView`'s `contentMode` (as the layer's contents gravity), `tintColor`
   inherited and dimmed, `tintAdjustmentMode`, `multipleTouchEnabled`,
-  `exclusiveTouch` (kept, not enforced), `UICoordinateSpace`, and interactions
+  `exclusiveTouch` (both decide which touches of an event reach a view, as
+  documented; recognizers get them all), `UICoordinateSpace`, and interactions
   (`UIInteraction`, `addInteraction:`).
 - `tintColorDidChange` as the system's UIKit sends it: when a view's color or
   adjustment mode changes to another value, to the view and the views below
@@ -560,7 +561,9 @@ What the library must keep to:
   primary action's title, `changesSelectionAsPrimaryAction`, configurations
   and their update handler. `UIButtonConfiguration` and
   `UIBackgroundConfiguration` keep every value, start from each style's
-  observed values and resolve the background color for the state and tint.
+  observed values and resolve the background color for the state and tint; a
+  color the program gives a button's background stays in every state. A touch
+  up inside sends the button's primary action event after itself.
 - The controls' tint: a system button's titles, its configuration's colors,
   a slider's minimum track and a progress view's bar take the view's
   `tintColor` and redraw from `tintColorDidChange`; a disabled system button's
@@ -1397,8 +1400,7 @@ What is not written, and what each waits on:
   keyboard layouts or mirrored for right-to-left ones.
 - **Not drawn.** Glass, which the system draws outside the layer tree, so that a
   rendering of its views shows nothing of it to observe. The background effects
-  of bars, which draw their background and their titles together, and of
-  background configurations, of which only a color is drawn. The pointer
+  of bars, which draw their background and their titles together. The pointer
   itself, with a style's shape, beam, accessories and latching axes, which is
   for a platform layer (`_compatCurrentStyle`). The paste prompt,
   which asks about what another program copied, while the pasteboard is this
@@ -1647,8 +1649,7 @@ the program; the areas written so far are in their own files:
 - `BackgroundConfiguration.swift`: `UIBackgroundConfiguration`, a value over
   the Objective-C configuration, with each list style's color and corners and
   how a cell's selection, focus, swipe, reordering and disabling change them,
-  and `UIShadowProperties`. The cells' `backgroundConfiguration` properties
-  are still stubs. Each style's starting color, corners and stroke come from
+  and `UIShadowProperties`. Each style's starting color, corners and stroke come from
   `BackgroundPreset` in UIKitPrivate, which the Objective-C class factories
   read too.
 
@@ -1742,8 +1743,9 @@ Now present, and no longer missing as the lists above say:
 - `UILabel.adjustsFontForContentSizeCategory` and
   `UIPickerView.showsSelectionIndicator`, kept.
 - A segmented control's background and divider images and content position
-  adjustments per bar metrics, kept (segments are drawn by the control
-  itself); `UIImageView`'s symbol effects from Objective-C, which are kept
+  adjustments for the default bar metrics, drawn, with the images' height and
+  room for the dividers in its size; those for other metrics are kept.
+- `UIImageView`'s symbol effects from Objective-C, which are kept
   until removed and then end unfinished, with a
   `UISymbolEffectCompletionContext` for the handler (they share one list
   with the effects added in Swift, so either language ends the other's; an
@@ -1763,6 +1765,44 @@ call. `-[UIPageControlTimerProgress setDuration:forPage:]` changes a page's
 duration as documented; the system's appears to keep the preferred duration.
 
 A timer progress does not run without a window.
+
+## Masks, backgrounds and text size bounds
+
+- `UIView.maskView`: the mask is in the hierarchy under the view, with its
+  window, traits and layout, but not among its subviews; its alpha decides
+  what is drawn, and hit testing does not follow it, as observed.
+- `minimumContentSizeCategory` and `maximumContentSizeCategory` hold the text
+  size a view takes from what holds it, so its subviews' too, and
+  `appliedContentSizeCategoryLimitsDescription` lists the bounds in the
+  system's format. A window's own bounds change nothing, as observed.
+- Every part of a background configuration is shown, in cells, headers and
+  buttons: shadow (`UIShadowProperties`), effect or color, image with its
+  content mode, the program's view and the stroke, in the insets and the
+  layout margins of the edges chosen (`BackgroundView.swift`).
+- `adjustsImageSizeForAccessibilityContentSizeCategory` enlarges the images of
+  image views and of buttons without a configuration at the accessibility text
+  sizes. A text attachment keeps it, without effect, as observed.
+- `springLoaded` on buttons and segmented controls, under a drag of this
+  program. What the system does when one is activated could not be observed:
+  here it is what a tap does.
+- A window's `safeAreaAspectFitLayoutGuide`, a table's `separatorEffect`,
+  `UIListContentView.configuration` from Objective-C, and
+  `accessibilityIdentifier` on every class that has it. A tab does not hand
+  its identifier to its tab bar item.
+- Values that change nothing else, on the system either, as far as it could be
+  observed (`runKeptValueTests`, `runAccessibilityIdentifierTests`):
+  `UILabel.sizingRule`, `UIResponder.activityItemsConfiguration`,
+  `NSStringDrawingContext.minimumTrackingAdjustment`,
+  `accessibilityIgnoresInvertColors`; `segmentedControlStyle` always reads 5.
+  `UIButtonConfiguration.symbolContentTransition` is kept and the symbol
+  changes at once, without the transition.
+- Not written: a table's `insetsContentViewsToSafeArea` and
+  `cellLayoutMarginsFollowReadableWidth` are kept only, because cells here have
+  fixed margins and take no safe area; on the system both move the content view
+  and the margins of cells and headers. `fillerRowHeight`, a stepper's
+  `autorepeat`, a page control's `allowsContinuousInteraction` and
+  `defersCurrentPageDisplay`, and `UIButton.showsTouchWhenHighlighted` are kept
+  only too: how they look or what times they keep was not observed.
 
 ## Graphics: colors, images, renderers and effects
 

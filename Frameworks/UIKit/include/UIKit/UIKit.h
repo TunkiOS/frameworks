@@ -308,4 +308,11 @@
 #import <UIKit/UIPointerAccessory.h>
 #import <UIKit/NSToolbar+UIKitAdditions.h>
 #import <UIKit/NSTouchBar+UIKitAdditions.h>
+#import <UIKit/UIAccessibilityIdentification.h>
+#import <UIKit/UIAccessibilityContentSizeCategoryImageAdjusting.h>
+#import <UIKit/UIViewContentSizeCategoryLimit.h>
+#import <UIKit/UIControlSpringLoading.h>
+#import <UIKit/UILayoutGuideAspectFitting.h>
+#import <UIKit/UISegmentedControlStyle.h>
+#import <UIKit/UIShadowProperties.h>
 #import <UIKit/UIKitDeclared.h>

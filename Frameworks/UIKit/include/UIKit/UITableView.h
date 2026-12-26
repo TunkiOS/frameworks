@@ -93,6 +93,7 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, strong, readonly, nullable) NSIndexPath *nextFocusedIndexPath;
 @end
 
+@class UIVisualEffect;
 @class UITableView, UISwipeActionsConfiguration, UITableViewFocusUpdateContext, UIFocusAnimationCoordinator;
 @class UIContextMenuConfiguration, UIContextMenuInteraction, UITargetedPreview, UITableViewRowAction;
 @protocol UITableViewDataSource, UITableViewDataSourcePrefetching, UISpringLoadedInteractionContext;
@@ -368,6 +369,8 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic) UITableViewCellSeparatorStyle separatorStyle API_UNAVAILABLE(tvos);
 /// The color of the lines between rows.
 @property (nonatomic, strong, nullable) UIColor *separatorColor API_UNAVAILABLE(tvos);
+/// An effect the lines between rows are drawn with, or nil for their color alone.
+@property (nonatomic, copy, nullable) UIVisualEffect *separatorEffect API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(tvos);
 /// Whether cells' margins follow the readable width.
 @property (nonatomic) BOOL cellLayoutMarginsFollowReadableWidth API_AVAILABLE(ios(9.0));
 /// Whether cells' content views stay out of the safe area.
