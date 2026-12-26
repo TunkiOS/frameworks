@@ -13,7 +13,7 @@ extension UIDropInteraction {
     /// The object that handles the drops.
     @objc private(set) weak var delegate: (any UIDropInteractionDelegate)?
 
-    /// Whether several drags may be over the view at once. Drags here go one at a time.
+    /// Whether several drags may be over the view at once; else only the first has it.
     @objc var allowsSimultaneousDropSessions: Bool {
         get { interactionRecord.simultaneous }
         set { interactionRecord.simultaneous = newValue }
@@ -35,4 +35,6 @@ extension UIDropInteraction {
 final class DropInteractionRecord {
     weak var view: UIView?
     var simultaneous = false
+    /// The drag that is over the view.
+    weak var session: DragSessionObject?
 }
