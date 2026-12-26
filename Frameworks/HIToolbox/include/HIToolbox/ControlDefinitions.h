@@ -204,6 +204,9 @@ enum {
 /// Makes an edit text control, for a password if asked. The text and the style may be NULL.
 extern OSStatus CreateEditTextControl(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, Boolean useInlineInput, const ControlFontStyleRec *style, ControlRef *outControl);
 
+/// Makes a box of text from a 'TEXT' resource that can't be edited, with a scroll bar or scrolling itself. Delays are in ticks.
+extern OSStatus CreateScrollingTextBoxControl(WindowRef window, const Rect *boundsRect, SInt16 contentResID, Boolean autoScroll, UInt32 delayBeforeAutoScroll, UInt32 delayBetweenAutoScroll, UInt16 autoScrollAmount, ControlRef *outControl);
+
 #endif /* !__LP64__ */
 
 #ifdef __cplusplus
