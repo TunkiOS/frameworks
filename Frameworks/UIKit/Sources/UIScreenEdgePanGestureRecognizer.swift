@@ -52,7 +52,7 @@ extension UIScreenEdgePanGestureRecognizer {
         guard let touch = touches.first, let bounds = record.view?.window?.bounds else { return false }
         let point = touch.windowLocation
         let reach = EdgePanRecord.reach
-        let wanted = edge.edges
+        let wanted = edges
         return (wanted.contains(.left) && point.x - bounds.minX <= reach)
             || (wanted.contains(.right) && bounds.maxX - point.x <= reach)
             || (wanted.contains(.top) && point.y - bounds.minY <= reach)
