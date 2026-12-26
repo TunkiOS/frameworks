@@ -23,6 +23,7 @@ enum Controls {
     static let setUp: Void = addToolboxObjectFinalizer { address in
         guard let found = ControlRegistry.shared.model(at: address) else { return }
         free(ControlRegistry.shared.remove(found).filter { $0 != address })
+        disposeListBox(at: address)
     }
 
     /// A new control in a window, with its object.
@@ -39,19 +40,24 @@ enum Controls {
 
     /// The objects of controls that have left their window.
     static func free(_ addresses: [UInt]) {
-        for address in addresses { release(address) }
+        for address in addresses {
+            disposeListBox(at: address)
+            release(address)
+        }
     }
 }
 
 /// A control GraphiteDialogs made for a dialog's item, given an object
-/// and kept with its window's controls, for the Dialog Manager.
-func adoptControl(_ control: GraphiteControls.Control, in window: OpaquePointer?) -> UInt? {
+/// and kept with its window's controls, for the Dialog Manager. `resource`
+/// is the 'CNTL' resource it was made from, if it was.
+func adoptControl(_ control: GraphiteControls.Control, in window: OpaquePointer?, resource: [UInt8] = []) -> UInt? {
     _ = Controls.setUp
     guard let owner = windowModel(window),
           let object = makeToolboxObject(classIdentifier: "com.apple.HIView") else { return nil }
     let model = ControlModel(address: object.address, window: owner.address, control: control,
                              procID: control.kind?.definitionID)
     ControlRegistry.shared.add(model)
+    takeInitialValue(resource: resource, model)
     return object.address
 }
 
@@ -113,12 +119,27 @@ private func pascal(cfString: UnsafeRawPointer?) -> PascalString? {
 // MARK: Making and disposing
 
 /// What the initial value says for the kinds it isn't a value for: a user
-/// pane's features, a clock's flags, and a scrolling text box's text, whose
-/// range is its delays.
+/// pane's features, a clock's flags, a scrolling text box's text, whose
+/// range is its delays, and a list box's list.
 private func takeInitialValue(_ value: Int16, minimum: Int16, maximum: Int16, _ model: ControlModel) {
     if model.control.kind == .userPane { setUpPane(model, UserPane(initialValue: value)) }
     model.takeInitialClockValue(value)
     if model.takeScrollingTextValues(minimum: minimum, maximum: maximum) { loadScrollingText(value, into: model) }
+    if model.control.isListBox {
+        model.control.minimum = 0
+        model.control.maximum = 0
+        model.control.value = 0
+        loadListBox(value, into: model)
+    }
+}
+
+/// The same for a control from a 'CNTL' resource, before the range pins
+/// the value: the value is after the rectangle, and the range after the
+/// word that says whether the control is visible.
+private func takeInitialValue(resource bytes: [UInt8], _ model: ControlModel) {
+    guard bytes.count >= 16 else { return }
+    func word(_ offset: Int) -> Int16 { Int16(bitPattern: UInt16(bytes[offset]) << 8 | UInt16(bytes[offset + 1])) }
+    takeInitialValue(word(8), minimum: word(14), maximum: word(12), model)
 }
 
 @c(NewControl)
@@ -371,6 +392,7 @@ private func reshape(_ model: ControlModel, _ change: () -> Void) {
     let shown = model.control.isVisibleInHierarchy
     if shown { eraseControl(model) }
     change()
+    syncListBox(model)
     if shown { redrawControl(model) }
 }
 
@@ -813,12 +835,7 @@ public func getNewControl(_ id: Int16, _ window: OpaquePointer?) -> OpaquePointe
     made.control.minimum = control.minimum
     made.control.value = control.value
     made.reference = UInt(bitPattern: Int(control.reference))
-    // As they are in the resource, before the range pins the value: after
-    // the rectangle, and after the word that says whether it is visible.
-    if bytes.count >= 16 {
-        func word(_ offset: Int) -> Int16 { Int16(bigEndian: bytes.loadUnaligned(fromByteOffset: offset, as: Int16.self)) }
-        takeInitialValue(word(8), minimum: word(14), maximum: word(12), made)
-    }
+    takeInitialValue(resource: Array(bytes), made)
     if !control.isVisible { made.control.hide() }
     redrawControl(made)
     return pointer(made)
@@ -1462,6 +1479,9 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
         let bytes = Array(UnsafeRawBufferPointer(start: data, count: size))
         if !found.setEditTextData(bytes, for: tag), !found.setClockData(bytes, for: tag),
            !found.setScrollingTextData(bytes, for: tag) { found.settings[tag] = bytes }
+        if found.control.isListBox, tag == ListBoxTag.definition {
+            setListBoxDefinition(data.loadUnaligned(as: Int16.self), of: found)
+        }
         if found.control.isScrollingText, tag == ScrollingTextTag.contents {
             loadScrollingText(data.loadUnaligned(as: Int16.self), into: found)
         }
@@ -1507,7 +1527,7 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
             return .success(withUnsafeBytes(of: found.popupMenuID) { Array($0) })
         }
         return .success(found.editTextData(for: tag) ?? found.clockData(for: tag) ?? found.scrollingTextData(for: tag)
-            ?? found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
+            ?? found.listBoxData(for: tag) ?? found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
     case .pointer:
         var value: UInt
         if tag == ControlDataTag.cfString || tag == EditTextTag.passwordCFString {
