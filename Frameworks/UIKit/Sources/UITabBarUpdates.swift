@@ -21,36 +21,53 @@ extension UITabBarController {
     @available(iOS 27.0, macCatalyst 27.0, *)
     @objc func performBatchUpdates(_ updates: () -> Void) { updates() }
 
-    /// Sets the accessory; there is nothing drawn to animate.
+    /// Sets the accessory, which fades in while the content makes room for it when that is to be animated.
     @available(iOS 26.0, macCatalyst 26.0, *)
     @objc(setBottomAccessory:animated:) func setBottomAccessory(_ bottomAccessory: UITabAccessory?, animated: Bool) {
-        self.bottomAccessory = bottomAccessory
+        showAccessory(bottomAccessory, animated: animated)
     }
 
-    /// Sets the prominent tab's identifier; there is nothing drawn to animate.
+    /// Sets the prominent tab's identifier. The bar draws its items at their new places at once.
     @available(iOS 27.0, macCatalyst 27.0, *)
     @objc(setProminentTabIdentifier:animated:) func setProminentTabIdentifier(_ identifier: String?, animated: Bool) {
         prominentTabIdentifier = identifier
     }
 }
 
-/// QUIRK: an item in no bar on screen answers the zero rectangle; observed on
-/// Mac Catalyst 27.0, pinned by `testTabBarUpdates`. Bars are not laid out on
-/// screen here, so every item answers it.
+extension UIBarItem {
+    /// Where the bar that shows the item has it, in another view's coordinates.
+    ///
+    /// QUIRK: an item in no bar on screen answers the zero rectangle; observed on Mac Catalyst 27.0, pinned by
+    /// `testTabBarUpdates` and runTabBarItemTests.
+    @nonobjc final func frameInBar(_ referenceView: UIView?) -> CGRect {
+        guard let bar = holder, bar.window != nil, !bar.isHidden, let frame = (bar as? any ItemPlacingBar)?.frame(of: self) else { return .zero }
+        return bar.convert(frame, to: referenceView)
+    }
+}
+
+/// A bar that knows where its items are.
+protocol ItemPlacingBar: UIView {
+    /// The frame of an item in the bar's coordinates, nil for one it does not show.
+    func frame(of item: UIBarItem) -> CGRect?
+}
+
 @objc(UIBarItemFrames) @implementation
 extension UIBarButtonItem {
-    /// The zero rectangle: the item is not placed on screen.
-    @objc(frameInView:) func frame(in referenceView: UIView?) -> CGRect { .zero }
+    /// Where the item is in a view's coordinates, nil standing for its window's.
+    @objc(frameInView:) func frame(in referenceView: UIView?) -> CGRect { frameInBar(referenceView) }
 }
 
 @objc(UIBarItemFrames) @implementation
 extension UITabBarItem {
-    /// The zero rectangle: the item is not placed on screen.
-    @objc(frameInView:) func frame(in referenceView: UIView?) -> CGRect { .zero }
+    /// Where the item is in a view's coordinates, nil standing for its window's.
+    @objc(frameInView:) func frame(in referenceView: UIView?) -> CGRect { frameInBar(referenceView) }
 }
 
 @objc(UIBarItemFrames) @implementation
 extension UITab {
-    /// The zero rectangle: the tab is not placed on screen.
+    /// The zero rectangle, wherever the tab is.
+    ///
+    /// QUIRK: a tab on screen answers it too, unlike its item; observed on Mac Catalyst 27.0, pinned by
+    /// runTabBarItemTests.
     @objc(frameInView:) func frame(in referenceView: UIView?) -> CGRect { .zero }
 }

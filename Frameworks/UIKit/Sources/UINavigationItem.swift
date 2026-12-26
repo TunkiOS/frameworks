@@ -8,6 +8,9 @@ import UIKitPrivate
 @objc @implementation
 extension UINavigationItem {
     @nonobjc final var placementItem: UIBarButtonItem?
+    /// The `UIBarMinimization` given, and the `UIVerticalBarCompressionBehavior` (see BarBehaviors.swift).
+    @nonobjc final var minimizationValue: AnyObject?
+    @nonobjc final var compressionValue = 0
 
     /// An item with no title.
     @objc override init() { super.init() }
@@ -110,7 +113,9 @@ extension UINavigationItem {
     /// An action the back button performs instead of popping.
     @objc var backAction: UIAction?
     /// Gives the title's menu.
-    @objc var titleMenuProvider: (([UIMenuElement]) -> UIMenu?)?
+    @objc var titleMenuProvider: (([UIMenuElement]) -> UIMenu?)? {
+        didSet { barChanged() }
+    }
     /// Takes part in renaming. Not retained.
     @objc(renameDelegate) weak var __renameDelegate: (any __UINavigationItemRenameDelegate)?
     /// The document the item stands for.
@@ -118,11 +123,11 @@ extension UINavigationItem {
 
     /// The leading items; nil and an empty list are kept apart.
     @objc var leftBarButtonItems: [UIBarButtonItem]? {
-        didSet { barChanged() }
+        didSet { leadingItemsSet(); barChanged() }
     }
     /// The trailing items.
     @objc var rightBarButtonItems: [UIBarButtonItem]? {
-        didSet { barChanged() }
+        didSet { trailingItemsSet(); barChanged() }
     }
 
     /// Sets the leading items.
@@ -165,27 +170,39 @@ extension UINavigationItem {
     /// A name for the user's arrangement.
     @objc var customizationIdentifier: String?
     /// Groups at the leading side.
-    @objc var leadingItemGroups: [UIBarButtonItemGroup] = []
+    @objc var leadingItemGroups: [UIBarButtonItemGroup] = [] {
+        didSet { leadingGroupsSet(); barChanged() }
+    }
     /// Groups in the middle.
-    @objc var centerItemGroups: [UIBarButtonItemGroup] = []
+    @objc var centerItemGroups: [UIBarButtonItemGroup] = [] {
+        didSet { barChanged() }
+    }
     /// Groups at the trailing side.
-    @objc var trailingItemGroups: [UIBarButtonItemGroup] = []
+    @objc var trailingItemGroups: [UIBarButtonItemGroup] = [] {
+        didSet { trailingGroupsSet(); barChanged() }
+    }
     /// A group kept at the trailing edge.
-    @objc var pinnedTrailingGroup: UIBarButtonItemGroup?
-    /// Items added to the overflow menu.
-    @objc var additionalOverflowItems: UIDeferredMenuElement?
+    @objc var pinnedTrailingGroup: UIBarButtonItemGroup? {
+        didSet { barChanged() }
+    }
+    /// Items added to the overflow button's menu, which make the button appear.
+    @objc var additionalOverflowItems: UIDeferredMenuElement? {
+        didSet { barChanged() }
+    }
 
     /// Whether the title shows large.
     @objc var largeTitleDisplayMode: UINavigationItem.LargeTitleDisplayMode = .automatic {
         didSet { barChanged() }
     }
     /// What kind of screen the item is for.
-    @objc var style: UINavigationItem.ItemStyle = .navigator
+    @objc var style: UINavigationItem.ItemStyle = .navigator {
+        didSet { barChanged() }
+    }
     /// Where the title goes.
     @available(iOS 27.2, macCatalyst 27.2, *)
     @objc var titleAlignment: UINavigationItem.TitleAlignment {
         get { UINavigationItem.TitleAlignment(rawValue: titleAlignmentValue) ?? .automatic }
-        set { titleAlignmentValue = newValue.rawValue }
+        set { titleAlignmentValue = newValue.rawValue; barChanged() }
     }
     @nonobjc final var titleAlignmentValue = 0
 

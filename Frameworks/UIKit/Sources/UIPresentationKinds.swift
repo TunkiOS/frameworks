@@ -1,12 +1,13 @@
 import Foundation
 import CoreGraphics
 import ObjectiveC
+import UIKitPrivate
 
 // The kinds of presentation: popovers, sheets and their detents, the
 // system's transitions, percent-driven interactive transitions, the old
 // popover controller and its segue, and a presentation controller's answers
-// as a content container. Presentations end at once here, so a popover or a
-// sheet is laid out like any presentation; what they are told is kept.
+// as a content container. What sheets and popovers are told is shown by the
+// views in PresentationHosting.swift.
 
 @objc @implementation
 extension UIPopoverPresentationController {
@@ -20,6 +21,8 @@ extension UIPopoverPresentationController {
     @nonobjc final var background: UIColor?
     @nonobjc final var margins = UIEdgeInsets.zero
     @nonobjc final var backgroundClass: (any UIPopoverBackgroundViewMethods.Type)?
+    /// The popover controller that shows the popover, whose delegate hears of it.
+    @nonobjc final weak var owner: UIPopoverController?
     @nonobjc final var adaptiveSheet: UISheetPresentationController?
 
     @objc(initWithPresentedViewController:presentingViewController:)
@@ -29,41 +32,41 @@ extension UIPopoverPresentationController {
 
     @objc var permittedArrowDirections: UIPopoverArrowDirection {
         get { permitted }
-        set { permitted = newValue }
+        set { permitted = newValue; hostChanged() }
     }
     @objc var sourceView: UIView? {
         get { source }
-        set { source = newValue }
+        set { source = newValue; hostChanged() }
     }
     @objc var sourceRect: CGRect {
         get { rect }
-        set { rect = newValue }
+        set { rect = newValue; hostChanged() }
     }
     @objc var canOverlapSourceViewRect: Bool {
         get { overlaps }
-        set { overlaps = newValue }
+        set { overlaps = newValue; hostChanged() }
     }
     @objc var sourceItem: (any UIPopoverPresentationControllerSourceItem)? {
         get { item }
-        set { item = newValue }
+        set { item = newValue; hostChanged() }
     }
     @objc var barButtonItem: UIBarButtonItem? {
         get { barItem }
-        set { barItem = newValue }
+        set { barItem = newValue; hostChanged() }
     }
-    /// Unknown: no popover is drawn here, so its arrow points nowhere.
-    @objc var arrowDirection: UIPopoverArrowDirection { .unknown }
+    /// Where the arrow points while the popover is up; unknown otherwise, or when it has no arrow.
+    @objc var arrowDirection: UIPopoverArrowDirection { shownArrow }
     @objc var passthroughViews: [UIView]? {
         get { passthrough }
         set { passthrough = newValue }
     }
     @objc var backgroundColor: UIColor? {
         get { background }
-        set { background = newValue?.copy() as? UIColor }
+        set { background = newValue?.copy() as? UIColor; hostChanged() }
     }
     @objc var popoverLayoutMargins: UIEdgeInsets {
         get { margins }
-        set { margins = newValue }
+        set { margins = newValue; hostChanged() }
     }
     @objc var popoverBackgroundViewClass: (any UIPopoverBackgroundViewMethods.Type)? {
         get { backgroundClass }
@@ -96,6 +99,16 @@ enum DetentKind {
 extension UISheetPresentationController.Detent {
     @nonobjc final var kind = DetentKind.large
     @nonobjc final var name = UISheetPresentationController.Detent.Identifier.large
+    /// The effect behind a sheet at the detent.
+    @nonobjc final var drawnEffect: UIVisualEffect?
+
+    /// QUIRK: nil by default, and the same effect as was set; observed through key-value coding on Mac Catalyst 27.0, pinned
+    /// by runSheetTests.
+    @available(iOS 26.1, *)
+    @objc var backgroundEffect: UIVisualEffect? {
+        get { drawnEffect }
+        set { drawnEffect = newValue }
+    }
 
     @objc(mediumDetent) class func medium() -> Self {
         let detent = (self as NSObject.Type).init() as! Self
@@ -124,11 +137,15 @@ extension UISheetPresentationController.Detent {
 
     @objc var identifier: UISheetPresentationController.Detent.Identifier { name }
 
-    /// Medium is half the most a detent can be, large the most, and a custom detent what its block says.
+    /// Large is the most a detent can be, and a custom detent what its block says.
+    ///
+    /// QUIRK: medium is 0.56 of the most, though it is documented as about half; it is inactive in a compact height. Observed
+    /// on Mac Catalyst 27.0, pinned by runSheetTests.
     @objc(resolvedValueInContext:)
     func __resolvedValue(in context: any UISheetPresentationControllerDetentResolutionContext) -> CGFloat {
         switch kind {
-        case .medium: return (context.maximumDetentValue / 2).rounded()
+        case .medium:
+            return context.containerTraitCollection.verticalSizeClass == .compact ? .greatestFiniteMagnitude : context.maximumDetentValue * SheetGeometry.medium
         case .large: return context.maximumDetentValue
         case .custom(let resolver): return resolver(context)
         }
@@ -171,7 +188,7 @@ extension UISheetPresentationController {
     @available(iOS 27.0, macCatalyst 27.0, tvOS 27.0, visionOS 27.0, *)
     @objc var preferredPlacement: UISheetPresentationController.Placement {
         get { UISheetPresentationController.Placement(rawValue: placement) ?? .automatic }
-        set { placement = newValue.rawValue }
+        set { placement = newValue.rawValue; hostChanged() }
     }
     @objc var prefersPageSizing: Bool {
         get { pageSizing }
@@ -179,21 +196,21 @@ extension UISheetPresentationController {
     }
     @objc var prefersEdgeAttachedInCompactHeight: Bool {
         get { edgeAttached }
-        set { edgeAttached = newValue }
+        set { edgeAttached = newValue; hostChanged() }
     }
     @objc var widthFollowsPreferredContentSizeWhenEdgeAttached: Bool {
         get { widthFollows }
-        set { widthFollows = newValue }
+        set { widthFollows = newValue; hostChanged() }
     }
     @objc var prefersGrabberVisible: Bool {
         get { grabber }
-        set { grabber = newValue }
+        set { grabber = newValue; hostChanged() }
     }
     /// QUIRK: the system's radius is the largest double until one is set; observed on Mac Catalyst 27.0, pinned
     /// by testPresentationKinds.
     @objc(preferredCornerRadius) var __preferredCornerRadius: CGFloat {
         get { cornerRadius }
-        set { cornerRadius = newValue }
+        set { cornerRadius = newValue; hostChanged() }
     }
 
     /// An empty list is refused, as the system refuses it.
@@ -205,18 +222,20 @@ extension UISheetPresentationController {
                 return
             }
             detentList = newValue
+            hostChanged()
         }
     }
 
-    @objc func invalidateDetents() {}
+    /// Asks the custom detents for their heights again.
+    @objc func invalidateDetents() { hostChanged() }
 
     @objc var selectedDetentIdentifier: UISheetPresentationController.Detent.Identifier? {
         get { selected }
-        set { selected = newValue }
+        set { selected = newValue; hostChanged() }
     }
     @objc var largestUndimmedDetentIdentifier: UISheetPresentationController.Detent.Identifier? {
         get { undimmed }
-        set { undimmed = newValue }
+        set { undimmed = newValue; hostChanged() }
     }
     @objc var prefersScrollingExpandsWhenScrolledToEdge: Bool {
         get { scrollingExpands }
@@ -224,7 +243,8 @@ extension UISheetPresentationController {
     }
 
     @objc(animateChanges:) func animateChanges(_ changes: () -> Void) {
-        changes()
+        guard container is PresentationHost else { return changes() }
+        UIView.animate(withDuration: UIView.slideDuration) { changes() }
     }
 }
 
@@ -439,7 +459,7 @@ extension UIPopoverController {
         @objc(isPopoverVisible) get { content.presentingViewController != nil }
     }
 
-    @objc(popoverArrowDirection) var arrowDirection: UIPopoverArrowDirection { .unknown }
+    @objc(popoverArrowDirection) var arrowDirection: UIPopoverArrowDirection { content.popoverPresentationController?.arrowDirection ?? .unknown }
 
     @objc var passthroughViews: [UIView]? {
         get { passthrough }
@@ -492,6 +512,7 @@ extension UIPopoverController {
         content.modalPresentationStyle = .popover
         if sizeOfContent != .zero { content.preferredContentSize = sizeOfContent }
         let popover = content.popoverPresentationController
+        popover?.owner = self
         popover?.passthroughViews = passthrough
         popover?.backgroundColor = background
         popover?.popoverLayoutMargins = margins
@@ -539,5 +560,15 @@ extension UIStoryboardPopoverSegue {
         let made = UIPopoverController(contentViewController: destination)
         popover = made
         return made
+    }
+}
+
+@objc(UIPresentationBackground) @implementation
+extension UIPresentationController {
+    /// The effect behind the presented view, unless the detent a sheet rests at has its own.
+    @available(iOS 26.1, *)
+    @objc var backgroundEffect: UIVisualEffect? {
+        get { drawnEffect }
+        set { drawnEffect = newValue; hostChanged() }
     }
 }

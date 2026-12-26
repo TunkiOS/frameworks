@@ -31,6 +31,8 @@ extension UINavigationBar {
     @nonobjc final var atScrollEdge = false
     /// The views the bar shows: the search bar, title views and custom views of items (see NavigationBarContents.swift).
     @nonobjc final var hosted = NavigationBarViews()
+    /// The `UIBehavioralStyle` the program would like.
+    @nonobjc final var preferredStyle: UInt = 0
 
     /// A bar read from an archive: its items, looks and old customization values, on top of a view's own
     /// (see BarArchiving.swift).
@@ -52,14 +54,16 @@ extension UINavigationBar {
     @objc(initWithFrame:) override init(frame: CGRect) { super.init(frame: frame) }
 
     /// The old look.
-    @objc var barStyle: UIBarStyle = .default
+    @objc var barStyle: UIBarStyle = .default {
+        didSet { setNeedsDisplay() }
+    }
     /// Approves pushes and pops. Not retained.
     @objc weak var delegate: (any UINavigationBarDelegate)?
     /// Whether the background lets content through.
     @nonobjc final var translucentValue = true
     @objc(translucent) var isTranslucent: Bool {
         @objc(isTranslucent) get { translucentValue }
-        set { translucentValue = newValue }
+        set { translucentValue = newValue; setNeedsDisplay() }
     }
 
     /// Pushes the item if the delegate agrees. An item already in the bar raises an exception.
@@ -141,6 +145,7 @@ extension UINavigationBar {
     /// Keeps a background image for exactly the position and metrics.
     @objc(setBackgroundImage:forBarPosition:barMetrics:) func setBackgroundImage(_ backgroundImage: UIImage?, for barPosition: UIBarPosition, barMetrics: UIBarMetrics) {
         backgrounds[BarImageKey(position: barPosition.rawValue, metrics: barMetrics.rawValue)] = backgroundImage
+        setNeedsDisplay()
     }
 
     /// The background image kept for exactly the position and metrics.
@@ -159,7 +164,9 @@ extension UINavigationBar {
     }
 
     /// The old shadow image.
-    @objc var shadowImage: UIImage?
+    @objc var shadowImage: UIImage? {
+        didSet { setNeedsDisplay() }
+    }
     /// The old title attributes.
     @objc var titleTextAttributes: [NSAttributedString.Key: Any]? {
         didSet { setNeedsDisplay() }
@@ -267,10 +274,18 @@ extension UIView {
         return CGRect(x: bounds.minX + insets.left, y: bounds.minY, width: max(0, bounds.width - insets.left - insets.right), height: bounds.height)
     }
 
-    /// Fills a bar's background from its appearance, or the old bar tint, and draws its shadow line.
-    @nonobjc func drawBackground(_ appearance: UIBarAppearance, transparent: Bool, tint: UIColor? = nil, shadowAtTop: Bool = false) {
-        guard !transparent, let ctx = UIGraphicsGetCurrentContext() else { return }
-        if let color = tint ?? appearance.backgroundColor {
+    /// Fills a bar's background from its appearance, or the old bar tint, and draws its shadow line. The old background
+    /// values count while the program gave the bar no look of its own.
+    @nonobjc func drawBackground(_ appearance: UIBarAppearance, transparent: Bool, tint: UIColor? = nil, shadowAtTop: Bool = false, old: LegacyBarLook? = nil) {
+        guard let ctx = UIGraphicsGetCurrentContext() else { return }
+        if let background = old?.background {
+            background.draw(in: bounds)
+            // The old shadow image counts only beside an old background image, as documented.
+            guard let shadow = old?.shadow else { return }
+            return shadow.draw(in: CGRect(x: 0, y: shadowAtTop ? 0 : bounds.height - shadow.size.height, width: bounds.width, height: shadow.size.height))
+        }
+        guard !transparent || old?.color != nil else { return }
+        if let color = tint ?? old?.color ?? appearance.backgroundColor {
             ctx.setFillColor(color.cgColor)
             ctx.fill(bounds)
         }
@@ -279,5 +294,19 @@ extension UIView {
             ctx.setFillColor(shadow.cgColor)
             ctx.fill(CGRect(x: 0, y: shadowAtTop ? 0 : bounds.height - 1, width: bounds.width, height: 1))
         }
+    }
+}
+
+/// What a bar's old customization values say of its background.
+struct LegacyBarLook {
+    var background: UIImage?
+    var shadow: UIImage?
+    var style: UIBarStyle
+    var opaque: Bool
+
+    /// The color of the style: black for the black style, and for an opaque bar of the default one the system's
+    /// background.
+    var color: UIColor? {
+        style != .default ? .black : opaque ? .systemBackground : nil
     }
 }

@@ -1,8 +1,8 @@
 import Foundation
 
 // UITabBarItem: a tab's title, images and badge. System items take the
-// titles observed on Mac Catalyst 27.0 (TabBarTests); their symbol images
-// are not drawn here.
+// titles observed on Mac Catalyst 27.0 (TabBarTests); they have no symbol
+// image here.
 
 @objc @implementation
 extension UITabBarItem {
@@ -45,17 +45,29 @@ extension UITabBarItem {
     }
 
     /// The image when selected.
-    @objc var selectedImage: UIImage?
+    @objc var selectedImage: UIImage? {
+        didSet { itemChanged() }
+    }
+    /// The tab the item shows, when a tab bar controller made it for one.
+    @nonobjc final weak var tab: UITab?
+    @nonobjc final var springLoadedValue = false
     /// The badge's text.
-    @objc var badgeValue: String?
+    @objc var badgeValue: String? {
+        didSet { itemChanged() }
+    }
     /// How far the title moves.
-    @objc var titlePositionAdjustment = UIOffset()
+    @objc var titlePositionAdjustment = UIOffset() {
+        didSet { itemChanged() }
+    }
     /// The badge's fill.
-    @objc var badgeColor: UIColor?
+    @objc var badgeColor: UIColor? {
+        didSet { itemChanged() }
+    }
 
     /// Keeps the badge's attributes for exactly the state.
     @objc(setBadgeTextAttributes:forState:) func setBadgeTextAttributes(_ textAttributes: [NSAttributedString.Key: Any]?, for state: UIControl.State) {
         badgeAttributes[state.rawValue] = textAttributes
+        itemChanged()
     }
 
     /// The badge's attributes kept for exactly the state.
@@ -66,11 +78,11 @@ extension UITabBarItem {
     /// The bar's look while selected; a copy is kept.
     @objc var standardAppearance: UITabBarAppearance? {
         get { standard }
-        set { standard = newValue?.copied() }
+        set { standard = newValue?.copied(); itemChanged() }
     }
     /// The scroll edge look while selected.
     @objc var scrollEdgeAppearance: UITabBarAppearance? {
         get { scrollEdge }
-        set { scrollEdge = newValue?.copied() }
+        set { scrollEdge = newValue?.copied(); itemChanged() }
     }
 }

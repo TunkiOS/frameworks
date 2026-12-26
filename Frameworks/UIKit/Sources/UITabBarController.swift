@@ -56,8 +56,62 @@ extension UITabBarController {
         didSet { layoutTabs() }
     }
 
-    /// The identifiers of the tabs shown in a compact width.
-    @objc var compactTabIdentifiers: [String]?
+    /// The identifiers of the tabs a compact bar shows, in the order it shows them; nil or none for all.
+    @objc var compactTabIdentifiers: [String]? {
+        didSet { syncTabBar(animated: false) }
+    }
+
+    /// A view shown over the tab bar, or beside it while it is shrunken; nil at first.
+    @available(iOS 26.0, macCatalyst 26.0, *)
+    @objc var bottomAccessory: UITabAccessory? {
+        get { record.accessory as? UITabAccessory }
+        set { showAccessory(newValue, animated: false) }
+    }
+
+    /// The part of the controller's view that no tab bar, sidebar or accessory covers.
+    ///
+    /// QUIRK: asking for it loads the view, which owns it, and it is called `UITabBarController.contentLayoutGuide`;
+    /// observed on Mac Catalyst 27.0, pinned by runTabAccessoryTests.
+    @available(iOS 26.0, macCatalyst 26.0, *)
+    @objc var contentLayoutGuide: UILayoutGuide {
+        loadViewIfNeeded()
+        if let guide = record.guide { return guide.guide }
+        let made = TabContentGuide(in: view)
+        record.guide = made
+        layoutTabs()
+        return made.guide
+    }
+
+    /// A name for the user's arrangement of the tabs. It is kept, and nothing is saved under it.
+    @available(iOS 18.0, macCatalyst 18.0, *)
+    @objc(customizationIdentifier) var customizationIdentifier: String? {
+        get { record.customizationIdentifier }
+        set { record.customizationIdentifier = newValue }
+    }
+
+    /// The identifier of the tab shown on its own at the end of a compact bar; kept as given, even if it names no tab.
+    @available(iOS 27.0, macCatalyst 27.0, *)
+    @objc var prominentTabIdentifier: String? {
+        get { record.prominentIdentifier }
+        set {
+            record.prominentIdentifier = newValue
+            syncTabBar(animated: false)
+        }
+    }
+
+    /// When the tab bar shrinks to the selected tab as a finger scrolls the content, in a compact width; automatic at
+    /// first, which here leaves it as it is.
+    ///
+    /// QUIRK: scrolling the program does itself changes nothing in any of the behaviors; observed on Mac Catalyst 27.0,
+    /// pinned by runTabBarMinimizingTests.
+    @available(iOS 26.0, macCatalyst 26.0, *)
+    @objc var tabBarMinimizeBehavior: UITabBarController.MinimizeBehavior {
+        get { UITabBarController.MinimizeBehavior(rawValue: record.minimizing.behavior.rawValue) ?? .automatic }
+        set {
+            record.minimizing.behavior = TabBarMinimizing(rawValue: newValue.rawValue) ?? .automatic
+            minimizingChanged()
+        }
+    }
 
     /// The selected tab: the tab itself, or inside a selected group the child it selects, down to a tab. Nil with no
     /// record. Setting a tab in a group selects it there, and shows the group.
@@ -117,7 +171,7 @@ extension UITabBarController {
     @objc(setTabBarHidden:animated:) func setTabBarHidden(_ hidden: Bool, animated: Bool) {
         guard record.barHidden != hidden else { return }
         record.barHidden = hidden
-        record.bar?.isHidden = hidden
+        record.bar?.isHidden = hidden || record.barHiddenByStack
         layoutTabs()
     }
 
@@ -189,7 +243,7 @@ extension UITabBarController {
         if let bar = record.bar { return bar }
         let bar = UITabBar(frame: .zero)
         record.bar = bar
-        bar.isHidden = record.barHidden
+        bar.isHidden = record.barHidden || record.barHiddenByStack
         bar.delegate = self
         syncTabBar(animated: false)
         return bar
@@ -227,6 +281,7 @@ extension UITabBarController {
     /// As the controller is about to appear, the selected controller's view is put in place.
     @objc(viewWillAppear:) public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        minimizingChanged()
         // QUIRK: a controller read from an archive selects its first tab only as it appears; observed by
         // showing a decoded tab bar controller on Mac Catalyst 27.0, pinned by runContainerArchivingTests.
         if record.index == Int.max, let list = record.list, !list.isEmpty {
@@ -319,6 +374,8 @@ extension UITabBarController {
             if #available(iOS 26.1, macCatalyst 26.1, *) { item.selectedImage = tab.selectedImage }
             item.badgeValue = tab.badgeValue
             item.isEnabled = tab.enabledValue
+            item.springLoadedValue = tab.springLoadedValue
+            item.tab = tab
             tab.item = item
             controller.tabBarItem = item
         }
@@ -360,6 +417,7 @@ extension UITabBarController {
         content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         if record.transition == nil, content.superview !== container { container.addSubview(content) }
         if record.sidebarView == nil { container.addSubview(tabBar) }
+        if let host = record.accessoryHost { container.addSubview(host) }
         layoutTabs()
         syncTabBar(animated: false)
     }
@@ -371,19 +429,29 @@ extension UITabBarController {
         // A controller read from an archive has tabs and no selection until it appears; its bar waits too.
         if record.index == Int.max, !record.showsMoreList, record.tabList == nil, record.list?.isEmpty == false { return }
         let list = record.list ?? []
-        let fit = fit
-        var items = list.prefix(fit.shown).map(\.tabBarItem!)
+        let fit = fit, shown = barTabs.prefix(fit.shown)
+        var items = shown.map { list[$0].tabBarItem! }
         if fit.needsMore { items.append(moreNavigationController.tabBarItem) }
         bar.setItems(record.list == nil ? nil : items, animated: animated)
         if let selected = selectedViewController {
-            bar.selectedItem = record.index < fit.shown && !record.showsMoreList ? selected.tabBarItem : moreNavigationController.tabBarItem
+            // A tab a compact bar leaves out is selected all the same, and none of the bar's items is.
+            bar.selectedItem = record.showsMoreList || overflowing.contains { $0 === selected } ? moreNavigationController.tabBarItem
+                : shown.contains(record.index) ? selected.tabBarItem : nil
         }
+        bar.prominentItem = prominentTab?.item
+    }
+
+    /// The positions of the tabs that are for the bar: all of them, or in a compact width those the program chose.
+    @nonobjc final var barTabs: [Int] {
+        let count = record.list?.count ?? 0
+        guard BarSizes.isCompactWidth(viewIfLoaded?.bounds.width ?? UIScreen.main.bounds.width), let tabs = record.tabList else { return Array(0..<count) }
+        return TabBarLayout.compactTabs(visibleTabs(tabs).map(\.identifier), named: compactTabIdentifiers)
     }
 
     /// How many tabs the bar shows, and whether the others go behind a More item.
     @nonobjc final var fit: (shown: Int, needsMore: Bool) {
         let width = viewIfLoaded?.bounds.width ?? UIScreen.main.bounds.width
-        return TabBarLayout.overflow(count: record.list?.count ?? 0, limit: BarSizes.isCompactWidth(width) ? TabBarLayout.compactLimit : nil)
+        return TabBarLayout.overflow(count: barTabs.count, limit: BarSizes.isCompactWidth(width) ? TabBarLayout.compactLimit : nil)
     }
 
     /// Loads the selected controller's view, and while this controller is on screen swaps what is shown,
@@ -450,4 +518,15 @@ final class TabRecord {
     var layingOut = false
     /// Whether the sidebar could be shown when last laid out.
     var sidebarWasAvailable = false
+    /// The bottom accessory, a `UITabAccessory`, and the view that holds its content.
+    var accessory: AnyObject?
+    var accessoryHost: TabAccessoryHost?
+    /// The guide around what the bar and the accessory leave of the content.
+    var guide: TabContentGuide?
+    var customizationIdentifier: String?
+    var prominentIdentifier: String?
+    /// When the bar shrinks, and whether it is shrunken.
+    let minimizing = TabBarMinimizer()
+    /// Whether a controller on the stack shown keeps the bar away.
+    var barHiddenByStack = false
 }

@@ -56,7 +56,7 @@ extension UIMenuSystem {
         if systemRecord.needsRebuild || systemRecord.root == nil {
             systemRecord.needsRebuild = false
             systemRecord.needsRevalidate = true
-            let builder = MenuTreeBuilder(system: self, root: StandardMenus.root())
+            let builder = MenuTreeBuilder(system: self, root: StandardMenus.root(standardChoices))
             if let handler = systemRecord.buildHandler {
                 handler(builder)
             } else {
@@ -73,6 +73,14 @@ extension UIMenuSystem {
             StandardMenus.validateCommands(in: root)
         }
         return systemRecord.root
+    }
+}
+
+extension UIMenuSystem {
+    /// What the configuration set on the main system chooses.
+    @nonobjc fileprivate var standardChoices: StandardMenuChoices {
+        if #available(iOS 26.0, macCatalyst 26.0, *), let set = systemRecord.configuration as? UIMainMenuSystem.Configuration { return set.choices }
+        return StandardMenuChoices()
     }
 }
 
@@ -103,39 +111,62 @@ extension UIResponder {
 
 /// The menus a menu bar starts from, before any builder changes it: the
 /// application, File, Edit, Format, View, Window and Help menus, holding
-/// the groups the menu identifiers name, empty.
+/// the groups the menu identifiers name. The groups a main menu configuration
+/// chooses have their commands; the others are empty.
+///
+/// QUIRK: a group that a configuration removes stays, without its commands,
+/// but for the Format menu, which goes, and the panel group of finding. The
+/// titles, the commands and what each preference takes away were observed on
+/// Mac Catalyst 27.0, pinned by `testStandardMenuChoices`.
 @MainActor
 enum StandardMenus {
-    static func root() -> UIMenu {
+    static func root(_ choices: StandardMenuChoices) -> UIMenu {
         func group(_ identifier: UIMenu.Identifier, _ children: [UIMenuElement] = []) -> UIMenu {
             UIMenu(_compatTitle: "", image: nil, identifier: identifier, options: .displayInline, children: children)
         }
         func menu(_ title: String, _ identifier: UIMenu.Identifier, _ children: [UIMenuElement]) -> UIMenu {
             UIMenu(_compatTitle: title, image: nil, identifier: identifier, options: [], children: children)
         }
-        func newItemGroup() -> UIMenu {
-            if #available(iOS 26.0, macCatalyst 26.0, *) { return group(.newItem) }
-            return group(UIMenu.Identifier(rawValue: "com.apple.menu.new-item"))
+        func commands(_ wanted: Bool, _ list: KeyValuePairs<String, String>) -> [UIMenuElement] {
+            wanted ? list.map { UICommand(title: $0.key, action: Selector(($0.value))) } : []
         }
-        func findPanelGroup() -> [UIMenuElement] {
-            if #available(iOS 26.0, macCatalyst 26.0, *) { return [group(.findPanel)] }
-            return []
+        func newItemGroup() -> UIMenu {
+            let children = commands(choices.newScene, ["New Window": "requestNewScene:"])
+            if #available(iOS 26.0, macCatalyst 26.0, *) { return group(.newItem, children) }
+            return group(UIMenu.Identifier(rawValue: "com.apple.menu.new-item"), children)
+        }
+        func finding() -> [UIMenuElement] {
+            guard choices.finding else { return [] }
+            if choices.search { return commands(true, ["Search": "find:"]) }
+            let panel = commands(true, ["Find…": "find:"]) + commands(choices.replacing, ["Find & Replace": "findAndReplace:"])
+                + commands(true, ["Find Next": "findNext:", "Find Previous": "findPrevious:"])
+            let selection = commands(true, ["Use Selection for Find": "useSelectionForFind:"])
+            if #available(iOS 26.0, macCatalyst 26.0, *) { return [group(.findPanel, panel)] + selection }
+            return panel + selection
         }
         let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? ProcessInfo.processInfo.processName
+        let format = menu("Format", .format, [
+            group(.font, [group(.textStyle), group(.textSize), group(.textColor), group(.textStylePasteboard)]),
+            group(.text, [group(.alignment), group(.writingDirection)]),
+        ])
         return menu("", .root, [
             menu(name, .application, [group(.about), group(.preferences), group(.services), group(.hide), group(.quit)]),
-            menu("File", .file, [newItemGroup(), group(.open, [group(.openRecent)]), group(.close), group(.document), group(.print)]),
+            menu("File", .file, [
+                newItemGroup(), group(.open, [group(.openRecent)]), group(.close),
+                group(.document, commands(choices.document, ["Duplicate": "duplicate:", "Move": "move:", "Rename…": "rename:", "Export As…": "export:"])),
+                group(.print, commands(choices.printing, ["Print…": "printContent:"])),
+            ]),
             menu("Edit", .edit, [
-                group(.undoRedo), group(.standardEdit), group(.find, findPanelGroup()), group(.replace),
+                group(.undoRedo), group(.standardEdit), group(.find, finding()), group(.replace),
                 group(.share), group(.spelling, [group(.spellingPanel), group(.spellingOptions)]),
                 group(.substitutions, [group(.substitutionsPanel), group(.substitutionOptions)]),
                 group(.transformations), group(.speech), group(.autoFill),
+            ])] + (choices.format ? [format] : []) + [
+            menu("View", .view, [
+                group(.toolbar, commands(choices.toolbar, ["Show Toolbar": "toggleToolbarShown:", "Customize Toolbar…": "runToolbarCustomizationPalette:"])),
+                group(.sidebar, commands(choices.sidebar, ["Show Sidebar": "toggleSidebar:"]) + commands(choices.inspector, ["Show Inspector": "toggleInspector:"])),
+                group(.fullscreen),
             ]),
-            menu("Format", .format, [
-                group(.font, [group(.textStyle), group(.textSize), group(.textColor), group(.textStylePasteboard)]),
-                group(.text, [group(.alignment), group(.writingDirection)]),
-            ]),
-            menu("View", .view, [group(.toolbar), group(.sidebar), group(.fullscreen)]),
             menu("Window", .window, [group(.minimizeAndZoom), group(.bringAllToFront)]),
             menu("Help", .help, []),
         ])

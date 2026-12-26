@@ -19,6 +19,10 @@ final class NavigationBarViews {
     }()
     /// Fills what is above the bar, up to the screen's edge, with the bar's background.
     lazy var backdrop = UIView(frame: .zero)
+    /// The buttons the bar makes itself, when it needs them.
+    var own: NavigationBarOwnItems?
+    /// What opens items under a drag.
+    var spring: BarSpringLoading?
     /// The title view and the custom views in the bar.
     var custom: [UIView] = []
 }
@@ -30,6 +34,10 @@ struct NavigationBarRow {
     var items: [(item: UIBarButtonItem, frame: CGRect)] = []
     var search: CGRect?
     var title: CGRect
+    /// The items behind the overflow button.
+    var overflowed: [UIBarButtonItem] = []
+    /// Where a title that opens a menu is touched, its mark included.
+    var titleButton: CGRect?
 }
 
 extension UINavigationBar {
@@ -62,14 +70,17 @@ extension UINavigationBar {
         let row = CGRect(x: room.minX, y: parts.row - BarSizes.navigationBar, width: room.width, height: BarSizes.navigationBar)
         let text = attributes(currentAppearance().appearance ?? standard)
         let measure: (String) -> CGFloat = { ($0 as NSString).size(withAttributes: text.button).width }
-        let width: (UIBarButtonItem) -> CGFloat = { item in
-            if item.width > 0 { return item.width }
-            if let view = item.customView { return view.bounds.width }
-            return measure(item.title ?? "") + (item.image == nil ? 0 : BarSizes.navigationBar / 2)
-        }
+        let look = currentAppearance().appearance ?? standard
+        let width: (UIBarButtonItem) -> CGFloat = { $0.barWidth(Self.look(of: $0, in: look)) }
         let back = backItem
-        let leading = top.leftBarButtonItems?.filter { !$0.isHidden } ?? []
-        let trailing = top.rightBarButtonItems?.filter { !$0.isHidden } ?? []
+        let searches = hosted.search?.inRow == true, opensMenu = top.titleMenuProvider != nil && parts.title <= 0
+        var titleSize = top.titleView.map(\.bounds.size) ?? ((top.title ?? "") as NSString).size(withAttributes: text.title)
+        if opensMenu { titleSize.width += NavigationBarOwnItems.mark }
+        let searchWidth = searches ? min(Self.rowSearchWidth, row.width / 2) : 0
+        // What the back button and a part of the title need stays free of items.
+        let kept = min(titleSize.width, 100) + (back == nil ? 0 : BarSizes.backIndicator) + 2 * (BarSizes.edgeMargin + BarSizes.titleSpacing) + searchWidth
+        let items = top.shownItems(room: row.width - kept, own: ownItems, width: width)
+        let leading = items.leading, trailing = items.trailing
         let showsBack = NavigationBarLayout.showsBackButton(hasBackItem: back != nil, hidesBackButton: top.hidesBackButton,
                                                             hasLeadingItems: !leading.isEmpty,
                                                             leadingItemsSupplementBackButton: top.leftItemsSupplementBackButton)
@@ -77,26 +88,48 @@ extension UINavigationBar {
             BackButtonTitle.candidates(customItemTitle: $0.backBarButtonItem?.title, backButtonTitle: $0.backButtonTitle,
                                        title: $0.title, mode: BackButtonDisplayMode(rawValue: $0.backButtonDisplayMode.rawValue) ?? .default)
         } : nil
-        let searches = hosted.search?.inRow == true
-        let titleSize = top.titleView.map(\.bounds.size) ?? ((top.title ?? "") as NSString).size(withAttributes: text.title)
+        // A title at the leading side comes after the items there; the middle is then the center items'.
+        let centerWidths = items.center.map(width), centerWidth = centerWidths.reduce(CGFloat(max(0, centerWidths.count - 1)) * BarSizes.itemSpacing, +)
+        let titleLeads = top.hasLeadingTitle && parts.title <= 0
+        let sides = leading.map(width) + (titleLeads ? [min(titleSize.width, max(100, row.width / 3))] : [])
         let layout = NavigationBarLayout.layout(width: row.width, height: row.height, backTitles: backTitles,
-                                                leadingWidths: leading.map(width),
-                                                trailingWidths: (searches ? [min(Self.rowSearchWidth, row.width / 2)] : []) + trailing.map(width),
-                                                titleSize: titleSize, measure: measure)
+                                                leadingWidths: sides,
+                                                trailingWidths: (searches ? [searchWidth] : []) + trailing.map(width),
+                                                titleSize: titleLeads ? CGSize(width: centerWidth, height: row.height) : titleSize, measure: measure)
         let placed = { (frame: CGRect) in frame.offsetBy(dx: row.minX, dy: row.minY) }
         var trailingFrames = layout.trailing.map(placed)
         // The search bar is nearer the bar's end than a button, and as tall as a bar's controls.
         let search = searches ? trailingFrames.removeFirst().offsetBy(dx: 6, dy: 0).insetBy(dx: 0, dy: 5) : nil
+        var title = placed(layout.title), middle: [(UIBarButtonItem, CGRect)] = []
+        if titleLeads {
+            var x = title.minX
+            for (item, width) in zip(items.center, centerWidths) {
+                middle.append((item, CGRect(x: x, y: row.minY, width: width, height: row.height)))
+                x += width + BarSizes.itemSpacing
+            }
+            title = layout.leading.last.map(placed) ?? .zero
+            title = CGRect(x: title.minX, y: row.midY - titleSize.height / 2, width: title.width, height: titleSize.height)
+        }
+        let button = opensMenu ? CGRect(x: title.minX, y: row.minY, width: title.width, height: row.height) : nil
+        if opensMenu { title.size.width = max(0, title.width - NavigationBarOwnItems.mark) }
         return NavigationBarRow(top: top, back: layout.back.map { ($0.title, placed($0.frame)) },
-                                items: Array(zip(leading, layout.leading.map(placed))) + Array(zip(trailing, trailingFrames)),
-                                search: search, title: placed(layout.title))
+                                items: Array(zip(leading, layout.leading.map(placed))) + middle + Array(zip(trailing, trailingFrames)),
+                                search: search, title: title, overflowed: items.overflowed, titleButton: button)
+    }
+
+    /// The buttons the bar makes itself.
+    @nonobjc final var ownItems: NavigationBarOwnItems {
+        if let own = hosted.own { return own }
+        let made = NavigationBarOwnItems(self)
+        hosted.own = made
+        return made
     }
 
     /// Draws the background and the titles of the row, the prompt and the large title.
     @nonobjc func drawContents() {
         let look = currentAppearance()
         let appearance = look.appearance ?? standard
-        drawBackground(appearance, transparent: look.transparentBackground, tint: barTintColor)
+        drawBackground(appearance, transparent: look.transparentBackground, tint: barTintColor, old: standardSet ? nil : legacyLook)
         guard let row = rowLayout() else { return }
         let text = attributes(appearance)
         if let prompt = row.top.prompt {
@@ -107,14 +140,29 @@ extension UINavigationBar {
         if let (title, frame) = row.back {
             (("‹ " + title) as NSString).draw(at: CGPoint(x: frame.minX, y: frame.midY - 10), withAttributes: text.button)
         }
+        if let button = row.titleButton, let mark = UIImage(systemName: "chevron.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10)) {
+            let room = CGRect(x: row.title.maxX + 4, y: button.midY - mark.size.height / 2, width: mark.size.width, height: mark.size.height)
+            mark.drawInBar(room, color: tintColor)
+        }
+        let rightToLeft = effectiveUserInterfaceLayoutDirection == .rightToLeft
         for (item, frame) in row.items where item.customView == nil {
-            ((item.title ?? "") as NSString).draw(at: CGPoint(x: frame.minX, y: frame.midY - 10), withAttributes: text.button)
+            item.draw(in: frame, look: Self.look(of: item, in: appearance), tint: tintColor, rightToLeft: rightToLeft)
         }
         if parts.title > 0 {
             drawLargeTitle(of: row.top, appearance)
         } else if row.top.titleView == nil {
             drawTitle(of: row.top, in: row.title.offsetBy(dx: 0, dy: titleVerticalPositionAdjustment(for: .default)), appearance, text.title)
         }
+    }
+
+    /// The look of an item's button: the one for the done style, or the plain one.
+    @nonobjc fileprivate static func look(of item: UIBarButtonItem, in appearance: UINavigationBarAppearance) -> UIBarButtonItemAppearance {
+        item.isDone ? appearance.doneButtonAppearance : appearance.buttonAppearance
+    }
+
+    /// The old customization values of the background.
+    @nonobjc fileprivate var legacyLook: LegacyBarLook {
+        LegacyBarLook(background: backgroundImage(for: barPosition, barMetrics: .default) ?? backgroundImage(for: .any, barMetrics: .default), shadow: shadowImage, style: barStyle, opaque: !isTranslucent)
     }
 
     /// Draws the title in the row, over its subtitle if it has one.
@@ -162,6 +210,8 @@ extension UINavigationBar {
     /// top item no longer has.
     @nonobjc func placeViews() {
         let row = rowLayout()
+        for item in stack.last?.everyItem ?? [] { item.holder = self }
+        if let row { hosted.own?.overflowed = row.overflowed }
         placeBackdrop()
         var wanted: [(view: UIView, frame: CGRect)] = []
         func center(_ view: UIView, in frame: CGRect) {
@@ -231,7 +281,9 @@ extension UINavigationBar {
 extension UINavigationBar: MenuShowingBar {
     /// The item drawn at a point of the row, and where; one with a view of its own is not drawn.
     @nonobjc func drawnItem(at point: CGPoint) -> (item: UIBarButtonItem, frame: CGRect)? {
-        rowLayout()?.items.first { $0.frame.contains(point) && $0.item.customView == nil }
+        guard let row = rowLayout() else { return nil }
+        if let found = row.items.first(where: { $0.frame.contains(point) && $0.item.customView == nil }) { return found }
+        return row.titleButton.flatMap { $0.contains(point) ? (ownItems.title, $0) : nil }
     }
 }
 

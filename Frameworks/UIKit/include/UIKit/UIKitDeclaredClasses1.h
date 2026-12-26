@@ -122,9 +122,6 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0
 @end
 
 @interface UIBarButtonItem (UIKitDeclared) <NSCoding, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
-@property (nonatomic, assign, readwrite) UIBarButtonItemAxisBehavior axisBehavior API_AVAILABLE(ios(27.1), macCatalyst(27.1));
-@property (nonatomic, readwrite, getter=isPaddingRemoved, setter=setPaddingRemoved:) BOOL paddingRemoved API_AVAILABLE(ios(27.0), macCatalyst(27.0));
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @interface UIBarItem (UIKitDeclared) <UIAccessibilityIdentification>
@@ -175,39 +172,11 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0
 @property (nonatomic, copy) UIListContentConfiguration * _Nonnull configuration NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @end
 
-NS_SWIFT_NAME(UIMainMenuSystem.Configuration) NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(26.0), macCatalyst(26.0)) @interface UIMainMenuSystemConfiguration : NSObject <NSCopying>
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference documentPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, strong, readonly) UIMenuSystemFindElementGroupConfiguration * _Nonnull findingConfiguration API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference findingPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference inspectorPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference newScenePreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference printingPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference sidebarPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference textFormattingPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, assign) UIMenuSystemElementGroupPreference toolbarPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@end
-
 @interface UIMenuElement (UIKitDeclared) <UIAccessibilityIdentification>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
 @end
 
-NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(26.0), macCatalyst(26.0)) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
-@property (nonatomic, assign) UIMenuSystemFindElementGroupConfigurationStyle style API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@end
-
 @interface UINavigationBar (UIKitDeclared) <NSCoding>
-@property (nonatomic, assign, readonly) UIBehavioralStyle behavioralStyle API_AVAILABLE(ios(16.0), macCatalyst(16.0));
-@property (nonatomic, assign, readwrite) UIBehavioralStyle preferredBehavioralStyle API_AVAILABLE(ios(16.0), macCatalyst(16.0));
-@end
-
-@interface UINavigationController (UIKitDeclared)
-@property (nonatomic) UIBarContainerBehavior barContainerBehavior API_AVAILABLE(ios(27.3), macCatalyst(27.3));
-@end
-
-@interface UINavigationItem (UIKitDeclared)
-@property (nonatomic, copy, readwrite) UIBarMinimization *navigationBarMinimization NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(27.0), macCatalyst(27.0));
-@property (nonatomic, strong, readonly, nullable) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource API_AVAILABLE(ios(16.0), macCatalyst(16.0));
-@property (nonatomic, assign, readwrite) UIVerticalBarCompressionBehavior verticalBarCompressionBehavior API_AVAILABLE(ios(27.1), macCatalyst(27.1));
 @end
 
 @interface UIPickerView (UIKitDeclared) <NSCoding>
@@ -217,7 +186,6 @@ NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) NS_SWIFT_UI_ACTOR API_
 @end
 
 @interface UIPresentationController (UIKitDeclared) <UIContentContainer, UIFocusEnvironment>
-@property (nonatomic, strong, nullable) UIVisualEffect *backgroundEffect API_AVAILABLE(ios(26.1));
 @end
 
 @interface UIProgressView (UIKitDeclared) <NSCoding>
@@ -256,10 +224,6 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0
 @property (nonatomic, assign) CGFloat radius API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 @end
 
-@interface UISheetPresentationControllerDetent (UIKitDeclared)
-@property (nonatomic, strong, nullable) UIVisualEffect *backgroundEffect API_AVAILABLE(ios(26.1));
-@end
-
 @interface UISlider (UIKitDeclared) <NSCoding>
 @end
 
@@ -268,23 +232,15 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0
 
 @interface UITab (UIKitDeclared) <UIAccessibilityIdentification, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
 @property (copy, nonatomic) NSString *accessibilityIdentifier;
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @interface UITabBar (UIKitDeclared) <UISpringLoadedInteractionSupporting>
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @interface UITabBarController (UIKitDeclared) <NSCoding>
-@property (nonatomic, strong, nullable) UITabAccessory *bottomAccessory API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, strong, readonly) UILayoutGuide *contentLayoutGuide API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@property (nonatomic, copy, nullable) NSString *customizationIdentifier API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic, copy, nullable) NSString *prominentTabIdentifier API_AVAILABLE(ios(27.0), macCatalyst(27.0));
-@property (nonatomic, assign) UITabBarMinimizeBehavior tabBarMinimizeBehavior API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @end
 
 @interface UITabBarItem (UIKitDeclared) <UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
 @interface UITableView (UIKitDeclared) <NSCoding, UISpringLoadedInteractionSupporting>
@@ -321,6 +277,17 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UITextI
 @end
 
 @interface UIViewController (UIKitDeclared) <NSExtensionRequestHandling, UIContentContainer>
+@end
+
+@interface UIWindow (UIKitDeclared)
+@property (nonatomic, strong, readonly) UILayoutGuide<UILayoutGuideAspectFitting> *safeAreaAspectFitLayoutGuide API_AVAILABLE(ios(16.0), macCatalyst(16.0));
+@end
+
+NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) NS_SWIFT_SENDABLE API_AVAILABLE(ios(18.2), macCatalyst(18.2)) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
+@property (nonatomic, copy, nullable) void (^completionHandler)(void) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, readonly) CGFloat delay API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, readonly) CGFloat duration API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, copy, nullable) void (^progressHandler)(float progress) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @end
 
 #pragma clang diagnostic pop
