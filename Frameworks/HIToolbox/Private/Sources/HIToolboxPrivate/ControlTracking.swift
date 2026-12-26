@@ -173,6 +173,12 @@ public extension ControlRegistry {
             }
         }
         if let root = list.root { walk(root) }
+        // Then what is beside a compositing window's content.
+        if isCompositing(window), let frame = rootView(of: window) {
+            for child in frame.control.subControls where child !== list.root {
+                if let found = model(of: child) { order += drawingOrder(from: found) }
+            }
+        }
         let embedded = Set(order.map { ObjectIdentifier($0.control) })
         for control in list.controls.reversed() where !embedded.contains(ObjectIdentifier(control)) {
             if let found = model(of: control) { order.append(found) }
