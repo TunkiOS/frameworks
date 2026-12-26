@@ -126,11 +126,13 @@ private func contentRecord(_ content: UnsafeRawPointer) -> ControlContent? {
     ControlContent(bytes: Array(UnsafeRawBufferPointer(start: content, count: ControlContent.size)))
 }
 
-private func retainObject(of content: ControlContent) {
+/// Retains the object a content names, if it names one.
+func retainObject(of content: ControlContent) {
     if let object = UnsafeRawPointer(bitPattern: content.object) { _ = Unmanaged<CFTypeRef>.fromOpaque(object).retain() }
 }
 
-private func releaseObject(of content: ControlContent) {
+/// Releases the object a content names, if it names one.
+func releaseObject(of content: ControlContent) {
     if let object = UnsafeRawPointer(bitPattern: content.object) { Unmanaged<CFTypeRef>.fromOpaque(object).release() }
 }
 
