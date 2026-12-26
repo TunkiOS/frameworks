@@ -481,11 +481,13 @@ extension UIView {
 
 @objc(UIViewAppearanceCore) @implementation
 extension UIView {
+    /// Whether the view gets more than one touch at a time.
     @objc(multipleTouchEnabled) var isMultipleTouchEnabled: Bool {
         @objc(isMultipleTouchEnabled) get { appearanceRecord.multipleTouch }
         @objc(setMultipleTouchEnabled:) set { appearanceRecord.multipleTouch = newValue }
     }
 
+    /// Whether a touch on the view keeps other views of the window from getting any, and the other way around.
     @objc(exclusiveTouch) var isExclusiveTouch: Bool {
         @objc(isExclusiveTouch) get { appearanceRecord.exclusiveTouch }
         @objc(setExclusiveTouch:) set { appearanceRecord.exclusiveTouch = newValue }
