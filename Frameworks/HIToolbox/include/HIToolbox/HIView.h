@@ -580,6 +580,54 @@ extern OSStatus HIViewSetText(HIViewRef inView, CFStringRef inText);
 /// Copies a view's text, or its title; the caller releases it.
 extern CFStringRef HIViewCopyText(HIViewRef inView);
 
+/// Answers the view all of a window's others are in, or NULL.
+extern HIViewRef HIViewGetRoot(WindowRef inWindow);
+
+/// Answers whether a view is in a compositing window.
+extern Boolean HIViewIsCompositingEnabled(HIViewRef inView);
+
+/// Puts a view in another, in front of those there, with the frame it has.
+extern OSStatus HIViewAddSubview(HIViewRef inParent, HIViewRef inNewChild);
+
+/// Takes a view, with all in it, out of the view it is in.
+extern OSStatus HIViewRemoveFromSuperview(HIViewRef inView);
+
+/// Puts a view just above or below another in the same view, or all of them.
+extern OSStatus HIViewSetZOrder(HIViewRef inView, HIViewZOrderOp inOp, HIViewRef inOther);
+
+/// Gives a view's rectangle in the view it is in.
+extern OSStatus HIViewGetFrame(HIViewRef inView, HIRect *outRect);
+
+/// Moves and sizes a view in the view it is in.
+extern OSStatus HIViewSetFrame(HIViewRef inView, const HIRect *inRect);
+
+/// Gives a view's rectangle in its own coordinates.
+extern OSStatus HIViewGetBounds(HIViewRef inView, HIRect *outRect);
+
+/// Moves a view by a distance.
+extern OSStatus HIViewMoveBy(HIViewRef inView, CGFloat inDX, CGFloat inDY);
+
+/// Moves a view to a point of the view it is in.
+extern OSStatus HIViewPlaceInSuperviewAt(HIViewRef inView, CGFloat inX, CGFloat inY);
+
+/// Sets a view's own coordinates at its top left, moving what is in it.
+extern OSStatus HIViewSetBoundsOrigin(HIViewRef inView, CGFloat inX, CGFloat inY);
+
+/// Converts a point from one view's coordinates to another's; NULL is the window.
+extern OSStatus HIViewConvertPoint(HIPoint *ioPoint, HIViewRef inSourceView, HIViewRef inDestView);
+
+/// Converts a rectangle from one view's coordinates to another's; NULL is the window.
+extern OSStatus HIViewConvertRect(HIRect *ioRect, HIViewRef inSourceView, HIViewRef inDestView);
+
+/// Converts a region from one view's coordinates to another's; NULL is the window.
+extern OSStatus HIViewConvertRegion(RgnHandle ioRgn, HIViewRef inSourceView, HIViewRef inDestView);
+
+/// Gives the part of a view at a point of its coordinates.
+extern OSStatus HIViewGetPartHit(HIViewRef inView, const HIPoint *inPoint, HIViewPartCode *outPart);
+
+/// Gives the view in a view at a point, directly in it or the innermost, or NULL.
+extern OSStatus HIViewGetSubviewHit(HIViewRef inView, const HIPoint *inPoint, Boolean inDeep, HIViewRef *outView);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
