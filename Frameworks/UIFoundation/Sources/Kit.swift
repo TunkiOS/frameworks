@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import ObjectiveC
 
 // What this framework needs of the framework above it. AppKit and UIKit both
 // load this one, and it links neither: a color, the class of a list or a
@@ -55,4 +56,20 @@ enum Kit {
 
     /// The classes, loaded in the process, that an archive may name for the values of a key.
     static func classes(named names: [String]) -> [AnyClass] { names.compactMap { NSClassFromString($0) } }
+
+    /// An image of the process's kind made of the data of an image file, or nil when it is not one.
+    static func image(data: Data) -> AnyObject? {
+        let names = isUIKit ? ["UIImage", "NSImage"] : ["NSImage", "UIImage"], initializer = NSSelectorFromString("initWithData:")
+        guard let type = names.lazy.compactMap({ NSClassFromString($0) }).first, let implementation = class_getMethodImplementation(type, initializer),
+              let made = (type as AnyObject).perform(NSSelectorFromString("alloc")) else { return nil }
+        typealias Make = @convention(c) (AnyObject, Selector, NSData) -> Unmanaged<AnyObject>?
+        // alloc hands over one reference, which the initializer takes and gives back.
+        return unsafeBitCast(implementation, to: Make.self)(made.takeUnretainedValue(), initializer, data as NSData)?.takeRetainedValue()
+    }
+
+    /// The size of an image of either kind, in points.
+    static func size(of image: AnyObject?) -> CGSize? {
+        guard let image = image as? NSObject, image.responds(to: NSSelectorFromString("size")) else { return nil }
+        return image.value(forKey: "size") as? CGSize
+    }
 }
