@@ -5,6 +5,12 @@
 #   SwiftUICore;
 # - SwiftUICore links nothing that is over it (UIKit, AppKit, SwiftUI), and
 #   leaves no symbol for the loader to find in whatever is loaded;
+# - what SwiftUICore binds from the frameworks under it that this repository
+#   has private names of (UIFoundation, QuartzCore and Core Text) is in
+#   Frameworks/SwiftUICore/Tests/ABI: the tests of each check that it exports
+#   what is there (Scripts/check-swiftuicore-symbols.sh), so that a program
+#   starts with this repository's in place of the system's, as
+#   Scripts/test-uikit-swiftuicore.sh runs one. A weak symbol may be missing;
 # - no symbol or Objective-C class is defined in both;
 # - on iOS and Mac Catalyst SwiftUI re-exports UIKit, as the SDK's does,
 #   defines none of the symbols of UITraitBridgedEnvironmentKey, which UIKit
@@ -58,6 +64,14 @@ over=$(otool -L "$core" | tail -n +2 | grep -E '/(UIKit|UIKitCore|AppKit|SwiftUI
 [ -z "$over" ] || fail "SwiftUICore links what is over it: $over"
 found=$(nm -mu "$core" | grep 'dynamically looked up' || true)
 [ -z "$found" ] || fail "SwiftUICore leaves symbols to the loader: $found"
+
+for list in Frameworks/SwiftUICore/Tests/ABI/*-symbols.txt; do
+    name=$(basename "$list" -symbols.txt)
+    nm -mu "$core" | grep "(from $name)\$" | grep -v ' weak ' | sed -E 's/.* external ([^ ]*) \(from .*/\1/' | sort -u > "$work/bound-$name"
+    [ -s "$work/bound-$name" ] || fail "SwiftUICore binds nothing from $name"
+    unlisted=$(grep -v '^#' "$list" | sort -u | comm -13 - "$work/bound-$name")
+    [ -z "$unlisted" ] || fail "SwiftUICore binds from $name what $list does not have: $unlisted"
+done
 
 # Exported symbols, and the classes the Objective-C runtime registers, exported or not.
 defined() { nm -m "$1" | awk '!/\(undefined\)/ && (/ external / && !/private external/ || /_OBJC_CLASS_\$_/) { print $NF }' | sort -u; }
