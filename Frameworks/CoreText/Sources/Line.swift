@@ -20,11 +20,10 @@ final class NativeLine: NSObject {
     override var hash: Int { line.range.hashValue }
 
     /// The runs, the same objects each time.
-    private(set) lazy var runs: [NativeRun] = line.runs.map { NativeRun($0, of: $0.isToken ? token ?? string : string, end: contentEnd) }
+    private(set) lazy var runs: [NativeRun] = line.runs.enumerated().map { index, run in
+        NativeRun(run, of: run.isToken ? token ?? string : string, isFirst: index == 0, isLast: index == line.runs.count - 1)
+    }
     private(set) lazy var runArray = runs as NSArray
-
-    /// Where what shows ends.
-    private var contentEnd: Double { line.isRightToLeft ? .infinity : line.width - line.trailingWhitespaceWidth }
 
     /// The line changed, as part of the same strings.
     func with(_ line: TextLine?, token: ShapedString? = nil) -> NativeLine? {
@@ -83,8 +82,12 @@ public func truncatedLine(_ line: OpaquePointer?, _ width: Double, _ type: UInt3
 /// The line made to fit a width, as far as a factor from 0 to 1 says.
 @c(CTLineCreateJustifiedLine)
 public func justifiedLine(_ line: OpaquePointer?, _ factor: CGFloat, _ width: Double) -> OpaquePointer? {
-    guard let line: NativeLine = object(line) else { return nil }
-    return retained(line.with(line.line.justified(factor: factor, width: width)))
+    guard let line: NativeLine = object(line), width >= 0 else { return nil }
+    let justified = line.line.justified(factor: factor, width: width)
+    // QUIRK: There is no line where even the narrower one doesn't fit, as one letter, joined Arabic ones, or any with a factor that makes up
+    // for a part. Observed on macOS 27.0.1 with ten texts in Arial, at six widths and three factors; `checkUnjustifiable` has them.
+    if factor > 0, justified.width - justified.trailingWhitespaceWidth > width + 1e-3 { return nil }
+    return retained(line.with(justified))
 }
 
 /// How many glyphs a line has.
