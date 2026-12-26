@@ -453,7 +453,11 @@ final class DragSessionObject: NSObject, UIDragSession {
 final class DropSessionObject: NSObject, UIDropSession {
     let drag: DragSessionObject
     let progress = Progress(totalUnitCount: 0)
-    var progressIndicatorStyle = UIDropSessionProgressIndicatorStyle.default
+    let indicator = DropIndicatorStyle()
+    var progressIndicatorStyle: UIDropSessionProgressIndicatorStyle {
+        get { indicator.style }
+        set { indicator.style = newValue }
+    }
 
     init(drag: DragSessionObject) {
         self.drag = drag
@@ -484,7 +488,13 @@ final class DropSessionObject: NSObject, UIDropSession {
             }
             overall.addChild(child, withPendingUnitCount: 1)
         }
-        group.notify(queue: .main) { completion(results.objects) }
+        let shown = providers.isEmpty ? nil : DropProgress(overall, of: self)
+        group.notify(queue: .main) {
+            shown?.finish()
+            completion(results.objects)
+        }
+        progress.totalUnitCount += overall.totalUnitCount
+        progress.addChild(overall, withPendingUnitCount: overall.totalUnitCount)
         return overall
     }
 
