@@ -94,7 +94,7 @@ API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @end
 
 @class UITableView, UISwipeActionsConfiguration, UITableViewFocusUpdateContext, UIFocusAnimationCoordinator;
-@class UIContextMenuConfiguration, UITargetedPreview, UITableViewRowAction;
+@class UIContextMenuConfiguration, UIContextMenuInteraction, UITargetedPreview, UITableViewRowAction;
 @protocol UITableViewDataSource, UITableViewDataSourcePrefetching, UISpringLoadedInteractionContext;
 @protocol UIContextMenuInteractionCommitAnimating, UIContextMenuInteractionAnimating;
 
@@ -401,6 +401,8 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic) BOOL dragInteractionEnabled API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 /// Whether a drag from elsewhere held over a row highlights and then selects it; NO by default.
 @property (nonatomic, assign, getter=isSpringLoaded) BOOL springLoaded API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
+/// What shows the menus the delegate gives for rows; nil until the delegate is one that does.
+@property (nonatomic, readonly, nullable) UIContextMenuInteraction *contextMenuInteraction API_AVAILABLE(ios(14.0), tvos(17.0)) API_UNAVAILABLE(watchos);
 /// Whether a drag from the table is under way; never here.
 @property (nonatomic, readonly) BOOL hasActiveDrag API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos, watchos);
 /// Whether a drop on the table is under way; never here.
