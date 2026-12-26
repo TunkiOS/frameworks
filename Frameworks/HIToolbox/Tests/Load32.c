@@ -3965,6 +3965,94 @@ int main(int argc, char **argv) {
             failures++;
         }
     }
+    {
+        // Controls as views.
+        CFStringRef viewWord = CFStringCreateWithCString(NULL, "View", kCFStringEncodingUTF8);
+        CFStringRef oldWord = CFStringCreateWithCString(NULL, "Old", kCFStringEncodingUTF8);
+        CFStringRef newWord = CFStringCreateWithCString(NULL, "Newer", kCFStringEncodingUTF8);
+        Rect viewContent = { 100, 100, 300, 400 }, paneRect = { 10, 10, 150, 200 }, buttonRect = { 20, 20, 40, 100 };
+        WindowRef viewed = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &viewContent, &viewed);
+        ShowWindow(viewed);
+        ControlRef rootView = NULL, paneView = NULL, views[3] = { NULL, NULL, NULL }, foundView = NULL;
+        CreateRootControl(viewed, &rootView);
+        CreateUserPaneControl(viewed, &paneRect, kControlSupportsEmbedding, &paneView);
+        for (int each = 0; each < 3; each++) {
+            CreatePushButtonControl(viewed, &buttonRect, viewWord, &views[each]);
+            EmbedControl(views[each], paneView);
+        }
+        if (HIViewGetSuperview(views[0]) != paneView || HIViewGetSuperview(paneView) != rootView || HIViewGetSuperview(rootView) != NULL
+            || HIViewGetFirstSubview(paneView) != views[2] || HIViewGetLastSubview(paneView) != views[0]
+            || HIViewGetNextView(views[2]) != views[1] || HIViewGetNextView(views[0]) != NULL || HIViewGetPreviousView(views[0]) != views[1]
+            || HIViewCountSubviews(paneView) != 3 || HIViewGetIndexedSubview(paneView, 1, &foundView) != noError || foundView != views[0]
+            || HIViewGetIndexedSubview(paneView, 4, &foundView) != parameterError || HIViewGetIndexedSubview(NULL, 1, &foundView) != -30599
+            || HIViewGetWindow(views[0]) != viewed || !HIViewIsValid(paneView) || HIViewIsValid(NULL)) {
+            printf("HIViewGetSuperview and the like: the hierarchy is wrong\n");
+            failures++;
+        }
+        HIViewID wantedID = { 'view', 7 }, readID = { 0, 0 };
+        HIViewKind viewKindRead = { 0, 0 };
+        UInt32 viewCommand = 0;
+        OptionBits viewOptions = 0;
+        if (HIViewSetID(views[1], wantedID) != noError || HIViewGetID(views[1], &readID) != noError || readID.signature != 'view' || readID.id != 7
+            || HIViewFindByID(rootView, wantedID, &foundView) != noError || foundView != views[1]
+            || HIViewFindByID(views[0], wantedID, &foundView) != -30584 || foundView != NULL
+            || HIViewSetCommandID(views[1], 'cmnd') != noError || HIViewGetCommandID(views[1], &viewCommand) != noError || viewCommand != 'cmnd'
+            || HIViewGetKind(views[1], &viewKindRead) != noError || viewKindRead.signature != 'appl' || viewKindRead.kind != 'push'
+            || HIViewGetEventTarget(views[1]) != GetControlEventTarget(views[1])
+            || HIViewChangeAttributes(views[1], kHIViewAttributeIsFieldEditor, 0) != noError || HIViewChangeAttributes(views[1], 0x80, 0) != parameterError
+            || HIViewGetAttributes(views[1], &viewOptions) != noError || viewOptions != kHIViewAttributeIsFieldEditor) {
+            printf("HIViewFindByID and the like: a view is not known by what it was given\n");
+            failures++;
+        }
+        Boolean latentlyEnabled = false, latentlyActive = false;
+        HIViewSetVisible(paneView, false);
+        Boolean hiddenViews = !HIViewIsVisible(views[0]) && HIViewIsLatentlyVisible(views[0]) && !HIViewIsLatentlyVisible(paneView);
+        HIViewSetVisible(paneView, true);
+        HIViewSetEnabled(paneView, false);
+        HIViewSetActivated(paneView, false);
+        Boolean stoppedViews = !HIViewIsEnabled(views[0], &latentlyEnabled) && !HIViewIsActive(views[0], &latentlyActive);
+        HIViewSetEnabled(paneView, true);
+        HIViewSetActivated(paneView, true);
+        if (!hiddenViews || !HIViewIsVisible(views[0]) || !stoppedViews || !latentlyEnabled || !latentlyActive
+            || !HIViewIsEnabled(views[0], &latentlyEnabled) || latentlyEnabled || !HIViewIsActive(views[0], NULL) || HIViewIsActive(NULL, NULL)
+            || HIViewSetHilite(views[0], kControlButtonPart) != noError || GetControlHilite(views[0]) != kControlButtonPart
+            || HIViewSetHilite(views[0], 254) != noError || HIViewIsEnabled(views[0], NULL)
+            || HIViewSetHilite(views[0], 0) != noError || GetControlHilite(views[0]) != kControlButtonPart || HIViewSetHilite(NULL, 0) != -30599) {
+            printf("HIViewSetVisible and the like: a view's state is wrong\n");
+            failures++;
+        }
+        HIViewSetMaximum(views[0], 100000);
+        HIViewSetMinimum(views[0], 5);
+        HIViewSetValue(views[0], 70000);
+        HIViewSetViewSize(views[0], 9);
+        if (HIViewGetValue(views[0]) != 70000 || HIViewGetMinimum(views[0]) != 5 || HIViewGetMaximum(views[0]) != 100000
+            || HIViewGetViewSize(views[0]) != 9 || HIViewSetValue(NULL, 1) != -30599 || HIViewGetValue(NULL) != 0) {
+            printf("HIViewSetValue and the like: a view's values are wrong\n");
+            failures++;
+        }
+        ControlRef field = NULL;
+        CreateEditUnicodeTextControl(viewed, &(Rect){ 160, 10, 180, 150 }, oldWord, false, NULL, &field);
+        CFStringRef titleText = HIViewCopyText(views[0]), fieldText = NULL;
+        HIViewPartCode focusedPart = 0;
+        OSStatus textStatus = HIViewSetText(field, newWord);
+        fieldText = HIViewCopyText(field);
+        SetKeyboardFocus(viewed, field, kControlEditTextPart);
+        if (textStatus != noError || !titleText || CFStringGetLength(titleText) != 4 || !fieldText || CFStringGetLength(fieldText) != 5
+            || HIViewSetText(field, NULL) != parameterError || HIViewSetText(NULL, newWord) != -30599 || HIViewCopyText(NULL) != NULL
+            || HIViewSetText(views[0], newWord) != noError
+            || HIViewGetFocusPart(field, &focusedPart) != noError || focusedPart != kControlEditTextPart
+            || !HIViewSubtreeContainsFocus(rootView) || HIViewSubtreeContainsFocus(paneView)) {
+            printf("HIViewSetText and the focus: a view's text or focus is wrong\n");
+            failures++;
+        }
+        if (titleText) CFRelease(titleText);
+        if (fieldText) CFRelease(fieldText);
+        DisposeWindow(viewed);
+        CFRelease(viewWord);
+        CFRelease(oldWord);
+        CFRelease(newWord);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
