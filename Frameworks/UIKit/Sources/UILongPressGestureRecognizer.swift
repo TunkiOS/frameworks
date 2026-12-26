@@ -3,7 +3,7 @@ import CoreGraphics
 
 @objc @implementation
 extension UILongPressGestureRecognizer {
-    @nonobjc private let press = PressRecord()
+    @nonobjc fileprivate let press = PressRecord()
 
     /// Seconds the fingers must stay down.
     @objc var minimumPressDuration: TimeInterval {
@@ -58,18 +58,27 @@ extension UILongPressGestureRecognizer {
     /// Lifting ends a recognized press, and fails one that was not held long enough.
     @objc(touchesEnded:withEvent:) public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
         guard Int(numberOfTouches) == touches.count else { return }
-        let now = touches.map(\.timestamp).max() ?? 0
-        if !recognized, press.tapsDone < press.tapsRequired, press.start.map({ now - $0 < press.duration }) ?? false {
-            // A tap of the series before the hold: wait for the next touch.
-            press.tapsDone += 1
-            press.start = nil
-            press.origin = nil
-            press.waitingSince = now
-            record.waiting = true
-            return
-        }
-        reachDuration(at: now)
-        state = recognized ? .ended : .failed
+        release(at: touches.map(\.timestamp).max() ?? 0)
+    }
+
+    /// A key or button going down starts the hold; a second one while the first is down fails it.
+    @objc(pressesBegan:withEvent:) public override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent) {
+        if recognized { return }
+        if record.presses.count > 1 { state = .failed; return }
+        press.waitingSince = nil
+        record.waiting = false
+        press.start = presses.map(\.timestamp).max() ?? 0
+    }
+
+    /// Letting go ends a recognized press, and fails one that was not held long enough.
+    @objc(pressesEnded:withEvent:) public override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent) {
+        guard record.presses.count <= presses.count else { return }
+        release(at: presses.map(\.timestamp).max() ?? 0)
+    }
+
+    /// A press that was cut short cancels a recognized press and fails one that was not.
+    @objc(pressesCancelled:withEvent:) public override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent) {
+        state = recognized ? .cancelled : .failed
     }
 
     /// A cancelled touch cancels a recognized press and fails one that was not.
@@ -95,6 +104,21 @@ extension UILongPressGestureRecognizer {
 extension UILongPressGestureRecognizer {
     /// Whether the press has been recognized and is going on.
     @nonobjc fileprivate var recognized: Bool { state == .began || state == .changed }
+
+    /// Everything was let go: a tap of the series before the hold, the end of the gesture, or its failure.
+    @nonobjc fileprivate func release(at now: TimeInterval) {
+        if !recognized, press.tapsDone < press.tapsRequired, press.start.map({ now - $0 < press.duration }) ?? false {
+            // A tap of the series before the hold: wait for the next touch.
+            press.tapsDone += 1
+            press.start = nil
+            press.origin = nil
+            press.waitingSince = now
+            record.waiting = true
+            return
+        }
+        reachDuration(at: now)
+        state = recognized ? .ended : .failed
+    }
 
     /// Begins the gesture if the fingers have been down long enough by the time given.
     @nonobjc fileprivate func reachDuration(at time: TimeInterval) {
