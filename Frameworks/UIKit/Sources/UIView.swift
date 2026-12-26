@@ -614,7 +614,7 @@ extension UIView {
         view.record.superview = self
         record.subviews.insert(view, at: min(max(index, 0), record.subviews.count))
         placeLayer(of: view)
-        if oldWindow !== newWindow { moveSubtreeDidMove(view) }
+        if oldWindow !== newWindow { moveSubtreeDidMove(view) } else { view.interactionsFollowMove(toWindow: false) }
         view.tintMoved(from: tintSources)
         view.traitsMovedToWindow()
         view.didMoveToSuperview()
@@ -655,6 +655,7 @@ func moveSubtreeDidMove(_ view: UIView) {
     if view.window != nil { view._compatApplyAppearance() }
     for subview in view.subviews { moveSubtreeDidMove(subview) }
     view.didMoveToWindow()
+    view.interactionsFollowMove(toWindow: true)
     childAppearanceFollowsWindow(view)
 }
 
