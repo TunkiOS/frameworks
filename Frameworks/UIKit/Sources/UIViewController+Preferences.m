@@ -114,6 +114,13 @@ static char UIKitFullScreenLayoutKey;
 static char UIKitKeyCommandsKey;
 static char UIKitTrackingNameKey;
 static char UIKitUnavailableConfigurationKey;
+
+/// In ContentUnavailablePresentation.swift.
+@interface UIViewController (UIKitContentUnavailable)
+- (void)_compatShowContentUnavailable:(nullable id<UIContentConfiguration>)configuration;
+- (void)_compatSetNeedsContentUnavailableUpdate;
+@property (nonatomic, readonly, nullable) NSString *_compatUnavailableSearchText;
+@end
 static char UIKitPropertiesUpdatedKey;
 static char UIKitPropertiesNeededKey;
 static char UIKitAlertSpringLoadedKey;
@@ -164,16 +171,21 @@ static char UIKitActionIdentifierKey;
 // testControllerServices.
 - (void)setContentUnavailableConfiguration:(id<UIContentConfiguration>)configuration {
     objc_setAssociatedObject(self, &UIKitUnavailableConfigurationKey, [(id)configuration copy], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    [self _compatShowContentUnavailable:configuration];
 }
 
 - (UIContentUnavailableConfigurationState *)contentUnavailableConfigurationState {
-    return [[UIContentUnavailableConfigurationState alloc] initWithTraitCollection:self.traitCollection];
+    UIContentUnavailableConfigurationState *state = [[UIContentUnavailableConfigurationState alloc] initWithTraitCollection:self.traitCollection];
+    state.searchText = self._compatUnavailableSearchText;
+    return state;
 }
 
-// The update runs at once. The Swift overlay's state and update method are
+- (void)setNeedsUpdateContentUnavailableConfiguration { [self _compatSetNeedsContentUnavailableUpdate]; }
+
+// Called before a layout. The Swift overlay's state and update method are
 // asked first, so that a Swift subclass's override is called; its default
 // calls the Objective-C method.
-- (void)setNeedsUpdateContentUnavailableConfiguration {
+- (void)_compatUpdateContentUnavailable {
     SEL bridgedState = NSSelectorFromString(@"_bridgedContentUnavailableConfigurationState");
     SEL bridgedUpdate = NSSelectorFromString(@"_bridgedUpdateContentUnavailableConfigurationUsingState:");
     if ([self respondsToSelector:bridgedState] && [self respondsToSelector:bridgedUpdate]) {
