@@ -44,7 +44,7 @@ extension NativeFont {
         let traits = font.traits
         // QUIRK: a font of the system is composite by this alone, and not by CTFontGetSymbolicTraits. Observed on
         // macOS 27.0.1; checkInterfaceFonts pins it.
-        let symbolic = traits.symbolic | (font.isSystemFont ? FontTraits.composite : 0)
+        let symbolic = font.symbolicTraits | (font.isSystemFont ? FontTraits.composite : 0)
         return [kCTFontSymbolicTrait: symbolic, kCTFontWeightTrait: traits.weight, kCTFontWidthTrait: traits.width, kCTFontSlantTrait: traits.slant]
     }
 
@@ -138,7 +138,7 @@ public func fontMatrix(_ font: OpaquePointer?) -> CGAffineTransform { NativeFont
 
 /// A font's traits as bits.
 @c(CTFontGetSymbolicTraits)
-public func fontSymbolicTraits(_ font: OpaquePointer?) -> UInt32 { NativeFont.of(font)?.font.traits.symbolic ?? 0 }
+public func fontSymbolicTraits(_ font: OpaquePointer?) -> UInt32 { NativeFont.of(font)?.font.symbolicTraits ?? 0 }
 
 /// A font's traits: the bits, and its weight, width and slant.
 @c(CTFontCopyTraits)
