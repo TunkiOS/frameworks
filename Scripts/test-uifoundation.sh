@@ -21,10 +21,12 @@ for platform in macos catalyst; do
     macos)
         target=$arch-apple-macos15.0
         system=(-framework AppKit)
+        kit=AppKit
         clang=() ;;
     catalyst)
         target=$arch-apple-ios18.0-macabi
         system=(-Fsystem "$support/System/Library/Frameworks" -framework UIKit)
+        kit=UIKit
         clang=(-isystem "$support/usr/include" -iframework "$support/System/Library/Frameworks") ;;
     esac
     FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/UIFoundation.framework/UIFoundation \
@@ -40,6 +42,16 @@ for platform in macos catalyst; do
     echo "UIFoundation's tests for $platform, with the system's:"
     # The runtime names the classes of the test program that the system has too; that is not what is tested.
     "$out/UIFoundationSystemTests" 2> >(grep -v '^objc\[' >&2)
+    # The text context provider is chosen once in a process, so each case is a run.
+    darwin_clang macosx -target "$target" -isysroot "$sdk" ${clang[@]+"${clang[@]}"} -fobjc-arc -F "$out" \
+        "$tests/Integration/TextGraphicsContextProvider.m" -framework Foundation -framework UIFoundation -rpath "$PWD/$out" -o "$out/TextGraphicsContextProvider"
+    darwin_clang macosx -target "$target" -isysroot "$sdk" ${clang[@]+"${clang[@]}"} -fobjc-arc -F "$out" \
+        "$tests/Integration/TextGraphicsContextProvider.m" -framework Foundation -framework "$kit" -o "$out/SystemTextGraphicsContextProvider"
+    ! otool -L "$out/SystemTextGraphicsContextProvider" | grep -q '@rpath/UIFoundation' || { echo "the system's text context test is linked to this repository's UIFoundation" >&2; exit 1; }
+    for program in TextGraphicsContextProvider SystemTextGraphicsContextProvider; do
+        echo "The text context provider for $platform ($program):"
+        for case in 0 1 2 3 4; do "$out/$program" "$case"; done
+    done
     darwin_clang macosx -target "$target" -isysroot "$sdk" ${clang[@]+"${clang[@]}"} -fobjc-arc \
         "$tests/Integration/SystemSharedClassImages.m" -framework Foundation -o "$out/SystemSharedClassImages"
     echo "The shared classes' images for $platform, on the system and in the SDK's stubs:"
