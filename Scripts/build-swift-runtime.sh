@@ -122,10 +122,16 @@ if [ "$linux" = 1 ]; then
     # What a Mac's toolchain links from its compiler runtime, which the Linux
     # one does not have: built below from LLVM's sources.
     builtins=$build/libclang_rt.osx.a
+    # ld64 signs arm64 files ad hoc unasked, and others when told to; it
+    # cannot sign an object, which -r links.
     for tool in clang clang++; do
         rm "$tools/$tool"
-        printf '#!/bin/sh\nexec %s --ld-path=%s -Wno-unused-command-line-argument -Wl,%s "$@"\n' \
-            "$toolchain/$tool" "$DARWIN_CCTOOLS/bin/ld" "$builtins" > "$tools/$tool"
+        cat > "$tools/$tool" <<SH
+#!/bin/sh
+sign=-Wl,-adhoc_codesign
+for argument; do [ "\$argument" != -r ] || sign=; done
+exec $toolchain/$tool --ld-path=$DARWIN_CCTOOLS/bin/ld -Wno-unused-command-line-argument \$sign -Wl,$builtins "\$@"
+SH
     done
     rm "$tools/swiftc"
     printf '#!/bin/sh\nexec %s -ld-path=%s "$@"\n' "$toolchain/swiftc" "$DARWIN_CCTOOLS/bin/ld" \

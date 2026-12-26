@@ -792,8 +792,8 @@ jobs:
               Scripts/build-swift-runtime-late.sh ${{ matrix.target }} .build/stdlib-linux'
           cp .build/swift-source/install/${{ matrix.target }}/*.dylib .build/stdlib-linux/
       # The fourteen libraries a Mac's build makes, and nothing else; each for
-      # this architecture and macOS 15, under its own install name. Runtime
-      # takes errno from the library macOS 15 has it in.
+      # this architecture and macOS 15, under its own install name, and
+      # signed. Runtime takes errno from the library macOS 15 has it in.
       - name: Check all the libraries
         run: |
           (cd .build/stdlib-linux && LC_ALL=C ls) > .build/stdlib-linux.txt
@@ -822,6 +822,7 @@ jobs:
               /opt/cctools/bin/otool -l "$library" | grep -A4 LC_BUILD_VERSION > /tmp/version
               grep -q "platform 1\$" /tmp/version
               grep -q "minos 15.0\$" /tmp/version
+              /opt/cctools/bin/otool -l "$library" | grep -q LC_CODE_SIGNATURE
             done
             for library in libswift_Differentiation.dylib libswiftRuntime.dylib; do
               /opt/cctools/bin/otool -L "$library"
