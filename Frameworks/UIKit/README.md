@@ -737,8 +737,10 @@ What the library must keep to:
   preview fills the window when it prefers `.pop`. A button's menu opens the
   same way without a preview, or as a touch lands when it is the primary
   action, and the finger may slide on to an element; `performPrimaryAction`
-  opens it too. A bar button item shows its menu through
-  `_compatShowMenuFromView:rect:`. A row shows its element's image, title,
+  opens it too. A bar button item's menu opens by a touch on its navigation bar
+  or toolbar, or by holding the item when it has an action of its own;
+    `_compatShowMenuFromView:rect:` shows it too. A row shows its element's
+  image, title,
   subtitle and state; hidden elements are left out, disabled ones cannot be
   chosen, destructive ones are red, and `keepsMenuPresented` ones leave the
   menu open with their new state. A menu in the menu opens in its place under a
@@ -750,11 +752,13 @@ What the library must keep to:
   primary action that changes the selection) or bar button item keeps one on
   and takes its title. A menu above its button starts at the button, unless
   the element order is fixed. Tables and collection views show the menus their
-  delegates give for rows and items (`ListContextMenus.swift`). Not there:
-  choosing by keyboard and type select, the suggested actions handed to a
-  configuration's action provider (always empty), the preview of each of several
-  collection view items (the one under the finger is lifted), and the bars
-  asking their items, which take no touches for them yet. The look is this
+  delegates give for rows and items, with a preview of each and their number
+  (`ListContextMenus.swift`). Keys go to an open menu before the first responder:
+  the arrows, Home and End move through it, Return and Space choose, Escape puts
+  it away, and typing goes to a title that starts so, unless a configuration's
+  `allowsTypeSelect` is off. A configuration's action provider is offered the
+  editing commands the responder chain performs, then what each responder's
+  `buildMenuWithBuilder:` adds to the context system. The look is this
   framework's own.
 - `UIView` in archives: `initWithCoder:` reads a view's geometry (the frame,
   or the bounds, center and transform), subviews, appearance, touch and
@@ -1295,6 +1299,9 @@ Whatever delivers touches delivers the other events by the same call,
 | Key press | `_compatPressWithKey:timestamp:`, `_compatEventWithPresses:timestamp:` | the first responder of the key window, and the press recognizers from it up |
 | Hover | `_compatHoverEventWithTouch:distance:` | the hover recognizers under the pointer or pen |
 | Scroll | `_compatScrollEventWithWindowLocation:delta:discrete:phase:timestamp:` | the pan recognizers under the pointer that allow its kind, scroll views' among them |
+| Trackpad pinch and turn | `_compatTransformEventWithWindowLocation:scale:rotation:phase:timestamp:` | the pinch and rotation recognizers under the pointer, scroll views' among them |
+| Shake | `_compatMotionEventWithSubtype:phase:timestamp:` | the first responder of the key window |
+| Remote control button | `_compatRemoteControlEventWithSubtype:timestamp:` | the first responder, between `beginReceivingRemoteControlEvents` and its end |
 | Better pencil values | `_compatEstimationUpdateEventWithTouches:timestamp:` | the view and recognizers of the touch |
 
 A key press that every responder passes on then does the first of these that
@@ -1305,7 +1312,11 @@ wants priority over the system, typing and moving the insertion point in a text
 input, a move of focus (Tab between focus groups, arrows within one), another key
 command, a command of the main menu, typing into a plain `UIKeyInput`. On Mac
 Catalyst the menu bar takes its shortcuts before the program sees the key; here,
-as on iOS, the responder chain comes first. A held key repeats.
+as on iOS, the responder chain comes first. A held key repeats; in an open menu
+only the arrows do, and a key stops once a menu opens or closes under it.
+
+A shake that every responder passes on asks whether to undo or redo what the first
+responder's undo manager has last, unless `applicationSupportsShakeToEdit` is off.
 
 At a focused row or item Return does what a tap does, and Space only selects or
 deselects. Taps and Return also perform the primary action
@@ -1338,6 +1349,12 @@ added, whichever is committed first. (On Mac Catalyst 27.0 a collection view
 does not keep that order when a middle one of three or more is committed first;
 a table does.) A list without a drop delegate takes no drops.
 
+Under a drag that proposes to insert, the section's cells are drawn where the
+drop would have them
+(`ListDropGap.swift`); their frames stay. Data a drop session loads for longer
+than half a second shows its progress
+with a button to cancel, unless `progressIndicatorStyle` is none.
+
 Text fields and text views (`TextDragAndDrop.swift`) drag their selection, and
 move it within the view, copy it elsewhere, or insert what is dropped, as their
 `textDragDelegate` and `textDropDelegate` say. `UITextDropProposal` chooses what
@@ -1349,7 +1366,9 @@ Cells of tables and collection views can have focus (`ListFocus.swift`). The
 arrows go on to rows out of sight, which the list scrolls to; a focused cell
 that is scrolled out of sight stays in the list and keeps focus. `allowsFocus`,
 `selectionFollowsFocus`, `remembersLastFocusedIndexPath` and the delegates'
-answers count. When the focused item leaves its window or is hidden, focus moves
+answers count. When the focused item leaves its window, is hidden or can no
+longer have focus (disabled, transparent, or taking no
+interaction), focus moves
 on at the main queue's next turn: near the same path in a list, else to an item
 of the nearest view around it that has one. A controller with
 `restoresFocusAfterTransition` gives focus back to the item it had last. Which
@@ -1369,37 +1388,28 @@ What is not written, and what each waits on:
   recognition, hinge sensors, moving scene windows.
 - **Not delivered yet.** Touch, press, hover and scroll events are delivered
   ("Events other than touches" above), once something makes them: nothing here
-  reads a keyboard, pointer or pen, which is for a platform layer. Still not
-  there: the trackpad's pinch and turn (`UIEventTypeTransform`), shaking and
-  remote control events (the responder messages exist, no event does), which
-  each need an event of their own. Focus is not drawn (effects are kept), and does not move on from
-  an item that stays in place but can no longer have it, such as a text field
-  that is disabled. The list of a program's shortcuts that holding Command shows is not
+  reads a keyboard, pointer, pen, motion sensor or remote control, which is
+    for a platform layer. Focus is not drawn (effects are kept). The list of a
+  program's shortcuts that holding Command shows is not
   drawn; the titles it needs are kept. Shortcuts are not adapted to other
   keyboard layouts or mirrored for right-to-left ones.
 - **Not drawn.** Glass, which the system draws outside the layer tree, so that a
   rendering of its views shows nothing of it to observe. The background effects
   of bars, which draw their background and their titles together, and of
-  background configurations, of which only a color is drawn. The menus of bar
-  button items (the
-  bars take no touches for them; the item can show its menu, see "Menus on
-  screen" above). The pointer itself, with a style's shape, beam, accessories
-  and latching axes, which is for a platform layer (`_compatCurrentStyle`). The
-  large content viewer, which shows only at accessibility text
-  sizes, and the application's size category is always large. The paste prompt,
+  background configurations, of which only a color is drawn. The pointer
+  itself, with a style's shape, beam, accessories and latching axes, which is
+  for a platform layer (`_compatCurrentStyle`). The paste prompt,
   which asks about what another program copied, while the pasteboard is this
   program's own. A switch's on and off images
-  (documented to have no effect). In bars and containers: a search
-  controller's suggestions, and the system's own animations between tabs,
-  pushes and pops, of a search starting, of large titles and of the sidebar
-  (changes are at once, unless a delegate gives an animator).
+  (documented to have no effect). Large titles do not turn into the small one's
+  place as they collapse, and search bars and titles do not glide between two
+  bars' contents: a navigation bar dissolves from one item to the next.
 - **Resources.** The system's symbols and compiled asset catalogs are not
   included; symbol images, named colors and data assets come from what a
   program registers.
 - **Drag and drop.** Drags to and from other programs, which need a platform
-  layer, and from one window of the program to another. Rows and items do not move apart under a drag that proposes to insert
-  between them; the destination is given to the delegate as documented. No
-  progress is shown while dropped data loads. Text from elsewhere, and text
+  layer, and from one window of the program to another. Rows in other sections do
+  not make room for a drop in one. Text from elsewhere, and text
   dragged elsewhere, is plain: attributes are kept only by a move within one
   view, and a view's `pasteDelegate` is not asked about dropped text. Whether
   the system keeps them could not be observed.
@@ -1882,7 +1892,17 @@ In a window, as the system's UIKit does on Mac Catalyst 27.0:
   placement is under the title, where the system puts the search bar in a
   toolbar.
 - Animated tab changes, pushes and pops through the delegate's animator and
-  interaction controller, undone when cancelled.
+  interaction controller, undone when cancelled. Without one a push or pop
+  slides, and the interactive pop gestures take a pop along with the finger; it
+  goes on or back where that lifts. A tab changes at once. The bars, a search,
+  the tab sidebar and split view columns take their new places at once, as a
+  program sees them, and are drawn sliding there.
+- A controller's `contentUnavailableConfiguration` over its view, also over a
+  table that scrolls, updated before a layout when asked for.
+- A search controller's suggestions in a list over the results.
+- The large content viewer where the view's traits have an accessibility text
+  size, which a trait override can give; the program's own category is always
+  large, and `UILargeContentViewerInteraction.isEnabled` says no.
 - The More list of the tabs past the fourth in a compact width, and its Edit
   button, which rearranges `customizableViewControllers` in the same list (the
   system shows the bar's items instead).
