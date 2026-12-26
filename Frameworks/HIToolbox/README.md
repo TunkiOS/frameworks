@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 546 functions declared in the current SDK: those returning `OSStatus`
+- 544 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,236 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,238 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -786,6 +786,17 @@ What a control can be asked:
   text is in the system font. Our own choices: a resource that isn't found
   leaves the box empty; an arrow scrolls a line, and the bar beside the
   thumb what shows less a line.
+- `CreateListBoxControl` and its definition IDs: a list of the List
+  Manager's in a control, described by the arguments or by the `'ldes'`
+  resource the value names, in a dialog's items too. The control answers for its list's scroll
+  bars, and `TrackControl` and `HandleControlClick` do `LClick`'s work,
+  answering part 24, or 25 for a double click. One that sizes itself is
+  made as high as whole cells. The list, whether the last click was a
+  double click, the key filter and the definition's ID are its data tags;
+  the font style isn't supported. Our own choices: the frame is a pixel
+  wide; a value of 0, or a resource that isn't found, makes a list of one
+  column with no rows and no scroll bars; an arrow key moves the selection
+  a cell and scrolls to show it.
 
 Not yet written: the other kinds of control (list boxes and the rest) and the user pane's background procedure.
 
@@ -1125,11 +1136,12 @@ and its drag select from the modifiers and the record's selection flags.
 
 The standard definition draws a cell's bytes as text in the port's font,
 inverted when selected. A program's definition is sent the init, draw and
-close messages. `LNew`'s procedure ID names an 'LDEF' resource, whose 68K
-code can't run here: those lists draw as the standard one does.
+close messages. `LNew`'s procedure ID names a definition set with
+`RegisterListDefinition`; an 'LDEF' resource's 68K code can't run here, so
+a list with any other ID draws as the standard one does. A list with one
+scroll bar that is to leave room for a size box stops the bar short of it.
 
-Not yet written: `CreateListBoxControl`, `RegisterListDefinition`, the
-standard icon definition, and the hilite message.
+Not yet written: the standard icon definition, and the hilite message.
 
 ### TextEdit
 
