@@ -351,6 +351,7 @@ extension UINavigationController {
         // The bar takes the height for its new items as it gets them.
         let before = nav.bar?.frame ?? .zero
         syncBars(animated: animated)
+        defer { tabBarController?.layoutTabs() }
         guard animated, isViewAppeared, let container = viewIfLoaded, let shown = nav.displayed, let top = nav.stack.last, shown !== top, UIView.areAnimationsEnabled else {
             updateDisplay(animated: animated)
             finishLeaving(leaving)
@@ -396,6 +397,7 @@ extension UINavigationController {
         let joined = nav.stack.filter { controller in !old.contains { $0 === controller } }
         nav.stack = old
         syncBars(animated: false)
+        tabBarController?.layoutTabs()
         nav.displayed = shown
         shown.beginAppearance(true)
         install(shown)
@@ -634,6 +636,8 @@ extension UIViewController {
 
 /// A navigation controller's values, in an object of their own.
 final class NavigationRecord {
+    /// The `UIBarContainerBehavior` given.
+    var barContainer = 0
     var stack: [UIViewController] = []
     /// The controller whose view is in the navigation controller's view.
     var displayed: UIViewController?
