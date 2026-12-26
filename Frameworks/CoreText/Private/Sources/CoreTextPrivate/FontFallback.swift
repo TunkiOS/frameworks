@@ -132,7 +132,12 @@ private extension FallbackKind {
 
 extension FontCatalog {
     /// What a character is drawn in depends on.
-    private struct FallbackKey: Hashable { var catalog: ObjectIdentifier, face: Typeface, characters: [Unicode.Scalar], language: String? }
+    private struct FallbackKey: Hashable {
+        /// Most are of one scalar, for which no list is made. Selectors count: one of them asks for a picture, and another for none.
+        enum Characters: Hashable { case one(Unicode.Scalar), some([Unicode.Scalar]) }
+
+        var catalog: ObjectIdentifier, face: Typeface, characters: Characters, language: String?
+    }
 
     /// The fonts found so far that stand in for others, among the fonts there were after some changes to them.
     private static let foundFallbacks = Guarded<(changes: Int, faces: [FallbackKey: Typeface?])>((0, [:]))
@@ -172,15 +177,16 @@ extension FontCatalog {
 
     /// The font to draw a character in that a font hasn't; nil if none has it.
     public func fallback(for character: Character, insteadOf face: Typeface, language: String? = nil) -> Typeface? {
-        // Joiners and variation selectors need no glyph of their own.
-        let needed = Array(character.unicodeScalars).filter { !$0.properties.isDefaultIgnorableCodePoint && $0.value >= 0x20 }
-        let key = FallbackKey(catalog: ObjectIdentifier(self), face: face, characters: needed, language: language)
+        let scalars = character.unicodeScalars, first = scalars.first!, isOne = scalars.index(after: scalars.startIndex) == scalars.endIndex
+        let key = FallbackKey(catalog: ObjectIdentifier(self), face: face, characters: isOne ? .one(first) : .some(Array(scalars)), language: language)
         let changes = changeCount
         let known = FontCatalog.foundFallbacks { found -> Typeface?? in
             if found.changes != changes { found = (changes, [:]) }
             return found.faces[key]
         }
         if let known { return known }
+        // Joiners and variation selectors need no glyph of their own.
+        let needed = Array(scalars).filter { !$0.properties.isDefaultIgnorableCodePoint && $0.value >= 0x20 }
         // A letter with a mark that is one character isn't taken from a font that only has the two.
         func covers(_ face: Typeface) -> Bool { FontCatalog.covers(face, character) }
         // An emoji is drawn as a picture where there is a font of those.
