@@ -75,6 +75,26 @@ are originally SwiftUI's. The build gives each such member the name apps
 bind as an alias, where both demangle to the same declaration and neither
 library has the name already.
 
+Which library a symbol is in follows the module that declares it, and that
+is not always where the SDK has it. Debug builds compared with the 27.3
+SDKs' stubs:
+
+| | iOS arm64 | Mac Catalyst arm64 | macOS arm64 |
+|---|---|---|---|
+| SwiftUICore's here and in the SDK | 24891 | 24869 | 25047 |
+| SwiftUI's here and in the SDK | 7093 | 7134 | 5149 |
+| SwiftUI's here, SwiftUICore's in the SDK | 1719 | 1738 | 1235 |
+| SwiftUICore's here, SwiftUI's in the SDK | 116 | 116 | 116 |
+
+The third row is what this repository added to the SwiftUI module rather than
+to SwiftUICore, much of it in `Sources/SwiftUI/Compat`: platform items, touch
+events, visual effects, `ImageRenderer`, `Canvas`, device hinges and others.
+The last is `AppStorage`, `SceneStorage` and `SequenceGesture`. An app is not
+affected: SwiftUICore's stub lets only the system's own frameworks link it, so
+the linker binds an app's symbols to SwiftUI, which has its own and
+re-exports the rest. A framework of the system's that binds one of the third
+row's to SwiftUICore would not find it.
+
 SwiftUI re-exports no UIKit yet, which the SDK's does on iOS and Mac
 Catalyst.
 
