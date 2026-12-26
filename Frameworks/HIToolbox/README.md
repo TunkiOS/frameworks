@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 454 functions declared in the current SDK: those returning `OSStatus`
+- 447 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,328 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,335 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -594,8 +594,9 @@ What the reference leaves open follows Mac OS X 10.5.8, as recorded in
 `ControlViewTests`. `Sources/ViewGeometry32.swift` has those about frames,
 coordinates, hits and order, with compositing windows and without, recorded
 in `ViewGeometryTests`, and `Sources/ViewLayouts32.swift` those about layout,
-features and turning drawing off, recorded in `ViewLayoutsTests`. Views'
-focus, needs-display calls and tracking areas aren't written. A view starts from a control the Control Manager made.
+features and turning drawing off, recorded in `ViewLayoutsTests`.
+`Sources/ViewFocus32.swift` moves the focus through the hierarchy, over
+Graphite. Views' needs-display calls and tracking areas aren't written. A view starts from a control the Control Manager made.
 A compositing window's views draw at once, not when it is next updated, and
 its close, zoom and other title bar buttons aren't views. In any other
 window, controls made before there is a root control are in no view.
