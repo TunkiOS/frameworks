@@ -16,6 +16,15 @@ public struct RowPath: Hashable, Comparable, Sendable {
     public static func < (lhs: RowPath, rhs: RowPath) -> Bool {
         (lhs.section, lhs.row) < (rhs.section, rhs.row)
     }
+
+    /// The path nearest to this one, which may be gone, among sections with the given numbers of rows: the same row,
+    /// else the last of its section, else the last of the nearest section before that has rows, else the first of the
+    /// next that has. Nil when there are no rows.
+    public func nearest(in counts: [Int]) -> RowPath? {
+        if counts.indices.contains(section), counts[section] > 0 { return RowPath(section: section, row: min(max(row, 0), counts[section] - 1)) }
+        if let before = counts.indices.last(where: { $0 < section && counts[$0] > 0 }) { return RowPath(section: before, row: counts[before] - 1) }
+        return counts.indices.first { $0 > section && counts[$0] > 0 }.map { RowPath(section: $0, row: 0) }
+    }
 }
 
 /// The three looks of a table, which differ in their standard heights and spacing.
@@ -111,6 +120,8 @@ public struct TableLayout: Equatable, Sendable {
         public var headerHeight: CGFloat
         public var rowHeights: [CGFloat]
         public var footerHeight: CGFloat
+        /// Space kept for something that is no row, by the row it is above; the row after the last for the end.
+        public var gaps: [Int: CGFloat] = [:]
 
         public init(topPadding: CGFloat = 0, headerHeight: CGFloat = 0, rowHeights: [CGFloat], footerHeight: CGFloat = 0) {
             self.topPadding = topPadding
@@ -119,7 +130,12 @@ public struct TableLayout: Equatable, Sendable {
             self.footerHeight = footerHeight
         }
 
-        public var height: CGFloat { topPadding + headerHeight + rowHeights.reduce(0, +) + footerHeight }
+        public var height: CGFloat { topPadding + headerHeight + rowHeights.reduce(0, +) + gapHeight(upTo: rowHeights.count) + footerHeight }
+
+        /// The space kept above a row and all those before it.
+        func gapHeight(upTo row: Int) -> CGFloat {
+            gaps.isEmpty ? 0 : gaps.reduce(0) { $1.key <= row ? $0 + $1.value : $0 }
+        }
     }
 
     public var width: CGFloat
@@ -174,6 +190,25 @@ public struct TableLayout: Equatable, Sendable {
         return TableLayout(width: width, sections: sections, tableHeaderHeight: tableHeaderHeight,
                            tableFooterHeight: tableFooterHeight, topPadding: top, bottomPadding: bottom, rowInset: inset)
     }
+
+    /// Keeps space above a row, or after the last one, for something that is no row, moving what is below it. Zero
+    /// takes the space away.
+    public mutating func setGap(_ height: CGFloat, above path: RowPath) {
+        guard sections.indices.contains(path.section), path.row >= 0, path.row <= sections[path.section].rowHeights.count else { return }
+        let change = height - (sections[path.section].gaps[path.row] ?? 0)
+        sections[path.section].gaps[path.row] = height == 0 ? nil : height
+        for section in sections.indices where section > path.section { sectionTops[section] += change }
+    }
+
+    /// The top of the space kept above a row, which is the row's own top when there is none.
+    public func gapTop(above path: RowPath) -> CGFloat {
+        guard sections.indices.contains(path.section) else { return 0 }
+        let item = sections[path.section]
+        return rowsTop(in: path.section) + item.rowHeights.prefix(path.row).reduce(0, +) + item.gapHeight(upTo: path.row - 1)
+    }
+
+    /// Where a section's rows start.
+    func rowsTop(in section: Int) -> CGFloat { sectionTops[section] + sections[section].topPadding + sections[section].headerHeight }
 
     /// Gives a row its measured height, moving what is below it. Returns how much taller it became.
     @discardableResult
@@ -239,6 +274,7 @@ public struct TableLayout: Equatable, Sendable {
         let item = sections[path.section]
         guard item.rowHeights.indices.contains(path.row) else { return .zero }
         let y = sectionTops[path.section] + item.topPadding + item.headerHeight + item.rowHeights[..<path.row].reduce(0, +)
+            + item.gapHeight(upTo: path.row)
         return CGRect(x: rowInset, y: y, width: width - rowInset * 2, height: item.rowHeights[path.row])
     }
 
@@ -249,6 +285,7 @@ public struct TableLayout: Equatable, Sendable {
         let item = sections[section]
         var y = sectionTops[section] + item.topPadding + item.headerHeight
         for (row, height) in item.rowHeights.enumerated() {
+            y += item.gaps[row] ?? 0
             if point.y >= y && point.y < y + height { return RowPath(section: section, row: row) }
             y += height
         }
@@ -263,6 +300,7 @@ public struct TableLayout: Equatable, Sendable {
             guard top < rect.maxY, top + item.height > rect.minY else { continue }
             var y = top + item.topPadding + item.headerHeight
             for (row, height) in item.rowHeights.enumerated() {
+                y += item.gaps[row] ?? 0
                 if y < rect.maxY && y + height > rect.minY || (height == 0 && y >= rect.minY && y < rect.maxY) {
                     found.append(RowPath(section: section, row: row))
                 }
