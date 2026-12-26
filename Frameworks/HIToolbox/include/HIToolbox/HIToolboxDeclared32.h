@@ -328,16 +328,6 @@ extern OSStatus (TXNPrepareFontMenu)(TXNObject iTXNObject, TXNFontMenuObject iTX
 extern OSStatus (HMGetHelpMenu)(MenuRef *outHelpMenu, MenuItemIndex *outFirstCustomItemIndex);
 extern OSStatus (HMSetMenuHelpFromBalloonRsrc)(MenuRef inMenu, SInt16 inHmnuRsrcID);
 extern OSStatus (HMSetDialogHelpFromBalloonRsrc)(DialogRef inDialog, SInt16 inHdlgRsrcID, SInt16 inItemStart);
-extern OSStatus (HIComboBoxCreate)(const HIRect *boundsRect, CFStringRef text, const ControlFontStyleRec *style, CFArrayRef list, OptionBits inAttributes, HIViewRef *outComboBox);
-extern ItemCount (HIComboBoxGetItemCount)(HIViewRef inComboBox);
-extern OSStatus (HIComboBoxInsertTextItemAtIndex)(HIViewRef inComboBox, CFIndex inIndex, CFStringRef inText);
-extern OSStatus (HIComboBoxAppendTextItem)(HIViewRef inComboBox, CFStringRef inText, CFIndex *outIndex);
-extern OSStatus (HIComboBoxCopyTextItemAtIndex)(HIViewRef inComboBox, CFIndex inIndex, CFStringRef *outString);
-extern OSStatus (HIComboBoxRemoveItemAtIndex)(HIViewRef inComboBox, CFIndex inIndex);
-extern OSStatus (HIComboBoxChangeAttributes)(HIViewRef inComboBox, OptionBits inAttributesToSet, OptionBits inAttributesToClear);
-extern OSStatus (HIComboBoxGetAttributes)(HIViewRef inComboBox, OptionBits *outAttributes);
-extern Boolean (HIComboBoxIsListVisible)(HIViewRef inComboBox);
-extern OSStatus (HIComboBoxSetListVisible)(HIViewRef inComboBox, Boolean inVisible);
 typedef void (*ControlUserPaneBackgroundProcPtr)(ControlRef, ControlBackgroundPtr);
 typedef ControlUserPaneBackgroundProcPtr ControlUserPaneBackgroundUPP;
 extern ControlUserPaneBackgroundUPP (NewControlUserPaneBackgroundUPP)(ControlUserPaneBackgroundProcPtr userRoutine);
