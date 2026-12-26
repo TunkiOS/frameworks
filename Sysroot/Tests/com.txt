@@ -1,0 +1,10 @@
+00000000: succeeded 1, failed 0, code 0, facility 0, severity 0
+00000001: succeeded 1, failed 0, code 1, facility 0, severity 0
+ffffffff: succeeded 0, failed 1, code ffff, facility 1fff, severity 1
+80004005: succeeded 0, failed 1, code 4005, facility 0, severity 1
+9fff1234: succeeded 0, failed 1, code 1234, facility 1fff, severity 1
+7fffffff: succeeded 1, failed 0, code ffff, facility 1fff, severity 0
+made: 80040005 00050000 00000000
+is error: 0 0, unsigned 1 0
+IUnknown 00000000-0000-0000-C000-000000000046
+table 32
