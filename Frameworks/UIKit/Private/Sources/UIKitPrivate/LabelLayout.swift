@@ -63,11 +63,14 @@ public enum LabelLayout {
     }
 
     /// How far down the text block starts so that it is centered in a height, on a whole pixel; a block taller than the
-    /// height starts at the top.
+    /// height starts above it.
+    /// QUIRK: the nearest pixel, and from halfway the one farther from the top edge: a line of the body style's font, 20.02
+    /// high, starts at 85 in a label of 190, one of 20 at 85.5 in a label of 190.5, at -5 in one of 10 and at -8.5 in one
+    /// of 3.5; observed by drawing labels 3 to 200 high of one and two lines in eight fonts and the text styles on Mac
+    /// Catalyst 27.0 (two pixels to a point), pinned by TypographyTests and TextLayoutMetricsTests.
     public static func verticalOffset(text height: Double, in available: Double, scale: Double) -> Double {
-        guard height < available else { return 0 }
         let offset = (available - height) / 2
-        return scale > 0 ? (offset * scale).rounded(.down) / scale : offset
+        return scale > 0 ? (offset * scale).rounded(.toNearestOrAwayFromZero) / scale : offset
     }
 
     /// The share of the font's size a label must draw at for its text to fit a size, no smaller than the minimum
