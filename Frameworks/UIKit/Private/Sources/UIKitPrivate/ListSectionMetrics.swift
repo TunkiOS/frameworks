@@ -35,6 +35,12 @@ public enum ListSectionMetrics {
     /// The sidebars' inset at each side.
     public static let sidebarInset: CGFloat = 12.987012987012987
 
+    /// The space above a section's header, in a list that does not say.
+    ///
+    /// QUIRK: only plain lists have some; a list's own `headerTopPadding` takes its place, and is added in the other
+    /// appearances. Observed on Mac Catalyst 27.0, pinned by `ListSectionMetricsTests` and runCollectionSizingTests.
+    public static func headerTopPadding(_ appearance: Appearance) -> CGFloat { appearance == .plain ? 22 : 0 }
+
     /// The metrics of a section of a list.
     ///
     /// - Parameters:
