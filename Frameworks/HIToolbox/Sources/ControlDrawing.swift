@@ -33,6 +33,7 @@ private func draw(_ model: ControlModel, in port: Graphite2D.Port) {
     // A pop-up button shows its menu's chosen item as the menu is now.
     if model.isPopupButton { model.syncPopup(with: popupMenu(of: model)) }
     guard model.control.kind == .userPane else {
+        takeWindowFont(for: model)
         model.control.draw(in: port)
         if model.control.isListBox, model.control.isVisibleInHierarchy { drawListBox(model) }
         return
@@ -51,6 +52,14 @@ private func draw(_ model: ControlModel, in port: Graphite2D.Port) {
 func redrawControl(_ model: ControlModel) {
     guard model.control.isVisibleInHierarchy, let owner = window(of: model) else { return }
     for each in ControlRegistry.shared.drawingOrder(from: model) { draw(each, in: owner.window.port) }
+}
+
+/// Erases a control and draws it again, for one whose text changed: some
+/// draw their text on what is behind them.
+func redrawControlText(_ model: ControlModel) {
+    guard model.control.isVisibleInHierarchy, let owner = window(of: model) else { return }
+    owner.window.port.perform(.erase, rect: model.control.bounds)
+    redrawControl(model)
 }
 
 /// Erases a control that was hidden and asks its window to draw the place

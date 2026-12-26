@@ -928,6 +928,9 @@ extern OSErr GetControlFeatures(ControlRef inControl, UInt32 *outFeatures);
 /// Names the embedder that is to hear of clicks in a control.
 extern OSErr SetControlSupervisor(ControlRef inControl, ControlRef inBoss);
 
+/// Sets the font, size, face, alignment and colors a control's text is drawn with; a style without flags is the default font.
+extern OSErr SetControlFontStyle(ControlRef inControl, const ControlFontStyleRec *inStyle);
+
 /// Sets whether a control tracks drags.
 extern OSStatus SetControlDragTrackingEnabled(ControlRef inControl, Boolean inTracks);
 

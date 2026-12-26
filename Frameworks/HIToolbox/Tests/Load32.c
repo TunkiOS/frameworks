@@ -288,10 +288,16 @@ static OSStatus ClockChanged(EventHandlerCallRef next, EventRef event, void *dat
 // A list definition's messages.
 static int listStarts, listDraws, listCloses;
 
+static short listFontSize;
 static void CountingListDefinition(short message, Boolean selected, Rect *box, Cell cell, short offset, short length, ListHandle list) {
     (void)selected; (void)box; (void)cell; (void)offset; (void)length; (void)list;
     if (message == lInitMsg) listStarts++;
-    if (message == lDrawMsg) listDraws++;
+    if (message == lDrawMsg) {
+        GrafPtr current = NULL;
+        GetPort(&current);
+        listDraws++;
+        listFontSize = GetPortTextSize(current);
+    }
     if (message == lCloseMsg) listCloses++;
 }
 
@@ -3402,6 +3408,42 @@ int main(int argc, char **argv) {
             printf("NewControl: a list box is wrong (%d, %d)\n", listStarts, listDraws);
             failures++;
         }
+        // A font style: the list's cells are drawn in it, and the port keeps
+        // its own font.
+        ControlFontStyleRec fontStyle, readStyle;
+        memset(&fontStyle, 0, sizeof fontStyle);
+        fontStyle.flags = kControlUseSizeMask;
+        fontStyle.size = 9;
+        short portSize = GetPortTextSize(GetWindowPort(boxWindow));
+        OSErr styleError = SetControlFontStyle(other, &fontStyle);
+        if (styleError != noError || listDraws != 6 || listFontSize != 9 || GetPortTextSize(GetWindowPort(boxWindow)) != portSize) {
+            printf("SetControlFontStyle: a list box answered %d, with %d draws at size %d\n", styleError, listDraws, listFontSize);
+            failures++;
+        }
+        fontStyle.flags = 0;
+        SetControlFontStyle(other, &fontStyle);
+        if (listDraws != 12 || listFontSize != portSize || SetControlFontStyle(NULL, &fontStyle) != -30584
+            || SetControlFontStyle(other, NULL) != parameterError) {
+            printf("SetControlFontStyle: a cleared style left size %d, after %d draws\n", listFontSize, listDraws);
+            failures++;
+        }
+        listDraws = 0;
+        // Static text has the colors too, from when it is made.
+        ControlRef colored = NULL;
+        Rect coloredBounds = { 150, 10, 180, 60 };
+        Size styleSize = 0;
+        fontStyle.flags = kControlUseBackColorMask | kControlUseJustMask;
+        fontStyle.just = 1;
+        fontStyle.backColor.blue = 0xFFFF;
+        OSStatus coloredStatus = CreateStaticTextControl(boxWindow, &coloredBounds, NULL, &fontStyle, &colored);
+        memset(&readStyle, 0, sizeof readStyle);
+        OSErr readError = GetControlData(colored, 0, kControlFontStyleTag, sizeof readStyle, &readStyle, &styleSize);
+        Draw1Control(colored);
+        if (coloredStatus != noError || readError != noError || styleSize != 24 || memcmp(&readStyle, &fontStyle, 24) != 0) {
+            printf("CreateStaticTextControl: the style is wrong: %d, %ld bytes\n", readError, (long)styleSize);
+            failures++;
+        }
+        DisposeControl(colored);
         Draw1Control(other);
         SInt16 standard = 0;
         OSErr standardError = SetControlData(other, 0, kControlListBoxLDEFTag, sizeof standard, &standard);

@@ -231,7 +231,7 @@ import GraphiteControls
             ControlModel(address: 1, window: 1, control: Control(kind: kind, bounds: Rect(top: 10, left: 10, bottom: 26, right: 210)))
         }
         #expect(made(.button).features == 1 << 17)
-        #expect(made(.groupBox).features == (1 << 17) | (1 << 1))
+        #expect(made(.groupBox).features == (1 << 17) | (1 << 6) | (1 << 1))
         #expect(made(.radioButton).features == (1 << 17) | (1 << 11))
         #expect(made(.scrollBar).features == (1 << 17) | (1 << 10))
         #expect(made(.staticText).features == (1 << 17) | (1 << 6))

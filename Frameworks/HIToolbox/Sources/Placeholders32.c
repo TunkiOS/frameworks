@@ -449,7 +449,6 @@ OSStatus (SetApplicationDockTileImage)(CGImageRef inImage) { return unimplemente
 OSStatus (SetApplicationDockTileMenu)(MenuRef inMenu) { return unimplemented; }
 OSStatus (SetControlColorProc)(ControlRef inControl, ControlColorUPP inProc) { return unimplemented; }
 void (SetControlDataHandle)(ControlRef control, Handle dataHandle) { HIToolboxPlaceholder(__func__); }
-OSErr (SetControlFontStyle)(ControlRef inControl, const ControlFontStyleRec *inStyle) { return unimplemented; }
 OSStatus (SetDataBrowserActiveItems)(ControlRef browser, Boolean active) { return unimplemented; }
 OSStatus (SetDataBrowserCallbacks)(ControlRef browser, const DataBrowserCallbacks *callbacks) { return unimplemented; }
 OSStatus (SetDataBrowserColumnViewDisplayType)(ControlRef browser, DataBrowserPropertyType propertyType) { return unimplemented; }

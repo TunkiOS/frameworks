@@ -65,15 +65,15 @@ func drawListBox(_ box: ControlModel) {
     let isActive = box.control.isActiveInHierarchy
     if isActive != box.listBox.isListActive {
         box.listBox.isListActive = isActive
-        setListActive(list, isActive)
+        withListFont(box) { setListActive(list, isActive) }
     }
-    drawList(list)
+    withListFont(box) { drawList(list) }
 }
 
 /// TrackControl for a list box: LClick's work. The part is the box's, or
 /// the double click's.
 func trackListBox(_ box: ControlModel, from start: HIToolboxHeaders.Point, modifiers: UInt16) -> Int16 {
-    let twice = lClick(start, modifiers, handle(of: box)) != 0
+    let twice = withListFont(box) { lClick(start, modifiers, handle(of: box)) != 0 }
     box.listBox.wasDoubleClicked = twice
     return twice ? ControlPart.listBoxDoubleClick.rawValue : ControlPart.listBox.rawValue
 }
@@ -82,13 +82,13 @@ func trackListBox(_ box: ControlModel, from start: HIToolboxHeaders.Point, modif
 /// 0 for another key.
 func typeIntoListBox(_ box: ControlModel, _ character: UInt8) -> Int16 {
     guard let move = ControlModel.listMove(for: character), let list = handle(of: box) else { return 0 }
-    moveListSelection(list, rows: move.rows, columns: move.columns)
+    withListFont(box) { moveListSelection(list, rows: move.rows, columns: move.columns) }
     return ControlPart.listBox.rawValue
 }
 
 /// Draws a list box's list with another definition, by its ID.
 func setListBoxDefinition(_ id: Int16, of box: ControlModel) {
-    if let list = handle(of: box) { useListDefinition(list, listDefinition(id)) }
+    if let list = handle(of: box) { withListFont(box) { useListDefinition(list, listDefinition(id)) } }
 }
 
 /// Disposes of the list of a control that has gone, if it was a list box.

@@ -266,7 +266,6 @@ extern ControlCNTLToCollectionUPP (NewControlCNTLToCollectionUPP)(ControlCNTLToC
 extern void (DisposeControlCNTLToCollectionUPP)(ControlCNTLToCollectionUPP userUPP);
 extern OSStatus (InvokeControlCNTLToCollectionUPP)(const Rect *bounds, SInt16 value, Boolean visible, SInt16 max, SInt16 min, SInt16 procID, SRefCon refCon, ConstStr255Param title, Collection collection, ControlCNTLToCollectionUPP userUPP);
 extern OSStatus (RegisterControlDefinition)(SInt16 inCDEFResID, const ControlDefSpec *inControlDef, ControlCNTLToCollectionUPP inConversionProc);
-extern OSErr (SetControlFontStyle)(ControlRef inControl, const ControlFontStyleRec *inStyle);
 extern OSErr (SetUpControlBackground)(ControlRef inControl, SInt16 inDepth, Boolean inIsColorDevice);
 extern OSErr (SetUpControlTextColor)(ControlRef inControl, SInt16 inDepth, Boolean inIsColorDevice);
 typedef OSStatus (*ControlColorProcPtr)(ControlRef, SInt16, SInt16, Boolean);
