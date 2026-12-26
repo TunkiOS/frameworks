@@ -88,13 +88,15 @@ NS_SWIFT_UI_ACTOR
 - (void)setTitleTextAttributes:(nullable NSDictionary<NSAttributedStringKey, id> *)attributes forState:(UIControlState)state API_AVAILABLE(ios(5.0));
 - (nullable NSDictionary<NSAttributedStringKey, id> *)titleTextAttributesForState:(UIControlState)state API_AVAILABLE(ios(5.0));
 
-/// The background image of a state at a bar metrics; kept, as segments are drawn by the control itself.
+/// The background image of a state at a bar metrics; those for the default metrics take the place of the track and the
+/// raised segment, and give the control its height.
 - (void)setBackgroundImage:(nullable UIImage *)backgroundImage forState:(UIControlState)state barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
 - (nullable UIImage *)backgroundImageForState:(UIControlState)state barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
-/// The divider image between segments in two states at a bar metrics; kept.
+/// The divider image between segments in two states at a bar metrics; the segments leave room for those of the default
+/// metrics.
 - (void)setDividerImage:(nullable UIImage *)dividerImage forLeftSegmentState:(UIControlState)leftState rightSegmentState:(UIControlState)rightState barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
 - (nullable UIImage *)dividerImageForLeftSegmentState:(UIControlState)leftState rightSegmentState:(UIControlState)rightState barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
-/// How far the content of a kind of segment moves at a bar metrics; kept.
+/// How far the content of a kind of segment moves at a bar metrics; that for any kind counts where the segment's own has none.
 - (void)setContentPositionAdjustment:(UIOffset)adjustment forSegmentType:(UISegmentedControlSegment)leftCenterRightOrAlone barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
 - (UIOffset)contentPositionAdjustmentForSegmentType:(UISegmentedControlSegment)leftCenterRightOrAlone barMetrics:(UIBarMetrics)barMetrics API_AVAILABLE(ios(5.0));
 
