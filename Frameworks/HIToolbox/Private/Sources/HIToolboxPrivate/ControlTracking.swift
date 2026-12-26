@@ -137,6 +137,8 @@ public final class ControlTrack {
         if control.chooseInRadioGroup() { changedGroup = control.superControl }
         // A tab clicked comes to the front: its part is its number.
         if control.selectTab(part: ControlPart(rawValue: part)) { needsDrawing = true }
+        // A segment does what its behavior says.
+        if control.clickSegment(part: ControlPart(rawValue: part)) { needsDrawing = true }
         // A bevel button toggles or sticks as it was made to.
         if control.clickBevelButton() { needsDrawing = true }
         if model.togglesItself {
