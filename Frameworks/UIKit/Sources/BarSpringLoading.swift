@@ -80,7 +80,12 @@ extension UINavigationBar: SpringLoadedBar, ItemPlacingBar {
     }
     @nonobjc func springItem(at point: CGPoint) -> UIBarItem? { drawnItem(at: point).flatMap { $0.item.springs ? $0.item : nil } }
     @nonobjc func springOpen(_ item: UIBarItem) { _ = (item as? UIBarButtonItem)?._compatPerformFromSender(self) }
-    @nonobjc func frame(of item: UIBarItem) -> CGRect? { rowLayout()?.items.first { $0.item === item }?.frame }
+    /// An item behind the overflow button is where that button is, as on Mac Catalyst 27.0.
+    @nonobjc func frame(of item: UIBarItem) -> CGRect? {
+        guard let row = rowLayout() else { return nil }
+        let shown = row.overflowed.contains { $0 === item } ? ownItems.overflow : item
+        return row.items.first { $0.item === shown }?.frame
+    }
 }
 
 extension UIBarButtonItem {
