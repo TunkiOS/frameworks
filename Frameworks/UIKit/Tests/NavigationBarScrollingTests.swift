@@ -407,3 +407,50 @@ private final class SearchLog: NSObject, UISearchControllerDelegate, UISearchRes
     search.isActive = false
     window.isHidden = true
 }
+
+private final class SuggestionLog: NSObject, UISearchResultsUpdating {
+    var chosen: [String] = []
+    func updateSearchResults(for searchController: UISearchController) {}
+    func updateSearchResults(for searchController: UISearchController, selecting searchSuggestion: any UISearchSuggestion) {
+        chosen.append(searchSuggestion.localizedSuggestion ?? "-")
+    }
+}
+
+/// The suggestions of a search, as documented: a list under the search bar, whose choice the updater hears.
+@MainActor func runSearchSuggestionTests() {
+    let content = Scroller("Content"), log = SuggestionLog(), search = UISearchController(searchResultsController: page("Results"))
+    search.searchResultsUpdater = log
+    content.navigationItem.searchController = search
+    content.navigationItem.preferredSearchBarPlacement = .stacked
+    let (window, nav) = show(content)
+    window.layoutIfNeeded()
+    defer { window.isHidden = true }
+    func lists() -> [UITableView] { search.viewIfLoaded?.subviews.compactMap { $0 as? UITableView } ?? [] }
+    search.searchSuggestions = [UISearchSuggestionItem(localizedSuggestion: "One"), UISearchSuggestionItem(localizedSuggestion: "Two")]
+    check(lists().isEmpty, "suggestions wait for the search")
+    search.isActive = true
+    check(search.view.layer.animation(forKey: "opacity") != nil && search.view.alpha == 1, "what a search shows fades in")
+    window.layoutIfNeeded()
+    guard let list = lists().first else { return check(false, "a search shows its suggestions") }
+    let first = list.cellForRow(at: [0, 0])
+    check((first?.contentConfiguration as? UIListContentConfiguration)?.text == "One" && list.numberOfRows(inSection: 0) == 2, "a search shows its suggestions")
+    check((first?.convert(first?.bounds ?? .zero, to: nil).minY ?? 0) >= nav.navigationBar.frame.maxY, "under the bar")
+    if let second = list.cellForRow(at: [0, 1]) {
+        let point = second.convert(CGPoint(x: 50, y: 10), to: nil)
+        Finger(window, point.x, point.y, at: 120_000).up(at: 120_000.1)
+    }
+    check(log.chosen == ["Two"], "a tap on one tells the updater: \(log.chosen)")
+    search.searchSuggestions = [UISearchSuggestionItem(localizedSuggestion: "Three")]
+    check(lists().first === list && list.numberOfRows(inSection: 0) == 1, "they can change")
+    search.searchSuggestions = nil
+    check(lists().isEmpty, "and go")
+    search.searchSuggestions = [UISearchSuggestionItem(localizedSuggestion: "Four")]
+    if search.searchBarPlacement == .stacked {
+        search.ignoresSearchSuggestionsForSearchBarPlacementStacked = true
+        check(lists().isEmpty, "a stacked search bar can do without")
+        search.ignoresSearchSuggestionsForSearchBarPlacementStacked = false
+    }
+    check(lists().count == 1, "they are back")
+    search.isActive = false
+    check(lists().isEmpty, "they go with the search")
+}
