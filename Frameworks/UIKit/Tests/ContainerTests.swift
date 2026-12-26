@@ -126,6 +126,8 @@ func runNavigationScreenTests() {
     check(a.view.superview === nav.view && a.view.frame == nav.view.bounds, "its view fills the navigation controller's")
 
     nav.pushViewController(b, animated: true)
+    // It has happened once the new view has slid in.
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
     check(a.take() == ["willDisappear", "didDisappear"], "the old top disappears")
     check(b.take() == ["willMove", "load", "willAppear", "didAppear", "didMove"], "the new one appears and is done moving")
     check(watcher.take() == ["willShow b true", "didShow b true"], "the delegate hears it, with the animated flag as asked")
