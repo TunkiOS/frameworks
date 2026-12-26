@@ -301,6 +301,21 @@ static NSArray<UIBarItem *> *UIKitAppearanceBarItems(UIView *bar) {
 
 static void UIKitAppearanceApply(id object, UIView *within, UITraitCollection *traits);
 
+// The items a bar had when it was styled last.
+static const char UIKitAppearanceStyledItemsKey;
+
+// Styles a bar's items: all of them, or only those it was given since the last time.
+static void UIKitAppearanceStyleItems(UIView *bar, UITraitCollection *traits, BOOL all) {
+    NSArray<UIBarItem *> *items = UIKitAppearanceBarItems(bar);
+    NSHashTable *styled = objc_getAssociatedObject(bar, &UIKitAppearanceStyledItemsKey);
+    NSHashTable *now = [NSHashTable hashTableWithOptions:NSPointerFunctionsWeakMemory | NSPointerFunctionsObjectPointerPersonality];
+    for (UIBarItem *item in items) [now addObject:item];
+    objc_setAssociatedObject(bar, &UIKitAppearanceStyledItemsKey, now, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    for (UIBarItem *item in items) {
+        if (all || ![styled containsObject:item]) UIKitAppearanceApply(item, bar, traits);
+    }
+}
+
 @implementation NSObject (UIAppearanceApplication)
 
 - (void)_compatApplyAppearance {
@@ -310,9 +325,15 @@ static void UIKitAppearanceApply(id object, UIView *within, UITraitCollection *t
     // Styling a bar's items with the bar, into the items' own properties, is this implementation's choice. The
     // documentation only marks their setters as appearance selectors, and the system's UIKit on Mac Catalyst 27.0
     // leaves the items untouched; see runAppearanceBarItemDesignTests in Tests/AppearanceOrderTests.swift.
-    if ([self isKindOfClass:[UIView class]]) {
-        for (UIBarItem *item in UIKitAppearanceBarItems((UIView *)self)) UIKitAppearanceApply(item, (UIView *)self, traits);
-    }
+    if ([self isKindOfClass:[UIView class]]) UIKitAppearanceStyleItems((UIView *)self, traits, YES);
+}
+
+@end
+
+@implementation UIView (UIAppearanceApplication)
+
+- (void)_compatStyleBarItems {
+    if (self.window && UIKitAppearanceProxies().count > 0) UIKitAppearanceStyleItems(self, self.traitCollection, NO);
 }
 
 @end
