@@ -370,6 +370,24 @@ static void ViewDraw(ControlRef control, ControlPartCode part) {
     GetControlID(control, &drawn);
     if (count + 1 < sizeof viewsDrawn) viewsDrawn[count] = (char)drawn.id;
 }
+static ControlPartCode ViewHit(ControlRef control, Point where) { (void)control; (void)where; return 1; }
+// The control events views were sent: each one's kind, and a letter for the view.
+static char viewEvents[128];
+static HIPoint viewMouse;
+static HIViewTrackingAreaRef viewArea;
+static bool interceptsClicks;
+static OSStatus NoteView(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)call;
+    UInt32 kind = GetEventKind(event);
+    size_t count = strlen(viewEvents);
+    if (kind == kEventControlInterceptSubviewClick) return interceptsClicks ? 0 : eventNotHandledErr;
+    snprintf(viewEvents + count, sizeof viewEvents - count, "%u%c ", (unsigned)kind, (char)(intptr_t)data);
+    if (kind == kEventControlTrackingAreaEntered) {
+        GetEventParameter(event, kEventParamMouseLocation, typeHIPoint, NULL, sizeof viewMouse, NULL, &viewMouse);
+        GetEventParameter(event, kEventParamHIViewTrackingArea, typeHIViewTrackingAreaRef, NULL, sizeof viewArea, NULL, &viewArea);
+    }
+    return eventNotHandledErr;
+}
 static void PaneIdle(ControlRef control) { (void)control; paneIdles++; }
 static void PaneActivate(ControlRef control, Boolean activating) {
     // The control hasn't changed yet.
@@ -4347,6 +4365,84 @@ int main(int argc, char **argv) {
         }
         DisposeRgn(fewPixels);
         DisposeWindow(displayed);
+    }
+    {
+        // The mouse and views, laid out as in the recording from 10.5.8.
+        Rect mouseContent = { 100, 100, 400, 500 }, emptyBox = { 0, 0, 0, 0 };
+        HIRect mouseFrames[2] = { { { 10, 20 }, { 200, 150 } }, { { 30, 40 }, { 50, 60 } } };
+        ControlUserPaneHitTestUPP viewHit = ViewHit;
+        const EventTypeSpec viewKinds[] = { { kEventClassControl, kEventControlHit }, { kEventClassControl, kEventControlClick },
+            { kEventClassControl, kEventControlInterceptSubviewClick }, { kEventClassControl, kEventControlTrackingAreaEntered },
+            { kEventClassControl, kEventControlTrackingAreaExited } };
+        WindowRef mouseWindow = NULL, plainWindow = NULL;
+        ControlRef under[2] = { NULL, NULL }, plainView = NULL, forMouse = NULL, fromA = NULL, kept = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &mouseContent, &mouseWindow);
+        for (int each = 0; each < 2; each++) {
+            CreateUserPaneControl(mouseWindow, &emptyBox, kControlSupportsEmbedding, &under[each]);
+            SetControlData(under[each], 0, kControlUserPaneHitTestProcTag, sizeof viewHit, &viewHit);
+            InstallEventHandler(GetControlEventTarget(under[each]), NoteView, 5, viewKinds, (void *)(intptr_t)"ab"[each], NULL);
+        }
+        HIViewAddSubview(under[0], under[1]);
+        for (int each = 0; each < 2; each++) HIViewSetFrame(under[each], &mouseFrames[each]);
+        ShowWindow(mouseWindow);
+        SelectWindow(mouseWindow);
+        if (!IsWindowActive(mouseWindow)) ActivateWindow(mouseWindow, true);
+        EventRef overB = NULL, away = NULL;
+        HIPoint placeB = { 145, 165 }, placeAway = { 450, 380 };
+        CreateEvent(NULL, kEventClassMouse, kEventMouseDown, 0, 0, &overB);
+        SetEventParameter(overB, kEventParamMouseLocation, typeHIPoint, sizeof placeB, &placeB);
+        CreateEvent(NULL, kEventClassMouse, kEventMouseMoved, 0, 0, &away);
+        SetEventParameter(away, kEventParamMouseLocation, typeHIPoint, sizeof placeAway, &placeAway);
+        OSStatus foundView = HIViewGetViewForMouseEvent(HIViewGetRoot(mouseWindow), overB, &forMouse);
+        HIViewGetViewForMouseEvent(under[0], overB, &fromA);
+        interceptsClicks = true;
+        HIViewGetViewForMouseEvent(under[0], overB, &kept);
+        interceptsClicks = false;
+        if (foundView != noError || forMouse != under[1] || fromA != under[1] || kept != under[0]
+            || HIViewGetViewForMouseEvent(NULL, overB, &kept) != -30599
+            || HIViewGetViewForMouseEvent(under[0], NULL, &kept) != parameterError) {
+            printf("HIViewGetViewForMouseEvent: not the view under the mouse\n");
+            failures++;
+        }
+        viewEvents[0] = 0;
+        HIViewPartCode simulated = 77, plainPart = 77;
+        OSStatus simulating = HIViewSimulateClick(under[1], 7, 0, &simulated);
+        if (simulating != noError || simulated != 7 || strcmp(viewEvents, "1b ") || HIViewSimulateClick(NULL, 7, 0, NULL) != -30599) {
+            printf("HIViewSimulateClick: %d, part %d, sent %s\n", (int)simulating, simulated, viewEvents);
+            failures++;
+        }
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &mouseContent, &plainWindow);
+        CreateUserPaneControl(plainWindow, &emptyBox, 0, &plainView);
+        if (HIViewSimulateClick(plainView, 7, 0, &plainPart) != noError || plainPart != 0) {
+            printf("HIViewSimulateClick: a window without compositing took a click\n");
+            failures++;
+        }
+        DisposeWindow(plainWindow);
+        viewEvents[0] = 0;
+        // A pane with no tracking procedure has nothing to hit; no click event is sent.
+        if (HIViewClick(under[1], overB) != noError || strchr(viewEvents, '3') || HIViewClick(NULL, overB) != -30599
+            || HIViewClick(under[1], NULL) != parameterError) {
+            printf("HIViewClick: sent %s\n", viewEvents);
+            failures++;
+        }
+        HIViewTrackingAreaRef areaOfB = NULL;
+        HIViewTrackingAreaID areaID = 0;
+        OSStatus tracked = HIViewNewTrackingArea(under[1], NULL, 42, &areaOfB);
+        viewEvents[0] = 0;
+        SendEventToEventTarget(overB, GetEventDispatcherTarget());
+        SendEventToEventTarget(overB, GetEventDispatcherTarget());
+        SendEventToEventTarget(away, GetEventDispatcherTarget());
+        Boolean toldRight = !strcmp(viewEvents, "23b 24b ") && viewArea == areaOfB && viewMouse.x == 5 && viewMouse.y == 5;
+        if (tracked != noError || areaOfB == NULL || !toldRight || HIViewGetTrackingAreaID(areaOfB, &areaID) != noError || areaID != 42
+            || HIViewChangeTrackingArea(areaOfB, NULL) != noError || HIViewDisposeTrackingArea(areaOfB) != noError
+            || HIViewDisposeTrackingArea(areaOfB) != parameterError || HIViewDisposeTrackingArea(NULL) != parameterError
+            || HIViewNewTrackingArea(NULL, NULL, 1, &areaOfB) != -30599) {
+            printf("HIViewNewTrackingArea: the view was told %s at %g %g\n", viewEvents, (double)viewMouse.x, (double)viewMouse.y);
+            failures++;
+        }
+        ReleaseEvent(overB);
+        ReleaseEvent(away);
+        DisposeWindow(mouseWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");

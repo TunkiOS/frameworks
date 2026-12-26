@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 439 functions declared in the current SDK: those returning `OSStatus`
+- 432 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,343 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,350 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -599,8 +599,9 @@ features and turning drawing off, recorded in `ViewLayoutsTests`.
 Graphite. `Sources/ViewDisplay32.swift` marks what is to be drawn of a
 compositing window, recorded in `ViewDisplayTests`, and draws it as the event
 loop is about to wait; a program gets no update events for such a window. The
-calls that change a view still draw it at once. Views' tracking areas, and the
-calls that take an HIShape, which there is none of on 32-bit, aren't written.
+calls that change a view still draw it at once. `Sources/ViewMouse32.swift` has
+clicks and tracking areas, which are always all of their view: there is no
+HIShape on 32-bit, and the other calls that take one aren't written.
 A view starts from a control the Control Manager made. A compositing window's
 close, zoom and other title bar buttons aren't views. In any other
 window, controls made before there is a root control are in no view.

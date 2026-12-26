@@ -207,15 +207,8 @@ extern OSStatus (HIViewSetTextHorizontalFlush)(HIViewRef inView, HIViewPartCode 
 extern OSStatus (HIViewSetTextVerticalFlush)(HIViewRef inView, HIViewPartCode inPart, HIThemeTextVerticalFlush inVFlush);
 extern OSStatus (HIViewSetTextTruncation)(HIViewRef inView, HIViewPartCode inPart, HIThemeTextTruncation inTrunc);
 extern OSStatus (HIViewGetThemeTextInfo)(HIViewRef inView, HIViewPartCode inPart, UInt32 inVersion, HIThemeTextInfo *outTextInfo);
-extern OSStatus (HIViewGetViewForMouseEvent)(HIViewRef inView, EventRef inEvent, HIViewRef *outView);
-extern OSStatus (HIViewClick)(HIViewRef inView, EventRef inEvent);
-extern OSStatus (HIViewSimulateClick)(HIViewRef inView, HIViewPartCode inPartToClick, UInt32 inModifiers, HIViewPartCode *outPartClicked);
 extern OSStatus (HIViewTrackMouseLocation)(HIViewRef inView, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, HIPoint *outWhere, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult);
 extern OSStatus (HIViewTrackMouseShape)(HIViewRef inView, HIShapeRef inShape, Boolean *ioWasInShape, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult);
-extern OSStatus (HIViewNewTrackingArea)(HIViewRef inView, HIShapeRef inShape, HIViewTrackingAreaID inID, HIViewTrackingAreaRef *outRef);
-extern OSStatus (HIViewChangeTrackingArea)(HIViewTrackingAreaRef inArea, HIShapeRef inShape);
-extern OSStatus (HIViewGetTrackingAreaID)(HIViewTrackingAreaRef inArea, HIViewTrackingAreaID *outID);
-extern OSStatus (HIViewDisposeTrackingArea)(HIViewTrackingAreaRef inArea);
 extern OSStatus (HIViewSetNeedsDisplayInShape)(HIViewRef inView, HIShapeRef inArea, Boolean inNeedsDisplay);
 extern OSStatus (HIViewSetSubviewsNeedDisplayInShape)(HIViewRef inView, HIShapeRef inArea, Boolean inNeedsDisplay);
 extern OSStatus (HIViewGetSizeConstraints)(HIViewRef inView, HISize *outMinSize, HISize *outMaxSize);

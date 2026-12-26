@@ -279,20 +279,14 @@ OSStatus (HIToolbarSetDelegate)(HIToolbarRef inToolbar, HIObjectRef inDelegate) 
 OSStatus (HIToolbarSetDisplayMode)(HIToolbarRef inToolbar, HIToolbarDisplayMode inDisplayMode) { return unimplemented; }
 OSStatus (HIToolbarSetDisplaySize)(HIToolbarRef inToolbar, HIToolbarDisplaySize inSize) { return unimplemented; }
 OSStatus (HIToolbarSetItemsWithIdentifiers)(HIToolbarRef inToolbar, CFArrayRef inArray) { return unimplemented; }
-OSStatus (HIViewChangeTrackingArea)(HIViewTrackingAreaRef inArea, HIShapeRef inShape) { return unimplemented; }
-OSStatus (HIViewClick)(HIViewRef inView, EventRef inEvent) { return unimplemented; }
 OSStatus (HIViewCopyImageContentWithSize)(HIViewRef inView, HIViewPartCode inPart, ByteCount inContentSize, HIViewContentInfo *outContent) { return unimplemented; }
 OSStatus (HIViewCopyShape)(HIViewRef inView, HIViewPartCode inPart, HIShapeRef *outShape) { return unimplemented; }
 OSStatus (HIViewCreateOffscreenImage)(HIViewRef inView, OptionBits inOptions, HIRect *outFrame, CGImageRef *outImage) { return unimplemented; }
-OSStatus (HIViewDisposeTrackingArea)(HIViewTrackingAreaRef inArea) { return unimplemented; }
 OSStatus (HIViewDrawCGImage)(CGContextRef inContext, const HIRect *inBounds, CGImageRef inImage) { return unimplemented; }
 OSStatus (HIViewFlashDirtyArea)(WindowRef inWindow) { return unimplemented; }
 OSStatus (HIViewGetOptimalBounds)(HIViewRef inView, HIRect *outBounds, CGFloat *outBaseLineOffset) { return unimplemented; }
 OSStatus (HIViewGetSizeConstraints)(HIViewRef inView, HISize *outMinSize, HISize *outMaxSize) { return unimplemented; }
 OSStatus (HIViewGetThemeTextInfo)(HIViewRef inView, HIViewPartCode inPart, UInt32 inVersion, HIThemeTextInfo *outTextInfo) { return unimplemented; }
-OSStatus (HIViewGetTrackingAreaID)(HIViewTrackingAreaRef inArea, HIViewTrackingAreaID *outID) { return unimplemented; }
-OSStatus (HIViewGetViewForMouseEvent)(HIViewRef inView, EventRef inEvent, HIViewRef *outView) { return unimplemented; }
-OSStatus (HIViewNewTrackingArea)(HIViewRef inView, HIShapeRef inShape, HIViewTrackingAreaID inID, HIViewTrackingAreaRef *outRef) { return unimplemented; }
 void (HIViewReleaseImageContent)(HIViewContentInfo *ioContent) { HIToolboxPlaceholder(__func__); }
 void (HIViewRetainImageContent)(const HIViewContentInfo *inContent) { HIToolboxPlaceholder(__func__); }
 OSStatus (HIViewSetImageContent)(HIViewRef inView, HIViewPartCode inPart, const HIViewContentInfo *inContent) { return unimplemented; }
@@ -303,7 +297,6 @@ OSStatus (HIViewSetTextHorizontalFlush)(HIViewRef inView, HIViewPartCode inPart,
 OSStatus (HIViewSetTextTruncation)(HIViewRef inView, HIViewPartCode inPart, HIThemeTextTruncation inTrunc) { return unimplemented; }
 OSStatus (HIViewSetTextVerticalFlush)(HIViewRef inView, HIViewPartCode inPart, HIThemeTextVerticalFlush inVFlush) { return unimplemented; }
 OSStatus (HIViewSetUpTextColor)(HIViewRef inView, CGContextRef inContext) { return unimplemented; }
-OSStatus (HIViewSimulateClick)(HIViewRef inView, HIViewPartCode inPartToClick, UInt32 inModifiers, HIViewPartCode *outPartClicked) { return unimplemented; }
 OSStatus (HIViewTrackMouseLocation)(HIViewRef inView, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, HIPoint *outWhere, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult) { return unimplemented; }
 OSStatus (HIViewTrackMouseShape)(HIViewRef inView, HIShapeRef inShape, Boolean *ioWasInShape, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult) { return unimplemented; }
 OSStatus (HIWindowCopyAvailablePositioningShape)(CGDirectDisplayID inDisplay, HICoordinateSpace inSpace, HIShapeRef *outShape) { return unimplemented; }
