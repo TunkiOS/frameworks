@@ -36,19 +36,40 @@ private func tableFont(_ name: String, _ size: CGFloat) -> UIFont? {
     }
 }
 
-/// The rows of a table: the fields of each, the first two read as a font. A row whose font cannot be made fails, so
-/// that no table passes with rows left out.
-@MainActor private func tableRows(_ table: String) -> [(name: String, size: CGFloat, font: UIFont, fields: [String])] {
-    var rows: [(name: String, size: CGFloat, font: UIFont, fields: [String])] = []
+/// Whether this machine has a font, as Core Text says, so that UIKit's own way to make a font has no say in it. The font
+/// is asked for by name, for which Core Text gives another where it has none: its list of names leaves out some fonts
+/// it can make, `Courier` among them.
+private func isInstalled(_ name: String) -> Bool { CTFontCopyPostScriptName(CTFontCreateWithName(name as CFString, 12, nil)) as String == name }
+@MainActor private var missingFonts: Set<String> = []
+
+/// Whether a font this machine should have can be made. One that is not installed is named once in a line that says
+/// what is not run; one that is installed and still cannot be made fails.
+@MainActor func hasFont(_ name: String, _ font: UIFont?) -> Bool {
+    if font != nil { return true }
+    if isInstalled(name) {
+        check(false, "the font \(name) is installed and can be made")
+    } else if missingFonts.insert(name).inserted {
+        print("not run: the font metrics of \(name), since the font is not installed")
+    }
+    return false
+}
+
+/// The rows of a table: the fields of each, the first two read as a font. A row whose font is not installed is left out
+/// and says so (`hasFont`); one whose font is installed and cannot be made fails, and so does a table that has not the
+/// rows it should, those left out counted, so that no table passes with rows lost.
+@MainActor private func tableRows(_ table: String, count: Int? = nil) -> [(name: String, size: CGFloat, font: UIFont, fields: [String])] {
+    var rows: [(name: String, size: CGFloat, font: UIFont, fields: [String])] = [], leftOut = 0
     for line in table.split(separator: "\n") {
         for row in line.components(separatedBy: "; ") {
             let fields = row.split(separator: " ").map(String.init)
             guard fields.count > 2, let size = Double(fields[1]) else { check(false, "a row of a font table has a font, a size and values: \(row)"); continue }
-            guard let font = tableFont(fields[0], CGFloat(size)) else { check(false, "the font \(fields[0]) of a table's row is installed"); continue }
+            let made = tableFont(fields[0], CGFloat(size))
+            guard hasFont(fields[0], made), let font = made else { leftOut += 1; continue }
             rows.append((fields[0], CGFloat(size), font, Array(fields.dropFirst(2))))
         }
     }
     check(!rows.isEmpty, "a font table has rows")
+    if let count { check(rows.count + leftOut == count, "a font table has its \(count) rows: \(rows.count) and \(leftOut) left out") }
     return rows
 }
 
@@ -395,8 +416,7 @@ Georgia 22 25; Georgia 25 28; Georgia 30 35; Georgia 13.5 15
 }
 
 @MainActor private func runFontLineHeightTests() {
-    let rows = tableRows(fontMetrics)
-    check(rows.count > 100, "the fonts of the table are installed: \(rows.count)")
+    let rows = tableRows(fontMetrics, count: 130)
     for (name, size, font, fields) in rows {
         let got = [font.lineHeight, font.ascender, font.descender, font.capHeight, font.xHeight, font.leading]
         for (index, what) in ["lineHeight", "ascender", "descender", "capHeight", "xHeight", "leading"].enumerated() {
@@ -508,8 +528,8 @@ Georgia 22 25; Georgia 25 28; Georgia 30 35; Georgia 13.5 15
         check(got == after, "and after its layout manager was asked for in \(after): \(got)")
     }
     // The height a text view fits goes up to a whole pixel, not to a whole point.
-    check(UIFont(name: "TimesNewRomanPSMT", size: 12) != nil, "Times New Roman is installed")
-    if let times = UIFont(name: "TimesNewRomanPSMT", size: 12) {
+    let times = UIFont(name: "TimesNewRomanPSMT", size: 12)
+    if hasFont("TimesNewRomanPSMT", times), let times {
         let view = UITextView(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
         view.font = times
         view.text = "H\nH"
@@ -570,6 +590,7 @@ Georgia 22 25; Georgia 25 28; Georgia 30 35; Georgia 13.5 15
         field.layoutIfNeeded()
         return field.font?.pointSize ?? -1
     }
+    guard hasFont("Menlo-Regular", UIFont(name: "Menlo-Regular", size: 14)), hasFont("Helvetica", UIFont(name: "Helvetica", size: 14)) else { return }
     // Eighteen letters of Menlo are 86.6953 points wide at 8 points and want 13 more: they fit from 99.5 points, which
     // a field 99.0625 wide does not reach and one of 99.5625, taken to 100, does.
     check(shrunk(99.5, "Menlo-Regular", 18, attributed: true) == 7, "18 letters of Menlo in 99.5 points are at 7 points: \(shrunk(99.5, "Menlo-Regular", 18, attributed: true))")
@@ -619,7 +640,8 @@ Georgia 22 25; Georgia 25 28; Georgia 30 35; Georgia 13.5 15
         ("Zapfino", 20, [CGRect(x: 0, y: 0, width: 200, height: 60), CGRect(x: 0, y: 0, width: 200, height: 61), CGRect(x: 0, y: 0, width: 200, height: 30.5), CGRect(x: 0, y: 0, width: 200, height: 10), CGRect(x: 7, y: 0, width: 186, height: 60)]),
     ]
     for (name, size, rects) in expected {
-        guard let font = tableFont(name, size) else { check(false, "the font \(name) is installed"); continue }
+        let made = tableFont(name, size)
+        guard hasFont(name, made), let font = made else { continue }
         let got = [place(field(60, font: font)), place(field(61, font: font)), place(field(30.2, font: font)), place(field(10, font: font)), place(field(60, font: font, border: .roundedRect))]
         check(got == rects, "the placeholder of \(name) at \(size) points in fields 60, 61, 30.2 and 10 high and in a rounded one: \(got)")
     }
@@ -627,10 +649,8 @@ Georgia 22 25; Georgia 25 28; Georgia 30 35; Georgia 13.5 15
     check(place(field(21.7, border: .roundedRect, width: 33.3)) == CGRect(x: 7, y: 1, width: 19.5, height: 20), "20 points from 1 in a rounded field 21.7 high: \(place(field(21.7, border: .roundedRect, width: 33.3)))")
     check(place(field(21.7, border: .bezel, width: 33.3)) == CGRect(x: 7, y: 2.5, width: 19.5, height: 20), "and from 2.5 in a bezeled one: \(place(field(21.7, border: .bezel, width: 33.3)))")
     // An attributed placeholder's own fonts say how high the line is; the field's font stands in where it names none.
-    guard let large = UIFont(name: "Helvetica", size: 30), let menlo = UIFont(name: "Menlo-Regular", size: 12) else {
-        check(false, "Helvetica and Menlo are installed")
-        return
-    }
+    let largeFont = UIFont(name: "Helvetica", size: 30), menloFont = UIFont(name: "Menlo-Regular", size: 12)
+    guard hasFont("Helvetica", largeFont), hasFont("Menlo-Regular", menloFont), let large = largeFont, let menlo = menloFont else { return }
     let big = NSAttributedString(string: "p", attributes: [.font: large])
     var styled = field(60, placeholder: nil)
     styled.attributedPlaceholder = big
@@ -645,7 +665,8 @@ Georgia 22 25; Georgia 25 28; Georgia 30 35; Georgia 13.5 15
     styled.attributedPlaceholder = mixed
     check(place(styled) == CGRect(x: 0, y: 12, width: 200, height: 36), "and of two fonts the taller says: \(place(styled))")
     // drawPlaceholder(in:) centers the line the same way in the rectangle it is given.
-    guard let helvetica = UIFont(name: "Helvetica", size: 14) else { check(false, "Helvetica is installed"); return }
+    let helveticaFont = UIFont(name: "Helvetica", size: 14)
+    guard hasFont("Helvetica", helveticaFont), let helvetica = helveticaFont else { return }
     let drawn = field(60, font: helvetica, placeholder: "Hx")
     for (rect, rows) in [(CGRect(x: 0, y: 0, width: 200, height: 60), "25-35"), (CGRect(x: 0, y: 21.5, width: 200, height: 17), "25-35"), (CGRect(x: 0, y: 10, width: 200, height: 17), "13-23"),
                          (CGRect(x: 0, y: 30, width: 200, height: 0), "25-35"), (CGRect(x: 0, y: 10, width: 200, height: 40), "25-35"), (CGRect(x: 0, y: 10.3, width: 200, height: 17), "14-24")] {
@@ -687,8 +708,7 @@ caption2 23 27.087890625 0.0939275568182 27.087890625 -5.087890625 25-41 27.5 27
 // by those; observed with the calls below on Mac Catalyst 27.0 (two pixels to a point), where a text style has one
 // size whatever the text size asked for.
 @MainActor private func runTextStyleLineTests() {
-    let rows = tableRows(textStyleLines)
-    check(rows.count == 21, "the table of text styles has its 21 rows: \(rows.count)")
+    let rows = tableRows(textStyleLines, count: 21)
     for (name, size, font, fields) in rows {
         let what = "the \(name) style's font at \(size) points"
         check(font.pointSize == size, "\(what) has that size: \(font.pointSize)")
@@ -754,8 +774,7 @@ PingFangSC-Regular 17 36; Courier 18 34; Menlo-Regular 22 37
 // QUIRK: a button without a title is as high as the line its font has in drawn text, with 6 points above and below,
 // and not as high as the font's line height; observed with `intrinsicContentSize` on Mac Catalyst 27.0.
 @MainActor private func runUntitledButtonTests() {
-    let rows = tableRows(untitledButtons)
-    check(rows.count == 19, "the table of buttons without titles has its 19 rows: \(rows.count)")
+    let rows = tableRows(untitledButtons, count: 19)
     for (name, size, font, fields) in rows {
         let system = UIButton(type: .system), custom = UIButton(type: .custom)
         system.titleLabel?.font = font
@@ -777,8 +796,7 @@ Monaco 18 41 41; Monaco 28 53.5 53; Didot 12 34.5 34; Didot 17 41.5 41; Helvetic
 // TextKit 1 layout manager the font's leading counts rounded to a whole point; observed with `sizeThatFits(_:)` on
 // Mac Catalyst 27.0 (two pixels to a point).
 @MainActor private func runEmptyTextViewTests() {
-    let rows = tableRows(emptyTextViews)
-    check(rows.count == 18, "the table of empty text views has its 18 rows: \(rows.count)")
+    let rows = tableRows(emptyTextViews, count: 18)
     for (name, size, font, fields) in rows {
         let view = UITextView(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
         view.font = font
@@ -841,8 +859,7 @@ Helvetica 14 21.5 17 25-35; Monaco 17 19.5 21 24-36; body 17 20 20.5 24-35; foot
 // QUIRK: a secure field's placeholder is drawn in its letters, on the line any field's placeholder has, and not as
 // discs; observed by drawing `drawPlaceholder(in:)` into a bitmap on Mac Catalyst 27.0 (two pixels to a point).
 @MainActor private func runSecurePlaceholderTests() {
-    let rows = tableRows(securePlaceholders)
-    check(rows.count == 10, "the table of secure placeholders has its 10 rows: \(rows.count)")
+    let rows = tableRows(securePlaceholders, count: 10)
     for (name, size, font, fields) in rows {
         func field(secure: Bool) -> UITextField {
             let field = UITextField(frame: CGRect(x: 0, y: 0, width: 200, height: 60))
@@ -892,8 +909,8 @@ Helvetica 14 21.5 17 25-35; Monaco 17 19.5 21 24-36; body 17 20 20.5 24-35; foot
         let drawn = inkBands(CGSize(width: 150, height: 150)) { han.draw(at: CGPoint(x: 10, y: 20)) }
         check(drawn == rows, "`H` and a Han character at \(size) points drawn at 20 are on rows \(rows): \(drawn)")
     }
-    check(UIFont(name: "Helvetica", size: 14) != nil, "Helvetica is installed")
-    if let helvetica = UIFont(name: "Helvetica", size: 14) {
+    let helvetica = UIFont(name: "Helvetica", size: 14)
+    if hasFont("Helvetica", helvetica), let helvetica {
         let text = NSAttributedString(string: "H\u{6f22}", attributes: [.font: helvetica])
         check(text.size().height == 17, "`H` and a Han character in Helvetica at 14 points are 17 high: \(text.size().height)")
     }
