@@ -42,6 +42,9 @@ extension UIFontMetrics {
     /// The font at its size scaled for the trait collection's text size, no larger than the maximum when one is given.
     /// QUIRK: at the large size a 20-point font stays 20, and a maximum of 15 makes it 15; observed on Mac Catalyst 27.0,
     /// pinned by TextTests.
+    /// QUIRK: a text style's font is still that style's when it is scaled, whatever style the metrics follow: the body
+    /// style's font held to 10 points has the leading of 1.16 and the unrounded line height of the body's; observed
+    /// with 13 text styles under three metrics on Mac Catalyst 27.0, pinned by TextLayoutMetricsTests.
     @objc(scaledFontForFont:maximumPointSize:compatibleWithTraitCollection:)
     func scaledFont(for font: UIFont, maximumPointSize: CGFloat, compatibleWith traitCollection: UITraitCollection?) -> UIFont {
         let category = ContentSizes.category(of: traitCollection)

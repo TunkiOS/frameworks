@@ -502,7 +502,8 @@ final class ButtonRecord {
                                        transformer: configuration.titleTextAttributesTransformer)
         }
         if configuration != nil { return nil }
-        if let attributed = button.currentAttributedTitle { return attributed }
+        // An attributed title without characters is no title: it does not take the height of an empty line.
+        if let attributed = button.currentAttributedTitle { return attributed.length > 0 ? attributed : nil }
         guard let title = button.currentTitle, !title.isEmpty else { return nil }
         return NSAttributedString(string: title, attributes: [.font: titleFont, .foregroundColor: button.currentTitleColor])
     }

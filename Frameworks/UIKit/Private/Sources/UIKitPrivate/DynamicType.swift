@@ -17,6 +17,8 @@ public enum DynamicTextStyle: String, CaseIterable, Sendable {
     case footnote = "UICTFontTextStyleFootnote"
     case caption1 = "UICTFontTextStyleCaption1"
     case caption2 = "UICTFontTextStyleCaption2"
+    case extraLargeTitle = "UICTFontTextStyleExtraLargeTitle"
+    case extraLargeTitle2 = "UICTFontTextStyleExtraLargeTitle2"
 
     /// The sizes of the style from extra small to the largest accessibility size, in the order of `ContentSizeCategory.ordered`.
     var sizes: [Double] {
@@ -31,6 +33,11 @@ public enum DynamicTextStyle: String, CaseIterable, Sendable {
         case .footnote: return [12, 12, 12, 13, 15, 17, 19, 23, 27, 33, 38, 44]
         case .caption1: return [11, 11, 11, 12, 14, 16, 18, 22, 26, 32, 37, 43]
         case .caption2: return [11, 11, 11, 11, 13, 15, 17, 20, 24, 29, 34, 41]
+        // QUIRK: 36 and 28 points; observed with `preferredFont(forTextStyle:)` on Mac Catalyst 27.0, where no style
+        // changes with the category, pinned by TypographyTests and TextLayoutMetricsTests. The guidelines' table for
+        // iOS does not list the two, so they keep that size in every category.
+        case .extraLargeTitle: return Array(repeating: 36, count: 12)
+        case .extraLargeTitle2: return Array(repeating: 28, count: 12)
         }
     }
 
@@ -52,6 +59,8 @@ public enum DynamicTextStyle: String, CaseIterable, Sendable {
         case .footnote: return 18
         case .caption1: return 16
         case .caption2: return 13
+        case .extraLargeTitle: return 42
+        case .extraLargeTitle2: return 34
         }
     }
 
@@ -60,15 +69,34 @@ public enum DynamicTextStyle: String, CaseIterable, Sendable {
     /// QUIRK: the body style's font reports a leading of 1.978515625 (22 less 20.021484375) where the system font of 17
     /// points reports none, the footnote style's 2.689453125 (18 less 15.310546875), and the body style's font taken to
     /// 19 points 2.2112821691 (22 nineteen seventeenths, less 22.376953125); observed with `UIFont.leading` for the
-    /// eleven styles here, at their own sizes and at 19 and 23 points, on Mac Catalyst 27.0, where a text style has one
+    /// thirteen styles here, at their own sizes and at 19 and 23 points, on Mac Catalyst 27.0, where a text style has one
     /// size whatever the text size asked for; pinned by LineMetricsTests and FontMetricsTests. A style's distance at
     /// another text size is taken to be in the same proportion to its size there: that was not observed.
     public func leading(ascent: Double, descent: Double, size: Double) -> Double {
         largeLineHeight * size / pointSize(in: .large) - (ascent + descent)
     }
 
-    /// The weight of the style's font, on the scale of -1 to 1 where 0 is regular: semibold for the headline, regular otherwise.
-    public var weight: Double { self == .headline ? 0.3 : 0 }
+    /// The weight of the style's font, on the scale of -1 to 1 where 0 is regular: semibold for the headline, bold for
+    /// the extra large titles, regular otherwise.
+    public var weight: Double {
+        switch self {
+        case .headline: return 0.3
+        case .extraLargeTitle, .extraLargeTitle2: return 0.4
+        default: return 0
+        }
+    }
+
+    /// The weight of the style's font made bold.
+    /// QUIRK: bold for the large title and the first two titles, black for the extra large ones and semibold for the
+    /// others; observed with `withSymbolicTraits(_:)` on the fonts' descriptors on Mac Catalyst 27.0, pinned by
+    /// TypographyTests and TextLayoutMetricsTests.
+    public var emphasizedWeight: Double {
+        switch self {
+        case .largeTitle, .title1, .title2: return 0.4
+        case .extraLargeTitle, .extraLargeTitle2: return 0.62
+        default: return 0.3
+        }
+    }
 
     /// The name the system gives the face of the style's font.
     public var faceName: String {
@@ -84,6 +112,8 @@ public enum DynamicTextStyle: String, CaseIterable, Sendable {
         case .footnote: return ".AppleSystemUIFaceFootnote"
         case .caption1: return ".AppleSystemUIFaceCaption1"
         case .caption2: return ".AppleSystemUIFaceCaption2"
+        case .extraLargeTitle: return ".AppleSystemUIFaceExtraLargeTitle"
+        case .extraLargeTitle2: return ".AppleSystemUIFaceExtraLargeTitle2"
         }
     }
 }

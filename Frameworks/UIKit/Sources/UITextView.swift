@@ -286,6 +286,9 @@ extension UITextView {
 
     /// The text's width and height laid out in a container as wide as the size offered, with the insets.
     /// QUIRK: an empty text is no wide, and one line high; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    /// QUIRK: the insets at the sides count all the same, and once the TextKit 1 layout manager has been asked for the
+    /// line fragment padding does too: 10 points wide then, 13.5 with insets of 4.2 and 9 before and 23.5 after;
+    /// observed with `sizeThatFits(_:)` on Mac Catalyst 27.0 (two pixels to a point), pinned by TextLayoutMetricsTests.
     /// QUIRK: that one line is the one a letter would have, and the height is taken up to a whole pixel as it is with
     /// text: 26.5 for 9-point Times New Roman (10 and its leading of 0.38, with the insets of 8) and 32.5 for 12-point
     /// Monaco. Once the TextKit 1 layout manager has been asked for, the font's leading counts rounded to a whole
@@ -302,13 +305,8 @@ extension UITextView {
         storage.addLayoutManager(layoutManager)
         let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
         if storage.length == 0 {
-            let attributes = typingAttributes
-            storage.setAttributedString(NSAttributedString(string: " ", attributes: attributes))
-            var height = layoutManager.usedRect(for: container).height
-            if !layoutManager.measuresAsTextKit2, let font = attributes[.font] as? UIFont, font.record.textStyle == nil {
-                height += font.leading.rounded() - font.leading
-            }
-            return CGSize(width: 0, height: ((height + inset.top + inset.bottom) * scale).rounded(.up) / scale)
+            let width = inset.left + inset.right + (layoutManager.measuresAsTextKit2 ? 0 : container.lineFragmentPadding * 2)
+            return CGSize(width: (width * scale).rounded(.up) / scale, height: ((emptyLineHeight + inset.top + inset.bottom) * scale).rounded(.up) / scale)
         }
         let used = layoutManager.usedRect(for: container)
         // QUIRK: the height is taken up to a whole pixel of the screen, not to a whole point: two lines of 12-point
@@ -316,6 +314,21 @@ extension UITextView {
         // `sizeThatFits(_:)` on Mac Catalyst 27.0 (two pixels to a point), pinned by FontMetricsTests.
         return CGSize(width: ((used.width + inset.left + inset.right) * 2).rounded(.up) / 2,
                       height: ((used.height + inset.top + inset.bottom) * scale).rounded(.up) / scale)
+    }
+
+    /// The height of the one line a text without characters has: that of a space with the typing attributes, where the
+    /// TextKit 1 layout manager counts the font's leading rounded to a whole point unless the font is a text style's.
+    @nonobjc final var emptyLineHeight: CGFloat {
+        let attributes = typingAttributes
+        let storage = NSTextStorage(string: " ", attributes: attributes)
+        let layoutManager = NSLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
+        layoutManager.measuresAsTextKit2 = textView.textLayoutManager != nil
+        layoutManager.addTextContainer(container)
+        storage.addLayoutManager(layoutManager)
+        let height = layoutManager.usedRect(for: container).height
+        guard !layoutManager.measuresAsTextKit2, let font = attributes[.font] as? UIFont, font.record.textStyle == nil else { return height }
+        return height + font.leading.rounded() - font.leading
     }
 
     /// Draws the text's backgrounds and glyphs inside the insets.
@@ -507,9 +520,8 @@ extension UITextView {
         guard direction == .up || direction == .down, let start = input.offset(position) else {
             return input.position(position, in: direction, offset: offset)
         }
-        var point = caretRect(for: TextOffsetPosition(start)).origin
-        let line = caretRect(for: TextOffsetPosition(start)).height
-        point.y += (direction == .down ? 1 : -1) * line * CGFloat(offset) + line / 2
+        let (line, x) = insertionPoint(at: start)
+        let point = CGPoint(x: x, y: line.midY + (direction == .down ? 1 : -1) * line.height * CGFloat(offset))
         return closestPosition(to: point)
     }
 
@@ -553,12 +565,23 @@ extension UITextView {
     /// The rectangle of the part of a range on its first line.
     @objc(firstRectForRange:) func firstRect(for range: UITextRange) -> CGRect {
         guard let span = input.span(range) else { return .null }
-        return lineRects(span).first ?? caretRect(for: TextOffsetPosition(span.location))
+        if let first = lineRects(span).first { return first }
+        let (line, x) = insertionPoint(at: span.location)
+        return CGRect(x: x, y: line.minY, width: 0, height: line.height)
     }
 
-    /// A two-point bar the line's height at a position.
+    /// A bar a point wide at a position, from a point above its line to half a point below it (`CaretGeometry`).
+    /// QUIRK: an empty text's bar stands where its first letter would, at the middle of a centered text and at the
+    /// trailing edge of one aligned there: at 5, 100 and 195 across in a text view 200 points wide. Observed with
+    /// `caretRect(for:)` on Mac Catalyst 27.0, pinned by TextLayoutMetricsTests.
     @objc(caretRectForPosition:) func caretRect(for position: UITextPosition) -> CGRect {
-        let at = input.offset(position) ?? 0
+        let (line, x) = insertionPoint(at: input.offset(position) ?? 0)
+        let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
+        return CaretGeometry.rect(x: Double(x), lineTop: Double(line.minY), lineHeight: Double(line.height), scale: Double(scale))
+    }
+
+    /// The line an offset is on and the place across where text put in there would start, in the view's coordinates.
+    @nonobjc final func insertionPoint(at: Int) -> (line: CGRect, x: CGFloat) {
         let layoutManager = drawingLayoutManager
         let length = textView.storage.length
         var line: CGRect
@@ -575,11 +598,21 @@ extension UITextView {
             line = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
             x = layoutManager.boundingRect(forGlyphRange: NSRange(location: Int(glyph), length: 1), in: textView.container).maxX
         } else {
-            let height = (textView.font ?? textKitDefaultFont()).lineHeight
-            line = CGRect(x: 0, y: 0, width: textView.container.size.width, height: height)
-            x = textView.container.lineFragmentPadding
+            let container = textView.container
+            let width = container.widthTracksTextView ? bounds.width - textView.inset.left - textView.inset.right : container.size.width
+            line = CGRect(x: 0, y: 0, width: max(width, 0), height: emptyLineHeight)
+            let style = typingAttributes[.paragraphStyle] as? NSParagraphStyle
+            let alignment: CaretGeometry.Alignment
+            switch style?.alignment ?? textView.alignment {
+            case .center: alignment = .center
+            case .right: alignment = .trailing
+            default: alignment = .leading
+            }
+            // The caret of a view too narrow for its insets stays in the view.
+            x = max(CGFloat(CaretGeometry.emptyLineX(width: Double(width), padding: Double(container.lineFragmentPadding),
+                                                     indent: Double(style?.firstLineHeadIndent ?? 0), alignment: alignment)), -textView.inset.left)
         }
-        return CGRect(x: x + textView.inset.left, y: line.minY + textView.inset.top, width: 2, height: line.height)
+        return (line.offsetBy(dx: textView.inset.left, dy: textView.inset.top), x + textView.inset.left)
     }
 
     /// One rectangle for the part of a range on each line.
@@ -773,10 +806,11 @@ extension UITextView {
         setNeedsDisplay()
     }
 
-    /// Makes the content as wide as the view and as tall as the laid-out text with the insets.
+    /// Makes the content as wide as the view and as tall as the laid-out text with the insets; without text, as the
+    /// line the first letter would have (`emptyLineHeight`).
     @nonobjc final func updateContentSize() {
-        let used = drawingLayoutManager.usedRect(for: textView.container)
-        let size = CGSize(width: bounds.width, height: (used.height + textView.inset.top + textView.inset.bottom).rounded(.up))
+        let height = textView.storage.length == 0 ? emptyLineHeight : drawingLayoutManager.usedRect(for: textView.container).height
+        let size = CGSize(width: bounds.width, height: (height + textView.inset.top + textView.inset.bottom).rounded(.up))
         if contentSize != size { contentSize = size }
     }
 }

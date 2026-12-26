@@ -86,10 +86,10 @@ enum FontDescriptions {
         if let usage = get(Key.usage) as? String {
             if let style = DynamicTextStyle(rawValue: usage) {
                 let bold = symbolic & 2 != 0
-                return (FontTable.systemName(weight: bold ? 0.4 : CGFloat(style.weight), italic: symbolic & 1 != 0), style)
+                return (FontTable.systemName(weight: CGFloat(bold ? style.emphasizedWeight : style.weight), italic: symbolic & 1 != 0), style)
             }
             if usage.hasPrefix("UICTFontTextStyleEmphasized"), let style = DynamicTextStyle(rawValue: "UICTFontTextStyle" + usage.dropFirst(27)) {
-                return (FontTable.systemName(weight: 0.4), style)
+                return (FontTable.systemName(weight: CGFloat(style.emphasizedWeight)), style)
             }
             if usage == "CTFontObliqueUsage" { return (FontTable.systemName(weight: 0, italic: true), nil) }
             if usage.hasPrefix("CTFontSystemUIMonospaced") { return (".SFNSMono-" + usage.dropFirst(24), nil) }
