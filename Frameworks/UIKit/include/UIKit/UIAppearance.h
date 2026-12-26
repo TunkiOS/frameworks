@@ -65,4 +65,10 @@ API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (void)_compatApplyAppearance;
 @end
 
+/// Styles the items a bar in a window was given since it was styled last,
+/// leaving alone those it had. For the framework's own use.
+@interface UIView (UIAppearanceApplication)
+- (void)_compatStyleBarItems;
+@end
+
 NS_ASSUME_NONNULL_END
