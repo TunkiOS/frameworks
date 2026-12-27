@@ -124,7 +124,7 @@ static void testFiles(void *core) {
     expect(setMark(file, 1, 3) == 0 && readFile(file, &count, bytes) == -39 && count == 2 && memcmp(bytes, "lo", 2) == 0, "FSRead stops at the end");
     expect(setEnd(file, 1) == 0 && getMark(file, &number) == 0 && number == 1, "SetEOF takes the mark with it");
     expect(openResources(0, 0, spec.name, 1, &resources) == 0 && resources != file && getEnd(resources, &number) == 0 && number == 0, "HOpenRF");
-    expect(closeFile(resources) == 0 && closeFile(file) == 0 && closeFile(file) == -51, "FSClose");
+    expect(closeFile(resources) == 0 && closeFile(file) == 0 && closeFile(file) == -38, "FSClose");
 
     int32_t box = 0;
     unsigned char none[1] = {0};
@@ -198,7 +198,7 @@ static void testReferences(void *core) {
     expect(openInfo(resources, 0, &next, NULL, record, &same, &name) == 0 && name.length == 13 && compare(&same, &file) == 0, "FSGetForkCBInfo");
     memcpy(&size, record + 24, 8);
     expect(size == 300, "and the size of a fork in it");
-    expect(closeFork(resources) == 0 && closeFork(data) == 0 && closeFork(data) == -51, "FSCloseFork");
+    expect(closeFork(resources) == 0 && closeFork(data) == 0 && closeFork(data) == -38, "FSCloseFork");
 
     memset(record, 0xFF, sizeof record);
     uint64_t length = 0;
@@ -214,6 +214,207 @@ static void testReferences(void *core) {
     expect(named(&place, wide(&name, "Letter"), name.characters, 0, &same) == -43 && named(&place, wide(&name, "Reply"), name.characters, 0, &same) == 0
            && compare(&file, &same) == 0, "FSMakeFSRefUnicode");
     expect(delete(&file) == 0 && toPath(&file, path, sizeof path) == -43 && delete(&place) == 0, "FSDeleteObject");
+}
+
+// A parameter block. Its fields are two bytes apart at the least, so they
+// are reached by their offsets.
+typedef struct { unsigned char bytes[144]; } Block;
+typedef int16_t (*BlockCall)(Block *);
+
+static void put(Block *block, int offset, int32_t value, int size) {
+    int16_t half = (int16_t)value;
+    memcpy(block->bytes + offset, size == 2 ? (void *)&half : (void *)&value, size);
+}
+
+static int32_t get(const Block *block, int offset, int size) {
+    int16_t half = 0;
+    int32_t value = 0;
+    if (size == 4) memcpy(&value, block->bytes + offset, 4);
+    else memcpy(&half, block->bytes + offset, 2);
+    return size == 4 ? value : half;
+}
+
+// An empty block with a name and the ID of the folder it is in.
+static void begin(Block *block, unsigned char *name, int32_t folder) {
+    memset(block, 0, sizeof *block);
+    put(block, 18, (int32_t)(uintptr_t)name, 4);
+    put(block, 48, folder, 4);
+}
+
+static int completions;
+static int16_t completedWith;
+
+static void completed(Block *block) {
+    completions++;
+    completedWith = (int16_t)get(block, 16, 2);
+}
+
+// The File Manager with parameter blocks.
+static void testBlocks(void *core) {
+    int32_t (*fromPath)(const char *, Ref *, unsigned char *) = dlsym(core, "FSPathMakeRef");
+    int16_t (*getInfo)(const Ref *, uint32_t, void *, UnicodeName *, Spec *, Ref *) = dlsym(core, "FSGetCatalogInfo");
+    void *(*newCompletion)(void (*)(Block *)) = dlsym(core, "NewIOCompletionUPP");
+    BlockCall create = dlsym(core, "PBHCreateSync"), open = dlsym(core, "PBHOpenDFSync"), writeFile = dlsym(core, "PBWriteSync");
+    BlockCall readLater = dlsym(core, "PBReadAsync"), getEnd = dlsym(core, "PBGetEOFSync"), closeFile = dlsym(core, "PBCloseSync");
+    BlockCall fileInfo = dlsym(core, "PBHGetFInfoSync"), catalogInfo = dlsym(core, "PBGetCatInfoSync"), openInfo = dlsym(core, "PBGetFCBInfoSync");
+    BlockCall rename = dlsym(core, "PBHRenameSync"), delete = dlsym(core, "PBHDeleteSync"), deleteLater = dlsym(core, "PBHDeleteAsync");
+    BlockCall volume = dlsym(core, "PBHGetVInfoSync"), abilities = dlsym(core, "PBHGetVolParmsSync");
+    int found = fromPath && getInfo && newCompletion && create && open && writeFile && readLater && getEnd && closeFile && fileInfo && catalogInfo && openInfo
+        && rename && delete && deleteLater && volume && abilities;
+    expect(found, "the File Manager's functions with parameter blocks are found");
+    if (!found) return;
+
+    char folder[] = "/dev/shm/Load32.XXXXXX";
+    expect(mkdtemp(folder) != NULL, "a folder for parameter blocks is made");
+    Ref place;
+    unsigned char isFolder = 0;
+    uint32_t record[36] = {0};
+    // Its number, which is at 8 of its information.
+    expect(fromPath(folder, &place, &isFolder) == 0 && getInfo(&place, 0x10, record, NULL, NULL, NULL) == 0, "the folder's information");
+    int32_t parent = (int32_t)record[2];
+
+    Block block;
+    unsigned char letter[] = "\006Letter", reply[] = "\005Reply", name[256] = {0};
+    char bytes[16] = "hello";
+    expect(create(NULL) == -50, "a block is needed");
+    begin(&block, letter, parent);
+    expect(create(&block) == 0 && create(&block) == -48 && get(&block, 16, 2) == -48, "PBHCreateSync");
+    expect(open(&block) == 0 && get(&block, 24, 2) > 0, "PBHOpenDFSync");
+    put(&block, 32, (int32_t)(uintptr_t)bytes, 4);
+    put(&block, 36, 5, 4);
+    expect(writeFile(&block) == 0 && get(&block, 40, 4) == 5 && get(&block, 46, 4) == 5, "PBWriteSync");
+    expect(getEnd(&block) == 0 && get(&block, 28, 4) == 5, "PBGetEOFSync");
+    memset(bytes, 0, sizeof bytes);
+    put(&block, 12, (int32_t)(uintptr_t)newCompletion(completed), 4);
+    put(&block, 36, 9, 4);
+    put(&block, 44, 1, 2);
+    put(&block, 46, 1, 4);
+    expect(readLater(&block) == 0 && completions == 1 && completedWith == -39 && get(&block, 40, 4) == 4 && memcmp(bytes, "ello", 5) == 0, "PBReadAsync calls its procedure");
+
+    int16_t reference = (int16_t)get(&block, 24, 2);
+    begin(&block, name, 0);
+    put(&block, 24, reference, 2);
+    expect(openInfo(&block) == 0 && name[0] == 6 && memcmp(name + 1, "Letter", 6) == 0 && get(&block, 40, 4) == 5 && get(&block, 58, 4) == parent, "PBGetFCBInfoSync");
+    expect(closeFile(&block) == 0 && closeFile(&block) == -38, "PBCloseSync");
+
+    begin(&block, letter, parent);
+    expect(fileInfo(&block) == 0 && get(&block, 54, 4) == 5, "PBHGetFInfoSync");
+    begin(&block, name, parent);
+    put(&block, 28, -1, 2);
+    expect(catalogInfo(&block) == 0 && (block.bytes[30] & 0x10) && name[0] == strlen(folder) - 9 && memcmp(name + 1, folder + 9, name[0]) == 0
+           && get(&block, 48, 4) == parent, "PBGetCatInfoSync of a folder by its number");
+    begin(&block, letter, parent);
+    put(&block, 28, (int32_t)(uintptr_t)reply, 4);
+    expect(rename(&block) == 0 && rename(&block) == -43, "PBHRenameSync");
+
+    begin(&block, name, 0);
+    expect(volume(&block) == 0 && name[0] == 12 && memcmp(name + 1, "Macintosh HD", 12) == 0 && get(&block, 22, 2) == -100 && get(&block, 48, 4) > 0, "PBHGetVInfoSync");
+    uint32_t able[8] = {0};
+    begin(&block, NULL, 0);
+    put(&block, 32, (int32_t)(uintptr_t)able, 4);
+    put(&block, 36, sizeof able, 4);
+    expect(abilities(&block) == 0 && get(&block, 40, 4) == 32 && able[7] == 255, "PBHGetVolParmsSync");
+
+    begin(&block, reply, parent);
+    expect(delete(&block) == 0 && deleteLater(&block) == 0 && get(&block, 16, 2) == -43, "PBHDeleteSync, and PBHDeleteAsync of nothing");
+    rmdir(folder);
+}
+
+// The blocks for FSRefs, forks and volumes.
+static void testReferenceBlocks(void *core) {
+    int32_t (*fromPath)(const char *, Ref *, unsigned char *) = dlsym(core, "FSPathMakeRef");
+    int16_t (*volumeInfo)(int16_t, uint32_t, int16_t *, uint32_t, void *, UnicodeName *, Ref *) = dlsym(core, "FSGetVolumeInfo");
+    BlockCall create = dlsym(core, "PBCreateFileUnicodeSync"), open = dlsym(core, "PBOpenForkSync"), writeFork = dlsym(core, "PBWriteForkSync");
+    BlockCall readFork = dlsym(core, "PBReadForkSync"), getSize = dlsym(core, "PBGetForkSizeSync"), openInfo = dlsym(core, "PBGetForkCBInfoSync");
+    BlockCall closeFork = dlsym(core, "PBCloseForkSync"), iterate = dlsym(core, "PBIterateForksSync"), catalogInfo = dlsym(core, "PBGetCatalogInfoSync");
+    BlockCall delete = dlsym(core, "PBDeleteObjectSync"), getVolume = dlsym(core, "PBGetVolumeInfoSync");
+    int32_t (*createAndOpen)(Block *) = dlsym(core, "PBCreateFileAndOpenForkUnicodeSync");
+    int found = fromPath && volumeInfo && create && open && writeFork && readFork && getSize && openInfo && closeFork && iterate && catalogInfo && delete && getVolume && createAndOpen;
+    expect(found, "the functions with blocks for FSRefs are found");
+    if (!found) return;
+
+    char folder[] = "/dev/shm/Load32.XXXXXX";
+    expect(mkdtemp(folder) != NULL, "a folder for the blocks for FSRefs is made");
+    Ref place, file, other;
+    UnicodeName name;
+    unsigned char isFolder = 0;
+    expect(fromPath(folder, &place, &isFolder) == 0, "the folder's FSRef");
+    Block block;
+    memset(&block, 0, sizeof block);
+    put(&block, 28, (int32_t)(uintptr_t)&place, 4);
+    put(&block, 40, wide(&name, "Letter"), 4);
+    put(&block, 44, (int32_t)(uintptr_t)name.characters, 4);
+    put(&block, 60, (int32_t)(uintptr_t)&file, 4);
+    expect(create(&block) == 0 && create(&block) == -48 && get(&block, 16, 2) == -48, "PBCreateFileUnicodeSync");
+
+    char bytes[8] = "hello";
+    memset(&block, 0, sizeof block);
+    put(&block, 28, (int32_t)(uintptr_t)&file, 4);
+    block.bytes[27] = 3;
+    expect(open(&block) == 0 && get(&block, 24, 2) > 0, "PBOpenForkSync");
+    int16_t reference = (int16_t)get(&block, 24, 2);
+    put(&block, 32, (int32_t)(uintptr_t)bytes, 4);
+    put(&block, 36, 5, 4);
+    int64_t offset = 0;
+    expect(writeFork(&block) == 0 && get(&block, 40, 4) == 5, "PBWriteForkSync");
+    memcpy(&offset, block.bytes + 46, 8);
+    expect(offset == 5, "and the mark after it");
+    memset(bytes, 0, sizeof bytes);
+    put(&block, 36, 8, 4);
+    put(&block, 44, 1, 2);
+    offset = 3;
+    memcpy(block.bytes + 46, &offset, 8);
+    expect(readFork(&block) == -39 && get(&block, 40, 4) == 2 && memcmp(bytes, "lo", 3) == 0, "PBReadForkSync");
+    expect(getSize(&block) == 0, "PBGetForkSizeSync");
+    memcpy(&offset, block.bytes + 46, 8);
+    expect(offset == 5, "and the size it answers");
+
+    Block info;
+    memset(&info, 0, sizeof info);
+    put(&info, 18, reference, 2);
+    put(&info, 26, (int32_t)(uintptr_t)&other, 4);
+    put(&info, 34, (int32_t)(uintptr_t)&name, 4);
+    expect(openInfo(&info) == 0 && get(&info, 24, 2) == reference && name.length == 0, "PBGetForkCBInfoSync");
+    expect(closeFork(&block) == 0 && closeFork(&block) == -38, "PBCloseForkSync");
+
+    memset(&block, 0, sizeof block);
+    put(&block, 28, (int32_t)(uintptr_t)&file, 4);
+    put(&block, 88, (int32_t)(uintptr_t)&name, 4);
+    expect(iterate(&block) == 0 && name.length == 0, "PBIterateForksSync");
+    memcpy(&offset, block.bytes + 46, 8);
+    expect(offset == 5, "and the size of the data fork");
+
+    memset(&block, 0, sizeof block);
+    put(&block, 28, (int32_t)(uintptr_t)&file, 4);
+    put(&block, 56, (int32_t)(uintptr_t)&other, 4);
+    put(&block, 68, (int32_t)(uintptr_t)&name, 4);
+    expect(catalogInfo(&block) == 0 && name.length == 6 && name.characters[5] == 'r', "PBGetCatalogInfoSync");
+    expect(delete(&block) == 0, "PBDeleteObjectSync");
+
+    memset(&block, 0, sizeof block);
+    put(&block, 18, (int32_t)(uintptr_t)&place, 4);
+    put(&block, 22, wide(&name, "Note"), 4);
+    put(&block, 26, (int32_t)(uintptr_t)name.characters, 4);
+    block.bytes[46] = 3;
+    put(&block, 50, (int32_t)(uintptr_t)&file, 4);
+    expect(createAndOpen(&block) == 0 && get(&block, 48, 2) > 0, "PBCreateFileAndOpenForkUnicodeSync");
+    reference = (int16_t)get(&block, 48, 2);
+    memset(&block, 0, sizeof block);
+    put(&block, 24, reference, 2);
+    put(&block, 28, (int32_t)(uintptr_t)&file, 4);
+    expect(closeFork(&block) == 0 && delete(&block) == 0, "its fork is open");
+    rmdir(folder);
+
+    unsigned char record[128];
+    uint64_t total = 0;
+    int16_t volume = 0;
+    memset(record, 0xEE, sizeof record);
+    expect(volumeInfo(0, 1, &volume, 0x40, record, &name, NULL) == 0 && volume == -100 && name.length == 12 && record[39] == 0xEE && record[56] == 0xEE, "FSGetVolumeInfo");
+    memcpy(&total, record + 40, 8);
+    expect(total > 0, "and the size of the volume");
+    memset(&block, 0, sizeof block);
+    put(&block, 24, 2, 4);
+    expect(getVolume(&block) == -35, "PBGetVolumeInfoSync after the last volume");
 }
 
 // A file of one resource, 'TEXT' 128 named "Greeting", in the resource
@@ -362,6 +563,8 @@ int main(int argc, char **argv) {
 
     testFiles(core);
     testReferences(core);
+    testBlocks(core);
+    testReferenceBlocks(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");
