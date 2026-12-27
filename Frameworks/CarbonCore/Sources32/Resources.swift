@@ -95,7 +95,10 @@ public func loadResource(_ handle: UnsafeMutableRawPointer?) { resources.load(ad
 public func releaseResource(_ handle: UnsafeMutableRawPointer?) { resources.release(address(handle)) }
 
 @c(DetachResource)
-public func detachResource(_ handle: UnsafeMutableRawPointer?) { resources.detach(address(handle)) }
+public func detachResource(_ handle: UnsafeMutableRawPointer?) {
+    // One with changes that aren't written stays a resource's.
+    resources.isChanged(address(handle)) ? resources.fail(ResourceStatus.attributes) : resources.detach(address(handle))
+}
 
 @c(GetResInfo)
 public func getResInfo(_ handle: UnsafeMutableRawPointer?, _ id: UnsafeMutablePointer<Int16>?, _ type: UnsafeMutablePointer<UInt32>?, _ name: UnsafeMutablePointer<UInt8>?) {
@@ -106,7 +109,10 @@ public func getResInfo(_ handle: UnsafeMutableRawPointer?, _ id: UnsafeMutablePo
 }
 
 @c(GetResAttrs)
-public func getResAttrs(_ handle: UnsafeMutableRawPointer?) -> Int16 { Int16(resources.attributes(of: address(handle))) }
+public func getResAttrs(_ handle: UnsafeMutableRawPointer?) -> Int16 {
+    let attributes = Int16(resources.attributes(of: address(handle))) & ~2
+    return resources.isChanged(address(handle)) ? attributes | 2 : attributes
+}
 
 @c(HomeResFile)
 public func homeResFile(_ handle: UnsafeMutableRawPointer?) -> Int16 { resources.home(of: address(handle)) }
@@ -116,6 +122,82 @@ public func getMaxResourceSize(_ handle: UnsafeMutableRawPointer?) -> Int { reso
 
 @c(GetResourceSizeOnDisk)
 public func getResourceSizeOnDisk(_ handle: UnsafeMutableRawPointer?) -> Int { resources.sizeOnDisk(of: address(handle)) }
+
+// MARK: Changing resources
+
+@c(AddResource)
+public func addResource(_ handle: UnsafeMutableRawPointer?, _ type: UInt32, _ id: Int16, _ name: UnsafePointer<UInt8>?) {
+    resources.add(address(handle), type: type, id: id, name: name.map { pascal($0) })
+}
+
+@c(ChangedResource)
+public func changedResource(_ handle: UnsafeMutableRawPointer?) { resources.markChanged(address(handle)) }
+
+@c(WriteResource)
+public func writeResource(_ handle: UnsafeMutableRawPointer?) { resources.write(address(handle)) }
+
+@c(RemoveResource)
+public func removeResource(_ handle: UnsafeMutableRawPointer?) {
+    resources.isResource(address(handle)) ? resources.remove(address(handle)) : resources.fail(ResourceStatus.removeFailed)
+}
+
+/// An empty name, like none, leaves the one there is.
+@c(SetResInfo)
+public func setResInfo(_ handle: UnsafeMutableRawPointer?, _ id: Int16, _ name: UnsafePointer<UInt8>?) {
+    let name = pascal(name)
+    resources.setInfo(of: address(handle), id: id, name: name.isEmpty ? nil : name)
+}
+
+@c(SetResAttrs)
+public func setResAttrs(_ handle: UnsafeMutableRawPointer?, _ attributes: Int16) {
+    resources.setAttributes(of: address(handle), to: UInt8(truncatingIfNeeded: attributes))
+}
+
+/// Would write changed resources before their memory is purged. None is.
+@c(SetResPurge)
+public func setResPurge(_ install: UInt8) {}
+
+@c(ReadPartialResource)
+public func readPartialResource(_ handle: UnsafeMutableRawPointer?, _ offset: Int, _ buffer: UnsafeMutableRawPointer?, _ count: Int) {
+    guard let buffer else { return resources.fail(ResourceStatus.parameter) }
+    let bytes = resources.readPart(of: address(handle), at: offset, count: count)
+    bytes.withUnsafeBytes { if let base = $0.baseAddress { buffer.copyMemory(from: base, byteCount: $0.count) } }
+}
+
+@c(WritePartialResource)
+public func writePartialResource(_ handle: UnsafeMutableRawPointer?, _ offset: Int, _ buffer: UnsafeRawPointer?, _ count: Int) {
+    guard let buffer, count >= 0 else { return resources.fail(ResourceStatus.parameter) }
+    resources.writePart(Array(UnsafeRawBufferPointer(start: buffer, count: count)), of: address(handle), at: offset)
+}
+
+@c(SetResourceSize)
+public func setResourceSize(_ handle: UnsafeMutableRawPointer?, _ size: Int) { resources.setSizeOnDisk(of: address(handle), to: size) }
+
+/// Fonts aren't resources, so there is no next one.
+@c(GetNextFOND)
+public func getNextFOND(_ handle: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? {
+    resources.fail(ResourceStatus.notFound)
+    return nil
+}
+
+// MARK: Strings
+
+@c(GetIndString)
+public func getIndString(_ string: UnsafeMutablePointer<UInt8>?, _ list: Int16, _ index: Int16) { store(resources.string(at: index, ofList: list), in: string) }
+
+@c(GetString)
+public func getString(_ id: Int16) -> UnsafeMutableRawPointer? { pointer(resources.get(type: 0x5354_5220, id: id)) }
+
+/// A handle with a copy of a string, its length first.
+@c(NewString)
+public func newString(_ string: UnsafePointer<UInt8>?) -> UnsafeMutableRawPointer? {
+    let bytes = pascal(string).lengthPrefixed, handle = resources.memory.newHandle(bytes.count)
+    if handle != 0 { resources.memory.setBytes(bytes, of: handle) }
+    return pointer(handle)
+}
+
+@c(SetString)
+public func setString(_ handle: UnsafeMutableRawPointer?, _ string: UnsafePointer<UInt8>?) { resources.memory.setBytes(pascal(string).lengthPrefixed, of: address(handle)) }
 
 // MARK: Files
 
@@ -133,4 +215,52 @@ public func resError() -> Int16 { resources.lastError }
 
 @c(LMGetResErr)
 public func lmGetResErr() -> Int16 { resources.lastError }
+
+@c(LMSetResErr)
+public func lmSetResErr(_ result: Int16) { resources.fail(result) }
+
+@c(UpdateResFile)
+public func updateResFile(_ reference: Int16) { resources.update(reference) }
+
+/// mapChanged and mapCompact for a file with changes, and mapReadOnly.
+@c(GetResFileAttrs)
+public func getResFileAttrs(_ reference: Int16) -> Int16 {
+    guard let attributes = resources.fileAttributes(of: reference) else { return 0 }
+    return Int16(truncatingIfNeeded: attributes & 0x20 != 0 ? attributes | 0x40 : attributes)
+}
+
+/// One opened only to be read stays so. No such file isn't an error.
+@c(SetResFileAttrs)
+public func setResFileAttrs(_ reference: Int16, _ attributes: Int16) {
+    guard let file = resources.chain.file(reference) else { return resources.fail(0) }
+    resources.setFileAttributes(of: reference, to: UInt16(bitPattern: attributes) | (file.fork?.canWrite == false ? 0x80 : 0))
+}
+
+// MARK: The chain
+
+@c(DetachResourceFile)
+public func detachResourceFile(_ reference: Int16) -> Int16 {
+    resources.detachFile(reference)
+    return resources.lastError
+}
+
+@c(InsertResourceFile)
+public func insertResourceFile(_ reference: Int16, _ place: Int16) -> Int16 {
+    resources.insertFile(reference, place)
+    return resources.lastError
+}
+
+@c(GetTopResourceFile)
+public func getTopResourceFile(_ reference: UnsafeMutablePointer<Int16>?) -> Int16 {
+    let found = resources.file(after: nil)
+    if resources.lastError == 0 { reference?.pointee = found }
+    return resources.lastError
+}
+
+@c(GetNextResourceFile)
+public func getNextResourceFile(_ reference: Int16, _ next: UnsafeMutablePointer<Int16>?) -> Int16 {
+    let found = resources.file(after: reference)
+    if resources.lastError == 0 { next?.pointee = found }
+    return resources.lastError
+}
 #endif
