@@ -51,11 +51,13 @@ if [ -z "${CF_INCLUDE:-}" ]; then
 fi
 # Core Foundation comes with the 32-bit Swift toolchain. Until then the
 # program links a stand-in made from what the library imports beyond the C
-# library: each data symbol is zero and each function stops the program, so
+# library: each data symbol is zero and each function but one stops the program, so
 # the load test still shows that every import resolves.
 nm=$(command -v llvm-nm || command -v nm)
 "$nm" -D --undefined-only "$out/libHIToolbox.so" | awk '$2 !~ /@/ { print $2 }' | sort -u | awk '
     /^(k|_k|\$)/ { printf "char standIn%d[64] __asm__(\"%s\");\n", NR, $0; next }
+    # The exported string constants are made with this one at load time.
+    $0 == "CFStringCreateWithCString" { printf "const void *standIn%d(void) __asm__(\"%s\");\nconst void *standIn%d(void) { return 0; }\n", NR, $0, NR; next }
     { printf "void standIn%d(void) __asm__(\"%s\");\nvoid standIn%d(void) { __builtin_trap(); }\n", NR, $0, NR }
 ' > "$out/CoreFoundationStandIn.c"
 # shellcheck disable=SC2086
