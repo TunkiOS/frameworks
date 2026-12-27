@@ -152,6 +152,23 @@ public func newColorDialog(_ storage: UnsafeMutableRawPointer?, _ bounds: Unsafe
     newDialog(storage, bounds, title, visible, procID, behind, goAway, reference, items)
 }
 
+/// NewFeaturesDialog: a new dialog with the features its flags ask for: the
+/// theme's background and compositing. The rest is so for every dialog here.
+@c(NewFeaturesDialog)
+public func newFeaturesDialog(_ storage: UnsafeMutableRawPointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
+                              _ title: UnsafePointer<UInt8>?, _ visible: UInt8, _ procID: Int16, _ behind: OpaquePointer?,
+                              _ goAway: UInt8, _ reference: UInt, _ items: Handle?, _ flags: UInt32) -> OpaquePointer? {
+    let compositing: UInt32 = 1 << 8, themeBackground: UInt32 = 1 << 0
+    guard let list = try? DialogItemList(bytes: bytes(of: items)) else { return nil }
+    return makeDialog(bounds: bounds, title: title, visible: visible != 0, procID: procID, behind: behind, goAway: goAway != 0,
+                      reference: reference, list: list.items) { window in
+        // kWindowCompositingAttribute, before the controls are made; then
+        // kThemeBrushDialogBackgroundActive.
+        if flags & compositing != 0 { _ = changeWindowAttributes(window, 1 << 19, 0) }
+        if flags & themeBackground != 0 { _ = setThemeWindowBackground(window, 1, 0) }
+    }
+}
+
 /// GetNewDialog: a dialog from the 'DLOG' resource of an ID and the
 /// 'DITL' it names. NULL if either is missing or can't be read.
 @c(GetNewDialog)

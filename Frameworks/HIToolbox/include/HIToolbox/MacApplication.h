@@ -171,6 +171,11 @@ extern ScriptCode GetApplicationScript(void);
 
 #endif /* !__LP64__ */
 
+#if !__LP64__
+/// The application's object, whose event target is the application's.
+extern HIObjectRef HIApplicationGetCurrent(void);
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif

@@ -18,6 +18,11 @@ private func with(_ window: OpaquePointer?, _ body: (WindowModel) -> Int32) -> I
     return body(found)
 }
 
+/// HIApplicationGetCurrent: the object GetApplicationEventTarget's target
+/// belongs to, which the caller doesn't own.
+@c(HIApplicationGetCurrent)
+public func applicationGetCurrent() -> OpaquePointer? { objectFromEventTarget(applicationEventTarget()) }
+
 // MARK: The Dock's menus
 
 nonisolated(unsafe) private var applicationDockTileMenu: UInt = 0

@@ -71,12 +71,16 @@ public final class MenuDisplay {
     public let barHeight: Int16
     private let port: Port
     private let painter = MenuPainter()
+    /// The list the menus are in, which says what a program has selected in
+    /// one and when it cancels their tracking.
+    private let list: MenuList
 
     /// What is on the screen now: the open menu, where, the item hilited,
     /// and the pixels the menu covers.
     private var shown: (menu: Menu, bounds: Rect, item: Int?, under: PixelBuffer)?
 
-    public init(bar: MenuBar, pixels: PixelBuffer, barHeight: Int16) {
+    public init(bar: MenuBar, pixels: PixelBuffer, barHeight: Int16, list: MenuList = .shared) {
+        self.list = list
         self.bar = bar
         self.pixels = pixels
         self.barHeight = barHeight
@@ -131,14 +135,27 @@ public final class MenuDisplay {
     private func run(_ tracker: inout MenuTracker, bounds: (Menu) -> Rect?, drawsBar: Bool,
                      next: (_ isOpenAfterRelease: Bool) -> MenuInput) -> MenuSelection {
         var waitsForPress = false
+        var mouse: Point?
+        list.beginTracking()
+        defer { list.endTracking() }
         func display(_ tracker: MenuTracker) {
-            show(tracker.openMenu, bounds: tracker.openMenu.flatMap(bounds), item: tracker.hilitedItem, drawsBar: drawsBar)
+            var item = tracker.hilitedItem
+            if let menu = tracker.openMenu, let selection = list.model(of: menu)?.selection, menu.items.indices.contains(selection - 1) {
+                item = selection - 1
+            }
+            show(tracker.openMenu, bounds: tracker.openMenu.flatMap(bounds), item: item, drawsBar: drawsBar)
+        }
+        func forgetSelection(_ tracker: MenuTracker) {
+            if let menu = tracker.openMenu { list.model(of: menu)?.selection = 0 }
         }
         display(tracker)
         while true {
             var answer: MenuSelection?
-            switch next(waitsForPress) {
+            let input = next(waitsForPress)
+            switch list.isTrackingCancelled ? .cancelled : input {
             case .moved(let point):
+                if let mouse, mouse != point { forgetSelection(tracker) }
+                mouse = point
                 tracker.move(to: point)
             case .pressed(let point):
                 waitsForPress = false
@@ -151,6 +168,7 @@ public final class MenuDisplay {
                 answer = MenuSelection.none
             }
             if let answer {
+                forgetSelection(tracker)
                 show(nil, bounds: nil, item: nil, drawsBar: drawsBar)
                 return answer
             }

@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 134 functions declared in the current SDK: those returning `OSStatus`
+- 112 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,648 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,670 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -438,7 +438,7 @@ and `CFRelease` manage it and its last release takes it out of the menu
 list. What an item holds by reference (its submenu, and a title icon that is
 a Core Foundation object) is retained while it holds it.
 `Sources/MenuItemData32.swift` has `CopyMenuItemData` and
-`SetMenuItemData`, which don't take attributed text or Core Text fonts, and
+`SetMenuItemData`, and
 the color table calls, which do nothing.
 
 Menus are drawn and tracked on the main screen: `MenuDisplay`, in the
@@ -466,8 +466,7 @@ No resource files are open, so:
 - `GetMenu` and `GetNewMBar` answer NULL, the resource menus
   (`AppendResMenu`, `InsertResMenu`, `InsertFontResMenu`,
   `InsertIntlResMenu`) add nothing, and `GetMCEntry` answers NULL;
-- `FlashMenuBar` and `CancelMenuTracking` do nothing (tracking runs inside
-  the selecting call), and
+- `FlashMenuBar` does nothing (tracking runs inside the selecting call), and
   `RegisterMenuDefinition` keeps nothing, since no menu is read with an
   MDEF ID.
 
@@ -660,6 +659,18 @@ is laid out isn't documented and is our own, so an archive from Mac OS X isn't
 understood. The Toolbox's own views and menus don't archive themselves, and the
 initialization parameters in custom data aren't passed on. The Accessibility
 API isn't here, so an object's being ignored for it is only kept.
+
+A program can register its own class of view over `kHIViewClassID`. Its objects
+are hidden views in no window that draw nothing; the drawing, hit testing and
+other control events aren't sent to them yet.
+
+`Sources/MenuItemViews32.swift` keeps a menu's fonts, its items' attributed text
+and the views made for items. Graphite draws menus itself, in the system font,
+so none of these shows: `HIMenuGetContentView` gives no view, an item's view is
+made and kept but isn't put in the open menu, and `HIMenuViewGetMenu` is always
+NULL. `HIMenuSetSelection` and `CancelMenuTracking` do work on an open menu.
+`Sources/Accessibility32.swift` gives the English names of roles and actions.
+The theme's sound calls succeed and are silent.
 
 `Sources/ApplicationState32.swift` keeps the menus of the Dock's tiles, though
 there is no Dock to show them, and answers the focus and a window's theme brush.

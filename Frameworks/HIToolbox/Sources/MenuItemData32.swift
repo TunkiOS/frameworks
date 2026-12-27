@@ -116,8 +116,17 @@ public func copyMenuItemData(_ menu: OpaquePointer?, _ item: UInt32, _ isCommand
             if let collection = data.pointee.properties { store(found.properties(of: index), in: collection) } else { given.remove(.properties) }
         }
         if asked.contains(.indent) { data.pointee.indent = entry?.indent ?? 0 }
-        if asked.contains(.attributedText) { data.pointee.attributedText = nil }
-        if asked.contains(.font) { data.pointee.font = nil }
+        // Both are the caller's to release.
+        if asked.contains(.attributedText) {
+            var text: UnsafeRawPointer?
+            if has(.attributedText) { _ = menuCopyAttributedItemText(menu, number, &text) }
+            data.pointee.attributedText = text.map { Unmanaged.fromOpaque($0) }
+        }
+        if asked.contains(.font) {
+            var font: UnsafeRawPointer?
+            if has(.font) { _ = menuCopyFont(menu, number, &font) }
+            data.pointee.font = font.map { Unmanaged.fromOpaque($0) }
+        }
         data.pointee.whichData = given.rawValue
         return noError
     }
@@ -167,6 +176,8 @@ public func setMenuItemData(_ menu: OpaquePointer?, _ item: UInt32, _ isCommand:
             _ = index == 0 ? changeMenuAttributes(menu, data.attr, ~data.attr) : changeMenuItemAttributes(menu, number, data.attr, ~data.attr)
         }
         if has(.enabled) { found.setEnabled(data.enabled, item: index) }
+        if has(.attributedText) { _ = menuSetAttributedItemText(menu, number, data.attributedText.map { UnsafeRawPointer($0.toOpaque()) }) }
+        if has(.font) { _ = menuSetFont(menu, number, data.font.map { UnsafeRawPointer($0.toOpaque()) }) }
         if has(.iconEnabled) { found[index].isIconEnabled = data.iconEnabled }
         return noError
     }

@@ -640,6 +640,11 @@ extern OSErr StandardAlert(AlertType inAlertType, ConstStr255Param inError, Cons
 
 #pragma pack(pop)
 
+#if !__LP64__
+/// Makes a dialog with the features its flags (kDialogFlags) ask for.
+extern DialogRef NewFeaturesDialog(void *inStorage, const Rect *inBoundsRect, ConstStr255Param inTitle, Boolean inIsVisible, SInt16 inProcID, WindowRef inBehind, Boolean inGoAwayFlag, SRefCon inRefCon, Handle inItemListHandle, UInt32 inFlags);
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif

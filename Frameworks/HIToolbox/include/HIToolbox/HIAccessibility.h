@@ -74,6 +74,14 @@ enum {
     kEventAccessibleGetNamedActionDescription = 44
 };
 
+#if !__LP64__
+/// What a role, with a subrole or NULL, is called for the user; the caller releases it. NULL if it isn't known.
+extern CFStringRef HICopyAccessibilityRoleDescription(CFStringRef inRole, CFStringRef inSubrole);
+
+/// What an action is called for the user; the caller releases it. NULL if it isn't known.
+extern CFStringRef HICopyAccessibilityActionDescription(CFStringRef inAction);
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif

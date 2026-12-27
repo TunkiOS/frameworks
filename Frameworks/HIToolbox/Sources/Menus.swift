@@ -24,6 +24,7 @@ private enum Menus {
     static let setUp: Void = addToolboxObjectFinalizer { address in
         guard let model = MenuList.shared.forget(address) else { return }
         for item in model.references { releaseReferences(item) }
+        release(model.font)
         if model.titleIcon.icon != 0 && isCoreFoundationIcon(model.titleIcon.type) { release(model.titleIcon.icon) }
     }
 
@@ -42,7 +43,7 @@ private enum Menus {
 private func isCoreFoundationIcon(_ type: UInt32) -> Bool { type == 7 }
 
 private func releaseReferences(_ references: MenuItemReferences) {
-    for address in [references.submenu, references.font, references.attributedText] where address != 0 { release(address) }
+    for address in references.retained { release(address) }
 }
 
 private func model(_ menu: OpaquePointer?) -> MenuModel? {
@@ -167,6 +168,8 @@ public func duplicateMenu(_ source: OpaquePointer?, _ output: UnsafeMutablePoint
     copy.menu.fontID = original.menu.fontID
     copy.menu.fontSize = original.menu.fontSize
     copy.definition = original.definition
+    retain(original.font)
+    copy.font = original.font
     copy.refCon = original.refCon
     copy.ownProperties = original.ownProperties.filter { $0.value.attributes & MenuProperty.persistent != 0 }
     copyItems(from: original, first: 1, count: original.count, to: copy, after: 0)
@@ -184,8 +187,8 @@ private func copyItems(from source: MenuModel, first: Int, count: Int, to destin
     }
     let start = destination.insert(items, after: after)
     for (offset, number) in range.enumerated() {
-        let references = source.references(of: number)
-        for address in [references.submenu, references.font, references.attributedText] where address != 0 { retain(address) }
+        let references = source.references(of: number).copy
+        for address in references.shared { retain(address) }
         destination.setReferences(references, of: start + offset)
     }
 }
@@ -483,8 +486,8 @@ public func menuChoice() -> Int32 { MenuList.packed(MenuList.shared.lastChoice) 
 
 @c(CancelMenuTracking)
 public func cancelMenuTracking(_ rootMenu: OpaquePointer?, _ immediate: UInt8, _ reason: UInt32) -> Int32 {
-    // No menus are being tracked to cancel.
-    noError
+    MenuList.shared.cancelTracking()
+    return noError
 }
 
 @c(IsMenuKeyEvent)

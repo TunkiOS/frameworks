@@ -35,9 +35,9 @@ public struct MenuItemDataFlags: OptionSet, Hashable, Sendable {
     public static let font = MenuItemDataFlags(bit: 22)
 
     /// What a menu has itself, asked of item 0.
-    public static let ofMenu: MenuItemDataFlags = [.text, .enabled, .refCon, .attributes, .cfString, .properties]
-    /// What an item has. Attributed text and Core Text fonts aren't kept.
-    public static let ofItem = MenuItemDataFlags(rawValue: 1 << 21 - 1)
+    public static let ofMenu: MenuItemDataFlags = [.text, .enabled, .refCon, .attributes, .cfString, .properties, .font]
+    /// What an item has.
+    public static let ofItem = MenuItemDataFlags(rawValue: 1 << 23 - 1)
 }
 
 public extension MenuModel {
@@ -51,8 +51,13 @@ public extension MenuModel {
             let isUnicode = item == 0 ? menu.unicodeTitle != nil : self[item].unicodeText != nil
             found.remove(isUnicode ? .text : .cfString)
         }
-        guard item != 0 else { return found }
+        guard item != 0 else {
+            if font == 0 { found.remove(.font) }
+            return found
+        }
         let references = references(of: item)
+        if references.font == 0 { found.remove(.font) }
+        if references.attributedText == 0 { found.remove(.attributedText) }
         if self[item].icon == 0 { found.remove(.iconID) }
         if references.iconHandle == 0 { found.remove(.iconHandle) }
         if references.submenu == 0, self[item].submenuID == 0 { found.subtract([.submenuID, .submenu]) }

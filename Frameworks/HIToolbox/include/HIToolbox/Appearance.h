@@ -2255,6 +2255,26 @@ extern Boolean IsValidAppearanceFileType(OSType fileType);
 
 #pragma pack(pop)
 
+#if !__LP64__
+/// Puts the theme's settings in a collection.
+extern OSStatus GetTheme(Collection ioCollection);
+
+/// Does nothing: the theme can't be changed.
+extern OSStatus SetTheme(Collection ioCollection);
+
+/// Does nothing: the callback isn't called.
+extern OSStatus IterateThemes(ThemeIteratorUPP inProc, PRefCon inUserData);
+
+/// Plays a sound of the theme, which has none.
+extern OSStatus PlayThemeSound(ThemeSoundKind kind);
+
+/// Starts a drag's sound, which the theme has none of.
+extern OSStatus BeginThemeDragSound(ThemeDragSoundKind kind);
+
+/// Ends a drag's sound.
+extern OSStatus EndThemeDragSound(void);
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif
