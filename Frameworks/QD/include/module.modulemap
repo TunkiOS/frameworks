@@ -1,5 +1,18 @@
+// QD.h and the ATSUnicode headers include ATSUI, which is built on Quickdraw.h. They are left out of the
+// module, which would otherwise import one that imports it, and are read in place where they are included.
 module QD {
-    umbrella "QD"
+    module QDAvailability { header "QD/QDAvailability.h" export * }
+    module ColorSyncDeprecated { header "QD/ColorSyncDeprecated.h" export * }
+    module Quickdraw { header "QD/Quickdraw.h" export * }
+    module Fonts { header "QD/Fonts.h" export * }
+    textual header "QD/QD.h"
+    textual header "QD/ATSUnicode.h"
+    textual header "QD/ATSUnicodeDirectAccess.h"
+    textual header "QD/ATSUnicodeDrawing.h"
+    textual header "QD/ATSUnicodeFlattening.h"
+    textual header "QD/ATSUnicodeFonts.h"
+    textual header "QD/ATSUnicodeGlyphs.h"
+    textual header "QD/ATSUnicodeObjects.h"
+    textual header "QD/ATSUnicodeTypes.h"
     export *
-    module * { export * }
 }

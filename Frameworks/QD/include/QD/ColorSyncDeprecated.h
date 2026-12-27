@@ -3,6 +3,8 @@
 #include <stddef.h>
 #include <sys/types.h>
 #include <AvailabilityMacros.h>
+#include <CoreServices/CoreServices.h>
+#include <CoreGraphics/CoreGraphics.h>
 
 #ifdef __cplusplus
 extern "C" {
