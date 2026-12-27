@@ -72,6 +72,17 @@ extension UIDynamicBehavior {
         behaviorRecord.animator?.wake()
     }
 
+    /// The class and address, as every behaviour's description starts.
+    @nonobjc final var namedAddress: String { "<\(NSStringFromClass(type(of: self))): \(MenuLeaves.address(self))>" }
+
+    /// The items as descriptions list them; nothing for none.
+    @nonobjc final var itemsText: String {
+        let items = behaviorRecord.items
+        guard !items.isEmpty else { return "" }
+        let names = items.map { "\(NSStringFromClass(type(of: $0))):\(MenuLeaves.address($0))" }
+        return "(\(items.count) items: [\(names.joined(separator: ", "))])"
+    }
+
     /// Work a behaviour does on joining an animator.
     @nonobjc final func joinedAnimator() {
         (self as? UIAttachmentBehavior)?.measureLengthIfUnset()
@@ -96,19 +107,32 @@ extension UIDynamicItemGroup {
         super.init()
     }
 
+    /// Makes a group of nothing.
+    ///
+    /// QUIRK: its items are nil, though the property is not declared so;
+    /// observed on Mac Catalyst 27.0, pinned by runMadeDynamicsTests.
+    @objc override init() {
+        super.init()
+    }
+
     /// The items.
-    @objc var items: [any UIDynamicItem] { groupRecord.items }
+    @objc var items: [any UIDynamicItem]! { groupRecord.items }
 
     /// The centre of the rectangle around the items' frames; setting it
     /// moves every item.
+    ///
+    /// QUIRK: a group of nothing is at zero, and keeps the centre it is
+    /// given; observed on Mac Catalyst 27.0, pinned by runMadeDynamicsTests.
     @objc var center: CGPoint {
         get {
             let frame = groupRecord.frame
+            guard !frame.isNull else { return groupRecord.emptyCenter }
             return CGPoint(x: frame.midX, y: frame.midY)
         }
         set {
             let old = center
-            for item in groupRecord.items {
+            groupRecord.emptyCenter = newValue
+            for item in groupRecord.items ?? [] {
                 item.center = CGPoint(x: item.center.x + newValue.x - old.x, y: item.center.y + newValue.y - old.y)
             }
         }
@@ -128,11 +152,13 @@ extension UIDynamicItemGroup {
 
 /// A group's items and transform.
 final class DynamicItemGroupRecord {
-    var items: [any UIDynamicItem] = []
+    var items: [any UIDynamicItem]?
+    /// The centre given to a group of nothing.
+    var emptyCenter = CGPoint.zero
     var transform = CGAffineTransform(a: 0, b: 0, c: 0, d: 0, tx: 0, ty: 0)
 
     var frame: CGRect {
-        items.map(DynamicItemGeometry.frame).reduce(CGRect.null) { $0.union($1) }
+        (items ?? []).map(DynamicItemGeometry.frame).reduce(CGRect.null) { $0.union($1) }
     }
 }
 
