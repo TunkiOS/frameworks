@@ -1,6 +1,6 @@
 import CoreBluetoothPrivate
 import Foundation
-import CTKP
+internal import CTKP
 import Darwin
 
 /// A request to the platform that has not finished.

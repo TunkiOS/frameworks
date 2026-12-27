@@ -1,5 +1,5 @@
 import Foundation
-import CTKP
+internal import CTKP
 
 // Helpers shared by the framework's classes: errors, identifiers and
 // Bluetooth UUID text.

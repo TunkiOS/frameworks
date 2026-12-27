@@ -1,5 +1,5 @@
 import Foundation
-import CTKP
+internal import CTKP
 import Darwin
 
 struct GATTInstance {
