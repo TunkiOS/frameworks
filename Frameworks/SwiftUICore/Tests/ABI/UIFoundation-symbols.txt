@@ -1,0 +1,9 @@
+# What SwiftUICore binds from UIFoundation, one symbol a line, sorted; see Scripts/check-swiftuicore-symbols.sh.
+_NSAdaptiveImageGlyphAttributeName
+_OBJC_CLASS_$_NSAdaptiveImageGlyph
+_OBJC_CLASS_$_NSMutableParagraphStyle
+_OBJC_CLASS_$_NSParagraphStyle
+_OBJC_CLASS_$_NSStringDrawingContext
+_OBJC_CLASS_$_NSTextAttachment
+_OBJC_CLASS_$_NSTextGraphicsContextProvider
+_OBJC_METACLASS_$_NSTextAttachment
