@@ -42,6 +42,19 @@ public enum MouseFollowing {
         }
     }
 
+    /// Whether the mouse leaves the point where the button went down before
+    /// the button comes up, known as soon as it does.
+    public static func leaves(_ start: Point, next: () -> MouseSample) -> Bool {
+        while true {
+            switch next() {
+            case .moved(let point):
+                if point != start { return true }
+            case .released(let point):
+                return point != start
+            }
+        }
+    }
+
     /// The report a mouse event makes: where it happened, from its global
     /// location ('mloc', an HIPoint of doubles or of floats), rounded down.
     public static func sample(of event: CarbonEvent, last: Point) -> MouseSample {
