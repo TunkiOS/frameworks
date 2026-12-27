@@ -49,6 +49,8 @@ public final class EventDispatchTarget: @unchecked Sendable {
     private let target = GraphiteEvents.EventTarget()
     private let lock = NSRecursiveLock()
     private var keys: [EventHandlerKey: UInt64] = [:]
+    /// The types each handler takes.
+    private var types: [UInt64: Set<EventType>] = [:]
     private var dispatchStack: [EventReference] = []
 
     public init() {}
@@ -72,7 +74,24 @@ public final class EventDispatchTarget: @unchecked Sendable {
             return status
         }
         keys[key] = id
+        self.types[id] = types
         return id
+    }
+
+    /// The key of a handler of the Toolbox's own that answers what a program's
+    /// handlers leave.
+    public static func standardKey(_ address: UInt) -> EventHandlerKey { EventHandlerKey(procedure: UInt.max, userData: address) }
+
+    /// Whether a handler of the program's, or of a delegate, takes a type.
+    public func isWatched(_ type: EventType) -> Bool {
+        let (before, after) = object?.delegateTargets ?? ([], [])
+        return ([self] + before + after).contains { $0.hasHandler(of: type) }
+    }
+
+    private func hasHandler(of type: EventType) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return keys.contains { $0.key.procedure != UInt.max && types[$0.value]?.contains(type) == true }
     }
 
     public func remove(_ id: UInt64) -> Bool {
@@ -81,19 +100,24 @@ public final class EventDispatchTarget: @unchecked Sendable {
         guard let key = keys.first(where: { $0.value == id })?.key else { return false }
         guard target.remove(id) else { return false }
         keys.removeValue(forKey: key)
+        types[id] = nil
         return true
     }
 
     public func addTypes(_ types: Set<EventType>, to id: UInt64) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        return target.addTypes(types, to: id)
+        guard target.addTypes(types, to: id) else { return false }
+        self.types[id, default: []].formUnion(types)
+        return true
     }
 
     public func removeTypes(_ types: Set<EventType>, from id: UInt64) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        return target.removeTypes(types, from: id)
+        guard target.removeTypes(types, from: id) else { return false }
+        self.types[id]?.subtract(types)
+        return true
     }
 
     /// Sends an event to the object's delegates installed before it, then
