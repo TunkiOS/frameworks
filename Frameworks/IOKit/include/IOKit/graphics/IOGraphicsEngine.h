@@ -13,7 +13,9 @@ struct IOGraphicsEngineContext {
     IOByteCount structSize;
     UInt32 reserved[8];
 };
+#ifndef __cplusplus
 typedef volatile struct IOGraphicsEngineContext IOGraphicsEngineContext;
+#endif
 
 enum {
     kIOGraphicsEngineContext = 100
