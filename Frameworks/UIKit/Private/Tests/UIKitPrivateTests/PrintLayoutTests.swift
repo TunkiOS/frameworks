@@ -55,3 +55,12 @@ import Testing
     #expect(PrintPaperChoice.best(for: CGSize(width: 2000, height: 2000), among: [letter, a3]) == 1)
     #expect(PrintPaperChoice.letter.size == letter)
 }
+
+@Test func printSettingsAsArchived() {
+    #expect(PrintSettings.Key.copies == "UIPrintInfoCopiesKey")
+    let settings = PrintSettings(jobName: "j", outputType: 1)
+    // Each setting an archive is read for goes by its key in the dictionary.
+    let read = PrintSettings.archivedKeys.reduce(into: [String: Any]()) { $0[$1.key] = settings.dictionary[$1.key] }
+    #expect(PrintSettings(dictionary: read) == settings)
+    #expect(PrintSettings.archivedKeys.map(\.key).allSatisfy { $0.hasPrefix("UIPrintInfo") && $0.hasSuffix("Key") })
+}
