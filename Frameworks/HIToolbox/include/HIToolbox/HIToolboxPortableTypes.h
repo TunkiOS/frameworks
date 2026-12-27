@@ -683,6 +683,12 @@ extern "C" {
 #endif
 /// A resource of a type and ID, from the files open; NULL when none has it.
 extern Handle GetResource(ResType theType, short theID);
+/// How many resources of a type the files open have.
+extern short CountResources(ResType theType);
+/// The resource at a place, from 1, among those of a type.
+extern Handle GetIndResource(ResType theType, short itemIndex);
+/// A resource's ID, type and name.
+extern void GetResInfo(Handle theResource, short *theID, ResType *theType, Str255 name);
 /// The last Resource Manager call's result.
 extern short ResError(void);
 /// A handle's size in bytes.
