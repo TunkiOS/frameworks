@@ -56,6 +56,7 @@ public extension ControlModel {
     /// can be edited, a list box, a data browser, a text view, and a pane made with both focus features
     /// or a control whose own definition has them.
     var getsFocusOnClick: Bool {
+        if isCustomView { return control.supportsFocus && viewFeatures.contains(.getsFocusOnClick) }
         if let custom { return control.supportsFocus && custom.supports(ControlFeature.focusOnClick) }
         return control.isEditText || control.isEditableClock || control.isListBox || dataBrowser != nil || isTextView || (control.supportsFocus && pane.features & Self.focusOnClick != 0)
     }
