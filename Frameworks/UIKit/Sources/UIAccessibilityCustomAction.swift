@@ -4,6 +4,15 @@ import Foundation
 extension UIAccessibilityCustomAction {
     @nonobjc final let actionRecord = AccessibilityActionRecord()
 
+    /// QUIRK: an action needs a name and something to do, so making one with
+    /// nothing raises NSInvalidArgumentException; observed on Mac Catalyst
+    /// 27.0, pinned by runClassCreationTests.
+    @objc override init() {
+        super.init()
+        NSException(name: .invalidArgumentException,
+                    reason: "A UIAccessibilityCustomAction needs a name: make it with init(name:target:selector:) or init(name:actionHandler:).").raise()
+    }
+
     /// Makes an action that sends a selector to a target.
     @objc(initWithName:target:selector:) convenience init(name: String, target: Any?, selector: Selector) {
         self.init(attributedName: NSAttributedString(string: name), image: nil, target: target, selector: selector)
