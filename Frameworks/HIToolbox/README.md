@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 171 functions declared in the current SDK: those returning `OSStatus`
+- 166 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,611 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,616 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -643,6 +643,14 @@ from Mac OS X isn't understood. The two accessibility calls aren't written.
 A view starts from a control the Control Manager made. A compositing window's
 close, zoom and other title bar buttons aren't views. In any other
 window, controls made before there is a root control are in no view.
+
+`Sources/TextView32.swift` has `HITextView`: a Multilingual Text Engine object
+shown in a view, which takes the focus, keys and clicks, scrolls in a scroll
+view and has the edit text tags the header lists. Its background color is kept,
+but any color draws as white, since nothing here reads a `CGColorRef`, and until
+one is set the getter answers NULL though white is drawn. Only
+`kEventTextAccepted` of the text field events is sent.
+`kHITextViewClassID` is still a placeholder.
 
 `Sources/ApplicationState32.swift` keeps the menus of the Dock's tiles, though
 there is no Dock to show them, and answers the focus and a window's theme brush.
