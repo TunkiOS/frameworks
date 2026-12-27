@@ -31,11 +31,12 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE
 @interface NSDecimalNumber : NSNumber
 
 - (instancetype)initWithMantissa:(unsigned long long)mantissa exponent:(short)exponent isNegative:(BOOL)negative;
-- (instancetype)initWithDecimal:(NSDecimal)value NS_DESIGNATED_INITIALIZER;
+/* Swift's Decimal is another type than the structure, and the overlay has these for it. */
+- (instancetype)initWithDecimal:(NSDecimal)value NS_DESIGNATED_INITIALIZER NS_REFINED_FOR_SWIFT;
 - (instancetype)initWithString:(nullable NSString *)text;
 - (instancetype)initWithString:(nullable NSString *)text locale:(nullable id)locale;
 + (NSDecimalNumber *)decimalNumberWithMantissa:(unsigned long long)mantissa exponent:(short)exponent isNegative:(BOOL)negative;
-+ (NSDecimalNumber *)decimalNumberWithDecimal:(NSDecimal)value;
++ (NSDecimalNumber *)decimalNumberWithDecimal:(NSDecimal)value NS_REFINED_FOR_SWIFT;
 + (NSDecimalNumber *)decimalNumberWithString:(nullable NSString *)text;
 + (NSDecimalNumber *)decimalNumberWithString:(nullable NSString *)text locale:(nullable id)locale;
 
@@ -45,7 +46,7 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE
 @property (class, readonly, copy) NSDecimalNumber *maximumDecimalNumber;
 @property (class, readonly, copy) NSDecimalNumber *notANumber __attribute__((__swift_name__("notANumber")));
 
-@property (readonly) NSDecimal decimalValue;
+@property (readonly) NSDecimal decimalValue NS_REFINED_FOR_SWIFT;
 @property (readonly) double doubleValue;
 @property (readonly) const char *objCType NS_RETURNS_INNER_POINTER;
 - (NSString *)descriptionWithLocale:(nullable id)locale;
@@ -88,7 +89,7 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE
 @end
 
 @interface NSNumber (NSDecimalNumberExtensions)
-@property (readonly) NSDecimal decimalValue;
+@property (readonly) NSDecimal decimalValue NS_REFINED_FOR_SWIFT;
 @end
 
 NS_ASSUME_NONNULL_END
