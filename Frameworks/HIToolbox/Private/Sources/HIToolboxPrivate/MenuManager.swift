@@ -55,6 +55,8 @@ public final class MenuModel {
     /// SetMenuItemData.
     public var refCon: UInt = 0
     public var ownProperties: [MenuPropertyKey: MenuProperty] = [:]
+    /// Whether CreateStandardWindowMenu made it, so that it lists windows.
+    public var isWindowMenu = false
     /// SetMenuTitleIcon's icon and its kind.
     public var titleIcon: (type: UInt32, icon: UInt) = (0, 0)
     /// SetMenuDefinition's definition: its kind and procedure, (0, 0) for
@@ -285,6 +287,13 @@ public final class MenuList {
         return models[address]
     }
 
+    /// The menus CreateStandardWindowMenu made.
+    public var windowMenus: [MenuModel] {
+        lock.lock()
+        defer { lock.unlock() }
+        return models.values.filter(\.isWindowMenu)
+    }
+
     /// The menu whose Graphite menu this is.
     public func model(of menu: Menu) -> MenuModel? {
         lock.lock()
@@ -354,6 +363,15 @@ public final class MenuList {
         if attached != 0 { return self.model(at: attached) }
         let identifier = model[item].submenuID
         return identifier == 0 ? nil : listed(menuID: identifier)
+    }
+
+    /// HIMenuCopyParents: the menus that have a menu as an item's submenu, in
+    /// the order they were made in.
+    public func parents(of menu: MenuModel) -> [MenuModel] {
+        lock.lock()
+        let all = models.values.sorted { $0.address < $1.address }
+        lock.unlock()
+        return all.filter { parent in (1 ..< parent.count + 1).contains { submenu(of: parent, item: $0) === menu } }
     }
 
     /// The menus a search starts from: the menu given, or the root menu's

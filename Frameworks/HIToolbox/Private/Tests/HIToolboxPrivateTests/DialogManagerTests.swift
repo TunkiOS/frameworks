@@ -161,4 +161,21 @@ import GraphiteDialogs
         #expect(StandardAlertButtons.kind(0) == .stop && StandardAlertButtons.kind(2) == .caution)
         #expect(StandardAlertButtons.kind(9) == .plain)
     }
+
+    @Test func aSheetsButtonsAreCommands() {
+        #expect((1 ... 4).map { StandardSheet.command(ofItem: $0) } == ["ok  ", "not!", "othr", nil])
+        #expect(StandardSheet.isButton(0x6E6F_7421) && !StandardSheet.isButton(0))
+        #expect(StandardSheet(flags: 1, notified: nil).isReusable && !StandardSheet(flags: 0x1E, notified: nil).isReusable)
+    }
+
+    @Test func theDialogFontIsForLaterDialogs() {
+        let registry = DialogRegistry()
+        let bounds = Rect(top: 0, left: 0, bottom: 100, right: 100)
+        let before = DialogModel(window: 0x1000, dialog: Dialog(kind: .modal, bounds: bounds))
+        let after = DialogModel(window: 0x2000, dialog: Dialog(kind: .modal, bounds: bounds))
+        registry.add(before)
+        registry.textFont = 4
+        registry.add(after)
+        #expect(before.dialog.textFont == nil && after.dialog.textFont == 4)
+    }
 }

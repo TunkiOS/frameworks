@@ -105,11 +105,14 @@ private func makeDialog(bounds: UnsafePointer<HIToolboxHeaders.Rect>?, title: Un
 }
 
 /// A dialog in a new window, with items and their control items' 'CNTL'
-/// resources read through CarbonCore. NULL if the window can't be made.
+/// resources read through CarbonCore: in a window given for it, or a new one
+/// of a classic definition. NULL if the window can't be made.
 func makeDialog(bounds: UnsafePointer<HIToolboxHeaders.Rect>?, title: UnsafePointer<UInt8>?, visible: Bool,
                 procID: Int16, behind: OpaquePointer?, goAway: Bool, reference: UInt,
-                list items: [DialogItem], prepare: (OpaquePointer) -> Void = { _ in }) -> OpaquePointer? {
-    guard let bounds, let window = newClassicWindow(bounds, title, 0, procID, behind, goAway ? 1 : 0, reference),
+                list items: [DialogItem], in made: OpaquePointer? = nil,
+                prepare: (OpaquePointer) -> Void = { _ in }) -> OpaquePointer? {
+    guard let bounds,
+          let window = made ?? newClassicWindow(bounds, title, 0, procID, behind, goAway ? 1 : 0, reference),
           let owner = windowModel(window) else { return nil }
     prepare(window)
     let dialog = Dialog(kind: dialogKind(procID: procID), bounds: rect(bounds.pointee), title: pascal(title),
@@ -128,6 +131,7 @@ func makeDialog(bounds: UnsafePointer<HIToolboxHeaders.Rect>?, title: UnsafePoin
     }
     let found = DialogModel(window: owner.address, dialog: dialog)
     DialogRegistry.shared.add(found)
+    if let font = found.dialog.textFont { inPort(of: window) { TextFont(font) } }
     syncControls(found)
     if visible { drawDialog(window) }
     return window
@@ -548,6 +552,39 @@ public func sizeDialogItem(_ dialog: OpaquePointer?, _ number: Int16, _ width: I
     setBounds(GraphiteCore.Rect(top: old.top, left: old.left, bottom: bottom, right: right), of: number, in: found)
     return noError
 }
+
+/// Runs with a window's port current, putting the program's back after.
+private func inPort(of window: OpaquePointer, _ body: () -> Void) {
+    guard let port = windowModel(window).flatMap({ windowPort($0) }) else { return }
+    var previous: GrafPtr?
+    GetPort(&previous)
+    SetPort(port)
+    body()
+    if let previous { SetPort(previous) }
+}
+
+/// Makes a dialog tall enough for its static text. Whether all of it could
+/// be made to fit.
+@discardableResult
+func fitDialogToText(_ found: DialogModel) -> Bool {
+    guard let owner = windowModel(OpaquePointer(bitPattern: found.window)),
+          let grew = try? found.dialog.sizeToText(in: owner.window.port) else { return false }
+    if grew { itemsChanged(found) }
+    return true
+}
+
+/// AutoSizeDialog: makes static text items tall enough for their text, and
+/// moves down what is below them and the dialog's bottom.
+@c(AutoSizeDialog)
+public func autoSizeDialog(_ dialog: OpaquePointer?) -> Int16 {
+    guard let found = model(dialog) else { return parameterError }
+    return fitDialogToText(found) ? noError : parameterError
+}
+
+/// SetDialogFont: the font of the static and editable text of the dialogs
+/// and alerts made from now on.
+@c(SetDialogFont)
+public func setDialogFont(_ font: Int16) { DialogRegistry.shared.textFont = font }
 
 // MARK: Timeouts and event masks
 

@@ -722,9 +722,10 @@ public func getThemeAccentColors(_ output: UnsafeMutablePointer<OpaquePointer?>?
 /// its content redrawn if asked.
 @c(SetThemeWindowBackground)
 public func setThemeWindowBackground(_ window: OpaquePointer?, _ brush: Int16, _ update: UInt8) -> Int32 {
-    guard windowModel(window) != nil else { return invalidWindow }
+    guard let model = windowModel(window) else { return invalidWindow }
     return status { () throws(MacError) in
         var shade = color(try Theme.brushColor(Int(brush)))
+        model.settings.themeBrush = brush
         _ = setWindowContentColor(window, &shade)
         guard update != 0 else { return }
         var bounds = HIToolboxHeaders.Rect()

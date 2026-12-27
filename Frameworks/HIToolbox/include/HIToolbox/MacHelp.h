@@ -418,6 +418,9 @@ extern OSStatus HMHideTag(void);
 /// Takes the help tag down, fading or at once.
 extern OSStatus HMHideTagWithOptions(OptionBits inOptions);
 
+/// Gets the Help menu, for a program to add its items to.
+extern OSStatus HMGetHelpMenu(MenuRef *outHelpMenu, MenuItemIndex *outFirstCustomItemIndex);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

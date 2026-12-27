@@ -116,6 +116,7 @@ private func typeInto(_ control: ControlModel, _ event: CarbonEvent) -> EventHan
 private func respond(_ model: WindowModel, _ target: EventDispatchTarget, _ reference: EventReference) -> EventHandlingResult {
     let event = reference.event
     let window = windowPointer(model)
+    if case .handled = respondAsSheet(window, event, modifiers: modifiers(of: event)) { return .handled }
     switch event.type {
     case WindowClick.close:
         disposeWindow(window)
@@ -130,6 +131,11 @@ private func respond(_ model: WindowModel, _ target: EventDispatchTarget, _ refe
         if collapseWindow(window, event.type == WindowClick.collapse ? 1 : 0) == noError {
             _ = target.sendThroughChain(windowEvent(event.type == WindowClick.collapse ? WindowClick.collapsed : WindowClick.expanded, model))
         }
+        return .handled
+    case WindowClick.getDockTileMenu:
+        guard model.settings.dockTileMenu != 0 else { return .notHandled }
+        // kEventParamMenuRef and typeMenuRef.
+        reference.event.setParameter("menu", type: "menu", bytes: bytes(of: model.settings.dockTileMenu))
         return .handled
     case WindowClick.toolbarSwitch:
         return perform(ToolbarCommand(clickWithModifiers: modifiers(of: event)), on: model) ? .handled : .notHandled

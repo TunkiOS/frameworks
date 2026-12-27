@@ -22,6 +22,8 @@ public final class DialogModel {
     /// CreateStandardAlert's flags, for an alert it made; nil for any
     /// other dialog.
     public var standardAlertFlags: UInt32?
+    /// What CreateStandardSheet was given, for a sheet it made.
+    public var sheet: StandardSheet?
     /// SetDialogTimeout's countdown, nil for none.
     public var timeout: DialogTimeout?
     /// SetModalDialogEventMask's mask: every event but disk-inserted
@@ -60,6 +62,35 @@ public final class DialogModel {
     /// The item number whose text handle is at an address.
     public func item(ofTextHandle handle: UInt) -> Int? {
         textHandles.first { $0.value == handle }?.key
+    }
+}
+
+/// A standard sheet's settings.
+public struct StandardSheet {
+    /// kStdAlertDoNotDisposeSheet: closed, the sheet is hidden and can be
+    /// shown again.
+    public let isReusable: Bool
+    /// Who is told of the button that closed it, nil for nobody.
+    public let notified: EventDispatchTarget?
+
+    public init(flags: UInt32, notified: EventDispatchTarget?) {
+        isReusable = flags & 1 != 0
+        self.notified = notified
+    }
+
+    /// The command of a button, by its item number: kHICommandOK,
+    /// kHICommandCancel and kHICommandOther.
+    public static func command(ofItem item: Int) -> FourCharCode? {
+        switch item {
+        case 1: return "ok  "
+        case 2: return "not!"
+        case 3: return "othr"
+        default: return nil
+        }
+    }
+
+    public static func isButton(_ command: UInt32) -> Bool {
+        (1 ... 3).contains { Self.command(ofItem: $0)?.rawValue == command }
     }
 }
 
@@ -124,10 +155,15 @@ public final class DialogRegistry {
     /// place of ^0 through ^3.
     public private(set) var paramText: [PascalString] = ["", "", "", ""]
 
+    /// SetDialogFont's font family, for the dialogs made from now on; nil
+    /// for the system font.
+    public var textFont: Int16?
+
     public init() {}
 
     public func add(_ model: DialogModel) {
         dialogs[model.window] = model
+        model.dialog.textFont = textFont
         let strings = paramText
         model.dialog.setParamText(strings[0], strings[1], strings[2], strings[3])
     }

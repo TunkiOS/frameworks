@@ -71,6 +71,16 @@ extern void InvokeNMUPP(NMRecPtr nmReqPtr, NMUPP userUPP) AVAILABLE_MAC_OS_X_VER
     #define InvokeNMUPP(nmReqPtr, userUPP) (*userUPP)(nmReqPtr)
 #endif
 
+#if !__LP64__
+
+/// Installs a notification request; its response is called from the event loop.
+extern OSErr NMInstall(NMRecPtr nmReqPtr);
+
+/// Takes a notification request out of the queue.
+extern OSErr NMRemove(NMRecPtr nmReqPtr);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus

@@ -1398,15 +1398,15 @@ public func createLittleArrowsControl(_ window: OpaquePointer?, _ bounds: Unsafe
 }
 
 /// CreateDisclosureTriangleControl: closed (0) or open (1), pointing left
-/// for the left orientation and right otherwise. The title is kept only
-/// when it is to be drawn.
+/// for the left orientation and right otherwise.
 @c(CreateDisclosureTriangleControl)
 public func createDisclosureTriangleControl(_ window: OpaquePointer?, _ bounds: UnsafePointer<HIToolboxHeaders.Rect>?,
                                             _ orientation: UInt16, _ title: UnsafeRawPointer?, _ value: Int32,
                                             _ drawsTitle: UInt8, _ autoToggles: UInt8,
                                             _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
     // kControlDisclosureTrianglePointLeft is 2.
-    create(window, bounds, drawsTitle != 0 ? title : nil, .disclosureTriangle(isLeftFacing: orientation == 2), output) { made in
+    create(window, bounds, title, .disclosureTriangle(isLeftFacing: orientation == 2), output) { made in
+        made.displaysTitle = drawsTitle != 0
         made.control.maximum = 1
         made.control.value = value
         made.togglesItself = autoToggles != 0
@@ -1528,6 +1528,23 @@ public func setDisclosureTriangleLastValue(_ control: OpaquePointer?, _ value: I
     guard case .disclosureTriangle = found.control.kind else { return Int16(ControlDataTag.notSupported) }
     found.settings[ControlDataTag.lastValue] = withUnsafeBytes(of: value) { Array($0) }
     return Int16(noError)
+}
+
+/// HIDisclosureTriangleSetDisplaysTitle: whether the title is drawn.
+@c(HIDisclosureTriangleSetDisplaysTitle)
+public func setDisclosureTriangleDisplaysTitle(_ control: OpaquePointer?, _ displays: UInt8) -> Int32 {
+    with(control) { found in
+        guard case .disclosureTriangle = found.control.kind else { return parameterError }
+        found.displaysTitle = displays != 0
+        redrawControlText(found)
+        return noError
+    }
+}
+
+@c(HIDisclosureTriangleGetDisplaysTitle)
+public func getDisclosureTriangleDisplaysTitle(_ control: OpaquePointer?) -> UInt8 {
+    guard let found = model(control), case .disclosureTriangle = found.control.kind else { return 0 }
+    return found.displaysTitle ? 1 : 0
 }
 
 @c(SetControlData)

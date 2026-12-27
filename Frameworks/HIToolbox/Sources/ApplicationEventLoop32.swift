@@ -44,8 +44,9 @@ enum StandardApplicationHandler {
     /// Installed once, on the application target. It lets every other
     /// handler answer first, so it acts only on what they leave: a Quit
     /// command asks the application to quit, and that request, left
-    /// alone too, ends the application's event loop; a mouse down in the
-    /// menu bar tracks the menus.
+    /// alone too, ends the application's event loop; the Window menu's
+    /// commands are carried out; a mouse down in the menu bar tracks the
+    /// menus.
     static let install: Void = {
         let types: Set<GraphiteEvents.EventType> = [GraphiteEvents.EventType(eventClass: "cmds", kind: 1),
                                                     CommandEvent.applicationQuit, WindowClick.mouseDown]
@@ -63,6 +64,7 @@ enum StandardApplicationHandler {
                 chooseFromMenuBar(at: location)
                 return .handled
             }
+            if performWindowCommand(reference.event) { return .handled }
             guard CommandEvent.commandID(of: reference.event) == CommandEvent.quit else { return result }
             let request = EventReference(CarbonEvent(type: CommandEvent.applicationQuit, time: currentEventTime()))
             return EventDispatchTarget.application.send(request)

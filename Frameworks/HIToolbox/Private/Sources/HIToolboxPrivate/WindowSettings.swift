@@ -55,6 +55,10 @@ public struct WindowSettings {
     /// HIWindowSetBackingLocation's preference.
     public var backingLocation = WindowBackingLocation.default
     public var contentBorder = ContentBorder()
+    /// SetThemeWindowBackground's brush, nil if none was set.
+    public var themeBrush: Int16?
+    /// SetWindowDockTileMenu's menu, retained by the C interface.
+    public var dockTileMenu: UInt = 0
     /// SetWindowPic's PicHandle, which the window doesn't own.
     public var picture: UInt = 0
 

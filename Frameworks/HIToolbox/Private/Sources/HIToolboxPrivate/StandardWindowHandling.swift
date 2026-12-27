@@ -26,6 +26,8 @@ public enum WindowClick {
     public static let content = EventType(eventClass: "wind", kind: 37)
     /// kEventWindowClickToolbarButtonRgn.
     public static let toolbarButton = EventType(eventClass: "wind", kind: 41)
+    /// kEventWindowGetDockTileMenu.
+    public static let getDockTileMenu = EventType(eventClass: "wind", kind: 90)
     /// kEventWindowHandleContentClick.
     public static let handleContent = EventType(eventClass: "wind", kind: 85)
     /// kEventWindowCollapse.

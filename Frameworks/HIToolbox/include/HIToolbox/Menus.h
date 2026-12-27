@@ -1349,6 +1349,9 @@ extern void DisposeMCInfo(MCTableHandle menuCTbl);
 /// Does nothing: menus have no color tables.
 extern void SetMCEntries(short numEntries, MCTablePtr menuCEntries);
 
+/// Copies an array of the menus a menu is a submenu of, or NULL for none.
+extern OSStatus HIMenuCopyParents(MenuRef inMenu, CFArrayRef *outParents);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

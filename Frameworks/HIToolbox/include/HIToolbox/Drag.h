@@ -507,6 +507,18 @@ extern OSErr DragPostScroll(DragRef theDrag);
 /// After part of a highlighted window was redrawn.
 extern OSErr UpdateDragHilite(DragRef theDrag, RgnHandle updateRgn);
 
+/// Says which standard place a drop landed in.
+extern OSStatus SetStandardDropLocation(DragRef theDrag, StandardDropLocation dropLocation);
+
+/// Gets the standard place a drop landed in, unknown until it is set.
+extern OSStatus GetStandardDropLocation(DragRef theDrag, StandardDropLocation *outDropLocation);
+
+/// Zooms an outline from one rectangle to another; the outline isn't drawn.
+extern OSErr ZoomRects(const Rect *fromRect, const Rect *toRect, SInt16 zoomSteps, ZoomAcceleration acceleration);
+
+/// Zooms a region's outline by a distance; the outline isn't drawn.
+extern OSErr ZoomRegion(RgnHandle region, Point zoomDistance, SInt16 zoomSteps, ZoomAcceleration acceleration);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

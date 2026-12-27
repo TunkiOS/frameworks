@@ -443,6 +443,7 @@ private func finish(_ result: (selection: MenuSelection, choice: MenuSelection))
 /// over the item's number, 0 for none.
 @c(MenuSelect)
 public func menuSelect(_ start: HIToolboxHeaders.Point) -> Int32 {
+    updateWindowMenus()
     let from = GraphiteCore.Point(v: start.v, h: start.h)
     guard MenuList.shared.bar.isShown, let display = MenuDisplay.onMainScreen() else {
         MenuList.shared.lastChoice = .none
@@ -466,6 +467,7 @@ public func popUpMenuSelect(_ menu: OpaquePointer?, _ top: Int16, _ left: Int16,
 /// Shows a menu with an item's corner at a global point and tracks it
 /// until the button comes up, as PopUpMenuSelect and a pop-up button do.
 func popUp(_ menu: GraphiteMenus.Menu, at corner: GraphiteCore.Point, item: Int) -> MenuSelection {
+    updateWindowMenus()
     guard let display = MenuDisplay.onMainScreen() else {
         MenuList.shared.lastChoice = .none
         return .none
@@ -978,12 +980,14 @@ public func getMenuItemCommandID(_ menu: OpaquePointer?, _ number: UInt16, _ out
 
 @c(CountMenuItemsWithCommandID)
 public func countMenuItemsWithCommandID(_ menu: OpaquePointer?, _ commandID: UInt32) -> UInt {
-    UInt(MenuList.shared.items(withCommandID: commandID, from: model(menu)).count)
+    updateWindowMenus()
+    return UInt(MenuList.shared.items(withCommandID: commandID, from: model(menu)).count)
 }
 
 @c(GetIndMenuItemWithCommandID)
 public func getIndMenuItemWithCommandID(_ menu: OpaquePointer?, _ commandID: UInt32, _ occurrence: UInt32,
                                         _ outMenu: UnsafeMutablePointer<OpaquePointer?>?, _ outIndex: UnsafeMutablePointer<UInt16>?) -> Int32 {
+    updateWindowMenus()
     if menu != nil && model(menu) == nil { return MenuStatus.menuInvalid }
     let found = MenuList.shared.items(withCommandID: commandID, from: model(menu))
     // The occurrences count from 1; 0 is taken for the first.

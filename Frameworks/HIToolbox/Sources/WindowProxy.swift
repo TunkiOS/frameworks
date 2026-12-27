@@ -3,12 +3,16 @@
 // GraphiteWindows' region drag.
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import GraphiteCore
+import GraphiteEvents
+import GraphiteMenus
 import GraphiteWindows
 import HIToolboxPrivate
 import HIToolboxHeaders
 
 private let noError: Int32 = 0
 private let parameterError: Int32 = -50
+/// userCanceledErr.
+private let userCanceled: Int32 = -128
 
 private func with(_ window: OpaquePointer?, _ body: (WindowModel) -> Int32) -> Int32 {
     guard let found = windowModel(window) else { return WindowStatus.invalidWindow }
@@ -130,10 +134,36 @@ public func trackWindowProxyDrag(_ window: OpaquePointer?, _ start: HIToolboxHea
 /// A Command-press in the title bar of a window with a proxy.
 @c(IsWindowPathSelectClick)
 public func isWindowPathSelectClick(_ window: OpaquePointer?, _ event: UnsafePointer<EventRecord>?) -> UInt8 {
-    guard let found = windowModel(window), let event, found.proxy.exists,
-          event.pointee.what == 1, event.pointee.modifiers & 0x0100 != 0 else { return 0 }
+    guard let found = windowModel(window), let event, event.pointee.what == 1 else { return 0 }
     let location = GraphiteCore.Point(v: event.pointee.where.v, h: event.pointee.where.h)
-    return found.window.region(.titleBar).contains(location) ? 1 : 0
+    return found.isPathSelect(at: location, modifiers: UInt32(event.pointee.modifiers)) ? 1 : 0
+}
+
+/// IsWindowPathSelectEvent: the same of any event with a mouse location and
+/// modifier keys.
+@c(IsWindowPathSelectEvent)
+public func isWindowPathSelectEvent(_ window: OpaquePointer?, _ event: OpaquePointer?) -> UInt8 {
+    guard let found = windowModel(window), let event = reference(event)?.event, let location = MouseFollowing.location(of: event),
+          let bytes = event.parameter("kmod")?.bytes, bytes.count == 4 else { return 0 }
+    let modifiers = bytes.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
+    return found.isPathSelect(at: location, modifiers: modifiers) ? 1 : 0
+}
+
+/// WindowPathSelect: pops the program's menu up under the title. The
+/// window's own menu, of the folders its file is in, isn't made: asked for,
+/// it is as if the user chose nothing.
+@c(WindowPathSelect)
+public func windowPathSelect(_ window: OpaquePointer?, _ menu: OpaquePointer?, _ output: UnsafeMutablePointer<Int32>?) -> Int32 {
+    with(window) { found in
+        output?.pointee = 0
+        if menu == nil, !found.proxy.exists { return WindowStatus.noProxy }
+        guard let menu = menuModel(menu) else { return menu == nil ? userCanceled : MenuStatus.menuInvalid }
+        let title = found.window.region(.titleBar).bounds
+        let choice = popUp(menu.menu, at: GraphiteCore.Point(v: title.bottom, h: title.left), item: 1)
+        guard choice.itemIndex != 0 else { return userCanceled }
+        output?.pointee = MenuList.packed(choice)
+        return noError
+    }
 }
 
 // MARK: Dragging a region

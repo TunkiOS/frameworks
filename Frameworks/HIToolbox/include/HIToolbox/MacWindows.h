@@ -2072,6 +2072,30 @@ extern OSStatus ScrollWindowRegion(WindowRef inWindow, RgnHandle inScrollRgn, SI
 /// Adds a reference to a window, as RetainWindow does.
 extern OSStatus CloneWindow(WindowRef window);
 
+/// Makes a window of a class with the attributes a list ended by 0 numbers.
+extern OSStatus HIWindowCreate(WindowClass inClass, const int *inAttributes, const WindowDefSpec *inDefSpec, HICoordinateSpace inSpace, const HIRect *inBounds, WindowRef *outWindow);
+
+/// Gets the brush a window's background was set to.
+extern OSStatus HIWindowGetThemeBackground(WindowRef inWindow, ThemeBrush *outThemeBrush);
+
+/// Sets the menu of a window's Dock tile, or with NULL takes it away.
+extern OSStatus SetWindowDockTileMenu(WindowRef inWindow, MenuRef inMenu);
+
+/// The menu of a window's Dock tile, or NULL.
+extern MenuRef GetWindowDockTileMenu(WindowRef inWindow);
+
+/// Updates the Dock tile of a collapsed window.
+extern OSStatus UpdateCollapsedWindowDockTile(WindowRef inWindow);
+
+/// Whether an event is a Command-press in the title of a window with a proxy.
+extern Boolean IsWindowPathSelectEvent(WindowRef window, EventRef inEvent);
+
+/// Pops a menu up under a window's title and tracks it.
+extern OSStatus WindowPathSelect(WindowRef window, MenuRef menu, SInt32 *outMenuResult);
+
+/// Makes a Window menu that lists the program's windows.
+extern OSStatus CreateStandardWindowMenu(OptionBits inOptions, MenuRef *outMenu);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

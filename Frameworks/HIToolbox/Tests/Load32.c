@@ -357,6 +357,24 @@ static void PaneDraw(ControlRef control, ControlPartCode part) {
     paneDraws++;
 }
 
+/// The notification request whose response was called.
+static NMRecPtr notified;
+
+static void NoteNotified(NMRecPtr request) { notified = request; }
+
+/// The commands a sheet's target was sent, and how many.
+static UInt32 sheetCommand;
+static int sheetCommands;
+
+static OSStatus SheetClosed(EventHandlerCallRef call, EventRef event, void *context) {
+    HICommand command;
+    memset(&command, 0, sizeof command);
+    GetEventParameter(event, kEventParamDirectObject, typeHICommand, NULL, sizeof command, NULL, &command);
+    sheetCommand = command.commandID;
+    sheetCommands++;
+    return 0;
+}
+
 static int paneIdles, paneActivations, paneFocusCalls;
 static ControlFocusPart paneFocusAsked;
 static SInt16 paneCharacter;
@@ -2344,6 +2362,11 @@ int main(int argc, char **argv) {
             || showLast != 1 || SetDisclosureTriangleLastValue(showLittle, 1) != -30581
             || GetControlKind(showDisclosure, &showKind) != noError || showKind.kind != kControlKindDisclosureTriangle) {
             printf("CreateDisclosureTriangleControl: the triangle is wrong\n");
+            failures++;
+        }
+        if (HIDisclosureTriangleGetDisplaysTitle(showDisclosure) || HIDisclosureTriangleSetDisplaysTitle(showDisclosure, 1) != noError
+            || !HIDisclosureTriangleGetDisplaysTitle(showDisclosure) || HIDisclosureTriangleSetDisplaysTitle(showLittle, 1) == noError) {
+            printf("HIDisclosureTriangleSetDisplaysTitle: not kept\n");
             failures++;
         }
         DrawControls(showWindow);
@@ -5691,6 +5714,255 @@ int main(int argc, char **argv) {
         }
         DisposeMenu(kept);
         DisposeMenu(under);
+    }
+    {
+        // Windows made by attribute numbers, the Dock's menus, and the rest
+        // of what is kept of the application.
+        const int bits[] = { kHIWindowBitCloseBox, kHIWindowBitCollapseBox, 0 };
+        HIRect frame = { { 120, 140 }, { 200, 100 } };
+        WindowRef numbered = NULL;
+        Rect numberedBounds = {0};
+        if (HIWindowCreate(kDocumentWindowClass, bits, NULL, kHICoordSpaceScreenPixel, &frame, &numbered) != noError || numbered == NULL
+            || GetWindowBounds(numbered, kWindowContentRgn, &numberedBounds) != noError || numberedBounds.left != 120
+            || numberedBounds.top != 140 || numberedBounds.right != 320 || numberedBounds.bottom != 240
+            || !HIWindowTestAttribute(numbered, kHIWindowBitCloseBox) || HIWindowTestAttribute(numbered, kHIWindowBitResizable)) {
+            printf("HIWindowCreate: no such window\n");
+            failures++;
+        }
+        if (HIWindowCreate(kDocumentWindowClass, bits, NULL, kHICoordSpaceWindow, &frame, &numbered) == noError) {
+            printf("HIWindowCreate: took window coordinates\n");
+            failures++;
+        }
+        ThemeBrush brush = 0;
+        if (HIWindowGetThemeBackground(numbered, &brush) == noError
+            || SetThemeWindowBackground(numbered, kThemeBrushDialogBackgroundActive, 0) != noError
+            || HIWindowGetThemeBackground(numbered, &brush) != noError || brush != kThemeBrushDialogBackgroundActive) {
+            printf("HIWindowGetThemeBackground: %d\n", brush);
+            failures++;
+        }
+        MenuRef dock = NewMenu(170, (ConstStr255Param)"\004Dock");
+        EventRef dockEvent = NULL;
+        MenuRef answered = NULL;
+        ItemCount dockOwners = GetMenuRetainCount(dock);
+        SetWindowDockTileMenu(numbered, dock);
+        CreateEvent(NULL, kEventClassWindow, kEventWindowGetDockTileMenu, 0, 0, &dockEvent);
+        SetEventParameter(dockEvent, kEventParamDirectObject, typeWindowRef, sizeof numbered, &numbered);
+        if (GetWindowDockTileMenu(numbered) != dock || GetMenuRetainCount(dock) != dockOwners + 1
+            || SendEventToEventTarget(dockEvent, GetWindowEventTarget(numbered)) != noError
+            || GetEventParameter(dockEvent, kEventParamMenuRef, typeMenuRef, NULL, sizeof answered, NULL, &answered) != noError
+            || answered != dock) {
+            printf("SetWindowDockTileMenu: retained %d, answered %p\n", (int)GetMenuRetainCount(dock), (void *)answered);
+            failures++;
+        }
+        ReleaseEvent(dockEvent);
+        if (GetApplicationDockTileMenu() != NULL || SetApplicationDockTileMenu(dock) != noError || GetApplicationDockTileMenu() != dock
+            || SetApplicationDockTileMenu(NULL) != noError || GetApplicationDockTileMenu() != NULL) {
+            printf("SetApplicationDockTileMenu: not kept\n");
+            failures++;
+        }
+        if (UpdateCollapsedWindowDockTile(numbered) == noError) {
+            printf("UpdateCollapsedWindowDockTile: a tile for a window that isn't collapsed\n");
+            failures++;
+        }
+        SInt32 path = 1;
+        if (WindowPathSelect(numbered, NULL, &path) != -5602 || path != 0) {
+            printf("WindowPathSelect: no proxy, %d\n", (int)path);
+            failures++;
+        }
+        BeginAppModalStateForWindow(numbered);
+        if (HIApplicationGetFocus(1) != numbered || HIApplicationGetFocus(0) != GetUserFocusWindow()) {
+            printf("HIApplicationGetFocus: not the modal window\n");
+            failures++;
+        }
+        EndAppModalStateForWindow(numbered);
+        DisposeWindow(numbered);
+        if (GetMenuRetainCount(dock) != dockOwners) {
+            printf("DisposeWindow: Dock menu retained %d\n", (int)GetMenuRetainCount(dock));
+            failures++;
+        }
+        MenuRef over = NewMenu(171, (ConstStr255Param)"\004Over");
+        CFArrayRef parents = NULL;
+        AppendMenuItemText(over, (ConstStr255Param)"\004Dock");
+        SetMenuItemHierarchicalMenu(over, 1, dock);
+        if (HIMenuCopyParents(over, &parents) != noError || parents != NULL || HIMenuCopyParents(dock, &parents) != noError
+            || parents == NULL || CFArrayGetCount(parents) != 1 || CFArrayGetValueAtIndex(parents, 0) != (const void *)over) {
+            printf("HIMenuCopyParents: not the one parent\n");
+            failures++;
+        }
+        if (parents != NULL) CFRelease(parents);
+        DisposeMenu(over);
+        DisposeMenu(dock);
+        MenuRef help = NULL, helpAgain = NULL;
+        MenuItemIndex firstHelp = 0;
+        if (HMGetHelpMenu(&help, &firstHelp) != noError || help == NULL || firstHelp != 1 || GetMenuID(help) != kHMHelpMenuID
+            || GetMenuHandle(kHMHelpMenuID) != help || HMGetHelpMenu(&helpAgain, NULL) != noError || helpAgain != help) {
+            printf("HMGetHelpMenu: first item %d\n", firstHelp);
+            failures++;
+        }
+        DeleteMenu(kHMHelpMenuID);
+        DragRef dropped = NULL;
+        StandardDropLocation place = 0;
+        NewDrag(&dropped);
+        if (GetStandardDropLocation(dropped, &place) != noError || place != kDragStandardDropLocationUnknown
+            || SetStandardDropLocation(dropped, kDragStandardDropLocationTrash) != noError
+            || GetStandardDropLocation(dropped, &place) != noError || place != kDragStandardDropLocationTrash) {
+            printf("SetStandardDropLocation: %x\n", (unsigned)place);
+            failures++;
+        }
+        DisposeDrag(dropped);
+        Rect small = { 0, 0, 10, 10 };
+        if (GetStandardDropLocation(dropped, &place) == noError || HIGetScaleFactor() != 1 || GetApplicationScript() != 0
+            || ZoomRects(&small, &numberedBounds, 8, kZoomNoAcceleration) != 0 || ZoomRects(NULL, &small, 8, kZoomNoAcceleration) == 0) {
+            printf("HIGetScaleFactor and the calls beside it: wrong answers\n");
+            failures++;
+        }
+        KeyScript(0);
+    }
+    {
+        // Standard sheets: closed by a key and by a call, each telling the
+        // parent's target.
+        Rect overBounds = { 80, 80, 380, 580 };
+        WindowRef over = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &overBounds, &over);
+        ShowWindow(over);
+        EventTypeSpec commands = { kEventClassCommand, kEventCommandProcess };
+        InstallEventHandler(GetWindowEventTarget(over), NewEventHandlerUPP(SheetClosed), 1, &commands, NULL, NULL);
+        AlertStdCFStringAlertParamRec asked;
+        GetStandardAlertDefaultParams(&asked, kStdCFStringAlertVersionOne);
+        asked.cancelText = (CFStringRef)kAlertDefaultCancelText;
+        asked.cancelButton = kAlertStdAlertCancelButton;
+        DialogRef ask = NULL;
+        ControlRef cancel = NULL;
+        UInt32 cancelCommand = 0;
+        WindowClass askClass = 0;
+        OSStatus askMade = CreateStandardSheet(kAlertCautionAlert, CFSTR("Save?"), CFSTR("Changes are lost."), &asked,
+                                               GetWindowEventTarget(over), &ask);
+        if (askMade != noError || ask == NULL || IsWindowVisible(GetDialogWindow(ask))
+            || GetWindowClass(GetDialogWindow(ask), &askClass) != noError || askClass != kSheetWindowClass
+            || GetDialogItemAsControl(ask, kAlertStdAlertCancelButton, &cancel) != 0
+            || GetControlCommandID(cancel, &cancelCommand) != noError || cancelCommand != kHICommandCancel) {
+            printf("CreateStandardSheet: %d, class %d, cancel's command %x\n", (int)askMade, (int)askClass, (unsigned)cancelCommand);
+            failures++;
+        }
+        OSStatus askShown = ShowSheetWindow(GetDialogWindow(ask), over);
+        EventRef escape = NULL;
+        char escapeCharacter = 0x1B;
+        CreateEvent(NULL, kEventClassKeyboard, kEventRawKeyDown, 0, 0, &escape);
+        SetEventParameter(escape, kEventParamKeyMacCharCodes, 'TEXT', 1, &escapeCharacter);
+        SendEventToEventTarget(escape, GetUserFocusEventTarget());
+        ReleaseEvent(escape);
+        if (askShown != noError || sheetCommands != 1 || sheetCommand != kHICommandCancel || GetDialogFromWindow((WindowRef)ask) != NULL) {
+            printf("CreateStandardSheet: shown %d, Escape sent %d commands, %x last\n", (int)askShown, sheetCommands, (unsigned)sheetCommand);
+            failures++;
+        }
+        // One to be used again, closed with a command and without.
+        asked.flags = kStdAlertDoNotDisposeSheet;
+        CreateStandardSheet(kAlertNoteAlert, CFSTR("Again?"), NULL, &asked, GetWindowEventTarget(over), &ask);
+        ShowSheetWindow(GetDialogWindow(ask), over);
+        OSStatus againClosed = CloseStandardSheet(ask, kHICommandOther);
+        if (againClosed != noError || sheetCommands != 2 || sheetCommand != kHICommandOther
+            || GetDialogFromWindow((WindowRef)ask) != ask || IsWindowVisible(GetDialogWindow(ask))
+            || ShowSheetWindow(GetDialogWindow(ask), over) != noError || CloseStandardSheet(ask, 0) != noError || sheetCommands != 2
+            || CloseStandardSheet((DialogRef)over, 0) == noError) {
+            printf("CloseStandardSheet: %d, %d commands, %x last\n", (int)againClosed, sheetCommands, (unsigned)sheetCommand);
+            failures++;
+        }
+        // Its message made longer, it grows and its buttons move down.
+        Str255 longer;
+        longer[0] = 250;
+        for (int at = 1; at <= 250; at++) longer[at] = at % 6 ? 'w' : ' ';
+        DialogItemType itemKind;
+        Handle itemHandle = NULL;
+        Rect okBefore = {0}, okAfter = {0}, askBefore = {0}, askAfter = {0};
+        GetDialogItem(ask, 1, &itemKind, &itemHandle, &okBefore);
+        GetWindowBounds(GetDialogWindow(ask), kWindowContentRgn, &askBefore);
+        GetDialogItem(ask, 4, &itemKind, &itemHandle, &okAfter);
+        SetDialogItemText(itemHandle, longer);
+        OSErr sized = AutoSizeDialog(ask);
+        GetDialogItem(ask, 1, &itemKind, &itemHandle, &okAfter);
+        GetWindowBounds(GetDialogWindow(ask), kWindowContentRgn, &askAfter);
+        if (sized != 0 || okAfter.top <= okBefore.top || okAfter.top - okBefore.top != askAfter.bottom - askBefore.bottom
+            || AutoSizeDialog((DialogRef)over) == 0) {
+            printf("AutoSizeDialog: %d, button from %d to %d, dialog from %d to %d\n", sized, okBefore.top, okAfter.top,
+                   askBefore.bottom, askAfter.bottom);
+            failures++;
+        }
+        DisposeDialog(ask);
+        SetDialogFont(4);
+        CreateStandardAlert(kAlertNoteAlert, CFSTR("Font"), NULL, NULL, &ask);
+        SetDialogFont(0);
+        if (GetPortTextFont(GetDialogPort(ask)) != 4) {
+            printf("SetDialogFont: port's font %d\n", GetPortTextFont(GetDialogPort(ask)));
+            failures++;
+        }
+        DisposeDialog(ask);
+        DisposeWindow(over);
+    }
+    {
+        // The standard Window menu: the windows that ask to be in it, and its
+        // commands.
+        Rect firstBounds = { 60, 60, 160, 260 }, secondBounds = { 90, 90, 190, 290 };
+        WindowRef first = NULL, second = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowInWindowMenuAttribute, &firstBounds, &first);
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowInWindowMenuAttribute, &secondBounds, &second);
+        SetWindowTitleWithCFString(first, CFSTR("AAA"));
+        SetWindowTitleWithCFString(second, CFSTR("BBB"));
+        ShowWindow(first);
+        ShowWindow(second);
+        SelectWindow(second);
+        InstallStandardEventHandler(GetApplicationEventTarget());
+        MenuRef windowMenu = NULL, foundMenu = NULL;
+        MenuItemIndex listStart = 0, listEnd = 0, firstListed = 0;
+        OSStatus menuMade = CreateStandardWindowMenu(0, &windowMenu);
+        GetIndMenuItemWithCommandID(windowMenu, kHICommandWindowListSeparator, 1, &foundMenu, &listStart);
+        GetIndMenuItemWithCommandID(windowMenu, kHICommandWindowListTerminator, 1, &foundMenu, &listEnd);
+        WindowRef listed = NULL;
+        for (MenuItemIndex at = listStart + 1; at < listEnd; at++) {
+            if (GetMenuItemProperty(windowMenu, at, kHIWindowMenuCreator, kHIWindowMenuWindowTag, sizeof listed, NULL, &listed) == noError
+                && listed == first) firstListed = at;
+        }
+        if (menuMade != noError || CountMenuItemsWithCommandID(windowMenu, kHICommandMinimizeWindow) != 1 || listStart == 0
+            || listEnd <= listStart + 2 || firstListed == 0) {
+            printf("CreateStandardWindowMenu: %d, list from %d to %d, a window at %d\n", (int)menuMade, listStart, listEnd, firstListed);
+            failures++;
+        }
+        HICommand chosen;
+        memset(&chosen, 0, sizeof chosen);
+        chosen.attributes = kHICommandFromMenu;
+        chosen.commandID = kHICommandSelectWindow;
+        chosen.menu.menuRef = windowMenu;
+        chosen.menu.menuItemIndex = firstListed;
+        EventRef choose = NULL;
+        CreateEvent(NULL, kEventClassCommand, kEventCommandProcess, 0, 0, &choose);
+        SetEventParameter(choose, kEventParamDirectObject, typeHICommand, sizeof chosen, &chosen);
+        OSStatus selected = SendEventToEventTarget(choose, GetUserFocusEventTarget());
+        Boolean isFirstActive = ActiveNonFloatingWindow() == first;
+        chosen.attributes = 0;
+        chosen.commandID = kHICommandMinimizeWindow;
+        SetEventParameter(choose, kEventParamDirectObject, typeHICommand, sizeof chosen, &chosen);
+        OSStatus minimized = SendEventToEventTarget(choose, GetUserFocusEventTarget());
+        ReleaseEvent(choose);
+        if (selected != noError || !isFirstActive || minimized != noError || !IsWindowCollapsed(first)) {
+            printf("CreateStandardWindowMenu: selecting %d, active %d, minimizing %d, collapsed %d\n", (int)selected, isFirstActive,
+                   (int)minimized, IsWindowCollapsed(first));
+            failures++;
+        }
+        DisposeWindow(first);
+        DisposeWindow(second);
+        DisposeMenu(windowMenu);
+        // A notification's response comes from the event loop.
+        NMRec request;
+        memset(&request, 0, sizeof request);
+        OSErr untyped = NMInstall(&request);
+        request.qType = 8;
+        request.nmResp = NewNMUPP(NoteNotified);
+        OSErr installed = NMInstall(&request);
+        Boolean early = notified != NULL;
+        RunCurrentEventLoop(0.05);
+        if (untyped == 0 || installed != 0 || early || notified != &request || NMRemove(&request) != 0 || NMRemove(&request) == 0) {
+            printf("NMInstall: %d without a type, then %d; early %d, told %d\n", untyped, installed, early, notified == &request);
+            failures++;
+        }
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
