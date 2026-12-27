@@ -36,9 +36,10 @@ enum Windows {
         forgetDialog(ofWindow: address)
         disposeControls(ofWindow: address)
         WindowGroupList.shared.forgetWindow(address)
+        forgetDockTile(ofWindow: address)
         disposeContentPattern(of: model)
         ToolbarRegistry.shared.forget(window: address)
-        for reference in [model.alternateTitle, model.toolbar, model.settings.dockTileMenu] where reference != 0 { release(reference) }
+        for reference in [model.alternateTitle, model.toolbar, model.toolbarView, model.settings.dockTileMenu] where reference != 0 { release(reference) }
     }
 
     /// A new window with its object, in front of the others of its layer.
