@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <AppKit/NSCell.h>
+#import <AppKit/NSPasteboard.h>
 @class NSColorSpace, NSImage, NSBundle;
 @class NSAppearance;
 typedef NSString * NSColorName NS_SWIFT_BRIDGED_TYPEDEF;

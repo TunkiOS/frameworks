@@ -1,5 +1,6 @@
 // Written by Scripts/appkit-placeholders.py from the SDK's declarations.
 // The types that the placeholders, and the hand-written headers that name them, need.
+#include <float.h>
 #import <Foundation/Foundation.h>
 #import <ApplicationServices/ApplicationServices.h>
 #import <CoreData/NSAttributeDescription.h>
@@ -464,7 +465,7 @@ enum __attribute__((enum_extensibility(open))) NSDisplayGamut : NSInteger;
 typedef enum NSDisplayGamut NSDisplayGamut;
 
 enum NSDisplayGamut : NSInteger {
- NSDisplayGamutSRGB = 1,
+ NSDisplayGamutSRGB __attribute__((swift_name("sRGB"))) = 1,
  NSDisplayGamutP3
 };
 
@@ -483,7 +484,7 @@ typedef NSString *NSAccessibilityAttributeName __attribute__((swift_wrapper(enum
 typedef NSString *NSAccessibilityParameterizedAttributeName __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.ParameterizedAttribute")));
 typedef NSString *NSAccessibilityAnnotationAttributeKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.AnnotationAttributeKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibility.AnnotationPosition"))) NSAccessibilityAnnotationPosition : NSInteger;
-typedef enum NSAccessibilityAnnotationPosition NSAccessibilityAnnotationPosition __attribute__((swift_name("NSAccessibility.AnnotationPosition")));
+typedef enum NSAccessibilityAnnotationPosition NSAccessibilityAnnotationPosition;
 enum __attribute__((swift_name("NSAccessibility.AnnotationPosition"))) NSAccessibilityAnnotationPosition : NSInteger {
  NSAccessibilityAnnotationPositionFullRange ,
  NSAccessibilityAnnotationPositionStart ,
@@ -492,7 +493,7 @@ enum __attribute__((swift_name("NSAccessibility.AnnotationPosition"))) NSAccessi
 
 typedef NSString *NSAccessibilityFontAttributeKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.FontAttributeKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibility.Orientation"))) NSAccessibilityOrientation : NSInteger;
-typedef enum NSAccessibilityOrientation NSAccessibilityOrientation __attribute__((swift_name("NSAccessibility.Orientation")));
+typedef enum NSAccessibilityOrientation NSAccessibilityOrientation;
 enum __attribute__((swift_name("NSAccessibility.Orientation"))) NSAccessibilityOrientation : NSInteger {
  NSAccessibilityOrientationUnknown = 0,
  NSAccessibilityOrientationVertical = 1,
@@ -502,7 +503,7 @@ enum __attribute__((swift_name("NSAccessibility.Orientation"))) NSAccessibilityO
 typedef NSString *NSAccessibilityOrientationValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.OrientationValue")));
 typedef NSString *NSAccessibilitySortDirectionValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.SortDirectionValue")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibility.SortDirection"))) NSAccessibilitySortDirection : NSInteger;
-typedef enum NSAccessibilitySortDirection NSAccessibilitySortDirection __attribute__((swift_name("NSAccessibility.SortDirection")));
+typedef enum NSAccessibilitySortDirection NSAccessibilitySortDirection;
 enum __attribute__((swift_name("NSAccessibility.SortDirection"))) NSAccessibilitySortDirection : NSInteger {
  NSAccessibilitySortDirectionUnknown = 0,
  NSAccessibilitySortDirectionAscending = 1,
@@ -511,7 +512,7 @@ enum __attribute__((swift_name("NSAccessibility.SortDirection"))) NSAccessibilit
 
 typedef NSString *NSAccessibilityRulerMarkerTypeValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.RulerMarkerTypeValue")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibility.RulerMarkerType"))) NSAccessibilityRulerMarkerType : NSInteger;
-typedef enum NSAccessibilityRulerMarkerType NSAccessibilityRulerMarkerType __attribute__((swift_name("NSAccessibility.RulerMarkerType")));
+typedef enum NSAccessibilityRulerMarkerType NSAccessibilityRulerMarkerType;
 enum __attribute__((swift_name("NSAccessibility.RulerMarkerType"))) NSAccessibilityRulerMarkerType : NSInteger {
  NSAccessibilityRulerMarkerTypeUnknown = 0,
  NSAccessibilityRulerMarkerTypeTabStopLeft = 1,
@@ -525,7 +526,7 @@ enum __attribute__((swift_name("NSAccessibility.RulerMarkerType"))) NSAccessibil
 
 typedef NSString *NSAccessibilityRulerUnitValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.RulerUnitValue")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibility.Units"))) NSAccessibilityUnits : NSInteger;
-typedef enum NSAccessibilityUnits NSAccessibilityUnits __attribute__((swift_name("NSAccessibility.Units")));
+typedef enum NSAccessibilityUnits NSAccessibilityUnits;
 enum __attribute__((swift_name("NSAccessibility.Units"))) NSAccessibilityUnits : NSInteger {
  NSAccessibilityUnitsUnknown = 0,
  NSAccessibilityUnitsInches = 1,
@@ -563,14 +564,14 @@ enum {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibilityCustomRotor.SearchDirection"))) NSAccessibilityCustomRotorSearchDirection : NSInteger;
-typedef enum NSAccessibilityCustomRotorSearchDirection NSAccessibilityCustomRotorSearchDirection __attribute__((swift_name("NSAccessibilityCustomRotor.SearchDirection")));
+typedef enum NSAccessibilityCustomRotorSearchDirection NSAccessibilityCustomRotorSearchDirection;
 enum __attribute__((swift_name("NSAccessibilityCustomRotor.SearchDirection"))) NSAccessibilityCustomRotorSearchDirection : NSInteger {
  NSAccessibilityCustomRotorSearchDirectionPrevious ,
  NSAccessibilityCustomRotorSearchDirectionNext
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibilityCustomRotor.RotorType"))) NSAccessibilityCustomRotorType : NSInteger;
-typedef enum NSAccessibilityCustomRotorType NSAccessibilityCustomRotorType __attribute__((swift_name("NSAccessibilityCustomRotor.RotorType")));
+typedef enum NSAccessibilityCustomRotorType NSAccessibilityCustomRotorType;
 enum __attribute__((swift_name("NSAccessibilityCustomRotor.RotorType"))) NSAccessibilityCustomRotorType : NSInteger {
  NSAccessibilityCustomRotorTypeCustom = 0,
  NSAccessibilityCustomRotorTypeAny = 1,
@@ -597,7 +598,7 @@ enum __attribute__((swift_name("NSAccessibilityCustomRotor.RotorType"))) NSAcces
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWorkspace.IconCreationOptions"))) NSWorkspaceIconCreationOptions : NSUInteger;
-typedef enum NSWorkspaceIconCreationOptions NSWorkspaceIconCreationOptions __attribute__((swift_name("NSWorkspace.IconCreationOptions")));
+typedef enum NSWorkspaceIconCreationOptions NSWorkspaceIconCreationOptions;
 enum __attribute__((swift_name("NSWorkspace.IconCreationOptions"))) NSWorkspaceIconCreationOptions : NSUInteger {
  NSExcludeQuickDrawElementsIconCreationOption = 1 << 1,
  NSExclude10_4ElementsIconCreationOption = 1 << 2
@@ -605,7 +606,7 @@ enum __attribute__((swift_name("NSWorkspace.IconCreationOptions"))) NSWorkspaceI
 
 typedef NSString *NSWorkspaceDesktopImageOptionKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSWorkspace.DesktopImageOptionKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWorkspace.AuthorizationType"))) NSWorkspaceAuthorizationType : NSInteger;
-typedef enum NSWorkspaceAuthorizationType NSWorkspaceAuthorizationType __attribute__((swift_name("NSWorkspace.AuthorizationType")));
+typedef enum NSWorkspaceAuthorizationType NSWorkspaceAuthorizationType;
 enum __attribute__((swift_name("NSWorkspace.AuthorizationType"))) NSWorkspaceAuthorizationType : NSInteger {
  NSWorkspaceAuthorizationTypeCreateSymbolicLink ,
  NSWorkspaceAuthorizationTypeSetAttributes ,
@@ -614,7 +615,7 @@ enum __attribute__((swift_name("NSWorkspace.AuthorizationType"))) NSWorkspaceAut
 
 typedef NSString *NSWorkspaceFileOperationName __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSWorkspace.FileOperationName")));
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWorkspace.LaunchOptions"))) NSWorkspaceLaunchOptions : NSUInteger;
-typedef enum NSWorkspaceLaunchOptions NSWorkspaceLaunchOptions __attribute__((swift_name("NSWorkspace.LaunchOptions")));
+typedef enum NSWorkspaceLaunchOptions NSWorkspaceLaunchOptions;
 enum __attribute__((swift_name("NSWorkspace.LaunchOptions"))) NSWorkspaceLaunchOptions : NSUInteger {
  NSWorkspaceLaunchAndPrint = 2,
  NSWorkspaceLaunchWithErrorPresentation = 64,
@@ -632,7 +633,7 @@ enum __attribute__((swift_name("NSWorkspace.LaunchOptions"))) NSWorkspaceLaunchO
 
 typedef NSString *NSWorkspaceLaunchConfigurationKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSWorkspace.LaunchConfigurationKey")));
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTouch.Phase"))) NSTouchPhase : NSUInteger;
-typedef enum NSTouchPhase NSTouchPhase __attribute__((swift_name("NSTouch.Phase")));
+typedef enum NSTouchPhase NSTouchPhase;
 enum __attribute__((swift_name("NSTouch.Phase"))) NSTouchPhase : NSUInteger {
  NSTouchPhaseBegan = 1U << 0,
  NSTouchPhaseMoved = 1U << 1,
@@ -640,25 +641,25 @@ enum __attribute__((swift_name("NSTouch.Phase"))) NSTouchPhase : NSUInteger {
  NSTouchPhaseEnded = 1U << 3,
  NSTouchPhaseCancelled = 1U << 4,
  NSTouchPhaseTouching = NSTouchPhaseBegan | NSTouchPhaseMoved | NSTouchPhaseStationary,
- NSTouchPhaseAny = (9223372036854775807L * 2UL + 1UL)
+ NSTouchPhaseAny = NSUIntegerMax
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTouch.TouchType"))) NSTouchType : NSInteger;
-typedef enum NSTouchType NSTouchType __attribute__((swift_name("NSTouch.TouchType")));
+typedef enum NSTouchType NSTouchType;
 enum __attribute__((swift_name("NSTouch.TouchType"))) NSTouchType : NSInteger {
  NSTouchTypeDirect ,
  NSTouchTypeIndirect
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTouch.TouchTypeMask"))) NSTouchTypeMask : NSUInteger;
-typedef enum NSTouchTypeMask NSTouchTypeMask __attribute__((swift_name("NSTouch.TouchTypeMask")));
+typedef enum NSTouchTypeMask NSTouchTypeMask;
 enum __attribute__((swift_name("NSTouch.TouchTypeMask"))) NSTouchTypeMask : NSUInteger {
  NSTouchTypeMaskDirect = (1 << NSTouchTypeDirect),
  NSTouchTypeMaskIndirect = (1 << NSTouchTypeIndirect)
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSEvent.PointingDeviceType"))) NSPointingDeviceType : NSUInteger;
-typedef enum NSPointingDeviceType NSPointingDeviceType __attribute__((swift_name("NSEvent.PointingDeviceType")));
+typedef enum NSPointingDeviceType NSPointingDeviceType;
 enum __attribute__((swift_name("NSEvent.PointingDeviceType"))) NSPointingDeviceType : NSUInteger {
  NSPointingDeviceTypeUnknown = 0,
  NSPointingDeviceTypePen = 1,
@@ -675,7 +676,7 @@ static const NSPointingDeviceType NSCursorPointingDevice = NSPointingDeviceTypeC
 static const NSPointingDeviceType NSEraserPointingDevice = NSPointingDeviceTypeEraser;
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSEvent.ButtonMask"))) NSEventButtonMask : NSUInteger;
-typedef enum NSEventButtonMask NSEventButtonMask __attribute__((swift_name("NSEvent.ButtonMask")));
+typedef enum NSEventButtonMask NSEventButtonMask;
 enum __attribute__((swift_name("NSEvent.ButtonMask"))) NSEventButtonMask : NSUInteger {
  NSEventButtonMaskPenTip = 1,
  NSEventButtonMaskPenLowerSide = 2,
@@ -689,7 +690,7 @@ static const NSEventButtonMask NSPenLowerSideMask = NSEventButtonMaskPenLowerSid
 static const NSEventButtonMask NSPenUpperSideMask = NSEventButtonMaskPenUpperSide;
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSEvent.GestureAxis"))) NSEventGestureAxis : NSInteger;
-typedef enum NSEventGestureAxis NSEventGestureAxis __attribute__((swift_name("NSEvent.GestureAxis")));
+typedef enum NSEventGestureAxis NSEventGestureAxis;
 enum __attribute__((swift_name("NSEvent.GestureAxis"))) NSEventGestureAxis : NSInteger {
  NSEventGestureAxisNone = 0,
  NSEventGestureAxisHorizontal ,
@@ -697,14 +698,14 @@ enum __attribute__((swift_name("NSEvent.GestureAxis"))) NSEventGestureAxis : NSI
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSEvent.SwipeTrackingOptions"))) NSEventSwipeTrackingOptions : NSUInteger;
-typedef enum NSEventSwipeTrackingOptions NSEventSwipeTrackingOptions __attribute__((swift_name("NSEvent.SwipeTrackingOptions")));
+typedef enum NSEventSwipeTrackingOptions NSEventSwipeTrackingOptions;
 enum __attribute__((swift_name("NSEvent.SwipeTrackingOptions"))) NSEventSwipeTrackingOptions : NSUInteger {
  NSEventSwipeTrackingLockDirection = 1 << 0,
  NSEventSwipeTrackingClampGestureAmount = 1 << 1
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSEvent.PressureBehavior"))) NSPressureBehavior : NSInteger;
-typedef enum NSPressureBehavior NSPressureBehavior __attribute__((swift_name("NSEvent.PressureBehavior")));
+typedef enum NSPressureBehavior NSPressureBehavior;
 enum __attribute__((swift_name("NSEvent.PressureBehavior"))) NSPressureBehavior : NSInteger {
  NSPressureBehaviorUnknown = -1,
  NSPressureBehaviorPrimaryDefault = 0,
@@ -795,7 +796,7 @@ typedef NSString *NSPasteboardDetectionPattern __attribute__((swift_wrapper(enum
 typedef NSString *NSPasteboardMetadataType __attribute__((swift_wrapper(enum)));
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSApplication.ActivationOptions"))) NSApplicationActivationOptions : NSUInteger;
-typedef enum NSApplicationActivationOptions NSApplicationActivationOptions __attribute__((swift_name("NSApplication.ActivationOptions")));
+typedef enum NSApplicationActivationOptions NSApplicationActivationOptions;
 enum __attribute__((swift_name("NSApplication.ActivationOptions"))) NSApplicationActivationOptions : NSUInteger {
  NSApplicationActivateAllWindows = 1 << 0,
  NSApplicationActivateIgnoringOtherApps = 1 << 1
@@ -804,7 +805,7 @@ enum __attribute__((swift_name("NSApplication.ActivationOptions"))) NSApplicatio
 typedef NSString *NSUserInterfaceItemIdentifier __attribute__((swift_wrapper(struct)));
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAnimation.Curve"))) NSAnimationCurve : NSUInteger;
-typedef enum NSAnimationCurve NSAnimationCurve __attribute__((swift_name("NSAnimation.Curve")));
+typedef enum NSAnimationCurve NSAnimationCurve;
 enum __attribute__((swift_name("NSAnimation.Curve"))) NSAnimationCurve : NSUInteger {
  NSAnimationEaseInOut ,
  NSAnimationEaseIn ,
@@ -813,7 +814,7 @@ enum __attribute__((swift_name("NSAnimation.Curve"))) NSAnimationCurve : NSUInte
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAnimation.BlockingMode"))) NSAnimationBlockingMode : NSUInteger;
-typedef enum NSAnimationBlockingMode NSAnimationBlockingMode __attribute__((swift_name("NSAnimation.BlockingMode")));
+typedef enum NSAnimationBlockingMode NSAnimationBlockingMode;
 enum __attribute__((swift_name("NSAnimation.BlockingMode"))) NSAnimationBlockingMode : NSUInteger {
  NSAnimationBlocking ,
  NSAnimationNonblocking ,
@@ -837,7 +838,7 @@ enum NSDragOperation : NSUInteger {
  NSDragOperationPrivate = 8,
  NSDragOperationMove = 16,
  NSDragOperationDelete = 32,
- NSDragOperationEvery = (9223372036854775807L * 2UL + 1UL),
+ NSDragOperationEvery = NSUIntegerMax,
  NSDragOperationAll_Obsolete = 15,
  NSDragOperationAll = NSDragOperationAll_Obsolete
 };
@@ -923,7 +924,7 @@ enum NSBorderType : NSUInteger {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSView.LayerContentsRedrawPolicy"))) NSViewLayerContentsRedrawPolicy : NSInteger;
-typedef enum NSViewLayerContentsRedrawPolicy NSViewLayerContentsRedrawPolicy __attribute__((swift_name("NSView.LayerContentsRedrawPolicy")));
+typedef enum NSViewLayerContentsRedrawPolicy NSViewLayerContentsRedrawPolicy;
 enum __attribute__((swift_name("NSView.LayerContentsRedrawPolicy"))) NSViewLayerContentsRedrawPolicy : NSInteger {
  NSViewLayerContentsRedrawNever = 0,
  NSViewLayerContentsRedrawOnSetNeedsDisplay = 1,
@@ -933,7 +934,7 @@ enum __attribute__((swift_name("NSView.LayerContentsRedrawPolicy"))) NSViewLayer
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSView.LayerContentsPlacement"))) NSViewLayerContentsPlacement : NSInteger;
-typedef enum NSViewLayerContentsPlacement NSViewLayerContentsPlacement __attribute__((swift_name("NSView.LayerContentsPlacement")));
+typedef enum NSViewLayerContentsPlacement NSViewLayerContentsPlacement;
 enum __attribute__((swift_name("NSView.LayerContentsPlacement"))) NSViewLayerContentsPlacement : NSInteger {
  NSViewLayerContentsPlacementScaleAxesIndependently = 0,
  NSViewLayerContentsPlacementScaleProportionallyToFit = 1,
@@ -1008,7 +1009,7 @@ enum {
 #endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSParagraphStyle.LineBreakStrategy"))) NSLineBreakStrategy : NSUInteger;
-typedef enum NSLineBreakStrategy NSLineBreakStrategy __attribute__((swift_name("NSParagraphStyle.LineBreakStrategy")));
+typedef enum NSLineBreakStrategy NSLineBreakStrategy;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSParagraphStyle.LineBreakStrategy"))) NSLineBreakStrategy : NSUInteger {
  NSLineBreakStrategyNone = 0,
@@ -1029,7 +1030,7 @@ enum __attribute__((enum_extensibility(open))) NSTextTabType : NSUInteger;
 #endif
 
 #if !TARGET_OS_IPHONE
-typedef enum NSTextTabType NSTextTabType __attribute__((swift_name("NSParagraphStyle.TextTabType")));
+typedef enum NSTextTabType NSTextTabType;
 #else
 typedef enum NSTextTabType NSTextTabType;
 #endif
@@ -1051,7 +1052,7 @@ enum NSTextTabType : NSUInteger {
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSCell.Attribute"))) NSCellAttribute : NSUInteger;
-typedef enum NSCellAttribute NSCellAttribute __attribute__((swift_name("NSCell.Attribute")));
+typedef enum NSCellAttribute NSCellAttribute;
 enum __attribute__((swift_name("NSCell.Attribute"))) NSCellAttribute : NSUInteger {
  NSCellDisabled = 0,
  NSCellState = 1,
@@ -1083,7 +1084,7 @@ enum : NSUInteger {
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSCell.HitResult"))) NSCellHitResult : NSUInteger;
-typedef enum NSCellHitResult NSCellHitResult __attribute__((swift_name("NSCell.HitResult")));
+typedef enum NSCellHitResult NSCellHitResult;
 enum __attribute__((swift_name("NSCell.HitResult"))) NSCellHitResult : NSUInteger {
  NSCellHitNone = 0,
  NSCellHitContentArea = 1 << 0,
@@ -1114,7 +1115,7 @@ enum __attribute__((enum_extensibility(open))) NSMenuSelectionMode : NSInteger;
 typedef enum NSMenuSelectionMode NSMenuSelectionMode;
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSMenu.Properties"))) NSMenuProperties : NSUInteger;
-typedef enum NSMenuProperties NSMenuProperties __attribute__((swift_name("NSMenu.Properties")));
+typedef enum NSMenuProperties NSMenuProperties;
 enum __attribute__((swift_name("NSMenu.Properties"))) NSMenuProperties : NSUInteger {
  NSMenuPropertyItemTitle = 1 << 0,
  NSMenuPropertyItemAttributedTitle = 1 << 1,
@@ -1125,7 +1126,7 @@ enum __attribute__((swift_name("NSMenu.Properties"))) NSMenuProperties : NSUInte
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPrinter.TableStatus"))) NSPrinterTableStatus : NSUInteger;
-typedef enum NSPrinterTableStatus NSPrinterTableStatus __attribute__((swift_name("NSPrinter.TableStatus")));
+typedef enum NSPrinterTableStatus NSPrinterTableStatus;
 enum __attribute__((swift_name("NSPrinter.TableStatus"))) NSPrinterTableStatus : NSUInteger {
  NSPrinterTableOK = 0,
  NSPrinterTableNotFound = 1,
@@ -1135,14 +1136,14 @@ enum __attribute__((swift_name("NSPrinter.TableStatus"))) NSPrinterTableStatus :
 typedef NSString *NSPrinterTypeName __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSPrinter.TypeName")));
 typedef NSString *NSPrinterPaperName __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSPrinter.PaperName")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPrintInfo.PaperOrientation"))) NSPaperOrientation : NSInteger;
-typedef enum NSPaperOrientation NSPaperOrientation __attribute__((swift_name("NSPrintInfo.PaperOrientation")));
+typedef enum NSPaperOrientation NSPaperOrientation;
 enum __attribute__((swift_name("NSPrintInfo.PaperOrientation"))) NSPaperOrientation : NSInteger {
  NSPaperOrientationPortrait = 0,
  NSPaperOrientationLandscape = 1
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPrintInfo.PaginationMode"))) NSPrintingPaginationMode : NSUInteger;
-typedef enum NSPrintingPaginationMode NSPrintingPaginationMode __attribute__((swift_name("NSPrintInfo.PaginationMode")));
+typedef enum NSPrintingPaginationMode NSPrintingPaginationMode;
 enum __attribute__((swift_name("NSPrintInfo.PaginationMode"))) NSPrintingPaginationMode : NSUInteger {
  NSPrintingPaginationModeAutomatic = 0,
  NSPrintingPaginationModeFit = 1,
@@ -1153,7 +1154,7 @@ typedef NSString *NSPrintInfoAttributeKey __attribute__((swift_wrapper(struct)))
 typedef NSString *NSPrintJobDispositionValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSPrintInfo.JobDisposition")));
 typedef NSString *NSPrintInfoSettingKey __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSPrintInfo.SettingKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPrintInfo.Orientation"))) NSPrintingOrientation : NSUInteger;
-typedef enum NSPrintingOrientation NSPrintingOrientation __attribute__((swift_name("NSPrintInfo.Orientation")));
+typedef enum NSPrintingOrientation NSPrintingOrientation;
 enum __attribute__((swift_name("NSPrintInfo.Orientation"))) NSPrintingOrientation : NSUInteger {
  NSPortraitOrientation = 0,
  NSLandscapeOrientation = 1
@@ -1172,7 +1173,7 @@ typedef NSString *NSBindingOption __attribute__((swift_wrapper(enum)));
 typedef NSString *NSBindingInfoKey __attribute__((swift_wrapper(enum)));
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSDocument.ChangeType"))) NSDocumentChangeType : NSUInteger;
-typedef enum NSDocumentChangeType NSDocumentChangeType __attribute__((swift_name("NSDocument.ChangeType")));
+typedef enum NSDocumentChangeType NSDocumentChangeType;
 enum __attribute__((swift_name("NSDocument.ChangeType"))) NSDocumentChangeType : NSUInteger {
  NSChangeDone = 0,
  NSChangeUndone = 1,
@@ -1184,7 +1185,7 @@ enum __attribute__((swift_name("NSDocument.ChangeType"))) NSDocumentChangeType :
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSDocument.SaveOperationType"))) NSSaveOperationType : NSUInteger;
-typedef enum NSSaveOperationType NSSaveOperationType __attribute__((swift_name("NSDocument.SaveOperationType")));
+typedef enum NSSaveOperationType NSSaveOperationType;
 enum __attribute__((swift_name("NSDocument.SaveOperationType"))) NSSaveOperationType : NSUInteger {
  NSSaveOperation = 0,
  NSSaveAsOperation = 1,
@@ -1203,35 +1204,35 @@ static const NSAppKitVersion NSAppKitVersionNumber10_1 = 620;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_2 = 663;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_2_3 = 663.60000000000002;
+static const NSAppKitVersion NSAppKitVersionNumber10_2_3 = 663.6;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_3 = 743;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_3_2 = 743.13999999999999;
+static const NSAppKitVersion NSAppKitVersionNumber10_3_2 = 743.14;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_3_3 = 743.20000000000005;
+static const NSAppKitVersion NSAppKitVersionNumber10_3_3 = 743.2;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_3_5 = 743.24000000000001;
+static const NSAppKitVersion NSAppKitVersionNumber10_3_5 = 743.24;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_3_7 = 743.33000000000004;
+static const NSAppKitVersion NSAppKitVersionNumber10_3_7 = 743.33;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_3_9 = 743.36000000000001;
+static const NSAppKitVersion NSAppKitVersionNumber10_3_9 = 743.36;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_4 = 824;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_4_1 = 824.10000000000002;
+static const NSAppKitVersion NSAppKitVersionNumber10_4_1 = 824.1;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_4_3 = 824.23000000000002;
+static const NSAppKitVersion NSAppKitVersionNumber10_4_3 = 824.23;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_4_4 = 824.33000000000004;
+static const NSAppKitVersion NSAppKitVersionNumber10_4_4 = 824.33;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_4_7 = 824.40999999999997;
+static const NSAppKitVersion NSAppKitVersionNumber10_4_7 = 824.41;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_5 = 949;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_5_2 = 949.26999999999998;
+static const NSAppKitVersion NSAppKitVersionNumber10_5_2 = 949.27;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_5_3 = 949.33000000000004;
+static const NSAppKitVersion NSAppKitVersionNumber10_5_3 = 949.33;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_6 = 1038;
 
@@ -1239,7 +1240,7 @@ static const NSAppKitVersion NSAppKitVersionNumber10_7 = 1138;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_7_2 = 1138.23;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_7_3 = 1138.3199999999999;
+static const NSAppKitVersion NSAppKitVersionNumber10_7_3 = 1138.32;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_7_4 = 1138.47;
 
@@ -1261,51 +1262,51 @@ static const NSAppKitVersion NSAppKitVersionNumber10_10_Max = 1349;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_11 = 1404;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_11_1 = 1404.1300000000001;
+static const NSAppKitVersion NSAppKitVersionNumber10_11_1 = 1404.13;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_11_2 = 1404.3399999999999;
+static const NSAppKitVersion NSAppKitVersionNumber10_11_2 = 1404.34;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_11_3 = 1404.3399999999999;
+static const NSAppKitVersion NSAppKitVersionNumber10_11_3 = 1404.34;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_12 = 1504;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_12_1 = 1504.5999999999999;
+static const NSAppKitVersion NSAppKitVersionNumber10_12_1 = 1504.6;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_12_2 = 1504.76;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_13 = 1561;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_13_1 = 1561.0999999999999;
+static const NSAppKitVersion NSAppKitVersionNumber10_13_1 = 1561.1;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_13_2 = 1561.2;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_13_4 = 1561.4000000000001;
+static const NSAppKitVersion NSAppKitVersionNumber10_13_4 = 1561.4;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_14 = 1671;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_14_1 = 1671.0999999999999;
+static const NSAppKitVersion NSAppKitVersionNumber10_14_1 = 1671.1;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_14_2 = 1671.2;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_14_3 = 1671.3;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_14_4 = 1671.4000000000001;
+static const NSAppKitVersion NSAppKitVersionNumber10_14_4 = 1671.4;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_14_5 = 1671.5;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_15 = 1894;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_15_1 = 1894.0999999999999;
+static const NSAppKitVersion NSAppKitVersionNumber10_15_1 = 1894.1;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_15_2 = 1894.2;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_15_3 = 1894.3;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_15_4 = 1894.4000000000001;
+static const NSAppKitVersion NSAppKitVersionNumber10_15_4 = 1894.4;
 
 static const NSAppKitVersion NSAppKitVersionNumber10_15_5 = 1894.5;
 
-static const NSAppKitVersion NSAppKitVersionNumber10_15_6 = 1894.5999999999999;
+static const NSAppKitVersion NSAppKitVersionNumber10_15_6 = 1894.6;
 
 static const NSAppKitVersion NSAppKitVersionNumber11_0 = 2022;
 
@@ -1313,41 +1314,41 @@ static const NSAppKitVersion NSAppKitVersionNumber11_1 = 2022.2;
 
 static const NSAppKitVersion NSAppKitVersionNumber11_2 = 2022.3;
 
-static const NSAppKitVersion NSAppKitVersionNumber11_3 = 2022.4000000000001;
+static const NSAppKitVersion NSAppKitVersionNumber11_3 = 2022.4;
 
 static const NSAppKitVersion NSAppKitVersionNumber11_4 = 2022.5;
 
-static const NSAppKitVersion NSAppKitVersionNumber11_5 = 2022.5999999999999;
+static const NSAppKitVersion NSAppKitVersionNumber11_5 = 2022.6;
 
 static const NSAppKitVersion NSAppKitVersionNumber12_0 = 2113;
 
-static const NSAppKitVersion NSAppKitVersionNumber12_1 = 2113.1999999999998;
+static const NSAppKitVersion NSAppKitVersionNumber12_1 = 2113.2;
 
-static const NSAppKitVersion NSAppKitVersionNumber12_2 = 2113.3000000000002;
+static const NSAppKitVersion NSAppKitVersionNumber12_2 = 2113.3;
 
-static const NSAppKitVersion NSAppKitVersionNumber12_3 = 2113.4000000000001;
+static const NSAppKitVersion NSAppKitVersionNumber12_3 = 2113.4;
 
 static const NSAppKitVersion NSAppKitVersionNumber12_4 = 2113.5;
 
-static const NSAppKitVersion NSAppKitVersionNumber12_5 = 2113.5999999999999;
+static const NSAppKitVersion NSAppKitVersionNumber12_5 = 2113.6;
 
 static const NSAppKitVersion NSAppKitVersionNumber13_0 = 2299;
 
-static const NSAppKitVersion NSAppKitVersionNumber13_1 = 2299.3000000000002;
+static const NSAppKitVersion NSAppKitVersionNumber13_1 = 2299.3;
 
-static const NSAppKitVersion NSAppKitVersionNumber13_2 __attribute__((swift_name("macOS13_2"))) = 2299.3000000000002;
+static const NSAppKitVersion NSAppKitVersionNumber13_2 __attribute__((swift_name("macOS13_2"))) = 2299.3;
 
-static const NSAppKitVersion NSAppKitVersionNumber13_3 __attribute__((swift_name("macOS13_3"))) = 2299.4000000000001;
+static const NSAppKitVersion NSAppKitVersionNumber13_3 __attribute__((swift_name("macOS13_3"))) = 2299.4;
 
 static const NSAppKitVersion NSAppKitVersionNumber13_4 __attribute__((swift_name("macOS13_4"))) = 2299.5;
 
-static const NSAppKitVersion NSAppKitVersionNumber13_5 __attribute__((swift_name("macOS13_5"))) = 2299.5999999999999;
+static const NSAppKitVersion NSAppKitVersionNumber13_5 __attribute__((swift_name("macOS13_5"))) = 2299.6;
 
-static const NSAppKitVersion NSAppKitVersionNumber13_6 __attribute__((swift_name("macOS13_6"))) = 2299.6999999999998;
+static const NSAppKitVersion NSAppKitVersionNumber13_6 __attribute__((swift_name("macOS13_6"))) = 2299.7;
 
 static const NSAppKitVersion NSAppKitVersionNumber14_0 __attribute__((swift_name("macOS14_0"))) = 2487;
 
-static const NSAppKitVersion NSAppKitVersionNumber14_1 __attribute__((swift_name("macOS14_1"))) = 2487.1999999999998;
+static const NSAppKitVersion NSAppKitVersionNumber14_1 __attribute__((swift_name("macOS14_1"))) = 2487.2;
 
 typedef NSInteger NSModalResponse __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSApplication.ModalResponse")));
 static const NSModalResponse NSModalResponseStop = (-1000);
@@ -1361,7 +1362,7 @@ enum {
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSApplication.PresentationOptions"))) NSApplicationPresentationOptions : NSUInteger;
-typedef enum NSApplicationPresentationOptions NSApplicationPresentationOptions __attribute__((swift_name("NSApplication.PresentationOptions")));
+typedef enum NSApplicationPresentationOptions NSApplicationPresentationOptions;
 enum __attribute__((swift_name("NSApplication.PresentationOptions"))) NSApplicationPresentationOptions : NSUInteger {
  NSApplicationPresentationDefault = 0,
  NSApplicationPresentationAutoHideDock = (1 << 0),
@@ -1381,13 +1382,13 @@ enum __attribute__((swift_name("NSApplication.PresentationOptions"))) NSApplicat
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSApplication.OcclusionState"))) NSApplicationOcclusionState : NSUInteger;
-typedef enum NSApplicationOcclusionState NSApplicationOcclusionState __attribute__((swift_name("NSApplication.OcclusionState")));
+typedef enum NSApplicationOcclusionState NSApplicationOcclusionState;
 enum __attribute__((swift_name("NSApplication.OcclusionState"))) NSApplicationOcclusionState : NSUInteger {
  NSApplicationOcclusionStateVisible = 1UL << 1
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSApplication.WindowListOptions"))) NSWindowListOptions : NSInteger;
-typedef enum NSWindowListOptions NSWindowListOptions __attribute__((swift_name("NSApplication.WindowListOptions")));
+typedef enum NSWindowListOptions NSWindowListOptions;
 enum __attribute__((swift_name("NSApplication.WindowListOptions"))) NSWindowListOptions : NSInteger {
  NSWindowListOrderedFrontToBack = (1 << 0)
 };
@@ -1396,14 +1397,14 @@ struct _NSModalSession;
 
 typedef struct _NSModalSession *NSModalSession __attribute__((swift_name("NSApplication.ModalSession")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSApplication.RequestUserAttentionType"))) NSRequestUserAttentionType : NSUInteger;
-typedef enum NSRequestUserAttentionType NSRequestUserAttentionType __attribute__((swift_name("NSApplication.RequestUserAttentionType")));
+typedef enum NSRequestUserAttentionType NSRequestUserAttentionType;
 enum __attribute__((swift_name("NSApplication.RequestUserAttentionType"))) NSRequestUserAttentionType : NSUInteger {
  NSCriticalRequest = 0,
  NSInformationalRequest = 10
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSApplication.DelegateReply"))) NSApplicationDelegateReply : NSUInteger;
-typedef enum NSApplicationDelegateReply NSApplicationDelegateReply __attribute__((swift_name("NSApplication.DelegateReply")));
+typedef enum NSApplicationDelegateReply NSApplicationDelegateReply;
 enum __attribute__((swift_name("NSApplication.DelegateReply"))) NSApplicationDelegateReply : NSUInteger {
  NSApplicationDelegateReplySuccess = 0,
  NSApplicationDelegateReplyCancel = 1,
@@ -1411,7 +1412,7 @@ enum __attribute__((swift_name("NSApplication.DelegateReply"))) NSApplicationDel
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSApplication.PrintReply"))) NSApplicationPrintReply : NSUInteger;
-typedef enum NSApplicationPrintReply NSApplicationPrintReply __attribute__((swift_name("NSApplication.PrintReply")));
+typedef enum NSApplicationPrintReply NSApplicationPrintReply;
 enum __attribute__((swift_name("NSApplication.PrintReply"))) NSApplicationPrintReply : NSUInteger {
  NSPrintingCancelled = 0,
  NSPrintingSuccess = 1,
@@ -1421,7 +1422,7 @@ enum __attribute__((swift_name("NSApplication.PrintReply"))) NSApplicationPrintR
 
 typedef NSString *NSAboutPanelOptionKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSApplication.AboutPanelOptionKey")));
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSApplication.RemoteNotificationType"))) NSRemoteNotificationType : NSUInteger;
-typedef enum NSRemoteNotificationType NSRemoteNotificationType __attribute__((swift_name("NSApplication.RemoteNotificationType")));
+typedef enum NSRemoteNotificationType NSRemoteNotificationType;
 enum __attribute__((swift_name("NSApplication.RemoteNotificationType"))) NSRemoteNotificationType : NSUInteger {
  NSRemoteNotificationTypeNone = 0,
  NSRemoteNotificationTypeBadge = 1 << 0,
@@ -1443,7 +1444,7 @@ typedef NSString *NSHelpBookName __attribute__((swift_bridged_typedef)) __attrib
 typedef NSString *NSHelpAnchorName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSHelpManager.AnchorName")));
 typedef NSString *NSHelpManagerContextHelpKey __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSHelpManager.ContextHelpKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAlert.Style"))) NSAlertStyle : NSUInteger;
-typedef enum NSAlertStyle NSAlertStyle __attribute__((swift_name("NSAlert.Style")));
+typedef enum NSAlertStyle NSAlertStyle;
 enum __attribute__((swift_name("NSAlert.Style"))) NSAlertStyle : NSUInteger {
  NSAlertStyleWarning = 0,
  NSAlertStyleInformational = 1,
@@ -1463,7 +1464,7 @@ static const NSAlertStyle NSInformationalAlertStyle = NSAlertStyleInformational;
 static const NSAlertStyle NSCriticalAlertStyle = NSAlertStyleCritical;
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSBox.TitlePosition"))) NSTitlePosition : NSUInteger;
-typedef enum NSTitlePosition NSTitlePosition __attribute__((swift_name("NSBox.TitlePosition")));
+typedef enum NSTitlePosition NSTitlePosition;
 enum __attribute__((swift_name("NSBox.TitlePosition"))) NSTitlePosition : NSUInteger {
  NSNoTitle = 0,
  NSAboveTop = 1,
@@ -1475,7 +1476,7 @@ enum __attribute__((swift_name("NSBox.TitlePosition"))) NSTitlePosition : NSUInt
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSBox.BoxType"))) NSBoxType : NSUInteger;
-typedef enum NSBoxType NSBoxType __attribute__((swift_name("NSBox.BoxType")));
+typedef enum NSBoxType NSBoxType;
 enum __attribute__((swift_name("NSBox.BoxType"))) NSBoxType : NSUInteger {
  NSBoxPrimary = 0,
  NSBoxSeparator = 2,
@@ -1504,7 +1505,7 @@ enum : NSUInteger {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSButton.GradientType"))) NSGradientType : NSUInteger;
-typedef enum NSGradientType NSGradientType __attribute__((swift_name("NSButton.GradientType")));
+typedef enum NSGradientType NSGradientType;
 enum __attribute__((swift_name("NSButton.GradientType"))) NSGradientType : NSUInteger {
  NSGradientNone = 0,
  NSGradientConcaveWeak = 1,
@@ -1534,14 +1535,14 @@ static const NSTouchBarItemPriority NSTouchBarItemPriorityLow = -1000;
 
 typedef NSString *NSTouchBarCustomizationIdentifier __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSTouchBar.CustomizationIdentifier")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPopover.Appearance"))) NSPopoverAppearance : NSInteger;
-typedef enum NSPopoverAppearance NSPopoverAppearance __attribute__((swift_name("NSPopover.Appearance")));
+typedef enum NSPopoverAppearance NSPopoverAppearance;
 enum __attribute__((swift_name("NSPopover.Appearance"))) NSPopoverAppearance : NSInteger {
  NSPopoverAppearanceMinimal = 0,
  NSPopoverAppearanceHUD = 1
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPopover.Behavior"))) NSPopoverBehavior : NSInteger;
-typedef enum NSPopoverBehavior NSPopoverBehavior __attribute__((swift_name("NSPopover.Behavior")));
+typedef enum NSPopoverBehavior NSPopoverBehavior;
 enum __attribute__((swift_name("NSPopover.Behavior"))) NSPopoverBehavior : NSInteger {
  NSPopoverBehaviorApplicationDefined = 0,
  NSPopoverBehaviorTransient = 1,
@@ -1550,7 +1551,7 @@ enum __attribute__((swift_name("NSPopover.Behavior"))) NSPopoverBehavior : NSInt
 
 typedef NSString *NSPopoverCloseReasonValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSPopover.CloseReason")));
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSViewController.TransitionOptions"))) NSViewControllerTransitionOptions : NSUInteger;
-typedef enum NSViewControllerTransitionOptions NSViewControllerTransitionOptions __attribute__((swift_name("NSViewController.TransitionOptions")));
+typedef enum NSViewControllerTransitionOptions NSViewControllerTransitionOptions;
 enum __attribute__((swift_name("NSViewController.TransitionOptions"))) NSViewControllerTransitionOptions : NSUInteger {
  NSViewControllerTransitionNone = 0,
  NSViewControllerTransitionCrossfade = 1,
@@ -1564,14 +1565,14 @@ enum __attribute__((swift_name("NSViewController.TransitionOptions"))) NSViewCon
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSCollectionView.DropOperation"))) NSCollectionViewDropOperation : NSInteger;
-typedef enum NSCollectionViewDropOperation NSCollectionViewDropOperation __attribute__((swift_name("NSCollectionView.DropOperation")));
+typedef enum NSCollectionViewDropOperation NSCollectionViewDropOperation;
 enum __attribute__((swift_name("NSCollectionView.DropOperation"))) NSCollectionViewDropOperation : NSInteger {
  NSCollectionViewDropOn = 0,
  NSCollectionViewDropBefore = 1
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSCollectionViewItem.HighlightState"))) NSCollectionViewItemHighlightState : NSInteger;
-typedef enum NSCollectionViewItemHighlightState NSCollectionViewItemHighlightState __attribute__((swift_name("NSCollectionViewItem.HighlightState")));
+typedef enum NSCollectionViewItemHighlightState NSCollectionViewItemHighlightState;
 enum __attribute__((swift_name("NSCollectionViewItem.HighlightState"))) NSCollectionViewItemHighlightState : NSInteger {
  NSCollectionViewItemHighlightNone = 0,
  NSCollectionViewItemHighlightForSelection = 1,
@@ -1580,7 +1581,7 @@ enum __attribute__((swift_name("NSCollectionViewItem.HighlightState"))) NSCollec
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSCollectionView.ScrollPosition"))) NSCollectionViewScrollPosition : NSUInteger;
-typedef enum NSCollectionViewScrollPosition NSCollectionViewScrollPosition __attribute__((swift_name("NSCollectionView.ScrollPosition")));
+typedef enum NSCollectionViewScrollPosition NSCollectionViewScrollPosition;
 enum __attribute__((swift_name("NSCollectionView.ScrollPosition"))) NSCollectionViewScrollPosition : NSUInteger {
  NSCollectionViewScrollPositionNone = 0,
  NSCollectionViewScrollPositionTop = 1 << 0,
@@ -1609,7 +1610,7 @@ enum NSCollectionElementCategory : NSInteger {
 
 typedef NSString *NSCollectionViewDecorationElementKind __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSCollectionView.DecorationElementKind")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSCollectionView.UpdateAction"))) NSCollectionUpdateAction : NSInteger;
-typedef enum NSCollectionUpdateAction NSCollectionUpdateAction __attribute__((swift_name("NSCollectionView.UpdateAction")));
+typedef enum NSCollectionUpdateAction NSCollectionUpdateAction;
 enum __attribute__((swift_name("NSCollectionView.UpdateAction"))) NSCollectionUpdateAction : NSInteger {
  NSCollectionUpdateActionInsert ,
  NSCollectionUpdateActionDelete ,
@@ -1619,7 +1620,7 @@ enum __attribute__((swift_name("NSCollectionView.UpdateAction"))) NSCollectionUp
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSCollectionView.ScrollDirection"))) NSCollectionViewScrollDirection : NSInteger;
-typedef enum NSCollectionViewScrollDirection NSCollectionViewScrollDirection __attribute__((swift_name("NSCollectionView.ScrollDirection")));
+typedef enum NSCollectionViewScrollDirection NSCollectionViewScrollDirection;
 enum __attribute__((swift_name("NSCollectionView.ScrollDirection"))) NSCollectionViewScrollDirection : NSInteger {
  NSCollectionViewScrollDirectionVertical,
  NSCollectionViewScrollDirectionHorizontal
@@ -1708,7 +1709,7 @@ enum NSVerticalDirections : NSUInteger {
 typedef uint32_t NSFontSymbolicTraits;
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSFontDescriptor.SymbolicTraits"))) NSFontDescriptorSymbolicTraits : uint32_t;
-typedef enum NSFontDescriptorSymbolicTraits NSFontDescriptorSymbolicTraits __attribute__((swift_name("NSFontDescriptor.SymbolicTraits")));
+typedef enum NSFontDescriptorSymbolicTraits NSFontDescriptorSymbolicTraits;
 enum __attribute__((swift_name("NSFontDescriptor.SymbolicTraits"))) NSFontDescriptorSymbolicTraits : uint32_t {
  NSFontDescriptorTraitItalic = 1U << 0,
  NSFontDescriptorTraitBold = 1U << 1,
@@ -1799,13 +1800,13 @@ enum NSMultibyteGlyphPacking : NSUInteger {
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSFontAssetRequest.Options"))) NSFontAssetRequestOptions : NSUInteger;
-typedef enum NSFontAssetRequestOptions NSFontAssetRequestOptions __attribute__((swift_name("NSFontAssetRequest.Options")));
+typedef enum NSFontAssetRequestOptions NSFontAssetRequestOptions;
 enum __attribute__((swift_name("NSFontAssetRequest.Options"))) NSFontAssetRequestOptions : NSUInteger {
  NSFontAssetRequestOptionUsesStandardUI = 1 << 0
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSFontCollection.Visibility"))) NSFontCollectionVisibility : NSUInteger;
-typedef enum NSFontCollectionVisibility NSFontCollectionVisibility __attribute__((swift_name("NSFontCollection.Visibility")));
+typedef enum NSFontCollectionVisibility NSFontCollectionVisibility;
 enum __attribute__((swift_name("NSFontCollection.Visibility"))) NSFontCollectionVisibility : NSUInteger {
  NSFontCollectionVisibilityProcess = (1UL << 0),
  NSFontCollectionVisibilityUser = (1UL << 1),
@@ -1872,14 +1873,14 @@ enum {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.SharingType"))) NSWindowSharingType : NSUInteger;
-typedef enum NSWindowSharingType NSWindowSharingType __attribute__((swift_name("NSWindow.SharingType")));
+typedef enum NSWindowSharingType NSWindowSharingType;
 enum __attribute__((swift_name("NSWindow.SharingType"))) NSWindowSharingType : NSUInteger {
  NSWindowSharingNone = 0,
  NSWindowSharingReadOnly = 1
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.CollectionBehavior"))) NSWindowCollectionBehavior : NSUInteger;
-typedef enum NSWindowCollectionBehavior NSWindowCollectionBehavior __attribute__((swift_name("NSWindow.CollectionBehavior")));
+typedef enum NSWindowCollectionBehavior NSWindowCollectionBehavior;
 enum __attribute__((swift_name("NSWindow.CollectionBehavior"))) NSWindowCollectionBehavior : NSUInteger {
  NSWindowCollectionBehaviorDefault = 0,
  NSWindowCollectionBehaviorCanJoinAllSpaces = 1 << 0,
@@ -1900,7 +1901,7 @@ enum __attribute__((swift_name("NSWindow.CollectionBehavior"))) NSWindowCollecti
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.AnimationBehavior"))) NSWindowAnimationBehavior : NSInteger;
-typedef enum NSWindowAnimationBehavior NSWindowAnimationBehavior __attribute__((swift_name("NSWindow.AnimationBehavior")));
+typedef enum NSWindowAnimationBehavior NSWindowAnimationBehavior;
 enum __attribute__((swift_name("NSWindow.AnimationBehavior"))) NSWindowAnimationBehavior : NSInteger {
  NSWindowAnimationBehaviorDefault = 0,
  NSWindowAnimationBehaviorNone = 2,
@@ -1910,14 +1911,14 @@ enum __attribute__((swift_name("NSWindow.AnimationBehavior"))) NSWindowAnimation
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.NumberListOptions"))) NSWindowNumberListOptions : NSUInteger;
-typedef enum NSWindowNumberListOptions NSWindowNumberListOptions __attribute__((swift_name("NSWindow.NumberListOptions")));
+typedef enum NSWindowNumberListOptions NSWindowNumberListOptions;
 enum __attribute__((swift_name("NSWindow.NumberListOptions"))) NSWindowNumberListOptions : NSUInteger {
  NSWindowNumberListAllApplications = 1 << 0,
  NSWindowNumberListAllSpaces = 1 << 4
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.OcclusionState"))) NSWindowOcclusionState : NSUInteger;
-typedef enum NSWindowOcclusionState NSWindowOcclusionState __attribute__((swift_name("NSWindow.OcclusionState")));
+typedef enum NSWindowOcclusionState NSWindowOcclusionState;
 enum __attribute__((swift_name("NSWindow.OcclusionState"))) NSWindowOcclusionState : NSUInteger {
  NSWindowOcclusionStateVisible = 1UL << 1
 };
@@ -1942,7 +1943,7 @@ static const NSWindowLevel NSPopUpMenuWindowLevel = ((CGWindowLevel)101);
 static const NSWindowLevel NSScreenSaverWindowLevel = ((CGWindowLevel)1000);
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.SelectionDirection"))) NSSelectionDirection : NSUInteger;
-typedef enum NSSelectionDirection NSSelectionDirection __attribute__((swift_name("NSWindow.SelectionDirection")));
+typedef enum NSSelectionDirection NSSelectionDirection;
 enum __attribute__((swift_name("NSWindow.SelectionDirection"))) NSSelectionDirection : NSUInteger {
  NSDirectSelection = 0,
  NSSelectingNext ,
@@ -1950,7 +1951,7 @@ enum __attribute__((swift_name("NSWindow.SelectionDirection"))) NSSelectionDirec
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.ButtonType"))) NSWindowButton : NSUInteger;
-typedef enum NSWindowButton NSWindowButton __attribute__((swift_name("NSWindow.ButtonType")));
+typedef enum NSWindowButton NSWindowButton;
 enum __attribute__((swift_name("NSWindow.ButtonType"))) NSWindowButton : NSUInteger {
  NSWindowCloseButton ,
  NSWindowMiniaturizeButton ,
@@ -1961,14 +1962,14 @@ enum __attribute__((swift_name("NSWindow.ButtonType"))) NSWindowButton : NSUInte
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.TitleVisibility"))) NSWindowTitleVisibility : NSInteger;
-typedef enum NSWindowTitleVisibility NSWindowTitleVisibility __attribute__((swift_name("NSWindow.TitleVisibility")));
+typedef enum NSWindowTitleVisibility NSWindowTitleVisibility;
 enum __attribute__((swift_name("NSWindow.TitleVisibility"))) NSWindowTitleVisibility : NSInteger {
  NSWindowTitleVisible = 0,
  NSWindowTitleHidden = 1
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.ToolbarStyle"))) NSWindowToolbarStyle : NSInteger;
-typedef enum NSWindowToolbarStyle NSWindowToolbarStyle __attribute__((swift_name("NSWindow.ToolbarStyle")));
+typedef enum NSWindowToolbarStyle NSWindowToolbarStyle;
 enum __attribute__((swift_name("NSWindow.ToolbarStyle"))) NSWindowToolbarStyle : NSInteger {
  NSWindowToolbarStyleAutomatic ,
  NSWindowToolbarStyleExpanded ,
@@ -1977,10 +1978,10 @@ enum __attribute__((swift_name("NSWindow.ToolbarStyle"))) NSWindowToolbarStyle :
  NSWindowToolbarStyleUnifiedCompact
 };
 
-static const NSTimeInterval NSEventDurationForever = 1.7976931348623157E+308;
+static const NSTimeInterval NSEventDurationForever = DBL_MAX;
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.UserTabbingPreference"))) NSWindowUserTabbingPreference : NSInteger;
-typedef enum NSWindowUserTabbingPreference NSWindowUserTabbingPreference __attribute__((swift_name("NSWindow.UserTabbingPreference")));
+typedef enum NSWindowUserTabbingPreference NSWindowUserTabbingPreference;
 enum __attribute__((swift_name("NSWindow.UserTabbingPreference"))) NSWindowUserTabbingPreference : NSInteger {
  NSWindowUserTabbingPreferenceManual ,
  NSWindowUserTabbingPreferenceAlways ,
@@ -1988,7 +1989,7 @@ enum __attribute__((swift_name("NSWindow.UserTabbingPreference"))) NSWindowUserT
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.TabbingMode"))) NSWindowTabbingMode : NSInteger;
-typedef enum NSWindowTabbingMode NSWindowTabbingMode __attribute__((swift_name("NSWindow.TabbingMode")));
+typedef enum NSWindowTabbingMode NSWindowTabbingMode;
 enum __attribute__((swift_name("NSWindow.TabbingMode"))) NSWindowTabbingMode : NSInteger {
  NSWindowTabbingModeAutomatic ,
  NSWindowTabbingModePreferred ,
@@ -2010,7 +2011,7 @@ typedef NSString *NSWindowFrameAutosaveName __attribute__((swift_bridged_typedef
 typedef NSString *NSWindowPersistableFrameDescriptor __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSWindow.PersistableFrameDescriptor")));
 typedef NSString *NSWindowTabbingIdentifier __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSWindow.TabbingIdentifier")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSWindow.BackingLocation"))) NSWindowBackingLocation : NSUInteger;
-typedef enum NSWindowBackingLocation NSWindowBackingLocation __attribute__((swift_name("NSWindow.BackingLocation")));
+typedef enum NSWindowBackingLocation NSWindowBackingLocation;
 enum __attribute__((swift_name("NSWindow.BackingLocation"))) NSWindowBackingLocation : NSUInteger {
  NSWindowBackingLocationDefault = 0,
  NSWindowBackingLocationVideoMemory = 1,
@@ -2036,7 +2037,7 @@ enum {
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSFontPanel.ModeMask"))) NSFontPanelModeMask : NSUInteger;
-typedef enum NSFontPanelModeMask NSFontPanelModeMask __attribute__((swift_name("NSFontPanel.ModeMask")));
+typedef enum NSFontPanelModeMask NSFontPanelModeMask;
 enum __attribute__((swift_name("NSFontPanel.ModeMask"))) NSFontPanelModeMask : NSUInteger {
  NSFontPanelModeMaskFace = 1 << 0,
  NSFontPanelModeMaskSize = 1 << 1,
@@ -2076,7 +2077,7 @@ enum {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSMatrix.Mode"))) NSMatrixMode : NSUInteger;
-typedef enum NSMatrixMode NSMatrixMode __attribute__((swift_name("NSMatrix.Mode")));
+typedef enum NSMatrixMode NSMatrixMode;
 enum __attribute__((swift_name("NSMatrix.Mode"))) NSMatrixMode : NSUInteger {
  NSRadioModeMatrix = 0,
  NSHighlightModeMatrix = 1,
@@ -2098,7 +2099,7 @@ enum {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSImage.LayoutDirection"))) NSImageLayoutDirection : NSInteger;
-typedef enum NSImageLayoutDirection NSImageLayoutDirection __attribute__((swift_name("NSImage.LayoutDirection")));
+typedef enum NSImageLayoutDirection NSImageLayoutDirection;
 enum __attribute__((swift_name("NSImage.LayoutDirection"))) NSImageLayoutDirection : NSInteger {
  NSImageLayoutDirectionUnspecified = -1,
  NSImageLayoutDirectionLeftToRight = 2,
@@ -2106,7 +2107,7 @@ enum __attribute__((swift_name("NSImage.LayoutDirection"))) NSImageLayoutDirecti
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSBitmapImageRep.TIFFCompression"))) NSTIFFCompression : NSUInteger;
-typedef enum NSTIFFCompression NSTIFFCompression __attribute__((swift_name("NSBitmapImageRep.TIFFCompression")));
+typedef enum NSTIFFCompression NSTIFFCompression;
 enum __attribute__((swift_name("NSBitmapImageRep.TIFFCompression"))) NSTIFFCompression : NSUInteger {
  NSTIFFCompressionNone = 1,
  NSTIFFCompressionCCITTFAX3 = 3,
@@ -2119,7 +2120,7 @@ enum __attribute__((swift_name("NSBitmapImageRep.TIFFCompression"))) NSTIFFCompr
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSBitmapImageRep.LoadStatus"))) NSImageRepLoadStatus : NSInteger;
-typedef enum NSImageRepLoadStatus NSImageRepLoadStatus __attribute__((swift_name("NSBitmapImageRep.LoadStatus")));
+typedef enum NSImageRepLoadStatus NSImageRepLoadStatus;
 enum __attribute__((swift_name("NSBitmapImageRep.LoadStatus"))) NSImageRepLoadStatus : NSInteger {
  NSImageRepLoadStatusUnknownType = -1,
  NSImageRepLoadStatusReadingHeader = -2,
@@ -2142,7 +2143,7 @@ static const NSAppKitVersion NSAppKitVersionNumberWithColumnResizingBrowser = 68
 
 typedef NSString *NSBrowserColumnsAutosaveName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSBrowser.ColumnsAutosaveName")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSBrowser.ColumnResizingType"))) NSBrowserColumnResizingType : NSUInteger;
-typedef enum NSBrowserColumnResizingType NSBrowserColumnResizingType __attribute__((swift_name("NSBrowser.ColumnResizingType")));
+typedef enum NSBrowserColumnResizingType NSBrowserColumnResizingType;
 enum __attribute__((swift_name("NSBrowser.ColumnResizingType"))) NSBrowserColumnResizingType : NSUInteger {
  NSBrowserNoColumnResizing = 0,
  NSBrowserAutoColumnResizing = 1,
@@ -2150,14 +2151,14 @@ enum __attribute__((swift_name("NSBrowser.ColumnResizingType"))) NSBrowserColumn
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSBrowser.DropOperation"))) NSBrowserDropOperation : NSUInteger;
-typedef enum NSBrowserDropOperation NSBrowserDropOperation __attribute__((swift_name("NSBrowser.DropOperation")));
+typedef enum NSBrowserDropOperation NSBrowserDropOperation;
 enum __attribute__((swift_name("NSBrowser.DropOperation"))) NSBrowserDropOperation : NSUInteger {
  NSBrowserDropOn ,
  NSBrowserDropAbove
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSColorPanel.Mode"))) NSColorPanelMode : NSInteger;
-typedef enum NSColorPanelMode NSColorPanelMode __attribute__((swift_name("NSColorPanel.Mode")));
+typedef enum NSColorPanelMode NSColorPanelMode;
 enum __attribute__((swift_name("NSColorPanel.Mode"))) NSColorPanelMode : NSInteger {
  NSColorPanelModeNone = -1,
  NSColorPanelModeGray = 0,
@@ -2171,7 +2172,7 @@ enum __attribute__((swift_name("NSColorPanel.Mode"))) NSColorPanelMode : NSInteg
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSColorPanel.Options"))) NSColorPanelOptions : NSUInteger;
-typedef enum NSColorPanelOptions NSColorPanelOptions __attribute__((swift_name("NSColorPanel.Options")));
+typedef enum NSColorPanelOptions NSColorPanelOptions;
 enum __attribute__((swift_name("NSColorPanel.Options"))) NSColorPanelOptions : NSUInteger {
  NSColorPanelGrayModeMask = 1,
  NSColorPanelRGBModeMask = 2,
@@ -2224,7 +2225,7 @@ static const NSAppKitVersion NSAppKitVersionNumberWithCursorSizeSupport = 682.;
 
 typedef NSString *NSDraggingImageComponentKey __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSDraggingItem.ImageComponentKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSGestureRecognizer.State"))) NSGestureRecognizerState : NSInteger;
-typedef enum NSGestureRecognizerState NSGestureRecognizerState __attribute__((swift_name("NSGestureRecognizer.State")));
+typedef enum NSGestureRecognizerState NSGestureRecognizerState;
 enum __attribute__((swift_name("NSGestureRecognizer.State"))) NSGestureRecognizerState : NSInteger {
  NSGestureRecognizerStatePossible ,
  NSGestureRecognizerStateBegan ,
@@ -2257,7 +2258,7 @@ enum __attribute__((enum_extensibility(open))) NSLayoutConstraintOrientation : N
 #endif
 
 #if !TARGET_OS_IPHONE
-typedef enum NSLayoutConstraintOrientation NSLayoutConstraintOrientation __attribute__((swift_name("NSLayoutConstraint.Orientation")));
+typedef enum NSLayoutConstraintOrientation NSLayoutConstraintOrientation;
 #else
 typedef enum NSLayoutConstraintOrientation NSLayoutConstraintOrientation;
 #endif
@@ -2275,7 +2276,7 @@ enum NSLayoutConstraintOrientation : NSInteger {
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutConstraint.Relation"))) NSLayoutRelation : NSInteger;
-typedef enum NSLayoutRelation NSLayoutRelation __attribute__((swift_name("NSLayoutConstraint.Relation")));
+typedef enum NSLayoutRelation NSLayoutRelation;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutConstraint.Relation"))) NSLayoutRelation : NSInteger {
  NSLayoutRelationLessThanOrEqual = -1,
@@ -2285,7 +2286,7 @@ enum __attribute__((swift_name("NSLayoutConstraint.Relation"))) NSLayoutRelation
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutConstraint.Attribute"))) NSLayoutAttribute : NSInteger;
-typedef enum NSLayoutAttribute NSLayoutAttribute __attribute__((swift_name("NSLayoutConstraint.Attribute")));
+typedef enum NSLayoutAttribute NSLayoutAttribute;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutConstraint.Attribute"))) NSLayoutAttribute : NSInteger {
  NSLayoutAttributeLeft = 1,
@@ -2306,7 +2307,7 @@ enum __attribute__((swift_name("NSLayoutConstraint.Attribute"))) NSLayoutAttribu
 #endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutConstraint.FormatOptions"))) NSLayoutFormatOptions : NSUInteger;
-typedef enum NSLayoutFormatOptions NSLayoutFormatOptions __attribute__((swift_name("NSLayoutConstraint.FormatOptions")));
+typedef enum NSLayoutFormatOptions NSLayoutFormatOptions;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutConstraint.FormatOptions"))) NSLayoutFormatOptions : NSUInteger {
  NSLayoutFormatAlignAllLeft = (1 << NSLayoutAttributeLeft),
@@ -2329,7 +2330,7 @@ enum __attribute__((swift_name("NSLayoutConstraint.FormatOptions"))) NSLayoutFor
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSImage.LoadStatus"))) NSImageLoadStatus : NSUInteger;
-typedef enum NSImageLoadStatus NSImageLoadStatus __attribute__((swift_name("NSImage.LoadStatus")));
+typedef enum NSImageLoadStatus NSImageLoadStatus;
 enum __attribute__((swift_name("NSImage.LoadStatus"))) NSImageLoadStatus : NSUInteger {
  NSImageLoadStatusCompleted ,
  NSImageLoadStatusCancelled ,
@@ -2339,7 +2340,7 @@ enum __attribute__((swift_name("NSImage.LoadStatus"))) NSImageLoadStatus : NSUIn
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSImage.CacheMode"))) NSImageCacheMode : NSUInteger;
-typedef enum NSImageCacheMode NSImageCacheMode __attribute__((swift_name("NSImage.CacheMode")));
+typedef enum NSImageCacheMode NSImageCacheMode;
 enum __attribute__((swift_name("NSImage.CacheMode"))) NSImageCacheMode : NSUInteger {
  NSImageCacheDefault ,
  NSImageCacheAlways ,
@@ -2348,7 +2349,7 @@ enum __attribute__((swift_name("NSImage.CacheMode"))) NSImageCacheMode : NSUInte
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSImage.ResizingMode"))) NSImageResizingMode : NSInteger;
-typedef enum NSImageResizingMode NSImageResizingMode __attribute__((swift_name("NSImage.ResizingMode")));
+typedef enum NSImageResizingMode NSImageResizingMode;
 enum __attribute__((swift_name("NSImage.ResizingMode"))) NSImageResizingMode : NSInteger {
 #if TARGET_ABI_USES_IOS_VALUES
  NSImageResizingModeTile = 0,
@@ -2388,7 +2389,7 @@ enum NSImageAlignment : NSUInteger {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSImageView.FrameStyle"))) NSImageFrameStyle : NSUInteger;
-typedef enum NSImageFrameStyle NSImageFrameStyle __attribute__((swift_name("NSImageView.FrameStyle")));
+typedef enum NSImageFrameStyle NSImageFrameStyle;
 enum __attribute__((swift_name("NSImageView.FrameStyle"))) NSImageFrameStyle : NSUInteger {
  NSImageFrameNone = 0,
  NSImageFramePhoto ,
@@ -2403,7 +2404,7 @@ typedef enum NSImageDynamicRange NSImageDynamicRange;
 
 typedef NSString *NSSharingServiceName __attribute__((swift_wrapper(struct))) __attribute__((swift_name("NSSharingService.Name")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSharingService.SharingContentScope"))) NSSharingContentScope : NSInteger;
-typedef enum NSSharingContentScope NSSharingContentScope __attribute__((swift_name("NSSharingService.SharingContentScope")));
+typedef enum NSSharingContentScope NSSharingContentScope;
 enum __attribute__((swift_name("NSSharingService.SharingContentScope"))) NSSharingContentScope : NSInteger {
  NSSharingContentScopeItem ,
  NSSharingContentScopePartial ,
@@ -2411,7 +2412,7 @@ enum __attribute__((swift_name("NSSharingService.SharingContentScope"))) NSShari
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSharingService.CloudKitOptions"))) NSCloudKitSharingServiceOptions : NSUInteger;
-typedef enum NSCloudKitSharingServiceOptions NSCloudKitSharingServiceOptions __attribute__((swift_name("NSSharingService.CloudKitOptions")));
+typedef enum NSCloudKitSharingServiceOptions NSCloudKitSharingServiceOptions;
 enum __attribute__((swift_name("NSSharingService.CloudKitOptions"))) NSCloudKitSharingServiceOptions : NSUInteger {
  NSCloudKitSharingServiceStandard = 0,
  NSCloudKitSharingServiceAllowPublic = 1 << 0,
@@ -2427,7 +2428,7 @@ typedef NSString *NSSpeechDictionaryKey __attribute__((swift_wrapper(enum))) __a
 typedef NSString *NSVoiceGenderName __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSSpeechSynthesizer.VoiceGender")));
 typedef NSString *NSSpeechPropertyKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSSpeechSynthesizer.SpeechPropertyKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSpeechSynthesizer.Boundary"))) NSSpeechBoundary : NSUInteger;
-typedef enum NSSpeechBoundary NSSpeechBoundary __attribute__((swift_name("NSSpeechSynthesizer.Boundary")));
+typedef enum NSSpeechBoundary NSSpeechBoundary;
 enum __attribute__((swift_name("NSSpeechSynthesizer.Boundary"))) NSSpeechBoundary : NSUInteger {
  NSSpeechImmediateBoundary = 0,
  NSSpeechWordBoundary ,
@@ -2442,7 +2443,7 @@ typedef NSString *NSSpeechPhonemeInfoKey __attribute__((swift_wrapper(enum))) __
 typedef NSString *NSSpeechCommandDelimiterKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSSpeechPropertyKey.CommandDelimiterKey")));
 typedef NSString *NSTextCheckingOptionKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSSpellChecker.OptionKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSpellChecker.CorrectionResponse"))) NSCorrectionResponse : NSInteger;
-typedef enum NSCorrectionResponse NSCorrectionResponse __attribute__((swift_name("NSSpellChecker.CorrectionResponse")));
+typedef enum NSCorrectionResponse NSCorrectionResponse;
 enum __attribute__((swift_name("NSSpellChecker.CorrectionResponse"))) NSCorrectionResponse : NSInteger {
  NSCorrectionResponseNone ,
  NSCorrectionResponseAccepted ,
@@ -2453,7 +2454,7 @@ enum __attribute__((swift_name("NSSpellChecker.CorrectionResponse"))) NSCorrecti
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSpellChecker.CorrectionIndicatorType"))) NSCorrectionIndicatorType : NSInteger;
-typedef enum NSCorrectionIndicatorType NSCorrectionIndicatorType __attribute__((swift_name("NSSpellChecker.CorrectionIndicatorType")));
+typedef enum NSCorrectionIndicatorType NSCorrectionIndicatorType;
 enum __attribute__((swift_name("NSSpellChecker.CorrectionIndicatorType"))) NSCorrectionIndicatorType : NSInteger {
  NSCorrectionIndicatorTypeDefault = 0,
  NSCorrectionIndicatorTypeReversion ,
@@ -2462,7 +2463,7 @@ enum __attribute__((swift_name("NSSpellChecker.CorrectionIndicatorType"))) NSCor
 
 typedef NSString *NSSplitViewAutosaveName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSSplitView.AutosaveName")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSplitView.DividerStyle"))) NSSplitViewDividerStyle : NSInteger;
-typedef enum NSSplitViewDividerStyle NSSplitViewDividerStyle __attribute__((swift_name("NSSplitView.DividerStyle")));
+typedef enum NSSplitViewDividerStyle NSSplitViewDividerStyle;
 enum __attribute__((swift_name("NSSplitView.DividerStyle"))) NSSplitViewDividerStyle : NSInteger {
  NSSplitViewDividerStyleThick = 1,
  NSSplitViewDividerStyleThin = 2,
@@ -2470,7 +2471,7 @@ enum __attribute__((swift_name("NSSplitView.DividerStyle"))) NSSplitViewDividerS
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSplitViewItem.Behavior"))) NSSplitViewItemBehavior : NSInteger;
-typedef enum NSSplitViewItemBehavior NSSplitViewItemBehavior __attribute__((swift_name("NSSplitViewItem.Behavior")));
+typedef enum NSSplitViewItemBehavior NSSplitViewItemBehavior;
 enum __attribute__((swift_name("NSSplitViewItem.Behavior"))) NSSplitViewItemBehavior : NSInteger {
  NSSplitViewItemBehaviorDefault ,
  NSSplitViewItemBehaviorSidebar ,
@@ -2479,7 +2480,7 @@ enum __attribute__((swift_name("NSSplitViewItem.Behavior"))) NSSplitViewItemBeha
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSplitViewItem.CollapseBehavior"))) NSSplitViewItemCollapseBehavior : NSInteger;
-typedef enum NSSplitViewItemCollapseBehavior NSSplitViewItemCollapseBehavior __attribute__((swift_name("NSSplitViewItem.CollapseBehavior")));
+typedef enum NSSplitViewItemCollapseBehavior NSSplitViewItemCollapseBehavior;
 enum __attribute__((swift_name("NSSplitViewItem.CollapseBehavior"))) NSSplitViewItemCollapseBehavior : NSInteger {
  NSSplitViewItemCollapseBehaviorDefault ,
  NSSplitViewItemCollapseBehaviorPreferResizingSplitViewWithFixedSiblings ,
@@ -2497,7 +2498,7 @@ enum __attribute__((enum_extensibility(open))) NSPageLayoutResult : NSInteger;
 typedef enum NSPageLayoutResult NSPageLayoutResult;
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPopUpButton.ArrowPosition"))) NSPopUpArrowPosition : NSUInteger;
-typedef enum NSPopUpArrowPosition NSPopUpArrowPosition __attribute__((swift_name("NSPopUpButton.ArrowPosition")));
+typedef enum NSPopUpArrowPosition NSPopUpArrowPosition;
 enum __attribute__((swift_name("NSPopUpButton.ArrowPosition"))) NSPopUpArrowPosition : NSUInteger {
  NSPopUpNoArrow = 0,
  NSPopUpArrowAtCenter = 1,
@@ -2505,7 +2506,7 @@ enum __attribute__((swift_name("NSPopUpButton.ArrowPosition"))) NSPopUpArrowPosi
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPrintOperation.PageOrder"))) NSPrintingPageOrder : NSInteger;
-typedef enum NSPrintingPageOrder NSPrintingPageOrder __attribute__((swift_name("NSPrintOperation.PageOrder")));
+typedef enum NSPrintingPageOrder NSPrintingPageOrder;
 enum __attribute__((swift_name("NSPrintOperation.PageOrder"))) NSPrintingPageOrder : NSInteger {
  NSDescendingPageOrder = -1,
  NSSpecialPageOrder = 0,
@@ -2514,7 +2515,7 @@ enum __attribute__((swift_name("NSPrintOperation.PageOrder"))) NSPrintingPageOrd
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPrintOperation.RenderingQuality"))) NSPrintRenderingQuality : NSInteger;
-typedef enum NSPrintRenderingQuality NSPrintRenderingQuality __attribute__((swift_name("NSPrintOperation.RenderingQuality")));
+typedef enum NSPrintRenderingQuality NSPrintRenderingQuality;
 enum __attribute__((swift_name("NSPrintOperation.RenderingQuality"))) NSPrintRenderingQuality : NSInteger {
  NSPrintRenderingQualityBest ,
  NSPrintRenderingQualityResponsive
@@ -2525,7 +2526,7 @@ enum __attribute__((enum_extensibility(open))) NSPrintPanelResult : NSInteger;
 typedef enum NSPrintPanelResult NSPrintPanelResult;
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPrintPanel.Options"))) NSPrintPanelOptions : NSUInteger;
-typedef enum NSPrintPanelOptions NSPrintPanelOptions __attribute__((swift_name("NSPrintPanel.Options")));
+typedef enum NSPrintPanelOptions NSPrintPanelOptions;
 enum __attribute__((swift_name("NSPrintPanel.Options"))) NSPrintPanelOptions : NSUInteger {
  NSPrintPanelShowsCopies = 1 << 0,
  NSPrintPanelShowsPageRange = 1 << 1,
@@ -2540,7 +2541,7 @@ enum __attribute__((swift_name("NSPrintPanel.Options"))) NSPrintPanelOptions : N
 typedef NSString *NSPrintPanelJobStyleHint __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSPrintPanel.JobStyleHint")));
 typedef NSString *NSPrintPanelAccessorySummaryKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSPrintPanel.AccessorySummaryKey")));
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPDFPanel.Options"))) NSPDFPanelOptions : NSInteger;
-typedef enum NSPDFPanelOptions NSPDFPanelOptions __attribute__((swift_name("NSPDFPanel.Options")));
+typedef enum NSPDFPanelOptions NSPDFPanelOptions;
 enum __attribute__((swift_name("NSPDFPanel.Options"))) NSPDFPanelOptions : NSInteger {
  NSPDFPanelShowsPaperSize = 1 << 2,
  NSPDFPanelShowsOrientation = 1 << 3,
@@ -2548,7 +2549,7 @@ enum __attribute__((swift_name("NSPDFPanel.Options"))) NSPDFPanelOptions : NSInt
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSMediaLibraryBrowserController.Library"))) NSMediaLibrary : NSUInteger;
-typedef enum NSMediaLibrary NSMediaLibrary __attribute__((swift_name("NSMediaLibraryBrowserController.Library")));
+typedef enum NSMediaLibrary NSMediaLibrary;
 enum __attribute__((swift_name("NSMediaLibraryBrowserController.Library"))) NSMediaLibrary : NSUInteger {
  NSMediaLibraryAudio = 1UL << 0,
  NSMediaLibraryImage = 1UL << 1,
@@ -2560,7 +2561,7 @@ enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) NSScre
 typedef enum NSScreenTouchCapabilities NSScreenTouchCapabilities;
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSScroller.UsableParts"))) NSUsableScrollerParts : NSUInteger;
-typedef enum NSUsableScrollerParts NSUsableScrollerParts __attribute__((swift_name("NSScroller.UsableParts")));
+typedef enum NSUsableScrollerParts NSUsableScrollerParts;
 enum __attribute__((swift_name("NSScroller.UsableParts"))) NSUsableScrollerParts : NSUInteger {
  NSNoScrollerParts = 0,
  NSOnlyScrollerArrows = 1,
@@ -2568,7 +2569,7 @@ enum __attribute__((swift_name("NSScroller.UsableParts"))) NSUsableScrollerParts
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSScroller.Part"))) NSScrollerPart : NSUInteger;
-typedef enum NSScrollerPart NSScrollerPart __attribute__((swift_name("NSScroller.Part")));
+typedef enum NSScrollerPart NSScrollerPart;
 enum __attribute__((swift_name("NSScroller.Part"))) NSScrollerPart : NSUInteger {
  NSScrollerNoPart = 0,
  NSScrollerDecrementPage = 1,
@@ -2580,14 +2581,14 @@ enum __attribute__((swift_name("NSScroller.Part"))) NSScrollerPart : NSUInteger 
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSScroller.Style"))) NSScrollerStyle : NSInteger;
-typedef enum NSScrollerStyle NSScrollerStyle __attribute__((swift_name("NSScroller.Style")));
+typedef enum NSScrollerStyle NSScrollerStyle;
 enum __attribute__((swift_name("NSScroller.Style"))) NSScrollerStyle : NSInteger {
  NSScrollerStyleLegacy = 0,
  NSScrollerStyleOverlay = 1
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSScroller.KnobStyle"))) NSScrollerKnobStyle : NSInteger;
-typedef enum NSScrollerKnobStyle NSScrollerKnobStyle __attribute__((swift_name("NSScroller.KnobStyle")));
+typedef enum NSScrollerKnobStyle NSScrollerKnobStyle;
 enum __attribute__((swift_name("NSScroller.KnobStyle"))) NSScrollerKnobStyle : NSInteger {
  NSScrollerKnobStyleDefault = 0,
  NSScrollerKnobStyleDark = 1,
@@ -2595,7 +2596,7 @@ enum __attribute__((swift_name("NSScroller.KnobStyle"))) NSScrollerKnobStyle : N
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSScroller.ArrowPosition"))) NSScrollArrowPosition : NSUInteger;
-typedef enum NSScrollArrowPosition NSScrollArrowPosition __attribute__((swift_name("NSScroller.ArrowPosition")));
+typedef enum NSScrollArrowPosition NSScrollArrowPosition;
 enum __attribute__((swift_name("NSScroller.ArrowPosition"))) NSScrollArrowPosition : NSUInteger {
  NSScrollerArrowsMaxEnd = 0,
  NSScrollerArrowsMinEnd = 1,
@@ -2604,14 +2605,14 @@ enum __attribute__((swift_name("NSScroller.ArrowPosition"))) NSScrollArrowPositi
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSScroller.Arrow"))) NSScrollerArrow : NSUInteger;
-typedef enum NSScrollerArrow NSScrollerArrow __attribute__((swift_name("NSScroller.Arrow")));
+typedef enum NSScrollerArrow NSScrollerArrow;
 enum __attribute__((swift_name("NSScroller.Arrow"))) NSScrollerArrow : NSUInteger {
  NSScrollerIncrementArrow = 0,
  NSScrollerDecrementArrow = 1
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextFinder.Action"))) NSTextFinderAction : NSInteger;
-typedef enum NSTextFinderAction NSTextFinderAction __attribute__((swift_name("NSTextFinder.Action")));
+typedef enum NSTextFinderAction NSTextFinderAction;
 enum __attribute__((swift_name("NSTextFinder.Action"))) NSTextFinderAction : NSInteger {
  NSTextFinderActionShowFindInterface = 1,
  NSTextFinderActionNextMatch = 2,
@@ -2630,7 +2631,7 @@ enum __attribute__((swift_name("NSTextFinder.Action"))) NSTextFinderAction : NSI
 
 typedef NSString *NSPasteboardTypeTextFinderOptionKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSPasteboardType.TextFinderOptionKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextFinder.MatchingType"))) NSTextFinderMatchingType : NSInteger;
-typedef enum NSTextFinderMatchingType NSTextFinderMatchingType __attribute__((swift_name("NSTextFinder.MatchingType")));
+typedef enum NSTextFinderMatchingType NSTextFinderMatchingType;
 enum __attribute__((swift_name("NSTextFinder.MatchingType"))) NSTextFinderMatchingType : NSInteger {
  NSTextFinderMatchingTypeContains = 0,
  NSTextFinderMatchingTypeStartsWith = 1,
@@ -2639,7 +2640,7 @@ enum __attribute__((swift_name("NSTextFinder.MatchingType"))) NSTextFinderMatchi
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSScrollView.Elasticity"))) NSScrollElasticity : NSInteger;
-typedef enum NSScrollElasticity NSScrollElasticity __attribute__((swift_name("NSScrollView.Elasticity")));
+typedef enum NSScrollElasticity NSScrollElasticity;
 enum __attribute__((swift_name("NSScrollView.Elasticity"))) NSScrollElasticity : NSInteger {
  NSScrollElasticityAutomatic = 0,
  NSScrollElasticityNone = 1,
@@ -2647,7 +2648,7 @@ enum __attribute__((swift_name("NSScrollView.Elasticity"))) NSScrollElasticity :
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSScrollView.FindBarPosition"))) NSScrollViewFindBarPosition : NSInteger;
-typedef enum NSScrollViewFindBarPosition NSScrollViewFindBarPosition __attribute__((swift_name("NSScrollView.FindBarPosition")));
+typedef enum NSScrollViewFindBarPosition NSScrollViewFindBarPosition;
 enum __attribute__((swift_name("NSScrollView.FindBarPosition"))) NSScrollViewFindBarPosition : NSInteger {
  NSScrollViewFindBarPositionAboveHorizontalRuler = 0,
  NSScrollViewFindBarPositionAboveContent = 1,
@@ -2655,7 +2656,7 @@ enum __attribute__((swift_name("NSScrollView.FindBarPosition"))) NSScrollViewFin
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSSegmentedControl.Distribution"))) NSSegmentDistribution : NSInteger;
-typedef enum NSSegmentDistribution NSSegmentDistribution __attribute__((swift_name("NSSegmentedControl.Distribution")));
+typedef enum NSSegmentDistribution NSSegmentDistribution;
 enum __attribute__((swift_name("NSSegmentedControl.Distribution"))) NSSegmentDistribution : NSInteger {
  NSSegmentDistributionFit = 0,
  NSSegmentDistributionFill ,
@@ -2677,7 +2678,7 @@ enum NSSharingCollaborationMode : NSInteger {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSStackView.Gravity"))) NSStackViewGravity : NSInteger;
-typedef enum NSStackViewGravity NSStackViewGravity __attribute__((swift_name("NSStackView.Gravity")));
+typedef enum NSStackViewGravity NSStackViewGravity;
 enum __attribute__((swift_name("NSStackView.Gravity"))) NSStackViewGravity : NSInteger {
  NSStackViewGravityTop = 1,
  NSStackViewGravityLeading = 1,
@@ -2687,7 +2688,7 @@ enum __attribute__((swift_name("NSStackView.Gravity"))) NSStackViewGravity : NSI
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSStackView.Distribution"))) NSStackViewDistribution : NSInteger;
-typedef enum NSStackViewDistribution NSStackViewDistribution __attribute__((swift_name("NSStackView.Distribution")));
+typedef enum NSStackViewDistribution NSStackViewDistribution;
 enum __attribute__((swift_name("NSStackView.Distribution"))) NSStackViewDistribution : NSInteger {
  NSStackViewDistributionGravityAreas = -1,
  NSStackViewDistributionFill = 0,
@@ -2704,10 +2705,10 @@ static const NSStackViewVisibilityPriority NSStackViewVisibilityPriorityDetachOn
 
 static const NSStackViewVisibilityPriority NSStackViewVisibilityPriorityNotVisible = 0;
 
-static const CGFloat NSStackViewSpacingUseDefault = 3.40282347E+38F;
+static const CGFloat NSStackViewSpacingUseDefault = FLT_MAX;
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSGridCell.Placement"))) NSGridCellPlacement : NSInteger;
-typedef enum NSGridCellPlacement NSGridCellPlacement __attribute__((swift_name("NSGridCell.Placement")));
+typedef enum NSGridCellPlacement NSGridCellPlacement;
 enum __attribute__((swift_name("NSGridCell.Placement"))) NSGridCellPlacement : NSInteger {
  NSGridCellPlacementInherited = 0,
  NSGridCellPlacementNone ,
@@ -2720,7 +2721,7 @@ enum __attribute__((swift_name("NSGridCell.Placement"))) NSGridCellPlacement : N
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSGridRow.Alignment"))) NSGridRowAlignment : NSInteger;
-typedef enum NSGridRowAlignment NSGridRowAlignment __attribute__((swift_name("NSGridRow.Alignment")));
+typedef enum NSGridRowAlignment NSGridRowAlignment;
 enum __attribute__((swift_name("NSGridRow.Alignment"))) NSGridRowAlignment : NSInteger {
  NSGridRowAlignmentInherited = 0,
  NSGridRowAlignmentNone ,
@@ -2854,7 +2855,7 @@ enum __attribute__((enum_extensibility(open))) NSSpellingState : NSInteger;
 #endif
 
 #if !TARGET_OS_IPHONE
-typedef enum NSSpellingState NSSpellingState __attribute__((swift_name("NSAttributedString.SpellingState")));
+typedef enum NSSpellingState NSSpellingState;
 #else
 typedef enum NSSpellingState NSSpellingState;
 #endif
@@ -2896,7 +2897,7 @@ enum {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutManager.TextLayoutOrientation"))) NSTextLayoutOrientation : NSInteger;
-typedef enum NSTextLayoutOrientation NSTextLayoutOrientation __attribute__((swift_name("NSLayoutManager.TextLayoutOrientation")));
+typedef enum NSTextLayoutOrientation NSTextLayoutOrientation;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutManager.TextLayoutOrientation"))) NSTextLayoutOrientation : NSInteger {
  NSTextLayoutOrientationHorizontal = 0,
@@ -2905,7 +2906,7 @@ enum __attribute__((swift_name("NSLayoutManager.TextLayoutOrientation"))) NSText
 #endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutManager.GlyphProperty"))) NSGlyphProperty : NSInteger;
-typedef enum NSGlyphProperty NSGlyphProperty __attribute__((swift_name("NSLayoutManager.GlyphProperty")));
+typedef enum NSGlyphProperty NSGlyphProperty;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutManager.GlyphProperty"))) NSGlyphProperty : NSInteger {
  NSGlyphPropertyNull = (1 << 0),
@@ -2916,7 +2917,7 @@ enum __attribute__((swift_name("NSLayoutManager.GlyphProperty"))) NSGlyphPropert
 #endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSLayoutManager.ControlCharacterAction"))) NSControlCharacterAction : NSInteger;
-typedef enum NSControlCharacterAction NSControlCharacterAction __attribute__((swift_name("NSLayoutManager.ControlCharacterAction")));
+typedef enum NSControlCharacterAction NSControlCharacterAction;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSLayoutManager.ControlCharacterAction"))) NSControlCharacterAction : NSInteger {
  NSControlCharacterActionZeroAdvancement = (1 << 0),
@@ -2935,7 +2936,7 @@ enum __attribute__((enum_extensibility(open))) NSTypesetterBehavior : NSInteger;
 #endif
 
 #if !TARGET_OS_IPHONE
-typedef enum NSTypesetterBehavior NSTypesetterBehavior __attribute__((swift_name("NSLayoutManager.TypesetterBehavior")));
+typedef enum NSTypesetterBehavior NSTypesetterBehavior;
 #else
 typedef enum NSTypesetterBehavior NSTypesetterBehavior;
 #endif
@@ -3003,7 +3004,7 @@ enum NSLineMovementDirection : NSUInteger {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTokenField.TokenStyle"))) NSTokenStyle : NSUInteger;
-typedef enum NSTokenStyle NSTokenStyle __attribute__((swift_name("NSTokenField.TokenStyle")));
+typedef enum NSTokenStyle NSTokenStyle;
 enum __attribute__((swift_name("NSTokenField.TokenStyle"))) NSTokenStyle : NSUInteger {
  NSTokenStyleDefault ,
  NSTokenStyleNone ,
@@ -3101,14 +3102,14 @@ enum NSFindPanelSubstringMatchType : NSUInteger {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.DropOperation"))) NSTableViewDropOperation : NSUInteger;
-typedef enum NSTableViewDropOperation NSTableViewDropOperation __attribute__((swift_name("NSTableView.DropOperation")));
+typedef enum NSTableViewDropOperation NSTableViewDropOperation;
 enum __attribute__((swift_name("NSTableView.DropOperation"))) NSTableViewDropOperation : NSUInteger {
  NSTableViewDropOn ,
  NSTableViewDropAbove
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.DraggingDestinationFeedbackStyle"))) NSTableViewDraggingDestinationFeedbackStyle : NSInteger;
-typedef enum NSTableViewDraggingDestinationFeedbackStyle NSTableViewDraggingDestinationFeedbackStyle __attribute__((swift_name("NSTableView.DraggingDestinationFeedbackStyle")));
+typedef enum NSTableViewDraggingDestinationFeedbackStyle NSTableViewDraggingDestinationFeedbackStyle;
 enum __attribute__((swift_name("NSTableView.DraggingDestinationFeedbackStyle"))) NSTableViewDraggingDestinationFeedbackStyle : NSInteger {
  NSTableViewDraggingDestinationFeedbackStyleNone = -1,
  NSTableViewDraggingDestinationFeedbackStyleRegular = 0,
@@ -3117,7 +3118,7 @@ enum __attribute__((swift_name("NSTableView.DraggingDestinationFeedbackStyle")))
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.RowActionEdge"))) NSTableRowActionEdge : NSInteger;
-typedef enum NSTableRowActionEdge NSTableRowActionEdge __attribute__((swift_name("NSTableView.RowActionEdge")));
+typedef enum NSTableRowActionEdge NSTableRowActionEdge;
 enum __attribute__((swift_name("NSTableView.RowActionEdge"))) NSTableRowActionEdge : NSInteger {
  NSTableRowActionEdgeLeading ,
  NSTableRowActionEdgeTrailing
@@ -3125,7 +3126,7 @@ enum __attribute__((swift_name("NSTableView.RowActionEdge"))) NSTableRowActionEd
 
 typedef NSString *NSTableViewAutosaveName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSTableView.AutosaveName")));
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableView.AnimationOptions"))) NSTableViewAnimationOptions : NSUInteger;
-typedef enum NSTableViewAnimationOptions NSTableViewAnimationOptions __attribute__((swift_name("NSTableView.AnimationOptions")));
+typedef enum NSTableViewAnimationOptions NSTableViewAnimationOptions;
 enum __attribute__((swift_name("NSTableView.AnimationOptions"))) NSTableViewAnimationOptions : NSUInteger {
  NSTableViewAnimationEffectNone = 0,
  NSTableViewAnimationEffectFade = 1,
@@ -3137,7 +3138,7 @@ enum __attribute__((swift_name("NSTableView.AnimationOptions"))) NSTableViewAnim
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTableViewRowAction.Style"))) NSTableViewRowActionStyle : NSInteger;
-typedef enum NSTableViewRowActionStyle NSTableViewRowActionStyle __attribute__((swift_name("NSTableViewRowAction.Style")));
+typedef enum NSTableViewRowActionStyle NSTableViewRowActionStyle;
 enum __attribute__((swift_name("NSTableViewRowAction.Style"))) NSTableViewRowActionStyle : NSInteger {
  NSTableViewRowActionStyleRegular ,
  NSTableViewRowActionStyleDestructive
@@ -3148,7 +3149,7 @@ enum {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelection.Granularity"))) NSTextSelectionGranularity : NSInteger;
-typedef enum NSTextSelectionGranularity NSTextSelectionGranularity __attribute__((swift_name("NSTextSelection.Granularity")));
+typedef enum NSTextSelectionGranularity NSTextSelectionGranularity;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelection.Granularity"))) NSTextSelectionGranularity : NSInteger {
  NSTextSelectionGranularityCharacter,
@@ -3160,7 +3161,7 @@ enum __attribute__((swift_name("NSTextSelection.Granularity"))) NSTextSelectionG
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelection.Affinity"))) NSTextSelectionAffinity : NSInteger;
-typedef enum NSTextSelectionAffinity NSTextSelectionAffinity __attribute__((swift_name("NSTextSelection.Affinity")));
+typedef enum NSTextSelectionAffinity NSTextSelectionAffinity;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelection.Affinity"))) NSTextSelectionAffinity : NSInteger {
  NSTextSelectionAffinityUpstream = 0,
@@ -3169,7 +3170,7 @@ enum __attribute__((swift_name("NSTextSelection.Affinity"))) NSTextSelectionAffi
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelectionNavigation.Direction"))) NSTextSelectionNavigationDirection : NSInteger;
-typedef enum NSTextSelectionNavigationDirection NSTextSelectionNavigationDirection __attribute__((swift_name("NSTextSelectionNavigation.Direction")));
+typedef enum NSTextSelectionNavigationDirection NSTextSelectionNavigationDirection;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelectionNavigation.Direction"))) NSTextSelectionNavigationDirection : NSInteger {
  NSTextSelectionNavigationDirectionForward,
@@ -3182,7 +3183,7 @@ enum __attribute__((swift_name("NSTextSelectionNavigation.Direction"))) NSTextSe
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelectionNavigation.Destination"))) NSTextSelectionNavigationDestination : NSInteger;
-typedef enum NSTextSelectionNavigationDestination NSTextSelectionNavigationDestination __attribute__((swift_name("NSTextSelectionNavigation.Destination")));
+typedef enum NSTextSelectionNavigationDestination NSTextSelectionNavigationDestination;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelectionNavigation.Destination"))) NSTextSelectionNavigationDestination : NSInteger {
  NSTextSelectionNavigationDestinationCharacter,
@@ -3196,7 +3197,7 @@ enum __attribute__((swift_name("NSTextSelectionNavigation.Destination"))) NSText
 #endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelectionNavigation.Modifier"))) NSTextSelectionNavigationModifier : NSUInteger;
-typedef enum NSTextSelectionNavigationModifier NSTextSelectionNavigationModifier __attribute__((swift_name("NSTextSelectionNavigation.Modifier")));
+typedef enum NSTextSelectionNavigationModifier NSTextSelectionNavigationModifier;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelectionNavigation.Modifier"))) NSTextSelectionNavigationModifier : NSUInteger {
  NSTextSelectionNavigationModifierExtend = (1 << 0),
@@ -3206,7 +3207,7 @@ enum __attribute__((swift_name("NSTextSelectionNavigation.Modifier"))) NSTextSel
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelectionNavigation.WritingDirection"))) NSTextSelectionNavigationWritingDirection : NSInteger;
-typedef enum NSTextSelectionNavigationWritingDirection NSTextSelectionNavigationWritingDirection __attribute__((swift_name("NSTextSelectionNavigation.WritingDirection")));
+typedef enum NSTextSelectionNavigationWritingDirection NSTextSelectionNavigationWritingDirection;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelectionNavigation.WritingDirection"))) NSTextSelectionNavigationWritingDirection : NSInteger {
  NSTextSelectionNavigationWritingDirectionLeftToRight = 0,
@@ -3215,7 +3216,7 @@ enum __attribute__((swift_name("NSTextSelectionNavigation.WritingDirection"))) N
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextSelectionNavigation.LayoutOrientation"))) NSTextSelectionNavigationLayoutOrientation : NSInteger;
-typedef enum NSTextSelectionNavigationLayoutOrientation NSTextSelectionNavigationLayoutOrientation __attribute__((swift_name("NSTextSelectionNavigation.LayoutOrientation")));
+typedef enum NSTextSelectionNavigationLayoutOrientation NSTextSelectionNavigationLayoutOrientation;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextSelectionNavigation.LayoutOrientation"))) NSTextSelectionNavigationLayoutOrientation : NSInteger {
  NSTextSelectionNavigationLayoutOrientationHorizontal = 0,
@@ -3236,7 +3237,7 @@ enum : NSInteger {
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSRulerView.Orientation"))) NSRulerOrientation : NSUInteger;
-typedef enum NSRulerOrientation NSRulerOrientation __attribute__((swift_name("NSRulerView.Orientation")));
+typedef enum NSRulerOrientation NSRulerOrientation;
 enum __attribute__((swift_name("NSRulerView.Orientation"))) NSRulerOrientation : NSUInteger {
  NSHorizontalRuler ,
  NSVerticalRuler
@@ -3253,7 +3254,7 @@ enum {
 typedef NSUInteger NSInterfaceStyle;
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSProgressIndicator.Thickness"))) NSProgressIndicatorThickness : NSUInteger;
-typedef enum NSProgressIndicatorThickness NSProgressIndicatorThickness __attribute__((swift_name("NSProgressIndicator.Thickness")));
+typedef enum NSProgressIndicatorThickness NSProgressIndicatorThickness;
 enum __attribute__((swift_name("NSProgressIndicator.Thickness"))) NSProgressIndicatorThickness : NSUInteger {
  NSProgressIndicatorPreferredThickness = 14,
  NSProgressIndicatorPreferredSmallThickness = 10,
@@ -3264,7 +3265,7 @@ enum __attribute__((swift_name("NSProgressIndicator.Thickness"))) NSProgressIndi
 static const NSAppKitVersion NSAppKitVersionNumberWithDirectionalTabs = 631.;
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTabView.TabType"))) NSTabViewType : NSUInteger;
-typedef enum NSTabViewType NSTabViewType __attribute__((swift_name("NSTabView.TabType")));
+typedef enum NSTabViewType NSTabViewType;
 enum __attribute__((swift_name("NSTabView.TabType"))) NSTabViewType : NSUInteger {
  NSTopTabsBezelBorder = 0,
  NSLeftTabsBezelBorder = 1,
@@ -3276,7 +3277,7 @@ enum __attribute__((swift_name("NSTabView.TabType"))) NSTabViewType : NSUInteger
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTabView.TabPosition"))) NSTabPosition : NSUInteger;
-typedef enum NSTabPosition NSTabPosition __attribute__((swift_name("NSTabView.TabPosition")));
+typedef enum NSTabPosition NSTabPosition;
 enum __attribute__((swift_name("NSTabView.TabPosition"))) NSTabPosition : NSUInteger {
  NSTabPositionNone = 0,
  NSTabPositionTop = 1,
@@ -3286,7 +3287,7 @@ enum __attribute__((swift_name("NSTabView.TabPosition"))) NSTabPosition : NSUInt
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTabView.TabViewBorderType"))) NSTabViewBorderType : NSUInteger;
-typedef enum NSTabViewBorderType NSTabViewBorderType __attribute__((swift_name("NSTabView.TabViewBorderType")));
+typedef enum NSTabViewBorderType NSTabViewBorderType;
 enum __attribute__((swift_name("NSTabView.TabViewBorderType"))) NSTabViewBorderType : NSUInteger {
  NSTabViewBorderTypeNone = 0,
  NSTabViewBorderTypeLine = 1,
@@ -3294,7 +3295,7 @@ enum __attribute__((swift_name("NSTabView.TabViewBorderType"))) NSTabViewBorderT
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTabViewController.TabStyle"))) NSTabViewControllerTabStyle : NSInteger;
-typedef enum NSTabViewControllerTabStyle NSTabViewControllerTabStyle __attribute__((swift_name("NSTabViewController.TabStyle")));
+typedef enum NSTabViewControllerTabStyle NSTabViewControllerTabStyle;
 enum __attribute__((swift_name("NSTabViewController.TabStyle"))) NSTabViewControllerTabStyle : NSInteger {
  NSTabViewControllerTabStyleSegmentedControlOnTop = 0,
  NSTabViewControllerTabStyleSegmentedControlOnBottom ,
@@ -3303,7 +3304,7 @@ enum __attribute__((swift_name("NSTabViewController.TabStyle"))) NSTabViewContro
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTabViewItem.State"))) NSTabState : NSUInteger;
-typedef enum NSTabState NSTabState __attribute__((swift_name("NSTabViewItem.State")));
+typedef enum NSTabState NSTabState;
 enum __attribute__((swift_name("NSTabViewItem.State"))) NSTabState : NSUInteger {
  NSSelectedTab = 0,
  NSBackgroundTab = 1,
@@ -3313,7 +3314,7 @@ enum __attribute__((swift_name("NSTabViewItem.State"))) NSTabState : NSUInteger 
 typedef NSString *NSSoundName __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSSound.Name")));
 typedef NSString *NSSoundPlaybackDeviceIdentifier __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSSound.PlaybackDeviceIdentifier")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSDrawer.State"))) NSDrawerState : NSUInteger;
-typedef enum NSDrawerState NSDrawerState __attribute__((swift_name("NSDrawer.State")));
+typedef enum NSDrawerState NSDrawerState;
 enum __attribute__((swift_name("NSDrawer.State"))) NSDrawerState : NSUInteger {
  NSDrawerClosedState = 0,
  NSDrawerOpeningState = 1,
@@ -3384,7 +3385,7 @@ enum {
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSOpenGLContext.Parameter"))) NSOpenGLContextParameter : NSInteger;
-typedef enum NSOpenGLContextParameter NSOpenGLContextParameter __attribute__((swift_name("NSOpenGLContext.Parameter")));
+typedef enum NSOpenGLContextParameter NSOpenGLContextParameter;
 enum __attribute__((swift_name("NSOpenGLContext.Parameter"))) NSOpenGLContextParameter : NSInteger {
  NSOpenGLContextParameterSwapInterval = 222,
  NSOpenGLContextParameterSurfaceOrder = 235,
@@ -3469,7 +3470,7 @@ static const NSInteger NSSearchFieldClearRecentsMenuItemTag = 1002;
 static const NSInteger NSSearchFieldNoRecentsMenuItemTag = 1003;
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextList.Options"))) NSTextListOptions : NSUInteger;
-typedef enum NSTextListOptions NSTextListOptions __attribute__((swift_name("NSTextList.Options")));
+typedef enum NSTextListOptions NSTextListOptions;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextList.Options"))) NSTextListOptions : NSUInteger {
  NSTextListPrependEnclosingMarker = (1 << 0)
@@ -3481,18 +3482,18 @@ typedef NSString *NSTextListMarkerFormat __attribute__((swift_wrapper(struct))) 
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.ValueType"))) NSTextBlockValueType : NSInteger;
-typedef enum NSTextBlockValueType NSTextBlockValueType __attribute__((swift_name("NSTextBlock.ValueType")));
+typedef enum NSTextBlockValueType NSTextBlockValueType;
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.Dimension"))) NSTextBlockDimension : NSInteger;
-typedef enum NSTextBlockDimension NSTextBlockDimension __attribute__((swift_name("NSTextBlock.Dimension")));
+typedef enum NSTextBlockDimension NSTextBlockDimension;
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.Layer"))) NSTextBlockLayer : NSInteger;
-typedef enum NSTextBlockLayer NSTextBlockLayer __attribute__((swift_name("NSTextBlock.Layer")));
+typedef enum NSTextBlockLayer NSTextBlockLayer;
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextBlock.VerticalAlignment"))) NSTextBlockVerticalAlignment : NSInteger;
-typedef enum NSTextBlockVerticalAlignment NSTextBlockVerticalAlignment __attribute__((swift_name("NSTextBlock.VerticalAlignment")));
+typedef enum NSTextBlockVerticalAlignment NSTextBlockVerticalAlignment;
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextTable.LayoutAlgorithm"))) NSTextTableLayoutAlgorithm : NSInteger;
-typedef enum NSTextTableLayoutAlgorithm NSTextTableLayoutAlgorithm __attribute__((swift_name("NSTextTable.LayoutAlgorithm")));
+typedef enum NSTextTableLayoutAlgorithm NSTextTableLayoutAlgorithm;
 typedef NSString *NSRuleEditorPredicatePartKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSRuleEditor.PredicatePartKey")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSRuleEditor.NestingMode"))) NSRuleEditorNestingMode : NSUInteger;
-typedef enum NSRuleEditorNestingMode NSRuleEditorNestingMode __attribute__((swift_name("NSRuleEditor.NestingMode")));
+typedef enum NSRuleEditorNestingMode NSRuleEditorNestingMode;
 enum __attribute__((swift_name("NSRuleEditor.NestingMode"))) NSRuleEditorNestingMode : NSUInteger {
  NSRuleEditorNestingModeSingle ,
  NSRuleEditorNestingModeList ,
@@ -3501,14 +3502,14 @@ enum __attribute__((swift_name("NSRuleEditor.NestingMode"))) NSRuleEditorNesting
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSRuleEditor.RowType"))) NSRuleEditorRowType : NSUInteger;
-typedef enum NSRuleEditorRowType NSRuleEditorRowType __attribute__((swift_name("NSRuleEditor.RowType")));
+typedef enum NSRuleEditorRowType NSRuleEditorRowType;
 enum __attribute__((swift_name("NSRuleEditor.RowType"))) NSRuleEditorRowType : NSUInteger {
  NSRuleEditorRowTypeSimple ,
  NSRuleEditorRowTypeCompound
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPathControl.Style"))) NSPathStyle : NSInteger;
-typedef enum NSPathStyle NSPathStyle __attribute__((swift_name("NSPathControl.Style")));
+typedef enum NSPathStyle NSPathStyle;
 enum __attribute__((swift_name("NSPathControl.Style"))) NSPathStyle : NSInteger {
  NSPathStyleStandard ,
  NSPathStylePopUp = 2,
@@ -3517,7 +3518,7 @@ enum __attribute__((swift_name("NSPathControl.Style"))) NSPathStyle : NSInteger 
 
 typedef NSString *NSPageControllerObjectIdentifier __attribute__((swift_bridged_typedef)) __attribute__((swift_name("NSPageController.ObjectIdentifier")));
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPageController.TransitionStyle"))) NSPageControllerTransitionStyle : NSInteger;
-typedef enum NSPageControllerTransitionStyle NSPageControllerTransitionStyle __attribute__((swift_name("NSPageController.TransitionStyle")));
+typedef enum NSPageControllerTransitionStyle NSPageControllerTransitionStyle;
 enum __attribute__((swift_name("NSPageController.TransitionStyle"))) NSPageControllerTransitionStyle : NSInteger {
  NSPageControllerTransitionStyleStackHistory ,
  NSPageControllerTransitionStyleStackBook ,
@@ -3525,7 +3526,7 @@ enum __attribute__((swift_name("NSPageController.TransitionStyle"))) NSPageContr
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSVisualEffectView.Material"))) NSVisualEffectMaterial : NSInteger;
-typedef enum NSVisualEffectMaterial NSVisualEffectMaterial __attribute__((swift_name("NSVisualEffectView.Material")));
+typedef enum NSVisualEffectMaterial NSVisualEffectMaterial;
 enum __attribute__((swift_name("NSVisualEffectView.Material"))) NSVisualEffectMaterial : NSInteger {
  NSVisualEffectMaterialTitlebar = 3,
  NSVisualEffectMaterialSelection = 4,
@@ -3549,14 +3550,14 @@ enum __attribute__((swift_name("NSVisualEffectView.Material"))) NSVisualEffectMa
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSVisualEffectView.BlendingMode"))) NSVisualEffectBlendingMode : NSInteger;
-typedef enum NSVisualEffectBlendingMode NSVisualEffectBlendingMode __attribute__((swift_name("NSVisualEffectView.BlendingMode")));
+typedef enum NSVisualEffectBlendingMode NSVisualEffectBlendingMode;
 enum __attribute__((swift_name("NSVisualEffectView.BlendingMode"))) NSVisualEffectBlendingMode : NSInteger {
  NSVisualEffectBlendingModeBehindWindow ,
  NSVisualEffectBlendingModeWithinWindow
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSVisualEffectView.State"))) NSVisualEffectState : NSInteger;
-typedef enum NSVisualEffectState NSVisualEffectState __attribute__((swift_name("NSVisualEffectView.State")));
+typedef enum NSVisualEffectState NSVisualEffectState;
 enum __attribute__((swift_name("NSVisualEffectView.State"))) NSVisualEffectState : NSInteger {
  NSVisualEffectStateFollowsWindowActiveState ,
  NSVisualEffectStateActive ,
@@ -3568,7 +3569,7 @@ typedef NSString *NSDataAssetName __attribute__((swift_bridged_typedef)) __attri
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSHapticFeedbackManager.FeedbackPattern"))) NSHapticFeedbackPattern : NSInteger;
-typedef enum NSHapticFeedbackPattern NSHapticFeedbackPattern __attribute__((swift_name("NSHapticFeedbackManager.FeedbackPattern")));
+typedef enum NSHapticFeedbackPattern NSHapticFeedbackPattern;
 enum __attribute__((swift_name("NSHapticFeedbackManager.FeedbackPattern"))) NSHapticFeedbackPattern : NSInteger {
  NSHapticFeedbackPatternGeneric = 0,
  NSHapticFeedbackPatternAlignment ,
@@ -3576,7 +3577,7 @@ enum __attribute__((swift_name("NSHapticFeedbackManager.FeedbackPattern"))) NSHa
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSHapticFeedbackManager.PerformanceTime"))) NSHapticFeedbackPerformanceTime : NSUInteger;
-typedef enum NSHapticFeedbackPerformanceTime NSHapticFeedbackPerformanceTime __attribute__((swift_name("NSHapticFeedbackManager.PerformanceTime")));
+typedef enum NSHapticFeedbackPerformanceTime NSHapticFeedbackPerformanceTime;
 enum __attribute__((swift_name("NSHapticFeedbackManager.PerformanceTime"))) NSHapticFeedbackPerformanceTime : NSUInteger {
  NSHapticFeedbackPerformanceTimeDefault = 0,
  NSHapticFeedbackPerformanceTimeNow ,
@@ -3584,7 +3585,7 @@ enum __attribute__((swift_name("NSHapticFeedbackManager.PerformanceTime"))) NSHa
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPickerTouchBarItem.SelectionMode"))) NSPickerTouchBarItemSelectionMode : NSInteger;
-typedef enum NSPickerTouchBarItemSelectionMode NSPickerTouchBarItemSelectionMode __attribute__((swift_name("NSPickerTouchBarItem.SelectionMode")));
+typedef enum NSPickerTouchBarItemSelectionMode NSPickerTouchBarItemSelectionMode;
 enum __attribute__((swift_name("NSPickerTouchBarItem.SelectionMode"))) NSPickerTouchBarItemSelectionMode : NSInteger {
  NSPickerTouchBarItemSelectionModeSelectOne = 0,
  NSPickerTouchBarItemSelectionModeSelectAny = 1,
@@ -3592,7 +3593,7 @@ enum __attribute__((swift_name("NSPickerTouchBarItem.SelectionMode"))) NSPickerT
 };
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSPickerTouchBarItem.ControlRepresentation"))) NSPickerTouchBarItemControlRepresentation : NSInteger;
-typedef enum NSPickerTouchBarItemControlRepresentation NSPickerTouchBarItemControlRepresentation __attribute__((swift_name("NSPickerTouchBarItem.ControlRepresentation")));
+typedef enum NSPickerTouchBarItemControlRepresentation NSPickerTouchBarItemControlRepresentation;
 enum __attribute__((swift_name("NSPickerTouchBarItem.ControlRepresentation"))) NSPickerTouchBarItemControlRepresentation : NSInteger {
  NSPickerTouchBarItemControlRepresentationAutomatic = 0,
  NSPickerTouchBarItemControlRepresentationExpanded = 1,
@@ -3600,7 +3601,7 @@ enum __attribute__((swift_name("NSPickerTouchBarItem.ControlRepresentation"))) N
 };
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextContentManager.EnumerationOptions"))) NSTextContentManagerEnumerationOptions : NSUInteger;
-typedef enum NSTextContentManagerEnumerationOptions NSTextContentManagerEnumerationOptions __attribute__((swift_name("NSTextContentManager.EnumerationOptions")));
+typedef enum NSTextContentManagerEnumerationOptions NSTextContentManagerEnumerationOptions;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextContentManager.EnumerationOptions"))) NSTextContentManagerEnumerationOptions : NSUInteger {
  NSTextContentManagerEnumerationOptionsNone = 0,
@@ -3609,7 +3610,7 @@ enum __attribute__((swift_name("NSTextContentManager.EnumerationOptions"))) NSTe
 #endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextLayoutFragment.EnumerationOptions"))) NSTextLayoutFragmentEnumerationOptions : NSUInteger;
-typedef enum NSTextLayoutFragmentEnumerationOptions NSTextLayoutFragmentEnumerationOptions __attribute__((swift_name("NSTextLayoutFragment.EnumerationOptions")));
+typedef enum NSTextLayoutFragmentEnumerationOptions NSTextLayoutFragmentEnumerationOptions;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextLayoutFragment.EnumerationOptions"))) NSTextLayoutFragmentEnumerationOptions : NSUInteger {
  NSTextLayoutFragmentEnumerationOptionsNone = 0,
@@ -3621,7 +3622,7 @@ enum __attribute__((swift_name("NSTextLayoutFragment.EnumerationOptions"))) NSTe
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextLayoutFragment.State"))) NSTextLayoutFragmentState : NSUInteger;
-typedef enum NSTextLayoutFragmentState NSTextLayoutFragmentState __attribute__((swift_name("NSTextLayoutFragment.State")));
+typedef enum NSTextLayoutFragmentState NSTextLayoutFragmentState;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextLayoutFragment.State"))) NSTextLayoutFragmentState : NSUInteger {
  NSTextLayoutFragmentStateNone = 0,
@@ -3632,7 +3633,7 @@ enum __attribute__((swift_name("NSTextLayoutFragment.State"))) NSTextLayoutFragm
 #endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextLayoutManager.SegmentType"))) NSTextLayoutManagerSegmentType : NSInteger;
-typedef enum NSTextLayoutManagerSegmentType NSTextLayoutManagerSegmentType __attribute__((swift_name("NSTextLayoutManager.SegmentType")));
+typedef enum NSTextLayoutManagerSegmentType NSTextLayoutManagerSegmentType;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextLayoutManager.SegmentType"))) NSTextLayoutManagerSegmentType : NSInteger {
  NSTextLayoutManagerSegmentTypeStandard = 0,
@@ -3642,7 +3643,7 @@ enum __attribute__((swift_name("NSTextLayoutManager.SegmentType"))) NSTextLayout
 #endif
 
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSTextLayoutManager.SegmentOptions"))) NSTextLayoutManagerSegmentOptions : NSUInteger;
-typedef enum NSTextLayoutManagerSegmentOptions NSTextLayoutManagerSegmentOptions __attribute__((swift_name("NSTextLayoutManager.SegmentOptions")));
+typedef enum NSTextLayoutManagerSegmentOptions NSTextLayoutManagerSegmentOptions;
 #if !TARGET_OS_IPHONE
 enum __attribute__((swift_name("NSTextLayoutManager.SegmentOptions"))) NSTextLayoutManagerSegmentOptions : NSUInteger {
  NSTextLayoutManagerSegmentOptionsNone = 0,
