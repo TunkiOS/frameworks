@@ -164,6 +164,24 @@ struct sockaddr_in6 {
 #define IPV6_TCLASS 36
 #define IPV6_BOUND_IF 125
 
+/* Groups of either family, at the level of the family (RFC 3678). */
+#define MCAST_JOIN_GROUP 80
+#define MCAST_LEAVE_GROUP 81
+#define MCAST_JOIN_SOURCE_GROUP 82
+#define MCAST_LEAVE_SOURCE_GROUP 83
+
+#pragma pack(push, 4)
+struct group_req {
+    uint32_t gr_interface;
+    struct sockaddr_storage gr_group;
+};
+struct group_source_req {
+    uint32_t gsr_interface;
+    struct sockaddr_storage gsr_group;
+    struct sockaddr_storage gsr_source;
+};
+#pragma pack(pop)
+
 struct ipv6_mreq {
     struct in6_addr ipv6mr_multiaddr;
     unsigned int ipv6mr_interface;
