@@ -8,8 +8,8 @@ extension __UIListSeparatorConfiguration {
     @nonobjc final var bottomVisibility = __UIListSeparatorVisibility.automatic
     @nonobjc final var topInsets = __UIListSeparatorAutomaticInsets
     @nonobjc final var bottomInsets = __UIListSeparatorAutomaticInsets
-    @nonobjc final var separatorColor: UIColor = .separator
-    @nonobjc final var selectionColor: UIColor = .separator
+    @nonobjc final var separatorColor: UIColor? = .separator
+    @nonobjc final var selectionColor: UIColor? = .separator
     @nonobjc final var effect: UIVisualEffect?
 
     /// Separators as a list of any appearance shows them: shown as the list decides, with automatic
@@ -18,21 +18,51 @@ extension __UIListSeparatorConfiguration {
         super.init()
     }
 
-    /// Reads the visibilities and insets; the colors start as they do in a new configuration.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init()
-        topVisibility = __UIListSeparatorVisibility(rawValue: coder.decodeInteger(forKey: "topSeparatorVisibility")) ?? .automatic
-        bottomVisibility = __UIListSeparatorVisibility(rawValue: coder.decodeInteger(forKey: "bottomSeparatorVisibility")) ?? .automatic
-        if coder.containsValue(forKey: "topSeparatorInsets.top") { topInsets = Self.decodeInsets(coder, "topSeparatorInsets") }
-        if coder.containsValue(forKey: "bottomSeparatorInsets.top") { bottomInsets = Self.decodeInsets(coder, "bottomSeparatorInsets") }
+    /// The visibilities, and the bottom insets at the leading and trailing edges.
+    /// QUIRK: the top insets are left out and there is no colon after the class; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeConfigurationTests.
+    @objc public override var description: String {
+        func name(_ visibility: __UIListSeparatorVisibility) -> String {
+            visibility == .visible ? "visible" : visibility == .hidden ? "hidden" : "auto"
+        }
+        func name(_ inset: CGFloat) -> String { inset == .greatestFiniteMagnitude ? "auto" : String(format: "%g", Double(inset)) }
+        return "<UIListSeparatorConfiguration \(addressText(self)) visibility: "
+            + "{top: \(name(topVisibility)), bottom: \(name(bottomVisibility))}, "
+            + "bottom insets: {l: \(name(bottomInsets.leading)), t: \(name(bottomInsets.trailing))}>"
     }
 
-    /// Writes the visibilities and insets.
+    /// Separators with insets of 0 and no colors of their own.
+    /// QUIRK: the insets are not the automatic ones; observed on Mac Catalyst 27.0, pinned by runMadeConfigurationTests.
+    /// The system's colors are then nil, though declared as never nil; here they read as the separator color.
+    @objc override init() {
+        super.init()
+        topInsets = NSDirectionalEdgeInsets()
+        bottomInsets = NSDirectionalEdgeInsets()
+        separatorColor = nil
+        selectionColor = nil
+    }
+
+    /// Reads what `encode(with:)` writes.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        topVisibility = __UIListSeparatorVisibility(rawValue: coder.decodeInteger(forKey: "topSepVisibility")) ?? .automatic
+        bottomVisibility = __UIListSeparatorVisibility(rawValue: coder.decodeInteger(forKey: "bottomSepVisibility")) ?? .automatic
+        if coder.containsValue(forKey: "topSepInsets") { topInsets = coder.decodeDirectionalEdgeInsets(forKey: "topSepInsets") }
+        if coder.containsValue(forKey: "insets") { bottomInsets = coder.decodeDirectionalEdgeInsets(forKey: "insets") }
+        separatorColor = coder.decodeObject(of: UIColor.self, forKey: "color")
+        selectionColor = coder.decodeObject(of: UIColor.self, forKey: "multiSelectColor")
+        effect = coder.decodeObject(of: UIVisualEffect.self, forKey: "visualEffect")
+    }
+
+    /// Writes every value, under the system's keys.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(topVisibility.rawValue, forKey: "topSeparatorVisibility")
-        coder.encode(bottomVisibility.rawValue, forKey: "bottomSeparatorVisibility")
-        Self.encodeInsets(topInsets, coder, "topSeparatorInsets")
-        Self.encodeInsets(bottomInsets, coder, "bottomSeparatorInsets")
+        coder.encode(topVisibility.rawValue, forKey: "topSepVisibility")
+        coder.encode(bottomVisibility.rawValue, forKey: "bottomSepVisibility")
+        coder.encode(topInsets, forKey: "topSepInsets")
+        coder.encode(bottomInsets, forKey: "insets")
+        coder.encode(separatorColor, forKey: "color")
+        coder.encode(selectionColor, forKey: "multiSelectColor")
+        coder.encode(effect, forKey: "visualEffect")
     }
 
     /// Configurations can be read from secure archives.
@@ -56,7 +86,7 @@ extension __UIListSeparatorConfiguration {
         guard let other = object as? __UIListSeparatorConfiguration else { return false }
         return other.topVisibility == topVisibility && other.bottomVisibility == bottomVisibility
             && Self.same(other.topInsets, topInsets) && Self.same(other.bottomInsets, bottomInsets)
-            && other.separatorColor.isEqual(separatorColor) && other.selectionColor.isEqual(selectionColor) && other.effect == effect
+            && other.separatorColor == separatorColor && other.selectionColor == selectionColor && other.effect == effect
     }
 
     /// A hash that agrees with equality.
@@ -88,13 +118,13 @@ extension __UIListSeparatorConfiguration {
 
     /// The separators' color.
     @objc var color: UIColor {
-        get { separatorColor }
+        get { separatorColor ?? .separator }
         set { separatorColor = newValue }
     }
 
     /// The separators' color while several rows are selected.
     @objc var multipleSelectionColor: UIColor {
-        get { selectionColor }
+        get { selectionColor ?? .separator }
         set { selectionColor = newValue }
     }
 
@@ -108,18 +138,6 @@ extension __UIListSeparatorConfiguration {
 extension __UIListSeparatorConfiguration {
     @nonobjc static func same(_ a: NSDirectionalEdgeInsets, _ b: NSDirectionalEdgeInsets) -> Bool {
         a.top == b.top && a.leading == b.leading && a.bottom == b.bottom && a.trailing == b.trailing
-    }
-
-    @nonobjc static func encodeInsets(_ insets: NSDirectionalEdgeInsets, _ coder: NSCoder, _ key: String) {
-        coder.encode(Double(insets.top), forKey: key + ".top")
-        coder.encode(Double(insets.leading), forKey: key + ".leading")
-        coder.encode(Double(insets.bottom), forKey: key + ".bottom")
-        coder.encode(Double(insets.trailing), forKey: key + ".trailing")
-    }
-
-    @nonobjc static func decodeInsets(_ coder: NSCoder, _ key: String) -> NSDirectionalEdgeInsets {
-        NSDirectionalEdgeInsets(top: coder.decodeDouble(forKey: key + ".top"), leading: coder.decodeDouble(forKey: key + ".leading"),
-                                bottom: coder.decodeDouble(forKey: key + ".bottom"), trailing: coder.decodeDouble(forKey: key + ".trailing"))
     }
 }
 
@@ -149,6 +167,16 @@ extension __UICollectionLayoutListConfiguration {
         listAppearance = appearance
         separators = appearance != .sidebar
         separatorStore = __UIListSeparatorConfiguration(listAppearance: appearance)
+        super.init()
+    }
+
+    /// Raises: a list has to have an appearance, which `initWithAppearance:` takes.
+    /// QUIRK: NSInvalidArgumentException; observed on Mac Catalyst 27.0, pinned by runMadeRaiseTests.
+    @objc override init() {
+        raiseForInit("UICollectionLayoutListConfiguration", .invalidArgumentException, use: "initWithAppearance:")
+        listAppearance = .plain
+        separators = true
+        separatorStore = __UIListSeparatorConfiguration(listAppearance: .plain)
         super.init()
     }
 
