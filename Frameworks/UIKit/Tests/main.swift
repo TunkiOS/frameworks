@@ -216,6 +216,20 @@ MainActor.assumeIsolated { runAspectFitGuideTests() }
 MainActor.assumeIsolated { runTouchSharingTests() }
 MainActor.assumeIsolated { runTouchDefaultTests() }
 MainActor.assumeIsolated { runBackgroundCustomViewTests() }
+MainActor.assumeIsolated { runTabAccessoryTests() }
+MainActor.assumeIsolated { runTabBarItemTests() }
+MainActor.assumeIsolated { runTabBarMinimizingTests() }
+MainActor.assumeIsolated { runHiddenByPushTests() }
+MainActor.assumeIsolated { runBarItemDrawingTests() }
+MainActor.assumeIsolated { runBarSpringLoadingTests() }
+MainActor.assumeIsolated { runBarBehaviorTests() }
+MainActor.assumeIsolated { runSheetTests() }
+MainActor.assumeIsolated { runSheetAnimatorTests() }
+MainActor.assumeIsolated { runPopoverTests() }
+MainActor.assumeIsolated { runPopoverSourceTests() }
+MainActor.assumeIsolated { runItemGroupTests() }
+MainActor.assumeIsolated { runItemMenuTests() }
+MainActor.assumeIsolated { runBarHidingTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")
