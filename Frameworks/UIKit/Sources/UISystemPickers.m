@@ -63,7 +63,30 @@
 
 // MARK: Fonts
 
+// QUIRK: a configuration can be archived, though the SDK does not declare it, and the test for languages is not
+// kept; observed on Mac Catalyst 27.0, pinned by runValueArchivingTests.
+@interface UIFontPickerViewControllerConfiguration () <NSSecureCoding>
+@end
+
 @implementation UIFontPickerViewControllerConfiguration
+
++ (BOOL)supportsSecureCoding { return YES; }
+
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [coder encodeBool:_includeFaces forKey:@"IncludesFaces"];
+    [coder encodeBool:_displayUsingSystemFont forKey:@"DisplaySystemFont"];
+    [coder encodeInteger:_filteredTraits forKey:@"FilteredTraits"];
+}
+
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    self = [super init];
+    if (self) {
+        _includeFaces = [coder decodeBoolForKey:@"IncludesFaces"];
+        _displayUsingSystemFont = [coder decodeBoolForKey:@"DisplaySystemFont"];
+        _filteredTraits = (UIFontDescriptorSymbolicTraits)[coder decodeIntegerForKey:@"FilteredTraits"];
+    }
+    return self;
+}
 
 - (id)copyWithZone:(NSZone *)zone {
     UIFontPickerViewControllerConfiguration *copy = [UIFontPickerViewControllerConfiguration new];
