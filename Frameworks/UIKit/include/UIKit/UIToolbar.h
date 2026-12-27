@@ -17,8 +17,6 @@ NS_SWIFT_UI_ACTOR API_UNAVAILABLE(tvos, watchos)
 /// flexible space items.
 NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(tvos, watchos)
 @interface UIToolbar : UIView <UIBarPositioning>
-/// A bar with no frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// A bar at a frame.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
 /// Reading a bar from an archive is not written yet; this stops the program.
