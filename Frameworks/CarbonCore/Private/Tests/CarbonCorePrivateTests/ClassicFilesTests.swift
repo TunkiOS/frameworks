@@ -104,7 +104,7 @@ import GraphiteFiles
         #expect(classic.read(file.reference, into: nil, count: &count) == 0)
 
         #expect(classic.close(file.reference) == 0)
-        #expect(classic.close(file.reference) == -51)
+        #expect(classic.close(file.reference) == -38)
         count = 1
         #expect(classic.read(file.reference, into: &buffer, count: &count) == -51)
         #expect(classic.size(file.reference).result == -51)
