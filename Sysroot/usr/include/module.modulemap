@@ -105,10 +105,12 @@ module Darwin [system] [extern_c] {
         module netinet {
             module in { header "netinet/in.h" export * }
             module tcp { header "netinet/tcp.h" export * }
+            module udp { header "netinet/udp.h" export * }
             export *
         }
         module sys {
             module mman { header "sys/mman.h" export * }
+            module proc_info { header "sys/proc_info.h" export * }
             module resource { header "sys/resource.h" export * }
             module select { header "sys/select.h" export * }
             module socket { header "sys/socket.h" export * }
@@ -137,6 +139,7 @@ module Darwin [system] [extern_c] {
     }
     module err { header "err.h" export * }
     module execinfo { header "execinfo.h" export * }
+    module libproc { header "libproc.h" export * }
     module fts { header "fts.h" export * }
     module gethostuuid { header "gethostuuid.h" export * }
     module hfs {
@@ -145,7 +148,6 @@ module Darwin [system] [extern_c] {
         export *
     }
     module ifaddrs { header "ifaddrs.h" export * }
-    module libproc { header "libproc.h" export * }
     module removefile { header "removefile.h" export * }
     module sysexits { header "sysexits.h" export * }
     module xlocale { header "xlocale.h" export * }
@@ -205,6 +207,7 @@ module Darwin [system] [extern_c] {
     }
     module malloc {
         module malloc { header "malloc/malloc.h" export * }
+        module _malloc { header "malloc/_malloc.h" export * }
         export *
     }
     module net {
@@ -213,6 +216,7 @@ module Darwin [system] [extern_c] {
         module if_dl { header "net/if_dl.h" export * }
         module if_media { header "net/if_media.h" export * }
         module if_types { header "net/if_types.h" export * }
+        module if_var { header "net/if_var.h" export * }
         export *
     }
     module os {
@@ -231,6 +235,7 @@ module Darwin [system] [extern_c] {
         module errno { header "sys/errno.h" export * }
         module event { header "sys/event.h" export * }
         module fcntl { header "sys/fcntl.h" export * }
+        module fsgetpath { header "sys/fsgetpath.h" export * }
         module file { header "sys/file.h" export * }
         module filio { header "sys/filio.h" export * }
         module ioccom { header "sys/ioccom.h" export * }
@@ -378,5 +383,16 @@ module libDER [system] [extern_c] {
 module zlib [system] [extern_c] {
     header "zlib.h"
     link "z"
+    export *
+}
+module Compression [system] [extern_c] {
+    header "compression.h"
+    link "compression"
+    export *
+}
+
+module SQLite3 [system] [extern_c] {
+    header "sqlite3.h"
+    link "sqlite3"
     export *
 }
