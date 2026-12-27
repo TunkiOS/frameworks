@@ -28,6 +28,9 @@ extension UIScene.ActivationRequestOptions {
         }
         return made
     }
+
+    /// A copy, which the SDK does not declare and the system's class makes (UndeclaredConformances.m).
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { duplicate() }
 }
 
 // MARK: - Requests
@@ -205,14 +208,38 @@ extension UIWindowSceneDestructionRequestOptions {
 
 @objc @implementation
 extension UIWindowScene.ActivationConfiguration {
-    @nonobjc final let activity: NSUserActivity
+    @nonobjc final var activity: NSUserActivity?
+
+    /// QUIRK: a configuration made with nothing has no activity, though the
+    /// property is declared non-null; observed on Mac Catalyst 27.0, pinned by
+    /// runNewValueTests.
+    @objc override init() { super.init() }
 
     @objc(initWithUserActivity:) init(__userActivity userActivity: NSUserActivity) {
         activity = userActivity
         super.init()
     }
 
-    @objc var userActivity: NSUserActivity { activity }
+    @objc var userActivity: NSUserActivity! { activity }
     @objc var options: UIWindowScene.ActivationRequestOptions?
     @objc var preview: UITargetedPreview?
+
+    /// Names the activity's type.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        "<\(NSStringFromClass(type(of: self))): \(Unmanaged.passUnretained(self).toOpaque()); activityType = \(activity?.activityType ?? "(null)")>"
+    }
+}
+
+extension UIWindowScene.ActivationConfiguration {
+    /// A new configuration of the same class with the same activity, a copy of the options and the same preview.
+    @nonobjc func duplicate() -> UIWindowScene.ActivationConfiguration {
+        let made = (type(of: self) as NSObject.Type).init() as! UIWindowScene.ActivationConfiguration
+        made.activity = activity
+        made.options = options?.duplicate() as? UIWindowScene.ActivationRequestOptions
+        made.preview = preview
+        return made
+    }
+
+    /// A copy, which the SDK does not declare and the system's class makes (UndeclaredConformances.m).
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { duplicate() }
 }
