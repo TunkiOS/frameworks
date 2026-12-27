@@ -49,16 +49,9 @@ extern OSStatus (HIMenuCopyItemViewClass)(MenuRef inMenu, MenuItemIndex inItem, 
 extern OSStatus (HIMenuGetItemView)(MenuRef inMenu, MenuItemIndex inItem, ThemeMenuType inMenuType, HIViewRef *outView);
 extern Boolean (HIMenuItemViewGetEnclosingMenuItem)(HIViewRef inItemView, MenuRef *outMenu, MenuItemIndex *outItem);
 extern OSStatus (HIMenuItemViewCancelMenuTracking)(HIViewRef inItemView, Boolean inImmediate, UInt32 inDismissalReason);
-extern OSStatus (CopyMenuItemData)(MenuRef inMenu, MenuItemID inItem, Boolean inIsCommandID, MenuItemDataPtr ioData);
-extern OSStatus (SetMenuItemData)(MenuRef inMenu, MenuItemID inItem, Boolean inIsCommandID, const MenuItemDataRec *inData);
 extern OSStatus (CreateStandardFontMenu)(MenuRef menu, MenuItemIndex afterItem, MenuID firstHierMenuID, OptionBits options, ItemCount *outHierMenuCount);
 extern OSStatus (UpdateStandardFontMenu)(MenuRef menu, ItemCount *outHierMenuCount);
 extern OSStatus (GetFontFamilyFromMenuSelection)(MenuRef menu, MenuItemIndex item, FMFontFamily *outFontFamily, FMFontStyle *outStyle);
-extern void (DeleteMCEntries)(MenuID menuID, short menuItem);
-extern MCTableHandle (GetMCInfo)(void);
-extern void (SetMCInfo)(MCTableHandle menuCTbl);
-extern void (DisposeMCInfo)(MCTableHandle menuCTbl);
-extern void (SetMCEntries)(short numEntries, MCTablePtr menuCEntries);
 extern OSStatus (EraseMenuBackground)(MenuRef inMenu, const Rect *inEraseRect, CGContextRef inContext);
 extern OSStatus (ScrollMenuImage)(MenuRef inMenu, const Rect *inScrollRect, int inHScroll, int inVScroll, CGContextRef inContext);
 extern OSStatus (NewDragWithPasteboard)(PasteboardRef inPasteboard, DragRef *outDrag);

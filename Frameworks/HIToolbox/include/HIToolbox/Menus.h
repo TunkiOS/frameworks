@@ -1327,6 +1327,28 @@ extern void ShowMenuBar(void);
 /// Draws again the items marked as needing it.
 extern OSStatus UpdateInvalidMenuItems(MenuRef inMenu);
 
+/// Gets the data of an item that a record's flags ask for. The item is a
+/// number, 0 for the menu itself, or a command ID.
+extern OSStatus CopyMenuItemData(MenuRef inMenu, MenuItemID inItem, Boolean inIsCommandID, MenuItemDataPtr ioData);
+
+/// Sets the data of an item that a record's flags name.
+extern OSStatus SetMenuItemData(MenuRef inMenu, MenuItemID inItem, Boolean inIsCommandID, const MenuItemDataRec *inData);
+
+/// Does nothing: menus have no color tables.
+extern void DeleteMCEntries(MenuID menuID, short menuItem);
+
+/// Answers NULL: menus have no color tables.
+extern MCTableHandle GetMCInfo(void);
+
+/// Does nothing: menus have no color tables.
+extern void SetMCInfo(MCTableHandle menuCTbl);
+
+/// Does nothing: menus have no color tables.
+extern void DisposeMCInfo(MCTableHandle menuCTbl);
+
+/// Does nothing: menus have no color tables.
+extern void SetMCEntries(short numEntries, MCTablePtr menuCEntries);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
