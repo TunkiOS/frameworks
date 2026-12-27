@@ -286,14 +286,11 @@ public final class ReferencedFiles: Sendable {
         if !which.isDisjoint(with: [.finderInfo, .extendedFinderInfo]) {
             try files.setFinderInfo(CatalogRecord.finderInfo(record, which, over: now.finderInfo, isDirectory: now.isDirectory), at: path)
         }
-        var attributes: [FileAttributeKey: Any] = [:]
-        if which.contains(.permissions) { attributes[.posixPermissions] = NSNumber(value: CatalogRecord.mode(record) & 0o7777) }
-        if which.contains(.modified) {
-            attributes[.modificationDate] = Date(timeIntervalSince1970: TimeInterval(MacDate(utcSeconds: CatalogRecord.modified(record)).unixTime))
+        if which.contains(.permissions) {
+            let mode = NSNumber(value: CatalogRecord.mode(record) & 0o7777)
+            do { try FileManager.default.setAttributes([.posixPermissions: mode], ofItemAtPath: path) } catch { throw .permission }
         }
-        if !attributes.isEmpty {
-            do { try FileManager.default.setAttributes(attributes, ofItemAtPath: path) } catch { throw .permission }
-        }
+        if which.contains(.modified) { try ItemDates.setModified(MacDate(utcSeconds: CatalogRecord.modified(record)), at: path) }
         if locks == true, !now.isLocked { try files.lock(spec) }
     }
 
