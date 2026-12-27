@@ -4,6 +4,8 @@ import CoreGraphics
 
 @objc @implementation
 extension __UIContentUnavailableImageProperties {
+    /// The configuration's image, which is archived with its properties.
+    @nonobjc final var shownImage: UIImage?
     @nonobjc final var symbolConfiguration: UIImage.SymbolConfiguration?
     @nonobjc final var tint: UIColor? = .secondaryLabel
     @nonobjc final var radius: CGFloat = 0
@@ -16,20 +18,24 @@ extension __UIContentUnavailableImageProperties {
         super.init()
     }
 
-    /// Reads the size, radius and flag; the tint and symbol configuration start as they do in a new one.
+    /// Reads the properties and the image.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        symbolConfiguration = UIImage.SymbolConfiguration.configuration(pointSize: 48)
+        symbolConfiguration = coder.decodeObject(of: UIImage.SymbolConfiguration.self, forKey: "preferredSymbolConfiguration")
         super.init()
+        shownImage = coder.decodeObject(of: UIImage.self, forKey: "image")
+        tint = coder.decodeObject(of: UIColor.self, forKey: "tintColor")
         radius = coder.decodeDouble(forKey: "cornerRadius")
-        maximum = CGSize(width: coder.decodeDouble(forKey: "maximumWidth"), height: coder.decodeDouble(forKey: "maximumHeight"))
+        maximum = coder.decodeCGSize(forKey: "maximumSize")
         ignoresInvertColors = coder.decodeBool(forKey: "accessibilityIgnoresInvertColors")
     }
 
-    /// Writes the size, radius and flag.
+    /// Writes the properties and the image.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(shownImage, forKey: "image")
+        coder.encode(symbolConfiguration, forKey: "preferredSymbolConfiguration")
+        coder.encode(tint, forKey: "tintColor")
         coder.encode(Double(radius), forKey: "cornerRadius")
-        coder.encode(Double(maximum.width), forKey: "maximumWidth")
-        coder.encode(Double(maximum.height), forKey: "maximumHeight")
+        coder.encode(__NSStringFromCGSize(maximum), forKey: "maximumSize")
         coder.encode(ignoresInvertColors, forKey: "accessibilityIgnoresInvertColors")
     }
 
@@ -39,6 +45,7 @@ extension __UIContentUnavailableImageProperties {
     /// A copy with the same values.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
         let made = __UIContentUnavailableImageProperties()
+        made.shownImage = shownImage
         made.symbolConfiguration = symbolConfiguration
         made.tint = tint
         made.radius = radius
@@ -47,7 +54,14 @@ extension __UIContentUnavailableImageProperties {
         return made
     }
 
-    /// Equal when every value is.
+    /// A copy for a configuration that has these properties: it keeps the configuration's image.
+    @nonobjc final func copy(for present: __UIContentUnavailableImageProperties) -> __UIContentUnavailableImageProperties {
+        let made = copy() as! __UIContentUnavailableImageProperties
+        made.shownImage = present.shownImage
+        return made
+    }
+
+    /// Equal when every value a program can read is, whatever the image.
     @objc public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? __UIContentUnavailableImageProperties else { return false }
         return other.symbolConfiguration == symbolConfiguration && other.tint == tint && other.radius == radius
@@ -90,6 +104,11 @@ extension __UIContentUnavailableImageProperties {
 
 @objc @implementation
 extension __UIContentUnavailableTextProperties {
+    /// The configuration's text, which is archived with its properties.
+    @nonobjc final var plain: String?
+    @nonobjc final var rich: NSAttributedString?
+    /// The configuration's alignment, which is archived with both texts' properties.
+    @nonobjc final var alignment = __UIContentUnavailableAlignment.center
     @nonobjc final var textFont: UIFont = .systemFont(ofSize: 15)
     @nonobjc final var textColor: UIColor = .secondaryLabel
     @nonobjc final var breakMode = NSLineBreakMode.byTruncatingTail
@@ -103,9 +122,14 @@ extension __UIContentUnavailableTextProperties {
         super.init()
     }
 
-    /// Reads the numbers and flags; the font and color start as they do in a new one.
+    /// Reads the properties and the text.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
+        plain = coder.decodeObject(of: NSString.self, forKey: "text") as String?
+        rich = coder.decodeObject(of: NSAttributedString.self, forKey: "attributedText")
+        alignment = __UIContentUnavailableAlignment(rawValue: coder.decodeInteger(forKey: "alignment")) ?? .center
+        if let font = coder.decodeObject(of: UIFont.self, forKey: "font") { textFont = font }
+        if let color = coder.decodeObject(of: UIColor.self, forKey: "color") { textColor = color }
         breakMode = NSLineBreakMode(rawValue: coder.decodeInteger(forKey: "lineBreakMode")) ?? .byTruncatingTail
         lines = coder.decodeInteger(forKey: "numberOfLines")
         adjustsSize = coder.decodeBool(forKey: "adjustsFontSizeToFitWidth")
@@ -113,8 +137,13 @@ extension __UIContentUnavailableTextProperties {
         tightens = coder.decodeBool(forKey: "allowsDefaultTighteningForTruncation")
     }
 
-    /// Writes the numbers and flags.
+    /// Writes the properties and the text.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(plain, forKey: "text")
+        coder.encode(rich, forKey: "attributedText")
+        coder.encode(alignment.rawValue, forKey: "alignment")
+        coder.encode(textFont, forKey: "font")
+        coder.encode(textColor, forKey: "color")
         coder.encode(breakMode.rawValue, forKey: "lineBreakMode")
         coder.encode(lines, forKey: "numberOfLines")
         coder.encode(adjustsSize, forKey: "adjustsFontSizeToFitWidth")
@@ -128,6 +157,9 @@ extension __UIContentUnavailableTextProperties {
     /// A copy with the same values.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
         let made = __UIContentUnavailableTextProperties()
+        made.plain = plain
+        made.rich = rich
+        made.alignment = alignment
         made.textFont = textFont
         made.textColor = textColor
         made.breakMode = breakMode
@@ -138,10 +170,21 @@ extension __UIContentUnavailableTextProperties {
         return made
     }
 
-    /// Equal when every value is.
+    /// A copy for a configuration that has these properties: it keeps the configuration's text.
+    @nonobjc final func copy(for present: __UIContentUnavailableTextProperties) -> __UIContentUnavailableTextProperties {
+        let made = copy() as! __UIContentUnavailableTextProperties
+        made.plain = present.plain
+        made.rich = present.rich
+        return made
+    }
+
+    /// Equal when every value a program can read is, and the alignment, whatever the text.
+    /// QUIRK: the alignment belongs to the properties, so that ones taken before it was changed are not equal to those
+    /// after, and give their alignment back to a configuration they are set on; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeConfigurationTests.
     @objc public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? __UIContentUnavailableTextProperties else { return false }
-        return other.textFont.isEqual(textFont) && other.textColor.isEqual(textColor) && other.breakMode == breakMode
+        return other.alignment == alignment && other.textFont.isEqual(textFont) && other.textColor.isEqual(textColor) && other.breakMode == breakMode
             && other.lines == lines && other.adjustsSize == adjustsSize && other.scaleFactor == scaleFactor && other.tightens == tightens
     }
 
@@ -193,6 +236,8 @@ extension __UIContentUnavailableTextProperties {
 
 @objc @implementation
 extension __UIContentUnavailableButtonProperties {
+    /// The look of the button, which is archived with its properties.
+    @nonobjc final var look = __UIButtonConfiguration.plain()
     @nonobjc final var action: UIAction?
     @nonobjc final var buttonMenu: UIMenu?
     @nonobjc final var enabledFlag = true
@@ -203,15 +248,21 @@ extension __UIContentUnavailableButtonProperties {
         super.init()
     }
 
-    /// Reads the flag and role; actions and menus are not archived.
+    /// Reads the button's look, action, menu, flag and role.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
+        if let archived = coder.decodeObject(of: __UIButtonConfiguration.self, forKey: "configuration") { look = archived }
+        action = coder.decodeObject(of: UIAction.self, forKey: "primaryAction")
+        buttonMenu = coder.decodeObject(of: UIMenu.self, forKey: "menu")
         enabledFlag = coder.containsValue(forKey: "enabled") ? coder.decodeBool(forKey: "enabled") : true
         buttonRole = UIButton.Role(rawValue: coder.decodeInteger(forKey: "role")) ?? .normal
     }
 
-    /// Writes the flag and role.
+    /// Writes the button's look, action, menu, flag and role.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(look, forKey: "configuration")
+        coder.encode(action, forKey: "primaryAction")
+        coder.encode(buttonMenu, forKey: "menu")
         coder.encode(enabledFlag, forKey: "enabled")
         coder.encode(buttonRole.rawValue, forKey: "role")
     }
@@ -222,6 +273,7 @@ extension __UIContentUnavailableButtonProperties {
     /// A copy with the same values.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
         let made = __UIContentUnavailableButtonProperties()
+        made.look = look.copy() as! __UIButtonConfiguration
         made.action = action
         made.buttonMenu = buttonMenu
         made.enabledFlag = enabledFlag
@@ -229,10 +281,19 @@ extension __UIContentUnavailableButtonProperties {
         return made
     }
 
-    /// Equal when every value is.
+    /// A copy for a configuration that has these properties: it keeps the look of the configuration's button.
+    @nonobjc final func copy(for present: __UIContentUnavailableButtonProperties) -> __UIContentUnavailableButtonProperties {
+        let made = copy() as! __UIContentUnavailableButtonProperties
+        made.look = present.look
+        return made
+    }
+
+    /// Equal when every value is, the look of the button among them.
+    /// QUIRK: the look counts, though a program cannot read it from the properties; observed on Mac Catalyst 27.0,
+    /// pinned by runMadeConfigurationTests.
     @objc public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? __UIContentUnavailableButtonProperties else { return false }
-        return other.action == action && other.buttonMenu == buttonMenu && other.enabledFlag == enabledFlag && other.buttonRole == buttonRole
+        return other.look.isEqual(look) && other.action == action && other.buttonMenu == buttonMenu && other.enabledFlag == enabledFlag && other.buttonRole == buttonRole
     }
 
     /// A hash that agrees with equality.
@@ -268,23 +329,76 @@ extension __UIContentUnavailableButtonProperties {
 @objc @implementation
 extension __UIContentUnavailableConfiguration {
     @nonobjc final var style = 0
-    @nonobjc final var shownImage: UIImage?
     @nonobjc final var imageStore = __UIContentUnavailableImageProperties()
-    @nonobjc final var plainText: String?
-    @nonobjc final var richText: NSAttributedString?
     @nonobjc final var textStore = __UIContentUnavailableTextProperties()
-    @nonobjc final var plainSecondaryText: String?
-    @nonobjc final var richSecondaryText: NSAttributedString?
     @nonobjc final var secondaryTextStore = __UIContentUnavailableTextProperties()
-    @nonobjc final var buttonStore = __UIButtonConfiguration.plain()
     @nonobjc final var buttonPropertiesStore = __UIContentUnavailableButtonProperties()
-    @nonobjc final var secondaryButtonStore = __UIButtonConfiguration.plain()
     @nonobjc final var secondaryButtonPropertiesStore = __UIContentUnavailableButtonProperties()
-    @nonobjc final var alignmentValue = __UIContentUnavailableAlignment.center
     @nonobjc final var preservedAxes = UIAxis.horizontal
     @nonobjc final var margins = NSDirectionalEdgeInsets(top: 16, leading: 32, bottom: 16, trailing: 32)
     @nonobjc final var paddings = ContentUnavailablePaddings()
     @nonobjc final var backgroundStore = __UIBackgroundConfiguration.clear()
+
+    // The image, the texts, their alignment and the buttons are kept with their properties, where archives have them too.
+    @nonobjc final var shownImage: UIImage? { get { imageStore.shownImage } set { imageStore.shownImage = newValue } }
+    @nonobjc final var plainText: String? { get { textStore.plain } set { textStore.plain = newValue } }
+    @nonobjc final var richText: NSAttributedString? { get { textStore.rich } set { textStore.rich = newValue } }
+    @nonobjc final var plainSecondaryText: String? { get { secondaryTextStore.plain } set { secondaryTextStore.plain = newValue } }
+    @nonobjc final var richSecondaryText: NSAttributedString? { get { secondaryTextStore.rich } set { secondaryTextStore.rich = newValue } }
+    @nonobjc final var buttonStore: __UIButtonConfiguration { get { buttonPropertiesStore.look } set { buttonPropertiesStore.look = newValue } }
+    @nonobjc final var alignmentValue: __UIContentUnavailableAlignment {
+        get { textStore.alignment }
+        set { textStore.alignment = newValue; secondaryTextStore.alignment = newValue }
+    }
+    @nonobjc final var secondaryButtonStore: __UIButtonConfiguration {
+        get { secondaryButtonPropertiesStore.look }
+        set { secondaryButtonPropertiesStore.look = newValue }
+    }
+
+    /// The parts, the style and the measures, as in `<UIContentUnavailableConfiguration: 0x…; text = "Loading…"; …>`.
+    /// QUIRK: a part that is not there is left out, but for the buttons, which are then `none`; observed on Mac Catalyst
+    /// 27.0, pinned by runMadeConfigurationTests.
+    @objc public override var description: String {
+        var parts: [String] = []
+        if let shownImage { parts.append("image = \(shownImage)") }
+        func add(_ name: String, _ store: __UIContentUnavailableTextProperties) {
+            if let rich = store.rich { parts.append("\(name) = \(rich)") } else if let plain = store.plain { parts.append("\(name) = \"\(plain)\"") }
+        }
+        add("text", textStore)
+        add("secondaryText", secondaryTextStore)
+        for (name, look) in [("buttonProperties", buttonStore), ("secondaryButtonProperties", secondaryButtonStore)] {
+            let shows = look.title != nil || look.attributedTitle != nil || look.image != nil
+            parts.append("\(name) = \(shows ? look.description : "none")")
+        }
+        parts.append("Base Style = \(style == 1 ? "Loading" : style == 2 ? "Search" : "Empty")")
+        switch preservedAxes {
+        case []: break
+        case .horizontal: parts.append("axesPreservingSuperviewLayoutMargins = [Horizontal]")
+        case .vertical: parts.append("axesPreservingSuperviewLayoutMargins = [Vertical]")
+        default: parts.append("axesPreservingSuperviewLayoutMargins = Both")
+        }
+        let edges = [margins.top, margins.leading, margins.bottom, margins.trailing]
+        if edges.contains(where: { $0 != 0 }) {
+            parts.append("directionalLayoutMargins = {\(edges.map { String(format: "%g", Double($0)) }.joined(separator: ", "))}")
+        }
+        for (name, padding) in [("imageToTextPadding", paddings.imageToText), ("textToSecondaryTextPadding", paddings.textToSecondaryText),
+                                ("textToButtonPadding", paddings.textToButton), ("buttonToSecondaryButtonPadding", paddings.buttonToSecondaryButton)] {
+            parts.append("\(name) = \(String(format: "%g", Double(padding)))")
+        }
+        parts.append("background = \(backgroundStore)")
+        return "<\(NSStringFromClass(type(of: self))): \(addressText(self)); \(parts.joined(separator: "; "))>"
+    }
+
+    /// Makes a configuration with no margins, paddings, axes or parts.
+    /// QUIRK: every number is 0, unlike an empty configuration's; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeConfigurationTests. The properties of the parts are there, where the system has none and forgets any text
+    /// or image it is given.
+    @objc override init() {
+        super.init()
+        preservedAxes = []
+        margins = NSDirectionalEdgeInsets()
+        paddings = ContentUnavailablePaddings(imageToText: 0, textToSecondaryText: 0, textToButton: 0, buttonToSecondaryButton: 0)
+    }
 
     /// Makes a configuration with the values of a style, as observed on Mac Catalyst 27.0: the text
     /// is bold 22 points in the label color, the secondary text 15 points in the secondary label
@@ -311,33 +425,37 @@ extension __UIContentUnavailableConfiguration {
         }
     }
 
-    /// Reads the texts, alignment, margins and paddings; the rest starts as an empty configuration's.
+    /// Reads what `encode(with:)` writes.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        textStore.textFont = .boldSystemFont(ofSize: 22)
-        textStore.textColor = .label
-        style = coder.decodeInteger(forKey: "style")
-        plainText = coder.decodeObject(of: NSString.self, forKey: "text") as String?
-        plainSecondaryText = coder.decodeObject(of: NSString.self, forKey: "secondaryText") as String?
-        alignmentValue = __UIContentUnavailableAlignment(rawValue: coder.decodeInteger(forKey: "alignment")) ?? .center
-        margins = NSDirectionalEdgeInsets(top: coder.decodeDouble(forKey: "marginTop"), leading: coder.decodeDouble(forKey: "marginLeading"),
-                                          bottom: coder.decodeDouble(forKey: "marginBottom"), trailing: coder.decodeDouble(forKey: "marginTrailing"))
+        style = coder.decodeInteger(forKey: "defaultStyle")
+        if let archived = coder.decodeObject(of: __UIContentUnavailableImageProperties.self, forKey: "imageProperties") { imageStore = archived }
+        if let archived = coder.decodeObject(of: __UIContentUnavailableTextProperties.self, forKey: "textProperties") { textStore = archived }
+        if let archived = coder.decodeObject(of: __UIContentUnavailableTextProperties.self, forKey: "secondaryTextProperties") { secondaryTextStore = archived }
+        if let archived = coder.decodeObject(of: __UIContentUnavailableButtonProperties.self, forKey: "buttonProperties") { buttonPropertiesStore = archived }
+        if let archived = coder.decodeObject(of: __UIContentUnavailableButtonProperties.self, forKey: "secondaryButtonProperties") {
+            secondaryButtonPropertiesStore = archived
+        }
+        if let archived = coder.decodeObject(of: __UIBackgroundConfiguration.self, forKey: "background") { backgroundStore = archived }
+        preservedAxes = UIAxis(rawValue: UInt(bitPattern: coder.decodeInteger(forKey: "axesPreservingSuperviewLayoutMargins")))
+        margins = coder.decodeDirectionalEdgeInsets(forKey: "directionalLayoutMargins")
         paddings.imageToText = coder.decodeDouble(forKey: "imageToTextPadding")
         paddings.textToSecondaryText = coder.decodeDouble(forKey: "textToSecondaryTextPadding")
         paddings.textToButton = coder.decodeDouble(forKey: "textToButtonPadding")
         paddings.buttonToSecondaryButton = coder.decodeDouble(forKey: "buttonToSecondaryButtonPadding")
     }
 
-    /// Writes the texts, alignment, margins and paddings.
+    /// Writes the parts with their properties, the background, the margins and the paddings.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(style, forKey: "style")
-        coder.encode(plainText, forKey: "text")
-        coder.encode(plainSecondaryText, forKey: "secondaryText")
-        coder.encode(alignmentValue.rawValue, forKey: "alignment")
-        coder.encode(Double(margins.top), forKey: "marginTop")
-        coder.encode(Double(margins.leading), forKey: "marginLeading")
-        coder.encode(Double(margins.bottom), forKey: "marginBottom")
-        coder.encode(Double(margins.trailing), forKey: "marginTrailing")
+        coder.encode(style, forKey: "defaultStyle")
+        coder.encode(imageStore, forKey: "imageProperties")
+        coder.encode(textStore, forKey: "textProperties")
+        coder.encode(secondaryTextStore, forKey: "secondaryTextProperties")
+        coder.encode(buttonPropertiesStore, forKey: "buttonProperties")
+        coder.encode(secondaryButtonPropertiesStore, forKey: "secondaryButtonProperties")
+        coder.encode(backgroundStore, forKey: "background")
+        coder.encode(Int(bitPattern: preservedAxes.rawValue), forKey: "axesPreservingSuperviewLayoutMargins")
+        coder.encode(margins, forKey: "directionalLayoutMargins")
         coder.encode(Double(paddings.imageToText), forKey: "imageToTextPadding")
         coder.encode(Double(paddings.textToSecondaryText), forKey: "textToSecondaryTextPadding")
         coder.encode(Double(paddings.textToButton), forKey: "textToButtonPadding")
@@ -351,19 +469,11 @@ extension __UIContentUnavailableConfiguration {
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
         let made = __UIContentUnavailableConfiguration(compatStyle: 0)
         made.style = style
-        made.shownImage = shownImage
         made.imageStore = imageStore.copy() as! __UIContentUnavailableImageProperties
-        made.plainText = plainText
-        made.richText = richText
         made.textStore = textStore.copy() as! __UIContentUnavailableTextProperties
-        made.plainSecondaryText = plainSecondaryText
-        made.richSecondaryText = richSecondaryText
         made.secondaryTextStore = secondaryTextStore.copy() as! __UIContentUnavailableTextProperties
-        made.buttonStore = buttonStore.copy() as! __UIButtonConfiguration
         made.buttonPropertiesStore = buttonPropertiesStore.copy() as! __UIContentUnavailableButtonProperties
-        made.secondaryButtonStore = secondaryButtonStore.copy() as! __UIButtonConfiguration
         made.secondaryButtonPropertiesStore = secondaryButtonPropertiesStore.copy() as! __UIContentUnavailableButtonProperties
-        made.alignmentValue = alignmentValue
         made.preservedAxes = preservedAxes
         made.margins = margins
         made.paddings = paddings
@@ -521,7 +631,7 @@ struct ContentUnavailablePaddings: Equatable {
 
 @objc @implementation
 extension __UIContentUnavailableConfigurationState {
-    @nonobjc final var traits: UITraitCollection
+    @nonobjc final var traits: UITraitCollection?
     @nonobjc final var search: String?
     @nonobjc final var custom: [String: Any] = [:]
 
@@ -531,15 +641,31 @@ extension __UIContentUnavailableConfigurationState {
         super.init()
     }
 
-    /// Reads the search text; the traits are the current ones, as trait collections are not archived.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        traits = UITraitCollection.current
+    /// Makes a state with no traits; the current ones stand in until it is given some.
+    /// QUIRK: such a state cannot be copied, nor read back from an archive; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeConfigurationTests.
+    @objc override init() {
         super.init()
+    }
+
+    /// Reads the traits, the search text and the custom states; an archive with no traits gives no state.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        traits = coder.decodeObject(of: UITraitCollection.self, forKey: "traitCollection")
+        guard traits != nil else { return nil }
+        custom = coder.decodedCustomStates()
         search = coder.decodeObject(of: NSString.self, forKey: "searchText") as String?
     }
 
-    /// Writes the search text.
+    /// The traits, the search text and the custom states.
+    @objc public override var description: String {
+        configurationStateDescription(self, traits: traits, search.map { ["searchText = \($0)"] } ?? [], custom: custom)
+    }
+
+    /// Writes the traits, the search text and the custom states.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(traits, forKey: "traitCollection")
+        coder.encodeCustomStates(custom)
         coder.encode(search, forKey: "searchText")
     }
 
@@ -548,6 +674,7 @@ extension __UIContentUnavailableConfigurationState {
 
     /// A copy with the same traits, search text and custom states.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        guard let traits else { return raiseForStateWithoutTraits(self) }
         let made = type(of: self).init(traitCollection: traits)
         made.search = search
         made.custom = custom
@@ -557,7 +684,7 @@ extension __UIContentUnavailableConfigurationState {
     /// Equal when the traits, search text and custom states are.
     @objc public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? __UIContentUnavailableConfigurationState else { return false }
-        return other.search == search && other.traits.isEqual(traits) && NSDictionary(dictionary: other.custom).isEqual(to: custom)
+        return other.search == search && other.traits == traits && NSDictionary(dictionary: other.custom).isEqual(to: custom)
     }
 
     /// A hash that agrees with equality.
@@ -565,7 +692,7 @@ extension __UIContentUnavailableConfigurationState {
 
     /// The view's traits.
     @objc var traitCollection: UITraitCollection {
-        get { traits }
+        get { traits ?? UITraitCollection.current }
         set { traits = newValue }
     }
 
