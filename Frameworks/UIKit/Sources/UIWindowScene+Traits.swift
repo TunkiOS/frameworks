@@ -34,8 +34,8 @@ extension UIWindowScene: TraitNode {
         TraitEnvironments.state(of: self, key: &sceneTraitKey) { [weak self] in self }
     }
 
-    /// The screen's traits.
-    @nonobjc var containerTraits: UITraitCollection { screen.traitCollection }
+    /// The screen's traits, which a scene of no session starts from as well.
+    @nonobjc var containerTraits: UITraitCollection { UIScreen.main.traitCollection }
 
     /// Worked out when first asked.
     @nonobjc var startingTraits: UITraitCollection? { nil }
