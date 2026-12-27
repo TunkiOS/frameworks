@@ -127,7 +127,7 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @property (nonatomic, readwrite, assign) UIBarButtonItemStyle style;
 /// The width, for a fixed space or a custom view; zero for the item's own.
 @property (nonatomic, readwrite, assign) CGFloat width;
-/// Titles the item may show, to size it for the longest.
+/// Titles the item may show; kept.
 @property (nonatomic, readwrite, copy, nullable) NSSet<NSString *> *possibleTitles;
 /// The program's view shown in the item's place.
 @property (nonatomic, readwrite, strong, nullable) __kindof UIView *customView;
