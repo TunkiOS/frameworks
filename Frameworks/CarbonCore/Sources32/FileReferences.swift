@@ -198,6 +198,27 @@ public func fsCloseIterator(_ iterator: UnsafeMutableRawPointer?) -> Int16 {
     result { () throws(MacError) in Unmanaged<FolderItems>.fromOpaque(try needed(iterator)).release() }
 }
 
+/// Where a program wants what is known of several items, each place for an array or nothing.
+private struct Answers {
+    var actual: UnsafeMutablePointer<UInt>?
+    var which: UInt32
+    var infos: UnsafeMutableRawPointer?, refs: UnsafeMutableRawPointer?, specs: UnsafeMutableRawPointer?, names: UnsafeMutableRawPointer?
+    var count = 0
+
+    /// Answers the next item. One that goes away meanwhile isn't told of.
+    mutating func add(_ path: String) {
+        guard let found = try? referenced.reference(to: path) else { return }
+        if let infos, (try? referenced.information(path, CatalogFields(rawValue: which), in: infos + count * CatalogRecord.size)) == nil { return }
+        if let refs { found.store(in: refs + count * FileReference.size) }
+        if let specs { storeSpec(path, in: specs + count * FileSpec.recordSize) }
+        if let names { store(referenced.displayName(path), in: names + count * 512) }
+        count += 1
+        actual?.pointee = UInt(count)
+    }
+}
+
+private func folderItems(_ iterator: UnsafeMutableRawPointer?) throws(MacError) -> FolderItems { Unmanaged<FolderItems>.fromOpaque(try needed(iterator)).takeUnretainedValue() }
+
 @c(FSGetCatalogInfoBulk)
 public func fsGetCatalogInfoBulk(_ iterator: UnsafeMutableRawPointer?, _ maximum: UInt, _ actual: UnsafeMutablePointer<UInt>?, _ changed: UnsafeMutablePointer<UInt8>?, _ which: UInt32,
                                  _ infos: UnsafeMutableRawPointer?, _ refs: UnsafeMutableRawPointer?, _ specs: UnsafeMutableRawPointer?, _ names: UnsafeMutableRawPointer?) -> Int16 {
@@ -205,19 +226,31 @@ public func fsGetCatalogInfoBulk(_ iterator: UnsafeMutableRawPointer?, _ maximum
     actual?.pointee = 0
     return result { () throws(MacError) in
         guard maximum > 0 else { throw .badItemCount }
-        let items = Unmanaged<FolderItems>.fromOpaque(try needed(iterator)).takeUnretainedValue()
-        var count = 0
-        while count < Int(clamping: maximum) {
+        let items = try folderItems(iterator)
+        var answers = Answers(actual: actual, which: which, infos: infos, refs: refs, specs: specs, names: names)
+        while answers.count < Int(clamping: maximum) {
             guard let path = referenced.next(items) else { throw .noMoreItems }
-            // An item that goes away meanwhile isn't told of.
-            guard let found = try? referenced.reference(to: path) else { continue }
-            if let infos, (try? referenced.information(path, CatalogFields(rawValue: which), in: infos + count * CatalogRecord.size)) == nil { continue }
-            if let refs { found.store(in: refs + count * FileReference.size) }
-            if let specs { storeSpec(path, in: specs + count * FileSpec.recordSize) }
-            if let names { store(referenced.displayName(path), in: names + count * 512) }
-            count += 1
-            actual?.pointee = UInt(count)
+            answers.add(path)
         }
+    }
+}
+
+/// Goes on through a folder's items to those that an FSSearchParams describes.
+@c(FSCatalogSearch)
+public func fsCatalogSearch(_ iterator: UnsafeMutableRawPointer?, _ search: UnsafeRawPointer?, _ maximum: UInt, _ actual: UnsafeMutablePointer<UInt>?, _ changed: UnsafeMutablePointer<UInt8>?,
+                            _ which: UInt32, _ infos: UnsafeMutableRawPointer?, _ refs: UnsafeMutableRawPointer?, _ specs: UnsafeMutableRawPointer?, _ names: UnsafeMutableRawPointer?) -> Int16 {
+    changed?.pointee = 0
+    actual?.pointee = 0
+    return result { () throws(MacError) in
+        guard maximum > 0 else { throw .badItemCount }
+        let items = try folderItems(iterator), search = try needed(search)
+        // The time, the bits, the name's length, the name, and the two records.
+        func pointer(_ offset: Int) -> UnsafeRawPointer? { UnsafeRawPointer(bitPattern: search.loadUnaligned(fromByteOffset: offset, as: UInt.self)) }
+        let bits = search.loadUnaligned(fromByteOffset: 4, as: UInt32.self)
+        let name = bits & 3 == 0 ? [] : try units(search.loadUnaligned(fromByteOffset: 8, as: UInt.self), pointer(12)?.assumingMemoryBound(to: UInt16.self))
+        let criteria = try CatalogCriteria(bits: bits, name: name, lower: pointer(16), upper: pointer(20))
+        var answers = Answers(actual: actual, which: which, infos: infos, refs: refs, specs: specs, names: names)
+        try referenced.search(items, for: criteria, atMost: Int(clamping: maximum), time: search.loadUnaligned(as: Int32.self)) { answers.add($0) }
     }
 }
 
