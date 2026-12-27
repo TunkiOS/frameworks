@@ -4,16 +4,39 @@
 
 #import <UIKit/UIKit.h>
 
-@interface UISceneDestructionCondition ()
+// QUIRK: a condition can be archived, though the SDK does not declare it: the archive keeps the number of its kind.
+// One made with init is a dismissal by the user. Observed on Mac Catalyst 27.0, pinned by runValueArchivingTests.
+@interface UISceneDestructionCondition () <NSSecureCoding>
 @property (nonatomic, copy) NSString *kind;
 - (instancetype)initWithKind:(NSString *)kind;
 @end
+
+/// The kinds, each at the number an archive has for it.
+static NSArray<NSString *> *DestructionKinds(void) {
+    return @[@"userInitiatedDismissal", @"systemDisconnection"];
+}
 
 @implementation UISceneDestructionCondition
 
 - (instancetype)initWithKind:(NSString *)kind {
     if ((self = [super init])) _kind = [kind copy];
     return self;
+}
+
+- (instancetype)init {
+    return [self initWithKind:DestructionKinds()[0]];
+}
+
++ (BOOL)supportsSecureCoding { return YES; }
+
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [coder encodeInteger:[DestructionKinds() indexOfObject:self.kind] forKey:@"UISceneDestructionConditionKind"];
+}
+
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    NSInteger number = [coder decodeIntegerForKey:@"UISceneDestructionConditionKind"];
+    if (number < 0 || number >= (NSInteger)DestructionKinds().count) return nil;
+    return [self initWithKind:DestructionKinds()[number]];
 }
 
 + (instancetype)conditionOfKind:(NSString *)kind {
