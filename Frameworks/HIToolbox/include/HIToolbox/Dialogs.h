@@ -492,6 +492,18 @@ extern OSStatus CreateStandardAlert(AlertType alertType, CFStringRef error, CFSt
 /// Shows and runs a standard alert, then disposes of it.
 extern OSStatus RunStandardAlert(DialogRef inAlert, ModalFilterUPP filterProc, DialogItemIndex *outItemHit);
 
+/// Makes a standard alert as a sheet, not shown. Its buttons close it and send their commands to a target.
+extern OSStatus CreateStandardSheet(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, EventTargetRef notifyTarget, DialogRef *outSheet);
+
+/// Closes a standard sheet, sending its target a command unless that is 0.
+extern OSStatus CloseStandardSheet(DialogRef inSheet, UInt32 inResultCommand);
+
+/// Makes a dialog tall enough for its static text.
+extern OSErr AutoSizeDialog(DialogRef inDialog);
+
+/// Sets the font of the text of dialogs made from now on.
+extern void SetDialogFont(SInt16 fontNum);
+
 /// Adds the items of an item list to a dialog.
 extern void AppendDITL(DialogRef theDialog, Handle theHandle, DITLMethod method);
 
