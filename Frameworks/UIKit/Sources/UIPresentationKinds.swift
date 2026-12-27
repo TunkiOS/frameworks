@@ -24,6 +24,14 @@ extension UIPopoverPresentationController {
     @nonobjc final weak var owner: UIPopoverController?
     @nonobjc final var adaptiveSheet: UISheetPresentationController?
 
+    /// Raises: a popover presents a controller, which `init` has not got.
+    /// QUIRK: the exception is NSGenericException, unlike a plain presentation controller's; observed on Mac Catalyst
+    /// 27.0, pinned by runMadeRaiseTests.
+    @objc override init() {
+        raiseForInit("UIPopoverPresentationController", .genericException, use: "initWithPresentedViewController:presentingViewController:")
+        super.init()
+    }
+
     @objc(initWithPresentedViewController:presentingViewController:)
     override init(presentedViewController: UIViewController, presenting presentingViewController: UIViewController?) {
         super.init(presentedViewController: presentedViewController, presenting: presentingViewController)
@@ -179,6 +187,9 @@ extension UISheetPresentationController {
     @nonobjc final var selected: UISheetPresentationController.Detent.Identifier?
     @nonobjc final var undimmed: UISheetPresentationController.Detent.Identifier?
     @nonobjc final var scrollingExpands = true
+
+    /// Raises, as the superclass's does.
+    @objc override init() { super.init() }
 
     @objc(initWithPresentedViewController:presentingViewController:)
     override init(presentedViewController: UIViewController, presenting presentingViewController: UIViewController?) {
@@ -376,9 +387,9 @@ extension UIPopoverBackgroundView {
         super.init(frame: frame)
     }
 
-    /// Views are not read from archives here, so this makes an empty background view.
+    /// Reads the view's own values.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(frame: .zero)
+        super.init(coder: coder)
     }
 
     @objc class func arrowBase() -> CGFloat {
@@ -423,6 +434,13 @@ extension UIPopoverController {
     @nonobjc final var background: UIColor?
     @nonobjc final var margins = UIEdgeInsets.zero
     @nonobjc final var backgroundClass: AnyClass?
+
+    /// Raises: a popover shows a controller, which `init` has not got.
+    @objc override init() {
+        raiseForInit("UIPopoverController", .genericException, use: "initWithContentViewController:")
+        content = UIViewController()
+        super.init()
+    }
 
     @objc(initWithContentViewController:) init(contentViewController viewController: UIViewController) {
         content = viewController
