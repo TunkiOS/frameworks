@@ -459,13 +459,3 @@ public func invokeUnicodeToTextFallback(_ iSrcUniStr: UnsafeMutableRawPointer?, 
     guard let pointer else { return -50 }
     return unsafeBitCast(pointer, to: (@convention(c) (UnsafeMutableRawPointer?, UInt, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, UInt, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, UnsafeRawPointer?) -> Int32).self)(iSrcUniStr, iSrcUniStrLen, oSrcConvLen, oDestStr, iDestStrLen, oDestConvLen, iInfoPtr, iUnicodeMappingPtr)
 }
-
-// MARK: - ComponentFunction
-
-/// The pointer for a function that does one of a component's jobs: the function itself.
-@_cdecl("NewComponentFunctionUPP")
-public func newComponentFunction(_ routine: UnsafeRawPointer?) -> UnsafeRawPointer? { routine }
-
-/// Lets go of the pointer for a function that does one of a component's jobs, which keeps nothing.
-@_cdecl("DisposeComponentFunctionUPP")
-public func disposeComponentFunction(_ pointer: UnsafeRawPointer?) {}

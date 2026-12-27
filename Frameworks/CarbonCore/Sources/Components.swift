@@ -1,8 +1,8 @@
 // The Component Manager: components that this program registers, and calls to them. Those in component files, which
 // the system had in its folders, aren't found.
+// The calls' blocks of parameters are known on Apple platforms, and in 32-bit programs elsewhere.
+#if canImport(Darwin) || !_pointerBitWidth(_64)
 import CarbonCorePrivate
-import CoreFoundation
-import Darwin
 
 private let registry = Locked(ComponentRegistry())
 
@@ -22,10 +22,6 @@ private func descriptor(_ description: UnsafeRawPointer?) -> ComponentDescriptor
 
 // MARK: - Calling components
 
-/// The start of ComponentParameters: flags, the size of the parameters, and the selector. The parameters are 64 bits each, the first
-/// the instance.
-private enum Parameters { static let size = 1, selector = 2, first = 8 }
-
 private typealias Routine = @convention(c) (UnsafeMutableRawPointer, UnsafeMutablePointer<UnsafeMutableRawPointer?>?) -> Int32
 
 /// Has a component do what a block of parameters asks of it.
@@ -35,21 +31,18 @@ private func call(_ instance: UInt, _ parameters: UnsafeMutableRawPointer) -> In
     return unsafeBitCast(routine, to: Routine.self)(parameters, UnsafeMutablePointer(bitPattern: found.1))
 }
 
-private func call(_ instance: UnsafeRawPointer?, _ selector: Int16, _ arguments: Int...) -> Int32 {
-    withUnsafeTemporaryAllocation(byteCount: Parameters.first + 8 * (arguments.count + 1), alignment: 8) { block in
-        block.initializeMemory(as: UInt8.self, repeating: 0)
-        block.storeBytes(of: UInt8(8 * (arguments.count + 1)), toByteOffset: Parameters.size, as: UInt8.self)
-        block.storeBytes(of: selector, toByteOffset: Parameters.selector, as: Int16.self)
-        for (index, argument) in ([Int(bitPattern: instance)] + arguments).enumerated() { block.storeBytes(of: argument, toByteOffset: Parameters.first + 8 * index, as: Int.self) }
-        return call(number(instance), block.baseAddress!)
-    }
+private func call(_ instance: UnsafeRawPointer?, _ selector: Int16, _ arguments: (value: Int, size: Int)...) -> Int32 {
+    withComponentBlock(number(instance), selector, arguments) { call(number(instance), $0) }
 }
+
+/// A parameter that is a pointer.
+private func word(_ pointer: UnsafeRawPointer?) -> (value: Int, size: Int) { (Int(bitPattern: pointer), 4) }
 
 /// Has the component of the instance in a block of parameters do what the block asks.
 @_cdecl("CallComponentDispatch")
 public func CallComponentDispatch(_ cp: UnsafeMutableRawPointer?) -> Int32 {
     guard let cp else { return ComponentStatus.badInstance }
-    return call(cp.loadUnaligned(fromByteOffset: Parameters.first, as: UInt.self), cp)
+    return call(componentInstance(cp), cp)
 }
 
 /// Has another component do what a component was asked.
@@ -59,48 +52,51 @@ public func DelegateComponentCall(_ originalParams: UnsafeMutableRawPointer?, _ 
     return call(number(ci), originalParams)
 }
 
-/// The parameters after the instance, as many as a function can have here; 0 for those there aren't.
-private func arguments(_ parameters: UnsafeRawPointer) -> [Int] {
-    let count = Int(parameters.loadUnaligned(fromByteOffset: Parameters.size, as: UInt8.self)) / 8 - 1
-    return (0..<15).map { $0 < count ? parameters.loadUnaligned(fromByteOffset: Parameters.first + 8 * ($0 + 1), as: Int.self) : 0 }
+/// Calls a function with the parameters of a block, after the storage if it takes that.
+private func call(_ function: UnsafeRawPointer?, _ block: UnsafeRawPointer?, storage: UnsafeRawPointer?? = nil, procInfo: UInt? = nil) -> Int32 {
+    guard let block else { return ComponentStatus.badInstance }
+    guard let function else { return ComponentStatus.badSelector }
+    let start: [Int] = storage.map { [Int(bitPattern: $0)] } ?? []
+    return call(function, start + componentArguments(block, for: function, procInfo: procInfo, hasStorage: storage != nil))
 }
 
-private func call(_ function: UnsafeRawPointer?, _ values: [Int]) -> Int32 {
-    guard let function else { return ComponentStatus.badSelector }
+private func call(_ function: UnsafeRawPointer, _ values: [Int]) -> Int32 {
     typealias Function = @convention(c) (Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int) -> Int32
     // What a function doesn't take, it doesn't see.
-    let v = values + [Int](repeating: 0, count: 16 - values.count)
+    let v = values + [Int](repeating: 0, count: max(16 - values.count, 0))
     return unsafeBitCast(function, to: Function.self)(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12], v[13], v[14], v[15])
 }
 
 /// Calls a function of a component with the parameters of a block.
 @_cdecl("CallComponentFunction")
 public func CallComponentFunction(_ params: UnsafeMutableRawPointer?, _ function: UnsafeRawPointer?) -> Int32 {
-    params.map { call(function, arguments($0)) } ?? ComponentStatus.badInstance
+    call(function, params)
 }
 
 /// Calls a function of a component with the instance's storage and then the parameters of a block.
 @_cdecl("CallComponentFunctionWithStorage")
 public func CallComponentFunctionWithStorage(_ storage: UnsafeMutablePointer<UnsafeMutableRawPointer?>?, _ params: UnsafeMutableRawPointer?, _ function: UnsafeRawPointer?) -> Int32 {
-    params.map { call(function, [Int(bitPattern: storage)] + arguments($0)) } ?? ComponentStatus.badInstance
+    call(function, params, storage: .some(UnsafeRawPointer(storage)))
 }
 
-/// Calls a function of a component with the instance's storage and then the parameters of a block. What the function takes needs no telling.
+/// Calls a function of a component with the instance's storage and then the parameters of a block, of the sizes that are told.
 @_cdecl("CallComponentFunctionWithStorageProcInfo")
 public func CallComponentFunctionWithStorageProcInfo(_ storage: UnsafeMutablePointer<UnsafeMutableRawPointer?>?, _ params: UnsafeMutableRawPointer?, _ function: UnsafeRawPointer?,
-                                                     _ funcProcInfo: UInt) -> Int32 { CallComponentFunctionWithStorage(storage, params, function) }
+                                                     _ funcProcInfo: UInt) -> Int32 {
+    call(function, params, storage: .some(UnsafeRawPointer(storage)), procInfo: funcProcInfo)
+}
 
 /// Tells a component that an instance of it opens.
 @_cdecl("CallComponentOpen")
-public func CallComponentOpen(_ ci: UnsafeMutableRawPointer?, _ `self`: UnsafeMutableRawPointer?) -> Int32 { call(ci, -1, Int(bitPattern: `self`)) }
+public func CallComponentOpen(_ ci: UnsafeMutableRawPointer?, _ `self`: UnsafeMutableRawPointer?) -> Int32 { call(ci, -1, word(`self`)) }
 
 /// Tells a component that an instance of it closes.
 @_cdecl("CallComponentClose")
-public func CallComponentClose(_ ci: UnsafeMutableRawPointer?, _ `self`: UnsafeMutableRawPointer?) -> Int32 { call(ci, -2, Int(bitPattern: `self`)) }
+public func CallComponentClose(_ ci: UnsafeMutableRawPointer?, _ `self`: UnsafeMutableRawPointer?) -> Int32 { call(ci, -2, word(`self`)) }
 
 /// Whether a component knows a selector.
 @_cdecl("CallComponentCanDo")
-public func CallComponentCanDo(_ ci: UnsafeMutableRawPointer?, _ ftnNumber: Int16) -> Int32 { call(ci, -3, Int(ftnNumber)) }
+public func CallComponentCanDo(_ ci: UnsafeMutableRawPointer?, _ ftnNumber: Int16) -> Int32 { call(ci, -3, (Int(ftnNumber), 2)) }
 
 /// A component's version.
 @_cdecl("CallComponentVersion")
@@ -112,7 +108,7 @@ public func CallComponentRegister(_ ci: UnsafeMutableRawPointer?) -> Int32 { cal
 
 /// Tells a component which instance to call instead of itself.
 @_cdecl("CallComponentTarget")
-public func CallComponentTarget(_ ci: UnsafeMutableRawPointer?, _ target: UnsafeMutableRawPointer?) -> Int32 { call(ci, -6, Int(bitPattern: target)) }
+public func CallComponentTarget(_ ci: UnsafeMutableRawPointer?, _ target: UnsafeMutableRawPointer?) -> Int32 { call(ci, -6, word(target)) }
 
 /// Tells a component that it won't be registered any more.
 @_cdecl("CallComponentUnregister")
@@ -121,13 +117,13 @@ public func CallComponentUnregister(_ ci: UnsafeMutableRawPointer?) -> Int32 { c
 /// Gets a component's function for work on several processors.
 @_cdecl("CallComponentGetMPWorkFunction")
 public func CallComponentGetMPWorkFunction(_ ci: UnsafeMutableRawPointer?, _ workFunction: UnsafeMutableRawPointer?, _ refCon: UnsafeMutableRawPointer?) -> Int32 {
-    call(ci, -8, Int(bitPattern: workFunction), Int(bitPattern: refCon))
+    call(ci, -8, word(workFunction), word(refCon))
 }
 
 /// Gets a resource that a component gives to others.
 @_cdecl("CallComponentGetPublicResource")
 public func CallComponentGetPublicResource(_ ci: UnsafeMutableRawPointer?, _ resourceType: UInt32, _ resourceID: Int16, _ resource: UnsafeMutableRawPointer?) -> Int32 {
-    call(ci, -10, Int(resourceType), Int(resourceID), Int(bitPattern: resource))
+    call(ci, -10, (Int(truncatingIfNeeded: resourceType), 4), (Int(resourceID), 2), word(resource))
 }
 
 // MARK: - The list of components
@@ -312,7 +308,7 @@ private func missing(_ component: UnsafeRawPointer?) -> Int16 { registry.with { 
 /// Would open a component's resource file. A component that a program registered has none.
 @_cdecl("OpenAComponentResFile")
 public func OpenAComponentResFile(_ aComponent: UnsafeMutableRawPointer?, _ resRef: UnsafeMutablePointer<Int32>?) -> Int16 {
-    registry.with { $0[number(aComponent)] } == nil ? ComponentStatus.invalidID : FileCode.parameter
+    registry.with { $0[number(aComponent)] } == nil ? ComponentStatus.invalidID : MemoryStatus.parameter
 }
 
 /// Would open a component's resource file; -1, since a component that a program registered has none.
@@ -341,3 +337,4 @@ public func GetComponentPublicResource(_ aComponent: UnsafeMutableRawPointer?, _
 /// Would get a string from a string list that a component's file gives to others.
 @_cdecl("GetComponentPublicIndString")
 public func GetComponentPublicIndString(_ aComponent: UnsafeMutableRawPointer?, _ theString: UnsafeMutablePointer<UInt8>?, _ strListID: Int16, _ index: Int16) -> Int16 { missing(aComponent) }
+#endif
