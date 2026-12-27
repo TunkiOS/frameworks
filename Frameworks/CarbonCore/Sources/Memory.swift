@@ -26,20 +26,6 @@ let managerLock: UnsafeMutablePointer<pthread_mutex_t> = {
     return lock
 }()
 
-/// A number each thread has its own of, 0 at first.
-struct ThreadNumber: @unchecked Sendable {
-    private let key: pthread_key_t
-    init() {
-        var key = pthread_key_t()
-        pthread_key_create(&key, nil)
-        self.key = key
-    }
-    var value: Int {
-        get { Int(bitPattern: pthread_getspecific(key)) }
-        nonmutating set { pthread_setspecific(key, UnsafeRawPointer(bitPattern: newValue)) }
-    }
-}
-
 /// QUIRK: each thread has a Memory Manager result of its own. Observed on macOS 27.0; pinned by TestMemoryErrors.
 private let memoryResult = ThreadNumber()
 
