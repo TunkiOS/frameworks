@@ -64,6 +64,12 @@ FOUNDATION_EXPORT const NSFileAttributeKey NSFileSystemFreeSize;
 FOUNDATION_EXPORT const NSFileAttributeKey NSFileSystemNodes;
 FOUNDATION_EXPORT const NSFileAttributeKey NSFileSystemFreeNodes;
 
+/* Which volumes a list has, and how their URLs are written. */
+typedef NS_OPTIONS(NSUInteger, NSVolumeEnumerationOptions) {
+    NSVolumeEnumerationSkipHiddenVolumes = 1UL << 1,
+    NSVolumeEnumerationProduceFileReferenceURLs = 1UL << 2
+} NS_SWIFT_NAME(FileManager.VolumeEnumerationOptions);
+
 /* What an enumeration passes over. */
 typedef NS_OPTIONS(NSUInteger, NSDirectoryEnumerationOptions) {
     NSDirectoryEnumerationSkipsSubdirectoryDescendants = 1UL << 0,
@@ -128,6 +134,10 @@ FOUNDATION_EXPORT NS_SWIFT_NAME(FileManager)
             toItemAtURL:(NSURL *)item
                   error:(NSError **)error;
 - (NSString *)displayNameAtPath:(NSString *)path;
+
+- (nullable NSArray<NSURL *> *)mountedVolumeURLsIncludingResourceValuesForKeys:(nullable NSArray<NSURLResourceKey> *)keys
+                                                                       options:(NSVolumeEnumerationOptions)options
+    NS_SWIFT_NAME(mountedVolumeURLs(includingResourceValuesForKeys:options:));
 
 /* What a directory holds. */
 - (nullable NSArray<NSString *> *)contentsOfDirectoryAtPath:(NSString *)path error:(NSError **)error;
