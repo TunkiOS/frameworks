@@ -8,14 +8,15 @@ when it is called.
 
 - 1 header, with the declarations the SDK fixes.
 - Placeholders for 0 classes and 0 functions (`Sources/Placeholders.m`).
-- 1 constants, with the values the system's library holds (`Sources/PlaceholderData.m`).
+- 1 constant, with the value the system's library holds (`Sources/PlaceholderData.m`).
 - Part of the Swift API (`Sources/Overlay`), described below.
 
 ## Swift API
 
 The Swift sources are in `Sources/Overlay` and are compiled into the framework's binary with the
 Objective-C ones. They provide the `Transferable` and `TransferRepresentation` protocols, the
-`TransferRepresentationBuilder` result builder, the `Never` conformances, `DataRepresentation` with its
+`TransferRepresentationBuilder` result builder for up to ten
+representations, `TupleTransferRepresentation`, which holds them in their order, the `Never` conformances, `DataRepresentation` with its
 import-only, export-only and two-way initializers, and `Transferable` conformance for `URL`, which
 travels as the UTF-8 bytes of its absolute string and rejects invalid UTF-8 on import. The declarations
 are the module's public API and binary interface, which programs built against the SDK link to; the code
@@ -37,8 +38,8 @@ macOS:
 Swift symbols with the SDK's `CoreTransferable.tbd`. What the Swift API still lacks:
 
 - representations: `FileRepresentation`, `CodableRepresentation`, `ProxyRepresentation`,
-  `TupleTransferRepresentation`, `ConditionalTransferRepresentation` and the
-  `TransferRepresentationVisibility` modifiers, with the builder's tuple and conditional entry points;
+  `ConditionalTransferRepresentation` and the `TransferRepresentationVisibility` modifiers, with the
+  builder's conditional entry points;
 - `TransferableError` and the resolved-representation types (`ResolvedTransferRepresentation` and its
   inputs, outputs and values) that transports use;
 - the `Transferable` conformances of `Data`, `String`, `AttributedString` and the like, and the
