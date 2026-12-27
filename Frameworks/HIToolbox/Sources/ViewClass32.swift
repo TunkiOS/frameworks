@@ -73,11 +73,15 @@ func sendControlChanges() {
 /// takes the features they leave. A status other than 0 makes no view.
 func initializeView(_ object: HIObjectInstance) -> Int32 {
     guard let view = controlModel(at: object.address), view.isCustomView else { return noError }
+    let collection = ControlInTheMaking.current?.collection
+    ControlInTheMaking.current = nil
+    if let collection { view.takeInitialValues { collectionItem(collection, $0) } }
     var features = CustomViewFeatures.initial
     let status = object.sendToClasses(Kind.type(Kind.initialize)) {
         var event = CarbonEvent(control: Kind.initialize, for: view)
         event.time = currentEventTime()
         event.set("cftr", "magn", features)
+        if let collection { event.set("icol", "cltn", UInt(bitPattern: collection)) }
         return EventReference(event)
     } then: { answered in
         features = answered.event.value("cftr", as: UInt32.self) ?? features
