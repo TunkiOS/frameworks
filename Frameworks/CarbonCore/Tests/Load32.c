@@ -1512,6 +1512,166 @@ static void testNumberFormats(void *core) {
     expect(tokenize(&block) == 1 && block.tokenCount == 3, "a list without room is tokenOverflow");
 }
 
+// Volume operations, disks, file security objects and code fragments.
+static int volumeCalls;
+static int32_t volumeResult;
+static void unmounted(void *operation, void *context, int32_t result, int16_t volume, int32_t dissenter) {
+    volumeCalls++;
+    volumeResult = result;
+    expect(*(int *)context == 7 && volume == -100 && dissenter == 0, "the callback gets its context and the volume");
+}
+
+static void testVolumes(void *core) {
+    int32_t (*createOperation)(void **) = dlsym(core, "FSCreateVolumeOperation"), (*disposeOperation)(void *) = dlsym(core, "FSDisposeVolumeOperation");
+    int32_t (*unmount)(int16_t, uint32_t, int32_t *) = dlsym(core, "FSUnmountVolumeSync");
+    int32_t (*unmountLater)(int16_t, uint32_t, void *, void *, const void *, const void *, const void *) = dlsym(core, "FSUnmountVolumeAsync");
+    int32_t (*status)(void *, uint32_t *, int32_t *, int16_t *, int32_t *, void **) = dlsym(core, "FSGetAsyncUnmountStatus");
+    int32_t (*copyURL)(int16_t, const void **) = dlsym(core, "FSCopyURLForVolume");
+    int32_t (*toName)(const void *, UnicodeName *) = dlsym(core, "FSGetHFSUniStrFromString");
+    const void *(*fromName)(const void *, const UnicodeName *) = dlsym(core, "FSCreateStringFromHFSUniStr");
+    const void *(*pathOf)(const void *, int32_t) = dlsym(core, "CFURLCopyFileSystemPath");
+    unsigned char (*equal)(const void *, const void *) = dlsym(core, "CFEqual");
+    const void *(*makeString)(const void *, const char *, uint32_t) = dlsym(core, "CFStringCreateWithCString"), *(*mainLoop)(void) = dlsym(core, "CFRunLoopGetMain");
+    int32_t (*runLoop)(const void *, double, unsigned char) = dlsym(core, "CFRunLoopRunInMode");
+    void (*release)(const void *) = dlsym(core, "CFRelease");
+    const void *const *defaultMode = dlsym(core, "kCFRunLoopDefaultMode");
+    const void *(*createSecurity)(const void *) = dlsym(core, "FSFileSecurityCreate"), *(*copySecurity)(const void *, const void *) = dlsym(core, "FSFileSecurityRefCreateCopy");
+    uint32_t (*securityType)(void) = dlsym(core, "FSFileSecurityGetTypeID"), (*typeOf)(const void *) = dlsym(core, "CFGetTypeID");
+    int32_t (*getOwner)(const void *, uint32_t *) = dlsym(core, "FSFileSecurityGetOwner"), (*setOwner)(const void *, uint32_t) = dlsym(core, "FSFileSecuritySetOwner");
+    int16_t (*getLibrary)(const unsigned char *, uint32_t, uint32_t, void **, void **, unsigned char *) = dlsym(core, "GetSharedLibrary"), (*eject)(const unsigned char *, int16_t) = dlsym(core, "Eject");
+    int16_t (*volumeInfo)(void *) = dlsym(core, "PBGetVInfoSync");
+    int found = createOperation && disposeOperation && unmount && unmountLater && status && copyURL && toName && fromName && pathOf && equal && makeString && mainLoop && runLoop && release
+        && defaultMode && createSecurity && copySecurity && securityType && typeOf && getOwner && setOwner && getLibrary && eject && volumeInfo;
+    expect(found, "the functions for volumes are found");
+    if (!found) return;
+
+    int32_t dissenter = 1, result = 0;
+    expect(unmount(-100, 0, &dissenter) == -47 && dissenter == 0 && unmount(-101, 0, NULL) == -35 && eject(NULL, -100) == -47, "the volume stays mounted");
+    void *operation = NULL, *context = NULL;
+    int number = 7;
+    uint32_t isDone = 9;
+    int16_t volume = 0;
+    expect(createOperation(&operation) == 0 && status(operation, &isDone, NULL, NULL, NULL, NULL) == -50, "FSCreateVolumeOperation");
+    expect(unmountLater(-100, 0, operation, &number, unmounted, mainLoop(), *defaultMode) == 0 && volumeCalls == 0, "FSUnmountVolumeAsync");
+    for (int wait = 0; wait < 200 && volumeCalls == 0; wait++) runLoop(*defaultMode, 0.05, 1);
+    expect(volumeCalls == 1 && volumeResult == -47, "its end is told in the run loop");
+    expect(status(operation, &isDone, &result, &volume, NULL, &context) == 0 && isDone == 1 && result == -47 && volume == -100 && context == &number, "FSGetAsyncUnmountStatus");
+    expect(disposeOperation(operation) == 0 && disposeOperation(operation) == -50, "FSDisposeVolumeOperation");
+
+    const void *url = NULL, *top = makeString(NULL, "/", 0x0600);
+    expect(copyURL(-100, &url) == 0 && url, "FSCopyURLForVolume");
+    if (url) {
+        const void *path = pathOf(url, 0);
+        expect(path && equal(path, top), "it is the top folder's");
+        release(path);
+        release(url);
+    }
+    release(top);
+    UnicodeName name;
+    const void *string = makeString(NULL, "Settings", 0x0600), *copy = NULL;
+    expect(toName(string, &name) == 0 && name.length == 8 && name.characters[0] == 'S' && (copy = fromName(NULL, &name)) && equal(copy, string), "names from strings and back");
+    release(string);
+    if (copy) release(copy);
+    unsigned char block[64] = {0};
+    int16_t index = 1;
+    memcpy(block + 28, &index, 2);
+    expect(volumeInfo(block) == 0 && (memcpy(&volume, block + 22, 2), volume == -100), "PBGetVInfoSync");
+
+    const void *security = createSecurity(NULL);
+    uint32_t owner = 0;
+    expect(security && typeOf(security) == securityType() && getOwner(security, &owner) == -1428, "FSFileSecurityCreate");
+    if (security) {
+        expect(setOwner(security, 501) == 0, "FSFileSecuritySetOwner");
+        const void *second = copySecurity(NULL, security);
+        release(security);
+        expect(second && getOwner(second, &owner) == 0 && owner == 501, "FSFileSecurityRefCreateCopy");
+        if (second) release(second);
+    }
+
+    void *connection = &number, *main = &number;
+    unsigned char message[256];
+    expect(getLibrary((const unsigned char *)"\003Lib", 0x70777063, 1, &connection, &main, message) == -2804 && !connection && !main && message[0] == 3, "GetSharedLibrary");
+}
+
+// A component whose code is a function of this program, described by a resource in a file.
+int32_t load32FileComponent(void *parameters, void **storage) {
+    int16_t what = 0;
+    memcpy(&what, (char *)parameters + 2, 2);
+    return what == -1 || what == -2 ? 0 : what == -4 ? 42 : (int32_t)0x80008002;
+}
+
+#pragma pack(push, 2)
+typedef struct { uint32_t type; int16_t id; } ResourcePlace;
+typedef struct {
+    uint32_t description[5];
+    ResourcePlace code, name, info, icon;
+    uint32_t version, flags;
+    int16_t iconFamily;
+    int32_t count;
+    struct { uint32_t flags; ResourcePlace code; int16_t platform; } platforms[2];
+} ThingResource;
+#pragma pack(pop)
+
+static Handle newResource(const void *bytes, int32_t size, uint32_t type, int16_t id, void *core) {
+    int16_t (*copy)(const void *, Handle *, int32_t) = dlsym(core, "PtrToHand");
+    void (*add)(Handle, uint32_t, int16_t, const unsigned char *) = dlsym(core, "AddResource");
+    Handle handle = NULL;
+    copy(bytes, &handle, size);
+    add(handle, type, id, (const unsigned char *)"");
+    return handle;
+}
+
+static void testComponentFiles(void *core) {
+    int32_t (*fromPath)(const char *, Ref *, unsigned char *) = dlsym(core, "FSPathMakeRef");
+    int16_t (*createFile)(const Ref *, uint32_t, const uint16_t *, uint32_t, const void *, uint32_t, const uint16_t *, Ref *, void *) = dlsym(core, "FSCreateResourceFile");
+    int16_t (*openFile)(const Ref *, int8_t) = dlsym(core, "FSOpenResFile"), (*forkName)(UnicodeName *) = dlsym(core, "FSGetResourceForkName"), (*current)(void) = dlsym(core, "CurResFile");
+    void (*closeFile)(int16_t) = dlsym(core, "CloseResFile");
+    int32_t (*registerOpen)(int16_t, int16_t) = dlsym(core, "RegisterComponentResourceFile");
+    int16_t (*registerFile)(const Ref *, int16_t) = dlsym(core, "RegisterComponentFileRef");
+    void *(*find)(void *, void *) = dlsym(core, "FindNextComponent"), *(*open)(void *) = dlsym(core, "OpenComponent");
+    int32_t (*count)(void *) = dlsym(core, "CountComponents"), (*version)(void *) = dlsym(core, "GetComponentVersion");
+    int16_t (*close)(void *) = dlsym(core, "CloseComponent"), (*unregister)(void *) = dlsym(core, "UnregisterComponent");
+    int16_t (*getResource)(void *, uint32_t, int16_t, Handle *) = dlsym(core, "GetComponentResource");
+    int found = fromPath && createFile && openFile && forkName && current && closeFile && registerOpen && registerFile && find && open && count && version && close && unregister && getResource;
+    expect(found, "the functions for component files are found");
+    if (!found) return;
+
+    char folder[] = "/dev/shm/Load32.XXXXXX", item[64];
+    expect(mkdtemp(folder) != NULL, "a folder for a component file is made");
+    Ref place, file;
+    UnicodeName name, fork;
+    int16_t before = current();
+    fromPath(folder, &place, NULL);
+    forkName(&fork);
+    uint16_t length = (uint16_t)wide(&name, "Thing");
+    expect(createFile(&place, length, name.characters, 0, NULL, fork.length, fork.characters, &file, NULL) == 0, "the component file is made");
+    int16_t reference = openFile(&file, 3);
+    const uint32_t code = 0x646C6C65, thing = 0x74686E67;
+    ThingResource described = { { 0x74737466, 1, 2, 0, 0 }, { 0, 0 }, { 0x53545220, 128 }, { 0, 0 }, { 0, 0 }, 1, 8, 0, 2, { { 3, { code, 256 }, 5 }, { 3, { code, 256 }, 6 } } };
+    newResource("load32FileComponent", 20, code, 256, core);
+    newResource("\005Thing", 6, 0x53545220, 128, core);
+    newResource(&described, sizeof described, thing, 128, core);
+    closeFile(reference);
+
+    uint32_t wanted[5] = { 0x74737466, 0, 0, 0, 0 };
+    expect(registerFile(&file, 0) == 0 && count(wanted) == 1 && current() == before, "RegisterComponentFileRef");
+    void *component = find(NULL, wanted), *instance = open(component);
+    expect(instance && version(instance) == 42, "its code is found by its name");
+    Handle string = NULL;
+    expect(getResource(component, 0x53545220, 128, &string) == 0 && string && memcmp(*string, "\005Thing", 6) == 0 && current() == before, "GetComponentResource");
+    expect(getResource(component, 0x53545220, 129, &string) == -192 && !string, "a resource that its file doesn't have");
+    expect(close(instance) == 0 && unregister(component) == 0 && count(wanted) == 0, "it can be taken off the list");
+    reference = openFile(&file, 1);
+    expect(registerOpen(reference, 0) == 1 && unregister(find(NULL, wanted)) == 0 && registerOpen(9999, 0) < 0, "RegisterComponentResourceFile");
+    closeFile(reference);
+
+    snprintf(item, sizeof item, "%s/Thing", folder);
+    remove(item);
+    snprintf(item, sizeof item, "%s/._Thing", folder);
+    remove(item);
+    rmdir(folder);
+}
+
 int main(int argc, char **argv) {
     if (argc != 2) {
         fprintf(stderr, "usage: Load32 <libCarbonCore.so>\n");
@@ -1636,6 +1796,8 @@ int main(int argc, char **argv) {
     testEncodings(core);
     testUnicode(core);
     testNumberFormats(core);
+    testVolumes(core);
+    testComponentFiles(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");
