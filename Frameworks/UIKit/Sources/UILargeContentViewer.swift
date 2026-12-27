@@ -65,6 +65,11 @@ extension UILargeContentViewerInteraction {
         super.init()
     }
 
+    /// An interaction with no delegate.
+    @objc override convenience init() {
+        self.init(delegate: nil)
+    }
+
     /// The object that finds items.
     @objc private(set) weak var delegate: (any UILargeContentViewerInteractionDelegate)?
 
