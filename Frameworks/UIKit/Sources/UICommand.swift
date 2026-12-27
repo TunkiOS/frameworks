@@ -3,8 +3,8 @@ import UIKitPrivate
 
 @objc @implementation
 extension UICommandAlternate {
-    @nonobjc final var alternateTitle = ""
-    @nonobjc final var alternateAction: Selector = Selector(("_nop"))
+    @nonobjc final var alternateTitle: String?
+    @nonobjc final var alternateAction: Selector?
     @nonobjc final var flags: UIKeyModifierFlags = []
 
     /// Makes an alternate from its values.
@@ -16,9 +16,18 @@ extension UICommandAlternate {
         super.init()
     }
 
+    /// Makes an alternate for no keys.
+    ///
+    /// QUIRK: it has neither a title nor an action, though the properties are
+    /// not declared so, and is read back from an archive so; observed on Mac
+    /// Catalyst 27.0, pinned by runMadeMenuTests.
+    @objc override init() {
+        super.init()
+    }
+
     /// Reads an alternate from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        alternateTitle = coder.decodeObject(of: NSString.self, forKey: "title") as String? ?? ""
+        alternateTitle = coder.decodeObject(of: NSString.self, forKey: "title") as String?
         if let name = coder.decodeObject(of: NSString.self, forKey: "action") as String? {
             alternateAction = NSSelectorFromString(name)
         }
@@ -29,7 +38,7 @@ extension UICommandAlternate {
     /// Writes the alternate's values.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
         coder.encode(alternateTitle, forKey: "title")
-        coder.encode(NSStringFromSelector(alternateAction), forKey: "action")
+        coder.encode(alternateAction.map { NSStringFromSelector($0) }, forKey: "action")
         coder.encode(flags.rawValue, forKey: "modifierFlags")
     }
 
@@ -37,10 +46,10 @@ extension UICommandAlternate {
     @objc class var supportsSecureCoding: Bool { true }
 
     /// The text shown while the keys are held.
-    @objc var title: String { alternateTitle }
+    @objc var title: String! { alternateTitle }
 
     /// The action sent instead of the command's.
-    @objc var action: Selector { alternateAction }
+    @objc var action: Selector! { alternateAction }
 
     /// The keys that call the alternate up.
     @objc var modifierFlags: UIKeyModifierFlags { flags }
@@ -68,6 +77,7 @@ extension UICommand {
     @objc(initWithCompatTitle:image:action:propertyList:alternates:)
     init(_compatTitle title: String, image: UIImage?, action: Selector, propertyList: Any?, alternates: [UICommandAlternate]) {
         super.init()
+        CommandRecord.check(alternates)
         elementRecord.title = title
         elementRecord.image = image
         commandRecord.action = action
@@ -239,6 +249,18 @@ final class CommandRecord {
         attributes = other.attributes
         state = other.state
         repeatBehavior = other.repeatBehavior
+    }
+
+    /// Raises for alternates that no keys, or the same keys, call up.
+    ///
+    /// QUIRK: the exception is NSInternalInconsistencyException; observed on
+    /// Mac Catalyst 27.0, pinned by runRefusedInitTests.
+    static func check(_ alternates: [UICommandAlternate]) {
+        var seen: Set<Int> = []
+        for alternate in alternates where alternate.flags.isEmpty || !seen.insert(alternate.flags.rawValue).inserted {
+            NSException(name: .internalInconsistencyException,
+                        reason: "Each alternate of a command needs modifier flags that no other alternate of the command has.").raise()
+        }
     }
 
     /// Whether two property lists are the same: both absent, or equal objects.
