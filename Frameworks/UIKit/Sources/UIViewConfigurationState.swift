@@ -3,7 +3,7 @@ import Foundation
 
 @objc @implementation
 extension __UIViewConfigurationState {
-    @nonobjc final var stateTraits: UITraitCollection
+    @nonobjc final var stateTraits: UITraitCollection?
     @nonobjc final var custom: [String: Any] = [:]
     @nonobjc final var flags = StateFlags()
 
@@ -13,24 +13,56 @@ extension __UIViewConfigurationState {
         super.init()
     }
 
-    /// Reads the flags; the traits are the current ones, as trait collections are not archived.
-    @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        stateTraits = UITraitCollection.current
+    /// Makes a state with every flag off and no traits; the current ones stand in until it is given some.
+    /// QUIRK: such a state cannot be copied, nor read back from an archive; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeConfigurationTests.
+    @objc override init() {
         super.init()
+    }
+
+    /// Reads the traits, the flags and the custom states; an archive with no traits gives no state.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init()
+        stateTraits = coder.decodeObject(of: UITraitCollection.self, forKey: "traitCollection")
+        guard stateTraits != nil else { return nil }
+        custom = coder.decodedCustomStates()
         flags.disabled = coder.decodeBool(forKey: "disabled")
         flags.highlighted = coder.decodeBool(forKey: "highlighted")
         flags.selected = coder.decodeBool(forKey: "selected")
         flags.focused = coder.decodeBool(forKey: "focused")
         flags.pinned = coder.decodeBool(forKey: "pinned")
+        guard self is __UICellConfigurationState else { return }
+        flags.editing = coder.decodeBool(forKey: "editing")
+        flags.expanded = coder.decodeBool(forKey: "expanded")
+        flags.swiped = coder.decodeBool(forKey: "swiped")
+        flags.reordering = coder.decodeBool(forKey: "reordering")
+        flags.dragState = coder.decodeInteger(forKey: "cellDragState")
+        flags.dropState = coder.decodeInteger(forKey: "cellDropState")
     }
 
-    /// Writes the flags.
+    /// Writes the traits, the flags and the custom states.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(stateTraits, forKey: "traitCollection")
+        coder.encodeCustomStates(custom)
         coder.encode(flags.disabled, forKey: "disabled")
         coder.encode(flags.highlighted, forKey: "highlighted")
         coder.encode(flags.selected, forKey: "selected")
         coder.encode(flags.focused, forKey: "focused")
         coder.encode(flags.pinned, forKey: "pinned")
+        guard self is __UICellConfigurationState else { return }
+        coder.encode(flags.editing, forKey: "editing")
+        coder.encode(flags.expanded, forKey: "expanded")
+        coder.encode(flags.swiped, forKey: "swiped")
+        coder.encode(flags.reordering, forKey: "reordering")
+        coder.encode(flags.dragState, forKey: "cellDragState")
+        coder.encode(flags.dropState, forKey: "cellDropState")
+    }
+
+    /// The traits and what is on, as in `<UIViewConfigurationState: 0x…; traitCollection = …; Selected>`.
+    /// QUIRK: the class has its Objective-C name and the flags come in this order; observed on Mac Catalyst 27.0,
+    /// pinned by runMadeConfigurationTests.
+    @objc public override var description: String {
+        configurationStateDescription(self, traits: stateTraits, flags.names, custom: custom)
     }
 
     /// States can be read from secure archives.
@@ -38,6 +70,7 @@ extension __UIViewConfigurationState {
 
     /// A copy of the same class with the same traits, flags and custom states.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        guard let stateTraits else { return raiseForStateWithoutTraits(self) }
         let made = type(of: self).init(traitCollection: stateTraits)
         made.flags = flags
         made.custom = custom
@@ -47,7 +80,7 @@ extension __UIViewConfigurationState {
     /// States are equal when their class, traits, flags and custom states are.
     @objc public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? __UIViewConfigurationState, type(of: other) == type(of: self) else { return false }
-        return other.flags == flags && other.stateTraits.isEqual(stateTraits)
+        return other.flags == flags && other.stateTraits == stateTraits
             && NSDictionary(dictionary: other.custom).isEqual(to: custom)
     }
 
@@ -56,7 +89,7 @@ extension __UIViewConfigurationState {
 
     /// The view's traits.
     @objc var traitCollection: UITraitCollection {
-        get { stateTraits }
+        get { stateTraits ?? UITraitCollection.current }
         set { stateTraits = newValue }
     }
 
@@ -117,6 +150,9 @@ extension __UIViewConfigurationState {
 
 @objc @implementation
 extension __UICellConfigurationState {
+    /// It reads secure archives too, which Foundation asks each class that has an initializer for archives to say.
+    @objc public override class var supportsSecureCoding: Bool { true }
+
     /// The getter of `editing`.
     @objc(isEditing) final func editingGetter() -> Bool { flags.editing }
     /// Whether the cell is editing.
@@ -175,6 +211,47 @@ struct StateFlags: Hashable {
     var reordering = false
     var dragState = 0
     var dropState = 0
+
+    /// What a state's description says of the flags that are on.
+    var names: [String] {
+        let on = [(disabled, "Disabled"), (highlighted, "Highlighted"), (selected, "Selected"), (focused, "Focused"), (pinned, "Pinned"),
+                  (editing, "Editing"), (expanded, "Expanded"), (swiped, "Swiped"), (reordering, "Reordering")]
+        var names = on.filter(\.0).map(\.1)
+        let drag = ["", "Lifting", "Dragging"], drop = ["", "Not Targeted", "Targeted"]
+        if drag.indices.contains(dragState), dragState != 0 { names.append("cellDragState = \(drag[dragState])") }
+        if drop.indices.contains(dropState), dropState != 0 { names.append("cellDropState = \(drop[dropState])") }
+        return names
+    }
+}
+
+/// Raises for the copy of a state that `init` made and that was given no traits; the state itself stands in for the copy.
+func raiseForStateWithoutTraits(_ state: NSObject) -> NSObject {
+    NSException(name: .internalInconsistencyException,
+                reason: "A \(NSStringFromClass(type(of: state))) with no trait collection cannot be copied; make it with initWithTraitCollection:.",
+                userInfo: nil).raise()
+    return state
+}
+
+/// A configuration state's description: its traits, its other values and the program's own.
+func configurationStateDescription(_ state: NSObject, traits: UITraitCollection?, _ values: [String], custom: [String: Any]) -> String {
+    var parts = ["traitCollection = \(traits?.description ?? "(null)")"] + values
+    if !custom.isEmpty { parts.append("Custom = \((custom as NSDictionary).description)") }
+    return "<\(NSStringFromClass(type(of: state))): \(addressText(state)); \(parts.joined(separator: "; "))>"
+}
+
+extension NSCoder {
+    /// Writes a configuration state's custom states, or nil for none.
+    /// QUIRK: a secure archive has none of them, whatever their values, and a secure coder reads none from an archive that
+    /// has; observed on Mac Catalyst 27.0, pinned by runMadeConfigurationTests.
+    @nonobjc func encodeCustomStates(_ custom: [String: Any]) {
+        guard !requiresSecureCoding else { return }
+        encode(custom.isEmpty ? nil : NSMutableDictionary(dictionary: custom), forKey: "customStates")
+    }
+
+    /// The custom states written; none when the coder is secure.
+    @nonobjc func decodedCustomStates() -> [String: Any] {
+        requiresSecureCoding ? [:] : decodeObject(forKey: "customStates") as? [String: Any] ?? [:]
+    }
 }
 
 extension UIView {
