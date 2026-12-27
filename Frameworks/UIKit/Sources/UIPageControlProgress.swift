@@ -46,6 +46,8 @@ extension UIPageControlProgress {
     /// to the page it already shows; observed on Mac Catalyst 27.0, pinned by runPageControlProgressTests.
     @nonobjc func pageDidChange(to page: Int) {
         currentProgress = delegate?.pageControlProgress?(self, initialProgressForPage: page) ?? 0
+        // The new page may be one with a time where the last had none, or the other way round.
+        (self as? UIPageControlTimerProgress)?.updateTimer()
     }
 
     /// Called when the progress's page control, or that control's window, changes.
@@ -57,6 +59,14 @@ extension UIPageControlProgress {
 @objc @implementation
 extension UIPageControlTimerProgress {
     @nonobjc final let timerRecord = PageTimerRecord()
+
+    /// Makes a timer progress with no time per page, which does not run until it is given one.
+    /// QUIRK: the preferred duration is then 0, which cannot be set; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeConfigurationTests.
+    @objc override init() {
+        super.init()
+        timerRecord.clock = PageProgressClock(preferredDuration: 0)
+    }
 
     /// Makes a timer progress with a time per page.
     /// QUIRK: a time that is not above zero raises NSInternalInconsistencyException; observed on Mac
@@ -95,12 +105,14 @@ extension UIPageControlTimerProgress {
         set {
             UIPageControlTimerProgress.checkDuration(newValue, name: "preferredDuration")
             timerRecord.clock.preferredDuration = newValue
+            updateTimer()
         }
     }
 
     /// Gives one page its own time; a time not above zero gives the page back the preferred duration.
     @objc(setDuration:forPage:) func setDuration(_ duration: TimeInterval, forPage page: Int) {
         timerRecord.clock.setDuration(duration, forPage: page)
+        updateTimer()
     }
 
     /// The time a page takes.
@@ -122,7 +134,8 @@ extension UIPageControlTimerProgress {
 
     /// Runs the timer when it is resumed and its page control is in a window, and stops it otherwise.
     @nonobjc func updateTimer() {
-        let shouldRun = timerRecord.resumed && progressRecord.pageControl?.window != nil
+        let page = progressRecord.pageControl?.currentPage ?? 0
+        let shouldRun = timerRecord.resumed && progressRecord.pageControl?.window != nil && timerRecord.clock.duration(forPage: page) > 0
         if shouldRun, timerRecord.timer == nil {
             let timer = Timer(timeInterval: Self.step, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated { self?.tick() }
