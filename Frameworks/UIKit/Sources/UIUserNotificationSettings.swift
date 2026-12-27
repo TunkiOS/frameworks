@@ -210,7 +210,7 @@ extension UIMutableUserNotificationCategory {
 @objc @implementation
 extension UIUserNotificationSettings {
     @nonobjc final var kinds: UIUserNotificationType = []
-    @nonobjc final var categorySet: Set<UIUserNotificationCategory> = []
+    @nonobjc final var categorySet: Set<UIUserNotificationCategory>?
 
     @objc override init() { super.init() }
 
@@ -233,9 +233,39 @@ extension UIUserNotificationSettings {
     @objc public override var hash: Int { Int(kinds.rawValue) }
 
     @objc public override var description: String {
-        let names = [(UIUserNotificationType.badge, "UIUserNotificationTypeBadge"), (.sound, "UIUserNotificationTypeSound"), (.alert, "UIUserNotificationTypeAlert")]
+        let names = [(UIUserNotificationType.alert, "UIUserNotificationTypeAlert"), (.badge, "UIUserNotificationTypeBadge"), (.sound, "UIUserNotificationTypeSound")]
             .filter { kinds.contains($0.0) }.map(\.1)
-        return "<\(NSStringFromClass(type(of: self))): \(Unmanaged.passUnretained(self).toOpaque()); types: (\(names.isEmpty ? "UIUserNotificationTypeNone" : names.joined(separator: "|")));>"
+        let categories = (categorySet ?? []).isEmpty ? "" : "categories: \(categorySet! as NSSet);"
+        return "<\(NSStringFromClass(type(of: self))): \(Unmanaged.passUnretained(self).toOpaque()); types: (\(names.isEmpty ? "none" : names.joined(separator: " ")));\(categories)>"
+    }
+}
+
+/// Copies and archives, which the SDK does not declare and the system's class has (UndeclaredConformances.m).
+extension UIUserNotificationSettings {
+    private enum Key {
+        static let categories = "kUserNotificationCategoriesKey"
+        static let types = "kUserNotificationTypesKey"
+    }
+
+    /// New settings of the same class with the same types and categories.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        let made = (type(of: self) as NSObject.Type).init() as! UIUserNotificationSettings
+        made.kinds = kinds
+        made.categorySet = categorySet
+        return made
+    }
+
+    @objc class var supportsSecureCoding: Bool { true }
+
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        coder.encode(categorySet.map { $0 as NSSet }, forKey: Key.categories)
+        coder.encode(Int(kinds.rawValue), forKey: Key.types)
+    }
+
+    @objc(initWithCoder:) convenience init?(coder: NSCoder) {
+        self.init()
+        kinds = UIUserNotificationType(rawValue: UInt(truncatingIfNeeded: coder.decodeInteger(forKey: Key.types)))
+        categorySet = coder.decodeObject(of: [NSSet.self, UIUserNotificationCategory.self], forKey: Key.categories) as? Set<UIUserNotificationCategory>
     }
 }
 

@@ -124,7 +124,7 @@ extension UIColor {
     /// float does not hold exactly; observed with NSKeyedArchiver on Mac
     /// Catalyst 27.0, pinned by runColorExtrasTests.
     @nonobjc final func encodeColor(with coder: NSCoder) {
-        let values = parts.provider != nil ? resolvedColor(with: UITraitCollection.current).parts : parts
+        let values = parts.provider != nil ? resolvedColor(with: UITraitCollection.current).parts : effective
         if let name = parts.systemName { coder.encode(name + "Color", forKey: "UISystemColorName") }
         func put(_ value: CGFloat, _ key: String) {
             coder.encode(Float(value), forKey: key)

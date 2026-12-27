@@ -199,10 +199,13 @@ extension UIWindowScene {
 
 @objc(UIWindowSceneMembers) @implementation
 extension UIWindowScene {
-    @objc var coordinateSpace: any UICoordinateSpace { screen.coordinateSpace }
+    /// The screen's space; none for a scene of no session.
+    @objc var coordinateSpace: (any UICoordinateSpace)! { record.session == nil ? nil : UIScreen.main.coordinateSpace }
 
+    /// The place the scene fills; nowhere, in no known orientation, for a scene of no session.
     @objc var effectiveGeometry: UIWindowScene.Geometry {
-        UIWindowScene.Geometry(frame: screen.bounds, orientation: UIApplication.shared.statusBarOrientation, space: coordinateSpace)
+        guard record.session != nil else { return UIWindowScene.Geometry(frame: .zero, orientation: .unknown, space: nil) }
+        return UIWindowScene.Geometry(frame: screen.bounds, orientation: UIApplication.shared.statusBarOrientation, space: coordinateSpace)
     }
 
     @objc var windowingBehaviors: UISceneWindowingBehaviors? {
@@ -213,6 +216,7 @@ extension UIWindowScene {
     }
 
     @objc var statusBarManager: UIStatusBarManager? {
+        guard record.session != nil else { return nil }
         if let made = objects.statusBar { return made }
         let made = UIStatusBarManager()
         objects.statusBar = made
@@ -220,6 +224,7 @@ extension UIWindowScene {
     }
 
     @objc var screenshotService: UIScreenshotService? {
+        guard record.session != nil else { return nil }
         if let made = objects.screenshots { return made }
         let made = UIScreenshotService()
         made.scene = self
@@ -230,6 +235,7 @@ extension UIWindowScene {
     /// A Mac window's title bar; an iPhone or iPad scene has none.
     @objc var titlebar: UITitlebar? {
         #if targetEnvironment(macCatalyst)
+        guard record.session != nil else { return nil }
         if let made = objects.titlebar { return made }
         let made = UITitlebar()
         objects.titlebar = made
@@ -264,7 +270,7 @@ extension UIScene {
     @objc func extendStateRestoration() {}
     @objc func completeStateRestoration() {}
 
-    @objc var systemProtectionManager: UIScene.SystemProtectionManager? { SystemProtection.manager }
+    @objc var systemProtectionManager: UIScene.SystemProtectionManager? { record.session == nil ? nil : SystemProtection.manager }
 
     @available(iOS 26.0, macCatalyst 26.0, *)
     @objc(destructionConditions) var __destructionConditions: Set<__UISceneDestructionCondition> {

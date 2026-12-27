@@ -35,6 +35,37 @@ extension __UICornerRadius {
     }
 }
 
+/// Archives, which the SDK does not declare and the system's class writes and reads (UndeclaredConformances.m).
+@available(iOS 26.0, macCatalyst 26.0, tvOS 26.0, *)
+extension __UICornerRadius {
+    private enum Key {
+        static let kind = "representation"
+        static let fixed = "fixedRadius"
+        static let minimum = "containerConcentricMinimumRadius"
+    }
+
+    @objc class var supportsSecureCoding: Bool { true }
+
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        let (kind, length) = spec.archived
+        coder.encode(kind, forKey: Key.kind)
+        coder.encode(length, forKey: kind == CornerRadiusSpec.fixedKind ? Key.fixed : Key.minimum)
+    }
+
+    @objc(initWithCoder:) convenience init?(coder: NSCoder) {
+        let kind = coder.decodeObject(of: NSString.self, forKey: Key.kind) as String? ?? ""
+        let length = coder.decodeDouble(forKey: kind == CornerRadiusSpec.fixedKind ? Key.fixed : Key.minimum)
+        guard let kept = CornerRadiusSpec(archivedKind: kind, length: length) else { return nil }
+        self.init(archived: kept)
+    }
+
+    /// A radius of the value, for the archive's initializer.
+    @nonobjc private convenience init(archived kept: CornerRadiusSpec) {
+        self.init()
+        spec = kept
+    }
+}
+
 @available(iOS 26.0, macCatalyst 26.0, tvOS 26.0, *)
 @objc @implementation
 extension __UICornerConfiguration {
@@ -90,6 +121,34 @@ extension __UICornerConfiguration {
         let configuration = (self as NSObject.Type).init() as! Self
         configuration.specs = specs
         return configuration
+    }
+}
+
+/// Archives, which the SDK does not declare and the system's class writes and reads (UndeclaredConformances.m).
+@available(iOS 26.0, macCatalyst 26.0, tvOS 26.0, *)
+extension __UICornerConfiguration {
+    private enum Key {
+        static let topLeft = "topLeftRadius", topRight = "topRightRadius"
+        static let bottomLeft = "bottomLeftRadius", bottomRight = "bottomRightRadius"
+        static let uniform = "uniformCorners"
+    }
+
+    @objc class var supportsSecureCoding: Bool { true }
+
+    @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
+        for (key, spec) in [(Key.topLeft, specs.topLeft), (Key.topRight, specs.topRight),
+                            (Key.bottomLeft, specs.bottomLeft), (Key.bottomRight, specs.bottomRight)] {
+            coder.encode(spec.map { __UICornerRadius.make($0) }, forKey: key)
+        }
+        coder.encode(specs.uniformGroups.map { NSNumber(value: $0) } as NSArray, forKey: Key.uniform)
+    }
+
+    @objc(initWithCoder:) convenience init?(coder: NSCoder) {
+        func radius(_ key: String) -> CornerRadiusSpec? { (coder.decodeObject(of: [__UICornerRadius.self], forKey: key) as? __UICornerRadius)?.spec }
+        let groups = coder.decodeObject(of: [NSArray.self, NSNumber.self], forKey: Key.uniform) as? [NSNumber]
+        self.init()
+        specs = CornerSpecs(topLeft: radius(Key.topLeft), topRight: radius(Key.topRight), bottomLeft: radius(Key.bottomLeft),
+                            bottomRight: radius(Key.bottomRight), uniformGroups: (groups ?? []).map(\.uintValue))
     }
 }
 

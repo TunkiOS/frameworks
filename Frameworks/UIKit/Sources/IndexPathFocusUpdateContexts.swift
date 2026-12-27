@@ -7,15 +7,6 @@ import Foundation
 
 @objc @implementation
 extension UITableViewFocusUpdateContext {
-    /// Raises: only the view makes its contexts.
-    /// QUIRK: NSInternalInconsistencyException; observed on Mac Catalyst 27.0, pinned by runMadeRaiseTests.
-    @objc override init() {
-        super.init()
-        if !(self is any MadeByOwner) {
-            raiseForInit("UITableViewFocusUpdateContext", .internalInconsistencyException, use: "the context a table view gives its delegate")
-        }
-    }
-
     @nonobjc final var previousPath: NSIndexPath?
     @nonobjc final var nextPath: NSIndexPath?
 
@@ -27,15 +18,6 @@ extension UITableViewFocusUpdateContext {
 
 @objc @implementation
 extension UICollectionViewFocusUpdateContext {
-    /// Raises: only the view makes its contexts.
-    /// QUIRK: NSInternalInconsistencyException; observed on Mac Catalyst 27.0, pinned by runMadeRaiseTests.
-    @objc override init() {
-        super.init()
-        if !(self is any MadeByOwner) {
-            raiseForInit("UICollectionViewFocusUpdateContext", .internalInconsistencyException, use: "the context a collection view gives its delegate")
-        }
-    }
-
     @nonobjc final var previousPath: NSIndexPath?
     @nonobjc final var nextPath: NSIndexPath?
 

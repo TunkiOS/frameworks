@@ -6,7 +6,11 @@ extension UIGestureRecognizer {
     @nonobjc final let record = RecognizerRecord()
 
     /// Makes a recognizer with no target.
-    @objc override init() { super.init() }
+    ///
+    /// QUIRK: this, like reading a recognizer from an archive, calls the initializer below on the object's own class, so
+    /// that a program's class may set itself up there alone; observed on Mac Catalyst 27.0 with subclasses that note
+    /// their calls, pinned by runGestureArchivingTests.
+    @objc convenience override init() { self.init(target: nil, action: nil) }
 
     /// Makes a recognizer that sends the action to the target as the gesture goes on.
     @objc(initWithTarget:action:) init(target: Any?, action: Selector?) {
@@ -19,7 +23,7 @@ extension UIGestureRecognizer {
     /// is enabled, cancels and delays as by default, and takes every kind of
     /// touch, unless the archive says otherwise.
     @objc(initWithCoder:) convenience init?(coder: NSCoder) {
-        self.init()
+        self.init(target: nil, action: nil)
         record.enabled = !coder.decodeBool(forKey: RecognizerArchiveKey.disabled)
         if coder.containsValue(forKey: RecognizerArchiveKey.cancels) { record.cancelsTouches = coder.decodeBool(forKey: RecognizerArchiveKey.cancels) }
         if coder.containsValue(forKey: RecognizerArchiveKey.delaysBegan) { record.delaysBegan = coder.decodeBool(forKey: RecognizerArchiveKey.delaysBegan) }
@@ -27,7 +31,7 @@ extension UIGestureRecognizer {
         if coder.containsValue(forKey: RecognizerArchiveKey.touchTypes) {
             record.touchTypes = TouchTypeMask.types(coder.decodeInteger(forKey: RecognizerArchiveKey.touchTypes))
         }
-        if let presses = coder.decodeObject(forKey: RecognizerArchiveKey.pressTypes) as? [NSNumber] { record.pressTypes = presses }
+        if let presses = coder.decodeObject(of: [NSArray.self, NSNumber.self], forKey: RecognizerArchiveKey.pressTypes) as? [NSNumber] { record.pressTypes = presses }
         if coder.containsValue(forKey: RecognizerArchiveKey.exclusiveType) {
             record.exclusiveType = coder.decodeBool(forKey: RecognizerArchiveKey.exclusiveType)
         }

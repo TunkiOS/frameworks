@@ -30,6 +30,13 @@ extension UIMainMenuSystem {
 extension UIMenuSystem.FindElementGroupConfiguration {
     /// What the elements are for.
     @objc var style: UIMenuSystem.FindElementGroupConfiguration.Style = .automatic
+
+    /// Another one of the same style. The class conforms to NSCopying without a declaration (UndeclaredConformances.m).
+    @objc(copyWithZone:) final func copy(with zone: NSZone?) -> Any {
+        let copy = UIMenuSystem.FindElementGroupConfiguration()
+        copy.style = style
+        return copy
+    }
 }
 
 @available(iOS 26.0, macCatalyst 26.0, *)

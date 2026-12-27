@@ -11,30 +11,56 @@ import UIKitPrivate
 extension UIPrintInfo {
     @nonobjc final var settings = PrintSettings()
 
-    @objc override init() { super.init() }
+    /// QUIRK: print settings come from `printInfo()` and
+    /// `printInfoWithDictionary:`, and making them with nothing raises
+    /// NSGenericException; observed on Mac Catalyst 27.0, pinned by
+    /// runClassCreationTests.
+    @objc override init() {
+        super.init()
+        guard !InitGate.isOpen else { return }
+        NSException(name: .genericException, reason: "Print settings are not made with init: use UIPrintInfo.printInfo().").raise()
+    }
 
+    /// Settings of the values, for the class itself.
+    @nonobjc private static func make(settings: PrintSettings) -> UIPrintInfo {
+        let made = InitGate.make { UIPrintInfo() }
+        made.settings = settings
+        return made
+    }
+
+    /// Settings read back, under the keys of the settings' dictionary; those the archive leaves out are the defaults.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        let dictionary = coder.decodeObject(forKey: "UIPrintInfoDictionary") as? [String: Any]
-        settings = PrintSettings(dictionary: dictionary)
+        var archived: [String: Any] = [:]
+        for (key, type) in PrintSettings.archivedKeys {
+            guard coder.containsValue(forKey: key) else { continue }
+            switch type {
+            case .text: archived[key] = coder.decodeObject(of: NSString.self, forKey: key) as String?
+            case .number: archived[key] = coder.decodeInteger(forKey: key)
+            }
+        }
+        settings = PrintSettings(dictionary: archived)
     }
 
+    /// Writes the settings under the keys of their dictionary.
+    ///
+    /// QUIRK: an archive always has one copy and the sides printed on, which
+    /// the dictionary leaves out at their defaults; observed on Mac Catalyst
+    /// 27.0, pinned by runNewValueTests.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(dictionaryRepresentation, forKey: "UIPrintInfoDictionary")
+        for (key, value) in settings.dictionary {
+            if let number = value as? Int { coder.encode(number, forKey: key) } else { coder.encode(value, forKey: key) }
+        }
+        coder.encode(settings.duplex, forKey: PrintSettings.Key.duplex)
+        coder.encode(1, forKey: PrintSettings.Key.copies)
     }
 
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
-        let copy = UIPrintInfo()
-        copy.settings = settings
-        return copy
-    }
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { UIPrintInfo.make(settings: settings) }
 
-    @objc class func printInfo() -> UIPrintInfo { UIPrintInfo() }
+    @objc class func printInfo() -> UIPrintInfo { make(settings: PrintSettings()) }
 
     @objc(printInfoWithDictionary:) class func printInfo(dictionary: [AnyHashable: Any]?) -> UIPrintInfo {
-        let info = UIPrintInfo()
-        info.settings = PrintSettings(dictionary: dictionary as? [String: Any])
-        return info
+        make(settings: PrintSettings(dictionary: dictionary as? [String: Any]))
     }
 
     @objc var printerID: String? {
@@ -92,11 +118,23 @@ extension UIPrintPaper {
 extension UIPrinter {
     @nonobjc final var address = NSURL(fileURLWithPath: "/")
 
-    @objc(printerWithURL:) class func printer(url: URL) -> UIPrinter {
-        let printer = UIPrinter()
-        printer.address = url as NSURL
-        return printer
+    /// QUIRK: a printer comes from its address, and making one with nothing
+    /// raises NSGenericException; observed on Mac Catalyst 27.0, pinned by
+    /// runClassCreationTests.
+    @objc override init() {
+        super.init()
+        guard !InitGate.isOpen else { return }
+        NSException(name: .genericException, reason: "A printer is not made with init: use UIPrinter(url:).").raise()
     }
+
+    /// The printer at the address, for the class itself.
+    @nonobjc private static func make(address: NSURL) -> UIPrinter {
+        let made = InitGate.make { UIPrinter() }
+        made.address = address
+        return made
+    }
+
+    @objc(printerWithURL:) class func printer(url: URL) -> UIPrinter { make(address: url as NSURL) }
 
     @objc(URL) var url: URL { address as URL }
     @objc var displayName: String { "" }
@@ -115,9 +153,14 @@ extension UIPrinter {
 
 @objc @implementation
 extension UIPrinterDestination {
-    @nonobjc final var address = NSURL(fileURLWithPath: "/")
+    @nonobjc final var address: NSURL?
     @nonobjc final var name: String?
     @nonobjc final var record: NSData?
+
+    /// QUIRK: a destination made with nothing has no address, though the
+    /// property is declared non-null, and takes one when it is set; observed on
+    /// Mac Catalyst 27.0, pinned by runNewValueTests.
+    @objc override init() { super.init() }
 
     @objc(initWithURL:) init(url: URL) {
         address = url as NSURL
@@ -125,24 +168,31 @@ extension UIPrinterDestination {
     }
 
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        guard let url = coder.decodeObject(of: NSURL.self, forKey: "URL") as URL? else { return nil }
-        address = url as NSURL
-        name = coder.decodeObject(of: NSString.self, forKey: "displayName") as String?
-        record = coder.decodeObject(of: NSData.self, forKey: "txtRecord")
+        let values = coder.decodeObject(of: [NSDictionary.self, NSString.self, NSData.self], forKey: DestinationKey.values) as? [String: Any]
+        guard let values, let text = values[DestinationKey.address] as? String, let url = NSURL(string: text) else { return nil }
+        address = url
+        name = values[DestinationKey.name] as? String
+        record = values[DestinationKey.record] as? NSData
         super.init()
     }
 
+    /// Writes one dictionary of the values the destination has.
+    ///
+    /// QUIRK: a destination with no address is written and not read back;
+    /// observed on Mac Catalyst 27.0, pinned by runNewValueTests.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(address, forKey: "URL")
-        coder.encode(name, forKey: "displayName")
-        coder.encode(record, forKey: "txtRecord")
+        var values: [String: Any] = [:]
+        values[DestinationKey.address] = address?.absoluteString
+        values[DestinationKey.name] = name
+        values[DestinationKey.record] = record
+        coder.encode(values as NSDictionary, forKey: DestinationKey.values)
     }
 
     @objc class var supportsSecureCoding: Bool { true }
 
-    @objc(URL) var url: URL {
-        get { address as URL }
-        set { address = newValue as NSURL }
+    @objc(URL) var url: URL! {
+        get { address as URL? }
+        set { address = newValue as NSURL? }
     }
     @objc var displayName: String? {
         get { name }
@@ -152,6 +202,14 @@ extension UIPrinterDestination {
         get { record as Data? }
         set { record = newValue as NSData? }
     }
+}
+
+/// The keys of a destination's archive, as the system's UIKit writes them.
+private enum DestinationKey {
+    static let values = "asDict"
+    static let address = "uri"
+    static let name = "display-name"
+    static let record = "txt"
 }
 
 @objc @implementation

@@ -5,6 +5,9 @@ extension UIKey {
     @nonobjc final var keyValues = KeyValues()
 
     /// An empty key: no text, no modifiers and no usage code.
+    ///
+    /// QUIRK: the text is nil, though the properties are declared non-null;
+    /// observed on Mac Catalyst 27.0, pinned by runNewValueTests.
     @objc override init() {
         super.init()
     }
@@ -20,25 +23,25 @@ extension UIKey {
     /// A key read back from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         keyValues = KeyValues(
-            keyCode: coder.decodeInteger(forKey: "keyCode"),
-            characters: coder.decodeObject(of: NSString.self, forKey: "characters") as String? ?? "",
-            charactersIgnoringModifiers: coder.decodeObject(of: NSString.self, forKey: "charactersIgnoringModifiers") as String? ?? "",
-            modifierFlags: coder.decodeInteger(forKey: "modifierFlags"))
+            keyCode: coder.decodeInteger(forKey: KeyArchiveKey.code),
+            characters: coder.decodeObject(of: NSString.self, forKey: KeyArchiveKey.characters) as String?,
+            charactersIgnoringModifiers: coder.decodeObject(of: NSString.self, forKey: KeyArchiveKey.plain) as String?,
+            modifierFlags: coder.decodeInteger(forKey: KeyArchiveKey.modifiers))
         super.init()
     }
 
     /// Writes the key's values to the archive.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(keyValues.keyCode, forKey: "keyCode")
-        coder.encode(keyValues.characters, forKey: "characters")
-        coder.encode(keyValues.charactersIgnoringModifiers, forKey: "charactersIgnoringModifiers")
-        coder.encode(keyValues.modifierFlags, forKey: "modifierFlags")
+        coder.encode(keyValues.keyCode, forKey: KeyArchiveKey.code)
+        coder.encode(keyValues.characters, forKey: KeyArchiveKey.characters)
+        coder.encode(keyValues.charactersIgnoringModifiers, forKey: KeyArchiveKey.plain)
+        coder.encode(keyValues.modifierFlags, forKey: KeyArchiveKey.modifiers)
     }
 
     /// The text the key types.
-    @objc var characters: String { keyValues.characters }
+    @objc var characters: String! { keyValues.characters }
     /// The text the key types without modifiers.
-    @objc var charactersIgnoringModifiers: String { keyValues.charactersIgnoringModifiers }
+    @objc var charactersIgnoringModifiers: String! { keyValues.charactersIgnoringModifiers }
     /// The modifiers held.
     @objc var modifierFlags: UIKeyModifierFlags { UIKeyModifierFlags(rawValue: keyValues.modifierFlags) }
     /// The usage code.
@@ -59,17 +62,27 @@ extension UIKey {
     /// The same for equal keys.
     @objc public override var hash: Int { keyValues.keyCode }
 
-    /// The key's values.
+    /// The key's values, in the system's form (observed on Mac Catalyst 27.0
+    /// with a key read from an archive, pinned by runNewValueTests). There,
+    /// describing an empty key raises an exception; here it does not.
     @objc public override var description: String {
-        "<UIKey: \(Unmanaged.passUnretained(self).toOpaque()); keyCode = \(keyValues.keyCode); characters = \"\(characters)\"; charactersIgnoringModifiers = \"\(charactersIgnoringModifiers)\"; modifierFlags = 0x\(String(keyValues.modifierFlags, radix: 16))>"
+        "<UIKey: \(Unmanaged.passUnretained(self).toOpaque()): characters=\(keyValues.characters ?? "(null)"), unmodified=\(keyValues.charactersIgnoringModifiers ?? "(null)"), keyCode=\(keyValues.keyCode), modifierFlags=\(keyValues.modifierFlags)>"
     }
+}
+
+/// The keys of a key's archive, as the system's UIKit writes them.
+private enum KeyArchiveKey {
+    static let code = "_keyCode"
+    static let characters = "_modifiedInput"
+    static let plain = "_unmodifiedInput"
+    static let modifiers = "_modifierFlags"
 }
 
 /// The values a key holds.
 struct KeyValues: Equatable {
     var keyCode = 0
-    var characters = ""
-    var charactersIgnoringModifiers = ""
+    var characters: String?
+    var charactersIgnoringModifiers: String?
     var modifierFlags = 0
 }
 

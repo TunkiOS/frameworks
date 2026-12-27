@@ -50,12 +50,25 @@ static id DefaultOptions(void) {
 
 - (instancetype)initWithCoder:(NSCoder *)coder {
     Class transition = NSClassFromString(@"NSSymbolContentTransition"), options = NSClassFromString(@"NSSymbolEffectOptions");
-    if (transition == Nil || options == Nil) return nil;
-    id decodedTransition = [coder decodeObjectOfClass:transition forKey:@"ContentTransition"];
-    id decodedOptions = [coder decodeObjectOfClass:options forKey:@"Options"];
-    if (decodedTransition == nil) return nil;
-    return [self initWithCompatTransition:decodedTransition options:decodedOptions];
+    // QUIRK: a transition made with init has nothing in it, and is read back from an archive that way;
+    // observed on Mac Catalyst 27.0, pinned by runValueArchivingTests.
+    if ((self = [super init])) {
+        if (transition) _contentTransition = [coder decodeObjectOfClass:transition forKey:@"ContentTransition"];
+        if (options) _options = [coder decodeObjectOfClass:options forKey:@"Options"];
+    }
+    return self;
 }
+
+static BOOL Same(id a, id b) { return a == b || [a isEqual:b]; }
+
+/// Transitions are equal when their parts are.
+- (BOOL)isEqual:(id)object {
+    if (![object isKindOfClass:UISymbolContentTransition.class]) return NO;
+    UISymbolContentTransition *other = object;
+    return Same(other->_contentTransition, _contentTransition) && Same(other->_options, _options);
+}
+
+- (NSUInteger)hash { return [(id)_contentTransition hash] ^ [(id)_options hash]; }
 
 - (NSString *)description {
     return [NSString stringWithFormat:@"<%@: %p; contentTransition: %@; options: %@>", NSStringFromClass([self class]), self, _contentTransition, _options];

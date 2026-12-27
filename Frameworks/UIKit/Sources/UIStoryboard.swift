@@ -150,6 +150,15 @@ final class SegueRecord {
 extension UIStoryboardSegue {
     @nonobjc final let record = SegueRecord()
 
+    /// QUIRK: a segue goes from one controller to another, so making one with
+    /// nothing raises NSInvalidArgumentException; observed on Mac Catalyst
+    /// 27.0, pinned by runClassCreationTests.
+    @objc override init() {
+        super.init()
+        NSException(name: .invalidArgumentException,
+                    reason: "A \(NSStringFromClass(type(of: self))) needs two view controllers: make it with init(identifier:source:destination:).").raise()
+    }
+
     @objc(segueWithIdentifier:source:destination:performHandler:)
     class func segue(identifier: String?, source: UIViewController, destination: UIViewController,
                      performHandler: @escaping () -> Void) -> Self {

@@ -61,7 +61,7 @@ API_AVAILABLE(ios(3.2)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @interface UIGestureRecognizer : NSObject
 
 /// Makes a recognizer with no target.
-- (instancetype)init NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(3.2), macCatalyst(13.1));
+- (instancetype)init API_AVAILABLE(ios(3.2), macCatalyst(13.1));
 /// Makes a recognizer that sends `action` to `target` as the gesture
 /// progresses; the action takes the recognizer, or nothing.
 - (instancetype)initWithTarget:(nullable id)target action:(nullable SEL)action NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(3.2), macCatalyst(13.1));

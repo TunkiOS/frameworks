@@ -35,6 +35,37 @@ public enum ShapeKind: Equatable, Sendable {
     case fixedRect(LayoutRect, cornerRadius: Double, curve: Int, corners: UInt)
     /// A path, whose bounds are given, that does not follow the bounds.
     case path(bounds: LayoutRect)
+
+    /// The names of the corner curves, by number.
+    private static let curves = ["automatic", "circular", "continuous"]
+
+    private static func name(ofCurve curve: Int) -> String { curves.indices.contains(curve) ? curves[curve] : "\(curve)" }
+
+    /// The shape as descriptions name it. A path is named by its bounds here, since the path itself is not known.
+    public var text: String {
+        func corners(_ name: String, _ radius: Double, _ curve: Int, _ mask: UInt) -> String {
+            "\(name)(cornerRadius: \(radius), cornerCurve: \(ShapeKind.name(ofCurve: curve)), maskedCorners: UIRectCorner(rawValue: \(mask)))"
+        }
+        switch self {
+        case .rect(0, 0, ShapeGeometry.allCorners): return "rect"
+        case .rect(let radius, let curve, let mask): return corners("rect", radius, curve, mask)
+        case .capsule: return "capsule"
+        case .circle: return "circle"
+        case .fixedRect(_, let radius, let curve, let mask): return corners("fixedRect", radius, curve, mask)
+        case .path(let bounds): return "path(\(bounds.x), \(bounds.y), \(bounds.width), \(bounds.height))"
+        }
+    }
+
+    /// What a resolved shape's description says of its corners: the curve and the mask, where they were chosen.
+    public var resolvedCornerText: String {
+        switch self {
+        case .rect(_, let curve, let mask), .fixedRect(_, _, let curve, let mask):
+            let chosen = mask != ShapeGeometry.allCorners && mask != UInt.max
+            return (curve == 0 ? "" : ", cornerCurve: \(ShapeKind.name(ofCurve: curve))")
+                + (chosen ? ", maskedCorners: UIRectCorner(rawValue: \(mask))" : "")
+        default: return ""
+        }
+    }
 }
 
 /// A shape made concrete: the rectangle it fills and its corners.

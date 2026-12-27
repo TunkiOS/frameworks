@@ -5,6 +5,16 @@ import CoreGraphics
 extension UIAccessibilityElement {
     @nonobjc final let elementRecord = AccessibilityElementRecord()
 
+    /// QUIRK: an element made with no container is not seen by assistive
+    /// technologies until told otherwise, and its frame in the container's
+    /// space is the zero rectangle rather than the null one; observed on Mac
+    /// Catalyst 27.0, pinned by runNewValueTests.
+    @objc override init() {
+        super.init()
+        elementRecord.isElement = false
+        elementRecord.frameInContainer = .zero
+    }
+
     /// Makes an element of a container.
     @objc(initWithAccessibilityContainer:) init(accessibilityContainer container: Any) {
         self.accessibilityContainer = container as AnyObject
@@ -57,9 +67,10 @@ extension UIAccessibilityElement {
             let local = elementRecord.frameInContainer
             guard !local.isNull else { return elementRecord.frame }
             // QUIRK: with a container frame set and a container that is in no
-            // window, the screen frame is zero; observed on Mac Catalyst 27.0,
-            // pinned by runAccessibilityTests.
-            guard let view = accessibilityContainer as? UIView, view.window != nil else { return .zero }
+            // window, the screen frame is the one set last, or zero; observed on
+            // Mac Catalyst 27.0, pinned by runAccessibilityTests and
+            // runNewValueTests.
+            guard let view = accessibilityContainer as? UIView, view.window != nil else { return elementRecord.frame }
             return UIAccessibility.convertToScreenCoordinates(local, in: view)
         }
         set {

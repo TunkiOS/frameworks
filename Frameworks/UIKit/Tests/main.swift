@@ -4,6 +4,10 @@ if CommandLine.arguments.contains(turnedDirectionArgument) {
     MainActor.assumeIsolated { runTurnedWritingDirectionTests() }
     exit(failures == 0 ? 0 : 1)
 }
+if CommandLine.arguments.contains(classCreationArgument) {
+    makeRecordedClasses()
+    exit(failures == 0 ? 0 : 1)
+}
 runLoadedImageTests("at the start")
 runResponderTests()
 runEventTests()
@@ -245,6 +249,13 @@ MainActor.assumeIsolated { runMadePointerTests() }
 MainActor.assumeIsolated { runMadeDynamicsTests() }
 MainActor.assumeIsolated { runMadeMenuTests() }
 MainActor.assumeIsolated { runFormattingArchiveTests() }
+runNewColorTests()
+runNewValueTests()
+MainActor.assumeIsolated { runNewSceneTests() }
+runNewRendererTests()
+MainActor.assumeIsolated { runValueArchivingTests() }
+MainActor.assumeIsolated { runGestureArchivingTests() }
+runClassCreationTests()
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")

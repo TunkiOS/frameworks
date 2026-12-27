@@ -92,7 +92,7 @@ enum SceneRegistry {
             switch step {
             case .willConnect:
                 scene.record.state = step.resultingState
-                delegate?.scene?(scene, willConnectTo: scene.session, options: scene.record.options)
+                delegate?.scene?(scene, willConnectTo: scene.session, options: scene.record.options ?? UIScene.ConnectionOptions())
             case .willEnterForeground:
                 delegate?.sceneWillEnterForeground?(scene)
                 scene.record.state = step.resultingState
@@ -410,6 +410,22 @@ extension UISceneActivationConditions {
     }
 
     @objc public override var hash: Int { canActivateForTargetContentIdentifierPredicate.hash }
+
+    /// Both predicates.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        "<\(NSStringFromClass(type(of: self))): \(Unmanaged.passUnretained(self).toOpaque()) can=\(canActivateForTargetContentIdentifierPredicate), prefers=\(prefersToActivateForTargetContentIdentifierPredicate)>"
+    }
+}
+
+/// Copies, which the SDK does not declare and the system's class makes (UndeclaredConformances.m).
+extension UISceneActivationConditions {
+    /// New conditions with the same predicates.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        let made = (type(of: self) as NSObject.Type).init() as! UISceneActivationConditions
+        made.canActivateForTargetContentIdentifierPredicate = canActivateForTargetContentIdentifierPredicate
+        made.prefersToActivateForTargetContentIdentifierPredicate = prefersToActivateForTargetContentIdentifierPredicate
+        return made
+    }
 }
 
 // MARK: - Scenes
@@ -417,27 +433,44 @@ extension UISceneActivationConditions {
 /// A scene's values.
 final class SceneRecord {
     var state = SceneActivation.unattached
-    var options: UIScene.ConnectionOptions
-    var title = ""
-    var subtitle = ""
-    var conditions = UISceneActivationConditions()
+    /// The session and options the scene was made with; none for a scene made with nothing.
+    var session: UISceneSession?
+    var options: UIScene.ConnectionOptions?
+    var title: String?
+    var subtitle: String?
+    var conditions: UISceneActivationConditions?
 
-    init(options: UIScene.ConnectionOptions) { self.options = options }
+    init() {}
+
+    init(session: UISceneSession, options: UIScene.ConnectionOptions) {
+        self.session = session
+        self.options = options
+        title = ""
+        subtitle = ""
+        conditions = UISceneActivationConditions()
+    }
 }
 
 @objc @implementation
 extension UIScene {
     @nonobjc final let record: SceneRecord
-    @nonobjc private final let ownSession: UISceneSession
 
-    @objc(initWithSession:connectionOptions:)
-    init(session: UISceneSession, connectionOptions: UIScene.ConnectionOptions) {
-        ownSession = session
-        record = SceneRecord(options: connectionOptions)
+    /// QUIRK: a scene made with nothing belongs to no session, stays
+    /// unattached, and has no title, subtitle, activation conditions or, for a
+    /// window scene, screen and windows, though the properties are declared
+    /// non-null; observed on Mac Catalyst 27.0, pinned by runNewSceneTests.
+    @objc override init() {
+        record = SceneRecord()
         super.init()
     }
 
-    @objc var session: UISceneSession { ownSession }
+    @objc(initWithSession:connectionOptions:)
+    init(session: UISceneSession, connectionOptions: UIScene.ConnectionOptions) {
+        record = SceneRecord(session: session, options: connectionOptions)
+        super.init()
+    }
+
+    @objc var session: UISceneSession! { record.session }
     @objc var delegate: (any UISceneDelegate)?
     @objc var activationState: UIScene.ActivationState { UIScene.ActivationState(rawValue: record.state.rawValue) ?? .unattached }
 
@@ -451,25 +484,43 @@ extension UIScene {
 
     @objc var title: String! {
         get { record.title }
-        set { record.title = newValue ?? "" }
+        set { record.title = newValue ?? (record.session == nil ? nil : "") }
     }
 
-    @objc var subtitle: String {
+    @objc var subtitle: String! {
         get { record.subtitle }
         set { record.subtitle = newValue }
     }
 
-    @objc var activationConditions: UISceneActivationConditions {
+    @objc var activationConditions: UISceneActivationConditions! {
         get { record.conditions }
         set { record.conditions = newValue }
+    }
+
+    /// The scene's role, identifier and state.
+    ///
+    /// QUIRK: a scene with no session shows a null pointer for its role and
+    /// identifier; observed on Mac Catalyst 27.0, pinned by runNewSceneTests.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        let state: String
+        switch record.state {
+        case .unattached: state = "Unattached"
+        case .foregroundActive: state = "ForegroundActive"
+        case .foregroundInactive: state = "ForegroundInactive"
+        case .background: state = "Background"
+        }
+        let role = record.session?.role.rawValue ?? "0x0", identifier = record.session?.persistentIdentifier ?? "0x0"
+        return "<\(NSStringFromClass(type(of: self))): \(Unmanaged.passUnretained(self).toOpaque()); role: \(role); persistentIdentifier: \(identifier); activationState: UISceneActivationState\(state)>"
     }
 }
 
 @objc @implementation
 extension UIWindowScene {
-    @objc var screen: UIScreen { UIScreen.main }
+    /// The one screen; none for a scene of no session.
+    @objc var screen: UIScreen! { record.session == nil ? nil : UIScreen.main }
 
-    @objc var interfaceOrientation: UIInterfaceOrientation { UIApplication.shared.statusBarOrientation }
+    /// The application's; unknown for a scene of no session.
+    @objc var interfaceOrientation: UIInterfaceOrientation { record.session == nil ? .unknown : UIApplication.shared.statusBarOrientation }
 
     /// The screen's traits with the scene's overrides laid over them.
     @objc var traitCollection: UITraitCollection { TraitEnvironments.collection(of: self) }
@@ -477,7 +528,10 @@ extension UIWindowScene {
     @objc(traitCollectionDidChange:) func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {}
 
     /// The windows given to this scene, lowest level first.
-    @objc var windows: [UIWindow] { WindowRegistry.all.filter { $0.windowScene === self } }
+    @objc var windows: [UIWindow]! {
+        let own = WindowRegistry.all.filter { $0.windowScene === self }
+        return own.isEmpty && record.session == nil ? nil : own
+    }
 
     @objc var keyWindow: UIWindow? {
         guard let key = KeyWindow.current, key.windowScene === self else { return nil }
@@ -485,7 +539,7 @@ extension UIWindowScene {
     }
 
     @objc(fullScreen) var isFullScreen: Bool {
-        @objc(isFullScreen) get { true }
+        @objc(isFullScreen) get { record.session != nil }
     }
     @objc var sizeRestrictions: UISceneSizeRestrictions? { nil }
 

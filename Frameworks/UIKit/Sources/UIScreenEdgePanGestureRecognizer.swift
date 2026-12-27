@@ -5,16 +5,15 @@ import CoreGraphics
 extension UIScreenEdgePanGestureRecognizer {
     @nonobjc private let edge = EdgePanRecord()
 
-    /// Makes a recognizer with no target; it takes one finger at most.
-    @objc override init() {
-        super.init()
-        maximumNumberOfTouches = 1
-    }
-
     /// Makes a recognizer that sends the action to the target; it takes one finger at most.
+    ///
+    /// QUIRK: it takes no pen, and holds back the start of a touch from the
+    /// view; observed on Mac Catalyst 27.0, pinned by runGestureArchivingTests.
     @objc(initWithTarget:action:) override init(target: Any?, action: Selector?) {
         super.init(target: target, action: action)
         maximumNumberOfTouches = 1
+        delaysTouchesBegan = true
+        allowedTouchTypes = TouchTypeMask.all.filter { $0.intValue != UITouch.TouchType.pencil.rawValue }
     }
 
     /// The edges a pan may start at.

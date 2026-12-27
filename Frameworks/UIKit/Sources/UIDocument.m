@@ -31,6 +31,13 @@
     return self;
 }
 
+// QUIRK: a document is made for a file, so making one with nothing raises NSInternalInconsistencyException;
+// observed on Mac Catalyst 27.0, pinned by runClassCreationTests.
+- (instancetype)init {
+    [NSException raise:NSInternalInconsistencyException format:@"%@ needs a file: make it with initWithFileURL:.", self.class];
+    return nil;
+}
+
 - (void)dealloc {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
