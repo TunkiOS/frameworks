@@ -22,17 +22,20 @@ extension UISegmentedControl {
     /// QUIRK: a segmented control made with no items is 0 by 32 points; observed on Mac Catalyst 27.0, pinned by runSegmentedControlTests.
     @objc override init() {
         super.init(frame: CGRect(x: 0, y: 0, width: 0, height: SegmentGeometry.height))
+        isOpaque = false
     }
 
     /// Makes a control with no segments at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
+        isOpaque = false
     }
 
     /// Makes a control with a segment for each string or image, sized to fit them.
     /// QUIRK: the control is as wide as its segments need and 32 points high; observed on Mac Catalyst 27.0, pinned by runSegmentedControlTests.
     @objc(initWithItems:) init(items: [Any]?) {
         super.init(frame: .zero)
+        isOpaque = false
         for item in items ?? [] {
             var segment = SegmentItem()
             if let image = item as? UIImage { segment.image = image } else if let title = item as? String { segment.title = title }
@@ -204,9 +207,12 @@ extension UISegmentedControl {
         set { segmentRecord.selectedTint = newValue; setNeedsDisplay() }
     }
 
-    /// Sets the background image of a state at a bar metrics; kept.
+    /// Sets the background image of a state at a bar metrics. Those of the default metrics are drawn, in place of the track
+    /// and the raised segment.
     @objc(setBackgroundImage:forState:barMetrics:) func setBackgroundImage(_ backgroundImage: UIImage?, for state: UIControl.State, barMetrics: UIBarMetrics) {
         segmentRecord.appearanceImages["\(state.rawValue).\(barMetrics.rawValue)"] = backgroundImage
+        invalidateIntrinsicContentSize()
+        setNeedsDisplay()
     }
 
     /// The background image of a state at a bar metrics.
@@ -214,9 +220,12 @@ extension UISegmentedControl {
         segmentRecord.appearanceImages["\(state.rawValue).\(barMetrics.rawValue)"]
     }
 
-    /// Sets the divider image between segments in two states at a bar metrics; kept.
+    /// Sets the divider image between segments in two states at a bar metrics. Those of the default metrics are drawn, and
+    /// the segments leave them room.
     @objc(setDividerImage:forLeftSegmentState:rightSegmentState:barMetrics:) func setDividerImage(_ dividerImage: UIImage?, forLeftSegmentState leftState: UIControl.State, rightSegmentState rightState: UIControl.State, barMetrics: UIBarMetrics) {
         segmentRecord.appearanceImages["\(leftState.rawValue)|\(rightState.rawValue).\(barMetrics.rawValue)"] = dividerImage
+        invalidateIntrinsicContentSize()
+        setNeedsDisplay()
     }
 
     /// The divider image between segments in two states at a bar metrics.
@@ -224,9 +233,11 @@ extension UISegmentedControl {
         segmentRecord.appearanceImages["\(leftState.rawValue)|\(rightState.rawValue).\(barMetrics.rawValue)"]
     }
 
-    /// Sets how far the content of a kind of segment moves at a bar metrics; kept.
+    /// Sets how far the content of a kind of segment moves at a bar metrics. An adjustment for any
+    /// kind counts where the segment's own kind has none.
     @objc(setContentPositionAdjustment:forSegmentType:barMetrics:) func setContentPositionAdjustment(_ adjustment: UIOffset, forSegmentType leftCenterRightOrAlone: UISegmentedControl.Segment, barMetrics: UIBarMetrics) {
         segmentRecord.positionAdjustments["\(leftCenterRightOrAlone.rawValue).\(barMetrics.rawValue)"] = adjustment
+        setNeedsDisplay()
     }
 
     /// How far the content of a kind of segment moves at a bar metrics; none unless set.
@@ -247,16 +258,18 @@ extension UISegmentedControl {
 
     // MARK: Size
 
-    /// The size of the segments with the segmented control's height.
+    /// The size of the segments with the segmented control's height, or that of its background image.
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
-        CGSize(width: CGFloat(segmentRecord.fittingWidth()), height: CGFloat(SegmentGeometry.height))
+        CGSize(width: CGFloat(segmentRecord.fittingWidth()), height: segmentRecord.backgroundHeight ?? CGFloat(SegmentGeometry.height))
     }
 
     /// The width the segments need, or none without segments, and a point less than the fitting height.
     /// QUIRK: the intrinsic height is 31 points, one less than the fitting height, and the width is -1 without segments; observed on Mac Catalyst 27.0, pinned by runSegmentedControlTests.
+    /// QUIRK: with a background image the height is the image's, even one lower than the control's own; observed with images
+    /// of 20 points on Mac Catalyst 27.0, pinned by runSegmentImageTests in Tests/SegmentedAppearanceTests.swift.
     @objc public override var intrinsicContentSize: CGSize {
         let width = segmentRecord.segments.isEmpty ? -1 : CGFloat(segmentRecord.fittingWidth())
-        return CGSize(width: width, height: CGFloat(SegmentGeometry.height) - 1)
+        return CGSize(width: width, height: segmentRecord.backgroundHeight ?? CGFloat(SegmentGeometry.height) - 1)
     }
 
     // MARK: Tracking
@@ -273,9 +286,7 @@ extension UISegmentedControl {
     @objc(endTrackingWithTouch:withEvent:) public override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
         defer { segmentRecord.touched = nil; setNeedsDisplay() }
         guard let index = segmentRecord.touched, let touch, segment(at: touch.location(in: self)) == index else { return }
-        if !segmentRecord.momentary { segmentRecord.selected = index }
-        sendActions(for: .valueChanged)
-        if let action = segmentRecord.segments[index].action { action.perform(sender: self) }
+        choose(index)
     }
 
     /// A cancelled touch selects nothing.
@@ -286,23 +297,36 @@ extension UISegmentedControl {
 
     // MARK: Drawing
 
-    /// A rounded track with the selected segment raised, dividers and centered titles and images.
+    /// A rounded track with the selected segment raised, dividers and centered titles and images; the program's background and
+    /// divider images take the place of the track, the raised segment and the lines.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
         let widths = segmentRecord.widths(totalWidth: Double(bounds.width))
-        ControlDrawing.fill(bounds, radius: 8, color: ControlDrawing.track, in: ctx)
+        let count = segmentRecord.segments.count
+        let hasBackground = segmentRecord.backgroundHeight != nil
+        if !hasBackground { ControlDrawing.fill(bounds, radius: 8, color: ControlDrawing.track, in: ctx) }
         for index in widths.indices {
             let frame = segmentRect(index, widths: widths)
             let selected = index == segmentRecord.selected || index == segmentRecord.touched
-            if selected {
+            // QUIRK: the divider image is the one set for the very states of the segments on its sides, and where none was set
+            // for them the room stays empty; observed on Mac Catalyst 27.0, pinned by runSegmentImageTests.
+            if index > 0, segmentRecord.dividerWidth > 0 {
+                let place = CGRect(x: frame.minX - CGFloat(segmentRecord.dividerWidth), y: frame.minY,
+                                   width: CGFloat(segmentRecord.dividerWidth), height: frame.height)
+                dividerImage(forLeftSegmentState: segmentState(index - 1), rightSegmentState: segmentState(index), barMetrics: .default)?.draw(in: place)
+            }
+            if hasBackground {
+                (backgroundImage(for: segmentState(index), barMetrics: .default) ?? backgroundImage(for: .normal, barMetrics: .default))?.draw(in: frame)
+            } else if selected {
                 ControlDrawing.fill(frame.insetBy(dx: 2, dy: 2), radius: 7, color: segmentRecord.selectedTint ?? ControlDrawing.knob, in: ctx)
-            } else if index > 0, index - 1 != segmentRecord.selected {
+            } else if index > 0, index - 1 != segmentRecord.selected, segmentRecord.dividerWidth == 0 {
                 ctx.setFillColor(ControlDrawing.secondary.withAlphaComponent(0.3).cgColor)
                 ctx.fill(CGRect(x: frame.minX - 0.5, y: frame.minY + 8, width: 1, height: max(frame.height - 16, 0)))
             }
             let segment = segmentRecord.segments[index]
             let enabled = isEnabled && segment.enabled
-            let center = CGPoint(x: frame.midX + segment.offset.width, y: frame.midY + segment.offset.height)
+            let moved = segmentRecord.positionAdjustment(of: index, count: count)
+            let center = CGPoint(x: frame.midX + segment.offset.width + moved.horizontal, y: frame.midY + segment.offset.height + moved.vertical)
             if let image = segment.image {
                 let size = image.size
                 image.draw(in: CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height),
@@ -346,13 +370,31 @@ extension UISegmentedControl {
     /// The segment under a point.
     @nonobjc final func segment(at point: CGPoint) -> Int? {
         guard point.y >= bounds.minY, point.y < bounds.maxY else { return nil }
-        return SegmentGeometry.segment(atX: Double(point.x - bounds.minX), widths: segmentRecord.widths(totalWidth: Double(bounds.width)))
+        return SegmentGeometry.segment(atX: Double(point.x - bounds.minX), widths: segmentRecord.widths(totalWidth: Double(bounds.width)),
+                                       divider: segmentRecord.dividerWidth)
     }
 
     /// A segment's rectangle.
     @nonobjc final func segmentRect(_ index: Int, widths: [Double]) -> CGRect {
-        CGRect(x: bounds.minX + CGFloat(SegmentGeometry.offset(of: index, widths: widths)), y: bounds.minY,
+        CGRect(x: bounds.minX + CGFloat(SegmentGeometry.offset(of: index, widths: widths, divider: segmentRecord.dividerWidth)), y: bounds.minY,
                width: CGFloat(widths[index]), height: bounds.height)
+    }
+
+    /// What a tap on a segment does: selects it, sends value changed and runs its action. A disabled one does nothing.
+    @nonobjc final func choose(_ index: Int) {
+        guard isEnabled, segmentRecord.segments.indices.contains(index), segmentRecord.segments[index].enabled else { return }
+        if !segmentRecord.momentary { segmentRecord.selected = index }
+        setNeedsDisplay()
+        sendActions(for: .valueChanged)
+        guard segmentRecord.segments.indices.contains(index), let action = segmentRecord.segments[index].action else { return }
+        action.perform(sender: self)
+    }
+
+    /// The state a segment is drawn in.
+    @nonobjc final func segmentState(_ index: Int) -> UIControl.State {
+        if !isEnabled || !segmentRecord.segments[index].enabled { return .disabled }
+        if index == segmentRecord.selected { return .selected }
+        return index == segmentRecord.touched ? .highlighted : .normal
     }
 
     /// The title attributes for a segment's state, over the default font and color.
@@ -397,6 +439,8 @@ final class SegmentRecord {
     var touched: Int?
     var momentary = false
     var apportions = false
+    /// The interaction that selects a segment under a drag, while the control is spring-loaded.
+    var springLoading: UISpringLoadedInteraction?
     var selectedTint: UIColor?
     var attributes = StateValueTable<NSDictionary>(fallback: .normal)
 
@@ -415,13 +459,31 @@ final class SegmentRecord {
         }
     }
 
-    /// The width that fits the segments.
+    /// The width that fits the segments and the dividers between them.
     func fittingWidth() -> Double {
         SegmentGeometry.fittingWidth(natural: naturalWidths(), fixed: segments.map { Double($0.width) }, apportions: apportions)
+            + SegmentGeometry.dividers(dividerWidth, count: segments.count)
+    }
+
+    /// The height of the background images for the default metrics, or nil without any.
+    var backgroundHeight: CGFloat? { defaultImages(divider: false).map(\.size.height).max() }
+
+    /// The room between two segments: the width of the divider images for the default metrics.
+    var dividerWidth: Double { defaultImages(divider: true).map { Double($0.size.width) }.max() ?? 0 }
+
+    private func defaultImages(divider: Bool) -> [UIImage] {
+        appearanceImages.filter { $0.key.hasSuffix(".\(UIBarMetrics.default.rawValue)") && $0.key.contains("|") == divider }.map(\.value)
+    }
+
+    /// How far a segment's content is moved for its kind, at the default metrics.
+    func positionAdjustment(of index: Int, count: Int) -> UIOffset {
+        let kinds = [SegmentGeometry.kind(of: index, count: count), 0]
+        return kinds.lazy.compactMap { self.positionAdjustments["\($0).\(UIBarMetrics.default.rawValue)"] }.first ?? .zero
     }
 
     /// The segments' widths in a control of a width.
     func widths(totalWidth: Double) -> [Double] {
-        SegmentGeometry.widths(natural: naturalWidths(), fixed: segments.map { Double($0.width) }, apportions: apportions, totalWidth: totalWidth)
+        SegmentGeometry.widths(natural: naturalWidths(), fixed: segments.map { Double($0.width) }, apportions: apportions,
+                               totalWidth: totalWidth - SegmentGeometry.dividers(dividerWidth, count: segments.count))
     }
 }
