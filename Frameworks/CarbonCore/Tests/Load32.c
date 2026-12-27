@@ -498,6 +498,97 @@ static void testResourceFiles(void *core) {
     expect(rmdir(folder) == 0, "nothing else is left in the folder");
 }
 
+// The folders a program asks for by a type, and one it adds.
+static void testFolders(void *core) {
+    int16_t (*findFolder)(int16_t, uint32_t, unsigned char, int16_t *, int32_t *) = dlsym(core, "FindFolder");
+    int16_t (*fsFindFolder)(int16_t, uint32_t, unsigned char, Ref *) = dlsym(core, "FSFindFolder");
+    int32_t (*makePath)(const Ref *, char *, uint32_t) = dlsym(core, "FSRefMakePath");
+    int16_t (*add)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, const unsigned char *, unsigned char) = dlsym(core, "AddFolderDescriptor");
+    int16_t (*describe)(uint32_t, int32_t, uint32_t *) = dlsym(core, "GetFolderDescriptor");
+    int16_t (*types)(uint32_t, uint32_t *, uint32_t *) = dlsym(core, "GetFolderTypes"), (*identify)(int16_t, int32_t, uint32_t *) = dlsym(core, "IdentifyFolder");
+    int16_t (*folderName)(int16_t, uint32_t, int16_t *, unsigned char *) = dlsym(core, "GetFolderName"), (*removeType)(uint32_t) = dlsym(core, "RemoveFolderDescriptor");
+    int16_t (*enclosed)(int16_t, uint32_t, const Ref *, unsigned char *) = dlsym(core, "FSDetermineIfRefIsEnclosedByFolder");
+    int found = findFolder && fsFindFolder && makePath && add && describe && types && identify && folderName && removeType && enclosed;
+    expect(found, "the functions for folders are found");
+    if (!found) return;
+
+    char home[] = "/dev/shm/Load32.XXXXXX", path[128] = "", wanted[128];
+    expect(mkdtemp(home) != NULL, "a folder for temporary items is made");
+    setenv("TMPDIR", home, 1);
+    int16_t volume = 0;
+    int32_t folder = 0;
+    uint32_t type = 0, count = 0, record[24];
+    Ref ref, inner;
+    expect(findFolder(-32767, 0x74656D70, 0, &volume, &folder) == 0 && volume == -100 && folder != 0, "FindFolder");
+    expect(fsFindFolder(-32767, 0x74656D70, 0, &ref) == 0 && makePath(&ref, path, sizeof path) == 0 && strcmp(path, home) == 0, "FSFindFolder");
+    expect(findFolder(-32767, 0x6D696E65, 0, &volume, &folder) == -43 && findFolder(7, 0x74656D70, 0, &volume, &folder) == -35, "folders there are none of");
+    expect(add(0x6D696E65, 0, 0x72656C66, 0x74656D70, 0, 0, (const unsigned char *)"\004Mine", 0) == 0, "AddFolderDescriptor");
+    expect(add(0x6D696E65, 0, 0x72656C66, 0x74656D70, 0, 0, (const unsigned char *)"\004Mine", 0) == -4271, "a type is added once");
+    expect(fsFindFolder(-32767, 0x6D696E65, 0, &inner) == -43 && fsFindFolder(-32767, 0x6D696E65, 1, &inner) == 0, "a folder is made when it is to be");
+    snprintf(wanted, sizeof wanted, "%s/Mine", home);
+    expect(makePath(&inner, path, sizeof path) == 0 && strcmp(path, wanted) == 0, "and is where its descriptor says");
+    expect(findFolder(-32767, 0x6D696E65, 0, &volume, &folder) == 0 && identify(-32767, folder, &type) == 0 && type == 0x6D696E65, "IdentifyFolder");
+    expect(describe(0x6D696E65, sizeof record, record) == 0 && record[0] == 96 && record[1] == 0x6D696E65 && record[4] == 0x74656D70
+           && memcmp(record + 8, "\004Mine", 5) == 0, "GetFolderDescriptor");
+    unsigned char name[64], isInside = 9;
+    expect(folderName(-32767, 0x6D696E65, &volume, name) == 0 && memcmp(name, "\004Mine", 5) == 0, "GetFolderName");
+    expect(enclosed(-32767, 0x74656D70, &inner, &isInside) == 0 && isInside == 1, "FSDetermineIfRefIsEnclosedByFolder");
+    expect(types(1, &count, &type) == 0 && count > 50 && type == 0x6D696E65, "GetFolderTypes");
+    expect(removeType(0x6D696E65) == 0 && findFolder(-32767, 0x6D696E65, 0, &volume, &folder) == -43, "RemoveFolderDescriptor");
+    expect(rmdir(wanted) == 0 && rmdir(home) == 0, "nothing else is left in the folder");
+    unsetenv("TMPDIR");
+}
+
+// A record that finds a file after it moves.
+static void testAliases(void *core) {
+    int32_t (*fromPath)(const char *, Ref *, unsigned char *) = dlsym(core, "FSPathMakeRef"), (*makePath)(const Ref *, char *, uint32_t) = dlsym(core, "FSRefMakePath");
+    int16_t (*newAlias)(const Ref *, const Ref *, Handle *) = dlsym(core, "FSNewAlias");
+    int16_t (*missing)(const Ref *, uint32_t, const uint16_t *, Handle *, unsigned char *) = dlsym(core, "FSNewAliasMinimalUnicode");
+    int16_t (*resolve)(const Ref *, Handle, Ref *, unsigned char *) = dlsym(core, "FSResolveAlias");
+    int16_t (*update)(const Ref *, const Ref *, Handle, unsigned char *) = dlsym(core, "FSUpdateAlias");
+    int16_t (*match)(const Ref *, uint32_t, Handle, int16_t *, Ref *, unsigned char *, const void *, void *) = dlsym(core, "FSMatchAlias");
+    int16_t (*info)(Handle, int16_t, unsigned char *) = dlsym(core, "GetAliasInfo");
+    int16_t (*isAlias)(const Ref *, unsigned char *, unsigned char *) = dlsym(core, "FSIsAliasFile");
+    int16_t (*resolveFile)(Ref *, unsigned char, unsigned char *, unsigned char *) = dlsym(core, "FSResolveAliasFile");
+    int32_t (*size)(Handle) = dlsym(core, "GetAliasSize"), (*handleSize)(Handle) = dlsym(core, "GetHandleSize");
+    uint32_t (*userType)(Handle) = dlsym(core, "GetAliasUserType");
+    void (*setUserType)(Handle, uint32_t) = dlsym(core, "SetAliasUserType"), (*dispose)(Handle) = dlsym(core, "DisposeHandle");
+    int found = fromPath && makePath && newAlias && missing && resolve && update && match && info && isAlias && resolveFile && size && handleSize && userType && setUserType && dispose;
+    expect(found, "the functions for aliases are found");
+    if (!found) return;
+
+    char folder[] = "/dev/shm/Load32.XXXXXX", old[64], new[64], path[128] = "";
+    expect(mkdtemp(folder) != NULL, "a folder for aliases is made");
+    snprintf(old, sizeof old, "%s/Letter", folder);
+    snprintf(new, sizeof new, "%s/Reply", folder);
+    FILE *file = fopen(old, "w");
+    if (file) fclose(file);
+    Ref place, target, answer;
+    unsigned char isFolder = 0, changed = 9, wasAlias = 9, name[64];
+    Handle alias = NULL, other = NULL;
+    expect(fromPath(folder, &place, &isFolder) == 0 && fromPath(old, &target, &isFolder) == 0, "the FSRefs of a folder and a file");
+    expect(newAlias(NULL, &target, &alias) == 0 && alias != NULL && size(alias) == handleSize(alias), "FSNewAlias");
+    setUserType(alias, 0x6D696E65);
+    expect(userType(alias) == 0x6D696E65 && memcmp(*alias, "mine", 4) == 0, "SetAliasUserType");
+    expect(info(alias, 0, name) == 0 && memcmp(name, "\006Letter", 7) == 0 && info(alias, -1, name) == 0 && memcmp(name, "\014Macintosh HD", 13) == 0, "GetAliasInfo");
+    expect(resolve(NULL, alias, &answer, &changed) == 0 && changed == 0, "FSResolveAlias");
+    expect(update(NULL, &target, alias, &changed) == 0 && changed == 0, "FSUpdateAlias");
+    expect(rename(old, new) == 0 && resolve(NULL, alias, &answer, &changed) == 0 && changed == 1 && makePath(&answer, path, sizeof path) == 0 && strcmp(path, new) == 0,
+           "an alias finds a file that has another name");
+    expect(userType(alias) == 0x6D696E65 && info(alias, 0, name) == 0 && memcmp(name, "\005Reply", 6) == 0, "and has it from then on");
+    int16_t count = 1;
+    expect(match(NULL, 0x100, alias, &count, &answer, &changed, NULL, NULL) == 0 && count == 1 && changed == 0, "FSMatchAlias");
+    expect(isAlias(&answer, &wasAlias, &isFolder) == 0 && wasAlias == 0 && isFolder == 0, "FSIsAliasFile");
+    expect(resolveFile(&place, 1, &isFolder, &wasAlias) == 0 && wasAlias == 0 && isFolder == 1, "FSResolveAliasFile");
+    UnicodeName none;
+    uint32_t length = wide(&none, "None");
+    expect(missing(&place, length, none.characters, &other, NULL) == -43 && other != NULL, "an alias of a file that isn't there");
+    expect(remove(new) == 0 && resolve(NULL, alias, &answer, &changed) == -43, "an alias of a file that is gone");
+    dispose(alias);
+    if (other) dispose(other);
+    expect(rmdir(folder) == 0, "nothing else is left in the folder");
+}
+
 static int writeResources(const char *path) {
     unsigned char file[256 + 9 + 64];
     memset(file, 0, sizeof file);
@@ -645,6 +736,8 @@ int main(int argc, char **argv) {
     testBlocks(core);
     testReferenceBlocks(core);
     testResourceFiles(core);
+    testFolders(core);
+    testAliases(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");

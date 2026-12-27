@@ -113,7 +113,18 @@ it under qemu.
   the items a folder has at that moment, not those in its folders. Of the catalog information, the
   Finder information, the lock, the modification date and the mode can be set; the other dates
   can't, and are left alone.
-- Not written yet: folders by their purpose (`FindFolder`), aliases, and the rest of CarbonCore.
+- **Folder Manager** (23 functions): `FindFolder` and its kin find the user's folders where the XDG
+  directories are, the library being `~/.local/share` and preferences `~/.config`. The system's and
+  the local domain's folders are at the paths they have on a Mac, if they are there. With no domain
+  the user's folder comes first. The descriptors and routings that a program adds last as long as it does.
+- **Alias Manager** (38 functions): records are the classic Alias Manager's, version 2, with the inode
+  as the file's number, so a file that was renamed or moved is looked for in the folders around its
+  old one. An inode of more than 32 bits doesn't fit, and its file is found by its path alone.
+  Linux gives a deleted file's inode to a new one, which an alias can then take for its target. An alias
+  file is one with the Finder's flag and an `'alis'` resource, or a symbolic link. No volumes are
+  mounted, and there are no servers or zones. `FSCopyAliasInfo` isn't written, since it gives a `CFString`.
+- Not written yet: copying and moving files between volumes, the Desktop Manager, searching the
+  catalog, locked ranges, and the rest of CarbonCore.
 
 The package (`Package.swift`) adds `CarbonCorePrivate` on every platform, with its tests,
 and the `CarbonCore` target of `Sources32` off Apple platforms. It depends on Graphite's
