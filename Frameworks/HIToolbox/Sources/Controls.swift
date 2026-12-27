@@ -20,8 +20,14 @@ private let memoryFullError: Int32 = -108
 // MARK: Controls and their objects
 
 enum Controls {
-    /// The controls' object finalizer, installed with the first control.
-    static let setUp: Void = addToolboxObjectFinalizer { address in
+    /// The controls' object finalizer, installed with the first control, and
+    /// the events about their changes.
+    static let setUp: Void = {
+        sendControlChanges()
+        addToolboxObjectFinalizer(finalize)
+    }()
+
+    private static func finalize(_ address: UInt) {
         guard let found = ControlRegistry.shared.model(at: address) else { return }
         tellDefinitions(disposing: ControlRegistry.shared.drawingOrder(from: found))
         guard controlModel(at: address) === found else { return }
@@ -413,7 +419,7 @@ public func setControlBounds(_ control: OpaquePointer?, _ bounds: UnsafePointer<
     guard let found = model(control), let bounds else { return }
     let new = rect(bounds.pointee)
     if ControlRegistry.shared.isCompositing(found.window) { return setFrame(ViewRect(new), of: found) }
-    reshape(found) { found.control.place(new) }
+    reshape(found) { ControlRegistry.shared.place(found, new) }
 }
 
 /// Moves or sizes a shown control: its old place is erased and its window
@@ -433,7 +439,9 @@ public func moveControl(_ control: OpaquePointer?, _ h: Int16, _ v: Int16) {
         let origin = ViewPoint(x: Double(h), y: Double(v))
         return setFrame(ViewRect(origin: origin, size: ControlRegistry.shared.frame(of: found).size), of: found)
     }
-    reshape(found) { found.control.move(h: h, v: v) }
+    reshape(found) {
+        ControlRegistry.shared.place(found, found.control.bounds.offsetBy(dh: h &- found.control.bounds.left, dv: v &- found.control.bounds.top))
+    }
 }
 
 @c(SizeControl)
@@ -443,7 +451,10 @@ public func sizeControl(_ control: OpaquePointer?, _ width: Int16, _ height: Int
         let size = ViewSize(width: Double(width), height: Double(height))
         return setFrame(ViewRect(origin: ControlRegistry.shared.frame(of: found).origin, size: size), of: found)
     }
-    reshape(found) { found.control.size(width: width, height: height) }
+    let corner = found.control.bounds.topLeft
+    reshape(found) {
+        ControlRegistry.shared.place(found, GraphiteCore.Rect(top: corner.v, left: corner.h, bottom: corner.v &+ height, right: corner.h &+ width))
+    }
 }
 
 // MARK: Visibility, activity and highlighting
