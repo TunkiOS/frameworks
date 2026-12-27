@@ -155,7 +155,13 @@ it under qemu.
   once or on a thread of their own that tells its progress in a run loop. A copy has its name when all of it is there.
   Extended attributes other than the Finder information aren't copied. The trash is the user's, on whatever disk the
   item is. `FNNotify` and its kin reach the subscriptions of the same program, in its main run loop.
-- Not written yet: mounting volumes, text encodings, and the rest of CarbonCore.
+- **Text encodings, Unicode and locales** (107 functions): the Text Encoding Conversion Manager, the Unicode Converter,
+  comparing and breaking text, `UCKeyTranslate` and the locale calls are the same files as the Apple-platform
+  library's, over Core Foundation's converters and locales. Only encodings that Core Foundation has a converter for are
+  listed and converted. Words and lines break by the default rules of Unicode Standard Annexes 29 and 14, with no
+  dictionary, so an ideograph is a word and a run of Thai is one. `UCGetCharProperty` has no table for the direction of
+  a character; it follows from the category and the block.
+- Not written yet: mounting volumes, number formats, `IntlTokenize`, code fragments, and the rest of CarbonCore.
 
 The package (`Package.swift`) adds `CarbonCorePrivate` on every platform, with its tests,
 and the `CarbonCore` target of `Sources32` off Apple platforms. It depends on Graphite's
