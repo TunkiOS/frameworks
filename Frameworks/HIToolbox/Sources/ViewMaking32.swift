@@ -3,6 +3,7 @@
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import GraphiteCore
 import GraphiteControls
+import GraphiteEvents
 import GraphiteViews
 import HIToolboxPrivate
 import HIToolboxHeaders
@@ -20,5 +21,27 @@ func makeHiddenView(_ kind: GraphiteControls.ControlKind, frame: UnsafePointer<H
                                                  width: Double(frame.size.width), height: Double(frame.size.height)), of: model)
     }
     return model
+}
+
+enum Views {
+    /// Registers kHIViewClassID, which a program makes its own views from. An
+    /// object of a class over it is a hidden view in no window that draws
+    /// nothing. Done before a program can name the class.
+    static let setUp: Void = {
+        _ = Controls.setUp
+        let handler = HIObjectClassHandler(types: [HIObjectEvent.construct, HIObjectEvent.destruct], constructData: 0, construct: { event in
+            guard let made = Toolbars.address(in: event.event, HIObjectEvent.instanceParameter) else { return -50 }
+            let model = ControlModel(address: made, window: 0, control: GraphiteControls.Control(kind: .userPane, bounds: .zero))
+            model.control.hide()
+            ControlRegistry.shared.addOutsideWindows(model)
+            return 0
+        }, install: { target, _ in
+            guard let made = target.object?.address else { return }
+            // There is nothing to initialize, but a class over this one asks
+            // whether it went well.
+            _ = target.install(key: EventHandlerKey(procedure: UInt.max, userData: made), types: [HIObjectEvent.initialize]) { _, _ in .handled }
+        })
+        _ = HIObjectClassRegistry.shared.register("com.apple.hiview", base: nil, options: 0, handler: handler)
+    }()
 }
 #endif
