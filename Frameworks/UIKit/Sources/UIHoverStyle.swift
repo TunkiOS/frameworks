@@ -8,8 +8,13 @@ extension __UIHoverHighlightEffect {
         super.init()
     }
 
-    /// A new highlight effect.
-    @objc class func effect() -> Self { retyped(__UIHoverHighlightEffect(_compatTag: 0), as: self) }
+    /// A highlight effect of a program's own.
+    @objc override init() {
+        super.init()
+    }
+
+    /// The highlight effect.
+    @objc class func effect() -> Self { HoverEffects.shared(self) }
     /// An effect cannot change, so it is its own copy.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
 }
@@ -21,8 +26,13 @@ extension __UIHoverLiftEffect {
         super.init()
     }
 
-    /// A new lift effect.
-    @objc class func effect() -> Self { retyped(__UIHoverHighlightEffect(_compatTag: 0), as: self) }
+    /// A lift effect of a program's own.
+    @objc override init() {
+        super.init()
+    }
+
+    /// The lift effect.
+    @objc class func effect() -> Self { HoverEffects.shared(self) }
     /// An effect cannot change, so it is its own copy.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
 }
@@ -34,10 +44,39 @@ extension __UIHoverAutomaticEffect {
         super.init()
     }
 
-    /// A new automatic effect.
-    @objc class func effect() -> Self { retyped(__UIHoverHighlightEffect(_compatTag: 0), as: self) }
+    /// An automatic effect of a program's own.
+    @objc override init() {
+        super.init()
+    }
+
+    /// The automatic effect.
+    @objc class func effect() -> Self { HoverEffects.shared(self) }
     /// An effect cannot change, so it is its own copy.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
+}
+
+/// The one effect of each class that the classes' factories return.
+///
+/// QUIRK: `effect` returns the same object each time; observed on Mac Catalyst 27.0, pinned by runMadePointerTests.
+enum HoverEffects {
+    private static let made = Locked<[ObjectIdentifier: NSObject]>([:])
+
+    static func shared<Effect: NSObject>(_ type: Effect.Type) -> Effect {
+        made.withLock { made in
+            if let effect = made[ObjectIdentifier(type)] { return unsafeDowncast(effect, to: type) }
+            let effect = retyped(__UIHoverHighlightEffect(_compatTag: 0), as: type)
+            made[ObjectIdentifier(type)] = effect
+            return effect
+        }
+    }
+
+    /// Whether two effects are the same: one object, objects that say they are equal, or two of one of the system's
+    /// classes, which have no values to tell them apart.
+    static func same(_ a: NSObject?, _ b: NSObject?) -> Bool {
+        guard let a, let b else { return a == nil && b == nil }
+        if a === b || a.isEqual(b) { return true }
+        return type(of: a) == type(of: b) && (a is __UIHoverAutomaticEffect || a is __UIHoverHighlightEffect || a is __UIHoverLiftEffect)
+    }
 }
 
 @objc @implementation
@@ -45,8 +84,11 @@ extension UIHoverStyle {
     @nonobjc final let styleRecord = HoverStyleRecord()
 
     /// The effect.
-    @objc(effect) var __effect: any __UIHoverEffect {
-        get { styleRecord.effect ?? __UIHoverAutomaticEffect.effect() }
+    ///
+    /// QUIRK: nil for a pointer style without one, though the property is not declared so; observed on Mac Catalyst 27.0,
+    /// pinned by runMadePointerTests.
+    @objc(effect) var __effect: (any __UIHoverEffect)! {
+        get { styleRecord.effect ?? (self is UIPointerStyle ? nil : __UIHoverAutomaticEffect.effect()) }
         set { styleRecord.effect = newValue }
     }
 
@@ -65,6 +107,15 @@ extension UIHoverStyle {
     /// An empty style for the factories to fill in.
     @objc(initWithCompatTag:) init(_compatTag tag: Int) {
         super.init()
+    }
+
+    /// The automatic style; for a pointer style, the hidden one.
+    ///
+    /// QUIRK: a pointer style made with `init` hides the pointer; observed on Mac Catalyst 27.0, pinned by
+    /// runMadePointerTests.
+    @objc override init() {
+        super.init()
+        if self is UIPointerStyle { styleRecord.pointerKind = .hidden } else { styleRecord.effect = __UIHoverAutomaticEffect.effect() }
     }
 
     /// A style with the effect and shape.
@@ -93,7 +144,10 @@ extension UIHoverStyle {
         return copy
     }
 
-    /// Styles are equal when their effect, shape and state are.
+    /// Styles are equal when their effects, shapes and states are.
+    ///
+    /// QUIRK: two effects of one of the system's classes count as equal here, though neither is equal to the other alone;
+    /// observed on Mac Catalyst 27.0, pinned by runMadePointerTests.
     @objc public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? UIHoverStyle, type(of: other) == type(of: self) else { return false }
         return styleRecord.equals(other.styleRecord)
@@ -101,6 +155,14 @@ extension UIHoverStyle {
 
     /// The same for equal styles.
     @objc public override var hash: Int { styleRecord.enabled ? 1 : 0 }
+
+    /// QUIRK: the effect, shape and state follow the brackets, in Swift's spelling; observed on Mac Catalyst 27.0, pinned
+    /// by runMadePointerTests.
+    @objc public override var description: String {
+        let effect = styleRecord.effect.map { "\(NSStringFromClass(type(of: $0)))()" } ?? "nil"
+        let shape = styleRecord.shape.map { "Optional(\($0))" } ?? "nil"
+        return "<\(NSStringFromClass(type(of: self))): \(MenuLeaves.address(self))>; effect: \(effect), shape: \(shape), enabled: \(styleRecord.enabled)"
+    }
 }
 
 extension UIHoverStyle {
@@ -118,7 +180,7 @@ final class HoverStyleRecord {
     var pointerEffect: __UIPointerEffect?
     var pointerShape: __UIPointerShape?
     var constrainedAxes = UIAxis()
-    var accessories: [UIPointerAccessory] = []
+    var accessories: [UIPointerAccessory]?
 
     /// Sets the effect and shape. The same selector makes pointer styles,
     /// whose shape is a pointer shape and whose effect a pointer effect.
@@ -143,9 +205,9 @@ final class HoverStyleRecord {
     func equals(_ other: HoverStyleRecord) -> Bool {
         func same(_ a: NSObject?, _ b: NSObject?) -> Bool { a === b || (a != nil && a!.isEqual(b)) }
         return enabled == other.enabled && pointerKind == other.pointerKind && constrainedAxes == other.constrainedAxes
-            && same(effect as? NSObject, other.effect as? NSObject) && same(shape, other.shape)
+            && HoverEffects.same(effect as? NSObject, other.effect as? NSObject) && same(shape, other.shape)
             && same(pointerEffect, other.pointerEffect) && same(pointerShape, other.pointerShape)
-            && (accessories as NSArray).isEqual(other.accessories)
+            && ((accessories ?? []) as NSArray).isEqual(other.accessories ?? [])
     }
 }
 
