@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 112 functions declared in the current SDK: those returning `OSStatus`
+- 105 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,670 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,677 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -435,7 +435,7 @@ and key searches, which go through submenus from the root menu or the bar.
 `Sources/Menus.swift` exports the 156 functions in 32-bit builds off Apple
 platforms: each `MenuRef` is an HIObject, so `RetainMenu`, `ReleaseMenu`
 and `CFRelease` manage it and its last release takes it out of the menu
-list. What an item holds by reference (its submenu, and a title icon that is
+list. The list has a reference of its own to each menu in it. What an item holds by reference (its submenu, and a title icon that is
 a Core Foundation object) is retained while it holds it.
 `Sources/MenuItemData32.swift` has `CopyMenuItemData` and
 `SetMenuItemData`, and
@@ -1556,6 +1556,23 @@ is called.
 Not yet written: `HMSetMenuHelpFromBalloonRsrc` and
 `HMSetDialogHelpFromBalloonRsrc`, which read resource formats not
 described in the sources used here.
+
+### Interface Builder Services
+
+`Sources/Nibs32.swift` opens a bundle's nib by its `objects.xib` and makes its
+windows, menus and menu bars; HIToolboxPrivate's `NibDocument` reads the XML
+and `NibObjects` what it describes. What to know:
+
+- a nib without an `objects.xib` isn't found: other kinds aren't read;
+- every window has the standard handler, whatever the nib says of it, as the
+  nib's own switch for that isn't known;
+- the controls are push, bevel and round buttons, static and edit text, pop-up
+  buttons, checkboxes, radio groups and group boxes. A control of another
+  class is a user pane at its bounds, with its ID, command and subviews;
+- a pop-up button's title isn't drawn, and bevel buttons and images have no
+  picture;
+- help tags, the theme brush and the window's other options aren't read;
+- the application menu gets no Quit item.
 
 ### Universal procedure pointers
 
