@@ -74,9 +74,9 @@ public struct ListDescription: Equatable, Sendable {
 
 public extension ControlModel {
 
-    /// Whether the control is a scroll bar of a list box's list, which the
-    /// box answers for.
-    var isInsideListBox: Bool { control.superControl?.isListBox ?? false }
+    /// Whether the control is a scroll bar of a list box or a data browser,
+    /// which answers for it.
+    var isInsideList: Bool { control.superControl.map { $0.isListBox || $0.kind == .dataBrowser } ?? false }
 
     /// A setting as GetControlData gives it; nil for another kind or tag.
     func listBoxData(for tag: UInt32) -> [UInt8]? {

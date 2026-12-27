@@ -44,8 +44,10 @@ func loadListBox(_ id: Int16, into box: ControlModel) {
 }
 
 /// Fits the list to its box, after the box moved or changed size; one that
-/// sizes itself is made as high as whole cells first.
+/// sizes itself is made as high as whole cells first. A data browser's
+/// scroll bars are put in their places too.
 func syncListBox(_ box: ControlModel) {
+    if box.dataBrowser != nil { return ControlRegistry.shared.placeBars(of: box) }
     guard box.control.isListBox, let list = handle(of: box), let fields = listFields(list) else { return }
     var layout = ListBoxLayout(bounds: box.control.bounds, hasHorizontalBar: fields.hasHorizontalBar, hasVerticalBar: fields.hasVerticalBar)
     if box.control.kind == .listBox(sizesItself: true) {

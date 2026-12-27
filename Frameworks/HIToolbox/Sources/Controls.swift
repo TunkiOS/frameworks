@@ -149,6 +149,7 @@ private func takeInitialValue(_ value: Int16, minimum: Int16, maximum: Int16, _ 
         model.control.value = 0
         loadListBox(value, into: model)
     }
+    setUpDataBrowser(model)
 }
 
 /// The same for a control from a 'CNTL' resource, before the range pins

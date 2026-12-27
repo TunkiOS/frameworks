@@ -209,7 +209,7 @@ public extension ControlRegistry {
         if let custom = model.custom {
             return Int16(truncatingIfNeeded: custom.tell(ControlDefinitionMessage.test, ControlDefinitionMessage.parameter(point)))
         }
-        return model.control.hitTest(point).rawValue
+        return model.standardPart(at: point)
     }
 
     /// HIViewGetSubviewHit: the front view in a view at a point, or the
