@@ -19,6 +19,8 @@ static const char UIBarButtonItemVisibilityPriorityKey;
 
 - (void)setVisibilityPriority:(UIBarButtonItemVisibilityPriority)visibilityPriority {
     objc_setAssociatedObject(self, &UIBarButtonItemVisibilityPriorityKey, @(visibilityPriority), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    // A bar that has the item lays its items out again.
+    self.hidden = self.hidden;
 }
 
 @end

@@ -238,6 +238,7 @@
 #import <UIKit/UIViewReservedRegion.h>
 #import <UIKit/UIAppearance.h>
 #import <UIKit/UIBarMinimization.h>
+#import <UIKit/UIBarBehaviors.h>
 #import <UIKit/UITabAccessory.h>
 #import <UIKit/UISearchTab.h>
 #import <UIKit/UIDeferredMenuElement.h>

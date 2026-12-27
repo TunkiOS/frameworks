@@ -165,9 +165,7 @@ extension UIViewController {
         if let window = state.view?.window {
             let presentation = incoming.beginPresentation(from: self, in: window)
             let content = presentation.presentedView ?? incoming.view!
-            content.frame = presentation.frameOfPresentedViewInContainerView
-            content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            window.addSubview(content)
+            presentation.showContent(content)
             let covers = (incoming.state.style == .fullScreen || presentation.shouldRemovePresentersView) && state.appeared
             incoming.state.coversPresenter = covers
             incoming.beginAppearance(flag)
@@ -271,6 +269,7 @@ extension UIViewController {
         presentation?.dismissalTransitionWillBegin()
         if wasShown { leaving.endDisappearance(animated) }
         if returns { presenter.endAppearance(animated) }
+        if animated { (presentation?.container as? PresentationHost)?.leave() }
         leaving.state.view?.removeFromSuperview()
         leaving.endPresentation()
         presenter.state.presented = nil

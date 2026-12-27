@@ -852,11 +852,7 @@ What the library must keep to:
   laid side by side by a split arrangement from their dimension ranges, or
   stacked by an overlay arrangement. They follow the declarations and
   documentation only, as the reference system (27.0) does not have them.
-- Not written in this area: sheet and presentation background effects
-  (stored only; Mac Catalyst does not offer them, so there is nothing to
-  observe, and a presented controller fills its container here), and a
-  content-unavailable
-  view shown over the controller.
+- How they look on screen: see "Bar items, sheets and popovers on screen".
 
 - Dynamics: `UIDynamicAnimator` (for a reference view or a collection view
   layout, stepping sixty times a second on the main run loop, pausing once
@@ -1381,6 +1377,71 @@ of the nearest view around it that has one. A controller with
 cells can have focus and where a list sends it were observed; the rest follows
 the documentation.
 
+## Bar items, sheets and popovers on screen
+
+What bars and presentations do with the members that say how they look and act.
+"Observed" is on Mac Catalyst 27.0; the tests are `TabAccessoryTests`,
+`BarItemDrawingTests`, `ItemGroupTests`, `SheetTests`, `TabOverflowTests` and
+`MenuElementTests`.
+
+- `UITabBarController`: the bottom accessory over the bar or in its row, with
+  the trait that tells its content which; `contentLayoutGuide`; the bar made
+  small by the user's scrolling as `tabBarMinimizeBehavior` says (when it does
+  was observed for the program's scrolling only, and its look is ours); the
+  prominent tab apart from the others; a chosen group selects its default
+  child. A bar the program hid through its own `isHidden` is shown in a
+  compact width when a controller with `hidesBottomBarWhenPushed` leaves the
+  stack, and stays hidden in a regular one, as observed.
+- Bar items: images, badges and tints drawn as the item says;
+  `paddingRemoved`; a drag of the
+  program held over an item with `springLoaded` does its action. The highlight
+  the system shows meanwhile is not drawn.
+- Navigation items: item groups, of which only one is shown where the bar has
+  no room, center groups, the overflow button with the items that do not fit
+  and `additionalOverflowItems`, `overflowPresentationSource` and the title
+  menu. The bar hides for a swipe, a tap, the
+  keyboard or a compact height when the navigation controller says so, and
+  again after the program showed it.
+- Sheets have their detents, grabber, corners, dimming, drags and delegate
+  calls; popovers their size, arrow side and passthrough views. Both, and a
+  presentation controller of the program's own, are in a container over the
+  window, which hears of layouts and of its content's preferred size.
+  `backgroundEffect` of a presentation and of a detent is drawn behind the
+  content. A popover points at its source item, or bar button item, before
+  its source view. An animator of the program has the content until it
+  completes the transition; the sheet or popover then has it back.
+- `UIMainMenuSystem.Configuration`: see "`UIMainMenuSystem`" above.
+
+Kept, and why nothing reads them:
+
+- `UIBarButtonItem.axisBehavior`, `UINavigationItem.verticalBarCompressionBehavior`
+  and `UINavigationController.barContainerBehavior` are newer than the system
+  observed, and are about vertical bars, which are not here.
+- `UINavigationItem.navigationBarMinimization`: a navigation bar here gets no
+  smaller as the user scrolls. The system's does so for touches only, which a
+  program cannot make, so it was not observed.
+- `UIBarButtonItem.possibleTitles`: the system does not use them either
+  (observed).
+- `UISplitViewController.preferredSecondaryColumnWidth` and its fraction: they
+  do not change the columns beside each other on the system either (observed).
+- `UITabBarController.customizationIdentifier`: names where the user's
+  arrangement is kept between launches, which nothing here writes.
+  `UITab.allowsHiding` and `UITabGroup.allowsReordering` say what the user may
+  do while editing the sidebar, which has no editing here.
+- A sheet's `prefersScrollingExpandsWhenScrolledToEdge`, `sourceView` and
+  `prefersPageSizing`, and a popover's `popoverBackgroundViewClass`. A popover
+  does not become a sheet by itself in a compact width.
+- An item group's `representativeItem`: a group's items go to the overflow
+  menu instead. `UINavigationItem.documentProperties` and `renameDelegate`:
+  the header and the renaming of the title menu are not drawn.
+- `UIViewControllerTransitioningDelegate`'s dismissal animator is not asked for
+  a sheet or popover.
+- `UISceneConnectionOptions.cloudKitShareMetadata` is always nil: a program is
+  opened from an iCloud share by a platform layer.
+- `UIWritingToolsCoordinatorAnimationParameters` are never made: the
+  coordinator is inactive (Writing Tools is not available here), so it runs no
+  animation to describe.
+
 ## Missing
 
 What is not written, and what each waits on:
@@ -1408,7 +1469,11 @@ What is not written, and what each waits on:
   program's own. A switch's on and off images
   (documented to have no effect). Large titles do not turn into the small one's
   place as they collapse, and search bars and titles do not glide between two
-  bars' contents: a navigation bar dissolves from one item to the next.
+  bars' contents: a navigation bar dissolves from one item to the next. The
+  system's own movement has not been recorded, and a program sees only the
+  places before and after it.
+- **Bars and presentations.** What is only kept, and why, is listed under "Bar
+  items, sheets and popovers on screen".
 - **Resources.** The system's symbols and compiled asset catalogs are not
   included; symbol images, named colors and data assets come from what a
   program registers.
@@ -1896,13 +1961,14 @@ Written since the lists above, which they replace where the two differ:
   items, as on the system; a badge's count is written as the count, since the
   system's own value for it changes from one process to the next. Images are
   not written, as on the system.
-- `performBatchUpdates:`, the animated
-  setters of the bottom accessory and prominent tab, `frameInView:` of items
-  (zero, as for an item off screen), and the finished images of tab bar items.
+- `performBatchUpdates:`, the animated setters of the bottom accessory and
+  prominent tab, `frameInView:` of items (zero for one that is in no bar), and the finished images of tab bar items.
 - `UIMainMenuSystem`: the shared system is the main menu system, and a build
   handler set with a configuration builds the menu bar in place of the
-  responders' `buildMenuWithBuilder:`. The configuration's preferences do not
-  yet take standard groups out of the menu bar.
+  responders' `buildMenuWithBuilder:`. The configuration's preferences take standard
+  commands out of the menu bar, and its finding configuration chooses which
+  commands finding has. The groups that a configuration does not choose start
+  empty; the system's have commands too.
 - The "Scan Text" action of `captureTextFromCamera(responder:identifier:)`.
   Its standard symbol image, `text.viewfinder`, has no drawing here, so it
   is nil.

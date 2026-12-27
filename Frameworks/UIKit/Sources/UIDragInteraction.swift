@@ -322,6 +322,7 @@ final class DragSessionObject: NSObject, UIDragSession {
         var view = window?.hitTest(location, with: nil)
         while let current = view {
             if let spring = current.interactions.lazy.compactMap({ $0 as? UISpringLoadedInteraction }).first { return spring }
+            if let bar = current as? any SpringLoadedBar, let spring = bar.springInteraction(at: self.location(in: current)) { return spring }
             view = current.superview
         }
         return nil

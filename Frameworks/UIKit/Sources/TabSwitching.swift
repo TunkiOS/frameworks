@@ -5,6 +5,19 @@ import UIKitPrivate
 // What a tab bar controller does as its tabs change: the delegate's animations between tabs, the More list with the
 // tabs that do not fit in the bar, and the places of the bar, the sidebar and the content.
 
+extension UITab {
+    /// The tab itself, or in a group the child it selects, or else its default child, or else its first, down to a tab.
+    ///
+    /// QUIRK: a group chosen with no child selected selects its default child, or its first when it names none it has;
+    /// observed on Mac Catalyst 27.0, pinned by runTabGroupDefaultTests.
+    @nonobjc var firstShown: UITab {
+        guard let group = self as? UITabGroup,
+              let child = group.selectedChild ?? group.children.first(where: { $0.identifier == group.defaultChildIdentifier }) ?? group.children.first
+        else { return self }
+        return child.firstShown
+    }
+}
+
 extension UITabBarController {
     // MARK: Selection
 
@@ -14,7 +27,7 @@ extension UITabBarController {
         var top = tab
         while let group = top.parentGroup { top = group }
         guard let index = visibleTabs(record.tabList ?? []).firstIndex(where: { $0 === top }) else { return false }
-        var child = tab
+        var child = tab.firstShown
         while let group = child.parentGroup { group.selectedChild = child; child = group }
         if index != record.index { selectedIndex = UInt(index) }
         record.sidebarView?.showSelection()
@@ -30,8 +43,7 @@ extension UITabBarController {
         let onScreen = viewIfLoaded?.window != nil || isViewAppeared
         if record.showsMoreList, index == record.index { return overflows ? record.more : nil }
         guard list.indices.contains(index) else { return nil }
-        let fit = fit
-        return onScreen && fit.needsMore && index >= fit.shown ? moreNavigationController : list[index]
+        return onScreen && overflowing.contains { $0 === list[index] } ? moreNavigationController : list[index]
     }
 
     // MARK: Animated changes
@@ -80,7 +92,8 @@ extension UITabBarController {
     /// The controllers of the tabs only the More list has.
     @nonobjc var overflowing: [UIViewController] {
         let fit = fit
-        return fit.needsMore ? Array((record.list ?? []).dropFirst(fit.shown)) : []
+        guard fit.needsMore, let list = record.list else { return [] }
+        return barTabs.dropFirst(fit.shown).map { list[$0] }
     }
 
     /// Puts the selected controller on the More list's stack when its tab does not fit in the bar, and gives back
@@ -88,7 +101,7 @@ extension UITabBarController {
     @nonobjc func stackMoreIfNeeded() {
         guard viewIfLoaded?.window != nil || isViewAppeared else { return }
         guard overflows else { return unstackMore() }
-        guard !record.showsMoreList, let list = record.list, list.indices.contains(record.index), record.index >= fit.shown else { return }
+        guard !record.showsMoreList, let list = record.list, list.indices.contains(record.index), overflowing.contains(where: { $0 === list[record.index] }) else { return }
         let more = moreNavigationController, chosen = list[record.index]
         guard !more.viewControllers.contains(where: { $0 === chosen }), let root = more.viewControllers.first else { return }
         arrangeMore { more.setViewControllers([root, chosen], animated: false) }
@@ -175,6 +188,7 @@ extension UITabBarController {
             side = placeSidebar(shown: available && !sidebar.hiddenValue, in: container, around: around)
         }
         // The bar leaves the view while the sidebar has its place; whether it is hidden is the program's to say.
+        followStack()
         let bar = tabBar, coversBottom = side == 0 && !bar.isHidden
         if side > 0 { bar.removeFromSuperview() } else if record.displayed != nil, bar.superview !== container { container.addSubview(bar) }
         let frame = CGRect(x: 0, y: bounds.height - around.bottom - BarSizes.tabBar, width: bounds.width, height: BarSizes.tabBar)
@@ -184,12 +198,14 @@ extension UITabBarController {
             bar.setNeedsDisplay()
             if resized { syncTabBar(animated: false) }
         }
+        let covered = placeAccessory(side: side, bar: coversBottom ? BarSizes.tabBar : 0, in: container)
         if let shown = record.displayed, record.transition == nil {
             let overlaps: Bool
             if #available(iOS 18.0, macCatalyst 18.0, *) { overlaps = sidebar.preferredLayout == .overlap } else { overlaps = false }
-            shown.viewIfLoaded?.setBarInsets(UIEdgeInsets(top: 0, left: overlaps ? 0 : side, bottom: coversBottom ? BarSizes.tabBar : 0, right: 0))
+            shown.viewIfLoaded?.setBarInsets(UIEdgeInsets(top: 0, left: overlaps ? 0 : side, bottom: covered, right: 0))
             shown.viewIfLoaded?.reportSafeAreaChanges()
         }
+        record.guide?.place(UIEdgeInsets(top: around.top, left: max(around.left, side), bottom: around.bottom + covered, right: around.right), in: bounds)
         if available != record.sidebarWasAvailable {
             record.sidebarWasAvailable = available
             if #available(iOS 27.0, macCatalyst 27.0, *) { sidebar.delegate?.tabBarController?(self, sidebarAvailabilityDidChange: sidebar) }
