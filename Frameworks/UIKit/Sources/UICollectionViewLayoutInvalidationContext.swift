@@ -104,7 +104,9 @@ extension UICollectionViewFlowLayoutInvalidationContext {
 extension UICollectionViewUpdateItem {
     @nonobjc final var before: NSIndexPath?
     @nonobjc final var after: NSIndexPath?
-    @nonobjc final var action = UICollectionViewUpdateItem.Action.none
+    /// QUIRK: an item made with nothing inserts at no place; observed on Mac Catalyst 27.0, pinned by
+    /// runValueArchivingTests.
+    @nonobjc final var action = UICollectionViewUpdateItem.Action.insert
 
     /// Gives a new update item its places and action.
     @objc(_compatConfigureWithBefore:after:action:) func _compatConfigure(before: IndexPath?, after: IndexPath?, action: UICollectionViewUpdateItem.Action) {
@@ -121,6 +123,27 @@ extension UICollectionViewUpdateItem {
 
     /// What happens to the item.
     @objc var updateAction: UICollectionViewUpdateItem.Action { action }
+
+    /// Items are equal when their places and actions are.
+    @objc(_compatIsEqual:) private func compatIsEqual(_ object: Any?) -> Bool {
+        guard let other = object as? UICollectionViewUpdateItem else { return false }
+        return other.before == before && other.after == after && other.action == action
+    }
+
+    /// The same for equal items.
+    @objc(_compatHash) private func compatHash() -> Int { action.rawValue ^ (before?.hash ?? 0) ^ (after?.hash ?? 0) }
+}
+
+/// Copies, which the SDK does not declare and the system's class makes (UndeclaredConformances.m).
+extension UICollectionViewUpdateItem {
+    /// A new item of the same places and action.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        let made = (type(of: self) as NSObject.Type).init() as! UICollectionViewUpdateItem
+        made.before = before
+        made.after = after
+        made.action = action
+        return made
+    }
 }
 
 @objc @implementation
