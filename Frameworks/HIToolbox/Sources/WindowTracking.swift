@@ -53,6 +53,12 @@ func followMouse(from start: GraphiteCore.Point, moved: (GraphiteCore.Point) -> 
     }, moved: moved)
 }
 
+/// Whether the mouse leaves a global point before the button comes up. The
+/// reports after that are left for whoever follows it next.
+func mouseLeaves(_ start: GraphiteCore.Point) -> Bool {
+    MouseFollowing.leaves(start) { nextSample(after: start) }
+}
+
 /// DragWindow: the window moves as far as the mouse did, if it was let go
 /// within the bounds, and is selected unless Command was held.
 @c(DragWindow)

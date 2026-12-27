@@ -77,8 +77,8 @@ public final class WindowModel {
     /// with; nil for a window CreateNewWindow made.
     public let procID: Int16?
     public var properties = WindowProperties()
-    /// SetWindowModified.
-    public var isModified = false
+    /// SetWindowModified. A new window counts as modified.
+    public var isModified = true
     /// HMSetWindowHelpContent's help tag.
     public var help = HelpTag()
     /// HiliteWindow's state, apart from whether the window is active.

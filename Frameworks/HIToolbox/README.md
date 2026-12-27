@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 105 functions declared in the current SDK: those returning `OSStatus`
+- 101 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,677 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,681 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -554,13 +554,20 @@ resize limits are kept for the host and for `GrowWindow`.
   have nothing to do since Graphite keeps the visible regions itself; and
   `DrawGrowIcon`, since the frame draws the grow box.
 
-`Sources/WindowProxy.swift` exports 14 more:
+`Sources/WindowProxy.swift` exports 18 more:
 - window proxies, kept as the program gives them: an alias, an FSSpec,
   an FSRef, or a creator and type for a file not yet saved, each
   replacing the others, and the proxy's icon;
-- `TrackWindowProxyDrag`, which answers `errUserWantsToDragWindow` for a
-  window with a proxy, since no Drag Manager carries the file, and
-  `IsWindowPathSelectClick`;
+- `TrackWindowProxyDrag`, `BeginWindowProxyDrag`,
+  `TrackWindowProxyFromExistingDrag`, `HIWindowTrackProxyDrag` and
+  `EndWindowProxyDrag`, over the Drag Manager. A proxy set with an FSSpec
+  puts an `'hfs '` flavor in the drag, with no file type or creator; the
+  others add no flavor. A modified window's file can't be dragged
+  (`windowWrongStateErr`), and a press let go where it began answers
+  `errUserWantsToDragWindow`; how long a real press must wait isn't
+  documented, so any move drags the proxy. The standard frame draws no
+  proxy icon, so the outline is a 16-pixel square in the title bar's middle;
+- `IsWindowPathSelectClick`;
 - `DragGrayRgn` and `DragTheRgn`, over GraphiteWindows' region drag,
   which follow the mouse and answer the distance without drawing an
   outline;
