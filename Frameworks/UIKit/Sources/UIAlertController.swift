@@ -84,12 +84,6 @@ extension UIAlertController {
         if !coder.containsValue(forKey: ControllerArchiveKey.presentationStyle) { modalPresentationStyle = .custom }
     }
 
-    /// An alert with no title or message; it covers the screen in its own way.
-    @objc override init() {
-        super.init()
-        modalPresentationStyle = .custom
-    }
-
     @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
         modalPresentationStyle = .custom
