@@ -8,6 +8,7 @@
 import Foundation
 import GraphiteCore
 import GraphiteDialogs
+import GraphiteEvents
 import HIToolboxPrivate
 import HIToolboxHeaders
 
@@ -310,19 +311,19 @@ private func alertText(_ pointer: UnsafeRawPointer?) -> PascalString {
     return PascalString(bytes: bytes.prefix(PascalString.maximumLength))
 }
 
-/// CreateStandardAlert: a standard alert's dialog, made and not shown,
-/// for RunStandardAlert. Without parameters it has the OK button alone.
-@c(CreateStandardAlert)
-public func createStandardAlert(_ type: Int16, _ error: UnsafeRawPointer?, _ explanation: UnsafeRawPointer?,
-                                _ parameters: UnsafeRawPointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
-    guard let output else { return Int32(parameterError) }
-    output.pointee = nil
+/// A standard alert's dialog, made and not shown, in the window a closure
+/// makes or else a classic one, and its parameters' flags. Without
+/// parameters it has the OK button alone; nil for ones of no known version.
+private func makeStandardAlert(_ type: Int16, _ error: UnsafeRawPointer?, _ explanation: UnsafeRawPointer?,
+                               _ parameters: UnsafeRawPointer?,
+                               window: (UnsafePointer<HIToolboxHeaders.Rect>) -> OpaquePointer? = { _ in nil })
+    -> (found: DialogModel, reference: OpaquePointer, flags: UInt32)? {
     var given = StandardAlertParameters()
     if let parameters {
         let version = parameters.loadUnaligned(as: UInt32.self)
         guard let size = StandardAlertParameters.size(version: version),
               let read = StandardAlertParameters(bytes: Array(UnsafeRawBufferPointer(start: parameters, count: size)))
-        else { return Int32(parameterError) }
+        else { return nil }
         given = read
     }
     func text(_ address: UInt, _ standard: PascalString) -> PascalString? {
@@ -341,12 +342,25 @@ public func createStandardAlert(_ type: Int16, _ error: UnsafeRawPointer?, _ exp
     var frame = HIToolboxHeaders.Rect(top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right)
     guard let alert = makeDialog(bounds: &frame, title: nil, visible: false, procID: given.isMovable ? 5 : alertProcID,
                                  behind: OpaquePointer(bitPattern: UInt.max), goAway: false, reference: 0,
-                                 list: layout.itemList.items, prepare: { _ = repositionWindow($0, nil, alertPosition) }),
-          let found = dialogModel(alert) else { return Int32(parameterError) }
+                                 list: layout.itemList.items, in: window(&frame),
+                                 prepare: { _ = repositionWindow($0, nil, alertPosition) }),
+          let found = dialogModel(alert) else { return nil }
     found.dialog.defaultItem = model.defaultItem
     found.dialog.cancelItem = model.cancelItem
-    found.standardAlertFlags = given.flags
-    output.pointee = alert
+    fitDialogToText(found)
+    return (found, alert, given.flags)
+}
+
+/// CreateStandardAlert: a standard alert, made and not shown, for
+/// RunStandardAlert.
+@c(CreateStandardAlert)
+public func createStandardAlert(_ type: Int16, _ error: UnsafeRawPointer?, _ explanation: UnsafeRawPointer?,
+                                _ parameters: UnsafeRawPointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let output else { return Int32(parameterError) }
+    output.pointee = nil
+    guard let made = makeStandardAlert(type, error, explanation, parameters) else { return Int32(parameterError) }
+    made.found.standardAlertFlags = made.flags
+    output.pointee = made.reference
     return Int32(noError)
 }
 
@@ -360,5 +374,66 @@ public func runStandardAlert(_ alert: OpaquePointer?, _ filter: ModalFilterUPP?,
     itemHit?.pointee = hit
     if dialogModel(alert) === found { disposeDialog(alert) }
     return Int32(noError)
+}
+
+// MARK: Standard sheets
+
+/// CreateStandardSheet: a standard alert in a sheet window, for
+/// ShowSheetWindow. Its buttons are commands, which close it and go on to
+/// the target given.
+@c(CreateStandardSheet)
+public func createStandardSheet(_ type: Int16, _ error: UnsafeRawPointer?, _ explanation: UnsafeRawPointer?,
+                                _ parameters: UnsafeRawPointer?, _ target: OpaquePointer?,
+                                _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let output else { return Int32(parameterError) }
+    output.pointee = nil
+    let made = makeStandardAlert(type, error, explanation, parameters) { bounds in
+        var sheet: OpaquePointer?
+        // kSheetWindowClass and kWindowStandardHandlerAttribute.
+        _ = createNewWindow(11, 1 << 25, bounds, &sheet)
+        return sheet
+    }
+    guard let made else { return Int32(parameterError) }
+    let notified = target.map { Unmanaged<EventDispatchTarget>.fromOpaque(UnsafeRawPointer($0)).takeUnretainedValue() }
+    made.found.sheet = StandardSheet(flags: made.flags, notified: notified)
+    for (item, address) in made.found.controls {
+        guard let command = StandardSheet.command(ofItem: item), let button = controlModel(at: address) else { continue }
+        button.control.commandID = command
+    }
+    output.pointee = made.reference
+    return Int32(noError)
+}
+
+/// CloseStandardSheet: hides a sheet, disposes of it unless it was made to
+/// be used again, and then sends its target a command, or with 0 nothing.
+@c(CloseStandardSheet)
+public func closeStandardSheet(_ sheet: OpaquePointer?, _ command: UInt32) -> Int32 {
+    guard let settings = dialogModel(sheet)?.sheet else { return Int32(parameterError) }
+    _ = hideSheetWindow(sheet)
+    if !settings.isReusable { disposeDialog(sheet) }
+    guard command != 0, let notified = settings.notified else { return Int32(noError) }
+    var record = HICommand()
+    record.commandID = command
+    let bytes = withUnsafeBytes(of: record) { Array($0) }
+    _ = notified.sendThroughChain(EventReference(CommandEvent.make(command: bytes, time: currentEventTime())))
+    return Int32(noError)
+}
+
+/// What a standard sheet does with an event its handlers leave: a button's
+/// command closes it, and Return, Enter, Escape and Command-period choose
+/// the default and cancel buttons.
+func respondAsSheet(_ sheet: OpaquePointer?, _ event: CarbonEvent, modifiers: UInt32) -> EventHandlingResult {
+    guard let found = dialogModel(sheet), found.sheet != nil else { return .notHandled }
+    if let command = CommandEvent.commandID(of: event), StandardSheet.isButton(command) {
+        _ = closeStandardSheet(sheet, command)
+        return .handled
+    }
+    guard event.type == GraphiteEvents.EventType(eventClass: "keyb", kind: 1), let character = event.parameter("kchr")?.bytes.first else { return .notHandled }
+    var item = 0
+    guard StandardDialogFilter().filter(found.dialog, .key(characters: PascalString(bytes: [character]),
+                                                           modifiers: Int16(truncatingIfNeeded: modifiers)), &item),
+          let button = found.controls[item] else { return .notHandled }
+    controlWasHit(OpaquePointer(bitPattern: button), part: 10, modifiers: modifiers) // kControlButtonPart
+    return .handled
 }
 #endif
