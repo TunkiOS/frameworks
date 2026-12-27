@@ -104,7 +104,35 @@ private final class SidebarLog: NSObject, UITabBarControllerDelegate, UITabBarCo
     func take() -> [String] { defer { log = [] }; return log }
 }
 
+/// Which child a chosen group selects, as observed on Mac Catalyst 27.0.
+@MainActor func runTabGroupDefaultTests() {
+    guard #available(iOS 18.0, macCatalyst 18.0, *) else { return }
+    for (named, expected) in [(nil, "X"), ("Y", "Y"), ("none of them", "X")] as [(String?, String)] {
+        func tab(_ name: String) -> UITab { UITab(title: name, image: nil, identifier: name) { _ in page(name) } }
+        let a = tab("A"), last = tab("Z")
+        let group = UITabGroup(title: "G", image: nil, identifier: "G", children: [tab("X"), tab("Y"), last]) { _ in page("G") }
+        group.defaultChildIdentifier = named
+        let tabs = UITabBarController(tabs: [a, group])
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 700))
+        window.rootViewController = tabs
+        window.makeKeyAndVisible()
+        check(group.selectedChild == nil, "no child is selected before the group is chosen (system)")
+        tabs.selectedTab = group
+        check(tabs.selectedTab?.identifier == expected && group.selectedChild?.identifier == expected,
+              "a chosen group selects its default child, or its first: \(tabs.selectedTab?.identifier ?? "none") for \(named ?? "nil") (system)")
+        group.selectedChild = last
+        tabs.selectedTab = a
+        tabs.selectedTab = group
+        check(tabs.selectedTab === last, "and later the child selected last (system)")
+        group.selectedChild = nil
+        tabs.selectedTab = a
+        check(tabs._compatUserSelect(1) && tabs.selectedTab?.identifier == expected, "the user's choice of the group in the bar does the same")
+        window.isHidden = true
+    }
+}
+
 @MainActor func runTabSidebarTests() {
+    runTabGroupDefaultTests()
     guard #available(iOS 18.0, macCatalyst 18.0, *) else { return }
     func tab(_ name: String) -> UITab { UITab(title: name, image: nil, identifier: name) { _ in page(name) } }
     let a = tab("A"), c = tab("C"), hidden = tab("H"), g1 = tab("G1"), g2 = tab("G2"), log = SidebarLog()
