@@ -35,7 +35,6 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(tvos, watchos)
 /// Whether the switch is on.
 @property (nonatomic, getter=isOn) BOOL on;
 
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a switch at the frame's origin; its size is always the switch's own.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
 /// Reads a switch from an archive.
