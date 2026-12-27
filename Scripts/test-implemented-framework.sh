@@ -88,6 +88,7 @@ case $target in
     fi ;;
 esac
 FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/$name.framework/$name Scripts/build-implemented-framework.sh "$name" "$out" >/dev/null
+[ ! -f "Frameworks/SwiftUICore/Tests/ABI/$name-symbols.txt" ] || Scripts/check-swiftuicore-symbols.sh "$name" "$out/$name.framework/$name" "${target%%-*}"
 [ ! -d "$out/.package-modules" ] || flags+=(-I "$out/.package-modules")
 if [ -f "Frameworks/$name/Tests/MockPlatform.c" ]; then
     tkp=${TKP_INCLUDE:-}
