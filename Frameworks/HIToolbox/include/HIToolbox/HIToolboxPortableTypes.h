@@ -37,6 +37,8 @@ extern "C" {
 
 /// The fixed type.
 typedef SInt32 Fixed;
+typedef SInt32 Fract;
+typedef UInt8 *BytePtr;
 
 /// A pointer to a.
 typedef char *Ptr;

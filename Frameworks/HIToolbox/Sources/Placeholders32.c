@@ -58,7 +58,6 @@ OSErr (GetPathFromTranslationDialog)(const FSSpec *theDocument, const FSSpec *th
 ComponentResult (GetScriptLanguageSupport)(ComponentInstance ts, ScriptLanguageSupportHandle *scriptHdl) { HIToolboxPlaceholder(__func__); }
 TSMDocumentID (GetTSMTEDialogDocumentID)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
 TSMTERecHandle (GetTSMTEDialogTSMTERecHandle)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
-OSStatus (GetTextAndEncodingFromCFString)(CFStringRef inString, BytePtr outText, ByteCount inTextMaxLength, ByteCount *outTextLength, TextEncoding *outEncoding) { return unimplemented; }
 OSStatus (GetTheme)(Collection ioCollection) { return unimplemented; }
 OSErr (GetTranslationExtensionName)(const FileTranslationSpec *translationMethod, Str31 extensionName) { return unimplemented; }
 CGrafPtr (GetWindowStructurePort)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
@@ -140,35 +139,19 @@ void (SetTSMTEDialogTSMTERecHandle)(DialogRef dialog, TSMTERecHandle tsmteRecHan
 OSStatus (SetTheme)(Collection ioCollection) { return unimplemented; }
 OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement) { return unimplemented; }
 OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collection) { return unimplemented; }
-Boolean (TXNCanRedoAction)(TXNObject iTXNObject, CFStringRef *oActionName) { HIToolboxPlaceholder(__func__); }
-Boolean (TXNCanUndoAction)(TXNObject iTXNObject, CFStringRef *oActionName) { HIToolboxPlaceholder(__func__); }
-OSStatus (TXNClearCountForActionType)(TXNObject iTXNObject, CFStringRef iActionTypeName) { return unimplemented; }
 OSStatus (TXNCopyTypeIdentifiersForRange)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFArrayRef *oTypeIdentifiersForRange) { return unimplemented; }
 OSStatus (TXNDisposeFontMenuObject)(TXNFontMenuObject iTXNFontMenuObject) { return unimplemented; }
 OSStatus (TXNDoFontMenuSelection)(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject, SInt16 iMenuID, SInt16 iMenuItem) { return unimplemented; }
-OSErr (TXNDragReceiver)(TXNObject iTXNObject, TXNFrameID iTXNFrameID, WindowRef iWindow, DragReference iDragReference, Boolean iDifferentObjectSameWindow) { return unimplemented; }
-OSErr (TXNDragTracker)(TXNObject iTXNObject, TXNFrameID iTXNFrameID, DragTrackingMessage iMessage, WindowRef iWindow, DragReference iDragReference, Boolean iDifferentObjectSameWindow) { return unimplemented; }
-OSStatus (TXNDrawCFStringTextBox)(CFStringRef iText, Rect *ioBox, ATSUStyle iStyle, const TXNTextBoxOptionsData *iOptions) { return unimplemented; }
-OSStatus (TXNDrawUnicodeTextBox)(const UniChar iText[], UniCharCount iLen, Rect *ioBox, ATSUStyle iStyle, const TXNTextBoxOptionsData *iOptions) { return unimplemented; }
-OSStatus (TXNFlattenObjectToCFDataRef)(TXNObject iTXNObject, TXNDataType iTXNDataType, CFDataRef *oDataRef) { return unimplemented; }
 OSStatus (TXNGetAccessibilityHIObject)(TXNObject iTXNObject, HIObjectRef *oHIObjectRef) { return unimplemented; }
-OSStatus (TXNGetCountForActionType)(TXNObject iTXNObject, CFStringRef iActionTypeName, ItemCount *oCount) { return unimplemented; }
 OSStatus (TXNGetFontMenuHandle)(TXNFontMenuObject iTXNFontMenuObject, MenuRef *oFontMenuHandle) { return unimplemented; }
-void (TXNGrowWindow)(TXNObject iTXNObject, const EventRecord *iEvent) { HIToolboxPlaceholder(__func__); }
 OSStatus (TXNNewFontMenuObject)(MenuRef iFontMenuHandle, SInt16 iMenuID, SInt16 iStartHierMenuID, TXNFontMenuObject *oTXNFontMenuObject) { return unimplemented; }
 OSStatus (TXNPageSetup)(TXNObject iTXNObject) { return unimplemented; }
 OSStatus (TXNPrepareFontMenu)(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject) { return unimplemented; }
 OSStatus (TXNPrint)(TXNObject iTXNObject) { return unimplemented; }
-OSStatus (TXNReadFromCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFURLRef iFileURL, CFDictionaryRef *oDocumentAttributes) { return unimplemented; }
-OSStatus (TXNRevert)(TXNObject iTXNObject) { return unimplemented; }
 OSStatus (TXNSave)(TXNObject iTXNObject, TXNFileType iType, OSType iResType, TXNPermanentTextEncodingType iPermanentEncoding, const FSSpec *iFileSpecification, SInt16 iDataReference, SInt16 iResourceReference) { return unimplemented; }
-OSStatus (TXNSetActionNameMapper)(TXNObject iTXNObject, TXNActionNameMapperUPP iStringForKeyProc, const void *iUserData) { return unimplemented; }
-OSStatus (TXNSetContextualMenuSetup)(TXNObject iTXNObject, TXNContextualMenuSetupUPP iMenuSetupProc, const void *iUserData) { return unimplemented; }
-OSStatus (TXNSetDataFromCFURLRef)(TXNObject iTXNObject, CFURLRef iURL, TXNOffset iStartOffset, TXNOffset iEndOffset) { return unimplemented; }
 OSStatus (TXNSetDataFromFile)(TXNObject iTXNObject, SInt16 iFileRefNum, OSType iFileType, ByteCount iFileLength, TXNOffset iStartOffset, TXNOffset iEndOffset) { return unimplemented; }
 TXNVersionValue (TXNVersionInformation)(TXNFeatureBits *oFeatureFlags) { HIToolboxPlaceholder(__func__); }
 OSStatus (TXNWriteRangeToCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFDictionaryRef iDocumentAttributes, CFURLRef iFileURL) { return unimplemented; }
-void (TXNZoomWindow)(TXNObject iTXNObject, SInt16 iPart) { HIToolboxPlaceholder(__func__); }
 OSStatus (TrackWindowProxyFromExistingDrag)(WindowRef window, Point startPt, DragRef drag, RgnHandle inDragOutlineRgn) { return unimplemented; }
 OSErr (TranslateFile)(const FSSpec *sourceDocument, const FSSpec *destinationDocument, const FileTranslationSpec *howToTranslate) { return unimplemented; }
 OSErr (TranslateScrap)(GetScrapDataUPP sourceDataGetter, void *sourceDataGetterRefCon, ScrapType destinationFormat, Handle destinationData, short progressDialogID) { return unimplemented; }

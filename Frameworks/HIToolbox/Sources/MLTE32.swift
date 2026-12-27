@@ -49,6 +49,10 @@ private final class TextFrame {
     var eventTarget: OpaquePointer?
     var fontDefaults: [TXNMacOSPreferredFontDescription] = []
     let frameID: UInt32
+    /// The file the whole text last came from, which reverting reads again.
+    var source: CFURL?
+    var actionNames: (procedure: UnsafeRawPointer?, data: UnsafeRawPointer?)
+    var menuSetup: (procedure: UnsafeRawPointer?, data: UnsafeRawPointer?)
     /// The view the object is in, if one made it.
     var host: TextHost?
     var isHostDrawing = false
@@ -81,6 +85,9 @@ private let runIndexOutOfBounds: Int32 = -22007
 private let copyNotAllowedInEcho: Int32 = -22014
 private let dataTypeNotAllowed: Int32 = -22015
 private let operationNotAllowed: Int32 = -22020
+private let disabledFunctionality: Int32 = -22019
+private let fileNotFound: Int32 = -43
+private let dragNotAccepted: Int16 = -1857
 private let useCurrentSelection: UInt32 = 0xFFFF_FFFF
 private let textData: UInt32 = 0x5445_5854
 private let unicodeData: UInt32 = 0x7574_7874
@@ -733,6 +740,64 @@ public func txnClearActionChangeCount(_ object: HIToolboxHeaders.TXNObject?, _ o
     return noError
 }
 
+/// The name of the step undoing or redoing would act on. Only a group's
+/// name is known: the engine's own are constants without a value yet.
+private func name(_ step: TXNUndoStep?, _ output: UnsafeMutablePointer<UnsafeMutableRawPointer?>?) -> UInt8 {
+    output?.pointee = step?.name.flatMap(createString)
+    return step == nil ? 0 : 1
+}
+
+/// TXNCanUndoAction: whether the last step can be undone, and its group's
+/// name, which the caller releases.
+@c(TXNCanUndoAction)
+public func txnCanUndoAction(_ object: HIToolboxHeaders.TXNObject?, _ action: UnsafeMutablePointer<UnsafeMutableRawPointer?>?) -> UInt8 {
+    name(frame(object)?.document.undoableStep, action)
+}
+
+/// TXNCanRedoAction: whether the last undone step can be done again, and
+/// its group's name, which the caller releases.
+@c(TXNCanRedoAction)
+public func txnCanRedoAction(_ object: HIToolboxHeaders.TXNObject?, _ action: UnsafeMutablePointer<UnsafeMutableRawPointer?>?) -> UInt8 {
+    name(frame(object)?.document.redoableStep, action)
+}
+
+/// TXNGetCountForActionType: how often a named group was done.
+@c(TXNGetCountForActionType)
+public func txnGetCountForActionType(_ object: HIToolboxHeaders.TXNObject?, _ type: UnsafeRawPointer?,
+                                     _ count: UnsafeMutablePointer<UInt>?) -> Int32 {
+    guard let found = frame(object), let group = string(type), let count else { return parameterError }
+    count.pointee = UInt(found.document.count(ofGroup: group))
+    return noError
+}
+
+/// TXNClearCountForActionType: a named group's count back to none.
+@c(TXNClearCountForActionType)
+public func txnClearCountForActionType(_ object: HIToolboxHeaders.TXNObject?, _ type: UnsafeRawPointer?) -> Int32 {
+    guard let found = frame(object), let group = string(type) else { return parameterError }
+    found.document.clearCount(ofGroup: group)
+    return noError
+}
+
+/// TXNSetActionNameMapper: kept, but not called: the Undo and Redo items
+/// aren't updated by the object.
+@c(TXNSetActionNameMapper)
+public func txnSetActionNameMapper(_ object: HIToolboxHeaders.TXNObject?, _ procedure: UnsafeRawPointer?,
+                                   _ data: UnsafeRawPointer?) -> Int32 {
+    guard let found = frame(object) else { return parameterError }
+    found.actionNames = (procedure, data)
+    return noError
+}
+
+/// TXNSetContextualMenuSetup: kept, but not called: the object shows no
+/// contextual menu.
+@c(TXNSetContextualMenuSetup)
+public func txnSetContextualMenuSetup(_ object: HIToolboxHeaders.TXNObject?, _ procedure: UnsafeRawPointer?,
+                                      _ data: UnsafeRawPointer?) -> Int32 {
+    guard let found = frame(object) else { return parameterError }
+    found.menuSetup = (procedure, data)
+    return noError
+}
+
 // MARK: The clipboard
 
 private func clipboard() -> ScrapRef? {
@@ -917,6 +982,83 @@ public func txnSetData(_ object: HIToolboxHeaders.TXNObject?, _ type: UInt32, _ 
     relayout(found)
     draw(found)
     return noError
+}
+
+/// TXNFlattenObjectToCFDataRef: the whole text as 'utxt' or 'TEXT', in data
+/// the caller releases.
+@c(TXNFlattenObjectToCFDataRef)
+public func txnFlattenObjectToCFDataRef(_ object: HIToolboxHeaders.TXNObject?, _ type: UInt32,
+                                        _ output: UnsafeMutablePointer<UnsafeMutableRawPointer?>?) -> Int32 {
+    guard let output else { return parameterError }
+    output.pointee = nil
+    guard let found = frame(object) else { return parameterError }
+    guard let bytes = found.document.data(in: 0 ..< found.document.units.count, type: type) else { return dataTypeNotAllowed }
+    guard let data = CFDataCreate(nil, bytes, bytes.count) else { return -108 }
+    output.pointee = Unmanaged.passRetained(data).toOpaque()
+    return noError
+}
+
+/// A file's bytes, or nil if it can't be read.
+private func contents(of url: CFURL) -> [UInt8]? {
+    guard let stream = CFReadStreamCreateWithFile(nil, url), CFReadStreamOpen(stream) else { return nil }
+    defer { CFReadStreamClose(stream) }
+    var bytes: [UInt8] = [], part = [UInt8](repeating: 0, count: 4096)
+    while true {
+        let count = CFReadStreamRead(stream, &part, part.count)
+        guard count > 0 else { return count == 0 ? bytes : nil }
+        bytes += part.prefix(count)
+    }
+}
+
+/// A plain text file in place of a range. Rich text isn't understood, so a
+/// file of it is refused rather than shown as its source.
+private func read(_ object: HIToolboxHeaders.TXNObject?, _ url: CFURL, _ start: UInt32, _ end: UInt32) -> Int32 {
+    guard let found = frame(object), let chosen = range(found, start, end) else { return parameterError }
+    guard let bytes = contents(of: url) else { return fileNotFound }
+    guard !bytes.starts(with: Array("{\\rtf".utf8)) else { return dataTypeNotAllowed }
+    let isWhole = chosen == 0 ..< found.document.units.count
+    let status = bytes.withUnsafeBytes { txnSetData(object, textData, $0.baseAddress, UInt($0.count), start, end) }
+    if status == noError, isWhole { found.source = url }
+    return status
+}
+
+private func fileURL(_ address: UnsafeRawPointer?) -> CFURL? {
+    guard let address else { return nil }
+    let value = Unmanaged<CFTypeRef>.fromOpaque(address).takeUnretainedValue()
+    return CFGetTypeID(value) == CFURLGetTypeID() ? unsafeBitCast(value, to: CFURL.self) : nil
+}
+
+/// TXNSetDataFromCFURLRef: a text file in place of a range.
+@c(TXNSetDataFromCFURLRef)
+public func txnSetDataFromCFURLRef(_ object: HIToolboxHeaders.TXNObject?, _ url: UnsafeRawPointer?, _ start: UInt32,
+                                   _ end: UInt32) -> Int32 {
+    guard let url = fileURL(url) else { return parameterError }
+    return read(object, url, start, end)
+}
+
+/// TXNReadFromCFURL: a text file in place of a range; it has no document
+/// attributes. The options' keys have no value yet, so none are followed.
+@c(TXNReadFromCFURL)
+public func txnReadFromCFURL(_ object: HIToolboxHeaders.TXNObject?, _ start: UInt32, _ end: UInt32, _ options: UnsafeRawPointer?,
+                             _ url: UnsafeRawPointer?, _ attributes: UnsafeMutablePointer<UnsafeRawPointer?>?) -> Int32 {
+    attributes?.pointee = nil
+    guard let url = fileURL(url) else { return parameterError }
+    if let options {
+        let given = Unmanaged<CFTypeRef>.fromOpaque(options).takeUnretainedValue()
+        guard CFGetTypeID(given) == CFDictionaryGetTypeID() else { return parameterError }
+        guard CFDictionaryGetCount(unsafeBitCast(given, to: CFDictionary.self)) == 0 else { return disabledFunctionality }
+    }
+    return read(object, url, start, end)
+}
+
+/// TXNRevert: the file the whole text came from read again, or no text if
+/// it came from none.
+@c(TXNRevert)
+public func txnRevert(_ object: HIToolboxHeaders.TXNObject?) -> Int32 {
+    guard let found = frame(object) else { return parameterError }
+    let end = UInt32(found.document.units.count)
+    guard let source = found.source else { return txnSetData(object, textData, nil, 0, 0, end) }
+    return read(object, source, 0, end)
 }
 
 /// TXNEchoMode: a character drawn in place of each of the text's.
@@ -1281,6 +1423,38 @@ public func txnResizeFrame(_ object: HIToolboxHeaders.TXNObject?, _ width: UInt3
     setBounds(found, view: view, destination: box, update: true)
 }
 
+/// Changes the size of the object's window, and of the object with it if it
+/// fills the window.
+private func resizeWindow(_ object: HIToolboxHeaders.TXNObject?, _ change: (WindowRef) -> Void) {
+    guard let found = frame(object), let window = found.window else { return }
+    var bounds = HIToolboxHeaders.Rect()
+    getWindowPortBounds(window, &bounds)
+    guard found.document.view == rect(bounds) else { return }
+    change(window)
+    getWindowPortBounds(window, &bounds)
+    guard found.document.view != rect(bounds) else { return }
+    txnResizeFrame(object, UInt32(bounds.right - bounds.left), UInt32(bounds.bottom - bounds.top), found.frameID)
+}
+
+/// TXNGrowWindow: follows the mouse from the grow box, then gives the window
+/// that size. An object in part of its window leaves it alone.
+@c(TXNGrowWindow)
+public func txnGrowWindow(_ object: HIToolboxHeaders.TXNObject?, _ event: UnsafePointer<EventRecord>?) {
+    guard let event else { return }
+    resizeWindow(object) { window in
+        let size = growWindow(window, event.pointee.where, nil)
+        guard size != 0 else { return }
+        sizeWindow(window, Int16(truncatingIfNeeded: size), Int16(truncatingIfNeeded: size >> 16), 1)
+    }
+}
+
+/// TXNZoomWindow: the window to its other state, by FindWindow's part. An
+/// object in part of its window leaves it alone.
+@c(TXNZoomWindow)
+public func txnZoomWindow(_ object: HIToolboxHeaders.TXNObject?, _ part: Int16) {
+    resizeWindow(object) { zoomWindow($0, part, 0) }
+}
+
 /// TXNSetFrameBounds: the view and destination both a new rectangle.
 @c(TXNSetFrameBounds)
 public func txnSetFrameBounds(_ object: HIToolboxHeaders.TXNObject?, _ top: Int32, _ left: Int32, _ bottom: Int32, _ right: Int32,
@@ -1499,4 +1673,158 @@ func setTextErases(_ object: UInt, _ erases: Bool) { frames[object]?.erases = er
 func textSelection(_ object: UInt) -> Range<Int> { frames[object]?.document.selection ?? 0 ..< 0 }
 
 func textUnits(_ object: UInt) -> [UInt16] { frames[object]?.document.units ?? [] }
+// MARK: Drags
+
+/// The text of a drag's items, one after another, or nil if one has none.
+private func text(of drag: DragRef?) -> [UInt16]? {
+    var count: UInt16 = 0
+    guard countDragItems(drag, &count) == 0, count > 0 else { return nil }
+    var units: [UInt16] = []
+    for index in 1 ... count {
+        var item: DragItemRef?
+        guard getDragItemReferenceNumber(drag, index, &item) == 0 else { return nil }
+        let decoded = [unicodeData, textData].lazy.compactMap { type -> String? in
+            var size = 0
+            guard getFlavorDataSize(drag, item, type, &size) == 0 else { return nil }
+            var bytes = [UInt8](repeating: 0, count: max(size, 1))
+            guard bytes.withUnsafeMutableBytes({ getFlavorData(drag, item, type, $0.baseAddress, &size, 0) }) == 0 else { return nil }
+            return bytes.prefix(size).withUnsafeBytes { Document.decode($0, type: type) }
+        }.first
+        guard let decoded else { return nil }
+        units += Array(decoded.utf16)
+    }
+    return units
+}
+
+/// Whether every item of a drag has text, without asking for the text.
+private func hasText(_ drag: DragRef?) -> Bool {
+    var count: UInt16 = 0
+    guard countDragItems(drag, &count) == 0, count > 0 else { return false }
+    return (1 ... count).allSatisfy { index in
+        var item: DragItemRef?, flags: UInt32 = 0
+        guard getDragItemReferenceNumber(drag, index, &item) == 0 else { return false }
+        return getFlavorFlags(drag, item, unicodeData, &flags) == 0 || getFlavorFlags(drag, item, textData, &flags) == 0
+    }
+}
+
+/// The offset under a drag's mouse, or nil outside the view.
+private func dropOffset(_ found: TextFrame, _ drag: DragRef?) -> Int? {
+    var mouse = HIToolboxHeaders.Point()
+    guard getDragMouse(drag, &mouse, nil) == 0 else { return nil }
+    inPort(found) { GlobalToLocal(&mouse) }
+    let view = found.document.view
+    guard mouse.h >= view.left, mouse.h < view.right, mouse.v >= view.top, mouse.v < view.bottom else { return nil }
+    return offset(found, at: point(mouse))
+}
+
+/// TXNDragTracker: highlights the view while text that can be dropped is
+/// over it, and refuses a drag without text.
+@c(TXNDragTracker)
+public func txnDragTracker(_ object: HIToolboxHeaders.TXNObject?, _ frameID: UInt32, _ message: Int16, _ window: WindowRef?,
+                           _ drag: DragRef?, _ isOtherObject: UInt8) -> Int16 {
+    guard let found = frame(object) else { return Int16(parameterError) }
+    guard found.dragDisabled == 0, hasText(drag) else { return dragNotAccepted }
+    // Leaving the window or the handler, or over another part of the window.
+    guard message != 4, message != 5, dropOffset(found, drag) != nil else { return hideDragHilite(drag) }
+    guard message == 3 else { return 0 }
+    let region = NewRgn()
+    defer { DisposeRgn(region) }
+    var view = rect(found.document.view)
+    RectRgn(region, &view)
+    return showDragHilite(drag, region, 1)
+}
+
+/// TXNDragReceiver: the drag's text put where the mouse is, as one step to
+/// undo.
+@c(TXNDragReceiver)
+public func txnDragReceiver(_ object: HIToolboxHeaders.TXNObject?, _ frameID: UInt32, _ window: WindowRef?, _ drag: DragRef?,
+                            _ isOtherObject: UInt8) -> Int16 {
+    guard let found = frame(object) else { return Int16(parameterError) }
+    guard found.dragDisabled == 0, let place = dropOffset(found, drag), let units = text(of: drag) else { return dragNotAccepted }
+    let before = found.document.selection
+    found.document.choose(place ..< place)
+    guard found.document.type(units, action: .drop) else {
+        found.document.choose(before)
+        return dragNotAccepted
+    }
+    changed(found)
+    return 0
+}
+
+// MARK: Text boxes
+
+/// Text in the current port's font: broken to the box unless told not to,
+/// flush left unless told how. A given style can't be read here, so the
+/// port's font is used for it too. Turned text and text in a CGContext are
+/// refused.
+private func drawTextBox(_ text: String, _ box: UnsafeMutablePointer<HIToolboxHeaders.Rect>?,
+                         _ options: UnsafePointer<TXNTextBoxOptionsData>?) -> Int32 {
+    guard let box else { return parameterError }
+    let tags = options?.pointee.optionTags ?? 0
+    guard tags & 0b1001_1000 == 0 else { return disabledFunctionality }
+    var area = box.pointee
+    var info = FontInfo(ascent: 9, descent: 2, widMax: 0, leading: 0)
+    GetFontInfo(&info)
+    func bytes(_ text: String) -> [UInt8] { Document.romanBytes(Array(text.utf16)) }
+    let flushness = tags & 1 != 0 ? Double(options?.pointee.flushness ?? 0) / Double(1 << 30) : 0
+    let laid = TextBox(text, width: Int(area.right) - Int(area.left), wraps: tags & 0x200 == 0, flushness: flushness,
+                       lineHeight: Int(info.ascent) + Int(info.descent) + Int(info.leading)) { line in
+        let line = bytes(line)
+        return line.withUnsafeBytes { Double(TextWidth($0.baseAddress, 0, Int16(clamping: line.count))) }
+    }
+    if tags & 0x40 == 0 {
+        let clip = NewRgn(), inside = NewRgn()
+        GetClip(clip)
+        RectRgn(inside, &area)
+        SectRgn(clip, inside, inside)
+        SetClip(inside)
+        for line in laid.lines {
+            let shown = bytes(line.text)
+            guard !shown.isEmpty else { continue }
+            MoveTo(Int16(clamping: Int(area.left) + line.left), Int16(clamping: Int(area.top) + line.top + Int(info.ascent)))
+            shown.withUnsafeBytes { DrawText($0.baseAddress, 0, Int16(clamping: shown.count)) }
+        }
+        SetClip(clip)
+        DisposeRgn(clip)
+        DisposeRgn(inside)
+    }
+    if tags & 0x20 == 0 {
+        area.left = Int16(clamping: Int(area.left) + laid.left)
+        area.right = Int16(clamping: Int(area.left) + laid.width)
+        area.bottom = Int16(clamping: Int(area.top) + laid.height)
+        box.pointee = area
+    }
+    return noError
+}
+
+/// TXNDrawUnicodeTextBox: UTF-16 text drawn once in a rectangle, which
+/// becomes the smallest around the text.
+@c(TXNDrawUnicodeTextBox)
+public func txnDrawUnicodeTextBox(_ text: UnsafePointer<UInt16>?, _ count: UInt, _ box: UnsafeMutablePointer<HIToolboxHeaders.Rect>?,
+                                  _ style: OpaquePointer?, _ options: UnsafePointer<TXNTextBoxOptionsData>?) -> Int32 {
+    guard let text else { return parameterError }
+    return drawTextBox(String(decoding: UnsafeBufferPointer(start: text, count: Int(count)), as: UTF16.self), box, options)
+}
+
+/// TXNDrawCFStringTextBox: a string drawn once in a rectangle, which
+/// becomes the smallest around the text.
+@c(TXNDrawCFStringTextBox)
+public func txnDrawCFStringTextBox(_ source: UnsafeRawPointer?, _ box: UnsafeMutablePointer<HIToolboxHeaders.Rect>?,
+                                   _ style: OpaquePointer?, _ options: UnsafePointer<TXNTextBoxOptionsData>?) -> Int32 {
+    guard let text = string(source) else { return parameterError }
+    return drawTextBox(text, box, options)
+}
+
+/// GetTextAndEncodingFromCFString: a string's first run of Mac OS Roman
+/// text, as much as there is room for.
+@c(GetTextAndEncodingFromCFString)
+public func getTextAndEncodingFromCFString(_ source: UnsafeRawPointer?, _ output: UnsafeMutablePointer<UInt8>?, _ room: UInt,
+                                           _ length: UnsafeMutablePointer<UInt>?, _ encoding: UnsafeMutablePointer<UInt32>?) -> Int32 {
+    guard let text = string(source), let output else { return parameterError }
+    let bytes = SingleEncodingText.roman(text).prefix(Int(clamping: room))
+    for (index, byte) in bytes.enumerated() { output[index] = byte }
+    length?.pointee = UInt(bytes.count)
+    encoding?.pointee = 0
+    return noError
+}
 #endif
