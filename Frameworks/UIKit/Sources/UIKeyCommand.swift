@@ -39,6 +39,7 @@ extension UIKeyCommand {
     /// Gives a new key command its values.
     @objc(_compatConfigureWithTitle:image:action:input:modifierFlags:propertyList:alternates:)
     func _compatConfigure(title: String, image: UIImage?, action: Selector, input: String, modifierFlags: UIKeyModifierFlags, propertyList: Any?, alternates: [UICommandAlternate]) {
+        CommandRecord.check(alternates)
         elementRecord.title = title
         elementRecord.image = image
         commandRecord.action = action
