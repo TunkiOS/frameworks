@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 178 functions declared in the current SDK: those returning `OSStatus`
+- 174 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,604 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,608 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -965,8 +965,16 @@ interface hands out for them. Written:
   here; pasting stops at an item's 255 characters. A dialog with no
   focused edit text does nothing.
 
+Standard sheets (`CreateStandardSheet`, `CloseStandardSheet`) are standard
+alerts in a sheet window. Their buttons are commands: one closes the sheet and
+is sent on to the program's target. Return, Enter, Escape and Command-period
+work as in an alert. The help button isn't made, and nothing is animated.
+`AutoSizeDialog` never makes anything shorter; sheets and
+`CreateStandardAlert`'s alerts are sized the same way. `SetDialogFont` is for
+the text items of later dialogs, not for their controls' titles.
+
 Not yet written: alert sounds (there is no `SysBeep`) and the alert kinds'
-icons; `SetDialogFont`;
+icons;
 `InsertDialogItem` and `RemoveDialogItems`; icons and pictures.
 
 ### Appearance Manager
