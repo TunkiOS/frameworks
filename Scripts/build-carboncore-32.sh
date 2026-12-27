@@ -2,9 +2,9 @@
 # Builds CarbonCore as a 32-bit Linux library, for i386 or ppc: SwiftPM
 # builds CarbonCorePrivate as libCarbonCorePrivate.so over the
 # libGraphiteToolbox.so that Scripts/build-hitoolbox-32-swift.sh builds, and
-# the CarbonCore target's Swift exports, whose objects are linked with the
-# placeholders of Frameworks/CarbonCore/Sources32/Placeholders.c into
-# libCarbonCore.so beside them.
+# the CarbonCore target's Swift exports, whose objects are linked with those of
+# the C sources in Frameworks/CarbonCore/Sources32, the placeholders among
+# them, into libCarbonCore.so beside them.
 #
 # Usage: Scripts/build-carboncore-32.sh i386|ppc [build directory]
 #
@@ -39,14 +39,16 @@ products=$(swift build "$@" --show-bin-path)
 swiftc=${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}swiftc
 clang=${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}clang
 
-# shellcheck disable=SC2086
-"$clang" -target "$triple" --sysroot="$sysroot" -std=gnu11 -O2 -fPIC $flags \
-    -c "$root/Frameworks/CarbonCore/Sources32/Placeholders.c" -o "$out/CarbonCorePlaceholders32.o"
+for source in "$root"/Frameworks/CarbonCore/Sources32/*.c; do
+    # shellcheck disable=SC2086
+    "$clang" -target "$triple" --sysroot="$sysroot" -std=gnu11 -O2 -fPIC $flags \
+        -c "$source" -o "$out/CarbonCore32-$(basename "$source" .c).o"
+done
 objects=$(find "$products/CarbonCore.build" -name '*.o' | sort)
 cp "$products/libCarbonCorePrivate.so" "$out/"
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
-    -emit-library -module-name CarbonCore -o "$out/libCarbonCore.so" $objects "$out/CarbonCorePlaceholders32.o" \
+    -emit-library -module-name CarbonCore -o "$out/libCarbonCore.so" $objects "$out"/CarbonCore32-*.o \
     -L "$out" -lCarbonCorePrivate -lGraphiteToolbox -lFoundation -latomic \
     -Xlinker -soname -Xlinker libCarbonCore.so -Xlinker -rpath -Xlinker '$ORIGIN'
 
