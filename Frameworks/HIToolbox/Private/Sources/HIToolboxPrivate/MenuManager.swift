@@ -55,6 +55,8 @@ public final class MenuModel {
     /// SetMenuItemData.
     public var refCon: UInt = 0
     public var ownProperties: [MenuPropertyKey: MenuProperty] = [:]
+    /// Whether CreateStandardWindowMenu made it, so that it lists windows.
+    public var isWindowMenu = false
     /// SetMenuTitleIcon's icon and its kind.
     public var titleIcon: (type: UInt32, icon: UInt) = (0, 0)
     /// SetMenuDefinition's definition: its kind and procedure, (0, 0) for
@@ -283,6 +285,13 @@ public final class MenuList {
         lock.lock()
         defer { lock.unlock() }
         return models[address]
+    }
+
+    /// The menus CreateStandardWindowMenu made.
+    public var windowMenus: [MenuModel] {
+        lock.lock()
+        defer { lock.unlock() }
+        return models.values.filter(\.isWindowMenu)
     }
 
     /// The menu whose Graphite menu this is.
