@@ -4,7 +4,7 @@ import UIKit
 // What becomes of the items dropped on a text view or field: whether text keeps its attributes, and what the paste
 // delegate is asked and does. What is expected is what Mac Catalyst 27.0 does when the public delegate methods of the
 // drop interaction its views and fields answer are called with sessions of our own; this file passes against it as
-// well as ours.
+// well as ours, but for runTextPasteWithoutDataTests.
 
 private let menlo = UIFont(name: "Menlo-Regular", size: 14) ?? UIFont.systemFont(ofSize: 14)
 private let courier = UIFont(name: "Courier", size: 20) ?? UIFont.systemFont(ofSize: 20)
@@ -19,6 +19,12 @@ private final class ItemDrop: NSObject, UIDropSession {
         items.first?.localObject = local
         self.place = place
     }
+    init(items: [UIDragItem], at place: CGPoint) {
+        self.items = items
+        self.place = place
+    }
+    /// The header says an item has one, but an item made with init has none.
+    private func provider(of item: UIDragItem) -> NSItemProvider? { item.value(forKey: "itemProvider") as? NSItemProvider }
     let progress = Progress(totalUnitCount: 1)
     var progressIndicatorStyle = UIDropSessionProgressIndicatorStyle.none
     var localDragSession: (any UIDragSession)? { nil }
@@ -26,9 +32,9 @@ private final class ItemDrop: NSObject, UIDropSession {
     var isRestrictedToDraggingApplication: Bool { false }
     func location(in view: UIView) -> CGPoint { view.convert(place, from: nil) }
     func hasItemsConforming(toTypeIdentifiers typeIdentifiers: [String]) -> Bool {
-        items.contains { item in typeIdentifiers.contains { item.itemProvider.hasItemConformingToTypeIdentifier($0) } }
+        items.contains { item in typeIdentifiers.contains { provider(of: item)?.hasItemConformingToTypeIdentifier($0) == true } }
     }
-    func canLoadObjects(ofClass aClass: any NSItemProviderReading.Type) -> Bool { items.contains { $0.itemProvider.canLoadObject(ofClass: aClass) } }
+    func canLoadObjects(ofClass aClass: any NSItemProviderReading.Type) -> Bool { items.contains { provider(of: $0)?.canLoadObject(ofClass: aClass) == true } }
     func loadObjects(ofClass aClass: any NSItemProviderReading.Type, completion: @escaping ([any NSItemProviderReading]) -> Void) -> Progress { progress }
 }
 
@@ -68,9 +74,13 @@ private final class Changes: NSObject, UITextViewDelegate {
 
 /// Drops objects at the fourth edge between a text's characters.
 @MainActor private func drop(_ objects: [any NSItemProviderWriting], local: Any? = nil, on text: UIView & UITextInput & UITextDroppable) -> Bool? {
+    drop({ ItemDrop(objects, local: local, at: $0) }, on: text)
+}
+
+@MainActor private func drop(_ makeSession: (CGPoint) -> ItemDrop, on text: UIView & UITextInput & UITextDroppable) -> Bool? {
     guard let interaction = text.textDropInteraction, let delegate = interaction.delegate, let position = text.position(from: text.beginningOfDocument, offset: 3) else { return nil }
     let bar = text.caretRect(for: position)
-    let session = ItemDrop(objects, local: local, at: text.convert(CGPoint(x: bar.midX, y: bar.midY), to: nil))
+    let session = makeSession(text.convert(CGPoint(x: bar.midX, y: bar.midY), to: nil))
     let takes = delegate.dropInteraction?(interaction, canHandle: session)
     delegate.dropInteraction?(interaction, sessionDidEnter: session)
     _ = delegate.dropInteraction?(interaction, sessionDidUpdate: session)
@@ -188,4 +198,40 @@ private final class Changes: NSObject, UITextViewDelegate {
         _ = drop([rich], on: field)
         check(field.text == expected && field.attributedText?.attribute(.font, at: 3, effectiveRange: nil) as? UIFont == menlo, "a field with \(name) takes the letters: \(String(describing: field.attributedText))")
     }
+    runTextPasteWithoutDataTests()
+}
+
+/// Items made with `init`, which have no provider. The system's text raises for a drop with one, so what is expected here is
+/// this UIKit's own: the item gives no text but its local object's, and the others give theirs.
+@MainActor private func runTextPasteWithoutDataTests() {
+    func empty(_ local: Any? = nil) -> UIDragItem {
+        let item = plainlyMade(UIDragItem.self)
+        item.localObject = local
+        return item
+    }
+    func letters(_ text: String) -> UIDragItem { UIDragItem(itemProvider: NSItemProvider(object: text as NSString)) }
+    let drops: [(String, [UIDragItem], Bool, String)] = [
+        ("an item without data", [empty()], false, "one two"), ("one before text", [empty(), letters("X")], true, "oneX two"), ("one after text", [letters("X"), empty()], true, "oneX two"),
+        ("one between texts", [letters("X"), empty(), letters("Y")], true, "oneX Y two"), ("one with a string as its local object", [empty("LOCAL"), letters("X")], true, "oneLOCAL X two"),
+        ("a string as a local object alone", [empty("LOCAL")], false, "one two"),
+    ]
+    for (name, items, taken, expected) in drops {
+        for types in [nil, ["public.utf8-plain-text"]] {
+            let view = makeView(keepsAttributes: false), field = UITextField(frame: CGRect(x: 0, y: 0, width: 300, height: 40))
+            field.text = "one two"
+            field.layoutIfNeeded()
+            for text in [view, field] as [UIView & UITextInput & UITextDroppable] {
+                text.pasteConfiguration = types.map { UIPasteConfiguration(acceptableTypeIdentifiers: $0) }
+                let takes = drop({ ItemDrop(items: items, at: $0) }, on: text)
+                let made = text.textRange(from: text.beginningOfDocument, to: text.endOfDocument).flatMap { text.text(in: $0) }
+                // Only a drop the text says it takes is carried out by a drag.
+                check(takes == taken && (!taken || made == expected), "\(name) dropped on a \(type(of: text)): \(String(describing: takes)) \(made ?? "")")
+            }
+        }
+    }
+    let asked = Transformer()
+    var provided: [Int] = []
+    asked.transform = { provided.append($0.itemProvider.registeredTypeIdentifiers.count); $0.setDefaultResult() }
+    _ = drop({ ItemDrop(items: [empty(), letters("X")], at: $0) }, on: makeView(keepsAttributes: false, asked))
+    check(provided.count == 2 && provided[0] == 0 && provided[1] > 0, "the paste delegate gets a provider of nothing for it: \(provided)")
 }
