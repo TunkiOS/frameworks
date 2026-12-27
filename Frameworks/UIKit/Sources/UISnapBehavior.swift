@@ -13,6 +13,15 @@ extension UISnapBehavior {
         behaviorRecord.items = [item]
     }
 
+    /// Raises: a snap needs an item.
+    ///
+    /// QUIRK: the exception is NSInvalidArgumentException, where most
+    /// classes raise NSInternalInconsistencyException; observed on Mac
+    /// Catalyst 27.0, pinned by runRefusedInitTests.
+    @objc override init() {
+        refuseInit(Self.self, "Give it an item and a point with init(item:snapTo:).", .invalidArgumentException)
+    }
+
     /// The point.
     @objc var snapPoint: CGPoint {
         get { snapRecord.point }
@@ -23,6 +32,12 @@ extension UISnapBehavior {
     @objc var damping: CGFloat {
         get { snapRecord.damping }
         set { snapRecord.damping = newValue; changed() }
+    }
+
+    /// QUIRK: the item and the point follow the brackets; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeDynamicsTests.
+    @objc public override var description: String {
+        "\(namedAddress) \(behaviorRecord.items.map { "\($0)" }.joined()) <--> \(__NSStringFromCGPoint(snapRecord.point))"
     }
 
     /// The pull for one step.
