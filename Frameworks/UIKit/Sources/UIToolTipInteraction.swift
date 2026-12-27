@@ -57,13 +57,22 @@ extension UIToolTipInteraction {
 
 @objc @implementation
 extension UIToolTipConfiguration {
-    @nonobjc final var text = ""
+    @nonobjc final var text: String?
     @nonobjc final var rect = CGRect.null
 
     /// The configuration the factories return.
     @objc(initWithCompatToolTip:sourceRect:) init(compatToolTip toolTip: String, sourceRect: CGRect) {
         text = toolTip
         rect = sourceRect
+        super.init()
+    }
+
+    /// A configuration that shows nothing.
+    ///
+    /// QUIRK: its tip is nil, though the property is not declared so, and its area zero rather than null; observed on
+    /// Mac Catalyst 27.0, pinned by runMadeInteractionTests.
+    @objc override init() {
+        rect = .zero
         super.init()
     }
 
@@ -78,7 +87,7 @@ extension UIToolTipConfiguration {
     }
 
     /// The text.
-    @objc var toolTip: String { text }
+    @objc var toolTip: String! { text }
     /// The area.
     @objc(sourceRect) var __sourceRect: CGRect { rect }
 }
