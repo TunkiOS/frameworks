@@ -3,6 +3,7 @@
 #ifndef _SYSROOT_NET_IF_H
 #define _SYSROOT_NET_IF_H
 
+#include <net/if_var.h>
 #include <sys/socket.h>
 #include <sys/types.h>
 
