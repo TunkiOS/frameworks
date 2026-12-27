@@ -38,7 +38,16 @@ public struct PrintSettings: Equatable, Sendable {
         public static let orientation = "UIPrintInfoOrientationKey"
         public static let duplex = "UIPrintInfoDuplexKey"
         public static let pagesAcross = "UIPrintInfoNUpRowsColumnsKey"
+        public static let copies = "UIPrintInfoCopiesKey"
     }
+
+    /// What an archived setting is.
+    public enum ArchivedType: Sendable { case text, number }
+
+    /// The settings an archive is read for.
+    public static let archivedKeys: [(key: String, type: ArchivedType)] = [
+        (Key.printerID, .text), (Key.jobName, .text), (Key.outputType, .number), (Key.orientation, .number), (Key.duplex, .number),
+    ]
 
     /// The settings as a dictionary. A setting still at its default value is left out, but for the job name and
     /// the one-up page layout.
