@@ -20,6 +20,7 @@ func runMenuElementTests() {
         MainActor.assumeIsolated { testTabBarUpdates() }
         MainActor.assumeIsolated { testSidebarDefaults() }
         MainActor.assumeIsolated { testMainMenuSystem() }
+        MainActor.assumeIsolated { testStandardMenuChoices() }
     }
     MainActor.assumeIsolated { testActionExtras() }
     if #available(iOS 26.0, macCatalyst 26.0, *) { MainActor.assumeIsolated { testBarItemArchiving() } }
@@ -216,6 +217,51 @@ func testBarMinimizationValue() {
     check(calls == 0, "the build handler is not called when set")
     check(UIContextMenuSystem.shared === UIContextMenuSystem.shared && UIContextMenuSystem.shared === (UIMenuSystem.context as AnyObject),
           "the context menu system is the context system")
+}
+
+/// The commands and groups a menu bar starts with for a configuration, as observed on Mac Catalyst 27.0.
+@available(iOS 26.0, macCatalyst 26.0, *)
+@MainActor func testStandardMenuChoices() {
+    let system = UIMainMenuSystem.shared
+    func started(_ set: (UIMainMenuSystem.Configuration) -> Void) -> Set<String> {
+        let configuration = UIMainMenuSystem.Configuration()
+        set(configuration)
+        var found: Set<String> = []
+        func look(_ menu: UIMenu) {
+            found.insert(menu.identifier.rawValue)
+            for child in menu.children { if let menu = child as? UIMenu { look(menu) } else { found.insert(child.title) } }
+        }
+        system.setBuildConfiguration(configuration) { if let root = $0.menu(for: .root) { look(root) } }
+        _ = UIMenuSystem.main._compatRootMenu
+        return found
+    }
+    let all = started { _ in }
+    check(all.isSuperset(of: ["New Window", "Duplicate", "Print…", "Find…", "Find & Replace", "Show Toolbar", "Show Sidebar", "Show Inspector", UIMenu.Identifier.format.rawValue]),
+          "every standard group is there by itself: \(all)")
+    func gone(_ set: (UIMainMenuSystem.Configuration) -> Void) -> Set<String> { all.subtracting(started(set)) }
+    check(gone { $0.newScenePreference = .removed } == ["New Window"], "a new window is not offered, its group stays")
+    check(gone { $0.documentPreference = .removed } == ["Duplicate", "Move", "Rename…", "Export As…"], "nor a document's commands")
+    check(gone { $0.printingPreference = .removed } == ["Print…"], "nor printing")
+    check(gone { $0.toolbarPreference = .removed } == ["Show Toolbar", "Customize Toolbar…"], "nor the toolbar's")
+    check(gone { $0.sidebarPreference = .removed } == ["Show Sidebar"], "nor the sidebar's")
+    check(gone { $0.inspectorPreference = .removed } == ["Show Inspector"], "nor the inspector's")
+    check(gone { $0.textFormattingPreference = .removed }.contains(UIMenu.Identifier.format.rawValue), "the Format menu goes as a whole")
+    let find: Set<String> = [UIMenu.Identifier.findPanel.rawValue, "Find…", "Find & Replace", "Find Next", "Find Previous", "Use Selection for Find"]
+    check(gone { $0.findingPreference = .removed } == find, "the panel group goes with finding")
+    check(gone { $0.findingConfiguration.style = .nonEditableText } == ["Find & Replace"], "text that is only read has no replacing")
+    check(gone { $0.findingConfiguration.style = .editableText }.isEmpty, "text that is edited has it")
+    let search = started { $0.findingConfiguration.style = .search }
+    check(all.subtracting(search) == find && search.contains("Search"), "a search is one command")
+    check(gone { $0.printingPreference = .included }.isEmpty, "included is as automatic")
+
+    let one = UIMainMenuSystem.Configuration()
+    one.printingPreference = .removed
+    one.findingConfiguration.style = .search
+    let copy = one.copy() as! UIMainMenuSystem.Configuration
+    check(copy !== one && copy == one && copy.findingConfiguration !== one.findingConfiguration && copy.findingConfiguration.style == .search,
+          "a copy is equal, with a finding configuration of its own")
+    check(copy != UIMainMenuSystem.Configuration(), "and not equal to another")
+    system.setBuildConfiguration(UIMainMenuSystem.Configuration(), buildHandler: nil)
 }
 
 @MainActor func testActionExtras() {
