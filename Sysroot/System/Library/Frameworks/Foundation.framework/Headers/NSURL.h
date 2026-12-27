@@ -63,6 +63,7 @@ FOUNDATION_EXPORT const NSURLResourceKey NSURLTotalFileAllocatedSizeKey;
 /* Pictures of the file, by size. */
 typedef NSString *NSURLThumbnailDictionaryItem NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(URLThumbnailDictionaryItem);
 FOUNDATION_EXPORT const NSURLResourceKey NSURLThumbnailDictionaryKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLThumbnailKey;
 FOUNDATION_EXPORT const NSURLThumbnailDictionaryItem NSThumbnail1024x1024SizeKey;
 
 /* A file kept in iCloud: whether it is, how its copies stand, */
@@ -99,6 +100,90 @@ FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeIdentifierKey;
 FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeTotalCapacityKey;
 FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeAvailableCapacityKey;
 FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeAvailableCapacityForImportantUsageKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeLocalizedFormatDescriptionKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeResourceCountKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsPersistentIDsKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsSymbolicLinksKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsHardLinksKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsJournalingKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeIsJournalingKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsSparseFilesKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsZeroRunsKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsCaseSensitiveNamesKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsCasePreservedNamesKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsRootDirectoryDatesKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsVolumeSizesKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsRenamingKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsAdvisoryFileLockingKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsExtendedSecurityKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeIsBrowsableKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeMaximumFileSizeKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeIsEjectableKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeIsRemovableKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeIsInternalKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeIsAutomountedKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeIsLocalKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeIsReadOnlyKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeCreationDateKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeURLForRemountingKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeUUIDStringKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeLocalizedNameKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeIsEncryptedKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeIsRootFileSystemKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsCompressionKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsFileCloningKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsSwapRenamingKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsExclusiveRenamingKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsImmutableFilesKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsAccessPermissionsKey;
+API_AVAILABLE_BEGIN(macos(11.0))
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSupportsFileProtectionKey;
+API_AVAILABLE_END
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeAvailableCapacityForOpportunisticUsageKey;
+API_AVAILABLE_BEGIN(macos(13.3))
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeTypeNameKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeSubtypeKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLVolumeMountFromLocationKey;
+API_AVAILABLE_END
+
+/* More about the file itself, and about a copy of it that a service keeps. */
+FOUNDATION_EXPORT const NSURLResourceKey NSURLKeysOfUnsetValuesKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLApplicationIsScriptableKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLLocalizedTypeDescriptionKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLLabelNumberKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLLabelColorKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLLocalizedLabelKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLEffectiveIconKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLCustomIconKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLPreferredIOBlockSizeKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLFileSecurityKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLTagNamesKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLIsMountTriggerKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLGenerationIdentifierKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLDocumentIdentifierKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLQuarantinePropertiesKey;
+API_AVAILABLE_BEGIN(macos(13.3))
+FOUNDATION_EXPORT const NSURLResourceKey NSURLFileIdentifierKey;
+API_AVAILABLE_END
+API_AVAILABLE_BEGIN(macos(11.0))
+FOUNDATION_EXPORT const NSURLResourceKey NSURLMayShareFileContentKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLMayHaveExtendedAttributesKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLIsPurgeableKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLIsSparseKey;
+API_AVAILABLE_END
+FOUNDATION_EXPORT const NSURLResourceKey NSURLFileProtectionKey;
+API_AVAILABLE_BEGIN(macos(14.0))
+FOUNDATION_EXPORT const NSURLResourceKey NSURLDirectoryEntryCountKey;
+API_AVAILABLE_END
+FOUNDATION_EXPORT const NSURLResourceKey NSURLUbiquitousItemDownloadRequestedKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLUbiquitousItemContainerDisplayNameKey;
+API_AVAILABLE_BEGIN(macos(11.3))
+FOUNDATION_EXPORT const NSURLResourceKey NSURLUbiquitousItemIsExcludedFromSyncKey;
+API_AVAILABLE_END
+API_AVAILABLE_BEGIN(macos(26.0))
+FOUNDATION_EXPORT const NSURLResourceKey NSURLUbiquitousItemSupportedSyncControlsKey;
+FOUNDATION_EXPORT const NSURLResourceKey NSURLUbiquitousItemIsSyncPausedKey;
+API_AVAILABLE_END
 
 /* A bookmark finds its file again after it has moved. How one is made, */
 typedef NS_OPTIONS(NSUInteger, NSURLBookmarkCreationOptions) {
@@ -116,6 +201,9 @@ typedef NS_OPTIONS(NSUInteger, NSURLBookmarkResolutionOptions) {
     NSURLBookmarkResolutionWithSecurityScope = 1UL << 10,
     NSURLBookmarkResolutionWithoutImplicitStartAccessing = 1UL << 15
 } NS_SWIFT_NAME(NSURL.BookmarkResolutionOptions);
+
+/* Options of writing one to a file: there are none, and zero says so. */
+typedef NSUInteger NSURLBookmarkFileCreationOptions NS_SWIFT_NAME(NSURL.BookmarkFileCreationOptions);
 
 FOUNDATION_EXPORT NS_SWIFT_SENDABLE __attribute__((__swift_bridge__("URL")))
 @interface NSURL : NSObject <NSSecureCoding, NSCopying>
@@ -207,6 +295,12 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE __attribute__((__swift_bridge__("URL")))
                                  bookmarkDataIsStale:(BOOL *_Nullable)stale
                                                error:(NSError **)error
     NS_SWIFT_NAME(init(resolvingBookmarkData:options:relativeTo:bookmarkDataIsStale:));
+/* A file can hold a bookmark, as an alias does. */
++ (nullable NSData *)bookmarkDataWithContentsOfURL:(NSURL *)file error:(NSError **)error;
++ (BOOL)writeBookmarkData:(NSData *)bookmark
+                    toURL:(NSURL *)file
+                  options:(NSURLBookmarkFileCreationOptions)options
+                    error:(NSError **)error;
 + (nullable instancetype)URLByResolvingBookmarkData:(NSData *)bookmark
                                             options:(NSURLBookmarkResolutionOptions)options
                                       relativeToURL:(nullable NSURL *)base
