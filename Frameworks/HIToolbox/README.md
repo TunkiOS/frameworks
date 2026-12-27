@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 326 functions declared in the current SDK: those returning `OSStatus`
+- 206 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,456 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,576 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -624,6 +624,14 @@ commands work, and a program can register its own class of item. No toolbar is
 drawn in its window, so its items can't be clicked, and there is no
 configuration sheet. A toolbar that saves its configuration doesn't, as the
 format of its preferences isn't documented.
+`Sources/DataBrowsers32.swift`, `Sources/DataBrowserViews32.swift` and
+`Sources/DataBrowserItemData32.swift` have the data browser: items, containers,
+columns, sorting, the selection, editing by calls and the user's arrangement.
+It isn't drawn yet and takes no clicks or keys, and the custom, drag, menu and
+help callbacks are kept but not called. The spaces in its cells
+(`DataBrowserGetMetric`), and result codes the documentation doesn't name, are
+our own choices, and so is what is in `GetDataBrowserUserState`'s dictionary: one
+from Mac OS X isn't understood. The two accessibility calls aren't written.
 A view starts from a control the Control Manager made. A compositing window's
 close, zoom and other title bar buttons aren't views. In any other
 window, controls made before there is a root control are in no view.
