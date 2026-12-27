@@ -226,6 +226,14 @@ public final class ControlModel {
         if let custom {
             return Int16(truncatingIfNeeded: custom.tell(ControlDefinitionMessage.test, ControlDefinitionMessage.parameter(point)))
         }
+        return standardPart(at: point)
+    }
+
+    /// The part of a standard control at a point, whether or not it can be
+    /// worked.
+    func standardPart(at point: Point) -> Int16 {
+        // kControlDataBrowserPart.
+        if dataBrowser != nil { return control.bounds.contains(point) ? 24 : 0 }
         return control.hitTest(point).rawValue
     }
 
@@ -363,12 +371,12 @@ public final class ControlRegistry {
     /// order, so an embedded control comes before its container. Each is
     /// asked through `part(at:)`, so a user pane's own hit testing counts;
     /// one with no part there (a frame, text, a pane's empty place) lets
-    /// the search go on behind it. A list box answers for its list's
-    /// scroll bars.
+    /// the search go on behind it. A list box or a data browser answers for
+    /// its scroll bars.
     public func find(at point: Point, in window: UInt) -> (model: ControlModel, part: Int16)? {
         for candidate in drawingOrder(of: window).reversed() {
             let control = candidate.control
-            guard !candidate.isInsideListBox, control.isVisibleInHierarchy, control.bounds.contains(point) else { continue }
+            guard !candidate.isInsideList, control.isVisibleInHierarchy, control.bounds.contains(point) else { continue }
             guard control.isActiveInHierarchy, control.isEnabled else { return nil }
             let part = candidate.part(at: point)
             if part != 0 { return (candidate, part) }
@@ -384,8 +392,8 @@ public final class ControlRegistry {
         let root = lists[window]?.root
         for candidate in drawingOrder(of: window).reversed() {
             let control = candidate.control
-            guard control !== root, !candidate.isInsideListBox, control.isVisibleInHierarchy, control.bounds.contains(point) else { continue }
-            let part = control.kind == .userPane || candidate.custom != nil ? candidate.part(at: point) : control.hitTest(point).rawValue
+            guard control !== root, !candidate.isInsideList, control.isVisibleInHierarchy, control.bounds.contains(point) else { continue }
+            let part = control.kind == .userPane || candidate.custom != nil ? candidate.part(at: point) : candidate.standardPart(at: point)
             return (candidate, part)
         }
         return nil
@@ -571,7 +579,7 @@ public extension ControlModel {
         if control.kind == .scrollBar || control.kind == .slider { bits |= 1 << 10 }
         if control.kind == .radioButton { bits |= 1 << 11 }
         if control.scrollsItself { bits |= 1 << 3 }
-        if control.isEditText || control.isEditableClock || control.isListBox { bits |= 1 << 2 | 1 << 8 }
+        if control.isEditText || control.isEditableClock || control.isListBox || dataBrowser != nil { bits |= 1 << 2 | 1 << 8 }
         return bits
     }
 
