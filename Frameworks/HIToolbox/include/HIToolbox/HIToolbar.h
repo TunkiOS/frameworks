@@ -319,6 +319,139 @@ enum {
 /// The HIObject class identifier of the HI toolbar item.
 #define kHIToolbarItemClassID CFSTR ("com.apple.hitoolbaritem")
 
+#if !__LP64__
+
+/// Makes a toolbar, which windows can share. It needs an identifier.
+extern OSStatus HIToolbarCreate(CFStringRef inIdentifier, OptionBits inAttributes, HIToolbarRef *outToolbar);
+
+/// Gives a toolbar's attributes.
+extern OSStatus HIToolbarGetAttributes(HIToolbarRef inToolbar, OptionBits *outAttributes);
+
+/// Sets some of a toolbar's attributes and clears others.
+extern OSStatus HIToolbarChangeAttributes(HIToolbarRef inToolbar, OptionBits inAttrsToSet, OptionBits inAttrsToClear);
+
+/// Tells whether a toolbar shows its items' icons, labels or both.
+extern OSStatus HIToolbarGetDisplayMode(HIToolbarRef inToolbar, HIToolbarDisplayMode *outDisplayMode);
+
+/// Chooses whether a toolbar shows its items' icons, labels or both.
+extern OSStatus HIToolbarSetDisplayMode(HIToolbarRef inToolbar, HIToolbarDisplayMode inDisplayMode);
+
+/// Gives the size a toolbar shows its items at.
+extern OSStatus HIToolbarGetDisplaySize(HIToolbarRef inToolbar, HIToolbarDisplaySize *outSize);
+
+/// Sets the size a toolbar shows its items at.
+extern OSStatus HIToolbarSetDisplaySize(HIToolbarRef inToolbar, HIToolbarDisplaySize inSize);
+
+/// Gives a toolbar's identifier, which the caller releases.
+extern OSStatus HIToolbarCopyIdentifier(HIToolbarRef inToolbar, CFStringRef *outIdentifier);
+
+/// Replaces a toolbar's items with new ones. Each entry is an identifier, or a dictionary with one and the item's data.
+extern OSStatus HIToolbarSetItemsWithIdentifiers(HIToolbarRef inToolbar, CFArrayRef inArray);
+
+/// Gives an array of a toolbar's items, which the caller releases.
+extern OSStatus HIToolbarCopyItems(HIToolbarRef inToolbar, CFArrayRef *outItems);
+
+/// Makes an item: the delegate's for the identifier, or else a standard one. It isn't put in the toolbar.
+extern OSStatus HIToolbarCreateItemWithIdentifier(HIToolbarRef inToolbar, CFStringRef inIdentifier, CFTypeRef inConfigData, HIToolbarItemRef *outItem);
+
+/// Puts an item in a toolbar, at an index that counts from 0.
+extern OSStatus HIToolbarInsertItemAtIndex(HIToolbarRef inToolbar, HIToolbarItemRef inItem, CFIndex inIndex);
+
+/// Puts an item after a toolbar's others.
+extern OSStatus HIToolbarAppendItem(HIToolbarRef inToolbar, HIToolbarItemRef inItem);
+
+/// Takes the item at an index out of a toolbar.
+extern OSStatus HIToolbarRemoveItemAtIndex(HIToolbarRef inToolbar, CFIndex inIndex);
+
+/// Sets the object a toolbar asks for its items.
+extern OSStatus HIToolbarSetDelegate(HIToolbarRef inToolbar, HIObjectRef inDelegate);
+
+/// Answers the object a toolbar asks for its items.
+extern HIObjectRef HIToolbarGetDelegate(HIToolbarRef inToolbar);
+
+/// Makes a toolbar item, which is in no toolbar yet.
+extern OSStatus HIToolbarItemCreate(CFStringRef inIdentifier, OptionBits inOptions, HIToolbarItemRef *outItem);
+
+/// Gives an item's identifier, which the caller releases.
+extern OSStatus HIToolbarItemCopyIdentifier(HIToolbarItemRef inItem, CFStringRef *outIdentifier);
+
+/// Gives an item's attributes in the windows that have none of their own.
+extern OSStatus HIToolbarItemGetAttributes(HIToolbarItemRef inItem, OptionBits *outAttributes);
+
+/// Sets some of an item's attributes and clears others; not all can change.
+extern OSStatus HIToolbarItemChangeAttributes(HIToolbarItemRef inItem, OptionBits inAttrsToSet, OptionBits inAttrsToClear);
+
+/// Gives an item's attributes in a window, and which of them are the window's own.
+extern OSStatus HIToolbarItemGetAttributesInWindow(HIToolbarItemRef inItem, WindowRef inWindow, OptionBits *outOverriddenAttributes, OptionBits *outCombinedAttributes);
+
+/// Changes an item's attributes in one window only, or stops them from being its own.
+extern OSStatus HIToolbarItemChangeAttributesInWindow(HIToolbarItemRef inItem, WindowRef inWindow, OptionBits inAttrsToSet, OptionBits inAttrsToClear, OptionBits inAttrsToNoLongerOverride);
+
+/// Gives the item selected in a window, or NULL.
+extern OSStatus HIToolbarGetSelectedItemInWindow(HIToolbarRef inToolbar, WindowRef inWindow, HIToolbarItemRef *outItem);
+
+/// Sets the text shown with an item.
+extern OSStatus HIToolbarItemSetLabel(HIToolbarItemRef inItem, CFStringRef inLabel);
+
+/// Gives the text shown with an item, which the caller releases.
+extern OSStatus HIToolbarItemCopyLabel(HIToolbarItemRef inItem, CFStringRef *outLabel);
+
+/// Sets an item's help tag, and its longer one or NULL.
+extern OSStatus HIToolbarItemSetHelpText(HIToolbarItemRef inItem, CFStringRef inShortText, CFStringRef inLongText);
+
+/// Gives an item's help texts, which the caller releases. Either output can be NULL.
+extern OSStatus HIToolbarItemCopyHelpText(HIToolbarItemRef inItem, CFStringRef *outShortText, CFStringRef *outLongText);
+
+/// Sets the command an item sends when it is clicked.
+extern OSStatus HIToolbarItemSetCommandID(HIToolbarItemRef inItem, MenuCommand inCommandID);
+
+/// Gives the command an item sends when it is clicked.
+extern OSStatus HIToolbarItemGetCommandID(HIToolbarItemRef inItem, MenuCommand *outCommandID);
+
+/// Sets an item's icon.
+extern OSStatus HIToolbarItemSetIconRef(HIToolbarItemRef inItem, IconRef inIcon);
+
+/// Gives an item's icon.
+extern OSStatus HIToolbarItemCopyIconRef(HIToolbarItemRef inItem, IconRef *outIcon);
+
+/// Sets an item's image, which it retains.
+extern OSStatus HIToolbarItemSetImage(HIToolbarItemRef inItem, CGImageRef inImage);
+
+/// Gives an item's image, retained for the caller, or NULL.
+extern OSStatus HIToolbarItemCopyImage(HIToolbarItemRef inItem, CGImageRef *outImage);
+
+/// Sets an item's menu, which it retains, or removes it.
+extern OSStatus HIToolbarItemSetMenu(HIToolbarItemRef inItem, MenuRef inMenu);
+
+/// Gives an item's menu, retained for the caller, or NULL.
+extern OSStatus HIToolbarItemCopyMenu(HIToolbarItemRef inItem, MenuRef *outMenu);
+
+/// Answers the toolbar an item is in, or NULL.
+extern HIToolbarRef HIToolbarItemGetToolbar(HIToolbarItemRef inItem);
+
+/// Answers whether an item is enabled.
+extern Boolean HIToolbarItemIsEnabled(HIToolbarItemRef inItem);
+
+/// Enables or disables an item.
+extern OSStatus HIToolbarItemSetEnabled(HIToolbarItemRef inItem, Boolean inEnabled);
+
+/// Says that the data an item saves with its toolbar has changed.
+extern OSStatus HIToolbarItemConfigDataChanged(HIToolbarItemRef inItem);
+
+/// Gives a window a toolbar, which it retains, or takes away the one it has.
+extern OSStatus SetWindowToolbar(WindowRef inWindow, HIToolbarRef inToolbar);
+
+/// Gives a window's toolbar, which the caller doesn't own, or NULL.
+extern OSStatus GetWindowToolbar(WindowRef inWindow, HIToolbarRef *outToolbar);
+
+/// Shows or hides a window's toolbar.
+extern OSStatus ShowHideWindowToolbar(WindowRef inWindow, Boolean inShow, Boolean inAnimate);
+
+/// Answers whether a window has a toolbar that is shown.
+extern Boolean IsWindowToolbarVisible(WindowRef inWindow);
+
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif
