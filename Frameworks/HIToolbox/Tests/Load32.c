@@ -509,6 +509,25 @@ static OSStatus OwnViewHandler(EventHandlerCallRef call, EventRef event, void *d
     return eventNotHandledErr;
 }
 
+/// A class of control registered the way before HIObject.
+static int classInitialized, classDisposed, classCollections;
+
+static OSStatus ClassedControlHandler(EventHandlerCallRef call, EventRef event, void *data) {
+    Collection given = NULL;
+    (void)call;
+    if (data != &classInitialized) return eventNotHandledErr;
+    switch (GetEventKind(event)) {
+    case kEventControlInitialize:
+        classInitialized++;
+        if (GetEventParameter(event, kEventParamInitCollection, 'cltn', NULL, sizeof given, NULL, &given) == 0 && given) classCollections++;
+        return 0;
+    case kEventControlDispose:
+        classDisposed++;
+        return 0;
+    }
+    return eventNotHandledErr;
+}
+
 /// An object that archives a number and another object.
 typedef struct {
     HIObjectRef self, partner;
@@ -7154,6 +7173,85 @@ int main(int argc, char **argv) {
         }
         CFRelease(ownName);
         CFRelease(viewName);
+    }
+    {
+        // Controls of a class of event handlers, windows from what isn't documented, and the display.
+        EventTypeSpec classKinds[] = { { kEventClassControl, kEventControlInitialize }, { kEventClassControl, kEventControlDispose } };
+        CFStringRef classedName = CFStringCreateWithCString(NULL, "org.tunki.classed", kCFStringEncodingUTF8);
+        ToolboxObjectClassRef classed = NULL;
+        OSStatus classRegistered = RegisterToolboxObjectClass(classedName, NULL, 2, classKinds, NewEventHandlerUPP(ClassedControlHandler),
+                                                              &classInitialized, &classed);
+        Rect classContent = { 100, 100, 300, 400 }, classPlace = { 10, 20, 40, 90 }, classRead = { 0, 0, 0, 0 };
+        WindowRef classWindow = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &classContent, &classWindow);
+        ControlDefSpec classSpec;
+        classSpec.defType = kControlDefObjectClass;
+        classSpec.u.classRef = classed;
+        ControlRef classControl = NULL;
+        OSStatus classMade = CreateCustomControl(classWindow, &classPlace, &classSpec, NULL, &classControl);
+        OSStatus inUse = UnregisterToolboxObjectClass(classed);
+        if (classControl) GetControlBounds(classControl, &classRead);
+        Boolean classIn = classControl && GetControlOwner(classControl) == classWindow && IsControlVisible(classControl);
+        CGDirectDisplayID greatest = 99;
+        HIRect greatestBounds = { { 0, 0 }, { 0, 0 } };
+        OSStatus greatestAnswer = HIWindowGetGreatestAreaDisplay(classWindow, kWindowStructureRgn, 1, &greatest, &greatestBounds);
+        WindowRef fromNothing = classWindow;
+        Collection described = NewCollection();
+        OSStatus stored = StoreWindowIntoCollection(classWindow, described), unstored = CreateWindowFromCollection(described, &fromNothing);
+        DisposeCollection(described);
+        if (greatestAnswer != noError || greatest != 0 || greatestBounds.origin.y != GetMBarHeight() || greatestBounds.size.width <= 0
+            || HIWindowGetGreatestAreaDisplay(classWindow, kWindowStructureRgn, 3, NULL, NULL) != parameterError
+            || HIWindowGetGreatestAreaDisplay(NULL, kWindowStructureRgn, 1, NULL, NULL) != -5600) {
+            printf("HIWindowGetGreatestAreaDisplay: %d, display %d, from %g\n", (int)greatestAnswer, (int)greatest, (double)greatestBounds.origin.y);
+            failures++;
+        }
+        if (stored != -4 || unstored != -4 || fromNothing != NULL || CreateWindowFromResource(999, &fromNothing) != -192
+            || StoreWindowIntoCollection(NULL, NULL) != -5600 || CreateWindowFromCollection(NULL, &fromNothing) != parameterError) {
+            printf("StoreWindowIntoCollection: %d, %d\n", (int)stored, (int)unstored);
+            failures++;
+        }
+        DisposeWindow(classWindow);
+        OSStatus classGone = UnregisterToolboxObjectClass(classed);
+        if (classRegistered != noError || classMade != noError || !classIn || classRead.top != 10 || classRead.right != 90
+            || classInitialized != 1 || classCollections != 1 || classDisposed != 1 || inUse != -22081 || classGone != noError) {
+            printf("RegisterToolboxObjectClass: %d, %d; in its window %d; initialized %d, with a collection %d, disposed %d; %d, then %d\n",
+                   (int)classRegistered, (int)classMade, classIn, classInitialized, classCollections, classDisposed, (int)inUse, (int)classGone);
+            failures++;
+        }
+        CFRelease(classedName);
+        CFArrayRef serviceKeys = NULL;
+        if (CopyServicesMenuCommandKeys(&serviceKeys) != noError || !serviceKeys || CFArrayGetCount(serviceKeys) != 0
+            || CopyServicesMenuCommandKeys(NULL) != parameterError) {
+            printf("CopyServicesMenuCommandKeys: no empty array\n");
+            failures++;
+        }
+        if (serviceKeys) CFRelease(serviceKeys);
+        // The about box, with the program's own strings; another replaces it.
+        CFStringRef aboutKey = CFStringCreateWithCString(NULL, "HIAboutBoxName", kCFStringEncodingUTF8);
+        CFStringRef aboutName = CFStringCreateWithCString(NULL, "Tested", kCFStringEncodingUTF8);
+        const void *aboutKeys[] = { aboutKey }, *aboutValues[] = { aboutName };
+        CFDictionaryRef aboutOptions = CFDictionaryCreate(NULL, aboutKeys, aboutValues, 1, &kCFTypeDictionaryKeyCallBacks,
+                                                          &kCFTypeDictionaryValueCallBacks);
+        OSStatus aboutShown = HIAboutBox(aboutOptions);
+        WindowRef aboutBox = FrontWindow();
+        Rect aboutBounds = { 0, 0, 0, 0 };
+        WindowAttributes aboutAttributes = 0;
+        if (aboutBox) {
+            GetWindowBounds(aboutBox, kWindowContentRgn, &aboutBounds);
+            GetWindowAttributes(aboutBox, &aboutAttributes);
+        }
+        OSStatus aboutAgain = HIAboutBox(NULL);
+        WindowRef secondBox = FrontWindow();
+        if (aboutShown != noError || !aboutBox || !IsWindowVisible(secondBox) || aboutBounds.right - aboutBounds.left != 300
+            || !(aboutAttributes & kWindowCloseBoxAttribute) || aboutAgain != noError || !secondBox
+            || GetNextWindow(secondBox) == aboutBox || HIAboutBox((CFDictionaryRef)aboutName) != parameterError) {
+            printf("HIAboutBox: %d, then %d; %d wide\n", (int)aboutShown, (int)aboutAgain, aboutBounds.right - aboutBounds.left);
+            failures++;
+        }
+        if (secondBox) DisposeWindow(secondBox);
+        CFRelease(aboutOptions);
+        CFRelease(aboutKey);
+        CFRelease(aboutName);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
