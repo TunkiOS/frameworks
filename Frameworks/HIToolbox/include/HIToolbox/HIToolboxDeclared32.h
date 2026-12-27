@@ -144,7 +144,6 @@ extern OSStatus (HIViewCreateOffscreenImage)(HIViewRef inView, OptionBits inOpti
 extern OSStatus (HIViewDrawCGImage)(CGContextRef inContext, const HIRect *inBounds, CGImageRef inImage);
 extern OSStatus (HICreateTransformedCGImage)(CGImageRef inImage, OptionBits inTransform, CGImageRef *outImage);
 extern OSStatus (HIViewSetUpTextColor)(HIViewRef inView, CGContextRef inContext);
-extern OSStatus (GetTextAndEncodingFromCFString)(CFStringRef inString, BytePtr outText, ByteCount inTextMaxLength, ByteCount *outTextLength, TextEncoding *outEncoding);
 extern AXUIElementRef (AXUIElementCreateWithHIObjectAndIdentifier)(HIObjectRef inHIObject, UInt64 inIdentifier);
 extern HIObjectRef (AXUIElementGetHIObject)(AXUIElementRef inUIElement);
 extern void (AXUIElementGetIdentifier)(AXUIElementRef inUIElement, UInt64 *outIdentifier);
@@ -166,39 +165,6 @@ extern ComponentResult (FixTextService)(ComponentInstance ts);
 extern ComponentResult (InputModePaletteItemHit)(ComponentInstance inInstance, UInt32 inItemID, UInt32 inItemState);
 extern ComponentResult (GetInputModePaletteMenu)(ComponentInstance inInstance, UInt32 inItemID, CFArrayRef *outMenuItemsArray);
 enum {
-    kTXNSetFlushnessBit = 0,
-    kTXNSetJustificationBit = 1,
-    kTXNUseFontFallBackBit = 2,
-    kTXNRotateTextBit = 3,
-    kTXNUseVerticalTextBit = 4,
-    kTXNDontUpdateBoxRectBit = 5,
-    kTXNDontDrawTextBit = 6,
-    kTXNUseCGContextRefBit = 7,
-    kTXNDontWrapTextBit = 9,
-};
-typedef OptionBits TXNTextBoxOptions;
-enum {
-    kTXNSetFlushnessMask = 1,
-    kTXNSetJustificationMask = 2,
-    kTXNUseFontFallBackMask = 4,
-    kTXNRotateTextMask = 8,
-    kTXNUseVerticalTextMask = 16,
-    kTXNDontUpdateBoxRectMask = 32,
-    kTXNDontDrawTextMask = 64,
-    kTXNUseCGContextRefMask = 128,
-    kTXNDontWrapTextMask = 512,
-};
-#pragma pack(push, 2)
-struct TXNTextBoxOptionsData {
-    TXNTextBoxOptions optionTags;
-    Fract flushness;
-    Fract justification;
-    Fixed rotation;
-    void *options;
-};
-#pragma pack(pop)
-typedef struct TXNTextBoxOptionsData TXNTextBoxOptionsData;
-enum {
     kTXNPictureFile = 'PICT',
     kTXNMovieFile = 'MooV',
     kTXNSoundFile = 'sfil',
@@ -210,25 +176,10 @@ enum {
     kTXNTextAndMultimediaData = 'txtn',
 };
 extern TXNVersionValue (TXNVersionInformation)(TXNFeatureBits *oFeatureFlags);
-extern void (TXNGrowWindow)(TXNObject iTXNObject, const EventRecord *iEvent);
-extern void (TXNZoomWindow)(TXNObject iTXNObject, SInt16 iPart);
-extern Boolean (TXNCanUndoAction)(TXNObject iTXNObject, CFStringRef *oActionName);
-extern Boolean (TXNCanRedoAction)(TXNObject iTXNObject, CFStringRef *oActionName);
-extern OSStatus (TXNSetActionNameMapper)(TXNObject iTXNObject, TXNActionNameMapperUPP iStringForKeyProc, const void *iUserData);
 extern OSStatus (TXNWriteRangeToCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFDictionaryRef iDocumentAttributes, CFURLRef iFileURL);
-extern OSStatus (TXNReadFromCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFURLRef iFileURL, CFDictionaryRef *oDocumentAttributes);
 extern OSStatus (TXNCopyTypeIdentifiersForRange)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFArrayRef *oTypeIdentifiersForRange);
-extern OSStatus (TXNFlattenObjectToCFDataRef)(TXNObject iTXNObject, TXNDataType iTXNDataType, CFDataRef *oDataRef);
-extern OSStatus (TXNRevert)(TXNObject iTXNObject);
 extern OSStatus (TXNPageSetup)(TXNObject iTXNObject);
 extern OSStatus (TXNPrint)(TXNObject iTXNObject);
-extern OSStatus (TXNDrawUnicodeTextBox)(const UniChar iText[], UniCharCount iLen, Rect *ioBox, ATSUStyle iStyle, const TXNTextBoxOptionsData *iOptions);
-extern OSStatus (TXNDrawCFStringTextBox)(CFStringRef iText, Rect *ioBox, ATSUStyle iStyle, const TXNTextBoxOptionsData *iOptions);
-extern OSStatus (TXNGetCountForActionType)(TXNObject iTXNObject, CFStringRef iActionTypeName, ItemCount *oCount);
-extern OSStatus (TXNClearCountForActionType)(TXNObject iTXNObject, CFStringRef iActionTypeName);
-extern OSErr (TXNDragTracker)(TXNObject iTXNObject, TXNFrameID iTXNFrameID, DragTrackingMessage iMessage, WindowRef iWindow, DragReference iDragReference, Boolean iDifferentObjectSameWindow);
-extern OSErr (TXNDragReceiver)(TXNObject iTXNObject, TXNFrameID iTXNFrameID, WindowRef iWindow, DragReference iDragReference, Boolean iDifferentObjectSameWindow);
-extern OSStatus (TXNSetContextualMenuSetup)(TXNObject iTXNObject, TXNContextualMenuSetupUPP iMenuSetupProc, const void *iUserData);
 extern OSStatus (TXNGetAccessibilityHIObject)(TXNObject iTXNObject, HIObjectRef *oHIObjectRef);
 struct OpaqueTXNFontMenuObject;
 typedef struct OpaqueTXNFontMenuObject *TXNFontMenuObject;
@@ -246,7 +197,6 @@ enum {
     kTXNNoKeyboardSyncMask = 64,
 };
 extern OSStatus (TXNSetDataFromFile)(TXNObject iTXNObject, SInt16 iFileRefNum, OSType iFileType, ByteCount iFileLength, TXNOffset iStartOffset, TXNOffset iEndOffset);
-extern OSStatus (TXNSetDataFromCFURLRef)(TXNObject iTXNObject, CFURLRef iURL, TXNOffset iStartOffset, TXNOffset iEndOffset);
 extern OSStatus (TXNSave)(TXNObject iTXNObject, TXNFileType iType, OSType iResType, TXNPermanentTextEncodingType iPermanentEncoding, const FSSpec *iFileSpecification, SInt16 iDataReference, SInt16 iResourceReference);
 extern OSStatus (TXNNewFontMenuObject)(MenuRef iFontMenuHandle, SInt16 iMenuID, SInt16 iStartHierMenuID, TXNFontMenuObject *oTXNFontMenuObject);
 extern OSStatus (TXNGetFontMenuHandle)(TXNFontMenuObject iTXNFontMenuObject, MenuRef *oFontMenuHandle);
