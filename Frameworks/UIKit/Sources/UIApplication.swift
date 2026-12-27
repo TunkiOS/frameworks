@@ -6,12 +6,22 @@ import UIKitPrivate
 extension UIApplication {
     @nonobjc private let record = ApplicationRecord()
 
-    @objc override init() { super.init() }
+    /// Only UIKit makes the application object: `UIApplicationMain`, or `shared` when it is first asked for.
+    ///
+    /// QUIRK: a program that makes one, even before there is any, gets an NSInternalInconsistencyException;
+    /// observed on Mac Catalyst 27.0, pinned by runClassCreationTests.
+    @objc override init() {
+        super.init()
+        guard !ApplicationHolder.isMaking else { return }
+        NSException(name: .internalInconsistencyException,
+                    reason: "A program has one \(NSStringFromClass(type(of: self))), which UIApplicationMain makes: use UIApplication.shared.",
+                    userInfo: nil).raise()
+    }
 
     /// The application object, made when first asked for.
     @objc(sharedApplication) class var shared: UIApplication {
         if let made = ApplicationHolder.shared { return made }
-        let made = UIApplication()
+        let made = ApplicationHolder.make { UIApplication() }
         ApplicationHolder.shared = made
         return made
     }
@@ -160,8 +170,8 @@ extension UIApplication {
     }
 
     @objc(_compatApplicationOfClassNamed:) class func _compatApplication(ofClassNamed className: String?) -> UIApplication {
-        if let className, let type = NSClassFromString(className) as? NSObject.Type, type != UIApplication.self,
-           let made = type.init() as? UIApplication {
+        if ApplicationHolder.shared == nil, let className, let type = NSClassFromString(className) as? NSObject.Type,
+           type != UIApplication.self, let made = ApplicationHolder.make({ type.init() as? UIApplication }) {
             ApplicationHolder.install(made)
         }
         return shared
@@ -524,6 +534,15 @@ final class ApplicationRecord {
 @MainActor
 enum ApplicationHolder {
     static var shared: UIApplication?
+    /// Whether UIKit is making the application now, which nothing else may.
+    private(set) static var isMaking = false
+
+    /// Makes the application.
+    static func make<Application>(_ body: () -> Application) -> Application {
+        isMaking = true
+        defer { isMaking = false }
+        return body()
+    }
 
     /// Makes an application of a subclass the shared one, if none was made yet.
     static func install(_ application: UIApplication) {
