@@ -1397,7 +1397,7 @@ with QuickDraw in its own style; a character Mac OS Roman can't hold is
 drawn as a question mark. Each line is as high as its highest run.
 
 - objects: `TXNInitTextension` (its first font is new objects' starting
-  style), `TXNCreateObject`, `TXNNewObject` (an empty document only),
+  style), `TXNCreateObject`, `TXNNewObject` (empty, or with a file),
   `TXNDeleteObject`, and attaching to a window or port;
 - events: keys, clicks (double clicks select words, Shift extends),
   focus, idle caret blinking, updates and drawing;
@@ -1419,7 +1419,10 @@ drawn as a question mark. Each line is as high as its highest run.
   and metrics, offsets to and from points; `TXNGrowWindow` and
   `TXNZoomWindow` for an object that fills its window;
 - files: `TXNSetDataFromCFURLRef` and `TXNReadFromCFURL` read plain text in
-  Mac OS Roman and refuse rich text; `TXNRevert` reads the file again;
+  Mac OS Roman and refuse rich text; `TXNSetDataFromFile` and
+  `TXNNewObject` read `'TEXT'` and `'utxt'` files (a byte order mark tells
+  the order, else it is the processor's), and `TXNSave` writes them at the
+  open file's mark; `TXNRevert` reads the file last read or saved again;
   `TXNFlattenObjectToCFDataRef` gives `'utxt'` or `'TEXT'`;
 - drops: `TXNDragTracker` and `TXNDragReceiver` take a drag's text. The
   object starts no drags and installs no handlers of its own;
@@ -1435,10 +1438,18 @@ NULL, so a step in no group has no name, and `TXNReadFromCFURL` refuses any
 options. The action name mapper and contextual menu setup procedures are
 kept but not called.
 
+A plain text file's styles are a style scrap in a `'styl'` resource, as
+Inside Macintosh describes for TextEdit's documents. The first one a file has
+is read. No source we use tells which number MLTE gives its own, so
+`TXNSave` writes 128, the first number not kept for the system. MLTE's native
+`'txtn'` form and rich text are refused with `kTXNDataTypeNotAllowedErr`
+before anything is written, and styles asked for as `'MPSR'`, whose form isn't
+documented, are left out of the file.
+
 Not yet written:
 
-- writing files and URLs, and `TXNSetDataFromFile`, which needs the File
-  Manager's 32-bit calls;
+- `TXNWriteRangeToCFURL`, whose options are keyed by the strings that have no
+  value yet, and whose form without options is MLTE's native one;
 - `TXNVersionInformation`;
 - tabs, margins and font menus;
 - printing.
