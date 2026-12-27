@@ -44,6 +44,8 @@ private final class DragState {
     var drawing: DragDrawingUPP?
     var drawingRefCon: UnsafeMutableRawPointer?
     var isHilited = false
+    /// Where the receiver said the drop landed.
+    var standardLocation = UInt32(kDragStandardDropLocationUnknown)
 }
 
 /// A tracking or receive handler, for one window or (window 0) for all.
@@ -98,6 +100,38 @@ public func newDrag(_ output: UnsafeMutablePointer<DragRef?>?) -> Int16 {
 @c(DisposeDrag)
 public func disposeDrag(_ drag: DragRef?) -> Int16 {
     drags.removeValue(forKey: UInt(bitPattern: drag)) == nil ? badDrag : noError
+}
+
+// MARK: Where the drop landed
+
+@c(SetStandardDropLocation)
+public func setStandardDropLocation(_ drag: DragRef?, _ location: UInt32) -> Int32 {
+    guard let found = state(drag) else { return Int32(badDrag) }
+    found.standardLocation = location
+    return 0
+}
+
+/// GetStandardDropLocation: kDragStandardDropLocationUnknown until it is set.
+@c(GetStandardDropLocation)
+public func getStandardDropLocation(_ drag: DragRef?, _ output: UnsafeMutablePointer<UInt32>?) -> Int32 {
+    guard let found = state(drag) else { return Int32(badDrag) }
+    guard let output else { return Int32(parameterError) }
+    output.pointee = found.standardLocation
+    return 0
+}
+
+// MARK: Zooming outlines
+
+/// ZoomRects: like a drag's outline, the rectangles on the way aren't drawn.
+@c(ZoomRects)
+public func zoomRects(_ from: UnsafePointer<HIToolboxHeaders.Rect>?, _ to: UnsafePointer<HIToolboxHeaders.Rect>?,
+                      _ steps: Int16, _ acceleration: Int16) -> Int16 {
+    from == nil || to == nil ? parameterError : noError
+}
+
+@c(ZoomRegion)
+public func zoomRegion(_ region: RgnHandle?, _ distance: HIToolboxHeaders.Point, _ steps: Int16, _ acceleration: Int16) -> Int16 {
+    region == nil ? parameterError : noError
 }
 
 // MARK: Items and flavors
