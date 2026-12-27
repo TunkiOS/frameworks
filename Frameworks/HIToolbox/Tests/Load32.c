@@ -16,7 +16,8 @@ static void put32(unsigned char *at, unsigned long value) { put16(at, value >> 1
 // bundle's is found, in the resource fork format: 'WIND' 128, 'CNTL' 128,
 // and a dialog, 'DLOG' 129 with its items in 'DITL' 129, which 'ALRT'
 // 130 uses too, a scrolling text box's 'TEXT' 140
-// and a list box's 'ldes' 141.
+// and a list box's 'ldes' 141, and a menu, 'MENU' 180 with its 'xmnu', in the
+// menu bar 'MBAR' 181. The 'TEXT' is named "Words".
 static int writeWindowResource(const char *program) {
     static const unsigned char window[] = {
         0, 50, 0, 40, 0, 250, 1, 84,   // bounds: 50, 40, 250, 340
@@ -66,6 +67,25 @@ static int writeWindowResource(const char *program) {
         0, 77,                         // the definition registered as 77
         0, 0,                          // no room for a size box
     };
+    static const unsigned char menu[] = {
+        0, 200, 0, 0, 0, 0,            // menu ID 200, and room for its size
+        0, 88, 0, 0,                   // the definition registered as 88
+        0xFF, 0xFF, 0xFF, 0xFB,        // all enabled but the second item
+        4, 'F', 'i', 'l', 'e',
+        5, 'C', 'l', 'o', 's', 'e', 0, 'W', 0, 0,
+        1, '-', 0, 0, 0, 0,
+        9, 'C', 'l', 'o', 's', 'e', ' ', 'A', 'l', 'l', 0, 'W', 0, 1, // bold
+        0,
+    };
+    static const unsigned char menuItems[] = {
+        0, 1, 0, 3,                    // version 1, three items
+        0, 0, 0, 0,                    // two of them skipped
+        0, 1, 'c', 'l', 's', 'a', 2, 0, // the Option key
+        0, 0, 0, 8,                    // kMenuItemAttrDynamic
+        0, 0, 0, 0, 0, 0, 0, 7,        // encoding, refCon
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  // indent, submenu, font and glyph
+    };
+    static const unsigned char menuBar[] = { 0, 2, 0, 180, 3, 0xE7 }; // menus 180 and 999, which there isn't
     static const struct { const char *type; const unsigned char *bytes; unsigned long length; short id; } resources[] = {
         { "WIND", window, sizeof window, 128 },
         { "CNTL", control, sizeof control, 128 },
@@ -74,9 +94,12 @@ static int writeWindowResource(const char *program) {
         { "ALRT", alert, sizeof alert, 130 },
         { "TEXT", lines, sizeof lines - 1, 140 },
         { "ldes", listBox, sizeof listBox, 141 },
+        { "MENU", menu, sizeof menu, 180 },
+        { "xmnu", menuItems, sizeof menuItems, 180 },
+        { "MBAR", menuBar, sizeof menuBar, 181 },
     };
     enum { count = sizeof resources / sizeof resources[0] };
-    unsigned char file[1024];
+    unsigned char file[2048];
     memset(file, 0, sizeof file);
     unsigned long dataLength = 0, offsets[count];
     for (int index = 0; index < count; index++) {
@@ -85,10 +108,11 @@ static int writeWindowResource(const char *program) {
         memcpy(file + 260 + dataLength, resources[index].bytes, resources[index].length);
         dataLength += 4 + resources[index].length;
     }
-    unsigned long mapOffset = 256 + dataLength, mapLength = 28 + 2 + count * 8 + count * 12;
+    unsigned long mapOffset = 256 + dataLength, namesOffset = 28 + 2 + count * 8 + count * 12, mapLength = namesOffset + 6;
     unsigned char *map = file + mapOffset;
     put16(map + 24, 28);
-    put16(map + 26, mapLength);
+    put16(map + 26, namesOffset);
+    memcpy(map + namesOffset, "\5Words", 6);
     put16(map + 28, count - 1);
     for (int index = 0; index < count; index++) {
         // One resource of each type, its reference after the type list.
@@ -97,7 +121,7 @@ static int writeWindowResource(const char *program) {
         put16(type + 4, 0);
         put16(type + 6, 2 + count * 8 + index * 12);
         put16(reference, resources[index].id);
-        put16(reference + 2, 0xFFFF);
+        put16(reference + 2, memcmp(resources[index].type, "TEXT", 4) == 0 ? 0 : 0xFFFF);
         put32(reference + 4, offsets[index]);
     }
     put32(file, 256); put32(file + 4, mapOffset); put32(file + 8, dataLength); put32(file + 12, mapLength);
@@ -6572,6 +6596,66 @@ int main(int argc, char **argv) {
         if (goneWithTwin != 0 || itemViewsGone != 1 || viewClassGone != noError) {
             printf("HIMenuSetItemViewClass: views gone %d, then %d; class %d\n", goneWithTwin, itemViewsGone, (int)viewClassGone);
             failures++;
+        }
+    }
+    {
+        // Menus from resources.
+        MenuDefSpec ownDefinition = { .defType = kMenuDefProcPtr, .u.defProc = (MenuDefUPP)main }, readDefinition;
+        OSStatus registeredMenu = RegisterMenuDefinition(88, &ownDefinition);
+        MenuRef read = GetMenu(180), missingMenu = GetMenu(999);
+        Str255 readTitle = "", readText = "";
+        MenuCommand readCommand = 0;
+        UInt8 readModifiers = 0;
+        MenuItemAttributes readAttributes = 0;
+        Style readStyle = 0;
+        CharParameter readKey = 0;
+        if (read) {
+            GetMenuTitle(read, readTitle);
+            GetMenuItemText(read, 3, readText);
+            GetMenuItemCommandID(read, 3, &readCommand);
+            GetMenuItemModifiers(read, 3, &readModifiers);
+            GetMenuItemAttributes(read, 3, &readAttributes);
+            GetItemStyle(read, 3, &readStyle);
+            GetItemCmd(read, 1, &readKey);
+        }
+        if (registeredMenu != noError || read == NULL || missingMenu != NULL || GetMenuID(read) != 200 || CountMenuItems(read) != 3
+            || memcmp(readTitle, "\4File", 5) != 0 || memcmp(readText, "\11Close All", 10) != 0 || readCommand != 'clsa' || readModifiers != 2
+            || !(readAttributes & kMenuItemAttrDynamic) || readStyle != 1 || readKey != 'W' || IsMenuItemEnabled(read, 2)
+            || !IsMenuItemEnabled(read, 3) || GetMenuDefinition(read, &readDefinition) != noError
+            || readDefinition.u.defProc != ownDefinition.u.defProc) {
+            printf("GetMenu: %p, %d items, command %x, modifiers %d, attributes %x\n", (void *)read, read ? CountMenuItems(read) : -1,
+                   (unsigned)readCommand, readModifiers, (unsigned)readAttributes);
+            failures++;
+        }
+        RegisterMenuDefinition(88, NULL);
+        MenuBarHandle savedBar = GetMenuBar(), readBar = GetNewMBar(181), missingBar = GetNewMBar(999);
+        Boolean leftAlone = GetMenuHandle(200) == NULL;
+        if (readBar) SetMenuBar(readBar);
+        MenuRef listed = GetMenuHandle(200);
+        if (readBar == NULL || missingBar != NULL || !leftAlone || listed == NULL || listed == read
+            || GetMenuDefinition(listed, &readDefinition) == noError) {
+            printf("GetNewMBar: %p, menu %p\n", (void *)readBar, (void *)listed);
+            failures++;
+        }
+        if (readBar) DisposeMenuBar(readBar);
+        if (GetMenuHandle(200) != listed) {
+            printf("DisposeMenuBar: took the menus out of the bar\n");
+            failures++;
+        }
+        SetMenuBar(savedBar);
+        DisposeMenuBar(savedBar);
+        if (listed) DisposeMenu(listed);
+        if (read) {
+            InsertResMenu(read, 'TEXT', 1);
+            AppendResMenu(read, 'TEXT');
+            AppendResMenu(read, 'WIND');
+            GetMenuItemText(read, 2, readText);
+            GetMenuItemText(read, 5, readTitle);
+            if (CountMenuItems(read) != 5 || memcmp(readText, "\5Words", 6) != 0 || memcmp(readTitle, "\5Words", 6) != 0) {
+                printf("AppendResMenu: %d items\n", CountMenuItems(read));
+                failures++;
+            }
+            DisposeMenu(read);
         }
     }
 #endif
