@@ -6,12 +6,6 @@ import CoreGraphics
 extension UICalendarView {
     @nonobjc final let calendarRecord = CalendarViewRecord()
 
-    /// Makes a calendar view with no frame, showing the current month.
-    @objc override init() {
-        super.init(frame: .zero)
-        isOpaque = false
-    }
-
     /// Makes a calendar view in a frame, showing the current month.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
