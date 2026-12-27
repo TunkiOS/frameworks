@@ -7,6 +7,8 @@ import CoreGraphics
 /// The images of an asset with the traits each was registered for.
 final class ImageAssetRecord {
     var entries: [(traits: UITraitCollection, image: UIImage)] = []
+    /// The name that tells the asset from others, in archives too.
+    var name = UUID().uuidString
 }
 
 extension UITraitCollection {
@@ -19,6 +21,15 @@ extension UITraitCollection {
     }
 }
 
+/// The keys of an asset's archive: the system's, and the traits each image was registered for, which its images' own
+/// do not always tell.
+private enum Key {
+    static let name = "UIImageAssetName"
+    static let hasImages = "UIImageAssetHasRegisteredImages"
+    static let images = "UIImageAssetRegisteredImages"
+    static let traits = "UIImageAssetTraits"
+}
+
 @objc @implementation
 extension UIImageAsset {
     @nonobjc final let assetRecord = ImageAssetRecord()
@@ -27,17 +38,32 @@ extension UIImageAsset {
 
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        let traits = coder.decodeArrayOfObjects(ofClass: UITraitCollection.self, forKey: "UIImageAssetTraits") ?? []
-        let images = coder.decodeArrayOfObjects(ofClass: UIImage.self, forKey: "UIImageAssetImages") ?? []
-        for (trait, image) in zip(traits, images) { register(image, with: trait) }
+        if let name = coder.decodeObject(of: NSString.self, forKey: Key.name) as String? { assetRecord.name = name }
+        let images = coder.decodeObject(of: [NSArray.self, UIImage.self], forKey: Key.images) as? [UIImage] ?? []
+        let traits = coder.decodeObject(of: [NSArray.self, UITraitCollection.self], forKey: Key.traits) as? [UITraitCollection] ?? []
+        for (index, image) in images.enumerated() {
+            register(image, with: index < traits.count ? traits[index] : image.traitCollection)
+        }
     }
 
     @objc class var supportsSecureCoding: Bool { true }
 
     @objc(encodeWithCoder:) public func encode(with coder: NSCoder) {
-        coder.encode(assetRecord.entries.map(\.traits) as NSArray, forKey: "UIImageAssetTraits")
-        coder.encode(assetRecord.entries.map(\.image) as NSArray, forKey: "UIImageAssetImages")
+        coder.encode(assetRecord.name, forKey: Key.name)
+        coder.encode(!assetRecord.entries.isEmpty, forKey: Key.hasImages)
+        guard !assetRecord.entries.isEmpty else { return }
+        coder.encode(assetRecord.entries.map(\.image) as NSArray, forKey: Key.images)
+        coder.encode(assetRecord.entries.map(\.traits) as NSArray, forKey: Key.traits)
     }
+
+    /// QUIRK: an asset read from an archive is equal to the one written;
+    /// observed on Mac Catalyst 27.0, pinned by runValueArchivingTests.
+    @objc(_compatIsEqual:) private func compatIsEqual(_ object: Any?) -> Bool {
+        (object as? UIImageAsset)?.assetRecord.name == assetRecord.name
+    }
+
+    /// The same for equal assets.
+    @objc(_compatHash) private func compatHash() -> Int { assetRecord.name.hashValue }
 
     @objc(imageWithConfiguration:) func image(with configuration: UIImage.Configuration) -> UIImage {
         let found = image(with: configuration.traitCollection ?? UITraitCollection())
