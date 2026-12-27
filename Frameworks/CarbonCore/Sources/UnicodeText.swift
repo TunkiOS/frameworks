@@ -4,7 +4,7 @@ import CoreFoundation
 // UnicodeUtilities.h: comparing text, finding breaks in it, and selecting by typing.
 
 private func string(_ text: UnsafePointer<UInt16>?, _ length: UInt) -> CFString? {
-    guard length > 0 else { return "" as CFString }
+    guard length > 0 else { return coreString("") }
     return text.flatMap { CFStringCreateWithCharacters(nil, $0, Int(length)) }
 }
 
@@ -78,16 +78,10 @@ private func folded(_ unit: UInt16) -> UInt16? {
     }
 }
 
-private func units(_ text: CFString) -> [UInt16] {
-    var result = [UInt16](repeating: 0, count: CFStringGetLength(text))
-    CFStringGetCharacters(text, CFRange(location: 0, length: result.count), &result)
-    return result
-}
-
 /// Compares names as HFS+ does: no difference in case, and no rules of a language. What the comparison leaves out still gives an order.
 private func compareNames(_ a: CFString, _ b: CFString) -> (order: Int32, isEqual: Bool) {
     func order(_ x: [UInt16], _ y: [UInt16]) -> Int32 { x == y ? 0 : x.lexicographicallyPrecedes(y) ? -1 : 1 }
-    let a = units(a), b = units(b), result = order(a.compactMap(folded), b.compactMap(folded))
+    let a = characters(of: a), b = characters(of: b), result = order(a.compactMap(folded), b.compactMap(folded))
     return result != 0 ? (result, false) : (order(a, b), true)
 }
 
@@ -162,13 +156,13 @@ private func collationKey(_ text: CFString, _ options: UInt32, _ locale: CFLocal
     func fold(_ flags: CFStringCompareFlags) -> [UInt32] {
         guard let copy = CFStringCreateMutableCopy(nil, 0, base) else { return [] }
         CFStringFold(copy, flags, locale)
-        return units(copy).map(weight)
+        return characters(of: copy).map(weight)
     }
     let letters = fold([.compareCaseInsensitive, .compareDiacriticInsensitive, .compareWidthInsensitive])
     let accents = options & CollateOptions.accentless != 0 ? [] : fold([.compareCaseInsensitive, .compareWidthInsensitive])
     // Small letters go before capitals.
-    let cases: [UInt32] = options & CollateOptions.caseless != 0 ? [] : units(base).map { CFCharacterSetIsCharacterMember(CFCharacterSetGetPredefined(.uppercaseLetter), $0) ? 2 : 1 }
-    return letters + [0] + accents + [0] + cases + [0] + units(text).map { UInt32($0) + 1 }
+    let cases: [UInt32] = options & CollateOptions.caseless != 0 ? [] : characters(of: base).map { CFCharacterSetIsCharacterMember(CFCharacterSetGetPredefined(.uppercaseLetter), $0) ? 2 : 1 }
+    return letters + [0] + accents + [0] + cases + [0] + characters(of: text).map { UInt32($0) + 1 }
 }
 
 /// Makes a key for a text. Two keys compare faster than the texts.
@@ -254,6 +248,7 @@ private func breaks(_ type: UInt32, _ text: UnsafeBufferPointer<UInt16>, _ local
         }
         return result
     }
+    #if canImport(Darwin)
     let unit = type == BreakType.word ? kCFStringTokenizerUnitWordBoundary : kCFStringTokenizerUnitLineBreak
     guard let tokenizer = CFStringTokenizerCreate(nil, string, CFRange(location: 0, length: text.count), unit, locale) else { return nil }
     while CFStringTokenizerAdvanceToNextToken(tokenizer) != [] {
@@ -262,6 +257,10 @@ private func breaks(_ type: UInt32, _ text: UnsafeBufferPointer<UInt16>, _ local
     }
     if result.last != text.count { result.append(text.count) }
     return result
+    #else
+    // Core Foundation has no tokenizer here, so no language's own rules are used.
+    return type == BreakType.word ? TextBoundaries.words(Array(text)) : TextBoundaries.lines(Array(text))
+    #endif
 }
 
 /// Finds the break before or after a place in a text.
@@ -298,7 +297,7 @@ private final class TypeSelector {
     func order(_ text: CFString, _ other: CFString) -> Int32 { compare(text, other, options | CollateOptions.caseless | CollateOptions.punctuation, locale).order }
 
     func begins(_ text: CFString) -> Bool {
-        CFStringFindWithOptionsAndLocale(text, typed as CFString, CFRange(location: 0, length: CFStringGetLength(text)),
+        CFStringFindWithOptionsAndLocale(text, coreString(typed), CFRange(location: 0, length: CFStringGetLength(text)),
                                          [.compareAnchored, .compareCaseInsensitive, .compareDiacriticInsensitive, .compareNonliteral], locale, nil)
     }
 }
@@ -335,10 +334,10 @@ public func UCTypeSelectFlushSelectorData(_ ref: OpaquePointer?) -> Int32 {
 
 /// Adds a typed key, and says whether the selection may change.
 @_cdecl("UCTypeSelectAddKeyToSelector")
-public func UCTypeSelectAddKeyToSelector(_ inRef: OpaquePointer?, _ inText: CFString?, _ inEventTime: Double, _ updateFlag: UnsafeMutablePointer<UInt8>?) -> Int32 {
-    guard let selector = selector(inRef), let inText, let updateFlag else { return -50 }
+public func UCTypeSelectAddKeyToSelector(_ inRef: OpaquePointer?, _ inText: UnsafeRawPointer?, _ inEventTime: Double, _ updateFlag: UnsafeMutablePointer<UInt8>?) -> Int32 {
+    guard let selector = selector(inRef), let added = coreString(at: inText), let updateFlag else { return -50 }
     if selector.startsOver(at: inEventTime) { selector.typed = "" }
-    selector.typed += inText as String
+    selector.typed += text(of: added)
     selector.lastTime = inEventTime
     updateFlag.pointee = 1
     return 0
@@ -346,29 +345,31 @@ public func UCTypeSelectAddKeyToSelector(_ inRef: OpaquePointer?, _ inText: CFSt
 
 /// Whether a key at a time would start over rather than go on with the keys before.
 @_cdecl("UCTypeSelectWouldResetBuffer")
-public func UCTypeSelectWouldResetBuffer(_ inRef: OpaquePointer?, _ inText: CFString?, _ inEventTime: Double) -> UInt8 {
+public func UCTypeSelectWouldResetBuffer(_ inRef: OpaquePointer?, _ inText: UnsafeRawPointer?, _ inEventTime: Double) -> UInt8 {
     selector(inRef)?.startsOver(at: inEventTime) == true ? 1 : 0
 }
 
 /// Compares what was typed with a text.
 @_cdecl("UCTypeSelectCompare")
-public func UCTypeSelectCompare(_ ref: OpaquePointer?, _ inText: CFString?, _ result: UnsafeMutablePointer<Int32>?) -> Int32 {
-    guard let selector = selector(ref), let inText, let result else { return -50 }
+public func UCTypeSelectCompare(_ ref: OpaquePointer?, _ inText: UnsafeRawPointer?, _ result: UnsafeMutablePointer<Int32>?) -> Int32 {
+    guard let selector = selector(ref), let other = coreString(at: inText), let result else { return -50 }
     guard !selector.typed.isEmpty else { return -25342 }
-    result.pointee = selector.order(selector.typed as CFString, inText).signum()
+    result.pointee = selector.order(coreString(selector.typed), other).signum()
     return 0
 }
 
-private typealias ListProc = @convention(c) (UInt32, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, UnsafeMutablePointer<Unmanaged<CFString>?>, UnsafeMutablePointer<UInt16>) -> UInt8
+private typealias ListProc = @convention(c) (UInt32, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, UnsafeMutablePointer<UnsafeRawPointer?>, UnsafeMutablePointer<UInt16>) -> UInt8
 
 /// Reads a list through the caller's function. `nil` when an item can't be read.
 private func items(_ count: UInt32, _ data: UnsafeMutableRawPointer?, _ info: UnsafeMutableRawPointer?, _ proc: UnsafeMutableRawPointer?) -> [CFString]? {
     guard let proc = proc.map({ unsafeBitCast($0, to: ListProc.self) }) else { return nil }
     var result: [CFString] = []
     for index in 0..<count {
-        var text: Unmanaged<CFString>?, options: UInt16 = 0
-        guard proc(index, data, info, &text, &options) != 0, let text else { return nil }
-        result.append(options & 1 != 0 ? text.takeRetainedValue() : text.takeUnretainedValue())
+        var text: UnsafeRawPointer?, options: UInt16 = 0
+        guard proc(index, data, info, &text, &options) != 0, let string = coreString(at: text) else { return nil }
+        result.append(string)
+        // The caller gave this one away, and the list keeps a reference of its own.
+        if options & 1 != 0, let text { Unmanaged<CFString>.fromOpaque(text).release() }
     }
     return result
 }
@@ -381,7 +382,7 @@ public func UCTypeSelectFindItem(_ ref: OpaquePointer?, _ listSize: UInt32, _ li
     guard !selector.typed.isEmpty else { return -25342 }
     guard let list = items(listSize, listDataPtr, refcon, userUPP) else { return -25343 }
     func first(_ candidates: [Int]) -> Int? { candidates.min { selector.order(list[$0], list[$1]) < 0 } }
-    let typed = selector.typed as CFString
+    let typed = coreString(selector.typed)
     let found = first(list.indices.filter { selector.begins(list[$0]) }) ?? first(list.indices.filter { selector.order(list[$0], typed) >= 0 }) ??
         list.indices.max { selector.order(list[$0], list[$1]) < 0 }
     closestItem.pointee = UInt32(found ?? 0)
@@ -390,12 +391,12 @@ public func UCTypeSelectFindItem(_ ref: OpaquePointer?, _ listSize: UInt32, _ li
 
 /// Finds the item that sorts next to a text, before or after it.
 @_cdecl("UCTypeSelectWalkList")
-public func UCTypeSelectWalkList(_ ref: OpaquePointer?, _ currSelect: CFString?, _ direction: UInt16, _ listSize: UInt32, _ listDataPtr: UnsafeMutableRawPointer?,
+public func UCTypeSelectWalkList(_ ref: OpaquePointer?, _ currSelect: UnsafeRawPointer?, _ direction: UInt16, _ listSize: UInt32, _ listDataPtr: UnsafeMutableRawPointer?,
                                  _ refcon: UnsafeMutableRawPointer?, _ userUPP: UnsafeMutableRawPointer?, _ closestItem: UnsafeMutablePointer<UInt32>?) -> Int32 {
-    guard let selector = selector(ref), let currSelect, let closestItem, userUPP != nil, listSize > 0 else { return -50 }
+    guard let selector = selector(ref), let current = coreString(at: currSelect), let closestItem, userUPP != nil, listSize > 0 else { return -50 }
     guard let list = items(listSize, listDataPtr, refcon, userUPP) else { return -25343 }
     let sorted = list.indices.sorted { selector.order(list[$0], list[$1]) < 0 }
-    let found = direction == 0 ? sorted.first { selector.order(list[$0], currSelect) > 0 } ?? sorted.last : sorted.last { selector.order(list[$0], currSelect) < 0 } ?? sorted.first
+    let found = direction == 0 ? sorted.first { selector.order(list[$0], current) > 0 } ?? sorted.last : sorted.last { selector.order(list[$0], current) < 0 } ?? sorted.first
     closestItem.pointee = UInt32(found ?? 0)
     return 0
 }
