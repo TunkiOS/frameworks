@@ -547,7 +547,7 @@ extension MLDataTable.Row: Equatable {
     }
 }
 
-extension MLDataTable.Row: Collection {
+extension MLDataTable.Row: Swift.Collection {
     /// An alias for the element type.
     public typealias Element = (MLDataTable.Row.Key, MLDataTable.Row.Value)
     /// An alias for the index type.
