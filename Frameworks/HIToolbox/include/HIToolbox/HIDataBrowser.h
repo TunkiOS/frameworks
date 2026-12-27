@@ -1197,6 +1197,370 @@ typedef struct DataBrowserAccessibilityItemInfo DataBrowserAccessibilityItemInfo
 
 #pragma pack(pop)
 
+#if !__LP64__
+
+/// Makes a data browser, a list or a column view, in a window.
+extern OSStatus CreateDataBrowserControl(WindowRef window, const Rect *boundsRect, DataBrowserViewStyle style, ControlRef *outControl);
+
+/// Whether a data browser is a list or a column view.
+extern OSStatus GetDataBrowserViewStyle(ControlRef browser, DataBrowserViewStyle *style);
+
+/// Makes a data browser a list or a column view. A list then needs its columns.
+extern OSStatus SetDataBrowserViewStyle(ControlRef browser, DataBrowserViewStyle style);
+
+/// Sets and clears a data browser's attributes.
+extern OSStatus DataBrowserChangeAttributes(ControlRef inDataBrowser, OptionBits inAttributesToSet, OptionBits inAttributesToClear);
+
+/// A data browser's attributes.
+extern OSStatus DataBrowserGetAttributes(ControlRef inDataBrowser, OptionBits *outAttributes);
+
+/// Sets one of the spaces in a data browser's cells, or brings back the usual one.
+extern OSStatus DataBrowserSetMetric(ControlRef inDataBrowser, DataBrowserMetric inMetric, Boolean inUseDefaultValue, CGFloat inValue);
+
+/// One of the spaces in a data browser's cells, and whether it is the usual one.
+extern OSStatus DataBrowserGetMetric(ControlRef inDataBrowser, DataBrowserMetric inMetric, Boolean *outUsingDefaultValue, CGFloat *outValue);
+
+/// Adds items to a container, which opens. Without an array the container gets that many items, numbered from 1, for those it had.
+extern OSStatus AddDataBrowserItems(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty);
+
+/// Removes items from a container; all of them without an array.
+extern OSStatus RemoveDataBrowserItems(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty);
+
+/// Has a data browser ask again about items that changed.
+extern OSStatus UpdateDataBrowserItems(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty, DataBrowserPropertyID propertyID);
+
+/// Whether the text being edited can take an editing command now.
+extern Boolean EnableDataBrowserEditCommand(ControlRef browser, DataBrowserEditCommand command);
+
+/// Does an editing command to the text being edited.
+extern OSStatus ExecuteDataBrowserEditCommand(ControlRef browser, DataBrowserEditCommand command);
+
+/// The first and the last selected items.
+extern OSStatus GetDataBrowserSelectionAnchor(ControlRef browser, DataBrowserItemID *first, DataBrowserItemID *last);
+
+/// Moves the selection, or makes it larger, as an arrow key does.
+extern OSStatus MoveDataBrowserSelectionAnchor(ControlRef browser, DataBrowserSelectionAnchorDirection direction, Boolean extendSelection);
+
+/// Opens a container. The program is told, to add its items.
+extern OSStatus OpenDataBrowserContainer(ControlRef browser, DataBrowserItemID container);
+
+/// Closes a container, whose items are removed.
+extern OSStatus CloseDataBrowserContainer(ControlRef browser, DataBrowserItemID container);
+
+/// Puts a container's items in order, and those inside them if asked.
+extern OSStatus SortDataBrowserContainer(ControlRef browser, DataBrowserItemID container, Boolean sortChildren);
+
+/// Puts the items in a state, in a container or also inside its items, in a handle.
+extern OSStatus GetDataBrowserItems(ControlRef browser, DataBrowserItemID container, Boolean recurse, DataBrowserItemState state, Handle items);
+
+/// How many items GetDataBrowserItems would find.
+extern OSStatus GetDataBrowserItemCount(ControlRef browser, DataBrowserItemID container, Boolean recurse, DataBrowserItemState state, ItemCount *numItems);
+
+/// Calls a procedure for each item GetDataBrowserItems would find.
+extern OSStatus ForEachDataBrowserItem(ControlRef browser, DataBrowserItemID container, Boolean recurse, DataBrowserItemState state, DataBrowserItemUPP callback, void *clientData);
+
+/// Whether an item is selected.
+extern Boolean IsDataBrowserItemSelected(ControlRef browser, DataBrowserItemID item);
+
+/// Whether an item is selected, and whether it is open.
+extern OSStatus GetDataBrowserItemState(ControlRef browser, DataBrowserItemID item, DataBrowserItemState *state);
+
+/// Scrolls to an item, and selects it unless told not to.
+extern OSStatus RevealDataBrowserItem(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID propertyID, DataBrowserRevealOptions options);
+
+/// Selects items, with those selected or for them, or deselects them.
+extern OSStatus SetDataBrowserSelectedItems(ControlRef browser, ItemCount numItems, const DataBrowserItemID *items, DataBrowserSetOption operation);
+
+/// Brings back the columns' order, widths and sorting that GetDataBrowserUserState gave.
+extern OSStatus SetDataBrowserUserState(ControlRef browser, CFDictionaryRef stateInfo);
+
+/// How the user arranged the columns, for a program to keep. The caller releases it.
+extern OSStatus GetDataBrowserUserState(ControlRef browser, CFDictionaryRef *stateInfo);
+
+/// Whether the items can be active; if not, all are dimmed.
+extern OSStatus SetDataBrowserActiveItems(ControlRef browser, Boolean active);
+
+/// Whether the items can be active.
+extern OSStatus GetDataBrowserActiveItems(ControlRef browser, Boolean *active);
+
+/// Moves the ends of the scroll bars in, to leave room beside them.
+extern OSStatus SetDataBrowserScrollBarInset(ControlRef browser, Rect *insetRect);
+
+/// How far in the ends of the scroll bars are.
+extern OSStatus GetDataBrowserScrollBarInset(ControlRef browser, Rect *insetRect);
+
+/// Shows a container's items, or for an item that isn't one, the items it is among.
+extern OSStatus SetDataBrowserTarget(ControlRef browser, DataBrowserItemID target);
+
+/// The container whose items are shown.
+extern OSStatus GetDataBrowserTarget(ControlRef browser, DataBrowserItemID *target);
+
+/// Which way the items are in order, by the property that sorts.
+extern OSStatus SetDataBrowserSortOrder(ControlRef browser, DataBrowserSortOrder order);
+
+/// Which way the items are in order.
+extern OSStatus GetDataBrowserSortOrder(ControlRef browser, DataBrowserSortOrder *order);
+
+/// Scrolls a data browser, in pixels from the top and the left.
+extern OSStatus SetDataBrowserScrollPosition(ControlRef browser, UInt32 top, UInt32 left);
+
+/// How far a data browser is scrolled.
+extern OSStatus GetDataBrowserScrollPosition(ControlRef browser, UInt32 *top, UInt32 *left);
+
+/// Which scroll bars a data browser has.
+extern OSStatus SetDataBrowserHasScrollBars(ControlRef browser, Boolean horiz, Boolean vert);
+
+/// Which scroll bars a data browser has.
+extern OSStatus GetDataBrowserHasScrollBars(ControlRef browser, Boolean *horiz, Boolean *vert);
+
+/// Puts the items in order of a property, a list's column.
+extern OSStatus SetDataBrowserSortProperty(ControlRef browser, DataBrowserPropertyID property);
+
+/// The property the items are in order of.
+extern OSStatus GetDataBrowserSortProperty(ControlRef browser, DataBrowserPropertyID *property);
+
+/// How clicks and keys select items.
+extern OSStatus SetDataBrowserSelectionFlags(ControlRef browser, DataBrowserSelectionFlags selectionFlags);
+
+/// How clicks and keys select items.
+extern OSStatus GetDataBrowserSelectionFlags(ControlRef browser, DataBrowserSelectionFlags *selectionFlags);
+
+/// Sets the flags of a column's property.
+extern OSStatus SetDataBrowserPropertyFlags(ControlRef browser, DataBrowserPropertyID property, DataBrowserPropertyFlags flags);
+
+/// The flags of a column's property.
+extern OSStatus GetDataBrowserPropertyFlags(ControlRef browser, DataBrowserPropertyID property, DataBrowserPropertyFlags *flags);
+
+/// Changes the text being edited.
+extern OSStatus SetDataBrowserEditText(ControlRef browser, CFStringRef text);
+
+/// The text being edited. The caller releases it.
+extern OSStatus CopyDataBrowserEditText(ControlRef browser, CFStringRef *text);
+
+/// Puts the text being edited in a mutable string.
+extern OSStatus GetDataBrowserEditText(ControlRef browser, CFMutableStringRef text);
+
+/// Starts editing an item's text, or with no item ends the editing.
+extern OSStatus SetDataBrowserEditItem(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID property);
+
+/// The item and the property whose text is being edited.
+extern OSStatus GetDataBrowserEditItem(ControlRef browser, DataBrowserItemID *item, DataBrowserPropertyID *property);
+
+/// Where a part of an item is, if it is in sight.
+extern OSStatus GetDataBrowserItemPartBounds(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID property, DataBrowserPropertyPart part, Rect *bounds);
+
+/// Answers with an icon.
+extern OSStatus SetDataBrowserItemDataIcon(DataBrowserItemDataRef itemData, IconRef theData);
+
+/// The icon that was set.
+extern OSStatus GetDataBrowserItemDataIcon(DataBrowserItemDataRef itemData, IconRef *theData);
+
+/// Answers with a text.
+extern OSStatus SetDataBrowserItemDataText(DataBrowserItemDataRef itemData, CFStringRef theData);
+
+/// The text that was set. The caller releases it.
+extern OSStatus GetDataBrowserItemDataText(DataBrowserItemDataRef itemData, CFStringRef *theData);
+
+/// Answers with a value.
+extern OSStatus SetDataBrowserItemDataValue(DataBrowserItemDataRef itemData, SInt32 theData);
+
+/// The value that was set.
+extern OSStatus GetDataBrowserItemDataValue(DataBrowserItemDataRef itemData, SInt32 *theData);
+
+/// Answers with a smallest value.
+extern OSStatus SetDataBrowserItemDataMinimum(DataBrowserItemDataRef itemData, SInt32 theData);
+
+/// The smallest value that was set.
+extern OSStatus GetDataBrowserItemDataMinimum(DataBrowserItemDataRef itemData, SInt32 *theData);
+
+/// Answers with a largest value.
+extern OSStatus SetDataBrowserItemDataMaximum(DataBrowserItemDataRef itemData, SInt32 theData);
+
+/// The largest value that was set.
+extern OSStatus GetDataBrowserItemDataMaximum(DataBrowserItemDataRef itemData, SInt32 *theData);
+
+/// Answers with an answer of yes or no.
+extern OSStatus SetDataBrowserItemDataBooleanValue(DataBrowserItemDataRef itemData, Boolean theData);
+
+/// The answer of yes or no that was set.
+extern OSStatus GetDataBrowserItemDataBooleanValue(DataBrowserItemDataRef itemData, Boolean *theData);
+
+/// Answers with a menu.
+extern OSStatus SetDataBrowserItemDataMenuRef(DataBrowserItemDataRef itemData, MenuRef theData);
+
+/// The menu that was set. The caller releases it.
+extern OSStatus GetDataBrowserItemDataMenuRef(DataBrowserItemDataRef itemData, MenuRef *theData);
+
+/// Answers with a color.
+extern OSStatus SetDataBrowserItemDataRGBColor(DataBrowserItemDataRef itemData, const RGBColor *theData);
+
+/// The color that was set.
+extern OSStatus GetDataBrowserItemDataRGBColor(DataBrowserItemDataRef itemData, RGBColor *theData);
+
+/// Answers with a drawing state.
+extern OSStatus SetDataBrowserItemDataDrawState(DataBrowserItemDataRef itemData, ThemeDrawState theData);
+
+/// The drawing state that was set.
+extern OSStatus GetDataBrowserItemDataDrawState(DataBrowserItemDataRef itemData, ThemeDrawState *theData);
+
+/// Answers with a button value.
+extern OSStatus SetDataBrowserItemDataButtonValue(DataBrowserItemDataRef itemData, ThemeButtonValue theData);
+
+/// The button value that was set.
+extern OSStatus GetDataBrowserItemDataButtonValue(DataBrowserItemDataRef itemData, ThemeButtonValue *theData);
+
+/// Answers with an icon's transform.
+extern OSStatus SetDataBrowserItemDataIconTransform(DataBrowserItemDataRef itemData, IconTransformType theData);
+
+/// The icon's transform that was set.
+extern OSStatus GetDataBrowserItemDataIconTransform(DataBrowserItemDataRef itemData, IconTransformType *theData);
+
+/// Answers with a date, in seconds since 1904.
+extern OSStatus SetDataBrowserItemDataDateTime(DataBrowserItemDataRef itemData, SInt32 theData);
+
+/// The date, in seconds since 1904 that was set.
+extern OSStatus GetDataBrowserItemDataDateTime(DataBrowserItemDataRef itemData, SInt32 *theData);
+
+/// Answers with a date, in seconds since 1904 as 64 bits.
+extern OSStatus SetDataBrowserItemDataLongDateTime(DataBrowserItemDataRef itemData, const LongDateTime *theData);
+
+/// The date, in seconds since 1904 as 64 bits that was set.
+extern OSStatus GetDataBrowserItemDataLongDateTime(DataBrowserItemDataRef itemData, LongDateTime *theData);
+
+/// Answers with an item.
+extern OSStatus SetDataBrowserItemDataItemID(DataBrowserItemDataRef itemData, DataBrowserItemID theData);
+
+/// The item that was set.
+extern OSStatus GetDataBrowserItemDataItemID(DataBrowserItemDataRef itemData, DataBrowserItemID *theData);
+
+/// The property the callback was asked about.
+extern OSStatus GetDataBrowserItemDataProperty(DataBrowserItemDataRef itemData, DataBrowserPropertyID *theData);
+
+/// Clears a record of callbacks of the version it says it has.
+extern OSStatus InitDataBrowserCallbacks(DataBrowserCallbacks *callbacks);
+
+/// The program's callbacks.
+extern OSStatus GetDataBrowserCallbacks(ControlRef browser, DataBrowserCallbacks *callbacks);
+
+/// Gives a data browser the program's callbacks.
+extern OSStatus SetDataBrowserCallbacks(ControlRef browser, const DataBrowserCallbacks *callbacks);
+
+/// Clears a record of custom callbacks of the version it says it has.
+extern OSStatus InitDataBrowserCustomCallbacks(DataBrowserCustomCallbacks *callbacks);
+
+/// The program's callbacks for columns it draws itself.
+extern OSStatus GetDataBrowserCustomCallbacks(ControlRef browser, DataBrowserCustomCallbacks *callbacks);
+
+/// Gives a data browser the callbacks for columns the program draws itself.
+extern OSStatus SetDataBrowserCustomCallbacks(ControlRef browser, const DataBrowserCustomCallbacks *callbacks);
+
+/// Removes a list's column.
+extern OSStatus RemoveDataBrowserTableViewColumn(ControlRef browser, DataBrowserTableViewColumnID column);
+
+/// How many columns a list has.
+extern OSStatus GetDataBrowserTableViewColumnCount(ControlRef browser, UInt32 *numColumns);
+
+/// How selected items are highlighted.
+extern OSStatus SetDataBrowserTableViewHiliteStyle(ControlRef browser, DataBrowserTableViewHiliteStyle hiliteStyle);
+
+/// How selected items are highlighted.
+extern OSStatus GetDataBrowserTableViewHiliteStyle(ControlRef browser, DataBrowserTableViewHiliteStyle *hiliteStyle);
+
+/// The height of the rows that have none of their own.
+extern OSStatus SetDataBrowserTableViewRowHeight(ControlRef browser, UInt16 height);
+
+/// The height of the rows that have none of their own.
+extern OSStatus GetDataBrowserTableViewRowHeight(ControlRef browser, UInt16 *height);
+
+/// The width of the columns that have none of their own.
+extern OSStatus SetDataBrowserTableViewColumnWidth(ControlRef browser, UInt16 width);
+
+/// The width of the columns that have none of their own.
+extern OSStatus GetDataBrowserTableViewColumnWidth(ControlRef browser, UInt16 *width);
+
+/// The height of an item's row, which counts if rows can differ.
+extern OSStatus SetDataBrowserTableViewItemRowHeight(ControlRef browser, DataBrowserItemID item, UInt16 height);
+
+/// The height of an item's row.
+extern OSStatus GetDataBrowserTableViewItemRowHeight(ControlRef browser, DataBrowserItemID item, UInt16 *height);
+
+/// The width of a column, which counts if columns can differ.
+extern OSStatus SetDataBrowserTableViewNamedColumnWidth(ControlRef browser, DataBrowserTableViewColumnID column, UInt16 width);
+
+/// The width of a column.
+extern OSStatus GetDataBrowserTableViewNamedColumnWidth(ControlRef browser, DataBrowserTableViewColumnID column, UInt16 *width);
+
+/// Whether columns can differ in width, and rows in height.
+extern OSStatus SetDataBrowserTableViewGeometry(ControlRef browser, Boolean variableWidthColumns, Boolean variableHeightRows);
+
+/// Whether columns can differ in width, and rows in height.
+extern OSStatus GetDataBrowserTableViewGeometry(ControlRef browser, Boolean *variableWidthColumns, Boolean *variableHeightRows);
+
+/// The item in a row, numbered from 0.
+extern OSStatus GetDataBrowserTableViewItemID(ControlRef browser, DataBrowserTableViewRowIndex row, DataBrowserItemID *item);
+
+/// Moves an item to a row.
+extern OSStatus SetDataBrowserTableViewItemRow(ControlRef browser, DataBrowserItemID item, DataBrowserTableViewRowIndex row);
+
+/// The row an item is in, numbered from 0.
+extern OSStatus GetDataBrowserTableViewItemRow(ControlRef browser, DataBrowserItemID item, DataBrowserTableViewRowIndex *row);
+
+/// Moves a column to a place, numbered from 0.
+extern OSStatus SetDataBrowserTableViewColumnPosition(ControlRef browser, DataBrowserTableViewColumnID column, DataBrowserTableViewColumnIndex position);
+
+/// The place of a column, numbered from 0.
+extern OSStatus GetDataBrowserTableViewColumnPosition(ControlRef browser, DataBrowserTableViewColumnID column, DataBrowserTableViewColumnIndex *position);
+
+/// The property of the column in a place.
+extern OSStatus GetDataBrowserTableViewColumnProperty(ControlRef browser, DataBrowserTableViewColumnIndex column, DataBrowserTableViewColumnID *property);
+
+/// Fits a list's columns in its width, if it has no horizontal scroll bar.
+extern OSStatus AutoSizeDataBrowserListViewColumns(ControlRef browser);
+
+/// Adds a column to a list at a place, or last.
+extern OSStatus AddDataBrowserListViewColumn(ControlRef browser, DataBrowserListViewColumnDesc *columnDesc, DataBrowserTableViewColumnIndex position);
+
+/// What the header of a column has. The caller releases the title.
+extern OSStatus GetDataBrowserListViewHeaderDesc(ControlRef browser, DataBrowserTableViewColumnID column, DataBrowserListViewHeaderDesc *desc);
+
+/// Changes what the header of a column has.
+extern OSStatus SetDataBrowserListViewHeaderDesc(ControlRef browser, DataBrowserTableViewColumnID column, DataBrowserListViewHeaderDesc *desc);
+
+/// The height of a list's headers; 0 for none.
+extern OSStatus SetDataBrowserListViewHeaderBtnHeight(ControlRef browser, UInt16 height);
+
+/// The height of a list's headers.
+extern OSStatus GetDataBrowserListViewHeaderBtnHeight(ControlRef browser, UInt16 *height);
+
+/// Whether a list is white behind its items.
+extern OSStatus SetDataBrowserListViewUsePlainBackground(ControlRef browser, Boolean usePlainBackground);
+
+/// Whether a list is white behind its items.
+extern OSStatus GetDataBrowserListViewUsePlainBackground(ControlRef browser, Boolean *usePlainBackground);
+
+/// The column with the containers' triangles, and whether an open one grows taller instead of showing rows.
+extern OSStatus SetDataBrowserListViewDisclosureColumn(ControlRef browser, DataBrowserTableViewColumnID column, Boolean expandableRows);
+
+/// The column with the containers' triangles.
+extern OSStatus GetDataBrowserListViewDisclosureColumn(ControlRef browser, DataBrowserTableViewColumnID *column, Boolean *expandableRows);
+
+/// Puts the containers a column view shows, from the first, in a handle.
+extern OSStatus GetDataBrowserColumnViewPath(ControlRef browser, Handle path);
+
+/// How many containers a column view shows.
+extern OSStatus GetDataBrowserColumnViewPathLength(ControlRef browser, UInt32 *pathLength);
+
+/// Shows containers, each inside the one before, in a column view.
+extern OSStatus SetDataBrowserColumnViewPath(ControlRef browser, UInt32 length, const DataBrowserItemID *path);
+
+/// What a column view's items show: an icon and text is all there is.
+extern OSStatus SetDataBrowserColumnViewDisplayType(ControlRef browser, DataBrowserPropertyType propertyType);
+
+/// What a column view's items show.
+extern OSStatus GetDataBrowserColumnViewDisplayType(ControlRef browser, DataBrowserPropertyType *propertyType);
+
+#endif
+
 #ifdef __cplusplus
 }
 #endif
