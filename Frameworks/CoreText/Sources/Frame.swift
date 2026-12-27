@@ -1,6 +1,6 @@
 import CoreGraphics
 @_exported import CoreText
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 /// What a CTFramesetterRef is to: a string to set in shapes.

@@ -1,6 +1,6 @@
 import CoreFoundation
 import CoreGraphics
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 // Core Text's references cross into Swift as pointers: a function named Create or Copy gives its caller

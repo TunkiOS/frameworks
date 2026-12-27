@@ -1,6 +1,6 @@
 import CoreGraphics
 @_exported import CoreText
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 /// What a CTRubyAnnotationRef is to: small text that goes beside other text, to say how that is read.

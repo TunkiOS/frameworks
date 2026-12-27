@@ -1,6 +1,6 @@
 import CoreGraphics
 @_exported import CoreText
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 /// What a CTTextTabRef is to: a place in a line that a tab goes to.

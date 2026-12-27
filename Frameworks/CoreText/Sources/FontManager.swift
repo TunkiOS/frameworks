@@ -1,6 +1,6 @@
 import CoreGraphics
 @_exported import CoreText
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 /// The files and fonts a program registers, for as long as it runs: the only scope there is here.

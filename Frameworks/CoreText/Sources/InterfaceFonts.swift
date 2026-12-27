@@ -1,5 +1,5 @@
 import CoreGraphics
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 // Functions that the system's Core Text exports and no header declares, for the fonts of user interfaces and the

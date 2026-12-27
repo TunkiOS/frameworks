@@ -1,5 +1,5 @@
 import CoreGraphics
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 /// What a CTFontDescriptorRef is to: attributes that some fonts have, or one.

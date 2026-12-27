@@ -1,4 +1,4 @@
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 /// What a CTGlyphInfoRef is to: a glyph to draw a string as, whatever a font has for its characters.
