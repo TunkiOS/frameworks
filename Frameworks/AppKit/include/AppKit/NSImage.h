@@ -8,7 +8,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// The name an image is registered under.
-typedef NSString * NSImageName NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSImage.Name);
+typedef NSString * NSImageName NS_SWIFT_BRIDGED_TYPEDEF NS_SWIFT_NAME(NSImage.Name);
 
 /// A picture made of representations, with a size in points. This holds the
 /// size, the list of representations, the template flag and the registry of
@@ -47,7 +47,13 @@ NS_SWIFT_UI_ACTOR
 /// The size in points. A new image has none until one is set or a representation gives it one.
 @property NSSize size;
 /// Whether the image is a template: a shape that is drawn in whatever color fits.
+#ifdef __cplusplus
+// The property's name is a keyword of C++.
+- (BOOL)isTemplate;
+- (void)setTemplate:(BOOL)isTemplate;
+#else
 @property (getter=isTemplate) BOOL template NS_SWIFT_NAME(isTemplate);
+#endif
 /// The rectangle of the image that is used to align it, in its own coordinates; the whole image unless set.
 @property NSRect alignmentRect;
 /// A description for people who cannot see the image, or nil.

@@ -129,6 +129,20 @@ grep -rlE 'import (FoundationEssentials|FoundationInternationalization)$|(Founda
         perl -i -pe 's/^\s*(?:(?:internal|package|public|\@_exported|\@preconcurrency|\@_implementationOnly)\s+)*import (?:FoundationEssentials|FoundationInternationalization)\s*$/\n/; s/\b(FoundationEssentials|FoundationInternationalization)\./Foundation./g' "$file"
     done
 
+# FileManager, NotificationCenter, ProcessInfo and Progress are the SDK's
+# Objective-C classes, as in Apple's Foundation, and so are the types of their
+# members (FileAttributeKey, OperatingSystemVersion). A public class of the
+# same name here would hide them from whatever imports the module. The patch
+# leaves swift-foundation's own out but for its file manager, which its Data
+# and URL are written over: that one stays, inside the module, as
+# _SwiftFileManager, and takes the SDK's types.
+grep -rlE '\b(FileManager|FileManagerDelegate|ProcessInfo)\b' --include='*.swift' "$merged" | while IFS= read -r file; do
+    perl -i -pe 's/\bFileManagerDelegate\b/_SwiftFileManagerDelegate/g;
+        s/\bFileManager\b(?!\.(?:SearchPathDirectory|SearchPathDomainMask|URLRelationship)\b)/_SwiftFileManager/g;
+        s/^(?:open|public) (?=(?:class|protocol) _SwiftFileManager)/internal /;
+        s/\bProcessInfo\.processInfo\b/_ProcessInfo.processInfo/g' "$file"
+done
+
 # Measurement, Dimension, UnitDuration and Measurement.FormatStyle:
 # swift-foundation stubs them for its format styles; they are
 # Overlays/Foundation's Measurement and its format style
@@ -140,6 +154,17 @@ rm "$merged/FoundationInternationalization/Formatting/Measurement+FormatStyle+St
 # keeps for Apple's build: NSDateFormatter is here as there.
 perl -i -pe 's/^#if FOUNDATION_FRAMEWORK && !NO_FORMATTERS\b/#if (FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES) && !NO_FORMATTERS/' \
     "$merged/FoundationEssentials/JSON/JSONDecoder.swift" "$merged/FoundationEssentials/JSON/JSONEncoder.swift"
+
+# Predicates with localizedStandardContains: swift-foundation keeps them for
+# Apple's build too, over NSString's method.
+perl -i -pe 's/^#if FOUNDATION_FRAMEWORK$/#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES/' \
+    "$merged/FoundationInternationalization/Predicate/LocalizedString.swift"
+
+# Attributes whose values are archivable objects encode as archives, which
+# swift-foundation keeps for Apple's build: UIKit's and AppKit's attributes
+# (their fonts, colors and paragraph styles) are Codable by it.
+perl -0777 -i -pe 's/^#if FOUNDATION_FRAMEWORK\n(?=\@available[^\n]*\nextension EncodableAttributedStringKey where)/#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES\n/m' \
+    "$merged/FoundationEssentials/AttributedString/AttributedStringCodable.swift"
 
 # The property list coders' format is NSPropertyListFormat, as in Apple's
 # Foundation, whose symbols apps bind to (PropertyListEncoder.outputFormat).
@@ -178,12 +203,13 @@ xcrun --sdk "$platform" swiftc -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}
     -Xlinker -install_name -Xlinker /usr/lib/swift/libswiftFoundation.dylib \
     -o "$out/libswiftFoundation.dylib"
 else
-# The same compile on Linux, but for the macros (Scripts/foundation-linux.sh).
+# The same compile on Linux, but for the macros (Scripts/foundation-linux.sh),
+# and with the members the hand-written NSDecimalNumber.h leaves to Swift.
 # The module names its library, so what imports it from the sysroot links
 # to it, as what imports the SDK's does.
 darwin_swiftc macosx -target "$target" -sdk "$sdk" ${cpu[@]+"${cpu[@]}"} \
     -module-name Foundation -module-link-name swiftFoundation -package-name swift_foundation -parse-as-library \
-    -enable-library-evolution -swift-version 5 -O -wmo -import-underlying-module -D FOUNDATION_OBJC_TYPES -D DATA_LEGACY_ABI \
+    -enable-library-evolution -swift-version 5 -O -wmo -import-underlying-module -D FOUNDATION_OBJC_TYPES -D DATA_LEGACY_ABI -D FOUNDATION_DECIMAL_REFINED \
     -emit-library -emit-module -emit-module-path "$out/Foundation.swiftmodule" \
     -I "$modules" \
     -Xcc -fmodule-map-file="$shims/module.modulemap" -Xcc -I"$shims" \

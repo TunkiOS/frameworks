@@ -92,3 +92,12 @@ __xpc_type_serializer
 __xpc_type_service
 __xpc_type_service_instance
 _xpc_dictionary_get_audit_token
+
+# The empty array and dictionary that @[] and @{} are.
+___NSArray0__
+___NSDictionary0__
+
+# What Core Foundation types defined in other frameworks register and are
+# made with.
+__CFRuntimeCreateInstance
+__CFRuntimeRegisterClass

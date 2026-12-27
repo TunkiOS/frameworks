@@ -1,0 +1,11 @@
+# The symbols of libicucore.A and the libraries it re-exports that code built against
+# the sysroot binds to. Written by Scripts/sysroot-exports.py; see Sysroot/README.md.
+#
+# library <install name> <current version> <compatibility version> [<umbrella>]
+# reexport <install name of a library in another list>
+# <install name> <kind> <symbol> [<the one architecture that has it>]
+library /usr/lib/libicucore.A.dylib 78.1 1
+/usr/lib/libicucore.A.dylib global _u_charDigitValue
+/usr/lib/libicucore.A.dylib global _u_charDirection
+/usr/lib/libicucore.A.dylib global _u_charType
+/usr/lib/libicucore.A.dylib global _u_getCombiningClass

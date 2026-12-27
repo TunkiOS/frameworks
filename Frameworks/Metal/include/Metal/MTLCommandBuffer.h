@@ -129,7 +129,7 @@ API_AVAILABLE(ios(14.0), macos(11.0))
 @end
 
 /// A block to call: command buffer.
-typedef void (^MTLCommandBufferHandler)(id<MTLCommandBuffer> _Nonnull);
+typedef void (NS_SWIFT_SENDABLE ^MTLCommandBufferHandler)(id<MTLCommandBuffer> _Nonnull);
 enum __attribute__((enum_extensibility(open))) MTLDispatchType : NSUInteger;
 typedef enum MTLDispatchType MTLDispatchType;
 
@@ -219,7 +219,7 @@ API_AVAILABLE(ios(8.0), macos(10.11))
 /// Has sets in memory for this work.
 - (void)useResidencySet:(nonnull id<MTLResidencySet>)residencySet API_AVAILABLE(macos(15.0), ios(18.0));
 /// Has sets in memory for this work.
-- (void)useResidencySets:(id<MTLResidencySet> _Nonnull const __unsafe_unretained * _Nonnull)residencySets count:(NSUInteger)count API_AVAILABLE(macos(15.0), ios(18.0));
+- (void)useResidencySets:(const id<MTLResidencySet> _Nonnull [_Nonnull])residencySets count:(NSUInteger)count API_AVAILABLE(macos(15.0), ios(18.0));
 @end
 
 #ifdef __cplusplus

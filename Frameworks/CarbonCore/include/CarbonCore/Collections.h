@@ -93,7 +93,8 @@ enum API_DEPRECATED("No longer supported.", macos(10.0, 10.8)) {
     kCollectionLockMask = 1UL << kCollectionLockBit
 };
 struct OpaqueCollection;
-typedef struct OpaqueCollection *Collection;
+/// A collection of tagged items. Swift sees it as __Collection: its own Collection is the protocol.
+typedef struct OpaqueCollection *Collection __attribute__((swift_private));
 typedef FourCharCode CollectionTag;
 typedef OSErr (*CollectionFlattenProcPtr)(SInt32, void *, void *);
 typedef OSErr (*CollectionExceptionProcPtr)(Collection, OSErr);

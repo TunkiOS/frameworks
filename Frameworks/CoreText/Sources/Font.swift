@@ -1,6 +1,6 @@
 import CoreGraphics
 @_exported import CoreText
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 /// What a CTFontRef is to: a face at a size.

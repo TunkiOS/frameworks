@@ -85,35 +85,7 @@ JSON
     catalyst=(-Fsystem "$frameworks" -I "$support/usr/lib/swift" -L "$support/usr/lib/swift" -L "$support/usr/lib") ;;
 esac
 
-# What the packages use under other licenses (Apache 2.0) is fetched from
-# the commits the vendored sources were taken from, into paths .gitignore
-# lists, and given the vendored sources' names.
-fetch() { # directory url commit
-    [ -e "$1/.commit" ] && [ "$(cat "$1/.commit")" = "$3" ] && return
-    rm -rf "$1"; mkdir -p "$1"
-    git -C "$1" init -q
-    git -C "$1" fetch -q --depth 1 "$2" "$3"
-    git -C "$1" checkout -q FETCH_HEAD
-    echo "$3" > "$1/.commit"
-}
-renamed() { # file: with the vendored sources' names
-    perl -pe 's/\b(_*)IAG(?=[A-Z_])/$1AG/g; s/\b(_*)ORB(?=[A-Z_])/$1RB/g;
-        s/OpenRenderBox/RenderBox/g; s/OPENRENDERBOX_/RENDERBOX_/g; s/ComputeCxx/AttributeGraphCxx/g' "$1"
-}
-originals=$root/.build/swiftui/originals
-fetch "$root/Frameworks/AttributeGraph/Submodules/swift-runtime-headers" \
-    https://github.com/jcmosc/swift-runtime-headers.git 626688ce65f43a83d5822532e1c9e85f92e21106
-fetch "$originals/Compute" https://github.com/OpenSwiftUIProject/Compute.git 41ecaef85f8bd3f73c3ee42a253cc603fd8df0fe
-fetch "$originals/OpenRenderBox" https://github.com/OpenSwiftUIProject/OpenRenderBox.git 905042eddc7c86d8f0a4c7a1a14c53e8e9e495f2
-ag=$root/Frameworks/AttributeGraph/Sources
-mkdir -p "$ag/AttributeGraphCxx/internalInclude/CoreFoundationPrivate"
-renamed "$originals/Compute/Sources/Utilities/include/Utilities/SwiftBridging.h" > "$ag/Utilities/include/Utilities/SwiftBridging.h"
-renamed "$originals/Compute/Sources/ComputeCxx/internalInclude/CoreFoundationPrivate/CFRuntime.h" \
-    > "$ag/AttributeGraphCxx/internalInclude/CoreFoundationPrivate/CFRuntime.h"
-renamed "$originals/Compute/Sources/ComputeCxx/include/ComputeCxx/IAGTargetConditionals.h" \
-    > "$ag/AttributeGraphCxx/include/AttributeGraphCxx/AGTargetConditionals.h"
-renamed "$originals/OpenRenderBox/Sources/OpenRenderBoxCxx/Base/ORBTargetConditionals.h" \
-    > "$root/Frameworks/RenderBox/Sources/RenderBoxCxx/Base/RBTargetConditionals.h"
+. Scripts/swiftui-sources.sh
 
 interfaces=$work/sdk
 mkdir -p "$interfaces"
@@ -293,39 +265,7 @@ link_ui
 exported() { nm -gU "$1" | awk '{print $NF}'; }
 exported "$core" > "$work/core-exports.txt"
 exported "$ui" > "$work/ui-exports.txt"
-aliases() { # exports-of-the-image exports-of-the-other
-    python3 -I - "$1" "$2" <<'PY'
-import re, subprocess, sys
-pairs = []
-symbols = open(sys.argv[1]).read().split()
-# A name either image already defines (the core module declares the member
-# too) is not aliased: it would be defined twice.
-defined = set(symbols) | set(open(sys.argv[2]).read().split())
-for symbol in symbols:
-    match = re.match(r"^(_\$s7SwiftUI\d+[A-Za-z_0-9]*?[VCO])AAE(.+)$", symbol)
-    if match and match.group(1) + match.group(2) not in defined:
-        pairs.append((symbol, match.group(1) + match.group(2)))
-def demangled(names):
-    output = subprocess.run(["xcrun", "swift-demangle", "--compact"], input="\n".join(names),
-                            capture_output=True, text=True).stdout
-    return output.split("\n")[:len(names)]
-original = demangled([a for a, _ in pairs])
-alias = demangled([b for _, b in pairs])
-for (a, b), x, y in zip(pairs, original, alias):
-    if x.replace("(extension in SwiftUI):", "") == y:
-        print(a, b)
-# Members that take or return NSImage, declared with CompatNSImage (its
-# runtime name is NSImage, but Swift mangles it by its own): each gets the
-# name Mac apps bind, where it demangles to the same declaration.
-appkit_names = ["_$s7SwiftUI5ImageV02nsC0ACSo7NSImageC_tcfC", "_$s7SwiftUI13ImageRendererC02nsC0So7NSImageCSgvg"]
-compat = [s for s in symbols if "CompatNSImage" in s]
-wanted = dict(zip(demangled(appkit_names), appkit_names))
-for symbol, name in zip(compat, demangled(compat)):
-    key = name.replace("(extension in SwiftUI):", "").replace("CompatNSImage", "NSImage")
-    if key in wanted and wanted[key] not in defined:
-        print(symbol, wanted[key])
-PY
-}
+aliases() { python3 -I Scripts/swiftui-aliases.py "$1" "$2"; } # exports-of-the-image exports-of-the-other
 aliases "$work/core-exports.txt" "$work/ui-exports.txt" > "$work/core-aliases.txt"
 aliases "$work/ui-exports.txt" "$work/core-exports.txt" > "$work/ui-aliases.txt"
 [ ! -s "$work/core-aliases.txt" ] || link_core -Xlinker -alias_list -Xlinker "$work/core-aliases.txt"

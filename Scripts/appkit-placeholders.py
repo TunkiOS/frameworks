@@ -234,6 +234,54 @@ def swift_named_types(types, notes):
     return result
 
 
+# The enumerator of a type written here whose Swift name isn't the one Swift makes of it ("srgb").
+ENUMERATOR_SWIFT_NAMES = {"NSDisplayGamutSRGB": "sRGB"}
+
+
+def swift_named_enumerators(types):
+    """The enumerations with the names of ENUMERATOR_SWIFT_NAMES on their enumerators."""
+    pattern = re.compile(r"^(\s+(" + "|".join(ENUMERATOR_SWIFT_NAMES) + r"))(?=\s*(?:=|,|$))", re.M)
+    return [pattern.sub(lambda m: f'{m.group(1)} __attribute__((swift_name("{ENUMERATOR_SWIFT_NAMES[m.group(2)]}")))', t)
+            if ENUM_TAG.match(t) else t for t in types]
+
+
+ENUM_WITH_SWIFT_NAME = re.compile(r'^enum\b[^;{]*?__attribute__\(\(swift_name\("[^"]*"\)\)\)[^;{]*?(\w+) :', re.M)
+ENUM_TYPEDEF = re.compile(r'^(typedef enum (\w+) \2) __attribute__\(\(swift_name\("[^"]*"\)\)\);', re.M)
+
+
+def once_named(types):
+    """The declarations with a Swift name on an enumeration and not again on the typedef of the same name.
+    Given both, the Swift compiler does not come to an end of the members of the class the name is in
+    (found by experiment with Swift 6.4.4 and Xcode 27.3's)."""
+    named = {n for t in types for n in ENUM_WITH_SWIFT_NAME.findall(t)}
+    return [ENUM_TYPEDEF.sub(lambda m: f"{m.group(1)};" if m.group(2) in named else m.group(0), t) for t in types]
+
+
+TYPED_CONSTANT = re.compile(r"^(static const (\w+) \w+ = )(\w+);", re.M)
+
+
+def cast_constants(types, unnamed):
+    """The constants with a cast to their type, for the types that have one whose value is an enumerator of an
+    unnamed enumeration: C++ does not turn that into the type."""
+    needed = {m.group(2) for t in types for m in TYPED_CONSTANT.finditer(t) if m.group(3) in unnamed}
+    return [TYPED_CONSTANT.sub(lambda m: f"{m.group(1)}({m.group(2)}){m.group(3)};" if m.group(2) in needed else m.group(0), t)
+            for t in types]
+
+
+def plain_numbers(text):
+    """The declaration with its numbers as a person writes them: the printer gives a floating-point value all the
+    digits of its binary form, and spells out the names of the limits."""
+    def number(match):
+        value = float(match.group(1))
+        if match.group(2):
+            return "FLT_MAX" if value == 3.40282347e38 else match.group(0)
+        return "DBL_MAX" if value == sys.float_info.max else repr(value)
+
+    # The largest NSUInteger, which is the one integer written as a sum.
+    text = re.sub(r"\(\d+L \* 2UL \+ 1UL\)", "NSUIntegerMax", text)
+    return re.sub(r"(?<=[= ])(\d+\.\d+(?:E[-+]?\d+)?)(F?)\b", number, text)
+
+
 def declaration_head(text):
     """The line that opens an interface or a protocol, with the attributes the printer puts above it."""
     lines = text.split("\n")
@@ -375,6 +423,7 @@ class Output:
         self.missing, self.defined = missing_keys, defined
         self.header, self.stubs, self.types = [], [], []
         self.type_params = set()
+        self.unnamed, self.options = set(), set()
         self.declared_classes = set()
         self.protocol_additions = {}
         self.forward_classes, self.forward_protocols = [], []
@@ -591,6 +640,8 @@ class Output:
             text = strip_attributes(pretty(cursor)).strip()
             if not text:
                 return
+            if "flag_enum" in text:
+                self.options.add(name)
             absent = [(n, v) for n, v in constants if n not in self.defined]
             if (name and name in self.defined) or len(absent) != len(constants):
                 # The type or some of its constants are written already: the rest
@@ -601,6 +652,8 @@ class Output:
                 width = f" : {under.group(1)}" if under else ""
                 body = ",\n".join(f" {n} = {v}" for n, v in absent)
                 self.types.append(f"enum{width} {{\n{body}\n}};\n")
+                if name not in self.options:  # In C++ a type of options is its integer type.
+                    self.unnamed.update(n for n, _ in absent)
                 return
             self.types.append(text + ";\n")
         elif kind == TYPEDEF:
@@ -965,13 +1018,15 @@ def main():
             early.append(text)
     early, late = swift_named_types(early, out.notes), swift_named_types(late, out.notes)
     early, late = catalyst_types(out.catalyst, early), catalyst_types(out.catalyst, late)
+    early, late = (cast_constants(once_named(swift_named_enumerators(t)), out.unnamed) for t in (early, late))
+    early, late = [plain_numbers(t) for t in early], [plain_numbers(t) for t in late]
     # The only enumeration the SDK numbers by target; the printer shows the values of this one.
     target_values = ("{\n NSImageResizingModeTile = 0,\n NSImageResizingModeStretch = 1\n}",
                      "{\n#if TARGET_ABI_USES_IOS_VALUES\n NSImageResizingModeTile = 0,\n NSImageResizingModeStretch = 1\n"
                      "#else\n NSImageResizingModeStretch = 0,\n NSImageResizingModeTile = 1\n#endif\n}")
     early = [t.replace(*target_values) for t in early]
     late = [t.replace(*target_values) for t in late]
-    prologue = ("#import <Foundation/Foundation.h>\n#import <ApplicationServices/ApplicationServices.h>\n"
+    prologue = ("#include <float.h>\n#import <Foundation/Foundation.h>\n#import <ApplicationServices/ApplicationServices.h>\n"
                 + "".join(f"#import <{f}>\n" for f in frameworks))
     note = ("// Written by Scripts/appkit-placeholders.py from the SDK's declarations.\n")
     TYPES.write_text(

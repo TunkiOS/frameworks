@@ -5,8 +5,10 @@
 
 #include <Foundation/NSError.h>
 #include <Foundation/NSObject.h>
+#include <Foundation/NSString.h>
+#include <Foundation/NSURL.h>
 
-@class NSArray<ObjectType>, NSData, NSDictionary, NSProgress, NSString, NSURL;
+@class NSArray<ObjectType>, NSData, NSDictionary, NSProgress;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -47,6 +49,12 @@ typedef NS_OPTIONS(NSInteger, NSItemProviderFileOptions) {
 
 @end
 
+/* Text and addresses are both. */
+@interface NSString (NSItemProvider) <NSItemProviderReading, NSItemProviderWriting>
+@end
+@interface NSURL (NSItemProvider) <NSItemProviderReading, NSItemProviderWriting>
+@end
+
 /* What a coerced item is given to, and what gives one of the class asked
  * for. */
 typedef void (NS_SWIFT_SENDABLE ^NSItemProviderCompletionHandler)(__kindof id<NSSecureCoding> _Nullable item, NSError *_Null_unspecified error)
@@ -74,14 +82,14 @@ FOUNDATION_EXPORT
 - (void)registerObject:(id<NSItemProviderWriting>)object visibility:(NSItemProviderRepresentationVisibility)visibility;
 - (void)registerObjectOfClass:(Class<NSItemProviderWriting>)type
                    visibility:(NSItemProviderRepresentationVisibility)visibility
-                  loadHandler:(NSProgress *_Nullable (NS_SWIFT_SENDABLE ^)(void (NS_SWIFT_SENDABLE ^done)(__kindof id<NSItemProviderWriting> _Nullable object, NSError *_Nullable error)))load NS_REFINED_FOR_SWIFT;
+                  loadHandler:(NSProgress *_Nullable (NS_SWIFT_SENDABLE ^)(void (NS_SWIFT_SENDABLE ^done)(__kindof id<NSItemProviderWriting> _Nullable object, NSError *_Nullable error)))load;
 
 /* What is on offer. */
 @property (readonly, copy) NSArray<NSString *> *registeredTypeIdentifiers;
 - (NSArray<NSString *> *)registeredTypeIdentifiersWithFileOptions:(NSItemProviderFileOptions)options;
 - (BOOL)hasItemConformingToTypeIdentifier:(NSString *)type NS_SWIFT_NAME(hasItemConformingToTypeIdentifier(_:));
 - (BOOL)hasRepresentationConformingToTypeIdentifier:(NSString *)type fileOptions:(NSItemProviderFileOptions)options;
-- (BOOL)canLoadObjectOfClass:(Class<NSItemProviderReading>)type NS_REFINED_FOR_SWIFT;
+- (BOOL)canLoadObjectOfClass:(Class<NSItemProviderReading>)type;
 
 /* Taking it. A copied file is deleted when the handler returns. */
 - (NSProgress *)loadDataRepresentationForTypeIdentifier:(NSString *)type
@@ -91,7 +99,7 @@ FOUNDATION_EXPORT
 - (NSProgress *)loadInPlaceFileRepresentationForTypeIdentifier:(NSString *)type
                                              completionHandler:(void (NS_SWIFT_SENDABLE ^)(NSURL *_Nullable file, BOOL inPlace, NSError *_Nullable error))done;
 - (NSProgress *)loadObjectOfClass:(Class<NSItemProviderReading>)type
-                completionHandler:(void (NS_SWIFT_SENDABLE ^)(__kindof id<NSItemProviderReading> _Nullable object, NSError *_Nullable error))done NS_REFINED_FOR_SWIFT;
+                completionHandler:(void (NS_SWIFT_SENDABLE ^)(__kindof id<NSItemProviderReading> _Nullable object, NSError *_Nullable error))done;
 
 /* A name for the file, if it becomes one. */
 @property (nullable, copy) NSString *suggestedName;

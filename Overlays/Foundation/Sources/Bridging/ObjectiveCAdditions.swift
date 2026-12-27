@@ -209,16 +209,7 @@ extension _KeyValueCodingAndObserving {
     }
 }
 
-// MARK: - Scanner and strings
-
-extension Scanner {
-    /// The characters up to the string given, or to the end when it does
-    /// not occur; nil when there are none.
-    public func scanUpToString(_ substring: String) -> String? {
-        var found: NSString?
-        return scanUpTo(substring, into: &found) ? found.map { String($0) } : nil
-    }
-}
+// MARK: - Strings
 
 extension StringProtocol {
     /// The string with each percent escape replaced by the byte it names,

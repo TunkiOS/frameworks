@@ -21,8 +21,9 @@ written; the rest is placeholders that stop the program when called.
   - `Force.swift`: the elementary functions over arrays.
   - `Quadrature.swift`: `quadrature_integrate`.
   - `Threading.swift`: `BLASSetThreading` and `BLASGetThreading`.
-- The headers aren't a module Swift can import, so the Swift sources name each C function without them
-  (`SwiftWithoutHeaders`), with the types the headers give it; `Tests/main.m` calls every one through the headers.
+- The Swift sources don't import the headers (`SwiftWithoutHeaders`): they name each C function themselves, with the
+  types the headers give it. `Tests/main.m` calls every one through the headers. Programs can import the headers as a
+  module.
 - Placeholders for the other 2560 functions (`Sources/Placeholders-*.m`, one file for each header).
 
 ## Behavior
@@ -37,6 +38,8 @@ written; the rest is placeholders that stop the program when called.
 - A DFT setup is made for the lengths Apple's library makes one for (see `Fourier.accepts` in the module), and
   refused for the others.
 - `quadrature_integrate` refuses the options Apple's refuses, with the same status.
+- The options a sparse factorization has when it is given none, and the matrix that stands for none, are in the headers
+  with the values of macOS 27.0, though the solvers aren't written.
 
 ## Differences
 
@@ -69,7 +72,7 @@ matrices, spectra and coherence (`vDSP_zmm*`, `vDSP_zaspec`, `vDSP_zcspec`, `vDS
 
 ## What is not
 
-- BLAS, LAPACK, the sparse solvers, BNNS, the big-number and vector-of-integer operations, and the 135 vDSP functions under "Not implemented" below: each is a placeholder that stops the program when called.
+- BLAS, LAPACK, the sparse solvers, BNNS, the big-number and vector-of-integer operations, and the 135 vDSP functions under "Not implemented" above: each is a placeholder that stops the program when called.
 - Inline functions, which compile into the program: `SparseCleanup`, `SparseConjugateGradient`, `SparseConvertFromCoordinate`, `SparseConvertFromOpaque`, `SparseCreatePreconditioner`, `SparseCreateSubfactor`, `SparseFactor`, `SparseGMRES`, `SparseGetConjugateTranspose`, `SparseGetStateSize_Complex_Double`, `SparseGetStateSize_Complex_Float`, `SparseGetStateSize_Double` and 41 more.
 - Function-like macros: `SPARSE_CHECK_CONSISTENT_DS_MAT_IN_PLACE`, `SPARSE_CHECK_CONSISTENT_DS_MAT_OUT_PLACE`, `SPARSE_CHECK_CONSISTENT_DS_VEC_IN_PLACE`, `SPARSE_CHECK_CONSISTENT_DS_VEC_OUT_PLACE`, `SPARSE_CHECK_CONSISTENT_MAT_OUT_PLACE`, `SPARSE_CHECK_MATCH_SYMB_FACTOR`, `SPARSE_CHECK_VALID_MATRIX_STRUCTURE`, `SPARSE_CHECK_VALID_MATRIX_STRUCTURE_COMMON`, `SPARSE_CHECK_VALID_NUMERIC_FACTOR`, `SPARSE_CHECK_VALID_SYMBOLIC_FACTOR`, `SPARSE_CLOSED_ENUM`, `SPARSE_ENUM` and 10 more.
 - Declarations the SDK's stub does not export are declared only: `_SPARSE_VARIANT`.

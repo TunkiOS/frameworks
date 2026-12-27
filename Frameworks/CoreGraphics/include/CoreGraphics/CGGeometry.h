@@ -1,4 +1,5 @@
 #pragma once
+#include <CoreGraphics/CGBase.h>
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -129,73 +130,78 @@ static inline CGRect CGRectMake(CGFloat x, CGFloat y, CGFloat width, CGFloat hei
     return (CGRect){CGPointMake(x, y), CGSizeMake(width, height)};
 }
 
+CF_IMPLICIT_BRIDGING_ENABLED
+
 /// A point at the origin.
-extern const CGPoint CGPointZero API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN const CGPoint CGPointZero API_AVAILABLE(macos(10.0), ios(2.0));
 /// Zero extents.
-extern const CGSize CGSizeZero API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN const CGSize CGSizeZero API_AVAILABLE(macos(10.0), ios(2.0));
 /// An empty rectangle at the origin.
-extern const CGRect CGRectZero API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN const CGRect CGRectZero API_AVAILABLE(macos(10.0), ios(2.0));
 /// A nonexistent rectangle.
-extern const CGRect CGRectNull API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN const CGRect CGRectNull API_AVAILABLE(macos(10.0), ios(2.0));
 /// The infinite rectangle.
-extern const CGRect CGRectInfinite API_AVAILABLE(macos(10.4), ios(2.0));
+CG_EXTERN const CGRect CGRectInfinite API_AVAILABLE(macos(10.4), ios(2.0));
 /// Returns the rectangle's minx value.
-extern CGFloat CGRectGetMinX(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGFloat CGRectGetMinX(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the rectangle's midx value.
-extern CGFloat CGRectGetMidX(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGFloat CGRectGetMidX(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the rectangle's maxx value.
-extern CGFloat CGRectGetMaxX(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGFloat CGRectGetMaxX(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the rectangle's miny value.
-extern CGFloat CGRectGetMinY(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGFloat CGRectGetMinY(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the rectangle's midy value.
-extern CGFloat CGRectGetMidY(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGFloat CGRectGetMidY(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the rectangle's maxy value.
-extern CGFloat CGRectGetMaxY(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGFloat CGRectGetMaxY(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the rectangle's width value.
-extern CGFloat CGRectGetWidth(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGFloat CGRectGetWidth(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the rectangle's height value.
-extern CGFloat CGRectGetHeight(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGFloat CGRectGetHeight(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Compares point coordinates.
-extern bool CGPointEqualToPoint(CGPoint point1, CGPoint point2) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN bool CGPointEqualToPoint(CGPoint point1, CGPoint point2) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Compares size dimensions.
-extern bool CGSizeEqualToSize(CGSize size1, CGSize size2) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN bool CGSizeEqualToSize(CGSize size1, CGSize size2) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Compares standardized rectangles.
-extern bool CGRectEqualToRect(CGRect rect1, CGRect rect2) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN bool CGRectEqualToRect(CGRect rect1, CGRect rect2) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Normalizes the rectangle's dimensions.
-extern CGRect CGRectStandardize(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGRect CGRectStandardize(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Tests for an empty rectangle.
-extern bool CGRectIsEmpty(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN bool CGRectIsEmpty(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Tests for the null rectangle.
-extern bool CGRectIsNull(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN bool CGRectIsNull(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Tests for the infinite rectangle.
-extern bool CGRectIsInfinite(CGRect rect) API_AVAILABLE(macos(10.4), ios(2.0));
+CG_EXTERN bool CGRectIsInfinite(CGRect rect) API_AVAILABLE(macos(10.4), ios(2.0));
 /// Insets the rectangle.
-extern CGRect CGRectInset(CGRect rect, CGFloat dx, CGFloat dy) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGRect CGRectInset(CGRect rect, CGFloat dx, CGFloat dy) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the containing integral rectangle.
-extern CGRect CGRectIntegral(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGRect CGRectIntegral(CGRect rect) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the containing rectangle.
-extern CGRect CGRectUnion(CGRect r1, CGRect r2) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGRect CGRectUnion(CGRect r1, CGRect r2) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the overlapping rectangle.
-extern CGRect CGRectIntersection(CGRect r1, CGRect r2) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGRect CGRectIntersection(CGRect r1, CGRect r2) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Translates the rectangle.
-extern CGRect CGRectOffset(CGRect rect, CGFloat dx, CGFloat dy) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGRect CGRectOffset(CGRect rect, CGFloat dx, CGFloat dy) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Splits a rectangle along an edge.
-extern void CGRectDivide(CGRect rect, CGRect *slice, CGRect *remainder, CGFloat amount, CGRectEdge edge) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN void CGRectDivide(CGRect rect, CGRect * _Nonnull slice, CGRect * _Nonnull remainder, CGFloat amount, CGRectEdge edge)
+    CF_SWIFT_NAME(__CGRectDivide(_:_:_:_:_:)) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Tests point membership.
-extern bool CGRectContainsPoint(CGRect rect, CGPoint point) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN bool CGRectContainsPoint(CGRect rect, CGPoint point) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Tests rectangle containment.
-extern bool CGRectContainsRect(CGRect rect1, CGRect rect2) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN bool CGRectContainsRect(CGRect rect1, CGRect rect2) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Tests whether two rectangles have positive overlapping area.
-extern bool CGRectIntersectsRect(CGRect rect1, CGRect rect2) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN bool CGRectIntersectsRect(CGRect rect1, CGRect rect2) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Creates a dictionary containing the point values.
-extern CFDictionaryRef CGPointCreateDictionaryRepresentation(CGPoint value) CF_RETURNS_RETAINED API_AVAILABLE(macos(10.5), ios(2.0));
+CG_EXTERN CFDictionaryRef _Nonnull CGPointCreateDictionaryRepresentation(CGPoint value) CF_RETURNS_RETAINED API_AVAILABLE(macos(10.5), ios(2.0));
 /// Reads the point values from a dictionary.
-extern bool CGPointMakeWithDictionaryRepresentation(CFDictionaryRef dict, CGPoint *value) API_AVAILABLE(macos(10.5), ios(2.0));
+CG_EXTERN bool CGPointMakeWithDictionaryRepresentation(CFDictionaryRef _Nonnull dict, CGPoint * _Nonnull value) API_AVAILABLE(macos(10.5), ios(2.0));
 /// Creates a dictionary containing the size values.
-extern CFDictionaryRef CGSizeCreateDictionaryRepresentation(CGSize value) CF_RETURNS_RETAINED API_AVAILABLE(macos(10.5), ios(2.0));
+CG_EXTERN CFDictionaryRef _Nonnull CGSizeCreateDictionaryRepresentation(CGSize value) CF_RETURNS_RETAINED API_AVAILABLE(macos(10.5), ios(2.0));
 /// Reads the size values from a dictionary.
-extern bool CGSizeMakeWithDictionaryRepresentation(CFDictionaryRef dict, CGSize *value) API_AVAILABLE(macos(10.5), ios(2.0));
+CG_EXTERN bool CGSizeMakeWithDictionaryRepresentation(CFDictionaryRef _Nonnull dict, CGSize * _Nonnull value) API_AVAILABLE(macos(10.5), ios(2.0));
 /// Creates a dictionary containing the rect values.
-extern CFDictionaryRef CGRectCreateDictionaryRepresentation(CGRect value) CF_RETURNS_RETAINED API_AVAILABLE(macos(10.5), ios(2.0));
+CG_EXTERN CFDictionaryRef _Nonnull CGRectCreateDictionaryRepresentation(CGRect value) CF_RETURNS_RETAINED API_AVAILABLE(macos(10.5), ios(2.0));
 /// Reads the rect values from a dictionary.
-extern bool CGRectMakeWithDictionaryRepresentation(CFDictionaryRef dict, CGRect *value) API_AVAILABLE(macos(10.5), ios(2.0));
+CG_EXTERN bool CGRectMakeWithDictionaryRepresentation(CFDictionaryRef _Nonnull dict, CGRect * _Nonnull value) API_AVAILABLE(macos(10.5), ios(2.0));
+
+CF_IMPLICIT_BRIDGING_DISABLED

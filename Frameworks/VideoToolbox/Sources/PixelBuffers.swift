@@ -48,13 +48,13 @@ extension PictureColor {
 
 /// Runs a body with a pixel buffer's memory, locked while it runs.
 func withPicture<Result>(
-    _ buffer: CVPixelBuffer, readOnly: Bool, _ body: (Picture) throws(Status) -> Result
+    _ buffer: CVPixelBuffer, readOnly: Bool, _ body: (VideoToolboxPrivate.Picture) throws(Status) -> Result
 ) throws(Status) -> Result {
     guard let format = PictureFormat(pixelFormatType: CVPixelBufferGetPixelFormatType(buffer)) else { throw .pixelTransferNotSupported }
     let flags: CVPixelBufferLockFlags = readOnly ? .readOnly : []
     guard CVPixelBufferLockBaseAddress(buffer, flags) == kCVReturnSuccess else { throw .pixelTransferNotSupported }
     defer { CVPixelBufferUnlockBaseAddress(buffer, flags) }
-    var planes: [Picture.Plane] = []
+    var planes: [VideoToolboxPrivate.Picture.Plane] = []
     for plane in 0..<format.planeCount {
         let isPlanar = CVPixelBufferIsPlanar(buffer)
         guard let base = isPlanar ? CVPixelBufferGetBaseAddressOfPlane(buffer, plane) : CVPixelBufferGetBaseAddress(buffer) else {
@@ -62,7 +62,7 @@ func withPicture<Result>(
         }
         planes.append(.init(base: base, bytesPerRow: isPlanar ? CVPixelBufferGetBytesPerRowOfPlane(buffer, plane) : CVPixelBufferGetBytesPerRow(buffer)))
     }
-    return try body(Picture(
+    return try body(VideoToolboxPrivate.Picture(
         width: CVPixelBufferGetWidth(buffer), height: CVPixelBufferGetHeight(buffer), format: format, color: PictureColor(buffer), planes: planes
     ))
 }

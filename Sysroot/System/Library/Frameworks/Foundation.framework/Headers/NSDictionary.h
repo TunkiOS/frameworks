@@ -103,6 +103,10 @@ FOUNDATION_EXPORT
 @end
 
 @interface NSMutableDictionary<KeyType, ObjectType> (NSMutableDictionaryCreation)
++ (nullable NSMutableDictionary<KeyType, ObjectType> *)dictionaryWithContentsOfFile:(NSString *)path;
++ (nullable NSMutableDictionary<KeyType, ObjectType> *)dictionaryWithContentsOfURL:(NSURL *)url;
+- (nullable NSMutableDictionary<KeyType, ObjectType> *)initWithContentsOfFile:(NSString *)path;
+- (nullable NSMutableDictionary<KeyType, ObjectType> *)initWithContentsOfURL:(NSURL *)url;
 + (instancetype)dictionaryWithCapacity:(NSUInteger)capacity;
 @end
 
@@ -120,6 +124,16 @@ FOUNDATION_EXPORT
 - (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state
                                   objects:(K __unsafe_unretained _Nullable[_Nonnull])buffer
                                     count:(NSUInteger)count;
+@end
+
+/* From and to a property list, with no word of what went wrong. */
+@interface NSDictionary<KeyType, ObjectType> (NSDeprecated)
++ (nullable NSDictionary<KeyType, ObjectType> *)dictionaryWithContentsOfFile:(NSString *)path;
++ (nullable NSDictionary<KeyType, ObjectType> *)dictionaryWithContentsOfURL:(NSURL *)url;
+- (nullable NSDictionary<KeyType, ObjectType> *)initWithContentsOfFile:(NSString *)path;
+- (nullable NSDictionary<KeyType, ObjectType> *)initWithContentsOfURL:(NSURL *)url;
+- (BOOL)writeToFile:(NSString *)path atomically:(BOOL)atomically;
+- (BOOL)writeToURL:(NSURL *)url atomically:(BOOL)atomically;
 @end
 
 NS_ASSUME_NONNULL_END

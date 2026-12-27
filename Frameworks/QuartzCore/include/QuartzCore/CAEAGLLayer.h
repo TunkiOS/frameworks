@@ -1,5 +1,6 @@
+#import <TargetConditionals.h>
 #import <QuartzCore/CALayer.h>
-#if __has_include(<OpenGLES/EAGLDrawable.h>)
+#if __has_include(<OpenGLES/EAGLDrawable.h>) && !TARGET_OS_OSX
 #import <OpenGLES/EAGLDrawable.h>
 #endif
 
@@ -7,7 +8,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// A layer that an OpenGL ES context draws into. This class keeps the
 /// drawable's properties; there is no context to draw with.
-#if __has_include(<OpenGLES/EAGLDrawable.h>)
+#if __has_include(<OpenGLES/EAGLDrawable.h>) && !TARGET_OS_OSX
 API_DEPRECATED("OpenGLES is deprecated", ios(2.0, 12.0), tvos(9.0, 12.0))
 API_UNAVAILABLE(macos, watchos, visionos)
 @interface CAEAGLLayer : CALayer <EAGLDrawable>

@@ -155,7 +155,7 @@ static const NSEventMask NSOtherMouseUpMask = NSEventMaskOtherMouseUp;
 
 static const NSEventMask NSOtherMouseDraggedMask = NSEventMaskOtherMouseDragged;
 
-static const NSEventMask NSAnyEventMask = (9223372036854775807L * 2UL + 1UL);
+static const NSEventMask NSAnyEventMask = NSUIntegerMax;
 
 static const NSEventModifierFlags NSAlphaShiftKeyMask = NSEventModifierFlagCapsLock;
 
@@ -307,31 +307,31 @@ static const NSButtonType NSMomentaryPushButton = NSButtonTypeMomentaryLight;
 
 static const NSButtonType NSMomentaryLight = NSButtonTypeMomentaryPushIn;
 
-static const NSBezelStyle NSRoundedBezelStyle = NSBezelStylePush;
+static const NSBezelStyle NSRoundedBezelStyle = (NSBezelStyle)NSBezelStylePush;
 
-static const NSBezelStyle NSRegularSquareBezelStyle = NSBezelStyleFlexiblePush;
+static const NSBezelStyle NSRegularSquareBezelStyle = (NSBezelStyle)NSBezelStyleFlexiblePush;
 
-static const NSBezelStyle NSDisclosureBezelStyle = NSBezelStyleDisclosure;
+static const NSBezelStyle NSDisclosureBezelStyle = (NSBezelStyle)NSBezelStyleDisclosure;
 
-static const NSBezelStyle NSShadowlessSquareBezelStyle = NSBezelStyleShadowlessSquare;
+static const NSBezelStyle NSShadowlessSquareBezelStyle = (NSBezelStyle)NSBezelStyleShadowlessSquare;
 
-static const NSBezelStyle NSCircularBezelStyle = NSBezelStyleCircular;
+static const NSBezelStyle NSCircularBezelStyle = (NSBezelStyle)NSBezelStyleCircular;
 
-static const NSBezelStyle NSTexturedSquareBezelStyle = NSBezelStyleTexturedSquare;
+static const NSBezelStyle NSTexturedSquareBezelStyle = (NSBezelStyle)NSBezelStyleTexturedSquare;
 
-static const NSBezelStyle NSHelpButtonBezelStyle = NSBezelStyleHelpButton;
+static const NSBezelStyle NSHelpButtonBezelStyle = (NSBezelStyle)NSBezelStyleHelpButton;
 
-static const NSBezelStyle NSSmallSquareBezelStyle = NSBezelStyleSmallSquare;
+static const NSBezelStyle NSSmallSquareBezelStyle = (NSBezelStyle)NSBezelStyleSmallSquare;
 
-static const NSBezelStyle NSTexturedRoundedBezelStyle = NSBezelStyleToolbar;
+static const NSBezelStyle NSTexturedRoundedBezelStyle = (NSBezelStyle)NSBezelStyleToolbar;
 
-static const NSBezelStyle NSRoundRectBezelStyle = NSBezelStyleAccessoryBarAction;
+static const NSBezelStyle NSRoundRectBezelStyle = (NSBezelStyle)NSBezelStyleAccessoryBarAction;
 
-static const NSBezelStyle NSRecessedBezelStyle = NSBezelStyleAccessoryBar;
+static const NSBezelStyle NSRecessedBezelStyle = (NSBezelStyle)NSBezelStyleAccessoryBar;
 
-static const NSBezelStyle NSRoundedDisclosureBezelStyle = NSBezelStylePushDisclosure;
+static const NSBezelStyle NSRoundedDisclosureBezelStyle = (NSBezelStyle)NSBezelStylePushDisclosure;
 
-static const NSBezelStyle NSInlineBezelStyle = NSBezelStyleBadge;
+static const NSBezelStyle NSInlineBezelStyle = (NSBezelStyle)NSBezelStyleBadge;
 
 static const NSBezelStyle NSSmallIconButtonBezelStyle = (NSBezelStyle)2;
 

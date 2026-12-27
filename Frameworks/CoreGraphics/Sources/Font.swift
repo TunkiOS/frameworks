@@ -131,8 +131,8 @@ public func fontStemWidth(_ reference: OpaquePointer?) -> CGFloat { CGFloat(font
 public func fontAxes(_ reference: OpaquePointer?) -> OpaquePointer? {
     guard let font = font(reference), !font.axes.isEmpty else { return nil }
     return retained(font.axes.map { axis in
-        [kCGFontVariationAxisName as String: axis.name, kCGFontVariationAxisMinValue as String: axis.minimum,
-         kCGFontVariationAxisMaxValue as String: axis.maximum, kCGFontVariationAxisDefaultValue as String: axis.defaultValue] as NSDictionary
+        [CGFont.variationAxisName as String: axis.name, CGFont.variationAxisMinValue as String: axis.minimum,
+         CGFont.variationAxisMaxValue as String: axis.maximum, CGFont.variationAxisDefaultValue as String: axis.defaultValue] as NSDictionary
     } as NSArray)
 }
 

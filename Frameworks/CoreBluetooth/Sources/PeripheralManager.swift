@@ -1,6 +1,6 @@
 import CoreBluetoothPrivate
 import Foundation
-import CTKP
+internal import CTKP
 import Darwin
 
 /// How long a remote request waits for the application to answer.

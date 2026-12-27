@@ -54,6 +54,34 @@ RUN git clone -q --depth 1 --branch "${CCTOOLS_TAG}" \
  && make install \
  && rm -rf /tmp/cctools
 
+# The C libraries that some frameworks are over. Scripts/package-linux.py takes
+# their headers and lists their symbols, to link to the copies Homebrew has on
+# a Mac; nothing here runs them. FFmpeg's install names have its version, so it
+# is the release Homebrew has, as in the workflow's swift-package-linux job,
+# without the codecs, which add nothing to its interface.
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      curl xz-utils perl \
+      libimobiledevice-dev libplist-dev libharfbuzz-dev libfreetype-dev libfontconfig-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+ARG FFMPEG_VERSION=9.1
+ARG FFMPEG_SHA256=1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
+RUN mkdir /tmp/ffmpeg && cd /tmp/ffmpeg \
+ && curl -fsSL -o ffmpeg.tar.xz "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz" \
+ && echo "${FFMPEG_SHA256}  ffmpeg.tar.xz" | sha256sum -c - \
+ && tar -xJf ffmpeg.tar.xz --strip-components 1 \
+ && ./configure --prefix=/opt/ffmpeg --cc=clang --enable-shared --disable-static --disable-programs \
+      --disable-doc --disable-autodetect --disable-everything --disable-x86asm \
+ && make -j"$(nproc)" \
+ && make install \
+ && rm -rf /tmp/ffmpeg
+ENV PKG_CONFIG_PATH=/opt/ffmpeg/lib/pkgconfig
+
+# A checkout is mounted here with the owner it has outside, which git and
+# SwiftPM would not read as another user.
+RUN git config --system --add safe.directory '*'
+
 # The tools stay off PATH: their ld would replace the host's linker.
 # Scripts/darwin-toolchain.sh finds them through DARWIN_CCTOOLS.
 ENV DARWIN_CCTOOLS=/opt/cctools \

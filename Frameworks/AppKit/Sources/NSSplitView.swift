@@ -237,7 +237,7 @@ extension NSSplitView {
     @objc(mouseUp:) public override func mouseUp(with event: NSEvent) { splitState.dragging = nil }
 
     /// Writes what `init(coder:)` reads.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         super.encode(with: coder)
         writeSplitViewState(coder)
     }

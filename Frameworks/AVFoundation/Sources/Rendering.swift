@@ -52,6 +52,6 @@ import MediaCore
     @objc var total: Int { pictures.numbers.total }
     @objc var late: Int { pictures.numbers.late }
     @objc(pictureAt:) func picture(at time: CMTime) -> MoviePicture? {
-        pictures.picture(at: MediaTime(time)).flatMap { try? Picture($0, as: .bgra) }.map { MoviePicture($0) }
+        pictures.picture(at: MediaTime(time)).flatMap { try? AVFoundationPrivate.Picture($0, as: .bgra) }.map { MoviePicture($0) }
     }
 }

@@ -30,3 +30,21 @@ import UniformTypeIdentifiers
     #expect(importer.exporting == nil)
     #expect(importer.importing != nil)
 }
+
+private struct Note: Transferable {
+    var text: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(contentType: .utf8PlainText) { Data($0.text.utf8) } importing: { Note(text: String(decoding: $0, as: UTF8.self)) }
+        DataRepresentation(exportedContentType: .html) { Data("<p>\($0.text)</p>".utf8) }
+    }
+}
+
+@Test func severalRepresentationsKeepTheirOrder() async throws {
+    let both = try #require(Note.transferRepresentation
+        as? TupleTransferRepresentation<Note, (DataRepresentation<Note>, DataRepresentation<Note>)>).value
+    #expect(both.0.contentType == .utf8PlainText && both.1.contentType == .html)
+    #expect(both.0.importing != nil && both.1.importing == nil)
+    let export = try #require(both.1.exporting)
+    #expect(String(decoding: try await export(Note(text: "a")), as: UTF8.self) == "<p>a</p>")
+}

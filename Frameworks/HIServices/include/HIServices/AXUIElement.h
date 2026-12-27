@@ -3,7 +3,12 @@
 #include <AvailabilityMacros.h>
 #include <CoreFoundation/CoreFoundation.h>
 #include <CoreGraphics/CGRemoteOperation.h>
+#include <CoreGraphics/CoreGraphics.h>
+#include <HIServices/AXError.h>
+// ApplicationServices includes this module, so building it can't import that one.
+#if !__building_module(HIServices)
 #include <ApplicationServices/ApplicationServices.h>
+#endif
 
 #ifdef __cplusplus
 extern "C" {

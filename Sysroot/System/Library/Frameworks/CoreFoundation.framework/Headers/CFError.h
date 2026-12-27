@@ -9,7 +9,7 @@
 CF_EXTERN_C_BEGIN
 CF_IMPLICIT_BRIDGING_ENABLED
 
-struct CF_BRIDGED_TYPE(NSError) __CFError;
+struct CF_BRIDGED_MUTABLE_TYPE(NSError) __CFError;
 typedef struct __CFError *CFErrorRef;
 
 /* Domains: errno's values, OSStatus's, the kernel's, and Cocoa's own. */

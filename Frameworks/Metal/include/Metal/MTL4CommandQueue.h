@@ -105,15 +105,16 @@ typedef struct {
 
 /// For the newer commands: command queue.
 API_AVAILABLE(ios(26.0), macos(26.0))
+NS_SWIFT_SENDABLE
 @protocol MTL4CommandQueue <NSObject>
 /// The device it belongs to.
 @property (readonly) id<MTLDevice> _Nonnull device;
 /// A name for looking at later.
 @property (readonly, nullable) NSString *label;
 /// Gives the work to the device.
-- (void)commit:(id<MTL4CommandBuffer> _Nonnull const __unsafe_unretained * _Nonnull)commandBuffers count:(NSUInteger)count;
+- (void)commit:(const id<MTL4CommandBuffer> _Nonnull [_Nonnull])commandBuffers count:(NSUInteger)count;
 /// Gives the work to the device.
-- (void)commit:(id<MTL4CommandBuffer> _Nonnull const __unsafe_unretained * _Nonnull)commandBuffers count:(NSUInteger)count options:(nonnull MTL4CommitOptions *)options;
+- (void)commit:(const id<MTL4CommandBuffer> _Nonnull [_Nonnull])commandBuffers count:(NSUInteger)count options:(nonnull MTL4CommitOptions *)options;
 /// Sets an event's value when this is reached.
 - (void)signalEvent:(nonnull id<MTLEvent>)event value:(uint64_t)value;
 /// Waits until an event has a value.
@@ -125,11 +126,11 @@ API_AVAILABLE(ios(26.0), macos(26.0))
 /// Has sets in memory for all work of the queue.
 - (void)addResidencySet:(nonnull id<MTLResidencySet>)residencySet;
 /// Has sets in memory for all work of the queue.
-- (void)addResidencySets:(id<MTLResidencySet> _Nonnull const __unsafe_unretained * _Nonnull)residencySets count:(NSUInteger)count;
+- (void)addResidencySets:(const id<MTLResidencySet> _Nonnull [_Nonnull])residencySets count:(NSUInteger)count;
 /// No longer has sets in memory.
 - (void)removeResidencySet:(nonnull id<MTLResidencySet>)residencySet;
 /// No longer has sets in memory.
-- (void)removeResidencySets:(id<MTLResidencySet> _Nonnull const __unsafe_unretained * _Nonnull)residencySets count:(NSUInteger)count;
+- (void)removeResidencySets:(const id<MTLResidencySet> _Nonnull [_Nonnull])residencySets count:(NSUInteger)count;
 /// Changes which memory pieces have.
 - (void)updateTextureMappings:(nonnull id<MTLTexture>)texture heap:(nullable id<MTLHeap>)heap operations:(const MTL4UpdateSparseTextureMappingOperation * _Nonnull)operations count:(NSUInteger)count;
 /// Changes which memory pieces have.

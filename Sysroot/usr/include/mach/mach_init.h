@@ -8,7 +8,7 @@
 __BEGIN_DECLS
 
 /* This task, for the program's whole life. It need not be released. */
-extern mach_port_t mach_task_self_;
+extern mach_port_t mach_task_self_ __attribute__((__swift_attr__("nonisolated(unsafe)")));
 #define mach_task_self() mach_task_self_
 
 /* Each call of these gives a reference to the caller, who releases it with

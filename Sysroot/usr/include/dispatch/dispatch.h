@@ -3,6 +3,10 @@
 #ifndef _SYSROOT_DISPATCH_DISPATCH_H
 #define _SYSROOT_DISPATCH_DISPATCH_H
 
+#include <fcntl.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 #include <dispatch/base.h>
 #include <dispatch/block.h>
 #include <dispatch/data.h>

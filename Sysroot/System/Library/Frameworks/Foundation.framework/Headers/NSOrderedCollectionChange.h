@@ -12,7 +12,7 @@ typedef NS_ENUM(NSInteger, NSCollectionChangeType) {
 
 NS_ASSUME_NONNULL_BEGIN
 
-FOUNDATION_EXPORT
+FOUNDATION_EXPORT _SYSROOT_SWIFT_BRIDGED("Swift.CollectionDifference.Change")
 @interface NSOrderedCollectionChange<ObjectType> : NSObject
 
 @property (readonly, strong, nullable) ObjectType object;

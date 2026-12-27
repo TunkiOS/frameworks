@@ -37,6 +37,9 @@ FOUNDATION_EXPORT
 - (void)encodeByrefObject:(nullable id)object;
 - (void)encodeConditionalObject:(nullable id)object;
 - (void)encodeArrayOfObjCType:(const char *)type count:(NSUInteger)count at:(const void *)array;
+/* A value for each type in the string, whose addresses follow it. */
+- (void)encodeValuesOfObjCTypes:(const char *)types, ...;
+- (void)decodeValuesOfObjCTypes:(const char *)types, ...;
 - (void)encodeBytes:(nullable const void *)bytes length:(NSUInteger)length;
 - (nullable id)decodeObject;
 - (void)decodeArrayOfObjCType:(const char *)type count:(NSUInteger)count at:(void *)array;
@@ -77,6 +80,10 @@ FOUNDATION_EXPORT
 - (nullable id)decodeObjectOfClasses:(nullable NSSet<Class> *)types forKey:(NSString *)key NS_REFINED_FOR_SWIFT;
 - (nullable NSArray *)decodeArrayOfObjectsOfClass:(Class)type forKey:(NSString *)key NS_REFINED_FOR_SWIFT;
 - (nullable NSArray *)decodeArrayOfObjectsOfClasses:(NSSet<Class> *)types forKey:(NSString *)key NS_REFINED_FOR_SWIFT;
+- (nullable NSDictionary *)decodeDictionaryWithKeysOfClass:(Class)keyType objectsOfClass:(Class)type forKey:(NSString *)key NS_REFINED_FOR_SWIFT;
+- (nullable NSDictionary *)decodeDictionaryWithKeysOfClasses:(NSSet<Class> *)keyTypes
+                                            objectsOfClasses:(NSSet<Class> *)types
+                                                      forKey:(NSString *)key NS_REFINED_FOR_SWIFT;
 - (nullable id)decodePropertyListForKey:(NSString *)key;
 
 - (void)failWithError:(NSError *)error;

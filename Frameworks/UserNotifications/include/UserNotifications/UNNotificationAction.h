@@ -21,7 +21,7 @@ enum API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0)) API_UNAVAILABLE(tvos) 
     UNNotificationActionOptionForeground = (1 << 2)
 };
 /// No options.
-static const UNNotificationActionOptions UNNotificationActionOptionNone API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0)) API_UNAVAILABLE(tvos) NS_SWIFT_UNAVAILABLE("Not available in Swift.") = 0;
+static const UNNotificationActionOptions UNNotificationActionOptionNone API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0)) API_UNAVAILABLE(tvos) NS_SWIFT_UNAVAILABLE("Not available in Swift.") = (UNNotificationActionOptions)0;
 
 /// A button of a notification.
 API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0)) API_UNAVAILABLE(tvos)

@@ -13,6 +13,7 @@ extern "C" {
 
 /// For the newer commands: archive.
 API_AVAILABLE(ios(26.0), macos(26.0))
+NS_SWIFT_SENDABLE
 @protocol MTL4Archive <NSObject>
 /// A name for looking at later.
 @property (copy, atomic, nullable) NSString *label;

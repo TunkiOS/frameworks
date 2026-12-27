@@ -39,7 +39,7 @@ extension NSPopover {
     }
 
     /// Writes when it closes, whether it animates, and the content's size.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         super.encode(with: coder)
         coder.encode(popoverBehavior.rawValue, forKey: "NSBehavior")
         coder.encode(popoverAnimates, forKey: "NSAnimates")

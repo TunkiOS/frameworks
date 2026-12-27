@@ -5,7 +5,7 @@
 
 @protocol MTL4CommitFeedback;
 /// A block to call: commit feedback.
-typedef void (^MTL4CommitFeedbackHandler)(id<MTL4CommitFeedback> _Nonnull) API_AVAILABLE(macos(26.0), ios(26.0));
+typedef void (NS_SWIFT_SENDABLE ^MTL4CommitFeedbackHandler)(id<MTL4CommitFeedback> _Nonnull) API_AVAILABLE(macos(26.0), ios(26.0));
 
 #ifdef __cplusplus
 extern "C" {

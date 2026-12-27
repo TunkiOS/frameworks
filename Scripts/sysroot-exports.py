@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Write the sysroot's symbol lists (Sysroot/exports) for the system
 libraries that everything links to: libSystem and the libraries it
-re-exports, libobjc, libc++ with libc++abi, CoreFoundation and Foundation.
+re-exports, libobjc, libc++ with libc++abi, zlib, bzip2, CUPS, SQLite,
+libcompression, ICU, CoreFoundation and Foundation.
 
 Run on a Mac. A library's list holds the symbols that code built against
 the sysroot can bind to:
@@ -33,6 +34,12 @@ UMBRELLAS = {
     'libSystem.B': 'usr/lib/libSystem.B.tbd',
     'libobjc.A': 'usr/lib/libobjc.A.tbd',
     'libc++.1': 'usr/lib/libc++.1.tbd',
+    'libz.1': 'usr/lib/libz.1.tbd',
+    'libbz2.1.0': 'usr/lib/libbz2.1.0.tbd',
+    'libcups.2': 'usr/lib/libcups.2.tbd',
+    'libsqlite3': 'usr/lib/libsqlite3.tbd',
+    'libcompression': 'usr/lib/libcompression.tbd',
+    'libicucore.A': 'usr/lib/libicucore.A.tbd',
     'CoreFoundation': 'System/Library/Frameworks/CoreFoundation.framework/CoreFoundation.tbd',
     'Foundation': 'System/Library/Frameworks/Foundation.framework/Foundation.tbd',
 }

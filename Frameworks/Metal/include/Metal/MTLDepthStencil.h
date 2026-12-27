@@ -86,6 +86,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.11), ios(8.0))
 
 /// What to do with depth and stencil, ready to use.
 API_AVAILABLE(ios(8.0), macos(10.11))
+NS_SWIFT_SENDABLE
 @protocol MTLDepthStencilState <NSObject>
 /// A name for looking at later.
 @property (readonly, nullable) NSString *label;

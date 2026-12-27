@@ -84,7 +84,9 @@ struct StdFBShmem_t {
         struct bm38Cursor rgb24;
     } cursor;
 };
+#ifndef __cplusplus
 typedef volatile struct StdFBShmem_t StdFBShmem_t;
+#endif
 
 enum {
     kIOFBShmemVersionMask = 255,

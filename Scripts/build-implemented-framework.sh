@@ -51,6 +51,10 @@
 #   A framework whose declarations need newer releases than the target's
 #   names them in a deployment file beside its Sources (26.0, say), for
 #   macOS and iOS alike.
+#   API notes for what imports a framework, but not for its own Swift, which
+#   implements the declarations by the names the headers give, are in
+#   ClientNotes.apinotes beside its Sources. The two steps below lay them
+#   out; a build in one leaves the names to the SDK's overlay.
 #   Compiler flags of a framework's own are in a swiftc-flags file beside its
 #   Sources, one a line. $SDK_DIR in one is the SDK being built against, and
 #   $PLATFORM_DIR that SDK's platform directory.
@@ -64,16 +68,25 @@
 #   A private framework of the system, which has no stub in the SDK, has a
 #   PrivateFramework file beside its Sources: its default install name is in
 #   PrivateFrameworks, versioned as the system's are on macOS and Mac Catalyst.
+#   FRAMEWORK_STEP does half of the work, for Scripts/build-frameworks-linux.py,
+#   which builds every framework over stubs of the others. Those named in
+#   Dependencies are then in the sysroot already, and are not built here.
+#   "headers" lays out the headers and the module map only.
+#   "compile" makes the headers, the Swift module and the objects, and a
+#   library whose missing symbols are looked for when it runs, to list its own.
+#   "link" links the same objects again and allows no missing symbol.
 set -eu
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
 [ $# -ge 1 ] || { echo "usage: $0 <Name> [output directory]" >&2; exit 1; }
 
 name=$1
+step=${FRAMEWORK_STEP:-}
+case $step in '' | headers | compile | link) ;; *) echo "FRAMEWORK_STEP is headers, compile or link" >&2; exit 1 ;; esac
 # <Name>Private is the private framework of <Name>: Frameworks/<Name>/Private.
 src=Frameworks/$name
 case $name in *Private) src=Frameworks/${name%Private}/Private ;; esac
-[ -d "$src/Sources" ] || { echo "$src/Sources: no such framework" >&2; exit 1; }
+[ -d "$src/Sources" ] || [ "$step" = headers ] || { echo "$src/Sources: no such framework" >&2; exit 1; }
 out=${2:-.build/frameworks}
 default_target=arm64-apple-ios18.0-macabi
 # AppKit, Carbon's HIToolbox and QTKit exist on macOS only.
@@ -200,6 +213,7 @@ dependencies=()
 case $target in *-macabi) [ ! -f "$src/Dependencies.macabi" ] || dependencies+=("$src/Dependencies.macabi") ;; esac
 [ ! -f "$src/Dependencies" ] || dependencies+=("$src/Dependencies")
 case $target in *-ios*) [ ! -f "$src/Dependencies.ios" ] || dependencies+=("$src/Dependencies.ios") ;; esac
+[ -z "$step" ] || dependencies=()
 for list in ${dependencies[@]+"${dependencies[@]}"}; do
     while IFS= read -r dependency; do
         [ -n "$dependency" ] || continue
@@ -221,8 +235,14 @@ esac
 
 triple=$(echo "$target" | perl -pe 's/(ios|macos)[0-9.]+/$1/')
 bundle=$out/$name.framework
-rm -rf "$bundle"
-mkdir -p "$bundle/Modules/$name.swiftmodule"
+if [ "$step" != link ]; then
+    rm -rf "$bundle"
+    mkdir -p "$bundle/Modules/$name.swiftmodule"
+fi
+# What the first of two steps leaves for the second. Apple's linker lets no
+# library with a name of the system's leave symbols for later.
+undefined=()
+[ "$step" != compile ] || { undefined=(-Xlinker -undefined -Xlinker dynamic_lookup); install_name=@rpath/$name.framework/$name; }
 # Private modules that depend on externally packaged Swift libraries use
 # SwiftPM to build their dependency graph, including host plugins.
 if [ -f "$src/PackageBuild" ]; then
@@ -231,7 +251,8 @@ if [ -f "$src/PackageBuild" ]; then
     [ "$name" != SecurityPrivate ] || scratch=.build/native-private/$name-$target
     # The manifest lists each framework's C and Objective-C files from disk, and
     # a cached manifest would keep an old list, so it is evaluated every time.
-    package_flags=(--build-system native --scratch-path "$scratch" --triple "$target" --sdk "$sdk" -c release --product "$name" --manifest-cache none)
+    # The install name written below is longer than the package's, and needs room in the image.
+    package_flags=(--build-system native --scratch-path "$scratch" --triple "$target" --sdk "$sdk" -c release --product "$name" --manifest-cache none -Xlinker -headerpad_max_install_names)
     # An arm64 target's code is for apple-a7, plain Armv8.0, as Scripts/darwin-toolchain.sh builds the rest. A package
     # with an older deployment target would also link the toolchain's Swift 5.6 compatibility archive, which has
     # Armv8.1 atomics, and is not needed: the Swift runtime of every target here is newer.
@@ -255,11 +276,19 @@ if [ -f "$src/PackageBuild" ]; then
     # Only Core Text needs its engine, whose libraries are the machine's too.
     [ "$name" = CoreTextPrivate ] || export FRAMEWORKS_WITHOUT_CORETEXT=1
     # Security is below CryptoKit, which swift-crypto would otherwise use.
-    if [ "$name" = SecurityPrivate ]; then
+    if [ "$name" = SecurityPrivate ] && [ "$(uname)" = Darwin ]; then
         export FRAMEWORKS_SWIFT_CRYPTO=$(Scripts/fetch-swift-crypto.sh)
     fi
-    swift build "${package_flags[@]}" >&2
-    product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
+    if [ "$(uname)" = Darwin ]; then
+        swift build "${package_flags[@]}" >&2
+        product_dir=$(swift build "${package_flags[@]}" --show-bin-path)
+    else
+        # SwiftPM can't build for a Darwin target against the sysroot.
+        scratch=.build/native-private/packages
+        product_dir=.build/native-private/$target
+        python3 Scripts/package-linux.py "$name" --target "$target" --sdk "$sdk" --scratch "$scratch" --output "$product_dir" --step "$step" >&2
+        product_dir=$product_dir/$name
+    fi
     cp "$product_dir/lib$name.dylib" "$bundle/$name"
     "$(darwin_find install_name_tool)" -id "$install_name" "$bundle/$name"
     # On Linux, ld64 has already signed the image ad hoc.
@@ -288,14 +317,17 @@ if [ -f "$src/PackageBuild" ]; then
             ln -sfn "$include/$library" "$out/.package-modules/$library"
         done
     fi
+    [ -z "$step" ] || [ ! -d "$out/.package-modules/CFontConfig" ] ||
+        ln -sfn "$(pkg-config --variable=includedir fontconfig)/fontconfig" "$out/.package-modules/fontconfig"
     echo "$bundle"
     exit 0
 fi
 
 if [ -d "$out/.package-modules" ]; then
     flags+=(-I "$out/.package-modules")
-    # The engine of Core Text is over the machine's font libraries.
-    if [ "$name" = CoreText ]; then
+    # The engine of Core Text is over the machine's font libraries. In the two
+    # steps every framework finds the modules of all packages, and it among them.
+    if [ "$name" = CoreText ] || [ -n "$step" ]; then
         for flag in $(pkg-config --cflags fontconfig freetype2 harfbuzz); do flags+=(-Xcc "$flag"); done
     fi
 fi
@@ -310,7 +342,7 @@ if [ -f "$src/Reexports" ]; then
 fi
 # C libraries of the machine (see above). They are not in the dyld shared
 # cache, so neither is the framework.
-if [ -f "$src/SystemLibraries" ]; then
+if [ -f "$src/SystemLibraries" ] && [ "$step" != headers ]; then
     while read -r library_dir package; do
         [ -n "$library_dir" ] || continue
         pkg-config --exists "$package" || { echo "$name: pkg-config does not find $package" >&2; exit 1; }
@@ -320,19 +352,22 @@ if [ -f "$src/SystemLibraries" ]; then
     done < "$src/SystemLibraries"
     flags+=(-Xlinker -not_for_dyld_shared_cache)
 fi
-if [ -f "$src/UsesPlatform" ]; then
+platform_include=
+if [ -f "$src/UsesPlatform" ] && [ "$step" != headers ]; then
     tkp=${TKP_INCLUDE:-}
     for candidate in ../tunki-platform/include ../../tunki-platform/include .build/platform/include; do
         [ -n "$tkp" ] || { [ ! -f "$candidate/TKP.h" ] || tkp=$candidate; }
     done
     [ -f "${tkp:-.}/TKP.h" ] || { echo "TKP_INCLUDE: no platform headers in $tkp" >&2; exit 1; }
     flags+=(-I "$tkp")
+    platform_include=$tkp
 fi
 # Only the Objective-C and C interface is exported.
 [ ! -f "$src/HidesSwiftSymbols" ] || flags+=(-Xlinker -unexported_symbol -Xlinker '_$s*' -Xlinker -unexported_symbol -Xlinker '_symbolic _$s*')
 # The SDK's modules that it can import only from a changed copy of their interface (see above). The SDK's
-# interfaces are arm64e's for arm64, but for the simulator's.
-if [ -f "$src/SDKInterfaces" ]; then
+# interfaces are arm64e's for arm64, but for the simulator's. The steps build over this repository's
+# modules alone.
+if [ -f "$src/SDKInterfaces" ] && [ -z "$step" ]; then
     while IFS= read -r module; do
         [ -n "$module" ] || continue
         interfaces=$sdk/System/Library/Frameworks/$module.framework/Modules/$module.swiftmodule
@@ -345,16 +380,18 @@ if [ -f "$src/SDKInterfaces" ]; then
     flags+=(-I "$out/.sdk-interfaces")
 fi
 underlying=(-import-underlying-module)
+[ -d "$src/include" ] || underlying=()
 # The attribute a module of the system has, with the space that goes before it. A framework with
 # Swift gets it after the Swift is compiled, so that its own sources see NSUInteger as UInt.
 system_module=
 [ ! -f "$src/SystemModule" ] || system_module=' [system]'
-if [ -d "$src/include" ]; then
+if [ -d "$src/include" ] && [ "$step" != link ]; then
     mkdir -p "$bundle/Headers"
     # Headers may be in folders, which the names they are included by have.
     cp -R "$src/include/$name"/. "$bundle/Headers/"
     # API notes beside the headers tell Swift what a header cannot.
     for notes in "$src/include/$name"/*.apinotes; do [ ! -f "$notes" ] || cp "$notes" "$bundle/Headers/"; done
+    [ "$step" != headers ] || [ ! -f "$src/ClientNotes.apinotes" ] || cp "$src/ClientNotes.apinotes" "$bundle/Headers/$name.apinotes"
     # The module of some is the whole folder: _LocationEssentials' umbrella header has another name, and
     # IOSurface's leaves the class out.
     umbrella="umbrella header \"$name.h\""
@@ -367,20 +404,31 @@ framework module $name {
 $(sed -n -e "/^    explicit module /,/^    }/{" -e "s|\"$name/|\"|" -e p -e "}" "$src/include/module.modulemap" 2>/dev/null || true)
 }
 MAP
-else
-    underlying=()
 fi
 [ ! -f "$src/SwiftWithoutHeaders" ] || underlying=()
 [ ! -d "$src/InternalHeaders" ] || flags+=(-I "$src/InternalHeaders")
 
 sources=()
-while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -name '*.swift' | sort)
+while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -name '*.swift' 2>/dev/null | sort)
+
+if [ "$step" = headers ]; then
+    map=$bundle/Modules/module.modulemap
+    if [ ${#sources[@]} -eq 0 ]; then
+        sed "s/^module /framework module /; s/^framework module $name {/framework module $name$system_module {/; s|\"$name/|\"|; s|umbrella \"$name\"|umbrella \"Headers\"|" \
+            "$src/include/module.modulemap" > "$map"
+    elif [ -n "$system_module" ]; then
+        sed "s/^framework module $name {/framework module $name$system_module {/" "$map" > "$map.system"
+        mv "$map.system" "$map"
+    fi
+    echo "$bundle"
+    exit 0
+fi
 
 # Sources in C or Objective-C (the exported constants, data symbols Swift
 # cannot write) are compiled to objects and linked in with the Swift.
 objects=()
 clang_flags=()
-[ ! -f "$src/UsesPlatform" ] || clang_flags+=(-I "$tkp")
+[ -z "$platform_include" ] || clang_flags+=(-I "$platform_include")
 [ ! -d "$src/InternalHeaders" ] || clang_flags+=(-I "$src/InternalHeaders")
 # An umbrella framework's headers include those of the frameworks inside it.
 [ ! -d "$sdk/System/Library/Frameworks/$name.framework/Frameworks" ] || clang_flags+=(-F "$sdk/System/Library/Frameworks/$name.framework/Frameworks")
@@ -394,11 +442,11 @@ if [ "$name" = Carbon ]; then
     clang_flags+=(-F "$sdk/System/Library/Frameworks/Carbon.framework/Frameworks")
 fi
 # Those of sources that are gone must not be linked by what takes all of them.
-rm -rf "$out/.objects/$name"
+[ "$step" = link ] || rm -rf "$out/.objects/$name"
 mkdir -p "$out/.objects/$name"
 while IFS= read -r file; do
     object=$out/.objects/$name/$(basename "$file").o
-    darwin_clang "$platform" -target "$target" -isysroot "$sdk" -F "$out" ${clang_flags[@]+"${clang_flags[@]}"} \
+    [ "$step" = link ] || darwin_clang "$platform" -target "$target" -isysroot "$sdk" -F "$out" ${clang_flags[@]+"${clang_flags[@]}"} \
         -fobjc-arc -fno-modules -O2 -c "$file" -o "$object"
     objects+=("$object")
 done < <(find "$src/Sources" \( -name '*.m' -o -name '*.c' \) | sort)
@@ -406,10 +454,10 @@ done < <(find "$src/Sources" \( -name '*.m' -o -name '*.c' \) | sort)
 # A framework with no Swift yet (Scripts/scaffold-framework.py lays them out) is linked by
 # Clang, with the module map of its include directory.
 if [ ${#sources[@]} -eq 0 ]; then
-    sed "s/^module /framework module /; s/^framework module $name {/framework module $name$system_module {/; s|\"$name/|\"|; s|umbrella \"$name\"|umbrella \"Headers\"|" \
+    [ "$step" = link ] || sed "s/^module /framework module /; s/^framework module $name {/framework module $name$system_module {/; s|\"$name/|\"|; s|umbrella \"$name\"|umbrella \"Headers\"|" \
         "$src/include/module.modulemap" > "$bundle/Modules/module.modulemap"
-    rmdir "$bundle/Modules/$name.swiftmodule"
-    link=()
+    [ "$step" = link ] || rmdir "$bundle/Modules/$name.swiftmodule"
+    link=(${undefined[@]+"${undefined[@]}"})
     if [ -f "$src/Reexports" ]; then
         for nested in "$sdk"/System/Library/Frameworks/"$name".framework/Frameworks; do
             [ ! -d "$nested" ] || link+=(-F "$nested")
@@ -424,6 +472,19 @@ if [ ${#sources[@]} -eq 0 ]; then
     exit 0
 fi
 
+# In two steps, the Swift is one object, compiled once.
+if [ -n "$step" ]; then
+    object=$out/.objects/$name/$name.swift.o
+    [ "$step" = link ] || darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" \
+        -module-name "$name" -parse-as-library ${underlying[@]+"${underlying[@]}"} \
+        -enable-library-evolution -swift-version 5 -O -wmo -emit-module \
+        -emit-module-path "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule" \
+        -emit-module-interface-path "$bundle/Modules/$name.swiftmodule/$triple.swiftinterface" \
+        ${flags[@]+"${flags[@]}"} "${sources[@]}" -c -o "$object"
+    darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" -emit-library -module-name "$name" \
+        ${flags[@]+"${flags[@]}"} ${undefined[@]+"${undefined[@]}"} "$object" ${objects[@]+"${objects[@]}"} \
+        -Xlinker -install_name -Xlinker "$install_name" -o "$bundle/$name"
+else
 # The framework's own directory comes first, so that <Name>/<Name>.h is
 # ours and not the SDK's.
 darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" \
@@ -435,13 +496,15 @@ darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -F "$out" \
     ${flags[@]+"${flags[@]}"} "${sources[@]}" ${objects[@]+"${objects[@]}"} \
     -Xlinker -install_name -Xlinker "$install_name" \
     -o "$bundle/$name"
+fi
 # Clients import the headers as a module of the system.
-if [ -n "$system_module" ] && [ -f "$bundle/Modules/module.modulemap" ]; then
+if [ -n "$system_module" ] && [ "$step" != link ] && [ -f "$bundle/Modules/module.modulemap" ]; then
     sed "s/^framework module $name {/framework module $name$system_module {/" "$bundle/Modules/module.modulemap" > "$bundle/Modules/module.modulemap.system"
     mv "$bundle/Modules/module.modulemap.system" "$bundle/Modules/module.modulemap"
 fi
 # The linker leaves a library of two platforms unsigned, and an arm64 process loads none that is.
 [ -z "$variant" ] || [ "$(uname)" != Darwin ] || codesign --force --sign - "$bundle/$name" >&2
+[ "$step" != link ] || [ ! -f "$src/ClientNotes.apinotes" ] || cp "$src/ClientNotes.apinotes" "$bundle/Headers/$name.apinotes"
 # Swift programs use its headers, as they use the original's.
 [ ! -f "$src/HidesSwiftSymbols" ] || rm -rf "$bundle/Modules/$name.swiftmodule"
 # Those of a framework with an InterfaceOnly file import its Swift from the interface, as the SDK's.

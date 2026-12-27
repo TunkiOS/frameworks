@@ -1,6 +1,7 @@
 #pragma once
 #include <os/availability.h>
 #include <AvailabilityMacros.h>
+#include <ATS/ATSTypes.h>
 
 #ifdef __cplusplus
 extern "C" {

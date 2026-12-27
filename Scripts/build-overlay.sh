@@ -16,12 +16,18 @@
 #   x86_64-apple-macos15.0 for macOS on x86_64,
 #   x86_64-apple-ios18.0-simulator for iOS on x86_64 (the simulator),
 #   x86_64-apple-ios18.0-macabi for Mac Catalyst.
+# OVERLAY_STEP does half of the work, for Scripts/build-frameworks-linux.py, as
+# FRAMEWORK_STEP does (Scripts/build-implemented-framework.sh): "compile" makes
+# the module, the objects and a library whose missing symbols are looked for
+# when it runs; "link" links the objects again and allows no missing symbol.
 set -eu
 cd "$(dirname "$0")/.."
 . Scripts/darwin-toolchain.sh
 [ $# -ge 1 ] || { echo "usage: $0 <Module> [output directory]" >&2; exit 1; }
 
 module=$1
+step=${OVERLAY_STEP:-}
+case $step in '' | compile | link) ;; *) echo "OVERLAY_STEP is compile or link" >&2; exit 1 ;; esac
 src=Overlays/$module
 [ -d "$src/Sources" ] || { echo "$src/Sources: no such module" >&2; exit 1; }
 out=${2:-.build/swift-runtime}
@@ -96,10 +102,31 @@ while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -na
 objects=()
 while IFS= read -r file; do
     object=$work/$(basename "${file%.c}").o
-    darwin_clang "$platform" -target "$target" -isysroot "$sdk" -O2 -fPIC ${c_flags[@]+"${c_flags[@]}"} -c "$file" -o "$object"
+    [ "$step" = link ] || darwin_clang "$platform" -target "$target" -isysroot "$sdk" -O2 -fPIC ${c_flags[@]+"${c_flags[@]}"} -c "$file" -o "$object"
     objects+=("$object")
 done < <(find "$src/Sources" -name '*.c' | sort)
 
+# In two steps, the Swift is one object, compiled once. What imports the
+# module links the library, which a module of the SDK says for itself.
+if [ -n "$step" ]; then
+    case " ${flags[*]-} " in *" -module-link-name "*) ;; *) [ "$module" != "$swift_module" ] || flags+=(-module-link-name "swift$module") ;; esac
+    undefined=()
+    # Modules of packages, which a framework's own can be over.
+    [ ! -d "$out/.package-modules" ] || flags+=(-I "$out/.package-modules")
+    [ "$step" = link ] || { undefined=(-Xlinker -undefined -Xlinker dynamic_lookup); install=@rpath; }
+    [ "$step" = link ] || darwin_swiftc "$platform" -target "$target" -sdk "$sdk" \
+        -module-name "$swift_module" -parse-as-library ${underlying[@]+"${underlying[@]}"} \
+        -enable-library-evolution -swift-version 5 -O -wmo \
+        -emit-module -emit-module-path "$work/$swift_module.swiftmodule" \
+        ${includes[@]+"${includes[@]}"} ${flags[@]+"${flags[@]}"} "${sources[@]}" -c -o "$work/$swift_module.swift.o"
+    darwin_swiftc "$platform" -target "$target" -sdk "$sdk" -emit-library -module-name "$swift_module" \
+        ${flags[@]+"${flags[@]}"} ${undefined[@]+"${undefined[@]}"} "$work/$swift_module.swift.o" \
+        ${objects[@]+"${objects[@]}"} ${framework[@]+"${framework[@]}"} \
+        -Xlinker -install_name -Xlinker "$install/libswift$module.dylib" \
+        -o "$out/libswift$module.dylib"
+    echo "$out/libswift$module.dylib"
+    exit 0
+fi
 darwin_swiftc "$platform" -target "$target" -sdk "$sdk" \
     -module-name "$swift_module" -parse-as-library ${underlying[@]+"${underlying[@]}"} \
     -enable-library-evolution -swift-version 5 -O -wmo \

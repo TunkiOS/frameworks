@@ -4,6 +4,9 @@
 operations use generic floating-point coefficients, independent of the native
 C structures and Objective-C runtime.
 
+Not all that the headers declare is written. The rest stops the program when it
+is called; "ABI status" below lists it.
+
 The first part of the standalone framework implements the public affine
 transformation ABI. It exports the identity constant, creation, composition,
 inversion and equality functions, point/size/rectangle transforms and the
@@ -131,14 +134,29 @@ What differs:
   against the system and the standalone framework.
 - `Scripts/test-coretext-coregraphics.sh` draws text with this repository's Core
   Text over this framework, and with the system's two.
+- `Scripts/test-coregraphics-options.sh` compares the keys and values of options
+  (PDF contexts and outlines, tone mapping, high dynamic range) with the system's.
 - The released dependency graph and path and bitmap tests have been verified
   on arm64 macOS.
 
 ## ABI status
 
-This is an incremental implementation. All declarations in
-`CGAffineTransform.h` have a corresponding exported symbol. The geometry header provides rectangle operations, constants and dictionary
-representations. All documented CGPath function exports are present. Additional
-ICC color conversion and image formats, pattern tiling, drawing state, PDF,
-display services and Swift overlay compatibility remain pending. The
-standalone framework is not yet a general replacement for CoreGraphics.
+This is an incremental implementation, not yet a general replacement for
+CoreGraphics. The headers do not declare all of it yet: a good hundred functions
+that Swift sees in the SDK's are missing, among them display bounds and capture,
+window lists, event taps, moving the pointer and conic gradients. Every function and
+constant that the headers declare and macOS exports has a symbol, but these 134
+functions only stop the program (`Sources/Placeholders.m`):
+
+- contexts: blend modes, line caps, joins, dashes and miter limits, flatness,
+  interpolation quality, rendering intent, shadows, transparency layers, pattern
+  phase, pages, flushing, resetting the clip, clipping to rectangles and to a mask,
+  filling several rectangles, ellipses, stroking a rectangle with a width and line segments,
+  tiled images, tone mapping, and adaptive bitmap contexts;
+- layers (`CGLayer`), data consumers and rendering buffer providers;
+- PDF: contexts, documents, pages, objects and structure elements;
+- displays and their modes, and events and their sources.
+
+`Scripts/coregraphics-placeholders.py` writes that file again from the headers, the
+SDK's `.tbd` and a built framework. ICC color conversion, more image formats,
+pattern tiling and compatibility with the Swift overlay also remain.

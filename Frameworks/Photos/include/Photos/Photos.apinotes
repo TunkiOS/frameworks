@@ -1,0 +1,11 @@
+# The names Swift knows these by. Those with two underscores are for the module's own Swift, which gives them generic types.
+Name: Photos
+Classes:
+- Name: PHChange
+  Methods:
+  - Selector: 'changeDetailsForObject:'
+    MethodKind: Instance
+    SwiftName: '__changeDetails(for:)'
+  - Selector: 'changeDetailsForFetchResult:'
+    MethodKind: Instance
+    SwiftName: '__changeDetails(for:)'

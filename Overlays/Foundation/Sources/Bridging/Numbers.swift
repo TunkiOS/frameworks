@@ -567,19 +567,22 @@ extension CGFloat: _ObjectiveCBridgeable {
     }
 }
 
-extension NSNumber {
+extension NSNumber: ExpressibleByIntegerLiteral, ExpressibleByFloatLiteral, ExpressibleByBooleanLiteral {
+    /// A number object of a whole number written in a program.
     @nonobjc
-    public convenience init(integerLiteral value: Int) {
+    public required convenience init(integerLiteral value: Int) {
         self.init(value: value)
     }
 
+    /// A number object of a number with a fraction written in a program.
     @nonobjc
-    public convenience init(floatLiteral value: Double) {
+    public required convenience init(floatLiteral value: Double) {
         self.init(value: value)
     }
 
+    /// A number object of true or false.
     @nonobjc
-    public convenience init(booleanLiteral value: Bool) {
+    public required convenience init(booleanLiteral value: Bool) {
         self.init(value: value)
     }
 }

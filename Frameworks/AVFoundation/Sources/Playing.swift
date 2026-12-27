@@ -22,7 +22,7 @@ import MediaCore
         return PlayCore(playback, sound, shape, handler)
     }
     @objc var time: CMTime { playback.currentTime.cm }
-    @objc var picture: MoviePicture? { playback.picture.flatMap { try? Picture($0, as: .bgra) }.map(MoviePicture.init) }
+    @objc var picture: MoviePicture? { playback.picture.flatMap { try? AVFoundationPrivate.Picture($0, as: .bgra) }.map(MoviePicture.init) }
     /// When the picture that is showing starts. Invalid where none is.
     @objc var pictureTime: CMTime { (playback.pictureTime ?? .invalid).cm }
 

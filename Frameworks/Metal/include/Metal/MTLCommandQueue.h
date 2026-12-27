@@ -13,6 +13,7 @@ extern "C" {
 
 /// Does command buffers in order.
 API_AVAILABLE(ios(8.0), macos(10.11))
+NS_SWIFT_SENDABLE
 @protocol MTLCommandQueue <NSObject>
 /// A name for looking at later.
 @property (copy, atomic, nullable) NSString *label;
@@ -29,11 +30,11 @@ API_AVAILABLE(ios(8.0), macos(10.11))
 /// Has sets in memory for all work of the queue.
 - (void)addResidencySet:(nonnull id<MTLResidencySet>)residencySet API_AVAILABLE(macos(15.0), ios(18.0));
 /// Has sets in memory for all work of the queue.
-- (void)addResidencySets:(id<MTLResidencySet> _Nonnull const __unsafe_unretained * _Nonnull)residencySets count:(NSUInteger)count API_AVAILABLE(macos(15.0), ios(18.0));
+- (void)addResidencySets:(const id<MTLResidencySet> _Nonnull [_Nonnull])residencySets count:(NSUInteger)count API_AVAILABLE(macos(15.0), ios(18.0));
 /// No longer has sets in memory.
 - (void)removeResidencySet:(nonnull id<MTLResidencySet>)residencySet API_AVAILABLE(macos(15.0), ios(18.0));
 /// No longer has sets in memory.
-- (void)removeResidencySets:(id<MTLResidencySet> _Nonnull const __unsafe_unretained * _Nonnull)residencySets count:(NSUInteger)count API_AVAILABLE(macos(15.0), ios(18.0));
+- (void)removeResidencySets:(const id<MTLResidencySet> _Nonnull [_Nonnull])residencySets count:(NSUInteger)count API_AVAILABLE(macos(15.0), ios(18.0));
 @end
 
 /// Describes a queue.

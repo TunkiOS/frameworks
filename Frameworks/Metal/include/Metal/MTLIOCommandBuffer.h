@@ -25,7 +25,7 @@ enum API_AVAILABLE(macos(13.0), ios(16.0)) MTLIOStatus : NSInteger {
     MTLIOStatusComplete = 3
 };
 /// A block to call: IO command buffer.
-typedef void (^MTLIOCommandBufferHandler)(id<MTLIOCommandBuffer> _Nonnull);
+typedef void (NS_SWIFT_SENDABLE ^MTLIOCommandBufferHandler)(id<MTLIOCommandBuffer> _Nonnull);
 
 /// Commands that read files.
 API_AVAILABLE(ios(16.0), macos(13.0))

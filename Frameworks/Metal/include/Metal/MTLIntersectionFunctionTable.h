@@ -62,13 +62,13 @@ API_AVAILABLE(ios(14.0), macos(11.0), tvos(16.0))
 /// Sets a buffer of the function.
 - (void)setBuffer:(nullable id<MTLBuffer>)buffer offset:(NSUInteger)offset atIndex:(NSUInteger)index;
 /// Sets several buffers of the function.
-- (void)setBuffers:(id<MTLBuffer> _Nullable const __unsafe_unretained * _Nonnull)buffers offsets:(const NSUInteger * _Nonnull)offsets withRange:(NSRange)range;
+- (void)setBuffers:(const id<MTLBuffer> _Nullable [_Nonnull])buffers offsets:(const NSUInteger * _Nonnull)offsets withRange:(NSRange)range;
 /// Its number for shaders.
 @property (readonly) MTLResourceID gpuResourceID API_AVAILABLE(ios(16.0), macos(13.0));
 /// Sets the function at an index.
 - (void)setFunction:(nullable id<MTLFunctionHandle>)function atIndex:(NSUInteger)index;
 /// Sets several functions of the function.
-- (void)setFunctions:(id<MTLFunctionHandle> _Nullable const __unsafe_unretained * _Nonnull)functions withRange:(NSRange)range;
+- (void)setFunctions:(const id<MTLFunctionHandle> _Nullable [_Nonnull])functions withRange:(NSRange)range;
 /// Has rays stop at everything.
 - (void)setOpaqueTriangleIntersectionFunctionWithSignature:(MTLIntersectionFunctionSignature)signature atIndex:(NSUInteger)index;
 /// Has rays stop at everything.
@@ -80,7 +80,7 @@ API_AVAILABLE(ios(14.0), macos(11.0), tvos(16.0))
 /// Sets the visible function table at an index.
 - (void)setVisibleFunctionTable:(nullable id<MTLVisibleFunctionTable>)functionTable atBufferIndex:(NSUInteger)bufferIndex;
 /// Sets several visible function tables of the function.
-- (void)setVisibleFunctionTables:(id<MTLVisibleFunctionTable> _Nullable const __unsafe_unretained * _Nonnull)functionTables withBufferRange:(NSRange)bufferRange;
+- (void)setVisibleFunctionTables:(const id<MTLVisibleFunctionTable> _Nullable [_Nonnull])functionTables withBufferRange:(NSRange)bufferRange;
 @end
 
 #ifdef __cplusplus

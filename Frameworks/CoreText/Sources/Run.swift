@@ -1,5 +1,5 @@
 import CoreGraphics
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 /// What a CTRunRef is to: glyphs beside one another that are alike.
@@ -97,7 +97,7 @@ final class NativeRun: NSObject {
         }
         let places = part.map { CGPoint(x: run.origin(of: run.glyphs[$0]).x, y: run.origin(of: run.glyphs[$0]).y) }
         guard run.isVertical else { return font.draw(zip(part, places).map { (glyphs[$0], $1) }, in: context, mode) }
-        // QUIRK: a line turns its vertical text after a context's text matrix does, places and all. Observed as above; checkVerticalDrawing pins it.
+        // QUIRK: a line turns its vertical text after a context's text matrix does, places and all. Observed on macOS 27.0.1 as above; checkVerticalDrawing pins it.
         let matrix = context.textMatrix, turn = CGAffineTransform.quarterTurn
         var turned = matrix.concatenating(turn)
         (turned.tx, turned.ty) = (matrix.tx, matrix.ty)
@@ -182,7 +182,7 @@ final class NativeRun: NSObject {
             // or more. Observed on macOS 27.0.1 with CTLineDraw in 6,000 lines, of ten fonts from 5 points to 60 at four scales; checkUnderlinePixels pins it.
             // QUIRK: one of text less than 8 pixels tall, or less than 0.35 thick, isn't of whole pixels, but as thick as the font says, a pixel down. Any other
             // follows a baseline that is between two pixels if one of those limits says where it is. One of one pixel also does in text less than 12 pixels tall, or
-            // where a pixel is a point in text that goes down by 2 points to 3. Observed there with 15 fonts from 3 points to 24, at three scales and eight places;
+            // where a pixel is a point in text that goes down by 2 points to 3. Observed on macOS 27.0.1 with 15 fonts from 3 points to 24, at three scales and eight places;
             // checkUnderlinePixels pins it.
             /// Its middle and thickness in pixels, where a unit is so many of them.
             ///

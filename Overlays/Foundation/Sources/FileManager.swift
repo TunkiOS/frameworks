@@ -1,16 +1,14 @@
 // NSFileManager's Swift API over its Objective-C methods: the enumerator of
-// a directory's URLs, whose error handler takes Swift's URL and Error.
-// FileManager takes the Swift name, so only an unavailable declaration may
-// name NSFileManager by its Objective-C name; availability is the
-// compiler's and binds nothing.
+// a directory's URLs, whose error handler takes Swift's URL and Error, and
+// replacing an item, which gives Swift's URL.
 
-@available(*, unavailable)
-extension NSFileManager {
+extension FileManager {
     /// An enumerator of the URLs under `url`; the handler is asked whether
     /// to go on after an error, and going on is the default.
-    public func enumerator(at url: URL, includingPropertiesForKeys keys: [NSURLResourceKey]?,
-                           options mask: NSFileManager.DirectoryEnumerationOptions = [],
-                           errorHandler handler: ((URL, Error) -> Bool)? = nil) -> NSDirectoryEnumerator? {
+    @nonobjc
+    public func enumerator(at url: URL, includingPropertiesForKeys keys: [URLResourceKey]?,
+                           options mask: FileManager.DirectoryEnumerationOptions = [],
+                           errorHandler handler: ((URL, Error) -> Bool)? = nil) -> FileManager.DirectoryEnumerator? {
         __enumerator(at: url, includingPropertiesForKeys: keys, options: mask) { url, error in
             handler?(url, error) ?? true
         }
@@ -19,7 +17,7 @@ extension NSFileManager {
     /// Replaces the item at a URL with another, which is moved there; the
     /// URL the new item ends up at.
     public func replaceItemAt(_ originalItemURL: URL, withItemAt newItemURL: URL, backupItemName: String? = nil,
-                              options: NSFileManager.ItemReplacementOptions = []) throws -> URL? {
+                              options: FileManager.ItemReplacementOptions = []) throws -> URL? {
         var result: NSURL?
         try replaceItem(at: originalItemURL, withItemAt: newItemURL, backupItemName: backupItemName, options: options,
                         resultingItemURL: &result)
@@ -30,9 +28,9 @@ extension NSFileManager {
     /// (Swift Playgrounds 4.7): the error parameter of the handler mangled
     /// before `any` was spelled out.
     @_silgen_name("$sSo13NSFileManagerC10FoundationE10enumerator2at26includingPropertiesForKeys7options12errorHandlerSo21NSDirectoryEnumeratorCSgAC3URLV_SaySo16NSURLResourceKeyaGSgSo0M18EnumerationOptionsVSbAM_s5ErrorpXEcSgtF")
-    public func _enumeratorBeforeAny(at url: URL, includingPropertiesForKeys keys: [NSURLResourceKey]?,
-                                     options mask: NSFileManager.DirectoryEnumerationOptions,
-                                     errorHandler handler: ((URL, Error) -> Bool)?) -> NSDirectoryEnumerator? {
+    public func _enumeratorBeforeAny(at url: URL, includingPropertiesForKeys keys: [URLResourceKey]?,
+                                     options mask: FileManager.DirectoryEnumerationOptions,
+                                     errorHandler handler: ((URL, Error) -> Bool)?) -> FileManager.DirectoryEnumerator? {
         enumerator(at: url, includingPropertiesForKeys: keys, options: mask, errorHandler: handler)
     }
 }

@@ -92,7 +92,7 @@ extension NSArrayController {
     }
 
     /// Archives the selection settings and sort descriptors.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         super.encode(with: coder)
         for (setting, key) in [(arrangedAvoidsEmptySelection, "NSAvoidsEmptySelection"), (arrangedPreservesSelection, "NSPreservesSelection"),
                                (arrangedSelectsInserted, "NSSelectsInsertedObjects"), (arrangedClearsFilter, "NSClearsFilterPredicateOnInsertion"),

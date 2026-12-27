@@ -101,8 +101,8 @@ final class CompressionSession: ReferenceObject, PropertySession, @unchecked Sen
 
     /// Refuses pictures that go together, such as two eyes', by calling back with why.
     // QUIRK: the call succeeds, and one error comes back whatever the number of pictures, but
-    // none at all is a bad parameter. Observed with the software encoders on macOS 27.0.1; the
-    // compression tests pin it.
+    // none at all is a bad parameter. Observed with the software encoders on macOS 27.0.1;
+    // checkGroups pins it.
     func encodeGroup(count: Int, output: Output) throws(Status) {
         try locked { () throws(Status) in
             try check(output)
@@ -120,7 +120,7 @@ final class CompressionSession: ReferenceObject, PropertySession, @unchecked Sen
     }
 
     /// The stream's encoder, made at its first picture.
-    private func currentEncoder(for picture: Picture, duration: CMTime) throws(Status) -> PictureEncoder {
+    private func currentEncoder(for picture: VideoToolboxPrivate.Picture, duration: CMTime) throws(Status) -> PictureEncoder {
         if let encoder { return encoder }
         var color = picture.color
         // RGB is encoded in video range.
@@ -284,8 +284,8 @@ final class CompressionSession: ReferenceObject, PropertySession, @unchecked Sen
             extensions[kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms as String] = [atom: Data(configuration)]
         }
         // QUIRK: the color is the properties' only; that of the pixel buffers' attachments isn't
-        // here. Observed with both hardware and software encoders on macOS 27.0.1; the compression
-        // tests pin it.
+        // here. Observed with both hardware and software encoders on macOS 27.0.1; checkSamples
+        // pins it.
         for (property, key) in [
             (kVTCompressionPropertyKey_YCbCrMatrix, kCMFormatDescriptionExtension_YCbCrMatrix),
             (kVTCompressionPropertyKey_ColorPrimaries, kCMFormatDescriptionExtension_ColorPrimaries),

@@ -78,6 +78,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.15.4), ios(13.0), 
 
 /// Says how finely to draw where.
 API_AVAILABLE(ios(13.0), macCatalyst(13.4), macos(10.15.4), tvos(16.0))
+NS_SWIFT_SENDABLE
 @protocol MTLRasterizationRateMap <NSObject>
 /// The device it belongs to.
 @property (readonly) id<MTLDevice> _Nonnull device;

@@ -11,6 +11,15 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/* The processors a bundle's program is built for. */
+enum {
+    NSBundleExecutableArchitectureI386 = 0x00000007,
+    NSBundleExecutableArchitecturePPC = 0x00000012,
+    NSBundleExecutableArchitectureX86_64 = 0x01000007,
+    NSBundleExecutableArchitecturePPC64 = 0x01000012,
+    NSBundleExecutableArchitectureARM64 API_AVAILABLE(macos(11.0), ios(14.0)) = 0x0100000c
+};
+
 FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(Bundle)
 @interface NSBundle : NSObject
 
@@ -74,6 +83,22 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(Bundle)
                               value:(nullable NSString *)value
                               table:(nullable NSString *)table NS_FORMAT_ARGUMENT(1);
 
+/* Its parts, and resources in a directory of it. */
+@property (nullable, readonly, copy) NSArray<NSNumber *> *executableArchitectures;
+@property (nullable, readonly, copy) NSURL *privateFrameworksURL;
+@property (nullable, readonly, copy) NSURL *sharedFrameworksURL;
+@property (nullable, readonly, copy) NSURL *sharedSupportURL;
+@property (nullable, readonly, copy) NSURL *builtInPlugInsURL;
+@property (nullable, readonly, copy) NSString *privateFrameworksPath;
+@property (nullable, readonly, copy) NSString *sharedFrameworksPath;
+@property (nullable, readonly, copy) NSString *sharedSupportPath;
+@property (nullable, readonly, copy) NSString *builtInPlugInsPath;
+- (nullable NSURL *)URLForAuxiliaryExecutable:(NSString *)name;
+- (nullable NSString *)pathForAuxiliaryExecutable:(NSString *)name;
+- (nullable NSArray<NSURL *> *)URLsForResourcesWithExtension:(nullable NSString *)extension
+                                                subdirectory:(nullable NSString *)directory;
+- (NSArray<NSString *> *)pathsForResourcesOfType:(nullable NSString *)extension
+                                     inDirectory:(nullable NSString *)directory;
 @end
 
 /* The same from the program's bundle or another. The comment is for the

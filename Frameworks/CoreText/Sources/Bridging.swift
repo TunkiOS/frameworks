@@ -1,4 +1,4 @@
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 // Fonts, their descriptors and collections are toll-free bridged: a CTFontRef is an NSFont or a UIFont too, and the

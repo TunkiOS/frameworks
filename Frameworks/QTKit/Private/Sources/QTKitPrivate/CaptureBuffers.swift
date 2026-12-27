@@ -17,15 +17,20 @@ extension CaptureFormat {
     /// The format of uncompressed media, as Core Media describes it. Its pixels are given by
     /// Core Video's four characters.
     public var formatDescription: CMFormatDescription? {
+        var description: CMFormatDescription?
         switch self {
         case .pictures(let width, let height, let pixels):
-            return try? CMFormatDescription(videoCodecType: CMFormatDescription.MediaSubType(rawValue: FourCharacterCode.code(pixels)), width: width, height: height)
+            CMVideoFormatDescriptionCreate(allocator: nil, codecType: FourCharacterCode.code(pixels), width: Int32(clamping: width), height: Int32(clamping: height),
+                                           extensions: nil, formatDescriptionOut: &description)
         case .sound(let rate, let channels):
             let size = UInt32(channels * 4)
-            return try? CMFormatDescription(audioStreamBasicDescription: AudioStreamBasicDescription(
+            var stream = AudioStreamBasicDescription(
                 mSampleRate: Double(rate), mFormatID: kAudioFormatLinearPCM, mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked,
-                mBytesPerPacket: size, mFramesPerPacket: 1, mBytesPerFrame: size, mChannelsPerFrame: UInt32(channels), mBitsPerChannel: 32, mReserved: 0))
+                mBytesPerPacket: size, mFramesPerPacket: 1, mBytesPerFrame: size, mChannelsPerFrame: UInt32(channels), mBitsPerChannel: 32, mReserved: 0)
+            CMAudioFormatDescriptionCreate(allocator: nil, asbd: &stream, layoutSize: 0, layout: nil, magicCookieSize: 0, magicCookie: nil,
+                                           extensions: nil, formatDescriptionOut: &description)
         }
+        return description
     }
 }
 
@@ -40,7 +45,7 @@ extension CaptureSample {
             self.init(CapturePicture(picture), at: time, for: MediaTime(CMSampleBufferGetDuration(buffer)), followsLoss: followsLoss)
             return
         }
-        guard let format = CMSampleBufferGetFormatDescription(buffer)?.audioStreamBasicDescription, format.mBitsPerChannel == 32,
+        guard let format = CMSampleBufferGetFormatDescription(buffer).flatMap(CMAudioFormatDescriptionGetStreamBasicDescription)?.pointee, format.mBitsPerChannel == 32,
               format.mFormatFlags & kAudioFormatFlagIsFloat != 0, format.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0,
               let block = CMSampleBufferGetDataBuffer(buffer) else { return nil }
         let length = CMBlockBufferGetDataLength(block)
@@ -56,20 +61,31 @@ extension CaptureSample {
         var timing = CMSampleTimingInfo(duration: CMTime(duration), presentationTimeStamp: CMTime(time), decodeTimeStamp: .invalid)
         switch content {
         case .picture:
-            if let pixels {
-                guard let format = try? CMFormatDescription(imageBuffer: pixels) else { return nil }
-                return try? CMSampleBuffer(imageBuffer: pixels, formatDescription: format, sampleTiming: timing)
-            }
             var buffer: CMSampleBuffer?
+            if let pixels {
+                var format: CMFormatDescription?
+                CMVideoFormatDescriptionCreateForImageBuffer(allocator: nil, imageBuffer: pixels, formatDescriptionOut: &format)
+                guard let format else { return nil }
+                CMSampleBufferCreateReadyWithImageBuffer(allocator: nil, imageBuffer: pixels, formatDescription: format, sampleTiming: &timing, sampleBufferOut: &buffer)
+                return buffer
+            }
             CMSampleBufferCreate(allocator: nil, dataBuffer: nil, dataReady: false, makeDataReadyCallback: nil, refcon: nil, formatDescription: format.formatDescription,
                                  sampleCount: 1, sampleTimingEntryCount: 1, sampleTimingArray: &timing, sampleSizeEntryCount: 0, sampleSizeArray: nil,
                                  sampleBufferOut: &buffer)
             return buffer
         case .sound(let sound):
             timing.duration = CMTime(value: 1, timescale: Int32(clamping: sound.rate))
-            guard let format = format.formatDescription, let block = try? CMBlockBuffer(length: sound.samples.count * 4),
-                  (try? sound.samples.withUnsafeBytes { try block.replaceDataBytes(with: $0) }) != nil else { return nil }
-            return try? CMSampleBuffer(dataBuffer: block, formatDescription: format, numSamples: sound.frames, sampleTimings: [timing], sampleSizes: [sound.channels * 4])
+            let length = sound.samples.count * 4
+            var block: CMBlockBuffer?
+            CMBlockBufferCreateWithMemoryBlock(allocator: nil, memoryBlock: nil, blockLength: length, blockAllocator: nil, customBlockSource: nil, offsetToData: 0,
+                                               dataLength: length, flags: kCMBlockBufferAssureMemoryNowFlag, blockBufferOut: &block)
+            guard let format = format.formatDescription, let block, let status = sound.samples.withUnsafeBytes({ bytes in
+                bytes.baseAddress.map { CMBlockBufferReplaceDataBytes(with: $0, blockBuffer: block, offsetIntoDestination: 0, dataLength: length) }
+            }), status == noErr else { return nil }
+            var buffer: CMSampleBuffer?, size = sound.channels * 4
+            CMSampleBufferCreateReady(allocator: nil, dataBuffer: block, formatDescription: format, sampleCount: sound.frames, sampleTimingEntryCount: 1,
+                                      sampleTimingArray: &timing, sampleSizeEntryCount: 1, sampleSizeArray: &size, sampleBufferOut: &buffer)
+            return buffer
         }
     }
 }

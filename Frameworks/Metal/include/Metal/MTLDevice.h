@@ -124,7 +124,7 @@ __attribute__((visibility("default"))) extern const MTLDeviceNotificationName MT
 /// A device is gone.
 __attribute__((visibility("default"))) extern const MTLDeviceNotificationName MTLDeviceWasRemovedNotification API_DEPRECATED("No longer supported.", macos(10.13, 27.0)) API_UNAVAILABLE(ios);
 /// A block to call: device notification.
-typedef void (^MTLDeviceNotificationHandler)(id<MTLDevice> _Nonnull __strong, MTLDeviceNotificationName _Nonnull) API_DEPRECATED("No longer supported.", macos(10.13, 27.0)) API_UNAVAILABLE(ios);
+typedef void (NS_SWIFT_SENDABLE ^MTLDeviceNotificationHandler)(id<MTLDevice> _Nonnull __strong, MTLDeviceNotificationName _Nonnull) API_DEPRECATED("No longer supported.", macos(10.13, 27.0)) API_UNAVAILABLE(ios);
 /// All GPUs, and has a block called when that changes.
 __attribute__((visibility("default"))) extern NSArray<id<MTLDevice>> * _Nonnull MTLCopyAllDevicesWithObserver(id<NSObject> _Nullable * _Nonnull observer, MTLDeviceNotificationHandler _Nonnull handler) NS_RETURNS_RETAINED API_DEPRECATED("No longer supported.", macos(10.13, 27.0)) API_UNAVAILABLE(ios);
 /// Stops calling such a block.
@@ -259,7 +259,7 @@ enum API_DEPRECATED("No longer supported.", macos(10.15, 27.0)) API_UNAVAILABLE(
     /// In a box of its own.
     MTLDeviceLocationExternal = 2,
     /// Nothing was said.
-    MTLDeviceLocationUnspecified = (9223372036854775807L * 2UL + 1UL)
+    MTLDeviceLocationUnspecified = NSUIntegerMax
 };
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) MTLPipelineOption : NSUInteger;
 typedef enum MTLPipelineOption MTLPipelineOption;
@@ -387,6 +387,7 @@ typedef uint64_t MTLTimestamp;
 
 /// A GPU.
 API_AVAILABLE(ios(8.0), macos(10.11))
+NS_SWIFT_SENDABLE
 @protocol MTLDevice <NSObject>
 /// Its name.
 @property (readonly, nonnull) NSString *name;

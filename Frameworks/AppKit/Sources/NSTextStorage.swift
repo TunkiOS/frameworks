@@ -65,7 +65,7 @@ extension NSTextStorage {
     @objc(supportsSecureCoding) public override class var supportsSecureCoding: Bool { true }
 
     /// Writes the contents.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         ArchivedText.write(contents, coder)
         if let delegateObject { coder.encodeConditionalObject(delegateObject, forKey: "NSDelegate") }
     }

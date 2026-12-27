@@ -63,6 +63,18 @@ typedef __darwin_socklen_t socklen_t;
 #define SO_NOSIGPIPE 0x1022
 #define SO_NWRITE 0x1024
 #define SO_LINGER_SEC 0x1080
+#define SO_NET_SERVICE_TYPE 0x1116
+
+/* The kinds of traffic SO_NET_SERVICE_TYPE names. */
+#define NET_SERVICE_TYPE_BE 0  /* best effort */
+#define NET_SERVICE_TYPE_BK 1  /* background */
+#define NET_SERVICE_TYPE_SIG 2 /* signaling */
+#define NET_SERVICE_TYPE_VI 3  /* interactive video */
+#define NET_SERVICE_TYPE_VO 4  /* interactive voice */
+#define NET_SERVICE_TYPE_RV 5  /* responsive multimedia */
+#define NET_SERVICE_TYPE_AV 6  /* streamed multimedia */
+#define NET_SERVICE_TYPE_OAM 7 /* operation and management */
+#define NET_SERVICE_TYPE_RD 8  /* responsive data */
 
 /* The argument of SO_LINGER. */
 struct linger {

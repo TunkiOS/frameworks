@@ -1,0 +1,14 @@
+# The symbols of libcompression and the libraries it re-exports that code built against
+# the sysroot binds to. Written by Scripts/sysroot-exports.py; see Sysroot/README.md.
+#
+# library <install name> <current version> <compatibility version> [<umbrella>]
+# reexport <install name of a library in another list>
+# <install name> <kind> <symbol> [<the one architecture that has it>]
+library /usr/lib/libcompression.dylib 1 1
+/usr/lib/libcompression.dylib global _compression_decode_buffer
+/usr/lib/libcompression.dylib global _compression_decode_scratch_buffer_size
+/usr/lib/libcompression.dylib global _compression_encode_buffer
+/usr/lib/libcompression.dylib global _compression_encode_scratch_buffer_size
+/usr/lib/libcompression.dylib global _compression_stream_destroy
+/usr/lib/libcompression.dylib global _compression_stream_init
+/usr/lib/libcompression.dylib global _compression_stream_process

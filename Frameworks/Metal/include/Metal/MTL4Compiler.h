@@ -44,12 +44,13 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(26.0), ios(26.0))
 @end
 
 /// Takes a new binary function, or an error.
-typedef void (^MTL4NewBinaryFunctionCompletionHandler)(id<MTL4BinaryFunction> _Nullable __strong, NSError * _Nullable) API_AVAILABLE(macos(26.0), ios(26.0));
+typedef void (NS_SWIFT_SENDABLE ^MTL4NewBinaryFunctionCompletionHandler)(id<MTL4BinaryFunction> _Nullable __strong, NSError * _Nullable) API_AVAILABLE(macos(26.0), ios(26.0));
 /// Takes a new machine learning pipeline state, or an error.
-typedef void (^MTL4NewMachineLearningPipelineStateCompletionHandler)(id<MTL4MachineLearningPipelineState> _Nullable __strong, NSError * _Nullable) API_AVAILABLE(macos(26.0), ios(26.0));
+typedef void (NS_SWIFT_SENDABLE ^MTL4NewMachineLearningPipelineStateCompletionHandler)(id<MTL4MachineLearningPipelineState> _Nullable __strong, NSError * _Nullable) API_AVAILABLE(macos(26.0), ios(26.0));
 
 /// For the newer commands: compiler.
 API_AVAILABLE(ios(26.0), macos(26.0))
+NS_SWIFT_SENDABLE
 @protocol MTL4Compiler <NSObject>
 /// The device it belongs to.
 @property (readonly) id<MTLDevice> _Nonnull device;

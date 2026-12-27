@@ -1,5 +1,7 @@
 // The protocol that ties a SwiftUI environment key to a trait. SwiftUI declared it first, so its
 // symbols keep that module's name, and its base protocol is in SwiftUICore, the framework under both.
+// macOS has no such protocol, and a build for it no need of SwiftUICore.
+#if !os(macOS)
 public import SwiftUICore
 
 /// An environment key whose value is also a trait: the two are one value under two names. What a trait
@@ -25,3 +27,4 @@ public protocol UITraitBridgedEnvironmentKey : SwiftUICore.EnvironmentKey {
   /// Sets the traits that stand for the key's value.
   static func write(to mutableTraits: inout any UIKit.UIMutableTraits, value: Self.Value)
 }
+#endif

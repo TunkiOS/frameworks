@@ -15,6 +15,15 @@ CF_EXTERN_C_BEGIN
 #define VT_AVAILABLE_STARTING(_ver) __OSX_AVAILABLE_STARTING(__MAC_##_ver, __IPHONE_NA)
 #endif
 
+#ifndef VT_EXPORT
+/// Declares what the framework exports, with C's linkage.
+#ifdef __cplusplus
+#define VT_EXPORT extern "C" __attribute__((visibility("default")))
+#else
+#define VT_EXPORT extern __attribute__((visibility("default")))
+#endif
+#endif
+
 /// A point with 32-bit integer coordinates.
 typedef struct VTInt32Point {
     /// The horizontal coordinate.

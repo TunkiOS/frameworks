@@ -2,4 +2,8 @@ module Network {
     umbrella "Network"
     export *
     module * { export * }
+    explicit module FoundationExtension {
+        header "Network/NSURLSession+Network.h"
+        export *
+    }
 }

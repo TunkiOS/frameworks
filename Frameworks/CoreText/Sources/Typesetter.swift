@@ -1,5 +1,5 @@
 import CoreGraphics
-import CoreTextPrivate
+internal import CoreTextPrivate
 import Foundation
 
 /// What a CTTypesetterRef is to: a shaped string.

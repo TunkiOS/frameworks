@@ -7,6 +7,8 @@
 extern "C" {
 #endif
 
+CF_IMPLICIT_BRIDGING_ENABLED
+
 extern OSStatus PMRetain(PMObject _Nullable object);
 extern OSStatus PMRelease(PMObject _Nullable object);
 extern OSStatus PMCreateSession(PMPrintSession _Nullable * _Nonnull printSession);
@@ -126,6 +128,8 @@ extern OSStatus PMCopyAvailablePPDs(PMPPDDomain domain, CFArrayRef _Nullable * _
 extern OSStatus PMCopyLocalizedPPD(CFURLRef _Nonnull ppd, CFURLRef _Nullable * _Nonnull localizedPPD) API_AVAILABLE(macos(10.3));
 extern OSStatus PMCopyPPDData(CFURLRef _Nonnull ppd, CFDataRef _Nullable * _Nonnull data) API_AVAILABLE(macos(10.3));
 extern CGImageRef _Nullable PMCGImageCreateWithEPSDataProvider(CGDataProviderRef _Nullable epsDataProvider, CGImageRef _Nonnull epsPreview) API_DEPRECATED("No longer supported.", macos(10.0, 10.13));
+
+CF_IMPLICIT_BRIDGING_DISABLED
 
 #ifdef __cplusplus
 }

@@ -116,68 +116,26 @@ extension NSDictionary.Iterator: Sendable {}
 
 // MARK: - Coding
 
-/// Whether an object is of one of the classes.
-private func isOfClasses(_ object: Any?, _ classes: [AnyClass]) -> Bool {
-    guard let object = object.map({ $0 as AnyObject }) else { return true }
-    return classes.contains { object.isKind(of: $0) }
-}
-
-// Objects are decoded, then checked against the classes asked for.
 @available(macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, *)
 extension NSCoder {
-    /// Decodes an object of the class, or nil if the object isn't one.
-    public func decodeObject<DecodedObjectType>(of cls: DecodedObjectType.Type, forKey key: String) -> DecodedObjectType?
-    where DecodedObjectType: NSObject, DecodedObjectType: NSCoding {
-        decodeObject(forKey: key) as? DecodedObjectType
-    }
-
-    /// Decodes an object of one of the classes.
-    @nonobjc
-    public func decodeObject(of classes: [AnyClass]?, forKey key: String) -> Any? {
-        let object = decodeObject(forKey: key)
-        guard let classes else { return object }
-        return isOfClasses(object, classes) ? object : nil
-    }
-
-    /// Decodes an array of objects of the class.
+    /// Decodes an array of objects of the class; nil if some aren't.
     @available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *)
     @nonobjc
     public func decodeArrayOfObjects<DecodedObject>(ofClass cls: DecodedObject.Type, forKey key: String) -> [DecodedObject]?
     where DecodedObject: NSObject, DecodedObject: NSSecureCoding {
-        decodeObject(forKey: key) as? [DecodedObject]
+        decodeArrayOfObjects(ofClasses: [cls], forKey: key) as? [DecodedObject]
     }
 
     /// Decodes an array of objects of the classes.
+    ///
+    /// QUIRK: strings, numbers and the other objects of property lists are let
+    /// through whether their classes are named or not; an object that is no
+    /// array is a decoding failure. Seen by calling it on macOS 27.0.1; pinned
+    /// by Tests/KeyedCoding.swift.
     @available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *)
     @nonobjc
     public func decodeArrayOfObjects(ofClasses classes: [AnyClass], forKey key: String) -> [Any]? {
-        guard let array = decodeObject(forKey: key) as? [Any], array.allSatisfy({ isOfClasses($0, classes) }) else { return nil }
-        return array
-    }
-}
-
-@available(macOS 10.11, iOS 9.0, watchOS 2.0, tvOS 9.0, *)
-extension NSKeyedUnarchiver {
-    /// Decodes an archive's root object, which must be of the class.
-    @nonobjc
-    public static func unarchivedObject<DecodedObjectType>(ofClass cls: DecodedObjectType.Type, from data: Data) throws -> DecodedObjectType?
-    where DecodedObjectType: NSObject, DecodedObjectType: NSCoding {
-        try unarchivedObject(ofClasses: [cls], from: data) as? DecodedObjectType
-    }
-
-    /// Decodes an archive's root object, which must be of one of the
-    /// classes.
-    @nonobjc
-    public static func unarchivedObject(ofClasses classes: [AnyClass], from data: Data) throws -> Any? {
-        let unarchiver = try NSKeyedUnarchiver(forReadingFrom: data)
-        unarchiver.requiresSecureCoding = false
-        defer { unarchiver.finishDecoding() }
-        let object = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey)
-        if let error = unarchiver.error { throw error }
-        guard isOfClasses(object, classes) else {
-            throw CocoaError(.coderReadCorrupt)
-        }
-        return object
+        __decodeObject(ofClasses: classSet(of: [NSArray.self] + classes), forKey: key) as? [Any]
     }
 }
 

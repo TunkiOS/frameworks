@@ -2,7 +2,7 @@
 #include <os/availability.h>
 #import <Foundation/Foundation.h>
 #import <WebKit/WKFoundation.h>
-#import <AppKit/NSAttributedString.h>
+#import <AppKit/AppKit.h>
 
 @class NSAttributedString;
 

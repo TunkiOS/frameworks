@@ -4,7 +4,11 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <vecLib/cblas.h>
+// Accelerate is made of this module, so building it can't import that one.
+#if !__building_module(vecLib)
 #include <Accelerate/Accelerate.h>
+#endif
 #include <os/availability.h>
 
 typedef _Complex float __SPARSE_float_complex;

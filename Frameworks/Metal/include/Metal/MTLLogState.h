@@ -28,6 +28,7 @@ enum API_AVAILABLE(macos(15.0), ios(18.0)) MTLLogLevel : NSInteger {
 
 /// Takes what shaders write down.
 API_AVAILABLE(ios(18.0), macos(15.0))
+NS_SWIFT_SENDABLE
 @protocol MTLLogState <NSObject>
 /// Has a block called with what shaders write down.
 - (void)addLogHandler:(nonnull void (^)(NSString * _Nullable __strong, NSString * _Nullable __strong, MTLLogLevel, NSString * _Nonnull))block;

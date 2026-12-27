@@ -1,4 +1,4 @@
-import CTKP
+internal import CTKP
 import CoreWLANPrivate
 import Foundation
 

@@ -242,7 +242,7 @@ extension NSWindow {
     }
 
     @objc(displayLinkWithTarget:selector:) func displayLink(target: Any, selector: Selector) -> CADisplayLink {
-        CADisplayLink(target: target, selector: selector)
+        CADisplayLink.displayLink(target: target, selector: selector)
     }
 
     @objc var disablesDirectTouchSystemGestures: Bool {

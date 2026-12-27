@@ -1,0 +1,164 @@
+# What programs know AppKit's declarations by, where AppKit's own Swift writes them by another name.
+# The generic classes are as in include/AppKit/AppKit.apinotes, whose place this takes.
+Name: AppKit
+Classes:
+- Name: NSAccessibilityElement
+  Methods:
+  - Selector: 'accessibilityElementWithRole:frame:label:parent:'
+    MethodKind: Class
+    SwiftName: 'element(withRole:frame:label:parent:)'
+- Name: NSButton
+  Methods:
+  - Selector: 'buttonWithImage:target:action:'
+    MethodKind: Class
+    SwiftName: 'init(image:target:action:)'
+  - Selector: 'buttonWithTitle:image:target:action:'
+    MethodKind: Class
+    SwiftName: 'init(title:image:target:action:)'
+  - Selector: 'buttonWithTitle:target:action:'
+    MethodKind: Class
+    SwiftName: 'init(title:target:action:)'
+  - Selector: 'checkboxWithTitle:target:action:'
+    MethodKind: Class
+    SwiftName: 'init(checkboxWithTitle:target:action:)'
+  - Selector: 'radioButtonWithTitle:target:action:'
+    MethodKind: Class
+    SwiftName: 'init(radioButtonWithTitle:target:action:)'
+- Name: NSCollectionViewDiffableDataSource
+  SwiftImportAsNonGeneric: true
+- Name: NSCollectionViewLayoutAttributes
+  Methods:
+  - Selector: 'layoutAttributesForDecorationViewOfKind:withIndexPath:'
+    MethodKind: Class
+    SwiftName: 'init(forDecorationViewOfKind:with:)'
+  - Selector: 'layoutAttributesForInterItemGapBeforeIndexPath:'
+    MethodKind: Class
+    SwiftName: 'init(forInterItemGapBefore:)'
+  - Selector: 'layoutAttributesForItemWithIndexPath:'
+    MethodKind: Class
+    SwiftName: 'init(forItemWith:)'
+  - Selector: 'layoutAttributesForSupplementaryViewOfKind:withIndexPath:'
+    MethodKind: Class
+    SwiftName: 'init(forSupplementaryViewOfKind:with:)'
+- Name: NSColor
+  Methods:
+  - Selector: 'colorForControlTint:'
+    MethodKind: Class
+    SwiftName: 'init(for:)'
+  - Selector: 'colorWithCGColor:'
+    MethodKind: Class
+    SwiftName: 'init(cgColor:)'
+  - Selector: 'colorWithColorSpace:components:count:'
+    MethodKind: Class
+    SwiftName: 'init(colorSpace:components:count:)'
+  - Selector: 'colorWithColorSpace:hue:saturation:brightness:alpha:'
+    MethodKind: Class
+    SwiftName: 'init(colorSpace:hue:saturation:brightness:alpha:)'
+  - Selector: 'colorWithName:dynamicProvider:'
+    MethodKind: Class
+    SwiftName: 'init(name:dynamicProvider:)'
+  - Selector: 'colorWithRed:green:blue:alpha:exposure:'
+    MethodKind: Class
+    SwiftName: 'init(red:green:blue:alpha:exposure:)'
+  - Selector: 'colorWithRed:green:blue:alpha:linearExposure:'
+    MethodKind: Class
+    SwiftName: 'init(red:green:blue:alpha:linearExposure:)'
+- Name: NSColorList
+  Methods:
+  - Selector: 'colorListNamed:'
+    MethodKind: Class
+    SwiftName: 'init(named:)'
+- Name: NSColorWell
+  Methods:
+  - Selector: 'colorWellWithStyle:'
+    MethodKind: Class
+    SwiftName: 'init(style:)'
+- Name: NSDiffableDataSourceSnapshot
+  SwiftImportAsNonGeneric: true
+- Name: NSFont
+  Methods:
+  - Selector: 'fontWithDescriptor:size:'
+    MethodKind: Class
+    SwiftName: 'init(descriptor:size:)'
+  - Selector: 'fontWithDescriptor:textTransform:'
+    MethodKind: Class
+    SwiftName: 'init(descriptor:textTransform:)'
+  - Selector: 'fontWithName:size:'
+    MethodKind: Class
+    SwiftName: 'init(name:size:)'
+- Name: NSFontDescriptor
+  Methods:
+  - Selector: 'fontDescriptorWithName:matrix:'
+    MethodKind: Class
+    SwiftName: 'init(name:matrix:)'
+  - Selector: 'fontDescriptorWithName:size:'
+    MethodKind: Class
+    SwiftName: 'init(name:size:)'
+- Name: NSImage
+  Methods:
+  - Selector: 'imageNamed:'
+    MethodKind: Class
+    SwiftName: 'init(named:)'
+- Name: NSImageView
+  Methods:
+  - Selector: 'imageViewWithImage:'
+    MethodKind: Class
+    SwiftName: 'init(image:)'
+- Name: NSPasteboard
+  Methods:
+  - Selector: 'pasteboardWithName:'
+    MethodKind: Class
+    SwiftName: 'init(name:)'
+- Name: NSSegmentedControl
+  Methods:
+  - Selector: 'segmentedControlWithImages:trackingMode:target:action:'
+    MethodKind: Class
+    SwiftName: 'init(images:trackingMode:target:action:)'
+  - Selector: 'segmentedControlWithLabels:trackingMode:target:action:'
+    MethodKind: Class
+    SwiftName: 'init(labels:trackingMode:target:action:)'
+- Name: NSSlider
+  Methods:
+  - Selector: 'sliderWithTarget:action:'
+    MethodKind: Class
+    SwiftName: 'init(target:action:)'
+  - Selector: 'sliderWithValue:minValue:maxValue:target:action:'
+    MethodKind: Class
+    SwiftName: 'init(value:minValue:maxValue:target:action:)'
+- Name: NSSliderAccessory
+  Methods:
+  - Selector: 'accessoryWithImage:'
+    MethodKind: Class
+    SwiftName: 'init(image:)'
+- Name: NSSliderAccessoryBehavior
+  Methods:
+  - Selector: 'behaviorWithHandler:'
+    MethodKind: Class
+    SwiftName: 'init(handler:)'
+  - Selector: 'behaviorWithTarget:action:'
+    MethodKind: Class
+    SwiftName: 'init(target:action:)'
+- Name: NSStoryboard
+  Methods:
+  - Selector: 'storyboardWithName:bundle:'
+    MethodKind: Class
+    SwiftName: 'init(name:bundle:)'
+- Name: NSStoryboardSegue
+  Methods:
+  - Selector: 'segueWithIdentifier:source:destination:performHandler:'
+    MethodKind: Class
+    SwiftName: 'init(identifier:source:destination:performHandler:)'
+- Name: NSTextField
+  Methods:
+  - Selector: 'labelWithAttributedString:'
+    MethodKind: Class
+    SwiftName: 'init(labelWithAttributedString:)'
+  - Selector: 'labelWithString:'
+    MethodKind: Class
+    SwiftName: 'init(labelWithString:)'
+  - Selector: 'textFieldWithString:'
+    MethodKind: Class
+    SwiftName: 'init(string:)'
+  - Selector: 'wrappingLabelWithString:'
+    MethodKind: Class
+    SwiftName: 'init(wrappingLabelWithString:)'

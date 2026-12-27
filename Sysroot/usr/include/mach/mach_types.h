@@ -14,6 +14,7 @@
 typedef mach_port_t host_t;
 typedef mach_port_t clock_serv_t;
 typedef mach_port_t ipc_space_t;
+typedef mach_port_t ipc_space_read_t;
 
 /* A task: to control, to read, to inspect, or only to name. */
 typedef mach_port_t task_t;

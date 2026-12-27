@@ -258,7 +258,7 @@ extension UIWindowScene {
 
     @available(iOS 27.0, macCatalyst 27.0, *)
     @objc(displayLinkWithTarget:selector:) func displayLink(target: Any, selector: Selector) -> CADisplayLink? {
-        CADisplayLink(target: target, selector: selector)
+        CADisplayLink.displayLink(target: target, selector: selector)
     }
 }
 

@@ -1,4 +1,5 @@
 #pragma once
+#include <CoreGraphics/CGBase.h>
 #include <CoreFoundation/CFBase.h>
 #include <CoreGraphics/CGAffineTransform.h>
 
@@ -14,7 +15,7 @@ typedef CF_ENUM(int32_t, CGPatternTiling) {
 };
 
 /// Draws a single pattern cell.
-typedef void (*CGPatternDrawPatternCallback)(void * _Nullable info, CGContextRef _Nullable context);
+typedef void (*CGPatternDrawPatternCallback)(void * _Nullable info, CGContextRef _Nonnull context);
 /// Releases client callback state.
 typedef void (*CGPatternReleaseInfoCallback)(void * _Nullable info);
 /// Callbacks for the cell and its lifetime.
@@ -25,11 +26,19 @@ struct CGPatternCallbacks {
 };
 typedef struct CGPatternCallbacks CGPatternCallbacks;
 
+CF_IMPLICIT_BRIDGING_ENABLED
+
 /// Returns the Core Foundation type identity of a pattern.
-extern CFTypeID CGPatternGetTypeID(void) API_AVAILABLE(macos(10.2), ios(2.0));
+CG_EXTERN CFTypeID CGPatternGetTypeID(void)
+    CF_SWIFT_NAME(getter:CGPattern.typeID()) API_AVAILABLE(macos(10.2), ios(2.0));
 /// Creates a tiled pattern with client-provided drawing instructions.
-extern CGPatternRef _Nullable CGPatternCreate(void * _Nullable info, CGRect bounds, CGAffineTransform matrix, CGFloat xStep, CGFloat yStep, CGPatternTiling tiling, bool isColored, const CGPatternCallbacks * _Nullable callbacks) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGPatternRef _Nullable CGPatternCreate(void * _Nullable info, CGRect bounds, CGAffineTransform matrix, CGFloat xStep, CGFloat yStep, CGPatternTiling tiling, bool isColored, const CGPatternCallbacks * _Nonnull callbacks)
+    CF_SWIFT_NAME(CGPattern.init(info:bounds:matrix:xStep:yStep:tiling:isColored:callbacks:)) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Retains a pattern.
-extern CGPatternRef _Nullable CGPatternRetain(CGPatternRef _Nullable pattern) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGPatternRef _Nullable CGPatternRetain(CGPatternRef _Nullable pattern)
+    CF_SWIFT_UNAVAILABLE("Swift counts the references itself") API_AVAILABLE(macos(10.0), ios(2.0));
 /// Releases a pattern.
-extern void CGPatternRelease(CGPatternRef _Nullable pattern) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN void CGPatternRelease(CGPatternRef _Nullable pattern)
+    CF_SWIFT_UNAVAILABLE("Swift counts the references itself") API_AVAILABLE(macos(10.0), ios(2.0));
+
+CF_IMPLICIT_BRIDGING_DISABLED

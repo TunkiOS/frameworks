@@ -5,7 +5,7 @@
 
 @protocol MTLDrawable;
 /// A block to call: drawable presented.
-typedef void (^MTLDrawablePresentedHandler)(id<MTLDrawable> _Nonnull);
+typedef void (NS_SWIFT_SENDABLE ^MTLDrawablePresentedHandler)(id<MTLDrawable> _Nonnull);
 
 #ifdef __cplusplus
 extern "C" {

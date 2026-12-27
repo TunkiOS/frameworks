@@ -67,7 +67,7 @@ public func frameSiloAddSampleBuffer(_ reference: UnsafeRawPointer?, _ sample: U
         guard let value = cfValue(sample), CFGetTypeID(value) == CMSampleBufferGetTypeID() else { throw .parameter }
         let sample = unsafeDowncast(value, to: CMSampleBuffer.self)
         try silo(reference).locked { store throws(Status) in
-            try store.add(sample, presentation: Moment(sample.presentationTimeStamp), decode: Moment(sample.decodeTimeStamp))
+            try store.add(sample, presentation: Moment(CMSampleBufferGetPresentationTimeStamp(sample)), decode: Moment(CMSampleBufferGetDecodeTimeStamp(sample)))
         }
     }
 }

@@ -116,32 +116,27 @@ extension NSNotification: _HasCustomAnyHashableRepresentation {
 
 // MARK: - NotificationCenter.Publisher
 
-// NotificationCenter takes the Swift name; these are members of the
-// Objective-C class, which programs built against the SDK call. Only an
-// unavailable declaration may name it by its Objective-C name;
-// availability is the compiler's, and binds nothing.
-
-@available(*, unavailable)
-extension NSNotificationCenter {
+@available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
+extension NotificationCenter {
     /// Returns a publisher that emits events when broadcasting
     /// notifications.
-    public func publisher(for name: Notification.Name, object: AnyObject? = nil) -> NSNotificationCenter.Publisher {
+    public func publisher(for name: Notification.Name, object: AnyObject? = nil) -> NotificationCenter.Publisher {
         Publisher(center: self, name: name, object: object)
     }
 }
 
-@available(*, unavailable)
-extension NSNotificationCenter {
+@available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
+extension NotificationCenter {
     /// A publisher that emits elements when broadcasting notifications.
     public struct Publisher: Combine.Publisher {
         public typealias Output = Notification
         public typealias Failure = Never
 
-        public let center: NSNotificationCenter
+        public let center: NotificationCenter
         public let name: Notification.Name
         public let object: AnyObject?
 
-        public init(center: NSNotificationCenter, name: Notification.Name, object: AnyObject? = nil) {
+        public init(center: NotificationCenter, name: Notification.Name, object: AnyObject? = nil) {
             self.center = center
             self.name = name
             self.object = object
@@ -154,55 +149,72 @@ extension NSNotificationCenter {
 }
 
 @available(*, unavailable)
-extension NSNotificationCenter.Publisher: Sendable {}
+extension NotificationCenter.Publisher: Sendable {}
 
-@available(*, unavailable)
-extension NSNotificationCenter.Publisher: Equatable {
-    public static func == (lhs: NSNotificationCenter.Publisher, rhs: NSNotificationCenter.Publisher) -> Bool {
+@available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
+extension NotificationCenter.Publisher: Equatable {
+    public static func == (lhs: NotificationCenter.Publisher, rhs: NotificationCenter.Publisher) -> Bool {
         lhs.center === rhs.center && lhs.name == rhs.name && lhs.object === rhs.object
     }
 }
 
-@available(*, unavailable)
-extension NSNotificationCenter {
-    /// The notifications named, as an asynchronous sequence: each posted
-    /// while the sequence is being iterated, and no end to it.
+@available(macOS 12.0, iOS 15.0, watchOS 8.0, tvOS 15.0, *)
+extension NotificationCenter {
+    /// The notifications named, as an asynchronous sequence with no end. It
+    /// has those posted from this call on.
     @preconcurrency
-    public func notifications(named name: Notification.Name, object: (AnyObject & Sendable)? = nil) -> NSNotificationCenter.Notifications {
+    public func notifications(named name: Notification.Name, object: (AnyObject & Sendable)? = nil) -> NotificationCenter.Notifications {
         Notifications(center: self, name: name, object: object)
     }
 
+    /// Notifications as they are posted. A notification goes to one of the
+    /// sequence's iterators.
+    ///
+    /// QUIRK: the seven posted last are kept until they are asked for, and
+    /// older ones are lost; cancelling a task that waits for one ends the
+    /// sequence for every iterator. Seen by calling it on macOS 27.0.1; pinned
+    /// by Tests/ObjectiveCClasses.swift.
     final public class Notifications: AsyncSequence, @unchecked Sendable {
         public typealias Element = Notification
 
         private let stream: AsyncStream<Notification>
+        private let observation: Observation
 
-        init(center: NSNotificationCenter, name: Notification.Name, object: AnyObject?) {
+        init(center: NotificationCenter, name: Notification.Name, object: AnyObject?) {
             var continuation: AsyncStream<Notification>.Continuation!
-            stream = AsyncStream { continuation = $0 }
-            let yielding = continuation!
-            let observer = center.addObserver(forName: name, object: object, queue: nil) { yielding.yield($0) }
-            let token = ObserverToken(center: center, observer: observer)
-            yielding.onTermination = { _ in token.remove() }
+            stream = AsyncStream(bufferingPolicy: .bufferingNewest(7)) { continuation = $0 }
+            let posted = continuation!
+            observation = Observation(center: center, observer: center.addObserver(forName: name, object: object, queue: nil) {
+                posted.yield($0)
+            })
         }
 
+        /// Gives a sequence's notifications in the order they were posted.
         public struct Iterator: AsyncIteratorProtocol {
             fileprivate let box: IteratorBox
 
+            /// The next notification, once it is posted; nil when the task is
+            /// cancelled.
             public func next() async -> Notification? { await box.next() }
         }
 
-        final public __consuming func makeAsyncIterator() -> NSNotificationCenter.Notifications.Iterator {
-            Iterator(box: IteratorBox(stream.makeAsyncIterator()))
+        /// An iterator over what is posted.
+        final public __consuming func makeAsyncIterator() -> NotificationCenter.Notifications.Iterator {
+            Iterator(box: IteratorBox(stream.makeAsyncIterator(), observation))
         }
     }
 }
 
-@available(*, unavailable)
+/// An iterator's state, which its copies share.
+@available(macOS 12.0, iOS 15.0, watchOS 8.0, tvOS 15.0, *)
 private final class IteratorBox: @unchecked Sendable {
     private var iterator: AsyncStream<Notification>.Iterator
+    private let observation: Observation
 
-    init(_ iterator: AsyncStream<Notification>.Iterator) { self.iterator = iterator }
+    init(_ iterator: AsyncStream<Notification>.Iterator, _ observation: Observation) {
+        self.iterator = iterator
+        self.observation = observation
+    }
 
     func next() async -> Notification? {
         var local = iterator
@@ -212,31 +224,33 @@ private final class IteratorBox: @unchecked Sendable {
     }
 }
 
-@available(*, unavailable)
-private final class ObserverToken: @unchecked Sendable {
-    private let center: NSNotificationCenter
+/// Observes the center for as long as a sequence or one of its iterators
+/// is there.
+@available(macOS 12.0, iOS 15.0, watchOS 8.0, tvOS 15.0, *)
+private final class Observation: @unchecked Sendable {
+    private let center: NotificationCenter
     private let observer: NSObjectProtocol
 
-    init(center: NSNotificationCenter, observer: NSObjectProtocol) {
+    init(center: NotificationCenter, observer: NSObjectProtocol) {
         self.center = center
         self.observer = observer
     }
 
-    func remove() { center.removeObserver(observer) }
+    deinit { center.removeObserver(observer) }
 }
 
 /// Observes the center while its subscriber wants notifications, and sends
 /// them as long as it asks for more.
-@available(*, unavailable)
+@available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
 private final class NotificationSubscription<S: Subscriber>: Subscription, @unchecked Sendable
 where S.Input == Notification, S.Failure == Never {
     private let lock = NSLock()
     private var subscriber: S?
     private var demand = Subscribers.Demand.none
     private var observer: NSObjectProtocol?
-    private let center: NSNotificationCenter
+    private let center: NotificationCenter
 
-    init(publisher: NSNotificationCenter.Publisher, subscriber: S) {
+    init(publisher: NotificationCenter.Publisher, subscriber: S) {
         self.subscriber = subscriber
         center = publisher.center
         observer = center.addObserver(forName: publisher.name, object: publisher.object, queue: nil) { [weak self] notification in

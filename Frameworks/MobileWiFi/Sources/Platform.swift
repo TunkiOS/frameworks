@@ -1,5 +1,5 @@
 import Foundation
-import CTKP
+internal import CTKP
 
 /// One finished scan, as the platform reported it.
 struct ScanResult {

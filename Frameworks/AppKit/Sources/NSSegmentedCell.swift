@@ -217,7 +217,7 @@ extension NSSegmentedCell {
     @objc(interiorBackgroundStyleForSegment:) func interiorBackgroundStyle(forSegment segment: Int) -> NSView.BackgroundStyle { .normal }
 
     /// Writes what `init(coder:)` reads.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         super.encode(with: coder)
         writeSegmentedCellState(coder)
     }

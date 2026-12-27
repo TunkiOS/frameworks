@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKitPlaceholderTypes.h>
+#import <AppKit/NSAnimation.h>
 #import <AppKit/NSUserInterfaceItemIdentification.h>
 
 @class NSView;

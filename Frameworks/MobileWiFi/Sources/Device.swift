@@ -1,5 +1,5 @@
 import Foundation
-import CTKP
+internal import CTKP
 
 /// The error numbers the client functions report, in the style of the system's own error numbers.
 enum WiFiFailure {

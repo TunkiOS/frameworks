@@ -1,4 +1,5 @@
 #pragma once
+#include <CoreGraphics/CGBase.h>
 #include <CoreGraphics/CGColorSpace.h>
 #include <stddef.h>
 
@@ -14,7 +15,7 @@ typedef CF_ENUM(uint32_t, CGImageAlphaInfo) {
     kCGImageAlphaFirst = 4,
     kCGImageAlphaNoneSkipLast = 5,
     kCGImageAlphaNoneSkipFirst = 6,
-    kCGImageAlphaOnly = 7
+    kCGImageAlphaOnly CF_SWIFT_NAME(alphaOnly) = 7
 };
 /// Describes whether components are stored as integer or floating-point values.
 typedef CF_ENUM(uint32_t, CGImageComponentInfo) {
@@ -51,12 +52,12 @@ typedef CF_ENUM(uint32_t, CGImagePixelFormatInfo) {
 
 /// Encodes component and byte ordering of the bitmap.
 typedef CF_OPTIONS(uint32_t, CGBitmapInfo) {
-    kCGBitmapAlphaInfoMask = 0x1f,
-    kCGBitmapComponentInfoMask = 0xf00,
-    kCGBitmapByteOrderInfoMask = 0x7000,
-    kCGBitmapPixelFormatInfoMask = 0xf0000,
-    kCGBitmapFloatInfoMask = kCGBitmapComponentInfoMask,
-    kCGBitmapByteOrderMask = kCGBitmapByteOrderInfoMask,
+    kCGBitmapAlphaInfoMask CF_REFINED_FOR_SWIFT = 0x1f,
+    kCGBitmapComponentInfoMask CF_REFINED_FOR_SWIFT = 0xf00,
+    kCGBitmapByteOrderInfoMask CF_REFINED_FOR_SWIFT = 0x7000,
+    kCGBitmapPixelFormatInfoMask CF_REFINED_FOR_SWIFT = 0xf0000,
+    kCGBitmapFloatInfoMask CF_SWIFT_UNAVAILABLE("Core Graphics' Swift module has it") = kCGBitmapComponentInfoMask,
+    kCGBitmapByteOrderMask CF_SWIFT_UNAVAILABLE("Core Graphics' Swift module has it") = kCGBitmapByteOrderInfoMask,
     kCGBitmapFloatComponents = kCGImageComponentFloat,
     kCGBitmapByteOrderDefault = kCGImageByteOrderDefault,
     kCGBitmapByteOrder16Little = kCGImageByteOrder16Little,
@@ -67,139 +68,165 @@ typedef CF_OPTIONS(uint32_t, CGBitmapInfo) {
 static const CGBitmapInfo kCGBitmapByteOrder16Host = (CGBitmapInfo)kCGImageByteOrder16Host;
 static const CGBitmapInfo kCGBitmapByteOrder32Host = (CGBitmapInfo)kCGImageByteOrder32Host;
 
+CF_IMPLICIT_BRIDGING_ENABLED
+
 /// The Core Foundation type identity of an image.
-extern CFTypeID CGImageGetTypeID(void) API_AVAILABLE(macos(10.2), ios(2.0));
+CG_EXTERN CFTypeID CGImageGetTypeID(void)
+    CF_SWIFT_NAME(getter:CGImage.typeID()) API_AVAILABLE(macos(10.2), ios(2.0));
 
 /// Retains an image.
-extern CGImageRef _Nullable CGImageRetain(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGImageRef _Nullable CGImageRetain(CGImageRef _Nullable image)
+    CF_SWIFT_UNAVAILABLE("Swift counts the references itself") API_AVAILABLE(macos(10.0), ios(2.0));
 /// Releases an image.
-extern void CGImageRelease(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN void CGImageRelease(CGImageRef _Nullable image)
+    CF_SWIFT_UNAVAILABLE("Swift counts the references itself") API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image width in pixels.
-extern size_t CGImageGetWidth(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN size_t CGImageGetWidth(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.width(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image height in pixels.
-extern size_t CGImageGetHeight(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN size_t CGImageGetHeight(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.height(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the bits in one image component.
-extern size_t CGImageGetBitsPerComponent(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN size_t CGImageGetBitsPerComponent(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.bitsPerComponent(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the bits in one image pixel.
-extern size_t CGImageGetBitsPerPixel(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN size_t CGImageGetBitsPerPixel(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.bitsPerPixel(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image row stride.
-extern size_t CGImageGetBytesPerRow(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN size_t CGImageGetBytesPerRow(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.bytesPerRow(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image color space.
-extern CGColorSpaceRef _Nullable CGImageGetColorSpace(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGColorSpaceRef _Nullable CGImageGetColorSpace(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.colorSpace(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the layout of the image's alpha component.
-extern CGImageAlphaInfo CGImageGetAlphaInfo(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGImageAlphaInfo CGImageGetAlphaInfo(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.alphaInfo(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 /// Returns the image channel and byte order information.
-extern CGBitmapInfo CGImageGetBitmapInfo(CGImageRef _Nullable image) API_AVAILABLE(macos(10.4), ios(2.0));
+CG_EXTERN CGBitmapInfo CGImageGetBitmapInfo(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.bitmapInfo(self:)) API_AVAILABLE(macos(10.4), ios(2.0));
 
 
 /// Creates an image with the supplied source pixel data.
-extern CGImageRef _Nullable CGImageCreate(size_t width, size_t height, size_t bitsPerComponent,
-    size_t bitsPerPixel, size_t bytesPerRow, CGColorSpaceRef _Nullable space, CGBitmapInfo bitmapInfo,
-    CGDataProviderRef _Nullable provider, const CGFloat * _Nullable decode, bool shouldInterpolate,
-    CGColorRenderingIntent intent) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGImageRef _Nullable CGImageCreate(size_t width, size_t height, size_t bitsPerComponent,
+    size_t bitsPerPixel, size_t bytesPerRow, CGColorSpaceRef _Nonnull space, CGBitmapInfo bitmapInfo,
+    CGDataProviderRef _Nonnull provider, const CGFloat * _Nullable decode, bool shouldInterpolate,
+    CGColorRenderingIntent intent)
+    CF_SWIFT_NAME(CGImage.init(width:height:bitsPerComponent:bitsPerPixel:bytesPerRow:space:bitmapInfo:provider:decode:shouldInterpolate:intent:)) API_AVAILABLE(macos(10.0), ios(2.0));
 
 /// Creates an image mask containing inverse-alpha samples.
-extern CGImageRef _Nullable CGImageMaskCreate(size_t width, size_t height, size_t bitsPerComponent,
-    size_t bitsPerPixel, size_t bytesPerRow, CGDataProviderRef _Nullable provider,
-    const CGFloat * _Nullable decode, bool shouldInterpolate) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGImageRef _Nullable CGImageMaskCreate(size_t width, size_t height, size_t bitsPerComponent,
+    size_t bitsPerPixel, size_t bytesPerRow, CGDataProviderRef _Nonnull provider,
+    const CGFloat * _Nullable decode, bool shouldInterpolate)
+    CF_SWIFT_NAME(CGImage.init(maskWidth:height:bitsPerComponent:bitsPerPixel:bytesPerRow:provider:decode:shouldInterpolate:)) API_AVAILABLE(macos(10.0), ios(2.0));
 
 /// Makes a copy of the image.
-extern CGImageRef _Nullable CGImageCreateCopy(CGImageRef _Nullable image) API_AVAILABLE(macos(10.4), ios(2.0));
+CG_EXTERN CGImageRef _Nullable CGImageCreateCopy(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(CGImage.copy(self:)) API_AVAILABLE(macos(10.4), ios(2.0));
 
 /// Creates an image from a JPEG stream.
-extern CGImageRef _Nullable CGImageCreateWithJPEGDataProvider(CGDataProviderRef _Nullable source,
+CG_EXTERN CGImageRef _Nullable CGImageCreateWithJPEGDataProvider(CGDataProviderRef _Nonnull source,
     const CGFloat * _Nullable decode, bool shouldInterpolate, CGColorRenderingIntent intent)
-    API_AVAILABLE(macos(10.1), ios(2.0));
+    CF_SWIFT_NAME(CGImage.init(jpegDataProviderSource:decode:shouldInterpolate:intent:)) API_AVAILABLE(macos(10.1), ios(2.0));
 
 /// Creates an image from a PNG stream.
-extern CGImageRef _Nullable CGImageCreateWithPNGDataProvider(CGDataProviderRef _Nullable source,
+CG_EXTERN CGImageRef _Nullable CGImageCreateWithPNGDataProvider(CGDataProviderRef _Nonnull source,
     const CGFloat * _Nullable decode, bool shouldInterpolate, CGColorRenderingIntent intent)
-    API_AVAILABLE(macos(10.2), ios(2.0));
+    CF_SWIFT_NAME(CGImage.init(pngDataProviderSource:decode:shouldInterpolate:intent:)) API_AVAILABLE(macos(10.2), ios(2.0));
 
 /// Extracts an integral pixel region from an image.
-extern CGImageRef _Nullable CGImageCreateWithImageInRect(CGImageRef _Nullable image, CGRect rect)
-    API_AVAILABLE(macos(10.4), ios(2.0));
+CG_EXTERN CGImageRef _Nullable CGImageCreateWithImageInRect(CGImageRef _Nullable image, CGRect rect)
+    CF_SWIFT_NAME(CGImage.cropping(self:to:)) API_AVAILABLE(macos(10.4), ios(2.0));
 
 /// Applies the coverage of another image or image mask.
-extern CGImageRef _Nullable CGImageCreateWithMask(CGImageRef _Nullable image, CGImageRef _Nullable mask)
-    API_AVAILABLE(macos(10.4), ios(2.0));
+CG_EXTERN CGImageRef _Nullable CGImageCreateWithMask(CGImageRef _Nullable image, CGImageRef _Nonnull mask)
+    CF_SWIFT_NAME(CGImage.masking(self:_:)) API_AVAILABLE(macos(10.4), ios(2.0));
 
 /// Makes samples in the specified component ranges transparent.
-extern CGImageRef _Nullable CGImageCreateWithMaskingColors(CGImageRef _Nullable image,
-    const CGFloat * _Nullable components) API_AVAILABLE(macos(10.4), ios(2.0));
+CG_EXTERN CGImageRef _Nullable CGImageCreateWithMaskingColors(CGImageRef _Nullable image,
+    const CGFloat * _Nullable components)
+    CF_SWIFT_NAME(CGImage.__copy(self:maskingColorComponents:)) API_AVAILABLE(macos(10.4), ios(2.0));
 
 /// Changes the color-space interpretation of an image's pixels.
-extern CGImageRef _Nullable CGImageCreateCopyWithColorSpace(CGImageRef _Nullable image,
-    CGColorSpaceRef _Nullable space) API_AVAILABLE(macos(10.3), ios(2.0));
+CG_EXTERN CGImageRef _Nullable CGImageCreateCopyWithColorSpace(CGImageRef _Nullable image,
+    CGColorSpaceRef _Nonnull space)
+    CF_SWIFT_NAME(CGImage.copy(self:colorSpace:)) API_AVAILABLE(macos(10.3), ios(2.0));
 
 /// Whether the image is an inverse-alpha mask.
-extern bool CGImageIsMask(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN bool CGImageIsMask(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.isMask(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 
 /// Returns the source provider held by the image.
-extern CGDataProviderRef _Nullable CGImageGetDataProvider(CGImageRef _Nullable image)
-    API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGDataProviderRef _Nullable CGImageGetDataProvider(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.dataProvider(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 
 /// Returns the stored sample-decoding range pairs.
-extern const CGFloat * _Nullable CGImageGetDecode(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN const CGFloat * _Nullable CGImageGetDecode(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.decode(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 
 /// Returns the interpolation preference.
-extern bool CGImageGetShouldInterpolate(CGImageRef _Nullable image) API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN bool CGImageGetShouldInterpolate(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.shouldInterpolate(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 
 /// Returns the rendering intent.
-extern CGColorRenderingIntent CGImageGetRenderingIntent(CGImageRef _Nullable image)
-    API_AVAILABLE(macos(10.0), ios(2.0));
+CG_EXTERN CGColorRenderingIntent CGImageGetRenderingIntent(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.renderingIntent(self:)) API_AVAILABLE(macos(10.0), ios(2.0));
 
 /// Returns the byte-order flags.
-extern CGImageByteOrderInfo CGImageGetByteOrderInfo(CGImageRef _Nullable image) API_AVAILABLE(macos(10.14), ios(12.0));
+CG_EXTERN CGImageByteOrderInfo CGImageGetByteOrderInfo(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.byteOrderInfo(self:)) API_AVAILABLE(macos(10.14), ios(12.0));
 
 /// Returns the packed-pixel format flags.
-extern CGImagePixelFormatInfo CGImageGetPixelFormatInfo(CGImageRef _Nullable image) API_AVAILABLE(macos(10.14), ios(12.0));
+CG_EXTERN CGImagePixelFormatInfo CGImageGetPixelFormatInfo(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.pixelFormatInfo(self:)) API_AVAILABLE(macos(10.14), ios(12.0));
 
 /// Returns the encoded source's type identifier, when known.
-extern CFStringRef _Nullable CGImageGetUTType(CGImageRef _Nullable image) API_AVAILABLE(macos(10.11), ios(9.0));
+CG_EXTERN CFStringRef _Nullable CGImageGetUTType(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.utType(self:)) API_AVAILABLE(macos(10.11), ios(9.0));
 
 /// Creates an image with specified peak brightness relative to SDR reference white.
-extern CGImageRef _Nullable CGImageCreateWithContentHeadroom(float headroom, size_t width,
+CG_EXTERN CGImageRef _Nullable CGImageCreateWithContentHeadroom(float headroom, size_t width,
     size_t height, size_t bitsPerComponent, size_t bitsPerPixel, size_t bytesPerRow,
-    CGColorSpaceRef _Nullable space, CGBitmapInfo bitmapInfo, CGDataProviderRef _Nullable provider,
+    CGColorSpaceRef _Nonnull space, CGBitmapInfo bitmapInfo, CGDataProviderRef _Nonnull provider,
     const CGFloat * _Nullable decode, bool shouldInterpolate, CGColorRenderingIntent intent)
-    API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0));
+    CF_SWIFT_NAME(CGImage.init(headroom:width:height:bitsPerComponent:bitsPerPixel:bytesPerRow:space:bitmapInfo:provider:decode:shouldInterpolate:intent:)) API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0));
 
 /// Copies an image with updated peak-brightness metadata.
-extern CGImageRef _Nullable CGImageCreateCopyWithContentHeadroom(float headroom, CGImageRef _Nullable image)
+CG_EXTERN CGImageRef _Nullable CGImageCreateCopyWithContentHeadroom(float headroom, CGImageRef _Nonnull image)
     API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0));
 
 /// Default peak-brightness headroom for HDR images.
-extern float kCGDefaultHDRImageContentHeadroom API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0));
+CG_EXTERN float kCGDefaultHDRImageContentHeadroom API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0));
 
 /// Returns the recorded peak-brightness headroom.
-extern float CGImageGetContentHeadroom(CGImageRef _Nullable image)
-    API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0));
+CG_EXTERN float CGImageGetContentHeadroom(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.contentHeadroom(self:)) API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0));
 
 /// Whether the image's recorded luminance calls for tone mapping.
-extern bool CGImageShouldToneMap(CGImageRef _Nullable image)
-    API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0));
+CG_EXTERN bool CGImageShouldToneMap(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.shouldToneMap(self:)) API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0));
 
 /// Whether the source carries image-specific tone mapping metadata.
-extern bool CGImageContainsImageSpecificToneMappingMetadata(CGImageRef _Nullable image)
-    API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0));
+CG_EXTERN bool CGImageContainsImageSpecificToneMappingMetadata(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.containsImageSpecificToneMappingMetadata(self:)) API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0));
 
 /// Estimates peak brightness from image samples.
-extern float CGImageCalculateContentHeadroom(CGImageRef _Nullable image)
-    API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0));
+CG_EXTERN float CGImageCalculateContentHeadroom(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.calculatedContentHeadroom(self:)) API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0));
 
 /// Returns the recorded average brightness.
-extern float CGImageGetContentAverageLightLevel(CGImageRef _Nullable image)
-    API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0));
+CG_EXTERN float CGImageGetContentAverageLightLevel(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.contentAverageLightLevel(self:)) API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0));
 
 /// Estimates average brightness from image samples.
-extern float CGImageCalculateContentAverageLightLevel(CGImageRef _Nullable image)
-    API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0));
+CG_EXTERN float CGImageCalculateContentAverageLightLevel(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(getter:CGImage.calculatedContentAverageLightLevel(self:)) API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0));
 
 /// Copies an image with updated average brightness.
-extern CGImageRef _Nullable CGImageCreateCopyWithContentAverageLightLevel(CGImageRef _Nullable image, float avll)
-    API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0));
+CG_EXTERN CGImageRef _Nullable CGImageCreateCopyWithContentAverageLightLevel(CGImageRef _Nullable image, float avll)
+    CF_SWIFT_NAME(CGImage.copy(self:contentAverageLightLevel:)) API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0));
 
 /// Copies the image with estimated peak and average brightness metadata.
-extern CGImageRef _Nullable CGImageCreateCopyWithCalculatedHDRStats(CGImageRef _Nullable image)
-    API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0));
+CG_EXTERN CGImageRef _Nullable CGImageCreateCopyWithCalculatedHDRStats(CGImageRef _Nullable image)
+    CF_SWIFT_NAME(CGImage.copyWithCalculatedHDRStats(self:)) API_AVAILABLE(macos(26.0), ios(26.0), tvos(26.0), watchos(26.0));
+
+CF_IMPLICIT_BRIDGING_DISABLED

@@ -287,7 +287,7 @@ extension NSBitmapImageRep {
     }
 
     /// Writes "NSTIFFRepresentation", a TIFF file whose resolution keeps the size, and the layout direction.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         if let image = cgImage {
             var options: [CFString: Any] = [:]
             if size.width > 0, size.height > 0 {

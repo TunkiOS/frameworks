@@ -1,0 +1,11 @@
+---
+Name: CallKit
+Classes:
+- Name: CXProviderConfiguration
+  Properties:
+  - Name: supportedHandleTypes
+    SwiftPrivate: true
+    PropertyKind: Instance
+Tags:
+- Name: CXHandleType
+  SwiftName: 'CXHandle.HandleType'

@@ -125,6 +125,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.12), ios(10.0))
 
 /// A function of a shader.
 API_AVAILABLE(ios(8.0), macos(10.11))
+NS_SWIFT_SENDABLE
 @protocol MTLFunction <NSObject>
 /// A name for looking at later.
 @property (copy, atomic, nullable) NSString *label API_AVAILABLE(ios(10.0), macos(10.12));
@@ -316,6 +317,7 @@ enum API_AVAILABLE(macos(10.11), ios(8.0)) MTLLibraryError : NSUInteger {
 
 /// Compiled functions.
 API_AVAILABLE(ios(8.0), macos(10.11))
+NS_SWIFT_SENDABLE
 @protocol MTLLibrary <NSObject>
 /// A name for looking at later.
 @property (copy, atomic, nullable) NSString *label;

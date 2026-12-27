@@ -82,7 +82,7 @@ extension NSMatrix {
     }
 
     /// Writes the cells, their sizes and colors, the packed settings and the selection.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         super.encode(with: coder)
         let flags = MatrixFlags(mode: MatrixSelectionMode(rawValue: matrixMode.rawValue) ?? .track, allowsEmptySelection: matrixEmptySelection,
                                 autoscroll: matrixAutoscroll, selectionByRect: matrixSelectionByRect, drawsCellBackground: matrixDrawsCellBackground,

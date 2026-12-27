@@ -12,6 +12,29 @@
 #define COREMEDIA_FALSE (0 && 1)
 #define COREMEDIA_EXPORTS_USE_EXPLICIT_VISIBILITY 0
 
+/// Marks a pointer that is never null, one that may be, and a region whose pointers never are unless they say so.
+#define CM_NONNULL _Nonnull
+#define CM_NULLABLE _Nullable
+#define CM_ASSUME_NONNULL_BEGIN _Pragma("clang assume_nonnull begin")
+#define CM_ASSUME_NONNULL_END _Pragma("clang assume_nonnull end")
+
+/// Marks a Core Foundation type with the Objective-C class its values can be cast to.
+#define CM_BRIDGED_TYPE(type) __attribute__((objc_bridge(type)))
+/// Marks a parameter that receives an object the caller has to release.
+#define CM_RETURNS_RETAINED_PARAMETER __attribute__((cf_returns_retained))
+
+/// Whether Swift lets a type's values pass between threads.
+#ifdef __swift__
+#define CM_SWIFT_SENDABLE __attribute__((swift_attr("@Sendable")))
+#define CM_SWIFT_NONSENDABLE __attribute__((swift_attr("@_nonSendable")))
+#else
+#define CM_SWIFT_SENDABLE
+#define CM_SWIFT_NONSENDABLE
+#endif
+
+/// What Swift is to know of making objects of a Core Foundation type. Swift already offers no initializer for one, so this declares nothing.
+#define CM_SWIFT_INIT_FOR_CF_TYPE(type, ...)
+
 /// How many there are of something.
 typedef CFIndex CMItemCount;
 /// A place among several, from 0.

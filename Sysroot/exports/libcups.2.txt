@@ -1,0 +1,47 @@
+# The symbols of libcups.2 and the libraries it re-exports that code built against
+# the sysroot binds to. Written by Scripts/sysroot-exports.py; see Sysroot/README.md.
+#
+# library <install name> <current version> <compatibility version> [<umbrella>]
+# reexport <install name of a library in another list>
+# <install name> <kind> <symbol> [<the one architecture that has it>]
+library /usr/lib/libcups.2.dylib 2.14 2
+/usr/lib/libcups.2.dylib global _ppdClose
+/usr/lib/libcups.2.dylib global _ppdCollect
+/usr/lib/libcups.2.dylib global _ppdCollect2
+/usr/lib/libcups.2.dylib global _ppdConflicts
+/usr/lib/libcups.2.dylib global _ppdEmit
+/usr/lib/libcups.2.dylib global _ppdEmitAfterOrder
+/usr/lib/libcups.2.dylib global _ppdEmitFd
+/usr/lib/libcups.2.dylib global _ppdEmitJCL
+/usr/lib/libcups.2.dylib global _ppdEmitJCLEnd
+/usr/lib/libcups.2.dylib global _ppdEmitString
+/usr/lib/libcups.2.dylib global _ppdErrorString
+/usr/lib/libcups.2.dylib global _ppdFindAttr
+/usr/lib/libcups.2.dylib global _ppdFindChoice
+/usr/lib/libcups.2.dylib global _ppdFindCustomOption
+/usr/lib/libcups.2.dylib global _ppdFindCustomParam
+/usr/lib/libcups.2.dylib global _ppdFindMarkedChoice
+/usr/lib/libcups.2.dylib global _ppdFindNextAttr
+/usr/lib/libcups.2.dylib global _ppdFindOption
+/usr/lib/libcups.2.dylib global _ppdFirstCustomParam
+/usr/lib/libcups.2.dylib global _ppdFirstOption
+/usr/lib/libcups.2.dylib global _ppdInstallableConflict
+/usr/lib/libcups.2.dylib global _ppdIsMarked
+/usr/lib/libcups.2.dylib global _ppdLastError
+/usr/lib/libcups.2.dylib global _ppdLocalize
+/usr/lib/libcups.2.dylib global _ppdLocalizeAttr
+/usr/lib/libcups.2.dylib global _ppdLocalizeIPPReason
+/usr/lib/libcups.2.dylib global _ppdLocalizeMarkerName
+/usr/lib/libcups.2.dylib global _ppdMarkDefaults
+/usr/lib/libcups.2.dylib global _ppdMarkOption
+/usr/lib/libcups.2.dylib global _ppdNextCustomParam
+/usr/lib/libcups.2.dylib global _ppdNextOption
+/usr/lib/libcups.2.dylib global _ppdOpen
+/usr/lib/libcups.2.dylib global _ppdOpen2
+/usr/lib/libcups.2.dylib global _ppdOpenFd
+/usr/lib/libcups.2.dylib global _ppdOpenFile
+/usr/lib/libcups.2.dylib global _ppdPageLength
+/usr/lib/libcups.2.dylib global _ppdPageSize
+/usr/lib/libcups.2.dylib global _ppdPageSizeLimits
+/usr/lib/libcups.2.dylib global _ppdPageWidth
+/usr/lib/libcups.2.dylib global _ppdSetConformance

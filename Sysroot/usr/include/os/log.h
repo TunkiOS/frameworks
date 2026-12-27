@@ -8,6 +8,7 @@
 #ifndef _SYSROOT_OS_LOG_H
 #define _SYSROOT_OS_LOG_H
 
+#include <mach/mach_port.h>
 #include <os/object.h>
 #include <os/trace_base.h>
 #include <stdbool.h>

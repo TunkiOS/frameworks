@@ -58,11 +58,11 @@ API_AVAILABLE(ios(8.0), macos(10.11))
 /// Moves where a bound buffer starts.
 - (void)setBufferOffset:(NSUInteger)offset atIndex:(NSUInteger)index API_AVAILABLE(macos(10.11), ios(8.3));
 /// Sets several buffers of the function.
-- (void)setBuffers:(id<MTLBuffer> _Nullable const __unsafe_unretained * _Nonnull)buffers offsets:(const NSUInteger * _Nonnull)offsets withRange:(NSRange)range;
+- (void)setBuffers:(const id<MTLBuffer> _Nullable [_Nonnull])buffers offsets:(const NSUInteger * _Nonnull)offsets withRange:(NSRange)range;
 /// Sets a buffer of the function.
 - (void)setBuffer:(nonnull id<MTLBuffer>)buffer offset:(NSUInteger)offset attributeStride:(NSUInteger)stride atIndex:(NSUInteger)index API_AVAILABLE(macos(14.0), ios(17.0));
 /// Sets several buffers of the function.
-- (void)setBuffers:(id<MTLBuffer> _Nullable const __unsafe_unretained * _Nonnull)buffers offsets:(const NSUInteger * _Nonnull)offsets attributeStrides:(const NSUInteger * _Nonnull)strides withRange:(NSRange)range API_AVAILABLE(macos(14.0), ios(17.0));
+- (void)setBuffers:(const id<MTLBuffer> _Nullable [_Nonnull])buffers offsets:(const NSUInteger * _Nonnull)offsets attributeStrides:(const NSUInteger * _Nonnull)strides withRange:(NSRange)range API_AVAILABLE(macos(14.0), ios(17.0));
 /// Moves where a bound buffer starts.
 - (void)setBufferOffset:(NSUInteger)offset attributeStride:(NSUInteger)stride atIndex:(NSUInteger)index API_AVAILABLE(macos(14.0), ios(17.0));
 /// Gives the function a few bytes without a buffer.
@@ -70,25 +70,25 @@ API_AVAILABLE(ios(8.0), macos(10.11))
 /// Sets the visible function table at an index.
 - (void)setVisibleFunctionTable:(nullable id<MTLVisibleFunctionTable>)visibleFunctionTable atBufferIndex:(NSUInteger)bufferIndex API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 /// Sets several visible function tables of the function.
-- (void)setVisibleFunctionTables:(id<MTLVisibleFunctionTable> _Nullable const __unsafe_unretained * _Nonnull)visibleFunctionTables withBufferRange:(NSRange)range API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
+- (void)setVisibleFunctionTables:(const id<MTLVisibleFunctionTable> _Nullable [_Nonnull])visibleFunctionTables withBufferRange:(NSRange)range API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 /// Sets the intersection function table at an index.
 - (void)setIntersectionFunctionTable:(nullable id<MTLIntersectionFunctionTable>)intersectionFunctionTable atBufferIndex:(NSUInteger)bufferIndex API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 /// Sets several intersection function tables of the function.
-- (void)setIntersectionFunctionTables:(id<MTLIntersectionFunctionTable> _Nullable const __unsafe_unretained * _Nonnull)intersectionFunctionTables withBufferRange:(NSRange)range API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
+- (void)setIntersectionFunctionTables:(const id<MTLIntersectionFunctionTable> _Nullable [_Nonnull])intersectionFunctionTables withBufferRange:(NSRange)range API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 /// Sets the acceleration structure at an index.
 - (void)setAccelerationStructure:(nullable id<MTLAccelerationStructure>)accelerationStructure atBufferIndex:(NSUInteger)bufferIndex API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 /// Sets the texture at an index.
 - (void)setTexture:(nullable id<MTLTexture>)texture atIndex:(NSUInteger)index;
 /// Sets several textures of the function.
-- (void)setTextures:(id<MTLTexture> _Nullable const __unsafe_unretained * _Nonnull)textures withRange:(NSRange)range;
+- (void)setTextures:(const id<MTLTexture> _Nullable [_Nonnull])textures withRange:(NSRange)range;
 /// Sets the sampler state at an index.
 - (void)setSamplerState:(nullable id<MTLSamplerState>)sampler atIndex:(NSUInteger)index;
 /// Sets several sampler states of the function.
-- (void)setSamplerStates:(id<MTLSamplerState> _Nullable const __unsafe_unretained * _Nonnull)samplers withRange:(NSRange)range;
+- (void)setSamplerStates:(const id<MTLSamplerState> _Nullable [_Nonnull])samplers withRange:(NSRange)range;
 /// Sets the sampler state at an index.
 - (void)setSamplerState:(nullable id<MTLSamplerState>)sampler lodMinClamp:(float)lodMinClamp lodMaxClamp:(float)lodMaxClamp atIndex:(NSUInteger)index;
 /// Sets several sampler states of the function.
-- (void)setSamplerStates:(id<MTLSamplerState> _Nullable const __unsafe_unretained * _Nonnull)samplers lodMinClamps:(const float * _Nonnull)lodMinClamps lodMaxClamps:(const float * _Nonnull)lodMaxClamps withRange:(NSRange)range;
+- (void)setSamplerStates:(const id<MTLSamplerState> _Nullable [_Nonnull])samplers lodMinClamps:(const float * _Nonnull)lodMinClamps lodMaxClamps:(const float * _Nonnull)lodMaxClamps withRange:(NSRange)range;
 /// Sets the threadgroup memory length.
 - (void)setThreadgroupMemoryLength:(NSUInteger)length atIndex:(NSUInteger)index;
 /// Sets the imageblock width.
@@ -110,11 +110,11 @@ API_AVAILABLE(ios(8.0), macos(10.11))
 /// Says that shaders use resources that aren't bound.
 - (void)useResource:(nonnull id<MTLResource>)resource usage:(MTLResourceUsage)usage API_AVAILABLE(macos(10.13), ios(11.0));
 /// Says that shaders use resources that aren't bound.
-- (void)useResources:(id<MTLResource> _Nonnull const __unsafe_unretained * _Nonnull)resources count:(NSUInteger)count usage:(MTLResourceUsage)usage API_AVAILABLE(macos(10.13), ios(11.0));
+- (void)useResources:(const id<MTLResource> _Nonnull [_Nonnull])resources count:(NSUInteger)count usage:(MTLResourceUsage)usage API_AVAILABLE(macos(10.13), ios(11.0));
 /// Says that shaders use what is in heaps.
 - (void)useHeap:(nonnull id<MTLHeap>)heap API_AVAILABLE(macos(10.13), ios(11.0));
 /// Says that shaders use what is in heaps.
-- (void)useHeaps:(id<MTLHeap> _Nonnull const __unsafe_unretained * _Nonnull)heaps count:(NSUInteger)count API_AVAILABLE(macos(10.13), ios(11.0));
+- (void)useHeaps:(const id<MTLHeap> _Nonnull [_Nonnull])heaps count:(NSUInteger)count API_AVAILABLE(macos(10.13), ios(11.0));
 /// Does commands of a buffer.
 - (void)executeCommandsInBuffer:(nonnull id<MTLIndirectCommandBuffer>)indirectCommandBuffer withRange:(NSRange)executionRange API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(13.0));
 /// Does commands of a buffer.
@@ -122,7 +122,7 @@ API_AVAILABLE(ios(8.0), macos(10.11))
 /// Makes what was written visible to what follows.
 - (void)memoryBarrierWithScope:(MTLBarrierScope)scope API_AVAILABLE(macos(10.14), ios(12.0));
 /// Makes what was written visible to what follows.
-- (void)memoryBarrierWithResources:(id<MTLResource> _Nonnull const __unsafe_unretained * _Nonnull)resources count:(NSUInteger)count API_AVAILABLE(macos(10.14), ios(12.0));
+- (void)memoryBarrierWithResources:(const id<MTLResource> _Nonnull [_Nonnull])resources count:(NSUInteger)count API_AVAILABLE(macos(10.14), ios(12.0));
 /// Writes counters down.
 - (void)sampleCountersInBuffer:(nonnull id<MTLCounterSampleBuffer>)sampleBuffer atSampleIndex:(NSUInteger)sampleIndex withBarrier:(BOOL)barrier API_AVAILABLE(macos(10.15), ios(14.0));
 @end

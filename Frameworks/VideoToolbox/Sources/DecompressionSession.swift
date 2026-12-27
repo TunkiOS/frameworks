@@ -390,7 +390,7 @@ func withPictureMemory<Result>(
     let flags: CVPixelBufferLockFlags = readOnly ? .readOnly : []
     guard CVPixelBufferLockBaseAddress(buffer, flags) == kCVReturnSuccess else { throw .pixelTransferNotSupported }
     defer { CVPixelBufferUnlockBaseAddress(buffer, flags) }
-    var planes: [Picture.Plane] = []
+    var planes: [VideoToolboxPrivate.Picture.Plane] = []
     if CVPixelBufferIsPlanar(buffer) {
         for plane in 0..<CVPixelBufferGetPlaneCount(buffer) {
             guard let base = CVPixelBufferGetBaseAddressOfPlane(buffer, plane) else { throw .pixelTransferNotSupported }

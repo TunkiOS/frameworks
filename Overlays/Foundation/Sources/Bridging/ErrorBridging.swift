@@ -73,3 +73,10 @@ extension CocoaError.Code {
     public static var coderValueNotFound: CocoaError.Code { CocoaError.Code(rawValue: 4865) }
     public static var coderInvalidValue: CocoaError.Code { CocoaError.Code(rawValue: 4866) }
 }
+
+// MARK: - Error pointers
+
+/// An optional place for an error, as Objective-C methods take it.
+public typealias NSErrorPointer = AutoreleasingUnsafeMutablePointer<NSError?>?
+/// The same, by its other name.
+public typealias ErrorPointer = NSErrorPointer

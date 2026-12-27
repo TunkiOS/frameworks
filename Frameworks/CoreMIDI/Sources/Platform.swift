@@ -1,5 +1,5 @@
 import Foundation
-import CTKP
+internal import CTKP
 
 /// What the platform reports about one endpoint.
 struct PlatformEndpoint {

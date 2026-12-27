@@ -97,7 +97,7 @@ extension NSObjectController {
     }
 
     /// Archives the object class, whether it is editable and whether it prepares its content.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         super.encode(with: coder)
         if objectClassStorage !== NSMutableDictionary.self { coder.encode(NSStringFromClass(objectClassStorage), forKey: "NSObjectClassName") }
         if objectEditable { coder.encode(true, forKey: "NSEditable") }

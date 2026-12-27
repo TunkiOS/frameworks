@@ -5,10 +5,12 @@ module LaunchServices {
 
     // Private classes, which LaunchServices.h leaves out.
     explicit module LSApplicationWorkspace {
+        requires objc
         header "LaunchServices/LSApplicationWorkspace.h"
         export *
     }
     explicit module UTTypeRecord {
+        requires objc
         header "LaunchServices/UTTypeRecord.h"
         export *
     }

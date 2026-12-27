@@ -65,7 +65,7 @@ def place(root, install_name):
     if m:
         return os.path.join(root, m.group(1), m.group(2) + '.tbd'), None
     stub = os.path.join(root, os.path.splitext(install_name)[0].lstrip('/') + '.tbd')
-    plain = re.sub(r'\.[A-Z0-9]+\.tbd$', '.tbd', stub)
+    plain = re.sub(r'(\.[A-Z0-9]+)+\.tbd$', '.tbd', stub)
     return stub, plain if plain != stub else None
 
 

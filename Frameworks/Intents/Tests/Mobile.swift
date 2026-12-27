@@ -1,4 +1,5 @@
 #if targetEnvironment(macCatalyst)
+import Contacts
 import CoreLocation
 import Foundation
 import Intents
@@ -78,8 +79,34 @@ private func testRelevance() throws {
     check(isCalled.wait(timeout: .now() + 60) == .success, "the block is called")
 }
 
+private func testTasks() throws {
+    let created = DateComponents(year: 2026, month: 5)
+    let task = INTask(title: INSpeakableString(spokenPhrase: "Milk"), status: .completed, taskType: .completable, spatialEventTrigger: nil,
+                      temporalEventTrigger: nil, createdDateComponents: created, modifiedDateComponents: nil, identifier: "7", priority: .flagged)
+    check(task.title.spokenPhrase == "Milk" && task.status == .completed && task.taskType == .completable && task.priority == .flagged, "task")
+    check(task.createdDateComponents?.year == 2026 && task.modifiedDateComponents == nil && task.identifier == "7", "a task's times")
+    check(task.spatialEventTrigger == nil && task.temporalEventTrigger == nil, "a task's triggers")
+    let start = INDateComponentsRange(start: created, end: nil)
+    let timed = INTemporalEventTrigger(dateComponentsRange: start)
+    check(timed.dateComponentsRange.startDateComponents?.year == 2026, "a trigger's time")
+    check(isSame(timed, timed.copy()) && isSame(timed, INTemporalEventTrigger(dateComponentsRange: start)), "equal times")
+    let place = CLPlacemark(location: CLLocation(latitude: 1, longitude: 2), name: "Shop", postalAddress: nil)
+    let placed = INSpatialEventTrigger(placemark: place, event: .depart)
+    check(placed.event == .depart && placed.placemark.name == "Shop" && isSame(placed, placed.copy()), "a trigger's place")
+    let both = INTask(title: INSpeakableString(spokenPhrase: "Milk"), status: .notCompleted, taskType: .completable, spatialEventTrigger: placed,
+                      temporalEventTrigger: timed, createdDateComponents: nil, modifiedDateComponents: nil, identifier: nil, priority: .notFlagged)
+    check(both.spatialEventTrigger?.event == .depart && isSame(timed, both.temporalEventTrigger), "a task with triggers")
+    let plain = INTask(title: INSpeakableString(spokenPhrase: "Milk"), status: .notCompleted, taskType: .notCompletable, spatialEventTrigger: nil,
+                       temporalEventTrigger: nil, createdDateComponents: nil, modifiedDateComponents: nil, identifier: nil)
+    check(plain.priority == .unknown && plain.identifier == nil, "a task without a priority")
+    check(isSame(task, task.copy()) && !isSame(task, plain), "equal tasks")
+    let data = try NSKeyedArchiver.archivedData(withRootObject: task, requiringSecureCoding: true)
+    check(isSame(task, try NSKeyedUnarchiver.unarchivedObject(ofClass: INTask.self, from: data)), "a task's archive")
+}
+
 func testMobile() throws {
     try testMedia()
+    try testTasks()
     testCalls()
     try testRelevance()
 }

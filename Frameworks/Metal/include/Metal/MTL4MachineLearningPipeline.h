@@ -36,6 +36,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(26.0), ios(26.0))
 
 /// For the newer commands: machine learning pipeline state.
 API_AVAILABLE(ios(26.0), macos(26.0))
+NS_SWIFT_SENDABLE
 @protocol MTL4MachineLearningPipelineState <MTLAllocation, NSObject>
 /// A name for looking at later.
 @property (readonly, nullable) NSString *label;

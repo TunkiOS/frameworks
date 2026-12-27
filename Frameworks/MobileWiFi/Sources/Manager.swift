@@ -1,5 +1,5 @@
 import Foundation
-import CTKP
+internal import CTKP
 
 /// The behavior behind a manager reference: the devices, and the run loops callbacks are delivered on.
 final class WiFiManagerObject: NSObject, @unchecked Sendable {

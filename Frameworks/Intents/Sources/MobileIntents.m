@@ -3,9 +3,8 @@
 #include <strings.h>
 
 // The intents that only iOS and Mac Catalyst have, and what they are about: media, calls of the earlier kinds, and shortcuts that
-// are relevant at a time or place. On macOS programs can't use them.
-
-#if TARGET_OS_IPHONE
+// are relevant at a time or place. On macOS programs can't name them,
+// though the library has their classes.
 
 @implementation INMediaItem
 
@@ -290,4 +289,51 @@ IN_CHANGING_VALUE
 
 @end
 
-#endif
+@implementation INSpatialEventTrigger
+
+- (instancetype)initWithPlacemark:(CLPlacemark *)placemark event:(INSpatialEvent)event {
+    if ((self = [super init])) {
+        _placemark = [placemark copy];
+        _event = event;
+    }
+    return self;
+}
+
+IN_VALUE
+
+@end
+
+@implementation INTemporalEventTrigger
+
+- (instancetype)initWithDateComponentsRange:(INDateComponentsRange *)dateComponentsRange {
+    if ((self = [super init])) _dateComponentsRange = [dateComponentsRange copy];
+    return self;
+}
+
+IN_VALUE
+
+@end
+
+@implementation INTask
+
+- (instancetype)initWithTitle:(INSpeakableString *)title status:(INTaskStatus)status taskType:(INTaskType)taskType spatialEventTrigger:(INSpatialEventTrigger *)spatialEventTrigger temporalEventTrigger:(INTemporalEventTrigger *)temporalEventTrigger createdDateComponents:(NSDateComponents *)createdDateComponents modifiedDateComponents:(NSDateComponents *)modifiedDateComponents identifier:(NSString *)identifier priority:(INTaskPriority)priority {
+    if ((self = [super init])) {
+        _title = [title copy];
+        _status = status;
+        _taskType = taskType;
+        _priority = priority;
+        _spatialEventTrigger = [spatialEventTrigger copy];
+        _temporalEventTrigger = [temporalEventTrigger copy];
+        _createdDateComponents = [createdDateComponents copy];
+        _modifiedDateComponents = [modifiedDateComponents copy];
+        _identifier = [identifier copy];
+    }
+    return self;
+}
+- (instancetype)initWithTitle:(INSpeakableString *)title status:(INTaskStatus)status taskType:(INTaskType)taskType spatialEventTrigger:(INSpatialEventTrigger *)spatialEventTrigger temporalEventTrigger:(INTemporalEventTrigger *)temporalEventTrigger createdDateComponents:(NSDateComponents *)createdDateComponents modifiedDateComponents:(NSDateComponents *)modifiedDateComponents identifier:(NSString *)identifier {
+    return [self initWithTitle:title status:status taskType:taskType spatialEventTrigger:spatialEventTrigger temporalEventTrigger:temporalEventTrigger createdDateComponents:createdDateComponents modifiedDateComponents:modifiedDateComponents identifier:identifier priority:INTaskPriorityUnknown];
+}
+
+IN_VALUE
+
+@end

@@ -97,3 +97,13 @@ extension NSSet: _HasCustomAnyHashableRepresentation {
         AnyHashable(self as! Set<AnyHashable>)
     }
 }
+
+#if os(macOS)
+@available(macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, *)
+extension NSAffineTransform: _HasCustomAnyHashableRepresentation {
+    @nonobjc
+    public func _toCustomAnyHashable() -> AnyHashable? {
+        AnyHashable(AffineTransform._unconditionallyBridgeFromObjectiveC(self))
+    }
+}
+#endif

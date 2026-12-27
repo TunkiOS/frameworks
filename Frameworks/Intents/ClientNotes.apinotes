@@ -1,0 +1,35 @@
+---
+Name: Intents
+Classes:
+- Name: INMediaDestination
+  SwiftName: 'INMediaDestinationReference'
+  SwiftBridge: 'INMediaDestination'
+- Name: INShortcut
+  SwiftName: 'INShortcutReference'
+  SwiftBridge: 'INShortcut'
+  Methods:
+  - Selector: 'initWithIntent:'
+    MethodKind: Instance
+    SwiftName: 'init(intent:)'
+  - Selector: 'initWithUserActivity:'
+    MethodKind: Instance
+    SwiftName: 'init(userActivity:)'
+  Properties:
+  - Name: intent
+    SwiftName: 'intent'
+    PropertyKind: Instance
+  - Name: userActivity
+    SwiftName: 'userActivity'
+    PropertyKind: Instance
+Enumerators:
+- Name: INStickerTypeEmoji
+  SwiftName: 'INSticker.StickerType.emoji'
+- Name: INStickerTypeGeneric
+  SwiftName: 'INSticker.StickerType.generic'
+- Name: INStickerTypeUnknown
+  SwiftName: 'INSticker.StickerType.unknown'
+Tags:
+- Name: INIntentErrorCode
+  NSErrorDomain: INIntentErrorDomain
+- Name: INStickerType
+  SwiftName: 'INSticker.StickerType'

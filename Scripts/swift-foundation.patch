@@ -82,6 +82,26 @@ index 37cc63a..ff1b7a9 100644
      /// Options to control the writing of data to a URL.
      public typealias WritingOptions = NSData.WritingOptions
  #else
+diff --git a/Sources/FoundationEssentials/FileManager/SwiftFileManager.swift b/Sources/FoundationEssentials/FileManager/SwiftFileManager.swift
+index 0bac0fe..1dec92c 100644
+--- a/Sources/FoundationEssentials/FileManager/SwiftFileManager.swift
++++ b/Sources/FoundationEssentials/FileManager/SwiftFileManager.swift
+@@ -14,6 +14,7 @@
+ 
+ internal import Synchronization
+ 
++#if !FOUNDATION_OBJC_TYPES
+     /// Values representing a file's type attribute.
+     ///
+     /// ## Discussion
+@@ -231,6 +232,7 @@ extension FileManager {
+         public static let withoutDeletingBackupItem = Self(rawValue: 1 << 1)
+     }
+ }
++#endif
+ 
+ open class FileManager : @unchecked Sendable {
+     // Sendable note: _impl may only be mutated in `init`
 diff --git a/Sources/FoundationEssentials/Locale/Locale.swift b/Sources/FoundationEssentials/Locale/Locale.swift
 index b45960a..16fe284 100644
 --- a/Sources/FoundationEssentials/Locale/Locale.swift
@@ -95,6 +115,178 @@ index b45960a..16fe284 100644
      /// An alias for the standard set of language directions.
      public typealias LanguageDirection = NSLocale.LanguageDirection
  #else
+diff --git a/Sources/FoundationEssentials/NotificationCenter/AsyncMessage+AsyncSequence.swift b/Sources/FoundationEssentials/NotificationCenter/AsyncMessage+AsyncSequence.swift
+index d1fd18d..6c35554 100644
+--- a/Sources/FoundationEssentials/NotificationCenter/AsyncMessage+AsyncSequence.swift
++++ b/Sources/FoundationEssentials/NotificationCenter/AsyncMessage+AsyncSequence.swift
+@@ -124,7 +124,7 @@ extension NotificationCenter {
+         init(center: NotificationCenter, object: AnyObject?, bufferSize: Int) {
+             self.state = Mutex(State(bufferSize: bufferSize))
+             
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+             let observerBlock: @Sendable (Notification) -> Void =  { [weak self] notification in
+                 guard let message: Message = NotificationCenter._messageFromNotification(notification) else { return }
+                 
+diff --git a/Sources/FoundationEssentials/NotificationCenter/AsyncMessage.swift b/Sources/FoundationEssentials/NotificationCenter/AsyncMessage.swift
+index 49942da..399b033 100644
+--- a/Sources/FoundationEssentials/NotificationCenter/AsyncMessage.swift
++++ b/Sources/FoundationEssentials/NotificationCenter/AsyncMessage.swift
+@@ -69,7 +69,7 @@ extension NotificationCenter {
+         /// A type which you can optionally post and observe along with this `AsyncMessage`.
+         associatedtype Subject
+ 
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+         /// A optional name corresponding to this type, used to interoperate with notification posters and observers.
+         static var name: Notification.Name { get }
+         
+@@ -93,7 +93,7 @@ extension NotificationCenter {
+ 
+ @available(FoundationPreview 6.2, *)
+ extension NotificationCenter.AsyncMessage {
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+     public static func makeMessage(_ notification: Notification) -> Self? { return nil }
+     public static func makeNotification(_ message: Self) -> Notification { return Notification(name: Self.name) }
+     
+@@ -179,7 +179,7 @@ extension NotificationCenter {
+         observer: @escaping @Sendable (Message) async -> Void
+     ) -> ObservationToken {
+         ObservationToken(center: self, token: _addObserver(Message.name, object: subject) { payload in
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+             guard
+                 let payload: Message = NotificationCenter._messageFromNotification(payload)
+             else { return }
+@@ -190,7 +190,7 @@ extension NotificationCenter {
+         })
+     }
+     
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+     internal static func _messageFromNotification<Message: NotificationCenter.AsyncMessage>(_ notification: Notification) -> Message? {
+         if let m = notification.userInfo?[NotificationMessageKey.key] as? Message {
+             // Message posted, message observed
+@@ -207,7 +207,7 @@ extension NotificationCenter {
+ #endif
+     
+     fileprivate func _post<M: AsyncMessage>(message: M, subject: M.Subject? = nil) {
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+         var notification = M.makeNotification(message)
+ 
+         notification.name = M.name
+diff --git a/Sources/FoundationEssentials/NotificationCenter/MainActorMessage.swift b/Sources/FoundationEssentials/NotificationCenter/MainActorMessage.swift
+index f80ae17..46208bc 100644
+--- a/Sources/FoundationEssentials/NotificationCenter/MainActorMessage.swift
++++ b/Sources/FoundationEssentials/NotificationCenter/MainActorMessage.swift
+@@ -65,7 +65,7 @@ extension NotificationCenter {
+         /// A type which you can optionally post and observe along with this `MainActorMessage`.
+         associatedtype Subject
+         
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+         /// A optional name corresponding to this type, used to interoperate with notification posters and observers.
+         static var name: Notification.Name { get }
+         
+@@ -89,7 +89,7 @@ extension NotificationCenter {
+ 
+ @available(FoundationPreview 6.2, *)
+ extension NotificationCenter.MainActorMessage {
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+     @MainActor public static func makeMessage(_ notification: Notification) -> Self? { return nil }
+     @MainActor public static func makeNotification(_ message: Self) -> Notification { return Notification(name: Self.name) }
+     
+@@ -179,7 +179,7 @@ extension NotificationCenter {
+         subject: Message.Subject?,
+         observer: @escaping @MainActor (Message) -> Void
+     ) -> ObservationToken {
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+         nonisolated(unsafe) let observer = observer
+         return ObservationToken(center: self, token: _addObserver(Message.name, object: subject) { notification in
+             nonisolated(unsafe) let notification = notification
+@@ -194,7 +194,7 @@ extension NotificationCenter {
+ #endif
+     }
+ 
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+     @MainActor
+     fileprivate static func _messageFromNotification<Message: NotificationCenter.MainActorMessage>(_ notification: Notification) -> Message? {
+         if let m = notification.userInfo?[NotificationMessageKey.key] as? Message {
+@@ -213,7 +213,7 @@ extension NotificationCenter {
+     
+     @MainActor
+     fileprivate func _post<M: MainActorMessage>(message: M, subject: M.Subject? = nil) {
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+         var notification = M.makeNotification(message)
+ 
+         notification.name = M.name
+diff --git a/Sources/FoundationEssentials/NotificationCenter/NotificationCenter.swift b/Sources/FoundationEssentials/NotificationCenter/NotificationCenter.swift
+index c682dc0..a4c7231 100644
+--- a/Sources/FoundationEssentials/NotificationCenter/NotificationCenter.swift
++++ b/Sources/FoundationEssentials/NotificationCenter/NotificationCenter.swift
+@@ -20,7 +20,7 @@ extension NotificationCenter {
+ }
+ #endif
+ 
+-#if !FOUNDATION_FRAMEWORK
++#if !FOUNDATION_FRAMEWORK && !FOUNDATION_OBJC_TYPES
+ 
+ internal import Synchronization
+ 
+diff --git a/Sources/FoundationEssentials/NotificationCenter/NotificationCenterMessage.swift b/Sources/FoundationEssentials/NotificationCenter/NotificationCenterMessage.swift
+index 33f49a4..f9a4e3d 100644
+--- a/Sources/FoundationEssentials/NotificationCenter/NotificationCenterMessage.swift
++++ b/Sources/FoundationEssentials/NotificationCenter/NotificationCenterMessage.swift
+@@ -51,7 +51,7 @@ extension NotificationCenter {
+ }
+ 
+ extension NotificationCenter {
+-#if !FOUNDATION_FRAMEWORK
++#if !FOUNDATION_FRAMEWORK && !FOUNDATION_OBJC_TYPES
+     internal typealias _NSNotificationObserverToken = _NotificationObserverToken
+ #endif
+     
+@@ -121,7 +121,7 @@ extension NotificationCenter {
+ }
+ 
+ extension NotificationCenter {
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK || FOUNDATION_OBJC_TYPES
+     internal final class NotificationMessageKey: NSObject, NSCopying, Sendable {
+         func copy(with zone: NSZone? = nil) -> Any { return self }
+ 
+diff --git a/Sources/FoundationEssentials/ProcessInfo/ProcessInfo+API.swift b/Sources/FoundationEssentials/ProcessInfo/ProcessInfo+API.swift
+index 4adf89b..5251390 100644
+--- a/Sources/FoundationEssentials/ProcessInfo/ProcessInfo+API.swift
++++ b/Sources/FoundationEssentials/ProcessInfo/ProcessInfo+API.swift
+@@ -10,7 +10,7 @@
+ //
+ //===----------------------------------------------------------------------===//
+ 
+-#if !FOUNDATION_FRAMEWORK
++#if !FOUNDATION_FRAMEWORK && !FOUNDATION_OBJC_TYPES
+ 
+ /// A collection of information about the current process.
+ public final class ProcessInfo: Sendable {
+diff --git a/Sources/FoundationEssentials/Progress+Stub.swift b/Sources/FoundationEssentials/Progress+Stub.swift
+index c6d2280..643311f 100644
+--- a/Sources/FoundationEssentials/Progress+Stub.swift
++++ b/Sources/FoundationEssentials/Progress+Stub.swift
+@@ -10,7 +10,7 @@
+ //
+ //===----------------------------------------------------------------------===//
+ 
+-#if !FOUNDATION_FRAMEWORK
++#if !FOUNDATION_FRAMEWORK && !FOUNDATION_OBJC_TYPES
+ 
+ // Placeholder for Progress
+ internal final class Progress {
 diff --git a/Sources/FoundationEssentials/String/String+Encoding.swift b/Sources/FoundationEssentials/String/String+Encoding.swift
 index 7676b72..e0eac1a 100644
 --- a/Sources/FoundationEssentials/String/String+Encoding.swift
@@ -121,6 +313,29 @@ index 7b6ab5a..a65519e 100644
      public typealias CompareOptions = NSString.CompareOptions
  #else
      /// These options apply to the various search/find and comparison methods (except where noted).
+diff --git a/Sources/FoundationEssentials/String/UnicodeScalar.swift b/Sources/FoundationEssentials/String/UnicodeScalar.swift
+index 1665b88..a9270e6 100644
+--- a/Sources/FoundationEssentials/String/UnicodeScalar.swift
++++ b/Sources/FoundationEssentials/String/UnicodeScalar.swift
+@@ -66,8 +66,18 @@ extension UnicodeScalar {
+     var _caseFoldMapping : String {
+ #if FOUNDATION_FRAMEWORK // TODO: Expose Case Mapping Data without @_spi(_Unicode)
+         return self.properties._caseFolded
++#elseif FOUNDATION_OBJC_TYPES
++        return self.properties._caseFoldedMapping()
+ #else
+         fatalError("_caseFoldMapping is not implemented yet")
+ #endif
+     }
+ }
++
++#if FOUNDATION_OBJC_TYPES
++extension Unicode.Scalar.Properties {
++    /// The standard library's `_caseFolded`, SPI that the SDK's interface leaves out.
++    @_silgen_name("$ss7UnicodeO6ScalarV10PropertiesV11_caseFoldedSSvg")
++    fileprivate func _caseFoldedMapping() -> String
++}
++#endif
 diff --git a/Sources/FoundationEssentials/TimeZone/TimeZone.swift b/Sources/FoundationEssentials/TimeZone/TimeZone.swift
 index b910a5e..ac17739 100644
 --- a/Sources/FoundationEssentials/TimeZone/TimeZone.swift
@@ -135,9 +350,18 @@ index b910a5e..ac17739 100644
      public enum NameStyle : Int, Sendable {
          /// Specifies a standard name style. For example, “Central Standard Time” for Central Time.
 diff --git a/Sources/FoundationEssentials/URL/URL.swift b/Sources/FoundationEssentials/URL/URL.swift
-index b9c63af..736b741 100644
+index b9c63af..d104ec5 100644
 --- a/Sources/FoundationEssentials/URL/URL.swift
 +++ b/Sources/FoundationEssentials/URL/URL.swift
+@@ -9,7 +9,7 @@
+ // See https://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
+ //
+ //===----------------------------------------------------------------------===//
+-#if !FOUNDATION_FRAMEWORK
++#if !FOUNDATION_FRAMEWORK && !FOUNDATION_OBJC_TYPES
+ public struct URLResourceKey {}
+ #endif
+ 
 @@ -680,7 +680,7 @@ public struct URL: Equatable, Sendable, Hashable {
      private var _padding: URLParseInfo?
  #endif

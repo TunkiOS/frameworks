@@ -34,7 +34,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.14))
 - (NSRange)tokenRangeAtIndex:(NSUInteger)characterIndex API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) __attribute__((swift_private));
 - (NSRange)tokenRangeForRange:(NSRange)range API_AVAILABLE(macos(11.0), ios(14.0), watchos(7.0), tvos(14.0)) __attribute__((swift_private));
 - (nonnull NSArray<NSValue *> *)tokensForRange:(NSRange)range API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) __attribute__((swift_private));
-- (void)enumerateTokensInRange:(NSRange)range usingBlock:(nonnull void (^)(NSRange, NLTokenizerAttributes, BOOL * _Nonnull))block API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) __attribute__((swift_private));
+- (void)enumerateTokensInRange:(NSRange)range usingBlock:(nonnull void (NS_NOESCAPE ^)(NSRange, NLTokenizerAttributes, BOOL * _Nonnull))block API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0)) __attribute__((swift_private));
 @end
 
 #ifdef __cplusplus
