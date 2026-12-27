@@ -52,7 +52,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(14.0))
 @property (readonly, copy) NSString * _Nonnull string;
 @property (readonly, copy) NLLanguage _Nonnull language;
 @property (readonly) NSUInteger sequenceLength;
-- (void)enumerateTokenVectorsInRange:(NSRange)range usingBlock:(nonnull void (^)(NSArray<NSNumber *> * _Nonnull __strong, NSRange, BOOL * _Nonnull))block __attribute__((swift_private));
+- (void)enumerateTokenVectorsInRange:(NSRange)range usingBlock:(nonnull void (NS_NOESCAPE ^)(NSArray<NSNumber *> * _Nonnull __strong, NSRange, BOOL * _Nonnull))block __attribute__((swift_private));
 - (nullable NSArray<NSNumber *> *)tokenVectorAtIndex:(NSUInteger)characterIndex tokenRange:(nullable NSRangePointer)tokenRange __attribute__((swift_private));
 @end
 
