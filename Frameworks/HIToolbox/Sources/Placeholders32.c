@@ -19,13 +19,11 @@ AXUIElementRef (AXUIElementCreateWithHIObjectAndIdentifier)(HIObjectRef inHIObje
 OSStatus (AXUIElementGetDataBrowserItemInfo)(AXUIElementRef inElement, ControlRef inDataBrowser, UInt32 inDesiredInfoVersion, DataBrowserAccessibilityItemInfo *outInfo) { return unimplemented; }
 HIObjectRef (AXUIElementGetHIObject)(AXUIElementRef inUIElement) { HIToolboxPlaceholder(__func__); }
 void (AXUIElementGetIdentifier)(AXUIElementRef inUIElement, UInt64 *outIdentifier) { HIToolboxPlaceholder(__func__); }
-OSErr (AutoSizeDialog)(DialogRef inDialog) { return unimplemented; }
 CGContextRef (BeginCGContextForApplicationDockTile)(void) { HIToolboxPlaceholder(__func__); }
 CGrafPtr (BeginQDContextForApplicationDockTile)(void) { HIToolboxPlaceholder(__func__); }
 OSStatus (BeginThemeDragSound)(ThemeDragSoundKind kind) { return unimplemented; }
 OSStatus (BeginWindowProxyDrag)(WindowRef window, DragRef *outNewDrag, RgnHandle outDragOutlineRgn) { return unimplemented; }
 OSErr (CanDocBeOpened)(const FSSpec *targetDocument, short appVRefNumHint, OSType appSignature, const FileType *nativeTypes, Boolean onlyNative, DocOpenMethod *howToOpen, FileTranslationSpec *howToTranslate) { return unimplemented; }
-OSStatus (CloseStandardSheet)(DialogRef inSheet, UInt32 inResultCommand) { return unimplemented; }
 OSStatus (CopyServicesMenuCommandKeys)(CFArrayRef *outCommandKeyArray) { return unimplemented; }
 OSStatus (CreateCGImageFromPixMaps)(PixMapHandle inImage, PixMapHandle inMask, CGImageRef *outImage) { return unimplemented; }
 OSStatus (CreateMenuBarFromNib)(IBNibRef inNibRef, CFStringRef inName, Handle *outMenuBar) { return unimplemented; }
@@ -34,7 +32,6 @@ OSStatus (CreateNibReference)(CFStringRef inNibName, IBNibRef *outNibRef) { retu
 OSStatus (CreateNibReferenceWithCFBundle)(CFBundleRef inBundle, CFStringRef inNibName, IBNibRef *outNibRef) { return unimplemented; }
 OSStatus (CreateQDContextForCollapsedWindowDockTile)(WindowRef inWindow, CGrafPtr *outContext) { return unimplemented; }
 OSStatus (CreateStandardFontMenu)(MenuRef menu, MenuItemIndex afterItem, MenuID firstHierMenuID, OptionBits options, ItemCount *outHierMenuCount) { return unimplemented; }
-OSStatus (CreateStandardSheet)(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, EventTargetRef notifyTarget, DialogRef *outSheet) { return unimplemented; }
 OSStatus (CreateStandardWindowMenu)(OptionBits inOptions, MenuRef *outMenu) { return unimplemented; }
 CFStringRef (CreateTypeStringWithOSType)(OSType inType) { HIToolboxPlaceholder(__func__); }
 OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow) { return unimplemented; }
@@ -144,7 +141,6 @@ OSStatus (ScrollMenuImage)(MenuRef inMenu, const Rect *inScrollRect, int inHScro
 OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc) { return unimplemented; }
 OSStatus (SendTextInputEvent)(EventRef inEvent) { return unimplemented; }
 OSStatus (SetApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
-void (SetDialogFont)(SInt16 fontNum) { HIToolboxPlaceholder(__func__); }
 OSErr (SetDropLocation)(DragRef theDrag, const AEDesc *dropLocation) { return unimplemented; }
 OSStatus (SetMenuBarFromNib)(IBNibRef inNibRef, CFStringRef inName) { return unimplemented; }
 void (SetTSMTEDialogDocumentID)(DialogRef dialog, TSMDocumentID documentID) { HIToolboxPlaceholder(__func__); }
