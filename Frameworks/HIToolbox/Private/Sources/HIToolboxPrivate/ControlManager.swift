@@ -68,6 +68,11 @@ public final class ControlModel {
     public var isComboBoxListVisible = false
     /// An image view's image, an address the view keeps a reference to.
     public var image: UInt = 0
+    /// A text view's text object and background color, addresses.
+    public var textObject: UInt = 0
+    public var textBackground: UInt = 0
+    /// Whether text was typed into a text view and not accepted yet.
+    public var hasTypedText = false
     /// What a scroll view keeps.
     public internal(set) var scrollView: ScrollViewState?
     /// What a data browser keeps; nil for other controls.
@@ -170,6 +175,7 @@ public final class ControlModel {
         case .imageView: return 0x696D_6167   // 'imag'
         case .scrollView: return 0x7363_726C  // 'scrl'
         case .dataBrowser: return 0x6461_7462 // 'datb'
+        case .textView: return 0x6869_7478    // 'hitx'
         case .userPane, nil: return 0x7570_616E // 'upan'
         // A kind this layer has no code for yet reads as a pane.
         default: return 0x7570_616E
@@ -482,7 +488,7 @@ public enum ControlDataTag {
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
              .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock, .scrollingText, .listBox, .comboBox,
-             .searchField, .imageView, .dataBrowser:
+             .searchField, .imageView, .dataBrowser, .textView:
             return true
         default:
             return false
@@ -506,6 +512,8 @@ public enum ControlDataTag {
             if tag == 0x696D_6167 { return .pointer }
         case .dataBrowser:
             return DataBrowserTag.shape(of: tag)
+        case .textView:
+            return TextViewTag.shape(of: tag)
         case .userPane:
             if UserPane.supports(tag) { return .pointer }
         case .littleArrows:
@@ -570,8 +578,8 @@ public extension ControlModel {
     /// live feedback (1 << 10) for a scroll bar or slider, radio behavior
     /// (1 << 11) for a radio button, focus (1 << 2) and focus on a click
     /// (1 << 8) for edit text, a clock that can be edited and a list box, a user pane's own that something here acts
-    /// on, idle time (1 << 3) for a text box that scrolls itself, and get
-    /// region (1 << 17) for all.
+    /// on, idle time (1 << 3) for a text box that scrolls itself and a text
+    /// view, and get region (1 << 17) for all.
     /// A control of the program's definition has the features that says.
     var features: UInt32 {
         if let custom { return custom.features ?? 0 }
@@ -580,8 +588,8 @@ public extension ControlModel {
         if ControlDataTag.hasTags(control.kind) { bits |= 1 << 6 }
         if control.kind == .scrollBar || control.kind == .slider { bits |= 1 << 10 }
         if control.kind == .radioButton { bits |= 1 << 11 }
-        if control.scrollsItself { bits |= 1 << 3 }
-        if control.isEditText || control.isEditableClock || control.isListBox || dataBrowser != nil { bits |= 1 << 2 | 1 << 8 }
+        if control.scrollsItself || isTextView { bits |= 1 << 3 }
+        if control.isEditText || control.isEditableClock || control.isListBox || dataBrowser != nil || isTextView { bits |= 1 << 2 | 1 << 8 }
         return bits
     }
 
