@@ -38,7 +38,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class NSValue;
 @class UIAccessibilityCustomAction;
 @class UIAccessibilityCustomRotor;
-@class UIAccessibilityElement;
 @class UIAccessibilityLocationDescriptor;
 @class UIAction;
 @class UIActivity;
@@ -48,18 +47,14 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIActivityViewController;
 @class UIAlertAction;
 @class UIAlertController;
-@class UIBackgroundConfiguration;
 @class UIBarButtonItem;
-@class UIBarItem;
 @class UIBarMinimization;
 @class UIBezierPath;
 @class UIButton;
-@class UIButtonConfiguration;
 @class UICollectionView;
 @class UICollectionViewDropPlaceholder;
 @class UICollectionViewDropProposal;
 @class UICollectionViewLayoutAttributes;
-@class UIColor;
 @class UIContextMenuConfiguration;
 @class UIDatePicker;
 @class UIDocument;
@@ -71,13 +66,9 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIGestureRecognizer;
 @class UIImage;
 @class UIImagePickerController;
-@class UIImageView;
 @class UILabel;
 @class UILayoutGuide;
-@class UIListContentConfiguration;
-@class UIListContentView;
 @class UIMainMenuSystemConfiguration;
-@class UIMenuElement;
 @class UIMenuSystemFindElementGroupConfiguration;
 @class UINavigationBar;
 @class UINavigationController;
@@ -100,13 +91,11 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UISearchTextField;
 @class UISearchToken;
 @class UISegmentedControl;
-@class UIShadowProperties;
 @class UISheetPresentationController;
 @class UISheetPresentationControllerDetent;
 @class UISlider;
 @class UISwipeActionsConfiguration;
 @class UISwitch;
-@class UISymbolContentTransition;
 @class UITab;
 @class UITabAccessory;
 @class UITabBar;
@@ -134,7 +123,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @class UIView;
 @class UIViewController;
 @class UIVisualEffect;
-@class UIWindow;
 @class UIWritingToolsCoordinator;
 @class UIWritingToolsCoordinatorAnimationParameters;
 @class UIWritingToolsCoordinatorContext;
@@ -145,13 +133,11 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol NSExtensionRequestHandling;
 @protocol NSItemProviderReading;
 @protocol NSItemProviderWriting;
-@protocol NSSecureCoding;
 @protocol NSTextViewportLayoutControllerDelegate;
 @protocol NSTextViewportRenderingSurface;
 @protocol NSTextViewportRenderingSurfaceKey;
 @protocol UIAccessibilityContainerDataTable;
 @protocol UIAccessibilityContainerDataTableCell;
-@protocol UIAccessibilityContentSizeCategoryImageAdjusting;
 @protocol UIAccessibilityIdentification;
 @protocol UIAccessibilityReadingContent;
 @protocol UIActivityItemSource;
@@ -179,7 +165,6 @@ typedef void (^UIKitDeclaredBlock)(void);
 @protocol UIItemProviderPresentationSizeProviding;
 @protocol UIItemProviderReadingAugmentationDesignating;
 @protocol UIItemProviderReadingAugmentationProviding;
-@protocol UILayoutGuideAspectFitting;
 @protocol UILayoutSupport;
 @protocol UILetterformAwareAdjusting;
 @protocol UILookToDictateCapable;
@@ -638,7 +623,6 @@ typedef NS_ENUM(NSInteger, UIMenuSystemFindElementGroupConfigurationStyle) { UIM
 typedef NS_ENUM(NSInteger, UIBarContainerBehavior) { UIBarContainerBehaviorAutomatic, UIBarContainerBehaviorLocal API_AVAILABLE(ios(27.3)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos), } API_AVAILABLE(ios(27.3), tvos(27.3), visionos(27.3)) API_UNAVAILABLE(watchos);
 typedef NS_ENUM(NSInteger, UIVerticalBarCompressionBehavior) { UIVerticalBarCompressionBehaviorAutomatic = 0, UIVerticalBarCompressionBehaviorPrefersBarItems API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 1, UIVerticalBarCompressionBehaviorPrefersTabBar API_AVAILABLE(ios(27.1)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos) = 2, } API_AVAILABLE(ios(27.1), tvos(27.1), visionos(27.1)) API_UNAVAILABLE(watchos);
 typedef NS_ERROR_ENUM(UISceneErrorDomain, UISceneErrorCode) { UISceneErrorCodeMultipleScenesNotSupported, UISceneErrorCodeRequestDenied, UISceneErrorCodeGeometryRequestUnsupported API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) = 100, UISceneErrorCodeGeometryRequestDenied API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos) } API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
-typedef NS_ENUM(NSInteger, UISegmentedControlStyle) { UISegmentedControlStylePlain, UISegmentedControlStyleBordered, UISegmentedControlStyleBar, UISegmentedControlStyleBezeled, } API_DEPRECATED("The segmentedControlStyle property no longer has any effect", ios(2.0, 7.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UILineBreakMode) { UILineBreakModeWordWrap = 0, UILineBreakModeCharacterWrap, UILineBreakModeClip, UILineBreakModeHeadTruncation, UILineBreakModeTailTruncation, UILineBreakModeMiddleTruncation, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UITextAlignment) { UITextAlignmentLeft = 0, UITextAlignmentCenter, UITextAlignmentRight, } API_DEPRECATED("", ios(2.0, 6.0)) API_UNAVAILABLE(tvos) API_UNAVAILABLE(visionos, watchos);
 typedef NS_ENUM(NSInteger, UITabBarMinimizeBehavior) { UITabBarMinimizeBehaviorAutomatic = 0, UITabBarMinimizeBehaviorNever API_UNAVAILABLE(tvos, visionos), UITabBarMinimizeBehaviorOnScrollDown API_UNAVAILABLE(tvos, visionos), UITabBarMinimizeBehaviorOnScrollUp API_UNAVAILABLE(tvos, visionos), } NS_SWIFT_NAME(UITabBarController.MinimizeBehavior) API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
@@ -690,14 +674,6 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UIAccess
 NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UIAccessibilityContainerDataTableCell <NSObject>
 - (NSRange)accessibilityColumnRange API_AVAILABLE(ios(11.0), macCatalyst(13.1));
 - (NSRange)accessibilityRowRange API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@end
-
-API_AVAILABLE(ios(11.0), macCatalyst(13.1)) @protocol UIAccessibilityContentSizeCategoryImageAdjusting <NSObject>
-@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@end
-
-@protocol UIAccessibilityIdentification <NSObject>
-@property (nonatomic, copy, nullable) NSString *accessibilityIdentifier NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(5.0), macCatalyst(13.1));
 @end
 
 API_AVAILABLE(ios(5.0), macCatalyst(13.1)) @protocol UIAccessibilityReadingContent
@@ -808,10 +784,6 @@ NS_SWIFT_UI_ACTOR @protocol UIImagePickerControllerDelegate <NSObject>
 + (id _Nullable)objectWithItemProviderData:(NSData * _Nonnull)data typeIdentifier:(NSString * _Nonnull)typeIdentifier requestedClass:(Class _Nonnull)requestedClass error:(NSError * _Nullable * _Nullable)outError;
 @property (class, nonatomic, copy, readonly) NSArray<NSString *> * _Nonnull additionalLeadingReadableTypeIdentifiersForItemProvider;
 @property (class, nonatomic, copy, readonly) NSArray<NSString *> * _Nonnull additionalTrailingReadableTypeIdentifiersForItemProvider;
-@end
-
-@protocol UILayoutGuideAspectFitting <NSObject>
-@property (nonatomic, readwrite) CGFloat aspectRatio;
 @end
 
 NS_SWIFT_UI_ACTOR @protocol UILayoutSupport <NSObject>
