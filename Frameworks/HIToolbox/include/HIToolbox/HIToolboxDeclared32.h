@@ -137,7 +137,6 @@ extern OSStatus (RegisterToolboxObjectClass)(CFStringRef inClassID, ToolboxObjec
 extern OSStatus (UnregisterToolboxObjectClass)(ToolboxObjectClassRef inClassRef);
 extern OSStatus (HIViewCopyShape)(HIViewRef inView, HIViewPartCode inPart, HIShapeRef *outShape);
 extern OSStatus (HIViewGetThemeTextInfo)(HIViewRef inView, HIViewPartCode inPart, UInt32 inVersion, HIThemeTextInfo *outTextInfo);
-extern OSStatus (HIViewTrackMouseLocation)(HIViewRef inView, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, HIPoint *outWhere, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult);
 extern OSStatus (HIViewTrackMouseShape)(HIViewRef inView, HIShapeRef inShape, Boolean *ioWasInShape, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult);
 extern OSStatus (HIViewSetNeedsDisplayInShape)(HIViewRef inView, HIShapeRef inArea, Boolean inNeedsDisplay);
 extern OSStatus (HIViewSetSubviewsNeedDisplayInShape)(HIViewRef inView, HIShapeRef inArea, Boolean inNeedsDisplay);
@@ -264,10 +263,6 @@ extern void (InvokeControlUserPaneBackgroundUPP)(ControlRef control, ControlBack
 extern OSStatus (AXUIElementGetDataBrowserItemInfo)(AXUIElementRef inElement, ControlRef inDataBrowser, UInt32 inDesiredInfoVersion, DataBrowserAccessibilityItemInfo *outInfo);
 extern AXUIElementRef (AXUIElementCreateWithDataBrowserAndItemInfo)(ControlRef inDataBrowser, const DataBrowserAccessibilityItemInfo *inInfo);
 extern MenuRef (HIMenuViewGetMenu)(HIViewRef inView);
-extern OSStatus (HITextViewCreate)(const HIRect *inBoundsRect, OptionBits inOptions, TXNFrameOptions inTXNFrameOptions, HIViewRef *outTextView);
-extern TXNObject (HITextViewGetTXNObject)(HIViewRef inTextView);
-extern OSStatus (HITextViewSetBackgroundColor)(HIViewRef inTextView, CGColorRef inColor);
-extern OSStatus (HITextViewCopyBackgroundColor)(HIViewRef inTextView, CGColorRef *outColor);
 extern OSStatus (HIGrowBoxViewSetTransparent)(HIViewRef inGrowBoxView, Boolean inTransparent);
 extern Boolean (HIGrowBoxViewIsTransparent)(HIViewRef inGrowBoxView);
 extern OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement);

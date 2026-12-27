@@ -232,6 +232,18 @@ extern Boolean InvokeEditUnicodePostUpdateUPP(UniCharArrayHandle uniText, UniCha
 /// Makes a Unicode edit text control, for a password if asked. The text and the style may be NULL.
 extern OSStatus CreateEditUnicodeTextControl(WindowRef window, const Rect *boundsRect, CFStringRef text, Boolean isPassword, const ControlFontStyleRec *style, ControlRef *outControl);
 
+/// Makes a hidden text view backed by a text object with these frame options. The bounds may be NULL; there are no other options.
+extern OSStatus HITextViewCreate(const HIRect *inBoundsRect, OptionBits inOptions, TXNFrameOptions inTXNFrameOptions, HIViewRef *outTextView);
+
+/// The text object that holds a text view's text.
+extern TXNObject HITextViewGetTXNObject(HIViewRef inTextView);
+
+/// Keeps the color to draw behind a text view's text; NULL draws nothing there.
+extern OSStatus HITextViewSetBackgroundColor(HIViewRef inTextView, CGColorRef inColor);
+
+/// Gives the color set for a text view's background, which the caller releases, or NULL.
+extern OSStatus HITextViewCopyBackgroundColor(HIViewRef inTextView, CGColorRef *outColor);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

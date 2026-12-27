@@ -99,10 +99,6 @@ OSStatus (HIObjectSetAccessibilityIgnored)(HIObjectRef inObject, Boolean inIgnor
 OSStatus (HIObjectSetArchivingIgnored)(HIObjectRef inObject, Boolean inIgnored) { return unimplemented; }
 OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObject, UInt64 inIdentifier, CFStringRef inAttributeName, CFTypeRef inAttributeData) { return unimplemented; }
 OSStatus (HIObjectSetCustomArchiveData)(HIObjectRef inObject, CFDictionaryRef inCustomData) { return unimplemented; }
-OSStatus (HITextViewCopyBackgroundColor)(HIViewRef inTextView, CGColorRef *outColor) { return unimplemented; }
-OSStatus (HITextViewCreate)(const HIRect *inBoundsRect, OptionBits inOptions, TXNFrameOptions inTXNFrameOptions, HIViewRef *outTextView) { return unimplemented; }
-TXNObject (HITextViewGetTXNObject)(HIViewRef inTextView) { HIToolboxPlaceholder(__func__); }
-OSStatus (HITextViewSetBackgroundColor)(HIViewRef inTextView, CGColorRef inColor) { return unimplemented; }
 OSStatus (HIViewCopyShape)(HIViewRef inView, HIViewPartCode inPart, HIShapeRef *outShape) { return unimplemented; }
 OSStatus (HIViewCreateOffscreenImage)(HIViewRef inView, OptionBits inOptions, HIRect *outFrame, CGImageRef *outImage) { return unimplemented; }
 OSStatus (HIViewDrawCGImage)(CGContextRef inContext, const HIRect *inBounds, CGImageRef inImage) { return unimplemented; }
@@ -111,7 +107,6 @@ OSStatus (HIViewGetThemeTextInfo)(HIViewRef inView, HIViewPartCode inPart, UInt3
 OSStatus (HIViewSetNeedsDisplayInShape)(HIViewRef inView, HIShapeRef inArea, Boolean inNeedsDisplay) { return unimplemented; }
 OSStatus (HIViewSetSubviewsNeedDisplayInShape)(HIViewRef inView, HIShapeRef inArea, Boolean inNeedsDisplay) { return unimplemented; }
 OSStatus (HIViewSetUpTextColor)(HIViewRef inView, CGContextRef inContext) { return unimplemented; }
-OSStatus (HIViewTrackMouseLocation)(HIViewRef inView, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, HIPoint *outWhere, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult) { return unimplemented; }
 OSStatus (HIViewTrackMouseShape)(HIViewRef inView, HIShapeRef inShape, Boolean *ioWasInShape, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult) { return unimplemented; }
 OSStatus (HIWindowCopyAvailablePositioningShape)(CGDirectDisplayID inDisplay, HICoordinateSpace inSpace, HIShapeRef *outShape) { return unimplemented; }
 OSStatus (HIWindowCopyShape)(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, HIShapeRef *outShape) { return unimplemented; }

@@ -102,14 +102,14 @@ public extension ControlModel {
 
     /// Whether the control can be typed into now.
     var takesKeys: Bool {
-        (control.isEditText || control.isEditableClock || control.isListBox || dataBrowser != nil) && isLive
+        (control.isEditText || control.isEditableClock || control.isListBox || dataBrowser != nil || isTextView) && isLive
     }
 
     /// HandleControlKey's work once the key filter let the key by: the part
     /// that took the character, or 0; a list box's keys are its list's. Locked text can be moved through but
     /// not changed, and a single line takes no return.
     func typeKey(_ character: UInt8, in port: Port) -> Int16 {
-        guard takesKeys, !control.isListBox, dataBrowser == nil else { return 0 }
+        guard takesKeys, !control.isListBox, dataBrowser == nil, !isTextView else { return 0 }
         if isClock { return control.typeIntoClock(character) ? control.focusedPart.rawValue : 0 }
         if flag(EditTextTag.locked), !(0x1C ... 0x1F).contains(character) { return 0 }
         if flag(EditTextTag.singleLine), character == 0x0D { return 0 }

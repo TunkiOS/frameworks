@@ -362,6 +362,14 @@ static NMRecPtr notified;
 
 static void NoteNotified(NMRecPtr request) { notified = request; }
 
+/// How often a text view said its text was accepted.
+static int textsAccepted;
+
+static OSStatus NoteAcceptedText(EventHandlerCallRef call, EventRef event, void *data) {
+    textsAccepted++;
+    return 0;
+}
+
 /// The commands a sheet's target was sent, and how many.
 static UInt32 sheetCommand;
 static int sheetCommands;
@@ -5963,6 +5971,129 @@ int main(int argc, char **argv) {
             printf("NMInstall: %d without a type, then %d; early %d, told %d\n", untyped, installed, early, notified == &request);
             failures++;
         }
+    }
+    {
+        // A text view in a scroll view.
+        Rect textContent = { 80, 80, 380, 480 };
+        WindowRef textWindow = NULL;
+        ControlRef textRoot = NULL;
+        HIViewRef textScroll = NULL, textView = NULL, badView = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &textContent, &textWindow);
+        GetRootControl(textWindow, &textRoot);
+        ShowWindow(textWindow);
+        ControlKind textKind = { 0, 0 };
+        OSStatus withOption = HITextViewCreate(NULL, 1, 0, &badView), textMade = HITextViewCreate(NULL, 0, 0, &textView);
+        GetControlKind(textView, &textKind);
+        TXNObject textObject = HITextViewGetTXNObject(textView);
+        if (withOption == noError || textMade != noError || textKind.kind != kControlKindHITextView || HIViewIsVisible(textView)
+            || textObject == NULL || HITextViewGetTXNObject(textRoot) != NULL) {
+            printf("HITextViewCreate: %d, with an option %d\n", (int)textMade, (int)withOption);
+            failures++;
+        }
+        HIScrollViewCreate(kHIScrollViewOptionsVertScroll, &textScroll);
+        HIRect textFrame = { { 10, 20 }, { 200, 100 } }, textBounds = { { 0, 0 }, { 0, 0 } };
+        HIViewSetFrame(textScroll, &textFrame);
+        HIViewAddSubview(textScroll, textView);
+        HIViewAddSubview(textRoot, textScroll);
+        HIViewSetVisible(textView, true);
+        HIViewSetVisible(textScroll, true);
+        // Forty lines, which are more than there is room for.
+        CFMutableStringRef lines = CFStringCreateMutable(NULL, 0);
+        for (int line = 0; line < 40; line++) CFStringAppend(lines, CFSTR("MMMM\r"));
+        OSStatus textSet = SetControlData(textView, 0, kControlEditTextCFStringTag, sizeof lines, &lines);
+        CFRelease(lines);
+        UInt32 characters = 0;
+        GetControlData(textView, 0, kControlEditTextCharCount, sizeof characters, &characters, NULL);
+        HIScrollViewNavigate(textScroll, kHIScrollViewScrollToTop);
+        TXNGetHIRect(textObject, 1, &textBounds);
+        float textTop = textBounds.origin.y;
+        Boolean goesDown = HIScrollViewCanNavigate(textScroll, kHIScrollViewPageDown);
+        HIScrollViewNavigate(textScroll, kHIScrollViewPageDown);
+        TXNGetHIRect(textObject, 1, &textBounds);
+        extern void GetCPixel(short h, short v, RGBColor *color);
+        int darkInside = 0, darkOutside = 0;
+        GrafPtr beforeText = NULL;
+        GetPort(&beforeText);
+        SetPortWindowPort(textWindow);
+        for (short v = 0; v < 200; v++) {
+            for (short h = 0; h < 200; h++) {
+                RGBColor pixel = { 0xFFFF, 0xFFFF, 0xFFFF };
+                GetCPixel(h, v, &pixel);
+                if (pixel.red < 0x4000 && pixel.green < 0x4000) {
+                    if (v >= 20 && v < 120 && h >= 10) darkInside++; else darkOutside++;
+                }
+            }
+        }
+        SetPort(beforeText);
+        if (textSet != noError || characters != 200 || !goesDown || textBounds.origin.y >= textTop || darkInside == 0 || darkOutside != 0) {
+            printf("HITextView: set %d, %d characters, down %d from %g to %g, %d dark pixels inside and %d outside\n", (int)textSet, (int)characters,
+                   goesDown, textTop, textBounds.origin.y, darkInside, darkOutside);
+            failures++;
+        }
+        // Text typed over a selection, which is accepted as the focus goes.
+        const EventTypeSpec acceptedText = { kEventClassTextField, kEventTextAccepted };
+        InstallEventHandler(GetControlEventTarget(textView), NoteAcceptedText, 1, &acceptedText, NULL, NULL);
+        CFStringRef shortText = CFSTR("one two"), inserted = CFSTR("six"), textNow = NULL;
+        SetControlData(textView, 0, kControlEditTextCFStringTag, sizeof shortText, &shortText);
+        ControlEditTextSelectionRec chosenText = { 0, 3 }, selectionNow = { -1, -1 };
+        SetControlData(textView, 0, kControlEditTextSelectionTag, sizeof chosenText, &chosenText);
+        OSErr textInserted = SetControlData(textView, 0, kControlEditTextInsertCFStringRefTag, sizeof inserted, &inserted);
+        OSErr textFocused = SetKeyboardFocus(textWindow, textView, kControlEditTextPart);
+        ControlPartCode typedPart = HandleControlKey(textView, 0, '!', 0), commandPart = HandleControlKey(textView, 0, 'a', cmdKey);
+        GetControlData(textView, 0, kControlEditTextSelectionTag, sizeof selectionNow, &selectionNow, NULL);
+        textNow = HIViewCopyText(textView);
+        int acceptedBefore = textsAccepted;
+        ClearKeyboardFocus(textWindow);
+        if (textInserted != 0 || textFocused != 0 || typedPart != kControlEditTextPart || commandPart != 0 || textNow == NULL
+            || CFStringCompare(textNow, CFSTR("six! two"), 0) != 0 || selectionNow.selStart != 4 || selectionNow.selEnd != 4
+            || acceptedBefore != 0 || textsAccepted != 1) {
+            printf("HITextView: inserted %d, focus %d, parts %d and %d, selection %d to %d, accepted %d then %d, %ld long\n", textInserted, textFocused,
+                   typedPart, commandPart, selectionNow.selStart, selectionNow.selEnd, acceptedBefore, textsAccepted,
+                   textNow ? (long)CFStringGetLength(textNow) : -1L);
+            failures++;
+        }
+        if (textNow) CFRelease(textNow);
+        // Any object stands in for a color: there are no CGColors here.
+        CGColorRef color = (CGColorRef)CFStringCreateMutable(NULL, 0), colorNow = NULL, noColor = color;
+        OSStatus colorSet = HITextViewSetBackgroundColor(textView, color);
+        HITextViewCopyBackgroundColor(textView, &colorNow);
+        HITextViewSetBackgroundColor(textView, NULL);
+        HITextViewCopyBackgroundColor(textView, &noColor);
+        if (colorSet != noError || colorNow != color || noColor != NULL || HITextViewSetBackgroundColor(textRoot, NULL) == noError) {
+            printf("HITextViewSetBackgroundColor: %d\n", (int)colorSet);
+            failures++;
+        }
+        CFRelease(color);
+        if (colorNow) CFRelease(colorNow);
+        // Where the mouse button came up in a view, and an event of the program's.
+        const EventTypeSpec mouseKinds[] = { { kEventClassMouse, kEventMouseDown }, { kEventClassMouse, kEventMouseUp }, { kEventClassMouse, kEventMouseMoved },
+                                             { kEventClassMouse, kEventMouseDragged }, { kEventClassKeyboard, kEventRawKeyModifiersChanged } };
+        FlushEventsMatchingListFromQueue(GetMainEventQueue(), 5, mouseKinds);
+        EventRef released = NULL, own = NULL, ended = NULL;
+        const HIPoint releasedAt = { 80 + 10 + 7, 80 + 20 + 9 };
+        CreateEvent(NULL, kEventClassMouse, kEventMouseUp, 0, 0, &released);
+        SetEventParameter(released, kEventParamMouseLocation, typeHIPoint, sizeof releasedAt, &releasedAt);
+        PostEventToQueue(GetMainEventQueue(), released, kEventPriorityStandard);
+        HIPoint releasedIn = { -1, -1 };
+        MouseTrackingResult released2 = 0, ownResult = 0, late = 0;
+        OSStatus tracked = HIViewTrackMouseLocation(textScroll, 0, 1, 0, NULL, &releasedIn, NULL, &ended, &released2);
+        Boolean gaveEvent = ended != NULL && GetEventKind(ended) == kEventMouseUp;
+        if (ended) ReleaseEvent(ended);
+        ReleaseEvent(released);
+        EventTypeSpec ownKind = { 'Load', 7 };
+        CreateEvent(NULL, 'Load', 7, 0, 0, &own);
+        PostEventToQueue(GetMainEventQueue(), own, kEventPriorityStandard);
+        ReleaseEvent(own);
+        HIViewTrackMouseLocation(textScroll, 0, 1, 1, &ownKind, &textFrame.origin, NULL, NULL, &ownResult);
+        ended = (EventRef)textWindow;
+        HIViewTrackMouseLocation(textScroll, 0, 0, 0, NULL, &textFrame.origin, NULL, &ended, &late);
+        if (tracked != noError || released2 != kMouseTrackingMouseUp || !gaveEvent || releasedIn.x != 7 || releasedIn.y != 9
+            || ownResult != kMouseTrackingClientEvent || late != kMouseTrackingTimedOut || ended != NULL
+            || HIViewTrackMouseLocation(NULL, 0, 0, 0, NULL, &releasedIn, NULL, NULL, &late) != -30599) {
+            printf("HIViewTrackMouseLocation: %d, %d at %g, %g; then %d and %d\n", (int)tracked, released2, releasedIn.x, releasedIn.y, ownResult, late);
+            failures++;
+        }
+        DisposeWindow(textWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");

@@ -37,21 +37,24 @@ private struct Tracked {
     var point: GraphiteCore.Point
     var modifiers: UInt32
     var type: GraphiteEvents.EventType?
+    var event: EventReference?
 }
 
-/// Waits for one of the mouse tracking events. A mouse-up stays in the
-/// queue when asked; nil when the event loop quits.
-private func track(timeout: Double, leaveMouseUp: Bool) -> Tracked? {
+/// Waits for one of the mouse tracking events, or of others asked for. A
+/// mouse-up stays in the queue when asked; nil when the event loop quits.
+private func track(timeout: Double, leaveMouseUp: Bool, others: Set<GraphiteEvents.EventType> = [],
+                   includingWheel: Bool = false) -> Tracked? {
     let loop = HIToolboxPrivate.EventLoop.main
-    switch loop.receive(matching: MouseWaiting.eventTypes, timeout: timeout, pull: false) {
+    let types = MouseWaiting.eventTypes.union(others).union(includingWheel ? MouseWaiting.wheelTypes : [])
+    switch loop.receive(matching: types, timeout: timeout, pull: false) {
     case .event(let reference):
         let event = reference.event
         if !(leaveMouseUp && event.type == MouseWaiting.mouseUp) {
             _ = loop.receive(matching: [event.type], timeout: 0, pull: true)
         }
-        return Tracked(result: MouseWaiting.result(of: event.type) ?? MouseWaiting.timedOut,
+        return Tracked(result: MouseWaiting.result(of: event.type, includingWheel: includingWheel),
                        point: MouseFollowing.location(of: event) ?? mouseNow,
-                       modifiers: MouseWaiting.modifiers(of: event) ?? Hardware.modifiers, type: event.type)
+                       modifiers: MouseWaiting.modifiers(of: event) ?? Hardware.modifiers, type: event.type, event: reference)
     case .timedOut:
         return Tracked(result: MouseWaiting.timedOut, point: mouseNow, modifiers: Hardware.modifiers, type: nil)
     case .quit:
@@ -104,5 +107,37 @@ public func trackMouseRegion(_ port: UnsafeMutableRawPointer?, _ region: RgnHand
         }
         return noError
     }
+}
+
+/// HIViewTrackMouseLocation: TrackMouseLocationWithOptions for a view, whose
+/// own coordinates the place is in. Option bit 3 ends the wait at the scroll
+/// wheel too, as any event the program lists does.
+@c(HIViewTrackMouseLocation)
+public func trackMouseInView(_ view: OpaquePointer?, _ options: UInt32, _ timeout: Double, _ count: UInt,
+                             _ list: UnsafeMutablePointer<EventTypeSpec>?, _ output: UnsafeMutablePointer<HIPoint>?,
+                             _ modifiers: UnsafeMutablePointer<UInt32>?, _ event: UnsafeMutablePointer<OpaquePointer?>?,
+                             _ result: UnsafeMutablePointer<UInt16>?) -> Int32 {
+    guard let found = controlModel(view) else { return ViewStatus.noView }
+    guard let result, count == 0 || list != nil, !timeout.isNaN else { return parameterError }
+    let others = UnsafeBufferPointer(start: list, count: list == nil ? 0 : Int(count)).map {
+        GraphiteEvents.EventType(eventClass: GraphiteCore.FourCharCode(rawValue: $0.eventClass), kind: $0.eventKind)
+    }
+    event?.pointee = nil
+    guard let tracked = track(timeout: timeout, leaveMouseUp: options & 1 != 0, others: Set(others), includingWheel: options & 1 << 3 != 0)
+    else { return eventLoopQuit }
+    placeViews(ofWindow: found.window)
+    if let owner = windowModel(OpaquePointer(bitPattern: found.window)) {
+        let origin = owner.window.uncollapsedContentBounds
+        let corner = ControlRegistry.shared.contentPoint(.zero, of: found)
+        output?.pointee.x = .init(Int(tracked.point.h) - Int(origin.left) - Int(corner.h))
+        output?.pointee.y = .init(Int(tracked.point.v) - Int(origin.top) - Int(corner.v))
+    } else {
+        output?.pointee.x = .init(Int(tracked.point.h))
+        output?.pointee.y = .init(Int(tracked.point.v))
+    }
+    modifiers?.pointee = tracked.modifiers
+    if let ending = tracked.event { event?.pointee = owned(ending) }
+    result.pointee = tracked.result
+    return noError
 }
 #endif

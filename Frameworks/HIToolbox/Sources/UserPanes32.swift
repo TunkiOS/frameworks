@@ -74,7 +74,8 @@ func tellPanes(activating: Bool, _ model: ControlModel) {
 }
 
 /// IdleControls: the panes that want idle time get it, a live clock that
-/// shows an older time is drawn again, and text that scrolls itself moves.
+/// shows an older time is drawn again, text that scrolls itself moves, and a
+/// text view's caret blinks.
 @c(IdleControls)
 public func idleControls(_ window: OpaquePointer?) {
     guard let owner = windowModel(window) else { return }
@@ -82,6 +83,7 @@ public func idleControls(_ window: OpaquePointer?) {
         guard controlModel(at: pane.address) === pane else { continue }
         if pane.clockFaceChanged() { redrawControl(pane) }
         idleScrollingText(pane)
+        idleTextView(pane)
         if let custom = pane.custom, custom.supports(ControlFeature.idle) { custom.tell(ControlDefinitionMessage.idle) }
         guard let address = procedure(.idle, of: pane) else { continue }
         let call = unsafeBitCast(address, to: IdleProcedure.self)

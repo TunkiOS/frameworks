@@ -1564,6 +1564,9 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
     case .fixed(let fixed):
         guard size == fixed, let data else { return Int16(ControlDataTag.sizeMismatch) }
         let bytes = Array(UnsafeRawBufferPointer(start: data, count: size))
+        #if !canImport(Darwin) && !_pointerBitWidth(_64)
+        if found.isTextView { return setTextViewData(bytes, for: tag, of: found) }
+        #endif
         if !found.setFontStyleData(bytes, for: tag), !found.setEditTextData(bytes, for: tag), !found.setClockData(bytes, for: tag),
            !found.setComboBoxData(bytes, for: tag), !found.setDataBrowserData(bytes, for: tag),
            !found.setScrollingTextData(bytes, for: tag) { found.settings[tag] = bytes }
@@ -1585,6 +1588,9 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
     case .pointer:
         guard size == MemoryLayout<UInt>.size, let data else { return Int16(ControlDataTag.sizeMismatch) }
         let value = data.loadUnaligned(as: UInt.self)
+        #if !canImport(Darwin) && !_pointerBitWidth(_64)
+        if found.isTextView { return setTextViewText(string(UnsafeRawPointer(bitPattern: value)), for: tag, of: found) }
+        #endif
         if tag == ControlDataTag.cfString {
             guard let text = string(UnsafeRawPointer(bitPattern: value)) else { return Int16(parameterError) }
             found.control.text = Array(text.map { MacRoman.encode(String($0)) ?? [UInt8(ascii: "?")] }.joined())
@@ -1615,6 +1621,9 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
 
 /// The bytes GetControlData answers for a tag, or its result code.
 private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], ToolboxStatus> {
+    #if !canImport(Darwin) && !_pointerBitWidth(_64)
+    if let bytes = textViewData(for: tag, of: found) { return .success(bytes) }
+    #endif
     switch ControlDataTag.shape(of: tag, for: found.control.kind) {
     case .unsupported:
         return .failure(ToolboxStatus(ControlDataTag.notSupported))
