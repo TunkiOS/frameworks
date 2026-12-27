@@ -582,6 +582,29 @@ static void BrowserNotice(ControlRef browser, DataBrowserItemID item, DataBrowse
     }
 }
 static void BrowserSum(DataBrowserItemID item, DataBrowserItemState state, void *sum) { (void)state; *(unsigned long *)sum += item; }
+// A custom column of a data browser, and what its procedures were told.
+static int customDraws, customHits, customTracks;
+static short customWidth;
+static DataBrowserTrackingResult customAnswer = kDataBrowserStopTracking;
+static void CustomDraw(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID property, DataBrowserItemState state,
+                       const Rect *place, SInt16 depth, Boolean isColor) {
+    extern void PaintRect(const Rect *r);
+    (void)browser; (void)item; (void)property; (void)state; (void)depth; (void)isColor;
+    customDraws++;
+    customWidth = place->right - place->left;
+    PaintRect(place);
+}
+static Boolean CustomHit(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID property, const Rect *place, const Rect *mouse) {
+    (void)browser; (void)item; (void)property;
+    if (mouse->top == mouse->bottom && mouse->left >= place->left && mouse->left < place->right) customHits++;
+    return true;
+}
+static DataBrowserTrackingResult CustomTrack(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID property, const Rect *place,
+                                             Point start, EventModifiers modifiers) {
+    (void)browser; (void)property; (void)place; (void)start; (void)modifiers;
+    customTracks += (int)item;
+    return customAnswer;
+}
 static void PaneIdle(ControlRef control) { (void)control; paneIdles++; }
 static void PaneActivate(ControlRef control, Boolean activating) {
     // The control hasn't changed yet.
@@ -5489,6 +5512,106 @@ int main(int argc, char **argv) {
         if (arranged) CFRelease(arranged);
         DisposeHandle(found);
         DisposeWindow(browserWindow);
+    }
+    // A data browser drawn, clicked and typed into. Its frame is a pixel, its
+    // header 17 high and each row 22.
+    {
+        extern void GetCPixel(short h, short v, RGBColor *color);
+        Rect clickContent = { 60, 60, 260, 360 }, clickBounds = { 10, 10, 150, 227 };
+        WindowRef clickWindow = NULL;
+        ControlRef clicked = NULL, clickRoot = NULL;
+        DataBrowserCallbacks clickCallbacks;
+        DataBrowserCustomCallbacks customCallbacks;
+        DataBrowserListViewColumnDesc clickColumn;
+        DataBrowserItemID clickItems[] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+        DataBrowserSortOrder clickOrder = 0;
+        ItemCount clickCount = 0;
+        DataBrowserItemState clickState = 0;
+        UInt32 scrolledTop = 0, scrolledLeft = 0;
+        RGBColor painted = { 1, 1, 1 }, beside = { 0, 0, 0 };
+        CreateNewWindow(kDocumentWindowClass, 0, &clickContent, &clickWindow);
+        CreateRootControl(clickWindow, &clickRoot);
+        ShowWindow(clickWindow);
+        CreateDataBrowserControl(clickWindow, &clickBounds, kDataBrowserListView, &clicked);
+        clickCallbacks.version = kDataBrowserLatestCallbacks;
+        InitDataBrowserCallbacks(&clickCallbacks);
+        clickCallbacks.u.v1.itemDataCallback = BrowserData;
+        clickCallbacks.u.v1.itemCompareCallback = BrowserCompare;
+        SetDataBrowserCallbacks(clicked, &clickCallbacks);
+        customCallbacks.version = kDataBrowserLatestCustomCallbacks;
+        InitDataBrowserCustomCallbacks(&customCallbacks);
+        customCallbacks.u.v1.drawItemCallback = CustomDraw;
+        customCallbacks.u.v1.hitTestCallback = CustomHit;
+        customCallbacks.u.v1.trackingCallback = CustomTrack;
+        SetDataBrowserCustomCallbacks(clicked, &customCallbacks);
+        memset(&clickColumn, 0, sizeof clickColumn);
+        clickColumn.propertyDesc.propertyID = 'name';
+        clickColumn.propertyDesc.propertyType = kDataBrowserTextType;
+        clickColumn.propertyDesc.propertyFlags = kDataBrowserListViewDefaultColumnFlags;
+        clickColumn.headerBtnDesc.version = kDataBrowserListViewLatestHeaderDesc;
+        clickColumn.headerBtnDesc.minimumWidth = 100;
+        clickColumn.headerBtnDesc.maximumWidth = 100;
+        clickColumn.headerBtnDesc.initialOrder = kDataBrowserOrderIncreasing;
+        AddDataBrowserListViewColumn(clicked, &clickColumn, kDataBrowserListViewAppendColumn);
+        clickColumn.propertyDesc.propertyID = 'cust';
+        clickColumn.propertyDesc.propertyType = kDataBrowserCustomType;
+        clickColumn.headerBtnDesc.minimumWidth = 50;
+        clickColumn.headerBtnDesc.maximumWidth = 50;
+        AddDataBrowserListViewColumn(clicked, &clickColumn, kDataBrowserListViewAppendColumn);
+        SetDataBrowserListViewDisclosureColumn(clicked, 'name', false);
+        AddDataBrowserItems(clicked, kDataBrowserNoItem, 8, clickItems, kDataBrowserItemNoProperty);
+
+        SetPortWindowPort(clickWindow);
+        Draw1Control(clicked);
+        GetCPixel(130, 40, &painted);
+        GetCPixel(165, 40, &beside);
+        // Four rows and part of a fifth are seen: 106 pixels.
+        if (customDraws != 5 || customWidth != 38 || painted.red != 0 || beside.red != 0xFFFF) {
+            printf("Draw1Control: %d custom items drawn, %d wide; %x, %x\n", customDraws, customWidth, painted.red, beside.red);
+            failures++;
+        }
+
+        Point onSecond = { 61, 80 }, onTriangle = { 61, 21 }, onCustom = { 40, 130 }, onHeader = { 18, 50 }, onDownArrow = { 126, 218 };
+        ControlPartCode firstPart = HandleControlClick(clicked, onSecond, 0, NULL);
+        Boolean choseSecond = IsDataBrowserItemSelected(clicked, 2);
+        ControlRef foundBrowser = NULL;
+        ControlPartCode foundPart = FindControl(onSecond, clickWindow, &foundBrowser);
+        if (firstPart != kControlDataBrowserPart || !choseSecond || foundPart != kControlDataBrowserPart || foundBrowser != clicked) {
+            printf("HandleControlClick: part %d of a data browser, found %d, selected %d\n", firstPart, foundPart, choseSecond);
+            failures++;
+        }
+        HandleControlClick(clicked, onCustom, 0, NULL);
+        Boolean stoppedClick = !IsDataBrowserItemSelected(clicked, 1);
+        customAnswer = kDataBrowserContentHit;
+        HandleControlClick(clicked, onCustom, 0, NULL);
+        if (!stoppedClick || customHits != 2 || customTracks != 2 || !IsDataBrowserItemSelected(clicked, 1)) {
+            printf("DataBrowserTrackingUPP: %d hit tests, %d tracked\n", customHits, customTracks);
+            failures++;
+        }
+        HandleControlClick(clicked, onTriangle, 0, NULL);
+        GetDataBrowserItemState(clicked, 2, &clickState);
+        HandleControlClick(clicked, onHeader, 0, NULL);
+        HandleControlClick(clicked, onHeader, 0, NULL);
+        GetDataBrowserSortOrder(clicked, &clickOrder);
+        if (!(clickState & kDataBrowserContainerIsOpen) || clickOrder != kDataBrowserOrderDecreasing) {
+            printf("HandleControlClick: a triangle gave state %d, a header order %d\n", (int)clickState, clickOrder);
+            failures++;
+        }
+
+        // The vertical bar's lower arrow, above the horizontal bar.
+        ControlPartCode barPart = HandleControlClick(clicked, onDownArrow, 0, NULL);
+        GetDataBrowserScrollPosition(clicked, &scrolledTop, &scrolledLeft);
+        SetDataBrowserScrollPosition(clicked, 0, 0);
+        SetDataBrowserSelectedItems(clicked, 1, clickItems, kDataBrowserItemsAssign);
+        // The order is decreasing now, so 2 is above 1.
+        ControlPartCode keyPart = HandleControlKey(clicked, 0, 0x1E, 0);
+        GetDataBrowserItemCount(clicked, kDataBrowserNoItem, true, kDataBrowserItemIsSelected, &clickCount);
+        if (barPart != kControlDataBrowserPart || scrolledTop == 0 || keyPart != kControlDataBrowserPart || clickCount != 1
+            || !IsDataBrowserItemSelected(clicked, 2) || HandleControlKey(clicked, 0, 'x', 0) != 0) {
+            printf("HandleControlKey: %d; bar %d scrolled to %d; %d selected\n", keyPart, barPart, (int)scrolledTop, (int)clickCount);
+            failures++;
+        }
+        DisposeWindow(clickWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
