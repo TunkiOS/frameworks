@@ -86,14 +86,18 @@ public final class CustomControl {
 
     /// The variation code the function is given.
     public var variation: Int16
+    /// The features of a view of the program's class, which gets the messages
+    /// as events; nil for a definition function.
+    public internal(set) var viewFeatures: UInt32?
     private let send: (CustomControl, Int16, Int) -> Int
     private var isDisposed = false
     /// Whether the definition is still told anything.
     private var isLive = true
 
     /// `send` calls the function with a message and its parameter.
-    public init(variation: Int16 = 0, send: @escaping (CustomControl, Int16, Int) -> Int) {
+    public init(variation: Int16 = 0, viewFeatures: UInt32? = nil, send: @escaping (CustomControl, Int16, Int) -> Int) {
         self.variation = variation
+        self.viewFeatures = viewFeatures
         self.send = send
     }
 
@@ -104,6 +108,7 @@ public final class CustomControl {
     /// The features the definition says it has; nil for one that knows the
     /// classic messages only.
     public var features: UInt32? {
+        if let viewFeatures { return viewFeatures | CustomViewFeatures.answered }
         guard Int32(truncatingIfNeeded: tell(ControlDefinitionMessage.testNewMessages)) == ControlDefinitionMessage.supportsNewMessages
         else { return nil }
         return UInt32(truncatingIfNeeded: tell(ControlDefinitionMessage.getFeatures))
