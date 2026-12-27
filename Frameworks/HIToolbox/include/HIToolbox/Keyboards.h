@@ -135,6 +135,9 @@ extern OSStatus KLSetCurrentKeyboardLayout(KeyboardLayoutRef iKeyboardLayout);
 /// a number in the pointer's place.
 extern OSStatus KLGetKeyboardLayoutProperty(KeyboardLayoutRef iKeyboardLayout, KeyboardLayoutPropertyTag iPropertyTag, const void **oValue);
 
+/// Changes the keyboard script; there is one, so it does nothing.
+extern void KeyScript(short code);
+
 #endif /* !__LP64__ */
 
 #ifdef __cplusplus
