@@ -153,6 +153,15 @@ private func noContextError() -> NSError {
 extension UIGraphicsRenderer {
     @nonobjc final let rendererRecord = RendererRecord()
 
+    /// A renderer of a rectangle of no size in the default format.
+    ///
+    /// QUIRK: the SDK gives a renderer no such initializer, and one made with
+    /// it works; observed on Mac Catalyst 27.0, pinned by runNewRendererTests.
+    @objc override init() {
+        super.init()
+        rendererRecord.format = UIGraphicsRendererFormat.default()
+    }
+
     /// A renderer of a rectangle in the default format.
     @objc(initWithBounds:) convenience init(bounds: CGRect) {
         self.init(bounds: bounds, format: UIGraphicsRendererFormat.default())
@@ -198,6 +207,11 @@ extension UIGraphicsRenderer {
 
 @objc @implementation
 extension UIGraphicsImageRenderer {
+    /// A renderer of an image of no size in the default image format.
+    @objc override init() {
+        super.init(bounds: .zero, format: UIGraphicsImageRendererFormat.default())
+    }
+
     /// A renderer of a size at the default format.
     @objc(initWithSize:) convenience init(size: CGSize) {
         self.init(bounds: CGRect(origin: .zero, size: size), format: UIGraphicsImageRendererFormat.default())
