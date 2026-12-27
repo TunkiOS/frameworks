@@ -661,6 +661,8 @@ extern void MoveTo(short h, short v);
 extern void DrawText(const void *textBuf, short firstByte, short byteCount);
 /// Sets the current port's clipping region to a rectangle.
 extern void ClipRect(const Rect *r);
+/// Moves the origin of the current port's coordinates.
+extern void SetOrigin(short h, short v);
 /// Copies the current port's clipping region.
 extern void GetClip(RgnHandle rgn);
 /// Sets the current port's clipping region to a copy of a region.
