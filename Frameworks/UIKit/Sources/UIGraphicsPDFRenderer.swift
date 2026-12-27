@@ -133,6 +133,11 @@ extension UIGraphicsPDFRendererContext {
 
 @objc @implementation
 extension UIGraphicsPDFRenderer {
+    /// A renderer of US Letter pages in the default PDF format, whose bounds are empty.
+    @objc override init() {
+        super.init(bounds: .zero, format: UIGraphicsPDFRendererFormat.default())
+    }
+
     /// A renderer of pages of the bounds; empty bounds give US Letter pages.
     @objc(initWithBounds:format:) override init(bounds: CGRect, format: UIGraphicsRendererFormat) {
         let own = (format as? UIGraphicsPDFRendererFormat) ?? UIGraphicsPDFRendererFormat.default()
