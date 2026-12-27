@@ -12,6 +12,11 @@ extension UICollisionBehavior {
         behaviorRecord.items = items
     }
 
+    /// Makes a behaviour with no items.
+    @objc override convenience init() {
+        self.init(items: [])
+    }
+
     /// Adds an item once.
     @objc(addItem:) func addItem(_ item: any UIDynamicItem) { addListedItem(item) }
     /// Takes an item out.
@@ -48,7 +53,7 @@ extension UICollisionBehavior {
         let path = UIBezierPath()
         path.move(to: p1)
         path.addLine(to: p2)
-        collisionRecord.setBoundary(identifier, path)
+        collisionRecord.setBoundary(identifier, path, ends: [NSValue(cgPoint: p1), NSValue(cgPoint: p2)])
         changed()
     }
 
@@ -77,6 +82,24 @@ extension UICollisionBehavior {
 
     /// The object told of contacts.
     @objc weak var collisionDelegate: (any UICollisionBehaviorDelegate)?
+
+    /// QUIRK: the mode, the boundaries and the items follow the brackets, a
+    /// boundary along a line as its two ends and any other as its path;
+    /// observed on Mac Catalyst 27.0, pinned by runMadeDynamicsTests.
+    @objc public override var description: String {
+        let mode = collisionRecord.mode == .items ? "Items" : collisionRecord.mode == .boundaries ? "Boundaries" : "All"
+        let boundaries: String
+        if collisionRecord.referenceInsets != nil {
+            boundaries = "Reference Bounds"
+        } else if collisionRecord.boundaries.isEmpty {
+            boundaries = "(null)"
+        } else {
+            let paths = NSMutableDictionary()
+            for boundary in collisionRecord.boundaries { paths.setObject(boundary.ends ?? boundary.path as Any, forKey: boundary.identifier) }
+            boundaries = paths.description
+        }
+        return "\(namedAddress) (\(mode)) (\(boundaries)) \(itemsText)"
+    }
 
     /// The rule for one step, with the reference bounds given.
     @nonobjc final func collision(_ index: (any UIDynamicItem) -> Int, referenceBounds: CGRect?) -> DynamicsCollision {
@@ -128,18 +151,19 @@ extension UICollisionBehavior {
 final class CollisionRecord {
     var mode = UICollisionBehavior.Mode.everything
     var referenceInsets: UIEdgeInsets?
-    var boundaries: [(identifier: any NSCopying, path: UIBezierPath)] = []
+    /// The boundaries, with the ends of those given as a line.
+    var boundaries: [(identifier: any NSCopying, path: UIBezierPath, ends: [NSValue]?)] = []
     var contacts: Set<DynamicsContactKey> = []
 
     static func same(_ a: any NSCopying, _ b: any NSCopying) -> Bool {
         (a as AnyObject).isEqual(b as AnyObject)
     }
 
-    func setBoundary(_ identifier: any NSCopying, _ path: UIBezierPath) {
+    func setBoundary(_ identifier: any NSCopying, _ path: UIBezierPath, ends: [NSValue]? = nil) {
         if let at = boundaries.firstIndex(where: { CollisionRecord.same($0.identifier, identifier) }) {
-            boundaries[at].path = path
+            (boundaries[at].path, boundaries[at].ends) = (path, ends)
         } else {
-            boundaries.append(((identifier.copy(with: nil) as? any NSCopying) ?? identifier, path))
+            boundaries.append(((identifier.copy(with: nil) as? any NSCopying) ?? identifier, path, ends))
         }
     }
 
