@@ -119,7 +119,9 @@ public final class ControlModel {
 
     /// A scroll bar's view size, as CreateScrollBarControl and
     /// SetControlViewSize give it.
-    public var viewSize: Int32 = 0
+    public var viewSize: Int32 = 0 {
+        didSet { if viewSize != oldValue { control.changeHandler?(control, .value) } }
+    }
 
     public init(address: UInt, window: UInt, control: Control, procID: Int16? = nil) {
         self.address = address
@@ -269,6 +271,12 @@ public final class ControlRegistry {
     /// Called when a scroll view has another size or another view in it.
     public var scrollViewChanged: ((ControlModel) -> Void)?
 
+    /// Sends a control's handlers an event about it. Set once by the C
+    /// interface.
+    public var sendEvent: ((ControlModel, CarbonEvent) -> Void)?
+    /// The events to send when what is being done is done.
+    var delayedEvents: [(model: ControlModel, event: CarbonEvent)]?
+
     /// The list of a window's controls, made when first asked for.
     public func list(of window: UInt) -> ControlList {
         if let list = lists[window] { return list }
@@ -304,6 +312,7 @@ public final class ControlRegistry {
     private func register(_ model: ControlModel) {
         models[model.address] = model
         addresses[ObjectIdentifier(model.control)] = model.address
+        observe(model)
     }
 
     /// CreateRootControl's work, for a control object already made at
@@ -582,6 +591,7 @@ public extension ControlModel {
     /// view, and get region (1 << 17) for all.
     /// A control of the program's definition has the features that says.
     var features: UInt32 {
+        if let declared = custom?.viewFeatures { return declared | viewFeatures.rawValue }
         if let custom { return custom.features ?? 0 }
         var bits: UInt32 = 1 << 17 | paneFeatures
         if control.supportsEmbedding { bits |= 1 << 1 }
