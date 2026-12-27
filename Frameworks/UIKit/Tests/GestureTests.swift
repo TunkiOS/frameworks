@@ -27,7 +27,6 @@ func name(_ state: UIGestureRecognizer.State) -> String {
 
 final class TouchLog: UIView {
     override init(frame: CGRect) { super.init(frame: frame) }
-    override init() { super.init() }
     required init?(coder: NSCoder) { fatalError("archives are not read") }
     var log: [String] = []
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { log.append("began") }
