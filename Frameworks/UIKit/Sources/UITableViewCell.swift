@@ -47,16 +47,11 @@ extension UITableViewCell {
         setUpCell()
     }
 
-    /// Makes a default cell with no reuse identifier, at a frame.
-    @objc(initWithFrame:) override init(frame: CGRect) {
-        super.init(frame: frame)
-        setUpCell()
-    }
-
-    /// Makes a default cell with no reuse identifier, 320 by 44 points.
-    @objc override init() {
-        super.init(frame: CGRect(x: 0, y: 0, width: 320, height: TableMetrics.rowHeight))
-        setUpCell()
+    /// Makes a default cell with no reuse identifier, 320 by 44 points whatever the frame.
+    /// QUIRK: the frame is not used, since a table places its cells; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeViewTests.
+    @objc(initWithFrame:) override convenience init(frame: CGRect) {
+        self.init(style: .default, reuseIdentifier: nil)
     }
 
     // MARK: Views
