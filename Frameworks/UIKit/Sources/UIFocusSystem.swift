@@ -12,6 +12,11 @@ extension UIFocusSystem {
         super.init()
     }
 
+    /// Raises: a focus system belongs to a scene.
+    @objc override init() {
+        refuseInit(Self.self, "Ask a window scene for its focusSystem, or UIFocusSystem.focusSystem(for:).")
+    }
+
     @nonobjc final weak var focused: (any UIFocusItem)?
     /// The item that held focus last in each focus group.
     @nonobjc final var latestInGroup: [String: WeakFocusItem] = [:]
@@ -137,6 +142,19 @@ extension UIFocusUpdateContext {
     @nonobjc final weak var next: (any UIFocusItem)?
     @nonobjc final var heading = UIFocusHeading()
 
+    /// Raises: only a move of focus has a context.
+    @objc override init() {
+        refuseInit(Self.self, "UIKit makes the context as focus moves, and hands it to shouldUpdateFocus(in:) and didUpdateFocus(in:with:).")
+    }
+
+    /// A context of no move yet.
+    @objc(_compatInitContext) private init(unmade: Void) {
+        super.init()
+    }
+
+    /// A context of the class, for UIKit to fill in.
+    @nonobjc final class func blank() -> Self { made(self, by: #selector(UIFocusUpdateContext.init(unmade:))) }
+
     /// The item that held focus.
     @objc weak var previouslyFocusedItem: (any UIFocusItem)? { previous }
     /// The item that is to hold focus.
@@ -203,13 +221,20 @@ extension UIFocusMovementHint {
         super.init()
     }
 
+    /// A hint of no direction.
+    @objc override init() {
+        super.init()
+    }
+
     /// The direction and nearness of the move.
     @objc var movementDirection: CGVector { direction }
 
     /// A slight perspective, so that the tilt shows.
+    ///
+    /// QUIRK: that of a viewer 900 points away; observed on Mac Catalyst 27.0, pinned by runMadePointerTests.
     @objc var perspectiveTransform: CATransform3D {
         var transform = CATransform3DIdentity
-        transform.m34 = -1.0 / 1000
+        transform.m34 = -1.0 / 900
         return transform
     }
 
@@ -228,8 +253,9 @@ extension UIFocusMovementHint {
         return CATransform3DTranslate(transform, translation.dx, translation.dy, 0)
     }
 
-    /// A hint is never changed, so it is its own copy.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
+    /// QUIRK: a copy is another hint of the same direction, and not equal to this one; observed on Mac Catalyst 27.0,
+    /// pinned by runMadePointerTests.
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { UIFocusMovementHint(compatMovementDirection: direction) }
 }
 
 @objc @implementation
