@@ -131,6 +131,11 @@ private func respond(_ model: WindowModel, _ target: EventDispatchTarget, _ refe
             _ = target.sendThroughChain(windowEvent(event.type == WindowClick.collapse ? WindowClick.collapsed : WindowClick.expanded, model))
         }
         return .handled
+    case WindowClick.getDockTileMenu:
+        guard model.settings.dockTileMenu != 0 else { return .notHandled }
+        // kEventParamMenuRef and typeMenuRef.
+        reference.event.setParameter("menu", type: "menu", bytes: bytes(of: model.settings.dockTileMenu))
+        return .handled
     case WindowClick.toolbarSwitch:
         return perform(ToolbarCommand(clickWithModifiers: modifiers(of: event)), on: model) ? .handled : .notHandled
     case CommandEvent.process:
