@@ -1356,6 +1356,20 @@ extern OSStatus HIMenuCopyParents(MenuRef inMenu, CFArrayRef *outParents);
 
 #pragma pack(pop)
 
+#if !__LP64__
+/// Sets the font of an item, or with item 0 of the whole menu; NULL for the usual one. The menu retains it.
+extern OSStatus HIMenuSetFont(MenuRef inMenu, MenuItemIndex inItem, CTFontRef inFont);
+
+/// Gives the font set for an item, or with item 0 for the menu, which the caller releases, or NULL.
+extern OSStatus HIMenuCopyFont(MenuRef inMenu, MenuItemIndex inItem, CTFontRef *outFont);
+
+/// Sets an item's attributed text, kept beside its plain text; NULL for none.
+extern OSStatus HIMenuSetAttributedItemText(MenuRef inMenu, MenuItemIndex inItem, CFAttributedStringRef inText);
+
+/// Gives an item's attributed text, which the caller releases, or NULL.
+extern OSStatus HIMenuCopyAttributedItemText(MenuRef inMenu, MenuItemIndex inItem, CFAttributedStringRef *outText);
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif
