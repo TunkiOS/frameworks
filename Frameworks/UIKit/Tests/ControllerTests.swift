@@ -140,7 +140,8 @@ func runControllerTests() {
     host.present(modal, animated: true) { completed = true }
     check(host.presentedViewController === modal && modal.presentingViewController === host, "the presented and presenting controllers")
     check(completed, "the completion runs right away")
-    check(modal.view.superview === window && modal.view.frame == window.bounds, "the presented view is over the window")
+    check(modal.view.window === window && modal.presentationController?.containerView?.superview === window && modal.view.superview !== window,
+          "the presented view is in the presentation's container, over the window (system)")
     check(modal.log == ["loadView", "didLoad", "willAppear true", "didAppear"], "the presented controller appears")
     check(host.log.isEmpty && host.isViewAppeared, "an automatic (sheet-like) presentation leaves the presenter on screen")
     check(!modal.isBeingPresented, "the presentation is over")
