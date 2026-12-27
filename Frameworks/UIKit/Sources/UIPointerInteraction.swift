@@ -20,6 +20,11 @@ extension UIPointerRegion {
         super.init()
     }
 
+    /// An empty region with no identifier.
+    @objc override init() {
+        super.init()
+    }
+
     /// A region of the rectangle with the identifier.
     @objc(regionWithRect:identifier:) class func _compatRegion(rect: CGRect, identifier: (any NSObjectProtocol)?) -> Self {
         let region = retyped(UIPointerRegion(_compatTag: 0), as: self)
@@ -35,10 +40,11 @@ extension UIPointerRegion {
         return copy
     }
 
-    /// Regions are equal when their rectangles and identifiers are.
+    /// QUIRK: regions are equal when their rectangles, identifiers and latching axes are; observed on Mac Catalyst 27.0,
+    /// pinned by runMadePointerTests.
     @objc public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? UIPointerRegion else { return false }
-        guard other.rect == rect else { return false }
+        guard other.rect == rect, other.latchingAxes == latchingAxes else { return false }
         switch (other.__identifier, __identifier) {
         case (nil, nil): return true
         case let (a?, b?): return a.isEqual(b)
@@ -49,11 +55,13 @@ extension UIPointerRegion {
     /// The same for equal regions.
     @objc public override var hash: Int { __identifier?.hash ?? 0 }
 
-    /// The rectangle and identifier.
+    /// QUIRK: the rectangle, then the identifier and the latching axes when there are any; observed on Mac Catalyst 27.0,
+    /// pinned by runMadePointerTests.
     @objc public override var description: String {
         let r = rect
-        let id = __identifier.map { "\($0)" } ?? "(null)"
-        return "<UIPointerRegion: \(Unmanaged.passUnretained(self).toOpaque()); rect = (\(r.origin.x.shortText) \(r.origin.y.shortText); \(r.size.width.shortText) \(r.size.height.shortText)); identifier = \(id)>"
+        let id = __identifier.map { "; identifier = \($0)" } ?? ""
+        let axes = latchingAxes.isEmpty ? "" : "; latchingAxes = (\(latchingAxes.names))"
+        return "<UIPointerRegion: \(Unmanaged.passUnretained(self).toOpaque()); rect = (\(r.origin.x.shortText) \(r.origin.y.shortText); \(r.size.width.shortText) \(r.size.height.shortText))\(id)\(axes)>"
     }
 }
 
@@ -62,6 +70,13 @@ final class PointerRegionRecord {
     var rect = CGRect.zero
     var identifier: (any NSObjectProtocol)?
     var latchingAxes = UIAxis()
+}
+
+extension UIAxis {
+    /// The axes' names, as descriptions give them.
+    var names: String {
+        [(UIAxis.horizontal, "horizontal"), (.vertical, "vertical")].filter { contains($0.0) }.map(\.1).joined(separator: "|")
+    }
 }
 
 extension CGFloat {
@@ -83,7 +98,10 @@ extension UIPointerRegionRequest {
 @objc @implementation
 extension UIPointerStyle {
     /// The shapes drawn around the pointer.
-    @objc var accessories: [UIPointerAccessory] {
+    ///
+    /// QUIRK: nil until set, though the property is not declared so; observed on Mac Catalyst 27.0, pinned by
+    /// runMadePointerTests.
+    @objc var accessories: [UIPointerAccessory]! {
         get { styleRecord.accessories }
         set { styleRecord.accessories = newValue }
     }
@@ -126,7 +144,15 @@ extension __UIPointerEffect {
     @nonobjc final var scaled = true
 
     /// The view the effect applies to.
-    @objc var preview: UITargetedPreview { effectPreview! }
+    ///
+    /// QUIRK: nil for an effect made with `init`, though the property is not declared so; observed on Mac Catalyst 27.0,
+    /// pinned by runMadePointerTests.
+    @objc var preview: UITargetedPreview! { effectPreview }
+
+    /// An effect on no view, which shows nothing.
+    @objc override init() {
+        super.init()
+    }
 
     /// An empty effect for the factory to fill in.
     @objc(initWithCompatTag:) init(_compatTag tag: Int) {
@@ -142,15 +168,17 @@ extension __UIPointerEffect {
 
     /// A new effect of the same class with the same preview.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
-        let copy = Self.make(preview: preview)
+        let copy = Self.make(preview: effectPreview)
         (copy.tint, copy.shadow, copy.scaled) = (tint, shadow, scaled)
         return copy
     }
 
-    /// Effects are equal when they are of the same class with the same preview.
+    /// QUIRK: an effect is equal to another of its class, or of a subclass of that, with the same preview, so that a
+    /// plain effect is equal to a lift effect and not the other way round. Hover effects compare their values too.
+    /// Observed on Mac Catalyst 27.0, pinned by runMadePointerTests.
     @objc public override func isEqual(_ object: Any?) -> Bool {
-        guard let other = object as? __UIPointerEffect, type(of: other) == type(of: self) else { return false }
-        return other.effectPreview === effectPreview
+        guard let other = object as? __UIPointerEffect, other.isKind(of: type(of: self)), other.effectPreview === effectPreview else { return false }
+        return !(self is __UIPointerHoverEffect) || (other.tint, other.shadow, other.scaled) == (tint, shadow, scaled)
     }
 
     /// The same for equal effects.
@@ -159,7 +187,7 @@ extension __UIPointerEffect {
 
 extension __UIPointerEffect {
     /// An effect of this class for the preview.
-    @nonobjc class func make(preview: UITargetedPreview) -> Self {
+    @nonobjc class func make(preview: UITargetedPreview?) -> Self {
         let effect = retyped(__UIPointerEffect(_compatTag: 0), as: self)
         effect.effectPreview = preview
         return effect
@@ -200,6 +228,12 @@ extension __UIPointerShape {
     /// An empty shape for the factories to fill in.
     @objc(initWithCompatTag:) init(_compatTag tag: Int) {
         super.init()
+    }
+
+    /// An empty rectangle with square corners.
+    @objc override init() {
+        super.init()
+        shapeKind = .roundedRect(.zero, radius: 0)
     }
 
     /// The path.
@@ -279,16 +313,18 @@ extension __UIPointerShape {
     /// The same for equal shapes.
     @objc public override var hash: Int { 0 }
 
-    /// What the shape is.
+    /// QUIRK: a rectangle with its corner radius when it was given one that is not 0, a path, or a beam's length and
+    /// axis; observed on Mac Catalyst 27.0, pinned by runMadePointerTests.
     @objc public override var description: String {
         let address = Unmanaged.passUnretained(self).toOpaque()
         switch shapeKind {
-        case let .roundedRect(r, _):
-            return "<UIPointerShape: \(address); rect = (\(r.origin.x.shortText) \(r.origin.y.shortText); \(r.size.width.shortText) \(r.size.height.shortText))>"
+        case let .roundedRect(r, radius):
+            let corners = radius.map { $0 == 0 ? "" : "; cornerRadius = \($0.shortText)" } ?? ""
+            return "<UIPointerShape: \(address); rect = (\(r.origin.x.shortText) \(r.origin.y.shortText); \(r.size.width.shortText) \(r.size.height.shortText))\(corners)>"
         case let .path(path):
             return "<UIPointerShape: \(address); path = \(path)>"
         case let .beam(length, axis):
-            return "<UIPointerShape: \(address); beam length = \(length.shortText); axis = \(axis.rawValue)>"
+            return "<UIPointerShape: \(address); beamLength = \(length.shortText) (\(axis.names))>"
         }
     }
 }
@@ -314,7 +350,10 @@ extension UIPointerAccessory {
     @nonobjc final var orientation = false
 
     /// The accessory's outline.
-    @objc(shape) var __shape: __UIPointerShape { accessoryShape! }
+    ///
+    /// QUIRK: nil for an accessory made with `init`, though the property is not declared so; observed on Mac Catalyst
+    /// 27.0, pinned by runMadePointerTests.
+    @objc(shape) var __shape: __UIPointerShape! { accessoryShape }
     /// Where the accessory sits.
     @objc(position) var __position: UIPointerAccessoryPosition { accessoryPosition }
     /// Whether the accessory turns to its angle.
@@ -325,6 +364,11 @@ extension UIPointerAccessory {
 
     /// An empty accessory for the factories to fill in.
     @objc(initWithCompatTag:) init(_compatTag tag: Int) {
+        super.init()
+    }
+
+    /// An accessory without a shape, at the pointer.
+    @objc override init() {
         super.init()
     }
 
@@ -352,7 +396,9 @@ extension UIPointerAccessory {
 
     /// A new accessory with the same values.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
-        let copy = UIPointerAccessory._compatAccessory(shape: __shape, position: accessoryPosition)
+        let copy = (UIPointerAccessory.self as NSObject.Type).init() as! UIPointerAccessory
+        copy.accessoryShape = accessoryShape?.copy() as? __UIPointerShape
+        copy.accessoryPosition = accessoryPosition
         copy.orientation = orientation
         return copy
     }
@@ -360,7 +406,8 @@ extension UIPointerAccessory {
     /// Accessories are equal when their shapes, positions and turning are.
     @objc public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? UIPointerAccessory else { return false }
-        return other.__shape.isEqual(__shape) && other.accessoryPosition.offset == accessoryPosition.offset
+        let sameShape = accessoryShape.map { $0.isEqual(other.accessoryShape) } ?? (other.accessoryShape == nil)
+        return sameShape && other.accessoryPosition.offset == accessoryPosition.offset
             && other.accessoryPosition.angle == accessoryPosition.angle && other.orientation == orientation
     }
 
@@ -376,6 +423,11 @@ extension UIPointerInteraction {
     @objc(initWithDelegate:) init(delegate: (any UIPointerInteractionDelegate)?) {
         self.delegate = delegate
         super.init()
+    }
+
+    /// An interaction with no delegate.
+    @objc override convenience init() {
+        self.init(delegate: nil)
     }
 
     /// The object that gives the regions and styles.
