@@ -75,11 +75,13 @@ public enum MousePosition {
 
 /// The kEventCommandProcess event ProcessHICommand sends.
 public enum CommandEvent {
+    /// kEventCommandProcess.
+    public static let process = EventType(eventClass: "cmds", kind: 1)
 
     /// A command process event (class 'cmds', kind 1) whose direct object is
     /// the HICommand's bytes.
     public static func make(command: [UInt8], time: Double) -> CarbonEvent {
-        var event = CarbonEvent(type: EventType(eventClass: "cmds", kind: 1), time: time)
+        var event = CarbonEvent(type: process, time: time)
         event.setParameter("----", type: "hcmd", bytes: command)
         return event
     }

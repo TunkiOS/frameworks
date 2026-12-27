@@ -37,7 +37,8 @@ enum Windows {
         disposeControls(ofWindow: address)
         WindowGroupList.shared.forgetWindow(address)
         disposeContentPattern(of: model)
-        for reference in [model.alternateTitle] where reference != 0 { release(reference) }
+        ToolbarRegistry.shared.forget(window: address)
+        for reference in [model.alternateTitle, model.toolbar] where reference != 0 { release(reference) }
     }
 
     /// A new window with its object, in front of the others of its layer.

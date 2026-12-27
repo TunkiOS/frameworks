@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 369 functions declared in the current SDK: those returning `OSStatus`
+- 326 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,413 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,456 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -618,6 +618,12 @@ text loses the focus; the other text field events aren't sent.
 bar views in it, 15 pixels wide by our choice. `Sources/ImageView32.swift` has
 the image view, which keeps its image and settings but doesn't draw or scroll
 the image. In a compositing window nothing draws outside the views it is in.
+`Sources/Toolbars32.swift` and `Sources/ToolbarItems32.swift` have the toolbar
+and its items: the delegate is asked for items, per-window attributes, menus and
+commands work, and a program can register its own class of item. No toolbar is
+drawn in its window, so its items can't be clicked, and there is no
+configuration sheet. A toolbar that saves its configuration doesn't, as the
+format of its preferences isn't documented.
 A view starts from a control the Control Manager made. A compositing window's
 close, zoom and other title bar buttons aren't views. In any other
 window, controls made before there is a root control are in no view.

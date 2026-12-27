@@ -93,6 +93,10 @@ public final class WindowModel {
     public var retiredPixels: [PixelBuffer] = []
     /// SetWindowAlternateTitle's string, retained by the C interface.
     public var alternateTitle: UInt = 0
+    /// SetWindowToolbar's toolbar, an address the window keeps a reference to.
+    public var toolbar: UInt = 0
+    /// ShowHideWindowToolbar.
+    public var isToolbarVisible = false
     /// SetWindowDefaultButton's and SetWindowCancelButton's controls.
     public var defaultButton: UInt = 0
     public var cancelButton: UInt = 0
