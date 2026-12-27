@@ -17,7 +17,6 @@ NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @interface UIProgressView : UIView
 
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a progress view; its height is always the bar's own.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
 /// Reads a progress view from an archive.
