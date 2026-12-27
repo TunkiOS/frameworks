@@ -46,6 +46,9 @@ public final class ResourceManager {
 
     private var openedApplication = false
 
+    /// The files opened for the application's own resources.
+    private(set) var applicationFiles: Set<Int16> = []
+
     /// The resources whose handles hold what their file is to have.
     private var changed: Set<UInt> = []
 
@@ -79,6 +82,7 @@ public final class ResourceManager {
         guard FileManager.default.fileExists(atPath: base) else { return }
         let localized = bundle.path(forResource: name, ofType: "rsrc")
         chain.openApplication(base: base, localized: localized)
+        applicationFiles = Set(chain.files.map(\.reference))
     }
 
     // MARK: Getting resources

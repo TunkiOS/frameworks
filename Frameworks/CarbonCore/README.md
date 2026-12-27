@@ -79,6 +79,12 @@ it under qemu.
   its file closes. The program's own resources are its bundle's, the shared file named
   for the executable and the localized one, opened as one map the first time any is
   asked for.
+- **Writing resources, and resource files** (37 functions): files are made and opened by an `FSRef`,
+  an `FSSpec`, or a volume, a folder and a name, in the resource fork or the data fork. What is
+  added, changed or removed is written by `UpdateResFile` and when a file closes, in the format of
+  a resource fork. There is no System file, so 0 is the first file opened, and a file put below
+  the System's is the last. `SetResPurge` does nothing, since nothing is purged, and `GetNextFOND`
+  finds nothing, since fonts aren't resources.
 - **Collection Manager** (42 functions) and the pointers for callback functions (83):
   the sources of the library for Apple platforms, linked into `Sources32`.
 - **File Manager** (38 functions): the calls that name an item by an `FSSpec`, or by a volume, a
@@ -107,9 +113,7 @@ it under qemu.
   the items a folder has at that moment, not those in its folders. Of the catalog information, the
   Finder information, the lock, the modification date and the mode can be set; the other dates
   can't, and are left alone.
-- Not written yet: opening resource files by `FSRef`, `FSSpec` or path
-  (`FSOpenResFile`, `HOpenResFile` and the rest), writing resources, and the rest of
-  CarbonCore.
+- Not written yet: folders by their purpose (`FindFolder`), aliases, and the rest of CarbonCore.
 
 The package (`Package.swift`) adds `CarbonCorePrivate` on every platform, with its tests,
 and the `CarbonCore` target of `Sources32` off Apple platforms. It depends on Graphite's
