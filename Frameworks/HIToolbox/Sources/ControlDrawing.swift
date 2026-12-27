@@ -27,11 +27,11 @@ private func window(of model: ControlModel) -> WindowModel? {
 private typealias PaneDrawProcedure = @convention(c) (OpaquePointer?, Int16) -> Void
 
 /// Draws a control in a port. In a compositing window nothing is drawn
-/// outside the views it is in, and a pane's procedure can't draw outside the
-/// pane.
+/// outside the views it is in, and a pane's procedure, or a view's handler, can't
+/// draw outside its own.
 private func draw(_ model: ControlModel, in port: Graphite2D.Port) {
     let visible = ControlRegistry.shared.visibleBounds(of: model)
-    guard visible != model.control.bounds || (model.control.kind == .userPane && ControlRegistry.shared.isCompositing(model.window)) else {
+    guard visible != model.control.bounds || ((model.control.kind == .userPane || model.isCustomView) && ControlRegistry.shared.isCompositing(model.window)) else {
         return drawWhole(model, in: port)
     }
     guard !visible.isEmpty, let owner = window(of: model), let quickDraw = windowPort(owner), let clip = NewRgn() else { return }
@@ -58,10 +58,17 @@ private func drawWhole(_ model: ControlModel, in port: Graphite2D.Port) {
     }
     guard model.control.kind == .userPane else {
         takeWindowFont(for: model)
-        let title = model.control.title
-        if !model.displaysTitle { model.control.title = PascalString() }
+        let title = model.control.title, observer = model.control.changeHandler
+        if !model.displaysTitle {
+            // The title it has isn't changed.
+            model.control.changeHandler = nil
+            model.control.title = PascalString()
+        }
         model.control.draw(in: port)
-        model.control.title = title
+        if !model.displaysTitle {
+            model.control.title = title
+            model.control.changeHandler = observer
+        }
         if model.control.isListBox, model.control.isVisibleInHierarchy { drawListBox(model) }
         if model.dataBrowser != nil, model.control.isVisibleInHierarchy { drawDataBrowser(model, in: port) }
         if model.isTextView, model.control.isVisibleInHierarchy { drawTextView(model) }
