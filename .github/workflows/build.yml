@@ -110,6 +110,13 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Test the unfair lock with macOS's library
+        if: matrix.artifact == 'macos-arm64'
+        run: |
+          Scripts/test-os-lock.sh
+          # A pull request builds only the overlays it changes.
+          [ ! -f .build/overlays/os/os.swiftmodule ] || Scripts/test-os-lock.sh .build/overlays/os/os.swiftmodule
+
       # Combine is a framework of Swift alone, not an overlay: it is built as
       # Combine.framework, with the install name the SDK's has.
       - name: Build Combine
@@ -235,6 +242,8 @@ jobs:
         if: matrix.artifact == 'macos-arm64'
         run: |
           Scripts/test-coregraphics-affine.sh
+          Scripts/test-coregraphics-options.sh
+          Scripts/test-coregraphics-device-space.sh
           Scripts/test-coregraphics-geometry.sh
           Scripts/test-coregraphics-bitmap.sh
           Scripts/test-coregraphics-path.sh
@@ -558,6 +567,13 @@ jobs:
       - name: Test Foundation's measurement format styles
         if: matrix.artifact == 'macos-arm64'
         run: Scripts/test-foundation-measurement-format.sh .build/swift-runtime/${{ matrix.artifact }}
+
+      # Both ways: what is expected is what the system's does.
+      - name: Test Foundation's Swift API on its Objective-C classes
+        if: matrix.artifact == 'macos-arm64'
+        run: |
+          Scripts/test-foundation-additions.sh
+          Scripts/test-foundation-additions.sh .build/swift-runtime/${{ matrix.artifact }}
 
       # Compiled against the SDK's interface, as an app is.
       - name: Test Foundation's Data ABI
@@ -1004,6 +1020,134 @@ jobs:
         with:
           name: backgroundtasks-linux-macos-arm64
           path: backgroundtasks-linux-macos-arm64.tar.gz
+          retention-days: 7
+
+      # System, from swift-system's sources, is the last that the frameworks are
+      # over. The sysroot is then complete, and goes to the job below in a tar
+      # file that keeps its links and dates.
+      - name: Build System
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
+            -e OVERLAY_PLATFORM=macosx -e OVERLAY_TARGET=arm64-apple-macos26.0 \
+            darwin-cross bash -c '
+              set -e
+              swift=$DARWIN_SYSROOT/usr/lib/swift
+              Scripts/build-system.sh "$swift"
+              mkdir -p "$swift/System.swiftmodule"
+              cp .build/system/System.swiftmodule "$swift/System.swiftmodule/arm64-apple-macos.swiftmodule"
+              [ "$(/opt/cctools/bin/otool -D "$swift/libswiftSystem.dylib" | tail -n 1)" = /usr/lib/swift/libswiftSystem.dylib ]'
+      - name: Pack the sysroot
+        run: tar -czf darwin-sysroot-overlays-macos-arm64.tar.gz -C .build darwin-sysroot/SOURCE darwin-sysroot/MacOSX.sdk
+      - name: Upload the sysroot
+        uses: actions/upload-artifact@v4
+        with:
+          name: darwin-sysroot-overlays-macos-arm64
+          path: darwin-sysroot-overlays-macos-arm64.tar.gz
+          retention-days: 7
+
+  # Every framework, private module and overlay of the repository for arm64
+  # macOS 26, over the sysroot the job above has finished and link stubs of one
+  # another (Scripts/build-frameworks-linux.py). It fails if one that is listed
+  # in Scripts/frameworks-linux.txt does not build, after it has built the rest;
+  # the summary has the first error of each, and the logs are kept either way.
+  frameworks-linux:
+    name: Frameworks macosx-arm64 on Linux
+    needs: [darwin-cross-linux, overlays-linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      # The platform layer's C headers, at the commit the Macs use.
+      - name: Check out the platform layer
+        uses: actions/checkout@v4
+        with:
+          repository: TunkiOS/Platform
+          ref: 3e27f52e2306ed4f3397c23a44e120583d08f7a0
+          path: .build/platform
+      # The build takes about 5 GB of disk besides the image. A compiler can take
+      # more than 3 GB of memory, and four run at a time: the swap file is for
+      # when the largest meet.
+      - name: Make room
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 8G /frameworks.swap
+          sudo chmod 600 /frameworks.swap
+          sudo mkswap /frameworks.swap
+          sudo swapon /frameworks.swap
+          df -h /
+          free -m
+      - uses: actions/cache/restore@v4
+        with:
+          path: .build/darwin-cross.tar
+          key: darwin-cross-image-${{ hashFiles('Docker/darwin-cross/Dockerfile') }}
+          fail-on-cache-miss: true
+      - name: Load the image
+        run: |
+          docker load -i .build/darwin-cross.tar
+          rm .build/darwin-cross.tar
+      - uses: actions/download-artifact@v4
+        with:
+          name: darwin-sysroot-overlays-macos-arm64
+          path: .build
+      - name: Unpack the sysroot
+        run: |
+          tar -C .build -xzf .build/darwin-sysroot-overlays-macos-arm64.tar.gz
+          rm .build/darwin-sysroot-overlays-macos-arm64.tar.gz
+      # The output directory is made here, or the container's user would own it.
+      - name: Build the frameworks
+        run: |
+          mkdir -p .build/frameworks-linux
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
+            darwin-cross python3 -u Scripts/build-frameworks-linux.py \
+              --output .build/frameworks-linux --target arm64-apple-macos26.0 \
+              --expected Scripts/frameworks-linux.txt
+      - name: Show the summary
+        if: always()
+        run: |
+          df -h /
+          if [ -f .build/frameworks-linux/summary.txt ]; then
+            cat .build/frameworks-linux/summary.txt
+            { echo '```'; cat .build/frameworks-linux/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      # Each for arm64 macOS and signed. The build gives the install names.
+      - name: Check the frameworks
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src darwin-cross bash -c '
+            set -e
+            cd .build/frameworks-linux
+            count=0
+            for binary in Frameworks/*.framework swift/*.dylib; do
+              case $binary in *.framework) name=${binary##*/}; binary=$binary/${name%.framework} ;; esac
+              /opt/cctools/bin/otool -l "$binary" > /tmp/commands || { echo "$binary: not a Mach-O file"; exit 1; }
+              grep -A4 LC_BUILD_VERSION /tmp/commands | grep -q "platform 1\$" || { echo "$binary: not for macOS"; exit 1; }
+              grep -q LC_CODE_SIGNATURE /tmp/commands || { echo "$binary: not signed"; exit 1; }
+              /opt/cctools/bin/lipo "$binary" -verify_arch arm64 || { echo "$binary: not for arm64"; exit 1; }
+              count=$((count + 1))
+            done
+            echo "$count libraries"
+            for name in AppKit Foundation; do /opt/cctools/bin/otool -D "Frameworks/$name.framework/$name"; done'
+      - name: Pack the logs
+        if: always()
+        run: |
+          mkdir -p .build/frameworks-linux/logs
+          cd .build/frameworks-linux
+          tar -czf ../../frameworks-linux-logs.tar.gz logs $(ls summary.txt result.json 2>/dev/null)
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frameworks-linux-macos-arm64-logs
+          path: frameworks-linux-logs.tar.gz
+          retention-days: 7
+      - name: Pack the frameworks
+        run: tar -czf frameworks-linux-macos-arm64.tar.gz -C .build/frameworks-linux Frameworks swift
+      - name: Upload the frameworks
+        uses: actions/upload-artifact@v4
+        with:
+          name: frameworks-linux-macos-arm64
+          path: frameworks-linux-macos-arm64.tar.gz
           retention-days: 7
 
   # HIToolbox as 32-bit Linux libraries for i386 and ppc: first its C
