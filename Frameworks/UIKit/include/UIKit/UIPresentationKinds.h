@@ -9,6 +9,7 @@
 #import <UIKit/UISheetPresentationController.h>
 
 @class UIColor, UITraitCollection, UIZoomTransitionOptions, UIZoomTransitionSourceViewProviderContext;
+@class UIVisualEffect;
 @protocol UIPopoverPresentationControllerDelegate, UIPopoverPresentationControllerSourceItem, UISheetPresentationControllerDelegate;
 @protocol UISheetPresentationControllerDetentResolutionContext, UIPopoverControllerDelegate, UITimingCurveProvider;
 @protocol UIPopoverBackgroundViewMethods;
@@ -29,6 +30,12 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id <UIViewControllerTransitionCoordinator>)coordinator;
 /// Called before the container's traits change: tells the presented controller.
 - (void)willTransitionToTraitCollection:(UITraitCollection *)newCollection withTransitionCoordinator:(id <UIViewControllerTransitionCoordinator>)coordinator;
+@end
+
+/// What is behind the presented view.
+@interface UIPresentationController (UIPresentationBackground)
+/// The visual effect behind the presented view of a sheet or popover; nil, the default, for none.
+@property (nonatomic, strong, nullable) UIVisualEffect *backgroundEffect API_AVAILABLE(ios(26.1));
 @end
 
 /// The directions a popover's arrow can point.
@@ -112,6 +119,8 @@ API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos, visionos) NS_SWIFT_UI_AC
 + (instancetype)customDetentWithIdentifier:(nullable UISheetPresentationControllerDetentIdentifier)identifier resolver:(CGFloat (^)(id <UISheetPresentationControllerDetentResolutionContext> context))resolver API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos, visionos) NS_REFINED_FOR_SWIFT;
 /// The detent's name.
 @property (nonatomic, strong, readonly) UISheetPresentationControllerDetentIdentifier identifier API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos, visionos);
+/// The visual effect behind the sheet while it rests at the detent; nil, the default, for the presentation controller's.
+@property (nonatomic, strong, nullable) UIVisualEffect *backgroundEffect API_AVAILABLE(ios(26.1));
 /// The height of the detent in a context.
 - (CGFloat)resolvedValueInContext:(id <UISheetPresentationControllerDetentResolutionContext>)context API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos, visionos) NS_REFINED_FOR_SWIFT;
 @end
