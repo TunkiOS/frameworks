@@ -15,6 +15,13 @@ int backtrace_from_fp(void *, void **, int);
 char **backtrace_symbols(void *const *, int);
 void backtrace_symbols_fd(void *const *, int, int);
 
+/* The library a function is in, by its UUID, and how far into it. */
+struct image_offset {
+    uuid_t uuid;
+    uint32_t offset;
+};
+void backtrace_image_offsets(void *const *, struct image_offset *, int);
+
 __END_DECLS
 
 #endif
