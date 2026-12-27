@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -1248,6 +1249,190 @@ static void testCopies(void *core) {
     release(name);
 }
 
+// Text encodings, Unicode, keys and locales.
+static unsigned char listItem(uint32_t index, void *list, void *context, const void **string, uint16_t *options) {
+    (void)context, (void)options;
+    if (index > 2) return 0;
+    *string = ((const void **)list)[index];
+    return 1;
+}
+
+static unsigned long widen(const char *text, uint16_t *characters) {
+    unsigned long count = strlen(text);
+    for (unsigned long index = 0; index < count; index++) characters[index] = (unsigned char)text[index];
+    return count;
+}
+
+static void testEncodings(void *core) {
+    uint32_t (*make)(uint32_t, uint32_t, uint32_t) = dlsym(core, "CreateTextEncoding"), (*base)(uint32_t) = dlsym(core, "GetTextEncodingBase");
+    int32_t (*count)(unsigned long *) = dlsym(core, "TECCountAvailableTextEncodings"), (*internetName)(uint32_t, unsigned char *) = dlsym(core, "TECGetTextEncodingInternetName");
+    int32_t (*fromName)(uint32_t *, const unsigned char *) = dlsym(core, "TECGetTextEncodingFromInternetName");
+    int32_t (*nameAndMIB)(uint32_t, uint32_t, const void **, int32_t *) = dlsym(core, "TECCopyTextEncodingInternetNameAndMIB");
+    int32_t (*fromNameOrMIB)(uint32_t *, uint32_t, const void *, int32_t) = dlsym(core, "TECGetTextEncodingFromInternetNameOrMIB");
+    int32_t (*script)(uint32_t, int16_t *, int16_t *, unsigned char *) = dlsym(core, "RevertTextEncodingToScriptInfo");
+    int32_t (*info)(Handle *) = dlsym(core, "TECGetInfo");
+    int32_t (*toUnicodeInfo)(uint32_t, void **) = dlsym(core, "CreateTextToUnicodeInfoByEncoding"), (*toTextInfo)(uint32_t, void **) = dlsym(core, "CreateUnicodeToTextInfoByEncoding");
+    int32_t (*toUnicode)(void *, unsigned long, const void *, uint32_t, unsigned long, unsigned long *, unsigned long *, unsigned long *, unsigned long, unsigned long *, unsigned long *,
+                         uint16_t *) = dlsym(core, "ConvertFromTextToUnicode");
+    int32_t (*toText)(void *, unsigned long, const uint16_t *, uint32_t, unsigned long, unsigned long *, unsigned long *, unsigned long *, unsigned long, unsigned long *, unsigned long *,
+                      void *) = dlsym(core, "ConvertFromUnicodeToText");
+    int32_t (*runInfo)(unsigned long, const uint32_t *, void **) = dlsym(core, "CreateUnicodeToTextRunInfoByEncoding");
+    int32_t (*toRuns)(void *, unsigned long, const uint16_t *, uint32_t, unsigned long, unsigned long *, unsigned long *, unsigned long *, unsigned long, unsigned long *, unsigned long *,
+                      void *, unsigned long, unsigned long *, void *) = dlsym(core, "ConvertFromUnicodeToTextRun");
+    int32_t (*disposeToUnicode)(void **) = dlsym(core, "DisposeTextToUnicodeInfo"), (*disposeToText)(void **) = dlsym(core, "DisposeUnicodeToTextInfo");
+    int32_t (*disposeRuns)(void **) = dlsym(core, "DisposeUnicodeToTextRunInfo");
+    int32_t (*converter)(void **, uint32_t, uint32_t) = dlsym(core, "TECCreateConverter"), (*disposeConverter)(void *) = dlsym(core, "TECDisposeConverter");
+    int32_t (*convert)(void *, const void *, unsigned long, unsigned long *, void *, unsigned long, unsigned long *) = dlsym(core, "TECConvertText");
+    void (*release)(const void *) = dlsym(core, "CFRelease");
+    unsigned char (*stringBytes)(const void *, char *, long, uint32_t) = dlsym(core, "CFStringGetCString");
+    int found = make && base && count && internetName && fromName && nameAndMIB && fromNameOrMIB && script && info && toUnicodeInfo && toTextInfo && toUnicode && toText && runInfo
+        && toRuns && disposeToUnicode && disposeToText && disposeRuns && converter && disposeConverter && convert && release && stringBytes;
+    expect(found, "the functions for text encodings are found");
+    if (!found) return;
+
+    uint32_t utf8 = make(0x100, 0, 2), utf16 = make(0x100, 0, 0), encoding = 0;
+    unsigned long available = 0;
+    expect(utf8 == 0x08000100 && base(utf8) == 0x100, "CreateTextEncoding");
+    expect(count(&available) == 0 && available > 30, "TECCountAvailableTextEncodings");
+    printf("text encodings with a converter: %lu\n", available);
+    unsigned char name[256] = "";
+    expect(internetName(0xA01, name) == 0 && memcmp(name, "\011Shift_JIS", 10) == 0, "TECGetTextEncodingInternetName");
+    expect(fromName(&encoding, (const unsigned char *)"\005utf-8") == 0 && base(encoding) >> 8 == 1, "TECGetTextEncodingFromInternetName");
+    const void *copied = NULL;
+    int32_t number = 0;
+    char text[64] = "";
+    expect(nameAndMIB(0x201, 0, &copied, &number) == 0 && copied && number == 4 && stringBytes(copied, text, sizeof text, 0x0600) && strcasecmp(text, "iso-8859-1") == 0,
+           "TECCopyTextEncodingInternetNameAndMIB");
+    if (copied) {
+        expect(fromNameOrMIB(&encoding, 0, copied, 0) == 0 && encoding == 0x500, "TECGetTextEncodingFromInternetNameOrMIB with a name");
+        release(copied);
+    }
+    expect(fromNameOrMIB(&encoding, 0, NULL, 4) == 0 && encoding == 0x500, "TECGetTextEncodingFromInternetNameOrMIB with a number");
+    int16_t scriptCode = -9, language = -9;
+    expect(script(1, &scriptCode, &language, NULL) == 0 && scriptCode == 1 && language == 11, "RevertTextEncodingToScriptInfo");
+    Handle about = NULL;
+    expect(info(&about) == 0 && about && *(uint16_t *)*about == 2, "TECGetInfo");
+
+    void *reader = NULL, *writer = NULL, *runs = NULL;
+    uint16_t characters[16];
+    unsigned long read = 0, written = 0;
+    expect(toUnicodeInfo(0, &reader) == 0 && toTextInfo(0, &writer) == 0, "converters for Mac Roman");
+    expect(toUnicode(reader, 3, "a\x8E.", 0, 0, NULL, NULL, NULL, sizeof characters, &read, &written, characters) == 0 && read == 3 && written == 6 && characters[1] == 0xE9,
+           "ConvertFromTextToUnicode");
+    expect(toText(writer, 6, characters, 0, 0, NULL, NULL, NULL, sizeof text, &read, &written, text) == 0 && read == 6 && written == 3 && memcmp(text, "a\x8E.", 3) == 0,
+           "ConvertFromUnicodeToText");
+    characters[0] = 0x4E2D;
+    expect(toText(writer, 2, characters, 0, 0, NULL, NULL, NULL, sizeof text, &read, &written, text) == -8754, "a character that Mac Roman hasn't got");
+    const uint32_t both[2] = { 0, 0x08000100 };
+    struct { uint32_t offset, encoding; } places[4] = { { 9, 9 } };
+    unsigned long placeCount = 0;
+    characters[0] = 'a', characters[1] = 0x4E2D;
+    expect(runInfo(2, both, &runs) == 0 && toRuns(runs, 4, characters, 0x80, 0, NULL, NULL, NULL, sizeof text, &read, &written, text, 4, &placeCount, places) == 0
+           && written == 4 && placeCount == 2 && places[0].offset == 0 && base(places[0].encoding) == 0 && places[1].offset == 1 && base(places[1].encoding) >> 8 == 1,
+           "ConvertFromUnicodeToTextRun");
+    expect(disposeToUnicode(&reader) == 0 && disposeToText(&writer) == 0 && disposeRuns(&runs) == 0 && !reader && !writer && !runs, "the converters are disposed of");
+
+    void *stream = NULL;
+    expect(converter(&stream, utf8, utf16) == 0 && convert(stream, "\xC3\xA9" "b", 3, &read, characters, sizeof characters, &written) == 0 && read == 3 && written == 4
+           && characters[0] == 0xE9 && characters[1] == 'b', "TECConvertText to UTF-16");
+    if (stream) disposeConverter(stream);
+    expect(converter(&stream, utf16, 0) == 0 && convert(stream, characters, 4, &read, text, sizeof text, &written) == 0 && written == 2 && memcmp(text, "\x8E" "b", 2) == 0,
+           "TECConvertText from UTF-16");
+    if (stream) disposeConverter(stream);
+    // Whether Core Foundation has this one depends on how it was built.
+    int32_t japanese = converter(&stream, utf8, 0xA01);
+    if (japanese == 0) {
+        expect(convert(stream, "\xE3\x81\x82", 3, &read, text, sizeof text, &written) == 0 && written == 2 && memcmp(text, "\x82\xA0", 2) == 0, "TECConvertText to Shift JIS");
+        disposeConverter(stream);
+    } else expect(japanese == -8738, "an encoding with no converter");
+    expect(converter(&stream, 0x777, utf16) == -8738, "a number that is no encoding");
+}
+
+static void testUnicode(void *core) {
+    int32_t (*compare)(uint32_t, const uint16_t *, unsigned long, const uint16_t *, unsigned long, unsigned char *, int32_t *) = dlsym(core, "UCCompareTextDefault");
+    int32_t (*compareNames)(uint32_t, const uint16_t *, unsigned long, const uint16_t *, unsigned long, unsigned char *, int32_t *) = dlsym(core, "UCCompareTextNoLocale");
+    int32_t (*createLocator)(void *, uint32_t, uint32_t, void **) = dlsym(core, "UCCreateTextBreakLocator"), (*disposeLocator)(void **) = dlsym(core, "UCDisposeTextBreakLocator");
+    int32_t (*find)(void *, uint32_t, uint32_t, const uint16_t *, unsigned long, unsigned long, unsigned long *) = dlsym(core, "UCFindTextBreak");
+    int32_t (*createSelector)(void *, uint32_t, uint32_t, void **) = dlsym(core, "UCTypeSelectCreateSelector"), (*releaseSelector)(void **) = dlsym(core, "UCTypeSelectReleaseSelector");
+    int32_t (*addKey)(void *, const void *, double, unsigned char *) = dlsym(core, "UCTypeSelectAddKeyToSelector");
+    int32_t (*findItem)(void *, uint32_t, void *, void *, void *, uint32_t *) = dlsym(core, "UCTypeSelectFindItem");
+    int32_t (*translate)(const void *, uint16_t, uint16_t, uint32_t, uint32_t, uint32_t, uint32_t *, unsigned long, unsigned long *, uint16_t *) = dlsym(core, "UCKeyTranslate");
+    int32_t (*locale)(const char *, void **) = dlsym(core, "LocaleRefFromLocaleString"), (*part)(void *, uint32_t, unsigned long, char *) = dlsym(core, "LocaleRefGetPartString");
+    int32_t (*codes)(const char *, int16_t *, int16_t *) = dlsym(core, "LocaleStringToLangAndRegionCodes"), (*fromCodes)(int16_t, int16_t, void **) = dlsym(core, "LocaleRefFromLangOrRegionCode");
+    int32_t (*localeCount)(uint32_t, unsigned long *) = dlsym(core, "LocaleOperationCountLocales");
+    const void *(*makeString)(const void *, const char *, uint32_t) = dlsym(core, "CFStringCreateWithCString");
+    void (*release)(const void *) = dlsym(core, "CFRelease");
+    int found = compare && compareNames && createLocator && disposeLocator && find && createSelector && releaseSelector && addKey && findItem && translate && locale && part && codes
+        && fromCodes && localeCount && makeString && release;
+    expect(found, "the functions for Unicode text are found");
+    if (!found) return;
+
+    uint16_t a[32], b[32];
+    unsigned char equal = 9;
+    int32_t order = 9;
+    unsigned long length = widen("a", a), place = 99;
+    expect(compare(0, a, length, b, widen("b", b), &equal, &order) == 0 && order == -2 && !equal, "UCCompareTextDefault");
+    expect(compare(10, a, length, b, widen("A", b), &equal, &order) == 0 && equal, "UCCompareTextDefault without case");
+    expect(compareNames(0x01000000, a, length, b, widen("A", b), &equal, &order) == 0 && equal && order == 1, "UCCompareTextNoLocale");
+
+    void *locator = NULL;
+    length = widen("One two.\nThree", a);
+    expect(createLocator(NULL, 0, 16 | 64 | 256, &locator) == 0 && locator, "UCCreateTextBreakLocator");
+    expect(find(locator, 16, 1, a, length, 0, &place) == 0 && place == 3, "UCFindTextBreak finds a word");
+    expect(find(locator, 64, 1, a, length, 0, &place) == 0 && place == 4, "UCFindTextBreak finds the end of a line");
+    expect(find(locator, 256, 1, a, length, 2, &place) == 0 && place == 9, "UCFindTextBreak finds a paragraph");
+    expect(disposeLocator(&locator) == 0 && !locator, "UCDisposeTextBreakLocator");
+
+    void *selector = NULL;
+    unsigned char updated = 0;
+    uint32_t item = 99;
+    const void *list[3] = { makeString(NULL, "apple", 0x0600), makeString(NULL, "banana", 0x0600), makeString(NULL, "cherry", 0x0600) }, *key = makeString(NULL, "c", 0x0600);
+    expect(createSelector(NULL, 0, 0, &selector) == 0 && addKey(selector, key, 10, &updated) == 0 && updated, "UCTypeSelectAddKeyToSelector");
+    expect(findItem(selector, 3, list, NULL, (void *)listItem, &item) == 0 && item == 2, "UCTypeSelectFindItem");
+    expect(releaseSelector(&selector) == 0 && !selector, "UCTypeSelectReleaseSelector");
+    for (int index = 0; index < 3; index++) release(list[index]);
+    release(key);
+
+    // A layout made for this, with one key: "a", or "A" with Shift.
+    static const struct {
+        uint16_t format, version;
+        uint32_t features, keyboards, first, last, modifiers, characters, states, terminators, sequences; // 12: first
+        uint16_t modifierFormat, defaultTable;                                                             // 40
+        uint32_t combinations;
+        uint8_t tables[4];
+        uint16_t characterFormat, keys;                                                                    // 52
+        uint32_t tableCount, tableOffsets[2];
+        uint16_t plain, shifted;                                                                           // 68, 70
+    } layout = { 0x1002, 0x100, 0, 1, 0, 0xFFFFFFFF, 40, 52, 0, 0, 0, 0x3001, 0, 3, { 0, 0, 1, 0 }, 0x4001, 1, 2, { 68, 70 }, 'a', 'A' };
+    uint32_t dead = 0;
+    unsigned long made = 0;
+    expect(translate(&layout, 0, 0, 0, 40, 0, &dead, 4, &made, b) == 0 && made == 1 && b[0] == 'a', "UCKeyTranslate");
+    expect(translate(&layout, 0, 0, 2, 40, 0, &dead, 4, &made, b) == 0 && made == 1 && b[0] == 'A', "UCKeyTranslate with Shift");
+
+    void *place1 = NULL;
+    char text[32] = "";
+    int16_t language = -9, region = -9;
+    expect(locale("fr_CA", &place1) == 0 && part(place1, 1, sizeof text, text) == 0 && strcmp(text, "fr") == 0, "LocaleRefFromLocaleString");
+    expect(part(place1, 16, sizeof text, text) == 0 && strcmp(text, "_CA") == 0, "LocaleRefGetPartString");
+    expect(codes("de_DE", &language, &region) == 0 && language == 2 && region == 3, "LocaleStringToLangAndRegionCodes");
+    expect(fromCodes(2, 3, &place1) == 0 && part(place1, 63, sizeof text, text) == 0 && strcmp(text, "de_DE") == 0, "LocaleRefFromLangOrRegionCode");
+    unsigned long known = 0;
+    expect(localeCount(0x75636F6C, &known) == 0 && known > 0, "LocaleOperationCountLocales");
+
+    int32_t (*property)(const uint16_t *, unsigned long, int32_t, uint32_t *) = dlsym(core, "UCGetCharProperty");
+    int32_t (*regionName)(int16_t, unsigned char *) = dlsym(core, "LocaleGetRegionLanguageName");
+    const void *(*userName)(unsigned char) = dlsym(core, "CSCopyUserName"), *(*machineName)(void) = dlsym(core, "CSCopyMachineName");
+    uint32_t value = 99;
+    unsigned char name[256] = "";
+    expect(property && widen("7a", b) == 2 && property(b, 1, 4, &value) == 0 && value == 7 && property(b + 1, 1, 1, &value) == 0 && value == 15, "UCGetCharProperty");
+    expect(property && property(b + 1, 1, 4, &value) == -50 && property(b + 1, 1, 77, &value) == -192, "a property that a character hasn't got");
+    expect(regionName && regionName(0, name) == 0 && memcmp(name, "\007English", 8) == 0, "LocaleGetRegionLanguageName");
+    const void *user = userName ? userName(1) : NULL, *machine = machineName ? machineName() : NULL;
+    expect(user && machine, "CSCopyUserName and CSCopyMachineName");
+    if (user) release(user);
+    if (machine) release(machine);
+}
+
 int main(int argc, char **argv) {
     if (argc != 2) {
         fprintf(stderr, "usage: Load32 <libCarbonCore.so>\n");
@@ -1369,6 +1554,8 @@ int main(int argc, char **argv) {
     testComponents(core);
     testDebugger(core);
     testCopies(core);
+    testEncodings(core);
+    testUnicode(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");
