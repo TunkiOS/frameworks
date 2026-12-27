@@ -1,0 +1,12 @@
+# What Swift sees otherwise than the headers say.
+Name: Darwin
+Functions:
+# A thread's function is given a pointer that isn't optional.
+- Name: pthread_create
+  Parameters:
+  - Position: 2
+    Type: 'void * _Nullable (* _Nonnull)(void * _Nonnull)'
+- Name: pthread_create_suspended_np
+  Parameters:
+  - Position: 2
+    Type: 'void * _Nullable (* _Nonnull)(void * _Nonnull)'
