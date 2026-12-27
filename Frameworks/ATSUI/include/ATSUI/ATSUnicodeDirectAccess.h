@@ -1,5 +1,6 @@
 #pragma once
 #include <os/availability.h>
+#include <ATSUI/ATSUnicodeTypes.h>
 #include <AvailabilityMacros.h>
 
 typedef UInt32 ATSUDirectDataSelector;
