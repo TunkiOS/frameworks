@@ -182,8 +182,8 @@ API_AVAILABLE(ios(14.0), tvos(14.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;
-/// The content shown, a list content configuration; a copy is kept. The property is the
-/// `UIContentView` protocol's, whose type is wider than the system's narrowing to list content.
+/// The content shown; a copy is kept. It narrows the `UIContentView` protocol's property to list content.
+@property (nonatomic, copy) UIListContentConfiguration *configuration NS_REFINED_FOR_SWIFT;
 /// A guide over the text while it is shown, else nil.
 @property (nonatomic, strong, readonly, nullable) UILayoutGuide *textLayoutGuide;
 /// A guide over the secondary text while it is shown, else nil.

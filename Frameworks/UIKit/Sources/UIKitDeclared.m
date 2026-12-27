@@ -619,18 +619,6 @@ static const char UIKitDeclaredKey_NSStringDrawingContext_i_minimumTrackingAdjus
 - (void)setMinimumTrackingAdjustment:(CGFloat)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSStringDrawingContext_i_minimumTrackingAdjustment, [NSValue valueWithBytes:&v objCType:@encode(CGFloat)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
-@implementation NSTextAttachment (UIKitDeclared)
-static const char UIKitDeclaredKey_NSTextAttachment_i_adjustsImageSizeForAccessibilityContentSizeCategory;
-- (BOOL)adjustsImageSizeForAccessibilityContentSizeCategory { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_NSTextAttachment_i_adjustsImageSizeForAccessibilityContentSizeCategory); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAdjustsImageSizeForAccessibilityContentSizeCategory:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSTextAttachment_i_adjustsImageSizeForAccessibilityContentSizeCategory, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-@end
-
-@implementation UIAccessibilityElement (UIKitDeclared)
-static const char UIKitDeclaredKey_UIAccessibilityElement_i_accessibilityIdentifier;
-- (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIAccessibilityElement_i_accessibilityIdentifier); }
-- (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIAccessibilityElement_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-@end
-
 @implementation UIActivityIndicatorView (UIKitDeclared)
 @end
 
@@ -646,16 +634,6 @@ static const char UIKitDeclaredKey_UIAccessibilityElement_i_accessibilityIdentif
 @implementation UIAlertController (UIKitDeclared)
 @end
 
-@implementation UIBackgroundConfiguration (UIKitDeclared)
-static const char UIKitDeclaredKey_UIBackgroundConfiguration_i_edgesAddingLayoutMarginsToBackgroundInsets;
-- (NSDirectionalRectEdge)edgesAddingLayoutMarginsToBackgroundInsets { NSDirectionalRectEdge v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_edgesAddingLayoutMarginsToBackgroundInsets); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setEdgesAddingLayoutMarginsToBackgroundInsets:(NSDirectionalRectEdge)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_edgesAddingLayoutMarginsToBackgroundInsets, [NSValue valueWithBytes:&v objCType:@encode(NSDirectionalRectEdge)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode;
-- (UIViewContentMode)imageContentMode { UIViewContentMode v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setImageContentMode:(UIViewContentMode)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBackgroundConfiguration_i_imageContentMode, [NSValue valueWithBytes:&v objCType:@encode(UIViewContentMode)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (UIShadowProperties *)shadowProperties { UIShadowProperties * v; memset(&v, 0, sizeof v); return v; }
-@end
-
 @implementation UIBarButtonItem (UIKitDeclared)
 static const char UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior;
 - (UIBarButtonItemAxisBehavior)axisBehavior { UIBarButtonItemAxisBehavior v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_axisBehavior); if (b) [b getValue:&v size:sizeof v]; return v; }
@@ -668,28 +646,10 @@ static const char UIKitDeclaredKey_UIBarButtonItem_i_springLoaded;
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarButtonItem_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
-@implementation UIBarItem (UIKitDeclared)
-static const char UIKitDeclaredKey_UIBarItem_i_accessibilityIdentifier;
-- (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIBarItem_i_accessibilityIdentifier); }
-- (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIBarItem_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-@end
-
 @implementation UIButton (UIKitDeclared)
-static const char UIKitDeclaredKey_UIButton_i_adjustsImageSizeForAccessibilityContentSizeCategory;
-- (BOOL)adjustsImageSizeForAccessibilityContentSizeCategory { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_adjustsImageSizeForAccessibilityContentSizeCategory); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAdjustsImageSizeForAccessibilityContentSizeCategory:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_adjustsImageSizeForAccessibilityContentSizeCategory, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_UIButton_i_preferredMenuElementOrder;
 - (UIContextMenuConfigurationElementOrder)preferredMenuElementOrder { UIContextMenuConfigurationElementOrder v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_preferredMenuElementOrder); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setPreferredMenuElementOrder:(UIContextMenuConfigurationElementOrder)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_preferredMenuElementOrder, [NSValue valueWithBytes:&v objCType:@encode(UIContextMenuConfigurationElementOrder)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UIButton_i_springLoaded;
-- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButton_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-@end
-
-@implementation UIButtonConfiguration (UIKitDeclared)
-static const char UIKitDeclaredKey_UIButtonConfiguration_i_symbolContentTransition;
-- (UISymbolContentTransition *)symbolContentTransition { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIButtonConfiguration_i_symbolContentTransition); }
-- (void)setSymbolContentTransition:(UISymbolContentTransition *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIButtonConfiguration_i_symbolContentTransition, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UICollectionView (UIKitDeclared)
@@ -705,18 +665,9 @@ static const char UIKitDeclaredKey_UIButtonConfiguration_i_symbolContentTransiti
 @end
 
 @implementation UIImage (UIKitDeclared)
-static const char UIKitDeclaredKey_UIImage_i_accessibilityIdentifier;
-- (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIImage_i_accessibilityIdentifier); }
-- (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIImage_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 @end
 
 @implementation UIImagePickerController (UIKitDeclared)
-@end
-
-@implementation UIImageView (UIKitDeclared)
-static const char UIKitDeclaredKey_UIImageView_i_adjustsImageSizeForAccessibilityContentSizeCategory;
-- (BOOL)adjustsImageSizeForAccessibilityContentSizeCategory { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIImageView_i_adjustsImageSizeForAccessibilityContentSizeCategory); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAdjustsImageSizeForAccessibilityContentSizeCategory:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIImageView_i_adjustsImageSizeForAccessibilityContentSizeCategory, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 @end
 
 @implementation UILabel (UIKitDeclared)
@@ -728,19 +679,7 @@ static const char UIKitDeclaredKey_UILabel_i_sizingRule;
 @implementation UILayoutGuide (UIKitDeclared)
 @end
 
-@implementation UIListContentView (UIKitDeclared)
-static const char UIKitDeclaredKey_UIListContentView_i_configuration;
-- (UIListContentConfiguration * _Nonnull)configuration { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIListContentView_i_configuration); }
-- (void)setConfiguration:(UIListContentConfiguration * _Nonnull)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIListContentView_i_configuration, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-@end
-
 @implementation UIMainMenuSystemConfiguration
-@end
-
-@implementation UIMenuElement (UIKitDeclared)
-static const char UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier;
-- (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier); }
-- (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIMenuElement_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 @end
 
 @implementation UIMenuSystemFindElementGroupConfiguration
@@ -807,15 +746,6 @@ static const char UIKitDeclaredKey_UIResponder_i_activityItemsConfiguration;
 @end
 
 @implementation UISegmentedControl (UIKitDeclared)
-static const char UIKitDeclaredKey_UISegmentedControl_i_segmentedControlStyle;
-- (UISegmentedControlStyle)segmentedControlStyle { UISegmentedControlStyle v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_segmentedControlStyle); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setSegmentedControlStyle:(UISegmentedControlStyle)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_segmentedControlStyle, [NSValue valueWithBytes:&v objCType:@encode(UISegmentedControlStyle)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UISegmentedControl_i_springLoaded;
-- (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UISegmentedControl_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-@end
-
-@implementation UIShadowProperties
 @end
 
 @implementation UISheetPresentationControllerDetent (UIKitDeclared)
@@ -831,9 +761,6 @@ static const char UIKitDeclaredKey_UISheetPresentationControllerDetent_i_backgro
 @end
 
 @implementation UITab (UIKitDeclared)
-static const char UIKitDeclaredKey_UITab_i_accessibilityIdentifier;
-- (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITab_i_accessibilityIdentifier); }
-- (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITab_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 static const char UIKitDeclaredKey_UITab_i_springLoaded;
 - (BOOL)isSpringLoaded { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UITab_i_springLoaded); if (b) [b getValue:&v size:sizeof v]; return v; }
 - (void)setSpringLoaded:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITab_i_springLoaded, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
@@ -868,9 +795,6 @@ static const char UIKitDeclaredKey_UITabBarItem_i_springLoaded;
 @end
 
 @implementation UITableView (UIKitDeclared)
-static const char UIKitDeclaredKey_UITableView_i_separatorEffect;
-- (UIVisualEffect *)separatorEffect { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_separatorEffect); }
-- (void)setSeparatorEffect:(UIVisualEffect *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UITableView_i_separatorEffect, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 @end
 
 @implementation UITableViewCell (UIKitDeclared)
@@ -889,29 +813,9 @@ static const char UIKitDeclaredKey_UITableView_i_separatorEffect;
 @end
 
 @implementation UIView (UIKitDeclared)
-static const char UIKitDeclaredKey_UIView_i_accessibilityIdentifier;
-- (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_accessibilityIdentifier); }
-- (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_accessibilityIdentifier, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UIView_i_accessibilityIgnoresInvertColors;
-- (BOOL)accessibilityIgnoresInvertColors { BOOL v; memset(&v, 0, sizeof v); NSValue *b = objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_accessibilityIgnoresInvertColors); if (b) [b getValue:&v size:sizeof v]; return v; }
-- (void)setAccessibilityIgnoresInvertColors:(BOOL)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_accessibilityIgnoresInvertColors, [NSValue valueWithBytes:&v objCType:@encode(BOOL)], OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-- (NSString *)appliedContentSizeCategoryLimitsDescription { NSString * v; memset(&v, 0, sizeof v); return v; }
-static const char UIKitDeclaredKey_UIView_i_maskView;
-- (UIView *)maskView { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maskView); }
-- (void)setMaskView:(UIView *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maskView, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
-static const char UIKitDeclaredKey_UIView_i_maximumContentSizeCategory;
-- (UIContentSizeCategory)maximumContentSizeCategory { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maximumContentSizeCategory); }
-- (void)setMaximumContentSizeCategory:(UIContentSizeCategory)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_maximumContentSizeCategory, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_UIView_i_minimumContentSizeCategory;
-- (UIContentSizeCategory)minimumContentSizeCategory { return objc_getAssociatedObject(self, &UIKitDeclaredKey_UIView_i_minimumContentSizeCategory); }
-- (void)setMinimumContentSizeCategory:(UIContentSizeCategory)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_UIView_i_minimumContentSizeCategory, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
 @end
 
 @implementation UIViewController (UIKitDeclared)
-@end
-
-@implementation UIWindow (UIKitDeclared)
-- (UILayoutGuide<UILayoutGuideAspectFitting> *)safeAreaAspectFitLayoutGuide { UILayoutGuide<UILayoutGuideAspectFitting> * v; memset(&v, 0, sizeof v); return v; }
 @end
 
 @implementation UIWritingToolsCoordinatorAnimationParameters

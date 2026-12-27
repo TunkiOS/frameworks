@@ -180,8 +180,8 @@ enum GestureEngine {
     /// sent by `settle` once the recognizers have decided.
     static func shouldDeliver(_ touch: UITouch, _ phase: UITouch.Phase) -> Bool {
         let state = touch.gestureState
-        guard !state.recognizers.isEmpty else { return true }
         guard !state.closed else { return false }
+        guard !state.recognizers.isEmpty else { return true }
         switch phase {
         case .began:
             if gates(state, ended: false) { state.heldBegan = true; return false }

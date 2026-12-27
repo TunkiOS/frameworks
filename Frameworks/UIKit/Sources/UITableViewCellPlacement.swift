@@ -10,6 +10,7 @@ final class TableCellPlacement {
     weak var table: UITableView?
     var separators = TableSeparators(top: .none, bottom: .none)
     var color: UIColor?
+    var effect: UIVisualEffect?
     /// The corners the row rounds in an inset grouped table.
     var corners: SectionCorners?
     var topLine: UIView?
@@ -78,12 +79,34 @@ extension UITableViewCell {
             line = view
             view.isUserInteractionEnabled = false
             view.frame = frame
-            view.backgroundColor = placement.color
+            Self.paint(view, placement.color, placement.effect)
             if view.superview !== self { addSubview(view) }
         }
         show(&placement.topLine, placement.separators.top, atTop: true)
         show(&placement.bottomLine, placement.separators.bottom, atTop: false)
         updateSeparatorVisibility()
+    }
+
+    /// Colors a separator, or shows its effect in it.
+    ///
+    /// QUIRK: a vibrancy effect takes the place of the color, being laid over white, while a blur is laid over the color;
+    /// observed on Mac Catalyst 27.0 in the views of a cell's separator, pinned by runTableSeparatorTests.
+    @nonobjc private static func paint(_ line: UIView, _ color: UIColor?, _ effect: UIVisualEffect?) {
+        let vibrant = effect is UIVibrancyEffect
+        line.backgroundColor = vibrant ? nil : color
+        var shown = line.subviews.first as? UIVisualEffectView
+        guard let effect else {
+            shown?.removeFromSuperview()
+            return
+        }
+        if shown == nil {
+            let made = UIVisualEffectView(effect: effect)
+            line.addSubview(made)
+            shown = made
+        }
+        if shown?.effect != effect { shown?.effect = effect }
+        shown?.frame = line.bounds
+        shown?.contentView.backgroundColor = vibrant ? .white : nil
     }
 
     /// QUIRK: a selected cell's separator is there but transparent; observed on Mac Catalyst 27.0, pinned by

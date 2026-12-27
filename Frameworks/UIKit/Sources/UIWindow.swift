@@ -242,15 +242,30 @@ extension UIWindow {
         }
     }
 
+    /// Whether a new touch may go to the view it hit, next to the event's others that are down. A view gets one touch at a time
+    /// unless it takes several, and an exclusive view shares the window with no other view, whichever is touched first.
+    /// Gesture recognizers get every touch.
+    /// https://developer.apple.com/documentation/uikit/uiview/ismultipletouchenabled
+    /// https://developer.apple.com/documentation/uikit/uiview/isexclusivetouch
+    @nonobjc private func admits(_ new: UITouch, to view: UIView, besides touches: Set<UITouch>) -> Bool {
+        touches.allSatisfy { touch in
+            guard touch !== new, touch.window === self, !touch.gestureState.closed, touch.phase != .ended, touch.phase != .cancelled,
+                  let other = touch.view else { return true }
+            return other === view ? view.isMultipleTouchEnabled : !other.isExclusiveTouch && !view.isExclusiveTouch
+        }
+    }
+
     /// Ties new touches to their hit views and recognizers, then goes through the phases.
     @nonobjc fileprivate func deliver(_ event: UIEvent, _ touches: Set<UITouch>) {
         if touches.contains(where: { $0.window == nil && $0.phase == .began }) { ScrollDelivery.stop(at: event.timestamp) }
-        for touch in touches where touch.window == nil && touch.phase == .began {
+        let new = touches.filter { $0.window == nil && $0.phase == .began }.sorted { $0.timestamp < $1.timestamp }
+        for touch in new {
             var hit = hitTest(touch.windowLocation, with: event)
             // A touch beside an edit menu ends the menu, and goes on to what it hit.
             if EditMenuBar.touch(touch, landedIn: self, on: hit) { hit = hitTest(touch.windowLocation, with: event) }
             touch._compatAttach(to: self, view: hit)
             GestureEngine.attach(touch, hitView: hit, event: event)
+            if let hit, !admits(touch, to: hit, besides: touches) { touch.gestureState.closed = true }
         }
         for phase in [UITouch.Phase.began, .moved, .ended, .cancelled] {
             let ofPhase = Array(touches.filter { $0.window === self && $0.view != nil && $0.phase == phase })

@@ -70,6 +70,9 @@ enum LayoutGuideRole: Equatable {
     case content
     /// It is a strip of a depth inside its owner's safe area, along one edge: a bar region's guide.
     case bar(edge: UIRectEdge, extent: CGFloat)
+    /// It is the largest rectangle of a width to height ratio around the middle of its owner's bounds that stays in the safe
+    /// area.
+    case aspectFit(ratio: CGFloat)
 
     /// Whether constraints, rather than the owner, decide the guide's frame.
     var isPlacedByConstraints: Bool { self == .custom || self == .content }

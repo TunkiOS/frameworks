@@ -92,14 +92,6 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0
 @property (nonatomic) CGFloat minimumTrackingAdjustment API_DEPRECATED("", ios(6.0, 7.0), macCatalyst(13.1, 13.1));
 @end
 
-@interface NSTextAttachment (UIKitDeclared) <UIAccessibilityContentSizeCategoryImageAdjusting>
-@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
-@end
-
-@interface UIAccessibilityElement (UIKitDeclared) <UIAccessibilityIdentification>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
-@end
-
 @interface UIActivityIndicatorView (UIKitDeclared) <NSCoding>
 @end
 
@@ -115,30 +107,14 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0
 @interface UIAlertController (UIKitDeclared) <UISpringLoadedInteractionSupporting>
 @end
 
-@interface UIBackgroundConfiguration (UIKitDeclared)
-@property (nonatomic) NSDirectionalRectEdge edgesAddingLayoutMarginsToBackgroundInsets API_AVAILABLE(ios(14.0), macCatalyst(14.0));
-@property (nonatomic) UIViewContentMode imageContentMode API_AVAILABLE(ios(15.0), macCatalyst(15.0));
-@property (nonatomic, readonly) UIShadowProperties *shadowProperties API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@end
-
 @interface UIBarButtonItem (UIKitDeclared) <NSCoding, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
 @property (nonatomic, assign, readwrite) UIBarButtonItemAxisBehavior axisBehavior API_AVAILABLE(ios(27.1), macCatalyst(27.1));
 @property (nonatomic, readwrite, getter=isPaddingRemoved, setter=setPaddingRemoved:) BOOL paddingRemoved API_AVAILABLE(ios(27.0), macCatalyst(27.0));
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
-@interface UIBarItem (UIKitDeclared) <UIAccessibilityIdentification>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
-@end
-
-@interface UIButton (UIKitDeclared) <NSCoding, UIAccessibilityContentSizeCategoryImageAdjusting, UISpringLoadedInteractionSupporting>
-@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
+@interface UIButton (UIKitDeclared) <NSCoding>
 @property (nonatomic) UIContextMenuConfigurationElementOrder preferredMenuElementOrder API_AVAILABLE(ios(16.0), macCatalyst(16.0));
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@end
-
-@interface UIButtonConfiguration (UIKitDeclared)
-@property (nonatomic, strong, readwrite, nullable) UISymbolContentTransition *symbolContentTransition API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @end
 
 @interface UICollectionView (UIKitDeclared) <UISpringLoadedInteractionSupporting>
@@ -153,15 +129,10 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0
 @interface UIDocument (UIKitDeclared) <UINavigationItemRenameDelegate, UIUserActivityRestoring>
 @end
 
-@interface UIImage (UIKitDeclared) <UIAccessibilityIdentification, UIItemProviderPresentationSizeProviding>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@interface UIImage (UIKitDeclared) <UIItemProviderPresentationSizeProviding>
 @end
 
 @interface UIImagePickerController (UIKitDeclared) <NSCoding>
-@end
-
-@interface UIImageView (UIKitDeclared) <UIAccessibilityContentSizeCategoryImageAdjusting>
-@property (nonatomic) BOOL adjustsImageSizeForAccessibilityContentSizeCategory;
 @end
 
 @interface UILabel (UIKitDeclared) <NSCoding, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting>
@@ -169,10 +140,6 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_SENDABLE API_AVAILABLE(ios(14.0), macCatalyst(14.0
 @end
 
 @interface UILayoutGuide (UIKitDeclared) <UIPopoverPresentationControllerSourceItem>
-@end
-
-@interface UIListContentView (UIKitDeclared)
-@property (nonatomic, copy) UIListContentConfiguration * _Nonnull configuration NS_REFINED_FOR_SWIFT API_AVAILABLE(ios(14.0), macCatalyst(14.0));
 @end
 
 NS_SWIFT_NAME(UIMainMenuSystem.Configuration) NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(26.0), macCatalyst(26.0)) @interface UIMainMenuSystemConfiguration : NSObject <NSCopying>
@@ -185,10 +152,6 @@ NS_SWIFT_NAME(UIMainMenuSystem.Configuration) NS_SWIFT_UI_ACTOR API_AVAILABLE(io
 @property (nonatomic, assign) UIMenuSystemElementGroupPreference sidebarPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @property (nonatomic, assign) UIMenuSystemElementGroupPreference textFormattingPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
 @property (nonatomic, assign) UIMenuSystemElementGroupPreference toolbarPreference API_AVAILABLE(ios(26.0), macCatalyst(26.0));
-@end
-
-@interface UIMenuElement (UIKitDeclared) <UIAccessibilityIdentification>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
 @end
 
 NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(26.0), macCatalyst(26.0)) @interface UIMenuSystemFindElementGroupConfiguration : NSObject
@@ -243,17 +206,7 @@ NS_SWIFT_NAME(UIMenuSystem.FindElementGroupConfiguration) NS_SWIFT_UI_ACTOR API_
 @interface UISearchSuggestionItem (UIKitDeclared) <UISearchSuggestion>
 @end
 
-@interface UISegmentedControl (UIKitDeclared) <NSCoding, UISpringLoadedInteractionSupporting>
-@property (nonatomic) UISegmentedControlStyle segmentedControlStyle API_DEPRECATED("", ios(2.0, 7.0), macCatalyst(13.1, 13.1));
-@property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
-@end
-
-NS_REFINED_FOR_SWIFT NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0)) @interface UIShadowProperties : NSObject <NSCopying, NSSecureCoding>
-@property (nonatomic, strong) UIColor * _Nonnull color API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic, assign) CGSize offset API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic, assign) CGFloat opacity API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic, copy, nullable) UIBezierPath *path API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-@property (nonatomic, assign) CGFloat radius API_AVAILABLE(ios(18.0), macCatalyst(18.0));
+@interface UISegmentedControl (UIKitDeclared) <NSCoding>
 @end
 
 @interface UISheetPresentationControllerDetent (UIKitDeclared)
@@ -266,8 +219,7 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0
 @interface UISwitch (UIKitDeclared) <NSCoding>
 @end
 
-@interface UITab (UIKitDeclared) <UIAccessibilityIdentification, UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
+@interface UITab (UIKitDeclared) <UIPopoverPresentationControllerSourceItem, UISpringLoadedInteractionSupporting>
 @property (assign, nonatomic, getter=isSpringLoaded) BOOL springLoaded;
 @end
 
@@ -288,7 +240,6 @@ NS_REFINED_FOR_SWIFT NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(18.0), macCatalyst(18.0
 @end
 
 @interface UITableView (UIKitDeclared) <NSCoding, UISpringLoadedInteractionSupporting>
-@property (nonatomic, copy, nullable) UIVisualEffect *separatorEffect API_AVAILABLE(ios(8.0), macCatalyst(13.1));
 @end
 
 @interface UITableViewCell (UIKitDeclared) <NSCoding, UIGestureRecognizerDelegate>
@@ -311,16 +262,17 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0)) @interface UITextI
 @interface UITextView (UIKitDeclared) <NSTextViewportLayoutControllerDelegate, UIContentSizeCategoryAdjusting, UIFindInteractionDelegate, UILetterformAwareAdjusting, UITextDraggable, UITextDroppable, UITextPasteConfigurationSupporting, UITextSearching>
 @end
 
-@interface UIView (UIKitDeclared) <UIAccessibilityIdentification, UIDynamicItem, UIPopoverPresentationControllerSourceItem>
-@property (copy, nonatomic) NSString *accessibilityIdentifier;
-@property (nonatomic) BOOL accessibilityIgnoresInvertColors API_AVAILABLE(ios(11.0), macCatalyst(13.1));
-@property (nonatomic, copy, readonly) NSString *appliedContentSizeCategoryLimitsDescription API_AVAILABLE(ios(15.0), macCatalyst(15.0));
-@property (nonatomic, strong, nullable) UIView *maskView API_AVAILABLE(ios(8.0), macCatalyst(13.1));
-@property (nonatomic, copy, nullable) UIContentSizeCategory maximumContentSizeCategory API_AVAILABLE(ios(15.0), macCatalyst(15.0));
-@property (nonatomic, copy, nullable) UIContentSizeCategory minimumContentSizeCategory API_AVAILABLE(ios(15.0), macCatalyst(15.0));
+@interface UIView (UIKitDeclared) <UIDynamicItem, UIPopoverPresentationControllerSourceItem>
 @end
 
 @interface UIViewController (UIKitDeclared) <NSExtensionRequestHandling, UIContentContainer>
+@end
+
+NS_SWIFT_NAME(UIWritingToolsCoordinator.AnimationParameters) NS_SWIFT_SENDABLE API_AVAILABLE(ios(18.2), macCatalyst(18.2)) @interface UIWritingToolsCoordinatorAnimationParameters : NSObject
+@property (nonatomic, copy, nullable) void (^completionHandler)(void) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, readonly) CGFloat delay API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, readonly) CGFloat duration API_AVAILABLE(ios(18.2), macCatalyst(18.2));
+@property (nonatomic, copy, nullable) void (^progressHandler)(float progress) API_AVAILABLE(ios(18.2), macCatalyst(18.2));
 @end
 
 #pragma clang diagnostic pop

@@ -205,6 +205,9 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @property (nonatomic, copy, nullable) UIColor *backgroundColor;
 /// Whether subviews are cut off at the view's bounds.
 @property (nonatomic) BOOL clipsToBounds;
+/// A view whose alpha decides how much of this one is drawn; it is held by this view without being one of its
+/// subviews, and does not change what hit testing finds.
+@property (nullable, nonatomic, strong) UIView *maskView API_AVAILABLE(ios(8.0));
 
 // MARK: Drawing
 

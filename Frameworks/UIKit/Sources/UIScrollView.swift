@@ -21,15 +21,20 @@ extension UIScrollView {
     }
 
     /// Makes a scroll view with an empty frame.
+    ///
+    /// QUIRK: scroll views take several touches unless told not to, and so do text and collection views, but not tables;
+    /// observed on Mac Catalyst 27.0, pinned by runTouchDefaultTests in Tests/ViewValueTests.swift.
     @objc override init() {
         super.init(frame: .zero)
         setUpScrolling()
+        appearanceRecord.multipleTouch = true
     }
 
     /// Makes a scroll view at a frame; it clips to its bounds and drags its content with a pan recognizer.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
         setUpScrolling()
+        appearanceRecord.multipleTouch = true
     }
 
     // MARK: Content
