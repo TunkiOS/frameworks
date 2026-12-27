@@ -68,7 +68,7 @@ __attribute__((visibility("default"))) extern void CVBufferPropagateAttachments(
 /// A copy of what is attached with a mode, which the caller owns.
 __attribute__((visibility("default"))) __attribute__((cf_returns_retained)) extern CFDictionaryRef _Nullable CVBufferCopyAttachments(CVBufferRef _Nonnull buffer, CVAttachmentMode attachmentMode) API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0));
 /// The value attached by a name, which the caller owns, and its mode; NULL if there is none.
-__attribute__((visibility("default"))) __attribute__((cf_returns_retained)) extern CFTypeRef CVBufferCopyAttachment(CVBufferRef _Nonnull buffer, CFStringRef _Nonnull key, CVAttachmentMode * _Nullable attachmentMode) API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0));
+__attribute__((visibility("default"))) __attribute__((cf_returns_retained)) extern CFTypeRef _Nullable CVBufferCopyAttachment(CVBufferRef _Nonnull buffer, CFStringRef _Nonnull key, CVAttachmentMode * _Nullable attachmentMode) API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0));
 /// Whether something is attached by a name.
 __attribute__((visibility("default"))) extern Boolean CVBufferHasAttachment(CVBufferRef _Nonnull buffer, CFStringRef _Nonnull key) API_AVAILABLE(macos(12.0), ios(15.0), tvos(15.0), watchos(8.0));
 
