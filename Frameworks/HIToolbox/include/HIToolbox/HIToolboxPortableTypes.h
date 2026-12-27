@@ -380,6 +380,12 @@ struct OpaqueIconRef;
 /// An opaque reference to an icon.
 typedef struct OpaqueIconRef *IconRef;
 
+/// How an icon is drawn: as it is, selected, disabled or labelled.
+typedef SInt16 IconTransformType;
+
+/// Seconds since the start of 1904, before or after it.
+typedef SInt64 LongDateTime;
+
 /// The layout of an FS spec.
 struct FSSpec {
     /// Hidden.
