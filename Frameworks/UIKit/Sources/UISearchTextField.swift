@@ -227,6 +227,13 @@ extension UISearchToken {
     @nonobjc final let text: String
     @nonobjc final var represented: Any?
 
+    /// A token with no icon and no text.
+    @objc override init() {
+        icon = nil
+        text = ""
+        super.init()
+    }
+
     @objc(initWithCompatIcon:text:) init(_compatIcon icon: UIImage?, text: String) {
         self.icon = icon
         self.text = text
