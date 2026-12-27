@@ -5,16 +5,16 @@ them back. There is no Siri and no Shortcuts app here, so nothing ever asks a pr
 
 ## What is here
 
-- 405 headers, with the declarations the SDK fixes, and 93 classes.
+- 405 headers, with the declarations the SDK fixes, and 117 classes.
 - The values of intents: people, calls, messages, files, images, phrases, places, trips and reservations. They are copied,
   compared, described and archived by their instance variables (`Sources/Values.m`).
 - `INIntent` and `INIntentResponse`, with the dynamic properties that Xcode gives an app's subclasses.
 - `INInteraction`, with the status that a response's code means.
 - `IntentsPrivate`, which builds without Objective-C: how dynamic properties are read, what codes mean, what people are called,
   and the formats of texts that are localized later.
-
-- What only iOS and Mac Catalyst have (`Sources/MobileIntents.m`): media items, searches and destinations, the intents to play and
-  find media, to start audio and video calls and to search the call history, and shortcuts that are relevant at a time or place.
+- What only programs for iOS and Mac Catalyst can name (`Sources/MobileIntents.m`): media items, searches and destinations, the
+  intents to play and find media, to start audio and video calls and to search the call history, tasks with the triggers of
+  their reminders, and shortcuts that are relevant at a time or place. The macOS library has these 24 classes too.
 
 ## How it behaves
 
