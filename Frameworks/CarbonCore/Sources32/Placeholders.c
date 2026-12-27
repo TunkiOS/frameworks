@@ -30,7 +30,6 @@ void (AddDurationToAbsolute)(void) { CarbonCorePlaceholder(__func__); }
 void (AddFolderDescriptor)(void) { CarbonCorePlaceholder(__func__); }
 void (AddFolderRouting)(void) { CarbonCorePlaceholder(__func__); }
 void (AddNanosecondsToAbsolute)(void) { CarbonCorePlaceholder(__func__); }
-void (AddResource)(void) { CarbonCorePlaceholder(__func__); }
 void (BeginSystemMode)(void) { CarbonCorePlaceholder(__func__); }
 void (BitAnd)(void) { CarbonCorePlaceholder(__func__); }
 void (BitAndAtomic)(void) { CarbonCorePlaceholder(__func__); }
@@ -130,7 +129,6 @@ void (CaptureComponent)(void) { CarbonCorePlaceholder(__func__); }
 void (CarbonCoreGetMainRunLoop)(void) { CarbonCorePlaceholder(__func__); }
 void (ChangeTextToUnicodeInfo)(void) { CarbonCorePlaceholder(__func__); }
 void (ChangeUnicodeToTextInfo)(void) { CarbonCorePlaceholder(__func__); }
-void (ChangedResource)(void) { CarbonCorePlaceholder(__func__); }
 void (CharacterByteType)(void) { CarbonCorePlaceholder(__func__); }
 void (CharacterType)(void) { CarbonCorePlaceholder(__func__); }
 void (CheckAllHeaps)(void) { CarbonCorePlaceholder(__func__); }
@@ -211,7 +209,6 @@ void (DeleteGestaltValue)(void) { CarbonCorePlaceholder(__func__); }
 void (Dequeue)(void) { CarbonCorePlaceholder(__func__); }
 void (DestroyComponent)(void) { CarbonCorePlaceholder(__func__); }
 void (DetachHandleFromExternalPtr)(void) { CarbonCorePlaceholder(__func__); }
-void (DetachResourceFile)(void) { CarbonCorePlaceholder(__func__); }
 void (DetermineIfPathIsEnclosedByFolder)(void) { CarbonCorePlaceholder(__func__); }
 void (DisposeAVLCompareItemsUPP)(void) { CarbonCorePlaceholder(__func__); }
 void (DisposeAVLDisposeItemUPP)(void) { CarbonCorePlaceholder(__func__); }
@@ -262,9 +259,6 @@ void (FSCopyObjectAsync)(void) { CarbonCorePlaceholder(__func__); }
 void (FSCopyObjectAsyncWithCallbacks)(void) { CarbonCorePlaceholder(__func__); }
 void (FSCopyObjectSync)(void) { CarbonCorePlaceholder(__func__); }
 void (FSCopyURLForVolume)(void) { CarbonCorePlaceholder(__func__); }
-void (FSCreateResFile)(void) { CarbonCorePlaceholder(__func__); }
-void (FSCreateResourceFile)(void) { CarbonCorePlaceholder(__func__); }
-void (FSCreateResourceFork)(void) { CarbonCorePlaceholder(__func__); }
 void (FSCreateStringFromHFSUniStr)(void) { CarbonCorePlaceholder(__func__); }
 void (FSCreateVolumeOperation)(void) { CarbonCorePlaceholder(__func__); }
 void (FSDetermineIfRefIsEnclosedByFolder)(void) { CarbonCorePlaceholder(__func__); }
@@ -351,9 +345,6 @@ void (FSNewAliasMinimal)(void) { CarbonCorePlaceholder(__func__); }
 void (FSNewAliasMinimalUnicode)(void) { CarbonCorePlaceholder(__func__); }
 void (FSNewAliasUnicode)(void) { CarbonCorePlaceholder(__func__); }
 void (FSObjTypeToFSNodeObjectType)(void) { CarbonCorePlaceholder(__func__); }
-void (FSOpenOrphanResFile)(void) { CarbonCorePlaceholder(__func__); }
-void (FSOpenResFile)(void) { CarbonCorePlaceholder(__func__); }
-void (FSOpenResourceFile)(void) { CarbonCorePlaceholder(__func__); }
 void (FSOpenResourceFileMapped)(void) { CarbonCorePlaceholder(__func__); }
 void (FSPathCopyExtendedAttribute)(void) { CarbonCorePlaceholder(__func__); }
 void (FSPathCopyExtendedAttributeList)(void) { CarbonCorePlaceholder(__func__); }
@@ -390,7 +381,6 @@ void (FSResolveAliasFile)(void) { CarbonCorePlaceholder(__func__); }
 void (FSResolveAliasFileWithMountFlags)(void) { CarbonCorePlaceholder(__func__); }
 void (FSResolveAliasFileWithMountFlagsThreadSafe)(void) { CarbonCorePlaceholder(__func__); }
 void (FSResolveAliasWithMountFlags)(void) { CarbonCorePlaceholder(__func__); }
-void (FSResourceFileAlreadyOpen)(void) { CarbonCorePlaceholder(__func__); }
 void (FSSetDefaultTextEncoding)(void) { CarbonCorePlaceholder(__func__); }
 void (FSSetExtendedAttribute)(void) { CarbonCorePlaceholder(__func__); }
 void (FSSetExtendedAttributeByForkRefNum)(void) { CarbonCorePlaceholder(__func__); }
@@ -401,12 +391,8 @@ void (FSUnmountVolumeSync)(void) { CarbonCorePlaceholder(__func__); }
 void (FSUpdateAlias)(void) { CarbonCorePlaceholder(__func__); }
 void (FSVolumeMount)(void) { CarbonCorePlaceholder(__func__); }
 void (FSpCreateDataForkAsResourceFile)(void) { CarbonCorePlaceholder(__func__); }
-void (FSpCreateResFile)(void) { CarbonCorePlaceholder(__func__); }
 void (FSpDetermineIfSpecIsEnclosedByFolder)(void) { CarbonCorePlaceholder(__func__); }
 void (FSpOpenDataForkAsResourceFile)(void) { CarbonCorePlaceholder(__func__); }
-void (FSpOpenOrphanResFile)(void) { CarbonCorePlaceholder(__func__); }
-void (FSpOpenResFile)(void) { CarbonCorePlaceholder(__func__); }
-void (FSpResourceFileAlreadyOpen)(void) { CarbonCorePlaceholder(__func__); }
 void (FileIDTreeCreateMountPointArrayWithOptions)(void) { CarbonCorePlaceholder(__func__); }
 void (FileIDTreeGetEntryInfoFromFileID)(void) { CarbonCorePlaceholder(__func__); }
 void (FileIDTreeGetFileIDFromPath)(void) { CarbonCorePlaceholder(__func__); }
@@ -500,7 +486,6 @@ void (GetForkPhysicalInfo)(void) { CarbonCorePlaceholder(__func__); }
 void (GetFreeThreadCount)(void) { CarbonCorePlaceholder(__func__); }
 void (GetGrowZone)(void) { CarbonCorePlaceholder(__func__); }
 void (GetHostName)(void) { CarbonCorePlaceholder(__func__); }
-void (GetIndString)(void) { CarbonCorePlaceholder(__func__); }
 void (GetIndSymbol)(void) { CarbonCorePlaceholder(__func__); }
 void (GetIntlResource)(void) { CarbonCorePlaceholder(__func__); }
 void (GetIntlResourceTable)(void) { CarbonCorePlaceholder(__func__); }
@@ -509,11 +494,8 @@ void (GetMacOSStatusCommentString)(void) { CarbonCorePlaceholder(__func__); }
 void (GetMacOSStatusErrorString)(void) { CarbonCorePlaceholder(__func__); }
 void (GetMap)(void) { CarbonCorePlaceholder(__func__); }
 void (GetMemFragment)(void) { CarbonCorePlaceholder(__func__); }
-void (GetNextFOND)(void) { CarbonCorePlaceholder(__func__); }
-void (GetNextResourceFile)(void) { CarbonCorePlaceholder(__func__); }
 void (GetOverrideAttributes)(void) { CarbonCorePlaceholder(__func__); }
 void (GetOverrideMap)(void) { CarbonCorePlaceholder(__func__); }
-void (GetResFileAttrs)(void) { CarbonCorePlaceholder(__func__); }
 void (GetScriptInfoFromTextEncoding)(void) { CarbonCorePlaceholder(__func__); }
 void (GetScriptManagerVariable)(void) { CarbonCorePlaceholder(__func__); }
 void (GetScriptManagerVariable_Internal)(void) { CarbonCorePlaceholder(__func__); }
@@ -521,7 +503,6 @@ void (GetScriptVariable)(void) { CarbonCorePlaceholder(__func__); }
 void (GetSharedLibrary)(void) { CarbonCorePlaceholder(__func__); }
 void (GetSpecificFreeThreadCount)(void) { CarbonCorePlaceholder(__func__); }
 void (GetStackListElementFromIndex)(void) { CarbonCorePlaceholder(__func__); }
-void (GetString)(void) { CarbonCorePlaceholder(__func__); }
 void (GetSysDirection)(void) { CarbonCorePlaceholder(__func__); }
 void (GetSysPPtr)(void) { CarbonCorePlaceholder(__func__); }
 void (GetTextEncodingBase)(void) { CarbonCorePlaceholder(__func__); }
@@ -536,13 +517,10 @@ void (GetThreadScheduler)(void) { CarbonCorePlaceholder(__func__); }
 void (GetThreadState)(void) { CarbonCorePlaceholder(__func__); }
 void (GetThreadStateGivenTaskRef)(void) { CarbonCorePlaceholder(__func__); }
 void (GetTime)(void) { CarbonCorePlaceholder(__func__); }
-void (GetTopResourceFile)(void) { CarbonCorePlaceholder(__func__); }
 void (GetUTCDateTime)(void) { CarbonCorePlaceholder(__func__); }
 void (GetVolumeParent)(void) { CarbonCorePlaceholder(__func__); }
-void (HCreateResFile)(void) { CarbonCorePlaceholder(__func__); }
 void (HFSCreateInstalledEncodingDictionary)(void) { CarbonCorePlaceholder(__func__); }
 void (HLockHi)(void) { CarbonCorePlaceholder(__func__); }
-void (HOpenResFile)(void) { CarbonCorePlaceholder(__func__); }
 void (HoldMemory)(void) { CarbonCorePlaceholder(__func__); }
 void (IUClearCacheSys)(void) { CarbonCorePlaceholder(__func__); }
 void (IUGetItlScript)(void) { CarbonCorePlaceholder(__func__); }
@@ -562,7 +540,6 @@ void (InsTime)(void) { CarbonCorePlaceholder(__func__); }
 void (InsXTime)(void) { CarbonCorePlaceholder(__func__); }
 void (InsertOverrideFile)(void) { CarbonCorePlaceholder(__func__); }
 void (InsertOverrideMap)(void) { CarbonCorePlaceholder(__func__); }
-void (InsertResourceFile)(void) { CarbonCorePlaceholder(__func__); }
 void (InsertStackListElement)(void) { CarbonCorePlaceholder(__func__); }
 void (InsertSystemOverrideFile)(void) { CarbonCorePlaceholder(__func__); }
 void (InstallDebugAssertOutputHandler)(void) { CarbonCorePlaceholder(__func__); }
@@ -713,7 +690,6 @@ void (LMSetOneOne)(void) { CarbonCorePlaceholder(__func__); }
 void (LMSetPrintErr)(void) { CarbonCorePlaceholder(__func__); }
 void (LMSetQDExist)(void) { CarbonCorePlaceholder(__func__); }
 void (LMSetROMMapHndl)(void) { CarbonCorePlaceholder(__func__); }
-void (LMSetResErr)(void) { CarbonCorePlaceholder(__func__); }
 void (LMSetResOneDeep)(void) { CarbonCorePlaceholder(__func__); }
 void (LMSetRndSeed)(void) { CarbonCorePlaceholder(__func__); }
 void (LMSetSEvtEnb)(void) { CarbonCorePlaceholder(__func__); }
@@ -858,7 +834,6 @@ void (NewGrowZoneUPP)(void) { CarbonCorePlaceholder(__func__); }
 void (NewHandleFromExternalPtr)(void) { CarbonCorePlaceholder(__func__); }
 void (NewPurgeUPP)(void) { CarbonCorePlaceholder(__func__); }
 void (NewStackListSys)(void) { CarbonCorePlaceholder(__func__); }
-void (NewString)(void) { CarbonCorePlaceholder(__func__); }
 void (NewThread)(void) { CarbonCorePlaceholder(__func__); }
 void (NewThreadInitHookUPP)(void) { CarbonCorePlaceholder(__func__); }
 void (NewUserFnUPP)(void) { CarbonCorePlaceholder(__func__); }
@@ -872,7 +847,6 @@ void (OpenADefaultComponent)(void) { CarbonCorePlaceholder(__func__); }
 void (OpenComponent)(void) { CarbonCorePlaceholder(__func__); }
 void (OpenComponentResFile)(void) { CarbonCorePlaceholder(__func__); }
 void (OpenDefaultComponent)(void) { CarbonCorePlaceholder(__func__); }
-void (OpenRFPerm)(void) { CarbonCorePlaceholder(__func__); }
 void (P2CStr)(void) { CarbonCorePlaceholder(__func__); }
 void (PBCatSearchAsync)(void) { CarbonCorePlaceholder(__func__); }
 void (PBCatSearchSync)(void) { CarbonCorePlaceholder(__func__); }
@@ -1020,7 +994,6 @@ void (RMUpdateResourceFileByFileRef)(void) { CarbonCorePlaceholder(__func__); }
 void (RMWriteResourceByFileRef)(void) { CarbonCorePlaceholder(__func__); }
 void (ReadDateTime)(void) { CarbonCorePlaceholder(__func__); }
 void (ReadLocation)(void) { CarbonCorePlaceholder(__func__); }
-void (ReadPartialResource)(void) { CarbonCorePlaceholder(__func__); }
 void (RealScript)(void) { CarbonCorePlaceholder(__func__); }
 void (RefFix2X)(void) { CarbonCorePlaceholder(__func__); }
 void (RefX2Fix)(void) { CarbonCorePlaceholder(__func__); }
@@ -1038,7 +1011,6 @@ void (ReleaseMemoryData)(void) { CarbonCorePlaceholder(__func__); }
 void (RemoveChewableItemsFromVolume)(void) { CarbonCorePlaceholder(__func__); }
 void (RemoveFolderDescriptor)(void) { CarbonCorePlaceholder(__func__); }
 void (RemoveFolderRouting)(void) { CarbonCorePlaceholder(__func__); }
-void (RemoveResource)(void) { CarbonCorePlaceholder(__func__); }
 void (RemoveStackListElement)(void) { CarbonCorePlaceholder(__func__); }
 void (RemoveThreadInitHook)(void) { CarbonCorePlaceholder(__func__); }
 void (RemoveTimeTask)(void) { CarbonCorePlaceholder(__func__); }
@@ -1118,16 +1090,10 @@ void (SetGrowZone)(void) { CarbonCorePlaceholder(__func__); }
 void (SetInitializeScriptHLProc)(void) { CarbonCorePlaceholder(__func__); }
 void (SetLocalDateTime)(void) { CarbonCorePlaceholder(__func__); }
 void (SetOverrideAttributes)(void) { CarbonCorePlaceholder(__func__); }
-void (SetResAttrs)(void) { CarbonCorePlaceholder(__func__); }
-void (SetResFileAttrs)(void) { CarbonCorePlaceholder(__func__); }
-void (SetResInfo)(void) { CarbonCorePlaceholder(__func__); }
-void (SetResPurge)(void) { CarbonCorePlaceholder(__func__); }
-void (SetResourceSize)(void) { CarbonCorePlaceholder(__func__); }
 void (SetScriptFontValidatorCallback)(void) { CarbonCorePlaceholder(__func__); }
 void (SetScriptManagerVariable)(void) { CarbonCorePlaceholder(__func__); }
 void (SetScriptManagerVariable_KeyScriptOverride)(void) { CarbonCorePlaceholder(__func__); }
 void (SetScriptVariable)(void) { CarbonCorePlaceholder(__func__); }
-void (SetString)(void) { CarbonCorePlaceholder(__func__); }
 void (SetSwapKeyboardProc)(void) { CarbonCorePlaceholder(__func__); }
 void (SetSysDirection)(void) { CarbonCorePlaceholder(__func__); }
 void (SetThreadGlobalsAreCooperative)(void) { CarbonCorePlaceholder(__func__); }
@@ -1336,7 +1302,6 @@ void (UnregisterComponent)(void) { CarbonCorePlaceholder(__func__); }
 void (UnsignedFixedMulDiv)(void) { CarbonCorePlaceholder(__func__); }
 void (UpTime)(void) { CarbonCorePlaceholder(__func__); }
 void (UpdateAlias)(void) { CarbonCorePlaceholder(__func__); }
-void (UpdateResFile)(void) { CarbonCorePlaceholder(__func__); }
 void (UpgradeScriptInfoToTextEncoding)(void) { CarbonCorePlaceholder(__func__); }
 void (UpperString)(void) { CarbonCorePlaceholder(__func__); }
 void (UppercaseStripDiacritics)(void) { CarbonCorePlaceholder(__func__); }
@@ -1355,8 +1320,6 @@ void (WideSubtract)(void) { CarbonCorePlaceholder(__func__); }
 void (WideWideDivide)(void) { CarbonCorePlaceholder(__func__); }
 void (WriteLocation)(void) { CarbonCorePlaceholder(__func__); }
 void (WriteParam)(void) { CarbonCorePlaceholder(__func__); }
-void (WritePartialResource)(void) { CarbonCorePlaceholder(__func__); }
-void (WriteResource)(void) { CarbonCorePlaceholder(__func__); }
 void (X2Fix)(void) { CarbonCorePlaceholder(__func__); }
 void (X2Frac)(void) { CarbonCorePlaceholder(__func__); }
 void (YieldToAnyThread)(void) { CarbonCorePlaceholder(__func__); }
