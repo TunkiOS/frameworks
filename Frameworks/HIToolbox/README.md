@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 174 functions declared in the current SDK: those returning `OSStatus`
+- 171 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,608 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,611 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -648,6 +648,13 @@ window, controls made before there is a root control are in no view.
 there is no Dock to show them, and answers the focus and a window's theme brush.
 `WindowPathSelect` pops up the program's own menu; the menu of the folders a
 window's file is in isn't made, and asking for it answers `userCanceledErr`.
+
+`Sources/WindowMenu32.swift` has the standard Window menu. It lists the windows
+with `kWindowInWindowMenuAttribute` by title, and is brought up to date when the
+menus are tracked or searched for a command. The standard application handler
+carries out its commands, and those that go through the windows or stack them.
+`Sources/Notifications32.swift` has `NMInstall` and `NMRemove`: nothing is
+shown, and the response is called from the main event loop at once.
 
 Not yet written: proxy drags that need the Drag Manager,
 toolbars, drawing custom frames (kWindowMsgDraw), `CreateWindowFromResource` (whose
