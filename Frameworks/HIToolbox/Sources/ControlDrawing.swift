@@ -58,7 +58,10 @@ private func drawWhole(_ model: ControlModel, in port: Graphite2D.Port) {
     }
     guard model.control.kind == .userPane else {
         takeWindowFont(for: model)
+        let title = model.control.title
+        if !model.displaysTitle { model.control.title = PascalString() }
         model.control.draw(in: port)
+        model.control.title = title
         if model.control.isListBox, model.control.isVisibleInHierarchy { drawListBox(model) }
         if model.dataBrowser != nil, model.control.isVisibleInHierarchy { drawDataBrowser(model, in: port) }
         return
