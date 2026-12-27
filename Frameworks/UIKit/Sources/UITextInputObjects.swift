@@ -69,9 +69,13 @@ extension UITextInputMode {
     }
 
     /// Reads the language from an archive.
+    ///
+    /// QUIRK: an archive with no language gives no mode; observed on Mac Catalyst 27.0, pinned by
+    /// runValueArchivingTests.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        guard let kept = coder.decodeObject(of: NSString.self, forKey: "primaryLanguage") as String? else { return nil }
         super.init()
-        language = coder.decodeObject(of: NSString.self, forKey: "primaryLanguage") as String?
+        language = kept
     }
 
     /// Writes the language.
@@ -80,6 +84,16 @@ extension UITextInputMode {
     }
 
     @objc class var supportsSecureCoding: Bool { true }
+
+    /// QUIRK: modes of one language are equal, so that one read from an archive is the one written; observed on Mac
+    /// Catalyst 27.0, pinned by runValueArchivingTests.
+    @objc(_compatIsEqual:) private func compatIsEqual(_ object: Any?) -> Bool {
+        guard let other = object as? UITextInputMode else { return false }
+        return other === self || (language != nil && other.language == language)
+    }
+
+    /// The same for equal modes.
+    @objc(_compatHash) private func compatHash() -> Int { language?.hashValue ?? 0 }
 }
 
 /// The input modes, made once.
