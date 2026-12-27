@@ -9,6 +9,11 @@ extension __UIShape {
     @nonobjc final var provider: (any __UIShapeProvider)?
     @nonobjc final var fixedPath: UIBezierPath?
 
+    /// QUIRK: a shape made with nothing is a rectangle filling the bounds,
+    /// equal to the rectangle's shape; observed on Mac Catalyst 27.0, pinned
+    /// by runNewValueTests.
+    @objc override init() { super.init() }
+
     /// A rectangle filling the bounds; the same object every time.
     @objc(rectShape) class var rect: __UIShape { ShapeSingletons.rect }
     /// A capsule filling the bounds; the same object every time.
@@ -110,6 +115,17 @@ extension __UIShape {
         hasher.combine("\(geometry.kind)")
         return hasher.finalize()
     }
+
+    /// How the shape was made.
+    ///
+    /// QUIRK: the text of a shape with insets lacks its closing parenthesis;
+    /// observed on Mac Catalyst 27.0, pinned by runNewValueTests.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        let own = provider.map { "UIShape.provider(\($0))" } ?? fixedPath.map { "UIShape.path(\($0))" } ?? "UIShape." + geometry.kind.text
+        let insets = geometry.insets
+        guard insets != .zero else { return own }
+        return "UIShape.inset(UIEdgeInsets(top: \(insets.top), left: \(insets.left), bottom: \(insets.bottom), right: \(insets.right)), \(own)"
+    }
 }
 
 extension __UIShape {
@@ -158,6 +174,16 @@ extension __UIResolvedShape {
         applying(UIEdgeInsets(top: inset, left: inset, bottom: inset, right: inset))
     }
 
+    /// The shape's place, and its corners where they are not plain.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        if resolvedRecord.shape?.fixedPath != nil { return "UIShape.Resolved.path(\(path))" }
+        let rect = boundingRect, geometry = resolvedRecord.geometry
+        var text = "UIShape.Resolved.rect(frame: (\(Double(rect.minX)), \(Double(rect.minY)), \(Double(rect.width)), \(Double(rect.height)))"
+        if geometry.cornerRadius != 0 { text += ", cornerRadius: \(geometry.cornerRadius)" }
+        text += resolvedRecord.shape?.geometry.kind.resolvedCornerText ?? ""
+        return text + ")"
+    }
+
     /// A resolved shape cannot change, so it is its own copy.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
 }
@@ -183,6 +209,10 @@ final class ResolvedShapeRecord {
 @objc @implementation
 extension __UIShapeResolutionContext {
     @nonobjc final var content: __UIResolvedShape?
+
+    /// QUIRK: a context made with nothing has content of no size; observed on
+    /// Mac Catalyst 27.0, pinned by runNewValueTests.
+    @objc convenience override init() { self.init(compatContentBounds: .zero) }
 
     /// A context whose content is a rectangle of the bounds.
     @objc(initWithCompatContentBounds:) init(compatContentBounds bounds: CGRect) {
