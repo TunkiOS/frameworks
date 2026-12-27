@@ -17,7 +17,7 @@ typedef NS_OPTIONS(NSUInteger, NSOrderedCollectionDifferenceCalculationOptions) 
     NSOrderedCollectionDifferenceCalculationInferMoves = 1UL << 2
 };
 
-FOUNDATION_EXPORT
+FOUNDATION_EXPORT _SYSROOT_SWIFT_BRIDGED("Swift.CollectionDifference")
 @interface NSOrderedCollectionDifference<ObjectType> : NSObject <NSFastEnumeration>
 
 @property (strong, readonly) NSArray<NSOrderedCollectionChange<ObjectType> *> *insertions;
