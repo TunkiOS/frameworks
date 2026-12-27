@@ -27,7 +27,7 @@ import GraphiteControls
         registry.add(bar)
         #expect(registry.find(at: Point(v: 5, h: 90), in: 7)?.model === bar)
         registry.embedBar(bar, in: box)
-        #expect(bar.isInsideListBox && !box.control.supportsEmbedding)
+        #expect(bar.isInsideList && !box.control.supportsEmbedding)
         let hit = try #require(registry.find(at: Point(v: 5, h: 90), in: 7))
         #expect(hit.model === box && hit.part == 24)
         #expect(registry.underMouse(at: Point(v: 5, h: 90), in: 7)?.model === box)
