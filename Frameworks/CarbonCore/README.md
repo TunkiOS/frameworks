@@ -145,6 +145,12 @@ it under qemu.
   CarbonCorePrivate's `ThreadFamily`, `TaskWorld` and `TimeTasks`. Each cooperative thread is a POSIX thread
   that runs in its turn, and threads made ahead of time are only counted. `MPRemoteCall` needs the main
   thread's run loop to run. The Time Manager is Graphite's, with one thread for every timer.
+- **Components, trees and debugging** (89 functions): components that the program registers itself; those in
+  component files aren't found, and the calls that register from a file or a resource aren't written. The
+  block of parameters a component gets has the last parameter first and the instance after them all, which is
+  what the ProcInfo values of `Components.h` describe. The reference doesn't say so, and no 32-bit Mac has
+  confirmed it. The trees are those of `AVLTree.h`. `Debugger` and its kin write a line, and send `SIGINT`
+  when `USERBREAK` is 1.
 - Not written yet: `FSCopyObject` and its kin, mounting volumes, directory notifications, and the rest of
   CarbonCore.
 
