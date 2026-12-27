@@ -18,13 +18,6 @@ extension UIRefreshControl {
         encodeRefreshControl(to: coder)
     }
 
-    /// Makes a control of the default size.
-    /// QUIRK: a new refresh control is 320 by 60 points; observed on Mac Catalyst 27.0, pinned by
-    /// runRefreshControlTests.
-    @objc override init() {
-        super.init(frame: CGRect(origin: .zero, size: RefreshRecord.defaultSize))
-    }
-
     /// Makes a control with a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
@@ -96,8 +89,6 @@ extension UIRefreshControl {
 
 /// A refresh control's values, in an object of their own.
 final class RefreshRecord {
-    static let defaultSize = CGSize(width: 320, height: 60)
-
     var refreshing = false
     var tint: UIColor?
     var title: NSAttributedString?
