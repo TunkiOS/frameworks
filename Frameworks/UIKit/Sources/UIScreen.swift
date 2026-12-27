@@ -96,7 +96,7 @@ extension UIScreen {
     }
 
     @objc(displayLinkWithTarget:selector:) func displayLink(target: Any, selector sel: Selector) -> CADisplayLink? {
-        CADisplayLink(target: target, selector: sel)
+        CADisplayLink.displayLink(target: target, selector: sel)
     }
 
     /// A view as large as the screen; the screen's pixels are not read.

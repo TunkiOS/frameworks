@@ -9,6 +9,8 @@
 import CoreText
 import Foundation
 
+#if !os(macOS)
+
 extension CoreText.CTTextAlignment {
   /// The Core Text alignment that means what a UIKit alignment does. The two enumerations number
   /// center and right the other way round on the iOS ABI, so the number is not simply carried over.
@@ -24,3 +26,4 @@ extension CoreText.CTTextAlignment {
 public func NSTextAlignmentToCTTextAlignment(_ nsTextAlignment: NSTextAlignment) -> CoreText.CTTextAlignment {
   CoreText.CTTextAlignment(nsTextAlignment)
 }
+#endif
