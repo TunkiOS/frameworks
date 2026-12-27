@@ -5,8 +5,12 @@
 // calls functions the Swift sources export, over the real Core Foundation.
 #include <HIToolbox/HIToolbox.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#ifdef HITOOLBOX_SWIFT
+#include <sys/stat.h>
+#endif
 
 #ifdef HITOOLBOX_SWIFT
 static void put16(unsigned char *at, unsigned value) { at[0] = value >> 8; at[1] = value; }
@@ -463,6 +467,55 @@ static OSStatus ArchivedHandler(EventHandlerCallRef call, EventRef event, void *
         return 0;
     }
     return eventNotHandledErr;
+}
+
+/// Writes a bundle with a nib in it, with a menu bar and a window, and opens it.
+/// It goes in memory where it can: qemu gives a 32-bit program the disk's own
+/// 64-bit directory offsets, with which readdir fails (EOVERFLOW), so Core
+/// Foundation would find nothing in a folder on the disk.
+static CFBundleRef makeNibBundle(const char *program) {
+    static char inMemory[] = "/dev/shm/Load32.XXXXXX";
+    if (mkdtemp(inMemory)) program = inMemory;
+    static const char nib[] =
+        "<?xml version=\"1.0\"?><object class=\"NSIBObjectData\"><array name=\"allObjects\">"
+        "<object class=\"IBCarbonMenu\" id=\"1\"><string name=\"title\">main</string><array name=\"items\">"
+        "<object class=\"IBCarbonMenuItem\" id=\"2\"><string name=\"title\">File</string>"
+        "<object name=\"submenu\" class=\"IBCarbonMenu\" id=\"3\"><string name=\"title\">File</string><int name=\"menuID\">211</int>"
+        "<array name=\"items\"><object class=\"IBCarbonMenuItem\" id=\"4\"><string name=\"title\">Open &amp; Go</string>"
+        "<string name=\"keyEquivalent\">o</string><int name=\"keyEquivalentModifier\">2</int><ostype name=\"command\">open</ostype></object>"
+        "<object class=\"IBCarbonMenuItem\" id=\"5\"><boolean name=\"isSeparator\">TRUE</boolean></object></array></object></object></array></object>"
+        "<object class=\"IBCarbonWindow\" id=\"10\"><string name=\"title\">Prefs</string><string name=\"windowRect\">60 70 260 370 </string>"
+        "<object name=\"rootControl\" class=\"IBCarbonRootControl\" id=\"11\"><array name=\"subviews\">"
+        "<object class=\"IBCarbonButton\" id=\"12\"><string name=\"bounds\">160 200 180 270 </string><string name=\"title\">OK</string>"
+        "<int name=\"buttonType\">1</int><ostype name=\"command\">ok  </ostype><ostype name=\"controlSignature\">nibs</ostype><int name=\"controlID\">1</int></object>"
+        "<object class=\"IBCarbonGroupBox\" id=\"13\"><string name=\"bounds\">10 10 150 290 </string><array name=\"subviews\">"
+        "<object class=\"IBCarbonCheckBox\" id=\"14\"><string name=\"bounds\">30 20 48 120 </string><string name=\"title\">On</string>"
+        "<int name=\"initialValue\">1</int><ostype name=\"controlSignature\">nibs</ostype><int name=\"controlID\">2</int></object>"
+        "<object class=\"IBCarbonPopupButton\" id=\"15\"><string name=\"bounds\">60 20 80 160 </string><int name=\"selectedItem\">2</int>"
+        "<object name=\"menu\" class=\"IBCarbonMenu\" id=\"16\"><array name=\"items\"><object class=\"IBCarbonMenuItem\" id=\"17\"><string name=\"title\">Red</string></object>"
+        "<object class=\"IBCarbonMenuItem\" id=\"18\"><string name=\"title\">Blue</string></object></array></object>"
+        "<ostype name=\"controlSignature\">nibs</ostype><int name=\"controlID\">3</int></object>"
+        "<object class=\"IBCarbonRadioGroup\" id=\"19\"><string name=\"bounds\">90 20 130 120 </string><array name=\"radioTitles\">"
+        "<array><string>A</string></array><array><string>B</string></array></array><int name=\"selectedItem\">2</int>"
+        "<ostype name=\"controlSignature\">nibs</ostype><int name=\"controlID\">4</int></object>"
+        "</array></object></array></object></object></array>"
+        "<dictionary name=\"nameTable\"><string>MainMenu</string><reference idRef=\"1\"/><string>Prefs</string><reference idRef=\"10\"/></dictionary></object>";
+    static const char *const folders[] = { ".bundle", ".bundle/Contents", ".bundle/Contents/Resources", ".bundle/Contents/Resources/main.nib" };
+    char path[1024];
+    for (int index = 0; index < 4; index++) {
+        snprintf(path, sizeof path, "%s%s", program, folders[index]);
+        mkdir(path, 0755);
+    }
+    snprintf(path, sizeof path, "%s.bundle/Contents/Resources/main.nib/objects.xib", program);
+    FILE *out = fopen(path, "wb");
+    if (out == NULL) return NULL;
+    fwrite(nib, 1, sizeof nib - 1, out);
+    fclose(out);
+    snprintf(path, sizeof path, "%s.bundle", program);
+    CFURLRef url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)path, strlen(path), true);
+    CFBundleRef bundle = CFBundleCreate(NULL, url);
+    CFRelease(url);
+    return bundle;
 }
 
 /// The commands a sheet's target was sent, and how many.
@@ -962,7 +1015,12 @@ int main(int argc, char **argv) {
             printf("AppendMenuItemTextWithCFString: item %d\n", (int)item);
             failures++;
         }
+        ItemCount menuOwnersBefore = GetMenuRetainCount(menu);
         InsertMenu(menu, 0);
+        if (GetMenuRetainCount(menu) != menuOwnersBefore + 1) {
+            printf("InsertMenu: retained %d, then %d\n", (int)menuOwnersBefore, (int)GetMenuRetainCount(menu));
+            failures++;
+        }
         SetItemCmd(menu, 1, 'O');
         if (GetMenuHandle(128) != menu
             || GetIndMenuItemWithCommandID(NULL, openCommand, 1, &found, &index) != noError
@@ -971,6 +1029,10 @@ int main(int argc, char **argv) {
             failures++;
         }
         DeleteMenu(128);
+        if (GetMenuRetainCount(menu) != menuOwnersBefore) {
+            printf("DeleteMenu: retained %d, not %d\n", (int)GetMenuRetainCount(menu), (int)menuOwnersBefore);
+            failures++;
+        }
         if (GetMenuHandle(128) != NULL) {
             printf("DeleteMenu: the menu is still in the bar\n");
             failures++;
@@ -6642,9 +6704,9 @@ int main(int argc, char **argv) {
             printf("DisposeMenuBar: took the menus out of the bar\n");
             failures++;
         }
+        // The bar has the last references to the menus read, which go with it.
         SetMenuBar(savedBar);
         DisposeMenuBar(savedBar);
-        if (listed) DisposeMenu(listed);
         if (read) {
             InsertResMenu(read, 'TEXT', 1);
             AppendResMenu(read, 'TEXT');
@@ -6657,6 +6719,76 @@ int main(int argc, char **argv) {
             }
             DisposeMenu(read);
         }
+    }
+    {
+        // A window and a menu bar from a nib.
+        CFBundleRef nibBundle = makeNibBundle(argv[0]);
+        IBNibRef nib = NULL, noNib = NULL;
+        OSStatus nibOpened = CreateNibReferenceWithCFBundle(nibBundle, CFSTR("main"), &nib);
+        OSStatus nibMissing = CreateNibReferenceWithCFBundle(nibBundle, CFSTR("other"), &noNib);
+        WindowRef nibWindow = NULL, noWindow = NULL;
+        MenuRef nibMenu = NULL;
+        OSStatus windowMade = CreateWindowFromNib(nib, CFSTR("Prefs"), &nibWindow);
+        OSStatus nameMissing = CreateWindowFromNib(nib, CFSTR("Nothing"), &noWindow), wrongType = CreateMenuFromNib(nib, CFSTR("Prefs"), &nibMenu);
+        if (nibOpened != noError || nibMissing != kIBCarbonRuntimeCantFindNibFile || noNib != NULL || windowMade != noError || nibWindow == NULL
+            || nameMissing != kIBCarbonRuntimeCantFindObject || wrongType != kIBCarbonRuntimeObjectNotOfRequestedType || nibMenu != NULL) {
+            printf("CreateNibReference: bundle %p, %d, %d; window %d, %d; menu %d\n", (void *)nibBundle, (int)nibOpened, (int)nibMissing,
+                   (int)windowMade, (int)nameMissing, (int)wrongType);
+            failures++;
+        }
+        if (nibWindow) {
+            ControlRef inNib[4] = { NULL }, defaultInNib = NULL, holder = NULL;
+            SInt32 nibValues[4] = { 0 };
+            Str255 nibTitle = "";
+            Rect nibBounds = { 0, 0, 0, 0 };
+            WindowAttributes nibAttributes = 0;
+            for (int index = 0; index < 4; index++) {
+                ControlID wanted = { 'nibs', index + 1 };
+                GetControlByID(nibWindow, &wanted, &inNib[index]);
+                if (inNib[index]) nibValues[index] = GetControl32BitValue(inNib[index]);
+            }
+            GetWindowDefaultButton(nibWindow, &defaultInNib);
+            GetWTitle(nibWindow, nibTitle);
+            GetWindowBounds(nibWindow, kWindowContentRgn, &nibBounds);
+            GetWindowAttributes(nibWindow, &nibAttributes);
+            if (inNib[1]) GetSuperControl(inNib[1], &holder);
+            UInt32 nibCommand = 0;
+            if (inNib[0]) GetControlCommandID(inNib[0], &nibCommand);
+            UInt16 radios = 0;
+            if (inNib[3]) CountSubControls(inNib[3], &radios);
+            if (IsWindowVisible(nibWindow) || memcmp(nibTitle, "\5Prefs", 6) != 0 || nibBounds.top != 60 || nibBounds.right != 370
+                || !(nibAttributes & kWindowStandardHandlerAttribute) || defaultInNib == NULL || defaultInNib != inNib[0] || nibCommand != 'ok  '
+                || nibValues[1] != 1 || nibValues[2] != 2 || nibValues[3] != 2 || radios != 2 || holder == NULL) {
+                printf("CreateWindowFromNib: title %.5s, top %d, attributes %x, default %p, values %d, %d, %d, %d radio buttons, in %p\n",
+                       (char *)nibTitle + 1, nibBounds.top, (unsigned)nibAttributes, (void *)defaultInNib, (int)nibValues[1], (int)nibValues[2],
+                       (int)nibValues[3], radios, (void *)holder);
+                failures++;
+            }
+            DisposeWindow(nibWindow);
+        }
+        MenuBarHandle barBefore = GetMenuBar();
+        OSStatus barSet = SetMenuBarFromNib(nib, CFSTR("MainMenu"));
+        DisposeNibReference(nib);
+        MenuRef fileMenu = GetMenuHandle(211);
+        Str255 openText = "";
+        CharParameter openKey = 0;
+        UInt8 openModifiers = 0;
+        MenuCommand openCommand = 0;
+        if (fileMenu) {
+            GetMenuItemText(fileMenu, 1, openText);
+            GetItemCmd(fileMenu, 1, &openKey);
+            GetMenuItemModifiers(fileMenu, 1, &openModifiers);
+            GetMenuItemCommandID(fileMenu, 1, &openCommand);
+        }
+        if (barSet != noError || fileMenu == NULL || CountMenuItems(fileMenu) != 2 || memcmp(openText, "\11Open & Go", 10) != 0 || openKey != 'O'
+            || openModifiers != kMenuOptionModifier || openCommand != 'open') {
+            printf("SetMenuBarFromNib: %d, menu %p, key %d, modifiers %d, command %x\n", (int)barSet, (void *)fileMenu, openKey, openModifiers,
+                   (unsigned)openCommand);
+            failures++;
+        }
+        SetMenuBar(barBefore);
+        DisposeMenuBar(barBefore);
+        if (nibBundle) CFRelease(nibBundle);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
