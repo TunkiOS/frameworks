@@ -327,7 +327,7 @@ public func getThemeMenuBarHeight(_ output: UnsafeMutablePointer<Int16>?) -> Int
 // bar and then those among the submenus, each list ended by 0. It is the
 // Menu Manager's own and goes back to it: DisposeMenuBar frees it.
 
-private func makeMenuBarHandle(_ bar: [UInt], _ submenus: [UInt]) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>? {
+func makeMenuBarHandle(_ bar: [UInt], _ submenus: [UInt]) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>? {
     let words = bar + [0] + submenus + [0]
     for address in words where address != 0 { retain(address) }
     guard let block = malloc(words.count * MemoryLayout<UInt>.size),
