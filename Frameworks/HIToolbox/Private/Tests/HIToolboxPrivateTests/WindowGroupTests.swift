@@ -137,6 +137,14 @@ private func counter() -> () -> UInt {
         #expect(seen == [Point(v: 10, h: 10), Point(v: 12, h: 15), Point(v: 20, h: 30)])
     }
 
+    @Test func leavingIsKnownAtTheFirstMove() {
+        let start = Point(v: 5, h: 5)
+        var samples: [MouseSample] = [.moved(start), .moved(Point(v: 5, h: 6)), .released(start)]
+        #expect(MouseFollowing.leaves(start) { samples.removeFirst() })
+        #expect(samples == [.released(start)])
+        #expect(!MouseFollowing.leaves(start) { .released(start) })
+    }
+
     @Test func aReleaseWhereItWentDownMovesNothing() {
         var seen: [Point] = []
         let end = MouseFollowing.follow(from: Point(v: 5, h: 5), next: { .released(Point(v: 5, h: 5)) },
