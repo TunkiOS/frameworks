@@ -16,7 +16,6 @@ extern "C" {
 typedef SInt32 Fract;
 typedef UInt8 *BytePtr;
 typedef unsigned char Str31[32];
-typedef SInt64 LongDateTime;
 typedef SInt16 FMFontFamily;
 typedef SInt16 FMFontStyle;
 typedef uint32_t CGDirectDisplayID;
@@ -27,7 +26,6 @@ struct Picture {
 typedef struct Picture Picture;
 typedef Picture *PicPtr;
 typedef PicPtr *PicHandle;
-typedef SInt16 IconTransformType;
 struct OpaquePasteboardRef;
 typedef struct OpaquePasteboardRef *PasteboardRef;
 struct __AXUIElement;
