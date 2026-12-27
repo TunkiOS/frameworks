@@ -9,17 +9,19 @@ extension UIMenuElement {
         super.init()
     }
 
-    /// Reads the title and subtitle an element was archived with.
+    /// Reads the title, subtitle and accessibility identifier an element was archived with.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
         elementRecord.title = coder.decodeObject(of: NSString.self, forKey: "title") as String? ?? ""
         elementRecord.subtitle = coder.decodeObject(of: NSString.self, forKey: "subtitle") as String?
+        elementRecord.accessibilityIdentifier = coder.decodeObject(of: NSString.self, forKey: "accessibilityIdentifier") as String?
     }
 
-    /// Writes the title and subtitle.
+    /// Writes the title, subtitle and accessibility identifier.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
         coder.encode(title, forKey: "title")
         coder.encode(subtitle, forKey: "subtitle")
+        coder.encode(elementRecord.accessibilityIdentifier, forKey: "accessibilityIdentifier")
     }
 
     /// Elements can be read from secure archives.
@@ -33,7 +35,10 @@ extension UIMenuElement {
     }
 
     /// The element's text.
-    @objc var title: String { elementRecord.title }
+    ///
+    /// QUIRK: nil for a menu made with `init`, though the property is not declared so; observed on Mac Catalyst 27.0,
+    /// pinned by runMadeMenuTests.
+    @objc var title: String! { elementRecord.isUntitled ? nil : elementRecord.title }
 
     /// The second line of text.
     @objc var subtitle: String? {
@@ -70,6 +75,8 @@ extension UIMenuElement {
 /// A menu element's values, in an object of their own.
 final class MenuElementRecord {
     var title = ""
+    /// Whether the title was never given and reads nil.
+    var isUntitled = false
     var subtitle: String?
     var image: UIImage?
     var imageVisibility = 0
@@ -78,6 +85,7 @@ final class MenuElementRecord {
 
     func take(from other: MenuElementRecord) {
         title = other.title
+        isUntitled = other.isUntitled
         subtitle = other.subtitle
         image = other.image
         imageVisibility = other.imageVisibility
