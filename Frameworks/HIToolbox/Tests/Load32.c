@@ -6095,6 +6095,176 @@ int main(int argc, char **argv) {
         }
         DisposeWindow(textWindow);
     }
+    {
+        // MLTE's named groups, files, data, drops, window sizes and text boxes.
+        _Static_assert(sizeof(TXNTextBoxOptionsData) == 20, "TXNTextBoxOptionsData");
+        Rect styledContent = { 80, 80, 280, 360 };
+        WindowRef styledWindow = NULL;
+        TXNObject styled = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &styledContent, &styledWindow);
+        ShowWindow(styledWindow);
+        TXNCreateObject(NULL, 0, &styled);
+        TXNAttachObjectToWindowRef(styled, styledWindow);
+        // A named group is undone, done again and counted by its name.
+        CFStringRef groupName = CFSTR("Add Line"), undoName = NULL, redoName = NULL, plainName = groupName;
+        ItemCount groupCount = 9, clearedCount = 9;
+        EventRecord letter = { keyDown, 'a', 0, { 0, 0 }, 0 };
+        TXNFocus(styled, true);
+        TXNKeyDown(styled, &letter);
+        Boolean plainUndo = TXNCanUndoAction(styled, &plainName), nothingToRedo = TXNCanRedoAction(styled, &redoName);
+        TXNBeginActionGroup(styled, groupName);
+        TXNKeyDown(styled, &letter);
+        TXNEndActionGroup(styled);
+        Boolean groupUndo = TXNCanUndoAction(styled, &undoName);
+        TXNGetCountForActionType(styled, groupName, &groupCount);
+        TXNUndo(styled);
+        Boolean groupRedo = TXNCanRedoAction(styled, &redoName);
+        TXNClearCountForActionType(styled, groupName);
+        TXNGetCountForActionType(styled, groupName, &clearedCount);
+        if (!plainUndo || plainName != NULL || nothingToRedo || !groupUndo || undoName == NULL || CFStringCompare(undoName, groupName, 0) != 0
+            || !groupRedo || redoName == NULL || CFStringCompare(redoName, groupName, 0) != 0 || groupCount != 1 || clearedCount != 0
+            || TXNGetCountForActionType(styled, NULL, &groupCount) == noError || TXNSetActionNameMapper(styled, NULL, NULL) != noError
+            || TXNSetContextualMenuSetup(styled, NULL, NULL) != noError) {
+            printf("TXNCanUndoAction: undo %d and %d, redo %d and %d, %lu then %lu groups\n", plainUndo, groupUndo, nothingToRedo, groupRedo,
+                   (unsigned long)groupCount, (unsigned long)clearedCount);
+            failures++;
+        }
+        if (undoName) CFRelease(undoName);
+        if (redoName) CFRelease(redoName);
+        // A file of text, read, changed and read again.
+        char path[] = "/tmp/hitoolbox-load32-text.txt", richPath[] = "/tmp/hitoolbox-load32-text.rtf";
+        FILE *file = fopen(path, "wb");
+        fputs("from a file", file);
+        fclose(file);
+        file = fopen(richPath, "wb");
+        fputs("{\\rtf1 rich}", file);
+        fclose(file);
+        CFURLRef textURL = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)path, strlen(path), false);
+        CFURLRef richURL = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)richPath, strlen(richPath), false);
+        CFDictionaryRef attributes = (CFDictionaryRef)textURL;
+        CFDataRef flat = NULL, noFlat = NULL;
+        OSStatus fileSet = TXNSetDataFromCFURLRef(styled, textURL, kTXNStartOffset, kTXNEndOffset);
+        OSStatus fileAdded = TXNReadFromCFURL(styled, kTXNEndOffset, kTXNEndOffset, NULL, textURL, &attributes);
+        ByteCount doubled = TXNDataSize(styled);
+        OSStatus reverted = TXNRevert(styled);
+        OSStatus flattened = TXNFlattenObjectToCFDataRef(styled, kTXNTextData, &flat);
+        OSStatus richSet = TXNSetDataFromCFURLRef(styled, richURL, kTXNStartOffset, kTXNEndOffset);
+        remove(richPath);
+        OSStatus goneSet = TXNSetDataFromCFURLRef(styled, richURL, kTXNStartOffset, kTXNEndOffset);
+        remove(path);
+        if (fileSet != noError || fileAdded != noError || attributes != NULL || doubled != 44 || reverted != noError || flattened != noError
+            || flat == NULL || CFDataGetLength(flat) != 11 || memcmp(CFDataGetBytePtr(flat), "from a file", 11) != 0 || richSet != -22015
+            || goneSet != -43 || TXNFlattenObjectToCFDataRef(styled, 'PICT', &noFlat) != -22015 || noFlat != NULL) {
+            printf("TXNSetDataFromCFURLRef: %d, %d, %d; %lu bytes; %d; %d, %d\n", (int)fileSet, (int)fileAdded, (int)reverted,
+                   (unsigned long)doubled, (int)flattened, (int)richSet, (int)goneSet);
+            failures++;
+        }
+        if (flat) CFRelease(flat);
+        CFRelease(textURL);
+        CFRelease(richURL);
+        // Text dropped at the start, one step to undo; a drag without text is refused.
+        DragRef textDrag = NULL, pictureDrag = NULL;
+        Point dropAt = { 80 + 3, 80 + 1 };
+        TXNFrameID anyFrame = 0;
+        NewDrag(&textDrag);
+        NewDrag(&pictureDrag);
+        AddDragItemFlavor(textDrag, (DragItemRef)1, 'TEXT', "news ", 5, 0);
+        AddDragItemFlavor(pictureDrag, (DragItemRef)1, 'PICT', "x", 1, 0);
+        // No handler takes these, but they leave the drags' mouse there.
+        EventRecord dropDown = { mouseDown, 0, 0, dropAt, 0 };
+        Point mouseAt = { 0, 0 };
+        TrackDrag(textDrag, &dropDown, NULL);
+        TrackDrag(pictureDrag, &dropDown, NULL);
+        OSErr mousePlaced = GetDragMouse(textDrag, &mouseAt, NULL);
+        OSErr tracked = TXNDragTracker(styled, anyFrame, kDragTrackingInWindow, styledWindow, textDrag, false);
+        OSErr refused = TXNDragTracker(styled, anyFrame, kDragTrackingInWindow, styledWindow, pictureDrag, false);
+        OSErr received = TXNDragReceiver(styled, anyFrame, styledWindow, textDrag, false);
+        ByteCount withDrop = TXNDataSize(styled);
+        TXNActionKey dropKey = 0;
+        TXNCanUndo(styled, &dropKey);
+        if (mousePlaced != 0 || mouseAt.h != dropAt.h || mouseAt.v != dropAt.v || tracked != 0 || refused != -1857 || received != 0 || withDrop != 32 || dropKey != kTXNDropAction
+            || TXNDragReceiver(styled, anyFrame, styledWindow, pictureDrag, false) != -1857) {
+            printf("TXNDragReceiver: %d; tracker %d and %d; %d; %lu bytes; action %u\n", mousePlaced, tracked, refused, received,
+                   (unsigned long)withDrop, (unsigned)dropKey);
+            failures++;
+        }
+        DisposeDrag(textDrag);
+        DisposeDrag(pictureDrag);
+        // The window grown by 20 down and 40 right, then zoomed, the object with it.
+        const EventTypeSpec mouseEvents[] = { { kEventClassMouse, kEventMouseDown }, { kEventClassMouse, kEventMouseUp },
+                                              { kEventClassMouse, kEventMouseMoved }, { kEventClassMouse, kEventMouseDragged } };
+        FlushEventsMatchingListFromQueue(GetMainEventQueue(), 4, mouseEvents);
+        EventRef letGo = NULL;
+        const HIPoint letGoAt = { 400, 300 };
+        CreateEvent(NULL, kEventClassMouse, kEventMouseUp, 0, 0, &letGo);
+        SetEventParameter(letGo, kEventParamMouseLocation, typeHIPoint, sizeof letGoAt, &letGoAt);
+        PostEventToQueue(GetMainEventQueue(), letGo, kEventPriorityStandard);
+        ReleaseEvent(letGo);
+        EventRecord inGrowBox = { mouseDown, 0, 0, { 280, 360 }, 0 };
+        Rect grownPort = { 0, 0, 0, 0 }, grownView = { 0, 0, 0, 0 }, zoomedPort = { 0, 0, 0, 0 }, zoomedView = { 0, 0, 0, 0 };
+        TXNGrowWindow(styled, &inGrowBox);
+        GetWindowPortBounds(styledWindow, &grownPort);
+        TXNGetViewRect(styled, &grownView);
+        TXNZoomWindow(styled, inZoomOut);
+        GetWindowPortBounds(styledWindow, &zoomedPort);
+        TXNGetViewRect(styled, &zoomedView);
+        if (grownPort.right - grownPort.left != 320 || grownPort.bottom - grownPort.top != 220 || memcmp(&grownPort, &grownView, sizeof grownPort) != 0
+            || memcmp(&zoomedPort, &zoomedView, sizeof zoomedPort) != 0 || memcmp(&zoomedPort, &grownPort, sizeof zoomedPort) == 0) {
+            printf("TXNGrowWindow: %d by %d, view %d by %d; zoomed %d by %d, view %d by %d\n", grownPort.right, grownPort.bottom, grownView.right,
+                   grownView.bottom, zoomedPort.right, zoomedPort.bottom, zoomedView.right, zoomedView.bottom);
+            failures++;
+        }
+        TXNDeleteObject(styled);
+        // Text boxes: measured alone, drawn, flush right and refused.
+        GrafPtr beforeBox = NULL;
+        GetPort(&beforeBox);
+        SetPortWindowPort(styledWindow);
+        const UniChar words[] = { 'M', 'M', 'M', ' ', 'M', 'M', 'M' };
+        Rect measured = { 10, 10, 40, 200 }, narrow = { 10, 10, 200, 40 }, rightBox = { 10, 10, 40, 200 }, kept = { 10, 10, 40, 200 };
+        TXNTextBoxOptionsData boxOptions = { kTXNDontDrawTextMask, 0, 0, 0, NULL };
+        extern void GetCPixel(short h, short v, RGBColor *color);
+        OSStatus boxMeasured = TXNDrawUnicodeTextBox(words, 7, &measured, NULL, &boxOptions);
+        OSStatus boxWrapped = TXNDrawUnicodeTextBox(words, 7, &narrow, NULL, &boxOptions);
+        boxOptions.optionTags = kTXNDontDrawTextMask | kTXNSetFlushnessMask;
+        boxOptions.flushness = 0x40000000;
+        OSStatus boxRight = TXNDrawCFStringTextBox(CFSTR("MMM MMM"), &rightBox, NULL, &boxOptions);
+        boxOptions.optionTags = kTXNRotateTextMask;
+        OSStatus boxTurned = TXNDrawCFStringTextBox(CFSTR("MMM"), &kept, NULL, &boxOptions);
+        boxOptions.optionTags = kTXNDontUpdateBoxRectMask;
+        EraseRect(&kept);
+        OSStatus boxDrawn = TXNDrawCFStringTextBox(CFSTR("MMM MMM"), &kept, NULL, &boxOptions);
+        int boxInk = 0;
+        for (short v = kept.top; v < kept.bottom; v++) {
+            for (short h = kept.left; h < kept.right; h++) {
+                RGBColor pixel = { 0xFFFF, 0xFFFF, 0xFFFF };
+                GetCPixel(h, v, &pixel);
+                if (pixel.red < 0x4000) boxInk++;
+            }
+        }
+        SetPort(beforeBox);
+        if (boxMeasured != noError || boxWrapped != noError || boxRight != noError || boxTurned != -22019 || boxDrawn != noError || boxInk == 0
+            || measured.left != 10 || measured.right <= 10 || measured.right >= 200 || narrow.bottom - 10 != 2 * (measured.bottom - 10)
+            || rightBox.right != 200 || rightBox.right - rightBox.left != measured.right - measured.left || kept.right != 200 || kept.bottom != 40) {
+            printf("TXNDrawUnicodeTextBox: %d by %d, narrow %d by %d, right %d to %d, turned %d, %d dark pixels\n", measured.right, measured.bottom,
+                   narrow.right, narrow.bottom, rightBox.left, rightBox.right, (int)boxTurned, boxInk);
+            failures++;
+        }
+        DisposeWindow(styledWindow);
+        // A string's first run in Mac OS Roman, cut to the room there is.
+        const UniChar mixed[] = { 'c', 'a', 'f', 0xE9, 0x65E5 };
+        CFStringRef mixedText = CFStringCreateWithCharacters(NULL, mixed, 5);
+        UInt8 romanText[8] = { 0 };
+        ByteCount romanLength = 0, cutLength = 0;
+        TextEncoding romanEncoding = 77;
+        OSStatus converted = GetTextAndEncodingFromCFString(mixedText, romanText, sizeof romanText, &romanLength, &romanEncoding);
+        OSStatus cut = GetTextAndEncodingFromCFString(mixedText, romanText, 2, &cutLength, &romanEncoding);
+        if (converted != noError || cut != noError || romanLength != 4 || romanText[3] != 0x8E || cutLength != 2 || romanEncoding != 0) {
+            printf("GetTextAndEncodingFromCFString: %lu and %lu bytes, encoding %u\n", (unsigned long)romanLength, (unsigned long)cutLength,
+                   (unsigned)romanEncoding);
+            failures++;
+        }
+        CFRelease(mixedText);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
