@@ -418,4 +418,36 @@ public func fsResolveAliasFile(_ ref: UnsafeMutableRawPointer?, _ chains: UInt8,
 @c(FSResolveAliasFileWithMountFlags)
 public func fsResolveAliasFileWithMountFlags(_ ref: UnsafeMutableRawPointer?, _ chains: UInt8, _ isDirectory: UnsafeMutablePointer<UInt8>?, _ wasAlias: UnsafeMutablePointer<UInt8>?,
                                              _ flags: UInt) -> Int16 { fsResolveAliasFile(ref, chains, isDirectory, wasAlias) }
+
+/// Fills in an HFSUniStr255.
+private func store(_ text: String, in record: UnsafeMutableRawPointer?) {
+    guard let record else { return }
+    let units = Array(text.utf16.prefix(255))
+    record.storeBytes(of: UInt16(units.count), as: UInt16.self)
+    for (index, unit) in units.enumerated() { record.storeBytes(of: unit, toByteOffset: 2 + 2 * index, as: UInt16.self) }
+}
+
+/// What a record says of its item: its name, the volume's, its path, and in an FSAliasInfo the dates and what kind of item it is.
+@c(FSCopyAliasInfo)
+public func fsCopyAliasInfo(_ alias: UnsafeMutableRawPointer?, _ targetName: UnsafeMutableRawPointer?, _ volumeName: UnsafeMutableRawPointer?,
+                            _ path: UnsafeMutablePointer<UnsafeRawPointer?>?, _ fields: UnsafeMutablePointer<UInt32>?, _ info: UnsafeMutableRawPointer?) -> Int32 {
+    Int32(result { () throws(MacError) in
+        let record = try record(alias)
+        store(record.targetName, in: targetName)
+        store(record.volumeName, in: volumeName)
+        path?.pointee = ownedString(record.fullPath)
+        // The dates, whether it is a folder, the file system, and the volume's flags.
+        fields?.pointee = 0x6B
+        guard let info else { return }
+        info.initializeMemory(as: UInt8.self, repeating: 0, count: 42)
+        // Two UTCDateTimes, whose seconds are after 16 more bits.
+        info.storeBytes(of: record.volumeDate, toByteOffset: 2, as: UInt32.self)
+        info.storeBytes(of: record.targetDate, toByteOffset: 10, as: UInt32.self)
+        // The file system's ID and signature, those of an HFS Plus disk.
+        info.storeBytes(of: 0x6375, toByteOffset: 32, as: UInt16.self)
+        info.storeBytes(of: 0x4244, toByteOffset: 34, as: UInt16.self)
+        info.storeBytes(of: record.mountPoint == "/" ? 1 : 0, toByteOffset: 36, as: UInt8.self)
+        info.storeBytes(of: record.isDirectory ? 1 : 0, toByteOffset: 40, as: UInt8.self)
+    })
+}
 #endif

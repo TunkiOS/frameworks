@@ -68,7 +68,7 @@ public final class ReferencedFiles: Sendable {
 
     static func name(of path: String) -> String { path.lastIndex(of: "/").map { String(path[path.index(after: $0)...]) } ?? path }
 
-    private static func realPath(_ path: String) -> String? {
+    static func realPath(_ path: String) -> String? {
         guard let real = realpath(path, nil) else { return nil }
         defer { free(real) }
         return String(cString: real)
@@ -139,7 +139,7 @@ public final class ReferencedFiles: Sendable {
 
     /// Has the FSRefs of an item, and of what is in it, name it at its new
     /// path.
-    private func moved(_ path: String, to target: String) {
+    func moved(_ path: String, to target: String) {
         for (number, old) in numbers(at: path) {
             if let alias = try? Alias(target: target + old.dropFirst(path.count)) { remember(alias, as: number) }
         }
@@ -157,7 +157,7 @@ public final class ReferencedFiles: Sendable {
 
     /// A name on disk from a program's characters, which a slash may be one
     /// of and a colon may not.
-    private func diskName(_ units: [UInt16]) throws(MacError) -> String {
+    func diskName(_ units: [UInt16]) throws(MacError) -> String {
         guard !units.isEmpty else { throw .missingName }
         guard units.count <= 255 else { throw .nameTooLong }
         guard !units.contains(0x3A), !units.contains(0) else { throw .badName }

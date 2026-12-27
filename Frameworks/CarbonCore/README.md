@@ -122,12 +122,12 @@ it under qemu.
   directories are, the library being `~/.local/share` and preferences `~/.config`. The system's and
   the local domain's folders are at the paths they have on a Mac, if they are there. With no domain
   the user's folder comes first. The descriptors and routings that a program adds last as long as it does.
-- **Alias Manager** (38 functions): records are the classic Alias Manager's, version 2, with the inode
+- **Alias Manager** (39 functions): records are the classic Alias Manager's, version 2, with the inode
   as the file's number, so a file that was renamed or moved is looked for in the folders around its
   old one. An inode of more than 32 bits doesn't fit, and its file is found by its path alone.
   Linux gives a deleted file's inode to a new one, which an alias can then take for its target. An alias
   file is one with the Finder's flag and an `'alis'` resource, or a symbolic link. No volumes are
-  mounted, and there are no servers or zones. `FSCopyAliasInfo` isn't written, since it gives a `CFString`.
+  mounted, and there are no servers or zones.
 - **Utilities** (305 functions): Fixed, 64-bit and decimal arithmetic, bits, atomic operations and strings with a
   length byte are the sources of the library for Apple platforms. The clock counts nanoseconds.
   `Gestalt` answers as Mac OS X 10.5.8 on a PowerPC G4 or an Intel processor. Nothing reads the
@@ -151,8 +151,11 @@ it under qemu.
   what the ProcInfo values of `Components.h` describe. The reference doesn't say so, and no 32-bit Mac has
   confirmed it. The trees are those of `AVLTree.h`. `Debugger` and its kin write a line, and send `SIGINT`
   when `USERBREAK` is 1.
-- Not written yet: `FSCopyObject` and its kin, mounting volumes, directory notifications, and the rest of
-  CarbonCore.
+- **Whole items and notifications** (30 functions): copies, moves, the trash and replacement of files and folders, at
+  once or on a thread of their own that tells its progress in a run loop. A copy has its name when all of it is there.
+  Extended attributes other than the Finder information aren't copied. The trash is the user's, on whatever disk the
+  item is. `FNNotify` and its kin reach the subscriptions of the same program, in its main run loop.
+- Not written yet: mounting volumes, text encodings, and the rest of CarbonCore.
 
 The package (`Package.swift`) adds `CarbonCorePrivate` on every platform, with its tests,
 and the `CarbonCore` target of `Sources32` off Apple platforms. It depends on Graphite's
