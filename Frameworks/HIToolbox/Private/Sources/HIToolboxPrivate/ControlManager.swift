@@ -64,6 +64,10 @@ public final class ControlModel {
     public internal(set) var segmentImages: [Int: ControlContent] = [:]
     /// Whether a combo box's list is shown now.
     public var isComboBoxListVisible = false
+    /// An image view's image, an address the view keeps a reference to.
+    public var image: UInt = 0
+    /// What a scroll view keeps.
+    public internal(set) var scrollView: ScrollViewState?
     /// A search field's menu, an address the field keeps a reference to.
     public var searchMenu: UInt = 0
     /// The text of a field as it was last accepted.
@@ -159,6 +163,8 @@ public final class ControlModel {
         case .segmented: return 0x7367_6D74   // 'sgmt'
         case .comboBox: return 0x6362_6278    // 'cbbx'
         case .searchField: return 0x7372_6664 // 'srfd'
+        case .imageView: return 0x696D_6167   // 'imag'
+        case .scrollView: return 0x7363_726C  // 'scrl'
         case .userPane, nil: return 0x7570_616E // 'upan'
         // A kind this layer has no code for yet reads as a pane.
         default: return 0x7570_616E
@@ -240,6 +246,9 @@ public final class ControlRegistry {
     var windowViews: [UInt: WindowViews] = [:]
 
     public init() {}
+
+    /// Called when a scroll view has another size or another view in it.
+    public var scrollViewChanged: ((ControlModel) -> Void)?
 
     /// The list of a window's controls, made when first asked for.
     public func list(of window: UInt) -> ControlList {
@@ -460,7 +469,7 @@ public enum ControlDataTag {
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
              .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock, .scrollingText, .listBox, .comboBox,
-             .searchField:
+             .searchField, .imageView:
             return true
         default:
             return false
@@ -479,6 +488,9 @@ public enum ControlDataTag {
             return ComboBoxTag.shape(of: tag)
         case .searchField:
             return tag == EditTextTag.locked || tag == EditTextTag.singleLine ? .unsupported : EditTextTag.shape(of: tag, isPassword: false)
+        case .imageView:
+            // kHIImageViewImageTag
+            if tag == 0x696D_6167 { return .pointer }
         case .userPane:
             if UserPane.supports(tag) { return .pointer }
         case .littleArrows:

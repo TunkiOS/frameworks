@@ -1573,6 +1573,10 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
         } else if tag == ComboBoxTag.list {
             guard let items = comboBoxItems(UnsafeRawPointer(bitPattern: value)) else { return Int16(parameterError) }
             found.setComboBoxItems(items)
+        } else if found.control.kind == .imageView {
+            #if !canImport(Darwin) && !_pointerBitWidth(_64)
+            setImage(value, of: found)
+            #endif
         } else if found.isPopupButton {
             // Either menu tag; an owned menu isn't released with the control.
             found.setPopupMenu(address: value, menu: menuModel(OpaquePointer(bitPattern: value))?.menu)
@@ -1616,6 +1620,9 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
         } else if tag == ComboBoxTag.list {
             // A new array the caller releases.
             value = UInt(bitPattern: createArray(found.control.comboBoxList.items))
+        } else if found.control.kind == .imageView {
+            // The view keeps its reference; HIImageViewCopyImage gives one.
+            value = found.image
         } else if found.isPopupButton {
             value = found.popupMenu
         } else {

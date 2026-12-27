@@ -138,6 +138,7 @@ public extension ControlRegistry {
             for (view, frame) in inside { setFrame(frame.offsetBy(new.origin - old.origin), of: view) }
         }
         layOut(after: model, from: old, to: new)
+        if model.scrollView != nil, old.size != new.size { scrollViewChanged?(model) }
         return true
     }
 
@@ -242,6 +243,7 @@ public extension ControlRegistry {
         } catch { throw ToolboxStatus(error.code) }
         setWindow(parent.window, of: view.control)
         restore(old)
+        if parent.scrollView != nil { scrollViewChanged?(parent) }
         return true
     }
 

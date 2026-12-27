@@ -26,11 +26,28 @@ private func window(of model: ControlModel) -> WindowModel? {
 
 private typealias PaneDrawProcedure = @convention(c) (OpaquePointer?, Int16) -> Void
 
+/// Draws a control in a port. In a compositing window nothing is drawn
+/// outside the views it is in, and a pane's procedure can't draw outside the
+/// pane.
+private func draw(_ model: ControlModel, in port: Graphite2D.Port) {
+    let visible = ControlRegistry.shared.visibleBounds(of: model)
+    guard visible != model.control.bounds || (model.control.kind == .userPane && ControlRegistry.shared.isCompositing(model.window)) else {
+        return drawWhole(model, in: port)
+    }
+    guard !visible.isEmpty, let owner = window(of: model), let quickDraw = windowPort(owner), let clip = NewRgn() else { return }
+    defer { DisposeRgn(clip) }
+    let whole = port.clipRegion, area = whole.intersection(Region(rect: visible))
+    copyRegion(area, into: clip)
+    port.clipRegion = area
+    defer { port.clipRegion = whole }
+    inPort(quickDraw, clippedTo: clip) { drawWhole(model, in: port) }
+}
+
 /// Draws a control in a port: GraphiteControls' look for the standard
 /// kinds, and a user pane's own drawing procedure, called with its
 /// window's QuickDraw port current. A program's own definition draws its
 /// control the same way.
-private func draw(_ model: ControlModel, in port: Graphite2D.Port) {
+private func drawWhole(_ model: ControlModel, in port: Graphite2D.Port) {
     guard ControlRegistry.shared.isDrawingEnabled(model) else { return }
     // A pop-up button shows its menu's chosen item as the menu is now.
     if model.isPopupButton { model.syncPopup(with: popupMenu(of: model)) }
@@ -65,7 +82,7 @@ func redrawControl(_ model: ControlModel) {
 /// draw their text on what is behind them.
 func redrawControlText(_ model: ControlModel) {
     guard model.control.isVisibleInHierarchy, ControlRegistry.shared.isDrawingEnabled(model), let owner = window(of: model) else { return }
-    owner.window.port.perform(.erase, rect: model.control.bounds)
+    owner.window.port.perform(.erase, rect: ControlRegistry.shared.visibleBounds(of: model))
     redrawControl(model)
 }
 
@@ -73,8 +90,9 @@ func redrawControlText(_ model: ControlModel) {
 /// again.
 func eraseControl(_ model: ControlModel) {
     guard let owner = window(of: model) else { return }
-    owner.window.port.perform(.erase, rect: model.control.bounds)
-    owner.invalidateContent(model.control.bounds)
+    let visible = ControlRegistry.shared.visibleBounds(of: model)
+    owner.window.port.perform(.erase, rect: visible)
+    owner.invalidateContent(visible)
 }
 
 /// Draws a compositing window's views where part of it needs it, and there
@@ -202,6 +220,7 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, m
             redrawControl(found)
             tracking.drew()
         }
+        if let scroll = ControlRegistry.shared.scrollView(withBar: found) { scrollWithBar(found, part: due ?? ControlTrack.indicatorPart, in: scroll) }
         if let due, let procedure { procedure(control, due) }
         if let due, definitionActs { found.custom?.tell(ControlDefinitionMessage.autoTrack, Int(due)) }
     }
