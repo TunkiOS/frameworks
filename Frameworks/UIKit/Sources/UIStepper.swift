@@ -18,11 +18,6 @@ extension UIStepper {
         encodeStepper(to: coder)
     }
 
-    /// Makes a stepper at the origin.
-    @objc override init() {
-        super.init(frame: CGRect(origin: .zero, size: StepperRecord.size))
-    }
-
     /// Makes a stepper at the frame's origin, at the stepper's own size.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: CGRect(origin: frame.origin, size: StepperRecord.size))
