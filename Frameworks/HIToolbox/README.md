@@ -461,14 +461,16 @@ the program's menu up at the click. Their limits:
   release came as a mouse event; with nothing reporting events, tracking
   ends with no choice.
 
-No resource files are open, so:
+`GetMenu` reads a 'MENU' and the 'xmnu' of the same ID, and `GetNewMBar` the
+menus of an 'MBAR', through CarbonCore's Resource Manager and GraphiteMenus'
+readers; `RegisterMenuDefinition` gives the definition for an MDEF ID.
+`AppendResMenu` and `InsertResMenu` add the names of the resources in the open
+files, in their order. What isn't done:
 
-- `GetMenu` and `GetNewMBar` answer NULL, the resource menus
-  (`AppendResMenu`, `InsertResMenu`, `InsertFontResMenu`,
-  `InsertIntlResMenu`) add nothing, and `GetMCEntry` answers NULL;
-- `FlashMenuBar` does nothing (tracking runs inside the selecting call), and
-  `RegisterMenuDefinition` keeps nothing, since no menu is read with an
-  MDEF ID.
+- 'mctb' color tables aren't read, and `GetMCEntry` answers NULL;
+- `InsertFontResMenu` and `InsertIntlResMenu` don't filter by script, and add
+  only fonts that are resources of the open files;
+- `FlashMenuBar` does nothing (tracking runs inside the selecting call).
 
 `MenuKey`, `MenuEvent` and `IsMenuKeyEvent` find items by their command
 keys; `IsShowContextualMenuClick` and `IsShowContextualMenuEvent` answer for

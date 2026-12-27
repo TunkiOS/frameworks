@@ -202,4 +202,15 @@ import GraphiteMenus
         menus[1].setReferences(references, of: 1)
         #expect(list.parents(of: menus[2]).map(\.address) == [16, 32])
     }
+
+    @Test func resourcesNameItems() {
+        let items = MenuModel.resourceItems(["Words", "", ".driver", "%hidden", "a;b/C"].map { Array($0.utf8) })
+        #expect(items.map(\.displayText) == ["Words", "a;b/C"] && items.allSatisfy { $0.key == 0 })
+    }
+
+    @Test func aMenuBarResourceListsMenus() {
+        #expect(MenuModel.menuBarIDs([0, 2, 0, 128, 0xFF, 0xFE]) == [128, -2])
+        #expect(MenuModel.menuBarIDs([0, 0]) == [])
+        #expect(MenuModel.menuBarIDs([0, 2, 0, 128]) == nil && MenuModel.menuBarIDs([]) == nil)
+    }
 }
