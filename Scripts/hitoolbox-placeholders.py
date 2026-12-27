@@ -252,7 +252,7 @@ def write_data(cursors, names, elsewhere_only):
                 qualifier = "" if objc else "const "
                 apple.append(f"{qualifier}CFStringRef {name} = CFSTR({text});")
             portable.append(f"CFStringRef HIToolboxData_{name} __asm__(\"{name}\");")
-            constructor.append(f"    HIToolboxData_{name} = CFSTR({text});")
+            constructor.append(f"    HIToolboxData_{name} = CFStringCreateWithCString(NULL, {text}, kCFStringEncodingUTF8);")
         else:
             if kind == "number":
                 line = f"const float {name} = {value}f;" if "." in value or "e" in value else f"const float {name} = {value}.0f;"
@@ -265,7 +265,9 @@ def write_data(cursors, names, elsewhere_only):
              GUARD, "#include <HIToolbox/HIToolbox.h>", ""]
     lines += common + [""]
     lines += ["#if defined(__APPLE__)"] + apple
-    lines += ["#else", "// Core Foundation's constant strings are made at load time off Apple platforms."]
+    lines += ["#else", "// Off Apple platforms the strings are made at load time. They aren't CFSTR's:",
+              "// the portable Core Foundation's hold wrong flags on 32-bit big-endian",
+              "// processors, where its C functions misread them."]
     lines += portable
     if constructor:
         lines += ["", "__attribute__((constructor)) static void HIToolboxPlaceholderData(void) {"]
