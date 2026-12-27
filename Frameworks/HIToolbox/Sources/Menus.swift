@@ -36,6 +36,18 @@ private enum Menus {
         MenuList.shared.add(model)
         return model
     }
+
+    /// The same of a menu read from a resource.
+    static func make(_ menu: GraphiteMenus.Menu) -> MenuModel? {
+        _ = setUp
+        guard let object = makeToolboxObject(classIdentifier: "com.apple.HIMenu") else { return nil }
+        let model = MenuModel(address: object.address, menu: menu)
+        MenuList.shared.add(model)
+        return model
+    }
+
+    /// RegisterMenuDefinition's definitions, by the ID a resource names.
+    nonisolated(unsafe) static var definitions: [Int16: (type: UInt32, procedure: UInt)] = [:]
 }
 
 /// Whether a title icon is a Core Foundation object (a CGImage), which the
@@ -232,16 +244,31 @@ public func clearMenuBar() { MenuList.shared.clear() }
 @c(GetMenuHandle)
 public func getMenuHandle(_ menuID: Int16) -> OpaquePointer? { pointer(MenuList.shared.listed(menuID: menuID)) }
 
-@c(GetMenu)
-public func getMenu(_ resourceID: Int16) -> OpaquePointer? {
-    // No resource files are open to read a 'MENU' from.
-    nil
+/// A resource's bytes; nil when no open file has it.
+private func resource(_ type: GraphiteCore.FourCharCode, _ id: Int16) -> [UInt8]? {
+    guard let handle = HIToolboxHeaders.GetResource(type.rawValue, id), let block = handle.pointee else { return nil }
+    return Array(UnsafeRawBufferPointer(start: UnsafeRawPointer(block), count: max(Int(HIToolboxHeaders.GetHandleSize(handle)), 0)))
 }
 
+/// GetMenu: a new menu from the 'MENU' resource of an ID and the 'xmnu' of
+/// the same ID, if there is one, with the definition registered for the one
+/// it names. NULL if the 'MENU' is missing or can't be read.
+@c(GetMenu)
+public func getMenu(_ resourceID: Int16) -> OpaquePointer? {
+    guard let bytes = resource("MENU", resourceID), let menu = try? GraphiteMenus.Menu(bytes: bytes) else { return nil }
+    if let extensions = resource("xmnu", resourceID) { try? menu.extendItems(bytes: extensions) }
+    guard let model = Menus.make(menu) else { return nil }
+    if let definition = Menus.definitions[menu.definitionResourceID] { model.definition = definition }
+    return pointer(model)
+}
+
+/// GetNewMBar: a menu bar of new menus, those the 'MBAR' resource of an ID
+/// lists, for SetMenuBar; the menu list stays as it is. A menu that can't be
+/// read is left out. NULL if the 'MBAR' is missing or can't be read.
 @c(GetNewMBar)
 public func getNewMBar(_ menuBarID: Int16) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>? {
-    // No resource files are open to read an 'MBAR' from.
-    nil
+    guard let identifiers = resource("MBAR", menuBarID).flatMap(MenuModel.menuBarIDs) else { return nil }
+    return makeMenuBarHandle(identifiers.compactMap(getMenu).map { UInt(bitPattern: $0) }, [])
 }
 
 @c(DrawMenuBar)
@@ -644,20 +671,33 @@ public func copyMenuItems(_ source: OpaquePointer?, _ first: UInt16, _ count: UI
     return noError
 }
 
-@c(AppendResMenu)
-public func appendResMenu(_ menu: OpaquePointer?, _ type: UInt32) {
-    // No resource files are open, and no fonts are installed as resources:
-    // there are no names to add.
+/// The names of the resources of a type in the files open, in order. 'DRVR'
+/// has none: Mac OS X has no desk accessories.
+private func resourceNames(_ type: UInt32) -> [[UInt8]] {
+    guard type != 0x4452_5652 else { return [] }
+    return (0 ..< max(HIToolboxHeaders.CountResources(type), 0)).compactMap { index in
+        guard let handle = HIToolboxHeaders.GetIndResource(type, index + 1) else { return nil }
+        var name = [UInt8](repeating: 0, count: 256), id: Int16 = 0, found: UInt32 = 0
+        HIToolboxHeaders.GetResInfo(handle, &id, &found, &name)
+        return Array(name[1 ..< 1 + Int(name[0])])
+    }
 }
 
-@c(InsertResMenu)
-public func insertResMenu(_ menu: OpaquePointer?, _ type: UInt32, _ after: UInt16) {}
+/// AppendResMenu: an item for each named resource of a type.
+@c(AppendResMenu)
+public func appendResMenu(_ menu: OpaquePointer?, _ type: UInt32) { insertResMenu(menu, type, .max) }
 
+@c(InsertResMenu)
+public func insertResMenu(_ menu: OpaquePointer?, _ type: UInt32, _ after: UInt16) {
+    model(menu)?.insert(MenuModel.resourceItems(resourceNames(type)), after: Int(after))
+}
+
+/// InsertFontResMenu: the 'FOND' resources, whatever their script.
 @c(InsertFontResMenu)
-public func insertFontResMenu(_ menu: OpaquePointer?, _ after: UInt16, _ scriptFilter: Int16) {}
+public func insertFontResMenu(_ menu: OpaquePointer?, _ after: UInt16, _ scriptFilter: Int16) { insertResMenu(menu, 0x464F_4E44, after) }
 
 @c(InsertIntlResMenu)
-public func insertIntlResMenu(_ menu: OpaquePointer?, _ type: UInt32, _ after: UInt16, _ scriptFilter: Int16) {}
+public func insertIntlResMenu(_ menu: OpaquePointer?, _ type: UInt32, _ after: UInt16, _ scriptFilter: Int16) { insertResMenu(menu, type, after) }
 
 // MARK: Text
 
@@ -1406,11 +1446,12 @@ public func getMenuDefinition(_ menu: OpaquePointer?, _ output: UnsafeMutableRaw
     return noError
 }
 
+/// RegisterMenuDefinition: the definition of the menus GetMenu reads that name
+/// an 'MDEF' of an ID; NULL for the standard one again.
 @c(RegisterMenuDefinition)
 public func registerMenuDefinition(_ resourceID: Int16, _ definition: UnsafeRawPointer?) -> Int32 {
-    // Menus are made by definition here, never from a resource's MDEF ID,
-    // so there is nothing to look a registration up for.
-    definition == nil ? parameterError : noError
+    Menus.definitions[resourceID] = definition.map(readDefinition)
+    return noError
 }
 
 // MARK: Invalidation
