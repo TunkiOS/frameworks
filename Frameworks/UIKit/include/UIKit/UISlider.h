@@ -18,7 +18,6 @@ NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(tvos, watchos)
 @interface UISlider : UIControl
 
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a slider; its height is always the slider's own.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
 /// Reads a slider from an archive.
