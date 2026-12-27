@@ -76,6 +76,57 @@ CFTypeID HIToolboxObjectTypeID(void) {
     return objectType;
 }
 
+#if !defined(__APPLE__) && !defined(__LP64__)
+// An HIArchiveRef is an instance of a type of its own, kept the same way.
+static HIToolboxObjectFinalizer archiveFinalizer;
+static CFTypeID archiveType;
+static pthread_once_t archiveOnce = PTHREAD_ONCE_INIT;
+
+static void finalizeArchive(CFTypeRef archive) {
+    if (archiveFinalizer) archiveFinalizer(archive);
+}
+
+static CFStringRef describeArchive(CFTypeRef archive) {
+    return CFStringCreateWithFormat(kCFAllocatorDefault, NULL, CFSTR("HIArchiveRef %p"), archive);
+}
+
+static CFStringRef formatArchive(CFTypeRef archive, CFDictionaryRef options) {
+    (void)options;
+    return describeArchive(archive);
+}
+
+static const HIToolboxRuntimeClass archiveClass = {
+    .version = 0,
+    .className = "HIArchive",
+    .finalize = finalizeArchive,
+    .copyFormattingDesc = formatArchive,
+    .copyDebugDesc = describeArchive,
+};
+
+static void registerArchiveClass(void) {
+    archiveType = _CFRuntimeRegisterClass((const void *)&archiveClass);
+}
+
+/// Sets the function the last release of an archive calls, before its memory goes.
+__attribute__((visibility("hidden")))
+void HIToolboxSetArchiveFinalizer(HIToolboxObjectFinalizer finalizer) {
+    archiveFinalizer = finalizer;
+}
+
+/// The Core Foundation type of every HIArchiveRef.
+__attribute__((visibility("hidden")))
+CFTypeID HIToolboxArchiveTypeID(void) {
+    pthread_once(&archiveOnce, registerArchiveClass);
+    return archiveType;
+}
+
+/// A new archive instance with one reference, which the caller owns.
+__attribute__((visibility("hidden")))
+CFTypeRef HIToolboxCreateArchiveInstance(void) {
+    return _CFRuntimeCreateInstance(kCFAllocatorDefault, HIToolboxArchiveTypeID(), 0, NULL);
+}
+#endif
+
 /// A new instance with one reference, which the caller owns.
 __attribute__((visibility("hidden")))
 CFTypeRef HIToolboxCreateObjectInstance(void) {
