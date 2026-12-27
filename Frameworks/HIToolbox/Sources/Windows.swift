@@ -38,7 +38,7 @@ enum Windows {
         WindowGroupList.shared.forgetWindow(address)
         disposeContentPattern(of: model)
         ToolbarRegistry.shared.forget(window: address)
-        for reference in [model.alternateTitle, model.toolbar] where reference != 0 { release(reference) }
+        for reference in [model.alternateTitle, model.toolbar, model.settings.dockTileMenu] where reference != 0 { release(reference) }
     }
 
     /// A new window with its object, in front of the others of its layer.
@@ -544,6 +544,19 @@ private func attributes(_ list: UnsafePointer<Int32>?) -> GraphiteWindows.Window
         entry += 1
     }
     return result
+}
+
+/// HIWindowCreate: CreateNewWindow, or with a definition
+/// CreateCustomWindow, by attribute numbers. Those past 32 aren't kept.
+@c(HIWindowCreate)
+public func hiWindowCreate(_ windowClass: UInt32, _ list: UnsafePointer<Int32>?, _ definition: UnsafePointer<WindowDefSpec>?,
+                           _ space: UInt32, _ bounds: UnsafePointer<HIRect>?,
+                           _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let bounds, space == 1 || space == 2 else { return parameterError }
+    let content = quickDrawRect(bounds.pointee, from: (0, 0)), bits = attributes(list).rawValue
+    var box = HIToolboxHeaders.Rect(top: content.top, left: content.left, bottom: content.bottom, right: content.right)
+    guard let definition else { return createNewWindow(windowClass, bits, &box, output) }
+    return createCustomWindow(definition, windowClass, bits, &box, output)
 }
 
 @c(HIWindowChangeAttributes)
