@@ -151,6 +151,7 @@ public func registerObjectSubclass(_ classID: UnsafeRawPointer?, _ baseClassID: 
                                    _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
     #if !canImport(Darwin) && !_pointerBitWidth(_64)
     _ = Toolbars.setUp
+    _ = Views.setUp
     #endif
     guard let identifier = string(classID) else { return parameterError }
     var base: String?
@@ -201,6 +202,7 @@ public func createObject(_ classID: UnsafeRawPointer?, _ constructData: OpaquePo
                          _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
     #if !canImport(Darwin) && !_pointerBitWidth(_64)
     _ = Toolbars.setUp
+    _ = Views.setUp
     #endif
     guard let output, let identifier = string(classID), let type = HIObjectClassRegistry.shared[identifier] else {
         return parameterError
