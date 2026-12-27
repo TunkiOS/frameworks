@@ -41,11 +41,14 @@ public extension ControlModel {
     }
 
     /// The text counts as accepted as it is now.
-    func noteAcceptedText() { acceptedText = tellsAcceptedText ? control.text : [] }
+    func noteAcceptedText() {
+        acceptedText = tellsAcceptedText ? control.text : []
+        hasTypedText = false
+    }
 
     /// Whether the text changed since it was last accepted, or since the
     /// field got the focus.
-    var hasUnacceptedText: Bool { tellsAcceptedText && control.text != acceptedText }
+    var hasUnacceptedText: Bool { tellsAcceptedText ? control.text != acceptedText : hasTypedText }
 
     /// Where the menu of a search field opens, for a window whose content
     /// starts at `origin`: below the field, from its left.
