@@ -17,6 +17,7 @@
 /* The version of the interface, for a program to compare. */
 #define _DNS_SD_H 3111060012
 #define _DNS_SD_LIBDISPATCH 1
+#define DNSSD_API /* how a callback is called: as any other function */
 
 struct sockaddr;
 
