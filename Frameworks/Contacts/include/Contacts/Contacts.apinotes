@@ -1,0 +1,39 @@
+---
+Name: Contacts
+Classes:
+- Name: CNContact
+  Properties:
+  - Name: phoneticOrganizationName
+    Nullability: N
+    PropertyKind: Instance
+- Name: CNContactStore
+  Methods:
+  - Selector: 'defaultContainerIdentifier'
+    MethodKind: Instance
+    NullabilityOfRet: N
+  - Selector: 'enumerateContactsWithFetchRequest:error:usingBlock:'
+    MethodKind: Instance
+    Parameters:
+    - Position: 2
+      NoEscape: true
+- Name: CNMutablePostalAddress
+  Properties:
+  - Name: subAdministrativeArea
+    Nullability: N
+    PropertyKind: Instance
+  - Name: subLocality
+    Nullability: N
+    PropertyKind: Instance
+- Name: CNPhoneNumber
+  Methods:
+  - Selector: 'initWithStringValue:'
+    MethodKind: Instance
+    NullabilityOfRet: N
+- Name: CNPostalAddress
+  Properties:
+  - Name: subAdministrativeArea
+    Nullability: N
+    PropertyKind: Instance
+  - Name: subLocality
+    Nullability: N
+    PropertyKind: Instance

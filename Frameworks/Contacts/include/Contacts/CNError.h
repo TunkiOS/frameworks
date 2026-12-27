@@ -11,7 +11,7 @@ __attribute__((visibility("default"))) extern NSString *const CNErrorDomain API_
 enum __attribute__((enum_extensibility(open))) CNErrorCode : NSInteger;
 typedef enum CNErrorCode CNErrorCode;
 
-enum API_AVAILABLE(macos(10.11)) CNErrorCode : NSInteger {
+enum __attribute__((ns_error_domain(CNErrorDomain))) API_AVAILABLE(macos(10.11)) CNErrorCode : NSInteger {
     CNErrorCodeCommunicationError = 1,
     CNErrorCodeDataAccessError = 2,
     CNErrorCodeAuthorizationDenied = 100,
