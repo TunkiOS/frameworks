@@ -116,6 +116,7 @@ private func typeInto(_ control: ControlModel, _ event: CarbonEvent) -> EventHan
 private func respond(_ model: WindowModel, _ target: EventDispatchTarget, _ reference: EventReference) -> EventHandlingResult {
     let event = reference.event
     let window = windowPointer(model)
+    if case .handled = respondAsSheet(window, event, modifiers: modifiers(of: event)) { return .handled }
     switch event.type {
     case WindowClick.close:
         disposeWindow(window)
