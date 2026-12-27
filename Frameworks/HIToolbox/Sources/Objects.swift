@@ -68,9 +68,13 @@ private enum Objects {
     /// Installs the finalizer once, before the first object is made.
     static let setUp: Void = setObjectFinalizer { pointer in
         guard let pointer, let object = HIObjectInstance.at(UInt(bitPattern: pointer)) else { return }
+        for leave in leaving { leave(object.address) }
         for delegate in object.destroy(makeEvent: { event(HIObjectEvent.destruct) }) { release(delegate.address) }
         for finalize in finalizers { finalize(object.address) }
     }
+
+    /// What some of them do before the object's classes destroy it.
+    nonisolated(unsafe) static var leaving: [(UInt) -> Void] = []
 
     /// What the Toolbox's own kinds of object do when one of theirs goes.
     nonisolated(unsafe) static var finalizers: [(UInt) -> Void] = []
@@ -122,6 +126,12 @@ func addToolboxObjectFinalizer(_ finalize: @escaping (UInt) -> Void) {
     Objects.finalizers.append(finalize)
 }
 
+/// Installs what a kind of object does before the classes of one destroy it,
+/// while its handlers still get events.
+func addToolboxObjectLeaving(_ leave: @escaping (UInt) -> Void) {
+    Objects.leaving.append(leave)
+}
+
 private func event(_ type: GraphiteEvents.EventType) -> EventReference {
     EventReference(CarbonEvent(type: type, time: currentEventTime()))
 }
@@ -167,6 +177,8 @@ public func registerObjectSubclass(_ classID: UnsafeRawPointer?, _ baseClassID: 
         let specs = Array(UnsafeBufferPointer(start: list, count: Int(count)))
         handler = HIObjectClassHandler(types: matching, constructData: UInt(bitPattern: constructData), construct: { event in
             call(nil, borrowed(event), constructData)
+        }, call: { event, userData in
+            callEventHandler(procedure, event, UnsafeMutableRawPointer(bitPattern: userData))
         }, install: { target, userData in
             // The same procedure and data twice on one target would be one
             // handler; the second install is refused and changes nothing.
