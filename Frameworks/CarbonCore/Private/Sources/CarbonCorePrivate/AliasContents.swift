@@ -18,6 +18,9 @@ public struct AliasContents: Equatable, Sendable {
     /// How many folders up from the file that the alias is relative to, counting from 1, and how many down from there to the target.
     public var levels: (up: Int16, down: Int16)?
     public var isMinimal: Bool
+    /// The numbers of the target and of the folder it is in, where they are known and fit the record.
+    public var targetNumber: UInt32?
+    public var folderNumber: UInt32?
 
     public init(isDirectory: Bool, volumeName: String, volumeDate: UInt32, targetDate: UInt32 = 0, targetName: String, path: String, mountPoint: String, levels: (up: Int16, down: Int16)? = nil,
                 isMinimal: Bool = false) {
@@ -92,9 +95,9 @@ public struct AliasContents: Equatable, Sendable {
         result += Array("BD".utf8)
         number(UInt16(1))
         // File numbers have more bits than there is room for: all ones is none.
-        number(UInt32.max)
+        number(folderNumber ?? .max)
         name(targetName, room: 64)
-        number(UInt32.max)
+        number(targetNumber ?? .max)
         number(targetDate)
         number(UInt64(0))
         number(levels?.up ?? -1)
@@ -129,6 +132,12 @@ public struct AliasContents: Equatable, Sendable {
         let up = Int16(bitPattern: word(130)), down = Int16(bitPattern: word(132))
         if up > 0, down > 0 { levels = (up, down) }
         isMinimal = word(136) & 0x4000 != 0
+        func fileNumber(_ offset: Int) -> UInt32? {
+            let number = UInt32(word(offset)) << 16 | UInt32(word(offset + 2))
+            return number == .max || number == 0 ? nil : number
+        }
+        folderNumber = fileNumber(46)
+        targetNumber = fileNumber(114)
         var colonPath = "", offset = Self.fixedSize
         while offset + 4 <= bytes.count, word(offset) != Tag.end {
             let tag = word(offset), end = offset + 4 + Int(word(offset + 2))
