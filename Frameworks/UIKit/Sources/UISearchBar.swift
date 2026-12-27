@@ -142,12 +142,6 @@ extension UISearchBar {
         set { searchField.input.traits.contentType = newValue }
     }
 
-    /// A bar with no frame.
-    @objc override init() {
-        super.init(frame: .zero)
-        installParts()
-    }
-
     /// A bar at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
