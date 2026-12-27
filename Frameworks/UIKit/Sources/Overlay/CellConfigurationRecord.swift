@@ -87,7 +87,7 @@ final class ConfigurationRecord {
     /// The handler as it was set, to give back.
     var handlerObject: Any?
     /// The view showing the background configuration.
-    var backgroundHost: UIView?
+    var backgroundHost: BackgroundView?
 }
 
 /// A view that shows content and background configurations in place of its content view.
@@ -165,27 +165,14 @@ extension ConfigurationHost {
         setNeedsUpdate()
     }
 
-    /// Shows the background configuration in a view at the back, inset as it says.
+    /// Shows the background configuration in a view at the back.
     func layOutBackground() {
         let record = configurationRecord
         guard let background = record.background else { return }
-        let host = record.backgroundHost ?? UIView(frame: .zero)
+        let host = record.backgroundHost ?? BackgroundView(frame: .zero)
         record.backgroundHost = host
         if host.superview !== self || subviews.first !== host { insertSubview(host, at: 0) }
-        let insets = background.backgroundInsets
-        host.frame = CGRect(x: insets.leading, y: insets.top, width: max(0, bounds.width - insets.leading - insets.trailing),
-                            height: max(0, bounds.height - insets.top - insets.bottom))
-        host.backgroundColor = background.backgroundColor == nil && background.backgroundColorTransformer == nil
-            ? nil : background.resolvedBackgroundColor(for: tintColor)
-        host.layer.cornerRadius = background.cornerRadius
-        host.clipsToBounds = background.cornerRadius > 0
-        host.layer.borderWidth = background.strokeWidth
-        host.layer.borderColor = background.strokeWidth > 0 ? background.resolvedStrokeColor(for: tintColor).cgColor : nil
-        for view in host.subviews where view !== background.customView { view.removeFromSuperview() }
-        if let custom = background.customView {
-            if custom.superview !== host { host.addSubview(custom) }
-            custom.frame = host.bounds
-        }
+        host.show(background._object, in: self, radius: background.cornerRadius)
     }
 
     /// Runs a waiting update; the cells' `layoutSubviews` call it first.
