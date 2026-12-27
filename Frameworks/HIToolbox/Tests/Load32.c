@@ -2346,6 +2346,11 @@ int main(int argc, char **argv) {
             printf("CreateDisclosureTriangleControl: the triangle is wrong\n");
             failures++;
         }
+        if (HIDisclosureTriangleGetDisplaysTitle(showDisclosure) || HIDisclosureTriangleSetDisplaysTitle(showDisclosure, 1) != noError
+            || !HIDisclosureTriangleGetDisplaysTitle(showDisclosure) || HIDisclosureTriangleSetDisplaysTitle(showLittle, 1) == noError) {
+            printf("HIDisclosureTriangleSetDisplaysTitle: not kept\n");
+            failures++;
+        }
         DrawControls(showWindow);
         if (showWindow) DisposeWindow(showWindow);
     }
@@ -5691,6 +5696,109 @@ int main(int argc, char **argv) {
         }
         DisposeMenu(kept);
         DisposeMenu(under);
+    }
+    {
+        // Windows made by attribute numbers, the Dock's menus, and the rest
+        // of what is kept of the application.
+        const int bits[] = { kHIWindowBitCloseBox, kHIWindowBitCollapseBox, 0 };
+        HIRect frame = { { 120, 140 }, { 200, 100 } };
+        WindowRef numbered = NULL;
+        Rect numberedBounds = {0};
+        if (HIWindowCreate(kDocumentWindowClass, bits, NULL, kHICoordSpaceScreenPixel, &frame, &numbered) != noError || numbered == NULL
+            || GetWindowBounds(numbered, kWindowContentRgn, &numberedBounds) != noError || numberedBounds.left != 120
+            || numberedBounds.top != 140 || numberedBounds.right != 320 || numberedBounds.bottom != 240
+            || !HIWindowTestAttribute(numbered, kHIWindowBitCloseBox) || HIWindowTestAttribute(numbered, kHIWindowBitResizable)) {
+            printf("HIWindowCreate: no such window\n");
+            failures++;
+        }
+        if (HIWindowCreate(kDocumentWindowClass, bits, NULL, kHICoordSpaceWindow, &frame, &numbered) == noError) {
+            printf("HIWindowCreate: took window coordinates\n");
+            failures++;
+        }
+        ThemeBrush brush = 0;
+        if (HIWindowGetThemeBackground(numbered, &brush) == noError
+            || SetThemeWindowBackground(numbered, kThemeBrushDialogBackgroundActive, 0) != noError
+            || HIWindowGetThemeBackground(numbered, &brush) != noError || brush != kThemeBrushDialogBackgroundActive) {
+            printf("HIWindowGetThemeBackground: %d\n", brush);
+            failures++;
+        }
+        MenuRef dock = NewMenu(170, (ConstStr255Param)"\004Dock");
+        EventRef dockEvent = NULL;
+        MenuRef answered = NULL;
+        ItemCount dockOwners = GetMenuRetainCount(dock);
+        SetWindowDockTileMenu(numbered, dock);
+        CreateEvent(NULL, kEventClassWindow, kEventWindowGetDockTileMenu, 0, 0, &dockEvent);
+        SetEventParameter(dockEvent, kEventParamDirectObject, typeWindowRef, sizeof numbered, &numbered);
+        if (GetWindowDockTileMenu(numbered) != dock || GetMenuRetainCount(dock) != dockOwners + 1
+            || SendEventToEventTarget(dockEvent, GetWindowEventTarget(numbered)) != noError
+            || GetEventParameter(dockEvent, kEventParamMenuRef, typeMenuRef, NULL, sizeof answered, NULL, &answered) != noError
+            || answered != dock) {
+            printf("SetWindowDockTileMenu: retained %d, answered %p\n", (int)GetMenuRetainCount(dock), (void *)answered);
+            failures++;
+        }
+        ReleaseEvent(dockEvent);
+        if (GetApplicationDockTileMenu() != NULL || SetApplicationDockTileMenu(dock) != noError || GetApplicationDockTileMenu() != dock
+            || SetApplicationDockTileMenu(NULL) != noError || GetApplicationDockTileMenu() != NULL) {
+            printf("SetApplicationDockTileMenu: not kept\n");
+            failures++;
+        }
+        if (UpdateCollapsedWindowDockTile(numbered) == noError) {
+            printf("UpdateCollapsedWindowDockTile: a tile for a window that isn't collapsed\n");
+            failures++;
+        }
+        SInt32 path = 1;
+        if (WindowPathSelect(numbered, NULL, &path) != -5602 || path != 0) {
+            printf("WindowPathSelect: no proxy, %d\n", (int)path);
+            failures++;
+        }
+        BeginAppModalStateForWindow(numbered);
+        if (HIApplicationGetFocus(1) != numbered || HIApplicationGetFocus(0) != GetUserFocusWindow()) {
+            printf("HIApplicationGetFocus: not the modal window\n");
+            failures++;
+        }
+        EndAppModalStateForWindow(numbered);
+        DisposeWindow(numbered);
+        if (GetMenuRetainCount(dock) != dockOwners) {
+            printf("DisposeWindow: Dock menu retained %d\n", (int)GetMenuRetainCount(dock));
+            failures++;
+        }
+        MenuRef over = NewMenu(171, (ConstStr255Param)"\004Over");
+        CFArrayRef parents = NULL;
+        AppendMenuItemText(over, (ConstStr255Param)"\004Dock");
+        SetMenuItemHierarchicalMenu(over, 1, dock);
+        if (HIMenuCopyParents(over, &parents) != noError || parents != NULL || HIMenuCopyParents(dock, &parents) != noError
+            || parents == NULL || CFArrayGetCount(parents) != 1 || CFArrayGetValueAtIndex(parents, 0) != (const void *)over) {
+            printf("HIMenuCopyParents: not the one parent\n");
+            failures++;
+        }
+        if (parents != NULL) CFRelease(parents);
+        DisposeMenu(over);
+        DisposeMenu(dock);
+        MenuRef help = NULL, helpAgain = NULL;
+        MenuItemIndex firstHelp = 0;
+        if (HMGetHelpMenu(&help, &firstHelp) != noError || help == NULL || firstHelp != 1 || GetMenuID(help) != kHMHelpMenuID
+            || GetMenuHandle(kHMHelpMenuID) != help || HMGetHelpMenu(&helpAgain, NULL) != noError || helpAgain != help) {
+            printf("HMGetHelpMenu: first item %d\n", firstHelp);
+            failures++;
+        }
+        DeleteMenu(kHMHelpMenuID);
+        DragRef dropped = NULL;
+        StandardDropLocation place = 0;
+        NewDrag(&dropped);
+        if (GetStandardDropLocation(dropped, &place) != noError || place != kDragStandardDropLocationUnknown
+            || SetStandardDropLocation(dropped, kDragStandardDropLocationTrash) != noError
+            || GetStandardDropLocation(dropped, &place) != noError || place != kDragStandardDropLocationTrash) {
+            printf("SetStandardDropLocation: %x\n", (unsigned)place);
+            failures++;
+        }
+        DisposeDrag(dropped);
+        Rect small = { 0, 0, 10, 10 };
+        if (GetStandardDropLocation(dropped, &place) == noError || HIGetScaleFactor() != 1 || GetApplicationScript() != 0
+            || ZoomRects(&small, &numberedBounds, 8, kZoomNoAcceleration) != 0 || ZoomRects(NULL, &small, 8, kZoomNoAcceleration) == 0) {
+            printf("HIGetScaleFactor and the calls beside it: wrong answers\n");
+            failures++;
+        }
+        KeyScript(0);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
