@@ -25,7 +25,7 @@ public final class ResourceManager {
     /// A fork with a resource map and no resources.
     public static var emptyFork: [UInt8] { ResourceMap.emptyFork }
 
-    nonisolated(unsafe) public static let shared = ResourceManager()
+    nonisolated(unsafe) public static let shared = ResourceManager(chain: ResourceChain(fileSystem: ClassicFiles.shared.files))
 
     public let chain: ResourceChain
     public let memory: MemoryManager
