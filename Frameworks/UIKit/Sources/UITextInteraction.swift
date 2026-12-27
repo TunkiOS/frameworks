@@ -237,13 +237,17 @@ final class SelectionHandleView: UIView, UITextSelectionHandleView, MadeBySuperv
 extension UIStandardTextCursorView {
     @nonobjc final var blinks = false
 
+    /// A cursor at a frame.
+    /// QUIRK: it takes touches, as any new view does, and has a blue tint of its own; observed on Mac Catalyst 27.0,
+    /// pinned by runMadeViewTests.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
-        isUserInteractionEnabled = false
+        tintColor = .systemBlue
     }
 
+    /// Reads the view's own values; a cursor read back does not blink.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(frame: .zero)
+        super.init(coder: coder)
     }
 
     @objc(isBlinking) final func blinkingGetter() -> Bool { blinks }
