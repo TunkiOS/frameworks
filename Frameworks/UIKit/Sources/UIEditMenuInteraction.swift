@@ -10,18 +10,26 @@ import UIKitPrivate
 
 @objc @implementation
 extension UIEditMenuConfiguration {
-    @nonobjc final var menuIdentifier: any NSCopying = UUID().uuidString as NSString
+    @nonobjc final var menuIdentifier: (any NSCopying)?
     @nonobjc final var point = CGPoint.zero
     @nonobjc final var arrow: UIEditMenuArrowDirection = .automatic
 
     /// QUIRK: a nil identifier becomes a new UUID string; observed on Mac Catalyst 27.0, pinned by TextInputTests.
     @objc(initWithCompatIdentifier:sourcePoint:) init(_compatIdentifier identifier: (any NSCopying)?, sourcePoint: CGPoint) {
-        if let identifier { menuIdentifier = identifier.copy(with: nil) as! any NSCopying }
+        menuIdentifier = identifier.map { $0.copy(with: nil) as! any NSCopying } ?? UUID().uuidString as NSString
         point = sourcePoint
         super.init()
     }
 
-    @objc(identifier) var __identifier: any NSCopying { menuIdentifier }
+    /// A configuration at the origin.
+    ///
+    /// QUIRK: it has no identifier, though the property is not declared nullable; observed on Mac Catalyst 27.0, pinned
+    /// by runMadeInteractionTests.
+    @objc override init() {
+        super.init()
+    }
+
+    @objc(identifier) var __identifier: (any NSCopying)! { menuIdentifier }
     @objc var sourcePoint: CGPoint { point }
 
     @objc var preferredArrowDirection: UIEditMenuArrowDirection {
@@ -32,7 +40,7 @@ extension UIEditMenuConfiguration {
     /// The identifier, source point and arrow direction, as the system describes them.
     @objc public override var description: String {
         let arrowName = ["automatic", "up", "down", "left", "right"][max(0, min(arrow.rawValue, 4))]
-        return "<UIEditMenuConfiguration: \(Unmanaged.passUnretained(self).toOpaque()): identifier=\(menuIdentifier), sourcePoint=\(__NSStringFromCGPoint(point)), arrowDirection=.\(arrowName)>"
+        return "<UIEditMenuConfiguration: \(Unmanaged.passUnretained(self).toOpaque()): identifier=\(menuIdentifier.map { "\($0)" } ?? "(null)"), sourcePoint=\(__NSStringFromCGPoint(point)), arrowDirection=.\(arrowName)>"
     }
 }
 
@@ -42,6 +50,11 @@ extension UIEditMenuInteraction {
 
     @objc(initWithDelegate:) init(delegate: (any UIEditMenuInteractionDelegate)?) {
         self.delegate = delegate
+        super.init()
+    }
+
+    /// An interaction with no delegate. It shows the standard editing commands, as one made with a nil delegate does.
+    @objc override init() {
         super.init()
     }
 
