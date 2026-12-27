@@ -26,12 +26,12 @@ extension URLSession {
                         continuation.resume(throwing: URLError(.badServerResponse))
                     }
                 }
-                box.task = task
                 if let delegate { task.delegate = delegate }
                 task.resume()
+                box.hold(task)
             }
         } onCancel: {
-            box.task?.cancel()
+            box.cancel()
         }
     }
 
@@ -132,7 +132,7 @@ extension URLSession {
         let box = _TaskBox()
         let (data, response): (Data, URLResponse) = try await load(delegate: delegate) { handler in
             let task = dataTask(with: request) { data, response, error in handler(data ?? Data(), response, error) }
-            box.task = task
+            box.hold(task)
             return task
         }
         return (AsyncBytes(_task: box.task as! URLSessionDataTask, data: data), response)
@@ -144,9 +144,34 @@ extension URLSession {
     }
 }
 
-/// The task an async load made, for cancelling it.
+/// The task an async load made, for cancelling it. The calling task may be
+/// cancelled on another thread, and before there is one to hold.
 final class _TaskBox: @unchecked Sendable {
-    var task: URLSessionTask?
+    private let lock = NSLock()
+    private var held: URLSessionTask?
+    private var cancelled = false
+
+    var task: URLSessionTask? {
+        lock.lock()
+        defer { lock.unlock() }
+        return held
+    }
+
+    func hold(_ task: URLSessionTask) {
+        lock.lock()
+        held = task
+        let cancelled = cancelled
+        lock.unlock()
+        if cancelled { task.cancel() }
+    }
+
+    func cancel() {
+        lock.lock()
+        cancelled = true
+        let task = held
+        lock.unlock()
+        task?.cancel()
+    }
 }
 
 // MARK: - Buffers
@@ -304,63 +329,77 @@ extension URL {
 
 // MARK: - AsyncLineSequence
 
-/// An asynchronous sequence of lines of text, from a sequence of UTF-8
-/// bytes: each ends at a line feed, carriage return, CRLF, or the Unicode
-/// line and paragraph separators, which aren't part of it.
+/// An asynchronous sequence of the lines of a text, from a sequence of its
+/// UTF-8 bytes. A line ends at a line feed, vertical tab, form feed, carriage
+/// return, next line (U+0085), line separator or paragraph separator, which
+/// isn't part of it. Empty lines are left out.
 @available(macOS 12.0, iOS 15.0, watchOS 8.0, tvOS 15.0, *)
 public struct AsyncLineSequence<Base>: AsyncSequence where Base: AsyncSequence, Base.Element == UInt8 {
+    /// A line, without what ends it.
     public typealias Element = String
 
     let base: Base
 
+    /// Reads the bytes and gives each line.
     public struct AsyncIterator: AsyncIteratorProtocol {
+        /// A line, without what ends it.
         public typealias Element = String
 
         var byteSource: Base.AsyncIterator
-        var buffer: [UInt8] = []
-        var leftover: UInt8? = nil
+        var line: [UInt8] = []
+        /// The byte after a carriage return, read before that line was given.
+        var pending: UInt8?
 
         init(_ byteSource: Base.AsyncIterator) {
             self.byteSource = byteSource
         }
 
+        private mutating func nextByte() async rethrows -> UInt8? {
+            if let byte = pending {
+                pending = nil
+                return byte
+            }
+            return try await byteSource.next()
+        }
+
+        /// The next line that isn't empty; nil at the end.
+        ///
+        /// QUIRK: the bytes after one that may begin a line break of several
+        /// bytes belong to the line if they don't complete it, even a line
+        /// feed; and a line that a carriage return ends is given when the byte
+        /// after it has come. Seen by reading lines on macOS 27.0.1; pinned by
+        /// Tests/AsyncLines.swift.
         public mutating func next() async rethrows -> String? {
-            func yield(_ buffer: inout [UInt8]) -> String {
-                defer { buffer.removeAll(keepingCapacity: true) }
-                return String(decoding: buffer, as: UTF8.self)
-            }
-            var sawAny = false
-            while true {
-                let byte: UInt8
-                if let leftover {
-                    byte = leftover
-                    self.leftover = nil
-                } else if let next = try await byteSource.next() {
-                    byte = next
-                } else {
-                    return sawAny || !buffer.isEmpty ? yield(&buffer) : nil
-                }
-                sawAny = true
+            while let byte = try await nextByte() {
                 switch byte {
-                case 0x0A:
-                    return yield(&buffer)
+                case 0x0A, 0x0B, 0x0C:
+                    break
                 case 0x0D:
-                    // CRLF is one ending.
-                    if let next = try await byteSource.next(), next != 0x0A { leftover = next }
-                    return yield(&buffer)
-                default:
-                    buffer.append(byte)
-                    // U+2028 and U+2029 end lines too: E2 80 A8 and E2 80 A9.
-                    if buffer.count >= 3, buffer[buffer.count - 3] == 0xE2, buffer[buffer.count - 2] == 0x80,
-                       buffer[buffer.count - 1] == 0xA8 || buffer[buffer.count - 1] == 0xA9 {
-                        buffer.removeLast(3)
-                        return yield(&buffer)
+                    pending = try await nextByte()
+                case 0xC2, 0xE2:
+                    var bytes = [byte]
+                    if let second = try await nextByte() { bytes.append(second) }
+                    if bytes == [0xE2, 0x80], let third = try await nextByte() { bytes.append(third) }
+                    guard [[0xC2, 0x85], [0xE2, 0x80, 0xA8], [0xE2, 0x80, 0xA9]].contains(bytes) else {
+                        line += bytes
+                        continue
                     }
+                default:
+                    line.append(byte)
+                    continue
                 }
+                if !line.isEmpty { return takeLine() }
             }
+            return line.isEmpty ? nil : takeLine()
+        }
+
+        private mutating func takeLine() -> String {
+            defer { line.removeAll(keepingCapacity: true) }
+            return String(decoding: line, as: UTF8.self)
         }
     }
 
+    /// An iterator over the lines, from the first byte the base gives.
     public func makeAsyncIterator() -> AsyncIterator {
         AsyncIterator(base.makeAsyncIterator())
     }
