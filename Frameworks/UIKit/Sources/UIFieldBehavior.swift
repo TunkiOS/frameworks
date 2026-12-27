@@ -6,6 +6,19 @@ import UIKitPrivate
 extension UIFieldBehavior {
     @nonobjc final let fieldRecord = FieldRecord()
 
+    /// Raises: a field needs a kind.
+    ///
+    /// QUIRK: the exception has a name of its own; observed on Mac Catalyst
+    /// 27.0, pinned by runRefusedInitTests.
+    @objc override init() {
+        refuseInit(Self.self, "Call one of the class methods, such as dragField() or springField().", NSExceptionName("Invalid initialization"))
+    }
+
+    /// A field that has yet to get its kind, for the class methods.
+    @objc(_compatInitField) private init(unmade: Void) {
+        super.init()
+    }
+
     /// Adds an item once.
     @objc(addItem:) func addItem(_ item: any UIDynamicItem) { addListedItem(item) }
     /// Takes an item out.
@@ -122,8 +135,11 @@ extension UIFieldBehavior {
     }
 
     /// A field of a kind, of the class the factory was sent to.
+    ///
+    /// QUIRK: a subclass's `init` is not called; observed on Mac Catalyst
+    /// 27.0, pinned by runRefusedInitTests.
     @nonobjc final class func made(_ kind: DynamicsFieldKind?) -> Self {
-        let field = (self as AnyObject).perform(Selector(("new"))).takeRetainedValue() as! Self
+        let field = UIKit.made(self, by: #selector(UIFieldBehavior.init(unmade:)))
         field.fieldRecord.kind = kind
         switch kind {
         case .radialGravity: field.fieldRecord.falloff = 2
