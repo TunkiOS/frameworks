@@ -228,7 +228,7 @@ final class TextPointing: NSObject {
     func updateDisplay() {
         guard let display else { return }
         display.isActivated = isEditable() || !(selection?.isEmpty ?? true)
-        if usesPointer != display.handleViews.isEmpty { display.handleViews = usesPointer ? [] : handles }
+        if usesPointer != display.handleViews.isEmpty { display.showHandles(usesPointer ? [] : handles) }
         display.setNeedsSelectionUpdate()
     }
 
