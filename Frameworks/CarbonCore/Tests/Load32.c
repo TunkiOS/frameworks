@@ -419,6 +419,85 @@ static void testReferenceBlocks(void *core) {
 
 // A file of one resource, 'TEXT' 128 named "Greeting", in the resource
 // fork format: a header, the data, and the map.
+// Making a resource file, writing to it and reading it again.
+static void testResourceFiles(void *core) {
+    int32_t (*fromPath)(const char *, Ref *, unsigned char *) = dlsym(core, "FSPathMakeRef");
+    int16_t (*createFile)(const Ref *, uint32_t, const uint16_t *, uint32_t, const void *, uint32_t, const uint16_t *, Ref *, void *) = dlsym(core, "FSCreateResourceFile");
+    int16_t (*openFile)(const Ref *, int8_t) = dlsym(core, "FSOpenResFile");
+    int16_t (*openFork)(const Ref *, uint32_t, const uint16_t *, int8_t, int16_t *) = dlsym(core, "FSOpenResourceFile");
+    int16_t (*openOrphan)(const Ref *, int8_t, int16_t *) = dlsym(core, "FSOpenOrphanResFile");
+    unsigned char (*isOpen)(const Ref *, unsigned char *, int16_t *) = dlsym(core, "FSResourceFileAlreadyOpen");
+    int16_t (*resourceForkName)(UnicodeName *) = dlsym(core, "FSGetResourceForkName");
+    void (*addResource)(Handle, uint32_t, int16_t, const unsigned char *) = dlsym(core, "AddResource");
+    void (*setInfo)(Handle, int16_t, const unsigned char *) = dlsym(core, "SetResInfo");
+    void (*readPart)(Handle, int32_t, void *, int32_t) = dlsym(core, "ReadPartialResource");
+    HandleProc changed = (HandleProc)dlsym(core, "ChangedResource"), removeResource = (HandleProc)dlsym(core, "RemoveResource");
+    int16_t (*attributes)(int16_t) = dlsym(core, "GetResFileAttrs");
+    void (*update)(int16_t) = dlsym(core, "UpdateResFile"), (*closeFile)(int16_t) = dlsym(core, "CloseResFile");
+    int16_t (*top)(int16_t *) = dlsym(core, "GetTopResourceFile"), (*detach)(int16_t) = dlsym(core, "DetachResourceFile");
+    int16_t (*insert)(int16_t, int16_t) = dlsym(core, "InsertResourceFile");
+    int16_t (*resError)(void) = dlsym(core, "ResError"), (*current)(void) = dlsym(core, "CurResFile");
+    Handle (*get)(uint32_t, int16_t) = dlsym(core, "Get1Resource"), (*newString)(const unsigned char *) = dlsym(core, "NewString");
+    Handle (*getString)(int16_t) = dlsym(core, "GetString");
+    int found = fromPath && createFile && openFile && openFork && openOrphan && isOpen && resourceForkName && addResource && setInfo && readPart && changed
+        && removeResource && attributes && update && closeFile && top && detach && insert && resError && current && get && newString && getString;
+    expect(found, "the functions for resource files are found");
+    if (!found) return;
+
+    char folder[] = "/dev/shm/Load32.XXXXXX";
+    expect(mkdtemp(folder) != NULL, "a folder for resource files is made");
+    Ref place, file;
+    UnicodeName name, fork;
+    unsigned char isFolder = 0, inChain = 0;
+    expect(fromPath(folder, &place, &isFolder) == 0 && resourceForkName(&fork) == 0, "the folder's FSRef and the fork's name");
+    uint16_t length = (uint16_t)wide(&name, "Settings");
+    int16_t before = current(), reference = -1, other = -1;
+    expect(createFile(&place, length, name.characters, 0, NULL, fork.length, fork.characters, &file, NULL) == 0, "FSCreateResourceFile");
+    expect(createFile(&place, length, name.characters, 0, NULL, fork.length, fork.characters, NULL, NULL) == -48, "a file with resources is a duplicate");
+    expect(openFork(&file, 0, NULL, 1, &other) != 0 && other == -1, "the data fork has no resources");
+    expect(openFork(&file, fork.length, fork.characters, 3, &reference) == 0 && current() == reference, "FSOpenResourceFile");
+    expect(isOpen(&file, &inChain, &other) == 1 && inChain == 1 && other == reference, "FSResourceFileAlreadyOpen");
+    expect(top(&other) == 0 && other == reference, "GetTopResourceFile");
+
+    Handle string = newString((const unsigned char *)"\005hello");
+    expect(string != NULL && memcmp(*string, "\005hello", 6) == 0, "NewString");
+    addResource(string, 0x53545220, 128, (const unsigned char *)"\005First");
+    expect(resError() == 0 && getString(128) == string, "AddResource");
+    addResource(string, 0x53545220, 129, NULL);
+    expect(resError() == -194, "a resource can't be added again");
+    expect(attributes(reference) == 0x60, "the file is changed");
+    update(reference);
+    expect(resError() == 0, "UpdateResFile");
+    memcpy(*string, "\005jelly", 6);
+    setInfo(string, 130, NULL);
+    changed(string);
+    expect(resError() == 0, "SetResInfo and ChangedResource");
+    closeFile(reference);
+    expect(resError() == 0 && current() == before, "CloseResFile");
+
+    reference = openFile(&file, 1);
+    expect(reference > 0, "FSOpenResFile");
+    string = getString(130);
+    expect(string != NULL && memcmp(*string, "\005jelly", 6) == 0 && get(0x53545220, 128) == NULL, "the changed resource is in the file");
+    char part[4] = "";
+    readPart(string, 1, part, 3);
+    expect(resError() == -188 && memcmp(part, "jel", 4) == 0, "ReadPartialResource");
+    expect(detach(reference) == 0 && current() == before && isOpen(&file, &inChain, NULL) == 1 && inChain == 0, "DetachResourceFile");
+    expect(insert(reference, 4) == 0 && top(&other) == 0 && other == reference, "InsertResourceFile");
+    closeFile(reference);
+    expect(openOrphan(&file, 1, &reference) == 0 && current() == before, "FSOpenOrphanResFile");
+    closeFile(reference);
+    removeResource(NULL);
+    expect(resError() == -196, "RemoveResource of no resource");
+
+    char item[64];
+    snprintf(item, sizeof item, "%s/Settings", folder);
+    remove(item);
+    snprintf(item, sizeof item, "%s/._Settings", folder);
+    remove(item);
+    expect(rmdir(folder) == 0, "nothing else is left in the folder");
+}
+
 static int writeResources(const char *path) {
     unsigned char file[256 + 9 + 64];
     memset(file, 0, sizeof file);
@@ -565,6 +644,7 @@ int main(int argc, char **argv) {
     testReferences(core);
     testBlocks(core);
     testReferenceBlocks(core);
+    testResourceFiles(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");
