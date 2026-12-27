@@ -370,6 +370,27 @@ static OSStatus NoteAcceptedText(EventHandlerCallRef call, EventRef event, void 
     return 0;
 }
 
+/// A menu item's view, and the menu and item it was made for.
+static MenuRef itemViewMenu;
+static MenuItemIndex itemViewItem;
+static int itemViewsGone;
+
+static OSStatus ItemViewHandler(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)data;
+    switch (GetEventKind(event)) {
+    case kEventHIObjectConstruct:
+        return 0;
+    case kEventHIObjectInitialize:
+        GetEventParameter(event, kEventParamMenuRef, typeMenuRef, NULL, sizeof itemViewMenu, NULL, &itemViewMenu);
+        GetEventParameter(event, kEventParamMenuItemIndex, typeMenuItemIndex, NULL, sizeof itemViewItem, NULL, &itemViewItem);
+        return CallNextEventHandler(call, event);
+    case kEventHIObjectDestruct:
+        itemViewsGone++;
+        return 0;
+    }
+    return eventNotHandledErr;
+}
+
 /// An object that archives a number and another object.
 typedef struct {
     HIObjectRef self, partner;
@@ -6440,6 +6461,118 @@ int main(int argc, char **argv) {
         }
         CFRelease(archivedClass);
         CFRelease(laterClass);
+    }
+    {
+        // The theme's settings, as Mac OS X 10.5.8 lists them.
+        static const struct { UInt32 tag; SInt32 size; } settings[] = {
+            { 'coll', 1 }, { 'hcol', 6 }, { 'name', 5 }, { 'sbar', 2 }, { 'sbth', 2 }, { 'tint', 6 }, { 'varn', 5 } };
+        Collection theme = NewCollection();
+        OSStatus got = GetTheme(theme);
+        SInt32 themeItems = CountCollectionItems(theme);
+        Boolean alike = themeItems == 7;
+        for (int index = 0; alike && index < 7; index++) {
+            SInt32 size = 0;
+            alike = GetTaggedCollectionItem(theme, settings[index].tag, 1, &size, NULL) == 0 && size == settings[index].size;
+        }
+        if (got != noError || !alike || SetTheme(theme) != noError || PlayThemeSound('xxxx') != noError || BeginThemeDragSound(0) != noError
+            || EndThemeDragSound() != noError) {
+            printf("GetTheme: %d, %d items\n", (int)got, (int)themeItems);
+            failures++;
+        }
+        DisposeCollection(theme);
+        // The application's object.
+        HIObjectRef application = HIApplicationGetCurrent();
+        if (application == NULL || HIObjectGetEventTarget(application) != GetApplicationEventTarget() || HIApplicationGetCurrent() != application) {
+            printf("HIApplicationGetCurrent: not the application target's\n");
+            failures++;
+        }
+        CFStringRef closeName = HICopyAccessibilityRoleDescription(CFSTR("AXButton"), CFSTR("AXCloseButton")),
+                    pressName = HICopyAccessibilityActionDescription(CFSTR("AXPress")),
+                    unknownName = HICopyAccessibilityRoleDescription(CFSTR("AXNothing"), NULL);
+        if (closeName == NULL || CFStringCompare(closeName, CFSTR("close button"), 0) != 0 || pressName == NULL
+            || CFStringCompare(pressName, CFSTR("press"), 0) != 0 || unknownName != NULL) {
+            printf("HICopyAccessibilityRoleDescription: wrong names\n");
+            failures++;
+        }
+        if (closeName) CFRelease(closeName);
+        if (pressName) CFRelease(pressName);
+        // A dialog with no items, compositing.
+        Handle noItems = NewHandle(2);
+        *(SInt16 *)*noItems = -1;
+        const Rect featuresBounds = { 60, 60, 160, 260 };
+        DialogRef featured = NewFeaturesDialog(NULL, &featuresBounds, (ConstStr255Param)"\1F", false, 4, (WindowRef)-1, false, NULL, noItems,
+                                               kDialogFlagsUseThemeBackground | kDialogFlagsUseCompositing);
+        WindowAttributes featuredAttributes = 0;
+        if (featured) GetWindowAttributes(GetDialogWindow(featured), &featuredAttributes);
+        if (featured == NULL || !(featuredAttributes & kWindowCompositingAttribute)) {
+            printf("NewFeaturesDialog: %p, attributes %x\n", (void *)featured, (unsigned)featuredAttributes);
+            failures++;
+        }
+        if (featured) DisposeDialog(featured);
+    }
+    {
+        // A menu's font, attributed text and item views.
+        MenuRef viewed = NULL, twin = NULL, enclosing = NULL;
+        CreateNewMenu(174, 0, &viewed);
+        AppendMenuItemTextWithCFString(viewed, CFSTR("One"), 0, 0, NULL);
+        AppendMenuItemTextWithCFString(viewed, CFSTR("Two"), 0, 0, NULL);
+        // Any object will do for a font: the menu only keeps it.
+        CTFontRef menuFont = (CTFontRef)CFSTR("a font"), fontBack = NULL, itemFont = (CTFontRef)1;
+        OSStatus fontSet = HIMenuSetFont(viewed, 0, menuFont);
+        HIMenuCopyFont(viewed, 0, &fontBack);
+        HIMenuCopyFont(viewed, 1, &itemFont);
+        CFAttributedStringRef styled = CFAttributedStringCreate(NULL, CFSTR("Styled"), NULL), styledBack = NULL;
+        OSStatus textSet = HIMenuSetAttributedItemText(viewed, 2, styled);
+        MenuItemDataRec both = { .whichData = kMenuItemDataAttributedText | kMenuItemDataFont };
+        CopyMenuItemData(viewed, 2, false, &both);
+        HIMenuCopyAttributedItemText(viewed, 2, &styledBack);
+        if (fontSet != noError || fontBack != menuFont || itemFont != NULL || textSet != noError || styledBack == NULL
+            || CFStringCompare(CFAttributedStringGetString(styledBack), CFSTR("Styled"), 0) != 0 || both.whichData != kMenuItemDataAttributedText
+            || both.attributedText == NULL || both.font != NULL || HIMenuSetFont(viewed, 9, menuFont) == noError
+            || HIMenuSetFont(NULL, 0, menuFont) == noError) {
+            printf("HIMenuSetFont: %d, %p, %p; text %d, %p\n", (int)fontSet, (void *)fontBack, (void *)itemFont, (int)textSet, (void *)styledBack);
+            failures++;
+        }
+        if (fontBack) CFRelease(fontBack);
+        if (styledBack) CFRelease(styledBack);
+        if (both.attributedText) CFRelease(both.attributedText);
+        CFRelease(styled);
+        CFStringRef viewClass = CFSTR("com.example.itemview"), classBack = NULL;
+        HIObjectClassRef viewClassRef = NULL;
+        const EventTypeSpec itemViewKinds[] = {
+            { kEventClassHIObject, kEventHIObjectConstruct }, { kEventClassHIObject, kEventHIObjectInitialize },
+            { kEventClassHIObject, kEventHIObjectDestruct } };
+        HIObjectRegisterSubclass(viewClass, kHIViewClassID, 0, ItemViewHandler, 3, itemViewKinds, NULL, &viewClassRef);
+        HIViewRef noView = (HIViewRef)1, itemView = NULL, sameView = NULL, content = (HIViewRef)1;
+        EventRef startEvent = (EventRef)1;
+        MenuItemIndex enclosingItem = 0;
+        OSStatus none = HIMenuGetItemView(viewed, 2, kThemeMenuTypePullDown, &noView);
+        OSStatus classSet = HIMenuSetItemViewClass(viewed, 2, viewClass, NULL);
+        HIMenuCopyItemViewClass(viewed, 2, &classBack, &startEvent);
+        OSStatus viewMade = HIMenuGetItemView(viewed, 2, kThemeMenuTypePullDown, &itemView);
+        HIMenuGetItemView(viewed, 2, kThemeMenuTypePullDown, &sameView);
+        OSStatus contentGot = HIMenuGetContentView(viewed, kThemeMenuTypePullDown, &content);
+        DuplicateMenu(viewed, &twin);
+        DeleteMenuItem(viewed, 1);
+        Boolean isInMenu = HIMenuItemViewGetEnclosingMenuItem(itemView, &enclosing, &enclosingItem);
+        if (none != noError || noView != NULL || classSet != noError || classBack == NULL || CFStringCompare(classBack, viewClass, 0) != 0
+            || startEvent != NULL || viewMade != noError || itemView == NULL || sameView != itemView || itemViewMenu != viewed || itemViewItem != 2
+            || contentGot != noError || content != NULL || !isInMenu || enclosing != viewed || enclosingItem != 1 || itemViewsGone != 0
+            || HIMenuItemViewCancelMenuTracking(itemView, true, 0) != noError || HIMenuSetSelection(viewed, 0, 1) != noError
+            || HIMenuSetSelection(viewed, 0, 5) == noError) {
+            printf("HIMenuGetItemView: %d, %d, %d, %p; menu %p, item %d; in a menu %d, item %d\n", (int)none, (int)classSet, (int)viewMade,
+                   (void *)itemView, (void *)itemViewMenu, itemViewItem, isInMenu, enclosingItem);
+            failures++;
+        }
+        if (classBack) CFRelease(classBack);
+        DisposeMenu(twin);
+        int goneWithTwin = itemViewsGone;
+        DisposeMenu(viewed);
+        OSStatus viewClassGone = HIObjectUnregisterClass(viewClassRef);
+        if (goneWithTwin != 0 || itemViewsGone != 1 || viewClassGone != noError) {
+            printf("HIMenuSetItemViewClass: views gone %d, then %d; class %d\n", goneWithTwin, itemViewsGone, (int)viewClassGone);
+            failures++;
+        }
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
