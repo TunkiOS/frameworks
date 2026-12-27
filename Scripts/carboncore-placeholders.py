@@ -12,8 +12,8 @@ Frameworks/CarbonCore.framework/Versions/A/CarbonCore.tbd, from Mac OS X
 10.13's SDK or earlier), on the machine that runs this: nothing from it is
 stored here but the names in the placeholders. The implemented names are the
 `@c(Name)` and `@_cdecl("Name")` exports of the Swift sources, those shared
-with the library for Apple platforms among them, and the functions that the
-other C sources define.
+with the library for Apple platforms among them, and the functions and the
+constant strings that the other C sources define.
 
 Each placeholder is `void Name(void)`, which stops the program, until the
 function is written. The file includes no headers, so that no name of the C
@@ -50,6 +50,7 @@ def implemented():
     for source in SOURCES.glob("*.c"):
         if source != OUTPUT:
             names |= set(re.findall(r"^(?!static|extern)\w[\w ]*?[ *](\w+)\([^;{]*\) *\{", source.read_text(), re.MULTILINE))
+            names |= set(re.findall(r"^CFStringRef (\w+);", source.read_text(), re.MULTILINE))
     return names
 
 
