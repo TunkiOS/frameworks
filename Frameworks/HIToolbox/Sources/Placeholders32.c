@@ -32,7 +32,6 @@ OSStatus (CreateNibReference)(CFStringRef inNibName, IBNibRef *outNibRef) { retu
 OSStatus (CreateNibReferenceWithCFBundle)(CFBundleRef inBundle, CFStringRef inNibName, IBNibRef *outNibRef) { return unimplemented; }
 OSStatus (CreateQDContextForCollapsedWindowDockTile)(WindowRef inWindow, CGrafPtr *outContext) { return unimplemented; }
 OSStatus (CreateStandardFontMenu)(MenuRef menu, MenuItemIndex afterItem, MenuID firstHierMenuID, OptionBits options, ItemCount *outHierMenuCount) { return unimplemented; }
-OSStatus (CreateStandardWindowMenu)(OptionBits inOptions, MenuRef *outMenu) { return unimplemented; }
 CFStringRef (CreateTypeStringWithOSType)(OSType inType) { HIToolboxPlaceholder(__func__); }
 OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow) { return unimplemented; }
 OSStatus (CreateWindowFromNib)(IBNibRef inNibRef, CFStringRef inName, WindowRef *outWindow) { return unimplemented; }
@@ -127,8 +126,6 @@ ComponentResult (InputModePaletteItemHit)(ComponentInstance inInstance, UInt32 i
 OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box) { return unimplemented; }
 Boolean (IsTSMTEDialog)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
 OSStatus (IterateThemes)(ThemeIteratorUPP inProc, PRefCon inUserData) { return unimplemented; }
-OSErr (NMInstall)(NMRecPtr nmReqPtr) { return unimplemented; }
-OSErr (NMRemove)(NMRecPtr nmReqPtr) { return unimplemented; }
 OSStatus (NewDragWithPasteboard)(PasteboardRef inPasteboard, DragRef *outDrag) { return unimplemented; }
 DialogRef (NewFeaturesDialog)(void *inStorage, const Rect *inBoundsRect, ConstStr255Param inTitle, Boolean inIsVisible, SInt16 inProcID, WindowRef inBehind, Boolean inGoAwayFlag, SRefCon inRefCon, Handle inItemListHandle, UInt32 inFlags) { HIToolboxPlaceholder(__func__); }
 OSStatus (OverlayApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
