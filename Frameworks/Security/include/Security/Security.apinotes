@@ -1,0 +1,980 @@
+---
+Name: Security
+Functions:
+- Name: CMSDecoderCopyAllCerts
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: CMSDecoderCopyContent
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: CMSDecoderCopyDetachedContent
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: CMSDecoderCopyEncapsulatedContentType
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: CMSDecoderCopySignerCert
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: CMSDecoderCopySignerEmailAddress
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: CMSDecoderCopySignerTimestampCertificates
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: CMSDecoderCreate
+  Parameters:
+  - Position: 0
+    Nullability: N
+- Name: CMSEncoderCopyEncapsulatedContentType
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: CMSEncoderCopyEncodedContent
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: CMSEncoderCopyRecipients
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: CMSEncoderCopySigners
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: CMSEncoderCopySupportingCerts
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: CMSEncoderCreate
+  Parameters:
+  - Position: 0
+    Nullability: N
+- Name: SSLCopyCertificateAuthorities
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SSLCopyDistinguishedNames
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SSLCopyPeerTrust
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SSLCreateContext
+  RetainCountConvention: CFReturnsRetained
+- Name: SSLGetConnection
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecACLCopyAuthorizations
+  RetainCountConvention: CFReturnsRetained
+- Name: SecACLCopyContents
+  Parameters:
+  - Position: 1
+    Nullability: N
+  - Position: 2
+    Nullability: N
+- Name: SecACLCreateWithSimpleContents
+  Parameters:
+  - Position: 1
+    Nullability: O
+  - Position: 4
+    Nullability: N
+- Name: SecAccessControlCreateWithFlags
+  RetainCountConvention: CFReturnsRetained
+- Name: SecAccessCopyACLList
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecAccessCopyMatchingACLList
+  RetainCountConvention: CFReturnsRetained
+- Name: SecAccessCreate
+  Parameters:
+  - Position: 1
+    Nullability: O
+  - Position: 2
+    Nullability: N
+- Name: SecAccessCreateWithOwnerAndACL
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyCommonName
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecCertificateCopyData
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyEmailAddresses
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecCertificateCopyKey
+  NullabilityOfRet: O
+- Name: SecCertificateCopyLongDescription
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyNormalizedIssuerContent
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyNormalizedIssuerSequence
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyNormalizedSubjectContent
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyNormalizedSubjectSequence
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyNotValidAfterDate
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyNotValidBeforeDate
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyPreferred
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyPublicKey
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecCertificateCopySerialNumber
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopySerialNumberData
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyShortDescription
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopySubjectSummary
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCopyValues
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCertificateCreateWithData
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCodeCopyDesignatedRequirement
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecCodeCopyGuestWithAttributes
+  Parameters:
+  - Position: 0
+    Nullability: O
+  - Position: 1
+    Nullability: O
+  - Position: 3
+    Nullability: N
+- Name: SecCodeCopyHost
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecCodeCopyPath
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecCodeCopySelf
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecCodeCopySigningInformation
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecCodeCopyStaticCode
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecCodeCreateWithXPCMessage
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecCopyErrorMessageString
+  RetainCountConvention: CFReturnsRetained
+- Name: SecCreateSharedWebCredentialPassword
+  RetainCountConvention: CFReturnsRetained
+- Name: SecDecodeTransformCreate
+  RetainCountConvention: CFReturnsRetained
+- Name: SecDecryptTransformCreate
+  RetainCountConvention: CFReturnsRetained
+- Name: SecDigestTransformCreate
+  RetainCountConvention: CFReturnsRetained
+- Name: SecEncodeTransformCreate
+  RetainCountConvention: CFReturnsRetained
+- Name: SecEncryptTransformCreate
+  RetainCountConvention: CFReturnsRetained
+- Name: SecIdentityCopyCertificate
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecIdentityCopyPreferred
+  RetainCountConvention: CFReturnsRetained
+- Name: SecIdentityCopyPrivateKey
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecIdentityCopySystemIdentity
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecIdentityCreate
+  NullabilityOfRet: O
+  Parameters:
+  - Position: 0
+    Nullability: O
+- Name: SecIdentityCreateWithCertificate
+  Parameters:
+  - Position: 0
+    Nullability: O
+  - Position: 2
+    Nullability: N
+- Name: SecItemExport
+  Parameters:
+  - Position: 3
+    Nullability: O
+  - Position: 4
+    Nullability: N
+- Name: SecKeyCopyAttributes
+  RetainCountConvention: CFReturnsRetained
+- Name: SecKeyCopyExternalRepresentation
+  RetainCountConvention: CFReturnsRetained
+- Name: SecKeyCopyKeyExchangeResult
+  RetainCountConvention: CFReturnsRetained
+- Name: SecKeyCopyPublicKey
+  RetainCountConvention: CFReturnsRetained
+- Name: SecKeyCreateDecryptedData
+  RetainCountConvention: CFReturnsRetained
+- Name: SecKeyCreateEncryptedData
+  RetainCountConvention: CFReturnsRetained
+- Name: SecKeyCreateFromData
+  RetainCountConvention: CFReturnsRetained
+- Name: SecKeyCreateRandomKey
+  RetainCountConvention: CFReturnsRetained
+- Name: SecKeyCreateSignature
+  RetainCountConvention: CFReturnsRetained
+- Name: SecKeyCreateWithData
+  RetainCountConvention: CFReturnsRetained
+- Name: SecKeyDeriveFromPassword
+  NullabilityOfRet: O
+  Parameters:
+  - Position: 2
+    Nullability: O
+- Name: SecKeyGenerateSymmetric
+  NullabilityOfRet: O
+  Parameters:
+  - Position: 1
+    Nullability: O
+- Name: SecKeyUnwrapSymmetric
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecKeyWrapSymmetric
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecKeychainCopyAccess
+  Parameters:
+  - Position: 0
+    Nullability: O
+  - Position: 1
+    Nullability: N
+- Name: SecKeychainCopyDefault
+  Parameters:
+  - Position: 0
+    Nullability: N
+- Name: SecKeychainCopyDomainDefault
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecKeychainCopyDomainSearchList
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecKeychainCopySearchList
+  Parameters:
+  - Position: 0
+    Nullability: N
+- Name: SecKeychainCreate
+  Parameters:
+  - Position: 2
+    Nullability: O
+  - Position: 4
+    Nullability: O
+  - Position: 5
+    Nullability: N
+- Name: SecKeychainItemCopyAccess
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecKeychainItemCopyFromPersistentReference
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecKeychainItemCopyKeychain
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecKeychainItemCreateCopy
+  Parameters:
+  - Position: 1
+    Nullability: O
+  - Position: 2
+    Nullability: O
+  - Position: 3
+    Nullability: N
+- Name: SecKeychainItemCreatePersistentReference
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecKeychainOpen
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecPKCS12Import
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecPolicyCopyProperties
+  RetainCountConvention: CFReturnsRetained
+- Name: SecPolicyCreateBasicX509
+  RetainCountConvention: CFReturnsRetained
+- Name: SecPolicyCreateRevocation
+  RetainCountConvention: CFReturnsRetained
+- Name: SecPolicyCreateSSL
+  RetainCountConvention: CFReturnsRetained
+- Name: SecPolicyCreateWithProperties
+  RetainCountConvention: CFReturnsRetained
+- Name: SecRequirementCopyData
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecRequirementCopyString
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecRequirementCreateWithData
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecRequirementCreateWithString
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecRequirementCreateWithStringAndErrors
+  Parameters:
+  - Position: 2
+    Nullability: O
+  - Position: 3
+    Nullability: N
+- Name: SecSignTransformCreate
+  RetainCountConvention: CFReturnsRetained
+- Name: SecStaticCodeCreateWithPath
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecStaticCodeCreateWithPathAndAttributes
+  Parameters:
+  - Position: 3
+    Nullability: N
+- Name: SecTaskCopySigningIdentifier
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTaskCopyValueForEntitlement
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTaskCopyValuesForEntitlements
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTaskCreateFromSelf
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTaskCreateWithAuditToken
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTransformConnectTransforms
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecTransformCopyExternalRepresentation
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTransformCreate
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTransformCreateFromExternalRepresentation
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTransformCreateGroupTransform
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTransformCreateReadTransformWithReadStream
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTransformCustomGetAttribute
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecTransformCustomSetAttribute
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecTransformFindByName
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecTransformGetAttribute
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecTransformNoData
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecTransformPushbackAttribute
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecTransformSetAttributeAction
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecTransformSetDataAction
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecTransformSetTransformAction
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecTrustCopyAnchorCertificates
+  Parameters:
+  - Position: 0
+    Nullability: N
+- Name: SecTrustCopyCertificateChain
+  NullabilityOfRet: O
+- Name: SecTrustCopyCustomAnchorCertificates
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecTrustCopyExceptions
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTrustCopyKey
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTrustCopyPolicies
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecTrustCopyProperties
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTrustCopyPublicKey
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTrustCopyResult
+  RetainCountConvention: CFReturnsRetained
+- Name: SecTrustCreateAndVerifyQWACTLSBinding
+  NullabilityOfRet: O
+  Parameters:
+  - Position: 2
+    Nullability: O
+- Name: SecTrustCreateWithCertificates
+  Parameters:
+  - Position: 1
+    Nullability: O
+  - Position: 2
+    Nullability: N
+- Name: SecTrustEvaluateWithError
+  Parameters:
+  - Position: 1
+    Nullability: O
+- Name: SecTrustGetCertificateAtIndex
+  RetainCountConvention: CFReturnsNotRetained
+- Name: SecTrustSettingsCopyModificationDate
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecTrustSettingsCopyTrustSettings
+  Parameters:
+  - Position: 2
+    Nullability: N
+- Name: SecTrustSettingsCreateExternalRepresentation
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecTrustedApplicationCopyData
+  Parameters:
+  - Position: 1
+    Nullability: N
+- Name: SecTrustedApplicationCreateFromPath
+  Parameters:
+  - Position: 0
+    Nullability: O
+  - Position: 1
+    Nullability: N
+- Name: SecVerifyTransformCreate
+  RetainCountConvention: CFReturnsRetained
+Globals:
+- Name: kSecACLAuthorizationAny
+  Nullability: N
+- Name: kSecACLAuthorizationChangeACL
+  Nullability: N
+- Name: kSecACLAuthorizationChangeOwner
+  Nullability: N
+- Name: kSecACLAuthorizationDecrypt
+  Nullability: N
+- Name: kSecACLAuthorizationDelete
+  Nullability: N
+- Name: kSecACLAuthorizationDerive
+  Nullability: N
+- Name: kSecACLAuthorizationEncrypt
+  Nullability: N
+- Name: kSecACLAuthorizationExportClear
+  Nullability: N
+- Name: kSecACLAuthorizationExportWrapped
+  Nullability: N
+- Name: kSecACLAuthorizationGenKey
+  Nullability: N
+- Name: kSecACLAuthorizationImportClear
+  Nullability: N
+- Name: kSecACLAuthorizationImportWrapped
+  Nullability: N
+- Name: kSecACLAuthorizationIntegrity
+  Nullability: N
+- Name: kSecACLAuthorizationKeychainCreate
+  Nullability: N
+- Name: kSecACLAuthorizationKeychainDelete
+  Nullability: N
+- Name: kSecACLAuthorizationKeychainItemDelete
+  Nullability: N
+- Name: kSecACLAuthorizationKeychainItemInsert
+  Nullability: N
+- Name: kSecACLAuthorizationKeychainItemModify
+  Nullability: N
+- Name: kSecACLAuthorizationKeychainItemRead
+  Nullability: N
+- Name: kSecACLAuthorizationLogin
+  Nullability: N
+- Name: kSecACLAuthorizationMAC
+  Nullability: N
+- Name: kSecACLAuthorizationPartitionID
+  Nullability: N
+- Name: kSecACLAuthorizationSign
+  Nullability: N
+- Name: kSecBase32Encoding
+  Nullability: N
+- Name: kSecBase64Encoding
+  Nullability: N
+- Name: kSecCompressionRatio
+  Nullability: N
+- Name: kSecDigestHMACKeyAttribute
+  Nullability: N
+- Name: kSecDigestHMACMD5
+  Nullability: N
+- Name: kSecDigestHMACSHA1
+  Nullability: N
+- Name: kSecDigestHMACSHA2
+  Nullability: N
+- Name: kSecDigestLengthAttribute
+  Nullability: N
+- Name: kSecDigestMD2
+  Nullability: N
+- Name: kSecDigestMD4
+  Nullability: N
+- Name: kSecDigestMD5
+  Nullability: N
+- Name: kSecDigestSHA1
+  Nullability: N
+- Name: kSecDigestSHA2
+  Nullability: N
+- Name: kSecDigestTypeAttribute
+  Nullability: N
+- Name: kSecEncodeLineLengthAttribute
+  Nullability: N
+- Name: kSecEncodeTypeAttribute
+  Nullability: N
+- Name: kSecEncryptKey
+  Nullability: N
+- Name: kSecEncryptionMode
+  Nullability: N
+- Name: kSecIVKey
+  Nullability: N
+- Name: kSecIdentityDomainDefault
+  Nullability: N
+- Name: kSecIdentityDomainKerberosKDC
+  Nullability: N
+- Name: kSecInputIsAttributeName
+  Nullability: N
+- Name: kSecInputIsRaw
+  Nullability: N
+- Name: kSecLineLength64
+  Nullability: N
+- Name: kSecLineLength76
+  Nullability: N
+- Name: kSecModeCBCKey
+  Nullability: N
+- Name: kSecModeCFBKey
+  Nullability: N
+- Name: kSecModeECBKey
+  Nullability: N
+- Name: kSecModeNoneKey
+  Nullability: N
+- Name: kSecModeOFBKey
+  Nullability: N
+- Name: kSecOAEPEncodingParametersAttributeName
+  Nullability: N
+- Name: kSecOAEPMGF1DigestAlgorithmAttributeName
+  Nullability: N
+- Name: kSecOAEPMessageLengthAttributeName
+  Nullability: N
+- Name: kSecOIDADC_CERT_POLICY
+  Nullability: N
+- Name: kSecOIDAPPLE_CERT_POLICY
+  Nullability: N
+- Name: kSecOIDAPPLE_EKU_CODE_SIGNING
+  Nullability: N
+- Name: kSecOIDAPPLE_EKU_CODE_SIGNING_DEV
+  Nullability: N
+- Name: kSecOIDAPPLE_EKU_ICHAT_ENCRYPTION
+  Nullability: N
+- Name: kSecOIDAPPLE_EKU_ICHAT_SIGNING
+  Nullability: N
+- Name: kSecOIDAPPLE_EKU_RESOURCE_SIGNING
+  Nullability: N
+- Name: kSecOIDAPPLE_EKU_SYSTEM_IDENTITY
+  Nullability: N
+- Name: kSecOIDAPPLE_EXTENSION
+  Nullability: N
+- Name: kSecOIDAPPLE_EXTENSION_AAI_INTERMEDIATE
+  Nullability: N
+- Name: kSecOIDAPPLE_EXTENSION_ADC_APPLE_SIGNING
+  Nullability: N
+- Name: kSecOIDAPPLE_EXTENSION_ADC_DEV_SIGNING
+  Nullability: N
+- Name: kSecOIDAPPLE_EXTENSION_APPLEID_INTERMEDIATE
+  Nullability: N
+- Name: kSecOIDAPPLE_EXTENSION_APPLE_SIGNING
+  Nullability: N
+- Name: kSecOIDAPPLE_EXTENSION_CODE_SIGNING
+  Nullability: N
+- Name: kSecOIDAPPLE_EXTENSION_INTERMEDIATE_MARKER
+  Nullability: N
+- Name: kSecOIDAPPLE_EXTENSION_ITMS_INTERMEDIATE
+  Nullability: N
+- Name: kSecOIDAPPLE_EXTENSION_WWDR_INTERMEDIATE
+  Nullability: N
+- Name: kSecOIDAuthorityInfoAccess
+  Nullability: N
+- Name: kSecOIDAuthorityKeyIdentifier
+  Nullability: N
+- Name: kSecOIDBasicConstraints
+  Nullability: N
+- Name: kSecOIDBiometricInfo
+  Nullability: N
+- Name: kSecOIDCSSMKeyStruct
+  Nullability: N
+- Name: kSecOIDCertIssuer
+  Nullability: N
+- Name: kSecOIDCertificatePolicies
+  Nullability: N
+- Name: kSecOIDClientAuth
+  Nullability: N
+- Name: kSecOIDCollectiveStateProvinceName
+  Nullability: N
+- Name: kSecOIDCollectiveStreetAddress
+  Nullability: N
+- Name: kSecOIDCommonName
+  Nullability: N
+- Name: kSecOIDCountryName
+  Nullability: N
+- Name: kSecOIDCrlDistributionPoints
+  Nullability: N
+- Name: kSecOIDCrlNumber
+  Nullability: N
+- Name: kSecOIDCrlReason
+  Nullability: N
+- Name: kSecOIDDOTMAC_CERT_EMAIL_ENCRYPT
+  Nullability: N
+- Name: kSecOIDDOTMAC_CERT_EMAIL_SIGN
+  Nullability: N
+- Name: kSecOIDDOTMAC_CERT_EXTENSION
+  Nullability: N
+- Name: kSecOIDDOTMAC_CERT_IDENTITY
+  Nullability: N
+- Name: kSecOIDDOTMAC_CERT_POLICY
+  Nullability: N
+- Name: kSecOIDDeltaCrlIndicator
+  Nullability: N
+- Name: kSecOIDDescription
+  Nullability: N
+- Name: kSecOIDEKU_IPSec
+  Nullability: N
+- Name: kSecOIDEmailAddress
+  Nullability: N
+- Name: kSecOIDEmailProtection
+  Nullability: N
+- Name: kSecOIDExtendedKeyUsage
+  Nullability: N
+- Name: kSecOIDExtendedKeyUsageAny
+  Nullability: N
+- Name: kSecOIDExtendedUseCodeSigning
+  Nullability: N
+- Name: kSecOIDGivenName
+  Nullability: N
+- Name: kSecOIDHoldInstructionCode
+  Nullability: N
+- Name: kSecOIDInvalidityDate
+  Nullability: N
+- Name: kSecOIDIssuerAltName
+  Nullability: N
+- Name: kSecOIDIssuingDistributionPoint
+  Nullability: N
+- Name: kSecOIDIssuingDistributionPoints
+  Nullability: N
+- Name: kSecOIDKERBv5_PKINIT_KP_CLIENT_AUTH
+  Nullability: N
+- Name: kSecOIDKERBv5_PKINIT_KP_KDC
+  Nullability: N
+- Name: kSecOIDKeyUsage
+  Nullability: N
+- Name: kSecOIDLocalityName
+  Nullability: N
+- Name: kSecOIDMS_NTPrincipalName
+  Nullability: N
+- Name: kSecOIDMicrosoftSGC
+  Nullability: N
+- Name: kSecOIDNameConstraints
+  Nullability: N
+- Name: kSecOIDNetscapeCertSequence
+  Nullability: N
+- Name: kSecOIDNetscapeCertType
+  Nullability: N
+- Name: kSecOIDNetscapeSGC
+  Nullability: N
+- Name: kSecOIDOCSPSigning
+  Nullability: N
+- Name: kSecOIDOrganizationName
+  Nullability: N
+- Name: kSecOIDOrganizationalUnitName
+  Nullability: N
+- Name: kSecOIDPolicyConstraints
+  Nullability: N
+- Name: kSecOIDPolicyMappings
+  Nullability: N
+- Name: kSecOIDPrivateKeyUsagePeriod
+  Nullability: N
+- Name: kSecOIDQC_Statements
+  Nullability: N
+- Name: kSecOIDSRVName
+  Nullability: N
+- Name: kSecOIDSerialNumber
+  Nullability: N
+- Name: kSecOIDServerAuth
+  Nullability: N
+- Name: kSecOIDStateProvinceName
+  Nullability: N
+- Name: kSecOIDStreetAddress
+  Nullability: N
+- Name: kSecOIDSubjectAltName
+  Nullability: N
+- Name: kSecOIDSubjectDirectoryAttributes
+  Nullability: N
+- Name: kSecOIDSubjectEmailAddress
+  Nullability: N
+- Name: kSecOIDSubjectInfoAccess
+  Nullability: N
+- Name: kSecOIDSubjectKeyIdentifier
+  Nullability: N
+- Name: kSecOIDSubjectPicture
+  Nullability: N
+- Name: kSecOIDSubjectSignatureBitmap
+  Nullability: N
+- Name: kSecOIDSurname
+  Nullability: N
+- Name: kSecOIDTimeStamping
+  Nullability: N
+- Name: kSecOIDTitle
+  Nullability: N
+- Name: kSecOIDUseExemptions
+  Nullability: N
+- Name: kSecOIDX509V1CertificateIssuerUniqueId
+  Nullability: N
+- Name: kSecOIDX509V1CertificateSubjectUniqueId
+  Nullability: N
+- Name: kSecOIDX509V1IssuerName
+  Nullability: N
+- Name: kSecOIDX509V1IssuerNameCStruct
+  Nullability: N
+- Name: kSecOIDX509V1IssuerNameLDAP
+  Nullability: N
+- Name: kSecOIDX509V1IssuerNameStd
+  Nullability: N
+- Name: kSecOIDX509V1SerialNumber
+  Nullability: N
+- Name: kSecOIDX509V1Signature
+  Nullability: N
+- Name: kSecOIDX509V1SignatureAlgorithm
+  Nullability: N
+- Name: kSecOIDX509V1SignatureAlgorithmParameters
+  Nullability: N
+- Name: kSecOIDX509V1SignatureAlgorithmTBS
+  Nullability: N
+- Name: kSecOIDX509V1SignatureCStruct
+  Nullability: N
+- Name: kSecOIDX509V1SignatureStruct
+  Nullability: N
+- Name: kSecOIDX509V1SubjectName
+  Nullability: N
+- Name: kSecOIDX509V1SubjectNameCStruct
+  Nullability: N
+- Name: kSecOIDX509V1SubjectNameLDAP
+  Nullability: N
+- Name: kSecOIDX509V1SubjectNameStd
+  Nullability: N
+- Name: kSecOIDX509V1SubjectPublicKey
+  Nullability: N
+- Name: kSecOIDX509V1SubjectPublicKeyAlgorithm
+  Nullability: N
+- Name: kSecOIDX509V1SubjectPublicKeyAlgorithmParameters
+  Nullability: N
+- Name: kSecOIDX509V1SubjectPublicKeyCStruct
+  Nullability: N
+- Name: kSecOIDX509V1ValidityNotAfter
+  Nullability: N
+- Name: kSecOIDX509V1ValidityNotBefore
+  Nullability: N
+- Name: kSecOIDX509V1Version
+  Nullability: N
+- Name: kSecOIDX509V3Certificate
+  Nullability: N
+- Name: kSecOIDX509V3CertificateCStruct
+  Nullability: N
+- Name: kSecOIDX509V3CertificateExtensionCStruct
+  Nullability: N
+- Name: kSecOIDX509V3CertificateExtensionCritical
+  Nullability: N
+- Name: kSecOIDX509V3CertificateExtensionId
+  Nullability: N
+- Name: kSecOIDX509V3CertificateExtensionStruct
+  Nullability: N
+- Name: kSecOIDX509V3CertificateExtensionType
+  Nullability: N
+- Name: kSecOIDX509V3CertificateExtensionValue
+  Nullability: N
+- Name: kSecOIDX509V3CertificateExtensionsCStruct
+  Nullability: N
+- Name: kSecOIDX509V3CertificateExtensionsStruct
+  Nullability: N
+- Name: kSecOIDX509V3CertificateNumberOfExtensions
+  Nullability: N
+- Name: kSecOIDX509V3SignedCertificate
+  Nullability: N
+- Name: kSecOIDX509V3SignedCertificateCStruct
+  Nullability: N
+- Name: kSecPaddingKey
+  Nullability: N
+- Name: kSecPaddingNoneKey
+  Nullability: N
+- Name: kSecPaddingOAEPKey
+  Nullability: N
+- Name: kSecPaddingPKCS1Key
+  Nullability: N
+- Name: kSecPaddingPKCS5Key
+  Nullability: N
+- Name: kSecPaddingPKCS7Key
+  Nullability: N
+- Name: kSecPolicyAppleCodeSigning
+  Nullability: N
+- Name: kSecPolicyAppleEAP
+  Nullability: N
+- Name: kSecPolicyAppleIDValidation
+  Nullability: N
+- Name: kSecPolicyAppleIPsec
+  Nullability: N
+- Name: kSecPolicyApplePKINITClient
+  Nullability: N
+- Name: kSecPolicyApplePKINITServer
+  Nullability: N
+- Name: kSecPolicyApplePassbookSigning
+  Nullability: N
+- Name: kSecPolicyApplePayIssuerEncryption
+  Nullability: N
+- Name: kSecPolicyAppleRevocation
+  Nullability: N
+- Name: kSecPolicyAppleSMIME
+  Nullability: N
+- Name: kSecPolicyAppleSSL
+  Nullability: N
+- Name: kSecPolicyAppleTimeStamping
+  Nullability: N
+- Name: kSecPolicyAppleX509Basic
+  Nullability: N
+- Name: kSecPolicyClient
+  Nullability: N
+- Name: kSecPolicyKU_CRLSign
+  Nullability: N
+- Name: kSecPolicyKU_DataEncipherment
+  Nullability: N
+- Name: kSecPolicyKU_DecipherOnly
+  Nullability: N
+- Name: kSecPolicyKU_DigitalSignature
+  Nullability: N
+- Name: kSecPolicyKU_EncipherOnly
+  Nullability: N
+- Name: kSecPolicyKU_KeyAgreement
+  Nullability: N
+- Name: kSecPolicyKU_KeyCertSign
+  Nullability: N
+- Name: kSecPolicyKU_KeyEncipherment
+  Nullability: N
+- Name: kSecPolicyKU_NonRepudiation
+  Nullability: N
+- Name: kSecPolicyMacAppStoreReceipt
+  Nullability: N
+- Name: kSecPolicyName
+  Nullability: N
+- Name: kSecPolicyOid
+  Nullability: N
+- Name: kSecPolicyRevocationFlags
+  Nullability: N
+- Name: kSecPolicyTeamIdentifier
+  Nullability: N
+- Name: kSecPropertyKeyLabel
+  Nullability: N
+- Name: kSecPropertyKeyLocalizedLabel
+  Nullability: N
+- Name: kSecPropertyKeyType
+  Nullability: N
+- Name: kSecPropertyKeyValue
+  Nullability: N
+- Name: kSecPropertyTypeArray
+  Nullability: N
+- Name: kSecPropertyTypeData
+  Nullability: N
+- Name: kSecPropertyTypeDate
+  Nullability: N
+- Name: kSecPropertyTypeError
+  Nullability: N
+- Name: kSecPropertyTypeNumber
+  Nullability: N
+- Name: kSecPropertyTypeSection
+  Nullability: N
+- Name: kSecPropertyTypeString
+  Nullability: N
+- Name: kSecPropertyTypeSuccess
+  Nullability: N
+- Name: kSecPropertyTypeTitle
+  Nullability: N
+- Name: kSecPropertyTypeURL
+  Nullability: N
+- Name: kSecPropertyTypeWarning
+  Nullability: N
+- Name: kSecQWACTLSBindingErrorDomain
+  Nullability: N
+- Name: kSecRandomDefault
+  Nullability: N
+- Name: kSecTransformAbortAttributeName
+  Nullability: N
+- Name: kSecTransformActionAttributeNotification
+  Nullability: N
+- Name: kSecTransformActionAttributeValidation
+  Nullability: N
+- Name: kSecTransformActionCanExecute
+  Nullability: N
+- Name: kSecTransformActionExternalizeExtraData
+  Nullability: N
+- Name: kSecTransformActionFinalize
+  Nullability: N
+- Name: kSecTransformActionInternalizeExtraData
+  Nullability: N
+- Name: kSecTransformActionProcessData
+  Nullability: N
+- Name: kSecTransformActionStartingExecution
+  Nullability: N
+- Name: kSecTransformDebugAttributeName
+  Nullability: N
+- Name: kSecTransformInputAttributeName
+  Nullability: N
+- Name: kSecTransformOutputAttributeName
+  Nullability: N
+- Name: kSecTransformTransformName
+  Nullability: N
+- Name: kSecTrustCertificateTransparency
+  Nullability: N
+- Name: kSecTrustCertificateTransparencyWhiteList
+  Nullability: N
+- Name: kSecTrustEvaluationDate
+  Nullability: N
+- Name: kSecTrustExtendedValidation
+  Nullability: N
+- Name: kSecTrustOrganizationName
+  Nullability: N
+- Name: kSecTrustResultValue
+  Nullability: N
+- Name: kSecTrustRevocationChecked
+  Nullability: N
+- Name: kSecTrustRevocationValidUntilDate
+  Nullability: N
+- Name: kSecUseItemList
+  Nullability: N
+- Name: kSecZLibEncoding
+  Nullability: N
