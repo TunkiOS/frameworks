@@ -2256,6 +2256,63 @@ frameworks load, so a class this framework does not have (a storyboard's
 taken from there; the test storyboard uses safe areas for that reason. In a
 process with this framework alone such an object is left out.
 
+## Views, lists, tabs and their configurations made with `init`
+
+A class whose header offers only longer initializers can still be made with
+`init` or `initWithFrame:` by a nib, the runtime or Objective-C, and the
+system then either makes an object or raises. Each class of this group does
+what the system's was seen to do on Mac Catalyst 27.0
+(`Tests/MadeViewTests.swift`, `Tests/MadeConfigurationTests.swift`):
+
+- `UIView`'s `init` and `UIViewController`'s go through their designated
+  initializers, so a program's subclass is set up once by either. The few
+  classes that start with a size of their own are in `Sources/MadeViews.m`,
+  since a Swift class cannot override a convenience initializer.
+- The build leaves out the binary Swift module (`InterfaceOnly`), so programs
+  read the Swift interface, as they do with the SDK. The binary one lists
+  initializers the interface does not, which kept a program's subclass from
+  inheriting `init()`.
+- An object whose `init` raises is still made by the framework where a program
+  gets one, as an item appearance's states are (`Sources/MadeWithInit.swift`).
+- Configuration states, list separators, content-unavailable configurations,
+  cell accessories, effect views, paste controls and web views are archived
+  under the system's keys.
+- States, separators, content-unavailable configurations, paste control looks
+  and all cell accessories but one with a view can be in secure archives. As
+  on the system, a state's custom values are left out of one, and an effect
+  view can be in one only until its content view is asked for.
+
+Where this differs from the system, on purpose:
+
+- A property declared as never nil never answers nil. The system's does in an
+  object made with `init`: a tab's title and identifier, an accessory's text,
+  font, menu or view, the parts of a content-unavailable configuration,
+  separator colors, the configuration of a list content view. Here they are
+  empty, or the default, so a Swift program does not stop when it reads them;
+  a text given to such a content-unavailable configuration is kept, where the
+  system forgets it.
+- A tab group made with `init` takes children, and a tab with no controller can
+  be a tab bar controller's; the system raises.
+- `UIWindow` can be made with `init` in a program with no application. The
+  system refuses only there, so no program that has an application sees it.
+- A `UIBackgroundExtensionView` can be read from an archive; the system's stops
+  the program.
+
+Not done:
+
+- A content-unavailable configuration made with `init` keeps its zero measures
+  in `updatedConfigurationForState:`, where the system gives the defaults back:
+  it was seen for `init` only, and not how it treats measures that were set.
+- `UIInputView`'s tint is the default one, and the system's white: whether that
+  follows from its own look, which is not drawn here, was not found out.
+- `UIPasteControl` is its own target, so `allControlEvents` tells of an action
+  the system's does not.
+- `UINavigationBarAppearance`, `UIToolbarAppearance`, `UITabBarAppearance` and
+  `UIDeferredMenuElement` cannot be in secure archives, and the system's can:
+  each needs its own `supportsSecureCoding`.
+- The parts of an accessory cell's or a configuration's description that are
+  other objects read as those objects do here.
+
 ## Header fidelity: what still differs from the SDK
 
 `Scripts/check-framework-abi.sh UIKit arm64-apple-ios18.0-macabi …` compares
