@@ -357,6 +357,19 @@ static void PaneDraw(ControlRef control, ControlPartCode part) {
     paneDraws++;
 }
 
+/// The commands a sheet's target was sent, and how many.
+static UInt32 sheetCommand;
+static int sheetCommands;
+
+static OSStatus SheetClosed(EventHandlerCallRef call, EventRef event, void *context) {
+    HICommand command;
+    memset(&command, 0, sizeof command);
+    GetEventParameter(event, kEventParamDirectObject, typeHICommand, NULL, sizeof command, NULL, &command);
+    sheetCommand = command.commandID;
+    sheetCommands++;
+    return 0;
+}
+
 static int paneIdles, paneActivations, paneFocusCalls;
 static ControlFocusPart paneFocusAsked;
 static SInt16 paneCharacter;
@@ -5799,6 +5812,86 @@ int main(int argc, char **argv) {
             failures++;
         }
         KeyScript(0);
+    }
+    {
+        // Standard sheets: closed by a key and by a call, each telling the
+        // parent's target.
+        Rect overBounds = { 80, 80, 380, 580 };
+        WindowRef over = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &overBounds, &over);
+        ShowWindow(over);
+        EventTypeSpec commands = { kEventClassCommand, kEventCommandProcess };
+        InstallEventHandler(GetWindowEventTarget(over), NewEventHandlerUPP(SheetClosed), 1, &commands, NULL, NULL);
+        AlertStdCFStringAlertParamRec asked;
+        GetStandardAlertDefaultParams(&asked, kStdCFStringAlertVersionOne);
+        asked.cancelText = (CFStringRef)kAlertDefaultCancelText;
+        asked.cancelButton = kAlertStdAlertCancelButton;
+        DialogRef ask = NULL;
+        ControlRef cancel = NULL;
+        UInt32 cancelCommand = 0;
+        WindowClass askClass = 0;
+        OSStatus askMade = CreateStandardSheet(kAlertCautionAlert, CFSTR("Save?"), CFSTR("Changes are lost."), &asked,
+                                               GetWindowEventTarget(over), &ask);
+        if (askMade != noError || ask == NULL || IsWindowVisible(GetDialogWindow(ask))
+            || GetWindowClass(GetDialogWindow(ask), &askClass) != noError || askClass != kSheetWindowClass
+            || GetDialogItemAsControl(ask, kAlertStdAlertCancelButton, &cancel) != 0
+            || GetControlCommandID(cancel, &cancelCommand) != noError || cancelCommand != kHICommandCancel) {
+            printf("CreateStandardSheet: %d, class %d, cancel's command %x\n", (int)askMade, (int)askClass, (unsigned)cancelCommand);
+            failures++;
+        }
+        OSStatus askShown = ShowSheetWindow(GetDialogWindow(ask), over);
+        EventRef escape = NULL;
+        char escapeCharacter = 0x1B;
+        CreateEvent(NULL, kEventClassKeyboard, kEventRawKeyDown, 0, 0, &escape);
+        SetEventParameter(escape, kEventParamKeyMacCharCodes, 'TEXT', 1, &escapeCharacter);
+        SendEventToEventTarget(escape, GetUserFocusEventTarget());
+        ReleaseEvent(escape);
+        if (askShown != noError || sheetCommands != 1 || sheetCommand != kHICommandCancel || GetDialogFromWindow((WindowRef)ask) != NULL) {
+            printf("CreateStandardSheet: shown %d, Escape sent %d commands, %x last\n", (int)askShown, sheetCommands, (unsigned)sheetCommand);
+            failures++;
+        }
+        // One to be used again, closed with a command and without.
+        asked.flags = kStdAlertDoNotDisposeSheet;
+        CreateStandardSheet(kAlertNoteAlert, CFSTR("Again?"), NULL, &asked, GetWindowEventTarget(over), &ask);
+        ShowSheetWindow(GetDialogWindow(ask), over);
+        OSStatus againClosed = CloseStandardSheet(ask, kHICommandOther);
+        if (againClosed != noError || sheetCommands != 2 || sheetCommand != kHICommandOther
+            || GetDialogFromWindow((WindowRef)ask) != ask || IsWindowVisible(GetDialogWindow(ask))
+            || ShowSheetWindow(GetDialogWindow(ask), over) != noError || CloseStandardSheet(ask, 0) != noError || sheetCommands != 2
+            || CloseStandardSheet((DialogRef)over, 0) == noError) {
+            printf("CloseStandardSheet: %d, %d commands, %x last\n", (int)againClosed, sheetCommands, (unsigned)sheetCommand);
+            failures++;
+        }
+        // Its message made longer, it grows and its buttons move down.
+        Str255 longer;
+        longer[0] = 250;
+        for (int at = 1; at <= 250; at++) longer[at] = at % 6 ? 'w' : ' ';
+        DialogItemType itemKind;
+        Handle itemHandle = NULL;
+        Rect okBefore = {0}, okAfter = {0}, askBefore = {0}, askAfter = {0};
+        GetDialogItem(ask, 1, &itemKind, &itemHandle, &okBefore);
+        GetWindowBounds(GetDialogWindow(ask), kWindowContentRgn, &askBefore);
+        GetDialogItem(ask, 4, &itemKind, &itemHandle, &okAfter);
+        SetDialogItemText(itemHandle, longer);
+        OSErr sized = AutoSizeDialog(ask);
+        GetDialogItem(ask, 1, &itemKind, &itemHandle, &okAfter);
+        GetWindowBounds(GetDialogWindow(ask), kWindowContentRgn, &askAfter);
+        if (sized != 0 || okAfter.top <= okBefore.top || okAfter.top - okBefore.top != askAfter.bottom - askBefore.bottom
+            || AutoSizeDialog((DialogRef)over) == 0) {
+            printf("AutoSizeDialog: %d, button from %d to %d, dialog from %d to %d\n", sized, okBefore.top, okAfter.top,
+                   askBefore.bottom, askAfter.bottom);
+            failures++;
+        }
+        DisposeDialog(ask);
+        SetDialogFont(4);
+        CreateStandardAlert(kAlertNoteAlert, CFSTR("Font"), NULL, NULL, &ask);
+        SetDialogFont(0);
+        if (GetPortTextFont(GetDialogPort(ask)) != 4) {
+            printf("SetDialogFont: port's font %d\n", GetPortTextFont(GetDialogPort(ask)));
+            failures++;
+        }
+        DisposeDialog(ask);
+        DisposeWindow(over);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
