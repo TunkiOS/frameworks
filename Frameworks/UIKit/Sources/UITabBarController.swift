@@ -19,9 +19,6 @@ extension UITabBarController {
         if record.tabList == nil, let list = record.list { coder.encode(list, forKey: "UIViewControllers") }
     }
 
-    /// A tab bar controller with no record.
-    @objc override init() { super.init() }
-
     /// A tab bar controller with no tabs; the nib is not read.
     @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
