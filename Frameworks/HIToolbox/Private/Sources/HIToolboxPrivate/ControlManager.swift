@@ -68,6 +68,8 @@ public final class ControlModel {
     public var image: UInt = 0
     /// What a scroll view keeps.
     public internal(set) var scrollView: ScrollViewState?
+    /// What a data browser keeps; nil for other controls.
+    public private(set) lazy var dataBrowser = control.kind == .dataBrowser ? DataBrowserModel() : nil
     /// A search field's menu, an address the field keeps a reference to.
     public var searchMenu: UInt = 0
     /// The text of a field as it was last accepted.
@@ -165,6 +167,7 @@ public final class ControlModel {
         case .searchField: return 0x7372_6664 // 'srfd'
         case .imageView: return 0x696D_6167   // 'imag'
         case .scrollView: return 0x7363_726C  // 'scrl'
+        case .dataBrowser: return 0x6461_7462 // 'datb'
         case .userPane, nil: return 0x7570_616E // 'upan'
         // A kind this layer has no code for yet reads as a pane.
         default: return 0x7570_616E
@@ -469,7 +472,7 @@ public enum ControlDataTag {
         switch kind {
         case .staticText, .userPane, .littleArrows, .progressBar, .disclosureTriangle, .imageWell, .picture, .icon,
              .bevelButton, .popUpMenu, .popUpGroupBox, .roundButton, .editText, .clock, .scrollingText, .listBox, .comboBox,
-             .searchField, .imageView:
+             .searchField, .imageView, .dataBrowser:
             return true
         default:
             return false
@@ -491,6 +494,8 @@ public enum ControlDataTag {
         case .imageView:
             // kHIImageViewImageTag
             if tag == 0x696D_6167 { return .pointer }
+        case .dataBrowser:
+            return DataBrowserTag.shape(of: tag)
         case .userPane:
             if UserPane.supports(tag) { return .pointer }
         case .littleArrows:

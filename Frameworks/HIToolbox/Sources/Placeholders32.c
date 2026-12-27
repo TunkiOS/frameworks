@@ -19,22 +19,16 @@ AXUIElementRef (AXUIElementCreateWithHIObjectAndIdentifier)(HIObjectRef inHIObje
 OSStatus (AXUIElementGetDataBrowserItemInfo)(AXUIElementRef inElement, ControlRef inDataBrowser, UInt32 inDesiredInfoVersion, DataBrowserAccessibilityItemInfo *outInfo) { return unimplemented; }
 HIObjectRef (AXUIElementGetHIObject)(AXUIElementRef inUIElement) { HIToolboxPlaceholder(__func__); }
 void (AXUIElementGetIdentifier)(AXUIElementRef inUIElement, UInt64 *outIdentifier) { HIToolboxPlaceholder(__func__); }
-OSStatus (AddDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty) { return unimplemented; }
-OSStatus (AddDataBrowserListViewColumn)(ControlRef browser, DataBrowserListViewColumnDesc *columnDesc, DataBrowserTableViewColumnIndex position) { return unimplemented; }
-OSStatus (AutoSizeDataBrowserListViewColumns)(ControlRef browser) { return unimplemented; }
 OSErr (AutoSizeDialog)(DialogRef inDialog) { return unimplemented; }
 CGContextRef (BeginCGContextForApplicationDockTile)(void) { HIToolboxPlaceholder(__func__); }
 CGrafPtr (BeginQDContextForApplicationDockTile)(void) { HIToolboxPlaceholder(__func__); }
 OSStatus (BeginThemeDragSound)(ThemeDragSoundKind kind) { return unimplemented; }
 OSStatus (BeginWindowProxyDrag)(WindowRef window, DragRef *outNewDrag, RgnHandle outDragOutlineRgn) { return unimplemented; }
 OSErr (CanDocBeOpened)(const FSSpec *targetDocument, short appVRefNumHint, OSType appSignature, const FileType *nativeTypes, Boolean onlyNative, DocOpenMethod *howToOpen, FileTranslationSpec *howToTranslate) { return unimplemented; }
-OSStatus (CloseDataBrowserContainer)(ControlRef browser, DataBrowserItemID container) { return unimplemented; }
 OSStatus (CloseStandardSheet)(DialogRef inSheet, UInt32 inResultCommand) { return unimplemented; }
-OSStatus (CopyDataBrowserEditText)(ControlRef browser, CFStringRef *text) { return unimplemented; }
 OSStatus (CopyMenuItemData)(MenuRef inMenu, MenuItemID inItem, Boolean inIsCommandID, MenuItemDataPtr ioData) { return unimplemented; }
 OSStatus (CopyServicesMenuCommandKeys)(CFArrayRef *outCommandKeyArray) { return unimplemented; }
 OSStatus (CreateCGImageFromPixMaps)(PixMapHandle inImage, PixMapHandle inMask, CGImageRef *outImage) { return unimplemented; }
-OSStatus (CreateDataBrowserControl)(WindowRef window, const Rect *boundsRect, DataBrowserViewStyle style, ControlRef *outControl) { return unimplemented; }
 OSStatus (CreateMenuBarFromNib)(IBNibRef inNibRef, CFStringRef inName, Handle *outMenuBar) { return unimplemented; }
 OSStatus (CreateMenuFromNib)(IBNibRef inNibRef, CFStringRef inName, MenuRef *outMenuRef) { return unimplemented; }
 OSStatus (CreateNibReference)(CFStringRef inNibName, IBNibRef *outNibRef) { return unimplemented; }
@@ -47,80 +41,20 @@ CFStringRef (CreateTypeStringWithOSType)(OSType inType) { HIToolboxPlaceholder(_
 OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow) { return unimplemented; }
 OSStatus (CreateWindowFromNib)(IBNibRef inNibRef, CFStringRef inName, WindowRef *outWindow) { return unimplemented; }
 OSStatus (CreateWindowFromResource)(SInt16 resID, WindowRef *outWindow) { return unimplemented; }
-OSStatus (DataBrowserChangeAttributes)(ControlRef inDataBrowser, OptionBits inAttributesToSet, OptionBits inAttributesToClear) { return unimplemented; }
-OSStatus (DataBrowserGetAttributes)(ControlRef inDataBrowser, OptionBits *outAttributes) { return unimplemented; }
-OSStatus (DataBrowserGetMetric)(ControlRef inDataBrowser, DataBrowserMetric inMetric, Boolean *outUsingDefaultValue, CGFloat *outValue) { return unimplemented; }
-OSStatus (DataBrowserSetMetric)(ControlRef inDataBrowser, DataBrowserMetric inMetric, Boolean inUseDefaultValue, CGFloat inValue) { return unimplemented; }
 void (DeleteMCEntries)(MenuID menuID, short menuItem) { HIToolboxPlaceholder(__func__); }
 void (DisposeMCInfo)(MCTableHandle menuCTbl) { HIToolboxPlaceholder(__func__); }
 void (DisposeNibReference)(IBNibRef inNibRef) { HIToolboxPlaceholder(__func__); }
 void (DragControl)(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis) { HIToolboxPlaceholder(__func__); }
 OSErr (DumpControlHierarchy)(WindowRef inWindow, const FSSpec *inDumpFile) { return unimplemented; }
-Boolean (EnableDataBrowserEditCommand)(ControlRef browser, DataBrowserEditCommand command) { HIToolboxPlaceholder(__func__); }
 void (EndCGContextForApplicationDockTile)(CGContextRef inContext) { HIToolboxPlaceholder(__func__); }
 void (EndQDContextForApplicationDockTile)(CGrafPtr inContext) { HIToolboxPlaceholder(__func__); }
 OSStatus (EndThemeDragSound)(void) { return unimplemented; }
 OSStatus (EndWindowProxyDrag)(WindowRef window, DragRef theDrag) { return unimplemented; }
 OSStatus (EraseMenuBackground)(MenuRef inMenu, const Rect *inEraseRect, CGContextRef inContext) { return unimplemented; }
-OSStatus (ExecuteDataBrowserEditCommand)(ControlRef browser, DataBrowserEditCommand command) { return unimplemented; }
 OSErr (ExtendFileTypeList)(const FileType *originalTypeList, short numberOriginalTypes, FileType *extendedTypeList, short *numberExtendedTypes) { return unimplemented; }
 ComponentResult (FixTextService)(ComponentInstance ts) { HIToolboxPlaceholder(__func__); }
-OSStatus (ForEachDataBrowserItem)(ControlRef browser, DataBrowserItemID container, Boolean recurse, DataBrowserItemState state, DataBrowserItemUPP callback, void *clientData) { return unimplemented; }
 MenuRef (GetApplicationDockTileMenu)(void) { HIToolboxPlaceholder(__func__); }
 ScriptCode (GetApplicationScript)(void) { HIToolboxPlaceholder(__func__); }
-OSStatus (GetDataBrowserActiveItems)(ControlRef browser, Boolean *active) { return unimplemented; }
-OSStatus (GetDataBrowserCallbacks)(ControlRef browser, DataBrowserCallbacks *callbacks) { return unimplemented; }
-OSStatus (GetDataBrowserColumnViewDisplayType)(ControlRef browser, DataBrowserPropertyType *propertyType) { return unimplemented; }
-OSStatus (GetDataBrowserColumnViewPath)(ControlRef browser, Handle path) { return unimplemented; }
-OSStatus (GetDataBrowserColumnViewPathLength)(ControlRef browser, UInt32 *pathLength) { return unimplemented; }
-OSStatus (GetDataBrowserCustomCallbacks)(ControlRef browser, DataBrowserCustomCallbacks *callbacks) { return unimplemented; }
-OSStatus (GetDataBrowserEditItem)(ControlRef browser, DataBrowserItemID *item, DataBrowserPropertyID *property) { return unimplemented; }
-OSStatus (GetDataBrowserEditText)(ControlRef browser, CFMutableStringRef text) { return unimplemented; }
-OSStatus (GetDataBrowserHasScrollBars)(ControlRef browser, Boolean *horiz, Boolean *vert) { return unimplemented; }
-OSStatus (GetDataBrowserItemCount)(ControlRef browser, DataBrowserItemID container, Boolean recurse, DataBrowserItemState state, ItemCount *numItems) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataBooleanValue)(DataBrowserItemDataRef itemData, Boolean *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataButtonValue)(DataBrowserItemDataRef itemData, ThemeButtonValue *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataDateTime)(DataBrowserItemDataRef itemData, SInt32 *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataDrawState)(DataBrowserItemDataRef itemData, ThemeDrawState *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataIcon)(DataBrowserItemDataRef itemData, IconRef *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataIconTransform)(DataBrowserItemDataRef itemData, IconTransformType *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataItemID)(DataBrowserItemDataRef itemData, DataBrowserItemID *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataLongDateTime)(DataBrowserItemDataRef itemData, LongDateTime *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataMaximum)(DataBrowserItemDataRef itemData, SInt32 *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataMenuRef)(DataBrowserItemDataRef itemData, MenuRef *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataMinimum)(DataBrowserItemDataRef itemData, SInt32 *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataProperty)(DataBrowserItemDataRef itemData, DataBrowserPropertyID *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataRGBColor)(DataBrowserItemDataRef itemData, RGBColor *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataText)(DataBrowserItemDataRef itemData, CFStringRef *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemDataValue)(DataBrowserItemDataRef itemData, SInt32 *theData) { return unimplemented; }
-OSStatus (GetDataBrowserItemPartBounds)(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID property, DataBrowserPropertyPart part, Rect *bounds) { return unimplemented; }
-OSStatus (GetDataBrowserItemState)(ControlRef browser, DataBrowserItemID item, DataBrowserItemState *state) { return unimplemented; }
-OSStatus (GetDataBrowserItems)(ControlRef browser, DataBrowserItemID container, Boolean recurse, DataBrowserItemState state, Handle items) { return unimplemented; }
-OSStatus (GetDataBrowserListViewDisclosureColumn)(ControlRef browser, DataBrowserTableViewColumnID *column, Boolean *expandableRows) { return unimplemented; }
-OSStatus (GetDataBrowserListViewHeaderBtnHeight)(ControlRef browser, UInt16 *height) { return unimplemented; }
-OSStatus (GetDataBrowserListViewHeaderDesc)(ControlRef browser, DataBrowserTableViewColumnID column, DataBrowserListViewHeaderDesc *desc) { return unimplemented; }
-OSStatus (GetDataBrowserListViewUsePlainBackground)(ControlRef browser, Boolean *usePlainBackground) { return unimplemented; }
-OSStatus (GetDataBrowserPropertyFlags)(ControlRef browser, DataBrowserPropertyID property, DataBrowserPropertyFlags *flags) { return unimplemented; }
-OSStatus (GetDataBrowserScrollBarInset)(ControlRef browser, Rect *insetRect) { return unimplemented; }
-OSStatus (GetDataBrowserScrollPosition)(ControlRef browser, UInt32 *top, UInt32 *left) { return unimplemented; }
-OSStatus (GetDataBrowserSelectionAnchor)(ControlRef browser, DataBrowserItemID *first, DataBrowserItemID *last) { return unimplemented; }
-OSStatus (GetDataBrowserSelectionFlags)(ControlRef browser, DataBrowserSelectionFlags *selectionFlags) { return unimplemented; }
-OSStatus (GetDataBrowserSortOrder)(ControlRef browser, DataBrowserSortOrder *order) { return unimplemented; }
-OSStatus (GetDataBrowserSortProperty)(ControlRef browser, DataBrowserPropertyID *property) { return unimplemented; }
-OSStatus (GetDataBrowserTableViewColumnCount)(ControlRef browser, UInt32 *numColumns) { return unimplemented; }
-OSStatus (GetDataBrowserTableViewColumnPosition)(ControlRef browser, DataBrowserTableViewColumnID column, DataBrowserTableViewColumnIndex *position) { return unimplemented; }
-OSStatus (GetDataBrowserTableViewColumnProperty)(ControlRef browser, DataBrowserTableViewColumnIndex column, DataBrowserTableViewColumnID *property) { return unimplemented; }
-OSStatus (GetDataBrowserTableViewColumnWidth)(ControlRef browser, UInt16 *width) { return unimplemented; }
-OSStatus (GetDataBrowserTableViewGeometry)(ControlRef browser, Boolean *variableWidthColumns, Boolean *variableHeightRows) { return unimplemented; }
-OSStatus (GetDataBrowserTableViewHiliteStyle)(ControlRef browser, DataBrowserTableViewHiliteStyle *hiliteStyle) { return unimplemented; }
-OSStatus (GetDataBrowserTableViewItemID)(ControlRef browser, DataBrowserTableViewRowIndex row, DataBrowserItemID *item) { return unimplemented; }
-OSStatus (GetDataBrowserTableViewItemRow)(ControlRef browser, DataBrowserItemID item, DataBrowserTableViewRowIndex *row) { return unimplemented; }
-OSStatus (GetDataBrowserTableViewItemRowHeight)(ControlRef browser, DataBrowserItemID item, UInt16 *height) { return unimplemented; }
-OSStatus (GetDataBrowserTableViewNamedColumnWidth)(ControlRef browser, DataBrowserTableViewColumnID column, UInt16 *width) { return unimplemented; }
-OSStatus (GetDataBrowserTableViewRowHeight)(ControlRef browser, UInt16 *height) { return unimplemented; }
-OSStatus (GetDataBrowserTarget)(ControlRef browser, DataBrowserItemID *target) { return unimplemented; }
-OSStatus (GetDataBrowserUserState)(ControlRef browser, CFDictionaryRef *stateInfo) { return unimplemented; }
-OSStatus (GetDataBrowserViewStyle)(ControlRef browser, DataBrowserViewStyle *style) { return unimplemented; }
 TEHandle (GetDialogTextEditHandle)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
 OSErr (GetDocumentKindString)(short docVRefNum, OSType docType, OSType docCreator, Str63 kindString) { return unimplemented; }
 OSStatus (GetDragPasteboard)(DragRef inDrag, PasteboardRef *outPasteboard) { return unimplemented; }
@@ -208,79 +142,27 @@ OSStatus (HIWindowTrackProxyDrag)(WindowRef inWindow, EventRef inEvent, DragRef 
 OSStatus (HMGetHelpMenu)(MenuRef *outHelpMenu, MenuItemIndex *outFirstCustomItemIndex) { return unimplemented; }
 OSStatus (HMSetDialogHelpFromBalloonRsrc)(DialogRef inDialog, SInt16 inHdlgRsrcID, SInt16 inItemStart) { return unimplemented; }
 OSStatus (HMSetMenuHelpFromBalloonRsrc)(MenuRef inMenu, SInt16 inHmnuRsrcID) { return unimplemented; }
-OSStatus (InitDataBrowserCallbacks)(DataBrowserCallbacks *callbacks) { return unimplemented; }
-OSStatus (InitDataBrowserCustomCallbacks)(DataBrowserCustomCallbacks *callbacks) { return unimplemented; }
 ComponentResult (InputModePaletteItemHit)(ComponentInstance inInstance, UInt32 inItemID, UInt32 inItemState) { HIToolboxPlaceholder(__func__); }
 OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box) { return unimplemented; }
-Boolean (IsDataBrowserItemSelected)(ControlRef browser, DataBrowserItemID item) { HIToolboxPlaceholder(__func__); }
 Boolean (IsTSMTEDialog)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
 Boolean (IsWindowPathSelectEvent)(WindowRef window, EventRef inEvent) { HIToolboxPlaceholder(__func__); }
 OSStatus (IterateThemes)(ThemeIteratorUPP inProc, PRefCon inUserData) { return unimplemented; }
 void (KeyScript)(short code) { HIToolboxPlaceholder(__func__); }
-OSStatus (MoveDataBrowserSelectionAnchor)(ControlRef browser, DataBrowserSelectionAnchorDirection direction, Boolean extendSelection) { return unimplemented; }
 OSErr (NMInstall)(NMRecPtr nmReqPtr) { return unimplemented; }
 OSErr (NMRemove)(NMRecPtr nmReqPtr) { return unimplemented; }
 OSStatus (NewDragWithPasteboard)(PasteboardRef inPasteboard, DragRef *outDrag) { return unimplemented; }
 DialogRef (NewFeaturesDialog)(void *inStorage, const Rect *inBoundsRect, ConstStr255Param inTitle, Boolean inIsVisible, SInt16 inProcID, WindowRef inBehind, Boolean inGoAwayFlag, SRefCon inRefCon, Handle inItemListHandle, UInt32 inFlags) { HIToolboxPlaceholder(__func__); }
-OSStatus (OpenDataBrowserContainer)(ControlRef browser, DataBrowserItemID container) { return unimplemented; }
 OSStatus (OverlayApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
 OSStatus (PlayThemeSound)(ThemeSoundKind kind) { return unimplemented; }
 OSStatus (RegisterToolboxObjectClass)(CFStringRef inClassID, ToolboxObjectClassRef inBaseClass, ItemCount inNumEvents, const EventTypeSpec *inEventList, EventHandlerUPP inEventHandler, void *inEventHandlerData, ToolboxObjectClassRef *outClassRef) { return unimplemented; }
 OSStatus (ReleaseQDContextForCollapsedWindowDockTile)(WindowRef inWindow, CGrafPtr inContext) { return unimplemented; }
-OSStatus (RemoveDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty) { return unimplemented; }
-OSStatus (RemoveDataBrowserTableViewColumn)(ControlRef browser, DataBrowserTableViewColumnID column) { return unimplemented; }
 OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData) { return unimplemented; }
 OSStatus (RestoreApplicationDockTileImage)(void) { return unimplemented; }
-OSStatus (RevealDataBrowserItem)(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID propertyID, DataBrowserRevealOptions options) { return unimplemented; }
 OSStatus (ScrollMenuImage)(MenuRef inMenu, const Rect *inScrollRect, int inHScroll, int inVScroll, CGContextRef inContext) { return unimplemented; }
 OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc) { return unimplemented; }
 OSStatus (SendTextInputEvent)(EventRef inEvent) { return unimplemented; }
 OSStatus (SetApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
 OSStatus (SetApplicationDockTileMenu)(MenuRef inMenu) { return unimplemented; }
-OSStatus (SetDataBrowserActiveItems)(ControlRef browser, Boolean active) { return unimplemented; }
-OSStatus (SetDataBrowserCallbacks)(ControlRef browser, const DataBrowserCallbacks *callbacks) { return unimplemented; }
-OSStatus (SetDataBrowserColumnViewDisplayType)(ControlRef browser, DataBrowserPropertyType propertyType) { return unimplemented; }
-OSStatus (SetDataBrowserColumnViewPath)(ControlRef browser, UInt32 length, const DataBrowserItemID *path) { return unimplemented; }
-OSStatus (SetDataBrowserCustomCallbacks)(ControlRef browser, const DataBrowserCustomCallbacks *callbacks) { return unimplemented; }
-OSStatus (SetDataBrowserEditItem)(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID property) { return unimplemented; }
-OSStatus (SetDataBrowserEditText)(ControlRef browser, CFStringRef text) { return unimplemented; }
-OSStatus (SetDataBrowserHasScrollBars)(ControlRef browser, Boolean horiz, Boolean vert) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataBooleanValue)(DataBrowserItemDataRef itemData, Boolean theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataButtonValue)(DataBrowserItemDataRef itemData, ThemeButtonValue theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataDateTime)(DataBrowserItemDataRef itemData, SInt32 theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataDrawState)(DataBrowserItemDataRef itemData, ThemeDrawState theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataIcon)(DataBrowserItemDataRef itemData, IconRef theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataIconTransform)(DataBrowserItemDataRef itemData, IconTransformType theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataItemID)(DataBrowserItemDataRef itemData, DataBrowserItemID theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataLongDateTime)(DataBrowserItemDataRef itemData, const LongDateTime *theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataMaximum)(DataBrowserItemDataRef itemData, SInt32 theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataMenuRef)(DataBrowserItemDataRef itemData, MenuRef theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataMinimum)(DataBrowserItemDataRef itemData, SInt32 theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataRGBColor)(DataBrowserItemDataRef itemData, const RGBColor *theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataText)(DataBrowserItemDataRef itemData, CFStringRef theData) { return unimplemented; }
-OSStatus (SetDataBrowserItemDataValue)(DataBrowserItemDataRef itemData, SInt32 theData) { return unimplemented; }
-OSStatus (SetDataBrowserListViewDisclosureColumn)(ControlRef browser, DataBrowserTableViewColumnID column, Boolean expandableRows) { return unimplemented; }
-OSStatus (SetDataBrowserListViewHeaderBtnHeight)(ControlRef browser, UInt16 height) { return unimplemented; }
-OSStatus (SetDataBrowserListViewHeaderDesc)(ControlRef browser, DataBrowserTableViewColumnID column, DataBrowserListViewHeaderDesc *desc) { return unimplemented; }
-OSStatus (SetDataBrowserListViewUsePlainBackground)(ControlRef browser, Boolean usePlainBackground) { return unimplemented; }
-OSStatus (SetDataBrowserPropertyFlags)(ControlRef browser, DataBrowserPropertyID property, DataBrowserPropertyFlags flags) { return unimplemented; }
-OSStatus (SetDataBrowserScrollBarInset)(ControlRef browser, Rect *insetRect) { return unimplemented; }
-OSStatus (SetDataBrowserScrollPosition)(ControlRef browser, UInt32 top, UInt32 left) { return unimplemented; }
-OSStatus (SetDataBrowserSelectedItems)(ControlRef browser, ItemCount numItems, const DataBrowserItemID *items, DataBrowserSetOption operation) { return unimplemented; }
-OSStatus (SetDataBrowserSelectionFlags)(ControlRef browser, DataBrowserSelectionFlags selectionFlags) { return unimplemented; }
-OSStatus (SetDataBrowserSortOrder)(ControlRef browser, DataBrowserSortOrder order) { return unimplemented; }
-OSStatus (SetDataBrowserSortProperty)(ControlRef browser, DataBrowserPropertyID property) { return unimplemented; }
-OSStatus (SetDataBrowserTableViewColumnPosition)(ControlRef browser, DataBrowserTableViewColumnID column, DataBrowserTableViewColumnIndex position) { return unimplemented; }
-OSStatus (SetDataBrowserTableViewColumnWidth)(ControlRef browser, UInt16 width) { return unimplemented; }
-OSStatus (SetDataBrowserTableViewGeometry)(ControlRef browser, Boolean variableWidthColumns, Boolean variableHeightRows) { return unimplemented; }
-OSStatus (SetDataBrowserTableViewHiliteStyle)(ControlRef browser, DataBrowserTableViewHiliteStyle hiliteStyle) { return unimplemented; }
-OSStatus (SetDataBrowserTableViewItemRow)(ControlRef browser, DataBrowserItemID item, DataBrowserTableViewRowIndex row) { return unimplemented; }
-OSStatus (SetDataBrowserTableViewItemRowHeight)(ControlRef browser, DataBrowserItemID item, UInt16 height) { return unimplemented; }
-OSStatus (SetDataBrowserTableViewNamedColumnWidth)(ControlRef browser, DataBrowserTableViewColumnID column, UInt16 width) { return unimplemented; }
-OSStatus (SetDataBrowserTableViewRowHeight)(ControlRef browser, UInt16 height) { return unimplemented; }
-OSStatus (SetDataBrowserTarget)(ControlRef browser, DataBrowserItemID target) { return unimplemented; }
-OSStatus (SetDataBrowserUserState)(ControlRef browser, CFDictionaryRef stateInfo) { return unimplemented; }
-OSStatus (SetDataBrowserViewStyle)(ControlRef browser, DataBrowserViewStyle style) { return unimplemented; }
 void (SetDialogFont)(SInt16 fontNum) { HIToolboxPlaceholder(__func__); }
 OSErr (SetDropLocation)(DragRef theDrag, const AEDesc *dropLocation) { return unimplemented; }
 void (SetMCEntries)(short numEntries, MCTablePtr menuCEntries) { HIToolboxPlaceholder(__func__); }
@@ -293,7 +175,6 @@ void (SetTSMTEDialogTSMTERecHandle)(DialogRef dialog, TSMTERecHandle tsmteRecHan
 OSStatus (SetTheme)(Collection ioCollection) { return unimplemented; }
 OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement) { return unimplemented; }
 OSStatus (SetWindowDockTileMenu)(WindowRef inWindow, MenuRef inMenu) { return unimplemented; }
-OSStatus (SortDataBrowserContainer)(ControlRef browser, DataBrowserItemID container, Boolean sortChildren) { return unimplemented; }
 OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collection) { return unimplemented; }
 Boolean (TXNCanRedoAction)(TXNObject iTXNObject, CFStringRef *oActionName) { HIToolboxPlaceholder(__func__); }
 Boolean (TXNCanUndoAction)(TXNObject iTXNObject, CFStringRef *oActionName) { HIToolboxPlaceholder(__func__); }
@@ -333,7 +214,6 @@ short (TypeSelectFindItem)(const TypeSelectRecord *tsr, short listSize, TSCode s
 Boolean (TypeSelectNewKey)(const EventRecord *theEvent, TypeSelectRecord *tsr) { HIToolboxPlaceholder(__func__); }
 OSStatus (UnregisterToolboxObjectClass)(ToolboxObjectClassRef inClassRef) { return unimplemented; }
 OSStatus (UpdateCollapsedWindowDockTile)(WindowRef inWindow) { return unimplemented; }
-OSStatus (UpdateDataBrowserItems)(ControlRef browser, DataBrowserItemID container, ItemCount numItems, const DataBrowserItemID *items, DataBrowserPropertyID preSortProperty, DataBrowserPropertyID propertyID) { return unimplemented; }
 OSStatus (UpdateStandardFontMenu)(MenuRef menu, ItemCount *outHierMenuCount) { return unimplemented; }
 OSErr (UpdateTranslationProgress)(TranslationRefNum refNum, short percentDone, Boolean *canceled) { return unimplemented; }
 OSStatus (WindowPathSelect)(WindowRef window, MenuRef menu, SInt32 *outMenuResult) { return unimplemented; }

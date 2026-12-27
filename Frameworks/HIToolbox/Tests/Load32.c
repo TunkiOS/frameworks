@@ -531,6 +531,57 @@ static OSStatus SendWindowCommand(WindowRef window, UInt32 command) {
     ReleaseEvent(event);
     return status;
 }
+// A data browser's program: items under 10 are containers, 2 holds 21 and 22,
+// and column 'name' shows each item's number.
+static int browserAdded, browserRemoved, browserSelected, browserOpened, browserEdited;
+static char browserEdit[32];
+static OSStatus BrowserData(ControlRef browser, DataBrowserItemID item, DataBrowserPropertyID property, DataBrowserItemDataRef data, Boolean change) {
+    char name[32];
+    CFStringRef text = NULL;
+    DataBrowserPropertyID asked = 0;
+    (void)browser;
+    switch (property) {
+    case kDataBrowserItemIsContainerProperty: return SetDataBrowserItemDataBooleanValue(data, item < 10);
+    case kDataBrowserItemIsEditableProperty:
+        GetDataBrowserItemDataProperty(data, &asked);
+        return SetDataBrowserItemDataBooleanValue(data, asked == 'name');
+    case kDataBrowserItemParentContainerProperty: return SetDataBrowserItemDataItemID(data, item / 10);
+    case 'name':
+        if (change) {
+            GetDataBrowserItemDataText(data, &text);
+            if (text) {
+                CFStringGetCString(text, browserEdit, sizeof browserEdit, kCFStringEncodingUTF8);
+                CFRelease(text);
+            }
+            return 0;
+        }
+        sprintf(name, "Item %d", (int)item);
+        text = CFStringCreateWithCString(NULL, name, kCFStringEncodingUTF8);
+        SetDataBrowserItemDataText(data, text);
+        CFRelease(text);
+        return 0;
+    }
+    return errDataBrowserPropertyNotSupported;
+}
+static Boolean BrowserCompare(ControlRef browser, DataBrowserItemID one, DataBrowserItemID other, DataBrowserPropertyID property) {
+    (void)browser; (void)property;
+    return one < other;
+}
+static void BrowserNotice(ControlRef browser, DataBrowserItemID item, DataBrowserItemNotification notice, DataBrowserItemDataRef data) {
+    static const DataBrowserItemID inside[] = { 21, 22 };
+    (void)data;
+    switch (notice) {
+    case kDataBrowserItemAdded: browserAdded++; break;
+    case kDataBrowserItemRemoved: browserRemoved++; break;
+    case kDataBrowserItemSelected: browserSelected++; break;
+    case kDataBrowserEditStopped: browserEdited++; break;
+    case kDataBrowserContainerOpened:
+        browserOpened++;
+        if (item == 2) AddDataBrowserItems(browser, item, 2, inside, kDataBrowserItemNoProperty);
+        break;
+    }
+}
+static void BrowserSum(DataBrowserItemID item, DataBrowserItemState state, void *sum) { (void)state; *(unsigned long *)sum += item; }
 static void PaneIdle(ControlRef control) { (void)control; paneIdles++; }
 static void PaneActivate(ControlRef control, Boolean activating) {
     // The control hasn't changed yet.
@@ -5283,6 +5334,161 @@ int main(int argc, char **argv) {
             failures++;
         }
         DisposeWindow(barWindow);
+    }
+    // A data browser: its callbacks, items, columns, selection and editing.
+    {
+        Rect browserContent = { 60, 60, 260, 360 }, browserBounds = { 10, 10, 150, 227 }, partBounds = { 0, 0, 0, 0 };
+        WindowRef browserWindow = NULL;
+        ControlRef browser = NULL;
+        DataBrowserCallbacks callbacks, readBack;
+        DataBrowserListViewColumnDesc column;
+        DataBrowserListViewHeaderDesc header;
+        DataBrowserItemID top[] = { 3, 2, 1 }, first = 0, last = 0, editItem = 0;
+        DataBrowserPropertyID editProperty = 0;
+        ItemCount all = 0, chosen = 0;
+        unsigned long sum = 0;
+        DataBrowserItemState itemState = 0;
+        UInt16 width = 0;
+        CFStringRef editText = NULL;
+        CFDictionaryRef arranged = NULL;
+        Boolean standardGap = false;
+        CGFloat gap = 0;
+        ControlKind browserKind = { 0, 0 };
+        Handle found = NewHandle(0);
+        CreateNewWindow(kDocumentWindowClass, 0, &browserContent, &browserWindow);
+        OSStatus made = CreateDataBrowserControl(browserWindow, &browserBounds, kDataBrowserListView, &browser);
+        GetControlKind(browser, &browserKind);
+        if (made != noError || browserKind.kind != kControlKindDataBrowser
+            || CreateDataBrowserControl(browserWindow, &browserBounds, 'none', &browser) != parameterError) {
+            printf("CreateDataBrowserControl: %d, kind %x\n", (int)made, (unsigned)browserKind.kind);
+            failures++;
+        }
+
+        callbacks.version = kDataBrowserLatestCallbacks;
+        readBack.version = kDataBrowserLatestCallbacks;
+        OSStatus cleared = InitDataBrowserCallbacks(&callbacks);
+        callbacks.u.v1.itemDataCallback = BrowserData;
+        callbacks.u.v1.itemCompareCallback = BrowserCompare;
+        callbacks.u.v1.itemNotificationCallback = (DataBrowserItemNotificationUPP)BrowserNotice;
+        OSStatus connected = SetDataBrowserCallbacks(browser, &callbacks);
+        GetDataBrowserCallbacks(browser, &readBack);
+        if (cleared != noError || connected != noError || readBack.u.v1.itemCompareCallback != BrowserCompare
+            || readBack.u.v1.selectContextualMenuCallback != NULL) {
+            printf("SetDataBrowserCallbacks: %d, %d\n", (int)cleared, (int)connected);
+            failures++;
+        }
+
+        memset(&column, 0, sizeof column);
+        column.propertyDesc.propertyID = 'name';
+        column.propertyDesc.propertyType = kDataBrowserTextType;
+        column.propertyDesc.propertyFlags = kDataBrowserListViewDefaultColumnFlags | kDataBrowserPropertyIsEditable;
+        column.headerBtnDesc.version = kDataBrowserListViewLatestHeaderDesc;
+        column.headerBtnDesc.minimumWidth = 50;
+        column.headerBtnDesc.maximumWidth = 120;
+        column.headerBtnDesc.titleString = CFSTR("Name");
+        column.headerBtnDesc.initialOrder = kDataBrowserOrderIncreasing;
+        OSStatus addedColumn = AddDataBrowserListViewColumn(browser, &column, kDataBrowserListViewAppendColumn);
+        SetDataBrowserTableViewNamedColumnWidth(browser, 'name', 500);
+        GetDataBrowserTableViewNamedColumnWidth(browser, 'name', &width);
+        memset(&header, 0, sizeof header);
+        OSStatus described = GetDataBrowserListViewHeaderDesc(browser, 'name', &header);
+        if (sizeof column != 58 || addedColumn != noError || width != 120 || described != noError || header.minimumWidth != 50
+            || header.titleString == NULL || CFStringCompare(header.titleString, CFSTR("Name"), 0) != 0
+            || header.initialOrder != kDataBrowserOrderIncreasing
+            || GetDataBrowserListViewHeaderDesc(browser, 'none', &header) != errDataBrowserPropertyNotFound) {
+            printf("AddDataBrowserListViewColumn: %d, %d; %d wide; %d bytes\n", (int)addedColumn, (int)described, width, (int)sizeof column);
+            failures++;
+        }
+
+        OSStatus added = AddDataBrowserItems(browser, kDataBrowserNoItem, 3, top, kDataBrowserItemNoProperty);
+        SetDataBrowserSortProperty(browser, 'name');
+        OSStatus openedIt = OpenDataBrowserContainer(browser, 2);
+        GetDataBrowserItemCount(browser, kDataBrowserNoItem, true, kDataBrowserItemAnyState, &all);
+        OSStatus listed = GetDataBrowserItems(browser, kDataBrowserNoItem, true, kDataBrowserItemAnyState, found);
+        ForEachDataBrowserItem(browser, kDataBrowserNoItem, false, kDataBrowserItemAnyState, BrowserSum, &sum);
+        DataBrowserItemID *listing = (DataBrowserItemID *)*found;
+        if (added != noError || openedIt != noError || browserAdded != 5 || browserOpened != 1 || all != 5 || listed != noError || sum != 6
+            || GetHandleSize(found) != 20 || listing[0] != 1 || listing[1] != 2 || listing[2] != 21 || listing[3] != 22 || listing[4] != 3) {
+            printf("AddDataBrowserItems: %d, %d; %d added, %d opened, %d there\n", (int)added, (int)openedIt, browserAdded, browserOpened, (int)all);
+            failures++;
+        }
+
+        DataBrowserItemID chosenItems[] = { 22, 1 };
+        OSStatus selecting = SetDataBrowserSelectedItems(browser, 2, chosenItems, kDataBrowserItemsAssign);
+        GetDataBrowserSelectionAnchor(browser, &first, &last);
+        GetDataBrowserItemCount(browser, kDataBrowserNoItem, true, kDataBrowserItemIsSelected, &chosen);
+        GetDataBrowserItemState(browser, 2, &itemState);
+        if (selecting != noError || browserSelected != 2 || first != 1 || last != 22 || chosen != 2 || !IsDataBrowserItemSelected(browser, 22)
+            || itemState != kDataBrowserContainerIsOpen
+            || SetDataBrowserSelectedItems(browser, 1, &sum, kDataBrowserItemsAdd) != errDataBrowserItemNotFound) {
+            printf("SetDataBrowserSelectedItems: %d; %d told, %d to %d, %d chosen, state %d\n", (int)selecting, browserSelected,
+                   (int)first, (int)last, (int)chosen, (int)itemState);
+            failures++;
+        }
+
+        // Below the frame and the header, in the window's content.
+        OSStatus placed = GetDataBrowserItemPartBounds(browser, 2, 'name', kDataBrowserPropertyEnclosingPart, &partBounds);
+        if (placed != noError || partBounds.top != 50 || partBounds.left != 11 || partBounds.bottom != 72 || partBounds.right != 131) {
+            printf("GetDataBrowserItemPartBounds: %d; %d, %d, %d, %d\n", (int)placed, partBounds.top, partBounds.left, partBounds.bottom,
+                   partBounds.right);
+            failures++;
+        }
+
+        DataBrowserSetMetric(browser, kDataBrowserMetricIconAndTextGap, false, 7);
+        OSStatus measured = DataBrowserGetMetric(browser, kDataBrowserMetricIconAndTextGap, &standardGap, &gap);
+        if (measured != noError || standardGap || gap != 7 || DataBrowserSetMetric(browser, 9, false, 1) != parameterError) {
+            printf("DataBrowserSetMetric: %d, %d\n", (int)measured, (int)gap);
+            failures++;
+        }
+
+        OSStatus editing = SetDataBrowserEditItem(browser, 21, 'name');
+        GetDataBrowserEditItem(browser, &editItem, &editProperty);
+        CopyDataBrowserEditText(browser, &editText);
+        Boolean canCut = EnableDataBrowserEditCommand(browser, kDataBrowserEditMsgCut);
+        OSStatus cut = ExecuteDataBrowserEditCommand(browser, kDataBrowserEditMsgCut);
+        ExecuteDataBrowserEditCommand(browser, kDataBrowserEditMsgPaste);
+        ExecuteDataBrowserEditCommand(browser, kDataBrowserEditMsgPaste);
+        SetDataBrowserEditItem(browser, kDataBrowserNoItem, kDataBrowserItemNoProperty);
+        if (editing != noError || editItem != 21 || editProperty != 'name' || editText == NULL
+            || CFStringCompare(editText, CFSTR("Item 21"), 0) != 0 || !canCut || cut != noError || browserEdited != 1
+            || strcmp(browserEdit, "Item 21Item 21") != 0 || EnableDataBrowserEditCommand(browser, kDataBrowserEditMsgPaste)) {
+            printf("SetDataBrowserEditItem: %d; item %d, \"%s\"\n", (int)editing, (int)editItem, browserEdit);
+            failures++;
+        }
+
+        SetDataBrowserTableViewNamedColumnWidth(browser, 'name', 77);
+        OSStatus keptState = GetDataBrowserUserState(browser, &arranged);
+        SetDataBrowserTableViewNamedColumnWidth(browser, 'name', 60);
+        OSStatus restored = SetDataBrowserUserState(browser, arranged);
+        GetDataBrowserTableViewNamedColumnWidth(browser, 'name', &width);
+        if (keptState != noError || restored != noError || width != 77) {
+            printf("SetDataBrowserUserState: %d, %d; %d wide\n", (int)keptState, (int)restored, width);
+            failures++;
+        }
+
+        CloseDataBrowserContainer(browser, 2);
+        OSStatus removedAll = RemoveDataBrowserItems(browser, kDataBrowserNoItem, 0, NULL, kDataBrowserItemNoProperty);
+        GetDataBrowserItemCount(browser, kDataBrowserNoItem, true, kDataBrowserItemAnyState, &all);
+        if (removedAll != noError || browserRemoved != 5 || all != 0) {
+            printf("RemoveDataBrowserItems: %d; %d told, %d left\n", (int)removedAll, browserRemoved, (int)all);
+            failures++;
+        }
+
+        UInt32 pathLength = 0;
+        SetDataBrowserViewStyle(browser, kDataBrowserColumnView);
+        OSStatus shown = SetDataBrowserTarget(browser, 2);
+        GetDataBrowserColumnViewPathLength(browser, &pathLength);
+        OSStatus pathed = GetDataBrowserColumnViewPath(browser, found);
+        if (shown != noError || pathLength != 1 || pathed != noError || GetHandleSize(found) != 4 || *(DataBrowserItemID *)*found != 2
+            || GetDataBrowserTarget(browser, &first) != noError || first != 2) {
+            printf("SetDataBrowserTarget: %d, %d; %d shown, target %d\n", (int)shown, (int)pathed, (int)pathLength, (int)first);
+            failures++;
+        }
+        if (header.titleString) CFRelease(header.titleString);
+        if (editText) CFRelease(editText);
+        if (arranged) CFRelease(arranged);
+        DisposeHandle(found);
+        DisposeWindow(browserWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
