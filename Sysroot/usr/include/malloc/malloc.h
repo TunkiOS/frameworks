@@ -5,11 +5,10 @@
 #define _SYSROOT_MALLOC_MALLOC_H
 
 #include <_darwin/types.h>
+#include <mach/mach_types.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
-
-typedef uintptr_t vm_size_t;
 
 /* A zone, whose own functions and state are not declared here. */
 typedef struct _malloc_zone_t malloc_zone_t;
