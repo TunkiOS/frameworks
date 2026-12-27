@@ -271,4 +271,7 @@ public final class MemoryManager {
 
     /// Sets MemError for a call that only reports success.
     public func succeed() { lastError = 0 }
+
+    /// Makes a program's own code the last result.
+    public func setLastError(_ code: Int16) { lastError = code }
 }

@@ -11,13 +11,13 @@ private func machineNumber(_ name: String) -> Int {
 private let table: Locked<GestaltTable> = {
     let version = ProcessInfo.processInfo.operatingSystemVersion
     #if arch(arm64)
-    let isARM = true
+    let processor = GestaltTable.Processor.arm
     #else
-    let isARM = false
+    let processor = GestaltTable.Processor.intel
     #endif
     return Locked(GestaltTable(machine: .init(
         version: (version.majorVersion, version.minorVersion, version.patchVersion), memory: ProcessInfo.processInfo.physicalMemory,
-        pageSize: Int(getpagesize()), cacheLine: machineNumber("hw.cachelinesize"), processors: machineNumber("hw.logicalcpu"), isARM: isARM)))
+        pageSize: Int(getpagesize()), cacheLine: machineNumber("hw.cachelinesize"), processors: machineNumber("hw.logicalcpu"), processor: processor)))
 }()
 
 /// The answer for a selector. There is 0 for one that has none, with gestaltUndefSelectorErr.

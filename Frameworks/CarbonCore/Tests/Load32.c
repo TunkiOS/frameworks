@@ -4,6 +4,7 @@
 // beside it, which the test writes first, as a bundle's resource map is
 // found.
 #include <dlfcn.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,7 +45,18 @@ static int16_t countBytes(int32_t size, void *data, void *refCon) {
     return refCon == &flattenedLength ? 0 : -1;
 }
 
+static const char *volatile lastChecked = "nothing";
+
+// Says how far the test got when the library stops it.
+static void stopped(int number) {
+    char text[256];
+    int length = snprintf(text, sizeof text, "FAIL: signal %d after \"%s\"\n", number, lastChecked);
+    if (length > 0) (void)!write(STDERR_FILENO, text, length);
+    _exit(3);
+}
+
 static void expect(int ok, const char *what) {
+    lastChecked = what;
     if (!ok) {
         printf("FAIL: %s\n", what);
         failures++;
@@ -589,6 +601,131 @@ static void testAliases(void *core) {
     expect(rmdir(folder) == 0, "nothing else is left in the folder");
 }
 
+// A 64-bit number as two words, in the processor's order.
+typedef struct {
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    uint32_t hi, lo;
+#else
+    uint32_t lo, hi;
+#endif
+} Wide;
+
+// Arithmetic, bits, atomic operations and strings with a length byte.
+static void testArithmetic(void *core) {
+    int64_t (*multiply)(int64_t, int64_t) = dlsym(core, "S64Multiply"), (*divide)(int64_t, int64_t, int64_t *) = dlsym(core, "S64Divide");
+    int64_t (*shift)(int64_t, uint32_t) = dlsym(core, "S64ShiftRight");
+    uint64_t (*set)(int32_t) = dlsym(core, "U64Set"), (*swap)(uint64_t) = dlsym(core, "Endian64_Swap");
+    int32_t (*compare)(uint64_t, uint64_t) = dlsym(core, "U64Compare"), (*fixMul)(int32_t, int32_t) = dlsym(core, "FixMul");
+    unsigned char (*bitTst)(const void *, long) = dlsym(core, "BitTst");
+    long (*bitShift)(long, int16_t) = dlsym(core, "BitShift"), (*toLong)(const void *) = dlsym(core, "dec2l");
+    Wide *(*wideMultiply)(int32_t, int32_t, Wide *) = dlsym(core, "WideMultiply");
+    int32_t (*addAtomic)(int32_t, int32_t *) = dlsym(core, "AddAtomic");
+    int8_t (*addAtomic8)(int32_t, int8_t *) = dlsym(core, "AddAtomic8");
+    unsigned char (*swapIf)(uint32_t, uint32_t, uint32_t *) = dlsym(core, "CompareAndSwap"), (*testAndSet)(uint32_t, uint8_t *) = dlsym(core, "TestAndSet");
+    double (*toDouble)(const void *) = dlsym(core, "dec2num"), (*fromExtended)(const void *) = dlsym(core, "x80tod");
+    unsigned char *(*append)(unsigned char *, const unsigned char *) = dlsym(core, "PLstrcat");
+    int found = multiply && divide && shift && set && swap && compare && fixMul && bitTst && bitShift && toLong && wideMultiply && addAtomic && addAtomic8
+        && swapIf && testAndSet && toDouble && fromExtended && append;
+    expect(found, "the functions for arithmetic are found");
+    if (!found) return;
+
+    int64_t rest = 0;
+    expect(multiply(-3000000000LL, 3) == -9000000000LL && divide(-9000000001LL, 2, &rest) == -4500000000LL && rest == -1, "S64Multiply and S64Divide");
+    expect(divide(5, 0, &rest) == 0 && rest == 0 && divide(INT64_MIN, -1, NULL) == INT64_MIN, "divisions without an answer");
+    expect(shift(-256, 4) == -16 && set(-2) == 0xFFFFFFFFFFFFFFFEull && swap(0x0102030405060708ull) == 0x0807060504030201ull, "S64ShiftRight, U64Set and Endian64_Swap");
+    expect(compare(1ull << 40, 5) == 1 && compare(5, 1ull << 40) == -1, "U64Compare");
+    expect(fixMul(0x18000, 0x20000) == 0x30000, "FixMul");
+    Wide wide;
+    expect(wideMultiply(0x10000, 0x30000, &wide) == &wide && wide.hi == 3 && wide.lo == 0, "WideMultiply");
+    unsigned char bits[2] = { 0x01, 0x80 };
+    expect(bitTst(bits, 7) == 1 && bitTst(bits, 8) == 1 && bitTst(bits, 9) == 0 && bitShift(3, 4) == 48 && bitShift(48, -4) == 3, "BitTst and BitShift");
+    int32_t number = 5;
+    int8_t small[4] = { 1, 127, 3, 4 };
+    expect(addAtomic(3, &number) == 5 && number == 8 && addAtomic8(1, small + 1) == 127 && small[0] == 1 && small[1] == -128 && small[2] == 3, "AddAtomic");
+    uint32_t word = 7;
+    expect(swapIf(6, 9, &word) == 0 && word == 7 && swapIf(7, 9, &word) == 1 && word == 9, "CompareAndSwap");
+    expect(testAndSet(6, bits) == 0 && bits[0] == 0x03 && testAndSet(6, bits) == 1, "TestAndSet");
+    struct { char sign, unused; int16_t exponent; unsigned char length, digits[36], end; } decimal = { 0, 0, -1, 3, "125", 0 };
+    expect(toDouble(&decimal) == 12.5 && toLong(&decimal) == 12, "dec2num and dec2l");
+    unsigned char extended[10] = { 0x40, 0x00, 0xC0 };
+    expect(fromExtended(extended) == 3, "x80tod");
+    unsigned char text[16] = "\003abc";
+    expect(append(text, (const unsigned char *)"\002de") == text && memcmp(text, "\005abcde", 6) == 0, "PLstrcat");
+}
+
+static int16_t answerSelector(uint32_t selector, int32_t *response) {
+    *response = 42;
+    return 0;
+}
+
+static long lastParameter;
+static void deferred(long parameter) { lastParameter = parameter; }
+
+// Clocks, Gestalt, queues, low memory and what is left of heap zones.
+static void testSystem(void *core) {
+    Wide (*upTime)(void) = dlsym(core, "UpTime"), (*toNanoseconds)(Wide) = dlsym(core, "AbsoluteToNanoseconds");
+    Wide (*later)(int32_t, Wide) = dlsym(core, "AddDurationToAbsolute");
+    int32_t (*between)(Wide, Wide) = dlsym(core, "AbsoluteDeltaToDuration");
+    uint32_t (*ticks)(void) = dlsym(core, "TickCount");
+    void (*delay)(unsigned long, unsigned long *) = dlsym(core, "Delay"), (*microseconds)(Wide *) = dlsym(core, "Microseconds");
+    int16_t (*gestalt)(uint32_t, int32_t *) = dlsym(core, "Gestalt"), (*newGestalt)(uint32_t, const void *) = dlsym(core, "NewGestalt");
+    int16_t (*replaceGestalt)(uint32_t, const void *, void *) = dlsym(core, "ReplaceGestalt"), (*newValue)(uint32_t, int32_t) = dlsym(core, "NewGestaltValue");
+    void (*enqueue)(void *, void *) = dlsym(core, "Enqueue");
+    int16_t (*dequeue)(void *, void *) = dlsym(core, "Dequeue"), (*install)(void *) = dlsym(core, "DTInstall"), (*memError)(void) = dlsym(core, "MemError");
+    long (*freeMem)(void) = dlsym(core, "FreeMem");
+    void (*setMemErr)(int16_t) = dlsym(core, "LMSetMemErr"), (*setName)(const unsigned char *) = dlsym(core, "LMSetFinderName");
+    void (*moveData)(const void *, void *, long) = dlsym(core, "BlockMoveData"), (*executable)(void *, unsigned long) = dlsym(core, "MakeDataExecutable");
+    unsigned char *(*name)(void) = dlsym(core, "LMGetFinderName"), *(*program)(void) = dlsym(core, "LMGetCurApName");
+    int found = upTime && toNanoseconds && later && between && ticks && delay && microseconds && gestalt && newGestalt && replaceGestalt && newValue && enqueue
+        && dequeue && install && memError && freeMem && setMemErr && setName && moveData && executable && name && program;
+    expect(found, "the functions for the system are found");
+    if (!found) return;
+
+    Wide start = upTime(), next = later(-1500, start);
+    expect(toNanoseconds(start).lo == start.lo && toNanoseconds(start).hi == start.hi, "AbsoluteToNanoseconds");
+    expect(((uint64_t)next.hi << 32 | next.lo) - ((uint64_t)start.hi << 32 | start.lo) == 1500000 && between(next, start) == -1500 && between(start, next) == 0,
+           "times and durations");
+    uint32_t before = ticks();
+    unsigned long after = 0;
+    delay(3, &after);
+    Wide micro;
+    microseconds(&micro);
+    expect(after - before >= 3 && after - before < 600 && (micro.hi || micro.lo), "Delay");
+
+    int32_t answer = 0;
+    expect(gestalt(0x73797376, &answer) == 0 && answer == 0x1058, "Gestalt's 'sysv'");
+#if defined(__powerpc__)
+    expect(gestalt(0x73797361, &answer) == 0 && answer == 2, "Gestalt's 'sysa'");
+#else
+    expect(gestalt(0x73797361, &answer) == 0 && answer == 10, "Gestalt's 'sysa'");
+#endif
+    expect(gestalt(0x6D696E65, &answer) == -5551 && newGestalt(0x6D696E65, answerSelector) == 0 && gestalt(0x6D696E65, &answer) == 0 && answer == 42, "NewGestalt");
+    int16_t (*old)(uint32_t, int32_t *) = NULL;
+    expect(newValue(0x6D696E65, 1) == -5552 && replaceGestalt(0x73797376, answerSelector, &old) == 0 && gestalt(0x73797376, &answer) == 0 && answer == 42, "ReplaceGestalt");
+    expect(old && old(0x73797376, &answer) == 0 && answer == 0x1058 && replaceGestalt(0x73797376, old, NULL) == 0, "the function that was replaced");
+
+    unsigned char queue[10] = { 0 };
+    void *one[2] = { NULL }, *two[2] = { NULL }, *head = NULL;
+    enqueue(one, queue);
+    enqueue(two, queue);
+    memcpy(&head, queue + 2, sizeof head);
+    expect(head == one && one[0] == two && dequeue(one, queue) == 0 && dequeue(one, queue) == -1, "Enqueue and Dequeue");
+    struct { void *link; int16_t type, flags; void (*function)(long); long parameter, reserved; } task = { NULL, 0, 0, deferred, 9, 0 };
+    expect(install(&task) == 0 && lastParameter == 9, "DTInstall");
+
+    expect(freeMem() > 1 << 24, "FreeMem");
+    setMemErr(-108);
+    expect(memError() == -108, "LMSetMemErr");
+    setMemErr(0);
+    expect(memcmp(name(), "\006Finder", 7) == 0 && program()[0] > 0, "the names in low memory");
+    setName((const unsigned char *)"\021ABCDEFGHIJKLMNOPQ");
+    expect(memcmp(name(), "\017ABCDEFGHIJKLMNO", 16) == 0, "LMSetFinderName");
+    char bytes[8] = "abcdef";
+    moveData(bytes, bytes + 1, 5);
+    expect(memcmp(bytes, "aabcde", 6) == 0, "BlockMoveData");
+    executable(bytes, sizeof bytes);
+}
+
 static int writeResources(const char *path) {
     unsigned char file[256 + 9 + 64];
     memset(file, 0, sizeof file);
@@ -634,6 +771,10 @@ int main(int argc, char **argv) {
         fprintf(stderr, "usage: Load32 <libCarbonCore.so>\n");
         return 2;
     }
+    signal(SIGILL, stopped);
+    signal(SIGSEGV, stopped);
+    signal(SIGBUS, stopped);
+    signal(SIGABRT, stopped);
     char path[1024];
     snprintf(path, sizeof path, "%s.rsrc", argv[0]);
     expect(writeResources(path), "the program's resource file is written");
@@ -738,6 +879,8 @@ int main(int argc, char **argv) {
     testResourceFiles(core);
     testFolders(core);
     testAliases(core);
+    testArithmetic(core);
+    testSystem(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");

@@ -13,6 +13,19 @@ public struct GestaltTable: Sendable {
 
     public init() {}
 
+    /// A kind of processor, as Gestalt.h numbers it.
+    public struct Processor: Sendable {
+        public var architecture: Int32
+        public var type: UInt32
+        public var family: UInt32
+
+        /// An Intel one, which has the four characters 'ixxx' for its type whatever it is.
+        public static let intel = Processor(architecture: 10, type: code("ixxx"), family: code("ixxx"))
+        public static let arm = Processor(architecture: 20, type: code("ax64"), family: code("arm "))
+        /// A PowerPC G4, which runs every 32-bit program.
+        public static let powerPC = Processor(architecture: 2, type: 0x10C, family: 0x10C)
+    }
+
     /// The machine the standard answers tell of.
     public struct Machine: Sendable {
         public var version: (major: Int, minor: Int, fix: Int)
@@ -20,15 +33,15 @@ public struct GestaltTable: Sendable {
         public var pageSize: Int
         public var cacheLine: Int
         public var processors: Int
-        public var isARM: Bool
+        public var processor: Processor
 
-        public init(version: (major: Int, minor: Int, fix: Int), memory: UInt64, pageSize: Int, cacheLine: Int, processors: Int, isARM: Bool) {
+        public init(version: (major: Int, minor: Int, fix: Int), memory: UInt64, pageSize: Int, cacheLine: Int, processors: Int, processor: Processor) {
             self.version = version
             self.memory = memory
             self.pageSize = pageSize
             self.cacheLine = cacheLine
             self.processors = processors
-            self.isARM = isARM
+            self.processor = processor
         }
     }
 
@@ -50,9 +63,9 @@ public struct GestaltTable: Sendable {
         values[Self.code("pgsz")] = Int32(clamping: machine.pageSize)
         values[Self.code("csiz")] = Int32(clamping: machine.cacheLine)
         values[Self.code("cpus")] = Int32(clamping: machine.processors)
-        values[Self.code("sysa")] = machine.isARM ? 20 : 10
-        values[Self.code("cput")] = Int32(bitPattern: Self.code(machine.isARM ? "ax64" : "ixxx"))
-        values[Self.code("cpuf")] = Int32(bitPattern: Self.code(machine.isARM ? "arm " : "ixxx"))
+        values[Self.code("sysa")] = machine.processor.architecture
+        values[Self.code("cput")] = Int32(bitPattern: machine.processor.type)
+        values[Self.code("cpuf")] = Int32(bitPattern: machine.processor.family)
     }
 
     /// The system's version as 'sysv' has it: two decimal digits, and one each for the rest, which stop at 9.

@@ -13,6 +13,12 @@ import Testing
         #expect(DurationMath.subtract(3, 5) == 0)
     }
 
+    @Test func memory() {
+        #expect(MachineMemory.bytes(pages: 0x40_0000, pageSize: 4096) == 0x4_0000_0000)
+        #expect(MachineMemory.bytes(pages: -1, pageSize: 4096) == 0)
+        #expect(MachineMemory.bytes > 1 << 26)
+    }
+
     @Test func dates() {
         #expect(DateSeconds.time(3_061_152_000) == 0)
         #expect(UTCSeconds(0.5) == UTCSeconds(high: 0, low: 3_061_152_000, fraction: 32768))
@@ -26,8 +32,18 @@ import Testing
         #expect(BitNumber.shift(1, by: 33) == 2 && BitNumber.shift(-16, by: -2) == -4)
     }
 
+    @Test func processors() {
+        func table(_ processor: GestaltTable.Processor) -> GestaltTable {
+            GestaltTable(machine: .init(version: (10, 5, 8), memory: 1 << 30, pageSize: 4096, cacheLine: 64, processors: 1, processor: processor))
+        }
+        let power = table(.powerPC), intel = table(.intel), sysa = GestaltTable.code("sysa"), cput = GestaltTable.code("cput")
+        #expect(power[sysa] == 2 && power[cput] == 0x10C)
+        #expect(intel[sysa] == 10 && intel[cput] == 0x6978_7878)
+        #expect(power[GestaltTable.code("sysv")] == 0x1058)
+    }
+
     @Test func gestalt() {
-        var table = GestaltTable(machine: .init(version: (15, 2, 1), memory: 8 << 30, pageSize: 16384, cacheLine: 128, processors: 8, isARM: true))
+        var table = GestaltTable(machine: .init(version: (15, 2, 1), memory: 8 << 30, pageSize: 16384, cacheLine: 128, processors: 8, processor: .arm))
         #expect(table[0x7379_7331] == 15)  // 'sys1'
         check(table.add(1, 5) == 0 && table.add(1, 6) == GestaltStatus.duplicate && table[1] == 5)
         check(table.replace(1, 7) == 0 && table.remove(1) == 0 && table.remove(1) == GestaltStatus.undefined)

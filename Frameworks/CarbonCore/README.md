@@ -123,6 +123,12 @@ it under qemu.
   Linux gives a deleted file's inode to a new one, which an alias can then take for its target. An alias
   file is one with the Finder's flag and an `'alis'` resource, or a symbolic link. No volumes are
   mounted, and there are no servers or zones. `FSCopyAliasInfo` isn't written, since it gives a `CFString`.
+- **Utilities** (305 functions): Fixed, 64-bit and decimal arithmetic, bits, atomic operations and strings with a
+  length byte are the sources of the library for Apple platforms. The clock counts nanoseconds.
+  `Gestalt` answers as Mac OS X 10.5.8 on a PowerPC G4 or an Intel processor. Nothing reads the
+  low memory variables a program sets but the Memory Manager's result. The free memory is always
+  512 MB, and grow zone functions are kept and never called. A deferred task runs at once.
+  The functions of `long double` aren't written, since its form isn't the Mac's.
 - Not written yet: copying and moving files between volumes, the Desktop Manager, searching the
   catalog, locked ranges, and the rest of CarbonCore.
 

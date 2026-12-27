@@ -1,5 +1,9 @@
 import CarbonCorePrivate
+#if canImport(Darwin)
 import Darwin
+#else
+import Foundation
+#endif
 
 // PLStringFuncs.h: the C library's string functions, for strings with a length byte.
 
