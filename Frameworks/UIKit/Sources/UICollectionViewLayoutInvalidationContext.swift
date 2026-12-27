@@ -127,6 +127,14 @@ extension UICollectionViewUpdateItem {
 extension UICollectionViewTransitionLayout {
     @nonobjc final let transition: TransitionRecord
 
+    /// Raises: the layout goes from one to another, which `init` has not got.
+    /// QUIRK: NSInternalInconsistencyException; observed on Mac Catalyst 27.0, pinned by runMadeRaiseTests.
+    @objc override init() {
+        raiseForInit("UICollectionViewTransitionLayout", .internalInconsistencyException, use: "initWithCurrentLayout:nextLayout:")
+        transition = TransitionRecord(current: UICollectionViewLayout(), next: UICollectionViewLayout())
+        super.init()
+    }
+
     /// A layout between two.
     @objc(initWithCurrentLayout:nextLayout:) init(currentLayout: UICollectionViewLayout, nextLayout newLayout: UICollectionViewLayout) {
         transition = TransitionRecord(current: currentLayout, next: newLayout)
