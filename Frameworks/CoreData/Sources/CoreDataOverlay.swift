@@ -18,7 +18,7 @@ extension CoreData::NSManagedObject {
   }
 }
 @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-extension CoreData::NSManagedObject : Foundation::ObservableObject {
+extension CoreData::NSManagedObject : Combine::ObservableObject {
   /// The publisher that announces each change to the object's modeled properties, before it is made.
   nonisolated public var objectWillChange: Combine::ObservableObjectPublisher {
     get {
