@@ -11,6 +11,10 @@ import UIKitPrivate
 /// A text that takes part in drags.
 protocol DraggableText: UIView, UITextDraggable, UITextDroppable {
     var dragExtras: TextEditingExtras { get }
+    /// Whether a person may change how the text looks; dropped text then keeps its attributes.
+    var allowsEditingTextAttributes: Bool { get }
+    /// The attributes of text that comes without any.
+    var pasteAttributes: [NSAttributedString.Key: Any] { get }
     /// The text and its selection.
     var dragState: TextEditingState { get }
     /// Whether the text must not leave the view.
@@ -26,7 +30,7 @@ protocol DraggableText: UIView, UITextDraggable, UITextDroppable {
     /// Selects a span, telling the delegate.
     func selectForDrop(_ span: TextSpan)
     /// Replaces a span with dropped text, telling the delegate and, for a drop, asking it first.
-    func changeForDrag(_ span: TextSpan, to text: String, asking: Bool)
+    func changeForDrag(_ span: TextSpan, to text: NSAttributedString, asking: Bool)
     /// Moves a span to a position and selects it there, attributes and all.
     func moveForDrag(_ span: TextSpan, to position: Int)
 }
@@ -216,7 +220,7 @@ extension TextDragController: UIDragInteractionDelegate {
     func dragInteraction(_ interaction: UIDragInteraction, session: any UIDragSession, didEndWith operation: UIDropOperation) {
         guard let text else { return }
         if operation == .move, let dragged, text.takesDrops, dragged.end <= text.dragState.length {
-            change(text.deletesSmartly ? text.dragState.smartDeletion(of: dragged) : dragged, to: "", asking: false)
+            change(text.deletesSmartly ? text.dragState.smartDeletion(of: dragged) : dragged, to: NSAttributedString(), asking: false)
         }
         text.textDragDelegate?.textDraggableView?(text, dragSessionDidEnd: session, with: operation)
         endDrag()
@@ -252,8 +256,11 @@ extension TextDragController: UIDropInteractionDelegate {
     /// interaction of a disabled field takes them when it is asked, though hit testing passes over the field. Observed
     /// as the rest of this file.
     func dropInteraction(_ interaction: UIDropInteraction, canHandle session: any UIDropSession) -> Bool {
-        guard let text, text.takesDrops, session.items.contains(where: hasText) else { return false }
-        if let types = text.pasteConfiguration?.acceptableTypeIdentifiers, !session.hasItemsConforming(toTypeIdentifiers: types) { return false }
+        guard let text, text.takesDrops else { return false }
+        // A paste configuration says what is taken, text or not: the paste delegate makes text of it.
+        if let types = text.pasteConfiguration?.acceptableTypeIdentifiers {
+            guard session.hasItemsConforming(toTypeIdentifiers: types) else { return false }
+        } else if !session.items.contains(where: hasText) { return false }
         propose(session)
         return true
     }
@@ -296,17 +303,22 @@ extension TextDragController: UIDropInteractionDelegate {
         }
         let action = proposed.proposal.dropAction, id = UUID()
         loading[id] = proposed.position
-        load(session.items) { [weak self] in
+        text.pastedTexts(of: session.items) { [weak self] in
             guard let self, let position = loading.removeValue(forKey: id) else { return }
             insert($0, action, at: position)
         }
     }
 
     /// Changes the text, and moves along what is still being dragged from it and where the drops go that still load.
-    private func change(_ span: TextSpan, to replacement: String, asking: Bool) {
+    private func change(_ span: TextSpan, to replacement: NSAttributedString, asking: Bool) {
+        follow(span) { $0.changeForDrag(span, to: replacement, asking: asking) }
+    }
+
+    /// Changes the text at a span and moves along what depends on places after it.
+    private func follow(_ span: TextSpan, _ change: (any DraggableText) -> Void) {
         guard let text else { return }
         let length = text.dragState.length
-        text.changeForDrag(span, to: replacement, asking: asking)
+        change(text)
         let growth = text.dragState.length - length
         // Nothing changed, or as much went in as came out.
         guard growth != 0 else { return }
@@ -314,32 +326,11 @@ extension TextDragController: UIDropInteractionDelegate {
         loading = loading.mapValues { $0 >= span.end ? $0 + growth : min($0, span.location) }
     }
 
-    /// Loads the text of every item that has some.
-    /// QUIRK: several texts are put in as one with a space between them, and an address is written out; observed as the
-    /// rest of this file.
-    private func load(_ items: [UIDragItem], _ completion: @escaping (String) -> Void) {
-        let group = DispatchGroup(), lock = NSLock()
-        var texts: [Int: String] = [:]
-        func keep(_ text: String?, _ index: Int) {
-            lock.lock()
-            texts[index] = text
-            lock.unlock()
-            group.leave()
-        }
-        for (index, item) in items.enumerated() where hasText(item) {
-            group.enter()
-            if item.itemProvider.canLoadObject(ofClass: NSString.self) {
-                _ = item.itemProvider.loadObject(ofClass: NSString.self) { object, _ in keep(object as? String, index) }
-            } else {
-                _ = item.itemProvider.loadObject(ofClass: NSURL.self) { object, _ in keep((object as? URL)?.absoluteString, index) }
-            }
-        }
-        group.notify(queue: .main) { completion(texts.sorted { $0.key < $1.key }.map(\.value).joined(separator: " ")) }
-    }
-
-    /// Puts dropped text in.
-    private func insert(_ dropped: String, _ action: UITextDropProposal.Action, at position: Int) {
-        guard let text, !dropped.isEmpty else { return }
+    /// Puts dropped texts in, as one, or has the paste delegate do that.
+    /// QUIRK: the delegate that may refuse changes is not asked where the paste delegate puts the text in, and what that
+    /// one answers is selected; observed as the rest of this file, pinned by runTextPasteTests.
+    private func insert(_ texts: [NSAttributedString], _ action: UITextDropProposal.Action, at position: Int) {
+        guard let text, !texts.isEmpty else { return }
         let length = text.dragState.length
         var span = TextSpan(location: min(position, length), length: 0)
         switch action {
@@ -348,7 +339,15 @@ extension TextDragController: UIDropInteractionDelegate {
         default: break
         }
         text.selectForDrop(span)
-        change(span, to: dropped, asking: true)
+        let range = TextSpanRange(span), dropped = text.combined(texts, for: range)
+        if text.dragExtras.pasteDelegate?.responds(to: #selector(UITextPasteDelegate.textPasteConfigurationSupporting(_:performPasteOf:to:))) == true {
+            follow(span) { text in
+                guard let selected = text.pasteByDelegate(dropped, to: range) as? TextSpanRange else { return }
+                // QUIRK: the insertion point goes to the end of the range the delegate gives, and nothing is selected; observed
+                // on Mac Catalyst 27.0, pinned by runTextPasteTests.
+                text.selectForDrop(TextSpan(location: selected.span.end, length: 0))
+            }
+        } else if dropped.length > 0 { change(span, to: dropped, asking: true) }
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, previewForDropping item: UIDragItem, withDefault defaultPreview: UITargetedDragPreview) -> UITargetedDragPreview? {
@@ -385,8 +384,12 @@ extension UITextField: DraggableText {
 
     @nonobjc final func selectForDrop(_ span: TextSpan) { selectSpan(span) }
 
-    @nonobjc final func changeForDrag(_ span: TextSpan, to text: String, asking: Bool) {
-        let text = singleLinePaste(text)
+    @nonobjc final var pasteAttributes: [NSAttributedString.Key: Any] { typingAttributes ?? plainAttributes() }
+
+    /// QUIRK: a field takes no more than the letters of dropped text, also where a person may change how they look, and
+    /// also where the paste delegate gave them attributes; observed as the rest of this file, pinned by runTextPasteTests.
+    @nonobjc final func changeForDrag(_ span: TextSpan, to text: NSAttributedString, asking: Bool) {
+        let text = singleLinePaste(Self.withoutAttachments(text.string))
         if asking {
             let range = NSRange(location: span.location, length: span.length)
             guard field.delegate?.textField?(self, shouldChangeCharactersIn: range, replacementString: text) ?? true,
@@ -432,11 +435,14 @@ extension UITextView: DraggableText {
 
     @nonobjc final func selectForDrop(_ span: TextSpan) { selectedTextRange = TextSpanRange(span) }
 
-    @nonobjc final func changeForDrag(_ span: TextSpan, to text: String, asking: Bool) {
+    @nonobjc final var pasteAttributes: [NSAttributedString.Key: Any] { typingAttributes }
+
+    @nonobjc final func changeForDrag(_ span: TextSpan, to attributed: NSAttributedString, asking: Bool) {
+        let text = attributed.string
         if asking, !(delegate?.textView?(self, shouldChangeTextIn: NSRange(location: span.location, length: span.length), replacementText: text) ?? true) { return }
         let change = input.editing.replace(span, with: text)
         if asking { input.editing.select(TextSpan(location: span.location + text.utf16.count, length: 0)) }
-        apply(change)
+        apply(change, attributed: attributed)
         // A view that is not being edited tells of dropped text all the same.
         guard !textView.editing else { return }
         delegate?.textViewDidChangeSelection?(self)

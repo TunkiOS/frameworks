@@ -230,6 +230,12 @@ MainActor.assumeIsolated { runPopoverSourceTests() }
 MainActor.assumeIsolated { runItemGroupTests() }
 MainActor.assumeIsolated { runItemMenuTests() }
 MainActor.assumeIsolated { runBarHidingTests() }
+MainActor.assumeIsolated { runTextPasteTests() }
+MainActor.assumeIsolated { runSelectionPartTests() }
+runLineRoomTests()
+runControlCharacterTests()
+MainActor.assumeIsolated { runTextFieldLineTests() }
+runBlockTruncationTests()
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")

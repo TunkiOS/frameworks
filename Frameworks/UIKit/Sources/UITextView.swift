@@ -633,11 +633,38 @@ extension UITextView {
         return (line.offsetBy(dx: textView.inset.left, dy: textView.inset.top), x + textView.inset.left)
     }
 
-    /// One rectangle for the part of a range on each line.
+    /// The rectangles of a range: one for its part on each line, or several where text of both directions leaves room
+    /// between them.
+    /// QUIRK: the first line's start a point higher than the line and the last one's end half a point lower, as the
+    /// insertion point does. With TextKit 2 they are in the order they stand on the line, have the direction of their
+    /// paragraph, and those that hold the first and the last character say so. With TextKit 1 they are in the order the
+    /// text is read, all run left to right and none says it holds an end: two rectangles without a width after them do,
+    /// half a point from the insertion point before the range and a point from the one after it. Observed with
+    /// `selectionRects(for:)` on Mac Catalyst 27.0, pinned by runSelectionPartTests.
     @objc(selectionRectsForRange:) func selectionRects(for range: UITextRange) -> [UITextSelectionRect] {
-        guard let span = input.span(range) else { return [] }
-        let rects = lineRects(span)
-        return rects.enumerated().map { TextSelectionBox($1, holdsStart: $0 == 0, holdsEnd: $0 == rects.count - 1) }
+        guard let span = input.span(range), !span.isEmpty else { return [] }
+        let layoutManager = drawingLayoutManager
+        let glyphs = layoutManager.glyphRange(forCharacterRange: NSRange(location: span.location, length: span.length), actualCharacterRange: nil)
+        let lines = layoutManager.selectionParts(forGlyphRange: glyphs, in: textView.container)
+        let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
+        func onPixels(_ value: CGFloat) -> CGFloat { (value * scale).rounded() / scale }
+        let usesTextKit2 = layoutManager.measuresAsTextKit2
+        var boxes = lines.enumerated().flatMap { number, line -> [TextSelectionBox] in
+            let boxes = line.map { part -> TextSelectionBox in
+                let rect = part.rect.offsetBy(dx: textView.inset.left, dy: textView.inset.top)
+                let (left, right) = (onPixels(rect.minX), onPixels(rect.maxX))
+                let top = onPixels(rect.minY - (number == 0 ? 1 : 0)), bottom = onPixels(rect.maxY + (number == lines.count - 1 ? 0.5 : 0))
+                return TextSelectionBox(CGRect(x: left, y: top, width: right - left, height: bottom - top), holdsStart: usesTextKit2 && part.holdsStart,
+                                        holdsEnd: usesTextKit2 && part.holdsEnd, direction: usesTextKit2 && part.rightToLeft ? .rightToLeft : .leftToRight)
+            }
+            return !usesTextKit2 && line.first?.rightToLeft == true ? boxes.reversed() : boxes
+        }
+        if !usesTextKit2, !boxes.isEmpty {
+            let start = caretRect(for: TextOffsetPosition(span.location)), end = caretRect(for: TextOffsetPosition(span.end))
+            boxes.append(TextSelectionBox(CGRect(x: start.minX + 0.5, y: start.minY, width: 0, height: start.height), holdsStart: true, holdsEnd: false))
+            boxes.append(TextSelectionBox(CGRect(x: end.minX + 1, y: end.minY, width: 0, height: end.height), holdsStart: false, holdsEnd: true))
+        }
+        return boxes
     }
 
     /// The edge between characters nearest a point.
@@ -829,9 +856,9 @@ extension UITextView {
     }
 
     /// Applies a change of the editing model to the text storage; while editing, the delegate and the observers hear of it.
-    @nonobjc final func apply(_ change: TextChange) {
+    @nonobjc final func apply(_ change: TextChange, attributed: NSAttributedString? = nil) {
         let range = NSRange(location: change.replaced.location, length: change.replaced.length)
-        textView.storage.replaceCharacters(in: range, with: NSAttributedString(string: change.inserted, attributes: typingAttributes))
+        textView.storage.replaceCharacters(in: range, with: attributed ?? NSAttributedString(string: change.inserted, attributes: typingAttributes))
         textChanged()
         extras.pointing?.changed()
         if textView.editing {
