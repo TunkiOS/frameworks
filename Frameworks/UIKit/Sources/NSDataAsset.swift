@@ -17,6 +17,14 @@ extension NSDataAsset {
     @nonobjc final let bytes: Data
     @nonobjc final let type: String
 
+    /// QUIRK: an asset is found by its name, and making one with nothing raises an invalid argument exception; observed
+    /// on Mac Catalyst 27.0, pinned by runClassCreationTests.
+    @objc override init() {
+        (assetName, bytes, type) = ("", Data(), "")
+        super.init()
+        NSException(name: .invalidArgumentException, reason: "A data asset needs a name: make it with initWithName: or initWithName:bundle:.").raise()
+    }
+
     @objc(initWithName:) convenience init?(name: NSDataAssetName) { self.init(name: name, bundle: .main) }
 
     @objc(initWithName:bundle:) init?(name: NSDataAssetName, bundle: Bundle) {
