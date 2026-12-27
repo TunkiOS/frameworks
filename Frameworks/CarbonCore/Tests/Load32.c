@@ -726,6 +726,95 @@ static void testSystem(void *core) {
     executable(bytes, sizeof bytes);
 }
 
+// Dates and their text, strings, and the answers of the Script Manager.
+static void testText(void *core) {
+    void (*toSeconds)(const int16_t *, uint32_t *) = dlsym(core, "DateToSeconds"), (*toDate)(uint32_t, int16_t *) = dlsym(core, "SecondsToDate");
+    void (*dateString)(uint32_t, int8_t, unsigned char *, Handle) = dlsym(core, "DateString"), (*longTimeString)(const int64_t *, unsigned char, unsigned char *, Handle) = dlsym(core, "LongTimeString");
+    void (*longDate)(const int64_t *, int16_t *) = dlsym(core, "LongSecondsToDate");
+    int16_t (*valid)(const int16_t *, int32_t, int64_t *) = dlsym(core, "ValidDate"), (*toggle)(int64_t *, int8_t, int8_t, int16_t, const void *) = dlsym(core, "ToggleDate");
+    int16_t (*readDate)(const char *, int32_t, void *, int32_t *, int16_t *) = dlsym(core, "StringToDate"), (*readTime)(const char *, int32_t, void *, int32_t *, int16_t *) = dlsym(core, "StringToTime");
+    int32_t (*toUTC)(uint32_t, uint32_t *) = dlsym(core, "ConvertLocalTimeToUTC"), (*toLocal)(uint32_t, uint32_t *) = dlsym(core, "ConvertUTCToLocalTime");
+    int32_t (*utcTime)(const void *, double *) = dlsym(core, "UCConvertUTCDateTimeToCFAbsoluteTime"), (*utcDate)(double, void *) = dlsym(core, "UCConvertCFAbsoluteTimeToUTCDateTime");
+    int found = toSeconds && toDate && dateString && longTimeString && longDate && valid && toggle && readDate && readTime && toUTC && toLocal && utcTime && utcDate;
+    expect(found, "the functions for dates are found");
+    if (!found) return;
+
+    int16_t date[7] = { 1992, 1, 31, 13, 5, 9, 0 }, back[7] = { 0 }, fields[14] = { 0 };
+    uint32_t seconds = 0, utc = 0, local = 0;
+    toSeconds(date, &seconds);
+    toDate(seconds, back);
+    expect(memcmp(date, back, 12) == 0 && back[6] == 6, "DateToSeconds and SecondsToDate");
+    unsigned char text[256];
+    dateString(seconds, 2, text, NULL);
+    expect(text[0] == 17 && memcmp(text + 1, "Fri, Jan 31, 1992", 17) == 0, "DateString");
+    int64_t moment = seconds, checked = 0;
+    longTimeString(&moment, 1, text, NULL);
+    expect(text[0] == 10 && memcmp(text + 1, "1:05:09 PM", 10) == 0, "LongTimeString");
+    longDate(&moment, fields);
+    expect(fields[0] == 0 && fields[1] == 1992 && fields[7] == 6 && fields[8] == 31 && fields[10] == 1, "LongSecondsToDate");
+    expect(valid(fields, 0x7F, &checked) == -1 && checked == moment, "ValidDate");
+    struct { int32_t flags; uint32_t am, pm; int32_t reserved[4]; } toggling = { 0x7F, 0, 0, { 0 } };
+    expect(toggle(&moment, 2, 1, 0, &toggling) == 7 && toggle(&moment, 3, -1, 0, &toggling) == 1 && moment == (int64_t)seconds - 86400, "ToggleDate");
+    int32_t used = 0;
+    expect(readDate("January 31, 1992", 16, NULL, &used, fields) == 1 && used == 16 && fields[1] == 1992 && fields[2] == 1 && fields[3] == 31, "StringToDate");
+    expect(readTime("5:30 pm!", 8, NULL, &used, fields) == 2 && used == 7 && fields[4] == 17 && fields[5] == 30, "StringToTime");
+    expect((uint16_t)readDate("none", 4, NULL, &used, fields) == 0x8400, "a text without a date");
+    expect(toUTC(seconds, &utc) == 0 && toLocal(utc, &local) == 0 && local == seconds && toUTC(seconds, NULL) == -50, "local time and UTC");
+    struct __attribute__((packed)) { uint16_t high; uint32_t low; uint16_t fraction; } split = { 0, 0, 0 };
+    double time = 0;
+    expect(utcDate(0.5, &split) == 0 && split.high == 0 && split.low == 3061152000u && split.fraction == 0x8000 && utcTime(&split, &time) == 0 && time == 0.5, "Core Foundation's time");
+
+    void (*c2p)(unsigned char *, const char *) = dlsym(core, "c2pstrcpy"), (*upper)(unsigned char *, unsigned char) = dlsym(core, "UpperString"), (*strip)(char *, int16_t, int16_t) = dlsym(core, "UppercaseStripDiacritics");
+    void (*toString)(int32_t, unsigned char *) = dlsym(core, "NumToString"), (*toNumber)(const unsigned char *, int32_t *) = dlsym(core, "StringToNum");
+    void (*words)(const char *, int16_t, int16_t, unsigned char, void *, int16_t *, int16_t) = dlsym(core, "FindWordBreaks");
+    char *(*p2c)(unsigned char *) = dlsym(core, "p2cstr");
+    unsigned char (*equal)(const unsigned char *, const unsigned char *, unsigned char, unsigned char) = dlsym(core, "EqualString");
+    int16_t (*compare)(const char *, const char *, int16_t, int16_t, Handle) = dlsym(core, "CompareText"), (*same)(const char *, const char *, int16_t, int16_t, Handle) = dlsym(core, "IdenticalText");
+    int32_t (*munger)(Handle, int32_t, const char *, int32_t, const char *, int32_t) = dlsym(core, "Munger");
+    int16_t (*type)(const char *, int16_t, int16_t) = dlsym(core, "CharacterType"), (*script)(void) = dlsym(core, "FontScript"), (*change)(Handle, Handle, int16_t, int32_t, int16_t) = dlsym(core, "TransliterateText");
+    typedef struct { int8_t script, variant; } Run;
+    Run (*run)(const char *, int32_t, int32_t *) = dlsym(core, "FindScriptRun");
+    int16_t (*setVariable)(int16_t, int16_t, int32_t) = dlsym(core, "SetScriptVariable");
+    int32_t (*variable)(int16_t, int16_t) = dlsym(core, "GetScriptVariable");
+    PtrToHandProc ptrToHand = (PtrToHandProc)dlsym(core, "PtrToHand");
+    GetHandleSizeProc size = (GetHandleSizeProc)dlsym(core, "GetHandleSize");
+    HandleProc dispose = (HandleProc)dlsym(core, "DisposeHandle");
+    NewHandleProc newHandle = (NewHandleProc)dlsym(core, "NewHandle");
+    found = c2p && upper && strip && toString && toNumber && words && p2c && equal && compare && same && munger && type && script && change && run && setVariable && variable;
+    expect(found, "the functions for text are found");
+    if (!found) return;
+
+    unsigned char other[256];
+    c2p(text, "Hello");
+    c2p(other, "hELLO");
+    expect(text[0] == 5 && equal(text, other, 0, 1) == 1 && equal(text, other, 1, 1) == 0, "EqualString");
+    upper(text, 1);
+    expect(memcmp(text, "\005HELLO", 6) == 0 && strcmp(p2c(text), "HELLO") == 0, "UpperString and p2cstr");
+    char rose[] = "ros\216";
+    expect(same(rose, "Rose", 4, 4, NULL) == 0 && compare(rose, "Rose", 4, 4, NULL) != 0 && compare("apple", "Banana", 5, 6, NULL) == -1, "CompareText");
+    strip(rose, 4, 0);
+    expect(memcmp(rose, "ROSE", 4) == 0, "UppercaseStripDiacritics");
+    int32_t number = 0;
+    toString(-1984, text);
+    toNumber(text, &number);
+    expect(memcmp(text, "\005-1984", 6) == 0 && number == -1984, "NumToString and StringToNum");
+    int16_t offsets[6] = { 0 };
+    words("one two", 7, 5, 1, NULL, offsets, 0);
+    expect(offsets[0] == 4 && offsets[1] == 7, "FindWordBreaks");
+
+    Handle handle = NULL, changed = newHandle(0);
+    ptrToHand("one two", &handle, 7);
+    expect(munger(handle, 0, "two", 3, "three", 5) == 9 && size(handle) == 9 && memcmp(*handle, "one three", 9) == 0, "Munger replaces");
+    expect(munger(handle, 0, "three", 5, NULL, 0) == 4 && munger(handle, 0, "four", 4, NULL, 0) < 0 && munger(handle, 3, NULL, -1, "", 0) == 3 && size(handle) == 3, "Munger finds and deletes");
+    expect(change(handle, changed, (int16_t)0x8000, -1, 0) == 0 && size(changed) == 3 && memcmp(*changed, "ONE", 3) == 0, "TransliterateText");
+    dispose(handle);
+    dispose(changed);
+    int32_t length = 0;
+    Run roman = run("text", 4, &length);
+    expect(length == 4 && roman.script == 0 && roman.variant == 0 && script() == 0 && type("A", 0, 0) == 0x4001, "one script, Roman");
+    expect(setVariable(1, 28, 5) == -2 && setVariable(0, 28, 5) == 0 && variable(0, 28) == 5 && variable(1, 28) == 0, "SetScriptVariable");
+}
+
 static int writeResources(const char *path) {
     unsigned char file[256 + 9 + 64];
     memset(file, 0, sizeof file);
@@ -881,6 +970,7 @@ int main(int argc, char **argv) {
     testAliases(core);
     testArithmetic(core);
     testSystem(core);
+    testText(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");

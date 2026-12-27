@@ -129,6 +129,13 @@ it under qemu.
   low memory variables a program sets but the Memory Manager's result. The free memory is always
   512 MB, and grow zone functions are kept and never called. A deferred task runs at once.
   The functions of `long double` aren't written, since its form isn't the Mac's.
+- **Dates, strings and scripts** (78 functions): the system is one for the United States with the Roman
+  script alone, whatever international table a program gives. Dates are written as `1/31/92`,
+  `Fri, Jan 31, 1992` or `Friday, January 31, 1992`, and read in those forms and others; a year of two
+  digits is the nearest one. The clock can't be set (`clkWrErr`). `GetIntlResource` gives a program's own
+  tables, since there is no System file, and `GetIntlResourceTable` finds none. Strings sort by the order
+  that `RelString` has on Mac OS 9.2.2, and `CompareText` counts case and accents only between texts that
+  are otherwise the same.
 - Not written yet: copying and moving files between volumes, the Desktop Manager, searching the
   catalog, locked ranges, and the rest of CarbonCore.
 
