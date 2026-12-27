@@ -79,6 +79,8 @@ public func createDataBrowser(_ window: OpaquePointer?, _ bounds: UnsafePointer<
     let place = GraphiteCore.Rect(top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right)
     guard let made = Controls.make(in: window, bounds: place, kind: .dataBrowser, title: PascalString()) else { return -108 } // memFullErr
     made.dataBrowser?.setStyle(style)
+    setUpDataBrowser(made)
+    redrawControl(made)
     output.pointee = OpaquePointer(bitPattern: made.address)
     return noError
 }
