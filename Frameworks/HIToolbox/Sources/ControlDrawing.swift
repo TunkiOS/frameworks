@@ -64,6 +64,7 @@ private func drawWhole(_ model: ControlModel, in port: Graphite2D.Port) {
         model.control.title = title
         if model.control.isListBox, model.control.isVisibleInHierarchy { drawListBox(model) }
         if model.dataBrowser != nil, model.control.isVisibleInHierarchy { drawDataBrowser(model, in: port) }
+        if model.isTextView, model.control.isVisibleInHierarchy { drawTextView(model) }
         return
     }
     guard model.control.isVisibleInHierarchy, let address = model.pane.callback(for: 0x6472_6177), address != 0, // 'draw'
@@ -184,6 +185,7 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, m
     }
     let tracking = ControlTrack(model: found, start: GraphiteCore.Point(v: start.v, h: start.h))
     guard tracking.part != 0 else { return 0 }
+    if found.isTextView { return tracking.part < 254 ? trackTextView(found, from: start, modifiers: modifiers) : 0 }
     if found.control.isListBox { return tracking.part < 254 ? trackListBox(found, from: start, modifiers: modifiers) : 0 }
     if found.dataBrowser != nil {
         if let bar = dataBrowserBar(of: found, at: start) {
