@@ -3,10 +3,21 @@
 // drawn for it. Nothing here reads the file; the window keeps what the
 // program gave it and answers with it.
 
+import GraphiteCore
+import GraphiteWindows
+
 /// errWindowDoesNotHaveProxy and errUserWantsToDragWindow.
 public extension WindowStatus {
     static let noProxy: Int32 = -5602
     static let userWantsToDragWindow: Int32 = -5607
+}
+
+public extension WindowModel {
+    /// Whether a press at a global point asks for the menu of the path to
+    /// the window's file: one with the Command key in the title bar.
+    func isPathSelect(at point: Point, modifiers: UInt32) -> Bool {
+        proxy.exists && modifiers & 0x0100 != 0 && window.region(.titleBar).contains(point)
+    }
 }
 
 public struct WindowProxy {
