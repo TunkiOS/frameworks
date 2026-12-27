@@ -27,14 +27,14 @@ private func record(_ locale: OpaquePointer?) -> LocaleRecord? {
 
 /// The locale a reference stands for. Without one, the user's.
 func coreLocale(_ locale: OpaquePointer?) -> CFLocale {
-    record(locale).flatMap { CFLocaleCreate(nil, CFLocaleIdentifier($0.identifier as CFString)) } ?? CFLocaleCopyCurrent()
+    record(locale).flatMap { CFLocaleCreate(nil, localeIdentifier($0.identifier)) } ?? CFLocaleCopyCurrent()
 }
 
 /// Reads a locale identifier. `complete` is false when only its start makes sense.
 private func parse(_ string: String) -> (parts: LocaleParts, identifier: String, complete: Bool) {
     let halves = string.split(separator: "_", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
     let tag = halves.first ?? "", region = halves.count > 1 ? halves[1] : nil
-    let language = tag.isEmpty ? "" : (CFLocaleCreateCanonicalLanguageIdentifierFromString(nil, tag as CFString).map { $0.rawValue as String } ?? tag)
+    let language = tag.isEmpty ? "" : (CFLocaleCreateCanonicalLanguageIdentifierFromString(nil, coreString(tag)).map(localeText) ?? tag)
     if let parts = LocaleParts(tag: language, region: region) { return (parts, region.map { language + "_" + $0 } ?? language, true) }
     let start = region.map { String($0.prefix { $0 != "." }) }
     if let parts = LocaleParts(tag: language, region: start) { return (parts, start.map { language + "_" + $0 } ?? language, false) }
@@ -53,7 +53,7 @@ public func LocaleRefFromLocaleString(_ localeString: UnsafePointer<CChar>?, _ l
 /// The identifier that Core Foundation has for a language and a region of the Script Manager.
 private func identifier(_ language: Int16?, _ region: Int16?) -> String? {
     guard language != nil || region != nil else { return nil }
-    let found = CFLocaleCreateCanonicalLocaleIdentifierFromScriptManagerCodes(nil, language ?? -1, region ?? -1)?.rawValue as String?
+    let found = CFLocaleCreateCanonicalLocaleIdentifierFromScriptManagerCodes(nil, language ?? -1, region ?? -1).map(localeText)
     return found?.isEmpty == false ? found : nil
 }
 
@@ -83,6 +83,13 @@ public func LocaleRefGetPartString(_ locale: OpaquePointer?, _ partMask: UInt32,
     for (index, byte) in text.utf8.enumerated() { partString[index] = CChar(bitPattern: byte) }
     partString[text.utf8.count] = 0
     return 0
+}
+
+/// The language of one of the Script Manager's regions, by the name that it has itself.
+func languageName(ofRegion region: Int16) -> String? {
+    guard region >= 0, let found = identifier(nil, region), let locale = CFLocaleCreate(nil, localeIdentifier(found)) else { return nil }
+    let language = String(found.prefix { $0 != "_" })
+    return CFLocaleCopyDisplayNameForPropertyValue(locale, identifierKey, coreString(language)).map { text(of: $0) }
 }
 
 private struct ScriptManagerNames {
@@ -125,7 +132,7 @@ public func LocaleStringToLangAndRegionCodes(_ localeString: UnsafePointer<CChar
     }
     if tag == "nl", parts.languageVariant == "be" || parts.region == "BE" { tag = "nl-BE" }
     guard let language = names.languages[tag] ?? names.languages[parts.language] ?? (tag == "zh" ? 33 : nil) else { return TextStatus.parameter }
-    let identifier = CFLocaleCreateCanonicalLocaleIdentifierFromString(nil, string as CFString)?.rawValue as String? ?? string
+    let identifier = CFLocaleCreateCanonicalLocaleIdentifierFromString(nil, coreString(string)).map(localeText) ?? string
     let place = parts.region.isEmpty ? parts.languageVariant.uppercased() : parts.region
     lang?.pointee = language
     region?.pointee = names.regions[identifier] ?? (place.isEmpty ? nil : names.regions[parts.language + "_" + place]) ?? names.regionOfLanguage[language] ?? -128
@@ -151,12 +158,16 @@ func copyUnits(_ text: String, _ room: UInt, _ count: UnsafeMutablePointer<UInt>
 }
 
 /// The languages that the system has data for, in the order of their names.
-private let languages: [String] = (CFLocaleCopyAvailableLocaleIdentifiers() as? [String] ?? []).filter { !$0.contains("_") }.sorted()
+private let languages: [String] = {
+    guard let identifiers = CFLocaleCopyAvailableLocaleIdentifiers() else { return [] }
+    return (0..<CFArrayGetCount(identifiers)).compactMap { coreString(at: CFArrayGetValueAtIndex(identifiers, $0)).map { text(of: $0) } }
+        .filter { !$0.contains("_") }.sorted()
+}()
 
 private func name(of locale: OpaquePointer?, in display: CFLocale) -> String? {
     guard let record = record(locale) else { return nil }
     if record.identifier.isEmpty { return "" }
-    return CFLocaleCopyDisplayNameForPropertyValue(display, .identifier, record.identifier as CFString) as String? ?? record.identifier
+    return CFLocaleCopyDisplayNameForPropertyValue(display, identifierKey, coreString(record.identifier)).map { text(of: $0) } ?? record.identifier
 }
 
 /// The name of a locale in the language of another, or in the user's.
@@ -204,6 +215,9 @@ public func LocaleOperationCountLocales(_ opClass: UInt32, _ localeCount: Unsafe
     return 0
 }
 
+/// The size of a record with a locale and a number for a variant, which are packed.
+private let localeVariantSize = MemoryLayout<UInt>.size + 4
+
 /// The locales that an operation knows.
 @_cdecl("LocaleOperationGetLocales")
 public func LocaleOperationGetLocales(_ opClass: UInt32, _ maxLocaleCount: UInt, _ actualLocaleCount: UnsafeMutablePointer<UInt>?, _ localeVariantList: UnsafeMutableRawPointer?) -> Int32 {
@@ -211,8 +225,8 @@ public func LocaleOperationGetLocales(_ opClass: UInt32, _ maxLocaleCount: UInt,
     let list = operationName(opClass) == nil ? [] : languages.prefix(Int(clamping: maxLocaleCount))
     for (index, language) in list.enumerated() {
         let found = parse(language)
-        localeVariantList.storeBytes(of: UInt(bitPattern: reference(found.parts, found.identifier)), toByteOffset: index * 12, as: UInt.self)
-        localeVariantList.storeBytes(of: 0, toByteOffset: index * 12 + 8, as: UInt32.self)
+        localeVariantList.storeBytes(of: UInt(bitPattern: reference(found.parts, found.identifier)), toByteOffset: index * localeVariantSize, as: UInt.self)
+        localeVariantList.storeBytes(of: 0, toByteOffset: index * localeVariantSize + MemoryLayout<UInt>.size, as: UInt32.self)
     }
     actualLocaleCount?.pointee = UInt(list.count)
     return 0
