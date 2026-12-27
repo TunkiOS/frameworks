@@ -66,6 +66,17 @@ directory of the built frameworks in `DYLD_FRAMEWORK_PATH`.
 `Scripts/stage-swiftui-for-mac.sh` makes a directory to run such a program
 with; `Frameworks/SwiftUI/README.md` ("Running on a Mac") has the details.
 
+The frameworks under this one have to export what it binds, private names of
+the system's included, or the loader stops the program before it starts. It
+binds such names from QuartzCore and Core Text, and this repository's have
+them. `Tests/ABI/<Framework>-symbols.txt` lists all it binds from those two and
+UIFoundation: `Scripts/test-swiftuicore.sh` fails when it binds a name that
+isn't listed, and the tests of each framework when it doesn't export one that
+is (`Scripts/check-swiftuicore-symbols.sh`). On iOS there is no Core Text of
+this repository's yet, so there it is over another. This repository's
+CoreGraphics isn't among them: it lacks much of what SwiftUICore and UIKit
+bind, and its own README lists what it has.
+
 The headers in `include/` are the SDK's public C and Objective-C interface,
 and `Sources/Placeholders.m` its placeholders, as for every scaffolded
 framework; the Swift build doesn't use them.
