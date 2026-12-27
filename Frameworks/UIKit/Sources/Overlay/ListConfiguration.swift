@@ -68,12 +68,12 @@ public struct UIListSeparatorConfiguration : Swift.Hashable {
   }
   /// The separators' color.
   public var color: UIColor {
-    get { _object.separatorColor }
+    get { _object.color }
     set { _uniqueList(&_object).separatorColor = newValue }
   }
   /// The separators' color while several rows are selected.
   public var multipleSelectionColor: UIColor {
-    get { _object.selectionColor }
+    get { _object.multipleSelectionColor }
     set { _uniqueList(&_object).selectionColor = newValue }
   }
   /// An effect the separators are drawn with.
