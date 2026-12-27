@@ -83,7 +83,7 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(URLSession)
 - (NSURLSessionWebSocketTask *)webSocketTaskWithURL:(NSURL *)url protocols:(NSArray<NSString *> *)protocols;
 - (NSURLSessionWebSocketTask *)webSocketTaskWithRequest:(NSURLRequest *)request;
 
-- (instancetype)init NS_UNAVAILABLE;
+- (instancetype)init API_DEPRECATED("Use +[NSURLSession sessionWithConfiguration:] or a method of a session", macos(10.9, 10.15), ios(7.0, 13.0));
 + (instancetype)new NS_UNAVAILABLE;
 
 @end
@@ -346,6 +346,14 @@ typedef NS_ENUM(NSInteger, NSURLSessionTaskMetricsDomainResolutionProtocol) {
     NSURLSessionTaskMetricsDomainResolutionProtocolHTTPS NS_SWIFT_NAME(https)
 } NS_SWIFT_NAME(URLSessionTaskMetrics.DomainResolutionProtocol);
 
+/* whether the request went out with the start of the connection (RFC 8446,
+ * section 2.3), */
+typedef NS_ENUM(NSInteger, NSURLSessionTaskMetricsEarlyDataStatus) {
+    NSURLSessionTaskMetricsEarlyDataStatusNotAttempted,
+    NSURLSessionTaskMetricsEarlyDataStatusAttempted,
+    NSURLSessionTaskMetricsEarlyDataStatusAttemptedAndAccepted
+};
+
 /* one request and its answer, */
 FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(URLSessionTaskTransactionMetrics)
 @interface NSURLSessionTaskTransactionMetrics : NSObject
@@ -384,6 +392,7 @@ FOUNDATION_EXPORT NS_SWIFT_SENDABLE NS_SWIFT_NAME(URLSessionTaskTransactionMetri
 @property (nullable, readonly, copy) NSNumber *negotiatedTLSProtocolVersion __attribute__((__swift_private__));
 @property (nullable, readonly, copy) NSNumber *negotiatedTLSCipherSuite __attribute__((__swift_private__));
 @property (readonly) NSURLSessionTaskMetricsDomainResolutionProtocol domainResolutionProtocol;
+@property (readonly) NSURLSessionTaskMetricsEarlyDataStatus earlyDataStatus;
 @property (readonly, assign, getter=isProxyConnection) BOOL proxyConnection;
 @property (readonly, assign, getter=isReusedConnection) BOOL reusedConnection;
 @property (readonly, getter=isCellular) BOOL cellular;
