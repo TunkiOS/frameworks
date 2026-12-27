@@ -24,6 +24,8 @@ public enum WindowClick {
     public static let zoomBox = EventType(eventClass: "wind", kind: 36)
     /// kEventWindowClickContentRgn.
     public static let content = EventType(eventClass: "wind", kind: 37)
+    /// kEventWindowClickToolbarButtonRgn.
+    public static let toolbarButton = EventType(eventClass: "wind", kind: 41)
     /// kEventWindowHandleContentClick.
     public static let handleContent = EventType(eventClass: "wind", kind: 85)
     /// kEventWindowCollapse.
@@ -40,6 +42,8 @@ public enum WindowClick {
     public static let zoom = EventType(eventClass: "wind", kind: 75)
     /// kEventWindowZoomed.
     public static let zoomed = EventType(eventClass: "wind", kind: 76)
+    /// kEventWindowToolbarSwitchMode.
+    public static let toolbarSwitch = EventType(eventClass: "wind", kind: 150)
     /// kEventControlClick.
     public static let controlClick = EventType(eventClass: "cntl", kind: 13)
     /// kEventControlHit.
@@ -48,7 +52,8 @@ public enum WindowClick {
     /// The event the standard handler sends for a mouse down in a part of
     /// a window, by FindWindow's part code: the content (3), the drag
     /// region (4), the grow box (5), the close box (6), the zoom box (7
-    /// and 8) and the collapse box (11). Nil for any other part.
+    /// and 8), the collapse box (11) and the toolbar button (13). Nil for any
+    /// other part.
     public static func event(forPart part: Int) -> EventType? {
         switch part {
         case 3: return content
@@ -57,6 +62,7 @@ public enum WindowClick {
         case 6: return closeBox
         case 7, 8: return zoomBox
         case 11: return collapseBox
+        case 13: return toolbarButton
         default: return nil
         }
     }
