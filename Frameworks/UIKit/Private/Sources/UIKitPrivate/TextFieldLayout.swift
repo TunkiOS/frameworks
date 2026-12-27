@@ -118,17 +118,32 @@ public enum TextFieldLayout {
         public var isSecure = false
         /// Whether plain text is drawn in a font shrunk to fit; `textWidth` and `line` are those of the given font.
         public var isShrunk = false
+        /// The number of lines the text stands on (`lines(of:)`); `textWidth` is that of the widest.
+        public var lines = 1
 
         public init(textWidth: Double?, isPlain: Bool = true, line: Double, uniform: (width: Double, line: Double)? = nil, placeholder: (width: Double, line: Double)? = nil, space: Double,
-                    isSecure: Bool = false, isShrunk: Bool = false) {
-            (self.textWidth, self.isPlain, self.line, self.placeholder) = (textWidth, isPlain, line, placeholder)
+                    isSecure: Bool = false, isShrunk: Bool = false, lines: Int = 1) {
+            (self.textWidth, self.isPlain, self.line, self.placeholder, self.lines) = (textWidth, isPlain, line, placeholder, lines)
             (self.space, self.isSecure, self.isShrunk, self.uniform) = (space, isSecure, isShrunk, uniform)
         }
 
         public static func == (a: Content, b: Content) -> Bool {
             a.textWidth == b.textWidth && a.isPlain == b.isPlain && a.line == b.line && a.placeholder?.width == b.placeholder?.width
-                && a.placeholder?.line == b.placeholder?.line && a.uniform?.width == b.uniform?.width && a.uniform?.line == b.uniform?.line && a.space == b.space && a.isSecure == b.isSecure && a.isShrunk == b.isShrunk
+                && a.placeholder?.line == b.placeholder?.line && a.uniform?.width == b.uniform?.width && a.uniform?.line == b.uniform?.line && a.space == b.space && a.isSecure == b.isSecure && a.isShrunk == b.isShrunk && a.lines == b.lines
         }
+    }
+
+    /// The parts of a text a field sets on lines of their own, without what stands between them.
+    /// QUIRK: a field keeps a line or paragraph separator, a next line character and a form feed in its text and starts
+    /// a line after each, an empty one after the last too; a vertical tab breaks nothing. Observed by drawing fields into a
+    /// bitmap and with `intrinsicContentSize` on Mac Catalyst 27.0, pinned by TextFieldLayoutTests and TextFieldLineTests.
+    public static func lines<Units: RandomAccessCollection>(of units: Units) -> [Range<Int>] where Units.Element == UInt16 {
+        var lines: [Range<Int>] = [], start = 0
+        for (index, unit) in units.enumerated() where [0x2028, 0x2029, 0x85, 0x0C].contains(unit) {
+            lines.append(start..<index)
+            start = index + 1
+        }
+        return lines + [start..<units.count]
     }
 
     /// The size a field asks for.
@@ -145,6 +160,9 @@ public enum TextFieldLayout {
     /// QUIRK: text of several fonts asks for the width it would have in the first of them alone, up to a whole point,
     /// however wide it is: 13 where an `H` of 10 points and one of 30, 28.9 together, stand in a 9-point field. It is
     /// as high as its own tallest line or as that one font's, if that is higher; observed as `uniformSize`.
+    /// QUIRK: text on several lines asks for their height and nothing more: 32 for two lines of Menlo at 14 points, where
+    /// one asks for 17.5, and also where the text is secure and its discs stand on one line; observed with
+    /// `intrinsicContentSize` in four fonts on Mac Catalyst 27.0, pinned by TextFieldLayoutTests and TextFieldLineTests.
     public static func size(of content: Content, border: Border, scale: Double) -> CGSize {
         var width: Double, height: Double
         if let text = content.textWidth {
@@ -154,6 +172,7 @@ public enum TextFieldLayout {
                 width = uniform.width.rounded(.up)
                 height = max(height, uniform.line.rounded(.up))
             }
+            if content.lines > 1 { height = Double(content.lines) * up(content.uniform?.line ?? content.line, scale) }
         } else {
             width = content.space.rounded(.up)
             height = max(content.line.rounded(.up), content.isSecure ? 0 : emptyHeight)
