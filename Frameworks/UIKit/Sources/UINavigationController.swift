@@ -21,9 +21,6 @@ extension UINavigationController {
         encodeNavigation(to: coder)
     }
 
-    /// A navigation controller with an empty stack.
-    @objc override init() { super.init() }
-
     /// A navigation controller with an empty stack; the nib is not read.
     @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
@@ -33,12 +30,12 @@ extension UINavigationController {
     @objc(initWithNavigationBarClass:toolbarClass:) init(navigationBarClass: AnyClass?, toolbarClass: AnyClass?) {
         nav.barClass = navigationBarClass
         nav.toolbarClass = toolbarClass
-        super.init()
+        super.init(nibName: nil, bundle: nil)
     }
 
     /// A navigation controller whose stack is the root controller alone.
     @objc(initWithRootViewController:) init(rootViewController: UIViewController) {
-        super.init()
+        super.init(nibName: nil, bundle: nil)
         nav.stack = [rootViewController]
         addChild(rootViewController)
         nav.owedMove.append(rootViewController)
