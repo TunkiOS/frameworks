@@ -162,9 +162,7 @@ fields are typed by the Objective-C headers (enums, option sets,
   the rest) are `static` in the headers, with the same strings as the SDK's.
   Source that includes these headers sees them, and so do Swift programs
   (`.forwards`, `.easeIn`, ...). A program already built against the SDK
-  looks them up as exported symbols, which this framework does not export
-  yet: the implemented-framework build compiles Swift only, and Swift cannot
-  define an Objective-C string global.
+  looks them up as exported symbols, which `Sources/Constants.m` defines.
 - `CAMediaTimingFunction.functionWithName:` raises
   `CAMediaTimingFunctionInvalid` for an unknown name.
 - Values read from the system's QuartzCore through its public API (the
@@ -220,6 +218,10 @@ Everything else. In particular:
   `displayIfNeeded` are called by the program.
 - The constants are exported data symbols, defined in `Sources/Constants.m`
   (the build script compiles C and Objective-C sources beside the Swift).
+  `Sources/PrivateNames.m` has 74 exports that no header declares and
+  SwiftUICore binds: the names of filters, blend modes and their inputs, a few
+  of layers' contents, and `CALayerGetSuperlayer`. A filter's name being here
+  doesn't mean that a layer draws the filter.
 - `NSValue` boxing of `CATransform3D` (the Swift overlay in `QuartzCore/` has
   its bridging). `CAEAGLLayer` keeps its settings and has no GPU behind it.
   A `CAMetalLayer` draws the texture of the drawable presented last (8-bit
