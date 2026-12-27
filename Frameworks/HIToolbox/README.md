@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 206 functions declared in the current SDK: those returning `OSStatus`
+- 199 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,576 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,583 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -437,6 +437,9 @@ platforms: each `MenuRef` is an HIObject, so `RetainMenu`, `ReleaseMenu`
 and `CFRelease` manage it and its last release takes it out of the menu
 list. What an item holds by reference (its submenu, and a title icon that is
 a Core Foundation object) is retained while it holds it.
+`Sources/MenuItemData32.swift` has `CopyMenuItemData` and
+`SetMenuItemData`, which don't take attributed text or Core Text fonts, and
+the color table calls, which do nothing.
 
 Menus are drawn and tracked on the main screen: `MenuDisplay`, in the
 private module, draws the bar and the open menu into the screen's pixels
