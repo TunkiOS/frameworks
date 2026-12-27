@@ -12,7 +12,6 @@
 extern "C" {
 #endif
 
-extern CGFloat (HIGetScaleFactor)(void);
 extern OSStatus (HIObjectSetArchivingIgnored)(HIObjectRef inObject, Boolean inIgnored);
 extern OSStatus (HIObjectCopyCustomArchiveData)(HIObjectRef inObject, CFDictionaryRef *outCustomData);
 extern OSStatus (HIObjectSetCustomArchiveData)(HIObjectRef inObject, CFDictionaryRef inCustomData);
@@ -32,7 +31,6 @@ extern OSStatus (IterateThemes)(ThemeIteratorUPP inProc, PRefCon inUserData);
 extern OSStatus (PlayThemeSound)(ThemeSoundKind kind);
 extern OSStatus (BeginThemeDragSound)(ThemeDragSoundKind kind);
 extern OSStatus (EndThemeDragSound)(void);
-extern void (KeyScript)(short code);
 typedef void (*MenuDefProcPtr)(short, MenuRef, Rect *, Point, short *);
 extern MenuDefUPP (NewMenuDefUPP)(MenuDefProcPtr userRoutine);
 extern void (DisposeMenuDefUPP)(MenuDefUPP userUPP);
@@ -41,7 +39,6 @@ extern OSStatus (HIMenuGetContentView)(MenuRef inMenu, ThemeMenuType inMenuType,
 extern OSStatus (HIMenuSetFont)(MenuRef inMenu, MenuItemIndex inItem, CTFontRef inFont);
 extern OSStatus (HIMenuCopyFont)(MenuRef inMenu, MenuItemIndex inItem, CTFontRef *outFont);
 extern OSStatus (HIMenuSetSelection)(MenuRef inMenu, ThemeMenuType inMenuType, MenuItemIndex inItem);
-extern OSStatus (HIMenuCopyParents)(MenuRef inMenu, CFArrayRef *outParents);
 extern OSStatus (HIMenuSetAttributedItemText)(MenuRef inMenu, MenuItemIndex inItem, CFAttributedStringRef inText);
 extern OSStatus (HIMenuCopyAttributedItemText)(MenuRef inMenu, MenuItemIndex inItem, CFAttributedStringRef *outText);
 extern OSStatus (HIMenuSetItemViewClass)(MenuRef inMenu, MenuItemIndex inItem, CFStringRef inClassID, EventRef inInitEvent);
@@ -56,10 +53,6 @@ extern OSStatus (EraseMenuBackground)(MenuRef inMenu, const Rect *inEraseRect, C
 extern OSStatus (ScrollMenuImage)(MenuRef inMenu, const Rect *inScrollRect, int inHScroll, int inVScroll, CGContextRef inContext);
 extern OSStatus (NewDragWithPasteboard)(PasteboardRef inPasteboard, DragRef *outDrag);
 extern OSStatus (GetDragPasteboard)(DragRef inDrag, PasteboardRef *outPasteboard);
-extern OSStatus (GetStandardDropLocation)(DragRef theDrag, StandardDropLocation *outDropLocation);
-extern OSStatus (SetStandardDropLocation)(DragRef theDrag, StandardDropLocation dropLocation);
-extern OSErr (ZoomRects)(const Rect *fromRect, const Rect *toRect, SInt16 zoomSteps, ZoomAcceleration acceleration);
-extern OSErr (ZoomRegion)(RgnHandle region, Point zoomDistance, SInt16 zoomSteps, ZoomAcceleration acceleration);
 extern OSErr (GetDropLocation)(DragRef theDrag, AEDesc *dropLocation);
 extern OSErr (SetDropLocation)(DragRef theDrag, const AEDesc *dropLocation);
 extern ControlDefUPP (NewControlDefUPP)(ControlDefProcPtr userRoutine);
@@ -72,8 +65,6 @@ extern ControlColorUPP (NewControlColorUPP)(ControlColorProcPtr userRoutine);
 extern void (DisposeControlColorUPP)(ControlColorUPP userUPP);
 extern OSStatus (InvokeControlColorUPP)(ControlRef inControl, SInt16 inMessage, SInt16 inDrawDepth, Boolean inDrawInColor, ControlColorUPP userUPP);
 extern void (DragControl)(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis);
-extern OSStatus (HIWindowCreate)(WindowClass inClass, const int *inAttributes, const WindowDefSpec *inDefSpec, HICoordinateSpace inSpace, const HIRect *inBounds, WindowRef *outWindow);
-extern OSStatus (HIWindowGetThemeBackground)(WindowRef inWindow, ThemeBrush *outThemeBrush);
 extern OSStatus (HIWindowSetColorSpace)(WindowRef inWindow, CGColorSpaceRef inColorSpace);
 extern CGColorSpaceRef (HIWindowCopyColorSpace)(WindowRef inWindow);
 extern OSStatus (HIWindowSetDepth)(WindowRef inWindow, HIWindowDepth inDepth);
@@ -84,15 +75,10 @@ extern OSStatus (BeginWindowProxyDrag)(WindowRef window, DragRef *outNewDrag, Rg
 extern OSStatus (EndWindowProxyDrag)(WindowRef window, DragRef theDrag);
 extern OSStatus (HIWindowTrackProxyDrag)(WindowRef inWindow, EventRef inEvent, DragRef inDrag);
 extern OSStatus (TrackWindowProxyFromExistingDrag)(WindowRef window, Point startPt, DragRef drag, RgnHandle inDragOutlineRgn);
-extern Boolean (IsWindowPathSelectEvent)(WindowRef window, EventRef inEvent);
-extern OSStatus (WindowPathSelect)(WindowRef window, MenuRef menu, SInt32 *outMenuResult);
 extern OSStatus (HIWindowCreateCollapsedDockTileContext)(WindowRef inWindow, CGContextRef *outContext, HISize *outContextSize);
 extern OSStatus (HIWindowReleaseCollapsedDockTileContext)(WindowRef inWindow, CGContextRef inContext);
 extern OSStatus (CreateQDContextForCollapsedWindowDockTile)(WindowRef inWindow, CGrafPtr *outContext);
 extern OSStatus (ReleaseQDContextForCollapsedWindowDockTile)(WindowRef inWindow, CGrafPtr inContext);
-extern OSStatus (UpdateCollapsedWindowDockTile)(WindowRef inWindow);
-extern OSStatus (SetWindowDockTileMenu)(WindowRef inWindow, MenuRef inMenu);
-extern MenuRef (GetWindowDockTileMenu)(WindowRef inWindow);
 extern OSStatus (HIWindowGetGreatestAreaDisplay)(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, CGDirectDisplayID *outGreatestDisplay, HIRect *outGreatestDisplayRect);
 extern OSStatus (HIWindowCopyAvailablePositioningShape)(CGDirectDisplayID inDisplay, HICoordinateSpace inSpace, HIShapeRef *outShape);
 extern Boolean (HIWindowIsOnActiveSpace)(WindowRef inWindow);
@@ -275,7 +261,6 @@ extern OSStatus (TXNGetFontMenuHandle)(TXNFontMenuObject iTXNFontMenuObject, Men
 extern OSStatus (TXNDisposeFontMenuObject)(TXNFontMenuObject iTXNFontMenuObject);
 extern OSStatus (TXNDoFontMenuSelection)(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject, SInt16 iMenuID, SInt16 iMenuItem);
 extern OSStatus (TXNPrepareFontMenu)(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject);
-extern OSStatus (HMGetHelpMenu)(MenuRef *outHelpMenu, MenuItemIndex *outFirstCustomItemIndex);
 extern OSStatus (HMSetMenuHelpFromBalloonRsrc)(MenuRef inMenu, SInt16 inHmnuRsrcID);
 extern OSStatus (HMSetDialogHelpFromBalloonRsrc)(DialogRef inDialog, SInt16 inHdlgRsrcID, SInt16 inItemStart);
 typedef void (*ControlUserPaneBackgroundProcPtr)(ControlRef, ControlBackgroundPtr);
@@ -285,8 +270,6 @@ extern void (DisposeControlUserPaneBackgroundUPP)(ControlUserPaneBackgroundUPP u
 extern void (InvokeControlUserPaneBackgroundUPP)(ControlRef control, ControlBackgroundPtr info, ControlUserPaneBackgroundUPP userUPP);
 extern OSStatus (AXUIElementGetDataBrowserItemInfo)(AXUIElementRef inElement, ControlRef inDataBrowser, UInt32 inDesiredInfoVersion, DataBrowserAccessibilityItemInfo *outInfo);
 extern AXUIElementRef (AXUIElementCreateWithDataBrowserAndItemInfo)(ControlRef inDataBrowser, const DataBrowserAccessibilityItemInfo *inInfo);
-extern OSStatus (HIDisclosureTriangleSetDisplaysTitle)(HIViewRef inDisclosureTriangle, Boolean inDisplaysTitle);
-extern Boolean (HIDisclosureTriangleGetDisplaysTitle)(HIViewRef inDisclosureTriangle);
 extern MenuRef (HIMenuViewGetMenu)(HIViewRef inView);
 extern OSStatus (HITextViewCreate)(const HIRect *inBoundsRect, OptionBits inOptions, TXNFrameOptions inTXNFrameOptions, HIViewRef *outTextView);
 extern TXNObject (HITextViewGetTXNObject)(HIViewRef inTextView);
@@ -315,7 +298,6 @@ extern Boolean (TypeSelectNewKey)(const EventRecord *theEvent, TypeSelectRecord 
 extern short (TypeSelectFindItem)(const TypeSelectRecord *tsr, short listSize, TSCode selectMode, IndexToStringUPP getStringProc, void *yourDataPtr);
 extern short (TypeSelectCompare)(const TypeSelectRecord *tsr, ScriptCode testStringScript, StringPtr testStringPtr);
 extern HIObjectRef (HIApplicationGetCurrent)(void);
-extern WindowRef (HIApplicationGetFocus)(Boolean inConsideringModalFocus);
 extern OSStatus (SetApplicationDockTileImage)(CGImageRef inImage);
 extern OSStatus (OverlayApplicationDockTileImage)(CGImageRef inImage);
 extern OSStatus (RestoreApplicationDockTileImage)(void);
@@ -324,10 +306,7 @@ extern CGContextRef (BeginCGContextForApplicationDockTile)(void);
 extern void (EndCGContextForApplicationDockTile)(CGContextRef inContext);
 extern CGrafPtr (BeginQDContextForApplicationDockTile)(void);
 extern void (EndQDContextForApplicationDockTile)(CGrafPtr inContext);
-extern OSStatus (SetApplicationDockTileMenu)(MenuRef inMenu);
-extern MenuRef (GetApplicationDockTileMenu)(void);
 extern OSStatus (CreateCGImageFromPixMaps)(PixMapHandle inImage, PixMapHandle inMask, CGImageRef *outImage);
-extern ScriptCode (GetApplicationScript)(void);
 extern OSStatus (HIAboutBox)(CFDictionaryRef inOptions);
 extern OSStatus (CreateNibReference)(CFStringRef inNibName, IBNibRef *outNibRef);
 extern OSStatus (CreateNibReferenceWithCFBundle)(CFBundleRef inBundle, CFStringRef inNibName, IBNibRef *outNibRef);
