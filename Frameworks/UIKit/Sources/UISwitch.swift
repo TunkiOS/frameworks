@@ -18,11 +18,6 @@ extension UISwitch {
         encodeSwitch(to: coder)
     }
 
-    /// Makes an off switch at the origin.
-    @objc override init() {
-        super.init(frame: CGRect(origin: .zero, size: SwitchRecord.initialSize))
-    }
-
     /// Makes an off switch at the frame's origin, at the size of its style.
     /// QUIRK: in the Mac idiom a new switch is a 16 point check box whatever frame it is given; observed on
     /// Mac Catalyst 27.0, pinned by runSwitchTitleTests.
