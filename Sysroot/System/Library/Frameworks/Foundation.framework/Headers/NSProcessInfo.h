@@ -83,6 +83,12 @@ typedef NS_ENUM(NSInteger, NSProcessInfoThermalState) {
 @property (readonly, getter=isLowPowerModeEnabled) BOOL lowPowerModeEnabled;
 @end
 
+/* Whether an app made for another system runs on this one. */
+@interface NSProcessInfo (NSProcessInfoPlatform)
+@property (readonly, getter=isMacCatalystApp) BOOL macCatalystApp;
+@property (readonly, getter=isiOSAppOnMac) BOOL iOSAppOnMac;
+@end
+
 FOUNDATION_EXPORT const NSNotificationName NSProcessInfoThermalStateDidChangeNotification
     __attribute__((__swift_name__("ProcessInfo.thermalStateDidChangeNotification")));
 FOUNDATION_EXPORT const NSNotificationName NSProcessInfoPowerStateDidChangeNotification;
