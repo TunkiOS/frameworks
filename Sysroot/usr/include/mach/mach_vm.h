@@ -3,6 +3,7 @@
 #ifndef _SYSROOT_MACH_MACH_VM_H
 #define _SYSROOT_MACH_MACH_VM_H
 
+#include <mach/mach_init.h>
 #include <mach/mach_types.h>
 #include <mach/vm_region.h>
 
