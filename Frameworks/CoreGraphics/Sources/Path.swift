@@ -217,8 +217,11 @@ public func applyPath(_ handle: OpaquePointer?, _ info: UnsafeMutableRawPointer?
         case .curve(let value, let first, let second): kind = .addCurveToPoint; points = [point(first), point(second), point(value)]
         case .closeSubpath: kind = .closeSubpath; points = []
         }
+        // An element without points still needs an address, which nothing is read from.
+        if points.isEmpty { points = [CGPoint(x: 0, y: 0)] }
         points.withUnsafeMutableBufferPointer { buffer in
-            var record = CGPathElement(type: kind, points: buffer.baseAddress)
+            guard let start = buffer.baseAddress else { return }
+            var record = CGPathElement(type: kind, points: start)
             callback(info, &record)
         }
     }
