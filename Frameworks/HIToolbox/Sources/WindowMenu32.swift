@@ -13,6 +13,14 @@ import HIToolboxHeaders
 private let noError: Int32 = 0
 private let parameterError: Int32 = -50
 
+/// CopyServicesMenuCommandKeys: no keys, as there is no Services menu.
+@c(CopyServicesMenuCommandKeys)
+public func copyServicesMenuCommandKeys(_ output: UnsafeMutablePointer<UnsafeMutableRawPointer?>?) -> Int32 {
+    guard let output else { return -50 }
+    output.pointee = createArray([])
+    return 0
+}
+
 /// CreateStandardWindowMenu: kWindowMenuIncludeRotate is the one option.
 @c(CreateStandardWindowMenu)
 public func createStandardWindowMenu(_ options: UInt32, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {

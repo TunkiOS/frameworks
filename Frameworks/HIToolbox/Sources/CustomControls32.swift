@@ -44,7 +44,7 @@ private func tell<Record>(_ custom: CustomControl, _ message: Int16, _ record: i
 // MARK: Making
 
 /// The bytes of a collection's first item with a tag, or nil.
-private func item(_ collection: OpaquePointer?, _ tag: UInt32) -> [UInt8]? {
+func collectionItem(_ collection: OpaquePointer?, _ tag: UInt32) -> [UInt8]? {
     var size: Int32 = 0
     guard GetTaggedCollectionItem(collection, tag, 1, &size, nil) == 0, size >= 0 else { return nil }
     var bytes = [UInt8](repeating: 0, count: Int(size))
@@ -68,7 +68,7 @@ private func make(in window: OpaquePointer?, bounds: GraphiteCore.Rect, procedur
     }
     made.setDefinition(custom)
     if let request { made.take(request) }
-    made.takeInitialValues { item(collection, $0) }
+    made.takeInitialValues { collectionItem(collection, $0) }
     let status = Int32(truncatingIfNeeded: custom.tell(Message.initialize, Int(bitPattern: collection)))
     guard controlModel(at: made.address) === made else { return .failure(ToolboxStatus(parameterError)) }
     guard status == noError else {
@@ -105,7 +105,7 @@ func makeRegisteredControl(_ request: ControlRequest, in window: OpaquePointer?)
 }
 
 /// A ControlDefSpec's function: its type, then a union of the function and
-/// a class, which isn't supported yet.
+/// a class, which only CreateCustomControl takes.
 private func procedure(of specification: UnsafeRawPointer) -> Result<UInt, ToolboxStatus> {
     switch specification.loadUnaligned(as: UInt32.self) {
     case 0:
@@ -130,6 +130,12 @@ public func createCustomControl(_ window: OpaquePointer?, _ bounds: UnsafePointe
     defer { if let empty { DisposeCollection(empty) } }
     let place = GraphiteCore.Rect(top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right)
     do throws(ToolboxStatus) {
+        if specification.loadUnaligned(as: UInt32.self) == 1, let owner = windowModel(window) { // kControlDefObjectClass
+            let type = specification.loadUnaligned(fromByteOffset: 4, as: UInt.self)
+            output.pointee = reference(try makeControl(ofClass: type, in: owner.address, bounds: place,
+                                                        collection: initialValues ?? empty).get())
+            return noError
+        }
         let address = try procedure(of: specification).get()
         output.pointee = reference(try make(in: window, bounds: place, procedure: address, variation: 0, request: nil,
                                             collection: initialValues ?? empty).get())

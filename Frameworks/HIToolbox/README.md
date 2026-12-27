@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 94 functions declared in the current SDK: those returning `OSStatus`
+- 86 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,688 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,696 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -708,9 +708,17 @@ carries out its commands, and those that go through the windows or stack them.
 shown, and the response is called from the main event loop at once.
 
 Not yet written: proxy drags that need the Drag Manager,
-toolbars, drawing custom frames (kWindowMsgDraw), `CreateWindowFromResource` (whose
-`'wind'` resource is a flattened collection), and the other calls with Core
-Graphics arguments.
+toolbars, drawing custom frames (kWindowMsgDraw), and the other calls with Core
+Graphics arguments. How a window is described in a collection isn't documented,
+nor is the `'wind'` resource, which is one flattened, so
+`StoreWindowIntoCollection`, `CreateWindowFromCollection` and
+`CreateWindowFromResource` answer `unimpErr`.
+
+`HIAboutBox` shows a window with the application's name, version and copyright.
+The strings come from the strings file the options name, the options, or the
+application's information, in that order. Its size and layout, and that a second
+call replaces the first box, are our own. The standard application handler shows
+it for `kHICommandAbout`.
 
 ### Control Manager
 
@@ -953,7 +961,12 @@ What a control can be asked:
   program's definition has the kind 0, 0, and a drop on a control that takes
   none is `dragNotAcceptedErr`.
 
-Not yet written: control definitions that are object classes, those of a
+`RegisterToolboxObjectClass` registers an HIObject class over
+`kHIViewClassID`, and `CreateCustomControl` makes controls of one. Its handler
+is sent the control's events, and is told to initialize it with the collection
+given. Windows and menus of such a class aren't made.
+
+Not yet written: the definitions of a
 dialog's 'CNTL' items, the ghost and live feedback messages, `DragControl`,
 and `kControlMsgSubValueChanged`.
 

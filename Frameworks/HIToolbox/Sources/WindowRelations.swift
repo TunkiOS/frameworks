@@ -13,6 +13,8 @@ import HIToolboxHeaders
 
 private let noError: Int32 = 0
 private let parameterError: Int32 = -50
+/// unimpErr.
+private let unimplementedError: Int32 = -4
 
 private var list: WindowList { WindowList.shared }
 
@@ -341,6 +343,46 @@ public func hiWindowGetAvailablePositioningBounds(_ display: UInt32, _ space: UI
     guard let output, space == 1 || space == 2 else { return parameterError }
     output.pointee = hiRect(list.availableBounds, from: (0, 0))
     return noError
+}
+
+/// HIWindowGetGreatestAreaDisplay: there is one display, so a window is most
+/// on that. The rectangle leaves the menu bar out. The display's ID is
+/// kCGNullDirectDisplay, which the calls here take for the main display.
+@c(HIWindowGetGreatestAreaDisplay)
+public func hiWindowGetGreatestAreaDisplay(_ window: OpaquePointer?, _ region: UInt16, _ space: UInt32,
+                                           _ display: UnsafeMutablePointer<UInt32>?, _ output: UnsafeMutablePointer<HIRect>?) -> Int32 {
+    guard windowModel(window) != nil else { return WindowStatus.invalidWindow }
+    guard space == 1 || space == 2 else { return parameterError }
+    display?.pointee = 0
+    guard let output else { return noError }
+    var bounds = GetMainDevice()?.pointee?.pointee.gdRect ?? HIToolboxHeaders.Rect()
+    bounds.top = max(bounds.top, getMBarHeight())
+    output.pointee = hiRect(GraphiteCore.Rect(top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right), from: (0, 0))
+    return noError
+}
+
+// MARK: Windows in collections and resources
+
+// A window's description in a collection, and the 'wind' resource that is one
+// flattened, isn't documented, so none is written or read.
+
+@c(StoreWindowIntoCollection)
+public func storeWindow(_ window: OpaquePointer?, _ collection: OpaquePointer?) -> Int32 {
+    guard windowModel(window) != nil else { return WindowStatus.invalidWindow }
+    return collection == nil ? parameterError : unimplementedError
+}
+
+@c(CreateWindowFromCollection)
+public func createWindow(fromCollection collection: OpaquePointer?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    output?.pointee = nil
+    return collection == nil || output == nil ? parameterError : unimplementedError
+}
+
+@c(CreateWindowFromResource)
+public func createWindow(fromResource id: Int16, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let output else { return parameterError }
+    output.pointee = nil
+    return HIToolboxHeaders.GetResource(0x7769_6E64, id) == nil ? -192 : unimplementedError // 'wind', resNotFound
 }
 
 // MARK: Finding windows

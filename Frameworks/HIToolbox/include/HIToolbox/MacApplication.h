@@ -172,6 +172,9 @@ extern CGrafPtr BeginQDContextForApplicationDockTile(void);
 /// Ends drawing the application's Dock tile and frees the port.
 extern void EndQDContextForApplicationDockTile(CGrafPtr inContext);
 
+/// Shows a window about the application: its own strings, or those a dictionary or a strings file it names gives.
+extern OSStatus HIAboutBox(CFDictionaryRef inOptions);
+
 /// The script the application's text is in.
 extern ScriptCode GetApplicationScript(void);
 
