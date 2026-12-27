@@ -22,11 +22,6 @@ extension UITableViewController {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
     }
 
-    /// Makes a controller with a plain table.
-    @objc override init() {
-        super.init(nibName: nil, bundle: nil)
-    }
-
     /// The table, which is the view; setting nil makes a new one on next use.
     @objc var tableView: UITableView! {
         get {
