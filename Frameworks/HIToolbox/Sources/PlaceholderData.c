@@ -25,7 +25,9 @@ const CFStringRef kHIObjectInitParamEventName = CFSTR("eventname");
 const CFStringRef kHIObjectInitParamEventType = CFSTR("type");
 const CFStringRef kHIObjectInitParamUserName = CFSTR("username");
 #else
-// Core Foundation's constant strings are made at load time off Apple platforms.
+// Off Apple platforms the strings are made at load time. They aren't CFSTR's:
+// the portable Core Foundation's hold wrong flags on 32-bit big-endian
+// processors, where its C functions misread them.
 CFStringRef HIToolboxData_kHIDelegateAfterKey __asm__("kHIDelegateAfterKey");
 CFStringRef HIToolboxData_kHIDelegateBeforeKey __asm__("kHIDelegateBeforeKey");
 CFStringRef HIToolboxData_kHIObjectCustomDataClassIDKey __asm__("kHIObjectCustomDataClassIDKey");
@@ -40,18 +42,18 @@ CFStringRef HIToolboxData_kHIObjectInitParamEventType __asm__("kHIObjectInitPara
 CFStringRef HIToolboxData_kHIObjectInitParamUserName __asm__("kHIObjectInitParamUserName");
 
 __attribute__((constructor)) static void HIToolboxPlaceholderData(void) {
-    HIToolboxData_kHIDelegateAfterKey = CFSTR("HIDelegateAfter");
-    HIToolboxData_kHIDelegateBeforeKey = CFSTR("HIDelegateBefore");
-    HIToolboxData_kHIObjectCustomDataClassIDKey = CFSTR("com.apple.classid");
-    HIToolboxData_kHIObjectCustomDataDelegateGroupParametersKey = CFSTR("com.apple.delegategroupparameters");
-    HIToolboxData_kHIObjectCustomDataParameterNamesKey = CFSTR("com.apple.initparamnames");
-    HIToolboxData_kHIObjectCustomDataParameterTypesKey = CFSTR("com.apple.initparamtypes");
-    HIToolboxData_kHIObjectCustomDataParameterValuesKey = CFSTR("com.apple.initparamvalues");
-    HIToolboxData_kHIObjectCustomDataSuperClassIDKey = CFSTR("com.apple.superclassid");
-    HIToolboxData_kHIObjectInitParamDescription = CFSTR("description");
-    HIToolboxData_kHIObjectInitParamEventName = CFSTR("eventname");
-    HIToolboxData_kHIObjectInitParamEventType = CFSTR("type");
-    HIToolboxData_kHIObjectInitParamUserName = CFSTR("username");
+    HIToolboxData_kHIDelegateAfterKey = CFStringCreateWithCString(NULL, "HIDelegateAfter", kCFStringEncodingUTF8);
+    HIToolboxData_kHIDelegateBeforeKey = CFStringCreateWithCString(NULL, "HIDelegateBefore", kCFStringEncodingUTF8);
+    HIToolboxData_kHIObjectCustomDataClassIDKey = CFStringCreateWithCString(NULL, "com.apple.classid", kCFStringEncodingUTF8);
+    HIToolboxData_kHIObjectCustomDataDelegateGroupParametersKey = CFStringCreateWithCString(NULL, "com.apple.delegategroupparameters", kCFStringEncodingUTF8);
+    HIToolboxData_kHIObjectCustomDataParameterNamesKey = CFStringCreateWithCString(NULL, "com.apple.initparamnames", kCFStringEncodingUTF8);
+    HIToolboxData_kHIObjectCustomDataParameterTypesKey = CFStringCreateWithCString(NULL, "com.apple.initparamtypes", kCFStringEncodingUTF8);
+    HIToolboxData_kHIObjectCustomDataParameterValuesKey = CFStringCreateWithCString(NULL, "com.apple.initparamvalues", kCFStringEncodingUTF8);
+    HIToolboxData_kHIObjectCustomDataSuperClassIDKey = CFStringCreateWithCString(NULL, "com.apple.superclassid", kCFStringEncodingUTF8);
+    HIToolboxData_kHIObjectInitParamDescription = CFStringCreateWithCString(NULL, "description", kCFStringEncodingUTF8);
+    HIToolboxData_kHIObjectInitParamEventName = CFStringCreateWithCString(NULL, "eventname", kCFStringEncodingUTF8);
+    HIToolboxData_kHIObjectInitParamEventType = CFStringCreateWithCString(NULL, "type", kCFStringEncodingUTF8);
+    HIToolboxData_kHIObjectInitParamUserName = CFStringCreateWithCString(NULL, "username", kCFStringEncodingUTF8);
 }
 #endif
 #endif
