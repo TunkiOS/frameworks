@@ -87,8 +87,18 @@ it under qemu.
   file's type, creator and resource fork are in the AppleDouble file beside it. Names with no
   folder are in the working folder, or beside the executable of a program in a bundle; `HSetVol`
   changes that, and a volume alone is its top folder. `Allocate` and `AllocContig` only check
-  that there is room, since the file systems underneath give it as it is written. Parameter
-  blocks aren't written yet.
+  that there is room, since the file systems underneath give it as it is written.
+- **Parameter blocks** (80 functions, 40 calls): the calls above with everything in one block, and
+  those that only have a block: `PBGetCatInfo`, `PBSetCatInfo`, `PBGetFCBInfo`, file IDs and what a
+  volume is and can do. The `Async` form of each is done when it returns: it answers `noErr`, and
+  the result is in the block when the completion routine is called. Deny modes only give the
+  access asked for; others aren't kept out. A file ID lasts as long as the program. `PBHCopyFile`
+  and `PBHMoveRename` are for file servers and give `paramErr`. `PBCatSearch`, the Desktop
+  Manager and file sharing aren't written yet.
+- **Blocks for `FSRef`s, forks and volumes** (66 functions, 33 calls): each does what the function
+  with separate parameters does.
+- **Volumes** (4 functions): `FSGetVolumeInfo`, `FSGetVolumeParms` and `FSFlushVolume`.
+  `FSSetVolumeInfo` accepts the information that can be set, but nothing here keeps it.
 - **`FSRef`s and forks** (37 functions): an `FSRef` has the number of a file that the library
   remembers by its path, device and inode, so it finds the file after it is renamed or moved, but
   means nothing to another process. A file moved by another program is looked for in the folders
