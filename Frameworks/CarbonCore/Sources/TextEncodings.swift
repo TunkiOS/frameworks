@@ -26,6 +26,9 @@ private func store(_ list: [UInt32]?, count: UnsafeMutablePointer<UInt>?) -> Int
     return 0
 }
 
+/// The size of a record that says where a run begins and which encoding it is in. Its two numbers are packed.
+let encodingRunSize = MemoryLayout<UInt>.size + 4
+
 /// Copies text into a string with a length byte.
 func storePascal(_ text: [UInt8], _ string: UnsafeMutablePointer<UInt8>?) {
     guard let string else { return }
@@ -114,6 +117,15 @@ func hasConverter(_ encoding: UInt32) -> Bool {
     CFStringIsEncodingAvailable(encoding) || CFStringIsEncodingAvailable(EncodingNumber(encoding).base)
 }
 
+/// The encodings of a list that there is a converter for. On Apple platforms that is all of them.
+private func convertible(_ encodings: [UInt32]) -> [UInt32] {
+    #if canImport(Darwin)
+    return encodings
+    #else
+    return encodings.filter { EncodingNumber($0).isUnicode || hasConverter($0) }
+    #endif
+}
+
 /// The name of an encoding for people, in one encoding of the caller's choice.
 @_cdecl("GetTextEncodingName")
 public func GetTextEncodingName(_ iEncoding: UInt32, _ iNamePartSelector: UInt32, _ iPreferredRegion: Int16, _ iPreferredEncoding: UInt32, _ iOutputBufLen: UInt,
@@ -123,7 +135,7 @@ public func GetTextEncodingName(_ iEncoding: UInt32, _ iNamePartSelector: UInt32
     oNameLength?.pointee = 0
     let name: String
     if let own = encoding.displayName { name = own } else {
-        guard !encoding.isUnicode, let known = CFStringGetNameOfEncoding(iEncoding) as String?, !known.isEmpty else {
+        guard !encoding.isUnicode, let known = CFStringGetNameOfEncoding(iEncoding).map({ CarbonCore.text(of: $0) }), !known.isEmpty else {
             oActualEncoding?.pointee = 0
             return TextStatus.unsupported
         }
@@ -136,7 +148,7 @@ public func GetTextEncodingName(_ iEncoding: UInt32, _ iNamePartSelector: UInt32
     }
     let preferred = EncodingNumber(iPreferredEncoding), bytes: [UInt8]
     if preferred.isUnicode, preferred.format == 0 {
-        bytes = text.utf16.flatMap { unit in withUnsafeBytes(of: unit) { Array($0) } }
+        bytes = text.utf16.flatMap(\.ownBytes)
         oActualEncoding?.pointee = iPreferredEncoding
     } else {
         bytes = Array(text.utf8)
@@ -168,14 +180,14 @@ public func TECGetTextEncodingInternetName(_ textEncoding: UInt32, _ encodingNam
 
 /// The name of an encoding on the internet, and its number in the IANA registry.
 @_cdecl("TECCopyTextEncodingInternetNameAndMIB")
-public func TECCopyTextEncodingInternetNameAndMIB(_ textEncoding: UInt32, _ usage: UInt32, _ encodingNamePtr: UnsafeMutablePointer<Unmanaged<CFString>?>?,
+public func TECCopyTextEncodingInternetNameAndMIB(_ textEncoding: UInt32, _ usage: UInt32, _ encodingNamePtr: UnsafeMutablePointer<UnsafeRawPointer?>?,
                                                   _ mibEnumPtr: UnsafeMutablePointer<Int32>?) -> Int32 {
     guard let found = EncodingNumber(textEncoding).internetName else {
         encodingNamePtr?.pointee = nil
         mibEnumPtr?.pointee = 0
         return TextStatus.unsupported
     }
-    encodingNamePtr?.pointee = Unmanaged.passRetained(found.name as CFString)
+    encodingNamePtr?.pointee = reference(to: coreString(found.name))
     mibEnumPtr?.pointee = found.number
     return 0
 }
@@ -183,7 +195,7 @@ public func TECCopyTextEncodingInternetNameAndMIB(_ textEncoding: UInt32, _ usag
 /// The encoding for a name used on the internet.
 private func encoding(named name: String) -> UInt32? {
     if let known = EncodingNumber(internetName: name) { return known.rawValue }
-    let found = CFStringConvertIANACharSetNameToEncoding(name as CFString)
+    let found = CFStringConvertIANACharSetNameToEncoding(coreString(name))
     return found == kCFStringEncodingInvalidId ? nil : EncodingNumber(found).resolved.rawValue
 }
 
@@ -198,9 +210,9 @@ public func TECGetTextEncodingFromInternetName(_ textEncoding: UnsafeMutablePoin
 
 /// The encoding for a name used on the internet or, without one, for a number in the IANA registry.
 @_cdecl("TECGetTextEncodingFromInternetNameOrMIB")
-public func TECGetTextEncodingFromInternetNameOrMIB(_ textEncodingPtr: UnsafeMutablePointer<UInt32>?, _ usage: UInt32, _ encodingName: CFString?, _ mibEnum: Int32) -> Int32 {
+public func TECGetTextEncodingFromInternetNameOrMIB(_ textEncodingPtr: UnsafeMutablePointer<UInt32>?, _ usage: UInt32, _ encodingName: UnsafeRawPointer?, _ mibEnum: Int32) -> Int32 {
     guard let textEncodingPtr else { return TextStatus.parameter }
-    let found = encodingName.map { encoding(named: $0 as String) } ?? EncodingNumber(registryNumber: mibEnum)?.rawValue
+    let found = coreString(at: encodingName).map { encoding(named: text(of: $0)) } ?? EncodingNumber(registryNumber: mibEnum)?.rawValue
     textEncodingPtr.pointee = found ?? 0xFFFF
     return found == nil ? TextStatus.unsupported : 0
 }
@@ -209,15 +221,15 @@ public func TECGetTextEncodingFromInternetNameOrMIB(_ textEncodingPtr: UnsafeMut
 
 /// How many encodings there are.
 @_cdecl("TECCountAvailableTextEncodings")
-public func TECCountAvailableTextEncodings(_ numberEncodings: UnsafeMutablePointer<UInt>?) -> Int32 { store(EncodingNumber.all, count: numberEncodings) }
+public func TECCountAvailableTextEncodings(_ numberEncodings: UnsafeMutablePointer<UInt>?) -> Int32 { store(convertible(EncodingNumber.all), count: numberEncodings) }
 
 /// The encodings there are.
 @_cdecl("TECGetAvailableTextEncodings")
 public func TECGetAvailableTextEncodings(_ availableEncodings: UnsafeMutablePointer<UInt32>?, _ maxAvailableEncodings: UInt, _ actualAvailableEncodings: UnsafeMutablePointer<UInt>?) -> Int32 {
-    fill(availableEncodings, maxAvailableEncodings, actualAvailableEncodings, with: EncodingNumber.all)
+    fill(availableEncodings, maxAvailableEncodings, actualAvailableEncodings, with: convertible(EncodingNumber.all))
 }
 
-private let directConversions: [(UInt32, UInt32)] = EncodingNumber.all.flatMap { source in EncodingNumber(source).destinations.map { (source, $0) } }
+private let directConversions: [(UInt32, UInt32)] = convertible(EncodingNumber.all).flatMap { source in convertible(EncodingNumber(source).destinations).map { (source, $0) } }
 
 /// How many conversions between two encodings take one step.
 @_cdecl("TECCountDirectTextEncodingConversions")
@@ -244,14 +256,14 @@ public func TECGetDirectTextEncodingConversions(_ availableConversions: UnsafeMu
 /// How many encodings text in one encoding turns into in one step.
 @_cdecl("TECCountDestinationTextEncodings")
 public func TECCountDestinationTextEncodings(_ inputEncoding: UInt32, _ numberOfEncodings: UnsafeMutablePointer<UInt>?) -> Int32 {
-    store(EncodingNumber(inputEncoding).resolved.destinations, count: numberOfEncodings)
+    store(convertible(EncodingNumber(inputEncoding).resolved.destinations), count: numberOfEncodings)
 }
 
 /// The encodings that text in one encoding turns into in one step.
 @_cdecl("TECGetDestinationTextEncodings")
 public func TECGetDestinationTextEncodings(_ inputEncoding: UInt32, _ destinationEncodings: UnsafeMutablePointer<UInt32>?, _ maxDestinationEncodings: UInt,
                                            _ actualDestinationEncodings: UnsafeMutablePointer<UInt>?) -> Int32 {
-    fill(destinationEncodings, maxDestinationEncodings, actualDestinationEncodings, with: EncodingNumber(inputEncoding).resolved.destinations)
+    fill(destinationEncodings, maxDestinationEncodings, actualDestinationEncodings, with: convertible(EncodingNumber(inputEncoding).resolved.destinations))
 }
 
 /// How many character sets an encoding switches between.
@@ -294,12 +306,12 @@ public func TECGetMailTextEncodings(_ locale: Int16, _ availableEncodings: Unsaf
 
 /// How many encodings text can be tested for.
 @_cdecl("TECCountAvailableSniffers")
-public func TECCountAvailableSniffers(_ numberOfEncodings: UnsafeMutablePointer<UInt>?) -> Int32 { store(EncodingNumber.detectable, count: numberOfEncodings) }
+public func TECCountAvailableSniffers(_ numberOfEncodings: UnsafeMutablePointer<UInt>?) -> Int32 { store(convertible(EncodingNumber.detectable), count: numberOfEncodings) }
 
 /// The encodings that text can be tested for.
 @_cdecl("TECGetAvailableSniffers")
 public func TECGetAvailableSniffers(_ availableSniffers: UnsafeMutablePointer<UInt32>?, _ maxAvailableSniffers: UInt, _ actualAvailableSniffers: UnsafeMutablePointer<UInt>?) -> Int32 {
-    fill(availableSniffers, maxAvailableSniffers, actualAvailableSniffers, with: EncodingNumber.detectable)
+    fill(availableSniffers, maxAvailableSniffers, actualAvailableSniffers, with: convertible(EncodingNumber.detectable))
 }
 
 /// Describes the converters in a new handle.
