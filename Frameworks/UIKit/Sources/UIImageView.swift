@@ -42,12 +42,6 @@ extension UIImageView {
         encodeImageView(to: coder)
     }
 
-    /// An empty image view with no size.
-    @objc override init() {
-        super.init(frame: .zero)
-        isUserInteractionEnabled = false
-    }
-
     /// An empty image view at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)

@@ -47,9 +47,6 @@ extension UINavigationBar {
         encodeNavigationBar(to: coder)
     }
 
-    /// A bar with no frame.
-    @objc override init() { super.init(frame: .zero) }
-
     /// A bar at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) { super.init(frame: frame) }
 

@@ -81,8 +81,6 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @interface UITabBarController : UIViewController <UITabBarDelegate>
 /// Reading a controller from an archive is not written yet.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
-/// Makes a controller with no tabs.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a controller with no tabs; the nib is not read.
 - (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_DESIGNATED_INITIALIZER;
 

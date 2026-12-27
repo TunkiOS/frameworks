@@ -17,7 +17,6 @@ final class TrackingControl: UIControl {
     var calls: [String] = []
     var keepTracking = true
     override init(frame: CGRect) { super.init(frame: frame) }
-    override init() { super.init() }
     required init?(coder: NSCoder) { fatalError("archives are not read") }
     override func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool { calls.append("begin"); return keepTracking }
     override func continueTracking(_ touch: UITouch, with event: UIEvent?) -> Bool { calls.append("continue"); return keepTracking }

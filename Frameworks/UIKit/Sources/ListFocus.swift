@@ -204,7 +204,7 @@ extension UITableView: ListFocusing {
     }
 
     @nonobjc private func listContext(_ context: UIFocusUpdateContext, _ previous: RowPath?, _ next: RowPath?) -> UITableViewFocusUpdateContext {
-        let list = (UITableViewFocusUpdateContext.self as NSObject.Type).init() as! UITableViewFocusUpdateContext
+        let list = OwnedTableFocusContext.make()
         (list.previous, list.next, list.heading) = (context.previous, context.next, context.heading)
         list.previousPath = previous.map { IndexPath($0) as NSIndexPath }
         list.nextPath = next.map { IndexPath($0) as NSIndexPath }
@@ -276,7 +276,7 @@ extension UICollectionView: ListFocusing {
     }
 
     @nonobjc private func listContext(_ context: UIFocusUpdateContext, _ previous: RowPath?, _ next: RowPath?) -> UICollectionViewFocusUpdateContext {
-        let list = (UICollectionViewFocusUpdateContext.self as NSObject.Type).init() as! UICollectionViewFocusUpdateContext
+        let list = OwnedCollectionFocusContext.make()
         (list.previous, list.next, list.heading) = (context.previous, context.next, context.heading)
         list.previousPath = previous.map { IndexPath($0) as NSIndexPath }
         list.nextPath = next.map { IndexPath($0) as NSIndexPath }

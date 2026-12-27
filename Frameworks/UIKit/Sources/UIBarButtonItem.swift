@@ -372,6 +372,11 @@ extension UIBarButtonItemGroup {
     /// The navigation bar that shows the group, which may have no item yet.
     @nonobjc final weak var holder: UINavigationBar?
 
+    /// A group with no items.
+    @objc override init() {
+        super.init()
+    }
+
     /// A group of the items, each taken from the group it was in.
     @objc(initWithBarButtonItems:representativeItem:) init(barButtonItems: [UIBarButtonItem], representativeItem: UIBarButtonItem?) {
         super.init()

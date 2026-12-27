@@ -152,8 +152,14 @@ extension UIBarAppearance {
 
 @objc @implementation
 extension UIBarButtonItemStateAppearance {
-    /// A look with no attributes.
-    @objc override init() { super.init() }
+    /// Raises: a state's look belongs to an item appearance, which makes it.
+    /// QUIRK: NSInvalidArgumentException; observed on Mac Catalyst 27.0, pinned by runMadeRaiseTests.
+    @objc override init() {
+        super.init()
+        if !(self is any MadeByOwner) {
+            raiseForInit("UIBarButtonItemStateAppearance", .invalidArgumentException, use: "the states of a UIBarButtonItemAppearance")
+        }
+    }
 
     /// The title's text attributes.
     @objc var titleTextAttributes: [NSAttributedString.Key: Any] = [:]
@@ -214,13 +220,13 @@ extension UIBarButtonItemAppearance {
     @nonobjc final var itemStyle = 0
 
     /// The look when enabled.
-    @objc let normal = UIBarButtonItemStateAppearance()
+    @objc let normal = OwnedBarButtonItemState.make()
     /// The look while pressed.
-    @objc let highlighted = UIBarButtonItemStateAppearance()
+    @objc let highlighted = OwnedBarButtonItemState.make()
     /// The look when disabled.
-    @objc let disabled = UIBarButtonItemStateAppearance()
+    @objc let disabled = OwnedBarButtonItemState.make()
     /// The look with focus.
-    @objc let focused = UIBarButtonItemStateAppearance()
+    @objc let focused = OwnedBarButtonItemState.make()
 }
 
 @objc @implementation
@@ -309,8 +315,14 @@ extension UIToolbarAppearance {
 
 @objc @implementation
 extension UITabBarItemStateAppearance {
-    /// A look with no attributes.
-    @objc override init() { super.init() }
+    /// Raises: a state's look belongs to an item appearance, which makes it.
+    /// QUIRK: NSInvalidArgumentException; observed on Mac Catalyst 27.0, pinned by runMadeRaiseTests.
+    @objc override init() {
+        super.init()
+        if !(self is any MadeByOwner) {
+            raiseForInit("UITabBarItemStateAppearance", .invalidArgumentException, use: "the states of a UITabBarItemAppearance")
+        }
+    }
 
     /// The title's text attributes.
     @objc var titleTextAttributes: [NSAttributedString.Key: Any] = [:]
@@ -382,13 +394,13 @@ extension UITabBarItemAppearance {
     @nonobjc final var itemStyle = 0
 
     /// The look of an unselected item.
-    @objc let normal = UITabBarItemStateAppearance()
+    @objc let normal = OwnedTabBarItemState.make()
     /// The look of the selected item.
-    @objc let selected = UITabBarItemStateAppearance()
+    @objc let selected = OwnedTabBarItemState.make()
     /// The look of a disabled item.
-    @objc let disabled = UITabBarItemStateAppearance()
+    @objc let disabled = OwnedTabBarItemState.make()
     /// The look of an item with focus.
-    @objc let focused = UITabBarItemStateAppearance()
+    @objc let focused = OwnedTabBarItemState.make()
 }
 
 @objc @implementation
@@ -433,4 +445,12 @@ extension UITabBarAppearance {
         get { extras.itemSpacing }
         set { extras.itemSpacing = newValue }
     }
+}
+
+private final class OwnedBarButtonItemState: UIBarButtonItemStateAppearance, MadeByOwner {
+    static func make() -> UIBarButtonItemStateAppearance { handOver(OwnedBarButtonItemState(), as: UIBarButtonItemStateAppearance.self) }
+}
+
+private final class OwnedTabBarItemState: UITabBarItemStateAppearance, MadeByOwner {
+    static func make() -> UITabBarItemStateAppearance { handOver(OwnedTabBarItemState(), as: UITabBarItemStateAppearance.self) }
 }

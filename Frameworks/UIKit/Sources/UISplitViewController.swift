@@ -17,9 +17,6 @@ extension UISplitViewController {
         encodeSplit(to: coder)
     }
 
-    /// A classic-style split view controller.
-    @objc override init() { super.init(nibName: nil, bundle: nil) }
-
     /// A classic-style split view controller; the nib is not read.
     @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)

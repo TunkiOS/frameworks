@@ -10,7 +10,7 @@ API_AVAILABLE(ios(6.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 @interface UIRefreshControl : UIControl
 
 /// Makes a control of the default size, 320 by 60 points; a scroll view it is given to sizes it.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
+- (instancetype)init;
 /// Makes a control with a frame.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
 /// Reads a refresh control from an archive.

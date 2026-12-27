@@ -156,8 +156,6 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(3.2)) API_UNAVAILABLE(watchos)
 
 /// Reading a controller from an archive is not written yet.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
-/// A classic-style split view controller.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// A classic-style split view controller; the nib is not read.
 - (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_DESIGNATED_INITIALIZER;
 /// A split view controller of a style.

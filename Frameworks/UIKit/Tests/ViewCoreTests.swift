@@ -306,7 +306,7 @@ func testPresentationControllerDefaults() {
 
 final class ShowingParent: UIViewController {
     var shown: [UIViewController] = []
-    override init() { super.init() }
+    override init(nibName: String?, bundle: Bundle?) { super.init(nibName: nibName, bundle: bundle) }
     required init?(coder: NSCoder) { fatalError("archives are not read") }
     override func show(_ vc: UIViewController, sender: Any?) { shown.append(vc) }
 }

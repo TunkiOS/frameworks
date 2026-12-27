@@ -407,7 +407,8 @@ extension UIActivityIndicatorView {
         // pinned by runControlArchivingTests.
         let key = coder.containsValue(forKey: "UIActivityIndicatorViewStyle-Modern") ? "UIActivityIndicatorViewStyle-Modern" : "UIActivityIndicatorViewStyle"
         style = UIActivityIndicatorView.Style(rawValue: coder.decodeInteger(forKey: key)) ?? .medium
-        bounds.size = ActivityIndicatorRecord.size(for: style)
+        // An archive without the view's bounds gives an indicator of its style's size.
+        if !coder.containsValue(forKey: "UIBounds") { bounds.size = ActivityIndicatorRecord.size(for: style) }
         hidesWhenStopped = coder.decodedBool("UIHidesWhenStopped", default: true)
         if let color = coder.decoded("UIColor", as: UIColor.self) { self.color = color }
         if coder.decodeBool(forKey: "UIAnimating") { startAnimating() }

@@ -101,23 +101,27 @@ extension UIPasteControl.Configuration {
 
     /// A look read back from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        values.displayMode = UInt(coder.decodeInteger(forKey: "displayMode"))
-        values.cornerStyle = coder.decodeInteger(forKey: "cornerStyle")
-        values.cornerRadius = coder.decodeDouble(forKey: "cornerRadius")
-        if coder.containsValue(forKey: "imagePlacement") { values.imagePlacement = UInt(coder.decodeInteger(forKey: "imagePlacement")) }
-        values.foreground = coder.decodeObject(of: UIColor.self, forKey: "baseForegroundColor")
-        values.background = coder.decodeObject(of: UIColor.self, forKey: "baseBackgroundColor")
+        let prefix = "UIPasteControlConfiguration"
+        values.displayMode = UInt(bitPattern: coder.decodeInteger(forKey: prefix + "DisplayMode"))
+        if coder.containsValue(forKey: prefix + "CornerStyle") { values.cornerStyle = coder.decodeInteger(forKey: prefix + "CornerStyle") }
+        values.cornerRadius = coder.decodeDouble(forKey: prefix + "CornerRadius")
+        if coder.containsValue(forKey: prefix + "ImagePlacement") {
+            values.imagePlacement = UInt(bitPattern: coder.decodeInteger(forKey: prefix + "ImagePlacement"))
+        }
+        values.foreground = coder.decodeObject(of: UIColor.self, forKey: prefix + "BaseForegroundColor")
+        values.background = coder.decodeObject(of: UIColor.self, forKey: prefix + "BaseBackgroundColor")
         super.init()
     }
 
     /// Writes the look.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(Int(values.displayMode), forKey: "displayMode")
-        coder.encode(values.cornerStyle, forKey: "cornerStyle")
-        coder.encode(Double(values.cornerRadius), forKey: "cornerRadius")
-        coder.encode(Int(values.imagePlacement), forKey: "imagePlacement")
-        coder.encode(values.foreground, forKey: "baseForegroundColor")
-        coder.encode(values.background, forKey: "baseBackgroundColor")
+        let prefix = "UIPasteControlConfiguration"
+        coder.encode(Int(bitPattern: values.displayMode), forKey: prefix + "DisplayMode")
+        coder.encode(values.cornerStyle, forKey: prefix + "CornerStyle")
+        coder.encode(Double(values.cornerRadius), forKey: prefix + "CornerRadius")
+        coder.encode(Int(bitPattern: values.imagePlacement), forKey: prefix + "ImagePlacement")
+        coder.encode(values.foreground, forKey: prefix + "BaseForegroundColor")
+        coder.encode(values.background, forKey: prefix + "BaseBackgroundColor")
     }
 
     /// Looks are read back with secure coding.
@@ -191,10 +195,19 @@ extension UIPasteControl {
         addTarget(self, action: #selector(_compatPaste), for: .primaryActionTriggered)
     }
 
-    /// A control read back from an archive, with the default look.
+    /// A control read back from an archive, with its look, and its target when that is in the archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        if let archived = coder.decodeObject(of: UIPasteControl.Configuration.self, forKey: "UIPasteControlConfiguration") { look = archived.values }
+        pasteTarget = coder.decodeObject(forKey: "UIPasteControlTarget") as? any UIPasteConfigurationSupporting
         addTarget(self, action: #selector(_compatPaste), for: .primaryActionTriggered)
+    }
+
+    /// Writes the control's own values, its look, and its target when that is archived too.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encode(look.configuration(), forKey: "UIPasteControlConfiguration")
+        coder.encodeConditionalObject(pasteTarget, forKey: "UIPasteControlTarget")
     }
 
     /// A control of the frame with the default look.

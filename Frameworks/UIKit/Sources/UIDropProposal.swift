@@ -100,6 +100,13 @@ extension UICollectionViewPlaceholder {
     @nonobjc final let insertionIndexPath: NSIndexPath
     @nonobjc final let reuseIdentifier: String
 
+    /// A placeholder with no index path and no reuse identifier; no cell can be made for it.
+    @objc override init() {
+        insertionIndexPath = NSIndexPath()
+        reuseIdentifier = ""
+        super.init()
+    }
+
     /// A placeholder at an index path, made from cells of a reuse identifier.
     @objc(initWithInsertionIndexPath:reuseIdentifier:) init(insertionIndexPath: IndexPath, reuseIdentifier: String) {
         self.insertionIndexPath = insertionIndexPath as NSIndexPath
@@ -122,6 +129,14 @@ extension UITableViewPlaceholder {
     @nonobjc final let insertionIndexPath: NSIndexPath
     @nonobjc final let reuseIdentifier: String
     @nonobjc final let rowHeight: CGFloat
+
+    /// A placeholder with no index path and no reuse identifier; no cell can be made for it.
+    @objc override init() {
+        insertionIndexPath = NSIndexPath()
+        reuseIdentifier = ""
+        rowHeight = 0
+        super.init()
+    }
 
     /// A placeholder at an index path, made from cells of a reuse identifier, of a height.
     @objc(initWithInsertionIndexPath:reuseIdentifier:rowHeight:) init(insertionIndexPath: IndexPath, reuseIdentifier: String, rowHeight: CGFloat) {

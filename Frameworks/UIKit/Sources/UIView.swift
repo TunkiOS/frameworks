@@ -7,10 +7,10 @@ import QuartzCore
 extension UIView {
     @nonobjc final let record = ViewRecord()
 
-    /// Makes a view with an empty frame.
-    @objc override init() {
-        super.init()
-        setUp(frame: .zero)
+    /// Makes a view with an empty frame, through `initWithFrame:`, so that a subclass which sets itself up there is
+    /// set up however it is made.
+    @objc override convenience init() {
+        self.init(frame: .zero)
     }
 
     /// Makes a view at a frame, with a layer of the class's `layerClass`.

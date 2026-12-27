@@ -56,8 +56,6 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 - (instancetype)initWithRootViewController:(UIViewController *)rootViewController NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// Makes a controller with an empty stack; the nib is not read.
 - (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(2.0), macCatalyst(13.1));
-/// Makes a controller with an empty stack.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Reading a controller from an archive is not written yet; it stops the
 /// program.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(2.0), macCatalyst(13.1));

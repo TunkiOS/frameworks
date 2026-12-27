@@ -22,11 +22,11 @@ extension UIInputView {
         self.init(frame: frame, inputViewStyle: .default)
     }
 
-    /// QUIRK: an archived input view comes back with the default look; observed through the class's public
-    /// initializers on Mac Catalyst 27.0.
+    /// Reads the view's own values.
+    /// QUIRK: neither the look nor the self-sizing is archived, so both are the default ones; observed on Mac Catalyst
+    /// 27.0, pinned by runMadeViewTests.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        style = UIInputViewStyle(rawValue: coder.decodeInteger(forKey: "UIInputViewStyle")) ?? .default
-        super.init(frame: .zero)
+        super.init(coder: coder)
     }
 
     @objc var inputViewStyle: UIInputViewStyle { style }
@@ -40,11 +40,6 @@ extension UIInputView {
 @objc @implementation
 extension UIInputViewController {
     @nonobjc final let controllerValues = InputViewControllerValues()
-
-    /// Makes a controller with no nib.
-    @objc override init() {
-        super.init(nibName: nil, bundle: nil)
-    }
 
     @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)

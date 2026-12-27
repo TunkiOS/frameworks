@@ -18,11 +18,6 @@ extension UIDatePicker {
         encodeDatePicker(to: coder)
     }
 
-    /// Makes a picker of the date and time, set to now.
-    @objc override init() {
-        super.init(frame: CGRect(origin: .zero, size: DatePickerRecord.initialSize))
-    }
-
     /// Makes a picker at a frame's origin, at the size a picker starts with.
     /// QUIRK: a date picker made with any frame is 188 by 20 points; observed on Mac Catalyst 27.0, pinned by runDatePickerTests.
     @objc(initWithFrame:) override init(frame: CGRect) {

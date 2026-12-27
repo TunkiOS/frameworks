@@ -126,7 +126,7 @@ extension UICollectionViewListCell {
         }
         let view: UIView
         switch accessory {
-        case let custom as __UICellAccessoryCustomView: view = custom.view
+        case let custom as __UICellAccessoryCustomView: view = custom.customView
         case let label as __UICellAccessoryLabel:
             let made = UILabel(frame: .zero)
             made.text = label.shownText

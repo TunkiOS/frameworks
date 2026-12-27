@@ -60,8 +60,6 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos)
 /// A search controller showing its results in a controller, or in the
 /// presenting controller when nil.
 - (instancetype)initWithSearchResultsController:(nullable UIViewController *)searchResultsController NS_DESIGNATED_INITIALIZER;
-/// A search controller with no results controller.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// A search controller with no results controller; the nib is not read.
 - (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_DESIGNATED_INITIALIZER;
 /// Reading a search controller from an archive is not written yet.

@@ -18,15 +18,10 @@ extension UIPickerView {
         encodePickerView(to: coder)
     }
 
-    /// Makes a picker of the standard size.
-    /// QUIRK: a picker view made with no frame is 320 by 216 points; observed on Mac Catalyst 27.0, pinned by runPickerViewTests.
-    @objc override init() {
-        super.init(frame: CGRect(origin: .zero, size: PickerRecord.size))
-    }
-
-    /// Makes a picker at a frame.
+    /// Makes a picker at a frame; one with no size gets the picker's own, 320 by 216 points.
+    /// QUIRK: so does `init`, which asks for no size; observed on Mac Catalyst 27.0, pinned by runMadeViewTests.
     @objc(initWithFrame:) override init(frame: CGRect) {
-        super.init(frame: frame)
+        super.init(frame: CGRect(origin: frame.origin, size: frame.size == .zero ? PickerRecord.size : frame.size))
     }
 
     /// The data source; the counts are asked for again when it changes.

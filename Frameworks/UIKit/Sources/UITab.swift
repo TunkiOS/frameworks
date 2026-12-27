@@ -13,6 +13,35 @@ extension UITab {
         super.init()
     }
 
+    /// A tab with no identifier, title or controller, which cannot be selected.
+    /// QUIRK: the tab starts disabled, unlike others; observed on Mac Catalyst 27.0, pinned by runMadeConfigurationTests.
+    /// The system's title and identifier are then nil, though declared as never nil; here they are empty.
+    @objc override init() {
+        identifier = ""
+        title = ""
+        super.init()
+        enabledValue = false
+    }
+
+    /// The tab's identifier, title and what else it has been given.
+    /// QUIRK: the flags are named only when on, the lines and the image only when set; observed on Mac Catalyst 27.0,
+    /// pinned by runMadeConfigurationTests.
+    @objc public override var description: String {
+        var parts = ["identifier=\(identifier)", "title=\(title)"]
+        if let subtitle { parts.append("subtitle=\(subtitle)") }
+        if let image { parts.append("image=\(TabDescription.short(image))") }
+        if let badgeValue { parts.append("badgeValue=\(badgeValue)") }
+        parts.append("placement=\(TabDescription.name(of: preferredPlacement))")
+        if hiddenValue { parts.append("hidden=YES") }
+        if enabledValue { parts.append("enabled=YES") }
+        if allowsHiding { parts.append("allowsHiding=YES") }
+        if let made { parts.append("viewController=\(TabDescription.short(made))") }
+        if let group = self as? UITabGroup, !group.childList.isEmpty {
+            parts.append("children=\(TabDescription.short(group.childList as NSArray))")
+        }
+        return "<\(NSStringFromClass(type(of: self))): \(addressText(self)): \(parts.joined(separator: ", "))>"
+    }
+
     @nonobjc final var provider: ((UITab) -> UIViewController)?
     @nonobjc final var made: UIViewController?
     @nonobjc final weak var parentGroup: UITabGroup?
@@ -119,4 +148,24 @@ extension UITab {
 extension UIViewController {
     /// The tab whose provider made this controller.
     @objc weak var tab: UITab? { barItems.tab }
+}
+
+/// The words of a tab's description.
+private enum TabDescription {
+    /// An object as its class and address.
+    static func short(_ object: NSObject) -> String {
+        "<\(NSStringFromClass(type(of: object))): \(addressText(object))>"
+    }
+
+    static func name(of placement: UITab.Placement) -> String {
+        switch placement {
+        case .automatic: return ".automatic"
+        case .default: return ".default"
+        case .optional: return ".optional"
+        case .pinned: return ".pinned"
+        case .fixed: return ".fixed"
+        case .sidebarOnly: return ".sidebarOnly"
+        default: return "<unknown>(\(placement.rawValue))"
+        }
+    }
 }

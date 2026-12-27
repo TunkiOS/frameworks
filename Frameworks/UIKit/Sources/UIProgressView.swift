@@ -18,11 +18,6 @@ extension UIProgressView {
         encodeProgressView(to: coder)
     }
 
-    /// Makes an empty bar with no width.
-    @objc override init() {
-        super.init(frame: CGRect(x: 0, y: 0, width: 0, height: ProgressRecord.height(for: .default)))
-    }
-
     /// Makes an empty bar at a frame, at the bar's own height.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: ProgressRecord.height(for: .default)))

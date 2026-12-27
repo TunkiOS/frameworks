@@ -7,6 +7,9 @@ import CoreGraphics
 
 /// A web view's settings, with the system's starting values (read from a
 /// new web view on Mac Catalyst 27).
+/// The scroll view a web view makes for itself, which it does not archive.
+private final class WebContentScrollView: UIScrollView, MadeBySuperview {}
+
 struct WebViewSettings {
     var scalesPageToFit = false
     var allowsInlineMediaPlayback = true
@@ -36,8 +39,19 @@ extension UIWebView {
     }
 
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(frame: .zero)
-        backgroundColor = UIColor(red: 0.741176, green: 0.741176, blue: 0.760784, alpha: 1)
+        super.init(coder: coder)
+        settings.scalesPageToFit = coder.decodeBool(forKey: "UIScalesPageToFit")
+        if coder.containsValue(forKey: "UIDataDetectorTypes") {
+            settings.dataDetectorTypes = UIDataDetectorTypes(rawValue: UInt(bitPattern: coder.decodeInteger(forKey: "UIDataDetectorTypes")))
+        }
+    }
+
+    /// Writes the view's own values, the scaling and the kinds of data found.
+    /// QUIRK: the other settings are not archived; observed on Mac Catalyst 27.0, pinned by runMadeViewTests.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encodeFlag(settings.scalesPageToFit, forKey: "UIScalesPageToFit")
+        coder.encode(Int(bitPattern: settings.dataDetectorTypes.rawValue), forKey: "UIDataDetectorTypes")
     }
 
     @objc unowned(unsafe) var delegate: (any UIWebViewDelegate)?
@@ -45,7 +59,7 @@ extension UIWebView {
     /// A scroll view as large as the web view, made when first asked for.
     @objc var scrollView: UIScrollView {
         if let scroller { return scroller }
-        let made = UIScrollView(frame: bounds)
+        let made = WebContentScrollView(frame: bounds)
         made.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(made)
         scroller = made

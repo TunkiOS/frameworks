@@ -18,12 +18,6 @@ extension UISlider {
         encodeSlider(to: coder)
     }
 
-    /// Makes a slider 100 points wide and as high as a slider is.
-    /// QUIRK: a slider made with no frame is 100 by 34 points; observed on Mac Catalyst 27.0, pinned by runValueControlTests.
-    @objc override init() {
-        super.init(frame: CGRect(x: 0, y: 0, width: 100, height: SliderGeometry.height))
-    }
-
     /// Makes a slider at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)

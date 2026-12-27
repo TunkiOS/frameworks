@@ -8,20 +8,42 @@ extension UIContentUnavailableView {
 
     /// Makes a view showing a configuration.
     @objc(initWithConfiguration:) init(__configuration configuration: __UIContentUnavailableConfiguration) {
+        requireConfiguration(configuration, of: "UIContentUnavailableView")
         super.init(frame: .zero)
         setUp(configuration)
     }
 
-    /// Makes a view showing an empty configuration; nothing is read from the archive yet.
+    /// Makes a view that shows nothing until it is given a configuration.
+    /// QUIRK: such a view has no subviews, is as tall as its margins and has no width of its own; observed on Mac Catalyst
+    /// 27.0, pinned by runMadeViewTests. The system's then has no configuration, declared as never nil, and cannot be read
+    /// back from an archive; here the configuration reads as an empty one.
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+        unavailable.configured = false
+        unavailable.scrollView.isScrollEnabled = false
+    }
+
+    /// Reads the view's own values and the configuration shown; an archive with none gives no view.
+    /// QUIRK: whether the parts scroll is not archived; observed on Mac Catalyst 27.0, pinned by runMadeViewTests.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(frame: .zero)
-        setUp(__UIContentUnavailableConfiguration(compatStyle: 0))
+        super.init(coder: coder)
+        guard let archived = coder.decodeObject(of: __UIContentUnavailableConfiguration.self, forKey: "configuration") else { return nil }
+        setUp(archived)
+    }
+
+    /// Writes the view's own values and the configuration shown.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        if unavailable.configured { coder.encode(unavailable.configuration, forKey: "configuration") }
     }
 
     /// A copy of the configuration shown.
     @objc(configuration) var __configuration: __UIContentUnavailableConfiguration {
         get { unavailable.configuration.copy() as! __UIContentUnavailableConfiguration }
-        set { apply(newValue.copy() as! __UIContentUnavailableConfiguration) }
+        set {
+            requireConfiguration(newValue, of: "UIContentUnavailableView")
+            apply(newValue.copy() as! __UIContentUnavailableConfiguration)
+        }
     }
 
     /// The getter of `scrollEnabled`.
@@ -34,18 +56,23 @@ extension UIContentUnavailableView {
 
     /// The margins and the widest part across, with the stack's height.
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
+        guard unavailable.configured else { return CGSize(width: 0, height: layoutMargins.top + layoutMargins.bottom) }
         let width = size.width > 0 ? size.width : CGFloat.greatestFiniteMagnitude
         return placement(in: CGRect(x: 0, y: 0, width: width, height: 0)).fittingSize
     }
 
     /// The size the parts need with no limit across.
     @objc public override var intrinsicContentSize: CGSize {
-        placement(in: CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude, height: 0)).fittingSize
+        guard unavailable.configured else {
+            return CGSize(width: UIView.noIntrinsicMetric, height: layoutMargins.top + layoutMargins.bottom)
+        }
+        return placement(in: CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude, height: 0)).fittingSize
     }
 
     /// Fills the view with the scroll view and stacks the parts in it.
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
+        guard unavailable.configured else { return }
         let record = unavailable
         record.scrollView.frame = bounds
         record.background.frame = bounds
@@ -61,13 +88,14 @@ extension UIContentUnavailableView {
     @nonobjc fileprivate func setUp(_ configuration: __UIContentUnavailableConfiguration) {
         let record = unavailable
         record.scrollView.isScrollEnabled = false
-        addSubview(record.scrollView)
         apply(configuration.copy() as! __UIContentUnavailableConfiguration)
     }
 
     /// Shows a configuration: each part it has is put in the scroll view, the others taken out.
     @nonobjc func apply(_ configuration: __UIContentUnavailableConfiguration) {
         let record = unavailable
+        record.configured = true
+        if record.scrollView.superview !== self { addSubview(record.scrollView) }
         record.configuration = configuration
         directionalLayoutMargins = configuration.margins
         let centered = configuration.alignmentValue == .center
@@ -176,11 +204,19 @@ extension UIContentUnavailableView {
     }
 }
 
+/// The scroll view of a content-unavailable view, which the view makes again instead of archiving it.
+private final class UnavailableScrollView: UIScrollView, MadeBySuperview {}
+
+/// The view behind it, likewise.
+private final class UnavailableBackgroundView: UIView, MadeBySuperview {}
+
 /// What a content-unavailable view keeps: the configuration shown and the views showing it.
 final class ContentUnavailableRecord {
     var configuration = __UIContentUnavailableConfiguration(compatStyle: 0)
-    let scrollView = UIScrollView(frame: .zero)
-    let background = UIView(frame: .zero)
+    /// Whether the view has been given a configuration.
+    var configured = true
+    let scrollView: UIScrollView = UnavailableScrollView(frame: .zero)
+    let background: UIView = UnavailableBackgroundView(frame: .zero)
     let imageView = UIImageView(frame: .zero)
     let indicator = UIActivityIndicatorView(style: .medium)
     let textLabel = UILabel(frame: .zero)

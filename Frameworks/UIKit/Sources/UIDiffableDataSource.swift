@@ -208,6 +208,16 @@ extension UITableViewDiffableDataSourceReference {
     @nonobjc final let diffable = DiffableRecord()
     @nonobjc final var cellProvider: UITableViewDiffableDataSourceReferenceCellProvider
 
+    /// Makes a data source of no table view, which stays empty.
+    /// QUIRK: it keeps nothing of a snapshot applied to it; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeConfigurationTests.
+    @objc override init() {
+        cellProvider = { _, _, _ in nil }
+        super.init()
+        diffable.keepsNothing = true
+        diffable.rowAnimation = UITableView.RowAnimation.fade.rawValue
+    }
+
     /// Makes an empty data source and makes it the table view's data source.
     @objc(initWithTableView:cellProvider:)
     init(tableView: UITableView, cellProvider: @escaping UITableViewDiffableDataSourceReferenceCellProvider) {
@@ -305,6 +315,15 @@ extension UITableViewDiffableDataSourceReference {
 extension UICollectionViewDiffableDataSourceReference {
     @nonobjc final let diffable = DiffableRecord()
     @nonobjc final var cellProvider: UICollectionViewDiffableDataSourceReferenceCellProvider
+
+    /// Makes a data source of no collection view, which stays empty.
+    /// QUIRK: it keeps nothing of a snapshot applied to it; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeConfigurationTests.
+    @objc override init() {
+        cellProvider = { _, _, _ in nil }
+        super.init()
+        diffable.keepsNothing = true
+    }
 
     /// Makes an empty data source and makes it the collection view's data source.
     @objc(initWithCollectionView:cellProvider:)
@@ -424,7 +443,11 @@ extension UICollectionViewDiffableDataSourceReference {
 /// What a diffable data source keeps: the view it serves and the snapshot it shows.
 final class DiffableRecord {
     weak var view: UIScrollView?
-    var model = SnapshotModel<IdentifierKey, IdentifierKey>()
+    var model = SnapshotModel<IdentifierKey, IdentifierKey>() {
+        didSet { if keepsNothing { model = SnapshotModel() } }
+    }
+    /// Whether the data source has no view and stays empty.
+    var keepsNothing = false
     var rowAnimation = UITableView.RowAnimation.automatic.rawValue
     var sectionSnapshots: [IdentifierKey: SectionSnapshotModel<IdentifierKey>] = [:]
     var reorderingHandlers: __UICollectionViewDiffableDataSourceReorderingHandlers?

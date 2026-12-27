@@ -8,13 +8,24 @@ extension UIListContentView {
 
     /// Makes a view showing a configuration.
     @objc(initWithConfiguration:) init(__configuration configuration: __UIListContentConfiguration) {
+        requireConfiguration(configuration, of: "UIListContentView")
         super.init(frame: .zero)
         apply(configuration.swiftValue)
     }
 
-    /// Makes a view showing the archived content, or a cell's empty one.
+    /// Makes a view that shows nothing until it is given a configuration.
+    /// QUIRK: such a view has no subviews, is as tall as its margins and has no width of its own; observed on Mac Catalyst
+    /// 27.0, pinned by runMadeViewTests. The system's then has no configuration, declared as never nil, and cannot be read
+    /// back from an archive; here the configuration reads as an empty cell's.
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+        listContent.configured = false
+    }
+
+    /// Makes a view showing the archived content; an archive with none gives no view.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        guard coder.containsValue(forKey: "configuration") else { return nil }
         // The views that show the content are made again.
         for view in subviews { view.removeFromSuperview() }
         apply(coder.decoded("configuration", as: __UIListContentConfiguration.self)?.swiftValue ?? .cell())
@@ -23,13 +34,14 @@ extension UIListContentView {
     /// Writes the content after the view's own values.
     @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
         super.encode(with: coder)
-        coder.encode(__UIListContentConfiguration.make(listContent.value), forKey: "configuration")
+        if listContent.configured { coder.encode(__UIListContentConfiguration.make(listContent.value), forKey: "configuration") }
     }
 
     /// The content shown. Something else, which a caller that has the view only as a `UIContentView` can give, is ignored.
     @objc(configuration) var __configuration: __UIListContentConfiguration {
         get { __UIListContentConfiguration.make(listContent.value) }
         set {
+            requireConfiguration(newValue, of: "UIListContentView")
             guard (newValue as NSObject).isKind(of: __UIListContentConfiguration.self) else { return }
             apply(newValue.swiftValue)
         }
@@ -46,18 +58,23 @@ extension UIListContentView {
 
     /// The margins and the larger of the image and the texts.
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
+        guard listContent.configured else { return CGSize(width: 0, height: layoutMargins.top + layoutMargins.bottom) }
         let width = size.width > 0 ? size.width : CGFloat.greatestFiniteMagnitude
         return placement(in: CGRect(x: 0, y: 0, width: width, height: 0)).fittingSize
     }
 
     /// The size the content needs on one unbounded line.
     @objc public override var intrinsicContentSize: CGSize {
-        placement(in: CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude, height: 0)).fittingSize
+        guard listContent.configured else {
+            return CGSize(width: UIView.noIntrinsicMetric, height: layoutMargins.top + layoutMargins.bottom)
+        }
+        return placement(in: CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude, height: 0)).fittingSize
     }
 
     /// Places the image and labels by the configuration.
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
+        guard listContent.configured else { return }
         let frames = placement(in: bounds)
         let record = listContent
         record.imageView.frame = frames.image ?? .zero
@@ -80,6 +97,7 @@ extension UIListContentView {
     @nonobjc func apply(_ value: UIListContentConfiguration) {
         let record = listContent
         record.value = value
+        record.configured = true
         directionalLayoutMargins = value.directionalLayoutMargins
         alpha = value._alpha
         configure(record.textLabel, text: value.text, attributed: value.attributedText, properties: value.textProperties)
@@ -168,6 +186,8 @@ extension UIListContentView {
 /// The state of a list content view.
 final class ListContentRecord {
     var value = UIListContentConfiguration.cell()
+    /// Whether the view has been given a configuration.
+    var configured = true
     let imageView = UIImageView(frame: .zero)
     let textLabel = UILabel(frame: .zero)
     let secondaryLabel = UILabel(frame: .zero)

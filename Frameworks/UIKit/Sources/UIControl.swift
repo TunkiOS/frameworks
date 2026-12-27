@@ -18,11 +18,6 @@ extension UIControl {
         encodeControl(to: coder)
     }
 
-    /// Makes a control with an empty frame.
-    @objc override init() {
-        super.init()
-    }
-
     /// Makes a control at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)

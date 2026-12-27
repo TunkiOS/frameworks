@@ -406,7 +406,7 @@ public struct UICellAccessory {
       self.isHidden = isHidden ?? fresh.hiddenFlag
       self.reservedLayoutWidth = reservedLayoutWidth ?? LayoutDimension(_width: fresh.width)
       self.tintColor = tintColor
-      self.font = font ?? fresh.textFont
+      self.font = font ?? fresh.font
       self.adjustsFontForContentSizeCategory = adjustsFontForContentSizeCategory ?? fresh.adjustsFont
     }
   }
@@ -535,7 +535,7 @@ public struct UICellAccessory {
   /// The kind of an Objective-C accessory.
   static func _accessoryType(of object: __UICellAccessory) -> UIKit.UICellAccessory.AccessoryType {
     switch object {
-    case let custom as __UICellAccessoryCustomView: return .customView(custom.view)
+    case let custom as __UICellAccessoryCustomView: return .customView(custom.customView)
     case is __UICellAccessoryOutlineDisclosure: return .outlineDisclosure
     case is __UICellAccessoryCheckmark: return .checkmark
     case is __UICellAccessoryDelete: return .delete

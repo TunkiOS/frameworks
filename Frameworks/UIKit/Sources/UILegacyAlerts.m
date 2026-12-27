@@ -83,10 +83,6 @@ static NSInteger LegacyAlertAdd(NSMutableArray<NSString *> *titles, NSString *ti
     return [self initWithFrame:CGRectZero];
 }
 
-- (instancetype)init {
-    return [self initWithFrame:CGRectZero];
-}
-
 - (void)setUpAlert {
     _titles = [NSMutableArray array];
     _fields = [NSMutableArray array];
@@ -243,10 +239,6 @@ static NSInteger LegacyAlertAdd(NSMutableArray<NSString *> *titles, NSString *ti
 
 // Views are not read from archives here: an archived sheet is an empty one.
 - (instancetype)initWithCoder:(NSCoder *)coder {
-    return [self initWithFrame:CGRectZero];
-}
-
-- (instancetype)init {
     return [self initWithFrame:CGRectZero];
 }
 

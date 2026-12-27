@@ -5,7 +5,6 @@ import UIKit
 
 final class Recorder: UIView {
     override init(frame: CGRect) { super.init(frame: frame) }
-    override init() { super.init() }
     required init?(coder: NSCoder) { fatalError("archives are not read") }
     var log: [String] = []
     var handles = true
@@ -22,7 +21,6 @@ final class Recorder: UIView {
 
 final class KeyWatcher: UIWindow {
     override init(frame: CGRect) { super.init(frame: frame) }
-    override init() { super.init() }
     required init?(coder: NSCoder) { fatalError("archives are not read") }
     var log: [String] = []
     override func becomeKeyWindow() { log.append("become") }

@@ -16,6 +16,12 @@ private final class EffectBackdropView: UIView, MadeBySuperview {
 /// A gray over the backdrop.
 private final class EffectToneView: UIView, MadeBySuperview {}
 
+/// The view subviews go in, which the effect view archives apart from its subviews.
+private final class EffectContentView: UIView, MadeBySuperview {
+    /// It is archived as a plain view, a class any program has.
+    override var classForCoder: AnyClass { UIView.self }
+}
+
 /// What an effect view holds besides the view's own state.
 final class VisualEffectViewRecord {
     var effect: UIVisualEffect?
@@ -26,7 +32,9 @@ final class VisualEffectViewRecord {
     var vibrancy = VibrancyRecipe.plain
     /// Whether the effect gave the content view its tint, or its color.
     var tintsContent = false, colorsContent = false
-    let content = UIView()
+    /// Whether the program has asked for the content view.
+    var contentAsked = false
+    var content: UIView = EffectContentView(frame: .zero)
 }
 
 @objc @implementation
@@ -41,30 +49,45 @@ extension UIVisualEffectView {
     }
 
     /// An effect view at a frame with no effect.
-    @objc(initWithFrame:) override init(frame: CGRect) {
-        super.init(frame: frame)
-        setUpEffectViews()
+    /// QUIRK: the view is made by `initWithEffect:`, so that a subclass sets itself up there for every new view; observed
+    /// with a subclass on Mac Catalyst 27.0, pinned by runMadeViewTests.
+    @objc(initWithFrame:) override convenience init(frame: CGRect) {
+        self.init(effect: nil)
+        self.frame = frame
     }
 
-    /// An effect view read from an archive: its effect, and the content
-    /// view's subviews.
+    /// An effect view read from an archive: the view's own values, its effect, and what is in the content view.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(frame: .zero)
-        setUpEffectViews()
-        effect = coder.decodeObject(of: UIVisualEffect.self, forKey: "UIVisualEffectViewEffect")
-        if let content = coder.decodeObject(of: UIView.self, forKey: "UIVisualEffectViewContentView") {
-            for view in content.subviews { effectRecord.content.addSubview(view) }
+        super.init(coder: coder)
+        // The view read becomes the content view, with all its values and what refers to it in the archive.
+        if let content = coder.decodeObject(of: UIView.self, forKey: "UIVisualEffectViewContentView"), type(of: content) == UIView.self {
+            effectRecord.content = handOver(content, as: EffectContentView.self as UIView.Type)
+            effectRecord.contentAsked = true
         }
+        setUpEffectViews()
+        // What the effect colors was archived as it was, which a program may have changed since.
+        let content = effectRecord.content, color = content.backgroundColor, tint = content.appearanceRecord.tint
+        effect = coder.decodeObject(of: UIVisualEffect.self, forKey: "UIVisualEffectViewEffect")
+        if let color { content.backgroundColor = color }
+        if let tint { content.tintColor = tint }
     }
 
     @objc class var supportsSecureCoding: Bool { true }
 
+    /// Writes the view's values, its effect and its content view, which is not among the subviews written.
+    /// QUIRK: a view cannot be in a secure archive, and the content view stops one from being written once the program has
+    /// asked for it; until then the effect view can be; observed on Mac Catalyst 27.0, pinned by runMadeViewTests.
     @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        if effectRecord.contentAsked || !coder.requiresSecureCoding { coder.encode(effectRecord.content, forKey: "UIVisualEffectViewContentView") }
         if let effect = effectRecord.effect { coder.encode(effect, forKey: "UIVisualEffectViewEffect") }
     }
 
     /// The view to add subviews to.
-    @objc var contentView: UIView { effectRecord.content }
+    @objc var contentView: UIView {
+        effectRecord.contentAsked = true
+        return effectRecord.content
+    }
 
     /// The effect shown, kept as a copy.
     @objc var effect: UIVisualEffect? {

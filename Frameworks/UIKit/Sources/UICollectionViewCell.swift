@@ -23,11 +23,6 @@ extension UICollectionReusableView {
         super.init(frame: frame)
     }
 
-    /// Makes a view with an empty frame.
-    @objc override init() {
-        super.init(frame: .zero)
-    }
-
     /// The identifier the view is reused under; set by the collection view that made it.
     @objc var reuseIdentifier: String? { reusable.reuseIdentifier }
 
@@ -91,12 +86,6 @@ extension UICollectionViewCell {
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
         collectionCell.contentView.frame = CGRect(origin: .zero, size: frame.size)
-        addSubview(collectionCell.contentView)
-    }
-
-    /// Makes a cell with an empty frame.
-    @objc override init() {
-        super.init(frame: .zero)
         addSubview(collectionCell.contentView)
     }
 

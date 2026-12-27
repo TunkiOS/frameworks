@@ -75,6 +75,11 @@ extension UICalendarSelection {
 extension UICalendarSelectionSingleDate {
     @nonobjc final let selectionDates = CalendarSelectionDates()
 
+    /// Makes a selection of nothing, with no delegate.
+    @objc override init() {
+        super.init()
+    }
+
     /// Makes a selection with a delegate.
     @objc(initWithDelegate:) init(delegate: (any UICalendarSelectionSingleDateDelegate)?) {
         self.delegate = delegate
@@ -113,6 +118,13 @@ extension UICalendarSelectionSingleDate {
 @objc @implementation
 extension UICalendarSelectionMultiDate {
     @nonobjc final let selectionDates = CalendarSelectionDates()
+
+    /// Makes a selection of nothing, with no delegate.
+    /// QUIRK: this one is made by `initWithDelegate:`, unlike the other selections; observed with a subclass on Mac
+    /// Catalyst 27.0, pinned by runMadeConfigurationTests.
+    @objc override convenience init() {
+        self.init(delegate: nil)
+    }
 
     /// Makes a selection with a delegate.
     @objc(initWithDelegate:) init(delegate: (any UICalendarSelectionMultiDateDelegate)?) {
@@ -160,6 +172,11 @@ extension UICalendarSelectionMultiDate {
 @objc @implementation
 extension UICalendarSelectionWeekOfYear {
     @nonobjc final let selectionDates = CalendarSelectionDates()
+
+    /// Makes a selection of nothing, with no delegate.
+    @objc override init() {
+        super.init()
+    }
 
     /// Makes a selection with a delegate.
     @objc(initWithDelegate:) init(delegate: (any UICalendarSelectionWeekOfYearDelegate)?) {

@@ -38,8 +38,8 @@ typedef NS_OPTIONS(NSUInteger, UIViewAutoresizing) {
 API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @interface UIView : UIResponder <CALayerDelegate>
 
-/// Makes a view with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(2.0), macCatalyst(13.1));
+/// Makes a view with an empty frame, through `initWithFrame:`.
+- (instancetype)init API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// Makes a view with a frame in its (future) superview's coordinates.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// Makes a view from an archive or nib: its geometry, appearance,

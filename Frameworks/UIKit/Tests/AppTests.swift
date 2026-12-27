@@ -39,7 +39,6 @@ final class ActionResponder: UIView {
 
 final class EventWindow: UIWindow {
     override init(frame: CGRect) { super.init(frame: frame) }
-    override init() { super.init() }
     required init?(coder: NSCoder) { fatalError("archives are not read") }
     var events: [UIEvent] = []
     override func sendEvent(_ event: UIEvent) { events.append(event) }

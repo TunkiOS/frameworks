@@ -6,12 +6,6 @@ import CoreGraphics
 extension UIButton {
     @nonobjc final let buttonRecord = ButtonRecord()
 
-    /// Makes a custom button with no frame.
-    @objc override init() {
-        super.init(frame: .zero)
-        followState()
-    }
-
     /// Makes a custom button at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)

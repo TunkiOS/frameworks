@@ -37,6 +37,11 @@ extension __UITabSidebarScrollTarget {
 extension UITabBarController.Sidebar {
     @nonobjc final weak var tabBarController: UITabBarController?
 
+    /// A sidebar of no tab bar controller, which keeps its values and shows nothing.
+    @objc override init() {
+        super.init()
+    }
+
     /// The sidebar of the tab bar controller.
     @objc(initForCompatTabBarController:) init(forCompatTabBarController tabBarController: UITabBarController) {
         self.tabBarController = tabBarController

@@ -89,6 +89,14 @@ static const void *const UIKitTouchBarActivityItemsKey = &UIKitTouchBarActivityI
 @implementation NSUIViewToolbarItem {
     UIView *_view;
 }
+
+// QUIRK: an item cannot be made without an identifier; init raises NSInternalInconsistencyException, observed on Mac
+// Catalyst 27.0, pinned by runMadeRaiseTests.
+- (instancetype)init {
+    [NSException raise:NSInternalInconsistencyException format:@"NSUIViewToolbarItem cannot be made with init; use initWithItemIdentifier:uiView:."];
+    return [self initWithItemIdentifier:@""];
+}
+
 // Both accessors are written out, so that the runtime reports the property
 // with no instance variable, as the system's does (Tests/CatalystToolbarAdditions.m).
 

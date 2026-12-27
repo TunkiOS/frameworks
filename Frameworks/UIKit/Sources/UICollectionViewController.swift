@@ -22,11 +22,6 @@ extension UICollectionViewController {
         super.init(nibName: nil, bundle: nil)
     }
 
-    /// Makes a controller with a flow layout.
-    @objc override init() {
-        super.init(nibName: nil, bundle: nil)
-    }
-
     /// The collection view the controller manages; reading it loads the view first. Setting a
     /// collection view makes it the view and gives it the controller as data source and delegate
     /// where it has none; setting nil leaves the view as it is and answers nil until another is set.

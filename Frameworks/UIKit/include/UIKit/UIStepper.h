@@ -9,7 +9,6 @@ NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(5.0)) API_UNAVAILABLE(tvos, watchos)
 @interface UIStepper : UIControl
 
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a stepper at the frame's origin; its size is always the stepper's own.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
 /// Reads a stepper from an archive.

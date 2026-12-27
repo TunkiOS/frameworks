@@ -11,7 +11,6 @@ API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(tvos, watchos)
 NS_SWIFT_UI_ACTOR
 @interface UIPickerView : UIView
 
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
 /// Reads a picker view from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;

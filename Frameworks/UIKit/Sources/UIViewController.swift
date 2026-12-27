@@ -5,8 +5,9 @@ import CoreGraphics
 extension UIViewController {
     @nonobjc final let state = ControllerRecord()
 
-    /// Makes a controller with no nib.
-    @objc override init() { super.init() }
+    /// Makes a controller with no nib, through `initWithNibName:bundle:`, so that a subclass which sets itself up
+    /// there is set up however it is made.
+    @objc override convenience init() { self.init(nibName: nil, bundle: nil) }
 
     /// Makes a controller; the nib's name and bundle are kept, and nothing is read from them.
     @objc(initWithNibName:bundle:) init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {

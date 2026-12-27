@@ -24,13 +24,6 @@ extension UIWindow {
         if let root = windowRecord.root { coder.encodeConditionalObject(root, forKey: "UIRootViewController") }
     }
 
-    /// Makes a hidden window the size of the screen.
-    @objc override init() {
-        super.init(frame: UIScreen.main.bounds)
-        isHidden = true
-        WindowRegistry.add(self)
-    }
-
     /// Makes a hidden window at a frame (its origin is a place on the screen).
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)

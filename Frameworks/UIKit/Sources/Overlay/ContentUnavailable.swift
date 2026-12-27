@@ -183,10 +183,10 @@ public struct UIContentUnavailableConfiguration : UIKit.UIContentConfiguration, 
     get { _object.shownImage }
     set { _unique(&_object).shownImage = newValue }
   }
-  /// How the image is shown.
+  /// How the image is shown, apart from the image, which setting it keeps.
   public var imageProperties: UIKit.UIContentUnavailableConfiguration.ImageProperties {
-    get { ImageProperties(_object: _object.imageStore) }
-    set { _unique(&_object).imageStore = newValue._object.copy() as! __UIContentUnavailableImageProperties }
+    get { ImageProperties(_object: _object.imageStore.copy() as! __UIContentUnavailableImageProperties) }
+    set { _unique(&_object).imageStore = newValue._object.copy(for: _object.imageStore) }
   }
   /// The main text; setting it takes away the attributed text.
   public var text: Swift.String? {
@@ -198,10 +198,10 @@ public struct UIContentUnavailableConfiguration : UIKit.UIContentConfiguration, 
     get { _object.richText }
     set { _unique(&_object).attributedText = newValue }
   }
-  /// How the main text is shown.
+  /// How the main text is shown, with the alignment but apart from the text, which setting it keeps.
   public var textProperties: UIKit.UIContentUnavailableConfiguration.TextProperties {
-    get { TextProperties(_object: _object.textStore) }
-    set { _unique(&_object).textStore = newValue._object.copy() as! __UIContentUnavailableTextProperties }
+    get { TextProperties(_object: _object.textStore.copy() as! __UIContentUnavailableTextProperties) }
+    set { _unique(&_object).textStore = newValue._object.copy(for: _object.textStore) }
   }
   /// The text under the main text; setting it takes away the attributed secondary text.
   public var secondaryText: Swift.String? {
@@ -213,30 +213,30 @@ public struct UIContentUnavailableConfiguration : UIKit.UIContentConfiguration, 
     get { _object.richSecondaryText }
     set { _unique(&_object).secondaryAttributedText = newValue }
   }
-  /// How the secondary text is shown.
+  /// How the secondary text is shown, apart from the text, which setting it keeps.
   public var secondaryTextProperties: UIKit.UIContentUnavailableConfiguration.TextProperties {
-    get { TextProperties(_object: _object.secondaryTextStore) }
-    set { _unique(&_object).secondaryTextStore = newValue._object.copy() as! __UIContentUnavailableTextProperties }
+    get { TextProperties(_object: _object.secondaryTextStore.copy() as! __UIContentUnavailableTextProperties) }
+    set { _unique(&_object).secondaryTextStore = newValue._object.copy(for: _object.secondaryTextStore) }
   }
   /// The first button; shown when it has a title, an image or an action.
   public var button: UIButton.Configuration {
     get { UIButton.Configuration._unconditionallyBridgeFromObjectiveC(_object.buttonStore) }
     set { _unique(&_object).buttonStore = newValue._bridgeToObjectiveC() }
   }
-  /// The first button's action, menu, state and role.
+  /// The first button's action, menu, state and role; setting them keeps the button's look.
   public var buttonProperties: UIKit.UIContentUnavailableConfiguration.ButtonProperties {
-    get { ButtonProperties(_object: _object.buttonPropertiesStore) }
-    set { _unique(&_object).buttonPropertiesStore = newValue._object.copy() as! __UIContentUnavailableButtonProperties }
+    get { ButtonProperties(_object: _object.buttonPropertiesStore.copy() as! __UIContentUnavailableButtonProperties) }
+    set { _unique(&_object).buttonPropertiesStore = newValue._object.copy(for: _object.buttonPropertiesStore) }
   }
   /// The button under the first one.
   public var secondaryButton: UIButton.Configuration {
     get { UIButton.Configuration._unconditionallyBridgeFromObjectiveC(_object.secondaryButtonStore) }
     set { _unique(&_object).secondaryButtonStore = newValue._bridgeToObjectiveC() }
   }
-  /// The second button's action, menu, state and role.
+  /// The second button's action, menu, state and role; setting them keeps the button's look.
   public var secondaryButtonProperties: UIKit.UIContentUnavailableConfiguration.ButtonProperties {
-    get { ButtonProperties(_object: _object.secondaryButtonPropertiesStore) }
-    set { _unique(&_object).secondaryButtonPropertiesStore = newValue._object.copy() as! __UIContentUnavailableButtonProperties }
+    get { ButtonProperties(_object: _object.secondaryButtonPropertiesStore.copy() as! __UIContentUnavailableButtonProperties) }
+    set { _unique(&_object).secondaryButtonPropertiesStore = newValue._object.copy(for: _object.secondaryButtonPropertiesStore) }
   }
   /// How the parts line up; centred at first.
   public var alignment: UIKit.UIContentUnavailableConfiguration.Alignment {
@@ -394,7 +394,7 @@ extension UIKit.UIContentUnavailableConfigurationState : Swift._ObjectiveCBridge
   /// The state an Objective-C state describes; a state with the current traits for nil.
   @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ _state: __UIContentUnavailableConfigurationState?) -> UIKit.UIContentUnavailableConfigurationState {
     guard let object = _state else { return UIContentUnavailableConfigurationState(traitCollection: UITraitCollection.current) }
-    var state = UIContentUnavailableConfigurationState(traitCollection: object.traits)
+    var state = UIContentUnavailableConfigurationState(traitCollection: object.traitCollection)
     state.searchText = object.search
     for (key, value) in object.custom {
       if let hashable = value as? Swift.AnyHashable { state._custom[UIConfigurationStateCustomKey(rawValue: key)] = hashable }

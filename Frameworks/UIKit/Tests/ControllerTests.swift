@@ -8,7 +8,6 @@ final class Logged: UIViewController {
     var log: [String] = []
     var custom = false
     var touched = 0
-    override init() { super.init() }
     override init(nibName: String?, bundle: Bundle?) { super.init(nibName: nibName, bundle: bundle) }
     required init?(coder: NSCoder) { fatalError("archives are not read") }
     override func loadView() {

@@ -36,12 +36,6 @@
     return self;
 }
 
-- (instancetype)init {
-    self = [super init];
-    if (self) [self setUpPicker];
-    return self;
-}
-
 - (instancetype)initWithCoder:(NSCoder *)coder {
     self = [super initWithCoder:coder];
     if (self) [self setUpPicker];
@@ -106,12 +100,6 @@
 
 - (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
     self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
-    if (self) [self setUpEditor];
-    return self;
-}
-
-- (instancetype)init {
-    self = [super init];
     if (self) [self setUpEditor];
     return self;
 }

@@ -19,12 +19,6 @@ extension UISearchController {
         modalPresentationStyle = .custom
     }
 
-    /// A search controller with no results controller.
-    @objc override init() {
-        super.init(nibName: nil, bundle: nil)
-        modalPresentationStyle = .custom
-    }
-
     /// A search controller with no results controller; the nib is not read.
     @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)

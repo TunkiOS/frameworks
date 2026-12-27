@@ -73,12 +73,6 @@ extension UILabel {
         set { label.adjustsForContentSizeCategory = newValue }
     }
 
-    /// Makes an empty label with no size.
-    @objc override init() {
-        super.init(frame: .zero)
-        setUpLabel()
-    }
-
     // MARK: Text
 
     @objc var text: String? {

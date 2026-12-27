@@ -50,12 +50,6 @@ extension UIEventAttributionView {
         isUserInteractionEnabled = false
     }
 
-    /// Makes the view with no frame, taking no touches.
-    @objc override init() {
-        super.init(frame: .zero)
-        isUserInteractionEnabled = false
-    }
-
     /// Makes the view from an archive; views are not read from archives
     /// here, so it starts with no frame, taking no touches.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {

@@ -39,8 +39,8 @@ NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 @interface UIViewController : UIResponder
 
-/// Makes a controller with no nib.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
+/// Makes a controller with no nib, through `initWithNibName:bundle:`.
+- (instancetype)init;
 /// Makes a controller; the nib name and bundle are kept but no nib is read.
 - (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_DESIGNATED_INITIALIZER API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 /// A controller read from an archive or a storyboard: its title, styles, restoration identifier and nib name.

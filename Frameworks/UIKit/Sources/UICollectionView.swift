@@ -21,7 +21,10 @@ extension UICollectionView {
     }
 
     /// Makes a collection view placed by a layout.
+    /// QUIRK: a view given no layout, which `init` and `initWithFrame:` ask for with nil, raises NSInvalidArgumentException, so that a
+    /// subclass can put a layout of its own there; observed on Mac Catalyst 27.0, pinned by runMadeRaiseTests.
     @objc(initWithFrame:collectionViewLayout:) init(frame: CGRect, collectionViewLayout layout: UICollectionViewLayout) {
+        requireLayout(layout)
         super.init(frame: frame)
         // QUIRK: a new collection view has the system background, whatever its layout, and a list layout puts the
         // list's in its place at the first layout unless the program set one, nil included; observed on Mac Catalyst
@@ -1080,4 +1083,10 @@ final class CollectionSelectionGestureRecognizer: UITapGestureRecognizer {
         super.init(target: handler, action: #selector(CollectionSelectionHandler.tap(_:)))
         cancelsTouchesInView = false
     }
+}
+
+/// Raises for a collection view that was given nil for its layout, though it is declared as never nil.
+@inline(never) private func requireLayout(_ layout: AnyObject) {
+    guard unsafeBitCast(layout, to: UInt.self) == 0 else { return }
+    NSException(name: .invalidArgumentException, reason: "A UICollectionView needs a layout; make it with initWithFrame:collectionViewLayout:.", userInfo: nil).raise()
 }

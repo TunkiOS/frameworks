@@ -98,7 +98,6 @@ NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @interface UIControl : UIView
 
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
 /// Reads a control from an archive.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;

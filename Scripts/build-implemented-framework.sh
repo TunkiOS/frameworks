@@ -33,6 +33,9 @@
 #   A framework whose Swift doesn't use its own headers says so with a
 #   SwiftWithoutHeaders file beside its Sources: they aren't imported, which
 #   Swift can't do where an overlay of the SDK imports the framework again.
+#   A framework with an InterfaceOnly file beside its Sources is left without its binary Swift module, so that programs
+#   import its textual interface, as they do the SDK's. The binary one also has the Swift that implements the headers'
+#   classes, and with it Swift does not let a program's subclass inherit the headers' convenience initializers.
 #   A framework whose module the SDK marks [system] has a SystemModule file
 #   beside its Sources: the built framework's module map says [system] too, so
 #   that Swift imports NSUInteger as Int from its headers, as it does from the
@@ -441,4 +444,6 @@ fi
 [ -z "$variant" ] || [ "$(uname)" != Darwin ] || codesign --force --sign - "$bundle/$name" >&2
 # Swift programs use its headers, as they use the original's.
 [ ! -f "$src/HidesSwiftSymbols" ] || rm -rf "$bundle/Modules/$name.swiftmodule"
+# Those of a framework with an InterfaceOnly file import its Swift from the interface, as the SDK's.
+[ ! -f "$src/InterfaceOnly" ] || rm -f "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule"
 echo "$bundle"
