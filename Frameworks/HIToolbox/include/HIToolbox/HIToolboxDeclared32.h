@@ -159,13 +159,9 @@ extern OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObj
 extern OSStatus (HIObjectOverrideAccessibilityContainment)(HIObjectRef inHIObject, AXUIElementRef inDesiredParent, AXUIElementRef inDesiredWindow, AXUIElementRef inDesiredTopLevelUIElement);
 extern OSErr (NMInstall)(NMRecPtr nmReqPtr);
 extern OSErr (NMRemove)(NMRecPtr nmReqPtr);
-extern void (SetDialogFont)(SInt16 fontNum);
 extern OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box);
 extern OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData);
 extern DialogRef (NewFeaturesDialog)(void *inStorage, const Rect *inBoundsRect, ConstStr255Param inTitle, Boolean inIsVisible, SInt16 inProcID, WindowRef inBehind, Boolean inGoAwayFlag, SRefCon inRefCon, Handle inItemListHandle, UInt32 inFlags);
-extern OSErr (AutoSizeDialog)(DialogRef inDialog);
-extern OSStatus (CreateStandardSheet)(AlertType alertType, CFStringRef error, CFStringRef explanation, const AlertStdCFStringAlertParamRec *param, EventTargetRef notifyTarget, DialogRef *outSheet);
-extern OSStatus (CloseStandardSheet)(DialogRef inSheet, UInt32 inResultCommand);
 extern TEHandle (GetDialogTextEditHandle)(DialogRef dialog);
 extern OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc);
 extern OSStatus (SendTextInputEvent)(EventRef inEvent);
