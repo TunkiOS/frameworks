@@ -270,6 +270,23 @@ typedef ControlRef ControlHandle;
 /// The HI view ref type.
 typedef ControlRef HIViewRef;
 
+#if !__LP64__
+/// Sets whether the object is left out of archives, as objects are until told otherwise.
+extern OSStatus HIObjectSetArchivingIgnored(HIObjectRef inObject, Boolean inIgnored);
+
+/// Sets the dictionary archived with the object; NULL for none.
+extern OSStatus HIObjectSetCustomArchiveData(HIObjectRef inObject, CFDictionaryRef inCustomData);
+
+/// Gives the dictionary archived with the object, which the caller releases, or NULL.
+extern OSStatus HIObjectCopyCustomArchiveData(HIObjectRef inObject, CFDictionaryRef *outCustomData);
+
+/// Sets whether assistive programs are kept from seeing the object.
+extern OSStatus HIObjectSetAccessibilityIgnored(HIObjectRef inObject, Boolean inIgnored);
+
+/// Whether assistive programs are kept from seeing the object.
+extern Boolean HIObjectIsAccessibilityIgnored(HIObjectRef inObject);
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif

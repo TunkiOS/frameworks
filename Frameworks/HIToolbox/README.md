@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 149 functions declared in the current SDK: those returning `OSStatus`
+- 134 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,633 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,648 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -651,6 +651,15 @@ but any color draws as white, since nothing here reads a `CGColorRef`, and until
 one is set the getter answers NULL though white is drawn. Only
 `kEventTextAccepted` of the text field events is sent.
 `kHITextViewClassID` is still a placeholder.
+
+`Sources/Archives32.swift` has `HIArchive`, over HIToolboxPrivate's
+`ObjectArchive`: values by key, objects that encode and decode themselves by
+their events, shared objects stored once, and custom data for classes a program
+doesn't have. The data is a binary property list, as the header says, but how it
+is laid out isn't documented and is our own, so an archive from Mac OS X isn't
+understood. The Toolbox's own views and menus don't archive themselves, and the
+initialization parameters in custom data aren't passed on. The Accessibility
+API isn't here, so an object's being ignored for it is only kept.
 
 `Sources/ApplicationState32.swift` keeps the menus of the Dock's tiles, though
 there is no Dock to show them, and answers the focus and a window's theme brush.

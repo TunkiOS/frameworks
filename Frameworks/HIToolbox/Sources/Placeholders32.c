@@ -64,16 +64,6 @@ CGrafPtr (GetWindowStructurePort)(WindowRef inWindow) { HIToolboxPlaceholder(__f
 OSStatus (HIAboutBox)(CFDictionaryRef inOptions) { return unimplemented; }
 CGContextRef (HIApplicationCreateDockTileContext)(HISize *outContextSize) { HIToolboxPlaceholder(__func__); }
 HIObjectRef (HIApplicationGetCurrent)(void) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIArchiveCopyDecodedCFType)(HIArchiveRef inDecoder, CFStringRef inKey, CFTypeRef *outCFType) { return unimplemented; }
-OSStatus (HIArchiveCopyEncodedData)(HIArchiveRef inEncoder, CFDataRef *outData) { return unimplemented; }
-OSStatus (HIArchiveCreateForDecoding)(CFDataRef inData, OptionBits inOptions, HIArchiveRef *outDecoder) { return unimplemented; }
-OSStatus (HIArchiveCreateForEncoding)(HIArchiveRef *outEncoder) { return unimplemented; }
-OSStatus (HIArchiveDecodeBoolean)(HIArchiveRef inDecoder, CFStringRef inKey, Boolean *outBoolean) { return unimplemented; }
-OSStatus (HIArchiveDecodeNumber)(HIArchiveRef inDecoder, CFStringRef inKey, CFNumberType inNumberType, void *outNumberValue) { return unimplemented; }
-OSStatus (HIArchiveEncodeBoolean)(HIArchiveRef inEncoder, CFStringRef inKey, Boolean inBoolean) { return unimplemented; }
-OSStatus (HIArchiveEncodeCFType)(HIArchiveRef inEncoder, CFStringRef inKey, CFTypeRef inCFType) { return unimplemented; }
-OSStatus (HIArchiveEncodeNumber)(HIArchiveRef inEncoder, CFStringRef inKey, CFNumberType inNumberType, const void *inNumberValue) { return unimplemented; }
-CFTypeID (HIArchiveGetTypeID)(void) { HIToolboxPlaceholder(__func__); }
 CFStringRef (HICopyAccessibilityActionDescription)(CFStringRef inAction) { HIToolboxPlaceholder(__func__); }
 CFStringRef (HICopyAccessibilityRoleDescription)(CFStringRef inRole, CFStringRef inSubrole) { HIToolboxPlaceholder(__func__); }
 OSStatus (HICreateTransformedCGImage)(CGImageRef inImage, OptionBits inTransform, CGImageRef *outImage) { return unimplemented; }
@@ -91,13 +81,8 @@ OSStatus (HIMenuSetFont)(MenuRef inMenu, MenuItemIndex inItem, CTFontRef inFont)
 OSStatus (HIMenuSetItemViewClass)(MenuRef inMenu, MenuItemIndex inItem, CFStringRef inClassID, EventRef inInitEvent) { return unimplemented; }
 OSStatus (HIMenuSetSelection)(MenuRef inMenu, ThemeMenuType inMenuType, MenuItemIndex inItem) { return unimplemented; }
 MenuRef (HIMenuViewGetMenu)(HIViewRef inView) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIObjectCopyCustomArchiveData)(HIObjectRef inObject, CFDictionaryRef *outCustomData) { return unimplemented; }
-Boolean (HIObjectIsAccessibilityIgnored)(HIObjectRef inObject) { HIToolboxPlaceholder(__func__); }
 OSStatus (HIObjectOverrideAccessibilityContainment)(HIObjectRef inHIObject, AXUIElementRef inDesiredParent, AXUIElementRef inDesiredWindow, AXUIElementRef inDesiredTopLevelUIElement) { return unimplemented; }
-OSStatus (HIObjectSetAccessibilityIgnored)(HIObjectRef inObject, Boolean inIgnored) { return unimplemented; }
-OSStatus (HIObjectSetArchivingIgnored)(HIObjectRef inObject, Boolean inIgnored) { return unimplemented; }
 OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObject, UInt64 inIdentifier, CFStringRef inAttributeName, CFTypeRef inAttributeData) { return unimplemented; }
-OSStatus (HIObjectSetCustomArchiveData)(HIObjectRef inObject, CFDictionaryRef inCustomData) { return unimplemented; }
 OSStatus (HIViewCopyShape)(HIViewRef inView, HIViewPartCode inPart, HIShapeRef *outShape) { return unimplemented; }
 OSStatus (HIViewCreateOffscreenImage)(HIViewRef inView, OptionBits inOptions, HIRect *outFrame, CGImageRef *outImage) { return unimplemented; }
 OSStatus (HIViewDrawCGImage)(CGContextRef inContext, const HIRect *inBounds, CGImageRef inImage) { return unimplemented; }

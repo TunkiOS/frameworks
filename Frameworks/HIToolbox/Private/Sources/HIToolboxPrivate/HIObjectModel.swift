@@ -36,6 +36,16 @@ public enum HIObjectEvent {
     public static let initialize = EventType(eventClass: eventClass, kind: 2)
     public static let destruct = EventType(eventClass: eventClass, kind: 3)
     public static let printDebugInfo = EventType(eventClass: eventClass, kind: 5)
+    public static let encode = EventType(eventClass: eventClass, kind: 6)
+    public static let createdFromArchive = EventType(eventClass: eventClass, kind: 7)
+    /// kEventParamHIArchive.
+    public static let archiveParameter: GraphiteCore.FourCharCode = "hiac"
+    /// kEventParamDecodingForEditor.
+    public static let editorParameter: GraphiteCore.FourCharCode = "defe"
+    /// typeCFTypeRef.
+    public static let coreFoundationType: GraphiteCore.FourCharCode = "cfty"
+    /// typeBoolean.
+    public static let booleanType: GraphiteCore.FourCharCode = "bool"
     /// kEventParamHIObjectInstance.
     public static let instanceParameter: GraphiteCore.FourCharCode = "hioi"
     /// typeHIObjectRef.
@@ -159,6 +169,10 @@ public final class HIObjectInstance {
     public let classIdentifier: String?
     public let objectClass: HIObjectClassRecord?
     public var isArchivingIgnored = true
+    public var isAccessibilityIgnored = false
+    /// The dictionary an archive keeps for the object beside what it encodes
+    /// itself, by its address; the host retains it.
+    public var customArchiveData: UInt = 0
 
     private var dataByClass: [String: UInt] = [:]
     private var before: [HIObjectInstance] = []
@@ -181,9 +195,9 @@ public final class HIObjectInstance {
         Self.instances[address] = self
         Self.lock.unlock()
         guard let objectClass else { return }
-        // The base of every class: it initializes nothing, so a handler that
-        // passes the initialize event on succeeds.
-        _ = target.install(key: EventHandlerKey(procedure: 0, userData: address), types: [HIObjectEvent.initialize]) { _, _ in
+        // The base of every class: it has nothing to initialize or encode, so
+        // a handler that passes either event on succeeds.
+        _ = target.install(key: EventHandlerKey(procedure: 0, userData: address), types: [HIObjectEvent.initialize, HIObjectEvent.encode]) { _, _ in
             .handled
         }
         objectClass.type.addInstance()
