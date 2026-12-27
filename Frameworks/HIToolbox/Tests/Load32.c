@@ -357,6 +357,11 @@ static void PaneDraw(ControlRef control, ControlPartCode part) {
     paneDraws++;
 }
 
+/// The notification request whose response was called.
+static NMRecPtr notified;
+
+static void NoteNotified(NMRecPtr request) { notified = request; }
+
 /// The commands a sheet's target was sent, and how many.
 static UInt32 sheetCommand;
 static int sheetCommands;
@@ -5892,6 +5897,72 @@ int main(int argc, char **argv) {
         }
         DisposeDialog(ask);
         DisposeWindow(over);
+    }
+    {
+        // The standard Window menu: the windows that ask to be in it, and its
+        // commands.
+        Rect firstBounds = { 60, 60, 160, 260 }, secondBounds = { 90, 90, 190, 290 };
+        WindowRef first = NULL, second = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowInWindowMenuAttribute, &firstBounds, &first);
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowInWindowMenuAttribute, &secondBounds, &second);
+        SetWindowTitleWithCFString(first, CFSTR("AAA"));
+        SetWindowTitleWithCFString(second, CFSTR("BBB"));
+        ShowWindow(first);
+        ShowWindow(second);
+        SelectWindow(second);
+        InstallStandardEventHandler(GetApplicationEventTarget());
+        MenuRef windowMenu = NULL, foundMenu = NULL;
+        MenuItemIndex listStart = 0, listEnd = 0, firstListed = 0;
+        OSStatus menuMade = CreateStandardWindowMenu(0, &windowMenu);
+        GetIndMenuItemWithCommandID(windowMenu, kHICommandWindowListSeparator, 1, &foundMenu, &listStart);
+        GetIndMenuItemWithCommandID(windowMenu, kHICommandWindowListTerminator, 1, &foundMenu, &listEnd);
+        WindowRef listed = NULL;
+        for (MenuItemIndex at = listStart + 1; at < listEnd; at++) {
+            if (GetMenuItemProperty(windowMenu, at, kHIWindowMenuCreator, kHIWindowMenuWindowTag, sizeof listed, NULL, &listed) == noError
+                && listed == first) firstListed = at;
+        }
+        if (menuMade != noError || CountMenuItemsWithCommandID(windowMenu, kHICommandMinimizeWindow) != 1 || listStart == 0
+            || listEnd <= listStart + 2 || firstListed == 0) {
+            printf("CreateStandardWindowMenu: %d, list from %d to %d, a window at %d\n", (int)menuMade, listStart, listEnd, firstListed);
+            failures++;
+        }
+        HICommand chosen;
+        memset(&chosen, 0, sizeof chosen);
+        chosen.attributes = kHICommandFromMenu;
+        chosen.commandID = kHICommandSelectWindow;
+        chosen.menu.menuRef = windowMenu;
+        chosen.menu.menuItemIndex = firstListed;
+        EventRef choose = NULL;
+        CreateEvent(NULL, kEventClassCommand, kEventCommandProcess, 0, 0, &choose);
+        SetEventParameter(choose, kEventParamDirectObject, typeHICommand, sizeof chosen, &chosen);
+        OSStatus selected = SendEventToEventTarget(choose, GetUserFocusEventTarget());
+        Boolean isFirstActive = ActiveNonFloatingWindow() == first;
+        chosen.attributes = 0;
+        chosen.commandID = kHICommandMinimizeWindow;
+        SetEventParameter(choose, kEventParamDirectObject, typeHICommand, sizeof chosen, &chosen);
+        OSStatus minimized = SendEventToEventTarget(choose, GetUserFocusEventTarget());
+        ReleaseEvent(choose);
+        if (selected != noError || !isFirstActive || minimized != noError || !IsWindowCollapsed(first)) {
+            printf("CreateStandardWindowMenu: selecting %d, active %d, minimizing %d, collapsed %d\n", (int)selected, isFirstActive,
+                   (int)minimized, IsWindowCollapsed(first));
+            failures++;
+        }
+        DisposeWindow(first);
+        DisposeWindow(second);
+        DisposeMenu(windowMenu);
+        // A notification's response comes from the event loop.
+        NMRec request;
+        memset(&request, 0, sizeof request);
+        OSErr untyped = NMInstall(&request);
+        request.qType = 8;
+        request.nmResp = NewNMUPP(NoteNotified);
+        OSErr installed = NMInstall(&request);
+        Boolean early = notified != NULL;
+        RunCurrentEventLoop(0.05);
+        if (untyped == 0 || installed != 0 || early || notified != &request || NMRemove(&request) != 0 || NMRemove(&request) == 0) {
+            printf("NMInstall: %d without a type, then %d; early %d, told %d\n", untyped, installed, early, notified == &request);
+            failures++;
+        }
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
