@@ -12,19 +12,6 @@
 extern "C" {
 #endif
 
-extern OSStatus (HIObjectSetArchivingIgnored)(HIObjectRef inObject, Boolean inIgnored);
-extern OSStatus (HIObjectCopyCustomArchiveData)(HIObjectRef inObject, CFDictionaryRef *outCustomData);
-extern OSStatus (HIObjectSetCustomArchiveData)(HIObjectRef inObject, CFDictionaryRef inCustomData);
-extern CFTypeID (HIArchiveGetTypeID)(void);
-extern OSStatus (HIArchiveCreateForEncoding)(HIArchiveRef *outEncoder);
-extern OSStatus (HIArchiveEncodeBoolean)(HIArchiveRef inEncoder, CFStringRef inKey, Boolean inBoolean);
-extern OSStatus (HIArchiveEncodeNumber)(HIArchiveRef inEncoder, CFStringRef inKey, CFNumberType inNumberType, const void *inNumberValue);
-extern OSStatus (HIArchiveEncodeCFType)(HIArchiveRef inEncoder, CFStringRef inKey, CFTypeRef inCFType);
-extern OSStatus (HIArchiveCopyEncodedData)(HIArchiveRef inEncoder, CFDataRef *outData);
-extern OSStatus (HIArchiveCreateForDecoding)(CFDataRef inData, OptionBits inOptions, HIArchiveRef *outDecoder);
-extern OSStatus (HIArchiveDecodeBoolean)(HIArchiveRef inDecoder, CFStringRef inKey, Boolean *outBoolean);
-extern OSStatus (HIArchiveDecodeNumber)(HIArchiveRef inDecoder, CFStringRef inKey, CFNumberType inNumberType, void *outNumberValue);
-extern OSStatus (HIArchiveCopyDecodedCFType)(HIArchiveRef inDecoder, CFStringRef inKey, CFTypeRef *outCFType);
 extern OSStatus (GetTheme)(Collection ioCollection);
 extern OSStatus (SetTheme)(Collection ioCollection);
 extern OSStatus (IterateThemes)(ThemeIteratorUPP inProc, PRefCon inUserData);
@@ -150,8 +137,6 @@ extern void (AXUIElementGetIdentifier)(AXUIElementRef inUIElement, UInt64 *outId
 extern void (AXNotificationHIObjectNotify)(CFStringRef inNotification, HIObjectRef inHIObject, UInt64 inIdentifier);
 extern CFStringRef (HICopyAccessibilityRoleDescription)(CFStringRef inRole, CFStringRef inSubrole);
 extern CFStringRef (HICopyAccessibilityActionDescription)(CFStringRef inAction);
-extern Boolean (HIObjectIsAccessibilityIgnored)(HIObjectRef inObject);
-extern OSStatus (HIObjectSetAccessibilityIgnored)(HIObjectRef inObject, Boolean inIgnored);
 extern OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObject, UInt64 inIdentifier, CFStringRef inAttributeName, CFTypeRef inAttributeData);
 extern OSStatus (HIObjectOverrideAccessibilityContainment)(HIObjectRef inHIObject, AXUIElementRef inDesiredParent, AXUIElementRef inDesiredWindow, AXUIElementRef inDesiredTopLevelUIElement);
 extern OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box);
