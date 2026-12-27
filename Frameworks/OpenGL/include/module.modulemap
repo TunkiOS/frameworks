@@ -1,5 +1,13 @@
 module OpenGL {
     umbrella "OpenGL"
+    explicit module GL {
+        header "OpenGL/gl.h"
+        export *
+    }
+    explicit module GL3 {
+        header "OpenGL/gl3.h"
+        export *
+    }
     export *
     module * { export * }
 }
