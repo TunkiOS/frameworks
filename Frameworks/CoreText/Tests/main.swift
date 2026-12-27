@@ -51,4 +51,15 @@ if #available(macOS 15.0, *) {
     checkAdaptiveImageValues()
     checkAdaptiveImageObjects()
 }
+if #available(macOS 27.0, *) {
+    checkPrivateConstants()
+    checkTextStyles()
+    checkBoldText()
+    checkTextStyleFonts()
+    checkDescriptorOptions()
+    try checkSystemFiles()
+    checkClippingMetrics()
+    checkTallLanguages()
+    checkCompositionLanguages()
+}
 finishChecks()

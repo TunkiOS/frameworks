@@ -31,6 +31,7 @@ for platform in macos catalyst; do
     esac
     FRAMEWORK_TARGET=$target FRAMEWORK_INSTALL_NAME=@rpath/UIFoundation.framework/UIFoundation \
         Scripts/build-implemented-framework.sh UIFoundation "$out" >/dev/null
+    Scripts/check-swiftuicore-symbols.sh UIFoundation "$out/UIFoundation.framework/UIFoundation"
     flags=(-target "$target" -sdk "$sdk" -swift-version 5 -F "$out")
     case $platform in catalyst) flags+=(-I "$support/usr/lib/swift" -Xcc -isystem -Xcc "$support/usr/include") ;; esac
     darwin_swiftc macosx "${flags[@]}" "$tests"/*.swift -framework UIFoundation -Xlinker -rpath -Xlinker "$PWD/$out" -o "$out/UIFoundationTests"

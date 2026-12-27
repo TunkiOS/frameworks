@@ -2331,14 +2331,21 @@ that loads UIKit loads that library too, as on the system.
   `Scripts/test-uikit-abi.sh` fails when that changes, or when UIKit links
   SwiftUI, and `Scripts/test-swiftuicore.sh` looks for each symbol in this
   repository's SwiftUICore.
+- **What starts with it.** SwiftUICore binds names of UIFoundation, QuartzCore
+  and Core Text, private ones too, so a UIKit program starts only where those
+  have them. This repository's do. `Scripts/test-uikit-swiftuicore.sh` runs a
+  plain program (`Tests/SwiftUICore/PlainProgram.swift`: a navigation
+  controller, a table, a stack view and text) on Mac Catalyst over this
+  repository's five together, after the system's. They are over the system's
+  CoreGraphics: this repository's lacks names both UIKit and SwiftUICore bind.
 
 `Tests/SwiftUICore/TraitBridging.swift` is a program with a key of its own that
 writes and reads a trait through the protocol. `Scripts/test-uikit-headers.sh`
 runs it on Mac Catalyst over the system's UIKit and then over this one, with
 the system's SwiftUICore for both. `Frameworks/SwiftUI/Tests/BridgedTrait.swift`
-adds the environment and hosted views, over the system's UIKit. The three
-frameworks of this repository have not been run together: SwiftUI binds 22
-names of UIKit that only the system has (`_UIUpdateSequence…` and the like).
+adds the environment and hosted views, over the system's UIKit. This
+repository's SwiftUI has not been run over its UIKit: SwiftUI binds 22 names of
+UIKit that only the system has (`_UIUpdateSequence…` and the like).
 
 Not placed as the SDK has them are six keys' conformances to the protocol, which
 its UIKit exports (four of them on iOS, without `ReduceDesktopTintingKey` and

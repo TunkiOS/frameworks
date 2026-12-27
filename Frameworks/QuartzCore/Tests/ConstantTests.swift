@@ -57,3 +57,59 @@ func runInstanceVariableOffsetTests() {
     }
     check(class_getInstanceSize(CAValueFunction.self) >= 3 * MemoryLayout<UnsafeRawPointer>.size, "an instance has room for both")
 }
+
+/// Names that no header declares, with what they hold.
+private let privateNames: KeyValuePairs = [
+    "kCAFilterAlphaThreshold": "alphaThreshold", "kCAFilterAverageColor": "averageColor", "kCAFilterBox": "box",
+    "kCAFilterColorBrightness": "colorBrightness", "kCAFilterColorContrast": "colorContrast",
+    "kCAFilterColorHueRotate": "colorHueRotate", "kCAFilterColorInvert": "colorInvert",
+    "kCAFilterColorMatrix": "colorMatrix", "kCAFilterColorMonochrome": "colorMonochrome",
+    "kCAFilterColorSaturate": "colorSaturate", "kCAFilterCurves": "curves", "kCAFilterGaussianBlur": "gaussianBlur",
+    "kCAFilterLuminanceCurveMap": "luminanceCurveMap", "kCAFilterLuminanceToAlpha": "luminanceToAlpha",
+    "kCAFilterMultiplyColor": "multiplyColor", "kCAFilterVariableBlur": "variableBlur",
+    "kCAFilterVibrantColorMatrix": "vibrantColorMatrix", "kCAFilterClear": "clear",
+    "kCAFilterColorBlendMode": "colorBlendMode", "kCAFilterColorBurnBlendMode": "colorBurnBlendMode",
+    "kCAFilterColorDodgeBlendMode": "colorDodgeBlendMode", "kCAFilterCopy": "copy",
+    "kCAFilterDarkenBlendMode": "darkenBlendMode", "kCAFilterDarkenSourceOver": "darkenSourceOver",
+    "kCAFilterDestAtop": "destAtop", "kCAFilterDestIn": "destIn", "kCAFilterDestOut": "destOut",
+    "kCAFilterDestOver": "destOver", "kCAFilterDifferenceBlendMode": "differenceBlendMode",
+    "kCAFilterDivideBlendMode": "divideBlendMode", "kCAFilterExclusionBlendMode": "exclusionBlendMode",
+    "kCAFilterHardLightBlendMode": "hardLightBlendMode", "kCAFilterHueBlendMode": "hueBlendMode",
+    "kCAFilterLightenBlendMode": "lightenBlendMode", "kCAFilterLightenSourceOver": "lightenSourceOver",
+    "kCAFilterLinearBurnBlendMode": "linearBurnBlendMode", "kCAFilterLinearDodgeBlendMode": "linearDodgeBlendMode",
+    "kCAFilterLinearLightBlendMode": "linearLightBlendMode", "kCAFilterLuminosityBlendMode": "luminosityBlendMode",
+    "kCAFilterMaximum": "maximum", "kCAFilterMultiplyBlendMode": "multiplyBlendMode",
+    "kCAFilterOverlayBlendMode": "overlayBlendMode", "kCAFilterPinLightBlendMode": "pinLightBlendMode",
+    "kCAFilterPlusD": "plusD", "kCAFilterPlusL": "plusL", "kCAFilterSaturationBlendMode": "saturationBlendMode",
+    "kCAFilterScreenBlendMode": "screenBlendMode", "kCAFilterSoftLightBlendMode": "softLightBlendMode",
+    "kCAFilterSourceAtop": "sourceAtop", "kCAFilterSourceIn": "sourceIn", "kCAFilterSourceOut": "sourceOut",
+    "kCAFilterSubtractBlendMode": "subtractBlendMode", "kCAFilterXor": "xor",
+    "kCAFilterInputAlphaValues": "inputAlphaValues", "kCAFilterInputAmount": "inputAmount",
+    "kCAFilterInputAngle": "inputAngle", "kCAFilterInputBias": "inputBias",
+    "kCAFilterInputBlueValues": "inputBlueValues", "kCAFilterInputColor": "inputColor",
+    "kCAFilterInputColorMatrix": "inputColorMatrix", "kCAFilterInputDither": "inputDither",
+    "kCAFilterInputGreenValues": "inputGreenValues", "kCAFilterInputHardEdges": "inputHardEdges",
+    "kCAFilterInputNormalizeEdges": "inputNormalizeEdges",
+    "kCAFilterInputPremultipliedValues": "inputPremultipliedValues", "kCAFilterInputRadius": "inputRadius",
+    "kCAFilterInputRedValues": "inputRedValues", "kCAFilterInputValues": "inputValues", "kCAContentsFormatA8": "A8",
+    "kCAContentsScalingRepeat": "repeat", "kCAContentsScalingStretch": "stretch",
+    "kCALayerContentsSwizzleAAAA": "AAAA", "kCALayerContentsSwizzleRGBA": "RGBA",
+]
+
+/// SwiftUICore is bound to these exports of QuartzCore. The strings are those of the system's library on macOS and Mac
+/// Catalyst 27.0, which is asked too where a library of the system's has loaded it beside this one.
+func runPrivateNameTests() {
+    guard let own = class_getImageName(CALayer.self), let library = dlopen(own, RTLD_NOW | RTLD_NOLOAD) else { return check(false, "QuartzCore is loaded") }
+    let system = dlopen("/System/Library/Frameworks/QuartzCore.framework/QuartzCore", RTLD_NOW | RTLD_NOLOAD)
+    for (name, value) in privateNames {
+        let held = dlsym(library, name)?.load(as: NSString.self)
+        check(held as String? == value, "\(name) is \(held ?? "missing")")
+        if let system { check(dlsym(system, name)?.load(as: NSString.self) as String? == value, "\(name) is the system's") }
+    }
+    typealias Superlayer = @convention(c) (CALayer) -> CALayer?
+    guard let address = dlsym(library, "CALayerGetSuperlayer") else { return check(false, "CALayerGetSuperlayer is exported") }
+    let superlayer = unsafeBitCast(address, to: Superlayer.self), inner = CALayer(), outer = CALayer()
+    check(superlayer(inner) == nil, "a layer alone is in none")
+    outer.addSublayer(inner)
+    check(superlayer(inner) === outer, "a sublayer is in its layer")
+}

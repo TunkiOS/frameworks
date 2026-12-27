@@ -17,6 +17,9 @@ extension UIStackView {
     @nonobjc private var baselineRelative = false
     @nonobjc private var marginsRelative = false
 
+    /// Makes an empty stack with no size.
+    @objc override init() { super.init(frame: .zero) }
+
     @objc(initWithFrame:) override init(frame: CGRect) { super.init(frame: frame) }
 
     @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(frame: .zero) }

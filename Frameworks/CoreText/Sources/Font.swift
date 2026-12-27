@@ -10,10 +10,12 @@ final class NativeFont: NSObject {
     let cascade: [NativeFontDescriptor]
     /// Which font of user interfaces it was made as.
     let interfaceType: UInt32
+    /// The style of text it is of, and at which of the sizes people choose.
+    let textStyle: InterfaceStyle?
 
-    init(_ font: SizedFont, cascade: [NativeFontDescriptor] = [], interfaceType: UInt32? = nil) {
-        (self.font, self.cascade) = (font, cascade)
-        self.interfaceType = interfaceType ?? font.systemRole.map(NativeFont.interfaceType) ?? .max
+    init(_ font: SizedFont, cascade: [NativeFontDescriptor] = [], interfaceType: UInt32? = nil, textStyle: InterfaceStyle? = nil) {
+        (self.font, self.cascade, self.textStyle) = (font, cascade, textStyle)
+        self.interfaceType = interfaceType ?? textStyle?.style.interfaceType ?? font.systemRole.map(NativeFont.interfaceType) ?? .max
     }
 
     // QUIRK: a font of the system says which it is only by these. Observed on macOS 27.0.1, where those from 27 on aren't
@@ -55,7 +57,9 @@ final class NativeFont: NSObject {
     /// The descriptor that the font can be made from again.
     var descriptor: NativeFontDescriptor {
         var attributes: [String: Any] = [kCTFontSizeAttribute as String: font.size]
-        if let role = font.systemRole {
+        if let textStyle, let role = font.systemRole {
+            attributes.merge(textStyle.attributes(of: role)) { $1 }
+        } else if let role = font.systemRole {
             for (key, value) in NativeFontDescriptor.attributes(of: role, width: font.systemWidth) { attributes[key] = value }
         } else {
             attributes[kCTFontNameAttribute as String] = font.name
@@ -73,7 +77,7 @@ final class NativeFont: NSObject {
         if !cascade.isEmpty { attributes[kCTFontCascadeListAttribute as String] = bridged(cascade) }
         if let advance = font.fixedAdvance { attributes[kCTFontFixedAdvanceAttribute as String] = advance }
         if font.isVertical { attributes[kCTFontOrientationAttribute as String] = CTFontOrientation.vertical.rawValue }
-        return NativeFontDescriptor(attributes, location: location)
+        return NativeFontDescriptor(attributes, location: location, options: font.isSystemFont ? .copiedSystem : .copied)
     }
 
     /// The matrix's six numbers.
@@ -115,7 +119,7 @@ final class NativeFont: NSObject {
             font.matrix = matrix
             // One of the system keeps its names wherever it is on its axes.
             if let variations = descriptor.variations { font.typeface = font.typeface.varied(NativeFont.places(variations, from: font.typeface)) }
-            self.init(font)
+            self.init(font, textStyle: descriptor.textStyle)
         } else if let face = descriptor.typeface ?? FontCatalog.shared.defaultTypeface {
             self.init(SizedFont(face, size: size, matrix: matrix).settingForSize(), applying: descriptor)
         } else {
@@ -146,7 +150,9 @@ final class NativeFont: NSObject {
         guard var font = change(font) else { return nil }
         if size > 0 { font = font.resized(to: size) }
         if let matrix = FontMatrix(matrix) { font.matrix = matrix }
-        return NativeFont(font, cascade: cascade)
+        // One made bold or slanted is of another style, which has the same lines.
+        if font.systemRole != nil { font.lineHeight = self.font.lineHeight }
+        return NativeFont(font, cascade: cascade, textStyle: font.systemRole == self.font.systemRole ? textStyle : nil)
     }
 }
 
