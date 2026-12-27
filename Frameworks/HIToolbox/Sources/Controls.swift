@@ -1547,7 +1547,7 @@ public func setControlData(_ control: OpaquePointer?, _ part: Int16, _ tag: UInt
         guard size == fixed, let data else { return Int16(ControlDataTag.sizeMismatch) }
         let bytes = Array(UnsafeRawBufferPointer(start: data, count: size))
         if !found.setFontStyleData(bytes, for: tag), !found.setEditTextData(bytes, for: tag), !found.setClockData(bytes, for: tag),
-           !found.setComboBoxData(bytes, for: tag),
+           !found.setComboBoxData(bytes, for: tag), !found.setDataBrowserData(bytes, for: tag),
            !found.setScrollingTextData(bytes, for: tag) { found.settings[tag] = bytes }
         #if !canImport(Darwin) && !_pointerBitWidth(_64)
         if tag == ControlDataTag.content { KeptContent.keep(bytes, for: found.address) }
@@ -1611,7 +1611,7 @@ private func data(of found: ControlModel, _ tag: UInt32) -> Result<[UInt8], Tool
             return .success(withUnsafeBytes(of: UInt32(clamping: found.control.comboBoxList.items.count)) { Array($0) })
         }
         return .success(found.fontStyleData(for: tag) ?? found.editTextData(for: tag) ?? found.clockData(for: tag) ?? found.scrollingTextData(for: tag)
-            ?? found.listBoxData(for: tag) ?? found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
+            ?? found.listBoxData(for: tag) ?? found.dataBrowserData(for: tag) ?? found.settings[tag] ?? [UInt8](repeating: 0, count: fixed))
     case .pointer:
         var value: UInt
         if tag == ControlDataTag.cfString || tag == EditTextTag.passwordCFString {
