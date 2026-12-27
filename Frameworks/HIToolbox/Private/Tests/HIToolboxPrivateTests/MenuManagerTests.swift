@@ -188,4 +188,18 @@ import GraphiteMenus
         model.clearInvalidItems()
         #expect(model.invalidItems.isEmpty)
     }
+
+    @Test func theParentsOfASubmenu() {
+        let list = MenuList()
+        let menus = (1 ... 3).map { MenuModel(address: UInt($0) * 16, menuID: Int16($0)) }
+        for menu in menus { list.add(menu) }
+        menus[0].insert(classic: Array("One;Two".utf8), after: 0)
+        menus[1].insert(classic: Array("Three".utf8), after: 0)
+        #expect(list.parents(of: menus[2]).isEmpty)
+        var references = MenuItemReferences()
+        references.submenu = menus[2].address
+        menus[0].setReferences(references, of: 2)
+        menus[1].setReferences(references, of: 1)
+        #expect(list.parents(of: menus[2]).map(\.address) == [16, 32])
+    }
 }
