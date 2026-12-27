@@ -13,6 +13,11 @@ extension UIPushBehavior {
         behaviorRecord.items = items
     }
 
+    /// Makes a continuous push with no items.
+    @objc override convenience init() {
+        self.init(items: [], mode: .continuous)
+    }
+
     /// Adds an item once.
     @objc(addItem:) func addItem(_ item: any UIDynamicItem) { addListedItem(item) }
     /// Takes an item out.
@@ -41,27 +46,50 @@ extension UIPushBehavior {
         set { pushRecord.active = newValue; changed() }
     }
 
-    /// The direction, from the vector.
+    /// The direction, in radians.
+    ///
+    /// QUIRK: an angle is kept as it was set, also while the push has no
+    /// strength, and is not brought within a turn; observed on Mac Catalyst
+    /// 27.0, pinned by runMadeDynamicsTests.
     @objc var angle: CGFloat {
-        get { atan2(pushRecord.direction.dy, pushRecord.direction.dx) }
+        get { pushRecord.angle }
         set { setAngle(newValue, magnitude: magnitude) }
     }
 
-    /// The strength, from the vector.
+    /// The strength.
+    ///
+    /// QUIRK: a strength below zero stays so and pushes against the angle;
+    /// observed on Mac Catalyst 27.0, pinned by runMadeDynamicsTests.
     @objc var magnitude: CGFloat {
-        get { hypot(pushRecord.direction.dx, pushRecord.direction.dy) }
+        get { pushRecord.magnitude }
         set { setAngle(angle, magnitude: newValue) }
     }
 
-    /// The push as a vector.
+    /// The push as a vector; setting it sets the angle and strength.
     @objc var pushDirection: CGVector {
         get { pushRecord.direction }
-        set { pushRecord.direction = newValue; changed() }
+        set {
+            pushRecord.direction = newValue
+            pushRecord.angle = atan2(newValue.dy, newValue.dx)
+            pushRecord.magnitude = hypot(newValue.dx, newValue.dy)
+            changed()
+        }
     }
 
-    /// Sets the vector from a direction and strength.
+    /// Sets the direction and strength, and the vector they come to.
     @objc(setAngle:magnitude:) func setAngle(_ angle: CGFloat, magnitude: CGFloat) {
-        pushDirection = CGVector(dx: cos(angle) * magnitude, dy: sin(angle) * magnitude)
+        pushRecord.angle = angle
+        pushRecord.magnitude = magnitude
+        pushRecord.direction = CGVector(dx: cos(angle) * magnitude, dy: sin(angle) * magnitude)
+        changed()
+    }
+
+    /// QUIRK: the vector, then the magnitude and the angle, and the items
+    /// follow the brackets; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeDynamicsTests.
+    @objc public override var description: String {
+        let numbers = [pushRecord.direction.dx, pushRecord.direction.dy, magnitude, angle].map { String(format: "%f", Double($0)) }
+        return "\(namedAddress) {\(numbers[0]), \(numbers[1])} - <\(numbers[2]),\(numbers[3])> \(itemsText)"
     }
 
     /// The push for one step; an instantaneous one then turns itself off.
@@ -80,10 +108,13 @@ extension UIPushBehavior {
     }
 }
 
-/// A push's mode, vector, state and offsets.
+/// A push's mode, vector, state and offsets. The angle and strength are kept beside the vector, which has no angle where it
+/// is zero.
 final class PushRecord {
     var mode = UIPushBehavior.Mode.continuous
     var active = true
     var direction = CGVector.zero
+    var angle: CGFloat = 0
+    var magnitude: CGFloat = 0
     var offsets: [ObjectIdentifier: UIOffset] = [:]
 }
