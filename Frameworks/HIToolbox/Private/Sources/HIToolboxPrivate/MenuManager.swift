@@ -96,7 +96,7 @@ public final class MenuModel {
     }
 
     /// The model of a Graphite menu there is already.
-    init(address: UInt, menu: Menu) {
+    public init(address: UInt, menu: Menu) {
         self.address = address
         self.menu = menu
         references = menu.items.map { _ in MenuItemReferences() }
@@ -149,6 +149,21 @@ public final class MenuModel {
         guard !data.isEmpty else { return [] }
         return data.split(omittingEmptySubsequences: false) { $0 == UInt8(ascii: ";") || $0 == 0x0D }
             .map { MenuItem(classic: Substring(MacRoman.decode($0))) }
+    }
+
+    /// AppendResMenu's items: one for each resource's name, taken as it is.
+    /// A resource with no name, or whose name starts with a period or a percent
+    /// sign, has none.
+    public static func resourceItems(_ names: [[UInt8]]) -> [MenuItem] {
+        names.filter { $0.first.map { $0 != UInt8(ascii: ".") && $0 != UInt8(ascii: "%") } ?? false }.map(plainItem)
+    }
+
+    /// The IDs of the menus an 'MBAR' resource lists, in order; nil for bytes
+    /// that end too soon.
+    public static func menuBarIDs(_ data: [UInt8]) -> [Int16]? {
+        func word(_ index: Int) -> UInt16 { UInt16(data[2 * index]) << 8 | UInt16(data[2 * index + 1]) }
+        guard data.count >= 2, data.count >= 2 + 2 * Int(word(0)) else { return nil }
+        return (0 ..< Int(word(0))).map { Int16(bitPattern: word($0 + 1)) }
     }
 
     /// AppendMenuItemText and the calls that take an item's text as it is:
