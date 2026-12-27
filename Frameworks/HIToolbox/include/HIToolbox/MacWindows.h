@@ -1802,6 +1802,20 @@ extern OSStatus HIWindowFindAtLocation(const HIPoint *inLocation, HICoordinateSp
 /// Answers the rectangle of a display where windows may be placed, in a coordinate space.
 extern OSStatus HIWindowGetAvailablePositioningBounds(CGDirectDisplayID inDisplay, HICoordinateSpace inSpace, HIRect *outAvailableRect);
 
+#if !__LP64__
+/// The display a window's region is most on, and its bounds without the menu bar.
+extern OSStatus HIWindowGetGreatestAreaDisplay(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, CGDirectDisplayID *outGreatestDisplay, HIRect *outGreatestDisplayRect);
+
+/// Puts a window's description in a collection.
+extern OSStatus StoreWindowIntoCollection(WindowRef window, Collection collection);
+
+/// Makes a window from the description in a collection.
+extern OSStatus CreateWindowFromCollection(Collection collection, WindowRef *outWindow);
+
+/// Makes a window from a 'wind' resource.
+extern OSStatus CreateWindowFromResource(SInt16 resID, WindowRef *outWindow);
+#endif
+
 /// Answers the bounds ZoomWindowIdeal returns a window to, in a coordinate space.
 extern OSStatus HIWindowGetIdealUserState(WindowRef inWindow, HICoordinateSpace inSpace, HIRect *outUserState);
 
