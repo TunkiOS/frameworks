@@ -5,6 +5,7 @@
 import GraphiteControls
 import GraphiteCore
 import GraphiteLists
+import GraphiteText
 
 /// The Data Browser's result codes.
 public enum DataBrowserStatus {
@@ -120,6 +121,23 @@ public final class DataBrowserModel {
         }
 
         public mutating func selectAll() { selection = 0 ..< text.count }
+
+        /// A key: Backspace, an arrow or a character. False for another.
+        mutating func type(_ character: UInt8) -> Bool {
+            func insert(at place: Int) { selection = place ..< place }
+            switch character {
+            case 0x08:
+                if selection.isEmpty, selection.lowerBound > 0 { selection = selection.lowerBound - 1 ..< selection.lowerBound }
+                replaceSelection(with: "")
+            case 0x1C: insert(at: selection.isEmpty ? max(0, selection.lowerBound - 1) : selection.lowerBound)
+            case 0x1D: insert(at: selection.isEmpty ? min(text.count, selection.upperBound + 1) : selection.upperBound)
+            case 0x1E: insert(at: 0)
+            case 0x1F: insert(at: text.count)
+            case 0x20 ... 0x7E, 0x80 ... 0xFF: replaceSelection(with: MacRoman.decode([character]))
+            default: return false
+            }
+            return true
+        }
     }
 
     // MARK: What the program sets
@@ -154,6 +172,14 @@ public final class DataBrowserModel {
     public var callbacks = [UInt](repeating: 0, count: 10)
     public var customCallbacks = [UInt](repeating: 0, count: 7)
 
+    /// The scroll bars in the browser, by their addresses, 0 for none yet.
+    public var verticalBar: UInt = 0
+    public var horizontalBar: UInt = 0
+    /// Whether it is being drawn, and what the program changes meanwhile
+    /// isn't drawn again.
+    public var isDrawing = false
+    var lastClick: (item: UInt, time: Double)?
+
     // MARK: What asks and tells the program
 
     /// Asks for an item's property, or hands back a changed one.
@@ -166,7 +192,7 @@ public final class DataBrowserModel {
 
     public init(style: Style = .list) { self.style = style }
 
-    private func tell(_ notice: DataBrowserNotice, _ item: UInt) {
+    func tell(_ notice: DataBrowserNotice, _ item: UInt = 0) {
         notify?(item, notice, DataBrowserItemData(property: 0))
     }
 
@@ -612,6 +638,20 @@ public final class DataBrowserModel {
         _ = ask?(done.item, done.property, data, true)
         tell(.editStopped, done.item)
         changed?()
+    }
+
+    /// Ends the editing and leaves the item as it was.
+    public func cancelEdit() {
+        guard let done = edit else { return }
+        edit = nil
+        tell(.editStopped, done.item)
+        changed?()
+    }
+
+    func typeIntoText(_ character: UInt8) -> Bool {
+        guard edit?.type(character) == true else { return false }
+        changed?()
+        return true
     }
 
     /// False if nothing is being edited.
