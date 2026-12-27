@@ -193,7 +193,8 @@ private func context(_ model: SettingsModel, _ format: PageFormatModel) throws(P
     var box = try sheet(format)
     var info: [CFString: Any] = [:]
     if let title = text(model, SettingsModel.Key.jobName) { info[kCGPDFContextTitle] = title }
-    guard let context = CGContext(location as CFURL, mediaBox: &box, info as CFDictionary) else { throw .openFailed }
+    guard let file = CGDataConsumer(url: location as CFURL),
+          let context = CGContext(consumer: file, mediaBox: &box, info as CFDictionary) else { throw .openFailed }
     return (context, location)
 }
 
