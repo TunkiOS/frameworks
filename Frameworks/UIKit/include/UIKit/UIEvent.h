@@ -101,7 +101,8 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 /// The touches being delivered to a recognizer; nil if none are.
 - (nullable NSSet<UITouch *> *)touchesForGestureRecognizer:(UIGestureRecognizer *)gesture API_AVAILABLE(ios(3.2));
 
-/// Makes a touch event of the given time carrying the given touches.
+/// Makes a touch event of the given time carrying the given touches: every one that is down, unchanged ones too, since
+/// a view that takes one touch at a time, or an exclusive one, goes by the others in the event.
 + (UIEvent *)_compatEventWithTouches:(NSSet<UITouch *> *)touches timestamp:(NSTimeInterval)timestamp;
 /// Makes a hover event: a pointer, or a pen held above the screen, came over
 /// the window (`UITouchPhaseRegionEntered`), moved over it
