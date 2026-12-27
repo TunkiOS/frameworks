@@ -132,7 +132,7 @@ public struct Product: Identifiable, Sendable {
 
     /// The products with these identifiers that are for sale: none.
     public static func products<Identifiers>(for identifiers: Identifiers) async throws -> [Product]
-    where Identifiers: Collection, Identifiers.Element == String {
+    where Identifiers: Swift.Collection, Identifiers.Element == String {
         []
     }
 
