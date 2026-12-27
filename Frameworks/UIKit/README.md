@@ -781,7 +781,8 @@ What the library must keep to:
   itself, even nil, is never replaced. A bar's items take their proxies'
   values into their own properties when the bar enters a window. That is
   our own choice, not observed or documented iOS behaviour: see Missing.
-- Printing: `UIPrintInfo` (defaults, its dictionary, copying and archiving),
+- Printing: `UIPrintInfo` (defaults, its dictionary, copying, and archiving
+  under the system's keys),
   `UIPrintPaper` (US Letter as the best paper for an empty list, else the
   smallest that fits), `UIPrintFormatter` and its text, markup and view
   subclasses (page counts and rectangles from the content's height),
@@ -1699,7 +1700,10 @@ The SDK puts UIKit's Swift API (its `.swiftinterface`) in the UIKit binary
 itself; `libswiftUIKit` only re-exports UIKit. Ours is compiled into the
 framework from `Sources/Overlay/`, which the framework build
 (`Scripts/build-implemented-framework.sh`) includes and the SwiftPM target
-leaves out. `UIKit.swift` declares the whole interface, with stubs that stop
+leaves out. The built framework has the interface and no compiled module, as the
+SDK's has (`InterfaceOnly`): from a compiled one, a program's subclass of
+an Objective-C class would inherit no convenience initializer.
+`UIKit.swift` declares the whole interface, with stubs that stop
 the program; the areas written so far are in their own files:
 
 - `Geometry.swift`: bridging, equality and coding of `UIEdgeInsets`,
@@ -2353,6 +2357,48 @@ Not done:
   each needs its own `supportsSecureCoding`.
 - The parts of an accessory cell's or a configuration's description that are
   other objects read as those objects do here.
+
+## Objects made with nothing, copies and archives
+
+`Tests/ClassCreationTests.swift` has a line for each class UIKit exports: how
+`init`, a copy and an archive of a new object end in the system's UIKit on Mac
+Catalyst 27.0, an object, none, or an exception by name. The test does the same
+here, each class in a child process. A list in it names the classes that do not
+end so yet: nine classes of TextKit 2 (`NSTextElement`, `NSTextRange` and the like), whose
+`init` stops the program here and makes one of no text on the system.
+
+- Values, scenes, renderers, shapes and accessibility objects made with `init`
+  have nothing in them, and properties the SDK declares non-null answer nil
+  until they are set. A color made so raises an exception when its values are
+  needed, but for a subclass that gives a `CGColor`; asked for its components
+  (`getRed`, `getWhite`, `getHue`), it answers yes and gives none.
+- Classes the system refuses to make raise an exception of the same name:
+  `UIApplication` after the first, `UIDocument`, the document pickers,
+  `UIReferenceLibraryViewController`, `UIPrintInfo`, `UIPrinter`, `UIFontMetrics`,
+  `UIStoryboardSegue`, `UIAccessibilityCustomAction`,
+  `UIApplicationShortcutItem` and `NSDataAsset`.
+- Making `UIScreen`, `UISceneAccessoryRegistration`,
+  `UISceneWindowingControlStyle`, `UIViewLayoutRegion`,
+  `UIDocumentBrowserTransitionController` or `UIStoryboardUnwindSegueSource`
+  with nothing, or reading back an archived font made so, stops a program on the
+  system by a fault, with no exception to say why. Here it makes an object,
+  which does no harm.
+- Copies and archives that the headers do not declare and the system's classes
+  make: `Sources/UndeclaredConformances.m` lists most of them. Gesture
+  recognizers write the system's keys (`Sources/UIGestureRecognizerArchiving.m`).
+  A corner configuration is read here from an archive without secure coding too,
+  where the system raises an exception.
+
+Still different: `UIWindowScene.sizeRestrictions` is nil, where a scene made
+with `init` on Mac Catalyst has one; a shape's description gives a corner radius
+cut to half the shorter side, and an inset frame no smaller than nothing, where
+the system's gives them as asked; describing a `UIKey` with no text gives
+`(null)`, where the system raises an exception; two
+`UIUserNotificationSettings` made with `init` are equal, which the system's are
+not; a subclass of `UIColor` that gives a `CGColor` can be drawn with and made
+fainter, where the system raises an exception and answers nil; and a shape inset
+twice is described with the sum of the insets, where the system describes one
+inside the other.
 
 ## Header fidelity: what still differs from the SDK
 
