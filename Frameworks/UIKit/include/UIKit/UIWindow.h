@@ -15,7 +15,7 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 @interface UIWindow : UIView
 
 /// Makes a hidden window the size of the main screen.
-- (instancetype)init NS_DESIGNATED_INITIALIZER API_DEPRECATED("", ios(2.0, 26.0), macCatalyst(13.1, 26.0));
+- (instancetype)init API_DEPRECATED("", ios(2.0, 26.0), macCatalyst(13.1, 26.0));
 /// Makes a hidden window with a frame in screen coordinates.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER API_DEPRECATED("", ios(2.0, 26.0), macCatalyst(13.1, 26.0));
 /// Reading a window from an archive is not written yet; it stops the
