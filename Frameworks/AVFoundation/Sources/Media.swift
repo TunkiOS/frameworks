@@ -122,8 +122,8 @@ extension PCMLayout {
 // MARK: Pictures
 
 @objc(AVFXPicture) final class MoviePicture: NSObject {
-    let value: Picture
-    init(_ value: Picture) { self.value = value }
+    let value: AVFoundationPrivate.Picture
+    init(_ value: AVFoundationPrivate.Picture) { self.value = value }
 
     @objc(width:height:kind:planes:rows:) static func made(width: Int, height: Int, kind: UInt32, planes: UnsafePointer<UnsafeRawPointer?>, rows: UnsafePointer<Int>) -> MoviePicture? {
         guard let kind = PictureKind(kind) else { return nil }
@@ -132,7 +132,7 @@ extension PCMLayout {
             guard let bytes = planes[plane] else { return nil }
             found.append((bytes, rows[plane]))
         }
-        return Picture(width: width, height: height, kind: kind, planes: found).map(MoviePicture.init)
+        return AVFoundationPrivate.Picture(width: width, height: height, kind: kind, planes: found).map(MoviePicture.init)
     }
     @objc(knows:) static func knows(_ kind: UInt32) -> Bool { PictureKind(kind) != nil }
     @objc var width: Int { value.width }

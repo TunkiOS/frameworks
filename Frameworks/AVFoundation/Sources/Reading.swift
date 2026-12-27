@@ -47,7 +47,7 @@ struct SoundSettings {
             guard var sample = try source.next() else { return nil }
             guard let kind, let picture = sample.image as? PixelBuffer else { return MovieSample(sample) }
             sample.timing.duration = .invalid
-            return MovieSample(sample, picture: MoviePicture(try Picture(picture, as: kind)))
+            return MovieSample(sample, picture: MoviePicture(try AVFoundationPrivate.Picture(picture, as: kind)))
         } catch {
             failed = true
             return nil
@@ -65,7 +65,7 @@ struct SoundSettings {
         let wanted = kind == 0 ? .bgra : PictureKind(kind)
         guard let wanted, let found = try? finder.picture(at: MediaTime(time), format: wanted.format, size: width > 0 && height > 0 ? (width, height) : nil) else { return nil }
         start?.pointee = found.start.cm
-        return (try? Picture(found.picture, as: wanted)).map(MoviePicture.init)
+        return (try? AVFoundationPrivate.Picture(found.picture, as: wanted)).map(MoviePicture.init)
     }
     /// When the last picture starts.
     @objc var end: CMTime { finder.time(-1, picturesFrom: finder.duration).cm }
