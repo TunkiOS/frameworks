@@ -96,6 +96,14 @@ extension NSArray {
     }
 }
 
+extension NSSet {
+    /// A set of another's objects.
+    @nonobjc
+    public convenience init(set anSet: __shared NSSet) {
+        self.init(set: anSet as! Set<AnyHashable>)
+    }
+}
+
 extension NSDictionary {
     /// A dictionary of another's entries.
     @nonobjc
