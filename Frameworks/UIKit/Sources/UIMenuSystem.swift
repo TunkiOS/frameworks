@@ -37,6 +37,12 @@ extension UIMenuSystem {
         systemRecord.isMain = isMain
     }
 
+    /// Makes a system of its own, which is neither the main one nor the
+    /// context menus' and builds no menu.
+    @objc override init() {
+        super.init()
+    }
+
     /// Builds the menus again next time.
     @objc func setNeedsRebuild() {
         systemRecord.needsRebuild = true
