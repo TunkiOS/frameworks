@@ -167,6 +167,8 @@ public func duplicateMenu(_ source: OpaquePointer?, _ output: UnsafeMutablePoint
     copy.menu.fontID = original.menu.fontID
     copy.menu.fontSize = original.menu.fontSize
     copy.definition = original.definition
+    copy.refCon = original.refCon
+    copy.ownProperties = original.ownProperties.filter { $0.value.attributes & MenuProperty.persistent != 0 }
     copyItems(from: original, first: 1, count: original.count, to: copy, after: 0)
     output.pointee = pointer(copy)
     return noError
