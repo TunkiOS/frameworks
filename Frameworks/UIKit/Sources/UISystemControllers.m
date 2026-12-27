@@ -119,6 +119,19 @@
 
 + (BOOL)dictionaryHasDefinitionForTerm:(NSString *)term { return NO; }
 
+// QUIRK: a dictionary is shown for a term, so making its controller with nothing raises
+// NSInvalidArgumentException, and from a nib NSGenericException; observed on Mac Catalyst 27.0, pinned by
+// runClassCreationTests.
+- (instancetype)init {
+    [NSException raise:NSInvalidArgumentException format:@"%@ needs a term: make it with initWithTerm:.", self.class];
+    return nil;
+}
+
+- (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
+    [NSException raise:NSGenericException format:@"%@ needs a term, and has no nib: make it with initWithTerm:.", self.class];
+    return nil;
+}
+
 - (instancetype)initWithTerm:(NSString *)term {
     self = [super initWithNibName:nil bundle:nil];
     if (self) _term = [term copy];
