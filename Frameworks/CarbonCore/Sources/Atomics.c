@@ -1,6 +1,10 @@
 // DriverSynchronization.h: atomic operations on a program's own memory, which Swift can't declare. Each returns what was
 // there before, and orders the memory accesses around it.
+#ifdef __APPLE__
 #include <CarbonCore/CarbonCore.h>
+#else
+#include "ClassicTypes.h"
+#endif
 
 /// Adds to a number.
 SInt32 AddAtomic(SInt32 amount, SInt32 *address) { return __atomic_fetch_add(address, amount, __ATOMIC_SEQ_CST); }
