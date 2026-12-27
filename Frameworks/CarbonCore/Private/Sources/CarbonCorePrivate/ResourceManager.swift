@@ -57,7 +57,17 @@ public final class ResourceManager {
     /// the bytes as they are.
     public var convert: ((_ type: UInt32, _ id: Int16, _ bytes: [UInt8], _ reading: Bool) -> [UInt8])?
 
-    private func loaded(_ key: Key, _ bytes: [UInt8]) -> [UInt8] { convert?(key.type, key.id, bytes, true) ?? bytes }
+    private func loaded(_ key: Key, _ bytes: [UInt8]) -> [UInt8] { converted(key, bytes, reading: true) }
+
+    /// What the program's converter makes of the bytes. Off Apple platforms the system's own type whose numbers a program reads,
+    /// a component's, is in the order of this processor without one.
+    private func converted(_ key: Key, _ bytes: [UInt8], reading: Bool) -> [UInt8] {
+        let converted = convert?(key.type, key.id, bytes, reading) ?? bytes
+        #if !canImport(Darwin) && _endian(little)
+        if key.type == ComponentResource.type, converted == bytes { return ComponentResource.swapped(bytes) }
+        #endif
+        return converted
+    }
 
     public init(chain: ResourceChain = ResourceChain(fileSystem: FileSystem()),
                 memory: MemoryManager = .shared) {
@@ -301,10 +311,7 @@ public final class ResourceManager {
         do { try body(key, file); lastError = 0 } catch { lastError = status(error) }
     }
 
-    private func stored(_ handle: UInt, _ key: Key) -> [UInt8] {
-        let bytes = memory.bytes(of: handle)
-        return convert?(key.type, key.id, bytes, false) ?? bytes
-    }
+    private func stored(_ handle: UInt, _ key: Key) -> [UInt8] { converted(key, memory.bytes(of: handle), reading: false) }
 
     /// Puts the changed handles of a file's resources into it.
     private func writeChanges(of reference: Int16) throws(MacError) {
