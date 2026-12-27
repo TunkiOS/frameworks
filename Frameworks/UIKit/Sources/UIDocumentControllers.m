@@ -264,9 +264,15 @@ static const char *const UIKitCoreDataPath = "/System/Library/Frameworks/CoreDat
 
 @end
 
+// The conformances the SDK's header leaves out.
+@interface UIDocumentBrowserAction () <NSCopying, NSSecureCoding>
+@end
+
 @implementation UIDocumentBrowserAction {
     void (^_handler)(NSArray<NSURL *> *);
 }
+
++ (BOOL)supportsSecureCoding { return YES; }
 
 // QUIRK: an action applies to every item ("public.item") and to several at once until told otherwise; observed
 // on Mac Catalyst 27.0, pinned by testDocumentControllers.
@@ -281,6 +287,48 @@ static const char *const UIKitCoreDataPath = "/System/Library/Frameworks/CoreDat
         _supportsMultipleItems = YES;
     }
     return self;
+}
+
+// QUIRK: an action can be copied and archived, though the SDK does not declare it; the copy and the action read back
+// are new objects of the same values. What the action does is not archived. Observed on Mac Catalyst 27.0, pinned by
+// runValueArchivingTests.
+- (id)copyWithZone:(NSZone *)zone {
+    UIDocumentBrowserAction *copy = [[self.class allocWithZone:zone] init];
+    copy->_identifier = [_identifier copy];
+    copy->_localizedTitle = [_localizedTitle copy];
+    copy->_availability = _availability;
+    copy->_handler = _handler;
+    copy.image = _image;
+    copy.supportedContentTypes = _supportedContentTypes;
+    copy.supportsMultipleItems = _supportsMultipleItems;
+    return copy;
+}
+
+- (void)encodeWithCoder:(NSCoder *)coder {
+    if (_identifier) [coder encodeObject:_identifier forKey:@"identifier"];
+    if (_localizedTitle) [coder encodeObject:_localizedTitle forKey:@"localizedTitle"];
+    if (_image) [coder encodeObject:_image forKey:@"image"];
+    if (_supportedContentTypes) [coder encodeObject:_supportedContentTypes forKey:@"supportedContentTypes"];
+    [coder encodeInteger:_availability forKey:@"availability"];
+    [coder encodeBool:_supportsMultipleItems forKey:@"supportsMultipleItems"];
+}
+
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    self = [super init];
+    if (self) {
+        _identifier = [[coder decodeObjectOfClass:NSString.class forKey:@"identifier"] copy];
+        _localizedTitle = [[coder decodeObjectOfClass:NSString.class forKey:@"localizedTitle"] copy];
+        _image = [coder decodeObjectOfClass:UIImage.class forKey:@"image"];
+        _supportedContentTypes = [coder decodeObjectOfClasses:[NSSet setWithObjects:NSArray.class, NSString.class, nil]
+                                                       forKey:@"supportedContentTypes"];
+        _availability = [coder decodeIntegerForKey:@"availability"];
+        _supportsMultipleItems = [coder decodeBoolForKey:@"supportsMultipleItems"];
+    }
+    return self;
+}
+
+- (NSString *)description {
+    return [NSString stringWithFormat:@"<%@: %p> \"%@\"", self.class, self, _localizedTitle];
 }
 
 @end
@@ -303,6 +351,15 @@ static const char *const UIKitCoreDataPath = "/System/Library/Frameworks/CoreDat
     }
     return self;
 }
+
+// QUIRK: a picker is made for the types or files it is to show, so making one with nothing, or from a nib,
+// raises NSInvalidArgumentException; observed on Mac Catalyst 27.0, pinned by runClassCreationTests.
+- (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
+    [NSException raise:NSInvalidArgumentException format:@"%@ needs the content types to open or the files to export: make it with one of the initializers that take them.", self.class];
+    return nil;
+}
+
+- (instancetype)init { return [self initWithNibName:nil bundle:nil]; }
 
 - (instancetype)initWithDocumentTypes:(NSArray<NSString *> *)allowedUTIs inMode:(UIDocumentPickerMode)mode {
     return [self initWithItems:allowedUTIs mode:mode];
@@ -361,6 +418,15 @@ static const char *const UIKitCoreDataPath = "/System/Library/Frameworks/CoreDat
 @implementation UIDocumentMenuViewController {
     NSMutableArray<NSDictionary *> *_options;
 }
+
+// QUIRK: a menu is made for document types or a file, so making one with nothing, or from a nib,
+// raises NSInvalidArgumentException; observed on Mac Catalyst 27.0, pinned by runClassCreationTests.
+- (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
+    [NSException raise:NSInvalidArgumentException format:@"%@ needs document types or a file: make it with initWithDocumentTypes:inMode: or initWithURL:inMode:.", self.class];
+    return nil;
+}
+
+- (instancetype)init { return [self initWithNibName:nil bundle:nil]; }
 
 - (instancetype)initWithDocumentTypes:(NSArray<NSString *> *)allowedUTIs inMode:(UIDocumentPickerMode)mode {
     self = [super initWithNibName:nil bundle:nil];
