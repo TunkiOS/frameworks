@@ -86,11 +86,17 @@ extension UIDeferredMenuElement {
 @available(iOS 26.0, macCatalyst 26.0, *)
 @objc @implementation
 extension UIDeferredMenuElement.Provider {
-    @nonobjc final let block: (@escaping ([UIMenuElement]) -> Void) -> Void
+    @nonobjc final let block: ((@escaping ([UIMenuElement]) -> Void) -> Void)?
 
     /// Makes a provider over a block.
     @objc(initForCompatBlock:) init(_compatBlock elementProvider: @escaping (@escaping ([UIMenuElement]) -> Void) -> Void) {
         block = elementProvider
+        super.init()
+    }
+
+    /// Makes a provider that gives no elements.
+    @objc override init() {
+        block = nil
         super.init()
     }
 }
