@@ -6,7 +6,9 @@
 #include <dlfcn.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 typedef char **Handle;
 
@@ -55,6 +57,82 @@ static void put32(unsigned char *at, uint32_t value) {
 
 static void put16(unsigned char *at, uint16_t value) {
     at[0] = value >> 8; at[1] = value;
+}
+
+// A name as the File Manager takes it, its length first.
+static unsigned char *pascal(unsigned char *string, const char *text) {
+    string[0] = (unsigned char)strlen(text);
+    memcpy(string + 1, text, string[0]);
+    return string;
+}
+
+typedef struct __attribute__((packed)) { int16_t volume; int32_t folder; unsigned char name[64]; } Spec;
+typedef struct { uint32_t type, creator; uint16_t flags; int16_t place[2], folder; } FileInfo;
+
+// Files by spec and by name, in a folder of the test's own. It is in memory:
+// a 32-bit program under qemu can't list the folders of a disk whose file
+// system has 64-bit places in them.
+static void testFiles(void *core) {
+    int16_t (*hSetVol)(const unsigned char *, int16_t, int32_t) = dlsym(core, "HSetVol");
+    int16_t (*hGetVol)(unsigned char *, int16_t *, int32_t *) = dlsym(core, "HGetVol");
+    int16_t (*makeSpec)(int16_t, int32_t, const unsigned char *, Spec *) = dlsym(core, "FSMakeFSSpec");
+    int16_t (*create)(const Spec *, uint32_t, uint32_t, int16_t) = dlsym(core, "FSpCreate");
+    int16_t (*getInfo)(const Spec *, FileInfo *) = dlsym(core, "FSpGetFInfo");
+    int16_t (*setInfo)(int16_t, int32_t, const unsigned char *, const FileInfo *) = dlsym(core, "HSetFInfo");
+    int16_t (*openData)(const Spec *, int8_t, int16_t *) = dlsym(core, "FSpOpenDF");
+    int16_t (*openResources)(int16_t, int32_t, const unsigned char *, int8_t, int16_t *) = dlsym(core, "HOpenRF");
+    int16_t (*writeFile)(int16_t, int32_t *, const void *) = dlsym(core, "FSWrite");
+    int16_t (*readFile)(int16_t, int32_t *, void *) = dlsym(core, "FSRead");
+    int16_t (*setMark)(int16_t, int16_t, int32_t) = dlsym(core, "SetFPos");
+    int16_t (*getMark)(int16_t, int32_t *) = dlsym(core, "GetFPos");
+    int16_t (*setEnd)(int16_t, int32_t) = dlsym(core, "SetEOF");
+    int16_t (*getEnd)(int16_t, int32_t *) = dlsym(core, "GetEOF");
+    int16_t (*closeFile)(int16_t) = dlsym(core, "FSClose");
+    int16_t (*createFolder)(int16_t, int32_t, const unsigned char *, int32_t *) = dlsym(core, "DirCreate");
+    int16_t (*move)(int16_t, int32_t, const unsigned char *, int32_t, const unsigned char *) = dlsym(core, "CatMove");
+    int16_t (*delete)(int16_t, int32_t, const unsigned char *) = dlsym(core, "HDelete");
+    expect(hSetVol && hGetVol && makeSpec && create && getInfo && setInfo && openData && openResources && writeFile && readFile && setMark
+           && getMark && setEnd && getEnd && closeFile && createFolder && move && delete, "the File Manager's functions are found");
+    if (failures) return;
+
+    char folder[] = "/dev/shm/Load32.XXXXXX", place[64];
+    unsigned char name[256];
+    expect(mkdtemp(folder) != NULL, "the test's folder is made");
+    snprintf(place, sizeof place, "Macintosh HD:dev:shm:%s", folder + strlen("/dev/shm/"));
+    expect(hSetVol(pascal(name, place), 0, 0) == 0, "HSetVol takes a path");
+    int16_t volume = 0;
+    int32_t home = 0;
+    expect(hGetVol(name, &volume, &home) == 0 && volume == -100 && home > 2 && name[0] == 12 && memcmp(name + 1, "Macintosh HD", 12) == 0, "HGetVol");
+
+    Spec spec;
+    FileInfo info;
+    expect(makeSpec(0, 0, pascal(name, "Letter"), &spec) == -43 && spec.volume == -100 && spec.folder == home && spec.name[0] == 6
+           && memcmp(spec.name + 1, "Letter", 6) == 0, "FSMakeFSSpec makes the spec of a file to come");
+    expect(create(&spec, 0x74747874, 0x54455854, 0) == 0 && create(&spec, 0, 0, 0) == -48, "FSpCreate");
+    expect(getInfo(&spec, &info) == 0 && info.type == 0x54455854 && info.creator == 0x74747874 && info.flags == 0, "FSpGetFInfo");
+    info.flags = 0x0400;
+    expect(setInfo(volume, home, spec.name, &info) == 0, "HSetFInfo");
+    info.flags = 0;
+    expect(getInfo(&spec, &info) == 0 && info.flags == 0x0400, "its flags are kept");
+
+    int16_t file = 0, resources = 0;
+    int32_t count = 5, number = 0;
+    char bytes[8] = {0};
+    expect(openData(&spec, 3, &file) == 0 && file > 0, "FSpOpenDF");
+    expect(writeFile(file, &count, "hello") == 0 && count == 5 && getEnd(file, &number) == 0 && number == 5, "FSWrite");
+    count = 8;
+    expect(setMark(file, 1, 3) == 0 && readFile(file, &count, bytes) == -39 && count == 2 && memcmp(bytes, "lo", 2) == 0, "FSRead stops at the end");
+    expect(setEnd(file, 1) == 0 && getMark(file, &number) == 0 && number == 1, "SetEOF takes the mark with it");
+    expect(openResources(0, 0, spec.name, 1, &resources) == 0 && resources != file && getEnd(resources, &number) == 0 && number == 0, "HOpenRF");
+    expect(closeFile(resources) == 0 && closeFile(file) == 0 && closeFile(file) == -51, "FSClose");
+
+    int32_t box = 0;
+    unsigned char none[1] = {0};
+    expect(createFolder(0, 0, pascal(name, "Box"), &box) == 0 && box != 0, "DirCreate");
+    expect(move(0, 0, spec.name, box, none) == 0 && makeSpec(0, 0, spec.name, &spec) == -43, "CatMove");
+    expect(delete(0, 0, name) == -47, "a folder with something in it stays");
+    expect(delete(0, box, spec.name) == 0 && delete(0, 0, name) == 0, "HDelete");
+    expect(rmdir(folder) == 0, "nothing is left");
 }
 
 // A file of one resource, 'TEXT' 128 named "Greeting", in the resource
@@ -200,6 +278,8 @@ int main(int argc, char **argv) {
     disposeHandle(flat);
     disposeCollection(read);
     disposeCollection(collection);
+
+    testFiles(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");
