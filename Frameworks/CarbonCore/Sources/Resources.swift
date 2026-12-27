@@ -7,11 +7,7 @@ import GraphiteCore
 /// The Resource Manager, which `managerLock` guards. A type with a converter of the program's goes through it.
 private let sharedManager: ResourceManager = {
     let manager = ResourceManager.shared
-    manager.convert = { type, id, bytes, reading in
-        var copy = bytes
-        let status = copy.withUnsafeMutableBytes { CoreEndianFlipData(0x7273_7263, type, id, $0.baseAddress, UInt($0.count), reading ? 0 : 1) }
-        return status == 0 ? copy : bytes
-    }
+    manager.convert = swapResource
     return manager
 }()
 
