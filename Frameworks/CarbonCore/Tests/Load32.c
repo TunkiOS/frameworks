@@ -135,6 +135,87 @@ static void testFiles(void *core) {
     expect(rmdir(folder) == 0, "nothing is left");
 }
 
+// An FSRef and an FSCatalogInfo, both opaque enough here, and an
+// HFSUniStr255.
+typedef struct { unsigned char bytes[80]; } Ref;
+typedef struct { uint16_t length, characters[255]; } UnicodeName;
+
+static uint32_t wide(UnicodeName *name, const char *text) {
+    name->length = (uint16_t)strlen(text);
+    for (int i = 0; i < name->length; i++) name->characters[i] = (unsigned char)text[i];
+    return name->length;
+}
+
+// The File Manager with FSRefs and forks. No folder is gone through, which
+// a 32-bit program under qemu can't do on every disk.
+static void testReferences(void *core) {
+    int32_t (*fromPath)(const char *, Ref *, unsigned char *) = dlsym(core, "FSPathMakeRef");
+    int32_t (*toPath)(const Ref *, char *, uint32_t) = dlsym(core, "FSRefMakePath");
+    int16_t (*compare)(const Ref *, const Ref *) = dlsym(core, "FSCompareFSRefs");
+    int16_t (*named)(const Ref *, uint32_t, const uint16_t *, uint32_t, Ref *) = dlsym(core, "FSMakeFSRefUnicode");
+    int16_t (*create)(const Ref *, uint32_t, const uint16_t *, uint32_t, const void *, Ref *, Spec *) = dlsym(core, "FSCreateFileUnicode");
+    int16_t (*fromSpec)(const Spec *, Ref *) = dlsym(core, "FSpMakeFSRef");
+    int16_t (*getInfo)(const Ref *, uint32_t, void *, UnicodeName *, Spec *, Ref *) = dlsym(core, "FSGetCatalogInfo");
+    int16_t (*rename)(const Ref *, uint32_t, const uint16_t *, uint32_t, Ref *) = dlsym(core, "FSRenameUnicode");
+    int16_t (*delete)(const Ref *) = dlsym(core, "FSDeleteObject");
+    int16_t (*resourceName)(UnicodeName *) = dlsym(core, "FSGetResourceForkName");
+    int16_t (*openFork)(const Ref *, uint32_t, const uint16_t *, int8_t, int16_t *) = dlsym(core, "FSOpenFork");
+    int16_t (*writeFork)(int16_t, uint16_t, int64_t, uint32_t, const void *, uint32_t *) = dlsym(core, "FSWriteFork");
+    int16_t (*readFork)(int16_t, uint16_t, int64_t, uint32_t, void *, uint32_t *) = dlsym(core, "FSReadFork");
+    int16_t (*setSize)(int16_t, uint16_t, int64_t) = dlsym(core, "FSSetForkSize");
+    int16_t (*getSize)(int16_t, int64_t *) = dlsym(core, "FSGetForkSize");
+    int16_t (*allocate)(int16_t, uint16_t, uint16_t, int64_t, uint64_t, uint64_t *) = dlsym(core, "FSAllocateFork");
+    int16_t (*openInfo)(int16_t, int16_t, int16_t *, int16_t *, void *, Ref *, UnicodeName *) = dlsym(core, "FSGetForkCBInfo");
+    int16_t (*closeFork)(int16_t) = dlsym(core, "FSCloseFork");
+    int found = fromPath && toPath && compare && named && create && fromSpec && getInfo && rename && delete && resourceName && openFork && writeFork && readFork
+        && setSize && getSize && allocate && openInfo && closeFork;
+    expect(found, "the File Manager's functions with FSRefs are found");
+    if (!found) return;
+
+    char folder[] = "/dev/shm/Load32.XXXXXX", path[128], wanted[128];
+    expect(mkdtemp(folder) != NULL, "a folder for FSRefs is made");
+    Ref place, file, same;
+    Spec spec;
+    UnicodeName name;
+    unsigned char isFolder = 0;
+    expect(fromPath(folder, &place, &isFolder) == 0 && isFolder == 1, "FSPathMakeRef");
+    expect(toPath(&place, path, sizeof path) == 0 && strcmp(path, folder) == 0, "FSRefMakePath");
+    expect(create(&place, wide(&name, "Letter"), name.characters, 0, NULL, &file, &spec) == 0 && spec.volume == -100 && spec.name[0] == 6, "FSCreateFileUnicode");
+    expect(fromSpec(&spec, &same) == 0 && compare(&file, &same) == 0 && compare(&file, &place) == -1420, "FSpMakeFSRef and FSCompareFSRefs");
+
+    int16_t data = 0, resources = 0, next = 0;
+    uint32_t count = 0;
+    int64_t size = 0;
+    uint64_t room = 0;
+    char bytes[8] = {0};
+    unsigned char record[144];
+    expect(openFork(&file, 0, NULL, 3, &data) == 0 && writeFork(data, 1, 0, 5, "hello", &count) == 0 && count == 5, "FSWriteFork");
+    expect(readFork(data, 1, 3, 8, bytes, &count) == -39 && count == 2 && memcmp(bytes, "lo", 2) == 0, "FSReadFork stops at the end");
+    expect(allocate(data, 0, 2, 0, 1, &room) == 0 && room >= 1, "FSAllocateFork");
+    expect(resourceName(&name) == 0 && name.length == 13 && openFork(&file, name.length, name.characters, 3, &resources) == 0 && resources != data
+           && setSize(resources, 1, 300) == 0 && getSize(resources, &size) == 0 && size == 300, "the resource fork is apart");
+    memset(record, 0, sizeof record);
+    expect(openInfo(resources, 0, &next, NULL, record, &same, &name) == 0 && name.length == 13 && compare(&same, &file) == 0, "FSGetForkCBInfo");
+    memcpy(&size, record + 24, 8);
+    expect(size == 300, "and the size of a fork in it");
+    expect(closeFork(resources) == 0 && closeFork(data) == 0 && closeFork(data) == -51, "FSCloseFork");
+
+    memset(record, 0xFF, sizeof record);
+    uint64_t length = 0;
+    expect(getInfo(&file, 0x4000 | 0x0004, record, &name, NULL, &same) == 0 && name.length == 6 && name.characters[0] == 'L' && compare(&same, &place) == 0, "FSGetCatalogInfo");
+    memcpy(&length, record + 104, 8);
+    int16_t volume = 0;
+    memcpy(&volume, record + 2, 2);
+    expect(length == 5 && volume == -100 && record[0] == 0xFF && record[136] == 0xFF, "only what was asked for is stored");
+
+    expect(rename(&file, wide(&name, "Reply"), name.characters, 0, NULL) == 0, "FSRenameUnicode");
+    snprintf(wanted, sizeof wanted, "%s/Reply", folder);
+    expect(toPath(&file, path, sizeof path) == 0 && strcmp(path, wanted) == 0, "an FSRef finds a file by its new name");
+    expect(named(&place, wide(&name, "Letter"), name.characters, 0, &same) == -43 && named(&place, wide(&name, "Reply"), name.characters, 0, &same) == 0
+           && compare(&file, &same) == 0, "FSMakeFSRefUnicode");
+    expect(delete(&file) == 0 && toPath(&file, path, sizeof path) == -43 && delete(&place) == 0, "FSDeleteObject");
+}
+
 // A file of one resource, 'TEXT' 128 named "Greeting", in the resource
 // fork format: a header, the data, and the map.
 static int writeResources(const char *path) {
@@ -280,6 +361,7 @@ int main(int argc, char **argv) {
     disposeCollection(collection);
 
     testFiles(core);
+    testReferences(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");
