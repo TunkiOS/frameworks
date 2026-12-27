@@ -69,7 +69,6 @@ extern OSStatus (HIWindowSetColorSpace)(WindowRef inWindow, CGColorSpaceRef inCo
 extern CGColorSpaceRef (HIWindowCopyColorSpace)(WindowRef inWindow);
 extern OSStatus (HIWindowSetDepth)(WindowRef inWindow, HIWindowDepth inDepth);
 extern HIWindowDepth (HIWindowGetDepth)(WindowRef inWindow);
-extern OSStatus (CreateStandardWindowMenu)(OptionBits inOptions, MenuRef *outMenu);
 extern OSStatus (HIWindowCopyShape)(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, HIShapeRef *outShape);
 extern OSStatus (BeginWindowProxyDrag)(WindowRef window, DragRef *outNewDrag, RgnHandle outDragOutlineRgn);
 extern OSStatus (EndWindowProxyDrag)(WindowRef window, DragRef theDrag);
@@ -157,8 +156,6 @@ extern Boolean (HIObjectIsAccessibilityIgnored)(HIObjectRef inObject);
 extern OSStatus (HIObjectSetAccessibilityIgnored)(HIObjectRef inObject, Boolean inIgnored);
 extern OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObject, UInt64 inIdentifier, CFStringRef inAttributeName, CFTypeRef inAttributeData);
 extern OSStatus (HIObjectOverrideAccessibilityContainment)(HIObjectRef inHIObject, AXUIElementRef inDesiredParent, AXUIElementRef inDesiredWindow, AXUIElementRef inDesiredTopLevelUIElement);
-extern OSErr (NMInstall)(NMRecPtr nmReqPtr);
-extern OSErr (NMRemove)(NMRecPtr nmReqPtr);
 extern OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box);
 extern OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData);
 extern DialogRef (NewFeaturesDialog)(void *inStorage, const Rect *inBoundsRect, ConstStr255Param inTitle, Boolean inIsVisible, SInt16 inProcID, WindowRef inBehind, Boolean inGoAwayFlag, SRefCon inRefCon, Handle inItemListHandle, UInt32 inFlags);
