@@ -153,7 +153,22 @@ extension ObjectiveCConvertibleAttributedStringKey
     }
 
     public static func value(for object: NSNumber) throws -> Value {
-        guard let value = Value(rawValue: object.intValue) else { throw _InvalidObjectiveCValue() }
+        guard let value = Value(rawValue: object.intValue) else { throw CocoaError(_invalidValue) }
+        return value
+    }
+}
+
+@available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
+extension ObjectiveCConvertibleAttributedStringKey
+    where ObjectiveCValue == NSString, Value: RawRepresentable, Value.RawValue == String {
+    /// The raw value as an Objective-C string.
+    public static func objectiveCValue(for value: Value) throws -> NSString {
+        NSString(string: value.rawValue)
+    }
+
+    /// The value whose raw value the string is; any other string throws `coderInvalidValue`.
+    public static func value(for object: NSString) throws -> Value {
+        guard let value = Value(rawValue: String(object)) else { throw CocoaError(_invalidValue) }
         return value
     }
 }
