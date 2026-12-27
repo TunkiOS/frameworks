@@ -560,6 +560,11 @@ extern "C" {
 /// Makes a graphics world over memory the caller keeps.
 extern short NewGWorldFromPtr(GWorldPtr *offscreenGWorld, UInt32 pixelFormat, const Rect *boundsRect,
                               CTabHandle cTable, GDHandle aGDevice, UInt32 flags, Ptr newBuffer, SInt32 rowBytes);
+/// Makes a graphics world with memory of its own.
+extern short NewGWorld(GWorldPtr *offscreenGWorld, short pixelDepth, const Rect *boundsRect, CTabHandle cTable,
+                       GDHandle aGDevice, UInt32 flags);
+/// Frees a graphics world.
+extern void DisposeGWorld(GWorldPtr offscreenGWorld);
 /// Makes a port the current port.
 extern void SetPort(GrafPtr port);
 /// Makes an empty region.
