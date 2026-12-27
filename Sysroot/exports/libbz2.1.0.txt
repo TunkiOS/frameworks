@@ -1,0 +1,31 @@
+# The symbols of libbz2.1.0 and the libraries it re-exports that code built against
+# the sysroot binds to. Written by Scripts/sysroot-exports.py; see Sysroot/README.md.
+#
+# library <install name> <current version> <compatibility version> [<umbrella>]
+# reexport <install name of a library in another list>
+# <install name> <kind> <symbol> [<the one architecture that has it>]
+library /usr/lib/libbz2.1.0.dylib 1.0.8 1
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzBuffToBuffCompress
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzBuffToBuffDecompress
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzCompress
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzCompressEnd
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzCompressInit
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzDecompress
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzDecompressEnd
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzDecompressInit
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzRead
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzReadClose
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzReadGetUnused
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzReadOpen
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzWrite
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzWriteClose
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzWriteClose64
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzWriteOpen
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzclose
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzdopen
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzerror
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzflush
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzlibVersion
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzopen
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzread
+/usr/lib/libbz2.1.0.dylib global _BZ2_bzwrite

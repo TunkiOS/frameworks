@@ -1,0 +1,87 @@
+# The symbols of libsqlite3 and the libraries it re-exports that code built against
+# the sysroot binds to. Written by Scripts/sysroot-exports.py; see Sysroot/README.md.
+#
+# library <install name> <current version> <compatibility version> [<umbrella>]
+# reexport <install name of a library in another list>
+# <install name> <kind> <symbol> [<the one architecture that has it>]
+library /usr/lib/libsqlite3.dylib 408 9
+/usr/lib/libsqlite3.dylib global _sqlite3_aggregate_context
+/usr/lib/libsqlite3.dylib global _sqlite3_backup_finish
+/usr/lib/libsqlite3.dylib global _sqlite3_backup_init
+/usr/lib/libsqlite3.dylib global _sqlite3_backup_pagecount
+/usr/lib/libsqlite3.dylib global _sqlite3_backup_remaining
+/usr/lib/libsqlite3.dylib global _sqlite3_backup_step
+/usr/lib/libsqlite3.dylib global _sqlite3_bind_blob
+/usr/lib/libsqlite3.dylib global _sqlite3_bind_double
+/usr/lib/libsqlite3.dylib global _sqlite3_bind_int
+/usr/lib/libsqlite3.dylib global _sqlite3_bind_int64
+/usr/lib/libsqlite3.dylib global _sqlite3_bind_null
+/usr/lib/libsqlite3.dylib global _sqlite3_bind_parameter_count
+/usr/lib/libsqlite3.dylib global _sqlite3_bind_parameter_index
+/usr/lib/libsqlite3.dylib global _sqlite3_bind_parameter_name
+/usr/lib/libsqlite3.dylib global _sqlite3_bind_text
+/usr/lib/libsqlite3.dylib global _sqlite3_bind_zeroblob
+/usr/lib/libsqlite3.dylib global _sqlite3_blob_bytes
+/usr/lib/libsqlite3.dylib global _sqlite3_blob_close
+/usr/lib/libsqlite3.dylib global _sqlite3_blob_open
+/usr/lib/libsqlite3.dylib global _sqlite3_blob_read
+/usr/lib/libsqlite3.dylib global _sqlite3_blob_reopen
+/usr/lib/libsqlite3.dylib global _sqlite3_blob_write
+/usr/lib/libsqlite3.dylib global _sqlite3_busy_timeout
+/usr/lib/libsqlite3.dylib global _sqlite3_changes
+/usr/lib/libsqlite3.dylib global _sqlite3_clear_bindings
+/usr/lib/libsqlite3.dylib global _sqlite3_close
+/usr/lib/libsqlite3.dylib global _sqlite3_close_v2
+/usr/lib/libsqlite3.dylib global _sqlite3_column_blob
+/usr/lib/libsqlite3.dylib global _sqlite3_column_bytes
+/usr/lib/libsqlite3.dylib global _sqlite3_column_count
+/usr/lib/libsqlite3.dylib global _sqlite3_column_double
+/usr/lib/libsqlite3.dylib global _sqlite3_column_int
+/usr/lib/libsqlite3.dylib global _sqlite3_column_int64
+/usr/lib/libsqlite3.dylib global _sqlite3_column_name
+/usr/lib/libsqlite3.dylib global _sqlite3_column_text
+/usr/lib/libsqlite3.dylib global _sqlite3_column_type
+/usr/lib/libsqlite3.dylib global _sqlite3_create_collation_v2
+/usr/lib/libsqlite3.dylib global _sqlite3_create_function_v2
+/usr/lib/libsqlite3.dylib global _sqlite3_create_window_function
+/usr/lib/libsqlite3.dylib global _sqlite3_db_filename
+/usr/lib/libsqlite3.dylib global _sqlite3_db_handle
+/usr/lib/libsqlite3.dylib global _sqlite3_db_readonly
+/usr/lib/libsqlite3.dylib global _sqlite3_errcode
+/usr/lib/libsqlite3.dylib global _sqlite3_errmsg
+/usr/lib/libsqlite3.dylib global _sqlite3_errstr
+/usr/lib/libsqlite3.dylib global _sqlite3_exec
+/usr/lib/libsqlite3.dylib global _sqlite3_expanded_sql
+/usr/lib/libsqlite3.dylib global _sqlite3_extended_errcode
+/usr/lib/libsqlite3.dylib global _sqlite3_extended_result_codes
+/usr/lib/libsqlite3.dylib global _sqlite3_finalize
+/usr/lib/libsqlite3.dylib global _sqlite3_free
+/usr/lib/libsqlite3.dylib global _sqlite3_get_autocommit
+/usr/lib/libsqlite3.dylib global _sqlite3_interrupt
+/usr/lib/libsqlite3.dylib global _sqlite3_last_insert_rowid
+/usr/lib/libsqlite3.dylib global _sqlite3_libversion
+/usr/lib/libsqlite3.dylib global _sqlite3_libversion_number
+/usr/lib/libsqlite3.dylib global _sqlite3_open
+/usr/lib/libsqlite3.dylib global _sqlite3_open_v2
+/usr/lib/libsqlite3.dylib global _sqlite3_prepare_v2
+/usr/lib/libsqlite3.dylib global _sqlite3_reset
+/usr/lib/libsqlite3.dylib global _sqlite3_result_blob
+/usr/lib/libsqlite3.dylib global _sqlite3_result_double
+/usr/lib/libsqlite3.dylib global _sqlite3_result_error
+/usr/lib/libsqlite3.dylib global _sqlite3_result_int64
+/usr/lib/libsqlite3.dylib global _sqlite3_result_null
+/usr/lib/libsqlite3.dylib global _sqlite3_result_text
+/usr/lib/libsqlite3.dylib global _sqlite3_result_zeroblob
+/usr/lib/libsqlite3.dylib global _sqlite3_sql
+/usr/lib/libsqlite3.dylib global _sqlite3_step
+/usr/lib/libsqlite3.dylib global _sqlite3_threadsafe
+/usr/lib/libsqlite3.dylib global _sqlite3_total_changes
+/usr/lib/libsqlite3.dylib global _sqlite3_user_data
+/usr/lib/libsqlite3.dylib global _sqlite3_value_blob
+/usr/lib/libsqlite3.dylib global _sqlite3_value_bytes
+/usr/lib/libsqlite3.dylib global _sqlite3_value_double
+/usr/lib/libsqlite3.dylib global _sqlite3_value_int64
+/usr/lib/libsqlite3.dylib global _sqlite3_value_text
+/usr/lib/libsqlite3.dylib global _sqlite3_value_type
+/usr/lib/libsqlite3.dylib global _sqlite3_wal_autocheckpoint
+/usr/lib/libsqlite3.dylib global _sqlite3_wal_checkpoint_v2

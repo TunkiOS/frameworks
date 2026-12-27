@@ -928,6 +928,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_c.dylib global _atoll
 /usr/lib/system/libsystem_c.dylib global _backtrace
 /usr/lib/system/libsystem_c.dylib global _backtrace_from_fp
+/usr/lib/system/libsystem_c.dylib global _backtrace_image_offsets
 /usr/lib/system/libsystem_c.dylib global _backtrace_symbols
 /usr/lib/system/libsystem_c.dylib global _backtrace_symbols_fd
 /usr/lib/system/libsystem_c.dylib global _basename
@@ -1680,6 +1681,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_kernel.dylib global _fremovexattr
 /usr/lib/system/libsystem_kernel.dylib global _fsetattrlist
 /usr/lib/system/libsystem_kernel.dylib global _fsetxattr
+/usr/lib/system/libsystem_kernel.dylib global _fsgetpath
 /usr/lib/system/libsystem_kernel.dylib global _fstat arm64
 /usr/lib/system/libsystem_kernel.dylib global _fstat$INODE64 x86_64
 /usr/lib/system/libsystem_kernel.dylib global _fstatat arm64
@@ -1743,8 +1745,14 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_kernel.dylib global _mach_msg
 /usr/lib/system/libsystem_kernel.dylib global _mach_port_allocate
 /usr/lib/system/libsystem_kernel.dylib global _mach_port_deallocate
+/usr/lib/system/libsystem_kernel.dylib global _mach_port_destruct
+/usr/lib/system/libsystem_kernel.dylib global _mach_port_extract_right
+/usr/lib/system/libsystem_kernel.dylib global _mach_port_get_attributes
+/usr/lib/system/libsystem_kernel.dylib global _mach_port_guard
 /usr/lib/system/libsystem_kernel.dylib global _mach_port_insert_right
 /usr/lib/system/libsystem_kernel.dylib global _mach_port_mod_refs
+/usr/lib/system/libsystem_kernel.dylib global _mach_port_set_mscount
+/usr/lib/system/libsystem_kernel.dylib global _mach_port_unguard
 /usr/lib/system/libsystem_kernel.dylib global _mach_task_self_
 /usr/lib/system/libsystem_kernel.dylib global _mach_thread_self
 /usr/lib/system/libsystem_kernel.dylib global _mach_timebase_info
@@ -1800,7 +1808,15 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_kernel.dylib global _posix_spawnattr_setsigmask
 /usr/lib/system/libsystem_kernel.dylib global _pread
 /usr/lib/system/libsystem_kernel.dylib global _preadv
+/usr/lib/system/libsystem_kernel.dylib global _proc_libversion
+/usr/lib/system/libsystem_kernel.dylib global _proc_listallpids
+/usr/lib/system/libsystem_kernel.dylib global _proc_listchildpids
+/usr/lib/system/libsystem_kernel.dylib global _proc_listpgrppids
+/usr/lib/system/libsystem_kernel.dylib global _proc_listpids
 /usr/lib/system/libsystem_kernel.dylib global _proc_name
+/usr/lib/system/libsystem_kernel.dylib global _proc_pidinfo
+/usr/lib/system/libsystem_kernel.dylib global _proc_pidpath
+/usr/lib/system/libsystem_kernel.dylib global _proc_regionfilename
 /usr/lib/system/libsystem_kernel.dylib global _pselect arm64
 /usr/lib/system/libsystem_kernel.dylib global _pselect$1050 x86_64
 /usr/lib/system/libsystem_kernel.dylib global _pselect$DARWIN_EXTSN

@@ -257,6 +257,13 @@ reexport /usr/lib/libobjc.A.dylib
 /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSSelectorFromString
 /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSSetUncaughtExceptionHandler
 /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSSizeFromString
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSStringEncodingDetectionAllowLossyKey
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSStringEncodingDetectionDisallowedEncodingsKey
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSStringEncodingDetectionFromWindowsKey
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSStringEncodingDetectionLikelyLanguageKey
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSStringEncodingDetectionLossySubstitutionKey
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSStringEncodingDetectionSuggestedEncodingsKey
+/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSStringEncodingDetectionUseOnlySuggestedEncodingsKey
 /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSStringEncodingErrorKey
 /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSStringFromClass
 /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation global _NSStringFromMapTable
