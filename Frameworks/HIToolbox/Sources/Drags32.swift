@@ -498,11 +498,7 @@ public func trackDrag(_ drag: DragRef?, _ event: UnsafePointer<EventRecord>?, _ 
 /// button comes up.
 @c(WaitMouseMoved)
 public func waitMouseMoved(_ initial: HIToolboxHeaders.Point) -> UInt8 {
-    var moved = false
-    _ = followMouse(from: point(initial)) { location in
-        if location != point(initial) { moved = true }
-    }
-    return moved ? 1 : 0
+    mouseLeaves(point(initial)) ? 1 : 0
 }
 
 // MARK: Highlighting
