@@ -1516,6 +1516,116 @@ extern OSStatus TXNSetFontDefaults(TXNObject iTXNObject, ItemCount iCount, const
 /// How many default fonts there are, or as many of them as theres room for.
 extern OSStatus TXNGetFontDefaults(TXNObject iTXNObject, ItemCount *ioCount, TXNMacOSPreferredFontDescription oFontDefaults[]);
 
+/// Whether the last step can be undone, and its action group's name, which the caller releases; NULL for a step in no group.
+extern Boolean TXNCanUndoAction(TXNObject iTXNObject, CFStringRef *oActionName);
+
+/// Whether the last undone step can be done again, and its action group's name, which the caller releases; NULL for a step in no group.
+extern Boolean TXNCanRedoAction(TXNObject iTXNObject, CFStringRef *oActionName);
+
+/// How many times an action group of this name was done.
+extern OSStatus TXNGetCountForActionType(TXNObject iTXNObject, CFStringRef iActionTypeName, ItemCount *oCount);
+
+/// Starts counting an action group's name from none again.
+extern OSStatus TXNClearCountForActionType(TXNObject iTXNObject, CFStringRef iActionTypeName);
+
+/// Sets who names actions for the Undo and Redo menu items.
+extern OSStatus TXNSetActionNameMapper(TXNObject iTXNObject, TXNActionNameMapperUPP iStringForKeyProc, const void *iUserData);
+
+/// Sets who adds the program's items to the object's contextual menu.
+extern OSStatus TXNSetContextualMenuSetup(TXNObject iTXNObject, TXNContextualMenuSetupUPP iMenuSetupProc, const void *iUserData);
+
+/// The whole text in a data type, which the caller releases.
+extern OSStatus TXNFlattenObjectToCFDataRef(TXNObject iTXNObject, TXNDataType iTXNDataType, CFDataRef *oDataRef);
+
+/// Puts a file's text in place of a range.
+extern OSStatus TXNSetDataFromCFURLRef(TXNObject iTXNObject, CFURLRef iURL, TXNOffset iStartOffset, TXNOffset iEndOffset);
+
+/// Puts a file's text in place of a range, and gives the document attributes the file has, or NULL.
+extern OSStatus TXNReadFromCFURL(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFURLRef iFileURL, CFDictionaryRef *oDocumentAttributes);
+
+/// Reads the text again from the file it came from, or removes it if it came from none.
+extern OSStatus TXNRevert(TXNObject iTXNObject);
+
+/// Follows a drag of the window's grow box and gives the window and the object the new size.
+extern void TXNGrowWindow(TXNObject iTXNObject, const EventRecord *iEvent);
+
+/// Zooms the window, and the object with it, by the part FindWindow gave.
+extern void TXNZoomWindow(TXNObject iTXNObject, SInt16 iPart);
+
+/// Handles a drag over the object; an error means its data can't be dropped here.
+extern OSErr TXNDragTracker(TXNObject iTXNObject, TXNFrameID iTXNFrameID, DragTrackingMessage iMessage, WindowRef iWindow, DragReference iDragReference, Boolean iDifferentObjectSameWindow);
+
+/// Puts dropped text where the mouse is.
+extern OSErr TXNDragReceiver(TXNObject iTXNObject, TXNFrameID iTXNFrameID, WindowRef iWindow, DragReference iDragReference, Boolean iDifferentObjectSameWindow);
+
+/// How TXNDrawUnicodeTextBox and TXNDrawCFStringTextBox draw: each option by its bit.
+enum {
+    /// Lines are placed by the flushness fraction.
+    kTXNSetFlushnessBit = 0,
+    /// Lines are stretched by the justification fraction.
+    kTXNSetJustificationBit = 1,
+    /// Characters the font lacks come from other fonts.
+    kTXNUseFontFallBackBit = 2,
+    /// The text is turned by the rotation, in degrees.
+    kTXNRotateTextBit = 3,
+    /// Lines run from top to bottom.
+    kTXNUseVerticalTextBit = 4,
+    /// The rectangle is left as it was given.
+    kTXNDontUpdateBoxRectBit = 5,
+    /// The text is only measured.
+    kTXNDontDrawTextBit = 6,
+    /// The options field is the CGContext to draw in.
+    kTXNUseCGContextRefBit = 7,
+    /// Lines aren't broken to fit.
+    kTXNDontWrapTextBit = 9
+};
+
+/// The text box options, as a mask.
+typedef OptionBits TXNTextBoxOptions;
+
+/// The text box options' masks.
+enum {
+    /// The mask of kTXNSetFlushnessBit.
+    kTXNSetFlushnessMask = 1 << kTXNSetFlushnessBit,
+    /// The mask of kTXNSetJustificationBit.
+    kTXNSetJustificationMask = 1 << kTXNSetJustificationBit,
+    /// The mask of kTXNUseFontFallBackBit.
+    kTXNUseFontFallBackMask = 1 << kTXNUseFontFallBackBit,
+    /// The mask of kTXNRotateTextBit.
+    kTXNRotateTextMask = 1 << kTXNRotateTextBit,
+    /// The mask of kTXNUseVerticalTextBit.
+    kTXNUseVerticalTextMask = 1 << kTXNUseVerticalTextBit,
+    /// The mask of kTXNDontUpdateBoxRectBit.
+    kTXNDontUpdateBoxRectMask = 1 << kTXNDontUpdateBoxRectBit,
+    /// The mask of kTXNDontDrawTextBit.
+    kTXNDontDrawTextMask = 1 << kTXNDontDrawTextBit,
+    /// The mask of kTXNUseCGContextRefBit.
+    kTXNUseCGContextRefMask = 1 << kTXNUseCGContextRefBit,
+    /// The mask of kTXNDontWrapTextBit.
+    kTXNDontWrapTextMask = 1 << kTXNDontWrapTextBit
+};
+
+/// How a text box is drawn; a field counts only if its option is set.
+struct TXNTextBoxOptionsData {
+    /// Which options are set.
+    TXNTextBoxOptions optionTags;
+    /// Where lines go: 0 for their start, fract1 for their end.
+    Fract flushness;
+    /// How much lines are stretched, up to fract1.
+    Fract justification;
+    /// How far the text is turned, in degrees.
+    Fixed rotation;
+    /// The CGContext to draw in.
+    void *options;
+};
+typedef struct TXNTextBoxOptionsData TXNTextBoxOptionsData;
+
+/// Draws UTF-16 text once in a rectangle, which becomes the smallest around the text. The style and options may be NULL.
+extern OSStatus TXNDrawUnicodeTextBox(const UniChar iText[], UniCharCount iLen, Rect *ioBox, ATSUStyle iStyle, const TXNTextBoxOptionsData *iOptions);
+
+/// Draws a string once in a rectangle, which becomes the smallest around the text. The style and options may be NULL.
+extern OSStatus TXNDrawCFStringTextBox(CFStringRef iText, Rect *ioBox, ATSUStyle iStyle, const TXNTextBoxOptionsData *iOptions);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
