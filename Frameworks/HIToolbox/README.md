@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 199 functions declared in the current SDK: those returning `OSStatus`
+- 178 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,583 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,604 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -644,7 +644,12 @@ A view starts from a control the Control Manager made. A compositing window's
 close, zoom and other title bar buttons aren't views. In any other
 window, controls made before there is a root control are in no view.
 
-Not yet written: proxy drags that need the Drag Manager, path menus,
+`Sources/ApplicationState32.swift` keeps the menus of the Dock's tiles, though
+there is no Dock to show them, and answers the focus and a window's theme brush.
+`WindowPathSelect` pops up the program's own menu; the menu of the folders a
+window's file is in isn't made, and asking for it answers `userCanceledErr`.
+
+Not yet written: proxy drags that need the Drag Manager,
 toolbars, drawing custom frames (kWindowMsgDraw), `CreateWindowFromResource` (whose
 `'wind'` resource is a flattened collection), and the other calls with Core
 Graphics arguments.
@@ -1435,8 +1440,10 @@ Two guesses the reference doesn't settle:
 `GetDragHiliteColor` answers the theme's drag highlight brush
 (`kThemeBrushDragHilite`) for any window.
 
-Not yet written: `NewDragWithPasteboard`, `GetDragPasteboard`, the drop
-location calls and control drag tracking.
+`ZoomRects` and `ZoomRegion` draw no outline.
+
+Not yet written: `NewDragWithPasteboard`, `GetDragPasteboard`, and
+`GetDropLocation` and `SetDropLocation`, which need the Apple Event Manager.
 
 ### Scrap Manager
 
@@ -1483,7 +1490,10 @@ with no content; the tag delay is 0 until it is set; an item past the
 menu's last is a parameter error. The strings a tag names stay retained
 when the control, window or menu that has the tag goes.
 
-Not yet written: `HMGetHelpMenu`, and `HMSetMenuHelpFromBalloonRsrc` and
+`HMGetHelpMenu` puts an empty Help menu last in the menu bar the first time it
+is called.
+
+Not yet written: `HMSetMenuHelpFromBalloonRsrc` and
 `HMSetDialogHelpFromBalloonRsrc`, which read resource formats not
 described in the sources used here.
 
