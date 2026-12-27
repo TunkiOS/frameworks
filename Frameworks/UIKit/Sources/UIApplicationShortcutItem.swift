@@ -65,6 +65,15 @@ func copiedValue(_ value: Any?) -> Any? {
 extension UIApplicationShortcutItem {
     @nonobjc final var record = ShortcutItemRecord()
 
+    /// QUIRK: an item needs a type and a title, so making one with nothing
+    /// raises NSInvalidArgumentException; observed on Mac Catalyst 27.0,
+    /// pinned by runClassCreationTests.
+    @objc override init() {
+        super.init()
+        NSException(name: .invalidArgumentException,
+                    reason: "A \(NSStringFromClass(Swift.type(of: self))) needs a type and a title: make it with init(type:localizedTitle:).").raise()
+    }
+
     @objc(initWithType:localizedTitle:localizedSubtitle:icon:userInfo:)
     init(type: String, localizedTitle: String, localizedSubtitle: String?, icon: UIApplicationShortcutIcon?, userInfo: [String: any NSSecureCoding]?) {
         record.type = type
