@@ -58,11 +58,6 @@ extension UITextView {
         encodeTextView(to: coder)
     }
 
-    /// Makes an empty text view with an empty frame.
-    @objc override convenience init() {
-        self.init(frame: .zero, textContainer: nil)
-    }
-
     /// Makes an empty text view at a frame, on TextKit 2.
     @objc(initWithFrame:) override convenience init(frame: CGRect) {
         self.init(frame: frame, textContainer: nil)
