@@ -1,6 +1,7 @@
 import Foundation
 import CoreGraphics
 import CoreImage
+import ObjectiveC
 import UIKitPrivate
 
 /// A color's values, in an object of their own.
@@ -13,6 +14,8 @@ final class ColorComponents: @unchecked Sendable {
     var green: CGFloat = 0
     var blue: CGFloat = 0
     var alpha: CGFloat = 0
+    /// Whether the color was made with nothing, so that it has no values.
+    var isEmpty = false
     /// The gray level of a color made as a gray; nil for any other.
     var white: CGFloat?
     /// Guards the Core Graphics colors of all colors.
@@ -59,6 +62,7 @@ final class ColorComponents: @unchecked Sendable {
         green = other.green
         blue = other.blue
         alpha = other.alpha
+        isEmpty = other.isEmpty
         white = other.white
         cgColor = other.cgColor
         provider = other.provider
@@ -154,8 +158,41 @@ extension UIColor {
 
     /// The values this color has now: a dynamic color's for the current traits.
     @nonobjc final var effective: ColorComponents {
+        if parts.isEmpty { return overriddenParts() }
         guard let provider = parts.provider else { return parts }
         return provider(UITraitCollection.current).effective
+    }
+
+    /// Makes a color with no values, for a subclass that gives a Core Graphics color of its own.
+    ///
+    /// QUIRK: a color made with nothing can be described, resolved and compared with, answers `getRed`, `getWhite`
+    /// and `getHue` with yes and no values, whatever its class overrides, and raises an invalid argument exception
+    /// when its values are needed: drawn with, given to a view, copied, archived or hashed. A view takes a subclass
+    /// that overrides `cgColor` as that color, and an override that asks this class for the color gets the exception.
+    /// Observed on Mac Catalyst 27.0, pinned by runNewColorTests.
+    ///
+    /// The system also raises when such a subclass is itself set as the fill or stroke color, and gives it no fainter
+    /// form. Here it is drawn with, and made fainter, as its `cgColor`.
+    @objc override init() {
+        super.init()
+        parts.isEmpty = true
+    }
+
+    /// The values of a color made with nothing: those of the Core Graphics color its class gives, if it does. This
+    /// class's own `cgColor` does not ask, since the class's may have called it.
+    @nonobjc private final func overriddenParts() -> ColorComponents {
+        let getter = #selector(getter: UIColor.cgColor)
+        if class_getMethodImplementation(type(of: self), getter) != class_getMethodImplementation(UIColor.self, getter) {
+            return UIColor(cgColor: cgColor).parts
+        }
+        raiseWithoutValues()
+        return parts
+    }
+
+    /// Raises the exception a color with no values gives.
+    @nonobjc private final func raiseWithoutValues() {
+        NSException(name: .invalidArgumentException,
+                    reason: "The color \(self) was made with init, and has no values: make it with components, a CGColor, a pattern image or a name.").raise()
     }
 
     @objc(initWithRed:green:blue:alpha:)
@@ -322,6 +359,8 @@ extension UIColor {
 
     @objc(getRed:green:blue:alpha:)
     func getRed(_ red: UnsafeMutablePointer<CGFloat>?, green: UnsafeMutablePointer<CGFloat>?, blue: UnsafeMutablePointer<CGFloat>?, alpha: UnsafeMutablePointer<CGFloat>?) -> Bool {
+        // A color made with nothing answers yes and gives nothing (see init).
+        guard !parts.isEmpty else { return true }
         let values = effective
         guard values.pattern == nil else { return false }
         red?.pointee = values.red
@@ -334,6 +373,8 @@ extension UIColor {
     /// Only a color made as a gray has a gray level.
     @objc(getWhite:alpha:)
     func getWhite(_ white: UnsafeMutablePointer<CGFloat>?, alpha: UnsafeMutablePointer<CGFloat>?) -> Bool {
+        // As in getRed.
+        guard !parts.isEmpty else { return true }
         let values = effective
         guard let level = values.white else { return false }
         white?.pointee = level
@@ -343,6 +384,8 @@ extension UIColor {
 
     @objc(getHue:saturation:brightness:alpha:)
     func getHue(_ hue: UnsafeMutablePointer<CGFloat>?, saturation: UnsafeMutablePointer<CGFloat>?, brightness: UnsafeMutablePointer<CGFloat>?, alpha: UnsafeMutablePointer<CGFloat>?) -> Bool {
+        // As in getRed.
+        guard !parts.isEmpty else { return true }
         let values = effective
         guard values.pattern == nil else { return false }
         let (r, g, b) = (values.red, values.green, values.blue)
@@ -361,14 +404,15 @@ extension UIColor {
     }
 
     @objc(colorWithAlphaComponent:)
-    func withAlphaComponent(_ alpha: CGFloat) -> UIColor {
+    func withAlphaComponent(_ alpha: CGFloat) -> UIColor! {
         if let provider = parts.provider {
             let modified = UIColor { provider($0).withAlphaComponent(alpha) }
             modified.parts.modifiedBase = self
             modified.parts.modifiedAlpha = alpha
             return modified
         }
-        let values = parts
+        if parts.isEmpty, type(of: self) == UIColor.self { return nil }
+        let values = effective
         if let pattern = values.pattern { return UIColor(patternImage: pattern) }
         if let white = values.white { return UIColor(white: white, alpha: alpha) }
         return UIColor(red: values.red, green: values.green, blue: values.blue, alpha: alpha)
@@ -376,6 +420,7 @@ extension UIColor {
 
     /// Makes the color the current context's fill color.
     @objc func setFill() {
+        if parts.isEmpty { _ = effective }
         guard let context = GraphicsContexts.current else { return }
         context.setFillColor(cgColor)
         GraphicsContexts.stack.fillColors[ObjectIdentifier(context)] = self
@@ -393,6 +438,7 @@ extension UIColor {
     /// The Core Graphics color, made on first use and kept by the color it
     /// resolves to; a pattern color's is a pattern of its image.
     @objc(CGColor) var cgColor: CGColor {
+        if parts.isEmpty { raiseWithoutValues() }
         let parts = effective
         if let made = parts.cgColor { return made }
         let made: CGColor
@@ -417,6 +463,8 @@ extension UIColor {
     /// same image.
     @objc(isEqual:) public override func isEqual(_ other: Any?) -> Bool {
         guard let other = other as? UIColor else { return false }
+        if parts.isEmpty { raiseWithoutValues() }
+        if other.parts.isEmpty { return false }
         if parts.provider != nil || other.parts.provider != nil {
             if let base = parts.modifiedBase, let otherBase = other.parts.modifiedBase {
                 return parts.modifiedAlpha == other.parts.modifiedAlpha && base.isEqual(otherBase)
@@ -430,6 +478,7 @@ extension UIColor {
     }
 
     @objc public override var hash: Int {
+        if parts.isEmpty { raiseWithoutValues() }
         if let name = parts.systemName { return name.hashValue }
         if let base = parts.modifiedBase { return base.hash ^ parts.modifiedAlpha.hashValue }
         if parts.provider != nil { return ObjectIdentifier(self).hashValue }
@@ -451,9 +500,13 @@ extension UIColor {
     }
 
     /// Colors never change, so a copy is the color itself.
-    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
+    @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
+        if parts.isEmpty { raiseWithoutValues() }
+        return self
+    }
 
     @objc public override var description: String {
+        if parts.isEmpty { return "<\(NSStringFromClass(type(of: self))): \(String(format: "%p", unsafeBitCast(self, to: Int.self)))>" }
         if let name = parts.systemName { return "<UIDynamicSystemColor: \(String(format: "%p", unsafeBitCast(self, to: Int.self))); name = \(name)Color>" }
         if let base = parts.prominenceBase {
             let names = ["primary", "secondary", "tertiary", "quaternary"]
