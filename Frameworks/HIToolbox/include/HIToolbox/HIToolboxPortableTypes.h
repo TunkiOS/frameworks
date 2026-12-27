@@ -695,6 +695,14 @@ extern void DisposeHandle(Handle h);
 extern Collection NewCollection(void);
 /// Frees a collection and its items.
 extern void DisposeCollection(Collection c);
+/// Takes all the items out of a collection.
+extern void EmptyCollection(Collection c);
+/// The number of items in a collection.
+extern SInt32 CountCollectionItems(Collection c);
+/// Gets the data of the item at an index, from 1.
+extern OSErr GetIndexedCollectionItem(Collection c, SInt32 itemIndex, SInt32 *itemSize, void *itemData);
+/// Gets the tag, ID, size and attributes of the item at an index, from 1.
+extern OSErr GetIndexedCollectionItemInfo(Collection c, SInt32 itemIndex, UInt32 *tag, SInt32 *id, SInt32 *itemSize, SInt32 *attributes);
 /// Sets the bytes of the item with a tag and an ID, adding it if need be.
 extern OSErr AddCollectionItem(Collection c, UInt32 tag, SInt32 id, SInt32 itemSize, const void *itemData);
 /// Copies the bytes of a tag's item of an index from 1, or its size alone.
