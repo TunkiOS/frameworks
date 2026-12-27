@@ -95,6 +95,9 @@ public final class WindowModel {
     public var alternateTitle: UInt = 0
     /// SetWindowToolbar's toolbar, an address the window keeps a reference to.
     public var toolbar: UInt = 0
+    /// HIWindowSetToolbarView's view, an address whose reference the window
+    /// was given; there is a toolbar or a view, not both.
+    public var toolbarView: UInt = 0
     /// ShowHideWindowToolbar.
     public var isToolbarVisible = false
     /// SetWindowDefaultButton's and SetWindowCancelButton's controls.
