@@ -1112,6 +1112,142 @@ static int writeResources(const char *path) {
     return written == mapOffset + mapLength;
 }
 
+// Copies, moves and replacements of whole items, and notifications.
+static uint32_t copyStages;
+static int32_t copyError = 1;
+static char copiedPath[128];
+static long copiedBytes;
+static int copyInfo, copyInfoUses, notified;
+static const void *(*valueOf)(const void *, const void *);
+static unsigned char (*numberOf)(const void *, long, void *);
+static const void *const *bytesDoneKey;
+
+static const void *retainInfo(const void *info) { copyInfoUses++; return info; }
+static void releaseInfo(const void *info) { (void)info; copyInfoUses--; }
+
+static void copyStatus(const void *operation, const char *item, uint32_t stage, int32_t error, const void *status, void *info) {
+    if (!operation || !status || info != &copyInfo) return;
+    copyStages |= 1u << stage;
+    if (stage != 3) return;
+    copyError = error;
+    snprintf(copiedPath, sizeof copiedPath, "%s", item ? item : "");
+    const void *number = valueOf(status, *bytesDoneKey);
+    int64_t bytes = -1;
+    if (number) numberOf(number, 4, &bytes);
+    copiedBytes = bytes;
+}
+
+static void folderChanged(uint32_t message, uint32_t flags, void *context, void *subscription) {
+    if (message == 1 && flags == 0 && context == &notified && subscription) notified++;
+}
+
+static void writeText(const char *path, const char *text) {
+    FILE *file = fopen(path, "w");
+    if (file == NULL) return;
+    fputs(text, file);
+    fclose(file);
+}
+
+static int hasText(const char *path, const char *text) {
+    char found[32] = "";
+    FILE *file = fopen(path, "r");
+    if (file == NULL) return 0;
+    size_t count = fread(found, 1, sizeof found - 1, file);
+    fclose(file);
+    return count == strlen(text) && memcmp(found, text, count) == 0;
+}
+
+static void testCopies(void *core) {
+    int32_t (*makeRef)(const char *, void *, unsigned char *) = dlsym(core, "FSPathMakeRef"), (*refPath)(const void *, char *, uint32_t) = dlsym(core, "FSRefMakePath");
+    int32_t (*copy)(const void *, const void *, const void *, void *, uint32_t) = dlsym(core, "FSCopyObjectSync");
+    int32_t (*move)(const void *, const void *, const void *, void *, uint32_t) = dlsym(core, "FSMoveObjectSync");
+    int32_t (*pathCopy)(const char *, const char *, const void *, char **, uint32_t) = dlsym(core, "FSPathCopyObjectSync");
+    int32_t (*replace)(const char *, const char *, const void *, const void *, const char *, uint32_t) = dlsym(core, "FSPathReplaceObject");
+    const void *(*create)(const void *) = dlsym(core, "FSFileOperationCreate");
+    uint32_t (*typeID)(void) = dlsym(core, "FSFileOperationGetTypeID");
+    int32_t (*schedule)(const void *, const void *, const void *) = dlsym(core, "FSFileOperationScheduleWithRunLoop");
+    int32_t (*start)(const void *, const char *, const char *, const void *, uint32_t, const void *, double, const void *) = dlsym(core, "FSPathCopyObjectAsync");
+    int32_t (*status)(const void *, char **, uint32_t *, int32_t *, const void **, void **) = dlsym(core, "FSPathFileOperationCopyStatus");
+    int32_t (*subscribe)(const char *, const void *, void *, uint32_t, void **) = dlsym(core, "FNSubscribeByPath");
+    int32_t (*unsubscribe)(void *) = dlsym(core, "FNUnsubscribe"), (*notify)(const void *, uint32_t, uint32_t) = dlsym(core, "FNNotify");
+    const void *(*makeString)(const void *, const char *, uint32_t) = dlsym(core, "CFStringCreateWithCString"), *(*mainLoop)(void) = dlsym(core, "CFRunLoopGetMain");
+    int32_t (*run)(const void *, double, unsigned char) = dlsym(core, "CFRunLoopRunInMode");
+    uint32_t (*typeOf)(const void *) = dlsym(core, "CFGetTypeID");
+    void (*release)(const void *) = dlsym(core, "CFRelease");
+    const void *const *defaultMode = dlsym(core, "kCFRunLoopDefaultMode");
+    valueOf = dlsym(core, "CFDictionaryGetValue");
+    numberOf = dlsym(core, "CFNumberGetValue");
+    bytesDoneKey = dlsym(core, "kFSOperationBytesCompleteKey");
+    int found = makeRef && refPath && copy && move && pathCopy && replace && create && typeID && schedule && start && status && subscribe && unsubscribe && notify
+        && makeString && mainLoop && run && typeOf && release && defaultMode && valueOf && numberOf && bytesDoneKey;
+    expect(found, "the functions for copies are found");
+    if (!found) return;
+
+    char folder[] = "/dev/shm/Load32.XXXXXX", first[64], there[64], second[64], path[128] = "";
+    expect(mkdtemp(folder) != NULL, "the folder for copies is made");
+    snprintf(first, sizeof first, "%s/first", folder);
+    snprintf(there, sizeof there, "%s/There", folder);
+    snprintf(second, sizeof second, "%s/There/second", folder);
+    mkdir(there, 0755);
+    writeText(first, "words");
+    const void *name = makeString(NULL, "second", 0x0600);
+    _Alignas(8) unsigned char item[80], place[80], made[80];
+    unsigned char isFolder = 0;
+    expect(makeRef(first, item, NULL) == 0 && makeRef(there, place, &isFolder) == 0 && isFolder, "the FSRefs for copies");
+    expect(copy(item, place, name, made, 0) == 0 && refPath(made, path, sizeof path) == 0 && strcmp(path, second) == 0 && hasText(second, "words"), "FSCopyObjectSync");
+    expect(copy(item, place, name, made, 0) == -48 && copy(item, place, name, NULL, 1) == 0, "a copy over another item");
+    char *newPath = NULL;
+    expect(pathCopy(there, folder, name, &newPath, 0) == 0 && newPath && strlen(newPath) == strlen(folder) + 7, "FSPathCopyObjectSync copies a folder");
+    free(newPath);
+    snprintf(path, sizeof path, "%s/second/second", folder);
+    expect(hasText(path, "words") && unlink(path) == 0, "what was in the folder");
+    snprintf(path, sizeof path, "%s/second", folder);
+    expect(rmdir(path) == 0, "nothing else was in it");
+    expect(move(item, place, NULL, made, 0) == 0 && refPath(item, path, sizeof path) == 0 && strstr(path, "/There/first") && access(first, F_OK) != 0, "FSMoveObjectSync");
+    writeText(first, "new");
+    expect(replace(second, first, NULL, NULL, NULL, 0) == 0 && hasText(second, "new") && access(first, F_OK) != 0, "FSPathReplaceObject");
+
+    const void *operation = create(NULL);
+    expect(operation && typeOf(operation) == typeID(), "FSFileOperationCreate");
+    if (operation) {
+        struct { long version; void *info; const void *(*retain)(const void *); void (*release)(const void *); const void *(*describe)(const void *); } context
+            = { 0, &copyInfo, retainInfo, releaseInfo, NULL };
+        const void *other = makeString(NULL, "third", 0x0600);
+        expect(start(operation, second, folder, other, 0, copyStatus, 0, &context) == -50, "an operation that isn't scheduled");
+        expect(schedule(operation, mainLoop(), *defaultMode) == 0 && start(operation, second, folder, other, 0, copyStatus, 0, &context) == 0, "FSPathCopyObjectAsync");
+        for (int turn = 0; turn < 200 && !(copyStages & 8); turn++) run(*defaultMode, 0.05, 1);
+        snprintf(path, sizeof path, "%s/third", folder);
+        expect(copyStages == 0xE && copyError == 0 && copiedBytes == 3 && strcmp(copiedPath, path) == 0 && hasText(path, "new"), "an operation's callbacks");
+        uint32_t stage = 0;
+        int32_t error = 1;
+        const void *numbers = NULL;
+        void *info = NULL;
+        char *last = NULL;
+        expect(status(operation, &last, &stage, &error, &numbers, &info) == 0 && stage == 3 && error == 0 && numbers && info == &copyInfo && last && strcmp(last, path) == 0,
+               "FSPathFileOperationCopyStatus");
+        free(last);
+        if (numbers) release(numbers);
+        expect(copyInfoUses == 1, "an operation keeps the program's pointer");
+        release(operation);
+        expect(copyInfoUses == 0, "an operation's end releases the program's pointer");
+        release(other);
+        unlink(path);
+    }
+
+    void *subscription = NULL;
+    expect(subscribe(there, folderChanged, &notified, 0, &subscription) == 0 && subscription, "FNSubscribeByPath");
+    expect(notify(place, 1, 0) == 0 && notify(place, 2, 0) == -50 && notified == 0, "FNNotify");
+    for (int turn = 0; turn < 40 && !notified; turn++) run(*defaultMode, 0.05, 1);
+    expect(notified == 1 && unsubscribe(subscription) == 0 && unsubscribe(subscription) == -50, "a notification of a folder");
+
+    unlink(second);
+    snprintf(path, sizeof path, "%s/There/first", folder);
+    unlink(path);
+    rmdir(there);
+    expect(rmdir(folder) == 0, "copies leave nothing else behind");
+    release(name);
+}
+
 int main(int argc, char **argv) {
     if (argc != 2) {
         fprintf(stderr, "usage: Load32 <libCarbonCore.so>\n");
@@ -1232,6 +1368,7 @@ int main(int argc, char **argv) {
     testTasks(core);
     testComponents(core);
     testDebugger(core);
+    testCopies(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");
