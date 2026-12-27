@@ -4,7 +4,8 @@ import UIKitPrivate
 
 // UITabBar: the items, the selected one, customizing, the old customization
 // values and the appearance objects, with the items drawn where
-// UIKitPrivate's TabBarLayout places them. Defaults are those observed on
+// UIKitPrivate's TabBarLayout places them (see BarItemDrawing.swift for the
+// drawing). Defaults are those observed on
 // Mac Catalyst 27.0, pinned by TabBarTests.
 
 @objc @implementation
@@ -16,6 +17,17 @@ extension UITabBar {
     @nonobjc final var standardSet = false
     @nonobjc final var scrollEdge: UITabBarAppearance?
     @nonobjc final var tint: UIColor?
+    /// The item on its own at the trailing end of a compact bar.
+    @nonobjc final weak var prominentItem: UITabBarItem? {
+        didSet { setNeedsDisplay() }
+    }
+    /// Whether the bar is shrunken to its selected item, and what a touch on that item does then.
+    @nonobjc final var isMinimized = false {
+        didSet { if isMinimized != oldValue { setNeedsDisplay() } }
+    }
+    @nonobjc final var restore: (() -> Void)?
+    @nonobjc final var springLoadedValue = false
+    @nonobjc final var barSpring: BarSpringLoading?
 
     /// A bar read from an archive: its items, selection, looks and old customization values, on top of a
     /// view's own (see BarArchiving.swift).
@@ -52,7 +64,9 @@ extension UITabBar {
 
     /// Sets the items.
     @objc(setItems:animated:) func setItems(_ items: [UITabBarItem]?, animated: Bool) {
+        for item in list ?? [] where item.holder === self && !(items ?? []).contains(where: { $0 === item }) { item.holder = nil }
         list = items
+        for item in items ?? [] { item.holder = self; if springLoadedValue { item.springLoadedValue = true } }
         if let selected = selectedItem, !(items ?? []).contains(where: { $0 === selected }) { selectedItem = nil }
         setNeedsDisplay()
         if window != nil { _compatStyleBarItems() }
@@ -84,33 +98,51 @@ extension UITabBar {
         set { tint = newValue; setNeedsDisplay() }
     }
     /// The old background tint.
-    @objc var barTintColor: UIColor?
+    @objc var barTintColor: UIColor? {
+        didSet { setNeedsDisplay() }
+    }
     /// The tint of unselected items.
-    @objc var unselectedItemTintColor: UIColor?
+    @objc var unselectedItemTintColor: UIColor? {
+        didSet { setNeedsDisplay() }
+    }
     /// The old name of the tint.
     @objc var selectedImageTintColor: UIColor? {
         get { tint }
-        set { tint = newValue }
+        set { tint = newValue; setNeedsDisplay() }
     }
     /// The old background image.
-    @objc var backgroundImage: UIImage?
+    @objc var backgroundImage: UIImage? {
+        didSet { setNeedsDisplay() }
+    }
     /// The image behind the selected item.
-    @objc var selectionIndicatorImage: UIImage?
+    @objc var selectionIndicatorImage: UIImage? {
+        didSet { setNeedsDisplay() }
+    }
     /// The old shadow image.
-    @objc var shadowImage: UIImage?
+    @objc var shadowImage: UIImage? {
+        didSet { setNeedsDisplay() }
+    }
     /// How the items are placed.
-    @objc var itemPositioning: UITabBar.ItemPositioning = .automatic
+    @objc var itemPositioning: UITabBar.ItemPositioning = .automatic {
+        didSet { setNeedsDisplay() }
+    }
     /// The width of centered items.
-    @objc var itemWidth: CGFloat = 0
+    @objc var itemWidth: CGFloat = 0 {
+        didSet { setNeedsDisplay() }
+    }
     /// The space between centered items.
-    @objc var itemSpacing: CGFloat = 0
+    @objc var itemSpacing: CGFloat = 0 {
+        didSet { setNeedsDisplay() }
+    }
     /// The old look.
-    @objc var barStyle: UIBarStyle = .default
+    @objc var barStyle: UIBarStyle = .default {
+        didSet { setNeedsDisplay() }
+    }
     /// Whether the background lets content through.
     @nonobjc final var translucentValue = true
     @objc(translucent) var isTranslucent: Bool {
         @objc(isTranslucent) get { translucentValue }
-        set { translucentValue = newValue }
+        set { translucentValue = newValue; setNeedsDisplay() }
     }
 
     /// The bar's look; a copy is kept.
@@ -121,7 +153,7 @@ extension UITabBar {
     /// The scroll edge look.
     @objc var scrollEdgeAppearance: UITabBarAppearance? {
         get { scrollEdge }
-        set { scrollEdge = newValue?.copy() }
+        set { scrollEdge = newValue?.copy(); setNeedsDisplay() }
     }
 
     /// Selects one of the bar's items and tells the delegate.
@@ -154,44 +186,63 @@ extension UITabBar {
         }
     }
 
-    /// Selects the item under a lifted touch.
-    @objc(touchesEnded:withEvent:) public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let touch = touches.first, let shown = list,
-              let index = TabBarLayout.index(at: touch.location(in: self).x, in: itemFrames(standard)),
-              shown.indices.contains(index), _compatSelectItem(shown[index]) else { return super.touchesEnded(touches, with: event) }
+    /// A shrunken bar is only where its items are.
+    @objc(pointInside:withEvent:) public override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        super.point(inside: point, with: event) && (!isMinimized || itemFrames(standard).contains { $0.contains(point) })
     }
 
-    /// Draws the background, the shadow and the item titles, the selected one in the tint.
+    /// Selects the item under a lifted touch; the item left in a shrunken bar brings the others back.
+    @objc(touchesEnded:withEvent:) public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first, let item = item(at: touch.location(in: self)) else { return super.touchesEnded(touches, with: event) }
+        if isMinimized, item !== prominentItem, let restore { return restore() }
+        if !_compatSelectItem(item) { super.touchesEnded(touches, with: event) }
+    }
+
+    /// Draws the background, the shadow and the items, the selected one in the tint.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         let selected = selectedItem
         let set = BarAppearanceSet(standard: selected?.standardAppearance ?? standard, scrollEdge: selected?.scrollEdgeAppearance ?? scrollEdge)
         let look = BarAppearanceResolution.choose(bar: set, compact: false, atScrollEdge: false)
         let appearance = look.appearance ?? standard
-        drawBackground(appearance, transparent: look.transparentBackground, tint: barTintColor, shadowAtTop: true)
-        let shown = list ?? []
-        let frames = itemFrames(appearance)
-        let layout = appearance.stackedLayoutAppearance
-        for (item, frame) in zip(shown, frames) {
-            let state = item === selected ? layout.selected : layout.normal
-            let color: UIColor = item === selected ? tintColor : (unselectedItemTintColor ?? .gray)
-            let attributes = state.titleTextAttributes.merging([.foregroundColor: color]) { _, given in given }
-            let title = (item.title ?? "") as NSString
-            let size = title.size(withAttributes: attributes)
-            title.draw(at: CGPoint(x: frame.midX - size.width / 2, y: frame.maxY - size.height - 8), withAttributes: attributes)
+        if !isMinimized {
+            let old = LegacyBarLook(background: backgroundImage, shadow: shadowImage, style: barStyle, opaque: !isTranslucent)
+            drawBackground(appearance, transparent: look.transparentBackground, tint: barTintColor, shadowAtTop: true, old: standardSet ? nil : old)
+        }
+        let layout = appearance.stackedLayoutAppearance, rightToLeft = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        for (item, frame) in zip(list ?? [], itemFrames(appearance)) where !frame.isEmpty {
+            if item === selected, let image = appearance.selectionIndicatorImage ?? selectionIndicatorImage {
+                let place = CGRect(x: frame.midX - image.size.width / 2, y: frame.midY - image.size.height / 2, width: image.size.width, height: image.size.height)
+                if let tint = appearance.selectionIndicatorTintColor { image.drawInBar(place, color: tint) } else { image.draw(in: place) }
+            }
+            item.draw(in: frame, selected: item === selected, look: layout, tint: tintColor, unselected: unselectedItemTintColor ?? .gray, rightToLeft: rightToLeft)
         }
     }
 }
 
 extension UITabBar {
-    /// Where the items go.
-    @nonobjc fileprivate func itemFrames(_ appearance: UITabBarAppearance) -> [CGRect] {
+    /// Where the items go, nothing for one a shrunken bar leaves out.
+    @nonobjc func itemFrames(_ appearance: UITabBarAppearance) -> [CGRect] {
         let positioning = itemPositioning == .automatic ? appearance.stackedItemPositioning : itemPositioning
-        let room = boundsBetweenSafeEdges
-        return TabBarLayout.frames(count: list?.count ?? 0, width: room.width, height: room.height,
-                                   positioning: TabItemPositioning(rawValue: positioning.rawValue) ?? .automatic,
-                                   itemWidth: itemWidth > 0 ? itemWidth : appearance.stackedItemWidth,
-                                   itemSpacing: itemSpacing > 0 ? itemSpacing : appearance.stackedItemSpacing,
-                                   compact: BarSizes.isCompactWidth(bounds.width))
-            .map { $0.offsetBy(dx: room.minX, dy: 0) }
+        let room = boundsBetweenSafeEdges, compact = BarSizes.isCompactWidth(bounds.width), shown = list ?? []
+        let prominent = compact ? prominentItem.flatMap { item in shown.firstIndex { $0 === item } } : nil
+        let frames: [CGRect]
+        if isMinimized {
+            let selected = selectedItem.flatMap { item in shown.firstIndex { $0 === item } } ?? 0
+            frames = TabBarLayout.minimizedFrames(count: shown.count, selected: selected, prominent: prominent, width: room.width, height: room.height)
+        } else if let prominent {
+            frames = TabBarLayout.frames(count: shown.count, prominent: prominent, width: room.width, height: room.height)
+        } else {
+            frames = TabBarLayout.frames(count: shown.count, width: room.width, height: room.height,
+                                         positioning: TabItemPositioning(rawValue: positioning.rawValue) ?? .automatic,
+                                         itemWidth: itemWidth > 0 ? itemWidth : appearance.stackedItemWidth,
+                                         itemSpacing: itemSpacing > 0 ? itemSpacing : appearance.stackedItemSpacing, compact: compact)
+        }
+        return frames.map { $0.isEmpty ? .zero : $0.offsetBy(dx: room.minX, dy: 0) }
+    }
+
+    /// The item at a point.
+    @nonobjc func item(at point: CGPoint) -> UITabBarItem? {
+        guard let shown = list, let index = TabBarLayout.index(at: point.x, in: itemFrames(standard)), shown.indices.contains(index) else { return nil }
+        return shown[index]
     }
 }
