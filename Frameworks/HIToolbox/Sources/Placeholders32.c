@@ -25,17 +25,11 @@ OSStatus (BeginWindowProxyDrag)(WindowRef window, DragRef *outNewDrag, RgnHandle
 OSErr (CanDocBeOpened)(const FSSpec *targetDocument, short appVRefNumHint, OSType appSignature, const FileType *nativeTypes, Boolean onlyNative, DocOpenMethod *howToOpen, FileTranslationSpec *howToTranslate) { return unimplemented; }
 OSStatus (CopyServicesMenuCommandKeys)(CFArrayRef *outCommandKeyArray) { return unimplemented; }
 OSStatus (CreateCGImageFromPixMaps)(PixMapHandle inImage, PixMapHandle inMask, CGImageRef *outImage) { return unimplemented; }
-OSStatus (CreateMenuBarFromNib)(IBNibRef inNibRef, CFStringRef inName, Handle *outMenuBar) { return unimplemented; }
-OSStatus (CreateMenuFromNib)(IBNibRef inNibRef, CFStringRef inName, MenuRef *outMenuRef) { return unimplemented; }
-OSStatus (CreateNibReference)(CFStringRef inNibName, IBNibRef *outNibRef) { return unimplemented; }
-OSStatus (CreateNibReferenceWithCFBundle)(CFBundleRef inBundle, CFStringRef inNibName, IBNibRef *outNibRef) { return unimplemented; }
 OSStatus (CreateQDContextForCollapsedWindowDockTile)(WindowRef inWindow, CGrafPtr *outContext) { return unimplemented; }
 OSStatus (CreateStandardFontMenu)(MenuRef menu, MenuItemIndex afterItem, MenuID firstHierMenuID, OptionBits options, ItemCount *outHierMenuCount) { return unimplemented; }
 CFStringRef (CreateTypeStringWithOSType)(OSType inType) { HIToolboxPlaceholder(__func__); }
 OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow) { return unimplemented; }
-OSStatus (CreateWindowFromNib)(IBNibRef inNibRef, CFStringRef inName, WindowRef *outWindow) { return unimplemented; }
 OSStatus (CreateWindowFromResource)(SInt16 resID, WindowRef *outWindow) { return unimplemented; }
-void (DisposeNibReference)(IBNibRef inNibRef) { HIToolboxPlaceholder(__func__); }
 void (DragControl)(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis) { HIToolboxPlaceholder(__func__); }
 OSErr (DumpControlHierarchy)(WindowRef inWindow, const FSSpec *inDumpFile) { return unimplemented; }
 void (EndCGContextForApplicationDockTile)(CGContextRef inContext) { HIToolboxPlaceholder(__func__); }
@@ -97,7 +91,6 @@ OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *repl
 OSStatus (SendTextInputEvent)(EventRef inEvent) { return unimplemented; }
 OSStatus (SetApplicationDockTileImage)(CGImageRef inImage) { return unimplemented; }
 OSErr (SetDropLocation)(DragRef theDrag, const AEDesc *dropLocation) { return unimplemented; }
-OSStatus (SetMenuBarFromNib)(IBNibRef inNibRef, CFStringRef inName) { return unimplemented; }
 void (SetTSMTEDialogDocumentID)(DialogRef dialog, TSMDocumentID documentID) { HIToolboxPlaceholder(__func__); }
 void (SetTSMTEDialogTSMTERecHandle)(DialogRef dialog, TSMTERecHandle tsmteRecHandle) { HIToolboxPlaceholder(__func__); }
 OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement) { return unimplemented; }
