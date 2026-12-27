@@ -17,6 +17,44 @@ typedef natural_t mach_port_right_t;
 typedef natural_t mach_port_urefs_t;
 typedef integer_t mach_port_delta_t;
 
+/* The rights a name has, as a set, and what is counted of a port: rights,
+ * messages, and how often a send right was made. */
+typedef natural_t mach_port_type_t;
+typedef natural_t mach_port_rights_t;
+typedef natural_t mach_port_seqno_t;
+typedef natural_t mach_port_msgcount_t;
+typedef natural_t mach_port_mscount_t;
+
+#define MACH_PORT_TYPE_NONE ((mach_port_type_t)0)
+
+/* What only the one who guarded a port knows. */
+#ifdef __x86_64__
+typedef mach_vm_address_t mach_port_context_t;
+#else
+typedef vm_offset_t mach_port_context_t;
+#endif
+
+/* What mach_port_get_attributes() can be asked, and where it writes it. */
+typedef int mach_port_flavor_t;
+typedef integer_t *mach_port_info_t;
+
+#define MACH_PORT_LIMITS_INFO 1
+#define MACH_PORT_RECEIVE_STATUS 2
+
+/* The state of a receive right. */
+typedef struct mach_port_status {
+    mach_port_rights_t mps_pset;
+    mach_port_seqno_t mps_seqno;
+    mach_port_mscount_t mps_mscount;
+    mach_port_msgcount_t mps_qlimit;
+    mach_port_msgcount_t mps_msgcount;
+    mach_port_rights_t mps_sorights;
+    boolean_t mps_srights;
+    boolean_t mps_pdrequest;
+    boolean_t mps_nsrequest;
+    natural_t mps_flags;
+} mach_port_status_t;
+
 #define MACH_PORT_RIGHT_SEND ((mach_port_right_t)0)
 #define MACH_PORT_RIGHT_RECEIVE ((mach_port_right_t)1)
 #define MACH_PORT_RIGHT_SEND_ONCE ((mach_port_right_t)2)
