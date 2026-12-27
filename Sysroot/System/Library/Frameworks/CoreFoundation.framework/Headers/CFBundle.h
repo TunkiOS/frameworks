@@ -13,7 +13,7 @@
 CF_EXTERN_C_BEGIN
 CF_IMPLICIT_BRIDGING_ENABLED
 
-struct CF_BRIDGED_MUTABLE_TYPE(id) __CFBundle;
+struct CF_BRIDGED_TYPE(id) __CFBundle;
 typedef struct __CFBundle *CFBundleRef;
 /* The same as a plug-in, for <CoreFoundation/CFPlugIn.h>. */
 typedef struct __CFBundle *CFPlugInRef;

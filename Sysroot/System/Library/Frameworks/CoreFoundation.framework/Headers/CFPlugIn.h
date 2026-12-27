@@ -55,7 +55,7 @@ CF_EXPORT void CFPlugInRemoveInstanceForFactory(CFUUIDRef factory);
 
 /* Instances as objects, an older form: data of a given size, and a function
  * that gives an interface's functions by name. */
-struct CF_BRIDGED_MUTABLE_TYPE(id) __CFPlugInInstance;
+struct CF_BRIDGED_TYPE(id) __CFPlugInInstance;
 typedef struct __CFPlugInInstance *CFPlugInInstanceRef;
 typedef Boolean (*CFPlugInInstanceGetInterfaceFunction)(CFPlugInInstanceRef instance, CFStringRef interface,
                                                         void **functions);

@@ -12,7 +12,7 @@ CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef CFStringRef CFNotificationName CF_EXTENSIBLE_STRING_ENUM;
 
-struct CF_BRIDGED_TYPE(id) __CFNotificationCenter;
+struct CF_BRIDGED_MUTABLE_TYPE(id) __CFNotificationCenter;
 typedef struct __CFNotificationCenter *CFNotificationCenterRef;
 
 /* This program's, the login session's, and notify(3)'s. */
