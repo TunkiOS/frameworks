@@ -34,6 +34,22 @@ extension UIAttachmentBehavior {
         behaviorRecord.items = [item1, item2]
     }
 
+    /// Raises: an attachment needs an item.
+    ///
+    /// QUIRK: the exception is NSInvalidArgumentException, as a snap's is;
+    /// observed on Mac Catalyst 27.0, pinned by runRefusedInitTests.
+    @objc override init() {
+        refuseInit(Self.self, "Give it an item and an anchor, or two items.", .invalidArgumentException)
+    }
+
+    /// QUIRK: the item and what it is tied to follow the brackets; observed
+    /// on Mac Catalyst 27.0, pinned by runMadeDynamicsTests.
+    @objc public override var description: String {
+        let list = behaviorRecord.items.map { "\($0)" }
+        let other = list.count > 1 ? list[1] : __NSStringFromCGPoint(attachmentRecord.anchor)
+        return "\(namedAddress) \(list.first ?? "(null)") <- D -> \(other)"
+    }
+
     /// The items.
     @objc var items: [any UIDynamicItem] { behaviorRecord.items }
 
