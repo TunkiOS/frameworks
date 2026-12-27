@@ -60,6 +60,7 @@ private func drawWhole(_ model: ControlModel, in port: Graphite2D.Port) {
         takeWindowFont(for: model)
         model.control.draw(in: port)
         if model.control.isListBox, model.control.isVisibleInHierarchy { drawListBox(model) }
+        if model.dataBrowser != nil, model.control.isVisibleInHierarchy { drawDataBrowser(model, in: port) }
         return
     }
     guard model.control.isVisibleInHierarchy, let address = model.pane.callback(for: 0x6472_6177), address != 0, // 'draw'
@@ -181,6 +182,12 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, m
     let tracking = ControlTrack(model: found, start: GraphiteCore.Point(v: start.v, h: start.h))
     guard tracking.part != 0 else { return 0 }
     if found.control.isListBox { return tracking.part < 254 ? trackListBox(found, from: start, modifiers: modifiers) : 0 }
+    if found.dataBrowser != nil {
+        if let bar = dataBrowserBar(of: found, at: start) {
+            return track(OpaquePointer(bitPattern: bar.address), start, modifiers: modifiers, nil) == 0 ? 0 : tracking.part
+        }
+        return trackDataBrowser(found, from: start, modifiers: modifiers)
+    }
     if found.isPopupButton {
         // The menu opens with the chosen item over the button; a choice
         // is the new value, and the part hit is the answer.
@@ -221,6 +228,7 @@ private func track(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, m
             tracking.drew()
         }
         if let scroll = ControlRegistry.shared.scrollView(withBar: found) { scrollWithBar(found, part: due ?? ControlTrack.indicatorPart, in: scroll) }
+        if let browser = ControlRegistry.shared.dataBrowser(withBar: found) { scrollDataBrowser(browser, withBar: found, part: due ?? ControlTrack.indicatorPart) }
         if let due, let procedure { procedure(control, due) }
         if let due, definitionActs { found.custom?.tell(ControlDefinitionMessage.autoTrack, Int(due)) }
     }
