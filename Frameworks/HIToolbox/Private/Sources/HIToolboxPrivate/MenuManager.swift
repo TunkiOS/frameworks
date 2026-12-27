@@ -34,10 +34,28 @@ public struct MenuItemReferences: Equatable, Sendable {
     /// HIMenuSetFont's font and HIMenuSetAttributedItemText's text, retained.
     public var font: UInt = 0
     public var attributedText: UInt = 0
+    /// HIMenuSetItemViewClass's class name and initialize event, retained.
+    public var viewClass: UInt = 0
+    public var viewEvent: UInt = 0
+    /// The views made of that class, retained, by the menu type they are for.
+    public var views: [UInt16: UInt] = [:]
     /// HMSetMenuItemHelpContent's help tag.
     public var help = HelpTag()
 
     public init() {}
+
+    /// The objects a copy of the item keeps too: all but its views.
+    public var shared: [UInt] { [submenu, font, attributedText, viewClass, viewEvent].filter { $0 != 0 } }
+
+    /// All the objects the item keeps.
+    public var retained: [UInt] { shared + views.values }
+
+    /// What a copy of the item keeps.
+    public var copy: MenuItemReferences {
+        var copy = self
+        copy.views = [:]
+        return copy
+    }
 }
 
 /// A menu as Carbon keeps it: GraphiteMenus' menu, and the rest.
@@ -59,6 +77,11 @@ public final class MenuModel {
     public var isWindowMenu = false
     /// SetMenuTitleIcon's icon and its kind.
     public var titleIcon: (type: UInt32, icon: UInt) = (0, 0)
+    /// HIMenuSetFont's font for the whole menu, retained.
+    public var font: UInt = 0
+    /// HIMenuSetSelection's item, which stays selected in the open menu, or
+    /// in the menu when it next opens, until the mouse moves; 0 for none.
+    public var selection = 0
     /// SetMenuDefinition's definition: its kind and procedure, (0, 0) for
     /// the system's.
     public var definition: (type: UInt32, procedure: UInt) = (0, 0)
@@ -70,6 +93,13 @@ public final class MenuModel {
     public init(address: UInt, menuID: Int16, title: PascalString = PascalString(), attributes: MenuAttributes = []) {
         self.address = address
         menu = Menu(menuID: menuID, title: title, attributes: attributes)
+    }
+
+    /// The model of a Graphite menu there is already.
+    init(address: UInt, menu: Menu) {
+        self.address = address
+        self.menu = menu
+        references = menu.items.map { _ in MenuItemReferences() }
     }
 
     /// CountMenuItems.
@@ -264,6 +294,10 @@ public final class MenuList {
     public var lastChoice: MenuSelection = .none
     /// SetMenuFlashCount.
     public var flashCount: Int16 = 3
+    /// Whether a menu is being tracked, and CancelMenuTracking has asked for
+    /// that to end.
+    public internal(set) var isTracking = false
+    public private(set) var isTrackingCancelled = false
     /// InvalMenuBar until DrawMenuBar.
     public var isBarInvalid = false
 
@@ -313,6 +347,33 @@ public final class MenuList {
         if bar.listed.contains(where: { $0 === model.menu }) { bar.remove(menuID: model.menu.menuID) }
         if rootMenu == address { rootMenu = 0 }
         return model
+    }
+
+    // MARK: Tracking
+
+    func beginTracking() {
+        isTracking = true
+        isTrackingCancelled = false
+    }
+
+    func endTracking() {
+        isTracking = false
+        isTrackingCancelled = false
+    }
+
+    /// CancelMenuTracking: the menus being tracked, if any are, close with
+    /// nothing chosen.
+    public func cancelTracking() { isTrackingCancelled = isTracking }
+
+    /// The menu and the number of the item one of whose views is at an
+    /// address, if there is one.
+    public func item(withView address: UInt) -> (menu: MenuModel, item: Int)? {
+        lock.lock()
+        defer { lock.unlock() }
+        for model in models.values {
+            if let index = model.references.firstIndex(where: { $0.views.values.contains(address) }) { return (model, index + 1) }
+        }
+        return nil
     }
 
     // MARK: The menu list
