@@ -578,6 +578,96 @@ static OSStatus ArchivedHandler(EventHandlerCallRef call, EventRef event, void *
     return eventNotHandledErr;
 }
 
+/// CarbonCore's calls for making the files of a text object's document.
+extern OSStatus FSPathMakeRef(const UInt8 *path, void *ref, Boolean *isDirectory);
+extern OSErr FSGetCatalogInfo(const void *ref, UInt32 which, void *info, void *name, FSSpec *spec, void *parent);
+extern void FSpCreateResFile(const FSSpec *spec, OSType creator, OSType type, SInt16 script);
+extern OSErr SetFPos(short refNum, short mode, long offset);
+
+/// Saves a text object's document as plain text with its styles, and reads it back in place, in a new object and in part.
+static int testTextFiles(WindowRef window) {
+    char folder[] = "/dev/shm/Load32.XXXXXX", path[64];
+    if (mkdtemp(folder) == NULL) strcpy(folder, "/tmp");
+    snprintf(path, sizeof path, "%s/Letter", folder);
+    FILE *made = fopen(path, "wb");
+    if (made) fclose(made);
+    UInt8 reference[80];
+    FSSpec spec;
+    memset(&spec, 0, sizeof spec);
+    short data = -1, resources = -1;
+    OSStatus located = FSPathMakeRef((const UInt8 *)path, reference, NULL);
+    if (located == 0) located = FSGetCatalogInfo(reference, 0, NULL, NULL, &spec, NULL);
+    FSpCreateResFile(&spec, 'ttxt', 'TEXT', 0);
+    OSErr opened = FSpOpenDF(&spec, 3, &data);
+    resources = FSpOpenResFile(&spec, 3);
+    if (made == NULL || located != 0 || opened != 0 || resources == -1) {
+        printf("TXNSave: the file can't be made: %d, %d, %d\n", (int)located, opened, resources);
+        return 1;
+    }
+
+    // Saved after two bytes of the program's own, with its second word bold.
+    short before = CurResFile();
+    TXNObject text = NULL, again = NULL, refused = NULL;
+    TXNCreateObject(NULL, 0, &text);
+    TXNAttachObjectToWindowRef(text, window);
+    TXNSetData(text, kTXNTextData, "plain bold", 10, kTXNStartOffset, kTXNEndOffset);
+    TXNTypeAttributes face = { kTXNQDFontStyleAttribute, kTXNQDFontStyleAttributeSize, { 0 } };
+    face.data.dataValue = 1; // bold
+    TXNSetTypeAttributes(text, 1, &face, 6, 10);
+    ItemCount changes = TXNGetChangeCount(text);
+    long two = 2, end = 0;
+    FSWrite(data, &two, "##");
+    OSStatus native = TXNSave(text, 'txtn', 0, kTXNSystemDefaultEncoding, &spec, data, -1);
+    OSStatus saved = TXNSave(text, kTXNTextFile, kTXNMultipleStylesPerTextDocumentResType, kTXNSystemDefaultEncoding, NULL, data, resources);
+    GetEOF(data, &end);
+    if (native != -22015 || saved != 0 || end != 12 || changes == 0 || TXNGetChangeCount(text) != 0 || CurResFile() != before) {
+        printf("TXNSave: %d, %d; %ld bytes; %lu then %lu changes\n", (int)native, (int)saved, end, (unsigned long)changes,
+               (unsigned long)TXNGetChangeCount(text));
+        return 1;
+    }
+
+    // Part of the file, from its mark on; then all that is left.
+    SetFPos(data, 1, 2);
+    OSStatus part = TXNSetDataFromFile(text, data, kTXNTextFile, 5, kTXNStartOffset, kTXNEndOffset);
+    ByteCount partSize = TXNDataSize(text);
+    OSStatus rest = TXNSetDataFromFile(text, data, kTXNTextFile, kTXNEndOffset, kTXNEndOffset, kTXNEndOffset);
+    ByteCount restSize = TXNDataSize(text);
+    OSStatus unknown = TXNSetDataFromFile(text, data, 'txtn', kTXNEndOffset, kTXNStartOffset, kTXNEndOffset);
+    if (part != 0 || partSize != 10 || rest != 0 || restSize != 20 || unknown != -22015) {
+        printf("TXNSetDataFromFile: %d, %lu bytes; %d, %lu bytes; %d\n", (int)part, (unsigned long)partSize, (int)rest,
+               (unsigned long)restSize, (int)unknown);
+        return 1;
+    }
+
+    // The file's text and styles in a new object; its resources stay open. Then its own text again, once changed.
+    TXNFrameID frameID = 0;
+    OSStatus read = TXNNewObject(&spec, window, NULL, 0, kTXNTextEditStyleFrameType, kTXNTextFile, kTXNSystemDefaultEncoding, &again, &frameID, NULL);
+    Boolean stillOpen = FSpResourceFileAlreadyOpen(&spec, NULL, NULL);
+    ItemCount readRuns = 0, revertedRuns = 0;
+    TXNCountRunsInRange(again, kTXNStartOffset, kTXNEndOffset, &readRuns);
+    ItemCount readChanges = again ? TXNGetChangeCount(again) : 9;
+    TXNSetData(again, kTXNTextData, "new", 3, kTXNStartOffset, kTXNEndOffset);
+    OSStatus reverted = TXNRevert(again);
+    TXNCountRunsInRange(again, kTXNStartOffset, kTXNEndOffset, &revertedRuns);
+    ByteCount revertedSize = TXNDataSize(again);
+    if (read != 0 || !stillOpen || readRuns != 2 || readChanges != 0 || reverted != 0 || revertedRuns != 2 || revertedSize != 24) {
+        printf("TXNNewObject: %d, open %d, %lu runs, %lu changes; reverted %d, %lu runs, %lu bytes\n", (int)read, stillOpen,
+               (unsigned long)readRuns, (unsigned long)readChanges, (int)reverted, (unsigned long)revertedRuns, (unsigned long)revertedSize);
+        return 1;
+    }
+    CloseResFile(resources);
+    FSClose(data);
+    remove(path);
+    OSStatus gone = TXNNewObject(&spec, window, NULL, 0, kTXNTextEditStyleFrameType, kTXNTextFile, kTXNSystemDefaultEncoding, &refused, &frameID, NULL);
+    TXNDeleteObject(text);
+    TXNDeleteObject(again);
+    if (gone != -43 || refused != NULL) {
+        printf("TXNNewObject: %d for a file that isn't there\n", (int)gone);
+        return 1;
+    }
+    return 0;
+}
+
 /// Writes a bundle with a nib in it, with a menu bar and a window, and opens it.
 /// It goes in memory where it can: qemu gives a 32-bit program the disk's own
 /// 64-bit directory offsets, with which readdir fails (EOVERFLOW), so Core
@@ -6483,6 +6573,7 @@ int main(int argc, char **argv) {
             failures++;
         }
         TXNDeleteObject(styled);
+        failures += testTextFiles(styledWindow);
         // Text boxes: measured alone, drawn, flush right and refused.
         GrafPtr beforeBox = NULL;
         GetPort(&beforeBox);

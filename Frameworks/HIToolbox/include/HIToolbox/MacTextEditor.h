@@ -1276,7 +1276,7 @@ extern void TXNTerminateTextension(void);
 /// An empty document with a frame, or one sized to the window its attached to later.
 extern OSStatus TXNCreateObject(const HIRect *iFrameRect, TXNFrameOptions iFrameOptions, TXNObject *oTXNObject);
 
-/// An empty document in a window, in a frame or the windows port; reading a file into it isnt supported yet.
+/// A document in a window, in a frame or the window's port, empty or with a text file's text and styles.
 extern OSStatus TXNNewObject(const FSSpec *iFileSpec, WindowRef iWindow, const Rect *iFrame, TXNFrameOptions iFrameOptions, TXNFrameType iFrameType, TXNFileType iFileType, TXNPermanentTextEncodingType iPermanentEncoding, TXNObject *oTXNObject, TXNFrameID *oTXNFrameID, TXNObjectRefcon iRefCon);
 
 /// The object, which mustnt be used again.
@@ -1543,7 +1543,13 @@ extern OSStatus TXNSetDataFromCFURLRef(TXNObject iTXNObject, CFURLRef iURL, TXNO
 /// Puts a file's text in place of a range, and gives the document attributes the file has, or NULL.
 extern OSStatus TXNReadFromCFURL(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFURLRef iFileURL, CFDictionaryRef *oDocumentAttributes);
 
-/// Reads the text again from the file it came from, or removes it if it came from none.
+/// Puts plain text from an open file's mark on in place of a range; kTXNEndOffset as the length is all of it.
+extern OSStatus TXNSetDataFromFile(TXNObject iTXNObject, SInt16 iFileRefNum, OSType iFileType, ByteCount iFileLength, TXNOffset iStartOffset, TXNOffset iEndOffset);
+
+/// Writes the whole text at an open file's mark, with a plain text file's styles in its resources unless iResourceReference is -1. The file is the one TXNRevert reads from then on.
+extern OSStatus TXNSave(TXNObject iTXNObject, TXNFileType iType, OSType iResType, TXNPermanentTextEncodingType iPermanentEncoding, const FSSpec *iFileSpecification, SInt16 iDataReference, SInt16 iResourceReference);
+
+/// Reads the text again from the file it came from or was saved in, or removes it if there is none.
 extern OSStatus TXNRevert(TXNObject iTXNObject);
 
 /// Follows a drag of the window's grow box and gives the window and the object the new size.

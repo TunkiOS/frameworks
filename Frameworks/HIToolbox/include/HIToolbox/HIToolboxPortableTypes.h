@@ -696,6 +696,38 @@ extern Handle GetIndResource(ResType theType, short itemIndex);
 extern void GetResInfo(Handle theResource, short *theID, ResType *theType, Str255 name);
 /// The last Resource Manager call's result.
 extern short ResError(void);
+/// The resource at a place, from 1, among those of a type in the current file alone.
+extern Handle Get1IndResource(ResType theType, short itemIndex);
+/// Makes a handle a resource of the current file.
+extern void AddResource(Handle theData, ResType theType, short theID, ConstStr255Param name);
+/// Takes a resource out of the current file; its handle stays.
+extern void RemoveResource(Handle theResource);
+/// Frees a resource's memory.
+extern void ReleaseResource(Handle theResource);
+/// The file that resources are looked for in first.
+extern short CurResFile(void);
+/// Makes an open file the one that resources are looked for in first.
+extern void UseResFile(short refNum);
+/// Writes a file's changed resources.
+extern void UpdateResFile(short refNum);
+/// Writes a file's changed resources and closes it.
+extern void CloseResFile(short refNum);
+/// Opens a file's resources; -1 if it has none.
+extern short FSpOpenResFile(const FSSpec *spec, SInt8 permission);
+/// Whether a file's resources are open, whether they are searched, and by which number.
+extern Boolean FSpResourceFileAlreadyOpen(const FSSpec *resourceFile, Boolean *inChain, short *refNum);
+/// Opens a file's data fork.
+extern OSErr FSpOpenDF(const FSSpec *spec, SInt8 permission, short *refNum);
+/// Closes an open fork.
+extern OSErr FSClose(short refNum);
+/// Reads from an open fork's mark on, and tells how many bytes were read.
+extern OSErr FSRead(short refNum, long *count, void *buffPtr);
+/// Writes at an open fork's mark, and tells how many bytes were written.
+extern OSErr FSWrite(short refNum, long *count, const void *buffPtr);
+/// An open fork's size.
+extern OSErr GetEOF(short refNum, long *logEOF);
+/// Where an open fork is read and written next.
+extern OSErr GetFPos(short refNum, long *filePos);
 /// A handle's size in bytes.
 extern long GetHandleSize(Handle h);
 /// A new relocatable block of a size, or NULL.
