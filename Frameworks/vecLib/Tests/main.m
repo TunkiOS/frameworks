@@ -1,5 +1,6 @@
-// Tests of vDSP, vForce, Quadrature and the BLAS threading setting through vecLib's public interface. They hold for the system's
-// library too: compiled with SYSTEM defined and linked to Accelerate, the program tests that. What was observed is of macOS 27.0.
+// Tests of vDSP, vForce, Quadrature, the BLAS threading setting and the sparse solvers' defaults through vecLib's public
+// interface. They hold for the system's library too: compiled with SYSTEM defined and linked to Accelerate, the program tests
+// that. What was observed is of macOS 27.0.
 #ifdef SYSTEM
 #import <Accelerate/Accelerate.h>
 #else
@@ -607,10 +608,37 @@ static void TestThreading(void) {
     CHECK(BLASSetThreading(BLAS_THREADING_MULTI_THREADED) == 0); CHECK(BLASGetThreading() == BLAS_THREADING_MULTI_THREADED);
 }
 
+// MARK: - Sparse factorizations
+
+// The options of a factorization that is given none, and the matrix that stands for none. Observed on macOS 27.0.
+#define FACTOR_DEFAULTS(type, pivot, zero) \
+    do { \
+        SparseNumericFactorOptions options = _SparseDefaultNumericFactorOptions_##type; \
+        CHECK(options.control == SparseDefaultControl); CHECK(options.scalingMethod == SparseScalingDefault); \
+        CHECK(options.scaling == NULL); CHECK(options.pivotTolerance == (pivot)); CHECK(options.zeroTolerance == (zero)); \
+        SparseMatrix_##type none = _SparseNullMatrix_##type; \
+        CHECK(none.structure.rowCount == -1); CHECK(none.structure.columnCount == -1); CHECK(none.structure.blockSize == 0); \
+        CHECK(none.structure.columnStarts == NULL); CHECK(none.structure.rowIndices == NULL); CHECK(none.data == NULL); \
+        CHECK(!none.structure.attributes.transpose); CHECK(none.structure.attributes.kind == SparseOrdinary); \
+        CHECK(none.structure.attributes.triangle == SparseUpperTriangle); CHECK(!none.structure.attributes._allocatedBySparse); \
+    } while (0)
+
+static void TestSparseDefaults(void) {
+    FACTOR_DEFAULTS(Double, 0x1.47ae147ae147bp-7, 0x1.a36e2eb1c432dp-66);
+    FACTOR_DEFAULTS(Complex_Double, 0x1.47ae147ae147bp-7, 0x1.a36e2eb1c432dp-66);
+    FACTOR_DEFAULTS(Float, 0x1.999999999999ap-4, 0x1.a36e2eb1c432dp-37);
+    FACTOR_DEFAULTS(Complex_Float, 0x1.999999999999ap-4, 0x1.a36e2eb1c432dp-37);
+
+    SparseSymbolicFactorOptions options = _SparseDefaultSymbolicFactorOptions;
+    CHECK(options.control == SparseDefaultControl); CHECK(options.orderMethod == SparseOrderDefault);
+    CHECK(options.order == NULL); CHECK(options.ignoreRowsAndColumns == NULL); CHECK(options.reportError == NULL);
+    CHECK(options.malloc == malloc); CHECK(options.free == free);
+}
+
 int main(void) {
     @autoreleasepool {
         TestElements(); TestLimits(); TestReductions(); TestConversions(); TestGenerators(); TestWindows(); TestComplex(); TestMatrices();
-        TestTransforms(); TestForce(); TestIntegration(); TestThreading();
+        TestTransforms(); TestForce(); TestIntegration(); TestThreading(); TestSparseDefaults();
     }
     printf("%d checks, %d failures\n", checks, failures);
     return failures != 0;

@@ -1,16 +1,45 @@
 #pragma once
 #include <os/availability.h>
 #include <TargetConditionals.h>
+#include <float.h>
+#include <stdlib.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-static const SparseSymbolicFactorOptions _SparseDefaultSymbolicFactorOptions = {.control = SparseDefaultControl, .orderMethod = SparseOrderDefault, .order = ((void *)0), .ignoreRowsAndColumns = ((void *)0), .malloc = malloc, .free = free};
-static const SparseNumericFactorOptions _SparseDefaultNumericFactorOptions_Double = {.control = SparseDefaultControl, .scalingMethod = SparseScalingDefault, .scaling = ((void *)0), .pivotTolerance = 0.01, .zeroTolerance = 1.0E-4 * 2.2204460492503131E-16};
-static const SparseNumericFactorOptions _SparseDefaultNumericFactorOptions_Float = {.control = SparseDefaultControl, .scalingMethod = SparseScalingDefault, .scaling = ((void *)0), .pivotTolerance = 0.10000000000000001, .zeroTolerance = 1.0E-4 * 1.1920929E-7F};
-static const SparseNumericFactorOptions _SparseDefaultNumericFactorOptions_Complex_Double = {.control = SparseDefaultControl, .scalingMethod = SparseScalingDefault, .scaling = ((void *)0), .pivotTolerance = 0.01, .zeroTolerance = 1.0E-4 * 2.2204460492503131E-16};
-static const SparseNumericFactorOptions _SparseDefaultNumericFactorOptions_Complex_Float = {.control = SparseDefaultControl, .scalingMethod = SparseScalingDefault, .scaling = ((void *)0), .pivotTolerance = 0.10000000000000001, .zeroTolerance = 1.0E-4 * 1.1920929E-7F};
+// What a factorization takes when it is given no options, as macOS 27.0 has them (Tests/main.m reads them back).
+// Members left out are 0: the default control, order and scaling, and nothing of the caller's.
+
+/// Tells a pivot from 0 by the precision of the numbers, and takes it when it is a hundredth of its column.
+static const SparseNumericFactorOptions _SparseDefaultNumericFactorOptions_Double = {
+    .pivotTolerance = 1 / 100.0,
+    .zeroTolerance = DBL_EPSILON / 10000,
+};
+
+/// The same for complex numbers.
+static const SparseNumericFactorOptions _SparseDefaultNumericFactorOptions_Complex_Double = {
+    .pivotTolerance = 1 / 100.0,
+    .zeroTolerance = DBL_EPSILON / 10000,
+};
+
+/// In single precision a pivot has to be a tenth of its column.
+static const SparseNumericFactorOptions _SparseDefaultNumericFactorOptions_Float = {
+    .pivotTolerance = 1 / 10.0,
+    .zeroTolerance = FLT_EPSILON / 10000.0,
+};
+
+/// The same for complex numbers.
+static const SparseNumericFactorOptions _SparseDefaultNumericFactorOptions_Complex_Float = {
+    .pivotTolerance = 1 / 10.0,
+    .zeroTolerance = FLT_EPSILON / 10000.0,
+};
+
+/// Orders the matrix as the library sees fit, with memory of the C library.
+static const SparseSymbolicFactorOptions _SparseDefaultSymbolicFactorOptions = {
+    .malloc = malloc,
+    .free = free,
+};
 
 #ifdef __cplusplus
 }
@@ -43,8 +72,6 @@ enum {
 };
 typedef int _SparseIterativeMethod_t;
 
-enum {
-};
 #endif
 API_AVAILABLE(macos(10.13), ios(11), watchos(4), tvos(11)) extern SparseOpaqueSymbolicFactorization _SparseSymbolicFactorSymmetric(SparseFactorization_t factorType, const SparseMatrixStructure * _Nonnull Matrix, const SparseSymbolicFactorOptions * _Nonnull options);
 API_AVAILABLE(macos(10.13), ios(11), watchos(4), tvos(11)) extern SparseOpaqueSymbolicFactorization _SparseSymbolicFactorSymmetric(SparseFactorization_t factorType, const SparseMatrixStructure * _Nonnull Matrix, const SparseSymbolicFactorOptions * _Nonnull options);

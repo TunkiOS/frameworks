@@ -249,10 +249,12 @@ API_AVAILABLE(macos(10.13), ios(11), watchos(4), tvos(11)) extern void _SparseSp
 API_AVAILABLE(macos(10.13), ios(11), watchos(4), tvos(11)) extern void _SparseSpMV_Float(float alpha, SparseMatrix_Float A, DenseMatrix_Float x, bool accumulate, DenseMatrix_Float y);
 API_AVAILABLE(macos(10.13), ios(11), watchos(4), tvos(11)) extern void _SparseSpMV_Complex_Double(__SPARSE_double_complex alpha, SparseMatrix_Complex_Double A, DenseMatrix_Complex_Double x, bool accumulate, DenseMatrix_Complex_Double y);
 API_AVAILABLE(macos(10.13), ios(11), watchos(4), tvos(11)) extern void _SparseSpMV_Complex_Float(__SPARSE_float_complex alpha, SparseMatrix_Complex_Float A, DenseMatrix_Complex_Float x, bool accumulate, DenseMatrix_Complex_Float y);
-static const SparseMatrix_Double _SparseNullMatrix_Double = {.structure = {.rowCount = -1, .columnCount = -1, .blockSize = 0}, .data = ((void *)0)};
-static const SparseMatrix_Float _SparseNullMatrix_Float = {.structure = {.rowCount = -1, .columnCount = -1, .blockSize = 0}, .data = ((void *)0)};
-static const SparseMatrix_Complex_Double _SparseNullMatrix_Complex_Double = {.structure = {.rowCount = -1, .columnCount = -1, .blockSize = 0}, .data = ((void *)0)};
-static const SparseMatrix_Complex_Float _SparseNullMatrix_Complex_Float = {.structure = {.rowCount = -1, .columnCount = -1, .blockSize = 0}, .data = ((void *)0)};
+
+// The matrix that stands for none has -1 rows and columns, and nothing else in it.
+static const SparseMatrix_Float _SparseNullMatrix_Float = { .structure = { .rowCount = -1, .columnCount = -1 } };
+static const SparseMatrix_Double _SparseNullMatrix_Double = { .structure = { .rowCount = -1, .columnCount = -1 } };
+static const SparseMatrix_Complex_Float _SparseNullMatrix_Complex_Float = { .structure = { .rowCount = -1, .columnCount = -1 } };
+static const SparseMatrix_Complex_Double _SparseNullMatrix_Complex_Double = { .structure = { .rowCount = -1, .columnCount = -1 } };
 
 #ifdef __cplusplus
 }

@@ -2,6 +2,7 @@
 #include <os/availability.h>
 #include <stddef.h>
 #include <Availability.h>
+#include <vecLib/Quadrature/Quadrature.h>
 
 typedef void (*quadrature_function_array)(void * _Null_unspecified, size_t, const double * _Nonnull, double * _Nonnull);
 
@@ -31,7 +32,7 @@ typedef struct {
 extern "C" {
 #endif
 
-extern double quadrature_integrate(const quadrature_integrate_function * _Nonnull __f, double __a, double __b, const quadrature_integrate_options * _Nonnull options, quadrature_status * _Nullable status, double * _Nullable abs_error, size_t workspace_size, void *restrict _Nullable workspace) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
+extern double quadrature_integrate(const quadrature_integrate_function * _Nonnull __f, double __a, double __b, const quadrature_integrate_options * _Nonnull options, quadrature_status * _Nullable status, double * _Nullable abs_error, size_t workspace_size, void *__restrict _Nullable workspace) API_AVAILABLE(macos(10.12), ios(10.0), tvos(10.0), watchos(3.0));
 
 #ifdef __cplusplus
 }

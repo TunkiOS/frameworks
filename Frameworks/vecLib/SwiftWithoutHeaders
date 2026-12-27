@@ -1,1 +1,1 @@
-The headers aren't a module Swift can import, so the Swift sources name the C functions without them.
+The Swift sources name the C functions themselves, with the types the headers give them, and don't import the headers.
