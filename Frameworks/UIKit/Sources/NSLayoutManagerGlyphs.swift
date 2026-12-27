@@ -161,9 +161,14 @@ extension NSLayoutManager {
         extras.flags[index] = entry.flags
     }
 
-    /// The rectangles around the glyphs of the range on each of their lines in the container: on lines before the last the selection runs to the container's right edge less the padding.
+    /// The rectangles around the glyphs of the range on each of their lines in the container, in the order the text is read where a line has several (`selectionParts(forGlyphRange:in:)`): on lines before the last the selection runs to the container's right edge less the padding.
     @nonobjc final func enclosingRects(forGlyphRange glyphRange: NSRange, in container: NSTextContainer) -> [CGRect] {
         guard glyphRange.location != NSNotFound, glyphRange.length > 0 else { return [] }
+        if layout().fragments.contains(where: { $0.hasRightToLeftText && NSIntersectionRange($0.range, glyphRange).length > 0 }) {
+            return selectionParts(forGlyphRange: glyphRange, in: container).flatMap { line in
+                (line.first?.rightToLeft == true ? line.reversed() : line).map(\.rect)
+            }
+        }
         var result: [CGRect] = []
         var glyph = glyphRange.location
         let end = min(NSMaxRange(glyphRange), Int(numberOfGlyphs))
