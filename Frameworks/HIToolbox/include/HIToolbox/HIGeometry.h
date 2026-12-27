@@ -43,6 +43,13 @@ extern void HIRectConvert(HIRect *ioRect, HICoordinateSpace inSourceSpace, void 
 /// Sizes convert (HI).
 extern void HISizeConvert(HISize *ioSize, HICoordinateSpace inSourceSpace, void *inSourceObject, HICoordinateSpace inDestinationSpace, void *inDestinationObject) AVAILABLE_MAC_OS_X_VERSION_10_4_AND_LATER;
 
+#if !__LP64__
+
+/// The scale from points to the screen's pixels.
+extern CGFloat HIGetScaleFactor(void);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
