@@ -28,17 +28,8 @@ extension UITableView {
     }
 
     /// Makes a plain table at a frame.
-    @objc(initWithFrame:) override init(frame: CGRect) {
-        super.init(frame: frame)
-        setUpTable(style: .plain)
-        appearanceRecord.multipleTouch = false
-    }
-
-    /// Makes a plain table with an empty frame.
-    @objc override init() {
-        super.init(frame: .zero)
-        setUpTable(style: .plain)
-        appearanceRecord.multipleTouch = false
+    @objc(initWithFrame:) override convenience init(frame: CGRect) {
+        self.init(frame: frame, style: .plain)
     }
 
     // MARK: Configuration
