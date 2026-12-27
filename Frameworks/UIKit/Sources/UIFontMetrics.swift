@@ -18,6 +18,15 @@ final class MetricsValues: @unchecked Sendable {
 extension UIFontMetrics {
     @nonobjc private let metrics = MetricsValues()
 
+    /// QUIRK: metrics follow a text style, so making them without one raises
+    /// NSInvalidArgumentException; observed on Mac Catalyst 27.0, pinned by
+    /// runClassCreationTests.
+    @objc override init() {
+        super.init()
+        NSException(name: .invalidArgumentException,
+                    reason: "UIFontMetrics need a text style: make them with init(forTextStyle:), or use the default ones.").raise()
+    }
+
     /// The body style's metrics.
     @objc(defaultMetrics) class var `default`: UIFontMetrics { UIFontMetrics(forTextStyle: UIFont.TextStyle(rawValue: DynamicTextStyle.body.rawValue)) }
 
