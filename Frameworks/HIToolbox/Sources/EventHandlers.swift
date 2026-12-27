@@ -61,6 +61,14 @@ private func registration(_ pointer: OpaquePointer?) -> HandlerRegistration? {
     return registrations[pointer]
 }
 
+/// Calls a program's handler by itself with an event. What it passes on is
+/// handled.
+func callEventHandler(_ procedure: UnsafeRawPointer, _ event: EventReference, _ data: UnsafeMutableRawPointer?) -> EventHandlingResult {
+    let call = HandlerCall { _ in .handled }
+    let handler = unsafeBitCast(procedure, to: HandlerProcedure.self)
+    return withExtendedLifetime(call) { result(handler(OpaquePointer(Unmanaged.passUnretained(call).toOpaque()), borrowed(event), data)) }
+}
+
 @c(GetApplicationEventTarget)
 public func applicationEventTarget() -> OpaquePointer? { pointer(.application) }
 

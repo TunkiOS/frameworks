@@ -670,9 +670,15 @@ understood. The Toolbox's own views and menus don't archive themselves, and the
 initialization parameters in custom data aren't passed on. The Accessibility
 API isn't here, so an object's being ignored for it is only kept.
 
-A program can register its own class of view over `kHIViewClassID`. Its objects
-are hidden views in no window that draw nothing; the drawing, hit testing and
-other control events aren't sent to them yet.
+A program can register its own class of view over `kHIViewClassID`.
+`Sources/ViewClass32.swift` makes its objects, which are hidden views in no
+window until the program puts them in one, and sends their handlers the control
+events to initialize, draw, hit test, track, focus, reach data and give regions.
+It also sends the handlers of any control the events about its changes: its value, title, highlighting, state, frame, window and
+subviews. A view draws in the current port, whose coordinates are its own in a
+compositing window: there is no Core Graphics context here, so the drawing event
+has none, and no `HIShapeRef`, so it isn't asked for its opaque shape. A view
+that doesn't answer a hit test has no part there.
 
 `Sources/MenuItemViews32.swift` keeps a menu's fonts, its items' attributed text
 and the views made for items. Graphite draws menus itself, in the system font,

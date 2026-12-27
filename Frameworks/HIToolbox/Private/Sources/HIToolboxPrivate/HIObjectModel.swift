@@ -68,9 +68,18 @@ public struct HIObjectClassHandler {
     /// The user data given when the class was registered, which the
     /// handler gets when construction leaves no instance data.
     public let constructData: UInt
+    /// Calls the handler alone with an event and its user data; the base of
+    /// every class handles what it passes on.
+    public let call: ((EventReference, UInt) -> EventHandlingResult)?
+    /// Runs once every class has constructed its part of an object, before
+    /// the object is initialized; the status stops it.
+    public let constructed: ((HIObjectInstance) -> Int32)?
 
     public init(types: Set<EventType>, constructData: UInt, construct: @escaping (EventReference) -> Int32,
-                install: @escaping (EventDispatchTarget, UInt) -> Void) {
+                call: ((EventReference, UInt) -> EventHandlingResult)? = nil,
+                constructed: ((HIObjectInstance) -> Int32)? = nil, install: @escaping (EventDispatchTarget, UInt) -> Void) {
+        self.call = call
+        self.constructed = constructed
         self.types = types
         self.constructData = constructData
         self.construct = construct
@@ -175,6 +184,8 @@ public final class HIObjectInstance {
     public var customArchiveData: UInt = 0
 
     private var dataByClass: [String: UInt] = [:]
+    /// What each class's handler gets as its user data.
+    private var userData: [String: UInt] = [:]
     private var before: [HIObjectInstance] = []
     private var after: [HIObjectInstance] = []
 
@@ -242,7 +253,24 @@ public final class HIObjectInstance {
                 dataByClass[type.identifier] = data
                 userData = data
             }
+            self.userData[type.identifier] = userData
             handler.install(target, userData)
+        }
+        for type in objectClass.type.lineage {
+            if let status = type.handler?.constructed?(self), status != 0 { return status }
+        }
+        return 0
+    }
+
+    /// Sends an event to the handler of each class that takes it, alone, from
+    /// the base down, with `then` given what each left. The first failure
+    /// stops it.
+    public func sendToClasses(_ type: EventType, makeEvent: () -> EventReference, then: (EventReference) -> Void) -> Int32 {
+        for each in objectClass?.type.lineage ?? [] {
+            guard let handler = each.handler, handler.types.contains(type), let call = handler.call else { continue }
+            let event = makeEvent()
+            if case .error(let status) = call(event, userData[each.identifier] ?? 0) { return status }
+            then(event)
         }
         return 0
     }

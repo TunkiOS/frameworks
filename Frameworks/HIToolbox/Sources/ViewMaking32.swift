@@ -25,17 +25,19 @@ func makeHiddenView(_ kind: GraphiteControls.ControlKind, frame: UnsafePointer<H
 
 enum Views {
     /// Registers kHIViewClassID, which a program makes its own views from. An
-    /// object of a class over it is a hidden view in no window that draws
-    /// nothing. Done before a program can name the class.
+    /// object of a class over it is a hidden view in no window, whose handlers
+    /// draw it. Done before a program can name the class.
     static let setUp: Void = {
         _ = Controls.setUp
+        addToolboxObjectLeaving(tellViewDisposed)
         let handler = HIObjectClassHandler(types: [HIObjectEvent.construct, HIObjectEvent.destruct], constructData: 0, construct: { event in
             guard let made = Toolbars.address(in: event.event, HIObjectEvent.instanceParameter) else { return -50 }
-            let model = ControlModel(address: made, window: 0, control: GraphiteControls.Control(kind: .userPane, bounds: .zero))
+            let model = ControlModel(address: made, window: 0, control: GraphiteControls.Control(bounds: .zero, definition: StandardControlDefinition()))
+            makeCustomView(model)
             model.control.hide()
             ControlRegistry.shared.addOutsideWindows(model)
             return 0
-        }, install: { target, _ in
+        }, constructed: initializeView, install: { target, _ in
             guard let made = target.object?.address else { return }
             // There is nothing to initialize, but a class over this one asks
             // whether it went well.

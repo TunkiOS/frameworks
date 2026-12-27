@@ -85,6 +85,7 @@ public extension ControlRegistry {
         let old = ViewRect(views.content.control.bounds)
         views.content.control.place(content)
         layOut(after: views.content, from: old, to: ViewRect(content))
+        tellBoundsChanged(views.content, from: old, to: ViewRect(content))
     }
 
     // MARK: Frames
@@ -134,10 +135,10 @@ public extension ControlRegistry {
         if isRelative(model) {
             let after = model.control.bounds.topLeft
             shift(model.control, dh: after.h &- before.h, dv: after.v &- before.v)
-        } else {
-            for (view, frame) in inside { setFrame(frame.offsetBy(new.origin - old.origin), of: view) }
         }
         layOut(after: model, from: old, to: new)
+        tellBoundsChanged(model, from: old, to: new)
+        for (view, frame) in inside { setFrame(frame.offsetBy(new.origin - old.origin), of: view) }
         if model.scrollView != nil, old.size != new.size { scrollViewChanged?(model) }
         return true
     }
@@ -237,12 +238,14 @@ public extension ControlRegistry {
         guard parent.control.supportsEmbedding else { throw ToolboxStatus(MacError.controlIsNotEmbedder.code) }
         guard view.control.superControl !== parent.control else { return false }
         let old = frames(from: view)
-        do {
-            try list(of: view.window).withdraw(view.control)
-            try list(of: parent.window).insert(view.control, into: parent.control)
-        } catch { throw ToolboxStatus(error.code) }
-        setWindow(parent.window, of: view.control)
-        restore(old)
+        try tellingAfterwards { () throws(ToolboxStatus) in
+            do throws(MacError) {
+                try list(of: view.window).withdraw(view.control)
+                try list(of: parent.window).insert(view.control, into: parent.control)
+            } catch { throw ToolboxStatus(error.code) }
+            setWindow(parent.window, of: view.control)
+            restore(old)
+        }
         if parent.scrollView != nil { scrollViewChanged?(parent) }
         return true
     }
@@ -254,10 +257,12 @@ public extension ControlRegistry {
     func removeFromSuperview(_ view: ControlModel) -> Bool {
         guard view.windowPart == nil, view.control.superControl != nil else { return false }
         let old = frames(from: view)
-        guard (try? list(of: view.window).withdraw(view.control)) != nil else { return false }
-        setWindow(0, of: view.control)
-        restore(old)
-        return true
+        return (try? tellingAfterwards { () throws(ToolboxStatus) in
+            guard (try? list(of: view.window).withdraw(view.control)) != nil else { return false }
+            setWindow(0, of: view.control)
+            restore(old)
+            return true
+        }) ?? false
     }
 
     /// A view's frame and those of all in it, each before what is in it.
@@ -276,7 +281,11 @@ public extension ControlRegistry {
     }
 
     private func setWindow(_ window: UInt, of control: Control) {
-        model(of: control)?.window = window
+        if let model = model(of: control) {
+            let old = model.window
+            model.window = window
+            tellWindowChanged(model, from: old)
+        }
         for child in control.subControls { setWindow(window, of: child) }
     }
 

@@ -330,6 +330,7 @@ public func handleControlDragReceive(_ control: OpaquePointer?, _ drag: OpaquePo
 /// nil when the mouse is to be followed as in a standard control.
 func trackDefined(_ model: ControlModel, from start: HIToolboxHeaders.Point, modifiers: UInt16, _ action: UnsafeRawPointer?) -> Int16? {
     guard let custom = model.custom, model.isLive else { return nil }
+    if model.isCustomView { return trackView(model, from: start, modifiers: modifiers, action) }
     if custom.supports(ControlFeature.tracking) {
         var record = ControlTrackingRec()
         record.startPt = start

@@ -419,6 +419,96 @@ static OSStatus ItemViewHandler(EventHandlerCallRef call, EventRef event, void *
     return eventNotHandledErr;
 }
 
+/// A view of the program's own, and what its handlers were sent.
+typedef struct {
+    ControlRef view;
+    char name;
+    SInt32 setting;
+} OwnView;
+
+static char ownEvents[512];
+static UInt32 ownFeatures;
+static Rect ownArea;
+static Point ownPlace;
+
+static void NoteOwn(const char *what, char name) {
+    size_t length = strlen(ownEvents);
+    snprintf(ownEvents + length, sizeof ownEvents - length, "%s%s:%c", length ? " " : "", what, name);
+}
+
+static OSStatus OwnViewHandler(EventHandlerCallRef call, EventRef event, void *data) {
+    extern void PaintRect(const Rect *rect);
+    OwnView *own = data;
+    ControlPartCode part = 0;
+    if (GetEventClass(event) == kEventClassHIObject) {
+        switch (GetEventKind(event)) {
+        case kEventHIObjectConstruct:
+            own = calloc(1, sizeof *own);
+            own->name = '*';
+            GetEventParameter(event, kEventParamHIObjectInstance, typeHIObjectRef, NULL, sizeof own->view, NULL, &own->view);
+            NoteOwn("construct", own->name);
+            return SetEventParameter(event, kEventParamHIObjectInstance, typeVoidPtr, sizeof own, &own);
+        case kEventHIObjectInitialize:
+            NoteOwn("initialize", own->name);
+            return CallNextEventHandler(call, event);
+        case kEventHIObjectDestruct:
+            NoteOwn("destruct", own->name);
+            free(own);
+            return 0;
+        }
+        return eventNotHandledErr;
+    }
+    switch (GetEventKind(event)) {
+    case kEventControlInitialize:
+        NoteOwn("init", own->name);
+        if (CallNextEventHandler(call, event) != 0) return -1;
+        GetEventParameter(event, kEventParamControlFeatures, 'magn', NULL, sizeof ownFeatures, NULL, &ownFeatures);
+        UInt32 features = ownFeatures | kControlSupportsEmbedding;
+        return SetEventParameter(event, kEventParamControlFeatures, 'magn', sizeof features, &features);
+    case kEventControlDispose: NoteOwn("dispose", own->name); break;
+    case kEventControlAddedSubControl: NoteOwn("added", own->name); break;
+    case kEventControlRemovingSubControl: NoteOwn("removing", own->name); break;
+    case kEventControlOwningWindowChanged: NoteOwn("window", own->name); break;
+    case kEventControlBoundsChanged:
+        NoteOwn("bounds", own->name);
+        GetEventParameter(event, kEventParamCurrentBounds, 'qdrt', NULL, sizeof ownArea, NULL, &ownArea);
+        break;
+    case kEventControlValueFieldChanged: NoteOwn("value", own->name); break;
+    case kEventControlVisibilityChanged: NoteOwn("visible", own->name); break;
+    case kEventControlHitTest:
+        GetEventParameter(event, kEventParamMouseLocation, 'QDpt', NULL, sizeof ownPlace, NULL, &ownPlace);
+        part = ownPlace.h < 20 ? 7 : 0;
+        return SetEventParameter(event, kEventParamControlPart, 'cprt', sizeof part, &part);
+    case kEventControlTrack:
+        NoteOwn("track", own->name);
+        part = 7;
+        return SetEventParameter(event, kEventParamControlPart, 'cprt', sizeof part, &part);
+    case kEventControlSetFocusPart:
+        GetEventParameter(event, kEventParamControlPart, 'cprt', NULL, sizeof part, NULL, &part);
+        NoteOwn(part ? "focus" : "unfocus", own->name);
+        return 0;
+    case kEventControlSetData:
+    case kEventControlGetData: {
+        void *buffer = NULL;
+        UInt32 size = 0;
+        GetEventParameter(event, kEventParamControlDataBuffer, 'ptr ', NULL, sizeof buffer, NULL, &buffer);
+        GetEventParameter(event, kEventParamControlDataBufferSize, 'magn', NULL, sizeof size, NULL, &size);
+        if (size != sizeof own->setting || !buffer) return -30582;
+        if (GetEventKind(event) == kEventControlSetData) own->setting = *(SInt32 *)buffer;
+        else *(SInt32 *)buffer = own->setting;
+        return 0;
+    }
+    case kEventControlDraw: {
+        // The view's own top left corner, in the port's coordinates.
+        Rect mark = { 0, 0, 10, 10 };
+        if (own->name == 'b') NoteOwn("draw", own->name);
+        PaintRect(&mark);
+        return 0;
+    }
+    }
+    return eventNotHandledErr;
+}
+
 /// An object that archives a number and another object.
 typedef struct {
     HIObjectRef self, partner;
@@ -6937,6 +7027,133 @@ int main(int argc, char **argv) {
         }
         DisposeMenu(imaged);
         DisposeWindow(tiled);
+    }
+    {
+        // Views of the program's own class, drawn and told of changes by events.
+        extern void GetCPixel(short h, short v, RGBColor *color);
+        EventTypeSpec ownKinds[] = {
+            { kEventClassHIObject, kEventHIObjectConstruct }, { kEventClassHIObject, kEventHIObjectInitialize },
+            { kEventClassHIObject, kEventHIObjectDestruct }, { kEventClassControl, kEventControlInitialize },
+            { kEventClassControl, kEventControlDispose }, { kEventClassControl, kEventControlAddedSubControl },
+            { kEventClassControl, kEventControlRemovingSubControl }, { kEventClassControl, kEventControlOwningWindowChanged },
+            { kEventClassControl, kEventControlBoundsChanged }, { kEventClassControl, kEventControlValueFieldChanged },
+            { kEventClassControl, kEventControlVisibilityChanged }, { kEventClassControl, kEventControlHitTest },
+            { kEventClassControl, kEventControlTrack }, { kEventClassControl, kEventControlSetFocusPart },
+            { kEventClassControl, kEventControlSetData }, { kEventClassControl, kEventControlGetData },
+            { kEventClassControl, kEventControlDraw },
+        };
+        CFStringRef ownName = CFStringCreateWithCString(NULL, "org.tunki.own-view", kCFStringEncodingUTF8);
+        CFStringRef viewName = CFStringCreateWithCString(NULL, "com.apple.hiview", kCFStringEncodingUTF8);
+        HIObjectClassRef ownClass = NULL;
+        HIObjectRef made[2] = { NULL, NULL };
+        OSStatus ownRegistered = HIObjectRegisterSubclass(ownName, viewName, 0, NewEventHandlerUPP(OwnViewHandler),
+                                                          sizeof ownKinds / sizeof *ownKinds, ownKinds, NULL, &ownClass);
+        ownEvents[0] = 0;
+        OSStatus ownMade = HIObjectCreate(ownName, NULL, &made[0]);
+        char ownCreated[sizeof ownEvents];
+        strcpy(ownCreated, ownEvents);
+        HIObjectCreate(ownName, NULL, &made[1]);
+        UInt32 declared = 0;
+        GetControlFeatures((ControlRef)made[0], &declared);
+        if (ownRegistered != noError || ownMade != noError || !made[0] || !made[1] || ownFeatures != 0x20040 || declared != 0x20042
+            || strcmp(ownCreated, "construct:* init:* initialize:*")) {
+            printf("HIObjectCreate: a program's view: %d, %d, features %x and %x, sent %s\n", (int)ownRegistered, (int)ownMade,
+                   (unsigned)ownFeatures, (unsigned)declared, ownCreated);
+            failures++;
+        } else {
+            HIViewRef outer = (HIViewRef)made[0], inner = (HIViewRef)made[1], ownContent = NULL;
+            ((OwnView *)HIObjectDynamicCast(made[0], ownName))->name = 'a';
+            ((OwnView *)HIObjectDynamicCast(made[1], ownName))->name = 'b';
+            Rect ownBounds = { 100, 100, 400, 500 };
+            WindowRef ownWindow = NULL;
+            CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowCompositingAttribute, &ownBounds, &ownWindow);
+            ShowWindow(ownWindow);
+            HIViewFindByID(HIViewGetRoot(ownWindow), kHIViewWindowContentID, &ownContent);
+            HIRect outerFrame = { { 20, 30 }, { 200, 150 } }, innerFrame = { { 40, 50 }, { 60, 40 } };
+            HIViewSetVisible(outer, true);
+            HIViewSetVisible(inner, true);
+            HIViewSetFrame(outer, &outerFrame);
+            HIViewSetFrame(inner, &innerFrame);
+            ownEvents[0] = 0;
+            HIViewAddSubview(ownContent, outer);
+            HIViewAddSubview(outer, inner);
+            // Each is now its container's to release. Changing a view draws it at once.
+            if (strcmp(ownEvents, "window:a added:a window:b draw:b")) {
+                printf("HIViewAddSubview: a program's views were sent %s\n", ownEvents);
+                failures++;
+            }
+            // Drawn in its own coordinates, and nothing outside it.
+            GrafPtr beforeOwn = NULL;
+            RGBColor ownMark = { 1, 1, 1 }, ownBeside = { 0, 0, 0 }, ownOuter = { 1, 1, 1 };
+            ownEvents[0] = 0;
+            HIViewSetNeedsDisplay(outer, true);
+            HIViewRender(outer);
+            GetPort(&beforeOwn);
+            SetPort(GetWindowPort(ownWindow));
+            GetCPixel(65, 85, &ownMark);
+            GetCPixel(75, 95, &ownBeside);
+            GetCPixel(25, 35, &ownOuter);
+            SetPort(beforeOwn);
+            if (strcmp(ownEvents, "draw:b") || ownMark.red != 0 || ownOuter.red != 0 || ownBeside.red != 0xFFFF) {
+                printf("kEventControlDraw: sent %s; %x and %x, beside %x\n", ownEvents, ownMark.red, ownOuter.red, ownBeside.red);
+                failures++;
+            }
+            // Its changes.
+            ownEvents[0] = 0;
+            innerFrame.origin.x = 45;
+            HIViewSetFrame(inner, &innerFrame);
+            HIViewSetFrame(inner, &innerFrame);
+            HIViewSetMaximum(inner, 100);
+            HIViewSetValue(inner, 50);
+            HIViewSetValue(inner, 50);
+            HIViewSetVisible(outer, false);
+            HIViewSetVisible(outer, true);
+            if (strncmp(ownEvents, "bounds:b ", 9) || ownArea.left != 45 || ownArea.top != 50 || ownArea.right != 105
+                || !strstr(ownEvents, "value:b") || !strstr(ownEvents, "visible:b visible:a")) {
+                printf("A program's view: its changes were sent as %s, at %d, %d\n", ownEvents, ownArea.left, ownArea.top);
+                failures++;
+            }
+            // Asked where the mouse is, for its data, and for its shape.
+            Point ownPoint = { 87, 70 };
+            ControlPartCode ownPart = 0;
+            ControlRef ownFound = FindControlUnderMouse(ownPoint, ownWindow, &ownPart);
+            SInt32 ownValue = 77, ownRead = 0;
+            Size ownSize = 0;
+            OSErr ownSet = SetControlData(inner, 0, 'mine', sizeof ownValue, &ownValue);
+            OSErr ownGot = GetControlData(inner, 0, 'mine', sizeof ownRead, &ownRead, &ownSize);
+            RgnHandle ownRegion = NewRgn();
+            OSStatus ownWhole = GetControlRegion(inner, kControlStructureMetaPart, ownRegion), ownNoPart = GetControlRegion(inner, 7, ownRegion);
+            if (ownFound != inner || ownPart != 7 || ownPlace.h != 5 || ownPlace.v != 7 || ownSet != 0 || ownGot != 0 || ownRead != 77
+                || ownSize != 4 || ownWhole != noError || ownNoPart != -30588) {
+                printf("A program's view: part %d at %d, %d; data %d, %d, %d; regions %d, %d\n", ownPart, ownPlace.h, ownPlace.v,
+                       ownSet, ownGot, (int)ownRead, (int)ownWhole, (int)ownNoPart);
+                failures++;
+            }
+            DisposeRgn(ownRegion);
+            // Clicked and focused.
+            ownEvents[0] = 0;
+            ControlPartCode ownClicked = HandleControlClick(inner, ownPoint, 0, NULL);
+            char ownTracked[sizeof ownEvents];
+            strcpy(ownTracked, ownEvents);
+            ownEvents[0] = 0;
+            OSStatus ownFocused = HIViewSetFocus(inner, 3, 0);
+            ControlRef ownFocus = NULL;
+            GetKeyboardFocus(ownWindow, &ownFocus);
+            if (ownClicked != 7 || strcmp(ownTracked, "track:b") || ownFocused != noError || ownFocus != inner || !strstr(ownEvents, "focus:b")) {
+                printf("A program's view: clicked %d, sent %s; focused %d, sent %s\n", ownClicked, ownTracked, (int)ownFocused, ownEvents);
+                failures++;
+            }
+            ownEvents[0] = 0;
+            DisposeWindow(ownWindow);
+            if (!strstr(ownEvents, "dispose:a") || !strstr(ownEvents, "dispose:b") || !strstr(ownEvents, "destruct:a")
+                || !strstr(ownEvents, "destruct:b") || strstr(ownEvents, "destruct:b") < strstr(ownEvents, "dispose:b")
+                || HIObjectUnregisterClass(ownClass) != noError) {
+                printf("DisposeWindow: a program's views were sent %s\n", ownEvents);
+                failures++;
+            }
+        }
+        CFRelease(ownName);
+        CFRelease(viewName);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
