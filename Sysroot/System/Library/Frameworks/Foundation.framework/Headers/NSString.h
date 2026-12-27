@@ -330,6 +330,24 @@ FOUNDATION_EXPORT
 + (NSMutableString *)stringWithCapacity:(NSUInteger)capacity;
 @end
 
+/* Finding the encoding of text that does not say what it is. */
+typedef NSString *NSStringEncodingDetectionOptionsKey NS_TYPED_ENUM;
+FOUNDATION_EXPORT const NSStringEncodingDetectionOptionsKey NSStringEncodingDetectionSuggestedEncodingsKey;
+FOUNDATION_EXPORT const NSStringEncodingDetectionOptionsKey NSStringEncodingDetectionDisallowedEncodingsKey;
+FOUNDATION_EXPORT const NSStringEncodingDetectionOptionsKey NSStringEncodingDetectionUseOnlySuggestedEncodingsKey;
+FOUNDATION_EXPORT const NSStringEncodingDetectionOptionsKey NSStringEncodingDetectionAllowLossyKey;
+FOUNDATION_EXPORT const NSStringEncodingDetectionOptionsKey NSStringEncodingDetectionFromWindowsKey;
+FOUNDATION_EXPORT const NSStringEncodingDetectionOptionsKey NSStringEncodingDetectionLossySubstitutionKey;
+FOUNDATION_EXPORT const NSStringEncodingDetectionOptionsKey NSStringEncodingDetectionLikelyLanguageKey;
+
+@interface NSString (NSStringEncodingDetection)
+/* 0 when none fits; the text is given back too. */
++ (NSStringEncoding)stringEncodingForData:(NSData *)data
+                          encodingOptions:(nullable NSDictionary<NSStringEncodingDetectionOptionsKey, id> *)options
+                          convertedString:(NSString *_Nullable *_Nullable)string
+                      usedLossyConversion:(nullable BOOL *)usedLossyConversion;
+@end
+
 @interface NSString (NSExtendedStringPropertyListParsing)
 /* The property list it is the text of. */
 - (id)propertyList;
