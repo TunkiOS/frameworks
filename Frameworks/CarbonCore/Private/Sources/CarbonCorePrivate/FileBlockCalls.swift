@@ -39,6 +39,18 @@ public final class FileBlockCalls: Sendable {
         }
     }
 
+    /// Does something with an item that is there.
+    func item(_ block: FileBlock, _ body: (_ path: String, _ info: CatalogInfo) -> Int16) -> Int16 {
+        named(block) { spec in
+            do throws(MacError) {
+                let found = try classic.information(spec)
+                return body(found.path, found.info)
+            } catch {
+                return Int16(truncatingIfNeeded: error.code)
+            }
+        }
+    }
+
     // MARK: Open files
 
     private func request(_ block: FileBlock) -> IOParam {
@@ -141,6 +153,44 @@ public final class FileBlockCalls: Sendable {
     public func lock(_ block: FileBlock) -> Int16 { named(block) { classic.setLocked(true, $0) } }
 
     public func unlock(_ block: FileBlock) -> Int16 { named(block) { classic.setLocked(false, $0) } }
+
+    /// Finds an item with the parent folder's ID, as an FSRef.
+    public func makeReference(_ block: FileBlock) -> Int16 {
+        guard let place = block.pointer(FileBlock.Field<UInt32>(60)) else { return -50 }
+        return named(block) { spec in
+            result { () throws(MacError) in try ReferencedFiles.shared.reference(to: try classic.information(spec).path).store(in: place) }
+        }
+    }
+
+    /// Locks or unlocks part of an open file, which is only checked: no other
+    /// program is kept from it.
+    public func checkRange(_ block: FileBlock) -> Int16 {
+        guard files.fork(block[.reference]) != nil else { return -51 }
+        // -1 is all of the file after the mark.
+        return block[.requestCount] < -1 ? -50 : 0
+    }
+
+    /// The same with 64-bit numbers. Answers where the range starts.
+    public func checkLargeRange(_ block: FileBlock) -> Int16 {
+        let checked = checkRange(block[LargeRangeField.reference], mode: block[LargeRangeField.mode], offset: block[LargeRangeField.offset])
+        if let start = checked.start { block[LargeRangeField.start] = start }
+        return checked.result
+    }
+
+    /// Where a range of an open file starts.
+    public func checkRange(_ reference: Int16, mode: UInt16, offset: Int64) -> (start: UInt64?, result: Int16) {
+        guard let fork = files.fork(reference) else { return (nil, -51) }
+        guard let place = ForkPositioning.place(mode: mode, offset: offset, mark: fork.position, end: fork.size) else { return (nil, -40) }
+        return (UInt64(place), 0)
+    }
+
+    /// The volume can't be unmounted: files of it are always open.
+    public func unmount(_ block: FileBlock) -> Int16 { unmount(volume: block[.volume], name: block.string(.name)) }
+
+    public func unmount(volume: Int16, name: PascalString) -> Int16 { classic.isVolume(volume, or: name) ? -47 : -35 }
+
+    /// Accepts what can be set of a volume, which nothing here keeps.
+    public func setVolume(_ block: FileBlock) -> Int16 { classic.isVolume(block[.volume], or: PascalString()) ? 0 : -35 }
 
     /// Calls of file servers and of Macs before Mac OS X, that no volume here
     /// has.
@@ -427,14 +477,16 @@ public final class FileBlockCalls: Sendable {
     }
 
     /// Version 4 of it. The disk is no server's, keeps no Desktop file and
-    /// has no System Folder; it has file IDs.
+    /// has no System Folder; it has file IDs,
+    /// a desktop database, and a catalog that can be searched.
     public static let volumeParameters: [UInt8] = {
         var record = [UInt8](repeating: 0, count: 32)
-        let attributes: UInt32 = 1 << 31 | 1 << 20 | 1 << 19 | 1 << 17 | 1 << 6
+        let attributes: UInt32 = 1 << 31 | 1 << 20 | 1 << 19 | 1 << 17 | 1 << 12 | 1 << 7 | 1 << 6
         // The calls with FSRefs, exchanging files, long names in any script,
         // folders' dates that change with what is in them, symbolic links,
-        // and names that keep their case.
-        let extended: UInt32 = 1 << 1 | 1 << 3 | 1 << 5 | 1 << 6 | 1 << 10 | 1 << 13 | 1 << 23
+        // names that keep their case, and searching and going through what
+        // is in folders.
+        let extended: UInt32 = 1 << 1 | 1 << 2 | 1 << 8 | 1 << 3 | 1 << 5 | 1 << 6 | 1 << 10 | 1 << 13 | 1 << 23
         record.withUnsafeMutableBytes {
             $0.storeBytes(of: 4, as: Int16.self)
             $0.storeBytes(of: attributes, toByteOffset: 2, as: UInt32.self)
