@@ -34,14 +34,14 @@ __attribute__((visibility("default"))) extern CFStringRef kColorSyncDeviceProfil
 __attribute__((visibility("default"))) extern CFStringRef kColorSyncDisplayDeviceProfilesNotification API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
 __attribute__((visibility("default"))) extern CFStringRef kColorSyncProfileRepositoryChangeNotification API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
 __attribute__((visibility("default"))) extern CFStringRef kColorSyncRegistrationUpdateWindowServer API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
-__attribute__((visibility("default"))) extern bool ColorSyncRegisterDevice(CFStringRef _Nonnull deviceClass, CFUUIDRef _Nonnull deviceID, CFDictionaryRef _Nonnull deviceInfo) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
-__attribute__((visibility("default"))) extern bool ColorSyncUnregisterDevice(CFStringRef _Nonnull deviceClass, CFUUIDRef _Nonnull deviceID) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
-__attribute__((visibility("default"))) extern bool ColorSyncDeviceSetCustomProfiles(CFStringRef _Nonnull deviceClass, CFUUIDRef _Nonnull deviceID, CFDictionaryRef _Nonnull profileInfo) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
-__attribute__((visibility("default"))) extern CFDictionaryRef _Nullable ColorSyncDeviceCopyDeviceInfo(CFStringRef _Nonnull deviceClass, CFUUIDRef _Nonnull devID) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
-typedef bool (*ColorSyncDeviceProfileIterateCallback)(CFDictionaryRef _Nonnull, void * _Nullable) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
-__attribute__((visibility("default"))) extern void ColorSyncIterateDeviceProfiles(ColorSyncDeviceProfileIterateCallback _Nonnull callBack, void * _Nullable userInfo) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
-__attribute__((visibility("default"))) extern CFUUIDRef _Nonnull CGDisplayCreateUUIDFromDisplayID(uint32_t displayID) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
-__attribute__((visibility("default"))) extern uint32_t CGDisplayGetDisplayIDFromUUID(CFUUIDRef _Nonnull uuid) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
+__attribute__((visibility("default"))) extern bool ColorSyncRegisterDevice(CFStringRef COLORSYNC_NONNULL deviceClass, CFUUIDRef COLORSYNC_NONNULL deviceID, CFDictionaryRef COLORSYNC_NONNULL deviceInfo) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
+__attribute__((visibility("default"))) extern bool ColorSyncUnregisterDevice(CFStringRef COLORSYNC_NONNULL deviceClass, CFUUIDRef COLORSYNC_NONNULL deviceID) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
+__attribute__((visibility("default"))) extern bool ColorSyncDeviceSetCustomProfiles(CFStringRef COLORSYNC_NONNULL deviceClass, CFUUIDRef COLORSYNC_NONNULL deviceID, CFDictionaryRef COLORSYNC_NONNULL profileInfo) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
+__attribute__((visibility("default"))) extern CFDictionaryRef _Nullable ColorSyncDeviceCopyDeviceInfo(CFStringRef COLORSYNC_NONNULL deviceClass, CFUUIDRef COLORSYNC_NONNULL devID) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
+typedef bool (*ColorSyncDeviceProfileIterateCallback)(CFDictionaryRef COLORSYNC_NONNULL, void * _Nullable) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
+__attribute__((visibility("default"))) extern void ColorSyncIterateDeviceProfiles(ColorSyncDeviceProfileIterateCallback COLORSYNC_NONNULL callBack, void * _Nullable userInfo) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
+__attribute__((visibility("default"))) extern CFUUIDRef COLORSYNC_NONNULL CGDisplayCreateUUIDFromDisplayID(uint32_t displayID) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
+__attribute__((visibility("default"))) extern uint32_t CGDisplayGetDisplayIDFromUUID(CFUUIDRef COLORSYNC_NONNULL uuid) API_AVAILABLE(macos(10.4)) API_UNAVAILABLE(ios, tvos, watchos);
 
 #ifdef __cplusplus
 }
