@@ -1,3 +1,5 @@
+import GraphiteCore
+import GraphiteWindows
 import Testing
 @testable import HIToolboxPrivate
 
@@ -31,5 +33,17 @@ import Testing
         proxy.icon = 0x3000
         proxy = WindowProxy()
         #expect(!proxy.exists)
+    }
+
+    @Test func aCommandPressInTheTitleAsksForThePath() throws {
+        let windows = WindowList()
+        let model = WindowModel(address: 0x1000, window: try windows.manager.newWindow(
+            windowClass: .document, attributes: .standardDocument, bounds: Rect(top: 100, left: 100, bottom: 200, right: 300)))
+        let title = Point(v: 92, h: 200)
+        #expect(!model.isPathSelect(at: title, modifiers: 0x0100))
+        model.proxy.setFile(alias: 0x2000)
+        #expect(model.isPathSelect(at: title, modifiers: 0x0100))
+        #expect(!model.isPathSelect(at: title, modifiers: 0x0200))
+        #expect(!model.isPathSelect(at: Point(v: 150, h: 200), modifiers: 0x0100))
     }
 }
