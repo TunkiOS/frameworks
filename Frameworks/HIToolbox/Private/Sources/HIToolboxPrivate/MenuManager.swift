@@ -316,6 +316,10 @@ public final class MenuList {
     /// InvalMenuBar until DrawMenuBar.
     public var isBarInvalid = false
 
+    /// Told the menus that came into the list and those that left it: the
+    /// list owns a reference to each menu in it, which C keeps count of.
+    public var ownershipHandler: (_ inserted: [UInt], _ removed: [UInt]) -> Void = { _, _ in }
+
     /// The menu bar's height on Mac OS X.
     public static let barHeight: Int16 = 22
 
@@ -393,31 +397,37 @@ public final class MenuList {
 
     // MARK: The menu list
 
+    /// Changes the list, then tells of the menus that came and left.
+    private func changeList(_ change: () -> Void) {
+        let before = listedMenus.map(\.address)
+        change()
+        let after = listedMenus.map(\.address)
+        let inserted = after.filter { !before.contains($0) }, removed = before.filter { !after.contains($0) }
+        if !inserted.isEmpty || !removed.isEmpty { ownershipHandler(inserted, removed) }
+    }
+
     /// InsertMenu: before the menu of an ID in the bar, after them all for
     /// 0 or an ID not there, or among the submenus for hierMenu (-1). A menu
     /// already in the list stays where it is.
     public func insert(_ model: MenuModel, beforeID: Int16) {
         guard !bar.listed.contains(where: { $0 === model.menu }) else { return }
-        if beforeID != -1 && beforeID != 0 && !bar.menus.contains(where: { $0.menuID == beforeID }) {
-            bar.insert(model.menu, beforeID: 0)
-        } else {
-            bar.insert(model.menu, beforeID: beforeID)
-        }
+        let isKnown = beforeID == -1 || bar.menus.contains { $0.menuID == beforeID }
+        changeList { bar.insert(model.menu, beforeID: isKnown ? beforeID : 0) }
         isBarInvalid = true
     }
 
     /// DeleteMenu.
     public func delete(menuID: Int16) {
-        bar.remove(menuID: menuID)
         if hilitedMenuID == menuID { hilitedMenuID = 0 }
         isBarInvalid = true
+        changeList { bar.remove(menuID: menuID) }
     }
 
     /// ClearMenuBar: the bar's menus and the submenus all leave the list.
     public func clear() {
-        bar.clear()
         hilitedMenuID = 0
         isBarInvalid = true
+        changeList { bar.clear() }
     }
 
     /// GetMenuHandle: a menu in the list, in the bar or among the submenus.

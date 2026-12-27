@@ -20,13 +20,20 @@ private let userCanceledError: Int32 = -128
 // MARK: Menus and their objects
 
 private enum Menus {
-    /// The menus' object finalizer, installed with the first menu.
-    static let setUp: Void = addToolboxObjectFinalizer { address in
-        guard let model = MenuList.shared.forget(address) else { return }
-        for item in model.references { releaseReferences(item) }
-        release(model.font)
-        if model.titleIcon.icon != 0 && isCoreFoundationIcon(model.titleIcon.type) { release(model.titleIcon.icon) }
-    }
+    /// The menus' object finalizer, and the menu list's references to the
+    /// menus in it, installed with the first menu.
+    static let setUp: Void = {
+        addToolboxObjectFinalizer { address in
+            guard let model = MenuList.shared.forget(address) else { return }
+            for item in model.references { releaseReferences(item) }
+            release(model.font)
+            if model.titleIcon.icon != 0 && isCoreFoundationIcon(model.titleIcon.type) { release(model.titleIcon.icon) }
+        }
+        MenuList.shared.ownershipHandler = { inserted, removed in
+            for address in inserted { retain(address) }
+            for address in removed { release(address) }
+        }
+    }()
 
     /// A new menu with its object.
     static func make(menuID: Int16, attributes: GraphiteMenus.MenuAttributes = []) -> MenuModel? {
@@ -268,7 +275,10 @@ public func getMenu(_ resourceID: Int16) -> OpaquePointer? {
 @c(GetNewMBar)
 public func getNewMBar(_ menuBarID: Int16) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>? {
     guard let identifiers = resource("MBAR", menuBarID).flatMap(MenuModel.menuBarIDs) else { return nil }
-    return makeMenuBarHandle(identifiers.compactMap(getMenu).map { UInt(bitPattern: $0) }, [])
+    let menus = identifiers.compactMap(getMenu).map { UInt(bitPattern: $0) }
+    // The handle keeps them.
+    defer { for menu in menus { release(menu) } }
+    return makeMenuBarHandle(menus, [])
 }
 
 @c(DrawMenuBar)
@@ -327,7 +337,7 @@ public func getThemeMenuBarHeight(_ output: UnsafeMutablePointer<Int16>?) -> Int
 // bar and then those among the submenus, each list ended by 0. It is the
 // Menu Manager's own and goes back to it: DisposeMenuBar frees it.
 
-private func makeMenuBarHandle(_ bar: [UInt], _ submenus: [UInt]) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>? {
+func makeMenuBarHandle(_ bar: [UInt], _ submenus: [UInt]) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>? {
     let words = bar + [0] + submenus + [0]
     for address in words where address != 0 { retain(address) }
     guard let block = malloc(words.count * MemoryLayout<UInt>.size),

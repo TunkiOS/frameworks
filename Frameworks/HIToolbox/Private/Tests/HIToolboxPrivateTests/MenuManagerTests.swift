@@ -40,6 +40,30 @@ import GraphiteMenus
         #expect(plain.isEnabled && plain.text == "(Not disabled" && plain.attributes.contains(.ignoreMeta))
     }
 
+    // The 2009 Menu Manager reference: inserting a menu in the menu list
+    // increments its reference count, and removing it decrements that.
+    @Test func theListOwnsItsMenus() {
+        let list = MenuList()
+        var owners: [UInt: Int] = [:]
+        list.ownershipHandler = { inserted, removed in
+            for address in inserted { owners[address, default: 0] += 1 }
+            for address in removed { owners[address, default: 0] -= 1 }
+        }
+        let file = menu(0x1000, id: 128, "New", in: list), edit = menu(0x2000, id: 129, "Cut", in: list)
+        let sizes = menu(0x3000, id: 130, "9", in: list)
+        list.insert(file, beforeID: 0)
+        list.insert(file, beforeID: 0)
+        list.insert(edit, beforeID: 128)
+        list.insert(sizes, beforeID: -1)
+        #expect(owners == [0x1000: 1, 0x2000: 1, 0x3000: 1], "one in the list already isn't counted again")
+        #expect(list.barMenus.map(\.address) == [0x2000, 0x1000])
+        list.delete(menuID: 129)
+        list.delete(menuID: 999)
+        #expect(owners == [0x1000: 1, 0x2000: 0, 0x3000: 1])
+        list.clear()
+        #expect(owners.values.allSatisfy { $0 == 0 })
+    }
+
     @Test func removingItems() {
         let list = MenuList()
         let model = menu(0x1000, id: 1, "A;B;C;D", in: list)
