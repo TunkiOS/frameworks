@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 166 functions declared in the current SDK: those returning `OSStatus`
+- 149 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,616 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,633 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -1360,18 +1360,33 @@ drawn as a question mark. Each line is as high as its highest run.
   rest of the single-value tags;
 - frames: view, destination and text rectangles, `TXNScroll` in pixels,
   lines or views with the scroll info procedure told after, line counts
-  and metrics, offsets to and from points.
+  and metrics, offsets to and from points; `TXNGrowWindow` and
+  `TXNZoomWindow` for an object that fills its window;
+- files: `TXNSetDataFromCFURLRef` and `TXNReadFromCFURL` read plain text in
+  Mac OS Roman and refuse rich text; `TXNRevert` reads the file again;
+  `TXNFlattenObjectToCFDataRef` gives `'utxt'` or `'TEXT'`;
+- drops: `TXNDragTracker` and `TXNDragReceiver` take a drag's text. The
+  object starts no drags and installs no handlers of its own;
+- text boxes: `TXNDrawUnicodeTextBox` and `TXNDrawCFStringTextBox` in the
+  port's font, also when a style is given, as nothing here reads an
+  `ATSUStyle`. Flushness works; lines aren't justified, and turned or
+  vertical text and a `CGContext` answer `kTXNDisabledFunctionalityErr`.
+
+`TXNCanUndoAction`, `TXNCanRedoAction` and the counts by action know the
+names a program gives its groups. MLTE's own action names, document types and
+option keys are exported strings whose values aren't known yet: they are
+NULL, so a step in no group has no name, and `TXNReadFromCFURL` refuses any
+options. The action name mapper and contextual menu setup procedures are
+kept but not called.
 
 Not yet written:
 
-- reading and writing files and URLs;
-- `TXNCanUndoAction`, `TXNCanRedoAction` and the action counts, which
-  name actions by exported strings whose values aren't known yet;
+- writing files and URLs, and `TXNSetDataFromFile`, which needs the File
+  Manager's 32-bit calls;
 - `TXNVersionInformation`;
 - tabs, margins and font menus;
-- the text box calls;
-- drag and drop;
 - printing.
+
 ### Text Services Manager
 
 `NewTSMDocument` makes a document that HIToolboxPrivate's
