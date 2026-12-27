@@ -757,6 +757,9 @@ extern void HIViewRetainImageContent(const HIViewContentInfo *inContent);
 /// Releases the object an image content names, and makes it no content.
 extern void HIViewReleaseImageContent(HIViewContentInfo *ioContent);
 
+/// Waits, up to a time, for the mouse, a modifier key or one of the program's own events, and gives what happened and where in the view. The caller releases the event.
+extern OSStatus HIViewTrackMouseLocation(HIViewRef inView, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, HIPoint *outWhere, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
