@@ -9,7 +9,7 @@ import GraphiteMenus
 // the next click. The screen is as it was once tracking ends.
 @Suite struct MenuDisplayTests {
 
-    private func display() -> (display: MenuDisplay, file: Menu, edit: Menu) {
+    private func display(_ list: MenuList = MenuList()) -> (display: MenuDisplay, file: Menu, edit: Menu) {
         let file = Menu(menuID: 129, title: "File")
         file.append(classic: "New/N;Open;(-;(Close;Quit/Q")
         let edit = Menu(menuID: 130, title: "Edit")
@@ -20,7 +20,7 @@ import GraphiteMenus
         let screen = Rect(top: 0, left: 0, bottom: 200, right: 320)
         let pixels = PixelBuffer(bounds: screen, format: .argb32)
         pixels.fill(screen, with: pixels.value(for: RGBColor(red: 0x4444, green: 0x8888, blue: 0xCCCC)))
-        return (MenuDisplay(bar: bar, pixels: pixels, barHeight: 22), file, edit)
+        return (MenuDisplay(bar: bar, pixels: pixels, barHeight: 22, list: list), file, edit)
     }
 
     private func center(_ rect: Rect) -> Point {
@@ -109,6 +109,46 @@ import GraphiteMenus
         inputs = [.released(Point(v: 5, h: 5))]
         #expect(display.popUp(file, at: Point(v: 100, h: 60), item: 1) { _ in inputs.removeFirst() }.selection.isNone)
         #expect(snapshot(display.pixels) == before)
+    }
+
+    @Test func theProgramSelectsAnItemUntilTheMouseMoves() {
+        let list = MenuList()
+        let (display, file, _) = display(list)
+        let place = display.bounds(of: file, poppedUpAt: Point(v: 100, h: 60), item: 2)
+        let away = Point(v: 5, h: 5), open = center(file.definition.itemRect(at: 1, in: place, items: file.items))
+        let model = MenuModel(address: 0x5E1EC7, menu: file)
+        list.add(model)
+        func pictures(_ selection: Int, _ points: [Point]) -> [[UInt32]] {
+            model.selection = selection
+            var inputs = points.map { MenuInput.moved($0) } + [.released(away)], seen: [[UInt32]] = []
+            _ = display.popUp(file, at: Point(v: 100, h: 60), item: 2) { _ in
+                seen.append(snapshot(display.pixels))
+                return inputs.removeFirst()
+            }
+            return seen
+        }
+        let plain = pictures(0, [open]), selected = pictures(2, [away, away, Point(v: 6, h: 5)])
+        #expect(selected[0] == plain[1] && selected[0] != plain[0])
+        #expect(selected[2] == plain[1] && selected[3] == plain[0])
+        #expect(model.selection == 0)
+    }
+
+    @Test func trackingCanBeCancelled() {
+        let list = MenuList()
+        let (display, file, _) = display(list)
+        let before = snapshot(display.pixels)
+        list.cancelTracking()
+        #expect(!list.isTrackingCancelled)
+        let place = display.bounds(of: file, poppedUpAt: Point(v: 100, h: 60), item: 2)
+        let open = center(file.definition.itemRect(at: 1, in: place, items: file.items))
+        var count = 0
+        let chosen = display.popUp(file, at: Point(v: 100, h: 60), item: 2) { _ in
+            count += 1
+            if count == 2 { list.cancelTracking() }
+            return count == 1 ? .moved(open) : .released(open)
+        }
+        #expect(count == 2 && chosen.selection.isNone && snapshot(display.pixels) == before)
+        #expect(!list.isTracking && !list.isTrackingCancelled)
     }
 
     @Test func aQuietMomentIsReadFromTheButton() {
