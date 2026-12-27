@@ -435,7 +435,7 @@ extension MLDataValue.DictionaryType {
 @available(*, unavailable)
 extension MLDataValue.DictionaryType: Sendable {}
 
-extension MLDataValue.DictionaryType: Collection {
+extension MLDataValue.DictionaryType: Swift.Collection {
     /// An index.
     public struct Index: Comparable {
         let base: Dictionary<MLDataValue, MLDataValue>.Index
