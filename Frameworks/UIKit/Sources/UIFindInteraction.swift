@@ -52,6 +52,11 @@ extension UITextSearchingFindSession {
         super.init()
     }
 
+    /// A session with nothing to search.
+    @objc override init() {
+        super.init()
+    }
+
     @objc private(set) weak var searchableObject: (any __UITextSearching)?
 
     @objc public override var resultCount: Int { sessionRecord.found.count }
@@ -194,6 +199,11 @@ extension UIFindInteraction {
 
     @objc(initWithSessionDelegate:) init(sessionDelegate: any UIFindInteractionDelegate) {
         self.delegate = sessionDelegate
+        super.init()
+    }
+
+    /// An interaction with no delegate, which begins no session.
+    @objc override init() {
         super.init()
     }
 
