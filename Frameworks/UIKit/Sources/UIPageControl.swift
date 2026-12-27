@@ -18,11 +18,6 @@ extension UIPageControl {
         encodePageControl(to: coder)
     }
 
-    /// Makes a page control with no pages and an empty frame.
-    @objc override init() {
-        super.init(frame: .zero)
-    }
-
     /// Makes a page control with a frame.
     /// QUIRK: the frame is kept as given, whatever the number of pages; observed on Mac Catalyst 27.0,
     /// pinned by runPageControlTests.
