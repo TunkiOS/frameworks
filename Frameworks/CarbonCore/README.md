@@ -110,6 +110,11 @@ it under qemu.
   with separate parameters does.
 - **Volumes** (4 functions): `FSGetVolumeInfo`, `FSGetVolumeParms` and `FSFlushVolume`.
   `FSSetVolumeInfo` accepts the information that can be set, but nothing here keeps it.
+- **Mounting, disks and file security** (45 functions, with a few of other parts): the volume can't be mounted again (`volOnLinErr`), unmounted or
+  ejected (`fBsyErr`), and a server's can't be mounted (`errFSOperationNotSupported`); the `Async` calls tell that in the
+  run loop. A disk's ID is the name of its device, such as `sda1`. An `FSFileSecurityRef` keeps an owner, a group, a mode and
+  their UUIDs, and has no access control list. `CSBackupSetItemExcluded` marks a file with an extended attribute. The
+  calls with a `DADiskRef` and those that free disk space aren't written.
 - **`FSRef`s and forks** (37 functions): an `FSRef` has the number of a file that the library
   remembers by its path, device and inode, so it finds the file after it is renamed or moved, but
   means nothing to another process. A file moved by another program is looked for in the folders
@@ -145,8 +150,9 @@ it under qemu.
   CarbonCorePrivate's `ThreadFamily`, `TaskWorld` and `TimeTasks`. Each cooperative thread is a POSIX thread
   that runs in its turn, and threads made ahead of time are only counted. `MPRemoteCall` needs the main
   thread's run loop to run. The Time Manager is Graphite's, with one thread for every timer.
-- **Components, trees and debugging** (89 functions): components that the program registers itself; those in
-  component files aren't found, and the calls that register from a file or a resource aren't written. The
+- **Components, trees and debugging** (95 functions): components that the program registers itself, or
+  from the `'thng'` resources of a file; the system's folders aren't looked through. The code of one in a file is the function
+  that its `'dlle'` resource names, in the executable of the file's bundle or in the program. The
   block of parameters a component gets has the last parameter first and the instance after them all, which is
   what the ProcInfo values of `Components.h` describe. The reference doesn't say so, and no 32-bit Mac has
   confirmed it. The trees are those of `AVLTree.h`. `Debugger` and its kin write a line, and send `SIGINT`
@@ -166,7 +172,9 @@ it under qemu.
   between digits only with digits on both sides, and a number has at most the 17 digits of a `double`. `IntlTokenize`
   makes one token of what is inside a comment. The `'itl4'` resource has the tokens of the Roman script, their texts and
   the characters of numbers, and no list of white space.
-- Not written yet: mounting volumes, code fragments, and the rest of CarbonCore.
+- **Code fragments** (7 functions) and **data flippers** (3): no fragment can be loaded, so `GetSharedLibrary` gives
+  `cfragNoLibraryErr`. A flipper that a program installs for a type of resource swaps those that it reads and writes.
+- Not written yet: the `RM` calls on resource files, and the rest of CarbonCore.
 
 The package (`Package.swift`) adds `CarbonCorePrivate` on every platform, with its tests,
 and the `CarbonCore` target of `Sources32` off Apple platforms. It depends on Graphite's
