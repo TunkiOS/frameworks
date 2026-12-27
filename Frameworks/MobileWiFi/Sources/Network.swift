@@ -1,6 +1,6 @@
 import MobileWiFiPrivate
 import Foundation
-import CTKP
+internal import CTKP
 
 /// Hands out an object as a counted reference the caller releases with `CFRelease`.
 func retainedReference(_ object: AnyObject) -> UnsafeRawPointer {
