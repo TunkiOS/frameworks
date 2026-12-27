@@ -12,27 +12,10 @@
 extern "C" {
 #endif
 
-extern OSStatus (GetTheme)(Collection ioCollection);
-extern OSStatus (SetTheme)(Collection ioCollection);
-extern OSStatus (IterateThemes)(ThemeIteratorUPP inProc, PRefCon inUserData);
-extern OSStatus (PlayThemeSound)(ThemeSoundKind kind);
-extern OSStatus (BeginThemeDragSound)(ThemeDragSoundKind kind);
-extern OSStatus (EndThemeDragSound)(void);
 typedef void (*MenuDefProcPtr)(short, MenuRef, Rect *, Point, short *);
 extern MenuDefUPP (NewMenuDefUPP)(MenuDefProcPtr userRoutine);
 extern void (DisposeMenuDefUPP)(MenuDefUPP userUPP);
 extern void (InvokeMenuDefUPP)(short message, MenuRef theMenu, Rect *menuRect, Point hitPt, short *whichItem, MenuDefUPP userUPP);
-extern OSStatus (HIMenuGetContentView)(MenuRef inMenu, ThemeMenuType inMenuType, HIViewRef *outView);
-extern OSStatus (HIMenuSetFont)(MenuRef inMenu, MenuItemIndex inItem, CTFontRef inFont);
-extern OSStatus (HIMenuCopyFont)(MenuRef inMenu, MenuItemIndex inItem, CTFontRef *outFont);
-extern OSStatus (HIMenuSetSelection)(MenuRef inMenu, ThemeMenuType inMenuType, MenuItemIndex inItem);
-extern OSStatus (HIMenuSetAttributedItemText)(MenuRef inMenu, MenuItemIndex inItem, CFAttributedStringRef inText);
-extern OSStatus (HIMenuCopyAttributedItemText)(MenuRef inMenu, MenuItemIndex inItem, CFAttributedStringRef *outText);
-extern OSStatus (HIMenuSetItemViewClass)(MenuRef inMenu, MenuItemIndex inItem, CFStringRef inClassID, EventRef inInitEvent);
-extern OSStatus (HIMenuCopyItemViewClass)(MenuRef inMenu, MenuItemIndex inItem, CFStringRef *outClassID, EventRef *outInitEvent);
-extern OSStatus (HIMenuGetItemView)(MenuRef inMenu, MenuItemIndex inItem, ThemeMenuType inMenuType, HIViewRef *outView);
-extern Boolean (HIMenuItemViewGetEnclosingMenuItem)(HIViewRef inItemView, MenuRef *outMenu, MenuItemIndex *outItem);
-extern OSStatus (HIMenuItemViewCancelMenuTracking)(HIViewRef inItemView, Boolean inImmediate, UInt32 inDismissalReason);
 extern OSStatus (CreateStandardFontMenu)(MenuRef menu, MenuItemIndex afterItem, MenuID firstHierMenuID, OptionBits options, ItemCount *outHierMenuCount);
 extern OSStatus (UpdateStandardFontMenu)(MenuRef menu, ItemCount *outHierMenuCount);
 extern OSStatus (GetFontFamilyFromMenuSelection)(MenuRef menu, MenuItemIndex item, FMFontFamily *outFontFamily, FMFontStyle *outStyle);
@@ -135,13 +118,10 @@ extern AXUIElementRef (AXUIElementCreateWithHIObjectAndIdentifier)(HIObjectRef i
 extern HIObjectRef (AXUIElementGetHIObject)(AXUIElementRef inUIElement);
 extern void (AXUIElementGetIdentifier)(AXUIElementRef inUIElement, UInt64 *outIdentifier);
 extern void (AXNotificationHIObjectNotify)(CFStringRef inNotification, HIObjectRef inHIObject, UInt64 inIdentifier);
-extern CFStringRef (HICopyAccessibilityRoleDescription)(CFStringRef inRole, CFStringRef inSubrole);
-extern CFStringRef (HICopyAccessibilityActionDescription)(CFStringRef inAction);
 extern OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObject, UInt64 inIdentifier, CFStringRef inAttributeName, CFTypeRef inAttributeData);
 extern OSStatus (HIObjectOverrideAccessibilityContainment)(HIObjectRef inHIObject, AXUIElementRef inDesiredParent, AXUIElementRef inDesiredWindow, AXUIElementRef inDesiredTopLevelUIElement);
 extern OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box);
 extern OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData);
-extern DialogRef (NewFeaturesDialog)(void *inStorage, const Rect *inBoundsRect, ConstStr255Param inTitle, Boolean inIsVisible, SInt16 inProcID, WindowRef inBehind, Boolean inGoAwayFlag, SRefCon inRefCon, Handle inItemListHandle, UInt32 inFlags);
 extern TEHandle (GetDialogTextEditHandle)(DialogRef dialog);
 extern OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc);
 extern OSStatus (SendTextInputEvent)(EventRef inEvent);
@@ -197,7 +177,6 @@ extern void (DisposeControlUserPaneBackgroundUPP)(ControlUserPaneBackgroundUPP u
 extern void (InvokeControlUserPaneBackgroundUPP)(ControlRef control, ControlBackgroundPtr info, ControlUserPaneBackgroundUPP userUPP);
 extern OSStatus (AXUIElementGetDataBrowserItemInfo)(AXUIElementRef inElement, ControlRef inDataBrowser, UInt32 inDesiredInfoVersion, DataBrowserAccessibilityItemInfo *outInfo);
 extern AXUIElementRef (AXUIElementCreateWithDataBrowserAndItemInfo)(ControlRef inDataBrowser, const DataBrowserAccessibilityItemInfo *inInfo);
-extern MenuRef (HIMenuViewGetMenu)(HIViewRef inView);
 extern OSStatus (HIGrowBoxViewSetTransparent)(HIViewRef inGrowBoxView, Boolean inTransparent);
 extern Boolean (HIGrowBoxViewIsTransparent)(HIViewRef inGrowBoxView);
 extern OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement);
@@ -220,7 +199,6 @@ extern void (TypeSelectClear)(TypeSelectRecord *tsr);
 extern Boolean (TypeSelectNewKey)(const EventRecord *theEvent, TypeSelectRecord *tsr);
 extern short (TypeSelectFindItem)(const TypeSelectRecord *tsr, short listSize, TSCode selectMode, IndexToStringUPP getStringProc, void *yourDataPtr);
 extern short (TypeSelectCompare)(const TypeSelectRecord *tsr, ScriptCode testStringScript, StringPtr testStringPtr);
-extern HIObjectRef (HIApplicationGetCurrent)(void);
 extern OSStatus (SetApplicationDockTileImage)(CGImageRef inImage);
 extern OSStatus (OverlayApplicationDockTileImage)(CGImageRef inImage);
 extern OSStatus (RestoreApplicationDockTileImage)(void);
