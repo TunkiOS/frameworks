@@ -12,6 +12,11 @@ extension UIDropProposal {
         super.init()
     }
 
+    /// Raises: a proposal needs an operation.
+    @objc override init() {
+        refuseInit(Self.self, "Give it an operation with init(operation:).")
+    }
+
     /// The operation.
     @objc var operation: UIDropOperation { proposedOperation }
 
@@ -72,6 +77,11 @@ extension UICollectionViewDropProposal {
         super.init(operation: operation)
     }
 
+    /// Raises: a proposal needs an operation.
+    @objc override init() {
+        refuseInit(Self.self, "Give it an operation with init(operation:).")
+    }
+
     /// Where the drop goes.
     @objc var intent: UICollectionViewDropProposal.Intent { proposedIntent }
 }
@@ -89,6 +99,11 @@ extension UITableViewDropProposal {
     /// A proposal of an operation, with no intent yet.
     @objc(initWithDropOperation:) override init(operation: UIDropOperation) {
         super.init(operation: operation)
+    }
+
+    /// Raises: a proposal needs an operation.
+    @objc override init() {
+        refuseInit(Self.self, "Give it an operation with init(operation:).")
     }
 
     /// Where the drop goes.
@@ -162,6 +177,11 @@ extension UITextDropProposal {
     @objc(initWithDropOperation:) override init(operation: UIDropOperation) {
         super.init(operation: operation)
         isPrecise = true
+    }
+
+    /// Raises: a proposal needs an operation.
+    @objc override init() {
+        refuseInit(Self.self, "Give it an operation with init(operation:).")
     }
 
     /// Where the text goes; an insertion at first.
