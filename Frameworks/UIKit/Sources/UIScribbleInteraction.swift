@@ -10,6 +10,11 @@ extension UIScribbleInteraction {
         super.init()
     }
 
+    /// An interaction with no delegate.
+    @objc override init() {
+        super.init()
+    }
+
     /// The object asked about writing.
     @objc private(set) weak var delegate: (any UIScribbleInteractionDelegate)?
 
@@ -38,6 +43,11 @@ extension __UIIndirectScribbleInteraction {
     /// An interaction with the delegate.
     @objc(initWithDelegate:) init(delegate: any __UIIndirectScribbleInteractionDelegate) {
         self.delegate = delegate
+        super.init()
+    }
+
+    /// An interaction with no delegate.
+    @objc override init() {
         super.init()
     }
 
