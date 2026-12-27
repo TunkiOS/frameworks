@@ -1,6 +1,6 @@
 import CoreMIDIPrivate
 import Foundation
-import CTKP
+internal import CTKP
 
 /// The block types the framework calls.
 typealias ReadProcFunction = @convention(c) (UnsafePointer<MIDIPacketList>?, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> Void
