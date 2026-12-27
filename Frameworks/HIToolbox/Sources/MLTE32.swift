@@ -16,6 +16,12 @@ import HIToolboxHeaders
 
 private typealias Document = GraphiteText.TXNObject
 
+/// A file a text object's whole text is in.
+private enum TextSource {
+    case url(CFURL)
+    case file(FSSpec, type: UInt32, encoding: UInt32)
+}
+
 /// A text object's state beside its document.
 private final class TextFrame {
     let document: Document
@@ -49,8 +55,8 @@ private final class TextFrame {
     var eventTarget: OpaquePointer?
     var fontDefaults: [TXNMacOSPreferredFontDescription] = []
     let frameID: UInt32
-    /// The file the whole text last came from, which reverting reads again.
-    var source: CFURL?
+    /// The file the whole text last came from or was saved in, which reverting reads again.
+    var source: TextSource?
     var actionNames: (procedure: UnsafeRawPointer?, data: UnsafeRawPointer?)
     var menuSetup: (procedure: UnsafeRawPointer?, data: UnsafeRawPointer?)
     /// The view the object is in, if one made it.
@@ -457,18 +463,28 @@ public func txnCreateObject(_ box: UnsafePointer<HIRect>?, _ options: UInt32,
     return noError
 }
 
-/// TXNNewObject: an empty document in a window, in a frame or the
-/// window's port; reading a file into it isn't supported yet.
+/// TXNNewObject: a document in a window, in a frame or the window's port,
+/// with a text file's text and styles if one is given.
 @c(TXNNewObject)
 public func txnNewObject(_ file: UnsafePointer<FSSpec>?, _ window: WindowRef?, _ box: UnsafePointer<HIToolboxHeaders.Rect>?,
                          _ options: UInt32, _ frameType: UInt32, _ fileType: UInt32, _ encoding: UInt32,
                          _ output: UnsafeMutablePointer<HIToolboxHeaders.TXNObject?>?, _ frameID: UnsafeMutablePointer<UInt32>?,
                          _ refCon: UnsafeMutableRawPointer?) -> Int32 {
-    guard let output, file == nil else { return parameterError }
+    guard let output else { return parameterError }
     let made = makeFrame(box.map { GraphiteText.TXNLongRect(rect($0.pointee)) }, options: options, window: window)
     if let box { made.document.setRectBounds(view: rect(box.pointee), destination: nil) }
     made.refCon = UInt(bitPattern: refCon)
-    output.pointee = register(made)
+    let object = register(made)
+    if let file {
+        let status = read(object, file.pointee, type: fileType, encoding: encoding)
+        guard status == noError else {
+            txnDeleteObject(object)
+            return status
+        }
+        made.document.clearUndo()
+        made.document.clearChangeCount()
+    }
+    output.pointee = object
     frameID?.pointee = made.frameID
     return noError
 }
@@ -1018,7 +1034,7 @@ private func read(_ object: HIToolboxHeaders.TXNObject?, _ url: CFURL, _ start: 
     guard !bytes.starts(with: Array("{\\rtf".utf8)) else { return dataTypeNotAllowed }
     let isWhole = chosen == 0 ..< found.document.units.count
     let status = bytes.withUnsafeBytes { txnSetData(object, textData, $0.baseAddress, UInt($0.count), start, end) }
-    if status == noError, isWhole { found.source = url }
+    if status == noError, isWhole { found.source = .url(url) }
     return status
 }
 
@@ -1058,7 +1074,146 @@ public func txnRevert(_ object: HIToolboxHeaders.TXNObject?) -> Int32 {
     guard let found = frame(object) else { return parameterError }
     let end = UInt32(found.document.units.count)
     guard let source = found.source else { return txnSetData(object, textData, nil, 0, 0, end) }
-    return read(object, source, 0, end)
+    switch source {
+    case .url(let url): return read(object, url, 0, end)
+    case .file(let spec, let type, let encoding): return read(object, spec, type: type, encoding: encoding)
+    }
+}
+
+/// An open fork's bytes from its mark on, no more than some count; or the File Manager's error.
+private func contents(of reference: Int16, atMost limit: Int = .max) -> Result<[UInt8], FileFailure> {
+    var end = 0, mark = 0
+    var status = GetEOF(reference, &end)
+    if status == 0 { status = GetFPos(reference, &mark) }
+    guard status == 0 else { return .failure(FileFailure(status: status)) }
+    var count = min(max(end - mark, 0), limit)
+    var bytes = [UInt8](repeating: 0, count: count)
+    if count > 0 { status = FSRead(reference, &count, &bytes) }
+    guard status == 0 || status == endOfFile else { return .failure(FileFailure(status: status)) }
+    return .success(Array(bytes.prefix(count)))
+}
+
+private let endOfFile: Int16 = -39
+
+/// The File Manager's error.
+private struct FileFailure: Error { var status: Int16 }
+
+/// Work done with an open resource file as the current one.
+private func withResourceFile<T>(_ reference: Int16, _ work: () -> T) -> T {
+    let current = CurResFile()
+    UseResFile(reference)
+    defer { UseResFile(current) }
+    return work()
+}
+
+/// The styles a file of plain text keeps in its first 'styl' resource, given to the text. A file without them, or with a
+/// resource that can't be read, is in the object's own style.
+private func readStyles(_ found: TextFrame, _ spec: FSSpec) {
+    var spec = spec
+    let current = CurResFile()
+    // The program may have the file's resources open, just saved: then they stay open.
+    let wasOpen = FSpResourceFileAlreadyOpen(&spec, nil, nil)
+    let reference = FSpOpenResFile(&spec, 1)
+    guard reference != -1 else { return }
+    let bytes: [UInt8]? = withResourceFile(reference) {
+        guard let handle = Get1IndResource(StyleResource.type, 1), let start = handle.pointee else { return nil }
+        return Array(UnsafeRawBufferPointer(start: start, count: GetHandleSize(handle)))
+    }
+    if !wasOpen { CloseResFile(reference) }
+    UseResFile(current)
+    guard let runs = bytes.flatMap(StyleResource.runs(in:)) else { return }
+    let length = found.document.units.count
+    for (index, run) in runs.enumerated() where run.start < length {
+        let end = index + 1 < runs.count ? min(runs[index + 1].start, length) : length
+        _ = found.document.setStyle(run.style, mode: .all, range: run.start ..< end, action: .changeStyle)
+    }
+    found.document.clearUndo()
+    changed(found)
+}
+
+/// A whole file in place of the whole text, with the styles a plain one keeps.
+private func read(_ object: HIToolboxHeaders.TXNObject?, _ spec: FSSpec, type: UInt32, encoding: UInt32) -> Int32 {
+    guard let found = frame(object) else { return parameterError }
+    var spec = spec
+    var reference: Int16 = 0
+    let opened = FSpOpenDF(&spec, 1, &reference)
+    guard opened == 0 else { return Int32(opened) }
+    defer { FSClose(reference) }
+    let status = txnSetDataFromFile(object, reference, (TextFileForm(fileType: type, encoding: encoding)?.rawValue) ?? type,
+                                    wholeFile, 0, UInt32(found.document.units.count))
+    guard status == noError else { return status }
+    if type == textData { readStyles(found, spec) }
+    found.source = .file(spec, type: type, encoding: encoding)
+    return noError
+}
+
+/// kTXNEndOffset as a length: all that is left of the file.
+private let wholeFile = UInt(Document.endOffset)
+
+/// TXNSetDataFromFile: plain text from an open file's mark on, in place of a range.
+@c(TXNSetDataFromFile)
+public func txnSetDataFromFile(_ object: HIToolboxHeaders.TXNObject?, _ reference: Int16, _ type: UInt32, _ length: UInt,
+                               _ start: UInt32, _ end: UInt32) -> Int32 {
+    guard let found = frame(object), range(found, start, end) != nil else { return parameterError }
+    guard let form = TextFileForm(fileType: type, encoding: 0) else { return dataTypeNotAllowed }
+    switch contents(of: reference, atMost: length >= wholeFile ? .max : Int(length)) {
+    case .failure(let failure): return Int32(failure.status)
+    case .success(let bytes):
+        guard let text = form.text(of: bytes) else { return dataTypeNotAllowed }
+        return text.withUnsafeBytes { txnSetData(object, form.rawValue, $0.baseAddress, UInt($0.count), start, end) }
+    }
+}
+
+/// The styles of the whole text as an open resource file's 'styl' resource, in place of one it has.
+private func writeStyles(_ found: TextFrame, _ reference: Int16) -> Int32 {
+    let runs = found.document.runs(in: 0 ..< found.document.units.count)
+    let bytes = inPort(found) {
+        StyleResource.bytes(runs) { style in
+            let measured = metrics(style)
+            return (measured.height, measured.ascent)
+        }
+    }
+    guard let made = newHandle(bytes) else { return -108 }
+    return withResourceFile(reference) {
+        while let old = Get1IndResource(StyleResource.type, 1) {
+            RemoveResource(old)
+            guard ResError() == 0 else { break }
+            DisposeHandle(old)
+        }
+        AddResource(made, StyleResource.type, StyleResource.id, nil)
+        guard ResError() == 0 else {
+            let status = Int32(ResError())
+            DisposeHandle(made)
+            return status
+        }
+        UpdateResFile(reference)
+        let status = Int32(ResError())
+        ReleaseResource(made)
+        return status
+    }
+}
+
+/// TXNSave: the whole text at an open file's mark, with its styles in the file's resources if they are asked for as
+/// 'styl'. MLTE's own form isn't known, so it is refused before anything is written.
+@c(TXNSave)
+public func txnSave(_ object: HIToolboxHeaders.TXNObject?, _ type: UInt32, _ resourceType: UInt32, _ encoding: UInt32,
+                    _ file: UnsafePointer<FSSpec>?, _ dataReference: Int16, _ resourceReference: Int16) -> Int32 {
+    guard let found = frame(object) else { return parameterError }
+    guard let form = TextFileForm(fileType: type, encoding: encoding),
+          let bytes = found.document.data(in: 0 ..< found.document.units.count, type: form.rawValue)
+    else { return dataTypeNotAllowed }
+    var count = bytes.count
+    if count > 0 {
+        let status = FSWrite(dataReference, &count, bytes)
+        guard status == 0 else { return Int32(status) }
+    }
+    if type == textData, resourceType == StyleResource.type, resourceReference != -1 {
+        let status = writeStyles(found, resourceReference)
+        guard status == noError else { return status }
+    }
+    if let file { found.source = .file(file.pointee, type: type, encoding: encoding) }
+    found.document.clearChangeCount()
+    return noError
 }
 
 /// TXNEchoMode: a character drawn in place of each of the text's.
