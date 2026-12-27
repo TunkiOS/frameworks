@@ -151,6 +151,7 @@ extension UIButton {
         if coder.containsValue(forKey: "UIImageEdgeInsets") { buttonRecord.imageInsets = coder.decodeUIEdgeInsets(forKey: "UIImageEdgeInsets") }
         buttonRecord.adjustsWhenHighlighted = coder.decodeBool(forKey: "UIAdjustsImageWhenHighlighted")
         buttonRecord.adjustsWhenDisabled = coder.decodeBool(forKey: "UIAdjustsImageWhenDisabled")
+        buttonRecord.adjustsImageSize = coder.decodeBool(forKey: "UIAdjustsImageSizeForAccessibilityContentSizeCategory")
         buttonRecord.showsTouch = coder.decodeBool(forKey: "UIShowsTouchWhenHighlighted")
         buttonRecord.reversesShadow = coder.decodeBool(forKey: "UIReversesTitleShadowWhenHighlighted")
         buttonRecord.changesSelection = coder.decodeBool(forKey: "UIButtonChangesSelectionAsPrimaryAction")
@@ -191,6 +192,7 @@ extension UIButton {
         if !insetsEqual(buttonRecord.imageInsets, UIEdgeInsets()) { coder.encode(__NSStringFromUIEdgeInsets(buttonRecord.imageInsets), forKey: "UIImageEdgeInsets") }
         coder.encodeFlag(buttonRecord.adjustsWhenHighlighted, forKey: "UIAdjustsImageWhenHighlighted")
         coder.encodeFlag(buttonRecord.adjustsWhenDisabled, forKey: "UIAdjustsImageWhenDisabled")
+        coder.encodeFlag(buttonRecord.adjustsImageSize, forKey: "UIAdjustsImageSizeForAccessibilityContentSizeCategory")
         coder.encodeFlag(buttonRecord.showsTouch, forKey: "UIShowsTouchWhenHighlighted")
         coder.encodeFlag(buttonRecord.reversesShadow, forKey: "UIReversesTitleShadowWhenHighlighted")
         coder.encodeFlag(buttonRecord.changesSelection, forKey: "UIButtonChangesSelectionAsPrimaryAction")
@@ -559,6 +561,7 @@ extension UIImageView {
         animationRepeatCount = coder.decodeInteger(forKey: "UIAnimationRepeatCount")
         preferredSymbolConfiguration = coder.decoded("UIPreferredSymbolConfiguration")
         isHighlighted = coder.decodeBool(forKey: "UIHighlighted")
+        imageRecord.adjustsImageSize = coder.decodeBool(forKey: "UIAdjustsImageSizeForAccessibilityContentSizeCategory")
     }
 
     /// Writes the images, the animation and the symbol configuration.
@@ -571,5 +574,6 @@ extension UIImageView {
         if animationRepeatCount != 0 { coder.encode(animationRepeatCount, forKey: "UIAnimationRepeatCount") }
         coder.encodeIfPresent(preferredSymbolConfiguration, forKey: "UIPreferredSymbolConfiguration")
         coder.encodeFlag(isHighlighted, forKey: "UIHighlighted")
+        coder.encodeFlag(imageRecord.adjustsImageSize, forKey: "UIAdjustsImageSizeForAccessibilityContentSizeCategory")
     }
 }
