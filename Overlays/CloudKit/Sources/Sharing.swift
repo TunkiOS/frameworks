@@ -160,6 +160,10 @@ extension CKShare.Participant {
     /// Another name for `CKShare.ParticipantRole`.
     public typealias Role = CKShare.ParticipantRole
     /// Another name for `CKShare.ParticipantType`.
+    @available(macOS, introduced: 10.12, obsoleted: 26.0)
+    @available(iOS, introduced: 10.0, obsoleted: 26.0)
+    @available(tvOS, introduced: 10.0, obsoleted: 26.0)
+    @available(watchOS, introduced: 3.0, obsoleted: 26.0)
     public typealias ParticipantType = CKShare.ParticipantType
 }
 
@@ -185,6 +189,10 @@ public typealias CKShare_Participant_Permission = CKShare.ParticipantPermission
 /// The older, underscore-separated name for `CKShare.ParticipantRole`.
 public typealias CKShare_Participant_Role = CKShare.ParticipantRole
 /// The older, underscore-separated name for `CKShare.ParticipantType`.
+@available(macOS, introduced: 10.12, obsoleted: 26.0)
+@available(iOS, introduced: 10.0, obsoleted: 26.0)
+@available(tvOS, introduced: 10.0, obsoleted: 26.0)
+@available(watchOS, introduced: 3.0, obsoleted: 26.0)
 public typealias CKShare_Participant_ParticipantType = CKShare.ParticipantType
 
 /// The data a share is handed over as: its URL's text.
