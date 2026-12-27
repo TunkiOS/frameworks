@@ -18,13 +18,6 @@ extension UISegmentedControl {
         encodeSegmentedControl(to: coder)
     }
 
-    /// Makes a control with no segments, as high as a segmented control is.
-    /// QUIRK: a segmented control made with no items is 0 by 32 points; observed on Mac Catalyst 27.0, pinned by runSegmentedControlTests.
-    @objc override init() {
-        super.init(frame: CGRect(x: 0, y: 0, width: 0, height: SegmentGeometry.height))
-        isOpaque = false
-    }
-
     /// Makes a control with no segments at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
