@@ -140,7 +140,6 @@ OSStatus (GetTheme)(Collection ioCollection) { return unimplemented; }
 OSErr (GetTranslationExtensionName)(const FileTranslationSpec *translationMethod, Str31 extensionName) { return unimplemented; }
 MenuRef (GetWindowDockTileMenu)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
 CGrafPtr (GetWindowStructurePort)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
-OSStatus (GetWindowToolbar)(WindowRef inWindow, HIToolbarRef *outToolbar) { return unimplemented; }
 OSStatus (HIAboutBox)(CFDictionaryRef inOptions) { return unimplemented; }
 CGContextRef (HIApplicationCreateDockTileContext)(HISize *outContextSize) { HIToolboxPlaceholder(__func__); }
 HIObjectRef (HIApplicationGetCurrent)(void) { HIToolboxPlaceholder(__func__); }
@@ -187,45 +186,6 @@ OSStatus (HITextViewCopyBackgroundColor)(HIViewRef inTextView, CGColorRef *outCo
 OSStatus (HITextViewCreate)(const HIRect *inBoundsRect, OptionBits inOptions, TXNFrameOptions inTXNFrameOptions, HIViewRef *outTextView) { return unimplemented; }
 TXNObject (HITextViewGetTXNObject)(HIViewRef inTextView) { HIToolboxPlaceholder(__func__); }
 OSStatus (HITextViewSetBackgroundColor)(HIViewRef inTextView, CGColorRef inColor) { return unimplemented; }
-OSStatus (HIToolbarAppendItem)(HIToolbarRef inToolbar, HIToolbarItemRef inItem) { return unimplemented; }
-OSStatus (HIToolbarChangeAttributes)(HIToolbarRef inToolbar, OptionBits inAttrsToSet, OptionBits inAttrsToClear) { return unimplemented; }
-OSStatus (HIToolbarCopyIdentifier)(HIToolbarRef inToolbar, CFStringRef *outIdentifier) { return unimplemented; }
-OSStatus (HIToolbarCopyItems)(HIToolbarRef inToolbar, CFArrayRef *outItems) { return unimplemented; }
-OSStatus (HIToolbarCreate)(CFStringRef inIdentifier, OptionBits inAttributes, HIToolbarRef *outToolbar) { return unimplemented; }
-OSStatus (HIToolbarCreateItemWithIdentifier)(HIToolbarRef inToolbar, CFStringRef inIdentifier, CFTypeRef inConfigData, HIToolbarItemRef *outItem) { return unimplemented; }
-OSStatus (HIToolbarGetAttributes)(HIToolbarRef inToolbar, OptionBits *outAttributes) { return unimplemented; }
-HIObjectRef (HIToolbarGetDelegate)(HIToolbarRef inToolbar) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIToolbarGetDisplayMode)(HIToolbarRef inToolbar, HIToolbarDisplayMode *outDisplayMode) { return unimplemented; }
-OSStatus (HIToolbarGetDisplaySize)(HIToolbarRef inToolbar, HIToolbarDisplaySize *outSize) { return unimplemented; }
-OSStatus (HIToolbarGetSelectedItemInWindow)(HIToolbarRef inToolbar, WindowRef inWindow, HIToolbarItemRef *outItem) { return unimplemented; }
-OSStatus (HIToolbarInsertItemAtIndex)(HIToolbarRef inToolbar, HIToolbarItemRef inItem, CFIndex inIndex) { return unimplemented; }
-OSStatus (HIToolbarItemChangeAttributes)(HIToolbarItemRef inItem, OptionBits inAttrsToSet, OptionBits inAttrsToClear) { return unimplemented; }
-OSStatus (HIToolbarItemChangeAttributesInWindow)(HIToolbarItemRef inItem, WindowRef inWindow, OptionBits inAttrsToSet, OptionBits inAttrsToClear, OptionBits inAttrsToNoLongerOverride) { return unimplemented; }
-OSStatus (HIToolbarItemConfigDataChanged)(HIToolbarItemRef inItem) { return unimplemented; }
-OSStatus (HIToolbarItemCopyHelpText)(HIToolbarItemRef inItem, CFStringRef *outShortText, CFStringRef *outLongText) { return unimplemented; }
-OSStatus (HIToolbarItemCopyIconRef)(HIToolbarItemRef inItem, IconRef *outIcon) { return unimplemented; }
-OSStatus (HIToolbarItemCopyIdentifier)(HIToolbarItemRef inItem, CFStringRef *outIdentifier) { return unimplemented; }
-OSStatus (HIToolbarItemCopyImage)(HIToolbarItemRef inItem, CGImageRef *outImage) { return unimplemented; }
-OSStatus (HIToolbarItemCopyLabel)(HIToolbarItemRef inItem, CFStringRef *outLabel) { return unimplemented; }
-OSStatus (HIToolbarItemCopyMenu)(HIToolbarItemRef inItem, MenuRef *outMenu) { return unimplemented; }
-OSStatus (HIToolbarItemCreate)(CFStringRef inIdentifier, OptionBits inOptions, HIToolbarItemRef *outItem) { return unimplemented; }
-OSStatus (HIToolbarItemGetAttributes)(HIToolbarItemRef inItem, OptionBits *outAttributes) { return unimplemented; }
-OSStatus (HIToolbarItemGetAttributesInWindow)(HIToolbarItemRef inItem, WindowRef inWindow, OptionBits *outOverriddenAttributes, OptionBits *outCombinedAttributes) { return unimplemented; }
-OSStatus (HIToolbarItemGetCommandID)(HIToolbarItemRef inItem, MenuCommand *outCommandID) { return unimplemented; }
-HIToolbarRef (HIToolbarItemGetToolbar)(HIToolbarItemRef inItem) { HIToolboxPlaceholder(__func__); }
-Boolean (HIToolbarItemIsEnabled)(HIToolbarItemRef inItem) { HIToolboxPlaceholder(__func__); }
-OSStatus (HIToolbarItemSetCommandID)(HIToolbarItemRef inItem, MenuCommand inCommandID) { return unimplemented; }
-OSStatus (HIToolbarItemSetEnabled)(HIToolbarItemRef inItem, Boolean inEnabled) { return unimplemented; }
-OSStatus (HIToolbarItemSetHelpText)(HIToolbarItemRef inItem, CFStringRef inShortText, CFStringRef inLongText) { return unimplemented; }
-OSStatus (HIToolbarItemSetIconRef)(HIToolbarItemRef inItem, IconRef inIcon) { return unimplemented; }
-OSStatus (HIToolbarItemSetImage)(HIToolbarItemRef inItem, CGImageRef inImage) { return unimplemented; }
-OSStatus (HIToolbarItemSetLabel)(HIToolbarItemRef inItem, CFStringRef inLabel) { return unimplemented; }
-OSStatus (HIToolbarItemSetMenu)(HIToolbarItemRef inItem, MenuRef inMenu) { return unimplemented; }
-OSStatus (HIToolbarRemoveItemAtIndex)(HIToolbarRef inToolbar, CFIndex inIndex) { return unimplemented; }
-OSStatus (HIToolbarSetDelegate)(HIToolbarRef inToolbar, HIObjectRef inDelegate) { return unimplemented; }
-OSStatus (HIToolbarSetDisplayMode)(HIToolbarRef inToolbar, HIToolbarDisplayMode inDisplayMode) { return unimplemented; }
-OSStatus (HIToolbarSetDisplaySize)(HIToolbarRef inToolbar, HIToolbarDisplaySize inSize) { return unimplemented; }
-OSStatus (HIToolbarSetItemsWithIdentifiers)(HIToolbarRef inToolbar, CFArrayRef inArray) { return unimplemented; }
 OSStatus (HIViewCopyShape)(HIViewRef inView, HIViewPartCode inPart, HIShapeRef *outShape) { return unimplemented; }
 OSStatus (HIViewCreateOffscreenImage)(HIViewRef inView, OptionBits inOptions, HIRect *outFrame, CGImageRef *outImage) { return unimplemented; }
 OSStatus (HIViewDrawCGImage)(CGContextRef inContext, const HIRect *inBounds, CGImageRef inImage) { return unimplemented; }
@@ -255,7 +215,6 @@ OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, Dial
 Boolean (IsDataBrowserItemSelected)(ControlRef browser, DataBrowserItemID item) { HIToolboxPlaceholder(__func__); }
 Boolean (IsTSMTEDialog)(DialogRef dialog) { HIToolboxPlaceholder(__func__); }
 Boolean (IsWindowPathSelectEvent)(WindowRef window, EventRef inEvent) { HIToolboxPlaceholder(__func__); }
-Boolean (IsWindowToolbarVisible)(WindowRef inWindow) { HIToolboxPlaceholder(__func__); }
 OSStatus (IterateThemes)(ThemeIteratorUPP inProc, PRefCon inUserData) { return unimplemented; }
 void (KeyScript)(short code) { HIToolboxPlaceholder(__func__); }
 OSStatus (MoveDataBrowserSelectionAnchor)(ControlRef browser, DataBrowserSelectionAnchorDirection direction, Boolean extendSelection) { return unimplemented; }
@@ -334,8 +293,6 @@ void (SetTSMTEDialogTSMTERecHandle)(DialogRef dialog, TSMTERecHandle tsmteRecHan
 OSStatus (SetTheme)(Collection ioCollection) { return unimplemented; }
 OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement) { return unimplemented; }
 OSStatus (SetWindowDockTileMenu)(WindowRef inWindow, MenuRef inMenu) { return unimplemented; }
-OSStatus (SetWindowToolbar)(WindowRef inWindow, HIToolbarRef inToolbar) { return unimplemented; }
-OSStatus (ShowHideWindowToolbar)(WindowRef inWindow, Boolean inShow, Boolean inAnimate) { return unimplemented; }
 OSStatus (SortDataBrowserContainer)(ControlRef browser, DataBrowserItemID container, Boolean sortChildren) { return unimplemented; }
 OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collection) { return unimplemented; }
 Boolean (TXNCanRedoAction)(TXNObject iTXNObject, CFStringRef *oActionName) { HIToolboxPlaceholder(__func__); }
