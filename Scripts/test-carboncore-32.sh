@@ -15,9 +15,10 @@ esac
 out=${2:-$root/.build/hitoolbox-32-swift/$arch}
 sdks=${SWIFT_SDKS_PATH:-$HOME/.swiftpm/swift-sdks}
 sysroot=${SWIFT_SDK_SYSROOT:-$(find "$sdks" -maxdepth 3 -type d -name "sysroot-$arch" | head -1)}
+# The program's own functions are exported, for the components it registers from a file.
 # shellcheck disable=SC2086
 "${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}clang" -target "$triple" --sysroot="$sysroot" -fuse-ld=lld -std=gnu11 $flags \
-    "$root/Frameworks/CarbonCore/Tests/Load32.c" -o "$out/CarbonCoreLoad32" -ldl \
+    "$root/Frameworks/CarbonCore/Tests/Load32.c" -o "$out/CarbonCoreLoad32" -ldl -rdynamic \
     -Wl,-rpath,/usr/lib/swift/linux
 # The SDK's ppc libraries are built for the G4 (-mcpu=7400), with AltiVec.
 [ "$arch" != ppc ] || export QEMU_CPU="${QEMU_CPU:-7400}"
