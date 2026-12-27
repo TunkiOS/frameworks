@@ -29,8 +29,8 @@ and wasn't compared.
 
 - The effects and their properties (`GLKBaseEffect` and the others), and meshes from Model I/O (`GLKMesh` and its buffers): each
   method stops the program (`Sources/Placeholders.m`).
-- Inline functions, which compile into the program: programs that are built with these headers lack `GLKMatrix4Multiply`,
-  `GLKVector3Make` and the others.
+- Most inline functions, which compile into the program. The headers have `GLKVector2Make`, `GLKVector3Make`, `GLKVector4Make`,
+  `GLKMatrix3Make` and `GLKMatrix4Make`; programs that are built with them lack `GLKMatrix4Multiply` and the others.
 - Images of asset catalogs in other sizes, and compressed textures in PVR files.
 - Exports that no public header declares, and any Swift interface.
 
