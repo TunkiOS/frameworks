@@ -312,8 +312,33 @@ public func setWindowToolbar(_ window: OpaquePointer?, _ pointer: OpaquePointer?
     owner.toolbar = UInt(bitPattern: pointer)
     retain(owner.toolbar)
     release(old)
-    if pointer == nil { owner.isToolbarVisible = false }
+    if pointer != nil { setToolbarView(0, of: owner) }
+    if pointer == nil, owner.toolbarView == 0 { owner.isToolbarVisible = false }
     if owner.isToolbarVisible, let found = toolbar(pointer) { addDefaultItems(to: found) }
+    return noError
+}
+
+/// Gives a window a view for its toolbar's place, and releases the one it had.
+private func setToolbarView(_ view: UInt, of owner: WindowModel) {
+    guard view != owner.toolbarView else { return }
+    let old = owner.toolbarView
+    owner.toolbarView = view
+    release(old)
+}
+
+/// HIWindowSetToolbarView: the window takes over the caller's reference to
+/// the view, and gives up its HIToolbar.
+@c(HIWindowSetToolbarView)
+public func setWindowToolbarView(_ window: OpaquePointer?, _ view: OpaquePointer?) -> Int32 {
+    guard let owner = windowModel(window) else { return invalidWindow }
+    guard view == nil || controlModel(view) != nil else { return parameterError }
+    if view != nil, owner.toolbar != 0 {
+        let old = owner.toolbar
+        owner.toolbar = 0
+        release(old)
+    }
+    setToolbarView(UInt(bitPattern: view), of: owner)
+    if view == nil, owner.toolbar == 0 { owner.isToolbarVisible = false }
     return noError
 }
 
@@ -328,9 +353,10 @@ public func windowToolbar(_ window: OpaquePointer?, _ output: UnsafeMutablePoint
 @c(ShowHideWindowToolbar)
 public func showWindowToolbar(_ window: OpaquePointer?, _ shows: UInt8, _ animates: UInt8) -> Int32 {
     guard let owner = windowModel(window) else { return invalidWindow }
-    guard let found = registry.toolbar(at: owner.toolbar) else { return windowWrongState }
+    let found = registry.toolbar(at: owner.toolbar)
+    guard found != nil || owner.toolbarView != 0 else { return windowWrongState }
     owner.isToolbarVisible = shows != 0
-    if shows != 0 { addDefaultItems(to: found) }
+    if shows != 0, let found { addDefaultItems(to: found) }
     return noError
 }
 
