@@ -20,6 +20,11 @@ extension UITextInputStringTokenizer {
         tokenizer.input = textInput
     }
 
+    /// A tokenizer of no text, which finds nothing.
+    @objc override init() {
+        super.init()
+    }
+
     @objc(rangeEnclosingPosition:withGranularity:inDirection:)
     func rangeEnclosingPosition(_ position: UITextPosition, with granularity: UITextGranularity, inDirection direction: UITextDirection) -> UITextRange? {
         guard let (input, boundaries, offset) = context(position), let kind = TextGranularity(rawValue: granularity.rawValue),

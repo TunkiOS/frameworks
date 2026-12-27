@@ -114,7 +114,7 @@ final class MenuControllerDelegate: NSObject, UIEditMenuInteractionDelegate {
 
 @objc @implementation
 extension UIMenuItem {
-    @nonobjc final var itemTitle = ""
+    @nonobjc final var itemTitle: String?
     @nonobjc final var itemAction: Selector?
 
     @objc(initWithTitle:action:) init(title: String, action: Selector) {
@@ -123,7 +123,13 @@ extension UIMenuItem {
         super.init()
     }
 
-    @objc var title: String {
+    /// QUIRK: an item made without values has an empty title and the action `self`; observed on Mac Catalyst 27.0, pinned
+    /// by runMadeMenuTests.
+    @objc override convenience init() {
+        self.init(title: "", action: NSSelectorFromString("self"))
+    }
+
+    @objc var title: String! {
         get { itemTitle }
         set { itemTitle = newValue }
     }

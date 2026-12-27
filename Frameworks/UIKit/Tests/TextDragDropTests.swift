@@ -43,14 +43,34 @@ private final class Log: NSObject, UITextDragDelegate, UITextDropDelegate, UITex
 private final class Elsewhere: NSObject, UIDragInteractionDelegate {
     let items: [UIDragItem]
     let view = UIView(frame: CGRect(x: 0, y: 250, width: 300, height: 50))
-    init(_ objects: [any NSItemProviderWriting]) {
-        items = objects.map { UIDragItem(itemProvider: NSItemProvider(object: $0)) }
+    convenience init(_ objects: [any NSItemProviderWriting]) { self.init(items: objects.map { UIDragItem(itemProvider: NSItemProvider(object: $0)) }) }
+    init(items: [UIDragItem]) {
+        self.items = items
         super.init()
         let drag = UIDragInteraction(delegate: self)
         drag.isEnabled = true
         view.addInteraction(drag)
     }
     func dragInteraction(_ interaction: UIDragInteraction, itemsForBeginning session: any UIDragSession) -> [UIDragItem] { items }
+}
+
+/// Takes drops on a view of its own, and asks the session what it has.
+private final class Taker: NSObject, UIDropInteractionDelegate {
+    let view = UIView(frame: CGRect(x: 0, y: 120, width: 300, height: 60))
+    var lines: [String] = []
+    var loaded: [String]?
+    override init() {
+        super.init()
+        view.addInteraction(UIDropInteraction(delegate: self))
+    }
+    private func ask(_ session: any UIDragDropSession) -> String {
+        "\(session.items.count) \(session.canLoadObjects(ofClass: NSString.self)) \(session.hasItemsConforming(toTypeIdentifiers: ["public.text"]))"
+    }
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: any UIDropSession) -> UIDropProposal { UIDropProposal(operation: .copy) }
+    func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) {
+        lines = [ask(session)] + (session.localDragSession.map { [ask($0)] } ?? [])
+        _ = session.loadObjects(ofClass: NSString.self) { [weak self] in self?.loaded = $0.compactMap { ($0 as? NSString) as String? } }
+    }
 }
 
 private typealias Text = UIView & UITextInput & UITextDraggable & UITextDroppable
@@ -336,5 +356,25 @@ func runTextDropTests() {
     field.text = "one two"
     drop(["NEW\nLINE" as NSString], on: field, at: 3)
     check(field.text == "oneNEW LINE two" && log.lines.contains("propose 3 false 2 false") && log.lines.contains("should 3+0 'NEW LINE'"), "a field keeps to one line: \(field.text!) \(log.lines)")
+
+    // A drag of items without data, which init makes. The system's text raises for one, so this is this UIKit's own.
+    func empty() -> UIDragItem { plainlyMade(UIDragItem.self) }
+    func letters() -> UIDragItem { UIDragItem(itemProvider: NSItemProvider(object: "NEW" as NSString)) }
+    let taker = Taker()
+    window.addSubview(taker.view)
+    for (items, asked, loaded, result) in [([empty()], "1 false false", [], "one two"), ([empty(), letters()], "2 true true", ["NEW"], "oneNEW two"),
+                                           ([letters(), empty()], "2 true true", ["NEW"], "oneNEW two")] as [([UIDragItem], String, [String], String)] {
+        let source = Elsewhere(items: items)
+        window.addSubview(source.view)
+        let start = CGPoint(x: 150, y: 275)
+        drag(window, from: start, through: [CGPoint(x: 150, y: 260), CGPoint(x: 150, y: 150)])
+        check(taker.lines == [asked, asked] && taker.loaded == loaded, "a session with an item without data: \(taker.lines) \(String(describing: taker.loaded))")
+        taker.loaded = nil
+        field.text = "one two"
+        drag(window, from: start, through: [CGPoint(x: 150, y: 260), place(field, 3)])
+        settle(0.2)
+        check(field.text == result, "and dropped on a field: \(field.text!)")
+        source.view.removeFromSuperview()
+    }
     window.isHidden = true
 }

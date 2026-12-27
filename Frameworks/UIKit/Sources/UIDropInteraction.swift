@@ -10,6 +10,11 @@ extension UIDropInteraction {
         super.init()
     }
 
+    /// An interaction with no delegate, which takes no drop.
+    @objc override init() {
+        super.init()
+    }
+
     /// The object that handles the drops.
     @objc private(set) weak var delegate: (any UIDropInteractionDelegate)?
 

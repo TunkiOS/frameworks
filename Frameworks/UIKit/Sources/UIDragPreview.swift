@@ -23,14 +23,23 @@ extension UIDragPreview {
         self.init(view: view, parameters: UIDragPreviewParameters())
     }
 
+    /// A preview of nothing.
+    ///
+    /// QUIRK: it has neither a view nor parameters, though the properties are not declared nullable, and neither has its
+    /// copy; observed on Mac Catalyst 27.0, pinned by runMadeInteractionTests.
+    @objc override init() {
+        super.init()
+    }
+
     /// The view drawn.
-    @objc var view: UIView { previewRecord.view! }
+    @objc var view: UIView! { previewRecord.view }
     /// How the view is drawn.
-    @objc var parameters: UIDragPreviewParameters { previewRecord.parameters! }
+    @objc var parameters: UIDragPreviewParameters! { previewRecord.parameters }
 
     /// A new preview of the same view, with a copy of the parameters.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
-        UIDragPreview(view: view, parameters: parameters.copy() as! UIDragPreviewParameters)
+        guard let view = previewRecord.view, let parameters = previewRecord.parameters else { return (UIDragPreview.self as NSObject.Type).init() }
+        return UIDragPreview(view: view, parameters: parameters.copy() as! UIDragPreviewParameters)
     }
 }
 

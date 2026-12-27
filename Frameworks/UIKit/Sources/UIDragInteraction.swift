@@ -12,8 +12,16 @@ extension UIDragItem {
         super.init()
     }
 
+    /// An item with no data.
+    ///
+    /// QUIRK: its provider is nil, though the property is not declared so; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeInteractionTests.
+    @objc override init() {
+        super.init()
+    }
+
     /// Where the item's data comes from.
-    @objc var itemProvider: NSItemProvider { itemRecord.provider! }
+    @objc var itemProvider: NSItemProvider! { itemRecord.provider }
 
     /// An object for the dragging application's own use.
     @objc var localObject: Any? {
@@ -47,6 +55,12 @@ extension UIDragInteraction {
     /// An interaction whose delegate, not retained, gives the items.
     @objc(initWithDelegate:) init(delegate: any UIDragInteractionDelegate) {
         self.delegate = delegate
+        interactionRecord.enabled = UIDragInteraction.isEnabledByDefault
+        super.init()
+    }
+
+    /// An interaction with no delegate, which starts no drag.
+    @objc override init() {
         interactionRecord.enabled = UIDragInteraction.isEnabledByDefault
         super.init()
     }
@@ -288,11 +302,11 @@ final class DragSessionObject: NSObject, UIDragSession {
     }
 
     func hasItemsConforming(toTypeIdentifiers typeIdentifiers: [String]) -> Bool {
-        items.contains { item in typeIdentifiers.contains { item.itemProvider.hasItemConformingToTypeIdentifier($0) } }
+        items.contains { item in typeIdentifiers.contains { item.itemRecord.provider?.hasItemConformingToTypeIdentifier($0) == true } }
     }
 
     func canLoadObjects(ofClass aClass: any NSItemProviderReading.Type) -> Bool {
-        items.contains { $0.itemProvider.canLoadObject(ofClass: aClass) }
+        items.contains { $0.itemRecord.provider?.canLoadObject(ofClass: aClass) == true }
     }
 
     /// The first drop interaction, from the view under the drag up through
@@ -477,7 +491,7 @@ final class DropSessionObject: NSObject, UIDropSession {
     /// block gets them on the main queue, in the items' order, once all have
     /// loaded or failed.
     func loadObjects(ofClass aClass: any NSItemProviderReading.Type, completion: @escaping ([any NSItemProviderReading]) -> Void) -> Progress {
-        let providers = items.map(\.itemProvider).filter { $0.canLoadObject(ofClass: aClass) }
+        let providers = items.compactMap(\.itemRecord.provider).filter { $0.canLoadObject(ofClass: aClass) }
         let overall = Progress(totalUnitCount: Int64(providers.count))
         let results = LoadResults(count: providers.count)
         let group = DispatchGroup()

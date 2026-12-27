@@ -20,6 +20,13 @@ extension UITextInteraction {
         super.init()
     }
 
+    /// QUIRK: an interaction made without a mode has the mode -1, which is neither of the two; observed on Mac Catalyst
+    /// 27.0, pinned by runMadeInteractionTests. It selects text, and does not edit it.
+    @objc override init() {
+        mode = UITextInteractionMode(rawValue: -1)!
+        super.init()
+    }
+
     @objc var view: UIView? { hostView }
 
     @objc weak var delegate: (any UITextInteractionDelegate)? {
@@ -101,6 +108,18 @@ extension UITextSelectionDisplayInteraction {
         super.init()
     }
 
+    /// A display of no text input's selection.
+    ///
+    /// QUIRK: it is not activated, where one made with a text input is; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeInteractionTests.
+    @objc override init() {
+        active = false
+        cursor = UIStandardTextCursorView(frame: .zero)
+        highlight = SelectionHighlightView(frame: .zero)
+        handles = [SelectionHandleView(direction: .leading), SelectionHandleView(direction: .trailing)]
+        super.init()
+    }
+
     @objc var view: UIView? { hostView }
 
     @objc(isActivated) final func activatedGetter() -> Bool { active }
@@ -125,13 +144,24 @@ extension UITextSelectionDisplayInteraction {
         set { swap(highlight, for: newValue); highlight = newValue }
     }
 
+    /// QUIRK: any number of handles but two raises; observed on Mac Catalyst 27.0, pinned by runRefusedInitTests.
     @objc var handleViews: [UIView & UITextSelectionHandleView] {
         get { handles }
         set {
-            for handle in handles { handle.removeFromSuperview() }
-            handles = newValue
-            layoutManagedSubviews()
+            if newValue.count != 2 {
+                NSException(name: .internalInconsistencyException,
+                            reason: "A selection display has a leading and a trailing handle: set two handle views, not \(newValue.count).").raise()
+            }
+            showHandles(newValue)
         }
+    }
+
+    /// Puts other handles in place of the ones there are. A text shows none while a pointer selects in it, which a program
+    /// cannot ask for.
+    @nonobjc final func showHandles(_ views: [UIView & UITextSelectionHandleView]) {
+        for handle in handles { handle.removeFromSuperview() }
+        handles = views
+        layoutManagedSubviews()
     }
 
     /// Places the insertion point at the caret of an empty selection, and the highlight and handles over a
@@ -281,8 +311,8 @@ extension UITextLoupeSession {
 
 @objc @implementation
 extension UITextCursorDropPositionAnimator {
-    @nonobjc final let cursor: UIView & UITextCursorView
-    @nonobjc final let input: UIView & UITextInput
+    @nonobjc final let cursor: (UIView & UITextCursorView)?
+    @nonobjc final let input: (UIView & UITextInput)?
 
     @objc(initWithTextCursorView:textInput:) init(textCursorView cursorView: UIView & UITextCursorView, textInput: UIView & UITextInput) {
         cursor = cursorView
@@ -290,25 +320,35 @@ extension UITextCursorDropPositionAnimator {
         super.init()
     }
 
-    @objc var cursorView: UIView & UITextCursorView { cursor }
-    @objc var textInput: UIView & UITextInput { input }
+    /// An animator of no cursor, whose methods do nothing.
+    ///
+    /// QUIRK: its cursor view and text input are nil, though the properties are not declared so; observed on Mac Catalyst
+    /// 27.0, pinned by runMadeInteractionTests.
+    @objc override init() {
+        cursor = nil
+        input = nil
+        super.init()
+    }
+
+    @objc var cursorView: (UIView & UITextCursorView)! { cursor }
+    @objc var textInput: (UIView & UITextInput)! { input }
 
     /// QUIRK: outside a window the animator changes nothing and runs neither block; observed on Mac Catalyst 27.0,
     /// pinned by TextInputTests.
     @objc(setCursorVisible:animated:) func setCursorVisible(_ visible: Bool, animated: Bool) {
-        guard cursor.window != nil else { return }
+        guard let cursor, cursor.window != nil else { return }
         cursor.isHidden = !visible
     }
 
     /// Moves the cursor view to the position's caret, in the cursor view's superview.
     @objc(placeCursorAtPosition:animated:) func placeCursor(at position: UITextPosition, animated: Bool) {
-        guard cursor.window != nil else { return }
+        guard let cursor, let input, cursor.window != nil else { return }
         let caret = input.caretRect(for: position)
         cursor.frame = cursor.superview.map { input.convert(caret, to: $0) } ?? caret
     }
 
     @objc(animateAlongsideChanges:completion:) func animate(alongsideChanges animation: (() -> Void)?, completion: (() -> Void)?) {
-        guard cursor.window != nil else { return }
+        guard cursor?.window != nil else { return }
         animation?()
         completion?()
     }
@@ -320,6 +360,11 @@ extension UITextFormattingCoordinator {
     @nonobjc final var selected: [NSAttributedString.Key: Any] = [:]
 
     @objc(initWithWindowScene:) init(windowScene: UIWindowScene) {
+        super.init()
+    }
+
+    /// A coordinator for no scene.
+    @objc override init() {
         super.init()
     }
 
@@ -350,9 +395,20 @@ extension UIWritingToolsCoordinator {
     @nonobjc final var preferredOptions = UIWritingToolsResultOptions()
     @nonobjc final var listMarkers = false
 
-    @objc(initWithDelegate:) init(delegate: (any UIWritingToolsCoordinator.Delegate)?) {
-        toolsDelegate = delegate
+    /// A coordinator with no delegate.
+    @objc override init() {
         super.init()
+    }
+
+    @objc(initWithDelegate:) convenience init(delegate: (any UIWritingToolsCoordinator.Delegate)?) {
+        self.init()
+        toolsDelegate = delegate
+    }
+
+    /// The view, the delegate and the state, which is always None here.
+    @objc public override var description: String {
+        func address(_ object: AnyObject?) -> String { object.map { MenuLeaves.address($0) } ?? "0x0" }
+        return "<\(NSStringFromClass(type(of: self))): \(address(self))> view=\(address(hostView)) delegate=\(address(toolsDelegate)) state=None"
     }
 
     /// Writing Tools is not available here.
@@ -410,25 +466,43 @@ extension UIWritingToolsCoordinator {
 
 @available(iOS 18.2, macCatalyst 18.2, *)
 @objc @implementation extension UIWritingToolsCoordinator.Context {
-    @nonobjc final let text: NSAttributedString
+    @nonobjc final let text: NSAttributedString?
     @nonobjc final let span: NSRange
-    @nonobjc final let uuid = NSUUID()
+    @nonobjc final let uuid: NSUUID?
 
     @objc(initWithAttributedString:range:) init(attributedString: NSAttributedString, range: NSRange) {
-        text = attributedString.copy() as! NSAttributedString
+        text = (attributedString.copy() as! NSAttributedString)
         span = range
+        uuid = NSUUID()
         super.init()
     }
 
-    @objc var attributedString: NSAttributedString { text }
+    /// A context of no text.
+    ///
+    /// QUIRK: its text and identifier are nil, though the properties are not declared so, and both ranges {0, 0};
+    /// observed on Mac Catalyst 27.0, pinned by runMadeInteractionTests.
+    @objc override init() {
+        text = nil
+        span = NSRange(location: 0, length: 0)
+        uuid = nil
+        super.init()
+    }
+
+    /// The range, that no range is resolved, and the text.
+    @objc public override var description: String {
+        let start = "<\(NSStringFromClass(type(of: self))): \(MenuLeaves.address(self))> range={\(span.location),\(span.length)}"
+        return text.map { "\(start) no resolved range, text=\($0.string)" } ?? "\(start) text=(null)"
+    }
+
+    @objc var attributedString: NSAttributedString! { text }
 
     @objc var range: NSRange { span }
 
-    @objc var identifier: UUID { uuid as UUID }
+    @objc var identifier: UUID! { uuid as UUID? }
 
     /// QUIRK: with no Writing Tools session the resolved range is NSNotFound with length 0, whatever the range given;
     /// observed on Mac Catalyst 27.0, pinned by TextInputTests.
-    @objc var resolvedRange: NSRange { NSRange(location: NSNotFound, length: 0) }
+    @objc var resolvedRange: NSRange { NSRange(location: text == nil ? 0 : NSNotFound, length: 0) }
 }
 
 extension UIStandardTextCursorView: MadeBySuperview {}

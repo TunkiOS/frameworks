@@ -16,6 +16,14 @@ extension UIBandSelectionInteraction {
         super.init()
     }
 
+    /// An interaction that calls nothing.
+    ///
+    /// QUIRK: it is off until it is turned on; observed on Mac Catalyst 27.0, pinned by runMadeInteractionTests.
+    @objc override init() {
+        interactionEnabled = false
+        super.init()
+    }
+
     /// Whether bands can be drawn; turning it off ends a band.
     @objc(enabled) var isEnabled: Bool {
         @objc(isEnabled) get { interactionEnabled }

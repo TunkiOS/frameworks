@@ -17,6 +17,12 @@ extension UIDynamicAnimator {
         super.init()
     }
 
+    /// Makes an animator with no reference view, which moves items wherever
+    /// they are.
+    @objc override init() {
+        super.init()
+    }
+
     /// Makes an animator whose coordinate space is a layout's content.
     @objc(_compatInitWithLayout:) private init(layout: UICollectionViewLayout) {
         animatorRecord.layout = layout
@@ -81,6 +87,17 @@ extension UIDynamicAnimator {
 
     /// The delegate.
     @objc weak var delegate: (any UIDynamicAnimatorDelegate)?
+
+    /// QUIRK: whether the animator is still, its time, and the reference
+    /// view with its bounds; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeDynamicsTests.
+    @objc public override var description: String {
+        let view = animatorRecord.referenceView
+        let place = view.map { "<\(NSStringFromClass(type(of: $0))): \(MenuLeaves.address($0))> \(__NSStringFromCGRect($0.bounds))" }
+            ?? "<(null): 0x0> {{inf, inf}, {0, 0}}"
+        let seconds = String(format: "%f", animatorRecord.elapsed)
+        return "<\(NSStringFromClass(type(of: self))): \(MenuLeaves.address(self))>\(animatorRecord.running ? "" : " Stopped") (\(seconds)s) in \(place)"
+    }
 
     // MARK: Simulation
 

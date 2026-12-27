@@ -169,6 +169,11 @@ extension UIViewPropertyAnimator {
         super.init()
     }
 
+    /// An animator of the default duration and curve.
+    @objc override convenience init() {
+        self.init(duration: 0, timingParameters: UICubicTimingParameters())
+    }
+
     @objc(initWithDuration:curve:animations:)
     convenience init(duration: TimeInterval, curve: UIView.AnimationCurve, animations: (() -> Void)?) {
         self.init(duration: duration, timingParameters: UICubicTimingParameters(animationCurve: curve))
@@ -201,6 +206,14 @@ extension UIViewPropertyAnimator {
 
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any {
         UIViewPropertyAnimator(duration: durationValue, timingParameters: parameters ?? UICubicTimingParameters())
+    }
+
+    /// QUIRK: the state, and whether the animator runs, is reversed and may be interrupted, by words given only when they
+    /// are true; observed on Mac Catalyst 27.0, pinned by runMadeDynamicsTests.
+    @objc public override var description: String {
+        let state = stateValue == .active ? "active" : stateValue == .stopped ? "stopped" : "inactive"
+        let words = ["[\(state)]"] + [(runningFlag, "running"), (reversedFlag, "reversed"), (interruptibleFlag, "interruptible")].filter(\.0).map(\.1)
+        return "<\(NSStringFromClass(type(of: self)))(\(MenuLeaves.address(self))) \(words.joined(separator: " "))>"
     }
 
     @objc var timingParameters: (any UITimingCurveProvider)? { parameters }
@@ -290,6 +303,9 @@ extension UIViewPropertyAnimator {
     @objc(stopAnimation:) func stopAnimation(_ withoutFinishing: Bool) {
         guard stateValue == .active else { return }
         if runningFlag { pauseAnimation() }
+        // QUIRK: stopping turns a reversed animation forward again; observed on Mac Catalyst 27.0, pinned by
+        // runMadeDynamicsTests.
+        reversedFlag = false
         if withoutFinishing {
             stateValue = .inactive
             properties = []

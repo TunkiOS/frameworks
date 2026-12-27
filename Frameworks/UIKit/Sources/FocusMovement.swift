@@ -215,7 +215,7 @@ enum FocusMovement {
     }
 
     private static func context(from previous: (any UIFocusItem)?, to next: (any UIFocusItem)?, heading: UIFocusHeading) -> UIFocusUpdateContext {
-        let context = UIFocusUpdateContext()
+        let context = UIFocusUpdateContext.blank()
         context.previous = previous
         context.next = next
         context.heading = heading

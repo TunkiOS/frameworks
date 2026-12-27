@@ -39,10 +39,32 @@ extension UIFeedbackGenerator {
 
 @objc @implementation
 extension UIImpactFeedbackGenerator {
+    @nonobjc final let feedbackStyle: UIImpactFeedbackGenerator.FeedbackStyle
+
     /// Makes a generator of a style; with no haptic engine, the style
     /// changes nothing.
     @objc(initWithStyle:) init(style: UIImpactFeedbackGenerator.FeedbackStyle) {
+        feedbackStyle = style
         super.init()
+    }
+
+    /// Makes a generator of the light style.
+    @objc override init() {
+        feedbackStyle = .light
+        super.init()
+    }
+
+    /// QUIRK: the description names the light, medium and heavy styles, and
+    /// calls the soft and rigid ones unknown; observed on Mac Catalyst 27.0,
+    /// pinned by runMadeInteractionTests.
+    @objc public override var description: String {
+        let style = switch feedbackStyle {
+        case .light: "Light"
+        case .medium: "Medium"
+        case .heavy: "Heavy"
+        default: "Unknown"
+        }
+        return "<\(NSStringFromClass(type(of: self))): \(MenuLeaves.address(self)): style=\(style)>"
     }
 
     /// Plays nothing: there is no haptic engine.

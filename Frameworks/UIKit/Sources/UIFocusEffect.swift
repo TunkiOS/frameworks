@@ -8,6 +8,11 @@ extension UIFocusEffect {
         super.init()
     }
 
+    /// A plain effect.
+    @objc override init() {
+        super.init()
+    }
+
     /// A new plain effect.
     @objc class func effect() -> Self {
         // The halo class keeps storage of its own, so it is made as itself.
@@ -24,10 +29,20 @@ extension UIFocusEffect {
 @objc @implementation
 extension UIFocusHaloEffect {
     /// The outline and placement of the ring.
-    @nonobjc final var outline = HaloOutline.rect(.zero)
+    @nonobjc final var outline = HaloOutline.automatic
     @nonobjc final weak var container: UIView?
     @nonobjc final weak var reference: UIView?
     @nonobjc final var haloPosition = UIFocusHaloEffectPosition.automatic
+
+    /// A ring that follows the item's own outline.
+    @objc override init() {
+        super.init()
+    }
+
+    /// The same, for the factories to fill in.
+    @objc(initWithCompatTag:) override init(_compatTag tag: Int) {
+        super.init(_compatTag: tag)
+    }
 
     /// A ring around the rectangle.
     @objc(effectWithRect:) class func effect(rect: CGRect) -> Self {
@@ -81,6 +96,11 @@ extension UIFocusHaloEffect {
 
 /// The outline a halo follows.
 enum HaloOutline: Equatable {
+    /// The item's own.
+    ///
+    /// QUIRK: a halo made without an outline is not equal to one around an empty rectangle; observed on Mac Catalyst 27.0,
+    /// pinned by runMadePointerTests.
+    case automatic
     case rect(CGRect)
     case roundedRect(CGRect, CGFloat, String)
     case path(UIBezierPath)

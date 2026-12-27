@@ -14,6 +14,11 @@ extension UIDynamicItemBehavior {
         behaviorRecord.items = items
     }
 
+    /// Makes a behaviour with no items.
+    @objc override convenience init() {
+        self.init(items: [])
+    }
+
     /// Adds an item once.
     @objc(addItem:) func addItem(_ item: any UIDynamicItem) { addListedItem(item) }
     /// Takes an item out.
@@ -93,6 +98,12 @@ extension UIDynamicItemBehavior {
     @objc(angularVelocityForItem:) func angularVelocity(for item: any UIDynamicItem) -> CGFloat {
         guard let body = dynamicAnimator?.body(of: item), items.contains(where: { $0 === item }) else { return 0 }
         return CGFloat(body.spin)
+    }
+
+    /// QUIRK: the items follow the brackets; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeDynamicsTests.
+    @objc public override var description: String {
+        "\(namedAddress) \(itemsText)"
     }
 
     /// Gives a body this behaviour's properties.

@@ -75,6 +75,11 @@ extension UIPreviewInteraction {
         super.init()
     }
 
+    /// An interaction over no view.
+    @objc override init() {
+        super.init()
+    }
+
     /// The view whose touches are read.
     @objc weak var view: UIView? { viewValue }
 

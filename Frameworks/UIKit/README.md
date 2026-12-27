@@ -2201,6 +2201,47 @@ every collection's Swift traits, where the system keeps only the first's. A
 `UISymbolContentTransition` made in Objective-C, or copied, reads in Swift as
 the replace transition with default options.
 
+## Interactions, dynamics, menus and effects made with `init`
+
+A plain `init` makes the interactions, dynamic behaviors and animators, menus
+and their parts, pointer, hover and focus values, feedback generators, update
+links and Writing Tools objects that the system makes with one, in the state,
+and with the description, they have on Mac Catalyst 27.0
+(`runMadeInteractionTests`, `runMadeDynamicsTests`, `runMadeMenuTests`,
+`runMadePointerTests`). Where the system raises, an exception of the same name
+is raised (`runRefusedInitTests`): attachments, snaps, fields, targeted
+previews and their targets, drop proposals, focus systems and focus update
+contexts. The text formatting classes are copied and read back from archives
+under the system's keys (`runFormattingArchiveTests`).
+
+What differs from Mac Catalyst 27.0 on purpose:
+
+- An edit menu interaction made with `init` can be added to a view, where the
+  system raises, and shows no menu until it is asked to.
+- A large content viewer interaction has its exclusion recognizer before it is
+  in a view; the system's is nil until then.
+- An update link keeps `requiresContinuousUpdates`, which stops the program
+  on the system's Mac Catalyst, where the SDK leaves the class out.
+- A menu without an identifier is equal to itself; the system's is not, so an
+  array would not find it.
+- A formatting style with a font or a color is read back with its attributes;
+  the system's is read back with none. Styles without values are equal.
+- A drag interaction is on where `UIDragInteraction.isEnabledByDefault` is:
+  for every idiom but the phone's, which a program with no bundle has here and
+  not on the system.
+- `UIDynamicAnimator`'s `init` does not go through `init(referenceView:)`,
+  since a Swift subclass would be handed a view that is not there. The system
+  passes it nil.
+- A drag item without data dropped on text gives no text but that of its local
+  object, and is not taken alone, where the system raises
+  (`runTextPasteTests`).
+- A nil item given from Objective-C to a snap or an attachment, and nil
+  parameters given to a drag preview, are not refused, where the system
+  raises: the headers declare them never nil.
+- A font picker's configuration archives its faces, system font and traits in
+  a formatting configuration; its language test is lost, as the system's is,
+  and the languages it was made from are not written.
+
 ## Archives of controllers, bars and text
 
 `-initWithCoder:` and `-encodeWithCoder:` of `UIViewController`,
@@ -2393,7 +2434,7 @@ the SDK declares it:
   selectors, as the system's library does on Mac Catalyst 27.0
   (`Tests/TextFormattingAvailabilityTests.swift`).
 - `UITextFormattingViewControllerChangeValue` is hand-written now: it holds
-  its values, archives them and is its own copy. Nothing here makes one, since
+  its values, archives them and is copied to a new object. Nothing here makes one, since
   the panel's controls are not drawn.
 - The Swift `FormattingDescriptor` is converted from and to the Objective-C
   descriptor on every read and write of a panel's `formattingDescriptor`.

@@ -212,10 +212,14 @@ func runDocumentControllerTests() {
     try? FileManager.default.removeItem(at: directory)
 }
 
+/// A focus update context that belongs to no move of focus. A program cannot make one with `init`, which raises as the
+/// system's does, so this one is only allocated.
+private func focusContextWithoutMove() -> UIFocusUpdateContext { class_createInstance(UIFocusUpdateContext.self, 0) as! UIFocusUpdateContext }
+
 func runControllerServiceTests() {
     let controller = UIViewController()
     check(controller.preferredFocusEnvironments.isEmpty && controller.parentFocusEnvironment == nil && controller.focusGroupIdentifier == nil
-          && !controller.restoresFocusAfterTransition && controller.shouldUpdateFocus(in: UIFocusUpdateContext()),
+          && !controller.restoresFocusAfterTransition && controller.shouldUpdateFocus(in: focusContextWithoutMove()),
           "before its view loads a controller prefers nothing for focus")
     let parent = UIViewController()
     parent.addChild(controller)
@@ -254,7 +258,7 @@ func runControllerServiceTests() {
     }
 
     let presentation = UIPresentationController(presentedViewController: controller, presenting: nil)
-    check(presentation.preferredFocusEnvironments.first as AnyObject? === controller && presentation.shouldUpdateFocus(in: UIFocusUpdateContext()),
+    check(presentation.preferredFocusEnvironments.first as AnyObject? === controller && presentation.shouldUpdateFocus(in: focusContextWithoutMove()),
           "a presentation controller prefers what it presents")
 
     check(UISearchController(searchResultsController: nil).transitionDuration(using: nil) == 0, "the search controller's own transition takes no time")

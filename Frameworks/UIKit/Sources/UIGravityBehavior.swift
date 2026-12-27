@@ -12,6 +12,11 @@ extension UIGravityBehavior {
         behaviorRecord.items = items
     }
 
+    /// Makes a behaviour with no items.
+    @objc override convenience init() {
+        self.init(items: [])
+    }
+
     /// Adds an item once.
     @objc(addItem:) func addItem(_ item: any UIDynamicItem) { addListedItem(item) }
     /// Takes an item out.
@@ -40,6 +45,12 @@ extension UIGravityBehavior {
     /// Sets the vector from a direction and strength.
     @objc(setAngle:magnitude:) func setAngle(_ angle: CGFloat, magnitude: CGFloat) {
         gravityDirection = CGVector(dx: cos(angle) * magnitude, dy: sin(angle) * magnitude)
+    }
+
+    /// QUIRK: the vector and the items follow the brackets; observed on Mac Catalyst 27.0, pinned by
+    /// runMadeDynamicsTests.
+    @objc public override var description: String {
+        "\(namedAddress) {\(gravityRecord.direction.dx.shortText), \(gravityRecord.direction.dy.shortText)} \(itemsText)"
     }
 
     /// The pull for one step.

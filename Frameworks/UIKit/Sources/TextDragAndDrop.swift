@@ -230,7 +230,7 @@ extension TextDragController: UIDragInteractionDelegate {
 extension TextDragController: UIDropInteractionDelegate {
     /// Whether an item has text, or an address to write out.
     private func hasText(_ item: UIDragItem) -> Bool {
-        item.itemProvider.canLoadObject(ofClass: NSString.self) || item.itemProvider.canLoadObject(ofClass: NSURL.self)
+        item.itemRecord.provider.map { $0.canLoadObject(ofClass: NSString.self) || $0.canLoadObject(ofClass: NSURL.self) } ?? false
     }
 
     /// Whether the session drags this text's own selection.

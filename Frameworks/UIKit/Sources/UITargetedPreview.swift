@@ -90,6 +90,11 @@ extension UIPreviewTarget {
         self.init(container: container, center: center, transform: .identity)
     }
 
+    /// Raises: a target needs a container.
+    @objc override init() {
+        refuseInit(Self.self, "Give it a container in a window with init(container:center:).")
+    }
+
     /// The view the preview goes in.
     @objc var container: UIView { targetRecord.container! }
     /// Where the preview's center goes.
@@ -141,6 +146,11 @@ extension UITargetedPreview {
         let parameters = Self.makeParameters()
         parameters.backgroundColor = .clear
         self.init(view: view, parameters: parameters)
+    }
+
+    /// Raises: a preview needs a view.
+    @objc override init() {
+        refuseInit(Self.self, "Give it a view in a window with init(view:), or a view and a target.")
     }
 
     /// Where the preview is drawn.

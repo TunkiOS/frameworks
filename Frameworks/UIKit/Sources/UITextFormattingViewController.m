@@ -58,6 +58,16 @@ UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTex
 UITextFormattingViewControllerChangeType const UITextFormattingViewControllerTextAlignmentChangeType = @"UITextFormattingViewControllerTextAlignmentChange";
 UITextFormattingViewControllerChangeType const UITextFormattingViewControllerHighlightChangeType = @"UITextFormattingViewControllerHighlightChange";
 
+/// Whether two values are equal, or both missing.
+static BOOL UIKitCompatSame(id one, id other) { return one == other || [one isEqual:other]; }
+
+/// The objects of a class, or nil, an archive has under a key. Unlike decodeArrayOfObjectsOfClass:forKey:, this reads
+/// archives that do not require secure coding too.
+static NSArray *UIKitCompatDecodeArray(NSCoder *coder, Class type, NSString *key) {
+    NSArray *read = [coder decodeObjectOfClasses:[NSSet setWithObjects:NSArray.class, type, nil] forKey:key];
+    return [read isKindOfClass:NSArray.class] ? read : nil;
+}
+
 @implementation UITextFormattingViewControllerComponent
 
 - (instancetype)initWithComponentKey:(UITextFormattingViewControllerComponentKey)componentKey preferredSize:(UITextFormattingViewControllerComponentSize)preferredSize {
@@ -68,54 +78,79 @@ UITextFormattingViewControllerChangeType const UITextFormattingViewControllerHig
     return self;
 }
 
+// The archive keys of this class and those below are the system's, read from its archives on Mac Catalyst 27.0. What was
+// never given a value reads back as nil rather than failing the whole archive. Pinned by runFormattingArchiveTests.
 - (instancetype)initWithCoder:(NSCoder *)coder {
-    NSString *key = [coder decodeObjectOfClass:NSString.class forKey:@"componentKey"];
-    if (key == nil) return nil;
-    return [self initWithComponentKey:key preferredSize:[coder decodeIntegerForKey:@"preferredSize"]];
+    return [self initWithComponentKey:[coder decodeObjectOfClass:NSString.class forKey:@"_ComponentKey"] preferredSize:[coder decodeIntegerForKey:@"_PreferredSize"]];
 }
 
 - (void)encodeWithCoder:(NSCoder *)coder {
-    [coder encodeObject:_componentKey forKey:@"componentKey"];
-    [coder encodeInteger:_preferredSize forKey:@"preferredSize"];
+    [coder encodeObject:_componentKey forKey:@"_ComponentKey"];
+    [coder encodeInteger:_preferredSize forKey:@"_PreferredSize"];
 }
 
 + (BOOL)supportsSecureCoding { return YES; }
 
-- (id)copyWithZone:(NSZone *)zone { return self; }
+// QUIRK: copies of components, groups, styles and changes are other objects, though none can be changed; observed on Mac
+// Catalyst 27.0, pinned by runFormattingArchiveTests.
+- (id)copyWithZone:(NSZone *)zone {
+    return [[UITextFormattingViewControllerComponent alloc] initWithComponentKey:_componentKey preferredSize:_preferredSize];
+}
 
 - (BOOL)isEqual:(id)object {
     if (![object isKindOfClass:UITextFormattingViewControllerComponent.class]) return NO;
     UITextFormattingViewControllerComponent *other = object;
-    return [_componentKey isEqual:other.componentKey] && _preferredSize == other.preferredSize;
+    return UIKitCompatSame(_componentKey, other.componentKey) && _preferredSize == other.preferredSize;
 }
 
 - (NSUInteger)hash { return _componentKey.hash ^ (NSUInteger)_preferredSize; }
 
 @end
 
-@implementation UITextFormattingViewControllerComponentGroup
+@implementation UITextFormattingViewControllerComponentGroup {
+    /// Tells the group, and its copies and archives, from other groups; nil for one made with init.
+    NSString *_identifier;
+}
 
 - (instancetype)initWithComponents:(NSArray<UITextFormattingViewControllerComponent *> *)components {
-    if ((self = [super init])) _components = [components copy];
+    if ((self = [super init])) {
+        _components = [components copy];
+        _identifier = NSUUID.UUID.UUIDString;
+    }
     return self;
 }
 
 - (instancetype)initWithCoder:(NSCoder *)coder {
-    NSArray *components = [coder decodeArrayOfObjectsOfClass:UITextFormattingViewControllerComponent.class forKey:@"components"];
-    return [self initWithComponents:components ?: @[]];
+    if ((self = [super init])) {
+        _components = [UIKitCompatDecodeArray(coder, UITextFormattingViewControllerComponent.class, @"_Components") copy];
+        _identifier = [[coder decodeObjectOfClass:NSString.class forKey:@"_Identifier"] copy];
+    }
+    return self;
 }
 
-- (void)encodeWithCoder:(NSCoder *)coder { [coder encodeObject:_components forKey:@"components"]; }
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [coder encodeObject:_components forKey:@"_Components"];
+    [coder encodeObject:_identifier forKey:@"_Identifier"];
+}
 
 + (BOOL)supportsSecureCoding { return YES; }
 
-- (id)copyWithZone:(NSZone *)zone { return self; }
-
-- (BOOL)isEqual:(id)object {
-    return [object isKindOfClass:UITextFormattingViewControllerComponentGroup.class] && [_components isEqual:[object components]];
+- (id)copyWithZone:(NSZone *)zone {
+    UITextFormattingViewControllerComponentGroup *copy = [[UITextFormattingViewControllerComponentGroup alloc] init];
+    copy->_components = _components;
+    copy->_identifier = _identifier;
+    return copy;
 }
 
-- (NSUInteger)hash { return _components.hash; }
+// QUIRK: a group is equal to its copy, and not to another group of the same components; observed on Mac Catalyst 27.0,
+// pinned by runFormattingArchiveTests.
+- (BOOL)isEqual:(id)object {
+    if (object == self) return YES;
+    if (![object isKindOfClass:UITextFormattingViewControllerComponentGroup.class]) return NO;
+    return [_identifier isEqual:((UITextFormattingViewControllerComponentGroup *)object)->_identifier];
+}
+
+- (NSUInteger)hash { return _identifier.hash; }
 
 @end
 
@@ -131,55 +166,93 @@ UITextFormattingViewControllerChangeType const UITextFormattingViewControllerHig
 }
 
 - (instancetype)initWithCoder:(NSCoder *)coder {
-    NSString *key = [coder decodeObjectOfClass:NSString.class forKey:@"styleKey"];
-    NSString *title = [coder decodeObjectOfClass:NSString.class forKey:@"title"];
-    NSDictionary *attributes = [coder decodeObjectOfClasses:[NSSet setWithObjects:NSDictionary.class, NSString.class, NSNumber.class, UIFont.class, UIColor.class, NSParagraphStyle.class, NSShadow.class, nil] forKey:@"attributes"];
-    if (key == nil || title == nil) return nil;
-    return [self initWithStyleKey:key title:title attributes:attributes ?: @{}];
+    NSData *archived = [coder decodeObjectOfClass:NSData.class forKey:@"_AttributesData"];
+    NSDictionary *attributes = @{};
+    if (archived != nil) {
+        NSSet *classes = [NSSet setWithObjects:NSDictionary.class, NSString.class, NSNumber.class, UIFont.class, UIColor.class, NSParagraphStyle.class, NSShadow.class, nil];
+        attributes = [NSKeyedUnarchiver unarchivedObjectOfClasses:classes fromData:archived error:NULL] ?: @{};
+    }
+    return [self initWithStyleKey:[coder decodeObjectOfClass:NSString.class forKey:@"_StyleKey"] title:[coder decodeObjectOfClass:NSString.class forKey:@"_Title"] attributes:attributes];
 }
 
+// QUIRK: the attributes are an archive of their own; observed on Mac Catalyst 27.0, pinned by runFormattingArchiveTests.
+// There a style with a font or a color is read back without any attribute; here they are read back.
+
 - (void)encodeWithCoder:(NSCoder *)coder {
-    [coder encodeObject:_styleKey forKey:@"styleKey"];
-    [coder encodeObject:_title forKey:@"title"];
-    [coder encodeObject:_attributes forKey:@"attributes"];
+    [coder encodeObject:_styleKey forKey:@"_StyleKey"];
+    [coder encodeObject:_title forKey:@"_Title"];
+    if (_attributes != nil) [coder encodeObject:[NSKeyedArchiver archivedDataWithRootObject:_attributes requiringSecureCoding:NO error:NULL] forKey:@"_AttributesData"];
 }
 
 + (BOOL)supportsSecureCoding { return YES; }
 
-- (id)copyWithZone:(NSZone *)zone { return self; }
+- (id)copyWithZone:(NSZone *)zone {
+    return [[UITextFormattingViewControllerFormattingStyle alloc] initWithStyleKey:_styleKey title:_title attributes:_attributes];
+}
 
 - (BOOL)isEqual:(id)object {
     if (![object isKindOfClass:UITextFormattingViewControllerFormattingStyle.class]) return NO;
     UITextFormattingViewControllerFormattingStyle *other = object;
-    return [_styleKey isEqual:other.styleKey] && [_title isEqual:other.title] && [_attributes isEqual:other.attributes];
+    return UIKitCompatSame(_styleKey, other.styleKey) && UIKitCompatSame(_title, other.title) && UIKitCompatSame(_attributes, other.attributes);
 }
 
 - (NSUInteger)hash { return _styleKey.hash; }
 
 @end
 
-/// A component of a key at the automatic size. Unavailable where its class is.
+/// A group of components, given as their keys and sizes in turn. Unavailable where its class is.
 API_UNAVAILABLE(macCatalyst)
-static UITextFormattingViewControllerComponent *UIKitCompatComponent(UITextFormattingViewControllerComponentKey key) {
-    return [[UITextFormattingViewControllerComponent alloc] initWithComponentKey:key preferredSize:UITextFormattingViewControllerComponentSizeAutomatic];
-}
-
-/// A group of components of keys. Unavailable where its class is.
-API_UNAVAILABLE(macCatalyst)
-static UITextFormattingViewControllerComponentGroup *UIKitCompatGroup(NSArray<NSString *> *keys) {
+static UITextFormattingViewControllerComponentGroup *UIKitCompatGroup(NSArray *keysAndSizes) {
     NSMutableArray *components = [NSMutableArray array];
-    for (NSString *key in keys) [components addObject:UIKitCompatComponent(key)];
+    for (NSUInteger i = 0; i + 1 < keysAndSizes.count; i += 2) {
+        [components addObject:[[UITextFormattingViewControllerComponent alloc] initWithComponentKey:keysAndSizes[i] preferredSize:[keysAndSizes[i + 1] integerValue]]];
+    }
     return [[UITextFormattingViewControllerComponentGroup alloc] initWithComponents:components];
 }
 
+/// A font picker's configuration, in the archive of a formatting configuration.
+///
+/// QUIRK: it can be archived, though its header does not say so, and loses its language test; observed on Mac Catalyst
+/// 27.0, whose keys these are, and pinned by runFormattingArchiveTests.
+@interface UIFontPickerViewControllerConfiguration (UIKitCompatCoding) <NSSecureCoding>
+@end
+
+@implementation UIFontPickerViewControllerConfiguration (UIKitCompatCoding)
+
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    if ((self = [self init])) {
+        self.includeFaces = [coder decodeBoolForKey:@"IncludesFaces"];
+        self.displayUsingSystemFont = [coder decodeBoolForKey:@"DisplaySystemFont"];
+        self.filteredTraits = (UIFontDescriptorSymbolicTraits)[coder decodeIntegerForKey:@"FilteredTraits"];
+    }
+    return self;
+}
+
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [coder encodeBool:self.includeFaces forKey:@"IncludesFaces"];
+    [coder encodeBool:self.displayUsingSystemFont forKey:@"DisplaySystemFont"];
+    [coder encodeInteger:self.filteredTraits forKey:@"FilteredTraits"];
+}
+
++ (BOOL)supportsSecureCoding { return YES; }
+
+@end
+
 @implementation UITextFormattingViewControllerConfiguration
 
+// QUIRK: the components, their sizes and their order were observed on Mac Catalyst 27.0, pinned by runFormattingArchiveTests.
 - (instancetype)init {
     return [self initWithGroups:@[
-        UIKitCompatGroup(@[ UITextFormattingViewControllerFormattingStylesComponentKey ]),
-        UIKitCompatGroup(@[ UITextFormattingViewControllerFontAttributesComponentKey ]),
-        UIKitCompatGroup(@[ UITextFormattingViewControllerFontPickerComponentKey, UITextFormattingViewControllerFontPointSizeComponentKey, UITextFormattingViewControllerTextColorComponentKey ]),
-        UIKitCompatGroup(@[ UITextFormattingViewControllerTextAlignmentAndJustificationComponentKey, UITextFormattingViewControllerListStylesComponentKey ]),
+        UIKitCompatGroup(@[ UITextFormattingViewControllerFormattingStylesComponentKey, @(UITextFormattingViewControllerComponentSizeExtraLarge) ]),
+        UIKitCompatGroup(@[
+            UITextFormattingViewControllerFontAttributesComponentKey, @(UITextFormattingViewControllerComponentSizeExtraLarge),
+            UITextFormattingViewControllerTextColorComponentKey, @(UITextFormattingViewControllerComponentSizeMini),
+            UITextFormattingViewControllerFontPickerComponentKey, @(UITextFormattingViewControllerComponentSizeRegular),
+            UITextFormattingViewControllerFontSizeComponentKey, @(UITextFormattingViewControllerComponentSizeSmall),
+            UITextFormattingViewControllerHighlightComponentKey, @(UITextFormattingViewControllerComponentSizeMini),
+            UITextFormattingViewControllerTextAlignmentComponentKey, @(UITextFormattingViewControllerComponentSizeRegular),
+            UITextFormattingViewControllerListStylesComponentKey, @(UITextFormattingViewControllerComponentSizeRegular),
+        ]),
     ]];
 }
 
@@ -189,15 +262,17 @@ static UITextFormattingViewControllerComponentGroup *UIKitCompatGroup(NSArray<NS
 }
 
 - (instancetype)initWithCoder:(NSCoder *)coder {
-    NSArray *groups = [coder decodeArrayOfObjectsOfClass:UITextFormattingViewControllerComponentGroup.class forKey:@"groups"];
+    NSArray *groups = UIKitCompatDecodeArray(coder, UITextFormattingViewControllerComponentGroup.class, @"_Groups");
     if (!(self = [self initWithGroups:groups ?: @[]])) return nil;
-    _formattingStyles = [coder decodeArrayOfObjectsOfClass:UITextFormattingViewControllerFormattingStyle.class forKey:@"formattingStyles"];
+    _formattingStyles = [UIKitCompatDecodeArray(coder, UITextFormattingViewControllerFormattingStyle.class, @"_FormattingStyles") copy];
+    _fontPickerConfiguration = [[coder decodeObjectOfClass:UIFontPickerViewControllerConfiguration.class forKey:@"_FontPickerConfiguration"] copy];
     return self;
 }
 
 - (void)encodeWithCoder:(NSCoder *)coder {
-    [coder encodeObject:_groups forKey:@"groups"];
-    [coder encodeObject:_formattingStyles forKey:@"formattingStyles"];
+    [coder encodeObject:_groups forKey:@"_Groups"];
+    [coder encodeObject:_formattingStyles forKey:@"_FormattingStyles"];
+    [coder encodeObject:_fontPickerConfiguration forKey:@"_FontPickerConfiguration"];
 }
 
 + (BOOL)supportsSecureCoding { return YES; }
@@ -226,34 +301,43 @@ static NSString *UIKitCompatAlignmentKey(NSTextAlignment alignment) {
 @implementation UITextFormattingViewControllerChangeValue
 
 - (instancetype)initWithCoder:(NSCoder *)coder {
-    NSString *type = [coder decodeObjectOfClass:NSString.class forKey:@"changeType"];
-    if (type == nil || !(self = [super init])) return nil;
-    _changeType = [type copy];
-    _formattingStyleKey = [[coder decodeObjectOfClass:NSString.class forKey:@"formattingStyleKey"] copy];
-    _font = [coder decodeObjectOfClass:UIFont.class forKey:@"font"];
-    _color = [coder decodeObjectOfClass:UIColor.class forKey:@"color"];
-    _numberValue = [coder decodeObjectOfClass:NSNumber.class forKey:@"numberValue"];
-    _textList = [[coder decodeObjectOfClass:NSString.class forKey:@"textList"] copy];
-    _textAlignment = [coder decodeIntegerForKey:@"textAlignment"];
-    _highlight = [[coder decodeObjectOfClass:NSString.class forKey:@"highlight"] copy];
+    if (!(self = [super init])) return nil;
+    _changeType = [[coder decodeObjectOfClass:NSString.class forKey:@"_ChangeType"] copy];
+    _formattingStyleKey = [[coder decodeObjectOfClass:NSString.class forKey:@"_FormattingStyleKey"] copy];
+    _font = [coder decodeObjectOfClass:UIFont.class forKey:@"_Font"];
+    _color = [coder decodeObjectOfClass:UIColor.class forKey:@"_Color"];
+    _numberValue = [coder decodeObjectOfClass:NSNumber.class forKey:@"_NumberValue"];
+    _textList = [[coder decodeObjectOfClass:NSString.class forKey:@"_TextList"] copy];
+    _textAlignment = [coder decodeIntegerForKey:@"_TextAlignment"];
+    _highlight = [[coder decodeObjectOfClass:NSString.class forKey:@"_Highlight"] copy];
     return self;
 }
 
 - (void)encodeWithCoder:(NSCoder *)coder {
-    [coder encodeObject:_changeType forKey:@"changeType"];
-    [coder encodeObject:_formattingStyleKey forKey:@"formattingStyleKey"];
-    [coder encodeObject:_font forKey:@"font"];
-    [coder encodeObject:_color forKey:@"color"];
-    [coder encodeObject:_numberValue forKey:@"numberValue"];
-    [coder encodeObject:_textList forKey:@"textList"];
-    [coder encodeInteger:_textAlignment forKey:@"textAlignment"];
-    [coder encodeObject:_highlight forKey:@"highlight"];
+    [coder encodeObject:_changeType forKey:@"_ChangeType"];
+    [coder encodeObject:_formattingStyleKey forKey:@"_FormattingStyleKey"];
+    [coder encodeObject:_font forKey:@"_Font"];
+    [coder encodeObject:_color forKey:@"_Color"];
+    [coder encodeObject:_numberValue forKey:@"_NumberValue"];
+    [coder encodeObject:_textList forKey:@"_TextList"];
+    [coder encodeInteger:_textAlignment forKey:@"_TextAlignment"];
+    [coder encodeObject:_highlight forKey:@"_Highlight"];
 }
 
 + (BOOL)supportsSecureCoding { return YES; }
 
-// A change has no setters, so a copy is the change itself.
-- (id)copyWithZone:(NSZone *)zone { return self; }
+- (id)copyWithZone:(NSZone *)zone {
+    UITextFormattingViewControllerChangeValue *copy = [[UITextFormattingViewControllerChangeValue alloc] init];
+    copy->_changeType = _changeType;
+    copy->_formattingStyleKey = _formattingStyleKey;
+    copy->_font = _font;
+    copy->_color = _color;
+    copy->_numberValue = _numberValue;
+    copy->_textList = _textList;
+    copy->_textAlignment = _textAlignment;
+    copy->_highlight = _highlight;
+    return copy;
+}
 
 @end
 
@@ -302,29 +386,29 @@ static NSString *UIKitCompatAlignmentKey(NSTextAlignment alignment) {
 
 - (instancetype)initWithCoder:(NSCoder *)coder {
     if (!(self = [self init])) return nil;
-    _fonts = [coder decodeArrayOfObjectsOfClass:UIFont.class forKey:@"fonts"];
-    _textColors = [coder decodeArrayOfObjectsOfClass:UIColor.class forKey:@"textColors"];
-    _lineHeight = [coder decodeDoubleForKey:@"lineHeight"];
-    _underlinePresent = [coder decodeBoolForKey:@"underlinePresent"];
-    _strikethroughPresent = [coder decodeBoolForKey:@"strikethroughPresent"];
+    _fonts = UIKitCompatDecodeArray(coder, UIFont.class, @"_Fonts");
+    _textColors = UIKitCompatDecodeArray(coder, UIColor.class, @"_TextColors");
+    _lineHeight = [coder decodeDoubleForKey:@"_LineHeight"];
+    _underlinePresent = [coder decodeBoolForKey:@"_UnderlinePresent"];
+    _strikethroughPresent = [coder decodeBoolForKey:@"_StrikethroughPresent"];
     NSSet *strings = [NSSet setWithObjects:NSSet.class, NSString.class, nil];
-    _textAlignments = [coder decodeObjectOfClasses:strings forKey:@"textAlignments"] ?: [NSSet set];
-    _textLists = [coder decodeObjectOfClasses:strings forKey:@"textLists"] ?: [NSSet set];
-    _highlights = [coder decodeObjectOfClasses:strings forKey:@"highlights"] ?: [NSSet set];
-    _formattingStyleKey = [coder decodeObjectOfClass:NSString.class forKey:@"formattingStyleKey"];
+    _textAlignments = [coder decodeObjectOfClasses:strings forKey:@"_TextAlignments"] ?: [NSSet set];
+    _textLists = [coder decodeObjectOfClasses:strings forKey:@"_TextLists"] ?: [NSSet set];
+    _highlights = [coder decodeObjectOfClasses:strings forKey:@"_Highlights"] ?: [NSSet set];
+    _formattingStyleKey = [coder decodeObjectOfClass:NSString.class forKey:@"_FormattingStyleKey"];
     return self;
 }
 
 - (void)encodeWithCoder:(NSCoder *)coder {
-    [coder encodeObject:_fonts forKey:@"fonts"];
-    [coder encodeObject:_textColors forKey:@"textColors"];
-    [coder encodeDouble:_lineHeight forKey:@"lineHeight"];
-    [coder encodeBool:_underlinePresent forKey:@"underlinePresent"];
-    [coder encodeBool:_strikethroughPresent forKey:@"strikethroughPresent"];
-    [coder encodeObject:_textAlignments forKey:@"textAlignments"];
-    [coder encodeObject:_textLists forKey:@"textLists"];
-    [coder encodeObject:_highlights forKey:@"highlights"];
-    [coder encodeObject:_formattingStyleKey forKey:@"formattingStyleKey"];
+    [coder encodeObject:_fonts forKey:@"_Fonts"];
+    [coder encodeObject:_textColors forKey:@"_TextColors"];
+    [coder encodeDouble:_lineHeight forKey:@"_LineHeight"];
+    [coder encodeBool:_underlinePresent forKey:@"_UnderlinePresent"];
+    [coder encodeBool:_strikethroughPresent forKey:@"_StrikethroughPresent"];
+    [coder encodeObject:_textAlignments forKey:@"_TextAlignments"];
+    [coder encodeObject:_textLists forKey:@"_TextLists"];
+    [coder encodeObject:_highlights forKey:@"_Highlights"];
+    [coder encodeObject:_formattingStyleKey forKey:@"_FormattingStyleKey"];
 }
 
 + (BOOL)supportsSecureCoding { return YES; }

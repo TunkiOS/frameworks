@@ -17,6 +17,12 @@ extension UIUpdateActionPhase {
         super.init()
     }
 
+    /// A phase that is none of an update's: a link never runs what is added to it.
+    @objc override init() {
+        phaseOrder = UpdatePhases.none
+        super.init()
+    }
+
     /// The phase at a place in the order, made once.
     @nonobjc final class func phase(_ order: Int) -> UIUpdateActionPhase {
         if let made = UpdatePhases.made[order] { return made }
@@ -57,6 +63,8 @@ enum UpdatePhases {
     static var made: [Int: UIUpdateActionPhase] = [:]
     /// The places of the low-latency phases, which are skipped.
     static let lowLatency = 7...10
+    /// The place of a phase made with `init`, before every other.
+    nonisolated static let none = -1
 }
 
 @objc @implementation
@@ -66,6 +74,12 @@ extension UIUpdateInfo {
     /// Information for one update.
     @objc(_compatInitWithModelTime:frameDuration:immediate:) private init(modelTime: TimeInterval, frameDuration: TimeInterval, immediate: Bool) {
         timing = UpdateTiming(modelTime: modelTime, frameDuration: frameDuration, immediate: immediate)
+        super.init()
+    }
+
+    /// Information for no update: every time is zero.
+    @objc override init() {
+        timing = UpdateTiming(modelTime: 0, frameDuration: 0, immediate: false)
         super.init()
     }
 
@@ -119,6 +133,11 @@ extension UIUpdateLink {
     @objc(_compatInitWithView:windowScene:) private init(view: UIView?, windowScene: UIWindowScene?) {
         linkRecord.view = view
         linkRecord.scene = windowScene
+        super.init()
+    }
+
+    /// A disabled link for no view, which runs nothing when enabled.
+    @objc override init() {
         super.init()
     }
 
@@ -199,7 +218,7 @@ extension UIUpdateLink {
             UpdateLinks.running.removeAll { $0 === self }
         }
         let ordered = linkRecord.actions.enumerated().sorted { ($0.element.0, $0.offset) < ($1.element.0, $1.offset) }
-        for (_, action) in ordered where !UpdatePhases.lowLatency.contains(action.0) {
+        for (_, action) in ordered where action.0 != UpdatePhases.none && !UpdatePhases.lowLatency.contains(action.0) {
             switch action.1 {
             case .block(let handler): handler(self, info)
             case .message(let target, let selector): _ = target.perform(selector, with: self, with: info)

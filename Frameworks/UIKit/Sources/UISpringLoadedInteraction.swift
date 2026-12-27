@@ -22,10 +22,18 @@ extension UISpringLoadedInteraction {
         self.init(interactionBehavior: nil, interactionEffect: nil, activationHandler: handler)
     }
 
+    /// An interaction that is never activated.
+    ///
+    /// QUIRK: it has neither a behavior nor an effect, though the properties are not declared nullable; observed on Mac
+    /// Catalyst 27.0, pinned by runMadeInteractionTests.
+    @objc override init() {
+        super.init()
+    }
+
     /// Decides whether the interaction may go on.
-    @objc var interactionBehavior: any UISpringLoadedInteractionBehavior { interactionRecord.behavior! }
+    @objc var interactionBehavior: (any UISpringLoadedInteractionBehavior)! { interactionRecord.behavior }
     /// Shows the interaction's state.
-    @objc var interactionEffect: any UISpringLoadedInteractionEffect { interactionRecord.effect! }
+    @objc var interactionEffect: (any UISpringLoadedInteractionEffect)! { interactionRecord.effect }
 
     /// The view the interaction is in.
     @objc var view: UIView? { interactionRecord.view }
@@ -43,11 +51,11 @@ extension UISpringLoadedInteraction {
     /// Follows the drag: the behavior may stop it, the effect hears each
     /// change of state, and the handler runs once on activation.
     @objc(_compatDragAtLocation:time:) func _compatDrag(atLocation location: CGPoint, time: TimeInterval) {
-        guard let view = interactionRecord.view else { return }
+        guard let view = interactionRecord.view, let behavior = interactionRecord.behavior else { return }
         let context = interactionRecord.context ?? SpringLoadedContext(view: view)
         interactionRecord.context = context
         context.location = location
-        guard interactionBehavior.shouldAllow(self, with: context) else {
+        guard behavior.shouldAllow(self, with: context) else {
             _compatDragEnded()
             return
         }
@@ -55,10 +63,10 @@ extension UISpringLoadedInteraction {
         let after = interactionRecord.timer.drag(at: (Double(location.x), Double(location.y)), time: time)
         guard after != before else { return }
         context.state = UISpringLoadedInteractionEffectState(rawValue: after.rawValue) ?? .inactive
-        interactionEffect.interaction(self, didChangeWith: context)
+        interactionRecord.effect?.interaction(self, didChangeWith: context)
         if after == .activated {
             interactionRecord.handler?(self, context)
-            interactionBehavior.interactionDidFinish?(self)
+            behavior.interactionDidFinish?(self)
         }
     }
 
@@ -69,8 +77,8 @@ extension UISpringLoadedInteraction {
         interactionRecord.timer.end()
         interactionRecord.context = nil
         context.state = .inactive
-        interactionEffect.interaction(self, didChangeWith: context)
-        if !activated { interactionBehavior.interactionDidFinish?(self) }
+        interactionRecord.effect?.interaction(self, didChangeWith: context)
+        if !activated { interactionRecord.behavior?.interactionDidFinish?(self) }
     }
 }
 

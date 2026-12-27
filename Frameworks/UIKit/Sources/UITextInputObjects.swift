@@ -136,9 +136,17 @@ extension UITextInputContext {
 
 @objc @implementation
 extension UITextInputPasswordRules {
-    @nonobjc final var descriptorText = ""
+    @nonobjc final var descriptorText: String?
 
-    @objc var passwordRulesDescriptor: String { descriptorText }
+    /// Rules without a descriptor.
+    ///
+    /// QUIRK: the descriptor is nil, though the property is not declared so, and stays so in a copy and an archive;
+    /// observed on Mac Catalyst 27.0, pinned by runMadeInteractionTests.
+    @objc override init() {
+        super.init()
+    }
+
+    @objc var passwordRulesDescriptor: String! { descriptorText }
 
     @objc(initWithCompatDescriptor:) init(_compatDescriptor descriptor: String) {
         descriptorText = descriptor
@@ -148,19 +156,19 @@ extension UITextInputPasswordRules {
     /// Reads the descriptor from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        descriptorText = coder.decodeObject(of: NSString.self, forKey: "passwordRulesDescriptor") as String? ?? ""
+        descriptorText = coder.decodeObject(of: NSString.self, forKey: "passwordRulesDescriptor") as String?
     }
 
     /// Writes the descriptor under the key the system uses.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(descriptorText, forKey: "passwordRulesDescriptor")
+        if let descriptorText { coder.encode(descriptorText, forKey: "passwordRulesDescriptor") }
     }
 
     @objc class var supportsSecureCoding: Bool { true }
 
     /// QUIRK: a copy is a new object; observed on Mac Catalyst 27.0, pinned by TextInputTests.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
-        UITextInputPasswordRules(_compatDescriptor: descriptorText)
+        descriptorText.map { UITextInputPasswordRules(_compatDescriptor: $0) } ?? (UITextInputPasswordRules.self as NSObject.Type).init()
     }
 
     /// QUIRK: rules are equal when their descriptors are, but the hash stays the object's own; observed on Mac
@@ -169,8 +177,8 @@ extension UITextInputPasswordRules {
         (object as? UITextInputPasswordRules)?.descriptorText == descriptorText
     }
 
-    /// The descriptor, after the address.
+    /// The descriptor, if there is one, after the address.
     @objc public override var description: String {
-        "<UITextInputPasswordRules: \(Unmanaged.passUnretained(self).toOpaque()); passwordRulesDescriptor = \(descriptorText)>"
+        "<UITextInputPasswordRules: \(Unmanaged.passUnretained(self).toOpaque())\(descriptorText.map { "; passwordRulesDescriptor = \($0)" } ?? "")>"
     }
 }

@@ -18,17 +18,31 @@ extension UIMenu {
         adopt(children)
     }
 
+    /// Makes a menu of nothing, with neither a title nor an identifier.
+    ///
+    /// QUIRK: its title, identifier, children and display preferences are nil, though the first three are not declared so,
+    /// and its elements are small; its copies, the menus made by replacing its children and those read back from its archive
+    /// have no identifier either. Observed on Mac Catalyst 27.0, pinned by runMadeMenuTests.
+    @objc override init() {
+        super.init()
+        elementRecord.isUntitled = true
+        menuRecord.elementSize = .small
+        menuRecord.displayPreferences = nil
+    }
+
     /// Reads a menu's values and children from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
-        let identifier = coder.decodeObject(of: NSString.self, forKey: "identifier") as String?
-        menuRecord.identifier = identifier ?? MenuValues.generatedMenuIdentifier(uuid: UUID().uuidString)
+        menuRecord.identifier = coder.decodeObject(of: NSString.self, forKey: "identifier") as String?
         menuRecord.options = UIMenu.Options(rawValue: UInt(bitPattern: coder.decodeInteger(forKey: "options")))
         if coder.containsValue(forKey: "preferredElementSize") {
             menuRecord.elementSize = UIMenu.ElementSize(rawValue: coder.decodeInteger(forKey: "preferredElementSize")) ?? .automatic
         }
+        if coder.containsValue(forKey: "displayPreferences") {
+            menuRecord.displayPreferences = coder.decodeObject(of: UIMenuDisplayPreferences.self, forKey: "displayPreferences")
+        }
         let classes: [AnyClass] = [NSArray.self, UIMenuElement.self, UIMenu.self, UIAction.self, UICommand.self, UIKeyCommand.self]
-        adopt(coder.decodeObject(of: classes, forKey: "children") as? [UIMenuElement] ?? [])
+        if let children = coder.decodeObject(of: classes, forKey: "children") as? [UIMenuElement] { adopt(children) }
     }
 
     /// Read from secure archives as well.
@@ -40,11 +54,12 @@ extension UIMenu {
         coder.encode(menuRecord.identifier, forKey: "identifier")
         coder.encode(Int(bitPattern: menuRecord.options.rawValue), forKey: "options")
         coder.encode(menuRecord.elementSize.rawValue, forKey: "preferredElementSize")
-        coder.encode(menuRecord.children as NSArray, forKey: "children")
+        coder.encode(menuRecord.displayPreferences, forKey: "displayPreferences")
+        coder.encode(menuRecord.children as NSArray?, forKey: "children")
     }
 
     /// The menu's name.
-    @objc var identifier: UIMenu.Identifier { UIMenu.Identifier(rawValue: menuRecord.identifier) }
+    @objc var identifier: UIMenu.Identifier! { menuRecord.identifier.map(UIMenu.Identifier.init(rawValue:)) }
 
     /// How the menu shows its children.
     @objc var options: UIMenu.Options { menuRecord.options }
@@ -56,12 +71,12 @@ extension UIMenu {
     }
 
     /// The children, in order.
-    @objc var children: [UIMenuElement] { menuRecord.children }
+    @objc var children: [UIMenuElement]! { menuRecord.children }
 
     /// The actions and commands that are on, from the children in order and
     /// from their submenus where they stand.
     @objc var selectedElements: [UIMenuElement] {
-        menuRecord.children.flatMap { child -> [UIMenuElement] in
+        (menuRecord.children ?? []).flatMap { child -> [UIMenuElement] in
             if let menu = child as? UIMenu { return menu.selectedElements }
             return MenuLeaves.state(of: child) == .on ? [child] : []
         }
@@ -83,31 +98,40 @@ extension UIMenu {
 
     /// A menu with the same values and copies of the children.
     @objc(copyWithZone:) public override func copy(with zone: NSZone?) -> Any {
-        let children = menuRecord.children.map { $0.copy() as! UIMenuElement }
+        let children = (menuRecord.children ?? []).map { $0.copy() as! UIMenuElement }
         let made = UIMenu(_compatTitle: title, image: image, identifier: identifier, options: options, children: children)
         made.takeValues(from: self)
+        if menuRecord.children == nil { made.menuRecord.children = nil }
         return made
     }
 
-    /// Menus are equal when they are of the same class and have the same identifier.
+    /// Menus are equal when they are of the same class and have the same identifier; one without an identifier is equal
+    /// only to itself.
     @objc(isEqual:) public override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? UIMenu, type(of: other) == type(of: self) else { return false }
-        return other.menuRecord.identifier == menuRecord.identifier
+        return other === self || (menuRecord.identifier != nil && other.menuRecord.identifier == menuRecord.identifier)
     }
 
     /// The identifier's hash.
-    @objc public override var hash: Int { (menuRecord.identifier as NSString).hash }
+    @objc public override var hash: Int { ((menuRecord.identifier ?? "") as NSString).hash }
 
     /// QUIRK: the description names the title when there is one, the
-    /// identifier, the options when there are any, and the children array;
+    /// identifier, the options when there are any, the element size when it
+    /// is not automatic, and the children array;
     /// observed on Mac Catalyst 27.0 through -[UIMenu description], pinned
-    /// by runMenuTests.
+    /// by runMenuTests and runMadeMenuTests.
     @objc public override var description: String {
         var parts = ["<UIMenu: \(MenuLeaves.address(self))"]
         if !title.isEmpty { parts.append("title = \(title)") }
-        parts.append("identifier = \(menuRecord.identifier)")
+        parts.append("identifier = \(menuRecord.identifier ?? "(null)")")
         if let options = MenuValues.optionDescription(menuRecord.options.rawValue) { parts.append("options = \(options)") }
-        parts.append("children = <NSArray: \(MenuLeaves.address(menuRecord.children as NSArray))>")
+        switch menuRecord.elementSize {
+        case .small: parts.append("preferredElementSize = compact")
+        case .medium: parts.append("preferredElementSize = medium")
+        case .large: parts.append("preferredElementSize = large")
+        default: break
+        }
+        parts.append("children = <NSArray: \(menuRecord.children.map { MenuLeaves.address($0 as NSArray) } ?? "0x0")>")
         return parts.joined(separator: "; ") + ">"
     }
 
@@ -129,6 +153,8 @@ extension UIMenu {
     }
 
     @nonobjc final func takeValues(from other: UIMenu) {
+        if other.menuRecord.identifier == nil { menuRecord.identifier = nil }
+        elementRecord.isUntitled = other.elementRecord.isUntitled
         elementRecord.subtitle = other.elementRecord.subtitle
         elementRecord.imageVisibility = other.elementRecord.imageVisibility
         elementRecord.accessibilityIdentifier = other.elementRecord.accessibilityIdentifier
@@ -139,10 +165,10 @@ extension UIMenu {
 
 /// A menu's values, in an object of their own.
 final class MenuRecord {
-    var identifier = ""
+    var identifier: String?
     var options: UIMenu.Options = []
     var elementSize: UIMenu.ElementSize = .automatic
-    var children: [UIMenuElement] = []
+    var children: [UIMenuElement]?
     var displayPreferences: UIMenuDisplayPreferences? = UIMenuDisplayPreferences()
 }
 
@@ -158,7 +184,7 @@ enum MenuLeaves {
 
     /// The actions and commands of a menu and of the menus within it, in order.
     @MainActor static func all(in menu: UIMenu) -> [UIMenuElement] {
-        menu.menuRecord.children.flatMap { child -> [UIMenuElement] in
+        (menu.menuRecord.children ?? []).flatMap { child -> [UIMenuElement] in
             if let inner = child as? UIMenu { return all(in: inner) }
             return state(of: child) == nil ? [] : [child]
         }
