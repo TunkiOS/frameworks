@@ -95,11 +95,6 @@ extension UITextField {
         encodeTextField(to: coder)
     }
 
-    /// Makes a field with an empty frame, through `initWithFrame:` so subclasses that override it are set up.
-    @objc override convenience init() {
-        self.init(frame: .zero)
-    }
-
     /// Makes an empty field at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
