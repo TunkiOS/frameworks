@@ -40,16 +40,12 @@ extern HIWindowDepth (HIWindowGetDepth)(WindowRef inWindow);
 extern OSStatus (HIWindowCopyShape)(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, HIShapeRef *outShape);
 extern OSStatus (HIWindowCreateCollapsedDockTileContext)(WindowRef inWindow, CGContextRef *outContext, HISize *outContextSize);
 extern OSStatus (HIWindowReleaseCollapsedDockTileContext)(WindowRef inWindow, CGContextRef inContext);
-extern OSStatus (HIWindowGetGreatestAreaDisplay)(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, CGDirectDisplayID *outGreatestDisplay, HIRect *outGreatestDisplayRect);
 extern OSStatus (HIWindowCopyAvailablePositioningShape)(CGDirectDisplayID inDisplay, HICoordinateSpace inSpace, HIShapeRef *outShape);
 extern Boolean (HIWindowIsOnActiveSpace)(WindowRef inWindow);
 extern CGFloat (HIWindowGetBackingScaleFactor)(WindowRef inWindow);
 extern OSStatus (HIWindowToggleFullScreen)(WindowRef inWindow);
 extern Boolean (HIWindowIsFullScreen)(WindowRef inWindow);
 extern CGrafPtr (GetWindowStructurePort)(WindowRef inWindow);
-extern OSStatus (CreateWindowFromResource)(SInt16 resID, WindowRef *outWindow);
-extern OSStatus (StoreWindowIntoCollection)(WindowRef window, Collection collection);
-extern OSStatus (CreateWindowFromCollection)(Collection collection, WindowRef *outWindow);
 enum {
     kEventWindowUpdate = 1,
 };
@@ -93,9 +89,6 @@ enum {
     kEventControlArbitraryMessage = 201,
 };
 extern CFStringRef (CreateTypeStringWithOSType)(OSType inType);
-extern OSStatus (CopyServicesMenuCommandKeys)(CFArrayRef *outCommandKeyArray);
-extern OSStatus (RegisterToolboxObjectClass)(CFStringRef inClassID, ToolboxObjectClassRef inBaseClass, ItemCount inNumEvents, const EventTypeSpec *inEventList, EventHandlerUPP inEventHandler, void *inEventHandlerData, ToolboxObjectClassRef *outClassRef);
-extern OSStatus (UnregisterToolboxObjectClass)(ToolboxObjectClassRef inClassRef);
 extern OSStatus (HIViewCopyShape)(HIViewRef inView, HIViewPartCode inPart, HIShapeRef *outShape);
 extern OSStatus (HIViewGetThemeTextInfo)(HIViewRef inView, HIViewPartCode inPart, UInt32 inVersion, HIThemeTextInfo *outTextInfo);
 extern OSStatus (HIViewTrackMouseShape)(HIViewRef inView, HIShapeRef inShape, Boolean *ioWasInShape, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult);
@@ -197,7 +190,6 @@ extern CGContextRef (HIApplicationCreateDockTileContext)(HISize *outContextSize)
 extern CGContextRef (BeginCGContextForApplicationDockTile)(void);
 extern void (EndCGContextForApplicationDockTile)(CGContextRef inContext);
 extern OSStatus (CreateCGImageFromPixMaps)(PixMapHandle inImage, PixMapHandle inMask, CGImageRef *outImage);
-extern OSStatus (HIAboutBox)(CFDictionaryRef inOptions);
 extern OSErr (DumpControlHierarchy)(WindowRef inWindow, const FSSpec *inDumpFile);
 extern OSStatus (HIViewFlashDirtyArea)(WindowRef inWindow);
 extern Boolean (IsTSMTEDialog)(DialogRef dialog);
