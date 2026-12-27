@@ -12,7 +12,20 @@ extension UIBackgroundExtensionView {
 
     @objc(initWithFrame:) public override init(frame: CGRect) { super.init(frame: frame) }
 
-    @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(frame: .zero) }
+    /// Reads the view's own values, its content view and whether it places it. The system's class stops the program
+    /// here, on Mac Catalyst 27.0, so nothing depends on how this one writes them.
+    @objc(initWithCoder:) public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        content = coder.decoded("contentView")
+        placesContent = coder.decodedBool("automaticallyPlacesContentView", default: true)
+    }
+
+    /// Writes the view's own values, the content view among its subviews, and which of them is the content.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encodeIfPresent(content, forKey: "contentView")
+        coder.encode(placesContent, forKey: "automaticallyPlacesContentView")
+    }
 
     /// The view shown; setting one puts it in this view in place of the last.
     @objc var contentView: UIView? {
