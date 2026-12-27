@@ -32,16 +32,11 @@ public extension MacError {
     static var badIteratorFlags: MacError { MacError(-1422) }
 }
 
-/// The items in a folder when a program began to go through it.
+/// The items in a folder, or in the folders in it too, that a program goes through.
 public final class FolderItems {
-    let folder: String
-    fileprivate let names: [String]
-    fileprivate var next = 0
+    var walk: FolderWalk
 
-    fileprivate init(folder: String, names: [String]) {
-        self.folder = folder
-        self.names = names
-    }
+    fileprivate init(_ walk: FolderWalk) { self.walk = walk }
 }
 
 public final class ReferencedFiles: Sendable {
@@ -294,23 +289,15 @@ public final class ReferencedFiles: Sendable {
         if locks == true, !now.isLocked { try files.lock(spec) }
     }
 
-    /// Goes through a folder's items as they are now.
+    /// Goes through a folder's items, and with bit 0 of the flags what is in its folders too.
     public func items(of reference: FileReference, flags: UInt32) throws(MacError) -> FolderItems {
-        let folder = try folder(reference)
-        // Only a folder's own items: bit 0 asks for what is in them too.
-        guard flags & 1 == 0 else { throw .badIteratorFlags }
-        return FolderItems(folder: folder, names: try files.contents(ofFolder: folder))
+        // Bit 1 is for a program that deletes the items as it goes.
+        guard flags & ~3 == 0 else { throw .badIteratorFlags }
+        return FolderItems(try FolderWalk(try folder(reference), goesDeeper: flags & 1 != 0, in: files))
     }
 
     /// The path of the next item that is still there.
-    public func next(_ items: FolderItems) -> String? {
-        while items.next < items.names.count {
-            let path = Self.join(items.folder, items.names[items.next])
-            items.next += 1
-            if (try? Alias(target: path)) != nil { return path }
-        }
-        return nil
-    }
+    public func next(_ items: FolderItems) -> String? { items.walk.next(in: files) }
 
     // MARK: Forks
 
