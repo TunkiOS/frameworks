@@ -11,6 +11,11 @@ extension UIContextMenuInteraction {
         super.init()
     }
 
+    /// An interaction with no delegate, which shows no menu.
+    @objc override init() {
+        super.init()
+    }
+
     /// The object that gives the configurations.
     @objc private(set) weak var delegate: (any UIContextMenuInteractionDelegate)?
 
