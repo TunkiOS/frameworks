@@ -92,6 +92,12 @@ public final class ClassicFiles: Sendable {
         return path
     }
 
+    /// An item that is there, and what the file system knows of it.
+    func information(_ spec: FileSpec) throws(MacError) -> (path: String, info: CatalogInfo) {
+        let path = try path(spec)
+        return (path, try files.catalogInfo(at: path))
+    }
+
     // MARK: The catalog
 
     public func create(_ spec: FileSpec, creator: UInt32, type: UInt32) -> Int16 {
@@ -154,7 +160,16 @@ public final class ClassicFiles: Sendable {
         return (reference, code)
     }
 
-    public func close(_ reference: Int16) -> Int16 { result { () throws(MacError) in try files.close(reference) } }
+    /// QUIRK: a file that was closed gives fnOpnErr, not the rfNumErr that
+    /// other calls give for its number. Observed on Mac OS 9.2.2, recorded in
+    /// Graphite's ReferenceTests/Retro68/FileManagerBlocks, and for forks on
+    /// macOS 27.0; pinned by ClassicFilesTests.
+    public func close(_ reference: Int16) -> Int16 {
+        result { () throws(MacError) in
+            guard files.fork(reference) != nil else { throw .fileNotOpen }
+            try files.close(reference)
+        }
+    }
 
     /// Reads from the mark: eofErr, with what there was, when the end came first.
     public func read(_ reference: Int16, into buffer: UnsafeMutableRawPointer?, count: inout Int32) -> Int16 {
@@ -261,7 +276,7 @@ public final class ClassicFiles: Sendable {
     }
 
     /// Whether a name is the volume's, with or without the colon after it.
-    private func isVolume(_ name: PascalString) -> Bool {
+    func isVolume(_ name: PascalString) -> Bool {
         let text = name.string.hasSuffix(":") ? String(name.string.dropLast()) : name.string
         return text.lowercased() == files.volume.name.lowercased()
     }
