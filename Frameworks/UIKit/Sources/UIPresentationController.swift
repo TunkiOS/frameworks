@@ -11,6 +11,14 @@ extension UIPresentationController {
     /// The effect behind the presented view.
     @nonobjc final var drawnEffect: UIVisualEffect?
 
+    /// Raises: a presentation controller presents a controller, which `init` has not got.
+    /// QUIRK: NSInvalidArgumentException; observed on Mac Catalyst 27.0, pinned by runMadeRaiseTests.
+    @objc override init() {
+        presented = UIViewController()
+        super.init()
+        raiseForInit("UIPresentationController", .invalidArgumentException, use: "initWithPresentedViewController:presentingViewController:")
+    }
+
     @objc(initWithPresentedViewController:presentingViewController:)
     init(presentedViewController: UIViewController, presenting presentingViewController: UIViewController?) {
         presented = presentedViewController
