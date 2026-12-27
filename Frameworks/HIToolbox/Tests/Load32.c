@@ -461,6 +461,76 @@ static void ScrolledDraw(ControlRef control, SInt16 part) {
     Rect everything = { -500, -500, 1000, 1000 };
     PaintRect(&everything);
 }
+// A toolbar that is its own delegate, and a program's own kind of item.
+static int toolbarDefaults, toolbarAdded, toolbarRemoved, toolbarLaidOut, toolbarModes, toolbarSizes, toolbarMulti;
+static long toolbarAddedAt = -1;
+static OSStatus ToolbarHandler(EventHandlerCallRef call, EventRef event, void *data) {
+    (void)call; (void)data;
+    switch (GetEventKind(event)) {
+    case kEventToolbarGetDefaultIdentifiers: {
+        CFMutableArrayRef names = NULL;
+        if (GetEventParameter(event, kEventParamMutableArray, 'cfma', NULL, sizeof names, NULL, &names) != 0) return -1;
+        CFArrayAppendValue(names, CFSTR("com.example.one"));
+        CFArrayAppendValue(names, kHIToolbarSeparatorIdentifier);
+        CFArrayAppendValue(names, CFSTR("com.example.unknown"));
+        CFArrayAppendValue(names, kHIToolbarPrintItemIdentifier);
+        toolbarDefaults++;
+        return 0;
+    }
+    case kEventToolbarCreateItemWithIdentifier: {
+        CFStringRef name = NULL;
+        HIToolbarItemRef made = NULL;
+        GetEventParameter(event, kEventParamToolbarItemIdentifier, 'cfst', NULL, sizeof name, NULL, &name);
+        if (name == NULL || CFStringCompare(name, CFSTR("com.example.one"), 0) != 0) return eventNotHandledErr;
+        if (HIToolbarItemCreate(name, kHIToolbarItemNoAttributes, &made) != 0) return -1;
+        HIToolbarItemSetLabel(made, CFSTR("One"));
+        SetEventParameter(event, kEventParamToolbarItem, typeHIToolbarItemRef, sizeof made, &made);
+        return 0;
+    }
+    case kEventToolbarItemAdded: {
+        CFIndex index = -1;
+        GetEventParameter(event, kEventParamIndex, typeCFIndex, NULL, sizeof index, NULL, &index);
+        toolbarAddedAt = (long)index;
+        toolbarAdded++;
+        break;
+    }
+    case kEventToolbarItemRemoved: toolbarRemoved++; break;
+    case kEventToolbarLayoutChanged: toolbarLaidOut++; break;
+    case kEventToolbarDisplayModeChanged: toolbarModes++; break;
+    case kEventToolbarDisplaySizeChanged: toolbarSizes++; break;
+    case kEventToolbarBeginMultiChange: case kEventToolbarEndMultiChange: toolbarMulti++; break;
+    }
+    return eventNotHandledErr;
+}
+static int itemDestroyed, itemChanges[13];
+static OSStatus OwnItemHandler(EventHandlerCallRef call, EventRef event, void *data) {
+    if (GetEventClass(event) == kEventClassToolbarItem) {
+        if (GetEventKind(event) < 13) itemChanges[GetEventKind(event)]++;
+        return eventNotHandledErr;
+    }
+    if (GetEventKind(event) == kEventHIObjectInitialize) {
+        OSStatus status = CallNextEventHandler(call, event);
+        return status != 0 ? status : HIToolbarItemSetLabel((HIToolbarItemRef)data, CFSTR("Own"));
+    }
+    if (GetEventKind(event) == kEventHIObjectDestruct) itemDestroyed++;
+    if (GetEventKind(event) == kEventHIObjectConstruct) {
+        HIObjectRef object = NULL;
+        GetEventParameter(event, kEventParamHIObjectInstance, typeHIObjectRef, NULL, sizeof object, NULL, &object);
+        void *kept = object;
+        return SetEventParameter(event, kEventParamHIObjectInstance, typeVoidPtr, sizeof kept, &kept);
+    }
+    return 0;
+}
+static OSStatus SendWindowCommand(WindowRef window, UInt32 command) {
+    HICommand record = { 0 };
+    EventRef event = NULL;
+    record.commandID = command;
+    CreateEvent(NULL, kEventClassCommand, kEventCommandProcess, 0, 0, &event);
+    SetEventParameter(event, kEventParamDirectObject, typeHICommand, sizeof record, &record);
+    OSStatus status = SendEventToEventTarget(event, GetWindowEventTarget(window));
+    ReleaseEvent(event);
+    return status;
+}
 static void PaneIdle(ControlRef control) { (void)control; paneIdles++; }
 static void PaneActivate(ControlRef control, Boolean activating) {
     // The control hasn't changed yet.
@@ -5045,6 +5115,174 @@ int main(int argc, char **argv) {
             failures++;
         }
         DisposeMenu(standIn);
+    }
+    {
+        // A toolbar, whose items come from its delegate when it is first shown.
+        const EventTypeSpec toolbarKinds[] = {
+            { kEventClassToolbar, kEventToolbarGetDefaultIdentifiers }, { kEventClassToolbar, kEventToolbarCreateItemWithIdentifier },
+            { kEventClassToolbar, kEventToolbarItemAdded }, { kEventClassToolbar, kEventToolbarItemRemoved },
+            { kEventClassToolbar, kEventToolbarLayoutChanged }, { kEventClassToolbar, kEventToolbarDisplayModeChanged },
+            { kEventClassToolbar, kEventToolbarDisplaySizeChanged }, { kEventClassToolbar, kEventToolbarBeginMultiChange },
+            { kEventClassToolbar, kEventToolbarEndMultiChange } };
+        Rect barContent = { 100, 100, 300, 400 };
+        WindowRef barWindow = NULL, otherWindow = NULL;
+        HIToolbarRef bar = NULL, gotten = NULL;
+        CFArrayRef barItems = NULL;
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowStandardHandlerAttribute, &barContent, &barWindow);
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes | kWindowStandardHandlerAttribute, &barContent, &otherWindow);
+        OSStatus noName = HIToolbarCreate(NULL, 0, &bar), noToolbar = ShowHideWindowToolbar(barWindow, true, false);
+        OSStatus barMade = HIToolbarCreate(CFSTR("com.example.toolbar"), kHIToolbarIsConfigurable, &bar);
+        InstallEventHandler(HIObjectGetEventTarget(bar), ToolbarHandler, sizeof toolbarKinds / sizeof *toolbarKinds, toolbarKinds, NULL, NULL);
+        OSStatus delegated = HIToolbarSetDelegate(bar, bar), barSet = SetWindowToolbar(barWindow, bar);
+        SetWindowToolbar(otherWindow, bar);
+        Boolean barHidden = !IsWindowToolbarVisible(barWindow);
+        int askedEarly = toolbarDefaults;
+        OSStatus barShown = ShowHideWindowToolbar(barWindow, true, false);
+        ShowHideWindowToolbar(otherWindow, true, false);
+        HIToolbarCopyItems(bar, &barItems);
+        CFIndex barCount = barItems ? CFArrayGetCount(barItems) : -1;
+        GetWindowToolbar(barWindow, &gotten);
+        if (noName == noError || noToolbar == noError || barMade != noError || delegated != noError || HIToolbarGetDelegate(bar) != bar
+            || barSet != noError || !barHidden || askedEarly != 0 || barShown != noError || toolbarDefaults != 1 || barCount != 3 || gotten != bar
+            || toolbarLaidOut != 1 || !IsWindowToolbarVisible(barWindow)) {
+            printf("ShowHideWindowToolbar: %d, %d, %d; asked %d times for items, has %ld\n", (int)noToolbar, (int)barMade, (int)barShown,
+                   toolbarDefaults, (long)barCount);
+            failures++;
+        }
+        if (barCount == 3) {
+            HIToolbarItemRef one = (HIToolbarItemRef)CFArrayGetValueAtIndex(barItems, 0), line = (HIToolbarItemRef)CFArrayGetValueAtIndex(barItems, 1),
+                             print = (HIToolbarItemRef)CFArrayGetValueAtIndex(barItems, 2), chosen = NULL;
+            CFStringRef oneLabel = NULL, lineName = NULL;
+            MenuCommand printCommand = 0;
+            OptionBits lineBits = 0, own = 0, combined = 0;
+            HIToolbarItemCopyLabel(one, &oneLabel);
+            HIToolbarItemCopyIdentifier(line, &lineName);
+            HIToolbarItemGetAttributes(line, &lineBits);
+            HIToolbarItemGetCommandID(print, &printCommand);
+            if (oneLabel == NULL || CFStringCompare(oneLabel, CFSTR("One"), 0) != 0 || lineName == NULL
+                || CFStringCompare(lineName, kHIToolbarSeparatorIdentifier, 0) != 0 || !(lineBits & kHIToolbarItemIsSeparator)
+                || printCommand != 'prnt' || HIToolbarItemGetToolbar(one) != bar) {
+                printf("HIToolbar: its items are not those asked for\n");
+                failures++;
+            }
+            if (oneLabel) CFRelease(oneLabel);
+            if (lineName) CFRelease(lineName);
+            OSStatus fixedBits = HIToolbarItemChangeAttributes(one, kHIToolbarItemIsSeparator, 0),
+                     ownBits = HIToolbarItemChangeAttributesInWindow(one, barWindow, kHIToolbarItemSelected | kHIToolbarItemDisabled, 0, 0),
+                     noInherit = HIToolbarItemChangeAttributesInWindow(one, NULL, 0, 0, kHIToolbarItemDisabled);
+            HIToolbarItemGetAttributesInWindow(one, barWindow, &own, &combined);
+            HIToolbarGetSelectedItemInWindow(bar, barWindow, &chosen);
+            HIToolbarItemRef chosenThere = one;
+            HIToolbarGetSelectedItemInWindow(bar, otherWindow, &chosenThere);
+            if (fixedBits == noError || ownBits != noError || noInherit != parameterError
+                || own != (kHIToolbarItemSelected | kHIToolbarItemDisabled) || combined != own || chosen != one || chosenThere != NULL
+                || !HIToolbarItemIsEnabled(one)) {
+                printf("HIToolbarItemChangeAttributesInWindow: %d, %d, %d; own %x, all %x\n", (int)fixedBits, (int)ownBits, (int)noInherit,
+                       (unsigned)own, (unsigned)combined);
+                failures++;
+            }
+        }
+        if (barItems) CFRelease(barItems);
+        // Putting items in and taking them out.
+        HIToolbarItemRef added = NULL, twin = NULL, stranger = NULL;
+        HIToolbarItemCreate(CFSTR("com.example.two"), 0, &added);
+        HIToolbarItemCreate(CFSTR("com.example.two"), 0, &twin);
+        OSStatus putIn = HIToolbarInsertItemAtIndex(bar, added, 1), putTwin = HIToolbarAppendItem(bar, twin),
+                 putFar = HIToolbarInsertItemAtIndex(bar, twin, 40), unknown = HIToolbarCreateItemWithIdentifier(bar, CFSTR("com.example.unknown"), NULL, &stranger),
+                 takenOut = HIToolbarRemoveItemAtIndex(bar, 1), takenFar = HIToolbarRemoveItemAtIndex(bar, 40);
+        if (putIn != noError || putTwin == noError || putFar == noError || unknown == noError || stranger != NULL || takenOut != noError
+            || takenFar == noError || toolbarAdded != 1 || toolbarAddedAt != 1 || toolbarRemoved != 1 || HIToolbarItemGetToolbar(added) != NULL) {
+            printf("HIToolbarInsertItemAtIndex: %d, %d, %d; added %d at %ld, removed %d\n", (int)putIn, (int)putTwin, (int)putFar, toolbarAdded,
+                   toolbarAddedAt, toolbarRemoved);
+            failures++;
+        }
+        CFRelease(twin);
+        // What an item keeps.
+        MenuRef itemMenu = NULL, copiedMenu = NULL;
+        CreateNewMenu(173, 0, &itemMenu);
+        CFIndex menuOwners = (CFIndex)GetMenuRetainCount(itemMenu);
+        CFStringRef shortHelp = NULL, longHelp = CFSTR("unset");
+        HIToolbarItemSetHelpText(added, CFSTR("Short"), NULL);
+        HIToolbarItemCopyHelpText(added, &shortHelp, &longHelp);
+        HIToolbarItemSetMenu(added, itemMenu);
+        HIToolbarItemCopyMenu(added, &copiedMenu);
+        CFIndex menuCopied = (CFIndex)GetMenuRetainCount(itemMenu);
+        HIToolbarItemSetEnabled(added, false);
+        Boolean nowDisabled = !HIToolbarItemIsEnabled(added);
+        if (shortHelp == NULL || CFStringCompare(shortHelp, CFSTR("Short"), 0) != 0 || longHelp != NULL || copiedMenu != itemMenu
+            || menuCopied != menuOwners + 2 || !nowDisabled || HIToolbarItemConfigDataChanged(added) != noError
+            || HIToolbarItemSetLabel(NULL, CFSTR("x")) != parameterError) {
+            printf("HIToolbarItem: help, menu (held %ld, then %ld) or state is wrong\n", (long)menuOwners, (long)menuCopied);
+            failures++;
+        }
+        if (shortHelp) CFRelease(shortHelp);
+        ReleaseMenu(itemMenu);
+        CFRelease(added);
+        if ((CFIndex)GetMenuRetainCount(itemMenu) != menuOwners) {
+            printf("CFRelease: a toolbar item kept its menu\n");
+            failures++;
+        }
+        DisposeMenu(itemMenu);
+        // How it shows its items, set by calls and by the commands.
+        HIToolbarDisplayMode shownMode = 9;
+        HIToolbarDisplaySize shownSize = 9;
+        OSStatus modeSet = HIToolbarSetDisplayMode(bar, kHIToolbarDisplayModeIconOnly), badMode = HIToolbarSetDisplayMode(bar, 4);
+        HIToolbarSetDisplaySize(bar, kHIToolbarDisplaySizeSmall);
+        OSStatus cycled = SendWindowCommand(barWindow, kHICommandCycleToolbarModeSmaller);
+        HIToolbarGetDisplayMode(bar, &shownMode);
+        HIToolbarGetDisplaySize(bar, &shownSize);
+        OSStatus toggled = SendWindowCommand(barWindow, kHICommandToggleToolbar);
+        Boolean hidNow = !IsWindowToolbarVisible(barWindow), otherStays = IsWindowToolbarVisible(otherWindow);
+        SendWindowCommand(otherWindow, kHICommandToggleAllToolbars);
+        Boolean allHidden = !IsWindowToolbarVisible(barWindow) && !IsWindowToolbarVisible(otherWindow);
+        if (modeSet != noError || badMode == noError || cycled != noError || shownMode != kHIToolbarDisplayModeLabelOnly
+            || shownSize != kHIToolbarDisplaySizeNormal || toolbarModes != 2 || toolbarSizes != 2 || toolbarMulti != 2 || toggled != noError
+            || !hidNow || !otherStays || !allHidden) {
+            printf("HIToolbarSetDisplayMode: mode %d, size %d, told %d, %d, %d; commands %d, %d\n", (int)shownMode, (int)shownSize, toolbarModes,
+                   toolbarSizes, toolbarMulti, (int)cycled, (int)toggled);
+            failures++;
+        }
+        // A program's own kind of item, made from the Toolbox's.
+        const EventTypeSpec ownKinds[] = {
+            { kEventClassHIObject, kEventHIObjectConstruct }, { kEventClassHIObject, kEventHIObjectInitialize },
+            { kEventClassHIObject, kEventHIObjectDestruct }, { kEventClassToolbarItem, kEventToolbarItemLabelChanged },
+            { kEventClassToolbarItem, kEventToolbarItemEnabledStateChanged } };
+        CFStringRef ownClass = CFSTR("com.example.toolbaritem"), ownName = CFSTR("com.example.own"), ownLabel = NULL;
+        HIObjectClassRef ownClassRef = NULL;
+        HIObjectRef ownItem = NULL, unnamed = NULL;
+        EventRef starting = NULL;
+        UInt32 ownOptions = kHIToolbarItemAllowDuplicates;
+        OSStatus registered = HIObjectRegisterSubclass(ownClass, kHIToolbarItemClassID, 0, OwnItemHandler, sizeof ownKinds / sizeof *ownKinds,
+                                                       ownKinds, NULL, &ownClassRef);
+        CreateEvent(NULL, kEventClassHIObject, kEventHIObjectInitialize, 0, 0, &starting);
+        SetEventParameter(starting, kEventParamToolbarItemIdentifier, 'cfst', sizeof ownName, &ownName);
+        SetEventParameter(starting, kEventParamAttributes, 'magn', sizeof ownOptions, &ownOptions);
+        OSStatus ownMade = HIObjectCreate(ownClass, starting, &ownItem), unnamedMade = HIObjectCreate(ownClass, NULL, &unnamed);
+        ReleaseEvent(starting);
+        int destroyedEarly = itemDestroyed;
+        HIToolbarItemCopyLabel(ownItem, &ownLabel);
+        HIToolbarItemSetEnabled(ownItem, false);
+        HIToolbarItemSetEnabled(ownItem, false);
+        OSStatus ownAdded = HIToolbarAppendItem(bar, ownItem);
+        if (ownItem) CFRelease(ownItem);
+        if (registered != noError || ownMade != noError || unnamedMade == noError || ownLabel == NULL || CFStringCompare(ownLabel, CFSTR("Own"), 0) != 0
+            || itemChanges[kEventToolbarItemLabelChanged] != 1 || itemChanges[kEventToolbarItemEnabledStateChanged] != 1 || ownAdded != noError
+            || itemDestroyed != destroyedEarly) {
+            printf("HIObjectRegisterSubclass: a toolbar item: %d, %d, %d; told %d, %d\n", (int)registered, (int)ownMade, (int)unnamedMade,
+                   itemChanges[kEventToolbarItemLabelChanged], itemChanges[kEventToolbarItemEnabledStateChanged]);
+            failures++;
+        }
+        if (ownLabel) CFRelease(ownLabel);
+        // The windows keep the toolbar, and it its items.
+        CFRelease(bar);
+        SetWindowToolbar(barWindow, NULL);
+        int destroyedKept = itemDestroyed;
+        DisposeWindow(otherWindow);
+        if (destroyedKept != destroyedEarly || itemDestroyed != destroyedEarly + 1) {
+            printf("DisposeWindow: its toolbar's items were released %d times, then %d\n", destroyedKept - destroyedEarly, itemDestroyed - destroyedEarly);
+            failures++;
+        }
+        DisposeWindow(barWindow);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
