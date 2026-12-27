@@ -125,10 +125,107 @@ public func removeWindowProxy(_ window: OpaquePointer?) -> Int32 {
 
 // MARK: Clicks on the proxy
 
-/// No Drag Manager carries the file, so the caller drags the window.
+/// Adds the window's file to a drag that hasn't got it: an HFS flavor of
+/// the proxy's FSSpec, over the proxy's outline. The file's own type and
+/// creator aren't looked up. A proxy kept as an alias, an FSRef or a kind of
+/// file adds nothing.
+private func addFile(of model: WindowModel, to drag: DragRef?) -> Int32 {
+    guard let spec = model.proxy.fileSpec else { return noError }
+    let item = DragItemRef(bitPattern: 1)
+    var flags: UInt32 = 0
+    if getFlavorFlags(drag, item, UInt32(kDragFlavorTypeHFS), &flags) == 0 { return noError }
+    var flavor = HFSFlavor()
+    copy(spec, into: &flavor.fileSpec)
+    let added = addDragItemFlavor(drag, item, UInt32(kDragFlavorTypeHFS), &flavor, MemoryLayout<HFSFlavor>.size, 0)
+    guard added == 0 else { return Int32(added) }
+    let outline = model.proxyOutline.bounds
+    var bounds = HIToolboxHeaders.Rect(top: outline.top, left: outline.left, bottom: outline.bottom, right: outline.right)
+    return Int32(setDragItemBounds(drag, item, &bounds))
+}
+
+/// Follows a drag of the proxy from a global point. A press that lets go
+/// where it began asks for the window to be dragged instead.
+private func track(_ model: WindowModel, from start: HIToolboxHeaders.Point, modifiers: UInt32, _ drag: DragRef?,
+                   _ outline: RgnHandle?) -> Int32 {
+    let added = addFile(of: model, to: drag)
+    guard added == noError else { return added }
+    guard mouseLeaves(GraphiteCore.Point(v: start.v, h: start.h)) else { return WindowStatus.userWantsToDragWindow }
+    var event = EventRecord()
+    event.what = 1
+    event.where = start
+    event.modifiers = EventModifiers(truncatingIfNeeded: modifiers)
+    return Int32(trackDrag(drag, &event, outline))
+}
+
+/// The same with a drag of its own, gone when it ends.
+private func track(_ model: WindowModel, from start: HIToolboxHeaders.Point, modifiers: UInt32) -> Int32 {
+    var drag: DragRef?
+    let made = newDrag(&drag)
+    guard made == 0 else { return Int32(made) }
+    defer { _ = disposeDrag(drag) }
+    return track(model, from: start, modifiers: modifiers, drag, nil)
+}
+
+/// Runs a drag of a window's proxy, or answers why it can't be dragged.
+private func dragging(_ window: OpaquePointer?, _ body: (WindowModel) -> Int32) -> Int32 {
+    with(window) { found in
+        let status = found.proxy.dragStatus(isModified: found.isModified)
+        return status == noError ? body(found) : status
+    }
+}
+
+/// BeginWindowProxyDrag: a drag with the window's file in it, and its outline.
+@c(BeginWindowProxyDrag)
+public func beginWindowProxyDrag(_ window: OpaquePointer?, _ output: UnsafeMutablePointer<DragRef?>?, _ outline: RgnHandle?) -> Int32 {
+    with(window) { found in
+        guard let output else { return parameterError }
+        guard found.proxy.exists else { return WindowStatus.noProxy }
+        var drag: DragRef?
+        let made = newDrag(&drag)
+        guard made == 0 else { return Int32(made) }
+        let added = addFile(of: found, to: drag)
+        guard added == noError else {
+            _ = disposeDrag(drag)
+            return added
+        }
+        if let outline { copyRegion(found.proxyOutline, into: outline) }
+        output.pointee = drag
+        return noError
+    }
+}
+
+/// EndWindowProxyDrag: the drag is gone.
+@c(EndWindowProxyDrag)
+public func endWindowProxyDrag(_ window: OpaquePointer?, _ drag: DragRef?) -> Int32 {
+    with(window) { _ in Int32(disposeDrag(drag)) }
+}
+
+/// TrackWindowProxyDrag: drags the window's file from a global point.
 @c(TrackWindowProxyDrag)
 public func trackWindowProxyDrag(_ window: OpaquePointer?, _ start: HIToolboxHeaders.Point) -> Int32 {
-    with(window) { found in found.proxy.track() }
+    dragging(window) { found in track(found, from: start, modifiers: Hardware.modifiers) }
+}
+
+/// TrackWindowProxyFromExistingDrag: the same with the caller's drag, whose
+/// own flavors it keeps.
+@c(TrackWindowProxyFromExistingDrag)
+public func trackWindowProxyFromExistingDrag(_ window: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ drag: DragRef?,
+                                             _ outline: RgnHandle?) -> Int32 {
+    dragging(window) { found in track(found, from: start, modifiers: Hardware.modifiers, drag, outline) }
+}
+
+/// HIWindowTrackProxyDrag: the same from an event's mouse location and
+/// modifier keys, with the caller's drag or, without one, one of its own.
+@c(HIWindowTrackProxyDrag)
+public func hiWindowTrackProxyDrag(_ window: OpaquePointer?, _ event: OpaquePointer?, _ drag: DragRef?) -> Int32 {
+    dragging(window) { found in
+        guard let event = reference(event)?.event, let location = MouseFollowing.location(of: event) else { return parameterError }
+        let start = HIToolboxHeaders.Point(v: location.v, h: location.h)
+        let bytes = event.parameter("kmod")?.bytes ?? []
+        let modifiers = bytes.count == 4 ? bytes.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) } : Hardware.modifiers
+        return drag == nil ? track(found, from: start, modifiers: modifiers)
+            : track(found, from: start, modifiers: modifiers, drag, nil)
+    }
 }
 
 /// A Command-press in the title bar of a window with a proxy.
