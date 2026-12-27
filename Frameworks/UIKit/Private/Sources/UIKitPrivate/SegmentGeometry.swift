@@ -41,20 +41,31 @@ public enum SegmentGeometry {
         }
     }
 
-    /// The segment under a point, given the segments' widths, or nil past either end.
-    public static func segment(atX x: Double, widths: [Double]) -> Int? {
+    /// The segment under a point, given the segments' widths and the room a divider image takes between two, or nil past
+    /// either end. A divider belongs to the segment before it.
+    public static func segment(atX x: Double, widths: [Double], divider: Double = 0) -> Int? {
         guard x >= 0 else { return nil }
         var edge = 0.0
         for (index, width) in widths.enumerated() {
-            edge += width
+            edge += width + (index < widths.count - 1 ? divider : 0)
             if x < edge { return index }
         }
         return nil
     }
 
-    /// Where a segment starts.
-    public static func offset(of index: Int, widths: [Double]) -> Double {
-        widths.prefix(index).reduce(0, +)
+    /// Where a segment starts, given the room a divider image takes between two.
+    public static func offset(of index: Int, widths: [Double], divider: Double = 0) -> Double {
+        widths.prefix(index).reduce(0, +) + Double(index) * divider
+    }
+
+    /// The room every divider takes together.
+    public static func dividers(_ divider: Double, count: Int) -> Double { divider * Double(max(count - 1, 0)) }
+
+    /// The kind of a segment, as `UISegmentedControlSegment` numbers them: 1 the first, 2 between two, 3 the last and 4 the
+    /// only one. Zero stands for any.
+    public static func kind(of index: Int, count: Int) -> Int {
+        if count == 1 { return 4 }
+        return index == 0 ? 1 : index == count - 1 ? 3 : 2
     }
 
     /// The selected index after inserting a segment at an index.
