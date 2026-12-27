@@ -180,11 +180,25 @@ FOUNDATION_EXPORT
 @end
 
 @interface NSMutableArray<ObjectType> (NSMutableArrayCreation)
++ (nullable NSMutableArray<ObjectType> *)arrayWithContentsOfFile:(NSString *)path;
++ (nullable NSMutableArray<ObjectType> *)arrayWithContentsOfURL:(NSURL *)url;
+- (nullable NSMutableArray<ObjectType> *)initWithContentsOfFile:(NSString *)path;
+- (nullable NSMutableArray<ObjectType> *)initWithContentsOfURL:(NSURL *)url;
 + (instancetype)arrayWithCapacity:(NSUInteger)capacity;
 @end
 
 @interface NSMutableArray<ObjectType> (NSMutableArrayDiffing)
 - (void)applyDifference:(NSOrderedCollectionDifference<ObjectType> *)difference;
+@end
+
+/* From and to a property list, with no word of what went wrong. */
+@interface NSArray<ObjectType> (NSDeprecated)
++ (nullable NSArray<ObjectType> *)arrayWithContentsOfFile:(NSString *)path;
++ (nullable NSArray<ObjectType> *)arrayWithContentsOfURL:(NSURL *)url;
+- (nullable NSArray<ObjectType> *)initWithContentsOfFile:(NSString *)path;
+- (nullable NSArray<ObjectType> *)initWithContentsOfURL:(NSURL *)url;
+- (BOOL)writeToFile:(NSString *)path atomically:(BOOL)atomically;
+- (BOOL)writeToURL:(NSURL *)url atomically:(BOOL)atomically;
 @end
 
 NS_ASSUME_NONNULL_END
