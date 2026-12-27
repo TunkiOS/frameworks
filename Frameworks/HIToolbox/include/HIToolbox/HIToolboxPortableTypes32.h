@@ -13,8 +13,6 @@
 extern "C" {
 #endif
 
-typedef SInt32 Fract;
-typedef UInt8 *BytePtr;
 typedef unsigned char Str31[32];
 typedef SInt16 FMFontFamily;
 typedef SInt16 FMFontStyle;
