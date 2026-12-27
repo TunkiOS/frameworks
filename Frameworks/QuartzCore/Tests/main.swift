@@ -17,6 +17,7 @@ check(setpriority(PRIO_DARWIN_PROCESS, 0, 0) == 0, "normal scheduling priority f
 
 runLayerTests()
 runConstantTests()
+runPrivateNameTests()
 
 runRenderTests()
 runRenderEffectTests()
