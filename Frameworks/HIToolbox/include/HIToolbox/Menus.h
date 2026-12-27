@@ -1368,6 +1368,12 @@ extern OSStatus HIMenuSetAttributedItemText(MenuRef inMenu, MenuItemIndex inItem
 
 /// Gives an item's attributed text, which the caller releases, or NULL.
 extern OSStatus HIMenuCopyAttributedItemText(MenuRef inMenu, MenuItemIndex inItem, CFAttributedStringRef *outText);
+
+/// Erases an area of a menu's image in the current port, when the context is NULL.
+extern OSStatus EraseMenuBackground(MenuRef inMenu, const Rect *inEraseRect, CGContextRef inContext);
+
+/// Scrolls an area of a menu's image in the current port, when the context is NULL.
+extern OSStatus ScrollMenuImage(MenuRef inMenu, const Rect *inScrollRect, int inHScroll, int inVScroll, CGContextRef inContext);
 #endif /* !__LP64__ */
 
 #ifdef __cplusplus
