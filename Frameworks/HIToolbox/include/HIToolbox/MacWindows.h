@@ -2093,6 +2093,9 @@ extern Boolean IsWindowPathSelectEvent(WindowRef window, EventRef inEvent);
 /// Pops a menu up under a window's title and tracks it.
 extern OSStatus WindowPathSelect(WindowRef window, MenuRef menu, SInt32 *outMenuResult);
 
+/// Makes a Window menu that lists the program's windows.
+extern OSStatus CreateStandardWindowMenu(OptionBits inOptions, MenuRef *outMenu);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
