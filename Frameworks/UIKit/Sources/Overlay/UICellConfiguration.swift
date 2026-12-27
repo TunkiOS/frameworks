@@ -273,12 +273,6 @@ extension UICollectionViewListCell {
         setUpListCell()
     }
 
-    /// Makes a list cell with an empty frame.
-    @objc override init() {
-        super.init(frame: .zero)
-        setUpListCell()
-    }
-
     /// Makes a list cell with a list cell background, and the archived indentation and accessories.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
