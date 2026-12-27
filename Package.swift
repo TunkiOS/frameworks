@@ -160,15 +160,32 @@ func sdkModuleFlags(frameworks: [String] = []) -> [SwiftSetting] { [] }
 func sdkFrameworkModuleFlags(for framework: Framework) -> [SwiftSetting] { [] }
 #endif
 
+/// The names of what is in a directory; none if there is no such directory.
+///
+/// FileManager's list is not used: on macOS it also asks about the volume, from a system service whose
+/// answer at times never comes in the sandbox this file runs in, and then the build waits forever.
+func names(in directory: String) -> [String] {
+    guard let stream = opendir(directory) else { return [] }
+    defer { closedir(stream) }
+    var names: [String] = []
+    while let entry = readdir(stream) {
+        let name = withUnsafePointer(to: &entry.pointee.d_name) {
+            $0.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: $0.pointee)) { String(cString: $0) }
+        }
+        if name != ".", name != ".." { names.append(name) }
+    }
+    return names
+}
+
 /// The C and Objective-C files directly inside a framework's source directory. Off
 /// Apple platforms, where there is no Objective-C runtime, the C files only.
 func objectiveCSources(in directory: String) -> [String] {
     let root = Context.packageDirectory + "/" + directory
-    let names = (try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []
+    let files = names(in: root)
     #if canImport(Darwin)
-    return names.filter { $0.hasSuffix(".m") || $0.hasSuffix(".c") }.sorted()
+    return files.filter { $0.hasSuffix(".m") || $0.hasSuffix(".c") }.sorted()
     #else
-    return names.filter { $0.hasSuffix(".c") }.sorted()
+    return files.filter { $0.hasSuffix(".c") }.sorted()
     #endif
 }
 
@@ -176,8 +193,8 @@ func objectiveCSources(in directory: String) -> [String] {
 /// its Swift target leaves to the Clang target.
 func clangFiles(in directory: String) -> [String] {
     let root = Context.packageDirectory + "/" + directory
-    let names = (try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []
-    return names.filter { $0.hasSuffix(".m") || $0.hasSuffix(".c") }.sorted()
+    let files = names(in: root)
+    return files.filter { $0.hasSuffix(".m") || $0.hasSuffix(".c") }.sorted()
 }
 
 #if canImport(Darwin)
@@ -245,7 +262,7 @@ if !withoutCoreText {
 // Each says so with a BuildsAlone file beside its Sources, or a BuildsForCatalyst file if macOS doesn't have it.
 // One that has a PackageBuild file too has its targets below.
 let frameworksDirectory = Context.packageDirectory + "/Frameworks"
-for name in (try? FileManager.default.contentsOfDirectory(atPath: frameworksDirectory))?.sorted() ?? [] {
+for name in names(in: frameworksDirectory).sorted() {
     let folder = frameworksDirectory + "/" + name
     // Some have no logic of their own, and so no private module.
     guard FileManager.default.fileExists(atPath: folder + "/BuildsAlone") || FileManager.default.fileExists(atPath: folder + "/BuildsForCatalyst"),
