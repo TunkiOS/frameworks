@@ -53,11 +53,11 @@ public extension ControlModel {
     }
 
     /// Whether a click gives the control the focus: edit text, a clock that
-    /// can be edited, a list box, a data browser, and a pane made with both focus features
+    /// can be edited, a list box, a data browser, a text view, and a pane made with both focus features
     /// or a control whose own definition has them.
     var getsFocusOnClick: Bool {
         if let custom { return control.supportsFocus && custom.supports(ControlFeature.focusOnClick) }
-        return control.isEditText || control.isEditableClock || control.isListBox || dataBrowser != nil || (control.supportsFocus && pane.features & Self.focusOnClick != 0)
+        return control.isEditText || control.isEditableClock || control.isListBox || dataBrowser != nil || isTextView || (control.supportsFocus && pane.features & Self.focusOnClick != 0)
     }
 
     /// Whether the control is told as it is activated or deactivated.
