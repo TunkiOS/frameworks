@@ -51,6 +51,10 @@ public final class MenuModel {
     /// content late (HMInstallMenuItemContentCallback), 0 for none.
     public var titleHelp = HelpTag()
     public var itemHelpCallback: UInt = 0
+    /// The menu's own reference constant and properties, as item 0's in
+    /// SetMenuItemData.
+    public var refCon: UInt = 0
+    public var ownProperties: [MenuPropertyKey: MenuProperty] = [:]
     /// SetMenuTitleIcon's icon and its kind.
     public var titleIcon: (type: UInt32, icon: UInt) = (0, 0)
     /// SetMenuDefinition's definition: its kind and procedure, (0, 0) for
