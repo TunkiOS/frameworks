@@ -16,7 +16,7 @@ final class TextPasteItem: NSObject, UITextPasteItem {
     private var completion: ((NSAttributedString?) -> Void)?
 
     init(_ item: UIDragItem, attributes: [NSAttributedString.Key: Any], keepsAttributes: Bool, _ completion: @escaping (NSAttributedString?) -> Void) {
-        itemProvider = item.itemProvider
+        itemProvider = item.itemRecord.provider ?? NSItemProvider()
         localObject = item.localObject
         defaultAttributes = attributes
         self.keepsAttributes = keepsAttributes
