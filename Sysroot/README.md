@@ -5,8 +5,8 @@ this repository's Mach-O libraries on Linux (see
 `docs/BUILDING-ON-LINUX.md`). They cover the layer below the frameworks: the
 C library and kernel interfaces, libdispatch, XPC, simd, the Objective-C
 runtime, the C and Objective-C interfaces of CoreFoundation and Foundation,
-and the parts of zlib, bzip2, CommonCrypto, DNS-SD, LDAP and CUPS that the
-frameworks' headers and sources use.
+and the parts of zlib, bzip2, libcompression, SQLite, ICU, CommonCrypto, DNS-SD,
+LDAP and CUPS that the frameworks' headers and sources use.
 
 `Scripts/darwin-sysroot.sh` assembles the sysroot from them in a few
 seconds, on Linux or a Mac. It needs no Xcode and no SDK. It copies the
@@ -25,6 +25,7 @@ the stubs, and loads the system's libraries where it runs.
 | `usr/include/_DarwinModules/` | Headers that name another, for modules that share one. |
 | `System/Library/Frameworks/` | CoreFoundation's and Foundation's headers and module maps. |
 | `exports/` | The symbols each system library exports that code built here binds to. |
+| `framework-install-names.txt` | Where macOS keeps each framework: the install names `Scripts/build-frameworks-linux.py` builds with. |
 | `Tests/` | Programs that pin what the macros and inline functions do, with their recorded output. |
 
 ## The headers
@@ -91,9 +92,9 @@ one has to be, too.
 
 ### Not written
 
-- Other frameworks' headers.
-- Link stubs for zlib, bzip2, CUPS and LDAP: their headers are here, but
-  nothing can link to them yet.
+- Other frameworks' headers. This repository's own, in `Frameworks/`, are used.
+- Link stubs for LDAP: its headers are here, but nothing can link to it yet.
+- Of SQLite and ICU, all but the calls that this repository's sources make.
 - iOS's and the other systems' declarations, and 32-bit and big-endian
   machines.
 - Availability of single declarations: something added in a later macOS than
