@@ -24,8 +24,6 @@ API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(watchos, tvos) NS_SWIFT_UI_ACTOR
 @interface UICalendarView : UIView
 
-/// Makes a calendar view with no frame, showing the current month.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a calendar view in a frame, showing the current month.
 - (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
 /// Reads the view's own values from an archive; the calendar's settings start at their defaults.
