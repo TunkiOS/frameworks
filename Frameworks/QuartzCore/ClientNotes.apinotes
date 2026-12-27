@@ -1,0 +1,45 @@
+---
+Name: QuartzCore
+Classes:
+- Name: CAConstraint
+  Methods:
+  - Selector: 'constraintWithAttribute:relativeTo:attribute:'
+    MethodKind: Class
+    SwiftName: 'init(attribute:relativeTo:attribute:)'
+  - Selector: 'constraintWithAttribute:relativeTo:attribute:offset:'
+    MethodKind: Class
+    SwiftName: 'init(attribute:relativeTo:attribute:offset:)'
+- Name: CAMediaTimingFunction
+  Methods:
+  - Selector: 'functionWithName:'
+    MethodKind: Class
+    SwiftName: 'init(name:)'
+- Name: CAMetalLayer
+  Properties:
+  - Name: residencySet
+    Nullability: N
+    PropertyKind: Instance
+- Name: CAOpenGLLayer
+  Methods:
+  - Selector: 'copyCGLContextForPixelFormat:'
+    MethodKind: Instance
+    NullabilityOfRet: N
+  - Selector: 'copyCGLPixelFormatForDisplayMask:'
+    MethodKind: Instance
+    NullabilityOfRet: N
+- Name: CAPropertyAnimation
+  Methods:
+  - Selector: 'animationWithKeyPath:'
+    MethodKind: Class
+    SwiftName: 'init(keyPath:)'
+- Name: CAValueFunction
+  Methods:
+  - Selector: 'functionWithName:'
+    MethodKind: Class
+    SwiftName: 'init(name:)'
+Functions:
+- Name: CAFrameRateRangeIsEqualToRange
+  SwiftPrivate: true
+Globals:
+- Name: CAFrameRateRangeDefault
+  SwiftName: 'CAFrameRateRange.default'
