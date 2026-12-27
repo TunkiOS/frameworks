@@ -92,6 +92,21 @@ public enum MouseWaiting {
     public static let entered: UInt16 = 4
     public static let timedOut: UInt16 = 8
 
+    /// kMouseTrackingClientEvent and kMouseTrackingScrollWheel, for the
+    /// events of a wait that asks for them.
+    public static let clientEvent: UInt16 = 10
+    public static let scrolled: UInt16 = 11
+
+    /// kEventMouseWheelMoved and kEventMouseScroll.
+    public static let wheelTypes: Set<EventType> = [EventType(eventClass: "mous", kind: 10), EventType(eventClass: "mous", kind: 11)]
+
+    /// The result of an event that ended a wait for the program's events too.
+    /// One of the usual events gives its own result though the program asks
+    /// for it.
+    public static func result(of type: EventType, includingWheel: Bool) -> UInt16 {
+        result(of: type) ?? (includingWheel && wheelTypes.contains(type) ? scrolled : clientEvent)
+    }
+
     /// The result an event gives: mouse down 1, mouse up 2, dragged 5,
     /// modifiers changed 6, moved 9. Nil for any other event.
     public static func result(of type: EventType) -> UInt16? {
