@@ -1,6 +1,7 @@
 #import "Bonjour.h"
 #import <arpa/inet.h>
 #import <dns_sd.h>
+#import <fcntl.h>
 #import <sys/socket.h>
 
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"

@@ -1,5 +1,6 @@
 // What the files of CFNetwork share. The rules are in CFNetworkPrivate, which Bridge.swift calls.
 #import <Foundation/Foundation.h>
+#import <CFNetwork/CFNetwork.h>
 #import <Security/Security.h>
 
 #define HIDDEN __attribute__((visibility("hidden")))
