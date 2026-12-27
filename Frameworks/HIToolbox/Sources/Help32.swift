@@ -198,6 +198,27 @@ public func hmDisplayTag(_ content: UnsafeRawPointer?) -> Int32 {
     return noError
 }
 
+/// The Help menu, once it was asked for.
+nonisolated(unsafe) private var helpMenu: UInt = 0
+
+/// HMGetHelpMenu: the Help menu, put last in the menu bar the first time it is
+/// asked for. It has no items but the program's.
+@c(HMGetHelpMenu)
+public func hmGetHelpMenu(_ output: UnsafeMutablePointer<OpaquePointer?>?, _ firstItem: UnsafeMutablePointer<UInt16>?) -> Int32 {
+    guard let output else { return -50 }
+    if MenuList.shared.model(at: helpMenu) == nil {
+        // kHMHelpMenuID.
+        var reference: OpaquePointer?
+        guard createNewMenu(-16490, 0, &reference) == 0, let made = menuModel(reference) else { return -108 }
+        made.menu.setTitle("Help")
+        helpMenu = made.address
+        MenuList.shared.insert(made, beforeID: 0)
+    }
+    output.pointee = OpaquePointer(bitPattern: helpMenu)
+    firstItem?.pointee = 1
+    return 0
+}
+
 /// HMHideTag: no tag is up any more.
 @c(HMHideTag)
 public func hmHideTag() -> Int32 {
