@@ -2096,6 +2096,15 @@ extern OSStatus SetWindowDockTileMenu(WindowRef inWindow, MenuRef inMenu);
 /// The menu of a window's Dock tile, or NULL.
 extern MenuRef GetWindowDockTileMenu(WindowRef inWindow);
 
+/// Gives a port to draw a collapsed window's Dock tile in, for ReleaseQDContextForCollapsedWindowDockTile and not DisposePort to free.
+extern OSStatus CreateQDContextForCollapsedWindowDockTile(WindowRef inWindow, CGrafPtr *outContext);
+
+/// Frees the port of a collapsed window's Dock tile.
+extern OSStatus ReleaseQDContextForCollapsedWindowDockTile(WindowRef inWindow, CGrafPtr inContext);
+
+/// Gives a window a view of the program's own in place of a toolbar, or with NULL takes it away. The window releases it.
+extern OSStatus HIWindowSetToolbarView(WindowRef inWindow, HIViewRef inView);
+
 /// Updates the Dock tile of a collapsed window.
 extern OSStatus UpdateCollapsedWindowDockTile(WindowRef inWindow);
 

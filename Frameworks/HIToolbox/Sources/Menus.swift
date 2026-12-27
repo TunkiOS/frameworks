@@ -1509,6 +1509,36 @@ public func getMCEntry(_ menuID: Int16, _ item: Int16) -> UnsafeMutableRawPointe
     nil
 }
 
+// MARK: A menu's image
+
+/// Whether a call on a menu's image can go ahead: in the current port, since
+/// a CGContext can't be drawn into here.
+private func imageStatus(_ menu: OpaquePointer?, _ area: UnsafePointer<HIToolboxHeaders.Rect>?, _ context: UnsafeRawPointer?) -> Int32 {
+    guard model(menu) != nil else { return MenuStatus.menuInvalid }
+    return area == nil || context != nil ? parameterError : noError
+}
+
+/// EraseMenuBackground: the area in the port's background.
+@c(EraseMenuBackground)
+public func eraseMenuBackground(_ menu: OpaquePointer?, _ area: UnsafePointer<HIToolboxHeaders.Rect>?, _ context: UnsafeRawPointer?) -> Int32 {
+    let status = imageStatus(menu, area, context)
+    if status == noError { EraseRect(area) }
+    return status
+}
+
+/// ScrollMenuImage: moves the area's pixels; what they leave behind is in the
+/// port's background.
+@c(ScrollMenuImage)
+public func scrollMenuImage(_ menu: OpaquePointer?, _ area: UnsafePointer<HIToolboxHeaders.Rect>?, _ horizontal: Int32, _ vertical: Int32,
+                            _ context: UnsafeRawPointer?) -> Int32 {
+    let status = imageStatus(menu, area, context)
+    guard status == noError else { return status }
+    let uncovered = NewRgn()
+    ScrollRect(area, Int16(clamping: horizontal), Int16(clamping: vertical), uncovered)
+    DisposeRgn(uncovered)
+    return noError
+}
+
 // MARK: Debugging
 
 @c(DebugPrintMenu)

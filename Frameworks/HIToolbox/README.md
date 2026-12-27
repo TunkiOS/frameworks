@@ -344,7 +344,7 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 101 functions declared in the current SDK: those returning `OSStatus`
+- 94 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
 - 702 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
@@ -417,7 +417,7 @@ hand, not in CI:
 
     HITOOLBOX_32_STUB=<stub> Scripts/check-hitoolbox-32-abi.sh .build/hitoolbox-32/i386/libHIToolbox.so
 
-It reports 0 missing and 0 extra on both; the 1,681 functions the Swift
+It reports 0 missing and 0 extra on both; the 1,688 functions the Swift
 sources export are counted apart (`--with-swift` counts them, for the
 library with the Swift targets).
 
@@ -633,7 +633,8 @@ the image. In a compositing window nothing draws outside the views it is in.
 and its items: the delegate is asked for items, per-window attributes, menus and
 commands work, and a program can register its own class of item. No toolbar is
 drawn in its window, so its items can't be clicked, and there is no
-configuration sheet. A toolbar that saves its configuration doesn't, as the
+configuration sheet. A view given with `HIWindowSetToolbarView` is kept, shown
+and hidden as a state, and released, but isn't put in the window either. A toolbar that saves its configuration doesn't, as the
 format of its preferences isn't documented.
 `Sources/DataBrowsers32.swift`, `Sources/DataBrowserViews32.swift` and
 `Sources/DataBrowserItemData32.swift` have the data browser: items, containers,
@@ -678,11 +679,18 @@ and the views made for items. Graphite draws menus itself, in the system font,
 so none of these shows: `HIMenuGetContentView` gives no view, an item's view is
 made and kept but isn't put in the open menu, and `HIMenuViewGetMenu` is always
 NULL. `HIMenuSetSelection` and `CancelMenuTracking` do work on an open menu.
+`EraseMenuBackground` and `ScrollMenuImage` work on the current port, and answer
+`paramErr` when given a `CGContextRef`.
 `Sources/Accessibility32.swift` gives the English names of roles and actions.
 The theme's sound calls succeed and are silent.
 
 `Sources/ApplicationState32.swift` keeps the menus of the Dock's tiles, though
-there is no Dock to show them, and answers the focus and a window's theme brush.
+there is no Dock to show them, and `Sources/DockTiles32.swift` gives QuickDraw
+ports to draw the tiles in, whose drawing goes nowhere. The calls that draw
+tiles with Core Graphics, or make an image the tile, aren't written. A second
+`BeginQDContextForApplicationDockTile` before the end of the first answers NULL,
+which is our own choice. `ApplicationState32.swift` also answers the focus and a
+window's theme brush.
 `WindowPathSelect` pops up the program's own menu; the menu of the folders a
 window's file is in isn't made, and asking for it answers `userCanceledErr`.
 

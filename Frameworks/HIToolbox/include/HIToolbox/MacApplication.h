@@ -166,6 +166,12 @@ extern OSStatus SetApplicationDockTileMenu(MenuRef inMenu);
 /// The menu of the application's Dock tile, or NULL.
 extern MenuRef GetApplicationDockTileMenu(void);
 
+/// Gives a port to draw the application's Dock tile in, or NULL while it is being drawn.
+extern CGrafPtr BeginQDContextForApplicationDockTile(void);
+
+/// Ends drawing the application's Dock tile and frees the port.
+extern void EndQDContextForApplicationDockTile(CGrafPtr inContext);
+
 /// The script the application's text is in.
 extern ScriptCode GetApplicationScript(void);
 

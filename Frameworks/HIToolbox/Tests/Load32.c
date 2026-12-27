@@ -6858,6 +6858,86 @@ int main(int argc, char **argv) {
         DisposeRgn(proxyOutline);
         DisposeWindow(proxied);
     }
+    {
+        // Dock tiles: a collapsed window's and the application's.
+        extern void GetCPixel(short h, short v, RGBColor *color);
+        extern void PaintRect(const Rect *r);
+        extern Rect *GetPortBounds(CGrafPtr port, Rect *rect);
+        Rect tileContent = { 100, 100, 200, 300 }, tileBounds = { 0, 0, 0, 0 }, tileMark = { 10, 10, 20, 20 };
+        WindowRef tiled = NULL;
+        CGrafPtr tile = NULL, again = NULL;
+        GrafPtr beforeTile = NULL;
+        RGBColor marked = { 1, 1, 1 }, unmarked = { 0, 0, 0 };
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &tileContent, &tiled);
+        ShowWindow(tiled);
+        OSStatus tooEarly = CreateQDContextForCollapsedWindowDockTile(tiled, &tile);
+        CollapseWindow(tiled, 1);
+        OSStatus made = CreateQDContextForCollapsedWindowDockTile(tiled, &tile);
+        CreateQDContextForCollapsedWindowDockTile(tiled, &again);
+        GetPort(&beforeTile);
+        if (tile) {
+            GetPortBounds(tile, &tileBounds);
+            SetPort(tile);
+            PaintRect(&tileMark);
+            GetCPixel(15, 15, &marked);
+            GetCPixel(50, 50, &unmarked);
+            SetPort(beforeTile);
+        }
+        OSStatus other = ReleaseQDContextForCollapsedWindowDockTile(tiled, NULL);
+        OSStatus released = ReleaseQDContextForCollapsedWindowDockTile(tiled, tile);
+        if (tooEarly != -5615 || made != noError || again != tile || tileBounds.right != 128 || tileBounds.bottom != 128
+            || marked.red != 0 || unmarked.red != 0xFFFF || other != parameterError || released != noError
+            || ReleaseQDContextForCollapsedWindowDockTile(tiled, tile) != parameterError) {
+            printf("CreateQDContextForCollapsedWindowDockTile: %d, %d, %d, %d; %d by %d\n", (int)tooEarly, (int)made, (int)other,
+                   (int)released, tileBounds.right, tileBounds.bottom);
+            failures++;
+        }
+        CGrafPtr own = BeginQDContextForApplicationDockTile(), locked = BeginQDContextForApplicationDockTile();
+        EndQDContextForApplicationDockTile(own);
+        CGrafPtr later = BeginQDContextForApplicationDockTile();
+        EndQDContextForApplicationDockTile(later);
+        if (own == NULL || locked != NULL || later == NULL) {
+            printf("BeginQDContextForApplicationDockTile: the tile isn't locked and unlocked\n");
+            failures++;
+        }
+        // A view in a toolbar's place, which the window then owns.
+        HIViewRef tools = NULL;
+        HIScrollViewCreate(kHIScrollViewOptionsVertScroll, &tools);
+        OSStatus nothingToShow = ShowHideWindowToolbar(tiled, true, false);
+        OSStatus viewSet = HIWindowSetToolbarView(tiled, tools), viewShown = ShowHideWindowToolbar(tiled, true, false);
+        Boolean viewVisible = IsWindowToolbarVisible(tiled);
+        HIToolbarRef noToolbar = (HIToolbarRef)1;
+        GetWindowToolbar(tiled, &noToolbar);
+        Boolean viewKept = IsValidControlHandle(tools);
+        HIWindowSetToolbarView(tiled, NULL);
+        Boolean viewLeft = IsValidControlHandle(tools);
+        if (tools == NULL || nothingToShow != -5615 || viewSet != noError || viewShown != noError || !viewVisible || noToolbar != NULL
+            || !viewKept || viewLeft || IsWindowToolbarVisible(tiled)) {
+            printf("HIWindowSetToolbarView: %d, %d, %d; kept %d, then %d\n", (int)nothingToShow, (int)viewSet, (int)viewShown,
+                   viewKept, viewLeft);
+            failures++;
+        }
+        // A menu's image, in the current port.
+        MenuRef imaged = NewMenu(777, (ConstStr255Param)"\1i");
+        Rect scrolled = { 0, 0, 60, 60 };
+        RGBColor movedTo = { 1, 1, 1 }, movedFrom = { 0, 0, 0 }, erased = { 0, 0, 0 };
+        CollapseWindow(tiled, 0);
+        SetPort(GetWindowPort(tiled));
+        PaintRect(&tileMark);
+        OSStatus scroll = ScrollMenuImage(imaged, &scrolled, 0, 30, NULL);
+        GetCPixel(15, 45, &movedTo);
+        GetCPixel(15, 15, &movedFrom);
+        OSStatus erase = EraseMenuBackground(imaged, &scrolled, NULL);
+        GetCPixel(15, 45, &erased);
+        SetPort(beforeTile);
+        if (scroll != noError || erase != noError || movedTo.red != 0 || movedFrom.red != 0xFFFF || erased.red != 0xFFFF
+            || EraseMenuBackground(NULL, &scrolled, NULL) != -5623 || EraseMenuBackground(imaged, NULL, NULL) != parameterError) {
+            printf("ScrollMenuImage: %d, %d; %x, %x, %x\n", (int)scroll, (int)erase, movedTo.red, movedFrom.red, erased.red);
+            failures++;
+        }
+        DisposeMenu(imaged);
+        DisposeWindow(tiled);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
