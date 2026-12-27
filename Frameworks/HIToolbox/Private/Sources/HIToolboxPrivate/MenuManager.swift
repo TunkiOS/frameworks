@@ -356,6 +356,15 @@ public final class MenuList {
         return identifier == 0 ? nil : listed(menuID: identifier)
     }
 
+    /// HIMenuCopyParents: the menus that have a menu as an item's submenu, in
+    /// the order they were made in.
+    public func parents(of menu: MenuModel) -> [MenuModel] {
+        lock.lock()
+        let all = models.values.sorted { $0.address < $1.address }
+        lock.unlock()
+        return all.filter { parent in (1 ..< parent.count + 1).contains { submenu(of: parent, item: $0) === menu } }
+    }
+
     /// The menus a search starts from: the menu given, or the root menu's
     /// for none, the bar's menus if there is no root menu.
     public func searchRoots(_ start: MenuModel?) -> [MenuModel] {
