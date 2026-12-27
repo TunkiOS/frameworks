@@ -692,7 +692,7 @@ extension UIKit.UIViewConfigurationState : Swift._ObjectiveCBridgeable {
   /// The state an Objective-C state holds, or one with the current traits for nil.
   @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ _state: __UIViewConfigurationState?) -> UIKit.UIViewConfigurationState {
     guard let object = _state else { return UIViewConfigurationState(traitCollection: UITraitCollection.current) }
-    var state = UIViewConfigurationState(traitCollection: object.stateTraits)
+    var state = UIViewConfigurationState(traitCollection: object.traitCollection)
     state.isDisabled = object.flags.disabled
     state.isHighlighted = object.flags.highlighted
     state.isSelected = object.flags.selected
@@ -733,7 +733,7 @@ extension UIKit.UICellConfigurationState : Swift._ObjectiveCBridgeable {
   /// The state an Objective-C state holds, or one with the current traits for nil.
   @_effects(readonly) public static func _unconditionallyBridgeFromObjectiveC(_ _state: __UICellConfigurationState?) -> UIKit.UICellConfigurationState {
     guard let object = _state else { return UICellConfigurationState(traitCollection: UITraitCollection.current) }
-    var state = UICellConfigurationState(traitCollection: object.stateTraits)
+    var state = UICellConfigurationState(traitCollection: object.traitCollection)
     state.isDisabled = object.flags.disabled
     state.isHighlighted = object.flags.highlighted
     state.isSelected = object.flags.selected
