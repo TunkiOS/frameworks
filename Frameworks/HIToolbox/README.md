@@ -627,8 +627,13 @@ format of its preferences isn't documented.
 `Sources/DataBrowsers32.swift`, `Sources/DataBrowserViews32.swift` and
 `Sources/DataBrowserItemData32.swift` have the data browser: items, containers,
 columns, sorting, the selection, editing by calls and the user's arrangement.
-It isn't drawn yet and takes no clicks or keys, and the custom, drag, menu and
-help callbacks are kept but not called. The spaces in its cells
+`Sources/DataBrowserTracking32.swift` draws it, as a list or in columns, and
+handles clicks, double clicks, scroll bars, keys, custom columns and contextual
+menus. Icons are left out, as nothing here draws an IconRef, and a relative date
+is shown as any other. A slider can't be dragged, the list doesn't scroll as the
+mouse is dragged past its end, and the drag and help callbacks are kept but not
+called. How dates are written, and when a second click starts editing, are our
+own choices. The spaces in its cells
 (`DataBrowserGetMetric`), and result codes the documentation doesn't name, are
 our own choices, and so is what is in `GetDataBrowserUserState`'s dictionary: one
 from Mac OS X isn't understood. The two accessibility calls aren't written.
