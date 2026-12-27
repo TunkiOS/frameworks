@@ -392,6 +392,56 @@ public func getThemeCheckBoxStyle(_ output: UnsafeMutablePointer<UInt16>?) -> In
     return noError
 }
 
+// MARK: The theme's settings
+
+/// GetTheme: the settings of the one theme there is, as a collection.
+// QUIRK: only these seven tags are given, each with ID 0 and the sizes here;
+// observed on Mac OS X 10.5.8 (PowerPC) with GetTheme, pinned by the GetTheme
+// block of Load32.c.
+@c(GetTheme)
+public func getTheme(_ settings: Collection?) -> Int32 {
+    guard let settings else { return parameterError }
+    func bytes<Value>(_ value: Value) -> [UInt8] { withUnsafeBytes(of: value) { Array($0) } }
+    func brush(_ number: Int) -> [UInt8] {
+        let found = try? Theme.brushColor(number)
+        return bytes(found.map(color) ?? HIToolboxHeaders.RGBColor())
+    }
+    func name(_ text: String) -> [UInt8] { [UInt8(text.utf8.count)] + text.utf8 }
+    let tags: [(tag: GraphiteCore.FourCharCode, data: [UInt8])] = [
+        ("coll", [1]), ("hcol", brush(-3)), ("name", name("Aqua")), ("sbar", bytes(Theme.scrollBarArrowStyle)),
+        ("sbth", bytes(Theme.scrollBarThumbStyle)), ("tint", brush(-5)), ("varn", name("Blue")),
+    ]
+    for entry in tags {
+        let status = AddCollectionItem(settings, entry.tag.rawValue, 0, Int32(entry.data.count), entry.data)
+        guard status == 0 else { return Int32(status) }
+    }
+    return noError
+}
+
+/// SetTheme: there is one theme, which stays as it is.
+@c(SetTheme)
+public func setTheme(_ settings: Collection?) -> Int32 { settings == nil ? parameterError : noError }
+
+/// IterateThemes: the callback isn't called, as on Mac OS X.
+@c(IterateThemes)
+public func iterateThemes(_ procedure: UnsafeRawPointer?, _ userData: UnsafeMutableRawPointer?) -> Int32 {
+    procedure == nil ? parameterError : noError
+}
+
+// The theme has no sounds.
+// QUIRK: any kind of sound is accepted, one there is no such sound for too;
+// observed on Mac OS X 10.5.8 (PowerPC), pinned by the GetTheme block of
+// Load32.c.
+
+@c(PlayThemeSound)
+public func playThemeSound(_ kind: UInt32) -> Int32 { noError }
+
+@c(BeginThemeDragSound)
+public func beginThemeDragSound(_ kind: UInt32) -> Int32 { noError }
+
+@c(EndThemeDragSound)
+public func endThemeDragSound() -> Int32 { noError }
+
 /// RegisterAppearanceClient: every program already draws with the theme,
 /// so there is nothing to register.
 @c(RegisterAppearanceClient)
