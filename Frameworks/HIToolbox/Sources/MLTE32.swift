@@ -10,6 +10,7 @@
 import CoreFoundation
 import GraphiteCore
 import GraphiteText
+import GraphiteViews
 import HIToolboxPrivate
 import HIToolboxHeaders
 
@@ -37,6 +38,7 @@ private final class TextFrame {
     var noUserIO: UInt = 0
     var dragDisabled: UInt = 0
     var background: HIToolboxHeaders.RGBColor?
+    var erases = true
     var caretOn = false
     var caretTime: UInt32 = 0
     var lastClick: (offset: Int, time: UInt32)?
@@ -47,11 +49,24 @@ private final class TextFrame {
     var eventTarget: OpaquePointer?
     var fontDefaults: [TXNMacOSPreferredFontDescription] = []
     let frameID: UInt32
+    /// The view the object is in, if one made it.
+    var host: TextHost?
+    var isHostDrawing = false
 
     init(document: Document, frameID: UInt32) {
         self.document = document
         self.frameID = frameID
     }
+}
+
+/// What a text object asks of the view it is in.
+struct TextHost {
+    /// Draws the view, with what is over and behind it.
+    var redraw: () -> Void
+    /// The part of the view that is seen now; nil for none.
+    var seen: () -> GraphiteCore.Rect?
+    /// The text has another size, or scrolled.
+    var moved: () -> Void
 }
 
 nonisolated(unsafe) private var frames: [UInt: TextFrame] = [:]
@@ -210,6 +225,7 @@ private func relayout(_ found: TextFrame) {
     }.max() ?? 0
     document.setTextBounds(GraphiteText.TXNLongRect(top: box.top, left: box.left, bottom: box.top &+ Int32(clamping: height),
                                                     right: box.left &+ Int32(clamping: widest)))
+    found.host?.moved()
 }
 
 /// Where an offset is drawn: its line, and the point at the line's top.
@@ -259,21 +275,33 @@ private func highlight(_ found: TextFrame) {
     }
 }
 
+/// Keeps the current port's clip region within another too.
+private func clipFurther(to region: RgnHandle?) {
+    let both = NewRgn()
+    GetClip(both)
+    SectRgn(both, region, both)
+    SetClip(both)
+    DisposeRgn(both)
+}
+
 /// Draws the text in the view, or the part of it in a rectangle, each run
 /// in its style, and the selection if asked.
 private func draw(_ found: TextFrame, in clip: HIToolboxHeaders.Rect? = nil, selection: Bool = true) {
+    if let host = found.host, !found.isHostDrawing { return host.redraw() }
     guard found.visible, found.port != nil else { return }
     inPort(found) {
-        let view = rect(found.document.view)
+        var view = rect(found.document.view)
+        if let host = found.host { view = host.seen().map { intersection(rect($0), view) } ?? HIToolboxHeaders.Rect() }
         var area = clip.map { intersection($0, view) } ?? view
         let saved = NewRgn()
         GetClip(saved)
         ClipRect(&area)
+        if found.host != nil { clipFurther(to: saved) }
         var back = HIToolboxHeaders.RGBColor(), fore = HIToolboxHeaders.RGBColor()
         GetBackColor(&back)
         GetForeColor(&fore)
         if var color = found.background { RGBBackColor(&color) }
-        EraseRect(&area)
+        if found.erases { EraseRect(&area) }
         var current: GrafPtr?
         GetPort(&current)
         let font = GetPortTextFont(current), face = GetPortTextFace(current), size = GetPortTextSize(current)
@@ -621,6 +649,7 @@ public func txnIdle(_ object: HIToolboxHeaders.TXNObject?) {
     guard now &- found.caretTime >= getCaretTime() else { return }
     inPort(found) {
         var view = rect(found.document.view)
+        if let host = found.host { view = host.seen().map { intersection(rect($0), view) } ?? HIToolboxHeaders.Rect() }
         let saved = NewRgn()
         GetClip(saved)
         ClipRect(&view)
@@ -1407,4 +1436,67 @@ public func txnGetFontDefaults(_ object: HIToolboxHeaders.TXNObject?, _ count: U
     count.pointee = UInt(copied)
     return noError
 }
+
+// MARK: In a view
+
+/// Puts a text object in a view.
+func hostText(_ object: UInt, _ host: TextHost) { frames[object]?.host = host }
+
+/// Brings a view's text object up to date with the view: its window, its
+/// place there, and whether it has the focus. The text keeps how far it has
+/// scrolled.
+func placeText(_ object: UInt, window: OpaquePointer?, view: GraphiteCore.Rect, isFocused: Bool) {
+    guard let found = frames[object] else { return }
+    found.focused = isFocused
+    if found.window != window || found.port == nil {
+        attach(found, window: window, port: window.flatMap { getWindowPort($0) }, sizeToPort: false)
+    }
+    let document = found.document, box = document.destination
+    guard document.view != view else { return }
+    let place = TextViewPlace(view: document.view, top: Int(box.top), left: Int(box.left)).moved(to: view)
+    let width = document.wraps ? Int32(view.right) - Int32(view.left) : box.right - box.left
+    document.setRectBounds(view: view, destination: GraphiteText.TXNLongRect(top: Int32(clamping: place.top), left: Int32(clamping: place.left),
+        bottom: Int32(clamping: place.top) &+ (Int32(view.bottom) - Int32(view.top)), right: Int32(clamping: place.left) &+ width))
+    relayout(found)
+    // A taller view may leave room after the text's end.
+    found.isHostDrawing = true
+    let port = found.port
+    found.port = nil
+    scroll(found, vertically: 0, horizontally: 0)
+    found.port = port
+    found.isHostDrawing = false
+}
+
+/// Draws a text object as part of its view.
+func drawHostedText(_ object: UInt) {
+    guard let found = frames[object], !found.isHostDrawing else { return }
+    found.isHostDrawing = true
+    draw(found)
+    found.isHostDrawing = false
+}
+
+/// What a scroll view is told of a text object.
+func textExtent(_ object: UInt) -> ScrollExtent? {
+    guard let found = frames[object] else { return nil }
+    let document = found.document
+    return TextViewPlace(view: document.view, top: Int(document.destination.top), left: Int(document.destination.left))
+        .extent(width: document.wraps ? 0 : Int(document.textBounds.right) - Int(document.textBounds.left),
+                height: found.layout.height(lineHeight: found.defaultHeight), lineHeight: found.defaultHeight)
+}
+
+/// Scrolls a text object to show from a place, no further than its ends.
+func scrollText(_ object: UInt, to origin: ViewPoint) {
+    guard let found = frames[object] else { return }
+    let box = found.document.destination
+    let distance = TextViewPlace(view: found.document.view, top: Int(box.top), left: Int(box.left)).distance(to: origin)
+    scroll(found, vertically: distance.down, horizontally: distance.right)
+}
+
+/// Whether a view's text object erases behind its text.
+func setTextErases(_ object: UInt, _ erases: Bool) { frames[object]?.erases = erases }
+
+/// A text object's selection, and its text.
+func textSelection(_ object: UInt) -> Range<Int> { frames[object]?.document.selection ?? 0 ..< 0 }
+
+func textUnits(_ object: UInt) -> [UInt16] { frames[object]?.document.units ?? [] }
 #endif
