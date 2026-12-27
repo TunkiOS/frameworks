@@ -76,3 +76,14 @@ private func same(_ radius: Double) -> CornerSpecs.Radii {
     #expect(CornerSpecs.edges(top: .containerConcentric(minimumRadius: 0), bottom: .containerConcentric(minimumRadius: 0)).radii(width: 60, height: 40, in: near)
             == CornerSpecs.Radii(topLeft: 20, topRight: 20, bottomLeft: 0, bottomRight: 0))
 }
+
+@Test func cornerRadiiAsArchived() {
+    let kept: [(CornerRadiusSpec, String, Double)] = [
+        (.fixed(radius: 3), "fixed", 3), (.containerConcentric(minimumRadius: 2), "containerConcentric", 2), (.capsule, "fixed", .greatestFiniteMagnitude),
+    ]
+    for (spec, kind, length) in kept {
+        #expect(spec.archived.kind == kind && spec.archived.length == length)
+        #expect(CornerRadiusSpec(archivedKind: kind, length: length) == spec)
+    }
+    #expect(CornerRadiusSpec(archivedKind: "other", length: 1) == nil)
+}
