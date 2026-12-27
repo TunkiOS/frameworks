@@ -13,6 +13,31 @@ public enum CornerRadiusSpec: Hashable, Sendable {
         case .capsule: return "capsule"
         }
     }
+
+    /// The radius as an archive keeps it: the name of its kind and a length.
+    ///
+    /// QUIRK: a capsule is kept as a fixed radius of the largest number;
+    /// observed by archiving configurations on Mac Catalyst 27.0, pinned by
+    /// `cornerRadiiAsArchived`.
+    public var archived: (kind: String, length: Double) {
+        switch self {
+        case .fixed(let radius): return (Self.fixedKind, radius)
+        case .containerConcentric(let minimum): return (Self.concentricKind, minimum)
+        case .capsule: return (Self.fixedKind, .greatestFiniteMagnitude)
+        }
+    }
+
+    /// The radius an archive keeps, or nil for a kind no radius has.
+    public init?(archivedKind kind: String, length: Double) {
+        switch kind {
+        case Self.fixedKind: self = length == .greatestFiniteMagnitude ? .capsule : .fixed(radius: length)
+        case Self.concentricKind: self = .containerConcentric(minimumRadius: length)
+        default: return nil
+        }
+    }
+
+    public static let fixedKind = "fixed"
+    public static let concentricKind = "containerConcentric"
 }
 
 /// The corners of a view: each one's radius, or nil where none is given, and
