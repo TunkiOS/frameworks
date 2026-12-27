@@ -6790,6 +6790,74 @@ int main(int argc, char **argv) {
         DisposeMenuBar(barBefore);
         if (nibBundle) CFRelease(nibBundle);
     }
+    {
+        // A proxy's drag carries its file; a modified window's file stays.
+        Rect proxyContent = { 100, 100, 200, 300 }, proxyEdge;
+        WindowRef proxied = NULL;
+        FSSpec proxySpec;
+        memset(&proxySpec, 0, sizeof proxySpec);
+        memcpy(&proxySpec, "\xFF\x9C\0\0\0\2\1a", 8);
+        DragRef proxyDrag = NULL, noProxyDrag = NULL;
+        RgnHandle proxyOutline = NewRgn();
+        Point pressed = { 92, 200 };
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &proxyContent, &proxied);
+        ShowWindow(proxied);
+        Boolean startsModified = IsWindowModified(proxied);
+        OSStatus without = BeginWindowProxyDrag(proxied, &noProxyDrag, NULL);
+        SetWindowProxyFSSpec(proxied, &proxySpec);
+        OSStatus modified = TrackWindowProxyDrag(proxied, pressed);
+        SetWindowModified(proxied, 0);
+        OSStatus unmoved = TrackWindowProxyDrag(proxied, pressed);
+        OSStatus begun = BeginWindowProxyDrag(proxied, &proxyDrag, proxyOutline);
+        HFSFlavor carried;
+        memset(&carried, 0, sizeof carried);
+        Size carriedSize = sizeof carried;
+        OSErr read = GetFlavorData(proxyDrag, (DragItemRef)1, kDragFlavorTypeHFS, &carried, &carriedSize, 0);
+        GetRegionBounds(proxyOutline, &proxyEdge);
+        if (!startsModified || without != -5602 || modified != -5615 || unmoved != -5607 || begun != noError
+            || read != noError || carriedSize != sizeof carried
+            || memcmp(&carried.fileSpec, &proxySpec, sizeof proxySpec) != 0 || proxyEdge.right - proxyEdge.left != 16 || proxyEdge.bottom > 100) {
+            printf("BeginWindowProxyDrag: %d, %d, %d, %d, %d, %d; %ld bytes\n", startsModified, (int)without, (int)modified,
+                   (int)unmoved, (int)begun, read, (long)carriedSize);
+            failures++;
+        }
+        // The mouse moves into the content and lets go: once with the
+        // caller's drag, once with one HIWindowTrackProxyDrag makes.
+        const HIPoint dragged = { 200, 150 };
+        EventRef proxyEvents[2] = { NULL, NULL };
+        const UInt32 proxyKinds[] = { kEventMouseDragged, kEventMouseUp };
+        for (int index = 0; index < 2; index++) {
+            CreateEvent(NULL, kEventClassMouse, proxyKinds[index], 0, 0, &proxyEvents[index]);
+            SetEventParameter(proxyEvents[index], kEventParamMouseLocation, typeHIPoint, sizeof dragged, &dragged);
+        }
+        OSStatus followed[2] = { 1, 1 };
+        dragReceives = 0;
+        dragReceiveResult = noError;
+        InstallReceiveHandler(TakeDrop, proxied, NULL);
+        for (int round = 0; round < 2; round++) {
+            PostEventToQueue(GetMainEventQueue(), proxyEvents[0], kEventPriorityStandard);
+            PostEventToQueue(GetMainEventQueue(), proxyEvents[1], kEventPriorityStandard);
+            EventRef pressEvent = NULL;
+            const HIPoint pressPlace = { 200, 92 };
+            CreateEvent(NULL, kEventClassMouse, kEventMouseDown, 0, 0, &pressEvent);
+            SetEventParameter(pressEvent, kEventParamMouseLocation, typeHIPoint, sizeof pressPlace, &pressPlace);
+            followed[round] = round == 0 ? TrackWindowProxyFromExistingDrag(proxied, pressed, proxyDrag, proxyOutline)
+                                         : HIWindowTrackProxyDrag(proxied, pressEvent, NULL);
+            ReleaseEvent(pressEvent);
+        }
+        if (followed[0] != noError || followed[1] != noError || dragReceives != 2) {
+            printf("TrackWindowProxyFromExistingDrag: %d, %d, %d receives\n", (int)followed[0], (int)followed[1], dragReceives);
+            failures++;
+        }
+        RemoveReceiveHandler(TakeDrop, proxied);
+        if (EndWindowProxyDrag(proxied, proxyDrag) != noError || EndWindowProxyDrag(proxied, proxyDrag) != -1850) {
+            printf("EndWindowProxyDrag: the drag was kept\n");
+            failures++;
+        }
+        for (int index = 0; index < 2; index++) ReleaseEvent(proxyEvents[index]);
+        DisposeRgn(proxyOutline);
+        DisposeWindow(proxied);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
