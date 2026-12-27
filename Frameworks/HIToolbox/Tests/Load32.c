@@ -370,6 +370,56 @@ static OSStatus NoteAcceptedText(EventHandlerCallRef call, EventRef event, void 
     return 0;
 }
 
+/// An object that archives a number and another object.
+typedef struct {
+    HIObjectRef self, partner;
+    SInt32 number;
+} Archived;
+
+static int archivesEncoded, archivesRead, archivesCreated, archivesForEditor;
+
+static OSStatus ArchivedHandler(EventHandlerCallRef call, EventRef event, void *data) {
+    Archived *archived = data;
+    HIArchiveRef archive = NULL;
+    Boolean forEditor = false;
+    OSStatus status = 0;
+    switch (GetEventKind(event)) {
+    case kEventHIObjectConstruct:
+        archived = calloc(1, sizeof *archived);
+        GetEventParameter(event, kEventParamHIObjectInstance, typeHIObjectRef, NULL, sizeof archived->self, NULL, &archived->self);
+        SetEventParameter(event, kEventParamHIObjectInstance, typeVoidPtr, sizeof archived, &archived);
+        return 0;
+    case kEventHIObjectInitialize:
+        status = CallNextEventHandler(call, event);
+        if (status != 0) return status;
+        HIObjectSetArchivingIgnored(archived->self, false);
+        if (GetEventParameter(event, kEventParamHIArchive, 'cfty', NULL, sizeof archive, NULL, &archive) == 0) {
+            archivesRead++;
+            status = HIArchiveDecodeNumber(archive, CFSTR("Number"), kCFNumberSInt32Type, &archived->number);
+            HIArchiveCopyDecodedCFType(archive, CFSTR("Partner"), (CFTypeRef *)&archived->partner);
+        }
+        return status;
+    case kEventHIObjectEncode:
+        status = CallNextEventHandler(call, event);
+        if (status != 0) return status;
+        archivesEncoded++;
+        GetEventParameter(event, kEventParamHIArchive, 'cfty', NULL, sizeof archive, NULL, &archive);
+        status = HIArchiveEncodeNumber(archive, CFSTR("Number"), kCFNumberSInt32Type, &archived->number);
+        if (status == 0 && archived->partner) status = HIArchiveEncodeCFType(archive, CFSTR("Partner"), archived->partner);
+        return status;
+    case kEventHIObjectCreatedFromArchive:
+        archivesCreated++;
+        GetEventParameter(event, kEventParamDecodingForEditor, 'bool', NULL, sizeof forEditor, NULL, &forEditor);
+        if (forEditor) archivesForEditor++;
+        return 0;
+    case kEventHIObjectDestruct:
+        if (archived->partner) CFRelease(archived->partner);
+        free(archived);
+        return 0;
+    }
+    return eventNotHandledErr;
+}
+
 /// The commands a sheet's target was sent, and how many.
 static UInt32 sheetCommand;
 static int sheetCommands;
@@ -815,6 +865,8 @@ static OSStatus noHelp(ControlRef control, Point mouse, HMContentRequest request
 int main(int argc, char **argv) {
     (void)argc;
     int failures = 0;
+    // A crash must not lose the failures before it.
+    setvbuf(stdout, NULL, _IONBF, 0);
     OSStatus status = HMSetDialogHelpFromBalloonRsrc(NULL, 0, 0);
     if (status != -4) {
         printf("HMSetDialogHelpFromBalloonRsrc: %d, expected unimpErr\n", (int)status);
@@ -6264,6 +6316,130 @@ int main(int argc, char **argv) {
             failures++;
         }
         CFRelease(mixedText);
+    }
+    {
+        // An archive of plain values, written, read and refused.
+        HIArchiveRef written = NULL, read = NULL;
+        CFDataRef archivedData = NULL, notData = NULL;
+        double half = 0.5, halfNow = 0;
+        SInt32 answer = 42;
+        SInt16 answerNow = 0;
+        Boolean yesNow = false;
+        CFTypeRef textBack = NULL, nothing = NULL;
+        // Not a CFSTR, which holds ASCII only, and not that on ppc.
+        const UniChar cafe[] = { 'c', 'a', 'f', 0xE9 };
+        CFStringRef cafeText = CFStringCreateWithCharacters(NULL, cafe, 4);
+        OSStatus begun = HIArchiveCreateForEncoding(&written);
+        OSStatus yesPut = HIArchiveEncodeBoolean(written, CFSTR("Yes"), true);
+        OSStatus numberPut = HIArchiveEncodeNumber(written, CFSTR("Answer"), kCFNumberSInt32Type, &answer);
+        OSStatus halfPut = HIArchiveEncodeNumber(written, CFSTR("Half"), kCFNumberDoubleType, &half);
+        OSStatus textPut = HIArchiveEncodeCFType(written, CFSTR("Text"), cafeText);
+        OSStatus wrongWay = HIArchiveDecodeBoolean(written, CFSTR("Yes"), &yesNow);
+        OSStatus written2 = HIArchiveCopyEncodedData(written, &archivedData);
+        OSStatus tooLate = HIArchiveEncodeBoolean(written, CFSTR("No"), false);
+        OSStatus opened = HIArchiveCreateForDecoding(archivedData, 0, &read);
+        OSStatus yesGot = HIArchiveDecodeBoolean(read, CFSTR("Yes"), &yesNow);
+        OSStatus numberGot = HIArchiveDecodeNumber(read, CFSTR("Answer"), kCFNumberSInt16Type, &answerNow);
+        OSStatus halfGot = HIArchiveDecodeNumber(read, CFSTR("Half"), kCFNumberDoubleType, &halfNow);
+        OSStatus textGot = HIArchiveCopyDecodedCFType(read, CFSTR("Text"), &textBack);
+        OSStatus missing = HIArchiveCopyDecodedCFType(read, CFSTR("Other"), &nothing);
+        if (begun != noError || yesPut != noError || numberPut != noError || halfPut != noError || textPut != noError || wrongWay != -6780
+            || written2 != noError || archivedData == NULL || CFDataGetLength(archivedData) < 8
+            || memcmp(CFDataGetBytePtr(archivedData), "bplist00", 8) != 0 || tooLate != -6782 || opened != noError || yesGot != noError || !yesNow
+            || numberGot != noError || answerNow != 42 || halfGot != noError || halfNow != 0.5 || textGot != noError || textBack == NULL
+            || CFStringCompare(textBack, cafeText, 0) != 0 || missing != -6781 || nothing != NULL
+            || HIArchiveEncodeBoolean(read, CFSTR("Yes"), true) != -6780 || HIArchiveCopyEncodedData(read, &notData) != -6780
+            || CFGetTypeID(read) != HIArchiveGetTypeID()) {
+            printf("HIArchive: put %d, %d, %d, %d; %d; %d, %d; opened %d, got %d, %d, %d, %d; missing %d\n", (int)yesPut, (int)numberPut, (int)halfPut,
+                   (int)textPut, (int)wrongWay, (int)written2, (int)tooLate, (int)opened, (int)yesGot, (int)numberGot, (int)halfGot, (int)textGot,
+                   (int)missing);
+            failures++;
+        }
+        if (textBack) CFRelease(textBack);
+        CFRelease(cafeText);
+        if (archivedData) CFRelease(archivedData);
+        CFRelease(written);
+        if (read) CFRelease(read);
+        CFDataRef junk = CFDataCreate(NULL, (const UInt8 *)"junk", 4);
+        read = NULL;
+        if (HIArchiveCreateForDecoding(junk, 0, &read) == noError || read != NULL) {
+            printf("HIArchiveCreateForDecoding: took data that isn't an archive\n");
+            failures++;
+        }
+        CFRelease(junk);
+        // Two objects that share a partner, which is one object again.
+        const EventTypeSpec archivedKinds[] = {
+            { kEventClassHIObject, kEventHIObjectConstruct }, { kEventClassHIObject, kEventHIObjectInitialize },
+            { kEventClassHIObject, kEventHIObjectDestruct }, { kEventClassHIObject, kEventHIObjectEncode },
+            { kEventClassHIObject, kEventHIObjectCreatedFromArchive } };
+        CFStringRef archivedClass = CFStringCreateWithCString(NULL, "com.example.archived", kCFStringEncodingUTF8);
+        CFStringRef laterClass = CFStringCreateWithCString(NULL, "com.example.later", kCFStringEncodingUTF8);
+        HIObjectRef one = NULL, two = NULL, shared = NULL, oneBack = NULL, twoBack = NULL, ignored = NULL;
+        HIObjectClassRef archivedClassRef = NULL;
+        HIObjectRegisterSubclass(archivedClass, NULL, 0, ArchivedHandler, 5, archivedKinds, NULL, &archivedClassRef);
+        HIObjectCreate(archivedClass, NULL, &one);
+        HIObjectCreate(archivedClass, NULL, &two);
+        HIObjectCreate(archivedClass, NULL, &shared);
+        HIObjectCreate(archivedClass, NULL, &ignored);
+        HIObjectSetArchivingIgnored(ignored, true);
+        Archived *first = HIObjectDynamicCast(one, archivedClass), *second = HIObjectDynamicCast(two, archivedClass);
+        first->number = 1;
+        second->number = 2;
+        ((Archived *)HIObjectDynamicCast(shared, archivedClass))->number = 3;
+        first->partner = second->partner = shared;
+        CFRetain(shared);
+        // The second is archived as a class this program doesn't have.
+        const void *customKeys[] = { kHIObjectCustomDataClassIDKey, kHIObjectCustomDataSuperClassIDKey };
+        const void *customValues[] = { laterClass, archivedClass };
+        CFDictionaryRef custom = CFDictionaryCreate(NULL, customKeys, customValues, 2, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+        CFDictionaryRef customNow = NULL, customBack = NULL;
+        OSStatus customSet = HIObjectSetCustomArchiveData(two, custom);
+        HIObjectCopyCustomArchiveData(two, &customNow);
+        HIArchiveCreateForEncoding(&written);
+        OSStatus onePut = HIArchiveEncodeCFType(written, CFSTR("One"), one), twoPut = HIArchiveEncodeCFType(written, CFSTR("Two"), two);
+        OSStatus ignoredPut = HIArchiveEncodeCFType(written, CFSTR("Ignored"), ignored);
+        HIArchiveCopyEncodedData(written, &archivedData);
+        CFRelease(written);
+        HIArchiveCreateForDecoding(archivedData, 0, &read);
+        OSStatus unknownClass = HIArchiveCopyDecodedCFType(read, CFSTR("Two"), (CFTypeRef *)&twoBack);
+        CFRelease(read);
+        archivesRead = archivesCreated = 0;
+        HIArchiveCreateForDecoding(archivedData, kHIArchiveDecodeSuperclassForUnregisteredObjects | kHIArchiveDecodingForEditor, &read);
+        OSStatus oneGot = HIArchiveCopyDecodedCFType(read, CFSTR("One"), (CFTypeRef *)&oneBack);
+        OSStatus twoGot = HIArchiveCopyDecodedCFType(read, CFSTR("Two"), (CFTypeRef *)&twoBack);
+        CFRelease(read);
+        Archived *firstBack = HIObjectDynamicCast(oneBack, archivedClass), *secondBack = HIObjectDynamicCast(twoBack, archivedClass);
+        HIObjectCopyCustomArchiveData(twoBack, &customBack);
+        if (customSet != noError || customNow != custom || onePut != noError || twoPut != noError || ignoredPut != -6783 || archivesEncoded != 3
+            || unknownClass == noError || oneGot != noError || twoGot != noError || firstBack == NULL || secondBack == NULL
+            || firstBack->number != 1 || secondBack->number != 2 || firstBack->partner == NULL || firstBack->partner != secondBack->partner
+            || archivesRead != 3 || archivesCreated != 3 || archivesForEditor != 3 || customBack == NULL
+            || CFStringCompare(CFDictionaryGetValue(customBack, kHIObjectCustomDataClassIDKey), laterClass, 0) != 0) {
+            printf("HIArchiveEncodeCFType: put %d, %d, %d; encoded %d; got %d, %d, %d; read %d, created %d, for an editor %d\n", (int)onePut,
+                   (int)twoPut, (int)ignoredPut, archivesEncoded, (int)unknownClass, (int)oneGot, (int)twoGot, archivesRead, archivesCreated,
+                   archivesForEditor);
+            failures++;
+        }
+        Boolean seenAtFirst = !HIObjectIsAccessibilityIgnored(one);
+        HIObjectSetAccessibilityIgnored(one, true);
+        if (!seenAtFirst || !HIObjectIsAccessibilityIgnored(one) || HIObjectSetAccessibilityIgnored(NULL, true) != parameterError) {
+            printf("HIObjectSetAccessibilityIgnored: wrong\n");
+            failures++;
+        }
+        if (customNow) CFRelease(customNow);
+        if (customBack) CFRelease(customBack);
+        CFRelease(custom);
+        if (archivedData) CFRelease(archivedData);
+        HIObjectRef all[] = { one, two, ignored, oneBack, twoBack };
+        for (int index = 0; index < 5; index++) if (all[index]) CFRelease(all[index]);
+        // Nothing kept any of them.
+        OSStatus gone = HIObjectUnregisterClass(archivedClassRef);
+        if (gone != noError) {
+            printf("HIArchive: an object was kept: %d\n", (int)gone);
+            failures++;
+        }
+        CFRelease(archivedClass);
+        CFRelease(laterClass);
     }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
