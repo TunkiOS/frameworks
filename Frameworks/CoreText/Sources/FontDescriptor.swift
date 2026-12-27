@@ -7,8 +7,12 @@ final class NativeFontDescriptor: NSObject {
     let attributes: [String: Any]
     /// Where the font is, for a descriptor that was made from one.
     let location: Typeface.Location?
+    /// What it was made with for the functions no header declares (InterfaceFonts.swift).
+    let options: InterfaceOptions
 
-    init(_ attributes: [String: Any], location: Typeface.Location? = nil) { (self.attributes, self.location) = (attributes, location) }
+    init(_ attributes: [String: Any], location: Typeface.Location? = nil, options: InterfaceOptions = []) {
+        (self.attributes, self.location, self.options) = (attributes, location, options)
+    }
 
     @objc(_cfTypeID) func cfTypeID() -> UInt { NativeTextTypeID.fontDescriptor }
 
@@ -59,7 +63,7 @@ final class NativeFontDescriptor: NSObject {
 
     // QUIRK: a font of the system has a use in place of a name. Observed on macOS 27.0.1 in the descriptors of the
     // fonts that CTFontCreateUIFontForLanguage makes; checkInterfaceFonts pins it.
-    private static let usage = "NSCTFontUIUsageAttribute"
+    static let usage = "NSCTFontUIUsageAttribute"
     private static let usages: [(role: SystemRole, usage: String)] = {
         var usages: [(SystemRole, String)] = [(.regular, "CTFontRegularUsage"), (.emphasized, "CTFontEmphasizedUsage"),
                                               (.italic, "CTFontObliqueUsage"), (.emphasizedItalic, "CTFontEmphasizedObliqueUsage")]
@@ -85,9 +89,16 @@ final class NativeFontDescriptor: NSObject {
     }
 
     var systemRole: SystemRole? {
+        if let styled { return styled.role }
+        return usedRole
+    }
+
+    /// The role its use, name or family gives, whatever its traits are.
+    var usedRole: SystemRole? {
         if let usage = attributes[NativeFontDescriptor.usage] as? String { return NativeFontDescriptor.usages.first { $0.usage == usage }?.role }
         if let name = attributes[kCTFontNameAttribute as String] as? String { return SystemRole(named: name) }
-        return (attributes[kCTFontFamilyNameAttribute as String] as? String).flatMap(SystemRole.init(family:))
+        if let family = attributes[kCTFontFamilyNameAttribute as String] as? String { return SystemRole(family: family) }
+        return options.contains(.isInterface) && attributes[kCTFontTraitsAttribute as String] == nil ? .regular : nil
     }
 
     /// The weight its traits have.
@@ -100,6 +111,7 @@ final class NativeFontDescriptor: NSObject {
     /// QUIRK: a weight changes one that has a use or only a family, and not one that has a name. Observed on macOS 27.0.1 with
     /// CTFontCreateWithFontDescriptor; checkSystemWeights pins it.
     func systemFont(size: Double) -> SizedFont? {
+        if let styled { return styledFont(styled, size: size) }
         guard let role = systemRole, let font = SizedFont(system: role, size: size, width: width ?? 0) else { return nil }
         guard attributes[NativeFontDescriptor.usage] != nil || attributes[kCTFontNameAttribute as String] == nil, let weight else { return font }
         return font.weighing(weight) ?? font
@@ -193,12 +205,12 @@ final class NativeFontDescriptor: NSObject {
     func adding(_ more: [String: Any]) -> NativeFontDescriptor {
         // Where the font is stays right only while it is named the same.
         let keys = [kCTFontNameAttribute, kCTFontFamilyNameAttribute, kCTFontStyleNameAttribute, kCTFontTraitsAttribute, kCTFontURLAttribute, kCTFontDisplayNameAttribute]
-        if keys.contains(where: { more[$0 as String] != nil }) { return NativeFontDescriptor(attributes.merging(more) { $1 }) }
+        if keys.contains(where: { more[$0 as String] != nil }) { return NativeFontDescriptor(attributes.merging(more) { $1 }, options: options) }
         var others = more
         guard let places = others.removeValue(forKey: kCTFontVariationAttribute as String) as? NSDictionary else {
-            return NativeFontDescriptor(attributes.merging(more) { $1 }, location: location)
+            return NativeFontDescriptor(attributes.merging(more) { $1 }, location: location, options: options)
         }
-        return NativeFontDescriptor(attributes.merging(others) { $1 }, location: location).moving(to: places)
+        return NativeFontDescriptor(attributes.merging(others) { $1 }, location: location, options: options).moving(to: places)
     }
 
     /// The descriptor with other places on its font's axes.
@@ -210,7 +222,7 @@ final class NativeFontDescriptor: NSObject {
         let key = kCTFontVariationAttribute as String
         guard let face = typeface, !face.tables.axes.isEmpty, let path = face.location.path,
               systemRole == nil || attributes[NativeFontDescriptor.usage] != nil else {
-            return NativeFontDescriptor(attributes.merging([key: places]) { $1 }, location: location)
+            return NativeFontDescriptor(attributes.merging([key: places]) { $1 }, location: location, options: options)
         }
         let merged = NSMutableDictionary(dictionary: NativeFont.variationDictionary(face.location.variations))
         if let own = self[kCTFontVariationAttribute] as? NSDictionary { merged.addEntries(from: own as! [AnyHashable: Any]) }
@@ -226,7 +238,7 @@ final class NativeFontDescriptor: NSObject {
             attributes[kCTFontNameAttribute as String] = nil
             attributes[kCTFontURLAttribute as String] = URL(fileURLWithPath: path) as NSURL
         }
-        return NativeFontDescriptor(attributes, location: systemRole == nil ? face.location : nil)
+        return NativeFontDescriptor(attributes, location: systemRole == nil ? face.location : nil, options: options)
     }
 
     /// An attribute: its own, else that of the font it is matched by.
