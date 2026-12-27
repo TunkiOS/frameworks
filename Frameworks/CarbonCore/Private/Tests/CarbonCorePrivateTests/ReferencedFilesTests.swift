@@ -212,9 +212,21 @@ import GraphiteFiles
         try files.delete(files.item(of: folder.reference, named: Array("Two".utf16)))
         while let path = files.next(items) { names.insert(ReferencedFiles.name(of: path)) }
         #expect(names == ["One", "Three"])
-        #expect(Self.code { _ = try files.items(of: folder.reference, flags: 1) } == -1422)
+        #expect(Self.code { _ = try files.items(of: folder.reference, flags: 4) } == -1422)
         let one = try files.item(of: folder.reference, named: Array("One".utf16))
         #expect(Self.code { _ = try files.items(of: one, flags: 0) } == -1407)
+    }
+
+    @Test func goingThroughFoldersInAFolder() throws {
+        let folder = try Folder(), files = folder.files
+        _ = try folder.make("One")
+        let inner = try files.create(in: folder.reference, named: Array("Inner".utf16), isDirectory: true, [], nil)
+        _ = try files.create(in: inner, named: Array("Two".utf16), isDirectory: false, [], nil)
+        let items = try files.items(of: folder.reference, flags: 1)
+        var names: [String] = []
+        while let path = files.next(items) { names.append(ReferencedFiles.name(of: path)) }
+        #expect(names.sorted() == ["Inner", "One", "Two"])
+        #expect(try #require(names.firstIndex(of: "Inner")) < #require(names.firstIndex(of: "Two")))
     }
 
     // MARK: Forks
