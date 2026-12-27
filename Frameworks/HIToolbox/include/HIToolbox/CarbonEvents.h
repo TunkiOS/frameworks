@@ -2557,6 +2557,11 @@ enum {
 /// HI services menu key modifiers.
 #define kHIServicesMenuKeyModifiers CFSTR ("kHIServicesMenuKeyModifiers")
 
+#if !__LP64__
+/// The Services menu's command keys, as dictionaries in a new array.
+extern OSStatus CopyServicesMenuCommandKeys(CFArrayRef *outCommandKeyArray);
+#endif
+
 /// Constants.
 enum {
     /// Event system time date changed.
@@ -2745,6 +2750,14 @@ struct OpaqueToolboxObjectClassRef;
 
 /// An opaque reference to a toolbox object class.
 typedef struct OpaqueToolboxObjectClassRef *ToolboxObjectClassRef;
+
+#if !__LP64__
+/// Registers a class of Toolbox object, whose objects have an event handler.
+extern OSStatus RegisterToolboxObjectClass(CFStringRef inClassID, ToolboxObjectClassRef inBaseClass, ItemCount inNumEvents, const EventTypeSpec *inEventList, EventHandlerUPP inEventHandler, void *inEventHandlerData, ToolboxObjectClassRef *outClassRef);
+
+/// Forgets a registered class that has no objects and no classes over it.
+extern OSStatus UnregisterToolboxObjectClass(ToolboxObjectClassRef inClassRef);
+#endif
 
 /// Constants.
 enum {
