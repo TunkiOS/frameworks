@@ -1,11 +1,11 @@
 # Building on Linux
 
 The Mach-O libraries in this repository can be built on Linux, without
-Xcode or Apple's SDK. This is a work in progress. Today the setup compiles
-and links C and Objective-C code for `arm64-apple-macos15.0`, Swift's
-runtime and standard library, the Darwin, ObjectiveC, CoreFoundation and
-Dispatch overlays, and Combine.framework. The os overlay and Foundation (for
-`arm64-apple-macos26.0`) are being brought up; the frameworks come next.
+Xcode or Apple's SDK: Swift's runtime and standard library, the base overlays
+(Darwin, ObjectiveC, CoreFoundation, Dispatch and os), Combine, System,
+Foundation, and, over those, the other frameworks and overlays for
+`arm64-apple-macos26.0`. `Scripts/frameworks-linux.txt` lists the ones that
+have to build; "All the frameworks", below, says which don't yet, and why.
 
 ## What it uses
 
@@ -34,6 +34,17 @@ Dispatch overlays, and Combine.framework. The os overlay and Foundation (for
   The one macro Foundation expands, `@Observable`, runs in the Linux
   toolchain's own plugin, `lib/swift/host/plugins/libObservationMacros.so`;
   Foundation's own macros are only declared, so they are not built.
+- **The frameworks' packages:** some private modules are over Swift packages
+  (those with a `PackageBuild` file). SwiftPM fetches the packages and runs
+  their macros and plugins on Linux; `Scripts/package-linux.py` reads their
+  manifests and compiles them for macOS. FFmpeg, HarfBuzz, FreeType,
+  FontConfig, libimobiledevice and libplist, which some are over, are in the
+  image for their headers and symbol names alone: what is built links to the
+  copies Homebrew installs on a Mac, through stubs written from the names.
+- **The platform layer:** the frameworks with a `UsesPlatform` file need the
+  C headers of [Platform](https://github.com/TunkiOS/Platform), from
+  `$TKP_INCLUDE`, a `tunki-platform` checkout beside this repository's, or
+  `.build/platform`. The workflow names the commit.
 - **Sysroot:** `Scripts/darwin-sysroot.sh` assembles one from `Sysroot/`:
   this repository's own headers and module maps for the C library,
   libdispatch, the Objective-C runtime, CoreFoundation and Foundation, and
@@ -92,7 +103,9 @@ The image takes a while: it builds libtapi and cctools. In
 first and uploads it, and every job that compiles for Darwin on Linux
 downloads it: `darwin-cross-linux`, which builds and caches the image and
 runs the third command, then `swift-stdlib-linux`, for arm64 and x86_64, and
-`overlays-linux`.
+`overlays-linux`. That one uploads the sysroot with what it has built in it
+(`darwin-sysroot-overlays-macos-arm64`), and `frameworks-linux` builds
+everything else over it.
 
 Foundation is built in the same image once the runtime and the overlays it
 imports are in the sysroot's `usr/lib/swift` (the `overlays-linux` job
@@ -114,6 +127,34 @@ docker run --rm -v "$PWD:/src" -w /src -e DARWIN_SYSROOT=/src/.build/darwin-sysr
     darwin-cross Scripts/build-implemented-framework.sh BackgroundTasks .build/frameworks-linux
 ```
 
+### All the frameworks
+
+With System in the sysroot too (the job's "Build System" step), one script
+builds the rest, in the order they need one another:
+
+```bash
+docker run --rm -v "$PWD:/src" -w /src -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
+    darwin-cross python3 Scripts/build-frameworks-linux.py --only OpenGL overlay:Metal
+```
+
+Without `--only` it builds them all. It works on a copy of the sysroot, in its
+output directory (`.build/frameworks-linux`), and compiles each one against
+this repository's headers, modules and link stubs of the others. Then it links
+each again and allows no symbol that none of them has. `summary.txt` has the
+first error of each that fails, `logs/` all of them, and the libraries are in
+`Frameworks/` and `swift/`. It exits with 1 if one on
+`Scripts/frameworks-linux.txt` does not build; add one there when it starts to.
+
+A second run compiles what changed, what is over that, and what failed before.
+`--force` compiles everything. A framework's install name is the one macOS
+gives it, from `Sysroot/framework-install-names.txt`: one that is new here and
+in macOS needs a line there.
+
+SwiftUI, SwiftUICore and what imports them wait for the module Spatial;
+VideoToolbox, QTKit, RealityFoundation and AVFoundation's overlay for the newer
+Swift API of CoreVideo and CoreMedia; and XCTest's overlay needs Xcode's
+XCTest.
+
 What is built this way can be checked on a Mac, from the job's artifacts:
 `Scripts/check-sdk-bindings.py <binary>...` says whether each symbol a
 binary binds to a library is one the macOS SDK's stub of that library
@@ -127,6 +168,11 @@ both.
 
 ## Limits
 
+- The frameworks are only built, not run: their tests need macOS. Only arm64 is
+  built, for macOS 26.
+- What is built binds this repository's libraries, and needs them beside it:
+  with macOS's own `libswiftos`, for one, a call of `Logger` that Foundation
+  makes stops the program, since Apple's compiler never leaves one in.
 - macOS targets only. The sysroot has no iOS or Mac Catalyst headers or
   stubs, so iOS, simulator and zippered builds still need a Mac.
 - The sysroot declares what is built on it so far, not everything the macOS
