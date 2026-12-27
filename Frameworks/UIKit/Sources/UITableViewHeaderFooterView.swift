@@ -37,15 +37,9 @@ extension UITableViewHeaderFooterView {
     }
 
     /// Makes a view at a frame with no reuse identifier.
-    @objc(initWithFrame:) override init(frame: CGRect) {
-        super.init(frame: frame)
-        setUpHeaderFooter()
-    }
-
-    /// Makes a view with an empty frame and no reuse identifier.
-    @objc override init() {
-        super.init(frame: .zero)
-        setUpHeaderFooter()
+    @objc(initWithFrame:) override convenience init(frame: CGRect) {
+        self.init(reuseIdentifier: nil)
+        self.frame = frame
     }
 
     /// The view the content goes in.
