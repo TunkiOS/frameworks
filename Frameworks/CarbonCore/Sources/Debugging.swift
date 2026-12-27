@@ -1,7 +1,6 @@
 // Debugging: components with options that a debugger can list and change, failed assertions, and the names of
 // result codes.
 import CarbonCorePrivate
-import Darwin
 import Foundation
 
 private enum DebugStatus {
@@ -29,6 +28,9 @@ private struct Debugger {
     var assertHandler: AssertProc?
     var strings: [Int32: UnsafePointer<CChar>] = [:]
 }
+
+/// Writes a line to the log.
+private func log(_ message: String) { NSLog("%@", message as NSString) }
 
 private let debugger = Locked(Debugger())
 
@@ -124,7 +126,7 @@ public func DebugAssert(_ componentSignature: UInt32, _ options: UInt32, _ asser
     }
     words += [text(exceptionLabelString), text(errorString) + "[\(text(fileName)):\(lineNumber)]"]
     let message = "DebugAssert: " + words.filter { !$0.isEmpty }.joined(separator: " ")
-    guard let handler = debugger.with({ $0.assertHandler }) else { return NSLog("%@", message) }
+    guard let handler = debugger.with({ $0.assertHandler }) else { return log(message) }
     let bytes = Array(message.utf8.prefix(255))
     ([UInt8(bytes.count)] + bytes).withUnsafeBufferPointer {
         handler(componentSignature, options, assertionString, exceptionLabelString, errorString, fileName, lineNumber, value, $0.baseAddress)
@@ -163,6 +165,6 @@ public func TaskLevel() -> UInt32 { 0 }
 /// Stops the program for a system error, with its number in the log.
 @_cdecl("SysError")
 public func SysError(_ errorCode: Int16) {
-    NSLog("System error %d", Int32(errorCode))
+    log("System error \(errorCode)")
     abort()
 }
