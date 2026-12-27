@@ -44,11 +44,19 @@ public struct FileBlock {
 
     /// Answers a name at the address the block has for it, if it has one.
     func store(_ name: PascalString, atMost length: Int) {
-        guard let string = pointer(.name) else { return }
+        store(name, atMost: length, at: .name)
+    }
+
+    /// Answers a string at another address the block has.
+    func store(_ name: PascalString, atMost length: Int, at field: Field<UInt32>) {
+        guard let string = pointer(field) else { return }
         let bytes = name.bytes.prefix(length)
         string.storeBytes(of: UInt8(bytes.count), as: UInt8.self)
         for (index, byte) in bytes.enumerated() { string.storeBytes(of: byte, toByteOffset: 1 + index, as: UInt8.self) }
     }
+
+    /// The block that this one has the address of.
+    func block(_ field: Field<UInt32>) -> FileBlock? { pointer(field).map { FileBlock($0, memory: memory) } }
 
     /// Makes a call with a block, whose result is then the call's. Calls are
     /// done when they return, in the same thread.
@@ -200,4 +208,37 @@ enum VolumeField {
 enum WorkingFolderField {
     static let process = FileBlock.Field<UInt32>(28)
     static let volume = FileBlock.Field<Int16>(32)
+}
+
+// MARK: Ranges, sharing and searching
+
+/// The offsets of what a block for a range of an open file has.
+enum LargeRangeField {
+    static let reference = FileBlock.Field<Int16>(18), count = FileBlock.Field<UInt64>(20)
+    static let mode = FileBlock.Field<UInt16>(28), offset = FileBlock.Field<Int64>(30), start = FileBlock.Field<UInt64>(38)
+}
+
+/// The offsets of what a block for who may do what with an item has.
+enum AccessField {
+    static let owner = FileBlock.Field<UInt32>(36), group = FileBlock.Field<UInt32>(40), rights = FileBlock.Field<UInt32>(44)
+}
+
+/// The offsets of what a block for the names of users and groups has.
+enum AccountField {
+    static let kind = FileBlock.Field<Int16>(26), name = FileBlock.Field<UInt32>(28), id = FileBlock.Field<UInt32>(32)
+}
+
+/// The offsets of what a block for searching the catalog has.
+enum SearchField {
+    static let matches = FileBlock.Field<UInt32>(24), maximum = FileBlock.Field<Int32>(28), actual = FileBlock.Field<Int32>(32)
+    static let bits = FileBlock.Field<UInt32>(36), lower = FileBlock.Field<UInt32>(40), upper = FileBlock.Field<UInt32>(44)
+    static let time = FileBlock.Field<Int32>(48), position = FileBlock.Field<Int32>(52)
+}
+
+/// The offsets of what a block for a desktop database has.
+enum DesktopField {
+    static let index = FileBlock.Field<Int16>(26), information = FileBlock.Field<UInt32>(28)
+    static let iconKind = FileBlock.Field<UInt8>(45)
+    static let creator = FileBlock.Field<UInt32>(52), type = FileBlock.Field<UInt32>(56)
+    static let size = FileBlock.Field<Int32>(64), physicalSize = FileBlock.Field<Int32>(68), application = FileBlock.Field<Int32>(100)
 }

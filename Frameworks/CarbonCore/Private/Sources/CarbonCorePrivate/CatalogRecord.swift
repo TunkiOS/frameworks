@@ -79,12 +79,32 @@ public enum CatalogRecord {
     }
 
     /// Finder information between a disk's order and the machine's.
-    private static func machineOrder(_ bytes: [UInt8], isDirectory: Bool) -> [UInt8] {
+    static func machineOrder(_ bytes: [UInt8], isDirectory: Bool) -> [UInt8] {
         #if _endian(big)
         return bytes
         #else
         return FinderInformation.swapped(bytes, isDirectory: isDirectory)
         #endif
+    }
+
+    /// What a search compares, from a record. Its dates are in UTC.
+    static func values(_ record: UnsafeRawPointer) -> CatalogValues {
+        func number<T: BitwiseCopyable>(_ offset: Int, _ type: T.Type) -> T { record.loadUnaligned(fromByteOffset: offset, as: T.self) }
+        func date(_ offset: Int) -> Int64 {
+            MacDate(utcSeconds: Int64(number(offset, UInt16.self)) << 32 | Int64(number(offset + 2, UInt32.self))).seconds
+        }
+        var values = CatalogValues()
+        values.attributes = UInt8(truncatingIfNeeded: number(Offset.nodeFlags, UInt16.self))
+        values.finderInfo = Array(UnsafeRawBufferPointer(start: record + Offset.finderInfo, count: 32))
+        values.sizes = [Offset.dataSize, Offset.dataSize + 8, Offset.resourceSize, Offset.resourceSize + 8].map { Int64(clamping: number($0, UInt64.self)) }
+        values.dates = [Offset.created, Offset.modified, Offset.backedUp, Offset.attributesModified, Offset.accessed].map(date)
+        values.parent = number(Offset.parent, UInt32.self)
+        values.node = number(Offset.node, UInt32.self)
+        values.valence = number(Offset.valence, UInt32.self)
+        values.owner = number(Offset.user, UInt32.self)
+        values.group = number(Offset.group, UInt32.self)
+        values.mode = number(Offset.mode, UInt16.self)
+        return values
     }
 
     static func isLocked(_ record: UnsafeRawPointer) -> Bool { record.loadUnaligned(fromByteOffset: Offset.nodeFlags, as: UInt16.self) & 1 != 0 }

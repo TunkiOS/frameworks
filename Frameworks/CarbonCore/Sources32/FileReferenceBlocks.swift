@@ -30,7 +30,7 @@ private let encoding = Field<UInt32>(64), outName = Field<Pointer>(68)
 private enum BulkField {
     static let changed = Field<UInt8>(18), flags = Field<UInt32>(20), iterator = Field<Pointer>(24), folder = Field<Pointer>(28)
     static let maximum = Field<UInt>(32), actual = Field<UInt>(36), which = Field<UInt32>(40)
-    static let infos = Field<Pointer>(44), refs = Field<Pointer>(48), specs = Field<Pointer>(52), names = Field<Pointer>(56)
+    static let infos = Field<Pointer>(44), refs = Field<Pointer>(48), specs = Field<Pointer>(52), names = Field<Pointer>(56), search = Field<Pointer>(60)
 }
 
 private enum ForkField {
@@ -86,6 +86,15 @@ private func getCatalogInfoBulk(_ block: FileBlock) -> Int16 {
     var actual: UInt = 0, changed: UInt8 = 0
     let result = fsGetCatalogInfoBulk(block[BulkField.iterator], block[BulkField.maximum], &actual, &changed, block[BulkField.which],
                                       block[BulkField.infos], block[BulkField.refs], block[BulkField.specs], block[BulkField.names])
+    block[BulkField.actual] = actual
+    block[BulkField.changed] = changed
+    return result
+}
+
+private func catalogSearch(_ block: FileBlock) -> Int16 {
+    var actual: UInt = 0, changed: UInt8 = 0
+    let result = fsCatalogSearch(block[BulkField.iterator], block[BulkField.search], block[BulkField.maximum], &actual, &changed, block[BulkField.which],
+                                 block[BulkField.infos], block[BulkField.refs], block[BulkField.specs], block[BulkField.names])
     block[BulkField.actual] = actual
     block[BulkField.changed] = changed
     return result
@@ -265,6 +274,12 @@ public func pbGetCatalogInfoBulkSync(_ block: UnsafeMutableRawPointer?) -> Int16
 
 @c(PBGetCatalogInfoBulkAsync)
 public func pbGetCatalogInfoBulkAsync(_ block: UnsafeMutableRawPointer?) -> Int16 { later(block, getCatalogInfoBulk) }
+
+@c(PBCatalogSearchSync)
+public func pbCatalogSearchSync(_ block: UnsafeMutableRawPointer?) -> Int16 { now(block, catalogSearch) }
+
+@c(PBCatalogSearchAsync)
+public func pbCatalogSearchAsync(_ block: UnsafeMutableRawPointer?) -> Int16 { later(block, catalogSearch) }
 
 // MARK: Forks
 
