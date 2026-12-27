@@ -52,6 +52,11 @@ extension UIInterpolatingMotionEffect {
         motionRecord.kind = .interpolating(keyPath: keyPath, type: type)
     }
 
+    /// Makes an effect for no key path, which has no values.
+    @objc override convenience init() {
+        self.init(keyPath: "", type: .tiltAlongHorizontalAxis)
+    }
+
     /// Reads the key path, axis and values.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
@@ -111,7 +116,7 @@ final class MotionEffectRecord {
         case .plain:
             return nil
         case .interpolating(let keyPath, let type):
-            guard let low = minimum.flatMap(MotionValueBridge.value), let high = maximum.flatMap(MotionValueBridge.value) else { return nil }
+            guard !keyPath.isEmpty, let low = minimum.flatMap(MotionValueBridge.value), let high = maximum.flatMap(MotionValueBridge.value) else { return nil }
             let along = type == .tiltAlongHorizontalAxis ? offset.horizontal : offset.vertical
             guard let value = MotionValue.interpolate(low, high, fraction: MotionTilt.fraction(offset: Double(along))) else { return nil }
             return [keyPath: MotionValueBridge.object(value)]
