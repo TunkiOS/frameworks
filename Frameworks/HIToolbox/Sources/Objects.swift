@@ -149,6 +149,9 @@ public func registerObjectSubclass(_ classID: UnsafeRawPointer?, _ baseClassID: 
                                    _ procedure: UnsafeRawPointer?, _ count: UInt, _ list: UnsafePointer<EventTypeSpec>?,
                                    _ constructData: UnsafeMutableRawPointer?,
                                    _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    #if !canImport(Darwin) && !_pointerBitWidth(_64)
+    _ = Toolbars.setUp
+    #endif
     guard let identifier = string(classID) else { return parameterError }
     var base: String?
     if baseClassID != nil {
@@ -196,6 +199,9 @@ public func unregisterObjectClass(_ reference: OpaquePointer?) -> Int32 {
 @c(HIObjectCreate)
 public func createObject(_ classID: UnsafeRawPointer?, _ constructData: OpaquePointer?,
                          _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    #if !canImport(Darwin) && !_pointerBitWidth(_64)
+    _ = Toolbars.setUp
+    #endif
     guard let output, let identifier = string(classID), let type = HIObjectClassRegistry.shared[identifier] else {
         return parameterError
     }
