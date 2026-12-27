@@ -1,6 +1,5 @@
 import CarbonCorePrivate
 import CoreFoundation
-import Darwin
 
 // Characters to bytes and back, one at a time, over Core Foundation's converters.
 
@@ -82,10 +81,10 @@ final class TextCodec {
 
     private func decodeUTF16(_ bytes: UnsafeBufferPointer<UInt8>) -> DecodedUnit {
         guard bytes.count >= 2 else { return .partial }
-        let first = UInt16(littleEndian: UInt16(bytes[0]) | UInt16(bytes[1]) << 8)
+        let first = UInt16(bytesOf: (bytes[0], bytes[1]))
         guard first & 0xFC00 == 0xD800 else { return .text([first], 2) }
         guard bytes.count >= 4 else { return .partial }
-        let second = UInt16(bytes[2]) | UInt16(bytes[3]) << 8
+        let second = UInt16(bytesOf: (bytes[2], bytes[3]))
         return second & 0xFC00 == 0xDC00 ? .text([first, second], 4) : .text([first], 2)
     }
 
@@ -108,7 +107,7 @@ final class TextCodec {
     func encode(_ units: [UInt16]) -> [UInt8]? {
         if encoding.isUnicode {
             let form = units.count == 1 && units[0] < 0x80 ? units : normalized(units)
-            if encoding.format == 0 { return form.flatMap { [UInt8(truncatingIfNeeded: $0), UInt8($0 >> 8)] } }
+            if encoding.format == 0 { return form.flatMap(\.ownBytes) }
             if encoding.format == 2 { return Array(String(decoding: form, as: UTF16.self).utf8) }
             return bytes(form)
         }
@@ -146,6 +145,20 @@ final class TextCodec {
         CFStringGetCharacters(string, CFRange(location: 0, length: result.count), &result)
         return result
     }
+}
+
+extension UInt16 {
+    /// A number from its bytes in the machine's order, in which UTF-16 is written here.
+    init(bytesOf bytes: (UInt8, UInt8)) {
+        #if _endian(big)
+        self = UInt16(bytes.0) << 8 | UInt16(bytes.1)
+        #else
+        self = UInt16(bytes.1) << 8 | UInt16(bytes.0)
+        #endif
+    }
+
+    /// The two bytes, in the machine's order.
+    var ownBytes: [UInt8] { Swift.withUnsafeBytes(of: self) { Array($0) } }
 }
 
 // MARK: Characters that an encoding hasn't got
