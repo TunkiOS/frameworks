@@ -901,6 +901,85 @@ static void testSearching(void *core) {
     rmdir(folder);
 }
 
+// Cooperative threads, tasks and timers.
+static int32_t (*yieldThread)(void);
+static int32_t (*primeTask)(void *, int32_t);
+static volatile int threadSteps[4], stepCount, timerCalls;
+
+static void *cooperative(void *step) {
+    threadSteps[stepCount++] = (int)(intptr_t)step;
+    yieldThread();
+    threadSteps[stepCount++] = (int)(intptr_t)step + 1;
+    return step;
+}
+static int32_t addOne(void *parameter) { return (int32_t)(intptr_t)parameter + 1; }
+static void timerFired(void *task) {
+    if (++timerCalls < 3) primeTask(task, 5);
+}
+
+static void testTasks(void *core) {
+    int16_t (*newThread)(uint32_t, void *(*)(void *), void *, int32_t, uint32_t, void **, uint32_t *) = dlsym(core, "NewThread");
+    int16_t (*currentThread)(uint32_t *) = dlsym(core, "GetCurrentThread"), (*threadState)(uint32_t, uint16_t *) = dlsym(core, "GetThreadState");
+    int16_t (*makePool)(uint32_t, int16_t, int32_t) = dlsym(core, "CreateThreadPool"), (*freeThreads)(uint32_t, int16_t *) = dlsym(core, "GetFreeThreadCount");
+    int16_t (*disposeThread)(uint32_t, void *, unsigned char) = dlsym(core, "DisposeThread"), (*stackSpace)(uint32_t, uint32_t *) = dlsym(core, "ThreadCurrentStackSpace");
+    int32_t (*makeQueue)(void **) = dlsym(core, "MPCreateQueue"), (*waitQueue)(void *, void **, void **, void **, int32_t) = dlsym(core, "MPWaitOnQueue"), (*deleteQueue)(void *) = dlsym(core, "MPDeleteQueue");
+    int32_t (*makeTask)(int32_t (*)(void *), void *, uint32_t, void *, void *, void *, uint32_t, void **) = dlsym(core, "MPCreateTask");
+    int32_t (*makeTimer)(void **) = dlsym(core, "MPCreateTimer"), (*setNotify)(void *, void *, void *, void *, void *) = dlsym(core, "MPSetTimerNotify"), (*arm)(void *, void *, uint32_t) = dlsym(core, "MPArmTimer");
+    void *(*allocate)(uint32_t, uint8_t, uint32_t) = dlsym(core, "MPAllocateAligned");
+    void (*freeBlock)(void *) = dlsym(core, "MPFree");
+    uint32_t (*processors)(void) = dlsym(core, "MPProcessors"), (*blockSize)(void *) = dlsym(core, "MPGetAllocatedBlockSize");
+    int16_t (*installTask)(void *) = dlsym(core, "InstallXTimeTask"), (*removeTask)(void *) = dlsym(core, "RemoveTimeTask");
+    int16_t (*yield)(void) = dlsym(core, "YieldToAnyThread"), (*prime)(void *, int32_t) = dlsym(core, "PrimeTimeTask");
+    int found = newThread && currentThread && threadState && makePool && freeThreads && disposeThread && stackSpace && makeQueue && waitQueue && deleteQueue && makeTask && makeTimer && setNotify && arm
+        && allocate && freeBlock && processors && blockSize && installTask && removeTask && yield && prime;
+    expect(found, "the functions for threads and tasks are found");
+    if (!found) return;
+    yieldThread = (int32_t (*)(void))yield;
+    primeTask = (int32_t (*)(void *, int32_t))prime;
+
+    uint32_t mine = 0, thread = 0, stack = 0;
+    uint16_t state = 9;
+    void *result = NULL;
+    expect(currentThread(&mine) == 0 && mine > 2 && threadState(mine, &state) == 0 && state == 2, "GetCurrentThread");
+    expect(newThread(1, cooperative, (void *)10, 0, 0, &result, &thread) == 0 && newThread(1, cooperative, (void *)20, 0, 0, NULL, NULL) == 0 && stepCount == 0, "NewThread");
+    expect(yield() == 0 && stepCount == 2 && threadSteps[0] == 10 && threadSteps[1] == 20 && result == NULL, "YieldToAnyThread");
+    yield();
+    yield();
+    expect(stepCount == 4 && result == (void *)10 && threadState(thread, &state) == -618, "threads that end");
+    expect(newThread(1, cooperative, NULL, 0, 1, NULL, &thread) == 0 && disposeThread(thread, NULL, 0) == 0 && disposeThread(thread, NULL, 0) == -618 && disposeThread(mine, NULL, 0) == -619, "DisposeThread");
+    expect(newThread(2, cooperative, NULL, 0, 0, NULL, &thread) == -50 && thread == 0, "a preemptive thread");
+    int16_t count = -1;
+    expect(makePool(1, 3, 0) == 0 && freeThreads(1, &count) == 0 && count == 3, "CreateThreadPool");
+    int16_t stackStatus = stackSpace(mine, &stack);
+    if (stackStatus != 0 || stack <= 4096) printf("ThreadCurrentStackSpace: %d, %u bytes\n", stackStatus, stack);
+    expect(stackStatus == 0 && stack > 4096, "ThreadCurrentStackSpace");
+
+    void *queue = NULL, *task = NULL, *timer = NULL, *words[3] = { NULL };
+    expect(processors() > 0 && makeQueue(&queue) == 0 && waitQueue(queue, NULL, NULL, NULL, 0) == -29296, "MPCreateQueue");
+    expect(makeTask(addOne, (void *)20, 0, queue, (void *)1, (void *)2, 0, &task) == 0 && task != NULL, "MPCreateTask");
+    expect(waitQueue(queue, &words[0], &words[1], &words[2], 20000) == 0 && words[0] == (void *)1 && words[1] == (void *)2 && words[2] == (void *)21, "MPWaitOnQueue");
+    int32_t duration = 5;
+    expect(makeTimer(&timer) == 0 && setNotify(timer, queue, (void *)7, NULL, NULL) == 0 && arm(timer, &duration, 4) == 0, "MPArmTimer");
+    expect(waitQueue(queue, &words[0], NULL, NULL, 20000) == 0 && words[0] == (void *)7, "a timer's message");
+    expect(deleteQueue(queue) == 0 && deleteQueue(queue) == -29299, "MPDeleteQueue");
+    unsigned char *block = allocate(100, 5, 1);
+    expect(block != NULL && ((uintptr_t)block & 31) == 0 && block[99] == 0 && blockSize(block) >= 100, "MPAllocateAligned");
+    freeBlock(block);
+
+    // A TMTask: the next, its kind, the function and the count, in 22 packed bytes.
+    static unsigned char record[24] __attribute__((aligned(4)));
+    void (*function)(void *) = timerFired;
+    memcpy(record + 6, &function, 4);
+    expect(installTask(record) == 0 && prime(record, 5) == 0, "PrimeTimeTask");
+    for (int wait = 0; wait < 2000 && timerCalls < 3; wait++) usleep(10000);
+    expect(timerCalls == 3, "a task that primes itself");
+    int32_t left = 0;
+    prime(record, 60000);
+    removeTask(record);
+    memcpy(&left, record + 10, 4);
+    expect(left < -30000000 && left >= -60000000, "RemoveTimeTask");
+}
+
 static int writeResources(const char *path) {
     unsigned char file[256 + 9 + 64];
     memset(file, 0, sizeof file);
@@ -1058,6 +1137,7 @@ int main(int argc, char **argv) {
     testSystem(core);
     testText(core);
     testSearching(core);
+    testTasks(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");

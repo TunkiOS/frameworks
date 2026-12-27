@@ -378,6 +378,10 @@ static void TestThreads(void) {
 
 static _Atomic int fired;
 static void Fired(TMTaskPtr task) { fired++; }
+static void Again(TMTaskPtr task) {
+    usleep(20000);
+    if (++fired < 5) PrimeTimeTask((QElemPtr)task, 50);
+}
 
 static void TestTimeTasks(void) {
     TMTask task;
@@ -392,6 +396,30 @@ static void TestTimeTasks(void) {
     for (int wait = 0; wait < 100 && !fired; wait++) usleep(10000);
     CHECK_EQUAL(fired, 1);
     CHECK_EQUAL(RemoveTimeTask(element), noErr);
+
+    // What is left, in microseconds, or in milliseconds when those are too many.
+    InstallTimeTask(element);
+    PrimeTimeTask(element, 5000);
+    RemoveTimeTask(element);
+    CHECK(task.tmCount < -4000000 && task.tmCount >= -5000000);
+    InstallTimeTask(element);
+    PrimeTimeTask(element, 3000000);
+    RemoveTimeTask(element);
+    CHECK(task.tmCount > 2990000 && task.tmCount <= 3000000);
+
+    // An extended task counts from when it was due: five times 50 ms, though each call takes 20, the last one
+    // too.
+    UnsignedWide start, end;
+    memset(&task, 0, sizeof task);
+    task.tmAddr = NewTimerUPP(Again);
+    fired = 0;
+    Microseconds(&start);
+    InstallXTimeTask(element);
+    PrimeTimeTask(element, 50);
+    for (int wait = 0; wait < 5000 && fired < 5; wait++) usleep(1000);
+    Microseconds(&end);
+    CHECK(fired == 5 && end.lo - start.lo >= 269000 && end.lo - start.lo < 330000);
+    RemoveTimeTask(element);
 }
 
 static OSStatus Add(void *parameter) { return (OSStatus)(intptr_t)parameter + 1; }

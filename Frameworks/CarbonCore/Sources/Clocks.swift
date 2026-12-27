@@ -4,14 +4,7 @@ import Darwin
 // The clocks of DriverServices.h, OSUtils.h and Timer.h. An AbsoluteTime, as the UnsignedWide it is, travels as one 64-bit
 // number, and so do Nanoseconds.
 
-let clockRate: ClockRate = {
-    var info = mach_timebase_info_data_t()
-    mach_timebase_info(&info)
-    return ClockRate(numerator: UInt64(info.numer), denominator: UInt64(info.denom))
-}()
-
-/// Nanoseconds since the machine started, not counting sleep.
-func uptimeNanoseconds() -> UInt64 { clockRate.nanoseconds(ticks: mach_absolute_time()) }
+let clockRate = MachineClock.rate
 
 /// The time since the machine started.
 @_cdecl("UpTime")
@@ -77,21 +70,16 @@ public func nanosecondsToDuration(_ nanoseconds: UInt64) -> Int32 { DurationMath
 
 /// Sixtieths of a second since the machine started.
 @_cdecl("TickCount")
-public func tickCount() -> UInt32 { UInt32(truncatingIfNeeded: uptimeNanoseconds() / 1000 * 60 / 1_000_000) }
+public func tickCount() -> UInt32 { UInt32(truncatingIfNeeded: MachineClock.nanoseconds / 1000 * 60 / 1_000_000) }
 
 /// Microseconds since the machine started.
 @_cdecl("Microseconds")
-public func microseconds(_ count: UnsafeMutablePointer<UInt64>) { count.pointee = uptimeNanoseconds() / 1000 }
+public func microseconds(_ count: UnsafeMutablePointer<UInt64>) { count.pointee = MachineClock.nanoseconds / 1000 }
 
 /// Waits for some sixtieths of a second, and tells the tick count after them.
 @_cdecl("Delay")
 public func delay(_ ticks: UInt, _ final: UnsafeMutablePointer<UInt>?) {
     let nanoseconds = UInt64(ticks).multipliedReportingOverflow(by: 1_000_000_000)
-    waitUntil(mach_absolute_time() &+ clockRate.ticks(nanoseconds: nanoseconds.overflow ? .max / 2 : nanoseconds.partialValue / 60))
+    MachineClock.wait(until: mach_absolute_time() &+ clockRate.ticks(nanoseconds: nanoseconds.overflow ? .max / 2 : nanoseconds.partialValue / 60))
     final?.pointee = UInt(tickCount())
-}
-
-/// Waits for a time to come, however often something interrupts.
-func waitUntil(_ time: UInt64) {
-    while mach_absolute_time() < time, mach_wait_until(time) != KERN_SUCCESS {}
 }
