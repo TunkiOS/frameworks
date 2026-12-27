@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 typedef char **Handle;
@@ -815,6 +816,91 @@ static void testText(void *core) {
     expect(setVariable(1, 28, 5) == -2 && setVariable(0, 28, 5) == 0 && variable(0, 28) == 5 && variable(1, 28) == 0, "SetScriptVariable");
 }
 
+// Searching, the Desktop Manager and who may do what with a file.
+static void testSearching(void *core) {
+    int16_t (*search)(void *) = dlsym(core, "PBCatSearchSync");
+    int32_t (*makeRef)(const char *, void *, unsigned char *) = dlsym(core, "FSPathMakeRef");
+    int16_t (*openIterator)(const void *, uint32_t, void **) = dlsym(core, "FSOpenIterator"), (*closeIterator)(void *) = dlsym(core, "FSCloseIterator");
+    int16_t (*catalogSearch)(void *, const void *, uint32_t, uint32_t *, unsigned char *, uint32_t, void *, void *, void *, void *) = dlsym(core, "FSCatalogSearch");
+    int16_t (*openDesktop)(void *) = dlsym(core, "PBDTGetPath"), (*setComment)(void *) = dlsym(core, "PBDTSetCommentSync"), (*getComment)(void *) = dlsym(core, "PBDTGetCommentSync");
+    int16_t (*getIcon)(void *) = dlsym(core, "PBDTGetIconSync"), (*access)(void *) = dlsym(core, "PBHGetDirAccessSync"), (*account)(void *) = dlsym(core, "PBHMapIDSync");
+    int32_t (*lockRange)(int16_t, uint16_t, int64_t, uint64_t, uint64_t *) = dlsym(core, "FSLockRange");
+    int found = search && makeRef && openIterator && closeIterator && catalogSearch && openDesktop && setComment && getComment && getIcon && access && account && lockRange;
+    expect(found, "the functions for searching are found");
+    if (!found) return;
+
+    char folder[] = "/dev/shm/Load32.XXXXXX", inner[64], file[64];
+    if (mkdtemp(folder) == NULL) { expect(0, "a folder for searching"); return; }
+    snprintf(inner, sizeof inner, "%s/Inner", folder);
+    snprintf(file, sizeof file, "%s/Inner/Letter", folder);
+    mkdir(inner, 0755);
+    FILE *out = fopen(file, "w");
+    if (out) { fputs("Hello", out); fclose(out); }
+    chmod(file, 0640);
+
+    // Files with 1 to 10 bytes and "ETTE" in their name, in the folder and those in it.
+    unsigned char ref[80], refs[160], lower[144] = { 0 }, upper[144] = { 0 }, changed = 9;
+    uint64_t size = 1;
+    memcpy(lower + 104, &size, sizeof size);
+    size = 10;
+    memcpy(upper + 104, &size, sizeof size);
+    const uint16_t name[4] = { 'E', 'T', 'T', 'E' };
+    struct { int32_t time; uint32_t bits, length; const uint16_t *name; void *lower, *upper; } criteria = { 0, 0x21, 4, name, lower, upper };
+    void *iterator = NULL;
+    uint32_t count = 9;
+    Spec spec;
+    expect(makeRef(folder, ref, NULL) == 0 && openIterator(ref, 1, &iterator) == 0, "FSOpenIterator for what is in folders");
+    expect(catalogSearch(iterator, &criteria, 2, &count, &changed, 0, NULL, refs, &spec, NULL) == -1417 && count == 1 && changed == 0 && memcmp(spec.name, "\006Letter", 7) == 0, "FSCatalogSearch");
+    closeIterator(iterator);
+
+    // Only what is wrong with a block: qemu can't list the volume's top folder.
+    unsigned char block[144] = { 0 };
+    void *pointer = &spec;
+    int32_t number = 1;
+    memcpy(block + 24, &pointer, 4);
+    expect(search(block) == -50, "PBCatSearch for no items");
+    memcpy(block + 28, &number, 4);
+    block[22] = block[23] = 1;
+    expect(search(block) == -35, "PBCatSearch in another volume");
+
+    unsigned char comment[8] = { 0 };
+    memset(block, 0, sizeof block);
+    expect(openDesktop(block) == 0, "PBDTGetPath");
+    pointer = spec.name;
+    memcpy(block + 18, &pointer, 4);
+    memcpy(block + 48, &spec.folder, 4);
+    pointer = "Dear";
+    memcpy(block + 32, &pointer, 4);
+    number = 4;
+    memcpy(block + 36, &number, 4);
+    expect(setComment(block) == 0, "PBDTSetComment");
+    pointer = comment;
+    memcpy(block + 32, &pointer, 4);
+    expect(getComment(block) == 0 && strcmp((char *)comment, "Dear") == 0 && getIcon(block) == -5012, "PBDTGetComment");
+
+    memset(block, 0, sizeof block);
+    pointer = spec.name;
+    memcpy(block + 18, &pointer, 4);
+    memcpy(block + 48, &spec.folder, 4);
+    uint32_t rights = 0;
+    expect(access(block) == 0, "PBHGetDirAccess");
+    memcpy(&rights, block + 44, 4);
+    expect((rights & 0xFFFFFF) == 0x206, "the rights of a file");
+    memset(block, 0, sizeof block);
+    int16_t kind = 1;
+    unsigned char user[32] = { 0 };
+    pointer = user;
+    memcpy(block + 26, &kind, 2);
+    memcpy(block + 28, &pointer, 4);
+    expect(account(block) == 0 && memcmp(user, "\004root", 5) == 0, "PBHMapID");
+    uint64_t start = 0;
+    expect(lockRange(1234, 1, 0, 1, &start) == -51, "FSLockRange");
+
+    remove(file);
+    rmdir(inner);
+    rmdir(folder);
+}
+
 static int writeResources(const char *path) {
     unsigned char file[256 + 9 + 64];
     memset(file, 0, sizeof file);
@@ -971,6 +1057,7 @@ int main(int argc, char **argv) {
     testArithmetic(core);
     testSystem(core);
     testText(core);
+    testSearching(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");
