@@ -121,7 +121,7 @@ extension NSImageCell {
     }
 
     /// Writes what `init(coder:)` reads.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         super.encode(with: coder)
         writeImageCellState(coder)
     }

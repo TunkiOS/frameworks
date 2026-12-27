@@ -41,7 +41,7 @@ extension NSImage {
                 if let group = entry as? [Any] { imageReps += group.compactMap { $0 as? NSImageRep } }
             }
         } else if let name = (coder.decodeObject(forKey: "NSResourceName") ?? coder.decodeObject(forKey: "NSName")) as? String,
-                  let named = NSImage.imageNamed(NSImage.Name(rawValue: name)) {
+                  let named = NSImage.imageNamed(NSImage.Name(name)) {
             imageReps = named.representations
             imageSize = named.size
             imageTemplate = named.isTemplate
@@ -64,12 +64,12 @@ extension NSImage {
     @objc class var supportsSecureCoding: Bool { true }
 
     /// The image registered under the name, else the system's image of that name, or nil.
-    @objc(imageNamed:) class func imageNamed(_ name: NSImage.Name) -> NSImage? { namedImages[name.rawValue] ?? systemImage(named: name.rawValue) }
+    @objc(imageNamed:) class func imageNamed(_ name: NSImage.Name) -> NSImage? { namedImages[name] ?? systemImage(named: name) }
 
     /// Registers the image under the name. The name must not be held by another image; the old name is let go, and nil removes the image from the registry.
     /// QUIRK: an empty name is accepted and kept as the image's name, but looking it up gives nil, as a registry lookup of the empty name does not find it; observed on macOS 27.0.1, pinned by ImageTests.
     @objc(setName:) func setName(_ string: NSImage.Name?) -> Bool {
-        let wanted = string?.rawValue
+        let wanted = string
         if let wanted, let holder = namedImages[wanted], holder !== self { return false }
         if let old = imageName, namedImages[old] === self { namedImages[old] = nil }
         imageName = wanted
@@ -78,7 +78,7 @@ extension NSImage {
     }
 
     /// The registered name.
-    @objc(name) func name() -> NSImage.Name? { imageName.map { NSImage.Name(rawValue: $0) } }
+    @objc(name) func name() -> NSImage.Name? { imageName.map { NSImage.Name($0) } }
 
     /// The size in points.
     @objc var size: NSSize {

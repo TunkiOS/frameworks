@@ -321,7 +321,7 @@ extension NSTextField {
         }
     }
 
-    /// QUIRK: as with the strings, the list follows the attributed placeholder (macOS 27.0.1).
+    /// QUIRK: as with the strings, the list follows the attributed placeholder, as on the system (macOS 27.0.1), pinned by TextKitMoreTests.
     @objc var placeholderAttributedStrings: [NSAttributedString] {
         get {
             guard let current = placeholderAttributedString else { return [] }
@@ -337,7 +337,7 @@ extension NSTextField {
     @objc var placeholderAttributedString: NSAttributedString? {
         get { fieldCell?.placeholderAttributedString }
         set {
-            // QUIRK: and setting the attributed one drops the plain one.
+            // QUIRK: setting the attributed one drops the plain one, as on the system (macOS 27.0.1), pinned by TextKitMoreTests.
             fieldCell?.placeholderString = nil
             fieldCell?.placeholderAttributedString = newValue
         }
@@ -381,7 +381,7 @@ extension NSTextField {
     }
 
     /// Writes what `init(coder:)` reads.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         super.encode(with: coder)
         writeTextFieldState(coder)
     }

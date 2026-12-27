@@ -542,7 +542,7 @@ extension NSButtonCell {
     }
 
     /// Archives the button cell: its cell, with the title as its contents, and its alternate title.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         super.encode(with: coder)
         encodeArchivedButtonState(coder)
     }

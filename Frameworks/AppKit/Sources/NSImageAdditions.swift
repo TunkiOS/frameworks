@@ -203,7 +203,7 @@ extension Bundle {
 
     /// The image file of the name, read and named after it; a double-size file is shown at half its size.
     @objc(imageForResource:) func image(forResource imageName: NSImage.Name) -> NSImage? {
-        guard let path = imageResourcePath(imageName.rawValue), let image = NSImage(contentsOfFile: path) else { return nil }
+        guard let path = imageResourcePath(imageName), let image = NSImage(contentsOfFile: path) else { return nil }
         if path.contains("@2x.") { image.size = NSSize(width: image.size.width / 2, height: image.size.height / 2) }
         _ = image.setName(imageName)
         return image
@@ -211,12 +211,12 @@ extension Bundle {
 
     /// The path of the image file of the name.
     @objc(pathForImageResource:) func pathForImageResource(_ name: NSImage.Name) -> String? {
-        imageResourcePath(name.rawValue)
+        imageResourcePath(name)
     }
 
     /// The URL of the image file of the name.
     @objc(URLForImageResource:) func urlForImageResource(_ name: NSImage.Name) -> URL? {
-        imageResourcePath(name.rawValue).map { URL(fileURLWithPath: $0) }
+        imageResourcePath(name).map { URL(fileURLWithPath: $0) }
     }
 }
 #endif

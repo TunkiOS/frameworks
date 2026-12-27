@@ -55,7 +55,7 @@ extension NSTreeController {
     }
 
     /// Archives the key paths.
-    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+    @objc(encodeWithCoder:) open override func encode(with coder: NSCoder) {
         super.encode(with: coder)
         coder.encodePresent(treeChildrenKeyPath, forKey: "NSTreeContentChildrenKey")
         coder.encodePresent(treeCountKeyPath, forKey: "NSTreeContentCountKey")
