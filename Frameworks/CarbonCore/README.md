@@ -141,6 +141,10 @@ it under qemu.
   tables, since there is no System file, and `GetIntlResourceTable` finds none. Strings sort by the order
   that `RelString` has on Mac OS 9.2.2, and `CompareText` counts case and accents only between texts that
   are otherwise the same.
+- **Threads, tasks and timers** (93 functions): the same files as the Apple-platform library's, over
+  CarbonCorePrivate's `ThreadFamily`, `TaskWorld` and `TimeTasks`. Each cooperative thread is a POSIX thread
+  that runs in its turn, and threads made ahead of time are only counted. `MPRemoteCall` needs the main
+  thread's run loop to run. The Time Manager is Graphite's, with one thread for every timer.
 - Not written yet: `FSCopyObject` and its kin, mounting volumes, directory notifications, and the rest of
   CarbonCore.
 
