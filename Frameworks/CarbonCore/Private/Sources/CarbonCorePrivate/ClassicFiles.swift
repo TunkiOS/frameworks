@@ -281,10 +281,13 @@ public final class ClassicFiles: Sendable {
         return text.lowercased() == files.volume.name.lowercased()
     }
 
+    /// Whether the volume is meant, by its name if there is one, or by its number.
+    func isVolume(_ volume: Int16, or name: PascalString) -> Bool { name.isEmpty ? volume == 0 || volume == files.volume.reference : isVolume(name) }
+
     /// Writes out what is waiting to be written of a volume's files.
     public func flush(volume: Int16, name: PascalString) -> Int16 {
         result { () throws(MacError) in
-            guard name.isEmpty ? volume == 0 || volume == files.volume.reference : isVolume(name) else { throw .noSuchVolume }
+            guard isVolume(volume, or: name) else { throw .noSuchVolume }
             for fork in files.openForks.values where fork.canWrite { try fork.flush() }
         }
     }
