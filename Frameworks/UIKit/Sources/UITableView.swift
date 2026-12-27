@@ -20,22 +20,25 @@ extension UITableView {
         encodeTable(to: coder)
     }
 
-    /// Makes a table of a style at a frame.
+    /// Makes a table of a style at a frame. Unlike other scroll views, it takes one touch at a time.
     @objc(initWithFrame:style:) init(frame: CGRect, style: UITableView.Style) {
         super.init(frame: frame)
         setUpTable(style: style)
+        appearanceRecord.multipleTouch = false
     }
 
     /// Makes a plain table at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
         setUpTable(style: .plain)
+        appearanceRecord.multipleTouch = false
     }
 
     /// Makes a plain table with an empty frame.
     @objc override init() {
         super.init(frame: .zero)
         setUpTable(style: .plain)
+        appearanceRecord.multipleTouch = false
     }
 
     // MARK: Configuration
@@ -487,6 +490,15 @@ extension UITableView {
         get { table.separatorColor }
         set {
             table.separatorColor = newValue
+            updateSeparators()
+        }
+    }
+
+    /// The effect the separators are drawn with.
+    @objc var separatorEffect: UIVisualEffect? {
+        get { table.separatorEffect }
+        set {
+            table.separatorEffect = newValue?.copy() as? UIVisualEffect
             updateSeparators()
         }
     }
@@ -1001,6 +1013,7 @@ final class TableRecord {
     var backgroundView: UIView?
     var separatorStyle = UITableViewCell.SeparatorStyle.singleLine
     var separatorColor: UIColor? = .separator
+    var separatorEffect: UIVisualEffect?
     var cellLayoutMarginsFollowReadableWidth = false
     var insetsContentViewsToSafeArea = true
     var tableHeaderView: UIView?
