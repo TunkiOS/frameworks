@@ -29,6 +29,11 @@ final class RotorPredicateRecord {
 extension UIAccessibilityCustomRotor {
     @nonobjc final let rotorRecord = RotorRecord()
 
+    /// QUIRK: a rotor made with nothing has no name and no block, though the
+    /// properties are declared non-null, and takes them when they are set;
+    /// observed on Mac Catalyst 27.0, pinned by runNewValueTests.
+    @objc override init() { super.init() }
+
     /// Makes a rotor with a name.
     @objc(initWithName:itemSearchBlock:) convenience init(name: String,
                                                           itemSearch itemSearchBlock: @escaping UIAccessibilityCustomRotor.Search) {
@@ -51,19 +56,19 @@ extension UIAccessibilityCustomRotor {
     }
 
     /// The plain name.
-    @objc var name: String {
-        get { rotorRecord.attributedName.string }
-        set { rotorRecord.attributedName = NSAttributedString(string: newValue) }
+    @objc var name: String! {
+        get { rotorRecord.attributedName?.string }
+        set { rotorRecord.attributedName = NSAttributedString(string: newValue ?? "") }
     }
 
     /// The name with its attributes.
-    @objc var attributedName: NSAttributedString {
+    @objc var attributedName: NSAttributedString! {
         get { rotorRecord.attributedName }
-        set { rotorRecord.attributedName = newValue.copy() as! NSAttributedString }
+        set { rotorRecord.attributedName = newValue?.copy() as? NSAttributedString }
     }
 
     /// The block that finds items.
-    @objc var itemSearchBlock: UIAccessibilityCustomRotor.Search {
+    @objc var itemSearchBlock: UIAccessibilityCustomRotor.Search! {
         get { rotorRecord.search }
         set { rotorRecord.search = newValue }
     }
@@ -74,14 +79,17 @@ extension UIAccessibilityCustomRotor {
 
 /// A rotor's values.
 final class RotorRecord {
-    var attributedName = NSAttributedString()
-    var search: UIAccessibilityCustomRotor.Search = { _ in nil }
+    var attributedName: NSAttributedString?
+    var search: UIAccessibilityCustomRotor.Search?
     var systemType = UIAccessibilityCustomRotor.SystemRotorType.none
 }
 
 @objc @implementation
 extension UIAccessibilityCustomRotorItemResult {
     @nonobjc final let resultRecord = RotorResultRecord()
+
+    /// Makes a result with no element and no range, to be given them.
+    @objc override init() { super.init() }
 
     /// Makes a result for an element and a range of its text.
     @objc(initWithTargetElement:targetRange:) init(targetElement: any NSObjectProtocol, targetRange: UITextRange?) {
