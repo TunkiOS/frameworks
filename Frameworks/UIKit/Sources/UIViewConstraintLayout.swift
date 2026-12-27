@@ -185,6 +185,7 @@ extension UIView {
         case .custom, .content: return .zero
         case .bounds: insets = .zero
         case .bar(let edge, let extent): insets = barInsets(edge, extent)
+        case .aspectFit(let ratio): insets = aspectFitInsets(ratio)
         case .safeArea: insets = safeAreaInsets
         case .margins, .readable: insets = effectiveMargins
         }
@@ -198,9 +199,17 @@ extension UIView {
         case .custom, .content: return nil
         case .bounds: return .zero
         case .bar(let edge, let extent): return barInsets(edge, extent)
+        case .aspectFit(let ratio): return aspectFitInsets(ratio)
         case .safeArea: return safeAreaInsets
         case .margins, .readable: return effectiveMargins
         }
+    }
+
+    /// The insets of a guide that keeps a width to height ratio in the safe area.
+    @nonobjc private func aspectFitInsets(_ ratio: CGFloat) -> UIEdgeInsets {
+        let fitted = AspectFit.frame(in: bounds, insets: layoutInsets(safeAreaInsets), ratio: ratio, scale: UIScreen.main.scale)
+        return UIEdgeInsets(top: fitted.minY - bounds.minY, left: fitted.minX - bounds.minX,
+                            bottom: bounds.maxY - fitted.maxY, right: bounds.maxX - fitted.maxX)
     }
 
     @nonobjc private func marginsChanged() {
