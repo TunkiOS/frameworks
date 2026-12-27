@@ -155,6 +155,22 @@ extern OSStatus HISearchWindowShow(CFStringRef inSearchString, OptionBits inFlag
 /// Shows the HI dictionary window.
 extern void HIDictionaryWindowShow(DCSDictionaryRef dictionary, CFTypeRef textString, CFRange selectionRange, CTFontRef textFont, CGPoint textOrigin, Boolean verticalText, const CGAffineTransform *viewTransform) AVAILABLE_MAC_OS_X_VERSION_10_5_AND_LATER;
 
+#if !__LP64__
+
+/// The focused window, or the frontmost modal one if asked to consider it.
+extern WindowRef HIApplicationGetFocus(Boolean inConsideringModalFocus);
+
+/// Sets the menu of the application's Dock tile, or with NULL takes it away.
+extern OSStatus SetApplicationDockTileMenu(MenuRef inMenu);
+
+/// The menu of the application's Dock tile, or NULL.
+extern MenuRef GetApplicationDockTileMenu(void);
+
+/// The script the application's text is in.
+extern ScriptCode GetApplicationScript(void);
+
+#endif /* !__LP64__ */
+
 #ifdef __cplusplus
 }
 #endif
