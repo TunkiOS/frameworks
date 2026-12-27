@@ -980,6 +980,98 @@ static void testTasks(void *core) {
     expect(left < -30000000 && left >= -60000000, "RemoveTimeTask");
 }
 
+// Components, trees and the debugger's calls.
+static int32_t (*callWithStorage)(void **, void *, const void *);
+static const void *addFunction;
+static int16_t lastWhat;
+
+static int32_t addThree(void **storage, int32_t first, int16_t second, uint8_t third) { return first * 100 + second * 10 + third + (storage ? 1000 : 0); }
+static int32_t component(void *parameters, void **storage) {
+    memcpy(&lastWhat, (char *)parameters + 2, 2);
+    switch (lastWhat) {
+        case -1: case -2: return 0;
+        case -4: return 7;
+        case -3: {
+            int16_t asked = 0;
+            memcpy(&asked, (char *)parameters + 4, 2);
+            return asked == 5;
+        }
+        case 5: return callWithStorage(storage, parameters, addFunction);
+        default: return (int32_t)0x80008002;
+    }
+}
+
+static int32_t compareNumbers(void *tree, const void *a, const void *b, uint16_t kind) { return *(const int32_t *)a - *(const int32_t *)b; }
+static uint32_t numberSize(void *tree, const void *item) { return 4; }
+static int16_t walkNumbers(void *tree, const void *item, uint16_t stage, uint16_t kind, uint32_t level, int32_t balance, void *context) {
+    if (stage == 1) *(int32_t *)context = *(int32_t *)context * 10 + *(const int32_t *)item;
+    return 0;
+}
+
+static void testComponents(void *core) {
+    void *(*registerComponent)(void *, const void *, int16_t, void *, void *, void *) = dlsym(core, "RegisterComponent"), *(*open)(void *) = dlsym(core, "OpenComponent");
+    const void *(*newFunction)(const void *, uint32_t) = dlsym(core, "NewComponentFunctionUPP");
+    int32_t (*dispatch)(void *) = dlsym(core, "CallComponentDispatch"), (*canDo)(void *, int16_t) = dlsym(core, "CallComponentCanDo"), (*version)(void *) = dlsym(core, "GetComponentVersion");
+    int32_t (*count)(void *) = dlsym(core, "CountComponents");
+    int16_t (*close)(void *) = dlsym(core, "CloseComponent"), (*unregister)(void *) = dlsym(core, "UnregisterComponent");
+    callWithStorage = dlsym(core, "CallComponentFunctionWithStorage");
+    int found = registerComponent && open && newFunction && dispatch && canDo && version && count && close && unregister && callWithStorage;
+    expect(found, "the Component Manager's functions are found");
+    if (!found) return;
+    uint32_t description[5] = { 0x74737463, 1, 2, 0, 0 };
+    void *made = registerComponent(description, component, 0, NULL, NULL, NULL), *instance = open(made);
+    expect(made && instance && count(description) == 1 && lastWhat == -1, "RegisterComponent");
+    expect(version(instance) == 7 && canDo(instance, 5) == 1 && canDo(instance, 6) == 0, "CallComponentCanDo");
+    // A long, a short and a byte, after the storage: the last comes first, and the instance after them.
+    addFunction = newFunction(addThree, 0x1BF0);
+    struct __attribute__((packed)) {
+        uint8_t flags, size;
+        int16_t what;
+        uint8_t third, unused;
+        int16_t second;
+        int32_t first;
+        void *instance;
+    } call = { 0, 8, 5, 4, 0, -3, 2, instance };
+    expect(dispatch(&call) == 174, "CallComponentDispatch");
+    expect(unregister(made) == -3001 && close(instance) == 0 && lastWhat == -2 && unregister(made) == 0 && count(description) == 0, "CloseComponent");
+
+    int16_t (*init)(uint32_t, void *, void *, void *, void *, void **) = dlsym(core, "AVLInit"), (*insert)(void *, const void *) = dlsym(core, "AVLInsert"), (*dispose)(void **, uint16_t) = dlsym(core, "AVLDispose");
+    int16_t (*walk)(void *, void *, uint16_t, void *) = dlsym(core, "AVLWalk"), (*item)(void *, uint32_t, void *, uint32_t *) = dlsym(core, "AVLGetIndItem");
+    int16_t (*removeItem)(void *, const void *, void *, uint32_t *) = dlsym(core, "AVLRemove");
+    if (!init || !insert || !dispose || !walk || !item || !removeItem) {
+        expect(0, "the functions for trees are found");
+        return;
+    }
+    void *tree = NULL;
+    expect(init(0, compareNumbers, numberSize, NULL, NULL, &tree) == 0 && tree, "AVLInit");
+    for (int32_t number = 5; number > 0; number--) insert(tree, &number);
+    int32_t number = 3, all = 0;
+    uint32_t size = 0;
+    expect(insert(tree, &number) == -960 && removeItem(tree, &number, NULL, &size) == 0 && size == 4 && removeItem(tree, &number, NULL, NULL) == -962, "AVLRemove");
+    expect(walk(tree, walkNumbers, 0, &all) == 0 && all == 1245 && item(tree, 3, &number, NULL) == 0 && number == 4, "AVLWalk");
+    expect(dispose(&tree, 0) == 0 && tree == NULL && insert(tree, &number) == -961, "AVLDispose");
+}
+
+static volatile int interrupts;
+static void interrupted(int signal) { interrupts++; }
+
+static void testDebugger(void *core) {
+    void (*debugStr)(const unsigned char *) = dlsym(core, "DebugStr"), (*debugger)(void) = dlsym(core, "Debugger");
+    const char *(*statusName)(int32_t) = dlsym(core, "GetMacOSStatusErrorString");
+    expect(debugStr && debugger && statusName, "the debugger's calls are found");
+    if (!debugStr || !debugger || !statusName) return;
+    signal(SIGINT, interrupted);
+    unsetenv("USERBREAK");
+    debugger();
+    expect(interrupts == 0, "Debugger only writes a line");
+    setenv("USERBREAK", "1", 1);
+    debugStr((const unsigned char *)"\024DebugStr was called.");
+    expect(interrupts == 1, "DebugStr with USERBREAK");
+    unsetenv("USERBREAK");
+    signal(SIGINT, SIG_DFL);
+    expect(strstr(statusName(-43), "fnfErr") != NULL, "GetMacOSStatusErrorString");
+}
+
 static int writeResources(const char *path) {
     unsigned char file[256 + 9 + 64];
     memset(file, 0, sizeof file);
@@ -1138,6 +1230,8 @@ int main(int argc, char **argv) {
     testText(core);
     testSearching(core);
     testTasks(core);
+    testComponents(core);
+    testDebugger(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");
