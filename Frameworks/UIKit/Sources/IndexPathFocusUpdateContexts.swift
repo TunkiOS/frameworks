@@ -44,15 +44,3 @@ extension UICollectionViewFocusUpdateContext {
     /// The index path of the item that is to hold focus; nil when focus moves elsewhere.
     @objc var nextFocusedIndexPath: IndexPath? { nextPath as IndexPath? }
 }
-
-/// Makes the contexts of table views.
-final class OwnedTableFocusContext: UITableViewFocusUpdateContext, MadeByOwner {
-    /// A context with nothing in it, for the view to fill in.
-    static func make() -> UITableViewFocusUpdateContext { handOver(OwnedTableFocusContext(), as: UITableViewFocusUpdateContext.self) }
-}
-
-/// Makes the contexts of collection views.
-final class OwnedCollectionFocusContext: UICollectionViewFocusUpdateContext, MadeByOwner {
-    /// A context with nothing in it, for the view to fill in.
-    static func make() -> UICollectionViewFocusUpdateContext { handOver(OwnedCollectionFocusContext(), as: UICollectionViewFocusUpdateContext.self) }
-}
