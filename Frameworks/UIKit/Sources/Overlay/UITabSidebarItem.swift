@@ -86,6 +86,9 @@ extension UITabSidebarItem.Request {
     @nonobjc final var askedTab: UITab?
     @nonobjc final var askedAction: UIAction?
 
+    /// A request for no tab and no action.
+    @objc override init() { super.init() }
+
     @objc(initForCompatTab:action:) init(forCompatTab tab: UITab?, action: UIAction?) {
         askedTab = tab
         askedAction = action
