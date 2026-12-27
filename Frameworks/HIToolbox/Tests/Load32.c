@@ -5613,6 +5613,85 @@ int main(int argc, char **argv) {
         }
         DisposeWindow(clickWindow);
     }
+    {
+        // Many attributes of a menu item at once, and those of the menu.
+        MenuRef kept = NewMenu(160, (ConstStr255Param)"\004Kept"), under = NewMenu(161, (ConstStr255Param)"\005Under");
+        AppendMenuItemText(kept, (ConstStr255Param)"\004Open");
+        AppendMenuItemText(kept, (ConstStr255Param)"\005Close");
+        MenuItemDataRec given;
+        memset(&given, 0, sizeof given);
+        given.whichData = kMenuItemDataText | kMenuItemDataMark | kMenuItemDataCmdKey | kMenuItemDataStyle | kMenuItemDataEnabled
+            | kMenuItemDataCommandID | kMenuItemDataSubmenuHandle | kMenuItemDataRefcon | kMenuItemDataIndent | kMenuItemDataProperties;
+        given.text = (StringPtr)"\004Save";
+        given.mark = 18;
+        given.cmdKey = 'S';
+        given.style = 1;
+        given.enabled = 0;
+        given.cmdID = 'save';
+        given.submenuHandle = under;
+        given.refcon = (URefCon)77;
+        given.indent = 2;
+        given.properties = NewCollection();
+        AddCollectionItem(given.properties, 'mine', 'size', 3, "abc");
+        ItemCount underOwners = GetMenuRetainCount(under);
+        OSStatus givenStatus = SetMenuItemData(kept, 1, 0, &given);
+        if (givenStatus != noError || IsMenuItemEnabled(kept, 1) || GetMenuRetainCount(under) != underOwners + 1) {
+            printf("SetMenuItemData: %d, enabled %d, submenu retained %d then %d\n", (int)givenStatus, IsMenuItemEnabled(kept, 1),
+                   (int)underOwners, (int)GetMenuRetainCount(under));
+            failures++;
+        }
+        DisposeCollection(given.properties);
+        Str255 name = {0};
+        MenuItemDataRec got;
+        memset(&got, 0xFF, sizeof got);
+        got.whichData = given.whichData | kMenuItemDataCFString | kMenuItemDataIconHandle | kMenuItemDataCmdVirtualKey;
+        got.text = name;
+        got.properties = NULL;
+        // The command key of an item with a submenu is the submenu character.
+        if (CopyMenuItemData(kept, 'save', 1, &got) != noError || got.whichData != given.whichData || name[0] != 4
+            || memcmp(name + 1, "Save", 4) != 0 || got.mark != 18 || got.cmdKey != 0x1B || got.style != 1 || got.enabled
+            || got.cmdID != 'save' || got.submenuHandle != under || got.refcon != (URefCon)77 || got.indent != 2
+            || got.cfText != NULL || got.iconHandle != NULL || got.cmdVirtualKey != 0) {
+            printf("CopyMenuItemData: got flags %llx, name of %d, mark %d, key %d, style %d, enabled %d, command %x, refcon %p, indent %d\n",
+                   (unsigned long long)got.whichData, name[0], got.mark, got.cmdKey, got.style, got.enabled, (unsigned)got.cmdID,
+                   (void *)got.refcon, (int)got.indent);
+            failures++;
+        }
+        char kept3[3] = {0};
+        SInt32 keptSize = 3;
+        if (got.properties == NULL || GetTaggedCollectionItem(got.properties, 'mine', 1, &keptSize, kept3) != 0
+            || memcmp(kept3, "abc", 3) != 0) {
+            printf("CopyMenuItemData: no properties\n");
+            failures++;
+        }
+        if (got.properties != NULL) DisposeCollection(got.properties);
+        // Item 0 is the menu, which has no mark.
+        given.whichData = kMenuItemDataText | kMenuItemDataRefcon | kMenuItemDataMark;
+        SetMenuItemData(kept, 0, 0, &given);
+        got.whichData = kMenuItemDataText | kMenuItemDataRefcon | kMenuItemDataMark;
+        got.text = name;
+        name[0] = 0;
+        got.refcon = 0;
+        if (CopyMenuItemData(kept, 0, 0, &got) != noError || got.whichData != (kMenuItemDataText | kMenuItemDataRefcon)
+            || name[0] != 4 || got.refcon != (URefCon)77 || got.mark != 0) {
+            printf("CopyMenuItemData: menu's own data %llx\n", (unsigned long long)got.whichData);
+            failures++;
+        }
+        if (CopyMenuItemData(kept, 9, 0, &got) == noError || SetMenuItemData(NULL, 1, 0, &given) == noError) {
+            printf("CopyMenuItemData: took an item there isn't\n");
+            failures++;
+        }
+        SetMCInfo(NULL);
+        SetMCEntries(0, NULL);
+        DeleteMCEntries(160, 1);
+        DisposeMCInfo(NULL);
+        if (GetMCInfo() != NULL) {
+            printf("GetMCInfo: a color table\n");
+            failures++;
+        }
+        DisposeMenu(kept);
+        DisposeMenu(under);
+    }
 #endif
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
