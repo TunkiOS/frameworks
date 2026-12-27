@@ -25,7 +25,7 @@ enum API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0)) API_UNAVAILABLE(tvos) 
     UNNotificationCategoryOptionAllowAnnouncement API_DEPRECATED("No longer supported.", ios(13.0, 15.0), watchos(6.0, 7.0)) API_UNAVAILABLE(macos, tvos) = (1 << 4)
 };
 /// No options.
-static const UNNotificationCategoryOptions UNNotificationCategoryOptionNone API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0)) API_UNAVAILABLE(tvos) NS_SWIFT_UNAVAILABLE("Not available in Swift.") = 0;
+static const UNNotificationCategoryOptions UNNotificationCategoryOptionNone API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0)) API_UNAVAILABLE(tvos) NS_SWIFT_UNAVAILABLE("Not available in Swift.") = (UNNotificationCategoryOptions)0;
 
 /// A kind of notification, with its buttons.
 API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0)) API_UNAVAILABLE(tvos)

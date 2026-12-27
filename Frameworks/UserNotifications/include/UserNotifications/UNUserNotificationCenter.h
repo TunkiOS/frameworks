@@ -40,7 +40,7 @@ enum API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0), tvos(10.0)) UNAuthoriz
     UNAuthorizationOptionTimeSensitive API_DEPRECATED("No longer supported.", ios(15.0, 15.0), watchos(8.0, 8.0), macos(12.0, 12.0), tvos(15.0, 15.0)) = (1 << 8)
 };
 /// No options.
-static const UNAuthorizationOptions UNAuthorizationOptionNone API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0), tvos(10.0)) NS_SWIFT_UNAVAILABLE("Not available in Swift.") = 0;
+static const UNAuthorizationOptions UNAuthorizationOptionNone API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0), tvos(10.0)) NS_SWIFT_UNAVAILABLE("Not available in Swift.") = (UNAuthorizationOptions)0;
 
 /// Shows the program's notifications, and keeps what is still to come.
 API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0), tvos(10.0))
@@ -96,7 +96,7 @@ enum API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0), tvos(10.0)) UNNotifica
     UNNotificationPresentationOptionBanner API_AVAILABLE(macos(11.0), ios(14.0), watchos(7.0), tvos(14.0)) = (1 << 4)
 };
 /// No options: the notification isn't shown.
-static const UNNotificationPresentationOptions UNNotificationPresentationOptionNone API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0), tvos(10.0)) NS_SWIFT_UNAVAILABLE("Not available in Swift.") = 0;
+static const UNNotificationPresentationOptions UNNotificationPresentationOptionNone API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0), tvos(10.0)) NS_SWIFT_UNAVAILABLE("Not available in Swift.") = (UNNotificationPresentationOptions)0;
 
 /// Is told of notifications.
 API_AVAILABLE(ios(10.0), macos(10.14), tvos(10.0), watchos(3.0))
