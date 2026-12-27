@@ -62,6 +62,9 @@ typedef __darwin_size_t size_t;
 #define AT_REALDEV 0x200
 #define AT_FDONLY 0x400
 #define AT_SYMLINK_NOFOLLOW_ANY 0x800
+#define AT_RESOLVE_BENEATH 0x2000
+#define AT_NODELETEBUSY 0x4000
+#define AT_UNIQUE 0x8000
 
 /* Commands of fcntl(2): descriptors and their flags. */
 #define F_DUPFD 0
