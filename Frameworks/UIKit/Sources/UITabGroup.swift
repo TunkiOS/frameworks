@@ -2,6 +2,12 @@ import Foundation
 
 @objc @implementation
 extension UITabGroup {
+    /// A group with no identifier, title or children. The system's raises when it is given children, on Mac Catalyst 27.0;
+    /// this one takes them.
+    @objc override init() {
+        super.init()
+    }
+
     /// A group with a title, an image, an identifier, children, and a block that makes its controller.
     @objc(initWithTitle:image:identifier:children:viewControllerProvider:)
     init(title: String, image: UIImage?, identifier: String, children: [UITab],
