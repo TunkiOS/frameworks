@@ -2017,6 +2017,18 @@ extern OSStatus SetWindowProxyIcon(WindowRef window, IconRef icon);
 /// Follows a press on a window's proxy, dragging the file it stands for, or answers that the window should be dragged instead.
 extern OSStatus TrackWindowProxyDrag(WindowRef window, Point startPt);
 
+/// Makes a drag that carries the file a window stands for, and sets the region, if there is one, to the outline to drag. EndWindowProxyDrag disposes of it.
+extern OSStatus BeginWindowProxyDrag(WindowRef window, DragRef *outNewDrag, RgnHandle outDragOutlineRgn);
+
+/// Follows a press on a window's proxy with the caller's drag, adding the window's file to it.
+extern OSStatus TrackWindowProxyFromExistingDrag(WindowRef window, Point startPt, DragRef drag, RgnHandle inDragOutlineRgn);
+
+/// Follows a drag of a window's proxy from an event's mouse location. Without a drag it makes one itself.
+extern OSStatus HIWindowTrackProxyDrag(WindowRef inWindow, EventRef inEvent, DragRef inDrag);
+
+/// Disposes of a drag BeginWindowProxyDrag made.
+extern OSStatus EndWindowProxyDrag(WindowRef window, DragRef theDrag);
+
 #endif /* !__LP64__ */
 
 #if !__LP64__
