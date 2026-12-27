@@ -81,6 +81,14 @@ it under qemu.
   asked for.
 - **Collection Manager** (42 functions) and the pointers for callback functions (83):
   the sources of the library for Apple platforms, linked into `Sources32`.
+- **File Manager** (38 functions): the calls that name an item by an `FSSpec`, or by a volume, a
+  folder's ID and a name, and those that read and write an open file by its reference number, over
+  Graphite's file system. There is one volume, `Macintosh HD` (-100), whose top folder is `/`. A
+  file's type, creator and resource fork are in the AppleDouble file beside it. Names with no
+  folder are in the working folder, or beside the executable of a program in a bundle; `HSetVol`
+  changes that, and a volume alone is its top folder. `Allocate` and `AllocContig` only check
+  that there is room, since the file systems underneath give it as it is written. `FSRef`s and
+  parameter blocks aren't written yet.
 - Not written yet: opening resource files by `FSRef`, `FSSpec` or path
   (`FSOpenResFile`, `HOpenResFile` and the rest), writing resources, and the rest of
   CarbonCore.
