@@ -87,8 +87,16 @@ it under qemu.
   file's type, creator and resource fork are in the AppleDouble file beside it. Names with no
   folder are in the working folder, or beside the executable of a program in a bundle; `HSetVol`
   changes that, and a volume alone is its top folder. `Allocate` and `AllocContig` only check
-  that there is room, since the file systems underneath give it as it is written. `FSRef`s and
-  parameter blocks aren't written yet.
+  that there is room, since the file systems underneath give it as it is written. Parameter
+  blocks aren't written yet.
+- **`FSRef`s and forks** (37 functions): an `FSRef` has the number of a file that the library
+  remembers by its path, device and inode, so it finds the file after it is renamed or moved, but
+  means nothing to another process. A file moved by another program is looked for in the folders
+  around its old one. `FSResolveNodeID` finds folders, and files that the program had an `FSRef`
+  of. Every file has a data fork and a resource fork, and no others. `FSOpenIterator` goes through
+  the items a folder has at that moment, not those in its folders. Of the catalog information, the
+  Finder information, the lock, the modification date and the mode can be set; the other dates
+  can't, and are left alone.
 - Not written yet: opening resource files by `FSRef`, `FSSpec` or path
   (`FSOpenResFile`, `HOpenResFile` and the rest), writing resources, and the rest of
   CarbonCore.
