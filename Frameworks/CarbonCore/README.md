@@ -99,8 +99,13 @@ it under qemu.
   volume is and can do. The `Async` form of each is done when it returns: it answers `noErr`, and
   the result is in the block when the completion routine is called. Deny modes only give the
   access asked for; others aren't kept out. A file ID lasts as long as the program. `PBHCopyFile`
-  and `PBHMoveRename` are for file servers and give `paramErr`. `PBCatSearch`, the Desktop
-  Manager and file sharing aren't written yet.
+  and `PBHMoveRename` are for file servers and give `paramErr`.
+- **Searching, ranges, access and the Desktop Manager** (76 functions): `PBCatSearch` and `FSCatalogSearch`
+  go through every folder but `/dev`, `/proc` and `/sys`; a program can leave 16 `PBCatSearch`es before
+  their end. Locking a range of a file only checks it. `PBHGetDirAccess` and `PBHMapID` answer with the
+  Linux owner, mode and accounts. The desktop database lasts as long as the program and has only what
+  the program adds; a comment stays with a file that is renamed. The volume can't be unmounted (`fBsyErr`),
+  and the calls of file servers give `paramErr`.
 - **Blocks for `FSRef`s, forks and volumes** (66 functions, 33 calls): each does what the function
   with separate parameters does.
 - **Volumes** (4 functions): `FSGetVolumeInfo`, `FSGetVolumeParms` and `FSFlushVolume`.
@@ -110,7 +115,7 @@ it under qemu.
   means nothing to another process. A file moved by another program is looked for in the folders
   around its old one. `FSResolveNodeID` finds folders, and files that the program had an `FSRef`
   of. Every file has a data fork and a resource fork, and no others. `FSOpenIterator` goes through
-  the items a folder has at that moment, not those in its folders. Of the catalog information, the
+  the items a folder has at that moment, and with `kFSIterateSubtree` those in its folders too. Of the catalog information, the
   Finder information, the lock, the modification date and the mode can be set; the other dates
   can't, and are left alone.
 - **Folder Manager** (23 functions): `FindFolder` and its kin find the user's folders where the XDG
@@ -136,8 +141,8 @@ it under qemu.
   tables, since there is no System file, and `GetIntlResourceTable` finds none. Strings sort by the order
   that `RelString` has on Mac OS 9.2.2, and `CompareText` counts case and accents only between texts that
   are otherwise the same.
-- Not written yet: copying and moving files between volumes, the Desktop Manager, searching the
-  catalog, locked ranges, and the rest of CarbonCore.
+- Not written yet: `FSCopyObject` and its kin, mounting volumes, directory notifications, and the rest of
+  CarbonCore.
 
 The package (`Package.swift`) adds `CarbonCorePrivate` on every platform, with its tests,
 and the `CarbonCore` target of `Sources32` off Apple platforms. It depends on Graphite's
