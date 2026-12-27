@@ -30,6 +30,7 @@ enum API_AVAILABLE(macos(11.0), ios(14.0)) MTLDynamicLibraryError : NSUInteger {
 
 /// Functions that others can use without being compiled together.
 API_AVAILABLE(ios(14.0), macos(11.0))
+NS_SWIFT_SENDABLE
 @protocol MTLDynamicLibrary <NSObject>
 /// A name for looking at later.
 @property (copy, atomic, nullable) NSString *label;

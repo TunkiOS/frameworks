@@ -11,6 +11,7 @@ extern "C" {
 
 /// A function that others can call.
 API_AVAILABLE(ios(14.0), macos(11.0), tvos(16.0))
+NS_SWIFT_SENDABLE
 @protocol MTLFunctionHandle <NSObject>
 /// The function type.
 @property (readonly) MTLFunctionType functionType;

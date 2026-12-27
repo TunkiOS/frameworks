@@ -47,6 +47,7 @@ enum __attribute__((ns_error_domain(MTLIOErrorDomain))) API_AVAILABLE(macos(13.0
 
 /// Does commands that read files.
 API_AVAILABLE(ios(16.0), macos(13.0))
+NS_SWIFT_SENDABLE
 @protocol MTLIOCommandQueue <NSObject>
 /// Makes what follows wait for what was before.
 - (void)enqueueBarrier;
@@ -89,6 +90,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(13.0), ios(16.0))
 
 /// A file to read.
 __attribute__((visibility("default"))) API_AVAILABLE(ios(16.0), macos(13.0))
+NS_SWIFT_SENDABLE
 @protocol MTLIOFileHandle <NSObject>
 /// A name for looking at later.
 @property (copy, atomic, nullable) NSString *label;

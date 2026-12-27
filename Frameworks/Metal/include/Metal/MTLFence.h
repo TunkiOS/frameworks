@@ -10,6 +10,7 @@ extern "C" {
 
 /// Keeps passes in order.
 API_AVAILABLE(ios(10.0), macos(10.13))
+NS_SWIFT_SENDABLE
 @protocol MTLFence <NSObject>
 /// The device it belongs to.
 @property (readonly, nonnull) id<MTLDevice> device;

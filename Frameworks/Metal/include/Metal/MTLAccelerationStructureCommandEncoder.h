@@ -38,11 +38,11 @@ API_AVAILABLE(ios(14.0), macos(11.0), tvos(16.0))
 /// Says that shaders use resources that aren't bound.
 - (void)useResource:(nonnull id<MTLResource>)resource usage:(MTLResourceUsage)usage;
 /// Says that shaders use resources that aren't bound.
-- (void)useResources:(id<MTLResource> _Nonnull const __unsafe_unretained * _Nonnull)resources count:(NSUInteger)count usage:(MTLResourceUsage)usage;
+- (void)useResources:(const id<MTLResource> _Nonnull [_Nonnull])resources count:(NSUInteger)count usage:(MTLResourceUsage)usage;
 /// Says that shaders use what is in heaps.
 - (void)useHeap:(nonnull id<MTLHeap>)heap;
 /// Says that shaders use what is in heaps.
-- (void)useHeaps:(id<MTLHeap> _Nonnull const __unsafe_unretained * _Nonnull)heaps count:(NSUInteger)count;
+- (void)useHeaps:(const id<MTLHeap> _Nonnull [_Nonnull])heaps count:(NSUInteger)count;
 /// Writes counters down.
 - (void)sampleCountersInBuffer:(nonnull id<MTLCounterSampleBuffer>)sampleBuffer atSampleIndex:(NSUInteger)sampleIndex withBarrier:(BOOL)barrier API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 @end

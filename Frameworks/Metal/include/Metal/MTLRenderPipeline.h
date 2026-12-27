@@ -312,6 +312,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(12.0), ios(15.0), tvo
 
 /// Functions that draw, ready to run.
 API_AVAILABLE(ios(8.0), macos(10.11))
+NS_SWIFT_SENDABLE
 @protocol MTLRenderPipelineState <MTLAllocation, NSObject>
 /// A name for looking at later.
 @property (readonly, nullable) NSString *label;

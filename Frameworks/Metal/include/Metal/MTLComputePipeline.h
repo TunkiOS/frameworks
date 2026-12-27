@@ -69,6 +69,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.11), ios(9.0))
 
 /// A function that computes, ready to run.
 API_AVAILABLE(ios(8.0), macos(10.11))
+NS_SWIFT_SENDABLE
 @protocol MTLComputePipelineState <MTLAllocation, NSObject>
 /// A name for looking at later.
 @property (readonly, nullable) NSString *label API_AVAILABLE(ios(11.0), macos(10.13));

@@ -26,7 +26,7 @@ API_AVAILABLE(ios(14.0), macos(11.0), tvos(16.0))
 /// Sets the function at an index.
 - (void)setFunction:(nullable id<MTLFunctionHandle>)function atIndex:(NSUInteger)index;
 /// Sets several functions of the function.
-- (void)setFunctions:(id<MTLFunctionHandle> _Nullable const __unsafe_unretained * _Nonnull)functions withRange:(NSRange)range;
+- (void)setFunctions:(const id<MTLFunctionHandle> _Nullable [_Nonnull])functions withRange:(NSRange)range;
 @end
 
 #ifdef __cplusplus

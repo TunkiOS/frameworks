@@ -115,6 +115,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.11), ios(8.0))
 
 /// How to read a texture, ready to use.
 API_AVAILABLE(ios(8.0), macos(10.11))
+NS_SWIFT_SENDABLE
 @protocol MTLSamplerState <NSObject>
 /// A name for looking at later.
 @property (readonly, nullable) NSString *label;

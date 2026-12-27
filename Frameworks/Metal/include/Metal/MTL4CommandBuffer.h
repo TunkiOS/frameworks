@@ -49,7 +49,7 @@ API_AVAILABLE(ios(26.0), macos(26.0))
 /// Has sets in memory for this work.
 - (void)useResidencySet:(nonnull id<MTLResidencySet>)residencySet;
 /// Has sets in memory for this work.
-- (void)useResidencySets:(id<MTLResidencySet> _Nonnull const __unsafe_unretained * _Nonnull)residencySets count:(NSUInteger)count;
+- (void)useResidencySets:(const id<MTLResidencySet> _Nonnull [_Nonnull])residencySets count:(NSUInteger)count;
 /// Starts a named part.
 - (void)pushDebugGroup:(nonnull NSString *)string;
 /// Ends the named part.

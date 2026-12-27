@@ -10,6 +10,7 @@ extern "C" {
 
 /// Keeps work in order within a device.
 API_AVAILABLE(ios(12.0), macos(10.14))
+NS_SWIFT_SENDABLE
 @protocol MTLEvent <NSObject>
 /// The device it belongs to.
 @property (readonly, nullable) id<MTLDevice> device;
@@ -33,7 +34,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(macos(10.14), ios(12.0))
 @class MTLSharedEventHandle;
 @protocol MTLSharedEvent;
 /// A block to call: shared event notification.
-typedef void (^MTLSharedEventNotificationBlock)(id<MTLSharedEvent> _Nonnull __strong, uint64_t);
+typedef void (NS_SWIFT_SENDABLE ^MTLSharedEventNotificationBlock)(id<MTLSharedEvent> _Nonnull __strong, uint64_t);
 
 /// Keeps work in order between devices and the program.
 API_AVAILABLE(ios(12.0), macos(10.14))

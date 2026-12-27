@@ -263,6 +263,7 @@ __attribute__((visibility("default"))) API_DEPRECATED("No longer supported.", ma
 
 /// An argument of a function.
 __attribute__((visibility("default"))) API_AVAILABLE(ios(16.0), macos(13.0))
+NS_SWIFT_SENDABLE
 @protocol MTLBinding <NSObject>
 /// Its name.
 @property (readonly) NSString * _Nonnull name;

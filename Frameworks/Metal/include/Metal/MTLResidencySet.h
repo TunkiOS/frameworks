@@ -37,11 +37,11 @@ API_AVAILABLE(ios(18.0), macos(15.0))
 /// Adds something.
 - (void)addAllocation:(nonnull id<MTLAllocation>)allocation;
 /// Adds several things.
-- (void)addAllocations:(id<MTLAllocation> _Nonnull const __unsafe_unretained * _Nonnull)allocations count:(NSUInteger)count;
+- (void)addAllocations:(const id<MTLAllocation> _Nonnull [_Nonnull])allocations count:(NSUInteger)count;
 /// Removes something.
 - (void)removeAllocation:(nonnull id<MTLAllocation>)allocation;
 /// Removes several things.
-- (void)removeAllocations:(id<MTLAllocation> _Nonnull const __unsafe_unretained * _Nonnull)allocations count:(NSUInteger)count;
+- (void)removeAllocations:(const id<MTLAllocation> _Nonnull [_Nonnull])allocations count:(NSUInteger)count;
 /// Removes everything.
 - (void)removeAllAllocations;
 /// Whether something is in it.

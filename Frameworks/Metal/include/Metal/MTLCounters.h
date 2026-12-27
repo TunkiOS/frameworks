@@ -99,6 +99,7 @@ typedef struct {
 
 /// Something that can be counted.
 __attribute__((visibility("default"))) API_AVAILABLE(ios(14.0), macos(10.15))
+NS_SWIFT_SENDABLE
 @protocol MTLCounter <NSObject>
 /// Its name.
 @property (readonly, copy) NSString * _Nonnull name API_AVAILABLE(ios(14.0), macos(10.15));
@@ -106,6 +107,7 @@ __attribute__((visibility("default"))) API_AVAILABLE(ios(14.0), macos(10.15))
 
 /// Counters that belong together.
 __attribute__((visibility("default"))) API_AVAILABLE(ios(14.0), macos(10.15))
+NS_SWIFT_SENDABLE
 @protocol MTLCounterSet <NSObject>
 /// Its name.
 @property (readonly, copy) NSString * _Nonnull name API_AVAILABLE(ios(14.0), macos(10.15));
