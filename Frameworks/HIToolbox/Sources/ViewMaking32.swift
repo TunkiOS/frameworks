@@ -32,8 +32,15 @@ enum Views {
         addToolboxObjectLeaving(tellViewDisposed)
         let handler = HIObjectClassHandler(types: [HIObjectEvent.construct, HIObjectEvent.destruct], constructData: 0, construct: { event in
             guard let made = Toolbars.address(in: event.event, HIObjectEvent.instanceParameter) else { return -50 }
-            let model = ControlModel(address: made, window: 0, control: GraphiteControls.Control(bounds: .zero, definition: StandardControlDefinition()))
+            // One CreateCustomControl makes starts in its window.
+            let making = ControlInTheMaking.current
+            let control = GraphiteControls.Control(bounds: making?.bounds ?? .zero, definition: StandardControlDefinition())
+            let model = ControlModel(address: made, window: making?.window ?? 0, control: control)
             makeCustomView(model)
+            if making != nil {
+                ControlRegistry.shared.add(model)
+                return 0
+            }
             model.control.hide()
             ControlRegistry.shared.addOutsideWindows(model)
             return 0
