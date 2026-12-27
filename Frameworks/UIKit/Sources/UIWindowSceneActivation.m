@@ -50,8 +50,16 @@ static NSString *const UIWindowSceneActivationDefaultTitle = @"Open in New Windo
     return [self actionWithIdentifier:identifier alternateAction:alternateAction configurationProvider:configurationProvider];
 }
 
+// QUIRK: what the action does cannot be archived, so reading one raises NSInternalInconsistencyException, though
+// writing one does not; observed on Mac Catalyst 27.0, pinned by runClassCreationTests.
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    [NSException raise:NSInternalInconsistencyException
+                format:@"%@ has a block, which an archive cannot keep: make it with actionWithIdentifier:alternateAction:configurationProvider:.", self.class];
+    return nil;
+}
+
 - (NSString *)title {
-    return self.givenTitle ?: self.madeTitle ?: UIWindowSceneActivationDefaultTitle;
+    return self.givenTitle ?: self.madeTitle;
 }
 
 - (void)setTitle:(NSString *)title {
