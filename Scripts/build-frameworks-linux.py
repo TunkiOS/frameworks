@@ -47,7 +47,7 @@ BASE_OVERLAYS = {'Darwin', 'ObjectiveC', 'CoreFoundation', 'Dispatch', 'os', 'Sy
 # One package, that Scripts/build-swiftui.sh links into two libraries. SwiftUICore is written over the module
 # Spatial, which neither this repository nor the sysroot has.
 NOT_HERE = dict.fromkeys(('AttributeGraph', 'RenderBox', 'SwiftUICore', 'SwiftUI'),
-                         'built on a Mac only, by Scripts/build-swiftui.sh; it needs the module Spatial')
+                         'built on a Mac only so far, by Scripts/build-swiftui.sh')
 IMPORT = re.compile(r'^[ \t]*(?:(?:@\w+(?:\([^)\n]*\))?|public|internal|private|fileprivate|package)[ \t]+)*'
                     r'import[ \t]+(?:(?:struct|class|enum|protocol|func|var|let|typealias|actor)[ \t]+)?(\w+)', re.M)
 INCLUDE = re.compile(r'^[ \t]*(?:#[ \t]*(?:include|import)[ \t]*<(\w+)/|@import[ \t]+(\w+))', re.M)
