@@ -29,6 +29,21 @@ profiles, pools and clocks. The sources here give them the C interface.
 - The period of a display link is that of the display's mode, not a measured one.
 - `CFCopyDescription` tells less of an object, and the profiles of color spaces without a name of their own don't name the matrix.
 
+## Swift API
+
+The system's library has Swift API too (`CVReadOnlyPixelBuffer`, `CVMutablePixelBuffer`, the attributes and attachments of buffers as
+Swift values), which VideoToolbox, AVFoundation's overlay and QTKit name. `Sources/Overlay/Declarations.swift` has its declarations: it
+was generated from the SDK's module interface by `Scripts/stub-interface.py`, and every body in it stops the program until the behavior
+is written. `Sources/Overlay/AttachmentValues.swift` was written by hand: the interface lists the standard types that are values of
+attachments without the two members a conformance needs, and each gets them there, as placeholders outside the public interface.
+
+This part is built over this repository's sysroot only (the `OverlayOverSysroot` file). On a Mac the SDK's ImageIO overlay imports
+CoreVideo again, which keeps Swift from compiling a module of that name over these headers; there the framework is built without its
+Swift API, as before, and exports the C interface alone.
+
+`Scripts/check-overlay.sh` against the SDK's stub reports 378 of its 1,704 Swift symbols missing from the library built over the
+sysroot: members and conformances the interface does not list.
+
 ## Tests
 
 `Private/Tests` tests the rules, and `Tests/main.m` the public interface. The latter holds for the system's framework too:
