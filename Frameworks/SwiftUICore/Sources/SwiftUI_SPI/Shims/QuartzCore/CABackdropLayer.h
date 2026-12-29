@@ -10,6 +10,10 @@
 #import <QuartzCore/CALayer.h>
 #import <TargetConditionals.h>
 
+#if __has_include(<QuartzCore/CABackdropLayer.h>)
+// A QuartzCore whose own headers declare the class gives it.
+#import <QuartzCore/CABackdropLayer.h>
+#else
 @interface CABackdropLayer : CALayer
 
 @property (nonatomic) CGFloat scale;
@@ -20,6 +24,7 @@
 #endif
 
 @end
+#endif
 
 #endif /* __has_include(<QuartzCore/CALayer.h>) */
 
