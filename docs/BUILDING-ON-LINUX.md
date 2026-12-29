@@ -150,8 +150,8 @@ A second run compiles what changed, what is over that, and what failed before.
 gives it, from `Sysroot/framework-install-names.txt`: one that is new here and
 in macOS needs a line there.
 
-SwiftUI, SwiftUICore and what imports them wait for the module Spatial;
-VideoToolbox, QTKit, RealityFoundation and AVFoundation's overlay for the newer
+SwiftUI, SwiftUICore and what imports them are built on a Mac only so far, by
+`Scripts/build-swiftui.sh`; VideoToolbox, QTKit and AVFoundation's overlay wait for the newer
 Swift API of CoreVideo and CoreMedia; and XCTest's overlay needs Xcode's
 XCTest.
 
