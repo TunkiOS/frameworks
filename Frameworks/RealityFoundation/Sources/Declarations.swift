@@ -12826,7 +12826,7 @@ final public class LowLevelDeviceResource {
   @available(visionOS, unavailable)
   public init(texture: any Metal::MTLTexture) { fatalError("not implemented") }
   public init(sharedTextureHandle: Metal::MTLSharedTextureHandle) throws { fatalError("not implemented") }
-  public init(textureDescriptor: Metal::MTLTextureDescriptor, iosurface: CoreGraphics::IOSurfaceRef, plane: Swift::Int) throws { fatalError("not implemented") }
+  public init(textureDescriptor: Metal::MTLTextureDescriptor, iosurface: IOSurfaceRef, plane: Swift::Int) throws { fatalError("not implemented") }
 }
 @available(macCatalyst 27.0, visionOS 27.0, iOS 27.0, tvOS 27.0, macOS 27.0, *)
 extension RealityFoundation::LowLevelTexture {
