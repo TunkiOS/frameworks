@@ -3233,14 +3233,6 @@ enum __attribute__((enum_extensibility(open))) NSTextSelectionMode : NSInteger;
 
 typedef enum NSTextSelectionMode NSTextSelectionMode;
 
-#if !TARGET_OS_IPHONE
-enum : NSInteger {
- NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection = 512,
- NSStringDrawingDisableScreenFontSubstitution = 4,
- NSStringDrawingOneShot = 16
-};
-#endif
-
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSRulerView.Orientation"))) NSRulerOrientation : NSUInteger;
 typedef enum NSRulerOrientation NSRulerOrientation;
 enum __attribute__((swift_name("NSRulerView.Orientation"))) NSRulerOrientation : NSUInteger {
