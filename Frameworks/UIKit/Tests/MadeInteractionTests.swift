@@ -100,7 +100,7 @@ private func isNil(_ object: NSObject, _ keys: String...) -> Bool { keys.allSati
     let read = try! NSKeyedUnarchiver.unarchivedObject(ofClass: UITextInputPasswordRules.self, from: archived)!
     check(isNil(read, "passwordRulesDescriptor") && read.isEqual(rules), "and what is read back from their archive")
 
-    if #available(macCatalyst 18.2, *) {
+    if #available(iOS 18.2, macCatalyst 18.2, *) {
         let writing = plainlyMade(UIWritingToolsCoordinator.self)
         check(writing.delegate == nil && writing.state == .inactive && writing.description.hasSuffix("> view=0x0 delegate=0x0 state=None"), "a Writing Tools coordinator: \(writing.description)")
         host.addInteraction(writing)
