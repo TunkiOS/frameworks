@@ -37,7 +37,7 @@ extension NSDraggingItem {
     @objc var imageComponents: [NSDraggingImageComponent]? {
         if let provider { return provider() }
         guard let contents else { return nil }
-        let icon = NSDraggingImageComponent(key: .iconKey)
+        let icon = NSDraggingImageComponent(key: .icon)
         icon.contents = contents
         icon.frame = NSRect(origin: .zero, size: frameValue.size)
         return [icon]
