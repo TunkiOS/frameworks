@@ -765,107 +765,107 @@ extern NSExceptionName _Nonnull NSBrowserIllegalDelegateException API_UNAVAILABL
 
 extern NSExceptionName NSAccessibilityException API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const _Nonnull NSAccessibilityErrorCodeExceptionInfo API_UNAVAILABLE(macCatalyst);
+extern NSString *const _Nonnull NSAccessibilityErrorCodeExceptionInfo __attribute__((swift_name("NSAccessibility.ErrorCodeExceptionInfo"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityRoleAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityRoleAttribute __attribute__((swift_name("role"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityRoleDescriptionAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityRoleDescriptionAttribute __attribute__((swift_name("roleDescription"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySubroleAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySubroleAttribute __attribute__((swift_name("subrole"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityHelpAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityHelpAttribute __attribute__((swift_name("help"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityValueAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityValueAttribute __attribute__((swift_name("value"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMinValueAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMinValueAttribute __attribute__((swift_name("minValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMaxValueAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMaxValueAttribute __attribute__((swift_name("maxValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityEnabledAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityEnabledAttribute __attribute__((swift_name("enabled"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityFocusedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityFocusedAttribute __attribute__((swift_name("focused"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityParentAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityParentAttribute __attribute__((swift_name("parent"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityChildrenAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityChildrenAttribute __attribute__((swift_name("children"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityWindowAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityWindowAttribute __attribute__((swift_name("window"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityTopLevelUIElementAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityTopLevelUIElementAttribute __attribute__((swift_name("topLevelUIElement"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedChildrenAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedChildrenAttribute __attribute__((swift_name("selectedChildren"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityVisibleChildrenAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityVisibleChildrenAttribute __attribute__((swift_name("visibleChildren"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityPositionAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityPositionAttribute __attribute__((swift_name("position"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySizeAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySizeAttribute __attribute__((swift_name("size"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityContentsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityContentsAttribute __attribute__((swift_name("contents"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityTitleAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityTitleAttribute __attribute__((swift_name("title"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDescriptionAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDescriptionAttribute __attribute__((swift_name("description"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityShownMenuAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityShownMenuAttribute __attribute__((swift_name("shownMenu"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityValueDescriptionAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityValueDescriptionAttribute __attribute__((swift_name("valueDescription"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilitySharedFocusElementsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilitySharedFocusElementsAttribute __attribute__((swift_name("sharedFocusElements"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityPreviousContentsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityPreviousContentsAttribute __attribute__((swift_name("previousContents"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityNextContentsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityNextContentsAttribute __attribute__((swift_name("nextContents"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityHeaderAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityHeaderAttribute __attribute__((swift_name("header"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityEditedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityEditedAttribute __attribute__((swift_name("edited"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityTabsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityTabsAttribute __attribute__((swift_name("tabs"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityHorizontalScrollBarAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityHorizontalScrollBarAttribute __attribute__((swift_name("horizontalScrollBar"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityVerticalScrollBarAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityVerticalScrollBarAttribute __attribute__((swift_name("verticalScrollBar"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityOverflowButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityOverflowButtonAttribute __attribute__((swift_name("overflowButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityIncrementButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityIncrementButtonAttribute __attribute__((swift_name("incrementButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDecrementButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDecrementButtonAttribute __attribute__((swift_name("decrementButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityFilenameAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityFilenameAttribute __attribute__((swift_name("filename"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityExpandedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityExpandedAttribute __attribute__((swift_name("expanded"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedAttribute __attribute__((swift_name("selected"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySplittersAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySplittersAttribute __attribute__((swift_name("splitters"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDocumentAttribute __attribute__((swift_name("document"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityActivationPointAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityActivationPointAttribute __attribute__((swift_name("activationPoint"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityURLAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityURLAttribute __attribute__((swift_name("url"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityIndexAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityIndexAttribute __attribute__((swift_name("index"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityRowCountAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityRowCountAttribute __attribute__((swift_name("rowCount"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityColumnCountAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityColumnCountAttribute __attribute__((swift_name("columnCount"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityOrderedByRowAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityOrderedByRowAttribute __attribute__((swift_name("orderedByRow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityWarningValueAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityWarningValueAttribute __attribute__((swift_name("warningValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityCriticalValueAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityCriticalValueAttribute __attribute__((swift_name("criticalValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityPlaceholderValueAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityPlaceholderValueAttribute __attribute__((swift_name("placeholderValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityContainsProtectedContentAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityContainsProtectedContentAttribute __attribute__((swift_name("containsProtectedContent"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityAlternateUIVisibleAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityAlternateUIVisibleAttribute __attribute__((swift_name("alternateUIVisible"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityRequiredAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityRequiredAttribute __attribute__((swift_name("required"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityAutoInteractableAttribute API_UNAVAILABLE(macCatalyst);
 
@@ -885,71 +885,71 @@ extern const NSAccessibilityAttributeName NSAccessibilityLanguageAttribute API_U
 
 extern const NSAccessibilityAttributeName NSAccessibilityVisitedAttribute API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityTitleUIElementAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityTitleUIElementAttribute __attribute__((swift_name("titleUIElement"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityServesAsTitleForUIElementsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityServesAsTitleForUIElementsAttribute __attribute__((swift_name("servesAsTitleForUIElements"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityLinkedUIElementsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityLinkedUIElementsAttribute __attribute__((swift_name("linkedUIElements"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedTextAttribute __attribute__((swift_name("selectedText"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedTextRangeAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedTextRangeAttribute __attribute__((swift_name("selectedTextRange"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityNumberOfCharactersAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityNumberOfCharactersAttribute __attribute__((swift_name("numberOfCharacters"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityVisibleCharacterRangeAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityVisibleCharacterRangeAttribute __attribute__((swift_name("visibleCharacterRange"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySharedTextUIElementsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySharedTextUIElementsAttribute __attribute__((swift_name("sharedTextUIElements"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySharedCharacterRangeAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySharedCharacterRangeAttribute __attribute__((swift_name("sharedCharacterRange"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityInsertionPointLineNumberAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityInsertionPointLineNumberAttribute __attribute__((swift_name("insertionPointLineNumber"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilitySelectedTextRangesAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilitySelectedTextRangesAttribute __attribute__((swift_name("selectedTextRanges"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityLineForIndexParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityLineForIndexParameterizedAttribute __attribute__((swift_name("lineForIndex"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityRangeForLineParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityRangeForLineParameterizedAttribute __attribute__((swift_name("rangeForLine"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityStringForRangeParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityStringForRangeParameterizedAttribute __attribute__((swift_name("stringForRange"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityRangeForPositionParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityRangeForPositionParameterizedAttribute __attribute__((swift_name("rangeForPosition"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityRangeForIndexParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityRangeForIndexParameterizedAttribute __attribute__((swift_name("rangeForIndex"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityBoundsForRangeParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityBoundsForRangeParameterizedAttribute __attribute__((swift_name("boundsForRange"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityRTFForRangeParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityRTFForRangeParameterizedAttribute __attribute__((swift_name("rtfForRange"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityStyleRangeForIndexParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityStyleRangeForIndexParameterizedAttribute __attribute__((swift_name("styleRangeForIndex"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityAttributedStringForRangeParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName _Nonnull NSAccessibilityAttributedStringForRangeParameterizedAttribute __attribute__((swift_name("attributedStringForRange"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilityFontTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilityFontTextAttribute __attribute__((swift_name("accessibilityFont"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilityForegroundColorTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilityForegroundColorTextAttribute __attribute__((swift_name("accessibilityForegroundColor"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilityBackgroundColorTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilityBackgroundColorTextAttribute __attribute__((swift_name("accessibilityBackgroundColor"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilityUnderlineColorTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilityUnderlineColorTextAttribute __attribute__((swift_name("accessibilityUnderlineColor"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilityStrikethroughColorTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilityStrikethroughColorTextAttribute __attribute__((swift_name("accessibilityStrikethroughColor"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilityUnderlineTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilityUnderlineTextAttribute __attribute__((swift_name("accessibilityUnderline"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilitySuperscriptTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilitySuperscriptTextAttribute __attribute__((swift_name("accessibilitySuperscript"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilityStrikethroughTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilityStrikethroughTextAttribute __attribute__((swift_name("accessibilityStrikethrough"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilityShadowTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilityShadowTextAttribute __attribute__((swift_name("accessibilityShadow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilityAttachmentTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilityAttachmentTextAttribute __attribute__((swift_name("accessibilityAttachment"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilityLinkTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilityLinkTextAttribute __attribute__((swift_name("accessibilityLink"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey NSAccessibilityAutocorrectedTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey NSAccessibilityAutocorrectedTextAttribute __attribute__((swift_name("accessibilityAutocorrected"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey NSAccessibilityTextAlignmentAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey NSAccessibilityTextAlignmentAttribute __attribute__((swift_name("accessibilityAlignment"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSAttributedStringKey NSAccessibilityFontBoldAttribute API_UNAVAILABLE(macCatalyst);
 
@@ -961,19 +961,19 @@ extern const NSAccessibilityParameterizedAttributeName NSAccessibilityIndexForCh
 
 extern const NSAccessibilityParameterizedAttributeName NSAccessibilityIndexForChildUIElementInNavigationOrderAttribute API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey NSAccessibilityListItemPrefixTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey NSAccessibilityListItemPrefixTextAttribute __attribute__((swift_name("accessibilityListItemPrefix"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey NSAccessibilityListItemIndexTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey NSAccessibilityListItemIndexTextAttribute __attribute__((swift_name("accessibilityListItemIndex"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey NSAccessibilityListItemLevelTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey NSAccessibilityListItemLevelTextAttribute __attribute__((swift_name("accessibilityListItemLevel"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey _Nonnull NSAccessibilityMisspelledTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey _Nonnull NSAccessibilityMisspelledTextAttribute __attribute__((swift_name("accessibilityMisspelled"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey NSAccessibilityMarkedMisspelledTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey NSAccessibilityMarkedMisspelledTextAttribute __attribute__((swift_name("accessibilityMarkedMisspelled"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey NSAccessibilityLanguageTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey NSAccessibilityLanguageTextAttribute __attribute__((swift_name("accessibilityLanguage"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAttributedStringKey NSAccessibilityCustomTextAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAttributedStringKey NSAccessibilityCustomTextAttribute __attribute__((swift_name("accessibilityCustomText"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSAttributedStringKey NSAccessibilityAnnotationTextAttribute API_UNAVAILABLE(macCatalyst);
 
@@ -985,263 +985,263 @@ extern const NSAccessibilityAnnotationAttributeKey NSAccessibilityAnnotationElem
 
 extern const NSAccessibilityAnnotationAttributeKey NSAccessibilityAnnotationLocation API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityFontAttributeKey _Nonnull NSAccessibilityFontNameKey API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityFontAttributeKey _Nonnull NSAccessibilityFontNameKey __attribute__((swift_name("fontName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityFontAttributeKey _Nonnull NSAccessibilityFontFamilyKey API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityFontAttributeKey _Nonnull NSAccessibilityFontFamilyKey __attribute__((swift_name("fontFamily"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityFontAttributeKey _Nonnull NSAccessibilityVisibleNameKey API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityFontAttributeKey _Nonnull NSAccessibilityVisibleNameKey __attribute__((swift_name("visibleName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityFontAttributeKey _Nonnull NSAccessibilityFontSizeKey API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityFontAttributeKey _Nonnull NSAccessibilityFontSizeKey __attribute__((swift_name("fontSize"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMainAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMainAttribute __attribute__((swift_name("main"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMinimizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMinimizedAttribute __attribute__((swift_name("minimized"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityCloseButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityCloseButtonAttribute __attribute__((swift_name("closeButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityZoomButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityZoomButtonAttribute __attribute__((swift_name("zoomButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMinimizeButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMinimizeButtonAttribute __attribute__((swift_name("minimizeButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityToolbarButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityToolbarButtonAttribute __attribute__((swift_name("toolbarButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityProxyAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityProxyAttribute __attribute__((swift_name("proxy"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityGrowAreaAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityGrowAreaAttribute __attribute__((swift_name("growArea"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityModalAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityModalAttribute __attribute__((swift_name("modal"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDefaultButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDefaultButtonAttribute __attribute__((swift_name("defaultButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityCancelButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityCancelButtonAttribute __attribute__((swift_name("cancelButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityFullScreenButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityFullScreenButtonAttribute __attribute__((swift_name("fullScreenButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMenuBarAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMenuBarAttribute __attribute__((swift_name("menuBar"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityWindowsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityWindowsAttribute __attribute__((swift_name("windows"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityFrontmostAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityFrontmostAttribute __attribute__((swift_name("frontmost"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityHiddenAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityHiddenAttribute __attribute__((swift_name("hidden"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMainWindowAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMainWindowAttribute __attribute__((swift_name("mainWindow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityFocusedWindowAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityFocusedWindowAttribute __attribute__((swift_name("focusedWindow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityFocusedUIElementAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityFocusedUIElementAttribute __attribute__((swift_name("focusedUIElement"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityExtrasMenuBarAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityExtrasMenuBarAttribute __attribute__((swift_name("extrasMenuBar"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityOrientationAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityOrientationAttribute __attribute__((swift_name("orientation"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityOrientationValue _Nonnull NSAccessibilityVerticalOrientationValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityOrientationValue _Nonnull NSAccessibilityVerticalOrientationValue __attribute__((swift_name("vertical"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityOrientationValue _Nonnull NSAccessibilityHorizontalOrientationValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityOrientationValue _Nonnull NSAccessibilityHorizontalOrientationValue __attribute__((swift_name("horizontal"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityOrientationValue _Nonnull NSAccessibilityUnknownOrientationValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityOrientationValue _Nonnull NSAccessibilityUnknownOrientationValue __attribute__((swift_name("unknown"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityColumnTitlesAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityColumnTitlesAttribute __attribute__((swift_name("columnTitles"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySearchButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySearchButtonAttribute __attribute__((swift_name("searchButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySearchMenuAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySearchMenuAttribute __attribute__((swift_name("searchMenu"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityClearButtonAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityClearButtonAttribute __attribute__((swift_name("clearButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityRowsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityRowsAttribute __attribute__((swift_name("rows"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityVisibleRowsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityVisibleRowsAttribute __attribute__((swift_name("visibleRows"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedRowsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedRowsAttribute __attribute__((swift_name("selectedRows"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityColumnsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityColumnsAttribute __attribute__((swift_name("columns"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityVisibleColumnsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityVisibleColumnsAttribute __attribute__((swift_name("visibleColumns"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedColumnsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySelectedColumnsAttribute __attribute__((swift_name("selectedColumns"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySortDirectionAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilitySortDirectionAttribute __attribute__((swift_name("sortDirection"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilitySelectedCellsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilitySelectedCellsAttribute __attribute__((swift_name("selectedCells"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityVisibleCellsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityVisibleCellsAttribute __attribute__((swift_name("visibleCells"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityRowHeaderUIElementsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityRowHeaderUIElementsAttribute __attribute__((swift_name("rowHeaderUIElements"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityColumnHeaderUIElementsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityColumnHeaderUIElementsAttribute __attribute__((swift_name("columnHeaderUIElements"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName NSAccessibilityCellForColumnAndRowParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName NSAccessibilityCellForColumnAndRowParameterizedAttribute __attribute__((swift_name("cellForColumnAndRow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityRowIndexRangeAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityRowIndexRangeAttribute __attribute__((swift_name("rowIndexRange"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityColumnIndexRangeAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityColumnIndexRangeAttribute __attribute__((swift_name("columnIndexRange"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityHorizontalUnitsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityHorizontalUnitsAttribute __attribute__((swift_name("horizontalUnits"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityVerticalUnitsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityVerticalUnitsAttribute __attribute__((swift_name("verticalUnits"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityHorizontalUnitDescriptionAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityHorizontalUnitDescriptionAttribute __attribute__((swift_name("horizontalUnitDescription"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityVerticalUnitDescriptionAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityVerticalUnitDescriptionAttribute __attribute__((swift_name("verticalUnitDescription"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName NSAccessibilityLayoutPointForScreenPointParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName NSAccessibilityLayoutPointForScreenPointParameterizedAttribute __attribute__((swift_name("layoutPointForScreenPoint"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName NSAccessibilityLayoutSizeForScreenSizeParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName NSAccessibilityLayoutSizeForScreenSizeParameterizedAttribute __attribute__((swift_name("layoutSizeForScreenSize"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName NSAccessibilityScreenPointForLayoutPointParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName NSAccessibilityScreenPointForLayoutPointParameterizedAttribute __attribute__((swift_name("screenPointForLayoutPoint"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityParameterizedAttributeName NSAccessibilityScreenSizeForLayoutSizeParameterizedAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityParameterizedAttributeName NSAccessibilityScreenSizeForLayoutSizeParameterizedAttribute __attribute__((swift_name("screenSizeForLayoutSize"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityHandlesAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityHandlesAttribute __attribute__((swift_name("handles"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySortDirectionValue _Nonnull NSAccessibilityAscendingSortDirectionValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySortDirectionValue _Nonnull NSAccessibilityAscendingSortDirectionValue __attribute__((swift_name("ascending"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySortDirectionValue _Nonnull NSAccessibilityDescendingSortDirectionValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySortDirectionValue _Nonnull NSAccessibilityDescendingSortDirectionValue __attribute__((swift_name("descending"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySortDirectionValue _Nonnull NSAccessibilityUnknownSortDirectionValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySortDirectionValue _Nonnull NSAccessibilityUnknownSortDirectionValue __attribute__((swift_name("unknown"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDisclosingAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDisclosingAttribute __attribute__((swift_name("disclosing"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDisclosedRowsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDisclosedRowsAttribute __attribute__((swift_name("disclosedRows"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDisclosedByRowAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDisclosedByRowAttribute __attribute__((swift_name("disclosedByRow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDisclosureLevelAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityDisclosureLevelAttribute __attribute__((swift_name("disclosureLevel"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityAllowedValuesAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityAllowedValuesAttribute __attribute__((swift_name("allowedValues"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityLabelUIElementsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityLabelUIElementsAttribute __attribute__((swift_name("labelUIElements"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityLabelValueAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityLabelValueAttribute __attribute__((swift_name("labelValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityMatteHoleAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityMatteHoleAttribute __attribute__((swift_name("matteHole"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityMatteContentUIElementAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityMatteContentUIElementAttribute __attribute__((swift_name("matteContentUIElement"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMarkerUIElementsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMarkerUIElementsAttribute __attribute__((swift_name("markerUIElements"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMarkerValuesAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMarkerValuesAttribute __attribute__((swift_name("markerValues"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMarkerGroupUIElementAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMarkerGroupUIElementAttribute __attribute__((swift_name("markerGroupUIElement"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityUnitsAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityUnitsAttribute __attribute__((swift_name("units"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityUnitDescriptionAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityUnitDescriptionAttribute __attribute__((swift_name("unitDescription"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMarkerTypeAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMarkerTypeAttribute __attribute__((swift_name("markerType"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMarkerTypeDescriptionAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName _Nonnull NSAccessibilityMarkerTypeDescriptionAttribute __attribute__((swift_name("markerTypeDescription"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityAttributeName NSAccessibilityIdentifierAttribute API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityAttributeName NSAccessibilityIdentifierAttribute __attribute__((swift_name("identifier"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityLeftTabStopMarkerTypeValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityLeftTabStopMarkerTypeValue __attribute__((swift_name("leftTabStop"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityRightTabStopMarkerTypeValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityRightTabStopMarkerTypeValue __attribute__((swift_name("rightTabStop"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityCenterTabStopMarkerTypeValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityCenterTabStopMarkerTypeValue __attribute__((swift_name("centerTabStop"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityDecimalTabStopMarkerTypeValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityDecimalTabStopMarkerTypeValue __attribute__((swift_name("decimalTabStop"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityHeadIndentMarkerTypeValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityHeadIndentMarkerTypeValue __attribute__((swift_name("headIndent"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityTailIndentMarkerTypeValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityTailIndentMarkerTypeValue __attribute__((swift_name("tailIndent"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityFirstLineIndentMarkerTypeValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityFirstLineIndentMarkerTypeValue __attribute__((swift_name("firstLineIndent"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityUnknownMarkerTypeValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerMarkerTypeValue _Nonnull NSAccessibilityUnknownMarkerTypeValue __attribute__((swift_name("unknown"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerUnitValue _Nonnull NSAccessibilityInchesUnitValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerUnitValue _Nonnull NSAccessibilityInchesUnitValue __attribute__((swift_name("inches"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerUnitValue _Nonnull NSAccessibilityCentimetersUnitValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerUnitValue _Nonnull NSAccessibilityCentimetersUnitValue __attribute__((swift_name("centimeters"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerUnitValue _Nonnull NSAccessibilityPointsUnitValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerUnitValue _Nonnull NSAccessibilityPointsUnitValue __attribute__((swift_name("points"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerUnitValue _Nonnull NSAccessibilityPicasUnitValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerUnitValue _Nonnull NSAccessibilityPicasUnitValue __attribute__((swift_name("picas"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRulerUnitValue _Nonnull NSAccessibilityUnknownUnitValue API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRulerUnitValue _Nonnull NSAccessibilityUnknownUnitValue __attribute__((swift_name("unknown"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityActionName _Nonnull NSAccessibilityPressAction API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityActionName _Nonnull NSAccessibilityPressAction __attribute__((swift_name("press"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityActionName _Nonnull NSAccessibilityIncrementAction API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityActionName _Nonnull NSAccessibilityIncrementAction __attribute__((swift_name("increment"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityActionName _Nonnull NSAccessibilityDecrementAction API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityActionName _Nonnull NSAccessibilityDecrementAction __attribute__((swift_name("decrement"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityActionName _Nonnull NSAccessibilityConfirmAction API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityActionName _Nonnull NSAccessibilityConfirmAction __attribute__((swift_name("confirm"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityActionName _Nonnull NSAccessibilityPickAction API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityActionName _Nonnull NSAccessibilityPickAction __attribute__((swift_name("pick"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityActionName _Nonnull NSAccessibilityCancelAction API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityActionName _Nonnull NSAccessibilityCancelAction __attribute__((swift_name("cancel"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityActionName _Nonnull NSAccessibilityRaiseAction API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityActionName _Nonnull NSAccessibilityRaiseAction __attribute__((swift_name("raise"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityActionName _Nonnull NSAccessibilityShowMenuAction API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityActionName _Nonnull NSAccessibilityShowMenuAction __attribute__((swift_name("showMenu"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityActionName _Nonnull NSAccessibilityDeleteAction API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityActionName _Nonnull NSAccessibilityDeleteAction __attribute__((swift_name("delete"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSAccessibilityActionName NSAccessibilityScrollToVisibleAction API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityActionName NSAccessibilityShowAlternateUIAction API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityActionName NSAccessibilityShowAlternateUIAction __attribute__((swift_name("showAlternateUI"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityActionName NSAccessibilityShowDefaultUIAction API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityActionName NSAccessibilityShowDefaultUIAction __attribute__((swift_name("showDefaultUI"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityMainWindowChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityMainWindowChangedNotification __attribute__((swift_name("mainWindowChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityFocusedWindowChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityFocusedWindowChangedNotification __attribute__((swift_name("focusedWindowChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityFocusedUIElementChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityFocusedUIElementChangedNotification __attribute__((swift_name("focusedUIElementChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityApplicationActivatedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityApplicationActivatedNotification __attribute__((swift_name("applicationActivated"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityApplicationDeactivatedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityApplicationDeactivatedNotification __attribute__((swift_name("applicationDeactivated"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityApplicationHiddenNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityApplicationHiddenNotification __attribute__((swift_name("applicationHidden"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityApplicationShownNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityApplicationShownNotification __attribute__((swift_name("applicationShown"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityWindowCreatedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityWindowCreatedNotification __attribute__((swift_name("windowCreated"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityWindowMovedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityWindowMovedNotification __attribute__((swift_name("windowMoved"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityWindowResizedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityWindowResizedNotification __attribute__((swift_name("windowResized"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityWindowMiniaturizedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityWindowMiniaturizedNotification __attribute__((swift_name("windowMiniaturized"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityWindowDeminiaturizedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityWindowDeminiaturizedNotification __attribute__((swift_name("windowDeminiaturized"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityDrawerCreatedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityDrawerCreatedNotification __attribute__((swift_name("drawerCreated"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilitySheetCreatedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilitySheetCreatedNotification __attribute__((swift_name("sheetCreated"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityUIElementDestroyedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityUIElementDestroyedNotification __attribute__((swift_name("uiElementDestroyed"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityValueChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityValueChangedNotification __attribute__((swift_name("valueChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityTitleChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityTitleChangedNotification __attribute__((swift_name("titleChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityResizedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityResizedNotification __attribute__((swift_name("resized"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityMovedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityMovedNotification __attribute__((swift_name("moved"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityCreatedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityCreatedNotification __attribute__((swift_name("created"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName NSAccessibilityLayoutChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName NSAccessibilityLayoutChangedNotification __attribute__((swift_name("layoutChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityHelpTagCreatedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityHelpTagCreatedNotification __attribute__((swift_name("helpTagCreated"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilitySelectedTextChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilitySelectedTextChangedNotification __attribute__((swift_name("selectedTextChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityRowCountChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilityRowCountChangedNotification __attribute__((swift_name("rowCountChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilitySelectedChildrenChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilitySelectedChildrenChangedNotification __attribute__((swift_name("selectedChildrenChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilitySelectedRowsChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilitySelectedRowsChangedNotification __attribute__((swift_name("selectedRowsChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName _Nonnull NSAccessibilitySelectedColumnsChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName _Nonnull NSAccessibilitySelectedColumnsChangedNotification __attribute__((swift_name("selectedColumnsChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName NSAccessibilityRowExpandedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName NSAccessibilityRowExpandedNotification __attribute__((swift_name("rowExpanded"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName NSAccessibilityRowCollapsedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName NSAccessibilityRowCollapsedNotification __attribute__((swift_name("rowCollapsed"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSAccessibilityNotificationName NSAccessibilityAutocorrectionOccurredNotification API_UNAVAILABLE(macCatalyst);
 
@@ -1261,119 +1261,119 @@ extern const NSAccessibilityNotificationName NSAccessibilityDraggingDestinationD
 
 extern const NSAccessibilityNotificationName NSAccessibilityDraggingDestinationDragNotAcceptedNotification API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName NSAccessibilitySelectedCellsChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName NSAccessibilitySelectedCellsChangedNotification __attribute__((swift_name("selectedCellsChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName NSAccessibilityUnitsChangedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName NSAccessibilityUnitsChangedNotification __attribute__((swift_name("unitsChanged"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName NSAccessibilitySelectedChildrenMovedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName NSAccessibilitySelectedChildrenMovedNotification __attribute__((swift_name("selectedChildrenMoved"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationName NSAccessibilityAnnouncementRequestedNotification API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationName NSAccessibilityAnnouncementRequestedNotification __attribute__((swift_name("announcementRequested"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityUnknownRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityUnknownRole __attribute__((swift_name("unknown"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityButtonRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityButtonRole __attribute__((swift_name("button"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityRadioButtonRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityRadioButtonRole __attribute__((swift_name("radioButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityCheckBoxRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityCheckBoxRole __attribute__((swift_name("checkBox"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilitySliderRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilitySliderRole __attribute__((swift_name("slider"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityTabGroupRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityTabGroupRole __attribute__((swift_name("tabGroup"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityTextFieldRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityTextFieldRole __attribute__((swift_name("textField"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityStaticTextRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityStaticTextRole __attribute__((swift_name("staticText"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityTextAreaRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityTextAreaRole __attribute__((swift_name("textArea"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityScrollAreaRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityScrollAreaRole __attribute__((swift_name("scrollArea"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityPopUpButtonRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityPopUpButtonRole __attribute__((swift_name("popUpButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityMenuButtonRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityMenuButtonRole __attribute__((swift_name("menuButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityTableRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityTableRole __attribute__((swift_name("table"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityApplicationRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityApplicationRole __attribute__((swift_name("application"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityGroupRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityGroupRole __attribute__((swift_name("group"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityRadioGroupRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityRadioGroupRole __attribute__((swift_name("radioGroup"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityListRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityListRole __attribute__((swift_name("list"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityScrollBarRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityScrollBarRole __attribute__((swift_name("scrollBar"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityValueIndicatorRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityValueIndicatorRole __attribute__((swift_name("valueIndicator"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityImageRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityImageRole __attribute__((swift_name("image"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityMenuBarRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityMenuBarRole __attribute__((swift_name("menuBar"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole NSAccessibilityMenuBarItemRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole NSAccessibilityMenuBarItemRole __attribute__((swift_name("menuBarItem"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityMenuRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityMenuRole __attribute__((swift_name("menu"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityMenuItemRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityMenuItemRole __attribute__((swift_name("menuItem"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityColumnRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityColumnRole __attribute__((swift_name("column"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityRowRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityRowRole __attribute__((swift_name("row"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityToolbarRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityToolbarRole __attribute__((swift_name("toolbar"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityBusyIndicatorRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityBusyIndicatorRole __attribute__((swift_name("busyIndicator"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityProgressIndicatorRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityProgressIndicatorRole __attribute__((swift_name("progressIndicator"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityWindowRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityWindowRole __attribute__((swift_name("window"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityDrawerRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityDrawerRole __attribute__((swift_name("drawer"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilitySystemWideRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilitySystemWideRole __attribute__((swift_name("systemWide"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityOutlineRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityOutlineRole __attribute__((swift_name("outline"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityIncrementorRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityIncrementorRole __attribute__((swift_name("incrementor"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityBrowserRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityBrowserRole __attribute__((swift_name("browser"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityComboBoxRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityComboBoxRole __attribute__((swift_name("comboBox"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilitySplitGroupRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilitySplitGroupRole __attribute__((swift_name("splitGroup"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilitySplitterRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilitySplitterRole __attribute__((swift_name("splitter"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityColorWellRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityColorWellRole __attribute__((swift_name("colorWell"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityGrowAreaRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityGrowAreaRole __attribute__((swift_name("growArea"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilitySheetRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilitySheetRole __attribute__((swift_name("sheet"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityHelpTagRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityHelpTagRole __attribute__((swift_name("helpTag"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityMatteRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityMatteRole __attribute__((swift_name("matte"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityRulerRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityRulerRole __attribute__((swift_name("ruler"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityRulerMarkerRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityRulerMarkerRole __attribute__((swift_name("rulerMarker"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityLinkRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityLinkRole __attribute__((swift_name("link"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole NSAccessibilityDisclosureTriangleRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole NSAccessibilityDisclosureTriangleRole __attribute__((swift_name("disclosureTriangle"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole NSAccessibilityGridRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole NSAccessibilityGridRole __attribute__((swift_name("grid"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole _Nonnull NSAccessibilityRelevanceIndicatorRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole _Nonnull NSAccessibilityRelevanceIndicatorRole __attribute__((swift_name("relevanceIndicator"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSAccessibilityRole _Nonnull NSAccessibilityDateTimeAreaRole API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole NSAccessibilityLevelIndicatorRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole NSAccessibilityLevelIndicatorRole __attribute__((swift_name("levelIndicator"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole NSAccessibilityCellRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole NSAccessibilityCellRole __attribute__((swift_name("cell"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole NSAccessibilityPopoverRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole NSAccessibilityPopoverRole __attribute__((swift_name("popover"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSAccessibilityRole NSAccessibilityPageRole API_UNAVAILABLE(macCatalyst);
 
@@ -1383,69 +1383,69 @@ extern const NSAccessibilityRole NSAccessibilityListMarkerRole API_UNAVAILABLE(m
 
 extern const NSAccessibilityRole NSAccessibilityWebAreaRole API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole NSAccessibilityLayoutAreaRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole NSAccessibilityLayoutAreaRole __attribute__((swift_name("layoutArea"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole NSAccessibilityLayoutItemRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole NSAccessibilityLayoutItemRole __attribute__((swift_name("layoutItem"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityRole NSAccessibilityHandleRole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityRole NSAccessibilityHandleRole __attribute__((swift_name("handle"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityUnknownSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityUnknownSubrole __attribute__((swift_name("unknown"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityCloseButtonSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityCloseButtonSubrole __attribute__((swift_name("closeButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityZoomButtonSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityZoomButtonSubrole __attribute__((swift_name("zoomButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityMinimizeButtonSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityMinimizeButtonSubrole __attribute__((swift_name("minimizeButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityToolbarButtonSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityToolbarButtonSubrole __attribute__((swift_name("toolbarButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityTableRowSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityTableRowSubrole __attribute__((swift_name("tableRow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityOutlineRowSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityOutlineRowSubrole __attribute__((swift_name("outlineRow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilitySecureTextFieldSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilitySecureTextFieldSubrole __attribute__((swift_name("secureTextField"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityStandardWindowSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityStandardWindowSubrole __attribute__((swift_name("standardWindow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityDialogSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityDialogSubrole __attribute__((swift_name("dialog"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilitySystemDialogSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilitySystemDialogSubrole __attribute__((swift_name("systemDialog"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityFloatingWindowSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityFloatingWindowSubrole __attribute__((swift_name("floatingWindow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilitySystemFloatingWindowSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilitySystemFloatingWindowSubrole __attribute__((swift_name("systemFloatingWindow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityIncrementArrowSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityIncrementArrowSubrole __attribute__((swift_name("incrementArrow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityDecrementArrowSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityDecrementArrowSubrole __attribute__((swift_name("decrementArrow"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityIncrementPageSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityIncrementPageSubrole __attribute__((swift_name("incrementPage"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityDecrementPageSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityDecrementPageSubrole __attribute__((swift_name("decrementPage"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilitySearchFieldSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilitySearchFieldSubrole __attribute__((swift_name("searchField"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityTextAttachmentSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityTextAttachmentSubrole __attribute__((swift_name("textAttachment"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole _Nonnull NSAccessibilityTextLinkSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole _Nonnull NSAccessibilityTextLinkSubrole __attribute__((swift_name("textLink"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole NSAccessibilityTimelineSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole NSAccessibilityTimelineSubrole __attribute__((swift_name("timeline"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole NSAccessibilitySortButtonSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole NSAccessibilitySortButtonSubrole __attribute__((swift_name("sortButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole NSAccessibilityRatingIndicatorSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole NSAccessibilityRatingIndicatorSubrole __attribute__((swift_name("ratingIndicator"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole NSAccessibilityContentListSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole NSAccessibilityContentListSubrole __attribute__((swift_name("contentList"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole NSAccessibilityDefinitionListSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole NSAccessibilityDefinitionListSubrole __attribute__((swift_name("definitionList"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole NSAccessibilityFullScreenButtonSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole NSAccessibilityFullScreenButtonSubrole __attribute__((swift_name("fullScreenButton"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole NSAccessibilityToggleSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole NSAccessibilityToggleSubrole __attribute__((swift_name("toggle"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole NSAccessibilitySwitchSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole NSAccessibilitySwitchSubrole __attribute__((swift_name("switch"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilitySubrole NSAccessibilityDescriptionListSubrole API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilitySubrole NSAccessibilityDescriptionListSubrole __attribute__((swift_name("descriptionList"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSAccessibilitySubrole NSAccessibilityTabButtonSubrole API_UNAVAILABLE(macCatalyst);
 
@@ -1455,11 +1455,11 @@ extern const NSAccessibilitySubrole NSAccessibilitySectionListSubrole API_UNAVAI
 
 extern const NSAccessibilitySubrole NSAccessibilitySuggestionSubrole API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationUserInfoKey NSAccessibilityUIElementsKey API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationUserInfoKey NSAccessibilityUIElementsKey __attribute__((swift_name("uiElements"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationUserInfoKey NSAccessibilityPriorityKey API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationUserInfoKey NSAccessibilityPriorityKey __attribute__((swift_name("priority"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSAccessibilityNotificationUserInfoKey NSAccessibilityAnnouncementKey API_UNAVAILABLE(macCatalyst);
+extern const NSAccessibilityNotificationUserInfoKey NSAccessibilityAnnouncementKey __attribute__((swift_name("announcement"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSAccessibilityParameterizedAttributeName NSAccessibilityUIElementsForSearchPredicateParameterizedAttribute API_UNAVAILABLE(macCatalyst);
 
@@ -1575,61 +1575,61 @@ extern const NSAccessibilitySearchKey NSAccessibilityVisitedLinkSearchKey API_UN
 
 extern const NSAccessibilityRole NSAccessibilitySortButtonRole API_UNAVAILABLE(macCatalyst);
 
-extern const NSWorkspaceDesktopImageOptionKey NSWorkspaceDesktopImageScalingKey API_UNAVAILABLE(macCatalyst);
+extern const NSWorkspaceDesktopImageOptionKey NSWorkspaceDesktopImageScalingKey __attribute__((swift_name("imageScaling"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSWorkspaceDesktopImageOptionKey NSWorkspaceDesktopImageAllowClippingKey API_UNAVAILABLE(macCatalyst);
+extern const NSWorkspaceDesktopImageOptionKey NSWorkspaceDesktopImageAllowClippingKey __attribute__((swift_name("allowClipping"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSWorkspaceDesktopImageOptionKey NSWorkspaceDesktopImageFillColorKey API_UNAVAILABLE(macCatalyst);
+extern const NSWorkspaceDesktopImageOptionKey NSWorkspaceDesktopImageFillColorKey __attribute__((swift_name("fillColor"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const NSWorkspaceApplicationKey API_UNAVAILABLE(macCatalyst);
+extern NSString *const NSWorkspaceApplicationKey __attribute__((swift_name("NSWorkspace.applicationUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWorkspaceWillLaunchApplicationNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWorkspaceWillLaunchApplicationNotification __attribute__((swift_name("NSWorkspace.willLaunchApplicationNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWorkspaceDidLaunchApplicationNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWorkspaceDidLaunchApplicationNotification __attribute__((swift_name("NSWorkspace.didLaunchApplicationNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWorkspaceDidTerminateApplicationNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWorkspaceDidTerminateApplicationNotification __attribute__((swift_name("NSWorkspace.didTerminateApplicationNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWorkspaceDidHideApplicationNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWorkspaceDidHideApplicationNotification __attribute__((swift_name("NSWorkspace.didHideApplicationNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWorkspaceDidUnhideApplicationNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWorkspaceDidUnhideApplicationNotification __attribute__((swift_name("NSWorkspace.didUnhideApplicationNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWorkspaceDidActivateApplicationNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWorkspaceDidActivateApplicationNotification __attribute__((swift_name("NSWorkspace.didActivateApplicationNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWorkspaceDidDeactivateApplicationNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWorkspaceDidDeactivateApplicationNotification __attribute__((swift_name("NSWorkspace.didDeactivateApplicationNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const NSWorkspaceVolumeLocalizedNameKey API_UNAVAILABLE(macCatalyst);
+extern NSString *const NSWorkspaceVolumeLocalizedNameKey __attribute__((swift_name("NSWorkspace.localizedVolumeNameUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const NSWorkspaceVolumeURLKey API_UNAVAILABLE(macCatalyst);
+extern NSString *const NSWorkspaceVolumeURLKey __attribute__((swift_name("NSWorkspace.volumeURLUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const NSWorkspaceVolumeOldLocalizedNameKey API_UNAVAILABLE(macCatalyst);
+extern NSString *const NSWorkspaceVolumeOldLocalizedNameKey __attribute__((swift_name("NSWorkspace.oldLocalizedVolumeNameUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const NSWorkspaceVolumeOldURLKey API_UNAVAILABLE(macCatalyst);
+extern NSString *const NSWorkspaceVolumeOldURLKey __attribute__((swift_name("NSWorkspace.oldVolumeURLUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWorkspaceDidMountNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWorkspaceDidMountNotification __attribute__((swift_name("NSWorkspace.didMountNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWorkspaceDidUnmountNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWorkspaceDidUnmountNotification __attribute__((swift_name("NSWorkspace.didUnmountNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWorkspaceWillUnmountNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWorkspaceWillUnmountNotification __attribute__((swift_name("NSWorkspace.willUnmountNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWorkspaceDidRenameVolumeNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWorkspaceDidRenameVolumeNotification __attribute__((swift_name("NSWorkspace.didRenameVolumeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName _Nonnull NSWorkspaceWillPowerOffNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName _Nonnull NSWorkspaceWillPowerOffNotification __attribute__((swift_name("NSWorkspace.willPowerOffNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWorkspaceWillSleepNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWorkspaceWillSleepNotification __attribute__((swift_name("NSWorkspace.willSleepNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWorkspaceDidWakeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWorkspaceDidWakeNotification __attribute__((swift_name("NSWorkspace.didWakeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWorkspaceScreensDidSleepNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWorkspaceScreensDidSleepNotification __attribute__((swift_name("NSWorkspace.screensDidSleepNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWorkspaceScreensDidWakeNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWorkspaceScreensDidWakeNotification __attribute__((swift_name("NSWorkspace.screensDidWakeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWorkspaceSessionDidBecomeActiveNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWorkspaceSessionDidBecomeActiveNotification __attribute__((swift_name("NSWorkspace.sessionDidBecomeActiveNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWorkspaceSessionDidResignActiveNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWorkspaceSessionDidResignActiveNotification __attribute__((swift_name("NSWorkspace.sessionDidResignActiveNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWorkspaceDidChangeFileLabelsNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWorkspaceDidChangeFileLabelsNotification __attribute__((swift_name("NSWorkspace.didChangeFileLabelsNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWorkspaceActiveSpaceDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWorkspaceActiveSpaceDidChangeNotification __attribute__((swift_name("NSWorkspace.activeSpaceDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSWorkspaceLaunchConfigurationKey NSWorkspaceLaunchConfigurationAppleEvent API_UNAVAILABLE(macCatalyst);
 
@@ -1659,7 +1659,7 @@ extern NSWorkspaceFileOperationName NSWorkspaceRecycleOperation API_UNAVAILABLE(
 
 extern NSWorkspaceFileOperationName NSWorkspaceDuplicateOperation API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSWorkspaceDidPerformFileOperationNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSWorkspaceDidPerformFileOperationNotification __attribute__((swift_name("NSWorkspace.didPerformFileOperationNotification"))) API_UNAVAILABLE(macCatalyst);
 
 extern NSString *NSPlainFileType API_UNAVAILABLE(macCatalyst);
 
@@ -1671,7 +1671,7 @@ extern NSString *NSFilesystemFileType API_UNAVAILABLE(macCatalyst);
 
 extern NSString *NSShellCommandFileType API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification __attribute__((swift_name("NSWorkspace.accessibilityDisplayOptionsDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSPasteboardType NSPasteboardTypeString API_UNAVAILABLE(macCatalyst);
 
@@ -1727,11 +1727,11 @@ extern const NSPasteboardDetectionPattern NSPasteboardDetectionPatternMoneyAmoun
 
 extern const NSPasteboardMetadataType NSPasteboardMetadataTypeContentType API_UNAVAILABLE(macCatalyst);
 
-extern const NSPasteboardReadingOptionKey NSPasteboardURLReadingFileURLsOnlyKey API_UNAVAILABLE(macCatalyst);
+extern const NSPasteboardReadingOptionKey NSPasteboardURLReadingFileURLsOnlyKey __attribute__((swift_name("urlReadingFileURLsOnly"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSPasteboardReadingOptionKey NSPasteboardURLReadingContentsConformToTypesKey API_UNAVAILABLE(macCatalyst);
+extern const NSPasteboardReadingOptionKey NSPasteboardURLReadingContentsConformToTypesKey __attribute__((swift_name("urlReadingContentsConformToTypes"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSPasteboardType _Nonnull NSFileContentsPboardType API_UNAVAILABLE(macCatalyst);
+extern NSPasteboardType _Nonnull NSFileContentsPboardType __attribute__((swift_name("fileContents"))) API_UNAVAILABLE(macCatalyst);
 
 extern NSPasteboardType NSStringPboardType API_UNAVAILABLE(macCatalyst);
 
@@ -1759,13 +1759,13 @@ extern NSPasteboardType NSPDFPboardType API_UNAVAILABLE(macCatalyst);
 
 extern NSPasteboardType NSMultipleTextSelectionPboardType API_UNAVAILABLE(macCatalyst);
 
-extern NSPasteboardType NSPostScriptPboardType API_UNAVAILABLE(macCatalyst);
+extern NSPasteboardType NSPostScriptPboardType __attribute__((swift_name("postScript"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSPasteboardType NSVCardPboardType API_UNAVAILABLE(macCatalyst);
+extern NSPasteboardType NSVCardPboardType __attribute__((swift_name("vCard"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSPasteboardType NSInkTextPboardType API_UNAVAILABLE(macCatalyst);
+extern NSPasteboardType NSInkTextPboardType __attribute__((swift_name("inkText"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSPasteboardType NSFilesPromisePboardType API_UNAVAILABLE(macCatalyst);
+extern NSPasteboardType NSFilesPromisePboardType __attribute__((swift_name("filePromise"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSPasteboardType NSPasteboardTypeFindPanelSearchOptions API_UNAVAILABLE(macCatalyst);
 
@@ -1885,21 +1885,21 @@ extern NSString *NSNibOwner API_UNAVAILABLE(macCatalyst);
 
 extern NSString *NSNibTopLevelObjects API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSAnimationProgressMarkNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSAnimationProgressMarkNotification __attribute__((swift_name("NSAnimation.progressMarkNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSString * _Nonnull NSAnimationProgressMark API_UNAVAILABLE(macCatalyst);
+extern NSString * _Nonnull NSAnimationProgressMark __attribute__((swift_name("NSAnimation.progressMarkUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSViewAnimationKey _Nonnull NSViewAnimationTargetKey API_UNAVAILABLE(macCatalyst);
+extern NSViewAnimationKey _Nonnull NSViewAnimationTargetKey __attribute__((swift_name("target"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSViewAnimationKey _Nonnull NSViewAnimationStartFrameKey API_UNAVAILABLE(macCatalyst);
+extern NSViewAnimationKey _Nonnull NSViewAnimationStartFrameKey __attribute__((swift_name("startFrame"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSViewAnimationKey _Nonnull NSViewAnimationEndFrameKey API_UNAVAILABLE(macCatalyst);
+extern NSViewAnimationKey _Nonnull NSViewAnimationEndFrameKey __attribute__((swift_name("endFrame"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSViewAnimationKey _Nonnull NSViewAnimationEffectKey API_UNAVAILABLE(macCatalyst);
+extern NSViewAnimationKey _Nonnull NSViewAnimationEffectKey __attribute__((swift_name("effect"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSViewAnimationEffectName _Nonnull NSViewAnimationFadeInEffect API_UNAVAILABLE(macCatalyst);
+extern NSViewAnimationEffectName _Nonnull NSViewAnimationFadeInEffect __attribute__((swift_name("fadeIn"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSViewAnimationEffectName _Nonnull NSViewAnimationFadeOutEffect API_UNAVAILABLE(macCatalyst);
+extern NSViewAnimationEffectName _Nonnull NSViewAnimationFadeOutEffect __attribute__((swift_name("fadeOut"))) API_UNAVAILABLE(macCatalyst);
 
 extern NSAnimatablePropertyKey NSAnimationTriggerOrderIn API_UNAVAILABLE(macCatalyst);
 
@@ -1913,21 +1913,21 @@ extern const NSViewFullScreenModeOptionKey NSFullScreenModeWindowLevel API_UNAVA
 
 extern const NSViewFullScreenModeOptionKey NSFullScreenModeApplicationPresentationOptions API_UNAVAILABLE(macCatalyst);
 
-extern const NSDefinitionOptionKey NSDefinitionPresentationTypeKey API_UNAVAILABLE(macCatalyst);
+extern const NSDefinitionOptionKey NSDefinitionPresentationTypeKey __attribute__((swift_name("presentationType"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSDefinitionPresentationType NSDefinitionPresentationTypeOverlay API_UNAVAILABLE(macCatalyst);
 
 extern const NSDefinitionPresentationType NSDefinitionPresentationTypeDictionaryApplication API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSViewFrameDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSViewFrameDidChangeNotification __attribute__((swift_name("NSView.frameDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSViewFocusDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSViewFocusDidChangeNotification __attribute__((swift_name("NSView.focusDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSViewBoundsDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSViewBoundsDidChangeNotification __attribute__((swift_name("NSView.boundsDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSViewGlobalFrameDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSViewGlobalFrameDidChangeNotification __attribute__((swift_name("NSView.globalFrameDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSViewDidUpdateTrackingAreasNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSViewDidUpdateTrackingAreasNotification __attribute__((swift_name("NSView.didUpdateTrackingAreasNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSChangeSpelling
 @required
@@ -1939,35 +1939,35 @@ extern NSNotificationName NSViewDidUpdateTrackingAreasNotification API_UNAVAILAB
 - (void)ignoreSpelling:(nullable id)sender API_UNAVAILABLE(macCatalyst);
 @end
 
-extern NSNotificationName _Nonnull NSTextDidBeginEditingNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSTextDidBeginEditingNotification __attribute__((swift_name("NSText.didBeginEditingNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSTextDidEndEditingNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSTextDidEndEditingNotification __attribute__((swift_name("NSText.didEndEditingNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSTextDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSTextDidChangeNotification __attribute__((swift_name("NSText.didChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const NSTextMovementUserInfoKey API_UNAVAILABLE(macCatalyst);
+extern NSString *const NSTextMovementUserInfoKey __attribute__((swift_name("NSText.movementUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
 #if !TARGET_OS_IPHONE
-extern NSTextTabOptionKey _Nonnull NSTabColumnTerminatorsAttributeName;
+extern NSTextTabOptionKey _Nonnull NSTabColumnTerminatorsAttributeName __attribute__((swift_name("columnTerminators")));
 #endif
 
-extern NSNotificationName NSControlTintDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSControlTintDidChangeNotification __attribute__((swift_name("NSColor.currentControlTintDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSUserInterfaceItemIdentifier NSMenuItemImportFromDeviceIdentifier API_UNAVAILABLE(macCatalyst);
+extern const NSUserInterfaceItemIdentifier NSMenuItemImportFromDeviceIdentifier __attribute__((swift_name("NSMenuItem.importFromDeviceIdentifier"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSMenuWillSendActionNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSMenuWillSendActionNotification __attribute__((swift_name("NSMenu.willSendActionNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSMenuDidSendActionNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSMenuDidSendActionNotification __attribute__((swift_name("NSMenu.didSendActionNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSMenuDidAddItemNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSMenuDidAddItemNotification __attribute__((swift_name("NSMenu.didAddItemNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSMenuDidRemoveItemNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSMenuDidRemoveItemNotification __attribute__((swift_name("NSMenu.didRemoveItemNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSMenuDidChangeItemNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSMenuDidChangeItemNotification __attribute__((swift_name("NSMenu.didChangeItemNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSMenuDidBeginTrackingNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSMenuDidBeginTrackingNotification __attribute__((swift_name("NSMenu.didBeginTrackingNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSMenuDidEndTrackingNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSMenuDidEndTrackingNotification __attribute__((swift_name("NSMenu.didEndTrackingNotification"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSPrintInfoAttributeKey _Nonnull NSPrintPaperName API_UNAVAILABLE(macCatalyst);
 
@@ -2055,221 +2055,221 @@ extern id NSNoSelectionMarker API_UNAVAILABLE(macCatalyst);
 
 extern id NSNotApplicableMarker API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingInfoKey _Nonnull NSObservedObjectKey API_UNAVAILABLE(macCatalyst);
+extern NSBindingInfoKey _Nonnull NSObservedObjectKey __attribute__((swift_name("observedObject"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingInfoKey _Nonnull NSObservedKeyPathKey API_UNAVAILABLE(macCatalyst);
+extern NSBindingInfoKey _Nonnull NSObservedKeyPathKey __attribute__((swift_name("observedKeyPath"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingInfoKey _Nonnull NSOptionsKey API_UNAVAILABLE(macCatalyst);
+extern NSBindingInfoKey _Nonnull NSOptionsKey __attribute__((swift_name("options"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSAlignmentBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSAlignmentBinding __attribute__((swift_name("alignment"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSAlternateImageBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSAlternateImageBinding __attribute__((swift_name("alternateImage"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSAlternateTitleBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSAlternateTitleBinding __attribute__((swift_name("alternateTitle"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSAnimateBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSAnimateBinding __attribute__((swift_name("animate"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSAnimationDelayBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSAnimationDelayBinding __attribute__((swift_name("animationDelay"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSArgumentBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSArgumentBinding __attribute__((swift_name("argument"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSAttributedStringBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSAttributedStringBinding __attribute__((swift_name("attributedString"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSContentArrayBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSContentArrayBinding __attribute__((swift_name("contentArray"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSContentArrayForMultipleSelectionBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSContentArrayForMultipleSelectionBinding __attribute__((swift_name("contentArrayForMultipleSelection"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSContentBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSContentBinding __attribute__((swift_name("content"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName NSContentDictionaryBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName NSContentDictionaryBinding __attribute__((swift_name("contentDictionary"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSContentHeightBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSContentHeightBinding __attribute__((swift_name("contentHeight"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSContentObjectBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSContentObjectBinding __attribute__((swift_name("contentObject"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSContentObjectsBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSContentObjectsBinding __attribute__((swift_name("contentObjects"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSContentSetBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSContentSetBinding __attribute__((swift_name("contentSet"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSContentValuesBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSContentValuesBinding __attribute__((swift_name("contentValues"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSContentWidthBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSContentWidthBinding __attribute__((swift_name("contentWidth"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSCriticalValueBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSCriticalValueBinding __attribute__((swift_name("criticalValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSDataBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSDataBinding __attribute__((swift_name("data"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSDisplayPatternTitleBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSDisplayPatternTitleBinding __attribute__((swift_name("displayPatternTitle"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSDisplayPatternValueBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSDisplayPatternValueBinding __attribute__((swift_name("displayPatternValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSDocumentEditedBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSDocumentEditedBinding __attribute__((swift_name("documentEdited"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSDoubleClickArgumentBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSDoubleClickArgumentBinding __attribute__((swift_name("doubleClickArgument"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSDoubleClickTargetBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSDoubleClickTargetBinding __attribute__((swift_name("doubleClickTarget"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSEditableBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSEditableBinding __attribute__((swift_name("editable"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSEnabledBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSEnabledBinding __attribute__((swift_name("enabled"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName NSExcludedKeysBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName NSExcludedKeysBinding __attribute__((swift_name("excludedKeys"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSFilterPredicateBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSFilterPredicateBinding __attribute__((swift_name("filterPredicate"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSFontBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSFontBinding __attribute__((swift_name("font"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSFontBoldBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSFontBoldBinding __attribute__((swift_name("fontBold"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSFontFamilyNameBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSFontFamilyNameBinding __attribute__((swift_name("fontFamilyName"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSFontItalicBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSFontItalicBinding __attribute__((swift_name("fontItalic"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSFontNameBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSFontNameBinding __attribute__((swift_name("fontName"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSFontSizeBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSFontSizeBinding __attribute__((swift_name("fontSize"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSHeaderTitleBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSHeaderTitleBinding __attribute__((swift_name("headerTitle"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSHiddenBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSHiddenBinding __attribute__((swift_name("hidden"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSImageBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSImageBinding __attribute__((swift_name("image"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName NSIncludedKeysBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName NSIncludedKeysBinding __attribute__((swift_name("includedKeys"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName NSInitialKeyBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName NSInitialKeyBinding __attribute__((swift_name("initialKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName NSInitialValueBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName NSInitialValueBinding __attribute__((swift_name("initialValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSIsIndeterminateBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSIsIndeterminateBinding __attribute__((swift_name("isIndeterminate"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSLabelBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSLabelBinding __attribute__((swift_name("label"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName NSLocalizedKeyDictionaryBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName NSLocalizedKeyDictionaryBinding __attribute__((swift_name("localizedKeyDictionary"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSManagedObjectContextBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSManagedObjectContextBinding __attribute__((swift_name("managedObjectContext"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSMaximumRecentsBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSMaximumRecentsBinding __attribute__((swift_name("maximumRecents"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSMaxValueBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSMaxValueBinding __attribute__((swift_name("maxValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSMaxWidthBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSMaxWidthBinding __attribute__((swift_name("maxWidth"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSMinValueBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSMinValueBinding __attribute__((swift_name("minValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSMinWidthBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSMinWidthBinding __attribute__((swift_name("minWidth"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSMixedStateImageBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSMixedStateImageBinding __attribute__((swift_name("mixedStateImage"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSOffStateImageBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSOffStateImageBinding __attribute__((swift_name("offStateImage"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSOnStateImageBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSOnStateImageBinding __attribute__((swift_name("onStateImage"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName NSPositioningRectBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName NSPositioningRectBinding __attribute__((swift_name("positioningRect"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSPredicateBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSPredicateBinding __attribute__((swift_name("predicate"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSRecentSearchesBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSRecentSearchesBinding __attribute__((swift_name("recentSearches"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSRepresentedFilenameBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSRepresentedFilenameBinding __attribute__((swift_name("representedFilename"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSRowHeightBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSRowHeightBinding __attribute__((swift_name("rowHeight"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSSelectedIdentifierBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSSelectedIdentifierBinding __attribute__((swift_name("selectedIdentifier"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSSelectedIndexBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSSelectedIndexBinding __attribute__((swift_name("selectedIndex"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSSelectedLabelBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSSelectedLabelBinding __attribute__((swift_name("selectedLabel"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSSelectedObjectBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSSelectedObjectBinding __attribute__((swift_name("selectedObject"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSSelectedObjectsBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSSelectedObjectsBinding __attribute__((swift_name("selectedObjects"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSSelectedTagBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSSelectedTagBinding __attribute__((swift_name("selectedTag"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSSelectedValueBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSSelectedValueBinding __attribute__((swift_name("selectedValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSSelectedValuesBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSSelectedValuesBinding __attribute__((swift_name("selectedValues"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSSelectionIndexesBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSSelectionIndexesBinding __attribute__((swift_name("selectionIndexes"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSSelectionIndexPathsBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSSelectionIndexPathsBinding __attribute__((swift_name("selectionIndexPaths"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSSortDescriptorsBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSSortDescriptorsBinding __attribute__((swift_name("sortDescriptors"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSTargetBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSTargetBinding __attribute__((swift_name("target"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSTextColorBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSTextColorBinding __attribute__((swift_name("textColor"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSTitleBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSTitleBinding __attribute__((swift_name("title"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSToolTipBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSToolTipBinding __attribute__((swift_name("toolTip"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName NSTransparentBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName NSTransparentBinding __attribute__((swift_name("transparent"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSValueBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSValueBinding __attribute__((swift_name("value"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSValuePathBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSValuePathBinding __attribute__((swift_name("valuePath"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSValueURLBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSValueURLBinding __attribute__((swift_name("valueURL"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSVisibleBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSVisibleBinding __attribute__((swift_name("visible"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSWarningValueBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSWarningValueBinding __attribute__((swift_name("warningValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingName _Nonnull NSWidthBinding API_UNAVAILABLE(macCatalyst);
+extern NSBindingName _Nonnull NSWidthBinding __attribute__((swift_name("width"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSAllowsEditingMultipleValuesSelectionBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSAllowsEditingMultipleValuesSelectionBindingOption __attribute__((swift_name("allowsEditingMultipleValuesSelection"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSAllowsNullArgumentBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSAllowsNullArgumentBindingOption __attribute__((swift_name("allowsNullArgument"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSAlwaysPresentsApplicationModalAlertsBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSAlwaysPresentsApplicationModalAlertsBindingOption __attribute__((swift_name("alwaysPresentsApplicationModalAlerts"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSConditionallySetsEditableBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSConditionallySetsEditableBindingOption __attribute__((swift_name("conditionallySetsEditable"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSConditionallySetsEnabledBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSConditionallySetsEnabledBindingOption __attribute__((swift_name("conditionallySetsEnabled"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSConditionallySetsHiddenBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSConditionallySetsHiddenBindingOption __attribute__((swift_name("conditionallySetsHidden"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSContinuouslyUpdatesValueBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSContinuouslyUpdatesValueBindingOption __attribute__((swift_name("continuouslyUpdatesValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSCreatesSortDescriptorBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSCreatesSortDescriptorBindingOption __attribute__((swift_name("createsSortDescriptor"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSDeletesObjectsOnRemoveBindingsOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSDeletesObjectsOnRemoveBindingsOption __attribute__((swift_name("deletesObjectsOnRemove"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSDisplayNameBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSDisplayNameBindingOption __attribute__((swift_name("displayName"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSDisplayPatternBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSDisplayPatternBindingOption __attribute__((swift_name("displayPattern"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption NSContentPlacementTagBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption NSContentPlacementTagBindingOption __attribute__((swift_name("contentPlacementTag"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSHandlesContentAsCompoundValueBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSHandlesContentAsCompoundValueBindingOption __attribute__((swift_name("handlesContentAsCompoundValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSInsertsNullPlaceholderBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSInsertsNullPlaceholderBindingOption __attribute__((swift_name("insertsNullPlaceholder"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSInvokesSeparatelyWithArrayObjectsBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSInvokesSeparatelyWithArrayObjectsBindingOption __attribute__((swift_name("invokesSeparatelyWithArrayObjects"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSMultipleValuesPlaceholderBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSMultipleValuesPlaceholderBindingOption __attribute__((swift_name("multipleValuesPlaceholder"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSNoSelectionPlaceholderBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSNoSelectionPlaceholderBindingOption __attribute__((swift_name("noSelectionPlaceholder"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSNotApplicablePlaceholderBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSNotApplicablePlaceholderBindingOption __attribute__((swift_name("notApplicablePlaceholder"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSNullPlaceholderBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSNullPlaceholderBindingOption __attribute__((swift_name("nullPlaceholder"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSRaisesForNotApplicableKeysBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSRaisesForNotApplicableKeysBindingOption __attribute__((swift_name("raisesForNotApplicableKeys"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSPredicateFormatBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSPredicateFormatBindingOption __attribute__((swift_name("predicateFormat"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSSelectorNameBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSSelectorNameBindingOption __attribute__((swift_name("selectorName"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSSelectsAllWhenSettingContentBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSSelectsAllWhenSettingContentBindingOption __attribute__((swift_name("selectsAllWhenSettingContent"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSValidatesImmediatelyBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSValidatesImmediatelyBindingOption __attribute__((swift_name("validatesImmediately"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSValueTransformerNameBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSValueTransformerNameBindingOption __attribute__((swift_name("valueTransformerName"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBindingOption _Nonnull NSValueTransformerBindingOption API_UNAVAILABLE(macCatalyst);
+extern NSBindingOption _Nonnull NSValueTransformerBindingOption __attribute__((swift_name("valueTransformer"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSPreviewRepresentableActivityItem<NSObject>
 @required
@@ -2289,11 +2289,11 @@ extern NSBindingOption _Nonnull NSValueTransformerBindingOption API_UNAVAILABLE(
 extern NSString *const NSUserActivityDocumentURLKey;
 #endif
 
-extern const NSAppKitVersion NSAppKitVersionNumber API_UNAVAILABLE(macCatalyst);
+extern const NSAppKitVersion NSAppKitVersionNumber __attribute__((swift_name("current"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSRunLoopMode _Nonnull NSModalPanelRunLoopMode API_UNAVAILABLE(macCatalyst);
+extern NSRunLoopMode _Nonnull NSModalPanelRunLoopMode __attribute__((swift_name("modalPanel"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSRunLoopMode _Nonnull NSEventTrackingRunLoopMode API_UNAVAILABLE(macCatalyst);
+extern NSRunLoopMode _Nonnull NSEventTrackingRunLoopMode __attribute__((swift_name("eventTracking"))) API_UNAVAILABLE(macCatalyst);
 
 extern __kindof NSApplication *NSApp API_UNAVAILABLE(macCatalyst);
 
@@ -2313,55 +2313,55 @@ extern const NSAboutPanelOptionKey NSAboutPanelOptionVersion API_UNAVAILABLE(mac
 
 extern const NSAboutPanelOptionKey NSAboutPanelOptionApplicationVersion API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationDidBecomeActiveNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationDidBecomeActiveNotification __attribute__((swift_name("NSApplication.didBecomeActiveNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationDidHideNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationDidHideNotification __attribute__((swift_name("NSApplication.didHideNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationDidFinishLaunchingNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationDidFinishLaunchingNotification __attribute__((swift_name("NSApplication.didFinishLaunchingNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationDidResignActiveNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationDidResignActiveNotification __attribute__((swift_name("NSApplication.didResignActiveNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationDidUnhideNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationDidUnhideNotification __attribute__((swift_name("NSApplication.didUnhideNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationDidUpdateNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationDidUpdateNotification __attribute__((swift_name("NSApplication.didUpdateNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationWillBecomeActiveNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationWillBecomeActiveNotification __attribute__((swift_name("NSApplication.willBecomeActiveNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationWillHideNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationWillHideNotification __attribute__((swift_name("NSApplication.willHideNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationWillFinishLaunchingNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationWillFinishLaunchingNotification __attribute__((swift_name("NSApplication.willFinishLaunchingNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationWillResignActiveNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationWillResignActiveNotification __attribute__((swift_name("NSApplication.willResignActiveNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationWillUnhideNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationWillUnhideNotification __attribute__((swift_name("NSApplication.willUnhideNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationWillUpdateNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationWillUpdateNotification __attribute__((swift_name("NSApplication.willUpdateNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationWillTerminateNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationWillTerminateNotification __attribute__((swift_name("NSApplication.willTerminateNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSApplicationDidChangeScreenParametersNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSApplicationDidChangeScreenParametersNotification __attribute__((swift_name("NSApplication.didChangeScreenParametersNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSApplicationProtectedDataWillBecomeUnavailableNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSApplicationProtectedDataWillBecomeUnavailableNotification __attribute__((swift_name("NSApplicationProtectedDataWillBecomeUnavailable"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSApplicationProtectedDataDidBecomeAvailableNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSApplicationProtectedDataDidBecomeAvailableNotification __attribute__((swift_name("NSApplicationProtectedDataDidBecomeAvailable"))) API_UNAVAILABLE(macCatalyst);
 
 extern NSNotificationName NSApplicationShouldBeginSuppressingHighDynamicRangeContentNotification API_UNAVAILABLE(macCatalyst);
 
 extern NSNotificationName NSApplicationShouldEndSuppressingHighDynamicRangeContentNotification API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const NSApplicationLaunchIsDefaultLaunchKey API_UNAVAILABLE(macCatalyst);
+extern NSString *const NSApplicationLaunchIsDefaultLaunchKey __attribute__((swift_name("NSApplication.launchIsDefaultUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const NSApplicationLaunchUserNotificationKey API_UNAVAILABLE(macCatalyst);
+extern NSString *const NSApplicationLaunchUserNotificationKey __attribute__((swift_name("NSApplication.launchUserNotificationUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
 extern NSString *const NSApplicationLaunchRemoteNotificationKey API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSApplicationDidChangeOcclusionStateNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSApplicationDidChangeOcclusionStateNotification __attribute__((swift_name("NSApplication.didChangeOcclusionStateNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSColorListDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSColorListDidChangeNotification __attribute__((swift_name("NSColorList.didChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSContextHelpModeDidActivateNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSContextHelpModeDidActivateNotification __attribute__((swift_name("NSHelpManager.contextHelpModeDidActivateNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSContextHelpModeDidDeactivateNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSContextHelpModeDidDeactivateNotification __attribute__((swift_name("NSHelpManager.contextHelpModeDidDeactivateNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSAlertDelegate<NSObject>
 @optional
@@ -2373,25 +2373,25 @@ API_UNAVAILABLE(macCatalyst) @interface NSBackgroundExtensionView : NSView
 @property(assign, nonatomic) BOOL automaticallyPlacesContentView API_UNAVAILABLE(macCatalyst);
 @end
 
-extern NSNotificationName _Nonnull NSControlTextDidBeginEditingNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSControlTextDidBeginEditingNotification __attribute__((swift_name("NSControl.textDidBeginEditingNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSControlTextDidEndEditingNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSControlTextDidEndEditingNotification __attribute__((swift_name("NSControl.textDidEndEditingNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSControlTextDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSControlTextDidChangeNotification __attribute__((swift_name("NSControl.textDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const NSPopoverCloseReasonKey API_UNAVAILABLE(macCatalyst);
+extern NSString *const NSPopoverCloseReasonKey __attribute__((swift_name("NSPopover.closeReasonUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSPopoverCloseReasonValue NSPopoverCloseReasonStandard API_UNAVAILABLE(macCatalyst);
 
 extern const NSPopoverCloseReasonValue NSPopoverCloseReasonDetachToWindow API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSPopoverWillShowNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSPopoverWillShowNotification __attribute__((swift_name("NSPopover.willShowNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSPopoverDidShowNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSPopoverDidShowNotification __attribute__((swift_name("NSPopover.didShowNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSPopoverWillCloseNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSPopoverWillCloseNotification __attribute__((swift_name("NSPopover.willCloseNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSPopoverDidCloseNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSPopoverDidCloseNotification __attribute__((swift_name("NSPopover.didCloseNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSViewControllerPresentationAnimator<NSObject>
 @required
@@ -2462,11 +2462,11 @@ extern const NSNotificationName NSPopoverDidCloseNotification API_UNAVAILABLE(ma
 - (nonnull NSCollectionViewTransitionLayout *)collectionView:(nonnull NSCollectionView *)collectionView transitionLayoutForOldLayout:(nonnull NSCollectionViewLayout *)fromLayout newLayout:(nonnull NSCollectionViewLayout *)toLayout API_UNAVAILABLE(macCatalyst);
 @end
 
-extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindInterItemGapIndicator API_UNAVAILABLE(macCatalyst);
+extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindInterItemGapIndicator __attribute__((swift_name("NSCollectionView.elementKindInterItemGapIndicator"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindSectionHeader API_UNAVAILABLE(macCatalyst);
+extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindSectionHeader __attribute__((swift_name("NSCollectionView.elementKindSectionHeader"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindSectionFooter API_UNAVAILABLE(macCatalyst);
+extern const NSCollectionViewSupplementaryElementKind NSCollectionElementKindSectionFooter __attribute__((swift_name("NSCollectionView.elementKindSectionFooter"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSCollectionViewDelegateFlowLayout<NSCollectionViewDelegate>
 @optional
@@ -2515,27 +2515,27 @@ extern const NSDirectionalEdgeInsets NSDirectionalEdgeInsetsZero;
 @end
 #endif
 
-extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisIdentifierKey API_UNAVAILABLE(macCatalyst);
+extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisIdentifierKey __attribute__((swift_name("identifier"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisMinimumValueKey API_UNAVAILABLE(macCatalyst);
+extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisMinimumValueKey __attribute__((swift_name("minimumValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisMaximumValueKey API_UNAVAILABLE(macCatalyst);
+extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisMaximumValueKey __attribute__((swift_name("maximumValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisDefaultValueKey API_UNAVAILABLE(macCatalyst);
+extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisDefaultValueKey __attribute__((swift_name("defaultValue"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisNameKey API_UNAVAILABLE(macCatalyst);
+extern NSFontDescriptorVariationKey _Nonnull NSFontVariationAxisNameKey __attribute__((swift_name("name"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSFontDescriptorFeatureKey NSFontFeatureTypeIdentifierKey API_UNAVAILABLE(macCatalyst);
+extern NSFontDescriptorFeatureKey NSFontFeatureTypeIdentifierKey __attribute__((swift_name("typeIdentifier"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSFontDescriptorFeatureKey NSFontFeatureSelectorIdentifierKey API_UNAVAILABLE(macCatalyst);
+extern NSFontDescriptorFeatureKey NSFontFeatureSelectorIdentifierKey __attribute__((swift_name("selectorIdentifier"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSFontWidth NSFontWidthCompressed API_UNAVAILABLE(macCatalyst);
+extern const NSFontWidth NSFontWidthCompressed __attribute__((swift_name("compressed"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSFontWidth NSFontWidthCondensed API_UNAVAILABLE(macCatalyst);
+extern const NSFontWidth NSFontWidthCondensed __attribute__((swift_name("condensed"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSFontWidth NSFontWidthStandard API_UNAVAILABLE(macCatalyst);
+extern const NSFontWidth NSFontWidthStandard __attribute__((swift_name("standard"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSFontWidth NSFontWidthExpanded API_UNAVAILABLE(macCatalyst);
+extern const NSFontWidth NSFontWidthExpanded __attribute__((swift_name("expanded"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSFontTextStyle NSFontTextStyleLargeTitle API_UNAVAILABLE(macCatalyst);
 
@@ -2561,11 +2561,11 @@ extern const NSFontTextStyle NSFontTextStyleCaption2 API_UNAVAILABLE(macCatalyst
 
 extern NSString *NSFontColorAttribute API_UNAVAILABLE(macCatalyst);
 
-extern const CGFloat * _Nonnull NSFontIdentityMatrix API_UNAVAILABLE(macCatalyst);
+extern const CGFloat * _Nonnull NSFontIdentityMatrix __attribute__((swift_name("NSFont.identityMatrix"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSAntialiasThresholdChangedNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSAntialiasThresholdChangedNotification __attribute__((swift_name("NSFont.antialiasThresholdChangedNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSFontSetChangedNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSFontSetChangedNotification __attribute__((swift_name("NSFont.fontSetChangedNotification"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSFontCollectionMatchingOptionKey NSFontCollectionIncludeDisabledFontsOption API_UNAVAILABLE(macCatalyst);
 
@@ -2573,21 +2573,21 @@ extern const NSFontCollectionMatchingOptionKey NSFontCollectionRemoveDuplicatesO
 
 extern const NSFontCollectionMatchingOptionKey NSFontCollectionDisallowAutoActivationOption API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSFontCollectionDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSFontCollectionDidChangeNotification __attribute__((swift_name("NSFontCollection.didChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSFontCollectionUserInfoKey NSFontCollectionActionKey API_UNAVAILABLE(macCatalyst);
+extern const NSFontCollectionUserInfoKey NSFontCollectionActionKey __attribute__((swift_name("NSFontCollection.actionUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSFontCollectionUserInfoKey NSFontCollectionNameKey API_UNAVAILABLE(macCatalyst);
+extern const NSFontCollectionUserInfoKey NSFontCollectionNameKey __attribute__((swift_name("NSFontCollection.nameUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSFontCollectionUserInfoKey NSFontCollectionOldNameKey API_UNAVAILABLE(macCatalyst);
+extern const NSFontCollectionUserInfoKey NSFontCollectionOldNameKey __attribute__((swift_name("NSFontCollection.oldNameUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSFontCollectionUserInfoKey NSFontCollectionVisibilityKey API_UNAVAILABLE(macCatalyst);
+extern const NSFontCollectionUserInfoKey NSFontCollectionVisibilityKey __attribute__((swift_name("NSFontCollection.visibilityUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSFontCollectionActionTypeKey NSFontCollectionWasShown API_UNAVAILABLE(macCatalyst);
+extern const NSFontCollectionActionTypeKey NSFontCollectionWasShown __attribute__((swift_name("shown"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSFontCollectionActionTypeKey NSFontCollectionWasHidden API_UNAVAILABLE(macCatalyst);
+extern const NSFontCollectionActionTypeKey NSFontCollectionWasHidden __attribute__((swift_name("hidden"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSFontCollectionActionTypeKey NSFontCollectionWasRenamed API_UNAVAILABLE(macCatalyst);
+extern const NSFontCollectionActionTypeKey NSFontCollectionWasRenamed __attribute__((swift_name("renamed"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSFontCollectionName NSFontCollectionAllFonts API_UNAVAILABLE(macCatalyst);
 
@@ -2597,67 +2597,67 @@ extern const NSFontCollectionName NSFontCollectionFavorites API_UNAVAILABLE(macC
 
 extern const NSFontCollectionName NSFontCollectionRecentlyUsed API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidBecomeKeyNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidBecomeKeyNotification __attribute__((swift_name("NSWindow.didBecomeKeyNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidBecomeMainNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidBecomeMainNotification __attribute__((swift_name("NSWindow.didBecomeMainNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidChangeScreenNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidChangeScreenNotification __attribute__((swift_name("NSWindow.didChangeScreenNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidDeminiaturizeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidDeminiaturizeNotification __attribute__((swift_name("NSWindow.didDeminiaturizeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidExposeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidExposeNotification __attribute__((swift_name("NSWindow.didExposeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidMiniaturizeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidMiniaturizeNotification __attribute__((swift_name("NSWindow.didMiniaturizeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidMoveNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidMoveNotification __attribute__((swift_name("NSWindow.didMoveNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidResignKeyNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidResignKeyNotification __attribute__((swift_name("NSWindow.didResignKeyNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidResignMainNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidResignMainNotification __attribute__((swift_name("NSWindow.didResignMainNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidResizeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidResizeNotification __attribute__((swift_name("NSWindow.didResizeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidUpdateNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidUpdateNotification __attribute__((swift_name("NSWindow.didUpdateNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowWillCloseNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowWillCloseNotification __attribute__((swift_name("NSWindow.willCloseNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowWillMiniaturizeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowWillMiniaturizeNotification __attribute__((swift_name("NSWindow.willMiniaturizeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowWillMoveNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowWillMoveNotification __attribute__((swift_name("NSWindow.willMoveNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowWillBeginSheetNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowWillBeginSheetNotification __attribute__((swift_name("NSWindow.willBeginSheetNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidEndSheetNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidEndSheetNotification __attribute__((swift_name("NSWindow.didEndSheetNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowDidChangeBackingPropertiesNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowDidChangeBackingPropertiesNotification __attribute__((swift_name("NSWindow.didChangeBackingPropertiesNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const NSBackingPropertyOldScaleFactorKey API_UNAVAILABLE(macCatalyst);
+extern NSString *const NSBackingPropertyOldScaleFactorKey __attribute__((swift_name("NSWindow.oldScaleFactorUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSString *const NSBackingPropertyOldColorSpaceKey API_UNAVAILABLE(macCatalyst);
+extern NSString *const NSBackingPropertyOldColorSpaceKey __attribute__((swift_name("NSWindow.oldColorSpaceUserInfoKey"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSWindowDidChangeScreenProfileNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSWindowDidChangeScreenProfileNotification __attribute__((swift_name("NSWindow.didChangeScreenProfileNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowWillStartLiveResizeNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowWillStartLiveResizeNotification __attribute__((swift_name("NSWindow.willStartLiveResizeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowDidEndLiveResizeNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowDidEndLiveResizeNotification __attribute__((swift_name("NSWindow.didEndLiveResizeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowWillEnterFullScreenNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowWillEnterFullScreenNotification __attribute__((swift_name("NSWindow.willEnterFullScreenNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowDidEnterFullScreenNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowDidEnterFullScreenNotification __attribute__((swift_name("NSWindow.didEnterFullScreenNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowWillExitFullScreenNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowWillExitFullScreenNotification __attribute__((swift_name("NSWindow.willExitFullScreenNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowDidExitFullScreenNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowDidExitFullScreenNotification __attribute__((swift_name("NSWindow.didExitFullScreenNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowWillEnterVersionBrowserNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowWillEnterVersionBrowserNotification __attribute__((swift_name("NSWindow.willEnterVersionBrowserNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowDidEnterVersionBrowserNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowDidEnterVersionBrowserNotification __attribute__((swift_name("NSWindow.didEnterVersionBrowserNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowWillExitVersionBrowserNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowWillExitVersionBrowserNotification __attribute__((swift_name("NSWindow.willExitVersionBrowserNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowDidExitVersionBrowserNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowDidExitVersionBrowserNotification __attribute__((swift_name("NSWindow.didExitVersionBrowserNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSWindowDidChangeOcclusionStateNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSWindowDidChangeOcclusionStateNotification __attribute__((swift_name("NSWindow.didChangeOcclusionStateNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSFontChanging<NSObject>
 @optional
@@ -2673,39 +2673,39 @@ API_UNAVAILABLE(macCatalyst) @interface NSGlassEffectContainerView : NSView
 @property CGFloat spacing API_UNAVAILABLE(macCatalyst);
 @end
 
-extern NSNotificationName _Nonnull NSImageRepRegistryDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSImageRepRegistryDidChangeNotification __attribute__((swift_name("NSImageRep.registryDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageCompressionMethod API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageCompressionMethod __attribute__((swift_name("compressionMethod"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageCompressionFactor API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageCompressionFactor __attribute__((swift_name("compressionFactor"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageDitherTransparency API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageDitherTransparency __attribute__((swift_name("ditherTransparency"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageRGBColorTable API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageRGBColorTable __attribute__((swift_name("rgbColorTable"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageInterlaced API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageInterlaced __attribute__((swift_name("interlaced"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageColorSyncProfileData API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageColorSyncProfileData __attribute__((swift_name("colorSyncProfileData"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageFrameCount API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageFrameCount __attribute__((swift_name("frameCount"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageCurrentFrame API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageCurrentFrame __attribute__((swift_name("currentFrame"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageCurrentFrameDuration API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageCurrentFrameDuration __attribute__((swift_name("currentFrameDuration"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageLoopCount API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageLoopCount __attribute__((swift_name("loopCount"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageGamma API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageGamma __attribute__((swift_name("gamma"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageProgressive API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageProgressive __attribute__((swift_name("progressive"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey _Nonnull NSImageEXIFData API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey _Nonnull NSImageEXIFData __attribute__((swift_name("exifData"))) API_UNAVAILABLE(macCatalyst);
 
 extern NSBitmapImageRepPropertyKey _Nonnull NSImageIPTCData API_UNAVAILABLE(macCatalyst);
 
-extern NSBitmapImageRepPropertyKey NSImageFallbackBackgroundColor API_UNAVAILABLE(macCatalyst);
+extern NSBitmapImageRepPropertyKey NSImageFallbackBackgroundColor __attribute__((swift_name("fallbackBackgroundColor"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSBrowserColumnConfigurationDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSBrowserColumnConfigurationDidChangeNotification __attribute__((swift_name("NSBrowser.columnConfigurationDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSBrowserDelegate<NSObject>
 @optional
@@ -2753,7 +2753,7 @@ extern NSNotificationName _Nonnull NSBrowserColumnConfigurationDidChangeNotifica
 - (void)changeColor:(nullable NSColorPanel *)sender API_UNAVAILABLE(macCatalyst);
 @end
 
-extern NSNotificationName _Nonnull NSColorPanelColorDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSColorPanelColorDidChangeNotification __attribute__((swift_name("NSColorPanel.colorDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSColorPickingDefault
 @required
@@ -2777,9 +2777,9 @@ extern NSNotificationName _Nonnull NSColorPanelColorDidChangeNotification API_UN
 - (void)setColor:(nonnull NSColor *)newColor API_UNAVAILABLE(macCatalyst);
 @end
 
-extern const NSDraggingImageComponentKey NSDraggingImageComponentIconKey API_UNAVAILABLE(macCatalyst);
+extern const NSDraggingImageComponentKey NSDraggingImageComponentIconKey __attribute__((swift_name("icon"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSDraggingImageComponentKey NSDraggingImageComponentLabelKey API_UNAVAILABLE(macCatalyst);
+extern const NSDraggingImageComponentKey NSDraggingImageComponentLabelKey __attribute__((swift_name("label"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSFilePromiseProviderDelegate<NSObject>
 @required
@@ -2791,9 +2791,9 @@ extern const NSDraggingImageComponentKey NSDraggingImageComponentLabelKey API_UN
 
 extern const CGFloat NSViewNoInstrinsicMetric API_UNAVAILABLE(macCatalyst);
 
-extern const CGFloat NSViewNoIntrinsicMetric API_UNAVAILABLE(macCatalyst);
+extern const CGFloat NSViewNoIntrinsicMetric __attribute__((swift_name("NSView.noIntrinsicMetric"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageHintKey NSImageHintCTM API_UNAVAILABLE(macCatalyst);
+extern const NSImageHintKey NSImageHintCTM __attribute__((swift_name("ctm"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSImageHintKey NSImageHintInterpolation API_UNAVAILABLE(macCatalyst);
 
@@ -2808,283 +2808,671 @@ extern const NSImageHintKey NSImageHintUserInterfaceLayoutDirection API_UNAVAILA
 - (void)image:(nonnull NSImage *)image didLoadRepresentation:(nonnull NSImageRep *)rep withStatus:(NSImageLoadStatus)status API_UNAVAILABLE(macCatalyst);
 @end
 
-extern const NSImageName _Nonnull NSImageNameAddTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameAddTemplate __attribute__((swift_name("NSImage.addTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameAddTemplate __attribute__((swift_name("UIImage.addTemplateName")));
+#endif
 
-extern const NSImageName _Nonnull NSImageNameBluetoothTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameBluetoothTemplate __attribute__((swift_name("NSImage.bluetoothTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameBluetoothTemplate __attribute__((swift_name("UIImage.bluetoothTemplateName")));
+#endif
 
-extern const NSImageName NSImageNameBonjour API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameBonjour __attribute__((swift_name("NSImage.bonjourName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName _Nonnull NSImageNameBookmarksTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameBookmarksTemplate __attribute__((swift_name("NSImage.bookmarksTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameBookmarksTemplate __attribute__((swift_name("UIImage.bookmarksTemplateName")));
+#endif
 
-extern const NSImageName NSImageNameCaution API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameCaution __attribute__((swift_name("NSImage.cautionName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameComputer API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameComputer __attribute__((swift_name("NSImage.computerName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameEnterFullScreenTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameEnterFullScreenTemplate __attribute__((swift_name("NSImage.enterFullScreenTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameExitFullScreenTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameExitFullScreenTemplate __attribute__((swift_name("NSImage.exitFullScreenTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameFolder API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameFolder __attribute__((swift_name("NSImage.folderName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameFolderBurnable API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameFolderBurnable __attribute__((swift_name("NSImage.folderBurnableName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameFolderSmart API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameFolderSmart __attribute__((swift_name("NSImage.folderSmartName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameFollowLinkFreestandingTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameFollowLinkFreestandingTemplate __attribute__((swift_name("NSImage.followLinkFreestandingTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName _Nonnull NSImageNameHomeTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameHomeTemplate __attribute__((swift_name("NSImage.homeTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameHomeTemplate __attribute__((swift_name("UIImage.homeTemplateName")));
+#endif
 
-extern const NSImageName NSImageNameIChatTheaterTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameIChatTheaterTemplate __attribute__((swift_name("NSImage.iChatTheaterTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName _Nonnull NSImageNameLockLockedTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameLockLockedTemplate __attribute__((swift_name("NSImage.lockLockedTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameLockLockedTemplate __attribute__((swift_name("UIImage.lockLockedTemplateName")));
+#endif
 
-extern const NSImageName _Nonnull NSImageNameLockUnlockedTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameLockUnlockedTemplate __attribute__((swift_name("NSImage.lockUnlockedTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameLockUnlockedTemplate __attribute__((swift_name("UIImage.lockUnlockedTemplateName")));
+#endif
 
-extern const NSImageName NSImageNameNetwork API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameNetwork __attribute__((swift_name("NSImage.networkName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName _Nonnull NSImageNamePathTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNamePathTemplate __attribute__((swift_name("NSImage.pathTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNamePathTemplate __attribute__((swift_name("UIImage.pathTemplateName")));
+#endif
 
-extern const NSImageName _Nonnull NSImageNameQuickLookTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameQuickLookTemplate __attribute__((swift_name("NSImage.quickLookTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameQuickLookTemplate __attribute__((swift_name("UIImage.quickLookTemplateName")));
+#endif
 
-extern const NSImageName NSImageNameRefreshFreestandingTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameRefreshFreestandingTemplate __attribute__((swift_name("NSImage.refreshFreestandingTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName _Nonnull NSImageNameRefreshTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameRefreshTemplate __attribute__((swift_name("NSImage.refreshTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameRefreshTemplate __attribute__((swift_name("UIImage.refreshTemplateName")));
+#endif
 
-extern const NSImageName _Nonnull NSImageNameRemoveTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameRemoveTemplate __attribute__((swift_name("NSImage.removeTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameRemoveTemplate __attribute__((swift_name("UIImage.removeTemplateName")));
+#endif
 
-extern const NSImageName NSImageNameRevealFreestandingTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameRevealFreestandingTemplate __attribute__((swift_name("NSImage.revealFreestandingTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName _Nonnull NSImageNameShareTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameShareTemplate __attribute__((swift_name("NSImage.shareTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameShareTemplate __attribute__((swift_name("UIImage.shareTemplateName")));
+#endif
 
-extern const NSImageName _Nonnull NSImageNameSlideshowTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameSlideshowTemplate __attribute__((swift_name("NSImage.slideshowTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameSlideshowTemplate __attribute__((swift_name("UIImage.slideshowTemplateName")));
+#endif
 
-extern const NSImageName NSImageNameStatusAvailable API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameStatusAvailable __attribute__((swift_name("NSImage.statusAvailableName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameStatusNone API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameStatusNone __attribute__((swift_name("NSImage.statusNoneName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameStatusPartiallyAvailable API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameStatusPartiallyAvailable __attribute__((swift_name("NSImage.statusPartiallyAvailableName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameStatusUnavailable API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameStatusUnavailable __attribute__((swift_name("NSImage.statusUnavailableName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameStopProgressFreestandingTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameStopProgressFreestandingTemplate __attribute__((swift_name("NSImage.stopProgressFreestandingTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName _Nonnull NSImageNameStopProgressTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameStopProgressTemplate __attribute__((swift_name("NSImage.stopProgressTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameStopProgressTemplate __attribute__((swift_name("UIImage.stopProgressTemplateName")));
+#endif
 
-extern const NSImageName NSImageNameTrashEmpty API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameTrashEmpty __attribute__((swift_name("NSImage.trashEmptyName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameTrashFull API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameTrashFull __attribute__((swift_name("NSImage.trashFullName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName _Nonnull NSImageNameActionTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameActionTemplate __attribute__((swift_name("NSImage.actionTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameActionTemplate __attribute__((swift_name("UIImage.actionTemplateName")));
+#endif
 
-extern const NSImageName NSImageNameSmartBadgeTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameSmartBadgeTemplate __attribute__((swift_name("NSImage.smartBadgeTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName _Nonnull NSImageNameIconViewTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameIconViewTemplate __attribute__((swift_name("NSImage.iconViewTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameIconViewTemplate __attribute__((swift_name("UIImage.iconViewTemplateName")));
+#endif
 
-extern const NSImageName _Nonnull NSImageNameListViewTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameListViewTemplate __attribute__((swift_name("NSImage.listViewTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameListViewTemplate __attribute__((swift_name("UIImage.listViewTemplateName")));
+#endif
 
-extern const NSImageName _Nonnull NSImageNameColumnViewTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameColumnViewTemplate __attribute__((swift_name("NSImage.columnViewTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameColumnViewTemplate __attribute__((swift_name("UIImage.columnViewTemplateName")));
+#endif
 
-extern const NSImageName NSImageNameFlowViewTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameFlowViewTemplate __attribute__((swift_name("NSImage.flowViewTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameInvalidDataFreestandingTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameInvalidDataFreestandingTemplate __attribute__((swift_name("NSImage.invalidDataFreestandingTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName _Nonnull NSImageNameGoForwardTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameGoForwardTemplate __attribute__((swift_name("NSImage.goForwardTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameGoForwardTemplate __attribute__((swift_name("UIImage.goForwardTemplateName")));
+#endif
 
-extern const NSImageName _Nonnull NSImageNameGoBackTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameGoBackTemplate __attribute__((swift_name("NSImage.goBackTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameGoBackTemplate __attribute__((swift_name("UIImage.goBackTemplateName")));
+#endif
 
-extern const NSImageName _Nonnull NSImageNameGoRightTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameGoRightTemplate __attribute__((swift_name("NSImage.goRightTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameGoRightTemplate __attribute__((swift_name("UIImage.goRightTemplateName")));
+#endif
 
-extern const NSImageName _Nonnull NSImageNameGoLeftTemplate;
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameGoLeftTemplate __attribute__((swift_name("NSImage.goLeftTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameGoLeftTemplate __attribute__((swift_name("UIImage.goLeftTemplateName")));
+#endif
 
-extern const NSImageName NSImageNameRightFacingTriangleTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameRightFacingTriangleTemplate __attribute__((swift_name("NSImage.rightFacingTriangleTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameLeftFacingTriangleTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameLeftFacingTriangleTemplate __attribute__((swift_name("NSImage.leftFacingTriangleTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSImageName NSImageNameDotMac API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameMobileMe API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameMobileMe __attribute__((swift_name("NSImage.mobileMeName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameMultipleDocuments API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameMultipleDocuments __attribute__((swift_name("NSImage.multipleDocumentsName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameUserAccounts API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameUserAccounts __attribute__((swift_name("NSImage.userAccountsName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNamePreferencesGeneral API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNamePreferencesGeneral __attribute__((swift_name("NSImage.preferencesGeneralName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameAdvanced API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameAdvanced __attribute__((swift_name("NSImage.advancedName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameInfo API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameInfo __attribute__((swift_name("NSImage.infoName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameFontPanel API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameFontPanel __attribute__((swift_name("NSImage.fontPanelName"))) API_UNAVAILABLE(macCatalyst);
+
+extern const NSImageName NSImageNameColorPanel __attribute__((swift_name("NSImage.colorPanelName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSImageName NSImageNameColorPanel API_UNAVAILABLE(macCatalyst);
-
-extern const NSImageName NSImageNameUser API_UNAVAILABLE(macCatalyst);
-
-extern const NSImageName NSImageNameUserGroup API_UNAVAILABLE(macCatalyst);
-
-extern const NSImageName NSImageNameEveryone API_UNAVAILABLE(macCatalyst);
-
-extern const NSImageName NSImageNameUserGuest API_UNAVAILABLE(macCatalyst);
-
-extern const NSImageName NSImageNameMenuOnStateTemplate API_UNAVAILABLE(macCatalyst);
-
-extern const NSImageName NSImageNameMenuMixedStateTemplate API_UNAVAILABLE(macCatalyst);
-
-extern const NSImageName NSImageNameApplicationIcon API_UNAVAILABLE(macCatalyst);
-
-extern const NSImageName _Nonnull NSImageNameTouchBarAddDetailTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarAddTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarAlarmTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarAudioInputMuteTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarAudioInputTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputMuteTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeHighTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeLowTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeMediumTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeOffTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarBookmarksTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarColorPickerFill;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarColorPickerFont;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarColorPickerStroke;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarCommunicationAudioTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarCommunicationVideoTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarComposeTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarDeleteTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarDownloadTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarEnterFullScreenTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarExitFullScreenTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarFastForwardTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarFolderCopyToTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarFolderMoveToTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarFolderTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarGetInfoTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarGoBackTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarGoDownTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarGoForwardTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarGoUpTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarHistoryTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarIconViewTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarListViewTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarMailTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarNewFolderTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarNewMessageTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarOpenInBrowserTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarPauseTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarPlayPauseTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarPlayTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarQuickLookTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarRecordStartTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarRecordStopTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarRefreshTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarRemoveTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarRewindTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarRotateLeftTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarRotateRightTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarSearchTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarShareTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarSidebarTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarSkipAhead15SecondsTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarSkipAhead30SecondsTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarSkipAheadTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarSkipBack15SecondsTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarSkipBack30SecondsTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarSkipBackTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarSkipToEndTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarSkipToStartTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarSlideshowTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarTagIconTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarTextBoldTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarTextBoxTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarTextCenterAlignTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarTextItalicTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarTextJustifiedAlignTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarTextLeftAlignTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarTextListTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarTextRightAlignTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarTextStrikethroughTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarTextUnderlineTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarUserAddTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarUserGroupTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarUserTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarVolumeDownTemplate;
-
-extern const NSImageName _Nonnull NSImageNameTouchBarVolumeUpTemplate;
-
-extern const NSImageName NSImageNameTouchBarPlayheadTemplate API_UNAVAILABLE(macCatalyst);
+extern const NSImageName NSImageNameUser __attribute__((swift_name("NSImage.userName"))) API_UNAVAILABLE(macCatalyst);
+
+extern const NSImageName NSImageNameUserGroup __attribute__((swift_name("NSImage.userGroupName"))) API_UNAVAILABLE(macCatalyst);
+
+extern const NSImageName NSImageNameEveryone __attribute__((swift_name("NSImage.everyoneName"))) API_UNAVAILABLE(macCatalyst);
+
+extern const NSImageName NSImageNameUserGuest __attribute__((swift_name("NSImage.userGuestName"))) API_UNAVAILABLE(macCatalyst);
+
+extern const NSImageName NSImageNameMenuOnStateTemplate __attribute__((swift_name("NSImage.menuOnStateTemplateName"))) API_UNAVAILABLE(macCatalyst);
+
+extern const NSImageName NSImageNameMenuMixedStateTemplate __attribute__((swift_name("NSImage.menuMixedStateTemplateName"))) API_UNAVAILABLE(macCatalyst);
+
+extern const NSImageName NSImageNameApplicationIcon __attribute__((swift_name("NSImage.applicationIconName"))) API_UNAVAILABLE(macCatalyst);
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarAddDetailTemplate __attribute__((swift_name("NSImage.touchBarAddDetailTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarAddDetailTemplate __attribute__((swift_name("UIImage.touchBarAddDetailTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarAddTemplate __attribute__((swift_name("NSImage.touchBarAddTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarAddTemplate __attribute__((swift_name("UIImage.touchBarAddTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarAlarmTemplate __attribute__((swift_name("NSImage.touchBarAlarmTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarAlarmTemplate __attribute__((swift_name("UIImage.touchBarAlarmTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioInputMuteTemplate __attribute__((swift_name("NSImage.touchBarAudioInputMuteTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioInputMuteTemplate __attribute__((swift_name("UIImage.touchBarAudioInputMuteTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioInputTemplate __attribute__((swift_name("NSImage.touchBarAudioInputTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioInputTemplate __attribute__((swift_name("UIImage.touchBarAudioInputTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputMuteTemplate __attribute__((swift_name("NSImage.touchBarAudioOutputMuteTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputMuteTemplate __attribute__((swift_name("UIImage.touchBarAudioOutputMuteTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeHighTemplate __attribute__((swift_name("NSImage.touchBarAudioOutputVolumeHighTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeHighTemplate __attribute__((swift_name("UIImage.touchBarAudioOutputVolumeHighTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeLowTemplate __attribute__((swift_name("NSImage.touchBarAudioOutputVolumeLowTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeLowTemplate __attribute__((swift_name("UIImage.touchBarAudioOutputVolumeLowTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeMediumTemplate __attribute__((swift_name("NSImage.touchBarAudioOutputVolumeMediumTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeMediumTemplate __attribute__((swift_name("UIImage.touchBarAudioOutputVolumeMediumTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeOffTemplate __attribute__((swift_name("NSImage.touchBarAudioOutputVolumeOffTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarAudioOutputVolumeOffTemplate __attribute__((swift_name("UIImage.touchBarAudioOutputVolumeOffTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarBookmarksTemplate __attribute__((swift_name("NSImage.touchBarBookmarksTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarBookmarksTemplate __attribute__((swift_name("UIImage.touchBarBookmarksTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarColorPickerFill __attribute__((swift_name("NSImage.touchBarColorPickerFillName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarColorPickerFill __attribute__((swift_name("UIImage.touchBarColorPickerFillName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarColorPickerFont __attribute__((swift_name("NSImage.touchBarColorPickerFontName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarColorPickerFont __attribute__((swift_name("UIImage.touchBarColorPickerFontName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarColorPickerStroke __attribute__((swift_name("NSImage.touchBarColorPickerStrokeName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarColorPickerStroke __attribute__((swift_name("UIImage.touchBarColorPickerStrokeName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarCommunicationAudioTemplate __attribute__((swift_name("NSImage.touchBarCommunicationAudioTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarCommunicationAudioTemplate __attribute__((swift_name("UIImage.touchBarCommunicationAudioTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarCommunicationVideoTemplate __attribute__((swift_name("NSImage.touchBarCommunicationVideoTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarCommunicationVideoTemplate __attribute__((swift_name("UIImage.touchBarCommunicationVideoTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarComposeTemplate __attribute__((swift_name("NSImage.touchBarComposeTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarComposeTemplate __attribute__((swift_name("UIImage.touchBarComposeTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarDeleteTemplate __attribute__((swift_name("NSImage.touchBarDeleteTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarDeleteTemplate __attribute__((swift_name("UIImage.touchBarDeleteTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarDownloadTemplate __attribute__((swift_name("NSImage.touchBarDownloadTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarDownloadTemplate __attribute__((swift_name("UIImage.touchBarDownloadTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarEnterFullScreenTemplate __attribute__((swift_name("NSImage.touchBarEnterFullScreenTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarEnterFullScreenTemplate __attribute__((swift_name("UIImage.touchBarEnterFullScreenTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarExitFullScreenTemplate __attribute__((swift_name("NSImage.touchBarExitFullScreenTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarExitFullScreenTemplate __attribute__((swift_name("UIImage.touchBarExitFullScreenTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarFastForwardTemplate __attribute__((swift_name("NSImage.touchBarFastForwardTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarFastForwardTemplate __attribute__((swift_name("UIImage.touchBarFastForwardTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarFolderCopyToTemplate __attribute__((swift_name("NSImage.touchBarFolderCopyToTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarFolderCopyToTemplate __attribute__((swift_name("UIImage.touchBarFolderCopyToTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarFolderMoveToTemplate __attribute__((swift_name("NSImage.touchBarFolderMoveToTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarFolderMoveToTemplate __attribute__((swift_name("UIImage.touchBarFolderMoveToTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarFolderTemplate __attribute__((swift_name("NSImage.touchBarFolderTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarFolderTemplate __attribute__((swift_name("UIImage.touchBarFolderTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarGetInfoTemplate __attribute__((swift_name("NSImage.touchBarGetInfoTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarGetInfoTemplate __attribute__((swift_name("UIImage.touchBarGetInfoTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarGoBackTemplate __attribute__((swift_name("NSImage.touchBarGoBackTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarGoBackTemplate __attribute__((swift_name("UIImage.touchBarGoBackTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarGoDownTemplate __attribute__((swift_name("NSImage.touchBarGoDownTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarGoDownTemplate __attribute__((swift_name("UIImage.touchBarGoDownTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarGoForwardTemplate __attribute__((swift_name("NSImage.touchBarGoForwardTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarGoForwardTemplate __attribute__((swift_name("UIImage.touchBarGoForwardTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarGoUpTemplate __attribute__((swift_name("NSImage.touchBarGoUpTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarGoUpTemplate __attribute__((swift_name("UIImage.touchBarGoUpTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarHistoryTemplate __attribute__((swift_name("NSImage.touchBarHistoryTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarHistoryTemplate __attribute__((swift_name("UIImage.touchBarHistoryTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarIconViewTemplate __attribute__((swift_name("NSImage.touchBarIconViewTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarIconViewTemplate __attribute__((swift_name("UIImage.touchBarIconViewTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarListViewTemplate __attribute__((swift_name("NSImage.touchBarListViewTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarListViewTemplate __attribute__((swift_name("UIImage.touchBarListViewTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarMailTemplate __attribute__((swift_name("NSImage.touchBarMailTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarMailTemplate __attribute__((swift_name("UIImage.touchBarMailTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarNewFolderTemplate __attribute__((swift_name("NSImage.touchBarNewFolderTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarNewFolderTemplate __attribute__((swift_name("UIImage.touchBarNewFolderTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarNewMessageTemplate __attribute__((swift_name("NSImage.touchBarNewMessageTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarNewMessageTemplate __attribute__((swift_name("UIImage.touchBarNewMessageTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarOpenInBrowserTemplate __attribute__((swift_name("NSImage.touchBarOpenInBrowserTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarOpenInBrowserTemplate __attribute__((swift_name("UIImage.touchBarOpenInBrowserTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarPauseTemplate __attribute__((swift_name("NSImage.touchBarPauseTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarPauseTemplate __attribute__((swift_name("UIImage.touchBarPauseTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarPlayPauseTemplate __attribute__((swift_name("NSImage.touchBarPlayPauseTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarPlayPauseTemplate __attribute__((swift_name("UIImage.touchBarPlayPauseTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarPlayTemplate __attribute__((swift_name("NSImage.touchBarPlayTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarPlayTemplate __attribute__((swift_name("UIImage.touchBarPlayTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarQuickLookTemplate __attribute__((swift_name("NSImage.touchBarQuickLookTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarQuickLookTemplate __attribute__((swift_name("UIImage.touchBarQuickLookTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarRecordStartTemplate __attribute__((swift_name("NSImage.touchBarRecordStartTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarRecordStartTemplate __attribute__((swift_name("UIImage.touchBarRecordStartTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarRecordStopTemplate __attribute__((swift_name("NSImage.touchBarRecordStopTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarRecordStopTemplate __attribute__((swift_name("UIImage.touchBarRecordStopTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarRefreshTemplate __attribute__((swift_name("NSImage.touchBarRefreshTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarRefreshTemplate __attribute__((swift_name("UIImage.touchBarRefreshTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarRemoveTemplate __attribute__((swift_name("NSImage.touchBarRemoveTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarRemoveTemplate __attribute__((swift_name("UIImage.touchBarRemoveTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarRewindTemplate __attribute__((swift_name("NSImage.touchBarRewindTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarRewindTemplate __attribute__((swift_name("UIImage.touchBarRewindTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarRotateLeftTemplate __attribute__((swift_name("NSImage.touchBarRotateLeftTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarRotateLeftTemplate __attribute__((swift_name("UIImage.touchBarRotateLeftTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarRotateRightTemplate __attribute__((swift_name("NSImage.touchBarRotateRightTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarRotateRightTemplate __attribute__((swift_name("UIImage.touchBarRotateRightTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarSearchTemplate __attribute__((swift_name("NSImage.touchBarSearchTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarSearchTemplate __attribute__((swift_name("UIImage.touchBarSearchTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarShareTemplate __attribute__((swift_name("NSImage.touchBarShareTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarShareTemplate __attribute__((swift_name("UIImage.touchBarShareTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarSidebarTemplate __attribute__((swift_name("NSImage.touchBarSidebarTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarSidebarTemplate __attribute__((swift_name("UIImage.touchBarSidebarTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipAhead15SecondsTemplate __attribute__((swift_name("NSImage.touchBarSkipAhead15SecondsTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipAhead15SecondsTemplate __attribute__((swift_name("UIImage.touchBarSkipAhead15SecondsTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipAhead30SecondsTemplate __attribute__((swift_name("NSImage.touchBarSkipAhead30SecondsTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipAhead30SecondsTemplate __attribute__((swift_name("UIImage.touchBarSkipAhead30SecondsTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipAheadTemplate __attribute__((swift_name("NSImage.touchBarSkipAheadTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipAheadTemplate __attribute__((swift_name("UIImage.touchBarSkipAheadTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipBack15SecondsTemplate __attribute__((swift_name("NSImage.touchBarSkipBack15SecondsTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipBack15SecondsTemplate __attribute__((swift_name("UIImage.touchBarSkipBack15SecondsTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipBack30SecondsTemplate __attribute__((swift_name("NSImage.touchBarSkipBack30SecondsTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipBack30SecondsTemplate __attribute__((swift_name("UIImage.touchBarSkipBack30SecondsTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipBackTemplate __attribute__((swift_name("NSImage.touchBarSkipBackTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipBackTemplate __attribute__((swift_name("UIImage.touchBarSkipBackTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipToEndTemplate __attribute__((swift_name("NSImage.touchBarSkipToEndTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipToEndTemplate __attribute__((swift_name("UIImage.touchBarSkipToEndTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipToStartTemplate __attribute__((swift_name("NSImage.touchBarSkipToStartTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarSkipToStartTemplate __attribute__((swift_name("UIImage.touchBarSkipToStartTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarSlideshowTemplate __attribute__((swift_name("NSImage.touchBarSlideshowTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarSlideshowTemplate __attribute__((swift_name("UIImage.touchBarSlideshowTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarTagIconTemplate __attribute__((swift_name("NSImage.touchBarTagIconTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarTagIconTemplate __attribute__((swift_name("UIImage.touchBarTagIconTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarTextBoldTemplate __attribute__((swift_name("NSImage.touchBarTextBoldTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarTextBoldTemplate __attribute__((swift_name("UIImage.touchBarTextBoldTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarTextBoxTemplate __attribute__((swift_name("NSImage.touchBarTextBoxTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarTextBoxTemplate __attribute__((swift_name("UIImage.touchBarTextBoxTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarTextCenterAlignTemplate __attribute__((swift_name("NSImage.touchBarTextCenterAlignTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarTextCenterAlignTemplate __attribute__((swift_name("UIImage.touchBarTextCenterAlignTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarTextItalicTemplate __attribute__((swift_name("NSImage.touchBarTextItalicTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarTextItalicTemplate __attribute__((swift_name("UIImage.touchBarTextItalicTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarTextJustifiedAlignTemplate __attribute__((swift_name("NSImage.touchBarTextJustifiedAlignTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarTextJustifiedAlignTemplate __attribute__((swift_name("UIImage.touchBarTextJustifiedAlignTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarTextLeftAlignTemplate __attribute__((swift_name("NSImage.touchBarTextLeftAlignTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarTextLeftAlignTemplate __attribute__((swift_name("UIImage.touchBarTextLeftAlignTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarTextListTemplate __attribute__((swift_name("NSImage.touchBarTextListTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarTextListTemplate __attribute__((swift_name("UIImage.touchBarTextListTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarTextRightAlignTemplate __attribute__((swift_name("NSImage.touchBarTextRightAlignTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarTextRightAlignTemplate __attribute__((swift_name("UIImage.touchBarTextRightAlignTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarTextStrikethroughTemplate __attribute__((swift_name("NSImage.touchBarTextStrikethroughTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarTextStrikethroughTemplate __attribute__((swift_name("UIImage.touchBarTextStrikethroughTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarTextUnderlineTemplate __attribute__((swift_name("NSImage.touchBarTextUnderlineTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarTextUnderlineTemplate __attribute__((swift_name("UIImage.touchBarTextUnderlineTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarUserAddTemplate __attribute__((swift_name("NSImage.touchBarUserAddTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarUserAddTemplate __attribute__((swift_name("UIImage.touchBarUserAddTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarUserGroupTemplate __attribute__((swift_name("NSImage.touchBarUserGroupTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarUserGroupTemplate __attribute__((swift_name("UIImage.touchBarUserGroupTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarUserTemplate __attribute__((swift_name("NSImage.touchBarUserTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarUserTemplate __attribute__((swift_name("UIImage.touchBarUserTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarVolumeDownTemplate __attribute__((swift_name("NSImage.touchBarVolumeDownTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarVolumeDownTemplate __attribute__((swift_name("UIImage.touchBarVolumeDownTemplateName")));
+#endif
+
+#if !TARGET_OS_IPHONE
+extern const NSImageName _Nonnull NSImageNameTouchBarVolumeUpTemplate __attribute__((swift_name("NSImage.touchBarVolumeUpTemplateName")));
+#else
+extern const NSImageName _Nonnull NSImageNameTouchBarVolumeUpTemplate __attribute__((swift_name("UIImage.touchBarVolumeUpTemplateName")));
+#endif
+
+extern const NSImageName NSImageNameTouchBarPlayheadTemplate __attribute__((swift_name("NSImage.touchBarPlayheadTemplateName"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSSharingServiceName NSSharingServiceNameComposeEmail API_UNAVAILABLE(macCatalyst);
 
@@ -3194,37 +3582,37 @@ extern const NSVoiceGenderName _Nonnull NSVoiceGenderFemale API_UNAVAILABLE(macC
 
 extern const NSVoiceGenderName NSVoiceGenderNeutral API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechStatusProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechStatusProperty __attribute__((swift_name("status"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechErrorsProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechErrorsProperty __attribute__((swift_name("errors"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechInputModeProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechInputModeProperty __attribute__((swift_name("inputMode"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechCharacterModeProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechCharacterModeProperty __attribute__((swift_name("characterMode"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechNumberModeProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechNumberModeProperty __attribute__((swift_name("numberMode"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechRateProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechRateProperty __attribute__((swift_name("rate"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechPitchBaseProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechPitchBaseProperty __attribute__((swift_name("pitchBase"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechPitchModProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechPitchModProperty __attribute__((swift_name("pitchMod"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechVolumeProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechVolumeProperty __attribute__((swift_name("volume"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechSynthesizerInfoProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechSynthesizerInfoProperty __attribute__((swift_name("synthesizerInfo"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechRecentSyncProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechRecentSyncProperty __attribute__((swift_name("recentSync"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechPhonemeSymbolsProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechPhonemeSymbolsProperty __attribute__((swift_name("phonemeSymbols"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechCurrentVoiceProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechCurrentVoiceProperty __attribute__((swift_name("currentVoice"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechCommandDelimiterProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechCommandDelimiterProperty __attribute__((swift_name("commandDelimiter"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechResetProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechResetProperty __attribute__((swift_name("reset"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSSpeechPropertyKey NSSpeechOutputToFileURLProperty API_UNAVAILABLE(macCatalyst);
+extern const NSSpeechPropertyKey NSSpeechOutputToFileURLProperty __attribute__((swift_name("outputToFileURL"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSVoiceAttributeKey NSVoiceLanguage API_UNAVAILABLE(macCatalyst);
 
@@ -3281,25 +3669,25 @@ extern const NSSpeechCommandDelimiterKey NSSpeechCommandPrefix API_UNAVAILABLE(m
 
 extern const NSSpeechCommandDelimiterKey NSSpeechCommandSuffix API_UNAVAILABLE(macCatalyst);
 
-extern NSTextCheckingOptionKey NSTextCheckingOrthographyKey API_UNAVAILABLE(macCatalyst);
+extern NSTextCheckingOptionKey NSTextCheckingOrthographyKey __attribute__((swift_name("orthography"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSTextCheckingOptionKey NSTextCheckingQuotesKey API_UNAVAILABLE(macCatalyst);
+extern NSTextCheckingOptionKey NSTextCheckingQuotesKey __attribute__((swift_name("quotes"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSTextCheckingOptionKey NSTextCheckingReplacementsKey API_UNAVAILABLE(macCatalyst);
+extern NSTextCheckingOptionKey NSTextCheckingReplacementsKey __attribute__((swift_name("replacements"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSTextCheckingOptionKey NSTextCheckingReferenceDateKey API_UNAVAILABLE(macCatalyst);
+extern NSTextCheckingOptionKey NSTextCheckingReferenceDateKey __attribute__((swift_name("referenceDate"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSTextCheckingOptionKey NSTextCheckingReferenceTimeZoneKey API_UNAVAILABLE(macCatalyst);
+extern NSTextCheckingOptionKey NSTextCheckingReferenceTimeZoneKey __attribute__((swift_name("referenceTimeZone"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSTextCheckingOptionKey NSTextCheckingDocumentURLKey API_UNAVAILABLE(macCatalyst);
+extern NSTextCheckingOptionKey NSTextCheckingDocumentURLKey __attribute__((swift_name("documentURL"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSTextCheckingOptionKey NSTextCheckingDocumentTitleKey API_UNAVAILABLE(macCatalyst);
+extern NSTextCheckingOptionKey NSTextCheckingDocumentTitleKey __attribute__((swift_name("documentTitle"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSTextCheckingOptionKey NSTextCheckingDocumentAuthorKey API_UNAVAILABLE(macCatalyst);
+extern NSTextCheckingOptionKey NSTextCheckingDocumentAuthorKey __attribute__((swift_name("documentAuthor"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSTextCheckingOptionKey NSTextCheckingRegularExpressionsKey API_UNAVAILABLE(macCatalyst);
+extern NSTextCheckingOptionKey NSTextCheckingRegularExpressionsKey __attribute__((swift_name("regularExpressions"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSTextCheckingOptionKey NSTextCheckingSelectedRangeKey API_UNAVAILABLE(macCatalyst);
+extern NSTextCheckingOptionKey NSTextCheckingSelectedRangeKey __attribute__((swift_name("selectedRange"))) API_UNAVAILABLE(macCatalyst);
 
 extern NSTextCheckingOptionKey NSTextCheckingGenerateInlinePredictionsKey API_UNAVAILABLE(macCatalyst);
 
@@ -3307,29 +3695,29 @@ extern NSTextCheckingOptionKey NSTextCheckingAutomaticCapitalizationEnabledKey A
 
 extern NSTextCheckingOptionKey NSTextCheckingWaitForAllGrammarCheckingResultsKey API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSSpellCheckerDidChangeAutomaticSpellingCorrectionNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSSpellCheckerDidChangeAutomaticSpellingCorrectionNotification __attribute__((swift_name("NSSpellChecker.didChangeAutomaticSpellingCorrectionNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSSpellCheckerDidChangeAutomaticTextReplacementNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSSpellCheckerDidChangeAutomaticTextReplacementNotification __attribute__((swift_name("NSSpellChecker.didChangeAutomaticTextReplacementNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSSpellCheckerDidChangeAutomaticQuoteSubstitutionNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSSpellCheckerDidChangeAutomaticQuoteSubstitutionNotification __attribute__((swift_name("NSSpellChecker.didChangeAutomaticQuoteSubstitutionNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSSpellCheckerDidChangeAutomaticDashSubstitutionNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSSpellCheckerDidChangeAutomaticDashSubstitutionNotification __attribute__((swift_name("NSSpellChecker.didChangeAutomaticDashSubstitutionNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSSpellCheckerDidChangeAutomaticCapitalizationNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSSpellCheckerDidChangeAutomaticCapitalizationNotification __attribute__((swift_name("NSSpellChecker.didChangeAutomaticCapitalizationNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSSpellCheckerDidChangeAutomaticPeriodSubstitutionNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSSpellCheckerDidChangeAutomaticPeriodSubstitutionNotification __attribute__((swift_name("NSSpellChecker.didChangeAutomaticPeriodSubstitutionNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSSpellCheckerDidChangeAutomaticTextCompletionNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSSpellCheckerDidChangeAutomaticTextCompletionNotification __attribute__((swift_name("NSSpellChecker.didChangeAutomaticTextCompletionNotification"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSNotificationName NSSpellCheckerDidChangeAutomaticInlinePredictionNotification API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSSplitViewWillResizeSubviewsNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSSplitViewWillResizeSubviewsNotification __attribute__((swift_name("NSSplitView.willResizeSubviewsNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSSplitViewDidResizeSubviewsNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSSplitViewDidResizeSubviewsNotification __attribute__((swift_name("NSSplitView.didResizeSubviewsNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const CGFloat NSSplitViewItemUnspecifiedDimension API_UNAVAILABLE(macCatalyst);
+extern const CGFloat NSSplitViewItemUnspecifiedDimension __attribute__((swift_name("NSSplitViewItem.unspecifiedDimension"))) API_UNAVAILABLE(macCatalyst);
 
-extern const CGFloat NSSplitViewControllerAutomaticDimension API_UNAVAILABLE(macCatalyst);
+extern const CGFloat NSSplitViewControllerAutomaticDimension __attribute__((swift_name("NSSplitViewController.automaticDimension"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSOpenSavePanelDelegate<NSObject>
 @optional
@@ -3343,21 +3731,21 @@ extern const CGFloat NSSplitViewControllerAutomaticDimension API_UNAVAILABLE(mac
 - (void)panel:(nonnull id)sender didSelectType:(nullable UTType *)type API_UNAVAILABLE(macCatalyst);
 @end
 
-extern NSNotificationName _Nonnull NSPopUpButtonCellWillPopUpNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSPopUpButtonCellWillPopUpNotification __attribute__((swift_name("NSPopUpButtonCell.willPopUpNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSPopUpButtonWillPopUpNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSPopUpButtonWillPopUpNotification __attribute__((swift_name("NSPopUpButton.willPopUpNotification"))) API_UNAVAILABLE(macCatalyst);
 
 extern NSExceptionName _Nonnull NSPrintOperationExistsException API_UNAVAILABLE(macCatalyst);
 
-extern const NSPrintPanelJobStyleHint _Nonnull NSPrintPhotoJobStyleHint API_UNAVAILABLE(macCatalyst);
+extern const NSPrintPanelJobStyleHint _Nonnull NSPrintPhotoJobStyleHint __attribute__((swift_name("photo"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSPrintPanelJobStyleHint NSPrintAllPresetsJobStyleHint API_UNAVAILABLE(macCatalyst);
+extern const NSPrintPanelJobStyleHint NSPrintAllPresetsJobStyleHint __attribute__((swift_name("allPresets"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSPrintPanelJobStyleHint NSPrintNoPresetsJobStyleHint API_UNAVAILABLE(macCatalyst);
+extern const NSPrintPanelJobStyleHint NSPrintNoPresetsJobStyleHint __attribute__((swift_name("noPresets"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSPrintPanelAccessorySummaryKey NSPrintPanelAccessorySummaryItemNameKey API_UNAVAILABLE(macCatalyst);
+extern const NSPrintPanelAccessorySummaryKey NSPrintPanelAccessorySummaryItemNameKey __attribute__((swift_name("itemName"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSPrintPanelAccessorySummaryKey NSPrintPanelAccessorySummaryItemDescriptionKey API_UNAVAILABLE(macCatalyst);
+extern const NSPrintPanelAccessorySummaryKey NSPrintPanelAccessorySummaryItemDescriptionKey __attribute__((swift_name("itemDescription"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSPrintPanelAccessorizing
 @required
@@ -3374,9 +3762,9 @@ API_UNAVAILABLE(macCatalyst) @interface NSMediaLibraryBrowserController : NSObje
 - (void)togglePanel:(nullable id)sender API_UNAVAILABLE(macCatalyst);
 @end
 
-extern const NSNotificationName NSScreenColorSpaceDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSScreenColorSpaceDidChangeNotification __attribute__((swift_name("NSScreen.colorSpaceDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSPreferredScrollerStyleDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSPreferredScrollerStyleDidChangeNotification __attribute__((swift_name("NSScroller.preferredScrollerStyleDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
 extern const NSPasteboardTypeTextFinderOptionKey NSTextFinderCaseInsensitiveKey API_UNAVAILABLE(macCatalyst);
 
@@ -3418,15 +3806,15 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextFinder : NSObject<NSCoding>
 - (void)drawCharactersInRange:(NSRange)range forContentView:(nonnull NSView *)view API_UNAVAILABLE(macCatalyst);
 @end
 
-extern const NSNotificationName NSScrollViewWillStartLiveMagnifyNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSScrollViewWillStartLiveMagnifyNotification __attribute__((swift_name("NSScrollView.willStartLiveMagnifyNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSScrollViewDidEndLiveMagnifyNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSScrollViewDidEndLiveMagnifyNotification __attribute__((swift_name("NSScrollView.didEndLiveMagnifyNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSScrollViewWillStartLiveScrollNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSScrollViewWillStartLiveScrollNotification __attribute__((swift_name("NSScrollView.willStartLiveScrollNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSScrollViewDidLiveScrollNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSScrollViewDidLiveScrollNotification __attribute__((swift_name("NSScrollView.didLiveScrollNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSNotificationName NSScrollViewDidEndLiveScrollNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSScrollViewDidEndLiveScrollNotification __attribute__((swift_name("NSScrollView.didEndLiveScrollNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSStackViewDelegate<NSObject>
 @optional
@@ -3589,55 +3977,55 @@ API_UNAVAILABLE(macCatalyst) @interface NSTextInsertionIndicator : NSView
 @end
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringKey _Nonnull NSLigatureAttributeName;
+extern NSAttributedStringKey _Nonnull NSLigatureAttributeName __attribute__((swift_name("ligature")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringKey _Nonnull NSTrackingAttributeName;
+extern NSAttributedStringKey _Nonnull NSTrackingAttributeName __attribute__((swift_name("tracking")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringKey _Nonnull NSStrokeColorAttributeName;
+extern NSAttributedStringKey _Nonnull NSStrokeColorAttributeName __attribute__((swift_name("strokeColor")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringKey _Nonnull NSStrokeWidthAttributeName;
+extern NSAttributedStringKey _Nonnull NSStrokeWidthAttributeName __attribute__((swift_name("strokeWidth")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringKey _Nonnull NSShadowAttributeName;
+extern NSAttributedStringKey _Nonnull NSShadowAttributeName __attribute__((swift_name("shadow")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern const NSAttributedStringKey _Nonnull NSTextEffectAttributeName;
+extern const NSAttributedStringKey _Nonnull NSTextEffectAttributeName __attribute__((swift_name("textEffect")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringKey _Nonnull NSLinkAttributeName;
+extern NSAttributedStringKey _Nonnull NSLinkAttributeName __attribute__((swift_name("link")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringKey _Nonnull NSWritingDirectionAttributeName;
+extern NSAttributedStringKey _Nonnull NSWritingDirectionAttributeName __attribute__((swift_name("writingDirection")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern const NSAttributedStringKey _Nonnull NSTextHighlightStyleAttributeName;
+extern const NSAttributedStringKey _Nonnull NSTextHighlightStyleAttributeName __attribute__((swift_name("textHighlightStyle")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern const NSAttributedStringKey _Nonnull NSTextHighlightColorSchemeAttributeName;
+extern const NSAttributedStringKey _Nonnull NSTextHighlightColorSchemeAttributeName __attribute__((swift_name("textHighlightColorScheme")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern const NSAttributedStringKey _Nonnull NSAdaptiveImageGlyphAttributeName;
+extern const NSAttributedStringKey _Nonnull NSAdaptiveImageGlyphAttributeName __attribute__((swift_name("adaptiveImageGlyph")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern const NSAttributedStringKey _Nonnull NSWritingToolsExclusionAttributeName;
+extern const NSAttributedStringKey _Nonnull NSWritingToolsExclusionAttributeName __attribute__((swift_name("writingToolsExclusion")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern const NSTextEffectStyle _Nonnull NSTextEffectLetterpressStyle;
+extern const NSTextEffectStyle _Nonnull NSTextEffectLetterpressStyle __attribute__((swift_name("letterpressStyle")));
 #endif
 
 #if !TARGET_OS_IPHONE
@@ -3669,19 +4057,19 @@ extern const NSTextHighlightColorScheme _Nonnull NSTextHighlightColorSchemeBlue;
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentType _Nonnull NSPlainTextDocumentType;
+extern NSAttributedStringDocumentType _Nonnull NSPlainTextDocumentType __attribute__((swift_name("plain")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentType _Nonnull NSRTFTextDocumentType;
+extern NSAttributedStringDocumentType _Nonnull NSRTFTextDocumentType __attribute__((swift_name("rtf")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentType _Nonnull NSRTFDTextDocumentType;
+extern NSAttributedStringDocumentType _Nonnull NSRTFDTextDocumentType __attribute__((swift_name("rtfd")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentType _Nonnull NSHTMLTextDocumentType;
+extern NSAttributedStringDocumentType _Nonnull NSHTMLTextDocumentType __attribute__((swift_name("html")));
 #endif
 
 #if !TARGET_OS_IPHONE
@@ -3693,87 +4081,87 @@ extern NSTextLayoutSectionKey _Nonnull NSTextLayoutSectionRange;
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSDocumentTypeDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSDocumentTypeDocumentAttribute __attribute__((swift_name("documentType")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSCharacterEncodingDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSCharacterEncodingDocumentAttribute __attribute__((swift_name("characterEncoding")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultAttributesDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultAttributesDocumentAttribute __attribute__((swift_name("defaultAttributes")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSPaperSizeDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSPaperSizeDocumentAttribute __attribute__((swift_name("paperSize")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewSizeDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewSizeDocumentAttribute __attribute__((swift_name("viewSize")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewZoomDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewZoomDocumentAttribute __attribute__((swift_name("viewZoom")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewModeDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSViewModeDocumentAttribute __attribute__((swift_name("viewMode")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern const NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultFontExcludedDocumentAttribute;
+extern const NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultFontExcludedDocumentAttribute __attribute__((swift_name("defaultFontExcluded")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSReadOnlyDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSReadOnlyDocumentAttribute __attribute__((swift_name("readOnly")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSBackgroundColorDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSBackgroundColorDocumentAttribute __attribute__((swift_name("backgroundColor")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSHyphenationFactorDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSHyphenationFactorDocumentAttribute __attribute__((swift_name("hyphenationFactor")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultTabIntervalDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSDefaultTabIntervalDocumentAttribute __attribute__((swift_name("defaultTabInterval")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSTextLayoutSectionsAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSTextLayoutSectionsAttribute __attribute__((swift_name("textLayoutSections")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern const NSAttributedStringDocumentAttributeKey _Nonnull NSTextScalingDocumentAttribute;
+extern const NSAttributedStringDocumentAttributeKey _Nonnull NSTextScalingDocumentAttribute __attribute__((swift_name("textScaling")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern const NSAttributedStringDocumentAttributeKey _Nonnull NSSourceTextScalingDocumentAttribute;
+extern const NSAttributedStringDocumentAttributeKey _Nonnull NSSourceTextScalingDocumentAttribute __attribute__((swift_name("sourceTextScaling")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSCocoaVersionDocumentAttribute;
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSCocoaVersionDocumentAttribute __attribute__((swift_name("cocoaVersion")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSDocumentTypeDocumentOption;
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSDocumentTypeDocumentOption __attribute__((swift_name("documentType")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSDefaultAttributesDocumentOption;
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSDefaultAttributesDocumentOption __attribute__((swift_name("defaultAttributes")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSCharacterEncodingDocumentOption;
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSCharacterEncodingDocumentOption __attribute__((swift_name("characterEncoding")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern const NSAttributedStringDocumentReadingOptionKey _Nonnull NSTargetTextScalingDocumentOption;
+extern const NSAttributedStringDocumentReadingOptionKey _Nonnull NSTargetTextScalingDocumentOption __attribute__((swift_name("targetTextScaling")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern const NSAttributedStringDocumentReadingOptionKey _Nonnull NSSourceTextScalingDocumentOption;
+extern const NSAttributedStringDocumentReadingOptionKey _Nonnull NSSourceTextScalingDocumentOption __attribute__((swift_name("sourceTextScaling")));
 #endif
 
 #if !TARGET_OS_IPHONE
@@ -3785,100 +4173,100 @@ extern NSAttributedStringDocumentAttributeKey _Nonnull NSPaperMarginDocumentAttr
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringKey _Nonnull NSObliquenessAttributeName;
+extern NSAttributedStringKey _Nonnull NSObliquenessAttributeName __attribute__((swift_name("obliqueness")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringKey _Nonnull NSExpansionAttributeName;
+extern NSAttributedStringKey _Nonnull NSExpansionAttributeName __attribute__((swift_name("expansion")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSAttributedStringKey _Nonnull NSVerticalGlyphFormAttributeName;
+extern NSAttributedStringKey _Nonnull NSVerticalGlyphFormAttributeName __attribute__((swift_name("verticalGlyphForm")));
 #endif
 
-extern NSAttributedStringKey _Nonnull NSCursorAttributeName API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringKey _Nonnull NSCursorAttributeName __attribute__((swift_name("cursor"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringKey _Nonnull NSToolTipAttributeName API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringKey _Nonnull NSToolTipAttributeName __attribute__((swift_name("toolTip"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringKey _Nonnull NSMarkedClauseSegmentAttributeName API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringKey _Nonnull NSMarkedClauseSegmentAttributeName __attribute__((swift_name("markedClauseSegment"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringKey NSTextAlternativesAttributeName API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringKey NSTextAlternativesAttributeName __attribute__((swift_name("textAlternatives"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringKey _Nonnull NSSpellingStateAttributeName API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringKey _Nonnull NSSpellingStateAttributeName __attribute__((swift_name("spellingState"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringKey _Nonnull NSSuperscriptAttributeName API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringKey _Nonnull NSSuperscriptAttributeName __attribute__((swift_name("superscript"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringKey _Nonnull NSGlyphInfoAttributeName API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringKey _Nonnull NSGlyphInfoAttributeName __attribute__((swift_name("glyphInfo"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentType _Nonnull NSMacSimpleTextDocumentType API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentType _Nonnull NSMacSimpleTextDocumentType __attribute__((swift_name("macSimpleText"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentType _Nonnull NSDocFormatTextDocumentType API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentType _Nonnull NSDocFormatTextDocumentType __attribute__((swift_name("docFormat"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentType _Nonnull NSWordMLTextDocumentType API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentType _Nonnull NSWordMLTextDocumentType __attribute__((swift_name("wordML"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentType _Nonnull NSWebArchiveTextDocumentType API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentType _Nonnull NSWebArchiveTextDocumentType __attribute__((swift_name("webArchive"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentType NSOfficeOpenXMLTextDocumentType API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentType NSOfficeOpenXMLTextDocumentType __attribute__((swift_name("officeOpenXML"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentType NSOpenDocumentTextDocumentType API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentType NSOpenDocumentTextDocumentType __attribute__((swift_name("openDocument"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSConvertedDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSConvertedDocumentAttribute __attribute__((swift_name("converted"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey NSFileTypeDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey NSFileTypeDocumentAttribute __attribute__((swift_name("fileType"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSTitleDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSTitleDocumentAttribute __attribute__((swift_name("title"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSCompanyDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSCompanyDocumentAttribute __attribute__((swift_name("company"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSCopyrightDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSCopyrightDocumentAttribute __attribute__((swift_name("copyright"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSSubjectDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSSubjectDocumentAttribute __attribute__((swift_name("subject"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSAuthorDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSAuthorDocumentAttribute __attribute__((swift_name("author"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSKeywordsDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSKeywordsDocumentAttribute __attribute__((swift_name("keywords"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSCommentDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSCommentDocumentAttribute __attribute__((swift_name("comment"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSEditorDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSEditorDocumentAttribute __attribute__((swift_name("editor"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSCreationTimeDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSCreationTimeDocumentAttribute __attribute__((swift_name("creationTime"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSModificationTimeDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSModificationTimeDocumentAttribute __attribute__((swift_name("modificationTime"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey NSManagerDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey NSManagerDocumentAttribute __attribute__((swift_name("manager"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey NSCategoryDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey NSCategoryDocumentAttribute __attribute__((swift_name("category"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey NSAppearanceDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey NSAppearanceDocumentAttribute __attribute__((swift_name("appearance"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSExcludedElementsDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSExcludedElementsDocumentAttribute __attribute__((swift_name("excludedElements"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSTextEncodingNameDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSTextEncodingNameDocumentAttribute __attribute__((swift_name("textEncodingName"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSPrefixSpacesDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSPrefixSpacesDocumentAttribute __attribute__((swift_name("prefixSpaces"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSLeftMarginDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSLeftMarginDocumentAttribute __attribute__((swift_name("leftMargin"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSRightMarginDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSRightMarginDocumentAttribute __attribute__((swift_name("rightMargin"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSTopMarginDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSTopMarginDocumentAttribute __attribute__((swift_name("topMargin"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentAttributeKey _Nonnull NSBottomMarginDocumentAttribute API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentAttributeKey _Nonnull NSBottomMarginDocumentAttribute __attribute__((swift_name("bottomMargin"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSTextEncodingNameDocumentOption API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSTextEncodingNameDocumentOption __attribute__((swift_name("textEncodingName"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSBaseURLDocumentOption API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSBaseURLDocumentOption __attribute__((swift_name("baseURL"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSTimeoutDocumentOption API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSTimeoutDocumentOption __attribute__((swift_name("timeout"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSWebPreferencesDocumentOption API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSWebPreferencesDocumentOption __attribute__((swift_name("webPreferences"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSWebResourceLoadDelegateDocumentOption API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSWebResourceLoadDelegateDocumentOption __attribute__((swift_name("webResourceLoadDelegate"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSTextSizeMultiplierDocumentOption API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentReadingOptionKey _Nonnull NSTextSizeMultiplierDocumentOption __attribute__((swift_name("textSizeMultiplier"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSAttributedStringDocumentReadingOptionKey NSFileTypeDocumentOption API_UNAVAILABLE(macCatalyst);
+extern NSAttributedStringDocumentReadingOptionKey NSFileTypeDocumentOption __attribute__((swift_name("fileType"))) API_UNAVAILABLE(macCatalyst);
 
 extern NSAttributedStringKey NSCharacterShapeAttributeName API_UNAVAILABLE(macCatalyst);
 
@@ -3889,11 +4277,11 @@ extern NSUInteger NSUnderlineStrikethroughMask API_UNAVAILABLE(macCatalyst);
 extern NSUInteger NSUnderlineByWordMask API_UNAVAILABLE(macCatalyst);
 
 #if !TARGET_OS_IPHONE
-extern NSNotificationName NSTextStorageWillProcessEditingNotification;
+extern NSNotificationName NSTextStorageWillProcessEditingNotification __attribute__((swift_name("NSTextStorage.willProcessEditingNotification")));
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSNotificationName NSTextStorageDidProcessEditingNotification;
+extern NSNotificationName NSTextStorageDidProcessEditingNotification __attribute__((swift_name("NSTextStorage.didProcessEditingNotification")));
 #endif
 
 #if !TARGET_OS_IPHONE
@@ -3976,13 +4364,13 @@ API_UNAVAILABLE(macCatalyst) @interface NSTokenField : NSTextField
 - (nullable CKShare *)cloudShareForUserInterfaceItem:(nonnull id<NSValidatedUserInterfaceItem>)item API_UNAVAILABLE(macCatalyst);
 @end
 
-extern NSNotificationName _Nonnull NSComboBoxWillPopUpNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSComboBoxWillPopUpNotification __attribute__((swift_name("NSComboBox.willPopUpNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSComboBoxWillDismissNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSComboBoxWillDismissNotification __attribute__((swift_name("NSComboBox.willDismissNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSComboBoxSelectionDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSComboBoxSelectionDidChangeNotification __attribute__((swift_name("NSComboBox.selectionDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSComboBoxSelectionIsChangingNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSComboBoxSelectionIsChangingNotification __attribute__((swift_name("NSComboBox.selectionIsChangingNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSComboBoxDataSource<NSObject>
 @optional
@@ -4150,17 +4538,17 @@ extern const NSTouchBarItemIdentifier NSTouchBarItemIdentifierTextList API_UNAVA
 
 extern const NSTouchBarItemIdentifier NSTouchBarItemIdentifierTextFormat API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSTextViewWillChangeNotifyingTextViewNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSTextViewWillChangeNotifyingTextViewNotification __attribute__((swift_name("NSTextView.willChangeNotifyingTextViewNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSTextViewDidChangeSelectionNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSTextViewDidChangeSelectionNotification __attribute__((swift_name("NSTextView.didChangeSelectionNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSTextViewDidChangeTypingAttributesNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSTextViewDidChangeTypingAttributesNotification __attribute__((swift_name("NSTextView.didChangeTypingAttributesNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSTextViewWillSwitchToNSLayoutManagerNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSTextViewWillSwitchToNSLayoutManagerNotification __attribute__((swift_name("NSTextView.willSwitchToNSLayoutManagerNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSTextViewDidSwitchToNSLayoutManagerNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSTextViewDidSwitchToNSLayoutManagerNotification __attribute__((swift_name("NSTextView.didSwitchToNSLayoutManagerNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSPasteboardType NSFindPanelSearchOptionsPboardType API_UNAVAILABLE(macCatalyst);
+extern NSPasteboardType NSFindPanelSearchOptionsPboardType __attribute__((swift_name("findPanelSearchOptions"))) API_UNAVAILABLE(macCatalyst);
 
 extern NSPasteboardTypeFindPanelSearchOptionKey NSFindPanelCaseInsensitiveSearch API_UNAVAILABLE(macCatalyst);
 
@@ -4201,15 +4589,15 @@ extern NSPasteboardTypeFindPanelSearchOptionKey NSFindPanelSubstringMatch API_UN
 - (void)tableViewSelectionIsChanging:(nonnull NSNotification *)notification API_UNAVAILABLE(macCatalyst);
 @end
 
-extern NSNotificationName _Nonnull NSTableViewSelectionDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSTableViewSelectionDidChangeNotification __attribute__((swift_name("NSTableView.selectionDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSTableViewColumnDidMoveNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSTableViewColumnDidMoveNotification __attribute__((swift_name("NSTableView.columnDidMoveNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSTableViewColumnDidResizeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSTableViewColumnDidResizeNotification __attribute__((swift_name("NSTableView.columnDidResizeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSTableViewSelectionIsChangingNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSTableViewSelectionIsChangingNotification __attribute__((swift_name("NSTableView.selectionIsChangingNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSUserInterfaceItemIdentifier NSTableViewRowViewKey API_UNAVAILABLE(macCatalyst);
+extern const NSUserInterfaceItemIdentifier NSTableViewRowViewKey __attribute__((swift_name("NSTableView.rowViewIdentifier"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSTableViewDataSource<NSObject>
 @optional
@@ -4309,25 +4697,25 @@ __attribute__((swift_name("NSTableViewDiffableDataSourceReference"))) API_UNAVAI
 - (void)outlineViewItemDidCollapse:(nonnull NSNotification *)notification API_UNAVAILABLE(macCatalyst);
 @end
 
-extern const NSUserInterfaceItemIdentifier NSOutlineViewDisclosureButtonKey API_UNAVAILABLE(macCatalyst);
+extern const NSUserInterfaceItemIdentifier NSOutlineViewDisclosureButtonKey __attribute__((swift_name("NSOutlineView.disclosureButtonIdentifier"))) API_UNAVAILABLE(macCatalyst);
 
-extern const NSUserInterfaceItemIdentifier NSOutlineViewShowHideButtonKey API_UNAVAILABLE(macCatalyst);
+extern const NSUserInterfaceItemIdentifier NSOutlineViewShowHideButtonKey __attribute__((swift_name("NSOutlineView.showHideButtonIdentifier"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSOutlineViewSelectionDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSOutlineViewSelectionDidChangeNotification __attribute__((swift_name("NSOutlineView.selectionDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSOutlineViewColumnDidMoveNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSOutlineViewColumnDidMoveNotification __attribute__((swift_name("NSOutlineView.columnDidMoveNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSOutlineViewColumnDidResizeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSOutlineViewColumnDidResizeNotification __attribute__((swift_name("NSOutlineView.columnDidResizeNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSOutlineViewSelectionIsChangingNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSOutlineViewSelectionIsChangingNotification __attribute__((swift_name("NSOutlineView.selectionIsChangingNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSOutlineViewItemWillExpandNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSOutlineViewItemWillExpandNotification __attribute__((swift_name("NSOutlineView.itemWillExpandNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSOutlineViewItemDidExpandNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSOutlineViewItemDidExpandNotification __attribute__((swift_name("NSOutlineView.itemDidExpandNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSOutlineViewItemWillCollapseNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSOutlineViewItemWillCollapseNotification __attribute__((swift_name("NSOutlineView.itemWillCollapseNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName _Nonnull NSOutlineViewItemDidCollapseNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName _Nonnull NSOutlineViewItemDidCollapseNotification __attribute__((swift_name("NSOutlineView.itemDidCollapseNotification"))) API_UNAVAILABLE(macCatalyst);
 
 #if !TARGET_OS_IPHONE
 @protocol NSTextSelectionDataSource<NSObject>
@@ -4415,13 +4803,13 @@ extern const NSPasteboardType _Nonnull NSSoundPboardType API_UNAVAILABLE(macCata
 - (void)sound:(nonnull NSSound *)sound didFinishPlaying:(BOOL)flag API_UNAVAILABLE(macCatalyst);
 @end
 
-extern NSNotificationName NSDrawerWillOpenNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSDrawerWillOpenNotification __attribute__((swift_name("NSDrawer.willOpenNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSDrawerDidOpenNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSDrawerDidOpenNotification __attribute__((swift_name("NSDrawer.didOpenNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSDrawerWillCloseNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSDrawerWillCloseNotification __attribute__((swift_name("NSDrawer.willCloseNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSDrawerDidCloseNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSDrawerDidCloseNotification __attribute__((swift_name("NSDrawer.didCloseNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @interface NSSharingServicePickerToolbarItem : NSToolbarItem
 @property(weak) id<NSSharingServicePickerToolbarItemDelegate> _Nullable delegate API_UNAVAILABLE(macCatalyst);
@@ -4535,7 +4923,7 @@ extern const NSRuleEditorPredicatePartKey _Nonnull NSRuleEditorPredicateCompound
 - (void)ruleEditorRowsDidChange:(nonnull NSNotification *)notification API_UNAVAILABLE(macCatalyst);
 @end
 
-extern const NSNotificationName _Nonnull NSRuleEditorRowsDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName _Nonnull NSRuleEditorRowsDidChangeNotification __attribute__((swift_name("NSRuleEditor.rowsDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSPathCellDelegate<NSObject>
 @optional
@@ -4571,7 +4959,7 @@ API_UNAVAILABLE(macCatalyst) @interface NSPathControlItem : NSObject
 - (void)pageControllerDidEndLiveTransition:(nonnull NSPageController *)pageController API_UNAVAILABLE(macCatalyst);
 @end
 
-extern NSNotificationName NSTextInputContextKeyboardSelectionDidChangeNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSTextInputContextKeyboardSelectionDidChangeNotification __attribute__((swift_name("NSTextInputContext.keyboardSelectionDidChangeNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @protocol NSUserInterfaceItemSearching<NSObject>
 @required
@@ -4587,9 +4975,9 @@ extern NSNotificationName NSTextInputContextKeyboardSelectionDidChangeNotificati
 + (void)restoreWindowWithIdentifier:(nonnull NSUserInterfaceItemIdentifier)identifier state:(nonnull NSCoder *)state completionHandler:(nonnull void (^)(NSWindow * _Nullable __strong, NSError * _Nullable __strong))completionHandler API_UNAVAILABLE(macCatalyst);
 @end
 
-extern const NSNotificationName NSApplicationDidFinishRestoringWindowsNotification API_UNAVAILABLE(macCatalyst);
+extern const NSNotificationName NSApplicationDidFinishRestoringWindowsNotification __attribute__((swift_name("NSApplication.didFinishRestoringWindowsNotification"))) API_UNAVAILABLE(macCatalyst);
 
-extern NSNotificationName NSTextAlternativesSelectedAlternativeStringNotification API_UNAVAILABLE(macCatalyst);
+extern NSNotificationName NSTextAlternativesSelectedAlternativeStringNotification __attribute__((swift_name("NSTextAlternatives.selectedAlternativeStringNotification"))) API_UNAVAILABLE(macCatalyst);
 
 @interface NSItemBadge : NSObject
 + (nonnull NSItemBadge *)badgeWithCount:(NSInteger)count;
@@ -4655,7 +5043,7 @@ API_UNAVAILABLE(macCatalyst) @interface NSTintConfiguration : NSObject<NSCopying
 #endif
 
 #if !TARGET_OS_IPHONE
-extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotification;
+extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotification __attribute__((swift_name("unsupportedAttributeAddedNotification")));
 #endif
 
 #if !TARGET_OS_IPHONE
