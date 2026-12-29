@@ -151,8 +151,8 @@ gives it, from `Sysroot/framework-install-names.txt`: one that is new here and
 in macOS needs a line there.
 
 SwiftUI, SwiftUICore and what imports them wait for the module Spatial;
-VideoToolbox, QTKit, RealityFoundation and AVFoundation's overlay for the newer
-Swift API of CoreVideo and CoreMedia; and XCTest's overlay needs Xcode's
+RealityFoundation waits for it too; QTKit for Swift names and overrides that
+AppKit's module does not give it here; and XCTest's overlay needs Xcode's
 XCTest.
 
 What is built this way can be checked on a Mac, from the job's artifacts:
