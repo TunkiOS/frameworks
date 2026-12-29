@@ -182,12 +182,18 @@ extension NSApplication {
     @objc func finishLaunching() {
         appLaunched = true
         appDidFinishPending = true
+        // AppKit's handler of the open application event (NSApplicationLaunchEvent.m), over any the program installed before.
+        let install = Selector(("_compatInstallOpenApplicationHandler"))
+        if responds(to: install) { _ = perform(install) }
         post("WillFinishLaunching") { $0.applicationWillFinishLaunching?($1) }
     }
 
     private func deliverDidFinishLaunching() {
         guard appDidFinishPending else { return }
         appDidFinishPending = false
+        // The event a launch with no files brings, to AppKit's handler or the one the program installed as launching was about to finish.
+        let send = Selector(("_compatSendOpenApplicationEvent"))
+        if responds(to: send) { _ = perform(send) }
         post("DidFinishLaunching", userInfo: ["NSApplicationLaunchIsDefaultLaunchKey": NSNumber(value: true)]) { $0.applicationDidFinishLaunching?($1) }
     }
 
