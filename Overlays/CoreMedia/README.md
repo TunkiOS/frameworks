@@ -12,8 +12,21 @@ Core Media's Swift API has since moved into the framework itself (its
 `libswiftCoreMedia.dylib` must still export: programs built against an SDK
 with the overlay bind these symbols to it. Beside them it has the
 framework's `Hashable` conformances of both types (equal times hash alike:
-1/2 and 2/4 do); the framework's other Swift API (sample buffers, format
-descriptions, tags, attachments) isn't here.
+1/2 and 2/4 do).
+
+The framework's other Swift API (sample buffers, format descriptions, tags,
+attachments) is declared here too, as placeholders, until the framework has
+it: `Sources/Declarations.swift` is the output of `Scripts/stub-interface.py`
+on the SDK's module interface, less the declarations of `Sources/Time.swift`,
+and every body in it stops the program. Two changes were made by hand: the
+getter of two `typeID` class properties got its placeholder body, which the
+script leaves out, and `Sources/InitTrampoline.swift` gives `_CMInitTrampoline`
+the initializer its conforming types need, which the interface does not list.
+VideoToolbox and AVFoundation's overlay name these types, and what is built
+over this repository's modules binds their symbols to this library; the
+system has them in `CoreMedia.framework`, where
+`Scripts/check-overlay.sh` against the SDK's stub of the framework reports
+611 Swift symbols missing from this library.
 
 It is compiled as the module `CoreMedia` over the SDK's C headers, as
 Apple builds its overlays, so its symbols are the overlay's:
