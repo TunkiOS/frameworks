@@ -140,6 +140,17 @@ void _CAFilterSetInput(CAFilter *filter, id value, CAFilterInputKey key) {
     [filter setValue:value forKey:_CAFilterInputKey(key)];
 }
 
+#if __has_include(<QuartzCore/CAFilter.h>)
+@implementation CAFilter (SwiftUI_SPI)
++ (instancetype)swiftUI_filterWithKey:(CAFilterType)type {
+    return _CAFilterCreate(type);
+}
+- (void)swiftUI_setInput:(id)value key:(CAFilterInputKey)key {
+    _CAFilterSetInput(self, value, key);
+}
+@end
+#endif
+
 NSMutableArray<CAFilter *> *_CAFilterArrayCreate(void) {
     return CFBridgingRelease(CFArrayCreateMutable(NULL, 0, &kCFTypeArrayCallBacks));
 }
