@@ -1432,36 +1432,91 @@ jobs:
           path: swift-stdlib-${{ matrix.target }}.tar.gz
           retention-days: 7
 
-  # On a version tag (v1.2.3 or 1.2.3), publishes the macOS x86_64 Swift standard library and the
-  # overlays, System and Foundation (the standard library from
-  # swift-stdlib-linux) as one tarball with a fixed usr/lib/swift
-  # layout (Scripts/package-release.sh), and its checksum, for image builds to
-  # fetch by hash.
+  # The release for x86_64 macOS, from what the Linux jobs above build and no
+  # Mac: the Swift standard library, the overlays with their modules, System,
+  # Foundation, and the frameworks of Scripts/list-release-frameworks.py, as
+  # one tarball in the layout of Scripts/package-release.sh. The overlays and
+  # frameworks are for macOS 26, as our Foundation is; the standard library is
+  # for macOS 15. It is packed on every run, so that a tag publishes what
+  # pull requests have already packed. The summary names the frameworks of
+  # the list that Linux does not build yet, which the tarball is without.
+  release-archive:
+    name: Release archive macosx-x86_64 on Linux
+    needs: [swift-stdlib-linux, overlays-linux, frameworks-linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: swift-stdlib-macosx-x86_64
+          path: parts/swift-stdlib-macosx-x86_64
+      - uses: actions/download-artifact@v4
+        with:
+          name: darwin-sysroot-overlays-macos-x86_64
+          path: parts/darwin-sysroot-overlays-macos-x86_64
+      - uses: actions/download-artifact@v4
+        with:
+          name: frameworks-linux-macos-x86_64
+          path: parts/frameworks-linux-macos-x86_64
+      - name: Unpack the parts
+        run: |
+          mkdir -p stdlib sysroot built
+          tar -xzf parts/swift-stdlib-macosx-x86_64/swift-stdlib-macosx-x86_64.tar.gz -C stdlib
+          tar -xzf parts/darwin-sysroot-overlays-macos-x86_64/darwin-sysroot-overlays-macos-x86_64.tar.gz -C sysroot
+          tar -xzf parts/frameworks-linux-macos-x86_64/frameworks-linux-macos-x86_64.tar.gz -C built
+          rm -rf parts
+      - name: Pack the release
+        run: |
+          Scripts/package-linux-release.sh stdlib sysroot/darwin-sysroot/MacOSX.sdk built \
+            tunki-swift-macos-x86_64.tar.gz missing.txt
+          { echo 'Not built on Linux, and not in the release:'; echo '```'; cat missing.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # Every overlay has its module, every library is where its install name
+      # says, and packing the same parts again gives the same bytes.
+      - name: Check the release
+        run: |
+          tar -tzf tunki-swift-macos-x86_64.tar.gz > contents.txt
+          echo "$(grep -c '^usr/lib/swift/[^/]*\.dylib$' contents.txt) libraries, $(grep -c '\.framework/$' contents.txt) frameworks"
+          for library in built/swift/*.dylib; do
+            module=$(basename "$library" .dylib)
+            module=${module#libswift}
+            grep -q "^usr/lib/swift/$module.swiftmodule/x86_64-apple-macos.swiftmodule$" contents.txt ||
+              { echo "the release has no module of $module"; exit 1; }
+          done
+          for name in libswiftCore libswiftFoundation libswiftSystem libswiftDispatch; do
+            grep -q "^usr/lib/swift/$name.dylib$" contents.txt || { echo "the release has no $name.dylib"; exit 1; }
+          done
+          grep -q '^System/Library/Frameworks/Combine.framework/Versions/A/Combine$' contents.txt
+          if grep -q '^usr/lib/swift/.*\.framework/' contents.txt; then echo "a framework is not where its install name says"; exit 1; fi
+          Scripts/package-linux-release.sh stdlib sysroot/darwin-sysroot/MacOSX.sdk built again.tar.gz
+          cmp tunki-swift-macos-x86_64.tar.gz again.tar.gz
+      - name: Upload the release
+        uses: actions/upload-artifact@v4
+        with:
+          name: tunki-swift-macos-x86_64
+          path: tunki-swift-macos-x86_64.tar.gz
+          retention-days: 7
+
+  # On a version tag (v1.2.3 or 1.2.3), publishes the tarball the job above
+  # packed, and its checksum, for image builds to fetch by hash.
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [frameworks, swift-stdlib, swift-stdlib-linux, swift-package-linux]
+    needs: [release-archive, swift-package-linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Check out
-        uses: actions/checkout@v4
-
-      - name: Download the libraries
+      - name: Download the tarball
         uses: actions/download-artifact@v4
         with:
-          pattern: swift-*-macos*x86_64
-          path: parts
+          name: tunki-swift-macos-x86_64
 
-      - name: Package
+      - name: Name it for the tag
         run: |
           set -eu
-          mkdir -p stdlib overlays
-          tar -xzf parts/swift-stdlib-macosx-x86_64/swift-stdlib-macosx-x86_64.tar.gz -C stdlib
-          tar -xzf parts/swift-overlays-macos-x86_64/swift-overlays-macos-x86_64.tar.gz -C overlays
           name=tunki-swift-macos-x86_64-${{ github.ref_name }}.tar.gz
-          Scripts/package-release.sh stdlib overlays "$name"
+          mv tunki-swift-macos-x86_64.tar.gz "$name"
           sha256sum "$name" > "$name.sha256"
           cat "$name.sha256"
 
