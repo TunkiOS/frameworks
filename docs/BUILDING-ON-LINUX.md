@@ -81,6 +81,14 @@ Nothing that ships needs the first step's modules and shims: the
 `swift-stdlib-linux` job uploads the fourteen libraries alone, and a release
 takes its x86_64 standard library from there.
 
+The rest of a release is built on Linux too. The `release-archive` job packs
+the x86_64 standard library, the overlays with their modules, System,
+Foundation and the frameworks of `Scripts/list-release-frameworks.py` into
+the tarball a tag publishes (`Scripts/package-linux-release.sh`). The
+overlays and frameworks are for macOS 26, as Foundation is. A framework of
+that list which Linux does not build yet is left out, and the job's summary
+names it.
+
 ## Running it
 
 Assemble the sysroot (with `git`, `python3` and network access), and build
