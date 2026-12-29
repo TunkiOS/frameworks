@@ -854,7 +854,7 @@ jobs:
           path: swift-stdlib-${{ matrix.target }}.tar.gz
           retention-days: 7
 
-  # The base overlays for arm64 macOS, built on Linux against the standard
+  # The base overlays for macOS, arm64 and x86_64, built on Linux against the standard
   # library the job above built: Darwin, ObjectiveC, CoreFoundation,
   # Dispatch and os, with Combine.framework before Dispatch, whose queues
   # are Combine schedulers. Each one's module joins the standard library's
@@ -863,10 +863,14 @@ jobs:
   # over them all, for macOS 26 as swift-foundation requires, with ICU and
   # swift-collections compiled directly (Scripts/foundation-linux.sh).
   overlays-linux:
-    name: Base overlays macosx-arm64 on Linux
+    name: Base overlays macosx-${{ matrix.arch }} on Linux
     needs: [darwin-sysroot, swift-stdlib-linux]
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -881,8 +885,8 @@ jobs:
       - run: tar -C .build -xzf .build/darwin-sysroot.tar.gz
       - uses: actions/cache/restore@v4
         with:
-          path: .build/swift-source/install/macosx-arm64
-          key: swift-stdlib-linux-macosx-arm64-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot-stubs.py', 'Sysroot/**', 'Docker/darwin-cross/Dockerfile') }}
+          path: .build/swift-source/install/macosx-${{ matrix.arch }}
+          key: swift-stdlib-linux-macosx-${{ matrix.arch }}-${{ hashFiles('Scripts/build-swift-runtime.sh', 'Scripts/swift-runtime-*.patch', 'Scripts/darwin-toolchain.sh', 'Scripts/darwin-sysroot.sh', 'Scripts/sysroot-stubs.py', 'Sysroot/**', 'Docker/darwin-cross/Dockerfile') }}
           fail-on-cache-miss: true
       - run: docker load -i .build/darwin-cross.tar
       # The standard library in the sysroot's usr/lib/swift, as in an SDK,
@@ -896,18 +900,18 @@ jobs:
         run: |
           swift=.build/darwin-sysroot/MacOSX.sdk/usr/lib/swift
           mkdir -p $swift
-          cp -R .build/swift-source/install/macosx-arm64/. $swift/
+          cp -R .build/swift-source/install/macosx-${{ matrix.arch }}/. $swift/
           mv $swift/shims .build/darwin-sysroot/MacOSX.sdk/usr/include/SwiftShims
           docker run --rm -v "$PWD:/src" -w /src \
             -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
-            -e OVERLAY_TARGET=arm64-apple-macos15.0 \
+            -e OVERLAY_TARGET=${{ matrix.arch }}-apple-macos15.0 \
             darwin-cross bash -c '
               set -e
               swift=$DARWIN_SYSROOT/usr/lib/swift
               overlay() {
                 echo "::group::$1"
                 Scripts/build-overlay.sh "$1" "$swift"
-                mkdir -p "$swift/$1.swiftmodule"; cp ".build/overlays/$1/$1.swiftmodule" "$swift/$1.swiftmodule/arm64-apple-macos.swiftmodule"
+                mkdir -p "$swift/$1.swiftmodule"; cp ".build/overlays/$1/$1.swiftmodule" "$swift/$1.swiftmodule/${{ matrix.arch }}-apple-macos.swiftmodule"
                 echo "::endgroup::"
               }
               for module in Darwin ObjectiveC CoreFoundation; do overlay "$module"; done
@@ -930,7 +934,7 @@ jobs:
             /opt/cctools/bin/otool -l "$binary" | grep -A4 LC_BUILD_VERSION | grep -q "platform 1"
             /opt/cctools/bin/otool -L "$binary"
             [ "$(/opt/cctools/bin/otool -D "$binary" | tail -n 1)" = "$combine" ]
-            count=$(llvm-nm --arch=arm64 -gU "$binary" | grep -c " _\$s7Combine" || true)
+            count=$(llvm-nm --arch=${{ matrix.arch }} -gU "$binary" | grep -c " _\$s7Combine" || true)
             echo "$count exported Swift symbols of Combine"
             [ "$count" -gt 0 ]
             /opt/cctools/bin/otool -L libswiftDispatch.dylib | grep -q "$combine" '
@@ -940,7 +944,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src \
             -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
-            -e OVERLAY_PLATFORM=macosx -e OVERLAY_TARGET=arm64-apple-macos26.0 \
+            -e OVERLAY_PLATFORM=macosx -e OVERLAY_TARGET=${{ matrix.arch }}-apple-macos26.0 \
             darwin-cross bash Scripts/build-foundation.sh .build/foundation-linux
       - name: Check Foundation
         run: |
@@ -954,13 +958,13 @@ jobs:
             /opt/cctools/bin/otool -L "$library" | tee /tmp/libraries
             grep -q /System/Library/Frameworks/Combine.framework/Versions/A/Combine /tmp/libraries
             if grep -q libswiftCombine /tmp/libraries; then echo "links a Combine that macOS has none of"; exit 1; fi
-            other=$(llvm-nm --arch=arm64 -u "$library" | grep -c "__ZNSt3__[^1]" || true)
+            other=$(llvm-nm --arch=${{ matrix.arch }} -u "$library" | grep -c "__ZNSt3__[^1]" || true)
             echo "$other references to a libc++ ABI namespace other than std::__1"
             [ "$other" -eq 0 ]
-            count=$(llvm-nm --arch=arm64 -gU "$library" | grep -c " _\$s10Foundation" || true)
+            count=$(llvm-nm --arch=${{ matrix.arch }} -gU "$library" | grep -c " _\$s10Foundation" || true)
             echo "$count exported Swift symbols of Foundation"
             [ "$count" -gt 0 ]
-            llvm-nm --arch=arm64 -gU "$library" > /tmp/exports
+            llvm-nm --arch=${{ matrix.arch }} -gU "$library" > /tmp/exports
             for symbol in \
               4DataV15_RepresentationON \
               4DataV15_RepresentationO6append10contentsOfySW_tF \
@@ -972,7 +976,7 @@ jobs:
       - name: Upload Foundation
         uses: actions/upload-artifact@v4
         with:
-          name: foundation-linux-macos-arm64
+          name: foundation-linux-macos-${{ matrix.arch }}
           path: .build/foundation-linux/libswiftFoundation.dylib
           retention-days: 7
       # A framework over Foundation: BackgroundTasks, whose private module is
@@ -984,12 +988,12 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src \
             -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
-            -e FRAMEWORK_TARGET=arm64-apple-macos26.0 \
+            -e FRAMEWORK_TARGET=${{ matrix.arch }}-apple-macos26.0 \
             darwin-cross bash -c '
               set -e
               swift=$DARWIN_SYSROOT/usr/lib/swift
               mkdir -p "$swift/Foundation.swiftmodule"
-              cp .build/foundation-linux/Foundation.swiftmodule "$swift/Foundation.swiftmodule/arm64-apple-macos.swiftmodule"
+              cp .build/foundation-linux/Foundation.swiftmodule "$swift/Foundation.swiftmodule/${{ matrix.arch }}-apple-macos.swiftmodule"
               cp .build/foundation-linux/libswiftFoundation.dylib "$swift/"
               Scripts/build-implemented-framework.sh BackgroundTasks .build/frameworks-linux'
       - name: Check BackgroundTasks
@@ -1000,7 +1004,7 @@ jobs:
             find BackgroundTasks.framework BackgroundTasksPrivate.framework -type f | sort
             test -f BackgroundTasks.framework/Headers/BackgroundTasks.h
             test -f BackgroundTasks.framework/Modules/module.modulemap
-            test -f BackgroundTasksPrivate.framework/Modules/BackgroundTasksPrivate.swiftmodule/arm64-apple-macos.swiftmodule
+            test -f BackgroundTasksPrivate.framework/Modules/BackgroundTasksPrivate.swiftmodule/${{ matrix.arch }}-apple-macos.swiftmodule
             for binary in BackgroundTasks.framework/BackgroundTasks BackgroundTasksPrivate.framework/BackgroundTasksPrivate; do
               /opt/cctools/bin/otool -l "$binary" | grep -A4 LC_BUILD_VERSION > /tmp/version
               grep -q "platform 1" /tmp/version
@@ -1010,16 +1014,16 @@ jobs:
             name=$(/opt/cctools/bin/otool -D BackgroundTasks.framework/BackgroundTasks | tail -1)
             [ "$name" = /System/Library/Frameworks/BackgroundTasks.framework/Versions/A/BackgroundTasks ]
             /opt/cctools/bin/otool -L BackgroundTasksPrivate.framework/BackgroundTasksPrivate | grep -q /usr/lib/swift/libswiftFoundation.dylib
-            count=$(llvm-nm --arch=arm64 -gU BackgroundTasksPrivate.framework/BackgroundTasksPrivate | grep -c " _\$s22BackgroundTasksPrivate" || true)
+            count=$(llvm-nm --arch=${{ matrix.arch }} -gU BackgroundTasksPrivate.framework/BackgroundTasksPrivate | grep -c " _\$s22BackgroundTasksPrivate" || true)
             echo "$count exported Swift symbols of BackgroundTasksPrivate"
             [ "$count" -gt 0 ] '
       - name: Pack BackgroundTasks
-        run: tar -czf backgroundtasks-linux-macos-arm64.tar.gz -C .build/frameworks-linux BackgroundTasks.framework BackgroundTasksPrivate.framework
+        run: tar -czf backgroundtasks-linux-macos-${{ matrix.arch }}.tar.gz -C .build/frameworks-linux BackgroundTasks.framework BackgroundTasksPrivate.framework
       - name: Upload BackgroundTasks
         uses: actions/upload-artifact@v4
         with:
-          name: backgroundtasks-linux-macos-arm64
-          path: backgroundtasks-linux-macos-arm64.tar.gz
+          name: backgroundtasks-linux-macos-${{ matrix.arch }}
+          path: backgroundtasks-linux-macos-${{ matrix.arch }}.tar.gz
           retention-days: 7
 
       # System, from swift-system's sources, is the last that the frameworks are
@@ -1029,33 +1033,40 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src \
             -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
-            -e OVERLAY_PLATFORM=macosx -e OVERLAY_TARGET=arm64-apple-macos26.0 \
+            -e OVERLAY_PLATFORM=macosx -e OVERLAY_TARGET=${{ matrix.arch }}-apple-macos26.0 \
             darwin-cross bash -c '
               set -e
               swift=$DARWIN_SYSROOT/usr/lib/swift
               Scripts/build-system.sh "$swift"
               mkdir -p "$swift/System.swiftmodule"
-              cp .build/system/System.swiftmodule "$swift/System.swiftmodule/arm64-apple-macos.swiftmodule"
+              cp .build/system/System.swiftmodule "$swift/System.swiftmodule/${{ matrix.arch }}-apple-macos.swiftmodule"
               [ "$(/opt/cctools/bin/otool -D "$swift/libswiftSystem.dylib" | tail -n 1)" = /usr/lib/swift/libswiftSystem.dylib ]'
       - name: Pack the sysroot
-        run: tar -czf darwin-sysroot-overlays-macos-arm64.tar.gz -C .build darwin-sysroot/SOURCE darwin-sysroot/MacOSX.sdk
+        run: tar -czf darwin-sysroot-overlays-macos-${{ matrix.arch }}.tar.gz -C .build darwin-sysroot/SOURCE darwin-sysroot/MacOSX.sdk
       - name: Upload the sysroot
         uses: actions/upload-artifact@v4
         with:
-          name: darwin-sysroot-overlays-macos-arm64
-          path: darwin-sysroot-overlays-macos-arm64.tar.gz
+          name: darwin-sysroot-overlays-macos-${{ matrix.arch }}
+          path: darwin-sysroot-overlays-macos-${{ matrix.arch }}.tar.gz
           retention-days: 7
 
-  # Every framework, private module and overlay of the repository for arm64
-  # macOS 26, over the sysroot the job above has finished and link stubs of one
+  # Every framework, private module and overlay of the repository for macOS 26,
+  # arm64 and x86_64, over the sysroot the job above has finished and link stubs of one
   # another (Scripts/build-frameworks-linux.py). It fails if one that is listed
   # in Scripts/frameworks-linux.txt does not build, after it has built the rest;
   # the summary has the first error of each, and the logs are kept either way.
   frameworks-linux:
-    name: Frameworks macosx-arm64 on Linux
+    name: Frameworks macosx-${{ matrix.arch }} on Linux
     needs: [darwin-cross-linux, overlays-linux]
+    # One architecture's overlays failing leaves the other's frameworks to build:
+    # the sysroot's download fails for the one that has none.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
     steps:
       - uses: actions/checkout@v4
       # The platform layer's C headers, at the commit the Macs use.
@@ -1088,12 +1099,12 @@ jobs:
           rm .build/darwin-cross.tar
       - uses: actions/download-artifact@v4
         with:
-          name: darwin-sysroot-overlays-macos-arm64
+          name: darwin-sysroot-overlays-macos-${{ matrix.arch }}
           path: .build
       - name: Unpack the sysroot
         run: |
-          tar -C .build -xzf .build/darwin-sysroot-overlays-macos-arm64.tar.gz
-          rm .build/darwin-sysroot-overlays-macos-arm64.tar.gz
+          tar -C .build -xzf .build/darwin-sysroot-overlays-macos-${{ matrix.arch }}.tar.gz
+          rm .build/darwin-sysroot-overlays-macos-${{ matrix.arch }}.tar.gz
       # The output directory is made here, or the container's user would own it.
       - name: Build the frameworks
         run: |
@@ -1101,7 +1112,7 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src \
             -e DARWIN_SYSROOT=/src/.build/darwin-sysroot/MacOSX.sdk \
             darwin-cross python3 -u Scripts/build-frameworks-linux.py \
-              --output .build/frameworks-linux --target arm64-apple-macos26.0 \
+              --output .build/frameworks-linux --target ${{ matrix.arch }}-apple-macos26.0 \
               --expected Scripts/frameworks-linux.txt
       - name: Show the summary
         if: always()
@@ -1111,7 +1122,7 @@ jobs:
             cat .build/frameworks-linux/summary.txt
             { echo '```'; cat .build/frameworks-linux/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
-      # Each for arm64 macOS and signed. The build gives the install names.
+      # Each for this architecture's macOS and signed. The build gives the install names.
       - name: Check the frameworks
         run: |
           docker run --rm -v "$PWD:/src" -w /src darwin-cross bash -c '
@@ -1123,7 +1134,7 @@ jobs:
               /opt/cctools/bin/otool -l "$binary" > /tmp/commands || { echo "$binary: not a Mach-O file"; exit 1; }
               grep -A4 LC_BUILD_VERSION /tmp/commands | grep -q "platform 1\$" || { echo "$binary: not for macOS"; exit 1; }
               grep -q LC_CODE_SIGNATURE /tmp/commands || { echo "$binary: not signed"; exit 1; }
-              /opt/cctools/bin/lipo "$binary" -verify_arch arm64 || { echo "$binary: not for arm64"; exit 1; }
+              /opt/cctools/bin/lipo "$binary" -verify_arch ${{ matrix.arch }} || { echo "$binary: not for ${{ matrix.arch }}"; exit 1; }
               count=$((count + 1))
             done
             echo "$count libraries"
@@ -1138,16 +1149,16 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: frameworks-linux-macos-arm64-logs
+          name: frameworks-linux-macos-${{ matrix.arch }}-logs
           path: frameworks-linux-logs.tar.gz
           retention-days: 7
       - name: Pack the frameworks
-        run: tar -czf frameworks-linux-macos-arm64.tar.gz -C .build/frameworks-linux Frameworks swift
+        run: tar -czf frameworks-linux-macos-${{ matrix.arch }}.tar.gz -C .build/frameworks-linux Frameworks swift
       - name: Upload the frameworks
         uses: actions/upload-artifact@v4
         with:
-          name: frameworks-linux-macos-arm64
-          path: frameworks-linux-macos-arm64.tar.gz
+          name: frameworks-linux-macos-${{ matrix.arch }}
+          path: frameworks-linux-macos-${{ matrix.arch }}.tar.gz
           retention-days: 7
 
   # HIToolbox as 32-bit Linux libraries for i386 and ppc: first its C

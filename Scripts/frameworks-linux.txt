@@ -1,4 +1,4 @@
-# What Scripts/build-frameworks-linux.py has to build with no Mac, Xcode or SDK, for arm64 macOS. It fails if one of these
+# What Scripts/build-frameworks-linux.py has to build with no Mac, Xcode or SDK, for arm64 and x86_64 macOS. It fails if one of these
 # doesn't. Written with --write-expected, which keeps these lines. An overlay is overlay:NAME.
 AE
 AEPrivate

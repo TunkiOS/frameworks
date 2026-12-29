@@ -23,7 +23,7 @@ the stubs, and loads the system's libraries where it runs.
 | `usr/include/` | The headers of the C library, the kernel, libdispatch, XPC, simd, the Objective-C runtime and the other libraries, and the module maps Swift imports them through. |
 | `usr/include/_darwin/` | Types and macros that several of those headers have. Not for including by themselves. |
 | `usr/include/_DarwinModules/` | Headers that name another, for modules that share one. |
-| `System/Library/Frameworks/` | CoreFoundation's and Foundation's headers and module maps. |
+| `System/Library/Frameworks/` | CoreFoundation's and Foundation's headers and module maps, and the one header of Kernel's that Hypervisor's include. |
 | `exports/` | The symbols each system library exports that code built here binds to. |
 | `framework-install-names.txt` | Where macOS keeps each framework: the install names `Scripts/build-frameworks-linux.py` builds with. |
 | `Tests/` | Programs that pin what the macros and inline functions do, with their recorded output. |
