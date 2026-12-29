@@ -14,7 +14,7 @@ func runPresentationModifierTests() {
     check(abs((layer.presentation()?.opacity ?? -1) - 0.25) < 1e-6, "the modifier's value replaces the layer's")
     check(layer.opacity == 0.5, "the model keeps its value")
 
-    replace.setValue(NSNumber(value: 0.75))
+    replace.value = NSNumber(value: 0.75)
     check(abs((layer.presentation()?.opacity ?? -1) - 0.75) < 1e-6, "a value set shows at once")
     replace.isEnabled = false
     check(layer.presentation()?.opacity == 0.5, "a disabled modifier shows nothing")
@@ -36,7 +36,7 @@ func runPresentationModifierTests() {
     check(group.count == 1 && grouped.group === group, "a modifier joins its group")
     layer.add(grouped)
     check(abs((layer.presentation()?.opacity ?? -1) - 0.1) < 1e-6, "the first value shows when it is added")
-    grouped.setValue(NSNumber(value: 0.9))
+    grouped.value = NSNumber(value: 0.9)
     check(abs((layer.presentation()?.opacity ?? -1) - 0.1) < 1e-6, "a later value waits for the flush")
     group.flush()
     check(abs((layer.presentation()?.opacity ?? -1) - 0.9) < 1e-6, "and shows when the group is flushed")
