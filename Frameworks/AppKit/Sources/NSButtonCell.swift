@@ -219,6 +219,17 @@ extension NSButtonCell {
         get { String(state.rawValue) }
         set { if let number = leadingInteger(newValue) { state = NSControl.StateValue(rawValue: number) ?? .off } }
     }
+    /// Compares the titles without regard to case: the state, which is the cell's value, takes no part.
+    /// QUIRK: a button cell compares only with another button cell and raises for any other cell, naming both classes; observed on macOS 27.0.1 with -[NSButtonCell compare:].
+    @objc(compare:) public override func compare(_ otherCell: Any) -> ComparisonResult {
+        guard let other = otherCell as? NSButtonCell else {
+            let given = NSStringFromClass(Swift.type(of: otherCell as AnyObject)), own = NSStringFromClass(Swift.type(of: self))
+            NSException(name: NSExceptionName("NSBadComparisonException"),
+                        reason: "Attempt to compare instance of \(given) class to instance of \(own) class not allowed", userInfo: nil).raise()
+            return .orderedSame
+        }
+        return title.caseInsensitiveCompare(other.title)
+    }
     /// The state as an int.
     @objc public override var intValue: Int32 {
         get { Int32(state.rawValue) }
