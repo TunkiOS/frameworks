@@ -150,12 +150,25 @@ A second run compiles what changed, what is over that, and what failed before.
 gives it, from `Sysroot/framework-install-names.txt`: one that is new here and
 in macOS needs a line there.
 
-SwiftUI, SwiftUICore and what imports them are built on a Mac only so far, by
-`Scripts/build-swiftui.sh`; QTKit waits for interpolations of localized strings
-that the Foundation overlay does not have yet. XCTest's overlay, which a Mac
-builds over Xcode's XCTest, is built here over the headers in
-`Frameworks/XCTest` and `Frameworks/XCUIAutomation`, and linked to placeholders
-of the two.
+SwiftUICore and SwiftUI are one package, in `Frameworks/SwiftUI`, with the
+attribute graph and the renderer in SwiftUICore's library:
+`Scripts/build-swiftui-linux.sh` compiles it with `Scripts/package-linux.py`
+and links the two as `Scripts/build-swiftui.sh` does on a Mac, against a view
+of the sysroot without UIKit, which the SDK for macOS has none of. Neither is
+built yet. SwiftUICore compiles, and its link waits for functions of
+CoreGraphics, ImageIO, Foundation and the system that no header declares
+(`CGContextGetDelegate`, `CGPathIsPrimitive`, `_dyld_get_active_platform` and
+the like: `summary.txt` and `result.json` list them). SwiftUI does not compile
+against this repository's AppKit: it has no Swift names of the SDK's API notes
+for the constants its placeholders declare (`NSView.noIntrinsicMetric`,
+`NSAccessibility.Role.button`), some of its classes inherit other initializers
+than the SDK's, and its text classes are declared otherwise than the ones
+SwiftUICore's own headers declare. What imports SwiftUI waits for it, and
+needs a module of SwiftUICore that asks for no module of the package besides.
+Until then they are built on a Mac, by `Scripts/build-swiftui.sh`.
+
+VideoToolbox, QTKit and AVFoundation's overlay wait for the newer Swift API of
+CoreVideo and CoreMedia; and XCTest's overlay needs Xcode's XCTest.
 
 What is built this way can be checked on a Mac, from the job's artifacts:
 `Scripts/check-sdk-bindings.py <binary>...` says whether each symbol a
