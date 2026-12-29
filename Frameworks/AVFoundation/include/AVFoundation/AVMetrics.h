@@ -16,6 +16,7 @@ API_AVAILABLE(ios(18.0), macos(15.0), tvos(18.0), watchos(11.0), visionos(2.0))
 @protocol AVMetricEventStreamPublisher
 @end
 
+__attribute__((swift_private))
 API_AVAILABLE(ios(18.0), macos(15.0), tvos(18.0), watchos(11.0), visionos(2.0))
 @protocol AVMetricEventStreamSubscriber
 - (void)publisher:(nonnull id<AVMetricEventStreamPublisher>)publisher didReceiveEvent:(nonnull AVMetricEvent *)event;
