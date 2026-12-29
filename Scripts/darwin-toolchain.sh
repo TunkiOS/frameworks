@@ -64,7 +64,8 @@ darwin_sdk_version() {
     sed -n 's/.*"Version" *: *"\([0-9.]*\)".*/\1/p' "$DARWIN_SYSROOT/SDKSettings.json" | head -n 1
 }
 darwin_platform_path() { (cd "$DARWIN_SYSROOT/../../.." 2>/dev/null && pwd) || dirname "$DARWIN_SYSROOT"; }
-# Links go through ld64; compiles ignore the linker flag. Swift's
+# Links go through ld64; compiles ignore the linker flags. ld64 is told to
+# sign what it links ad hoc, which it does unasked for arm64 alone. Swift's
 # resource directory holds clang's headers alone: the toolchain's own
 # has Linux's module maps (Dispatch, CoreFoundation), which would take the
 # place of the sysroot's.
@@ -79,16 +80,16 @@ darwin_swift_resources() {
 }
 darwin_swiftc() {
     local platform=$1; shift
-    swiftc -resource-dir "$(darwin_swift_resources)" -ld-path="$DARWIN_CCTOOLS/bin/ld" \
+    swiftc -resource-dir "$(darwin_swift_resources)" -ld-path="$DARWIN_CCTOOLS/bin/ld" -Xlinker -adhoc_codesign \
         $(darwin_cpu swift "$@") "$@"
 }
 darwin_clang() {
     local platform=$1; shift
-    clang --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $(darwin_cpu clang "$@") "$@"
+    clang --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wl,-adhoc_codesign -Wno-unused-command-line-argument $(darwin_cpu clang "$@") "$@"
 }
 darwin_clangxx() {
     local platform=$1; shift
-    clang++ --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wno-unused-command-line-argument $(darwin_cpu clang "$@") "$@"
+    clang++ --ld-path="$DARWIN_CCTOOLS/bin/ld" -Wl,-adhoc_codesign -Wno-unused-command-line-argument $(darwin_cpu clang "$@") "$@"
 }
 darwin_find() {
     case $1 in
