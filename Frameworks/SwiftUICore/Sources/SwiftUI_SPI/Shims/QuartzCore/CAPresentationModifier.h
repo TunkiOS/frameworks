@@ -14,7 +14,14 @@
 
 #import <QuartzCore/QuartzCore.h>
 
+// A QuartzCore whose own headers declare the classes gives them.
+#if __has_include(<QuartzCore/CAPresentationModifier.h>)
+#import <QuartzCore/CAPresentationModifier.h>
+#endif
+
 SWIFTUI_ASSUME_NONNULL_BEGIN
+
+#if !__has_include(<QuartzCore/CAPresentationModifier.h>)
 
 // MARK: - CAPresentationModifierGroup
 
@@ -116,6 +123,15 @@ SWIFTUI_ASSUME_NONNULL_BEGIN
 - (instancetype)init NS_UNAVAILABLE;
 
 @end
+
+#endif
+
+#if __has_include(<QuartzCore/CAPresentationModifier.h>)
+// The headers name the group's factory method; this is the initializer the Swift here calls.
+@interface CAPresentationModifierGroup (SwiftUI_SPI)
++ (instancetype)swiftUI_groupWithCapacity:(NSUInteger)capacity SWIFTUI_SWIFT_NAME(init(capacity:));
+@end
+#endif
 
 // MARK: - CALayer (PresentationModifiers)
 
