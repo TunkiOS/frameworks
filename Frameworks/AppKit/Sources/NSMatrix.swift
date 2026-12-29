@@ -93,16 +93,18 @@ extension NSMatrix {
         coder.encode(cells, forKey: "NSCells")
         coder.encode(cellSize, forKey: "NSCellSize")
         coder.encode(intercellSpacing, forKey: "NSIntercellSpacing")
-        coder.encodePresent(matrixPrototype, forKey: "NSProtoCell")
-        if matrixPrototype == nil { coder.encode(NSStringFromClass(matrixCellClass), forKey: "NSCellClass") }
+        // QUIRK: a matrix, whose cell is nil, is archived with an NSActionCell marked as one to discard, and with both the prototype and the cell class, whichever it has not written as nothing; observed on macOS 27.0.1.
+        if cell == nil { coder.encode(NSActionCell(), forKey: "NSCell") }
+        coder.encode(true, forKey: "NSCellIsDiscardable")
+        coder.encode(matrixPrototype, forKey: "NSProtoCell")
+        coder.encode(matrixPrototype == nil ? NSStringFromClass(matrixCellClass) : nil, forKey: "NSCellClass")
         coder.encode(matrixBackground, forKey: "NSBackgroundColor")
         coder.encodePresent(matrixCellBackground, forKey: "NSCellBackgroundColor")
         coder.encodePresent(matrixDoubleAction.map(NSStringFromSelector), forKey: "NSDoubleAction")
         coder.encodePresent(selectedCell(), forKey: "NSSelectedCell")
-        if matrixMode != .radioModeMatrix {
-            coder.encode(selectedRow, forKey: "NSSelectedRow")
-            coder.encode(selectedColumn, forKey: "NSSelectedCol")
-        }
+        // QUIRK: in every mode the selected row and column are each written only when not 0, so -1 for no selection is; observed on macOS 27.0.1.
+        if selectedRow != 0 { coder.encode(selectedRow, forKey: "NSSelectedRow") }
+        if selectedColumn != 0 { coder.encode(selectedColumn, forKey: "NSSelectedCol") }
     }
 
     /// A matrix's cells are its grid's: it keeps no cell of its own, and new cells are of its class's cell class.
@@ -251,14 +253,15 @@ extension NSMatrix {
 
     /// Removes a row. Removing the selected cell selects anew.
     /// QUIRK: removing the row or column of a radio matrix's selected cell turns on its first cell; observed on macOS 27.0.1, pinned by MatrixTests.
+    /// QUIRK: in the other modes it leaves nothing selected, though other cells are on; observed on macOS 27.0.1 with removeRow: and removeColumn: in each mode.
     @objc(removeRow:) func removeRow(_ row: Int) {
-        if matrixStore.grid.removeRow(row) { selectInitially() }
+        if matrixStore.grid.removeRow(row), matrixMode == .radioModeMatrix { selectInitially() }
         cellsChanged()
     }
 
     /// Removes a column. Removing the selected cell selects anew.
     @objc(removeColumn:) func removeColumn(_ col: Int) {
-        if matrixStore.grid.removeColumn(col) { selectInitially() }
+        if matrixStore.grid.removeColumn(col), matrixMode == .radioModeMatrix { selectInitially() }
         cellsChanged()
     }
 
@@ -470,7 +473,11 @@ extension NSMatrix {
     /// A list matrix's highlighted or on cells; otherwise the selected cell alone.
     /// QUIRK: in radio, highlight and track mode selectedCells holds the selected cell only, even with other cells on; observed on macOS 27.0.1, pinned by MatrixTests.
     @objc var selectedCells: [NSCell] {
-        if matrixMode == .listModeMatrix { return matrixStore.grid.cells.filter { $0.isHighlighted || $0.state != .off } }
+        // QUIRK: a list matrix counts its selected cell even when that cell is off and not highlighted, as one put in the selected place is; observed on macOS 27.0.1 with putCell:atRow:column:.
+        if matrixMode == .listModeMatrix {
+            let selected = selectedCell()
+            return matrixStore.grid.cells.filter { $0.isHighlighted || $0.state != .off || $0 === selected }
+        }
         return selectedCell().map { [$0] } ?? []
     }
     /// The selected row.
