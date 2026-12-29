@@ -10,6 +10,7 @@
 extern "C" {
 #endif
 
+__attribute__((swift_private))
 API_AVAILABLE(ios(27.0), macos(27.0), tvos(27.0), watchos(27.0), visionos(27.0))
 @protocol AVPlayerItemSampleBufferOutputDelegate <NSObject>
 @optional
