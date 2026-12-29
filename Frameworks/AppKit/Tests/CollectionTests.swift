@@ -78,8 +78,8 @@ func runCollectionTests() {
     flow.headerReferenceSize = NSSize(width: 0, height: 20)
     flow.footerReferenceSize = NSSize(width: 0, height: 8)
     check(frame(flowing, 0, 0)?.minY == 23 && frame(flowing, 0, 3)?.minY == 68 && frame(flowing, 1, 0)?.minY == 145 && flow.collectionViewContentSize.height == 199, "QUIRK: headers and footers")
-    check(flowing.layoutAttributesForSupplementaryElement(ofKind: NSCollectionElementKindSectionHeader, at: IndexPath(indexes: [1, 0]))?.frame == NSRect(x: 0, y: 122, width: 200, height: 20), "QUIRK: a header spans the width")
-    check(flow.layoutAttributesForSupplementaryView(ofKind: NSCollectionElementKindSectionFooter, at: IndexPath(indexes: [0, 0]))?.frame == NSRect(x: 0, y: 114, width: 200, height: 8), "QUIRK: so does a footer")
+    check(flowing.layoutAttributesForSupplementaryElement(ofKind: NSCollectionView.elementKindSectionHeader, at: IndexPath(indexes: [1, 0]))?.frame == NSRect(x: 0, y: 122, width: 200, height: 20), "QUIRK: a header spans the width")
+    check(flow.layoutAttributesForSupplementaryView(ofKind: NSCollectionView.elementKindSectionFooter, at: IndexPath(indexes: [0, 0]))?.frame == NSRect(x: 0, y: 114, width: 200, height: 8), "QUIRK: so does a footer")
     check(flow.layoutAttributesForElements(in: NSRect(x: 0, y: 0, width: 200, height: 22)).count == 1, "the elements in a rectangle")
     flow.headerReferenceSize = NSSize.zero
     flow.footerReferenceSize = NSSize.zero
