@@ -4,6 +4,9 @@
 # no line here is not in macOS's SDK. Names come from the SDK's .tbd stubs.
 # Two have no stub there: MobileDevice's name is the one macOS 27.0.1's own library
 # has, and MobileWiFi, which macOS has none of, is named as its README says.
+# XCTest and XCUIAutomation are Xcode's, in its platform directory, not macOS's:
+# their names are the ones the libraries of Xcode 27.3 have, which a program
+# finds through its runpaths.
 #
 # <name> <install name>
 AE /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE
@@ -303,6 +306,8 @@ WeatherKit /System/Library/Frameworks/WeatherKit.framework/Versions/A/WeatherKit
 WebKit /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit
 WebKitLegacy /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy
 WidgetKit /System/Library/Frameworks/WidgetKit.framework/Versions/A/WidgetKit
+XCTest @rpath/XCTest.framework/Versions/A/XCTest
+XCUIAutomation @rpath/XCUIAutomation.framework/Versions/A/XCUIAutomation
 _AVKit_SwiftUI /System/Library/Frameworks/_AVKit_SwiftUI.framework/Versions/A/_AVKit_SwiftUI
 _AuthenticationServices_SwiftUI /System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/Versions/A/_AuthenticationServices_SwiftUI
 _CoreData_CloudKit /System/Library/Frameworks/_CoreData_CloudKit.framework/Versions/A/_CoreData_CloudKit
