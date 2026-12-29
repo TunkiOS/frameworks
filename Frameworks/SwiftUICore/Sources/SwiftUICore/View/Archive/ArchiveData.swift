@@ -86,7 +86,7 @@ package class ArchiveWriter {
         #if canImport(Darwin)
         signposter.endInterval(
             "addAttachment", interval,
-            "index=\(index, attributes: "name=index") size=\(size, attributes: "xcode:size-in-bytes, name=size")"
+            "index=\(index) size=\(size)"
         )
         #endif
         return index
@@ -103,7 +103,7 @@ package class ArchiveWriter {
     final func attachmentIndex(for key: AnyHashable, create: () throws -> Int) rethrows -> Int {
         if let index = cache[key] {
             #if canImport(Darwin)
-            signposter.emitEvent("addAttachment.cacheHit", "index=\(index, attributes: "name=index")")
+            signposter.emitEvent("addAttachment.cacheHit", "index=\(index)")
             #endif
             return index
         }
