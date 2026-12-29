@@ -81,10 +81,13 @@ case $target in *-macabi)
             -Xcc -isystem -Xcc "$support/usr/include" -Xcc -iframework -Xcc "$support/System/Library/Frameworks") ;;
 esac
 
-# A module of libSystem's headers (os) has no framework to link.
+# A module of libSystem's headers (os) has no framework to link, and neither has one whose framework is
+# headers alone, with no library or stub (Spatial, in a sysroot that has this repository's headers).
 framework=()
 for dir in "$sdk/System/Library/Frameworks" "$sdk/System/iOSSupport/System/Library/Frameworks"; do
-    [ -d "$dir/$swift_module.framework" ] && framework=(-framework "$swift_module")
+    [ -d "$dir/$swift_module.framework" ] &&
+        { [ -e "$dir/$swift_module.framework/$swift_module.tbd" ] || [ -e "$dir/$swift_module.framework/$swift_module" ]; } &&
+        framework=(-framework "$swift_module")
 done
 
 # A framework with no headers is written in Swift alone: there is no C
