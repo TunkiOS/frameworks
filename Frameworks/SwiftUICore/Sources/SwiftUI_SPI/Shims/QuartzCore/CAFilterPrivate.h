@@ -12,8 +12,14 @@
 #include <RenderBox/RenderBox.h>
 #import <QuartzCore/CoreAnimation.h>
 
+// A QuartzCore whose own headers declare the class gives it.
+#if __has_include(<QuartzCore/CAFilter.h>)
+#import <QuartzCore/CAFilter.h>
+#endif
+
 SWIFTUI_ASSUME_NONNULL_BEGIN
 
+#if !__has_include(<QuartzCore/CAFilter.h>)
 @interface CAFilter : NSObject
 
 @property (nullable, readonly) NSString *type;
@@ -23,6 +29,7 @@ SWIFTUI_ASSUME_NONNULL_BEGIN
 + (instancetype)filterWithType:(NSString *)type;
 
 @end
+#endif
 
 typedef NS_ENUM(uint32_t, CAFilterInputKey) {
     CAFilterInputKeyAlphaValues = 0,
@@ -64,9 +71,19 @@ typedef NS_ENUM(uint32_t, CAFilterType) {
     CAFilterTypeVibrantColorMatrix = 15,
 };
 
+#if __has_include(<QuartzCore/CAFilter.h>)
+// A function's Swift name can't make it a member of another module's class; a category can.
+@interface CAFilter (SwiftUI_SPI)
++ (instancetype)swiftUI_filterWithKey:(CAFilterType)type SWIFTUI_SWIFT_NAME(init(key:));
+- (void)swiftUI_setInput:(id _Nullable)value key:(CAFilterInputKey)key SWIFTUI_SWIFT_NAME(setInput(value:key:));
+@end
+SWIFTUI_EXPORT CAFilter *_CAFilterCreate(CAFilterType type);
+SWIFTUI_EXPORT void _CAFilterSetInput(CAFilter * _Nullable filter, id _Nullable value, CAFilterInputKey key);
+#else
 SWIFTUI_EXPORT CAFilter *_CAFilterCreate(CAFilterType type) SWIFTUI_SWIFT_NAME(CAFilter.init(key:));
 SWIFTUI_EXPORT id _Nullable _CAFilterGetInput(CAFilter *filter, CAFilterInputKey key) SWIFTUI_SWIFT_NAME(CAFilterGetInput(_:key:));
 SWIFTUI_EXPORT void _CAFilterSetInput(CAFilter * _Nullable filter, id _Nullable value, CAFilterInputKey key) SWIFTUI_SWIFT_NAME(CAFilter.setInput(self:value:key:));
+#endif
 SWIFTUI_EXPORT NSMutableArray<CAFilter *> *_CAFilterArrayCreate(void) SWIFTUI_SWIFT_NAME(CAFilterArrayCreate());
 SWIFTUI_EXPORT void _CAFilterArrayAppend(NSMutableArray<CAFilter *> *array, CAFilter *filter) SWIFTUI_SWIFT_NAME(CAFilterArrayAppend(_:_:));
 SWIFTUI_EXPORT id _Nullable _RBBlendModeGetCompositingFilter(RBBlendMode blendMode, bool compositingGroup) SWIFTUI_SWIFT_NAME(RBBlendModeGetCompositingFilter(_:compositingGroup:));
