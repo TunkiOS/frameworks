@@ -7,7 +7,7 @@
 #include <Foundation/NSDictionary.h>
 #include <Foundation/NSString.h>
 
-@class NSError, NSURL;
+@class NSError, NSLocale, NSURL;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -90,6 +90,26 @@ FOUNDATION_EXPORT
 /* Around many edits, so that they are taken together. */
 - (void)beginEditing;
 - (void)endEditing;
+
+@end
+
+/* How a format's arguments are put into it: with their own attributes alone,
+ * and with each marked by the index of the argument it came from. */
+typedef NS_OPTIONS(NSUInteger, NSAttributedStringFormattingOptions) {
+    NSAttributedStringFormattingInsertArgumentAttributesWithoutMerging = 1UL << 0,
+    NSAttributedStringFormattingApplyReplacementIndexAttribute = 1UL << 1
+} NS_REFINED_FOR_SWIFT;
+
+@interface NSAttributedString (NSAttributedStringFormatting)
+
+/* An attributed format with its arguments put in, for a locale. */
+- (instancetype)initWithFormat:(NSAttributedString *)format
+                       options:(NSAttributedStringFormattingOptions)options
+                        locale:(nullable NSLocale *)locale, ... NS_REFINED_FOR_SWIFT;
+- (instancetype)initWithFormat:(NSAttributedString *)format
+                       options:(NSAttributedStringFormattingOptions)options
+                        locale:(nullable NSLocale *)locale
+                     arguments:(va_list)arguments NS_REFINED_FOR_SWIFT;
 
 @end
 
