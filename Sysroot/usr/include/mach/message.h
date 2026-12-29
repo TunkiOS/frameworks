@@ -91,6 +91,16 @@ typedef struct {
 
 #pragma pack(pop)
 
+/* What the kernel puts after a message it delivers: the trailer's kind, and
+ * its size in bytes. */
+typedef unsigned int mach_msg_trailer_type_t;
+typedef unsigned int mach_msg_trailer_size_t;
+
+typedef struct {
+    mach_msg_trailer_type_t msgh_trailer_type;
+    mach_msg_trailer_size_t msgh_trailer_size;
+} mach_msg_trailer_t;
+
 /* mach_msg()'s options, and its results that are not errors in themselves. */
 #define MACH_SEND_MSG 0x00000001
 #define MACH_RCV_MSG 0x00000002
