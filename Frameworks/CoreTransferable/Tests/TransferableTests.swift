@@ -48,3 +48,13 @@ private struct Note: Transferable {
     let export = try #require(both.1.exporting)
     #expect(String(decoding: try await export(Note(text: "a")), as: UTF8.self) == "<p>a</p>")
 }
+
+@available(macOS 15.2, *)
+@Test func contentTypesComeFromTheRepresentations() {
+    #expect(Note.exportedContentTypes() == [.utf8PlainText, .html])
+    #expect(Note.importedContentTypes() == [.utf8PlainText])
+    #expect(Note(text: "a").exportedContentTypes(.ownProcess) == [.utf8PlainText, .html])
+    #expect(Note(text: "a").importedContentTypes() == [.utf8PlainText])
+    #expect(URL.exportedContentTypes() == [.url] && URL.importedContentTypes() == [.url])
+    #expect(TransferRepresentationVisibility.all != .ownProcess)
+}
