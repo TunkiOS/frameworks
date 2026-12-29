@@ -610,6 +610,21 @@ OSStatus CMTagCollectionCreateWithVideoOutputPreset(CFAllocatorRef _Nullable all
 - (void)setActionQueue:(nonnull dispatch_queue_t)actionQueue action:(nonnull void (^)(float))action { Stop(__func__); }
 @end
 
+// Not for macOS in the headers, and exported there all the same: the Swift overlay names both.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunguarded-availability"
+@implementation AVCaptureSynchronizedData
+- (CMTime)timestamp { Stop(__func__); }
+@end
+
+@implementation AVCaptureSynchronizedDataCollection
+- (nullable AVCaptureSynchronizedData *)synchronizedDataForCaptureOutput:(nonnull AVCaptureOutput *)captureOutput { Stop(__func__); }
+- (nullable AVCaptureSynchronizedData *)objectForKeyedSubscript:(nonnull AVCaptureOutput *)key { Stop(__func__); }
+- (NSUInteger)count { Stop(__func__); }
+- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id __unsafe_unretained _Nullable [])buffer count:(NSUInteger)len { Stop(__func__); }
+@end
+#pragma clang diagnostic pop
+
 @implementation AVCaptureSystemExposureBiasSlider
 - (nonnull instancetype)initWithDevice:(nonnull AVCaptureDevice *)device { Stop(__func__); }
 - (nonnull instancetype)initWithDevice:(nonnull AVCaptureDevice *)device action:(nonnull void (^)(float))action { Stop(__func__); }
