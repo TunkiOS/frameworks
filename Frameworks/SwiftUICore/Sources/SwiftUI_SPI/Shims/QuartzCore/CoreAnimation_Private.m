@@ -7,7 +7,16 @@
 #if __has_include(<QuartzCore/CoreAnimation.h>)
 
 #import "../SwiftUIShims.h"
+#import "CAPresentationModifier.h"
 #import <objc/runtime.h>
+
+#if __has_include(<QuartzCore/CAPresentationModifier.h>)
+@implementation CAPresentationModifierGroup (SwiftUI_SPI)
++ (instancetype)swiftUI_groupWithCapacity:(NSUInteger)capacity {
+    return [self groupWithCapacity:capacity];
+}
+@end
+#endif
 
 @implementation NSValue (SwiftUI_SPI)
 + (NSValue *)valueWithCAColorMatrix_openswiftui_safe_wrapper:(CAColorMatrix)t {
