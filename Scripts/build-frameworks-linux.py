@@ -454,9 +454,12 @@ class Build:
             self.write_stub(node.name, node.install_name, symbols, self.reexports(node), node.kind == 'overlay')
             built = os.path.join(ROOT, '.build/overlays', node.name, node.module + '.swiftmodule') if node.kind == 'overlay' else \
                 os.path.join(stage, node.name + '.framework/Modules', node.name + '.swiftmodule', self.triple + '.swiftmodule')
+            # A framework with an InterfaceOnly file is left with its textual interface alone, which is what others import.
+            if not os.path.exists(built) and os.path.exists(built[:-len('.swiftmodule')] + '.swiftinterface'):
+                built = built[:-len('.swiftmodule')] + '.swiftinterface'
             if os.path.exists(built) and self.view(node.module) is node:
                 os.makedirs(module, exist_ok=True)
-                shutil.copyfile(built, os.path.join(module, self.triple + '.swiftmodule'))
+                shutil.copyfile(built, os.path.join(module, self.triple + os.path.splitext(built)[1]))
             if node.packages:
                 with self.sharing:
                     self.share(os.path.join(stage, '.package-modules'))
