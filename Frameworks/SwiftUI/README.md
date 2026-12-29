@@ -179,6 +179,19 @@ with these changes:
   (`Sources/SwiftUI/Accessibility/AccessibilityCoreUserSettings.swift`): no
   library on a Mac exports `_AXSHoverTextEnabled`, and SwiftUI did not load
   there while it referred to it.
+- **This repository's QuartzCore.** Its headers declare `CAFilter`,
+  `CABackdropLayer` and the presentation modifiers, which the SDK's leave
+  out. Where the QuartzCore being built against has those headers, the shims
+  in `SwiftUI_SPI/Shims/QuartzCore` include them and declare no class of
+  their own, and give `CAFilter` its `init(key:)` and `setInput(value:key:)`
+  and `CAPresentationModifierGroup` its `init(capacity:)` in categories: a C
+  function's Swift name can't make it a member of another module's class.
+  Against the SDK they are as they were.
+- **Decimals and signposts.** `AccessibilityValue` makes its numbers with
+  `NSDecimalNumber(decimal:)`, and the signposts of `ArchiveData` and
+  `CodableImage` give their values no attributes: this repository's
+  Foundation does not bridge `Decimal` to `NSNumber` yet, nor does its os
+  overlay take `attributes:` in a signpost's message.
 - **Added files**, in `Sources/SwiftUI/Compat`: the API apps built against
   the SDK use that OpenSwiftUI lacks, or has under other names, including
   AppKit and UIKit hosting, controls, navigation, presentation, scrolling,
