@@ -98,6 +98,9 @@ extension NSView {
         let kept = constraints.filter(\.shouldBeArchived)
         if !kept.isEmpty { coder.encode(kept, forKey: "NSViewConstraints") }
         coder.encodeReference(superview, forKey: "NSSuperview")
+        // QUIRK: every view's archive has the key of its nib's Touch Bar, with nothing under it for a view that has none, and says the view wants an OpenGL surface at the best resolution whatever wantsBestResolutionOpenGLSurface is; observed on macOS 27.0.1.
+        coder.encode(nil as Any?, forKey: "NSNibTouchBar")
+        coder.encode(true, forKey: "NSViewWantsBestResolutionOpenGLSurface")
     }
 }
 
@@ -117,6 +120,8 @@ extension NSControl {
         coder.encode(cell?.baseWritingDirection.rawValue ?? 0, forKey: "NSControlWritingDirection")
         if ignoresMultiClick { coder.encode(true, forKey: "NSIgnoreMultiClick") }
         if allowsExpansionToolTips { coder.encode(true, forKey: "NSControlAllowsExpansionToolTips") }
+        // QUIRK: a control's archive always says whether it follows the layout direction, false for one made in code; observed on macOS 27.0.1.
+        coder.encode(false, forKey: "NSAllowsLogicalLayoutDirection")
     }
 }
 
