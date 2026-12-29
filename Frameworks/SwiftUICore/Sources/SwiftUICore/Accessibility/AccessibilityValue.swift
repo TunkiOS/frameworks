@@ -570,7 +570,7 @@ extension AccessibilityValueStorage {
             from: minValue.decimalValue,
             through: maxValue.decimalValue,
             by: step.decimalValue
-        ).map { $0 as NSNumber }
+        ).map { NSDecimalNumber(decimal: $0) as NSNumber }
     }
 }
 
