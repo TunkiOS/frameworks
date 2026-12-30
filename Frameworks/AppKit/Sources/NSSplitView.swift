@@ -27,7 +27,6 @@ extension NSSplitView {
     }
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
-    @objc override init() { super.init() }
 
     /// The panes: every subview, or the arranged ones.
     @nonobjc final var panes: [NSView] { splitState.arrangesAllSubviews ? subviews : splitState.arranged }
