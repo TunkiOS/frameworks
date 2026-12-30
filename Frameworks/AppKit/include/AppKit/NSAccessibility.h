@@ -50,7 +50,6 @@ extern NSPoint NSAccessibilityPointInView(NSView *parentView, NSPoint point) NS_
 /// answers whether the request was taken.
 extern BOOL NSAccessibilitySetMayContainProtectedContent(BOOL flag) NS_SWIFT_NAME(NSAccessibility.setMayContainProtectedContent(_:));
 
-#ifndef __swift__
 /// The attribute-based accessibility interface of the older releases.
 @interface NSObject (NSAccessibility)
 /// The attributes the object answers.
@@ -97,6 +96,8 @@ extern BOOL NSAccessibilitySetMayContainProtectedContent(BOOL flag) NS_SWIFT_NAM
 /// Makes the object answer this value for the attribute; YES when taken.
 - (BOOL)accessibilitySetOverrideValue:(nullable id)value forAttribute:(NSAccessibilityAttributeName)attribute API_DEPRECATED("Use the NSAccessibility protocol methods instead (see NSAccessibilityProtocols.h)", macos(10.1,10.10));
 @end
+
+#ifndef __swift__
 
 // The members of the NSAccessibility protocol, which these classes answer
 // whether or not the SDK has them adopt it. Swift sees the members through
