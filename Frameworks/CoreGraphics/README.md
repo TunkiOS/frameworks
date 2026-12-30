@@ -158,5 +158,8 @@ functions only stop the program (`Sources/Placeholders.m`):
 - displays and their modes, and events and their sources.
 
 `Scripts/coregraphics-placeholders.py` writes that file again from the headers, the
-SDK's `.tbd` and a built framework. ICC color conversion, more image formats,
+SDK's `.tbd` and a built framework. Seventeen functions that macOS exports and no
+header declares, which SwiftUICore and RenderBox bind, exist only so that those
+load (`Sources/PrivatePlaceholders.c`): nothing states what they take or return,
+and each stops the program. ICC color conversion, more image formats,
 pattern tiling and compatibility with the Swift overlay also remain.
