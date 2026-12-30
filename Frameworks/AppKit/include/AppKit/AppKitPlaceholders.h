@@ -307,31 +307,31 @@ static const NSButtonType NSMomentaryPushButton = NSButtonTypeMomentaryLight;
 
 static const NSButtonType NSMomentaryLight = NSButtonTypeMomentaryPushIn;
 
-static const NSBezelStyle NSRoundedBezelStyle = (NSBezelStyle)NSBezelStylePush;
+static const NSBezelStyle NSRoundedBezelStyle = NSBezelStylePush;
 
-static const NSBezelStyle NSRegularSquareBezelStyle = (NSBezelStyle)NSBezelStyleFlexiblePush;
+static const NSBezelStyle NSRegularSquareBezelStyle = NSBezelStyleFlexiblePush;
 
-static const NSBezelStyle NSDisclosureBezelStyle = (NSBezelStyle)NSBezelStyleDisclosure;
+static const NSBezelStyle NSDisclosureBezelStyle = NSBezelStyleDisclosure;
 
-static const NSBezelStyle NSShadowlessSquareBezelStyle = (NSBezelStyle)NSBezelStyleShadowlessSquare;
+static const NSBezelStyle NSShadowlessSquareBezelStyle = NSBezelStyleShadowlessSquare;
 
-static const NSBezelStyle NSCircularBezelStyle = (NSBezelStyle)NSBezelStyleCircular;
+static const NSBezelStyle NSCircularBezelStyle = NSBezelStyleCircular;
 
-static const NSBezelStyle NSTexturedSquareBezelStyle = (NSBezelStyle)NSBezelStyleTexturedSquare;
+static const NSBezelStyle NSTexturedSquareBezelStyle = NSBezelStyleTexturedSquare;
 
-static const NSBezelStyle NSHelpButtonBezelStyle = (NSBezelStyle)NSBezelStyleHelpButton;
+static const NSBezelStyle NSHelpButtonBezelStyle = NSBezelStyleHelpButton;
 
-static const NSBezelStyle NSSmallSquareBezelStyle = (NSBezelStyle)NSBezelStyleSmallSquare;
+static const NSBezelStyle NSSmallSquareBezelStyle = NSBezelStyleSmallSquare;
 
-static const NSBezelStyle NSTexturedRoundedBezelStyle = (NSBezelStyle)NSBezelStyleToolbar;
+static const NSBezelStyle NSTexturedRoundedBezelStyle = NSBezelStyleToolbar;
 
-static const NSBezelStyle NSRoundRectBezelStyle = (NSBezelStyle)NSBezelStyleAccessoryBarAction;
+static const NSBezelStyle NSRoundRectBezelStyle = NSBezelStyleAccessoryBarAction;
 
-static const NSBezelStyle NSRecessedBezelStyle = (NSBezelStyle)NSBezelStyleAccessoryBar;
+static const NSBezelStyle NSRecessedBezelStyle = NSBezelStyleAccessoryBar;
 
-static const NSBezelStyle NSRoundedDisclosureBezelStyle = (NSBezelStyle)NSBezelStylePushDisclosure;
+static const NSBezelStyle NSRoundedDisclosureBezelStyle = NSBezelStylePushDisclosure;
 
-static const NSBezelStyle NSInlineBezelStyle = (NSBezelStyle)NSBezelStyleBadge;
+static const NSBezelStyle NSInlineBezelStyle = NSBezelStyleBadge;
 
 static const NSBezelStyle NSSmallIconButtonBezelStyle = (NSBezelStyle)2;
 
@@ -4446,15 +4446,6 @@ API_UNAVAILABLE(macCatalyst) @interface NSInputManager : NSObject
 #endif
 
 #if !TARGET_OS_IPHONE
-@protocol NSTextAttachmentLayout<NSObject>
-@required
-- (nullable NSImage *)imageForBounds:(CGRect)bounds attributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer;
-- (CGRect)attachmentBoundsForAttributes:(nonnull NSDictionary<NSAttributedStringKey,id> *)attributes location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer proposedLineFragment:(CGRect)proposedLineFragment position:(CGPoint)position;
-- (nullable NSTextAttachmentViewProvider *)viewProviderForParentView:(nullable NSView *)parentView location:(nonnull id<NSTextLocation>)location textContainer:(nullable NSTextContainer *)textContainer;
-@end
-#endif
-
-#if !TARGET_OS_IPHONE
 @protocol NSTextAttachmentContainer<NSObject>
 @required
 - (nullable NSImage *)imageForBounds:(CGRect)imageBounds textContainer:(nullable NSTextContainer *)textContainer characterIndex:(NSUInteger)charIndex;
@@ -5298,7 +5289,7 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 #endif
 
 #if !TARGET_OS_IPHONE
-@interface NSTextAttachment (AppKitMacProtocols) <NSTextAttachmentContainer, NSTextAttachmentLayout>
+@interface NSTextAttachment (AppKitMacProtocols) <NSTextAttachmentContainer>
 @end
 #endif
 
@@ -5329,11 +5320,6 @@ extern NSNotificationName NSTextContentStorageUnsupportedAttributeAddedNotificat
 
 #if !TARGET_OS_IPHONE
 @interface NSTextLayoutManager (AppKitMacProtocols) <NSSecureCoding, NSTextSelectionDataSource>
-@end
-#endif
-
-#if !TARGET_OS_IPHONE
-@interface NSTextTab (AppKitMacProtocols) <NSCoding>
 @end
 #endif
 
