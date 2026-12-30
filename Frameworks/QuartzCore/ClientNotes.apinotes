@@ -9,6 +9,12 @@ Classes:
   - Selector: 'constraintWithAttribute:relativeTo:attribute:offset:'
     MethodKind: Class
     SwiftName: 'init(attribute:relativeTo:attribute:offset:)'
+# Not in the SDK's header: by this name programs would not see a property of their own with the method's name.
+- Name: CALayer
+  Methods:
+  - Selector: 'hasBeenCommitted'
+    MethodKind: Instance
+    SwiftPrivate: true
 - Name: CAMediaTimingFunction
   Methods:
   - Selector: 'functionWithName:'
