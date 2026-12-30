@@ -20,7 +20,9 @@ choice, not Apple's:
   `NewsChannelLogoCollection.url(for:)` is always nil.
 - `NewsArticleView` is a `UIViewControllerRepresentable` whose
   `NewsArticleViewController` shows an empty view. `showArticle(with:)` does
-  nothing.
+  nothing. A build for macOS, which the Linux jobs make, has the controller
+  without `NewsArticleView`: the SwiftUI of macOS has no view for a UIKit
+  view controller.
 
 The framework imports the SDK's UIKit and SwiftUI (`UsesSDKFrameworks`). The
 `PrivateFramework` file gives it its install name in PrivateFrameworks.
