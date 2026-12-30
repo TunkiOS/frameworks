@@ -472,7 +472,10 @@ class Builder:
             tool('swiftc', ['-target', self.triple, '-sdk', self.sdk, '-module-name', name, '-parse-as-library',
                             '-O', '-wmo', '-DSWIFT_PACKAGE', '-package-name', re.sub(r'\W', '_', identity)] + compatibility +
                  flags['swift'] + [f for directory in [self.modules] + self.searched for f in ('-I', directory)] + arguments +
-                 ['-emit-module', '-emit-module-path', os.path.join(self.modules, name + '.swiftmodule'),
+                 ['-emit-module', '-emit-module-path', os.path.join(self.modules, name + '.swiftmodule')] +
+                 # A module built for library evolution has an interface that others can import without its own imports.
+                 (['-emit-module-interface-path', os.path.join(self.modules, name + '.swiftinterface')]
+                  if '-enable-library-evolution' in flags['swift'] else []) + [
                   '-emit-dependencies', '-track-system-dependencies', '-c'] + swift + ['-o', objects[0]])
         if clang:
             own = [] if swift else self.headers(package, name)[0]
