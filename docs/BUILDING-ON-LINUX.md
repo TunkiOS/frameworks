@@ -158,12 +158,13 @@ of the sysroot without UIKit, which the SDK for macOS has none of. Neither is
 built yet. SwiftUICore compiles, and its link waits for functions of
 CoreGraphics, ImageIO, Foundation and the system that no header declares
 (`CGContextGetDelegate`, `CGPathIsPrimitive`, `_dyld_get_active_platform` and
-the like: `summary.txt` and `result.json` list them). SwiftUI does not compile
-against this repository's AppKit: it has no Swift names of the SDK's API notes
-for the constants its placeholders declare (`NSView.noIntrinsicMetric`,
-`NSAccessibility.Role.button`), some of its classes inherit other initializers
-than the SDK's, and its text classes are declared otherwise than the ones
-SwiftUICore's own headers declare. What imports SwiftUI waits for it, and
+the like: `summary.txt` and `result.json` list them). SwiftUI compiles against
+this repository's AppKit, whose view classes have the initializers the SDK's
+have and whose text classes are declared as SwiftUICore's own headers declare
+them, and its link waits for functions and constants of AppKit, QuartzCore,
+CoreVideo and the system (`NSAccessibilityEntryPointValueForAttribute`,
+`NSServicesMenuName`, `CVDisplayLinkSetPaused`, `CAChameleonLayer` and the
+like, listed in the same two files). What imports SwiftUI waits for it, and
 needs a module of SwiftUICore that asks for no module of the package besides.
 Until then they are built on a Mac, by `Scripts/build-swiftui.sh`.
 
