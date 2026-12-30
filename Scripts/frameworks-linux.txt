@@ -309,6 +309,7 @@ QuickLookPrivate
 QuickLookThumbnailing
 QuickLookUI
 QuickLookUIPrivate
+RealityFoundation
 RealityKit
 RelevanceKit
 ReplayKit
@@ -427,6 +428,7 @@ overlay:Photos
 overlay:QuartzCore
 overlay:SafariServices
 overlay:SceneKit
+overlay:Spatial
 overlay:SpriteKit
 overlay:UniformTypeIdentifiers
 overlay:Vision
