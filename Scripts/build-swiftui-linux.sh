@@ -12,7 +12,7 @@
 # The frameworks they link are this repository's, by the sysroot's stubs:
 # AppKit, UIFoundation and DeveloperToolsSupport among them, and the
 # sysroot's libswiftDemangle. Each bundle has its headers, its module map and
-# the Swift module the package's compile left, which is what the frameworks
+# the textual interface of its Swift module, which is what the frameworks
 # over SwiftUI import here.
 #
 # The package is compiled against a view of the sysroot that has no UIKit, as
@@ -21,9 +21,7 @@
 #
 # Not as on a Mac: the bundle has no Versions folder, which the builder that
 # copies it would fill twice; nothing links libAccessibility, which the
-# sysroot has no stub of; the Swift module is the compiler's own, not a
-# textual interface with the package's modules taken out, so what imports it
-# must find those too; and the other library's exports, for the aliases, are
+# sysroot has no stub of; and the other library's exports, for the aliases, are
 # read from its stub in the sysroot. DeveloperToolsSupport and UIFoundation
 # are built by whoever runs this.
 #
@@ -81,7 +79,17 @@ if [ "$step" = compile ]; then
         --scratch "$root/.build/swiftui-linux/packages" --output "$work" ${shared[@]+"${shared[@]}"} >&2
     FRAMEWORK_STEP=headers FRAMEWORK_TARGET=$target Scripts/build-implemented-framework.sh "$name" "$out" >/dev/null
     mkdir -p "$bundle/Modules/$name.swiftmodule"
-    cp "$work/modules/$name.swiftmodule" "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule"
+    # What imports the framework reads its interface, which names none of the package's other modules. An
+    # attribute that names several of the package's availability names, which stand for the same systems, is
+    # printed with each system repeated, and the compiler refuses to read that back.
+    rm -f "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule"
+    python3 -I - "$work/modules/$name.swiftinterface" "$bundle/Modules/$name.swiftmodule/$triple.swiftinterface" <<'PY'
+import re, sys
+def once(match):
+    return "@available(" + ", ".join(dict.fromkeys(match.group(1).split(", "))) + ")"
+text = open(sys.argv[1]).read()
+open(sys.argv[2], "w").write(re.sub(r"@available\(([^()\"]*, \*)\)", once, text))
+PY
     python3 -I - "$work/$name/targets.json" $targets > "$lists/objects.txt" <<'PY'
 import json, sys
 wanted = sys.argv[2:]
