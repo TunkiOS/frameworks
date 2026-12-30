@@ -162,3 +162,14 @@ Classes:
   - Selector: 'wrappingLabelWithString:'
     MethodKind: Class
     SwiftName: 'init(wrappingLabelWithString:)'
+Enumerators:
+- Name: NSChangeBackgroundCellMask
+  SwiftName: changeBackgroundCellMask
+- Name: NSChangeGrayCellMask
+  SwiftName: changeGrayCellMask
+- Name: NSContentsCellMask
+  SwiftName: contentsCellMask
+- Name: NSNoCellMask
+  SwiftName: noCellMask
+- Name: NSPushInCellMask
+  SwiftName: pushInCellMask
