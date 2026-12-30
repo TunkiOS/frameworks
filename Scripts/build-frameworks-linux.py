@@ -80,6 +80,8 @@ class Node:
         self.sources = [f for f in files(os.path.join(directory, 'Sources')) if f.endswith(('.swift', '.m', '.c'))]
         self.swift = [f for f in self.sources if f.endswith('.swift')]
         self.packages = self.has('PackageBuild')
+        # Its Swift is no module for others. Here a framework with an OverlayOverSysroot file exports its Swift API.
+        self.hidden = self.has('HidesSwiftSymbols') and not self.has('OverlayOverSysroot')
         self.hard, self.soft, self.key = set(), set(), None
         self.digest = hashlib.sha256()
         self.libraries = [line.split() for line in self.text('SystemLibraries').splitlines() if line.strip()]
@@ -150,7 +152,7 @@ class Build:
         if overlay and overlay.module == module:
             return overlay
         node = self.nodes.get(module)
-        if node and node.swift and not node.has('HidesSwiftSymbols') and module not in BASE:
+        if node and node.swift and not node.hidden and module not in BASE:
             return node
         return None
 
@@ -194,7 +196,7 @@ class Build:
             # A framework named in Dependencies is seen with its own Swift module, which has what only its parts share,
             # where others see its overlay.
             node.own = {n for n in node.lines('Dependencies') if n in self.nodes and self.nodes[n].swift
-                        and not self.nodes[n].has('HidesSwiftSymbols') and self.view(n) not in (None, self.nodes[n])}
+                        and not self.nodes[n].hidden and self.view(n) not in (None, self.nodes[n])}
             node.hard |= node.own
             node.links = {m for m in imports | includes | {node.module} if m in self.nodes}
             # What the packages of one are over may read any of the headers.

@@ -1,0 +1,1 @@
+The Swift API in Sources/Overlay is compiled over this framework's headers, which the SDK's ImageIO overlay keeps a Mac's build from doing.

@@ -377,6 +377,7 @@ UserNotificationsPrivate
 UserNotificationsUI
 VideoDecodeAcceleration
 VideoSubscriberAccount
+VideoToolbox
 VideoToolboxPrivate
 Virtualization
 Vision
@@ -397,6 +398,7 @@ _ScreenCaptureKit_SwiftUI
 iPod
 iPodPrivate
 iTunesLibrary
+overlay:AVFoundation
 overlay:Accelerate
 overlay:CallKit
 overlay:CloudKit

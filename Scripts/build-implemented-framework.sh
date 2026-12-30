@@ -33,6 +33,10 @@
 #   A framework whose Swift doesn't use its own headers says so with a
 #   SwiftWithoutHeaders file beside its Sources: they aren't imported, which
 #   Swift can't do where an overlay of the SDK imports the framework again.
+#   A framework whose Swift API, in Sources/Overlay, is over its own headers all the same says so with an
+#   OverlayOverSysroot file beside its Sources. Over this repository's sysroot, which has no overlay that imports the
+#   framework again, the two files above count for nothing: the Swift imports the headers and its symbols are
+#   exported. Over a Mac's SDK they hold, and Sources/Overlay is left out.
 #   A framework with an InterfaceOnly file beside its Sources is left without its binary Swift module, so that programs
 #   import its textual interface, as they do the SDK's. The binary one also has the Swift that implements the headers'
 #   classes, and with it Swift does not let a program's subclass inherit the headers' convenience initializers.
@@ -362,8 +366,13 @@ if [ -f "$src/UsesPlatform" ] && [ "$step" != headers ]; then
     flags+=(-I "$tkp")
     platform_include=$tkp
 fi
+# The Swift API of a framework with an OverlayOverSysroot file is built over the sysroot alone (see above).
+hides=$src/HidesSwiftSymbols without_headers=$src/SwiftWithoutHeaders overlay=yes
+if [ -f "$src/OverlayOverSysroot" ]; then
+    if [ "$(uname)" = Darwin ]; then overlay=; else hides= without_headers=; fi
+fi
 # Only the Objective-C and C interface is exported.
-[ ! -f "$src/HidesSwiftSymbols" ] || flags+=(-Xlinker -unexported_symbol -Xlinker '_$s*' -Xlinker -unexported_symbol -Xlinker '_symbolic _$s*')
+[ ! -f "$hides" ] || flags+=(-Xlinker -unexported_symbol -Xlinker '_$s*' -Xlinker -unexported_symbol -Xlinker '_symbolic _$s*')
 # The SDK's modules that it can import only from a changed copy of their interface (see above). The SDK's
 # interfaces are arm64e's for arm64, but for the simulator's. The steps build over this repository's
 # modules alone.
@@ -405,11 +414,13 @@ $(sed -n -e "/^    explicit module /,/^    }/{" -e "s|\"$name/|\"|" -e p -e "}" 
 }
 MAP
 fi
-[ ! -f "$src/SwiftWithoutHeaders" ] || underlying=()
+[ ! -f "$without_headers" ] || underlying=()
 [ ! -d "$src/InternalHeaders" ] || flags+=(-I "$src/InternalHeaders")
 
 sources=()
-while IFS= read -r file; do sources+=("$file"); done < <(find "$src/Sources" -name '*.swift' 2>/dev/null | sort)
+while IFS= read -r file; do
+    case $overlay:$file in :"$src/Sources/Overlay/"*) ;; *) sources+=("$file") ;; esac
+done < <(find "$src/Sources" -name '*.swift' 2>/dev/null | sort)
 
 if [ "$step" = headers ]; then
     map=$bundle/Modules/module.modulemap
@@ -506,7 +517,7 @@ fi
 [ -z "$variant" ] || [ "$(uname)" != Darwin ] || codesign --force --sign - "$bundle/$name" >&2
 [ "$step" != link ] || [ ! -f "$src/ClientNotes.apinotes" ] || cp "$src/ClientNotes.apinotes" "$bundle/Headers/$name.apinotes"
 # Swift programs use its headers, as they use the original's.
-[ ! -f "$src/HidesSwiftSymbols" ] || rm -rf "$bundle/Modules/$name.swiftmodule"
+[ ! -f "$hides" ] || rm -rf "$bundle/Modules/$name.swiftmodule"
 # Those of a framework with an InterfaceOnly file import its Swift from the interface, as the SDK's.
 [ ! -f "$src/InterfaceOnly" ] || rm -f "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule"
 echo "$bundle"

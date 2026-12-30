@@ -1,3 +1,5 @@
 -autolink-force-load
 -module-link-name
 swiftCoreMedia
+-enable-experimental-feature
+Lifetimes
