@@ -1,0 +1,63 @@
+---
+Name: XCTest
+Classes:
+- Name: XCTest
+  Methods:
+  - Selector: 'setUpWithCompletionHandler:'
+    MethodKind: Instance
+    SwiftName: 'setUp(completion:)'
+  - Selector: 'tearDownWithCompletionHandler:'
+    MethodKind: Instance
+    SwiftName: 'tearDown(completion:)'
+- Name: XCTestCase
+  SwiftObjCMembers: true
+  Methods:
+  - Selector: 'waitForExpectationsWithTimeout:handler:'
+    MethodKind: Instance
+    SwiftName: 'waitForExpectations(timeout:handler:)'
+  - Selector: 'expectationWithDescription:'
+    MethodKind: Instance
+    SwiftName: 'expectation(description:)'
+  - Selector: 'addTeardownBlock:'
+    MethodKind: Instance
+    SwiftPrivate: true
+  - Selector: 'addAsyncTeardownBlock:'
+    MethodKind: Instance
+    SwiftPrivate: true
+- Name: XCTAttachment
+  Methods:
+  - Selector: 'attachmentWithContentsOfFileAtURL:'
+    MethodKind: Class
+    SwiftName: 'init(contentsOfFile:)'
+  - Selector: 'attachmentWithContentsOfFileAtURL:uniformTypeIdentifier:'
+    MethodKind: Class
+    SwiftName: 'init(contentsOfFile:uniformTypeIdentifier:)'
+  - Selector: 'attachmentWithCompressedContentsOfDirectoryAtURL:'
+    MethodKind: Class
+    SwiftName: 'init(compressedContentsOfDirectory:)'
+- Name: XCTIssue
+  SwiftName: XCTIssueReference
+  SwiftBridge: XCTest.XCTIssue
+- Name: XCTMutableIssue
+  Methods:
+  - Selector: 'addAttachment:'
+    MethodKind: Instance
+    SwiftName: 'add(_:)'
+- Name: XCTSourceCodeFrame
+  Methods:
+  - Selector: 'symbolInfoWithError:'
+    MethodKind: Instance
+    SwiftName: 'symbolInfo()'
+- Name: XCTExpectedFailureOptions
+  SwiftName: XCTExpectedFailure.Options
+Tags:
+- Name: XCTestErrorCode
+  NSErrorDomain: XCTestErrorDomain
+- Name: XCTAttachmentLifetime
+  SwiftName: XCTAttachment.Lifetime
+- Name: XCTImageQuality
+  SwiftName: XCTAttachment.ImageQuality
+- Name: XCTWaiterResult
+  SwiftName: XCTWaiter.Result
+- Name: XCTIssueType
+  SwiftName: XCTIssue.IssueType

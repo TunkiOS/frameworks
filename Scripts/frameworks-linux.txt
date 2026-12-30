@@ -388,6 +388,8 @@ WebKit
 WebKitLegacy
 WebKitLegacyPrivate
 WebKitPrivate
+XCTest
+XCUIAutomation
 _CoreData_CloudKit
 _LocationEssentials
 _LocationEssentialsPrivate
@@ -430,6 +432,7 @@ overlay:Spatial
 overlay:SpriteKit
 overlay:UniformTypeIdentifiers
 overlay:Vision
+overlay:XCTest
 overlay:XPC
 overlay:simd
 vImage

@@ -151,9 +151,11 @@ gives it, from `Sysroot/framework-install-names.txt`: one that is new here and
 in macOS needs a line there.
 
 SwiftUI, SwiftUICore and what imports them are built on a Mac only so far, by
-`Scripts/build-swiftui.sh`; VideoToolbox, QTKit and AVFoundation's overlay wait for the newer
-Swift API of CoreVideo and CoreMedia; and XCTest's overlay needs Xcode's
-XCTest.
+`Scripts/build-swiftui.sh`; VideoToolbox, QTKit and AVFoundation's overlay wait
+for the newer Swift API of CoreVideo and CoreMedia. XCTest's overlay, which a
+Mac builds over Xcode's XCTest, is built here over the headers in
+`Frameworks/XCTest` and `Frameworks/XCUIAutomation`, and linked to placeholders
+of the two.
 
 What is built this way can be checked on a Mac, from the job's artifacts:
 `Scripts/check-sdk-bindings.py <binary>...` says whether each symbol a

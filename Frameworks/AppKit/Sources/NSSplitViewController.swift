@@ -393,7 +393,7 @@ extension NSSplitViewItem {
 @objc @implementation
 extension NSSplitViewController {
     private var items: [NSSplitViewItem] = []
-    private var inlineSidebarMinimum: CGFloat = NSSplitViewControllerAutomaticDimension
+    private var inlineSidebarMinimum: CGFloat = NSSplitViewController.automaticDimension
     private var splitViewObject: NSSplitView?
 
     /// The split view, if it has been made.

@@ -1,0 +1,14 @@
+---
+Name: XCUIAutomation
+Classes:
+- Name: XCUIElement
+  Methods:
+  - Selector: 'waitForExistenceWithTimeout:'
+    MethodKind: Instance
+    SwiftName: 'waitForExistence(timeout:)'
+  - Selector: 'waitForNonExistenceWithTimeout:'
+    MethodKind: Instance
+    SwiftName: 'waitForNonExistence(timeout:)'
+Tags:
+- Name: XCUIKeyModifierFlags
+  SwiftName: XCUIElement.KeyModifierFlags

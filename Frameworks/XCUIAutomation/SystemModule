@@ -1,0 +1,1 @@
+Xcode's XCUIAutomation is a [system] module, so Swift imports NSUInteger from its headers as Int; this one's module map says the same.
