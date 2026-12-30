@@ -24,8 +24,8 @@ which writes `_MapKit_SwiftUI.framework` beside `SwiftUI.framework` and
 installed where the SDK's is
 (`/System/Library/Frameworks/_MapKit_SwiftUI.framework/Versions/A/_MapKit_SwiftUI`
 on macOS, without `Versions/A` on iOS, and under `/System/iOSSupport` for
-Mac Catalyst). The package is what lets it build `ForEach` over map
-content (below). It builds for macOS (x86_64 and arm64), iOS and Mac
+Mac Catalyst). On Linux it is built with the other frameworks, for macOS,
+against SwiftUI's interface (`docs/BUILDING-ON-LINUX.md`). It builds for macOS (x86_64 and arm64), iOS and Mac
 Catalyst; the map view is an `MKMapView` hosted
 through `UIViewRepresentable` or `NSViewRepresentable` as the platform
 needs.
@@ -40,8 +40,8 @@ How it works:
   through the attribute graph; the graph-making requirements exist for
   the ABI.
 - `ForEach` over map content (`init(_:content:)`, `init(_:id:content:)`
-  and the `Range<Int>` form) is made with SwiftUI's package initializer,
-  which takes how each element's ID is made, as SwiftUI's public
+  and the `Range<Int>` form) is made with `ForEach.init(_:idGenerator:content:)`,
+  which takes how each element's ID is made, as SwiftUI's own
   initializers do for views. `ForEach` is `DynamicMapContent`, whose
   `data` is the collection it was made from.
 - Controls are drawn over the map's trailing edge by `mapControls`. The map
