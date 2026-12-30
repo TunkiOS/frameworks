@@ -7,7 +7,7 @@
 public import CoreLocation
 public import MapKit
 public import SwiftUI
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(macOS)
 import UIKit
 #else
 import AppKit
@@ -411,7 +411,7 @@ struct AnchoredLayout: Layout {
 
 // MARK: - The MKMapView
 
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(macOS)
 typealias MapViewRepresentableBase = UIViewRepresentable
 #else
 typealias MapViewRepresentableBase = NSViewRepresentable
