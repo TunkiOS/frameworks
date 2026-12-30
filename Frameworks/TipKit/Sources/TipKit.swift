@@ -5,7 +5,7 @@
 
 public import Foundation
 @_exported public import SwiftUI
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(macOS)
 public import UIKit
 #endif
 
@@ -750,7 +750,7 @@ extension TipKitError {
     public static func ~= (lhs: TipKitError, rhs: any Error) -> Bool { (rhs as? TipKitError) == lhs }
 }
 
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(macOS)
 // MARK: - UIKit
 
 /// A UIKit view for a tip: with no tip ever eligible, it draws nothing and
