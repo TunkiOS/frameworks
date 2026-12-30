@@ -39,7 +39,7 @@ them the C interface, and make Core Graphics' images of their pixels.
 ## What the headers leave out
 
 - Function-like macros for availability (`IMAGEIO_AVAILABLE_…`, `GET_IMAGEIO_AVAIL_…`) and `IIO_BRIDGED_TYPE`.
-- Exports that no public header declares, and any Swift interface.
+- Exports that no public header declares, and any Swift interface. Three that SwiftUICore binds exist as placeholders (`Sources/PrivatePlaceholders.c`): two functions that stop the program, and an option key whose value is its own name, not the system's.
 
 ## Tests
 
