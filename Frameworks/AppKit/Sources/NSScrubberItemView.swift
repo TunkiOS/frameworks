@@ -8,8 +8,6 @@ extension NSScrubberArrangedView {
 
     /// Makes a view with the frame given.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
-    /// Makes a view with an empty frame.
-    @objc override init() { super.init() }
     /// Makes a view from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 
@@ -47,12 +45,6 @@ extension NSScrubberTextItemView {
     /// Makes a view holding a centred, empty text field that fills it.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        setUpField()
-    }
-
-    /// Makes a view with an empty frame.
-    @objc override init() {
-        super.init()
         setUpField()
     }
 
@@ -96,12 +88,6 @@ extension NSScrubberImageItemView {
     /// image to fit.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        setUpImageView()
-    }
-
-    /// Makes a view with an empty frame.
-    @objc override init() {
-        super.init()
         setUpImageView()
     }
 
