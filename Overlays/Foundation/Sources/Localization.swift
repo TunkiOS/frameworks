@@ -143,8 +143,56 @@ extension String {
                 append(.string(string), specifier: "%@")
             }
 
+            /// Interpolates a part of a string as the string it spells.
+            public mutating func appendInterpolation(_ substring: Substring) {
+                append(.string(String(substring)), specifier: "%@")
+            }
+
+            /// Interpolates a value of any other type as its description,
+            /// the text that printing it gives.
+            public mutating func appendInterpolation<T>(_ object: T) {
+                append(.string(String(describing: object)), specifier: "%@")
+            }
+
             public mutating func appendInterpolation<Subject: NSObject>(_ subject: Subject) {
                 append(.object(subject), specifier: "%@")
+            }
+
+            /// The specifier a number of the type is interpolated with when
+            /// none is given: the one that reads its variadic argument.
+            static func specifier(for type: Any.Type) -> String? {
+                switch type {
+                case is Int.Type, is Int64.Type: "%lld"
+                case is Int8.Type, is Int16.Type, is Int32.Type: "%d"
+                case is UInt.Type, is UInt64.Type: "%llu"
+                case is UInt8.Type, is UInt16.Type, is UInt32.Type: "%u"
+                case is Float.Type: "%f"
+                case is Double.Type, is CGFloat.Type: "%lf"
+                default: nil
+                }
+            }
+
+            /// Interpolates a number with the specifier of its type: "%lld"
+            /// or "%llu" for the 64-bit integers, `Int` and `UInt`, "%d" or
+            /// "%u" for the narrower ones, "%f" for `Float`, and "%lf" for
+            /// `Double` and `CGFloat`.
+            public mutating func appendInterpolation<T: _FormatSpecifiable>(_ value: T) {
+                if let specifier = Self.specifier(for: T.self) {
+                    appendInterpolation(value, specifier: specifier)
+                } else if let object = value._arg as? NSObject {
+                    append(.object(object), specifier: "%@")
+                } else {
+                    // QUIRK: a type of the program's own that conforms is
+                    // interpolated with "%@", whatever its argument is: the
+                    // key of "a \(value) b" was "a %@ b" for arguments of
+                    // Int32, Int64, Double and NSString, observed through
+                    // LocalizedStringResource.key on macOS 27.0.1, and pinned
+                    // by Tests/LocalizedInterpolations.swift. Apple's then
+                    // reads a number as an object when it formats the string,
+                    // which stops the program; here the number's description
+                    // is the object.
+                    append(.string(String(describing: value._arg)), specifier: "%@")
+                }
             }
 
             public mutating func appendInterpolation<T: _FormatSpecifiable>(_ value: T, specifier: String) {
