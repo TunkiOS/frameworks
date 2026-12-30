@@ -93,8 +93,12 @@ public struct ForEach<Data, ID, Content> where Data: RandomAccessCollection, ID:
     /// A function to create content on demand using the underlying data.
     public var content: (Data.Element) -> Content
 
-    package enum IDGenerator {
+    /// How the ID of each element is made: read at a key path of the
+    /// element, or taken from the element's offset in the collection.
+    public enum IDGenerator {
+        /// The ID is the value at the key path of each element.
         case keyPath(KeyPath<Data.Element, ID>)
+        /// The ID is each element's offset, for a collection that doesn't change.
         case offset
 
         package var isConstant: Bool {
@@ -118,7 +122,10 @@ public struct ForEach<Data, ID, Content> where Data: RandomAccessCollection, ID:
 
     var obsoleteContentID: Int
 
-    package init(
+    /// Content of any kind made for each element of a collection, given how
+    /// each element's ID is made. The frameworks whose own content `ForEach`
+    /// holds (map content, say) make it with this.
+    public init(
         _ data: Data,
         idGenerator: IDGenerator,
         content: @escaping (Data.Element) -> Content
