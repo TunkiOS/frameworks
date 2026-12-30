@@ -117,3 +117,7 @@ _NSDateFormatterPatternLiteralKey
 _NSDateFormatterPatternStringKey
 __CFCalendarGetUnitsFromDateFormat
 __CFDateFormatterCreateSkeletonFromTemplate
+
+# What SwiftUI's C asks of the system's build variant.
+_os_variant_allows_internal_security_policies
+_os_variant_has_internal_content
