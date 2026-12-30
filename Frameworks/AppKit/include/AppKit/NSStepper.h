@@ -38,8 +38,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a stepper with the range 0 to 59.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes a stepper with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// The lowest value.
 @property double minValue;
