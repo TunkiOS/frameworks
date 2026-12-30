@@ -11,19 +11,21 @@ NS_ASSUME_NONNULL_BEGIN
 /// Its content is an image in the adaptive image glyph format, whose layout
 /// is not published. The class is UIFoundation's, which accepts no content:
 /// making a glyph gives nil, whatever the SDK's nullability says.
-API_UNAVAILABLE(macCatalyst) @interface NSAdaptiveImageGlyph : NSObject <CTAdaptiveImageProviding, NSCopying, NSSecureCoding>
+NS_SWIFT_SENDABLE
+@interface NSAdaptiveImageGlyph : NSObject <NSCopying, NSSecureCoding, CTAdaptiveImageProviding>
 /// Makes a glyph of image content; nil here, as no content can be read.
-- (nonnull instancetype)initWithImageContent:(nonnull NSData *)imageContent API_UNAVAILABLE(macCatalyst);
+- (instancetype)initWithImageContent:(NSData *)imageContent NS_DESIGNATED_INITIALIZER;
 /// Reads a glyph from an archive; nil here, as no content can be read.
-- (nonnull instancetype)initWithCoder:(nonnull NSCoder *)coder API_UNAVAILABLE(macCatalyst);
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
 /// The image data kept.
-@property(readonly) NSData * _Nonnull imageContent API_UNAVAILABLE(macCatalyst);
+@property (readonly) NSData *imageContent;
 /// The identifier the content carries.
-@property(readonly) NSString * _Nonnull contentIdentifier API_UNAVAILABLE(macCatalyst);
+@property (readonly) NSString *contentIdentifier;
 /// The description of the picture the content carries.
-@property(readonly, copy) NSString * _Nonnull contentDescription API_UNAVAILABLE(macCatalyst);
+@property (readonly, copy) NSString *contentDescription;
 /// The type of the content: HEIC.
-@property(readonly, class) UTType * _Nonnull contentType API_UNAVAILABLE(macCatalyst);
+@property (class, readonly) UTType *contentType;
 @end
 
 #endif
