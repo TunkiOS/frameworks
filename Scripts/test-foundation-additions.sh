@@ -3,7 +3,7 @@
 # (Overlays/Foundation/Tests: ObjectiveCMembers, Scanner, FileHandle,
 # StringBridging, AsyncLines, ResourceValues, ObjectiveCClasses, KeyedCoding,
 # Differences, AttributeCoding, MeasurementCoding, DecimalNumbers,
-# AffineTransforms, BookmarkFiles and AsyncLoading), whose expectations were observed with
+# AffineTransforms, BookmarkFiles, AsyncLoading and LocalizedInterpolations), whose expectations were observed with
 # Apple's Foundation, against the build that Scripts/build-foundation.sh wrote
 # for macOS in the directory given, or against the system's Foundation with no
 # directory. The programs are compiled with the build's module, and bind its
@@ -28,7 +28,7 @@ if [ $# -gt 0 ]; then
     options=(-I "$build" "$build/libswiftFoundation.dylib" -Xlinker -flat_namespace)
 fi
 failed=0
-for test in ObjectiveCMembers Scanner FileHandle StringBridging AsyncLines ResourceValues ObjectiveCClasses KeyedCoding Differences AttributeCoding MeasurementCoding DecimalNumbers AffineTransforms BookmarkFiles AsyncLoading; do
+for test in ObjectiveCMembers Scanner FileHandle StringBridging AsyncLines ResourceValues ObjectiveCClasses KeyedCoding Differences AttributeCoding MeasurementCoding DecimalNumbers AffineTransforms BookmarkFiles AsyncLoading LocalizedInterpolations; do
     echo "== $test"
     if [ "$test" = DecimalNumbers ] && [ -n "$build" ] && [ -z "${DARWIN_SYSROOT:-}" ]; then
         echo "not run: Xcode's headers give NSDecimalNumber a Decimal of their own, not the build's"

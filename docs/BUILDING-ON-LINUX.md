@@ -173,10 +173,9 @@ this repository's frameworks, in a `PrivatePlaceholders` file of each: the
 functions stop the program, and the constants hold their own names. Those of
 libSystem and CoreFoundation are in `Sysroot/exports/extra.txt`.
 
-QTKit waits for interpolations of localized strings that the Foundation overlay
-does not have yet. XCTest's overlay, which a Mac builds over Xcode's XCTest, is
-built here over the headers in `Frameworks/XCTest` and
-`Frameworks/XCUIAutomation`, and linked to placeholders of the two.
+XCTest's overlay, which a Mac builds over Xcode's XCTest, is built here over
+the headers in `Frameworks/XCTest` and `Frameworks/XCUIAutomation`, and linked
+to placeholders of the two.
 
 What is built this way can be checked on a Mac, from the job's artifacts:
 `Scripts/check-sdk-bindings.py <binary>...` says whether each symbol a
