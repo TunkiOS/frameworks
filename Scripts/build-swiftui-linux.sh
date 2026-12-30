@@ -81,13 +81,15 @@ if [ "$step" = compile ]; then
     mkdir -p "$bundle/Modules/$name.swiftmodule"
     # What imports the framework reads its interface, which names none of the package's other modules. An
     # attribute that names several of the package's availability names, which stand for the same systems, is
-    # printed with each system repeated, and the compiler refuses to read that back.
+    # printed with each system repeated, and the compiler refuses to read that back. The text types that the
+    # package's sources take from a module of its own headers are AppKit's to whoever imports the framework.
     rm -f "$bundle/Modules/$name.swiftmodule/$triple.swiftmodule"
     python3 -I - "$work/modules/$name.swiftinterface" "$bundle/Modules/$name.swiftmodule/$triple.swiftinterface" <<'PY'
 import re, sys
 def once(match):
     return "@available(" + ", ".join(dict.fromkeys(match.group(1).split(", "))) + ")"
 text = open(sys.argv[1]).read()
+text = re.sub(r"\bUIFoundation_Private\b", "AppKit", text)
 open(sys.argv[2], "w").write(re.sub(r"@available\(([^()\"]*, \*)\)", once, text))
 PY
     python3 -I - "$work/$name/targets.json" $targets > "$lists/objects.txt" <<'PY'
