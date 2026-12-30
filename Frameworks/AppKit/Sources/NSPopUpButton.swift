@@ -10,9 +10,6 @@ extension NSPopUpButton {
     /// Makes a pop-up button with a pop-up cell.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
 
-    /// Makes a pop-up button with an empty frame.
-    @objc override init() { super.init() }
-
     /// Makes a pop-up button from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init(coder: coder) }
 
