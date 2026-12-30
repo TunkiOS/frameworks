@@ -128,13 +128,11 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a slider with the range 0 to 1.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes a slider with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// A slider with a target and an action.
-+ (NSSlider *)sliderWithTarget:(nullable id)target action:(nullable SEL)action NS_SWIFT_NAME(slider(target:action:));
++ (instancetype)sliderWithTarget:(nullable id)target action:(nullable SEL)action NS_SWIFT_NAME(slider(target:action:));
 /// A slider with a value, a range, a target and an action.
-+ (NSSlider *)sliderWithValue:(double)value minValue:(double)minValue maxValue:(double)maxValue target:(nullable id)target action:(nullable SEL)action NS_SWIFT_NAME(slider(value:minValue:maxValue:target:action:));
++ (instancetype)sliderWithValue:(double)value minValue:(double)minValue maxValue:(double)maxValue target:(nullable id)target action:(nullable SEL)action NS_SWIFT_NAME(slider(value:minValue:maxValue:target:action:));
 
 /// The value at the start of the track.
 @property double minValue;
