@@ -154,19 +154,16 @@ SwiftUICore and SwiftUI are one package, in `Frameworks/SwiftUI`, with the
 attribute graph and the renderer in SwiftUICore's library:
 `Scripts/build-swiftui-linux.sh` compiles it with `Scripts/package-linux.py`
 and links the two as `Scripts/build-swiftui.sh` does on a Mac, against a view
-of the sysroot without UIKit, which the SDK for macOS has none of. Neither is
-built yet. SwiftUICore compiles, and its link waits for functions of
-CoreGraphics, ImageIO, Foundation and the system that no header declares
-(`CGContextGetDelegate`, `CGPathIsPrimitive`, `_dyld_get_active_platform` and
-the like: `summary.txt` and `result.json` list them). SwiftUI compiles against
-this repository's AppKit, whose view classes have the initializers the SDK's
-have and whose text classes are declared as SwiftUICore's own headers declare
-them, and its link waits for functions and constants of AppKit, QuartzCore,
-CoreVideo and the system (`NSAccessibilityEntryPointValueForAttribute`,
-`NSServicesMenuName`, `CVDisplayLinkSetPaused`, `CAChameleonLayer` and the
-like, listed in the same two files). What imports SwiftUI waits for it, and
-needs a module of SwiftUICore that asks for no module of the package besides.
-Until then they are built on a Mac, by `Scripts/build-swiftui.sh`.
+of the sysroot without UIKit, which the SDK for macOS has none of. Each
+bundle has the textual interface of its Swift module, which is what the
+frameworks over SwiftUI import: it names none of the package's own modules.
+The functions, constants and the one class that the two bind in the system's
+libraries and no header declares (`CGContextGetDelegate`, `CGPathIsPrimitive`,
+`NSAccessibilityEntryPointValueForAttribute`, `NSServicesMenuName`,
+`CVDisplayLinkSetPaused`, `CAChameleonLayer` and the like) are placeholders in
+this repository's frameworks, in a `PrivatePlaceholders` file of each: the
+functions stop the program, and the constants hold their own names. Those of
+libSystem and CoreFoundation are in `Sysroot/exports/extra.txt`.
 
 VideoToolbox, QTKit and AVFoundation's overlay wait for the newer Swift API of
 CoreVideo and CoreMedia; and XCTest's overlay needs Xcode's XCTest.
