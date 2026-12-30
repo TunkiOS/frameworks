@@ -42,30 +42,42 @@ typedef NS_ENUM(NSUInteger, NSBezelStyle) {
     NSBezelStyleFlexiblePush = 2,
     /// A disclosure triangle.
     NSBezelStyleDisclosure = 5,
-    /// A square bezel without a shadow.
-    NSBezelStyleShadowlessSquare = 6,
     /// A round button for a single glyph.
     NSBezelStyleCircular = 7,
-    /// A square button of a textured look.
-    NSBezelStyleTexturedSquare = 8,
     /// A help button, a circle with a question mark.
     NSBezelStyleHelpButton = 9,
     /// A small square button.
     NSBezelStyleSmallSquare = 10,
-    /// A rounded textured button.
-    NSBezelStyleTexturedRounded = 11,
-    /// A button with rounded ends.
-    NSBezelStyleRoundRect = 12,
-    /// A recessed button.
-    NSBezelStyleRecessed = 13,
-    /// A disclosure button with rounded ends.
-    NSBezelStyleRoundedDisclosure = 14,
-    /// A button that sits inline in text.
-    NSBezelStyleInline = 15,
+    /// A button for a window's toolbar.
+    NSBezelStyleToolbar = 11,
+    /// A button with rounded ends that acts from an accessory bar.
+    NSBezelStyleAccessoryBarAction = 12,
+    /// A button that narrows what an accessory bar shows, such as a scope button.
+    NSBezelStyleAccessoryBar = 13,
+    /// A push button that carries a disclosure triangle.
+    NSBezelStylePushDisclosure = 14,
+    /// A button that sits inline in text or a row, such as a count.
+    NSBezelStyleBadge = 15,
+    /// A button of glass.
+    NSBezelStyleGlass API_AVAILABLE(macos(26.0)) = 16,
+    /// A square bezel without a shadow.
+    NSBezelStyleShadowlessSquare = 6,
+    /// A square button of a textured look.
+    NSBezelStyleTexturedSquare = 8,
     /// An older name for the push style.
-    NSBezelStyleRounded = 1,
+    NSBezelStyleRounded = NSBezelStylePush,
     /// An older name for the flexible push style.
-    NSBezelStyleRegularSquare = 2,
+    NSBezelStyleRegularSquare = NSBezelStyleFlexiblePush,
+    /// An older name for the toolbar style.
+    NSBezelStyleTexturedRounded = NSBezelStyleToolbar,
+    /// An older name for the accessory bar action style.
+    NSBezelStyleRoundRect = NSBezelStyleAccessoryBarAction,
+    /// An older name for the accessory bar style.
+    NSBezelStyleRecessed = NSBezelStyleAccessoryBar,
+    /// An older name for the push disclosure style.
+    NSBezelStyleRoundedDisclosure = NSBezelStylePushDisclosure,
+    /// An older name for the badge style.
+    NSBezelStyleInline = NSBezelStyleBadge,
 } NS_SWIFT_NAME(NSButton.BezelStyle);
 
 /// Where a button's image sits next to its title.
