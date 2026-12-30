@@ -33,6 +33,14 @@ typedef NS_OPTIONS(NSUInteger, NSBitmapFormat) {
     NSBitmapFormatAlphaNonpremultiplied = 1 << 1,
     /// Each sample is a floating-point number.
     NSBitmapFormatFloatingPointSamples = 1 << 2,
+    /// Samples of sixteen bits have their low byte first.
+    NSBitmapFormatSixteenBitLittleEndian = (1 << 8),
+    /// Samples of thirty-two bits have their low byte first.
+    NSBitmapFormatThirtyTwoBitLittleEndian = (1 << 9),
+    /// Samples of sixteen bits have their high byte first.
+    NSBitmapFormatSixteenBitBigEndian = (1 << 10),
+    /// Samples of thirty-two bits have their high byte first.
+    NSBitmapFormatThirtyTwoBitBigEndian = (1 << 11),
 } NS_SWIFT_NAME(NSBitmapImageRep.Format);
 
 /// A picture held as raw pixels in memory, in one buffer or in one buffer per
