@@ -51,6 +51,8 @@ typedef NS_ENUM(NSUInteger, NSControlSize) {
     NSControlSizeMini = 2,
     /// A size larger than regular.
     NSControlSizeLarge = 3,
+    /// The largest size.
+    NSControlSizeExtraLarge API_AVAILABLE(macos(26.0)) = 4,
 } NS_SWIFT_NAME(NSControl.ControlSize);
 
 /// What a cell is drawn on, so that it can pick a legible color.
