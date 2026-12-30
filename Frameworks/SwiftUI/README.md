@@ -166,6 +166,10 @@ with these changes:
 - **ABI.** Protocol descriptors and interposed symbols take SwiftUI's ABI
   name; `SceneBuilder` is a struct; `WindowGroup` has
   `init(id:title:lazyContent:)`, which SwiftUI's inlinable initializers call.
+  `ForEach.init(_:idGenerator:content:)` and `ForEach.IDGenerator` are public,
+  where they were the package's: the SDK's stub of SwiftUICore exports their
+  symbols, and a framework that holds content of its own in a `ForEach`
+  (`_MapKit_SwiftUI`) is then built against SwiftUI's interface alone.
 - **Two libraries.** What lets SwiftUICore be a library under UIKit and
   AppKit: `SwiftUI_SPI/Util/CoreGlue.m` loads SwiftUI by its install name
   rather than searching what is loaded; and `NSTextEncapsulation` is a
