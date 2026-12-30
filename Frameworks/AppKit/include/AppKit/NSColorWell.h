@@ -14,8 +14,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a white, bordered well with the frame.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes a white, bordered well with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// Makes a well of the style, at that style's size.
 + (instancetype)colorWellWithStyle:(NSColorWellStyle)style NS_SWIFT_NAME(colorWell(style:));
