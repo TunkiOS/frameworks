@@ -27,11 +27,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly) BOOL additive;
 /// The group the modifier is in.
 @property (nullable, readonly) CAPresentationModifierGroup *group;
-/// The value last set.
-@property (nullable, readonly) id value;
+/// The value last set. Setting it shows it.
+@property (nullable, strong) id value;
 
-/// Sets the value to show.
-- (void)setValue:(nullable id)value;
 /// Sets the value to show; the velocity is accepted and not used.
 - (void)setValue:(nullable id)value velocity:(nullable id)velocity;
 

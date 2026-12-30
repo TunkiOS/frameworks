@@ -33,7 +33,6 @@ extension NSGridView {
     }
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
-    @objc override init() { super.init() }
 
     @objc var numberOfRows: Int { gridState.rows.count }
     @objc var numberOfColumns: Int { gridState.columns.count }

@@ -30,9 +30,6 @@ extension NSColorWell {
     /// Makes a white, bordered well.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
 
-    /// Makes a white, bordered well with an empty frame.
-    @objc override init() { super.init() }
-
     /// A well of the style, sized to it.
     /// QUIRK: colorWellWithStyle: gives a 48 by 24 frame for the default and minimal styles and 72 by 24 for the expanded one; observed on macOS 27.0.1, pinned by ChoiceTests.
     @objc(colorWellWithStyle:) class func colorWell(style: NSColorWell.Style) -> Self {

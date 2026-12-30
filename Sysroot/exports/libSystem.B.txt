@@ -786,6 +786,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libdyld.dylib global _dlerror
 /usr/lib/system/libdyld.dylib global _dlopen
 /usr/lib/system/libdyld.dylib global _dlsym
+/usr/lib/system/libdyld.dylib global _dyld_get_active_platform
 /usr/lib/system/libdyld.dylib global _dyld_image_path_containing_address
 /usr/lib/system/libdyld.dylib global _environ
 /usr/lib/system/libdyld.dylib global dyld_stub_binder
@@ -862,6 +863,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_c.dylib global ___vsnprintf_chk
 /usr/lib/system/libsystem_c.dylib global ___vsprintf_chk
 /usr/lib/system/libsystem_c.dylib global _abort
+/usr/lib/system/libsystem_c.dylib global _abort_report_np
 /usr/lib/system/libsystem_c.dylib global _abs
 /usr/lib/system/libsystem_c.dylib global _acl_add_flag_np
 /usr/lib/system/libsystem_c.dylib global _acl_add_perm
@@ -1537,6 +1539,8 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_c.dylib global _wscanf
 /usr/lib/system/libsystem_coreservices.dylib global _sysdir_get_next_search_path_enumeration
 /usr/lib/system/libsystem_coreservices.dylib global _sysdir_start_search_path_enumeration
+/usr/lib/system/libsystem_darwin.dylib global _os_variant_allows_internal_security_policies
+/usr/lib/system/libsystem_darwin.dylib global _os_variant_has_internal_content
 /usr/lib/system/libsystem_dnssd.dylib global _DNSServiceAddRecord
 /usr/lib/system/libsystem_dnssd.dylib global _DNSServiceAttributeCreate
 /usr/lib/system/libsystem_dnssd.dylib global _DNSServiceAttributeDeallocate
@@ -1722,6 +1726,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_kernel.dylib global _getxattr
 /usr/lib/system/libsystem_kernel.dylib global _ioctl
 /usr/lib/system/libsystem_kernel.dylib global _issetugid
+/usr/lib/system/libsystem_kernel.dylib global _kdebug_is_enabled
 /usr/lib/system/libsystem_kernel.dylib global _kevent
 /usr/lib/system/libsystem_kernel.dylib global _kevent64
 /usr/lib/system/libsystem_kernel.dylib global _kill
@@ -2448,6 +2453,7 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_pthread.dylib global _pthread_kill
 /usr/lib/system/libsystem_pthread.dylib global _pthread_mach_thread_np
 /usr/lib/system/libsystem_pthread.dylib global _pthread_main_np
+/usr/lib/system/libsystem_pthread.dylib global _pthread_main_thread_np
 /usr/lib/system/libsystem_pthread.dylib global _pthread_mutex_destroy
 /usr/lib/system/libsystem_pthread.dylib global _pthread_mutex_getprioceiling
 /usr/lib/system/libsystem_pthread.dylib global _pthread_mutex_init

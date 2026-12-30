@@ -19,8 +19,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes an empty radio matrix with the frame.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes an empty radio matrix with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a matrix of copies of the prototype cell, at the prototype's size.
 - (instancetype)initWithFrame:(NSRect)frameRect mode:(NSMatrixMode)mode prototype:(NSCell *)cell numberOfRows:(NSInteger)rowsHigh numberOfColumns:(NSInteger)colsWide NS_DESIGNATED_INITIALIZER;
 /// Makes a matrix of new cells of the class (an action cell for nil).

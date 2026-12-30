@@ -44,9 +44,11 @@ packages = importlib.import_module('package-linux')
 # The sysroot's own: built here too, but nothing else is built over the result.
 BASE = {'Combine', 'CoreFoundation', 'Foundation'}
 BASE_OVERLAYS = {'Darwin', 'ObjectiveC', 'CoreFoundation', 'Dispatch', 'os', 'System', 'Foundation'}
-# One package, that Scripts/build-swiftui.sh links into two libraries. It is not built here yet.
-NOT_HERE = dict.fromkeys(('AttributeGraph', 'RenderBox', 'SwiftUICore', 'SwiftUI'),
-                         'built on a Mac only so far, by Scripts/build-swiftui.sh')
+# One package, in Frameworks/SwiftUI, that Scripts/build-swiftui-linux.sh links into two libraries, as
+# Scripts/build-swiftui.sh does on a Mac. Each is listed with the folders whose sources are in its library and
+# are no framework of their own here.
+PACKAGE = {'SwiftUICore': ('AttributeGraph', 'RenderBox'), 'SwiftUI': ()}
+UIKIT = {'UIKit', 'UIKitPrivate'}
 IMPORT = re.compile(r'^[ \t]*(?:(?:@\w+(?:\([^)\n]*\))?|public|internal|private|fileprivate|package)[ \t]+)*'
                     r'import[ \t]+(?:(?:struct|class|enum|protocol|func|var|let|typealias|actor)[ \t]+)?(\w+)', re.M)
 INCLUDE = re.compile(r'^[ \t]*(?:#[ \t]*(?:include|import)[ \t]*<(\w+)/|@import[ \t]+(\w+))', re.M)
@@ -133,8 +135,17 @@ class Build:
             if os.path.isdir(os.path.join(directory, 'include')):
                 self.headers.append(name)
             for each, folder in ((name, directory), (name + 'Private', os.path.join(directory, 'Private'))):
-                if os.path.isdir(os.path.join(folder, 'Sources')):
+                if os.path.isdir(os.path.join(folder, 'Sources')) and not any(each in parts for parts in PACKAGE.values()):
                     self.nodes[each] = Node('framework', each, folder)
+        for name, parts in PACKAGE.items():
+            node = self.nodes[name]
+            others = [f for part in parts for f in files(os.path.join(ROOT, 'Frameworks', part))]
+            node.sources += [f for f in others if f.endswith(('.swift', '.m', '.c'))]
+            for path in others + [os.path.join(ROOT, 'Frameworks/SwiftUI', f) for f in ('Package.swift', 'Package.resolved')]:
+                node.digest.update(os.path.relpath(path, ROOT).encode())
+                if os.path.exists(path):  # SwiftPM writes Package.resolved, which a new checkout has none of
+                    with open(path, 'rb') as f:
+                        node.digest.update(f.read())
         skipped = set()
         for line in read(os.path.join(ROOT, 'Scripts/overlay-skips.txt')).splitlines():
             fields = line.split('#', 1)[0].split()
@@ -193,6 +204,10 @@ class Build:
                     if view and view is not node:
                         node.soft.add(view.id)
             node.soft -= node.hard
+            if node.name in PACKAGE:  # compiled without UIKit, which the SDK has none of for macOS
+                imports -= UIKIT
+                node.hard -= UIKIT
+                node.soft -= UIKIT
             # A framework named in Dependencies is seen with its own Swift module, which has what only its parts share,
             # where others see its overlay.
             node.own = {n for n in node.lines('Dependencies') if n in self.nodes and self.nodes[n].swift
@@ -200,7 +215,7 @@ class Build:
             node.hard |= node.own
             node.links = {m for m in imports | includes | {node.module} if m in self.nodes}
             # What the packages of one are over may read any of the headers.
-            for name in sorted(digests if node.packages else seen):
+            for name in sorted(digests if node.packages or node.name in PACKAGE else seen):
                 node.digest.update(digests.get(name, b''))
         self.untangle()
 
@@ -379,7 +394,7 @@ class Build:
             script = 'Scripts/build-overlay.sh'
             environment['OVERLAY_STEP'] = step
         else:
-            script = 'Scripts/build-implemented-framework.sh'
+            script = 'Scripts/build-swiftui-linux.sh' if node.name in PACKAGE else 'Scripts/build-implemented-framework.sh'
             environment.update(FRAMEWORK_STEP=step, FRAMEWORK_INSTALL_NAME=node.install_name)
             if node.libraries:
                 environment['PKG_CONFIG_PATH'] = self.system_libraries(node)
@@ -432,6 +447,7 @@ class Build:
         started = time.time()
         scripts = ['darwin-toolchain.sh', 'build-overlay.sh' if node.kind == 'overlay' else 'build-implemented-framework.sh']
         scripts += ['package-linux.py', 'fetch-swift-crypto.sh', '../Package.swift', '../Package.resolved'] if node.packages else []
+        scripts += ['build-swiftui-linux.sh', 'package-linux.py', 'swiftui-sources.sh', 'swiftui-aliases.py'] if node.name in PACKAGE else []
         key = hashlib.sha256((self.stamp + self.options.target).encode() + node.digest.digest())
         for script in scripts:
             path = os.path.join(ROOT, 'Scripts', script)
@@ -451,9 +467,6 @@ class Build:
             shutil.rmtree(module, ignore_errors=True)
         if node.name not in BASE:  # until it compiles, nothing can be linked to what it was before
             self.write_stub(node.name, node.install_name, (), self.reexports(node), node.kind == 'overlay')
-        if node.id in NOT_HERE:
-            self.results[node.id] = {'key': node.key, 'compiled': False, 'error': NOT_HERE[node.id], 'seconds': 0}
-            return
         good, stage, log = self.execute(node, 'compile')
         result = {'key': node.key, 'compiled': good}
         if good and node.name not in BASE:

@@ -20,8 +20,6 @@ extension NSTableCellView {
     }
     /// Makes a cell view with the frame.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
-    /// Makes a cell view with an empty frame.
-    @objc override init() { super.init() }
 
     /// The value.
     @objc var objectValue: Any? {

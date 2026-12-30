@@ -33,7 +33,6 @@ extension NSStackView {
     }
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
-    @objc override init() { super.init() }
 
     @objc var orientation: NSUserInterfaceLayoutOrientation {
         get { stackOrientation }

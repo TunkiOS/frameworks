@@ -38,11 +38,6 @@ extension NSScroller {
         isEnabled = false
     }
 
-    @objc override init() {
-        super.init()
-        isEnabled = false
-    }
-
     /// Makes a scroller from an archive; it starts disabled, as a new one does.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)

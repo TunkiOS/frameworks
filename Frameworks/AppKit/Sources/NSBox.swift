@@ -49,14 +49,6 @@ extension NSBox {
         layoutContentForDecoration()
     }
 
-    @objc override init() {
-        super.init()
-        let content = NSView(frame: .zero)
-        content.autoresizingMask = [.width, .height]
-        boxState.contentView = content
-        addSubview(content)
-    }
-
     /// The layout of the title, border and content for the box's size now.
     @nonobjc final var boxLayout: BoxLayout {
         let shows = boxState.boxType != .custom && boxState.boxType != .separator

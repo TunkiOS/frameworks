@@ -37,6 +37,11 @@ FOUNDATION_EXPORT
 
 @end
 
+@interface NSValue (NSDeprecated)
+/* The bytes, however many the value has: the caller's room has to be enough. */
+- (void)getValue:(void *)value;
+@end
+
 /* In Swift every initializer is init(value:), told apart by its type. */
 FOUNDATION_EXPORT NS_SWIFT_SENDABLE
 @interface NSNumber : NSValue

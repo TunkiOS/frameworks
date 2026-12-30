@@ -13,8 +13,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes an outline with no columns.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes an outline with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// The column that is indented and shows the triangles: the one set, or else the first shown column.
 @property (nullable, assign) NSTableColumn *outlineTableColumn;

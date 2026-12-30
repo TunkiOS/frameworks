@@ -1,8 +1,11 @@
+// C includes this too: the classes of Foundation are for Objective-C alone.
+#ifdef __OBJC__
 #import <Foundation/Foundation.h>
+#endif
 #import <CoreGraphics/CoreGraphics.h>
 #import <QuartzCore/CABase.h>
 
-NS_ASSUME_NONNULL_BEGIN
+CF_ASSUME_NONNULL_BEGIN
 
 /// A 4x4 matrix that moves points in three dimensions. A point is a row
 /// vector multiplied on the left, so the translation lives in the fourth
@@ -54,7 +57,7 @@ CG_EXTERN CGAffineTransform CATransform3DGetAffineTransform(CATransform3D t) API
 
 CF_EXTERN_C_END
 
-NS_ASSUME_NONNULL_END
+CF_ASSUME_NONNULL_END
 
 #ifdef __OBJC__
 NS_ASSUME_NONNULL_BEGIN

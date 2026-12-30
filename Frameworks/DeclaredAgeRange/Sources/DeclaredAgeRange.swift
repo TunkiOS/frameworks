@@ -6,7 +6,7 @@
 // library evolution is on and the types are resilient.
 import Foundation
 import SwiftUI
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(macOS)
 import UIKit
 #endif
 #if canImport(AppKit)

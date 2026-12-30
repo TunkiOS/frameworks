@@ -19,12 +19,6 @@ extension NSForm {
         setUp()
     }
 
-    /// Makes an empty form with an empty frame.
-    @objc override init() {
-        super.init()
-        setUp()
-    }
-
     /// A form tracks the mouse in its cells, which have no size until entries come, and puts 3 points between entries.
     /// QUIRK: a new form is in track mode with cells of no size and an intercell spacing of 1 by 3; observed on macOS 27.0.1 with NSForm, pinned by MatrixTests.
     @nonobjc private final func setUp() {

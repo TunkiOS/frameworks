@@ -90,8 +90,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a picker holding the current time.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes a picker with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// The look.
 @property NSDatePickerStyle datePickerStyle;

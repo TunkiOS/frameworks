@@ -72,8 +72,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a discrete capacity indicator with the range 0 to 5.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes an indicator with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// The look of the indicator.
 @property NSLevelIndicatorStyle levelIndicatorStyle;

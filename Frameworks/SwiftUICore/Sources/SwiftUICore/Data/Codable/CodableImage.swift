@@ -168,7 +168,7 @@ package struct CodableCGImage: ProtobufMessage {
     ) throws {
         let state = Signpost.archiving.beginInterval(
             "CodableCGImage.export",
-            "typeIdentifier=\(type.identifier, attributes: "name=typeIdentifier")"
+            "typeIdentifier=\(type.identifier)"
         )
         defer {
             Signpost.archiving.endInterval("CodableCGImage.export", state)

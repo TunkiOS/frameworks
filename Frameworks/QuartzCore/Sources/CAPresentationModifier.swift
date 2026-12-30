@@ -40,11 +40,11 @@ extension CAPresentationModifier {
     /// The group the modifier is in.
     @objc var group: CAPresentationModifierGroup? { groupObject }
 
-    /// The value last set.
-    @objc var value: Any? { modifier?.value }
-
-    /// Sets the value to show.
-    @objc(setValue:) func setValue(_ value: Any?) { modifier?.setValue(value) }
+    /// The value last set. Setting it shows it.
+    @objc var value: Any? {
+        get { modifier?.value }
+        set { _ = modifier?.setValue(newValue) }
+    }
 
     /// Sets the value to show.
     @objc(setValue:velocity:) func setValue(_ value: Any?, velocity: Any?) { modifier?.setValue(value) }

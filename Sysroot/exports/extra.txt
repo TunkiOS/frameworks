@@ -101,3 +101,23 @@ ___NSDictionary0__
 # made with.
 __CFRuntimeCreateInstance
 __CFRuntimeRegisterClass
+
+# What SwiftUICore's C calls and no header here declares: the main thread,
+# the platform a process runs as, whether tracing is on, and stopping with a
+# reason.
+_abort_report_np
+_dyld_get_active_platform
+_kdebug_is_enabled
+_pthread_main_thread_np
+
+# What SwiftUICore's date formatting reads from CoreFoundation: a format's
+# calendar units, a template's skeleton, and the keys of a parsed pattern.
+_NSDateFormatterPatternCharacterKey
+_NSDateFormatterPatternLiteralKey
+_NSDateFormatterPatternStringKey
+__CFCalendarGetUnitsFromDateFormat
+__CFDateFormatterCreateSkeletonFromTemplate
+
+# What SwiftUI's C asks of the system's build variant.
+_os_variant_allows_internal_security_policies
+_os_variant_has_internal_content

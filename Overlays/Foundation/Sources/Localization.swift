@@ -35,7 +35,7 @@ extension UInt32: _FormatSpecifiable { public var _arg: UInt32 { self } }
 @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
 extension UInt64: _FormatSpecifiable { public var _arg: UInt64 { self } }
 @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
-extension Float: _FormatSpecifiable { public var _arg: Double { Double(self) } }
+extension Float: _FormatSpecifiable { public var _arg: Float { self } }
 @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
 extension Double: _FormatSpecifiable { public var _arg: Double { self } }
 @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
@@ -154,6 +154,7 @@ extension String {
                 case let value as UInt64: .uint(value)
                 case let value as UInt32: .uint(UInt64(value))
                 case let value as Double: .double(value)
+                case let value as Float: .double(Double(value))
                 case let value as CGFloat: .double(Double(value))
                 default: .string(String(describing: value))
                 }

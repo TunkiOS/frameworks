@@ -37,11 +37,6 @@ extension NSProgressIndicator {
         super.init(frame: frameRect)
     }
 
-    /// Makes an indicator with an empty frame.
-    @objc override init() {
-        super.init()
-    }
-
     /// An indicator is laid out from the top.
     @objc(flipped) public override var isFlipped: Bool { @objc(isFlipped) get { true } }
 

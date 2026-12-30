@@ -47,17 +47,15 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes an editable field with the frame.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes an editable field with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a field from an archive, with the text field cell it was archived with.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /// A label: not editable or selectable, without a border or background, aligned by the reading direction.
-+ (NSTextField *)labelWithString:(NSString *)stringValue NS_SWIFT_NAME(label(string:));
++ (instancetype)labelWithString:(NSString *)stringValue NS_SWIFT_NAME(label(string:));
 /// A label that wraps, and whose text can be selected.
-+ (NSTextField *)wrappingLabelWithString:(NSString *)stringValue NS_SWIFT_NAME(wrappingLabel(string:));
++ (instancetype)wrappingLabelWithString:(NSString *)stringValue NS_SWIFT_NAME(wrappingLabel(string:));
 /// An editable field holding the string, which sends its action when editing ends.
-+ (NSTextField *)textFieldWithString:(NSString *)stringValue NS_SWIFT_NAME(textField(string:));
++ (instancetype)textFieldWithString:(NSString *)stringValue NS_SWIFT_NAME(textField(string:));
 
 /// Whether the user can edit the text. A field made with a frame is editable.
 @property (getter=isEditable) BOOL editable NS_SWIFT_NAME(isEditable);
@@ -128,7 +126,7 @@ NS_SWIFT_UI_ACTOR
 /// Whether images may be dropped or pasted into the text; kept by the cell.
 @property BOOL importsGraphics;
 /// A label showing the attributed string: not editable, not selectable, no bezel or background, sized to fit.
-+ (NSTextField *)labelWithAttributedString:(NSAttributedString *)attributedStringValue NS_SWIFT_NAME(label(attributedString:));
++ (instancetype)labelWithAttributedString:(NSAttributedString *)attributedStringValue NS_SWIFT_NAME(label(attributedString:));
 /// The shape of the border; automatic to begin with.
 @property NSControlBorderShape borderShape API_AVAILABLE(macos(26.1));
 /// Whether the field's editor offers Writing Tools; yes to begin with.

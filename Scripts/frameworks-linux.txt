@@ -119,6 +119,7 @@ CryptoKit
 CryptoTokenKit
 DVDPlayback
 DataDetection
+DeclaredAgeRange
 DeveloperToolsSupport
 DeviceCheck
 DeviceCheckPrivate
@@ -353,6 +354,8 @@ StickerFoundation
 StickerKit
 StoreKit
 StoreKitPrivate
+SwiftUI
+SwiftUICore
 Symbols
 SyncServices
 SystemConfiguration
@@ -361,6 +364,7 @@ SystemExtensions
 TWAIN
 TabularData
 ThreadNetwork
+TipKit
 ToneKit
 ToneKitPrivate
 ToneLibrary
@@ -389,12 +393,17 @@ WebKit
 WebKitLegacy
 WebKitLegacyPrivate
 WebKitPrivate
+WidgetKit
 XCTest
 XCUIAutomation
+_AVKit_SwiftUI
+_AuthenticationServices_SwiftUI
 _CoreData_CloudKit
 _LocationEssentials
 _LocationEssentialsPrivate
 _ScreenCaptureKit_SwiftUI
+_SpriteKit_SwiftUI
+_StoreKit_SwiftUI
 iPod
 iPodPrivate
 iTunesLibrary

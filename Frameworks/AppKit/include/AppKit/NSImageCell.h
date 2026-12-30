@@ -14,6 +14,12 @@ typedef NS_ENUM(NSUInteger, NSImageScaling) {
     NSImageScaleNone = 2,
     /// Scaled up or down to fit, with its proportions kept.
     NSImageScaleProportionallyUpOrDown = 3,
+    /// An older name for shrinking to fit.
+    NSScaleProportionally API_DEPRECATED("Use NSImageScaleProportionallyDown instead", macos(10.0,10.10)) = 0,
+    /// An older name for stretching on each axis.
+    NSScaleToFit API_DEPRECATED("Use NSImageScaleAxesIndependently instead", macos(10.0,10.10)) = 1,
+    /// An older name for drawing at the picture's own size.
+    NSScaleNone API_DEPRECATED("Use NSImageScaleNone instead", macos(10.0,10.10)) = 2,
 } NS_SWIFT_NAME(NSImageScaling);
 
 /// A cell that shows a picture, scaled and placed inside an optional frame.

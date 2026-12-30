@@ -17,8 +17,6 @@ extension NSTableHeaderView {
     }
     /// Makes a header view with the frame.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
-    /// Makes a header view with an empty frame.
-    @objc override init() { super.init() }
 
     /// No column is dragged.
     @objc var draggedColumn: Int { -1 }

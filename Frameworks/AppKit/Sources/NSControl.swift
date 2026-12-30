@@ -48,12 +48,6 @@ extension NSControl {
         makeOwnCell()
     }
 
-    /// Makes a control with an empty frame and the cell its class makes.
-    @objc override init() {
-        super.init()
-        makeOwnCell()
-    }
-
     private func makeOwnCell() {
         if let kind = type(of: self).cellClass as? NSObject.Type, let made = kind.init() as? NSCell {
             cell = made

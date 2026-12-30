@@ -26,9 +26,6 @@ extension NSImageView {
     /// Makes an image view with an image cell.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
 
-    /// Makes an image view with an empty frame.
-    @objc override init() { super.init() }
-
     /// The image cell, if the cell is one.
     private var imageCell: NSImageCell? { cell as? NSImageCell }
 

@@ -120,6 +120,9 @@ _SYSROOT_MATH_2(pow);
 _SYSROOT_MATH_2(hypot);
 _SYSROOT_MATH_1(sqrt);
 _SYSROOT_MATH_1(cbrt);
+/* Ten to a power: macOS's own, beside the standard's. */
+float __exp10f(float x);
+double __exp10(double x);
 
 /* Error, gamma and Bessel functions. */
 _SYSROOT_MATH_1(erf);

@@ -17,6 +17,12 @@ typedef NS_OPTIONS(NSInteger, NSStringDrawingOptions) {
     NSStringDrawingUsesDeviceMetrics = 1 << 3,
     /// The last line that fits is truncated with an ellipsis when the text does not.
     NSStringDrawingTruncatesLastVisibleLine = 1 << 5,
+    /// Natural alignment follows the text's own base writing direction, not the user's language.
+    NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection API_AVAILABLE(macos(26.0)) = (1 << 9),
+    /// No longer does anything: screen fonts are gone.
+    NSStringDrawingDisableScreenFontSubstitution API_DEPRECATED("", macos(10.0, 10.11)) = (1 << 2),
+    /// No longer does anything: a hint that the text is drawn once.
+    NSStringDrawingOneShot API_DEPRECATED("", macos(10.0, 10.11)) = (1 << 4),
 };
 
 /// Drawing and measuring a string in a font, color and paragraph style given

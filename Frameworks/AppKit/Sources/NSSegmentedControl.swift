@@ -17,8 +17,8 @@ extension NSSegmentedControl {
     private var segmentBorderShape = NSControl.BorderShape.automatic
 
     /// A control with a text segment for each label.
-    @objc(segmentedControlWithLabels:trackingMode:target:action:) class func segmentedControl(labels: [String], trackingMode: NSSegmentedControl.SwitchTracking, target: Any?, action: Selector?) -> NSSegmentedControl {
-        let control = NSSegmentedControl(frame: .zero)
+    @objc(segmentedControlWithLabels:trackingMode:target:action:) class func segmentedControl(labels: [String], trackingMode: NSSegmentedControl.SwitchTracking, target: Any?, action: Selector?) -> Self {
+        let control = (self as NSObject.Type).init() as! Self
         control.segmentCount = labels.count
         for (index, label) in labels.enumerated() { control.setLabel(label, forSegment: index) }
         control.trackingMode = trackingMode
@@ -28,8 +28,8 @@ extension NSSegmentedControl {
     }
 
     /// A control with an image segment for each image.
-    @objc(segmentedControlWithImages:trackingMode:target:action:) class func segmentedControl(images: [NSImage], trackingMode: NSSegmentedControl.SwitchTracking, target: Any?, action: Selector?) -> NSSegmentedControl {
-        let control = NSSegmentedControl(frame: .zero)
+    @objc(segmentedControlWithImages:trackingMode:target:action:) class func segmentedControl(images: [NSImage], trackingMode: NSSegmentedControl.SwitchTracking, target: Any?, action: Selector?) -> Self {
+        let control = (self as NSObject.Type).init() as! Self
         control.segmentCount = images.count
         for (index, image) in images.enumerated() { control.setImage(image, forSegment: index) }
         control.trackingMode = trackingMode

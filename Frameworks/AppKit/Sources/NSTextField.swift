@@ -30,12 +30,6 @@ extension NSTextField {
         setUpField()
     }
 
-    /// Makes an editable field.
-    @objc override init() {
-        super.init()
-        setUpField()
-    }
-
     /// A field made in code is an empty, editable, bezeled box that draws its background. Its cell is made editable, which makes it selectable.
     /// QUIRK: a field made in code holds the empty string, although its cell alone would hold "Field"; observed on macOS 27.0.1, pinned by TextFieldTests.
     private func setUpField() {
@@ -56,31 +50,31 @@ extension NSTextField {
 
     /// A label: it shows text and nothing else, aligned by the reading direction and clipped.
     /// QUIRK: a label's line break mode is clipping (2) and it does not wrap, a wrapping label's is word wrapping and its text can be selected, and a field made with a string aligns naturally, scrolls, and sends its action when editing ends; observed on macOS 27.0.1 through NSTextField's convenience constructors, pinned by TextFieldTests. Their frames are not sized to the text here, as there is no text measuring.
-    @objc(labelWithString:) class func label(string stringValue: String) -> NSTextField {
-        let field = NSTextField(frame: .zero)
+    @objc(labelWithString:) class func label(string stringValue: String) -> Self {
+        let field = (self as NSObject.Type).init() as! Self
         field.makeLabel(stringValue, wrapping: false)
         return field
     }
 
     /// A label showing the attributed string.
-    @objc(labelWithAttributedString:) class func label(attributedString attributedStringValue: NSAttributedString) -> NSTextField {
-        let field = NSTextField(frame: .zero)
+    @objc(labelWithAttributedString:) class func label(attributedString attributedStringValue: NSAttributedString) -> Self {
+        let field = (self as NSObject.Type).init() as! Self
         field.makeLabel(attributedStringValue.string, wrapping: false)
         field.attributedStringValue = attributedStringValue
         return field
     }
 
     /// A label that wraps; its text can be selected.
-    @objc(wrappingLabelWithString:) class func wrappingLabel(string stringValue: String) -> NSTextField {
-        let field = NSTextField(frame: .zero)
+    @objc(wrappingLabelWithString:) class func wrappingLabel(string stringValue: String) -> Self {
+        let field = (self as NSObject.Type).init() as! Self
         field.makeLabel(stringValue, wrapping: true)
         field.fieldCell?.isSelectable = true
         return field
     }
 
     /// An editable field holding the string.
-    @objc(textFieldWithString:) class func textField(string stringValue: String) -> NSTextField {
-        let field = NSTextField(frame: .zero)
+    @objc(textFieldWithString:) class func textField(string stringValue: String) -> Self {
+        let field = (self as NSObject.Type).init() as! Self
         field.stringValue = stringValue
         if let cell = field.fieldCell {
             cell.alignment = .natural

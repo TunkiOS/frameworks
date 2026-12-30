@@ -31,6 +31,19 @@ What the library must keep to:
 - A property whose getter has another name (`isARepeat`) keeps the property's
   selector in the Swift declaration and names the getter's on its `get`, so
   both the property and the getter exist for the runtime.
+- A view's designated initializers are `init(frame:)` and `init(coder:)`, as in
+  the SDK's headers. `init` makes a view through `init(frame:)` with an empty
+  frame, and the controls' class methods (`radioButtonWithTitle:target:action:`
+  and the like) through `init`, so a subclass's own initializer runs and the
+  subclass is what they give (`ViewTests`). AppKit's own Swift subclasses of a
+  view are made with `init(frame:)`.
+- A type that the text headers of another module may declare again (the
+  paragraph style, the tab stop, the text attachment and its layout protocol,
+  the line fragment, the adaptive image glyph, the line break modes and the
+  underline styles) is declared as the SDK's header declares it: the same
+  protocols, members, types and order, and for an enumeration the same
+  enumerators and the same ones given a value. A compiler that sees both
+  declarations takes any difference for an error.
 - Everything is built over the public interfaces of the frameworks below it.
 
 ## Present

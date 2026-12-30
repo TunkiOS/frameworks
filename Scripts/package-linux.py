@@ -9,7 +9,7 @@ for release: Scripts/build-implemented-framework.sh runs it for a framework
 with a PackageBuild file.
 
 usage: package-linux.py MODULE --target TRIPLE --sdk SYSROOT --scratch DIR --output DIR
-                        [--step compile|link] [--package DIR]
+                        [--step compile|link] [--package DIR] [--modules DIR]...
 
 The output directory gets MODULE/lib<MODULE>.dylib and MODULE/Modules, with
 the Swift module of each target; what several modules share is compiled once.
@@ -19,7 +19,8 @@ the compilers list them. "compile" leaves the library's missing symbols to be lo
 "link" links what is compiled already and allows none. With --package, the
 module is one of the package in that directory, and what is compiled is not
 linked: MODULE/targets.json has the objects of each target, in the order of
-their dependencies.
+their dependencies. --modules names a directory of Swift modules that those of
+the sysroot's frameworks need, and the sysroot does not have.
 
 A C library of the machine that a package finds with pkg-config gives its
 headers here. What links to it links the copy Homebrew installs on a Mac,
@@ -284,8 +285,8 @@ class Packages:
 
 
 class Builder:
-    def __init__(self, packages, target, sdk, output):
-        self.packages, self.triple, self.sdk, self.output = packages, target, sdk, output
+    def __init__(self, packages, target, sdk, output, searched=()):
+        self.packages, self.triple, self.sdk, self.output, self.searched = packages, target, sdk, output, list(searched)
         self.modules, self.objects, self.maps = (os.path.join(output, d) for d in ('modules', 'objects', 'maps'))
         for directory in (self.modules, self.objects, self.maps):
             os.makedirs(directory, exist_ok=True)
@@ -384,11 +385,17 @@ class Builder:
             each = self.packages.product(package, value[1] if kind == 'product' else None, value[0])[0][0]
             others.add(self.packages.paths[each])
             products.append('.product(name: "%s", package: "%s")' % (value[0], os.path.basename(self.packages.paths[each])))
+        # With the target's own settings, the language mode among them: its sources are written for those.
+        flags = self.settings(package, target, self.directory(package, target))['swift']
+        mode = flags[flags.index('-swift-version') + 1].split('.')[0]
+        flags = flags[:flags.index('-swift-version')] + flags[flags.index('-swift-version') + 2:]
+        settings = ['.swiftLanguageMode(.v%s)' % mode] + (['.unsafeFlags(%s)' % json.dumps(flags)] if flags else [])
         with open(os.path.join(root, 'Package.swift'), 'w') as f:
             f.write('// swift-tools-version: 6.1\nimport CompilerPluginSupport\nimport PackageDescription\n\n'
                     'let package = Package(name: "%s", platforms: [.macOS(.v13)],\n    dependencies: [%s],\n'
-                    '    targets: [.macro(name: "%s", dependencies: [%s])])\n'
-                    % (name, ', '.join('.package(path: "%s")' % o for o in sorted(others)), name, ', '.join(products)))
+                    '    targets: [.macro(name: "%s", dependencies: [%s], swiftSettings: [%s])])\n'
+                    % (name, ', '.join('.package(path: "%s")' % o for o in sorted(others)), name, ', '.join(products),
+                       ', '.join(settings)))
         flags = ['--package-path', root, '--scratch-path', os.path.join(self.packages.scratch, 'macros', 'build')]
         lock = locked(os.path.join(self.packages.scratch, 'macros', 'lock'))
         environment = {k: v for k, v in self.packages.environment.items() if k != 'CLANG_MODULE_CACHE_PATH'}
@@ -446,7 +453,7 @@ class Builder:
                 self.sources(self.directory(each[0], other), other, ('.swift',))
             files.append(os.path.join(self.modules, each[1] + '.swiftmodule'))
         stamp = hashlib.sha256(json.dumps([
-            self.triple, self.sdk, flags, includes, arguments, linker, self.surroundings(),
+            self.triple, self.sdk, flags, includes, arguments, linker, self.searched, self.surroundings(),
             [(path, contents(path)) for path in files]]).encode()).hexdigest()
         saved = json.load(open(state)) if os.path.exists(state) else {}
         if saved.get('stamp') == stamp and all(map(os.path.exists, saved['objects'])) and unchanged(saved['files']):
@@ -464,8 +471,11 @@ class Builder:
             compatibility = ['-disable-autolinking-runtime-compatibility'] if self.triple.startswith('arm64-') else []
             tool('swiftc', ['-target', self.triple, '-sdk', self.sdk, '-module-name', name, '-parse-as-library',
                             '-O', '-wmo', '-DSWIFT_PACKAGE', '-package-name', re.sub(r'\W', '_', identity)] + compatibility +
-                 flags['swift'] + ['-I', self.modules] + arguments +
-                 ['-emit-module', '-emit-module-path', os.path.join(self.modules, name + '.swiftmodule'),
+                 flags['swift'] + [f for directory in [self.modules] + self.searched for f in ('-I', directory)] + arguments +
+                 ['-emit-module', '-emit-module-path', os.path.join(self.modules, name + '.swiftmodule')] +
+                 # A module built for library evolution has an interface that others can import without its own imports.
+                 (['-emit-module-interface-path', os.path.join(self.modules, name + '.swiftinterface')]
+                  if '-enable-library-evolution' in flags['swift'] else []) + [
                   '-emit-dependencies', '-track-system-dependencies', '-c'] + swift + ['-o', objects[0]])
         if clang:
             own = [] if swift else self.headers(package, name)[0]
@@ -478,8 +488,10 @@ class Builder:
                 level = standard.get('cxxLanguageStandard' if plus else 'cLanguageStandard')
                 # Xcode's compiler takes the system's enumeration macros in C++; others say they are an error.
                 library = ['-Wno-elaborated-enum-base', '-nostdinc++', '-isystem', os.path.join(self.sdk, 'usr/include/c++/v1')] if plus else []
+                # A target's own headers are read as text where its sources include them, not as its module.
                 tool('clangxx' if plus else 'clang',
-                     ['-target', self.triple, '-isysroot', self.sdk, '-O2', '-fblocks', '-DSWIFT_PACKAGE=1', '-w'] +
+                     ['-target', self.triple, '-isysroot', self.sdk, '-O2', '-fblocks', '-DSWIFT_PACKAGE=1', '-w',
+                      '-fmodule-name=' + re.sub(r'\W', '_', name)] +
                      (['-std=' + level] if level and not path.endswith('.S') else []) + library +
                      (['-fobjc-arc'] if path.endswith(('.m', '.mm')) else []) +
                      flags['cxx' if plus else 'c'] + own + includes + ['-MD', '-MF', lists[-1], '-c', path, '-o', objects[-1]])
@@ -520,6 +532,7 @@ def main():
         parser.add_argument('--' + option, required=True)
     parser.add_argument('--step', choices=('', 'compile', 'link'), default='')
     parser.add_argument('--package', default=ROOT)
+    parser.add_argument('--modules', action='append', default=[])
     options = parser.parse_args()
     scratch, output = os.path.abspath(options.scratch), os.path.abspath(options.output)
     os.makedirs(os.path.join(scratch, 'macros'), exist_ok=True)
@@ -528,7 +541,7 @@ def main():
         packages = Packages(scratch, os.path.abspath(options.package))
     if not packages.target('', options.module):
         sys.exit('Package.swift has no target ' + options.module)
-    builder = Builder(packages, options.target, os.path.abspath(options.sdk), output)
+    builder = Builder(packages, options.target, os.path.abspath(options.sdk), output, map(os.path.abspath, options.modules))
     order = [each for each in packages.order('', options.module) if packages.target(*each)['type'] != 'macro']
     parts = [builder.compile(*each) for each in order]
     result = os.path.join(output, options.module)

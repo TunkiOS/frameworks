@@ -17,8 +17,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a control with the frame and no cell.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes a control with an empty frame and no cell.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a control from an archive: the view, its cell, and whether it is enabled.
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 

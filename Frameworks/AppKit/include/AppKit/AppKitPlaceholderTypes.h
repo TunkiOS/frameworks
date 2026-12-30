@@ -355,7 +355,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol NSTableViewDelegate;
 @protocol NSTextAttachmentCell;
 @protocol NSTextAttachmentContainer;
-@protocol NSTextAttachmentLayout;
 @protocol NSTextCheckingClient;
 @protocol NSTextContent;
 @protocol NSTextContentManagerDelegate;
@@ -1078,16 +1077,6 @@ enum __attribute__((swift_name("NSCell.Attribute"))) NSCellAttribute : NSUIntege
  NSCellAllowsMixedState = 16
 };
 
-enum : NSUInteger {
- NSScaleProportionally = 0,
- NSScaleToFit = 1,
- NSScaleNone = 2
-};
-
-enum : NSUInteger {
- NSControlSizeExtraLarge = 4
-};
-
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSCell.HitResult"))) NSCellHitResult : NSUInteger;
 typedef enum NSCellHitResult NSCellHitResult;
 enum __attribute__((swift_name("NSCell.HitResult"))) NSCellHitResult : NSUInteger {
@@ -1499,15 +1488,6 @@ typedef enum NSControlBorderShape NSControlBorderShape;
 enum __attribute__((flag_enum)) __attribute__((enum_extensibility(open))) NSControlEvents : NSUInteger;
 
 typedef enum NSControlEvents NSControlEvents;
-
-enum : NSUInteger {
- NSBezelStyleToolbar = 11,
- NSBezelStyleAccessoryBarAction = 12,
- NSBezelStyleAccessoryBar = 13,
- NSBezelStylePushDisclosure = 14,
- NSBezelStyleBadge = 15,
- NSBezelStyleGlass = 16
-};
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSButton.GradientType"))) NSGradientType : NSUInteger;
 typedef enum NSGradientType NSGradientType;
@@ -2133,13 +2113,6 @@ enum __attribute__((swift_name("NSBitmapImageRep.LoadStatus"))) NSImageRepLoadSt
  NSImageRepLoadStatusInvalidData = -4,
  NSImageRepLoadStatusUnexpectedEOF = -5,
  NSImageRepLoadStatusCompleted = -6
-};
-
-enum : NSUInteger {
- NSBitmapFormatSixteenBitLittleEndian = 256,
- NSBitmapFormatThirtyTwoBitLittleEndian = 512,
- NSBitmapFormatSixteenBitBigEndian = 1024,
- NSBitmapFormatThirtyTwoBitBigEndian = 2048
 };
 
 static const NSAppKitVersion NSAppKitVersionNumberWithContinuousScrollingBrowser = 680.;
@@ -2805,13 +2778,6 @@ enum __attribute__((swift_name("NSTextInsertionIndicator.AutomaticModeOptions"))
  NSTextInsertionIndicatorAutomaticModeOptionsShowWhileTracking = 1 << 1
 };
 
-#if !TARGET_OS_IPHONE
-enum : NSInteger {
- NSUnderlineStylePatternDashDot = 768,
- NSUnderlineStylePatternDashDotDot = 1024
-};
-#endif
-
 enum __attribute__((enum_extensibility(open))) NSWritingDirectionFormatType : NSInteger;
 
 typedef enum NSWritingDirectionFormatType NSWritingDirectionFormatType;
@@ -3232,14 +3198,6 @@ enum __attribute__((swift_name("NSTextSelectionNavigation.LayoutOrientation"))) 
 enum __attribute__((enum_extensibility(open))) NSTextSelectionMode : NSInteger;
 
 typedef enum NSTextSelectionMode NSTextSelectionMode;
-
-#if !TARGET_OS_IPHONE
-enum : NSInteger {
- NSStringDrawingOptionsResolvesNaturalAlignmentWithBaseWritingDirection = 512,
- NSStringDrawingDisableScreenFontSubstitution = 4,
- NSStringDrawingOneShot = 16
-};
-#endif
 
 enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSRulerView.Orientation"))) NSRulerOrientation : NSUInteger;
 typedef enum NSRulerOrientation NSRulerOrientation;

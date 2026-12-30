@@ -158,12 +158,25 @@ A second run compiles what changed, what is over that, and what failed before.
 gives it, from `Sysroot/framework-install-names.txt`: one that is new here and
 in macOS needs a line there.
 
-SwiftUI, SwiftUICore and what imports them are built on a Mac only so far, by
-`Scripts/build-swiftui.sh`; QTKit waits for interpolations of localized strings
-that the Foundation overlay does not have yet. XCTest's overlay, which a Mac
-builds over Xcode's XCTest, is built here over the headers in
-`Frameworks/XCTest` and `Frameworks/XCUIAutomation`, and linked to placeholders
-of the two.
+SwiftUICore and SwiftUI are one package, in `Frameworks/SwiftUI`, with the
+attribute graph and the renderer in SwiftUICore's library:
+`Scripts/build-swiftui-linux.sh` compiles it with `Scripts/package-linux.py`
+and links the two as `Scripts/build-swiftui.sh` does on a Mac, against a view
+of the sysroot without UIKit, which the SDK for macOS has none of. Each
+bundle has the textual interface of its Swift module, which is what the
+frameworks over SwiftUI import: it names none of the package's own modules.
+The functions, constants and the one class that the two bind in the system's
+libraries and no header declares (`CGContextGetDelegate`, `CGPathIsPrimitive`,
+`NSAccessibilityEntryPointValueForAttribute`, `NSServicesMenuName`,
+`CVDisplayLinkSetPaused`, `CAChameleonLayer` and the like) are placeholders in
+this repository's frameworks, in a `PrivatePlaceholders` file of each: the
+functions stop the program, and the constants hold their own names. Those of
+libSystem and CoreFoundation are in `Sysroot/exports/extra.txt`.
+
+QTKit waits for interpolations of localized strings that the Foundation overlay
+does not have yet. XCTest's overlay, which a Mac builds over Xcode's XCTest, is
+built here over the headers in `Frameworks/XCTest` and
+`Frameworks/XCUIAutomation`, and linked to placeholders of the two.
 
 What is built this way can be checked on a Mac, from the job's artifacts:
 `Scripts/check-sdk-bindings.py <binary>...` says whether each symbol a

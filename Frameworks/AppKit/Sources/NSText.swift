@@ -45,9 +45,6 @@ extension NSText {
         maximum = NSSize(width: frameRect.width, height: 10_000_000)
     }
 
-    /// A text view with an empty frame.
-    @objc public override convenience init() { self.init(frame: .zero) }
-
     /// Reads a text view from an archive: the view and the defaults.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)

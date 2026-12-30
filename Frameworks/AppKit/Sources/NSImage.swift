@@ -198,7 +198,7 @@ extension NSImage {
 
     /// Draws part of the image into the rectangle, turned over as the context and the image ask.
     @objc(drawInRect:fromRect:operation:fraction:respectFlipped:hints:)
-    func draw(in dstSpacePortionRect: NSRect, from srcSpacePortionRect: NSRect, operation op: NSCompositingOperation, fraction requestedAlpha: CGFloat, respectFlipped respectContextIsFlipped: Bool, hints: [String: Any]?) {
+    func draw(in dstSpacePortionRect: NSRect, from srcSpacePortionRect: NSRect, operation op: NSCompositingOperation, fraction requestedAlpha: CGFloat, respectFlipped respectContextIsFlipped: Bool, hints: [NSImageRep.HintKey: Any]?) {
         guard let context = NSGraphicsContext.current, let rep = bestRepresentation else { return }
         let flip = respectContextIsFlipped ? context.isFlipped != imageFlipped : imageFlipped
         let size = imageSize == .zero ? rep.size : imageSize
@@ -215,7 +215,7 @@ extension NSImage {
 
     /// The CoreGraphics image of the representation with the most pixels.
     @objc(CGImageForProposedRect:context:hints:)
-    func cgImage(forProposedRect proposedDestRect: UnsafeMutablePointer<NSRect>?, context referenceContext: NSGraphicsContext?, hints: [String: Any]?) -> CGImage? {
+    func cgImage(forProposedRect proposedDestRect: UnsafeMutablePointer<NSRect>?, context referenceContext: NSGraphicsContext?, hints: [NSImageRep.HintKey: Any]?) -> CGImage? {
         bestRepresentation?.cgImage(forProposedRect: proposedDestRect, context: referenceContext, hints: hints)
     }
 

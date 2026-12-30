@@ -45,12 +45,6 @@ extension NSTableView {
         setUpTable()
     }
 
-    /// Makes a table with an empty frame.
-    @objc override init() {
-        super.init()
-        setUpTable()
-    }
-
     /// Makes a table from an archive, with the header and corner views of a new one.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)

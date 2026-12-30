@@ -794,6 +794,9 @@ reexport /usr/lib/libobjc.A.dylib
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSCalendarIdentifierPersian
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSCalendarIdentifierRepublicOfChina
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSCurrentLocaleDidChangeNotification
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSDateFormatterPatternCharacterKey
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSDateFormatterPatternLiteralKey
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSDateFormatterPatternStringKey
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSDefaultRunLoopMode
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSGenericException
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSGetSizeAndAlignment
@@ -973,6 +976,8 @@ reexport /usr/lib/libobjc.A.dylib
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSURLVolumeURLForRemountingKey
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSURLVolumeURLKey
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global _NSURLVolumeUUIDStringKey
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global __CFCalendarGetUnitsFromDateFormat
+/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global __CFDateFormatterCreateSkeletonFromTemplate
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global __CFRuntimeCreateInstance
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global __CFRuntimeRegisterClass
 /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation global ___CFConstantStringClassReference

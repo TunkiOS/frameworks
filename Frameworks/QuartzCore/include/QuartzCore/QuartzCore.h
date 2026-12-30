@@ -1,7 +1,11 @@
+// C has the time base and the transforms; the rest is Objective-C's.
+#ifdef __OBJC__
 #import <Foundation/Foundation.h>
+#endif
 #import <QuartzCore/CABase.h>
-#import <QuartzCore/CATransaction.h>
 #import <QuartzCore/CATransform3D.h>
+#ifdef __OBJC__
+#import <QuartzCore/CATransaction.h>
 #import <QuartzCore/CALayer.h>
 #import <QuartzCore/CAMediaTiming.h>
 #import <QuartzCore/CAMediaTimingFunction.h>
@@ -35,3 +39,4 @@
 #import <QuartzCore/CARenderer.h>
 #import <QuartzCore/CARemoteLayerClient.h>
 #import <QuartzCore/CARemoteLayerServer.h>
+#endif

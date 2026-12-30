@@ -20,12 +20,6 @@ extension NSComboBox {
         setUp()
     }
 
-    /// Makes an empty combo box with an empty frame.
-    @objc override init() {
-        super.init()
-        setUp()
-    }
-
     /// A combo box is editable and bezeled.
     @nonobjc private final func setUp() {
         isEditable = true

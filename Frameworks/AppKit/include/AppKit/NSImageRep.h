@@ -2,6 +2,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <AppKit/NSColor.h>
 #import <AppKit/NSGraphicsContext.h>
+#import <AppKit/AppKitPlaceholderTypes.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -39,11 +40,11 @@ NS_SWIFT_UI_ACTOR
 /// Draws the picture to fit the rectangle in the current context.
 - (BOOL)drawInRect:(NSRect)rect;
 /// Draws the part of the picture, in its own point coordinates (the zero rectangle for all of it), into the rectangle, in the compositing operation and opacity. The picture is turned over if the context is flipped and the flag says to respect that. Answers whether it drew.
-- (BOOL)drawInRect:(NSRect)dstSpacePortionRect fromRect:(NSRect)srcSpacePortionRect operation:(NSCompositingOperation)op fraction:(CGFloat)requestedAlpha respectFlipped:(BOOL)respectContextIsFlipped hints:(nullable NSDictionary<NSString *, id> *)hints;
+- (BOOL)drawInRect:(NSRect)dstSpacePortionRect fromRect:(NSRect)srcSpacePortionRect operation:(NSCompositingOperation)op fraction:(CGFloat)requestedAlpha respectFlipped:(BOOL)respectContextIsFlipped hints:(nullable NSDictionary<NSImageHintKey, id> *)hints;
 /// Draws the picture at its own size with its lower left corner at the point.
 - (BOOL)drawAtPoint:(NSPoint)point;
 /// The picture as a CoreGraphics image, or nil if the representation has no pixels it can give. The proposed rectangle and context are not used to choose among resolutions.
-- (nullable CGImageRef)CGImageForProposedRect:(nullable NSRect *)proposedDestRect context:(nullable NSGraphicsContext *)referenceContext hints:(nullable NSDictionary<NSString *, id> *)hints NS_RETURNS_INNER_POINTER NS_SWIFT_NAME(cgImage(forProposedRect:context:hints:));
+- (nullable CGImageRef)CGImageForProposedRect:(nullable NSRect *)proposedDestRect context:(nullable NSGraphicsContext *)referenceContext hints:(nullable NSDictionary<NSImageHintKey, id> *)hints NS_RETURNS_INNER_POINTER NS_SWIFT_NAME(cgImage(forProposedRect:context:hints:));
 
 @end
 

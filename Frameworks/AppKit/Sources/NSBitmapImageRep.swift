@@ -232,7 +232,7 @@ extension NSBitmapImageRep {
     }
 
     /// The image of the pixels.
-    @objc(CGImageForProposedRect:context:hints:) public override func cgImage(forProposedRect proposedDestRect: UnsafeMutablePointer<NSRect>?, context referenceContext: NSGraphicsContext?, hints: [String: Any]?) -> CGImage? { cgImage }
+    @objc(CGImageForProposedRect:context:hints:) public override func cgImage(forProposedRect proposedDestRect: UnsafeMutablePointer<NSRect>?, context referenceContext: NSGraphicsContext?, hints: [NSImageRep.HintKey: Any]?) -> CGImage? { cgImage }
 
     /// The layout options.
     @objc var bitmapFormat: NSBitmapImageRep.Format { bitmapFormatValue }

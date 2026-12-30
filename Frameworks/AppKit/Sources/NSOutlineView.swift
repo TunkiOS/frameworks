@@ -31,12 +31,6 @@ extension NSOutlineView {
         installQueries()
     }
 
-    /// Makes an outline with an empty frame.
-    @objc override init() {
-        super.init()
-        installQueries()
-    }
-
     /// The outline column.
     @objc unowned(unsafe) var outlineTableColumn: NSTableColumn? {
         get { outlineColumnSet ?? visibleColumns.first }

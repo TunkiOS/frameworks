@@ -1,4 +1,7 @@
+// C includes this too: the classes of Foundation are for Objective-C alone.
+#ifdef __OBJC__
 #import <Foundation/Foundation.h>
+#endif
 #import <CoreGraphics/CoreGraphics.h>
 
 // Public Core Animation declaration and attribute macros.
@@ -56,7 +59,7 @@
 #define CA_BOXABLE
 #endif
 
-NS_ASSUME_NONNULL_BEGIN
+CF_ASSUME_NONNULL_BEGIN
 
 /// The time the layers run on, in seconds: the machine's uptime clock,
 /// which counts from start-up and does not run while the machine sleeps.
@@ -87,4 +90,4 @@ CA_EXTERN CAFrameRateRange CAFrameRateRangeMake(float minimum, float maximum, fl
 /// Whether two ranges have the same three rates.
 CA_EXTERN bool CAFrameRateRangeIsEqualToRange(CAFrameRateRange range, CAFrameRateRange other) API_AVAILABLE(macos(12.0), ios(15.0), macCatalyst(15.0));
 
-NS_ASSUME_NONNULL_END
+CF_ASSUME_NONNULL_END

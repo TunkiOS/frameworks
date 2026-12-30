@@ -27,12 +27,6 @@ extension NSButton {
         setUpButton()
     }
 
-    /// Makes a push button with an empty frame.
-    @objc override init() {
-        super.init()
-        setUpButton()
-    }
-
     /// What a new button's cell is given: a title that truncates at its tail, and the tag -1 of a view.
     /// QUIRK: a new NSButton has the tag -1 (a plain control's is 0) and a cell that truncates its title at the tail and does not wrap; observed on macOS 27.0.1, pinned by ControlTests.
     private func setUpButton() {
@@ -53,23 +47,23 @@ extension NSButton {
     // The system's Swift overlay shows these as initializers; here they are plain class methods, as the compiler does not yet generate a class method for an implemented initializer.
 
     /// A push button with a title.
-    @objc(buttonWithTitle:target:action:) class func button(title: String, target: Any?, action: Selector?) -> NSButton {
-        let button = NSButton(frame: .zero)
+    @objc(buttonWithTitle:target:action:) class func button(title: String, target: Any?, action: Selector?) -> Self {
+        let button = (self as NSObject.Type).init() as! Self
         button.configure(title: title, image: nil, target: target, action: action)
         return button
     }
 
     /// A button with an image and no title. The image shows alone.
-    @objc(buttonWithImage:target:action:) class func button(image: NSImage, target: Any?, action: Selector?) -> NSButton {
-        let button = NSButton(frame: .zero)
+    @objc(buttonWithImage:target:action:) class func button(image: NSImage, target: Any?, action: Selector?) -> Self {
+        let button = (self as NSObject.Type).init() as! Self
         button.configure(title: "", image: image, target: target, action: action)
         button.imagePosition = .imageOnly
         return button
     }
 
     /// A button with a title and an image, the image first.
-    @objc(buttonWithTitle:image:target:action:) class func button(title: String, image: NSImage, target: Any?, action: Selector?) -> NSButton {
-        let button = NSButton(frame: .zero)
+    @objc(buttonWithTitle:image:target:action:) class func button(title: String, image: NSImage, target: Any?, action: Selector?) -> Self {
+        let button = (self as NSObject.Type).init() as! Self
         button.configure(title: title, image: image, target: target, action: action)
         button.imagePosition = .imageLeading
         return button
@@ -77,8 +71,8 @@ extension NSButton {
 
     /// A check box.
     /// QUIRK: factory buttons scale an image down to fit (not none, as a plain NSButton does), and check boxes and radio buttons have the regular square bezel; observed on macOS 27.0.1, pinned by ControlTests.
-    @objc(checkboxWithTitle:target:action:) class func checkbox(title: String, target: Any?, action: Selector?) -> NSButton {
-        let button = NSButton(frame: .zero)
+    @objc(checkboxWithTitle:target:action:) class func checkbox(title: String, target: Any?, action: Selector?) -> Self {
+        let button = (self as NSObject.Type).init() as! Self
         button.configure(title: title, image: nil, target: target, action: action)
         button.setButtonType(.switch)
         button.bezelStyle = .regularSquare
@@ -86,8 +80,8 @@ extension NSButton {
     }
 
     /// A radio button.
-    @objc(radioButtonWithTitle:target:action:) class func radioButton(title: String, target: Any?, action: Selector?) -> NSButton {
-        let button = NSButton(frame: .zero)
+    @objc(radioButtonWithTitle:target:action:) class func radioButton(title: String, target: Any?, action: Selector?) -> Self {
+        let button = (self as NSObject.Type).init() as! Self
         button.configure(title: title, image: nil, target: target, action: action)
         button.setButtonType(.radio)
         button.bezelStyle = .regularSquare

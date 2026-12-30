@@ -25,8 +25,6 @@ NS_SWIFT_UI_ACTOR
 
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
-/// A text view with an empty frame.
-- (instancetype)init;
 /// The characters.
 @property (copy) NSString *string;
 /// Replaces the characters of the range.

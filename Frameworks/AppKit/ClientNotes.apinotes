@@ -7,6 +7,11 @@ Classes:
   - Selector: 'accessibilityElementWithRole:frame:label:parent:'
     MethodKind: Class
     SwiftName: 'element(withRole:frame:label:parent:)'
+- Name: NSAppearance
+  Methods:
+  - Selector: 'performAsCurrentDrawingAppearance:'
+    MethodKind: Instance
+    SwiftName: 'performAsCurrentDrawingAppearance(_:)'
 - Name: NSButton
   Methods:
   - Selector: 'buttonWithImage:target:action:'
@@ -162,6 +167,9 @@ Classes:
   - Selector: 'wrappingLabelWithString:'
     MethodKind: Class
     SwiftName: 'init(wrappingLabelWithString:)'
+Typedefs:
+- Name: NSColorName
+  SwiftName: NSColor.Name
 Enumerators:
 - Name: NSChangeBackgroundCellMask
   SwiftName: changeBackgroundCellMask

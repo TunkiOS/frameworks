@@ -38,12 +38,6 @@ extension NSScrubber {
         placer._attach(to: self)
     }
 
-    /// Makes a scrubber with an empty frame.
-    @objc override init() {
-        super.init()
-        placer._attach(to: self)
-    }
-
     /// The layout; a flow layout unless set. A layout given here places
     /// this scrubber's items from then on.
     @objc var scrubberLayout: NSScrubberLayout {

@@ -38,7 +38,6 @@ extension NSRulerView {
     // vertical one keeps none. Observed by reading new rulers on macOS
     // 27.0.1; pinned by ScrollViewTests.
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
-    @objc override init() { super.init() }
     /// Makes a ruler from an archive.
     @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(coder: coder)! }
 

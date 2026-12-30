@@ -120,13 +120,11 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a control with no segments.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes a control with no segments and an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// A control with a text segment for each label.
-+ (NSSegmentedControl *)segmentedControlWithLabels:(NSArray<NSString *> *)labels trackingMode:(NSSegmentSwitchTracking)trackingMode target:(nullable id)target action:(nullable SEL)action NS_SWIFT_NAME(segmentedControl(labels:trackingMode:target:action:));
++ (instancetype)segmentedControlWithLabels:(NSArray<NSString *> *)labels trackingMode:(NSSegmentSwitchTracking)trackingMode target:(nullable id)target action:(nullable SEL)action NS_SWIFT_NAME(segmentedControl(labels:trackingMode:target:action:));
 /// A control with an image segment for each image.
-+ (NSSegmentedControl *)segmentedControlWithImages:(NSArray<NSImage *> *)images trackingMode:(NSSegmentSwitchTracking)trackingMode target:(nullable id)target action:(nullable SEL)action NS_SWIFT_NAME(segmentedControl(images:trackingMode:target:action:));
++ (instancetype)segmentedControlWithImages:(NSArray<NSImage *> *)images trackingMode:(NSSegmentSwitchTracking)trackingMode target:(nullable id)target action:(nullable SEL)action NS_SWIFT_NAME(segmentedControl(images:trackingMode:target:action:));
 
 /// The number of segments.
 @property NSInteger segmentCount;

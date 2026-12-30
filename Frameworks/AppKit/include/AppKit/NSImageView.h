@@ -16,8 +16,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes an image view with the frame and an image cell.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes an image view with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// Makes an image view showing the image, scaled proportionally down, with no frame.
 + (instancetype)imageViewWithImage:(NSImage *)image NS_SWIFT_NAME(imageView(image:));

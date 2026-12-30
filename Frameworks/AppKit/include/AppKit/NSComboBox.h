@@ -12,8 +12,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes an empty combo box with the frame.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes an empty combo box with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// Whether the list has a vertical scroller.
 @property BOOL hasVerticalScroller;

@@ -43,12 +43,6 @@ extension NSMatrix {
         setUp()
     }
 
-    /// Makes an empty radio matrix with an empty frame.
-    @objc override init() {
-        super.init()
-        setUp()
-    }
-
     /// Makes a matrix from an archive: its mode and settings, its cells
     /// row by row, and, in radio mode, the selection its cells' states give.
     /// QUIRK: only a radio matrix comes back with a selection, the first cell that is on or else its first cell, whatever the archive names as selected; every mode keeps its cells' states. A missing NSMatrixFlags means a track matrix, and missing sizes are zero. Observed on macOS 27.0.1 by unarchiving matrices and hand-made archives, pinned by MatrixTests.

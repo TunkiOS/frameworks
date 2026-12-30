@@ -23,6 +23,29 @@ final class RecordingView: NSView {
     override func viewWillDraw() { log.append("willDraw"); super.viewWillDraw() }
 }
 
+/// The frames that views of the classes below were made with, in order.
+private var madeFrames: [String] = []
+final class MadeView: NSView {
+    override init(frame frameRect: NSRect) { madeFrames.append("view \(frameRect)"); super.init(frame: frameRect) }
+    required init?(coder: NSCoder) { nil }
+}
+final class MadeButton: NSButton {
+    override init(frame frameRect: NSRect) { madeFrames.append("button \(frameRect)"); super.init(frame: frameRect) }
+    required init?(coder: NSCoder) { nil }
+}
+final class MadeSlider: NSSlider {
+    override init(frame frameRect: NSRect) { madeFrames.append("slider \(frameRect)"); super.init(frame: frameRect) }
+    required init?(coder: NSCoder) { nil }
+}
+final class MadeField: NSTextField {
+    override init(frame frameRect: NSRect) { madeFrames.append("field \(frameRect)"); super.init(frame: frameRect) }
+    required init?(coder: NSCoder) { nil }
+}
+final class MadeSegments: NSSegmentedControl {
+    override init(frame frameRect: NSRect) { madeFrames.append("segments \(frameRect)"); super.init(frame: frameRect) }
+    required init?(coder: NSCoder) { nil }
+}
+
 private func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 1e-9 }
 private func near(_ a: NSPoint, _ b: NSPoint) -> Bool { near(a.x, b.x) && near(a.y, b.y) }
 private func near(_ a: NSRect, _ b: NSRect) -> Bool { near(a.minX, b.minX) && near(a.minY, b.minY) && near(a.width, b.width) && near(a.height, b.height) }
@@ -35,6 +58,24 @@ func runViewTests() {
     check(plain.tag == -1 && !plain.isFlipped && !plain.isOpaque && !plain.isHidden && plain.alphaValue == 1, "with the default tag, flip, opacity, visibility and alpha")
     check(plain.autoresizingMask.isEmpty && plain.autoresizesSubviews && plain.translatesAutoresizingMaskIntoConstraints, "no mask, subviews resize, mask becomes constraints")
     check(plain.needsLayout && !plain.needsDisplay && !plain.wantsLayer && plain.layer == nil, "needs layout at first, nothing else")
+    // The plain initializer and the controls' class methods make a view through init(frame:) with an
+    // empty frame, so a subclass's own initializer runs, and the class methods give the class asked.
+    // Observed on macOS 27.0.1 with the same subclasses.
+    let empty = "\(NSRect.zero)"
+    madeFrames = []
+    _ = MadeView()
+    check(madeFrames == ["view " + empty], "init goes through init(frame:) with an empty frame")
+    madeFrames = []
+    _ = MadeButton()
+    let radio: NSButton = MadeButton.radioButton(title: "", target: nil, action: nil)
+    let box: NSButton = MadeButton.checkbox(title: "x", target: nil, action: nil)
+    check(madeFrames == Array(repeating: "button " + empty, count: 3) && radio is MadeButton && box is MadeButton, "so does a button, and its class methods make the subclass")
+    madeFrames = []
+    let slider: NSSlider = MadeSlider.slider(target: nil, action: nil)
+    let label: NSTextField = MadeField.wrappingLabel(string: "")
+    let segments: NSSegmentedControl = MadeSegments.segmentedControl(labels: ["a"], trackingMode: .selectOne, target: nil, action: nil)
+    check(madeFrames == ["slider " + empty, "field " + empty, "segments " + empty] && slider is MadeSlider && label is MadeField && segments is MadeSegments,
+          "and the class methods of a slider, a text field and a segmented control")
     let framed = NSView(frame: NSRect(x: 10, y: 20, width: 30, height: 40))
     check(framed.frame == NSRect(x: 10, y: 20, width: 30, height: 40) && framed.bounds == NSRect(x: 0, y: 0, width: 30, height: 40), "initWithFrame sets the frame; the bounds start at the origin")
 

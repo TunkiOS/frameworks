@@ -23,8 +23,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes an indeterminate bar with the range 0 to 100 and the value 0.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes an indicator with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// Whether the indicator shows activity without a value.
 @property (getter=isIndeterminate) BOOL indeterminate;
