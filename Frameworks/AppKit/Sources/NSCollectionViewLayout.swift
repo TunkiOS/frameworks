@@ -61,7 +61,7 @@ extension NSCollectionViewLayoutAttributes {
     /// Attributes for the gap before an item.
     /// QUIRK: gap attributes name the gap indicator as their kind; observed on macOS 27.0.1 through NSCollectionViewLayoutAttributes(forInterItemGapBefore:), pinned by CollectionTests.
     @objc(layoutAttributesForInterItemGapBeforeIndexPath:) class func makeForInterItemGap(before indexPath: IndexPath) -> Self {
-        make(indexPath, kind: NSCollectionElementKindInterItemGapIndicator, category: .interItemGap)
+        make(indexPath, kind: NSCollectionView.elementKindInterItemGapIndicator, category: .interItemGap)
     }
     /// Attributes for a supplementary view.
     /// QUIRK: attributes for a supplementary view keep its kind and stand for a supplementary view; observed on macOS 27.0.1 through NSCollectionViewLayoutAttributes(forSupplementaryViewOfKind:with:), pinned by CollectionTests.
@@ -310,8 +310,8 @@ extension NSCollectionViewLayout {
                 attributes.frame = frame.rect
                 result.append(attributes)
             }
-            let bands: [(String, LayoutRect?)] = [(NSCollectionElementKindSectionHeader, frames.headers.indices.contains(section) ? frames.headers[section] : nil),
-                                                   (NSCollectionElementKindSectionFooter, frames.footers.indices.contains(section) ? frames.footers[section] : nil)]
+            let bands: [(String, LayoutRect?)] = [(NSCollectionView.elementKindSectionHeader, frames.headers.indices.contains(section) ? frames.headers[section] : nil),
+                                                   (NSCollectionView.elementKindSectionFooter, frames.footers.indices.contains(section) ? frames.footers[section] : nil)]
             for (kind, band) in bands {
                 guard let band, rect.map({ $0.intersects(band.rect) }) ?? true else { continue }
                 let attributes = cls.makeForSupplementaryView(ofKind: kind, with: IndexPath(indexes: [section, 0]))

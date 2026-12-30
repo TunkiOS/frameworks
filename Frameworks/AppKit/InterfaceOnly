@@ -1,0 +1,1 @@
+Programs import the Swift interface and not the binary module, which would keep their subclasses of these classes from inheriting convenience initializers.

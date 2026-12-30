@@ -309,6 +309,7 @@ QuickLookPrivate
 QuickLookThumbnailing
 QuickLookUI
 QuickLookUIPrivate
+RealityFoundation
 RealityKit
 RelevanceKit
 ReplayKit
@@ -388,6 +389,8 @@ WebKit
 WebKitLegacy
 WebKitLegacyPrivate
 WebKitPrivate
+XCTest
+XCUIAutomation
 _CoreData_CloudKit
 _LocationEssentials
 _LocationEssentialsPrivate
@@ -427,9 +430,11 @@ overlay:Photos
 overlay:QuartzCore
 overlay:SafariServices
 overlay:SceneKit
+overlay:Spatial
 overlay:SpriteKit
 overlay:UniformTypeIdentifiers
 overlay:Vision
+overlay:XCTest
 overlay:XPC
 overlay:simd
 vImage

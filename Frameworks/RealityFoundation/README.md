@@ -14,6 +14,8 @@ generated output:
   `CustomMaterial.GeometryModifier`, `CustomMaterial.SurfaceShader`) gain the
   protocol members the interface leaves out;
 - `Scene.ancestorSpace` returns an empty value of its opaque type;
+- `IOSurfaceRef` is named without the module the interface gives it, CoreGraphics: this repository's headers declare it
+  in IOSurface;
 - the `ShaderGraph` import and the three members that use its type are left
   out, because that module is an internal part of RealityKit that this build
   cannot import yet.

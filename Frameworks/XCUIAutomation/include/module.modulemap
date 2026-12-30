@@ -1,0 +1,4 @@
+module XCUIAutomation {
+    umbrella header "XCUIAutomation/XCUIAutomation.h"
+    export *
+}

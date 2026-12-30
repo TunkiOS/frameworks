@@ -1,0 +1,5 @@
+module Spatial {
+    umbrella header "Spatial/Spatial.h"
+    export *
+    module * { export * }
+}

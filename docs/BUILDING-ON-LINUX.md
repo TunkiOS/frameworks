@@ -150,10 +150,12 @@ A second run compiles what changed, what is over that, and what failed before.
 gives it, from `Sysroot/framework-install-names.txt`: one that is new here and
 in macOS needs a line there.
 
-SwiftUI, SwiftUICore and what imports them wait for the module Spatial;
-RealityFoundation waits for it too; QTKit for Swift names and overrides that
-AppKit's module does not give it here; and XCTest's overlay needs Xcode's
-XCTest.
+SwiftUI, SwiftUICore and what imports them are built on a Mac only so far, by
+`Scripts/build-swiftui.sh`; QTKit waits for interpolations of localized strings
+that the Foundation overlay does not have yet. XCTest's overlay, which a Mac
+builds over Xcode's XCTest, is built here over the headers in
+`Frameworks/XCTest` and `Frameworks/XCUIAutomation`, and linked to placeholders
+of the two.
 
 What is built this way can be checked on a Mac, from the job's artifacts:
 `Scripts/check-sdk-bindings.py <binary>...` says whether each symbol a
