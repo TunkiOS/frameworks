@@ -25,8 +25,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a pop-up button with the frame.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes a pop-up button with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 /// Makes a pop-up or pull-down button with the frame and an empty menu.
 - (instancetype)initWithFrame:(NSRect)buttonFrame pullsDown:(BOOL)flag;
 
