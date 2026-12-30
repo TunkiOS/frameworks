@@ -71,7 +71,7 @@ extension NSImageRep {
 
     /// Draws its image, or whatever a subclass draws, into the rectangle.
     @objc(drawInRect:fromRect:operation:fraction:respectFlipped:hints:)
-    func draw(in dstSpacePortionRect: NSRect, from srcSpacePortionRect: NSRect, operation op: NSCompositingOperation, fraction requestedAlpha: CGFloat, respectFlipped: Bool, hints: [String: Any]?) -> Bool {
+    func draw(in dstSpacePortionRect: NSRect, from srcSpacePortionRect: NSRect, operation op: NSCompositingOperation, fraction requestedAlpha: CGFloat, respectFlipped: Bool, hints: [NSImageRep.HintKey: Any]?) -> Bool {
         guard let context = NSGraphicsContext.current else { return false }
         if let image = cgImage(forProposedRect: nil, context: context, hints: hints) {
             drawImage(image, imageSize: size, in: dstSpacePortionRect, from: srcSpacePortionRect, operation: op, fraction: requestedAlpha,
@@ -96,7 +96,7 @@ extension NSImageRep {
     }
 
     /// A plain representation has no image.
-    @objc(CGImageForProposedRect:context:hints:) func cgImage(forProposedRect proposedDestRect: UnsafeMutablePointer<NSRect>?, context referenceContext: NSGraphicsContext?, hints: [String: Any]?) -> CGImage? { nil }
+    @objc(CGImageForProposedRect:context:hints:) func cgImage(forProposedRect proposedDestRect: UnsafeMutablePointer<NSRect>?, context referenceContext: NSGraphicsContext?, hints: [NSImageRep.HintKey: Any]?) -> CGImage? { nil }
 }
 
 /// Draws the part of the image, a rectangle in the points of an image that is `imageSize` large, into the destination rectangle. The picture is turned over first when `flipped` is set.
