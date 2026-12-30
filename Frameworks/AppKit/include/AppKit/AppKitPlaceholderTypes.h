@@ -483,18 +483,20 @@ enum NSAnimationEffect : NSUInteger {
 typedef NSString *NSAccessibilityAttributeName __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.Attribute")));
 typedef NSString *NSAccessibilityParameterizedAttributeName __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.ParameterizedAttribute")));
 typedef NSString *NSAccessibilityAnnotationAttributeKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.AnnotationAttributeKey")));
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibility.AnnotationPosition"))) NSAccessibilityAnnotationPosition : NSInteger;
-typedef enum NSAccessibilityAnnotationPosition NSAccessibilityAnnotationPosition;
-enum __attribute__((swift_name("NSAccessibility.AnnotationPosition"))) NSAccessibilityAnnotationPosition : NSInteger {
+enum __attribute__((enum_extensibility(open))) NSAccessibilityAnnotationPosition : NSInteger;
+
+typedef enum NSAccessibilityAnnotationPosition NSAccessibilityAnnotationPosition __attribute__((swift_name("NSAccessibility.AnnotationPosition")));
+enum NSAccessibilityAnnotationPosition : NSInteger {
  NSAccessibilityAnnotationPositionFullRange ,
  NSAccessibilityAnnotationPositionStart ,
  NSAccessibilityAnnotationPositionEnd
 };
 
 typedef NSString *NSAccessibilityFontAttributeKey __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.FontAttributeKey")));
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibility.Orientation"))) NSAccessibilityOrientation : NSInteger;
-typedef enum NSAccessibilityOrientation NSAccessibilityOrientation;
-enum __attribute__((swift_name("NSAccessibility.Orientation"))) NSAccessibilityOrientation : NSInteger {
+enum __attribute__((enum_extensibility(open))) NSAccessibilityOrientation : NSInteger;
+
+typedef enum NSAccessibilityOrientation NSAccessibilityOrientation __attribute__((swift_name("NSAccessibility.Orientation")));
+enum NSAccessibilityOrientation : NSInteger {
  NSAccessibilityOrientationUnknown = 0,
  NSAccessibilityOrientationVertical = 1,
  NSAccessibilityOrientationHorizontal = 2
@@ -502,18 +504,20 @@ enum __attribute__((swift_name("NSAccessibility.Orientation"))) NSAccessibilityO
 
 typedef NSString *NSAccessibilityOrientationValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.OrientationValue")));
 typedef NSString *NSAccessibilitySortDirectionValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.SortDirectionValue")));
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibility.SortDirection"))) NSAccessibilitySortDirection : NSInteger;
-typedef enum NSAccessibilitySortDirection NSAccessibilitySortDirection;
-enum __attribute__((swift_name("NSAccessibility.SortDirection"))) NSAccessibilitySortDirection : NSInteger {
+enum __attribute__((enum_extensibility(open))) NSAccessibilitySortDirection : NSInteger;
+
+typedef enum NSAccessibilitySortDirection NSAccessibilitySortDirection __attribute__((swift_name("NSAccessibility.SortDirection")));
+enum NSAccessibilitySortDirection : NSInteger {
  NSAccessibilitySortDirectionUnknown = 0,
  NSAccessibilitySortDirectionAscending = 1,
  NSAccessibilitySortDirectionDescending = 2
 };
 
 typedef NSString *NSAccessibilityRulerMarkerTypeValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.RulerMarkerTypeValue")));
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibility.RulerMarkerType"))) NSAccessibilityRulerMarkerType : NSInteger;
-typedef enum NSAccessibilityRulerMarkerType NSAccessibilityRulerMarkerType;
-enum __attribute__((swift_name("NSAccessibility.RulerMarkerType"))) NSAccessibilityRulerMarkerType : NSInteger {
+enum __attribute__((enum_extensibility(open))) NSAccessibilityRulerMarkerType : NSInteger;
+
+typedef enum NSAccessibilityRulerMarkerType NSAccessibilityRulerMarkerType __attribute__((swift_name("NSAccessibility.RulerMarkerType")));
+enum NSAccessibilityRulerMarkerType : NSInteger {
  NSAccessibilityRulerMarkerTypeUnknown = 0,
  NSAccessibilityRulerMarkerTypeTabStopLeft = 1,
  NSAccessibilityRulerMarkerTypeTabStopRight = 2,
@@ -525,9 +529,10 @@ enum __attribute__((swift_name("NSAccessibility.RulerMarkerType"))) NSAccessibil
 };
 
 typedef NSString *NSAccessibilityRulerUnitValue __attribute__((swift_wrapper(enum))) __attribute__((swift_name("NSAccessibility.RulerUnitValue")));
-enum __attribute__((enum_extensibility(open))) __attribute__((swift_name("NSAccessibility.Units"))) NSAccessibilityUnits : NSInteger;
-typedef enum NSAccessibilityUnits NSAccessibilityUnits;
-enum __attribute__((swift_name("NSAccessibility.Units"))) NSAccessibilityUnits : NSInteger {
+enum __attribute__((enum_extensibility(open))) NSAccessibilityUnits : NSInteger;
+
+typedef enum NSAccessibilityUnits NSAccessibilityUnits __attribute__((swift_name("NSAccessibility.Units")));
+enum NSAccessibilityUnits : NSInteger {
  NSAccessibilityUnitsUnknown = 0,
  NSAccessibilityUnitsInches = 1,
  NSAccessibilityUnitsCentimeters = 2,

@@ -15,6 +15,14 @@ Build and test, on a Mac with Xcode:
 AppKit builds for macOS (`arm64-apple-macos15.0` by default); `FRAMEWORK_TARGET`
 picks another, `x86_64-apple-macos15.0` for Intel.
 
+Programs written in Swift import AppKit's textual interface, not its binary
+module (the `InterfaceOnly` file), so that they can override what the headers'
+classes declare. The names those programs use and AppKit's own Swift spells
+otherwise are in `ClientNotes.apinotes`. The older attribute-based
+accessibility methods of every object are visible to Swift, since programs
+override them; the members of the `NSAccessibility` protocol that the headers
+repeat on classes are not.
+
 What the library must keep to:
 
 - The framework's headers, not the SDK's, define `AppKit` while it builds.
@@ -772,10 +780,10 @@ Swift subclasses in programs do not inherit the convenience initializers of a
 class whose designated initializer is written in Swift (`NSDocument`,
 `NSPrintInfo` and others), because that initializer is in the built Swift
 module; Objective-C subclasses are not affected. The
-placeholder generator drops the Swift names that the SDK's API notes give
-global constants, so the print job dispositions are declared by hand; so are
-the toolbar identifiers, which did not import from the placeholders as
-members of `NSToolbarItem.Identifier`.
+print job dispositions and the toolbar identifiers are declared by hand, from
+when the placeholder generator did not carry the Swift names that the SDK's
+API notes give global constants; it now writes them on the placeholders, as
+`swift_name`.
 In the Touch Bar: the application's customization palette, and showing
 anything. Scrubbers: item views are not given their identifier, and nothing
 scrolls them. Accessibility: the unignored-element functions, which return
@@ -854,8 +862,8 @@ class that adopts `NSCoding` therefore has a required `init(coder:)` for its
 Swift subclasses, as in the SDK.
 
 The Swift names of types come from the SDK's API notes (`Scripts/appkit-placeholders.py`
-reads `AppKit.apinotes` for the classes, protocols, enumerations and typedefs
-the placeholders declare) and are written as `swift_name`, `swift_wrapper` and
+reads `AppKit.apinotes` for the classes, protocols, enumerations, typedefs and
+constants the placeholders declare) and are written as `swift_name`, `swift_wrapper` and
 `swift_bridged_typedef` attributes. What a header cannot carry, a generic
 class imported without its parameters, goes into `include/AppKit/AppKit.apinotes`,
 which the build copies into the framework's headers. Enumerations the SDK

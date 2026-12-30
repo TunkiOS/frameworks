@@ -189,7 +189,8 @@ ATTRIBUTE_KEEP = ("enum_extensibility", "flag_enum", "swift_wrapper", "swift_new
 
 
 def api_notes(target):
-    """The Swift names the SDK's API notes give to types: {section: {name: (SwiftName, SwiftWrapper)}}.
+    """The Swift names the SDK's API notes give to types and constants:
+    {section: {name: {SwiftName, SwiftWrapper, SwiftImportAsNonGeneric}}}.
     Only the entries of the top level count, not those of a Swift version or those of members."""
     path = sdk.framework_directory(target, "AppKit") / "Headers" / "AppKit.apinotes"
     notes, section, current = {}, None, None
@@ -198,7 +199,7 @@ def api_notes(target):
         if m:
             section, current = m.group(1), None
             continue
-        if section not in ("Classes", "Protocols", "Tags", "Typedefs"):
+        if section not in ("Classes", "Protocols", "Tags", "Typedefs", "Globals"):
             continue
         m = re.match(r"^- Name:\s*(\S+)\s*$", line)
         if m:
@@ -206,19 +207,19 @@ def api_notes(target):
             continue
         m = re.match(r"^  (SwiftName|SwiftWrapper|SwiftImportAsNonGeneric):\s*(\S+)\s*$", line)
         if m and current is not None:
-            current[m.group(1)] = m.group(2)
+            current[m.group(1)] = m.group(2).strip("'\"")
     return notes
 
 
 def swift_named_types(types, notes):
     """The type declarations with the Swift names the API notes give them."""
-    names = {**notes.get("Tags", {}), **notes.get("Typedefs", {})}
+    tags, typedefs = notes.get("Tags", {}), notes.get("Typedefs", {})
     result = []
     for text in types:
         first, _, rest = text.partition("\n")
         name = re.search(r"\b(\w+)(?:\s+__attribute__\(\(.*\)\))*\s*;$", first.strip()) if first.startswith("typedef") else None
         tag = re.match(r"^(?:enum|struct|union)\b.*?\b(\w+)\s*(?::\s*\w+\s*)?(?:\{|;)?\s*$", first)
-        entry = names.get(name.group(1)) if name else (names.get(tag.group(1)) if tag else None)
+        entry = {**tags, **typedefs}.get(name.group(1)) if name else (tags.get(tag.group(1)) if tag else None)
         if entry:
             if entry.get("SwiftWrapper") == "none":
                 text = re.sub(r"__attribute__\(\((?:swift_wrapper|swift_newtype)\(\w+\)\)\)\s*", "", text)
@@ -630,7 +631,10 @@ class Output:
                 return
             text = strip_attributes(pretty(cursor)).strip()
             text = re.sub(r"^extern\s+", "", text)
-            self.header.append(catalyst_view(self.catalyst, f"data {name}", "extern " + text) + "\n")
+            # The name programs written in Swift know the constant by goes on the declaration only.
+            swift = self.notes.get("Globals", {}).get(name, {}).get("SwiftName")
+            named = f'{text.rstrip(";").rstrip()} __attribute__((swift_name("{swift}")))' if swift else text
+            self.header.append(catalyst_view(self.catalyst, f"data {name}", "extern " + named) + "\n")
             canonical = type_text(lib.clang_getCanonicalType(lib.clang_getCursorType(cursor)))
             self.data.append((name, text, canonical))
         elif kind == ENUM:
