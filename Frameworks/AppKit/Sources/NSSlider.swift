@@ -16,16 +16,16 @@ extension NSSlider {
     private var sliderCell: NSSliderCell? { cell as? NSSliderCell }
 
     /// A slider with a target and an action.
-    @objc(sliderWithTarget:action:) class func slider(target: Any?, action: Selector?) -> NSSlider {
-        let slider = NSSlider(frame: .zero)
+    @objc(sliderWithTarget:action:) class func slider(target: Any?, action: Selector?) -> Self {
+        let slider = (self as NSObject.Type).init() as! Self
         slider.target = target as AnyObject?
         slider.action = action
         return slider
     }
 
     /// A slider with a value, a range, a target and an action.
-    @objc(sliderWithValue:minValue:maxValue:target:action:) class func slider(value: Double, minValue: Double, maxValue: Double, target: Any?, action: Selector?) -> NSSlider {
-        let slider = NSSlider(frame: .zero)
+    @objc(sliderWithValue:minValue:maxValue:target:action:) class func slider(value: Double, minValue: Double, maxValue: Double, target: Any?, action: Selector?) -> Self {
+        let slider = (self as NSObject.Type).init() as! Self
         slider.minValue = minValue
         slider.maxValue = maxValue
         slider.doubleValue = value
