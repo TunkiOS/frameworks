@@ -85,7 +85,7 @@ final class RuleEditorState {
     var criteriaKeyPath = "criteria"
     var displayValuesKeyPath = "displayValues"
     var source: RuleCriteriaSource = DelegateCriteria()
-    let container = RuleRowsView()
+    let container = RuleRowsView(frame: .zero)
 
     /// Every row, in the order shown.
     var rows: [RuleRow] { roots.flatMap(\.flattened) }
