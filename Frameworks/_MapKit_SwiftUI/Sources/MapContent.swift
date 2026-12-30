@@ -247,10 +247,9 @@ extension ForEach: PrimitiveMapContent where Content: MapContent {
     }
 }
 
-// ForEach has no public initializer for content other than views, so these
-// build it through SwiftUI's package initializer, which takes how each
-// element's ID is made: this module is built in SwiftUI's package
-// (Scripts/build-swiftui-overlay.sh) for that.
+// The initializers of ForEach that SwiftUI documents are for views, so these
+// build it through the one that takes how each element's ID is made, for
+// content of any kind.
 extension ForEach where Content: MapContent {
     /// Map content made for each element of an identifiable collection, each identified by its `id`.
     @MainActor

@@ -1,5 +1,9 @@
-import SwiftUI
 import UIKit
+// The SwiftUI of macOS has no view for a UIKit view controller, and its
+// module can't be read with UIKit's: a build for macOS has the controller
+// alone.
+#if !os(macOS)
+import SwiftUI
 
 /// A SwiftUI view that shows news stories, given as stories or by their
 /// identifiers. With no news service here it shows an empty view.
@@ -20,6 +24,7 @@ public struct NewsArticleView: UIViewControllerRepresentable {
     /// Updates the controller for this view; nothing it shows changes.
     public func updateUIViewController(_ controller: NewsArticleViewController, context: Context) {}
 }
+#endif
 
 /// The view controller behind `NewsArticleView`. It keeps the stories it was
 /// made for and shows an empty view, as there are no stories to load here.
