@@ -68,11 +68,6 @@ extension NSScrollView {
         setUpClip()
     }
 
-    @objc override init() {
-        super.init()
-        setUpClip()
-    }
-
     @nonobjc private final func setUpClip() {
         let clip = NSClipView(frame: NSRect(origin: .zero, size: frame.size))
         scrollState.contentClip = clip
