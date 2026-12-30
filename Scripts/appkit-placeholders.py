@@ -213,13 +213,13 @@ def api_notes(target):
 
 def swift_named_types(types, notes):
     """The type declarations with the Swift names the API notes give them."""
-    names = {**notes.get("Tags", {}), **notes.get("Typedefs", {})}
+    tags, typedefs = notes.get("Tags", {}), notes.get("Typedefs", {})
     result = []
     for text in types:
         first, _, rest = text.partition("\n")
         name = re.search(r"\b(\w+)(?:\s+__attribute__\(\(.*\)\))*\s*;$", first.strip()) if first.startswith("typedef") else None
         tag = re.match(r"^(?:enum|struct|union)\b.*?\b(\w+)\s*(?::\s*\w+\s*)?(?:\{|;)?\s*$", first)
-        entry = names.get(name.group(1)) if name else (names.get(tag.group(1)) if tag else None)
+        entry = {**tags, **typedefs}.get(name.group(1)) if name else (tags.get(tag.group(1)) if tag else None)
         if entry:
             if entry.get("SwiftWrapper") == "none":
                 text = re.sub(r"__attribute__\(\((?:swift_wrapper|swift_newtype)\(\w+\)\)\)\s*", "", text)
