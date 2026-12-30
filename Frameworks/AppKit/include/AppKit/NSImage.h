@@ -77,9 +77,9 @@ NS_SWIFT_UI_ACTOR
 /// Draws the part of the image at the point, at the image's size.
 - (void)drawAtPoint:(NSPoint)point fromRect:(NSRect)fromRect operation:(NSCompositingOperation)op fraction:(CGFloat)delta NS_SWIFT_NAME(draw(at:from:operation:fraction:));
 /// Like drawInRect:fromRect:operation:fraction:, and the image is turned right way up in a flipped context if the flag says to respect the context.
-- (void)drawInRect:(NSRect)dstSpacePortionRect fromRect:(NSRect)srcSpacePortionRect operation:(NSCompositingOperation)op fraction:(CGFloat)requestedAlpha respectFlipped:(BOOL)respectContextIsFlipped hints:(nullable NSDictionary<NSString *, id> *)hints NS_SWIFT_NAME(draw(in:from:operation:fraction:respectFlipped:hints:));
+- (void)drawInRect:(NSRect)dstSpacePortionRect fromRect:(NSRect)srcSpacePortionRect operation:(NSCompositingOperation)op fraction:(CGFloat)requestedAlpha respectFlipped:(BOOL)respectContextIsFlipped hints:(nullable NSDictionary<NSImageHintKey, id> *)hints NS_SWIFT_NAME(draw(in:from:operation:fraction:respectFlipped:hints:));
 /// The CoreGraphics image of the best representation, or nil if none has one. The image is kept by the receiver.
-- (nullable CGImageRef)CGImageForProposedRect:(nullable NSRect *)proposedDestRect context:(nullable NSGraphicsContext *)referenceContext hints:(nullable NSDictionary<NSString *, id> *)hints NS_RETURNS_INNER_POINTER NS_SWIFT_NAME(cgImage(forProposedRect:context:hints:));
+- (nullable CGImageRef)CGImageForProposedRect:(nullable NSRect *)proposedDestRect context:(nullable NSGraphicsContext *)referenceContext hints:(nullable NSDictionary<NSImageHintKey, id> *)hints NS_RETURNS_INNER_POINTER NS_SWIFT_NAME(cgImage(forProposedRect:context:hints:));
 /// Starts drawing into the image: makes a bitmap the size of the image the current context, with the previous context saved. Drawing ends with unlockFocus.
 - (void)lockFocus;
 /// Starts drawing into the image with the orientation chosen.
