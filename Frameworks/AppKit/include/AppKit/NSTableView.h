@@ -156,8 +156,6 @@ NS_SWIFT_UI_ACTOR
 
 /// Makes a table with no columns.
 - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
-/// Makes a table with an empty frame.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 /// The source of the rows, or nil. Not retained.
 @property (nullable, weak) id<NSTableViewDataSource> dataSource;
