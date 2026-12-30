@@ -154,7 +154,6 @@ extension NSTabView {
     }
 
     @objc(initWithFrame:) override init(frame frameRect: NSRect) { super.init(frame: frameRect) }
-    @objc override init() { super.init() }
 
     @objc(flipped) public override var isFlipped: Bool { @objc(isFlipped) get { true } }
 
