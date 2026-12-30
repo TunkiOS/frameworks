@@ -143,8 +143,9 @@ class Build:
             node.sources += [f for f in others if f.endswith(('.swift', '.m', '.c'))]
             for path in others + [os.path.join(ROOT, 'Frameworks/SwiftUI', f) for f in ('Package.swift', 'Package.resolved')]:
                 node.digest.update(os.path.relpath(path, ROOT).encode())
-                with open(path, 'rb') as f:
-                    node.digest.update(f.read())
+                if os.path.exists(path):  # SwiftPM writes Package.resolved, which a new checkout has none of
+                    with open(path, 'rb') as f:
+                        node.digest.update(f.read())
         skipped = set()
         for line in read(os.path.join(ROOT, 'Scripts/overlay-skips.txt')).splitlines():
             fields = line.split('#', 1)[0].split()
