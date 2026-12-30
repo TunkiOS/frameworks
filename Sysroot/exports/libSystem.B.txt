@@ -1539,6 +1539,8 @@ library /usr/lib/system/libxpc.dylib 3298.60.20 1 System
 /usr/lib/system/libsystem_c.dylib global _wscanf
 /usr/lib/system/libsystem_coreservices.dylib global _sysdir_get_next_search_path_enumeration
 /usr/lib/system/libsystem_coreservices.dylib global _sysdir_start_search_path_enumeration
+/usr/lib/system/libsystem_darwin.dylib global _os_variant_allows_internal_security_policies
+/usr/lib/system/libsystem_darwin.dylib global _os_variant_has_internal_content
 /usr/lib/system/libsystem_dnssd.dylib global _DNSServiceAddRecord
 /usr/lib/system/libsystem_dnssd.dylib global _DNSServiceAttributeCreate
 /usr/lib/system/libsystem_dnssd.dylib global _DNSServiceAttributeDeallocate
