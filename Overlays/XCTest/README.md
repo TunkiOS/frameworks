@@ -22,6 +22,13 @@ cache (`-not_for_dyld_shared_cache`), as it isn't in it:
 It builds for macOS (x86_64 and arm64), iOS (arm64) and the iOS simulator
 (x86_64); the target selects the platform's SDK and frameworks.
 
+Without Xcode (`Scripts/build-frameworks-linux.py`) there is no platform
+directory, and the overlay is built over this repository's own declarations
+of the two modules it imports, `Frameworks/XCTest` and
+`Frameworks/XCUIAutomation`, which that build puts in its sysroot. They
+declare what these sources use, as Xcode's headers do, so the library
+exports the same symbols either way.
+
 `Scripts/check-overlay.sh` against the Swift 5.0 overlay (Xcode has no
 `libswiftXCTest.tbd`) reports nothing missing. Against
 `libXCTestSwiftSupport.dylib`, which programs built with today's Xcode link
