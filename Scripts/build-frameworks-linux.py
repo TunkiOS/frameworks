@@ -420,6 +420,13 @@ class Build:
             return os.path.join(self.output, 'swift', 'libswift%s.dylib' % node.name)
         return os.path.join(self.output, 'Frameworks', node.name + '.framework')
 
+    def final_module(self, node):
+        """Where the Swift module of an overlay that was built is put: beside its library, a folder with a module per
+        target, as in the sysroot. Nothing for a framework, whose module is in its bundle."""
+        if node.kind == 'overlay' and self.view(node.module) is node:
+            return os.path.join(self.output, 'swift', node.module + '.swiftmodule')
+        return None
+
     def compile(self, node):
         """Compiles one, and gives what is built after it its module and its stub."""
         started = time.time()
@@ -491,6 +498,10 @@ class Build:
             os.makedirs(os.path.dirname(final), exist_ok=True)
             if node.kind == 'overlay':
                 shutil.copyfile(self.library(node, stage), final)
+                module = os.path.join(self.swift, node.module + '.swiftmodule', self.triple + '.swiftmodule')
+                if self.final_module(node) and os.path.exists(module):
+                    os.makedirs(self.final_module(node), exist_ok=True)
+                    shutil.copyfile(module, os.path.join(self.final_module(node), self.triple + '.swiftmodule'))
             else:
                 shutil.copytree(os.path.join(stage, os.path.basename(final)), final)
         else:
@@ -499,7 +510,8 @@ class Build:
 
     def clear(self, chosen):
         """Takes from the output what this run is to build, and what is not here any more."""
-        kept = {self.final(node) for node in self.nodes.values() if node.id not in chosen}
+        kept = {path for node in self.nodes.values() if node.id not in chosen
+                for path in (self.final(node), self.final_module(node)) if path}
         for folder in ('Frameworks', 'swift'):
             for path in glob.glob(os.path.join(self.output, folder, '*')):
                 if path not in kept:
