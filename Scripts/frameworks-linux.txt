@@ -263,6 +263,7 @@ Network
 NetworkExtension
 NetworkPrivate
 NewsFeed
+NewsKit
 NotificationCenter
 OSAKit
 OSLog
@@ -402,6 +403,7 @@ _AuthenticationServices_SwiftUI
 _CoreData_CloudKit
 _LocationEssentials
 _LocationEssentialsPrivate
+_MapKit_SwiftUI
 _ScreenCaptureKit_SwiftUI
 _SpriteKit_SwiftUI
 _StoreKit_SwiftUI
