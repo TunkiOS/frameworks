@@ -32,7 +32,7 @@ extension NSCIImageRep {
 
     /// The image's extent rendered as a Core Graphics image.
     @objc(CGImageForProposedRect:context:hints:)
-    public override func cgImage(forProposedRect proposedDestRect: UnsafeMutablePointer<NSRect>?, context referenceContext: NSGraphicsContext?, hints: [String: Any]?) -> CGImage? {
+    public override func cgImage(forProposedRect proposedDestRect: UnsafeMutablePointer<NSRect>?, context referenceContext: NSGraphicsContext?, hints: [NSImageRep.HintKey: Any]?) -> CGImage? {
         renderedImage()
     }
 
