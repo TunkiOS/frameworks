@@ -131,8 +131,11 @@ extension NSView {
         viewFrame = frameRect
     }
 
-    /// Makes a view with an empty frame.
-    @objc override init() { super.init() }
+    /// Makes a view with an empty frame, through `init(frame:)`, so that a subclass's own runs.
+    // QUIRK: init on a view, and on a subclass that overrides init(frame:), runs init(frame:)
+    // with an empty frame. Observed on macOS 27.0.1 with subclasses that record the frames they
+    // are made with; ViewTests pins it.
+    @objc override convenience init() { self.init(frame: .zero) }
 
     // MARK: Hierarchy
 
