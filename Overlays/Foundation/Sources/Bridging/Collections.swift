@@ -8,6 +8,28 @@
 
 // MARK: Array
 
+/// Whether a type is a metatype, as `AnyClass` and `NSObject.Type` are: the kind its metadata starts with says so (0x304 a metatype, 0x306 one of an existential).
+/// The standard library's bridging functions read the Objective-C type of a type from its `_ObjectiveCBridgeable` conformance, and stop the program for a metatype, which has only a stand-in for one; a cast bridges a class object.
+@inline(__always)
+private func _isMetatype<T>(_ type: T.Type) -> Bool {
+    let kind = unsafeBitCast(type as Any.Type, to: UnsafePointer<UInt>.self).pointee
+    return kind == 0x304 || kind == 0x306
+}
+
+/// An element of a collection from Objective-C as the Swift type, stopping the program if it is not one.
+@inline(__always)
+private func _forceBridgeElement<T>(_ object: AnyObject, _ type: T.Type) -> T {
+    if _isMetatype(type) { return object as! T }
+    return Swift._forceBridgeFromObjectiveC(object, type)
+}
+
+/// An element of a collection from Objective-C as the Swift type, nil if it is not one.
+@inline(__always)
+private func _conditionallyBridgeElement<T>(_ object: AnyObject, _ type: T.Type) -> T? {
+    if _isMetatype(type) { return object as? T }
+    return Swift._conditionallyBridgeFromObjectiveC(object, type)
+}
+
 extension Array: _ObjectiveCBridgeable {
     public typealias _ObjectiveCType = NSArray
 
@@ -28,7 +50,7 @@ extension Array: _ObjectiveCBridgeable {
         var elements: [Element] = []
         elements.reserveCapacity(source.count)
         for index in 0..<source.count {
-            elements.append(Swift._forceBridgeFromObjectiveC(source.object(at: index) as AnyObject, Element.self))
+            elements.append(_forceBridgeElement(source.object(at: index) as AnyObject, Element.self))
         }
         result = elements
     }
@@ -42,7 +64,7 @@ extension Array: _ObjectiveCBridgeable {
         var elements: [Element] = []
         elements.reserveCapacity(source.count)
         for index in 0..<source.count {
-            guard let element = Swift._conditionallyBridgeFromObjectiveC(source.object(at: index) as AnyObject, Element.self) else {
+            guard let element = _conditionallyBridgeElement(source.object(at: index) as AnyObject, Element.self) else {
                 result = nil
                 return false
             }
@@ -108,8 +130,8 @@ extension Dictionary: _ObjectiveCBridgeable {
         }
         result = _bridgeEntries(
             of: source,
-            key: { Swift._forceBridgeFromObjectiveC($0, Key.self) },
-            value: { Swift._forceBridgeFromObjectiveC($0, Value.self) })
+            key: { _forceBridgeElement($0, Key.self) },
+            value: { _forceBridgeElement($0, Value.self) })
     }
 
     @discardableResult
@@ -120,8 +142,8 @@ extension Dictionary: _ObjectiveCBridgeable {
         }
         result = _bridgeEntries(
             of: source,
-            key: { Swift._conditionallyBridgeFromObjectiveC($0, Key.self) },
-            value: { Swift._conditionallyBridgeFromObjectiveC($0, Value.self) })
+            key: { _conditionallyBridgeElement($0, Key.self) },
+            value: { _conditionallyBridgeElement($0, Value.self) })
         return result != nil
     }
 
@@ -163,7 +185,7 @@ extension Set: _ObjectiveCBridgeable {
             result = Set(_immutableCocoaSet: source.copy() as AnyObject)
             return
         }
-        result = _bridgeElements(of: source) { Swift._forceBridgeFromObjectiveC($0, Element.self) }
+        result = _bridgeElements(of: source) { _forceBridgeElement($0, Element.self) }
     }
 
     @discardableResult
@@ -172,7 +194,7 @@ extension Set: _ObjectiveCBridgeable {
             result = native
             return true
         }
-        result = _bridgeElements(of: source) { Swift._conditionallyBridgeFromObjectiveC($0, Element.self) }
+        result = _bridgeElements(of: source) { _conditionallyBridgeElement($0, Element.self) }
         return result != nil
     }
 

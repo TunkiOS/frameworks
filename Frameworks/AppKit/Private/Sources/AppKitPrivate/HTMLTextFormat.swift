@@ -53,11 +53,7 @@ public enum HTMLTextFormat {
 
         mutating func finish() -> RichTextDocument {
             if !title.isEmpty { document.info["title"] = title }
-            // A document's last paragraph end is not kept.
-            if var last = document.runs.last, last.text.hasSuffix("\n") {
-                last.text.removeLast()
-                if last.text.isEmpty { document.runs.removeLast() } else { document.runs[document.runs.count - 1] = last }
-            }
+            // QUIRK: the end of the last paragraph is kept, so "<p>one</p>" reads as "one\n"; observed on macOS 27.0.1 with -[NSAttributedString initWithHTML:documentAttributes:].
             return document
         }
 
