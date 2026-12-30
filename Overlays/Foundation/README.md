@@ -113,7 +113,8 @@ headers declare and the sysroot's leave to Swift. See
 `Scripts/test-foundation-additions.sh` runs the programs in `Tests/` for the
 Swift API on Objective-C classes, string bridging, asynchronous lines, resource
 values, keyed coding, attribute and measurement coding, collection differences,
-`AffineTransform`, bookmark files and decimal numbers. Given a build's
+`AffineTransform`, bookmark files, decimal numbers and the values a localized
+string interpolates without a specifier. Given a build's
 directory it tests that; given none, the system's Foundation, which their
 expectations were taken from on macOS 27.0.1. `Tests/DecimalNumbers.swift` runs
 against a build only with the sysroot's headers.
@@ -145,5 +146,8 @@ or not as Apple's:
   Apple's gives data;
 - a byte that comes to a pipe after a waiting read of `FileHandle.bytes` was
   cancelled: it is lost, where Apple's gives it to the next reader;
+- two interpolations of a localized string: a placeholder without a specifier,
+  and a part of an attributed string (`AttributedSubstring`); and `Float80` as a
+  number a localized string interpolates, which the SDK has for x86_64;
 - doc comments on part of the public declarations (the bridging, number,
   URL error, index set, character set and Combine files in particular).
