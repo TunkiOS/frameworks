@@ -45,8 +45,12 @@ typedef NS_OPTIONS(NSInteger, NSUnderlineStyle) {
     NSUnderlineStylePatternDot = 0x0100,
     /// A dashed line.
     NSUnderlineStylePatternDash = 0x0200,
+    /// A line of a dash and a dot in turn.
+    NSUnderlineStylePatternDashDot = 0x0300,
+    /// A line of a dash and two dots in turn.
+    NSUnderlineStylePatternDashDotDot = 0x0400,
     /// Gaps between words only.
-    NSUnderlineStyleByWord = 0x8000,
+    NSUnderlineStyleByWord = 0x8000
 };
 
 #else
