@@ -16,6 +16,13 @@ func handleBytes(_ handle: Handle?) -> [UInt8]? {
 /// Makes these the bytes of a handle.
 func setHandleBytes(_ handle: Handle?, _ bytes: [UInt8]) -> Int16 { MemoryManager.shared.setBytes(bytes, of: address(handle)) }
 
+/// A new handle with these bytes.
+func makeHandle(_ bytes: [UInt8]) -> Handle? {
+    guard let made = Handle(bitPattern: MemoryManager.shared.newHandle(bytes.count)) else { return nil }
+    if !bytes.isEmpty { _ = setHandleBytes(made, bytes) }
+    return made
+}
+
 /// The result of the last call of the Memory Manager.
 func MemError() -> Int16 { MemoryManager.shared.lastError }
 

@@ -438,8 +438,8 @@ public func ConvertFromUnicodeToTextRun(_ iUnicodeToTextInfo: OpaquePointer?, _ 
     var map = OffsetMap(iOffsetCount, iOffsetArray), runs = 0
     let result = convertRuns(iUnicodeToTextInfo, iUnicodeLen, iUnicodeStr, iControlFlags, &map, iOutputBufLen, oOutputStr) { record, index, offset in
         guard runs < Int(clamping: iEncodingRunBufLen), let oEncodingRuns else { return oEncodingRuns == nil }
-        oEncodingRuns.storeBytes(of: UInt(offset), toByteOffset: runs * 12, as: UInt.self)
-        oEncodingRuns.storeBytes(of: record.codecs[index].encoding.rawValue, toByteOffset: runs * 12 + 8, as: UInt32.self)
+        oEncodingRuns.storeBytes(of: UInt(offset), toByteOffset: runs * encodingRunSize, as: UInt.self)
+        oEncodingRuns.storeBytes(of: record.codecs[index].encoding.rawValue, toByteOffset: runs * encodingRunSize + MemoryLayout<UInt>.size, as: UInt32.self)
         runs += 1
         return true
     }
@@ -461,7 +461,7 @@ public func ConvertFromUnicodeToScriptCodeRun(_ iUnicodeToTextInfo: OpaquePointe
         guard runs < Int(clamping: iScriptRunBufLen), let oScriptCodeRuns else { return oScriptCodeRuns == nil }
         let script = record.scripts.isEmpty ? record.codecs[index].encoding.script?.script ?? 0 : record.scripts[index]
         oScriptCodeRuns.storeBytes(of: UInt(offset), toByteOffset: runs * scriptRunSize, as: UInt.self)
-        oScriptCodeRuns.storeBytes(of: script, toByteOffset: runs * scriptRunSize + 8, as: Int16.self)
+        oScriptCodeRuns.storeBytes(of: script, toByteOffset: runs * scriptRunSize + MemoryLayout<UInt>.size, as: Int16.self)
         runs += 1
         return true
     }
@@ -472,7 +472,7 @@ public func ConvertFromUnicodeToScriptCodeRun(_ iUnicodeToTextInfo: OpaquePointe
     return result.status
 }
 
-private let scriptRunSize = 10
+private let scriptRunSize = MemoryLayout<UInt>.size + 2
 
 // MARK: Mappings
 

@@ -270,8 +270,8 @@ public func TECConvertTextToMultipleEncodings(_ encodingConverter: OpaquePointer
     var runs = 0
     let result = convert(converter, inputBuffer, inputBufferLength, outputBuffer, outputBufferLength, isRun: true) { index, offset in
         guard runs < Int(clamping: maxOutEncodingRuns) else { return false }
-        outEncodingsBuffer.storeBytes(of: UInt(offset), toByteOffset: runs * 12, as: UInt.self)
-        outEncodingsBuffer.storeBytes(of: converter.destinations[index].encoding.rawValue, toByteOffset: runs * 12 + 8, as: UInt32.self)
+        outEncodingsBuffer.storeBytes(of: UInt(offset), toByteOffset: runs * encodingRunSize, as: UInt.self)
+        outEncodingsBuffer.storeBytes(of: converter.destinations[index].encoding.rawValue, toByteOffset: runs * encodingRunSize + MemoryLayout<UInt>.size, as: UInt32.self)
         runs += 1
         return true
     }
