@@ -43,16 +43,17 @@ On a Mac with Xcode 27:
 Scripts/build-overlay.sh os .build/swift-runtime
 ```
 
-`OVERLAY_TARGET` chooses the target, and with it the SDK. CI builds
+`OVERLAY_TARGET` chooses the target, and with it the SDK:
 `x86_64-apple-macos15.0`, `arm64-apple-macos15.0`, `arm64-apple-ios18.0`
-(the default) and `x86_64-apple-ios18.0-simulator`. armv7 iOS needs a Swift
+(the default) or `x86_64-apple-ios18.0-simulator`. armv7 iOS needs a Swift
 standard library and link stubs Xcode 27 no longer has.
 
 `Scripts/check-overlay.sh` lists the symbols a reference overlay or SDK
 stub exports that a built one lacks.
 
-Building on Linux, without Xcode, is under way; see
-[docs/BUILDING-ON-LINUX.md](docs/BUILDING-ON-LINUX.md).
+CI builds on Linux, without Xcode, for macOS on x86_64 and arm64; see
+[docs/BUILDING-ON-LINUX.md](docs/BUILDING-ON-LINUX.md). It builds nothing for
+iOS or Mac Catalyst, and runs none of the tests that need a Mac.
 
 ## Frameworks with an interface only
 
