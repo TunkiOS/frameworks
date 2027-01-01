@@ -29,6 +29,10 @@ struct WebViewSettings {
 @objc @implementation
 @available(macCatalyst, unavailable)
 extension UIWebView {
+    /// QUIRK: a web view stops focus from going to what is behind it; observed on Mac Catalyst 27.0, pinned by
+    /// runControlDefaultTests.
+    @objc public override var isTransparentFocusItem: Bool { false }
+
     @nonobjc final var settings = WebViewSettings()
     @nonobjc final var lastRequest: NSURLRequest?
     @nonobjc final var scroller: UIScrollView?
