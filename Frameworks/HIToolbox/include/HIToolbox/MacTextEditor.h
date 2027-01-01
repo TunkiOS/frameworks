@@ -1632,6 +1632,24 @@ extern OSStatus TXNDrawUnicodeTextBox(const UniChar iText[], UniCharCount iLen, 
 /// Draws a string once in a rectangle, which becomes the smallest around the text. The style and options may be NULL.
 extern OSStatus TXNDrawCFStringTextBox(CFStringRef iText, Rect *ioBox, ATSUStyle iStyle, const TXNTextBoxOptionsData *iOptions);
 
+/// A font menu that text objects work with.
+typedef struct OpaqueTXNFontMenuObject *TXNFontMenuObject;
+
+/// Puts the fonts in an empty menu and makes an object for it. Submenus' IDs start at the one given.
+extern OSStatus TXNNewFontMenuObject(MenuRef iFontMenuHandle, SInt16 iMenuID, SInt16 iStartHierMenuID, TXNFontMenuObject *oTXNFontMenuObject);
+
+/// Gets a font menu object's menu.
+extern OSStatus TXNGetFontMenuHandle(TXNFontMenuObject iTXNFontMenuObject, MenuRef *oFontMenuHandle);
+
+/// Frees a font menu object and its menu.
+extern OSStatus TXNDisposeFontMenuObject(TXNFontMenuObject iTXNFontMenuObject);
+
+/// Gives a focused text object's selection the font chosen in a font menu.
+extern OSStatus TXNDoFontMenuSelection(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject, SInt16 iMenuID, SInt16 iMenuItem);
+
+/// Checks the font of the selection in a font menu about to open. With no text object, the menu is dimmed.
+extern OSStatus TXNPrepareFontMenu(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
