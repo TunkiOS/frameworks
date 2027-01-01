@@ -2690,6 +2690,15 @@ int main(int argc, char **argv) {
             failures++;
         }
         if (tsmServices) DisposeHandle((Handle)tsmServices);
+        // No instance is a text service's: badComponentInstance, 0x80008001.
+        ScriptLanguageSupportHandle tsmScripts = NULL;
+        CFArrayRef tsmPaletteMenu = NULL;
+        if (GetScriptLanguageSupport(NULL, &tsmScripts) != (ComponentResult)0x80008001 || FixTextService(NULL) != (ComponentResult)0x80008001
+            || InputModePaletteItemHit(NULL, 1, 0) != (ComponentResult)0x80008001
+            || GetInputModePaletteMenu(NULL, 1, &tsmPaletteMenu) != (ComponentResult)0x80008001 || tsmScripts || tsmPaletteMenu) {
+            printf("FixTextService: a call to no text service did not fail\n");
+            failures++;
+        }
     }
     {
         // An MLTE object: data, style runs, find, typing and undo, the
