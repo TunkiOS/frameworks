@@ -83,6 +83,9 @@ extension UINavigationController {
             syncBars(animated: false)
             if isViewLoaded, animated, nav.displayed == nil { showStack() } else { viewIfLoaded?.setNeedsLayout() }
             settleUnshown()
+            // QUIRK: the one that is on top by then hears that it moved here as it appears again; observed on Mac Catalyst 27.0,
+            // pinned by runNavigationChangeTests and runContainerProgramTests.
+            nav.owedMove = top
             nav.stackChanged?()
             return
         }
@@ -186,15 +189,16 @@ extension UINavigationController {
         let old = nav.displayed, stays = old?.state.stays == true, wasShown = old?.isShown == true && !stays, comes = !wasShown && !stays && !state.appeared
         let owed = nav.owedMove === top, isNew = top?.isShown != true
         if wasShown { old?.beginDisappearance(false) }
-        if isNew { top?.beginAppearance(comes && state.animatesChange) }
+        if isNew { top?.beginAppearance(comes && state.animatesChange, with: comes ? self : nil) }
         if let top { delegate?.navigationController?(self, willShow: top, animated: comes && state.animatesChange) }
         install(top)
         if !comes { top?.announceWhenPlaced() }
         if wasShown { old?.endDisappearance(false) }
         if let old, !nav.stack.contains(where: { $0 === old }) { leave(old) }
         if comes {
-            if let top { delegate?.navigationController?(self, didShow: top, animated: state.animatesChange) }
+            // One that was laid out before says so first.
             top?.announceWhenPlaced()
+            if let top { delegate?.navigationController?(self, didShow: top, animated: state.animatesChange) }
         } else if state.appeared {
             top?.announceAppearance(false)
             top?.endAppearance(false)
