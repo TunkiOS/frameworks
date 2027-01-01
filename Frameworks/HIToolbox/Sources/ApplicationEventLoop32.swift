@@ -47,7 +47,8 @@ enum StandardApplicationHandler {
     /// alone too, ends the application's event loop; an About command
     /// shows the standard about box; the Window menu's commands are
     /// carried out; a mouse down in the menu bar tracks the
-    /// menus.
+    /// menus. A Quit command goes first to the handler of the quit
+    /// Apple event, where one is installed.
     static let install: Void = {
         let types: Set<GraphiteEvents.EventType> = [GraphiteEvents.EventType(eventClass: "cmds", kind: 1),
                                                     CommandEvent.applicationQuit, WindowClick.mouseDown]
@@ -70,6 +71,8 @@ enum StandardApplicationHandler {
                 return showAboutBox(nil) == noError ? .handled : result
             }
             guard CommandEvent.commandID(of: reference.event) == CommandEvent.quit else { return result }
+            // The quit Apple event's handler, the program's or the loop's own, answers the command where there is one.
+            if sendRequiredAppleEvent(quitApplicationID) { return .handled }
             let request = EventReference(CarbonEvent(type: CommandEvent.applicationQuit, time: currentEventTime()))
             return EventDispatchTarget.application.send(request)
         }
@@ -111,15 +114,32 @@ private func runMainLoop(until isDone: () -> Bool) {
     }
 }
 
+/// The quit Apple event's handler the loop installs where the program has
+/// none: it asks the application to quit, which ends the loop if nothing
+/// else answers.
+private let quitAppleEventHandler: AEEventHandlerUPP = { _, _, _ in
+    let request = EventReference(CarbonEvent(type: CommandEvent.applicationQuit, time: currentEventTime()))
+    _ = EventDispatchTarget.application.send(request)
+    return 0
+}
+
 /// RunApplicationEventLoop: installs the standard application handler,
-/// then waits for events and dispatches them until
+/// and a quit Apple event handler where the program has none; sends the
+/// program the open application Apple event, if it is still to be sent
+/// and has a handler; then waits for events and dispatches them until
 /// QuitApplicationEventLoop.
 @c(RunApplicationEventLoop)
 public func runApplicationEventLoop() {
     _ = StandardApplicationHandler.install
+    var installed: AEEventHandlerUPP?
+    var refcon: UnsafeMutableRawPointer?
+    if AEGetEventHandler(0x6165_7674, quitApplicationID, &installed, &refcon, false) != 0 || installed == nil {  // kCoreEventClass
+        _ = AEInstallEventHandler(0x6165_7674, quitApplicationID, quitAppleEventHandler, nil, false)
+    }
     let run = ApplicationRun.shared
     run.beginRun()
     defer { run.endRun() }
+    if run.takeLaunchSend() { _ = sendRequiredAppleEvent(openApplicationID) }
     runMainLoop { run.shouldQuitRun }
 }
 
