@@ -541,6 +541,9 @@ extension UIView {
         set {
             record.background = newValue
             layer.backgroundColor = newValue?.cgColor
+            // QUIRK: a view that draws itself is drawn again for a new background; observed on Mac Catalyst 27.0, pinned by
+            // runBlankContentsTests.
+            if drawsItself { setNeedsDisplay() }
         }
     }
 
@@ -598,6 +601,8 @@ extension UIView {
         made.isOpaque = true
         record.layer = made
         made.frame = frame
+        // A view that draws itself waits to be drawn from the start, and is drawn again only when it is marked.
+        if drawsItself { made.setNeedsDisplay() }
     }
 
     /// A new size marks the view for layout and resizes the subviews by their masks.
@@ -605,6 +610,7 @@ extension UIView {
         let new = layer.bounds.size
         guard new != old else { return }
         record.needsLayout = true
+        if drawsForItsSize { markForDrawing() }
         guard record.autoresizesSubviews else { return }
         ViewRecord.resizing += 1
         defer { ViewRecord.resizing -= 1 }
