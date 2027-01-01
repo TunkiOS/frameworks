@@ -30,9 +30,11 @@ extension UITabBar {
     @nonobjc final var barSpring: BarSpringLoading?
 
     /// A bar read from an archive: its items, selection, looks and old customization values, on top of a
-    /// view's own (see BarArchiving.swift).
+    /// view's own (see BarArchiving.swift). The limits of its text sizes are not archived.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        setUpBarSizing(from: coder)
+        limitTextSizes()
         decodeTabBar(from: coder)
     }
 
@@ -43,7 +45,23 @@ extension UITabBar {
     }
 
     /// A bar at a frame.
-    @objc(initWithFrame:) override init(frame: CGRect) { super.init(frame: frame) }
+    ///
+    /// QUIRK: its text takes sizes from large to extra extra large only; observed on Mac Catalyst 27.0, pinned by
+    /// runBarDefaultTests and runBarDecodingDefaultTests.
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+        setUpBarSizing()
+        limitTextSizes()
+    }
+
+    /// Gives the bar the text sizes it starts with.
+    @nonobjc private final func limitTextSizes() {
+        minimumContentSizeCategory = .large
+        maximumContentSizeCategory = .extraExtraLarge
+    }
+
+    /// The bar's own height and no width of its own, for Auto Layout.
+    @objc public override var intrinsicContentSize: CGSize { barIntrinsicSize }
 
     /// Hears about selection and customizing. Not retained.
     @objc weak var delegate: (any UITabBarDelegate)?
