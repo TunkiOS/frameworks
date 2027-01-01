@@ -1316,6 +1316,9 @@ extern Handle GetControlDataHandle(ControlRef control);
 /// Sets the handle a control's definition keeps its data in.
 extern void SetControlDataHandle(ControlRef control, Handle dataHandle);
 
+/// Writes a description of a window's controls in a file, which is made if need be.
+extern OSErr DumpControlHierarchy(WindowRef inWindow, const FSSpec *inDumpFile);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

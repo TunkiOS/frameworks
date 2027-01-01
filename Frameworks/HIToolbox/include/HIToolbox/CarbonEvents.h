@@ -2982,6 +2982,9 @@ extern Boolean IsMouseCoalescingEnabled(void);
 /// Turns the merging of mouse moves on or off, and answers how it was.
 extern OSStatus SetMouseCoalescingEnabled(Boolean inNewState, Boolean *outOldState);
 
+/// A string of a type's four characters, as the Services events' arrays have. The caller releases it.
+extern CFStringRef CreateTypeStringWithOSType(OSType inType);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

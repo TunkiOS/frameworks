@@ -742,6 +742,10 @@ extern void CloseResFile(short refNum);
 extern short FSpOpenResFile(const FSSpec *spec, SInt8 permission);
 /// Whether a file's resources are open, whether they are searched, and by which number.
 extern Boolean FSpResourceFileAlreadyOpen(const FSSpec *resourceFile, Boolean *inChain, short *refNum);
+/// Makes an empty file.
+extern OSErr FSpCreate(const FSSpec *spec, OSType creator, OSType fileType, SInt16 scriptTag);
+/// Sets an open fork's size.
+extern OSErr SetEOF(short refNum, long logEOF);
 /// Opens a file's data fork.
 extern OSErr FSpOpenDF(const FSSpec *spec, SInt8 permission, short *refNum);
 /// Closes an open fork.

@@ -85,7 +85,6 @@ enum {
 enum {
     kEventControlArbitraryMessage = 201,
 };
-extern CFStringRef (CreateTypeStringWithOSType)(OSType inType);
 extern OSStatus (HIViewCopyShape)(HIViewRef inView, HIViewPartCode inPart, HIShapeRef *outShape);
 extern OSStatus (HIViewGetThemeTextInfo)(HIViewRef inView, HIViewPartCode inPart, UInt32 inVersion, HIThemeTextInfo *outTextInfo);
 extern OSStatus (HIViewTrackMouseShape)(HIViewRef inView, HIShapeRef inShape, Boolean *ioWasInShape, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult);
@@ -105,7 +104,6 @@ extern OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterIte
 extern OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData);
 extern TEHandle (GetDialogTextEditHandle)(DialogRef dialog);
 extern OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc);
-extern OSStatus (SendTextInputEvent)(EventRef inEvent);
 extern ComponentResult (GetScriptLanguageSupport)(ComponentInstance ts, ScriptLanguageSupportHandle *scriptHdl);
 extern ComponentResult (FixTextService)(ComponentInstance ts);
 extern ComponentResult (InputModePaletteItemHit)(ComponentInstance inInstance, UInt32 inItemID, UInt32 inItemState);
@@ -156,7 +154,6 @@ extern OSErr (UpdateTranslationProgress)(TranslationRefNum refNum, short percent
 extern OSErr (GetFileTypesThatAppCanNativelyOpen)(short appVRefNumHint, OSType appSignature, FileType *nativeTypes);
 extern OSErr (ExtendFileTypeList)(const FileType *originalTypeList, short numberOriginalTypes, FileType *extendedTypeList, short *numberExtendedTypes);
 extern OSErr (CanDocBeOpened)(const FSSpec *targetDocument, short appVRefNumHint, OSType appSignature, const FileType *nativeTypes, Boolean onlyNative, DocOpenMethod *howToOpen, FileTranslationSpec *howToTranslate);
-extern short (GetFileTranslationPaths)(const FSSpec *srcDocument, FileType dstDocType, unsigned short maxResultCount, FileTranslationSpecArrayPtr resultBuffer);
 extern OSErr (GetPathFromTranslationDialog)(const FSSpec *theDocument, const FSSpec *theApplication, TypesBlockPtr typeList, DocOpenMethod *howToOpen, FileTranslationSpec *howToTranslate);
 extern OSErr (TranslateFile)(const FSSpec *sourceDocument, const FSSpec *destinationDocument, const FileTranslationSpec *howToTranslate);
 extern OSErr (GetDocumentKindString)(short docVRefNum, OSType docType, OSType docCreator, Str63 kindString);
@@ -178,13 +175,7 @@ extern CGContextRef (HIApplicationCreateDockTileContext)(HISize *outContextSize)
 extern CGContextRef (BeginCGContextForApplicationDockTile)(void);
 extern void (EndCGContextForApplicationDockTile)(CGContextRef inContext);
 extern OSStatus (CreateCGImageFromPixMaps)(PixMapHandle inImage, PixMapHandle inMask, CGImageRef *outImage);
-extern OSErr (DumpControlHierarchy)(WindowRef inWindow, const FSSpec *inDumpFile);
 extern OSStatus (HIViewFlashDirtyArea)(WindowRef inWindow);
-extern Boolean (IsTSMTEDialog)(DialogRef dialog);
-extern TSMDocumentID (GetTSMTEDialogDocumentID)(DialogRef dialog);
-extern TSMTERecHandle (GetTSMTEDialogTSMTERecHandle)(DialogRef dialog);
-extern void (SetTSMTEDialogDocumentID)(DialogRef dialog, TSMDocumentID documentID);
-extern void (SetTSMTEDialogTSMTERecHandle)(DialogRef dialog, TSMTERecHandle tsmteRecHandle);
 
 #ifdef __cplusplus
 }

@@ -88,6 +88,13 @@ extern OSErr InvokeGetScrapDataUPP(ScrapType requestedFormat, Handle dataH, void
 /// The get scrap data type.
 typedef GetScrapDataUPP GetScrapData;
 
+#if !__LP64__
+
+/// Lists the ways to translate a document into a type, and answers how many there are.
+extern short GetFileTranslationPaths(const FSSpec *srcDocument, FileType dstDocType, unsigned short maxResultCount, FileTranslationSpecArrayPtr resultBuffer);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
