@@ -29,6 +29,11 @@ extension UIScreen {
     @objc var nativeBounds: CGRect {
         CGRect(x: 0, y: 0, width: record.size.width * record.scale, height: record.size.height * record.scale)
     }
+    /// The screen's rectangle and mode; the words were observed on Mac Catalyst 27.0, and runObjectDescriptionTests pins them.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        "<\(NSStringFromClass(type(of: self))): 0x\(String(addressNumber(self), radix: 16)); bounds: \(__NSStringFromCGRect(bounds)); mode: \(currentMode?.description ?? "(null)")>"
+    }
+
     /// Pixels in a point.
     @objc var scale: CGFloat { record.scale }
     /// The same as the scale: content is drawn at the display's own.
@@ -83,7 +88,8 @@ extension UIScreen {
     @objc var referenceDisplayModeStatus: UIScreen.ReferenceDisplayModeStatus { .notSupported }
     @objc var currentEDRHeadroom: CGFloat { 1 }
     @objc var potentialEDRHeadroom: CGFloat { 1 }
-    @objc private(set) weak var focusedView: UIView?
+    /// None: nothing takes focus on this screen.
+    @objc weak var focusedView: UIView? { nil }
     @objc var supportsFocus: Bool { false }
 
     /// The bounds below the status bar, while the application shows one.
