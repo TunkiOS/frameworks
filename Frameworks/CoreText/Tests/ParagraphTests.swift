@@ -54,6 +54,68 @@ func checkParagraphStyles() {
     }
 }
 
+/// A line in Menlo at 10 points, with tab stops and a direction for its paragraph.
+private func tabbedLine(_ text: String, _ stops: [(CGFloat, CTTextAlignment)], isRightToLeft: Bool = false) -> CTLine {
+    var array = stops.map { CTTextTabCreate($0.1, Double($0.0), nil) } as CFArray
+    var direction = (isRightToLeft ? CTWritingDirection.rightToLeft : .leftToRight).rawValue, interval = CGFloat(28)
+    let paragraph = withUnsafePointer(to: &array) { array in
+        withUnsafePointer(to: &direction) { direction in
+            withUnsafePointer(to: &interval) { interval in
+                CTParagraphStyleCreate([
+                    CTParagraphStyleSetting(spec: .tabStops, valueSize: MemoryLayout<CFArray>.size, value: array),
+                    CTParagraphStyleSetting(spec: .baseWritingDirection, valueSize: 1, value: direction),
+                    CTParagraphStyleSetting(spec: .defaultTabInterval, valueSize: MemoryLayout<CGFloat>.size, value: interval),
+                ], 3)
+            }
+        }
+    }
+    return line(text, [kCTFontAttributeName: font("Menlo-Regular", 10), kCTParagraphStyleAttributeName: paragraph])
+}
+
+/// Where the glyph of a character is in a line.
+private func glyphPlace(_ line: CTLine, _ index: Int) -> CGFloat? {
+    for run in CTLineGetGlyphRuns(line) as? [CTRun] ?? [] {
+        let count = CTRunGetGlyphCount(run)
+        var indices = [CFIndex](repeating: 0, count: count), places = [CGPoint](repeating: .zero, count: count)
+        CTRunGetStringIndices(run, CFRange(), &indices)
+        CTRunGetPositions(run, CFRange(), &places)
+        if let place = indices.firstIndex(of: index) { return places[place].x }
+    }
+    return nil
+}
+
+/// Tab stops out of order, at a side of the line, and at the end of a line that runs right to left. The numbers are Core Text's on macOS 27.0.1.
+func checkTabSides() {
+    func isAt(_ line: CTLine, _ index: Int, _ place: CGFloat) -> Bool { glyphPlace(line, index).map { isNear($0, place, within: 0.05) } ?? false }
+    let letter = CGFloat(6.0205)
+
+    // A tab goes to the first stop after it in the order given, and those further apart are counted from the last one given.
+    let unordered = tabbedLine("aa\tbb\tcc", [(60, .left), (40, .left)])
+    check(isAt(unordered, 3, 60) && isAt(unordered, 6, 96))
+    let passed = tabbedLine("aaaaaa\tbb\tcc", [(80, .left), (20, .left), (50, .left)])
+    check(isAt(passed, 7, 80) && isAt(passed, 10, 106))
+
+    // Left and right are sides of the line; natural and justified stops are where the text starts.
+    let text = "aa\tbbb\tcc"
+    for (alignment, place, turned) in [(CTTextAlignment.left, 50, 40.04), (.right, 50 - 3 * letter, 21.98), (.center, 50 - 1.5 * letter, 31.01),
+                                       (.justified, 50, 21.98), (.natural, 50, 21.98)] as [(CTTextAlignment, CGFloat, CGFloat)] {
+        check(isAt(tabbedLine(text, [(50, alignment)]), 3, place), "\(alignment.rawValue)")
+        check(isAt(tabbedLine(text, [(50, alignment)], isRightToLeft: true), 3, turned), "\(alignment.rawValue) right to left")
+    }
+
+    // Of what ends a line that runs right to left, only the spaces after the last tab are left of where it is drawn from.
+    let tab = tabbedLine("aa\t", [(50, .right)], isRightToLeft: true)
+    check(isAt(tab, 2, 0) && isAt(tab, 0, 50 - 2 * letter) && isNear(CTLineGetTrailingWhitespaceWidth(tab), 50 - 2 * letter, within: 0.05))
+    let spaced = tabbedLine("aa\t ", [(50, .left)], isRightToLeft: true)
+    check(isAt(spaced, 3, -letter) && isAt(spaced, 2, 0) && isAt(spaced, 0, 50 - 3 * letter))
+    let before = tabbedLine("aa \t", [(50, .left)], isRightToLeft: true)
+    check(isAt(before, 3, 0) && isAt(before, 2, 50 - 3 * letter) && isAt(before, 0, 50 - 2 * letter))
+
+    // Text too long to end at a left stop starts there if the paragraph runs right to left, and where the tab is at a right stop if it doesn't.
+    check(isNear(CTLineGetTypographicBounds(tabbedLine("aa bb\tccccc", [(55, .left)], isRightToLeft: true), nil, nil, nil), 55 + 5 * letter, within: 0.05))
+    check(isNear(CTLineGetTypographicBounds(tabbedLine("aa bb\tccccc", [(55, .right)]), nil, nil, nil), 10 * letter, within: 0.05))
+}
+
 func checkRubyAnnotations() {
     let ruby = CTRubyAnnotationCreateWithAttributes(.center, .auto, .before, "a" as CFString, [:] as CFDictionary)
     check(CFGetTypeID(ruby) == CTRubyAnnotationGetTypeID() && CTRubyAnnotationGetAlignment(ruby) == .center && CTRubyAnnotationGetOverhang(ruby) == .auto)
