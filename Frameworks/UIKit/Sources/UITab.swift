@@ -21,6 +21,7 @@ extension UITab {
         title = ""
         super.init()
         enabledValue = false
+        springLoadedValue = false
     }
 
     /// The tab's identifier, title and what else it has been given.
@@ -84,6 +85,8 @@ extension UITab {
         didSet { item?.badgeValue = badgeValue }
     }
 
+    /// QUIRK: a tab made with a title and an identifier is spring-loaded, and one made with nothing is not; observed on
+    /// Mac Catalyst 27.0, pinned by runTabDefaultTests.
     @nonobjc final var springLoadedValue = true
     /// Where the tab may be placed; automatic at first.
     @objc var preferredPlacement: UITab.Placement = .automatic
