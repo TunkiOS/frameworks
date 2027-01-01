@@ -173,7 +173,8 @@ private func read(_ format: String, options: UInt = 0, metrics: [String: Double]
 
 /// A 200 by 50 row of three views with intrinsic sizes 20 by 10, 40 by 20 and 60 by 30, 5 points apart.
 private func stack(distribution: Int = 0, alignment: Int = 0, vertical: Bool = false, size: CGSize = CGSize(width: 200, height: 50),
-                   hidden: Set<Int> = [], spacing: [Double] = [5, 5, 5], marginsRelative: Bool = false) -> [CGRect] {
+                   hidden: Set<Int> = [], spacing: [Double] = [5, 5, 5], ownSpacing: Double? = nil,
+                   marginsRelative: Bool = false) -> [CGRect] {
     var m = model(root: size, children: 3)
     m.views[0].margins = LayoutInsets(top: 1, left: 2, bottom: 3, right: 4)
     let sizes = [(20.0, 10.0), (40.0, 20.0), (60.0, 30.0)]
@@ -188,6 +189,7 @@ private func stack(distribution: Int = 0, alignment: Int = 0, vertical: Bool = f
     description.alignment = alignment
     description.hidden = hidden
     description.spacingAfter = spacing
+    description.spacing = ownSpacing
     description.marginsRelative = marginsRelative
     description.intrinsicLengths = sizes.map { vertical ? $0.1 : $0.0 }
     m.constraints = StackArrangement.constraints(description)
@@ -221,6 +223,62 @@ private func rects(_ values: [(Double, Double, Double, Double)]) -> [CGRect] {
     #expect(stack(hidden: [2]) == rects([(0, 0, 135, 50), (138, 0, 0, 50), (140, 0, 60, 50)]))
     #expect(stack(spacing: [30, 5, 5]) == rects([(0, 0, 65, 50), (95, 0, 40, 50), (140, 0, 60, 50)]))
     #expect(stack(marginsRelative: true) == rects([(2, 1, 84, 46), (91, 1, 40, 46), (136, 1, 60, 46)]))
+}
+
+/// A hidden view keeps its own size across the axis, where its alignment puts it, and does not count for the stack's.
+@Test func stackHiddenAcross() {
+    for (alignment, top) in [(1, 0.0), (3, 15), (4, 30)] {
+        #expect(stack(alignment: alignment, hidden: [2])[1] == CGRect(x: 138, y: top, width: 0, height: 20))
+    }
+    var m = model(root: .zero, children: 2)
+    for (index, size) in [(10.0, 5.0), (20.0, 35.0)].enumerated() {
+        m.views[index + 1].intrinsicWidth = size.0
+        m.views[index + 1].intrinsicHeight = size.1
+        m.views[index + 1].staysWhereItIs = false
+    }
+    var description = StackDescription(stack: 0, arranged: [1, 2])
+    description.alignment = 1
+    description.hidden = [2]
+    description.spacingAfter = [3, 3]
+    m.constraints = StackArrangement.constraints(description)
+    #expect(ConstraintLayout.solve(m, target: .fitting(width: 0, widthPriority: 50, height: 0, heightPriority: 50)).rootSize == CGSize(width: 10, height: 5))
+}
+
+/// A view's own space counts as the stack's in the shares of a proportional fill: 20, 40 and 60 of 130 points.
+@Test func stackProportionsWithASpace() {
+    let widths = stack(distribution: 2, spacing: [15, 5, 5], ownSpacing: 5).map(\.width)
+    #expect(zip(widths, [30.8, 61.5, 87.7]).allSatisfy { abs(Double($0) - $1) <= 0.5 })
+}
+
+/// Views of 30, 50 and 20 with a space of 15 and one of 6 ask for 196 points, where each has its share of 112.
+@Test func stackFitsItsProportions() {
+    var m = model(root: .zero, children: 3)
+    for (index, width) in [30.0, 50, 20].enumerated() {
+        m.views[index + 1].intrinsicWidth = width
+        m.views[index + 1].intrinsicHeight = 10
+        m.views[index + 1].staysWhereItIs = false
+    }
+    var description = StackDescription(stack: 0, arranged: [1, 2, 3])
+    (description.distribution, description.spacing, description.spacingAfter) = (2, 6, [15, 6, 6])
+    description.intrinsicLengths = [30, 50, 20]
+    m.constraints = StackArrangement.constraints(description)
+    let size = ConstraintLayout.solve(m, target: .fitting(width: 0, widthPriority: 50, height: 0, heightPriority: 50)).rootSize
+    #expect(abs(size.width - 196) < 0.01)
+}
+
+/// Centers stop being evenly spaced before views that resist it are pressed.
+@Test func stackCenteringGivesWay() {
+    let places = stack(distribution: 4, size: CGSize(width: 125, height: 50))
+    #expect(places.map(\.width).reduce(0, +) == 115 && places[1].minX == places[0].maxX + 5 && places[2].minX == places[1].maxX + 5)
+}
+
+/// However many weaker constraints pull the other way, a stronger one is held first.
+@Test func strongerConstraintsAreNotOutvoted() {
+    let solver = LayoutSolver(), width = LayoutVariable()
+    for _ in 0..<40 { solver.add(LayoutExpression(width), .equal, strength: LayoutSolver.strength(250)) }
+    solver.add(LayoutExpression(width) + -100, .equal, strength: LayoutSolver.strength(251))
+    solver.updateVariables()
+    #expect(width.value == 100)
 }
 
 @Test func stackVertical() {
