@@ -1260,6 +1260,14 @@ static OSStatus noHelp(ControlRef control, Point mouse, HMContentRequest request
 }
 #endif
 
+static Boolean fruitName(short item, ScriptCode *script, StringPtr *name, void *context) {
+    static unsigned char names[4][8] = { "\4Pear", "\5apple", "\6Banana", "\5banjo" };
+    (void)context;
+    if (item < 0 || item > 3) return false;
+    *script = 0;
+    *name = names[item];
+    return true;
+}
 int main(int argc, char **argv) {
     (void)argc;
     int failures = 0;
@@ -1492,6 +1500,36 @@ int main(int argc, char **argv) {
         DisposeWindow(drawer);
         DisposeWindow(sheet);
         DisposeWindow(parent);
+    }
+    // Type selection: keys join within a second, and pick a list's item by its name.
+    {
+        TypeSelectRecord typed;
+        memset(&typed, 0xFF, sizeof typed);
+        TypeSelectClear(&typed);
+        EventRecord key = { keyDown, 'b', 100, { 0, 0 }, 0 }, click = { mouseDown, 'x', 100, { 0, 0 }, 0 };
+        EventRecord command = { keyDown, 'q', 100, { 0, 0 }, cmdKey };
+        Boolean cleared = typed.tsrKeyStrokes[0] == 0 && typed.tsrLastKeyTime == 0;
+        Boolean first = TypeSelectNewKey(&key, &typed), notKey = TypeSelectNewKey(&click, &typed), withCommand = TypeSelectNewKey(&command, &typed);
+        short byFirst = TypeSelectFindItem(&typed, 4, tsNormalSelectMode, fruitName, NULL);
+        key.message = 'a'; key.when = 130;
+        Boolean second = TypeSelectNewKey(&key, &typed);
+        key.message = 'n'; key.when = 150; TypeSelectNewKey(&key, &typed);
+        key.message = 'j'; key.what = autoKey; TypeSelectNewKey(&key, &typed);
+        short byFour = TypeSelectFindItem(&typed, 4, tsNormalSelectMode, fruitName, NULL);
+        short before = TypeSelectFindItem(&typed, 4, tsPreviousSelectMode, fruitName, NULL);
+        unsigned char same[] = "\4BANJ", later[] = "\3cat";
+        short equal = TypeSelectCompare(&typed, 0, same), sortsBefore = TypeSelectCompare(&typed, 0, later);
+        unsigned char count = typed.tsrKeyStrokes[0];
+        key.message = 'p'; key.what = keyDown; key.when = 300;
+        TypeSelectNewKey(&key, &typed);
+        if (!cleared || !first || notKey || withCommand || byFirst != 2 || !second || count != 4 || typed.tsrKeyStrokes[0] != 1
+            || typed.tsrKeyStrokes[1] != 'p' || typed.tsrLastKeyTime != 300 || byFour != 3 || before != 2 || equal != 0
+            || sortsBefore != -1 || TypeSelectFindItem(&typed, 4, tsNormalSelectMode, NULL, NULL) != -1
+            || TypeSelectFindItem(&typed, 4, tsNormalSelectMode, fruitName, NULL) != 0) {
+            printf("TypeSelectNewKey: %d %d %d %d, found %d then %d, before %d, compare %d %d, %d keys\n", cleared, first, notKey, withCommand,
+                   byFirst, byFour, before, equal, sortsBefore, count);
+            failures++;
+        }
     }
     // With the button up, a region drag ends where it began.
     {
