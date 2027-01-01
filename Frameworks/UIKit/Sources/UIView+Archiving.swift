@@ -36,6 +36,7 @@ enum ViewArchiveKey {
     static let compression = "UIViewContentCompressionResistancePriority"
     static let guides = "UIViewLayoutGuides"
     static let margins = "UIViewLayoutMargins"
+    static let marginsAreDirectional = "UIViewLayoutMarginsAreDirectional"
     static let preservesSpecificMargins = "UIViewPreservesSpecificSuperviewMargins"
     static let preservesMargins = "UIViewPreservesSuperviewMargins"
     static let insetsFromSafeArea = "UIViewInsetsLayoutMarginsFromSafeArea"
@@ -97,6 +98,11 @@ extension UIView {
         }
         archivedRestorationIdentifier = coder.decodeObject(forKey: Key.restoration) as? String
         archivedSemanticContentAttribute = coder.decodeInteger(forKey: Key.semantic)
+        if coder.decodeBool(forKey: Key.marginsAreDirectional) {
+            let margins = ownMargins, mirrored = runsRightToLeft
+            layoutRecord.directionalMargins = NSDirectionalEdgeInsets(top: margins.top, leading: mirrored ? margins.right : margins.left,
+                                                                      bottom: margins.bottom, trailing: mirrored ? margins.left : margins.right)
+        }
         if let traits = coder.decodeObject(forKey: Key.overrides) as? UITraitCollection { overrideUserInterfaceStyle = traits.userInterfaceStyle }
     }
 }
@@ -172,6 +178,7 @@ extension UIView {
                                  height: CGFloat(contentCompressionResistancePriority(for: .vertical).rawValue))
         if compression != CGSize(width: 750, height: 750) { coder.encode(__NSStringFromCGSize(compression), forKey: Key.compression) }
         if !insetsEqual(ownMargins, UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)) { coder.encode(__NSStringFromUIEdgeInsets(ownMargins), forKey: Key.margins) }
+        if hasLayoutRecord, layoutRecord.directionalMargins != nil { coder.encode(true, forKey: Key.marginsAreDirectional) }
         if preservesSuperviewLayoutMargins {
             // The edges, as a mask.
             coder.encode(Int(layoutRecord.preservedMarginEdges.intersection(.all).rawValue), forKey: Key.preservesSpecificMargins)
