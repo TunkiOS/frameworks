@@ -62,6 +62,7 @@ if #available(macOS 27.0, *) {
     checkTextStyles()
     checkBoldText()
     checkTextStyleFonts()
+    checkTextStyleVariants()
     checkDescriptorOptions()
     try checkSystemFiles()
     checkClippingMetrics()
