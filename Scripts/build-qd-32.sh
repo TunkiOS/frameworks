@@ -1,8 +1,9 @@
 #!/bin/sh
 # Builds QD as a 32-bit Linux library, for i386 or ppc: Graphite's QuickDraw,
 # in the libGraphiteToolbox.so that Scripts/build-hitoolbox-32-swift.sh
-# builds, the functions of Frameworks/QD/Sources/Regions32.c, and the
-# placeholders of Placeholders32.c there for the rest, into libQD.so beside it.
+# builds, the functions of the other *32.c files in Frameworks/QD/Sources, and
+# the placeholders of Placeholders32.c there for the rest, into libQD.so beside
+# it.
 #
 # Usage: Scripts/build-qd-32.sh i386|ppc [build directory]
 #
@@ -11,7 +12,7 @@
 # and SWIFT_TOOLCHAIN names the same toolchain. The library needs
 # libGraphiteToolbox.so, so a program that loads it finds QuickDraw's
 # functions there, under the same names, and the same script's
-# libCarbonCore.so, for the Memory Manager's handles.
+# libCarbonCore.so, for the Memory Manager's handles and the File Manager.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 arch=${1:?usage: build-qd-32.sh i386|ppc [build directory]}
@@ -29,15 +30,18 @@ if [ ! -e "$out/libGraphiteToolbox.so" ]; then
 fi
 clang=${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}clang
 
-for source in Placeholders32 Regions32; do
+objects=
+for source in "$root"/Frameworks/QD/Sources/*32.c; do
+    object=$out/QD$(basename "$source" .c).o
     # shellcheck disable=SC2086
     "$clang" -target "$triple" --sysroot="$sysroot" -std=gnu11 -O2 -fPIC $flags \
-        -c "$root/Frameworks/QD/Sources/$source.c" -o "$out/QD$source.o"
+        -c "$source" -o "$object"
+    objects="$objects $object"
 done
 # --no-as-needed keeps both libraries whatever QD's own code calls: Graphite's
 # is where most of its functions are.
 # shellcheck disable=SC2086
-"$clang" -target "$triple" --sysroot="$sysroot" -fuse-ld=lld -shared -o "$out/libQD.so" "$out/QDPlaceholders32.o" "$out/QDRegions32.o" \
+"$clang" -target "$triple" --sysroot="$sysroot" -fuse-ld=lld -shared -o "$out/libQD.so" $objects \
     -Wl,-soname,libQD.so -Wl,--no-as-needed -L "$out" -lGraphiteToolbox -lCarbonCore -Wl,-rpath,'$ORIGIN'
 
 # A placeholder of a function Graphite implements would hide it: regenerate
