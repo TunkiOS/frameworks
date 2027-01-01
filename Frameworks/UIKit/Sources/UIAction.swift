@@ -1,4 +1,5 @@
 import Foundation
+import UIKitPrivate
 
 @objc @implementation
 extension UIAction {
@@ -112,6 +113,17 @@ extension UIAction {
 
     /// The identifier's hash, so equal actions hash alike.
     @objc public override var hash: Int { actionRecord.identifier.hash }
+
+    /// The title and the image when there are any, and the attributes.
+    ///
+    /// QUIRK: the other values are left out; observed on Mac Catalyst 27.0, pinned by runObjectDescriptionTests.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        var parts = ["<\(NSStringFromClass(type(of: self))): \(MenuLeaves.address(self))"]
+        if !title.isEmpty { parts.append("title = \(title)") }
+        if let image { parts.append("image = \(image.describedInMenu)") }
+        if let names = MenuValues.attributeDescription(attributes.rawValue) { parts.append("attributes = \(names)") }
+        return parts.joined(separator: "; ") + ">"
+    }
 
     /// Runs the handler with a sender, which `sender` reads while it runs.
     @nonobjc final func perform(sender: Any?) {
