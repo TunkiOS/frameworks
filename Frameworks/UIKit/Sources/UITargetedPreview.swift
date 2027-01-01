@@ -47,6 +47,14 @@ extension UIPreviewParameters {
         set { previewRecord.backgroundColor = newValue }
     }
 
+    /// The color, and the paths that were set; the words were observed on Mac Catalyst 27.0, and runObjectDescriptionTests pins them.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        var parts = ["\(briefly(self).dropLast())", "backgroundColor = \(backgroundColor.description)"]
+        if let visiblePath = previewRecord.visiblePath { parts.append("visiblePath = \(visiblePath.description)") }
+        if let shadowPath = previewRecord.shadowPath { parts.append("shadowPath = \(shadowPath.description)") }
+        return parts.joined(separator: "; ") + ">"
+    }
+
     /// A copy of the same class with the same paths and color.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
         let copy = (type(of: self) as NSObject.Type).init() as! UIPreviewParameters
@@ -101,6 +109,14 @@ extension UIPreviewTarget {
     @objc var center: CGPoint { targetRecord.center }
     /// The transform applied to the preview.
     @objc var transform: CGAffineTransform { targetRecord.transform }
+
+    /// The container, the center and a transform that is not the identity; the words were observed on Mac Catalyst 27.0, and runObjectDescriptionTests pins them.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        let t = transform
+        let numbers = [t.a, t.b, t.c, t.d, t.tx, t.ty].map { String(format: "%.17g", Double($0)) }.joined(separator: ", ")
+        return "\(briefly(self).dropLast()); container = \(briefly(container)); "
+            + "center = (\(String(format: "%g %g", Double(center.x), Double(center.y))))\(t.isIdentity ? "" : "; transform = [\(numbers)]")>"
+    }
 
     /// A target cannot change, so it is its own copy.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
@@ -168,6 +184,11 @@ extension UITargetedPreview {
             return UITargetedDragPreview(view: view, parameters: parameters, target: newTarget)
         }
         return UITargetedPreview(view: view, parameters: parameters, target: newTarget)
+    }
+
+    /// The view, parameters and target by their classes and addresses; the words were observed on Mac Catalyst 27.0, and runObjectDescriptionTests pins them.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        "\(briefly(self).dropLast()); view = \(briefly(view)); parameters = \(briefly(parameters)); target = \(briefly(target))>"
     }
 
     /// A preview cannot change, so it is its own copy.
