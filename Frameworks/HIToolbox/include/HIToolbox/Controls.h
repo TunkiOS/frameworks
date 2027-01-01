@@ -838,6 +838,9 @@ extern OSErr ReverseKeyboardFocus(WindowRef inWindow);
 /// Types a key into a control; the part that took it, or 0.
 extern ControlPartCode HandleControlKey(ControlRef inControl, SInt16 inKeyCode, SInt16 inCharCode, EventModifiers inModifiers);
 
+/// Follows the mouse from where it went down and moves a control as far as it went, within limits and along an axis.
+extern void DragControl(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis);
+
 #endif /* !__LP64__ */
 
 #if !__LP64__
