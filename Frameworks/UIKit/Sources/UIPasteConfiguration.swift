@@ -192,7 +192,6 @@ extension UIPasteControl {
     @objc(initWithConfiguration:) init(configuration: UIPasteControl.Configuration) {
         look = configuration.values
         super.init(frame: .zero)
-        addTarget(self, action: #selector(_compatPaste), for: .primaryActionTriggered)
     }
 
     /// A control read back from an archive, with its look, and its target when that is in the archive.
@@ -200,7 +199,6 @@ extension UIPasteControl {
         super.init(coder: coder)
         if let archived = coder.decodeObject(of: UIPasteControl.Configuration.self, forKey: "UIPasteControlConfiguration") { look = archived.values }
         pasteTarget = coder.decodeObject(forKey: "UIPasteControlTarget") as? any UIPasteConfigurationSupporting
-        addTarget(self, action: #selector(_compatPaste), for: .primaryActionTriggered)
     }
 
     /// Writes the control's own values, its look, and its target when that is archived too.
@@ -213,7 +211,6 @@ extension UIPasteControl {
     /// A control of the frame with the default look.
     @objc(initWithFrame:) public override init(frame: CGRect) {
         super.init(frame: frame)
-        addTarget(self, action: #selector(_compatPaste), for: .primaryActionTriggered)
     }
 
     /// QUIRK: the control gives a new copy of its look each time; observed
@@ -225,6 +222,14 @@ extension UIPasteControl {
     @objc weak var target: (any UIPasteConfigurationSupporting)? {
         get { pasteTarget }
         set { pasteTarget = newValue }
+    }
+
+    /// Pastes when the control is used, after what a program added to it.
+    /// QUIRK: the control's own part is not among its targets; observed on Mac Catalyst 27.0, pinned by
+    /// runControlDefaultTests.
+    @objc(sendActionsForControlEvents:) public override func sendActions(for controlEvents: UIControl.Event) {
+        super.sendActions(for: controlEvents)
+        if controlEvents.contains(.primaryActionTriggered) { _compatPaste() }
     }
 
     /// The control draws nothing here, so it takes no room of its own.
