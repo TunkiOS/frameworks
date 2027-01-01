@@ -16,19 +16,20 @@ extension UISearchController {
     @objc(initWithSearchResultsController:) init(searchResultsController: UIViewController?) {
         results = searchResultsController
         super.init(nibName: nil, bundle: nil)
-        modalPresentationStyle = .custom
+        setUpTransition()
     }
 
     /// A search controller with no results controller; the nib is not read.
     @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
-        modalPresentationStyle = .custom
+        setUpTransition()
     }
 
     /// A search controller read from an archive or a storyboard: its search bar, results controller and
     /// presentation flags, on top of a controller's own values.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        setUpTransition()
         decodeSearch(from: coder)
     }
 
@@ -80,8 +81,13 @@ extension UISearchController {
         return made
     }
 
-    /// Where the search bar sits: where the navigation bar put it, else automatic.
-    @objc var searchBarPlacement: UINavigationItem.SearchBarPlacement { barPresenter?.navigationItem.searchBarPlacement ?? .automatic }
+    /// Where the search bar sits: where the navigation bar put it.
+    ///
+    /// QUIRK: stacked while it is in none; observed on Mac Catalyst 27.0, pinned by runSearchDefaultTests.
+    @objc var searchBarPlacement: UINavigationItem.SearchBarPlacement { barPresenter?.navigationItem.searchBarPlacement ?? .stacked }
+
+    /// The search bar takes the focus.
+    @objc public override var preferredFocusEnvironments: [any UIFocusEnvironment] { [searchBar] }
 
     /// The view the results go in, over the content of the controller the search is for.
     @objc(loadView) public override func loadView() { view = SearchPresentationView(frame: UIScreen.main.bounds) }
@@ -118,9 +124,14 @@ extension UISearchController {
     @objc var scopeBarActivation: UISearchController.ScopeBarActivation = .manual
 
     /// The suggestions offered under the search bar.
+    ///
+    /// QUIRK: with none, also after setting nil, the list is empty and not nil; observed on Mac Catalyst 27.0, pinned by
+    /// runSearchDefaultTests.
     @objc var searchSuggestions: [any UISearchSuggestion]? {
-        didSet { showSuggestions() }
+        get { offered }
+        set { offered = newValue ?? []; showSuggestions() }
     }
+    @nonobjc final var offered: [any UISearchSuggestion] = []
 
     /// Whether suggestions are left out when the search bar is stacked.
     @objc var ignoresSearchSuggestionsForSearchBarPlacementStacked = false {
@@ -129,6 +140,14 @@ extension UISearchController {
 }
 
 extension UISearchController {
+    /// QUIRK: a search controller is presented in the custom style, dissolves in, and is its own transitioning delegate;
+    /// observed on Mac Catalyst 27.0, pinned by runSearchDefaultTests.
+    @nonobjc fileprivate func setUpTransition() {
+        modalPresentationStyle = .custom
+        modalTransitionStyle = .crossDissolve
+        transitioningDelegate = self
+    }
+
     /// Starts the search: the delegate presents the controller if it does that; otherwise the search
     /// starts in place when the search bar is in a window, and nothing happens when it is not.
     @nonobjc fileprivate func activate() {

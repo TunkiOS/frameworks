@@ -4,8 +4,8 @@
 /// background effect, color or shadow color. The default background is a
 /// blur effect with the system's chrome shadow color and no background color;
 /// the opaque one is the system background color with that shadow and no
-/// effect or background image; the transparent one has no effect, colors or
-/// images at all.
+/// effect; the transparent one has no effect or colors. Each of them takes
+/// away the images the appearance had.
 public enum BarBackground: Sendable, Equatable {
     case `default`
     case opaque
@@ -30,10 +30,10 @@ public enum BarBackground: Sendable, Equatable {
         switch self {
         case .default:
             return Plan(blurEffect: true, systemBackgroundColor: false, chromeShadowColor: true,
-                        clearsBackgroundImage: false, clearsShadowImage: false)
+                        clearsBackgroundImage: true, clearsShadowImage: true)
         case .opaque:
             return Plan(blurEffect: false, systemBackgroundColor: true, chromeShadowColor: true,
-                        clearsBackgroundImage: true, clearsShadowImage: false)
+                        clearsBackgroundImage: true, clearsShadowImage: true)
         case .transparent:
             return Plan(blurEffect: false, systemBackgroundColor: false, chromeShadowColor: false,
                         clearsBackgroundImage: true, clearsShadowImage: true)

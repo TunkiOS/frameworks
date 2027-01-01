@@ -260,6 +260,16 @@ MainActor.assumeIsolated { runTextInputOptionTests() }
 MainActor.assumeIsolated { runTextUndoTests() }
 MainActor.assumeIsolated { runControlDefaultTests() }
 MainActor.assumeIsolated { runBaselineTests() }
+MainActor.assumeIsolated { runControllerDefaultTests() }
+MainActor.assumeIsolated { runNavigationDefaultTests() }
+MainActor.assumeIsolated { runSplitDefaultTests() }
+MainActor.assumeIsolated { runPageControllerDefaultTests() }
+MainActor.assumeIsolated { runCollectionControllerDefaultTests() }
+MainActor.assumeIsolated { runSearchDefaultTests() }
+MainActor.assumeIsolated { runBarAppearanceDefaultTests() }
+MainActor.assumeIsolated { runBarDefaultTests() }
+MainActor.assumeIsolated { runTabDefaultTests() }
+MainActor.assumeIsolated { runSystemControllerDefaultTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")

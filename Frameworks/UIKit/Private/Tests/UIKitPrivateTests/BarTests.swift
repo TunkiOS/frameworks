@@ -117,6 +117,9 @@ private func measure(_ text: String) -> CGFloat { CGFloat(text.count) * 10 }
     #expect(BarBackground.opaque.plan.systemBackgroundColor && BarBackground.opaque.plan.clearsBackgroundImage)
     let transparent = BarBackground.transparent.plan
     #expect(!transparent.blurEffect && !transparent.chromeShadowColor && transparent.clearsShadowImage)
+    for background in [BarBackground.default, .opaque, .transparent] {
+        #expect(background.plan.clearsBackgroundImage && background.plan.clearsShadowImage)
+    }
 }
 
 private final class Node {}
@@ -142,10 +145,16 @@ private final class Node {}
 
 @Test func splitColumns() {
     let auto = SplitViewColumns.automaticDimension
-    #expect(SplitViewColumns.width(available: 1000, preferred: auto, fraction: auto, minimum: auto, maximum: auto) == 250)
-    #expect(SplitViewColumns.width(available: 1000, preferred: auto, fraction: 0.5, minimum: auto, maximum: auto) == 360)
-    #expect(SplitViewColumns.width(available: 1000, preferred: 100, fraction: auto, minimum: auto, maximum: auto) == 180)
-    #expect(SplitViewColumns.width(available: 1000, preferred: 300, fraction: auto, minimum: 0, maximum: 500) == 300)
+    func width(_ available: CGFloat, preferred: CGFloat = auto, fraction: CGFloat = auto, minimum: CGFloat = auto, maximum: CGFloat = auto) -> CGFloat {
+        SplitViewColumns.width(.primary, tripleColumn: false, available: available, preferred: preferred, fraction: fraction, minimum: minimum, maximum: maximum)
+    }
+    // The widths the system's primary column has on Mac Catalyst 27.0 in the pad idiom.
+    #expect(width(1330) == 416 && width(1024) == 416 && width(834) == 386 && width(820) == 372)
+    #expect(width(1330, fraction: 0.4) == 532 && width(1330, preferred: 300) == 300 && width(1330, preferred: 10) == 10 && width(1330, preferred: 1000) == 882)
+    #expect(width(1330, preferred: 300, minimum: 350) == 350 && width(1330, preferred: 300, maximum: 200) == 200)
+    #expect(width(500) == 416 && width(300) == 300, "with no room for the secondary column's least width it is not kept to what is left")
+    #expect(SplitViewColumns.width(.primary, tripleColumn: true, available: 1330, preferred: auto, fraction: auto, minimum: auto, maximum: auto) == 286)
+    #expect(SplitViewColumns.width(.supplementary, tripleColumn: true, available: 1330, preferred: auto, fraction: auto, minimum: auto, maximum: auto) == 340)
     let frames = SplitViewColumns.frames(visible: [.primary, .secondary], widths: [.primary: 250], bounds: CGRect(x: 0, y: 0, width: 1000, height: 700))
     #expect(frames[.primary] == CGRect(x: 0, y: 0, width: 250, height: 700))
     #expect(frames[.secondary] == CGRect(x: 250, y: 0, width: 750, height: 700))
@@ -154,6 +163,19 @@ private final class Node {}
     #expect(SplitViewColumns.hiddenColumns(preferredDisplayMode: 1, tripleColumn: false) == [.primary, .supplementary])
     #expect(SplitViewColumns.collapsedStack(toShow: .secondary, tripleColumn: true) == [.primary, .supplementary, .secondary])
     #expect(SplitViewColumns.collapsedStack(toShow: .supplementary, tripleColumn: false) == [])
+}
+
+@Test func splitViewsWantTheirColumnsTogether() {
+    let auto = SplitViewColumns.automaticDimension
+    func size(_ sides: [SplitColumn: CGFloat], secondary: CGFloat = SplitViewColumns.automaticDimension, minimum: CGFloat = SplitViewColumns.automaticDimension) -> CGSize {
+        SplitViewColumns.wantedSize(sides: sides, secondary: secondary, secondaryMinimum: minimum)
+    }
+    // The sizes the system's split view prefers on Mac Catalyst 27.0.
+    #expect(size([:]) == CGSize(width: 620, height: 680) && size([.primary: 416]).width == 1036)
+    #expect(size([.primary: 286, .supplementary: 340]).width == 1247 && size([.primary: 416, .inspector: 364]).width == 1400)
+    #expect(size([.primary: 416], secondary: 300).width == 716 && size([.primary: 416], minimum: 800).width == 1216)
+    #expect(SplitViewColumns.wantedWidth(.primary, tripleColumn: false, available: 800, preferred: 700, fraction: auto, minimum: auto, maximum: auto) == 700,
+            "the room for the others does not count")
 }
 
 @Test func searchBarHeightsMatchTheObservedSizes() {

@@ -32,10 +32,10 @@ private final class Sized: UIView {
     guard #available(iOS 26.0, macCatalyst 26.0, *) else { return }
     let tabs = makeTabs(["a", "b"])
     check(tabs.bottomAccessory == nil && tabs.tabBarMinimizeBehavior == .automatic && tabs.customizationIdentifier == nil, "no accessory at first (system)")
-    check(!tabs.isViewLoaded, "the view is not loaded yet")
+    check(tabs.isViewLoaded, "the view is loaded as the controller is made (system)")
     let guide = tabs.contentLayoutGuide
     check(tabs.isViewLoaded && guide.owningView === tabs.view && tabs.view.layoutGuides.contains(guide) && guide === tabs.contentLayoutGuide,
-          "the content guide is the view's, which it loads (system)")
+          "the content guide is the view's (system)")
     check(guide.identifier == "UITabBarController.contentLayoutGuide", "it has a name (system): \(guide.identifier)")
     tabs.customizationIdentifier = "mine"
     check(tabs.customizationIdentifier == "mine", "a customization identifier is kept (system)")

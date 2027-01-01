@@ -11,15 +11,19 @@
 @implementation UIImagePickerController {
     UIImagePickerControllerSourceType _source;
     BOOL _showsControls;
+    NSArray<NSString *> *_mediaTypes;
+    UIView *_cameraOverlayView;
+    CGAffineTransform _cameraViewTransform;
+    UIImagePickerControllerCameraCaptureMode _cameraCaptureMode;
+    UIImagePickerControllerCameraDevice _cameraDevice;
+    UIImagePickerControllerCameraFlashMode _cameraFlashMode;
 }
 
 // The navigation controller keeps the delegate.
 @dynamic delegate;
 
-@synthesize mediaTypes = _mediaTypes, allowsEditing = _allowsEditing, imageExportPreset = _imageExportPreset,
-    videoMaximumDuration = _videoMaximumDuration, videoQuality = _videoQuality, videoExportPreset = _videoExportPreset,
-    cameraOverlayView = _cameraOverlayView, cameraViewTransform = _cameraViewTransform,
-    cameraCaptureMode = _cameraCaptureMode, cameraDevice = _cameraDevice, cameraFlashMode = _cameraFlashMode;
+@synthesize allowsEditing = _allowsEditing, imageExportPreset = _imageExportPreset,
+    videoMaximumDuration = _videoMaximumDuration, videoQuality = _videoQuality, videoExportPreset = _videoExportPreset;
 
 + (BOOL)isSourceTypeAvailable:(UIImagePickerControllerSourceType)sourceType { return NO; }
 + (NSArray<NSString *> *)availableMediaTypesForSourceType:(UIImagePickerControllerSourceType)sourceType { return nil; }
@@ -28,7 +32,8 @@
 + (NSArray<NSNumber *> *)availableCaptureModesForCameraDevice:(UIImagePickerControllerCameraDevice)cameraDevice { return nil; }
 
 // QUIRK: a new picker offers images only and records at most 600 seconds at medium quality; observed on Mac
-// Catalyst 27.0, pinned by testSystemControllers. The camera's transform starts as the identity and its flash
+// Catalyst 27.0, pinned by testSystemControllers. It prefers to be 320 by 480 points; observed there, pinned by
+// runSystemControllerDefaultTests. The camera's transform starts as the identity and its flash
 // as automatic, as the documentation gives them.
 - (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
     self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
@@ -50,6 +55,17 @@
     _cameraViewTransform = CGAffineTransformIdentity;
     _cameraFlashMode = UIImagePickerControllerCameraFlashModeAuto;
     _showsControls = YES;
+    self.preferredContentSize = CGSizeMake(320, 480);
+}
+
+- (NSArray<NSString *> *)mediaTypes { return _mediaTypes; }
+
+// QUIRK: an empty list, or one of types the source has not got, raises NSInvalidArgumentException, and the list stays as
+// it was; observed on Mac Catalyst 27.0, pinned by runSystemControllerDefaultTests. No source is available here to say
+// what it has, so any type is taken.
+- (void)setMediaTypes:(NSArray<NSString *> *)mediaTypes {
+    if (mediaTypes.count == 0) [NSException raise:NSInvalidArgumentException format:@"No available types for source %ld", (long)_source];
+    _mediaTypes = [mediaTypes copy];
 }
 
 - (UIImagePickerControllerSourceType)sourceType { return _source; }
@@ -65,8 +81,8 @@
 - (BOOL)allowsImageEditing { return self.allowsEditing; }
 - (void)setAllowsImageEditing:(BOOL)allowsImageEditing { self.allowsEditing = allowsImageEditing; }
 
-// QUIRK: asking for the camera controls when the source is not the camera raises NSInvalidArgumentException;
-// observed on Mac Catalyst 27.0, pinned by testSystemControllers.
+// QUIRK: everything about the camera raises NSInvalidArgumentException, read, set or called, when the source is not the
+// camera; observed on Mac Catalyst 27.0, pinned by testSystemControllers and runSystemControllerDefaultTests.
 - (BOOL)showsCameraControls {
     [self requireCamera];
     return _showsControls;
@@ -77,15 +93,65 @@
     _showsControls = showsCameraControls;
 }
 
+- (UIView *)cameraOverlayView {
+    [self requireCamera];
+    return _cameraOverlayView;
+}
+
+- (void)setCameraOverlayView:(UIView *)cameraOverlayView {
+    [self requireCamera];
+    _cameraOverlayView = cameraOverlayView;
+}
+
+- (CGAffineTransform)cameraViewTransform {
+    [self requireCamera];
+    return _cameraViewTransform;
+}
+
+- (void)setCameraViewTransform:(CGAffineTransform)cameraViewTransform {
+    [self requireCamera];
+    _cameraViewTransform = cameraViewTransform;
+}
+
+- (UIImagePickerControllerCameraCaptureMode)cameraCaptureMode {
+    [self requireCamera];
+    return _cameraCaptureMode;
+}
+
+- (void)setCameraCaptureMode:(UIImagePickerControllerCameraCaptureMode)cameraCaptureMode {
+    [self requireCamera];
+    _cameraCaptureMode = cameraCaptureMode;
+}
+
+- (UIImagePickerControllerCameraDevice)cameraDevice {
+    [self requireCamera];
+    return _cameraDevice;
+}
+
+- (void)setCameraDevice:(UIImagePickerControllerCameraDevice)cameraDevice {
+    [self requireCamera];
+    _cameraDevice = cameraDevice;
+}
+
+- (UIImagePickerControllerCameraFlashMode)cameraFlashMode {
+    [self requireCamera];
+    return _cameraFlashMode;
+}
+
+- (void)setCameraFlashMode:(UIImagePickerControllerCameraFlashMode)cameraFlashMode {
+    [self requireCamera];
+    _cameraFlashMode = cameraFlashMode;
+}
+
 - (void)requireCamera {
     if (_source != UIImagePickerControllerSourceTypeCamera) {
         [NSException raise:NSInvalidArgumentException format:@"Source type must be UIImagePickerControllerSourceTypeCamera"];
     }
 }
 
-- (void)takePicture {}
-- (BOOL)startVideoCapture { return NO; }
-- (void)stopVideoCapture {}
+- (void)takePicture { [self requireCamera]; }
+- (BOOL)startVideoCapture { [self requireCamera]; return NO; }
+- (void)stopVideoCapture { [self requireCamera]; }
 
 @end
 

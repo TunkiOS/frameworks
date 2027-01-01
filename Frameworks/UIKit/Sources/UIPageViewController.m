@@ -2,7 +2,7 @@
 
 // A page view controller keeps the shown pages as its children, their views laid side by side in its view, and
 // turns pages by asking its data source for the neighbours. Pages change at once; there is no curl or scroll
-// animation. Curling pages are turned by a pan or a tap; scrolling ones by the app.
+// animation, and the appearance callbacks of both pages come around the change. Curling pages are turned by a pan or a tap; scrolling ones by the app.
 
 @implementation UIPageViewController {
     UIPageViewControllerTransitionStyle _style;
@@ -10,6 +10,7 @@
     UIPageViewControllerSpineLocation _spine;
     NSArray<UIViewController *> *_pages;
     NSArray<UIGestureRecognizer *> *_recognizers;
+    CGFloat _spacing;
 }
 
 @synthesize delegate = _delegate, dataSource = _dataSource, doubleSided = _doubleSided;
@@ -23,8 +24,13 @@
     _style = style;
     _orientation = navigationOrientation;
     _pages = @[];
+    _spacing = [options[UIPageViewControllerOptionInterPageSpacingKey] doubleValue];
+    [self setUpStyle:style spine:options[UIPageViewControllerOptionSpineLocationKey]];
+    return self;
+}
+
+- (void)setUpStyle:(UIPageViewControllerTransitionStyle)style spine:(NSNumber *)spine {
     if (style == UIPageViewControllerTransitionStylePageCurl) {
-        NSNumber *spine = options[UIPageViewControllerOptionSpineLocationKey];
         _spine = spine ? (UIPageViewControllerSpineLocation)spine.integerValue : UIPageViewControllerSpineLocationMin;
         _doubleSided = _spine == UIPageViewControllerSpineLocationMid;
         _recognizers = @[[[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(turnWithPan:)],
@@ -33,16 +39,42 @@
         _spine = UIPageViewControllerSpineLocationNone;
         _recognizers = @[];
     }
+}
+
+// QUIRK: the keys, which are not documented, and that a missing style is the curl with its spine at the leading edge;
+// observed by archiving page view controllers and by reading one from a coder of the test's own on Mac Catalyst 27.0,
+// pinned by runPageControllerDefaultTests.
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    self = [super initWithCoder:coder];
+    if (!self) return nil;
+    _style = (UIPageViewControllerTransitionStyle)[coder decodeIntegerForKey:@"UITransitionStyle"];
+    _orientation = (UIPageViewControllerNavigationOrientation)[coder decodeIntegerForKey:@"UINavigationOrientation"];
+    NSNumber *spine = [coder containsValueForKey:@"UISpineLocation"] ? @([coder decodeIntegerForKey:@"UISpineLocation"]) : nil;
+    [self setUpStyle:_style spine:spine];
+    if ([coder containsValueForKey:@"UIDoubleSided"]) _doubleSided = [coder decodeBoolForKey:@"UIDoubleSided"];
+    _spacing = [coder decodeIntegerForKey:@"UIPageSpacing"];
+    NSArray *pages = [coder decodeObjectForKey:@"UIViewControllers"];
+    _pages = [pages isKindOfClass:NSArray.class] ? [pages copy] : @[];
+    for (UIViewController *page in _pages) {
+        if (![self.childViewControllers containsObject:page]) [self addChildViewController:page];
+    }
     return self;
 }
 
-- (instancetype)initWithCoder:(NSCoder *)coder {
-    return [self initWithTransitionStyle:UIPageViewControllerTransitionStyleScroll
-                   navigationOrientation:UIPageViewControllerNavigationOrientationHorizontal options:nil];
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [super encodeWithCoder:coder];
+    [coder encodeInteger:_style forKey:@"UITransitionStyle"];
+    [coder encodeInteger:_orientation forKey:@"UINavigationOrientation"];
+    [coder encodeInteger:_spine forKey:@"UISpineLocation"];
+    [coder encodeBool:_doubleSided forKey:@"UIDoubleSided"];
+    [coder encodeInteger:(NSInteger)_spacing forKey:@"UIPageSpacing"];
+    [coder encodeObject:_pages forKey:@"UIViewControllers"];
 }
 
+// QUIRK: made with no style, by init or for a nib, a page view controller curls; observed on Mac Catalyst 27.0, pinned
+// by runPageControllerDefaultTests.
 - (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
-    return [self initWithTransitionStyle:UIPageViewControllerTransitionStyleScroll
+    return [self initWithTransitionStyle:UIPageViewControllerTransitionStylePageCurl
                    navigationOrientation:UIPageViewControllerNavigationOrientationHorizontal options:nil];
 }
 
@@ -51,6 +83,12 @@
 - (UIPageViewControllerSpineLocation)spineLocation { return _spine; }
 - (NSArray<UIGestureRecognizer *> *)gestureRecognizers { return _recognizers; }
 - (NSArray<UIViewController *> *)viewControllers { return _pages; }
+
+// QUIRK: the pages get their appearance callbacks from this controller, which says it does not forward its own; observed
+// on Mac Catalyst 27.0, pinned by runPageControllerDefaultTests. They appear and disappear with it (the children below),
+// and with a page turned while it is on screen (showPages:animated:).
+- (BOOL)shouldAutomaticallyForwardAppearanceMethods { return NO; }
+- (NSArray<UIViewController *> *)_compatAppearingChildren { return self.childViewControllers; }
 
 // How many pages show at once.
 - (NSUInteger)requiredPageCount {
@@ -83,48 +121,79 @@ static NSString *SpineName(UIPageViewControllerSpineLocation spine) {
         }
         return;
     }
-    [self showPages:pages];
+    [self showPages:pages animated:animated];
     if (completion && self.isViewLoaded) completion(YES);
 }
 
-- (void)showPages:(NSArray<UIViewController *> *)pages {
-    for (UIViewController *old in _pages) {
-        if ([pages containsObject:old]) continue;
-        [old willMoveToParentViewController:nil];
-        if (old.isViewLoaded) [old.view removeFromSuperview];
-        [old removeFromParentViewController];
-    }
+// Shows the pages given in place of those shown, telling each page that comes or goes, and no other, that it appears or
+// disappears when this controller is on screen; otherwise a page hears it when the controller itself appears.
+//
+// QUIRK: curling, a page is gone before the next comes, which appears between its move to this controller's being
+// announced and made; scrolling, the next one is a child already and has been told it will appear before the last one
+// goes; observed on Mac Catalyst 27.0, pinned by runPageControllerDefaultTests.
+- (void)showPages:(NSArray<UIViewController *> *)pages animated:(BOOL)animated {
     NSArray<UIViewController *> *previous = _pages;
+    BOOL scrolls = _style == UIPageViewControllerTransitionStyleScroll, shown = self.isViewAppeared;
+    NSMutableArray<UIViewController *> *arriving = [NSMutableArray array];
+    for (UIViewController *page in pages) {
+        if (![previous containsObject:page]) [arriving addObject:page];
+    }
     _pages = [pages copy];
-    for (UIViewController *page in _pages) {
-        if (![previous containsObject:page]) {
+    if (scrolls) {
+        for (UIViewController *page in arriving) {
             [self addChildViewController:page];
             [page didMoveToParentViewController:self];
+            if (shown) [page beginAppearanceTransition:YES animated:animated];
         }
+    }
+    for (UIViewController *old in previous) {
+        if (![pages containsObject:old]) [self removePage:old animated:animated];
+    }
+    for (UIViewController *page in arriving) {
+        if (!scrolls) {
+            [self addChildViewController:page];
+            if (shown) [page beginAppearanceTransition:YES animated:animated];
+        }
+        if (self.isViewLoaded) [self placePage:page];
+        if (shown) [page endAppearanceTransition];
+        // A page that sets other pages as it appears has left already.
+        if (!scrolls && page.parentViewController == self) [page didMoveToParentViewController:self];
     }
     if (self.isViewLoaded) [self placePages];
 }
 
-// The pages' views share the view's bounds: one fills it, two split it along the spine.
+// Takes a page out, with its disappearance around its view's leaving when it had appeared.
+- (void)removePage:(UIViewController *)page animated:(BOOL)animated {
+    BOOL appeared = page.isViewAppeared;
+    [page willMoveToParentViewController:nil];
+    if (appeared) [page beginAppearanceTransition:NO animated:animated];
+    if (page.isViewLoaded) [page.view removeFromSuperview];
+    if (appeared) [page endAppearanceTransition];
+    [page removeFromParentViewController];
+}
+
 - (void)placePages {
-    CGRect bounds = self.view.bounds;
-    NSUInteger count = _pages.count;
-    [_pages enumerateObjectsUsingBlock:^(UIViewController *page, NSUInteger index, BOOL *stop) {
-        CGRect frame = bounds;
-        if (count == 2) {
-            if (self->_orientation == UIPageViewControllerNavigationOrientationHorizontal) {
-                frame.size.width /= 2;
-                frame.origin.x += frame.size.width * index;
-            } else {
-                frame.size.height /= 2;
-                frame.origin.y += frame.size.height * index;
-            }
+    for (UIViewController *page in _pages) [self placePage:page];
+}
+
+// The pages' views share the view's bounds: one fills it, two split it along the spine.
+- (void)placePage:(UIViewController *)page {
+    NSUInteger index = [_pages indexOfObjectIdenticalTo:page];
+    if (index == NSNotFound) return;
+    CGRect frame = self.view.bounds;
+    if (_pages.count == 2) {
+        if (_orientation == UIPageViewControllerNavigationOrientationHorizontal) {
+            frame.size.width /= 2;
+            frame.origin.x += frame.size.width * index;
+        } else {
+            frame.size.height /= 2;
+            frame.origin.y += frame.size.height * index;
         }
-        UIView *view = page.view;
-        view.frame = frame;
-        view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-        if (view.superview != self.view) [self.view addSubview:view];
-    }];
+    }
+    UIView *view = page.view;
+    view.frame = frame;
+    view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    if (view.superview != self.view) [self.view addSubview:view];
 }
 
 - (void)viewDidLoad {
@@ -156,7 +225,7 @@ static NSString *SpineName(UIPageViewControllerSpineLocation spine) {
         [delegate pageViewController:self willTransitionToViewControllers:next];
     }
     NSArray<UIViewController *> *previous = _pages;
-    [self showPages:next];
+    [self showPages:next animated:YES];
     if ([delegate respondsToSelector:@selector(pageViewController:didFinishAnimating:previousViewControllers:transitionCompleted:)]) {
         [delegate pageViewController:self didFinishAnimating:YES previousViewControllers:previous transitionCompleted:YES];
     }

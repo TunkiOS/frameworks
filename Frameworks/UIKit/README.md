@@ -243,9 +243,22 @@ What the library must keep to:
   items that follow their title, toolbar items and `hidesBottomBarWhenPushed`.
   The tab bar controller has its tab bar, a More controller for the tabs past
   the fourth on a compact width, and `customizableViewControllers`
-  (see "Large titles, search and container controllers"). The defaults
-  make no blur effect, draw no symbol images, and use white for the system
-  background color.
+  (see "Large titles, search and container controllers"). The default
+  background of tool and tab bars has the system's blur effect and hairline;
+  neither is drawn until the program sets a look, and symbol images are not
+  drawn either.
+- What controllers and bars answer before a program sets anything
+  (`Tests/ControllerDefaultTests.swift`): an automatic presentation style read
+  as the one it stands for; the program's bundle as the nib's; the old layout
+  guides along the safe area; the pop gestures and Command-[ of a navigation
+  controller once its view is loaded; a tab bar controller's view loaded as it
+  is made; the controllers asked about focus and the status bar; a page view
+  controller that curls, and its archive; a collection view controller with no
+  layout; the split view's column widths and the size they want together, and
+  all column properties and methods raising in the classic style; the camera
+  properties of an image picker raising without a camera; the bars' own heights
+  in Auto Layout, and those and the other starting values of bars read from an
+  archive that says nothing of them.
 - Search, split views and tabs: `UISearchBar` (text, prompt, buttons, scope
   bar, images and offsets kept per icon and state, drawing; code's changes do
   not reach the delegate), `UISearchController` (its search bar, the updater
@@ -823,7 +836,8 @@ What the library must keep to:
 - `UIPageViewController`: one or two pages as children, laid out along the
   spine, the page counts the style and spine need, and curling pages turned
   by a pan or a tap through the data source and delegate (pages change at
-  once, without a curl or scroll).
+  once, without a curl or scroll). A page turned on screen hears that it
+  appears, and the one it replaces that it disappears, each once.
 - `UIDocument`: reading and writing its file on the main queue (data, or a
   file wrapper for a package), the file type from the extension, the
   document's state and its notification, change counting from the app and
@@ -1970,8 +1984,11 @@ Written since the lists above, which they replace where the two differ:
   system's rule of writing only changed values (`BarItemArchive` and
   `ItemAppearanceArchive` in UIKitPrivate). Badges are not written by their
   items, as on the system; a badge's count is written as the count, since the
-  system's own value for it changes from one process to the next. Images are
-  not written, as on the system.
+  system's own value for it changes from one process to the next. Images of
+  items are not written, as on the system. An appearance writes the style of a
+  background left as it was configured, and every value and image of one that
+  was changed, so that what a program took away stays away
+  (`runBarAppearanceArchiveTests`).
 - `performBatchUpdates:`, the animated setters of the bottom accessory and
   prominent tab, `frameInView:` of items (zero for one that is in no bar), and the finished images of tab bar items.
 - `UIMainMenuSystem`: the shared system is the main menu system, and a build
@@ -2329,10 +2346,30 @@ what the system's was seen to do on Mac Catalyst 27.0
 
 Where this differs from the system, on purpose:
 
+- What Mac Catalyst alone answers is left out: a controller's Touch Bar and an
+  alert's popover style. Private classes the system names in public properties
+  (a navigation or tab bar controller's view, the More controller, a search
+  bar's field, an input controller's text proxy) are plain ones of the public
+  class here, and a bar's or search bar's own gestures, pointer interactions,
+  focus guides, constraints and subviews are not there to list, since what the
+  bar shows is drawn. A status bar style of 3 is what the system's navigation
+  controller answers only with no window.
+- A split view controller's supplementary column width is that column's alone,
+  where the system adds the primary's once both show; and in less than about
+  750 points the primary column stays beside the secondary one, where the
+  system lays it over. The text formatting panel, which has no
+  contents here, has no children and prefers no size, and a cloud sharing
+  controller does not load its view as it is made.
+- A curling page view controller that is not on screen tells its pages nothing
+  until it is, where the system tells a page that it appears as soon as it is
+  set. A page on its way out does not say that it is moving from its parent
+  while it disappears, which no controller's child does here.
 - A property declared as never nil never answers nil. The system's does in an
   object made with `init`: a tab's title and identifier, an accessory's text,
   font, menu or view, the parts of a content-unavailable configuration,
-  separator colors, the configuration of a list content view. Here they are
+  separator colors, the configuration of a list content view. So does a
+  controller's old top and bottom layout guides before its view is loaded, and
+  the layout of a collection view controller made without one. Here they are
   empty, or the default, so a Swift program does not stop when it reads them;
   a text given to such a content-unavailable configuration is kept, where the
   system forgets it.

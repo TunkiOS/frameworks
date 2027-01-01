@@ -62,7 +62,7 @@ func runNavigationStateTests() {
     let nav = UINavigationController(rootViewController: a)
     check(nav.viewControllers.count == 1 && nav.topViewController === a && a.parent === nav, "the root is the stack and a child")
     check(a.take() == ["willMove"] && !a.isViewLoaded, "the root is told it will move; no didMove, no view yet (system)")
-    check(a.navigationController === nav && nav.navigationController === nav, "navigationController")
+    check(a.navigationController === nav && nav.navigationController == nil, "navigationController (system)")
     check(page("loose").navigationController == nil, "none outside one")
 
     nav.pushViewController(b, animated: false)
@@ -170,7 +170,7 @@ func runTabStateTests() {
     check(tabs.selectedIndex == 0 && tabs.selectedViewController === a, "the first is selected (system)")
     check(a.take() == ["willMove", "didMove", "load"] && b.take() == ["willMove", "didMove"], "tabs are done moving at once, and the selected one's view loads (system)")
     check(!b.isViewLoaded, "the others stay unloaded")
-    check(a.tabBarController === tabs && tabs.tabBarController === tabs && page("x").tabBarController == nil, "tabBarController")
+    check(a.tabBarController === tabs && tabs.tabBarController == nil && page("x").tabBarController == nil, "tabBarController (system)")
 
     tabs.selectedIndex = 7
     check(tabs.selectedIndex == 0, "an index out of range is ignored (system)")

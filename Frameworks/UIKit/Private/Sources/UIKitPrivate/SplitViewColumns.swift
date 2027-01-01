@@ -19,11 +19,13 @@ public enum SplitViewColumns {
     /// The value a width property holds when the split view is to choose.
     public static let automaticDimension = -CGFloat(Float.greatestFiniteMagnitude)
 
-    /// The share of the width a primary column takes with nothing set.
-    public static let defaultFraction: CGFloat = 0.25
-    /// The narrowest and widest a side column is with no bounds set.
+    /// The widths of the side columns with nothing set, as the system's on Mac Catalyst 27.0 in the pad idiom: the
+    /// primary beside the secondary alone, the primary of three columns, and the supplementary.
+    public static let primaryWidth: CGFloat = 416
+    public static let narrowPrimaryWidth: CGFloat = 286
+    public static let supplementaryWidth: CGFloat = 340
+    /// The narrowest a side column gets to make room for an inspector with no minimum set.
     public static let defaultMinimum: CGFloat = 180
-    public static let defaultMaximum: CGFloat = 360
 
     /// The columns a style has, in order from the leading edge: two
     /// (primary, secondary) or three (with the supplementary between).
@@ -31,15 +33,42 @@ public enum SplitViewColumns {
         tripleColumn ? [.primary, .supplementary, .secondary] : [.primary, .secondary]
     }
 
-    /// The width of a side column: the preferred width if set, else the
-    /// preferred fraction (or the default one) of the whole width, kept within
-    /// the minimum and maximum (or the defaults).
-    public static func width(available: CGFloat, preferred: CGFloat, fraction: CGFloat,
+    /// The width of a side column: the preferred width if set, else the preferred fraction of the whole width, else the
+    /// default one, within the minimum and maximum that are set.
+    ///
+    /// It leaves the secondary column its least width as far as the whole width has room for both; no width set counts
+    /// over that.
+    public static func width(_ column: SplitColumn, tripleColumn: Bool, available: CGFloat, preferred: CGFloat, fraction: CGFloat,
                              minimum: CGFloat, maximum: CGFloat) -> CGFloat {
-        let wanted = preferred >= 0 ? preferred : available * (fraction >= 0 ? fraction : defaultFraction)
-        let low = minimum >= 0 ? minimum : defaultMinimum
-        let high = maximum >= 0 ? maximum : defaultMaximum
-        return min(max(wanted, low), max(high, low))
+        let width = wantedWidth(column, tripleColumn: tripleColumn, available: available, preferred: preferred, fraction: fraction,
+                                minimum: minimum, maximum: maximum)
+        let room = available - secondaryMinimum
+        return room >= defaultMinimum ? min(width, room) : min(width, available)
+    }
+
+    /// The width a side column would have with no end of room for the others.
+    public static func wantedWidth(_ column: SplitColumn, tripleColumn: Bool, available: CGFloat, preferred: CGFloat, fraction: CGFloat,
+                                   minimum: CGFloat, maximum: CGFloat) -> CGFloat {
+        let automatic = column == .supplementary ? supplementaryWidth : tripleColumn ? narrowPrimaryWidth : primaryWidth
+        var width = preferred >= 0 ? preferred : fraction >= 0 ? available * fraction : automatic
+        if maximum >= 0 { width = min(width, maximum) }
+        if minimum >= 0 { width = max(width, minimum) }
+        return width
+    }
+
+    /// The size a split view wants when the program gives none: 620 by 680 points for the secondary column, and beside
+    /// it each other column that has a controller, whether it shows or not.
+    ///
+    /// The values are the system's on Mac Catalyst 27.0, where a supplementary column adds a point to its width.
+    ///
+    /// - Parameters:
+    ///   - sides: the widths wanted for the columns other than the secondary one that have a controller.
+    ///   - secondary: the secondary column's preferred width, negative when that is not set.
+    ///   - secondaryMinimum: the narrowest the secondary column gets, negative when that is not set.
+    public static func wantedSize(sides: [SplitColumn: CGFloat], secondary: CGFloat, secondaryMinimum: CGFloat) -> CGSize {
+        let content = max(secondary >= 0 ? secondary : 620, secondaryMinimum)
+        let beside = sides.reduce(0) { $0 + $1.value + ($1.key == .supplementary ? 1 : 0) }
+        return CGSize(width: content + beside, height: 680)
     }
 
     /// The frames of the visible columns, side by side from `x`: each side

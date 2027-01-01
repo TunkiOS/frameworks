@@ -202,7 +202,7 @@ private func runFocusTests() {
     check(sub.parentFocusEnvironment === controller.view, "a view's parent environment is its superview")
     check(controller.view.parentFocusEnvironment === controller, "a root view's parent environment is its controller")
     check(controller.preferredFocusEnvironments.first === controller.view, "a controller prefers its view")
-    check(!controller.restoresFocusAfterTransition, "a controller does not restore focus after transitions until told to")
+    check(controller.restoresFocusAfterTransition, "a controller restores focus after transitions (system, in a program with an application)")
     check(sub.preferredFocusEnvironments.isEmpty && sub.focusItemContainer === sub, "a view prefers nothing and holds its own items")
     check(sub.coordinateSpace === sub, "a view is its own coordinate space")
     // Mac Catalyst 27.0 gives every subview here; iOS documents the items in the rectangle.

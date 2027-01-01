@@ -36,8 +36,13 @@ extension UINavigationBar {
 
     /// A bar read from an archive: its items, looks and old customization values, on top of a view's own
     /// (see BarArchiving.swift).
+    ///
+    /// QUIRK: its margins and its priorities for its height are those of a new bar, whatever the archive has; observed on
+    /// Mac Catalyst 27.0, pinned by runBarDecodingDefaultTests.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        setUpNavigationBarSizing()
+        setContentCompressionResistancePriority(.defaultHigh, for: .vertical)
         decodeNavigationBar(from: coder)
     }
 
@@ -48,7 +53,21 @@ extension UINavigationBar {
     }
 
     /// A bar at a frame.
-    @objc(initWithFrame:) override init(frame: CGRect) { super.init(frame: frame) }
+    ///
+    /// QUIRK: it is not opaque, and has no margins of its own but keeps its superview's; observed on Mac Catalyst 27.0,
+    /// pinned by runBarDefaultTests.
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+        setUpNavigationBarSizing()
+        isOpaque = false
+    }
+
+    /// Has the bar hug its height and keep its superview's margins.
+    @nonobjc private final func setUpNavigationBarSizing() {
+        setUpBarSizing()
+        layoutMargins = .zero
+        preservesSuperviewLayoutMargins = true
+    }
 
     /// The old look.
     @objc var barStyle: UIBarStyle = .default {
@@ -229,6 +248,14 @@ extension UINavigationBar {
         CGSize(width: size.width, height: shown?.height ?? BarSizes.navigationBar + (topItem?.prompt == nil ? 0 : BarSizes.prompt))
     }
 
+    /// The bar's own height and no width of its own, for Auto Layout.
+    @objc public override var intrinsicContentSize: CGSize { barIntrinsicSize }
+
+    /// The bar is not looked through for what can have the focus.
+    ///
+    /// QUIRK: other bars are; observed on Mac Catalyst 27.0, pinned by runBarDefaultTests.
+    @objc public override var isTransparentFocusItem: Bool { false }
+
     /// Puts the search bar and the items' own views in place.
     @objc public override func layoutSubviews() {
         super.layoutSubviews()
@@ -265,6 +292,25 @@ extension UINavigationBar {
 }
 
 extension UIView {
+    /// Has Auto Layout keep a bar at its own height.
+    ///
+    /// QUIRK: a bar hugs its height at 750, where other views do at 250; observed on Mac Catalyst 27.0, pinned by
+    /// runBarDefaultTests.
+    @nonobjc func setUpBarSizing() { setContentHuggingPriority(startingHeightHugging, for: .vertical) }
+
+    /// The same for a bar read from an archive, unless that has the bar's priorities.
+    @nonobjc func setUpBarSizing(from coder: NSCoder) {
+        if !coder.containsValue(forKey: ViewArchiveKey.hugging) { setUpBarSizing() }
+    }
+
+    /// How strongly a new view of this class hugs its height.
+    @nonobjc var startingHeightHugging: UILayoutPriority {
+        self is UINavigationBar || self is UIToolbar || self is UITabBar || self is UISearchBar ? .defaultHigh : .defaultLow
+    }
+
+    /// No width, and the height the bar gives itself when asked what fits.
+    @nonobjc var barIntrinsicSize: CGSize { CGSize(width: UIView.noIntrinsicMetric, height: sizeThatFits(.zero).height) }
+
     /// The view's bounds without what its safe area leaves out at the left and the right.
     @nonobjc var boundsBetweenSafeEdges: CGRect {
         let insets = safeAreaInsets
@@ -287,7 +333,9 @@ extension UIView {
             ctx.fill(bounds)
         }
         appearance.backgroundImage?.draw(in: bounds)
-        if let shadow = appearance.shadowColor {
+        // The untouched look of a bar has the hairline of its blur, which is not drawn, and so nothing for it to end.
+        let untouched = old != nil && appearance.backgroundEffect != nil && appearance.shadowColor === UIBarAppearance.chromeShadow
+        if let shadow = appearance.shadowColor, !untouched {
             ctx.setFillColor(shadow.cgColor)
             ctx.fill(CGRect(x: 0, y: shadowAtTop ? 0 : bounds.height - 1, width: bounds.width, height: 1))
         }

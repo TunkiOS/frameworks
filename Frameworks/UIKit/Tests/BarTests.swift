@@ -76,8 +76,8 @@ func runBarItemTests() {
 
 func runAppearanceTests() {
     let plain = UIBarAppearance()
-    check(plain.idiom == .pad && plain.backgroundColor == nil && plain.shadowColor == nil && plain.backgroundEffect == nil,
-          "a fresh appearance has no background, pad idiom (system)")
+    check(plain.idiom == .pad && plain.backgroundColor == nil && plain.shadowColor != nil && plain.backgroundEffect != nil,
+          "a fresh appearance has the default background, pad idiom (system)")
     check(UIBarAppearance(idiom: .phone).idiom == .phone, "the idiom given (system)")
     plain.configureWithOpaqueBackground()
     check(plain.backgroundColor != nil && plain.shadowColor != nil, "the opaque background (system)")
@@ -211,7 +211,8 @@ func runBarControllerTests() {
           "the back button pops the controller")
     nav.isNavigationBarHidden = true
     check(nav.navigationBar.isHidden, "hiding the bar hides the view (system)")
-    check(nav.interactivePopGestureRecognizer?.isEnabled == true, "a pop gesture (system)")
+    nav.loadViewIfNeeded()
+    check(nav.interactivePopGestureRecognizer?.isEnabled == true, "a pop gesture, once the view is loaded (system)")
     check(!nav.hidesBarsOnSwipe && nav.barHideOnSwipeGestureRecognizer.view == nil, "no swipe gesture in the view (system)")
     nav.show(b, sender: nil)
     check(nav.topViewController === b, "show pushes (system)")

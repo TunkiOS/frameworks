@@ -219,7 +219,7 @@ private func focusContextWithoutMove() -> UIFocusUpdateContext { class_createIns
 func runControllerServiceTests() {
     let controller = UIViewController()
     check(controller.preferredFocusEnvironments.isEmpty && controller.parentFocusEnvironment == nil && controller.focusGroupIdentifier == nil
-          && !controller.restoresFocusAfterTransition && controller.shouldUpdateFocus(in: focusContextWithoutMove()),
+          && controller.restoresFocusAfterTransition && controller.shouldUpdateFocus(in: focusContextWithoutMove()),
           "before its view loads a controller prefers nothing for focus")
     let parent = UIViewController()
     parent.addChild(controller)

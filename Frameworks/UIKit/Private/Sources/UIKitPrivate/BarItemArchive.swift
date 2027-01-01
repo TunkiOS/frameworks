@@ -5,10 +5,14 @@
 /// except `UIEnabled` on every bar item and `UILargeTitleDisplayMode` on every
 /// navigation item; a background style chosen by a `configureWith…` method
 /// is written as `Background.Style` (1 default, 2 opaque, 3 transparent),
-/// and a navigation bar's default background as 3. Images, selection,
+/// and a navigation bar's default background as 3. Once a value of the
+/// background was changed, even back again, no style is written but every
+/// value there is, so that one taken away is missing, with the changed
+/// background as `Background.Visibility`. Images, selection,
 /// possible titles, primary actions and badges of bar button items are not
 /// written. Observed by archiving on Mac Catalyst 27.0, pinned by
-/// `barItemArchiveKeys`.
+/// `barItemArchiveKeys`, `barBackgroundStyles` and
+/// runBarAppearanceArchiveTests.
 public enum BarItemArchive {
     // Every bar item.
     public static let enabled = "UIEnabled"
@@ -65,10 +69,13 @@ public enum BarItemArchive {
     public static let idiom = "Idiom"
     public static let overrideStyle = "OverrideUIStyle"
     public static let backgroundStyle = "Background.Style"
+    public static let backgroundVisibility = "Background.Visibility"
     public static let backgroundColor = "Background.Color"
     public static let backgroundEffect = "Background.Effect"
+    public static let backgroundImage = "Background.Image"
     public static let backgroundContentMode = "Background.ImageContentMode"
     public static let shadowColor = "Background.ShadowColor"
+    public static let shadowImage = "Background.ShadowImage"
     public static let plainButtons = "PlainButtons"
     public static let doneButtons = "DoneButtons"
     public static let backButtons = "BackButtons"
@@ -85,23 +92,34 @@ public enum BarItemArchive {
     public static let itemWidth = "Layout.Width"
     public static let selectionTint = "Layout.SelectionIndicatorTintColor"
 
-    /// The background style written for a background chosen by a
-    /// `configureWith…` method (0 default, 1 opaque, 2 transparent).
-    public static func backgroundStyleValue(_ background: Int, navigationBar: Bool) -> Int {
+    /// The background style written for an appearance as a `configureWith…`
+    /// method left it, in place of the background's values.
+    public static func style(of background: BarBackground) -> Int {
         switch background {
-        case 1: return 2
-        case 2: return 3
-        default: return navigationBar ? 3 : 1
+        case .default: return 1
+        case .opaque: return 2
+        case .transparent: return 3
         }
     }
 
-    /// The background a written style stands for (0 default, 1 opaque, 2
-    /// transparent); a navigation bar's 3 is read as its default.
-    public static func background(fromStyle style: Int, navigationBar: Bool) -> Int {
+    /// The background a written style stands for, nil for an unknown one,
+    /// which reads as the one the appearance's class starts with.
+    public static func background(ofStyle style: Int) -> BarBackground? {
         switch style {
-        case 2: return 1
-        case 3: return navigationBar ? 0 : 2
-        default: return 0
+        case 1: return .default
+        case 2: return .opaque
+        case 3: return .transparent
+        default: return nil
+        }
+    }
+
+    /// The number written beside the values of a changed background for the
+    /// one that was changed; the default's, 0, is left out.
+    public static func visibility(of background: BarBackground) -> Int {
+        switch background {
+        case .default: return 0
+        case .opaque: return 2
+        case .transparent: return 1
         }
     }
 }

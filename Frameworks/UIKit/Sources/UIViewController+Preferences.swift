@@ -22,7 +22,8 @@ final class ControllerPreferenceRecord {
     var contentScrollViews: [UInt: UIScrollView] = [:]
     var restorationIdentifier: String?
     var restorationClass: AnyClass?
-    var layoutGuides: [String: ControllerLayoutSupport] = [:]
+    var topGuide: ControllerLayoutSupport?
+    var bottomGuide: ControllerLayoutSupport?
 }
 
 private nonisolated(unsafe) var preferenceRecordKey: UInt8 = 0
@@ -143,8 +144,8 @@ extension UIViewController {
     /// QUIRK: an automatic style is a form sheet, so it has a sheet presentation controller too; observed on Mac
     /// Catalyst 27.0, pinned by testControllerPreferences.
     @objc var sheetPresentationController: UISheetPresentationController? {
-        switch modalPresentationStyle {
-        case .formSheet, .pageSheet, .automatic: return presentationController as? UISheetPresentationController
+        switch presentedStyle {
+        case .formSheet, .pageSheet: return presentationController as? UISheetPresentationController
         default: return nil
         }
     }
@@ -169,7 +170,7 @@ extension UIViewController {
     /// QUIRK: YES for a form sheet (and so for the automatic style) and NO for the others; observed on Mac
     /// Catalyst 27.0, pinned by testControllerPreferences.
     @objc var disablesAutomaticKeyboardDismissal: Bool {
-        modalPresentationStyle == .formSheet || modalPresentationStyle == .automatic
+        modalPresentationStyle == .formSheet
     }
 
     @objc var performsActionsWhilePresentingModally: Bool { true }
@@ -235,30 +236,47 @@ extension UIViewController {
         }
     }
 
-    /// A guide of no length at the top of the view: bars here do not push content down.
+    /// The part of the view its safe area leaves out at the top, as a guide of the view.
+    ///
+    /// QUIRK: asking does not load the view, and a new view gets a new guide; observed on Mac Catalyst 27.0, pinned by
+    /// runControllerDefaultTests. The system's is nil until the view is loaded, though declared as never nil; here it is a
+    /// guide of no length, which joins the view once that is loaded and the guide is asked for again.
     @objc var topLayoutGuide: any UILayoutSupport { layoutSupport(top: true) }
 
-    /// A guide of no length at the bottom of the view.
+    /// The part of the view its safe area leaves out at the bottom, as a guide of the view.
     @objc var bottomLayoutGuide: any UILayoutSupport { layoutSupport(top: false) }
 }
 
-/// The old top and bottom layout guides: a layout guide of no height, at the top or bottom of the view.
+/// The old top and bottom layout guides: from an edge of the view to its safe area.
 final class ControllerLayoutSupport: UILayoutGuide, UILayoutSupport {
-    @objc var length: CGFloat { 0 }
+    fileprivate var isTop = true
+
+    /// How far the safe area is from the edge.
+    @objc var length: CGFloat {
+        guard let insets = owningView?.safeAreaInsets else { return 0 }
+        return isTop ? insets.top : insets.bottom
+    }
 }
 
 extension UIViewController {
-    /// The top or bottom guide, made once, and joined to the view once that is loaded.
-    @nonobjc func layoutSupport(top: Bool) -> ControllerLayoutSupport {
-        let key = top ? "UIViewControllerTopLayoutGuide" : "UIViewControllerBottomLayoutGuide"
-        let guide = preferenceRecord.layoutGuides[key] ?? ControllerLayoutSupport()
-        preferenceRecord.layoutGuides[key] = guide
-        if let view = viewIfLoaded, guide.owningView == nil {
-            guide.identifier = key
-            view.addLayoutGuide(guide)
-            let edge = top ? guide.topAnchor.constraint(equalTo: view.topAnchor) : guide.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-            NSLayoutConstraint.activate([edge, guide.heightAnchor.constraint(equalToConstant: 0)])
-        }
+    /// The top or bottom guide, made the first time it is asked for and in the view once that is loaded.
+    @nonobjc func layoutSupport(top: Bool) -> any UILayoutSupport {
+        let record = preferenceRecord, kept = top ? record.topGuide : record.bottomGuide
+        if let kept, kept.owningView === viewIfLoaded { return kept }
+        // One made before the view was loaded joins it; one of another view stays with that.
+        let guide = kept?.owningView == nil ? kept ?? ControllerLayoutSupport() : ControllerLayoutSupport()
+        guide.isTop = top
+        guide.identifier = top ? "UIVC-topLayoutGuide" : "UIVC-bottomLayoutGuide"
+        if top { record.topGuide = guide } else { record.bottomGuide = guide }
+        guard let view = viewIfLoaded else { return guide }
+        view.addLayoutGuide(guide)
+        let safe = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            guide.topAnchor.constraint(equalTo: top ? view.topAnchor : safe.bottomAnchor),
+            guide.bottomAnchor.constraint(equalTo: top ? safe.topAnchor : view.bottomAnchor),
+            guide.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            guide.widthAnchor.constraint(equalToConstant: 0),
+        ])
         return guide
     }
 }

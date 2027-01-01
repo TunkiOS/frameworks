@@ -185,6 +185,15 @@ static const char *const UIKitCoreDataPath = "/System/Library/Frameworks/CoreDat
     self.modalPresentationStyle = UIModalPresentationFormSheet;
 }
 
+// QUIRK: a browser made with no types, by init or for a nib, is as one given nil, and it can be the first responder. Observed on Mac Catalyst 27.0, pinned by runSystemControllerDefaultTests.
+- (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
+    self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
+    if (self) [self setUpWithTypes:@[UTTypeContent]];
+    return self;
+}
+
+- (BOOL)canBecomeFirstResponder { return YES; }
+
 - (NSArray<NSString *> *)allowedContentTypes { return [_types valueForKey:@"identifier"]; }
 - (NSArray<NSString *> *)recentDocumentsContentTypes { return [_types valueForKey:@"identifier"]; }
 - (NSArray<UTType *> *)contentTypesForRecentDocuments { return _types; }

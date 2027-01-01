@@ -277,7 +277,7 @@ private final class SidebarLog: NSObject, UITabBarControllerDelegate, UITabBarCo
         unloaded.viewControllers = [page("0")]
         _ = unloaded.tabBar
         unloaded.isTabBarHidden = true
-        check(unloaded.tabBar.isHidden && !unloaded.isViewLoaded, "the bar is hidden before there is a view")
+        check(unloaded.tabBar.isHidden && unloaded.view.window == nil, "the bar is hidden before it is on screen")
     }
     window.isHidden = true
 }

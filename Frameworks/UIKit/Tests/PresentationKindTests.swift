@@ -275,9 +275,9 @@ func runSystemControllerTests() {
     let picker = UIImagePickerController()
     check(picker.sourceType == .photoLibrary && picker.mediaTypes == ["public.image"] && !picker.allowsEditing,
           "a picker starts on the library, offering images")
-    check(picker.videoMaximumDuration == 600 && picker.videoQuality == .typeMedium && picker.cameraViewTransform == .identity
-          && picker.cameraFlashMode == .auto && picker.cameraDevice == .rear, "with the system's video and camera settings")
-    check(!picker.startVideoCapture(), "recording cannot start")
+    check(picker.videoMaximumDuration == 600 && picker.videoQuality == .typeMedium && raisesInChild { _ = picker.cameraFlashMode },
+          "with the system's video settings, and no camera settings without a camera")
+    check(raisesInChild { _ = picker.startVideoCapture() }, "recording cannot start (system)")
     check(!UIVideoEditorController.canEditVideo(atPath: "/tmp/video.mov"), "no video can be edited")
     let editor = UIVideoEditorController()
     check(editor.videoMaximumDuration == 600 && editor.videoQuality == .typeMedium, "an editor has the system's limits")

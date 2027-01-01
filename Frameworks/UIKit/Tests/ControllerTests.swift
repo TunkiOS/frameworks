@@ -29,7 +29,7 @@ final class Logged: UIViewController {
 func runControllerTests() {
     // Loading the view.
     let plain = Logged(nibName: "Name", bundle: nil)
-    check(plain.nibName == "Name" && plain.nibBundle == nil, "the nib name is kept")
+    check(plain.nibName == "Name" && plain.nibBundle === Bundle.main, "the nib name is kept, in the program's bundle (system)")
     check(!plain.isViewLoaded && plain.viewIfLoaded == nil && plain.log.isEmpty, "a new controller has no view")
     let loaded = plain.view
     check(plain.isViewLoaded && loaded === plain.viewIfLoaded && plain.log == ["loadView", "didLoad"], "asking for the view loads it, then viewDidLoad")

@@ -51,7 +51,7 @@ extension UIViewController {
                 state.children.append(child)
             }
         }
-        presentationRecord.definesContext = coder.decodeBool(forKey: Key.definesContext)
+        if coder.containsValue(forKey: Key.definesContext) { presentationRecord.definesContext = coder.decodeBool(forKey: Key.definesContext) }
         presentationRecord.providesContextStyle = coder.decodeBool(forKey: Key.providesContextStyle)
         if coder.containsValue(forKey: Key.transitionStyle),
            let style = UIModalTransitionStyle(rawValue: coder.decodeInteger(forKey: Key.transitionStyle)) {
@@ -102,7 +102,9 @@ extension UIViewController {
         coder.encode(false, forKey: Key.autoresizesView)
         if let items = bars.toolbarItems { coder.encode(items, forKey: Key.toolbarItems) }
         if !state.children.isEmpty { coder.encode(state.children, forKey: Key.children) }
-        if presentationRecord.definesContext { coder.encode(true, forKey: Key.definesContext) }
+        if presentationRecord.definesContext != presentationRecord.definesContextByDefault {
+            coder.encode(presentationRecord.definesContext, forKey: Key.definesContext)
+        }
         if presentationRecord.providesContextStyle { coder.encode(true, forKey: Key.providesContextStyle) }
         if presentationRecord.transitionStyle != .coverVertical {
             coder.encode(presentationRecord.transitionStyle.rawValue, forKey: Key.transitionStyle)
@@ -113,7 +115,9 @@ extension UIViewController {
         let preferred = presentationRecord.preferredContentSize
         if preferred != .zero { coder.encode(__NSStringFromCGSize(preferred), forKey: Key.preferredSize) }
         if let identifier = preferenceRecord.restorationIdentifier { coder.encode(identifier, forKey: Key.restoration) }
-        if let commands = keyCommands, !commands.isEmpty { coder.encode(commands, forKey: Key.keyCommands) }
+        // The command a navigation controller has by itself is not one that was added.
+        let back = (self as? UINavigationController)?.nav.backCommand
+        if let commands = keyCommands?.filter({ $0 !== back }), !commands.isEmpty { coder.encode(commands, forKey: Key.keyCommands) }
         if preferenceRecord.extendedEdges != .all {
             coder.encode(Int(preferenceRecord.extendedEdges.rawValue), forKey: Key.extendedEdges)
         }

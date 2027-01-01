@@ -35,8 +35,7 @@ extension UIPresentationController {
     /// QUIRK: automatic resolves to a form sheet; observed by reading the style of the presentation controller of
     /// a controller never presented on Mac Catalyst 27.0, pinned by testPresentationControllerDefaults.
     @objc var presentationStyle: UIModalPresentationStyle {
-        let style = presented.modalPresentationStyle
-        return style == .automatic ? .formSheet : style
+        presented.presentedStyle
     }
 
     @objc var containerView: UIView? { container }
@@ -80,6 +79,8 @@ extension UIPresentationController {
 final class ControllerPresentationRecord {
     var transitionStyle = UIModalTransitionStyle.coverVertical
     var definesContext = false
+    /// What `definesContext` is unless a program sets it, which an archive leaves out.
+    var definesContextByDefault = false
     var providesContextStyle = false
     var modalInPresentation = false
     weak var transitioningDelegate: (any UIViewControllerTransitioningDelegate)?
@@ -93,8 +94,9 @@ final class ControllerPresentationRecord {
     /// Hears that the controller is about to be dismissed, and then that it was, for a container that presents it as
     /// one of its columns.
     var dismissal: ((_ ended: Bool) -> Void)?
-    /// An appearance transition begun by `beginAppearanceTransition:animated:` and not yet ended: appearing or not.
-    var transition: Bool?
+    /// An appearance transition begun by `beginAppearanceTransition:animated:` and not yet ended: appearing or not, and
+    /// whether it is animated.
+    var transition: (appearing: Bool, animated: Bool)?
 }
 
 private nonisolated(unsafe) var presentationRecordKey: UInt8 = 0
@@ -196,14 +198,14 @@ extension UIViewController {
     }
 
     @objc(beginAppearanceTransition:animated:) func beginAppearanceTransition(_ isAppearing: Bool, animated: Bool) {
-        presentationRecord.transition = isAppearing
+        presentationRecord.transition = (isAppearing, animated)
         if isAppearing { beginAppearance(animated) } else { beginDisappearance(animated) }
     }
 
     @objc func endAppearanceTransition() {
-        guard let appearing = presentationRecord.transition else { return }
+        guard let transition = presentationRecord.transition else { return }
         presentationRecord.transition = nil
-        if appearing { endAppearance(false) } else { endDisappearance(false) }
+        if transition.appearing { endAppearance(transition.animated) } else { endDisappearance(transition.animated) }
     }
 
     @objc var shouldAutomaticallyForwardAppearanceMethods: Bool { true }
@@ -241,6 +243,16 @@ extension UIViewController {
 }
 
 extension UIViewController {
+    /// Gives a container its own defaults: it defines a presentation context and wants the full screen.
+    ///
+    /// QUIRK: a navigation and a tab bar controller do both until told otherwise; observed on Mac Catalyst 27.0, pinned by
+    /// runControllerDefaultTests.
+    @nonobjc func setUpAsContainer(from coder: NSCoder? = nil) {
+        presentationRecord.definesContextByDefault = true
+        if coder?.containsValue(forKey: ControllerArchiveKey.definesContext) != true { presentationRecord.definesContext = true }
+        setValue(true, forKey: "wantsFullScreenLayout")
+    }
+
     /// Whether this controller's class answers an action with a method of its own, not the base class's.
     @nonobjc func overridesShowing(_ action: Selector) -> Bool {
         guard let own = class_getInstanceMethod(type(of: self), action) else { return false }
@@ -293,16 +305,22 @@ extension UIViewController {
 
     /// A presentation controller of the class the controller's style calls for.
     @nonobjc func makePresentationController(presenting presenter: UIViewController?) -> UIPresentationController {
-        switch modalPresentationStyle {
+        switch presentedStyle {
         case .popover: return UIPopoverPresentationController(presentedViewController: self, presenting: presenter)
         case .formSheet, .pageSheet, .automatic: return UISheetPresentationController(presentedViewController: self, presenting: presenter)
         default: return UIPresentationController(presentedViewController: self, presenting: presenter)
         }
     }
 
+    /// The style the controller is presented in: a form sheet for the automatic one, whatever that reads as.
+    @nonobjc var presentedStyle: UIModalPresentationStyle {
+        let style = modalPresentationStyle
+        return style == .automatic || (state.style == .automatic && style == state.automaticStyle) ? .formSheet : style
+    }
+
     /// The class of presentation controller the controller's style calls for.
     @nonobjc var presentationControllerClass: UIPresentationController.Type {
-        switch modalPresentationStyle {
+        switch presentedStyle {
         case .popover: return UIPopoverPresentationController.self
         case .formSheet, .pageSheet, .automatic: return UISheetPresentationController.self
         default: return UIPresentationController.self
@@ -324,7 +342,7 @@ extension UIViewController {
 @MainActor
 func childAppearanceFollowsWindow(_ view: UIView) {
     guard let controller = view._compatOwningResponder() as? UIViewController, let parent = controller.parent,
-          controller.shouldAutomaticallyForwardAppearanceMethods, parent.isViewAppeared,
+          parent.shouldAutomaticallyForwardAppearanceMethods, parent.isViewAppeared,
           !controller.presentationRecord.containerSendsAppearance else { return }
     if view.window != nil, !controller.isViewAppeared {
         controller.beginAppearance(false)

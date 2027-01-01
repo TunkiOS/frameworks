@@ -55,9 +55,13 @@ extension UISearchBar {
 
     /// A bar read from an archive: its text, buttons, scopes, looks and the field's input traits, on top of
     /// a view's own (see BarArchiving.swift).
+    ///
+    /// QUIRK: it is opaque, whatever the archive has; observed on Mac Catalyst 27.0, pinned by runBarDecodingDefaultTests.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
         installParts()
+        setUpBarSizing(from: coder)
+        isOpaque = true
         decodeSearchBar(from: coder)
     }
 
@@ -146,6 +150,7 @@ extension UISearchBar {
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
         installParts()
+        setUpBarSizing()
     }
 
     /// Places the field and the buttons.
@@ -189,7 +194,7 @@ extension UISearchBar {
 
     /// A line above the field, nil for none.
     @objc var prompt: String? {
-        didSet { setNeedsDisplay(); setNeedsLayout() }
+        didSet { setNeedsDisplay(); setNeedsLayout(); invalidateIntrinsicContentSize() }
     }
 
     /// What the empty field shows.
@@ -258,7 +263,7 @@ extension UISearchBar {
 
     /// Whether the scope buttons show; false at first.
     @objc var showsScopeBar = false {
-        didSet { updateParts() }
+        didSet { updateParts(); invalidateIntrinsicContentSize() }
     }
 
     /// Shows or hides the scope buttons.
@@ -400,6 +405,9 @@ extension UISearchBar {
     @objc var barPosition: UIBarPosition {
         delegate?.position?(forBar: self) ?? .top
     }
+
+    /// The bar's own height and no width of its own, for Auto Layout.
+    @objc public override var intrinsicContentSize: CGSize { barIntrinsicSize }
 
     /// The width given, and the height of the field row with the prompt and scope rows that show.
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
