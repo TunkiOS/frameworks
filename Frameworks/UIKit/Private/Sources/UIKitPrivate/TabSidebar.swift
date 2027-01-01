@@ -49,6 +49,16 @@ public enum TabSidebar {
         return rows
     }
 
+    /// The order of a group's tabs after the user moved one of those shown to the place of another; the others stay where
+    /// they are.
+    public static func order(_ all: [String], shown: [String], from: Int, to: Int) -> [String] {
+        guard shown.indices.contains(from), shown.indices.contains(to) else { return all }
+        var moved = shown
+        moved.insert(moved.remove(at: from), at: to)
+        var next = moved.makeIterator()
+        return all.map { shown.contains($0) ? next.next() ?? $0 : $0 }
+    }
+
     /// Whether a controller can show its tabs in a sidebar: one made of tabs, on screen, in a regular width, whose
     /// mode does not ask for the tab bar alone.
     public static func isAvailable(hasTabs: Bool, onScreen: Bool, compact: Bool, tabBarOnly: Bool) -> Bool {
