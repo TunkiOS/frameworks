@@ -1517,11 +1517,15 @@ is read. No source we use tells which number MLTE gives its own, so
 before anything is written, and styles asked for as `'MPSR'`, whose form isn't
 documented, are left out of the file.
 
+`TXNVersionInformation` answers 1.3, a final release, as a `NumVersion`'s
+four bytes, with both feature bits set: text is Unicode and input comes
+through Carbon events. The number is our own choice, as no source we use
+gives MLTE's: 1.3 is the latest version the interface names any call for.
+
 Not yet written:
 
 - `TXNWriteRangeToCFURL`, whose options are keyed by the strings that have no
   value yet, and whose form without options is MLTE's native one;
-- `TXNVersionInformation`;
 - tabs, margins and font menus;
 - printing.
 
