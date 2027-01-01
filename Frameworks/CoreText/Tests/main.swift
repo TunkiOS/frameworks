@@ -5,6 +5,7 @@ if #available(macOS 26.0, *) {
 checkFonts()
 checkVariedDescriptors()
 checkOpticalSizes()
+checkOpticalSizeAttribute()
 checkUnderlines()
 checkUpsideDown()
 checkTurnedHeights()

@@ -147,6 +147,8 @@ Fonts:
   named font, which the system tells apart in its traits.
 - A number of a character collection counts only in fonts whose glyphs are
   numbered by that collection, not in those that would need a map from it.
+- A descriptor's `kCTFontOpticalSizeAttribute` doesn't put a font on its axis of
+  sizes, and a font of the system that a program put there keeps its name.
 - No font is downloaded or activated, and assets of a bundle have no fonts.
 - Fonts of styles of text have the plain, monospaced and compact designs. The
   rounded, serif and soft ones are drawn in the plain one, the compact ones among

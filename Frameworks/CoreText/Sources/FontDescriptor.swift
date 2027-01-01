@@ -268,7 +268,7 @@ final class NativeFontDescriptor: NSObject {
         if let own = attributes[key] { return own }
         // These are of a font as it was made, and not of the face.
         let made = [kCTFontSizeAttribute, kCTFontMatrixAttribute, kCTFontCascadeListAttribute, kCTFontFeatureSettingsAttribute, kCTFontOrientationAttribute,
-                    kCTFontBaselineAdjustAttribute, kCTFontFixedAdvanceAttribute]
+                    kCTFontBaselineAdjustAttribute, kCTFontFixedAdvanceAttribute, kCTFontOpticalSizeAttribute]
         guard !made.contains(where: { $0 as String == key }) else { return nil }
         let font = NativeFont(self)
         // One of a descriptor doesn't tell the place that goes with a font's size.
