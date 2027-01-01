@@ -116,6 +116,30 @@ import Testing
         #expect(bar[0].items[1].isSeparator)
     }
 
+    // The menu a nib names _NSAppleMenu is the application menu, which ends with Quit.
+    @Test func theApplicationMenuEndsWithQuit() throws {
+        let nib = """
+        <?xml version="1.0"?><object class="NSIBObjectData"><array name="allObjects">
+        <object class="IBCarbonMenu" id="1"><string name="title">main</string><array name="items">
+        <object class="IBCarbonMenuItem" id="2"><string name="title">Sketch</string>
+        <object name="submenu" class="IBCarbonMenu" id="3"><string name="title">Sketch</string><string name="name">_NSAppleMenu</string>
+        <array name="items"><object class="IBCarbonMenuItem" id="4"><string name="title">About Sketch</string></object></array></object></object>
+        </array></object></array>
+        <dictionary name="nameTable"><string>MainMenu</string><reference idRef="1"/></dictionary></object>
+        """
+        let document = try #require(NibDocument(Array(nib.utf8)))
+        let whole = NibMenu(try document.object(named: "MainMenu", ofClass: "IBCarbonMenu"), in: document)
+        let menu = try #require(whole.bar.first)
+        #expect(menu.name == NibMenu.applicationMenuName && whole.name.isEmpty)
+        let made = menu.completed(forApplication: "Sketch")
+        #expect(made.items.map(\.title) == ["About Sketch", "", "Quit Sketch"])
+        #expect(made.items[1].isSeparator && !made.items[2].isSeparator)
+        #expect(made.items[2].command == 0x7175_6974 && made.items[2].key == 0x51 && made.items[2].modifiers == [])
+        #expect(menu.completed(forApplication: "").items.last?.title == "Quit")
+        // Another menu is as the nib has it.
+        #expect(whole.completed(forApplication: "Sketch").items.count == 1)
+    }
+
     @Test func whatIsNotThere() throws {
         let document = try #require(NibDocument(Array(text.utf8)))
         #expect(throws: ToolboxStatus(-10962)) { try document.object(named: "Nothing", ofClass: "IBCarbonWindow") }
