@@ -15,7 +15,7 @@
 public enum Flattening {
     private static let marker = fourCharCode("dle2")
 
-    /// The sizes of the units whose bytes are turned around, by type.
+    /// The sizes of the units whose bytes are turned around where memory has the lowest byte first, by type.
     private static let unitSizes: [UInt32: Int] = [
         Code.int16: 2, Code.uint16: 2, Code.unicodeText: 2, fourCharCode("QDpt"): 2,
         Code.int32: 4, Code.uint32: 4, Code.float: 4, Code.type: 4, Code.enumerated: 4, Code.keyword: 4,
@@ -24,7 +24,7 @@ public enum Flattening {
     ]
 
     private static func turned(_ bytes: [UInt8], type: UInt32) -> [UInt8] {
-        guard let unit = unitSizes[type], bytes.count % unit == 0 else { return bytes }
+        guard !highByteFirst, let unit = unitSizes[type], bytes.count % unit == 0 else { return bytes }
         return stride(from: 0, to: bytes.count, by: unit).flatMap { bytes[$0..<$0 + unit].reversed() }
     }
 
