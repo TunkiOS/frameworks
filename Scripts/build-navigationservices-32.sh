@@ -2,8 +2,10 @@
 # Builds NavigationServices as a Linux library for 32-bit i386 or ppc, with
 # what Frameworks/NavigationServices/Sources32 has: Navigation Services'
 # calls, into libNavigationServices.so. It needs the build directory's
-# libGraphiteToolbox.so, for what the alerts ask, libHIToolbox.so, whose
-# standard alert shows them, and libAE.so, for a reply's selection.
+# libGraphiteToolbox.so, for what the alerts ask and the file dialogs list,
+# libHIToolbox.so, whose alerts, dialogs and lists show them, and
+# libCarbonCore.so and libAE.so, for the file references and the descriptors
+# of a reply's selection.
 #
 # Usage: Scripts/build-navigationservices-32.sh i386|ppc [build directory]
 #
@@ -37,10 +39,18 @@ fi
 swift build "$@" --product NavigationServices32
 products=$(swift build "$@" --show-bin-path)
 swiftc=${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}swiftc
+clang=${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}clang
+# The calls that take a structure by value, which are C.
+for source in "$root"/Frameworks/NavigationServices/Sources32/*.c; do
+    # shellcheck disable=SC2086
+    "$clang" -target "$triple" --sysroot="$sysroot" -std=gnu11 -O2 -fPIC $flags \
+        -c "$source" -o "$out/NavigationServices32-$(basename "$source" .c).o"
+done
 objects=$(find "$products/NavigationServices32.build" -name '*.o' | sort)
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name NavigationServices32 -o "$out/libNavigationServices.so" $objects \
-    -L "$out" -lHIToolbox -lGraphiteToolbox -lAE -lFoundation -latomic \
+    "$out"/NavigationServices32-*.o \
+    -L "$out" -lHIToolbox -lGraphiteToolbox -lCarbonCore -lAE -lFoundation -latomic \
     -Xlinker -soname -Xlinker libNavigationServices.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libNavigationServices.so"

@@ -1,10 +1,13 @@
 // Navigation.h's dialog references in the 32-bit NavigationServices on Linux:
 // the dialogs a program makes, configures, runs and reads the outcome of.
-// Running an alert shows it. A file dialog has no window yet, so running
-// one ends at once as though the user had canceled it. Either way the event
+// Running an alert shows it, and so does running an Open, a Save or a
+// Choose a Folder dialog, in FilePanel.swift's window. The dialogs that pick
+// a volume or any object or make a folder have no window yet, so running one
+// ends at once as though the user had canceled it. Either way the event
 // procedure hears that the dialog started, what the user did, and that it
 // ended, in that order, before NavDialogRun returns.
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
+import GraphiteCore
 import GraphiteNavigation
 
 private let parameterError: Int32 = -50
@@ -12,6 +15,8 @@ private let parameterError: Int32 = -50
 private let wrongState: Int32 = -5694
 /// kNavWrongDialogClassErr: not a call for this kind of dialog.
 private let wrongClass: Int32 = -5695
+/// fnfErr: what the user chose isn't there any more.
+private let fileNotFound: Int32 = -43
 /// kNavCustomControlMessageFailedErr: a control message that wasn't taken.
 private let messageFailed: Int32 = -5697
 
@@ -44,6 +49,10 @@ private final class NavigationDialog {
     let clientData: UnsafeMutableRawPointer?
     /// What one of the three alerts asks; nil for a file dialog.
     var alert: NavAlert?
+    /// What a file dialog that has a window is asked for; nil for an alert and for one with none.
+    var request: FilePanelRequest?
+    /// How the file dialog's last run ended.
+    var result: FilePanelResult?
     /// The name in a Save dialog's field, a CFString the dialog holds a reference to.
     var saveFileName: UnsafeMutableRawPointer?
     var isExtensionHidden = false
@@ -51,6 +60,8 @@ private final class NavigationDialog {
     var isRunning = false
     /// Whether the program ended the run itself, with kNavCtlTerminate.
     var isTerminated = false
+    /// Whether the program canceled the run itself, with kNavCtlCancel.
+    var isCanceled = false
     /// Whether NavDialogDispose came while the dialog was running.
     var isDisposed = false
 
@@ -102,12 +113,30 @@ private func text(_ options: UnsafeRawPointer?, at offset: Int) -> String {
 /// NavDialogCreationOptions' saveFileName and message.
 private let saveFileNameOffset = 26, messageOffset = 30
 
-/// Makes a dialog from creation options, of which a Save dialog keeps the save file name and an alert its text.
+/// A NavDialogCreationOptions record as Graphite's options: the flags at 2, the place at 6, six CFStrings from 10
+/// and the preference key at 34. The defaults with no record.
+private func dialogOptions(_ record: UnsafeRawPointer?) -> NavDialogOptions {
+    guard let record else { return NavDialogOptions() }
+    return NavDialogOptions(
+        version: record.load(as: UInt16.self),
+        flags: NavDialogOptionFlags(rawValue: record.loadUnaligned(fromByteOffset: 2, as: UInt32.self)),
+        location: Point(v: record.loadUnaligned(fromByteOffset: 6, as: Int16.self),
+                        h: record.loadUnaligned(fromByteOffset: 8, as: Int16.self)),
+        clientName: text(record, at: 10), windowTitle: text(record, at: 14), actionButtonLabel: text(record, at: 18),
+        cancelButtonLabel: text(record, at: 22), savedFileName: text(record, at: saveFileNameOffset),
+        message: text(record, at: messageOffset), preferenceKey: record.loadUnaligned(fromByteOffset: 34, as: UInt32.self)
+    )
+}
+
+/// Makes a dialog from creation options, of which a Save dialog keeps the save file name, an alert its text and a
+/// file dialog with a window what it is asked for.
 private func makeDialog(_ kind: NavigationDialog.Kind, _ options: UnsafeRawPointer?, _ eventProcedure: UnsafeMutableRawPointer?,
-                        _ clientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?, alert: NavAlert? = nil) -> Int32 {
+                        _ clientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?, alert: NavAlert? = nil,
+                        request: FilePanelRequest? = nil) -> Int32 {
     guard let outDialog else { return parameterError }
     let made = NavigationDialog(kind: kind, eventProcedure: eventProcedure, clientData: clientData)
     made.alert = alert
+    made.request = request
     if kind == .putFile, let options {
         made.setSaveFileName(UnsafeMutableRawPointer(bitPattern: options.loadUnaligned(fromByteOffset: saveFileNameOffset, as: UInt.self)))
     }
@@ -118,12 +147,14 @@ private func makeDialog(_ kind: NavigationDialog.Kind, _ options: UnsafeRawPoint
 
 // MARK: Making a dialog
 
-/// NavCreateGetFileDialog: an Open dialog. paramErr with nowhere to put it.
+/// NavCreateGetFileDialog: an Open dialog, which lists the files of the type list's types. paramErr with nowhere
+/// to put it. The preview and filter procedures aren't called.
 @c(NavCreateGetFileDialog)
 public func navCreateGetFileDialog(_ inOptions: UnsafeRawPointer?, _ inTypeList: UnsafeMutableRawPointer?, _ inEventProc: UnsafeMutableRawPointer?,
                                    _ inPreviewProc: UnsafeMutableRawPointer?, _ inFilterProc: UnsafeMutableRawPointer?,
                                    _ inClientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
-    makeDialog(.getFile, inOptions, inEventProc, inClientData, outDialog)
+    makeDialog(.getFile, inOptions, inEventProc, inClientData, outDialog,
+               request: FilePanelRequest(kind: .open, options: dialogOptions(inOptions), types: types(ofList: inTypeList)))
 }
 
 /// NavCreatePutFileDialog: a Save dialog, whose file name starts as the options' save file name.
@@ -131,7 +162,9 @@ public func navCreateGetFileDialog(_ inOptions: UnsafeRawPointer?, _ inTypeList:
 public func navCreatePutFileDialog(_ inOptions: UnsafeRawPointer?, _ inFileType: UInt32, _ inFileCreator: UInt32,
                                    _ inEventProc: UnsafeMutableRawPointer?, _ inClientData: UnsafeMutableRawPointer?,
                                    _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
-    makeDialog(.putFile, inOptions, inEventProc, inClientData, outDialog)
+    makeDialog(.putFile, inOptions, inEventProc, inClientData, outDialog,
+               request: FilePanelRequest(kind: .save, options: dialogOptions(inOptions), fileType: FourCharCode(inFileType),
+                                         fileCreator: FourCharCode(inFileCreator)))
 }
 
 /// NavCreateAskReviewDocumentsDialog: the alert that asks whether to review that many unsaved documents before
@@ -164,12 +197,13 @@ public func navCreateAskDiscardChangesDialog(_ inOptions: UnsafeRawPointer?, _ i
                       alert: .discardChanges(documentName: text(inOptions, at: saveFileNameOffset)))
 }
 
-/// NavCreateChooseFileDialog: a dialog that picks one file.
+/// NavCreateChooseFileDialog: a dialog that picks one file, of the type list's types.
 @c(NavCreateChooseFileDialog)
 public func navCreateChooseFileDialog(_ inOptions: UnsafeRawPointer?, _ inTypeList: UnsafeMutableRawPointer?, _ inEventProc: UnsafeMutableRawPointer?,
                                       _ inPreviewProc: UnsafeMutableRawPointer?, _ inFilterProc: UnsafeMutableRawPointer?,
                                       _ inClientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
-    makeDialog(.chooseFile, inOptions, inEventProc, inClientData, outDialog)
+    makeDialog(.chooseFile, inOptions, inEventProc, inClientData, outDialog,
+               request: FilePanelRequest(kind: .chooseFile, options: dialogOptions(inOptions), types: types(ofList: inTypeList)))
 }
 
 /// NavCreateChooseFolderDialog: a dialog that picks a folder.
@@ -177,7 +211,8 @@ public func navCreateChooseFileDialog(_ inOptions: UnsafeRawPointer?, _ inTypeLi
 public func navCreateChooseFolderDialog(_ inOptions: UnsafeRawPointer?, _ inEventProc: UnsafeMutableRawPointer?,
                                         _ inFilterProc: UnsafeMutableRawPointer?, _ inClientData: UnsafeMutableRawPointer?,
                                         _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
-    makeDialog(.chooseFolder, inOptions, inEventProc, inClientData, outDialog)
+    makeDialog(.chooseFolder, inOptions, inEventProc, inClientData, outDialog,
+               request: FilePanelRequest(kind: .chooseFolder, options: dialogOptions(inOptions)))
 }
 
 /// NavCreateChooseVolumeDialog: a dialog that picks a volume.
@@ -205,20 +240,40 @@ public func navCreateNewFolderDialog(_ inOptions: UnsafeRawPointer?, _ inEventPr
 
 // MARK: Running a dialog
 
-/// NavDialogRun: runs a dialog. An alert is shown until a button ends it; a file dialog ends as canceled. The
+/// NavDialogRun: runs a dialog. An alert, and an Open, Save or Choose a Folder dialog, is shown until a button
+/// ends it; a Save dialog starts with the name the program last set. The other file dialogs end as canceled. The
 /// event procedure hears kNavCBStart, kNavCBUserAction and kNavCBTerminate before this returns; a program that
-/// answers the first with kNavCtlTerminate ends the run with no user action, and no alert is shown. paramErr for
-/// what isn't a dialog, kNavWrongDialogStateErr for one already running.
+/// answers the first with kNavCtlTerminate ends the run with no user action, and one that answers it with
+/// kNavCtlCancel ends it as canceled, and nothing is shown either way. paramErr for what isn't a dialog,
+/// kNavWrongDialogStateErr for one already running.
 @c(NavDialogRun)
 public func navDialogRun(_ inDialog: UnsafeMutableRawPointer?) -> Int32 {
     guard let running = dialog(inDialog) else { return parameterError }
     guard !running.isRunning else { return wrongState }
     running.isRunning = true
     running.isTerminated = false
+    running.isCanceled = false
+    running.result = nil
     running.userAction = noAction
     running.send(startMessage)
     if !running.isTerminated {
-        running.userAction = running.alert.map { ask($0).rawValue } ?? cancelAction
+        if running.isCanceled {
+            running.userAction = cancelAction
+        } else if let alert = running.alert {
+            running.userAction = ask(alert).rawValue
+        } else if var request = running.request {
+            if running.kind == .putFile { request.options.savedFileName = stringText(UnsafeRawPointer(running.saveFileName)) }
+            let result = FilePanel(request).run()
+            running.result = result
+            running.userAction = result.action.rawValue
+            // The name the dialog ended with is the one NavDialogGetSaveFileName gives from now on.
+            if result.action == .saveAs, let name = makeStringReference(result.fileName) {
+                running.setSaveFileName(name)
+                releaseObject(name)
+            }
+        } else {
+            running.userAction = cancelAction
+        }
         running.send(userActionMessage)
     }
     running.send(terminateMessage)
@@ -243,22 +298,26 @@ public func navDialogDispose(_ inDialog: UnsafeMutableRawPointer?) {
 @c(NavDialogGetWindow)
 public func navDialogGetWindow(_ inDialog: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? { nil }
 
-/// NavDialogGetUserAction: how a dialog ended: the button of an alert, kNavUserActionCancel for a file dialog, and
+/// NavDialogGetUserAction: how a dialog ended: the button of an alert; kNavUserActionOpen, kNavUserActionSaveAs
+/// or kNavUserActionChoose for a file dialog's default button, and kNavUserActionCancel for its Cancel button;
 /// kNavUserActionNone before it has run, after a program's own kNavCtlTerminate, and for what isn't a dialog.
 @c(NavDialogGetUserAction)
 public func navDialogGetUserAction(_ inDialog: UnsafeMutableRawPointer?) -> UInt32 {
     dialog(inDialog)?.userAction ?? noAction
 }
 
-/// NavDialogGetReply: a dialog's reply, which is only there after the user accepts: a valid record with an empty
-/// selection once an alert has ended with a button other than Cancel. Before that, and after a cancel, this
-/// answers kNavWrongDialogStateErr and fills the record in as a canceled one. paramErr for what isn't a dialog or
-/// no record.
+/// NavDialogGetReply: a dialog's reply, which is only there after the user accepts. A file dialog's selection is
+/// FSRefs: the files or the folder chosen, or the folder to save in, with the name to save as a CFString the
+/// reply holds; fnfErr if what was chosen is there no more. An alert that ended with a button other than Cancel
+/// leaves a valid record with an empty selection. Before the run, and after a cancel, this answers
+/// kNavWrongDialogStateErr and fills the record in as a canceled one. paramErr for what isn't a dialog or no
+/// record.
 @c(NavDialogGetReply)
 public func navDialogGetReply(_ inDialog: UnsafeMutableRawPointer?, _ outReply: UnsafeMutableRawPointer?) -> Int32 {
     guard let outReply, let asked = dialog(inDialog) else { return parameterError }
     fillCanceledReply(outReply)
     guard asked.userAction != noAction, asked.userAction != cancelAction else { return wrongState }
+    if let result = asked.result { return fillReply(outReply, with: result, asSpecs: false) ? 0 : fileNotFound }
     outReply.storeBytes(of: 1, toByteOffset: 2, as: UInt8.self)
     return 0
 }
@@ -296,10 +355,11 @@ public func navDialogSetSaveFileExtensionHidden(_ inPutFileDialog: UnsafeMutable
     return 0
 }
 
-/// NavCustomControl: a message to a running dialog. From the event procedure, kNavCtlTerminate ends the run with
-/// no user action, and kNavCtlCancel and kNavCtlAccept are taken, the dialog ending as canceled either way; any
-/// other message finds nothing to act on and answers kNavCustomControlMessageFailedErr. kNavWrongDialogStateErr
-/// for a dialog that isn't running, paramErr for what isn't a dialog.
+/// NavCustomControl: a message to a running dialog. From the event procedure's kNavCBStart, kNavCtlTerminate ends
+/// the run with no user action and kNavCtlCancel ends it as canceled, before anything is shown; kNavCtlAccept is
+/// taken and changes nothing, there being nothing selected yet. Any other message finds nothing to act on and
+/// answers kNavCustomControlMessageFailedErr. kNavWrongDialogStateErr for a dialog that isn't running, paramErr
+/// for what isn't a dialog.
 @c(NavCustomControl)
 public func navCustomControl(_ dialogReference: UnsafeMutableRawPointer?, _ selector: Int32, _ parms: UnsafeMutableRawPointer?) -> Int16 {
     guard let controlled = dialog(dialogReference) else { return Int16(parameterError) }
@@ -308,7 +368,10 @@ public func navCustomControl(_ dialogReference: UnsafeMutableRawPointer?, _ sele
     case terminateControl:
         controlled.isTerminated = true
         return 0
-    case cancelControl, acceptControl:
+    case cancelControl:
+        controlled.isCanceled = true
+        return 0
+    case acceptControl:
         return 0
     default:
         return Int16(messageFailed)

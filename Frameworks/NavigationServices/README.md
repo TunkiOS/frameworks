@@ -15,17 +15,40 @@ Changes. What each asks and its buttons are Graphite's
 (`GraphiteNavigation`'s `NavAlert`); HIToolbox's `StandardAlert` shows it
 and runs it until a button ends it.
 
-No file dialog has a window yet. Until one does, each ends at once as though
-the user had canceled it, which loses nothing of the user's:
+The Open, Choose a File, Save and Choose a Folder dialogs are shown too
+(`FilePanel.swift`). What a dialog lists, what its buttons do and where its
+items are come from Graphite (`FileBrowser`, `NavGetFileDialog`,
+`NavPutFileDialog`, `NavChooseFolderDialog` and `NavDialogLayout`). The
+window is a movable modal dialog of HIToolbox's Dialog Manager, and its
+file list a List Manager list with a definition procedure of ours
+(`FileList.c`), which draws a row's name, gray for one that can't be
+selected. A click selects, a double click opens, and the path pop-up above
+the list goes to an enclosing folder or the desktop. From the keyboard:
+Return and Enter press the default button, Escape and Command-period
+Cancel, the arrows move the selection, Command with the up or down arrow
+leaves or enters a folder, Command-D shows the desktop, and typing selects
+the first name at or after what was typed. A Save dialog has a name field,
+asks before a file is replaced, and has a New Folder button.
+`FilePanelReply.swift` turns what was chosen into the reply's selection,
+through CarbonCore's file references and AE's lists.
+
+The dialogs that pick a volume or any object, and the one that only makes a
+folder, have no window yet. Each ends at once as though the user had
+canceled it, which loses nothing of the user's:
 
 - `NavigationCalls.swift`:
   - `NavGetDefaultDialogOptions` and `NavGetDefaultDialogCreationOptions`
     fill the options in with the defaults: `kNavDefaultNavDlogOptions`, and
     (-1, -1) for the place, which leaves it to the dialog.
-  - `NavGetFile`, `NavPutFile`, `NavChooseFile`, `NavChooseFolder`,
-    `NavChooseVolume`, `NavChooseObject` and `NavNewFolder` answer
-    `userCanceledErr`, with a reply that isn't valid and has an empty
-    selection.
+  - `NavGetFile`, `NavChooseFile`, `NavPutFile` and `NavChooseFolder` show
+    their dialog, starting in the folder the default location names. The
+    reply's selection is a list of FSSpecs: the files or the folder chosen,
+    or the file to save, which need not be there yet. A canceled dialog
+    answers `userCanceledErr`, with a reply that isn't valid and has an
+    empty selection. `NavPutFile` answers `paramErr` for
+    `kNavDontResolveAliases`, as documented.
+  - `NavChooseVolume`, `NavChooseObject` and `NavNewFolder` answer
+    `userCanceledErr` the same way, with nothing shown.
   - `NavAskSaveChanges`, `NavCustomAskSaveChanges` and
     `NavAskDiscardChanges` show their alert, about the options' saved file
     or with the options' message, and answer with the button that ended it.
@@ -36,35 +59,57 @@ the user had canceled it, which loses nothing of the user's:
   - The ten `NavCreate…Dialog` calls make a dialog that remembers its kind,
     its event procedure and, for a Save dialog, its file name. The Discard
     Changes alert needs the options' save file name, as documented.
-  - `NavDialogRun` tells the event procedure `kNavCBStart`, then shows an
-    alert, then tells it `kNavCBUserAction`, with the alert's button or
-    `kNavUserActionCancel` for a file dialog, and `kNavCBTerminate`, and
-    returns. A program that answers the first with `kNavCtlTerminate` ends
-    the run with no user action, as documented, and no alert is shown.
-  - `NavDialogGetUserAction`, `NavDialogGetReply`, `NavDialogGetWindow`,
+  - `NavDialogRun` tells the event procedure `kNavCBStart`, then shows the
+    alert or the file dialog, then tells it `kNavCBUserAction`, with what
+    the user did, and `kNavCBTerminate`, and returns. A program that
+    answers the first with `kNavCtlTerminate` ends the run with no user
+    action, as documented, and one that answers it with `kNavCtlCancel`
+    ends it as canceled; nothing is shown either way.
+  - `NavDialogGetReply` gives a file dialog's selection as FSRefs. For a
+    Save dialog that is the folder to save in, with the name as a CFString
+    in the reply's `saveFileName`, as documented; the name is also what
+    `NavDialogGetSaveFileName` gives from then on.
+  - `NavDialogGetUserAction`, `NavDialogGetWindow`,
     the Save dialog's file name and hidden extension, `NavCustomControl`
     and `NavDialogDispose`, which may be called from the event procedure.
 
 Build it with `Scripts/build-navigationservices-32.sh`, after
 `Scripts/build-hitoolbox-32-swift.sh`, which also calls it. It links
-Graphite's shared library, HIToolbox, AE, for a reply's selection, and Core
-Foundation.
+Graphite's shared library, HIToolbox, CarbonCore and AE, for a reply's
+selection, and Core Foundation.
 `Tests/Load32.c` finds all 46 and calls most of them, answering each alert
-with a key posted ahead of it; `Scripts/test-navigationservices-32.sh` runs
-it under qemu.
+and file dialog with keys posted ahead of it; the file dialogs look in a
+folder the test makes. `Scripts/test-navigationservices-32.sh` runs it
+under qemu.
 
 ## Our own choices
 
 These aren't confirmed against a Mac:
 
-- That a file dialog, with no window, ends as canceled.
+- That a file dialog with no window ends as canceled.
+- The file dialogs' look: their titles, the wording, where the items are,
+  the keys, and that the window is a movable modal dialog. The dialog that
+  asks before a file is replaced, and its wording.
+- That a file with no type is listed whatever the type list. A file made on
+  this system has no type, so a type list would otherwise hide them all.
+- That the event, preview and filter procedures of the file dialogs aren't
+  called while the window is up, so nothing is dimmed by a filter, and that
+  the dialogs show no preview, no Favorites or Recent menus and no Show
+  pop-up.
+- Where a dialog starts with no default location: the folder the last file
+  dialog of this program was looking at, and the working folder before
+  there was one. A default location that is no folder shows the desktop, as
+  documented.
+- That a file to save that isn't there yet is named, for the older calls,
+  by an FSSpec of the folder's volume and ID and the name in Mac OS Roman.
+- That `NavDialogGetReply` answers `fnfErr` when what was chosen is gone.
 - The alerts' wording, and that they are caution alerts that can't be moved.
   An alert that can't be shown answers as canceled.
 - That an alert ended with a button other than Cancel leaves a valid reply
   with an empty selection.
 - That `NavDialogRun` tells the event procedure everything before it
-  returns, whatever the dialog's modality, and that the older calls, which
-  show nothing, don't call theirs.
+  returns, whatever the dialog's modality, and that the older calls don't
+  call theirs.
 - `NavLibraryVersion`'s answer, 3.0, and `kWindowModalityAppModal` as the
   default modality.
 - The result codes for a dialog in the wrong state or of the wrong kind,
@@ -74,6 +119,7 @@ These aren't confirmed against a Mac:
 
 ## What is not
 
-The file dialogs' windows: the file list and the pop-ups. Their models are
-Graphite's (`GraphiteNavigation`), which this library doesn't use for them
-yet. Sheets: an alert is always application-modal.
+The Choose a Volume, Choose Object and New Folder dialogs' windows. Calling
+a program's filter, preview and event procedures from a file dialog's
+window, custom items in one, and `NavCustomControl`'s messages to one.
+Translation and stationery. Sheets: a dialog is always application-modal.
