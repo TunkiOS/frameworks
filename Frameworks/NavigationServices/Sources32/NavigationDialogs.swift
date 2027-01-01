@@ -418,8 +418,10 @@ public func navDialogSetSaveFileExtensionHidden(_ inPutFileDialog: UnsafeMutable
 
 /// NavCustomControl: a message to a running dialog, from its event procedure. kNavCtlTerminate ends the run with
 /// no user action and kNavCtlCancel ends it as canceled: from kNavCBStart, before anything is shown. kNavCtlAccept
-/// does what a file dialog's default button does; an alert takes it and changes nothing. Any other message finds
-/// nothing to act on and answers kNavCustomControlMessageFailedErr. kNavWrongDialogStateErr for a dialog that isn't running, paramErr
+/// does what a file dialog's default button does; an alert takes it and changes nothing. A file dialog whose
+/// window is up also takes the messages that read or change its place, its selection and its name field, make a
+/// folder, and block its default button's action. Any other message, and one the dialog can't act on, answers
+/// kNavCustomControlMessageFailedErr. kNavWrongDialogStateErr for a dialog that isn't running, paramErr
 /// for what isn't a dialog.
 @c(NavCustomControl)
 public func navCustomControl(_ dialogReference: UnsafeMutableRawPointer?, _ selector: Int32, _ parms: UnsafeMutableRawPointer?) -> Int16 {
@@ -438,7 +440,11 @@ public func navCustomControl(_ dialogReference: UnsafeMutableRawPointer?, _ sele
         controlled.control = .accept
         return 0
     default:
-        return Int16(messageFailed)
+        // The rest read or change what a file dialog's window shows.
+        guard let window = controlled.window, let panel = filePanel(showing: window), panel.control(selector, parms) else {
+            return Int16(messageFailed)
+        }
+        return 0
     }
 }
 #endif
