@@ -46,11 +46,9 @@ extension UITableView {
     @objc weak var prefetchDataSource: (any UITableViewDataSourcePrefetching)?
 
     /// Whether rows are prefetched; YES by default.
-    /// The getter of `prefetchingEnabled`, under the name the header gives it.
-    @objc(isPrefetchingEnabled) final func prefetchingEnabledGetter() -> Bool { table.prefetchingEnabled }
 
     @objc(prefetchingEnabled) var isPrefetchingEnabled: Bool {
-        get { table.prefetchingEnabled }
+        @objc(isPrefetchingEnabled) get { table.prefetchingEnabled }
         set { table.prefetchingEnabled = newValue }
     }
 
@@ -362,11 +360,9 @@ extension UITableView {
     // MARK: Editing
 
     /// Whether the rows show their editing controls.
-    /// The getter of `editing`, under the name the header gives it.
-    @objc(isEditing) final func editingGetter() -> Bool { table.editing }
 
     @objc(editing) var isEditing: Bool {
-        get { table.editing }
+        @objc(isEditing) get { table.editing }
         set { setEditing(newValue, animated: false) }
     }
 
@@ -662,7 +658,7 @@ extension UITableView {
     /// Shows the cells, headers and footers of the visible part, asking for new ones and reusing those that left.
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
-        if let layout = table.layout, layout.width != bounds.width { remeasure() }
+        if let layout = table.layout, layout.width != bounds.width || layout.rowMargins != rowMargins { remeasure() }
         if scroll.phase == .dragging { table.swipes?.close(animated: true) }
         layOutRows()
     }
@@ -738,7 +734,7 @@ extension UITableView {
         var layout = TableLayout.styled(style, width: bounds.width, sections: sections,
                                         tableHeaderHeight: table.tableHeaderView?.frame.height ?? 0,
                                         tableFooterHeight: table.tableFooterView?.frame.height ?? 0,
-                                        headerTopPadding: padding)
+                                        headerTopPadding: padding, rowMargins: rowMargins)
         makeRoom(in: &layout)
         return layout
     }
