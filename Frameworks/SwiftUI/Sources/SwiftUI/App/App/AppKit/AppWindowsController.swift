@@ -41,6 +41,12 @@ final class WindowController<Content>: NSWindowController, NSWindowDelegate wher
 
     override func loadWindow() {
         let window = AppKitWindow(contentViewController: hostingVC)
+        item.windowBehavior.apply(to: window)
+        if item.hidesTitleBar {
+            window.titleVisibility = .hidden
+            window.titlebarAppearsTransparent = true
+            window.styleMask.insert(.fullSizeContentView)
+        }
         window.delegate = self
         self.window = window
     }
@@ -74,6 +80,9 @@ final class WindowController<Content>: NSWindowController, NSWindowDelegate wher
             return
         }
         let proposal = item.defaultSize.map { _ProposedSize($0) } ?? WindowSizeConstants.defaultProposedSize
+        item.resizability.apply(to: window) { size in
+            hostingVC.host.sizeThatFits(_ProposedSize(size))
+        }
         window.setContentSize(hostingVC.host.sizeThatFits(proposal))
         placeWindow(window)
     }

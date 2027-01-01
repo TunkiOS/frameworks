@@ -61,7 +61,7 @@ class AppDelegate: NSResponder, NSApplicationDelegate {
         makeMainMenu(updateImmediately: true)
         commandsListVersion = (graph.rootCommandsList ?? CommandsList(items: [])).version
         graph.addObserver(self)
-        guard let item = graph.rootSceneList?.items.first else { return }
+        guard let item = graph.rootSceneList?.initialWindowItem else { return }
         let sizingOptions: NSHostingSizingOptions = _SemanticFeature_v4.isEnabled ? .minSize : .standardBounds
         let maximumFrameLength: CGFloat? = sizingOptions.contains(.maxSize) ? nil : .infinity
         let hostingVC = NSHostingController(
