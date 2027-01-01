@@ -18,7 +18,8 @@ or a Swift file exports it with @c or @_cdecl. Objective-C files, and Swift
 files wholly inside `#if os(macOS)` or `#if canImport(Darwin)`, are built on
 Apple platforms only: what only they define gets a placeholder elsewhere, so
 the C interface is complete on every platform. Files for macOS and 32-bit
-Linux leave placeholders for 64-bit Linux. Every run starts again from the
+Linux leave placeholders for 64-bit Linux. The 32-bit exports that the shared
+Graphite library defines (LOWER_LIBRARY) get none. Every run starts again from the
 SDK, so the output shrinks as implementations land. Needs a Mac with Xcode.
 """
 import argparse
@@ -310,6 +311,12 @@ LEGACY_DATA = SOURCES / "PlaceholderData32.c"
 LEGACY_LAYOUT = LEGACY_ROOT / "Tests" / "Layout32.c"
 GENERATED |= {LEGACY_STUBS.name, LEGACY_DATA.name}
 LEGACY_GUARD = "#if !defined(__APPLE__) && !defined(__LP64__)"
+# Exports of the 32-bit HIToolbox that the shared Graphite library, which the
+# Linux library is built over and needs, defines itself: its QuickDraw's
+# Palette Manager calls on windows. A program finds them through that library,
+# and a placeholder here would take their place.
+LOWER_LIBRARY = frozenset({"ActivatePalette", "AnimateEntry", "AnimatePalette", "DisposePalette", "GetPalette",
+                           "NSetPalette", "SetPalette"})
 # Parsed as a 32-bit Mac, the current SDK shows the 32-bit declarations.
 LEGACY_TRIPLE = "i386-apple-macos10.13"
 # What swift-corelibs-foundation's CFBase.h declares of MacTypes off Apple
@@ -783,6 +790,7 @@ def main():
     else:
         exported = legacy_exports(stub)
         defined = {n for n, everywhere in defined_names(exported).items() if everywhere}
+        defined |= LOWER_LIBRARY
         count, typed, untyped, constants = legacy(documented, defined, exported)
         print(f"32-bit: {count} exports; {typed} typed and {untyped} untyped function and "
               f"{constants} data placeholders")
