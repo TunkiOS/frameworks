@@ -743,6 +743,14 @@ extension NSTextLayoutManager {
             if (type != .standard && runsOn) || (options.contains(.tailSegmentExtended) && n == touched.count - 1) { right = rightEdge }
             let segment = options.contains(.rangeNotRequired) ? nil : UIKit.textRange(part)
             if !block(segment, CGRect(x: left, y: box.minY, width: max(right - left, 0), height: box.height), baseline, container) { return }
+            // QUIRK: of a range that goes up to the end of the document the standard type gives the end once more: the last segment again, or
+            // the empty line after a break. Observed for ten texts on Mac Catalyst 27.0, pinned by runLastLineTests.
+            guard type == .standard, n == touched.count - 1, let last = lines.last, NSMaxRange(wanted) >= NSMaxRange(last.0) else { continue }
+            if last.0.length > 0 {
+                _ = block(segment, CGRect(x: left, y: box.minY, width: max(right - left, 0), height: box.height), baseline, container)
+            } else {
+                _ = block(options.contains(.rangeNotRequired) ? nil : UIKit.textRange(last.0), CGRect(x: last.1.minX, y: last.1.minY, width: 0, height: last.1.height), last.2, container)
+            }
         }
     }
 
