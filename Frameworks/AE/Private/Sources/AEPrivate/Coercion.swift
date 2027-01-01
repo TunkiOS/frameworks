@@ -121,6 +121,7 @@ extension Descriptor {
     }
 
     private static func coerce(_ source: Descriptor, bytes: [UInt8], to target: UInt32) throws(Failure) -> Descriptor {
+        if let file = try FileCoercion.coerced(type: source.type, bytes: bytes, to: target) { return file }
         if let truth = source.truth {
             switch target {
             case Code.boolean: return Descriptor(type: target, bytes: [truth ? 1 : 0])

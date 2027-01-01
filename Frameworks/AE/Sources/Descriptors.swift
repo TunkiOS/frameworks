@@ -137,6 +137,7 @@ func convert(_ value: Descriptor, to target: UInt32) -> Result<Descriptor, Failu
         if called.result == 0 { return .success(called.value) }
         if called.result != Failure.eventNotHandled.rawValue { return .failure(Failure(rawValue: called.result) ?? .coercion) }
     }
+    _ = fileReferencesGiven
     do {
         return .success(try value.coerced(to: target))
     } catch {
@@ -265,7 +266,7 @@ public func printDescriptorToHandle(_ descriptor: UnsafeRawPointer?, _ result: U
     guard let value = Desc.read(descriptor), let result else { return Int32(Failure.parameter.rawValue) }
     typealias NewHandle = @convention(c) (Int) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>?
     let text = Array(value.printed.utf8) + [0]
-    guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "NewHandle"),
+    guard let symbol = dlsym(everythingLoaded, "NewHandle"),
           let handle = unsafeBitCast(symbol, to: NewHandle.self)(text.count) else {
         result.pointee = nil
         return Int32(Failure.truncated.rawValue)

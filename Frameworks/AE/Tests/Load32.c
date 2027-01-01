@@ -95,6 +95,23 @@ int main(int argc, char **argv) {
     check(coerceDesc(&desc, 'TEXT', &text) == 0 && text.descriptorType == 'TEXT' && getDescDataSize(&text) == 2
           && getDescData(&text, digits, sizeof digits) == 0 && memcmp(digits, "42", 2) == 0, "AECoerceDesc");
     check(disposeDesc(&text) == 0 && text.dataHandle == NULL && text.descriptorType == 'null', "AEDisposeDesc");
+    // What needs CarbonCore, which this program hasn't loaded, fails without it: a file reference as a file URL,
+    // a path as a file reference, and a descriptor printed into a handle of the Memory Manager.
+    {
+        OSStatus (*printToHandle)(const AEDesc *, void ***) = find("AEPrintDescToHandle");
+        char reference[80] = { 1 };
+        const char *root = "/";
+        AEDesc file = { 0, NULL }, path = { 0, NULL }, none = { 0, NULL };
+        void **printed = (void **)&none;
+        createDesc('fsrf', reference, sizeof reference, &file);
+        createDesc('TEXT', root, 1, &path);
+        check(coerceDesc(&file, 'furl', &none) == -1700 && coerceDesc(&path, 'fsrf', &none) == -1700, "file coercions without a File Manager");
+        check(coerceDesc(&file, 'fsrf', &none) == 0 && getDescDataSize(&none) == 80, "a file reference as itself");
+        check(printToHandle(&desc, &printed) != 0 && printed == NULL, "AEPrintDescToHandle without a Memory Manager");
+        disposeDesc(&none);
+        disposeDesc(&path);
+        disposeDesc(&file);
+    }
     disposeDesc(&copy);
 
     // A list of numbers, and its items as an array of descriptors.
