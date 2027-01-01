@@ -82,16 +82,19 @@ private func isVertical(_ font: NativeFont, _ orientation: UInt32) -> Bool {
 @c(CTFontGetAdvancesForGlyphs)
 public func fontAdvances(_ font: OpaquePointer?, _ orientation: UInt32, _ glyphs: UnsafePointer<UInt16>?, _ advances: UnsafeMutablePointer<CGSize>?, _ count: Int) -> Double {
     guard let font = NativeFont.of(font), let glyphs, count > 0 else { return 0 }
-    let vertical = isVertical(font, orientation)
     var sum = 0.0
-    func add(_ index: Int, _ advance: Double) {
-        advances?[index] = CGSize(width: advance, height: 0)
-        sum += advance
-    }
-    if vertical {
-        for index in 0 ..< count { add(index, font.font.verticalAdvance(glyphs[index])) }
-    } else {
-        font.font.advances(UnsafeBufferPointer(start: glyphs, count: count), add)
+    withUnsafeTemporaryAllocation(of: Double.self, capacity: count) { found in
+        let glyphs = UnsafeBufferPointer(start: glyphs, count: count)
+        found.initialize(repeating: 0)
+        if isVertical(font, orientation) {
+            for index in glyphs.indices { found[index] = font.font.verticalAdvance(glyphs[index]) }
+        } else {
+            font.font.getAdvances(glyphs, found.baseAddress!)
+        }
+        for index in glyphs.indices {
+            advances?[index] = CGSize(width: found[index], height: 0)
+            sum += found[index]
+        }
     }
     return sum
 }
