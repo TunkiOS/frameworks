@@ -186,44 +186,6 @@ public func LMSetTmpResLoad(_ value: UInt8) { globals.with { $0.temporaryLoad = 
 @_cdecl("InstallExceptionHandler")
 public func InstallExceptionHandler(_ theHandler: UnsafeRawPointer?) -> UnsafeRawPointer? { nil }
 
-// MARK: - Swapping the bytes of data
-
-private typealias FlipProc = @convention(c) (UInt32, UInt32, Int16, UnsafeMutableRawPointer?, UInt, UInt8, UnsafeMutableRawPointer?) -> Int32
-
-private struct Flipper {
-    var proc: UnsafeRawPointer?
-    var refcon: UnsafeMutableRawPointer?
-}
-
-nonisolated(unsafe) private let flippers = Locked([UInt64: Flipper]())
-
-private func flipper(_ domain: UInt32, _ type: UInt32) -> Flipper? { flippers.with { $0[UInt64(domain) << 32 | UInt64(type)] } }
-
-private let handlerNotFound: Int32 = -1856
-
-/// Sets the function that swaps the bytes of a type of data.
-@_cdecl("CoreEndianInstallFlipper")
-public func CoreEndianInstallFlipper(_ dataDomain: UInt32, _ dataType: UInt32, _ proc: UnsafeRawPointer?, _ refcon: UnsafeMutableRawPointer?) -> Int32 {
-    flippers.with { $0[UInt64(dataDomain) << 32 | UInt64(dataType)] = Flipper(proc: proc, refcon: refcon) }
-    return 0
-}
-
-/// The function that swaps the bytes of a type of data.
-@_cdecl("CoreEndianGetFlipper")
-public func CoreEndianGetFlipper(_ dataDomain: UInt32, _ dataType: UInt32, _ proc: UnsafeMutablePointer<UnsafeRawPointer?>?, _ refcon: UnsafeMutablePointer<UnsafeMutableRawPointer?>?) -> Int32 {
-    guard let found = flipper(dataDomain, dataType) else { return handlerNotFound }
-    proc?.pointee = found.proc
-    refcon?.pointee = found.refcon
-    return 0
-}
-
-/// Swaps the bytes of some data, by the function installed for its type.
-@_cdecl("CoreEndianFlipData")
-public func CoreEndianFlipData(_ dataDomain: UInt32, _ dataType: UInt32, _ id: Int16, _ data: UnsafeMutableRawPointer?, _ dataLen: UInt, _ currentlyNative: UInt8) -> Int32 {
-    guard let found = flipper(dataDomain, dataType), let proc = found.proc else { return handlerNotFound }
-    return unsafeBitCast(proc, to: FlipProc.self)(dataDomain, dataType, id, data, dataLen, currentlyNative, found.refcon)
-}
-
 // MARK: - Finding and replacing in a handle
 
 /// Finds bytes in a handle from an offset on, and replaces them. Without bytes to find, a length says how many

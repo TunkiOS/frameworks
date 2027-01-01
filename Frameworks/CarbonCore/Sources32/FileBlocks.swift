@@ -245,6 +245,19 @@ public func pbHSetVolAsync(_ block: UnsafeMutableRawPointer?) -> Int16 { later(b
 @c(PBHGetVInfoSync)
 public func pbHGetVInfoSync(_ block: UnsafeMutableRawPointer?) -> Int16 { now(block, calls.volume) }
 
+/// The same as PBHGetVInfoSync in the first 64 bytes of the block, which are all that this call's has.
+@c(PBGetVInfoSync)
+public func pbGetVInfoSync(_ block: UnsafeMutableRawPointer?) -> Int16 {
+    guard let block else { return now(nil, calls.volume) }
+    return withUnsafeTemporaryAllocation(byteCount: 122, alignment: 4) { whole in
+        let bytes = whole.baseAddress!
+        bytes.initializeMemory(as: UInt8.self, repeating: 0, count: 122)
+        bytes.copyMemory(from: block, byteCount: 64)
+        defer { block.copyMemory(from: bytes, byteCount: 64) }
+        return now(bytes, calls.volume)
+    }
+}
+
 @c(PBHGetVInfoAsync)
 public func pbHGetVInfoAsync(_ block: UnsafeMutableRawPointer?) -> Int16 { later(block, calls.volume) }
 

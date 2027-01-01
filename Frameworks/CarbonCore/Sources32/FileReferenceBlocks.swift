@@ -386,4 +386,21 @@ public func pbFlushVolumeSync(_ block: UnsafeMutableRawPointer?) -> Int32 { Int3
 
 @c(PBFlushVolumeAsync)
 public func pbFlushVolumeAsync(_ block: UnsafeMutableRawPointer?) -> Int32 { Int32(later(block) { Int16(truncatingIfNeeded: fsFlushVolume($0[volume])) }) }
+// MARK: Copies
+
+private func copyFile(_ block: FileBlock) -> Int16 {
+    var newName: UnsafeRawPointer?
+    if let characters = block[name], block[length] > 0 {
+        newName = ownedString(String(decoding: UnsafeBufferPointer(start: characters, count: Int(clamping: block[length])), as: UTF16.self))
+    }
+    defer { if let newName { releaseObject(newName) } }
+    return Int16(truncatingIfNeeded: fsCopyObjectSync(block[ref], block[parentRef], newName, block[newRef], 0))
+}
+
+/// Copies the file of a block to the folder in its parentRef, under its name where it has one.
+@c(PBFSCopyFileSync)
+public func pbFSCopyFileSync(_ block: UnsafeMutableRawPointer?) -> Int32 { Int32(now(block, copyFile)) }
+
+@c(PBFSCopyFileAsync)
+public func pbFSCopyFileAsync(_ block: UnsafeMutableRawPointer?) -> Int32 { Int32(later(block, copyFile)) }
 #endif

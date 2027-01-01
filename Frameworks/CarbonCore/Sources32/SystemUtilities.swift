@@ -56,4 +56,8 @@ public func writeLocation(_ location: UnsafeRawPointer?) {}
 @c(WriteParam) public func writeParam() -> Int16 { 0 }
 @c(SetCurrentA5) public func setCurrentA5() -> Int { 0 }
 @c(SetA5) public func setA5(_ value: Int) -> Int { 0 }
+
+/// Would install the program's handler of machine exceptions. None is ever called or kept, as in the library for Apple platforms.
+@c(InstallExceptionHandler)
+public func installExceptionHandler(_ handler: UnsafeRawPointer?) -> UnsafeRawPointer? { nil }
 #endif

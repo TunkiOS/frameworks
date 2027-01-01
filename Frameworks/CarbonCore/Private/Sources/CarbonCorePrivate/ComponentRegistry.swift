@@ -27,6 +27,16 @@ public enum ComponentStatus {
     public static let badSelector = Int32(bitPattern: 0x8000_8002)
 }
 
+/// A file of resources by its path, in the resource fork or the data fork.
+public struct ResourceFilePlace: Equatable, Sendable {
+    public var path: String, isDataFork: Bool
+
+    public init(path: String, isDataFork: Bool) {
+        self.path = path
+        self.isDataFork = isDataFork
+    }
+}
+
 public struct ComponentRegistry: Sendable {
 
     public struct Component: Sendable {
@@ -35,6 +45,9 @@ public struct ComponentRegistry: Sendable {
         public var routine: UInt
         public var name: [UInt8], info: [UInt8], icon: [UInt8]
         public var context = 0
+        /// The file its resources are in, and the function there that does its work, if it was registered from a file.
+        public var resourceFile: ResourceFilePlace?
+        public var function: String?
         public fileprivate(set) var isCaptured = false
         public var isThreadSafe: Bool { descriptor.flags & 1 << 28 != 0 }
     }
@@ -82,6 +95,12 @@ public struct ComponentRegistry: Sendable {
         components[number] = Component(descriptor: descriptor, routine: routine, name: name, info: info, icon: icon)
         noteChange(descriptor.type)
         return number
+    }
+
+    /// Whether there is a component of the same type, subtype, manufacturer and flags.
+    public func has(_ descriptor: ComponentDescriptor) -> Bool {
+        components.values.contains { $0.descriptor.type == descriptor.type && $0.descriptor.subtype == descriptor.subtype
+            && $0.descriptor.manufacturer == descriptor.manufacturer && $0.descriptor.flags == descriptor.flags }
     }
 
     /// The number of the component of a component's or an instance's number.

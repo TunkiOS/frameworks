@@ -387,4 +387,22 @@ public func fsGetForkCBInfo(_ desired: Int16, _ volume: Int16, _ iterator: Unsaf
         if let name { store(open.fork.kind == .resource ? ReferencedFiles.resourceForkName : [], in: name) }
     }
 }
+/// A string with the characters of an HFSUniStr255, for the caller to release.
+@c(FSCreateStringFromHFSUniStr)
+public func fsCreateStringFromHFSUniStr(_ allocator: UnsafeRawPointer?, _ name: UnsafeRawPointer?) -> UnsafeRawPointer? {
+    name.map { name in
+        let count = Int(min(name.loadUnaligned(as: UInt16.self), 255))
+        return ownedString(String(decoding: (0 ..< count).map { name.loadUnaligned(fromByteOffset: 2 + 2 * $0, as: UInt16.self) }, as: UTF16.self))
+    }
+}
+
+/// Stores a string of at most 255 characters as an HFSUniStr255.
+@c(FSGetHFSUniStrFromString)
+public func fsGetHFSUniStrFromString(_ string: UnsafeRawPointer?, _ name: UnsafeMutableRawPointer?) -> Int32 {
+    guard let units = characters(ofString: string), let name else { return -50 }
+    guard units.count <= 255 else { return -1410 }
+    name.storeBytes(of: UInt16(units.count), as: UInt16.self)
+    for (index, unit) in units.enumerated() { name.storeBytes(of: unit, toByteOffset: 2 + 2 * index, as: UInt16.self) }
+    return 0
+}
 #endif

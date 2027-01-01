@@ -1,6 +1,6 @@
-// The Core Foundation objects of the 32-bit CarbonCore: the type of an
-// FSFileOperationRef, so that CFRetain and CFRelease manage it, and the keys
-// of its status dictionary. Swift can't spell a runtime class, nor export a
+// The Core Foundation objects of the 32-bit CarbonCore: the types of an
+// FSFileOperationRef and an FSFileSecurityRef, so that CFRetain and CFRelease
+// manage them, and the keys of an operation's status dictionary. Swift can't spell a runtime class, nor export a
 // constant.
 #if !defined(__APPLE__) && !defined(__LP64__)
 #include "ClassicTypes.h"
@@ -65,6 +65,37 @@ CFTypeID FSFileOperationGetTypeID(void) {
 __attribute__((visibility("hidden")))
 CFTypeRef CarbonCoreCreateFileOperation(const void *allocator) {
     return _CFRuntimeCreateInstance(allocator, FSFileOperationGetTypeID(), 0, NULL);
+}
+
+// Forgets what an object stands for, in FileSecurity.swift.
+extern void CarbonCoreFileSecurityEnded(const void *security);
+
+static CFStringRef describeSecurity(CFTypeRef security) {
+    (void)security;
+    return text("FSFileSecurity");
+}
+
+static const RuntimeClass securityClass = {
+    .version = 0,
+    .className = "FSFileSecurity",
+    .finalize = CarbonCoreFileSecurityEnded,
+    .copyDebugDesc = describeSecurity,
+};
+
+static CFTypeID securityType;
+static pthread_once_t securityOnce = PTHREAD_ONCE_INIT;
+static void registerSecurity(void) { securityType = _CFRuntimeRegisterClass(&securityClass); }
+
+/// The type of file security objects.
+CFTypeID FSFileSecurityGetTypeID(void) {
+    pthread_once(&securityOnce, registerSecurity);
+    return securityType;
+}
+
+/// An object for a file's security, with one reference that the caller owns.
+__attribute__((visibility("hidden")))
+CFTypeRef CarbonCoreCreateFileSecurity(const void *allocator) {
+    return _CFRuntimeCreateInstance(allocator, FSFileSecurityGetTypeID(), 0, NULL);
 }
 
 /// The keys of the status dictionary.

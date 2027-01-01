@@ -1,10 +1,10 @@
 // The Component Manager: components that this program registers, and calls to them. Those in component files, which
-// the system had in its folders, aren't found.
+// the system had in its folders, aren't looked for.
 // The calls' blocks of parameters are known on Apple platforms, and in 32-bit programs elsewhere.
 #if canImport(Darwin) || !_pointerBitWidth(_64)
 import CarbonCorePrivate
 
-private let registry = Locked(ComponentRegistry())
+let componentRegistry = Locked(ComponentRegistry())
 
 /// Whether each thread opens only components that say they are thread-safe.
 private let threadMode = ThreadNumber()
@@ -26,7 +26,7 @@ private typealias Routine = @convention(c) (UnsafeMutableRawPointer, UnsafeMutab
 
 /// Has a component do what a block of parameters asks of it.
 private func call(_ instance: UInt, _ parameters: UnsafeMutableRawPointer) -> Int32 {
-    let found = registry.with { registry in registry.instances[instance].flatMap { open in registry[instance].map { ($0.routine, open.storage) } } }
+    let found = componentRegistry.with { registry in registry.instances[instance].flatMap { open in registry[instance].map { ($0.routine, open.storage) } } }
     guard let found, let routine = UnsafeRawPointer(bitPattern: found.0) else { return ComponentStatus.badInstance }
     return unsafeBitCast(routine, to: Routine.self)(parameters, UnsafeMutablePointer(bitPattern: found.1))
 }
@@ -139,24 +139,24 @@ public func RegisterComponent(_ cd: UnsafeMutableRawPointer?, _ componentEntryPo
     guard var descriptor = descriptor(cd), let componentEntryPoint else { return nil }
     descriptor.mask = 0
     let name = handleBytes(componentName) ?? [], info = handleBytes(componentInfo) ?? [], icon = handleBytes(componentIcon) ?? []
-    return pointer(registry.with { $0.register(descriptor, routine: number(componentEntryPoint), name: name, info: info, icon: icon, afterExisting: global & 4 != 0) })
+    return pointer(componentRegistry.with { $0.register(descriptor, routine: number(componentEntryPoint), name: name, info: info, icon: icon, afterExisting: global & 4 != 0) })
 }
 
 /// Takes a component off the list, if no instance of it is open.
 @_cdecl("UnregisterComponent")
-public func UnregisterComponent(_ aComponent: UnsafeMutableRawPointer?) -> Int16 { registry.with { $0.unregister(number(aComponent)) } }
+public func UnregisterComponent(_ aComponent: UnsafeMutableRawPointer?) -> Int16 { componentRegistry.with { $0.unregister(number(aComponent)) } }
 
 /// The component after another one, or the first, that is what is looked for.
 @_cdecl("FindNextComponent")
 public func FindNextComponent(_ aComponent: UnsafeMutableRawPointer?, _ looking: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? {
     guard let wanted = descriptor(looking) else { return nil }
-    return pointer(registry.with { $0.next(after: number(aComponent), wanted) })
+    return pointer(componentRegistry.with { $0.next(after: number(aComponent), wanted) })
 }
 
 /// How many components are what is looked for.
 @_cdecl("CountComponents")
 public func CountComponents(_ looking: UnsafeMutableRawPointer?) -> Int {
-    descriptor(looking).map { wanted in registry.with { $0.count(wanted) } } ?? 0
+    descriptor(looking).map { wanted in componentRegistry.with { $0.count(wanted) } } ?? 0
 }
 
 /// What a component is, and its name, information and icon in handles that take their size.
@@ -166,7 +166,7 @@ public func CountComponents(_ looking: UnsafeMutableRawPointer?) -> Int {
 @_cdecl("GetComponentInfo")
 public func GetComponentInfo(_ aComponent: UnsafeMutableRawPointer?, _ cd: UnsafeMutableRawPointer?, _ componentName: UnsafeMutablePointer<UnsafeMutableRawPointer?>?,
                              _ componentInfo: UnsafeMutablePointer<UnsafeMutableRawPointer?>?, _ componentIcon: UnsafeMutablePointer<UnsafeMutableRawPointer?>?) -> Int16 {
-    let found = registry.with { registry in registry.component(number(aComponent)).flatMap { id in registry[id].map { (id, $0) } } }
+    let found = componentRegistry.with { registry in registry.component(number(aComponent)).flatMap { id in registry[id].map { (id, $0) } } }
     guard let (id, component) = found else { return ComponentStatus.invalidID }
     if let cd {
         let descriptor = component.descriptor
@@ -183,35 +183,35 @@ public func GetComponentInfo(_ aComponent: UnsafeMutableRawPointer?, _ cd: Unsaf
 
 /// A number that changes whenever the list of components does.
 @_cdecl("GetComponentListModSeed")
-public func GetComponentListModSeed() -> Int32 { registry.with { $0.seed } }
+public func GetComponentListModSeed() -> Int32 { componentRegistry.with { $0.seed } }
 
 /// A number that changes whenever the components of a type do; 0 for a type that never had one.
 @_cdecl("GetComponentTypeModSeed")
-public func GetComponentTypeModSeed(_ componentType: UInt32) -> Int32 { registry.with { $0.seed(of: componentType) } }
+public func GetComponentTypeModSeed(_ componentType: UInt32) -> Int32 { componentRegistry.with { $0.seed(of: componentType) } }
 
 /// A number that a program keeps with a component.
 @_cdecl("GetComponentRefcon")
-public func GetComponentRefcon(_ aComponent: UnsafeMutableRawPointer?) -> Int { registry.with { $0[number(aComponent)]?.context ?? 0 } }
+public func GetComponentRefcon(_ aComponent: UnsafeMutableRawPointer?) -> Int { componentRegistry.with { $0[number(aComponent)]?.context ?? 0 } }
 
 /// Sets the number that a program keeps with a component.
 @_cdecl("SetComponentRefcon")
-public func SetComponentRefcon(_ aComponent: UnsafeMutableRawPointer?, _ theRefcon: Int) { registry.with { $0[number(aComponent)]?.context = theRefcon } }
+public func SetComponentRefcon(_ aComponent: UnsafeMutableRawPointer?, _ theRefcon: Int) { componentRegistry.with { $0[number(aComponent)]?.context = theRefcon } }
 
 /// Has a component found before those like it; the flags say in what they may differ.
 @_cdecl("SetDefaultComponent")
 public func SetDefaultComponent(_ aComponent: UnsafeMutableRawPointer?, _ flags: Int16) -> Int16 {
-    registry.with { $0.setDefault(number(aComponent), ComponentRegistry.Differences(rawValue: flags)) }
+    componentRegistry.with { $0.setDefault(number(aComponent), ComponentRegistry.Differences(rawValue: flags)) }
 }
 
 /// Hides a component that another one takes the place of. What is returned still opens the hidden one.
 @_cdecl("CaptureComponent")
 public func CaptureComponent(_ capturedComponent: UnsafeMutableRawPointer?, _ capturingComponent: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? {
-    registry.with { $0.capture(number(capturedComponent)) } ? capturedComponent : nil
+    componentRegistry.with { $0.capture(number(capturedComponent)) } ? capturedComponent : nil
 }
 
 /// Has a component that was captured found again.
 @_cdecl("UncaptureComponent")
-public func UncaptureComponent(_ aComponent: UnsafeMutableRawPointer?) -> Int16 { registry.with { $0.uncapture(number(aComponent)) } }
+public func UncaptureComponent(_ aComponent: UnsafeMutableRawPointer?) -> Int16 { componentRegistry.with { $0.uncapture(number(aComponent)) } }
 
 /// The component that an alias of a component leads to. There are no aliases, so nothing.
 @_cdecl("ResolveComponentAlias")
@@ -223,13 +223,17 @@ public func ResolveComponentAlias(_ aComponent: UnsafeMutableRawPointer?) -> Uns
 @_cdecl("OpenAComponent")
 public func OpenAComponent(_ aComponent: UnsafeMutableRawPointer?, _ ci: UnsafeMutablePointer<UnsafeMutableRawPointer?>?) -> Int16 {
     ci?.pointee = nil
-    guard let component = registry.with({ $0[number(aComponent)] }) else { return ComponentStatus.invalidID }
+    guard let component = componentRegistry.with({ $0[number(aComponent)] }) else { return ComponentStatus.invalidID }
     guard threadMode.value == 0 || component.isThreadSafe else { return ComponentStatus.notThreadSafe }
-    guard let instance = pointer(registry.with { $0.open(number(aComponent)) }) else { return ComponentStatus.invalidID }
+    if component.routine == 0 {
+        guard let routine = componentRoutine(component) else { return ResourceStatus.notFound }
+        componentRegistry.with { $0[number(aComponent)]?.routine = routine }
+    }
+    guard let instance = pointer(componentRegistry.with { $0.open(number(aComponent)) }) else { return ComponentStatus.invalidID }
     let status = CallComponentOpen(instance, instance)
     guard status == 0 else {
         _ = CallComponentClose(instance, instance)
-        registry.with { $0.close(number(instance)) }
+        componentRegistry.with { $0.close(number(instance)) }
         return Int16(truncatingIfNeeded: status)
     }
     ci?.pointee = instance
@@ -248,7 +252,7 @@ public func OpenComponent(_ aComponent: UnsafeMutableRawPointer?) -> UnsafeMutab
 public func OpenADefaultComponent(_ componentType: UInt32, _ componentSubType: UInt32, _ ci: UnsafeMutablePointer<UnsafeMutableRawPointer?>?) -> Int16 {
     ci?.pointee = nil
     let wanted = ComponentDescriptor(type: componentType, subtype: componentSubType, manufacturer: 0)
-    guard let found = pointer(registry.with { $0.next(after: 0, wanted) }) else { return ComponentStatus.notFound }
+    guard let found = pointer(componentRegistry.with { $0.next(after: 0, wanted) }) else { return ComponentStatus.notFound }
     return OpenAComponent(found, ci)
 }
 
@@ -262,35 +266,35 @@ public func OpenDefaultComponent(_ componentType: UInt32, _ componentSubType: UI
 /// Closes an instance.
 @_cdecl("CloseComponent")
 public func CloseComponent(_ aComponentInstance: UnsafeMutableRawPointer?) -> Int16 {
-    guard registry.with({ $0.instances[number(aComponentInstance)] }) != nil else { return ComponentStatus.invalidID }
+    guard componentRegistry.with({ $0.instances[number(aComponentInstance)] }) != nil else { return ComponentStatus.invalidID }
     let status = CallComponentClose(aComponentInstance, aComponentInstance)
-    registry.with { $0.close(number(aComponentInstance)) }
+    componentRegistry.with { $0.close(number(aComponentInstance)) }
     return Int16(truncatingIfNeeded: status)
 }
 
 /// How many instances of a component are open.
 @_cdecl("CountComponentInstances")
-public func CountComponentInstances(_ aComponent: UnsafeMutableRawPointer?) -> Int { registry.with { $0.instanceCount(number(aComponent)) } }
+public func CountComponentInstances(_ aComponent: UnsafeMutableRawPointer?) -> Int { componentRegistry.with { $0.instanceCount(number(aComponent)) } }
 
 /// The storage a component keeps with an instance, which it gets with every call.
 @_cdecl("GetComponentInstanceStorage")
 public func GetComponentInstanceStorage(_ aComponentInstance: UnsafeMutableRawPointer?) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>? {
-    UnsafeMutablePointer(bitPattern: registry.with { $0.instances[number(aComponentInstance)]?.storage ?? 0 })
+    UnsafeMutablePointer(bitPattern: componentRegistry.with { $0.instances[number(aComponentInstance)]?.storage ?? 0 })
 }
 
 /// Sets the storage a component keeps with an instance.
 @_cdecl("SetComponentInstanceStorage")
 public func SetComponentInstanceStorage(_ aComponentInstance: UnsafeMutableRawPointer?, _ theStorage: UnsafeMutablePointer<UnsafeMutableRawPointer?>?) {
-    registry.with { $0.setStorage(number(theStorage), of: number(aComponentInstance)) }
+    componentRegistry.with { $0.setStorage(number(theStorage), of: number(aComponentInstance)) }
 }
 
 /// An instance's last error. QUIRK: asking for it clears it. Observed on macOS 27.0; pinned by TestComponents.
 @_cdecl("GetComponentInstanceError")
-public func GetComponentInstanceError(_ aComponentInstance: UnsafeMutableRawPointer?) -> Int16 { registry.with { $0.takeError(of: number(aComponentInstance)) } }
+public func GetComponentInstanceError(_ aComponentInstance: UnsafeMutableRawPointer?) -> Int16 { componentRegistry.with { $0.takeError(of: number(aComponentInstance)) } }
 
 /// Sets an instance's error.
 @_cdecl("SetComponentInstanceError")
-public func SetComponentInstanceError(_ aComponentInstance: UnsafeMutableRawPointer?, _ theError: Int16) { registry.with { $0.setError(theError, of: number(aComponentInstance)) } }
+public func SetComponentInstanceError(_ aComponentInstance: UnsafeMutableRawPointer?, _ theError: Int16) { componentRegistry.with { $0.setError(theError, of: number(aComponentInstance)) } }
 
 /// Has this thread open any component, or only those that say they are thread-safe.
 @_cdecl("CSSetComponentsThreadMode")
@@ -299,42 +303,4 @@ public func CSSetComponentsThreadMode(_ mode: UInt32) { threadMode.value = Int(m
 /// Whether this thread opens any component (0) or only those that say they are thread-safe (1).
 @_cdecl("CSGetComponentsThreadMode")
 public func CSGetComponentsThreadMode() -> UInt32 { UInt32(truncatingIfNeeded: threadMode.value) }
-
-// MARK: - Resources of components
-
-/// The code for a component without a resource; one that a program registered has no file for them.
-private func missing(_ component: UnsafeRawPointer?) -> Int16 { registry.with { $0[number(component)] } == nil ? ComponentStatus.invalidID : ResourceStatus.notFound }
-
-/// Would open a component's resource file. A component that a program registered has none.
-@_cdecl("OpenAComponentResFile")
-public func OpenAComponentResFile(_ aComponent: UnsafeMutableRawPointer?, _ resRef: UnsafeMutablePointer<Int32>?) -> Int16 {
-    registry.with { $0[number(aComponent)] } == nil ? ComponentStatus.invalidID : MemoryStatus.parameter
-}
-
-/// Would open a component's resource file; -1, since a component that a program registered has none.
-@_cdecl("OpenComponentResFile")
-public func OpenComponentResFile(_ aComponent: UnsafeMutableRawPointer?) -> Int32 { -1 }
-
-/// Would close a component's resource file. None is ever open.
-@_cdecl("CloseComponentResFile")
-public func CloseComponentResFile(_ refnum: Int32) -> Int16 { -1 }
-
-/// Would get a resource from a component's file.
-@_cdecl("GetComponentResource")
-public func GetComponentResource(_ aComponent: UnsafeMutableRawPointer?, _ resType: UInt32, _ resID: Int16, _ theResource: UnsafeMutablePointer<UnsafeMutablePointer<UnsafeMutableRawPointer?>?>?) -> Int16 {
-    missing(aComponent)
-}
-
-/// Would get a string from a string list in a component's file.
-@_cdecl("GetComponentIndString")
-public func GetComponentIndString(_ aComponent: UnsafeMutableRawPointer?, _ theString: UnsafeMutablePointer<UInt8>?, _ strListID: Int16, _ index: Int16) -> Int16 { missing(aComponent) }
-
-/// Would get a resource that a component's file gives to others.
-@_cdecl("GetComponentPublicResource")
-public func GetComponentPublicResource(_ aComponent: UnsafeMutableRawPointer?, _ resourceType: UInt32, _ resourceID: Int16,
-                                       _ theResource: UnsafeMutablePointer<UnsafeMutablePointer<UnsafeMutableRawPointer?>?>?) -> Int16 { missing(aComponent) }
-
-/// Would get a string from a string list that a component's file gives to others.
-@_cdecl("GetComponentPublicIndString")
-public func GetComponentPublicIndString(_ aComponent: UnsafeMutableRawPointer?, _ theString: UnsafeMutablePointer<UInt8>?, _ strListID: Int16, _ index: Int16) -> Int16 { missing(aComponent) }
 #endif
