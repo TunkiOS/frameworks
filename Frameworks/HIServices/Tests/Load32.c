@@ -37,6 +37,115 @@ static void *find(const char *name) {
     return found;
 }
 
+// A promise keeper: puts the text "kept" for the flavor asked for, and counts.
+static int kept;
+static const void *keptContext;
+static int32_t (*putFlavor)(const void *, void *, const void *, const void *, uint32_t);
+static const void *(*makeData)(const void *, const uint8_t *, long);
+static int32_t keepPromise(const void *pasteboard, void *item, const void *flavor, void *context) {
+    kept++;
+    keptContext = context;
+    const void *data = makeData(NULL, (const uint8_t *)"kept", 4);
+    return putFlavor(pasteboard, item, flavor, data, 0);
+}
+
+// The Pasteboard Manager: references of a name share contents, which one of them owns.
+static void pasteboards(void) {
+    int32_t (*create)(const void *, const void **) = find("PasteboardCreate");
+    uint32_t (*synchronize)(const void *) = find("PasteboardSynchronize");
+    int32_t (*clear)(const void *) = find("PasteboardClear");
+    int32_t (*copyName)(const void *, const void **) = find("PasteboardCopyName");
+    int32_t (*itemCount)(const void *, unsigned long *) = find("PasteboardGetItemCount");
+    int32_t (*itemIdentifier)(const void *, long, void **) = find("PasteboardGetItemIdentifier");
+    int32_t (*copyFlavors)(const void *, void *, const void **) = find("PasteboardCopyItemFlavors");
+    int32_t (*flavorFlags)(const void *, void *, const void *, uint32_t *) = find("PasteboardGetItemFlavorFlags");
+    int32_t (*copyData)(const void *, void *, const void *, const void **) = find("PasteboardCopyItemFlavorData");
+    int32_t (*setKeeper)(const void *, int32_t (*)(const void *, void *, const void *, void *), void *) = find("PasteboardSetPromiseKeeper");
+    int32_t (*resolve)(const void *) = find("PasteboardResolvePromises");
+    int32_t (*setLocation)(const void *, const void *) = find("PasteboardSetPasteLocation");
+    int32_t (*copyLocation)(const void *, const void **) = find("PasteboardCopyPasteLocation");
+    unsigned long (*typeOf)(const void *) = find("CFGetTypeID");
+    unsigned long (*pasteboardType)(void) = find("PasteboardGetTypeID");
+    const void *(*string)(const void *, const char *, uint32_t) = find("CFStringCreateWithCString");
+    Boolean (*equal)(const void *, const void *) = find("CFEqual");
+    void (*release)(const void *) = find("CFRelease");
+    long (*dataLength)(const void *) = find("CFDataGetLength");
+    const uint8_t *(*dataBytes)(const void *) = find("CFDataGetBytePtr");
+    long (*arrayCount)(const void *) = find("CFArrayGetCount");
+    const void *(*arrayValue)(const void *, long) = find("CFArrayGetValueAtIndex");
+    const void *(*makeURL)(const void *, const void *, const void *) = find("CFURLCreateWithString");
+    putFlavor = find("PasteboardPutItemFlavor");
+    makeData = find("CFDataCreate");
+    if (failures) return;
+
+    // kCFStringEncodingUTF8.
+    const void *name = string(NULL, "org.tunki.test.board", 0x08000100), *text = string(NULL, "public.utf8-plain-text", 0x08000100);
+    const void *late = string(NULL, "org.tunki.late", 0x08000100), *other = string(NULL, "org.tunki.other", 0x08000100);
+    const void *writer = NULL, *reader = NULL, *unique = NULL, *gotName = NULL;
+    check(create(name, &writer) == 0 && create(name, &reader) == 0 && create(NULL, &unique) == 0 && writer && reader && unique
+          && writer != reader && create(name, NULL) == -50, "PasteboardCreate");
+    check(typeOf(writer) == pasteboardType(), "PasteboardGetTypeID");
+    check(copyName(reader, &gotName) == 0 && equal(gotName, name), "PasteboardCopyName");
+    release(gotName);
+
+    void *first = (void *)1, *second = (void *)2, *found = NULL;
+    const void *hello = makeData(NULL, (const uint8_t *)"hello", 5);
+    check(putFlavor(writer, first, text, hello, 0) == -25135, "putting before clearing");
+    check(clear(writer) == 0 && synchronize(writer) == 2, "PasteboardClear");
+    check(putFlavor(writer, first, text, hello, 1) == 0 && putFlavor(writer, second, other, hello, 0) == 0
+          && putFlavor(writer, first, text, hello, 0) == -25134, "PasteboardPutItemFlavor");
+    check(putFlavor(writer, first, late, NULL, 0) == -25136, "a promise with no keeper");
+
+    unsigned long count = 99;
+    check(itemCount(reader, &count) == -25130, "reading before synchronizing");
+    check(synchronize(reader) == 1 && synchronize(reader) == 0, "PasteboardSynchronize");
+    check(itemCount(reader, &count) == 0 && count == 2, "PasteboardGetItemCount");
+    check(itemIdentifier(reader, 2, &found) == 0 && found == second && itemIdentifier(reader, 3, &found) == -25131
+          && itemIdentifier(reader, 0, &found) == -25131, "PasteboardGetItemIdentifier");
+    uint32_t flags = 99;
+    check(flavorFlags(reader, first, text, &flags) == 0 && flags == 1 && flavorFlags(reader, first, other, &flags) == -25133
+          && flavorFlags(reader, (void *)3, text, &flags) == -25132, "PasteboardGetItemFlavorFlags");
+    const void *data = NULL, *flavors = NULL;
+    check(copyData(reader, first, text, &data) == 0 && data && dataLength(data) == 5 && memcmp(dataBytes(data), "hello", 5) == 0,
+          "PasteboardCopyItemFlavorData");
+    if (data) release(data);
+
+    // A promised flavor's data comes from the owner's keeper when it is first asked for.
+    int context = 0;
+    check(setKeeper(writer, keepPromise, &context) == 0 && putFlavor(writer, first, late, NULL, 0) == 0, "PasteboardSetPromiseKeeper");
+    check(copyFlavors(reader, first, &flavors) == 0 && flavors && arrayCount(flavors) == 2 && equal(arrayValue(flavors, 0), text)
+          && equal(arrayValue(flavors, 1), late), "PasteboardCopyItemFlavors");
+    if (flavors) release(flavors);
+    // kPasteboardFlavorPromised is 1 << 9.
+    check(flavorFlags(reader, first, late, &flags) == 0 && flags == 1 << 9 && kept == 0, "a promised flavor's flags");
+    data = NULL;
+    check(copyData(reader, first, late, &data) == 0 && data && dataLength(data) == 4 && memcmp(dataBytes(data), "kept", 4) == 0
+          && kept == 1 && keptContext == &context, "a promise kept");
+    if (data) release(data);
+    check(putFlavor(writer, second, late, NULL, 0) == 0 && resolve(NULL) == 0 && kept == 2 && resolve(writer) == 0 && kept == 2,
+          "PasteboardResolvePromises");
+
+    // Another reference that clears takes the contents from their owner.
+    check(clear(reader) == 0 && synchronize(reader) == 2 && synchronize(writer) == 1 && itemCount(writer, &count) == 0 && count == 0
+          && putFlavor(writer, first, text, hello, 0) == -25135, "clearing from another reference");
+    check(itemCount(unique, &count) == 0 && count == 0, "a pasteboard of a unique name");
+
+    const void *place = string(NULL, "file:///tmp/", 0x08000100), *url = makeURL(NULL, place, NULL), *gotURL = NULL;
+    check(copyLocation(reader, &gotURL) == -50 && gotURL == NULL, "no paste location");
+    check(setLocation(reader, url) == 0 && copyLocation(writer, &gotURL) == 0 && gotURL && equal(gotURL, url), "PasteboardSetPasteLocation");
+    if (gotURL) release(gotURL);
+    release(url);
+    release(place);
+    release(hello);
+    release(writer);
+    release(reader);
+    release(unique);
+    release(name);
+    release(text);
+    release(late);
+    release(other);
+}
+
 static int32_t (*enumerate)(Shape, uint32_t, int32_t (*)(int, Shape, const CGRect *, void *), void *);
 
 typedef struct { char text[256]; int failAt; } Heard;
@@ -153,6 +262,8 @@ int main(int argc, char **argv) {
     // Rows are from the top, and Core Graphics' coordinates from the bottom.
     check(pixels[(19 - 2) * 80 + 2 * 4 + 3] == 255 && pixels[(19 - 7) * 80 + 7 * 4 + 3] == 0 && pixels[(19 - 12) * 80 + 12 * 4 + 3] == 255, "a shape filled");
 
-    printf(failures ? "%d failures\n" : "HIServices loads and makes shapes\n", failures);
+    pasteboards();
+
+    printf(failures ? "%d failures\n" : "HIServices loads, makes shapes and keeps pasteboards\n", failures);
     return failures != 0;
 }
