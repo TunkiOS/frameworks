@@ -7392,6 +7392,31 @@ int main(int argc, char **argv) {
         }
         if (closeName) CFRelease(closeName);
         if (pressName) CFRelease(pressName);
+        // An accessibility element is an object and an identifier; two of the same are equal, and a notification for
+        // one has no one to go to.
+        {
+            const UInt64 large = 0x123456789ABCDEF0ULL;
+            AXUIElementRef element = AXUIElementCreateWithHIObjectAndIdentifier(application, large),
+                           same = AXUIElementCreateWithHIObjectAndIdentifier(application, large),
+                           other = AXUIElementCreateWithHIObjectAndIdentifier(application, 0),
+                           none = AXUIElementCreateWithHIObjectAndIdentifier(NULL, 1);
+            UInt64 read = 0, ofOther = 1, ofAString = 1;
+            if (element) AXUIElementGetIdentifier(element, &read);
+            if (other) AXUIElementGetIdentifier(other, &ofOther);
+            AXUIElementGetIdentifier((AXUIElementRef)CFSTR("no element"), &ofAString);
+            if (element == NULL || same == NULL || other == NULL || none != NULL || element == same || !CFEqual(element, same)
+                || CFEqual(element, other) || CFHash(element) != CFHash(same) || AXUIElementGetHIObject(element) != application
+                || read != large || ofOther != 0 || ofAString != 0 || AXUIElementGetHIObject((AXUIElementRef)CFSTR("no element")) != NULL
+                || AXUIElementGetHIObject(NULL) != NULL) {
+                printf("AXUIElementCreateWithHIObjectAndIdentifier: elements %p %p %p %p, identifiers %llx %llx %llx\n", (void *)element,
+                       (void *)same, (void *)other, (void *)none, (unsigned long long)read, (unsigned long long)ofOther, (unsigned long long)ofAString);
+                failures++;
+            }
+            AXNotificationHIObjectNotify(CFSTR("AXValueChanged"), application, large);
+            if (element) CFRelease(element);
+            if (same) CFRelease(same);
+            if (other) CFRelease(other);
+        }
         // A dialog with no items, compositing.
         Handle noItems = NewHandle(2);
         *(SInt16 *)*noItems = -1;
