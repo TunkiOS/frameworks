@@ -116,10 +116,14 @@ private let movableDialog: Int32 = 5, userItem: Int32 = 0, onlyOne: UInt32 = 0x8
 private let centerOnMainScreen: UInt32 = 1, notInMenuBar: Int32 = -1
 /// mouseDown, keyDown and autoKey, and the Command key among an event's modifiers.
 private let mouseDown: UInt16 = 1, keyDown: UInt16 = 3, autoKey: UInt16 = 5, commandKey: UInt16 = 0x0100
+/// A null event, and an update and an activate event, whose message is the window.
+private let nullEvent: UInt16 = 0, updateEvent: UInt16 = 6, activateEvent: UInt16 = 8
 /// The ID of the path pop-up's menu while it is up, one of the system's own.
 private let pathMenuID: Int32 = -20901
 /// What the loop is told when a row is double-clicked: no item's number.
 private let doubleClick: Int16 = 100
+/// What the filter answers when the program asked for the default button with kNavCtlAccept.
+private let programAccept: Int16 = 101
 /// How long, in ticks, typed characters go on adding to the name being looked for.
 private let typingPause: UInt32 = 60
 
@@ -157,6 +161,29 @@ struct FilePanelRequest {
     var fileType = FourCharCode(0), fileCreator = FourCharCode(0)
     /// The program's filter function, which a save dialog has none of.
     var filter: NavigationFilter?
+    /// Whether the program is given items as FSSpecs, as the older calls give them, or as FSRefs.
+    var givesSpecs = true
+    /// Tells the program's event function a message, with the dialog's window and the message's own parameter,
+    /// and, once the dialog has ended, how. What it answers is what the program asked of the dialog meanwhile.
+    var tell: ((_ message: Int32, _ window: UnsafeMutableRawPointer?, _ parameter: UnsafeMutableRawPointer?,
+                _ result: FilePanelResult?) -> FilePanelControl?)?
+}
+
+/// kNavCBEvent, kNavCBStart, kNavCBTerminate, kNavCBNewLocation, kNavCBSelectEntry, kNavCBAccept, kNavCBCancel
+/// and kNavCBUserAction.
+enum FilePanelMessage {
+    static let event: Int32 = 0, start: Int32 = 2, terminate: Int32 = 3, newLocation: Int32 = 5, selectEntry: Int32 = 7
+    static let accept: Int32 = 9, cancel: Int32 = 10, userAction: Int32 = 12
+}
+
+/// What a program asks of a running file dialog: kNavCtlCancel, kNavCtlAccept and kNavCtlTerminate.
+enum FilePanelControl {
+    /// As the Cancel button.
+    case cancel
+    /// As the default button.
+    case accept
+    /// Ends the dialog with no user action.
+    case terminate
 }
 
 /// How a file dialog ended.
@@ -199,9 +226,18 @@ final class FilePanel {
     private var listBounds = GraphiteCore.Rect.zero, pathBounds = GraphiteCore.Rect.zero
     private var typed = "", typedAt: UInt32 = 0
     private var result: FilePanelResult?
+    private let tellProgram: ((Int32, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, FilePanelResult?) -> FilePanelControl?)?
+    private let givesSpecs: Bool
+    /// Whether the program has been told the dialog started, and what it was last told is shown and selected.
+    private var isStarted = false
+    /// Whether the program is being told how the dialog ended, and whether it asked for the default button.
+    private var isEnding = false, wantsAccept = false
+    private var toldFolder: String?, toldSelection: [String] = []
 
     init(_ request: FilePanelRequest) {
         kind = request.kind
+        tellProgram = request.tell
+        givesSpecs = request.givesSpecs
         var options = request.options
         if request.kind == .chooseFile { options.flags.remove(.allowMultipleFiles) }
         let browser = FileBrowser(fileSystem: FileSystem(), startingAt: request.folder ?? lastFolder)
@@ -352,7 +388,14 @@ final class FilePanel {
     /// Shows the dialog and runs it until a button ends it. A dialog that can't be made ends as canceled.
     func run() -> FilePanelResult {
         let layout = self.layout
-        guard let made = makeDialog(layout, at: options.location) else { return FilePanelResult() }
+        guard let made = makeDialog(layout, at: options.location) else {
+            // With no window the program still hears a dialog start and end, as canceled unless it ends it.
+            isStarted = true
+            tell(FilePanelMessage.start)
+            if result == nil { result = FilePanelResult() }
+            tellEnd()
+            return result ?? FilePanelResult()
+        }
         dialog = made
         listBounds = layout.item(NavDialogItem.fileList)?.bounds ?? .zero
         pathBounds = layout.item(NavDialogItem.pathPopUp)?.bounds ?? .zero
@@ -369,12 +412,19 @@ final class FilePanel {
         panels.append(self)
         reload()
         if hasNameField { selectDialogItemText(made, Int32(NavDialogItem.fileName), 0, 32767) }
-        showWindow(window(of: made))
+        // The program hears of places and selections from here on, not of the ones the dialog starts with.
+        toldFolder = folder
+        toldSelection = browser.selectedEntries.map(\.path)
+        isStarted = true
+        tell(FilePanelMessage.start)
+        // A program that ends the dialog as it starts sees no window.
+        if result == nil { showWindow(window(of: made)) }
         var hit: Int16 = 0
         while result == nil {
             modalDialog(unsafeBitCast(filterEvent, to: UnsafeMutableRawPointer.self), &hit)
             handle(item: hit)
         }
+        tellEnd()
         panels.removeLast()
         // The next dialog starts where this one was looking: for a folder just made, where it was made.
         if let folder {
@@ -422,6 +472,53 @@ final class FilePanel {
         return body()
     }
 
+    // MARK: Telling the program
+
+    /// Tells the program's event function a message, if it has one and the dialog has started, and does what the
+    /// program asked of the dialog meanwhile: ends it, or has the next event be the default button.
+    private func tell(_ message: Int32, _ parameter: UnsafeMutableRawPointer? = nil) {
+        guard isStarted, let tellProgram else { return }
+        let asked = tellProgram(message, dialog.flatMap { window(of: $0) }, parameter, isEnding ? result : nil)
+        guard result == nil else { return }
+        switch asked {
+        case .cancel:
+            result = FilePanelResult()
+        case .terminate:
+            result = FilePanelResult(action: .none)
+        case .accept:
+            wantsAccept = true
+        case nil:
+            break
+        }
+    }
+
+    /// Tells the program how the dialog ended: kNavCBUserAction, unless the program ended it itself, and then
+    /// kNavCBTerminate.
+    private func tellEnd() {
+        isEnding = true
+        if result?.action != NavUserAction.none { tell(FilePanelMessage.userAction) }
+        tell(FilePanelMessage.terminate)
+        isStarted = false
+    }
+
+    /// Tells the program where the list is now, if that changed: kNavCBNewLocation, with the folder. The desktop
+    /// is told only where it is a folder.
+    private func tellLocation() {
+        guard isStarted, tellProgram != nil, folder != toldFolder else { return }
+        toldFolder = folder
+        if let folder { withDescriptor(ofPath: folder, asSpec: givesSpecs) { tell(FilePanelMessage.newLocation, $0) } }
+    }
+
+    /// Tells the program what is selected now, if that changed: kNavCBSelectEntry, with a list that is empty for
+    /// nothing selected.
+    private func tellSelection() {
+        guard isStarted, tellProgram != nil else { return }
+        let selected = browser.selectedEntries.map(\.path)
+        guard selected != toldSelection else { return }
+        toldSelection = selected
+        withList(ofPaths: selected, asSpecs: givesSpecs) { tell(FilePanelMessage.selectEntry, $0) }
+    }
+
     // MARK: Showing the model
 
     /// Fills the list from the browser's rows, and shows where it is and what the buttons do.
@@ -445,6 +542,7 @@ final class FilePanel {
             drawFileList()
             drawPath()
         }
+        tellLocation()
     }
 
     /// Selects in the list the rows the browser has selected, and brings the buttons up to date.
@@ -455,6 +553,7 @@ final class FilePanel {
             scrollToSelection(list)
         }
         showButtons()
+        tellSelection()
     }
 
     /// Takes the rows selected in the list as the browser's selection; a row that can't be selected isn't.
@@ -533,6 +632,23 @@ final class FilePanel {
         // An EventRecord: what, the message at 2, where at 10 and the modifiers at 14.
         let what = event.load(as: UInt16.self)
         let modifiers = event.loadUnaligned(fromByteOffset: 14, as: UInt16.self)
+        // kNavCBEvent: the program has the idle events, and the update and activate events of its own windows.
+        if what == nullEvent {
+            tell(FilePanelMessage.event, event)
+        } else if what == updateEvent || what == activateEvent, let dialog,
+                  event.loadUnaligned(fromByteOffset: 2, as: UInt.self) != UInt(bitPattern: window(of: dialog)) {
+            tell(FilePanelMessage.event, event)
+        }
+        // What the program asked for while it was told something: the dialog ended, or the default button.
+        if result != nil {
+            hit = 0
+            return true
+        }
+        if wantsAccept {
+            wantsAccept = false
+            hit = programAccept
+            return true
+        }
         switch what {
         case mouseDown:
             var place = [event.loadUnaligned(fromByteOffset: 10, as: Int16.self), event.loadUnaligned(fromByteOffset: 12, as: Int16.self)]
@@ -616,8 +732,12 @@ final class FilePanel {
     private func handle(item: Int16) {
         switch item {
         case NavDialogItem.actionButton:
+            tell(FilePanelMessage.accept)
+            if result == nil { accept() }
+        case programAccept:
             accept()
         case NavDialogItem.cancelButton:
+            tell(FilePanelMessage.cancel)
             result = FilePanelResult()
         case doubleClick:
             openSelection()
@@ -754,6 +874,7 @@ final class FilePanel {
     }
 
     private func finish(_ reply: NavReplyRecord) {
+        guard result == nil else { return }
         guard reply.isValid else {
             result = FilePanelResult()
             return
