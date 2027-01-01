@@ -694,10 +694,20 @@ The theme's sound calls succeed and are silent.
 
 `Sources/ApplicationState32.swift` keeps the menus of the Dock's tiles, though
 there is no Dock to show them, and `Sources/DockTiles32.swift` gives QuickDraw
-ports to draw the tiles in, whose drawing goes nowhere. The calls that draw
-tiles with Core Graphics, or make an image the tile, aren't written. A second
-`BeginQDContextForApplicationDockTile` before the end of the first answers NULL,
-which is our own choice. `ApplicationState32.swift` also answers the focus and a
+ports and Core Graphics contexts to draw the tiles in, whose drawing goes
+nowhere. A tile's context draws in the same 128 by 128 pixels as its port. An
+image a program makes the tile, or puts over it, is kept and not shown. A second
+`BeginQDContextForApplicationDockTile` or `BeginCGContextForApplicationDockTile`
+before the end of the first answers NULL, which is our own choice.
+
+`Sources/Images32.c` draws a `CGImageRef` the right way up in a view's context,
+makes the disabled and selected looks of one (half transparent, and darkened by
+half: looks of our own, which a Mac's haven't been compared with), and makes an
+image of a pixel map and its mask. `Sources/ViewImages32.swift` makes the image
+of a view from the pixels it draws in its window, so a view in no window has
+none, and nothing a view draws outside its bounds is in it.
+`HIViewFlashDirtyArea` flashes nothing. `HIViewGetThemeTextInfo` and the grow
+box view's transparency stay placeholders: there is no grow box view here. `ApplicationState32.swift` also answers the focus and a
 window's theme brush.
 `WindowPathSelect` pops up the program's own menu; the menu of the folders a
 window's file is in isn't made, and asking for it answers `userCanceledErr`.
