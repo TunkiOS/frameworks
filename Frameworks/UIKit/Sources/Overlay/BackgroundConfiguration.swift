@@ -141,10 +141,7 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
       }
     }
 
-    var startingColor: UIColor {
-      let gray = preset.backgroundColor
-      return UIColor(white: CoreFoundation.CGFloat(gray.white), alpha: CoreFoundation.CGFloat(gray.alpha))
-    }
+    var startingColor: UIColor { preset.startingColor }
 
     var startingCornerRadius: CoreFoundation.CGFloat { CoreFoundation.CGFloat(preset.cornerRadius) }
   }
@@ -219,7 +216,7 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
   /// color and the corner radius stay; the rest follow the style.
   ///
   /// QUIRK: on Mac Catalyst a list cell's background turns light gray when
-  /// selected or when a drop is over it (a grouped cell's only for the drop),
+  /// selected or when a drop is over it (a grouped cell's is that of a plain one),
   /// light blue-gray with rounded corners when swiped, translucent white while
   /// reordering, and the tint at 12% opacity when focused, which wins over the
   /// rest. Disabled and highlighted cells keep their background. A sidebar
@@ -251,14 +248,14 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
       }
     case .listCell, .listPlainCell, .listGroupedCell:
       if swiped {
-        color = UIColor(red: 0.898, green: 0.898, blue: 0.918, alpha: 1)
+        color = .systemGray5
         radius = 26
       }
-      if dropTarget || (selected && _style != .listGroupedCell) {
-        color = UIColor(white: 0.863, alpha: 1)
+      if dropTarget || selected {
+        color = _style == .listGroupedCell ? .systemBackground : BackgroundPreset.selectedColor
       }
       if reordering {
-        color = UIColor(white: 1, alpha: 0.8)
+        color = _style.startingColor.withAlphaComponent(0.8)
       }
       if focused {
         color = nil
@@ -266,13 +263,13 @@ public struct UIBackgroundConfiguration : Swift.Hashable {
       }
     case .listAccompaniedSidebarCell, .listSidebarCell:
       if swiped {
-        color = UIColor(red: 0.898, green: 0.898, blue: 0.918, alpha: 1)
+        color = .systemGray5
       }
       if selected || dropTarget {
-        color = UIColor(red: 0.455, green: 0.455, blue: 0.502, alpha: 0.08)
+        color = .quaternarySystemFill
       }
       if reordering {
-        color = UIColor(white: 0.925, alpha: 1)
+        color = .secondarySystemBackground
         transformer = 0.8
       }
       if focused {
