@@ -363,6 +363,24 @@ if Context.environment["FRAMEWORKS_WITHOUT_QTKIT"] == nil {
 // (HIToolbox's). Apple platforms have the SDK's.
 targets.append(.target(name: "CoreGraphics", path: "Frameworks/CoreGraphics", sources: ["PortableHeaders"],
                        publicHeadersPath: "include", cSettings: coreFoundationHeaderFlags()))
+// Core Graphics on Linux puts Core Foundation's objects behind the references of Silica's C library, which has the functions
+// (Scripts/build-coregraphics-32.sh, for 32-bit and 64-bit processors). On Apple platforms there is nothing in it.
+products.append(.library(name: "CoreGraphics32", type: .dynamic, targets: ["CoreGraphics32"]))
+targets.append(.target(name: "CoreGraphics32",
+                       dependencies: [.product(name: "SilicaCoreGraphicsABI", package: "Silica")],
+                       path: "Frameworks/CoreGraphics/Sources32",
+                       exclude: clangFiles(in: "Frameworks/CoreGraphics/Sources32"),
+                       swiftSettings: [.swiftLanguageMode(.v5)]))
+// HIServices on Linux has HIView's shapes, over Graphite's (Scripts/build-hiservices-32.sh, for 32-bit and 64-bit processors). On
+// Apple platforms there is nothing in it.
+products.append(.library(name: "HIServices32", type: .dynamic, targets: ["HIServices32"]))
+targets.append(.target(name: "HIServices32",
+                       dependencies: Context.environment["FRAMEWORKS_SHARED_GRAPHITE"] != nil
+                           ? [.product(name: "GraphiteToolbox", package: "Graphite")]
+                           : ["GraphiteCore", "Graphite2D"].map { .product(name: $0, package: "Graphite") },
+                       path: "Frameworks/HIServices/Sources32",
+                       exclude: clangFiles(in: "Frameworks/HIServices/Sources32"),
+                       swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
@@ -538,7 +556,7 @@ let package = Package(
         // The 3D engine that ModelIOPrivate and SceneKitPrivate build on, without its SDL parts.
         .package(url: "https://github.com/PureSwift/swift-scene.git", branch: "master", traits: []),
         .package(url: "https://github.com/PureSwift/Bluetooth.git", from: "8.2.2", traits: ["DisableCoreBluetoothInterop"]),
-        .package(url: "https://github.com/PureSwift/Silica.git", from: "3.2.1"),
+        .package(url: "https://github.com/PureSwift/Silica.git", from: "3.4.0"),
         .package(url: "https://github.com/PureSwift/swift-jpeg.git", from: "0.1.1"),
         // The cryptography under SecurityPrivate. The framework is built with a patched copy: see Scripts/fetch-swift-crypto.sh.
         patchedCrypto.map { .package(name: "swift-crypto", path: $0) } ?? .package(url: "https://github.com/apple/swift-crypto.git", exact: "4.5.2"),
@@ -552,7 +570,7 @@ let package = Package(
         // CoreTextPrivate, for which it needs the libraries that its default traits stand for.
         .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.10", traits: withoutCoreText ? [] : [.defaults]),
     ] + (withoutHIToolbox ? [] : [
-        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.55", traits: []),
+        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.56", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
         // Reads, edits, plays and writes QTKit's movies, and codes VideoToolbox's pictures.
         .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.3"),
