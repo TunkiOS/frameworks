@@ -273,9 +273,6 @@ void (MapScriptInfoAndISOCodes)(void) { CarbonCorePlaceholder(__func__); }
 void (ModeToFSNodeType)(void) { CarbonCorePlaceholder(__func__); }
 void (NFindScriptRun)(void) { CarbonCorePlaceholder(__func__); }
 void (NativePathNameToFSSpec)(void) { CarbonCorePlaceholder(__func__); }
-void (NavLoad)(void) { CarbonCorePlaceholder(__func__); }
-void (NavServicesCanRun)(void) { CarbonCorePlaceholder(__func__); }
-void (NavUnload)(void) { CarbonCorePlaceholder(__func__); }
 void (NearestMacTextEncodingsNoInit)(void) { CarbonCorePlaceholder(__func__); }
 void (NewDebugLog)(void) { CarbonCorePlaceholder(__func__); }
 void (NewFileInterrogatorUPP)(void) { CarbonCorePlaceholder(__func__); }
@@ -342,7 +339,6 @@ void (RemoveChewableItemsFromVolume)(void) { CarbonCorePlaceholder(__func__); }
 void (RemoveStackListElement)(void) { CarbonCorePlaceholder(__func__); }
 void (RemoveThreadInitHook)(void) { CarbonCorePlaceholder(__func__); }
 void (ReplaceStackListElement)(void) { CarbonCorePlaceholder(__func__); }
-void (ReplaceText)(void) { CarbonCorePlaceholder(__func__); }
 void (RequestVolumeNotification)(void) { CarbonCorePlaceholder(__func__); }
 void (RequestVolumeNotificationWithFlags)(void) { CarbonCorePlaceholder(__func__); }
 void (SMDisposeIntlSpec)(void) { CarbonCorePlaceholder(__func__); }

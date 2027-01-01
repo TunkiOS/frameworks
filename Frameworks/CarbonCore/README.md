@@ -146,6 +146,10 @@ it under qemu.
   tables, or an `'itl4'` of our own, since there is no System file. Strings sort by the order
   that `RelString` has on Mac OS 9.2.2, and `CompareText` counts case and accents only between texts that
   are otherwise the same.
+- **`ReplaceText`** and the Navigation Services calls for loading (4 functions): `ReplaceText` is Graphite's,
+  a byte at a time since the script is Roman. The search goes on after each substitute, and an empty key is found
+  nowhere; the reference says neither. `NavLoad` and `NavUnload` succeed with nothing to load, and
+  `NavServicesCanRun` says yes: the reference only names it, and that answer is ours.
 - **Threads, tasks and timers** (93 functions): the same files as the Apple-platform library's, over
   CarbonCorePrivate's `ThreadFamily`, `TaskWorld` and `TimeTasks`. Each cooperative thread is a POSIX thread
   that runs in its turn, and threads made ahead of time are only counted. `MPRemoteCall` needs the main

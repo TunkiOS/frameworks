@@ -811,6 +811,25 @@ static void testText(void *core) {
     expect(change(handle, changed, (int16_t)0x8000, -1, 0) == 0 && size(changed) == 3 && memcmp(*changed, "ONE", 3) == 0, "TransliterateText");
     dispose(handle);
     dispose(changed);
+    // ReplaceText: every place the key is found gets the other handle's text, and the result is how many.
+    int16_t (*replace)(Handle, Handle, const unsigned char *) = dlsym(core, "ReplaceText");
+    expect(replace != NULL, "ReplaceText is found");
+    if (replace) {
+        Handle base = NULL, substitute = NULL;
+        ptrToHand("Save ^0 before closing ^0?", &base, 26);
+        ptrToHand("Notes", &substitute, 5);
+        expect(replace(base, substitute, (const unsigned char *)"\002^0") == 2 && size(base) == 32
+               && memcmp(*base, "Save Notes before closing Notes?", 32) == 0, "ReplaceText replaces every instance");
+        expect(replace(base, substitute, (const unsigned char *)"\002^1") == 0 && size(base) == 32, "ReplaceText finds none");
+        expect(replace(NULL, substitute, (const unsigned char *)"\002^0") == -109 && replace(base, NULL, (const unsigned char *)"\002^0") == -109,
+               "ReplaceText without a handle");
+        dispose(base);
+        dispose(substitute);
+    }
+    // Navigation Services needs no loading.
+    int16_t (*navLoad)(void) = dlsym(core, "NavLoad"), (*navUnload)(void) = dlsym(core, "NavUnload");
+    unsigned char (*navCanRun)(void) = dlsym(core, "NavServicesCanRun");
+    expect(navLoad && navUnload && navCanRun && navLoad() == 0 && navCanRun() == 1 && navUnload() == 0, "NavLoad, NavServicesCanRun and NavUnload");
     int32_t length = 0;
     Run roman = run("text", 4, &length);
     expect(length == 4 && roman.script == 0 && roman.variant == 0 && script() == 0 && type("A", 0, 0) == 0x4001, "one script, Roman");
