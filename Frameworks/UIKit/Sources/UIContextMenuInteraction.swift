@@ -7,7 +7,7 @@ extension UIContextMenuInteraction {
 
     /// Makes an interaction for the delegate, which is not retained.
     @objc(initWithDelegate:) init(delegate: any UIContextMenuInteractionDelegate) {
-        self.delegate = delegate
+        heldDelegate = delegate
         super.init()
     }
 
@@ -17,7 +17,8 @@ extension UIContextMenuInteraction {
     }
 
     /// The object that gives the configurations.
-    @objc private(set) weak var delegate: (any UIContextMenuInteractionDelegate)?
+    @objc weak var delegate: (any UIContextMenuInteractionDelegate)? { heldDelegate }
+    @nonobjc private final weak var heldDelegate: (any UIContextMenuInteractionDelegate)?
 
     /// QUIRK: the appearance is rich, before any menu is shown as well;
     /// observed on Mac Catalyst 27.0 through
