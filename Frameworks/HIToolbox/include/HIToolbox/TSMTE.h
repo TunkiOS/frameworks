@@ -102,6 +102,25 @@ extern void InvokeTSMTEPostUpdateUPP(TEHandle textH, long fixLen, long inputArea
     #define InvokeTSMTEPostUpdateUPP(textH, fixLen, inputAreaStart, inputAreaEnd, pinStart, pinEnd, refCon, userUPP) (*userUPP)(textH, fixLen, inputAreaStart, inputAreaEnd, pinStart, pinEnd, refCon)
 #endif
 
+#if !__LP64__
+
+/// Whether a dialog is marked for text services: its reference constant is kTSMTESignature.
+extern Boolean IsTSMTEDialog(DialogRef dialog);
+
+/// The Text Services Manager document given to a dialog, or NULL.
+extern TSMDocumentID GetTSMTEDialogDocumentID(DialogRef dialog);
+
+/// The text services record given to a dialog, or NULL.
+extern TSMTERecHandle GetTSMTEDialogTSMTERecHandle(DialogRef dialog);
+
+/// Gives a dialog a Text Services Manager document to keep.
+extern void SetTSMTEDialogDocumentID(DialogRef dialog, TSMDocumentID documentID);
+
+/// Gives a dialog a text services record to keep.
+extern void SetTSMTEDialogTSMTERecHandle(DialogRef dialog, TSMTERecHandle tsmteRecHandle);
+
+#endif /* !__LP64__ */
+
 #pragma pack(pop)
 
 #ifdef __cplusplus
