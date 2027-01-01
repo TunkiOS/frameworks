@@ -42,6 +42,10 @@ func runTextKitMoreTests() {
     // Text alternatives
     let alternatives = NSTextAlternatives(primaryString: "their", alternativeStrings: ["there", "they're"])
     check(alternatives.primaryString == "their" && alternatives.alternativeStrings == ["there", "they're"], "alternatives keep their strings")
+    // Private on macOS 27.0: whether they are marked as of low confidence, which they are until told otherwise.
+    check(alternatives.value(forKey: "isLowConfidence") as? Bool == true, "QUIRK: alternatives are of low confidence when made")
+    alternatives.setValue(false, forKey: "isLowConfidence")
+    check(alternatives.value(forKey: "isLowConfidence") as? Bool == false, "and can be told they are not")
     var noted: String?
     let observer = NotificationCenter.default.addObserver(forName: NSNotification.Name("NSTextAlternativesSelectedAlternativeStringNotification"), object: alternatives, queue: nil) {
         noted = $0.userInfo?["NSAlternativeString"] as? String
