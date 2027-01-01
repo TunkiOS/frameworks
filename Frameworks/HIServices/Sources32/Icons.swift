@@ -1,6 +1,7 @@
 // Icons.h's Icon Utilities in the 32-bit HIServices on Linux: icon suites and
 // caches, plotting them and the icons of resources in the current port, hit
-// testing them, their regions, the labels, and the data of icon families.
+// testing them, their regions, the labels, the data of icon families, and
+// color icons.
 // What they do is Graphite's (IconSuite, IconDrawing, IconFamily, IconLabel),
 // which follows Mac OS X 10.5.8; here are the handles. An IconSuiteRef is a
 // handle of its own, and its members are the program's handles, kept here by
@@ -436,6 +437,77 @@ public func plotSICNHandle(_ rect: IconRectangle?, _ alignment: Int16, _ transfo
 public func plotIcon(_ rect: IconRectangle?, _ icon: UnsafeMutableRawPointer?) {
     guard let rect, let icon else { return }
     _ = draw(IconDrawing.plot(icon: bytes(icon), in: rectangle(rect), isOpaque: true))
+}
+
+// MARK: Color icons
+
+/// What Graphite read of a color icon, and the handles of its color table and its pixels.
+private struct ColorIconRecord {
+    var icon: ColorIcon
+    var table: UInt
+    var pixels: UInt
+}
+
+/// The color icons GetCIcon made, by their handles' addresses.
+private final class ColorIconTable: @unchecked Sendable {
+    private var records: [UInt: ColorIconRecord] = [:]
+    private let lock = NSLock()
+
+    func with<Result>(_ body: (inout [UInt: ColorIconRecord]) -> Result) -> Result {
+        lock.lock()
+        defer { lock.unlock() }
+        return body(&records)
+    }
+}
+
+private let colorIcons = ColorIconTable()
+
+private func word(_ pointer: UnsafeMutableRawPointer?) -> UInt32 { UInt32(truncatingIfNeeded: address(pointer)) }
+
+/// GetCIcon: a new color icon record of a 'cicn' resource, NULL if there is none or it can't be read. The record is a
+/// handle whose pixel map has a handle of its color table, with a handle of the pixels after its two bitmaps, whose
+/// bits follow the record.
+@c(GetCIcon)
+public func getCIcon(_ id: Int16) -> UnsafeMutableRawPointer? {
+    guard let resource = getResource(GraphiteCore.FourCharCode("cicn").rawValue, id) else { return nil }
+    let data = bytes(resource)
+    guard let icon = try? ColorIcon(cicn: data), let storage = try? ColorIconStorage(cicn: data) else { return nil }
+    let record = makeHandle(storage.record), table = makeHandle(storage.colorTable), pixels = makeHandle(storage.pixels)
+    guard let record, let table, let pixels, let block = record.load(as: UnsafeMutableRawPointer?.self) else {
+        for made in [record, table, pixels] where made != nil { disposeHandle(made) }
+        return nil
+    }
+    block.storeBytes(of: word(table), toByteOffset: ColorIconStorage.colorTableOffset, as: UInt32.self)
+    block.storeBytes(of: word(block + ColorIconStorage.maskDataOffset), toByteOffset: ColorIconStorage.maskAddressOffset, as: UInt32.self)
+    block.storeBytes(of: word(block + storage.bitmapDataOffset), toByteOffset: ColorIconStorage.bitmapAddressOffset, as: UInt32.self)
+    block.storeBytes(of: word(pixels), toByteOffset: ColorIconStorage.pixelsOffset, as: UInt32.self)
+    colorIcons.with { $0[address(record)] = ColorIconRecord(icon: icon, table: address(table), pixels: address(pixels)) }
+    return record
+}
+
+/// DisposeCIcon: a color icon of GetCIcon's goes, with its color table and its pixels.
+@c(DisposeCIcon)
+public func disposeCIcon(_ icon: UnsafeMutableRawPointer?) {
+    guard let icon, let record = colorIcons.with({ $0.removeValue(forKey: address(icon)) }) else { return }
+    disposeHandle(handle(record.table))
+    disposeHandle(handle(record.pixels))
+    disposeHandle(icon)
+}
+
+/// PlotCIcon: a color icon of GetCIcon's where its mask is, stretched or shrunk to the rectangle.
+@c(PlotCIcon)
+public func plotCIcon(_ rect: IconRectangle?, _ icon: UnsafeMutableRawPointer?) {
+    guard let rect, let found = colorIcons.with({ $0[address(icon)]?.icon }), let plot = found.plot(in: rectangle(rect)) else { return }
+    QuickDrawPorts.draw(plot)
+}
+
+/// PlotCIconHandle: as PlotCIcon. unimpErr with an alignment or a transform, which aren't applied to a color icon here.
+@c(PlotCIconHandle)
+public func plotCIconHandle(_ rect: IconRectangle?, _ alignment: Int16, _ transform: Int16, _ icon: UnsafeMutableRawPointer?) -> Int16 {
+    guard rect != nil, colorIcons.with({ $0[address(icon)] != nil }) else { return parameterError }
+    guard alignment == 0, transform == 0 else { return -4 }
+    plotCIcon(rect, icon)
+    return noError
 }
 
 // MARK: Hit testing
