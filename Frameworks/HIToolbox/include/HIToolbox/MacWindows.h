@@ -1803,6 +1803,12 @@ extern OSStatus HIWindowFindAtLocation(const HIPoint *inLocation, HICoordinateSp
 extern OSStatus HIWindowGetAvailablePositioningBounds(CGDirectDisplayID inDisplay, HICoordinateSpace inSpace, HIRect *outAvailableRect);
 
 #if !__LP64__
+/// Gives a region of a window as a shape in a coordinate space, which the caller releases.
+extern OSStatus HIWindowCopyShape(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, HIShapeRef *outShape);
+
+/// Gives the area of a display where windows may be placed as a shape, which the caller releases.
+extern OSStatus HIWindowCopyAvailablePositioningShape(CGDirectDisplayID inDisplay, HICoordinateSpace inSpace, HIShapeRef *outShape);
+
 /// The display a window's region is most on, and its bounds without the menu bar.
 extern OSStatus HIWindowGetGreatestAreaDisplay(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, CGDirectDisplayID *outGreatestDisplay, HIRect *outGreatestDisplayRect);
 
