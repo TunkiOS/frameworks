@@ -2131,6 +2131,50 @@ int main(int argc, char **argv) {
                         printf("ShortenDITL: the items were not taken off\n");
                         failures++;
                     }
+                    // An item put in before the rest, and taken out again: the others keep their handles.
+                    {
+                        Handle words = NewHandle(3), firstHandle = NULL, wordsHandle = NULL, stillFirst = NULL, firstAgain = NULL;
+                        Rect wordsBox = { 200, 10, 216, 110 }, wordsGot = { 0, 0, 0, 0 }, shifted = { 0, 0, 0, 0 };
+                        DialogItemType wordsType = 0;
+                        Str255 wordsText = { 0 };
+                        memcpy(*words, "new", 3);
+                        GetDialogItem(longer, 1, &type, &firstHandle, &added);
+                        OSStatus inserted = InsertDialogItem(longer, 0, 8, words, &wordsBox);
+                        DialogItemIndex withOneMore = CountDITL(longer);
+                        GetDialogItem(longer, 1, &wordsType, &wordsHandle, &wordsGot);
+                        GetDialogItem(longer, 2, &type, &stillFirst, &shifted);
+                        if (wordsHandle) GetDialogItemText(wordsHandle, wordsText);
+                        OSStatus pastEnd = InsertDialogItem(longer, 7, 8, NULL, &wordsBox), noBox = InsertDialogItem(longer, 0, 8, NULL, NULL);
+                        OSStatus removed = RemoveDialogItems(longer, 1, 1, true);
+                        GetDialogItem(longer, 1, &type, &firstAgain, &shifted);
+                        if (inserted != noError || withOneMore != 6 || (wordsType & 0x7F) != 8 || wordsHandle != words || wordsGot.top != 200
+                            || wordsText[0] != 3 || wordsText[1] != 'n' || stillFirst != firstHandle || pastEnd != parameterError
+                            || noBox != parameterError || removed != noError || CountDITL(longer) != 5 || firstAgain != firstHandle
+                            || shifted.top != first.top || RemoveDialogItems(longer, 5, 2, false) != parameterError
+                            || RemoveDialogItems(longer, 0, 1, false) != parameterError || RemoveDialogItems(longer, 1, 0, false) != noError
+                            || InsertDialogItem(NULL, 0, 8, NULL, &wordsBox) != parameterError) {
+                            printf("InsertDialogItem: %d, %d items, type %d, text %d; %d, %d; removed %d, %d items\n", (int)inserted, withOneMore,
+                                   wordsType, wordsText[0], (int)pastEnd, (int)noBox, (int)removed, CountDITL(longer));
+                            failures++;
+                        }
+                        // The dialog's TextEdit record, the port of its frame, and a drag with the button up.
+                        TEHandle record = GetDialogTextEditHandle(longer);
+                        ControlRef dragged = NULL;
+                        Rect draggedBefore = { 0, 0, 0, 0 }, draggedAfter = { 1, 1, 1, 1 }, dragLimit = { 0, 0, 500, 500 };
+                        GetDialogItemAsControl(longer, 1, &dragged);
+                        if (dragged) GetControlBounds(dragged, &draggedBefore);
+                        DragControl(dragged, (Point){ 50, 50 }, &dragLimit, &dragLimit, 0);
+                        DragControl(NULL, (Point){ 50, 50 }, NULL, NULL, 0);
+                        if (dragged) GetControlBounds(dragged, &draggedAfter);
+                        if (record == NULL || *record == NULL || GetDialogTextEditHandle(longer) != record || GetDialogTextEditHandle(NULL) != NULL
+                            || GetWindowStructurePort(GetDialogWindow(longer)) != GetWindowPort(GetDialogWindow(longer))
+                            || GetWindowStructurePort(NULL) != NULL || dragged == NULL || draggedAfter.top != draggedBefore.top
+                            || draggedAfter.left != draggedBefore.left) {
+                            printf("GetDialogTextEditHandle: %d; the control at %d, %d then %d, %d\n", record != NULL, draggedBefore.top,
+                                   draggedBefore.left, draggedAfter.top, draggedAfter.left);
+                            failures++;
+                        }
+                    }
                     if (MoveDialogItem(longer, 1, 30, 50) != noError || SizeDialogItem(longer, 1, 90, 24) != noError
                         || MoveDialogItem(longer, 77, 0, 0) == noError) {
                         printf("MoveDialogItem: the item was not moved\n");
