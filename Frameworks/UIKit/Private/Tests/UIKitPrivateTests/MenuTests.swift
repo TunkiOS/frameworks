@@ -85,6 +85,13 @@ private func sampleTree() -> MenuTree<String> {
     #expect(MenuValues.optionDescription(1 << 3) == nil)
 }
 
+@Test func attributeNamesFollowTheSystemOrder() {
+    #expect(MenuValues.attributeDescription(0) == nil)
+    #expect(MenuValues.attributeDescription(1) == "(Disabled)")
+    #expect(MenuValues.attributeDescription(15) == "(Disabled|Destructive|Hidden|KeepsMenuPresented)")
+    #expect(MenuValues.attributeDescription(1 << 4) == nil)
+}
+
 @Test func singleSelectionKeepsTheFirstOn() {
     #expect(MenuValues.singleSelectionStates([1, 1, 0]) == [1, 0, 0])
     #expect(MenuValues.singleSelectionStates([2, 0, 1, 1]) == [2, 0, 1, 0])
