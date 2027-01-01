@@ -54,8 +54,9 @@ public struct ButtonLayout: Equatable {
     /// The content rectangle: the bounds less the content insets.
     public func contentRect(bounds: Box) -> Box { contentInsets.inset(bounds) }
 
-    /// The place of one part of the image and title group, `offset` from the start of the group.
-    private func place(width: Double, height: Double, groupWidth: Double, offset: Double, in content: Box, insets: EdgeInsets) -> Box {
+    /// The place of one part of the image and title group, `offset` from the start of the group; it keeps its height where
+    /// it is taller than its room, unless it `fits`.
+    private func place(width: Double, height: Double, groupWidth: Double, offset: Double, in content: Box, insets: EdgeInsets, fits: Bool) -> Box {
         let area = insets.inset(content)
         let groupX: Double
         var w = width
@@ -67,7 +68,7 @@ public struct ButtonLayout: Equatable {
             if groupWidth > 0 { w = max(width + (area.width - groupWidth) * (width / groupWidth), 0) }
         default: groupX = area.x + (area.width - groupWidth) / 2
         }
-        let fittedHeight = min(height, max(area.height, 0))
+        let fittedHeight = fits ? min(height, max(area.height, 0)) : height
         let y: Double, h: Double
         switch verticalAlignment {
         case 1: y = area.y; h = fittedHeight
@@ -79,21 +80,25 @@ public struct ButtonLayout: Equatable {
     }
 
     /// The title's rectangle in a content rectangle, after an image of a width.
+    ///
+    /// QUIRK: a title taller than the content is not cut: it reaches out of it, and of the button, on both sides, or past
+    /// the edge it is not aligned to. Observed with fonts of 18 and 30 points in buttons 10 to 60 points high, in each
+    /// vertical alignment, on Mac Catalyst 27.0, pinned by `ButtonLayoutTests` and runButtonKindPictureTests.
     public func titleRect(content: Box, titleWidth: Double, titleHeight: Double, imageWidth: Double) -> Box {
         let room = titleInsets.inset(content).width - imageWidth
         let width = max(min(titleWidth, room), 0)
         let group = imageWidth + width
-        var rect = place(width: width, height: titleHeight, groupWidth: group, offset: imageWidth, in: content, insets: titleInsets)
+        var rect = place(width: width, height: titleHeight, groupWidth: group, offset: imageWidth, in: content, insets: titleInsets, fits: false)
         if horizontalAlignment == 3 { rect.x = titleInsets.inset(content).x + imageWidth; rect.width = max(room, 0) }
         return rect
     }
 
-    /// The image's rectangle in a content rectangle, before a title of a width.
+    /// The image's rectangle in a content rectangle, before a title of a width; it is no taller than the content.
     public func imageRect(content: Box, imageWidth: Double, imageHeight: Double, titleWidth: Double) -> Box {
         let area = imageInsets.inset(content)
         let width = min(imageWidth, max(area.width, 0))
         let title = max(min(titleWidth, area.width - width), 0)
-        var rect = place(width: width, height: imageHeight, groupWidth: width + title, offset: 0, in: content, insets: imageInsets)
+        var rect = place(width: width, height: imageHeight, groupWidth: width + title, offset: 0, in: content, insets: imageInsets, fits: true)
         if horizontalAlignment == 3 { rect.x = area.x; rect.width = width }
         return rect
     }
