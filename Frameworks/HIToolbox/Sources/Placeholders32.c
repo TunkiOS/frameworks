@@ -30,7 +30,6 @@ OSStatus (TXNCopyTypeIdentifiersForRange)(TXNObject iTXNObject, TXNOffset iStart
 OSStatus (TXNGetAccessibilityHIObject)(TXNObject iTXNObject, HIObjectRef *oHIObjectRef) { return unimplemented; }
 OSStatus (TXNPageSetup)(TXNObject iTXNObject) { return unimplemented; }
 OSStatus (TXNPrint)(TXNObject iTXNObject) { return unimplemented; }
-TXNVersionValue (TXNVersionInformation)(TXNFeatureBits *oFeatureFlags) { HIToolboxPlaceholder(__func__); }
 OSStatus (TXNWriteRangeToCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFDictionaryRef iDocumentAttributes, CFURLRef iFileURL) { return unimplemented; }
 OSErr (UpdateTranslationProgress)(TranslationRefNum refNum, short percentDone, Boolean *canceled) { return unimplemented; }
 
