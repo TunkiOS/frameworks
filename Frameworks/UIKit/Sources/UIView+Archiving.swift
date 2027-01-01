@@ -41,6 +41,7 @@ enum ViewArchiveKey {
     static let insetsFromSafeArea = "UIViewInsetsLayoutMarginsFromSafeArea"
     static let restoration = "UIRestorationIdentifier"
     static let semantic = "UIViewSemanticContentAttribute"
+    static let overrides = "UIViewLocalOverrideTraitCollection"
 }
 
 extension UIView {
@@ -96,6 +97,7 @@ extension UIView {
         }
         archivedRestorationIdentifier = coder.decodeObject(forKey: Key.restoration) as? String
         archivedSemanticContentAttribute = coder.decodeInteger(forKey: Key.semantic)
+        if let traits = coder.decodeObject(forKey: Key.overrides) as? UITraitCollection { overrideUserInterfaceStyle = traits.userInterfaceStyle }
     }
 }
 
@@ -178,5 +180,10 @@ extension UIView {
         if !insetsLayoutMarginsFromSafeArea { coder.encode(0, forKey: Key.insetsFromSafeArea) }
         if let identifier = archivedRestorationIdentifier { coder.encode(identifier, forKey: Key.restoration) }
         coder.encode(archivedSemanticContentAttribute, forKey: Key.semantic)
+        // QUIRK: of the traits a view overrides, only the interface style is written; observed on Mac Catalyst 27.0, pinned by
+        // runViewStyleArchiveTests.
+        if overrideUserInterfaceStyle != .unspecified {
+            coder.encode(UITraitCollection(userInterfaceStyle: overrideUserInterfaceStyle), forKey: Key.overrides)
+        }
     }
 }
