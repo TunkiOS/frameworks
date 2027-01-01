@@ -24,8 +24,11 @@ bytes in, and the functions read it as that. `Sources/Variadic.m` is compiled as
 `Sources32/AE/AE.h`; `Sources32/Constants.c` makes the four exported strings as the library loads. A remote
 process resolver doesn't keep the address it was made for. `Tests/Load32.c` opens the library by its path and
 makes, reads, coerces, flattens and builds descriptors, and sends an event to a handler of its own
-(`Scripts/test-ae-32.sh`). The headers in `include` still need the SDK's types under them, so a C program is
-compiled against them on Apple platforms only.
+(`Scripts/test-ae-32.sh`). The headers in `include` compile there too: `AEPortableTypes.h` declares the few Core
+Services types they name and leaves the availability macros empty, over swift-corelibs-foundation's Core
+Foundation headers, and they can be included with HIToolbox's in either order. The two Mach types that
+`AEMach.h` names are placeholders there, ours: a port's name is an unsigned integer and a message's header can't be
+made. `Tests/Headers32.c` is a program written against the headers, which the same script builds and runs.
 
 ## How it differs from the system's
 
