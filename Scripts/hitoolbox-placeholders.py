@@ -17,7 +17,8 @@ A function or constant counts as defined when a C file of Sources defines it,
 or a Swift file exports it with @c or @_cdecl. Objective-C files, and Swift
 files wholly inside `#if os(macOS)` or `#if canImport(Darwin)`, are built on
 Apple platforms only: what only they define gets a placeholder elsewhere, so
-the C interface is complete on every platform. Every run starts again from the
+the C interface is complete on every platform. Files for macOS and 32-bit
+Linux leave placeholders for 64-bit Linux. Every run starts again from the
 SDK, so the output shrinks as implementations land. Needs a Mac with Xcode.
 """
 import argparse
@@ -122,6 +123,16 @@ def apple_only(path, text):
         and lines[-1] == "#endif"
 
 
+def without_64_bit_linux(path, text):
+    """Whether a Swift file is built for macOS and 32-bit Linux, and not 64-bit Linux."""
+    return path.suffix == ".swift" and text.startswith("#if os(macOS) || !canImport(Darwin) && !_pointerBitWidth(_64)\n")
+
+
+def names_without_64_bit_linux():
+    return {name for path in sorted(SOURCES.rglob("*.swift")) if without_64_bit_linux(path, path.read_text())
+            for name in re.findall(r"@c\(\s*(\w+)\s*\)", path.read_text())}
+
+
 def defined_names(documented):
     """The documented names our sources define: {name: True when on every platform}."""
     found = {}
@@ -129,7 +140,7 @@ def defined_names(documented):
         if path.name in GENERATED or path.suffix not in (".swift", ".c", ".m"):
             continue
         text = path.read_text()
-        everywhere = not apple_only(path, text)
+        everywhere = not apple_only(path, text) and not without_64_bit_linux(path, text)
         if path.suffix == ".swift":
             names = set(re.findall(r"@c\(\s*\"?(\w+)\"?\s*\)", text))
             names |= set(re.findall(r"@_cdecl\(\s*\"(\w+)\"\s*\)", text))
@@ -744,7 +755,9 @@ def main():
     functions = [n for n in missing + sorted(elsewhere_only) if documented[n]["kind"] == "function"]
     data = [n for n in missing + sorted(elsewhere_only) if documented[n]["kind"] == "data"]
     apple = [function_stub(cursors[n]) for n in sorted(functions) if n not in elsewhere_only]
-    portable = [function_stub(cursors[n]) for n in sorted(functions) if n in elsewhere_only]
+    wide = names_without_64_bit_linux()
+    portable = [function_stub(cursors[n]) for n in sorted(functions) if n in elsewhere_only and n not in wide]
+    portable_64 = [function_stub(cursors[n]) for n in sorted(functions) if n in elsewhere_only and n in wide]
     text = ["// Placeholder bodies for the HIToolbox functions not written yet.",
             "// Written by Scripts/hitoolbox-placeholders.py: do not edit.",
             GUARD, "#include <HIToolbox/HIToolbox.h>", "#include <stdio.h>", "#include <stdlib.h>", "",
@@ -757,6 +770,8 @@ def main():
     text += apple
     if portable:
         text += ["", "#if !defined(__APPLE__)", "// Written for Apple platforms only so far."] + portable + ["#endif"]
+    if portable_64:
+        text += ["", "#if !defined(__APPLE__) && defined(__LP64__)", "// Written for macOS and 32-bit Linux only so far."] + portable_64 + ["#endif"]
     text += ["#endif"]
     STUBS.write_text("\n".join(t.rstrip("\n") for t in text) + "\n")
     write_data(cursors, data, elsewhere_only)
