@@ -89,6 +89,8 @@ cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
 "$root/Scripts/build-ae-32.sh" "$arch" "$out"
 # OSServices' Power Manager, which HIToolbox doesn't link: a program's own calls find it.
 "$root/Scripts/build-osservices-32.sh" "$arch" "$out"
+# CarbonSound's Sound Manager, over the same Graphite library and CarbonCore's handles.
+"$root/Scripts/build-carbonsound-32.sh" "$arch" "$out"
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \
