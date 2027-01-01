@@ -346,7 +346,13 @@ extension UIFontDescriptor {
     /// A descriptor never changes, so a copy is itself.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
 
-    @objc public override var description: String { "UIFontDescriptor \(Self.plain(descriptor.attributes))" }
+    /// The attributes as a dictionary prints them.
+    ///
+    /// QUIRK: the class is named as Core Text's descriptor; observed on Mac Catalyst 27.0, pinned by
+    /// runTextObjectDescriptionTests.
+    @objc public override var description: String {
+        String(format: "NSCTFontDescriptor <0x%lx> = ", unsafeBitCast(self, to: Int.self)) + (Self.plain(descriptor.attributes) as NSDictionary).description
+    }
 }
 
 extension UIFontDescriptor {

@@ -94,7 +94,10 @@ extension UILabel {
                 let first = newValue.attributes(at: 0, effectiveRange: nil)
                 if let font = first[.font] as? UIFont { label.font = font }
                 if let color = first[.foregroundColor] as? UIColor { label.textColor = color }
-                if let style = first[.paragraphStyle] as? NSParagraphStyle { label.alignment = style.alignment }
+                if let style = first[.paragraphStyle] as? NSParagraphStyle {
+                    label.alignment = style.alignment
+                    label.lineBreakMode = style.lineBreakMode
+                }
             }
         }
     }

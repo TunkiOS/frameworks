@@ -57,7 +57,7 @@ import Testing
     let bounds = LayoutRect(x: 0, y: 0, width: 100, height: 40)
     #expect(ShapeGeometry(kind: .rect(cornerRadius: 0, curve: 0, corners: 0xF)).resolve(in: bounds)
             == ResolvedShapeGeometry(rect: bounds, cornerRadius: 0, corners: 0xF))
-    #expect(ShapeGeometry(kind: .rect(cornerRadius: 50, curve: 0, corners: 0xF)).resolve(in: bounds).cornerRadius == 20)
+    #expect(ShapeGeometry(kind: .rect(cornerRadius: 50, curve: 0, corners: 0xF)).resolve(in: bounds).cornerRadius == 50)
     #expect(ShapeGeometry(kind: .capsule).resolve(in: bounds).cornerRadius == 20)
     #expect(ShapeGeometry(kind: .circle).resolve(in: bounds).rect == LayoutRect(x: 30, y: 0, width: 40, height: 40))
     let fixed = LayoutRect(x: 5, y: 5, width: 10, height: 10)
@@ -66,6 +66,6 @@ import Testing
     #expect(inset.resolve(in: bounds) == ResolvedShapeGeometry(rect: LayoutRect(x: 10, y: 5, width: 80, height: 30), cornerRadius: 15, corners: 0xF))
     let rounded = ShapeGeometry(kind: .rect(cornerRadius: 8, curve: 0, corners: 0xF)).inset(by: ShapeInsets(top: 2, left: 2, bottom: 2, right: 2))
     #expect(rounded.resolve(in: bounds) == ResolvedShapeGeometry(rect: LayoutRect(x: 2, y: 2, width: 96, height: 36), cornerRadius: 6, corners: 0xF))
-    // Insets never make a negative size.
-    #expect(ShapeInsets(top: 30, left: 0, bottom: 30, right: 0).apply(to: bounds).height == 0)
+    // Edges that pass one another leave a negative size.
+    #expect(ShapeInsets(top: 30, left: 0, bottom: 30, right: 0).apply(to: bounds).height == -20)
 }

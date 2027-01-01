@@ -109,12 +109,14 @@ extension UIColorEffect {
     @objc public override class var supportsSecureCoding: Bool { true }
 
     @nonobjc final var color: UIColor = .clear
+    /// Whether the effect was given a color, if only a nil one.
+    @nonobjc final var hasColor = false
 
-    @objc(_compatSetColor:) func _compatSetColor(_ color: UIColor?) { self.color = color ?? .clear }
+    @objc(_compatSetColor:) func _compatSetColor(_ color: UIColor?) { (self.color, hasColor) = (color ?? .clear, true) }
 
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
-        if let color = coder.decodeObject(of: UIColor.self, forKey: "UIColorEffectBackgroundColor") { self.color = color }
+        if let color = coder.decodeObject(of: UIColor.self, forKey: "UIColorEffectBackgroundColor") { (self.color, hasColor) = (color, true) }
     }
 
     @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
@@ -129,7 +131,8 @@ extension UIColorEffect {
 
     @objc public override var hash: Int { color.hash }
 
-    @objc public override var description: String { header(self) + " color=\(color)" }
+    /// The color, unless the effect was made with `init` and has none.
+    @objc public override var description: String { header(self) + (hasColor ? " color=\(color)" : "") }
 }
 
 @available(iOS 26.0, macCatalyst 26.0, *)

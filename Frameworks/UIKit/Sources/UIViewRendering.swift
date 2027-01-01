@@ -14,6 +14,28 @@ extension UIView {
         return class_getMethodImplementation(type(of: self), selector) != class_getMethodImplementation(UIView.self, selector)
     }
 
+    /// Whether a new size has the view drawn again: it is one of this framework's that draw themselves, or a subclass of one.
+    /// QUIRK: a label's own drawing is out of date as soon as its frame or bounds have another size, while a program's view that draws
+    /// itself keeps what it has; observed with `needsDisplay` on Mac Catalyst 27.0, pinned by runResizedControlTests. The system's
+    /// other controls are made of views of their own and follow their size too; here they draw what they show.
+    @nonobjc final var drawsForItsSize: Bool {
+        let own: AnyClass = type(of: self)
+        if let known = SizedDrawing.classes[ObjectIdentifier(own)] { return known }
+        var found: AnyClass? = own
+        while let each = found, class_getImageName(each) != SizedDrawing.image { found = class_getSuperclass(each) }
+        let selector = NSSelectorFromString("drawRect:")
+        let draws = found.map { class_getMethodImplementation($0, selector) != class_getMethodImplementation(UIView.self, selector) } ?? false
+        SizedDrawing.classes[ObjectIdentifier(own)] = draws
+        return draws
+    }
+
+    /// Marks the whole view without calling `setNeedsDisplay`, which a program may have overridden.
+    @nonobjc final func markForDrawing() {
+        record.needsDisplay = true
+        record.dirty = bounds
+        layer.setNeedsDisplay()
+    }
+
     /// Gives a view that draws itself the screen's scale as it enters a window, and has it drawn again at that scale.
     ///
     /// QUIRK: a scale the program set before is replaced, the scale stays when the view leaves the window, and a view that
@@ -31,13 +53,14 @@ extension UIView {
         return record.drawnScale
     }
 
-    /// Draws the view's own contents if they are not there, are out of date, or are too coarse. In a window that is at the
+    /// Draws the view's own contents if the layer waits for them, as a new one does, or they are too coarse. In a window that is at the
     /// layer's scale. Outside one the layer's scale is 1, so a view drawn into a finer picture is drawn at the screen's.
-    /// Contents that the program has set stay, however fine the picture.
+    /// Contents that the program has set stay, however fine the picture, and so does none at all: a layer whose contents were
+    /// taken away stays blank until the view is marked.
     @nonobjc func displayIfDue(in ctx: CGContext) {
         let fine = sqrt(abs(ctx.ctm.a * ctx.ctm.d - ctx.ctm.b * ctx.ctm.c)) > max(layer.contentsScale, 1) * 1.001
         let raised = fine && (window == nil || self is UIWindow) ? max(layer.contentsScale, UIScreen.main.scale) : nil
-        guard layer.contents == nil || layer.needsDisplay() || drawingScale(of: layer.contents) ?? .infinity < raised ?? 0 else { return }
+        guard layer.needsDisplay() || drawingScale(of: layer.contents) ?? .infinity < raised ?? 0 else { return }
         record.scaleWhileDrawn = raised
         layer.display()
         record.scaleWhileDrawn = nil
@@ -56,6 +79,13 @@ extension UIView {
     @nonobjc func renderTree(into ctx: CGContext, placed: Bool) {
         LayerCompositing.draw(layer, into: ctx, placed: placed)
     }
+}
+
+/// The classes of views that were given a size so far, and whether one has them drawn again.
+@MainActor private enum SizedDrawing {
+    static var classes: [ObjectIdentifier: Bool] = [:]
+    /// The image this framework's classes are in.
+    static let image = class_getImageName(UIView.self)
 }
 
 /// Layers drawn into a context with y down, the way UIKit's views are laid

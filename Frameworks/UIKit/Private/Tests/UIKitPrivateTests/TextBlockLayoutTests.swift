@@ -115,6 +115,13 @@ private func cell(_ row: Int, _ column: Int, rows: Int = 1, columns: Int = 1, _ 
     #expect(layout.frames.last?.bounds == TextBlockRect(x: 100, y: 10, width: 100, height: 30))
 }
 
+@Test func cellOfMoreRowsThanItsTableReachesBelowIt() {
+    var layout = TextBlockLayout(blocks: [0: cell(0, 0, rows: 3), 1: cell(0, 1)], tables: [0: TextTableStyle()], paragraphs: [[0], [1]])
+    var lines = Lines([40, 1])
+    #expect(layout.layOut(0..<2, top: 0, lines: &lines) == 10)
+    #expect(lines.tops == [0: 0, 1: 0])
+}
+
 @Test func lowerLayersOfATableDoNotMoveTheTextAfterIt() {
     var layout = TextBlockLayout(blocks: [0: cell(0, 0)], tables: [0: TextTableStyle(block: layers(1, 2, 4))], paragraphs: [[0]])
     var lines = Lines([1])

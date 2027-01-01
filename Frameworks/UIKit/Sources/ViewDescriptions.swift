@@ -150,7 +150,7 @@ extension UIImage {
         default: isSymbolImage ? "automatic(template)" : "automatic(original)"
         }
         // A symbol shows its configuration, and any other image one that is a symbol's.
-        let shown = isSymbolImage || record.configuration is SymbolConfiguration ? record.configuration : nil
+        let shown = symbolConfiguration
         return "<\(NSStringFromClass(type(of: self))):0x\(String(addressNumber(self), radix: 16)) \(source) {\(number(size.width)), \(number(size.height))}"
             + (places.isEmpty ? "" : " " + places.joined(separator: ","))
             + (shown.map { " config=<\($0.description)>" } ?? "")
@@ -177,7 +177,7 @@ extension UIImage.Configuration {
     @nonobjc final var describedInFull: String {
         var parts = SymbolConfigurationDescription.parts(of: record.symbol) { ($0.base as AnyObject).description ?? "" }
         if let traits = record.traits { parts.append("traits=(\(TraitDescription.describe(traits.values)))") }
-        if let locale = record.locale { parts.append("locale=(\(locale.identifier))") }
+        if let locale = record.locale { parts.append("locale=(\((locale as NSLocale).description))") }
         return parts.isEmpty ? "unspecified" : parts.joined(separator: ", ")
     }
 }

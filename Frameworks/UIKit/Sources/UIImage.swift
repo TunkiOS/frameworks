@@ -28,7 +28,9 @@ final class ImageRecord: @unchecked Sendable {
     /// The baseline's distance from the bottom, if the image has one.
     var baseline: CGFloat?
     /// The configuration of the image, and whether it is a symbol.
-    var configuration: UIImage.Configuration?
+    var configuration: UIImage.Configuration? { didSet { configuredUnder = UITraitCollection.current } }
+    /// The traits that were current when the image was given its configuration, or became a symbol.
+    private(set) var configuredUnder: UITraitCollection?
     var isSymbol = false
     /// The system symbol the image draws, so that a new configuration can
     /// draw it again.
@@ -72,6 +74,7 @@ final class ImageRecord: @unchecked Sendable {
         duration = other.duration
         baseline = other.baseline
         configuration = other.configuration
+        configuredUnder = other.configuredUnder
         isSymbol = other.isSymbol
         symbolName = other.symbolName
         fileName = other.fileName

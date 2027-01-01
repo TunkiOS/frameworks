@@ -15,6 +15,8 @@ extension NSTextLineFragment {
     private var bounds = CGRect.zero
     private var origin = CGPoint.zero
     @nonobjc private var typeset: CTLine?
+    /// How far from its start the line's tab stops are measured.
+    @nonobjc private var tabOffset: CGFloat = 0
 
     /// A line of no text.
     @objc override init() { super.init() }
@@ -54,15 +56,20 @@ extension NSTextLineFragment {
     @objc var glyphOrigin: CGPoint { origin }
 
     /// Places the line in its layout fragment.
-    @nonobjc final func place(bounds: CGRect, glyphOrigin: CGPoint) {
+    @nonobjc final func place(bounds: CGRect, glyphOrigin: CGPoint, tabOffset: CGFloat = 0) {
         self.bounds = bounds
         origin = glyphOrigin
+        if tabOffset != self.tabOffset { (self.tabOffset, typeset) = (tabOffset, nil) }
     }
+
+    /// Moves the line along its layout fragment.
+    @nonobjc final func moveBounds(by distance: CGFloat) { bounds.origin.x += distance }
 
     /// The Core Text line of the characters.
     @nonobjc final var line: CTLine {
         if let typeset { return typeset }
-        let made = CTLineCreateWithAttributedString(coreTextPrepared(text.attributedSubstring(from: range)) as CFAttributedString)
+        let typesetter = CTTypesetterCreateWithAttributedString(coreTextPrepared(text.attributedSubstring(from: range)) as CFAttributedString)
+        let made = CTTypesetterCreateLineWithOffset(typesetter, CFRange(location: 0, length: range.length), Double(tabOffset))
         typeset = made
         return made
     }

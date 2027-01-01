@@ -56,6 +56,7 @@ func roundTrip<T: NSObject & NSCoding>(_ object: T) -> T? {
 
 runSharedClassImageTests()
 runParagraphStyleTests()
+runParagraphDescriptionTests()
 runShadowTests()
 runStringDrawingContextTests()
 runAdaptiveImageGlyphTests()

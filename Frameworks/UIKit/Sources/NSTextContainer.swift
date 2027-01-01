@@ -17,6 +17,8 @@ extension NSTextContainer {
     private var lineLimit: UInt = 0
     private var tracksWidth = false
     private var tracksHeight = false
+    /// The text view that shows the container, set by it.
+    @nonobjc final weak var showingView: UITextView?
     /// The TextKit 2 layout manager, set by it; behind textLayoutManager.
     @objc(_compatContainerTextLayoutManager) private weak var modernManagerRef: NSTextLayoutManager?
 
@@ -56,6 +58,14 @@ extension NSTextContainer {
         coder.encode(tracksWidth, forKey: "NSWidthTracksTextView")
         coder.encode(tracksHeight, forKey: "NSHeightTracksTextView")
         coder.encode(Int(breakMode.rawValue), forKey: "NSLineBreakMode")
+    }
+
+    /// The size, what follows the text view, the address of the exclusion paths, and the line break mode's number.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        func says(_ flag: Bool) -> NSString { flag ? "YES" : "NO" }
+        return String(format: "<%@: 0x%lx size = (%f,%f); widthTracksTextView = %@; heightTracksTextView = %@>; exclusionPaths = 0x%lx; lineBreakMode = %ld",
+                      NSStringFromClass(type(of: self)) as NSString, unsafeBitCast(self, to: Int.self), Double(storedSize.width), Double(storedSize.height),
+                      says(tracksWidth), says(tracksHeight), unsafeBitCast(paths as NSArray, to: Int.self), Int(breakMode.rawValue))
     }
 
     /// The size. A change is reported to the layout manager.

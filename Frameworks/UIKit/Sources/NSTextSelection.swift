@@ -93,8 +93,11 @@ extension NSTextSelection {
         return made
     }
 
-    /// The ranges, affinity and granularity.
+    /// The granularity, the affinity, the anchor's offset unless it is 0, and the ranges.
     @objc public override var description: String {
-        "<NSTextSelection: \(ranges.map { $0.description }.joined(separator: ", ")) affinity \(side.rawValue) granularity \(unit.rawValue)>"
+        let units = ["character", "word", "paragraph", "line", "sentence"], index = unit.rawValue
+        let anchor = anchorPositionOffset == 0 ? "" : String(format: ", anchor position offset=%f", Double(anchorPositionOffset))
+        return String(format: "NSTextSelection:<0x%lx> granularity=", unsafeBitCast(self, to: Int.self)) + (units.indices.contains(index) ? units[index] : "\(index)")
+            + ", affinity=\(side == .upstream ? "upstream" : "downstream")\(anchor), textRanges=\((ranges.map(\.description) as NSArray).description)"
     }
 }

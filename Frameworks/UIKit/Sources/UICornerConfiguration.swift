@@ -143,7 +143,15 @@ extension __UICornerConfiguration {
         coder.encode(specs.uniformGroups.map { NSNumber(value: $0) } as NSArray, forKey: Key.uniform)
     }
 
+    /// The corners an archive has.
+    ///
+    /// QUIRK: an archive read without secure coding raises an exception, while a radius alone is read from one; observed on
+    /// Mac Catalyst 27.0, pinned by runValueOddityTests and runClassCreationTests.
     @objc(initWithCoder:) convenience init?(coder: NSCoder) {
+        if !coder.requiresSecureCoding {
+            NSException(name: NSExceptionName("NSInvalidUnarchiveOperationException"),
+                        reason: "A corner configuration can only be read with secure coding: set requiresSecureCoding on the coder.").raise()
+        }
         func radius(_ key: String) -> CornerRadiusSpec? { (coder.decodeObject(of: [__UICornerRadius.self], forKey: key) as? __UICornerRadius)?.spec }
         let groups = coder.decodeObject(of: [NSArray.self, NSNumber.self], forKey: Key.uniform) as? [NSNumber]
         self.init()

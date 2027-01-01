@@ -67,9 +67,14 @@ extension UIView {
     ///
     /// QUIRK: 0 asks for the scale the view would have of itself, the screen's in a window for a view that draws itself
     /// and 1 for any other; observed on Mac Catalyst 27.0, pinned by runContentScaleTests.
+    /// A view that draws itself is drawn again at a new scale.
     @objc var contentScaleFactor: CGFloat {
         get { layer.contentsScale }
-        set { layer.contentsScale = newValue != 0 ? newValue : window != nil && drawsItself ? UIScreen.main.scale : 1 }
+        set {
+            let before = layer.contentsScale
+            layer.contentsScale = newValue != 0 ? newValue : window != nil && drawsItself ? UIScreen.main.scale : 1
+            if layer.contentsScale != before, drawsItself { setNeedsDisplay() }
+        }
     }
 
     /// Whether drawing starts from a cleared context.

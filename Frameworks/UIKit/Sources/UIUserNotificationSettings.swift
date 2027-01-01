@@ -225,8 +225,12 @@ extension UIUserNotificationSettings {
     @objc var types: UIUserNotificationType { kinds }
     @objc var categories: Set<UIUserNotificationCategory>? { categorySet }
 
+    /// Settings are equal when they have the same types and categories.
+    ///
+    /// QUIRK: settings made with `init` have no set of categories, and are equal to none, not even to themselves; observed on
+    /// Mac Catalyst 27.0, pinned by runValueOddityTests.
     @objc(isEqual:) public override func isEqual(_ object: Any?) -> Bool {
-        guard let other = object as? UIUserNotificationSettings else { return false }
+        guard let other = object as? UIUserNotificationSettings, let categorySet else { return false }
         return other.kinds == kinds && other.categorySet == categorySet
     }
 

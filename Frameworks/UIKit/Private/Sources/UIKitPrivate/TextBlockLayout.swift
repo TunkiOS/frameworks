@@ -353,8 +353,7 @@ public struct TextBlockLayout {
     /// last of them taller where it needs to.
     /// QUIRK: cells stand in the order of the text, whatever columns they name, and the text after a table starts
     /// right below its last row, over the table's own lower layers. Observed with `NSLayoutManager` on Mac Catalyst
-    /// 27.0, pinned by runTextBlockLayoutTests. (A cell that asks for rows the table does not have ends with the last row
-    /// here; the system lets it run into the text below.)
+    /// 27.0, pinned by runTextBlockLayoutTests.
     /// QUIRK: with shared borders each cell keeps half its own border on each side, without a margin, the table keeps no
     /// padding, and everything is half a point further right and down; the borders themselves are drawn whole, half of
     /// each outside the cell. Observed for widths of 1 to 6 points on Mac Catalyst 27.0, pinned by runTextBlockLayoutTests.
@@ -438,6 +437,11 @@ public struct TextBlockLayout {
         let widths = TextBlockLayout.columnWidths(cells.map { cell in
             (cell.style.setWidth(of: inner).map { $0 + cell.layers.left + cell.layers.right }, cell.cell.columnSpan)
         }, width: inner)
+        // QUIRK: the last row is as tall as those of its cells that ask for as many more rows as its last cell in the text does:
+        // none, in a table whose cells name the rows it has. Any other cell there has its own height, and runs into the text
+        // under the table where that is more. Observed for seventeen tables with `NSLayoutManager` on Mac Catalyst 27.0,
+        // pinned by runTableRowSpanTests.
+        let missing = isLast ? cells.last { row.contains($0.range.lowerBound) }.map { $0.rowsLeft - 1 } ?? 0 : 0
         var x = left + around.left + (collapses ? 0.5 : 0), rowTop = top
         var firstLine: Double?, bottom = top
         for index in cells.indices {
@@ -462,21 +466,22 @@ public struct TextBlockLayout {
             cells[index].rowsLeft -= 1
             let cell = cells[index]
             let height = max(cell.lastLine - cell.firstLine, cell.style.height?.points(of: inner) ?? 0)
-            if cell.rowsLeft == 0 || isLast { bottom = max(bottom, cell.firstLine + height + cell.layers.bottom) }
+            if cell.rowsLeft == missing { bottom = max(bottom, cell.firstLine + height + cell.layers.bottom) }
         }
         var reach: TextBlockRect?, lastLine = bottom
         for cell in cells where cell.rowsLeft == 0 || isLast {
-            let height = bottom - cell.layers.bottom - cell.firstLine
+            let setsRow = cell.rowsLeft == missing
+            let height = setsRow ? bottom - cell.layers.bottom - cell.firstLine : max(cell.lastLine - cell.firstLine, cell.style.height?.points(of: inner) ?? 0)
             let down = slack(height - (cell.lastLine - cell.firstLine), cell.style.alignment)
             lines.moveParagraphs(cell.range, by: down)
             for index in (cell.frame + 1)..<max(cell.framesEnd, cell.frame + 1) { frames[index].move(by: down) }
             let y = cell.firstLine - cell.layers.top
-            let bounds = TextBlockRect(x: cell.left, y: y, width: cell.width, height: bottom - y)
+            let bounds = TextBlockRect(x: cell.left, y: y, width: cell.width, height: cell.firstLine + height + cell.layers.bottom - y)
             frames[cell.frame].bounds = bounds
             let margin = cell.style.margin.map { $0.points(of: inner) }
             frames[cell.frame].borderBox = bounds.inset(by: collapses ? cell.style.border.map { -$0.points(of: inner) / 2 } : margin)
             reach = reach?.union(bounds) ?? bounds
-            lastLine = min(lastLine, bottom - cell.layers.bottom)
+            if setsRow { lastLine = min(lastLine, bottom - cell.layers.bottom) }
         }
         return (cells.filter { $0.rowsLeft > 0 && !isLast }, bottom, firstLine ?? top, lastLine, reach)
     }
