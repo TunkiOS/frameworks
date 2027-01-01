@@ -1714,9 +1714,29 @@ described in the sources used here.
 
 ### Translation Manager
 
-There are no translation extensions, so `GetFileTranslationPaths` answers 0
-paths, and the calls that translate or ask about translations keep answering
-`unimpErr`.
+There are no translation extensions, so an application opens a document as
+it is or not at all:
+
+- `CanDocBeOpened` answers `domNative` for a document whose type is in the
+  list of native types it is given, `domWildcard` where the list has
+  `'****'`, and `noTranslationPathErr` with `domCannot` otherwise.
+  `HIToolboxPrivate`'s `DocumentOpenMethod` makes the choice.
+- `GetFileTranslationPaths` answers 0 paths and `ExtendFileTypeList` 0 more
+  types. `GetPathFromTranslationDialog` and `TranslateScrap` answer
+  `noTranslationPathErr`, and no dialog is shown.
+- `TranslateFile` and `GetTranslationExtensionName` answer
+  `badTranslationSpecErr` for every path, none being this system's.
+
+Our own choices, where the reference says only "a result code": which of
+its result codes each of these answers; that a type listed by name counts
+as native even beside the wildcard; and that `CanDocBeOpened` with no list
+of types answers `unimpErr`, because the default list is
+`GetFileTypesThatAppCanNativelyOpen`'s.
+
+Not written: `GetFileTypesThatAppCanNativelyOpen` and
+`GetDocumentKindString`, which read an application's own resources, and the
+two calls for translation extensions, which the reference says Carbon does
+not support. They answer `unimpErr`.
 
 ### Interface Builder Services
 
