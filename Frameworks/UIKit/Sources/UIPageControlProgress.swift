@@ -26,8 +26,7 @@ extension UIPageControlProgress {
     /// QUIRK: it turns true when the progress is first given to a page control, whatever its number of
     /// pages, and stays true when the page control lets it go; observed on Mac Catalyst 27.0, pinned
     /// by runPageControlProgressTests.
-    @objc(isProgressVisible) final func progressVisibleGetter() -> Bool { progressRecord.visible }
-    @objc(progressVisible) var isProgressVisible: Bool { progressRecord.visible }
+    @objc(progressVisible) var isProgressVisible: Bool { @objc(isProgressVisible) get { progressRecord.visible } }
 }
 
 extension UIPageControlProgress {
@@ -84,8 +83,7 @@ extension UIPageControlTimerProgress {
     }
 
     /// Whether the timer is moving the progress.
-    @objc(isRunning) final func runningGetter() -> Bool { timerRecord.timer != nil }
-    @objc(running) var isRunning: Bool { timerRecord.timer != nil }
+    @objc(running) var isRunning: Bool { @objc(isRunning) get { timerRecord.timer != nil } }
 
     /// Starts the timer, which runs while the page control is in a window.
     @objc func resumeTimer() {
