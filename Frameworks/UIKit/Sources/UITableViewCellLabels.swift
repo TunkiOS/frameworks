@@ -70,18 +70,19 @@ extension UITableViewCell {
             titleSize: title.sizeThatFits(unlimited),
             detailSize: detailText.isEmpty ? nil : cell.detailTextLabel?.sizeThatFits(unlimited),
             titlePointSize: title.font?.pointSize ?? 17, textStart: margins.textStart, indentation: indentation)
-        title.frame = frames.title
-        if let detail = cell.detailTextLabel { detail.frame = frames.detail ?? .zero }
-        if let frame = frames.image { cell.imageView?.frame = frame }
+        title.frame = directed(frames.title, in: content.bounds)
+        if let detail = cell.detailTextLabel { detail.frame = frames.detail.map { directed($0, in: content.bounds) } ?? .zero }
+        if let frame = frames.image { cell.imageView?.frame = directed(frame, in: content.bounds) }
     }
 
     /// The space before and after the image and labels in the content view, which are its margins, and the least before
     /// the text, which is the separator's inset in a table.
     @nonobjc var labelMargins: (leading: CGFloat, trailing: CGFloat, textStart: CGFloat) {
-        let margins = cell.contentView.layoutMargins
+        let margins = sideMargins(of: cell.contentView)
         guard let table = cell.placement?.table else { return (margins.left, margins.right, 0) }
         // An automatic inset is where the text after the image starts already.
-        let follows = shownImageSize != nil && givenSeparatorInset(in: table) == nil
+        // The text of a row moved in for editing goes by the content's margins alone.
+        let follows = shownImageSize != nil && givenSeparatorInset(in: table) == nil || cell.placement?.contentIsIndented == true
         return (margins.left, margins.right, follows ? 0 : separatorEnds.left)
     }
 
@@ -139,28 +140,45 @@ extension UITableViewHeaderFooterView {
 }
 
 extension UITableViewHeaderFooterView {
-    /// The space before a header or footer's text; measured on Mac Catalyst 27.0.
-    @nonobjc static let textInset: CGFloat = 15
+    /// The space before a header or footer's text; observed on Mac Catalyst 27.0, pinned by runHeaderLabelTests.
+    @nonobjc static let textInset: CGFloat = 16
 
-    /// Puts the labels made so far in the content view, the text label at its fitting size, centred
-    /// down the view.
+    /// Puts the labels made so far in the content view, each at its fitting size on one line, where the table's style has
+    /// them.
     @nonobjc func layOutLabels() {
         guard headerFooter.textLabel != nil || headerFooter.detailTextLabel != nil else { return }
         let content = headerFooter.contentView!
         let unlimited = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
-        var below = content.bounds.minY
-        if let text = headerFooter.textLabel {
-            if text.superview !== content { content.addSubview(text) }
-            let size = text.sizeThatFits(unlimited)
-            let width = min(size.width, max(0, content.bounds.width - 2 * Self.textInset))
-            text.frame = CGRect(x: Self.textInset, y: (content.bounds.height - size.height) / 2, width: width, height: size.height)
-            below = text.frame.maxY
+        let text = headerFooter.textLabel, detail = headerFooter.detailTextLabel
+        for label in [text, detail].compactMap({ $0 }) where label.superview !== content { content.addSubview(label) }
+        let size = text?.sizeThatFits(unlimited) ?? .zero
+        let shown = (detail?.text ?? "").isEmpty ? nil : detail?.sizeThatFits(unlimited)
+        let tops = TableMetrics.labelTops(style: TableStyle(rawValue: headerFooter.tableStyle), section: headerFooter.section,
+                                          header: headerFooter.isHeader, height: content.bounds.height, text: size.height, detail: shown?.height)
+        // QUIRK: in a view that runs as its table does, the text starts at the table's margin on that side, or 16 points from
+        // the table's edge (20 in a table wider than 402) where the margin is less. In one that runs the other way, it starts
+        // 16 points into the content, or 20 in a wide inset grouped table that has a margin there. Observed on Mac Catalyst
+        // 27.0 in tables of every style, both directions, widths of 320 to 1000 and margins of 0 to 40, pinned by
+        // runHeaderLabelTests, runMirroredHeaderTests and runHeaderLabelMarginTests.
+        // Outside a table the text is 15 points in, and not at all where it runs from right to left.
+        let mirrored = runsRightToLeft, inner = headerFooter.contentMargins, outer = headerFooter.tableMargins
+        let contentMargin = mirrored ? inner.right : inner.left, side = TableMetrics.sideMargin(width: bounds.width)
+        let leading: CGFloat
+        if headerFooter.tableStyle < 0 {
+            leading = mirrored ? 0 : 15
+        } else if mirrored == headerFooter.tableIsMirrored {
+            leading = max(side, contentMargin + (mirrored ? outer.right : outer.left)) - contentMargin
+        } else {
+            leading = contentMargin > 0 ? side : Self.textInset
         }
-        if let detail = headerFooter.detailTextLabel {
-            if detail.superview !== content { content.addSubview(detail) }
-            let size = detail.sizeThatFits(unlimited)
-            let width = (detail.text ?? "").isEmpty ? 0 : min(size.width, max(0, content.bounds.width - 2 * Self.textInset))
-            detail.frame = CGRect(x: Self.textInset, y: below, width: width, height: width == 0 ? 0 : size.height)
+        let room = max(0, content.bounds.width - leading - Self.textInset)
+        func frame(_ size: CGSize, _ top: CGFloat) -> CGRect {
+            directed(CGRect(x: leading, y: top, width: min(size.width, room), height: size.height), in: content.bounds)
         }
+        text?.frame = frame(size, tops.text)
+        detail?.frame = tops.detail.map { frame(shown ?? .zero, $0) } ?? frame(.zero, content.bounds.height - Self.hiddenDetailInset)
     }
+
+    /// How far over the bottom a detail label that is not shown stands.
+    @nonobjc private static let hiddenDetailInset: CGFloat = 3.5
 }
